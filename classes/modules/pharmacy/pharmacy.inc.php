@@ -250,7 +250,7 @@ function sub_pharmacy_menu($base)/*{{{*/
           		$base->getLang('Information Stok') => '?mod=pharmacy_depot&cmd=stock_detail&'.MYSID,
           		$base->getLang('Kartu Stock') 		=> '?mod=pharmacy_depot&cmd=kartu_stock&'.MYSID,
           		$base->getLang('Dead Stock') 		=> '?mod=farmasi_report&cmd=report_dead_stok&'.MYSID,
-							$base->getLang('Dead Stock (Logistik)')    => '?mod=farmasi_report&cmd=report_dead_stok_log&'.MYSID,
+				$base->getLang('Dead Stock (Logistik)')    => '?mod=farmasi_report&cmd=report_dead_stok_log&'.MYSID,
           		$base->getLang('Rekap Stok') 		=> '?mod=pharmacy_depot&cmd=list_stok_rekap&'.MYSID,
           		$base->getLang('Rekap Detail Mutasi Stok') => '?mod=pharmacy_depot&cmd=laporan_rekap_detail_mutasi_stok&init=t&'.MYSID,
 			)),
@@ -263,14 +263,7 @@ function sub_pharmacy_menu($base)/*{{{*/
           //$base->getLang('Purchase Order Report') => '?mod=report_po_warehouse&cmd=list_po&is_log=f&wh=t&'.MYSID,
           $base->getLang('Penerimaan Barang') => '?mod=farmasi_report&cmd=penerimaan_barang&'.MYSID,
           $base->getLang('Faktur Jatuh Tempo') => '?mod=farmasi_report&cmd=faktur_jatuh_tempo&'.MYSID,
-          /*
-          $base->getLang('Penerimaan Logistik') => '?mod=farmasi_report&cmd=penerimaan&tipe=logistik&'.MYSID,
-          */
-          //$base->getLang('Transfer Obat/Alkes') => '?mod=farmasi_report&cmd=transfer&tipe=obat&'.MYSID,
-          /*
-          $base->getLang('Transfer Logistik') => '?mod=farmasi_report&cmd=transfer&tipe=logistik&'.MYSID,
-          */
-
+			
           	$base->getLang('Info Barang')	=> array('report.png', array(
           		$base->getLang('Info Obat Kadaluarsa')	=> '?mod=report_info_expired_obat_alkes&cmd=list_info_expire&'.MYSID,
           		$base->getLang('Info Harga Obat')	=> '?mod=info_harga_obat_farmasi&menu=1&'.MYSID,//edit icep, nambah flag buat menu
@@ -291,6 +284,8 @@ function sub_pharmacy_menu($base)/*{{{*/
           	$base->getLang('Laporan Perubahan Harga Jual')	=>	'?mod=histori_tarif&cmd=laporan_perubahan_tarif&'.MYSID,
           	$base->getLang('Laporan Kenaikan HNA')	=>	'?mod=tarif_perusahaan&cmd=laporan_perubahan_tarif_grn&'.MYSID,
           )),
+
+		  $base->getLang('Laporan Monitoring WACC') => '?mod=farmasi_transfer_obat_alkes&cmd=monitoring_wacc_search&init=t&'.MYSID,
 		  
 		  
 		  #$base->getLang('Laporan Pemakaian Paket Amenitis') => '?mod=farmasi_report_stat&cmd=laporan_pemakaian_paket_amenitis&'.MYSID,

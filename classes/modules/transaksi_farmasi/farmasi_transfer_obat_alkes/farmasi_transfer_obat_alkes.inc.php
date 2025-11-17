@@ -6116,7 +6116,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         $this->tpl = $tpl;
     } /*}}}*/
   
-    function sub_movement_report_search($base) /*{{{*/
+  function sub_movement_report_search($base) /*{{{*/
   {
     //$base->db->debug = true;
     $tpl = $base->_get_tpl('movement_report_search.html');
@@ -6181,9 +6181,9 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   }/*}}}*/
 
   // kalau edit movement report hati2.. baiknya konsultasi dulu
-  function sub_movement_report_list($base) /*{{{*/
+  function sub_movement_report_list ($base) /*{{{*/
   {
-    // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+    if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     $xls      = $this->get_var('xls');
     
         $tgl1   = trim($this->get_var('tgl1',date('d-m-Y')));
@@ -6435,6 +6435,289 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
     $this->tpl = $tpl;
   } /*}}}*/
+
+  function sub_monitoring_wacc_search($base) /*{{{*/
+  {
+    //$base->db->debug = true;
+    $tpl = $base->_get_tpl('monitoring_wacc_search.html');
+    $cari     = $this->get_var('search');
+    $xls      = $this->get_var('xls');
+    $tgl1     = trim($this->get_var('tgl1',date('d-m-Y')));
+    $tgl2   = trim($this->get_var('tgl2',date('d-m-Y')));
+    $brg      = trim($this->get_var('brg'));
+    $brg2     = trim($this->get_var('brg2'));
+    $item     = trim($this->get_var('item','notype'));
+    $itemnya[$item] = 'checked';
+    $transfer = $this->get_var('transfer','yes');
+    //echo ("INI $transfer");
+    
+    $tpl->assign('POPUP','');
+    if($xls=='yes'){
+      $tpl->assign('POPUP',"<script language=\"javascript\">window.location.replace('print.php?mod=farmasi_transfer_obat_alkes_nh&cmd=monitoring_wacc_list&tgl1=".$tgl1."&tgl2=".$tgl2."&item=".$item."&brg=".$brg."&brg2=".$brg2."&kode_gk=".$kode_gk."&coaid=".$coaid."&kel_brg=".$kel_brg."&transfer=".$transfer."&xls=".$xls."&".MYSID."');</script>");
+    }
+
+    if($cari!=''){
+      $tpl->assign('POPUP',"<script language=\"javascript\">popFullScreen('print.php?mod=farmasi_transfer_obat_alkes_nh&cmd=monitoring_wacc_list&tgl1=".$tgl1."&tgl2=".$tgl2."&item=".$item."&brg=".$brg."&brg2=".$brg2."&kode_gk=".$kode_gk."&coaid=".$coaid."&kel_brg=".$kel_brg."&transfer=".$transfer."&xls=".$xls."&".MYSID."');</script>");
+    }
+
+
+    $tpl->assign(array(
+      'TITLE'     => $base->getLang("Laporan Monitoring WACC"),
+      'tanggal'   => $base->getLang("Tgl. Transaksi"),
+      'tgl1'      => $tgl1,
+      'tgl2'      => $tgl2,
+      'Cari_dasar'  => $base->getLang("Cari Berdasarkan"),
+      'Kode Item'   => $base->getLang("Kode Item"),
+      'Item Type'   => $base->getLang("Tipe Item"),
+      'brg'         => $brg,
+      'brg2'        => $brg2,
+      'notype'        => $itemnya['notype'],
+      'type'        => $itemnya['type'],
+      'Departement' => $base->getLang("Bagian"),
+      'IRT'       => $base->getLang("Include Room Transfer"),
+      'VTRANSFER'   => ($transfer=='yes')?"checked='checked'":"",
+    ));
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  function sub_monitoring_wacc_list($base)
+{
+    // if ($_SESSION['userdata']->pid == '1') $base->db->debug = true;
+    $xls      = $this->get_var('xls');
+
+    $tgl1   = trim($this->get_var('tgl1', date('d-m-Y')));
+    $tgl2     = trim($this->get_var('tgl2', date('d-m-Y')));
+
+    $brg      = trim($this->get_var('brg'));
+    $brg2     = trim($this->get_var('brg2'));
+    $item     = trim($this->get_var('item', 'notype'));
+    $kode_gk  = trim($this->get_var('kode_gk'));
+    $kel_brg  = trim($this->get_var('kel_brg'));
+    $coaid    = trim($this->get_var('coaid'));
+    $transfer = $this->get_var('transfer', '');
+    if ($this->get_var('xls') == 'yes') {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=monitoring_wacc.xls');
+        $tpl = $base->_get_tpl('monitoring_wacc_list_excel.html');
+    } else {
+        $tpl = $base->_get_tpl('monitoring_wacc_list.html');
+    }
+    $arr = $this->Q;
+    foreach ($arr as $k => $v) {
+        $vnya = $v;
+        if ($k == 'xls') $vnya = 'yes';
+        $link_excel .= "&" . $k . "=" . $vnya;
+    }
+    $save_to_excel = 'print.php?' . $link_excel;
+    $tpl->assign(array(
+        'URL_excel' => $save_to_excel,
+    ));
+    $tpl->defineDynamicBlock('row');
+
+    //declare variabel
+    $tpl->assign(array(
+        'MOVREP'   => $base->getLang('Laporan Monitoring WACC'),
+        'TGL1'     => $tgl1,
+        'TGL2'     => $tgl2,
+        'MOVEDATE'   => $base->getLang('Tgl. Matusai'),
+        'REFNO'      => $base->getLang('No Reff.'),
+        'TRANSTYPE'  => $base->getLang('Tipe Transaksi'),
+        'BATCH'      => $base->getLang('Batch'),
+        'EXPDATE'    => $base->getLang('Tgl. Kadaluarsa'),
+        'UOM'        => $base->getLang('Satuan'),
+        'WACOST'     => $base->getLang('Harga Rata - Rata'),
+        'FROM'       => $base->getLang('Dari'),
+        'TO'         => $base->getlang('To'),
+        'OUT'        => $base->getLang('Jmlh. Keluar'),
+        'IN'         => $base->getLang('Jmlh. Masuk'),
+        'AMOUNT'     => $base->getLang('Nominal'),
+        'AMOUNT OUT' => $base->getLang('Nominal Keluar'),
+        'AMOUNT IN'  => $base->getLang('Nominal Masuk'),
+        'QTY'        => $base->getLang('Jumlah'),
+        'FUNGSI'     => $base->getLang('Fungsi'),
+        'Tutup'      => $base->getLang('Tutup'),
+        'OTHER_REFNO' => $base->getLang('No Reff. Other'),
+        'SID'        => MYSID
+    ));
+
+
+    $addsql = '';
+    if ($brg != '') {
+        $addsql .= " AND b.kode_brg='$brg'";
+        $nama_brg = $base->dbgetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '" . $brg . "'");
+
+        $tpl->assign(array(
+            'BARANG'    => $brg . ' - ' . $nama_brg,
+        ));
+    } 
+
+    if ($transfer != 'yes') {
+        $addsql .= " AND b.gttid <> 52";
+    }
+
+    // pakai kondisi untuk buat saldo awal, yg lebih kecil dari awal periode mesti di group sebagai saldo awal
+    $sql = "WITH ranked_trans AS (
+        SELECT 
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' 
+                THEN DATE('" . $tgl1 . "') - interval '1 day' 
+                ELSE a.trans_date END) as mytrans_date,
+
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE b.reff_code END) as myreff_code,
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE b.other_reff_code END) as myother_reff_code,
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN 'Saldo Awal' ELSE d.typename END) as mytypename, 
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE b.reff_date END) as myexp_date,
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE c.kode_satuan END) as mykode_satuan, 
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE b.kode_gk END) as mykode_gk,
+
+            b.kode_brg,
+
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE 
+                (CASE WHEN b.gttid = 20 THEN f.otoritas_d 
+                    WHEN b.vol < 0 THEN f.otoritas_d 
+                    WHEN b.gttid = 52 THEN g.otoritas_d 
+                    WHEN b.gttid = 5 THEN 'SUPP : '||h.nama_supp 
+                    ELSE '' END)
+            END) as myfrom,
+
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE 
+                (CASE WHEN b.gttid = 20 THEN '' 
+                    WHEN b.vol > 0 THEN f.otoritas_d 
+                    WHEN b.gttid IN (52,59) THEN g.otoritas_d 
+                    WHEN b.gttid = 10 THEN 'PS : '||b.other_reff_code
+                    ELSE '' END)
+            END) as myto,
+
+            ROUND(SUM(b.vol * e.isikecil)) as vol,
+            SUM(b.debet - b.credit) as amount,
+
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE b.create_id END) AS user,
+
+            a.trans_date,
+
+            ROW_NUMBER() OVER (
+                PARTITION BY b.kode_brg
+                ORDER BY a.trans_date DESC, b.gltid DESC
+            ) as rn
+
+        FROM gl_trans a
+            JOIN gl_transdetail b ON a.gltid = b.gltid
+            JOIN mst_otoritas_d f ON b.kode_gk = f.kode_otoritas_d
+            LEFT JOIN mst_otoritas_d g ON b.reff_kode_gk = g.kode_otoritas_d AND b.gttid IN (52,59)
+            LEFT JOIN mst_supplier h ON b.gttid = 5 AND b.coid = h.coid
+            JOIN barang_satuan e ON b.kode_brg = e.kode_brg AND b.kode_satuan = e.kode_satuan
+            JOIN mst_barang c ON b.kode_brg = c.kode_brg
+            INNER JOIN mst_kel_brg i ON (i.kel_brg = c.kel_brg AND i.coa_inv = b.coaid)
+            JOIN gl_transtype d ON COALESCE(b.gttid, a.gttid) = d.gttid
+
+        WHERE DATE(a.trans_date) <= '" . $tgl2 . "'
+            AND b.kode_brg IS NOT NULL
+            AND b.kode_gk IS NOT NULL
+            AND b.kode_satuan IS NOT NULL
+            AND b.reff_date IS NOT NULL
+            " . $addsql . "   
+        GROUP BY 
+            mytrans_date, myreff_code, myother_reff_code, mytypename, myexp_date,
+            mykode_satuan, myfrom, myto, mykode_gk,
+            b.kode_brg,
+            a.trans_date,
+            (CASE WHEN DATE(a.trans_date) < '" . $tgl1 . "' THEN NULL ELSE b.create_id END),
+            b.gltid
+    )
+
+    SELECT *
+    FROM ranked_trans
+    WHERE rn = 1
+      and amount <> 0
+    ORDER BY kode_brg ASC";
+
+    $rs = $base->dbquery($sql);
+    $tpl->assign('PREVNEXT', "");
+    $d = new dateparse;
+
+    $totvol = 0;
+    $totamount = 0;
+    $adadetail = false;
+
+    // kalau row pertama adalah saldo awal
+    if ($rs->fields['mytypename'] == 'Saldo Awal') {
+        $tpl->assign(array(
+            'VVOLAWAL'    => $this->format_money($base, $rs->fields['vol']),
+            'VSALDOAWAL'  => $this->format_money($base, $rs->fields['amount']),
+        ));
+        $totvol += $rs->fields['vol'];
+        $totamount += $rs->fields['amount'];
+        $rs->movenext();
+    } else // kalau ngga ada saldo awal
+    {
+        $tpl->assign(array(
+            'VVOLAWAL'    => $this->format_money($base, 0),
+            'VSALDOAWAL'  => $this->format_money($base, 0),
+        ));
+    }
+
+    // kalau row berikutnya kosong
+    if ($rs->EOF)
+        $tpl->assign('row', '');
+
+    // kalau ada row berikutnya
+    while (!$rs->EOF) {
+        if ($rs->fields['mytypename'] == 'Inventory Return From Patient') {
+            $gltid    = $base->dbgetone("SELECT gltid 
+                                       FROM gl_transdetail 
+                                       WHERE gttid=55 
+                                       AND reff_code = '" . $rs->fields['myreff_code'] . "'");
+
+            $no_resep = $base->dbgetone("SELECT other_reff_code 
+                                       FROM gl_transdetail 
+                                       WHERE gltid = '" . $gltid . "' 
+                                       AND other_reff_code is not null");
+
+            $rs->fields['mytypename'] = "Inventory Return From Patient <b>( No. Resep : " . $no_resep . " )</b>";
+        }
+
+        $is_excel = ($this->get_var('xls') == 'yes');
+        $tpl->assignDynamic('row', array(
+            'VMOVEDATE'   => $d->dbtstamp2string($rs->fields['mytrans_date']),
+            'VREFNO'      => $rs->fields['myreff_code'],
+            'VUSER'       => ($rs->fields['user'] != '') ? $base->dbgetone("SELECT name_real FROM person WHERE pid = '" . $rs->fields['user'] . "'") : '',
+            'VTRANSTYPE'  => $rs->fields['mytypename'],
+            'VEXPDATE'    => $d->dbtstamp2string($rs->fields['myexp_date']),
+
+            'VUOM'        => $rs->fields['mykode_satuan'],
+            'VWACOST'     => ($is_excel)
+                ? number_format(abs($rs->fields['amount']) / abs($rs->fields['vol']), 0, '', '')
+                : $this->format_money($base, abs($rs->fields['amount']) / abs($rs->fields['vol'])),
+
+            'VFROM'       => $rs->fields['myfrom'],
+            'VTO'         => $rs->fields['myto'],
+
+            'VOUT'        => ($rs->fields['vol'] < 0) ? abs($rs->fields['vol']) : '',
+            'VAMOUNT_OUT' => ($rs->fields['vol'] < 0)
+                ? ($is_excel ? number_format(abs($rs->fields['amount']), 0, '', '')
+                    : $this->format_money($base, abs($rs->fields['amount'])))
+                : '',
+
+            'VIN'         => ($rs->fields['vol'] > 0) ? $rs->fields['vol'] : '',
+            'VAMOUNT_IN'  => ($rs->fields['vol'] > 0)
+                ? ($is_excel ? number_format($rs->fields['amount'], 0, '', '')
+                    : $this->format_money($base, $rs->fields['amount']))
+                : '',
+            'VKODE_BRG'   => $rs->fields['kode_brg'],
+            'VOTHER_REFNO' => $rs->fields['myother_reff_code'],
+        ));
+        $tpl->parseConcatDynamic('row');
+
+        $rs->movenext();
+    }
+
+    $tpl->assign(array(
+      'VVOLAKHIR'    => $totvol,
+      'VSALDOAKHIR'  => $this->format_money($base, $totamount),
+    ));
+
+    $this->tpl = $tpl;
+  }
   
   //movement report rasa Overview Ledger baru :: author erik
   function sub_movement_report_list_old($base) /*{{{*/

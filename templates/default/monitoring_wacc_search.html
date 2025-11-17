@@ -1,0 +1,147 @@
+<!-- monitoring_wacc_search.html -->
+<div class="general-container">
+
+    <form id="frm1" name="frm1" action="" method="POST" class="forms" >
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" value="farmasi_transfer_obat_alkes" />
+        <input type="hidden" name="cmd" value="monitoring_wacc_search" />
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">{Kode Item}</label>
+                    <input type="text" name="brg" value="{brg}" size="8" id="brg1" class="float" style="width: 50%;" />
+                    <input type="button" value="..." id="item1" class="float btn btn-small btn-default" style="margin: 2px;" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{IRT}</label>
+                    <span>
+                        <input type="checkbox" name="transfer" id="transfer" value="yes" {VTRANSFER} /> Include
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Ekspor Ke Excel" onclick="frm1.xls.value='yes';frm1.submit();" />
+            </div>
+            <input class="btn btn-primary" type="submit" value="View" name="search" onclick="frm1.xls.value='';" />
+        </footer>
+    </form>
+
+</div>
+{POPUP}
+
+<script type="text/javascript">
+    
+    $("input#item1").click(function()
+    {
+        var thisid = $(this).attr("id");
+        NewWindow('?mod=farmasi_list_transfer_gudang&cmd=popup_movement&{SID}&item='+thisid,'detail_stok','600','600','yes');
+    });
+    
+    function addBrg(kode, item)
+    {
+        if (item=="item1")
+        {
+            $("input#brg1").val(kode);
+        }
+        else if (item=="item2")
+        {
+            $("input#brg2").val(kode);
+        }
+    }
+    
+    $("input.dep").click(function()
+    {
+        if (($(this).attr("id") == "by"))
+        {
+            $("select#kode_gk").attr("disabled", false);
+            
+        }
+        else if (($(this).attr("id") == "all"))
+        {
+            $("select#kode_gk").val("");
+            $("select#kode_gk").attr("disabled", true);
+            
+        }
+          
+    });
+    
+    $("input.item").click(function()
+    {
+        if (($(this).attr("id") == "type"))
+        {
+            $("select#kel_brg").attr("disabled", false);
+            $("input#item1").attr("disabled", true);
+            $("input#item2").attr("disabled", true);
+            $("input#brg1").attr("disabled", true);
+            $("input#brg2").attr("disabled", true);
+            $("input#brg1").val("");
+            $("input#brg2").val("");
+        }
+        else if (($(this).attr("id") == "notype"))
+        {
+            $("select#kel_brg").val("");
+            $("select#kel_brg").attr("disabled", true);
+            $("input#item1").attr("disabled", false);
+            $("input#item2").attr("disabled", false);
+            $("input#brg1").attr("disabled", false);
+            $("input#brg2").attr("disabled", false);
+        }
+    });
+    
+    $("form#frm1").submit(function(event)
+    {
+       
+    });
+    
+    $(document).ready(function()
+    {
+        if ($("input.dep#by").attr("checked") == true)
+        {
+            $("select#kode_gk").attr("disabled", false);
+        }
+        else if ($("input.dep#all").attr("checked") == true)
+        {
+            $("select#kode_gk").val("");
+            $("select#kode_gk").attr("disabled", true);
+        }
+        
+        if ($("input.item#notype").attr("checked") == true)
+        {            
+            $("select#kel_brg").val("");
+            $("select#kel_brg").attr("disabled", true);
+            $("input#item1").attr("disabled", false);
+            $("input#item2").attr("disabled", false);
+            $("input#brg1").attr("disabled", false);
+            $("input#brg2").attr("disabled", false);
+        }
+        else if ($("input.item#type").attr("checked") == true)
+        {
+            $("select#kel_brg").attr("disabled", false);
+            $("input#item1").attr("disabled", true);
+            $("input#item2").attr("disabled", true);
+            $("input#brg1").attr("disabled", true);
+            $("input#brg2").attr("disabled", true);
+            $("input#brg1").val("");
+            $("input#brg2").val("");
+        }
+        
+        
+    });
+</script>    
+
+<!-- end monitoring_wacc_search.html -->
