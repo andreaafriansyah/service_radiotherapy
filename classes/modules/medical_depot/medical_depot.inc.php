@@ -5106,8 +5106,10 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
             {
-              $VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
-              $VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
+              //$VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
+              //$VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
+              $VAVG = ($is_excel == 1) ? $avg : number_format($avg,0,',','.');
+              $VAMOUNT = ($is_excel == 1) ? $amount2 : number_format($amount2,0,',','.');
 	    }
 
 	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
