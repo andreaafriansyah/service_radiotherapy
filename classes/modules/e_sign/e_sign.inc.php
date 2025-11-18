@@ -1884,7 +1884,7 @@
 
 	function sub_apiGetSignerList ($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = @intval($this->get_var('pid', '', 'int'));
 		$person_type = $this->get_var('person_type', '', 'txt');
 
@@ -2629,6 +2629,8 @@
 			}
 		}*/
 
+
+
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
 				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid =" .$reff_id);
@@ -2663,7 +2665,10 @@
 			} else {
 				if ($source == 'radiologi') {
 					$complete_url = $base->kcfg['url'].'print.php?mod=radiologi_result_noauth&romid='.$reff_id;
-				} else {
+				} else if ($source == 'general_consent_patient') {
+				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$reff_id;	
+				}
+				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
 				}
@@ -2671,6 +2676,7 @@
 					'filename'  => $dir.$filename,
 					'url'  => $complete_url,
 				);
+
 
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
@@ -2707,7 +2713,7 @@
 			die('Error: empty source!');
 		}
 
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$base->db->beginTrans();
 
 		$dir = "esign/unsigned/";

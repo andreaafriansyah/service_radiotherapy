@@ -95,7 +95,6 @@
   border-spacing: 12px;
 }
 [class^="teraesign-placeholder"] {
-  color: white !important;
   -webkit-print-color-adjust: exact;
 }
 .list-signer-urls td {
@@ -574,7 +573,7 @@ function EsignHandler() {
 					<td align="center">
 						<!-- placeholder e-sign -->
 						<div style="display: flex; height: 100px; justify-content: center; align-items: center;">
-							<div class="teraesign-placeholder-1">[[TTD:{VREFF_ID}:PETUGAS]]</div>
+							<div class="teraesign-placeholder-1" data-name="Other" data-signature-name="OTHER" data-person-type="all">[[TTD:{VREFF_ID}:OTHER]]</div>
 						</div>
 						<label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span></label>
 						<label {DISP_NO_PRINT}>(<span class="ttd">{VALUE_GC_NAMATTD1}</span>)</label>
@@ -603,7 +602,7 @@ function EsignHandler() {
 					<td align="center">
 						<!-- placeholder e-sign -->
 						<div style="display: flex; height: 100px; justify-content: center; align-items: center;">
-							<div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PASIEN]]</div>
+							<div class="teraesign-placeholder-2" data-name="Pasien" data-signature-name="PASIEN" data-person-type="patient">[[TTD:{VREFF_ID}:PASIEN]]</div>
 						</div>
 						<label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span></label>
 						<label {DISP_NO_PRINT}>(<span class="ttd">{VALUE_GC_NAMATTD2}</span>)</label>
@@ -619,7 +618,7 @@ function EsignHandler() {
 			</table>
 			<div style="display: flex; justify-content: flex-end; margin: 12px 12px; gap: 12px;">
 				<input style="display: none;" type="checkbox" name="satusehat_general_consent" value="t">
-				<a href="#" class="btn btn-default esign-handler" onClick="EsignHandler();" style="display: none;">E-Sign : {VSTATUS_ESIGN}</a>
+				<a href="#" class="btn btn-default esign-handler" onClick="EsignHandler();" >E-Sign : {VSTATUS_ESIGN}</a>
 				<!-- <input type="button" class="btn btn-default" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=patient_noheader&cmd=general_consent&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" /> -->
 				<input type="button" class="btn btn-primary" name="Simpan" value="Simpan" onClick="chkform_addform(this);">
 			</div>
