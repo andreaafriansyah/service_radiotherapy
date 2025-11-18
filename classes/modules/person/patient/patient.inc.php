@@ -43247,7 +43247,7 @@ $tpl->assign(array(
 
 			// B: E-Sign untuk General Consent
 			$addSQL = " AND a.pid = {$pid}";
-			$source_esign = "general_consent_patient_{$pid}";
+			$source_esign = "general_consent_patient";
 
 			$sql = "SELECT a.pid
 					, json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
