@@ -13092,9 +13092,9 @@ $pilih		= "";
     die(json_encode($dtJSON));
   }/*}}}*/
 
-  function sub_detail_return ($base)/*{{{*/
+    function sub_detail_return ($base)/*{{{*/
   {
-     $base->db->debug = true;
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl = $base->_get_tpl('detail_retur_popup.html');
     $tpl->defineDynamicBlock(array('row','listItem'));
     $id = $this->get_var('id');
@@ -13106,28 +13106,32 @@ $pilih		= "";
     $kode_po = $this->get_var('kode_po');
     $arr_retur = $this->get_var('arr_retur');
 
-    $coaid_retur = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_INVENTORY_RETURN'");   
-  
-    $sql_retur = "SELECT b.nama_brg,b.kode_satuan, a.kode_brg, 
+    $coaid_retur = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_INVENTORY_RETURN'");
+
+    $sql_retur = "SELECT split_part(a.detailnote,' - ',2) as grn,b.nama_brg,b.kode_satuan, a.kode_brg, DATE(a.trans_date) as tgl_retur,
                      a.gltdid AS retid,
                      a.other_code AS no_faktur,
                      format_id_date(a.trans_date) AS tgl,
-                     (a.debet-a.credit) AS dc, 
-                     (a.debet_curr-a.credit_curr) AS dc_cur, 
-                     a.vol
+                     (a.debet-a.credit) AS dc,
+                     (a.debet_curr-a.credit_curr) AS dc_cur,
+                     a.vol,a.reff_code
                   FROM gl_transdetail a
+                        LEFT JOIN (
+                                SELECT SUM(debet-credit) as jml_retur, reff_id FROM gl_transdetail WHERE gttid_type=20 group by reff_id
+                        ) xx on (xx.reff_id=a.gltdid)
                     LEFT JOIN gl_transdetail x ON x.reff_id = a.gltdid AND x.gttid = 6 AND x.gttid_type = 20
                     , mst_barang b
                   WHERE a.reff_date IS NULL and a.gttid = 56
                     and x.gltdid is null
                     AND a.coaid={$coaid_retur} AND a.coid={$coid}
                     AND a.kode_brg=b.kode_brg
-		  ORDER BY a.kode_brg,b.nama_brg,b.kode_satuan";
+                    AND xx.jml_retur IS NULL
+                  ORDER BY a.kode_brg,b.nama_brg,b.kode_satuan";
 
     $rs = $base->dbquery($sql_retur);
 
   $i=0;
-  
+
   if ($rs->EOF)
     {
       $tpl->assign('listItem','<tr><td colspan="6">tidak ada data</td></tr>');
@@ -13136,10 +13140,10 @@ $pilih		= "";
   while (!$rs->EOF)
     {
     $item = $rs->fields['kode_brg'].' :: '. $rs->fields['nama_brg'];
-    
+
     $amount = ($rs->fields['gcid'] == 1) ? $rs->fields['dc'] : $rs->fields['dc_cur'];
     $amountx = ($rs->fields['gcid'] == 0) ? $rs->fields['dc'] : $rs->fields['dc_cur'];
-    
+
     if (in_array($rs->fields['retid'],$arr_retur))
       {
       $checked = "checked";
@@ -13149,7 +13153,7 @@ $pilih		= "";
       $checked = "";
       }
 
-    
+
     //$pilih = "<input type=\"checkbox\" id=\"pilih_return[{$i}]\" name=\"pilih_return[]\" $checked onclick=\"jum_amount({$i})\">";
     $pilih = "<input type=\"checkbox\" id=\"pilih_return[{$i}]\" name=\"pilih_return[]\" $checked >";
     $nilai = "<input type=\"hidden\" name=\"nilai_amount[]\" value=\"{$amount}\">";
@@ -13157,9 +13161,9 @@ $pilih		= "";
     $orc    = $rs->fields['other_reff_code'];
     $x      = $rs->fields['kode_brg'];
     $x2     = $rs->fields['nama_brg'];
-    
+
     $a      = "select   a.gltdid from gl_transdetail a , mst_barang b where  a.coid =$coid and a.other_reff_code != '0' and a.kode_brg = '$x'  and b.nama_brg ='$x2' ";
-      $rs2    = $base->dbquery($a); */  
+      $rs2    = $base->dbquery($a); */
 
   // $base->db->debug = true;
       $tpl->Assign(array(
@@ -13179,7 +13183,7 @@ $pilih		= "";
       //'no_pox'  => $rs2->fields['other_reff_code'],
       'no_pox'  => '',
       'PILIH'  => $pilih.$nilai,
-			'GRN'		=> $rs->fields['grn'],
+                        'GRN'           => $rs->fields['grn'],
       'VRETURCODE' => $rs->fields['reff_code'],
       'VRETURDATE' => $rs->fields['tgl_retur'],
       //'mana'    =>$rs2->fields['other_reff_code']." ".$rs2->fields['kode_brg']." ".$rs2->fields['nama_brg'],
@@ -13190,11 +13194,11 @@ $pilih		= "";
       $tpl ->assign('NIL',$i);
       $i++;
   }
-  
   $tpl->assign('jml_row', --$i);
-  
+
     $this->tpl = $tpl;
   }/*}}}*/
+
 
   //tmv3
   function sub_detail_return_single_invoice ($base)/*{{{*/
