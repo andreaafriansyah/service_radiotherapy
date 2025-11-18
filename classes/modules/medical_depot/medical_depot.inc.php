@@ -5141,7 +5141,24 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             
             if($rs->fields['is_aktif']!='t')
                 $color = "color: red;";
-            $tpl->assignDynamic('row', array(
+
+	    if($is_excel == 1){
+		$amount2_new = $avg * ($rs->fields['stok'] * 1);
+		$amount2_new = (float)$amount2_new;
+		if($amount2_new == 0 && $rs->fields['stok'] == 0){
+			$VAVG = $VAVG;    	 
+		}elseif($amount2_new == 0){
+			$VAVG = $amount2_new/1;    	
+		}else if($rs->fields['stok'] == 0){
+			$VAVG = 1/($rs->fields['stok']*1);    
+		}else{
+			$VAVG = $amount2_new/($rs->fields['stok']*1);    
+		}
+		
+		$VAVG = floor($VAVG * 10000) / 10000;	
+		$VAMOUNT = $amount2_new;	
+	    } 
+	    $tpl->assignDynamic('row', array(
             'COLORPNA'   => $color,
 			'CODES'       => $rs->fields['kode_brg'],
 			'NAME'        => $rs->fields['nama_brg'],
