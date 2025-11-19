@@ -190,7 +190,7 @@ class MasterData_User extends Modules
             $sql_filter .= " AND a.webgroups ilike '%i:$wgid;%' ";
 
         $sql = 'SELECT '.
-                    'a.*,b.* '.
+                    'a.*,b.*, get_name(a.modify_id) AS name_ubah, a.modify_time AS wkt_modify  '.
                'FROM '.
                     'web_users a,person b '.
                'WHERE '.
@@ -824,6 +824,7 @@ class MasterData_User extends Modules
     function sub_edit_passuser($base)/*{{{*/
     {
         $loginid = intval($this->get_var('login_id'));
+        $from = $this->get_var('from');
 	if($loginid==0)
         {
             $loginid = $this->S['userdata']->login_id;
@@ -894,7 +895,9 @@ class MasterData_User extends Modules
 							</div>
 						</fieldset>';
 		}
-        $tpl->assign(array(
+        $auto_notif = '<label class="text-danger" style="font-size: 12px; font-weight: bold; float: left;">*AUTO CEK DEMI KEAMANAN AKUN</label>';
+	$alert_notif = '<div class="messages danger"> <i class="fa fa-warning"></i> Mohon perhatian, Anda belum melakukan perubahan kata sandi sejak tanggal pembaruan terakhir. Demi keamanan akun, harap segera mengganti kata sandi Anda.</div>';
+	$tpl->assign(array(
 		'TITLE' =>  $base->getLang('Edit/ Ganti Password'),
 		   // 'VTYPEINPUT' => ($this->get_var('login_id')=='') ? 'text' : 'hidden',
 		//   'VDISPINPUT' => ($this->get_var('login_id')=='') ? 'none' : '',
@@ -915,7 +918,10 @@ class MasterData_User extends Modules
                     'VLOGID'    =>  $loginid,
                     'SID'   =>  SID,
                     'VLOGIN_NAME'   =>  $base->dbGetOne("SELECT login_name FROM web_users WHERE login_id=$loginid"),
-                    'SUBMIT'    =>  $base->getLang('Simpan')
+                    'SUBMIT'    =>  $base->getLang('Simpan'),
+                    'VBTN_CLOSE' => $from != 'uPssd' ? '<input class="btn btn-default" type="button" name="cancel" value="'. $base->getLang('tutup').' Window" onclick="window.close();">' : '',
+		    'VNOTIF_AUTOCEK' => $from == 'uPssd' ? $auto_notif : '',
+		    'VALER' => $from == 'uPssd' ? $alert_notif : ''
                     ));
 
         $this->tpl = $tpl;
@@ -923,15 +929,26 @@ class MasterData_User extends Modules
 
     function sub_edit_passuser_act($base)   /*{{{*/
     {
+        //$base->db->debug = true;
         $loginid = $this->get_var('login_id');
         $passbaru =md5($this->get_var('pass'));
         $is_admin = $this->get_var('is_admin');
         $skip_strict_check = $this->get_var('skip_strict');
 	
-	 $tipe_akses = $this->get_var('tipe_akses');
+	    $tipe_akses = $this->get_var('tipe_akses');
         $loginname  = $this->get_var('login_name');
+        $old_pass = $this->get_var('old_pass');
 
         if ($is_admin == '') $is_admin = 'f';
+
+        // === 1. Cek minimum length ===
+        if (strlen($this->get_var('pass')) < 8) {
+				die("<script language='javascript'>window.alert('".$base->getLang('Password minimal 8 karakter.')."\\n".$base->getLang('Silahkan ulangi lagi')."');document.location='?mod=masterdata_userpass&login_id=&from=uPssd&".MYSID."';</script>");
+        }
+
+        if(isset($old_pass) && empty($old_pass)){
+                die("<script language='javascript'>window.alert('".$base->getLang('Password lama belum diisi')."\\n".$base->getLang('Silahkan ulangi lagi')."');document.location='?mod=masterdata_userpass&login_id=$loginid&".MYSID."';</script>");
+        }
 
         //admin tdk bisa di ubah akses nya
         if (($loginid == 1) && ($_SESSION['userdata']->login_id == 1) && ($is_admin=='f'))
@@ -959,7 +976,58 @@ class MasterData_User extends Modules
 			}
 		}
 
-	// cek jika ada perubahan user login 
+        // === 2. Cek minimum age (1 hari) ===
+        $sql_cek = $base->dbQuery("SELECT change_pass_time FROM web_users WHERE login_id = '".$_SESSION['userdata']->login_id."'");
+
+        if (!$sql_cek->EOF) {
+
+            $lastUpdate = strtotime($sql_cek->fields['change_pass_time']);
+
+
+            $diff = (time() - $lastUpdate) / 86400; // selisih hari
+            if ($diff < 1) { // Ganti ke 180 hari (6 bulan)
+                die("<script language='javascript'>window.alert('".$base->getLang('Password hanya bisa diganti jika sudah lebih dari 1 hari.')."\\n".$base->getLang('Silahkan ulangi lagi')."');document.location='?mod=masterdata_userpass&login_id=&from=uPssd&".MYSID."';</script>");
+            }
+        }
+
+        // cek apakah password nya sama dengan yang lama
+        // if($this->get_var('pass') === $old_pass){
+        //     die("<script language='javascript'>window.alert('".$base->getLang('Password tidak boleh sama dengan password yang lama.')."\\n".$base->getLang('Silahkan ulangi lagi')."');document.location='?mod=masterdata_userpass&login_id=&from=uPssd&".MYSID."';</script>");
+
+        // }
+
+
+
+        // cek password_history 12 terakhir
+        $passmd5 = $passbaru;
+        // Ambil 12 password terakhir yang berumur kurang dari 6 bulan
+        $sql_ph12 = $base->dbquery("
+            SELECT password, type, created_at 
+            FROM password_history 
+            WHERE pid = '".$this->S['userdata']->pid."' 
+            AND created_at > NOW() - INTERVAL '6 months'
+            ORDER BY created_at DESC
+        ");
+
+        while (!$sql_ph12->EOF) {
+            $passOld = trim($sql_ph12->fields['password']);
+            $type    = strtolower($sql_ph12->fields['type']);
+            if (($type == 'text' && strcasecmp($passbaru, $passOld) == 0) || 
+                ($type == 'md5' && $passmd5 == $passOld)) {
+                die("<script language='javascript'>
+                    window.alert('".$base->getLang('Password tidak boleh sama dengan password yang pernah digunakan dalam 6 bulan terakhir.')."\\n".$base->getLang('Silahkan ulangi lagi')."');
+                    document.location='?mod=masterdata_userpass&login_id=&from=uPssd&".MYSID."';
+                </script>");
+            }
+
+            $sql_ph12->MoveNext();
+        }
+
+
+
+        
+
+	    // cek jika ada perubahan user login 
         if($loginname != $this->S['userdata']->login_name && $tipe_akses == 1) {
 
             // cek ada user login sudah terpakai 
@@ -978,11 +1046,34 @@ class MasterData_User extends Modules
         {
             $sql="UPDATE web_users SET login_name='{$loginname}',login_pass='{$passbaru}',is_admin='{$is_admin}', skip_strict_check='{$skip_strict_check}', modify_id=$modid,modify_time='NOW()',change_pass_time='NOW()' WHERE login_id=$loginid";
           	$rs=$base->dbquery($sql);
-			/*
+            $new_pass = $this->get_var('pass');
+            // insert history password
+            $sql_history = "INSERT INTO password_history (pid,password,type) VALUES ($modid,'$new_pass','text')";
+			$rs_history = $base->dbquery($sql_history);
+
+            // Hapus history lama, biar cuma simpan 12 terakhir
+            $sql_hapus_ph = "DELETE FROM password_history 
+                WHERE pid = $modid
+                AND id NOT IN (
+                    SELECT pid FROM password_history 
+                    WHERE pid = $modid
+                    ORDER BY created_at DESC LIMIT 12
+                )";
+            $rs_hapus_ph = $base->dbquery($sql_hapus_ph);
+            /*
             die("Password telah diganti ...<script language='JavaScript'>window.opener.location.replace('?mod=masterdata_user&cmd=list_user&".SID."');window.close();</script>");
-			*/
-			die("".$base->getLang('Password telah diganti')." ...<script language='JavaScript'>window.opener.location.reload();window.close();</script>");
-        }
+	     */
+	    die("<html><body>".$base->getLang('Password telah diganti')."
+<script>
+if (window.opener) {
+    window.opener.location.reload();
+    window.close();
+} else {
+    window.location.href = 'index.php';
+}
+</script></body></html>");
+
+	}
 
         //hanya admin yg bisa ubah akes perm admin ...
         if ($_SESSION['userdata']->is_admin == 't')
@@ -1353,7 +1444,8 @@ class MasterData_User extends Modules
             'UDISABLE'  => (($this->S['userdata']->is_admin=='t')&&($this->S['userdata']->login_id!=$rs->fields['login_id']))?'[<a href="?mod=masterdata_userdisable&login_id={LOGIN_ID}&{SID}" onClick="NewWindow(this.href,\'disableuser\',\'470\',\'230\',\'no\');return false;">'.$dis_ane.'</a>]':'<FONT COLOR="#C0C0C0">['.$dis_ane.']</FONT>',
 */          
 
-            $ugudang  = '[<a href="?mod=akses_gudang&cmd=setup_gudang&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'setup_gudang\',\'500\',\'600\',\'no\');return false;">Gudang</a>]';
+	    $ugudang  = '[<a href="?mod=akses_gudang&cmd=setup_gudang&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'setup_gudang\',\'500\',\'600\',\'no\');return false;">Gudang</a>]';
+	    $rpass = '[<a href="?mod=masterdata_user_noheader&cmd=reset_password_default&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'reset_password_default\',\'500\',\'600\',\'no\');return false;">Reset Password</a>]';
             $tpl->assignDynamic('row', array(
                 'VNO'       => $no++,
                 'UAKSES'    => $uakses,
@@ -1373,7 +1465,12 @@ class MasterData_User extends Modules
                 'PID'  => $rs->fields['pid'],
                 'SID'       => MYSID,
                 'HREF'      => '?mod=masterdata_user&cmd=data_lengkap&login_id='.$rs->fields['login_id'].'&'.SID,
-                'VGROUP'    => ucwords($group)
+		'VGROUP'    => ucwords($group),
+		'VDATE_CHANGE_PASS' => date("d F Y H:i:s", strtotime(str_replace('/', '-', $rs->fields['change_pass_time']))),
+		'VDATE_MODIFY_TIME' => date("d F Y H:i:s", strtotime(str_replace('/', '-', $rs->fields['wkt_modify']))),
+		'VNAME_EDIT' => $rs->fields['name_ubah'],
+                'RPASS' => $rpass
+
             ));
 
             $tpl->parseConcatDynamic('row');
@@ -1389,6 +1486,79 @@ class MasterData_User extends Modules
             ));
 
         $this->tpl = $tpl;
+    }
+
+    function sub_reset_password_default(&$base){
+        $tpl = $base->_get_tpl('reset_password_default.html');
+        $pid = $this->get_var('pid');
+
+        $rs_akses = $base->dbQuery("SELECT login_name,pid FROM web_users a WHERE a.pid IN (1) ORDER BY login_name");
+        $cb = $rs_akses->getMenu2('pid_sel',$wgid,true,false,0,"class='textbox' id='pid_sel'");
+
+        $tpl->assign(array( 
+            'PERHATIAN'=>$base->getlang('Perhatian'),
+            'VTGL_BATAL'=> date('Y-m-d H:i:s'),
+            'INFORMASI_BATAL'=> 'OTORISASI RESET PASSWORD',
+            'PETUGAS'=>$base->getlang('Petugas'),
+            'PASSWORD' => $base->getlang('password'),
+            'ALASAN' => 'ALASAN RESET PASSWORD',
+            'VPETUGAS' => $cb,
+            'DOBATAL' => 'RESET',
+            'KEMBALI' => 'BATAL',
+            'KONFIRMASI' => 'APAKAH ANDA YAKIN INGIN MERESET PASSWORD!',
+            'PID' => $this->get_var('pid')
+
+        ));
+
+
+        $this->tpl = $tpl;
+
+
+    }
+
+    function sub_act_reset_password_default($base){
+        //$base->db->debug = true;
+        $autid = $this->get_var('pid_sel');
+        $pass = $this->get_var('pass');
+		$pass = md5($pass);
+        $pid_ubah = $this->get_var('pid');
+        $description = $this->get_var("alasan_reset_password");
+		$pid_pass = $base->dbGetOne("SELECT login_pass FROM web_users where pid=$autid");
+        if(empty($description)){
+            die('<script language="javascript">alert(\'ALASAN RESET PASSWORD WAJIB DIISI.!\');window.close();</script>');
+        }
+
+		if ($pass == $pid_pass){
+			$ditemukan = 1;				
+			$record['autid']  	   = 0;
+			$record['pid'] 	  	   = $autid;
+			$record['autgid'] 	   = 98; // untuk reset password 
+			$record['description'] = $description .' - PID : ' . $pid_ubah;
+			$record['create_id']	   = $_SESSION['userdata']->pid;
+			$record['modify_id']	   = $_SESSION['userdata']->pid;
+
+			$sql = "select * from auth_history where 1=2";
+			$rs = $base->dbquery($sql);
+			$sql_ins = $base->db->getInsertSql($rs,$record);
+			$insert = $base->dbquery($sql_ins);
+
+            $modify_id = $this->S['userdata']->login_id;
+            
+            $pass_reset = 'CBN123';
+            $pass_reset = md5($pass_reset);
+
+            // update and reset password
+            $sql = "UPDATE web_users SET 
+                        login_pass = '{$pass_reset}',
+                        modify_id = $modify_id,
+                        modify_time = NOW(),
+                        change_pass_time = null
+                    WHERE pid = ". $pid_ubah;
+            $rs = $base->dbquery($sql);
+            die('<script language="javascript">alert(\'Berhasil direset!\'); window.close();</script>');
+		}else{
+            die('<script language="javascript">alert(\'Password Salah!\'); window.close();</script>');
+        }
     }
 
     function _fill_list_users_22juni2020(&$base, $sql) {

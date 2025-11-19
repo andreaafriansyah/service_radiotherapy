@@ -242,12 +242,65 @@ class User extends Modules
               }
               if($_SESSION['userdata']->is_doctor == 't')
               {
-                die("<meta http-equiv='refresh' content='0; url={$base->kcfg['url']}index5.php#m/doctor/doctor_worklist?".MYSID."'>");
+                // config expired pass
+                $expired_pass = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_expired_pass'");
+                
+                $sql = "SELECT * FROM web_users WHERE pid = {$this->S['userdata']->pid}";
+                $rs = $base->dbQuery($sql);
+                if($this->S['userdata']->pid != 1){
+                    if (!$rs->EOF) {
+                        $lastUpdate = strtotime($rs->fields['change_pass_time']);
+                        if (empty($lastUpdate)) {
+                                // Anggap kadaluarsa jika belum pernah ganti password
+                                header("Location: index.php?mod=masterdata_userpass&login_id={$pid}&from=uPssd");
+                                exit;
+                        }
+                        // echo $lastUpdate;exit;
+                        $now = time();
+                        $sixMonths = $expired_pass * 30 * 24 * 60 * 60; // 6 bulan dalam detik
+                        if (($now - $lastUpdate) > $sixMonths) {
+                            // Tampilkan notifikasi atau redirect ke halaman ganti password
+                        header("Location: index.php?mod=masterdata_userpass&login_id={$pid}&from=uPssd");
+                        exit;
+                        }else{
+                            die("<meta http-equiv='refresh' content='0; url={$base->kcfg['url']}index5.php#m/doctor/doctor_worklist?".MYSID."'>");
+
+                        }
+                    }
+                }
+
                   
               }
               else
               {
-            die("<meta http-equiv='refresh' content='0; url={$base->kcfg['url']}main.php?".MYSID."'>");
+                // config expired pass
+                $expired_pass = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_expired_pass'");
+                
+                $sql = "SELECT * FROM web_users WHERE pid = {$this->S['userdata']->pid}";
+                $rs = $base->dbQuery($sql);
+                if($this->S['userdata']->pid != 1){
+                    if (!$rs->EOF) {
+                        $lastUpdate = strtotime($rs->fields['change_pass_time']);
+    			if (empty($lastUpdate)) { 
+        			// Anggap kadaluarsa jika belum pernah ganti password
+        			header("Location: index.php?mod=masterdata_userpass&login_id={$pid}&from=uPssd");
+        			exit;
+    			}
+                        // echo $lastUpdate;exit;
+                        $now = time();
+                        $sixMonths = $expired_pass * 30 * 24 * 60 * 60; // 6 bulan dalam detik
+                        if (($now - $lastUpdate) > $sixMonths) {
+                            // Tampilkan notifikasi atau redirect ke halaman ganti password
+                        header("Location: index.php?mod=masterdata_userpass&login_id={$pid}&from=uPssd");
+                        exit;
+                        }else{
+                            die("<meta http-equiv='refresh' content='0; url={$base->kcfg['url']}main.php?".MYSID."'>");
+
+                        }
+                    }
+		}else{
+		 die("<meta http-equiv='refresh' content='0; url={$base->kcfg['url']}main.php?".MYSID."'>");
+		}
                   
               }
           }
@@ -902,6 +955,54 @@ class User extends Modules
         $last_ip     = $rs->fields['last_ip'];
         if(($last_action=="")&&($last_ip=="")){
             $this->sub_logout($base);
+        }
+    }
+
+    function sub_cek_exp_pass($base){
+        header('Content-Type: application/json');
+
+        // config expired pass
+        $expired_pass = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_expired_pass'");
+
+        $sql = "SELECT * FROM web_users WHERE pid = {$this->S['userdata']->pid}";
+        $rs = $base->dbQuery($sql);
+        if (!$rs->EOF) {
+            $lastUpdate = strtotime($rs->fields['change_pass_time']);
+            $now = time();
+            $sixMonths = $expired_pass * 30 * 24 * 60 * 60; // 6 bulan dalam detik
+        
+            if($this->S['userdata']->pid != '1'){
+                if (($now - $lastUpdate) > $sixMonths) {
+                    // Tampilkan notifikasi atau redirect ke halaman ganti password
+                    echo json_encode([
+                        'status' => true,
+                        'message' => 'change_password',
+                        'url' => 'index.php?mod=masterdata_userpass&login_id=&from=uPssd'
+                    ]);
+                    exit;
+                }else{
+                    // jika tidak perlu ganti password
+                    echo json_encode([
+                        'status'  => false,
+                        'message' => 'ok'
+                    ]);
+                    exit;
+                }
+            }else{
+                // jika tidak perlu ganti password
+                echo json_encode([
+                    'status'  => false,
+                    'message' => 'ok'
+                ]);
+                exit;               
+            }
+        }else{
+            // jika tidak perlu ganti password
+            echo json_encode([
+                'status'  => false,
+                'message' => 'ok'
+            ]);
+            exit;
         }
     }
     
