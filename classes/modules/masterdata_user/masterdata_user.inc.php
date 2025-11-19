@@ -1532,7 +1532,7 @@ if (window.opener) {
 			$ditemukan = 1;				
 			$record['autid']  	   = 0;
 			$record['pid'] 	  	   = $autid;
-			$record['autgid'] 	   = 96; // untuk reset password 
+			$record['autgid'] 	   = 98; // untuk reset password 
 			$record['description'] = $description .' - PID : ' . $pid_ubah;
 			$record['create_id']	   = $_SESSION['userdata']->pid;
 			$record['modify_id']	   = $_SESSION['userdata']->pid;
