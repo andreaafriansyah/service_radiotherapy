@@ -2666,7 +2666,7 @@
 				if ($source == 'radiologi') {
 					$complete_url = $base->kcfg['url'].'print.php?mod=radiologi_result_noauth&romid='.$reff_id;
 				} else if ($source == 'general_consent_patient') {
-				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$reff_id;	
+				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
 				}
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
