@@ -27238,7 +27238,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when bpr.bphid in (5) then rs.service_code
 							when bpr.bphid in (16,30,29,40) then 'OBAT ALKES'
 							when bpr.bphid in (3, 42) AND bpr.base_id NOT IN ($id_makanan) then ptl.tdkcode
-							when bpr.bphid IN (3) AND bpr.base_id IN ($id_makanan) then 'MAKANAN'
+							when bpr.bphid IN (3) AND bpr.base_id IN ($id_makanan) then 'MAKAN'
 							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
 							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
 							when bpr.bphid = 8 then tft.service_code
