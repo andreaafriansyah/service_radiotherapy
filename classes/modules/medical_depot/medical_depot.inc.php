@@ -5078,13 +5078,12 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                 $alert_kurang = "";		
 
 			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
-			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
-				if($is_breakdown){
-						//$avg = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
-						$avg = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");			
-				}else{
-            				$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
-				}
+		if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
+		if($is_breakdown){
+			$avg = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");			
+		}else{
+         		$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
+		}
 			//if($avg<0) $avg = $avg * -1;
 
 			/*
@@ -5108,8 +5107,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             {
               //$VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
               //$VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
-              $VAVG = ($is_excel == 1) ? $avg : number_format($avg,0,',','.');
-              $VAMOUNT = ($is_excel == 1) ? $amount2 : number_format($amount2,0,',','.');
+              $VAVG = number_format($avg,4,',','.');
+              $VAMOUNT = number_format($amount2,4,',','.');
 	    }
 
 	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
@@ -5119,17 +5118,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		$VAVG = number_format($avg, 4, ',', '.'); // "1.2346"	
               	$VAMOUNT = number_format($amount2,4,',','.');
 	    }
-
-	    $vavg_new = $VAVG;
-	    $vavg_new = str_replace(',', '.', $vavg_new); // ubah koma ke titik
-	    $num = (float)$vavg_new; // ubah jadi float
-
-	    if (fmod($num, 1) == 0) {
-		$VAVG = intval($num);
-	    } else {
-	        $VAVG = rtrim(rtrim(number_format($num, 8, '.', ''), '0'), '.');
-	    }
-
+ 
             if($rs->fields['pna']=='t'){
                 $color  = "color:blue";
             }else{
@@ -5141,23 +5130,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             
             if($rs->fields['is_aktif']!='t')
                 $color = "color: red;";
-
-	    if($is_excel == 1){
-		$amount2_new = $avg * ($rs->fields['stok'] * 1);
-		$amount2_new = (float)$amount2_new;
-		if($amount2_new == 0 && $rs->fields['stok'] == 0){
-			$VAVG = $VAVG;    	 
-		}elseif($amount2_new == 0){
-			$VAVG = $amount2_new/1;    	
-		}else if($rs->fields['stok'] == 0){
-			$VAVG = 1/($rs->fields['stok']*1);    
-		}else{
-			$VAVG = $amount2_new/($rs->fields['stok']*1);    
-		}
-		
-		$VAVG = floor($VAVG * 10000) / 10000;	
-		$VAMOUNT = $amount2_new;	
-	    } 
+ 
 	    $tpl->assignDynamic('row', array(
             'COLORPNA'   => $color,
 			'CODES'       => $rs->fields['kode_brg'],
