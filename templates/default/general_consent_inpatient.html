@@ -1,4 +1,214 @@
 <!-- B: general_consent_inpatient.html-->
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<style type="text/css">
+  form fieldset div span {
+    padding: 0px 0;
+    margin:0px 0;
+  }
+
+  .select2-results__option:not([id]) {
+    min-height: 12.8px;
+  }
+  .select2-container--default .select2-selection--single {
+    padding-left: 5px !important;
+  }
+  .select2-results {
+    font-size: 80%;
+  }
+  .select2-container .select2-choice, .select2-selection {
+	width: 500px;
+  }
+</style>
+
+<style>
+[hidden] {
+  display: none !important;
+}
+.padding-10 {
+  padding: 10px;
+}
+.esign-handler > div {
+  display: inline-block;
+}
+/* Buttons */
+.btn {
+  background: #FFF;
+  border: none;
+  box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+  border: 1px solid #CCCCCC;
+  border-radius: 3px;
+  color: #333333;
+  cursor: pointer;
+  display: inline-block;
+  font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+  font-weight: 300;
+  font-size: 12px;
+  letter-spacing: 1px;
+  min-width: 75px;
+  margin-left: 1px;
+  margin-bottom: 1px;
+  padding: 8px 10px;
+  text-align: center;
+  text-shadow: none;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all .2s ease;
+}
+.btn:hover {
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  box-shadow: 0 0 2px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+}
+.btn.btn-primary {
+  background: #3276B1;
+  border: 1px solid #2F70A8;
+  box-shadow: 0 -3px 1px #2f70a8 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+.btn.btn-primary:hover {
+  background: #2C699D;
+}
+.btn.btn-primary:active {
+  background: #265C89;
+  box-shadow: 0 -1px 1px #265c89 inset, 0 0 5px rgba(0, 0, 0, 0.08);
+}
+.esign-action {
+  font-size: 1.25em;
+  width: 100%;
+  text-transform: none;
+}
+.modal-swal {
+  width: 80vw;
+  margin-top: 4em;
+}
+.select2-selection__rendered {
+  font-size: 14px;
+}
+#list-signer, #list-signer-urls {
+  border-collapse: separate;
+  border-spacing: 12px;
+}
+[class^="teraesign-placeholder"] {
+  -webkit-print-color-adjust: exact;
+}
+.list-signer-urls td {
+  vertical-align: middle !important;
+}
+.badge {
+  display:inline-block;
+  min-width:10px;
+  padding:3px 7px;
+  font-size:12px;
+  font-weight:700;
+  color:#fff;
+  line-height:1;
+  vertical-align:middle;
+  white-space:nowrap;
+  text-align:center;
+  background-color:#999;
+  border-radius:3px;
+}
+.badge:empty {
+  display:none
+}
+.btn .badge {
+  position:relative;
+  top:-1px
+}
+a.badge:focus,
+a.badge:hover {
+  color:#fff;
+  text-decoration:none;
+  cursor:pointer
+}
+</style>
+
+<script>
+var PID = '{PID}';
+var REGPID = '{REGPID}';
+var EsignMoreData = {};
+var EsignSignerVisual = 1;
+
+function safeParseJsonFromDataEsign() {
+    const raw = $('.data-esign').html() || '';
+    // split lalu hapus elemen kosong
+    const parts = raw.split('|').map(s => (s||'').trim()).filter(Boolean);
+    if (!parts.length) return null; // tidak ada data
+    const last = parts[parts.length - 1];
+    try {
+        return JSON.parse(last);
+    } catch (err) {
+        console.error('Esign JSON parse error:', err, 'raw:', last);
+        return null;
+    }
+}
+
+function EsignHandler() {
+    let url = new URLSearchParams(window.location.href.split('?')[1]);
+    url.set('esign_print', 't');
+    EsignMoreData['completeUrl'] = 'cetak.php?' + url.toString();
+
+    let dataEsign = $('.data-esign').html().split('|');
+
+    let tpl  = $($('#tplEsignActions')[0].innerHTML.trim());
+
+    Swal.fire({
+        title: 'E-Sign',
+        html: tpl[0].outerHTML,
+        showCloseButton: true,
+        showCancelButton: false,
+        showConfirmButton: false,
+        didOpen: function () {
+            let esignStatus = dataEsign[0];
+            let show = [];
+
+            if (esignStatus < 0) {
+                show = ['btnEsignRequest'];
+            } else if (esignStatus < 2) {
+                show = ['btnEsignSign', 'btnEsignCheckStatus', 'btnEsignDel'];
+            } else {
+                show = ['btnEsignDoc', 'btnEsignDel'];
+            }
+
+           const signerObj = safeParseJsonFromDataEsign();
+
+			$(`.esign-action`).each(function () {
+				if (show.includes($(this).attr('id'))) {
+					$(this)
+						.data('esign', $('.data-esign').html())
+						.data('esign-source', '{VSOURCE_ESIGN}')
+						.data('esign-module', 'general_consent')
+						.data('esign-reff-id', '{VREFF_ID}')
+						.data('esign-regpid', '{REGPID}')
+						.data('esign-pid', '{PID}')
+						.data('signer', signerObj); // bisa null
+
+						const id = $(this).attr('id');
+						const allData = $(this).data();           // semua key/data jQuery
+						console.log('ESIGN ACTION:', id, allData);
+				} else {
+					$(this).hide();
+				}
+			});
+            
+            $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+            $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+            $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+            $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+            $(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
+        },
+    });
+
+    return;
+}
+</script>
+
 <script type="text/javascript">
 	$(document).ready(function () {
 		$(document).off('click', '#CreateTTD').on('click', '#CreateTTD', function () {
@@ -146,6 +356,8 @@
 	<form class="forms smart-form" data-ttd="yes" name="frm" id="frm"
 		action="?mod=patient_noheader&cmd=general_consent_act&status=ranap&regpid={REGPID}&pid={PID}&mode={mode}&{SID}"
 		method="post">
+		<div hidden class="data-esign">{VDATA_ESIGN}</div>
+		<div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
 
 		<div class="listing">
 			<table width="100%" class="typ1 bdr">
@@ -422,21 +634,11 @@
 					<td class="" align="right">Pukul</td>
 					<td>{VALUE_GC_RANAP5}</td>
 					<td align="center">
-						<div id="back_img_1"></div>
-						{VALUE_GC_TTD1}
-						<input myid="check_cara" type="hidden" name="paraf_txt_1" id="paraf_txt_1">
-						<input myid="check_cara" type="hidden" name="data_id[]" id="data_id_d" value="1">
-						<img id="image_paraf_1" src="" style="width: 200px; height: 100px; float: none;">
-						<br>
-						<label id="karyawan1" class="select" style="width:100%;">
-							({VALUE_GC_NAMATTD1})
-						</label>
-						<br>
-						Nama & tanda tangan
-						<br>
-						<a id="CreateTTD" class="btn btn-default btn-sm text-center" data-id="1" style="margin-top: 5px;"> <i class="fa fa-edit"></i>
-						TTD PENTABLET
-						</a>
+						<!-- placeholder e-sign -->
+						<div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+							<div class="teraesign-placeholder-1" data-name="Other" data-signature-name="OTHER" data-person-type="all">[[TTD:{VREFF_ID}:OTHER]]</div>
+						</div>
+						<label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span></label>
 					</td>
 				</tr>
 				<tr>
@@ -453,26 +655,17 @@
 					<td class="" align="right">Pukul</td>
 					<td>{VALUE_GC_RANAP6}</td>
 					<td align="center">
-						<div id="back_img_2"></div>
-						{VALUE_GC_TTD2}
-						<input myid="check_cara" type="hidden" name="paraf_txt_2" id="paraf_txt_2">
-						<input myid="check_cara" type="hidden" name="data_id[]" id="data_id_d" value="2">
-						<img id="image_paraf_2" src="" style="width: 200px; height: 100px; float: none;">
-						<br>
-						<label id="karyawan1" class="select" style="width:100%;">
-						({VALUE_GC_NAMATTD2})
-						</label>
-						<br>
-						Nama & tanda tangan
-						<br>
-						<a id="CreateTTD" class="btn btn-default btn-sm text-center" data-id="2" style="margin-top: 5px;"> <i class="fa fa-edit"></i>
-						TTD PENTABLET
-						</a>
+						<!-- placeholder e-sign -->
+						<div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+							<div class="teraesign-placeholder-2" data-name="Pasien" data-signature-name="PASIEN" data-person-type="patient">[[TTD:{VREFF_ID}:PASIEN]]</div>
+						</div>
+						<label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span></label>
 					</td>
 				</tr>
 			</table>
 			<div style="display: flex; justify-content: flex-end; margin: 12px 12px; gap: 12px;">
 				<!-- <input type="button" class="btn btn-default" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=patient_noheader&cmd=general_consent&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" /> -->
+				 <a href="#" style=" display: {DISP_ESIGN};" class="btn btn-default esign-handler" onClick="EsignHandler();" >E-Sign : {VSTATUS_ESIGN}</a>
 				<input type="button" class="btn btn-primary" name="Simpan" value="Simpan" onClick="chkform_addform(this);">
 			</div>
 		</div>

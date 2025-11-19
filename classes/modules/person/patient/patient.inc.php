@@ -43171,9 +43171,11 @@ $tpl->assign(array(
 					$tpl = $base->_get_tpl('general_consent_inpatient.html');
 				} elseif ($gc_status === 'new') {
 					$tpl = $base->_get_tpl('general_consent_newpatient.html');
+				} elseif ($gc_status === 'rajal' && $gc->fields['create_id'] == -966) {
+					$tpl = $base->_get_tpl('general_consent_apm.html');
 				} elseif ($gc_status === 'rajal') {
-					$tpl = $base->_get_tpl('general_consent_registration.html');
-				} else {
+					$tpl = $base->_get_tpl('general_consent_newpatient.html');
+				}else {
 					$tpl = null;
 				}
 			} else {
@@ -43217,8 +43219,10 @@ $tpl->assign(array(
 				'VALUE_GC_RANAP4' => '<input type="text" style="width: 100% ; float: left;" id="tanggal2" name="tanggal2" readonly value="'.$tanggal2.'">',
 				'VALUE_GC_RANAP5' => '<input type="text" name="pukul" value="'.$pukul.'" style="width: 50px" placeholder="00:00">',
 				'VALUE_GC_RANAP6' => '<input type="text" name="pukul2" value="'.$pukul2.'" style="width: 50px" placeholder="00:00">',
-				'VALUE_GC_RANAP7' => '<input type="text" style="width: 20%" name="ktamu" value="'.$ktamu.'">',
-				'VALUE_GC_RANAP8' => '<input type="text" style="width: 20%" name="diag" value="'.$diag.'">',
+				'VALUE_GC_RANAP7' => '<label><input type="radio" name="ktamu" value="Y" '.($ktamu == "Y" ? "checked" : "").'> Mengizinkan</label>
+									 <label style="margin-left:20px;"><input type="radio" name="ktamu" value="N" '.($ktamu == "N" ? "checked" : "").'> Tidak Mengizinkan</label>',
+				'VALUE_GC_RANAP8' => '<label><input type="radio" name="diag" value="Y" '.($diag == "Y" ? "checked" : "").'> Mengizinkan</label>
+									<label style="margin-left:20px;"><input type="radio" name="diag" value="N" '.($diag == "N" ? "checked" : "").'> Tidak Mengizinkan</label>',
 				'VALUE_GC_RANAP9' => '<input type="text" style="width: 20%" name="lain" value="'.$lain.'">',
 				'VALUE_GC_TTD1' => '<input myid="check_cara" type="hidden" name="paraf_1" id="paraf_1" value="'.$paraf_1.'" data-name="paraf" data-id="1">',
 				'VALUE_GC_TTD2' => '<input myid="check_cara" type="hidden" name="paraf_2" id="paraf_2" value="'.$paraf_2.'" data-name="paraf_nurse" data-id="2">',
@@ -43235,8 +43239,10 @@ $tpl->assign(array(
 				'VALUE_GC_RANAP4' => '<input type="text" style="width: 100% ; float: left;" id="tanggal2" name="tanggal2" readonly>',
 				'VALUE_GC_RANAP5' => '<input type="text" name="pukul" style="width: 50px" placeholder="00:00">',
 				'VALUE_GC_RANAP6' => '<input type="text" name="pukul2" style="width: 50px" placeholder="00:00">',
-				'VALUE_GC_RANAP7' => '<input type="text" style="width: 20%" name="ktamu">',
-				'VALUE_GC_RANAP8' => '<input type="text" style="width: 20%" name="diag">',
+				'VALUE_GC_RANAP7' => '<label><input type="radio" name="ktamu" value="Y"> Mengizinkan</label>
+									 <label style="margin-left:20px;"><input type="radio" name="ktamu" value="N"> Tidak Mengizinkan</label>',
+				'VALUE_GC_RANAP8' => '<label><input type="radio" name="diag" value="Y"> Mengizinkan</label>
+									<label style="margin-left:20px;"><input type="radio" name="diag" value="N"> Tidak Mengizinkan</label>',
 				'VALUE_GC_RANAP9' => '<input type="text" style="width: 20%" name="lain">',
 				'VALUE_GC_TTD1' => '<input myid="check_cara" type="hidden" name="paraf_1" id="paraf_1" data-name="paraf" data-id="1">',
 				'VALUE_GC_TTD2' => '<input myid="check_cara" type="hidden" name="paraf_2" id="paraf_2" data-name="paraf_nurse" data-id="2">',
@@ -43257,12 +43263,14 @@ $tpl->assign(array(
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
 					END) AS esign_status
+					, g.gcid
 				FROM regpatient a
 				LEFT JOIN esign_document ax ON a.regpid = ax.reff_id AND ax.source = '{$source_esign}'
 				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
 				LEFT JOIN person az ON ay.pid = az.pid
+				LEFT JOIN general_consent g ON a.pid = g.pid
 				WHERE 1=1 {$addSQL}
-				GROUP BY a.pid, ax.edid";
+				GROUP BY a.pid, ax.edid, g.gcid";
 			$rs = $base->dbQuery($sql);
 			loadClass('modules.e_sign');
 			$e_s = new e_sign($base, '_dummy');
@@ -43271,11 +43279,12 @@ $tpl->assign(array(
 			'VUSERID_ESIGN' => $this->S['userdata']->pid,
 			'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
 			'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
-			'VREFF_ID' => $rs->fields['pid'],
+			'VREFF_ID' => $iddoc ? $iddoc : $rs->fields['gcid'],
 			'VSOURCE_ESIGN' => $source_esign,
 			'RANDOM_ID' => uniqid('',true),
 			'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
 			'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+			'DISP_ESIGN' => $mode == 'view' ? '' : 'none',
 			));
 
 			$signature = $this->get_var('signature', array(), 'txt');
