@@ -2727,7 +2727,7 @@
 		$record = array(
 			'edid' => $edid,
 			'reff_id' => $reff_id,
-			'regpid' => $regpid,
+			'regpid' => ($source == 'general_consent_patient') ? $pid : $regpid,
 			'title' => $filename,
 			'filename' => $filename,
 			'pdf_location_original' => $dir.$filename,

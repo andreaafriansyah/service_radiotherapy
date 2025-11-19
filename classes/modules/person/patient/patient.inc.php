@@ -43285,6 +43285,7 @@ $tpl->assign(array(
 			'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
 			'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
 			'DISP_ESIGN' => $mode == 'view' ? '' : 'none',
+			'VUSERID_ESIGN_ADMIN' => $this->S['userdata']->pid == 1 ? '' : 'none',
 			));
 
 			$signature = $this->get_var('signature', array(), 'txt');

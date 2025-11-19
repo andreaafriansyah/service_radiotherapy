@@ -672,6 +672,83 @@ function EsignHandler() {
 	</form>
 </div>
 
+<!-- Template untuk Modal E-Sign Actions -->
+<template id="tplEsignActions">
+    <div>
+        <div class="padding-10" style="display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
+            <button class="esign-action btn btn-primary" id="btnEsignRequest" title="Request E-Sign">Request E-Sign</button>
+            <button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</button>
+            <button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign Check Status</button>
+            <button class="esign-action btn btn-primary" id="btnEsignDoc" title="Dokumen E-Sign">Dokumen E-Sign</button>
+            <button class="esign-action btn btn-primary" id="btnEsignDel" title="Delete E-Sign" style="display:{VUSERID_ESIGN_ADMIN};">Delete E-Sign</button>
+        </div>
+    </div>
+</template>
+
+<!-- Template untuk Modal Select Signer -->
+<template id="tplSelectSigner">
+    <div class="modal-body">
+        <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+            <div class="padding-10">
+                <table width="100%" id="list-signer" class="typ1 strp">
+                    <tbody></tbody>
+                </table>
+            </div>
+            <footer>
+                <input type="hidden" id="act" value="request-esign" />
+                <input type="hidden" id="source" />
+                <input type="hidden" id="reff_id" />
+                <input type="hidden" id="module" />
+                <input type="hidden" id="regpid" />
+                <input type="hidden" id="pid" />
+                <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+                <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+            </footer>
+        </div>
+    </div>
+</template>
+
+<template id="tplSelectSignerRow">
+    <tr>
+        <td width="33%" align="left" class="signer-name"></td>
+        <td width="1%">:</td>
+        <td width="66%" align="left">
+            <label class="select signer-option"><i></i></label>
+        </td>
+    </tr>
+</template>
+
+<template id="tplSignDocument">
+    <div class="modal-body">
+        <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
+            <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+            <div class="padding-10">
+                <table width="100%" id="list-signer-urls" class="typ1 strp">
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</template>
+
+<template id="tplSignDocumentRow">
+    <tr>
+        <td width="40%" align="left" class="signer-name"></td>
+        <td width="1%">:</td>
+        <td width="59%" align="left" class="signer-url">
+            <input type="hidden" id="signer_name_real" />
+            <input type="hidden" id="signer_id" />
+            <input type="hidden" id="sign_url" />
+            <label class="btn btn-primary badge btn-esign-sign-this-document" title="Tanda Tangani Dokumen Ini">
+                Tanda Tangani
+            </label>
+            <label class="btn btn-primary badge btn-esign-input-otp-today" title="Input OTP Hari Ini">
+                Input OTP
+            </label>
+        </td>
+    </tr>
+</template>
+
 <script src="{RELPATH}/v5/js/plugin/bootstrap-timepicker/bootstrap-timepicker.min.js"></script>
 <script type="text/javascript">
 	$(() => {
