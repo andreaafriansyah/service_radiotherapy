@@ -43122,7 +43122,7 @@ $tpl->assign(array(
 				'unable_to_change_registration_type_state' => $data->unable_to_change_registration_type == 't' ? 'checked' : '',
 				'charge_for_second_insurance_state' => $data->charge_for_second_insurance == 't' ? 'checked' : '',
 				'apology_for_inconvinience_during_treatment_period_state' => $data->apology_for_inconvinience_during_treatment_period == 't' ? 'checked' : '',
-				'petugas' => ($data->petugas) ? $data->petugas : $base->dbGetone("SELECT name_real FROM person WHERE pid=".$this->S['userdata']->pid),
+				//'petugas' => ($data->petugas) ? $data->petugas : $base->dbGetone("SELECT name_real FROM person WHERE pid=".$this->S['userdata']->pid),
 				'keluarga' => $data->keluarga,
 				'VTGL' => ($rs->fields['create_time'] == '') ? date('d M Y') : date('d M Y', strtotime($rs->fields['create_time'])),
 				'VPKL' => ($rs->fields['create_time'] == '') ? date('H:i') : date('H:i', strtotime($rs->fields['create_time'])),
