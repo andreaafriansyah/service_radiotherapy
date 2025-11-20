@@ -3,7 +3,7 @@
 
     <form id="frm1" name="frm1" action="" method="POST" class="forms" >
         <header>{TITLE}</header>
-        <input type="hidden" name="mod" value="farmasi_transfer_obat_alkes" />
+        <input type="hidden" name="mod" value="migrasi_panel" />
         <input type="hidden" name="cmd" value="monitoring_wacc_search" />
         <input type="hidden" name="xls" value="" />
         <div class="padding-10 form-bg">
@@ -24,7 +24,19 @@
                     <input type="button" value="..." id="item1" class="float btn btn-small btn-default" style="margin: 2px;" />
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="fot">
+                <div>
+                    <label>Kategori Barang</label>
+                    {CB_KATBRG}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{GOL2}</label>
+                    {CB_GOL2}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
                 <div>
                     <label>{IRT}</label>
                     <span>

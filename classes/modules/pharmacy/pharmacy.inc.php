@@ -285,7 +285,7 @@ function sub_pharmacy_menu($base)/*{{{*/
           	$base->getLang('Laporan Kenaikan HNA')	=>	'?mod=tarif_perusahaan&cmd=laporan_perubahan_tarif_grn&'.MYSID,
           )),
 
-		  $base->getLang('Laporan Monitoring WACC') => '?mod=farmasi_transfer_obat_alkes&cmd=monitoring_wacc_search&init=t&'.MYSID,
+		  
 		  
 		  
 		  #$base->getLang('Laporan Pemakaian Paket Amenitis') => '?mod=farmasi_report_stat&cmd=laporan_pemakaian_paket_amenitis&'.MYSID,
