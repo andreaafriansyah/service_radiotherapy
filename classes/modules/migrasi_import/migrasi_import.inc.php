@@ -13496,8 +13496,12 @@ function updating(obj2)
       if (count($debet) <> count($credit)) die('jumlah baris debet todak sama dengan credit');
 
       $sqli = array();
-      $sqli[] = "ALTER TABLE gl_trans DISABLE TRIGGER ALL";
-      $sqli[] = "ALTER TABLE gl_transdetail DISABLE TRIGGER ALL";
+      $sqli[] = "ALTER TABLE gl_trans DISABLE TRIGGER gl_trans_tr";
+      $sqli[] = "ALTER TABLE gl_trans DISABLE TRIGGER gl_trans_tr1";
+      $sqli[] = "ALTER TABLE gl_trans DISABLE TRIGGER tfau_gl_trans";
+      $sqli[] = "ALTER TABLE gl_trans DISABLE TRIGGER tfbu_gl_trans";
+      $sqli[] = "ALTER TABLE gl_transdetail DISABLE TRIGGER gl_transdetail_tr";
+      $sqli[] = "ALTER TABLE gl_transdetail DISABLE TRIGGER tfaiud_gl_transdetail";
       $sqli[] = "INSERT INTO gl_trans_backup SELECT * FROM gl_trans WHERE gltid=$gltid";
       $sqli[] = "INSERT INTO gl_transdetail_backup SELECT * FROM gl_transdetail WHERE gltid=$gltid";
       $sqli[] = "UPDATE gl_trans_backup SET modify_id=1, modify_time='{$rs->fields['newdate']}' WHERE gltid=$gltid AND modify_time='{$rs->fields['modify_time']}'";
@@ -13541,8 +13545,12 @@ function updating(obj2)
         //$rs->moveNext();
       }
 
-      $sqli[] = "ALTER TABLE gl_trans ENABLE TRIGGER ALL";
-      $sqli[] = "ALTER TABLE gl_transdetail ENABLE TRIGGER ALL";
+      $sqli[] = "ALTER TABLE gl_trans ENABLE TRIGGER gl_trans_tr";
+      $sqli[] = "ALTER TABLE gl_trans ENABLE TRIGGER gl_trans_tr1";
+      $sqli[] = "ALTER TABLE gl_trans ENABLE TRIGGER tfau_gl_trans";
+      $sqli[] = "ALTER TABLE gl_trans ENABLE TRIGGER tfbu_gl_trans";
+      $sqli[] = "ALTER TABLE gl_transdetail ENABLE TRIGGER gl_transdetail_tr";
+      $sqli[] = "ALTER TABLE gl_transdetail ENABLE TRIGGER tfaiud_gl_transdetail";
       myprint_r($sqli);
       $base->db->debug = true;
       $ret = $base->array_trans_execute($sqli);
