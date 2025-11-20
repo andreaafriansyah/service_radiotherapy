@@ -6116,7 +6116,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         $this->tpl = $tpl;
     } /*}}}*/
   
-    function sub_movement_report_search($base) /*{{{*/
+  function sub_movement_report_search($base) /*{{{*/
   {
     //$base->db->debug = true;
     $tpl = $base->_get_tpl('movement_report_search.html');
@@ -6181,9 +6181,9 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   }/*}}}*/
 
   // kalau edit movement report hati2.. baiknya konsultasi dulu
-  function sub_movement_report_list($base) /*{{{*/
+  function sub_movement_report_list ($base) /*{{{*/
   {
-    // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+    if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     $xls      = $this->get_var('xls');
     
         $tgl1   = trim($this->get_var('tgl1',date('d-m-Y')));
@@ -6435,6 +6435,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
     $this->tpl = $tpl;
   } /*}}}*/
+
+  
   
   //movement report rasa Overview Ledger baru :: author erik
   function sub_movement_report_list_old($base) /*{{{*/
