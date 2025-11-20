@@ -39,7 +39,7 @@ function show_hide_filter(myval)
 	$viewdokterpabrik = 'none';
 	$('#material_type').hide();
 	
-	if(myval == 'obat') 
+	if(myval == 'obat' || myval == 'obat_new') 
 	{
 		$viewpenjamin = '';
 		$viewgudang = '';
@@ -390,6 +390,7 @@ form fieldset div span{
 					<label for="">{Jenis Laporan}</label>
 					<select name="jenis_laporan" id="jenis_laporan" onchange="show_hide_filter(this.value)">
 						<option value="obat" >{Laporan Penjualan Obat}</option>
+						<option value="obat_new" >{Laporan Penjualan Obat New}</option>
 						<option value="pasien" >{Laporan Penjualan Obat Per Pasien}</option>
 						 <option value="pasien_konsi" >{{Laporan Penjualan Obat Konsinyasi Per Pasien}}</option>
 						<option value="penjamin" >{Laporan Penjualan Obat Per Penjamin}</option>

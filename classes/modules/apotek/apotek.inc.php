@@ -303,7 +303,10 @@ class apotek extends Modules
 						$base->getLang('Tebusan Resep(elektronik)') => '?mod=apotek_farmasi_report_stat&cmd=tebusan_resep_elektronik&'.MYSID,
 						$base->getLang('Laporan Pendapatan Tuslah') => '?mod=lap_petugas_r&cmd=list_uang_r&'.MYSID,
 						$base->getLang('Laporan Insentif Tuslah') => '?mod=lap_petugas_r&cmd=list_uang_r_new&'.MYSID,
-						$base->getLang('Laporan Retur Resep') => '?mod=retur_resep&cmd=report_retur_resep&'.MYSID,
+						$base->getLang('Laporan Retur Resep')	=> array('report.png', array(
+					  		$base->getLang('Laporan Retur Resep Old') => '?mod=retur_resep&cmd=report_retur_resep&'.MYSID,
+							$base->getLang('Laporan Retur Resep New') => '?mod=retur_resep&cmd=report_retur_resep_new&'.MYSID,	 
+						)),
 						#$base->getLang('Laporan <i>Morning Briefing</i>') => '?mod=farmasi_report_apotek&cmd=report_morning_briefing&'.MYSID,
 						#$base->getLang('Laporan Penulisan Resep') => '?mod=farmasi_report_apotek&cmd=report_penulisan_resep&'.MYSID,
 						#$base->getLang('Laporan Rekapitulasi Resep Per Penjamin') => '?mod=farmasi_report_apotek&cmd=report_rekap_resep_firm&'.MYSID,

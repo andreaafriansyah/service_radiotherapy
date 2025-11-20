@@ -1,0 +1,172 @@
+<!-- start farmasi_report_retur_resep_v2.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset {
+		min-height: 55px;
+	}
+
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#firm_id, #hcid, #room').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<div class="general-container">
+    <!-- BEGIN DYNAMIC BLOCK: html -->
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+
+    <form action="" method="POST" id="frm1" name="frm1" class="forms">
+        <header>Laporan Retur Resep New</header>
+        <!--input type="hidden" name="mod" value="af_report_retur_resep"-->
+        <input type="hidden" name="mod" value="retur_resep">
+        <input type="hidden" name="cmd" value="report_retur_resep_new">
+        <input type="hidden" name="xls" value="">
+        <input type="hidden" name="aksi" id="aksi" value="">
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <Div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%" type=text name="tgl1" id="tgl1" size=11 maxlength=10 value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type=text name="tgl2" id="tgl2" size=11 maxlength=10 value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </Div>
+            </fieldset>
+            <fieldset class="sxt">
+                <Div>
+                    <label>{nama pasien}</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien" value="" />
+                </Div>
+            </fieldset>
+            <fieldset class="sxt">
+                <Div>
+                    <label>{nama item}</label>
+                    <input type="text" name="nama_item" id="nama_item" value="" />
+                </Div>
+            </fieldset>
+            <fieldset class="fth">
+                <Div>
+                    <label>{penjamin} </label>
+                    {CPENJAMIN}
+                </Div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Kelas}}</label>
+										{CB_HCID}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Ruang}}</label>
+										{CB_ROOM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type=button value="Simpan Ke Excel" onClick="frm1.aksi.value='ok';frm1.xls.value='yes';frm1.submit();">
+            </div>
+            <input class="btn btn-primary" type=submit value="Cari" name="search" onClick="frm1.aksi.value='ok';frm1.xls.value='';">
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <!-- END DYNAMIC BLOCK: html -->
+
+    <table  width="100%"  id="mainTable" class="typ1 strp">
+        <thead align="center"> 
+        	<tr>
+        		<th>No</th>
+                <th>Nomor Transaksi</th>
+                <th>Gudang Transaksi</th>
+                <th>Tanggal Transaksi</th>
+                <th>User Transaksi</th>
+                <th>Tanggal Masuk Pasien</th>
+                <th>RM</th>
+                <th>Nama Pasien</th>
+                <th>Jenis Kelamin</th>
+                <th>OP/IP Type</th>
+                <th>Nama Dokter</th>
+                <th>Departemen</th>
+                <th>Jenis Item</th>
+                <th>Kode Item</th>
+                <th>Nama Item</th>
+                <th>Harga Jual</th>
+                <th>QTY</th>
+                <th>Satuan</th>
+                <th>Total Harga Jual</th>
+                <th>Penjamin</th>
+                <th>Penjamin Tambahan</th>
+                <th>Status Invoice</th>
+                <th>Tanggal Pelunasan</th>
+                <th>Tanggal Pasien Keluar</th>
+                 <th>No Retur</th>
+        	</tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr align="center"> 
+            <td align="center">{VNO}</td>
+            <td align="center">{VNO_RESEP}</td>
+            <td>{VRUANG}</td>
+            <td>{VTGLRETUR}</td>
+            <td>{VUSER}</td>
+            <td>{VTGL_MASUK}</td>
+            <td>{VNORM}</td>
+            <td>{VNAMA}</td>
+            <td align="right">{VJENIS_KELAMIN}</td>
+            <td align="right">{VJENIS_PASIEN}</td>
+            <td>{VNAMA_DOK}</td>
+            <td align="center">{VDEPARTEMENT}</td>
+            <td align="center">{VJENIS_ITEM}</td>
+            <td align="center">{VKODE_ITEM}</td>
+            <td align="center">{VITEM}</td>
+            <td>{VHARGA_JUAL}</td>
+            <td align="center">{VJML}</td>
+            <td>{VSATUAN}</td>
+            <td>{VTUNAI}</td>
+            <td align="center">{VPENJAMIN}</td>
+            <td align="center">{VPENJAMIN_TAMBAHAN}</td>
+            <td>{VSTATUS_INVOICE}</td>
+            <td>{VTANGGAL_PELUNASAN}</td>
+            <td>{VPASIEN_KELUAR}</td>
+            <td>{VKODE_RETUR}</td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        	<tr style="display: none;">
+        		<td colspan="14">&nbsp;</td>
+        		<td align="right">Total:</td>
+        		<td align="right">{VTOT1}</td>
+        		<td align="right">{VTOT2}</td>
+        	</tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="25" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end farmasi_report_retur_resep_v2.html -->
