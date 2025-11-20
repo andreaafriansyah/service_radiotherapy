@@ -41229,7 +41229,7 @@ $tpl->assign(array(
 		$rsa = $base->dbQuery("SELECT * FROM patient_alergi WHERE pid = $pid AND data <> 'Other : Tidak Ada Alergi' ORDER BY entry_time DESC");
 
 		if ($rsa->EOF) {
-			$tpl->Assign(array('row' => '<tr><td colspan="2" align="center">Tidak Ada Data</td></tr>'));
+			$tpl->Assign(array('row' => '<tr><td colspan="2" align="center">Tidak Ada Alergi</td></tr>'));
 		}
 
 		$no = 1;
