@@ -1,0 +1,400 @@
+<!-- start print_laboratory_pa.html-->
+<script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
+<script type="text/javascript">
+        tinyMCE.init({
+                // General options
+                // mode : "textareas",
+                theme : "advanced",
+                plugins : "table",
+                width : "110",
+                height: "185",
+
+                // use <br> on enter
+                forced_root_block : false,
+                force_br_newlines : true,
+                force_p_newlines : false,
+
+                plugins : "pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave",
+
+                // Theme options
+                theme_advanced_buttons1 : "bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,|,outdent,indent,blockquote,|,formatselect,fontselect,",
+                theme_advanced_buttons2 : "fontsizeselect,|,undo,redo,|,insertdate,inserttime,|,forecolor,backcolor,|,sub,sup,|,cleanup,code,|,preview,fullscreen,|,",
+                theme_advanced_buttons3 : "tablecontrols,|,hr,removeformat,visualaid",
+                //theme_advanced_buttons4 : "",
+                //theme_advanced_toolbar_location : "top",
+                //theme_advanced_toolbar_align : "left",
+                //theme_advanced_statusbar_location : "bottom",
+                //theme_advanced_resizing : true,
+
+                // Example content CSS (should be your site CSS)
+                content_css : "css/content.css",
+
+                // Drop lists for link/image/media/template dialogs
+                template_external_list_url : "lists/template_list.js",
+                external_link_list_url : "lists/link_list.js",
+                external_image_list_url : "lists/image_list.js",
+                media_external_list_url : "lists/media_list.js",
+
+                // Style formats
+                style_formats : [
+                        {title : 'Bold text', inline : 'b'},
+                        {title : 'Red text', inline : 'span', styles : {color : '#ff0000'}},
+                        {title : 'Red header', block : 'h1', styles : {color : '#ff0000'}},
+                        {title : 'Table styles'},
+                ],
+
+                // Replace values for the template plugin
+                template_replace_values : {
+                        username : "Some User",
+                        staffid : "991234"
+                }
+        });
+</script>
+<!-- /TinyMCE -->
+<!-- /TinyMCE -->
+<script src="images/adm.js"></script>
+<script language="JavaScript">
+ $(document).ajaxStop(function(){
+        removeListStyleClasses();
+ });
+ function removeListStyleClasses() {
+        const lists = document.querySelectorAll("ul, ol");
+        lists.forEach(list => {
+                list.classList.remove("no-style"); // Replace "no-style" with the actual class name
+        });
+}
+function printPage(row)
+{
+        window.reload();
+        {BILL_STATUS_ALERT}
+        alert(document.getElementById('NAMA').value);
+        document.getElementById('divButtons').style.visibility = 'hidden';
+        window.print();
+        window.location.replace('print_no_style.php?mod=laboratorium_list_order_search_detail&NAMA='+document.getElementById('NAMA').value+'&locid={LOCID}&{SID}');
+        return false;
+}
+
+function new_print()
+{
+        //document.getElementById('divButtons').style.visibility = 'hidden';
+        //document.getElementById('dsetting').style.visibility = 'hidden';
+        //document.getElementById('show_head').style.visibility = 'hidden';
+        window.print();
+        window.location.reload();
+        //document.getElementById('divButtons').style.visibility = 'visible';
+        //document.getElementById('dsetting').style.visibility = 'visible';
+        //document.getElementById('show_head').style.visibility = 'visible';
+        return false;
+}
+
+function printPageFirst()
+{
+        {BILL_STATUS_ALERT}
+        //document.getElementById('divButtons').style.visibility = 'hidden';
+        //document.getElementById('dsetting').style.visibility = 'hidden';
+        //document.getElementById('show_head').style.visibility = 'hidden';
+        //add by zuly untuk menginsert data print ke lab_print_history
+        NewWindow('?mod=print_lab_execute&locid={LOCID}&{SID}','print_lab_va',350,200,'yes');
+        window.print();
+        window.location.reload();
+        //window.location.replace('print_no_style.php?mod=laboratorium_list_order_search_detail&first=yes&locid={LOCID}&view={VIEW}&{SID}');
+        //document.getElementById('divButtons').style.visibility = 'visible';
+        //document.getElementById('dsetting').style.visibility = 'visible';
+        //document.getElementById('show_head').style.visibility = 'visible';
+        return false;
+}
+
+function konfirmasi() {
+        {BILL_STATUS_ALERT}
+        var s = '?mod=laboratorium_list_order_search_detail_print&locid={LOCID}&{SID}';
+        //var lieur = document.getElementById('lodid');
+        NewWindow(s,'print_lab',400,300,'yes');
+        return false;
+}
+
+function show_setting()
+{
+        if(document.getElementById('id_show').value == 'n')
+        {
+                document.getElementById('id_show').value = 'y';
+                document.getElementById('dsetting').style.display = '';
+        }
+        else
+        {
+                document.getElementById('id_show').value = 'n';
+                document.getElementById('dsetting').style.display = 'none';
+        }
+}
+
+ function verifikasi(id) {
+      NewWindow("index.php?mod=verifikasi_penunjang_medis&is_lab=t&is_rad=f&id="+id+"&regpid={regpid}&pid={pid}", "verikasi penunjang medis", 600, 500, "  no");
+      return false;
+  }
+
+</script>
+<style type="text/css">
+        .print table th.hinfo {background:none;color:#333;text-align:left;border-bottom: 1.8px solid #000; padding-bottom:4px;}
+        .print table th.hinfo h1.titlenya{float:right;font-size:1.4em;;font-style:italic;padding:0;margin:40px 0 0; border:none;}
+        .print table th.hinfo img {margin-right:10px;height:64px; width:auto; float:left}
+        .print table th.hinfo div.hinfo h1 {border:none; margin:0; padding:0;font-size:1.5em;}
+        .print table th.hinfo div.hinfo span {display: block;font-size: 0.75em;font-style: italic;font-weight: normal;}
+
+        .print table table.bordered {font-size: 0.85em;}
+        .print table table.bordered th {padding: 6px;text-transform:uppercase;border:1px solid #ccc;}
+        .print table table.bordered td {padding: 3px 8px;border-left:1px solid #ccc;}
+        .print table table.bordered td.label {padding: 3px 8px;border:1px solid #ccc;}
+
+        .print table table.hinfo2 {font-size: .79em;}
+        .print table table.hinfo2 td {padding: 1px 4px;}
+        .print table table.hinfo2 td.isi {text-indent:-6px;}
+        .print table table.hinfo2 td.isi_left {text-indent:-6px; padding-right:12px;}
+
+        .print table tbody tr td table.bordered {border : none !important;}
+        .print table tbody tr td table.bordered tbody {border : none !important;}
+        .print table tbody tr td .bordered tr.hideme td {border:none !important; font-family: "Courier New", Courier, monospace; font-size:15px}
+        /*.print table tbody tr td .bordered tr.hideme td.result {text-indent:-8px;}*/
+
+        .print table thead th table.hinfo2 tbody tr td.val {text-indent:-3}
+
+        .print div.printfooter{text-align:center; color: #333;font: 0.6em Arial,Helvetica,sans-serif;}
+
+        @media print {
+                /*.print table thead tr th.hinfo {height: 110px;}*/
+
+                @page{
+                        margin-top:110px;
+                        margin-bottom:60px;
+                }
+
+                #last_content:after {
+                        display: block;
+                        content: "";
+                        margin-bottom: 594mm; /* larger than largest paper size you support */
+                }
+                #diagnose_txt{width: 500px !important;}
+        }
+        ol, ul {
+                /*list-style: revert !important; */
+                margin-left: 22px !important;
+                }
+</style>
+<div class="print_function" id="divButtons" style="{VIEW_ONLY}">
+  <form method="post" action="?mod=laboratorium_list_order_search_detail&locid={LOCID}&{SID}">
+    {PRINTABLE}
+    <input type="button" value="Close" onclick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+  <!--{VGROUP} -->
+    <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onclick="show_setting();">
+                <input type="button" onClick="verifikasi({VLOCID});" style="display:{dis_tom_verif};" value="Verifikasi" />
+
+
+  </form>
+</div>
+
+ <div class="setfloat" id="dsetting" style="display: none;">
+                <form id="frm" name="frm" action="?mod=laboratory_list_order_search_detail&reload=1&locid={LOCID}&{SID}" method="post">
+      <div class="tableTitle frm">Print Settings</div>
+      <table width="100%" id>
+
+        <tbody>
+        <tr>
+          <td class="label" style="vertical-align: middle;" width="20%">Template</td>
+          <td> <select id="cmbtmp" name="cmbtmp" style="width: 100%">
+                    <option value="tmpnormal" {selecttmpnormal} >Template Normal</option>
+                    <option value="tmptext" {selecttmptext} >Template Text</option>
+                     <option value="tmpfnab" {selecttmpfnab} >Template FNAB - Sitologi - Patalogi Anatomi</option>
+                     <option value="tmpmikro" {selecttmpmikro} >Template Mikrobiologi</option>
+                  <!--   <option value="tmpsito" {selecttmpsito} >Template Sitologi</option>
+                    <option value="tmppa" {selecttmppa} >Template Patalogi Anatomi</option> -->
+                </select>
+          </td>
+        </tr>
+            <tr>
+                <td colspan="2">
+                  <div class="setscroll">
+                  <table width="100%">
+                  <tbody>
+                  <!-- BEGIN DYNAMIC BLOCK: row_setting -->
+                  {GROUPSETTING}
+                  <tr>
+                    <td align="center" width="5%" style="vertical-align: middle"><input name="toprint[{LPID}]" id="toprint[{LPID}]" type="checkbox" value="t" {checked} /></td>
+                    <td style="vertical-align: middle">{VSETPEMERIKSAAN}</td>
+                  </tr>
+                  <!-- END DYNAMIC BLOCK: row_setting -->
+                  </tbody>
+                </table>
+                </div>
+              </td>
+              </tr>
+              </tbody>
+      </table>
+      <input name="submit" type="submit" value="{reload}" />
+   </form>
+</div>
+<div class="print" style="border: ;font-size:17px;padding:0;">
+<!--style="margin-left:50px; margin-right:100px;"-->
+<table width="100%" class="cleared" style="margin:0;" >
+    <tr>
+        <td class="hinfo">
+         <img src="{VLOGO}" style="height:80px; width:auto; float:left">
+         <div style="float:left;" class="hinfo">
+            <h1 style="margin:0;padding:0;">{VCOMPANY}</h1>
+            <span>{VADDRESS}</span>
+            <span>Phone/Fax : {VPHONE} / {VFAX}</span>
+            <span>{VCITY} - {VPROV}</span>
+            <!--<span>NPWP : {VNPWP} </span> -->
+         <!-- </div>
+                 <div style="float:left;width:60%; text-align:center;margin-top:59px;" class="hinfo">
+                        <h1 style="font-size:1.3em; font-weight:bold; margin:0;padding:0;">Hasil Pemeriksaan Laboratorium</h1>
+                 </div> -->
+        </td>
+    </tr>
+</table>
+<!--div style="float:left; font-size:.7em;"> Tanggal Verifikasi : {tanggal_verif}</div-->
+
+    <h1>
+        <div>
+            {{Medical Record Number}}
+            <span>{VNO_PID}</span>
+        </div>
+
+        {HASIL_LABORATORIUM}
+        <span>{VTGL_NOW}, {VJAM_NOW}</span>
+    </h1>
+<table style="width:100%;">
+        <thead>
+                <!-- <tr>
+                        <th class="hinfo" style="border-bottom:none;">
+                                <img src="{VLOGO}" style="">
+                                <div style="float:left;" class="hinfo">
+                                        <h1 style="">{VCOMPANY}</h1>
+                                        <span>{VADDRESS}</span>
+                                        <span>Phone/Fax : {VPHONE} / {VFAX}</span>
+                                        <span>{VCITY} - {VPROV}</span>
+                                </div>
+                        </th>
+                </tr> -->
+            <tr>
+            <td colspan="2">
+                <!-- BEGIN DYNAMIC BLOCK: atas -->
+                <!-- This Content Supposed To Be Patient Info Table Below -->
+                <!-- END DYNAMIC BLOCK: atas -->
+
+                <table width="100%">
+                    <tr>
+                        <td colspan="4" class="label">{Nama}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="name">{VNAMA} ({VSEX})</td>
+                    </tr>
+                    <tr>
+                        <td class="label" width="20%">No. PA</td>
+                        <td width="30%">: {VNO_LAB_PA}</td>
+                        <td class="label" width="20%">{{Tgl Bahan Diterima}}</td>
+                        <!-- <td width="30%">: {VTGL_IN} - {VTGL_OUT}</td> -->
+                        <td width="30%">: {VTGLPERIKSA}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{Usia}</td>
+                        <td>: {VUSIA}</td>
+                        <td class="label">{Poly / Ward}</td>
+                        <td>: {VPOLY}, {VWARD}</td>
+                    <tr>
+                    <tr>
+                        <td class="label">{Dokter_Perujuk}</td>
+                        <td>: {VDOKTER}</td>
+                        <td class="label">{Penjamin}</td>
+                        <td>: {VPENJAMIN}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">{Alamat}</td>
+                        <td>: {VALAMAT}</td>
+                        <td class="label">{{Tanggal Sampling}}</td>
+                        <td>: {VTGL_SAMPLE}</td>
+                    </tr>
+                    </tr>
+                    <tr>
+                        <td class="label"></td>
+                        <td></td>
+                        <td class="label">{{Tanggal Jawab}}</td>
+                        <td>: {VTGL_PERIKSA}</td>
+                    </tr>
+                    <tr>
+                            <td colspan="10"><hr style="border:1px solid #000;"></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        </thead>
+        <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: atas -->
+                <!-- This Content Supposed To Be Patient Info Table Below -->
+                <!-- END DYNAMIC BLOCK: atas -->
+                <tr style="border: ;">
+                        <td colspan="2" style="border: ;">
+                                <table width="100%" class="bordered" >
+                                        <tbody style="border:1px solid #ccc;">
+                                                <tr  class='hideme'>
+                                                    <td>DIAGNOSA KLINIS</td>
+                                                    <td align="center" style="float: left;">:</td>
+                                                    <td style=""><div id="diagnose_txt" style="width: 900px;display: block;word-wrap: break-word;">{VIDIAG_KLINIK}</div></td>
+                                                    <td></td>
+                                                </tr>
+                                                <!-- BEGIN DYNAMIC BLOCK: row_detail -->
+                                                   {VSUB_PARAM}
+                                                <!-- END DYNAMIC BLOCK: row_detail -->
+                                                <!-- BEGIN DYNAMIC BLOCK: bawah -->
+                                                <!-- On Old One This Supposed To Be A Row --->
+                                                <!-- END DYNAMIC BLOCK: bawah -->
+                                        </tbody>
+                                </table>
+                        </td>
+                </tr>
+                <tr style="display:">
+                        <td width="70%" style="vertical-align: middle;">
+                                <table width="100%" class="bordered" style="display: none;" >
+                                        <tbody style="border:1px solid #ccc;">
+                                                <tr  class='hideme'>
+                                                        <td style="width: 20%;"> CATATAN</td>
+                                                        <td align="center" style="float: left;width: 2%;">:</td>
+                                                        <td style="float: left;">{VNOTE2}</td>
+                                                </tr>
+                                        </tbody>
+                                </table>
+                        </td>
+                        <td align="center" style="font-size:.85em;border: ;">
+                          <div style="height: 110px;">
+                                <!--{VCITY}, {VNOW}<br-->
+                                <!-- {VCITY}, {VTGL_PERIKSA}<br>
+                                Pemeriksa <br> -->
+                                Spesialis Patologi Anatomi <br><br>
+                                <div style="display:{DISPMOBILE}"><img src="https://chart.googleapis.com/chart?chs=150x150&amp;cht=qr&amp;chl={KETMOBILE}&amp;choe=UTF-8" alt="QR code"></div>
+                           </div>
+                           <br>
+                           {VDOK_TESTER}
+                        </td>
+
+                </tr>
+        </tbody>
+        <tfoot>
+         <!--        <tr>
+                        <td colspan="2" style="text-align:center;font-size:.85em;">
+                                <hr style="margin: 1.5px;border:1px solid #000;">Apabila ada keraguan jawaban mohon menghubungi pemeriksa.
+                        </td>
+                </tr>
+                <tr>
+                    <td colspan="6" style="display:{dis_verif}">
+                      <br>
+                      <b>Telah Diverifikasi oleh dokter {nm_dokter_verif} pada tanggal {tanggal_verif}</b>
+                    </td>
+                </tr> -->
+        </tfoot>
+</table>
+</div>
+
+<div class="page-break"></div>
+{UPLOAD_SECTION}
+</div>
+
+<!-- E: Page Print -->
+<!-- end print_laboratory_pa.html-->
+
