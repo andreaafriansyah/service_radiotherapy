@@ -126,9 +126,10 @@
                 <th>{DESC}</th>
                 <th>{TYPE_DISC}</th>
                 <th>{{Keterangan Diskon}}</th>
-                <th>{HARGA}</th>
+                <th>{{Keterangan Diskon Detail}}</th>
+		        <th>{HARGA}</th>
                 <th>{DISC}</th>
-                <th>{DIBAYAR}</th>
+                <!--<th>{DIBAYAR}</th> -->
             </tr>
         </thead>
         <tbody>
@@ -148,20 +149,21 @@
                 <td align="left">{VKASIR}</td>
                 <td align="left">{VDESC}</td>
                 <td align="center">{VTYPE_DISC}</td>
-                <td>{VKET_DISC}</td>
+		        <td>{VKET_DISC}</td>
+                <td>{VKET_DISC_D}</td>
                 <td align="right">{VHARGA}</td>
                 <td align="right">{VDISC}</td>
-                <td align="right">{VDIBAYAR}</td>
+                <!-- <td align="right">{VDIBAYAR}</td> -->
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="12">Total :</td>
+                <td colspan="13">Total :</td>
                 <td>Total :</td>
                 <td align="right">{VTOTHARGA}</td>
                 <td align="right">{VTOTDISC}</td>
-                <td align="right">{VTOTBAYAR}</td>
+                <!--<td align="right">{VTOTBAYAR}</td>-->
             </tr>
         </tfoot>
     </table>
