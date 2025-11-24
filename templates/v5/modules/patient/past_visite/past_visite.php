@@ -78,7 +78,7 @@
             $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
             $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
 
-            if($use_konsol == 't'){
+            if($use_konsol == 't' && $pid_primary != 0 && $branch != 1){
                 LoadClass('modules.konsolidasi');
                 $console = new konsolidasi($base);
                 $console->Q['pid'] = $pid;
@@ -87,7 +87,9 @@
                 $console->Q['periode_sampai'] = date('Y-m-d',strtotime($edate));
                 $dataKunjunganPatient = $console->sub_searchPastVisit($base);
                 $returnConsole = json_decode($dataKunjunganPatient, true);
-            }
+            }else{
+                $returnConsole['error'] = 'Not Console';
+            } 
 
             if(isset($returnConsole['error']) && $returnConsole['error'] || $branch == 1 || $use_konsol == 'f'){
                 $sql = "SELECT a.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien, b.regpid, b.no_reg,
@@ -102,7 +104,7 @@
                         LEFT JOIN person preg ON b.create_id = preg.pid
                         LEFT JOIN person pdis ON b.discharge_by = pdis.pid
                         WHERE a.pid = b.pid AND a.pid = ? AND date(b.reg_date) BETWEEN ? AND ?
-                        ORDER BY b.regpid DESC";
+                        ORDER BY b.reg_date DESC";
     
                 // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
                 $base->dbsetMode(ADODB_FETCH_ASSOC);
