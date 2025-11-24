@@ -1,0 +1,274 @@
+<!-- START : monitoring_pengiriman_new_jkn.html -->
+<style>
+    td {
+        text-transform: none !important;
+    }
+
+    .tableLegend {
+        background: #F3F6FB;
+        border: 1px solid #CCCCCC;
+        padding: 5px;
+        margin: 0 5px;
+        color: #000;
+        font: .7em Arial, Helvetica, sans-serif;
+        font-weight: normal;
+        font-weight: bold;
+        text-shadow: 1px 1px 0 #EDF3FB;
+        text-align: left;
+        text-transform: capitalize;
+    }
+</style>
+<div class="general-container">
+
+    <form name="search" method="get" action="?" class="forms" style="width:1000px;margin:auto;">
+        <input name="mod" type="hidden" value="webservice_jkn_v2_head">
+        <input name="cmd" type="hidden" value="monitoring_pengiriman_new">
+        <input id="data_kirim_ulang" type="hidden" value="" />
+        <header>
+            Log Internal Pengiriman JKN Antrian (New Format)
+        </header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div>
+                    <label>Status Pengiriman</label>
+                    <select name="status_pengiriman" id="status_pengiriman">
+                        <option value=""></option>
+                        <option value="t" {VSELSTt}>Sudah Terkirim</option>
+                        <option value="f" {VSELSTf}>Belum Terkirim</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode Booking</label>
+                    <input type="text" name="kode_booking" id="kode_booking" value="{VKODE_BOOKING}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Kode Respon</label>
+                    <select name="kode_respon" id="kode_respon">
+                        <option value=""></option>
+                        <option value="200" {VSELKR200}>200</option>
+                        <option value="201" {VSELKR201}>201</option>
+                        <option value="208" {VSELKR208}>208</option>
+                        <option value="99" {VSELKR99}>Selain 200</option>
+                        <option value="98" {VSELKR98}>Selain 200 & 208</option>
+                        <option value="-999" {VSELKR-999}>-999</option>
+                        <option value="-998" {VSELKR-998}>-998</option>
+                        <option value="-997" {VSELKR-997}>-997</option>
+                        <option value="-996" {VSELKR-996}>-996</option>
+                        <option value="-995" {VSELKR-995}>-995</option>
+                    </select>
+                </div>
+            </fieldset>
+            
+
+            <fieldset class="thd">
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input class="float" style="width: 35%;" type="text" id="tgl1" name="tgl1" value="{VTGL1}"
+                        maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input class="float" style="width: 35%;" type="text" id="tgl2" name="tgl2" value="{VTGL2}"
+                        maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. RM</label>
+                    <input type="text" name="no_rm" id="no_rm" value="{VNO_RM}" />
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="sxt">
+                <div>
+                    <label>No. Reg</label>
+                    <input type="text" name="no_reg" id="no_reg" value="{VNO_REG}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Departmen</label>
+                    {CBDEPT}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Tipe Pasien</label>
+                    <select name="tipe_pasien" id="tipe_pasien">
+                        <option></option>
+                        <option value="jkn" {seltp_jkn}>JKN</option>
+                        <option value="nonjkn" {seltp_nonjkn}>Non JKN</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer style="border-top: 1px solid #fff">
+            <div class="padding-5h">
+                <input type="button" name="print" class="btn btn-default" value="Print" onClick="xlsprn('print');">
+                <input type="button" name="excel" class="btn btn-default" value="Excel" onClick="xlsprn('excel');">
+                <input type="submit" name="Submit" class="btn btn-primary" value="Tampil">
+            </div>
+        </footer>
+    </form>
+    <br>
+    <div class="tableLegend">
+        <span class="green"
+            style="border: 1px solid #ccc; margin-left: 10px;background-color:#ffd1d1;">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+        : Belum Melakukan Pengiriman
+    </div>
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2">No. RM</th>
+                <th rowspan="2">Nama Pasien</th>
+                <th rowspan="2">No Registrasi</th>
+                <th rowspan="2">Tanggal Registrasi</th>
+                <th rowspan="2">Kode Booking</th>
+                <th rowspan="2">Departemen / Polikinik</th>
+                <th colspan="9">Response Code Task ID</th>
+            </tr>
+            <tr>
+                <th width="5%">T/A</th>
+                <th width="5%">1</th>
+                <th width="5%">2</th>
+                <th width="5%">3</th>
+                <th width="5%">4</th>
+                <th width="5%">5</th>
+                <th width="5%">TA Farmasi</th>
+                <th width="5%">6</th>
+                <th width="5%">7</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{vno}</td>
+                <td>{vpid}</td>
+                <td>{vnama_pasien}</td>
+                <td>{vno_reg}</td>
+                <td>{vreg_date}</td>
+                <td>{vkode_booking}</td>
+                <td>{vname_formal}</td>
+                <td align="center" style="{vm1_bg}">{vm1}</td>
+                <td align="center" style="{v1_bg}">{v1}</td>
+                <td align="center" style="{v2_bg}">{v2}</td>
+                <td align="center" style="{v3_bg}">{v3}</td>
+                <td align="center" style="{v4_bg}">{v4}</td>
+                <td align="center" style="{v5_bg}">{v5}</td>
+                <td align="center" style="{vm5_bg}">{vm5}</td>
+                <td align="center" style="{v6_bg}">{v6}</td>
+                <td align="center" style="{v7_bg}">{v7}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="15" align="center" class="paging">
+                    {PREVNEXT}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<input type="hidden" id="stat" />
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#data_kirim_ulang").val('');
+        $(".kirim_ulan_chk").each(function (obj) {
+            $($(this)[0]).removeAttr("checked");
+            chk_kirim($(this)[0].value);
+        });
+    });
+
+    function showDetail(mblid) {
+        if ($("#stat").val() == mblid) {
+            $(".tr_detail_" + mblid).fadeOut();
+            $("#stat").val('');
+        } else {
+            //$(".tr_detail").fadeOut();
+            $(".tr_detail_" + mblid).fadeIn();
+            $("#stat").val(mblid);
+        }
+    }
+
+    function chkAll() {
+        $(".kirim_ulan_chk").each(function (obj) {
+            if ($("#chk_all").is(":checked"))
+                $($(this)[0]).attr("checked", "checked");
+            else
+                $($(this)[0]).removeAttr("checked");
+
+            chk_kirim($(this)[0].value);
+        });
+    }
+
+    function chk_kirim(lwjid) {
+        if ($("#kirim_ulang_" + lwjid).is(":checked")) {
+            var value = ($("#data_kirim_ulang").val()) + lwjid + ",";
+            $("#data_kirim_ulang").val(value);
+        } else {
+            var value = $("#data_kirim_ulang").val();
+            $("#data_kirim_ulang").val((value.replace(lwjid + ",", "")));
+        }
+    }
+
+    function send_back() {
+        var data_kirim_ulang = $("#data_kirim_ulang").val();
+        if (data_kirim_ulang == '') {
+            alert("Belum Ada Data Ter-Checklist !");
+            return false;
+        } else {
+            if (confirm("Kirim Data ter-Checklist ?")) {
+                $("#btn_send_back").attr("disabled", "disabled");
+                $("#btn_send_back").css("cursor", "not-allowed");
+
+                $.ajax({
+                    url: '?mod=webservice_jkn_v2_head&cmd=act_send_back_jkn_mobile',
+                    data: { data_kirim_ulang: data_kirim_ulang },
+                    success: function (d) {
+                        var hasil = JSON.parse(d);
+                        alert("Response\n" + hasil.msg);
+                        location.reload();
+                    }
+                });
+            } else {
+                return false;
+            }
+        }
+    }
+
+    function xlsprn(tipe) {
+        var sub_url = '';
+        sub_url += '&task_id=' + $("#task_id").val();
+        sub_url += '&status_pengiriman=' + $("#status_pengiriman").val();
+        sub_url += '&kode_booking=' + $("#kode_booking").val();
+        sub_url += '&kode_respon=' + $("#kode_respon").val();
+        sub_url += '&tgl1=' + $("#tgl1").val();
+        sub_url += '&tgl2=' + $("#tgl2").val();
+        sub_url += '&dept=' + $("#dept").val();
+        sub_url += '&no_reg=' + $("#no_reg").val();
+        sub_url += '&no_rm=' + $("#no_rm").val();
+        sub_url += '&tipe_pasien=' + $("#tipe_pasien").val();
+        sub_url += '&sumber_ta=' + $("#sumber_ta").val();
+
+        if (tipe == 'excel') {
+            location.replace('cetak.php?mod=webservice_jkn_v2&cmd=monitoring_pengiriman_new&excel=t' + sub_url);
+        } else {
+            popFullScreen('cetak.php?mod=webservice_jkn_v2&cmd=monitoring_pengiriman_new&print=t' + sub_url);
+        }
+    }
+
+    function setupDeptHandler() {
+        popFullScreen2('index.php?mod=webservice_jkn_v2&cmd=setup_dept_jkn_report');
+    }
+</script>
+<!-- END : monitoring_pengiriman_new_jkn.html -->
