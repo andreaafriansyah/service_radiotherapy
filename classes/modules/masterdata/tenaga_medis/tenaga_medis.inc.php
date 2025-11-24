@@ -135,7 +135,7 @@ class tenaga_medis extends masterdata
 	function sub_edit_tenaga_medis($base)/*{{{*/
 	{
 		//die('masuk');
-		// $base->db->debug = true;
+		$base->db->debug = true;
 		$exc = $this->get_var('exc');
 		$tmid = $this->get_var('tmid');
 		if($exc) 
@@ -171,6 +171,10 @@ class tenaga_medis extends masterdata
 					  SELECT 'Tenaga Kesehatan Lainnya' as nama,5 as id";
 			$rs_combo = $base->dbquery($combo);
 			$rs_combo2=$rs_combo->getmenu2('status',$this->get_var('status',$rs->fields['status']),true,false,0,'class=\"textbox\" id =\"status\"');
+
+		$jenis = "SELECT jenis_medis, mjmid FROM mst_jenis_medis WHERE is_aktif IS TRUE";
+		$rs_jenis = $base->dbquery($jenis);
+		$rs_jenis2=$rs_jenis->getmenu2('jenis_medis',$rs->fields['mjmid'],true,false,0,'class=\"textbox\" id =\"jenis_medis\"');
 			
 		if($rs->numRows()>0)
         {
@@ -201,7 +205,7 @@ class tenaga_medis extends masterdata
 			$base->kcfg['soft_error'] = true;
             $base->db->BeginTrans();
 			
-			$sql = "SELECT title,description,status,rl1,rl2,modify_time,modify_id FROM tenaga_medis WHERE tmid=".$this->get_var('tmid');
+			$sql = "SELECT title,description,status,rl1,rl2,modify_time,modify_id, mjmid FROM tenaga_medis WHERE tmid=".$this->get_var('tmid');
             $rs = $base->dbquery($sql);
 			
 			if($this->get_var('rl1') && $this->get_var('rl1')=='on'){
@@ -221,6 +225,7 @@ class tenaga_medis extends masterdata
             $record['status']	    = $this->get_var('status');
             $record['rl1']	    = $rl1;
             $record['rl2']    = $rl2;
+			$record['mjmid']	= $this->get_var('jenis_medis');
             $record['modify_time']   = 'now()';
             $record['modify_id']     = $_SESSION['userdata']->pid;
 			
@@ -292,6 +297,7 @@ class tenaga_medis extends masterdata
 			'BATAL'				=> $base->getLang('Batal'),
 			'vtmid'				=> $this->get_var('tmid'),
 			'VSTATUS'			=> $rs_combo2,
+			'VJENIS_MEDIS' => $rs_jenis2,
 			'SID' 				=> MYSID
 						
 		));
@@ -349,6 +355,7 @@ class tenaga_medis extends masterdata
             $record['status']	    = $this->get_var('status');
             $record['rl1']	    	= $rl1;
             $record['rl2']    		= $rl2;
+			$record['mjmid']		= $this->get_var('jenis_medis');
             $record['modify_time']   = 'now()';
             $record['modify_id']     = $_SESSION['userdata']->pid;
 			$record['create_id']     = $_SESSION['userdata']->pid;
@@ -368,18 +375,24 @@ class tenaga_medis extends masterdata
                 die("<script>alert('Insert Gagal');window.location.replace(\"index.php?mod=masterdata_tenaga_medis&".MYSID."\");</script>");
 			}
 		}
+
 		//combo 
-			$combo = "SELECT 'Doctor' as nama, 1 as id 
-					  UNION ALL 
-					  SELECT 'Perawat' as nama,2 as id
-					  UNION ALL
-					  SELECT 'Bidan' as nama,3 as id
-					  UNION ALL 
-					  SELECT 'Farmasi' as nama,4 as id
-					  UNION ALL
-					  SELECT 'Tenaga Kesehatan Lainnya' as nama,5 as id";
-			$rs_combo = $base->dbquery($combo);
-			$rs_combo2=$rs_combo->getmenu2('status',$this->get_var('status'),true,false,0,'class=\"textbox\" id =\"status\"');
+		$combo = "SELECT 'Doctor' as nama, 1 as id 
+					UNION ALL 
+					SELECT 'Perawat' as nama,2 as id
+					UNION ALL
+					SELECT 'Bidan' as nama,3 as id
+					UNION ALL 
+					SELECT 'Farmasi' as nama,4 as id
+					UNION ALL
+					SELECT 'Tenaga Kesehatan Lainnya' as nama,5 as id";
+		$rs_combo = $base->dbquery($combo);
+		$rs_combo2=$rs_combo->getmenu2('status',$this->get_var('status'),true,false,0,'class=\"textbox\" id =\"status\"');
+
+		$jenis = "SELECT jenis_medis, mjmid FROM mst_jenis_medis WHERE is_aktif IS TRUE";
+		$rs_jenis = $base->dbquery($jenis);
+		$rs_jenis2=$rs_jenis->getmenu2('jenis_medis',$this->get_var('jenis_medis'),true,false,0,'class=\"textbox\" id =\"jenis_medis\"');
+
 		// static
 		$tpl->assign(array(
 			'deskripsi'			=> $base->getLang('Description'),
@@ -398,6 +411,7 @@ class tenaga_medis extends masterdata
 			'vdescription'		=> $this->get_var('desc'),
 			'vtitle'			=> $this->get_var('title'),
 			'VSTATUS'			=> $rs_combo2,
+			'VJENIS_MEDIS'		=> $rs_jenis2,
 			'SID' 				=> MYSID
 						
 		));
