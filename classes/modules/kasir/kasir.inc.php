@@ -323,7 +323,10 @@ class kasir extends modules
                     $base->getLang('Laporan Kasir') => array('ap.png', array(
                         $base->getLang('Laporan Transaksi') => '?mod=kasir_list_transaksi&cmd=list_transaksi&' . MYSID,
 												$base->getLang('Laporan Merge Bill') => '?mod=report_per_day_kasir&cmd=laporan_merge_bill&' .MYSID,
-                        $base->getLang('Laporan Diskon') => '?mod=kasir_controller&cmd=laporan_diskon&' . MYSID,
+						$base->getLang('Laporan Diskon')	=> array('laporan.png', array(
+					  		$base->getLang('Laporan Diskon Billing') => '?mod=kasir_controller&cmd=laporan_diskon&' . MYSID,
+							$base->getLang('Laporan Diskon Payment') => '?mod=kasir_controller&cmd=laporan_diskon_payment&' . MYSID,	 
+						)),
                         $base->getLang('Laporan Pembayaran Via Transfer') => '?mod=kasir_controller&cmd=laporan_transfer&' . MYSID,
                         $base->getLang('Laporan Deposit Pasien Aktif Rawat Inap') => '?mod=kasir_controller&cmd=laporan_dp_ranap&' . MYSID,
                         $base->getLang('Laporan Edit Penjamin')     =>'?mod=kasir_laporan&cmd=laporan_edit_penjamin&' . MYSID,
@@ -3809,7 +3812,7 @@ if ($this->S['userdata']->pid == 1) {
     //edited nirwan 24 des 2008
   function sub_bayar_pasien($base)/*{{{*/
   {
-     //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bill_pembayaran_pasien_detail.html');
     $tpl->defineDynamicBlock(array('dep'));
 		
@@ -19804,6 +19807,219 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'DISC'     => $base->getLang('Diskon'),
       'DIBAYAR'  => $base->getLang('Dibayar'),
       'TITLE'     => strtoupper($base->getLang('Laporan Diskon')),
+      'NAMA_DR' => $base->getLang('Nama Dokter'),
+      'BILL_DATE' => $base->getLang('Tgl. Tagihan'),
+			'KASIR' => $base->getLang('Nama Kasir'),
+      'MOD' => $this->get_var('mod'),
+      'CMD' => $this->get_var('cmd'),
+      'SDATE' => $d->dbtstamp2string($dates['start']),
+      'EDATE' => $d->dbtstamp2string($dates['end']),
+      'TYPE_DISC_STR' => ($disc_type != '') ? $disc_type_str : '',
+      'DR' => ($doctor_id != '') ? $base->dbGetOne("SELECT name_real FROM person WHERE pid=".$doctor_id) : "",
+      'VTOTHARGA' => $this->format_money($base,$totharga),
+      'VTOTDISC' => $this->format_money($base,$totdisc),
+      'VTOTBAYAR' => $this->format_money($base,$totbayar),
+      'VPID'	=> $this->get_var('pid'),
+      'VNOREG'	=> $this->get_var('noreg'),
+			'CB_FTID' => $cb_ft,
+    ));
+    
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  function sub_laporan_diskon_payment($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('kasir_laporan_diskon_payment.html');
+	$tpl->defineDynamicBlock(array('row','search'));
+
+    if($this->get_var('is_excel') == 1)	{
+		  	header('content-type: application/vnd.ms-excel');
+		  	header('Content-Disposition: attachment; filename=laporan_diskon.xls');
+			$tpl->assign('search','');
+	}
+    //$tpl->defineDynamicBlock('row');
+
+    $disc_type = $this->get_var('disc_type');
+    $doctor_id = $this->get_var('doctor_id');
+		$pid = $this->get_var('pid');
+		$noreg = $this->get_var('noreg');
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$ftid = @intval($this->get_var('ftid'));
+    
+    $dates = $this->getDateRange(); 
+    $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
+          "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
+    $ed = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $edate, $regs) ?
+      "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
+
+    $d = new dateparse();
+    $disc_type_str = $base->dbGetOne("SELECT CASE WHEN '".$disc_type."'='d' THEN 'Discount'
+                  WHEN '".$disc_type."'='f' THEN 'Disc. Dr'
+                  WHEN '".$disc_type."'='s' THEN 'Disc. RS'
+                  ELSE ''
+              END AS disc_type");
+    
+    $addsql = "";
+    if($disc_type == 'd'){
+	$addsql .= " AND a.bill_type = '" . $disc_type . "' AND bb.type_name IS NOT NULL";
+    }else if($disc_type == 'x'){
+	$addsql .= " AND a.bill_type = 'd' AND bb.type_name IS NULL";
+    }else if($disc_type == 'f' || $disc_type == 's'){
+	$addsql .=  " AND a.bill_type = '" . $disc_type . "'";
+    }
+
+    $addsql .= ($doctor_id != '') ? " AND b.doctor_id = ".$doctor_id."" : "";
+	$addsql .= ($pid != '') ? " AND b.pid = ".$pid."" : "";
+	$addsql .= ($noreg != '') ? " AND b.no_reg = '".$noreg."'" : "";
+
+		if ($ftid) {
+			if ($ftid == -1) {
+				$addsql .=" AND b.ifirm_id IS NULL ";
+			} else {
+				$addsql .=" AND bb.ftid = {$ftid} ";
+			}
+		}
+		
+    $sql = "SELECT format_rm(b.pid) as rm, b.no_reg, pat.name_real as nama_pasien, doc.name_real as nama_dokter, b.reg_date, b.discharge_date
+ 			,bp.bill_date, up.name_real as user_bill, 'Discount Payment' as desc, 'Discount ALL' as tipe_diskon, '-' as disc_notes, NULLIF(SPLIT_PART(ah.description, '|', 2), '') AS disc_notes_d 
+ 			,bb.type_name, f.name_real as create_name, bp.total_amount, a.amount as diskon
+            FROM bill_patient_payment a
+            LEFT JOIN bill_patient bp ON a.bpid = bp.bpid
+			LEFT JOIN (
+                          SELECT DISTINCT ON (base_id) base_id, description, pid
+                          FROM auth_history
+                          ORDER BY base_id, create_time DESC
+                        ) ah ON a.bpid = ah.base_id
+		LEFT JOIN person k1 ON ah.pid = k1.pid
+		LEFT JOIN regpatient b ON bp.regpid=b.regpid
+		LEFT JOIN person pat ON b.pid = pat.pid
+		LEFT JOIN person f ON a.create_id = f.pid
+		LEFT JOIN person doc ON b.doctor_id = doc.pid
+		LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
+		LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
+		LEFT JOIN person c ON b.pid=c.pid
+		LEFT JOIN person up ON bp.create_id = up.pid
+            WHERE a.pay_type = 88
+              AND DATE(bp.bill_date) BETWEEN '".$dates['start']."' AND '".$dates['end']."' ".$addsql."
+            ORDER BY bp.bpid, b.regpid";
+		#echo '<pre>'.$sql.'</pre>';
+    $rs = $base->dbQuery($sql);
+    if($rs->EOF)
+      $tpl->assign('row', '');
+   
+
+    $totharga = 0;
+    $totdisc = 0;
+    $totbayar = 0; 
+    while(!$rs->EOF)
+    {
+	$totharga += $rs->fields['total_amount'];
+	$totdisc += $rs->fields['diskon'];
+	$totbayar += $rs->fields['amount'];
+
+	$kasir_nm = '';
+	/*if($rs->fields['bill_type'] == 'd' && $rs->fields['type_name'] != ''){
+		$kasir_nm = $rs->fields['type_name'];
+	}else if($rs->fields['bill_type'] == 'f'){
+		$kasir_nm = $rs->fields['nama_dr'];
+	}else{
+		$kasir_nm = $rs->fields['create_name'];
+	}*/
+
+	if($rs->fields['user_diskon'] != ''){
+		$kasir_nm = $rs->fields['user_diskon'];
+	}else{
+		$kasir_nm = $rs->fields['user_bill'];
+	}
+
+	if ($rs->fields['bill_type'] == 'd') {
+		$type_disc = 'Discount PKS';
+	} else {
+		$type_disc = $rs->fields['disc_type'];
+	}
+
+     $tpl->assignDynamic('row', array(
+        'VNO'     => ++$i,
+        'VNO_RM'  => $rs->fields['rm'],
+        'VNAMA_PASIEN'  => $rs->fields['nama_pasien'],
+        'VNOREG'    => $rs->fields['no_reg'],
+        'VREGDATE'  => $d->dbtstamp2string($rs->fields['reg_date']),
+        'VDISCHARGE_DATE' => $rs->fields['discharge_date'] ? $d->dbtstamp2string($rs->fields['discharge_date']) : '-',
+        'VDESC'  => $rs->fields['desc'],
+		'VTYPE_DISC'  => $rs->fields['tipe_diskon'],
+		'VKET_DISC'     => $rs->fields['disc_notes'],
+		'VKASIR'  => $rs->fields['user_bill'],
+        'VHARGA'    => ($this->get_var('is_excel') == 1) ? $rs->fields['total_amount'] : $this->format_money($this, $rs->fields['total_amount']),
+        'VDISC'     => ($this->get_var('is_excel') == 1) ? $rs->fields['diskon'] : $this->format_money($base, $rs->fields['diskon']),
+        'VDIBAYAR'  => ($this->get_var('is_excel') == 1) ? $rs->fields['amount'] : $this->format_money($base, $rs->fields['amount']),
+        'VNAMA_DR'  => $rs->fields['nama_dokter'],
+        'VBILL_DATE'  => $d->dbtstamp2string($rs->fields['bill_date']),
+        'VTYPE_NAME'=> $rs->fields['type_name'],
+		'VKET_DISC_D'     => $rs->fields['disc_notes_d'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->moveNext();
+    }
+    $rs_disc_type = $base->dbQuery("SELECT 'Discount' as name, 'x' as disc_id
+					UNION ALL
+				   SELECT 'Discount PKS' as name, 'd' as disc_id
+					UNION ALL
+				   SELECT 'Discount RS' as name, 's' as disc_id
+					UNION ALL
+				   SELECT 'Discount Dr.' as name, 'f' as disc_id");
+    $cb_disc_type = $rs_disc_type->getMenu2('disc_type', $disc_type, true, false);
+    	
+ 	  $rs_doc = $base->dbquery("SELECT  a.nama,a.pid,lower(a.nama) FROM  list_dokter a order by a.nama");
+		$cb_doc = $rs_doc->getMenu2('doctor_id', $doctor_id,true,false);
+
+		$rs_ft = $base->dbquery("SELECT 'Pribadi', -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+    
+    $tpl->assign(array(
+      'sdate' => $sdate,
+      'edate' => $edate,
+      'CBO_TDISC' => $cb_disc_type,
+      'TYPE_DISC' => $base->getLang('Type Diskon'),
+      'DOCTOR'  => $base->getLang('Dokter'),
+      'DESC'  => $base->getLang('Deskripsi'),
+			'RM'  => $base->getLang('Nomor RM'),
+      'CBO_DOCTOR'  => $cb_doc,
+      'ERRMSG'          => $this->errormsg,            		
+      'SID'             => MYSID,
+      'PERIODA_TGL'     => $base->getLang('Periode'),
+      'CBO_DAYS_S'      => DateParse::get_combo_option_date($dates['d_s']),
+      'CBO_MONTHS_S'    => DateParse::get_combo_option_month_long($dates['m_s']),
+      'CBO_YEARS_S'     => DateParse::get_combo_option_year($dates['y_s'], 1999, date('Y')),
+      'SAMPAI'          => $base->getLang(' s/d '),
+      'CBO_DAYS_E'      => DateParse::get_combo_option_date($dates['d_e']),
+      'CBO_MONTHS_E'    => DateParse::get_combo_option_month_long($dates['m_e']),
+      'CBO_YEARS_E'     => DateParse::get_combo_option_year($dates['y_e'], 1999,date('Y')),
+      'D_S'             => $dates['d_s'],
+      'M_S'             => $dates['m_s'],
+      'Y_S'             => $dates['y_s'],
+      'D_E'             => $dates['d_e'],
+      'M_E'             => $dates['m_e'],
+      'Y_E'             => $dates['y_e'],
+      'D'               => $dates['d_s'],
+      'M'               => $dates['m_s'],
+      'Y'               => $dates['y_s'],
+      'D2'              => $dates['d_e'],
+      'M2'              => $dates['m_e'],
+      'Y2'              => $dates['y_e'],
+      'Lihat'    => $base->getLang('Lihat'),
+      'NO'     => $base->getLang('No.'),
+      'NO_RM'  => $base->getLang('No. RM'),
+      'NAMA_PASIEN'  => $base->getLang('Nama Pasien'),
+      'NOREG'    => $base->getLang('No. Registrasi'),
+      'REGDATE'  => $base->getLang('Tgl. Masuk'),
+      'DISCHARGE_DATE' => $base->getLang('Tgl. Keluar'),
+      'TYPE_DISC'  => $base->getLang('Tipe Diskon'),
+      'HARGA'    => $base->getLang('Harga'),
+      'DISC'     => $base->getLang('Diskon'),
+      'DIBAYAR'  => $base->getLang('Dibayar'),
+      'TITLE'     => strtoupper($base->getLang('Laporan Diskon Payment')),
       'NAMA_DR' => $base->getLang('Nama Dokter'),
       'BILL_DATE' => $base->getLang('Tgl. Tagihan'),
 			'KASIR' => $base->getLang('Nama Kasir'),
