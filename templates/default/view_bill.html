@@ -107,7 +107,7 @@ function doInitGrid()
             t.innerHTML=v[0];
         else    
           /*  t.innerHTML=v[0]+"&nbsp;&nbsp;&nbsp;&nbsp;<input class='btn btn-small btn-default' type=button value='SET DISC' onClick=NewWindow('?mod=view_bill_controller_popup&cmd=set_all_disc&regpid={regpid}&jkid={jkid}&type="+type+"','set_all_disc','600','600','yes'); />";*/
-            t.innerHTML=v[0]+"&nbsp;&nbsp;&nbsp;&nbsp;<input class='btn btn-small btn-default' type=button value='SET DISC' onClick=\"NewWindow('?mod=authentifikasi&mode=admin&autgid=18&id=btndisc_"+type+"_{regpid}&description=set_diskon&{sid}', 'set_diskon', 600, 500, 'no');\" />";
+            t.innerHTML=v[0]+"&nbsp;&nbsp;&nbsp;&nbsp;<input class='btn btn-small btn-default' type=button value='SET DISC' onClick=\"NewWindow('?mod=authentifikasi&mode=admin&autgid=18&id=btndisc_"+type+"_{regpid}&base_id={regpid}&description=set_diskon|&{sid}', 'set_diskon', 600, 500, 'no');\" />";
     }
     mygrid._in_header_custom_filter = function(t,i,v){
         t.innerHTML = '<input type="text" id="cfilter" style="width:90%;font-size:8pt;font-family:Tahoma;-moz-user-select:text;" onKeyPress="return disableEnterKey(event)">';
@@ -379,12 +379,13 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
                    dari normal ke diskon maupun sebaliknya
                 */
                 /* --------------------------------------- ------------------------------------------ */
-                    if(skip==true) 
-                    {
-                         var id_khusus = stage+'_'+rId+'_'+cInd+'_'+nValue+'_'+oValue;
-                         NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id="+id_khusus+"&description=set_diskon&{sid}", "set_diskon", 600, 500, "no");
-                         return false;
+                    if (!skip && (cInd == idxDiscType || cInd == idxDiscPersen || cInd == idxDisc)) {
+                        var id_khusus = stage+'_'+rId+'_'+cInd+'_'+nValue+'_'+oValue;
+                        mygrid.cellById(rId, cInd).setValue(oValue);
+                        NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id="+id_khusus+"&base_id="+rId+"&description=set_diskon|&{sid}", "set_diskon", 600, 500, "no");
+                        return false;
                     }
+
                 /* --------------------------------------- ------------------------------------------ */
 
                 /* END : note 23 mei 2018 Rezon Cuy*/
@@ -850,7 +851,7 @@ function saveBill(is_draft,a,vrounding)
         {
             var discNotes = $('#disc_notes').val().trim();
 
-            if (discNotes == '')
+            /*if (discNotes == '')
             {
                     alert('Discount notes belum diisi!');
                     $('#disc_notes').focus();
@@ -862,9 +863,9 @@ function saveBill(is_draft,a,vrounding)
             	alert('Discount notes minimal 5 huruf!');
             	$('#disc_notes').focus();
             	return false;
-       	    }
+       	    }*/
         }
-    } 
+    }
     /* setup723, blok jika filter obat 23 == munculkan */
     var sel_filter_obat23 = $('#cb_obat23').val();
     if ( sel_filter_obat23 == '1' ) {
@@ -1302,7 +1303,7 @@ $(document).ready(function(){
             <fieldset class="tsx">
                 <div style="padding: 2px; text-align: right;">
 {UBAH_KELAS}{DISCHRG}{BILL_PATIENT_TMP}{BILL_PATIENT}{EDIT_PENJAMIN}{EDIT_PRIORITAS}
-                    <button class="btn btn-small {BTN_REG_MERGE}" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=list_regpatient_to_merge&regpid={REGPID}&pid={PID}&{SID}','list_regpatient_to_merge','980','600','yes');return false;">Merge Registrasi</button>
+                    <button class="btn btn-small {BTN_REG_MERGE}" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=list_regpatient_to_merge&regpid={REGPID}&pid={PID}&{SID}','list_regpatient_to_merge','980','600','yes');return false;" hidden>Merge Registrasi</button>
                     <button class="btn btn-small btn-default" onclick="NewWindow('?mod=patient_list_notes{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}','Notes','800','400','yes');return false;" style="background: {BG_NOTE}">{NOTES}</button>
                 </div>
             </fieldset>
