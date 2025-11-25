@@ -4539,7 +4539,8 @@ class penggunaan_obat extends Modules
         
         $page = $this->get_var('page');
 		$regpid	    = $this->get_var('regpid',-1);
-        $rawat_inap = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid=$regpid");
+		$rs_px = $base->dbQuery("SELECT is_inpatient, ifirm_id FROM regpatient WHERE regpid = $regpid");
+        $rawat_inap = $rs_px->fields['is_inpatient'];
         $tpl        = $base->_get_tpl('resep_baru_gas_medis.html');
 		$tpl->defineDynamicBlock('row');
         $from = $this->get_var('from');
@@ -4590,7 +4591,7 @@ class penggunaan_obat extends Modules
 		'VTRANSDATE' => $trans_date,
 		));
 		$kode_gk	= $this->get_var('kode_gk');
-		$ifirmid=$base->dbGetOne("SELECT ifirm_id  FROM regpatient WHERE regpid='$regpid'");
+		$ifirmid = $rs_px->fields['ifirm_id'];
 		//cari tuslah ...
 		$std_tuslah = $this->get_tuslah($base);
    
@@ -7138,7 +7139,10 @@ class penggunaan_obat extends Modules
         # cek apakah pasien sudah discharge
         if ( intval($this->get_var('regpid')) )
         {
-            $d = $base->dbQuery("SELECT bill_status, is_discharged, is_inpatient FROM regpatient WHERE regpid = " . $this->get_var('regpid'));
+            $d = $base->dbQuery("SELECT b.name_real, b.pid, a.ifirm_id, bill_status, is_discharged, is_inpatient, a.current_bed_nr, a.current_dept_nr
+								FROM regpatient a
+								JOIN person b ON a.pid = b.pid
+								WHERE regpid = " . $this->get_var('regpid'));
             if ( $d->fields['is_discharged'] == 't' )
             {
                 $this->page_msg = "Proses GAGAL ! \n Pasien sudah keluar, silakan muat ulang halaman untuk mengupdate data";
@@ -7172,9 +7176,9 @@ class penggunaan_obat extends Modules
         $trans_date     = $this->get_var('trans_date');
         $tipe_admit     = $this->get_admit_type($base, $regpid);
         $penrek         = $this->get_var('penrek');
-        $nama_pasien    = $base->dbGetOne("SELECT (name_real) AS nama FROM person WHERE pid = ".$pid);
-        $psn_prshn      = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
-        $rawat_inap     = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
+        $nama_pasien    = $d->fields['name_real'];
+        $psn_prshn      = $d->fields['ifirm_id'];
+        $rawat_inap     = $d->fields['is_inpatient'];
         $is_rawatinap   = false;
         
         $kode_brg       = $this->get_var('kode_brg');
@@ -7206,17 +7210,17 @@ class penggunaan_obat extends Modules
 		$record['create_id'] 	 = $_SESSION['userdata']->pid;
 		$record['total_nett']	 = $this->get_var('total');
 		$record['asal_pasien']	 = ($is_rawatinap==true)?'RAWAT INAP':'RAWAT JALAN';
-		$record['norm'] 		 = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid='".$regpid."'");
-		$record['nama_pasien']	 = $base->dbGetOne("select name_real from person where pid='".$pid."'");
+		$record['norm'] 		 = $d->fields['pid'];
+		$record['nama_pasien']	 = $d->fields['name_real'];
 		$record['nama_user']	 = $base->dbGetOne("select name_real from person where pid='".$_SESSION['userdata']->pid."'");
 		$record['keterangan']	 = $this->get_var('keterangan');					
 		
 		//echo $rawat_inap;
 		if ($rawat_inap=='t') {
-			$current_bed_nr	= $base->dbGetOne("select current_bed_nr from regpatient where regpid='".$regpid."'");
+			$current_bed_nr	= $d->fields['current_bed_nr'];
 			$kode_ruang		= $base->dbGetOne("select hcid from vhotel_bed where hbid=$current_bed_nr");
 		} else {
-			$kode_ruang	= $base->dbGetOne("select current_dept_nr from regpatient where regpid=".$regpid."");
+			$kode_ruang	= $d->fields['current_bed_nr'];
 		}
 		
 		$record['kode_ruang']	= $kode_ruang;
@@ -7292,7 +7296,7 @@ class penggunaan_obat extends Modules
 				return $this->sub_resep_baru_gas_medis($base);
 			}
 			
-			$ifirm_id = $this->get_firm_id_by_reg($base,$regpid);
+			$ifirm_id = $d->fields['ifirm_id'];
 			// masuk ke gl trans
 			$rec_gl = array();
 			$rec_gl['gttid'] = 10;

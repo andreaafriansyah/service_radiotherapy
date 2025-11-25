@@ -2145,7 +2145,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 	
 	function sub_farmasi_add_obat_barang($base) /*{{{*/
 	{
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
 
 		$id=$this->get_var('id');
 		$is_log=$this->get_var('is_log','f');
