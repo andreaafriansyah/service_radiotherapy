@@ -12687,12 +12687,12 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		// Isi HL7 message
 	 	$hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|20250728120600||ADT^A04|MSG00004|D|2.5\r";
 		$hl7_message .= "EVN|A04|20250728120800\r";
-		$hl7_message .= "PID|MR-MOS1239||MR-H1239^^^HOSPITAL^MR||HADEUH^BISA BISA GO||19840125|M|||Jl. Baranang Siang 273 ^^Bogor^Jawa Barat^40132^ID||(021)876857657|||D||ABC-8768768|876587687678\r";
+		$hl7_message .= "PID|MR-MOS1240||MR-H1240^^^HOSPITAL^MR||PERSIB^1933||19840126|M|||Jl. Baranang Siang 273 ^^Bogor^Jawa Barat^40132^ID||(021)876857657|||D||ABC-8768768|876587687678\r";
 		$hl7_message .= "PV1|1|I|||||1133^Giselvania, Dr^Angela|||MED||||||||||||||||||||||||||||||||";
 	
 		echo "<pre>" . $hl7_message . "</pre>";
 
-		$this->_sendHL7("10.4.32.98", 9900, $hl7_message);
+		$this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message);
 
 		// Simpan ke file
 		file_put_contents($filename, $hl7_message);
@@ -12704,17 +12704,22 @@ $pid = preg_replace("/\D/","",$rm_pas);
 	}
 
 	function _sendHL7($host, $port, $hl7Message) {
-   		$endpoint = "http://$host:$port/send";
-    		$postdata = ['hl7' => $hl7Message];
+    $endpoint = "http://$host:$port/send";
+    $postdata = json_encode(['hl7' => $hl7Message]);
 
-    		$ch = curl_init($endpoint);
-    		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    		curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
-    		$response = curl_exec($ch);
-    		curl_close($ch);
+    $ch = curl_init($endpoint);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/json',
+        'Content-Length: ' . strlen($postdata)
+    ]);
+    $response = curl_exec($ch);
+    curl_close($ch);
 
-    		echo "Sent via Express HL7 Service:<br /><pre>" . htmlspecialchars($response) . "</pre>";	
-	}
+    echo "Sent via Express HL7 Service:<br /><pre>" . htmlspecialchars($response) . "</pre>";
+}
+	
 
 	function sub_acceptScheduling($base){
 		// Ambil data dari POST
