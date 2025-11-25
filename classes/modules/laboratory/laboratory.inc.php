@@ -3058,7 +3058,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 
 	
 			if($this->P['is_pa'] == 't' && $this->get_var('show_coa') == 'yes'){
-                                $record['coaid_provision'] = 6360;
+                                $record['coaid_provision'] = 4804;
                         }
 
 
@@ -7503,7 +7503,7 @@ function sub_patient_inside_lab($base)/*{{{*/
     // modified icep 23/04/12    
 	function sub_laboratorium_pasien_perpemeriksaan($base)/*{{{*/
 	{
-		//if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+	//	if($_SESSION['userdata']->pid==1)$base->db->debug = true;
         $tpl=$base->_get_tpl('report_laboratory_paramater.html');
 
         $is_excel = $this->get_var('is_excel');

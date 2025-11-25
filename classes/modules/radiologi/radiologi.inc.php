@@ -5735,7 +5735,7 @@ class radiologi extends modules
 
 	  	$tpl->defineDynamicBlock('row');
 		$this->info_rs($base, $tpl);
-		$this->_infors($base, $tpl);
+		//$this->_infors($base, $tpl);
 
 	  	$base->kcfg['debug_level'] = 2;
       	$d = new DateParse;
