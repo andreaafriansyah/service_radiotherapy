@@ -1281,7 +1281,7 @@ class operasi extends patient
   function sub_detail_treatment($base)/*{{{*/
   {   
   
-//  $base->db->debug=true;
+    if($this->S['userdata']->pid == 1)$base->db->debug=true;
     $dp = new dateparse;
 
     $ooid=intval($this->get_var('ooid'));

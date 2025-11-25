@@ -844,6 +844,7 @@ class kasir extends modules
 
             $kode_pegawai_bi    = $rsts->fields('kode_pegawai_bi');
             $kode_pensiunan     = $rsts->fields('kode_pensiunan');
+			$service_code 		= $rsts->fields('service_code');
             $display_kode       = "";
         }
 
@@ -869,7 +870,7 @@ class kasir extends modules
                 UNION ALL
                 SELECT '".$base->getLang('Bayi')."' as charge_to, '3' as charge_to ";
         $rsst = $base->dbquery($sql);
-        echo $charge_to;
+        
         $cmbchargeto = $rsst->getMenu2('charge_to',$charge_to,true,false,0,'class="textbox"');
 
                 //available COA with type 'detail'
@@ -911,7 +912,7 @@ class kasir extends modules
 
             'SPAKETCOAJALAN'    => $cmbpaketout,
             'SPAKETCOAINAP'     => $cmbpaketin,
-
+			'VSERVICECODE'		=> $service_code,
             'VKODE_PEGAWAI_BI'  => $kode_pegawai_bi,
             'VKODE_PENSIUNAN'   => $kode_pensiunan,
             'VDISP_KODE'        => $display_kode,
@@ -977,6 +978,7 @@ class kasir extends modules
         $is_prioritas = $this->get_var('is_prioritas','f');
 		$coaid_inpatient = $this->get_var('coaid_inpatient');
         $charge_to = $this->get_var('charge_to');
+		$service_code = $this->get_var('service_code');
 		$createid = $_SESSION['userdata']->pid;
 		//sql check kesamaan data
         if (!$tsid) {
@@ -994,10 +996,10 @@ class kasir extends modules
             $record['tstype']           = $tipetarif;
             $record['status']           = $status;
             $record['charge_to']        = $charge_to;
-
             $record['coaid']            = $coaid;
             $record['coaid_inpatient']  = $coaid_inpatient;
-            $record['is_prioritas']  = $is_prioritas;
+            $record['is_prioritas']  	= $is_prioritas;
+			$record['service_code']		= $service_code;
             //$record['coaid_paket_in']   = $coaid_paket_in;
             //$record['coaid_paket_out']  = $coaid_paket_out;
 
@@ -2693,12 +2695,16 @@ if ($this->S['userdata']->pid == 1) {
 			$rs->moveNext();
 		}
 
+		$firm_id_allianz    = $base->dbgetone("select data from configs_rs where confname = 'ifirm_allianz'"); #FT-141131-TC50335
+		$arr_ifirm_allianz     = explode(",", trim($firm_id_allianz));
+
 		$tpl->assign(array(
 			'NOMENU'	        => $this->get_var('from') == 'apotek' ? '_nomenu' : '',
 			'FROM'              => $this->get_var('from'),
 			'DIJAMIN_ALL'       => $dijamin,
             'DISP_IZIN_PULANG'  => $is_inp == 'f' ? "none" : "", // add cv 101116
             'vtgl_lahir'        => date('d F Y', strtotime($base->dbGetone("SELECT date_birth FROM person WHERE pid = ".$pid))),
+			'VDISPALLIANZ'          => in_array($firm_id_reg,$arr_ifirm_allianz)  ? '' : 'none', #FT-141131-TC50335
 		));
 
 		if (!$showBtnFirm || $rs->RecordCount() < 2)
@@ -26462,6 +26468,7 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
         $this->tpl = $tpl;
     } /*}}}*/
 
+
     /* setup723, fungsi yg nanti akan dieksekusi crontab untuk close billing obat23 */
 		function sub_close_billing_obat23($base,$regpid='',$kasir_id='')
     {
@@ -27368,6 +27375,381 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
       echo $ret;
     exit();
   }/*}}}*/
+
+	function sub_bridging_allianz($base)
+	{
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$is_excel = $this->get_var('is_excel');
+		$is_print = $this->get_var('is_print');
+		if ($is_excel == 'yes') {
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=bridging_allianz.xls');
+			$tpl = $base->_get_tpl('bridging_allianz_prn.html');
+
+			// CSS. dadan 2006-08-31
+			$filename   = $base->kcfg['basedir'] . "/images/style.css";
+			$fd         = fopen($filename, "r");
+			$css        = fread($fd, filesize($filename));
+			fclose($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+
+			$tpl->defineDynamicBlock('XLSHIDE');
+			$tpl->assign('XLSHIDE', '');
+
+			$this->no_format_money = true;
+		} elseif ($is_print == 'yes')
+			$tpl = $base->_get_tpl('bridging_allianz_prn.html');
+		else
+			$tpl = $base->_get_tpl('bridging_allianz.html');
+
+		$tpl->defineDynamicBlock(array('row'));
+
+		$this->_infors($base, $tpl);
+		$regpid         = $this->get_var('regpid', '', 'int');
+		$pid            = $this->get_var('pid', '', 'int');
+		$all            = $this->get_var('all', null, 'txt');
+		$vg_tipe        = $this->get_var('tipe', 'a', 'txt');
+		$is_rekap       = $this->get_var('is_rekap', '', 'txt');
+		$jenis_detail = $this->get_var('jenis_detail', 'dengan_detail', 'txt');
+
+		$tpl->assign(array(
+			'REGPID'        => $regpid,
+			'PID'           => $pid,
+			'VALL'          => $all,
+			'VTIPE'         => $vg_tipe,
+			'CHKVRYES'                      => ($is_rekap == '1') ? 'checked="checked"' : '',
+			'CHKVRNO'                       => ($is_rekap == '') ? 'checked="checked"' : '',
+			'CHK_DENGAN_DETAIL' => ($jenis_detail == 'dengan_detail') ? 'checked="checked"' : '',
+			'CHK_TANPA_DETAIL'      => ($jenis_detail == 'tanpa_detail') ? 'checked="checked"' : '',
+			'VAL_DGN_DETAIL'        => $jenis_detail,
+		));
+
+		# B : FT-173672-TC64011-RSUBJ
+		if ($jenis_detail == 'tanpa_detail') {
+
+			//B : cv BG-168751-TC61675
+			//Solusi supaya nilai amount discount potongan tidak double ketika dalam satu order OK ada lebih dari satu tindakan
+			$jns_detail_join = "
+							LEFT JOIN LATERAL (
+									-- tanpa detail by cv ngatasi bugs double sum amount ketika satu order lebih dari satu tindakan
+									SELECT
+											x.regpid, x.bpid, x.ooid,
+											(CASE WHEN x.bphid = 12 THEN x.base_id ELSE x.ootid END) AS ootid,
+											z.oodid, x.otdkid, x.operasi,
+											SUM(x.amount) AS amount, SUM(x.potongan) AS potongan, SUM(x.discount) AS discount, SUM(x.numcount) AS numcount
+									FROM (
+											-- QRY kamar dan alat (9,12)
+											SELECT
+													DISTINCT ON (bb.ootid, bb.otdkid, bp.base_id, bp.bill_id)
+													aa.ooid, aa.regpid, aa.tgl_operasi, COALESCE(cc.billname,cc.tdkname) AS operasi, bb.ootid, bb.otdkid, NULL AS oodid, bp.bpid,
+													bp.bprid, bp.bphid, bp.title, bp.base_id, bp.bill_id, bp.description, bp.amount, bp.potongan, bp.discount, bp.numcount, 'Instrument' AS ket
+											FROM or_order aa
+													INNER JOIN or_order_tdk bb ON (aa.ooid = bb.ooid AND aa.hcid = bb.hcid)
+													INNER JOIN or_tindakan cc ON (bb.otdkid = cc.otdkid)
+													INNER JOIN or_jenis ee ON (cc.orjid = ee.orjid)
+													INNER JOIN bill_patient_row bp ON (aa.regpid = (CASE WHEN bp.from_regpid IS NULL THEN bp.regpid ELSE bp.from_regpid END) AND
+															(CASE WHEN bp.bphid=9 THEN (bp.bill_id=aa.ooid AND bp.base_id=bb.otdkid)
+																			WHEN bp.bphid=12 THEN (bp.bill_id=aa.ooid AND bp.base_id=bb.ootid)
+															END)
+													)
+											WHERE bp.regpid=bpr.regpid AND bp.bpid=bpr.bpid AND bp.bphid IN (9,12)
+											UNION ALL
+											-- QRY Tindakan (10,11)
+											SELECT
+													aa.ooid, aa.regpid, aa.tgl_operasi, COALESCE(cc.billname,cc.tdkname) AS operasi, bb.ootid, bb.otdkid, dd.oodid, bp.bpid,
+													bp.bprid, bp.bphid, bp.title, bp.base_id, bp.bill_id, bp.description, bp.amount, bp.potongan, bp.discount, bp.numcount, 'Dokter' AS ket
+											FROM or_order aa
+													INNER JOIN or_order_tdk bb ON (aa.ooid = bb.ooid AND aa.hcid = bb.hcid)
+													INNER JOIN or_tindakan cc ON (bb.otdkid = cc.otdkid)
+													INNER JOIN or_order_dokter dd ON (aa.ooid = dd.ooid AND bb.ootid = dd.ootid)
+													INNER JOIN or_jenis ee ON (cc.orjid = ee.orjid)
+													INNER JOIN bill_patient_row bp ON (aa.regpid = (CASE WHEN bp.from_regpid IS NULL THEN bp.regpid ELSE bp.from_regpid END)
+															AND bp.bill_id=dd.oodid AND bp.base_id=bb.otdkid)
+											WHERE bp.regpid=bpr.regpid AND bp.bpid=bpr.bpid AND bp.bphid IN (10,11) -- di klinik BEC tidak ada dr anestesi, kalo nanti ada bisa tambah bphid 11
+
+									) x
+									LEFT JOIN or_order_dokter z ON (x.ooid = z.ooid AND x.ootid = z.ootid) -- buat nyari oodid
+									WHERE x.bpid=bpr.bpid AND x.otdkid=bpr.base_id AND z.oodid=bpr.bill_id
+									GROUP BY x.regpid, x.bpid, x.ooid, z.oodid, x.otdkid, x.operasi, (CASE WHEN x.bphid = 12 THEN x.base_id ELSE x.ootid END)
+							) jl ON true";
+			//E : cv BG-168751-TC61675
+			$jns_detail_select_amount = ",(CASE WHEN a.bphid = 10 THEN c.amount ELSE a.amount END) as amount";
+			$jns_detail_select_discount = ",(CASE WHEN a.bphid = 10 THEN c.discount ELSE a.discount END) as discount";
+			$jns_detail_select_potongan = ",(CASE WHEN a.bphid = 10 THEN c.potongan ELSE a.potongan END) as potongan";
+			$jns_detail_select_desc = ",(CASE WHEN bpr.bphid=10 THEN jl.operasi ELSE bpr.description END) AS servicecode_description";
+			$jns_detail_select_tarif = ", (CASE WHEN bpr.bphid=10 THEN (jl.amount + jl.potongan)
+																									WHEN bpr.bphid IN (16,30,29,40) then td.harga_satuan
+																									ELSE (bpr.amount + bpr.potongan)
+																					END) AS tarif";
+			$jns_detail_select_tot_bill = ", (CASE WHEN bpr.bphid=10 THEN (jl.amount + jl.potongan)
+																									ELSE (bpr.amount + bpr.potongan)
+																							END) AS total_billed";
+			$jns_detail_case_hemo_desc = "WHEN bpr.bphid=10 THEN jl.operasi";
+			$jns_detail_where = "AND bpr.bphid NOT IN(17,9,11,12)";
+			$jns_detail_where .= "AND (CASE WHEN bpr.bphid=10 THEN bpr.title NOT LIKE 'Dokter Asisten' ELSE true END)"; //samentawis di hardcode
+
+		} else {
+			$jns_detail_select_desc = ", bpr.description as servicecode_description";
+			$jns_detail_select_tarif = ", case when  bpr.bphid in (16,30,29,40) then td.harga_satuan else  bpr.amount + bpr.potongan end as tarif";
+			$jns_detail_select_tot_bill = ", bpr.amount + bpr.potongan as total_billed";
+			$jns_detail_case_hemo_desc = "";
+			$jns_detail_where = "AND bpr.bphid NOT IN(17)";
+		}
+		# E : FT-173672-TC64011-RSUBJ
+
+		$orjid_non_bedah = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'orjid_non_bedah'");
+
+		$id_makanan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'id_makanan'");
+
+		$sql    = "select
+							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.service_code
+							when bpr.bphid in (5) then rs.service_code
+							when bpr.bphid in (16,30,29,40) then 'OBAT ALKES'
+							when bpr.bphid in (3, 42) AND bpr.base_id NOT IN ($id_makanan) then ptl.tdkcode
+							when bpr.bphid IN (3) AND bpr.base_id IN ($id_makanan) then 'MAKAN'
+							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
+							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
+							when bpr.bphid = 8 then tft.service_code
+							when bpr.bphid = 2 then 'ALT '||bpr.base_id -- FT-144265-TC51421
+							when bpr.bphid = 10 AND bpr.title LIKE '%kepala%' then ot.service_code
+							when bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code_resu
+							when bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code_ass_dr
+							when bpr.bphid = 9 then ot.service_code_rr
+							when bpr.bphid = 11 AND bpr.title LIKE '%anasthesy%' then ot.service_code_anes
+							when bpr.bphid = 11 AND bpr.title LIKE '%Ass. anasthesi%' then ot.service_code_anes
+							when bpr.bphid IN (12, 13) then ot.service_code_alat
+							when bpr.bphid = 1 AND bpr.description LIKE '%Administrasi%' then ts.service_code
+							when bpr.bphid = 7 then hc.service_code
+							else bpr.base_id::varchar end ) as servicecode
+							, bpr.bphid
+							{$jns_detail_select_desc}
+							, case when r.is_inpatient = 't' then va.hcid else 0 end as servicecode_kelas
+							, case when r.is_inpatient = 't' then va.class_name else 'RAWAT JALAN' end as kelas
+							, case when ot.orjid NOT IN ($orjid_non_bedah) then 'RUANG BEDAH (SURGERY)' 
+								else 'RUANG NON BEDAH (NON SURGERY)' end as ruang_bedah
+							{$jns_detail_select_tarif}
+							--, '' as tarif_description
+							, case when lower(bpr.description) like lower('%[CITO]%') then 'CITO' else '' end as tarif_description
+							, bpr.numcount as quantity
+							{$jns_detail_select_tot_bill}
+							, to_char(bpr.input_date,'MM/dd/yyyy HH24:MI:SS') as given_date -- FT-144072-TC51139
+							, case when bpr.bphid = 42 then 'HEMODIALISA'
+							when bpr.bphid =9999 then 'KEMOTERAPI'  --perlu konfirmasi terkait kemoterapi
+							when r.current_dept_nr = 26 then 'ODC'
+							when r.current_dept_nr = 23 or bpr.bphid = 48 then 'PHISIOTHERAPY'
+							when r.current_dept_nr = 16 or bpr.bphid = 5 then 'RADIOLOGI'
+							end as haemo
+							, case when bpr.bphid = 42 then bpr.description
+							{$jns_detail_case_hemo_desc}
+							when bpr.bphid =9999 then bpr.description --perlu konfirmasi terkait kemoterapi
+							when r.current_dept_nr = 26 then bpr.description
+							when r.current_dept_nr = 23 or bpr.bphid = 48 then bpr.description
+							when r.current_dept_nr = 16 or bpr.bphid = 5 then bpr.description
+							end as haemo_desc
+							, case when bpr.doctor_id is null or bpr.doctor_id = 0 then '' else pd.name_real end as phisicyan
+							, CASE 
+								WHEN bpr.bphid IN (3, 8, 10) THEN 
+									CASE 
+										WHEN r.is_inpatient IS TRUE 
+											AND pd.ttid = 1 
+											THEN 'Umum'
+										WHEN (pd.tmid = 12 OR pd.ttid = 18) 
+											AND r.current_dept_nr = 18 
+											THEN 'IGD'  -- FT-144072-TC51139
+										WHEN bpr.doctor_id = r.doctor_id 
+											AND r.is_inpatient IS NOT TRUE 
+											THEN 'POLICLINIC'
+										WHEN bpr.doctor_id = r.doctor_id 
+											AND r.current_dept_nr <> 18 
+											THEN 'DPJP'
+										WHEN pd.tmid <> 12 
+											OR pd.ttid <> 18 
+											THEN 'DPJP KONSULEN'  -- FT-144072-TC51139
+										WHEN bpr.doctor_id IS NULL 
+											OR bpr.doctor_id = 0 
+											THEN ''
+										ELSE 'POLICLINIC'
+									END
+								ELSE ''
+							END as phisicyan_desc
+							, p.name_real as client_name
+							, to_char(p.date_birth, 'MM/dd/yyyy') as client_dob -- FT-144072-TC51139
+							--, p.sex as client_sex
+							, case when p.sex = 'm' then 'MALE' else 'FEMALE' end as client_sex
+							, p.addr_str1 as client_addr
+							, format_rm(p.pid) as client_mr
+							, r.nopeg as client_member_id
+							, gaa.invoice_num
+							, r.no_reg as client_noreg
+							, p.nat_id_nr::text as client_other_id
+							, to_char(r.reg_date, 'MM/dd/yyyy') as service_from -- FT-144072-TC51139
+							, to_char(r.discharge_date, 'MM/dd/yyyy') as service_to -- FT-144072-TC51139
+							, (r.discharge_date - r.reg_date) as los
+							, (r.discharge_date::date - r.reg_date::date)::int  AS los_day
+							, (CASE WHEN cla.class_name != '' THEN cla.class_name ELSE '-' END) as class_allianz
+							, CASE 
+								WHEN bpr.bphid = 10 AND bpr.title LIKE '%kepala%' THEN
+									COALESCE(
+									CASE 
+										WHEN oor.use_type = 2 THEN 'CITO;' 
+										ELSE ''
+									END, ''
+									) || 
+									'TINDAKAN KE ' || op.tindakan_ke ||
+									CASE 
+									WHEN op.tindakan_ke > 1 AND op.base_id_prev IS DISTINCT FROM bpr.base_id THEN ';SAYATAN BERBEDA' 
+									WHEN op.tindakan_ke > 1 THEN ';SAYATAN SAMA' 
+									ELSE ''
+									END ||
+									CASE 
+									WHEN op.tindakan_ke > 1 AND op.doctor_id_prev IS DISTINCT FROM bpr.doctor_id THEN ';OPERATOR BERBEDA' 
+									WHEN op.tindakan_ke > 1 THEN ';OPERATOR SAMA' 
+									ELSE ''
+									END
+								WHEN bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code
+								WHEN bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code
+								ELSE ''
+								END as helper
+						from
+							bill_patient_row bpr
+							inner join regpatient r on r.regpid = bpr.regpid
+							left join vhotel_allbed va on va.hbid = r.current_bed_nr
+							left join transaksi_d td on  td.kode_trans_d = bpr.bill_id and bpr.bphid in (16,30,29,40)
+							left join mst_barang mb on mb.kode_brg = td.kode_brg
+							left join person pd on pd.pid = bpr.doctor_id
+							left join person p on p.pid = r.pid
+							left join gl_ar_ap_jo gaaj on gaaj.bpid = bpr.bpid
+							left join gl_ap_ar gaa on gaa.gaaid = gaaj.gaaid
+							left join laboratory_param lp on lp.lpid = bpr.base_id and (bpr.bphid in (4) or bpr.bphid in (4))
+							left join radiologi_setup rs on rs.rsid = bpr.base_id and (bpr.bphid in (5) or bpr.bphid in (5))
+							left join poly_tdk_list ptl on ptl.ptiid = bpr.base_id and bpr.bphid in (3, 42)
+							left join person pp on pp.pid = bpr.base_id and bpr.bphid = 8
+							left join class_allianz cla ON va.claid = cla.claid
+							left join or_tindakan ot ON bpr.base_id = ot.otdkid
+							left join or_order_dokter ood ON bpr.bill_id = ood.oodid
+							LEFT JOIN or_order oor ON oor.ooid = ood.ooid 
+							left join tarif_statis ts ON bpr.base_id = ts.tsid
+							left join tariff_type tft ON pd.ttid = tft.ttid
+							left join hotel_class hc ON bpr.base_id = hc.hcid
+							left join (
+								select 
+									bprid,
+									ROW_NUMBER() OVER (PARTITION BY regpid ORDER BY input_date, bprid) as tindakan_ke,
+									LAG(base_id) OVER (PARTITION BY regpid ORDER BY input_date, bprid) as base_id_prev,
+									LAG(doctor_id) OVER (PARTITION BY regpid ORDER BY input_date, bprid) as doctor_id_prev
+								from bill_patient_row
+								where bphid = 10
+							) op ON op.bprid = bpr.bprid
+							{$jns_detail_join}
+						where
+							1=1 and
+							bpr.regpid = " . $regpid . "
+							and bpr.bphid NOT IN (7)
+							--and numcount > 0
+							{$jns_detail_where}
+						order by
+							bpr.bphid asc ";
+		$rs     = $base->dbquery($sql);
+		// FT-144072-TC51139
+		$sql_icdx       = "SELECT
+								i.kode as kode
+								, i.nama as nama
+							FROM
+								patient_icd pi2
+								LEFT JOIN icd10 i on i.icdid = pi2.icdid
+							WHERE
+								regpid = " . $regpid . "
+								and pi2.is_utama = 't'
+							ORDER BY
+								pi2.create_time desc
+							LIMIT 1";
+
+		$icdx_utama             = $base->dbquery($sql_icdx);
+
+		$icdx_kode_utama        = str_replace("{", "", $icdx_utama->fields['kode']);
+		$icdx_kode_utama        = str_replace("}", "", $icdx_kode_utama);
+		$icdx_nama_utama        = str_replace("{", "", $icdx_utama->fields['nama']);
+		$icdx_nama_utama        = str_replace("}", "", $icdx_nama_utama);
+
+
+		$sql_icdx       = "SELECT
+								i.kode as kode
+								, i.nama as nama
+							FROM
+								patient_icd pi2
+							LEFT JOIN icd10 i on i.icdid = pi2.icdid
+							WHERE
+								regpid = " . $regpid . "
+								and pi2.is_utama != 't'";
+
+		$icdx_sec = $base->dbquery($sql_icdx);
+		$icdx_kode_sec = '';
+		$icdx_nama_sec = '';
+
+		// FT-144072-TC51139
+		while (!$icdx_sec->EOF) {
+			$icdx_kode_sec  .= $icdx_sec->fields['kode'] . ' ; ';
+			$icdx_nama_sec  .= $icdx_sec->fields['nama'] . ' ; ';
+
+			$icdx_sec->moveNext();
+		}
+		// FT-144072-TC51139
+		$nomor_urut = 1; //FT-173672-TC64011-RSUBJ
+		while (!$rs->EOF) {
+
+			//B : FT-173672-TC64011-RSUBJ
+			$servicecode = $rs->fields['servicecode'];
+			// if (in_array($rs->fields['bphid'], [9, 10, 11]) && $jenis_detail != 'tanpa_detail') {
+			// 	$servicecode .= '-' . $nomor_urut;
+			// 	$nomor_urut++;
+			// }
+			//E : FT-173672-TC64011-RSUBJ
+
+			$tpl->assignDynamic('row', array(
+				'VSERVICECODE'          => $servicecode, //$rs->fields['servicecode'],
+				'VSERVICECODE_DESC'     => $rs->fields['servicecode_description'],
+				'VSERVICECODE_KELAS'    => $rs->fields['servicecode_kelas'],
+				'VKELAS'                => $rs->fields['kelas'],
+				'VKELAS_ALLIANZ'		=> $rs->fields['class_allianz'],
+				'VRUANG'                => $rs->fields['ruang_bedah'],
+				'VHELPER'               => $rs->fields['helper'],
+				'VTARIFF'               => $rs->fields['tarif'],
+				'VTARIFF_DESC'          => $rs->fields['tarif_description'],
+				'VQUANTITY'             => $rs->fields['quantity'],
+				'VTOTBILLED'            => $rs->fields['total_billed'],
+				'VGIVEN'                => $rs->fields['given_date'],
+				'VHAEMO'                => $rs->fields['haemo'],
+				'VHAEMO_KET'            => $rs->fields['haemo_desc'],
+				'VTARIFF'               => $rs->fields['tarif'],
+				'VICDXPRIMARY'          => $icdx_kode_utama,
+				'VICDXDESCPRIMARY'      => $icdx_nama_utama,
+				'VICDXSECONDARY'        => $icdx_kode_sec,
+				'VICDXDESCSECONDARY'    => $icdx_nama_sec,
+				'VPHISIC'               => $rs->fields['phisicyan'],
+				'VPHISICDESC'           => $rs->fields['phisicyan_desc'],
+				'VCLIENT'               => $rs->fields['client_name'],
+				'VCLIENTDOB'            => $rs->fields['client_dob'],
+				'VCLIENTSEX'            => $rs->fields['client_sex'],
+				'VCLIENTADD'            => $rs->fields['client_addr'],
+				'VCLIENTMEMBER'         => $rs->fields['client_member_id'],
+				'VCLIENTRM'             => $rs->fields['client_mr'],
+				'VCLIENTINVOICE'        => $rs->fields['invoice_num'],
+				'VCLIENTREGISTER'       => $rs->fields['client_noreg'],
+				'VCLIENTOTHER'          => ($is_excel == 'yes') ?  "=\"" . $rs->fields['client_other_id'] . "\"" : $rs->fields['client_other_id'],
+				'VSERVICEFROM'          => $rs->fields['service_from'],
+				'VSERVICETO'            => $rs->fields['service_to'],
+				'VLOS'                  => $rs->fields['los_day'],
+			));
+			$tpl->parseConcatDynamic('row');
+
+
+			$rs->movenext();
+		}
+
+		$this->tpl = $tpl;
+	}
+	//FT-141131-TC50335
 
 	
 }
