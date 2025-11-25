@@ -5746,7 +5746,7 @@ function sub_list_mandatory_coa($base)
   //--------------------------
   function sub_manual_journal ($base,$nonAdmin=false)/*{{{*/
   {
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     //ambil class untuk csv jaga2 kalo user milih import :)
     loadclass('Bs_CsvUtil');
@@ -6316,7 +6316,7 @@ function sub_list_mandatory_coa($base)
 
     //List coa hutang supplier
     $addsql .= " OR a.coaid IN (
-        SELECT coaid_ap FROM mst_supplier
+        SELECT coaid_ap FROM mst_supplier WHERE is_aktif IS TRUE
       )";
 
     $sql = "SELECT aa.coaid as src FROM (
@@ -8211,7 +8211,7 @@ where xa.pengid  = xb.pengid
 		}
 		//E: use_db_mirror
 
-	 //if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+	 if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -8239,6 +8239,8 @@ where xa.pengid  = xb.pengid
     $rtype2 	= $this->get_var('rtype2','fast');
     $no_reg 	= $this->get_var('no_reg');
     $regpid 	= $this->get_var('regpid');
+          $header_print = $this->temp_kop_surat($base);
+			$header_excel = $this->temp_kop_excel($base);
     
     //validasi pau: ngga boleh lebih dari 3 bulan!!!
       $startdate_a = explode('-',$startdate);
@@ -8284,6 +8286,8 @@ where xa.pengid  = xb.pengid
       'tby'		  => $tby,
       'BY' => '',
       'SID'		  => MYSID,
+      'header_print' => $header_print,
+			'header_excel' => $header_excel,
       ));
 
       echo $tpl->parsedPage();
@@ -9236,6 +9240,10 @@ where xa.pengid  = xb.pengid
       'tby'		  => $tby,
       'BY' => '',
       'SID'		  => MYSID,
+				'header_print' => $header_print,
+				'header_excel' => $header_excel,
+
+      
       ));
 		
     }
@@ -17892,7 +17900,7 @@ WHERE src.tahun=$year
 
     //List coa hutang supplier
     $addsql .= " AND a.coaid NOT IN (
-        SELECT COALESCE(coaid_ap,0) FROM mst_supplier
+        SELECT COALESCE(coaid_ap,0) FROM mst_supplier WHERE is_aktif IS TRUE
       )";
 
     //E: Tatambah
@@ -25168,6 +25176,13 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $doc_id    = $this->get_var('doctor_id');
 
     $excel      = $this->get_var('is_excel'); 
+        	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($excel != 't') ? $header_print : '',
+        'header_excel' => ($excel == 't') ? $header_excel : '',
+
+      ));
     //XLS ATAU HTML ?
     if ($excel == 't')
     {

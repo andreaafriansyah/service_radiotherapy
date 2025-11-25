@@ -7393,7 +7393,8 @@ print_r($response);
                     $arr_list_bphid = explode(",", $rs_conf->fields['list_bphid']);
                     foreach ($arr_list_bphid as $k => $bphid) {
                       $ada_or = $ada_and = 0;
-                      // if($rs_conf->fields['id_head'] == 6){
+		    	$addQuery_opsi_and[$rs_conf->fields['id_head']] = '';
+		      // if($rs_conf->fields['id_head'] == 6){
                         $addQuery[$rs_conf->fields['id_head']] .= " (bill_patient_row.bphid = {$bphid} ";
                         if($arr_list_is_all[$bphid] == 't'){
 
@@ -7583,7 +7584,7 @@ print_r($response);
                 if($rs_harga->fields['alat'])
                   $harga_conf[18] = $rs_harga->fields['alat'];
 
-                $sql = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan,AGE(b.date_birth) as umur,
+                $sql = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan, d.kls_rawat_hak,AGE(b.date_birth) as umur,
                 b.name_real as nama_pasien,c.name_real as nama_dokter/*,d.no_kartu,d.sep,*/ ,COALESCE(d.no_kartu,a.nopeg) as no_kartu,COALESCE(d.sep,a.no_sep) as sep,
                                 date (b.date_birth) as tanggal_lahir,a.reg_date as tanggal_masuk, a.discharge_date as tanggal_keluar,
                                 (CASE WHEN b.sex='m' THEN 1 ELSE 2 END) as gender,e.ifirm_name,
@@ -8075,6 +8076,9 @@ print_r($response);
                                           SELECT 'Kelas 2' as nama, 2 as id UNION ALL
                                           SELECT 'Kelas 3' as nama, 3 as id");
             $vsendkelas = ($rs->fields['kelas_kirim'] != '') ? $rs->fields['kelas_kirim'] : $rs->fields['nama_kelas_jaminan'];
+
+	    if($vsendkelas == '')
+		    $vsendkelas = $rs->fields['kls_rawat_hak'];
 
 	    if (preg_match('/\b(\d+)\b/', $vsendkelas, $match)) {
     		$vsendkelas = $match[1]; // Hanya ambil angkanya
@@ -12664,6 +12668,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     
     $url                  = $base->dbGetOne("select data from configs_rs where confname='link_eclaim'");
     $json_request = json_encode($request);
+	
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
 
     //B: FT-191314-
     if($encript_data_eclaim == 't'){
@@ -15310,7 +15316,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
       //Tindakan
       if($val == 3){
         if($key){
-          $addsql .= " AND LOWER(a.tdkname) LIKE LOWER('%".$key."%')";
+          $addsql .= " AND (LOWER(a.tdkname) LIKE LOWER('%".$key."%') OR LOWER(a.tdkcode) LIKE LOWER('%".$key."%'))";
         }
 
         $addsel .= " ,a.ptiid as id";
@@ -15404,6 +15410,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
       //obat
       if($val == 16 || $val == 29 || $val == 30 || $val == 40){
+
         if($key){
           $addsql .= " AND (LOWER(a.nama_brg) LIKE LOWER('%".$key."%') OR LOWER(a.kode_brg) LIKE LOWER('%".$key."%'))";
         }
@@ -16083,7 +16090,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
             $arr_list_bphid = explode(",", $rs_conf->fields['list_bphid']);
             foreach ($arr_list_bphid as $k => $bphid) {
               $ada_or = $ada_and = 0;
-              // if($rs_conf->fields['id_head'] == 6){
+		$addQuery_opsi_and[$rs_conf->fields['id_head']] = '';
+// if($rs_conf->fields['id_head'] == 6){
                 $addQuery[$rs_conf->fields['id_head']] .= " (bill_patient_row.bphid = {$bphid} ";
                 if($arr_list_is_all[$bphid] == 't'){
 

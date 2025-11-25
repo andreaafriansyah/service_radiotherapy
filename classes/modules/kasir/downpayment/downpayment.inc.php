@@ -1272,7 +1272,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 
   function sub_delete_down_payment ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $pid = $this->get_var('pid');
     $regpid = $this->get_var('regpid');
@@ -1291,6 +1291,22 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       $this->tpl = $base->getMessagePage($base->getLang('Uang Muka Invalid.'));
       return;
     }
+
+     // Pengecekan apakah DP sudah disetorkan
+    $sql_check = "
+        SELECT COUNT(*) 
+        FROM gl_transdetail 
+        WHERE gttid = 67 
+        AND log_data::json->>'bpid' = '".$bpdid."'
+    ";
+    $is_setor = $base->dbGetOne($sql_check);
+
+    if ($is_setor > 0) {
+        // Jika sudah ada setoran kasir, blokir penghapusan
+        $this->tpl = $base->getMessagePage("DP tidak dapat dihapus karena sudah dilakukan setoran kasir.");
+        return;
+    }
+
 
     $dp_sekarang = $base->dbGetOne("SELECT deposit FROM person WHERE pid = ".$pid);
 

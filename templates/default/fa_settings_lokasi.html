@@ -1,6 +1,9 @@
 <!-- start fa_settings_lokasi.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
 <div class="general-container">
 <form action="" method="post" id="frm" name="frm" action="?mod=fixed_asset&cmd=fa_settings_lokasi" class="forms">
+    <input type="hidden" id="xls" name="xls" value="">
     <header>{TITLE}</header>
     <div class="padding-10 form-bg">
         <fieldset>
@@ -8,10 +11,12 @@
         </fieldset>
     </div>
     <footer>
+	<input type="button" class="btn btn-default" value="XLS" onclick="show_data('yes');">
         <input class="btn btn-default" type="button" value=" Tambah " onclick="window.location.replace('?mod=fixed_asset&cmd=fa_settings_lokasi_add');" />
-        <input class="btn btn-primary" type='submit' value=" Cari " />
+        <input class="btn btn-primary" type='submit' value=" Cari " onclick="reset_xls();"/>
     </footer>
 </form>
+ <!-- END DYNAMIC BLOCK: search -->
 
 
 <table width="100%" class="typ1 strp">
@@ -39,5 +44,20 @@
 </table>
 
 </div>
+
+<script type="text/javascript">
+function show_data(myxls){
+   if(myxls=='yes'){
+        document.getElementById('xls').value = 'yes';
+        $('#frm').attr('action','?mod=fixed_asset_noheader&cmd=fa_settings_lokasi');
+   }
+   $('#frm').submit();
+}
+
+function reset_xls(){
+   document.getElementById('xls').value = '';
+   $('#frm').attr('action','?mod=fixed_asset&cmd=fa_settings_lokasi');
+}
+</script>
 <!-- end fa_settings_lokasi.html -->
 

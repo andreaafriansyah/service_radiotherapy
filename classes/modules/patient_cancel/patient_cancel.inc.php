@@ -400,12 +400,12 @@ class patient_cancel extends modules
 
     $sqlx[6] = "DELETE FROM mcu_firm_d WHERE regpid='$regpid'";
 
-    $sqlx[7] = "DELETE FROM esign_document WHERE regpid = '$regpid'";
+     $sqlx[7] = "DELETE FROM esign_document WHERE regpid = '$regpid'";
 
-    $sqlx[8] = "DELETE FROM plasma_single_antrian_checkin WHERE regpid = '$regpid'";
+     $sqlx[8] = "DELETE FROM plasma_single_antrian_checkin WHERE regpid = '$regpid'";
 
     //delete regpatient
-    $sqlx[9] = "DELETE FROM regpatient WHERE regpid='$regpid'";
+     $sqlx[9] = "DELETE FROM regpatient WHERE regpid='$regpid'";
     //set deposit to 0 ==== do not do this ... [Tue May 11 10:10:16 WIT 2004]
     ////$sqlx[2] = "UPDATE person SET deposit=0 WHERE pid='$pid'";
     //insert to regcancel
@@ -416,7 +416,7 @@ class patient_cancel extends modules
       $record['repaid_by']   =  $_SESSION['userdata']->pid;
       $record['repaid_date'] = $record['cancel_date'];
     }
-    $sqlx[10] = $base->db->getInsertSQL($rs,$record);
+     $sqlx[10] = $base->db->getInsertSQL($rs,$record);
 /* // done in kasir.inc.php
     //update deposit is_taken
     $sqlx[4] = "UPDATE bill_patient_deposit SET is_taken='t',modify_id='{$_SESSION['userdata']->pid}',modify_time=NOW() WHERE pid='$pid'";
@@ -424,14 +424,13 @@ class patient_cancel extends modules
 
     foreach ($sqlx as $k=>$v)
     {
-      if(!$ok){
+      	if(!$ok){
 	  if(($k-1) == -1 || ($k-1) == 6){
-	  if($base->db->debug == true)
-    {
-      $base->db->RollbackTrans();
-        $this->myprint_r($k.$v);
-      die('DEBUG'.$this->get_var('act'));
-    }
+	  	if($base->db->debug == true){
+      			$base->db->RollbackTrans();
+        		$this->myprint_r($k.$v);
+      			die('DEBUG'.$this->get_var('act'));
+   	  	}
 
           die("<script language=\"javascript\">alert('Tidak Bisa Cancel Registrasi, Karena sudah ada Billing');window.close();</script>");
         }elseif(($k-1) == 1 || ($k-1) == 2){

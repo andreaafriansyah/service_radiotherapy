@@ -620,10 +620,10 @@ ORDER BY b.coatid,b.level,b.coacode";
     $app = new Accounting($base,'_dummy');
     $app->sub_balance_ledger_tb($base,false,true);
 
-    $tpl = $base->_get_tpl('accrep_trial_balance_printable.html');
-    $tpl->defineDynamicBlock(array('row'));
+    
+    
     //$tpl = $base->_get_tpl('accrep_trial_balance.html');
-    $this->_fill_static_report($base,$tpl);
+   
     $ryear = $this->get_var('ryear',date('Y'));
     $rmonth = $this->get_var('rmonth',date('m'));
     $tbtype = $this->get_var('tbtype');
@@ -632,19 +632,28 @@ ORDER BY b.coatid,b.level,b.coacode";
 
     if ($is_excel)
     {
-      $this->no_format_money = true;
+      $this->no_format_money = false;
       header('content-type: application/vnd.ms-excel');
       header('Content-Disposition: attachment; filename="trial_balance_'.$ryear.'-'.$rmonth.'.xls"');
+      $tpl = $base->_get_tpl('accrep_trial_balance_printable_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('accrep_trial_balance_printable.html');
     }
+    $tpl->defineDynamicBlock(array('row'));
+     $this->_fill_static_report($base,$tpl);
 
     //STATIC PARAM
     $num_digit_group = 3;
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->Assign(array(
 		  'VTHN'   => $ryear,
 			'VBLN'  => $rmonth,
 			'SID'      => MYSID,
 			'VCURR'      => '',
+      'header_print' => $header_print,
+      'header_excel' => $header_excel
     ));
 
     // untuk bulan koreksi
@@ -1608,6 +1617,7 @@ ORDER BY b.coacode";
 
                  $cache_expired = -1;
                  $ahref0 = "A";
+                 $header_print = $this->temp_kop_surat($base);
 
                  if ($this->get_var('xls')=='yes')
                  {
@@ -1617,6 +1627,7 @@ ORDER BY b.coacode";
                    $this->no_format_money = true;
                    $ahref0 = "TMPA";
                    $cache_expired = 360*100;
+                   $header_print = '<b>' . $this->temp_kop_excel($base) . '</b> - ';
                  }
 
                  $dp = new dateparse;
@@ -1721,6 +1732,7 @@ ORDER BY b.coacode";
                   //$newdatas[] = array($i,$datas[1],$datas[2],$datas[3],$datas[4]);
                   }
                   */
+                  
 
                  require_once(KCFG_CLASSDIR.'adodb/tohtml.inc.php');
                  echo "<html>
@@ -1738,7 +1750,9 @@ ORDER BY b.coacode";
     <script language=\"JavaScript\" src=\"images/popUp.js\"></script>
 </head>
                    
-                   <body>\r\n<b>TB DAILY from {$orig_startdate} to {$orig_enddate} <{$ahref0} href='?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')
+                   <body>
+                   {$header_print}
+                   \r\n<b>TB DAILY from {$orig_startdate} to {$orig_enddate} <{$ahref0} href='?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')
                  ."&reptype=".$this->get_var('reptype')."&xls=yes&startdate=$orig_startdate&enddate=$orig_enddate&".MYSID."'>[XLS]</{$ahref0}></b><br /><div class=\"print\">";
                  arr2html($newdatas,'cellpadding=2 cellspacing=2 border=1 style="border-collapse:collapse"',$col0);
                  echo "\r\n</div>\r\n</body></html>\r\n";
@@ -2149,6 +2163,13 @@ ORDER BY b.coacode";
 	
       $tpl = $base->_get_tpl('accrep_balance_sheet_printable.html');
     }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($is_excel != 1) ? $header_print : '',
+      'header_excel' => ($is_excel == 1) ? $header_excel : ''
+    ));
 
     //	$tpl = $base->_get_tpl('accrep_balance_sheet_printable.html');
     $tpl->defineDynamicBlock(array('row','row2'));
@@ -2773,7 +2794,8 @@ ORDER BY b.coacode";
 
     $gpid = $rs->fields['gpid'];
     $date_prev = date("Y-m-d",mktime(0,0,0,$rmonth-1,1,$ryear-1));
-
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
@@ -2784,6 +2806,8 @@ ORDER BY b.coacode";
       'VBLN'=>      'Budget',
       'VTHN'=>      '',
       'WHAT'=>      '',
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '' 
     ));
 
 
@@ -4324,10 +4348,14 @@ ORDER BY b.coacode";
       return $base->get_message_page('accounting_report: Exception '.$base->db->errorMsg() . " $sql");
     }
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
       'GPID'    => $gpid,
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : ''
     ));
 
 
@@ -5544,6 +5572,14 @@ ORDER BY b.coacode";
       $tot_amount += $v;
       $tpl->assign('VAL1'.$k, $this->format_money($base, $v,false,2));
     }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
+    $tpl->assign(array(
+      'header_print' => ($this->get_var('xls') != 'yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls') == 'yes') ? $header_excel : ''
+    ));
 
     $tpl->Assign(array(
       'FROM'    => $y,//$orig_startdate,
@@ -7680,6 +7716,14 @@ ORDER BY b.coatid,b.level,b.coacode";
       $this->no_format_money = true;
     }
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
+    $tpl->Assign(array(
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+    ));
+
     //cari tgl akhir
     if($rmonth > 12)
     {
@@ -7763,7 +7807,7 @@ ORDER BY b.coatid,b.level,b.coacode";
 
     if (!$myfound)
     {
-      die('BEGINNING BALANCE KODE COA DENGAN 3 DIGIT AWAL "'.$coacash.'" TIDAK DITEMUKAN');
+      //die('BEGINNING BALANCE KODE COA DENGAN 3 DIGIT AWAL "'.$coacash.'" TIDAK DITEMUKAN');
     }
 
     //$startdate = $dp->iddate2isodate($orig_startdate);
@@ -9783,6 +9827,9 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
     $gpid = $rs->fields['gpid'];
     $date_prev = date("Y-m-d",mktime(0,0,0,$rmonth-1,1,$ryear-1));
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
@@ -9793,6 +9840,8 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
       'VBLN'=>      'Budget',
       'VTHN'=>      '',
       'WHAT'=>      '',
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes')  ? $header_excel : '', 
     ));
 
     $unit_penunjang = array();
@@ -9838,6 +9887,7 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
           'TD'                 => '<td colspan="7">&nbsp;</td>',
           'VTOT_INCOME'        => ''
     ));
+
 
     $tpl->parseConcatDynamic('row');
     $tot_revenue = $tot_cost = array();
@@ -10096,6 +10146,8 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
 
     $tot_profit = $tot_income - $tot_cost;
 
+              $header_print = $this->temp_kop_surat($base);
+			$header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'XLSLINK'     => str_replace('print.php', 'print_no_style.php', $_SERVER['REQUEST_URI']).'&is_excel=1',
       'VTAHUN'      => $ryear,
@@ -10108,6 +10160,8 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
       'MYSUBAMOUNT' => $this->format_money($base, $tot_sub_amount),
       'SUBTOT3'     => $sub_profit_bln,
       'SUBMYPROFIT' => $this->format_money($base, $tot_profit),
+      'header_print' => ($is_excel != 1) ? $header_print : '',
+      'header_excel' => ($is_excel == 1) ? $header_excel : ''
     ));
 
     $this->tpl = $tpl;
@@ -12343,6 +12397,14 @@ $sql    = "SELECT * FROM (
         header('Content-Disposition: attachment; '.'filename=ratio_analisys_'.$year.'.xls');
         $this->no_format_money = true;
       }
+      
+      $header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+
+      ));
 
       #$base->db->debug =true;
       $gpid = $base->dbGetOne("SELECT gpid FROM gl_period WHERE DATE('01-01-$year') BETWEEN date(gpbegin) AND date(gpend) LIMIT 1");
@@ -12888,6 +12950,9 @@ $sql    = "SELECT * FROM (
       'TOT_COST'      => $this->format_money($base, $totat_cost),
 
       'TOT_LABA_RUGI' => $this->format_money($base, $total_laba_rugi),
+      'header_print' => ($this->get_var('xls')!='yes') ? $this->temp_kop_surat($base) : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $this->temp_kop_excel($base) : '',
+
     ));
 
     $this->tpl = $tpl;
@@ -12939,7 +13004,8 @@ $sql    = "SELECT * FROM (
 
     $gpid = $rs->fields['gpid'];
     $date_prev = date("Y-m-d", mktime(0, 0, 0, $rmonth - 1, 1, $ryear - 1));
-
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
@@ -12950,6 +13016,8 @@ $sql    = "SELECT * FROM (
       'VTHN'=>      '',
       'WHAT'=>      '',
       'VDK' => $vdk,
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
     ));
 
     $sql    = "SELECT * FROM (
@@ -13380,7 +13448,16 @@ $sql    = "SELECT * FROM (
 	    $this->tpl = $tpl;
 	}
     	function sub_utang_dokter_belum_proses($base){
-   // if($this->S['userdata']->pid==1)$base->db->debug=true;
+  // if($this->S['userdata']->pid==1)$base->db->debug=true;
+
+   $this->_check_use_db_mirror($base);
+                if($this->use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }
 
     $tpl = $base->_get_tpl('utang_dokter_belum_proses.html');
 
@@ -13401,11 +13478,30 @@ $sql    = "SELECT * FROM (
 
     $show = $this->get_var('show');
 
-    $rs_dokter = $base->dbquery("SELECT name_real, pid FROM person WHERE is_doctor='t' ORDER BY name_real");
+   // $rs_dokter = $base->dbquery("SELECT name_real, pid FROM person WHERE is_doctor='t' ORDER BY name_real");
+
+    $rs_dokter = $base->dbquery("SELECT DISTINCT
+        CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS name_real,
+        COALESCE(d.pid, 0) AS pid
+    FROM gl_trans a
+    INNER JOIN gl_transdetail b ON a.gltid=b.gltid
+    LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
+    LEFT JOIN regpatient e ON e.regpid = COALESCE(c.regpid,b.regpid)
+    LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d
+        ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE COALESCE(c.doctor_id,e.doctor_id) END))
+    WHERE b.coaid=4804
+        AND a.is_posted='t'
+        AND DATE(a.trans_date)<='$tgl1'
+    ORDER BY name_real
+");
 
     $add_filter = ($pid_dokter!='')?" AND c.pid=$pid_dokter":"";
 
-    $addsql = ($pid_dokter!='')?" AND d.pid=$pid_dokter":"";
+    if($pid_dokter=='0') {
+    $addsql = "AND (d.pid=0 OR d.pid IS NULL)";
+} else if ($pid_dokter!='') {
+    $addsql = "AND d.pid=$pid_dokter";
+}
 
     $this->info_rs($base, $tpl);
     if($show=='')
@@ -13430,7 +13526,7 @@ $sql    = "SELECT * FROM (
 			AND DATE(a.trans_Date)<='$tgl1' $addsql
                           GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END,COALESCE(d.pid, 0)
                           HAVING SUM(debet-credit) <> 0
-                          ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END");
+			  ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END");
 
     if($rs->EOF) $tpl->assign('row','<tr><td colspan="3">&nbsp;</td></tr>');
     $total = 0;
@@ -13441,6 +13537,7 @@ $sql    = "SELECT * FROM (
       $pid = ($rs->fields['pid'] != '') ? $rs->fields['pid'] : 0;
       $tpl->assignDynamic('row',array(
         'vno' => $no++,
+	'pid_dokter' => $rs->fields['pid'],
 	      'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
         'nominal' => ($xls=='yes')?$rs->fields['nominal']*1:number_format($rs->fields['nominal'],2,',','.'),
         'registered' => '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'registered\')">'.
@@ -13469,7 +13566,16 @@ $sql    = "SELECT * FROM (
 
         function sub_utang_dokter_belum_diproses_detail ($base)
 	{
-    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   //	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+	$this->_check_use_db_mirror($base);
+                if($this->use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }
       
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('doc_id');
@@ -13485,24 +13591,67 @@ $sql    = "SELECT * FROM (
 			
       $tpl->defineDynamicBlock('row');
       $addsql = '';
-			if($is_excel == 't'){
-        header('content-type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment; filename=utang_dokter_belum_proses_detail.xls');
-        $tpl->assign('search','');
-				if($pid_dokter == 'undefined' || $pid_dokter == ''){
-					$addsql .= "";
-				}else{
-					$addsql .= " and d.pid = $pid_dokter";
-				}
 
-			}else{
-				if($pid_dokter == 'undefined' || $pid_dokter == '' || $pid_dokter == '0'){
-					$addsql .= " and (d.pid is null OR d.pid =0)";
-				}else{
-					$addsql .= " and d.pid = $pid_dokter";
-				}
-			}
-	$this->info_rs($base, $tpl);
+      if($is_excel == 't'){
+	      header('content-type: application/vnd.ms-excel');
+	      header('Content-Disposition: attachment; filename=utang_dokter_belum_proses_detail.xls');
+	      $tpl->assign('search','');
+	      if ($pid_dokter == 'undefined' || $pid_dokter == '' || $pid_dokter == '0') {
+		      // Tidak ada dokter yang dipilih/ dokter lain-lain
+		      $addsql .= " and (d.pid is null OR d.pid =0)";
+	      } elseif ($pid_dokter == 'all') {
+		      // Semua dokter (check all)
+		      $addsql .= "";
+	      } else {
+		      // Jika ada beberapa dokter dipilih
+		      $pid_dokter_list = array_map('intval', explode(',', $pid_dokter));
+
+		      // Kalau 0 termasuk dalam pilihan, handle khusus
+		      if (in_array(0, $pid_dokter_list)) {
+			      // Ambil semua dokter termasuk yg pid null atau 0
+			      $pid_dokter_list = array_diff($pid_dokter_list, [0]); // hapus 0 dari list agar tidak error di IN()
+			      if (count($pid_dokter_list) > 0) {
+				      $addsql .= " AND (COALESCE(d.pid,0) IN (" . implode(',', $pid_dokter_list) . ") OR d.pid IS NULL OR d.pid = 0)";
+			      } else {
+				      $addsql .= " AND (d.pid IS NULL OR d.pid = 0)";
+			      }
+		      } else {
+			      // Hanya dokter biasa
+			      $addsql .= " AND COALESCE(d.pid,0) IN (" . implode(',', $pid_dokter_list) . ")";
+		      }
+	      }
+
+
+      }else{
+
+	      if ($pid_dokter == 'undefined' || $pid_dokter == '' || $pid_dokter == '0') {
+		      // Tidak ada dokter yang dipilih/ dokter lain-lain
+		      $addsql .= " and (d.pid is null OR d.pid =0)";
+	      } elseif ($pid_dokter == 'all') {
+		      // Semua dokter (check all)
+		      $addsql .= "";
+	      } else {
+		      // Jika ada beberapa dokter dipilih
+		      $pid_dokter_list = array_map('intval', explode(',', $pid_dokter));
+
+		      // Kalau 0 termasuk dalam pilihan, handle khusus
+		      if (in_array(0, $pid_dokter_list)) {
+			      // Ambil semua dokter termasuk yg pid null atau 0
+			      $pid_dokter_list = array_diff($pid_dokter_list, [0]); // hapus 0 dari list agar tidak error di IN()
+			      if (count($pid_dokter_list) > 0) {
+				      $addsql .= " AND (COALESCE(d.pid,0) IN (" . implode(',', $pid_dokter_list) . ") OR d.pid IS NULL OR d.pid = 0)";
+			      } else {
+				      $addsql .= " AND (d.pid IS NULL OR d.pid = 0)";
+			      }
+		      } else {
+			      // Hanya dokter biasa
+			      $addsql .= " AND COALESCE(d.pid,0) IN (" . implode(',', $pid_dokter_list) . ")";
+		      }
+	      }
+
+      }
+
+      $this->info_rs($base, $tpl);
       if ($jenis == 'registered') {
           $addsql .= " AND e.no_reg IS NOT NULL ";
       }
@@ -13539,7 +13688,76 @@ $sql    = "SELECT * FROM (
               ORDER BY nama_dokter, nama_pasien";
 
       } else {
-        $sql = "SELECT SUM(credit-debet) AS nominal, CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS nama_dokter,
+
+	      $sql = "WITH grouped AS (
+  SELECT
+      MIN(to_char(a.trans_date,'dd-mon-yyyy')) AS trans_date,
+      SUM(credit - debet) AS nominal,
+      CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS nama_dokter,
+      e.no_reg,
+      COALESCE(f.pid,0) AS pid,
+      CASE WHEN f.name_real = '' THEN e.nama_bebas ELSE f.name_real END AS nama_pasien,
+      COALESCE(g.ifirm_name,'Umum') AS ifirm_name,
+      COALESCE(c.description, b.detailnote) AS description
+  FROM gl_trans a
+  INNER JOIN gl_transdetail b ON a.gltid = b.gltid
+  LEFT JOIN bill_patient_row c ON b.bprid = c.bprid
+  LEFT JOIN regpatient e ON e.regpid = COALESCE(c.regpid,b.regpid)
+  LEFT JOIN person f ON f.pid = e.pid
+  LEFT JOIN insurance_firm g ON g.ifirm_id = e.ifirm_id
+  LEFT JOIN (
+      SELECT pid, name_real
+      FROM person
+      WHERE pid < 3
+  ) d ON (
+      d.pid = CASE WHEN a.gttid=19 THEN b.reff_id ELSE COALESCE(c.doctor_id,e.doctor_id) END
+  )
+  WHERE b.coaid = 4804
+    AND a.is_posted = 't'
+    AND DATE(a.trans_date) <= '$tgl1'
+    $addsql
+  GROUP BY
+      CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END,
+      e.no_reg,f.pid,f.name_real,
+      e.nama_bebas,g.ifirm_name,COALESCE(c.description, b.detailnote)
+)
+SELECT *
+FROM grouped
+WHERE nominal <> 0 AND (no_reg, nama_dokter) NOT IN (
+    SELECT no_reg, nama_dokter
+    FROM grouped
+    GROUP BY no_reg, nama_dokter
+    HAVING SUM(nominal) = 0
+)
+ORDER BY nama_dokter";
+
+	      $sqlhide = "SELECT MIN(to_char(a.trans_date,'dd-mon-yyyy')) AS trans_date,  SUM(credit-debet) AS nominal, CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS nama_dokter,
+          e.no_reg,COALESCE(f.pid,0) as pid, case
+                                                      when f.name_real = '' then e.nama_bebas
+                                                      else f.name_real
+                                              end as nama_pasien,
+                                              coalesce(g.ifirm_name,'Umum') as ifirm_name
+                                              , COALESCE(c.description, b.detailnote) as description
+                                FROM gl_trans a
+                                INNER JOIN gl_transdetail b ON a.gltid=b.gltid
+                                LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
+				--left join regpatient e on e.regpid = c.regpid
+			--	LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
+			LEFT JOIN regpatient e ON e.regpid = COALESCE(c.regpid,b.regpid)
+				left join person f on f.pid = e.pid
+                                left join insurance_firm g on g.ifirm_id = e.ifirm_id
+              --left join ap_medical_service aps on aps.bpid = c.bpid
+                                --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
+	      --LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END))
+		 LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE COALESCE(c.doctor_id,e.doctor_id) END))
+                                --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='24-03-2025'
+              WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null
+	    AND DATE(a.trans_Date)<='$tgl1' $addsql
+                                GROUP BY  CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas,g.ifirm_name, COALESCE(c.description, b.detailnote)
+                                HAVING SUM(debet-credit) <> 0
+                                ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END ";
+
+        $sql_old = "SELECT to_char(a.trans_date,'dd-mon-yyyy') AS trans_date, SUM(credit-debet) AS nominal, CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS nama_dokter,
           e.no_reg,COALESCE(f.pid,0) as pid, case
                                                       when f.name_real = '' then e.nama_bebas
                                                       else f.name_real
@@ -13561,7 +13779,7 @@ $sql    = "SELECT * FROM (
                                 --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='24-03-2025'
               WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null 
             AND DATE(a.trans_Date)<='$tgl1' $addsql
-                                GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas,g.ifirm_name, COALESCE(c.description, b.detailnote)
+                                GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas,g.ifirm_name, COALESCE(c.description, b.detailnote), a.trans_date
                                 HAVING SUM(debet-credit) <> 0
                                 ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END ";
 
@@ -13885,6 +14103,14 @@ $sql    = "SELECT * FROM (
         'filename=bs_baru_'."{$ryear}-{$rmonth}".'.xls');
       $this->no_format_money = true;
     }
+
+    	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+
+      ));
 
      $this->info_rs($base, $tpl);
      $bulan_sebelum = $bulan - 1;
@@ -14220,7 +14446,13 @@ $sql    = "SELECT * FROM (
       $this->no_format_money = true;
 
     }
+    	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
 
+      ));
     $this->info_rs($base, $tpl);
      $bulan_sebelum = $bulan - 1;
      $bulan_sebelum = ($bulan_sebelum<1)?1:$bulan_sebelum;
@@ -15099,6 +15331,15 @@ $sql    = "SELECT * FROM (
         $tpl->parseConcatDynamic('row');
         $rs->movenext();
      }
+
+     $header_print = $this->temp_kop_surat($base);
+
+     $header_excel = $this->temp_kop_excel($base);
+
+     $tpl->assign(array(
+        'header_print' => $header_print,
+        'header_excel' => $header_excel
+     ));
 
      $tpl->assign(array(
         'tgl_print' => date('d-m-Y'),

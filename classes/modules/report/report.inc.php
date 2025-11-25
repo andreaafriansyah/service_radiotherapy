@@ -37646,7 +37646,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		function sub_laporan_morning_report($base) /*{{{*/
 		{
-			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			if ($is_excel)
@@ -37817,7 +37817,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				'KELAS 3' => 11,
 				'KELAS III' => 11,
 			);
-			$vip = 'AND hcid < 6';
+			$vip = 'AND hcid IN (4,5,6,7) ';
 			$sql_hcid = "SELECT array_to_string(array_agg(hcid), ',') AS data FROM hotel_class WHERE 1=1 ";
 			$hcid_vip = explode(',', $base->dbGetOne($sql_hcid . $vip));
 			$hcid_kelas_1 = array(9);
@@ -37926,9 +37926,9 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VCHARGER_CLASS'=> $rs->fields['kelas_diminta'],
 					'VCOVER_CLASS' 	=> $rs->fields['nama_kelas_jaminan'],
 					'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
-					'VSISA_PLAFON' 	=> ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
-					'VCODING'       => ($kode_grouping) ? $kode_grouping : '-',
-					'VPLAFON' => ($inacbg) ? $this->format_money($base, $inacbg, false, 0) : '-',
+					'VSISA_PLAFON' 	=> ($sisa_plafon && $rs->fields['ifirm_id'] == 1000) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
+					'VCODING'       => ($kode_grouping && $rs->fields['ifirm_id'] == 1000) ? $kode_grouping : '-',
+					'VPLAFON' => ($inacbg && $rs->fields['ifirm_id'] == 1000) ? $this->format_money($base, $inacbg, false, 0) : '-',
 				));
 
 				$tpl->parseConcatDynamic('row');
@@ -38512,11 +38512,10 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
     }/*}}}*/
         # e : laporan batal keluar pasien - isal [11 agustus 2022 11:36]
 
-
-	    function sub_log_satu_sehat($base)/*{{{*/
+function sub_log_satu_sehat($base)/*{{{*/
     {
-      
-			$dp = new dateparse;
+
+      $dp = new dateparse;
 
         $excel        = $this->get_var('is_excel');
         $mydate1      = $this->get_var('mydate1',date('d-m-Y'));
@@ -38527,6 +38526,10 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
         $no_reg       = $this->get_var('no_reg');
         $doc_id       = $this->get_var('doc_id');
         $statuc_code  = $this->get_var('status_code');
+        $mod          = $this->get_var('mod');
+        $nik          = $this->get_var('nik');
+		$icd9 = $this->get_var('icd9', '', 'int');
+		$icd10 = $this->get_var('icd10', '', 'int');
         $tpl = $base->_get_tpl("report_log_satu_sehat.html");
 
         $tpl->defineDynamicBlock(array('row','search','js'));
@@ -38555,7 +38558,6 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
           $newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
           $newtpl->parseConcat();
           $this->no_format_money = true;
-
         }
 
         $addsql = '';
@@ -38573,7 +38575,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
         }
 
         if($nama_pasien!=''){
-          $addsql .=" AND LOWER(c.nama_pasien) LIKE LOWER('%".$nama_pasien."%')";
+          $addsql .=" AND LOWER(c.name_real) LIKE LOWER('%".$nama_pasien."%')";
         }
 
         if($statuc_code == '2'){
@@ -38584,6 +38586,25 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
             $addsql .=" AND a.status_code <> '200'";
         }
 
+        if($nik!=''){
+          $addsql .=" AND c.nat_id_nr = '".$nik."'";
+        }
+
+		// ICD9
+		$checked_icd_9 = "";
+		if($icd9 == 1){
+			$checked_icd_9 = "checked";
+			$addsql .= " AND i9.icd9_2010 = 't' AND i9.code IN ('39.95', '54.98', '55.6', '55.61', '55.69') AND (b9.paui IS NULL OR b9.paui = '') ";
+		}
+
+		// ICD 10
+		$checked_icd_10 = "";
+		if($icd10 == 2){
+			$checked_icd_10 = "checked";
+			$addsql .= " AND g.kode IN ('N18', 'N18.0', 'N18.1', 'N18.2', 'N18.3', 'N18.4', 'N18.5', 'N18.6', 'N18.7', 'N18.8', 'N18.9')";
+		}
+		
+		
         $sql = "select c.pid
                      , c.name_real as nama_pasien
                      , c.nat_id_nr as nik_pasien
@@ -38594,17 +38615,20 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
                      , a.status_code
                      , a.resp_error
                      , a.created_at
-										 , STRING_AGG(DISTINCT g.kode||' - '||g.nama,',') as icd
+                     , STRING_AGG(DISTINCT g.kode||' - '||g.nama,',') as icd
+					 , satusehat_resp::jsonb
                   from logsatusehat a join regpatient b on (a.regpid::integer = b.regpid)
                   join person c on (b.pid = c.pid)
                   join department d on (b.current_dept_nr = d.did)
                   join person e on (b.doctor_id = e.pid)
-									join patient_icd f ON (b.regpid = f.regpid AND f.is_utama IS TRUE)
+                  join patient_icd f ON (b.regpid = f.regpid AND f.is_utama IS TRUE)
                   join icd10 g ON (f.icdid = g.icdid)
+				  left join icd9_rel i9 ON (i9.code = g.kode) 
+				  left join icd9 b9 ON (i9.aui = b9.paui) 
                   where date(a.created_at) between date('".$mydate1."') and date('".$mydate2."')
                   ".$addsql."
-									GROUP BY c.pid, c.name_real, c.nat_id_nr, b.no_reg, d.name_formal, e.name_real , e.nat_id_nr
-                  , a.status_code, a.resp_error, a.created_at
+                  GROUP BY c.pid, c.name_real, c.nat_id_nr, b.no_reg, d.name_formal, e.name_real , e.nat_id_nr
+                  , a.status_code, a.resp_error, a.created_at, satusehat_resp
                   order by a.created_at desc";
          $rs = $base->dbquery($sql);
 
@@ -38623,12 +38647,13 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
                 'nik_pasien'      => $rs->fields['nik_pasien'],
                 'no_reg'          => $rs->fields['no_reg'],
                 'poli'            => $rs->fields['poli'],
-								'icd'             => $rs->fields['icd'],
+                'icd'             => $rs->fields['icd'],
                 'nama_dokter'     => $rs->fields['nama_dokter'],
                 'nik_dokter'      => $rs->fields['nik_dokter'],
-                'status_code'     => ($rs->fields['status_code']=='200')?'Sukses':'Gagal ('.$rs->fields['status_code'].')',
-                'resp_error'      => $rs->fields['resp_error'],
+		'status_code'     => ($rs->fields['status_code']=='200')?'Sukses':'Gagal ('.$rs->fields['status_code'].')',
+		                'resp_error'      => $rs->fields['resp_error'],
                 'created_at'      => $dp->dbtstamp2string($rs->fields['created_at']),
+				'detail_response' => $this->_detail_response_log_satu_sehat($base, $rs->fields['satusehat_resp']),
             ));
             $tpl->parseConcatDynamic('row');
 
@@ -38654,9 +38679,12 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
         $rs_status_code = $base->dbQuery("SELECT 'Sukses' as nama ,'2' as id UNION ALL  SELECT 'Gagal' as nama, '1' as id");
         $cb_status_code = $rs_status_code->getMenu2('status_code', $this->get_var('status_code'), true, false, 0, 'class="textbox" ');
 
+		 $check_box_icd9 = "<input type='checkbox' name='icd_type' class='icd' id='icd9' value='1' ".$checked_icd_9.">";
+		 $check_box_icd_10 = "<input type='checkbox' name='icd_type' class='icd' id='icd10' value='2' ".$checked_icd_10.">";
+
          $tpl->assign(array(
               'TITLE'       => $base->getLang('Laporan Log Satu Sehat'),
-              'ACTION'      => '?mod=report_noheader&cmd=log_satu_sehat&'.MYSID,
+              'ACTION'      => '?mod='.$mod.'&cmd=log_satu_sehat&'.MYSID,
               'mod_excel'   => '?mod=report_noheader&cmd=log_satu_sehat&'.MYSID,
               'CMBDEPT'     => $cmbdept,
               'CMBDOKTER'   => $cbDok,
@@ -38667,10 +38695,62 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
               'NAMA_PASIEN' => $nama_pasien,
               'total_sukses'=> $total_sukses,
               'total_gagal' => $total_gagal,
+              'mod'         => $mod,
+              'NIK'         => $nik,
+              'disp_rm'     => $mod=='rekam_medis_log' ? 'none' : '',
+			  'CHECKBOXICD9' => $check_box_icd9,
+			  'CHECKBOXICD10' => $check_box_icd_10
          ));
 
          $this->tpl =& $tpl;
-    }
+	}
+	#e: FT-134873-Penambahan_Laporan_dan_dashboard_Pengiriman_data_Satu_sehat
+
+	function _detail_response_log_satu_sehat($base, $response){
+		$response = json_decode($response);
+		$type = $response->type;
+		$entry = $response->entry;
+		$total = $response->total;
+		$resourceType = $response->resourceType;
+
+		$html = '';
+		for ($i = 0; $i < $total; $i++) { 
+			$html .= "<li>- {$entry[$i]->response->resourceType}</li>";
+		}
+		return $html;
+	}
+
+ 	  #s: FT-135587-Pembuatan_Laporan_Grafik_Log_Satusehat
+	function sub_dashboard_log_satu_sehat($base){ /*{{{*/
+    $tpl = $base->_get_tpl('dashboard_log_satu_sehat.html');
+
+    $which_filter = $this->get_var('which_filter');
+    $cari = $this->get_var('cari');
+    $date_per_hari = $this->get_var('date_per_hari', date('d-m-Y'));
+
+    $dp= new dateparse;
+    $m = $this->get_var('m',date('m'));
+    $y = $this->get_var('y',date('Y'));
+
+    $tpl->assign(array(
+	  'mod' => $this->get_var('mod', '', 'txt'),
+      'bulan' => $m,
+      'tahun' => $y,
+      'MONTHS' => $dp->get_combo_option_month_long($m),
+      'YEARS'  => $dp->get_combo_option_year($y,date('Y')-5,date('Y')+1),
+      'TGL1' => $date_per_hari,
+      'waktu_1' => $waktu == 'rs' ? 'selected' : '',
+      'waktu_2' => $waktu == 'server' ? 'selected' : '',
+      'WHICH_FILTER' => $which_filter,
+      'CARI' => $cari,
+      'DISPCARI' => $cari == 'cari' ? '' : 'none',
+      'DISPHARI' => $which_filter == 'filter_hari' ? '' : 'none',
+      'DISPBULAN' => $which_filter == 'filter_bulan' ? '' : 'none',
+      'DISPADMIN' => $this->S['userdata']->pid == 1 ? 'admin' : 'none',
+    ));
+
+    $this->tpl = $tpl;
+	}/*}}}*/
 
 	function sub_form_builder_form_usage($base) /*{{{*/
 	{
@@ -38792,7 +38872,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 	function sub_lap_utilitas_ventilator($base)
   {
-   // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $kelas = $this->get_var('kelas');
     $kamar = $this->get_var('kamar');
 	$is_excel = $this->get_var('is_excel');
@@ -38988,7 +39068,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 		if ($is_excel == 't') 
 		{
 			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=report_list_utilitas_ventilator_'.$row.'.xls');
+			header('Content-Disposition: attachment; filename=report_list_utilitas_poliklinik_'.$row.'.xls');
 			$tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
 			
 			$filename 	= $base->kcfg['basedir']."/images/style.css";

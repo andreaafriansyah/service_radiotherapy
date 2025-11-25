@@ -4435,7 +4435,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4477,8 +4477,10 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
 	$is_excel = $this->get_var('is_excel');
   if ($is_excel == 1 && $mod!='accounting_report_pharmacy_nh') 
   {
+    //if ($this->S['userdata']->pid != 1){	 
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
+    //}
     //$tpl = $base->_get_tpl('pharmacy_depot_stok_item_excel.html');
     if($akses_kolom == true){
       $tpl = $base->_get_tpl('pharmacy_depot_stok_item_excel.html');
@@ -4486,8 +4488,10 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
       $tpl = $base->_get_tpl('pharmacy_depot_stok_item_depo_excel.html');
     }
   }else if($is_excel == 1 && $mod=='accounting_report_pharmacy_nh'){
+    //if ($this->S['userdata']->pid != 1){	  
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
+    //}
     $tpl = $base->_get_tpl('pharmacy_depot_stok_item_accounting_excel.html');
   }
 	//saveexcel
@@ -5053,7 +5057,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			$rsx = $base->dbquery($sqlc);
 			$tamount  = floatval($rsx->fields['debminkredit']) + floatval($amount_manual);
 			$tpl->assign(array(
-			'T_VAMOUNT'     => ($is_excel == 1) ? $tamount : number_format($tamount,2,',','.'),
+			'T_VAMOUNT'     => ($is_excel == 1) ? floatval($tamount) : number_format($tamount,2,',','.'),
 			));
 		}
     	
@@ -5074,12 +5078,12 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                 $alert_kurang = "";		
 
 			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
-			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
-				if($is_breakdown){
-						$avg = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
-				}else{
-            $avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
-				}
+		if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
+		if($is_breakdown){
+			$avg = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");			
+		}else{
+         		$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
+		}
 			//if($avg<0) $avg = $avg * -1;
 
 			/*
@@ -5101,9 +5105,20 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
             {
-              $VAVG = ($is_excel == 1) ? $avg : number_format($avg,0,',','.');
-              $VAMOUNT = ($is_excel == 1) ? $amount2 : number_format($amount2,0,',','.');
-            }
+              //$VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
+              //$VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
+              $VAVG = number_format($avg,4,',','.');
+              $VAMOUNT = number_format($amount2,4,',','.');
+	    }
+
+	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
+		$avg = (float)$avg;    
+		$amount2 = $avg * ($rs->fields['stok'] * 1);
+		$amount2 = (float)$amount2;
+		$VAVG = number_format($avg, 4, ',', '.'); // "1.2346"	
+              	$VAMOUNT = number_format($amount2,4,',','.');
+	    }
+ 
             if($rs->fields['pna']=='t'){
                 $color  = "color:blue";
             }else{
@@ -5115,7 +5130,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             
             if($rs->fields['is_aktif']!='t')
                 $color = "color: red;";
-            $tpl->assignDynamic('row', array(
+ 
+	    $tpl->assignDynamic('row', array(
             'COLORPNA'   => $color,
 			'CODES'       => $rs->fields['kode_brg'],
 			'NAME'        => $rs->fields['nama_brg'],
@@ -6486,7 +6502,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
  
   function sub_stock_detail($base)/*{{{*/
   {
-  	 if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
+    //if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
     $mode = $this->get_var('mode');

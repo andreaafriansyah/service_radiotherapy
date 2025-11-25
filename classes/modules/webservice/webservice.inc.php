@@ -194,9 +194,9 @@ class webservice extends Modules
                 $base->getLang('Konfigurasi') => '?mod=verifikasi_bpjs_new&cmd=konfigurasi_new&tipe=mjkn&'.MYSID,
             )),
 
-            $base->getLang('Bridging E-Klaim v5.10.3') => array('akses_aplikasi.png', array(
+            /*$base->getLang('Bridging E-Klaim v5.10.3') => array('akses_aplikasi.png', array(
               $base->getLang('Coding / Grouping') => '?mod=idrg&cmd=idrg_list_patient&' . MYSID,
-            )),
+	    )),*/
 
             $base->getLang('BPJS Frista') => array('setup.png','?mod=verifikasi_bpjs_new&cmd=view_logs_frista&' . MYSID),
 

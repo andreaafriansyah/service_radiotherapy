@@ -606,8 +606,13 @@ class cashflow_sentra extends report
 				$tpl->parseConcatDynamic("row");
 				$tpl3->emptyparsedpage();
 			}
+			
+			$header_print = $this->temp_kop_surat($base);
 
+			$header_excel = $this->temp_kop_excel($base);
 			$tpl->assign(array(
+				'header_print' => $header_print,
+				'header_excel' => $header_excel,
 				'TITLE' => $base->GetLang('Report Cashflow Sentra'),
 				'CB_YEAR' => $d->get_combo_option_year(date('Y'), date('Y')-3, date('Y') + 1),
 			));

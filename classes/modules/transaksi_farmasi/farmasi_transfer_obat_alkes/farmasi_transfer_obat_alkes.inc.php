@@ -1947,6 +1947,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
           die("<script>alert('Transaksi Tidak diketemukan,Delete Gagal...');window.location.replace('?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_cost_center');</script>");
         }
 
+	$kode_brg = array();
         $list_data = array();
         unset($list_data);
         $sqll=array();
@@ -1955,6 +1956,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         while(!$rs->EOF)
         {
           if (!$ok) break;
+
+	  $kode_brg[$rs->fields['kode_brg']] = $rs->fields['kode_brg'];
 
           if ($rs->fields['vol'] < 0 && $rs->fields['reff_date'] != '') //stok            
           {
@@ -1998,89 +2001,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
             $rec['detailnote'] = "CANCEL COST CENTER BRG#" .$rs->fields['kode_brg'] ;
             $sql = $base->db->getInsertSQL($rsgltd, $rec);
             $ok = $base->dbquery($sql);            
-          }
-
-            /**
-            $sql_ex  = "SELECT get_avg_value('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')";
-            $wacost  = $base->dbGetOne($sql_ex);
-
-            $vol = abs($rs->fields['vol']);
-            $subtot      = $wacost * $vol;
-            $subtot_curr = $subtot/($rs->fields['curr_rate']==''?1:$rs->fields['curr_rate']);
-           
-            //if(!$ok) break;
-            //debet
-            if($rs->fields['kode_brg']!='' && $rs->fields['vol']!='' && $rs->fields['reff_date']!='' && $rs->fields['kode_satuan']!=''){
-
-                  $list_data["gltid"]           = $gltid;
-                  $list_data["gttid"]           = 59;
-                  $list_data["coaid"]           = $rs->fields['coaid'];
-                  $list_data["kode_satuan"]     = $rs->fields['kode_satuan'];
-                  $list_data["detailnote"]      = "CANCEL COST CENTER BRG#".$rs->fields['kode_brg'];
-                  $list_data["modify_id"]       = $_SESSION['userdata']->pid;
-                  $list_data["create_id"]       = $_SESSION['userdata']->pid;
-                  $list_data["trans_date"]      = 'now()';//$trans_date.' '.date('H:i:s');
-                  $list_data["kode_brg"]        = $rs->fields['kode_brg'];
-                  
-
-                  $list_data["vol"]          = abs($rs->fields['vol']);
-      $list_data["debet"]        = ($subtot==0)?$rs->fields['credit']:$subtot;
-                  $list_data["debet_curr"]   = ($subtot_curr==0)?$rs->fields['credit_curr']:$subtot_curr;
-                  $list_data["credit"]       = 0;
-                  $list_data["credit_curr"]  = 0;
-                  $list_data["kode_gk"]      = $rs->fields['kode_gk'];
-                  $list_data["reff_date"]    = $rs->fields['reff_date'];
-                  $list_data["reff_kode_gk"] = $rs->fields['reff_kode_gk'];
-                  $list_data["reff_id"]      = $rs->fields["stock_id"];
-                  $list_data["other_text"]   = $rs->fields['no_batch'];
-                  $list_data["gcid"]         = $rs->fields['gcid'];
-                  $list_data["other_id"]         = $rs->fields['gltdid'];
-      $list_data["other_code"]         = 2;
-
-                $sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
-                $rss  = $base->dbquery($sql);
-                $sql_in = $base->db->getInsertSQL($rss,$list_data);
-                $ok  = $base->dbquery($sql_in);
-
-          
-           }else{
-              //kreditnya
-              
-                  
-                  $list_data2["gltid"]           = $gltid;
-                  $list_data2["gttid"]           = 59;
-                  $list_data2["coaid"]           = $rs->fields['coaid'];
-                  $list_data2["kode_satuan"]     = $rs->fields['kode_satuan'];
-                  $list_data2["detailnote"]      = "CANCEL COST CENTER BRG#".$rs->fields['kode_brg'];
-                  $list_data2["modify_id"]       = $_SESSION['userdata']->pid;
-                  $list_data2["create_id"]       = $_SESSION['userdata']->pid;
-                  $list_data2["trans_date"]      = 'now()';//$trans_date.' '.date('H:i:s');
-                  $list_data2["kode_brg"]        = $rs->fields['kode_brg'];
-                  
-
-                  $list_data2["vol"]          = $rs->fields['vol']*(-1);
-                  $list_data2["debet"]        = 0;
-                  $list_data2["debet_curr"]   = 0;
-      $list_data2["credit"]       = ($subtot==0)?$rs->fields['debet']:$subtot;
-                  $list_data2["credit_curr"]  = ($subtot_curr==0)?$rs->fields['debet_curr']:$subtot_curr;
-                  $list_data2["kode_gk"]      = $rs->fields['kode_gk'];
-                  $list_data2["reff_kode_gk"] = $rs->fields['reff_kode_gk'];
-                  $list_data2["reff_id"]      = $rs->fields["stock_id"];
-                  $list_data2["other_text"]   = $rs->fields['no_batch'];
-                  $list_data2["gcid"]         = $rs->fields['gcid'];
-                  $list_data2["other_id"]         = $rs->fields['gltdid'];
-      $list_data2["other_code"]         = 2;
-      $list_data2["dccid"]        = $base->dbGetOne("SELECT dccid FROM mst_otoritas_d WHERE kode_otoritas_d = ".$rs->fields['kode_gk']); //cost center gudang               
-
-                $sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
-                $rss  = $base->dbquery($sql);
-                $sql_in2 = $base->db->getInsertSQL($rss,$list_data2);
-                $ok  = $base->dbquery($sql_in2);
-            
-              }
-        **/
-                
-           
+          }           
 
           $rs->movenext();
         }
@@ -2091,11 +2012,41 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
       //update inventory_daily
       # $this->_lock_sql($base,$gl_query->fields['kode_gk']); //ga usah lock krn stok plus
       $base->dbquery($this->_new_lock_sql_gk($base,$gl_query->fields['kode_gk']));
-      if($ok) $ok = $base->dbQuery("SELECT refresh_inventory_daily(DATE(NOW()),DATE(now()),{$record['kode_gk']})");
-      //if($ok) $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t' WHERE gltid=".$gltid);
-      //if($ok) $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t' WHERE gltid=".$this->get_var('gltid'));
+
+      if ($ok)
+        {
+          // PERBAIKAN WACC
+          //echo 'START WACC FIX';
+          // ngga pakai tanggal karena penerimaan ngga ada jam nya, jadi ngga akurat  , pakai > gltid
+          //lsg ke module migrasi_import aja ... bair seragam
+          loadClass('modules.migrasi_import');
+          $app = new migrasi_import($base, '_dummy');
+          foreach($kode_brg as $id => $brg)
+          {
+            $app->Q = array();
+            $app->P = array(
+              'real' => 'yes',
+              'tipe' => 'real',
+              'tgl1' => '',
+              'tgl2' => '',
+              'brg' => $brg,
+              'gltid' => $gltid, // akan make ini
+            );
+
+            $ok = $app->sub_fix_wac_transaction($base, true);
+          }
+
+          //update inventory_daily
+          //lock smeua gudang (terpaksa)
+          if ($ok)
+          { 
+            $base->dbGetOne("SELECT * FROM mst_otoritas_d_lock FOR UPDATE");
+            $ok = $base->dbQuery("SELECT refresh_inventory_daily(DATE(NOW()),DATE(now()),{$record['kode_gk']})"); 
+          }
+        }
+      
       if($ok) $ok = $base->dbQuery("UPDATE gl_transdetail SET other_code='1' WHERE gltid=".$this->get_var('gltid'));
-      //f($ok) $base->db->commitTrans();
+      
       if($base->db->debug) {
           $base->db->rollBackTrans();
         die("ERROR: " . $base->db->errmsg);
@@ -6165,7 +6116,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         $this->tpl = $tpl;
     } /*}}}*/
   
-    function sub_movement_report_search($base) /*{{{*/
+  function sub_movement_report_search($base) /*{{{*/
   {
     //$base->db->debug = true;
     $tpl = $base->_get_tpl('movement_report_search.html');
@@ -6230,9 +6181,9 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   }/*}}}*/
 
   // kalau edit movement report hati2.. baiknya konsultasi dulu
-  function sub_movement_report_list($base) /*{{{*/
+  function sub_movement_report_list ($base) /*{{{*/
   {
-    // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+    if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     $xls      = $this->get_var('xls');
     
         $tgl1   = trim($this->get_var('tgl1',date('d-m-Y')));
@@ -6484,6 +6435,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
     $this->tpl = $tpl;
   } /*}}}*/
+
+  
   
   //movement report rasa Overview Ledger baru :: author erik
   function sub_movement_report_list_old($base) /*{{{*/

@@ -1,0 +1,42 @@
+<!-- start accrep_trial_balance_printable -->
+<div class="print">
+    
+<h1>
+	{header_excel} - Trial Balance
+	<span>{PERIODE} {VBLN} {YEAR} {VTHN}</span>
+</h1>
+
+<h2 align="right">
+    {APERIODE} {VAP}
+</h2>
+<table width="100%">
+	<thead>
+    <tr>
+        <th>No</th>
+        <th>COA</th>
+        <th>Description</th>
+        <th>Cr/Dr Position</th>
+        <th align="right">Beginning Balance</th>
+        <th align="right">Debit</th>
+        <th align="right">Credit</th>
+        <th align="right">Ending Balance {VCURR}</th>
+    </tr> 
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VNO}</td>
+        <td>{VCOA}</td>
+        <td>{VDESC}</td>
+        <td>{SNORM}</td>
+        <td align="right">{BBAL}</td>
+        <td align="right">{DEB}</td>
+        <td align="right">{KRE}</td>
+        <td align="right">{EB}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+<span class="generated">{GENERAETED_DATE}</span>
+</div>
+<!-- end accrep_trial_balance_printable -->

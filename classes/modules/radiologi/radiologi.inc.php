@@ -7334,7 +7334,7 @@ class radiologi extends modules
 					AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
 					GROUP BY a.romid,a.rsid, c.is_closed, status_bill) bb ON a.romid = bb.romid
 				LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
-				LEFT JOIN person d ON a.confirmed_id = d.pid
+				LEFT JOIN person d ON a.konfirm_id = d.pid
         INNER JOIN regpatient b ON a.regpid=b.regpid
         INNER JOIN person c ON b.pid=c.pid
         LEFT JOIN insurance_firm ins ON ins.ifirm_id = b.ifirm_id

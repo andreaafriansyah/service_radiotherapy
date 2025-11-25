@@ -2,6 +2,8 @@
 <script src="{RELPATH}/v5/js/notification/smartnotif.js"></script>
 <link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-production-plugins.min.css">
 <link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/font-awesome.min.css">
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
 <style type="text/css">
   .alert-warning {
@@ -24,6 +26,25 @@
 
   [hidden] {
   	display: none;
+  }
+
+   .select2-container{
+      width: 100% !important;
+  }
+  form fieldset div span{
+      padding: 0px 0 ;
+      margin:0px 0 ;
+  }
+
+  .select2-container--default .select2-selection--single{
+      padding-left: 5px !important;
+  }
+  .select2-results{
+      font-size: 80%;
+  }
+
+  .select2-selection__arrow {
+          display:none;
   }
 </style>
 
@@ -85,6 +106,10 @@ $('[name="lokasi"]').val(8);
 $('[name="mat_group"]').val('M014');
 }
 });
+
+ $(document).ready(function() {
+        $("select[name='gol']").select2();
+    });
 
 </script>
 
@@ -662,11 +687,13 @@ function setKarakter(id){
 		document.getElementById('skid').value = 3;
 	}else if (id == 'KEMOTERAPI') {
       document.getElementById('skid').value = 4;
-    }else{
-		document.getElementById('skid').value = 2;
-	}
-
-	if(id == 'GAS MEDIS'){
+   } else if (id == 'GAS MEDIS CHARGE') {
+      document.getElementById('skid').value = 6;
+   }else{
+			document.getElementById('skid').value = 2;
+		}
+  
+  if(id == 'GAS MEDIS'){
 		document.getElementById('hrg_stndr').value = 0
 	}
 }
@@ -1084,6 +1111,7 @@ $('#preview').html('');
 							<option value="3" {CHKTIPETARIF3}>KONSINYASI</option>
 							<option value="4" {CHKTIPETARIF4}>KEMOTERAPI - NON PROGRAM</option>
 							 <option value="5" {CHKTIPETARIF5}>KEMOTERAPI - PROGRAM</option>
+							  <option value="6" {CHKTIPETARIF6}>GAS MEDIS</option>
 						</select>
 					</div>
 				</fieldset>

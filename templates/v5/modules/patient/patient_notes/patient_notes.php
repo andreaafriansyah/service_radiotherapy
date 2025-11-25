@@ -889,8 +889,9 @@
         $kode_dokter = $base->dbGetOne("SELECT a.kd_dpjp FROM emp a, regpatient b WHERE a.pid = b.doctor_id AND b.regpid = ".$regpid);
       else
         $kode_dokter = $base->dbGetOne("SELECT kd_dpjp FROM emp WHERE pid = ".$this->S['userdata']->pid);
+      $is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
       $tpl->assign(array(
-        'VDIS_ICARE'    => trim($kode_dokter) != '' ? '' : 'none',
+        'VDIS_ICARE'    => (trim($kode_dokter) != '' || !$is_inpatient) ? '' : 'none',
         'VKODE_DOKTER'  => trim($kode_dokter),
       	'VDIS_BPJS'     => $disp_bpjs,
         'SEP'           => $sep
@@ -1442,9 +1443,176 @@
 
     }
 
+    // add by man
+    function save_askepRajal($type,$pid,$regpid,$alid,$subjective,$objective,$assesment,$kesadarannya,$intruksi,$obser,$other,$lk,$parseAssesment,$parsePnote,$alergi,$parseSubjectiveOther,$base){
+      $keadaan_umum = $assesment[0];
+      
+      $pemeriksaan_fisik = $obser[0];
+
+      $kesadaran = $planning;
+      
+      $labels = [
+        'Height/Length',
+        'Weight',
+        'BMI',
+        'BP Systolic',
+        'BP Diastolic',
+        'MAP',
+        'HR',
+        'RR',
+        'Temp',
+        'SpO2'
+       ];
+
+      // Pisahkan berdasarkan koma
+      $pairs = explode(',', $objectiveString);
+      
+            $objectiveString = $objective[0];
+
+      // Pisahkan berdasarkan koma
+      $pairs = explode(',', $objectiveString);
+
+      $temp = [];
+
+      foreach ($pairs as $pair) {
+            $pair = trim($pair); // hilangkan spasi depan belakang
+            if ($pair === '') continue; // skip yang kosong
+
+            // Pisahkan antara label dan value
+            $parts = explode('=', $pair);
+            if (count($parts) === 2) {
+                $label = trim($parts[0]);
+                $value = trim($parts[1]);
+                $temp[$label] = $value;
+            }
+      }
+
+      // --- Pastikan semua label diisi (kalau tidak ada isi kosong) ---
+      foreach ($labels as $label) {
+            if (!isset($temp[$label])) {
+                $temp[$label] = '';
+            }
+      }	
+
+      // --- Buat array label dan value terpisah ---
+      $label_values = [];
+      foreach ($labels as $label) {
+            $label_values[] = [
+                'label' => $label,
+                'value' => $temp[$label],
+            ];
+      }      
+
+      $bp = $temp['BP Systolic'] . '/' . $temp['BP Diastolic'] . 'mmHg';
+
+      $suhu = $temp['Temp'];
+
+      $pr = $temp['HR'];
+
+      $rr = $temp['RR'];
+
+      $sql = "SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS name_real, b.addr_str1,
+                        (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE b.sex END) AS sex, a.no_reg, a.reg_date,
+                        AGE(DATE(a.reg_date), DATE(CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END)) AS age,
+                        (CASE WHEN a.is_inpatient = 'f' THEN 'OP' ELSE 'IP' END) as code_inpatient, c.name_formal,d.room_prefix,
+                        (COALESCE(d.class_name, '') || ' - ' || COALESCE(d.room_prefix, '')) AS class_name,d.bed_prefix,
+                        e.name_real AS doctor, f.weight, f.height, f.bmi, b.blood_group, b.photo, format_rm(b.pid) AS norm,
+                        b.pid, a.regpid, (CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END) AS date_of_birth,
+                        a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
+                        a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place,
+                        COALESCE(g.ifirm_name,'Pribadi') as penjamin, b.nat_id_nr
+                    FROM person b
+                    LEFT JOIN regpatient a ON b.pid = a.pid
+                    LEFT JOIN department c ON a.current_dept_nr = c.did
+                    LEFT JOIN vhotel_allbed d ON a.current_bed_nr = d.hbid
+                    LEFT JOIN person e ON a.doctor_id = e.pid
+                    LEFT JOIN general f ON a.regpid = f.regpid
+                    LEFT JOIN insurance_firm g ON a.ifirm_id = g.ifirm_id
+                    WHERE a.regpid = ".$regpid;
+
+      $rs_header = $base->dbQuery($sql);
+
+      $keterangan_poli = $rs_header->fields['name_formal'] . '-' . $rs_header->fields['class_name'];
+
+      $tanggal = date('Y-m-d');
+
+      $datetime_tgl = date('Y-m-d H:i:s');
+
+      $jam = date('H:i');
+
+      $text_animesa = 'Keluhan Utama : ' . $subjective[0] . "\n";
+      $text_animesa .= 'Riwayat Alergi : ' . $alergi[0] . ' ' . $parseSubjectiveOther[0];
+
+      // echo $text_animesa;exit;
+
+      // Buat JSON string
+      $json_rajal = json_encode([
+        "icd" => $parseAssesment[0],
+        "pid" => $pid,
+        "alid" => $alid,
+        "mode" => "{mode}",
+        "nadi" => $pr,
+        "suhu" => $suhu,
+        "final" => "",
+        "regnum" => "0",
+        "regpid" => $regpid,
+        "terapi" => "",
+        "anjuran" => "",
+        "lainnya" => $lk[0],
+        "tanggal" => $tanggal,
+        "user_id" => "1",
+        "anamnesa" => $text_animesa,
+        "diagnosa" => "",
+        "dpjp_ttd" => "",
+        "tindakan" => "",
+        "kesadaran" => $kesadarannya[0],
+        "pukul_ttd" => $jam,
+        "paraf_dpjp" => "",
+        "Poli_tujuan" => $keterangan_poli,
+        "butuh_verif" => "f",
+        "tanggal_ttd" => $tanggal,
+        "keadaan_umum" => $keadaan_umum,
+        "tekanan_darah" => $bp,
+        "status_lokalis" => $other[0],
+        "catatan_penting" => "",
+        "frekuensi_nafas" => $rr,
+        "diagnosa_banding" => $parsePnote[0],
+        "pemeriksaan_fisik" => "$obser[0]",
+        "pemeriksaan_penunjang" => ""
+      ],JSON_UNESCAPED_UNICODE);
+
+      // Escape biar aman untuk SQL
+      $json_rajal_safe = pg_escape_string($json_rajal);
+
+      $user_id = $this->S['userdata']->pid;
+
+      // Query
+      $sql = "
+        INSERT INTO askep_data_list (
+          alid, tanggal, regpid, pid,create_id, modify_id, data_json, is_final, create_time, modify_time
+        ) VALUES (
+          $alid,
+          'now()',
+          $regpid,
+          $pid,
+          $user_id,
+          $user_id,
+          '$json_rajal_safe',
+          'false',
+          'now()',
+          'now()'
+        );
+      ";
+
+      // Eksekusi
+      $rs = $base->dbQuery($sql);
+
+          
+    }
+
     function sub_apiSaveSOAP($base)
     {
-      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = @intval($this->get_var('regpid'));
       $pid    = @intval($this->get_var('pid')); # cegah_salah
@@ -1570,7 +1738,25 @@
         if ( $tipe_soap == 'dokter' )
         {
           $q = "INSERT INTO ops_diagnosa(subjective, objective, assesment, planning, intruksi, diag_date, referrer_diag_date, regpid, doctor_id, image, create_id $addField)
-                VALUES('$subjective', '$objective', '$assesment', '$planning', '$intruksi', $diag_date, 'NOW()', $regpid, $dokter,'".$data_img."', $user $addFieldValue)";
+                VALUES('$subjective', '$objective', '$assesment', '$planning', '$intruksi', $diag_date, 'NOW()', $regpid, $dokter,'".$data_img."', $user $addFieldValue)"; 
+
+          // parsing ke getContents add by man
+          $parseSubjective = getContents($subjective,'[CCHPI]','[/CCHPI]');
+          $parseObjective = getContents($objective, '[VITAL]', '[/VITAL]');
+          $parsePexam    =  getContents($objective, '[PEXAM]', '[/PEXAM]');
+          $parseSexam    = getContents($objective, '[SEXAM]', '[/SEXAM]');
+          $parseObser   = getContents($objective, '[OBSER]', '[/OBSER]');
+          $parseAssesment = getContents($assesment, '[DIAGNOSIS_FREETEXT]', '[/DIAGNOSIS_FREETEXT]');
+          $parseAdvice    = getContents($planning, '[ADVICE]', '[/ADVICE]');
+          $parseOther    = getContents($objective, '[OTHER]', '[/OTHER]');
+          $parseLk    = getContents($objective, '[O_LAINNYA]', '[/O_LAINNYA]');
+	        $parseBanding = getContents($assesment,'[PNOTE]','[/PNOTE]');
+          $parseAlergi = getContents($subjective,'[ALERGI]','[/ALERGI]');
+          $parseSubjectiveOther = getContents($subjective,'[OTHER]','[/OTHER]');
+
+          // add by man alid_11 = 613 alid_devel = 745 alid_prod = 882 
+          $this->save_askepRajal('dokter',$pid,$regpid,'882',$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+
         }
         else if ( $tipe_soap == 'perawat' )
         {

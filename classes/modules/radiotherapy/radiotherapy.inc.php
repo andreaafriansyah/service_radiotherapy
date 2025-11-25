@@ -12685,14 +12685,14 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		$filename = $folderPath . "/adt_" . $patientId . ".hl7";
 
 		// Isi HL7 message
-	 	$hl7_message = "MSH|^~\\&|HIS|Hospital|EMR|Hospital|20250703102000||ADT^A04|MSG00001|P|2.5\r";
-		$hl7_message .= "EVN|A04|20250703102000\r";
-		$hl7_message .= "PID|1||123456^^^HOSPITAL^MR||DOE^JOHN^A||19800101|M|||123 MAIN ST^^CITY^STATE^12345^ID||(021)12345678|||S||123456789|987654321\r";
-		$hl7_message .= "PV1|1|O|OPD^101^1^HOSPITAL||||1234^DOCTOR^SMITH^JOHN|||OPD|||||||123456|||||||||||||||||||||||||20250703102000";
+	 	$hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|20250728120600||ADT^A04|MSG00004|D|2.5\r";
+		$hl7_message .= "EVN|A04|20250728120800\r";
+		$hl7_message .= "PID|MR-MOS1239||MR-H1239^^^HOSPITAL^MR||HADEUH^BISA BISA GO||19840125|M|||Jl. Baranang Siang 273 ^^Bogor^Jawa Barat^40132^ID||(021)876857657|||D||ABC-8768768|876587687678\r";
+		$hl7_message .= "PV1|1|I|||||1133^Giselvania, Dr^Angela|||MED||||||||||||||||||||||||||||||||";
 	
 		echo "<pre>" . $hl7_message . "</pre>";
 
-		$this->_sendHL7viaMLLP("10.4.32.98", 9900, $hl7_message);
+		$this->_sendHL7("10.4.32.98", 9900, $hl7_message);
 
 		// Simpan ke file
 		file_put_contents($filename, $hl7_message);
@@ -12701,40 +12701,36 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		echo "File HL7 berhasil dibuat di folder <strong>$folderPath</strong>:<br />";
 		echo "<strong>" . htmlspecialchars($filename) . "</strong><br />";
 		echo nl2br(htmlspecialchars($hl7_message));	
-
 	}
 
-	function _sendHL7viaMLLP($host, $port, $hl7Message) {
-   		$startBlock = chr(0x0B);   // <VT>
-		$endBlock = chr(0x1C);     // <FS>
-		$carriageReturn = chr(0x0D); // <CR> 
+	function _sendHL7($host, $port, $hl7Message) {
+   		$endpoint = "http://$host:$port/send";
+    		$postdata = ['hl7' => $hl7Message];
 
-    		// Bungkus HL7 dengan protokol MLLP
-    		$mllpMessage = $startBlock . $hl7Message . $endBlock . $carriageReturn;
+    		$ch = curl_init($endpoint);
+    		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    		curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+    		$response = curl_exec($ch);
+    		curl_close($ch);
 
-    		// Buat koneksi TCP
-    		$socket = fsockopen($host, $port, $errno, $errstr, 10);
-    		if (!$socket) {
-        		echo "Gagal koneksi ke $host:$port. Error: $errstr ($errno)<br />";
-        		return fialse;
-    		}
-
-    		// Kirim data HL7
-    		fwrite($socket, $mllpMessage);
-
-    		// Baca response dari server (opsional)
-    		$response = '';
-    		while (!feof($socket)) {
-        		$response .= fgets($socket, 128);
-   	 	}
-
-    		fclose($socket);
-
-    		echo "HL7 berhasil dikirim ke $host:$port.<br />";
-    		echo "Response:<br /><pre>" . htmlspecialchars($response) . "</pre>";
-
-    		return true;
+    		echo "Sent via Express HL7 Service:<br /><pre>" . htmlspecialchars($response) . "</pre>";	
 	}
 
+	function sub_acceptScheduling($base){
+		// Ambil data dari POST
+    		$patient_id   = $this->get_var('patient_id', '', 'txt');
+    		$patient_name = $this->get_var('patient_name', '', 'txt');
+    		$procedure    = $this->get_var('procedure', '', 'txt');
+    		$location     = $this->get_var('location', '', 'txt');
+    		$start_time   = $this->get_var('start_time', '', 'txt');
+    		$end_time     = $this->get_var('end_time', '', 'txt');
+    		$ip_sender    = $_SERVER['REMOTE_ADDR'];
+
+    		// Simpan ke log tabel (buat tabel kalau belum ada)
+    		$sql = "INSERT INTO bridging_radiotherapy_log (patient_id, patient_name, procedure, location, start_time, end_time, sender_ip, received_time) 
+			VALUES ('$patient_id', '$patient_name', '$procedure', '$location', '$start_time', '$end_time', '$ip_sender', NOW()) ";
+
+    		$base->dbQuery($sql);
+	}
 }
 ?>
