@@ -2347,8 +2347,9 @@ class list_order extends laboratory
 		  $sql = "SELECT c.lpid, c.lpname, c.nreff, c.lpsatuan, c.tipe_hasil, b.lodid, b.result, b.kode_supp, c.is_rujukan, 
 							c.kode_rujukan, c.is_header, b.subdata, b.nnormal_sub, b.nnormal,b.subkode_supp,id_parent, b.is_deplo, 
 							b.note_nnormal, b.result_note, b.metode, b.mapid
-              , lh.no_kunjungan, lh.unit, lh.normal, lh.hasil, lh.metode as lis_metode
-					FROM laboratory_order_chem_detail b
+              	, lh.no_kunjungan, lh.unit, lh.normal, lh.hasil, lh.metode as lis_metode
+		  		, b.flag, b.ssid, b.scmid
+				FROM laboratory_order_chem_detail b
               , laboratory_param c
                 LEFT JOIN lab_hasil lh ON (lh.no_kunjungan::integer = {$locid} AND lh.kode_pemeriksaan = c.kode_lis)
 					WHERE b.lpid_parent = ".$lpid." and b.lpid = c.lpid and b.locid = ".$locid." AND b.no_urut = {$no_urut} AND id_parent = 2
@@ -2375,9 +2376,20 @@ class list_order extends laboratory
 					$note_nnormal = '';
 					$virujuk = '';
 					$mapid = '';
+					$input_flag = '';
+					$rs_speciment = $base->dbquery("SELECT display, ssid FROM snomedct_speciment");
+					$snomedct_speciment = $rs_speciment->getMenu2('ssid'.$rschild->fields['lodid'],$rschild->fields['ssid'],true,false,0, ' class="textbox" style="width: 100%;" ');
+					$rs_collect_method = $base->dbquery("SELECT display, scmid FROM snomedct_collect_method");
+					$snomedct_collect_method = $rs_collect_method->getMenu2('scmid'.$rschild->fields['lodid'],$rschild->fields['scmid'],true,false,0, ' class="textbox" style="width: 100%;" ');
 				}
 				else
 				{
+					$rs_flag = $base->dbquery("SELECT 'Normal' AS display, 'N' AS id
+									UNION ALL
+									SELECT 'Abnormal' AS display, 'A' AS id");
+					$input_flag = $rs_flag->getMenu2('flag'.$rschild->fields['lodid'],$rschild->fields['flag'],false,false,0, ' class="textbox" style="width: 100%;" ');
+					$snomedct_speciment = '';
+					$snomedct_collect_method = '';
 					$model_mapid = $is_disabled == true ? 4 : 3;
 					$rs_supp = $base->dbQuery("SELECT b.nama_supp, a.kode_supp FROM obatsupplier a,mst_supplier b WHERE a.kode_supp=b.kode_supp AND a.kode_brg='{$rschild->fields['kode_rujukan']}' AND b.is_lab='t'");
 
@@ -2465,13 +2477,13 @@ class list_order extends laboratory
 					// $mapid = $this->_get_combo_alat_penunjang($base, 2, $rschild->fields['mapid'], true, $model_mapid, $rschild->fields['lodid']);
 				}
 
-        if($rschild->fields['no_kunjungan'] != '')
-        {
-          $disabled_isi = 'disabled="true"';
-          $metode   = '<input name="metode'.$rschild->fields['lodid'].'" value="'.$rschild->fields['lis_metode'].'" style="width:150pt;" '.$disabled_isi.' />';
-          $hasil   = '<input name="result'.$rschild->fields['lodid'].'" value="'.$rschild->fields['hasil'].'" style="width:150pt;" '.$disabled_isi.' />';
-          $nnormal = '<input name="nnormal'.$rschild->fields['lodid'].'" value="'.$rschild->fields['normal'].'" style="width:80pt;" '.$disabled_isi.' />';          
-        }
+				if($rschild->fields['no_kunjungan'] != '')
+				{
+					$disabled_isi = 'disabled="true"';
+					$metode   = '<input name="metode'.$rschild->fields['lodid'].'" value="'.$rschild->fields['lis_metode'].'" style="width:150pt;" '.$disabled_isi.' />';
+					$hasil   = '<input name="result'.$rschild->fields['lodid'].'" value="'.$rschild->fields['hasil'].'" style="width:150pt;" '.$disabled_isi.' />';
+					$nnormal = '<input name="nnormal'.$rschild->fields['lodid'].'" value="'.$rschild->fields['normal'].'" style="width:80pt;" '.$disabled_isi.' />';          
+				}
 					 
 					$sub_row ='';
 					$sqlchild1 = "SELECT c.lpid, c.lpname, c.nreff, c.lpsatuan, c.tipe_hasil, b.lodid, b.result, b.kode_supp, c.is_rujukan, 
@@ -2499,9 +2511,21 @@ class list_order extends laboratory
 							$visRujukan1 = '';
 							$virujuk1 = '';
 							$mapid1 = '';
+							$input_flag1 = '';
+							$rs_speciment1 = $base->dbquery("SELECT display, ssid FROM snomedct_speciment");
+							$snomedct_speciment1 = $rs_speciment1->getMenu2('ssid'.$rschild1->fields['lodid'],$rschild1->fields['ssid'],true,false,0, ' class="textbox" style="width: 100%;" ');
+							$rs_collect_method1 = $base->dbquery("SELECT display, scmid FROM snomedct_collect_method");
+							$snomedct_collect_method1 = $rs_collect_method1->getMenu2('scmid'.$rschild1->fields['lodid'],$rschild1->fields['scmid'],true,false,0, ' class="textbox" style="width: 100%;" ');
 						}
 						else
 						{
+							$rs_flag1 = $base->dbquery("SELECT 'Normal' AS display, 'N' AS id
+									UNION ALL
+									SELECT 'Abnormal' AS display, 'A' AS id");
+							$input_flag1 = $rs_flag1->getMenu2('flag'.$rschild1->fields['lodid'],$rschild1->fields['flag'],false,false,0, ' class="textbox" style="width: 100%;" ');
+							$snomedct_speciment1 = '';
+							$snomedct_collect_method1 = '';
+
 							$rs_supp1 = $base->dbQuery("SELECT b.nama_supp, a.kode_supp FROM obatsupplier a,mst_supplier b WHERE a.kode_supp=b.kode_supp AND a.kode_brg='{$rschild1->fields['kode_rujukan']}' AND b.is_lab='t'");  
 							if($rschild1->fields['is_rujukan'] == 't')
 							{
@@ -2606,7 +2630,27 @@ class list_order extends laboratory
             }
 						
 						//last edit icep 160713
-						$sub_row .= "<tr><td>&nbsp;</td><td>&nbsp;</td><td valign='top'><strong>".$vno.'.'.$no.".".$sub_no."</strong>&nbsp;".$rschild1->fields['lpname']."&nbsp;&nbsp;".$formula1."<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild1->fields['is_rujukan']}\" /><input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" /><br \> ".$cb_supp1." </td><td>".$metode1."</td><td>".$hasil1."</td><td align='center'>".$nnormal1."</td><td>".$info_nreff1."</td><td>".$note_nnormal1."</td><td>".$rschild1->fields['lpsatuan']."</td><td align='center'>".$deplo."</td><td align='center'></td></tr>";
+						$sub_row .= "<tr>
+							<td></td>
+							<td>&nbsp;</td>
+							<td valign='top'>
+								<strong>".$vno.'.'.$no.".".$sub_no."</strong>
+								&nbsp;".$rschild1->fields['lpname']."&nbsp;&nbsp;".$formula1.
+								"<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild1->fields['is_rujukan']}\" />
+								<input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" />
+								<br \> 
+								".$cb_supp1." 
+							</td>
+							<td>$snomedct_speciment1</td>
+							<td>$snomedct_collect_method1</td>
+							<td>".$hasil1."</td>
+							<td align='center'>".$nnormal1."</td>
+							<td>".$info_nreff1."</td>
+							<td>".$note_nnormal1.$input_flag1."</td>
+							<td>".$rschild1->fields['lpsatuan']."</td>
+							<td align='center'>".$deplo."</td>
+							<td align='center'></td>
+						</tr>";
 						
 						$sqlchild2 = "SELECT c.lpid, c.lpname, c.nreff, c.lpsatuan, c.tipe_hasil, b.lodid, b.result, b.kode_supp, c.is_rujukan, 
 												c.kode_rujukan, c.is_header, b.subdata, b.nnormal_sub, b.nnormal,b.subkode_supp,id_parent, b.is_deplo,
@@ -2708,17 +2752,43 @@ class list_order extends laboratory
 							$chkdeplochecked = 	($rschild2->fields['is_deplo'] =='t') ? 'checked' : '';
 							$deplo = '<input type="checkbox" name="deplo['.$rschild2->fields['lodid'].']" id="deplo['.$rschild2->fields['lodid'].']" value="t" '.$chkdeplochecked.' />';
 
-              if($rschild2->fields['no_kunjungan'] != '')
-              {
-                $disabled_isi2 = 'disabled="true"';
-                $formula2 = '';
-                $metode2   = '<input name="metode'.$rschild2->fields['lodid'].'" value="'.$rschild2->fields['lis_metode'].'" style="width:150pt;" '.$disabled_isi2.' />';
-                $hasil2   = '<input name="result'.$rschild2->fields['lodid'].'" value="'.$rschild2->fields['hasil'].'" style="width:150pt;" '.$disabled_isi2.' />';
-                $nnormal2 = '<input name="nnormal'.$rschild2->fields['lodid'].'" value="'.$rschild2->fields['normal'].'" style="width:80pt;" '.$disabled_isi2.' />';
-              }
+							$rs_flag2 = $base->dbquery("SELECT 'Normal' AS display, 'N' AS id
+									UNION ALL
+									SELECT 'Abnormal' AS display, 'A' AS id");
+							$input_flag2 = $rs_flag2->getMenu2('flag'.$rschild2->fields['lodid'],$rschild2->fields['flag'],false,false,0, ' class="textbox" style="width: 100%;" ');
+
+							if($rschild2->fields['no_kunjungan'] != '')
+							{
+								$disabled_isi2 = 'disabled="true"';
+								$formula2 = '';
+								$metode2   = '<input name="metode'.$rschild2->fields['lodid'].'" value="'.$rschild2->fields['lis_metode'].'" style="width:150pt;" '.$disabled_isi2.' />';
+								$hasil2   = '<input name="result'.$rschild2->fields['lodid'].'" value="'.$rschild2->fields['hasil'].'" style="width:150pt;" '.$disabled_isi2.' />';
+								$nnormal2 = '<input name="nnormal'.$rschild2->fields['lodid'].'" value="'.$rschild2->fields['normal'].'" style="width:80pt;" '.$disabled_isi2.' />';
+							}
 						
 							//editicep
-							$sub_row .= "<tr><td>&nbsp;</td><td>&nbsp;</td><td valign='top'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>".$vno.'.'.$no.".".$sub_no.".".$sub_no2."</strong>&nbsp;".$rschild2->fields['lpname']."&nbsp;&nbsp;".$formula2."<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild2->fields['is_rujukan']}\" /><input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" /><br \>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ".$cb_supp2." </td><td>".$metode2."</td><td>".$hasil2."</td><td align='center'>".$nnormal2."</td><td>".$info_nreff2."</td><td>".$note_nnormal2."</td><td>".$rschild2->fields['lpsatuan']."</td><td align='center'>".$deplo."</td><td align='center'></td></tr>";
+							$sub_row .= "<tr>
+								<td></td>
+								<td>&nbsp;</td>
+								<td valign='top'>
+									&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+									<strong>".$vno.'.'.$no.".".$sub_no.".".$sub_no2."</strong>
+									&nbsp;".$rschild2->fields['lpname']."&nbsp;&nbsp;".$formula2.
+									"<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild2->fields['is_rujukan']}\" />
+									<input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" />
+									<br \>
+									&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ".$cb_supp2." 
+								</td>
+								<td>&nbsp;</td>
+								<td>&nbsp;</td>
+								<td>".$hasil2."</td>
+								<td align='center'>".$nnormal2."</td>
+								<td>".$info_nreff2."</td>
+								<td>".$note_nnormal2.$input_flag2."</td>
+								<td>".$rschild2->fields['lpsatuan']."</td>
+								<td align='center'>".$deplo."</td>
+								<td align='center'></td>
+							</tr>";
 							$rschild2->moveNext();
 							$sub_no2++;
 						}
@@ -2758,6 +2828,9 @@ class list_order extends laboratory
                         'VCB_SUPP'      => $cb_supp,
 						'LIST'			=> ($no%2!=0)?'odd':'even',
                         'VCHKCHDEPLO'     => ($rschild->fields['is_deplo'] == 't') ? 'checked' : '',
+						'CB_SSID'		=> $snomedct_speciment,
+						'CB_SCMID'		=> $snomedct_collect_method,
+						'CB_FLAG'		=> $input_flag,
 					));
 				$tpl->parseConcatDynamic('row');
 				$no++;
