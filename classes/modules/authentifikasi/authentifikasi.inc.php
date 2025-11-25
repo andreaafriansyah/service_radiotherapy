@@ -42,7 +42,7 @@ class authentifikasi extends Modules
 	
 	function sub_authentifikasi($base)/*{{{*/
 	{
-		//$base->db->debug = 1;
+	//	if($this->S['userdata']->pid==1)$base->db->debug = 1;
 		$tpl =& $base->_get_tpl('authentifikasi.html');
 		$autgid = $this->get_var("autgid");
 		if($autgid=='') die("this mode need autgid parameter parsing");
@@ -113,9 +113,15 @@ class authentifikasi extends Modules
 			
 		}else{
 			$autid = "$('#autid').val()";
+			$login_autid = $base->dbGetOne("
+    						SELECT autid
+    						FROM auth
+    						WHERE pid = '{$_SESSION['userdata']->pid}'
+      						AND autgid = $autgid");
+			$default_autid = $login_autid ? $login_autid : $autid;
 			$sql = "SELECT y.name_real,x.autid FROM auth x, person y WHERE x.pid=y.pid AND x.autgid=$autgid AND x.autid != 0 ORDER BY UPPER(y.name_real)";
 			$rs  = $base->dbQuery($sql);
-			$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" ');
+			$vuser = $rs->getmenu2('autid',$default_autid,true,false,0,' id="autid" ');
 		}
 		$subtitle = $base->dbGetOne("SELECT subtitle FROM auth_group where autgid=$autgid");
 		$tpl->assign(array(
