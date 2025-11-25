@@ -551,10 +551,11 @@ class radiologi extends modules
 		#$rec['gmtid'] = $this->get_var('gmtid');
 		$rec['is_kontras'] = $this->get_var('is_kontras');
 		$rec['is_reserve']= $this->get_var('is_janji');
-	    	$rec['doctor_share']=$this->get_var('doctor_share');
+		$rec['doctor_share']=$this->get_var('doctor_share');
 		$rec['doctor_share_m']=$this->get_var('doctor_share_m');
 		$rec['rgrid']=$this->get_var('rgrid');
 		$rec['modify_id'] = $rec['create_id'] = $_SESSION['userdata']->pid;
+		$rec['service_code'] = $this->get_var('service_code');
 		
 		// SET COA ambil dari DEPARTMENT
 		$coaid 		= $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");
@@ -776,7 +777,7 @@ class radiologi extends modules
 			'VRSID'		=>	$rs->fields['rsid'],
 			'VDOK_SHARE'=>$rs->fields['doctor_share'],
   			'VDOK_SHARE_M'=>$rs->fields['doctor_share_m'],
-			
+			'VSERVICE'	  => $rs->fields['service_code'],
 			'VMODALITY'		=>	$rs->fields['pacs_modality'],
 			'pacs_modality'		=>	$rs->fields['pacs_modality'],
 			'VSTUDYIUID'		=>	$rs->fields['pacs_studyiuid'],
@@ -1012,7 +1013,7 @@ class radiologi extends modules
 		$rec['coaid_inpatient'] 		= $coaid_in;
 		$rec['coaid_cost_inpatient']	= $coaid_cost_in;
 		$rec['coaid_provision'] 		= $coaid_prov;
-
+		$rec['service_code']			= $this->get_var('service_code');
 		/*
 		$rec['coaid'] 					= $this->get_var('coaid');
 		$rec['coaid_inpatient'] 		= $this->get_var('coaid_inpatient');
