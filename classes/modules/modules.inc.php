@@ -4340,7 +4340,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
            return $sqllock;
     }
 
-    function get_no_resep_rev($base, $is_apotek,$kode_trans)
+    function get_no_resep_rev($base, $is_apotek,$kode_gk)
     {
       // With Reset Per Hari
       return $this->get_no_resep_rev_new($base, $is_apotek, $kode_gk);
@@ -4359,19 +4359,43 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     // With Reset Per Hari
     function get_no_resep_rev_new ($base, $is_apotek, $kode_gk)
     {
+	
+	  $kode_gk_gas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='gudang_gas_medis'");
+
+	  if($kode_gk == $kode_gk_gas){
+		return $this->get_no_resep_gas_medis($base, $is_apotek, $kode_gk);
+	  }
+
+	  $kode_resep = $is_apotek == 't' ? "R" : "I";
+
       $kode_gk = str_pad($kode_gk, 3, '0', STR_PAD_LEFT);
-      $kode_resep = $is_apotek == 't' ? "R" : "I";
       $kode_resep = $kode_resep.date('ymd').$kode_gk;
       $length_gk = strlen($kode_gk);
       $length_resep = 9 + $length_gk;
 
-      $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
+      $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%' AND kode_gk NOT IN ($kode_gk_gas)";
       $rs = $base->dbQuery($sql);
 
       $no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);
 
       return $kode_resep.$no_urut;
     }
+
+	function get_no_resep_gas_medis ($base, $is_apotek, $kode_gk){
+		$kode_resep = "G";
+
+		$kode_gk = str_pad($kode_gk, 3, '0', STR_PAD_LEFT);
+		$kode_resep = $kode_resep.date('ymd').$kode_gk;
+		$length_gk = strlen($kode_gk);
+		$length_resep = 9 + $length_gk;
+
+		$sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%' AND kode_gk IN ($kode_gk)";
+		$rs = $base->dbQuery($sql);
+
+		$no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);
+
+		return $kode_resep.$no_urut;
+	}
 
     function _cb_pos_pl($base, $name, $value){
 
