@@ -3223,7 +3223,7 @@ class list_order extends laboratory
 			$record['tester_id'] = $this->P['tester_id'];
 			$record['doctor_id'] = $this->P['doctor_id'];
 			$record['perawat_id']  = $this->P['perawat_id'];
-			$record['finish_note'] = $this->P['finish_note'][$this->P['type_c']];S
+			$record['finish_note'] = $this->P['finish_note'][$this->P['type_c']];
 			$record['verify_id'] = $_SESSION['userdata']->pid;
 			$record['modify_id'] = $_SESSION['userdata']->pid;
 			$record['modify_time'] = date('Y-m-d H:i:s');
