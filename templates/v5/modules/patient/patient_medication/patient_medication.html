@@ -50,6 +50,9 @@
 								<li id="tabNotBill">
 									<a href="#NotBill" data-toggle="tab" data-id='NotBill'>{{Pemakaian Obat Dan Alkes (Ruangan Not Billed)}}</a>
 								</li>
+								<li id="tabGasMedis">
+									<a href="#GasMedis" data-toggle="tab" data-id='GasMedis'>{{Gas Medis}}</a>
+								</li>
 								<li id="tabRE" class="{disp_out}">
 									<a href="#RE" data-toggle="tab" data-id='RE'>{{Resep}}</a>
 								</li>
@@ -118,7 +121,30 @@
 									</div>
 
 								</div>
-								<!-- Not Billed -->
+								<!-- Gas Medis -->
+
+								<div class="tab-pane" id="GasMedis">
+								
+									<div class="reslist" id="idGasMedis">
+										<table id="tblGasMedis" class="table table-striped table-hover font-xs" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>{{Tanggal}}</th>
+													<th>{{No Resep}}</th>
+													<th>{{Dokter}}</th>													
+													<th>{{Ruang}}</th>
+													<th>{{Status}}</th>
+													<th>{{Petugas Input}}</th>													
+													<th>&nbsp;</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+								<!-- Gas Medis -->
 
 								<!-- Resep Obat -->
 								<div class="tab-pane" id="RE">
