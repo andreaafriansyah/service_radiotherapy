@@ -3007,9 +3007,10 @@ else{
 		  
           $upload_rows = '';
           if (is_dir($upload_path) && is_readable($upload_path)) {
-                  // Filter hanya file yang namanya mengandung _{regpid}_ (case-insensitive)
-                  $pattern = sprintf('%s/*_%s_*', $upload_path, preg_replace('/[^0-9]/', '', $regpid));
-                  $all_files = glob($pattern, GLOB_NOSORT);
+		   $pid_clean = preg_replace('/[^0-9]/', '', $pid);
+		   $regpid_clean = preg_replace('/[^0-9]/', '', $regpid);
+		   $pattern = sprintf('%s/*_%s_%s_452_*', $upload_path, $pid_clean, $regpid_clean);
+                   $all_files = glob($pattern, GLOB_NOSORT);
 
                   // Jika hanya mau PDF:
                   $files = array_filter($all_files, function($f){
@@ -3049,12 +3050,12 @@ else{
                                   </div>";
                           }
                   } else {
-                          $upload_rows = "<p><i>Tidak ada hasil upload ditemukan untuk pasien ini.</i></p>";
+                          $upload_rows = "<p><i></i></p>";
                   }
 
                   $tpl->assign('UPLOAD_SECTION', $upload_rows);
           } else {
-                  $tpl->assign('UPLOAD_SECTION', "<p><i>Folder hasil upload belum dibuat.</i></p>");
+                  $tpl->assign('UPLOAD_SECTION', "<p><i></i></p>");
           }
 
       $this->tpl = $tpl;
