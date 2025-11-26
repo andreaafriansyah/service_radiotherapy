@@ -68,6 +68,14 @@ $(document).ready(function(){
 			
 		}
 	});
+
+		jQuery('#single_antrian').bind('click', function (evt){ //Alt+n
+		if ($(evt.target).is('img') ) 
+		{
+			popFullScreen('cetak.php?mod=resep_pasien_noheader&cmd=print_single_antrian&tgl='+tgl+'&regpid='+regpid+'&{SID}');
+			
+		}
+	});
 });</script>
 
 <div class="general-container">
@@ -89,6 +97,7 @@ $(document).ready(function(){
 		<td id="st"><img src="images/icon/printer.png" border="0" name="serah_terima" id="serah_terima" alt="Print Lembar Serah Terima" title="Print Lembar Serah Terima" style="cursor: pointer; width: 50px; height: 50px;" /></td>
 		<td><img src="images/icon/printer.png" border="0" name="resep" id="resep" alt="Print Penjualan Resep" title="Print Penjualan Resep" style="cursor: pointer; width: 50px; height: 50px;"/></td>
 		<td><img src="images/icon/etiket.gif" border="0" name="etiket" id="etiket" alt="Print Etiket" title="Print Etiket" style="cursor: pointer; width: 50px; height: 50px;"/></td>
+		<td><img src="images/icon/etiket.gif" border="0" name="single_antrian" id="single_antrian" alt="Print Single Antrian" title="Print Single Antrian" style="cursor: pointer; width: 50px; height: 50px;"/></td>
 	</tr>
 	<tr>
 		<td style="{VDISP_KUISIONER}">Tanggapan Kuisioner</td>
@@ -96,6 +105,7 @@ $(document).ready(function(){
 		<td id="t_st">Print Lembar Serah Terima</td>
 		<td id="t_rs">Print Penjualan Resep</td>
 		<td>Print Etiket</td>		
+		<td>Print Single Antrian</td>
 	</tr>
 </table>
 </form>
