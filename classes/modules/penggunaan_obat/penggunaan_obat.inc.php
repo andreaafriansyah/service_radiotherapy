@@ -4825,7 +4825,7 @@ class penggunaan_obat extends Modules
 			'VKET'		=> $this->get_var('keterangan'),
 			// 'VNORES'	=> ($trid == '' )?$this->get_next_noresep($base,$is_rawatinap) : $noresep,
             # 'VNORES'    => $trid == '' ? $this->_get_next_noresep($base, $regpid) : $noresep,
-            'VNORES'    => $trid == '' ? $this->get_no_resep_rev($base, 'f', $kode_gk) : $noresep,
+            		'VNORES'    => $trid == '' ? $this->get_no_resep_gas_medis($base, 'f', $kode_gk) : $noresep,
 			'NORM'		=> $base->getLang('No RM'),
 			'VPASIEN'	=> $base->dbGetOne("SELECT (coalesce(name_real,'')||' '||coalesce(name_marga,'')) as nama FROM person WHERE pid='$pid'"),
 			'ERR'		=> $errmsg,
@@ -7275,7 +7275,7 @@ class penggunaan_obat extends Modules
             
 			$msg_error ='Proses Gagal !';  
 			$std_tuslah = $this->get_tuslah($base);
-            $record['no_resep'] = $id_resep == '' ? $this->get_no_resep_rev($base, 'f', $record['kode_gk']) : $nores;
+            		$record['no_resep'] = $id_resep == '' ? $this->get_no_resep_gas_medis($base, 'f', $record['kode_gk']) : $nores;
 
 			$sqls = array();
 			$sql  = "SELECT * FROM transaksi WHERE 1=2";

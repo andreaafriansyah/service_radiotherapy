@@ -4340,7 +4340,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
            return $sqllock;
     }
 
-    function get_no_resep_rev($base, $is_apotek,$kode_gk)
+    function get_no_resep_rev($base, $is_apotek,$kode_trans)
     {
       // With Reset Per Hari
       return $this->get_no_resep_rev_new($base, $is_apotek, $kode_gk);
@@ -4354,19 +4354,12 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
       $kode_resep = $kode_resep.$kode_trans;
 
       return $kode_resep;
-    }
-
+    } 
     // With Reset Per Hari
     function get_no_resep_rev_new ($base, $is_apotek, $kode_gk)
     {
-	
-	  $kode_gk_gas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='gudang_gas_medis'");
-
-	  if($kode_gk == $kode_gk_gas){
-		return $this->get_no_resep_gas_medis($base, $is_apotek, $kode_gk);
-	  }
-
-	  $kode_resep = $is_apotek == 't' ? "R" : "I";
+	$kode_gk_gas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='gudang_gas_medis'");
+	$kode_resep = $is_apotek == 't' ? "R" : "I";
 
       $kode_gk = str_pad($kode_gk, 3, '0', STR_PAD_LEFT);
       $kode_resep = $kode_resep.date('ymd').$kode_gk;
