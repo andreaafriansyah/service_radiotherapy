@@ -983,7 +983,7 @@ WHERE al.ref_id = $gaaid
 
   function sub_edit ($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
     if($this->get_var('save') == 'del')
     {
       $gltid = $this->get_var('gltid',0);
@@ -1156,17 +1156,25 @@ WHERE al.ref_id = $gaaid
     $sql = "SELECT aa.glstatus,format_glcode(aa.trans_date,c.prefix_code,aa.form_id,aa.gltid) AS glcode, format_id_date(aa.trans_date) AS mydate,
       p1.name_real AS draftby,
       (CASE WHEN glstatus=4 THEN p2.name_real END) AS finalby,
-      pcc.is_out,
+      pcc.is_out, 
+      --al.alstatus,
       a.* FROM gl_trans aa, gl_transtype c ,gl_transdetail a
       LEFT JOIN (SELECT pid,name_real FROM person WHERE pid < 3) p1 ON (a.create_id=p1.pid)
       LEFT JOIN (SELECT pid,name_real FROM person WHERE pid < 3) p2 ON (a.modify_id=p2.pid)
       LEFT JOIN petty_cash_charge pcc ON (other_id=pccid)
-        WHERE aa.gltid=a.gltid AND a.gltid=$gltid AND aa.gttid=c.gttid AND aa.gttid=51 order by gltdid asc";
+      --INNER JOIN approval_log al ON al.ref_id = a.gltid AND al.altype = 26
+      WHERE aa.gltid=a.gltid AND a.gltid=$gltid AND aa.gttid=c.gttid AND aa.gttid=51 order by gltdid asc";
     $rs = $base->dbquery($sql);
     $glcode = $rs->fields['glcode'];
     $dby = $rs->fields['draftby'];
     $fby = $rs->fields['finalby'];
     $glstatus = $rs->fields['glstatus'];
+    //$alstatus = $rs->fields['alstatus'];
+  
+    if ($rs->fields['glstatus'] == 4 & $rs->fields['is_posted'] == 't' ) {
+      $status_approved = 't';
+    }
+
     if ($glstatus == 2)
     {
       $mydel = 'none';
@@ -1258,6 +1266,14 @@ WHERE al.ref_id = $gaaid
     $sqlcc = "SELECT dcccode || ' ' || dccname, dccid FROM dept_cost_center ORDER BY dcccode";
     $rscc = $base->dbquery($sqlcc);
 
+    $status = $base->dbGetOne("SELECT alstatus FROM approval_log al WHERE altype=26 AND ref_id={$gltid}");
+    $status_history = 'f';
+    if ($status == 1) {
+      $status_history = 't';
+    }
+
+    //echo 'INI STATUS'. $status_history;
+
     for($i=0; $i<$rec['numline']; $i++)
     {
       if ($pccid[$i] == '') $pccid[$i] = '-1';
@@ -1291,9 +1307,56 @@ WHERE al.ref_id = $gaaid
 
     $tpl->assign($rec);
 
+    $sql  = "
+      SELECT TO_CHAR(al.aldate, 'DD-Mon-YYYY') AS aldate,
+			al.alnote, al.alstatus, p.name_real
+			FROM approval_log al, person p
+      WHERE al.alby=p.pid AND al.altype=26 AND ref_id={$gltid} ";
+    $rs = $base->dbQuery($sql);
+
+    // total_approve
+    $approve_log = 0;
+    // approval log
+    $tpl->defineDynamicBlock('log');
+
+    if ($rs->EOF) $tpl->assign('log', '');
+      while(!$rs->EOF)
+      {
+        $approve_log++;
+        $tpl->assignDynamic('log', array(
+        'log_date'  => $rs->fields['aldate'],
+        'log_note'  => $rs->fields['alnote'],
+        'log_by'    => $rs->fields['name_real'],
+        'log_app'   => $rs->fields['alstatus']==1 ? 'Approved' : 'Rejected',
+        ));
+        $tpl->parseConcatDynamic('log');
+        $rs->moveNext();
+    }
+
+
     $tpl->defineDynamicBlock(array('approval'));
     $tpl->Assign('approval','');
 
+    $cek_last_approve = $base->dbgetone("SELECT al.alstatus
+FROM approval_log al
+JOIN (
+    SELECT ref_id, MAX(alid) AS last_id
+    FROM approval_log
+    WHERE altype = 26
+    GROUP BY ref_id
+) x ON x.last_id = al.alid WHERE al.ref_id = {$gltid}");
+    if($approve_log > 0){
+	    if($cek_last_approve == '1'){
+		    $css_approve = '';
+		    $css_form_approve =  '';
+		    $css_hide_btn_approve = 'display:none;';
+	    }else{
+	    	$css_approve = 'display:none;';
+	    }
+   }else{
+   	$css_approve = '';
+	$css_form_approve = '';
+   }
     $tpl->Assign(array(
       'OPS' => $modname,
       'DOCID' => $glcode,
@@ -1310,12 +1373,18 @@ WHERE al.ref_id = $gaaid
       'gltid' => $gltid,
 			'desc_header'=> $base->dbGetOne("SELECT description FROM gl_trans WHERE gltid = $gltid"),
       'SID' => MYSID,
+      'CURRENT_DATE' => date('d-m-Y'),
+      'DISP'	 => ($status_approved == 't') ? 'display:none' : '',
+      'DISP2'	 => $css_form_approve,
+      'VBTN_DELETE' => ($approve_log == 0) ? '<input class="btn btn-default" type=button name="savenow5" value=" HAPUS " onCLick="chek_values(5);" style="display:{MYDEL0}">' : '',
+      'DISP_APPROVE' => $css_approve,
+      'HIDE_BTN_APPROVE' => $css_hide_btn_approve
       //'' => $,
     ));
 
     $this->tpl = $tpl;
   }/*}}}*/
-
+  
   function sub_setup_type($base){
    if ($_SESSION['userdata']->pid==1) $base->db->debug=true; 
     $tpl = $base->_get_tpl('petty_list_setup.html');

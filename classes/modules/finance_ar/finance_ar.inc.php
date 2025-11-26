@@ -3537,7 +3537,19 @@ WHERE NOT (
                     g.create_id AS dibekukan_oleh, dis.debet AS debet, d.invoice_num
               FROM v_gl_trans g 
 	      INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3)
-	      INNER JOIN gl_transdetail b ON g.gltid=b.gltid
+      INNER JOIN (
+        SELECT DISTINCT ON (subid)
+            gltdid,
+            subid,
+            gltid,
+            reff_id
+        FROM gl_transdetail
+        WHERE 
+            gttid_type = 1
+        ORDER BY 
+            subid,
+            gltdid DESC   -- ambil gltdid terbaru      
+      )g1 ON g1.gltid = g.gltid	     
 		LEFT JOIN (                       
 			SELECT DISTINCT ON (ds.gltid) ds.gltid, ds.debet
                         FROM gl_transdetail ds WHERE ds.credit = 0
@@ -3546,32 +3558,28 @@ WHERE NOT (
                         ORDER BY ds.gltid, ds.reff_id DESC
                 ) dis ON dis.gltid = g.gltid
 	      LEFT JOIN gl_coa glc ON h.coaid = glc.coaid
-      LEFT JOIN (
-        SELECT
-          a.gajid,
-          c.ifirm_name,
-          b.coid,
-          c.ftid,
-          b.invoice_num,
-          (
-            CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END
-          ) AS nama_pasien,
-          (d.bill_type || ' ' || d.bill_no) AS no_bill,
-          d.bill_date,
-          b.gaaid
-        FROM
-          gl_ar_ap_jo a
-          INNER JOIN gl_ap_ar b ON a.gaaid = b.gaaid
-          INNER JOIN insurance_firm c ON b.coid = c.ifirm_id
-          INNER JOIN bill_patient d ON a.bpid = d.bpid
-          INNER JOIN regpatient e ON d.regpid = e.regpid
-          INNER JOIN person f ON f.pid = e.pid
-        WHERE
-          b.mytype = 101
-          AND a.dp_reversed <> 0
-      ) d ON d.gajid = b.reff_id
-      AND d.gaaid = b.subid
-              WHERE g.gttid = 21 $addtrans 
+LEFT JOIN (
+    SELECT DISTINCT ON (a.gaaid)
+      a.gajid,
+      a.gaaid,
+      c.ifirm_name,
+      b.coid,
+      c.ftid,
+      b.invoice_num
+    FROM gl_ar_ap_jo a
+    JOIN gl_ap_ar b ON a.gaaid = b.gaaid
+    JOIN insurance_firm c ON b.coid = c.ifirm_id
+    JOIN bill_patient d ON a.bpid = d.bpid
+    JOIN regpatient e ON d.regpid = e.regpid
+    JOIN person f ON f.pid = e.pid
+    WHERE 
+      b.mytype = 101
+      AND a.dp_reversed <> 0
+    ORDER BY 
+      a.gaaid,        -- GRUP
+      a.gajid DESC    -- ambil yang paling baru
+) d ON d.gaaid = g1.subid
+	      WHERE g.gttid = 21 $addtrans 
                 AND DATE(g.trans_date) BETWEEN DATE('$tglawal') AND DATE('$tglakhir') 
               GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname, g.create_id, dis.debet, d.invoice_num
             ) aa 
@@ -3746,13 +3754,19 @@ WHERE al.ref_id =".$gaaid);
                       </tr>";
                 $rsdetail->movenext();
               }
-            }
+	    }
 
             $show_checkbox = '';
-            if (strtolower($rs->fields['mystat']) != 'draft' && $approval_status != 1) {
+            if (strtolower($rs->fields['mystat2']) != 'draft' && $approval_status != 1 && $rs->fields['is_posted'] != 't') {
                 $checked_disabled = ($approval_status == 1) ? 'disabled' : '';
                 $show_checkbox = '<input type="checkbox" name="approval_checkbox[]" value="' . $rs->fields['gltid'] . '" ' . $checked_disabled . ' />';
-            }
+	    }else if($approval_status === null && $is_posted == 't'){
+		    $show_checkbox = '';
+	    
+	    }else if ($approval_status === null || $approval_status === '') {
+		    // null atau string kosong
+		    $show_checkbox = '';
+	    }
 
             $show_checkbox_all = '<input type="checkbox" id="check_all" onclick="toggleCheckboxes(this)">';
 	
