@@ -1010,10 +1010,11 @@ class MasterData_User extends Modules
         ");
 
         while (!$sql_ph12->EOF) {
+
             $passOld = trim($sql_ph12->fields['password']);
             $type    = strtolower($sql_ph12->fields['type']);
-            if (($type == 'text' && strcasecmp($passbaru, $passOld) == 0) || 
-                ($type == 'md5' && $passmd5 == $passOld)) {
+            if (($type == 'text' && strcasecmp($this->get_var('pass'), $passOld) == 0) ||
+                    ($type == 'md5' && $passmd5 == $passOld)) {
                 die("<script language='javascript'>
                     window.alert('".$base->getLang('Password tidak boleh sama dengan password yang pernah digunakan dalam 6 bulan terakhir.')."\\n".$base->getLang('Silahkan ulangi lagi')."');
                     document.location='?mod=masterdata_userpass&login_id=&from=uPssd&".MYSID."';
@@ -1048,18 +1049,8 @@ class MasterData_User extends Modules
           	$rs=$base->dbquery($sql);
             $new_pass = $this->get_var('pass');
             // insert history password
-            $sql_history = "INSERT INTO password_history (pid,password,type) VALUES ($modid,'$new_pass','text')";
-			$rs_history = $base->dbquery($sql_history);
-
-            // Hapus history lama, biar cuma simpan 12 terakhir
-            $sql_hapus_ph = "DELETE FROM password_history 
-                WHERE pid = $modid
-                AND id NOT IN (
-                    SELECT pid FROM password_history 
-                    WHERE pid = $modid
-                    ORDER BY created_at DESC LIMIT 12
-                )";
-            $rs_hapus_ph = $base->dbquery($sql_hapus_ph);
+            $sql_history = "INSERT INTO password_history (pid,password,type) VALUES ($modid,'$passbaru','md5')";
+                        $rs_history = $base->dbquery($sql_history);
             /*
             die("Password telah diganti ...<script language='JavaScript'>window.opener.location.replace('?mod=masterdata_user&cmd=list_user&".SID."');window.close();</script>");
 	     */
