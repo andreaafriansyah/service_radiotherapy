@@ -6183,7 +6183,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   // kalau edit movement report hati2.. baiknya konsultasi dulu
   function sub_movement_report_list ($base) /*{{{*/
   {
-    if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+    //if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     $xls      = $this->get_var('xls');
     
         $tgl1   = trim($this->get_var('tgl1',date('d-m-Y')));
@@ -6317,7 +6317,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                END)
             END) as myto, 
             
-            ROUND(SUM(b.vol * e.isikecil)) as vol, 
+            SUM(b.vol * e.isikecil) as vol, 
             SUM(b.debet - b.credit) as amount,
             --a.create_id as user 
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.create_id END) AS user
