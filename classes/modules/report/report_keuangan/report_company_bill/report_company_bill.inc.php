@@ -2299,8 +2299,17 @@ class report_company_bill extends report_keuangan
 		$is_inpatient = $this->get_var('is_inpatient');
 		$invoice_num = $this->get_var('invoice_num','','txt');
 		$is_rekap = $this->get_var('is_rekap','no');
-		
+		$draft_selected = $this->get_var('filter_status');
+		$vketerangan2 = '';
+                if($invoice_num != ''){
+                        $vketerangan2 = $base->dbgetone("SELECT keterangan_ar FROM gl_ap_ar_payment_draft a
+                                        LEFT JOIN gl_ap_ar b ON a.gaaid = b.gaaid
+                                        WHERE b.invoice_num = '$invoice_num'
+                        ");
+
+                }
 		$tpl->Assign(array(
+			'VKETERANGAN_AR2' => $vketerangan2,
 			'is_inpatient'	=> $is_inpatient,
 			'VINVOICE_NUM'	=> $invoice_num,
 			//'CHK_REKAP'			=> (empty($doList) || $is_rekap == 'yes') ? "checked='checked'" : "",
@@ -2308,6 +2317,7 @@ class report_company_bill extends report_keuangan
 			'IS_REKAP'			=> $is_rekap,
 			'DISP_REKAP1'		=> ($is_rekap == 'yes') ? 'display:none;' : '', //rekap
 			'DISP_REKAP2'		=> ($is_rekap != 'yes') ? 'display:none;' : '', // ga rekap
+			'VSELECTED'  => ($draft_selected == 'draft') ? 'selected' : ''
 		));
 
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -2337,13 +2347,21 @@ class report_company_bill extends report_keuangan
 
 		$list_bank_ar = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'list_bank_payment_ar'");
 
-    $sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
-    UNION ALL
-    (SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
-    UNION ALL
-    (SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
-    ORDER BY coaid  ASC , coname";
+		if (!empty($list_bank_ar)) {
+			$sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
+				UNION ALL
+				(SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
+				UNION ALL
+				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+				ORDER BY coaid ASC, coname";
+		} else {
+			$sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
+				UNION ALL
+				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+				ORDER BY coaid ASC, coname";
+		}
 		$rsb = $base->dbquery($sql);
+
 		
 		$tpl->assign(array(
 			'sdate' => $sdate,
@@ -2385,7 +2403,7 @@ class report_company_bill extends report_keuangan
 
 		$ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
 		$arr_ifirm_jaspel_bpjs = explode(',', $ifirm_jaspel_bpjs);
-		
+				
 		$tpl->assign(array(
 			'ERRMSG'                    => $this->errormsg,            		
 			'SID'                       => MYSID,
@@ -2464,7 +2482,7 @@ class report_company_bill extends report_keuangan
 			'Description'=> $base->getLang('Keterangan'),
 			'VDESCRIPTION'=> $description,
 			'IFIRM_ID' => $ifirm_id,
-			'CBDCC'		=> $cb_dcc
+			'CBDCC'		=> $cb_dcc,
 		));
         			
 		//$base->db->debug = true;
@@ -2491,14 +2509,23 @@ class report_company_bill extends report_keuangan
 		if ($invoice_num!='') 
       		$addSql.=" AND f.invoice_num='$invoice_num'";
 
+
+
+
+
 		$sql = "SELECT f.invoice_num,f.myamount,				
 					g.ifirm_name,
 						f.coid, ROUND(SUM(e.invoice_value - COALESCE(e.dp_reversed,0) - COALESCE(e.diskon_amount))) AS sisa,
 						SUM(COALESCE(e.dp_reversed,0)) as receive_payment,
 						f.gaaid, f.jenis_diskon, 1 AS jenis_ar --, a.bpid ,c.no_reg
+						,CASE WHEN MAX(hh.cnt) IS NOT NULL THEN 'Draft' ELSE 'menunggu' END AS status_gl, hh.keterangan_ar
 				FROM bill_patient a, person b, regpatient c, 
 					gl_ap_ar f JOIN gl_ar_ap_jo e ON (e.gaaid=f.gaaid)
 					JOIN insurance_firm g ON (f.coid=g.ifirm_id)
+					--add filter draf
+					LEFT JOIN (
+                        SELECT keterangan_ar, gaaid, COUNT(*) AS cnt FROM gl_ap_ar_payment_draft GROUP BY gaaid, keterangan_ar
+                    ) hh ON f.gaaid = hh.gaaid
 				WHERE 	DATE(f.mydate) BETWEEN DATE('".$dates['start']."') AND DATE('".$dates['end']."')
 					AND a.regpid=c.regpid
 					AND b.pid=c.pid                                
@@ -2509,17 +2536,22 @@ class report_company_bill extends report_keuangan
 					AND e.gaaid=f.gaaid
 					AND f.coid=g.ifirm_id
 					".$addSql."
-				GROUP BY f.invoice_num,f.myamount,f.gaaid,f.coid, g.ifirm_name, f.jenis_diskon
+				GROUP BY f.invoice_num,f.myamount,f.gaaid,f.coid, g.ifirm_name, f.jenis_diskon, hh.keterangan_ar
 				UNION ALL
 				SELECT f.invoice_num,f.myamount, g.ifirm_name,f.coid,
 				 		round(sum(bb.amount - bb.amount_settled)) as sisa,
 				 		sum(bb.amount_settled) as receive_payment,
 				 		f.gaaid, f.jenis_diskon, 2 AS jenis_ar
+						,CASE WHEN MAX(hh.cnt) IS NOT NULL THEN 'Draft' ELSE '' END AS status_g, hh.keterangan_ar
 				FROM gl_ap_ar f
 				JOIN gl_ar_detail bb on bb.gaaid=f.gaaid
 				JOIN insurance_firm g on g.ifirm_id=f.coid
+				--add filter draf
+				LEFT JOIN (
+                        SELECT keterangan_ar, gaaid, COUNT(*) AS cnt FROM gl_ap_ar_payment_draft GROUP BY gaaid, keterangan_ar
+                    ) hh ON f.gaaid = hh.gaaid
 				WHERE f.mytype =105 AND DATE(f.mydate) BETWEEN DATE('".$dates['start']."') AND DATE('".$dates['end']."') ".$addSql."
-				GROUP BY f.invoice_num,f.myamount, g.ifirm_name,f.coid,f.gaaid, f.jenis_diskon
+				GROUP BY f.invoice_num,f.myamount, g.ifirm_name,f.coid,f.gaaid, f.jenis_diskon, hh.keterangan_ar
 				";
 		
 		$addSql2 = '';
@@ -2533,7 +2565,9 @@ class report_company_bill extends report_keuangan
 	    } else {
 	      $addSql2 .= '';
 	      $addSql3 .= '';
-	    }  
+	    }
+		
+		if($draft_selected != '') $addSql2 .= " AND lower(status_gl) ='$draft_selected'";
 		
 		$addEmptyData = (empty($doList)) ? "1=2 " : "1=1";
 		if($is_excel ==1) $addEmptyData = "1=1";
@@ -2565,7 +2599,8 @@ class report_company_bill extends report_keuangan
 			//echo"<pre>";
 			//print_r($rs->fields);			
 			//echo"</pre>";
-
+			$status_gl = $rs->fields['status_gl'];
+			//echo $status_gl;
 			//B: kondisi invoice AR di rekap/tidak
 			//by sfii
 			if ( $is_rekap != 'yes' ) 
@@ -2707,7 +2742,7 @@ class report_company_bill extends report_keuangan
 									AND b.pid=c.pid                                
 									AND a.bpid IS NOT NULL
 									AND a.regpid = c.regpid
-									
+										
 									AND e.bpid=a.bpid
 									AND e.gaaid=f.gaaid
 									AND f.coid=g.ifirm_id
@@ -2762,6 +2797,9 @@ class report_company_bill extends report_keuangan
 						
 						'DISP_HIDE'	    => $disp_hide,
 						'CLS_KET_AR'	  => $cls_ket_ar,
+						'VSTATUS_AR' => $rs->fields['status_gl'],
+						'VKETERANGAN_AR' => $invoice_num != '' ? $rs->fields['keterangan_ar'] : ''
+
 					));
 					$tpl1->parseConcatDynamic('row');     
 					
@@ -2784,9 +2822,14 @@ class report_company_bill extends report_keuangan
 			$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
       # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
       # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('49000100','49000200','49000300') ORDER BY coacode");
+	  
+	  $sql_config_diskon = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_coa_diskon_ppp';");
+	  $sql_config_diskon = "'" . str_replace(",", "','", $sql_config_diskon) . "'";
+
+	//   var_dump($sql_config_diskon);exit;		
       $sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105')
+              WHERE coacode IN ($sql_config_diskon)
               ORDER BY coacode";
       $rsdiscount = $base->dbQuery($sqldiscount);
 			$cm_discount = $rsdiscount->getmenu2('coaid_disc['.$rs->fields['gaaid'].']',$default,true,false,0,'class="cb_disc" style="width:250" onChange="show_cc(this)"  id="coaid_disc_'.$rs->fields['gaaid'].'" ');
@@ -2802,7 +2845,7 @@ class report_company_bill extends report_keuangan
 
 				$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode IN('101070103', '101070102')
+              WHERE coacode IN('101070103')
               ORDER BY coacode";
 
 
@@ -2818,13 +2861,14 @@ class report_company_bill extends report_keuangan
 
 
 			$arr_gaaid[] = $rs->fields['gaaid'];
-
+			
+			$set_cs = $rs->fields['ddcid'];
 			$sql_dcc = "
 			SELECT '',NULL
 			UNION ALL
 			SELECT dccname, dccid FROM dept_cost_center";
 			$rdcc = $base->dbQuery($sql_dcc);
-			$cb_dcc = $rdcc->getMenu2('dccid['.$rs->fields['gaaid'].']',$dccid,false,false,0,'class="dccid" id="dccid_'.$rs->fields['gaaid'].'" style="width:250px" ');
+			$cb_dcc = $rdcc->getMenu2('dccid['.$rs->fields['gaaid'].']',$set_cs,false,false,0,'class="dccid" id="dccid_'.$rs->fields['gaaid'].'" style="width:250px" ');
 
 			//cmb coa pend
 			$default = ($rs->fields['coid'] != $ifirm_bpjs) ? ($rs->fields['coid'] != 7018) ? 4907 : 5038 : 5027; 
@@ -2869,6 +2913,7 @@ class report_company_bill extends report_keuangan
 					'GAJID' 	      => '',
 					'GAAID_NO'      => '',
 					'TIPEJAMINAN'	  => '',
+
 				));
 
 			}
@@ -2912,11 +2957,12 @@ class report_company_bill extends report_keuangan
 		'VDISP_KPS'		=> (!in_array($rs->fields['coid'], $arr_ifirm_jaspel_bpjs)) ? 'style="display:none;"' : '',
                 //'bpid'			=> $base->dbGetOne('SELECT bpid from bill_patient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['bpid'],
                 //'noreg'			=> $base->dbGetOne('SELECT no_reg from regpatient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['no_reg'],
-
+				'VKETERANGAN_AR' => ($invoice_num != '') ? $rs->fields['keterangan_ar'] : '',
 				//AR Rekap, by sfii 
 				'INV_AMT_REKAP'     => $rs->fields['sisa'],
 				'INV_AMT_REKAP_RP'	=> $this->format_money($base,$rs->fields['sisa']),
-				'jenis_ar' => $rs->fields['jenis_ar']
+				'jenis_ar' => $rs->fields['jenis_ar'],
+				'status_gll' => ($status_gl == 'menunggu') ? "style='display:none'" : '' 
 			));				
 			$no_head++;			
 			$gajid_new_all = '';
@@ -2925,6 +2971,7 @@ class report_company_bill extends report_keuangan
 			$tpl2->emptyparsedpage();
 	                $rs->moveNext();        	                
 		}
+		
 		$tpl->assign(array(
 			'jml20'     	=> ($is_excel)?$jml2[5]:$this->format_money($base,$jml2[5]), 
 			'jml21'     	=> ($is_excel)?$jml2[1]:$this->format_money($base,$jml2[1]),
@@ -2961,12 +3008,14 @@ class report_company_bill extends report_keuangan
   	$data = json_decode(file_get_contents('php://input'), true);
   	$data = $data['data'];
   	$user_id = $this->S['userdata']->pid;
+	$keterangan_ar = $data['keterangan_ar'];
   	$base->db->BeginTrans();
 
   	$ok = true;
   	for ($i=0; $i < count($data['gaaid']); $i++) {
   		if (!$ok) break;
   		$record = $data['gaaid'][$i];
+		$record['keterangan_ar'] = $keterangan_ar;
 			$record['create_time'] = 'now()';
 			$record['modify_time'] = 'now()';
   		$rs = $base->dbQuery("SELECT * FROM gl_ap_ar_payment_draft WHERE gaaid = {$record['gaaid']}");
@@ -29788,6 +29837,85 @@ if($val['gcid']<>0)
 		));
 
 		$this->tpl = $tpl;
+	}
+
+		function sub_ajax_update_approval_ar($base) {
+		// if($this->S['userdata']->pid == 1)$base->db->debug = true;
+		ob_clean(); // Bersihkan output buffer (penting!)
+		header('Content-Type: application/json');
+
+		$raw = file_get_contents("php://input");
+		parse_str($raw, $output);
+
+		$ids = json_decode($output['ids'], true);
+
+		$note = trim($output['note']);
+
+		$alstatus = $this->get_var('alstatus');
+
+
+		if (!is_array($ids) || $note === '') {
+			echo json_encode(['status' => 'error', 'message' => 'Data tidak lengkap.', 'debug_ids' => $output['ids']]);
+			exit;
+		}
+
+		$pid = $_SESSION['userdata']->pid;
+		$today = date('Y-m-d');
+		$cbistatus = 1; // status setelax approval (FINAL)
+
+		$base->db->soft_error = true;
+		$base->db->beginTrans();
+
+		foreach ($ids as $cbiid) {
+			// Cek status existing
+			$sqlc = "SELECT glstatus, is_posted FROM gl_trans WHERE gltid = $cbiid";
+			$rsc = $base->dbquery($sqlc);
+
+			if (!$rsc || $rsc->EOF) {
+				$base->db->RollbackTrans();
+				echo json_encode(['status' => 'error', 'message' => "Data ID $cbiid tidak ditemukan."]);
+				exit;
+			}
+
+			//if ($rsc->fields['glstatus'] == $cbistatus) {
+				//$base->db->RollbackTrans();
+				//echo json_encode(['status' => 'error', 'message' => "Data ID $cbiid sudah berstatus FINAL."]);
+				//exit;
+			//}
+
+			// Buat query approval & update
+			$sql = [];
+			$sql[] = "INSERT INTO approval_log (
+						altype, ref_id, alstatus, alnote, alby, aldate, create_id, modify_id, create_time, modify_time
+					) VALUES (
+						25, $cbiid, '{$alstatus}', '{$note}', $pid, date('$today'), $pid, $pid, now(), now()
+					)";
+			if($alstatus != 0){
+			$sql[] = "UPDATE gl_trans SET trans_date = date('$today'), glstatus = $cbistatus, is_posted = 't' WHERE gltid = $cbiid";
+			$sql[] = "UPDATE gl_transdetail SET trans_date = date('$today'), is_posted = 't' WHERE gltid = $cbiid";
+			$sql[] = "UPDATE gl_giro SET giro_status = 3 WHERE cbiid = $cbiid";
+			}else{
+				$sql[] = "UPDATE gl_trans SET is_posted = 'f' WHERE gltid = $cbiid ";
+				$sql[] = "UPDATE gl_transdetail SET is_posted = 'f' WHERE gltid = $cbiid";
+			}
+
+			$ret = $base->array_execute($sql);
+
+			if ($ret != '' && $base->db->debug == false) {
+				$base->db->RollbackTrans();
+				echo json_encode(['status' => 'error', 'message' => 'DB ERROR: ' . $ret]);
+				exit;
+			}
+		}
+
+		$base->db->CommitTrans();
+		if($alstatus != 0){
+			echo json_encode(['status' => 'ok', 'message' => 'Data berhasil di-approve.']);
+		}else{
+			echo json_encode(['status' => 'ok', 'message' => 'Data berhasil dibatal approve.']);
+		}
+///		echo json_encode(['status' => 'ok', 'message' => 'Data berhasil di-approve.']);
+		exit;
 	}
 }
 

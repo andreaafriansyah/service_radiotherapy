@@ -5,194 +5,263 @@
 <script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
 <script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
 <script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
-<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
-<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
-
 <style>
-    .select2-container {
-        margin-top: -10px;
-    }
+	.ui-combobox {
+		position: relative;
+		display: inline-block;
+	}
 
-    .select2-container--default .select2-selection--single {
-        display: flex;
-        align-items: center;
-        text-align: center;
-        height: 30px;
-    }
+	.ui-combobox-toggle {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		margin-left: -1px;
+		padding: 0;
+		/* adjust styles for IE 6/7 */
+		*height: 1.7em;
+		*top: 0.1em;
+	}
 
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        padding-left: 0 !important;
-        text-align: center !important;
-        width: 100%;
-        line-height: 30px;
-    }
-
-	.form-bg {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .select2-results {
-        font-size: 80%;
-    }
-</style>
-
-<style>
-.ui-combobox {
-	position: relative;
-	display: inline-block;
-}
-.ui-combobox-toggle {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	margin-left: -1px;
-	padding: 0;
-	/* adjust styles for IE 6/7 */
-	*height: 1.7em;
-	*top: 0.1em;
-}
-.ui-combobox-input {
-	margin: 0;
-	padding: 0.3em;
-}
+	.ui-combobox-input {
+		margin: 0;
+		padding: 0.3em;
+	}
 </style>
 
 <script>
+	function toggleCheckboxes(source) {
+		checkboxes = document.getElementsByName('approval_checkbox[]');
+		for(var i=0, n=checkboxes.length; i<n; i++) {
+			if (!checkboxes[i].disabled) {
+				checkboxes[i].checked = source.checked;
+			}
+		}
+	}
 
-$(document).ready(function(){
-	$('#combobox').select2();
-});
 
-(function( $ ) {
-	$.widget( "ui.combobox", {
-		_create: function() {
-			var input,
-				self = this,
-				select = this.element.hide(),
-				selected = select.children( ":selected" ),
-				value = selected.val() ? selected.text() : "",
-				wrapper = this.wrapper = $( "<span>" )
-					.addClass( "ui-combobox" )
-					.insertAfter( select );
+	function submitApprovalAjax() {
+		let selected = [];
+		document.querySelectorAll('input[name="approval_checkbox[]"]:checked').forEach(cb => {
+			// Pastikan hanya checkbox yang benar-benar dipilih
+			if (cb.checked && !cb.disabled) {
+				selected.push(cb.value);
+			}
+		});
 
-			input = $( "<input size='50'>" ) 
-				.attr( "title", "Silakan ketik nama penjamin yang dicari !" )
-				.appendTo( wrapper )
-				.val( value )
-				.addClass( "ui-state-default ui-combobox-input" )
-				.autocomplete({
-					delay: 0,
-					minLength: 0,
-					source: function( request, response ) {
-						var matcher = new RegExp( $.ui.autocomplete.escapeRegex(request.term), "i" );
-						response( select.children( "option" ).map(function() {
-							var text = $( this ).text();
-							if ( this.value && ( !request.term || matcher.test(text) ) )
-								return {
-									label: text.replace(
-										new RegExp(
-											"(?![^&;]+;)(?!<[^<>]*)(" +
-											$.ui.autocomplete.escapeRegex(request.term) +
-											")(?![^<>]*>)(?![^&;]+;)", "gi"
-										), "<font style='font-size: 1em; font-weight:bold;'>$1</font>" ),
-									value: text,
-									option: this
-								};
-						}) );
-					},
-					select: function( event, ui ) {
-						ui.item.option.selected = true;
-						self._trigger( "selected", event, {
-							item: ui.item.option
-						});
-                        //alert('cek');
-                       // ganti_invoice(this.value); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
-					},
-					change: function( event, ui ) {
-						if ( !ui.item ) {
-							var matcher = new RegExp( "^" + $.ui.autocomplete.escapeRegex( $(this).val() ) + "$", "i" ),
-								valid = false;
-							select.children( "option" ).each(function() {
-								if ( $( this ).text().match( matcher ) ) {
-									this.selected = valid = true;
-                                   // ganti_invoice(this.value);//ketika change, dia reload
+		const note = document.getElementById('approval_note').value;
+
+		if (selected.length === 0) {
+			alert('Tidak ada data yang dipilih.');
+			return;
+		}
+
+		if (!note.trim()) {
+			alert('Catatan approval harus diisi.');
+			return;
+		}
+
+		fetch('index.php?mod=report_company_bill_noheader&cmd=ajax_update_approval_ar', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded'
+			},
+			body: 'ids=' + encodeURIComponent(JSON.stringify(selected)) + '&note=' + encodeURIComponent(note) + '&alstatus=1'
+		})
+		.then(response => response.text())
+		.then(text => {
+			console.log('RAW:', text); // Cek response mentah dari PHP
+			try {
+				const data = JSON.parse(text);
+				alert(data.message);
+				location.reload();
+			} catch (e) {
+				console.error("JSON Error:", e);
+				alert("Gagal parsing JSON: " + e.message + "\n\nResponse:\n" + text);
+			}
+		})
+		.catch(error => {
+
+			console.error('Fetch error:', error);
+		});
+
+
+	}
+
+   function submitBtlApprovalAjax() {
+                let selected = [];
+                document.querySelectorAll('input[name="btl_approval_checkbox[]"]:checked').forEach(cb => {
+                        // Pastikan hanya checkbox yang benar-benar dipilih
+                        if (cb.checked && !cb.disabled) {
+                                selected.push(cb.value);
+                        }
+                });
+
+                const note = document.getElementById('approval_note').value;
+
+                if (selected.length === 0) {
+                        alert('Tidak ada data yang dipilih.');
+                        return;
+                }
+
+                if (!note.trim()) {
+                        alert('Catatan approval harus diisi.');
+                        return;
+                }
+
+                fetch('index.php?mod=report_company_bill_noheader&cmd=ajax_update_approval_ar', {
+                        method: 'POST',
+                        headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: 'ids=' + encodeURIComponent(JSON.stringify(selected)) + '&note=' + encodeURIComponent(note) + '&alstatus=0' 
+                })
+                .then(response => response.text())
+                .then(text => {
+                        console.log('RAW:', text); // Cek response mentah dari PHP
+                        try {
+                                const data = JSON.parse(text);
+                                alert(data.message);
+                                location.reload();
+                        } catch (e) {
+                                console.error("JSON Error:", e);
+                                alert("Gagal parsing JSON: " + e.message + "\n\nResponse:\n" + text);
+                        }
+                })
+                .catch(error => {
+
+                        console.error('Fetch error:', error);
+                });
+
+
+ }
+
+	(function ($) {
+		$.widget("ui.combobox", {
+			_create: function () {
+				var input,
+					self = this,
+					select = this.element.hide(),
+					selected = select.children(":selected"),
+					value = selected.val() ? selected.text() : "",
+					wrapper = this.wrapper = $("<span>")
+						.addClass("ui-combobox")
+						.insertAfter(select);
+
+				input = $("<input size='50'>")
+					.attr("title", "Silakan ketik nama penjamin yang dicari !")
+					.appendTo(wrapper)
+					.val(value)
+					.addClass("ui-state-default ui-combobox-input")
+					.autocomplete({
+						delay: 0,
+						minLength: 0,
+						source: function (request, response) {
+							var matcher = new RegExp($.ui.autocomplete.escapeRegex(request.term), "i");
+							response(select.children("option").map(function () {
+								var text = $(this).text();
+								if (this.value && (!request.term || matcher.test(text)))
+									return {
+										label: text.replace(
+											new RegExp(
+												"(?![^&;]+;)(?!<[^<>]*)(" +
+												$.ui.autocomplete.escapeRegex(request.term) +
+												")(?![^<>]*>)(?![^&;]+;)", "gi"
+											), "<font style='font-size: 1em; font-weight:bold;'>$1</font>"),
+										value: text,
+										option: this
+									};
+							}));
+						},
+						select: function (event, ui) {
+							ui.item.option.selected = true;
+							self._trigger("selected", event, {
+								item: ui.item.option
+							});
+							//alert('cek');
+							// ganti_invoice(this.value); // apabila pilihan sudah di pilih maka panggil fungsi _reload();
+						},
+						change: function (event, ui) {
+							if (!ui.item) {
+								var matcher = new RegExp("^" + $.ui.autocomplete.escapeRegex($(this).val()) + "$", "i"),
+									valid = false;
+								select.children("option").each(function () {
+									if ($(this).text().match(matcher)) {
+										this.selected = valid = true;
+										// ganti_invoice(this.value);//ketika change, dia reload
+										return false;
+									}
+								});
+								if (!valid) {
+									// remove invalid value, as it didn't match anything
+									$(this).val("");
+									select.val("");
+									input.data("autocomplete").term = "";
+									//_reload();
 									return false;
 								}
-							});
-							if ( !valid ) {
-								// remove invalid value, as it didn't match anything
-								$( this ).val( "" );
-								select.val( "" );
-								input.data( "autocomplete" ).term = "";
-                                //_reload();
-								return false;
 							}
 						}
-					}
-				})
-				.addClass( "ui-widget ui-widget-content ui-corner-left" );
+					})
+					.addClass("ui-widget ui-widget-content ui-corner-left");
 
-			input.data( "autocomplete" )._renderItem = function( ul, item ) {
-				return $( "<li></li>" )
-					.data( "item.autocomplete", item )
-					.append( "<a>" + item.label + "</a>" )
-					.appendTo( ul );
-			};
+				input.data("autocomplete")._renderItem = function (ul, item) {
+					return $("<li></li>")
+						.data("item.autocomplete", item)
+						.append("<a>" + item.label + "</a>")
+						.appendTo(ul);
+				};
 
-			$( "<a>" )
-				.attr( "tabIndex", -1 )
-				.attr( "title", "Show All Items" )
-				.appendTo( wrapper )
-				.button({
-					icons: {
-						primary: "ui-icon-triangle-1-s"
-					},
-					text: false
-				})
-				.removeClass( "ui-corner-all" )
-				.addClass( "ui-corner-right ui-combobox-toggle" )
-				.click(function() {
-					// close if already visible
-					if ( input.autocomplete( "widget" ).is( ":visible" ) ) {
-						input.autocomplete( "close" );
-                        //_reload();//tes
-						return;
-					}
+				$("<a>")
+					.attr("tabIndex", -1)
+					.attr("title", "Show All Items")
+					.appendTo(wrapper)
+					.button({
+						icons: {
+							primary: "ui-icon-triangle-1-s"
+						},
+						text: false
+					})
+					.removeClass("ui-corner-all")
+					.addClass("ui-corner-right ui-combobox-toggle")
+					.click(function () {
+						// close if already visible
+						if (input.autocomplete("widget").is(":visible")) {
+							input.autocomplete("close");
+							//_reload();//tes
+							return;
+						}
 
-					// work around a bug (likely same cause as #5265)
-					$( this ).blur();
+						// work around a bug (likely same cause as #5265)
+						$(this).blur();
 
-					// pass empty string as value to search for, displaying all results
-					input.autocomplete( "search", "" );
-					input.focus();
-                    //_reload();//tes
-				});
-		},
+						// pass empty string as value to search for, displaying all results
+						input.autocomplete("search", "");
+						input.focus();
+						//_reload();//tes
+					});
+			},
 
-		destroy: function() {
-			this.wrapper.remove();
-			this.element.show();
-			$.Widget.prototype.destroy.call( this );
-            //ganti_invoice(this.value);//tes
-		}
-	});
-    
-})( jQuery );
+			destroy: function () {
+				this.wrapper.remove();
+				this.element.show();
+				$.Widget.prototype.destroy.call(this);
+				//ganti_invoice(this.value);//tes
+			}
+		});
 
-// $(function() {
-// 	$( "#combobox" ).combobox();
-// 	$( "#toggle" ).click(function() {
-// 		$( "#combobox" ).toggle();
-//         //ganti_invoice(this.value);
-// 	});
-// });
+	})(jQuery);
 
-function go_bukti(ifirm_id,tgl1,tgl2,gltid)
-{
-	NewWindow("print.php?mod=finance_ar_nh&cmd=bukti_pembayaran_instansi&ifirm_id="+ifirm_id+"&tgl1="+tgl1+"&tgl2="+tgl2+"&gltid="+gltid,'',1400,900,'yes');
-}
+	// $(function() {
+	// 	$( "#combobox" ).combobox();
+	// 	$( "#toggle" ).click(function() {
+	// 		$( "#combobox" ).toggle();
+	//         //ganti_invoice(this.value);
+	// 	});
+	// });
+
+	function go_bukti(ifirm_id, tgl1, tgl2, gltid) {
+		NewWindow("print.php?mod=finance_ar_nh&cmd=bukti_pembayaran_instansi&ifirm_id=" + ifirm_id + "&tgl1=" + tgl1 + "&tgl2=" + tgl2 + "&gltid=" + gltid, '', 1400, 900, 'yes');
+	}
 </script>
 <div class="general-container">
 
@@ -201,8 +270,8 @@ function go_bukti(ifirm_id,tgl1,tgl2,gltid)
 		<input type="hidden" name="mod" value="{VMOD}" />
 		<input type="hidden" name="cmd" value="{VCMD}" />
 		<div class="padding-10 form-bg">
-			<fieldset class="fth">
-				<div style="padding-top: 20px;" >
+			<fieldset class="hlf">
+				<div>
 					<label>{PENJAMIN}</label>
 					{CBPENJ}
 				</div>
@@ -210,11 +279,15 @@ function go_bukti(ifirm_id,tgl1,tgl2,gltid)
 			<fieldset class="fth">
 				<div>
 					<label class="float-fix">{PERIODA}</label>
-					<input class="float" style="width: 30%;" type="text"  readonly="readonly" class="textbox" name="startdate" value="{TGLS}" size="11" maxlength="10" />
-					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+					<input class="float" style="width: 30%;" type="text" readonly="readonly" class="textbox"
+						name="startdate" value="{TGLS}" size="11" maxlength="10" />
+					<span class="float fas fa-calendar-alt append"
+						onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
 					<span class="float" style="margin: 5px 10px;">s/d</span>
-					<input class="float" style="width: 30%;" type="text"  readonly="readonly" class="textbox" name="enddate" value="{TGLE}" size="11" maxlength="10" />
-					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+					<input class="float" style="width: 30%;" type="text" readonly="readonly" class="textbox"
+						name="enddate" value="{TGLE}" size="11" maxlength="10" />
+					<span class="float fas fa-calendar-alt append"
+						onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
 				</div>
 			</fieldset>
 			<fieldset class="fth">
@@ -223,54 +296,131 @@ function go_bukti(ifirm_id,tgl1,tgl2,gltid)
 					<input type="text" name="trans" id="textfield3" value="{TRANSVALUE}" />
 				</div>
 			</fieldset>
+			<div class="clear-fix clear"></div>
+			<fieldset class="fth">
+				<div>
+					<label>Status Approval</label>
+					<select name="approval_filter" class="textbox">
+						<option value="">[All]</option>
+						<option value="approved" {SELAPPROVED}>Approved</option>
+						<option value="onproses" {SELONPROSES}>On Proses</option>
+						<option value="tidakada" {SELTIDAKADA}>Tidak Ada Selisih</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status Dokumen</label>
+					<select name="status_doc" class="textbox">
+						<option value="final" {SELFINAL}>Final</option>
+						<option value="draft" {SELDRFT}>Draft</option>
+						<option value="all" {SELALL}>Semua</option>
+					</select>
+				</div>
+			</fieldset>
 			<fieldset class="fth">
 				<div>
 					<label>{STATUS}</label>
 					<span>
 						<input name="is_rekap" type="radio" value="t" {CHKREKAP} /> Rekap
 						<input name="is_rekap" type="radio" value="f" {CHKDETAIL} /> Detail
-						<input name="is_rekap" type="radio" value="dt" {CHKDETAILTRANS} /> Detail Transaksi
+						<!-- <input name="is_rekap" type="radio" value="dt" {CHKDETAILTRANS} /> Detail Transaksi -->
 					</span>
 				</div>
 			</fieldset>
+			
+			<fieldset class="fth">
+				<div>
+					<label>Catatan Approval:</label><br>
+					<textarea id="approval_note" rows="3" cols="50" placeholder="Tulis catatan di sini..."></textarea>
+					{CHK_STYLE} {CHK_STYLE_BTL}
+				</div>
+			</fieldset>
+			
+		
+
 		</div>
 		<footer>
 			<input type="hidden" name="show" value="" />
 			<input type="hidden" name="is_excel" value="" />
 			<div class="left">
-				<input class="btn btn-default" name="excel_button" type="button"  value="{{Simpan Ke Excel}} " onclick="document.login_form.show.value='t';document.login_form.is_excel.value='t';document.login_form.mod.value='{VMODEX}';document.login_form.cmd.value='{VCMDEX}';document.login_form.submit();" />
+				<input class="btn btn-default" name="excel_button" type="button" value="{{Simpan Ke Excel}} "
+					onclick="document.login_form.show.value='t';document.login_form.is_excel.value='t';document.login_form.mod.value='{VMODEX}';document.login_form.cmd.value='{VCMDEX}';document.login_form.submit();" />
 			</div>
-			<input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.show.value='t';document.login_form.is_excel.value='';document.login_form.mod.value='{VMOD}';document.login_form.cmd.value='{VCMD}';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
+
+			<input class="btn btn-primary" name="login_button" type="submit" value=" {Tampil} "
+				onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.show.value='t';document.login_form.is_excel.value='';document.login_form.mod.value='{VMOD}';document.login_form.cmd.value='{VCMD}';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
 		</footer>
 	</form>
 
 	<table width="100%" class="typ1 strp">
 		<thead>
-	<tr>
-	<th>{NO}</th>
-	<th>{DATE}</th>
-	<th>{TRANS}</th>
-	<th>PENJAMIN</th>
-	<th>AMOUNT</th>
-	<th>{STATUS} ({{Detail}})</th>
-	</tr>
+			<tr>
+				<th>{NO}</th>
+				<th>{DATE}</th>
+				<th>TGL APPROVED</th>
+				<th>{TRANS}</th>
+				<th>KODE AR</th>
+				<th>PENJAMIN</th>
+				<th>KETERANGAN</th>
+				<th>AMOUNT</th>
+				<th>DISKON</th>
+				<th>GRAND TOTAL</th>
+				<th>STATUS (DETAIL)</th>
+				<th>STATUS APPROVAL</th>
+				<th>KETERANGAN APPROVE</th>
+				<th>APPROVE BY</th>
+				<th>ACTION
+					<input type="checkbox" id="check_all" onclick="toggleCheckboxes(this)">
+					{VAPPROVAL_CHECKBOX_ALL}
+				</th>
+			</tr>
 		</thead>
 		<tbody>
-	<!-- BEGIN DYNAMIC BLOCK: row -->
-	<tr class="{LABEL}">
-	<td>{VNO}</td>
-	<td>{VDATE}</td>
-	<td><div align="center">{VTRANS}</div></td>
-	<td><div align="left">{VPENJ}</div></td>
-	<td align="right">{VAMOUNT}</td>
-	<td align="center">{VSTAT}&nbsp;<a href='#' onclick="go_bukti('{IFIRM_ID}','{TGL1}','{TGL2}','{VGLTID}');return false;" style="{DISPPRINT}"><img title="Bukti Pembayaran Piutang Instansi" src="images/icon/bubble-jet-printer-icon.png" align="absmiddle" width="16"></a></td>
-	</tr>
-	{DETAIL}
-	<!-- END DYNAMIC BLOCK: row -->
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr class="{LABEL}">
+				<td>{VNO}</td>
+				<td>{VDATE}</td>
+				<td>{VCREATE_APPROVED}</td>
+				<td>
+					<div align="center">{VTRANS}</div>
+				</td>
+				<td>
+					<div align="center">{VINVOICE_NUM}</div>
+				</td>
+				<td>
+					<div align="left">{VPENJ}</div>
+				</td>
+				<td>
+					<div align="left">{VKETERANGAN}</div>
+				</td>
+				<td>
+					{VNOMINAL_ASLI}
+				</td>
+				<td>
+					{VDISKON}
+				</td>
+				<td align="right">{VAMOUNT}</td>
+				<td align="center">{VSTAT}&nbsp;<a href='#'
+						onclick="go_bukti('{IFIRM_ID}','{TGL1}','{TGL2}','{VGLTID}');return false;"
+						style="{DISPPRINT}"><img title="Bukti Pembayaran Piutang Instansi"
+							src="images/icon/bubble-jet-printer-icon.png" align="absmiddle" width="16"></a></td>
+				<td>{VAPPROVAL_STATUS}</td>
+				<td>{VAPPROVE_NOTE}</td>
+				<td>{VNAME_APPROVED}</td>
+				<td>{VAPPROVAL_LINK} 
+
+					{VAPPROVAL_CHECKBOX}
+					{VBTN_BTL_APPROVE}
+</td>
+				</td>
+			</tr>
+			{DETAIL}
+			<!-- END DYNAMIC BLOCK: row -->
 		</tbody>
 		<tfoot>
 			<tr>
-				<td colspan="6" class="paging">{PREVNEXT}</td>
+				<td colspan="13" class="paging">{PREVNEXT}</td>
 			</tr>
 		</tfoot>
 	</table>

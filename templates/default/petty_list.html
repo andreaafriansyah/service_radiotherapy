@@ -1,8 +1,48 @@
 <!-- start petty_list.html -->
+<style>
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 5px 0;
+}
+
+.table th, .table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.thead-light {
+  background-color: #f2f2f2;
+  font-weight: bold;
+}
+
+.row-header {
+  background-color: #e9f5e9;
+}
+
+.detail-container {
+  background-color: #ffffff;
+  padding: 10px;
+}
+
+.detail-table th {
+  font-size: 12px;
+}
+
+.detail-table td {
+  font-size: 12px;
+}
+
+
+</style>
+
 <div class="general-container">
 
-    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
-        <header>{TITLE}</header>
+	<FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+	    <input type="hidden" name="is_excel" value="f">
+		<input type="hidden" name="mod" value="petty_cash">
+		<input type="hidden" name="cmd" value="list">
+    	    <header>{TITLE}</header>
         <div class="padding-10 form-bg">
             <fieldset class="fth">
                 <div>
@@ -32,13 +72,14 @@
                     <input type="text" name="draft" id="textfield2" value="{DRAFTVALUE}" />
                 </div>
             </fieldset>
-            <fieldset class="egt">
+            <fieldset class="sxt">
                 <div>
                     <label>{DOCNO}</label>
                     <input type="text" name="docno" id="textfield4" value="{DOCNOVALUE}" />
                 </div>
             </fieldset>
-            <fieldset class="egt">
+            <div class="clear-fix clear"></div>
+            <fieldset class="fth">
                 <div>
                     <label>{FILTER}</label>
                     <select name="filter">
@@ -48,12 +89,39 @@
                     </select>
                 </div>
             </fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status Approval</label>
+					<select name="approval_filter" class="textbox">
+						<option value="">[All]</option>
+						<option value="approved" {SELAPPROVED}>Approved</option>
+						<option value="onproses" {SELONPROSES}>On Proses</option>
+						<option value="tidakada" {SELTIDAKADA}>Tidak Ada Selisih</option>
+					</select>
+				</div>
+			</fieldset>
+            <fieldset class="fth">
+				<div>
+					<label>Tipe Laporan</label>
+					{VCOMBO_LAP} 
+				</div>
+            </fieldset>
+
+			<fieldset class="fth">
+				<div>
+					<label>Catatan Approval:</label><br>
+					<textarea id="approval_note" rows="3" cols="50" placeholder="Tulis catatan di sini..."></textarea>
+					{CHK_STYLE}{CHK_STYLE_BTL}
+				</div>
+			</fieldset>
         </div>
         <footer>
             <div class="left">
-                <input class="btn btn-default" type="button" name="tambah" value="Tambah Baru" onclick="window.location.replace('?mod=petty_cash&cmd=new&{SID}');" />
+                <input class="btn btn-primary" type="button" name="tambah" value="Tambah Baru" onclick="window.location.replace('?mod=petty_cash&cmd=new&{SID}');" />
             </div>
-            <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
+<input class="btn btn-success" type="submit" value="Simpan Ke Excel"
+       onclick="document.login_form.is_excel.value = 't'; document.login_form.mod.value = 'petty_cash_noheader';">
+ 	    <input class="btn btn-info" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.mod.value='petty_cash';document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
         </footer>
     </FORM>
 
@@ -65,12 +133,20 @@
             <tr>
                 <th>{NO}</th>
                 <th>{TRANS}</th>
+                <th>TGL APPROVED</th>
                 <th>{DOCNO}</th>
                 <th>{CASHBOOK}</th>
+		<th>TIPE TRANSAKSI</th>
+		<th>KETERANGAN</th>
+		<th>C.O.A</th>
+		<th>NOMINAL</th>
                 <th>{DRAFTEDBY}</th>
-                <th>{FINALBY}</th>
                 <th>{STATUS}</th>
-                <th width="100">{{FUNGSI}}</th>
+                <th>STATUS APPROVAL</th>
+		<th>APPROVE NOTE</th>
+                <th width="100">
+                    <input type="checkbox" id="check_all" onclick="toggleCheckboxes(this)">
+                    {{FUNGSI}}</th>
             </tr>
         </thead>
         <tbody>
@@ -78,6 +154,7 @@
             <tr>
                 <td><div align="center">{VNO}</div></td>
                 <td><div align="center">{VTRANS}</div></td>
+                <td><div align="center">{VCREATE_APPROVED}</div></td>
                 <!--td><div align="center">{VDOCNO}</div></td-->
                 <td>
                 <div align="center">
@@ -86,24 +163,43 @@
                 </div>
                 </td>
                 <td><div align="center">{VCASHBOOK}</div></td>
+		<td>{VTIPE_TRANSAKSI}</td>
+		<td>{VKETERANGAN}</td>
+		<td>{VCOA}</td>
+		<td>{VAMOUNT}</td>
                 <td><div align="center">{VDRAFT}</div></td>
-                <td align="center"><div align="center">{VFINAL}</div></td>
                 <td align="center">{VSTATUS}</td>
-                <td align="center" nowrap="nowrap">{VBTNDETAIL}{VBTNPRN}</td>
+                <td>{VAPPROVAL_STATUS}</td>
+		<td>{VAPPROVE_NOTE}</td>
+                <td align="center" nowrap="nowrap">
+                    {VCHCEKBOX_APPROVE}
+                    {VBTNDETAIL}{VBTNPRN}{VBTL_APPROVE}
+                </td>
             </tr>
-            {TR_DETAIL}
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="12" class="paging">{PREVNEXT}</td>
+                <td colspan="13" class="paging">{PREVNEXT}</td>
             </tr>
         </tfoot>
     </table>
 
 </div>
 <script type="text/javascript">
-  function viewDetail (id)
+function export_excel_href() {
+    document.getElementsByName('is_excel')[0].value = 't';
+    document.getElementsByName('mod')[0].value = 'petty_cash_nh';
+
+    const form = document.forms['login_form'];
+    form.target = '_blank'; // jika ingin hasil download tidak buka di halaman yg sama
+    form.method = 'POST';   // pastikan method-nya POST
+    form.action = '?mod=petty_cash_nh&cmd=list'; // sesuaikan cmd-nya
+    form.submit();
+}
+
+
+   function viewDetail (id)
   {
     var status_det = document.getElementById('status_det'+id);
     var show_detail = document.getElementById('detil_'+id);
@@ -116,4 +212,108 @@
       status_det.value = '';
     }
   }
+
+  	function toggleCheckboxes(source) {
+		checkboxes = document.getElementsByName('approval_checkbox[]');
+		for(var i=0, n=checkboxes.length; i<n; i++) {
+			if (!checkboxes[i].disabled) {
+				checkboxes[i].checked = source.checked;
+			}
+		}
+	}
+
+	function submitApprovalAjax(param) {
+		let selected = [];
+		document.querySelectorAll('input[name="approval_checkbox[]"]:checked').forEach(cb => {
+			// Pastikan hanya checkbox yang benar-benar dipilih
+			if (cb.checked && !cb.disabled) {
+				selected.push(cb.value);
+			}
+		});
+
+		const note = document.getElementById('approval_note').value;
+
+		if (selected.length === 0) {
+			alert('Tidak ada data yang dipilih.');
+			return;
+		}
+
+		if (!note.trim()) {
+			alert('Catatan approval harus diisi.');
+			return;
+		}
+
+		fetch('index.php?mod=petty_cash_noheader&cmd=ajax_approve_petty_cash_act', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded'
+			},
+			body: 'ids=' + encodeURIComponent(JSON.stringify(selected)) + '&note=' + encodeURIComponent(note) + '&alstatus=' + param
+		})
+		.then(response => response.text())
+		.then(text => {
+			console.log('RAW:', text); // Cek response mentah dari PHP
+			try {
+				const data = JSON.parse(text);
+				alert(data.message);
+				location.reload();
+			} catch (e) {
+				console.error("JSON Error:", e);
+				alert("Gagal parsing JSON: " + e.message + "\n\nResponse:\n" + text);
+			}
+		})
+		.catch(error => {
+
+			console.error('Fetch error:', error);
+		});
+
+
+	}
+    function submitBtlApprovalAjax(param) {
+		let selected = [];
+		document.querySelectorAll('input[name="btn_approval_checkbox[]"]:checked').forEach(cb => {
+			// Pastikan hanya checkbox yang benar-benar dipilih
+			if (cb.checked && !cb.disabled) {
+				selected.push(cb.value);
+			}
+		});
+
+		const note = document.getElementById('approval_note').value;
+
+		if (selected.length === 0) {
+			alert('Tidak ada data yang dipilih.');
+			return;
+		}
+
+		if (!note.trim()) {
+			alert('Catatan approval harus diisi.');
+			return;
+		}
+
+		fetch('index.php?mod=petty_cash_noheader&cmd=ajax_approve_petty_cash_act', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded'
+			},
+			body: 'ids=' + encodeURIComponent(JSON.stringify(selected)) + '&note=' + encodeURIComponent(note) + '&alstatus=' + param
+		})
+		.then(response => response.text())
+		.then(text => {
+			console.log('RAW:', text); // Cek response mentah dari PHP
+			try {
+				const data = JSON.parse(text);
+				alert(data.message);
+				location.reload();
+			} catch (e) {
+				console.error("JSON Error:", e);
+				alert("Gagal parsing JSON: " + e.message + "\n\nResponse:\n" + text);
+			}
+		})
+		.catch(error => {
+
+			console.error('Fetch error:', error);
+		});
+
+
+	}
 </script>
