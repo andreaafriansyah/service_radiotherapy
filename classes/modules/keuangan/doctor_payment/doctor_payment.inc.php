@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -854,83 +854,50 @@ var $errormsg = "";
     }
 
     $newjoin = '';
-    $newgroup_by = '';
     $newhaving = '';
+    $addnewwhere = '';
     if ($paypas == 'lunas')
     {
-      $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
-      $newjoin = "JOIN (
-					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
-					FROM (
-						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
-						FROM bill_patient a
-						LEFT JOIN (
-							SELECT SUM(CASE
-								WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0)
-								WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1)
-								ELSE amount END) as bill, bpid
-							FROM bill_patient_payment
-							WHERE pay_type NOT IN (3,10)
-							GROUP BY bpid
-						 ) bp on (a.bpid=bp.bpid)
-						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
-							FROM gl_ar_ap_jo
-							group by bpid
-						) ap on (a.bpid=ap.bpid)
-						UNION ALL
-						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
-						FROM bill_patient a
-						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
-						GROUP BY a.bpid, a.is_final, a.is_closed
-					) x
-					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
-					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
-				) mybill on (a.bpid=mybill.bpid)";
-      $newhaving = "HAVING (CASE
-                      WHEN  MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
-                      WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
-                           100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
-                      ELSE 0
-                  END) >= 100"; 
+      $old_not_used_addsql = " AND (SELECT (CASE WHEN (a.bill + a.ar) != 0 AND a.tot_bill != 0 THEN
+                        100 * ((a.bill + a.ar) / a.tot_bill)
+                      ELSE
+                        0
+                      END) AS percent
+                    FROM (SELECT COALESCE((SELECT SUM(amount) FROM bill_patient_payment WHERE bpid = a.bpid AND pay_type <> 3), 0) AS bill,
+                      COALESCE((SELECT SUM(dp_reversed) FROM gl_ar_ap_jo WHERE bpid = a.bpid), 0) AS ar,
+                      COALESCE((SELECT SUM(total_amount + total_discount) FROM bill_patient WHERE bpid = a.bpid), 0) AS tot_bill) a) = 100
+		      /*h.is_closed = 't'*/";
+      $newjoin = "join (
+                     select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
+                     FROM bill_patient a left join      
+                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
+                     (SELECT SUM(dp_reversed) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
+		  ) mybill on (a.bpid=mybill.bpid)";
+	$addnewwhere .= ' AND is_posted::int = 1 AND alstatus::int = 1';
+      //$newhaving = "HAVING (CASE WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
+                     //100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill)) else 0 end)=100";
     }
     elseif ($paypas == 'belum_lunas')
     {
-      $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
-      $newjoin = "JOIN (
-					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
-					FROM (
-						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
-						FROM bill_patient a
-						LEFT JOIN (
-							SELECT SUM(CASE
-								WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0)
-								WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1)
-								ELSE amount END) as bill, bpid
-							FROM bill_patient_payment
-							WHERE pay_type NOT IN (3,10)
-							GROUP BY bpid
-						 ) bp on (a.bpid=bp.bpid)
-						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
-							FROM gl_ar_ap_jo
-							group by bpid
-						) ap on (a.bpid=ap.bpid)
-						UNION ALL
-						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
-						FROM bill_patient a
-						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
-						GROUP BY a.bpid, a.is_final, a.is_closed
-					) x
-					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
-					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
-				) mybill on (a.bpid=mybill.bpid)";
-      $newhaving = "HAVING (CASE 
-                      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
-                      WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
-                           100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
-                      ELSE 0 
-                  END) < 100"; 
+      $old_not_used_addsql = " AND (SELECT (CASE WHEN (a.bill + a.ar) != 0 AND a.tot_bill != 0 THEN
+                        100 * ((a.bill + a.ar) / a.tot_bill)
+                      ELSE
+                        0
+                      END) AS percent
+                    FROM (SELECT COALESCE((SELECT SUM(amount) FROM bill_patient_payment WHERE bpid = a.bpid AND pay_type <> 3), 0) AS bill,
+                      COALESCE((SELECT SUM(dp_reversed + diskon_amount) FROM gl_ar_ap_jo WHERE bpid = a.bpid), 0) AS ar,
+                      COALESCE((SELECT SUM(total_amount + total_discount) FROM bill_patient WHERE bpid = a.bpid), 0) AS tot_bill) a) != 100
+		      /*h.is_closed = 'f'*/";
+      $newjoin = "join (
+                     select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
+                     FROM bill_patient a left join      
+                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
+                     (SELECT SUM(dp_reversed + diskon_amount) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
+                  ) mybill on (a.bpid=mybill.bpid)";
+      //$newhaving = "HAVING (CASE WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN 
+                     //100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) != 100";
+
+      $addnewwhere .= ' AND is_posted::int = 0 AND alstatus::int = 0';
     }
 
     if ($paystat == 'paid')
@@ -967,23 +934,88 @@ var $errormsg = "";
 
     // SQL for braw, by dadan : 2008-01-08
     // Semua doctor's fee ditampilkan untuk pasien yg sudah discharged, kecuali untuk dept. REHAB MEDIK (curr_dept_nr=23)
- 
+    $sqlOLD = "SELECT a.*,
+(CASE WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) ELSE 0 END) AS inacbg
+FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a.potongan) AS potongan, SUM(a.cost_dr) AS cost_dr,
+              SUM(CASE WHEN a.is_gross_net = 't' THEN
+                  COALESCE(cost_dr, 0)
+                ELSE
+                  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+                END) AS subtot,
+              myconcats(d.name_real, d.name_marga) AS nama,
+              d.pid,
+              DATE(c.reg_date) AS msk,
+              DATE(c.discharge_date) AS krl,
+              COALESCE(a.doctor_id, c.doctor_id) AS doctor_id_bpr,
+              get_doctor_name(c.doctor_id) AS doc_name,
+              c.ifirm_id,
+              c.is_inpatient,
+              z.amount,
+              z.amount_paid,
+              (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE FALSE END) AS is_bpjs,
+              --(CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) ELSE 0 END) AS inacbg,
+              z.amsid,
+              (CASE WHEN c.is_inpatient = 't' THEN DATE_PART('DAY', DATE(c.discharge_date)::TIMESTAMP - DATE(c.reg_date)::TIMESTAMP)::INTEGER ELSE 0 END) AS hari_rawat
+            	,(CASE WHEN c.is_inpatient = 't' THEN l.class_name ELSE '-' END) as nama_kelas_perawatan, 
+              (CASE WHEN c.is_inpatient = 't' AND l.urutan < 6 THEN TRUE ELSE FALSE END) as top_up,
+              get_class_tanggungan(a.regpid) as nama_kelas_tanggungan,
+
+              MAX(CASE WHEN a.bphid = 10 AND COALESCE(k.cardiologist,FALSE) = TRUE THEN 1 ELSE 0 END) as cardiologist,
+
+              MAX(CASE WHEN ((a.doctor_id = {$doctor_id} AND a.bphid IN (3,6,8)) OR COALESCE(c.doctor_id,0) = {$doctor_id}) THEN 1 ELSE 0 END) as visite,
+              MAX(CASE WHEN a.doctor_id = {$doctor_id} AND ((a.bphid = 10 AND a.title = 'kepala') OR (a.bphid = 14 AND i.ob_detail_type = 2)) THEN 1 ELSE 0 END) as operator,
+              MAX(CASE WHEN a.doctor_id = {$doctor_id} AND ((a.bphid = 11 AND a.title = 'anasthesy') OR (a.bphid = 14 AND i.ob_detail_type = 4)) THEN 1 ELSE 0 END) as anastesi,
+              MAX(CASE WHEN a.doctor_id = {$doctor_id} AND ((a.bphid = 10 AND a.title = 'resusitator') OR (a.bphid = 14 AND i.ob_detail_type = 3)) THEN 1 ELSE 0 END) as anak,
+              SUM(CASE WHEN a.bphid = 5 THEN a.cost_dr ELSE 0 END) AS cost_dr_rad
+		        FROM bill_patient_row a
+              LEFT JOIN ap_medical_service z ON z.bpid = a.bpid AND z.pid = $doctor_id
+              LEFT JOIN ob_order_detail i ON a.bphid = 14 AND a.bill_id = i.obodid 
+              LEFT JOIN or_tindakan j ON a.bphid = 10 AND a.base_id = j.otdkid
+              LEFT JOIN or_jenis k ON j.orjid = k.orjid
+              JOIN regpatient c ON a.regpid = c.regpid
+              JOIN person d ON c.pid = d.pid
+              JOIN bill_patient h ON a.bpid = h.bpid
+              LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
+            WHERE a.bpid IS NOT NULL
+							AND a.cost_dr <> 0
+              -- AND (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE a.cost_dr <> 0 END) -- salah hitung gross
+              AND DATE(h.bill_date) BETWEEN '$start' AND '$end'
+              AND COALESCE(a.doctor_id, c.doctor_id) = $doctor_id
+	      $addsql
+	      $addnewwhere
+            GROUP BY 
+              a.regpid,
+              a.bpid,
+              h.bill_no,
+              h.bill_date,
+              myconcats(d.name_real, d.name_marga),
+              d.pid,
+              msk,
+              krl,
+              doctor_id_bpr,
+              doc_name,
+              c.ifirm_id,
+              c.is_inpatient,
+              z.amount,
+              z.amount_paid,
+              (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE FALSE END),
+              --inacbg,
+              z.amsid,
+              hari_rawat,
+		          (CASE WHEN c.is_inpatient = 't' THEN l.class_name ELSE '-' END),
+              (CASE WHEN c.is_inpatient = 't' AND l.urutan < 6 THEN TRUE ELSE FALSE END)
+            ORDER BY h.bill_date) as a";
 
             $sql = "SELECT a.*,
 (CASE WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) ELSE 0 END) AS inacbg
 , string_agg(DISTINCT o.ifirm_name, '<br>') AS penjamin_tambahan
-FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a.potongan) AS potongan, SUM(a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
-              SUM(CASE WHEN a.is_gross_net = 't' OR a.bphid IN (5) THEN
+FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a.potongan) AS potongan, SUM(a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
+              SUM(CASE WHEN a.is_gross_net = 't' THEN
 									(COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                 WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN	
                   (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
 							  ELSE
-									-- COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
-								  (CASE WHEN a.is_paket IS TRUE AND a.coaid_paket_sales IS NOT NULL THEN
-									  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_paket, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
-									ELSE
-	                  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
-									END)
+                  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
                 END) AS subtot,
               myconcats(d.name_real, d.name_marga) AS nama,
               d.pid,
@@ -1012,9 +1044,11 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               MAX(CASE WHEN a.doctor_id = {$doctor_id} AND ((a.bphid = 10 AND a.title = 'resusitator') OR (a.bphid = 14 AND i.ob_detail_type = 3)) THEN 1 ELSE 0 END) as anak,
               SUM(CASE WHEN a.bphid = 5 THEN a.cost_dr ELSE 0 END) AS cost_dr_rad,
               (CASE WHEN (SELECT x.amsid FROM ap_medical_service x WHERE x.bpid=a.bpid AND x.pid='$doctor_id' LIMIT 1) IS NOT NULL THEN 'yes' ELSE 'no' END) as is_diakui, z.apdate, z.apdate_due
-	      ,h.is_verif,SUM(CASE WHEN a.catatan_ar IS NOT NULL AND a.catatan_ar <> '' THEN 1 ELSE 0 END) as ada_catatan
-	      ,h.is_final, h.is_closed
-            FROM bill_patient_row a
+	      ,h.is_verif,SUM(CASE WHEN a.catatan_ar IS NOT NULL AND a.catatan_ar <> '' THEN 1 ELSE 0 END) as ada_catatan,
+            -- gunakan agregat pada kolom apr.*
+	    MAX(apr.is_posted::int) AS is_posted,
+ 	    MAX(apr.alstatus) AS alstatus 
+	      FROM bill_patient_row a
               $newjoin
               LEFT JOIN ap_medical_service z ON z.bpid = a.bpid AND z.pid = $doctor_id
               LEFT JOIN ob_order_detail i ON a.bphid = 14 AND a.bill_id = i.obodid 
@@ -1025,28 +1059,37 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
               LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
-	      LEFT JOIN (
-                  SELECT
-                    xx.regpid,
-                    COUNT(q.regpid) AS paket_count
-                  FROM paket_pasien AS qa
-                  JOIN regpatient AS xx
-                    ON xx.regpid = qa.regpid
-                  LEFT JOIN paket_pasien AS q
-                    ON q.ppkid = qa.ppkid      -- paket_pasien dipakai 2x: qa & q
-                  GROUP BY xx.regpid
-                ) AS pq
-                  ON pq.regpid = c.regpid 
-	   WHERE a.bpid IS NOT NULL AND a.doctor_id IS NOT NULL
+        JOIN (
+            SELECT 
+                al.alstatus, 
+                c.is_posted, 
+                a.bpid, 
+                c.gltid, 
+                SUM(b.credit - b.debet) AS paid, 
+                MAX(c.trans_date :: date) AS trans_date 
+            FROM gl_ar_ap_jo a 
+                JOIN gl_transdetail b ON a.gajid = b.reff_id 
+                    AND b.gttid_sub_type IS NULL 
+                JOIN gl_trans c ON b.gltid = c.gltid 
+                    AND c.gttid = 21 
+                LEFT JOIN (
+                    SELECT ref_id, MAX(create_time) AS last_time 
+                    FROM approval_log          
+                    GROUP BY ref_id
+                ) almax ON almax.ref_id = c.gltid 
+                LEFT JOIN approval_log al ON al.ref_id = almax.ref_id 
+                                            AND al.create_time = almax.last_time               
+            GROUP BY c.gltid, a.bpid, al.alstatus, c.is_posted
+        ) apr ON a.bpid = apr.bpid
+ WHERE a.bpid IS NOT NULL AND a.doctor_id IS NOT NULL
               --AND (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE a.cost_dr <> 0 END)
 							AND (a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
               AND DATE(h.bill_date) BETWEEN '$start' AND '$end'
               AND COALESCE(a.doctor_id, c.doctor_id) = $doctor_id
-              $addsql
+	      $addsql
+	      $addnewwhere
             GROUP BY 
-	      a.regpid,
-	      h.is_final,
-	      h.is_closed,
+              a.regpid,
               a.bpid,
               h.bill_no,
               h.bill_date,
@@ -1063,9 +1106,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               z.amount_paid,
               (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE FALSE END),
               --inacbg,
-	      z.amsid,
-	      c.current_dept_nr, 
-	      $newgroup_by 
+              z.amsid,
               hari_rawat,
               (CASE WHEN c.is_inpatient = 't' THEN l.class_name ELSE '-' END),
               (CASE WHEN c.is_inpatient = 't' AND l.urutan < 6 THEN TRUE ELSE FALSE END)
@@ -1074,11 +1115,11 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
             ORDER BY h.bill_date) as a
 						LEFT JOIN regpatient_insurance n ON a.regpid = n.regpid AND a.ifirm_id <> n.ifirm_id
 						LEFT JOIN insurance_firm o ON n.ifirm_id = o.ifirm_id
-						GROUP BY a.current_dept_nr, a.regpid, a.bpid, a.bill_no, a.bill_date, a.potongan, a.cost_dr, a.subtot, a.nama, a.pid,
-							a.msk, a.is_final, a.is_closed, a.krl, a.doctor_id_bpr, a.doc_name, a.ifirm_id, a.ifirm_name, a.is_inpatient,
+						GROUP BY a.regpid, a.bpid, a.bill_no, a.bill_date, a.potongan, a.cost_dr, a.subtot, a.nama, a.pid,
+							a.msk, a.krl, a.doctor_id_bpr, a.doc_name, a.ifirm_id, a.ifirm_name, a.is_inpatient,
 							a.amount, a.amount_paid, a.is_bpjs, a.amsid, a.hari_rawat, a.nama_kelas_perawatan, a.top_up,
 							a.nama_kelas_tanggungan, a.cardiologist, a.visite, a.operator, a.anastesi, a.anak, a.cost_dr_rad,
-							a.is_diakui, a.apdate, a.apdate_due, a.is_verif,a.ada_catatan
+							a.is_diakui, a.apdate, a.apdate_due, a.is_verif,a.ada_catatan, a.alstatus, a.is_posted
 						";
 
 
@@ -1121,40 +1162,18 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 
       if ($rs->fields['bpid'] != "") {
         // nirwan okt 08 ubah hanya pembayaran diluar asuransi = 3 dan perusahaan = 4
-        $sql = "SELECT SUM(CASE WHEN COALESCE(a.pembulatan_akhir,0) > 0 THEN a.amount - COALESCE(a.pembulatan_akhir,0) WHEN COALESCE(a.pembulatan_akhir,0) < 0 THEN a.amount + (COALESCE(a.pembulatan_akhir,0) * -1) ELSE a.amount END) FROM bill_patient_payment a WHERE a.pay_type NOT IN(3,10) AND a.bpid = ".$rs->fields['bpid'];
+        $sql = "SELECT SUM(CASE WHEN COALESCE(a.pembulatan_akhir,0) > 0 THEN a.amount - COALESCE(a.pembulatan_akhir,0) WHEN COALESCE(a.pembulatan_akhir,0) < 0 THEN a.amount + (COALESCE(a.pembulatan_akhir,0) * -1) ELSE a.amount END) FROM bill_patient_payment a WHERE a.pay_type <> 3 AND a.bpid = ".$rs->fields['bpid'];
         $payment = $base->dbGetOne($sql);
 
         // nirwan okt 2008 ditambah dengan pembayaran dari AR
         //$sql = "SELECT SUM(dp_reversed) FROM gl_ar_ap_jo WHERE bpid = ".$rs->fields['bpid'];
         //$payment = $payment + $base->dbGetOne($sql);
 
-        $sql = "
-					SELECT SUM(COALESCE(x.paid,0)) as paid, MAX(x.trans_date) as trans_date FROM(
-					SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
+        $sql = "SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
 				FROM gl_ar_ap_jo a
 					JOIN gl_transdetail b ON a.gajid = b.reff_id AND b.gttid_sub_type IS NULL --AND a.gaaid = b.subid
 					JOIN gl_trans c ON b.gltid = c.gltid AND c.gttid = 21
-				WHERE a.bpid = ".$rs->fields['bpid']."
-					
-					UNION ALL
-
-				SELECT SUM(a.credit-a.debet )as paid , MAX(b.trans_date::date) as trans_date
-				FROM gl_transdetail a
-				JOIN gl_trans b ON (a.gltid = b.gltid AND b.gttid = 61)
-				JOIN bill_patient_payment c ON (a.reff_id = c.bpayid)
-				WHERE b.gttid = 61 AND a.reff_id IS NOT NULL AND c.pay_type = 10
-				AND c.bpid = ".$rs->fields['bpid']."
-	
-					UNION ALL
-
-				SELECT a.settled_amount,DATE(a.date_settled) as tran_date
-				FROM laporan_piutang_dokter a 
-				JOIN bill_patient_payment b ON (a.bpayid = b.bpayid)
-				JOIN bill_patient c ON (b.bpid = c.bpid)
-				WHERE c.bpid = ".$rs->fields['bpid']." AND a.is_cancel IS NOT TRUE
-
-				)x
-				";
+				WHERE a.bpid = ".$rs->fields['bpid'];
     		$rs_ar = $base->dbquery($sql);
     		$payment_ar = $rs_ar->fields['paid'];
     		$payment_date = $rs_ar->fields['trans_date'] == '' ? '' : $dp->iddate2isodate($rs_ar->fields['trans_date']);
@@ -1291,10 +1310,6 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
       	$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
 				// $penjamin_tambahan = "";
 			}
-
-      	if($rs->fields['current_dept_nr'] != 27 && $paypas == 'lunas' && $percent == 0 && $payment == 0 && $rs->fields['is_final'] == 't' && $rs->fields['is_closed'] == 't'){
-		$percent = 100;
-	}
 //			$percent = round((100 * ($payment/$subtot)), 2);
       $tot += @floatval($subtot);
       $tot2 += @floatval($payment);
@@ -1314,8 +1329,19 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
       if($rs->fields['is_verif']=='t'){
       	$img_verif = "<img src='images/verif.png' alt='".$base->getLang('Sudah Diverifikasi')."' title='".$base->getLang('Sudah Diverifikasi')."'/>";
       }
+	//echo $rs->fields['is_posted'];exit;
+      // approve
+      if($rs->fields['alstatus'] == 0 && $rs->fields['is_posted'] == 1){
+	      $text_approve = '';
+      
+      } elseif ($rs->fields['alstatus'] == 1 && $rs->fields['is_posted'] == 1) {
+	      $text_approve = 'TEs';
+      } else{
+	      $text_approve = 'Belum diapprove';	      
+      }
 
       $tpl->assignDynamic('row', array(
+	      'VTEXT_APPROVE' => $text_approve,
         'OUTSTANDINGFEE'  => $osfee,
         'VNO'             => $no,
         'D'               => $tgls['d'],

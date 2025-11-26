@@ -3167,22 +3167,33 @@ $ok  = $base->dbQuery($sql);
   }
   
   function sub_list_payment_ar($base){
-  	 if($this->S['userdata']->pid==1)$base->db->debug=true;
-    $startdate 		 = $this->get_var('startdate',date('d-m-Y'));
+//if($this->S['userdata']->pid==1)$base->db->debug=true;
+  $startdate 		 = $this->get_var('startdate',date('d-m-Y'));
 	$enddate		 = $this->get_var('enddate',date('d-m-Y'));
 	$ifirm_id        = $this->get_var('ifirm_id');
 	$trans			 = trim($this->get_var('trans'));
-    $show			 = $this->get_var('show');
-    $is_rekap		 = $this->get_var('is_rekap','f');
-    $is_excel		 = $this->get_var('is_excel','f');
+  $show			 = $this->get_var('show');
+  $is_rekap		 = $this->get_var('is_rekap','f');
+  $is_excel		 = $this->get_var('is_excel','f');
 	$ifirm_id = $this->get_var('ifirm_id');
-    $dp = new dateparse();
+  $approval_filter = $this->get_var('approval_filter', '', 'txt');
+  $status_doc = $this->get_var('status_doc','final');
+ $from = $this->get_var('from'); 
+
+  $dp = new dateparse();
 	if ($is_excel == 't') 
 	{
-		header('content-type: application/vnd.ms-excel');
-		header('Content-Disposition: attachment; filename=list_payment_ar_excel.'.xls);
-		$tpl=$base->_get_tpl('list_payment_ar_excel.html');
-		
+		if($is_rekap == 'f'){
+			$this->no_format_money = true;
+			header('content-type: application/vnd.ms-excel');
+                        header('Content-Disposition: attachment; filename=list_payment_ar_excel.'.xls);
+                        $tpl=$base->_get_tpl('list_payment_ar_detail_excel.html');	      		
+		}else{
+			$this->no_format_money = true;
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=list_payment_ar_excel.'.xls);
+			$tpl=$base->_get_tpl('list_payment_ar_excel.html');
+		}
 		$filename = $base->kcfg['basedir']."/images/style.css";
 		$fd 			= fopen ($filename, "r");
 		$css 			= fread ($fd, filesize ($filename));
@@ -3195,30 +3206,397 @@ $ok  = $base->dbQuery($sql);
     
     $tpl->defineDynamicBlock(array('row'));    
 	
-	if ($trans !=""){ $addtrans	= "AND g.glcode = '$trans' ";}
+    if($trans != ""){
+      if($status_doc == 'final' || $status_doc == 'all'){
+        $addtrans	= "AND (g.glcode = '$trans' OR d.invoice_num = '$trans')";
+      }else{
+        $addtrans	= "AND g.glcode = '$trans' ";
+      }
+    }
+
 	if($ifirm_id!=''){ $addifirm = " AND aa.reff_id = $ifirm_id "; }
 	$tmptgl = explode("-",$startdate);
 	$tglawal = $tmptgl[2].'-'.$tmptgl[1].'-'.$tmptgl[0];
 	$tmptgl = explode("-",$enddate);
 	$tglakhir = $tmptgl[2].'-'.$tmptgl[1].'-'.$tmptgl[0];
+
+  $add_approval = "";
+  if (in_array($is_rekap, ['f', 'dt']) && $approval_filter != '') {
+      if ($approval_filter == 'approved') {
+          $add_approval = " AND al.alstatus = 1 ";
+      } elseif ($approval_filter == 'onproses') {
+          $add_approval = " AND al.alstatus IS NULL AND aa.is_posted = 'f' ";
+      } elseif ($approval_filter == 'tidakada') {
+          $add_approval = " AND al.alstatus IS NULL AND aa.is_posted = 't' ";
+      }
+  }
+
 	
     if($show=='t'){
-    	$sql	= "SELECT aa.gltid, aa.trans_date, aa.amount, aa.glcode, aa.reff_id, f.ifirm_name, 
-                          get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&".MYSID."') as mystat  
+    	/*$sql	= "SELECT aa.gltid, aa.trans_date, aa.amount, aa.glcode, aa.reff_id, f.ifirm_name, 
+                          get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&".MYSID."') as mystat
+                          ,aa.is_posted, split_part(aa.detailnote, '|', 2) AS detailnote
+                         ,al.aldate,al.alnote,al.alstatus,p.name_real, al.create_time as al_create_time
     				FROM (
                         SELECT g.gltid, DATE(g.trans_date) as trans_date, SUM(h.debet) as amount, g.glcode, 
                         	(CASE WHEN g.reff_id = 0 THEN 
                             	(SELECT x.other_id FROM gl_transdetail x WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1) 
-                             ELSE g.reff_id END) as reff_id       
+                             ELSE g.reff_id END) as reff_id, h.is_posted, h.detailnote       
                         FROM v_gl_trans g 
                         INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3) 
                         WHERE g.gttid = 21 $addtrans 
                           AND DATE(g.trans_date) BETWEEN DATE('$tglawal') AND DATE('$tglakhir') 
-                        GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id 
+                        GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id, h.is_posted, h.detailnote
                         ORDER BY DATE(g.trans_date) DESC
                     ) aa 
                     INNER JOIN insurance_firm f ON aa.reff_id = f.ifirm_id 
-                    WHERE 1=1 $addifirm "; 
+                   LEFT  JOIN approval_log al ON al.ref_id = aa.gltid AND al.altype = 25
+                    LEFT JOIN person p ON al.alby = p.pid
+                    WHERE 1=1 $addifirm $add_approval"; */
+        if ($status_doc == 'draft') {
+		// QUERY DRAFT
+		if($trans != ''){
+			$sqldraft = "AND f.invoice_num = '$trans'"; 
+		}
+		$sql = "
+SELECT 
+    f.gaaid as gltid,
+    DATE(f.mydate) as trans_date,
+    f.myamount as amount,
+    f.invoice_num as glcode,
+    f.coid as reff_id,
+    MAX(g.ifirm_name) as ifirm_name,
+    'Draft'::text as mystat,
+    false as is_posted,
+    NULL as detailnote,
+    NULL::date as aldate,
+    NULL as alnote,
+    NULL as alstatus,
+    NULL as name_real,
+    NULL::timestamp as al_create_time,
+    MAX(hh.coaid_disc) as coaid_disc,
+    MAX(hh.discount) as discount,
+    MAX(f.myamount * hh.discount / 100) AS nilai_diskon,
+    MAX(f.myamount - (f.myamount * hh.discount / 100)) AS harga_setelah_diskon,
+    MAX(glc.coacode) as coacode,
+    MAX(glc.coaname) as coaname,
+    MAX(get_name(f.create_id)) AS dibekukan_oleh,
+    NULL AS finalisasi_oleh,
+    MAX(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0)) AS total_bill,
+    'draft' AS mystat2,
+    MAX(hh.keterangan_ar) as keterangan_ar,
+    f.invoice_num
+FROM bill_patient a
+JOIN regpatient c ON a.regpid = c.regpid
+JOIN person b ON b.pid = c.pid
+JOIN gl_ap_ar f ON f.gaaid = f.gaaid
+LEFT JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid AND e.bpid = a.bpid
+JOIN insurance_firm g ON g.ifirm_id = f.coid
+LEFT JOIN gl_coa glc ON f.coaid = glc.coaid
+LEFT JOIN (
+    SELECT DISTINCT ON (gaaid)
+        gaapdid, gaaid, coaid_disc, discount, keterangan_ar
+    FROM gl_ap_ar_payment_draft
+    ORDER BY gaaid, gaapdid DESC
+) hh ON f.gaaid = hh.gaaid 
+ WHERE (DATE(f.mydate) BETWEEN DATE('$tglawal') AND DATE('$tglakhir')) $sqldraft 
+           ".($ifirm_id!=''?" AND f.coid=$ifirm_id ":"")."
+    AND (e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0)) != 0
+GROUP BY 
+    f.gaaid, f.mydate, f.myamount, f.invoice_num, f.coid
+
+		";
+          $sql_backup = "
+            SELECT DISTINCT f.gaaid as gltid,
+                DATE(f.mydate) as trans_date,
+                f.myamount as amount,
+                f.invoice_num as glcode,
+                f.coid as reff_id,
+                g.ifirm_name,
+                'Draft'::text as mystat,
+                'f'::boolean as is_posted,
+                NULL as detailnote,
+                NULL::date as aldate,
+                NULL as alnote,
+                NULL as alstatus,
+                NULL as name_real,
+		NULL::timestamp as al_create_time,
+                  hh.coaid_disc,
+		  hh.discount,
+                  (f.myamount * hh.discount / 100) AS nilai_diskon,
+		  (f.myamount - (f.myamount * hh.discount / 100)) AS harga_setelah_diskon,
+		  glc.coacode, glc.coaname,
+		  get_name(f.create_id) AS dibekukan_oleh,
+		  null AS finalisasi_oleh,
+		 (e.invoice_value - e.diskon_amount -COALESCE(e.dp_reversed,0)) AS total_bill,
+		 'draft' AS mystat2,
+		 hh.keterangan_ar,
+		 f.invoice_num
+            FROM bill_patient a
+            JOIN regpatient c ON a.regpid=c.regpid
+            JOIN person b ON b.pid=c.pid
+            JOIN gl_ap_ar f ON f.gaaid=f.gaaid
+            LEFT JOIN gl_ar_ap_jo e ON e.gaaid=f.gaaid AND e.bpid=a.bpid
+	    JOIN insurance_firm g ON g.ifirm_id=f.coid
+	    LEFT JOIN gl_coa glc ON f.coaid = glc.coaid
+	    LEFT JOIN (
+		  SELECT DISTINCT ON (gaaid)
+                      gaapdid,
+                      gaaid,
+                      coaid_disc,
+		      discount,
+			keterangan_ar
+                  FROM gl_ap_ar_payment_draft
+                  ORDER BY gaaid, gaapdid DESC
+	      ) hh ON f.gaaid = hh.gaaid
+            WHERE (DATE(f.mydate) BETWEEN DATE('$tglawal') AND DATE('$tglakhir')) $sqldraft 
+           ".($ifirm_id!=''?" AND f.coid=$ifirm_id ":"")."
+	     AND (e.invoice_value - e.diskon_amount -COALESCE(e.dp_reversed,0)) != 0
+          ";
+        } elseif ($status_doc == 'all') {
+          // QUERY (FINAL + DRAFT)
+          $sql = "
+            SELECT * FROM (
+              -- DRAFT
+              SELECT f.gaaid as gltid,
+                  DATE(f.mydate) as trans_date,
+                  f.myamount as amount,
+                  f.invoice_num as glcode,
+                  f.coid as reff_id,
+                  g.ifirm_name,
+                  'Draft'::text as mystat,
+                  'f'::boolean as is_posted,
+                  NULL as detailnote,
+                  NULL::date as aldate,
+                  NULL as alnote,
+                  NULL as alstatus,
+                  NULL as name_real,
+		  NULL::timestamp as al_create_time,
+                  hh.coaid_disc,
+		  hh.discount,
+                  (f.myamount * hh.discount / 100) AS nilai_diskon,
+		  (f.myamount - (f.myamount * hh.discount / 100)) AS harga_setelah_diskon,
+		  glc.coacode, glc.coaname,
+		  get_name(f.create_id) AS dibekukan_oleh,
+		  null AS finalisasi_oleh,
+cek.count_final,
+		f.invoice_num,
+		'draft' AS mystat2,
+		hh.keterangan_ar
+              FROM bill_patient a
+              JOIN regpatient c ON a.regpid=c.regpid
+              JOIN person b ON b.pid=c.pid
+              JOIN gl_ap_ar f ON f.gaaid=f.gaaid
+              JOIN gl_ar_ap_jo e ON e.gaaid=f.gaaid AND e.bpid=a.bpid
+              JOIN insurance_firm g ON g.ifirm_id=f.coid
+	      LEFT JOIN gl_coa glc ON f.coaid = glc.coaid
+	      LEFT JOIN (
+                  SELECT DISTINCT ON (gaaid)
+                      gaapdid,
+                      gaaid,
+                      coaid_disc,
+		      discount,
+			keterangan_ar
+                  FROM gl_ap_ar_payment_draft
+                  ORDER BY gaaid, gaapdid DESC
+              ) hh ON f.gaaid = hh.gaaid
+          LEFT JOIN (
+          	SELECT a.reff_id, COUNT(*) AS count_final FROM gl_trans a GROUP BY a.reff_id
+          ) cek ON f.coid = cek.reff_id	      
+	      WHERE DATE(f.mydate) BETWEEN DATE('$tglawal') AND DATE('$tglakhir') 
+	      " . ($trans != '' ? " AND f.invoice_num = '$trans'" : "") . "
+	      " . ($ifirm_id != '' ? " AND f.coid = $ifirm_id" : "") . "
+	      AND (e.invoice_value - e.diskon_amount -COALESCE(e.dp_reversed,0)) != 0
+	      GROUP BY hh.keterangan_ar, f.invoice_num, f.myamount, f.gaaid, f.coid, g.ifirm_name, hh.coaid_disc, hh.discount, glc.coacode, glc.coaname, cek.count_final
+
+              UNION ALL
+
+              -- FINAL
+              SELECT aa.gltid, aa.trans_date, (aa.amount + COALESCE(aa.debet, 0)) AS amount, aa.glcode, aa.reff_id, f.ifirm_name,
+                  'Final'::text as mystat,
+                  aa.is_posted, aa.detailnote,
+		  al.aldate, al.alnote, al.alstatus, p.name_real, al.create_time as al_create_time, 
+                  NULL AS coaid_disc,
+		  NULL AS discount,
+                  aa.debet AS nilai_diskon,
+		  NULL AS harga_setelah_diskon,
+		  aa.coaname,
+		  aa.coacode,
+                  get_name(aa.dibekukan_oleh) AS dibekukan_oleh,
+		  get_name(al.create_id) AS finalisasi_oleh,
+		  null as count_final,
+		  aa.invoice_num,
+		  'final' AS mystat2,
+		  NULL AS keterangan_ar
+		FROM (
+                SELECT g.gltid, DATE(g.trans_date) as trans_date, SUM(h.debet) as amount, g.glcode, 
+                    (CASE WHEN g.reff_id = 0 THEN 
+                      (SELECT x.other_id FROM gl_transdetail x WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1) 
+		    ELSE g.reff_id END) as reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname, 
+		    g.create_id AS dibekukan_oleh, dis.debet AS debet, d.invoice_num
+                FROM v_gl_trans g 
+		INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3) 
+		INNER JOIN gl_transdetail b ON g.gltid=b.gltid
+		LEFT JOIN (
+        		SELECT
+          			DISTINCT ON (ds.gltid) ds.gltid, ds.debet
+        		FROM gl_transdetail ds WHERE ds.credit = 0
+          			AND ds.dccid IS NOT NULL
+          			AND ds.gttid_type = 2
+        		ORDER BY ds.gltid, ds.reff_id DESC
+      		) dis ON dis.gltid = g.gltid
+		LEFT JOIN gl_coa glc ON h.coaid = glc.coaid
+      LEFT JOIN (
+        SELECT 
+          a.gajid, 
+          c.ifirm_name, 
+          b.coid, 
+          c.ftid, 
+          b.invoice_num, 
+          (
+            CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END
+          ) AS nama_pasien, 
+          (d.bill_type || ' ' || d.bill_no) AS no_bill, 
+          d.bill_date, 
+          b.gaaid 
+        FROM 
+          gl_ar_ap_jo a 
+          INNER JOIN gl_ap_ar b ON a.gaaid = b.gaaid 
+          INNER JOIN insurance_firm c ON b.coid = c.ifirm_id 
+          INNER JOIN bill_patient d ON a.bpid = d.bpid 
+          INNER JOIN regpatient e ON d.regpid = e.regpid 
+          INNER JOIN person f ON f.pid = e.pid 
+        WHERE 
+          b.mytype = 101 
+          AND a.dp_reversed <> 0
+      ) d ON d.gajid = b.reff_id AND d.gaaid = b.subid
+		WHERE g.gttid = 21 $addtrans 
+                  AND DATE(g.trans_date) BETWEEN DATE('$tglawal') AND DATE('$tglakhir') 
+                GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname, g.create_id, dis.debet, d.invoice_num
+              ) aa 
+	      INNER JOIN insurance_firm f ON aa.reff_id = f.ifirm_id
+/* STEP 1 — Ambil create_time terbaru */
+LEFT JOIN (
+    SELECT ref_id, MAX(create_time) AS last_time
+    FROM approval_log
+    WHERE altype = 25
+    GROUP BY ref_id
+) almax ON almax.ref_id = aa.gltid
+
+/* STEP 2 — Ambil row actual */
+LEFT JOIN approval_log al
+       ON al.ref_id = almax.ref_id
+      AND al.create_time = almax.last_time
+              LEFT JOIN person p ON al.alby = p.pid
+              WHERE 1=1 AND aa.invoice_num IS NOT NULL $addifirm $add_approval
+	    ) z
+WHERE NOT (
+    z.mystat = 'Draft'
+    AND EXISTS (
+        SELECT 1
+        FROM (
+            -- ambil semua data final yang sudah ada di subquery atas
+            SELECT DISTINCT aa.reff_id
+	    FROM (
+                SELECT a.reff_id, COUNT(*) AS count_final
+                FROM gl_trans a
+                INNER JOIN gl_transdetail b ON a.gttid = b.gttid
+                WHERE b.gttid_type = 1
+                GROUP BY a.reff_id
+            ) aa
+        ) ffinal
+        WHERE ffinal.reff_id = z.reff_id
+    )
+)
+            ORDER BY z.trans_date DESC
+          ";
+        } else {
+          // QUERY FINAL (DEFAULT)
+          $sql = "
+            SELECT aa.gltid, aa.trans_date,  (aa.amount + COALESCE(aa.debet, 0)) AS amount, aa.glcode, aa.reff_id, f.ifirm_name, 
+                get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&".MYSID."') as mystat,
+                aa.is_posted, detailnote,
+		al.aldate,al.alnote,al.alstatus,p.name_real, al.create_time as al_create_time,
+                NULL AS coaid_disc,
+                NULL AS discount,
+                aa.debet AS nilai_diskon,
+                NULL AS harga_setelah_diskon,
+                aa.coaname,
+                aa.coacode,
+                get_name(aa.dibekukan_oleh) AS dibekukan_oleh,
+		get_name(al.create_id) AS finalisasi_oleh,
+		aa.invoice_num,
+		'final' AS mystat2,
+		NULL AS keterangan_ar,
+		COALESCE(al.alstatus,0) AS alstatus
+            FROM (
+              SELECT g.gltid, DATE(g.trans_date) as trans_date, SUM(h.debet) as amount, g.glcode, 
+                  (CASE WHEN g.reff_id = 0 THEN 
+                    (SELECT x.other_id FROM gl_transdetail x WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1) 
+                  ELSE g.reff_id END) as reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname,
+                    g.create_id AS dibekukan_oleh, dis.debet AS debet, d.invoice_num
+              FROM v_gl_trans g 
+	      INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3)
+	      INNER JOIN gl_transdetail b ON g.gltid=b.gltid
+		LEFT JOIN (                       
+			SELECT DISTINCT ON (ds.gltid) ds.gltid, ds.debet
+                        FROM gl_transdetail ds WHERE ds.credit = 0
+                                AND ds.dccid IS NOT NULL
+                                AND ds.gttid_type = 2
+                        ORDER BY ds.gltid, ds.reff_id DESC
+                ) dis ON dis.gltid = g.gltid
+	      LEFT JOIN gl_coa glc ON h.coaid = glc.coaid
+      LEFT JOIN (
+        SELECT
+          a.gajid,
+          c.ifirm_name,
+          b.coid,
+          c.ftid,
+          b.invoice_num,
+          (
+            CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END
+          ) AS nama_pasien,
+          (d.bill_type || ' ' || d.bill_no) AS no_bill,
+          d.bill_date,
+          b.gaaid
+        FROM
+          gl_ar_ap_jo a
+          INNER JOIN gl_ap_ar b ON a.gaaid = b.gaaid
+          INNER JOIN insurance_firm c ON b.coid = c.ifirm_id
+          INNER JOIN bill_patient d ON a.bpid = d.bpid
+          INNER JOIN regpatient e ON d.regpid = e.regpid
+          INNER JOIN person f ON f.pid = e.pid
+        WHERE
+          b.mytype = 101
+          AND a.dp_reversed <> 0
+      ) d ON d.gajid = b.reff_id
+      AND d.gaaid = b.subid
+              WHERE g.gttid = 21 $addtrans 
+                AND DATE(g.trans_date) BETWEEN DATE('$tglawal') AND DATE('$tglakhir') 
+              GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname, g.create_id, dis.debet, d.invoice_num
+            ) aa 
+            INNER JOIN insurance_firm f ON aa.reff_id = f.ifirm_id 
+/* STEP 1 — Ambil create_time terbaru */
+LEFT JOIN (
+    SELECT ref_id, MAX(create_time) AS last_time
+    FROM approval_log
+    WHERE altype = 25 
+    GROUP BY ref_id
+) almax ON almax.ref_id = aa.gltid
+
+/* STEP 2 — Ambil row actual */
+LEFT JOIN approval_log al
+       ON al.ref_id = almax.ref_id
+      AND al.create_time = almax.last_time
+  LEFT JOIN (
+  	SELECT a.ref_id, count(*) AS reject  FROM approval_log a
+    WHERE a.alstatus = 0
+    GROUP BY a.ref_id
+  )rj ON aa.gltid = rj.ref_id
+	    LEFT JOIN person p ON al.alby = p.pid
+            WHERE 1=1 AND aa.invoice_num IS NOT NULL $addifirm $add_approval
+          ";
+        }
 
                    #echo "<pre>".$sql."<br/><br/><br/><br/><br/><br/></pre>";
     	
@@ -3268,57 +3646,203 @@ $ok  = $base->dbQuery($sql);
     
     	if ($rs->recordCount()<1)
     	{
-    	  $tpl->assign('row','<tr><td colspan="11" align="center">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
+    	  $tpl->assign('row','<tr><td colspan="14" align="center">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
     	}
     
     	$no=1*$arr['row']*$base->kcfg['maxnum'];
 
+	//var_dump($from);
         while (!$rs->EOF)
         {
-    		// detail
-    		$detail = '';
-    		if($is_rekap=='dt')
-    		{
-    			$sqldetail = "SELECT a.detailnote, (a.credit-a.debet) as amount, a.dccid, a.coaid
-    							FROM gl_transdetail a 
-    							WHERE a.reff_id IS NOT NULL AND a.gltid = ".$rs->fields['gltid']." ";
-    			$rsdetail = $base->dbquery($sqldetail);
-    			$subno = 0;
-    			while(!$rsdetail->EOF)
-    			{		
-    				$detail .= "<tr>
-    								<td></td>
-    								<td align='right'>".(++$subno).".</td>
-    								<td colspan='2'>".$rsdetail->fields['detailnote']."</td>
-    								<td align='right'>".(($is_excel == 't') ? $rsdetail->fields['amount'] : $this->format_money($base,$rsdetail->fields['amount']))."</td>
-    								<td></td>
-    
-    								</td>
-    						   </tr>";
-    				$rsdetail->movenext();
-    			}
-    		}
+//$reff_id = $rs->fields['reff_id'];
+//$mystat  = $rs->fields['mystat'];
+
+// Skip draft jika sudah ada data final untuk reff_id yang sama
+    // ==== Tambahkan ini di awal loop ====
+//    if (!isset($dataFinal[$reff_id])) {
+        //$dataFinal[$reff_id] = false;
+    //}
+    //if ($mystat === 'Final') {
+        //$dataFinal[$reff_id] = true;
+    //}
+
+
+
+          $is_posted = $rs->fields['is_posted'];
+          $gaaid = $rs->fields['gltid']; 
+          $mystat_check =  strtolower($rs->fields['mystat2']);
+          if ($gaaid != '') {
+            $approval_status = $base->dbGetOne("SELECT al.alstatus
+FROM approval_log al
+JOIN (
+    SELECT ref_id, MAX(alid) AS last_id
+    FROM approval_log
+    WHERE altype = 25
+    GROUP BY ref_id
+) x ON x.last_id = al.alid
+WHERE al.ref_id =".$gaaid);
+            $approval_needed = ($approval_status === null); // true jika belum pernah di-approve
+            if ($approval_status === null && $is_posted == 't'){
+                $approval_text = '<span style="color:green;">Tidak Ada Selisih</span>';
+                $approval_link = '';
+            } else if ($approval_status === null) {
+
+              $approval_text = $approval_needed
+                  ? '<span style="color:orange;">On Progress</span>'
+                  : '<span style="color:green;">Auto Approved</span>';
+
+              // Tombol approve hanya muncul jika status final DAN on progress
+              if ($mystat_check == 'final' && $approval_needed && $is_posted == 'f') {
+                  $approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=final">[Approve]</a>';
+	      } else {
+		      $approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=draft">[Approve]</a>';
+                  //$approval_link = '';
+              }
+
+  
+            } else if ($approval_status == 1) {
+                $approval_text = '<span style="color:green;">Approved</span>';
+                $approval_link = ($is_posted === 't')
+                    ? '<a href="?mod=report_company_bill'
+                        . '&cmd=approve_ar_payment_form'
+                        . '&gaaid=' . $gaaid
+                        . '&star=final">[Detail]</a>'
+                    : '';
+
+	    } else if ($approval_status == 0) {
+		    $approval_text = '<span style="color:orange;">On Progress</span>';
+		                    $approval_link = ($is_posted === 't')
+                    ? '<a href="?mod=report_company_bill'
+                        . '&cmd=approve_ar_payment_form'
+                        . '&gaaid=' . $gaaid
+                        . '&star=final">[Detail]</a>'
+                    : '';
+	    } else {
+                $approval_text = '<span style="color:red;">Rejected</span>';
+                $approval_link = '';
+            }
+          }
+
+            
+            // detail
+            $detail = '';
+            if($is_rekap=='dt')
+            {
+              $sqldetail = "SELECT a.detailnote, (a.credit-a.debet) as amount, a.dccid, a.coaid
+                      FROM gl_transdetail a 
+                      WHERE a.reff_id IS NOT NULL AND a.gltid = ".$rs->fields['gltid']." ";
+              $rsdetail = $base->dbquery($sqldetail);
+              $subno = 0;
+              while(!$rsdetail->EOF)
+              {		
+                $detail .= "<tr>
+                        <td></td>
+                        <td align='right'>".(++$subno).".</td>
+                        <td colspan='2'>".$rsdetail->fields['detailnote']."</td>
+                        <td align='right'>".(($is_excel == 't') ? $rsdetail->fields['amount'] : $this->format_money($base,$rsdetail->fields['amount']))."</td>
+                        <td></td>
+        
+                        </td>
+                      </tr>";
+                $rsdetail->movenext();
+              }
+            }
+
+            $show_checkbox = '';
+            if (strtolower($rs->fields['mystat']) != 'draft' && $approval_status != 1) {
+                $checked_disabled = ($approval_status == 1) ? 'disabled' : '';
+                $show_checkbox = '<input type="checkbox" name="approval_checkbox[]" value="' . $rs->fields['gltid'] . '" ' . $checked_disabled . ' />';
+            }
+
+            $show_checkbox_all = '<input type="checkbox" id="check_all" onclick="toggleCheckboxes(this)">';
+	
+
+            // diskon
+            if ($from == 'manual_ar') {
+							$diskon = $base->dbGetOne("SELECT SUM(debet-credit) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and dccid is not null AND COALESCE(gttid,0) <> 65");
+	    } else {
+		    
+							//$diskon = $base->dbGetOne("SELECT SUM(debet-credit) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and dccid is not null");
+						}
+
+            if($from == 'manual_ar') $ins = $rs->fields['nama_costumer']; else $ins = $rs->fields['ifirm_name'];
+				    $bank = $rs->fields['bank'];
+
+					  $total_discount = $diskon;
+
+	    // get nominal sebelum diskon
+	    if($is_rekap != 't'){
+	    
+            $nominal_asli = $base->dbGetOne("SELECT SUM(credit) as nominal_asli from gl_transdetail where gltid = '".$rs->fields['gltid']."'");
+	    }
+
+
+	    $datetime = $rs->fields['al_create_time'];
+
+	    
+	    // Ubah dulu jadi format yang bisa dibaca strtotime (d-m-Y H:i:s)
+	    
+	    $datetime = str_replace('/', '-', $datetime);
+ 
+	    // Gunakan strtotime + date untuk format baru
+	    if($rs->fields['mystat2'] == 'draft'){
+		    $vtrans = $rs->fields['invoice_num'];
+		    $vinvoice_num = '';
+		    $vketerangan = $rs->fields['keterangan_ar'];
+	    }else if($rs->fields['mystat2'] == 'final'){
+		    $vtrans = $rs->fields['glcode'];
+		    $vinvoice_num = $rs->fields['invoice_num'];
+		    $vketerangan = $rs->fields['detailnote'];
+	    }else{
+	    	    $vtrans = '';
+		    $vinvoice_num = '';
+		    $vketerangan = '';
+	    }
+ 	   $btn_btl_approve = '';
+	    if($rs->fields['alstatus'] == 1){
+		$btn_btl_approve = '<input type="checkbox" name="btl_approval_checkbox[]" value="' . $rs->fields['gltid'] . '"/> Batal Approve';
+	   
+	   }	    
+	    //date("d M Y H:i", strtotime($datetime));
             $tpl->assignDynamic('row',array(
             'VNO'       => ++$no,
             'LABEL'	    => ($is_rekap=='dt') ? 'green' : '',
             'VPENJ'     => $rs->fields['ifirm_name'],
-            'VTRANS'    => $rs->fields['glcode'],
-            'VDATE'     => ($rs->fields['trans_date']=="")? "" : $dp->dbtstamp2stringina($rs->fields['trans_date']),
+            'VTRANS'    => $vtrans,
+            'VDATE' => ($rs->fields['trans_date'] == "") ? "" : (($is_excel == 't') ? $rs->fields['trans_date'] : date('d M Y', strtotime($rs->fields['trans_date']))),
             'VSTAT'     => $rs->fields['mystat'],
-            'VAMOUNT'   => ($is_excel == 't') ? $rs->fields['amount'] : $this->format_money($base,$rs->fields['amount']),
+            'VAMOUNT'   => ($is_excel == 't') ? $rs->fields['amount'] - $rs->fields['nilai_diskon']  : $this->format_money($base,$rs->fields['amount'] - $rs->fields['nilai_diskon']),
             'DETAIL'	=> $detail,
             'VGLTID'=> $rs->fields['gltid'],
             #'IFIRM_ID'=> $ifirm_id,
             'IFIRM_ID'=> $rs->fields['reff_id'],
             'TGL1'=> date('d-m-Y',strtotime($tglawal)),
             'TGL2'=> date('d-m-Y',strtotime($tglakhir)),
+            'VAPPROVAL_NEEDED' => $approval_needed,
+            'VAPPROVAL_STATUS' => $approval_text,
+            'VAPPROVAL_LINK' => $approval_link,
+            'VKETERANGAN' => $vketerangan,
+            'VDATE_APPROVED' => ($rs->fields['aldate'] != '') ? $dp->dbtstamp2stringina($rs->fields['aldate']) : '',
+            'VNAME_APPROVED' => $rs->fields['name_real'],
+            'VCREATE_APPROVED' => ($rs->fields['al_create_time'] != '') ?  date("d M Y H:i", strtotime($datetime)) : '',
+            'VAPPROVAL_CHECKBOX' => $show_checkbox,
+            'VDISKON' => $this->format_money($base,$rs->fields['nilai_diskon']),
+            'VNOMINAL_ASLI' => $this->format_money($base,$rs->fields['amount']),
+	    'VDIBEKUKAN_OLEH' => $rs->fields['dibekukan_oleh'],
+	    'VFINALISASI_OLEH' => $rs->fields['finalisasi_oleh'],
+	   'VCOACODE' => $rs->fields['coacode'], 
+	   'VAPPROVE_NOTE' => $rs->fields['alnote'],
+	   'VINVOICE_NUM' => $vinvoice_num,
+	   'VBTN_BTL_APPROVE' => $btn_btl_approve
+	  
             ));
             
             $tpl->parseConcatDynamic('row');
-            $rs->movenext();
+
+	    $rs->movenext();
         }
     }else{
-        $tpl->assign('row','<tr><td colspan="11" align="center">'.$base->getLang('Klik tampil !').'</td></tr>');
+        $tpl->assign('row','<tr><td colspan="14" align="center">'.$base->getLang('Klik tampil !').'</td></tr>');
         $tpl->assign('PREVNEXT','');
 	}//end 
     
@@ -3339,17 +3863,30 @@ $ok  = $base->dbQuery($sql);
 			ORDER BY ifirm_name)";
 	$res =& $base->dbQuery($sql);
 	$cbpenj = $res->getMenu2('ifirm_id', $ifirm_id, false,false, 0, 'class=textbox id="combobox"');
-	
+    $show_hide_btn_petty_ar  = $this->show_hide_petty_ar($base);
+
+    $tpl->assign('CHK_STYLE', $show_hide_btn_petty_ar  ? '<button class="btn btn-success" type="button" onclick="submitApprovalAjax()">Approve Yang dipilih</button>' : '"');
+
+    $show_btn_btl_approve = $this->show_btn_btl_approve($base);
+
+    $tpl->assign('CHK_STYLE_BTL', $show_btn_btl_approve ? '<button class="btn btn-update" type="button" onclick="submitBtlApprovalAjax(0)">Reject Approve Yang dipilih</button>' : '');
+        	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($is_excel != 't') ? $header_print : '',
+        'header_excel' => ($is_excel == 't') ? $header_excel : '',
+
+      ));
     $tpl->Assign(array(
     'TITLE' 		=> $base->getLang('DAFTAR PEMBAYARAN PIUTANG'),
     'NO'	 		=> $base->getLang('NO'),
     'AMOUNT'	 	=> $base->getLang('NOMINAL'),
     'STATUS' 		=> $base->getLang('Status'),
     'DATE' 			=> $base->getLang('TANGGAL'),
-    'PENJAMIN' 		=> $base->getLang('Penjamin'),
-    'TRANS' 		=> $base->getLang('No. Transaksi'),
-    'PERIODA'		=> $base->getLang('Periode'),
-    'TRANSVALUE'	=> $this->get_var('trans'),
+    'PENJAMIN' 		=> $base->getLang('PENJAMIN'),
+    'TRANS' 		=> $base->getLang('KODE AR'),
+    'PERIODA'		=> $base->getLang('PERIODE'),
+    'TRANSVALUE'	=> $trans,
     'Tampil'		=> $base->getLang('TAMPIL'),
     'TGLS'			=> $startdate,
     'TGLE'			=> $enddate,
@@ -3363,6 +3900,13 @@ $ok  = $base->dbQuery($sql);
     'VMODEX'        => "finance_ar_nh",
     'VCMDEX'        => "list_payment_ar",
     'SID' 			=> MYSID,
+    'SELAPPROVED' => ($approval_filter == 'approved') ? 'selected' : '',
+    'SELONPROSES' => ($approval_filter == 'onproses') ? 'selected' : '',
+    'SELTIDAKADA' => ($approval_filter == 'tidakada') ? 'selected' : '',
+    'SELFINAL' => ($status_doc == 'final') ? 'selected' : '',
+    'SELDRFT'  => ($status_doc == 'draft') ? 'selected' : '',
+    'SELALL'   => ($status_doc == 'all') ? 'selected' : '',
+    'VAPPROVAL_CHECKBOX_ALL' =>  $show_checkbox_all,
     ));
     $this->tpl = $tpl;   
   }

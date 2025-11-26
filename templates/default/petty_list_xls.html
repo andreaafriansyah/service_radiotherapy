@@ -1,0 +1,55 @@
+<h1>{header_excel}</h1>
+<h1>{TITLE} - PERIODE {TGLS} SAMPAI  {TGLE} </h1>
+<table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{NO}</th>
+                <th>{TRANS}</th>
+                <th>TGL APPROVED</th>
+                <th>{DOCNO}</th>
+                <th>{CASHBOOK}</th>
+                <th>TIPE TRANSAKSI</th>
+                <th>KETERANGAN</th>
+                <th>C.O.A</th>
+                <th>NOMINAL</th>
+                <th>{DRAFTEDBY}</th>
+                <th>{FINALBY}</th>
+                <th>{STATUS}</th>
+                <th>STATUS APPROVAL</th>
+		<th>KETERANGAN APPROVE</th>
+                <th width="100">
+                    <input type="checkbox" id="check_all" onclick="toggleCheckboxes(this)" {CHK_STYLE}>
+                    {{FUNGSI}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td><div align="center">{VNO}</div></td>
+                <td><div align="center">{VTRANS}</div></td>
+                <td><div align="center">{VCREATE_APPROVED}</div></td>
+                <!--td><div align="center">{VDOCNO}</div></td-->
+                <td>
+                <div align="center">
+                <a style="{DISPLAY}" href="#" id="view{VDET}" onclick="viewDetail('{VDET}');">{VDOCNO}</a>
+                <input type="hidden" name="status_det[]" id="status_det{VDET}" />
+                </div>
+                </td>
+                <td><div align="center">{VCASHBOOK}</div></td>
+                <td>{VTIPE_TRANSAKSI}</td>
+                <td>{VKETERANGAN}</td>
+                <td>{VCOA}</td>
+                <td>{VAMOUNT}</td>
+                <td><div align="center">{VDRAFT}</div></td>
+                <td align="center"><div align="center">{VFINAL}</div></td>
+                <td align="center">{VSTATUS}</td>
+                <td>{VAPPROVAL_STATUS}</td>
+		<td>{VAPPROVE_NOTE}</td>
+                <td align="center" nowrap="nowrap">
+                    {VCHCEKBOX_APPROVE}
+                    {VBTNDETAIL}{VBTNPRN}
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+      </table>

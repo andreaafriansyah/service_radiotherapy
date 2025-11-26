@@ -4817,6 +4817,42 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 	} /*}}}*/
 	//E: use_db_mirror
 
+	function show_hide_petty_ar($base) {
+		// Ambil data dari configs_rs
+		$akses_dicari_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_btn_petty_ar'");
+
+		// Convert "1,2,3" jadi array ['1','2','3']
+		$akses_dicari = array_map('trim', explode(',', $akses_dicari_raw));
+
+		// get pid dari session user
+		$pid = $this->S['userdata']->pid;
+
+		// Cek apakah pid valid dan termasuk dalam daftar akses
+		if (!empty($pid) && in_array($pid, $akses_dicari)) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	function show_btn_btl_approve($base){
+                // Ambil data dari configs_rs
+                $akses_dicari_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_btl_approve_pc'");
+
+                // Convert "1,2,3" jadi array ['1','2','3']
+                $akses_dicari = array_map('trim', explode(',', $akses_dicari_raw));
+
+                // get pid dari session user
+                $pid = $this->S['userdata']->pid;
+
+                // Cek apakah pid valid dan termasuk dalam daftar akses
+                if (!empty($pid) && in_array($pid, $akses_dicari)) {
+                        return true;
+                } else {
+                        return false;
+                }
+	}
+
         // dibuat global supaya tidak buat berurang kali by hilman
         function temp_kop_surat($base){
                 $rs_logo = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'report_image'");
