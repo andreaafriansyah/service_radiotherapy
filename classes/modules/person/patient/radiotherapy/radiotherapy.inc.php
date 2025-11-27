@@ -864,7 +864,7 @@ class Radiotherapy extends Patient
 
 	function sub_act_admit_radiologi($base)/*{{{*/
 	{
-		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+		// if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$rsid_arr = $this->get_var('rsid');
 		$tstamp = mktime(date('H'), date('i'), date('s'), $this->get_var('mm'), $this->get_var('dd'), $this->get_var('yy'));
@@ -1230,12 +1230,12 @@ class Radiotherapy extends Patient
 				$tarif = $rs_tarif->fields['tarif'];
 												
 		 		$cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $value");
-          			if($cek_order != ''){
-                        		die('<script language="javascript">
-						alert("Paket yang sama sudah ada untuk registrasi ini.");
-						window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
-				
-          			}
+				if($cek_order != ''){
+							die('<script language="javascript">
+					alert("Paket yang sama sudah ada untuk registrasi ini.");
+					window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
+			
+				}
 
 				if($is_paket_kunjungan=='t')
 				{
@@ -1460,6 +1460,14 @@ class Radiotherapy extends Patient
 				$sql_i = $base->db->getInsertSql($rs, $rec_p);
 				$ok  = $base->dbQuery($sql_i);
 			}
+		}
+
+		loadclass('modules.radiotherapy');
+		$hl7_send = new radiotherapy($base,'_dummy');
+		if (in_array($this->P['ifirm_id'], $arr_ifirm_bpjs)) {	
+			$hl7_send->_send_adt($base, $regpid);
+		}else if(!in_array($this->P['ifirm_id'], $arr_ifirm_bpjs) && $cek_order == '') {
+			$hl7_send->_send_adt($base, $regpid);
 		}
 
 		if ($base->db->debug) {

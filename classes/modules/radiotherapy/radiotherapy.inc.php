@@ -12670,13 +12670,32 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		die("<script language='javascript'>window.opener.location.reload();window.close();</script>");
 	} /*}}}*/
 
+	function _send_adt($base, $regpid){
+		$rs_px = $base->dbQuery("SELECT a.pid, b.name_real as nama_pasien, b.addr_str1, b.kecamatan, b.kelurahan, b.kabupaten, b.addr_province, b.contact_zip,
+								to_char(b.date_birth, 'YYYYMMDD') AS birth_date, c.pid as pid_dokter, c.name_real as nama_dokter, b.mobile_nr1,
+								UPPER(b.sex) as sex, b.status
+								FROM regpatient a
+								JOIN person b ON a.pid = b.pid
+								JOIN person c ON a.doctor_id = c.doctor_id WHERE regpid = $regpid");
+		// Timestamp sekarang (untuk MSH dan nama file)
+		$timestamp = date("YmdHis");
+
+		// Isi HL7 message
+	 	$hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|$timestamp||ADT^A04|MSG00004|D|2.5\r";
+		$hl7_message .= "EVN|A04|$timestamp\r";
+		$hl7_message .= "PID|MR-MOS1240||".$rs_px->fields['pid']."^^^HOSPITAL^MR||".$rs_px->fields['nama_pasien']."||".$rs_px->fields['birth_date']."|".$rs_px->fields['sex']."|||".$rs_px->fields['addr_str1']."^^".$rs_px->fields['kabupaten']."^".$rs_px->fields['addr_province']."^".$rs_px->fields['contact_zip']."^ID||".$rs_px->fields['mobile_nr1']."|||".$rs_px->fields['status']."||ABC-8768768|876587687678\r";
+		$hl7_message .= "PV1|1|I|||||".$rs_px->fields['pid_dokter']."^".$rs_px->fields['nama_dokter']."|||MED||||||||||||||||||||||||||||||||";
+	
+		$send_hl7 = $this->_sendHL7("10.4.32.98", 3006, $hl7_message);
+	}
+
 	function sub_test_hl7($base){
 		// Timestamp sekarang (untuk MSH dan nama file)
 		$timestamp = date("YmdHis");
 
 		$folderPath = "radiotherapy_hl7";
 
-	// Pastikan folder ada
+		// Pastikan folder ada
 	  	if (!file_exists($folderPath)) {
    	 		mkdir($folderPath, 0777, true); // Buat folder jika belum ada (recursive)
 		}
@@ -12692,7 +12711,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 	
 		echo "<pre>" . $hl7_message . "</pre>";
 
-		$this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message);
+		$this->_sendHL7("10.4.32.98", 3006, $hl7_message);
 
 		// Simpan ke file
 		file_put_contents($filename, $hl7_message);
@@ -12704,22 +12723,36 @@ $pid = preg_replace("/\D/","",$rm_pas);
 	}
 
 	function _sendHL7($host, $port, $hl7Message) {
-    $endpoint = "http://$host:$port/send";
-    $postdata = json_encode(['hl7' => $hl7Message]);
+		$endpoint = "http://$host:$port/send";
+		$postdata = json_encode(['hl7' => $hl7Message]);
 
-    $ch = curl_init($endpoint);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Content-Type: application/json',
-        'Content-Length: ' . strlen($postdata)
-    ]);
-    $response = curl_exec($ch);
-    curl_close($ch);
+		$ch = curl_init($endpoint);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			'Content-Type: application/json',
+			'Content-Length: ' . strlen($postdata)
+		]);
+		$response = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
 
-    echo "Sent via Express HL7 Service:<br /><pre>" . htmlspecialchars($response) . "</pre>";
-}
-	
+		$decoded = json_decode($response, true);
+		if (json_last_error() !== JSON_ERROR_NONE) {
+
+			return;
+		}
+
+		if ($httpCode === 200 && isset($decoded['status']) && $decoded['status'] === 'sent') {
+			echo "✅ HL7 berhasil dikirim ke MLLP.<br />";
+			echo "Response: <pre>" . htmlspecialchars($decoded['response']) . "</pre>";
+		} elseif (isset($decoded['error'])) {
+			echo "❌ Gagal kirim HL7: <pre>" . htmlspecialchars($decoded['error']) . "</pre>";
+		} else {
+			echo "❓ Response tidak dikenali: <pre>" . htmlspecialchars($response) . "</pre>";
+		}
+	}
+
 
 	function sub_acceptScheduling($base){
 		// Ambil data dari POST
