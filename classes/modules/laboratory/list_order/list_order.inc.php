@@ -687,7 +687,7 @@ class list_order extends laboratory
 		function sub_laboratorium_list_order_delete($base)/*{{{*/
 		{
 		
-			#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			$locid = $this->get_var('locid'); 
 			$regpid = $this->get_var('regpid');
@@ -703,12 +703,15 @@ class list_order extends laboratory
 			$mpaid = $base->dbGetOne("SELECT mpaid FROM laboratory_order_chem WHERE locid=".$locid." ");
 			if($mpaid)
 			{
-				echo "<script language='javascript'>window.alert('Gagal Hapus. Order Lab berasal dari MCU. Gunakan fitur tidak dilakukan pada modul MCU.');</script>";
-				die('<script language="javascript">
-					window.close();
-				</script>');
+				$iscancel = $base->dbGetOne("SELECT is_cancel FROM mcu_pasien_list WHERE COALESCE(is_cancel,'f')='t' AND mpaid=".$mpaid);
+				if($iscancel=='f' || $iscancel==''){
+					echo "<script language='javascript'>window.alert('Gagal Hapus. Order Lab berasal dari MCU. Gunakan fitur tidak dilakukan pada modul MCU.');</script>";
+					die('<script language="javascript">
+						window.close();
+					</script>');
+				}
 			}
-
+			
 			// HERE is start checking is this guy has a valid admin password or not
 			$pass = md5($this->get_var('pass'));
 			$sql = "SELECT login_pass FROM web_users WHERE is_admin='t' OR login_id=".$_SESSION['userdata']->login_id."";
