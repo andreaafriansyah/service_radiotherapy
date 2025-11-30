@@ -1,208 +1,203 @@
-<!-- start doctor_assign.html --> 
+<!-- start doctor_assign.html -->
 <script src="templates/v5/js/sweetalert2.all.min.js"></script>
 <script language="JavaScript">
-function persentase(num)
-{
-	obj1 = addform.doctor_tarif;
-	obj2 = addform.share_konsul;
-	res_val = (num*100)/obj1.value;
-	obj2.value = res_val.toFixed(3);
-}
-function persentase2(num)
-{
-	obj1 = addform.doctor_tarif_nite;
-	obj2 = addform.share_konsul_m;
-	res_val = (num*100)/obj1.value;
-	obj2.value = res_val.toFixed(3);
-}
+	function persentase(num) {
+		obj1 = addform.doctor_tarif;
+		obj2 = addform.share_konsul;
+		res_val = (num * 100) / obj1.value;
+		obj2.value = res_val.toFixed(3);
+	}
+	function persentase2(num) {
+		obj1 = addform.doctor_tarif_nite;
+		obj2 = addform.share_konsul_m;
+		res_val = (num * 100) / obj1.value;
+		obj2.value = res_val.toFixed(3);
+	}
 </script>
-    <script language="JavaScript">
+<script language="JavaScript">
 
-function chkform_addform(frm)
-{
-    if (!checkBlank(frm.id_tenaga)) return false;
-    if (!checkBlank(frm.name_real)) return false;
-    if (!checkBlank(frm.birth_place)) return false;
-    if (!checkBlank(frm.byear)) return false;
-    if (!checkBlank(frm.sip)) return false;
-    if (!checkBlank(frm.str)) return false;
-    if (!checkBlank(frm.expire_date)) return false;
-    if (!checkBlank(frm.expire_date_str)) return false;
- 	
-    if((document.getElementById('sex0').checked==false) && (document.getElementById('sex1').checked==false)){
-        msgFilterErr('Harap Memilih Jenis Kelamin.',document.getElementById('sex0'));
-		return false;
-    }
-    
-	if ((parseFloat(frm.share_konsul.value) > 100)||(parseFloat(frm.share_konsul.value) < 0)||(isNaN(frm.share_konsul.value))) 
-	{
-		alert("Sharing Konsultasi MAX 100% & MIN 0%");
+	function chkform_addform(frm) {
+		if (!checkBlank(frm.id_tenaga)) return false;
+		if (!checkBlank(frm.name_real)) return false;
+		if (!checkBlank(frm.birth_place)) return false;
+		if (!checkBlank(frm.byear)) return false;
+		if (!checkBlank(frm.sip)) return false;
+		if (!checkBlank(frm.str)) return false;
+		if (!checkBlank(frm.expire_date)) return false;
+		if (!checkBlank(frm.expire_date_str)) return false;
+
+		if ((document.getElementById('sex0').checked == false) && (document.getElementById('sex1').checked == false)) {
+			msgFilterErr('Harap Memilih Jenis Kelamin.', document.getElementById('sex0'));
+			return false;
+		}
+
+		if ((parseFloat(frm.share_konsul.value) > 100) || (parseFloat(frm.share_konsul.value) < 0) || (isNaN(frm.share_konsul.value))) {
+			alert("Sharing Konsultasi MAX 100% & MIN 0%");
+			return false;
+		}
+		if ((parseFloat(frm.share_visite.value) > 100) || (parseFloat(frm.share_visite.value) < 0) || (isNaN(frm.share_visite.value))) {
+			alert("Sharing Visite MAX 100% & MIN 0%");
+			return false;
+		}
 		return false;
 	}
-	if ((parseFloat(frm.share_visite.value) > 100)||(parseFloat(frm.share_visite.value) < 0)||(isNaN(frm.share_visite.value))) 
-	{
-		alert("Sharing Visite MAX 100% & MIN 0%");
-		return false;
+
+	function checkEsignCertificate() {
+		if ('{VDRIVER}' == 'peruri') {
+			var username = $('#esign_name').val();
+
+			if (!username) {
+				Swal.fire({
+					icon: 'warning',
+					title: 'Perhatian!',
+					text: 'Silakan isi Username / Email e-Sign terlebih dahulu'
+				});
+				return false;
+			}
+
+			Swal.fire({
+				title: 'Mohon tunggu...',
+				allowOutsideClick: false,
+				didOpen: () => {
+					Swal.showLoading();
+				}
+			});
+
+			$.ajax({
+				type: 'POST',
+				url: '?mod=e_sign&cmd=check_user',
+				data: {
+					esign_name: username
+				},
+				dataType: 'json',
+				success: function (response) {
+					if (response.status === 'ok') {
+						$('#esign_certified').val(true);
+						Swal.fire({
+							icon: 'success',
+							title: 'Berhasil',
+							text: 'Email atau username e-Sign terdaftar / certified'
+						});
+					} else {
+						$('#esign_certified').val(false);
+						Swal.fire({
+							icon: 'error',
+							title: 'Gagal',
+							text: 'Email atau username e-Sign tidak terdaftar / not certified'
+						});
+					}
+				},
+				error: function () {
+					Swal.fire({
+						icon: 'error',
+						title: 'Gagal',
+						text: 'Terjadi kesalahan saat memeriksa sertifikat'
+					});
+				}
+			});
+		} else if ('{VDRIVER}' == 'privy') {
+			// Show loading
+			Swal.fire({
+				title: 'Mohon Tunggu',
+				text: 'Sedang memeriksa status...',
+				allowOutsideClick: false,
+				allowEscapeKey: false,
+				showConfirmButton: false,
+				didOpen: () => {
+					Swal.showLoading();
+				}
+			});
+
+			$.ajax({
+				url: '?mod=e_sign&cmd=check_register_status',
+				type: 'POST',
+				data: {
+					check_status: true,
+					pid: '{VPID}'
+				},
+				dataType: 'json',
+				success: function (response) {
+					if (response.status === 'ok' && (response.data.data.status === 'registered' || response.data.data.matched)) {
+						Swal.fire({
+							icon: 'success',
+							title: 'Berhasil',
+							text: 'Email atau username e-Sign terdaftar / certified'
+						});
+					} else {
+						Swal.fire({
+							icon: 'error',
+							title: 'Gagal',
+							text: 'Email atau username e-Sign tidak terdaftar / not certified'
+						});
+					}
+				},
+				error: function () {
+					Swal.fire({
+						icon: 'error',
+						title: 'Terjadi Kesalahan',
+						text: 'Silakan coba lagi nanti'
+					});
+				}
+			});
+		}
 	}
-	return false;
-}
 
-function checkEsignCertificate() {
-  if('{VDRIVER}' == 'peruri') {
-    var username = $('#esign_name').val();
+	function onBoardingEsign() {
+		if ('{VDRIVER}' == 'peruri') {
+			var username = $('#esign_name').val();
 
-    if (!username) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Perhatian!',
-        text: 'Silakan isi Username / Email e-Sign terlebih dahulu'
-      });
-      return false;
-    }
+			if (!username) {
+				Swal.fire({
+					icon: 'warning',
+					title: 'Perhatian!',
+					text: 'Silakan isi Username / Email e-Sign terlebih dahulu'
+				});
+				return false;
+			}
 
-    Swal.fire({
-      title: 'Mohon tunggu...',
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
+			Swal.fire({
+				title: 'Mohon tunggu...',
+				allowOutsideClick: false,
+				didOpen: () => {
+					Swal.showLoading();
+				}
+			});
 
-    $.ajax({
-      type: 'POST',
-      url: '?mod=e_sign&cmd=check_user',
-      data: {
-        esign_name: username
-      },
-      dataType: 'json',
-      success: function(response) {
-        if (response.status === 'ok') {
-          $('#esign_certified').val(true);
-          Swal.fire({
-            icon: 'success',
-            title: 'Berhasil',
-            text: 'Email atau username e-Sign terdaftar / certified'
-          });
-        } else {
-          $('#esign_certified').val(false);
-          Swal.fire({
-            icon: 'error',
-            title: 'Gagal',
-            text: 'Email atau username e-Sign tidak terdaftar / not certified'
-          });
-        }
-      },
-      error: function() {
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal',
-          text: 'Terjadi kesalahan saat memeriksa sertifikat'
-        });
-      }
-    });
-  } else if ('{VDRIVER}' == 'privy') {
-    // Show loading
-    Swal.fire({
-      title: 'Mohon Tunggu',
-      text: 'Sedang memeriksa status...',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      showConfirmButton: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
-
-    $.ajax({
-      url: '?mod=e_sign&cmd=check_register_status',
-      type: 'POST',
-      data: {
-        check_status: true,
-        pid: '{VPID}'
-      },
-      dataType: 'json',
-      success: function(response) {
-        if (response.status === 'ok' && (response.data.data.status === 'registered' || response.data.data.matched)) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Berhasil',
-            text: 'Email atau username e-Sign terdaftar / certified'
-          });
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Gagal',
-            text: 'Email atau username e-Sign tidak terdaftar / not certified'
-          });
-        }
-      },
-      error: function() {
-        Swal.fire({
-          icon: 'error',
-          title: 'Terjadi Kesalahan',
-          text: 'Silakan coba lagi nanti'
-        });
-      }
-    });
-  }
-}
-
-function onBoardingEsign() {
-  if('{VDRIVER}' == 'peruri') {
-    var username = $('#esign_name').val();
-
-    if (!username) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Perhatian!',
-        text: 'Silakan isi Username / Email e-Sign terlebih dahulu'
-      });
-      return false;
-    }
-
-    Swal.fire({
-      title: 'Mohon tunggu...',
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
-
-    $.ajax({
-      type: 'POST',
-      url: '?mod=e_sign&cmd=generate_onboarding_link',
-      data: {
-        esign_name: username
-      },
-      dataType: 'json',
-      success: function(response) {
-        if (response.status === 'ok') {
-          Swal.fire({
-            icon: 'success',
-            title: 'Berhasil!',
-            text: 'Link berhasil dibuat!'
-          });
-          NewWindow(response.data.data.url, "_blank", "yes");
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Gagal!',
-            text: response.msg
-          });
-        }
-      },
-      error: function() {
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal',
-          text: 'Terjadi kesalahan saat generate onboarding link'
-        });
-      }
-    });
-  } else if ('{VDRIVER}' == 'privy') {
-    Swal.fire({
-      title: 'Registrasi e-Sign',
-      html: `
+			$.ajax({
+				type: 'POST',
+				url: '?mod=e_sign&cmd=generate_onboarding_link',
+				data: {
+					esign_name: username
+				},
+				dataType: 'json',
+				success: function (response) {
+					if (response.status === 'ok') {
+						Swal.fire({
+							icon: 'success',
+							title: 'Berhasil!',
+							text: 'Link berhasil dibuat!'
+						});
+						NewWindow(response.data.data.url, "_blank", "yes");
+					} else {
+						Swal.fire({
+							icon: 'error',
+							title: 'Gagal!',
+							text: response.msg
+						});
+					}
+				},
+				error: function () {
+					Swal.fire({
+						icon: 'error',
+						title: 'Gagal',
+						text: 'Terjadi kesalahan saat generate onboarding link'
+					});
+				}
+			});
+		} else if ('{VDRIVER}' == 'privy') {
+			Swal.fire({
+				title: 'Registrasi e-Sign',
+				html: `
         <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
           <label for="swal-email" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px);">Email</label>
           <input id="swal-email" class="swal2-input" style="width: 100%; margin: 0 !important; border: 1px solid #ddd; border-radius: 4px; font-size: clamp(14px, 2vw, 16px);" placeholder="Masukkan email" value="{VEMAIL}">
@@ -213,95 +208,96 @@ function onBoardingEsign() {
 
         </div>
       `,
-      showCancelButton: true,
-      confirmButtonText: 'Submit',
-      confirmButtonColor: '#3085d6',
-      cancelButtonText: 'Batal',
-      cancelButtonColor: '#d33',
-      width: '600px',
-      preConfirm: () => {
-        const email_esign = $('#swal-email').val();
-        const phone_esign = $('#swal-phone').val();
+				showCancelButton: true,
+				confirmButtonText: 'Submit',
+				confirmButtonColor: '#3085d6',
+				cancelButtonText: 'Batal',
+				cancelButtonColor: '#d33',
+				width: '600px',
+				preConfirm: () => {
+					const email_esign = $('#swal-email').val();
+					const phone_esign = $('#swal-phone').val();
 
-        if (!email_esign || !phone_esign) {
-          Swal.showValidationMessage('Silakan lengkapi semua data');
-          return false;
-        }
+					if (!email_esign || !phone_esign) {
+						Swal.showValidationMessage('Silakan lengkapi semua data');
+						return false;
+					}
 
-        if (!phone_esign.startsWith('0')) {
-          Swal.showValidationMessage('Nomer HP harus diawali dengan angka 0');
-          return false;
-        }
+					if (!phone_esign.startsWith('0')) {
+						Swal.showValidationMessage('Nomer HP harus diawali dengan angka 0');
+						return false;
+					}
 
-        return {
-          email_esign: email_esign,
-          phone_esign: phone_esign
-        };
-      }
-    }).then((result) => {
-      if (result.isConfirmed) {
-        if (result.value.email_esign === '{VEMAIL}' && result.value.phone_esign === '{VMOBILE_NR}' && '{REGISTRATION_URL}' !== '') {
-          NewWindow('{REGISTRATION_URL}', "_blank", "yes");
-          return;
-        }
+					return {
+						email_esign: email_esign,
+						phone_esign: phone_esign
+					};
+				}
+			}).then((result) => {
+				if (result.isConfirmed) {
+					if (result.value.email_esign === '{VEMAIL}' && result.value.phone_esign === '{VMOBILE_NR}' && '{REGISTRATION_URL}' !== '') {
+						NewWindow('{REGISTRATION_URL}', "_blank", "yes");
+						return;
+					}
 
-        Swal.fire({
-          title: 'Mohon tunggu...',
-          text: 'Sedang memproses registrasi',
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          }
-        });
+					Swal.fire({
+						title: 'Mohon tunggu...',
+						text: 'Sedang memproses registrasi',
+						allowOutsideClick: false,
+						didOpen: () => {
+							Swal.showLoading();
+						}
+					});
 
-        $.ajax({
-          type: 'POST',
-          url: '?mod=e_sign&cmd=register_user',
-          data: {
-            email_esign: result.value.email_esign,
-            phone_esign: result.value.phone_esign,
-            pid: '{VPID}'
-          },
-          dataType: 'json',
-          success: function(response) {
-            console.log(response);
-            if (response.status === 'ok') {
-              Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: 'Registrasi e-Sign berhasil, link registrasi sudah di kirim ke email anda',
-                confirmButtonColor: '#3085d6'
-              });
-              NewWindow(response.data.data.registration_url, "_blank", "yes");
-            } else {
-              Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                text: response.data.msg,
-                confirmButtonColor: '#d33'
-              });
-            }
-          },
-          error: function() {
-            Swal.fire({
-              icon: 'error',
-              title: 'Gagal',
-              text: 'Terjadi kesalahan saat melakukan registrasi',
-              confirmButtonColor: '#d33'
-            });
-          }
-        });
-      }
-    });
-  }
-}
+					$.ajax({
+						type: 'POST',
+						url: '?mod=e_sign&cmd=register_user',
+						data: {
+							email_esign: result.value.email_esign,
+							phone_esign: result.value.phone_esign,
+							pid: '{VPID}'
+						},
+						dataType: 'json',
+						success: function (response) {
+							console.log(response);
+							if (response.status === 'ok') {
+								Swal.fire({
+									icon: 'success',
+									title: 'Berhasil!',
+									text: 'Registrasi e-Sign berhasil, link registrasi sudah di kirim ke email anda',
+									confirmButtonColor: '#3085d6'
+								});
+								NewWindow(response.data.data.registration_url, "_blank", "yes");
+							} else {
+								Swal.fire({
+									icon: 'error',
+									title: 'Gagal!',
+									text: response.data.msg,
+									confirmButtonColor: '#d33'
+								});
+							}
+						},
+						error: function () {
+							Swal.fire({
+								icon: 'error',
+								title: 'Gagal',
+								text: 'Terjadi kesalahan saat melakukan registrasi',
+								confirmButtonColor: '#d33'
+							});
+						}
+					});
+				}
+			});
+		}
+	}
 </script>
 
 <div class="general-container">
 
-	<form class="forms" action="?mod=doctor_register&{SID}" name="addform" method="post" enctype="multipart/form-data" onsubmit="return chkform_addform(this);">
+	<form class="forms" action="?mod=doctor_register&{SID}" name="addform" method="post" enctype="multipart/form-data"
+		onsubmit="return chkform_addform(this);">
 		<header>{TITLE_P}</header>
-		{ERRORMSG} 
+		{ERRORMSG}
 		<div class="padding-10 form-bg">
 			<fieldset class="sxt">
 				<div>
@@ -315,12 +311,12 @@ function onBoardingEsign() {
 					{VCMBVISITE}
 				</div>
 			</fieldset>
-      <fieldset class="egt">
-        <div>
-          <label class="required">{SHORT_ID} *</label>
-          {COM_TENAGA_MEDIS}
-        </div>
-      </fieldset>
+			<fieldset class="egt">
+				<div>
+					<label class="required">{SHORT_ID} *</label>
+					{COM_TENAGA_MEDIS}
+				</div>
+			</fieldset>
 			<fieldset class="thd">
 				<div>
 					<label class="required">{NAME_REAL} *</label>
@@ -330,7 +326,8 @@ function onBoardingEsign() {
 			<fieldset class="fth">
 				<div>
 					<label>{NAME_MARGA}, {(Ayah/Ibu/Suami/Istri)}</label>
-					<input name="name_marga" type="text" id="name_family" value="{VNAME_MARGA}" size="44" maxlength="63">
+					<input name="name_marga" type="text" id="name_family" value="{VNAME_MARGA}" size="44"
+						maxlength="63">
 				</div>
 			</fieldset>
 			<fieldset class="fth">
@@ -342,15 +339,17 @@ function onBoardingEsign() {
 			<fieldset class="thd">
 				<div>
 					<label class="required float-fix">{BIRTH_PLACE}, {DATE_BIRTH} *</label>
-					<input class="float" style="width: 55%;" name="birth_place" type="text" id="birth_place" value="{VBIRTH_PLACE}" maxlength="200">
+					<input class="float" style="width: 55%;" name="birth_place" type="text" id="birth_place"
+						value="{VBIRTH_PLACE}" maxlength="200">
 					<select class="float" style="width: 15%;" name="bdate" id="bdate">{OPT_DATE}</select>
 					<select class="float" style="width: 15%;" name="bmonth" id="bmonth">{OPT_MONTH}</select>
-					<input class="float" style="width: 15%;" name="byear" type="text" value="{BYEAR}" size="6" maxlength="4">
+					<input class="float" style="width: 15%;" name="byear" type="text" value="{BYEAR}" size="6"
+						maxlength="4">
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
 				<div>
-					<label  class="required">{SEX} *</label>
+					<label class="required">{SEX} *</label>
 					<span>
 						<input name="sex" id="sex0" type="radio" value="m" {male_checked}> {MALE}
 						<input type="radio" name="sex" id="sex1" value="f" {female_checked}> {FEMALE}
@@ -420,8 +419,11 @@ function onBoardingEsign() {
 			<fieldset class="sxt">
 				<div>
 					<label class="required">{{Tanggal Kadaluarsa SIP}} *</label>
-            <input  name="expire_date" id="expire_date" type="text" value="{VEXPIRE_DATE_RAW}" onKeyPress="checkKey(event,this,this.form);" readonly style="width: 80%; display: inline-block;" />
-            <span class="float fas fa-calendar-alt append" onClick="return showCalendar('expire_date', 'dd-mm-y')"></span>
+					<input name="expire_date" id="expire_date" type="text" value="{VEXPIRE_DATE_RAW}"
+						onKeyPress="checkKey(event,this,this.form);" readonly
+						style="width: 80%; display: inline-block;" />
+					<span class="float fas fa-calendar-alt append"
+						onClick="return showCalendar('expire_date', 'dd-mm-y')"></span>
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
@@ -433,16 +435,25 @@ function onBoardingEsign() {
 			<fieldset class="sxt">
 				<div>
 					<label class="required">{{Tanggal Kadaluarsa STR}} *</label>
-            <input  name="expire_date_str" id="expire_date_str" type="text" value="{VEXPIRE_DATE_STR_RAW}" onKeyPress="checkKey(event,this,this.form);" readonly style="width: 80%; display: inline-block;" />
-            <span class="float fas fa-calendar-alt append" onClick="return showCalendar('expire_date_str', 'dd-mm-y')"></span>
+					<input name="expire_date_str" id="expire_date_str" type="text" value="{VEXPIRE_DATE_STR_RAW}"
+						onKeyPress="checkKey(event,this,this.form);" readonly
+						style="width: 80%; display: inline-block;" />
+					<span class="float fas fa-calendar-alt append"
+						onClick="return showCalendar('expire_date_str', 'dd-mm-y')"></span>
 				</div>
 			</fieldset>
-      <fieldset class="sxt">
-        <div>
-          <label>{{Email}}</label>
-          <input name="email" type="text" id="email" value="{VEMAIL}">
-        </div>
-      </fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Email}}</label>
+					<input name="email" type="text" id="email" value="{VEMAIL}">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label class="required">{{COE}} *</label>
+					{COM_COE}
+				</div>
+			</fieldset>
 		</div>
 		<header>{ADDR_DESC}</header>
 		<div class="padding-10 form-bg">
@@ -485,8 +496,10 @@ function onBoardingEsign() {
 			<fieldset class="fth">
 				<div>
 					<label class="float-fix">{PH_NR}</label>
-					<input class="float" style="width: 30%" name="ph_code" type="text" id="oph_code" value="{VPH_CODE}" size="6" maxlength="4">
-					<input class="float" style="width: 70%" name="ph_nr" type="text" id="ph_nr" value="{VPH_NR}" maxlength="10">
+					<input class="float" style="width: 30%" name="ph_code" type="text" id="oph_code" value="{VPH_CODE}"
+						size="6" maxlength="4">
+					<input class="float" style="width: 70%" name="ph_nr" type="text" id="ph_nr" value="{VPH_NR}"
+						maxlength="10">
 				</div>
 			</fieldset>
 			<fieldset class="fth">
@@ -507,8 +520,10 @@ function onBoardingEsign() {
 			<fieldset class="fth">
 				<div>
 					<label class="float-fix">{OPH_NR}</label>
-					<input class="float" style="width: 30%" name="oph_code" type="text" id="oph_code" value="{VOPH_CODE}" size="5" maxlength="4">
-					<input class="float" style="width: 70%" name="oph_nr" type="text" id="oph_nr" value="{VOPH_NR}" maxlength="10">
+					<input class="float" style="width: 30%" name="oph_code" type="text" id="oph_code"
+						value="{VOPH_CODE}" size="5" maxlength="4">
+					<input class="float" style="width: 70%" name="oph_nr" type="text" id="oph_nr" value="{VOPH_NR}"
+						maxlength="10">
 				</div>
 			</fieldset>
 		</div>
@@ -529,7 +544,8 @@ function onBoardingEsign() {
 			<fieldset class="thd">
 				<div>
 					<label>{JOB_FUNCTION_TITLE}</label>
-					<input name="job_function_title" type="text" id="off_addr" value="{VJOB_FUNCTION_TITLE}" maxlength="63">
+					<input name="job_function_title" type="text" id="off_addr" value="{VJOB_FUNCTION_TITLE}"
+						maxlength="63">
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
@@ -541,7 +557,8 @@ function onBoardingEsign() {
 					<select class="float" style="width: 30%;" name="exit_bmonth" id="select">
 						{VEXIT_BMONTH}
 					</select>
-					<input class="float" style="width: 40%;" name="exit_byear" type="text" value="{VEXIT_BYEAR}" size="6" maxlength="4" />
+					<input class="float" style="width: 40%;" name="exit_byear" type="text" value="{VEXIT_BYEAR}"
+						size="6" maxlength="4" />
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
@@ -553,7 +570,8 @@ function onBoardingEsign() {
 					<select class="float" style="width: 30%;" name="con_start_bmonth" id="join_bmonth">
 						{VCON_START_BMONTH}
 					</select>
-					<input class="float" style="width: 40%;" name="con_start_byear" type="text" value="{VCON_START_BYEAR}" size="6" maxlength="4" />
+					<input class="float" style="width: 40%;" name="con_start_byear" type="text"
+						value="{VCON_START_BYEAR}" size="6" maxlength="4" />
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
@@ -565,7 +583,8 @@ function onBoardingEsign() {
 					<select class="float" style="width: 30%;" name="con_end_bmonth" id="join_bmonth">
 						{VCON_END_BMONTH}
 					</select>
-					<input class="float" style="width: 40%;" name="con_end_byear" type="text" value="{VCON_END_BYEAR}" size="6" maxlength="4" />
+					<input class="float" style="width: 40%;" name="con_end_byear" type="text" value="{VCON_END_BYEAR}"
+						size="6" maxlength="4" />
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
@@ -579,27 +598,30 @@ function onBoardingEsign() {
 			<fieldset class="thd">
 				<div>
 					<label>{GUARANTEE_FEE}</label>
-					<input name="guarantee_fee" type="text" id="guarantee_fee" value="{VGUARANTEE_FEE}" maxlength="63" />
+					<input name="guarantee_fee" type="text" id="guarantee_fee" value="{VGUARANTEE_FEE}"
+						maxlength="63" />
 				</div>
 			</fieldset>
+			
 		</div>
 		<!-- BEGIN DYNAMIC BLOCK: class -->
 		<!-- END DYNAMIC BLOCK: class -->
 		<header>{DEPT_TUJUAN}</header>
 		<div class="padding-10 form-bg">
-			
+
 			<table width="100%">
-			<!-- BEGIN DYNAMIC BLOCK: dept -->
-			{TR}
-			<td>
-			<input type="checkbox" name="num_row[{VNO}]" value="{VDID}" {check} />
-			{VNAME_DEPT}
-			<input type="hidden" name="ddid[{VNO}]" value="{VDDID}" />
-			<input type="hidden" name="did[{VNO}]" value="{VDID}" /></td>
-			{TRE}
-			<!-- END DYNAMIC BLOCK: dept -->
+				<!-- BEGIN DYNAMIC BLOCK: dept -->
+				{TR}
+				<td>
+					<input type="checkbox" name="num_row[{VNO}]" value="{VDID}" {check} />
+					{VNAME_DEPT}
+					<input type="hidden" name="ddid[{VNO}]" value="{VDDID}" />
+					<input type="hidden" name="did[{VNO}]" value="{VDID}" />
+				</td>
+				{TRE}
+				<!-- END DYNAMIC BLOCK: dept -->
 			</table>
-			
+
 		</div>
 		<header>{PHOTONAME}</header>
 		<div class="padding-10 form-bg">
@@ -611,8 +633,10 @@ function onBoardingEsign() {
 			</fieldset>
 			<fieldset class="trd">
 				<div>
-					<label>{{Aturan pembagian antrian walk in dan perjanjian, ex. 4:2 yaitu 4 perjanjian dan 2 walk in}}</label>
-					<input type="text" name="queuing_rules" id="queuing_rules" value="{queuing_rules}" style="width: 10%;" />
+					<label>{{Aturan pembagian antrian walk in dan perjanjian, ex. 4:2 yaitu 4 perjanjian dan 2 walk
+						in}}</label>
+					<input type="text" name="queuing_rules" id="queuing_rules" value="{queuing_rules}"
+						style="width: 10%;" />
 				</div>
 			</fieldset>
 		</div>
@@ -627,36 +651,40 @@ function onBoardingEsign() {
 			</fieldset>
 		</div>
 
-    <div style="{VESIGN_DISPLAY}">
-      <header>{{e-Sign}}</header>
-      <div class="padding-10 form-bg">
-        <fieldset class="fth">
-          <div>
-            <label>{{Username / Email}}</label>
-            <input type="text" name="esign_name" id="esign_name" placeholder="e-Sign Username / Email" value="{VESIGN_NAME}" />
-            <button type="button" class="btn btn-success" style="margin-top: 10px; width: 49%;" onclick="checkEsignCertificate()">Check Certificate</button>
-            <button type="button" class="btn btn-primary" style="margin-top: 10px; width: 49%;" onclick="onBoardingEsign()">Registrasi e-Sign</button>
-          </div>
-        </fieldset>
-        <fieldset class="fth">
-          <div>
-            <label>{{Data Lainnya}}</label>
-            <textarea name="esign_other" id="esign_other">{VESIGN_OTHER}</textarea>
-          </div>
-        </fieldset>
-      </div>
-    </div>
+		<div style="{VESIGN_DISPLAY}">
+			<header>{{e-Sign}}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="fth">
+					<div>
+						<label>{{Username / Email}}</label>
+						<input type="text" name="esign_name" id="esign_name" placeholder="e-Sign Username / Email"
+							value="{VESIGN_NAME}" />
+						<button type="button" class="btn btn-success" style="margin-top: 10px; width: 49%;"
+							onclick="checkEsignCertificate()">Check Certificate</button>
+						<button type="button" class="btn btn-primary" style="margin-top: 10px; width: 49%;"
+							onclick="onBoardingEsign()">Registrasi e-Sign</button>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{{Data Lainnya}}</label>
+						<textarea name="esign_other" id="esign_other">{VESIGN_OTHER}</textarea>
+					</div>
+				</fieldset>
+			</div>
+		</div>
 
 		<input name="act" type="hidden" value="{VACT}">
 		<input name="pid" type="hidden" id="pid" value="{VPID}">
-    <input name="esign_certified" id="esign_certified" type="hidden" value="{VESIGN_CERTIFIED}">
+		<input name="esign_certified" id="esign_certified" type="hidden" value="{VESIGN_CERTIFIED}">
 		<footer>
 			<div class="left">
-				<input class="btn btn-default" name="batal" type="button" id="batal" value="{CANCEL}" onclick="window.location.replace('?mod=doctor_detail&pid={VPID}&{SID}')">
+				<input class="btn btn-default" name="batal" type="button" id="batal" value="{CANCEL}"
+					onclick="window.location.replace('?mod=doctor_detail&pid={VPID}&{SID}')">
 			</div>
 			<input class="btn btn-primary" name="kirim" type="submit" id="kirim" value="{SUBMIT}">
 		</footer>
-		
+
 	</form>
 
 </div>

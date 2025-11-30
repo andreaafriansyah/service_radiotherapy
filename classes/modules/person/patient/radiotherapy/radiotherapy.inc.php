@@ -864,7 +864,7 @@ class Radiotherapy extends Patient
 
 	function sub_act_admit_radiologi($base)/*{{{*/
 	{
-		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+		// if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$rsid_arr = $this->get_var('rsid');
 		$tstamp = mktime(date('H'), date('i'), date('s'), $this->get_var('mm'), $this->get_var('dd'), $this->get_var('yy'));
@@ -1230,12 +1230,12 @@ class Radiotherapy extends Patient
 				$tarif = $rs_tarif->fields['tarif'];
 												
 		 		$cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $value");
-          			if($cek_order != ''){
-                        		die('<script language="javascript">
-						alert("Paket yang sama sudah ada untuk registrasi ini.");
-						window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
-				
-          			}
+				if($cek_order != ''){
+							die('<script language="javascript">
+					alert("Paket yang sama sudah ada untuk registrasi ini.");
+					window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
+			
+				}
 
 				if($is_paket_kunjungan=='t')
 				{
@@ -1475,6 +1475,16 @@ class Radiotherapy extends Patient
 			$base->kcfg['soft_error'] = false;
 			return $this->sub_admit_radiotherapy($base);
 		}
+
+		if($ok){
+                        if (in_array($this->P['ifirm_id'], $arr_ifirm_bpjs)) {
+                                $this->_send_adt($base, $regpid);
+                        }else if(!in_array($this->P['ifirm_id'], $arr_ifirm_bpjs) && $cek_order == '') {
+                                $this->_send_adt($base, $regpid);
+                        }
+                }
+
+
 
 		if ($ok) {
 			if ($_SESSION['userdata']->pid == 1)
@@ -2012,6 +2022,58 @@ class Radiotherapy extends Patient
 		}
 		return $this->sub_list_registrasi_lab($base);
 	}/*}}}*/
+
+	function _send_adt($base, $regpid){		
+		$rs_px = $base->dbQuery("SELECT a.pid, b.name_real as nama_pasien, b.addr_str1, b.kecamatan, b.kelurahan, b.kabupaten, b.addr_province, b.contact_zip,
+                                                                to_char(b.date_birth, 'YYYYMMDD') AS birth_date, c.pid as pid_dokter, c.name_real as nama_dokter, b.mobile_nr1,
+                                                                UPPER(b.sex) as sex, b.status
+                                                                FROM regpatient a
+                                                                JOIN person b ON a.pid = b.pid
+                                                                JOIN person c ON a.doctor_id = c.pid WHERE regpid = $regpid");
+                // Timestamp sekarang (untuk MSH dan nama file)
+                $timestamp = date("YmdHis");
+
+		$nama = $rs_px->fields['nama_pasien']; // contoh: "NI NYOMAN SUARTARI"
+                $parts = explode(' ', trim($nama));
+                $prefix = array_shift($parts); // "NI"
+                $nama_utama = implode(' ', $parts); // "NYOMAN SUARTARI"
+                $nama_hl7 = $nama_utama . '^' . $prefix;
+
+		$nama_dokter = $rs_px->fields['nama_dokter'];
+		$parts_dr = explode(' ', trim($nama_dokter));
+                $prefix_dr = array_shift($parts_dr); // "NI"
+                $nama_utama_dr = implode(' ', $parts_dr); // "NYOMAN SUARTARI"
+                $nama_hl7_dr = $nama_utama_dr . '^' . $prefix_dr;
+
+                // Isi HL7 message
+                $hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|$timestamp||ADT^A04|MSG00004|D|2.5\r";
+                $hl7_message .= "EVN|A04|$timestamp\r";
+                $hl7_message .= "PID|MR-MOS".$rs_px->fields['pid']."||".$rs_px->fields['pid']."^^^HOSPITAL^MR||".$nama_hl7."||".$rs_px->fields['birth_date']."|".$rs_px->fields['sex']."|||".$rs_px->fields['addr_str1']."^^".$rs_px->fields['kabupaten']."^".$rs_px->fields['addr_province']."^".$rs_px->fields['contact_zip']."^ID||".$rs_px->fields['mobile_nr1']."|||".$rs_px->fields['status']."||ABC-8768768|876587687678\r";
+                $hl7_message .= "PV1|1|I|||||".abs($rs_px->fields['pid_dokter'])."^".$nama_hl7_dr."|||MED||||||||||||||||||||||||||||||||";
+
+                $this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message); 
+
+                return '1';
+        }
+
+	function _sendHL7($host, $port, $hl7Message) {
+                $endpoint = "http://$host:$port/send";
+                $postdata = json_encode(['hl7' => $hl7Message]);
+
+                $ch = curl_init($endpoint);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                        'Content-Type: application/json',
+                        'Content-Length: ' . strlen($postdata)
+                ]);
+                $response = curl_exec($ch);
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+
+		return true;
+	}
+
 
 	//=======================static================
 	function Get_Jumlah_Antri_Radiologi($base)/*{{{*/

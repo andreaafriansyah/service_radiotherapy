@@ -1299,7 +1299,6 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       gfastatus=$gfastatus,coaid=$coaid,fatid=$fatid,age_month=$age_month,modify_id=$pid,modify_time= now(), 
       coaid_cashbank= $coaid_cashbank,coaid_accumulated= $coaid_accumulated,coaid_depreciation= $coaid_depreciation, kode_supp_asset = '".$kode_perusahaan."',
       dccid =$dccid ,
-      original_startdate = '$startdate',
       gfacode_seq = '$gfacode_seq',
       serial_number = '$serial_number',
       nama_alias = '$nama_alias',

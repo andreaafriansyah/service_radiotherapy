@@ -2428,6 +2428,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 												'CHKTIPETARIF3'   => $skid == '3' ? 'selected' : '',
 												'CHKTIPETARIF4'   => $skid == '4' ? 'selected' : '',
 												'CHKTIPETARIF5'   => $skid == '5' ? 'selected' : '',
+												'CHKTIPETARIF6'   => $skid == '6' ? 'selected' : '',
                 ));
 
 			

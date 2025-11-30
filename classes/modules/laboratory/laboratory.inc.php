@@ -3058,7 +3058,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 
 	
 			if($this->P['is_pa'] == 't' && $this->get_var('show_coa') == 'yes'){
-                                $record['coaid_provision'] = 6360;
+                                $record['coaid_provision'] = 4804;
                         }
 
 
@@ -3265,6 +3265,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 			'VIS_HEADER'	  => ($rs->fields['is_header'] == 't') ? 'Ya' : 'Tidak',
 			'VIS_TEST'	  => ($rs->fields['is_test'] == 't') ? 'Ya' : 'Tidak',
 			'VKODE_LIS'	  => $rs->fields['kode_lis'],
+			'VSERVICE'	  => $rs->fields['service_code'],
 			
 		));
 
@@ -4133,6 +4134,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 	    $tpl->assign('VKODE_RUJUK',$rs->fields['kode_rujukan']);
 	    $tpl->assign('VURUTAN',$rs->fields['urutan']);
             $tpl->assign('VKODE_LIS',$rs->fields['kode_lis']);
+			$tpl->assign('VSERVICE',$rs->fields['service_code']);
            	$tpl->assign('VID_KONSOL',$rs->fields['id_konsol']); 
 						$tpl->assign(array(
 									'SEL1' => ($rs->fields['tipe_hasil'] == 1) ? "selected" : "",
@@ -4422,10 +4424,10 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 	          				'VJUMLAH' => $v['qty'],
 			        		'VNUM'    => $k,
 			          		'VSAT'    => $v['kode_satuan'],
-						'VSUP'	  => $v['nama_supp'],
-						'KS'	  => $v['kode_supp'],
-						'VHD'	  => $this->format_money($base,$v['harga_dasar']),
-						'HD'	  => $v['harga_dasar'],
+							'VSUP'	  => $v['nama_supp'],
+							'KS'	  => $v['kode_supp'],
+							'VHD'	  => $this->format_money($base,$v['harga_dasar']),
+							'HD'	  => $v['harga_dasar']
 	        			));
 	        			$tpl->parseConcatDynamic('item_list');
 	      			}
@@ -4587,8 +4589,9 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
                   'VNAMA_PARAM'   => '',
                   'VLPKETERANGAN' => '',
                   'VSATUAN'       => '',
-		  'VLPID'         => '',
-		  'VKODE_LIS'         => '',
+				  'VLPID'         => '',
+				  'VKODE_LIS'         => '',
+				  'VSERVICE'		=> '',
                   'VURUTAN'         => '',
 		  'VNREFF'        => '',
 		 'VCHECK_GROSS'	=> ($this->get_var('lpid') == "") ? 'checked' : ''
@@ -4807,6 +4810,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
         $tipe_hasil = $this->get_var('tipe_hasil');
 		$is_gross_net = $this->get_var('is_gross_net','f');
 		$mapid = $this->get_var('mapid');
+		$service_code = $this->get_var('service_code');
 
         //echo $is_test;
         //$base->db->debug =true;
@@ -4852,7 +4856,8 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
             'tipe_hasil'   	=> $tipe_hasil,
             'is_use_equip'	=> $this->get_var('is_use_equip', 'f'),
       		'kode_lis'            => $this->P['kode_lis'],
-      		'urutan'            => $this->P['urutan']
+      		'urutan'            => $this->P['urutan'],
+			'service_code'	=> $service_code
 		);
 		
 		$jml = count($_SESSION['input_brg']);		
@@ -7503,7 +7508,7 @@ function sub_patient_inside_lab($base)/*{{{*/
     // modified icep 23/04/12    
 	function sub_laboratorium_pasien_perpemeriksaan($base)/*{{{*/
 	{
-		//if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+	//	if($_SESSION['userdata']->pid==1)$base->db->debug = true;
         $tpl=$base->_get_tpl('report_laboratory_paramater.html');
 
         $is_excel = $this->get_var('is_excel');

@@ -276,9 +276,26 @@ function set()
 			window.opener.mygrid.updateFromXML(url, false, false, function(){
 				window.opener.mygrid.callEvent("onGridReconstructed",[]);
 				window.opener.insertAdmRanap();
-				window.close();
+				//window.close();
+
+                let _bphidArr = Array.isArray(bphid) ? bphid : String(bphid || '').split(',');
+                let bphidParam = _bphidArr.filter(Boolean).join(',');
+
+                var saveAuthUrl = "index.php?mod=view_bill_controller&cmd=save_auth_history"
+                + "&regpid=" + encodeURIComponent(regpid)
+                + "&bphid=" + encodeURIComponent(bphidParam);
+
+                console.log("Calling saveAuthUrl:", saveAuthUrl);
+
+                setTimeout(function () {
+                $.get(saveAuthUrl, function (response) {
+                    console.log("Auth history saved:", response);
+                    window.close();
+                });
+                }, 300);
 			});
 		}
+
     }
 }
 </script>

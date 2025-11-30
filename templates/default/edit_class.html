@@ -2,96 +2,96 @@
 {PESAN}
 <script language="JavaScript">
 
-function chkform_addform(frm)
-{
-	if ((!checkBlank(frm.nm_kelas))||(!checkBlank(frm.prefix))||(!checkBlank(frm.desc))||(!checkBlankAndNumber(frm.harga))||(!checkBlankAndNumber(frm.harga_p))) 
-        return false;
-
-    var urutan = $('select[name=urutan]').val();
-
-    if(!confirm('Kelas akan di simpan dengan urutan ke : '+urutan+', urutan kelas ini akan mempengaruhi perubahan tarif ketika transfer kamar, apakah anda yakin ingin melanjutkan?'))
-        return false;
-
-	return true;
-}
-
-function cek_angka(e){
-    var ank=e.charCode? e.charCode : e.keyCode;
-    
-    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
-        if (ank<48||ank>57){
+    function chkform_addform(frm) {
+        if ((!checkBlank(frm.nm_kelas)) || (!checkBlank(frm.prefix)) || (!checkBlank(frm.desc)) || (!checkBlankAndNumber(frm.harga)) || (!checkBlankAndNumber(frm.harga_p)))
             return false;
+
+        var urutan = $('select[name=urutan]').val();
+
+        if (!confirm('Kelas akan di simpan dengan urutan ke : ' + urutan + ', urutan kelas ini akan mempengaruhi perubahan tarif ketika transfer kamar, apakah anda yakin ingin melanjutkan?'))
+            return false;
+
+        return true;
+    }
+
+    function cek_angka(e) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank != 8) && (ank != 46) && (!(ank >= 37) || !(ank <= 40))) {
+            if (ank < 48 || ank > 57) {
+                return false;
+            }
         }
     }
-}
 </script>
 
 <div class="general-container">
 
-    <form action="?mod=hotelservice_act_edit_kelas&hcid={IDCLASS}" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this)" class="forms">
+    <form action="?mod=hotelservice_act_edit_kelas&hcid={IDCLASS}" method="post" enctype="multipart/form-data"
+        onSubmit="return chkform_addform(this)" class="forms">
         <header>{RUBAH_KELAS}</header>
 
         <table width="100%">
-        <tr style="display:none"> 
-        <td height="22" align="left" class="label">&nbsp;</td>
-        <td width="36%" align="center" class="label">{UM}</td>
-        <td width="36%" align="center" class="label">{PER}</td>
-        </tr>
-        <tr style="display:none"> 
-        <td align="left" class="label">{RATE_HRG}</td>
-        <td ><input type="text" name="harga"  value="{VHARGA}" onkeypress="return cek_angka(event);"/></td>
-        <td ><input type="text" name="harga_p"  value="{VHARGA_P}" onkeypress="return cek_angka(event);"/></td>
-        </tr>
-        <tr style="display:none"> 
-        <td align="left" class="label">{SERVICE_HRG}</td>
-        <td ><input type="text" name="harga_service"  value="{VHARGA_SERVICE}"></td>
-        <td ><input type="text" name="harga_service_p"  value="{VHARGA_SERVICE_P}"></td>
-        </tr>
-        <tr style="display:none"> 
-        <td align="left" class="label">{OR_HRG}</td>
-        <td ><input type="text" name="or_price"  value="{VOR_PRICE}"></td>
-        <td ><input type="text" name="or_price_p"  value="{VOR_PRICE_P}"></td>
-        </tr>
-        <tr style="display:none"> 
-        <td align="left" class="label">{VK_HRG}</td>
-        <td ><input type="text" name="vk_price"  value="{VVK_PRICE}"></td>
-        <td ><input type="text" name="vk_price_p"  value="{VVK_PRICE_P}"></td>
-        </tr>
-        <tr style="display:none"> 
-        <td align="left" class="label">{VKE_HRG}</td>
-        <td ><input name="vke_price" type="text" id="vke_price" value="{VVKE_PRICE}" ></td>
-        <td ><input name="vke_price_p" type="text" id="vke_price_p" value="{VVKE_PRICE_P}"></td>
-        </tr>
-        <tr style="display:none"> 
-        <td align="left" class="label">{DRJAGA_HRG}</td>
-        <td ><input type="text" name="drjaga_price"  value="{VDRJAGA_PRICE}"></td>
-        <td ><input type="text" name="drjaga_price_p"  value="{VDRJAGA_PRICE_P}"></td>
-        </tr>
-        <tr style="display:none"> 
-        <td class="label">&nbsp;</td>
-        <td align="center" class="label">{KSPKT}</td>
-        <td align="center" class="label">{SKB}</td>
-        </tr>
-        <tr style="display:none"> 
-        <td class="label">{ASKES}</td>
-        <td ><input name="stdprice_kspkt" type="text"  id="stdprice_kspkt" value="{VSTDPRICE_KSPKT}"></td>
-        <td ><input name="stdprice_skb" type="text"  id="stdprice_skb" value="{VSTDPRICE_SKB}"></td>
-        </tr>
+            <tr style="display:none">
+                <td height="22" align="left" class="label">&nbsp;</td>
+                <td width="36%" align="center" class="label">{UM}</td>
+                <td width="36%" align="center" class="label">{PER}</td>
+            </tr>
+            <tr style="display:none">
+                <td align="left" class="label">{RATE_HRG}</td>
+                <td><input type="text" name="harga" value="{VHARGA}" onkeypress="return cek_angka(event);" /></td>
+                <td><input type="text" name="harga_p" value="{VHARGA_P}" onkeypress="return cek_angka(event);" /></td>
+            </tr>
+            <tr style="display:none">
+                <td align="left" class="label">{SERVICE_HRG}</td>
+                <td><input type="text" name="harga_service" value="{VHARGA_SERVICE}"></td>
+                <td><input type="text" name="harga_service_p" value="{VHARGA_SERVICE_P}"></td>
+            </tr>
+            <tr style="display:none">
+                <td align="left" class="label">{OR_HRG}</td>
+                <td><input type="text" name="or_price" value="{VOR_PRICE}"></td>
+                <td><input type="text" name="or_price_p" value="{VOR_PRICE_P}"></td>
+            </tr>
+            <tr style="display:none">
+                <td align="left" class="label">{VK_HRG}</td>
+                <td><input type="text" name="vk_price" value="{VVK_PRICE}"></td>
+                <td><input type="text" name="vk_price_p" value="{VVK_PRICE_P}"></td>
+            </tr>
+            <tr style="display:none">
+                <td align="left" class="label">{VKE_HRG}</td>
+                <td><input name="vke_price" type="text" id="vke_price" value="{VVKE_PRICE}"></td>
+                <td><input name="vke_price_p" type="text" id="vke_price_p" value="{VVKE_PRICE_P}"></td>
+            </tr>
+            <tr style="display:none">
+                <td align="left" class="label">{DRJAGA_HRG}</td>
+                <td><input type="text" name="drjaga_price" value="{VDRJAGA_PRICE}"></td>
+                <td><input type="text" name="drjaga_price_p" value="{VDRJAGA_PRICE_P}"></td>
+            </tr>
+            <tr style="display:none">
+                <td class="label">&nbsp;</td>
+                <td align="center" class="label">{KSPKT}</td>
+                <td align="center" class="label">{SKB}</td>
+            </tr>
+            <tr style="display:none">
+                <td class="label">{ASKES}</td>
+                <td><input name="stdprice_kspkt" type="text" id="stdprice_kspkt" value="{VSTDPRICE_KSPKT}"></td>
+                <td><input name="stdprice_skb" type="text" id="stdprice_skb" value="{VSTDPRICE_SKB}"></td>
+            </tr>
         </table>
-        
+
         <div class="padding-10 form-bg">
 
             <fieldset class="tsx">
                 <fieldset class="hlf">
                     <div>
                         <label>Nama {KELAS}</label>
-                        <input type="text" name="nm_kelas"  value="{VNM_KELAS}"> 
+                        <input type="text" name="nm_kelas" value="{VNM_KELAS}">
                     </div>
                 </fieldset>
                 <fieldset class="egt">
                     <div>
                         <label>{LEVEL}</label>
-                        <select name="urutan" >
+                        <select name="urutan">
                             {VCBO_LEVEL}
                         </select>
                     </div>
@@ -99,20 +99,20 @@ function cek_angka(e){
                 <fieldset class="sxt">
                     <div>
                         <label>{PREFIX}</label>
-                        <input type="text" name="prefix"  value="{VPREFIX}">
+                        <input type="text" name="prefix" value="{VPREFIX}">
                     </div>
                 </fieldset>
                 <fieldset class="egt">
                     <div>
                         <label>{KAP}</label>
-                        <input name="kap" type="text"  id="kap" value="{VKAP}">
+                        <input name="kap" type="text" id="kap" value="{VKAP}">
                     </div>
                 </fieldset>
                 <fieldset class="egt">
                     <div>
                         <label>{KHUSUS}</label>
                         <span>
-                            <input type="radio" name="is_icu" value="t" {VIS_ICU_T}> {Ya} 
+                            <input type="radio" name="is_icu" value="t" {VIS_ICU_T}> {Ya}
                             <input type="radio" name="is_icu" value="f" {VIS_ICU_F}> {Tidak}
                         </span>
                     </div>
@@ -129,11 +129,17 @@ function cek_angka(e){
                         {VCOSTC}
                     </div>
                 </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>Kelas Allianz</label>
+                        {CMBCLA}
+                    </div>
+                </fieldset>
             </fieldset>
             <fieldset class="thd">
                 <div>
                     <label>{DESC}</label>
-                    <textarea name="desc" cols="60" rows="1" >{VDESC}</textarea>
+                    <textarea name="desc" cols="60" rows="1">{VDESC}</textarea>
                 </div>
             </fieldset>
 
@@ -168,25 +174,34 @@ function cek_angka(e){
                         <input type="radio" name="is_special_class" value="t" {VIS_SPECIAL_CLASS_T}> {Ya}
                         <input type="radio" name="is_special_class" value="f" {VIS_SPECIAL_CLASS_F}> {Tidak}
                     </span>
-                    <span style="color:#FF0000">[ Behubungan Dengan Tarif Bayi Mengacu Pada Ibunya, Jika Dipilih <b>Tidak</b> Tarif Mengikuti Harga Kelas Ibu ]</span>
-                    <span style="color:#FF0000">[ Jika <b>Ya</b>, maka pada saat transfer tidak ada update tarif jika asal atau tujuan dari kelas ini ]</span>
+                    <span style="color:#FF0000">[ Behubungan Dengan Tarif Bayi Mengacu Pada Ibunya, Jika Dipilih
+                        <b>Tidak</b> Tarif Mengikuti Harga Kelas Ibu ]</span>
+                    <span style="color:#FF0000">[ Jika <b>Ya</b>, maka pada saat transfer tidak ada update tarif jika
+                        asal atau tujuan dari kelas ini ]</span>
                 </div>
             </fieldset>
-						<fieldset class="hlf">
-								<div>
-										<label>{{Critical Care?}}</label>
-										<span>
-												<input type="radio" name="is_critical_care" value="t" {VIS_CRITICAL_CARE_T}> {Ya} 
-												<input type="radio" name="is_critical_care" value="f" {VIS_CRITICAL_CARE_F}> {Tidak}
-										</span>
-								</div>
-						</fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Critical Care?}}</label>
+                    <span>
+                        <input type="radio" name="is_critical_care" value="t" {VIS_CRITICAL_CARE_T}> {Ya}
+                        <input type="radio" name="is_critical_care" value="f" {VIS_CRITICAL_CARE_F}> {Tidak}
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>Service Code</label>
+                    <input name="service_code" type="text" value="{VSERVICE}">
+                </div>
+            </fieldset>
         </div>
         <footer>
             <div class="left">
-                <input class="btn btn-default" type="button" name="batal"  value="{BATAL}" onClick="window.location.replace('?mod=hotelservice_manage&{SID}')">
+                <input class="btn btn-default" type="button" name="batal" value="{BATAL}"
+                    onClick="window.location.replace('?mod=hotelservice_manage&{SID}')">
             </div>
-            <input class="btn btn-primary" type="submit" name="submit"  value="{SIMPAN}"></td>
+            <input class="btn btn-primary" type="submit" name="submit" value="{SIMPAN}"></td>
         </footer>
     </form>
 

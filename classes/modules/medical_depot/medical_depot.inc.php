@@ -1723,7 +1723,7 @@ class medical_depot extends Modules
       		$authorized_gudang = "-999999";
       	}
 
-      	$outstanding_unconfirm = $base->dbGetone("SELECT COUNT(a.kode_brg) as total
+      	/*$outstanding_unconfirm = $base->dbGetone("SELECT COUNT(a.kode_brg) as total
                     FROM gl_transdetail a
              LEFT JOIN (
               select g.other_code, g.kode_brg, g.trans_date, g.create_id
@@ -1747,7 +1747,7 @@ class medical_depot extends Modules
       	// echo '<script>alert("");</script>';
       	if($outstanding_unconfirm != "" || $outstanding_unconfirm > 0) {
       		echo '<script>alert("Masih Ada Distribusi Yang Belum Dikonfirmasi, Proses Tambah Baru Tetap Dapat Dilanjutkan..");</script>';
-      	}
+	}*/
       }
 
 
