@@ -4565,6 +4565,7 @@ UNION SELECT 'Direktur RS', '4'";
         'VSTATUS_INVOICE' => $rs->fields['status_invoice'],
         'VTANGGAL_PELUNASAN' => date('d-m-Y',strtotime($rs->fields['tanggal_bayar'])),
         'VPASIEN_KELUAR' => date('d-m-Y',strtotime($rs->fields['tanggal_keluar'])),
+	'VPENJAMIN_TAMBAHAN'     => $rs->fields['penjamin_tambahan'],
 
       ));
       $tpl->parseConcatDynamic('list');

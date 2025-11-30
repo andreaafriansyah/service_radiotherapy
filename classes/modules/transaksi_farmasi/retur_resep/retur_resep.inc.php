@@ -1862,6 +1862,18 @@ class retur_resep extends transaksi_farmasi
 
 	function sub_report_retur_resep_new($base)/*{{{*/
 	{
+		//B: use_db_mirror
+                $use_db_mirror = $this->_check_use_db_mirror($base);
+                if($use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }
+		//E: use_db_mirror
+
+
 		$tpl = $base->_get_tpl('farmasi_report_retur_resep_v2.html');
 	
 		$tgl1 = $this->get_var('tgl1',date('01-m-Y'));
@@ -2090,7 +2102,7 @@ class retur_resep extends transaksi_farmasi
 						'VNAMA'	=> $rs->fields['nama_pasien'],
 						'VITEM'	=> $rs->fields['nama_brg'],
 						'VSATUAN'	=> $rs->fields['kode_satuan'],
-						'VJML'	=> $rs->fields['vol'],
+						'VJML'	=> $rs->fields['vol'] * -1,
 						'VTUNAI'	=> $this->format_money($base,$rs->fields['debet']),
 						'VJAMIN'	=> $hrg_dijamin,
 						'VPENJAMIN' => $rs->fields['ifirm_name'],
@@ -2109,6 +2121,7 @@ class retur_resep extends transaksi_farmasi
 						'VKODE_ITEM' => $rs->fields['kode_brg'],
 						'VKODE_RETUR' => $rs->fields['reff_code'],
 						'VHARGA_JUAL' => $this->format_money($base,$rs->fields['harga_dasar'] + $rs->fields['hna']),
+						'VTOTALHARGA_JUAL' => $this->format_money($base,($rs->fields['harga_dasar'] + $rs->fields['hna']) * $rs->fields['vol']) * -1,
 						'VKODE_ITEM' => $rs->fields['kode_brg'],
 						'VPENJAMIN_TAMBAHAN' => $rs->fields['penjamin_tambahan'],
 						'VSTATUS_INVOICE' => $rs->fields['status_invoice'],
