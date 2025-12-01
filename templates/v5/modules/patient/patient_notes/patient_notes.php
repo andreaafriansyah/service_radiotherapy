@@ -2255,6 +2255,10 @@
       $locid_bapak = $locid;
       $doc_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
       $cito   = $r->fields['cito'] == 't' ? 'on' : '';
+      
+      $conclucion = json_decode($r->fields['other_data']);
+      $type_con = is_object($conclucion) ? $conclucion->conclucion->type : $conclucion;
+      $finish_note = is_object($conclucion) ? $conclucion->conclucion->text : $conclucion;
 
       if ($doc_id == '') $doc_id = NULL;
             
@@ -7143,6 +7147,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $palid   = $this->get_var('palid', '','txt');
       $user   = $this->S['userdata']->pid;
 
+      $type_con = $this->get_var('type_con', '','txt');
+      $finish_note = $this->get_var('finish_note', '','txt');
+
       $perawat_id = $this->get_var('perawat_id');
 
       $is_disc      = $this->get_var('cdis','f');
@@ -7296,6 +7303,27 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $nvdiag = str_replace(array('"',"'"), array('',''), $vdiag);
 
           $add_value = $add_field = '';
+          if($tipe == 'lab' )
+          {
+            if ($tgl_sampling !='') {
+              $add_field .= ", tgl_konsul";
+              $add_value .= ", '".$tgl_sampling."'";
+            }
+
+            if ($type_con != '' && $finish_note != '') {
+              $conclucion = [
+                'conclucion' => [
+                  'type' => $type_con,
+                  'text' => $finish_note,
+                ]
+              ];
+
+              $conclucion = json_encode($conclucion);
+              $add_field .= ", other_data";
+              $add_value .= ", '{$conclucion}'";
+            }
+          }
+
           // if($tipe == 'lab' AND $tgl_sampling !='')
           // {
           //    $add_field = ", tgl_konsul";
