@@ -29700,7 +29700,7 @@ WHERE a.pplid = b.pplid AND a.is_valid IS TRUE $addsql";
   function sub_ready_to_post_per_row($base)/*{{{*/
   {
     // $base->db->debug=true;
-    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (5,28,34,52,51,53,54,55,56,67)";
+    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (5,28,34,52,51,53,54,55,56,67,21)";
     $rs = $base->dbquery($sql);
     #$rs2 = $base->dbquery($sql);
     $no=0;
@@ -29717,7 +29717,7 @@ WHERE a.pplid = b.pplid AND a.is_valid IS TRUE $addsql";
     /*$sql = "UPDATE gl_transdetail SET is_fast_update='t',is_posted='t' WHERE is_posted<>'t' AND gltid IN (SELECT gltid FROM gl_trans WHERE DATE(trans_date) <= DATE(now()) AND is_posted<>'t' AND gttid IN ({$sqlgttid}))";
     $ok = $base->dbquery($sql);*/
 
-    $sql_per_row = "SELECT * FROM gl_trans WHERE gttid NOT IN (5,28,34,52,51,53,54,55,56,67) and DATE(trans_date) <= DATE(now()) AND is_posted<>'t'";
+    $sql_per_row = "SELECT * FROM gl_trans WHERE gttid NOT IN (5,28,34,52,51,53,54,55,56,67,21) and DATE(trans_date) <= DATE(now()) AND is_posted<>'t'";
     $rs_per_row = $base->dbquery($sql_per_row);
 
     while (!$rs_per_row->EOF)
