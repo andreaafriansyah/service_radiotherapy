@@ -670,19 +670,6 @@ var MedicalSupport = {
 							return false;
 						}
 
-						if (type_con == '' || finish_note == '')
-						{
-							$.bigBox({
-								title : "Isian belum lengkap",
-								content : "Isian Conclucion Type dan Conclucion harus diisi, silakan lengkapi inputan untuk melanjutkan proses",
-								color : "#E43C3A",
-								icon : "fa fa-warning shake animated",
-								timeout : 5000
-							});
-
-							return false;
-						}
-
 						if (dk_lab )
 							labTxt += 'Diagnosa Klinis : ' + dk_lab + '\n';
 

@@ -4050,7 +4050,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 // *tambah check box is_test dan is_header (ok)
 // *tambah check box is_rujukan dan dropdown tipe hasil 1=angka,2=text (ok)
     		$tpl = $base->_get_tpl("laboratory_parameter_add.html");
-    		$tpl->defineDynamicBlock(array('row','rowradio'));
+    		$tpl->defineDynamicBlock(array('row','rowradio', 'satusehat'));
     		$tpl->defineDynamicBlock('item_list');
     		$this->_static_vars_parameter($base,$d,$tpl);
 		
@@ -4142,6 +4142,14 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 									'SEL3' => ($rs->fields['tipe_hasil'] == 3) ? "selected" : "",
 									'SEL4' => ($rs->fields['tipe_hasil'] == 4) ? "selected" : "",
 						));
+
+	    	$tpl->assignDynamic('satusehat', array(
+				'kode_lab_loinc' => $rs->fields['kode_lab_loinc'],
+				'display_lab_loinc' => $rs->fields['display_lab_loinc'],
+				'nama_lab_loinc' => $rs->fields['nama_lab_loinc'],
+				'kel_lab_loinc' => $rs->fields['kel_lab_loinc'],
+			));
+			$tpl->parseConcatDynamic('satusehat');
 						            
             $sql_lpg = "SELECT  a.lpgrname , a.lpgid
                         FROM lab_paramgroup a

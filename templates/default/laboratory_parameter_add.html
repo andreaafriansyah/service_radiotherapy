@@ -411,6 +411,38 @@ function updateIndex ()
 
 	</form>
 	
+	<form class="forms">
+		<div class="form-bg" id="div_mapping_loinc_satusehat">
+			<header>Mapping Loinc Satusehat</header>
+
+			<table width="100%" class="typ1 strp noborder" id="listMappingLoincSatusehat">
+	           <thead>
+	             	<tr>
+		                <th>{{Kode Satusehat}}</th>
+		                <th>{{Display Satusehat}}</th>
+		                <th>{{Nama Satusehat}}</th>
+		                <th>{{Kategori Satusehat}}</th>
+		                <th>{{Fungsi}}</th>
+	             	</tr>
+	           	</thead>
+	           	<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: satusehat -->
+					<tr>
+						<td>{kode_lab_loinc}</td>
+						<td>{display_lab_loinc}</td>
+						<td>{nama_lab_loinc}</td>
+						<td>{kel_lab_loinc}</td>
+						<td align="center">
+							<a href="#" onclick="NewWindow('?mod=satusehat&cmd=edit_satusehat_laboratory_loinc&lpid={VLPID}','edit_satusehat_laboratory_loinc', 400, 350, 'yes')" title="Edit">
+								<i class="fa fa-edit"></i>
+							</a>
+						</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: satusehat -->
+				</tbody>
+	        </table>
+		</div>
+	</form>	
 
 <form class="forms" name="frm_input" action="?mod={VMOD_ACTION}&{SID}&jml_col={VJML_COL}&jml_row={VJML_ROW}&action={VACTION}&lpid={VLPID}" method="post" enctype="multipart/form-data">
 					<div class="padding-10 form-bg" style="border-right: 1px solid #ccc;">

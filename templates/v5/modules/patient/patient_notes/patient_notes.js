@@ -2719,19 +2719,6 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
               return false;
             }
-
-            if (type_con == '' || finish_note == '')
-            {
-              $.bigBox({
-                title : "Isian belum lengkap",
-                content : "Isian Conclucion Type dan Conclucion harus diisi, silakan lengkapi inputan untuk melanjutkan proses",
-                color : "#E43C3A",
-                icon : "fa fa-warning shake animated",
-                timeout : 5000
-              });
-
-              return false;
-            }
             // E: KEBUTUHAN SATU SEHAT HARUS MANDATORY
 
             $(listLab).each(function(){

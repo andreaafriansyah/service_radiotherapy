@@ -1100,7 +1100,7 @@ class list_order extends laboratory
 			return $combo_lab;
 		}/*}}}*/	
 		
-		function sub_laboratorium_list_order_edit($base)/*{{{*/
+		function sub_laboratorium_list_order_edit ($base)/*{{{*/
 		{					
 			
 			//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
@@ -2633,27 +2633,7 @@ class list_order extends laboratory
             }
 						
 						//last edit icep 160713
-						$sub_row .= "<tr>
-							<td></td>
-							<td>&nbsp;</td>
-							<td valign='top'>
-								<strong>".$vno.'.'.$no.".".$sub_no."</strong>
-								&nbsp;".$rschild1->fields['lpname']."&nbsp;&nbsp;".$formula1.
-								"<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild1->fields['is_rujukan']}\" />
-								<input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" />
-								<br \> 
-								".$cb_supp1." 
-							</td>
-							<td>$snomedct_speciment1</td>
-							<td>$snomedct_collect_method1</td>
-							<td>".$hasil1."</td>
-							<td align='center'>".$nnormal1."</td>
-							<td>".$info_nreff1."</td>
-							<td>".$note_nnormal1.$input_flag1."</td>
-							<td>".$rschild1->fields['lpsatuan']."</td>
-							<td align='center'>".$deplo."</td>
-							<td align='center'></td>
-						</tr>";
+						$sub_row .= "<tr><td>&nbsp;</td><td>&nbsp;</td><td valign='top'><strong>".$vno.'.'.$no.".".$sub_no."</strong>&nbsp;".$rschild1->fields['lpname']."&nbsp;&nbsp;".$formula1."<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild1->fields['is_rujukan']}\" /><input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" /><br \> ".$cb_supp1." </td><td>".$metode1."</td><td>".$hasil1."</td><td align='center'>".$nnormal1."</td><td>".$info_nreff1."</td><td>".$note_nnormal1."</td><td>".$rschild1->fields['lpsatuan']."</td><td align='center'>".$deplo."</td><td align='center'></td></tr>";	
 						
 						$sqlchild2 = "SELECT c.lpid, c.lpname, c.nreff, c.lpsatuan, c.tipe_hasil, b.lodid, b.result, b.kode_supp, c.is_rujukan, 
 												c.kode_rujukan, c.is_header, b.subdata, b.nnormal_sub, b.nnormal,b.subkode_supp,id_parent, b.is_deplo,
@@ -2770,28 +2750,7 @@ class list_order extends laboratory
 							}
 						
 							//editicep
-							$sub_row .= "<tr>
-								<td></td>
-								<td>&nbsp;</td>
-								<td valign='top'>
-									&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-									<strong>".$vno.'.'.$no.".".$sub_no.".".$sub_no2."</strong>
-									&nbsp;".$rschild2->fields['lpname']."&nbsp;&nbsp;".$formula2.
-									"<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild2->fields['is_rujukan']}\" />
-									<input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" />
-									<br \>
-									&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ".$cb_supp2." 
-								</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>".$hasil2."</td>
-								<td align='center'>".$nnormal2."</td>
-								<td>".$info_nreff2."</td>
-								<td>".$note_nnormal2.$input_flag2."</td>
-								<td>".$rschild2->fields['lpsatuan']."</td>
-								<td align='center'>".$deplo."</td>
-								<td align='center'></td>
-							</tr>";
+							$sub_row .= "<tr><td>&nbsp;</td><td>&nbsp;</td><td valign='top'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>".$vno.'.'.$no.".".$sub_no.".".$sub_no2."</strong>&nbsp;".$rschild2->fields['lpname']."&nbsp;&nbsp;".$formula2."<input type=\"hidden\" id=\"is_rujukan\" name=\"is_rujukan[]\" value=\"{$rschild2->fields['is_rujukan']}\" /><input type=\"hidden\" id=\kode_rujukan\" name=\"kode_rujukan[]\" /><br \>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ".$cb_supp2." </td><td>".$metode2."</td><td>".$hasil2."</td><td align='center'>".$nnormal2."</td><td>".$info_nreff2."</td><td>".$note_nnormal2."</td><td>".$rschild2->fields['lpsatuan']."</td><td align='center'>".$deplo."</td><td align='center'></td></tr>";	
 							$rschild2->moveNext();
 							$sub_no2++;
 						}

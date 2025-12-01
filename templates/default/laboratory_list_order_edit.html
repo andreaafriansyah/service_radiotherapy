@@ -132,7 +132,7 @@
 		const formData = new FormData(form)
 		const speciment_length = $('#table-speciment > tbody > tr').length
 
-		const typeConclusion = formData.get('type_c')
+		/*const typeConclusion = formData.get('type_c')
 		if (!formData.get(`finish_note[${typeConclusion}]`)) { alert('Catatan harus diisi!.'); return false; }
 		if (!formData.has('hl7_cate') || !formData.get('hl7_cate')) { alert('HL7 Category harus diisi!.'); return false; }
 		if (!formData.has('iduser') || !formData.get('iduser')) { alert('Petugas Sampling harus diisi!.'); return false; }
@@ -140,6 +140,7 @@
 		if (!formData.has('tgl_diterima') || !formData.get('tgl_diterima') || !formData.has('jam_diterima') || !formData.get('jam_diterima')) { alert('Tgl. Jam Diterima harus diisi!.'); return false; }
 		if (!formData.has('tgl_issued') || !formData.get('tgl_issued') || !formData.has('jam_issued') || !formData.get('jam_issued')) { alert('Tgl. Jam Issued harus diisi!.'); return false; }
 		if (!formData.has('tgl_efektif') || !formData.get('tgl_efektif') || !formData.has('jam_efektif') || !formData.get('jam_efektif')) { alert('Tgl. Jam Efektif harus diisi!.'); return false; }
+		*/
 
 		if (confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
 			form.submit();
@@ -513,7 +514,8 @@
 						{VMETODE}
 					</td>
 
-					<td valign="top"> {VRESULT}
+					<td valign="top"> 
+						{VRESULT}
 						<input name="lpid" type="hidden" id="lpid" value="{LPID}" /><input type="hidden" name="lodid[]"
 							value="{VLODID}" />
 					</td>
@@ -590,7 +592,7 @@
 				</fieldset>
 				<fieldset>
 					<div>
-						<label class="required">HL7 Category *</label>
+						<label>HL7 Category *</label>
 						{CB_HL7_CATE}
 					</div>
 				</fieldset>
@@ -616,7 +618,7 @@
 
 				<fieldset class="hlf">
 					<div>
-						<label class="required">Tgl. Jam Issued *</label>
+						<label>Tgl. Jam Issued *</label>
 						<input id="tgl_issued" name="tgl_issued" value="{VTGL_ISSUED}" type="text"
 							style="float: left; width: 100px; margin-right: 5px;">
 						<input id="jam_issued" name="jam_issued" value="{VJAM_ISSUED}" type="text" readonly=""
@@ -625,7 +627,7 @@
 				</fieldset>
 				<fieldset class="hlf">
 					<div>
-						<label class="required">Tgl. Jam Efektif *</label>
+						<label>Tgl. Jam Efektif *</label>
 						<input id="tgl_efektif" name="tgl_efektif" value="{VTGL_EFEKTIF}" type="text"
 							style="float: left; width: 100px; margin-right: 5px;">
 						<input id="jam_efektif" name="jam_efektif" value="{VJAM_EFEKTIF}" type="text" readonly=""
