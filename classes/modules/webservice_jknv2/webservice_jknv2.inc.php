@@ -5495,7 +5495,7 @@ class webservice_jknv2 extends Modules
         if($excel == 't'){
             header('content-type: application/vnd.ms-excel');
             header('Content-Disposition: attachment; filename=monitoring_pengiriman_jkn.xls');
-            $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_jkn_new_prn.html');
+            $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_new_jkn_prn.html');
             $filename       = $base->kcfg['basedir']."/images/style.css";
             $fd             = fopen ($filename, "r");
             $css            = fread ($fd, filesize ($filename));
@@ -5504,7 +5504,7 @@ class webservice_jknv2 extends Modules
             $tpl->defineDynamicBlock(array('XLSHIDE'));
             $tpl->assign('XLSHIDE', '');
         }elseif($print == 't'){
-            $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_jkn_new_prn.html');
+            $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_new_jkn_prn.html');
         }else{
             $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_jkn_new.html');
         }
@@ -5691,15 +5691,15 @@ class webservice_jknv2 extends Modules
                   WHEN bb.regpid IS NOT NULL THEN bc.name_formal
                   WHEN ca.peid IS NOT NULL THEN cc.name_formal
                   END) AS dept,
-                  MAX(CASE WHEN a.status = '-1' THEN a.create_time END) AS waktu_task_m1,
-                  MAX(CASE WHEN a.status = '-5' THEN a.create_time END) AS waktu_task_m5,
-                  MAX(CASE WHEN a.status = '1' THEN a.create_time END) AS waktu_task_1,
-                  MAX(CASE WHEN a.status = '2' THEN a.create_time END) AS waktu_task_2,
-                  MAX(CASE WHEN a.status = '3' THEN a.create_time END) AS waktu_task_3,
-                  MAX(CASE WHEN a.status = '4' THEN a.create_time END) AS waktu_task_4,
-                  MAX(CASE WHEN a.status = '5' THEN a.create_time END) AS waktu_task_5,
-                  MAX(CASE WHEN a.status = '6' THEN a.create_time END) AS waktu_task_6,
-                  MAX(CASE WHEN a.status = '7' THEN a.create_time END) AS waktu_task_7,
+                  MAX(CASE WHEN a.status = '-1' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m1,
+                  MAX(CASE WHEN a.status = '-5' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m5,
+                  MAX(CASE WHEN a.status = '1' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_1,
+                  MAX(CASE WHEN a.status = '2' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_2,
+                  MAX(CASE WHEN a.status = '3' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_3,
+                  MAX(CASE WHEN a.status = '4' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_4,
+                  MAX(CASE WHEN a.status = '5' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_5,
+                  MAX(CASE WHEN a.status = '6' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_6,
+                  MAX(CASE WHEN a.status = '7' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_7,
                   MAX(CASE WHEN a.status = '-1' THEN a.status_code END) AS code_task_m1,
                   MAX(CASE WHEN a.status = '-5' THEN a.status_code END) AS code_task_m5,
                   MAX(CASE WHEN a.status = '1' THEN a.status_code END) AS code_task_1,
@@ -5747,7 +5747,7 @@ class webservice_jknv2 extends Modules
         $p = new TeraNavbar($base,'row');
         $p->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ...
         $base->kcfg['maxnum'] = 10;
-        if ($is_excel || $this->S['userdata']->pid == 1)
+        if ($excel || $print)
         {
           $rs = $base->dbquery($sql); //ngga ada paging
         }

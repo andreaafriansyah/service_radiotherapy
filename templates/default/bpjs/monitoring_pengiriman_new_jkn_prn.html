@@ -27,39 +27,49 @@
         <table width="100%" class="bdr1 pad">
                 <thead>
                         <tr>
-                                <th rowspan="2" width="2%">No</th>
+                                <th rowspan="2">No</th>
+                                <th rowspan="2">No. RM</th>
+                                <th rowspan="2">Nama Pasien</th>
+                                <th rowspan="2">No Registrasi</th>
+                                <th rowspan="2">Tanggal Registrasi</th>
                                 <th rowspan="2">Kode Booking</th>
-                                <th rowspan="2">Task ID</th>
-                                <th rowspan="2">Petugas</th>
-                                <th rowspan="2">Waktu</th>
-                                <th colspan="3" style="text-align:center;">Detail Pasien</th>
-                                <th colspan="3" style="text-align:center;">Status Pengiriman
-                                </th>
+                                <th rowspan="2">Departemen / Polikinik</th>
+                                <th colspan="9">Response Code Task ID</th>
                         </tr>
                         <tr>
-                                <th>Nama</th>
-                                <th>No. Reg</th>
-                                <th>Poli</th>
-                                <th>URL</th>
-                                <th>Kode Respon</th>
-                                <th>Message</th>
+                                <th width="5%">T/A</th>
+                                <th width="5%">1</th>
+                                <th width="5%">2</th>
+                                <th width="5%">3</th>
+                                <th width="5%">4</th>
+                                <th width="5%">5</th>
+                                <th width="5%">TA Farmasi</th>
+                                <th width="5%">6</th>
+                                <th width="5%">7</th>
                         </tr>
                 </thead>
                 <!-- BEGIN DYNAMIC BLOCK: row -->
                 <tbody>
-                        <tr style="background-color:{VBG};">
-                                <td align="center">{VNO}</td>
-                                <td align="center">{VNOORDER} <input type="hidden" value="{VNOORDER_ASLI}" /></td>
-                                <td align="center">{VTASKID}</td>
-                                <td>{VUSER}</td>
-                                <td align="left">{VCREATE_TIME}</td>
-                                <td>{VPASIEN}</td>
-                                <td>{VNO_REG}</td>
-                                <td>{VPOLI}</td>
-                                <td>{VURL}</td>
-                                <td align="center">{VCODE_STATUS}</td>
-                                <td>{VMESSAGE}</td>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                                <td align="center">{vno}</td>
+                                <td>{vpid}</td>
+                                <td>{vnama_pasien}</td>
+                                <td>{vno_reg}</td>
+                                <td>{vreg_date}</td>
+                                <td>{vkode_booking}</td>
+                                <td>{vname_formal}</td>
+                                <td align="center" style="{vm1_bg}">{vm1}</td>
+                                <td align="center" style="{v1_bg}">{v1}</td>
+                                <td align="center" style="{v2_bg}">{v2}</td>
+                                <td align="center" style="{v3_bg}">{v3}</td>
+                                <td align="center" style="{v4_bg}">{v4}</td>
+                                <td align="center" style="{v5_bg}">{v5}</td>
+                                <td align="center" style="{vm5_bg}">{vm5}</td>
+                                <td align="center" style="{v6_bg}">{v6}</td>
+                                <td align="center" style="{v7_bg}">{v7}</td>
                         </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
                 </tbody>
                 <!-- END DYNAMIC BLOCK: row -->
         </table>
