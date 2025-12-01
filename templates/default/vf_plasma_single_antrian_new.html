@@ -1,117 +1,263 @@
 <!-- start vf_plasma_single_antrian_new.html -->
 <script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
 <script type="text/javascript" src="assets/base/scripts/system/jquery.marquee.js"></script>
+<script src="/path/to/socket.io.min.js"></script>
 <script type="text/javascript">
 
-    $(document).ready(function () {
+	const queue = [];
+	let running = false;
 
-        $('body').layout({ 
-            
-                applyDefaultStyles:     false
-            ,   center__paneSelector:   ".general-container" 
-            ,   center__onresize:       "middleLayout.resizeAll" 
+	function callQueue(list) {
+		running = true;
+		playAudio(list.shift()).then(() => {
+			if (list.length) {
+				callQueue(list);
+			} else if (queue.length) {
+				callQueue(queue.shift());
+			} else {
+				running = false;
+			}
+		});
+	}
 
-        });
+	function playAudio(url) {
+		return new Promise((resolve, reject) => {
+			const audio = new Audio();
+			audio.preload = "auto";
+			audio.autoplay = true;
+			audio.onerror = reject;
+			audio.onended = resolve;
+			audio.src = url;
+		});
+	}
 
-        $('.general-container').layout({ 
-            
-                applyDefaultStyles:     false
-            ,   center__paneSelector:   ".center" 
-            ,   center__onresize:       "middleLayout.resizeAll" 
+	function initSocketFarmasi() {
+		const NODE_URL = "{IPNODEJS}";
+		const SOCKET_GROUP = "plasma.farmasi"; // samakan dengan backend
 
-            ,   north__paneSelector:    ".top" 
-            ,   north__size:            68
-            ,   north__resizable:       false
-            ,   north__closable:        false
-            ,   north__spacing_open:    0
+		const socket = io(NODE_URL);
+		socket.on('connect_error', () => {
+			console.log('Gagal menghubungkan ke socket.');
+		});
+		socket.on('connect', () => {
+			console.log('Connected to plasma farmasi socket.');
+		});
+
+		// event dari server: "socket.{SOCKET_GROUP}"
+		socket.on('socket.' + SOCKET_GROUP, function (data) {
+			// data: { single_antrian, psacid, loket, act }
+
+			// tampilkan di area current (opsional: sesuaikan id DOM Anda)
+			$('#td_VCNR').html(data.single_antrian); // atau pilih elemen yang sesuai
+			$('#nama_VCNR').html(''); // jika ingin isi nama, perlu kirim dari server
+			$('#reg_VCNR').html('<span>REG #</span>');
+			$('#mr_VCNR').html('<span>MR #</span>');
+
+			// rakit audio queue
+			if (data.act == 1) {
+				const playList = [
+					"audio/bell.wav",
+					"audio/no_antrian.mp3"
+				];
+
+				// parsing pola seperti "NR023", "R015", "A123" -> huruf + 3 digit
+				const match = (data.single_antrian || '').toString().match(/(^\D+)(\d{3})/);
+				if (match) {
+					const kode = match[1];     // alfabet
+					const nomor = parseInt(match[2], 10);
+
+					// alfabet
+					playList.push('audio/alfabet/' + kode + '.mp3');
+
+					// eja angka seperti logic contoh pertama
+					const digits = nomor.toString().split('');
+					const len = digits.length;
+					const last = digits[len - 1];
+					let panggilAkhir = false;
+
+					if (nomor <= 20) {
+						playList.push('audio/' + nomor + '.mp3');
+					} else {
+						// AWAL
+						playList.push('audio/' + digits[0] + '0'.repeat(len - 1) + '.mp3');
+
+						// TENGAH (ratusan/puluhan)
+						if (len === 3 && digits[1] != 0) {
+							const tengah = parseInt(digits[1] + digits[2], 10);
+							if (last != 0 && tengah >= 20) {
+								playList.push('audio/' + digits[1] + '0.mp3');
+								panggilAkhir = true;
+							} else if (tengah <= 20 || tengah % 10 == 0) {
+								playList.push('audio/' + tengah + '.mp3');
+							}
+							if (tengah % 10 != 0 && tengah >= 20) panggilAkhir = true;
+						} else {
+							panggilAkhir = true;
+						}
+
+						// AKHIR
+						if (last != 0 && panggilAkhir) playList.push('audio/' + last + '.mp3');
+					}
+				} else {
+					playList.push('audio/' + (data.single_antrian || '') + '.mp3');
+				}
+
+				if (!running) {
+					callQueue(playList);
+				} else {
+					queue.push(playList);
+				}
+			}
+
+			const $row = $(`
+        <div id="row-psacid-${data.psacid}" class="row-done">
+          <span class="done-antrian">${data.single_antrian}</span>
+          <span class="done-loket">${data.loket || ''}</span>
+        </div>
+      `);
+			$('#plasma-table-antrian').prepend($row);
+			$('#plasma-table-antrian').children().each(function (i) {
+				if (i >= 7) $(this).remove();
+			});
+		});
+	}
+
+	$(document).ready(function () {
+
+		$('body').layout({
+
+			applyDefaultStyles: false
+			, center__paneSelector: ".general-container"
+			, center__onresize: "middleLayout.resizeAll"
+
+		});
+
+		$('.general-container').layout({
+
+			applyDefaultStyles: false
+			, center__paneSelector: ".center"
+			, center__onresize: "middleLayout.resizeAll"
+
+			, north__paneSelector: ".top"
+			, north__size: 68
+			, north__resizable: false
+			, north__closable: false
+			, north__spacing_open: 0
 
 
-            ,   south__paneSelector:    ".bottom" 
-            ,   south__size:            50
-            ,   south__resizable:       false
-            ,   south__closable:        false
-            ,   south__spacing_open:    0
+			, south__paneSelector: ".bottom"
+			, south__size: 50
+			, south__resizable: false
+			, south__closable: false
+			, south__spacing_open: 0
 
 
-        });
+		});
 
-        $('.center').layout({ 
-            
-                applyDefaultStyles:     false
-            ,   center__paneSelector:   ".bottom-center" 
-            ,   center__onresize:       "middleLayout.resizeAll" 
+		$('.center').layout({
 
-        });
+			applyDefaultStyles: false
+			, center__paneSelector: ".bottom-center"
+			, center__onresize: "middleLayout.resizeAll"
 
-        $('.bottom-center').layout({ 
-            
-                applyDefaultStyles:     false
-            ,   center__paneSelector:   ".bottom-right" 
-            ,   center__onresize:       "middleLayout.resizeAll" 
+		});
 
-            ,   west__paneSelector:    ".bottom-left" 
-            ,   west__size:            "50%"
-            ,   west__resizable:       false
-            ,   west__closable:        false
-            ,   west__spacing_open:    0
+		$('.bottom-center').layout({
 
-        });
+			applyDefaultStyles: false
+			, center__paneSelector: ".bottom-right"
+			, center__onresize: "middleLayout.resizeAll"
 
-        $('.bottom-left').layout({ 
-            
-                applyDefaultStyles:     false
-            ,   center__paneSelector:   ".list-bl" 
-            ,   center__onresize:       "middleLayout.resizeAll" 
+			, west__paneSelector: ".bottom-left"
+			, west__size: "50%"
+			, west__resizable: false
+			, west__closable: false
+			, west__spacing_open: 0
 
-            ,   north__paneSelector:    ".list-header-bl" 
-            ,   north__size:            32
-            ,   north__resizable:       false
-            ,   north__closable:        false
-            ,   north__spacing_open:    0
+		});
 
-        });
+		$('.bottom-left').layout({
 
-        $('.bottom-right').layout({ 
-            
-                applyDefaultStyles:     false
-            ,   center__paneSelector:   ".list-br" 
-            ,   center__onresize:       "middleLayout.resizeAll" 
+			applyDefaultStyles: false
+			, center__paneSelector: ".list-bl"
+			, center__onresize: "middleLayout.resizeAll"
 
-            ,   north__paneSelector:    ".list-header-br" 
-            ,   north__size:            32
-            ,   north__resizable:       false
-            ,   north__closable:        false
-            ,   north__spacing_open:    0
+			, north__paneSelector: ".list-header-bl"
+			, north__size: 32
+			, north__resizable: false
+			, north__closable: false
+			, north__spacing_open: 0
 
-        });
+		});
 
-		$("#marquee").marquee({yScroll: "bottom"});
+		$('.bottom-right').layout({
 
-    });
+			applyDefaultStyles: false
+			, center__paneSelector: ".list-br"
+			, center__onresize: "middleLayout.resizeAll"
 
+			, north__paneSelector: ".list-header-br"
+			, north__size: 32
+			, north__resizable: false
+			, north__closable: false
+			, north__spacing_open: 0
 
-function show_list_resep(awal)
-{
-	$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=NR",{a:1},function(data){
-		$('#paten_single').html(data);
+		});
+
+		$("#marquee").marquee({ yScroll: "bottom" });
+
 	});
 
-	$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=R&is_racikan=t",{a:1},function(data){
-		$('#racik_single').html(data);
+
+	function show_list_resep(awal) {
+		var tipe = '{VTIPE}';
+		
+		if (tipe == 3) {
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=NR", { a: 1 }, function (data) {
+				$('#paten_single').html(data);
+			});
+
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=R&is_racikan=t", { a: 1 }, function (data) {
+				$('#racik_single').html(data);
+			});
+		} else if (tipe == 4) {
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=NRi&is_bpjs=t", { a: 1 }, function (data) {
+				$('#paten_single').html(data);
+			});
+
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=R&is_racikan=t&is_bpjs=t", { a: 1 }, function (data) {
+				$('#racik_single').html(data);
+			});
+		} else if (tipe == 5) {
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=NRi&is_swicc=t", { a: 1 }, function (data) {
+				$('#paten_single').html(data);
+			});
+
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=R&is_racikan=t&is_swicc=t", { a: 1 }, function (data) {
+				$('#racik_single').html(data);
+			});
+		} else if (tipe == 6) {
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=NRi&is_bpjs=t&is_swicc=t", { a: 1 }, function (data) {
+				$('#paten_single').html(data);
+			});
+
+			$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=R&is_racikan=t&is_bpjs=t&is_swicc=t", { a: 1 }, function (data) {
+				$('#racik_single').html(data);
+			});
+		}
+	}
+
+	function setAutoRefreshList(awal) {
+		//per 8 detik ngerefresh data
+		show_list_resep(awal);
+		setTimeout("setAutoRefreshList(1)", 18000);
+	}
+
+	$(document).ready(function () {
+
+		setAutoRefreshList(0);
+		initSocketFarmasi();
 	});
-}
-
-function setAutoRefreshList(awal)
-{
-	//per 8 detik ngerefresh data
-	show_list_resep(awal);
-	setTimeout("setAutoRefreshList(1)",18000);
-}
-
-$(document).ready(function () {
-
-	setAutoRefreshList(0);
-});
 </script>
 
 <div class='general-container' style="padding: 20px; background: #F5F7FA;">
@@ -122,23 +268,27 @@ $(document).ready(function () {
 		</center>
 	</div>
 	<div class="center" style="background: #F5F7FA; overflow: hidden;">
-		
+
 		<div class="bottom-center">
 
 			<div class="bottom-left" style="padding: 5px;">
-				<div class="list-header-bl" style="border: 1px solid #ccc; border-bottom: none; text-align: center; padding: 12px; font-family: 'Circular Std Bold'; font-size: 18px; border-top-left-radius: 3px; border-top-right-radius: 3px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); color: #234B9E;">
+				<div class="list-header-bl"
+					style="border: 1px solid #ccc; border-bottom: none; text-align: center; padding: 12px; font-family: 'Circular Std Bold'; font-size: 18px; border-top-left-radius: 3px; border-top-right-radius: 3px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); color: #234B9E;">
 					ANTRIAN OBAT NON RACIKAN
 				</div>
-				<div class="list-bl" style="border: 1px solid #ccc; border-top: none; overflow: hidden; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);">
+				<div class="list-bl"
+					style="border: 1px solid #ccc; border-top: none; overflow: hidden; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);">
 					<ul style="margin: 15px; text-shadow: 0 0 2px rgba(0,0,0,.08);" id='paten_single'></ul>
 				</div>
 			</div>
 
 			<div class="bottom-right" style="padding: 5px;">
-				<div class="list-header-br" style="border: 1px solid #ccc; border-bottom: none; text-align: center; padding: 12px; font-family: 'Circular Std Bold'; font-size: 18px; border-top-left-radius: 3px; border-top-right-radius: 3px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); color: #234B9E;">
+				<div class="list-header-br"
+					style="border: 1px solid #ccc; border-bottom: none; text-align: center; padding: 12px; font-family: 'Circular Std Bold'; font-size: 18px; border-top-left-radius: 3px; border-top-right-radius: 3px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); color: #234B9E;">
 					ANTRIAN OBAT RACIKAN
 				</div>
-				<div class="list-br" style="border: 1px solid #ccc; border-top: none; overflow: hidden; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);">
+				<div class="list-br"
+					style="border: 1px solid #ccc; border-top: none; overflow: hidden; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);">
 					<ul style="margin: 15px; text-shadow: 0 0 2px rgba(0,0,0,.08);" id='racik_single'></ul>
 				</div>
 			</div>
@@ -158,11 +308,12 @@ $(document).ready(function () {
 				position: relative;
 				overflow: hidden;
 				/* optional styles for appearance */
-				height: 40px; /* height should be included to reserve visual space for the marquee */
+				height: 40px;
+				/* height should be included to reserve visual space for the marquee */
 				background: #fff;
 				border: 1px solid #ccc;
 				border-radius: 3px;
-				box-shadow: 0 2px 2px rgba(0,0,0,.08);
+				box-shadow: 0 2px 2px rgba(0, 0, 0, .08);
 			}
 
 			ul.marquee li {
@@ -171,17 +322,18 @@ $(document).ready(function () {
 				top: -999em;
 				left: 0;
 				display: block;
-				white-space: nowrap; /* keep all text on a single line */
+				white-space: nowrap;
+				/* keep all text on a single line */
 				/* optional styles for appearance */
 				color: #244CA0;
 				font-family: 'Circular Std Medium';
 				font-size: 1.4rem;
 				padding: 10px;
-				text-shadow: 0 0 2px rgba(0,0,0,.08);
+				text-shadow: 0 0 2px rgba(0, 0, 0, .08);
 			}
 		</style>
 		<ul id="marquee" class="marquee">
-      <li>{VF_RUNTEXT}</li>
+			<li>{VF_RUNTEXT}</li>
 		</ul>
 	</div>
 
