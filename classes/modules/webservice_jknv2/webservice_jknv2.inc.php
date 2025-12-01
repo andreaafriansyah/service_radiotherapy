@@ -4987,7 +4987,7 @@ class webservice_jknv2 extends Modules
 
   function sub_monitoring_pengiriman($base)  /*{{{*/
   {
-        if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $excel = $this->get_var('excel');
         $print = $this->get_var('print');
 
@@ -8960,3 +8960,4 @@ class webservice_jknv2 extends Modules
 }
 
 ?>
+
