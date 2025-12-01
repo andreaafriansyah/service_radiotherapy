@@ -3014,7 +3014,7 @@ $ok  = $base->dbQuery($sql);
 
   function sub_bukti_pembayaran_instansi($base)
   {
-//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bukti_pembayaran_instansi.html');
     $tpl->defineDynamicBlock('row');
      $this->info_rs($base,$tpl);
@@ -3062,14 +3062,15 @@ $ok  = $base->dbQuery($sql);
                    ORDER BY i.mydate";
 		 }else{
      	$sql = "SELECT aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
-                          get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&RSDH=uonsg4p61j5m5d0hktit1c6gb7') as mystat,sum(g.diskon_amount) as diskon,aa.gcode,aa.bank
+                          get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&RSDH=uonsg4p61j5m5d0hktit1c6gb7') as mystat,sum(g.diskon_amount) as diskon,aa.gcode,aa.bank, aa.detailnote
             FROM (
                         SELECT (CASE WHEN lower(h.detailnote) LIKE lower('%migrasi%') THEN 1 ELSE 0 END) as is_migrasi,g.gltid, DATE(g.trans_date) as trans_date, SUM(h.credit) as amount, g.glcode,
                           (CASE WHEN g.reff_id = 0 THEN 
                               (SELECT x.other_id FROM gl_transdetail x WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1) 
                              ELSE g.reff_id END) as reff_id,
                              h.reff_id as reff_gajid,
-                             h.create_id as si_payment,
+			     h.create_id as si_payment,
+				i.detailnote,
                              (SELECT gcode from gl_trans where gltid = g.gltid) as gcode,j.coaname as bank
                         FROM v_gl_trans g 
                         INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.reff_id is not null) 
@@ -3077,7 +3078,7 @@ $ok  = $base->dbQuery($sql);
                         INNER JOIN gl_coa j ON (i.coaid = j.coaid)
                         WHERE g.gttid = $gttidnya
                           AND DATE(g.trans_date) BETWEEN '$tgl1' AND '$tgl2' 
-                        GROUP BY (CASE WHEN lower(h.detailnote) LIKE lower('%migrasi%') THEN 1 ELSE 0 END),g.gltid, g.trans_date, g.glcode, g.reff_id ,h.reff_id,h.create_id,gcode,j.coaname
+                        GROUP BY (CASE WHEN lower(h.detailnote) LIKE lower('%migrasi%') THEN 1 ELSE 0 END),g.gltid, g.trans_date, g.glcode, g.reff_id ,h.reff_id,h.create_id,gcode,j.coaname, i.detailnote
                         ORDER BY DATE(g.trans_date) DESC
                     ) aa 
                     LEFT JOIN insurance_firm f ON aa.reff_id = f.ifirm_id 
@@ -3087,7 +3088,7 @@ $ok  = $base->dbQuery($sql);
 										LEFT JOIN gl_transdetail k ON (aa.gltid = k.gltid AND k.credit = 0 AND k.gttid_type = 2 AND k.dccid IS NULL)
                     WHERE 1=1  AND (CASE WHEN '$from' = 'payment_ar' THEN 1 = 1 WHEN '$from' = 'manual_ar' THEN 1=1 ELSE aa.reff_id = $ifirm_id END)
                     AND aa.gltid = '".$gltid."' 
-                    GROUP BY i.invoice_num,aa.gltid,aa.trans_date,aa.glcode,aa.reff_id,f.ifirm_name,i.mydate,aa.si_payment,aa.gcode,aa.bank, k.gltdid
+                    GROUP BY i.invoice_num,aa.gltid,aa.trans_date,aa.glcode,aa.reff_id,f.ifirm_name,i.mydate,aa.si_payment,aa.gcode,aa.bank, k.gltdid,  aa.detailnote
                    ORDER BY i.mydate";
 				}
         $rs = $base->dbQuery($sql);
@@ -3099,7 +3100,7 @@ $ok  = $base->dbQuery($sql);
         $tanggal_transaksi = $rs->fields['tgl_bayar'];
         $si_payment = $rs->fields['si_payment'];
         $gcode = $rs->fields['gcode'];
-
+	$keterangan = $rs->fields['detailnote'];
         if($rs->EOF)
         {
           $tpl->assign('row','<tr><td>Tidak Ada Data</td></tr>');
@@ -3161,13 +3162,14 @@ $ok  = $base->dbQuery($sql);
           'VFROM'=> $from,
 					'DISKON'=> ($from == 'manual_ar') ? 'POTONGAN' : 'DISKON',
 					'DISP_MANUAL'=> ($from == 'manual_ar') ? '' : 'none',
+					'VKETERANGAN' => $keterangan
           ));
 
     $this->tpl = $tpl;
   }
   
   function sub_list_payment_ar($base){
-//if($this->S['userdata']->pid==1)$base->db->debug=true;
+if($this->S['userdata']->pid==1)$base->db->debug=true;
   $startdate 		 = $this->get_var('startdate',date('d-m-Y'));
 	$enddate		 = $this->get_var('enddate',date('d-m-Y'));
 	$ifirm_id        = $this->get_var('ifirm_id');
@@ -3208,9 +3210,9 @@ $ok  = $base->dbQuery($sql);
 	
     if($trans != ""){
       if($status_doc == 'final' || $status_doc == 'all'){
-        $addtrans	= "AND (g.glcode = '$trans' OR d.invoice_num = '$trans')";
+        $addtrans	= "AND (glcode = '$trans'  OR '$trans' = ANY (regexp_split_to_array(tes.ar_list, ',')))";
       }else{
-        $addtrans	= "AND g.glcode = '$trans' ";
+        $addtrans	= "AND glcode = '$trans' ";
       }
     }
 
@@ -3425,64 +3427,32 @@ cek.count_final,
                   get_name(aa.dibekukan_oleh) AS dibekukan_oleh,
 		  get_name(al.create_id) AS finalisasi_oleh,
 		  null as count_final,
-		  aa.invoice_num,
+		  tes.ar_list AS invoice_num,
 		  'final' AS mystat2,
 		  NULL AS keterangan_ar
 		FROM (
                 SELECT g.gltid, DATE(g.trans_date) as trans_date, SUM(h.debet) as amount, g.glcode, 
                     (CASE WHEN g.reff_id = 0 THEN 
                       (SELECT x.other_id FROM gl_transdetail x WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1) 
-		    ELSE g.reff_id END) as reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname, 
-		    g.create_id AS dibekukan_oleh, dis.debet AS debet, d.invoice_num
+		    ELSE g.reff_id END) as reff_id, g.is_posted, h.detailnote, glc.coacode, glc.coaname, 
+		    g.create_id AS dibekukan_oleh, dis.debet AS debet
                 FROM v_gl_trans g 
 		INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3) 
-		INNER JOIN (
-          		SELECT DISTINCT ON (subid)
-              			gltdid,
-              			subid,
-              			gltid,
-              			reff_id
-          		FROM gl_transdetail
-          		WHERE 
-              			gttid_type = 1
-          		ORDER BY 
-              			subid,
-              			gltdid DESC   -- ambil gltdid terbaru      
-        	)g1 ON g1.gltid = g.gltid
-		LEFT JOIN (
-        		SELECT
-          			DISTINCT ON (ds.gltid) ds.gltid, ds.debet
-        		FROM gl_transdetail ds WHERE ds.credit = 0
-          			AND ds.dccid IS NOT NULL
-          			AND ds.gttid_type = 2
-        		ORDER BY ds.gltid, ds.reff_id DESC
-      		) dis ON dis.gltid = g.gltid
+      LEFT JOIN (
+
+        			SELECT ds.gltid, SUM(ds.debet) AS debet
+                        FROM gl_transdetail ds WHERE ds.credit = 0
+                                AND ds.dccid IS NOT NULL
+                                AND ds.gttid_type = 2
+                                
+                        GROUP BY ds.gltid
+                        ORDER BY ds.gltid
+      ) dis ON dis.gltid = g.gltid
 		LEFT JOIN gl_coa glc ON h.coaid = glc.coaid
-        LEFT JOIN (
-            SELECT DISTINCT ON (a.gaaid)
-              a.gajid,
-              a.gaaid,
-              c.ifirm_name,
-              b.coid,
-              c.ftid,
-              b.invoice_num
-            FROM gl_ar_ap_jo a
-            JOIN gl_ap_ar b ON a.gaaid = b.gaaid
-            JOIN insurance_firm c ON b.coid = c.ifirm_id
-            JOIN bill_patient d ON a.bpid = d.bpid
-            JOIN regpatient e ON d.regpid = e.regpid
-            JOIN person f ON f.pid = e.pid
-            WHERE 
-              b.mytype = 101
-              AND a.dp_reversed <> 0
-            ORDER BY 
-              a.gaaid,        -- GRUP
-              a.gajid DESC    -- ambil yang paling baru
-        ) d ON d.gaaid = g1.subid
-		WHERE g.gttid = 21 $addtrans 
+		WHERE g.gttid = 21 
                   AND DATE(g.trans_date) BETWEEN DATE('$tglawal') AND DATE('$tglakhir') 
-                GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname, g.create_id, dis.debet, d.invoice_num
-              ) aa 
+                GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id, g.is_posted, h.detailnote, glc.coacode, glc.coaname, g.create_id, dis.debet
+	      ) aa 
 	      INNER JOIN insurance_firm f ON aa.reff_id = f.ifirm_id
 /* STEP 1 — Ambil create_time terbaru */
 LEFT JOIN (
@@ -3496,8 +3466,30 @@ LEFT JOIN (
 LEFT JOIN approval_log al
        ON al.ref_id = almax.ref_id
       AND al.create_time = almax.last_time
-              LEFT JOIN person p ON al.alby = p.pid
-              WHERE 1=1 AND aa.invoice_num IS NOT NULL $addifirm $add_approval
+	      LEFT JOIN person p ON al.alby = p.pid
+  LEFT JOIN (
+    SELECT
+      gltid,
+      string_agg(DISTINCT ar, ',') AS ar_list
+    FROM
+      (
+        SELECT
+          gltid,
+          unnest(
+            regexp_matches(
+              detailnote, '(AR-[0-9]{4}/[0-9]{2}/[0-9]{2}/[0-9]+)',
+              'g'
+            )
+          ) AS ar
+        FROM
+          gl_transdetail
+        WHERE
+          gttid_type = 1
+      ) x
+    GROUP BY
+      gltid
+  ) tes ON aa.gltid = tes.gltid
+              WHERE 1=1 $addtrans $addifirm $add_approval
 	    ) z
 WHERE NOT (
     z.mystat = 'Draft'
@@ -3534,7 +3526,7 @@ WHERE NOT (
                 aa.coacode,
                 get_name(aa.dibekukan_oleh) AS dibekukan_oleh,
 		get_name(al.create_id) AS finalisasi_oleh,
-		aa.invoice_num,
+		tes.ar_list AS invoice_num,
 		'final' AS mystat2,
 		NULL AS keterangan_ar,
 		COALESCE(al.alstatus,0) AS alstatus
@@ -3542,56 +3534,29 @@ WHERE NOT (
               SELECT g.gltid, DATE(g.trans_date) as trans_date, SUM(h.debet) as amount, g.glcode, 
                   (CASE WHEN g.reff_id = 0 THEN 
                     (SELECT x.other_id FROM gl_transdetail x WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1) 
-                  ELSE g.reff_id END) as reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname,
-                    g.create_id AS dibekukan_oleh, dis.debet AS debet, d.invoice_num
-              FROM v_gl_trans g 
+		  ELSE g.reff_id END) as reff_id, 
+	      dis.debet,
+      glc.coacode, glc.coaname,  g.create_id AS dibekukan_oleh,
+      h.detailnote, g.is_posted			 
+	      FROM v_gl_trans g 
 	      INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3)
-      INNER JOIN (
-        SELECT DISTINCT ON (subid)
-            gltdid,
-            subid,
-            gltid,
-            reff_id
-        FROM gl_transdetail
-        WHERE 
-            gttid_type = 1
-        ORDER BY 
-            subid,
-            gltdid DESC   -- ambil gltdid terbaru      
-      )g1 ON g1.gltid = g.gltid	     
-		LEFT JOIN (                       
-			SELECT DISTINCT ON (ds.gltid) ds.gltid, ds.debet
+
+      LEFT JOIN (
+
+        			SELECT ds.gltid, SUM(ds.debet) AS debet
                         FROM gl_transdetail ds WHERE ds.credit = 0
                                 AND ds.dccid IS NOT NULL
                                 AND ds.gttid_type = 2
-                        ORDER BY ds.gltid, ds.reff_id DESC
-                ) dis ON dis.gltid = g.gltid
+                                
+                        GROUP BY ds.gltid
+                        ORDER BY ds.gltid
+      ) dis ON dis.gltid = g.gltid
 	      LEFT JOIN gl_coa glc ON h.coaid = glc.coaid
-LEFT JOIN (
-    SELECT DISTINCT ON (a.gaaid)
-      a.gajid,
-      a.gaaid,
-      c.ifirm_name,
-      b.coid,
-      c.ftid,
-      b.invoice_num
-    FROM gl_ar_ap_jo a
-    JOIN gl_ap_ar b ON a.gaaid = b.gaaid
-    JOIN insurance_firm c ON b.coid = c.ifirm_id
-    JOIN bill_patient d ON a.bpid = d.bpid
-    JOIN regpatient e ON d.regpid = e.regpid
-    JOIN person f ON f.pid = e.pid
-    WHERE 
-      b.mytype = 101
-      AND a.dp_reversed <> 0
-    ORDER BY 
-      a.gaaid,        -- GRUP
-      a.gajid DESC    -- ambil yang paling baru
-) d ON d.gaaid = g1.subid
-	      WHERE g.gttid = 21 $addtrans 
+	      WHERE g.gttid = 21  
                 AND DATE(g.trans_date) BETWEEN DATE('$tglawal') AND DATE('$tglakhir') 
-              GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id, h.is_posted, h.detailnote, glc.coacode, glc.coaname, g.create_id, dis.debet, d.invoice_num
-            ) aa 
+  GROUP BY 	
+g.gltid, g.trans_date, g.glcode, g.reff_id, dis.debet, glc.coacode, glc.coaname, g.create_id, h.detailnote, g.is_posted     
+		 ) aa 
             INNER JOIN insurance_firm f ON aa.reff_id = f.ifirm_id 
 /* STEP 1 — Ambil create_time terbaru */
 LEFT JOIN (
@@ -3611,7 +3576,27 @@ LEFT JOIN approval_log al
     GROUP BY a.ref_id
   )rj ON aa.gltid = rj.ref_id
 	    LEFT JOIN person p ON al.alby = p.pid
-            WHERE 1=1 AND aa.invoice_num IS NOT NULL $addifirm $add_approval
+LEFT JOIN (
+  SELECT
+      gltid,
+      string_agg(DISTINCT ar, ',') AS ar_list
+  FROM (
+      SELECT
+          gltid,
+          unnest(
+              regexp_matches(
+                  detailnote,
+                  '(AR-[0-9]{4}/[0-9]{2}/[0-9]{2}/[0-9]+)',
+                  'g'
+              )
+          ) AS ar
+      FROM gl_transdetail
+      WHERE gttid_type = 1
+  ) x
+  GROUP BY gltid
+
+) tes ON aa.gltid = tes.gltid
+            WHERE 1=1 $addtrans $addifirm $add_approval
           ";
         }
 
@@ -3814,7 +3799,7 @@ WHERE al.ref_id =".$gaaid);
 		    $vketerangan = $rs->fields['keterangan_ar'];
 	    }else if($rs->fields['mystat2'] == 'final'){
 		    $vtrans = $rs->fields['glcode'];
-		    $vinvoice_num = $rs->fields['invoice_num'];
+		    $vinvoice_num = str_replace(',', '<br>', $rs->fields['invoice_num']);
 		    $vketerangan = $rs->fields['detailnote'];
 	    }else{
 	    	    $vtrans = '';
