@@ -1860,6 +1860,307 @@ class retur_resep extends transaksi_farmasi
 		$this->tpl = $tpl;
 	}/*}}}*/
 
+	function sub_report_retur_resep_new($base)/*{{{*/
+	{
+		//B: use_db_mirror
+                $use_db_mirror = $this->_check_use_db_mirror($base);
+                if($use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }
+		//E: use_db_mirror
+
+
+		$tpl = $base->_get_tpl('farmasi_report_retur_resep_v2.html');
+	
+		$tgl1 = $this->get_var('tgl1',date('01-m-Y'));
+		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));
+		$nama_pasien = $this->get_var('nama_pasien');
+		$firm_id = $this->get_var('firm_id');
+		$nama_item = $this->get_var('nama_item');
+		
+		 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		
+		//XLS ATAU HTML ?
+		if ($this->get_var('xls') == 'yes')
+		{
+		  $tpl->defineDynamicBlock(array('row','xlshide'));
+		  $tpl->Assign('xlshide','');
+		  header('content-type: application/vnd.ms-excel');
+		  header('Content-Disposition: attachment; filename=list_retur_resep.xls');
+
+		  $filename   = $base->kcfg['basedir']."/images/style.css";
+		  $fd     = fopen ($filename, "r");
+		  $css    = fread ($fd, filesize ($filename));
+		  fclose ($fd);
+		  $filename   = $base->kcfg['basedir']."assets/styles/reset.css";
+		  $fd     = fopen ($filename, "r");
+		  $css    .= fread ($fd, filesize ($filename));
+		  fclose ($fd);
+		  $filename   = $base->kcfg['basedir']."assets/styles/frame.css";
+		  $fd     = fopen ($filename, "r");
+		  $css    .= fread ($fd, filesize ($filename));
+		  fclose ($fd);
+		  $newtpl = $base->_get_tpl('one_var.html');
+		  $newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
+		  $newtpl->parseConcat();
+		}
+		else
+		{
+		  $tpl->defineDynamicBlock(array('row'));
+		}
+		
+        $pj	= $base->dbQuery("select ifirm_name,ifirm_id from insurance_firm WHERE is_valid='t' AND is_penjamin='t' order by ifirm_name");
+		$penjamin = $pj->getMenu2('firm_id', $firm_id, true, false, '', 'id="firm_id" class="textbox"');
+
+		$hcid = $this->get_var('hcid');
+		$rs_hcid = $base->dbQuery("SELECT class_name, hcid FROM hotel_class ORDER BY class_name");
+		$cb_hcid = $rs_hcid->getMenu2('hcid', $hcid, true, false, 0, 'id="hcid"');
+
+		$room = $this->get_var('room');
+		$rs_room = $base->dbQuery("SELECT room_prefix, room_prefix FROM hotel_room GROUP BY room_prefix ORDER BY room_prefix");
+		$cb_room = $rs_room->getMenu2('room', $room, true, false, 0, 'id="room"');
+		
+		$tpl->assign(array(
+			  'TITLE' => $base->getLang('Laporan Retur Resep Pasien New'),
+			  'tanggal' => $base->getLang('Tanggal'),
+			  'nama pasien'  => $base->getLang('Nama Pasien'),
+			  'nama item'  => $base->getLang('Nama Item'),
+			  'penjamin'  => $base->getLang('Penjamin'),
+			  'CPENJAMIN' => $penjamin,
+			  'Nama'  => $base->getLang('Nama Pasien'),
+			  'TGLREG'=> $base->getLang('Tgl.Registrasi'),		
+			  'noreg' => $base->getLang('No. Reg'),
+			  'norm' => $base->getLang('No. RM'),
+			  'retur' => $base->getLang('Retur'),
+			  'tunai' => $base->getLang('Tunai'),
+			  'dijamin' => $base->getLang('Di Jamin'),
+			  'satuan' => $base->getLang('Satuan'),
+			  'jumlah' => $base->getLang('Jumlah'),
+			  'tgl1' => $tgl1,
+			  'tgl2' => $tgl2,
+			  'No'  => $base->getLang('NO'),
+			  'noretur'  => $base->getLang('No.Retur'),
+			  'TGLRETUR'   => $base->getLang('Tgl.Retur'),
+			  'penjamin' => $base->getLang('Penjamin'),
+			  'GK' => $base->getLang('Gd.Penerima'),
+			  'FUNGSI'  => $base->getLang('Fungsi'),
+			  'SID'		=> MYSID,
+
+				'CB_HCID' => $cb_hcid,
+				'CB_ROOM' => $cb_room,
+		));
+		
+		
+		$tglcek = explode("-",$tgl1);				
+		$tglstart = $tglcek[2]."-".$tglcek[1]."-".$tglcek[0];
+					
+		$tglcek = explode("-",$tgl2);				
+		$tglend = $tglcek[2]."-".$tglcek[1]."-".$tglcek[0];
+		
+		if($tglstart=='--')
+			$tglstart = date('Y-m-01');
+		if($tglend=='--')
+			$tglend = date('Y-m-d');
+		
+		$addSql = "";
+		if($nama_pasien!="")
+		{
+			$addSql .= " AND lower(d.name_real) LIKE lower('%$nama_pasien%')";
+		}
+		
+		if($nama_item!="")
+		{
+			$addSql .= " AND lower(e.nama_brg) LIKE lower('%$nama_item%')";
+		}
+		
+		if($firm_id!="")
+		{
+			$addSql .= " AND a.subid = $firm_id";
+		}
+
+		if ($hcid != '') {
+			$addSql .= " AND h.hcid = {$hcid}";
+		}
+
+		if ($room != '') {
+			$addSql .= " AND h.room_prefix = '{$room}'";
+		}
+		
+		loadclass('dateparse');
+		$dp = new dateparse;
+		
+		if($this->get_var('aksi')=='ok')
+		{				
+			$sql = "SELECT a.kode_brg
+						,e.nama_brg
+						,e.kode_satuan
+						,a.gltid
+						,a.trans_date as tgl_retur
+						,a.debet 
+						,a.vol
+						,b.total
+						,d.name_real as nama_pasien
+						,f.ifirm_name
+						,a.subid
+						, g.name_formal
+						, h.class_name
+						, h.room_prefix
+						,e.kel_brg
+						,c.pid
+						,c.reg_date as tanggal_masuk,c.discharge_date as tanggal_keluar
+						, (CASE WHEN c.is_inpatient = 't' THEN 'IP' ELSE 'OP' END) as jenis_pasien
+            			, (CASE WHEN d.sex ='f' THEN 'Perempuan' ELSE 'Laki-Laki' END) jenis_kelamin
+						,up.name_real as user_retur
+						,gd.otoritas_d as gudang
+						,a.other_reff_code as no_resep
+						,(CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||' :'||h.room_prefix||'['||h.bed_prefix||']' ELSE g.name_formal END) as departemen
+						,extra_penjamin.penjamin_tambahan 
+						, e.harga_dasar, e.hna
+            			,t.dr_luar as nama_dokter
+						, (CASE WHEN bp.is_closed ='t' THEN 'Lunas' ELSE 'Belum Lunas' END) as status_invoice
+            			, bp.bill_date as tanggal_bayar,b.reff_code
+				FROM gl_transdetail a
+						LEFT JOIN gl_trans b ON (a.gltid=b.gltid)
+						LEFT JOIN regpatient c ON (b.regpid = c.regpid)
+						LEFT JOIN person d ON (c.pid = d.pid)
+						LEFT JOIN mst_barang e ON (a.kode_brg=e.kode_brg)
+						LEFT JOIN insurance_firm f ON (f.ifirm_id=c.ifirm_id)
+						LEFT JOIN department g ON (c.current_dept_nr = g.did)
+						LEFT JOIN vhotel_allbed h ON (c.current_bed_nr = h.hbid)
+						LEFT JOIN person up ON a.create_id = up.pid
+						LEFT JOIN mst_otoritas_d gd ON gd.kode_otoritas_d = b.kode_gk
+						LEFT JOIN (
+		  						SELECT 
+		    					b.regpid,
+		    					string_agg(DISTINCT f.ifirm_name, ',') AS penjamin_tambahan
+		  						FROM regpatient b
+		  						LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
+		  						LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
+		  						GROUP BY b.regpid
+						) extra_penjamin ON c.regpid = extra_penjamin.regpid
+						LEFT JOIN transaksi t ON a.other_reff_code = t.no_resep
+						LEFT JOIN bill_patient bp ON bp.regpid = c.regpid
+				WHERE a.gttid = 55 
+						AND a.gttid IS NOT NULL 
+						AND a.kode_brg IS NOT NULL 
+						AND a.kode_gk IS NOT NULL 
+						AND a.vol IS NOT NULL 
+						AND a.reff_date IS NOT NULL 
+						AND a.kode_satuan IS NOT NULL
+						AND DATE(a.trans_date) BETWEEN '$tglstart' AND '$tglend'
+						$addSql
+						ORDER BY a.trans_date DESC";
+
+			$p = new TeraNavbar($base);
+			$p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+			if ($this->get_var('xls') == 'yes')
+			{
+			  $rs = $base->dbquery($sql); //ngga ada paging
+			}
+			else
+			{
+			  $rs = $base->dbquery($sql); //$p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+			}  
+			
+			while (!$rs->EOF)
+			{
+				$rowcount ++;
+				break;
+			}
+			
+			if ($rowcount>0)
+			{
+				$rs = $rs;
+			}			
+			
+			$tpl->assign('PREVNEXT','');
+			
+			
+			
+			if($rs->EOF) $tpl->Assign('row','');
+			
+			$i=0;
+			$total_tunai = 0;
+			$total_jamin = 0;
+			while(!$rs->EOF)
+			{
+				$hrg_dijamin = 0;
+				$hrg_tunai = $rs->fields['debet'];
+				if($rs->fields['subid']!="")
+				{
+					$hrg_dijamin = $rs->fields['debet'];
+					$hrg_tunai = 0;
+				}
+				
+					$tpl->assignDynamic('row', array(
+						'VNO'	=> ++$i,
+						'VTGLRETUR'	=> $dp->dbtstamp2string($rs->fields['tgl_retur']),
+						'VNAMA'	=> $rs->fields['nama_pasien'],
+						'VITEM'	=> $rs->fields['nama_brg'],
+						'VSATUAN'	=> $rs->fields['kode_satuan'],
+						'VJML'	=> $rs->fields['vol'] * -1,
+						'VTUNAI'	=> $this->format_money($base,$rs->fields['debet']),
+						'VJAMIN'	=> $hrg_dijamin,
+						'VPENJAMIN' => $rs->fields['ifirm_name'],
+						'VDEPT' => $rs->fields['name_formal'],
+						'VCLASS' => $rs->fields['class_name'],
+						'VNO_RESEP' => $rs->fields['no_resep'],
+						'VRUANG' => $rs->fields['gudang'],
+						'VUSER' => $rs->fields['user_retur'],
+						'VTGL_MASUK' => $dp->dbtstamp2string($rs->fields['tanggal_masuk']),
+						'VNORM' => $rs->fields['pid'],
+						'VJENIS_KELAMIN' => $rs->fields['jenis_kelamin'],
+						'VJENIS_PASIEN' => $rs->fields['jenis_pasien'],
+						'VNAMA_DOK' => $rs->fields['nama_dokter'],
+						'VDEPARTEMENT' => $rs->fields['departemen'],
+						'VJENIS_ITEM' => $rs->fields['kel_brg'],
+						'VKODE_ITEM' => $rs->fields['kode_brg'],
+						'VKODE_RETUR' => $rs->fields['reff_code'],
+						'VHARGA_JUAL' => $this->format_money($base,$rs->fields['hna']),
+						'VTOTALHARGA_JUAL' => $this->format_money($base,($rs->fields['hna'] * $rs->fields['vol']) * -1),
+						'VKODE_ITEM' => $rs->fields['kode_brg'],
+						'VPENJAMIN_TAMBAHAN' => $rs->fields['penjamin_tambahan'],
+						'VSTATUS_INVOICE' => $rs->fields['status_invoice'],
+						'VTANGGAL_PELUNASAN' => $rs->fields['tanggal_bayar'] ? $dp->dbtstamp2string($rs->fields['tanggal_bayar']) : '-',
+						'VPASIEN_KELUAR' => $rs->fields['tanggal_keluar'] ? $dp->dbtstamp2string($rs->fields['tanggal_keluar']) : '-',
+					));
+				
+				$total_tunai += $hrg_tunai;
+				$total_jamin += $hrg_dijamin;
+				$temp_gltid = $rs->fields['gltid'];
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}		
+		}
+		else
+		{
+			$tpl->Assign(array('row'=>'','PREVNEXT'=>''));
+		}
+		
+		$tpl->Assign(array(
+			'VTOT1'	=> $total_tunai,
+			'VTOT2'	=> $total_jamin,
+		));
+		
+		if ($this->get_var('xls') == 'yes')
+		{
+		  $tpl->assign("PREVNEXT"," ");  
+		  $newtpl->assign("PREVNEXT"," ");  
+		  $newtpl->assign('ONE',$tpl,'template');
+		  $newtpl->parseConcat();
+		  $newtpl->assign('ONE','</body></html>');
+		  $newtpl->parseConcat();
+		  $newtpl->echoParsedPage();
+		  exit;
+		}
+		
+		$this->tpl = $tpl;
+	}/*}}}*/
+
 	function sub_hapus_retur ($base) /*{{{*/
 	{
 		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
