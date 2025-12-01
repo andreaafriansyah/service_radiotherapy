@@ -4561,11 +4561,10 @@ UNION SELECT 'Direktur RS', '4'";
         'VJENIS_PASIEN' => $rs->fields['jenis_pasien'],
         'VJENIS_KELAMIN' => $rs->fields['jenis_kelamin'],
         'VJENIS_ITEM' => $rs->fields['kel_brg'],
-        'VHARGA_JUAL' =>  $this->format_money($base,$rs->fields['harga_dasar'] + $rs->fields['hna']),
+        'VHARGA_JUAL' =>  $this->format_money($base,$rs->fields['hna']),
         'VSTATUS_INVOICE' => $rs->fields['status_invoice'],
         'VTANGGAL_PELUNASAN' => date('d-m-Y',strtotime($rs->fields['tanggal_bayar'])),
         'VPASIEN_KELUAR' => date('d-m-Y',strtotime($rs->fields['tanggal_keluar'])),
-	'VPENJAMIN_TAMBAHAN'     => $rs->fields['penjamin_tambahan'],
 
       ));
       $tpl->parseConcatDynamic('list');
