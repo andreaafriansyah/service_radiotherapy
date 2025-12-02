@@ -325,7 +325,7 @@ class kasir extends modules
 												$base->getLang('Laporan Merge Bill') => '?mod=report_per_day_kasir&cmd=laporan_merge_bill&' .MYSID,
 						$base->getLang('Laporan Diskon')	=> array('laporan.png', array(
 					  		$base->getLang('Laporan Diskon Billing') => '?mod=kasir_controller&cmd=laporan_diskon&' . MYSID,
-						//	$base->getLang('Laporan Diskon Payment') => '?mod=kasir_controller&cmd=laporan_diskon_payment&' . MYSID,	 
+							$base->getLang('Laporan Diskon Payment') => '?mod=kasir_controller&cmd=laporan_diskon_payment&' . MYSID,	 
 						)),
                         $base->getLang('Laporan Pembayaran Via Transfer') => '?mod=kasir_controller&cmd=laporan_transfer&' . MYSID,
                         $base->getLang('Laporan Deposit Pasien Aktif Rawat Inap') => '?mod=kasir_controller&cmd=laporan_dp_ranap&' . MYSID,
