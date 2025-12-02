@@ -74,6 +74,7 @@
             <td>{VDISKON}</td>
             <td>
 							  <input type="text" id="persen_{VBPRID}" name="persen_{VBPRID}" value="{VPERSEN}" class="persentase" style="width:20%;float:left" data-id="{VBPRID}"/>&nbsp;% 
+                <input type="hidden" id="persen_ori_{VBPRID}" value="{VPERSEN}">
                 <input name="cost_dr_{VBPRID}" id="cost_dr_{VBPRID}" type="hidden" value="{VJUMLAH}" class="cost_dr" size="80" data-id="{VBPRID}" onkeypress="return cek_angka(event);" />
                 <input type="hidden" id="cost_dr_ori_{VBPRID}" value="{VJUMLAH}">
 								<input name="cost_dr_new_{VBPRID}" id="cost_dr_new_{VBPRID}" type="text" value="{VJUMLAH_FIX}" class="cost_dr_new" size="80" data-id="{VBPRID}" style="width:60%" onkeypress="return cek_angka(event);" />
@@ -114,7 +115,8 @@ $('.cost_dr').on('change',function(){
     }
 });
 
-$('.cost_dr_new').on('change',function(){
+//$('.cost_dr_new').on('change',function(e){
+$('.cost_dr_new').on('keyup',function(e){
     let id = $(this).data('id');
     let amount = document.getElementById('amount_'+id).value;
 		var persen = (document.getElementById('cost_dr_new_'+id).value / document.getElementById('cost_dr_ori_'+id).value) * 100;
@@ -128,10 +130,12 @@ $('.cost_dr_new').on('change',function(){
         this.value = document.getElementById('cost_dr_new_ori_'+id).value;
 				document.getElementById('persen_'+id).value = 100;
         return false;
+	
     }
 });
 
-$('.persentase').on('change',function(){
+//$('.persentase').on('change',function(){
+$('.persentase').on('keyup',function(){
 		
     let id = $(this).data('id');
 		let ifirm_id = document.getElementById('ifirm_id_'+id).value;
@@ -148,6 +152,13 @@ $('.persentase').on('change',function(){
 //				alert(cost_dr_ori);
 //			nilai = nilai.toFixed(2);
 	  	document.getElementById('cost_dr_new_'+id).value = nilai;
+		let amount = document.getElementById('amount_'+id).value;
+		let paket = document.getElementById('paket_'+id).value;
+		if(parseFloat($('#cost_dr_new_'+id).val()) > parseFloat(amount) && paket != 't'){
+		        this.value = document.getElementById('persen_ori_'+id).value;
+			$('#cost_dr_new_'+id).trigger('change');
+		}
+		
 /*		}else{
 			alert('Persen tidak boleh melebihi 100 %');
 			document.getElementById('cost_dr_new_'+id).value = document.getElementById('cost_dr_new_ori_'+id).value; 
