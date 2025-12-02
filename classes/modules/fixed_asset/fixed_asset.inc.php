@@ -2087,13 +2087,20 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
                  '?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='||gfastatus||'&gfaid='||gfaid||'&TMV3=$sid') as stat , has_revaluate
                  , a.kode_spbgb
 		,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode||'-'||g.dccname AS dccname,
-		CASE 
-    		  WHEN a.gfastatus = 5 
-     		  AND DATE(a.startdate) < DATE('$harcode_data_wo') 
-    		  THEN 1
-    		ELSE COALESCE(h.jml_status1, 0)
-  		END AS jml_approvall_write_off_1,
-                  COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
+                CASE 
+                  WHEN a.gfastatus = 5 
+                   AND (
+                        CASE 
+                           WHEN a.gfastatus = 5 
+                             AND DATE(a.startdate) < DATE('$harcode_data_wo') 
+                           THEN DATE('2025-10-01')
+                           ELSE DATE(a.startdate)
+                        END
+                       ) < DATE('2025-09-30') 
+                  THEN 1
+                  ELSE COALESCE(h.jml_status1, 0)
+                END AS jml_approvall_write_off_1,
+		  COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
                   gfastatus
             FROM gl_fixed_asset a
             INNER JOIN fixed_asset_type b ON a.fatid = b.fatid
