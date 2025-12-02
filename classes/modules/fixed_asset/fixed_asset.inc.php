@@ -1245,7 +1245,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
   
   function sub_add_fa_act ($base)/*{{{*/
   {
-    //$base->db->debug=true;
+    //if($this->S['userdata']->pid == 1) $base->db->debug=true;
     $gfaid= $this->get_var('gfaid',0);  
     $gfaname= $this->get_var('gfaname','');
     $gfacode= $this->get_var('gfacode','');
@@ -1273,7 +1273,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $coaid_accumulated= $this->get_var('coaid_accumulated',0);
     $coaid_depreciation= $this->get_var('coaid_depreciation',0);
     $fatid= $this->get_var('fatid',0);
-    $dccid= $this->get_var('dccid',0);
+    $dccid= $this->get_var('dccid_label',0);
     $gfacode_seq= $this->get_var('gfacode_seq');
     $tipe_fixed_asset= $this->get_var('tipe_fixed_asset');
     $serial_number= $this->get_var('serial_number');
@@ -1569,7 +1569,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center ORDER BY dccname";
     $rs     = $base->dbquery($sql);
     $dccid_val = $dccid;
-    $dccid  = $rs->getMenu2('dccid_label',$dccid,false,false,0,"class='texbox' id='dccid_label' disabled");
+    $dccid  = $rs->getMenu2('dccid_label',$dccid,false,false,0,"class='texbox' id='dccid_label' stlye='pointer-events: none;'");
 
   if($facode!='')
   {
