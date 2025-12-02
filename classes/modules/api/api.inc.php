@@ -6952,6 +6952,450 @@ WHERE is_doctor is TRUE {$w_id}";
 
 		die(json_encode($response));
 	} /*}}}*/
+
+	function _generateKodeBookingChatBot()
+	{
+		$tanggal = date("dmY"); // Format TanggalBulanTahun
+		$randomStr = strtoupper(substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), 0, 4)); // 4 karakter acak
+		return "CB{$tanggal}{$randomStr}";
+	}
+
+	// Function untuk Registrasi pasien perjanjian, jika pasien baru maka daftar dulu untuk mendapatkan RM
+	function sub_act_pendaftaran_chatbot($base)
+	{
+		//	$base->db->debug=true;
+		$return_type = $this->get_var('return_type', 'xml');
+		//$check_auth = $this->check_authorization($base, $return_type);
+
+		$allowedIps = [
+			'160.19.166.127',
+		];
+
+		$clientIp = $_SERVER['REMOTE_ADDR'] ? $_SERVER['REMOTE_ADDR'] : '';
+
+		if (!in_array($clientIp, $allowedIps)) {
+			header('Content-Type: application/json');
+			http_response_code(403);
+			echo json_encode([
+				'success' => false,
+				'message' => 'IP tidak diizinkan'
+			]);
+			exit;
+		}
+
+		$check_auth = false;
+		if ($check_auth == false) {
+			$pid = $this->get_var('pid');
+			$dsid = $this->get_var('dsid');
+			$tgl = $this->get_var('tgl');
+			$notes = $this->get_var('notes');
+			$unit = $this->get_var('unit');
+			$did = $this->get_var('did', '', 'txt');
+
+			$data = array();
+
+			if (empty($did) || empty($dsid)) {
+				throw new Exception("Departement Dan Jadwal dokter harus dipilih");
+			}
+
+			if (empty($pid)) {
+				// Proses pembuatan pasien baru
+				$new_pid = $base->dbGetOne("SELECT MAX(pid) FROM person") + 1;
+				// Insert data pasien baru ke tabel person
+				$person_data = [
+					'pid' => $new_pid,
+					'title' => $this->get_var('title'), // Tn. Ny. Nn. An. By.
+					'name_real' => $this->get_var('nama'),
+					'birth_place' => $this->get_var('tempat_lahir'),
+					'date_birth' => $this->get_var('tanggal_lahir'),
+					'sex' => $this->get_var('jenis_kelamin'),
+					'addr_str1' => $this->get_var('alamat'),
+					'addr_zip' => $this->get_var('kode_pos'),
+					'kelurahan' => $this->get_var('kelurahan'),
+					'kecamatan' => $this->get_var('kecamatan'),
+					'kabupaten' => $this->get_var('kabupaten'),
+					'addr_province' => $this->get_var('provinsi'),
+					'nat_id_nr' => $this->get_var('no_ktp'),
+
+					'status' => $this->get_var('status'), //Tidak Menikah, Belum Menikah, Menikah, Janda, Duda
+					'religion' => $this->get_var('agama'), // islam, kristen, katholik
+					'kd_last_education' => $this->get_var('pendidikan_terakhir'), // 8 S1
+					'citizenship' => $this->get_var('kewarganegaraan'), // Indonesia
+					'suku' => $this->get_var('suku'),
+					'kd_kerjaan' => $this->get_var('pekerjaan'), // 4 Swasta
+					'mobile_nr1' => $this->get_var('no_hp'),
+
+					'contact_person' => $this->get_var('contact_person'),
+					'contact_relation' => $this->get_var('contact_relation'), //Ibu, Ayah, Suami, Istri
+					'contact_addr' => $this->get_var('contact_addr'),
+					'contact_mobile_nr' => $this->get_var('contact_mobile_nr'),
+					'ifirm_id' => $this->get_var('penjamin'),
+				];
+
+				// Gunakan metode yang sama seperti insert perjanjian
+				$sql = "SELECT * FROM person WHERE 1=2";
+				$rs = $base->dbquery($sql);
+				$sqli = $base->db->getInsertSQL($rs, $person_data);
+				$ok = $base->dbquery($sqli);
+
+				if (!$ok) {
+					$base->db->rollBackTrans();
+					die(json_encode(['response' => 'failed', 'message' => 'Insert person gagal']));
+				}
+
+				$base->db->commitTrans();
+				$data['pid'] = $new_pid;
+			} else {
+				$data['pid'] = $pid;
+			}
+
+			$pid = $this->get_var('pid');
+			$pid = !empty($pid) ? $pid : $new_pid;
+
+
+			$data['peid'] = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
+			$data['pid'] = $pid;
+
+			$data_person = $base->dbQuery("SELECT name_real, addr_str1, workplace, office_ph_nr, birth_place, date_birth, mobile_nr, sex
+											FROM person
+											WHERE  pid = {$pid}");
+			$data_doctor = $base->dbQuery("SELECT did, pid
+											FROM doctor_schedule
+											WHERE dsid = {$this->get_var('dsid')}");
+
+			$data['nama'] = $data_person->fields['name_real'];
+			$data['alamat'] = $data_person->fields['addr_str1'];
+			$data['workplace'] = $data_person->fields['workplace'];
+			$data['telp_kantor'] = $data_person->fields['office_ph_nr'];
+			$data['birth_place'] = $data_person->fields['birth_place'];
+			$data['date_birth'] = $data_person->fields['date_birth'];
+			$data['nama_kantor'] = $data_person->fields['workplace'];
+			$data['did'] = $data_doctor->fields['did'];
+			$data['doctor_id'] = $data_doctor->fields['pid'];
+			$data['telp'] = $data_person->fields['mobile_nr'];
+			$data['create_id'] = -845;
+			$data['dsid'] = $dsid;
+
+			$data['sex'] = $data_person->fields['sex'];
+			$data['notes'] = $notes;
+			$data['asal_booking'] = $unit;
+			$data['tipe_janji'] = 0;
+
+			$data['kode_booking'] = $this->_generateKodeBookingChatBot();
+
+			$urutan = $base->db->GetOne("SELECT MAX(urutan) FROM perjanjian WHERE doctor_id = {$data_doctor->fields['pid']} AND dsid = {$dsid} AND DATE(tgl_janji) = '{$tgl}'") + 1;
+			$data['urutan'] = $data['no_urut'] = $urutan;
+			$data['tgl_janji'] = $tgl;
+
+
+			$sql = "SELECT * FROM perjanjian WHERE 1=2";
+			$rs = $base->dbquery($sql);
+			$sqli = $base->db->getInsertSQL($rs, $data);
+			$ok = $base->dbquery($sqli);
+
+			/*	if($base->db->debug) {
+					$base->db->rollBackTrans();
+					die('END OF DEBUGING');
+				}*/
+			if ($ok) {
+				$base->db->commitTrans();
+
+				// Start Simpan log
+				$logData = [
+					'peid' => $data['peid'],
+					'pid' => $pid,
+					'kode_booking' => $data['kode_booking'],
+					'response_json' => json_encode($data)
+				];
+
+				$sqlLog = "SELECT * FROM perjanjian_log WHERE 1=2";
+				$rsLog = $base->dbquery($sqlLog);
+				$insertLog = $base->db->getInsertSQL($rsLog, $logData);
+				$base->dbquery($insertLog);
+				// END Simpan Log
+
+				$data = array(
+					'response' => 'success',
+					'message' => 'data berhasil disimpan',
+					'kode_booking' => $data['kode_booking'],
+					'no_rm' => $pid,
+				);
+			} else {
+				$base->db->rollBackTrans();
+				$data = array(
+					'response' => 'failed',
+					'message' => 'data gagal disimpan',
+				);
+			}
+
+			if ($return_type == 'xml') {
+				header('Content-Type: text/xml');
+				$data = $this->set_data_xml_array($data);
+			} else {
+				header('Content-Type: application/json');
+				$data = json_encode($data);
+			}
+		}
+
+		die($data);
+	}
+
+	function sub_get_qr_booking($base)
+	{
+		$kode = $this->get_var('kode_booking');
+
+		$allowedIps = [
+			'160.19.166.127',
+		];
+
+		$clientIp = $_SERVER['REMOTE_ADDR'] ? $_SERVER['REMOTE_ADDR'] : '';
+
+		if (!in_array($clientIp, $allowedIps)) {
+			header('Content-Type: application/json');
+			http_response_code(403);
+			echo json_encode([
+				'success' => false,
+				'message' => 'IP tidak diizinkan'
+			]);
+			exit;
+		}
+
+		if (empty($kode)) {
+			header('Content-Type: application/json');
+			die(json_encode(['response' => 'failed', 'message' => 'kode booking kosong']));
+		}
+
+		// Validasi kode booking
+		$cek = $base->dbGetOne(
+			"SELECT COUNT(*) FROM perjanjian WHERE kode_booking = '$kode'"
+		);
+
+		if ($cek == 0) {
+			header('Content-Type: application/json');
+			die(json_encode(['response' => 'failed', 'message' => 'kode booking tidak ditemukan']));
+		}
+
+		// Buat URL QR
+		$qr_url = $base->kcfg['url'] . "qrcode.php?data=" . urlencode($kode);
+
+		// Return JSON
+		header('Content-Type: application/json');
+		die(json_encode([
+			'response' => 'success',
+			'kode_booking' => $kode,
+			'qr_url' => $qr_url
+		]));
+	}
+
+	//http://192.168.115.6/devel/index.php?mod=api&cmd=getProfileKonsol&doc_id=22&did=22&dsid=6379&date=2025-11-28
+	/*
+		Paramater
+		from, nik, nama, tgl_lahir, pid_primary, pid_site
+	*/
+	function sub_getProfileKonsol($base) {
+
+		$allowedIps = [
+			'160.19.166.127',
+		];
+
+		$clientIp = $_SERVER['REMOTE_ADDR'] ? $_SERVER['REMOTE_ADDR'] : '';
+
+		if (!in_array($clientIp, $allowedIps)) {
+			header('Content-Type: application/json');
+			http_response_code(403);
+			echo json_encode([
+				'success' => false,
+				'message' => 'IP tidak diizinkan'
+			]);
+			exit;
+		}
+
+		LoadClass('modules.konsolidasi');
+        $console = new konsolidasi($base);
+		
+		// pastikan request tidak mati (die)
+		$_GET['from'] = 1; // atau set via get_var wrapper
+
+		$dataPatient = $console->sub_searchDataPatient($base);
+
+		return json_decode($dataPatient, true);
+	}
+
+	//http://192.168.115.6/devel/index.php?mod=api&cmd=apiKuotaPerjanjian&doc_id=22&did=22&dsid=6379&date=2025-11-28
+	function sub_apiKuotaPerjanjian($base) /*{{{*/
+	{
+		//$base->db->debug=true;
+
+		$allowedIps = [
+			'160.19.166.127',
+		];
+
+		$clientIp = $_SERVER['REMOTE_ADDR'] ? $_SERVER['REMOTE_ADDR'] : '';
+
+		if (!in_array($clientIp, $allowedIps)) {
+			header('Content-Type: application/json');
+			http_response_code(403);
+			echo json_encode([
+				'success' => false,
+				'message' => 'IP tidak diizinkan'
+			]);
+			exit;
+		}
+
+		// 1. Ambil parameter
+		$doc_id = @intval($this->get_var('id_dokter')); // pid dokter
+		$did = @intval($this->get_var('id_departemen'));    // department id
+		$dsid = @intval($this->get_var('id_jadwal'));   // doctor_schedule id
+		$date = $this->get_var('tanggal');            // format: YYYY-MM-DD
+
+		if ($date == '') {
+			$date = date('Y-m-d');
+		}
+
+		list($year, $month, $day) = explode('-', $date);
+		$tstamp = mktime(0, 0, 0, $month, $day, $year);
+		$numday = date('w', $tstamp); // 0=Sunday, dst
+
+		// 2. Ambil data jadwal dokternya
+		$sql = "SELECT a.name_real, b.*
+            FROM person a, doctor_schedule b
+            WHERE a.pid = b.pid
+              AND b.pid = {$doc_id}
+              AND b.did = {$did}
+              AND b.weekday = {$numday}
+              AND b.dsid = {$dsid}";
+		$rs = $base->dbQuery($sql);
+
+		if ($rs->EOF) {
+			header('Content-Type: application/json');
+			echo json_encode([
+				'success' => false,
+				'message' => 'Jadwal tidak ditemukan'
+			]);
+			exit;
+		}
+
+		// 3. Hitung kuota per hari (bukan per slot)
+		$sqm = "
+        SELECT 
+          COUNT(p.peid) AS total_appointment,
+          b.maks_pasien_perjanjian
+        FROM doctor_schedule b
+        LEFT JOIN regpatient a ON a.dsid = b.dsid AND a.doctor_id = b.pid AND DATE(a.reg_date) = '{$date}'
+		LEFT JOIN perjanjian p ON p.dsid = b.dsid AND p.doctor_id = b.pid AND DATE(p.tgl_janji) = '{$date}'
+        WHERE b.dsid = {$dsid} 
+          AND b.pid  = {$doc_id}
+        GROUP BY b.maks_pasien_perjanjian
+    ";
+		$r_quota = $base->dbQuery($sqm);
+		$total_appointment = 0;
+		$maks_pasien_perjanjian = 0;
+		if (!$r_quota->EOF) {
+			$total_appointment = intval($r_quota->fields['total_appointment']);
+			$maks_pasien_perjanjian = intval($r_quota->fields['maks_pasien_perjanjian']);
+		}
+		$sisa_kuota = max($maks_pasien_perjanjian - $total_appointment, 0);
+
+		// 4. Generate slot-slot waktu seperti di function lama
+		$per_duration = $rs->fields['spare_time'];
+		$shour = $rs->fields['start_hour'];
+		$ehour = $rs->fields['end_hour'];
+		$sminu = $rs->fields['start_minute'];
+		$eminu = $rs->fields['end_minute'];
+
+		if ($per_duration == '' || $per_duration < 1) {
+			$per_duration = 10;
+		}
+
+		$start_time = mktime($shour, $sminu, 0, $month, $day, $year);
+		$finish_time = mktime($ehour, $eminu, 0, $month, $day, $year);
+		$end_day = mktime(23, 50, 0, $month, $day, $year);
+
+		$minute = $sminu;
+		$add_minute = 0;
+		$next_time = 0;
+		$no = 1;
+
+		$maks_pasien_perjanjian = 8; // contoh: 8
+		$walkin_quota = 2;                                                            // contoh: 2
+		$total_quota = $maks_pasien_perjanjian + $walkin_quota;
+
+		$slots = [];
+		$no = 1;
+
+		while ($next_time < $finish_time) {
+			$next_time = mktime($shour, $minute + $add_minute, 0, $month, $day, $year);
+			$until_time = mktime($shour, $minute + $add_minute + $per_duration, 0 - 1, $month, $day, $year);
+
+			$jamToPrint = date('H:i', $next_time);
+			$startToPrint = date('H:i', $start_time);
+			$finishToPrint = date('H:i', $finish_time);
+
+			$add_minute += $per_duration;
+
+			// fungsi lama untuk cek apakah slot ada pasien
+			loadclass('modules.person.patient.jadwal_dokter');
+			$ds = new jadwal_dokter($base);
+			$pasien = $ds->check_slot_time_boo(
+				$base,
+				$doc_id,
+				$did,
+				$next_time,
+				$until_time,
+				$rs->fields['dsid'],
+				$no
+			);
+
+			// HITUNG POSISI SLOT DALAM BATCH 10 SLOT
+			$posisi = (($no - 1) % ($maks_pasien_perjanjian + $walkin_quota)) + 1;
+
+			if ($posisi <= $maks_pasien_perjanjian) {
+				$jenis_slot = 'APPOINTMENT';
+				$selectable = true;
+			} elseif ($posisi <= ($maks_pasien_perjanjian + $walkin_quota)) {
+				$jenis_slot = 'WALK-IN';
+				$selectable = false;
+			} else {
+				$jenis_slot = 'WAITING-LIST';
+				$selectable = false;
+			}
+
+
+			// flag waiting list
+			$waiting_list = ($next_time > $finish_time) ? 't' : 'f';
+
+			$slots[] = [
+				'no' => $no,
+				'jam' => $jamToPrint,
+				'status' => ($pasien['name'] != '' ? 'terisi' : 'kosong'),
+				'nama_pasien' => $pasien['name'],
+				'jenis' => $jenis_slot,   // APPOINTMENT / WALK-IN / WAITING-LIST
+				'selectable' => $selectable,   // front-end pakai ini (true/false)
+				'waiting_list' => $waiting_list
+			];
+
+			$no++;
+		}
+
+		// 5. Kembalikan response JSON
+		$response = [
+			'success' => true,
+			'doctor_id' => $doc_id,
+			'did' => $did,
+			'dsid' => $dsid,
+			'tanggal' => $date,
+			'maks_pasien_perjanjian' => $maks_pasien_perjanjian,
+			'total_appointment' => $total_appointment,
+			'sisa_kuota' => $sisa_kuota,
+			'slots' => $slots
+		];
+
+		header('Content-Type: application/json');
+		echo json_encode($response);
+		exit;
+	} /*}}}*/
+
+
 }
 
 ?>
