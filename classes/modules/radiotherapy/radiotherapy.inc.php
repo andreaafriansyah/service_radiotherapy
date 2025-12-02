@@ -12705,41 +12705,87 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		return '1';
 	}
 
-	function sub_acceptScheduling($base){
-		 if ($_SERVER['CONTENT_TYPE'] === 'application/json') {
+function sub_acceptScheduling($base) {
+    if ($_SERVER['CONTENT_TYPE'] === 'application/json') {
         $json_input = file_get_contents('php://input');
         $data = json_decode($json_input, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            echo json_encode(['status' => 'error', 'message' => 'Invalid JSON input']);
+        if (!is_array($data)) {
+            echo json_encode(array('status' => 'error', 'message' => 'Invalid JSON input'));
             return;
         }
 
-        // Ambil data dari JSON body
-        $patient_id   = addslashes($data['patient_id'] ?? '');
-        $patient_name = addslashes($data['patient_name'] ?? '');
-        $procedure    = addslashes($data['procedure'] ?? '');
-        $location     = addslashes($data['location'] ?? '');
-        $start_time   = addslashes($data['start_time'] ?? '');
-        $end_time     = addslashes($data['end_time'] ?? '');
+        // Ambil semua data HL7 dari JSON
+        $patient_id   = isset($data['patient_id'])   ? $data['patient_id']   : '';
+        $patient_name = isset($data['patient_name']) ? $data['patient_name'] : '';
+        $procedure    = isset($data['procedure'])    ? $data['procedure']    : '';
+        $location     = isset($data['location'])     ? $data['location']     : '';
+        $start_time   = isset($data['start_time'])   ? $data['start_time']   : '';
+        $end_time     = isset($data['end_time'])     ? $data['end_time']     : '';
+        $prid         = isset($data['prid'])         ? $data['prid']         : '';
         $ip_sender    = $_SERVER['REMOTE_ADDR'];
 
-        // Simpan ke log
-        $sql = "INSERT INTO bridging_radiotherapy_log 
+        // Simpan ke log bridging
+        $sql = "INSERT INTO bridging_radiotherapy_log
                 (patient_id, patient_name, procedure, location, start_time, end_time, sender_ip, received_time)
                 VALUES (
                     '$patient_id', '$patient_name', '$procedure', '$location',
                     '$start_time', '$end_time', '$ip_sender', NOW()
                 )";
+        $ok = $base->dbQuery($sql);
 
-        if ($db->Execute($sql)) {
-            echo json_encode(['status' => 'success', 'message' => 'Data inserted']);
-        } else {
-            echo json_encode(['status' => 'error', 'message' => 'Database insert failed']);
+        // Jika ada PRID
+        if ($ok) {
+            $tgl_janji = substr($end_time, 0, 8); // 20251209
+            $tgl_janji_pg = substr($tgl_janji, 0, 4) . '-' . substr($tgl_janji, 4, 2) . '-' . substr($tgl_janji, 6, 2);
+
+            $pppid = $base->dbGetOne("SELECT nextval('paket_pasien_perjanjian_pppid_seq')");
+            $tarif = $base->dbGetOne("SELECT tarif FROM paket_tarif WHERE prid = '$prid' AND fgid = 1 AND hcid = 0 LIMIT 1");
+
+            $record = array(
+                'pppid'                => $pppid,
+                'pid'                  => $patient_id,
+                'tgl_register_paket'   => $tgl_janji_pg, 
+                'prid'                 => $prid,
+                'status'               => 0,
+                'regpid'               => null,
+                'create_time'          => 'now()',
+                'create_id'            => 1,
+                'hcid'                 => 0,
+                'tarif'                => $tarif
+            );
+
+            $sql     = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
+	    $rs      = $base->db->Execute($sql);
+            $ok = $base->db->GetInsertSQL($rs, $record);
+	    $this->log_to_file($base, "Insert paket_pasien_perjanjian: $ok"); 
+
+	    echo json_encode(array(
+            	'status'  => $ok ? 'success' : 'error',
+            	'message' => $ok ? 'Data inserted' : 'Insert failed'
+	    ));
+
         }
     } else {
-        echo json_encode(['status' => 'error', 'message' => 'Unsupported content type']);
-    }	
-	}
+        echo json_encode(array('status' => 'error', 'message' => 'Unsupported content type'));
+    }
+}
+
+function log_to_file($base, $message) {
+    $dir = $base->kcfg['basedir'];  // Direktori root aplikasi, misalnya /var/www/html/
+    $log_relative_path = "logs_hl7/hl7_" . date('Ymd') . ".log";
+    $log_full_path = $dir . $log_relative_path;
+
+    $log_folder = dirname($log_full_path);
+    if (!is_dir($log_folder)) {
+        mkdir($log_folder, 0777, true); // Buat folder logs jika belum ada
+    }
+
+    $time = date('Y-m-d H:i:s');
+    file_put_contents($log_full_path, "[$time] $message\n", FILE_APPEND);
+}
+
+
+
 }
 ?>
