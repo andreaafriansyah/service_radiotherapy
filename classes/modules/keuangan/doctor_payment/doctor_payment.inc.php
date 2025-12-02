@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -1033,37 +1033,30 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
               LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
-      LEFT JOIN (
-        SELECT 
-          al.alstatus, 
-          c.is_posted, 
-          a.bpid, 
-          c.gltid, 
-          SUM(b.credit - b.debet) AS paid, 
-          MAX(c.trans_date :: date) AS trans_date 
-        FROM 
-          gl_ar_ap_jo a 
-          JOIN gl_transdetail b ON a.gajid = b.reff_id 
-          AND b.gttid_sub_type IS NULL 
-          JOIN gl_trans c ON b.gltid = c.gltid 
-          AND c.gttid = 21 
-          LEFT JOIN (
-            SELECT 
-              ref_id, 
-              MAX(create_time) AS last_time 
-            FROM 
-              approval_log 
-            GROUP BY 
-              ref_id
-          ) almax ON almax.ref_id = c.gltid 
-          LEFT JOIN approval_log al ON al.ref_id = almax.ref_id 
-          AND al.create_time = almax.last_time 
-        GROUP BY 
-          c.gltid, 
-          a.bpid, 
-          al.alstatus, 
-          c.is_posted
-      ) apr ON a.bpid = apr.bpid 
+      	      LEFT JOIN (
+                SELECT 
+                  a.bpid,
+                  SUM(b.credit - b.debet) AS paid,
+                  MAX(c.trans_date :: date) AS trans_date,
+                   BOOL_OR(c.is_posted) AS is_posted,
+                  MAX(al.alstatus) AS alstatus
+                FROM 
+                  gl_ar_ap_jo a 
+                  JOIN gl_transdetail b ON a.gajid = b.reff_id 
+                  AND b.gttid_sub_type IS NULL 
+                  JOIN gl_trans c ON b.gltid = c.gltid 
+                  AND c.gttid = 21 
+                  LEFT JOIN (
+                    SELECT 
+                      ref_id, 
+                      MAX(create_time) AS last_time 
+                    FROM approval_log 
+                    GROUP BY ref_id
+                  ) almax ON almax.ref_id = c.gltid 
+                  LEFT JOIN approval_log al ON al.ref_id = almax.ref_id 
+                  AND al.create_time = almax.last_time 
+                GROUP BY a.bpid
+              ) apr ON a.bpid = apr.bpid 
 	      LEFT JOIN (
                   SELECT
                     xx.regpid,
