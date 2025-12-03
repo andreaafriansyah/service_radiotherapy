@@ -8726,7 +8726,7 @@ class radiologi extends modules
 			$sql_edit = $base->db->GetUpdateSQL($rs_radiologi, $record_det);
 			$ok_order = $base->dbQuery($sql_edit);
 
-			if ( !$ok_order ) { $base->db->debug = true; die('DEBUG ERROR UPDATE ALAT'); }
+			//if ( !$ok_order ) { $base->db->debug = true; die('DEBUG ERROR UPDATE ALAT'); }
 		}
 
 		$q = "UPDATE radiologi_order_mst SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE romid = $romid";
@@ -10193,7 +10193,7 @@ class radiologi extends modules
 				$record_det['no_scan'] 		= $noscan[$k];
 				$record_det['doc_op'] 		= $doc_op;
 				$record_det['is_kritis'] 		= $is_kritis; #tid=111530
-				$record_det['kesimpulan'] 	= $kesimpulan[$v];
+				$record_det['kesimpulan'] 	= $result_note[$v];
 
 				// icep,030114
 	            // jika read = t maka is_notread = f, jika read = f maka is_notread = t, artinya cost_dr nya tidak di isi, saler_rs = amount + potongan

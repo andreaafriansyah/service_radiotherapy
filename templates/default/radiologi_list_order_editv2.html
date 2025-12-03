@@ -286,7 +286,7 @@ $(document).ready(function()
             let mapid = form.getAll('mapid[]')
             let valid = true
 
-            mapid.every( (value, index) => {
+            /*mapid.every( (value, index) => {
                 if (!value) {
                     valid = false
                     const ele_mapid = $("[name='mapid[]']").get(index)
@@ -297,7 +297,7 @@ $(document).ready(function()
                 } else {
                     return true
                 }
-            })
+            })*/
 
             if (!valid) return false
 
@@ -727,7 +727,7 @@ function submitPacsPost() {
                     </td>
                     <td align="left">
                         <textarea name="result_note[{VROID}]" id="textarea_{VROID}" {HIDEDIS} >{VRESULT}</textarea>
-                         <div {HIDEDIS}>
+                         <div style="display: none;">
                             <h2>Kesimpulan</h2>
                             <input type="text" name="kesimpulan[{VROID}]" id="kesimpulan_{VROID}" value="{VKESIMPULAN}">
                         </div>
