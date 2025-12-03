@@ -25271,38 +25271,6 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		
             ));
 
-/*
-		$tpl->assignDynamic('row',array(
-		'TGL' => ' ',
-		'GL' => ' ',
-		'AJAXCOCE' => '',
-		'COCE' => '',
-		'COCAT' => '',
-		'ACC' => '',
-		'ID' => '',
-		'GCODE' => '',
-		'RCODE' => '',
-		'REF' => '',
-		'JO' => '',//$noreg,//$noregs[0],
-		'PATIENT' => '',//$rst->fields['patient'],//$noregs[0],
-		'COMP'	=> '',//$rst->fields['company_name'],
-		'DVAL' => '',
-		'CVAL' => '',
-		'VAL' => '',          
-		'DESC' => '',       
-		'DOCTOR' => '',
-		'INFO'  => '',
-		'REGTYPE' => '',
-		'BY' => '',
-		'KDBRG' => '',
-		'KDSATUAN' => '',
-		'VOL' => '',
-        'VUE'   =>'',
-        'VRTYPE' 	=>'',
-		));
-		$tpl->parseConcatDynamic('row');
-            */
-
 
           $arr_bal = array();
        
@@ -25489,19 +25457,31 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			$order_out = "";
 		}
 			$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
-							SELECT b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) as tipe
-							,SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit-c.debet ELSE 0 END) as pendapatan
-							,SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet-c.credit ELSE 0 END) as selisih
-							,SUM(CASE WHEN c.coaid IN (4398) THEN c.credit-c.debet ELSE 0 END) as ppn
-							FROM bill_patient_row a
-							JOIN regpatient b ON (a.regpid = b.regpid)
-							JOIN gl_transdetail c ON (a.bprid = c.bprid)
-							WHERE a.bphid IN (16,40)
-							--AND a.bpid IS NOT NULL	
-							--AND b.current_dept_nr NOT IN (5,18)
+							SELECT b.kode_reg, b.no_reg, (CASE WHEN d.no_reg IS NULL THEN '-' ELSE d.no_reg END) AS no_reg_induk,
+                (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) AS tipe,
+                SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
+                MAX(CASE WHEN c.coaid IN (5257,5563) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_pendapatan,
+                SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet - c.credit ELSE 0 END) AS selisih,
+                MAX(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_selisih,
+                SUM(CASE WHEN c.coaid IN (4398) THEN c.credit - c.debet ELSE 0 END) AS ppn,
+                MAX(CASE WHEN c.coaid IN (4398) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_ppn
+              FROM 
+                bill_patient_row a
+              JOIN 
+                regpatient b ON a.regpid = b.regpid
+              LEFT JOIN 
+                mom_child mc ON b.regpid = mc.child_regpid
+              LEFT JOIN 
+                regpatient d ON mc.regpid = d.regpid
+              JOIN 
+                gl_transdetail c ON a.bprid = c.bprid
+              LEFT JOIN 
+                gl_coa coa ON c.coaid = coa.coaid
+              WHERE 
+                a.bphid IN (16,40)
 							AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
 							$add_reg
-							GROUP BY b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
+							GROUP BY b.kode_reg, b.no_reg, d.no_reg, (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
 							$order_in
 						)x WHERE x.pendapatan > 0 $order_out";
 	}						  
@@ -25573,6 +25553,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				'COCE' => $editable,
 				'VNOREG_NYA'  => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
 				'VTIPEREG_NYA'  => $rs->fields['tipe'],
+        'VCOA_PDP'      => $rs->fields['coaname_pendapatan'],
+        'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
+        'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
+        'VCOA_PPN'      => $rs->fields['coaname_ppn'],
 				'VPENDAPATAN_NYA'  => $this->format_money($base,$rs->fields['pendapatan']),
 				'VDISKON_NYA'  => $this->format_money($base,$rs->fields['selisih']),
 				'VTOTAL_NYA'  => $this->format_money($base,$rs->fields['total']),
