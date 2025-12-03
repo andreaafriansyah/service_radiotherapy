@@ -4498,7 +4498,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   
   function sub_popup_select_gudang_rev($base) /*{{{*/
   {
-		 // if($this->S['userdata']->pid==1)$base->db->debug=true;
+     //if($this->S['userdata']->pid==1)$base->db->debug=true;
      $tpl = $base->_get_tpl('farmasi_list_permintaan_gudang.html');
        $tpl->defineDynamicBlock('row');
        $key     = $this->get_var('key');
@@ -4661,7 +4661,16 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
             INNER JOIN mst_otoritas_d c ON (a.kode_gk_tujuan=c.kode_otoritas_d)
            WHERE status<>'0' $addSQL
 	   ORDER BY a.tgl_spbgk DESC, a.kode_spbgk DESC";*/
-      $sql = "SELECT a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta, b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan
+      $sql = "WITH approval_latest AS (
+    		SELECT DISTINCT ON (g.kode_po_d)
+        		g.kode_po_d,
+        		g.approval_by,
+        		g.approval_time
+    		FROM history_approval_amprah_new g
+    		ORDER BY g.kode_po_d, g.approval_time DESC
+		)
+
+		SELECT a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta, b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan
 			, COALESCE(SUM(f.banyak*fa.isikecil), 0) AS jum_banyak
       , (SELECT COALESCE(SUM(ag.vol),0) AS jum_kirim FROM gl_transdetail ag
         WHERE ag.gttid=52 AND ag.kode_brg NOTNULL AND a.kode_gk NOTNULL
@@ -4669,23 +4678,17 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
           AND ag.vol >0 AND ag.gttid_sub_type IS NOT NULL
           AND ag.other_reff_code=a.kode_spbgk) AS jum_belum_konfirmasi -- optimalisasi query
 			,a.create_time
-			, a.keterangan
-			/*,g.approval_by,g.approval_time*/ /*tid=129951, ganti pake subquery*/
-			,(select g.approval_by 
-				from history_approval_amprah_new g 
-  			where g.kode_po_d = ANY (ARRAY_AGG(f.kode_po_d))
-  			order by g.approval_time desc limit 1) AS approval_by
-			,(select g.approval_time 
-				from history_approval_amprah_new g 
-  			where g.kode_po_d = ANY (ARRAY_AGG(f.kode_po_d))
-  			order by g.approval_time desc limit 1) AS approval_time,a.kode_po
+			,a.keterangan
+			,a.kode_po
+			,MAX(app.approval_by) AS approval_by
+    			,MAX(app.approval_time) AS approval_time
       FROM spb_gudang_kecil a
       	INNER JOIN spb_gudang_kecil_d f ON (f.kode_spbgk=a.kode_spbgk)
       	INNER JOIN barang_satuan fa ON (f.kode_brg = fa.kode_brg AND f.kode_satuan = fa.kode_satuan)
-				/*INNER JOIN history_approval_amprah_new g ON (f.kode_po_d = g.kode_po_d)*/ /*tid=129951, ganti pake subquery*/
-        INNER JOIN mst_otoritas_d b ON (a.kode_gk=b.kode_otoritas_d)
+	INNER JOIN mst_otoritas_d b ON (a.kode_gk=b.kode_otoritas_d)
         INNER JOIN mst_otoritas_d c ON (a.kode_gk_tujuan=c.kode_otoritas_d)
-        LEFT JOIN 
+	LEFT JOIN approval_latest app ON app.kode_po_d = f.kode_po_d
+	LEFT JOIN 
                 (SELECT a.other_reff_code, a.kode_brg, a.kode_satuan, SUM(CASE WHEN a.gttid = 52 THEN a.vol ELSE a.vol*-1 END) AS jum_kirim FROM gl_transdetail a 
                 WHERE a.gttid IN (52,59) AND a.kode_brg NOTNULL 
                   AND (CASE WHEN a.gttid = 52 THEN a.gttid_sub_type ISNULL ELSE TRUE END)
