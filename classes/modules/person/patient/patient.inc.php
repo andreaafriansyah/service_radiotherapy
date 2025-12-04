@@ -43036,7 +43036,7 @@ $tpl->assign(array(
 
 		function sub_general_consent($base)
 		{
-			//$base->db->debug = true;
+			//if($this->S['userdata']->pid==1)$base->db->debug = true;
 			$is_print = $this->get_var('is_print');
 			$is_excel = $this->get_var('is_excel');
 			$regpid = $this->get_var('regpid', 0, 'int');
@@ -43254,7 +43254,9 @@ $tpl->assign(array(
 
 			// B: E-Sign untuk General Consent
 			$addSQL = " AND a.pid = {$pid}";
-			$addSQL .= " AND g.gcid = {$iddoc}";
+			if($mode === 'view') {
+				$addSQL .= " AND g.gcid = {$iddoc}";
+			}
 			$source_esign = "general_consent_patient";
 
 			$sql = "SELECT a.pid
