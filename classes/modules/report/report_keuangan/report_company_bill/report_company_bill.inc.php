@@ -2274,7 +2274,7 @@ class report_company_bill extends report_keuangan
   	//YANG INI ASLI
 	function sub_ar_company_bill_list(&$base)/*{{{*/
 	{    	    		
-		if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		   
 		if ($is_excel == 1)
@@ -14573,7 +14573,7 @@ if($is_inpatient=='a'){
 
 	function sub_receive_company_bill($base)/*{{{*/
     {
-    if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
+   // if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
 
 		if($this->get_var('is_rekap')=='yes')
 		{
@@ -29049,7 +29049,7 @@ if($val['gcid']<>0)
 		$rsb = $base->dbquery($sql);
 
 		$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105') ORDER BY coacode");
+		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105', '802010102') ORDER BY coacode");
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
 		$tpl->assign(array(
