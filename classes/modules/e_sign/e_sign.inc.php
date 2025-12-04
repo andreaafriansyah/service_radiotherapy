@@ -1884,9 +1884,11 @@
 
 	function sub_apiGetSignerList ($base) /*{{{*/
 	{
-	//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = @intval($this->get_var('pid', '', 'int'));
 		$person_type = $this->get_var('person_type', '', 'txt');
+
+        //echo "person type". $person_type;
 
 		$case_person_type = "(CASE
 			WHEN is_doctor IS TRUE THEN 'doctor'
@@ -2667,7 +2669,9 @@
 					$complete_url = $base->kcfg['url'].'print.php?mod=radiologi_result_noauth&romid='.$reff_id;
 				} else if ($source == 'general_consent_patient') {
 				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
-				}
+                } else if ($source == 'purchasing') {
+                    $complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev&cmd=print_po&from=esign&po_id='.$reff_id;
+                }
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
