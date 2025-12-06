@@ -7074,15 +7074,15 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 		$uri            			= $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_jkn_bpjs'");
 		$url_get_dokter_dpjp  = $uri."ref/dokter";
 		$user_key 						= $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='user_key_jkn'");
-	//	$dokter_dpjp 					= $this->get_dokter_dpjp($base, $url_get_dokter_dpjp, $uid, $user_key);
+		$dokter_dpjp 					= $this->get_dokter_dpjp($base, $url_get_dokter_dpjp, $uid, $user_key);
 
     $cbdpjp      					= "<select name='kd_dpjp' id='kd_dpjp'><option></option>";
 		$vdpjp       					= '';
-/*    foreach($dokter_dpjp as $k => $v){
+    foreach($dokter_dpjp as $k => $v){
             $selected = $v['kodedokter'] == $rs->fields['kd_dpjp'] ? 'selected' : '';
             $cbdpjp .= "<option value='".$v['kodedokter']."' $selected>".$v['namadokter']."</option>";
             if($ronly == true && $selected != '') $vdpjp = $v['namadokter'];
-		}*/
+		}
     $cbdpjp      .= "</select>";
     /* KODE DPJP BPJS */
 
