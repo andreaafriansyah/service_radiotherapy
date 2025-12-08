@@ -7,9 +7,23 @@ Number.prototype.formatMoney = function(c, d, t){
 	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
 };
 
+    function check_submit() {
+        var form = document.forms['frm'];
+        
+        var keyInput = document.getElementById('key');
+        
+        if (keyInput.value.trim() === "") {
+            alert("Kolom pencarian harus diisi!");
+            keyInput.focus(); 
+            return false;
+        }
+
+                form.submit();
+    }
+
 </script>
 <div class='general-container'>
-	<form name="frm" action="?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&{SID}" method="GET" class="forms">
+	<form name="frm" action="?mod=farmasi_list_transfer_gudang&cmd=popup_select_gudang_rev&act=yes&{SID}" method="GET" class="forms">
 		<header>{TITLE}</header>
 
 		<div class="padding-10 form-bg">
@@ -22,6 +36,8 @@ Number.prototype.formatMoney = function(c, d, t){
 				        <input type="hidden" name="from" id="from" value="{VFROM}" />
 				        <input type="hidden" name="is_cost" id="is_cost" value="{VIS_COST}" />
 				        <input type="text" name="key" id="key" size="75" value="{VKEY}" />
+					 <input type="hidden" name="act" id="act" value="yes" />
+
 					</div>
 			</fieldset>
 			<fieldset class='thd' style="display:{DIS_WAREHOUSEAJA}">
@@ -51,7 +67,7 @@ Number.prototype.formatMoney = function(c, d, t){
 		</div>
 
 		<footer>
-			<input class="btn btn-primary" type="submit" name="Submit" value="{Cari}">
+			<input class="btn btn-primary" type="button" name="Submit" value="{Cari}" onclick="check_submit();">
 		</footer>
 	</form>
 

@@ -2274,7 +2274,7 @@ class report_company_bill extends report_keuangan
   	//YANG INI ASLI
 	function sub_ar_company_bill_list(&$base)/*{{{*/
 	{    	    		
-		if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		   
 		if ($is_excel == 1)
@@ -5571,7 +5571,7 @@ class report_company_bill extends report_keuangan
     	#$base->kcfg['soft_error'] = true; pjs
 
     	//Prepare template.
-    	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     	$is_excel = $this->get_var('is_excel');
         $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -14573,7 +14573,7 @@ if($is_inpatient=='a'){
 
 	function sub_receive_company_bill($base)/*{{{*/
     {
-    if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
+   // if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
 
 		if($this->get_var('is_rekap')=='yes')
 		{
@@ -14614,6 +14614,14 @@ if($is_inpatient=='a'){
 
       $ifirm_name = $base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id=".$ifirm_id);
       //$dccid = $this->get_var('dccid');
+
+	   $ada_diskon = false;
+		foreach ($discount_rp as $gaaid => $disc_val) {
+			if ($disc_val > 0) {
+				$ada_diskon = true;
+				break;
+			}
+		}
 
       /*
       if (count($paid) <= 0)
@@ -14668,6 +14676,12 @@ if($is_inpatient=='a'){
                          GROUP BY c.ifirm_name),', ')";
 			}
 	  $comp_names = $base->dbGetone($sql_comp);
+
+	 // Tentukan status berdasarkan ada/tidaknya diskon
+    $status = $ada_diskon ? 3 : 4; // 3: Tobe Approved, 4: Approved
+    $is_posted = $ada_diskon ? 'f' : 't';
+
+
       $sqli[] = "INSERT INTO gl_trans (gttid,trans_date,description,create_id,modify_id,reff_id) 
       VALUES (21,'".$format_cbidate."','AR Receipt From Guarantor {$comp_names}',{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid},{$ifirm_id})";
 
@@ -14939,7 +14953,7 @@ if($is_inpatient=='a'){
 		VALUES (CURRVAL('gl_trans_gltid_seq'),$coaid,{$tot},0,'AR Guarantor Payment {$comp_names} {$inv2} {$ketar}',{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid},3)";
 	  }
       
-      $sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
+      $sqli[] = "UPDATE gl_trans SET is_posted='$is_posted' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
       
 
       #print_r($sqli);die();\
@@ -24506,7 +24520,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
   function sub_payment_manual_ar($base)/*{{{*/
   {
-  //  if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //if($this->S['userdata']->pid==1)$base->db->debug=true;
     $tpl = $base->_get_tpl('payment_manual_ar.html');
     $mynumline = $this->get_var('mynumline',0);
 ////$base->db->debug=true;
@@ -24602,13 +24616,12 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
       $type_payment = $base->dbgetOne('SELECT gttid FROM gl_trans WHERE cbiid='.$cbiid);
       $gltid = $base->dbgetOne('SELECT gltid FROM gl_trans WHERE cbiid='.$cbiid);
-      //echo $gltid ."<br>";
-      //$cari_coa = intval($gltid) + 1; 
-          $gltdid= $base->dbgetOne('SELECT gltdid FROM gl_transdetail WHERE gltid ='.$gltid);
+      
+      $gltdid= $base->dbgetOne("SELECT gltdid FROM gl_transdetail WHERE gltid =$gltid ORDER BY gltdid DESC");
          
-          $gltdid_fix = intval($gltdid)-1;
-           //echo $gltdid_fix;
-          $coa = $base->dbgetOne('SELECT coaid FROM gl_transdetail WHERE gltdid ='.$gltdid_fix);
+      $gltdid_fix = intval($gltdid)-1;
+           
+      $coa = $base->dbgetOne('SELECT coaid FROM gl_transdetail WHERE gltdid ='.$gltdid_fix);
           
           $sql2 = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a 
             WHERE a.is_del='f' AND a.allow_post='t' AND a.coaid = $coa AND 
@@ -29035,7 +29048,7 @@ if($val['gcid']<>0)
 		$rsb = $base->dbquery($sql);
 
 		$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105') ORDER BY coacode");
+		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105', '802010102') ORDER BY coacode");
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
 		$tpl->assign(array(
@@ -29891,8 +29904,8 @@ if($val['gcid']<>0)
 						25, $cbiid, '{$alstatus}', '{$note}', $pid, date('$today'), $pid, $pid, now(), now()
 					)";
 			if($alstatus != 0){
-			$sql[] = "UPDATE gl_trans SET trans_date = date('$today'), glstatus = $cbistatus, is_posted = 't' WHERE gltid = $cbiid";
-			$sql[] = "UPDATE gl_transdetail SET trans_date = date('$today'), is_posted = 't' WHERE gltid = $cbiid";
+			$sql[] = "UPDATE gl_trans SET  glstatus = $cbistatus, is_posted = 't' WHERE gltid = $cbiid";
+			$sql[] = "UPDATE gl_transdetail SET is_posted = 't' WHERE gltid = $cbiid";
 			$sql[] = "UPDATE gl_giro SET giro_status = 3 WHERE cbiid = $cbiid";
 			}else{
 				$sql[] = "UPDATE gl_trans SET is_posted = 'f' WHERE gltid = $cbiid ";

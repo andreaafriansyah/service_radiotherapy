@@ -8716,6 +8716,20 @@ class radiologi extends modules
 			}
 		}
 
+		$roid = $this->get_var('roid', '', 'int');
+		$mapid = $this->get_var('mapid', '', 'int');
+
+		foreach ($roid as $k=>$v) {
+			$roid = $v;
+			$record_det['mapid'] = $mapid[$k];
+			$sql = "SELECT * FROM radiologi_order WHERE roid = ".$roid;
+			$rs_radiologi = $base->dbQuery($sql);
+			$sql_edit = $base->db->GetUpdateSQL($rs_radiologi, $record_det);
+			$ok_order = $base->dbQuery($sql_edit);
+
+			//if ( !$ok_order ) { $base->db->debug = true; die('DEBUG ERROR UPDATE ALAT'); }
+		}
+
 		$q = "UPDATE radiologi_order_mst SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE romid = $romid";
 		$ok = $base->dbQuery($q);
 		if ( $ok ) die('1');
@@ -8823,6 +8837,7 @@ class radiologi extends modules
 	'BTNESIGN'		=> $btnEsign,
 	#'HIDEB4CONF'		=> (intval($konfirm_id) == 0 && $rsh->fields['tgl_selesai'] == '') ? ' style="display:none" ' : '', # myTask : konfirmasi kedatangan penunjang
 	'HIDECONF'      	=> (($rsh->fields['is_valid']=='f' || $rsh->fields['is_valid']=='') && $rsh->fields['tgl_selesai']=='')? '' : ' style="display:none" ',
+	'READONLYCONF'		=> (intval($konfirm_id) == 0) ? '' : 'readonly',
 	'tipe_echo1' => $rsh->fields['tipe_echo']==1?'checked':'',
 	'tipe_echo2' => $rsh->fields['tipe_echo']==2?'checked':'',
 	'hasil1'  => $hasil_echo['hasil1'],
@@ -8898,6 +8913,8 @@ class radiologi extends modules
 					ro.hcid, r.fgid, ro.jenis_film, ro.mapid,
 					ro.pacs_status,ro.pacs_study_link, ro.jml_cd
 					, ro.is_kritis /*tid=111530*/
+					,ro.pacs_status,ro.pacs_study_link, ro.jml_cd,
+					rs.kode_rad_loinc, ro.kesimpulan
 			FROM radiologi_order ro 
 				INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
 				INNER JOIN (SELECT regpid,fgid,is_inpatient FROM regpatient) r ON ro.regpid = r.regpid 
@@ -9202,7 +9219,7 @@ class radiologi extends modules
 			'VNAMA_RADIO'	=> $rs->fields['rad_group_name'] . ' - ' . $rs->fields['jenis_periksa'],
 			'VPRICE'		=> $this->format_money($base,$vprice),
 			'TCLAS'			=> $rs->fields['class_name'],
-			
+			'CODE_LOINC'	=> $rs->fields['kode_rad_loinc'],
 			// pacs
 			'PACSSTATUS'			=> $rs->fields['pacs_status'],
 			'PACSSTUDYLINK'			=> $rs->fields['pacs_study_link'],
@@ -9211,6 +9228,7 @@ class radiologi extends modules
 			'VSCAN'			=> $vscan,
 			'VNJ_RADIO'		=> $rs->fields['tdk_dijamin'],
 			'VRESULT'		=> $diagnose,
+			'VKESIMPULAN'	=> $rs->fields['kesimpulan'],
 			'tgl1'          => $tgls_nya,
 			'VJML'			=> $jml_film,
 			'VJML_CD'			=> $jml_cd,
@@ -9805,6 +9823,7 @@ class radiologi extends modules
 		$nj_radio      = $this->get_var('nj_radio');
 		$tgl1      	   = $this->get_var('tgl1');
 		$result_note   = $this->get_var('result_note');
+		$kesimpulan		= $this->get_var('kesimpulan', '', 'txt');
 		$cis_kritis    = $this->get_var('cis_kritis'); #tid=111530
 		$jml_film      = $this->get_var('jml_film');
 		$jml_cd      = $this->get_var('jml_cd');
@@ -10175,6 +10194,7 @@ class radiologi extends modules
 				$record_det['no_scan'] 		= $noscan[$k];
 				$record_det['doc_op'] 		= $doc_op;
 				$record_det['is_kritis'] 		= $is_kritis; #tid=111530
+				$record_det['kesimpulan'] 	= $result_note[$v];
 
 				// icep,030114
 	            // jika read = t maka is_notread = f, jika read = f maka is_notread = t, artinya cost_dr nya tidak di isi, saler_rs = amount + potongan

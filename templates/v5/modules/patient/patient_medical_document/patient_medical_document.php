@@ -2493,7 +2493,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rsd = $base->dbquery($sqld);
             $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rsp = $base->dbquery($sqlp);
-
+	    $opt_nurse2 = "";
             $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
             $sql_emp = $this->_comboDoctorNurse($base);
             $rs_emp = $base->dbQuery($sql_emp);
@@ -2509,7 +2509,18 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                     $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 										$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
                     $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
-								}
+                    // Escape backtick dan karakter HTML
+$nama = htmlspecialchars($rs_emp->fields['nama'], ENT_QUOTES);
+
+// Ganti backtick agar aman untuk JS template literal
+$nama = str_replace('`', '&#96;', $nama);
+
+$ttd  = htmlspecialchars($rs_emp->fields['ttd_master'], ENT_QUOTES);
+$pid  = htmlspecialchars($rs_emp->fields['pid'], ENT_QUOTES);
+
+$opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>';
+
+		}
 
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
@@ -2560,7 +2571,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 'regnum'         => $regnum,
                 'class_hide'        => $this->get_var('only_form_askep', false) ? 'hidden' : '',
                 'VSHOWPRINT'        => $rs->fields['print_data'] == '' ? 'none':'',
-                
+                'opt_nurse2'        => $opt_nurse2, 
                 'opt_doctor'        => $opt_doctor,
                 'opt_nurse'         => $opt_nurse,
                 'opt_emp'           => $opt_emp,

@@ -1612,7 +1612,7 @@
 
     function sub_apiSaveSOAP($base)
     {
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+       //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = @intval($this->get_var('regpid'));
       $pid    = @intval($this->get_var('pid')); # cegah_salah
@@ -4482,25 +4482,29 @@
         $is_utama = $r->fields['cito'];
         $user     = $r->fields['user_id'];
 
-        $q = "INSERT INTO patient_icd(regpid, icdid, is_utama, create_time, create_id, umur, umur_bln, umur_hari) 
-                            VALUES($regpid, $icdid, '$is_utama', 'NOW()', $user, $umur, $umur_bln, $umur_hari)";
-        $ok = $base->db->Execute($q);
+$sql = "SELECT * FROM patient_icd WHERE regpid = $regpid AND icdid = $icdid";
+$rs  = $base->dbquery($sql);
 
-        if ( !$ok )
-        {
-          $errormsg = $base->db->errormsg();
-          $base->db->rollBackTrans();
+if (!$rs || $rs->EOF) {
+    // Jika tidak ditemukan, insert
+    $q = "INSERT INTO patient_icd(regpid, icdid, is_utama, create_time, create_id, umur, umur_bln, umur_hari) 
+          VALUES($regpid, $icdid, '$is_utama', NOW(), $user, $umur, $umur_bln, $umur_hari)";
+    $ok = $base->db->Execute($q);
 
-          if ( strpos($errormsg, 'duplicate key value violates unique constraint "unik_regpid_id"') > 0 )
-          {
+    if ( !$ok ) {
+        $errormsg = $base->db->errormsg();
+        $base->db->rollBackTrans();
+
+        if ( strpos($errormsg, 'duplicate key value violates unique constraint "unik_regpid_id"') > 0 ) {
             $parsedMsg = getContents($errormsg, '=(', ')');
             $x_parsedMsg = explode(',', trim($parsedMsg[0]));
             $icd = $base->dbGetOne("SELECT kode || ' ' || nama FROM icd10 WHERE icdid = " . $x_parsedMsg[0]);
             $errormsg = "Diagnosa " . $icd . " sudah ada di dalam database, tidak boleh input Diagnosa yg sama dalam satu registrasi. Silakan sesuaikan kembali inputan Diagnosa pada SOAP ini untuk melanjutkan proses.";
-          }
-
-          die(json_encode(array('success'=>false, 'msg'=>"Terdapat kesalahan pada proses input Diagnosa : \n " . $errormsg))); 
         }
+
+        die(json_encode(array('success'=>false, 'msg'=>"Terdapat kesalahan pada proses input Diagnosa : \n " . $errormsg)));
+    }
+}
 
         $r->moveNext();
       }

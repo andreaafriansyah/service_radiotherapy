@@ -43036,7 +43036,7 @@ $tpl->assign(array(
 
 		function sub_general_consent($base)
 		{
-			//$base->db->debug = true;
+			//if($this->S['userdata']->pid==1)$base->db->debug = true;
 			$is_print = $this->get_var('is_print');
 			$is_excel = $this->get_var('is_excel');
 			$regpid = $this->get_var('regpid', 0, 'int');
@@ -43153,6 +43153,7 @@ $tpl->assign(array(
 
 		function get_general_consent_template($base)
 		{
+//			//if($this->S['userdata']->pid==1)$base->db->debug=true;
 			$pid = $this->get_var('pid');
 			$regpid = $this->get_var('regpid');
 			$is_reg = $this->get_var('is_reg');
@@ -43253,6 +43254,9 @@ $tpl->assign(array(
 
 			// B: E-Sign untuk General Consent
 			$addSQL = " AND a.pid = {$pid}";
+			if($mode === 'view') {
+				$addSQL .= " AND g.gcid = {$iddoc}";
+			}
 			$source_esign = "general_consent_patient";
 
 			$sql = "SELECT a.pid
@@ -43264,11 +43268,11 @@ $tpl->assign(array(
 					ELSE -1
 					END) AS esign_status
 					, g.gcid
-				FROM regpatient a
-				LEFT JOIN esign_document ax ON a.regpid = ax.reff_id AND ax.source = '{$source_esign}'
+					FROM regpatient a
+					LEFT JOIN general_consent g ON a.pid = g.pid
+					 LEFT JOIN esign_document ax ON a.pid = ax.regpid AND g.gcid = ax.reff_id AND ax.source = '{$source_esign}'
 				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
 				LEFT JOIN person az ON ay.pid = az.pid
-				LEFT JOIN general_consent g ON a.pid = g.pid
 				WHERE 1=1 {$addSQL}
 				GROUP BY a.pid, ax.edid, g.gcid";
 			$rs = $base->dbQuery($sql);

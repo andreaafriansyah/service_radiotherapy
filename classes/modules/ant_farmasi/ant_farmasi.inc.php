@@ -603,6 +603,8 @@ class ant_farmasi extends Modules
 			$addsql .= " AND c.ifirm_id = 1000";
 		} else if ($is_swicc == 't') {
 			$addsql .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+		} else {
+			$addsql .= "AND COALESCE(c.ifirm_id, 0) != 1000";
 		}
 
 
@@ -731,7 +733,7 @@ class ant_farmasi extends Modules
 		$is_bpjs = $this->get_var('is_bpjs','','txt');
 		$is_swicc = $this->get_var('is_swicc','','txt');
 
-		// if($this->S['userdata']->pid==1)$base->db->debug=true;
+	//	 if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$addWHERE = $addHAVING = $addFROM = $addORDER = $addGROUP = "";
 
 		if ($is_bpjs == 't' && $is_swicc == 't') {
@@ -741,7 +743,9 @@ class ant_farmasi extends Modules
 			$addWHERE .= " AND c.ifirm_id = 1000";
 		} else if ($is_swicc == 't') {
 			$addWHERE .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
-		}		
+		} else {
+                        $addWHERE .= "AND COALESCE(c.ifirm_id, 0) != 1000";
+                }		
 
 		if (in_array($flag_antrian, array('A', 'B', 'C'))) {
 			$addWHERE .= " AND a.flag_antrian = '$flag_antrian'";
@@ -2257,7 +2261,7 @@ class ant_farmasi extends Modules
 
 	function sub_act_panggil_farmasi($base) /*{{{*/
 	{
-		// $base->db->debug = true;
+		//if($this->S['userdata']->pid==1) $base->db->debug = true;
 		header('Content-Type: application/json');
 
 		try {
@@ -2276,6 +2280,7 @@ class ant_farmasi extends Modules
 			$local_addr = explode(' ', exec('hostname -I'))[0];
 			$ip_nodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
 			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ip_nodejs}'");
+			//echo "ipnodejs" . $ip_nodejs;
 			if (!$ip_nodejs) {
 				http_response_code(500);
 				echo json_encode(['success' => false, 'message' => 'Config ip_nodejs tidak ditemukan']);

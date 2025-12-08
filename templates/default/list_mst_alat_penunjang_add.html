@@ -1,5 +1,5 @@
 <!-- START: list_mst_alat_penunjang_add.html -->
-
+<script src="assets/js/jquery.maskedinput.js" type="text/javascript"></script>
 <script type="text/javascript">
 	function doAdmit ()
 	{
@@ -16,6 +16,15 @@
 
         return false;
 	}
+
+	
+	$( () => {
+		$("#kode_alat").mask("A", {
+			translation: {
+				"A": { pattern: /[A-Za-z0-9]/, recursive: true }
+			}
+		});
+	})
 </script>
 <div class="popwrap">
 	<div class="popcontent">
