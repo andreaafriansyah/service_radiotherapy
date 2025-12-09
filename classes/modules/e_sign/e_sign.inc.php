@@ -2648,6 +2648,48 @@
                                 	$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
 
                                 	$ok = $res['response']['status'] == 'success';
+
+                                    if ($ok) {
+                                        $upload_urls = $this->get_pa_upload_pdf_urls($base, $pid, $regpid);
+
+                                        if (!empty($upload_urls)) {
+                                            $main_rel  = $filename; // "esign/unsigned/laboratorium-PID-REGPID-REFFID.pdf"
+                                            $main_url  = rtrim($base->kcfg['url'], '/').'/'.$main_rel;
+
+                                            $data2 = array();
+
+                                            $data2['x-main'] = array(
+                                                "type" => 'pdf',
+                                                "url"  => $main_url,
+                                            );
+
+                                            $i = 1;
+                                            foreach ($upload_urls as $u) {
+                                                $data2['x-upload-'.$i] = array(
+                                                    "type" => 'pdf',
+                                                    "url"  => $u,
+                                                );
+                                                $i++;
+                                            }
+
+                                            $datas = array(
+                                                'files'    => $data2,
+                                                'filename' => $dir.$filename, 
+                                            );
+
+                                            $datas = stripslashes(json_encode($datas));
+                                            $datas = str_replace('^','&',$datas);
+                                            $datas = json_decode($datas, true);
+
+                                            $res_merge = $pdf_utility->mergeToPDF($base, $datas);
+                                            $ok        = $res_merge['response']['status'] == 'success';
+
+                                            if (!$ok) {
+                                                error_log("GAGAL MERGE PDF PA: ".$dir.$filename);
+                                            }
+                                        }
+                                    }
+
 				}else{
 					$path = 'sysmex/pdf/'.$reff_id.'.pdf';
 					if (!file_exists($dir.$path)) {
@@ -3315,7 +3357,36 @@
 			die();
 		} /*}}}*/
 
+        protected function get_pa_upload_pdf_urls($base, $pid, $regpid)
+        {
+            $pid_folder0 = $this->resize_string_width($pid, 10, "0");
+            $upload_path = KCFG_BASEDIR . "/medical_documents/uploads/" . $pid_folder0;
 
+            if (!is_dir($upload_path) || !is_readable($upload_path)) {
+                return array();
+            }
+
+            $pid_clean    = preg_replace('/[^0-9]/', '', $pid);
+            $regpid_clean = preg_replace('/[^0-9]/', '', $regpid);
+
+            // *_PID_REGPID_452_*
+            $pattern   = sprintf('%s/*_%s_%s_452_*', $upload_path, $pid_clean, $regpid_clean);
+            $all_files = glob($pattern, GLOB_NOSORT);
+
+            $files = array_filter($all_files, function($f){
+                return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'pdf';
+            });
+
+            sort($files);
+
+            $urls = array();
+            foreach ($files as $f) {
+                $rel  = str_replace(KCFG_BASEDIR, '', $f); 
+                $urls[] = rtrim($base->kcfg['url'], '/').$rel;
+            }
+
+            return $urls;
+        }
 
 
 
