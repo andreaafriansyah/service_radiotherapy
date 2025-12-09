@@ -2812,6 +2812,8 @@
 				$ok = false;
 			}
 
+		}
+
 			if ($ok) {
 				loadClass('esign');
 				
@@ -2862,7 +2864,7 @@
 			'message' => $ok ? 'Ok' : 'Error',
 		));
 		die();
-		}
+		
 		
 	} /*}}}*/
 
