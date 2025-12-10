@@ -25650,7 +25650,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			gl_trans a 
 			JOIN gl_transdetail b ON a.gltid = b.gltid
 			WHERE 
-			a.gttid NOT IN (52,55,56,5) AND a.is_posted IS NOT TRUE
+			a.gttid NOT IN (1,5,6,21,28,34,36,52,51,53,54,55,56,67) AND a.is_posted IS NOT TRUE
 			GROUP BY DATE(a.trans_date)
 			ORDER BY DATE(a.trans_date) ASC";
     $rs = $base->dbQuery($sql);

@@ -4498,11 +4498,15 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   
   function sub_popup_select_gudang_rev($base) /*{{{*/
   {
-     //if($this->S['userdata']->pid==1)$base->db->debug=true;
+     if($this->S['userdata']->pid==1)$base->db->debug=true;
      $tpl = $base->_get_tpl('farmasi_list_permintaan_gudang.html');
        $tpl->defineDynamicBlock('row');
        $key     = $this->get_var('key');
        $from    = $this->get_var('from');
+       $no_permintaan = $this->get_var('no_permintaan', '', 'txt');
+       $nama_peminta = $this->get_var('nama_peminta' , '', 'txt');
+       $nama_gudang = $this->get_var('nama_gudang' , '', 'txt');
+       $no_faktur = $this->get_var('no_faktur', '', 'txt');
        $version = $this->get_var('version');
        $ord_type = $this->get_var('ord_type','amprah_all');
        $is_cost = $this->get_var('is_cost');
@@ -4593,8 +4597,12 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
              'Tanggal'         => $base->getlang('Tanggal'),
              'Bagian Peminta'  => $tminta,
        'Petugas Peminta' => $ttugas,
-             'VKEY'            => $key,
-             'VFROM'           => $from,
+       'VKEY'            => $key,
+       'VNO_PR'		=> $no_permintaan,
+       'VNAMA'		=> $nama_peminta,
+       'VGUDANG'	=> $nama_gudang,
+       'VNO_FAKTUR'	=> $no_faktur,
+       'VFROM'           => $from,
              'VERSION'         => $version,
              'Pilih'           => $base->getLang('Pilih'), 
        'DARIMANA'     => $base->getLang('Sumber Data Dari'),
@@ -4614,7 +4622,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 	//	'CBGDK' => $CBGDK,
        ));
 
-			if ($ord_type == 'amprah_all') {
+      if ($ord_type == 'amprah_all') {
         $jenis_barang = 'all';
         $msg_error = "Tidak Ada Akses Untuk Pilihan Semua";
       }
@@ -4636,10 +4644,15 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 
     if (in_array($jenis_barang, $cek_jenis_barang)) { 
      if($darimana=='penerimaan'){
-       $addSQL .= ($key=='')?"":" AND (LOWER(c.nama_supp) LIKE LOWER('%$key%') 
-                       OR LOWER(a.reff_code) LIKE LOWER('%$key%') 
-                     OR LOWER(a.other_code) LIKE LOWER('%$key%')) ";
-                     
+	if($nama_gudang != '')
+        	$addSQL .= " AND LOWER(c.nama_supp) LIKE LOWER('%$nama_gudang%')";
+
+	if($no_permintaan != '')
+        	$addSQL .= " AND LOWER(a.reff_code) LIKE LOWER('%$no_permintaan%')";
+
+	if($no_faktur != '')
+		$addSQL .= " AND LOWER(a.other_code) LIKE LOWER('%$no_faktur%')";
+
        $sql = "SELECT glt.gltid, a.trans_date AS tgl,
               c.nama_supp AS pbf,a.gltid,a.other_value as discount,a.debet as sub_total,
               a.other_date AS tglfaktur,glt.other_value as ppn,glt.other_data as materai, 
@@ -4657,10 +4670,15 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
               $addSQL
           ORDER BY glt.trans_date DESC";
      }else{
+      if($nama_gudang != '')
+      	$addSQL .= " AND LOWER(b.otoritas_d) LIKE LOWER('%$nama_gudang%')";
 
+      if($no_permintaan != '')
+	$addSQL .= " AND LOWER(a.kode_spbgk) LIKE LOWER('%$no_permintaan%')";
 
-      $addSQL .= $key == '' ? "" : " AND LOWER(b.otoritas_d || a.kode_spbgk || a.petugas_peminta) LIKE LOWER('%$key%')";
-       
+      if($nama_peminta != '')
+	$addSQL .= " AND LOWER(a.petugas_peminta) LIKE LOWER('%$nama_peminta%')";
+
       if ($ord_type =='amprah_obt')
         $addSQL .= " AND COALESCE(a.is_obat,'f')='t'";
       else if ($ord_type =='amprah_log')
@@ -4671,65 +4689,6 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
       $add_is_cost = ($is_cost == 'yes') ? 't' : 'f';
       $addSQL .= " AND COALESCE(a.is_cost) = '$add_is_cost'";
 
-      /*$addSQL .= $kode_gk_permintaan != '' ? " AND b.kode_otoritas_d = ".$kode_gk_permintaan : "";
-
-      $addSQL .= $no_po != '' ? " AND LOWER(a.kode_spbgk) LIKE LOWER ('%$no_po%') " : "";
-      $addSQL .= $user_peminta != '' ? " AND LOWER(a.petugas_peminta) LIKE LOWER ('%$user_peminta%') " : "";*/
-
-       /*$sql = "SELECT a.*, b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan
-           FROM spb_gudang_kecil a
-            INNER JOIN mst_otoritas_d b ON (a.kode_gk=b.kode_otoritas_d)
-            INNER JOIN mst_otoritas_d c ON (a.kode_gk_tujuan=c.kode_otoritas_d)
-           WHERE status<>'0' $addSQL
-	   ORDER BY a.tgl_spbgk DESC, a.kode_spbgk DESC";*/
-      /*
-       $sql = "WITH approval_latest AS (
-    		SELECT DISTINCT ON (g.kode_po_d)
-        		g.kode_po_d,
-        		g.approval_by,
-        		g.approval_time
-    		FROM history_approval_amprah_new g
-    		ORDER BY g.kode_po_d, g.approval_time DESC
-		)
-
-		SELECT a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta, b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan
-			, COALESCE(SUM(f.banyak*fa.isikecil), 0) AS jum_banyak
-      , (SELECT COALESCE(SUM(ag.vol),0) AS jum_kirim FROM gl_transdetail ag
-        WHERE ag.gttid=52 AND ag.kode_brg NOTNULL AND a.kode_gk NOTNULL
-          AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND ag.vol NOTNULL
-          AND ag.vol >0 AND ag.gttid_sub_type IS NOT NULL
-          AND ag.other_reff_code=a.kode_spbgk) AS jum_belum_konfirmasi -- optimalisasi query
-			,a.create_time
-			,a.keterangan
-			,a.kode_po
-			,MAX(app.approval_by) AS approval_by
-    			,MAX(app.approval_time) AS approval_time
-      FROM spb_gudang_kecil a
-      	INNER JOIN spb_gudang_kecil_d f ON (f.kode_spbgk=a.kode_spbgk)
-      	INNER JOIN barang_satuan fa ON (f.kode_brg = fa.kode_brg AND f.kode_satuan = fa.kode_satuan)
-	INNER JOIN mst_otoritas_d b ON (a.kode_gk=b.kode_otoritas_d)
-        INNER JOIN mst_otoritas_d c ON (a.kode_gk_tujuan=c.kode_otoritas_d)
-	LEFT JOIN approval_latest app ON app.kode_po_d = f.kode_po_d
-	LEFT JOIN 
-                (SELECT a.other_reff_code, a.kode_brg, a.kode_satuan, SUM(CASE WHEN a.gttid = 52 THEN a.vol ELSE a.vol*-1 END) AS jum_kirim FROM gl_transdetail a 
-                WHERE a.gttid IN (52,59) AND a.kode_brg NOTNULL 
-                  AND (CASE WHEN a.gttid = 52 THEN a.gttid_sub_type ISNULL ELSE TRUE END)
-                  AND a.kode_gk NOTNULL AND a.reff_date NOTNULL AND a.kode_satuan NOTNULL AND a.vol NOTNULL AND 
-                  (CASE WHEN a.gttid =52 THEN a.vol >0
-                        ELSE TRUE END)
-                GROUP BY  a.other_reff_code, a.kode_brg, a.kode_satuan) d
-                ON(d.other_reff_code=a.kode_spbgk AND f.kode_brg=d.kode_brg)
-      WHERE --status<>'0' 
-      1=1
-      
-      AND ((f.banyak*fa.isikecil) > d.jum_kirim OR d.jum_kirim IS NULL)
-      AND f.is_approve!='t' $addSQL
-      AND f.status_approval_amprah = 1
-      GROUP BY -- g.approval_by,g.approval_time, --tid=129951, ganti pake subquery
-				a.kode_po,a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta, b.otoritas_d,c.otoritas_d,a.create_time, a.keterangan
-      ORDER BY --g.approval_time DESC, -- tid=129951, ganti pake subquery
-				approval_time DESC,
-				a.kode_spbgk DESC";*/
 	$sql = "SELECT 
 			a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta,
  	b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan  , COALESCE

@@ -1147,7 +1147,7 @@ class list_order extends laboratory
 					$konfirm_bill = $base->dbGetOne("SELECT COUNT(c.bpid) FROM laboratory_order_chem_detail b
 												INNER JOIN bill_patient_row c ON c.bill_id = b.lodid
 												INNER JOIN bill_patient d ON c.bpid = d.bpid
-												LEFT JOIN bill_patient_payment e ON e.bpid = d.bpid
+												INNER JOIN bill_patient_payment e ON e.bpid = d.bpid
 												WHERE b.locid =" . $locid);
 					
 					if($konfirm_bill == 0){
