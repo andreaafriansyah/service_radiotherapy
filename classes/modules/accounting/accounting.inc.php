@@ -25450,14 +25450,19 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 	if($account == 'MY_PPN_KELUAR'){
 
 		$add_group = $order_in = "";
-		$order_out = "ORDER BY x.no_reg DESC";
-		if ($this->get_var('detail_rekap') == 't') {
-			$add_group = ", a.bprid";
-			$order_in = "ORDER BY (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) = 'RJ' DESC,b.kode_reg";
-			$order_out = "";
-		}
-			$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
-							SELECT b.kode_reg, b.no_reg, (CASE WHEN d.no_reg IS NULL THEN '-' ELSE d.no_reg END) AS no_reg_induk,
+    $new_join = "";
+    $order_out = "ORDER BY x.no_reg DESC";
+    $new_select = "";
+    if ($this->get_var('detail_rekap') == 't') {
+      $new_select = "e.kode_brg, a.description,";
+      $add_group = ", a.bprid, e.kode_brg, a.description";
+      $order_in = "ORDER BY (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) = 'RJ' DESC,b.kode_reg";
+      $order_out = "";
+      $new_join = "LEFT JOIN mst_barang e ON a.base_id = e.mbid";
+    }
+
+    $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
+                SELECT $new_select b.kode_reg, b.no_reg, (CASE WHEN d.no_reg IS NULL THEN '-' ELSE d.no_reg END) AS no_reg_induk,
                 (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) AS tipe,
                 SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
                 MAX(CASE WHEN c.coaid IN (5257,5563) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_pendapatan,
@@ -25465,25 +25470,25 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 MAX(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_selisih,
                 SUM(CASE WHEN c.coaid IN (4398) THEN c.credit - c.debet ELSE 0 END) AS ppn,
                 MAX(CASE WHEN c.coaid IN (4398) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_ppn
-              FROM 
+              FROM
                 bill_patient_row a
-              JOIN 
+              JOIN
                 regpatient b ON a.regpid = b.regpid
-              LEFT JOIN 
-                mom_child mc ON b.regpid = mc.child_regpid
-              LEFT JOIN 
-                regpatient d ON mc.regpid = d.regpid
-              JOIN 
+              LEFT JOIN
+                regpatient d ON a.from_regpid = d.regpid
+              JOIN
                 gl_transdetail c ON a.bprid = c.bprid
-              LEFT JOIN 
+              $new_join
+              LEFT JOIN
                 gl_coa coa ON c.coaid = coa.coaid
-              WHERE 
+              WHERE
                 a.bphid IN (16,40)
-							AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
-							$add_reg
-							GROUP BY b.kode_reg, b.no_reg, d.no_reg, (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
-							$order_in
-						)x WHERE x.pendapatan > 0 $order_out";
+                AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
+                $add_reg
+                GROUP BY b.kode_reg, b.no_reg, d.no_reg, (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
+                $order_in
+        )x WHERE x.pendapatan > 0 $order_out";
+
 	}						  
 
 		$rs     = $base->dbquery($sql);
@@ -25557,6 +25562,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
         'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
         'VCOA_PPN'      => $rs->fields['coaname_ppn'],
+        'VKODE_BRG'     => $rs->fields['kode_brg'],
+        'VNAMA_BRG'     => $rs->fields['description'],
 				'VPENDAPATAN_NYA'  => $this->format_money($base,$rs->fields['pendapatan']),
 				'VDISKON_NYA'  => $this->format_money($base,$rs->fields['selisih']),
 				'VTOTAL_NYA'  => $this->format_money($base,$rs->fields['total']),
