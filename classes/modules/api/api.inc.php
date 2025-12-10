@@ -6975,6 +6975,9 @@ WHERE is_doctor is TRUE {$w_id}";
 			$tgl           = $this->get_var('tanggal', '', 'txt');
 			$notes         = $this->get_var('notes', '', 'txt');
 			$did           = $this->get_var('id_departemen', '', 'txt');
+			$jam_janji     = $this->get_var('jam_janji', '', 'txt');
+                        $tgl_janji     = $tgl . ' ' . $jam_janji . ':00';
+                        $urutan        = $this->get_var('urutan', '', 'txt');
 
 			// Parameter untuk old / new
 			$nik           = $this->get_var('no_ktp', '', 'txt');
@@ -6990,6 +6993,10 @@ WHERE is_doctor is TRUE {$w_id}";
 			if (empty($dsid) || empty($did)) {
 				throw new Exception("Departement dan Jadwal dokter harus dipilih");
 			}
+
+			if (empty($tgl) || empty($jam_janji) || empty($urutan)) {
+                                throw new Exception("Tanggal, Jam, Dan urutan harus dipilih");
+                        }
 
 			if (empty($jenis_pasien)) {
 				throw new Exception("Parameter jenis_pasien wajib diisi");
@@ -7102,13 +7109,13 @@ WHERE is_doctor is TRUE {$w_id}";
 			$data['kode_booking'] = $this->_generateKodeBookingChatBot();
 
 			// Urutan
-			$urutan = $base->dbGetOne("
+			/*$urutan = $base->dbGetOne("
 				SELECT MAX(urutan) 
 				FROM perjanjian 
 				WHERE doctor_id = {$data_doctor->fields['pid']}
 				AND dsid = {$dsid}
 				AND DATE(tgl_janji) = '{$tgl}'
-			") + 1;
+				") + 1;*/
 
 			$data['urutan']   = $urutan;
 			$data['no_urut']  = $urutan;
@@ -7376,7 +7383,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 		// Jika tanggal tidak kosong, Untuk kebutuhan cek jadwal 2 Minggu kedepan
 		if (!empty($start_date) ) {
-			$addSelect = ",TO_CHAR(g.tgl, 'DD Mon YYYY') AS tgl
+			$addSelect = ",TO_CHAR(g.tgl, 'DD Mon YYYY') AS tgl, g.tgl as tgl_raw
 						  , CASE WHEN g.weekday = 1 THEN 'Senin'
 							WHEN g.weekday = 2 THEN 'Selasa'
 							WHEN g.weekday = 3 THEN 'Rabu'
@@ -7418,8 +7425,12 @@ WHERE is_doctor is TRUE {$w_id}";
 
 		$data = [];
 
+		$tanggal_raw = $rs->fields['tgl_raw'];
+                $id_random = $rs->fields['id_jadwal'] . '_' . $tanggal_raw . '_' . $rs->fields['id_departemen'];
+
 		while (!$rs->EOF) {
 			$data[] = [
+				"id"           => $id_random,
 				"tanggal"       => $rs->fields['nama_hari'] . ', ' . $rs->fields['tgl'],
 				"weekday"       => $rs->fields['weekday'],
 				"id_jadwal"     => $rs->fields['id_jadwal'],
