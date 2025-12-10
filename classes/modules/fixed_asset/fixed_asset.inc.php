@@ -2478,6 +2478,7 @@ END AS jml_approvall_write_off_1,
 		LEFT JOIN (
 					    SELECT DISTINCT ON (gt.reff_id) gt.reff_id, gt.trans_date
 					    FROM gl_trans gt
+					    WHERE gt.gttid = 36
 					    ORDER BY gt.reff_id, gt.trans_date DESC
 					) gl ON gl.reff_id = a.gfaid
             WHERE
