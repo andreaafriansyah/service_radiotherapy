@@ -8,7 +8,8 @@ loadClass('dateparse');
 class farmasi_purchasing extends modules
 {
   var $tpl = '';
-  var $lock_table = 'LOCK table spb_gudang_kecil';
+  //var $lock_table = 'LOCK table spb_gudang_kecil';
+  //$sql_lock ="SELECT * FROM global_setup a WHERE a.setup_group='lock' AND a.setup_name='approval_pr' FOR UPDATE";
   var $sql_lock ="SELECT * FROM global_setup a WHERE a.setup_group='lock' AND a.setup_name='approval_pr' FOR UPDATE";
   var $sql_lock_po ="SELECT kode_spbgb FROM spb_gudang_besar a WHERE ";
   function farmasi_purchasing(&$base,$submenu="")/*{{{*/
@@ -2517,8 +2518,9 @@ class farmasi_purchasing extends modules
           $base->kcfg['soft_error'] = true;
           
           $base->db->beginTrans();
-          $base->db->query($this->lock_table);
-          
+          //$base->db->query($this->lock_table);
+          $base->dbQuery($this->sql_lock);
+
           $ok = $base->dbquery($sql);
           $zz =1;  
           foreach($kode_brg as $id=>$value)
@@ -6208,84 +6210,68 @@ class farmasi_purchasing extends modules
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();
 
-      $sqlGetPo = "
-SELECT 
-    SPLIT_PART(MAX(h.kode), '/', 3) AS kode_part3,
-    h.po_id,
-    MAX(h.date) AS date,
-    MAX(h.kode) AS kode,
-    CASE 
-      WHEN MAX(h.nama_supp) ILIKE '%KSY%' THEN 'Ada KSY'
-      ELSE 'Tidak Ada KSY'
-    END AS ksy_status,
-    MAX(h.approve_name) AS approve_name,
-    MAX(h.approve_name_t2) AS approve_name_t2,
-    MAX(h.approve_name_t3) AS approve_name_t3,
-    MAX(h.approve_time) AS approve_time,
-    MAX(h.approve_time_t2) AS approve_time_t2,
-    MAX(h.approve_time_t3) AS approve_time_t3,
-    MAX(h.reject_name) AS reject_name,
-    MAX(h.reject_time) AS reject_time,
-    MAX(h.is_approve) AS is_approve,
-    MAX(h.reject_at) AS reject_at,
-    COUNT(d.kode_brg) AS total_detail,
-    COUNT(*) FILTER (WHERE d.jumlah_terima IS NOT NULL) AS total_jumlah_terima,
-    COUNT(*) FILTER (WHERE d.jumlah_terima IS NULL) AS total_null_jumlah_terima,
-    CASE 
-        WHEN MAX(h.approve_time_t3) <= CURRENT_DATE - INTERVAL '7 days' 
-            THEN 'Lewat 7 hari'
-        ELSE 'Belum 7 hari'
+      $sqlGetPo = "WITH detail AS (
+  SELECT
+      b.po_id,
+      b.kode_brg
+  FROM spb_gudang_besar_d b
+  JOIN mst_barang c ON c.kode_brg = b.kode_brg
+  JOIN mst_golongan f ON f.kode_golongan = c.kode_golbrg
+  WHERE (f.is_log = 'f' OR f.is_log IS NULL)
+),
+rcv AS (
+  SELECT
+      other_reff_code AS kode_spbgb,
+      kode_brg,
+      SUM(vol) AS jumlah_terima
+  FROM gl_transdetail
+  WHERE gttid = 5
+    AND vol > 0
+    AND gttid_sub_type <> 'bonus'
+  GROUP BY other_reff_code, kode_brg
+)
+SELECT
+    SPLIT_PART(a.kode_spbgb, '/', 3) AS kode_part3,
+    a.po_id,
+    TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date,
+    a.kode_spbgb AS kode,
+    CASE WHEN ms.nama_supp ILIKE '%KSY%' THEN 'Ada KSY' ELSE 'Tidak Ada KSY' END AS ksy_status,
+    a.approve_name, a.approve_name_t2, a.approve_name_t3,
+    a.approve_time, a.approve_time_t2, a.approve_time_t3,
+    a.reject_name, a.reject_time,
+    a.is_approve, a.reject_at,
+    COUNT(*) AS total_detail,
+    COUNT(*) FILTER (WHERE r.jumlah_terima IS NOT NULL) AS total_jumlah_terima,
+    COUNT(*) FILTER (WHERE r.jumlah_terima IS NULL) AS total_null_jumlah_terima,
+    CASE
+      WHEN a.approve_time_t3 <= CURRENT_DATE - INTERVAL '7 days' THEN 'Lewat 7 hari'
+      ELSE 'Belum 7 hari'
     END AS status,
-    MAX(h.nama_supp) AS nama_supp
-FROM (
-    -- SUBQUERY HEADER
-    SELECT DISTINCT a.po_id,
-        TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date,
-        a.kode_spbgb AS kode,
-        a.approve_name, a.approve_name_t2, a.approve_name_t3,
-        a.approve_time, a.approve_time_t2, a.approve_time_t3,
-        a.reject_name, a.reject_time,
-        a.is_approve, a.reject_at,
-        ms.nama_supp
-    FROM spb_gudang_besar a
-    INNER JOIN spb_gudang_besar_d b ON b.po_id=a.po_id
-    INNER JOIN mst_barang c ON c.kode_brg=b.kode_brg
-    INNER JOIN mst_golongan f ON f.kode_golongan=c.kode_golbrg 
-    INNER JOIN mst_supplier ms ON a.kode_supp = ms.kode_supp
-        AND (f.is_log='f' OR f.is_log IS NULL)
-    WHERE a.is_closed='f'
-      AND a.is_lab<>'t'
-) h
-LEFT JOIN (
-    -- SUBQUERY DETAIL + JUMLAH TERIMA
-    SELECT 
-        aa.po_id,
-        aa.kode_brg,
-        bb.jumlah_terima
-    FROM (
-        SELECT a.kode_spbgb, a.po_id, b.kode_brg
-        FROM spb_gudang_besar a
-        INNER JOIN spb_gudang_besar_d b ON b.po_id=a.po_id
-    ) aa
-    LEFT JOIN (
-        SELECT other_reff_code, kode_brg, SUM(vol) AS jumlah_terima
-        FROM gl_transdetail
-        WHERE gttid=5
-          AND vol>0
-          AND gttid_sub_type<>'bonus'
-        GROUP BY other_reff_code, kode_brg
-    ) bb ON bb.other_reff_code = aa.kode_spbgb  
-            AND aa.kode_brg = bb.kode_brg
-) d ON d.po_id = h.po_id
-GROUP BY h.po_id
-HAVING MAX(h.approve_name_t3) IS NOT NULL
-  AND MAX(h.approve_time_t3) IS NOT NULL
-  AND COUNT(*) FILTER (WHERE d.jumlah_terima IS NULL) > 0
-  AND SPLIT_PART(MAX(h.kode), '/', 3) <> 'XPO'
-  AND MAX(h.nama_supp) NOT ILIKE '%KSY%' 
-  AND MAX(h.approve_time_t3) <= CURRENT_DATE - INTERVAL '7 days'
-ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
-      ";
+    ms.nama_supp
+FROM spb_gudang_besar a
+JOIN mst_supplier ms
+  ON ms.kode_supp = a.kode_supp
+JOIN detail d
+  ON d.po_id = a.po_id
+LEFT JOIN rcv r
+  ON r.kode_spbgb = a.kode_spbgb
+ AND r.kode_brg   = d.kode_brg
+WHERE a.is_closed = 'f'
+  AND a.is_lab <> 't'
+  AND a.approve_name_t3 IS NOT NULL
+  AND a.approve_time_t3 IS NOT NULL
+  AND a.approve_time_t3 <= CURRENT_DATE - INTERVAL '7 days'
+  AND SPLIT_PART(a.kode_spbgb, '/', 3) <> 'XPO'
+  AND ms.nama_supp NOT ILIKE '%KSY%'
+GROUP BY
+    a.po_id, a.tgl_spbgb, a.kode_spbgb,
+    a.approve_name, a.approve_name_t2, a.approve_name_t3,
+    a.approve_time, a.approve_time_t2, a.approve_time_t3,
+    a.reject_name, a.reject_time,
+    a.is_approve, a.reject_at,
+    ms.nama_supp
+HAVING COUNT(*) FILTER (WHERE r.jumlah_terima IS NULL) > 0
+ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 
       $rs = $base->dbQuery($sqlGetPo);
 
