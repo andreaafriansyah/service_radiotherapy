@@ -257,6 +257,7 @@ class bridging_kemenkes extends webservice
     }
     function sub_updatekemenkes($base)
     {
+	//    if($this->S['userdata']->pid == 1)$base->db->debug = true;
 	//$base->db->debug = true;
         $url           = "http://sirs.kemkes.go.id/fo/index.php/Fasyankes";
         $uid           = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='user_kemenkes'");
@@ -347,7 +348,8 @@ class bridging_kemenkes extends webservice
                 'covid' => $rs_ruang->fields['covid_kemenkes']
             );
             $data          = json_encode($data);
- 	 //myprint_r($data);
+	   // myprint_r($data);
+	    //exit;
             $url           = "http://sirs.kemkes.go.id/fo/index.php/Fasyankes";
             $uid           = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='user_kemenkes'");
             $pass          = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='pas_kemenkes'");
@@ -391,28 +393,41 @@ class bridging_kemenkes extends webservice
         curl_close($curl);
         return $result;
     }
+
     function _send_request_nodata_kemenkes($url, $uid, $pass, $type)
-    {
-        $timestamp = time();
-        $curl      = curl_init();
-        curl_setopt($curl, CURLOPT_URL, $url);
-        curl_setopt($curl, CURLOPT_HEADER, false);
-        curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $type);
-        curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($curl, CURLOPT_HTTPHEADER, array(
-            "X-rs-id: $uid",
-            "X-Timestamp: " . $timestamp,
-            "X-pass: $pass",
+{
+    $timestamp = time();
+    $curl      = curl_init();
+//echo $url;
+    curl_setopt_array($curl, [
+        CURLOPT_URL => $url,
+        CURLOPT_HEADER => true, // ambil header juga
+        CURLOPT_CUSTOMREQUEST => $type,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_HTTPHEADER => [
+            "x-rs-id: $uid",
+            "x-timestamp: $timestamp",
+            "x-pass: $pass",
             "Content-type: application/json"
-        ));
-        $result = curl_exec($curl);
-        curl_close($curl);
-        return $result;
-    }
-    
+        ],
+        CURLOPT_VERBOSE => true, // DEBUG
+    ]);
+    $response = curl_exec($curl);
+    $headerSize = curl_getinfo($curl, CURLINFO_HEADER_SIZE); // ukuran header
+
+    curl_close($curl);
+
+    // Pisahkan header dan body
+    $header = substr($response, 0, $headerSize);
+    $body   = substr($response, $headerSize);
+
+    return $body;
+}
+
+
     function sub_mapping_act_kemenkes($base)
     {
         $hrid               = $this->get_var('hrid');
@@ -443,8 +458,15 @@ class bridging_kemenkes extends webservice
         $kamarkemenkes = array();
         $result        = $this->_send_request_nodata_kemenkes($url, $uid, $pass, $type);
         $kamarkemenkes = json_decode($result, true);
-        $no            = 1;
-        //myprint_r($kamarkemenkes);
+	$no            = 1;
+	//echo $result;
+	//myprint_r($result);
+	//echo json_decode($result);
+//$kamarkemenkes = json_decode($result, true);
+
+//echo "DEBUG JSON ERROR: " . json_last_error_msg() . "\n";
+//echo $url;
+	//echo 'asas';
         foreach ($kamarkemenkes['fasyankes'] as $var => $val) {
             $tpl->assignDynamic('row', array(
                 'VNO' => $no++,
@@ -542,12 +564,12 @@ class bridging_kemenkes extends webservice
               FROM (
                   (SELECT  a.confname, a.description, a.data, a.data_type, a.cgid, b.cg_name, b.cg_urutan, 1 as conftype, a.is_editable
                   FROM configs_rs  a, configs_group b
-                  WHERE a.cgid = b.cgid AND a.is_show is true  AND b.cgid=24
+                  WHERE a.cgid = b.cgid AND a.is_show is true  AND b.cgid=20
                       {$addsql})
                   UNION ALL
                   (SELECT  a.confname, a.keterangan as description, a.data, '' as data_type, a.cgid, b.cg_name, b.cg_urutan, 2 as conftype, a.is_editable
                   FROM configs a, configs_group b
-                  WHERE a.cgid = b.cgid AND a.is_show is true AND b.cgid=24
+                  WHERE a.cgid = b.cgid AND a.is_show is true AND b.cgid=20
                       {$addsql2} )
               ) aa
               ORDER BY aa.cg_urutan, aa.cg_name, aa.description";
@@ -2071,6 +2093,109 @@ class bridging_kemenkes extends webservice
         	$this->tpl = $tpl;
 
 	}
+
+	// khusus crontab
+	function sub_updatekemenkes_crontab($base)
+    	{
+	//$base->db->debug = true;
+        $url           = "http://sirs.kemkes.go.id/fo/index.php/Fasyankes";
+        $uid           = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='user_kemenkes'");
+        $pass          = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='pas_kemenkes'");
+        $result        = $this->_send_request_nodata_kemenkes($url, $uid, $pass, 'GET');
+        $kamarkemenkes = json_decode($result, true);
+        foreach ($kamarkemenkes['fasyankes'] as $var => $val) {
+            $cek   = array(
+                'id_t_tt' => $val['id_t_tt']
+            );
+            $cek   = json_encode($cek);
+            $hasil = $this->_send_request_post_data_kemenkes($url, $uid, $pass, $cek, 'DELETE');
+        }
+        $rs_ruang     = $base->dbQuery("SELECT a.room_kemenkes,a.covid_kemenkes,
+                                          COUNT(a.hrid) AS jml_room,upper(a.room_prefix) as namaruangan
+                                        FROM hotel_room a
+                                        WHERE a.room_kemenkes is not null AND a.room_kemenkes!='' AND
+                                          a.is_temporary_closed='f' AND
+                                          a.is_del='f'
+                                        GROUP BY a.room_kemenkes,upper(a.room_prefix),a.covid_kemenkes");
+        $data         = array();
+        $jml_all_beds = $base->dbquery("SELECT count(c.hbid) as jmlbed,b.room_kemenkes,b.covid_kemenkes FROM hotel_class a,hotel_room b, hotel_bed c
+                                        LEFT JOIN (
+                                    SELECT  f.pid,f.sex,f.name_real,f.name_marga,g.regpid,g.current_bed_nr,g.is_inpatient,g.reg_date,g.is_in_dept,
+                                              g.is_differ,g.bill_status, g.doctor_id, g.referrer_notes,g.req_hcid
+                                    FROM  person f,regpatient g
+                                    WHERE   f.pid=g.pid AND g.is_discharged='f' AND g.parent_regpid IS NULL  AND g.is_inpatient='t' AND g.current_bed_nr IS NOT NULL
+                                ) d ON d.current_bed_nr=c.hbid
+                                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f'
+                                        AND b.is_del='f' AND c.is_del='f' AND b.is_aktif='t' AND c.status!='2' AND c.is_aktif='t'
+                                        AND b.room_kemenkes is not null AND b.room_kemenkes!=''
+                                        GROUP BY b.room_kemenkes,b.covid_kemenkes");
+        $arrajmlbed   = array();
+        while (!$jml_all_beds->EOF) {
+            $arrajmlbed[$jml_all_beds->fields['room_kemenkes']][$jml_all_beds->fields['covid_kemenkes']] = $jml_all_beds->fields['jmlbed'];
+            $jml_all_beds->movenext();
+        }
+        //hitung jumlah beds filled
+        $jml_beds_filled   = $base->dbquery("SELECT count(c.hbid) as jmlbedfilled,b.room_kemenkes,b.covid_kemenkes FROM hotel_class a,hotel_room b, hotel_bed c
+                                        LEFT JOIN (
+                                    SELECT  f.pid,f.sex,f.name_real,f.name_marga,g.regpid,g.current_bed_nr,g.is_inpatient,g.reg_date,g.is_in_dept,
+                                              g.is_differ,g.bill_status, g.doctor_id, g.referrer_notes,g.req_hcid
+                                    FROM  person f,regpatient g
+                                    WHERE   f.pid=g.pid AND g.is_discharged='f' AND g.parent_regpid IS NULL  AND g.is_inpatient='t' AND g.current_bed_nr IS NOT NULL
+                                ) d ON d.current_bed_nr=c.hbid
+                                        LEFT JOIN (SELECT x.peid,x.hcid,x.hrid,x.hbid FROM perjanjian x WHERE  x.hcid is not null AND date(x.tgl_janji) >= date(now())
+                                ) e ON e.hbid = c.hbid
+                                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f'
+                                        AND ((c.is_booked='t' AND c.patient_in = 't') OR (c.is_booked='t' AND d.is_in_dept = 't' AND d.is_differ = 't') OR (c.is_booked='t' AND d.is_in_dept = 't') OR e.hbid IS NOT NULL)
+                                        AND b.is_del='f' AND c.is_del='f' AND b.is_aktif='t' AND c.status!='2' AND c.is_aktif='t'
+          AND b.room_kemenkes is not null AND b.room_kemenkes!=''
+                                        GROUP BY b.room_kemenkes,b.covid_kemenkes");
+        $arraybeddigunakan = array();
+        while (!$jml_beds_filled->EOF) {
+            $arraybeddigunakan[$jml_beds_filled->fields['room_kemenkes']][$jml_beds_filled->fields['covid_kemenkes']] = $jml_beds_filled->fields['jmlbedfilled'];
+            $jml_beds_filled->movenext();
+        }
+
+        //hitung jumlah beds lockin
+        $jml_beds_lockin = $base->dbquery("SELECT count(c.hbid) as jmllockin,b.room_kemenkes,b.covid_kemenkes FROM hotel_class a,hotel_room b, hotel_bed c
+                                        LEFT JOIN (
+                                    SELECT  f.pid,f.sex,f.name_real,f.name_marga,g.regpid,g.current_bed_nr,g.is_inpatient,g.reg_date,g.is_in_dept,
+                                              g.is_differ,g.bill_status, g.doctor_id, g.referrer_notes,g.req_hcid
+                                    FROM  person f,regpatient g
+                                    WHERE   f.pid=g.pid AND g.is_discharged='f' AND g.parent_regpid IS NULL  AND g.is_inpatient='t' AND g.current_bed_nr IS NOT NULL
+                                ) d ON d.current_bed_nr=c.hbid
+                                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f'
+                                        AND c.is_temporary_closed = 't'
+                                        AND b.is_del='f' AND c.is_del='f' AND b.is_aktif='t' AND c.status!='2' AND c.is_aktif='t'
+          AND b.room_kemenkes is not null AND b.room_kemenkes!=''
+                                        GROUP BY b.room_kemenkes,b.covid_kemenkes");
+
+        $arraybeddilock = array();
+        while (!$jml_beds_lockin->EOF) {
+            $arraybeddilock[$jml_beds_lockin->fields['room_kemenkes']][$jml_beds_lockin->fields['covid_kemenkes']] = $jml_beds_lockin->fields['jmllockin'];
+            $jml_beds_lockin->movenext();
+        }
+
+        while (!$rs_ruang->EOF) {
+            $data          = array(
+                'id_tt' => $rs_ruang->fields['room_kemenkes'],
+                'ruang' => $rs_ruang->fields['namaruangan'],
+                'jumlah_ruang' => $rs_ruang->fields['jml_room'],
+                'jumlah' => ($arrajmlbed[$rs_ruang->fields['room_kemenkes']][$rs_ruang->fields['covid_kemenkes']] == NULL) ? '0' : $arrajmlbed[$rs_ruang->fields['room_kemenkes']][$rs_ruang->fields['covid_kemenkes']],
+                'terpakai' => $arraybeddigunakan[$rs_ruang->fields['room_kemenkes']][$rs_ruang->fields['covid_kemenkes']] + $arraybeddilock[$rs_ruang->fields['room_kemenkes']][$rs_ruang->fields['covid_kemenkes']],
+                'prepare' => '0',
+                'prepare_plan' => '0',
+                'covid' => $rs_ruang->fields['covid_kemenkes']
+            );
+            $data          = json_encode($data);
+            $url           = "http://sirs.kemkes.go.id/fo/index.php/Fasyankes";
+            $uid           = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='user_kemenkes'");
+            $pass          = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='pas_kemenkes'");
+            $result        = $this->_send_request_post_data_kemenkes($url, $uid, $pass, $data, 'POST');
+            $kamarkemenkes = json_decode($result, true);
+	    $this->myprint_r($data);
+            $rs_ruang->movenext();
+        }
+    }
 }
 ?>
 

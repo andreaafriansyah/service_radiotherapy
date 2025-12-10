@@ -1103,7 +1103,7 @@ class list_order extends laboratory
 		function sub_laboratorium_list_order_edit ($base)/*{{{*/
 		{					
 			
-			//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
+			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
 			
 			if($this->get_var('cmd') == 'detail'){
 				$tpl = $base->_get_tpl('laboratory_list_order_act_detail.html');

@@ -19183,13 +19183,25 @@ class resep_pasien extends transaksi_farmasi
     $data_3_4 = $this->get_var('3_4', '', 'txt');
     $data_3_5 = $this->get_var('3_5', '', 'txt');
 
-    $sql_header = "SELECT a.pid, b.did, b.name_formal, c.kode_dr AS pid_dokter, get_name(c.kode_dr) AS nama_dokter, c.tgl_resep, c.no_resep, c.nama_pasien, d.kode_trans_farmasi
+    $check_kode_trans_farmasi = $base->dbgetone("SELECT kode_trans FROM transaksi WHERE kode_trans = $kode_trans AND noreg = $regpid");
+
+    if($check_kode_trans_farmasi == ''){
+        $sql_header = "SELECT a.pid, b.did, b.name_formal, c.kode_dr AS pid_dokter, get_name(c.kode_dr) AS nama_dokter, c.tgl_resep, c.no_resep, c.nama_pasien, d.kode_trans_farmasi
+                    FROM regpatient a
+                    LEFT JOIN department b ON b.did = a.current_dept_nr
+                    LEFT JOIN transaksi_daily c ON c.noreg = a.regpid
+                    LEFT JOIN transaksi_tanggapan_kuisioner d ON d.kode_trans_farmasi = c.kode_trans
+                    WHERE regpid = ".$regpid;
+    }else{
+        $sql_header = "SELECT a.pid, b.did, b.name_formal, c.kode_dr AS pid_dokter, get_name(c.kode_dr) AS nama_dokter, c.tgl_resep, c.no_resep, c.nama_pasien, d.kode_trans_farmasi
                     FROM regpatient a
                     LEFT JOIN department b ON b.did = a.current_dept_nr
                     LEFT JOIN transaksi c ON c.noreg = a.regpid
                     LEFT JOIN transaksi_tanggapan_kuisioner d ON d.kode_trans_farmasi = c.kode_trans
                     WHERE regpid = ".$regpid;
-    $rs_header = $base->dbQuery($sql_header);
+    }
+
+    $rs_header = $base->dbQuery($sql_header); 
 
     $base->db->BeginTrans();
 

@@ -2760,7 +2760,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                   $is_header = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs->fields['lpid']);
                   $nilai_normal = $is_header == 't' ? '' : $nilai_normal;
 
-          $result = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']); //$this->myprint_r($result);
+          $result_raw = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']); //$this->myprint_r($result);
+	  $result = nl2br($result_raw);
       if ($result == 'Negatif') $result = "Negative";
       if ($result == 'Positif') $result = "Positif".$rs->fields['result_note'];
                   if ($result == 'Reactive') $result .= " (".$rs->fields['result_note'].")";

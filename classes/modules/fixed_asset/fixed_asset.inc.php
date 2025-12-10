@@ -1978,8 +1978,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
   function sub_list_fa ($base)/*{{{*/
   {
-	  //start dikdik edit by zuly
-	if($this->S['userdata']->pid == 1) $base->db->debug = true;
+//start dikdik edit by zuly
 	  $dp = new dateparse;
       $is_excel		 = $this->get_var('is_excel','f');
       if ($is_excel == 't') 
@@ -2004,7 +2003,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $startdate = $this->get_var('startdate',$base->dbGetOne($sql));
     $enddate = $this->get_var('enddate',date('d-m-Y'));
     if ($startdate == '') $startdate = $enddate;
-   // if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+		// if($_SESSION['userdata']->pid == '1') $base->db->debug = true;
 
     $kode     = trim($this->get_var('kode'));
     $nfa      = $this->get_var('nfa', '', 'txt');
@@ -2013,19 +2012,20 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $lokasi     = $this->get_var('lokasi', '', 'txt');
     $status     = $this->get_var('status', '', 'int');
     $gedung = $this->get_var('gedung', '', 'txt');
-    $lantai = $this->get_var('lantai', '', 'txt');
-
+    $lantai = $this->get_var('lantai', '', 'txt'); 
+    
     $sid      = MYSID;
+
+    $harcode_data_wo = $base->dbGetOne("SELECT data FROM configs_rs a WHERE a.confname = 'last_data_wo'");
 
     $addSql = '';
 
     if ($kode !=""){
-    // $add   = "AND (format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) LIKE '%".$kode."%' OR lower(gfacode) like '%".strtolower($kode)."%')";
-    $addSql   .= "AND LOWER(COALESCE(a.gfacode, '') || COALESCE(a.gfacode_seq, '')) LIKE '%".strtolower($kode)."%'";
+      $addSql   .= "AND LOWER(COALESCE(a.gfacode, '') || COALESCE(a.gfacode_seq, '')) LIKE '%".strtolower($kode)."%'";
     }
     
     if($nfa !=""){
-      $addSql    = "AND lower(gfaname) LIKE '%".strtolower($nfa)."%'";   
+      $addSql   .= "AND lower(gfaname) LIKE '%".strtolower($nfa)."%'";   
     }
     
 
@@ -2035,16 +2035,40 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
     if($status !=""){
 	    if($status == 5){
-	    	$addSql .= "AND a.gfastatus = '5' AND COALESCE(CASE WHEN a.startdate < '2025-09-30' THEN 1 ELSE h.jml_status1 END, 0) > 0";
+		    $addSql .= "AND a.gfastatus = '5' 
+		      AND (
+    CASE
+      WHEN a.gfastatus = 5
+       AND COALESCE(
+          substring(a.gfadesc FROM '([0-9]{4}-[0-9]{2}-[0-9]{2})')::date,
+          a.startdate::date
+         ) < DATE '$harcode_data_wo'
+      THEN 1
+      ELSE COALESCE(h.jml_status1, 0)
+    END
+  ) = 1
+			";
 	    
 	    }else if($status == 6){
-		$addSql .= "AND a.gfastatus = '5' AND COALESCE(CASE WHEN a.startdate < '2025-09-30' THEN 1 ELSE h.jml_status1 END, 0) = 0 AND COALESCE(h.jml_status2, 0) > 0";
+		$addSql .= "AND a.gfastatus = '5' 
+  AND (
+      CASE 
+          WHEN a.gfastatus = 5
+               AND COALESCE(
+                      substring(a.gfadesc FROM '([0-9]{4}-[0-9]{2}-[0-9]{2})')::date,
+                      a.startdate::date
+                  ) < DATE '$harcode_data_wo'
+          THEN 1
+          ELSE COALESCE(h.jml_status1, 0)
+      END
+  ) = 0
+  AND COALESCE(h.jml_status2, 0) = 0";
 	    } else{
 	    	$addSql   .= "AND a.gfastatus = $status";
 	    }
       //$addSql   .= "AND a.gfastatus = $status";
     }
-    
+
     if($deskripsi !=""){
       $addSql  .= "AND lower(a.gfadesc) like '%".strtolower($deskripsi)."%'";
     }
@@ -2059,21 +2083,11 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 	    $addSql .= "AND lower(split_part(a.location, '-', 2)) ='".$lantai."'";
     }
 
-    if($gedung != ""){
-	$addSql .=  "AND lower(split_part(a.location, '-', 1)) ='".$gedung."'";
-    }
-
-    if($lantai != ""){
-	$addSql .= "AND lower(split_part(a.location, '-', 2)) ='".$lantai."'";
-    }
-
     if($lokasi !=""){
-      $addSql .= "AND lower(split_part(a.location, '-', 3)) ='".$lokasi."'";
+     	           $addSql .= "AND lower(split_part(a.location, '-', 3)) ='".$lokasi."'"; 
     }
 
-    $harcode_data_wo = $base->dbGetOne("SELECT data FROM configs_rs a WHERE a.confname = 'last_data_wo'");
-
-
+    
     $sql    = "SELECT a.location,b.fatname,--format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YYYY')) as facode
                  a.gfacode_seq as facode
                  ,gfaname,age_month/12 AS myage,
@@ -2086,22 +2100,16 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
                  gfastatus,
                  '?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='||gfastatus||'&gfaid='||gfaid||'&TMV3=$sid') as stat , has_revaluate
                  , a.kode_spbgb
-		,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode||'-'||g.dccname AS dccname,
-                CASE 
-                  WHEN a.gfastatus = 5 
-                   AND (
-                        CASE 
-                           WHEN a.gfastatus = 5 
-                             AND DATE(a.startdate) < DATE('$harcode_data_wo') 
-                           THEN DATE('2025-10-01')
-                           ELSE DATE(a.startdate)
-                        END
-                       ) < DATE('2025-09-30') 
-                  THEN 1
-                  ELSE COALESCE(h.jml_status1, 0)
-                END AS jml_approvall_write_off_1,
-		  COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
-                  gfastatus
+								 , d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode||'-'||g.dccname AS dccname,
+CASE 
+    WHEN a.gfastatus = 5
+         AND COALESCE(substring(a.gfadesc FROM '([0-9]{4}-[0-9]{2}-[0-9]{2})')::date, a.startdate::date)
+             < DATE '$harcode_data_wo'
+    THEN 1
+    ELSE COALESCE(h.jml_status1, 0)
+END AS jml_approvall_write_off_1,
+		COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
+                gfastatus              
             FROM gl_fixed_asset a
             INNER JOIN fixed_asset_type b ON a.fatid = b.fatid
             LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::text = c.mpfaid::text
@@ -2117,10 +2125,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
                 WHERE al.altype = 31 
                 GROUP BY al.ref_id
             ) h ON a.gfaid = h.gfaid2
-            WHERE
+             WHERE
                  a.fatid=b.fatid
-              $addperioda 
-              $addSql
+                $addperioda
+		            $addSql
              ORDER BY a.gfacode_seq, gfastatus, -- stat,gfaname, 
                   gltid asc";
 
@@ -2137,7 +2145,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
           UNION ALL
           SELECT 'Write Off - Approve', 5
           UNION ALL
-          SELECT 'Write Off - Not Approve', 6         
+          SELECT 'Write Off - Not Approve', 6 
     ";
     $rs_status = $base->dbQuery($sql_status);
     $drop_status = $rs_status->getMenu2('status',$status, true, false, 0,' class="textbox" id="status"');
@@ -2188,43 +2196,39 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     
        while (!$rs->EOF)
       {
-        $desc = $rs->fields['gfadesc'];
-  
-        if($rs->fields['gfastatus'] == 5){
-          if($rs->fields['jml_approvall_write_off_1'] > 0 && $rs->fields['jml_approvall_write_off_2'] == 0){
-            $btn = $rs->fields['stat'];
-            $btn .= '<br><img border="0" src="images/mark4.gif" title="Done Approve Write Off">';
-          }else if($rs->fields['jml_approvall_write_off_1'] == 0  && $rs->fields['jml_approvall_write_off_2'] == 0){
-            $btn = $rs->fields['stat'];
-            $btn .= '<br><img border="0" src="images/mark2.gif" title="Waiting Approve Write Off">';
-          }else if($rs->fields['jml_approvall_write_off_2'] > 0 && $rs->fields['jml_approvall_write_off_2'] == 0){
-           
-            $btn .= '<a href="?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='.$rs->fields['gfastatus'].'&gfaid='.$rs->fields['gfaid'].'"><img border="0" src="images/mark4.gif" title="Approved"></a>';
+                $desc = $rs->fields['gfadesc'];
+               if($rs->fields['gfastatus'] == 5){
+          		if($rs->fields['jml_approvall_write_off_1'] > 0  && $rs->fields['jml_approvall_write_off_2'] == 0){
+            			$btn = $rs->fields['stat'];
+            			$btn .= '<br><img border="0" src="images/mark4.gif" title="Done Approve Write Off">';
+          	}else if($rs->fields['jml_approvall_write_off_1'] == 0  && $rs->fields['jml_approvall_write_off_2'] == 0){
+            		$btn = $rs->fields['stat'];
+           		$btn .= '<br><img border="0" src="images/mark2.gif" title="Waiting Approve Write Off">';
+          	}else if($rs->fields['jml_approvall_write_off_2'] > 0 && $rs->fields['jml_approvall_write_off_2'] == 0){
+            		$btn .= '<a href="?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='.$rs->fields['gfastatus'].'&gfaid='.$rs->fields['gfaid'].'"><img border="0" src="images/mark4.gif" title="Approved"></a>';
 
-              // cari posisi ( dan )
-              $start = strpos($desc, '(');
-              $end = strrpos($desc, ')');
+              		// cari posisi ( dan )
+              		$start = strpos($desc, '(');
+              		$end = strrpos($desc, ')');
 
-              if ($start !== false && $end !== false && $end > $start) {
-                  $desc = substr_replace($desc, '', $start, $end - $start + 1);
-              }
+              		if ($start !== false && $end !== false && $end > $start) {
+                  		$desc = substr_replace($desc, '', $start, $end - $start + 1);
+              		}
 
-              $desc = preg_replace('/\s+/', ' ', trim($desc));
-	  }else if($rs->fields['jml_approvall_write_off_2'] == 1 && $rs->fields['jml_approvall_write_off_1'] == 1 && $rs->fields['gfastatus'] == 5){
-            $btn .= '<a href="?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='.$rs->fields['gfastatus'].'&gfaid='.$rs->fields['gfaid'].'"><img border="0" src="images/mark4.gif" title="Approved"></a>';
+              		$desc = preg_replace('/\s+/', ' ', trim($desc));
+		}else if($rs->fields['jml_approvall_write_off_2'] == 1 && $rs->fields['jml_approvall_write_off_1'] == 1 && $rs->fields['gfastatus'] == 5){
+            		$btn .= '<a href="?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='.$rs->fields['gfastatus'].'&gfaid='.$rs->fields['gfaid'].'"><img border="0" src="images/mark4.gif" title="Approved"></a>';
 
-              // cari posisi ( dan )
-              $start = strpos($desc, '(');
-              $end = strrpos($desc, ')');
+              		// cari posisi ( dan )
+              		$start = strpos($desc, '(');
+              		$end = strrpos($desc, ')');
 
-              if ($start !== false && $end !== false && $end > $start) {
-                  $desc = substr_replace($desc, '', $start, $end - $start + 1);
-              }
+              		if ($start !== false && $end !== false && $end > $start) {
+                  		$desc = substr_replace($desc, '', $start, $end - $start + 1);
+              		}
 
-              $desc = preg_replace('/\s+/', ' ', trim($desc));
- 
-	  
-	  } 
+              		$desc = preg_replace('/\s+/', ' ', trim($desc));			
+		}
         }else {
           $btn = $rs->fields['stat'];
         }
@@ -2237,14 +2241,11 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
             'VKODMANUAL'        => $rs->fields['gfacode'],
             'VNFA'              => $rs->fields['gfaname'],
             'VTAKSIR'             => $rs->fields['myage'],
-            'VNILAIAWAL'          => ($is_excel == 't') ? round($rs->fields['orig_value']) :  $this->format_money($base,$rs->fields['orig_value']),
+            'VNILAIAWAL'          => ($is_excel == 't') ? $rs->fields['orig_value'] :  $this->format_money($base,$rs->fields['orig_value']),
             'VEFEKTIF'            => $dp->iddate2isodate($rs->fields['startdate']),
             'VDESK'               => $desc,
             'VSTAT'               => $btn,
-      	    'VLOKASI'             => $rs->fields['nama_lokasi'],
-            'VGEDUNG'             => $rs->fields['nama_gedung'],
-            'VLANTAI'             => $rs->fields['nama_lantai'],
- 
+            'VLOK'              => $rs->fields['location'],
             'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
             'VKODE_SPBGB'       => $rs->fields['kode_spbgb'],
 
@@ -2263,8 +2264,9 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         $rs->movenext();
       }
     
+
     $sql_gd = "SELECT nama_gedung, id_gedung FROM gedung_fixed_asset ORDER BY id_gedung ASC";
-    $rs_gd = $base->dbQuery($sql_gd);
+  	$rs_gd = $base->dbQuery($sql_gd);
     $gd = $rs_gd->getMenu2('gedung',$gedung, true, false, 0,' class="textbox" id="gedung"');
 
     $sql_lt = "SELECT nama_lantai, id_lantai FROM lantai_fixed_asset ORDER BY id_lantai ASC";
@@ -2281,10 +2283,11 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         'kode'          => $base->getLang('Kode'),
         'nama fixed asset'  => $base->getLang('Nama Fixed Asset'),
         # add rezon
-        'vcombo_lok'  => $lok,  
+        'vcombo_lok'  => $lok, 
         # end
         'vcombo_ged' => $gd,
-        'vcombo_lt'  => $lt,
+        'vcombo_lt'  => $lt,  
+        # end
         'Tipe_Fixed_Asset'  => $base->getLang('Tipe Fixed Asset'),
         'status'  => $base->getLang('Status'),
         'deskripsi'     => $base->getLang('Deskripsi'),
@@ -2314,7 +2317,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
   
   }/*}}}*/
-  
+
   function sub_list_fa__ ($base)/*{{{*/
   {
     $base->db->debug = true;

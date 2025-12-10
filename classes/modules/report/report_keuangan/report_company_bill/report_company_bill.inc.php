@@ -5571,7 +5571,7 @@ class report_company_bill extends report_keuangan
     	#$base->kcfg['soft_error'] = true; pjs
 
     	//Prepare template.
-    	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     	$is_excel = $this->get_var('is_excel');
         $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -24520,7 +24520,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
   function sub_payment_manual_ar($base)/*{{{*/
   {
-  //  if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //if($this->S['userdata']->pid==1)$base->db->debug=true;
     $tpl = $base->_get_tpl('payment_manual_ar.html');
     $mynumline = $this->get_var('mynumline',0);
 ////$base->db->debug=true;
@@ -24616,13 +24616,12 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
       $type_payment = $base->dbgetOne('SELECT gttid FROM gl_trans WHERE cbiid='.$cbiid);
       $gltid = $base->dbgetOne('SELECT gltid FROM gl_trans WHERE cbiid='.$cbiid);
-      //echo $gltid ."<br>";
-      //$cari_coa = intval($gltid) + 1; 
-          $gltdid= $base->dbgetOne('SELECT gltdid FROM gl_transdetail WHERE gltid ='.$gltid);
+      
+      $gltdid= $base->dbgetOne("SELECT gltdid FROM gl_transdetail WHERE gltid =$gltid ORDER BY gltdid DESC");
          
-          $gltdid_fix = intval($gltdid)-1;
-           //echo $gltdid_fix;
-          $coa = $base->dbgetOne('SELECT coaid FROM gl_transdetail WHERE gltdid ='.$gltdid_fix);
+      $gltdid_fix = intval($gltdid)-1;
+           
+      $coa = $base->dbgetOne('SELECT coaid FROM gl_transdetail WHERE gltdid ='.$gltdid_fix);
           
           $sql2 = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a 
             WHERE a.is_del='f' AND a.allow_post='t' AND a.coaid = $coa AND 
@@ -29905,8 +29904,8 @@ if($val['gcid']<>0)
 						25, $cbiid, '{$alstatus}', '{$note}', $pid, date('$today'), $pid, $pid, now(), now()
 					)";
 			if($alstatus != 0){
-			$sql[] = "UPDATE gl_trans SET trans_date = date('$today'), glstatus = $cbistatus, is_posted = 't' WHERE gltid = $cbiid";
-			$sql[] = "UPDATE gl_transdetail SET trans_date = date('$today'), is_posted = 't' WHERE gltid = $cbiid";
+			$sql[] = "UPDATE gl_trans SET  glstatus = $cbistatus, is_posted = 't' WHERE gltid = $cbiid";
+			$sql[] = "UPDATE gl_transdetail SET is_posted = 't' WHERE gltid = $cbiid";
 			$sql[] = "UPDATE gl_giro SET giro_status = 3 WHERE cbiid = $cbiid";
 			}else{
 				$sql[] = "UPDATE gl_trans SET is_posted = 'f' WHERE gltid = $cbiid ";
