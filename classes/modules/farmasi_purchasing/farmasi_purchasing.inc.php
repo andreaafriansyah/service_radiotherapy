@@ -4084,7 +4084,7 @@ class farmasi_purchasing extends modules
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
       'VUSERPO' => $rs->fields['modify_id'],
-      'DISP_ESIGN'     => (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false) ? '' : 'none',
+      'DISP_ESIGN' => empty($rs->fields['is_approve']) ? 'none' : (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false ? '' : 'none'),
       'VREGPID' => 0,
 		  ));  
 	  }
