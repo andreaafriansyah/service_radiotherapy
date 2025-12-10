@@ -8203,7 +8203,8 @@ class resep_pasien extends transaksi_farmasi
     $c4 = '';   
     $changeTipe = "changeTipeRawat('ip')";
     //$gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_ip'");
-        $disp_jk = '';
+    $disp_jk = '';
+    $disp_ant = 'none';
 
     ///**
     if ($this->get_var('no_reg')=='')
@@ -8262,7 +8263,8 @@ class resep_pasien extends transaksi_farmasi
     $c4 = '';   
     $changeTipe = "changeTipeRawat('op')";
     //$gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_op'");
-        $disp_jk = '';
+    $disp_jk = '';
+    $disp_ant = 'none';
   } 
   else 
   {
@@ -8273,7 +8275,8 @@ class resep_pasien extends transaksi_farmasi
     $c4 = '';
     $changeTipe = "changeTipeRawat('otc')";
     //$gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_op'");
-        $disp_jk = 'none';
+    $disp_jk = 'none';
+    $disp_ant = 'none';
   }
   
   /*$arr = explode(";",$gudang);
@@ -8605,6 +8608,7 @@ class resep_pasien extends transaksi_farmasi
         'vid_no_mr_otc' => $this->get_var("id_no_mr_otc"),
         'vedit_penjamin'  => $this->get_var("edit_penjamin"),
         'vid_edit_penjamin' => $this->get_var("id_edit_penjamin"),
+        'DISP_ANT' => $disp_ant,
   ));
   }
   
@@ -15856,6 +15860,8 @@ class resep_pasien extends transaksi_farmasi
     $tpl->defineDynamicBlock($dynamic_block);
     $kode_trans = $this->get_var('kode_trans');
 
+    $cek_otc = $base->dbgetone("SELECT asal_pasien FROM transaksi WHERE kode_trans = $kode_trans");
+    //echo $cek_otc;
     $tpl->assign(array(
       'TITLE'         => $from == 'copy' ? $base->getLang('Copy Resep'): $base->getLang('Penjualan Resep'),
       'Nama Pasien'   => $base->getLang('Nama Pasien'),
@@ -15872,6 +15878,7 @@ class resep_pasien extends transaksi_farmasi
       'Cara'        => $from == 'copy' ? 'Aturan Pakai' : 'Cara Pakai',
       'VTTD'      => $from == 'copy' ? 'PCC' : '&nbsp;',
       'VDISP_COPY'    => $from == 'copy' ? '' : 'none',
+      'VDISP_SA' => $cek_otc == 'OTC' ? '' : 'none',
     ));
 
     $this->info_rs($base, $tpl);
@@ -15923,6 +15930,7 @@ class resep_pasien extends transaksi_farmasi
 							, z.banyak AS qty_jual
 							, b.waktu_minum, b.waktu_minum_tambahan, b.peringatan
 							, (CASE WHEN z.kode_brg = b.kode_brg THEN NULL ELSE z.kode_brg END) AS kode_brg_ganti
+              , d.single_antrian
             FROM transaksi_daily a
       --LEFT JOIN emp x ON x.pid = a.kode_dr
             INNER JOIN transaksi_daily_d b ON b.kode_trans = a.kode_trans
@@ -15985,7 +15993,7 @@ class resep_pasien extends transaksi_farmasi
 							AND aa.kode_brg = b.kode_brg AND cc.kode_trans_daily = a.kode_trans_daily
 						GROUP BY aa.kode_brg,bb.banyak, bb.status_obat) det) AS det
    , (SELECT aa.judul FROM mst_jenis_resep aa, transaksi_daily ab WHERE aa.mjrid = ab.jns_resep AND ab.kode_trans = a.kode_trans_daily) AS jenis_resep
-						, b.peringatan, v.banyak AS qty_eresep
+						, b.peringatan, v.banyak AS qty_eresep, d.single_antrian
         FROM transaksi a
        -- LEFT JOIN emp x ON x.pid = a.kode_dr
         INNER JOIN transaksi_d b ON b.kode_trans = a.kode_trans
@@ -16114,6 +16122,10 @@ class resep_pasien extends transaksi_farmasi
 				$rs_icd->moveNext();
 			}
 		}
+
+    $qr_data = $rs->fields['single_antrian'];
+    $qr_src = $base->kcfg['url'] . '/qrcode.php?data=' . urlencode($qr_data);
+
 		$cek_obat_kronis = $base->dbGetOne("SELECT COUNT(kode_trans) FROM transaksi_d WHERE status_obat = 1 AND kode_trans = ".$this->get_var('kode_trans'));
     $tpl->assign(array(
 			'VICD'								 => $vicd,
@@ -16147,6 +16159,8 @@ class resep_pasien extends transaksi_farmasi
 			'VAPOTEKER' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_apoteker_copy_resep'"),
 			'VSIPA' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'sipa_apoteker_copy_resep'"),
 			'CHECKED_23' => $rs->fields['status_obat'] == 1 ? 't' : 'f',
+      'VQR_DATA' => $qr_data,
+      'VQR_SRC'  => $qr_src,
     ));
 
     $total = $total_jamin = $total_tunai = 0;
@@ -19260,6 +19274,94 @@ class resep_pasien extends transaksi_farmasi
       die('<script language="javascript">window.alert(\'Data Gagal Disimpan !\');window.location.replace(\'?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid='.$pid.'&regpid='.$regpid.'&kode_trans='.$kode_trans.'&'.MYSID.'\');</script>');
     }
   }
+  
+  function sub_print_single_antrian ($base) /*{{{*/
+                {
+                        $regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+
+                        $sql = "SELECT (CASE WHEN a.current_dept_nr IN (15,16) THEN a.no_antrian_pendaftaran ELSE a.single_antrian END) as single_antrian, a.pid, format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+                                        COALESCE(b.title, a.title_bebas) AS title_pasien,
+                                        COALESCE(b.name_real, a.nama_bebas) AS nama_pasien, c.name_formal,
+                                        get_name(a.doctor_id) AS nama_dokter, get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'YYYY-MM-DD') AS reg_date,
+                                        COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
+                                        (CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
+                                FROM regpatient a
+                                LEFT JOIN person b ON a.pid = b.pid
+                                INNER JOIN department c ON a.current_dept_nr = c.did
+                                LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
+                                LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
+                                WHERE a.regpid = ?";
+                        $rs = $base->db->Execute($sql, array($regpid));
+
+                        ob_start();
+                        require('code128.php');
+                //      $pdf=new PDF_Code128('P', 'mm', array(148, 210));
+                        $pdf = new PDF_Code128('L', 'mm', 'A5');
+                        $pdf->AddPage();
+                        $pdf->SetLeftMargin(0);
+                        $pdf->SetTopMargin(0);
+                //      $pdf->SetMargins(10, 10);
+                        $pdf->SetAutoPageBreak(false);
+
+                        $pdf->AddFont('TwCenMT','','TwCenMT.php');
+                        $pdf->AddFont('TwCenMT','B','TwCenMTBold.php');
+                        $pdf->AddFont('TwCenMT','I','TwCenMTItalic.php');
+
+                        $space = 5;
+                        $print_width = 210;
+                        $print_height = 148;
+                        $font_family = 'TwCenMT';
+                        $font_size = 15;
+			$pdf->SetFont($font_family, '', $font_size);
+                        $pdf->SetXY(0, $space + 4);
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['asal_booking'], '', 1, 'C');
+
+                        $pdf->ln($space + 10);
+                        $pdf->SetFont($font_family, '', $font_size + 40);
+                        $pdf->Cell($print_width, 0, $rs->fields['single_antrian'], '', 1, 'C');
+
+                        $pdf->ln($space);
+			$qr_size = 70;
+			
+                        $pdf->Image(
+                                "{$base->kcfg['url']}/qrcode.php?data={$rs->fields['single_antrian']}",
+                                $pdf->GetX() + (($print_width - $qr_size) / 2),
+                                $pdf->GetY() + 2,
+                                $qr_size,
+                                $qr_size,
+                                "png"
+                        );
+
+                        $pdf->ln($space + $qr_size);
+                        $pdf->SetFont($font_family, '', $font_size);
+                        $pdf->Cell($print_width, 0, $rs->fields['norm'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['nama_pasien'].', '.$rs->fields['title_pasien'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['no_reg'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['name_formal'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['nama_dokter'], '', 1, 'C');
+
+                        $tz = date_default_timezone_get() == 'Asia/Jakarta' ? 'WIB' : 'WITA';
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, date('d F Y H:i ', strtotime($rs->fields['reg_date'].' '.$rs->fields['time_txt'])).$tz, '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, 'Silahkan Menunggu Panggilan', '', 1, 'C');
+
+                        $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+                        $filename = 'tmp/tracer_pdf/'.$file;
+
+                        $ok = $pdf->Output($file, 'I');
+                } /*}}}*/
 
 }
 ?>
