@@ -2,6 +2,10 @@
 <script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" href="assets/confirm.css">
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <style type="text/css">
     .select2-container { width: 100% !important; }
 
@@ -11,6 +15,11 @@
 
     .select2-results { font-size: 80%; }
 </style>
+
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
 <script type="text/javascript">
 	$(document).ready(function ()
 	  {
@@ -62,6 +71,47 @@
 	        	$('.ppgos-po').trigger('change')
 	        })
 	  });
+
+	var PID = null;
+    var REGPID = null;
+    var EsignSignerVisual = 1;
+    $(document).ready(function ()
+    {
+      //B: ESIGN
+      $('.data-esign').each(function () {
+        let thisDiv = $(this);
+        let dataEsign = thisDiv.html().split('|');
+        let esignStatus = dataEsign[0];
+        let show = [];
+
+        if (esignStatus < 0) {
+          show = ['btnEsignRequest'];
+        } else if (esignStatus < 2) {
+          show = ['btnEsignSign', 'btnEsignCheckStatus', 'btnEsignDel'];
+        } else {
+          show = ['btnEsignDoc', 'btnEsignDel'];
+        }
+        thisDiv.siblings('.dropdown').find(`.esign-action`).each(function () {
+          if (show.includes($(this).attr('id'))) {
+            $(this).data('esign', thisDiv.html());
+            $(this).data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+			console.log("Raw:", dataEsign[dataEsign.length - 1]);
+
+            $(this).data('esign-source', 'purchasing');
+            $(this).data('esign-module', 'radiologi');
+          } else {
+            $(this).parent().hide();
+          }
+        });
+      });
+
+      $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+      $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+      $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+      $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+      $(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
+      //E: ESIGN
+    });
 </script>
 <style>
 	.approved {
@@ -72,6 +122,128 @@
 		color: red;
 		font-weight: bold;
 	}
+
+	 .dropdown {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dd-button {
+      display: inline-block;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 50px 5px 10px;
+      background-color: #2F70A8;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dd-button:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid white;
+    }
+
+    .dd-button:hover {
+      background-color: #3276B1;
+    }
+
+
+    .dd-input {
+      display: none;
+    }
+
+    .dd-menu {
+      position: inherit;
+      top: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 0;
+      margin: 2px 0 0 0;
+      box-shadow: 0 0 6px 0 rgba(0,0,0,0.1);
+      background-color: #ffffff;
+      list-style-type: none;
+    }
+
+    .dd-input + .dd-menu {
+      display: none;
+    }
+
+    .dd-input:checked + .dd-menu {
+      display: block;
+    }
+
+    .dd-menu li {
+      padding: 10px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dd-menu li:hover {
+      background-color: #f6f6f6;
+    }
+
+    .dd-menu li a {
+      display: block;
+      margin: -10px -20px;
+      padding: 10px 20px;
+    }
+
+    .dd-menu li.divider{
+      padding: 0;
+      border-bottom: 1px solid #cccccc;
+    }
+
+    [hidden] {
+      display: none;
+    }
+    .modal-swal {
+      width: 80vw;
+      margin-top: 4em;
+    }
+    .swal2-container .select2-container {
+      width: 100% !important;
+    }
+    .swal2-container .select2-container li {
+      text-align: left;
+    }
+    .select2-results__option:not([id]) {
+      min-height: 12.8px;
+    }
+    .select.signer-option {
+      display: block;
+      width: 100% !important;
+    }
+    .badge {
+      display: inline-block;
+      min-width: 10px;
+      padding: 3px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      vertical-align: middle;
+      white-space: nowrap;
+      text-align: center;
+      background-color: #999;
+    }
+    .signer-name {
+      vertical-align: middle;
+      font-size: 14px;
+    }
+    .swal2-input {
+      text-align: center;
+      font-size: 2.5em;
+    }
 </style>
 <div class="general-container">
 
@@ -193,6 +365,7 @@
 			<th> User</th>
 			<th> Approval Status</th>
 			<th {WH}> FUNGSI </th>
+			<th>Esign</th>
 		</tr>
 		</thead>
 		<tbody>
@@ -223,6 +396,30 @@
 				{status}
 				{B_COMENT2}{print}{E_COMENT2}{BRIDGING}
 			</td>
+			 <td align="center">
+				<div hidden class="data-esign">{VDATA_ESIGN}</div>
+				<label class="dropdown">
+					<div class="dd-button" style="display: {DISP_ESIGN};">E-Sign</div>
+					<input type="checkbox" class="dd-input" id="test">
+					<ul class="dd-menu">
+					<li>
+						<label class="esign-action" id="btnEsignRequest" data-esign-reff-id="{PO_ID}" data-esign-regpid="{VREGPID}" data-esign-pid="{VUSERPO}" title="Request E-Sign">Request E-Sign</label>
+					</li>
+					<li>
+						<label class="esign-action" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</label>
+					</li>
+					<li>
+						<label class="esign-action" id="btnEsignCheckStatus" data-esign-reff-id="{PO_ID}" title="E-Sign Check Status">E-Sign Check Status</label>
+					</li>
+					<li>
+						<label class="esign-action" id="btnEsignDoc" data-esign-reff-id="{PO_ID}" data-esign-regpid="{VREGPID}" title="Dokumen E-Sign">Dokumen E-Sign</label>
+					</li>
+					<li>
+						<label class="esign-action" id="btnEsignDel" data-esign-reff-id="{PO_ID}" data-esign-regpid="{VREGPID}" title="Delete E-Sign">Delete E-Sign</label>
+					</li>
+					</ul>
+				</label>
+			</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row -->
 
@@ -231,6 +428,70 @@
 			<tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
 		</tfoot>
 	</table>
+
+<div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
+<template id="tplSelectSigner">
+  <div class="modal-body">
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+      <div class="padding-10">
+        <table width="100%" id="list-signer" class="typ1 strp">
+          <tbody></tbody>
+        </table>
+      </div>
+      <footer>
+        <input type="hidden" id="act" value="request-esign" />
+        <input type="hidden" id="source" />
+        <input type="hidden" id="reff_id" />
+        <input type="hidden" id="module" />
+        <input type="hidden" id="regpid" />
+        <input type="hidden" id="pid" />
+        <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<template id="tplSelectSignerRow">
+  <tr>
+    <td width="33%" align="left" class="signer-name"></td>
+    <td width="1%">:</td>
+    <td width="66%" align="left">
+      <label class="select signer-option"><i></i></label>
+    </td>
+  </tr>
+</template>
+
+<template id="tplSignDocument">
+  <div class="modal-body">
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
+      <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+      <div class="padding-10">
+        <table width="100%" id="list-signer-urls" class="typ1 strp">
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tplSignDocumentRow">
+  <tr>
+    <td width="40%" align="left" class="signer-name"></td>
+    <td width="1%">:</td>
+    <td width="59%" align="left" class="signer-url">
+      <input type="hidden" id="signer_name_real" />
+      <input type="hidden" id="signer_id" />
+      <input type="hidden" id="sign_url" />
+      <label class="btn btn-primary badge btn-esign-sign-this-document" title="Tanda Tangani Dokumen Ini">
+        Tanda Tangani
+      </label>
+      <label class="btn btn-primary badge btn-esign-input-otp-today" title="Input OTP Hari Ini">
+        Input OTP
+      </label>
+    </td>
+  </tr>
+</template>
 
 </div>
 <!-- end farmasi_purchasing_list_po.html -->
