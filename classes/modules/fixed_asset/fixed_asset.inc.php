@@ -1786,7 +1786,8 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         "FANAME"    => $rs->fields['gfaname'],
         // 'FALOKASI'  => $base->getLang('Lokasi').' : <strong>'.$rs->fields['location'].'</strong>',
         'FALOKASI'  => $rs->fields['location'].'</strong>',
-        'SID'       => MYSID,
+	'SID'       => MYSID,
+	'LABEL_DATE' => date("m/Y", strtotime($rs->fields['startdate']))
       ));
 
       $tpl->parseConcatDynamic('row');
