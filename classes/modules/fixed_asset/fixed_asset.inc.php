@@ -2888,6 +2888,7 @@ $coaid_list = implode(',', $coaid_array);
 
   function sub_act_write_off ($base)/*{{{*/
   {
+   // $base->db->debug=true;
     $tpl = $base->_get_tpl('one_var.html');
 
     $sql = array();
@@ -3016,11 +3017,26 @@ $coaid_list = implode(',', $coaid_array);
 
       if ($tipe == 'jual')
       {
-        //debet kas/bank
+        // COA untuk PPN 
+        $ppn_coaid = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='coaid_ppn_wo'");
+
+        // Hitung untuk PPN
+        $ppn_config = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='ppn_wo'");
+        $ppn_rate = $ppn_config/100;
+        $ppn = round(floatval($nilai_jual) * $ppn_rate);
+        $net_sale = intval($nilai_jual) - $ppn;
+
+        // 1) debet kas/bank
         $sql[] = "INSERT INTO 
           gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
           VALUES
-          (CURRVAL('gl_trans_gltid_seq'),{$scoaid},{$nilai_jual},0,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+          (CURRVAL('gl_trans_gltid_seq'),{$scoaid},{$net_sale},0,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+
+        // 2) jurnal PPN 
+          $sql[] = "INSERT INTO 
+            gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+            VALUES
+            (CURRVAL('gl_trans_gltid_seq'),{$ppn_coaid},{$ppn},0,'$desc - PPN',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
 
       }
 
