@@ -25462,8 +25462,14 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     }
 
     $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
-                SELECT $new_select b.kode_reg, b.no_reg, (CASE WHEN d.no_reg IS NULL THEN '-' ELSE d.no_reg END) AS no_reg_induk,
-                (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) AS tipe,
+                SELECT $new_select b.kode_reg, 
+                (CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg, 
+                (CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
+                CASE
+                  WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS NOT TRUE THEN 'RJ'
+                  WHEN a.from_regpid IS NULL AND b.is_inpatient IS NOT TRUE THEN 'RJ'
+                  ELSE 'RI'
+                END AS tipe,
                 SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
                 MAX(CASE WHEN c.coaid IN (5257,5563) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_pendapatan,
                 SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet - c.credit ELSE 0 END) AS selisih,
