@@ -179,6 +179,7 @@ class webservice extends Modules
                     $base->getLang('Report Antrean') => '?mod=webservice_jkn_v2_head&cmd=report_antrean&' . MYSID, // bmcjknv2_report
                     $base->getLang('Log Internal Pengiriman JKN') => '?mod=webservice_jkn_v2_head&cmd=monitoring_pengiriman&' . MYSID, // mobile_jknv2_new
                     $base->getLang('Dashboard Log Internal Pengiriman JKN') => '?mod=webservice_jkn_v2_head&cmd=dashboard_log_internal_jkn&' . MYSID, // mobile_jknv2_new
+                    $base->getLang('Log Internal Pengiriman JKN (Format Baru)') => '?mod=webservice_jkn_v2_head&cmd=monitoring_pengiriman_new&' . MYSID, // mobile_jknv2_new
                 )),
                 $base->getLang('Setup')   => array('setup.png', array(
                     $base->getLang('Refrensi poli') => '?mod=webservice_jkn_v2_head&cmd=refrensi_poli&' . MYSID, // JKN Mobile 2.0
