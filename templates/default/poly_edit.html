@@ -201,17 +201,13 @@
       var mytypes_cogs  = $("select[name^='mytypecogs[']");
       var cek = true;
 
-      /*$.each(mytypes, function(){
+      $.each(mytypes, function(){
         if ( !this.value ) { 
-		if(this.name == 'mytype[bahp_in]' || this.name == 'mytype[bahp_out]'){
-			return true;
-		}else{
-          	cek = false;	
-          	alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
-          	return false;
-	}
+          cek = false;
+          alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
+          return false;
         }
-      });*/
+      });
 
       $.each(mytypes_cogs, function(){
         if ( !this.value ) { 
@@ -222,7 +218,7 @@
       });
 
       return cek;
-    }
+    } 
 
     function cek_khusus()
     {
