@@ -5681,10 +5681,10 @@ class webservice_jknv2 extends Modules
                   ELSE (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END)
                   END) AS nama_pasien,
                   (CASE
-                  WHEN aa.regpid IS NOT NULL THEN format_rm(ab.pid)
-                  WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN format_rm(a.norm)
-                  WHEN ca.peid IS NOT NULL THEN format_rm(ca.pid)
-                  ELSE format_rm(bb.pid)
+                  WHEN aa.regpid IS NOT NULL THEN ab.pid
+                  WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN a.norm
+                  WHEN ca.peid IS NOT NULL THEN ca.pid
+                  ELSE bb.pid
                   END) AS no_rm,
                   (CASE
                   WHEN aa.regpid IS NOT NULL THEN ac.name_formal
@@ -5787,7 +5787,7 @@ class webservice_jknv2 extends Modules
         {
           $tpl->assignDynamic('row',array(
             'vno'           => $no+$num,
-            'vpid'          => $rs->fields['no_rm'],
+            'vpid'          => $this->get_medical_record_id($rs->fields['no_rm']),
             'vregpid'       => $rs->fields['regpidnya'],
             'vnama_pasien'  => $rs->fields['nama_pasien'],
             'vno_reg'       => $rs->fields['no_reg'],
