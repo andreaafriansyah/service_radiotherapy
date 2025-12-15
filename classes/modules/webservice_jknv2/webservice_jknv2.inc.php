@@ -5488,7 +5488,7 @@ class webservice_jknv2 extends Modules
 
   function sub_monitoring_pengiriman_new($base)  /*{{{*/
   {
-        // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $excel = $this->get_var('excel');
         $print = $this->get_var('print');
 
@@ -5787,7 +5787,7 @@ class webservice_jknv2 extends Modules
         {
           $tpl->assignDynamic('row',array(
             'vno'           => $no+$num,
-            'vpid'          => $this->get_medical_record_id($rs->fields['pid']),
+            'vpid'          => $rs->fields['no_rm'],
             'vregpid'       => $rs->fields['regpidnya'],
             'vnama_pasien'  => $rs->fields['nama_pasien'],
             'vno_reg'       => $rs->fields['no_reg'],
