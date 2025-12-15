@@ -3085,7 +3085,7 @@ $ok  = $base->dbQuery($sql);
                     LEFT JOIN gl_ar_ap_jo g on aa.reff_gajid = g.gajid
 										LEFT JOIN gl_ar_detail j ON (aa.reff_gajid = j.gadid)
 										LEFT JOIN gl_ap_ar i on (CASE WHEN aa.is_migrasi = 1 THEN j.gaaid ELSE g.gaaid END) = i.gaaid
-										LEFT JOIN gl_transdetail k ON (aa.gltid = k.gltid AND k.credit = 0 AND k.gttid_type = 2 AND k.dccid IS NULL)
+										LEFT JOIN gl_transdetail k ON (aa.gltid = k.gltid AND k.credit = 0 AND k.gttid_type = 2 AND k.dccid IS NOT NULL)
                     WHERE 1=1  AND (CASE WHEN '$from' = 'payment_ar' THEN 1 = 1 WHEN '$from' = 'manual_ar' THEN 1=1 ELSE aa.reff_id = $ifirm_id END)
                     AND aa.gltid = '".$gltid."' 
                     GROUP BY i.invoice_num,aa.gltid,aa.trans_date,aa.glcode,aa.reff_id,f.ifirm_name,i.mydate,aa.si_payment,aa.gcode,aa.bank, k.gltdid,  aa.detailnote
@@ -3697,8 +3697,8 @@ WHERE al.ref_id =".$gaaid);
               if ($mystat_check == 'final' && $approval_needed && $is_posted == 'f') {
                   $approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=final">[Approve]</a>';
 	      } else {
-		      $approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=draft">[Approve]</a>';
-                  //$approval_link = '';
+		      //$approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=draft">[Approve]</a>';
+                  $approval_link = '';
               }
 
   
