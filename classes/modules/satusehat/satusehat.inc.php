@@ -67,7 +67,9 @@ class SatuSehat extends Modules
           ],
         ]
       ],
-      'Monitoring Pengiriman Satusehat' => '',
+      'Pengiriman Data' => [
+        'key', '?mod=satusehat_subindex&cmd=pengiriman_data&' . MYSID
+      ],
       'Log Pengiriman' => [
         'key', [
           'Laporan Log Satusehat' => '?mod=satusehat_report&cmd=log_satu_sehat&'.MYSID,
@@ -210,6 +212,28 @@ class SatuSehat extends Modules
         "data"            => $rs->getAll()
     ]));
   }
+
+  public function sub_pengiriman_data($base)
+  {
+    $tpl = $base->_get_tpl('satusehat_pengiriman_data.html');
+
+    $this->tpl = &$tpl;
+    // Ambil dropdown dokter
+    $rsDoctors = $base->dbQuery("SELECT nama, pid FROM list_dokter ORDER BY nama");
+    $doctor_id = $this->get_var('doctor_id', 0, 'int');
+    $doctors = $rsDoctors->GetMenu2('doctor_id', $doctor_id, true, 0, false, 'class="select2" id="doctor_id"');
+
+    // Ambil daftar departemen
+    $rsDepts = $base->dbQuery("SELECT name_short, did FROM department ORDER BY name_short");
+    $dept_id = $this->get_var('dept_id', 0, 'int');
+    $departments = $rsDepts->GetMenu2('dept_id', $dept_id, true, 0, false, 'class="select2" id="dept_id"');
+
+    $tpl->assign([
+      'doctors' => $doctors,
+      'departments' => $departments,
+    ]);
+  }
+
 
   /**
    * @throws Exception

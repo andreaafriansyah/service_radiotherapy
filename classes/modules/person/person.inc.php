@@ -1650,7 +1650,7 @@ class person extends Modules
 			'VNAME_REAL' => $this->get_var('name_real', $ps->fields['name_real']),
 			'VNAME_MARGA'  => $this->get_var('name_marga', $ps->fields['name_marga']),
 			'VWORKPLACE' => $this->get_var('workplace', $ps->fields['workplace']),
-			
+			'VSATUSEHAT_NAMA' => $this->get_var('satusehat_nama', $ps->fields['satusehat_nama']),
 			'SEX_CHECKED' => ($this->get_var('sex',$ps->fields['sex'])=='') ? 'selected':'',
 			'MALE_CHECKED' => ($this->get_var('sex',$ps->fields['sex'])=='m') ? 'selected':'',
 			'FEMALE_CHECKED' => ($this->get_var('sex',$ps->fields['sex'])=='f') ? 'selected':'',
@@ -1839,7 +1839,7 @@ class person extends Modules
 			'VTGLSEP'			=> $this->get_var('tgl_sep'),
 
 			'VCONTACT_EMAIL' => $this->get_var('contact_email', $ps->fields['contact_email']),
-			
+			'VIHS_PASIEN' => $this->get_var('ihs_pasien', $ps->fields['ihs_pasien']),
 			// tampilkan foto lama
 			'PHOTOLAMA'		=> $ps->fields['photo'] == '' ? '' : 'document.getElementById("webcam").innerHTML = "<img src=\"photo/'.$ps->fields['photo'].'\" width=\"320\" height=\"240\" />"',
 			//BEGIN :: Fitur upload foto untuk BPJS FRISTA
@@ -5734,6 +5734,9 @@ class person extends Modules
 	// konsolidasi
     $record["primary_pid"] = $this->get_var('primary_pid','','txt');
 	// konsolidasi
+
+	$record['ihs_pasien'] = $this->get_var('ihs_pasien','','text');
+	$record["satusehat_nama"] = $this->P['satusehat_nama'];
 
     return $record;
   }/*}}}*/
