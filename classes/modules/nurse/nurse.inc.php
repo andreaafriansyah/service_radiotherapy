@@ -1505,6 +1505,8 @@ class Nurse extends Modules
 		$record["sip"] = $this->P['sip'];
 		$record["str"] = $this->P['str'];
 		$record["expire_date"] = $this->P['expire_date'];
+		$record["ihs_nakes"] = $this->P['ihs_nakes'];
+		$record["satusehat_nama"] = $this->P['satusehat_nama'];	
 			
     return $record;
 		
@@ -1767,6 +1769,8 @@ class Nurse extends Modules
           'REGISTRATION_URL' => $esign_uuid->registration_url,
           // E: e-Sign
           'VEMAIL' => $rs->fields['email'],
+		  'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
+		  'VIHS_NAKES' => $rs->fields['ihs_nakes'],
 					));
 			
 		}/*}}}*/

@@ -6833,6 +6833,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
     //$record["share_konsul"] = $this->P['share_konsul'];
     //$record["share_visite"] = $this->P['share_visite'];
 		$record["modify_id"] = $_SESSION['userdata']->login_id;
+		$record["ihs_nakes"] = $this->P['ihs_nakes'];
+		$record["satusehat_nama"] = $this->P['satusehat_nama'];	
 
 		//untuk upload files
 		//$files = $base->get_uploaded_files('VPHOTO', array('jpg','png','gif','bmp'), $base64=false);
@@ -7201,7 +7203,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
             'REGISTRATION_URL' => $esign_uuid->registration_url,
             // E: e-Sign
 						'VEMAIL' => $rs->fields['email'],
-
+			'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
+			'VIHS_NAKES' => $rs->fields['ihs_nakes'],
           ));
           
 		  
