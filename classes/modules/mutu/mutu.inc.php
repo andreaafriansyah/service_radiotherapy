@@ -1533,7 +1533,7 @@
 
         function sub_mutu_list_ppi_sido ($base) /*{{{*/
         {
-            #if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+            //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_list_ppi_sido.html');
 
@@ -1560,16 +1560,30 @@
             $tpl->defineDynamicBlock('row');
             $y = $this->get_var('y', date('Y'));
             $m = $this->get_var('m', date('m'));
-        $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+            $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
             $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
-            $room_id = $this->get_var('room_id', 'RAWAT JALAN');
+            $room_id = $this->get_var('room_id', '', 'txt');
+            $dept = $this->get_var('dept', '', 'txt');
             $bulan = ($m < 10) ? "0".@intval($m) : $m;
 
-            $sql = "SELECT a.mlpid, a.room_id, a.tanggal, a.data AS data_header, b.data AS data_detail
+            $rs_unit = $base->dbQuery("select name_formal,did 
+                                        from department 
+                                        WHERE is_del != 't' AND did NOT IN (6,10,29, 66, 57, 67, 23, 316, 81, 27, 26, 301, 302, 77, 54, 10, 97, 308, 309, 310, 307, 306)
+                                        order by name_formal asc");
+            $cb_unit = $rs_unit->getMenu2('dept',$dept,true,false,0,"class='textbox'");
+
+            $addsql = "";
+
+            if($dept != '') {
+                $addsql .= "AND a.dept = $dept";
+            }
+
+            $sql = "SELECT a.mlpid, a.room_id, a.tanggal, a.data AS data_header, b.data AS data_detail, d.name_formal
                     FROM mutu_list_ppi a
                     LEFT JOIN mutu_list_ppi_d b ON (a.mlpid = b.mlpid AND COALESCE(b.is_show, 't') IS TRUE)
+                    LEFT JOIN department d ON a.dept = d.did
                     WHERE a.type = 2 AND a.is_show IS TRUE --AND TO_CHAR(a.tanggal, 'MM-YYYY') = '$bulan-$y'
-            AND DATE(a.tanggal) BETWEEN '$tgl1' AND '$tgl2' AND a.room_id = '$room_id'
+            AND DATE(a.tanggal) BETWEEN '$tgl1' AND '$tgl2' $addsql
                     ORDER BY a.mlpid";
             $rs = $base->dbQuery($sql);
 
@@ -1600,7 +1614,7 @@
                     $alamat = $data['alamat'];
                     $dokter = $this->_get_doctor_name($base, @intval($data['dokter']));
                     #$room = $this->_get_room_name($base, $data['room_id']);
-            $room = $rs->fields['room_id'];
+                    $room = $rs->fields['room_id'];
                     $lama_rawat = $data['lama_rawat'];
                     $diagnosa = $data['diagnosa'];
                     $jenis_op = $data['jenis_op'];
@@ -1637,6 +1651,7 @@
                     'VNUT'      => $data2['nutrisi'],
                     'VGANBAL'   => $data2['ganti_balut'],
                     'VFUNGSI'   => $fungsi,
+                    'VDEPT'     => $rs->fields['name_formal'],
                 ));
 
                 $mlpid = $rs->fields['mlpid'];
@@ -1654,12 +1669,13 @@
                 'CBTHN'     => '<select name="y" id="y">'.$dp->get_combo_option_year($y, 2016, date('Y')).'</select>',
                 'VTHN'      => $y,
                 //'VTGL'      => $tgl,
-        'VTG1'      => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
+                'VTG1'      => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
                 'VTGL1'     => $tgl1,
                 'VTG2'      => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
                 'VTGL2'     => $tgl2,
                 'ROOM'      => $base->getLang('Ruangan'),
-                'CBROOM'    => $this->_get_room_name($base, $room_id, 'combo', 'rajal'),
+                //'CBROOM'    => $this->_get_room_name($base, $room_id, 'combo', 'rajal'),
+                'CBROOM'    => $cb_unit,
                 'VROOM'     => $this->_get_room_name($base, $room_id),
                 'VIEW'      => $base->getLang('View'),
                 'RM'        => $base->getLang('No. RM'),
@@ -1682,6 +1698,7 @@
                 //'GANBAL'    => $base->getLang('Ganti Balut (Sebelumnya)'),
                 'GANBAL'    => $base->getLang('Ganti Verban'),
                 'TAMBAH'    => $base->getLang('Tambah'),
+                'UNIT'      => $base->getLang('UNIT'),
                 'SID'       => MYSID,
             ));
 
@@ -1730,6 +1747,7 @@
                 $ket_ktrl2 = $this->get_var('ket_ktrl2');
                 $ket_ktrl3 = $this->get_var('ket_ktrl3');
                 $ket_ktrl4 = $this->get_var('ket_ktrl4');
+                $dept = $this->get_var('dept');
 
                 $colom = array(
                     'pid'           => $norm,
@@ -1745,6 +1763,7 @@
                     'tgl_op'        => $tgl_op,
                     'orrid'         => $orrid,
                     'room_op'       => $room_op,
+                    'dept'          => $dept,
                 );
 
                 $data_rec['ppi_sido'] = $colom;
@@ -1756,8 +1775,8 @@
                 }
 
         $orrid = ($orrid!='') ? $orrid : 'NULL';
-                $sqli[] = "INSERT INTO mutu_list_ppi (type, room_id, orrid, tanggal, data, mlpid_old, create_id, modify_id)
-                            VALUES (2, '$room_id', $orrid, '$tanggal', '$data', $mlpid, $userid, $userid)";
+                $sqli[] = "INSERT INTO mutu_list_ppi (type, room_id, dept, orrid, tanggal, data, mlpid_old, create_id, modify_id)
+                            VALUES (2, '$room_id', $dept, $orrid, '$tanggal', '$data', $mlpid, $userid, $userid)";
 
                 if (is_array($nutrisi)) {
                     foreach ($nutrisi as $k => $v) {
@@ -4558,9 +4577,19 @@
             $klinik = $this->get_var('klinik');
             $dokter = $this->get_var('dokter');
             $tanggal = $this->get_var('tanggal');
+            $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+            $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+            $klinik = $this->get_var('klinik', '', 'txt');
+            $norm	        = trim($this->get_var('norm', '', 'txt'));
+            $pid		= str_replace("-","",$norm);
+		    $noreg	      = trim($this->get_var('noreg', '', 'txt'));	
+		    $nama_pasien	= $this->get_var('nama_pasien', '', 'txt');	
            
              
-            $rs_klinik = $base->dbQuery("select name_formal,did from department order by name_formal asc");
+            $rs_klinik = $base->dbQuery("select name_formal,did 
+                                        from department 
+                                        WHERE is_del != 't' AND did NOT IN (6,10,29, 66, 57, 67, 23, 316, 81, 27, 26, 301, 302, 77, 54, 10, 97, 308, 309, 310, 307, 306)
+                                        order by name_formal asc");
             $cb_klinik = $rs_klinik->getMenu2('klinik',$klinik,true,false,0,"class='textbox'");
             $rs_dokter = $base->dbQuery("select nama,pid  from list_dokter order by nama asc");
             $cb_dokter = $rs_dokter->getMenu2('dokter',$dokter,true,false,0,"class='textbox'");
@@ -4589,6 +4618,11 @@
                 'CMBKLINIK' =>$cb_klinik,
                 'CMBDOKTER' =>$cb_dokter,
                 'CMBTANGGAL' => $cb_tanggal,
+                'VTGL1' => ($tgl1 != '') ? $tgl1 : date('d-m-Y'),
+                'VTGL2' => ($tgl2 != '') ? $tgl2 : date('d-m-Y'),
+                'NORM'    		=> $norm,
+			    'NOREG'    		=> $noreg,
+			    'NAMAPASIEN'  => $nama_pasien,
             ));
             $addSQL = '';
             if ($key)
@@ -4602,6 +4636,13 @@
 
             if ($klinik)
                 $addSQL .= "AND b.current_dept_nr = '$klinik'";
+
+            if($pid) 
+                $addSQL .= " AND b.pid='$pid'";
+		    if($noreg) 
+                $addSQL .= " AND b.no_reg='$noreg'";
+		    if($nama_pasien) 
+                $addSQL  .= " AND (upper(c.name_real) like upper('%$nama_pasien%') OR  upper(b.nama_bebas) like upper('%$nama_pasien%'))  ";
 
             if ($tanggal != '' && $bulan != ''){
                 $addSQLx = "AND date(b.reg_date) = date('$tanggalbulantahun')";
@@ -4625,7 +4666,9 @@
                         FROM regpatient a
                         INNER JOIN vhotel_allbed d ON d.hbid = a.current_bed_nr
                         INNER JOIN person c ON c.pid = a.pid
-                        WHERE a.is_inpatient IS TRUE AND a.is_discharged IS FALSE $addSQL
+                        WHERE a.is_inpatient IS TRUE AND a.is_discharged IS FALSE 
+                        AND DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2'
+                        $addSQL
                         ORDER BY DATE(a.reg_date) DESC";
             else
                 if ($ceklis == 't') {
@@ -4643,7 +4686,9 @@
                                             INNER JOIN person c ON (c.pid = b.pid)
                                             LEFT JOIN vhotel_allbed d ON (b.current_bed_nr = d.hbid)
                                             LEFT JOIN or_room e ON (a.orrid=e.orrid)
-                                            WHERE 1 = 1 AND b.is_discharged IS FALSE $addSQL $addSQLx
+                                            WHERE 1 = 1 AND b.is_discharged IS FALSE 
+                                            AND DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2'
+                                            $addSQL $addSQLx
                                             ORDER BY DATE(b.reg_date) DESC, DATE(a.tgl_operasi) DESC 
                             ";
                 }else{
@@ -4651,7 +4696,7 @@
                         (
                             (
                                SELECT b.pid, c.name_real, c.addr_str1 AS alamat, b.no_reg, b.reg_date, b.discharge_date, (CASE WHEN b.is_inpatient IS TRUE THEN 'IP' ELSE 'OP' END) AS type_kunjungan,
-                                                get_department_name(b.current_dept_nr) AS unit, (CASE WHEN b.is_inpatient IS TRUE THEN
+                                                get_department_name(b.current_dept_nr) AS unit,b.current_dept_nr as dept, (CASE WHEN b.is_inpatient IS TRUE THEN
                                                     (SELECT room_prefix FROM hotel_room WHERE room_prefix = d.room_prefix GROUP BY room_prefix)
                                                 ELSE
                                                     'RAWAT JALAN'
@@ -4663,13 +4708,15 @@
                                             INNER JOIN person c ON (c.pid = b.pid)
                                             LEFT JOIN vhotel_allbed d ON (b.current_bed_nr = d.hbid)
                                             LEFT JOIN or_room e ON (a.orrid=e.orrid)
-                                            WHERE 1 = 1 AND b.is_discharged IS FALSE $addSQL $addSQLx
+                                            WHERE 1 = 1 --AND b.is_discharged IS FALSE 
+                                            AND DATE(b.reg_date) BETWEEN '$tgl1' AND '$tgl2'
+                                            $addSQL $addSQLx
                                             ORDER BY DATE(b.reg_date) DESC, DATE(a.tgl_operasi) DESC 
                             )
                             UNION ALL
                             (
                                 SELECT b.pid, c.name_real, c.addr_str1 AS alamat, b.no_reg, b.reg_date, b.discharge_date, (CASE WHEN b.is_inpatient IS TRUE THEN 'IP' ELSE 'OP' END) AS type_kunjungan,
-                                            get_department_name(b.current_dept_nr) AS unit, (CASE WHEN b.is_inpatient IS TRUE THEN
+                                            get_department_name(b.current_dept_nr) AS unit,b.current_dept_nr as dept, (CASE WHEN b.is_inpatient IS TRUE THEN
                                                 (SELECT room_prefix FROM hotel_room WHERE room_prefix = d.room_prefix GROUP BY room_prefix)
                                             ELSE
                                                 'RAWAT JALAN'
@@ -4679,11 +4726,13 @@
                                         FROM regpatient b 
                                         INNER JOIN person c ON (c.pid = b.pid)
                                         LEFT JOIN vhotel_allbed d ON (b.current_bed_nr = d.hbid)
-                                        WHERE 1 = 1 AND b.is_discharged IS FALSE $addSQL $addSQLx
+                                        WHERE 1 = 1 --AND b.is_discharged IS FALSE 
+                                        AND DATE(b.reg_date) BETWEEN '$tgl1' AND '$tgl2'
+                                        $addSQL $addSQLx
                                         ORDER BY DATE(b.reg_date) DESC
                             )
                         ) aa
-                        GROUP BY aa.pid,aa.name_real,aa.alamat,aa.no_reg,aa.reg_date,aa.discharge_date,aa.type_kunjungan,aa.unit,aa.hrid,aa.doctor_id,aa.tgl_operasi,
+                        GROUP BY aa.pid,aa.name_real,aa.alamat,aa.no_reg,aa.reg_date,aa.discharge_date,aa.type_kunjungan,aa.unit,aa.dept,aa.hrid,aa.doctor_id,aa.tgl_operasi,
                         aa.usia,aa.sex,aa.lama_rawat,aa.diagnosa,aa.jenis_op,aa.orrid,aa.room_op, aa.regpid";
                 }
 
@@ -4759,6 +4808,7 @@
                     'VORRID'    => $rs->fields['orrid'],
                     'VROOM_OP'  => $rs->fields['room_op'],
                     'VREGPID'  => $rs->fields['regpid'],
+                    'VDEPT'     => $rs->fields['dept'],
                 ));
 
                 $tpl->parseConcatDynamic('row');
@@ -5262,7 +5312,8 @@
 
             if ($from == 'rajal') {
                 //$sql = "SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
-                $sql = "SELECT name_short AS ruang, name_short AS room_id FROM department WHERE is_del != 't' AND did not in (5, 6,10,29, 66, 57, 67, 23, 316, 81, 27, 26, 301, 302, 77, 54, 10, 97, 308, 309, 310, 307, 306)
+                $sql = "SELECT name_short AS ruang, name_short AS room_id FROM department WHERE is_del != 't' AND dept_type = '0' AND did NOT IN (1, 29, 103, 116, 67, 46)
+                --AND did not in (5, 6,10,29, 66, 57, 67, 23, 316, 81, 27, 26, 301, 302, 77, 54, 10, 97, 308, 309, 310, 307, 306)
 UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             } else {
                 /*if ($from == 'icu_picu')
@@ -11793,7 +11844,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
         $rs_kelas = $base->dbQuery("SELECT class_name,hcid FROM hotel_class ORDER BY class_name");
         $cbkelas = $rs_kelas->getMenu2('kelas', $kelas, true, false, 0, 'id="kelas"');
         $tpl->assign(array(
-            'TITLE'         => $base->getLang("List Pencarian BUNDLES UPAYA PENCEGAHAN PNEUMONIA"),
+            'TITLE'         => $base->getLang("List Pencarian Bundles Ventilator Associated Pneumonia"),
             'nama'  => $nama,
             'norm'  => $norm,
             'cbruang'  => $cbruang,
