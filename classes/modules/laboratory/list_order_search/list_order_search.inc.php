@@ -2567,6 +2567,7 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
       $draft = $this->get_var('draft');
       $is_merge = $this->get_var('is_merge');
 	  $is_pa = $this->get_var('is_pa', '', 'txt');
+      $is_hide = $this->get_var('is_hide', '', 'txt');
 
       if($ret['result'] === FALSE) {
         die($ret['ch']);
@@ -2612,7 +2613,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                 'METODE_PEMERIKSAAN'  => $this->getLang('Metode Pemeriksaan', $language),
                 'COMBO_LANG'      => $this->_get_combo_language($base, $language),
                 'DISP_MERGE'      => $is_merge=='t' ? 'none' : '',
-        'VLOCID'        => $locid
+		'VLOCID'        => $locid,
+		'DISP_UPLOAD'      => $is_hide=='t' ? 'none' : '',
       ));
 
       //check bill status alert
