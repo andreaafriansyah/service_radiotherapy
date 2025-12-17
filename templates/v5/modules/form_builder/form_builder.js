@@ -48,6 +48,8 @@ var FormBuilder = {
         kode: $('#kode').val(),
         is_inpatient: $('#is_inpatient').val(),
         iform: $('#iform').val(),
+        kode_satusehat: $('#kode_satusehat').val(),
+        dokumen_satusehat: $('#dokumen_satusehat').is(':checked'),
         data: $('#summernote').summernote('code'),
         prov_mod: prov_mod
       },
