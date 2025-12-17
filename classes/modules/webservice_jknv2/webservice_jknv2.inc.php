@@ -5665,73 +5665,99 @@ class webservice_jknv2 extends Modules
             }
         }
 
-        $sql = "SELECT a.kode_booking,
-                  (CASE
-                    WHEN aa.regpid IS NOT NULL THEN ab.no_reg
-                    WHEN bb.regpid IS NOT NULL THEN bb.no_reg
-                  END) AS no_reg,
-                  (CASE
-                    WHEN aa.regpid IS NOT NULL THEN ab.reg_date
-                    WHEN bb.regpid IS NOT NULL THEN bb.reg_date
-                  END) AS reg_date,
-                  (CASE
-                  WHEN aa.regpid IS NOT NULL THEN (CASE WHEN ab.pid = 0 THEN ab.nama_bebas ELSE get_name(ab.pid) END)
-                  WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN get_name(a.norm)
-                  WHEN ca.peid IS NOT NULL THEN get_name(ca.pid)
-                  ELSE (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END)
-                  END) AS nama_pasien,
-                  (CASE
-                  WHEN aa.regpid IS NOT NULL THEN ab.pid
-                  WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN a.norm
-                  WHEN ca.peid IS NOT NULL THEN ca.pid
-                  ELSE bb.pid
-                  END) AS no_rm,
-                  (CASE
-                  WHEN aa.regpid IS NOT NULL THEN ac.name_formal
-                  WHEN bb.regpid IS NOT NULL THEN bc.name_formal
-                  WHEN ca.peid IS NOT NULL THEN cc.name_formal
-                  END) AS dept,
-                  MAX(CASE WHEN a.status = '-1' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m1,
-                  MAX(CASE WHEN a.status = '-5' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m5,
-                  MAX(CASE WHEN a.status = '1' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_1,
-                  MAX(CASE WHEN a.status = '2' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_2,
-                  MAX(CASE WHEN a.status = '3' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_3,
-                  MAX(CASE WHEN a.status = '4' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_4,
-                  MAX(CASE WHEN a.status = '5' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_5,
-                  MAX(CASE WHEN a.status = '6' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_6,
-                  MAX(CASE WHEN a.status = '7' THEN to_char(a.create_time, 'DD-MM-YY HH24:MI:SS') END) AS waktu_task_7,
-                  MAX(CASE WHEN a.status = '-1' THEN a.status_code END) AS code_task_m1,
-                  MAX(CASE WHEN a.status = '-5' THEN a.status_code END) AS code_task_m5,
-                  MAX(CASE WHEN a.status = '1' THEN a.status_code END) AS code_task_1,
-                  MAX(CASE WHEN a.status = '2' THEN a.status_code END) AS code_task_2,
-                  MAX(CASE WHEN a.status = '3' THEN a.status_code END) AS code_task_3,
-                  MAX(CASE WHEN a.status = '4' THEN a.status_code END) AS code_task_4,
-                  MAX(CASE WHEN a.status = '5' THEN a.status_code END) AS code_task_5,
-                  MAX(CASE WHEN a.status = '6' THEN a.status_code END) AS code_task_6,
-                  MAX(CASE WHEN a.status = '7' THEN a.status_code END) AS code_task_7
-              FROM log_waktu_jkn a
-              LEFT JOIN ant_klik_kiostombol b ON (b.kode_booking_jkn = COALESCE(a.kode_booking_asal, a.kode_booking))
-              LEFT JOIN regcancel c ON (a.regpid = c.regpid)
-              LEFT JOIN person d ON (c.pid = d.pid)
-              LEFT JOIN perjanjian ca ON (ca.kode_booking_jkn = a.kode_booking)
-              LEFT JOIN department cc ON (ca.did = cc.did)
-              LEFT JOIN department_jkn cd ON (cc.did = cd.did)
-              LEFT JOIN perjanjian_for_backup aa ON (aa.regpid = a.regpid)
-              LEFT JOIN regpatient ab ON (aa.regpid = ab.regpid AND aa.delete_note = 'registered')
-              LEFT JOIN department ac ON (ab.current_dept_nr = ac.did)
-              LEFT JOIN department_jkn ad ON (ac.did = ad.did)
-              LEFT JOIN regpatient bb ON (bb.regpid = a.regpid)
-              LEFT JOIN department bc ON (bb.current_dept_nr = bc.did)
-              LEFT JOIN department_jkn bd ON (bc.did = bd.did)
-              WHERE (CASE
+	$sql = "SELECT
+    x.kode_booking,
+    x.no_reg,
+    x.reg_date,
+    x.nama_pasien,
+    x.no_rm,
+    x.dept,
+
+    MAX(CASE WHEN x.status = '-1' THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m1,
+    MAX(CASE WHEN x.status = '-5' THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m5,
+    MAX(CASE WHEN x.status = '1'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_1,
+    MAX(CASE WHEN x.status = '2'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_2,
+    MAX(CASE WHEN x.status = '3'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_3,
+    MAX(CASE WHEN x.status = '4'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_4,
+    MAX(CASE WHEN x.status = '5'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_5,
+    MAX(CASE WHEN x.status = '6'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_6,
+    MAX(CASE WHEN x.status = '7'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_7,
+
+    MAX(CASE WHEN x.status = '-1' THEN x.status_code END) AS code_task_m1,
+    MAX(CASE WHEN x.status = '-5' THEN x.status_code END) AS code_task_m5,
+    MAX(CASE WHEN x.status = '1'  THEN x.status_code END) AS code_task_1,
+    MAX(CASE WHEN x.status = '2'  THEN x.status_code END) AS code_task_2,
+    MAX(CASE WHEN x.status = '3'  THEN x.status_code END) AS code_task_3,
+    MAX(CASE WHEN x.status = '4'  THEN x.status_code END) AS code_task_4,
+    MAX(CASE WHEN x.status = '5'  THEN x.status_code END) AS code_task_5,
+    MAX(CASE WHEN x.status = '6'  THEN x.status_code END) AS code_task_6,
+    MAX(CASE WHEN x.status = '7'  THEN x.status_code END) AS code_task_7
+
+FROM (
+    SELECT
+        a.create_time,
+        a.status,
+        a.status_code,
+        a.kode_booking,
+
+        COALESCE(aa.regpid, bb.regpid) AS regpid_fix,
+        COALESCE(ab.no_reg, bb.no_reg) AS no_reg,
+        COALESCE(ab.reg_date, bb.reg_date) AS reg_date,
+        COALESCE(ab.pid, bb.pid, a.norm, ca.pid) AS no_rm,
+
+        CASE
+            WHEN COALESCE(ab.pid, bb.pid) = 0
+                 THEN COALESCE(ab.nama_bebas, bb.nama_bebas)
+            ELSE get_name(COALESCE(ab.pid, bb.pid, a.norm, ca.pid))
+        END AS nama_pasien,
+
+        COALESCE(ac.name_formal, bc.name_formal, cc.name_formal) AS dept,
+
+        ad.did AS ad_did,
+        bd.did AS bd_did,
+        cd.did AS cd_did,
+        ca.peid AS ca_peid,
+        d.pid AS cancel_pid
+
+    FROM log_waktu_jkn a
+    LEFT JOIN ant_klik_kiostombol b
+           ON b.kode_booking_jkn = COALESCE(a.kode_booking_asal, a.kode_booking)
+    LEFT JOIN regcancel c ON a.regpid = c.regpid
+    LEFT JOIN person d ON c.pid = d.pid
+
+    LEFT JOIN perjanjian_for_backup aa
+           ON aa.regpid = a.regpid
+          AND aa.delete_note = 'registered'
+    LEFT JOIN regpatient ab ON ab.regpid = aa.regpid
+    LEFT JOIN regpatient bb ON bb.regpid = a.regpid
+
+    LEFT JOIN perjanjian ca ON ca.kode_booking_jkn = a.kode_booking
+
+    LEFT JOIN department ac ON ac.did = ab.current_dept_nr
+    LEFT JOIN department_jkn ad ON ac.did = ad.did
+    LEFT JOIN department bc ON bc.did = bb.current_dept_nr
+    LEFT JOIN department_jkn bd ON bc.did = bd.did
+    LEFT JOIN department cc ON cc.did = ca.did
+    LEFT JOIN department_jkn cd ON cc.did = cd.did
+	WHERE (CASE
               WHEN aa.regpid IS NOT NULL THEN ad.did IS NOT NULL
               WHEN bb.regpid IS NOT NULL THEN bd.did IS NOT NULL
               WHEN ca.peid IS NOT NULL THEN cd.did IS NOT NULL
               ELSE TRUE
               END)
               {$addSql}
-              GROUP BY aa.regpid, bb.regpid, ab.regpid, a.kode_booking, ab.no_reg, bb.no_reg, ab.nama_bebas, ab.pid, bb.pid, a.norm, ca.peid, ca.pid, ac.name_formal, bc.name_formal, cc.name_formal
-              ORDER BY waktu_task_m1 DESC";
+) x
+
+GROUP BY
+    x.regpid_fix,
+    x.kode_booking,
+    x.no_reg,
+    x.reg_date,
+    x.no_rm,
+    x.nama_pasien,
+    x.dept
+
+ORDER BY MAX(x.create_time) DESC";
 
         if(!empty($this->P))  $arr=$this->P;
         else if(!empty($this->Q)) $arr=$this->Q;
