@@ -1,0 +1,315 @@
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<div class="general-container">
+    <form class="forms" id="form-filter">
+        <header>Manajemen Terminologi</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Nama Terminologi</label>
+                    <input type="text" name="search_nama" id="search_nama">
+                </div>
+                <div>
+                    <label>Kode Terminologi</label>
+                    <input type="text" name="search_kode" id="search_kode">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Tipe Terminologi</label>
+                    <select name="search_tipe" id="search_tipe" class="select2">
+                        <option placeholder></option>
+                        <option value="HL7">HL7</option>
+                        <option value="SNOMED-CT">SNOMED-CT</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Status Aktif</label>
+                    <select name="search_status" id="search_status" class="select2">
+                        <option placeholder></option>
+                        <option value="true">Aktif</option>
+                        <option value="false">Tidak Aktif</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <!-- <button id="btn-search" class="btn btn-primary">{{search}}</button> -->
+            <button type="button" id="btn-add" class="btn btn-primary">{{tambah}}</button>
+        </footer>
+    </form>
+</div>
+
+<div class="general-container">
+    <table id="table-terminologi" class="typ1 strp" width="100%">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Tipe Terminologi</th>
+                <th>Modul</th>
+                <th>Kode Term</th>
+                <th>Nama / Display</th>
+                <th>Keterangan</th>
+                <th>Status Aktif</th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<style>
+    .dataTables_length {
+        margin: 8px 0 24px 0;
+    }
+
+    .dataTables_length label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Select2 related styles */
+    /* Make sure dropdown appears properly */
+    .select2-container--default {
+        width: 100% !important;
+        padding: 0;
+    }
+
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        padding: 5px;
+        border: none !important;
+    }
+
+    /* Format selected tags */
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #f3f3f3;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 3px 8px;
+        margin: 2px 5px 2px 0;
+    }
+
+    .select2-container .select2-selection--multiple {
+        padding: 8px 4px;
+    }
+
+    .select2-container {
+        min-width: 100% !important;
+        width: 100% !important;
+        z-index: 1;
+    }
+
+    .select2-container,
+    .select2-container span {
+        padding: 0;
+        margin-top: inherit;
+        margin-bottom: inherit;
+    }
+
+    .select2-container .dropdown-wrapper {
+        display: inherit;
+    }
+
+    .select2-selection.select2-selection--single,
+    .select2-selection.select2-selection--multiple,
+    textarea {
+        height: 32px;
+        border: 1px solid #C0C0C0;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        color: gray;
+    }
+
+    select[readonly]+.select2-container {
+        pointer-events: none;
+        touch-action: none;
+    }
+
+    select[readonly]+.select2-container .select2-selection {
+        /* background: #eee; */
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    select[readonly]+.select2-container .select2-selection__choice__remove {
+        display: none !important;
+    }
+
+    select[readonly]+.select2-container .select2-selection__arrow {
+        display: none;
+    }
+
+    .select2-selection__choice {
+        padding-right: 25px !important;
+    }
+
+    .select2-selection__choice__remove {
+        margin-top: -1px;
+    }
+
+    .select2-selection__clear {
+        display: block !important;
+    }
+
+    select[readonly]+.select2-container .select2-selection__clear {
+        display: none !important;
+    }
+
+    .select2-selection__arrow {
+        top: 0 !important;
+        right: 6px !important;
+        height: 100% !important;
+    }
+
+    .select2-selection__arrow b::before {
+        content: "" !important;
+    }
+
+    .select2-search__field {
+        border-color: #ccc !important;
+        border-radius: 3px;
+    }
+
+    .select2-search:before {
+        color: #ccc !important;
+    }
+
+    .select2-dropdown--above {
+        transform: translateY(-11px);
+    }
+
+    .select2-container {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .select2-results__option {
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+    .select2-selection__rendered {
+        white-space: normal !important;
+        word-break: break-word !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .select2-selection__choice {
+        max-width: 95% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .thd {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .thd input {
+        padding: 7px !important;
+        border-radius: 4px;
+    }
+</style>
+
+<script>
+    $('.select2').select2();
+
+    const tableTerminologi = $('#table-terminologi').DataTable({
+        searching: false,
+        ordering: false,
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: 'index.php?mod=satusehat_terminologi&cmd=list',
+            data: params => {
+                params.display = $('#search_nama').val();
+                params.code = $('#search_kode').val();
+                params.type = $('#search_tipe').val();
+                params.is_aktif = $('#search_status').val();
+            },
+            dataSrc: 'data',
+            error: function (xhr, error, thrown) {
+                console.error('DataTables error:', xhr.responseText);
+            }
+        },
+        columns: [
+            {
+                data: null,
+                render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1,
+                width: '1px'
+            },
+            { data: 'msh_type' },
+            { data: 'msh_module' },
+            { data: 'msh_code' },
+            { data: 'msh_display' },
+            { data: 'msh_desc' },
+            {
+                data: 'is_aktif',
+                render: d => d === 't' ? 'Aktif' : 'Tidak Aktif'
+            },
+            {
+                data: null,
+                render: (data, type, row) => `<button class="btn btn-default btn-small btn-edit" data-id="${row.mshid}">Edit</button>`  // Changed from row.id to row.mshid
+            }
+        ]
+    });
+
+    tableTerminologi.on('draw', function () {
+        $('.dataTables_length select').select2({
+            width: '20px'
+        });
+    });
+
+    let debounceTimer;
+    $('#form-filter input, #form-filter select').on('input change', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            tableTerminologi.ajax.reload();
+        }, 400);
+    });
+
+    $('#btn-search').off('click').on('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        tableTerminologi.ajax.reload()
+    })
+
+    $('#btn-add').off('click').on('click', (e) => {
+        e.preventDefault();
+        const url = `index.php?mod=satusehat_terminologi&cmd=create`
+
+        let popup = window.open(url, 'edit_satusehat_setup_terminologi', `height=280,width=600,left=${(screen.width - 600) / 2},top=${(screen.height - 300) / 2},resizable=yes,scrollbars=yes`)
+        let checkClosed = setInterval(function () {
+            if (popup.closed) {
+                clearInterval(checkClosed)
+                tableTerminologi.ajax.reload(null, false);
+            }
+        }, 700)
+    });
+
+    $('#table-terminologi').on('click', '.btn-edit', function (e) {
+        const id = $(this).data('id');
+
+        e.preventDefault
+        const url = `index.php?mod=satusehat_terminologi&cmd=edit&mshid=${id}`
+
+        let popup = window.open(url, 'create_satusehat_setup_terminologi', `height=300,width=600,left=${(screen.width - 600) / 2},top=${(screen.height - 300) / 2},resizable=yes,scrollbars=yes`)
+        let checkClosed = setInterval(function () {
+            if (popup.closed) {
+                clearInterval(checkClosed)
+                tableTerminologi.ajax.reload(null, false);
+            }
+        }, 700)
+    });
+</script>
