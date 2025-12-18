@@ -1020,8 +1020,11 @@
             $pid = intval($this->get_var('pid'));
             $regnum = $this->get_var('regnum');
             $regpid = intval($this->get_var('regpid'));
+            $kode_askep_satusehat = $this->get_var('kode_askep_satusehat', '', 'txt');
 
-            $sql = "SELECT * FROM askep_list WHERE alid = ".$alid;
+            $sql = $alid ? 
+                "SELECT * FROM askep_list WHERE alid = $alid": 
+                "SELECT * FROM askep_list WHERE kode_askep_satusehat = '$kode_askep_satusehat'";
             $rs = $base->dbQuery($sql);
             $results = [];
             $results_404 = '';
@@ -1217,7 +1220,7 @@ $rsp = $base->dbquery($sqlp);
                 'RESULTS'           => $results,
                 'MSG_ERR'           => $results_404,
                 // 'DATA'              => $dom->saveHTML(),
-                'ALID'              => $alid,
+                'ALID'              => $alid ?: $rs->fields['alid'],
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
