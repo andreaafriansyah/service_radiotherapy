@@ -62,13 +62,13 @@
 	<form name="fgudang" id="fgudang" method="post" action="" class="forms">
 
 		<!-- BEGIN DYNAMIC BLOCK: row -->
-		<iframe class="frame1" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&{SID}"></iframe>	
+		<iframe class="frame1" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&is_bpjs={is_bpjs}&is_swicc={is_swicc}&{SID}"></iframe>	
 		<!-- END DYNAMIC BLOCK: row -->
 		<!-- BEGIN DYNAMIC BLOCK: row2 -->
-		<iframe class="frame2" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&{SID}"></iframe>	
+		<iframe class="frame2" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&is_bpjs={is_bpjs}&is_swicc={is_swicc}&{SID}"></iframe>	
 		<!-- END DYNAMIC BLOCK: row2 -->
 		<!-- BEGIN DYNAMIC BLOCK: row3 -->
-		<iframe class="frame3" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&{SID}"></iframe>	
+		<iframe class="frame3" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&is_bpjs={is_bpjs}&is_swicc={is_swicc}&{SID}"></iframe>	
 		<!-- END DYNAMIC BLOCK: row3 -->
 
 		<footer>
@@ -77,6 +77,9 @@
 			</div>
 			<input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (UMUM & ASURANSI)" onclick="show_daplasma(1);" style="display:{DISPUMUM}"/>
 			<input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (NON RACIKAN & RACIKAN)" onclick="show_daplasma(3);" style="display:{DISPSINGLE}"/>
+            <input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (NON RACIKAN & RACIKAN JKN)" onclick="show_daplasma(4);" style="display:{DISPSINGLE_BPJS}"/>
+            <input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (NON RACIKAN & RACIKAN SWICC)" onclick="show_daplasma(5);" style="display:{DISPSWICC}"/>
+            <input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (NON RACIKAN & RACIKAN SWICC JKN)" onclick="show_daplasma(6);" style="display:{DISPSWICC_BPJS}"/>
 		</footer>
 
 	</form>

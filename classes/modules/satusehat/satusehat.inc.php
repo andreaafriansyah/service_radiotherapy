@@ -219,27 +219,13 @@ class SatuSehat extends Modules
     ]));
   }
 
-  public function sub_terminologi($base)
-  {
-    $tpl = $base->_get_tpl('satusehat_terminologi.html');
-
-    $this->tpl = &$tpl;
-  }
-
-  public function sub_query_pengiriman($base)
-  {
-    $tpl = $base->_get_tpl('satusehat_query_pengiriman.html');
-
-    $this->tpl = &$tpl;
-  }
-
   public function sub_pengiriman_data($base)
   {
     $tpl = $base->_get_tpl('satusehat_pengiriman_data.html');
 
     $this->tpl = &$tpl;
     // Ambil dropdown dokter
-    $rsDoctors = $base->dbQuery("SELECT name_real, pid FROM list_dokter ORDER BY name_real");
+    $rsDoctors = $base->dbQuery("SELECT nama, pid FROM list_dokter ORDER BY nama");
     $doctor_id = $this->get_var('doctor_id', 0, 'int');
     $doctors = $rsDoctors->GetMenu2('doctor_id', $doctor_id, true, 0, false, 'class="select2" id="doctor_id"');
 
@@ -253,6 +239,7 @@ class SatuSehat extends Modules
       'departments' => $departments,
     ]);
   }
+
 
   /**
    * @throws Exception

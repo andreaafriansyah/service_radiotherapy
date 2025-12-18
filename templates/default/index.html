@@ -36,7 +36,18 @@
             </div>
         </div>
     </div>
-
+    <script>
+        function check_pass(){
+            fetch('index.php?mod=cek_exp_pass')
+            .then(res => res.json())
+            .then(json => {
+                if (json.status && json.message === 'change_password') {
+                    window.location.href = json.url;
+                }
+            });
+        }
+        check_pass();
+    </script>
 </body>
 </html>
 <!-- E: Index -->

@@ -1,5 +1,6 @@
 <!-- start list_payment_ar_excel.html -->
-<h1>{TITLE}</h1>
+<h1>{header_excel}</h1>
+<h1>{TITLE} - PERIODE {TGLS} SAMPAI  {TGLE}</h1>
 
 <div class="listing">
 
@@ -11,6 +12,8 @@
     <th>{TRANS}</th>
     <th>PENJAMIN</th>
     <th>AMOUNT</th>
+    <th>DISKON</th>
+    <th>GRAND TOTAL</th>
     </tr>
 
   <!-- BEGIN DYNAMIC BLOCK: row -->
@@ -19,7 +22,9 @@
     <td>{VDATE}</td>
     <td><div align="center">{VTRANS}</div></td>
     <td><div align="left">{VPENJ}</div></td>
-    <td align="right">{VAMOUNT}</td>
+    <td align="right">{VNOMINAL_ASLI}</td>
+    <td>{VDISKON}</td>
+    <td>{VAMOUNT}</td>
     </tr>
 	{DETAIL}
   <!-- END DYNAMIC BLOCK: row -->

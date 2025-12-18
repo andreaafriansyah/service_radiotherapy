@@ -1,0 +1,101 @@
+<!-- START: mapping_kemenkes.html -->
+<script>
+	function submitExcel(event) {
+		event.preventDefault();
+		const form = document.getElementById('frm');
+
+		// Tambah input is_excel=t jika belum ada
+		let input = form.querySelector('input[name="is_excel"]');
+		if (!input) {
+			input = document.createElement('input');
+			input.type = 'hidden';
+			input.name = 'is_excel';
+			form.appendChild(input);
+		}
+		input.value = 't';
+
+		// Atur action form ke target modul yang diinginkan
+		form.action = '?mod=bridging_kemenkes _nonh&cmd=mapping_kemenkes';
+		form.submit();
+	}
+
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" class="forms">
+        <input type="hidden" value="{EPID}" name="epid" />
+        <input type="hidden" value="{NAMAPESERTA}" name="namapeserta" />
+
+        <header>{TITLE}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Kelas}}</label>
+                    {VKELAS}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+			<button type="submit" class="btn btn-info">
+				<i class="fas fa-search"></i> CARI
+			</button>
+			<a type="button" class="btn btn-warning" onclick="submitExcel(event)">
+				<i class="fas fa-file-excel"></i> Export Excel
+			</a>
+			<button type="button" class="btn btn-success" onclick="updatekekemnkes()">
+				<i class="fas fa-share-alt"></i> Update Ke Kemenkes
+			</button>
+        </footer>
+    </form>
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>NAMA RUANGAN TERAMEDIK</th>
+				<th>KELAS KEMENKES</th>
+				<th>JUMLAH TEMPAT TIDUR</th>
+				<th>JUMLAH TEMPAT TIDUR TERPAKAI</th>
+				<th>COVID</th>
+				<th>UPDATE</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VRS}</td>
+				<td>{VMAPPING}</td>
+				<td>{VJMLBED}</td>
+				<td>{VJMLBEDTERPAKAI}</td>
+				<td>{VCBCOVID}</td>
+				<td align="center"><input class="btn btn-success" type="button" name="button" value="UPDATE" onclick="mapping_act('{HRID}')"></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>    
+</div>
+
+<script type="text/javascript">
+
+
+function mapping_act(hrid) {
+  var kode_kelas_mapping = document.getElementById(hrid).value;
+  var covid = document.getElementById("covid_"+hrid).value;
+
+        if(kode_kelas_mapping==''){
+                alert("Kelas Mapping Kemenkes Belum di Pilih!!!");
+                return false;
+        }
+  popFullScreen('?mod=bridging_kemenkes_nonh&cmd=mapping_act_kemenkes&hrid='+hrid+'&covid_kemenkes='+covid+'&kode_kelas_mapping='+kode_kelas_mapping);
+}
+function updatekekemnkes(){
+  popFullScreen('?mod=bridging_kemenkes_nonh&cmd=updatekemenkes');
+}
+function deletekemenkes(){
+  popFullScreen('?mod=bridging_kemenkes_nonh&cmd=deletekemenkes');
+}
+
+</Script>
+
+<!-- END: mapping_kemenkes.html -->

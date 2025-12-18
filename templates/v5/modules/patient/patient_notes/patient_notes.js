@@ -2665,6 +2665,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             var lab_tester  = $('#lab_tester_id').val();
             var tgl_sampling = $('#tgl_sampling').val();
             var jam_sampling = $('#jam_sampling').val();
+            var type_con = $('#type_con_lab').val();
+						var finish_note = $(`#finish_note_lab_${type_con}`).val();
 
             var lab_ids     = [];
             var lab_citos   = {};
@@ -2717,6 +2719,20 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                 }
               });
             }
+
+            			if ( dk_lab == '' || nk_lab == '')
+            {
+              $.bigBox({
+                title : "Isian belum lengkap",
+                content : "Isian clinical diagnosis dan clinical notes harus diisi, silakan lengkapi inputan untuk melanjutkan proses",
+                color : "#E43C3A",
+                icon : "fa fa-warning shake animated",
+                timeout : 5000
+              });
+
+              return false;
+            }
+            // E: KEBUTUHAN SATU SEHAT HARUS MANDATORY
 
             $(listLab).each(function(){
               var name  = $(this).find('td:first').html().trim();
@@ -4407,6 +4423,13 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                           if ( vv[0].notes )
                             $('#lab_catatan_klinik').text(vv[0].notes);
 
+                          if (vv[0].other_data) {
+                            var {type, text} = JSON.parse(vv[0].other_data).conclucion
+
+                            $('#type_con_lab').val(type).trigger('change')
+                            $("[id^='finish_note_lab']").val(text)
+                          }
+
                           /* perj_lab, jika order perjanjian maka harus autocheck dan isi tanggal perjanjian */
                           if ( vv.perj ) {
                             $('#cek_perj_lab').trigger('click');
@@ -5566,7 +5589,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   setResumeTab: function(){
     $.ajax({
       url     : _PATH+'/modules/patient/patient_medical_document',
-      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, regnum: REGNUM, pid: PID, regpid: REGPID, alid: 5},
+      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, regnum: REGNUM, pid: PID, regpid: REGPID, alid: 5, from: 'tab-resume'},
       type    : 'GET', /* typena bisana GET uy ga bisa POST */
       dataType  : 'JSON',
 

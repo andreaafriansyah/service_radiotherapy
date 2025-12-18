@@ -77,7 +77,7 @@
             $regnum = $this->get_var('regnum');
             $alid = $this->get_var('alid', '');
 	    $tipe = $this->get_var('tipe', 'regpid', 'txt');
-
+	    $from = $this->get_var('from');
 	    $did = $base->db->GetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
             $addCond = '';
 	    $arrParam = [];
@@ -93,10 +93,12 @@
 	       array_push($arrParam, $pid, $did);
 	    }
 
-            if ( $alid ) {
+            if ( $alid && $from != 'tab-resume' ) {
                 $addCond .= " AND b.alid = ? ";
                 array_push($arrParam, $alid);
-            }
+	    }else if($alid && $from == 'tab-resume'){
+		$addCond .= " AND b.alid IN(880, 882, 883)";
+	    }
 
             $sql = "SELECT a.adlid, a.alid, a.tanggal, b.listname, get_name(a.modify_id) AS input_by, b.link_print
                         ,a.data_askep, b.is_scan, b.is_upload,
@@ -1345,7 +1347,7 @@ $rsp = $base->dbquery($sqlp);
 								'IS_USE_ESIGN_CONFIGS' => (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f',
             ));
 
-            if (in_array($alid, array(5, 745)))
+            if (in_array($alid, array(5, 745, 880, 883)))
             {
                 $reg_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(COALESCE(b.reg_date, a.reg_date), 'DD-MM-YYYY') AS tgl_masuk
                                                         FROM regpatient a
@@ -1389,16 +1391,147 @@ $rsp = $base->dbquery($sqlp);
 									$diag_t = '';
 								}
 								
+		// add by man
+		$sql_cek_procedure = $base->dbGetOne("SELECT a.reg_procedure FROM regpatient a WHERE a.regpid = $regpid");
+		$sql = "SELECT b.name_formal, c.name_real AS doctor, TO_CHAR(a.discharge_date, 'DD-MM-YYYY') as discharge_date, b.did
+                    FROM regpatient a
+                    LEFT JOIN department b ON a.current_dept_nr = b.did
+                    LEFT JOIN person c ON a.doctor_id = c.pid
+		    WHERE a.pid = $pid ORDER BY reg_date DESC";
+		
+		$rs_alid5 = $base->dbQuery($sql);
 
-								
+		$tgldocumentnya = $base->dbGetOne("SELECT  TO_CHAR(tanggal, 'DD-MM-YYYY')  FROM askep_data_list a WHERE a.regpid = " . $regpid);
+
+		$json_khusus = $base->dbGetOne("SELECT data_json FROM askep_data_list a WHERE a.pid = $pid AND a.alid = 491 ORDER BY a.adlid DESC LIMIT 1");
+		
+		$data_khusus = json_decode($json_khusus, true);
+
+		// cek apakah ada IGD
+		$cek_igd = $base->dbGetOne("SELECT count(*) FROM regpatient WHERE pid = $pid AND current_dept_nr = 18");
+		
+		// keluhan utma khusus IGD
+		$txt_keluhan = '';
+
+		if($cek_igd > 0 && $sql_cek_procedure == 'Unit darurat'){
+			$txt_keluhan .= 'Keluhan Utama : ' . $data_khusus['Inputan3'] . '\n';
+			$txt_keluhan .= 'Riwayat Penyakit Sekarang : ' . $data_khusus['Inputan4'] . '\n';
+			$txt_keluhan .= 'Riwayat Kesehatan Pasien : ' . $data_khusus['Inputan6'];
+		
+		}
+
+		// get all poli
+		if($sql_cek_procedure == 'Unit darurat'){
+                $dt_poli_man = $base->dbGetOne("SELECT regpid
+                                        FROM regpatient
+                                WHERE pid = $pid
+                                AND (
+                                        current_dept_nr = 18
+                                OR current_dept_nr IN (
+                                        2,3,4,6,7,8,9,10,11,12,13,14,17,19,20,21,22,24,25,28,
+                                        30,31,32,34,35,36,37,38,66,112,119,120,121,122,123,125,
+                                        126,127,128,129,130,131,132,133,134,135,136,138,147,154,
+                                        158,160,162,163,164,165,166,172,185,186,187,188,201)
+                                 )
+                                ORDER BY reg_date DESC;
+                ");
+
+		
+		}else if($sql_cek_procedure == 'Unit Rawat Jalan'){
+		$sql_query_man_poli = "SELECT 
+  (
+    CASE WHEN a.is_discharged = 't' THEN to_char(a.discharge_date, 'DD Mon YYYY') ELSE 'Pasien masih dalam perawatan' END
+  ) AS discharge_date, 
+  (
+    CASE WHEN a.is_inpatient = 'f' THEN (
+      CASE WHEN a.current_dept_nr = 26 THEN c.name_formal || a.history ELSE c.name_formal END
+    ) ELSE COALESCE(d.class_name, '') || ' - ' || COALESCE(d.room_prefix, '') || ' ' || COALESCE(d.room_nr, '') || ' - ' || COALESCE(d.bed_nr :: VARCHAR, '') END
+  ) AS ruang, 
+  e.name_real AS docname, 
+  f.ifirm_name, 
+  g.ifirm_name AS ifirm_member, 
+  a.nopeg, 
+  a.no_sep, 
+  a.nama_pegawai, 
+  a.bagian, 
+  a.subgroup, 
+  a.hub_pegawai, 
+  a.referrer_notes AS diag, 
+  h.name_real AS usercreate, 
+  (
+    CASE WHEN a.req_hcid = NULL THEN '' ELSE i.class_name END
+  ) detail_reqclass, 
+  f.ifirm_id, 
+  j.plname, 
+  k.pmcode, 
+  (
+    CASE WHEN a.referrer_dr = 'Keinginan Sendiri' THEN 'Keinginan Sendiri' WHEN a.referrer_dr = 'Dalam R.S.' THEN get_doctor_name(a.referrer_internal_dr) --(SELECT name_real FROM person where pid = a.referrer_internal_dr)
+    WHEN a.referrer_dr = 'Dari Luar' THEN a.referrer_name ELSE a.referrer_dr END
+  ) AS detail_rujuk, 
+  (
+    CASE WHEN b.title = 'By.' THEN (
+      SELECT 
+        mompid 
+      FROM 
+        mom_child 
+      WHERE 
+        childpid = b.pid 
+        AND child_regpid = a.regpid
+    ) END
+  ) AS detail_mom_child, 
+  a.doctor_id AS dpjp_id, 
+  a.reg_procedure AS prosedur_masuk, 
+  COALESCE(
+    'OP#' || l.no_reg || '<br>' || m.name_formal || '<br>' || n.name_real, 
+    '-'
+  ) AS prosedur_reg,
+l.regpid as asal_regpid 
+FROM 
+  regpatient a 
+  INNER JOIN person b ON b.pid = a.pid 
+  INNER JOIN department c ON c.did = a.current_dept_nr 
+  LEFT JOIN vhotel_allbed d ON d.hbid = a.current_bed_nr 
+  LEFT JOIN person e ON e.pid = a.doctor_id 
+  LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id 
+  LEFT JOIN insurance_firm g ON g.ifirm_id = a.firm_member 
+  INNER JOIN person h ON h.pid = a.create_id 
+  LEFT JOIN hotel_class i ON i.hcid = a.req_hcid 
+  LEFT JOIN promo_list j ON a.plid = j.plid 
+  LEFT JOIN promo_member k ON a.pmid = k.pmid 
+  LEFT JOIN regpatient l ON a.referral_registration = l.regpid 
+  LEFT JOIN department m ON l.current_dept_nr = m.did 
+  LEFT JOIN person n ON l.doctor_id = n.pid 
+WHERE 
+  a.regpid = $regpid";
+		$dt_poli_man_2 = $base->dbQuery($sql_query_man_poli); 
+			$dt_poli_man = $dt_poli_man_2->fields['asal_regpid'];	
+		}else{
+		
+		}
+
+		if($this->S['userdata']->pid == 1){
+			echo $sql_cek_procedure;
+			echo $dt_poli_man_2->fields['asal_regpid'];
+		//	echo $dt_poli_man;exit;
+		//echo $data_khusus['Inputan3'];exit;
+		
+		}
+				
                 $tpl->Assign(array(
                     'VTGL_MASUK'    => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
                     'VTGL_PULANG'   => date('d-m-Y'),
                     'VTGL_MASUK2'   => $reg_date,
                     'VTGL_PULANG2'  => $discharge_date == '' ? date('d-m-Y') : $discharge_date,
-										'VPEMFISIK'			=> ($data_pem == '')? '&nbsp;' : $data_pem,
-										'VDIAG_U'					=> ($diag_u == '')? '&nbsp;' : $diag_u,
-										'VDIAG_T'				=> ($diag_t == '') ? '&nbsp;' : $diag_t,
+		    'VPEMFISIK'	    => ($data_pem == '')? '&nbsp;' : $data_pem,
+		    'VDIAG_U'	    => ($diag_u == '')? '&nbsp;' : $diag_u,
+		    'VDIAG_T'	    => ($diag_t == '') ? '&nbsp;' : $diag_t,
+		    'VTGL_DOKUMEN' => $tgldocumentnya,
+		    'VDIDNYA' => $rs_alid5->fields['did'],
+		    'VTXT_KELUHAN_IGD' => json_encode($txt_keluhan),
+		    'VDATA_KHUSUS' => $json_khusus ,
+		    'VCEK_IGD' => $cek_igd,
+		    'VIGD_ROW' => $dt_poli_man,
+		    'VCEK_PROCEDURE_PATIENT' => $sql_cek_procedure
                 ));
             }
 
@@ -2332,7 +2465,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
         } /*}}}*/
 
         function sub_viewAskepForm (&$base) /*{{{*/
-        {
+	{
+	    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/view_askep_form_builder.html');
             loadClass('dateparse');
             $dp = New DateParse;
@@ -2362,7 +2496,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rsd = $base->dbquery($sqld);
             $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rsp = $base->dbquery($sqlp);
-
+	    $opt_nurse2 = "";
             $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
             $sql_emp = $this->_comboDoctorNurse($base);
             $rs_emp = $base->dbQuery($sql_emp);
@@ -2378,7 +2512,18 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                     $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 										$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
                     $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
-								}
+                    // Escape backtick dan karakter HTML
+$nama = htmlspecialchars($rs_emp->fields['nama'], ENT_QUOTES);
+
+// Ganti backtick agar aman untuk JS template literal
+$nama = str_replace('`', '&#96;', $nama);
+
+$ttd  = htmlspecialchars($rs_emp->fields['ttd_master'], ENT_QUOTES);
+$pid  = htmlspecialchars($rs_emp->fields['pid'], ENT_QUOTES);
+
+$opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>';
+
+		}
 
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
@@ -2403,7 +2548,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 LEFT JOIN person b ON x.signer_id = b.pid
                 LEFT JOIN esign_document c ON x.adlid = c.reff_id AND c.source = 'form_builder'
 		LEFT JOIN esign_document_signer d ON c.edid = d.edid AND x.signature = d.signature_text
-		LEFT JOIN esign_relations e ON x.signer_id = e.pid");
+		LEFT JOIN esign_relations e ON x.signer_id = e.pid AND e.esign_name = x.signer_name");
               $base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
               $data_signer = $data_signer->GetAssoc();
             }
@@ -2429,7 +2574,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 'regnum'         => $regnum,
                 'class_hide'        => $this->get_var('only_form_askep', false) ? 'hidden' : '',
                 'VSHOWPRINT'        => $rs->fields['print_data'] == '' ? 'none':'',
-                
+                'opt_nurse2'        => $opt_nurse2, 
                 'opt_doctor'        => $opt_doctor,
                 'opt_nurse'         => $opt_nurse,
                 'opt_emp'           => $opt_emp,

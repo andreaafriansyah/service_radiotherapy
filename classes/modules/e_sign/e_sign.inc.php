@@ -1884,9 +1884,11 @@
 
 	function sub_apiGetSignerList ($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = @intval($this->get_var('pid', '', 'int'));
 		$person_type = $this->get_var('person_type', '', 'txt');
+
+        //echo "person type". $person_type;
 
 		$case_person_type = "(CASE
 			WHEN is_doctor IS TRUE THEN 'doctor'
@@ -2629,6 +2631,8 @@
 			}
 		}*/
 
+
+
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
 				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid =" .$reff_id);
@@ -2646,6 +2650,48 @@
                                 	$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
 
                                 	$ok = $res['response']['status'] == 'success';
+
+                                    if ($ok) {
+                                        $upload_urls = $this->get_pa_upload_pdf_urls($base, $pid, $regpid);
+
+                                        if (!empty($upload_urls)) {
+                                            $main_rel  = $filename; // "esign/unsigned/laboratorium-PID-REGPID-REFFID.pdf"
+                                            $main_url  = rtrim($base->kcfg['url'], '/').'/'.$main_rel;
+
+                                            $data2 = array();
+
+                                            $data2['x-main'] = array(
+                                                "type" => 'pdf',
+                                                "url"  => $main_url,
+                                            );
+
+                                            $i = 1;
+                                            foreach ($upload_urls as $u) {
+                                                $data2['x-upload-'.$i] = array(
+                                                    "type" => 'pdf',
+                                                    "url"  => $u,
+                                                );
+                                                $i++;
+                                            }
+
+                                            $datas = array(
+                                                'files'    => $data2,
+                                                'filename' => $dir.$filename, 
+                                            );
+
+                                            $datas = stripslashes(json_encode($datas));
+                                            $datas = str_replace('^','&',$datas);
+                                            $datas = json_decode($datas, true);
+
+                                            $res_merge = $pdf_utility->mergeToPDF($base, $datas);
+                                            $ok        = $res_merge['response']['status'] == 'success';
+
+                                            if (!$ok) {
+                                                error_log("GAGAL MERGE PDF PA: ".$dir.$filename);
+                                            }
+                                        }
+                                    }
+
 				}else{
 					$path = 'sysmex/pdf/'.$reff_id.'.pdf';
 					if (!file_exists($dir.$path)) {
@@ -2663,7 +2709,12 @@
 			} else {
 				if ($source == 'radiologi') {
 					$complete_url = $base->kcfg['url'].'print.php?mod=radiologi_result_noauth&romid='.$reff_id;
-				} else {
+				} else if ($source == 'general_consent_patient') {
+				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
+                } else if ($source == 'purchasing') {
+                    $complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev&cmd=print_po&from=esign&po_id='.$reff_id;
+                }
+				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
 				}
@@ -2671,6 +2722,7 @@
 					'filename'  => $dir.$filename,
 					'url'  => $complete_url,
 				);
+
 
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
@@ -2707,7 +2759,7 @@
 			die('Error: empty source!');
 		}
 
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$base->db->beginTrans();
 
 		$dir = "esign/unsigned/";
@@ -2721,7 +2773,7 @@
 		$record = array(
 			'edid' => $edid,
 			'reff_id' => $reff_id,
-			'regpid' => $regpid,
+			'regpid' => ($source == 'general_consent_patient') ? $pid : $regpid,
 			'title' => $filename,
 			'filename' => $filename,
 			'pdf_location_original' => $dir.$filename,
@@ -2806,6 +2858,8 @@
 				$ok = false;
 			}
 
+		}
+
 			if ($ok) {
 				loadClass('esign');
 				
@@ -2856,7 +2910,7 @@
 			'message' => $ok ? 'Ok' : 'Error',
 		));
 		die();
-		}
+		
 		
 	} /*}}}*/
 
@@ -3307,7 +3361,36 @@
 			die();
 		} /*}}}*/
 
+        protected function get_pa_upload_pdf_urls($base, $pid, $regpid)
+        {
+            $pid_folder0 = $this->resize_string_width($pid, 10, "0");
+            $upload_path = KCFG_BASEDIR . "/medical_documents/uploads/" . $pid_folder0;
 
+            if (!is_dir($upload_path) || !is_readable($upload_path)) {
+                return array();
+            }
+
+            $pid_clean    = preg_replace('/[^0-9]/', '', $pid);
+            $regpid_clean = preg_replace('/[^0-9]/', '', $regpid);
+
+            // *_PID_REGPID_452_*
+            $pattern   = sprintf('%s/*_%s_%s_452_*', $upload_path, $pid_clean, $regpid_clean);
+            $all_files = glob($pattern, GLOB_NOSORT);
+
+            $files = array_filter($all_files, function($f){
+                return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'pdf';
+            });
+
+            sort($files);
+
+            $urls = array();
+            foreach ($files as $f) {
+                $rel  = str_replace(KCFG_BASEDIR, '', $f); 
+                $urls[] = rtrim($base->kcfg['url'], '/').$rel;
+            }
+
+            return $urls;
+        }
 
 
 

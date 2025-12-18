@@ -4354,16 +4354,20 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
       $kode_resep = $kode_resep.$kode_trans;
 
       return $kode_resep;
-    }
-
+    } 
     // With Reset Per Hari
     function get_no_resep_rev_new ($base, $is_apotek, $kode_gk)
     {
+	$kode_gk_gas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='gudang_gas_medis'");
+	$kode_resep = $is_apotek == 't' ? "R" : "I";
+
       $kode_gk = str_pad($kode_gk, 3, '0', STR_PAD_LEFT);
-      $kode_resep = $is_apotek == 't' ? "R" : "I";
       $kode_resep = $kode_resep.date('ymd').$kode_gk;
       $length_gk = strlen($kode_gk);
       $length_resep = 9 + $length_gk;
+
+      $sqllock = "SELECT no_resep FROM transaksi WHERE no_resep LIKE '$kode_resep%' ORDER BY no_resep DESC FOR UPDATE";
+      $base->dbquery($sqllock);
 
       $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
       $rs = $base->dbQuery($sql);
@@ -4372,6 +4376,22 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
       return $kode_resep.$no_urut;
     }
+
+	function get_no_resep_gas_medis ($base, $is_apotek, $kode_gk){
+		$kode_resep = "G";
+
+		$kode_gk = str_pad($kode_gk, 3, '0', STR_PAD_LEFT);
+		$kode_resep = $kode_resep.date('ymd').$kode_gk;
+		$length_gk = strlen($kode_gk);
+		$length_resep = 9 + $length_gk;
+
+		$sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
+		$rs = $base->dbQuery($sql);
+
+		$no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);
+
+		return $kode_resep.$no_urut;
+	}
 
     function _cb_pos_pl($base, $name, $value){
 
@@ -4792,6 +4812,42 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		return $this->use_db_mirror;
 	} /*}}}*/
 	//E: use_db_mirror
+
+	function show_hide_petty_ar($base) {
+		// Ambil data dari configs_rs
+		$akses_dicari_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_btn_petty_ar'");
+
+		// Convert "1,2,3" jadi array ['1','2','3']
+		$akses_dicari = array_map('trim', explode(',', $akses_dicari_raw));
+
+		// get pid dari session user
+		$pid = $this->S['userdata']->pid;
+
+		// Cek apakah pid valid dan termasuk dalam daftar akses
+		if (!empty($pid) && in_array($pid, $akses_dicari)) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	function show_btn_btl_approve($base){
+                // Ambil data dari configs_rs
+                $akses_dicari_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_btl_approve_pc'");
+
+                // Convert "1,2,3" jadi array ['1','2','3']
+                $akses_dicari = array_map('trim', explode(',', $akses_dicari_raw));
+
+                // get pid dari session user
+                $pid = $this->S['userdata']->pid;
+
+                // Cek apakah pid valid dan termasuk dalam daftar akses
+                if (!empty($pid) && in_array($pid, $akses_dicari)) {
+                        return true;
+                } else {
+                        return false;
+                }
+	}
 
         // dibuat global supaya tidak buat berurang kali by hilman
         function temp_kop_surat($base){

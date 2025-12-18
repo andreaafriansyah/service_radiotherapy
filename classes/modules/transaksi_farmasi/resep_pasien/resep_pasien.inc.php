@@ -8203,7 +8203,8 @@ class resep_pasien extends transaksi_farmasi
     $c4 = '';   
     $changeTipe = "changeTipeRawat('ip')";
     //$gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_ip'");
-        $disp_jk = '';
+    $disp_jk = '';
+    $disp_ant = 'none';
 
     ///**
     if ($this->get_var('no_reg')=='')
@@ -8262,7 +8263,8 @@ class resep_pasien extends transaksi_farmasi
     $c4 = '';   
     $changeTipe = "changeTipeRawat('op')";
     //$gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_op'");
-        $disp_jk = '';
+    $disp_jk = '';
+    $disp_ant = 'none';
   } 
   else 
   {
@@ -8273,7 +8275,8 @@ class resep_pasien extends transaksi_farmasi
     $c4 = '';
     $changeTipe = "changeTipeRawat('otc')";
     //$gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_op'");
-        $disp_jk = 'none';
+    $disp_jk = 'none';
+    $disp_ant = 'none';
   }
   
   /*$arr = explode(";",$gudang);
@@ -8605,6 +8608,7 @@ class resep_pasien extends transaksi_farmasi
         'vid_no_mr_otc' => $this->get_var("id_no_mr_otc"),
         'vedit_penjamin'  => $this->get_var("edit_penjamin"),
         'vid_edit_penjamin' => $this->get_var("id_edit_penjamin"),
+        'DISP_ANT' => $disp_ant,
   ));
   }
   
@@ -9286,7 +9290,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseMedicine($base)
   {
-    # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_medicine_list.html');
     $tpl->defineDynamicBlock('row');
@@ -9382,7 +9386,6 @@ class resep_pasien extends transaksi_farmasi
       if($asal=='otc' && $rm_peg!='') // untuk pasien OTC dan rm_peg nya harus ada masuk kondisi
       { 
         //check fgid pegawai
-        $fgid_peg = $base->dbgetone("SELECT fgid FROM person WHERE pid = ".$rm_peg);
         $fgid_karyawan = $base->dbgetone("SELECT fgid FROM firm_group a, configs_rs b WHERE UPPER(TRIM(a.fgname)) = UPPER(TRIM(b.data)) AND b.confname='fgid_employe' ");
         $fgid_peg = $base->dbgetone("SELECT fgid FROM person WHERE pid = ".$rm_peg);
         if($fgid_peg > 0){
@@ -9404,21 +9407,7 @@ class resep_pasien extends transaksi_farmasi
         }
       }
       // harga standar
-      /*$sql = "SELECT a.kode_brg, c.nama_brg, a.kode_satuan , d.selling as harga , 
-              SUM(a.vol*b.isikecil) AS volume_sisa 
-          FROM gl_transdetail a
-          JOIN barang_satuan b ON (a.kode_brg=b.kode_brg)
-          JOIN mst_barang c ON (c.kode_brg=a.kode_brg  AND a.kode_satuan=b.kode_satuan)
-          JOIN mst_harga_perusahaan d ON (a.kode_brg=d.kode_brg AND d.fgid=1 AND d.hcid=0)
-            WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
-                AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
-                AND a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan
-                AND (UPPER(c.kode_brg) LIKE '%".strtoupper($nama_item)."%' OR UPPER(c.nama_brg) LIKE '%".strtoupper($nama_item)."%') 
-                AND a.kode_gk=".$dept." AND DATE(a.reff_date) > '$tanggal'
-                AND DATE(a.trans_date) <= '$tanggal'
-            GROUP BY a.kode_brg, c.nama_brg, a.kode_satuan,d.selling
-            HAVING SUM(a.vol*b.isikecil) <> 0
-            ORDER BY a.kode_brg";*/
+
       $add_harga_kelas ="";
       if($asal=='rawat inap' && $firm_id!=0)
       {
@@ -9447,67 +9436,30 @@ class resep_pasien extends transaksi_farmasi
       {
         $fgid = 1;
       }   
-            
-            if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
-        $sql_20230418 = "SELECT a.*,
+      $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+      $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+      $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+
+      $jenisPasien = '';
+
+      if ($firm_id) {
+	      $filter .= " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+
+  		if (in_array($firm_id, explode(',', $ifirm_obat_bpjs))) {
+    			$jenisPasien = " AND c.p_bpjs IS TRUE";
+		} 
+		/*else {
+    			$jenisPasien = " AND c.p_umum IS TRUE";
+		}*/
+       } 
+       /*else {
+  		$jenisPasien = " AND c.p_umum IS TRUE";
+       }*/
+
+      $filter .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
             
-              (SELECT selling FROM mst_harga_perusahaan dd 
-                WHERE (rtrim(dd.kode_brg)=trim(a.kode_brg) AND dd.fgid=1 AND dd.hcid=".$hcid.")  
-                AND dd.periode_start <= '".$periode_date."' AND selling > 0 AND is_active = 't'
-               ORDER BY dd.periode_start DESC
-               LIMIT 1) AS harga_std
-               
-              $add_harga_kelas $addsql
-          FROM
-          (
-             SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis 
-            FROM inventory_daily a
-                JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
-                JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
-            WHERE 1=1
-                $filter
-                AND a.kode_gk=$dept AND a.reff_date > '$tanggal'
-                AND a.trans_date <= '$tanggal' AND c.is_logistik='f'
-                AND c.is_aktif='t'
-            GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
-            {$having}
-            ORDER BY a.kode_brg,c.nama_brg
-          ) a";
-         
-      ///**
-      $sql_ollllllld = "SELECT a.*,
-            
-              (SELECT selling FROM mst_harga_perusahaan dd 
-               WHERE (rtrim(dd.kode_brg)=trim(a.kode_brg) AND dd.fgid=$fgid AND dd.hcid=".$hcid.")  
-                AND dd.periode_start <= '".$periode_date."' AND selling > 0 AND is_active = 't'
-               ORDER BY dd.periode_start DESC
-               LIMIT 1) AS harga_std
-               
-              $add_harga_kelas $addsql
-          FROM
-          (
-             SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis 
-            FROM gl_transdetail a
-                JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
-                JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
-                ---JOIN mst_golongan d ON (c.kode_golbrg=d.kode_golongan)
-                ---JOIN mst_kel_brg e ON (c.kel_brg=e.kel_brg AND e.coa_inv=a.coaid)
-            WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
-                AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
-                $filter
-                AND a.kode_gk=$dept AND DATE(a.reff_date) > '$tanggal'
-                AND DATE(a.trans_date) <= '$tanggal' AND c.is_logistik='f'
-                AND c.is_aktif='t'
-            GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
-            {$having}
-            ORDER BY a.kode_brg,c.nama_brg
-          ) a";
-      //**/
-      #echo "<pre>".$sql."</pre>";
-            
-			// untuk qubquery tarif, di looping di while aja, supoaya query utamanya bisa dilimit pakai paging
-			// tetep pakai subquery karena konsep periode tarif adalah limit 1 desc
+      if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
 			$sql = "SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis , c.komposisi
               FROM gl_transdetail a
@@ -9516,7 +9468,8 @@ class resep_pasien extends transaksi_farmasi
               WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
                   AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
                   $filter
-                  AND a.kode_gk=$dept AND DATE(a.reff_date) > '$tanggal'
+		  AND a.kode_gk=$dept 
+		  AND DATE(a.reff_date) > '$tanggal'
                   AND DATE(a.trans_date) <= '$tanggal' AND c.is_logistik='f'
                   AND c.is_aktif='t'
               GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis, c.komposisi
@@ -9600,16 +9553,6 @@ class resep_pasien extends transaksi_farmasi
                 else $list_satuan = $rs->fields['kode_satuan'];
              
         $satuan = explode(' ',$list_satuan);
-
-        // Saya komen ya, because RSDH ga ngambil ke hna di mst_barang :D by Rahmat
-        /*
-        // kalau pegawai harga ambil dari hna + ppn (kalau di DB fieldnya : HNA)
-                if ($_SESSION['sessEmployee'][0]['norm'] < 0 && $_SESSION['sessEmployee'][0]['asal_pasien'] == 'OTC') {
-                    $harga = $base->dbgetone("SELECT hna FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."'");
-                    $harga = round($harga, 0);
-                    $harga_prsh = $harga;
-                }
-                */
 
         $sat = array();
         for($i=0;$i<count($satuan);$i++)
@@ -15856,6 +15799,8 @@ class resep_pasien extends transaksi_farmasi
     $tpl->defineDynamicBlock($dynamic_block);
     $kode_trans = $this->get_var('kode_trans');
 
+    $cek_otc = $base->dbgetone("SELECT asal_pasien FROM transaksi WHERE kode_trans = $kode_trans");
+    //echo $cek_otc;
     $tpl->assign(array(
       'TITLE'         => $from == 'copy' ? $base->getLang('Copy Resep'): $base->getLang('Penjualan Resep'),
       'Nama Pasien'   => $base->getLang('Nama Pasien'),
@@ -15872,6 +15817,7 @@ class resep_pasien extends transaksi_farmasi
       'Cara'        => $from == 'copy' ? 'Aturan Pakai' : 'Cara Pakai',
       'VTTD'      => $from == 'copy' ? 'PCC' : '&nbsp;',
       'VDISP_COPY'    => $from == 'copy' ? '' : 'none',
+      'VDISP_SA' => $cek_otc == 'OTC' ? '' : 'none',
     ));
 
     $this->info_rs($base, $tpl);
@@ -15923,6 +15869,7 @@ class resep_pasien extends transaksi_farmasi
 							, z.banyak AS qty_jual
 							, b.waktu_minum, b.waktu_minum_tambahan, b.peringatan
 							, (CASE WHEN z.kode_brg = b.kode_brg THEN NULL ELSE z.kode_brg END) AS kode_brg_ganti
+              , d.single_antrian
             FROM transaksi_daily a
       --LEFT JOIN emp x ON x.pid = a.kode_dr
             INNER JOIN transaksi_daily_d b ON b.kode_trans = a.kode_trans
@@ -15985,7 +15932,7 @@ class resep_pasien extends transaksi_farmasi
 							AND aa.kode_brg = b.kode_brg AND cc.kode_trans_daily = a.kode_trans_daily
 						GROUP BY aa.kode_brg,bb.banyak, bb.status_obat) det) AS det
    , (SELECT aa.judul FROM mst_jenis_resep aa, transaksi_daily ab WHERE aa.mjrid = ab.jns_resep AND ab.kode_trans = a.kode_trans_daily) AS jenis_resep
-						, b.peringatan, v.banyak AS qty_eresep
+						, b.peringatan, v.banyak AS qty_eresep, d.single_antrian
         FROM transaksi a
        -- LEFT JOIN emp x ON x.pid = a.kode_dr
         INNER JOIN transaksi_d b ON b.kode_trans = a.kode_trans
@@ -16114,6 +16061,10 @@ class resep_pasien extends transaksi_farmasi
 				$rs_icd->moveNext();
 			}
 		}
+
+    $qr_data = $rs->fields['single_antrian'];
+    $qr_src = $base->kcfg['url'] . '/qrcode.php?data=' . urlencode($qr_data);
+
 		$cek_obat_kronis = $base->dbGetOne("SELECT COUNT(kode_trans) FROM transaksi_d WHERE status_obat = 1 AND kode_trans = ".$this->get_var('kode_trans'));
     $tpl->assign(array(
 			'VICD'								 => $vicd,
@@ -16147,6 +16098,8 @@ class resep_pasien extends transaksi_farmasi
 			'VAPOTEKER' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_apoteker_copy_resep'"),
 			'VSIPA' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'sipa_apoteker_copy_resep'"),
 			'CHECKED_23' => $rs->fields['status_obat'] == 1 ? 't' : 'f',
+      'VQR_DATA' => $qr_data,
+      'VQR_SRC'  => $qr_src,
     ));
 
     $total = $total_jamin = $total_tunai = 0;
@@ -17125,11 +17078,34 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_searchObatPengganti($base)
   {
-    $kode_brg = $this->get_var('q');
+	  //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	  $kode_brg = $this->get_var('q');
     $kode_gk  = $this->get_var('kode_gk');
+    $regpid = $this->get_var('regpid');
+
+    $ifirm = $this->get_firm_id_by_reg($base, $regpid);
+
+    $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+    $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
 
     if ( !$kode_brg ) die('kode barang kosong!');
-    if ( !$kode_gk ) die('kode gudang kosong!');
+    if ( !$kode_gk ) die('kode gudang kosong!'); 
+
+    if ($ifirm) {
+	 $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+	 
+	 if (in_array($ifirm, explode(',', $ifirm_obat_bpjs))) {
+              $jenisPasien = " AND c.p_bpjs IS TRUE";
+	 } 
+	 /*else {
+              $jenisPasien = " AND c.p_umum IS TRUE";
+	 }*/
+    } /*else {
+        $jenisPasien = " AND c.p_umum IS TRUE";
+	 }*/
+
+    $addCond .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
 
     $sql = "SELECT a.kode_brg, a.kode_brg || '-' || c.nama_brg as nama_brg
             FROM inventory_daily a
@@ -17137,13 +17113,15 @@ class resep_pasien extends transaksi_farmasi
               JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
             WHERE 1 = 1
               AND (
-								UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
-								OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
-								OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
-							)
-              AND a.kode_gk = $kode_gk AND DATE(a.reff_date) > DATE('NOW()')
+		UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
+		OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
+		OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
+	     )
+	      AND a.kode_gk = $kode_gk 
+	      AND DATE(a.reff_date) > DATE('NOW()')
               AND DATE(a.trans_date) <= DATE('NOW()') AND c.is_logistik = 'f'
               AND c.is_aktif = 't'
+              $addCond
             GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
             HAVING SUM(a.vol * b.isikecil) <> 0
             ORDER BY c.nama_brg";
@@ -19183,13 +19161,25 @@ class resep_pasien extends transaksi_farmasi
     $data_3_4 = $this->get_var('3_4', '', 'txt');
     $data_3_5 = $this->get_var('3_5', '', 'txt');
 
-    $sql_header = "SELECT a.pid, b.did, b.name_formal, c.kode_dr AS pid_dokter, get_name(c.kode_dr) AS nama_dokter, c.tgl_resep, c.no_resep, c.nama_pasien, d.kode_trans_farmasi
+    $check_kode_trans_farmasi = $base->dbgetone("SELECT kode_trans FROM transaksi WHERE kode_trans = $kode_trans AND noreg = $regpid");
+
+    if($check_kode_trans_farmasi == ''){
+        $sql_header = "SELECT a.pid, b.did, b.name_formal, c.kode_dr AS pid_dokter, get_name(c.kode_dr) AS nama_dokter, c.tgl_resep, c.no_resep, c.nama_pasien, d.kode_trans_farmasi
+                    FROM regpatient a
+                    LEFT JOIN department b ON b.did = a.current_dept_nr
+                    LEFT JOIN transaksi_daily c ON c.noreg = a.regpid
+                    LEFT JOIN transaksi_tanggapan_kuisioner d ON d.kode_trans_farmasi = c.kode_trans
+                    WHERE regpid = ".$regpid;
+    }else{
+        $sql_header = "SELECT a.pid, b.did, b.name_formal, c.kode_dr AS pid_dokter, get_name(c.kode_dr) AS nama_dokter, c.tgl_resep, c.no_resep, c.nama_pasien, d.kode_trans_farmasi
                     FROM regpatient a
                     LEFT JOIN department b ON b.did = a.current_dept_nr
                     LEFT JOIN transaksi c ON c.noreg = a.regpid
                     LEFT JOIN transaksi_tanggapan_kuisioner d ON d.kode_trans_farmasi = c.kode_trans
                     WHERE regpid = ".$regpid;
-    $rs_header = $base->dbQuery($sql_header);
+    }
+
+    $rs_header = $base->dbQuery($sql_header); 
 
     $base->db->BeginTrans();
 
@@ -19248,6 +19238,94 @@ class resep_pasien extends transaksi_farmasi
       die('<script language="javascript">window.alert(\'Data Gagal Disimpan !\');window.location.replace(\'?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid='.$pid.'&regpid='.$regpid.'&kode_trans='.$kode_trans.'&'.MYSID.'\');</script>');
     }
   }
+  
+  function sub_print_single_antrian ($base) /*{{{*/
+                {
+                        $regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+
+                        $sql = "SELECT (CASE WHEN a.current_dept_nr IN (15,16) THEN a.no_antrian_pendaftaran ELSE a.single_antrian END) as single_antrian, a.pid, format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+                                        COALESCE(b.title, a.title_bebas) AS title_pasien,
+                                        COALESCE(b.name_real, a.nama_bebas) AS nama_pasien, c.name_formal,
+                                        get_name(a.doctor_id) AS nama_dokter, get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'YYYY-MM-DD') AS reg_date,
+                                        COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
+                                        (CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
+                                FROM regpatient a
+                                LEFT JOIN person b ON a.pid = b.pid
+                                INNER JOIN department c ON a.current_dept_nr = c.did
+                                LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
+                                LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
+                                WHERE a.regpid = ?";
+                        $rs = $base->db->Execute($sql, array($regpid));
+
+                        ob_start();
+                        require('code128.php');
+                //      $pdf=new PDF_Code128('P', 'mm', array(148, 210));
+                        $pdf = new PDF_Code128('L', 'mm', 'A5');
+                        $pdf->AddPage();
+                        $pdf->SetLeftMargin(0);
+                        $pdf->SetTopMargin(0);
+                //      $pdf->SetMargins(10, 10);
+                        $pdf->SetAutoPageBreak(false);
+
+                        $pdf->AddFont('TwCenMT','','TwCenMT.php');
+                        $pdf->AddFont('TwCenMT','B','TwCenMTBold.php');
+                        $pdf->AddFont('TwCenMT','I','TwCenMTItalic.php');
+
+                        $space = 5;
+                        $print_width = 210;
+                        $print_height = 148;
+                        $font_family = 'TwCenMT';
+                        $font_size = 15;
+			$pdf->SetFont($font_family, '', $font_size);
+                        $pdf->SetXY(0, $space + 4);
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['asal_booking'], '', 1, 'C');
+
+                        $pdf->ln($space + 10);
+                        $pdf->SetFont($font_family, '', $font_size + 40);
+                        $pdf->Cell($print_width, 0, $rs->fields['single_antrian'], '', 1, 'C');
+
+                        $pdf->ln($space);
+			$qr_size = 70;
+			
+                        $pdf->Image(
+                                "{$base->kcfg['url']}/qrcode.php?data={$rs->fields['single_antrian']}",
+                                $pdf->GetX() + (($print_width - $qr_size) / 2),
+                                $pdf->GetY() + 2,
+                                $qr_size,
+                                $qr_size,
+                                "png"
+                        );
+
+                        $pdf->ln($space + $qr_size);
+                        $pdf->SetFont($font_family, '', $font_size);
+                        $pdf->Cell($print_width, 0, $rs->fields['norm'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['nama_pasien'].', '.$rs->fields['title_pasien'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['no_reg'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['name_formal'], '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, $rs->fields['nama_dokter'], '', 1, 'C');
+
+                        $tz = date_default_timezone_get() == 'Asia/Jakarta' ? 'WIB' : 'WITA';
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, date('d F Y H:i ', strtotime($rs->fields['reg_date'].' '.$rs->fields['time_txt'])).$tz, '', 1, 'C');
+
+                        $pdf->ln($space);
+                        $pdf->Cell($print_width, 0, 'Silahkan Menunggu Panggilan', '', 1, 'C');
+
+                        $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+                        $filename = 'tmp/tracer_pdf/'.$file;
+
+                        $ok = $pdf->Output($file, 'I');
+                } /*}}}*/
 
 }
 ?>

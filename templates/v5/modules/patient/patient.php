@@ -1108,6 +1108,18 @@
       $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
       $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
 
+      $rs_type_con_lab = $base->dbquery("SELECT * FROM (VALUES ('text', 'text'), ('snomed-ct', 'snomed-ct'), ('loinc', 'loinc'), ('hl7', 'hl7')) AS type_con_lab (display, id)");
+			$cb_type_con_lab = $rs_type_con_lab->getMenu2('type_con_lab',(false),false,false,0, ' id="type_con_lab" class="textbox" style="width: 100%;" ');
+
+      $rs_conclusion_lab = $base->dbquery("SELECT display, code FROM snomedct_conclusion");
+			$cb_snomedct_conclusion_lab = $rs_conclusion_lab->getMenu2('finish_note_lab[snomed-ct]',(false),true,false,0, ' id="finish_note_lab_snomed-ct" class="textbox" style="width: 100%;" ');
+
+			$rs_loinc_answer_lab = $base->dbquery("SELECT DISTINCT displaytext, answerstringid FROM loinc_answer WHERE answerstringid IS NOT NULL ORDER BY displaytext");
+			$cb_loinc_answer_lab = $rs_loinc_answer_lab->getMenu2('finish_note_lab[loinc]',(false),true,false,0, ' id="finish_note_lab_loinc" class="textbox" style="width: 100%;" ');
+
+			$rs_hl7_lab = $base->dbquery("SELECT * FROM (VALUES ('Normal', 'N'), ('Abnormal', 'A')) AS hl7 (display, id)");
+			$cb_hl7_lab = $rs_hl7_lab->getMenu2('finish_note_lab[hl7]',(false),true,false,0, ' id="finish_note_lab_hl7" class="textbox" style="width: 100%;" ');
+
       $tpl->assign(array(
         'tol_start_hour'                  => $hour_start, # myTask : multi konsul dokter
         'tol_start_min'                   => $minute_start, # myTask : multi konsul dokter
@@ -1187,7 +1199,10 @@
         'cbreact' => $cbreact,
         'cbclinical' => $cbclinical,
         'cbverif' => $cbverif,
-
+        'CB_TYPE_CON_LAB' => $cb_type_con_lab,
+        'CB_SNOMEDCT_CON_LAB' => $cb_snomedct_conclusion_lab,
+        'CB_LOINC_ANS_LAB' => $cb_loinc_answer_lab,
+        'CB_HL7_LAB' => $cb_hl7_lab,
         'SID'                             => MYSID
       ));
 

@@ -8,7 +8,8 @@ loadClass('dateparse');
 class farmasi_purchasing extends modules
 {
   var $tpl = '';
-  var $lock_table = 'LOCK table spb_gudang_kecil';
+  //var $lock_table = 'LOCK table spb_gudang_kecil';
+  //$sql_lock ="SELECT * FROM global_setup a WHERE a.setup_group='lock' AND a.setup_name='approval_pr' FOR UPDATE";
   var $sql_lock ="SELECT * FROM global_setup a WHERE a.setup_group='lock' AND a.setup_name='approval_pr' FOR UPDATE";
   var $sql_lock_po ="SELECT kode_spbgb FROM spb_gudang_besar a WHERE ";
   function farmasi_purchasing(&$base,$submenu="")/*{{{*/
@@ -2517,8 +2518,9 @@ class farmasi_purchasing extends modules
           $base->kcfg['soft_error'] = true;
           
           $base->db->beginTrans();
-          $base->db->query($this->lock_table);
-          
+          //$base->db->query($this->lock_table);
+          $base->dbQuery($this->sql_lock);
+
           $ok = $base->dbquery($sql);
           $zz =1;  
           foreach($kode_brg as $id=>$value)
@@ -3629,6 +3631,7 @@ class farmasi_purchasing extends modules
   # PO START
   function sub_list_po($base)/*{{{*/
   {
+    if($this->S['userdata']->pid==1)$base->db->debug=true;
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
@@ -3754,7 +3757,8 @@ class farmasi_purchasing extends modules
     'VIS_INPATIENT' => $is_inpatient,
     'VIS_ASET' => $is_aset,
     'IS_BRIDGING_PPGOS' => $isBridgingPPGOS,
-    'checked_closed'  => ($is_close === 't') ? 'checked' : ''
+    'checked_closed'  => ($is_close === 't') ? 'checked' : '',
+    'VUSERID_ESIGN' => $this->S['userdata']->pid,
     ));
     
     $addsql = ($is_lab=='t')?" AND a.is_lab='t'":" AND a.is_lab<>'t' ";
@@ -3898,23 +3902,35 @@ class farmasi_purchasing extends modules
 
 		$sql = "select *
 				from (
-					SELECT DISTINCT(a.po_id),
+					SELECT a.po_id,
 						TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date, TO_CHAR(a.request_ddate,'dd-mm-YYYY') AS tgl_kirim,
 						e.otoritas_d AS room, d.nama_supp AS pbf, a.keterangan as desc,
 						a.petugas_peminta as user, a.kode_spbgb AS kode, a.project_code AS kode_rev
 						, a.approve_name, a.approve_name_t2, a.approve_name_t3
 						, a.approve_time, a.approve_time_t2, a.approve_time_t3
 						, a.reject_name, a.reject_time
-						, a.is_approve, a.reject_at, a.kode_supp, $max_level $addColumn
+						, a.is_approve, a.reject_at, a.kode_supp
+            , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+			      , (CASE
+			            WHEN bool_and(ay.signer_status = 1) THEN 2
+			            WHEN bool_or(ay.signer_status = 1) THEN 1
+			            WHEN ax.edid IS NOT NULL THEN 0
+			            ELSE -1
+			          END) AS esign_status
+            , a.modify_id
+            , $max_level $addColumn
 					FROM spb_gudang_besar a
 						INNER JOIN spb_gudang_besar_d b ON (b.po_id=a.po_id)
 						INNER JOIN mst_barang c ON (c.kode_brg=b.kode_brg)
 						INNER JOIN mst_golongan f ON (f.kode_golongan=c.kode_golbrg AND $addJOIN)
 						LEFT JOIN mst_otoritas_d e ON a.kode_gk=e.kode_otoritas_d
 						LEFT JOIN mst_supplier d ON (a.kode_supp=d.kode_supp)
+            LEFT JOIN esign_document ax ON a.po_id = ax.reff_id AND ax.source = 'purchasing'
+       			LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+       			LEFT JOIN person az ON ay.pid = az.pid
           WHERE 1=1 
 						$addsql
-					GROUP BY a.po_id, e.otoritas_d, d.nama_supp, a.kode_supp
+					GROUP BY a.po_id, e.otoritas_d, d.nama_supp, a.kode_supp, ax.edid
 				) aa
 				order by DATE(aa.date) DESC, aa.kode DESC";
     
@@ -3965,6 +3981,10 @@ class farmasi_purchasing extends modules
 	$kode ='';
 	$real_no = $no;
   $listSupplierBridging = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_supplier_code'");
+
+  loadClass('modules.e_sign');
+  $e_s = new e_sign($base, '_dummy');
+
 	while(!$rs->EOF)
 	{
 	  /*  
@@ -4062,7 +4082,12 @@ class farmasi_purchasing extends modules
 			'vapproval' => $approval_txt,
       'BRIDGING' => $bridging,
       'PO_ID' => $rs->fields['po_id'],
-      'CHECKLIST_PPGOS' => $checklist_ppgos
+      'CHECKLIST_PPGOS' => $checklist_ppgos,
+      'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+      'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
+      'VUSERPO' => $rs->fields['modify_id'],
+      'DISP_ESIGN' => empty($rs->fields['is_approve']) ? 'none' : (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false ? '' : 'none'),
+      'VREGPID' => 0,
 		  ));  
 	  }
 	  else
@@ -6208,84 +6233,68 @@ class farmasi_purchasing extends modules
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();
 
-      $sqlGetPo = "
-SELECT 
-    SPLIT_PART(MAX(h.kode), '/', 3) AS kode_part3,
-    h.po_id,
-    MAX(h.date) AS date,
-    MAX(h.kode) AS kode,
-    CASE 
-      WHEN MAX(h.nama_supp) ILIKE '%KSY%' THEN 'Ada KSY'
-      ELSE 'Tidak Ada KSY'
-    END AS ksy_status,
-    MAX(h.approve_name) AS approve_name,
-    MAX(h.approve_name_t2) AS approve_name_t2,
-    MAX(h.approve_name_t3) AS approve_name_t3,
-    MAX(h.approve_time) AS approve_time,
-    MAX(h.approve_time_t2) AS approve_time_t2,
-    MAX(h.approve_time_t3) AS approve_time_t3,
-    MAX(h.reject_name) AS reject_name,
-    MAX(h.reject_time) AS reject_time,
-    MAX(h.is_approve) AS is_approve,
-    MAX(h.reject_at) AS reject_at,
-    COUNT(d.kode_brg) AS total_detail,
-    COUNT(*) FILTER (WHERE d.jumlah_terima IS NOT NULL) AS total_jumlah_terima,
-    COUNT(*) FILTER (WHERE d.jumlah_terima IS NULL) AS total_null_jumlah_terima,
-    CASE 
-        WHEN MAX(h.approve_time_t3) <= CURRENT_DATE - INTERVAL '7 days' 
-            THEN 'Lewat 7 hari'
-        ELSE 'Belum 7 hari'
+      $sqlGetPo = "WITH detail AS (
+  SELECT
+      b.po_id,
+      b.kode_brg
+  FROM spb_gudang_besar_d b
+  JOIN mst_barang c ON c.kode_brg = b.kode_brg
+  JOIN mst_golongan f ON f.kode_golongan = c.kode_golbrg
+  WHERE (f.is_log = 'f' OR f.is_log IS NULL)
+),
+rcv AS (
+  SELECT
+      other_reff_code AS kode_spbgb,
+      kode_brg,
+      SUM(vol) AS jumlah_terima
+  FROM gl_transdetail
+  WHERE gttid = 5
+    AND vol > 0
+    AND gttid_sub_type <> 'bonus'
+  GROUP BY other_reff_code, kode_brg
+)
+SELECT
+    SPLIT_PART(a.kode_spbgb, '/', 3) AS kode_part3,
+    a.po_id,
+    TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date,
+    a.kode_spbgb AS kode,
+    CASE WHEN ms.nama_supp ILIKE '%KSY%' THEN 'Ada KSY' ELSE 'Tidak Ada KSY' END AS ksy_status,
+    a.approve_name, a.approve_name_t2, a.approve_name_t3,
+    a.approve_time, a.approve_time_t2, a.approve_time_t3,
+    a.reject_name, a.reject_time,
+    a.is_approve, a.reject_at,
+    COUNT(*) AS total_detail,
+    COUNT(*) FILTER (WHERE r.jumlah_terima IS NOT NULL) AS total_jumlah_terima,
+    COUNT(*) FILTER (WHERE r.jumlah_terima IS NULL) AS total_null_jumlah_terima,
+    CASE
+      WHEN a.approve_time_t3 <= CURRENT_DATE - INTERVAL '7 days' THEN 'Lewat 7 hari'
+      ELSE 'Belum 7 hari'
     END AS status,
-    MAX(h.nama_supp) AS nama_supp
-FROM (
-    -- SUBQUERY HEADER
-    SELECT DISTINCT a.po_id,
-        TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date,
-        a.kode_spbgb AS kode,
-        a.approve_name, a.approve_name_t2, a.approve_name_t3,
-        a.approve_time, a.approve_time_t2, a.approve_time_t3,
-        a.reject_name, a.reject_time,
-        a.is_approve, a.reject_at,
-        ms.nama_supp
-    FROM spb_gudang_besar a
-    INNER JOIN spb_gudang_besar_d b ON b.po_id=a.po_id
-    INNER JOIN mst_barang c ON c.kode_brg=b.kode_brg
-    INNER JOIN mst_golongan f ON f.kode_golongan=c.kode_golbrg 
-    INNER JOIN mst_supplier ms ON a.kode_supp = ms.kode_supp
-        AND (f.is_log='f' OR f.is_log IS NULL)
-    WHERE a.is_closed='f'
-      AND a.is_lab<>'t'
-) h
-LEFT JOIN (
-    -- SUBQUERY DETAIL + JUMLAH TERIMA
-    SELECT 
-        aa.po_id,
-        aa.kode_brg,
-        bb.jumlah_terima
-    FROM (
-        SELECT a.kode_spbgb, a.po_id, b.kode_brg
-        FROM spb_gudang_besar a
-        INNER JOIN spb_gudang_besar_d b ON b.po_id=a.po_id
-    ) aa
-    LEFT JOIN (
-        SELECT other_reff_code, kode_brg, SUM(vol) AS jumlah_terima
-        FROM gl_transdetail
-        WHERE gttid=5
-          AND vol>0
-          AND gttid_sub_type<>'bonus'
-        GROUP BY other_reff_code, kode_brg
-    ) bb ON bb.other_reff_code = aa.kode_spbgb  
-            AND aa.kode_brg = bb.kode_brg
-) d ON d.po_id = h.po_id
-GROUP BY h.po_id
-HAVING MAX(h.approve_name_t3) IS NOT NULL
-  AND MAX(h.approve_time_t3) IS NOT NULL
-  AND COUNT(*) FILTER (WHERE d.jumlah_terima IS NULL) > 0
-  AND SPLIT_PART(MAX(h.kode), '/', 3) <> 'XPO'
-  AND MAX(h.nama_supp) NOT ILIKE '%KSY%' 
-  AND MAX(h.approve_time_t3) <= CURRENT_DATE - INTERVAL '7 days'
-ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
-      ";
+    ms.nama_supp
+FROM spb_gudang_besar a
+JOIN mst_supplier ms
+  ON ms.kode_supp = a.kode_supp
+JOIN detail d
+  ON d.po_id = a.po_id
+LEFT JOIN rcv r
+  ON r.kode_spbgb = a.kode_spbgb
+ AND r.kode_brg   = d.kode_brg
+WHERE a.is_closed = 'f'
+  AND a.is_lab <> 't'
+  AND a.approve_name_t3 IS NOT NULL
+  AND a.approve_time_t3 IS NOT NULL
+  AND a.approve_time_t3 <= CURRENT_DATE - INTERVAL '7 days'
+  AND SPLIT_PART(a.kode_spbgb, '/', 3) <> 'XPO'
+  AND ms.nama_supp NOT ILIKE '%KSY%'
+GROUP BY
+    a.po_id, a.tgl_spbgb, a.kode_spbgb,
+    a.approve_name, a.approve_name_t2, a.approve_name_t3,
+    a.approve_time, a.approve_time_t2, a.approve_time_t3,
+    a.reject_name, a.reject_time,
+    a.is_approve, a.reject_at,
+    ms.nama_supp
+HAVING COUNT(*) FILTER (WHERE r.jumlah_terima IS NULL) > 0
+ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 
       $rs = $base->dbQuery($sqlGetPo);
 
@@ -7175,6 +7184,8 @@ ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
       $is_log     = $this->get_var('is_log'); 
       $jenis_print     = $this->get_var('jenis_print', 'def'); 
       $gabung     = $this->get_var('gabung', 'f'); 
+      $from = $this->get_var('from', '', 'txt');
+      $po_id = $this->get_var('po_id', '','txt');
 	  //if($_SESSION['userdata']->pid=='1')$base->db->debug=true;
       $tpl->assign(array(
 			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none !important' : '',
@@ -7237,6 +7248,12 @@ ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
       // elseif ($jenis_print == 'oot')
       //   $addSQL .= " AND c.kode_benbrg = 'M003'";
 
+      if($from == "esign") {
+        $addWHERE = "WHERE a.po_id = {$po_id}";
+      } else {
+        $addWHERE = "WHERE b.kode_spbgb='{$kode_spbgb}'";
+      }
+
       if($this->get_var('act')=='actrev')
       {
         //sfii : tambah c.kode_pabrik ,
@@ -7247,6 +7264,7 @@ ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
                   , a.tipe_barang AS tipenya, d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
 									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
 									, b.approve_name AS sign_name
+                  , b.po_id
                 FROM spb_gudang_besar_d_backup a
                    INNER JOIN spb_gudang_besar_backup b ON (b.po_id=a.po_id AND b.revno={$revno})
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7269,6 +7287,7 @@ ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
                   , a.tipe_barang AS tipenya,  d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
 									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
 									, b.approve_name AS sign_name
+                  , b.po_id
                 FROM spb_gudang_besar_d a
                    INNER JOIN spb_gudang_besar b ON (b.po_id=a.po_id)
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7278,7 +7297,7 @@ ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
                    INNER JOIN barang_satuan g ON g.kode_brg = a.kode_brg AND g.kode_satuan = a.kode_satuan
                    INNER JOIN mst_kel_brg h ON h.kel_brg = c.kel_brg
                    LEFT JOIN mst_otoritas_d i ON i.kode_otoritas_d = (CASE WHEN b.is_inpatient IS TRUE THEN 1 ELSE 93 END)--b.kode_gk
-                WHERE b.kode_spbgb='{$kode_spbgb}' $addSQL
+                 $addWHERE $addSQL
                 ORDER BY c.nama_brg";
       }
 
@@ -7366,6 +7385,7 @@ ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
                 'app_date' => $d->dbtstamp2hari($rs->fields['sign_time']) .', '. date('d M Y', strtotime($rs->fields['sign_time'])),
                 'app_time' => date('H:i:s ', strtotime($rs->fields['sign_time'])) . 'WIB',
 								'app_name' => $rs->fields['sign_name'],
+                'VPOD_ID' => $rs->fields['po_id'],
       ));
       
       $no = 1;

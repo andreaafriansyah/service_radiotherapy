@@ -3,36 +3,36 @@
 <script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <link rel="stylesheet" href="assets/jquery_select2/select2.css">
 <style type="text/css">
-	.select2-container {
-		width: 100% !important;
-	}
-	form fieldset div span.select2, form fieldset div span.select2 span {
-		padding: 0px 0;
-		margin:0px 0;
-	}
+        .select2-container {
+                width: 100% !important;
+        }
+        form fieldset div span.select2, form fieldset div span.select2 span {
+                padding: 0px 0;
+                margin:0px 0;
+        }
 
-	.select2-results__option:not([id]) {
-		min-height: 12.8px;
-	}
-	.select2-container--default .select2-selection--single {
-		padding-left: 5px !important;
-	}
-	.select2-results {
-		font-size: 80%;
-	}
+        .select2-results__option:not([id]) {
+                min-height: 12.8px;
+        }
+        .select2-container--default .select2-selection--single {
+                padding-left: 5px !important;
+        }
+        .select2-results {
+                font-size: 80%;
+        }
 </style>
 <script type="text/javascript">
-	$(document).ready(function () {
-		$('#doctor_id').select2({
-			dropdownPosition: 'below',
-		});
-	});
+        $(document).ready(function () {
+                $('#doctor_id').select2({
+                        dropdownPosition: 'below',
+                });
+        });
 </script>
 
 <style>
-	fieldset {
-		height: 54px;
-	}
+        fieldset {
+                height: 54px;
+        }
 </style>
 
 <div class="general-container">
@@ -85,14 +85,14 @@
                     </div>
                 </fieldset>
 
-                <!--
+
                 <fieldset class="fth">
                     <div>
                         <label class="float-fix">{{Status Ditebus}}</label>
                         {cbstatusditebus}
                     </div>
                 </fieldset>
-                -->
+
 
                 <fieldset class="fth">
                     <div>
@@ -122,20 +122,32 @@
     <table width="100%" class="typ2 strp">
         <thead>
             <tr>
-                <th width="3%">{{No}}</th>
-                <th width="7%">{{No. Reg.}}</th>
-                <th width="7%">{{No Resep}}</th>
-                <th width="7%">{{Tgl. Order Resep}}</th>
-                <th width="7%">{{Tgl. Resep}}</th>
-                <th width="7%">{{Cara Bayar}}</th>
-                <th width="7%">{{Depo Farmasi}}</th>
-                <th>{{Nama Pasien}}</th>
-                <th width="25%">{{Dokter}}</th>
-                <th width="5%">{{Informasi Obat}}</th>
+                                                <th rowspan="2" width="3%">{{No}}</th>
+                <th rowspan="2" width="7%">{{No. Reg.}}</th>
+                <th rowspan="2" width="7%">{{No Resep}}</th>
+                <th rowspan="2" width="7%">{{Tgl. Order Resep}}</th>
+                <th rowspan="2" width="7%">{{Tgl. Resep}}</th>
+                <th rowspan="2" width="7%">{{Cara Bayar}}</th>
+                <th rowspan="2" width="7%">{{Depo Farmasi}}</th>
+                <th rowspan="2">{{Nama Pasien}}</th>
+                <th rowspan="2" width="25%">{{Dokter}}</th>
+                <th colspan="9">{{Informasi Obat}}</th>
+             </tr>
+                                                <tr>
+                <th>{{Obat}}</th>
+                <th>R/</th>
+                <th>{{Ditebus}}</th>
+                <th>{{Selisih}}</th>
+                <th>{{Status}}</th>
+                <th>{{Obat Pengganti}}</th>
+                <th>{{Notes}}</th>
+                <th>{{Harga Resep}}</th>
+                <th>{{Harga Selisih}}</th>
             </tr>
         </thead>
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: list -->
+                                                <!-- BEGIN DYNAMIC BLOCK: list_detail -->
             <tr {VBG}>
                 <td align="center">{no}</td>
                 <td align="center">{no_reg}</td>
@@ -144,41 +156,19 @@
                 <td align="center">{tanggal}</td>
                 <td align="center">{cara_bayar}</td>
                 <td>{depo_farmasi}</td>
-                <td>{name_real} ({norm})</td>
+                <td>{name_real} {norm}</td>
                 <td>{docname}</td>
-                <td>
-                    <table width="100%" class="typ2 strp">
-                        <thead>
-                            <tr>
-                                <th>{{Obat}}</th>
-                                <th>R/</th>
-                                <th>{{Ditebus}}</th>
-                                <th>{{Selisih}}</th>
-                                <th>{{Status}}</th>
-                                <th>{{Obat Pengganti}}</th>
-                                <th>{{Notes}}</th>
-                                <th>{{Harga Resep}}</th>
-                                <th>{{Harga Selisih}}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- BEGIN DYNAMIC BLOCK: list_detail -->
-                            <tr class="{statuscolor}">
-                                <td>{nama_brg}</td>
-                                <td align="center">{jml_obat_elektronik}</td>
-                                <td align="center">{ditebus}</td>
-                                <td align="center">{selisih}</td>
-                                <td align="center">{status}</td>
-                                <td>{obat_diganti}</td>
-                                <td>{notes}</td>
-                                <td>{vharga}</td>
-                                <td>{vselisih}</td>
-                            </tr>
-                            <!-- END DYNAMIC BLOCK: list_detail -->
-                        </tbody>
-                    </table>
-                </td>
-            </tr>
+                                                                <td class="{statuscolor}">{nama_brg}</td>
+                <td class="{statuscolor}" align="center">{jml_obat_elektronik}</td>
+                <td  class="{statuscolor}"  align="center">{ditebus}</td>
+                <td  class="{statuscolor}" align="center">{selisih}</td>
+                <td  class="{statuscolor}" align="center">{status}</td>
+                <td  class="{statuscolor}" >{obat_diganti}</td>
+                <td  class="{statuscolor}">{notes}</td>
+                <td class="{statuscolor}">{vharga}</td>
+                <td class="{statuscolor}">{vselisih}</td>
+                 </tr>
+                                                <!-- END DYNAMIC BLOCK: list_detail -->
             <!-- END DYNAMIC BLOCK: list -->
         </tbody>
         <tfoot>

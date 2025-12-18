@@ -104,6 +104,31 @@
 								<label class="textarea">
 									<textarea name="lab_catatan_klinik" id="lab_catatan_klinik"></textarea>
 								</label>
+								
+								<div class="row">
+									<div class="col col-3 hide">
+										<label class="font-xs txt-color-redLight required"><strong>{{Conclucion Type *}}</strong></label>
+										<label class="select">
+											{CB_TYPE_CON_LAB}
+										</label>
+									</div>
+
+									<div class="col col-9 hide" style="width: 100%;">
+										<label class="font-xs txt-color-redLight"><strong>{{Conclucion (Satuseshat) *}}</strong></label>
+										<label id="div_finish_note_lab_text" class="textarea">
+											<textarea id="finish_note_lab_text" name="finish_note_lab[text]"></textarea>
+										</label>
+										<label id="div_finish_note_lab_snomed-ct" class="select">
+											{CB_SNOMEDCT_CON_LAB}
+										</label>
+										<label id="div_finish_note_lab_loinc" class="select">
+											{CB_LOINC_ANS_LAB}
+										</label>
+										<label id="div_finish_note_lab_hl7" class="select">
+											{CB_HL7_LAB}
+										</label>
+									</div>
+								</div>
 
 								<label class="select" style="display:">
 									<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_lab&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
@@ -1775,8 +1800,16 @@
 			}
 		});
 		
-	}); 
+		$('#type_con_lab').trigger('change')
+	});
 
+	$(document).off('change', '#type_con_lab').on('change', '#type_con_lab', (e) => {
+		e.preventDefault
+
+		const type = e.currentTarget.value
+		$("[id^='div_finish_note_lab']").hide()
+		$(`#div_finish_note_lab_${type}`).show()
+	})
 	/* perj_lab */
 	$(document).off('click', '#cek_perj_lab').on('click', '#cek_perj_lab', function(){
 		if ( this.checked ) {

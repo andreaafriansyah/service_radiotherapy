@@ -287,7 +287,7 @@ function  sub_laboratorium_list_order_search_result_yahya($base)/*{{{*/
 /** Search  Result Laboratorium order list **/
 function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 {
- if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+ //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$tpl = $base->_get_tpl('laboratory_list_order_search_result.html');
 	$d = new DateParse ;
@@ -2566,6 +2566,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
       $view_only = $this->get_var('vo');
       $draft = $this->get_var('draft');
       $is_merge = $this->get_var('is_merge');
+	  $is_pa = $this->get_var('is_pa', '', 'txt');
+      $is_hide = $this->get_var('is_hide', '', 'txt');
 
       if($ret['result'] === FALSE) {
         die($ret['ch']);
@@ -2586,7 +2588,9 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
         }
       }
 	
-      if ($cmbtmp == 'tmptext')
+      if ($is_pa == 'true')
+		$tpl = $this->_get_tpl('print_laboratory_pa.html', $language);
+	  elseif ($cmbtmp == 'tmptext')
         $tpl = $this->_get_tpl('print_laboratory_text.html', $language);
       else
         $tpl = $this->_get_tpl('print_laboratory.html', $language);
@@ -2609,7 +2613,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                 'METODE_PEMERIKSAAN'  => $this->getLang('Metode Pemeriksaan', $language),
                 'COMBO_LANG'      => $this->_get_combo_language($base, $language),
                 'DISP_MERGE'      => $is_merge=='t' ? 'none' : '',
-        'VLOCID'        => $locid
+		'VLOCID'        => $locid,
+		'DISP_UPLOAD'      => $is_hide=='t' ? 'none' : '',
       ));
 
       //check bill status alert
@@ -2757,7 +2762,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                   $is_header = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs->fields['lpid']);
                   $nilai_normal = $is_header == 't' ? '' : $nilai_normal;
 
-          $result = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']); //$this->myprint_r($result);
+          $result_raw = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']); //$this->myprint_r($result);
+	  $result = nl2br($result_raw);
       if ($result == 'Negatif') $result = "Negative";
       if ($result == 'Positif') $result = "Positif".$rs->fields['result_note'];
                   if ($result == 'Reactive') $result .= " (".$rs->fields['result_note'].")";
@@ -2987,6 +2993,73 @@ else{
           }
 
         }
+
+		 // --- Tambahan untuk menampilkan hasil upload file ---
+          $pid = $base->dbGetOne("SELECT r.pid FROM laboratory_order_chem l
+                                                INNER JOIN regpatient r ON l.regpid = r.regpid
+                                                WHERE l.locid = $locid");
+
+          $regpid = $base->dbGetOne("SELECT l.regpid FROM laboratory_order_chem l
+                                                WHERE l.locid = $locid");
+          //echo $regpid;       
+          //die ("here pid");
+
+          $pid_folder0 = $this->resize_string_width($pid, 10, "0");
+          $upload_path = KCFG_BASEDIR . "/medical_documents/uploads/" . $pid_folder0;
+		  //      echo $upload_path;
+		  
+          $upload_rows = '';
+          if (is_dir($upload_path) && is_readable($upload_path)) {
+		   $pid_clean = preg_replace('/[^0-9]/', '', $pid);
+		   $regpid_clean = preg_replace('/[^0-9]/', '', $regpid);
+		   $pattern = sprintf('%s/*_%s_%s_452_*', $upload_path, $pid_clean, $regpid_clean);
+                   $all_files = glob($pattern, GLOB_NOSORT);
+
+                  // Jika hanya mau PDF:
+                  $files = array_filter($all_files, function($f){
+                          return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'pdf';
+                  });
+
+                  if ($files) {
+                          foreach ($files as $f) {
+                                  $fname = basename($f);
+                                  $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
+                                  $view_link = '';
+
+                                  // Jika PDF, tampilkan dalam iframe
+                                  if ($ext == 'pdf') {
+                                           $view_link = "
+										<div style='page-break-before: always; text-align:center; margin-top:20px;'>
+											<iframe
+												src='medical_documents/uploads/{$pid_folder0}/{$fname}'
+												width='100%'
+												height='1100px'
+												style='border:none;'>
+											</iframe>
+										</div>
+									";
+                                  }
+                                  // Jika gambar, tampilkan dengan <img>
+                                  elseif (in_array($ext, ['jpg','jpeg','png','bmp','tif'])) {
+                                          $view_link = "<img src='medical_documents/uploads/{$pid_folder0}/{$fname}' style='max-width:100%; margin-bottom:20px;' />";
+                                  }
+                                  else {
+                                          // Format lain — tampilkan sebagai link
+                                          $view_link = "<a href='medical_documents/uploads/{$pid_folder0}/{$fname}' target='_blank'>{$fname}</a>";
+                                  }
+
+                                  $upload_rows .= "<div class='upload-section'>
+                                  {$view_link}
+                                  </div>";
+                          }
+                  } else {
+                          $upload_rows = "<p><i></i></p>";
+                  }
+
+                  $tpl->assign('UPLOAD_SECTION', $upload_rows);
+          } else {
+                  $tpl->assign('UPLOAD_SECTION', "<p><i></i></p>");
+          }
 
       $this->tpl = $tpl;
     } /*}}}*/

@@ -1,0 +1,45 @@
+<!-- START: view_kemenkes.html -->
+
+<div class="general-container">
+	<h1>Data Yang Telah DI Kirim Ke Kemenkes</h1>
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>NAMA KELAS KEMENKES</th>
+				<th>NAMA RUANGAN TERAMEDIK</th>
+				<th>JUMLAH TEMPAT TIDUR</th>
+				<th>JUMLAH TEMPAT TIDUR TERPAKAI</th>
+				<th>TGL UPDATE TERAKHIR</th>
+				<th>FUNGSI <input type="button" class="btn btn-danger" name="button" value="Hapus All !" id="buttonsRed" onclick="hapusall()"></th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VCLASSKEMENKES}</td>
+				<td>{VNAMARUANGAN}</td>
+				<td>{VJMLBED}</td>
+				<td>{VJMLBEDTERPAKAI}</td>
+				<td>{VTGLUPDATE}</td>
+				<td align="center">
+					<input type="button" name="button" value="HAPUS DATA KEMENKES" class="btn btn-danger" id="buttonsRed" onclick="deletekemenkes('{id_tt}')">
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>    
+</div>
+
+<script language="javascript">
+function deletekemenkes(id_t_tt){
+  popFullScreen('?mod=bridging_kemenkes_nonh&cmd=deletekemenkes&id_t_tt='+id_t_tt);
+}
+function hapusall() {
+
+  popFullScreen('?mod=bridging_kemenkes_nonh&cmd=hapus_all_ruangan_kemenkes');
+}
+</script>
+
+<!-- END: mapping_kemenkes.html -->

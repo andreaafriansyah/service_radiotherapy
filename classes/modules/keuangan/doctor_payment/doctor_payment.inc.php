@@ -856,6 +856,7 @@ var $errormsg = "";
     $newjoin = '';
     $newgroup_by = '';
     $newhaving = '';
+    $addnewwhere = '';
     if ($paypas == 'lunas')
     {
       $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
@@ -892,7 +893,8 @@ var $errormsg = "";
                       WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
-                  END) >= 100"; 
+		  END) >= 100"; 
+	$addnewwhere = " AND ((apr.is_posted::int = 1 AND apr.alstatus = 1) OR (apr.is_posted::int = 1 AND apr.alstatus IS NULL) OR (apr.is_posted IS NULL AND apr.alstatus IS NULL))";
     }
     elseif ($paypas == 'belum_lunas')
     {
@@ -930,7 +932,11 @@ var $errormsg = "";
                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
-                  END) < 100"; 
+		  END) < 100"; 
+	$addnewwhere = " AND (
+    (apr.is_posted IS NULL OR apr.is_posted = FALSE)
+    AND (apr.alstatus IS NULL OR apr.alstatus = 0)   -- hanya ubah kalau boolean
+)";
     }
 
     if ($paystat == 'paid')
@@ -1013,7 +1019,9 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               SUM(CASE WHEN a.bphid = 5 THEN a.cost_dr ELSE 0 END) AS cost_dr_rad,
               (CASE WHEN (SELECT x.amsid FROM ap_medical_service x WHERE x.bpid=a.bpid AND x.pid='$doctor_id' LIMIT 1) IS NOT NULL THEN 'yes' ELSE 'no' END) as is_diakui, z.apdate, z.apdate_due
 	      ,h.is_verif,SUM(CASE WHEN a.catatan_ar IS NOT NULL AND a.catatan_ar <> '' THEN 1 ELSE 0 END) as ada_catatan
-	      ,h.is_final, h.is_closed
+	      ,h.is_final, h.is_closed,
+		MAX(apr.is_posted::int) AS is_posted,
+      		MAX(apr.alstatus) AS alstatus
             FROM bill_patient_row a
               $newjoin
               LEFT JOIN ap_medical_service z ON z.bpid = a.bpid AND z.pid = $doctor_id
@@ -1025,6 +1033,30 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
               LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
+      	      LEFT JOIN (
+                SELECT 
+                  a.bpid,
+                  SUM(b.credit - b.debet) AS paid,
+                  MAX(c.trans_date :: date) AS trans_date,
+                   BOOL_OR(c.is_posted) AS is_posted,
+                  MAX(al.alstatus) AS alstatus
+                FROM 
+                  gl_ar_ap_jo a 
+                  JOIN gl_transdetail b ON a.gajid = b.reff_id 
+                  AND b.gttid_sub_type IS NULL 
+                  JOIN gl_trans c ON b.gltid = c.gltid 
+                  AND c.gttid = 21 
+                  LEFT JOIN (
+                    SELECT 
+                      ref_id, 
+                      MAX(create_time) AS last_time 
+                    FROM approval_log 
+                    GROUP BY ref_id
+                  ) almax ON almax.ref_id = c.gltid 
+                  LEFT JOIN approval_log al ON al.ref_id = almax.ref_id 
+                  AND al.create_time = almax.last_time 
+                GROUP BY a.bpid
+              ) apr ON a.bpid = apr.bpid 
 	      LEFT JOIN (
                   SELECT
                     xx.regpid,
@@ -1042,7 +1074,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 							AND (a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
               AND DATE(h.bill_date) BETWEEN '$start' AND '$end'
               AND COALESCE(a.doctor_id, c.doctor_id) = $doctor_id
-              $addsql
+	      $addsql
+	      $addnewwhere
             GROUP BY 
 	      a.regpid,
 	      h.is_final,
@@ -1078,7 +1111,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 							a.msk, a.is_final, a.is_closed, a.krl, a.doctor_id_bpr, a.doc_name, a.ifirm_id, a.ifirm_name, a.is_inpatient,
 							a.amount, a.amount_paid, a.is_bpjs, a.amsid, a.hari_rawat, a.nama_kelas_perawatan, a.top_up,
 							a.nama_kelas_tanggungan, a.cardiologist, a.visite, a.operator, a.anastesi, a.anak, a.cost_dr_rad,
-							a.is_diakui, a.apdate, a.apdate_due, a.is_verif,a.ada_catatan
+							a.is_diakui, a.apdate, a.apdate_due, a.is_verif,a.ada_catatan,  a.is_posted,
+  a.alstatus
 						";
 
 
@@ -1315,7 +1349,16 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
       	$img_verif = "<img src='images/verif.png' alt='".$base->getLang('Sudah Diverifikasi')."' title='".$base->getLang('Sudah Diverifikasi')."'/>";
       }
 
+      $status_approve_text = '';
+
+      if($rs->fields['is_posted'] == '1' && $rs->fields['alstatus'] == '1'){
+	      $status_approve_text = 'Approve';
+      }else if($rs->fields['is_posted'] == '1' && $rs->fields['alstatus'] == '0'){
+	      $status_approve_text = 'Belum Approve';
+      }
+
       $tpl->assignDynamic('row', array(
+	      'VSTATUS_APPROVE_TEXT' => $status_approve_text,
         'OUTSTANDINGFEE'  => $osfee,
         'VNO'             => $no,
         'D'               => $tgls['d'],

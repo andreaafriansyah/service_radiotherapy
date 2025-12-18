@@ -434,7 +434,7 @@ class resep_elektronik extends penggunaan_obat
 
  function sub_resep_daily($base)/*{{{*/
  {
-	if($this->S['userdata']->pid == 1) $base->db->debug= true;
+	// if($this->S['userdata']->pid == 1) $base->db->debug= true;
     # $tpl = $base->_get_tpl('ddose_list.html.editedadam');
     $format_signa = $base->dbGetone("SELECT data from configs_rs where confname='format_signa_manual'");
 
@@ -3604,9 +3604,9 @@ class resep_elektronik extends penggunaan_obat
             
             $pid = $this->get_var('pid'); # myTask : alergi obat pasien
    
-      $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
-        $fgid = $this->get_patient_fgid($base,$regpid);
-        $hcid = $this->get_patient_default_hcid($base,$regpid);
+            $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+            $fgid = $this->get_patient_fgid($base,$regpid);
+            $hcid = $this->get_patient_default_hcid($base,$regpid);
    
             $sql ="SELECT (CASE WHEN a.keterangan_dosis <> '' THEN a.nama_brg || '___' || a.keterangan_dosis ELSE a.nama_brg END) as nama_brg
                         , a.kode_brg, a.kode_satuan, a.komposisi AS zat_aktif, c.sdesc AS zat_aktif2, b.selling AS harga, COALESCE(a.dosis,'') AS dosis

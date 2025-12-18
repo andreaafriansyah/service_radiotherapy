@@ -38,7 +38,7 @@ class petty_cash extends modules
 
   function sub_new ($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
+    //if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
 
     if ($this->get_var('save','f') != 'f')
     {
@@ -89,6 +89,11 @@ class petty_cash extends modules
       $detailnotes = $this->get_var('detailnote',array());
       $totd = $totc = 0;
       $rec['gltid'] = $base->dbGetOne("SELECT currval('gl_trans_gltid_seq')");
+      $coa_selisih = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_selisih'");
+      $coa_selisih_array = array_map('intval', explode(',', $coa_selisih));
+
+      $selisih_coa = false;
+
       for ($i=0; $i<$numline; $i++)
       {
         unset($rec['coid']);
@@ -114,6 +119,9 @@ class petty_cash extends modules
         else
         {
           $rec['coaid'] = $dbc[$pccid]['coaid'];
+        }
+        if (in_array($rec['coaid'], $coa_selisih_array)) {
+          $selisih_coa = true;
         }
         //
         if ($dbc[$pccid]['is_out'] == 't')
@@ -152,11 +160,19 @@ class petty_cash extends modules
       {
         $rec['debet'] = $diff*-1;
       }
+      if (in_array($rec['coaid'], $coa_selisih_array)) {
+        $selisih_coa = true;
+      }
       $sqli[] = $base->db->getInsertSQL($rs,$rec);
       //
       if ($rec['glstatus'] == 4)
       {
-        $sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=currval('gl_trans_gltid_seq')";
+        if ($selisih_coa == true) {
+          $is_posted = 'f'; // Jika coaid adalah 225, set is_posted ke 'f'^M
+        } else {
+          $is_posted = 't'; // Jika bukan, set is_posted ke 't'^M
+        }
+        $sqli[] = "UPDATE gl_trans SET is_posted='{$is_posted}' WHERE gltid=currval('gl_trans_gltid_seq')";
       }
 
       //executes ...
@@ -195,6 +211,8 @@ class petty_cash extends modules
     $rec['CREO'] = '';
 
     $modname= 'Kas & Bank';
+    $cmd= 'new';
+    $star = $this->get_var('start');
 
     //
     $sql = "SELECT description,pcbid FROM petty_cash_book ORDER BY description";
@@ -283,7 +301,7 @@ class petty_cash extends modules
     $tpl->Assign(array(
       'OPS' => $modname,
       'DOCID' => '(New)',
-      'CMD' => 'new',
+      'CMD' => $cmd,
       'MAP' => '',
       'BALANCE' => 0,
       'ERR' => $err,
@@ -296,6 +314,8 @@ class petty_cash extends modules
       'gltid' => $gltid,
       'SID' => MYSID,
 			'desc_header'=>$this->get_var('desc_header'),
+      'DISP'=> ($cmd=='new') || ($star == 'Drafted') ? 'display:none;' : '',
+      'VBTN_DELETE' => ''
       //'' => $,
     ));
 
@@ -378,9 +398,18 @@ class petty_cash extends modules
   
   function sub_list($base)/*{{{*/
   {
+    //$base->db->debug=true;
 	$dp = new dateparse;
-     $tpl = $base->_get_tpl('petty_list.html');
-     $tpl->defineDynamicBlock(array('row'));    	 
+	$is_excel = $this->get_var('is_excel'); // default 0 jika tidak ada
+	if ($is_excel == 't') {
+                header('content-type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment; filename=ar_payment_list.xls');       
+		$tpl = $base->_get_tpl('petty_list_xls.html');
+	} else {
+    		$tpl = $base->_get_tpl('petty_list.html');
+	}
+  
+	 $tpl->defineDynamicBlock(array('row'));    	 
 	 $cb		= strtoupper($this->get_var('cashbook'));
 	 $final		= strtoupper($this->get_var('final'));
 	 $draft		= strtoupper($this->get_var('draft'));
@@ -389,11 +418,13 @@ class petty_cash extends modules
 	 $startdate = $this->get_var('startdate',date('d-m-Y'));
 	 $enddate = $this->get_var('enddate',date('d-m-Y'));
    $pcbid    = strtoupper($this->get_var('pcbid'));
+   $approval_filter = $this->get_var('approval_filter', '', 'txt');
+   $tipe_laporan = $this->get_var('tipe_laporan',2, 'int');
 	 
 	 if ($cb !=""){$addcb = "AND  UPPER(co.description) like '%".$cb."%'";}
 	 if ($final !=""){$addfinal = "AND   UPPER((CASE WHEN glstatus=4 THEN p2.name_real END)) like '%".$final."%'";}
 	 if ($draft !=""){$adddraft = "AND  UPPER(p1.name_real) like '%".$draft."%'";}
-	 if ($docno !=""){$adddoc = "AND  format_glcode(trans_date,gt.prefix_code,gaa.form_id,gaa.gltid) = '".$docno."'";}
+	 if ($docno !=""){$adddoc = "AND  format_glcode(gaa.trans_date,gt.prefix_code,gaa.form_id,gaa.gltid) = '".$docno."'";}
    if ($pcbid !=""){$add_pcbid = "AND co.pcbid=".$pcbid;}
 	 
 	if ($filter == 2){
@@ -403,24 +434,197 @@ class petty_cash extends modules
 	}else{
 		$filt		= "";
 	}
-	 
-	 
-	 $sql	= "SELECT format_id_date(gaa.trans_date) as gaadate, 
+
+  $add_approval = "";
+
+  if ($approval_filter != '') {
+	  if ($approval_filter == 'approved') {
+			// $add_join = "INNER JOIN approval_log al ON al.ref_id = gaa.gltid ";
+          $add_approval = " AND al.alstatus IS NOT NULL AND gaa.is_posted = 't' AND al.altype = 26";
+      } elseif ($approval_filter == 'onproses') {
+          $add_approval = " AND gaa.glstatus = 4 AND gaa.is_posted = 'f' ";
+          
+      } elseif ($approval_filter == 'tidakada') {
+          $add_approval = " AND gaa.glstatus=4 AND gaa.is_posted = 't' ";
+      }
+  }
+
+	if($tipe_laporan == '2'){
+		$sql = "
+SELECT 
+  format_id_date(gaa.trans_date) as gaadate, 
+  format_glcode(
+    gaa.trans_date, gt.prefix_code, gaa.form_id, 
+    gaa.gltid
+  ) AS kode, 
+  co.description AS pcbname, 
+  p1.name_real AS draftby, 
+  (
+    CASE WHEN glstatus = 4 THEN p2.name_real END
+  ) AS finalby, 
+  gaa.glstatus, 
+  gaa.gltid, 
+  get_list_status(
+    'petty_cash', gaa.glstatus, '?mod=petty_cash&cmd=edit&__submenu=5&mystatus=' || gaa.glstatus || '&gltid=' || gaa.gltid || '&TMV3=ab7640114abc14b03a29a8f8b6ec9377'
+  ) as mystat, 
+  gaa.is_posted, 
+  format_id_date(al.create_time) AS al_create_time, --  , al.alstatus      
+ e.description AS tipe, 
+  a.detailnote AS descr, 
+  format_coa(f.coacode, f.coaname) AS coa, 
+  (
+    CASE WHEN f.default_debet = 't' THEN debet - credit ELSE credit - debet END
+  ) AS amount, 
+	al.alnote
+FROM 
+  gl_trans gaa 
+  JOIN gl_transtype gt ON (gaa.gttid = gt.gttid) 
+  left join petty_cash_book co on gaa.reff_id = co.pcbid 
+  LEFT JOIN (
+    SELECT 
+      pid, 
+      name_real 
+    FROM 
+      person 
+    WHERE 
+      pid < 3
+  ) p1 ON (gaa.create_id = p1.pid) 
+  LEFT JOIN (
+    SELECT 
+      pid, 
+      name_real 
+    FROM 
+      person 
+    WHERE 
+      pid < 3
+  ) p2 ON (gaa.modify_id = p2.pid) --  
+  /* STEP 1 — Ambil create_time terbaru */
+LEFT JOIN (
+    SELECT ref_id, MAX(create_time) AS last_time
+    FROM approval_log
+    WHERE altype = 26
+    GROUP BY ref_id
+) almax ON almax.ref_id = gaa.gltid
+
+/* STEP 2 — Ambil row actual */
+LEFT JOIN approval_log al
+       ON al.ref_id = almax.ref_id
+      AND al.create_time = almax.last_time
+  LEFT JOIN gl_transdetail a ON gaa.gltid = a.gltid
+  LEFT JOIN petty_cash_charge e ON a.other_id = e.pccid
+  LEFT JOIN gl_coa f ON a.coaid = f.coaid
+$add_join
+WHERE 
+  gaa.gttid IN (51)
+AND a.gttid = 51 AND a.gttid_type = 1
+$addcb $addfinal $adddraft $adddoc $filt $add_pcbid $add_approval 
+AND DATE(gaa.trans_date) BETWEEN DATE('$startdate') AND DATE('$enddate')
+ORDER BY 
+  gaa.trans_date DESC 
+
+
+		";
+
+
+	}else{
+
+		$sql = "SELECT 
+  format_id_date(gaa.trans_date) AS gaadate, 
+  format_glcode(
+    gaa.trans_date, gt.prefix_code, gaa.form_id, 
+    gaa.gltid
+  ) AS kode, 
+  co.description AS pcbname, 
+  p1.name_real AS draftby, 
+  (
+    CASE WHEN glstatus = 4 THEN p2.name_real END
+  ) AS finalby, 
+  gaa.glstatus, 
+  gaa.gltid, 
+  get_list_status(
+    'petty_cash', gaa.glstatus, '?mod=petty_cash&cmd=edit&__submenu=5&mystatus=' || gaa.glstatus || '&gltid=' || gaa.gltid || '&TMV3=ab7640114abc14b03a29a8f8b6ec9377'
+  ) AS mystat, 
+  gaa.is_posted, 
+  format_id_date(al.create_time) AS al_create_time, 
+  al.alnote,
+  SUM(glt.amount) AS amount,
+COALESCE(rj.reject,0) AS total_reject
+FROM 
+  gl_trans gaa 
+  JOIN gl_transtype gt ON (gaa.gttid = gt.gttid) 
+  LEFT JOIN petty_cash_book co ON gaa.reff_id = co.pcbid 
+  LEFT JOIN (
+    SELECT pid, name_real FROM person WHERE pid < 3
+  ) p1 ON (gaa.create_id = p1.pid) 
+  LEFT JOIN (
+    SELECT pid, name_real FROM person WHERE pid < 3
+  ) p2 ON (gaa.modify_id = p2.pid)
+/* STEP 1 — Ambil create_time terbaru */
+LEFT JOIN (
+    SELECT ref_id, MAX(create_time) AS last_time
+    FROM approval_log
+    WHERE altype = 26 
+    GROUP BY ref_id
+) almax ON almax.ref_id = gaa.gltid
+
+/* STEP 2 — Ambil row actual */
+LEFT JOIN approval_log al
+       ON al.ref_id = almax.ref_id
+      AND al.create_time = almax.last_time
+  LEFT JOIN (
+  	SELECT a.ref_id, count(*) AS reject  FROM approval_log a
+    WHERE a.alstatus = 0
+    GROUP BY a.ref_id
+  )rj ON gaa.gltid = rj.ref_id
+  LEFT JOIN (
+    SELECT d.gltid, e.description AS tipe, a.detailnote AS descr, format_coa(f.coacode, f.coaname) AS coa,
+                  (CASE WHEN f.default_debet = 't' THEN debet - credit ELSE credit - debet END) AS amount
+                FROM gl_transdetail a, petty_cash_book b, gl_transtype c, gl_trans d, petty_cash_charge e, gl_coa f
+                WHERE a.gttid = 51 AND a.gttid_type = 1 AND a.reff_id = b.pcbid AND a.coaid = f.coaid AND a.gttid=c.gttid
+                  AND a.gltid = d.gltid AND a.other_id = e.pccid
+                ORDER BY a.gltdid
+  ) glt ON gaa.gltid = glt.gltid
+$add_join
+WHERE 
+  gaa.gttid IN (51) 
+$addcb $addfinal $adddraft $adddoc $filt $add_pcbid $add_approval
+AND DATE(gaa.trans_date) BETWEEN DATE('$startdate') AND DATE('$enddate')
+GROUP BY
+  gaa.gltid,
+  gaa.trans_date,
+  gt.prefix_code,
+  gaa.form_id,
+  co.description,
+  p1.name_real,
+  p2.name_real,
+  gaa.glstatus,
+  gaa.is_posted,
+  al.create_time,
+  al.alnote,
+  reject
+ ";
+
+
+	 $sql2	= "SELECT format_id_date(gaa.trans_date) as gaadate, 
 						format_glcode(trans_date,gt.prefix_code,gaa.form_id,gaa.gltid) AS kode,
 						co.description AS pcbname, p1.name_real AS draftby,
 						(CASE WHEN glstatus=4 THEN p2.name_real END) AS finalby,gaa.glstatus, gaa.gltid,
-						get_list_status('petty_cash',gaa.glstatus,'?mod=petty_cash&cmd=edit&__submenu=5&mystatus='||gaa.glstatus||'&gltid='||gaa.gltid||'&TMV3=ab7640114abc14b03a29a8f8b6ec9377') as mystat			  
+						get_list_status('petty_cash',gaa.glstatus,'?mod=petty_cash&cmd=edit&__submenu=5&mystatus='||gaa.glstatus||'&gltid='||gaa.gltid||'&TMV3=ab7640114abc14b03a29a8f8b6ec9377') as mystat	
+            , is_posted, format_id_date(al.create_time) AS al_create_time, al.alnote
+					--	, al.alstatus		  
 				FROM gl_trans gaa
 						JOIN gl_transtype gt ON (gaa.gttid=gt.gttid)
 						left join petty_cash_book co on gaa.reff_id=co.pcbid
 						LEFT JOIN (SELECT pid,name_real FROM person WHERE pid < 3) p1 ON (gaa.create_id=p1.pid)
 						LEFT JOIN (SELECT pid,name_real FROM person WHERE pid < 3) p2 ON (gaa.modify_id=p2.pid)
+					--	$add_join
+            LEFT JOIN approval_log al ON al.ref_id = gaa.gltid AND al.altype = 26
 				WHERE gaa.gttid IN (51)
-						$addcb $addfinal $adddraft $adddoc $filt $add_pcbid
+						$addcb $addfinal $adddraft $adddoc $filt $add_pcbid $add_approval
 						AND DATE(gaa.trans_date) BETWEEN DATE('$startdate') AND DATE('$enddate')
 				ORDER BY gaa.trans_date DESC";
 			 
-		
+	}	
      if(!empty($this->P))  $arr=$this->P;
     else if(!empty($this->Q)) $arr=$this->Q;
     
@@ -435,7 +639,7 @@ class petty_cash extends modules
       
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
-    if ($this->get_var('xls') == 'yes')
+    if ($this->get_var('is_excel') == 't')
     {
       $rs = $base->dbquery($sql); //ngga ada paging
     }
@@ -460,16 +664,53 @@ class petty_cash extends modules
 
     if ($rs->recordCount()<1)
     {
-      $tpl->assign('row','<tr><td colspan="6" align="center">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
+      $tpl->assign('row','<tr><td colspan="13" align="center">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
     }
     
     $no=1*$arr['row']*$base->kcfg['maxnum'];
 
+
   $nomer = 1;
    while (!$rs->EOF)
     {
+
+      $is_posted = $rs->fields['is_posted'];
+      $gaaid = $rs->fields['gltid']; 
+      $approval_status = $base->dbgetone("SELECT al.alstatus
+FROM approval_log al
+JOIN (
+    SELECT ref_id, MAX(alid) AS last_id
+    FROM approval_log
+    WHERE altype = 26
+    GROUP BY ref_id
+) x ON x.last_id = al.alid
+WHERE al.ref_id = $gaaid
+");
+      //$approval_status = $base->dbGetOne("SELECT alstatus FROM approval_log WHERE altype=26 AND ref_id=".$gaaid);
+      $approval_needed = ($approval_status === null || $approval_status == 0); // true jika belum pernah di-approve
+
+      $btl_approve = '';
+      if ($approval_status === null && $is_posted == 't'){
+        $approval_text = '<span style="color:green;">Tidak Ada Selisih</span>';
+      } else if ($approval_status === null || $approval_status == 0) {
+        $approval_text = $approval_needed ? '<span style="color:orange;">On Prosess</span>' : '<span style="color:green;">Auto Approved</span>';
+      } else if ($approval_status == 1) {
+        $approval_text = '<span style="color:green;">Approved</span>';
+                  
+              $btl_approve = '<input type="checkbox" name="btn_approval_checkbox[]" value="' . $rs->fields['gltid'] . '" /> Batal approve';
+      } else {
+        $approval_text = '<span style="color:red;">Rejected</span>';
+      }
+
+      if($rs->fields['glstatus']==2)
+          $status_text = 'Drafted';
+        elseif($rs->fields['glstatus']==4 || $rs->fields['glstatus'] == 1)
+          $status_text = 'Final';
+        else
+          $status_text = '';
+
 	//$btn_prn = '<a href="print.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash&print=yes&bpbid=0&gltid='.$rs->fields['gltid'].'&'.MYSID.'" onClick="NewWindow(this.href, \'print_detail\', \'800\', \'600\', \'yes\');return false;"><img border="0" src="images/print.gif" title="Print Data"></a>';
-  $btn_detail = '<input class="btn btn-small btn-primary" type="button" value="LIHAT" onclick="window.location.replace(\'?mod=petty_cash&cmd=edit&__submenu=5&mystatus='.$rs->fields['glstatus'].'&gltid='.$rs->fields['gltid'].'&'.MYSID.'\');return false;">';
+  $btn_detail = '<input class="btn btn-small btn-primary" type="button" value="LIHAT" onclick="window.location.replace(\'?mod=petty_cash&cmd=edit&__submenu=5&mystatus='.$rs->fields['glstatus'].'&gltid='.$rs->fields['gltid'].'&star='.$status_text.'&'.MYSID.'\');return false;">';
   $btn_prn = '<input class="btn btn-small btn-default" type="button" value="CETAK" onclick="NewWindow(\'print.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash&print=yes&bpbid=0&gltid='.$rs->fields['gltid'].'&'.MYSID.'\',\'print_detail\',\'800\',\'600\',\'yes\');return false;">';
 
 	$sqld = "SELECT e.description AS tipe, a.detailnote AS descr, format_coa(f.coacode, f.coaname) AS coa,
@@ -481,8 +722,44 @@ class petty_cash extends modules
               ORDER BY a.gltdid";
       $rss = $base->dbQuery($sqld);
 
+
       $noo = 1;
-      $tr_detail = '<tr style="display:none;" id="detil_'.$nomer.'">
+
+      if($tipe_laporan == 2) {
+
+        $tr_detail = '<tr" id="detil_'.$nomer.'">
+                      <td colspan="9" style="padding: 0; margin: 0; border-top: none;">
+                       <div class="detail-container">
+                        <table class="table detail-table">
+                          <thead class="thead-light">
+                              <tr>
+                                <th>No</th>
+                                <th>Tipe Transaksi</th>
+                                <th>Keterangan</th>
+                                <th>C.O.A</th>
+                                <th>Nominal</th>
+                              </tr>
+                            </thead>
+                            <tbody>';
+        while (!$rss->EOF)
+        {
+          $tr_detail .= '<tr>';
+          $tr_detail .= '<td align="center">'.$noo++.'</td>';
+          $tr_detail .= '<td>'.$rss->fields['tipe'].'</td>';
+          $tr_detail .= '<td>'.$rss->fields['descr'].'</td>';
+          $tr_detail .= '<td>'.$rss->fields['coa'].'</td>';
+          $tr_detail .= '<td align="right">'.$this->format_money($base, $rss->fields['amount']).'</td>';
+          $tr_detail .= '</tr>';
+  
+          $rss->MoveNext();
+        }
+  
+        $tr_detail .= '     </tbody>
+                          </table>
+                        </td>
+                      </tr>';
+      } else {
+         $tr_detail = '<tr style="display:none;" id="detil_'.$nomer.'">
                       <td colspan="8" style="padding: 0; margin: 0;">
                         <table width="100%">
                           <thead>
@@ -513,12 +790,29 @@ class petty_cash extends modules
                       </td>
                     </tr>';
 
-        if($rs->fields['glstatus']==2)
-          $status_text = 'Drafted';
-        elseif($rs->fields['glstatus']==4)
-          $status_text = 'Final';
-        else
-          $status_text = '';
+      }
+
+
+
+        // add by man 
+        $show_checkbox = '';
+
+        if ($rs->fields['glstatus']==4) {
+		$checked_disabled = in_array($approval_status, [1]) ? 'disabled' : '';
+		if($rs->fields['is_posted'] != 't' && $rs->fields['alstatus'] === null ){
+		 $show_checkbox = '<input type="checkbox" name="approval_checkbox[]" value="' . $rs->fields['gltid'] . '" ' . $checked_disabled . ' />';
+		} else if ($rs->fields['total_reject'] > 0){
+			$show_checkbox = 'tes';
+		}
+                            
+	}else if ($rs->fields['glstatus'] == 1){
+		 $checked_disabled = in_array($approval_status, [1]) ? 'disabled' : '';
+                if($rs->fields['is_posted'] != 't' && $rs->fields['alstatus'] === null ){
+                 $show_checkbox = '<input type="checkbox" name="approval_checkbox[]" value="' . $rs->fields['gltid'] . '" ' . $checked_disabled . ' />';
+                }
+
+          
+        }
 
         $tpl->assignDynamic('row',array(
           'VNO'         			=> ++$no,
@@ -530,8 +824,17 @@ class petty_cash extends modules
           'VSTATUS'         		=> $status_text,
           'VBTNDETAIL'             => '&nbsp;'.$btn_detail,
           'VBTNPRN'         		=> '&nbsp;'.$btn_prn,
-          'TR_DETAIL'           => $tr_detail,
+          //'TR_DETAIL'           => $tr_detail,
           'VDET'         	      => $nomer,
+          'VAPPROVAL_STATUS' => $approval_text,
+          'VCREATE_APPROVED'     => $rs->fields['al_create_time'] ? $rs->fields['al_create_time'] : '',
+	  'VCHCEKBOX_APPROVE' => $show_checkbox,
+	  'VTIPE_TRANSAKSI' => $rs->fields['tipe'],
+	  'VKETERANGAN' => $rs->fields['descr'],
+	  'VCOA' => $rs->fields['coa'],
+	  'VAMOUNT' => $this->format_money($base, $rs->fields['amount']),
+	  'VAPPROVE_NOTE' => $rs->fields['alnote'],
+    'VBTL_APPROVE' => $btl_approve
         ));
 
 	$nomer++;
@@ -542,6 +845,22 @@ class petty_cash extends modules
 
     $sql = "SELECT description,pcbid FROM petty_cash_book ORDER BY description";
     $rscb = $base->dbquery($sql);
+
+    $sql_tipe = "SELECT 'Rekap','1' UNION ALL
+                 SELECT 'Detail','2'";
+    $rt       = $base->dbQuery($sql_tipe);
+    $combo_tipe = $rt->getMenu2('tipe_laporan',$tipe_laporan,false,false,0,"class='textbox' id='tipe_laporan'");
+
+    $show_hide_btn_petty_ar  = $this->show_hide_petty_ar($base);
+
+    $tpl->assign('CHK_STYLE', $show_hide_btn_petty_ar  ? '<button class="btn btn-success" type="button" onclick="submitApprovalAjax(1)">Approve Yang dipilih</button>' : '"');
+    
+    $show_btn_btl_approve = $this->show_btn_btl_approve($base);
+
+    $tpl->assign('CHK_STYLE_BTL', $show_btn_btl_approve ? '<button class="btn btn-update" type="button" onclick="submitBtlApprovalAjax(0)">Reject Approve Yang dipilih</button>' : '');
+
+
+
  
  		$tpl->assign(array(
 			//'TITLE'						=>  $base->getLang('List Petty Cash Transaction'),
@@ -568,7 +887,24 @@ class petty_cash extends modules
 			'TGLE'						=> $enddate,
 			'ACTION'					=>	"?mod=petty_cash&cmd=list&".MYSID,
       'CBOOK'           => $rscb->getMenu2('pcbid',$pcbid,true,false,false,''),
+      'SELAPPROVED' => ($approval_filter == 'approved') ? 'selected' : '',
+      'SELONPROSES' => ($approval_filter == 'onproses') ? 'selected' : '',
+      'SELTIDAKADA' => ($approval_filter == 'tidakada') ? 'selected' : '',
+      'VCOMBO_LAP'      => $combo_tipe,
+      'DISPLAY' => ($tipe_laporan == 2) ? 'display:none' : '',
+      
+   
 		));	
+                $header_print = $this->temp_kop_surat($base);
+            $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($is_excel != 't') ? $header_print : '',
+        'header_excel' => ($is_excel == 't') ? $header_excel : '',
+      
+      ));
+    // echo 'ini' . $status_hide_approval;exit;
+    
+
     $this->tpl = $tpl;  
   }
 
@@ -647,7 +983,7 @@ class petty_cash extends modules
 
   function sub_edit ($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
     if($this->get_var('save') == 'del')
     {
       $gltid = $this->get_var('gltid',0);
@@ -820,17 +1156,25 @@ class petty_cash extends modules
     $sql = "SELECT aa.glstatus,format_glcode(aa.trans_date,c.prefix_code,aa.form_id,aa.gltid) AS glcode, format_id_date(aa.trans_date) AS mydate,
       p1.name_real AS draftby,
       (CASE WHEN glstatus=4 THEN p2.name_real END) AS finalby,
-      pcc.is_out,
+      pcc.is_out, 
+      --al.alstatus,
       a.* FROM gl_trans aa, gl_transtype c ,gl_transdetail a
       LEFT JOIN (SELECT pid,name_real FROM person WHERE pid < 3) p1 ON (a.create_id=p1.pid)
       LEFT JOIN (SELECT pid,name_real FROM person WHERE pid < 3) p2 ON (a.modify_id=p2.pid)
       LEFT JOIN petty_cash_charge pcc ON (other_id=pccid)
-        WHERE aa.gltid=a.gltid AND a.gltid=$gltid AND aa.gttid=c.gttid AND aa.gttid=51 order by gltdid asc";
+      --INNER JOIN approval_log al ON al.ref_id = a.gltid AND al.altype = 26
+      WHERE aa.gltid=a.gltid AND a.gltid=$gltid AND aa.gttid=c.gttid AND aa.gttid=51 order by gltdid asc";
     $rs = $base->dbquery($sql);
     $glcode = $rs->fields['glcode'];
     $dby = $rs->fields['draftby'];
     $fby = $rs->fields['finalby'];
     $glstatus = $rs->fields['glstatus'];
+    //$alstatus = $rs->fields['alstatus'];
+  
+    if ($rs->fields['glstatus'] == 4 & $rs->fields['is_posted'] == 't' ) {
+      $status_approved = 't';
+    }
+
     if ($glstatus == 2)
     {
       $mydel = 'none';
@@ -922,6 +1266,14 @@ class petty_cash extends modules
     $sqlcc = "SELECT dcccode || ' ' || dccname, dccid FROM dept_cost_center ORDER BY dcccode";
     $rscc = $base->dbquery($sqlcc);
 
+    $status = $base->dbGetOne("SELECT alstatus FROM approval_log al WHERE altype=26 AND ref_id={$gltid}");
+    $status_history = 'f';
+    if ($status == 1) {
+      $status_history = 't';
+    }
+
+    //echo 'INI STATUS'. $status_history;
+
     for($i=0; $i<$rec['numline']; $i++)
     {
       if ($pccid[$i] == '') $pccid[$i] = '-1';
@@ -955,9 +1307,56 @@ class petty_cash extends modules
 
     $tpl->assign($rec);
 
+    $sql  = "
+      SELECT TO_CHAR(al.aldate, 'DD-Mon-YYYY') AS aldate,
+			al.alnote, al.alstatus, p.name_real
+			FROM approval_log al, person p
+      WHERE al.alby=p.pid AND al.altype=26 AND ref_id={$gltid} ";
+    $rs = $base->dbQuery($sql);
+
+    // total_approve
+    $approve_log = 0;
+    // approval log
+    $tpl->defineDynamicBlock('log');
+
+    if ($rs->EOF) $tpl->assign('log', '');
+      while(!$rs->EOF)
+      {
+        $approve_log++;
+        $tpl->assignDynamic('log', array(
+        'log_date'  => $rs->fields['aldate'],
+        'log_note'  => $rs->fields['alnote'],
+        'log_by'    => $rs->fields['name_real'],
+        'log_app'   => $rs->fields['alstatus']==1 ? 'Approved' : 'Rejected',
+        ));
+        $tpl->parseConcatDynamic('log');
+        $rs->moveNext();
+    }
+
+
     $tpl->defineDynamicBlock(array('approval'));
     $tpl->Assign('approval','');
 
+    $cek_last_approve = $base->dbgetone("SELECT al.alstatus
+FROM approval_log al
+JOIN (
+    SELECT ref_id, MAX(alid) AS last_id
+    FROM approval_log
+    WHERE altype = 26
+    GROUP BY ref_id
+) x ON x.last_id = al.alid WHERE al.ref_id = {$gltid}");
+    if($approve_log > 0){
+	    if($cek_last_approve == '1'){
+		    $css_approve = '';
+		    $css_form_approve =  '';
+		    $css_hide_btn_approve = 'display:none;';
+	    }else{
+	    	$css_approve = 'display:none;';
+	    }
+   }else{
+   	$css_approve = '';
+	$css_form_approve = '';
+   }
     $tpl->Assign(array(
       'OPS' => $modname,
       'DOCID' => $glcode,
@@ -974,12 +1373,18 @@ class petty_cash extends modules
       'gltid' => $gltid,
 			'desc_header'=> $base->dbGetOne("SELECT description FROM gl_trans WHERE gltid = $gltid"),
       'SID' => MYSID,
+      'CURRENT_DATE' => date('d-m-Y'),
+      'DISP'	 => ($status_approved == 't') ? 'display:none' : '',
+      'DISP2'	 => $css_form_approve,
+      'VBTN_DELETE' => ($approve_log == 0) ? '<input class="btn btn-default" type=button name="savenow5" value=" HAPUS " onCLick="chek_values(5);" style="display:{MYDEL0}">' : '',
+      'DISP_APPROVE' => $css_approve,
+      'HIDE_BTN_APPROVE' => $css_hide_btn_approve
       //'' => $,
     ));
 
     $this->tpl = $tpl;
   }/*}}}*/
-
+  
   function sub_setup_type($base){
    if ($_SESSION['userdata']->pid==1) $base->db->debug=true; 
     $tpl = $base->_get_tpl('petty_list_setup.html');

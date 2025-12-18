@@ -625,6 +625,8 @@ var MedicalSupport = {
 						var jam_sampling = $('#jam_sampling').val();
 						var tgl_perjanjian = $('#tgl_perj_lab').val();
 						var lab_tester = $('#lab_tester_id').val();
+						var type_con = $('#type_con_lab').val();
+						var finish_note = $(`#finish_note_lab_${type_con}`).val();
 
 						var lab_ids 		= [];
 						var lab_citos 	= {};
@@ -706,6 +708,8 @@ var MedicalSupport = {
 							tgl_perjanjian: tgl_perjanjian,
 							ext_locid: ext_locid,
 							klinotes: nk_lab,
+							type_con: type_con,
+							finish_note: finish_note,
 						};
 						var data1 = {
 							cmd: 'apiCekOrderLab',

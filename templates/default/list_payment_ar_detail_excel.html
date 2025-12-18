@@ -1,0 +1,52 @@
+<!-- start list_payment_ar_detail_excel.html -->
+<h1>{header_excel}</h1>
+<h1>{TITLE} - PERIODE {TGLS} SAMPAI  {TGLE}</h1>
+
+<div class="listing">
+
+  <table width="100%"  align="center" border="0" cellspacing="1" cellpadding="5">
+
+ <tr>
+    <th>{NO}</th>
+    <th>{DATE}</th>
+    <th>{TRANS}</th>
+    <th>KODE AR</th>
+    <th>PENJAMIN</th>
+    <th>TGL. APPROVE</th>
+    <th>AMOUNT</th>
+    <th>DISKON</th>
+    <th>GRAND TOTAL</th>
+    <th>BUKU KAS</th>
+    <th>DIBEKUKAN OLEH</th>
+    <th>FINALISASI OLEH</th>
+    <th>STATUS</th>
+    <th>KETERANGAN</th>
+    <th>STATUS APPROVAL</th>
+    <th>KETERANGAN APPROVAL</th>
+    </tr>
+
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+ <tr class="{LABEL}">
+    <td>{VNO}</td>
+    <td>{VDATE}</td>
+    <td><div align="center">{VTRANS}</div></td>
+    <td><div align="center">{VINVOICE_NUM}</div></td>
+    <td><div align="left">{VPENJ}</div></td>
+    <td>{VCREATE_APPROVED}</td>
+    <td align="right">{VNOMINAL_ASLI}</td>
+    <td>{VDISKON}</td>
+    <td>{VAMOUNT}</td>
+    <td>{VCOACODE}</td>
+    <td>{VDIBEKUKAN_OLEH}</td>
+    <td>{VFINALISASI_OLEH}</td>
+    <td>{VSTAT}</td>
+    <td>{VKETERANGAN}</td>
+    <td>{VAPPROVAL_STATUS}</td>
+    <td>{VAPPROVE_NOTE}</td>
+    </tr>
+	
+  <!-- END DYNAMIC BLOCK: row -->
+  
+</table>
+</div>
+<!-- end list_payment_ar_detail_excel.html -->

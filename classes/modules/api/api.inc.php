@@ -678,14 +678,15 @@ class api extends Modules
 		} else {
 			while (!$rs->EOF) {
 				$romid = $rs->fields['romid'];
-				$path = $base->kcfg['basedir'].'hasil_penunjang/';
-				//$path_baru = $base->kcfg['basedir'].'hasil_penunjang/lab';
-				$filename = $path . "LAB_" . $no_reg . "_" . $romid . ".pdf";
-				//$filename_baru = $path . $romid . ".pdf";
-				$file_list[] = $filename;
+				//$path = $base->kcfg['basedir'].'hasil_penunjang/';
+				$path_baru = $base->kcfg['basedir'].'hasil_penunjang/lab/';
+				//$filename = $path . "LAB_" . $no_reg . "_" . $romid . ".pdf";
+				$filename_baru = $path_baru . $romid . ".pdf";
+				$file_list[] = $filename_baru;
 
-				
-				if (file_exists($filename)) {
+				//echo $filename_baru;
+
+				if (file_exists($filename_baru)) {
 					$romid_list[] = [
 						'romid' => $romid,
 						'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']

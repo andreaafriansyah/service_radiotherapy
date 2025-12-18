@@ -1612,7 +1612,7 @@
 
     function sub_apiSaveSOAP($base)
     {
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+       //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = @intval($this->get_var('regpid'));
       $pid    = @intval($this->get_var('pid')); # cegah_salah
@@ -2255,6 +2255,10 @@
       $locid_bapak = $locid;
       $doc_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
       $cito   = $r->fields['cito'] == 't' ? 'on' : '';
+      
+      $conclucion = json_decode($r->fields['other_data']);
+      $type_con = is_object($conclucion) ? $conclucion->conclucion->type : $conclucion;
+      $finish_note = is_object($conclucion) ? $conclucion->conclucion->text : $conclucion;
 
       if ($doc_id == '') $doc_id = NULL;
             
@@ -4478,25 +4482,29 @@
         $is_utama = $r->fields['cito'];
         $user     = $r->fields['user_id'];
 
-        $q = "INSERT INTO patient_icd(regpid, icdid, is_utama, create_time, create_id, umur, umur_bln, umur_hari) 
-                            VALUES($regpid, $icdid, '$is_utama', 'NOW()', $user, $umur, $umur_bln, $umur_hari)";
-        $ok = $base->db->Execute($q);
+$sql = "SELECT * FROM patient_icd WHERE regpid = $regpid AND icdid = $icdid";
+$rs  = $base->dbquery($sql);
 
-        if ( !$ok )
-        {
-          $errormsg = $base->db->errormsg();
-          $base->db->rollBackTrans();
+if (!$rs || $rs->EOF) {
+    // Jika tidak ditemukan, insert
+    $q = "INSERT INTO patient_icd(regpid, icdid, is_utama, create_time, create_id, umur, umur_bln, umur_hari) 
+          VALUES($regpid, $icdid, '$is_utama', NOW(), $user, $umur, $umur_bln, $umur_hari)";
+    $ok = $base->db->Execute($q);
 
-          if ( strpos($errormsg, 'duplicate key value violates unique constraint "unik_regpid_id"') > 0 )
-          {
+    if ( !$ok ) {
+        $errormsg = $base->db->errormsg();
+        $base->db->rollBackTrans();
+
+        if ( strpos($errormsg, 'duplicate key value violates unique constraint "unik_regpid_id"') > 0 ) {
             $parsedMsg = getContents($errormsg, '=(', ')');
             $x_parsedMsg = explode(',', trim($parsedMsg[0]));
             $icd = $base->dbGetOne("SELECT kode || ' ' || nama FROM icd10 WHERE icdid = " . $x_parsedMsg[0]);
             $errormsg = "Diagnosa " . $icd . " sudah ada di dalam database, tidak boleh input Diagnosa yg sama dalam satu registrasi. Silakan sesuaikan kembali inputan Diagnosa pada SOAP ini untuk melanjutkan proses.";
-          }
-
-          die(json_encode(array('success'=>false, 'msg'=>"Terdapat kesalahan pada proses input Diagnosa : \n " . $errormsg))); 
         }
+
+        die(json_encode(array('success'=>false, 'msg'=>"Terdapat kesalahan pada proses input Diagnosa : \n " . $errormsg)));
+    }
+}
 
         $r->moveNext();
       }
@@ -7143,6 +7151,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $palid   = $this->get_var('palid', '','txt');
       $user   = $this->S['userdata']->pid;
 
+      $type_con = $this->get_var('type_con', '','txt');
+      $finish_note = $this->get_var('finish_note', '','txt');
+
       $perawat_id = $this->get_var('perawat_id');
 
       $is_disc      = $this->get_var('cdis','f');
@@ -7296,6 +7307,27 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $nvdiag = str_replace(array('"',"'"), array('',''), $vdiag);
 
           $add_value = $add_field = '';
+          if($tipe == 'lab' )
+          {
+            if ($tgl_sampling !='') {
+              $add_field .= ", tgl_konsul";
+              $add_value .= ", '".$tgl_sampling."'";
+            }
+
+            if ($type_con != '' && $finish_note != '') {
+              $conclucion = [
+                'conclucion' => [
+                  'type' => $type_con,
+                  'text' => $finish_note,
+                ]
+              ];
+
+              $conclucion = json_encode($conclucion);
+              $add_field .= ", other_data";
+              $add_value .= ", '{$conclucion}'";
+            }
+          }
+
           // if($tipe == 'lab' AND $tgl_sampling !='')
           // {
           //    $add_field = ", tgl_konsul";

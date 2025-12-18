@@ -1,0 +1,153 @@
+<!-- START: bridging_allianz.html -->
+
+<style type="text/css">
+    table tr th {
+        vertical-align: middle;
+    }
+
+    h2 span {
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+</style>
+
+<!-- B: Functions -->
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Close</a></li>
+        <li>
+            <a href="#"
+                onClick="popFullScreen('cetak.php?mod=kasir_nh&cmd=bridging_allianz&regpid={REGPID}&pid={PID}&is_excel=yes&jenis_detail={VAL_DGN_DETAIL}&{SID}');">EXCEL</a>
+        </li>
+        <li><a href="#" class="stg">Setting</a></li>
+    </ul>
+
+    <script>
+        $(document).ready(function () {
+            $('.stg, .cls').click(function () {
+                $('.set').slideToggle(500);
+                return false;
+            });
+        });
+    </script>
+
+    <div class="set" id="dsetting" style="display: none;">
+        <div class="swr">
+            <form id="frm" name="frm" method="POST"
+                action="?mod=kasir_nh&cmd=bridging_allianz&regpid={REGPID}&pid={PID}&all={VALL}&printable=notyet&tipe={VTIPE}&dijamin=true&{SID}">
+                <input type="hidden" name="print" id="print" value="" />
+                <input type="hidden" name="dijamin" id="dijamin" value="{DIJAMIN}" />
+                <input type="hidden" name="tambahan" id="tambahan" value="{VTAMBAHAN}" />
+                <input type="hidden" name="ifirm_id_tambahan" id="ifirm_id_tambahan" value="{VIFIRM_ID_TAMBAHAN}" />
+
+                <div class="tableTitle frm">Print Settings</div>
+                <table width="100%" class="bdr1 pad sml">
+                    <tbody>
+                        <tr>
+                            <td class="label" style="vertical-align: middle;">{{Jenis Detail (OK)}}</td>
+                            <td>
+                                <input type="radio" name="jenis_detail" id="dengan_detail" value="dengan_detail"
+                                    {CHK_DENGAN_DETAIL}> Dengan detail
+                                <input type="radio" name="jenis_detail" id="tanpa_detail" value="tanpa_detail"
+                                    {CHK_TANPA_DETAIL}> Tanpa detail
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <input type="submit" name="submit" value="{{RELOAD}}" class="btn btn-primary" />
+            </form>
+        </div>
+    </div>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+<!-- E: Functions -->
+
+<!-- BEGIN DYNAMIC BLOCK: header_list -->
+{MENUTITLE}
+<!-- END DYNAMIC BLOCK: header_list -->
+<table width="100%" class="bdr1 pad">
+    <thead>
+        <tr>
+            <th align="center">PROVID</th>
+            <th align="center">PROVIDER_NAME</th>
+            <th align="center">SERVICECODE</th>
+            <th align="center">SERVICECODE DESCRIPTION</th>
+            <th>SERVICECODE KELAS</th>
+            <th>KELAS</th>
+            <th align="center">RUANG BEDAH (SURGERY)/ RUANG NON BEDAH )NON SURGERY)</th>
+            <th>HELPER</th>
+            <th align="center">TARIFF</th>
+            <th align="center">TARIFF DESCRIPTION </th>
+            <th align="center">QUANTITY </th>
+            <th align="center">TOTAL BILLED</th>
+            <th align="center">GIVEN DATE (month, day, year)</th>
+            <th align="center">HEAMODIALISA/CHEMOTHERAPY/ODC/PHYSIOTHERAPY/RADIOTHERAPY</th>
+            <th align="center">HEAMODIALISA/CHEMOTHERAPY/ODC/PHYSIOTHERAPY/RADIOTHERAPY DESCRIPTION</th>
+            <th align="center">ICD_X_DIAGNOSIS_PRIMARY</th>
+            <th align="center">ICD_X_DESC_PRIMARY</th>
+            <th align="center">ICD_X_DIAGNOSIS_SECONDARY</th>
+            <th align="center">ICD_X_DESC_SECONDARY</th>
+            <th align="center">PHYSICIAN NAME</th>
+            <th align="center">PHYSICIAN DESCRIPTION (UMUM IGD/DPJP/DPJP KONSULEN/POLIKLINIk)</th>
+            <th align="center">CLIENT NAME</th>
+            <th align="center">CLIENTS DOB (month, day, year)</th>
+            <th align="center">CLIENTS SEX</th>
+            <th align="center">CLIENTS ADDRESS</th>
+            <th align="center">CLIENTS MEMBER ID</th>
+            <th align="center">CLIENTS MR NUMBER</th>
+            <th align="center">CLIENTS INVOICE NUMBER</th>
+            <th align="center">CLIENTS REGISTER NUMBER</th>
+            <th align="center">CLIENTS OTHER NUMBER</th>
+            <th align="center">SERVICE_DATE_FROM</th>
+            <th align="center">SERVICE_DATE_TO</th>
+            <th align="center">LoS</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center"></td>
+            <td align="center"></td>
+            <td align="left">
+                {VSERVICECODE}
+            </td>
+            <td align="left">{VSERVICECODE_DESC}</td>
+            <td align="left">{VSERVICECODE_KELAS}</td>
+            <td>{VKELAS_ALLIANZ}</td>
+            <td>{VRUANG}</td>
+            <td>{VHELPER}</td>
+            <td>{VTARIFF}</td>
+            <td>{VTARIFF_DESC}</td>
+            <td align="center">{VQUANTITY}</td>
+            <td align="center">{VTOTBILLED}</td>
+            <td valign="middle">{VGIVEN}</td>
+            <td>{VHAEMO}</td>
+            <td>{VHAEMO_KET}</td>
+            <td>{VICDXPRIMARY}</td>
+            <td>{VICDXDESCPRIMARY}</td>
+            <td>{VICDXSECONDARY}</td>
+            <td>{VICDXDESCSECONDARY}</td>
+            <td>{VPHISIC}</td>
+            <td>{VPHISICDESC}</td>
+            <td>{VCLIENT}</td>
+            <td>{VCLIENTDOB}</td>
+            <td>{VCLIENTSEX}</td>
+            <td>{VCLIENTADD}</td>
+            <td>{VCLIENTMEMBER}</td>
+            <td>{VCLIENTRM}</td>
+            <td>{VCLIENTINVOICE}</td>
+            <td>{VCLIENTREGISTER}</td>
+            <td> </td>
+            <td>{VSERVICEFROM}</td>
+            <td>{VSERVICETO}</td>
+            <td style="white-space: nowrap;">{VLOS}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+</div>
+
+<!-- END: bridging_allianz.html -->

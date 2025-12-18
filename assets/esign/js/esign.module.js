@@ -27,8 +27,15 @@ var EsignModule = {
 		'patient_bill_kasir': [
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
 		],
+		'general_consent_patient': [
+			{ signatureName: 'OTHER', name: 'Petugas', personType: 'user' },
+			{ signatureName: 'PASIEN', name: 'Penerima', personType: 'patient' },
+		],
+		'purchasing': [
+			{ signatureName: 'PETUGAS', name: 'Petugas', personType: 'user' },
+		],
 	},
-	SwalModule: [ 'laboratorium', 'radiologi', 'kasir' ],
+	SwalModule: [ 'laboratorium', 'radiologi', 'kasir', 'general_consent' ],
 
 	OpenEsignDocument: function () {
 		let regpid = $(this).data('esign-regpid');
@@ -353,6 +360,7 @@ var EsignModule = {
 		let sourceMst = source;
 		if (source.includes('patient_bill_kasir')) sourceMst = 'patient_bill_kasir';
 		else if (source.includes('patient_bill')) sourceMst = 'patient_bill';
+		else if (source.includes('general_consent_patient')) sourceMst = 'general_consent_patient';
 		EsignModule.mstEsign[sourceMst].forEach(function (src, i) {
 			let row = $(tplRow);
 			let option = signerOption.clone();
@@ -397,8 +405,8 @@ var EsignModule = {
 					});
 					$(document).off('click', '.swal2-container #buttonSubmit').on('click', '.swal2-container #buttonSubmit', EsignModule.SignerSubmitHandler);
 					$("select.signer-list").select2({
-						width:'100%',
-						dropdownParent: $('.swal2-container'),
+					 	width:'100%',
+					 	dropdownParent: $('.swal2-container'),
 					});
 				},
 			})

@@ -118,13 +118,15 @@ class Poly extends Modules
     $tpl->assign('TAMBAH',$base->getLang('Tambah'));
   $tpl->assign('SID',MYSID);
 
-  $mod = $this->get_var('mod','','txt');
-    $is_inactive = $this->get_var('is_inactive');
-    $isdel = $this->get_var('isdel');
-    $name= $this->get_var('name');
-    $dept_list= $this->get_var('dept_list');
-    $dept_type= $this->get_var('dept_type');
-    $is_mobile= $this->get_var('is_mobile');
+  	$mod = $this->get_var('mod','','txt');
+    $is_inactive = $this->get_var('is_inactive', '', 'txt');
+    $isdel = $this->get_var('isdel', '', 'txt');
+    $name= $this->get_var('name', '', 'txt');
+    $dept_list= $this->get_var('dept_list', '', 'txt');
+    $dept_type= $this->get_var('dept_type', '', 'txt');
+    $is_mobile= $this->get_var('is_mobile', '', 'txt');
+	$is_vip= $this->get_var('is_vip', '', 'txt');
+	$kode_satusehat= $this->get_var('kode_satusehat', '', 'txt');
     $dgid = $this->get_var('dgid');
 
     $cbsql = "SELECT 'Active' as name, 'f' as status UNION ALL SELECT 'Inactive' as name, 't' as status";
@@ -149,6 +151,9 @@ class Poly extends Modules
   $cbrs  = $base->dbQuery($cbsql);
   $cb_dept_list =  $cbrs->getMenu2('dept_list',$dept_list,true,false,0, ' onchange="this.form.submit();" class="textbox"');
 
+  $rstipepoli  = $base->dbQuery("SELECT type_name,mtdid FROM mst_type_dept ORDER BY mtdid");
+  $cbtipepoli =  $rstipepoli->getMenu2('kode_satusehat',$kode_satusehat,true,false,0, ' class="textbox"');
+
   $rs_dgid  = $base->dbQuery("SELECT nama_group, dgid FROM department_group ORDER BY nama_group");
   $cb_dgid =  $rs_dgid->getMenu2('dgid', $dgid, true, false, 0, ' onchange="this.form.submit();" class="textbox"');
 
@@ -162,6 +167,7 @@ class Poly extends Modules
         'sel_mobile' => $is_mobile == '' ? 'selected' : '',
         'sel_f_mobile' => $is_mobile == 'f' ? 'selected' : '',
         'sel_t_mobile' => $is_mobile == 't' ? 'selected' : '',
+		'CBTIPEPOLI' => $cbtipepoli,
     ));
 
     $addSql = "";
@@ -186,8 +192,13 @@ class Poly extends Modules
     if($dgid!='')
         $addSql .= " AND a.dgid = ".$dgid." ";
 
-    $sql = "SELECT a.*, b.nama_group FROM department a
-						LEFT JOIN department_group b ON a.dgid = b.dgid
+	if($kode_satusehat!='')
+        $addSql .= " AND kode_satusehat= '".$kode_satusehat."' ";
+
+    $sql = "SELECT a.*, b.nama_group, c.type_name 
+			FROM department a
+			LEFT JOIN department_group b ON a.dgid = b.dgid
+			LEFT JOIN mst_type_dept c ON a.kode_satusehat = c.mtdid
             WHERE --(dept_type IN ('0','1') AND is_del<>'t') or did IN (15,16)
                   1=1 
                   ".$addSql."
@@ -227,6 +238,7 @@ class Poly extends Modules
             'START'   => "&nbsp;{$rs->fields['start_hour']}",
             'END'     => "&nbsp;{$rs->fields['end_hour']}",
             'LOCATION'=> "&nbsp;{$rs->fields['dept_location']}",
+			'TYPE_NAME'=> "&nbsp;{$rs->fields['type_name']}",
             'CLASS' => ($rs->fields['is_del']=='t' || $rs->fields['is_inactive']=='t') ? 'bg-color-red' : '',
             'is_mobile' => ($rs->fields['is_mobile']=='t') ? '<i style="font-size:18px;color:#03C988 " class="fa fa-check"></i>' : '<i style="font-size:18px;color:#CD0404 " class="fa fa-times"></i>',
             'VFUNGSI'=>$fungsi
@@ -860,6 +872,10 @@ function sub_view_detail_poly($base)/*{{{*/
     $pplid_bhp = $this->_cb_pos_pl($base,'pplid_bhp',$rs->fields['pplid_bhp']);
     $pplid_alat = $this->_cb_pos_pl($base,'pplid_alat',$rs->fields['pplid_alat']);
     $pplid_adm = $this->_cb_pos_pl($base,'pplid_adm',$rs->fields['pplid_adm']);
+	
+	$rstipepoli  = $base->dbQuery("SELECT type_name,mtdid FROM mst_type_dept ORDER BY mtdid");
+    $cbtipepoli =  $rstipepoli->getMenu2('kode_satusehat',$rs->fields['kode_satusehat'],true,false,0, ' class="textbox"');
+
     $tpl->assign(array(
       'TOMBOL'=> '<input type="button" class="buttons" name="tambah2" value="Tambah Akun Baru" onClick="NewWindow(\'?mod=poly_gl_edit_coa&gctid=4&'.SID.'\', \'myname\', \'600\', \'400\', \'auto\')">',
       'cb_tindakan_medik' => $pplid_medik,
@@ -869,6 +885,7 @@ function sub_view_detail_poly($base)/*{{{*/
       'cb_adm' => $pplid_adm,
       'sel_f_mobile' => $rs->fields['is_mobile'] != 't' ? 'selected' : '',
       'sel_t_mobile' => $rs->fields['is_mobile'] == 't' ? 'selected' : '',
+	  'CBTIPEPOLI' => $cbtipepoli,
       //'VCONSULT_IN' => $consultIn->getMenu2('consultin',$this->get_var('consultin',$rs->fields['coaid']),false,false,0,'class="textbox"'),
       //'VCONSULT_OUT' => $consultOut->getMenu2('consultout',$this->get_var('consultout',$rs->fields['coaid']),false,false,0,'class="textbox"'),
       //'VOT_IN' => $otIn->getMenu2('otin',$this->get_var('otin',$rs->fields['coaid']),false,false,0,'class="textbox"'),
@@ -1107,11 +1124,12 @@ function sub_view_detail_poly($base)/*{{{*/
     $record['pplid_bhp'] = $this->get_var('pplid_bhp');
     $record['pplid_alat'] = $this->get_var('pplid_alat');
     $record['pplid_adm'] = $this->get_var('pplid_adm');
-
     $record['dept_type'] = $this->get_var('dept_type');
     $record['is_inactive'] = $this->get_var('is_inactive');
     $record['is_del'] = $record['is_inactive'];
-    $record['is_mobile'] = $this->get_var('is_mobile');
+    $record['is_mobile'] = $this->get_var('is_mobile', '', 'txt');
+	$record['is_vip'] = $this->get_var('is_vip', '', 'txt');
+	$record['kode_satusehat'] = $this->get_var('kode_satusehat', 0, 'int');
     $record['dgid'] = $this->get_var('dgid');
 
     if (($record['is_dept_list'] == 3) && ($this->get_var('dept_type')==1))
@@ -2314,19 +2332,22 @@ function sub_poly_wait_update($base)/*{{{*/
                         (SELECT 'Unit Penunjang', 3) UNION ALL 
                         (SELECT 'Office', 4) UNION ALL
                         (SELECT 'Other', 5)");
-		  
+
+			$rstipepoli  = $base->dbQuery("SELECT type_name,mtdid FROM mst_type_dept ORDER BY mtdid");
+			$cbtipepoli =  $rstipepoli->getMenu2('kode_satusehat','',true,false,0, ' class="textbox"');	
 			
 			$tpl->assign(array(
-					'TOMBOL'=> '<input type="button" class="buttons" name="tambah2" value="Tambah Akun Baru" onClick="NewWindow(\'?mod=poly_gl_edit_coa&gctid=4&'.MYSID.'\', \'myname\', \'600\', \'400\', \'auto\')">',
-					'VCONSULT_IN' => $consultIn->getMenu2('mytype[consult_in]',$this->get_var('consult_in'),false,false,0,'class="textbox"'),
-					'VCONSULT_OUT' => $consultOut->getMenu2('mytype[consult_out]',$this->get_var('consult_out'),false,false,0,'class="textbox"'),
-					'VOT_IN' => $otIn->getMenu2('mytype[ot_in]',$this->get_var('ot_in'),false,false,0,'class="textbox"'),
-					'VOT_OUT' => $otOut->getMenu2('mytype[ot_out]',$this->get_var('ot_out'),false,false,0,'class="textbox"'),
-					'VTREATMENT_IN' => $treatmentIn->getMenu2('mytype[treatment_in]',$this->get_var('treatment_in'),false,false,0,'class="textbox"'),
-					'VTREATMENT_OUT' => $treatmentOut->getMenu2('mytype[treatment_out]',$this->get_var('treatment_out'),false,false,0,'class="textbox"'),
-					'VJDOC' => $rs5->getMenu2('jdoc',$jdoc,false,false,0, 'class="textbox"'),
-                    'CB_MENU_LIST_D'=>$rs_dept->getMenu2('is_dept_list',$is_dept_list,false,false,0,'id="is_dept_list" class="textbox" onChange="cek_khusus();"'),//add icep 100712  
-					));			
+				'TOMBOL'=> '<input type="button" class="buttons" name="tambah2" value="Tambah Akun Baru" onClick="NewWindow(\'?mod=poly_gl_edit_coa&gctid=4&'.MYSID.'\', \'myname\', \'600\', \'400\', \'auto\')">',
+				'VCONSULT_IN' => $consultIn->getMenu2('mytype[consult_in]',$this->get_var('consult_in'),false,false,0,'class="textbox"'),
+				'VCONSULT_OUT' => $consultOut->getMenu2('mytype[consult_out]',$this->get_var('consult_out'),false,false,0,'class="textbox"'),
+				'VOT_IN' => $otIn->getMenu2('mytype[ot_in]',$this->get_var('ot_in'),false,false,0,'class="textbox"'),
+				'VOT_OUT' => $otOut->getMenu2('mytype[ot_out]',$this->get_var('ot_out'),false,false,0,'class="textbox"'),
+				'VTREATMENT_IN' => $treatmentIn->getMenu2('mytype[treatment_in]',$this->get_var('treatment_in'),false,false,0,'class="textbox"'),
+				'VTREATMENT_OUT' => $treatmentOut->getMenu2('mytype[treatment_out]',$this->get_var('treatment_out'),false,false,0,'class="textbox"'),
+				'VJDOC' => $rs5->getMenu2('jdoc',$jdoc,false,false,0, 'class="textbox"'),
+				'CB_MENU_LIST_D'=>$rs_dept->getMenu2('is_dept_list',$is_dept_list,false,false,0,'id="is_dept_list" class="textbox" onChange="cek_khusus();"'),//add icep 100712  
+				'CBTIPEPOLI' => $cbtipepoli,
+			));			
 			/*$rs4->moveFirst();
 			$tpl->assign(array(
 					'SCURCOA2' => $rs4->getMenu2('gmtid_visite',$this->get_var('gmtid_visite'),false,false,0,'class="textbox"')					

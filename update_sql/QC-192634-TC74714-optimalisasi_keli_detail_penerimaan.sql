@@ -8,22 +8,15 @@ FUNGSI INI MENCARI TANGGAL DIMANA ITEM AKAN MINUS
 BILA DIKURANGI "myvol" PADA RANGE WAKTU TERTENTU
 BILA RETURN NULL MAKA TIDAK AKAN ADA YG MINUS
 ***/
-  /* QC-192634-TC74714 */
-  WITH dates AS (
-    SELECT DISTINCT trans_date 
-    FROM inventory_daily
-    WHERE trans_date BETWEEN DATE(myfrom_date) AND DATE(myto_date)
-  )
-  SELECT trans_date
-  INTO ret
-  FROM dates
-  WHERE (
-      get_valid_qty(mykode_brg, mykode_satuan, mykode_gk, trans_date, myreff_date) - myvol
-  ) < 0
-  ORDER BY trans_date ASC
-  LIMIT 1;
-  /* QC-192634-TC74714 */
 
+  SELECT INTO ret a.trans_date
+  FROM (SELECT DISTINCT trans_date 
+          FROM inventory_daily 
+          WHERE kode_brg = mykode_brg AND kode_gk = mykode_gk AND 
+                trans_date >= DATE(myfrom_date) AND trans_date <= myto_date) a 
+  WHERE a.trans_date >= DATE(myfrom_date) AND a.trans_date <= myto_date AND
+      (get_valid_qty(mykode_brg,mykode_satuan,mykode_gk,a.trans_date, myreff_date)-myvol) < 0
+  LIMIT 1;
   IF ret IS NOT NULL THEN
     return ret;
   END IF;
