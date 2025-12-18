@@ -29706,7 +29706,8 @@ if ($gaaid <> 0 && $mystatus =='4'){
     
     $tpl = $base->_get_tpl('list_finance_dp.html');
 
-    $tpl->defineDynamicBlock('row');
+   // $tpl->defineDynamicBlock('row');
+   $tpl->defineDynamicBlock(array('row','search'));
 
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
@@ -29714,6 +29715,14 @@ if ($gaaid <> 0 && $mystatus =='4'){
     $faktur_pajak = trim($this->get_var('faktur_pajak'));
     $kode_po = trim($this->get_var('kode_po'));
     $coid = $this->get_var('coid');
+
+    $xls = $this->get_var('xls');
+    if ($xls == 'yes')
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=laporan_down_payment.xls');
+        $tpl->assign('search','');
+    }
 
     $res_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
 
@@ -29752,7 +29761,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
     $p = new TeraNavbar($base,'row'); 
     // $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
     $p->show_page_num = $show_page_list;
-    if ($this->get_var('xls') == 'yes')
+    if ($xls == 'yes')
     {
       $rs = $base->dbquery($sql); //ngga ada paging
     }

@@ -1,0 +1,76 @@
+<!-- START : bpjs/monitoring_pengiriman_new_jkn.html -->
+<style type="text/css">
+        table tr th {
+                vertical-align: middle;
+        }
+
+        h2 span {
+                text-transform: uppercase;
+                font-weight: bold;
+        }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+        <ul>
+                <li><a href="#" onClick="window.print();">Print</a></li>
+                <li><a href="#" onClick="window.close();">Close</a></li>
+        </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+        <h3>Monitoring Antrian JKN Mobile
+                <span>{VFILTER}</span>
+        </h3>
+
+        <table width="100%" class="bdr1 pad">
+                <thead>
+                        <tr>
+                                <th rowspan="2">No</th>
+                                <th rowspan="2">No. RM</th>
+                                <th rowspan="2">Nama Pasien</th>
+                                <th rowspan="2">No Registrasi</th>
+                                <th rowspan="2">Tanggal Registrasi</th>
+                                <th rowspan="2">Kode Booking</th>
+                                <th rowspan="2">Departemen / Polikinik</th>
+                                <th colspan="9">Response Code Task ID</th>
+                        </tr>
+                        <tr>
+                                <th width="5%">T/A</th>
+                                <th width="5%">1</th>
+                                <th width="5%">2</th>
+                                <th width="5%">3</th>
+                                <th width="5%">4</th>
+                                <th width="5%">5</th>
+                                <th width="5%">TA Farmasi</th>
+                                <th width="5%">6</th>
+                                <th width="5%">7</th>
+                        </tr>
+                </thead>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                                <td align="center">{vno}</td>
+                                <td>{vpid}</td>
+                                <td>{vnama_pasien}</td>
+                                <td>{vno_reg}</td>
+                                <td>{vreg_date}</td>
+                                <td>{vkode_booking}</td>
+                                <td>{vname_formal}</td>
+                                <td align="center" style="{vm1_bg}">{vm1}</td>
+                                <td align="center" style="{v1_bg}">{v1}</td>
+                                <td align="center" style="{v2_bg}">{v2}</td>
+                                <td align="center" style="{v3_bg}">{v3}</td>
+                                <td align="center" style="{v4_bg}">{v4}</td>
+                                <td align="center" style="{v5_bg}">{v5}</td>
+                                <td align="center" style="{vm5_bg}">{vm5}</td>
+                                <td align="center" style="{v6_bg}">{v6}</td>
+                                <td align="center" style="{v7_bg}">{v7}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+                <!-- END DYNAMIC BLOCK: row -->
+        </table>
+        <!-- END : bpjs/monitoring_pengiriman_new_jkn.html -->

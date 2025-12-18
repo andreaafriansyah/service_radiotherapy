@@ -9290,7 +9290,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseMedicine($base)
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_medicine_list.html');
     $tpl->defineDynamicBlock('row');
@@ -9407,21 +9407,7 @@ class resep_pasien extends transaksi_farmasi
         }
       }
       // harga standar
-      /*$sql = "SELECT a.kode_brg, c.nama_brg, a.kode_satuan , d.selling as harga , 
-              SUM(a.vol*b.isikecil) AS volume_sisa 
-          FROM gl_transdetail a
-          JOIN barang_satuan b ON (a.kode_brg=b.kode_brg)
-          JOIN mst_barang c ON (c.kode_brg=a.kode_brg  AND a.kode_satuan=b.kode_satuan)
-          JOIN mst_harga_perusahaan d ON (a.kode_brg=d.kode_brg AND d.fgid=1 AND d.hcid=0)
-            WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
-                AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
-                AND a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan
-                AND (UPPER(c.kode_brg) LIKE '%".strtoupper($nama_item)."%' OR UPPER(c.nama_brg) LIKE '%".strtoupper($nama_item)."%') 
-                AND a.kode_gk=".$dept." AND DATE(a.reff_date) > '$tanggal'
-                AND DATE(a.trans_date) <= '$tanggal'
-            GROUP BY a.kode_brg, c.nama_brg, a.kode_satuan,d.selling
-            HAVING SUM(a.vol*b.isikecil) <> 0
-            ORDER BY a.kode_brg";*/
+
       $add_harga_kelas ="";
       if($asal=='rawat inap' && $firm_id!=0)
       {
@@ -9455,16 +9441,23 @@ class resep_pasien extends transaksi_farmasi
       $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
       $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
 
-      if ( $firm_id )
-      {		
-        if ( in_array($firm_id, explode(',', $ifirm_obat_bpjs)) ){
-          $filter .= " AND p_bpjs IS TRUE";		
-        }else{
-          $filter .= " AND p_umum IS TRUE";
-        }
-      }else{
-        $filter .= " AND p_umum IS TRUE";
-      }
+      $jenisPasien = '';
+
+      if ($firm_id) {
+	      $filter .= " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+
+  		if (in_array($firm_id, explode(',', $ifirm_obat_bpjs))) {
+    			$jenisPasien = " AND c.p_bpjs IS TRUE";
+		} 
+		/*else {
+    			$jenisPasien = " AND c.p_umum IS TRUE";
+		}*/
+       } 
+       /*else {
+  		$jenisPasien = " AND c.p_umum IS TRUE";
+       }*/
+
+      $filter .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
             
       if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
@@ -9475,7 +9468,8 @@ class resep_pasien extends transaksi_farmasi
               WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
                   AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
                   $filter
-                  AND a.kode_gk=$dept AND DATE(a.reff_date) > '$tanggal'
+		  AND a.kode_gk=$dept 
+		  AND DATE(a.reff_date) > '$tanggal'
                   AND DATE(a.trans_date) <= '$tanggal' AND c.is_logistik='f'
                   AND c.is_aktif='t'
               GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis, c.komposisi
@@ -17084,8 +17078,10 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_searchObatPengganti($base)
   {
-    $kode_brg = $this->get_var('q');
+	  //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	  $kode_brg = $this->get_var('q');
     $kode_gk  = $this->get_var('kode_gk');
+    $regpid = $this->get_var('regpid');
 
     $ifirm = $this->get_firm_id_by_reg($base, $regpid);
 
@@ -17093,21 +17089,23 @@ class resep_pasien extends transaksi_farmasi
     $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
     $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
 
-    $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
-
     if ( !$kode_brg ) die('kode barang kosong!');
-    if ( !$kode_gk ) die('kode gudang kosong!');
-    
-    if ( $ifirm )
-    {
-      if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
-        $addCond = " AND p_bpjs IS TRUE";
-      }else{
-        $addCond = " AND p_umum IS TRUE";
-      }
-    }else{
-      $addCond = " AND p_umum IS TRUE";
-    }
+    if ( !$kode_gk ) die('kode gudang kosong!'); 
+
+    if ($ifirm) {
+	 $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+	 
+	 if (in_array($ifirm, explode(',', $ifirm_obat_bpjs))) {
+              $jenisPasien = " AND c.p_bpjs IS TRUE";
+	 } 
+	 /*else {
+              $jenisPasien = " AND c.p_umum IS TRUE";
+	 }*/
+    } /*else {
+        $jenisPasien = " AND c.p_umum IS TRUE";
+	 }*/
+
+    $addCond .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
 
     $sql = "SELECT a.kode_brg, a.kode_brg || '-' || c.nama_brg as nama_brg
             FROM inventory_daily a
@@ -17115,11 +17113,12 @@ class resep_pasien extends transaksi_farmasi
               JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
             WHERE 1 = 1
               AND (
-								UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
-								OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
-								OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
-							)
-              AND a.kode_gk = $kode_gk AND DATE(a.reff_date) > DATE('NOW()')
+		UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
+		OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
+		OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
+	     )
+	      AND a.kode_gk = $kode_gk 
+	      AND DATE(a.reff_date) > DATE('NOW()')
               AND DATE(a.trans_date) <= DATE('NOW()') AND c.is_logistik = 'f'
               AND c.is_aktif = 't'
               $addCond

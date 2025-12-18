@@ -290,10 +290,12 @@
 							<!-- BEGIN DYNAMIC BLOCK: row_detail -->
 							
 							<tr style="border-bottom: 1px solid #ccc;">
-								<td style="white-space: normal;border: ;">&nbsp;&nbsp;{VNAMA_PARAM}</td>	
-								<td style="border: ;">&nbsp;{VRESULT}</td>
+								<!--<td style="white-space: normal;border: ;">&nbsp;&nbsp;{VNAMA_PARddAM}</td>	
+										<td style="border: ;">&nbsp;{VRESULT}</td>-->
 		                        			
 							</tr>
+							<td style="white-space: normal;border: ;">{VNAMA_PARAM}</td>
+							<td style="border: ;">&nbsp;{VRESULT}</td>
 							{VSUB_PARAM}
 							<!-- END DYNAMIC BLOCK: row_detail -->
 
@@ -338,7 +340,9 @@
 		</tbody>
 	</table>
 <div class="page-break"></div>
+<div style="display: {DISP_UPLOAD};">
 {UPLOAD_SECTION}
+</div>
 </div>
 <!-- E: Page Print -->
 
