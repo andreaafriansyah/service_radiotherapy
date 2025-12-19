@@ -3025,12 +3025,12 @@ $coaid_list = implode(',', $coaid_array);
       //debet /credit gainloss
 
       if($tipe == 'jual') {
-          if ($nilai_jual2 > $sisa_nilai) {
+          if ($dpp > $sisa_nilai) {
               $sql[] = "INSERT INTO 
                   gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
                   VALUES
                   (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},0,$nominal_lr,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
-          } else if ($nilai_jual2 < $sisa_nilai) {
+          } else if ($dpp < $sisa_nilai) {
               $sql[] = "INSERT INTO 
                   gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
                   VALUES
