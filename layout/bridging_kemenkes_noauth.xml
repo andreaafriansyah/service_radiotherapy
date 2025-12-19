@@ -4,7 +4,7 @@
   <part type="graphical" name="blank" sub="blank" />
 </top>
 <mid>
-  <part type="graphical" name="webservice.bridging_kemenkes" sub="updatekemenkes_crontab" />
+  <part type="graphical" name="webservice.bridging_kemenkes" sub="updatekemenkes_v2" />
 </mid>
 <low>
   <part type="graphical" name="blank" sub="" />

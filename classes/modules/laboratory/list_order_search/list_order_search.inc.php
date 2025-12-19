@@ -2802,7 +2802,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
             $is_header2 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child->fields['lpid']);
                       $nilai_normal2 = $is_header2 == 't' ? '' : $nilai_normal2;
 
-                      $result2 = $this->_get_nilai_hasil($tipe_hasil2, $rs_child->fields['result']);
+                      $result2_raw = $this->_get_nilai_hasil($tipe_hasil2, $rs_child->fields['result']);
+		      $result2 = nl2br($result2_raw);
                       if ($result2 == 'Negatif') $result2 = "Negative";
                       if ($result2 == 'Positif') $result2 = "Positif".$rs_child->fields['result_note'];
             if ($result2 == 'Reactive') $result2 .= " (".$rs_child->fields['result_note'].")";
@@ -2855,7 +2856,8 @@ else{
               $is_header3 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child3->fields['lpid']);
               $nilai_normal3 = $is_header3 ==  't' ? '' : $nilai_normal3;
 
-              $result3 = $this->_get_nilai_hasil($tipe_hasil3,$rs_child3->fields['result']);
+	      $result3_raw = $this->_get_nilai_hasil($tipe_hasil3,$rs_child3->fields['result']);
+	      $result3 = nl2br($result3_raw);
                           if ($result3 == 'Negatif') $result3 = "Negative";
                           if ($result3 == 'Positif') $result3 = "Positif".$rs_child3->fields['result_note'];
               if ($result3 == 'Reactive') $result3 .= " (".$rs_child3->fields['result_note'].")";
@@ -2903,7 +2905,8 @@ else{
                 $is_header4 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child4->fields['lpid']);
                 $nilai_normal4 = $is_header4 == 't' ? '' : $nilai_normal4;
 
-                $result4 = $this->_get_nilai_hasil($tipe_hasil4, $rs_child4->fields['result']);
+                $result4_raw = $this->_get_nilai_hasil($tipe_hasil4, $rs_child4->fields['result']);
+		$result4 = nl2br($result4_raw);
                               if ($result4 == 'Negatif') $result4 = "Negative";
                               if ($result4 == 'Positif') $result4 = "+".$rs_child4->fields['result_note'];
                 if ($result4 == 'Reactive') $result4 .= " (".$rs_child4->fields['result_note'].")";
