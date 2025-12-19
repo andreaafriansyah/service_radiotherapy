@@ -25174,6 +25174,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $regpid    = $this->get_var('regpid');
     $kode_supp = $this->get_var('coid');
     $doc_id    = $this->get_var('doctor_id');
+    $tipe_regis = $this->get_var('tipe_regis', 'f');
 
     $excel      = $this->get_var('is_excel'); 
         	$header_print = $this->temp_kop_surat($base);
@@ -25250,6 +25251,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $cari       = $noreg;
         $sqldok     = "AND rp.no_reg  ='".$noreg."'";
 				$add_reg    = "AND b.no_reg  ='".$noreg."'";
+    }
+
+    if($tipe_regis == 'f'){
+      $add_reg = " AND b.is_inpatient IS NOT TRUE";
+    }else if($tipe_regis == 't'){
+      $add_reg = " AND b.is_inpatient IS TRUE";
     }
 
 
@@ -25462,13 +25469,13 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     }
 
     $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
-                SELECT $new_select b.kode_reg, 
-                (CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg, 
+                SELECT $new_select b.kode_reg,
+                (CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
                 (CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
                 CASE
-                  WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS NOT TRUE THEN 'RJ'
-                  WHEN a.from_regpid IS NULL AND b.is_inpatient IS NOT TRUE THEN 'RJ'
-                  ELSE 'RI'
+                  WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                  WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                  ELSE 'RJ'
                 END AS tipe,
                 SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
                 MAX(CASE WHEN c.coaid IN (5257,5563) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_pendapatan,
@@ -25491,11 +25498,19 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 a.bphid IN (16,40)
                 AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
                 $add_reg
-                GROUP BY b.kode_reg, b.no_reg, d.no_reg, (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
-                $order_in
-        )x WHERE x.pendapatan > 0 $order_out";
-
-	}						  
+                GROUP BY b.kode_reg,
+                CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
+                CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END,
+                CASE
+                        WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                        WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                        ELSE 'RJ'
+                END
+                $add_group
+                --$order_in
+            )x WHERE x.pendapatan > 0 $order_out";
+        }
+		  
 
 		$rs     = $base->dbquery($sql);
 
