@@ -1012,16 +1012,23 @@
         function sub_askep_form (&$base)/*{{{*/
         {
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
-	    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
             $dp = New DateParse;
-
-            $alid = intval($this->get_var('alid'));
-            $pid = intval($this->get_var('pid'));
+	    $alid = intval($this->get_var('alid'));
+	    $pid = intval($this->get_var('pid'));
+	    $pid2 = intval($this->get_var('pid'));
+	                if($this->S['userdata']->pid == 1){
+	//	echo 'here pid 1'. $pid . "pid2".$pid2;       
+				//echo $this->get_var('regnum');
+            }
             $regnum = $this->get_var('regnum');
             $regpid = intval($this->get_var('regpid'));
+            $kode_askep_satusehat = $this->get_var('kode_askep_satusehat', '', 'txt');
 
-            $sql = "SELECT * FROM askep_list WHERE alid = ".$alid;
+            $sql = $alid ? 
+                "SELECT * FROM askep_list WHERE alid = $alid": 
+                "SELECT * FROM askep_list WHERE kode_askep_satusehat = '$kode_askep_satusehat'";
             $rs = $base->dbQuery($sql);
             $results = [];
             $results_404 = '';
@@ -1165,7 +1172,7 @@ $rsp = $base->dbquery($sqlp);
                     elseif ($last_education == 'SLA') $last_education2 = 'SMA';
                     elseif ($last_education2 == 'SLP') $last_education2 = 'SMP';
             else $last_education2 = strtoupper($last_education2);
-
+	    $opt_nurse2 = "";
             $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
             $sql_emp = $this->_comboDoctorNurse($base);
             $rs_emp = $base->dbQuery($sql_emp);
@@ -1181,7 +1188,18 @@ $rsp = $base->dbquery($sqlp);
                     $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 										$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
                     $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
-								}
+                    // Escape backtick dan karakter HTML
+$nama = htmlspecialchars($rs_emp->fields['nama'], ENT_QUOTES);
+
+// Ganti backtick agar aman untuk JS template literal
+$nama = str_replace('`', '&#96;', $nama);
+
+$ttd  = htmlspecialchars($rs_emp->fields['ttd_master'], ENT_QUOTES);
+$pid_emp  = htmlspecialchars($rs_emp->fields['pid'], ENT_QUOTES);
+
+$opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</option>';
+
+		}
 
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
@@ -1212,12 +1230,13 @@ $rsp = $base->dbquery($sqlp);
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
-								
+		'REGNUM'	    => $regnum,						
                 'DATA'              => $rs->fields['form_data'],
                 'RESULTS'           => $results,
                 'MSG_ERR'           => $results_404,
                 // 'DATA'              => $dom->saveHTML(),
-                'ALID'              => $alid,
+		'PID_NEW'	    => $pid2,
+                'ALID'              => $alid ?: $rs->fields['alid'],
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
@@ -1253,7 +1272,8 @@ $rsp = $base->dbquery($sqlp);
                 'RSCITY'        => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'city'"),
                 'TTD_USER'      => $base->dbGetone("SELECT ttd FROM emp WHERE pid = '{$_SESSION['userdata']->pid}'"),
                 'NAME_USER'     => $base->dbGetone("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'"),
-                'HEADER'        => '',
+		'HEADER'        => '',
+		'opt_nurse2' => $opt_nurse2,
                 'opt_doctor'    => $opt_doctor,
                 'opt_nurse'     => $opt_nurse,
                 'opt_emp'       => $opt_emp,
