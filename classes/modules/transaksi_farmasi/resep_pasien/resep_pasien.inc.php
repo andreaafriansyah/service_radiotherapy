@@ -9439,23 +9439,24 @@ class resep_pasien extends transaksi_farmasi
 
       $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
       $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
-      $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+      $ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
       $jenisPasien = '';
 
       if ($firm_id) {
 	      $filter .= " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
 
-  		if (in_array($firm_id, explode(',', $ifirm_obat_bpjs))) {
-    			$jenisPasien = " AND c.p_bpjs IS TRUE";
-		} 
-		/*else {
-    			$jenisPasien = " AND c.p_umum IS TRUE";
-		}*/
-       } 
-       /*else {
-  		$jenisPasien = " AND c.p_umum IS TRUE";
-       }*/
+        if (in_array($firm_id, explode(',', $ifirm_obat_bpjs))) {
+          $jenisPasien = " AND c.p_bpjs IS TRUE";
+        }else if (!in_array($firm_id, explode(',', $ifirm_obat_penjamin))){
+          $jenisPasien = " AND c.p_umum IS TRUE";
+        }else{
+          $jenisPasien = "";
+        }
+       }else{
+          $jenisPasien = " AND c.p_umum IS TRUE";
+       }
+
 
       $filter .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
             
@@ -17087,23 +17088,24 @@ class resep_pasien extends transaksi_farmasi
 
     $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
     $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
-    $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+    $ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
     if ( !$kode_brg ) die('kode barang kosong!');
     if ( !$kode_gk ) die('kode gudang kosong!'); 
 
     if ($ifirm) {
-	 $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+	    $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
 	 
-	 if (in_array($ifirm, explode(',', $ifirm_obat_bpjs))) {
-              $jenisPasien = " AND c.p_bpjs IS TRUE";
-	 } 
-	 /*else {
-              $jenisPasien = " AND c.p_umum IS TRUE";
-	 }*/
-    } /*else {
+      if (in_array($ifirm, explode(',', $ifirm_obat_bpjs))) {
+        $jenisPasien = " AND c.p_bpjs IS TRUE";
+      } else if (!in_array($ifirm, explode(',', $ifirm_obat_penjamin))){
         $jenisPasien = " AND c.p_umum IS TRUE";
-	 }*/
+      }else{
+        $jenisPasien = "";
+      } 
+    }else{
+      $jenisPasien = " AND c.p_umum IS TRUE";
+    }
 
     $addCond .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
 
