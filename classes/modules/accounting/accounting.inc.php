@@ -25472,7 +25472,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     }
 
     $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
-                SELECT $new_select b.kode_reg,
+                SELECT $new_select 
+                (CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
                 (CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
                 (CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
                 CASE
@@ -25501,7 +25502,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 a.bphid IN (16,40)
                 AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
                 $add_reg
-                GROUP BY b.kode_reg,
+                GROUP BY CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END,
                 CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
                 CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END,
                 CASE
