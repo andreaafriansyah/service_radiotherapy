@@ -25254,7 +25254,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     }
 
     if($tipe_regis == 'f'){
-      $add_reg = " AND b.is_inpatient IS NOT TRUE";
+       $add_reg = "AND (
+                    b.is_inpatient IS NOT TRUE
+                    OR (a.from_regpid IS NOT NULL AND b.is_inpatient IS TRUE)
+                  )";
     }else if($tipe_regis == 't'){
       $add_reg = " AND b.is_inpatient IS TRUE";
     }
