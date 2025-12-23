@@ -7229,6 +7229,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'COLSPANTOTAL'  => $is_log == 't' ? '7' : '6',
             'VKODE_SPGB'  => $kode_spbgb,
             'VGABUNG'  => $gabung,
+	    'DISPESIGN'  => $from == "esign" ? 'none' : '',
 
             'VDISPDEF'   => $jenis_print != 'def' ? 'none' : '',
             'VDISPCAT'   => $jenis_print != 'cat' ? 'none' : '',

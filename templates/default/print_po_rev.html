@@ -16,6 +16,11 @@
     .print table.list tbody { border-top: 2px solid black; }
 	
 	.note_po {float:right; color: #333; font: 0.75em Arial,Helvetica,sans-serif; padding:5px;}
+
+	[class^="teraesign-placeholder"] {
+  color: white !important;
+  -webkit-print-color-adjust: exact;
+}
 </style>
 <script type="text/javascript">
 function makePDF ()
@@ -483,20 +488,30 @@ function pisah(){
                     <!--(<u> {TTD_NAME1} </u>)>
                 </td-->
                 <td width="30%" align="center">
-                    Mengetahui <!-- Pharmacist -->
-										<div style="padding: 6px 0px; width: 175px;">
-											<div class="ttd" style="color:white;">[[TTD:{VPOD_ID}:PETUGAS]]</div>
-											<div style=display:{DISPESIGN}>
-											<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>
-											</div>
-											<p style="text-align: left; display: inline-block;">
-												Date: {app_date}
-												<br>
-												Time: {app_time}
-											</p>
-										</div>
-                    <p>(<u> {APOTEKER} </u>)</p>
-                    <p>SIPA : {VAPOTEKER_SIPA}</p>
+		    <div style="font-weight:bold; margin-bottom:4px;">
+			    Mengetahui
+		    </div>
+
+		    <div style="width: 175px; height: 100px; margin: 6px auto;position: relative;">
+			    <div style="height:30px;"></div>
+			    <div style="display:{DISPESIGN}; text-align:center;">
+				    <img src="images/digital_sign.png" style="height:50px; width:auto;" />
+			    </div>
+
+			    <div class="teraesign-placeholder-1" style="position: absolute;
+					top: 50px; left: 0; width: 100%; height: calc(80% - 30px);">
+				    [[TTD:{VPOD_ID}:PETUGAS]]
+			    </div>
+
+		    </div>
+
+		    <div style="margin-top:4px; text-align:left; display:inline-block;">
+			    Date: {app_date}<br>
+			    Time: {app_time}
+		    </div>
+
+		    <p>(<u>{APOTEKER}</u>)</p>
+		    <p>SIPA : {VAPOTEKER_SIPA}</p>
                 </td>
             </tr>
 	    <tr style=display:{DISPESIGN}>
