@@ -3025,16 +3025,17 @@ $coaid_list = implode(',', $coaid_array);
       //debet /credit gainloss
 
       if($tipe == 'jual') {
+	   $cost_center = $base->dbGetOne("SELECT dccid FROM gl_fixed_asset WHERE gfaid=$gfaid");
           if ($dpp > $sisa_nilai) {
               $sql[] = "INSERT INTO 
-                  gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+                  gl_transdetail (gltid,coaid,debet,credit,detailnote,dccid,create_id,modify_id)
                   VALUES
-                  (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},0,$nominal_lr,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+                  (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},0,$nominal_lr,'$desc',$cost_center,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
           } else if ($dpp < $sisa_nilai) {
               $sql[] = "INSERT INTO 
-                  gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+                  gl_transdetail (gltid,coaid,debet,credit,detailnote,dccid,create_id,modify_id)
                   VALUES
-                  (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},$nominal_lr,0,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+                  (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},$nominal_lr,0,'$desc',$cost_center,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
           }
       } else {
         $sql[] = "INSERT INTO 
