@@ -6970,22 +6970,26 @@ WHERE is_doctor is TRUE {$w_id}";
 		if ($check_auth == false) {
 
 			// Ambil parameter umum
-			$jenis_pasien  = $this->get_var('jenis_pasien', '', 'txt'); // new_patient / old_patient
+			//$jenis_pasien  = $this->get_var('jenis_pasien', '', 'txt'); // new_patient / old_patient
 			$dsid          = $this->get_var('id_jadwal', '', 'txt');
 			$tgl           = $this->get_var('tanggal', '', 'txt');
+			$jam_janji     = $this->get_var('jam_janji', '', 'txt');
+			$tgl_janji     = $tgl . ' ' . $jam_janji . ':00';
+			$urutan        = $this->get_var('urutan', '', 'txt');
+
 			$notes         = $this->get_var('notes', '', 'txt');
 			$did           = $this->get_var('id_departemen', '', 'txt');
-			$jam_janji     = $this->get_var('jam_janji', '', 'txt');
-                        $tgl_janji     = $tgl . ' ' . $jam_janji . ':00';
-                        $urutan        = $this->get_var('urutan', '', 'txt');
 
-			// Parameter untuk old / new
 			$nik           = $this->get_var('no_ktp', '', 'txt');
 			$tgl_lahir     = $this->get_var('tanggal_lahir', '', 'txt');
 
-			$birth_place   = $this->get_var('tempat_lahir', '', 'txt');
-			$sex           = $this->get_var('jenis_kelamin', '', 'txt');
-			$telp          = $this->get_var('no_hp', '', 'txt');
+			$penjamin      = $this->get_var('penjamin', '', 'txt');
+
+			$name        = $this->get_var('nama', '', 'txt');
+   			$addr      = $this->get_var('alamat', '', 'txt');
+			$birth_place_raw   = $this->get_var('tempat_lahir', '', 'txt');
+			$sex_raw           = $this->get_var('jenis_kelamin', '', 'txt');
+			$telp_raw          = $this->get_var('no_hp', '', 'txt');
 
 			$unit = 'Chatbot';
 
@@ -6998,47 +7002,22 @@ WHERE is_doctor is TRUE {$w_id}";
                                 throw new Exception("Tanggal, Jam, Dan urutan harus dipilih");
                         }
 
-			if (empty($jenis_pasien)) {
-				throw new Exception("Parameter jenis_pasien wajib diisi");
+			if($penjamin == 1) {
+				$penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_chatbot'");
 			}
 
+
 			// ============================
-			//  LOGIKA JENIS PASIEN
+			// CEK PID DI TABEL PERSON
 			// ============================
+			$pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' AND date_birth::date = '$tgl_lahir'");
 
-			if ($jenis_pasien == 'old_patient') {
+			// ============================
+			// JIKA DATA PERSON DITEMUKAN
+			// ============================
+			if (!empty($pid)) {
 
-				// Validasi wajib
-				if (empty($nik) || empty($tgl_lahir)) {
-					throw new Exception("no_ktp dan tanggal_lahir wajib diisi untuk pasien lama");
-				}
-
-				// Cari PID
-				$pid = $base->dbGetOne("
-					SELECT pid 
-					FROM person 
-					WHERE nat_id_nr = '$nik' 
-					AND date_birth::date = '$tgl_lahir'
-				");
-
-				if (empty($pid)) {
-
-					$response = [
-						'response' => 'failed',
-						'message' => 'no rm tidak ditemukan'
-					];
-
-					header('Content-Type: application/json');
-					die(json_encode($response));
-				}
-
-				// Ambil data person
-				$data_person = $base->dbQuery("
-					SELECT name_real, addr_str1, mobile_nr, 
-						birth_place, date_birth, sex
-					FROM person 
-					WHERE pid = {$pid}
-				");
+				$data_person = $base->dbQuery("SELECT name_real,addr_str1,mobile_nr,birth_place,date_birth,sex FROM person WHERE pid = $pid");
 
 				$nama        = $data_person->fields['name_real'];
 				$alamat      = $data_person->fields['addr_str1'];
@@ -7048,28 +7027,18 @@ WHERE is_doctor is TRUE {$w_id}";
 				$sex         = $data_person->fields['sex'];
 
 			}
-			// ---------------------------
-			else if ($jenis_pasien == 'new_patient') {
-
-				// Validasi wajib
-				if (
-					empty($nik) || empty($tgl_lahir) ||
-					empty($birth_place) || empty($sex) ||
-					empty($telp)
-				) {
-					throw new Exception("Parameter wajib untuk pasien baru tidak lengkap");
-				}
-
-				// Tidak membuat PID → selalu 0
-				$pid        = 0;
-				$nama       = $this->get_var('nama', '', 'txt');
-				$alamat     = $this->get_var('alamat', '', 'txt');
-				$date_birth = $tgl_lahir;
-
-			}
-			// ---------------------------
+			// ============================
+			// JIKA DATA TIDAK DITEMUKAN
+			// ============================
 			else {
-				throw new Exception("jenis_pasien harus old_patient atau new_patient");
+
+				$pid         = 0;
+				$nama        = $name;
+				$alamat      = $addr;
+				$birth_place = $birth_place_raw;
+				$date_birth  = $tgl_lahir;
+				$sex         = $sex_raw;
+				$telp        = $telp_raw;
 			}
 
 
@@ -7099,11 +7068,12 @@ WHERE is_doctor is TRUE {$w_id}";
 
 			$data['did']        = $data_doctor->fields['did'];
 			$data['doctor_id']  = $data_doctor->fields['pid'];
-			$data['create_id']  = -845;
+			$data['create_id']  = $base->dbGetOne("SELECT pid FROM web_users w WHERE w.login_name = 'by.chatbot'");
 			$data['dsid']       = $dsid;
 			$data['notes']      = $notes;
 			$data['asal_booking'] = $unit;
 			$data['tipe_janji'] = 0;
+			$data['ifirm_id'] = $penjamin;
 
 			// Kode booking
 			$data['kode_booking'] = $this->_generateKodeBookingChatBot();
@@ -7119,7 +7089,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 			$data['urutan']   = $urutan;
 			$data['no_urut']  = $urutan;
-			$data['tgl_janji']= $tgl;
+			$data['tgl_janji']= $tgl_janji;
 
 			// Insert data
 			$sql = "SELECT * FROM perjanjian WHERE 1=2";
@@ -7281,7 +7251,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				d.did AS department_id,
 				d.name_formal AS department
 			FROM department d
-			WHERE d.dept_type = '0'
+			WHERE d.dept_type = '0' AND d.is_del IS FALSE
 			ORDER BY d.name_formal";
 
 		$rs = $base->dbQuery($sql);
@@ -7602,7 +7572,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				'status' => ($pasien['name'] != '' ? 'terisi' : 'kosong'),
 				'nama_pasien' => $pasien['name'],
 				'jenis' => $jenis_slot,   // APPOINTMENT / WALK-IN / WAITING-LIST
-				'selectable' => $selectable,   // front-end pakai ini (true/false)
+				'selectable' => $selectable, 
 				'waiting_list' => $waiting_list
 			];
 
@@ -7614,7 +7584,6 @@ WHERE is_doctor is TRUE {$w_id}";
 			return $s['status'] === 'kosong' && $s['jenis'] === 'APPOINTMENT';
 		});
 
-		// reindex array (penting jika pakai array_filter)
 		$slots = array_values($slots);
 
 		// 5. Kembalikan response JSON
@@ -7678,7 +7647,7 @@ WHERE is_doctor is TRUE {$w_id}";
 					FROM perjanjian p
 					LEFT JOIN department d ON p.did = d.did
 					LEFT JOIN person doc ON p.doctor_id = doc.pid
-					WHERE 1=1
+					WHERE 1=1 AND p.kode_booking LIKE 'CB%'
 				";
 
 				// Filter dsid
@@ -7723,6 +7692,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 				$kode_booking = $this->get_var('kode_booking', '', 'txt');
 				$alasan       = $this->get_var('alasan', '', 'txt');
+				$alasan 	  = "Cancel By WhatsApp";
 
 				if (empty($kode_booking)) {
 					die(json_encode(['response' => 'failed', 'message' => 'kode_booking wajib diisi']));
