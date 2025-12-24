@@ -11119,7 +11119,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
     /* JAPAR: ACT REVISI SOAP */
     function sub_ActSoapRevision($base) {
-      //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //$base->db->debug = 1;
 
       $soapid = $this->get_var('soapid');
       $is_inpatient = $this->get_var('is_inpatient');
@@ -11271,14 +11271,26 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $updateSOAPNow = $base->dbQuery($sqli);
         else
           $updateSOAPNow = true;
-
-        if(!$updateSOAPNow) {
+	
+	if(!$updateSOAPNow) {  
            $base->db->rollBackTrans();
-          die('<b>Error:</b> Update Failed, Check Query Error.');
-        } else {
-          $base->db->commitTrans();
-          die("200 OK");
+          //die('<b>Error:</b> Update Failed, Check Query Error.');
+               header('Content-Type: application/json');
+                echo json_encode([
+                        'status' => 400,
+                        'message' => 'Update Failed, Check Query Error'
+               ]);
+        } else {    
+                $base->db->commitTrans();
+                header('Content-Type: application/json');
+                echo json_encode([
+                        'status' => 200,
+                        'message' => 'OK'
+                ]);
+                                    
+          //die("200 OK");
         }
+
       }
 
       if($base->db->debug == 1) {
@@ -11288,7 +11300,6 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
 
     }
-
     //== END ACT SOAP REVISION
 
     /* s : coding_darah */
