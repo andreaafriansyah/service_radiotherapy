@@ -5149,7 +5149,7 @@ function sub_list_mandatory_coa($base)
 
   function sub_manual_journal_NEW ($base,$nonAdmin=false)/*{{{*/
   {
-    #$base->db->debug = true;
+    if($this->S['userdata']->pid == 1)$base->db->debug = true;
     loadclass('Bs_CsvUtil');
 
     $tpl = $base->_get_tpl('edit_journal.html');
@@ -6316,7 +6316,7 @@ function sub_list_mandatory_coa($base)
 
     //List coa hutang supplier
     $addsql .= " OR a.coaid IN (
-        SELECT coaid_ap FROM mst_supplier WHERE is_aktif IS TRUE
+        SELECT coaid_ap FROM mst_supplier WHERE is_aktif IS TRUE AND coaid_ap NOT IN (6357)
       )";
 
     $sql = "SELECT aa.coaid as src FROM (
@@ -17900,7 +17900,7 @@ WHERE src.tahun=$year
 
     //List coa hutang supplier
     $addsql .= " AND a.coaid NOT IN (
-        SELECT COALESCE(coaid_ap,0) FROM mst_supplier WHERE is_aktif IS TRUE
+        SELECT COALESCE(coaid_ap,0) FROM mst_supplier WHERE is_aktif IS TRUE AND coaid_ap NOT IN (6357, 5655, 5466)
       )";
 
     //E: Tatambah
@@ -23221,7 +23221,7 @@ function ubah(tipe)
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
   {
-    if($this->S['userdata']->pid==1) $base->db->debug = true;
+   // if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23290,7 +23290,15 @@ function ubah(tipe)
     $rt = $base->dbQuery("select type_name, ftid from firm_type order by lower(type_name)");
     $tipe = $rt->getMenu2('ftid', $ftid, true, false, 0, 'class="textbox"');
     $tpl->assign(array('TIPE' =>  $tipe));
-    
+
+     // add by man
+     $header_print = $this->temp_kop_surat($base);
+     $header_excel = $this->temp_kop_excel($base);
+     $tpl->assign(array(
+        'header_print' => ($prn == 't') ?  $header_print : '',
+        'header_excel' => ($excel  == 't') ? $header_excel : ''
+     ));
+    // end by man    
 
     $sql_tipe = "SELECT 'Detail','1' UNION ALL
                  SELECT 'Rekap','2'";
@@ -23416,8 +23424,8 @@ function ubah(tipe)
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
                             (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE
                             CASE WHEN a.gttid = 63 OR(a.gttid=21 and b.gttid_sub_type='105') THEN b.reff_id 
-														WHEN a.gttid = 65 THEN COALESCE((SELECT coid FROM mst_costumer WHERE kode_costumer = b.other_code),b.other_id)
-														ELSE a.reff_id END END) as myreff_id,
+			    WHEN a.gttid = 65 THEN COALESCE((SELECT coid FROM mst_costumer WHERE kode_costumer = b.other_code),b.other_id)
+				ELSE a.reff_id END END) as myreff_id,
                             a.gttid, b.debet, b.credit ,a.trans_date, 
                             (CASE WHEN a.gttid IN (4,15,21) THEN b.other_id
                               WHEN a.gttid = 75 THEN (CASE WHEN f.ftid = 3 THEN $ifirm_bpjs ELSE d.coid END) 
@@ -23425,15 +23433,15 @@ function ubah(tipe)
 				WHEN a.gttid IN (-13, 1) AND b.coaid = 6290 THEN 79
 				WHEN a.gttid = 1 AND b.coaid NOT IN (6290) THEN -999	
                             ELSE -999 END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.duedate WHEN a.gttid = 65 THEN c.duedate  ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.mydate WHEN a.gttid = 65 THEN c.mydate ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
-														FROM gl_trans a
+			FROM gl_trans a
                         JOIN gl_transdetail b ON a.gltid = b.gltid
                         LEFT JOIN gl_ap_ar c on ((CASE WHEN a.gttid=63 THEN a.reff_id WHEN a.gttid = 65 THEN b.reff_id ELSE b.subid END ) = c.gaaid AND mytype IN (105,1))
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
-												LEFT JOIN regpatient e ON (b.regpid = e.regpid AND a.gttid = 75)
+			LEFT JOIN regpatient e ON (b.regpid = e.regpid AND a.gttid = 75)
                         LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
-			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.")
-				  AND CASE 
-        WHEN b.coaid IN (6283, 6284) THEN 
+			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.") AND a.gltid NOT IN (16655493, 16655458, 16654962)
+				AND CASE 
+        			WHEN b.coaid IN (6283, 6284) THEN 
             CASE 
               WHEN a.gttid NOT IN (1, 51) THEN true 
               ELSE false 
@@ -23443,7 +23451,7 @@ function ubah(tipe)
 	   AND (CASE
 	        WHEN b.coaid IN (5632) THEN
             CASE
-              WHEN b.regpid NOT IN (277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536) THEN true
+              WHEN b.regpid NOT IN (277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536, 316685, 391464, 405416, 414184, 427452, 443365, 511442, 540932, 543279, 572215, 587738, 610054) THEN true
               ELSE false
             END
         ELSE true
