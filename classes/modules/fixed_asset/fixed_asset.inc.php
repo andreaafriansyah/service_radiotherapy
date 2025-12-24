@@ -1760,6 +1760,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
   function sub_print_label_fa ($base) /*{{{*/
   {
+    //if($this->S['userdata']->pid == 1)$base->db->debug = true;
     $tpl = $base->_get_tpl('fixed_asset_print_label.html');
     $tpl->defineDynamicBlock('row');
     $gfaid = $this->get_var('gfaid');
@@ -1787,7 +1788,9 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         // 'FALOKASI'  => $base->getLang('Lokasi').' : <strong>'.$rs->fields['location'].'</strong>',
         'FALOKASI'  => $rs->fields['location'].'</strong>',
 	'SID'       => MYSID,
-	'LABEL_DATE' => date("m/Y", strtotime($rs->fields['startdate']))
+	'LABEL_DATE' => date("m/Y", strtotime($rs->fields['startdate'])),
+	'VSERIAL_NUMBER' => ($rs->fields['serial_number'] == '')? 'Serial' : $rs->fields['serial_number'],
+	'VNAMA_ALIAS' => ($rs->fields['nama_alias'] == '')? 'Alias' : $rs->fields['nama_alias']
       ));
 
       $tpl->parseConcatDynamic('row');
