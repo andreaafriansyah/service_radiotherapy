@@ -348,7 +348,7 @@ class perjanjian extends Patient
       $addsql .= " AND a.referrer_dr = 'kiosk' ";
     }
     */
-    $mst_asal = "'mobile', 'kiosk', 'on-call', 'website', 'alodoc', 'jkn_mobile', 'rencana_kontrol_jkn'";
+    $mst_asal = "'mobile', 'kiosk', 'on-call', 'website', 'alodoc', 'jkn_mobile', 'rencana_kontrol_jkn', 'Chatbot'";
     if ( $asal_booking == 'other' ) $addsql .= " AND (a.asal_booking NOT IN ({$mst_asal}) OR a.asal_booking IS NULL) ";
     else if ( $asal_booking ) $addsql .= " AND a.asal_booking = '{$asal_booking}' ";
 
@@ -779,7 +779,11 @@ class perjanjian extends Patient
 					$stat_verif_penjamin = '';
 			}
 			//E: mobile_jknv2_new
-			else{
+			elseif( $rs->fields['asal_booking'] == 'Chatbot' ){
+                $data_asal_booking = 'Chatbot';
+                $asal_booking = '<span class="w-badge w-badge-success">Chatbot</span>';
+                $disp_edit = "";
+            } else{
 					$data_asal_booking = 'On Site';
 					$asal_booking = '<span class="w-badge w-badge-primary">On Site</span>';
 					$disp_edit = "";
