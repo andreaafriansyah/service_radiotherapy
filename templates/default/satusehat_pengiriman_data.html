@@ -1,0 +1,5501 @@
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<div class="general-container">
+    <form class="forms" id="form-filter">
+        <header>Pengiriman Data SATUSEHAT</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>RM Pasien</label>
+                    <input type="text" name="rm" id="rm">
+                </div>
+                <div>
+                    <label>Nama Pasien</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien">
+                </div>
+                <div>
+                    <label>NIK Pasien</label>
+                    <input type="text" name="nik" id="nik">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Departemen</label>
+                    {departments}
+                </div>
+                <div>
+                    <label>Dokter</label>
+                    {doctors}
+                </div>
+                <div>
+                    <label>Status Pulang</label>
+                    <select name="status_pulang" id="status_pulang" class="select2">
+                        <option placeholder></option>
+                        <option value="discharged">Sudah Pulang</option>
+                        <option value="not_discharged">Belum Pulang</option>
+                        <option value="inpatient">Rawat Inap</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Tanggal Reg</label>
+                    <div class="datepicker">
+                        <input id="tgl_reg" type="text" name="tgl_reg" readonly>
+                        <span class="float fas fa-calendar-alt append"></span>
+                    </div>
+                </div>
+                <div>
+                    <label>Status Pengiriman</label>
+                    <select name="status_pengiriman" id="status_pengiriman" class="select2">
+                        <option placeholder></option>
+                        <option value="sent">Sudah Kirim</option>
+                        <option value="pending">Belum Kirim</option>
+                        <option value="failed">Gagal Kirim</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <button type="button" id="btn-reset" class="btn btn-secondary" onclick="resetFilters()">
+                <span class="fas fa-undo"></span>
+                {{reset}}
+            </button>
+            <button type="button" id="btn-export" class="btn btn-success">
+                <span class="fas fa-print"></span>
+                {{ekspor}}
+            </button>
+        </footer>
+    </form>
+</div>
+
+<div class="general-container">
+    <table id="table-pengiriman" class="typ1 strp table" width="100%">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>RM / Nama Pasien</th>
+                <th>Kunjungan</th>
+                <th>NIK / IHS Pasien</th>
+                <th>Nama / IHS Dokter</th>
+                <th class="th-resources">Resources</th>
+                <th>Status & Tanggal Pulang</th>
+                <th>Status Pengiriman</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<div class="modal" id="resourceModal">
+    <div class="modal-dialog">
+        <!-- Content Area -->
+        <div class="modal-content">
+            <!-- Navigation Panel -->
+            <div class="navigation-panel">
+                <div class="navigation-header">
+                    <!-- <div class="field-counter">
+                        Entry 2 dari 3
+                    </div> -->
+                    <h3>Navigasi Field</h3>
+                    <div class="field-counter">
+                        <span id="field-count">0</span> field tersedia
+                    </div>
+                    <input type="text" class="nav-search" placeholder="Cari field..." id="fieldSearch">
+                </div>
+                <ul class="nav-list" id="navList">
+                    <!-- Navigation items will be populated dynamically -->
+                </ul>
+                <div class="no-results" id="noResults" style="display: none;">
+                    Tidak ada field yang ditemukan
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <!-- Content will be populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer">
+            <div class="pagination pagination-info badge"></div>
+            <div class="pagination pagination-controls">
+                <span class="nav-control prev">
+                    <!-- <i class="fas fa-chevron-left"></i> -->
+                    Prev
+                </span>
+                <div class="nav-pages">
+                    <!-- <div class="nav-prev">
+                        <span class="nav-page">1</span>
+                    </div>
+                    <div class="nav-active">
+                        <span class="nav-page">2</span>
+                    </div>
+                    <div class="nav-next">
+                        <span class="nav-page">3</span>
+                    </div> -->
+                </div>
+                <span class="nav-control next">
+                    Next
+                    <!-- <i class="fas fa-chevron-right"></i> -->
+                </span>
+            </div>
+            <!-- <button class="btn btn-primary" id="refresh-btn">Refresh Data</button> -->
+            <button class="btn btn-secondary close">
+                <!-- <span class="fas fa-times"></span> -->
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="utilityModal">
+    <div class="modal-dialog" style="max-width:400px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"></h3>
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-ok" style="display:none;">OK</button>
+                <button class="btn btn-danger btn-cancel" style="display:none;">Batal</button>
+                <button class="btn btn-success btn-confirm" style="display:none;">Ya</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="resourceConsoleModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- <div class="modal-header">
+                <h3 class="modal-title">Resource Console</h3>
+            </div> -->
+            <div class="modal-body">
+                <div class="navigation-panel">
+                    <div class="navigation-header">
+                        <h3>Riwayat pengiriman</h3>
+                        <div class="field-counter">
+                            <span>0</span> tersedia
+                        </div>
+                    </div>
+                    <ul class="nav-list" id="navList">
+                    </ul>
+                </div>
+                <div class="response-panel">
+                    <div class="response-header">
+                        <!-- <div class="response-title">
+                            <span class="btn-text text-gray">
+                                <i class="fa fa-code"></i>
+                                SATUSEHAT Console
+                            </span>
+                        </div> -->
+                        <div class="response-nav">
+                            <div class="response-control">
+                                <div>
+                                    <span class="badge switch-response">
+                                        RESPONSE
+                                    </span>
+                                    <span class="label-sm text-gray btn-text switch-request">
+                                        REQUEST
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="btn-text response-status"></span>
+                            <span class="text-gray btn-text response-copy">
+                                <i class="fa fa-clone"></i>
+                                COPY
+                            </span>
+                        </div>
+                    </div>
+                    <div class="response-data">
+                        <div class="response">
+                        </div>
+                        <div class="request">
+                        </div>
+                        <div class="empty text-gray">
+                            <i class="fa fa-file-code"></i>
+                            <span>Konten kosong</span>
+                            <p class="btn-text refresh">Klik disini untuk memuat kembali</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="response-nav">
+                    <span class="btn-text label-sm text-gray">
+                        <i class="fa fa-info-circle"></i>
+                        &nbsp; Ada kemungkinan untuk respon dari SATUSEHAT baru dapat diperbarui setelah beberapa saat
+                        (~10 detik). Jika perlu anda dapat memuat ulang secara berkala</span>
+                </div>
+                <button class="btn btn-secondary close">
+                    <i class="fa fa-times-circle"></i>
+                    TUTUP
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .no-wrap {
+        white-space: nowrap;
+    }
+
+    .d-flex {
+        display: flex;
+    }
+
+    .position-relative {
+        position: relative;
+    }
+
+    .justify-content-center {
+        justify-content: center;
+    }
+
+    .flex-col {
+        flex-direction: column;
+    }
+
+    .mt-4 {
+        margin-top: 4px;
+    }
+
+    .mt-6 {
+        margin-top: 6px;
+    }
+
+    .mb-4 {
+        margin-bottom: 4px;
+    }
+
+    .mb-6 {
+        margin-bottom: 6px;
+    }
+
+    .table span {
+        font-size: 11px;
+    }
+
+    .label {
+        display: flex;
+        align-items: center;
+        font-size: 0.7rem;
+        font-weight: 800;
+        gap: 8px;
+    }
+
+    .label .fa {
+        width: 10px;
+        text-align: center;
+        font-size: 0.6rem;
+    }
+
+    .form-bg {
+        padding: 24px 12px;
+        display: flex;
+        gap: 12px;
+    }
+
+    .dataTables_length {
+        margin: 8px 0 24px 0;
+    }
+
+    .dataTables_length label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .datepicker {
+        display: flex;
+        margin: 0;
+    }
+
+    .datepicker input {
+        cursor: pointer;
+        margin: 0 !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+    }
+
+    .datepicker span {
+        display: flex;
+        margin: 0 !important;
+        border-top-right-radius: 4px !important;
+        border-bottom-right-radius: 4px !important;
+    }
+
+    .thd {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 25% !important;
+        margin-bottom: 8px;
+    }
+
+    .thd input {
+        margin: 0 !important;
+        padding: 8px !important;
+        border-radius: 4px;
+    }
+
+    /* Select2 related styles */
+    /* Make sure dropdown appears properly */
+    .select2-container--default {
+        width: 100% !important;
+        padding: 0;
+    }
+
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        padding: 5px;
+        border: none;
+        border-bottom: 1px solid #ccc;
+        border-radius: 0;
+    }
+
+    /* Format selected tags */
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #f3f3f3;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 3px 8px;
+        margin: 2px 5px 2px 0;
+    }
+
+    .select2-container .select2-selection--multiple {
+        padding: 8px 4px;
+    }
+
+    .select2-container {
+        min-width: 100% !important;
+        width: 100% !important;
+        z-index: 1;
+    }
+
+    .select2-container,
+    .select2-container span {
+        padding: 0;
+        margin-top: inherit;
+        margin-bottom: inherit;
+    }
+
+    .select2-container .dropdown-wrapper {
+        display: inherit;
+    }
+
+    .select2-selection.select2-selection--single,
+    .select2-selection.select2-selection--multiple,
+    textarea {
+        height: 32px;
+        border: 1px solid #C0C0C0;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        color: gray;
+    }
+
+    select[readonly]+.select2-container {
+        pointer-events: none;
+        touch-action: none;
+    }
+
+    select[readonly]+.select2-container .select2-selection {
+        /* background: #eee; */
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    select[readonly]+.select2-container .select2-selection__choice__remove {
+        display: none !important;
+    }
+
+    select[readonly]+.select2-container .select2-selection__arrow {
+        display: none;
+    }
+
+    .select2-selection__choice {
+        padding-right: 25px !important;
+    }
+
+    .select2-selection__choice__remove {
+        margin-top: -1px;
+    }
+
+    .select2-selection__clear {
+        display: block !important;
+    }
+
+    select[readonly]+.select2-container .select2-selection__clear {
+        display: none !important;
+    }
+
+    .select2-selection__arrow {
+        top: 0 !important;
+        right: 8px !important;
+        height: 100% !important;
+    }
+
+    .select2-selection__arrow b::before {
+        content: "" !important;
+    }
+
+    .select2-search__field {
+        border-color: #ccc !important;
+        border-radius: 3px;
+    }
+
+    .select2-search:before {
+        color: #ccc !important;
+    }
+
+    .select2-dropdown--above {
+        transform: translateY(-11px);
+    }
+
+    .select2-container {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .select2-results {
+        font-size: small;
+    }
+
+    .select2-results__option {
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+    .select2-selection__rendered {
+        white-space: normal !important;
+        word-break: break-word !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .select2-selection__choice {
+        max-width: 95% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .th-resources {
+        width: 25% !important;
+    }
+
+    .fa-breath {
+        display: inline-block;
+        animation: breathe 3s ease-in-out infinite;
+        will-change: transform, opacity;
+    }
+
+    @keyframes breathe {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.05);
+            opacity: 0.7;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .resource,
+    .badge {
+        /* background-color: #ffffff; */
+        background-color: #ececec;
+        /* width: max-content; */
+        /* max-width: 128px; */
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 0.7rem;
+        color: #6c757d;
+        box-shadow: rgba(196, 191, 191, 0.2) 0px 0px 8px;
+    }
+
+    .badge.text {
+        background: none;
+    }
+
+    .badge:hover {
+        background-color: #f8f8f8;
+        box-shadow: rgba(149, 157, 165, 0.2) 0px 0px 8px;
+        transform: scale(1.02);
+    }
+
+    .badge.hidden {
+        display: none !important;
+    }
+
+    .badge.show {
+        display: block !important;
+    }
+
+    .badge.resource {
+        margin: 3px 6px 3px 0;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .badge.resource i {
+        margin-right: 4px;
+    }
+
+    .badge i.fa {
+        margin-right: 4px;
+    }
+
+    small.badge {
+        font-size: xx-small;
+    }
+
+    .modal .btn {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+        border-radius: 4px;
+        background: none;
+        /* color: #fff; */
+        border: none;
+        cursor: pointer;
+        box-shadow: unset;
+        border: unset;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        color: #6c757d;
+    }
+
+    .modal .btn:hover {
+        background-color: #e6f0fa;
+        transform: scale(1.02);
+    }
+
+    .btn-collapse {
+        text-align: start;
+        margin-top: 12px;
+        font-size: 0.65rem;
+        cursor: pointer;
+        color: #007bff;
+        background: none;
+        border: none;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    .btn-collapse:hover {
+        color: #1541b2;
+        background: none;
+        transform: none;
+        border: none;
+        box-shadow: none;
+    }
+
+    .resource-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .btn-sm {
+        font-size: 0.6rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+        justify-content: center;
+
+    }
+
+    .btn-ihs {
+        font-size: 8px;
+        display: block;
+        margin: 8px 0;
+        padding: 4px 0;
+        border: none;
+        text-align: start;
+        box-shadow: unset;
+        background: transparent;
+        color: #007bff;
+    }
+
+    .btn-ihs:hover {
+        background: inherit;
+        border: inherit;
+        box-shadow: inherit;
+        color: #0056b3;
+    }
+
+    .btn-kirim {
+        background-color: #007bff;
+        color: white;
+        padding: 4px 8px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+
+    .btn-kirim:hover {
+        background-color: #0056b3;
+    }
+
+    .btn-kirim:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+    }
+
+    .btn-text {
+        font-size: 0.8rem;
+        font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans serif;
+        font-weight: 300;
+        letter-spacing: 1px;
+        display: inline-block;
+        padding: 6px 1px;
+        cursor: pointer;
+    }
+
+    .btn-text:hover {
+        filter: brightness(1.2);
+    }
+
+    .personal-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    td {
+        text-transform: none !important;
+    }
+
+    /* Modal starts here */
+
+    /* Modal Container */
+    .modal {
+        position: fixed;
+        z-index: 99999999;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(62, 64, 66, 0.85);
+        /* Increased opacity instead of blur */
+        display: none;
+        overflow: hidden;
+        /* Force GPU acceleration for smooth transitions */
+        transform: translateZ(0);
+        will-change: opacity;
+    }
+
+    /* Show Modal Class */
+    .modal.show {
+        display: block;
+    }
+
+    .show {
+        animation: modalFadeIn forwards 0.3s ease;
+    }
+
+    .hide {
+        animation: modalFadeOut forwards 0.3s ease;
+    }
+
+    @keyframes modalFadeIn {
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes modalFadeOut {
+        to {
+            opacity: 0;
+        }
+    }
+
+    .modal .modal-dialog.focus {
+        animation: breathe 1s ease-in-out forwards;
+        animation-iteration-count: 3;
+    }
+
+    .modal-dialog {
+        background: white;
+        margin: 2% auto;
+        width: 90%;
+        max-width: 1200px;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        /* Simplified shadow */
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 90vh;
+        /* Force GPU acceleration */
+        /* transform: translateZ(0); */
+        will-change: transform, opacity;
+        opacity: 0;
+        animation: modalFadeIn 0.2s ease-out forwards;
+    }
+
+    .modal-error {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        gap: 24px;
+        height: 100%;
+    }
+
+    .modal-error .error-content {
+        max-width: 70%;
+    }
+
+    .modal-error .error-content h1 {
+        font-family: 'Helvetica Neue Md';
+    }
+
+    .modal-error .error-content .error-message {
+        color: #946a6a;
+    }
+
+    .modal-error .error-icon {
+        padding: 12px;
+        border-radius: 50%;
+        background: #fff1f1;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+
+    /* Modal Header */
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+        /* background: #f8f9fa; */
+        flex-shrink: 0;
+        /* Prevent repaints */
+        contain: layout style;
+    }
+
+    .modal-header.empty,
+    .modal-header.error {
+        background-image: linear-gradient(to left bottom, #fce4e4, #ffffff);
+    }
+
+    .modal-header.unready {
+        background-image: linear-gradient(to left bottom, #fff8e6, #ffffff);
+    }
+
+    .modal-header.ready {
+        background-image: linear-gradient(to left bottom, #e4eef4, #ffffff);
+    }
+
+    .modal-header.sent {
+        background-image: linear-gradient(to left bottom, #e6f4ea, #ffffff);
+    }
+
+    .modal-header .resource-header {
+        padding: 12px;
+        /* margin: 12px 0; */
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 40%;
+    }
+
+    .modal-header .title {
+        font-family: 'Helvetica Neue Md', sans-serif;
+        margin: 0;
+        font-size: 1.35rem;
+        color: #343a40;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modal-header .subtitles {
+        display: flex;
+        gap: 4px;
+    }
+
+    .modal-header .subtitle {
+        font-size: 0.85rem;
+        font-weight: 400;
+        text-transform: capitalize;
+        color: #6c757d;
+    }
+
+    .modal-header .description {
+        font-size: 0.8rem;
+        font-weight: 400;
+    }
+
+    #resourceModal .json-container {
+        background: white;
+        border-radius: 8px;
+    }
+
+    #resourceModal .json-header {
+        border-radius: 8px 8px 0;
+    }
+
+    #utilityModal .modal-dialog {
+        height: auto;
+        margin: auto;
+        /* transform: translate(0, 50%); */
+        margin-top: 15%;
+    }
+
+    #utilityModal .modal-content {
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    #utilityModal .modal-body {
+        padding: 24px;
+        box-sizing: border-box;
+    }
+
+    #utilityModal .modal-footer {
+        justify-content: end;
+    }
+
+    /* #resourceConsoleModal .modal-dialog {
+        height: auto;
+        margin: auto;
+        transform: translate(0, 50%);
+    } */
+
+    #resourceConsoleModal .modal-content {
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    #resourceConsoleModal .modal-body {
+        display: flex;
+        flex-direction: row;
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    #resourceConsoleModal .navigation-panel {
+        height: 100%;
+        border-right: none;
+        width: 0;
+        transition: width 500ms ease;
+        /* background: #20172c; */
+    }
+
+    #resourceConsoleModal .navigation-panel.show {
+        animation: pull forwards ease-in-out 500ms;
+    }
+
+    @keyframes pull {
+        to {
+            width: 230px;
+        }
+    }
+
+    #resourceConsoleModal .response-panel {
+        width: 100%;
+        /* padding: 32px; */
+        position: relative;
+        color: wheat;
+    }
+
+    #resourceConsoleModal .response-header,
+    #resourceConsoleModal .response-footer {
+        padding: 32px;
+        position: absolute;
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: space-between;
+        z-index: 1;
+        /* align-items: center; */
+    }
+
+    #resourceConsoleModal .response-header {
+        top: 0;
+        /* background: linear-gradient(to top, #28163d27 0%, #28163d); */
+        background: linear-gradient(to top, #20172c00 0%, #20172c);
+    }
+
+    /* #resourceConsoleModal .response-footer {
+        bottom: 0;
+        display: flex;
+        justify-content: end;
+        background: linear-gradient(to bottom, transparent 0%, #28163d);
+    } */
+
+    #resourceConsoleModal .response-header .response-nav {
+        display: none;
+        width: 100%;
+    }
+
+    #resourceConsoleModal .response-header .response-control {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    #resourceConsoleModal .response-header .response-copy {
+        margin-left: 10%;
+        display: flex;
+        gap: 6px;
+    }
+
+    #resourceConsoleModal .response-header .response-status {
+        /* text-align: end; */
+        font-size: smaller;
+    }
+
+    #resourceConsoleModal .modal-footer .response-nav {
+        display: flex;
+        flex: 1;
+        gap: 8px;
+    }
+
+    .response-nav.show {
+        display: flex !important;
+        /* align-items: center; */
+        justify-content: space-between;
+    }
+
+    #resourceConsoleModal .response-panel .response-data {
+        padding: 0px 15%;
+        /* height: calc(100% - 160px); */
+        height: 100%;
+        overflow: auto;
+    }
+
+    #resourceConsoleModal .response-panel .response-data div {
+        display: none;
+        opacity: 0;
+        padding: 40px 0 20px;
+    }
+
+    #resourceConsoleModal .response-panel .response-data .empty {
+        /* display: flex; */
+        opacity: 1;
+        position: absolute;
+        justify-content: center;
+        flex-direction: column;
+        /* gap: 8px; */
+        align-items: center;
+        width: 100%;
+        height: 80%;
+        top: 0;
+        letter-spacing: 2px;
+        font-size: xx-large;
+        left: 0;
+    }
+
+    #resourceConsoleModal .response-panel .response-data div.show {
+        display: block;
+        animation: modalFadeIn forwards 0.5s ease-in-out;
+        animation-delay: 0.3s;
+    }
+
+    #resourceConsoleModal .response-panel .response-data .empty.show {
+        display: flex;
+    }
+
+    #resourceConsoleModal .loading {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        z-index: 2;
+        /* width: 100%; */
+        height: 100%;
+        padding: 36px 48px;
+        gap: 16px;
+        justify-content: end;
+        align-items: start;
+        flex-direction: row-reverse;
+        box-sizing: border-box;
+        text-align: end;
+        display: none;
+        /* backdrop-filter: blur(3px); */
+        /* background:  #e8dcc649; */
+        /* background: linear-gradient(to bottom, transparent 50%, #e8dcc649); */
+        /* transition: background 0.5s ease; */
+        /* color: #20172c; */
+    }
+
+    #resourceConsoleModal .loading.show {
+        display: flex;
+    }
+
+    #resourceConsoleModal .loading .fa {
+        font-size: 2rem;
+    }
+
+    #resourceConsoleModal .loading p {
+        font-size: x-small;
+    }
+
+    #resourceConsoleModal .modal-footer {
+        justify-content: end;
+        padding: 16px 20px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        gap: 8px;
+    }
+
+    #resourceConsoleModal .response-data {
+        background: #20172c;
+        color: #e8dcc6;
+        font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+        padding: 20px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        overflow-x: auto;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+    #resourceConsoleModal .response-data span {
+        display: inline-block;
+    }
+
+    #resourceConsoleModal .response-data .empty span {
+        font-weight: bold;
+        font-family: 'Helvetica Neue Md';
+    }
+
+    #resourceConsoleModal .response-data .empty .refresh {
+        margin-top: -6px;
+    }
+
+    .json-key {
+        color: #8be9fd;
+        font-weight: 500;
+    }
+
+    .json-string {
+        color: #f1fa8c;
+    }
+
+    .json-number {
+        color: #bd93f9;
+    }
+
+    .json-boolean {
+        color: #ff79c6;
+        font-weight: 600;
+    }
+
+    .json-null {
+        color: #6272a4;
+        font-style: italic;
+        font-weight: 500;
+    }
+
+    .json-punctuation {
+        color: #f8f8f2;
+    }
+
+    .json-brace {
+        color: #50fa7b;
+        font-weight: 600;
+    }
+
+    .json-bracket {
+        color: #ff79c6;
+        font-weight: 600;
+    }
+
+    .json-comma {
+        color: #f8f8f2;
+    }
+
+    .json-colon {
+        color: #f8f8f2;
+        margin: 0 6px;
+    }
+
+    .json-indent {
+        display: inline-block;
+        width: 2em;
+    }
+
+    /* Close Button */
+    .close-button {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #6c757d;
+        padding: 4px;
+        border-radius: 4px;
+        /* Removed transition for better performance */
+    }
+
+    .close-button:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    /* Modal Content Area */
+    .modal-content {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        /* Optimize scrolling performance */
+        contain: layout style;
+    }
+
+    /* Navigation Panel - Optimized scrolling */
+    .navigation-panel {
+        /* width: 230px; */
+        max-width: 230px;
+        background: #f8f9fa;
+        border-right: 1px solid #e9ecef;
+        /* padding: 0 30px 20px; */
+        overflow-y: auto;
+        flex-shrink: 0;
+        max-height: 100%;
+        /* Optimize scrolling */
+        -webkit-overflow-scrolling: touch;
+        transform: translateZ(0);
+        will-change: scroll-position;
+        /* Prevent layout shifts */
+        contain: layout style;
+    }
+
+    /* Simplified scrollbar styling */
+    .navigation-panel::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .navigation-panel::-webkit-scrollbar-track {
+        background: #f1f3f4;
+    }
+
+    .navigation-panel::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 3px;
+    }
+
+    /* Navigation Header - Optimized sticky positioning */
+    .navigation-header {
+        position: sticky;
+        top: 0;
+        background: #f8f9fa;
+        z-index: 10;
+        padding: 32px 32px 24px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #e9ecef;
+        /* Optimize sticky performance */
+        contain: layout style;
+    }
+
+    .navigation-panel h3 {
+        margin: 0 0 8px 0;
+        font-size: 1rem;
+        color: #343a40;
+        font-weight: 600;
+    }
+
+    .field-counter {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+
+    /* Navigation Search Input - Removed expensive transitions */
+    .nav-search {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        outline: none;
+    }
+
+    .nav-search:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    }
+
+    .pagination {
+        visibility: hidden;
+    }
+
+    .pagination.show {
+        visibility: visible;
+    }
+
+    .pagination-controls {
+        display: flex;
+        justify-content: space-between;
+        /* width: 100%; */
+        align-items: center;
+        padding: 0 32px;
+        /* margin-bottom: 16px; */
+        font-size: 0.85rem;
+        color: #6c757d;
+        /* Optimize rendering */
+        contain: layout style;
+        /* border-bottom: 1px solid #e9ecef; */
+    }
+
+    .pagination-info {
+        /* flex: auto; */
+        color: #6c757d;
+        font-size: 0.75rem;
+        margin: 0 18px;
+        white-space: nowrap;
+    }
+
+    .nav-control {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        color: #6c757d;
+        transition: background 0.2s ease;
+        gap: 4px;
+        font-size: 0.55rem;
+        text-transform: uppercase;
+    }
+
+    .nav-pages {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        /* Optimize rendering */
+        contain: layout style;
+    }
+
+    .nav-page {
+        cursor: pointer;
+        border-radius: 4px;
+        padding: 4px 8px;
+    }
+
+    .nav-page:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .nav-page.active {
+        font-weight: bold;
+        color: #495057;
+        background: #e4eef4;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    /* Navigation List */
+    .nav-list {
+        list-style: none;
+        padding: 0 24px 12px;
+        margin: 0;
+        /* Optimize rendering */
+        contain: layout style;
+    }
+
+    .nav-item {
+        margin-bottom: 4px;
+    }
+
+    .nav-item.hidden {
+        display: none;
+    }
+
+    /* Navigation Link - Removed expensive transitions and pseudo-elements */
+    .nav-link {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 10px 12px;
+        padding-left: 32px;
+        /* Adjusted for removed pseudo-element */
+        text-decoration: none;
+        color: #6c757d;
+        font-size: 0.85rem;
+        border-radius: 4px;
+        cursor: pointer;
+        line-height: 1.3;
+        word-wrap: break-word;
+        position: relative;
+        /* Optimize paint */
+        contain: layout style;
+    }
+
+    /* Simplified status indicator - using text instead of pseudo-elements */
+    .nav-link::before {
+        content: '●';
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #c74f5b;
+        font-size: 10px;
+    }
+
+    .nav-link.filled::before {
+        color: #28a745;
+    }
+
+    .nav-link:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .nav-link.active {
+        background: #e4eef4;
+    }
+
+    .nav-link small {
+        font-size: x-small;
+    }
+
+    /* No Results Message */
+    .no-results {
+        text-align: center;
+        color: #6c757d;
+        font-size: 0.85rem;
+        padding: 20px;
+        font-style: italic;
+    }
+
+    /* Modal Body - Optimized for scrolling performance */
+    .modal-body {
+        width: 100%;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        /* padding: 12px; */
+        overflow-y: hidden;
+        /* Critical for smooth scrolling */
+        -webkit-overflow-scrolling: touch;
+        transform: translateZ(0);
+        will-change: scroll-position;
+        /* Optimize rendering */
+        contain: layout style;
+    }
+
+    /* Simplified scrollbar */
+    .modal-body::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .modal-body::-webkit-scrollbar-track {
+        background: #f8f9fa;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 4px;
+    }
+
+    /* Section Styling - Optimized rendering */
+    .section {
+        margin-bottom: 28px;
+        background: white;
+        contain: layout style;
+    }
+
+    .section h1 {
+        font-size: 1rem;
+        margin-bottom: 16px;
+        color: #343a40;
+        font-weight: 800;
+        padding-bottom: 8px;
+    }
+
+    /* Patient Info Section - Removed sticky positioning for better performance */
+    .section.patient {
+        /* border-bottom: 1px solid #e9ecef; */
+        /* padding: 0 0 12px 0; */
+        background: transparent;
+        margin-bottom: 0;
+        contain: layout style;
+        width: 50%;
+        padding: 12px;
+    }
+
+    .section.patient .card {
+        background: transparent;
+    }
+
+    /* Patient Info Header */
+    .section.patient .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 16px 12px 16px;
+        border-bottom: 1px solid #e9ecef;
+        margin-bottom: 16px;
+    }
+
+    .section.patient .card-title {
+        margin: 0;
+        font-size: 1rem;
+        color: #343a40;
+        font-weight: 600;
+    }
+
+    .section.patient label {
+        font-size: 0.6rem;
+    }
+
+    .section.fields {
+        overflow-y: auto;
+        height: 70%;
+        /* margin: 14px 0; */
+        /* padding: 12px; */
+        /* Optimize scrolling */
+        -webkit-overflow-scrolling: touch;
+        contain: layout style;
+    }
+
+    .section.footer {
+        display: flex;
+        align-items: center;
+        margin: 24px 16px;
+    }
+
+    /* Collapse Toggle - Removed expensive transitions */
+    .collapse-toggle {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 4px;
+        color: #6c757d;
+    }
+
+    .collapse-toggle:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .collapse-toggle svg {
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
+    }
+
+    /* Completion Status */
+    .completion-status {
+        padding: 12px 32px;
+        /* border-radius: 6px; */
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .completion-text {
+        font-size: 0.9rem;
+        color: #495057;
+        margin: 8px 0;
+    }
+
+    .completion-text strong {
+        float: right;
+    }
+
+    .completion-bar {
+        height: 8px;
+        background: #e9ecef;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .completion-fill {
+        height: 100%;
+        background: #28a745;
+        width: 60%;
+        /* Simplified transition */
+        transition: width 0.3s ease;
+    }
+
+    /* Card Styling - Optimized grid */
+    .card {
+        margin: 0;
+        border: none;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+        box-shadow: none;
+        /* padding: 0px 20px; */
+        border-radius: 6px;
+        /* Optimize rendering */
+        contain: layout style;
+    }
+
+    .card>div {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        /* flex-direction: column; */
+    }
+
+    .card>div div {
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: column;
+    }
+
+    .card .fa {
+        font-size: 0.5rem;
+        color: #6c757d;
+        flex-shrink: 0;
+    }
+
+    .card label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 4px;
+    }
+
+    .card span {
+        font-size: 0.95rem;
+        font-weight: bold;
+        font-family: 'Helvetica Neue Md', sans-serif;
+        color: #495057;
+    }
+
+    /* Field List - Optimized rendering */
+    .field-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        contain: layout style;
+    }
+
+    .field-list li {
+        background: #ffffff;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        padding: clamp(16px, 2vw, 20px);
+        margin: clamp(16px, 2vw, 20px);
+        margin-bottom: 12px;
+        scroll-margin-top: 80px;
+        contain: layout style;
+        transition: box-shadow 0.2s ease;
+    }
+
+    .field-list li:hover,
+    .field-list li:focus-within {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Field Header */
+    .field-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    /* Field Name */
+    .field-name {
+        font-size: clamp(0.9rem, 1.5vw, 1rem);
+        font-weight: 700;
+        color: #212529;
+    }
+
+    /* Field Content */
+    .field-content {
+        font-size: clamp(0.85rem, 1.4vw, 0.9rem);
+        color: #6c757d;
+        line-height: 1.6;
+        background: #f8f9fa;
+        /* background-image: linear-gradient(to left, #f8d7da, #f8f9fa); */
+        border-radius: 4px;
+        word-wrap: break-word;
+    }
+
+    .field-content.has-data {
+        color: #343a40;
+        background-image: linear-gradient(to left, #e6f4ea, #f8f9fa);
+        /* background: #e6f4ea; */
+        padding: 16px;
+        margin-top: 8px;
+    }
+
+    .field-content.has-data strong {
+        color: #212529;
+    }
+
+    .field-content .field-empty {
+        color: #6c757d;
+        font-style: italic;
+        padding: 16px;
+        margin-top: 8px;
+    }
+
+    /* Field Instruction */
+    .instruction,
+    .field-instruction {
+        box-sizing: border-box;
+        margin-top: 8px;
+        padding: 12px;
+        background: #fff8e1;
+        border-radius: 4px;
+        font-size: clamp(0.8rem, 1.3vw, 0.85rem);
+        color: #664d03;
+        border-left: 4px solid #ffc107;
+    }
+
+    .instruction strong,
+    .field-instruction strong {
+        color: #664d03;
+    }
+
+    .instruction p {
+        margin: 4px 0;
+    }
+
+    /* Field Metadata */
+    .field-metadata {
+        margin-top: 12px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        font-size: clamp(0.75rem, 1.2vw, 0.8rem);
+        color: #6c757d;
+        border: 1px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        contain: layout style;
+    }
+
+    .metadata-list {
+        display: flex;
+        /* grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); */
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .metadata-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .metadata-item strong {
+        color: #212529;
+        font-weight: 600;
+    }
+
+    /* FHIR Resources */
+    .fhir-resources {
+        display: flex;
+        justify-content: end;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .fhir-resource-tag {
+        background: #e3f2fd;
+        color: #0d47a1;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: clamp(0.65rem, 1.1vw, 0.7rem);
+        font-weight: 500;
+    }
+
+    /* Validation Info */
+    .validation-info {
+        margin-top: 8px;
+        padding: 10px;
+        background: #e6f0fa;
+        border-radius: 4px;
+        font-size: clamp(0.75rem, 1.2vw, 0.8rem);
+        color: #003087;
+        border-left: 4px solid #0057b8;
+    }
+
+    /* Field Badges */
+    .field-badges {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .badge.success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge.danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .badge.warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge.info {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .field-description {
+        font-size: clamp(0.75rem, 1.2vw, 0.8rem);
+        color: #6c757d;
+        margin-bottom: 12px;
+        line-height: 1.5;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 600px) {
+        .field-list li {
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .field-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .field-badges {
+            justify-content: flex-start;
+        }
+    }
+
+    /* Modal Footer */
+    .modal-footer {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        border-top: 1px solid #e9ecef;
+        background: #f8f9fa;
+        gap: 12px;
+        flex-shrink: 0;
+        contain: layout style;
+    }
+
+    /* Responsive design - Optimized for mobile */
+    @media (max-width: 768px) {
+        .modal-dialog {
+            width: 95%;
+            margin: 1% auto;
+            height: 95vh;
+        }
+
+        /* .modal-content {
+            flex-direction: column;
+        } */
+
+        .navigation-panel {
+            width: 100%;
+            /* max-height: 200px; */
+            border-right: none;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nav-item {
+            margin-bottom: 0;
+        }
+
+        .nav-link {
+            padding: 8px 12px;
+            padding-left: 24px;
+            font-size: 0.85rem;
+        }
+
+        .section.patient .card-header {
+            padding: 0 12px 12px 12px;
+        }
+    }
+
+    /* Performance optimizations for older devices */
+    @media (max-width: 480px) {
+        .modal-dialog {
+            border-radius: 0;
+            width: 100%;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            grid-template-columns: 1fr;
+        }
+
+        .nav-link::before {
+            display: none;
+            /* Remove dots on very small screens */
+        }
+    }
+
+    .loading {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .json-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+        /* border-bottom: 1px solid #dee2e6; */
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .json-header:hover {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+    }
+
+    .json-header i.fa {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .json-type {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9rem;
+    }
+
+    .json-count {
+        font-size: 0.8rem;
+        color: #6c757d;
+        background: #fff;
+        padding: 2px 8px;
+        border-radius: 12px;
+        border: 1px solid #dee2e6;
+    }
+
+    .json-toggle {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 4px;
+        color: #6c757d;
+        transition: all 0.2s ease;
+    }
+
+    .json-toggle:hover {
+        background: #ffffff;
+        color: #495057;
+    }
+
+    .json-toggle i {
+        transition: transform 0.2s ease;
+    }
+
+    /* JSON Content */
+    .json-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        padding: 0 16px;
+    }
+
+    .json-content.expanded {
+        max-height: 2000px;
+        padding: 16px;
+    }
+
+    /* Array Styles */
+    .json-array-item {
+        display: flex;
+        margin: 8px 0;
+        padding: 8px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border-left: 3px solid #007bff;
+    }
+
+    .json-array-index {
+        font-weight: 600;
+        color: #007bff;
+        min-width: 40px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.85rem;
+    }
+
+    .json-array-content {
+        flex: 1;
+        margin-left: 12px;
+    }
+
+    /* Object Styles */
+    .json-property {
+        margin: 12px 0;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border-left: 3px solid #28a745;
+    }
+
+    .json-key {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .json-key-name {
+        font-weight: 600;
+        color: #28a745;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+    }
+
+    .json-value-type {
+        font-size: 0.75rem;
+        background: #ffffff;
+        padding: 2px 6px;
+        border-radius: 8px;
+        color: #6c757d;
+        border: 1px solid #dee2e6;
+    }
+
+    .json-value {
+        padding-left: 16px;
+        border-left: 2px solid #dee2e6;
+    }
+
+    /* Primitive Value Styles */
+    .json-string {
+        color: #d73502;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+    }
+
+    .json-number {
+        color: #0969da;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .json-boolean {
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    .json-boolean.true {
+        color: #0969da;
+        background: #dbeafe;
+    }
+
+    .json-boolean.false {
+        color: #cf222e;
+        background: #ffebe9;
+    }
+
+    .json-null {
+        color: #8250df;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        font-style: italic;
+        font-size: 0.9rem;
+    }
+
+    .json-unknown {
+        color: #656d76;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+    }
+
+    /* Empty States */
+    .json-array-empty,
+    .json-object-empty {
+        padding: 16px;
+        text-align: center;
+        color: #6c757d;
+        font-style: italic;
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin: 8px 0;
+    }
+
+    /* Error State */
+    .json-error {
+        padding: 12px;
+        background: #f8d7da;
+        color: #721c24;
+        border-radius: 4px;
+        border-left: 4px solid #dc3545;
+        margin: 8px 0;
+    }
+
+    .json-error i {
+        margin-right: 8px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .json-array-item {
+            flex-direction: column;
+        }
+
+        .json-array-content {
+            margin-left: 0;
+            margin-top: 8px;
+        }
+
+        .json-key {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .json-content.expanded {
+            padding: 12px;
+        }
+    }
+
+    /* Nested JSON Containers */
+    .json-container .json-container {
+        margin: 4px 0;
+        box-shadow: none;
+        border: 1px solid #dee2e6;
+    }
+
+    .json-container .json-container .json-header {
+        background: #ffffff;
+        padding: 8px 12px;
+    }
+
+    .json-container .json-container .json-content.expanded {
+        padding: 12px;
+    }
+
+    /* Animation for smooth transitions */
+    @keyframes jsonFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .json-content.expanded {
+        animation: jsonFadeIn 0.3s ease-out;
+    }
+
+    /* Additional styles for status display */
+    .text-white {
+        color: white !important;
+    }
+
+    .text-gray {
+        color: #6c757d !important;
+    }
+
+    .text-success {
+        color: #28a745 !important;
+        font-weight: bold;
+    }
+
+    .text-warning {
+        color: #b28a15 !important;
+        font-weight: bold;
+    }
+
+    .text-info {
+        color: #1541b2 !important;
+        font-weight: bold;
+    }
+
+    .text-danger {
+        color: #c74f5b !important;
+        font-weight: bold;
+    }
+
+    .label-sm {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+    }
+
+    .warning {
+        background-color: #fff0cc;
+        color: #b28a15;
+        font-weight: bold;
+    }
+
+    .success {
+        background-color: #e4f4e7;
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    .info {
+        background-color: #e4eef4;
+        color: #1541b2;
+        font-weight: bold;
+    }
+
+    .danger {
+        background-color: #f4e4e4;
+        color: #c74f5b;
+        font-weight: bold;
+    }
+
+    .dark {
+        background-color: #e5e5e5;
+        color: #1f1f1f;
+        font-weight: bold;
+    }
+</style>
+
+<script type="module">
+    import { RESOURCES, DATATYPES } from "./assets/js/satusehat/modules/resources.js";
+
+    const baseUrl = "index.php?mod=satusehat_pengiriman_data&cmd";
+
+    const baseModal = {
+        open: (el, { fixed = true }) => {
+            el.classList.add('show');
+
+            if (fixed) {
+                $('body').css('overflow', 'hidden');
+            }
+        },
+        close: (el, { animation = true, animationDelay = 0, animationAfter = () => { } }) => {
+            if (animation) {
+                el.classList.add('hide');
+                setTimeout(() => {
+                    el.classList.remove('hide');
+                    hide();
+
+                    if (animationAfter instanceof Function) {
+                        animationAfter();
+                    }
+                }, animationDelay || 0);
+
+            }
+
+            function hide() {
+                el.classList.remove('show');
+                $('body').css('overflow', 'auto');
+            }
+        }
+    }
+
+    const resourceModal = (() => {
+        const STATUS = {
+            EMPTY: 'empty',
+            READY: 'ready',
+            UNREADY: 'unready',
+            ERROR: 'error',
+            SENT: 'sent',
+        };
+
+        // Core DOM elements cache
+        const elements = {
+            modal: document.querySelector('.modal#resourceModal'),
+            body: document.querySelector('.modal#resourceModal .modal-body'),
+            navHeader: document.querySelector('.modal#resourceModal .navigation-header'),
+            navList: document.querySelector('.modal#resourceModal .nav-list'),
+            pagination: document.querySelectorAll('.modal#resourceModal .pagination'),
+            paginationControls: document.querySelector('.modal#resourceModal .pagination-controls'),
+            paginationInfo: document.querySelector('.modal#resourceModal .pagination-info'),
+            paginationPrev: document.querySelector('.modal#resourceModal .nav-control.prev'),
+            paginationNext: document.querySelector('.modal#resourceModal .nav-control.next'),
+            pagiatnionPages: document.querySelector('.modal#resourceModal .nav-pages'),
+
+            // initialized dynamically
+            header: null,
+            subtitles: null,
+            title: null,
+            description: null,
+            navLinks: null,
+            searchInput: null,
+            navItems: null,
+            noResults: null,
+            fieldCount: null,
+            completionStatus: null,
+        };
+
+        // State management for performance optimization
+        const state = {
+            status: STATUS.EMPTY,
+            index: null,
+            resource: null,
+            regpid: null,
+            data: null,
+            isNavigating: false,
+            navigationTimeout: null,
+            scrollTimeout: null,
+            observer: null
+        };
+
+        // Configuration constants
+        const config = {
+            navigationDelay: 800,
+            scrollEndDelay: 100,
+            centerThreshold: 1,
+            observerOptions: {
+                root: null, // Will be set to body
+                // rootMargin: '0% 0% 0% 0%',
+                threshold: 0.6
+            }
+        };
+
+        /**
+         * Initialize modal event bindings
+         */
+        function initializeModalEvents() {
+            const { modal } = elements;
+
+            // Close button handler
+            $(modal).find('.close').off('click').on('click', close);
+
+            // Click outside modal to close
+            $(modal).off('click').on('click', (e) => {
+                if (e.target === modal[0]) close();
+            });
+
+            modal.addEventListener('click', e => {
+                if (e.target === modal) close();
+            });
+
+            $(document).on('keydown', (event) => {
+                if (event.key === "Escape") close();
+            });
+        }
+
+        /**
+         * Cache navigation DOM elements for performance
+         */
+        function cacheNavigationElements() {
+            elements.navLinks = document.querySelectorAll('.nav-link');
+            elements.body = document.querySelector('.modal-body');
+            elements.searchInput = document.getElementById('fieldSearch');
+            elements.navItems = document.querySelectorAll('.nav-item');
+            elements.noResults = document.getElementById('noResults');
+            elements.fieldCount = document.getElementById('field-count');
+            elements.completionStatus = document.querySelector('.completion-status');
+
+            // Update observer root reference
+            config.observerOptions.root = elements.body;
+        }
+
+        /**
+         * Update field count display
+         */
+        function updateFieldCount() {
+            const { fieldCount, navItems } = elements;
+            if (fieldCount && navItems?.length) {
+                fieldCount.textContent = navItems.length;
+            } else {
+                fieldCount.textContent = 0;
+            }
+        }
+
+        /**
+         * Setup search functionality with debouncing for better performance
+         */
+        function setupSearchFunctionality() {
+            const { searchInput, navItems, noResults } = elements;
+            if (!searchInput) return;
+
+            let searchTimeout = null;
+
+            // Remove existing listener to prevent duplicates
+            searchInput.removeEventListener('input', performSearchDebounced);
+            searchInput.addEventListener('input', performSearchDebounced);
+
+            function performSearchDebounced() {
+                const searchTerm = this.value.toLowerCase();
+
+                // Clear existing timeout
+                if (searchTimeout) clearTimeout(searchTimeout);
+
+                // Debounce search for better performance
+                searchTimeout = setTimeout(() => {
+                    performSearch(searchTerm);
+                }, 150);
+            }
+
+            function performSearch(searchTerm) {
+                let visibleCount = 0;
+
+                navItems.forEach(item => {
+                    const link = item.querySelector('.nav-link');
+                    const text = link?.textContent?.toLowerCase() || '';
+
+                    if (text.includes(searchTerm)) {
+                        item.classList.remove('hidden');
+                        visibleCount++;
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+
+                // Toggle no results message
+                if (noResults) {
+                    noResults.style.display = (visibleCount === 0 && searchTerm) ? 'block' : 'none';
+                }
+            }
+        }
+
+        /**
+         * Setup navigation click handlers
+         */
+        function setupNavigationClicks() {
+            const { navLinks } = elements;
+            if (!navLinks) return;
+
+            navLinks.forEach(link => {
+                // Remove existing listener to prevent duplicates
+                link.removeEventListener('click', handleNavigationClick);
+                link.addEventListener('click', handleNavigationClick);
+            });
+        }
+
+        /**
+         * Handle navigation link clicks with smooth scrolling
+         */
+        function handleNavigationClick(e) {
+            e.preventDefault();
+
+            // Disable observer during navigation
+            disableObserver();
+
+            // Update active state
+            setActiveLink(this);
+
+            // Scroll to target
+            const targetId = this.getAttribute('href').substring(1);
+            scrollToTarget(targetId);
+        }
+
+        /**
+         * Set active navigation link
+         */
+        function setActiveLink(activeLink) {
+            const { navLinks } = elements;
+            navLinks.forEach(link => link.classList.remove('active'));
+            activeLink.classList.add('active');
+        }
+
+        /**
+         * Scroll to target element with smooth behavior
+         */
+        function scrollToTarget(targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement && elements.body) {
+                // Use scrollIntoView for better cross-browser support
+                targetElement.scrollIntoView({
+                    top: 500,
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+
+        /**
+         * Disable observer temporarily during navigation to prevent conflicts
+         */
+        function disableObserver() {
+            state.isNavigating = true;
+
+            if (state.navigationTimeout) {
+                clearTimeout(state.navigationTimeout);
+            }
+
+            state.navigationTimeout = setTimeout(() => {
+                state.isNavigating = false;
+            }, config.navigationDelay);
+        }
+
+        /**
+         * Setup intersection observer for scroll-based navigation
+         */
+        function setupScrollObserver() {
+            const { body, navLinks } = elements;
+            if (!body || !navLinks) return;
+
+            // Clean up existing observer
+            if (state.observer) {
+                state.observer.disconnect();
+            }
+
+            // Create new observer
+            state.observer = new IntersectionObserver(handleIntersection, config.observerOptions);
+
+            // Observe all field list items with IDs
+            const fieldItems = document.querySelectorAll('.field-list li[id]');
+            fieldItems.forEach(item => {
+                state.observer.observe(item);
+            });
+
+            // Setup scroll end detection
+            setupScrollEndDetection();
+        }
+
+        /**
+         * Handle intersection observer callbacks
+         */
+        function handleIntersection(entries) {
+            if (state.isNavigating) return;
+
+            const activeElement = findActiveElement(entries);
+            if (activeElement) {
+                updateActiveNavigation(activeElement);
+            }
+        }
+
+        /**
+         * Find the most appropriate active element from intersecting entries
+         */
+        function findActiveElement(entries) {
+            const { body } = elements;
+            if (!body) return null;
+
+            const containerRect = body.getBoundingClientRect();
+            const centerY = containerRect.top + containerRect.height / 2;
+            const centerThreshold = containerRect.height * config.centerThreshold;
+
+            const visibleElements = entries
+                .filter(entry => entry.isIntersecting)
+                .map(entry => {
+                    const elementRect = entry.boundingClientRect;
+                    const elementCenterY = elementRect.top + elementRect.height / 2;
+                    const distanceFromCenter = Math.abs(elementCenterY - centerY);
+
+                    return {
+                        element: entry.target,
+                        distanceFromCenter,
+                        isInCenter: distanceFromCenter <= centerThreshold
+                    };
+                })
+                .sort((a, b) => a.distanceFromCenter - b.distanceFromCenter);
+
+            if (visibleElements.length === 0) return null;
+
+            // Prefer centered elements, fallback to closest
+            const centeredElement = visibleElements.find(el => el.isInCenter);
+            return centeredElement ? centeredElement.element : visibleElements[0].element;
+        }
+
+        /**
+         * Update active navigation based on active element
+         */
+        function updateActiveNavigation(activeElement) {
+            const { navLinks } = elements;
+            const correspondingLink = document.querySelector(`.nav-link[href="#${activeElement.id}"]`);
+
+            if (correspondingLink && !correspondingLink.closest('.nav-item').classList.contains('hidden')) {
+                navLinks.forEach(link => link.classList.remove('active'));
+                correspondingLink.classList.add('active');
+
+                // Auto-scroll navigation to show active item
+                scrollNavigationToActive(correspondingLink);
+            }
+        }
+
+        /**
+         * Scroll navigation list to show the active item
+         */
+        function scrollNavigationToActive(activeLink) {
+            const navContainer = document.querySelector('.navigation-panel');
+            const navItem = activeLink.closest('.nav-item');
+
+            if (!navContainer || !navItem) return;
+
+            const containerRect = navContainer.getBoundingClientRect();
+            const itemRect = navItem.getBoundingClientRect();
+
+            // Calculate if item is visible in navigation container
+            const itemTop = itemRect.top - containerRect.top;
+            const itemBottom = itemRect.bottom - containerRect.top;
+            const containerHeight = containerRect.height;
+
+            // Add offset for sticky elements
+            const stickyOffset = 100;
+
+            // Check if item is outside visible area (accounting for sticky elements)
+            if (itemTop < stickyOffset || itemBottom > containerHeight - stickyOffset) {
+                // Calculate scroll position to center the item
+                const scrollTop = navContainer.scrollTop;
+                const itemOffsetTop = navItem.offsetTop;
+                const targetScrollTop = itemOffsetTop - (containerHeight / 2) + (navItem.offsetHeight / 2);
+
+                // Smooth scroll to target position
+                navContainer.scrollTo({
+                    top: Math.max(0, targetScrollTop),
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /**
+         * Setup scroll end detection for observer re-enabling
+         */
+        function setupScrollEndDetection() {
+            const { body } = elements;
+            if (!body) return;
+
+            // Remove existing listener
+            body.removeEventListener('scroll', handleScroll);
+            body.addEventListener('scroll', handleScroll);
+
+            function handleScroll() {
+                if (!state.isNavigating) return;
+
+                if (state.scrollTimeout) {
+                    clearTimeout(state.scrollTimeout);
+                }
+
+                state.scrollTimeout = setTimeout(() => {
+                    state.isNavigating = false;
+                }, config.scrollEndDelay);
+            }
+        }
+
+        /**
+         * Initialize all navigation-related functionality
+         */
+        function initializeNavigation() {
+            // Cache DOM elements first
+            cacheNavigationElements();
+            updateFieldCount();
+
+            // Early return if essential elements are missing
+            if (!elements.navLinks || !elements.body) return;
+
+            // Setup all navigation features
+            setupSearchFunctionality();
+            setupNavigationClicks();
+            setupScrollObserver();
+
+            document.querySelectorAll('.json-header').forEach(toggle => {
+                toggle.addEventListener('click', function () {
+                    toggleJsonSection(toggle)
+                })
+            })
+        }
+
+        /**
+         * Map resource keys to API endpoints
+         */
+        function getEndpointForResource(resourceKey) {
+            const endpointMap = {
+                'encounter': 'encounter',
+                'allergy_intolerance': 'allergyintolerance',
+                'care_plan_outgoing': 'careplan',
+                'clinical_impression': 'clinicalimpression',
+                'laboratory_microbiology': 'lab',
+                'laboratory_radiology': 'lab',
+                'medication_statement': 'medicationstatement',
+                'questionnaire': 'questionnaire'
+            };
+
+            return endpointMap[resourceKey] || resourceKey;
+        }
+
+        /**
+         * Fetch resource data from API
+         */
+        async function fetchResourceData(resourceKey, regpid) {
+            const endpoint = getEndpointForResource(resourceKey);
+            const response = await fetch(`${baseUrl}=get_${endpoint}&regpid=${regpid}`);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+
+            if (result.status !== 'success') {
+                throw new Error(result.message || 'API request failed');
+            }
+
+            state.data = result.data;
+            return result.data;
+        }
+
+        /**
+         * Generate navigation list
+         */
+        function generateNavigation() {
+            const fields = state.resource.fields || {};
+            let { navList } = elements;
+            navList = $(navList);
+            navList.empty();
+
+            Object.keys(fields).forEach(key => {
+                const field = fields[key];
+                const dataType = field.dataType || DATATYPES.STRING;
+                const value = state.data[key];
+
+                if ([DATATYPES.JSON, DATATYPES.ARRAY].includes(dataType) && field.children) {
+                    try {
+                        const isArray = dataType === DATATYPES.ARRAY;
+                        if (isArray) handleArrayPagination(value);
+
+                        const childrenData = (isArray ? value : (JSON.parse(value))) || {};
+                        state.data[key] = childrenData;
+
+                        Object.keys(field.children).forEach(childKey => {
+                            const child = field.children[childKey];
+                            const childId = key + childKey;
+                            let childValue;
+                            if (isArray) {
+                                childValue = (childrenData[state.index] && typeof childrenData[state.index] === 'object')
+                                    ? childrenData[state.index][childKey]
+                                    : '';
+                            } else {
+                                childValue = childrenData[childKey];
+                            }
+                            const childHasValue = hasValueCheck(childValue);
+                            const childNavItem = $(`
+                                <li class="nav-item">
+                                    <a href="#field-${childId}" class="nav-link ${childHasValue ? 'filled' : ''}" data-field="field-${childId}">
+                                        <span>${child.displayName}</span>
+                                        <small class="${childHasValue ? 'text-success' : 'text-danger'}">${field.displayName}</small>
+                                    </a>
+                                </li>
+                            `);
+
+                            navList.append(childNavItem);
+                        });
+                    } catch (e) {
+                        throw new Error(`Invalid JSON data for field ${key}: ${e.message}`);
+                    }
+                } else {
+                    const hasValue = hasValueCheck(value);
+                    const navItem = $(`
+                        <li class="nav-item">
+                            <a href="#field-${key}" class="nav-link ${hasValue ? 'filled' : ''}" data-field="field-${key}">
+                                <span>${field ? field.displayName : formatFieldName(key)}</span>
+                            </a>
+                        </li>
+                    `);
+
+                    navList.append(navItem);
+                }
+            });
+        }
+
+        /**
+         * Handle pagination for array fields in the modal.
+         * Shows pagination controls and binds events for navigation.
+         * @param {Array} value - The array value to paginate.
+         */
+        function handleArrayPagination(value) {
+            const { paginationPrev, paginationNext, pagiatnionPages, paginationInfo, pagination } = elements;
+
+            if (!Array.isArray(value)) {
+                throw new Error('Expected an array for array pagination');
+            }
+
+            // Ensure current index is valid
+            if (state.index === null || state.index >= value.length) {
+                state.index = 0;
+            }
+
+            // Show pagination controls
+            elements.pagination.forEach(p => p.classList.add('show'));
+
+            // Update pagination info
+            paginationInfo.classList.remove('danger', 'success');
+            paginationInfo.innerHTML = '';
+            if (value.length === 0) {
+                paginationInfo.classList.add('danger');
+                paginationInfo.innerHTML = `
+                <i class="fa fa-exclamation-triangle"></i>
+                Tidak ada entri tersedia
+            `;
+            } else {
+                paginationInfo.classList.add('info');
+                paginationInfo.innerHTML = `
+                <i class="fa fa-info-circle"></i>
+                Menampilkan entri <strong>${state.index + 1}</strong> dari <strong>${value.length}</strong>
+            `;
+            }
+
+            // Render page numbers
+            pagiatnionPages.innerHTML = '';
+            for (let i = 0; i < (value.length || 1); i++) {
+                pagiatnionPages.insertAdjacentHTML('beforeend', `
+                <span class="nav-page${i === state.index ? ' active' : ''}" data-index="${i}">
+                ${i + 1}
+                </span>
+            `);
+            }
+
+            // Bind navigation events
+            // Remove previous event listeners to prevent multiple bindings
+            paginationPrev.replaceWith(paginationPrev.cloneNode(true));
+            paginationNext.replaceWith(paginationNext.cloneNode(true));
+            elements.paginationPrev = document.querySelector('.modal#resourceModal .nav-control.prev');
+            elements.paginationNext = document.querySelector('.modal#resourceModal .nav-control.next');
+
+            elements.paginationPrev.addEventListener('click', () => {
+                if (state.index > 0) {
+                    state.index = state.index - 1;
+                    populateModal();
+                }
+            });
+            elements.paginationNext.addEventListener('click', () => {
+                if (state.index < value.length - 1) {
+                    state.index = state.index + 1;
+                    populateModal();
+                }
+            });
+
+            pagiatnionPages.querySelectorAll('.nav-page').forEach(page => {
+                page.addEventListener('click', e => {
+                    const idx = parseInt(e.target.dataset.index, 10);
+                    if (!isNaN(idx) && idx !== state.index) {
+                        state.index = idx;
+                    }
+
+                    populateModal();
+                });
+            });
+        }
+
+        /**
+         * Generate modal content
+         */
+        function generateContent() {
+            elements.body.textContent = '';
+
+            // Add header section
+            addHeader(elements.body);
+
+            // Add patient info section
+            addPatientInfo(elements.header);
+
+            // Add completion status
+            addCompletionStatus(elements.body);
+
+            // Add field list
+            addFieldList(elements.body);
+        }
+
+        function addHeader(container) {
+            const headerSection = `
+             <!-- Header -->
+                <div class="modal-header">
+                    <div class="resource-header">
+                        <h2 class="title">
+                        </h2>
+                        <div class="subtitles"></div>
+                        <div class="description"></div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', headerSection);
+
+            // Initialize header elements
+            elements.header = container.querySelector('.modal-header');
+            elements.title = container.querySelector('.title');
+            elements.subtitles = container.querySelector('.subtitles');
+            elements.description = container.querySelector('.description');
+
+            // Set title
+            const res = state.resource;
+            elements.title.textContent = res ? res.label : res.key;
+
+            switch (state.status) {
+                case STATUS.SENT:
+                    elements.title.insertAdjacentHTML(
+                        'beforeend',
+                        `<i class="sent badge success fa fa-paper-plane" title="Resource telah dikirim"></i>`
+                    );
+                    break;
+
+                default:
+                    break;
+            }
+
+            if (state.index !== null) {
+                elements.title.insertAdjacentHTML(
+                    'beforeend',
+                    `<i class="badge info fa fa-clone" title="Data terdiri dari beberapa entri"></i>`
+                );
+            }
+
+            // Set subtitles
+            const subtitle = document.createElement('span');
+            subtitle.classList.add('subtitle', 'badge', 'resource');
+            subtitle.textContent = res.name;
+
+            elements.subtitles.textContent = '';
+            elements.subtitles.appendChild(subtitle);
+
+            (res.related ?? []).forEach(name => {
+                const clone = subtitle.cloneNode();
+                clone.textContent = name;
+                elements.subtitles.appendChild(clone);
+            });
+
+            // Set description
+            if (res.description) {
+                elements.description.textContent = res.description;
+            }
+        }
+
+        /**
+         * Add patient information section
+         */
+        function addPatientInfo(container) {
+            const resourceData = state.data || {};
+            const patientSection = `
+            <section class="section patient">
+                <div class="card">
+                    <div>
+                        <i class="fa fa-hashtag"></i>
+                        <div>
+                            <label>No. Registrasi:</label>
+                            <span>
+                                ${resourceData.no_reg || '-'}
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <i class="fa fa-calendar"></i>
+                        <div>
+                            <label>Tanggal:</label>
+                            <span>${resourceData.reg_date ? formatDate(resourceData.reg_date) : '-'}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <i class="fa fa-hospital"></i>
+                        <div>
+                            <label>Departemen:</label>
+                            <span>${resourceData.nama_location || '-'}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <i class="fa fa-user"></i>
+                        <div>
+                            <label>Pasien:</label>
+                            <span>${resourceData.nama_pasien || '-'}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <i class="fa fa-id-card"></i>
+                        <div>
+                            <label>NIK:</label>
+                            <span>${resourceData.nik || '-'}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <i class="fa fa-user-md"></i>
+                        <div>
+                            <label>Dokter:</label>
+                            <span>${resourceData.nama_nakes || '-'}</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        `;
+            container.insertAdjacentHTML('beforeend', patientSection);
+
+        }
+
+        /**
+         * Add completion status section
+         */
+        function addCompletionStatus(container) {
+            const { navList } = elements;
+            const totalFields = navList.children.length;
+            if (!totalFields) return;
+
+            const filledFields = navList.querySelectorAll('.nav-link.filled').length;
+
+            const percentage = totalFields > 0 ? Math.round((filledFields / totalFields) * 100) : 0;
+
+
+            elements.header.classList.remove(STATUS.EMPTY, STATUS.READY, STATUS.UNREADY);
+            if (filledFields === 0) {
+                elements.header.classList.add(STATUS.EMPTY);
+            } else if (filledFields < totalFields) {
+                elements.header.classList.add(STATUS.UNREADY);
+            } else {
+                elements.header.classList.add(STATUS.READY);
+            }
+
+            const completionSection = `
+            <div class="completion-status">
+                <div class="completion-text">
+                    ${state.index !== null ? `(#${state.index + 1})` : ''} Kelengkapan Data
+                    <strong>${percentage}%</strong>
+                </div>
+                <div class="completion-bar">
+                    <div class="completion-fill" style="width: ${percentage}%"></div>
+                </div>
+                <div class="completion-text">${filledFields} dari ${totalFields} field telah diisi</div>
+            </div>
+        `;
+
+            container.insertAdjacentHTML('beforeend', completionSection);
+
+            return;
+        }
+
+        /**
+         * Add field list to container
+         * @param {HTMLElement} container - The container to append the field list to
+         */
+        function addFieldList(container) {
+            const fields = state.resource.fields || {};
+
+            const fieldsSection = $(`
+                <section class="section fields">
+                    <ul class="field-list"></ul>
+                </section>
+            `);
+
+            const fieldList = fieldsSection.find('.field-list');
+
+            Object.keys(fields).forEach((key, i) => {
+                const field = fields[key];
+                const data = state.data[key];
+
+                if ([DATATYPES.JSON, DATATYPES.ARRAY].includes(field.dataType) && field.children) {
+                    const isArray = field.dataType === DATATYPES.ARRAY;
+                    const childrenData = isArray
+                        ? (Array.isArray(state.data[key]) && state.data[key][state.index] ? state.data[key][state.index] : {})
+                        : (state.data[key] || {});
+                    const children = field.children;
+
+                    if (Object.keys(children).length > 0) {
+                        Object.keys(children).forEach(childKey => {
+                            const childItem = createFieldItem(
+                                key + childKey,
+                                childrenData[childKey] ?? '',
+                                children[childKey]
+                            );
+                            fieldList.append(childItem);
+                        });
+                    } else {
+                        const emptyItem = createFieldItem(key, null);
+                        fieldList.append(emptyItem);
+                    }
+                } else if (field.dataType === DATATYPES.JSON) {
+                    // Special handling for pure JSON fields
+                    const fieldItem = createJsonFieldItem(key, data, field);
+                    fieldList.append(fieldItem);
+                } else {
+                    const fieldItem = createFieldItem(key, data, field);
+                    fieldList.append(fieldItem);
+                }
+            });
+
+            $(container).append(fieldsSection);
+        }
+
+        /**
+         * Create individual field item
+         * @param {string} key - The key for the field
+         * @param {any} fieldValue - The value of the field
+         * @param {Object} mapping - The field mapping configuration
+         * @returns {jQuery} - The created field item
+         */
+        function createFieldItem(key = '', fieldValue = '', mapping = {}) {
+            const hasValue = hasValueCheck(fieldValue);
+            const badges = createFieldBadges(hasValue, mapping);
+
+            // Use enhanced JSON formatting for JSON data types
+            let formattedContent;
+            if (mapping?.dataType === DATATYPES.JSON && hasValue) {
+                formattedContent = formatJsonValue(fieldValue, mapping);
+            } else {
+                formattedContent = hasValue ? formatFieldValue(fieldValue, mapping) : '<div class="field-empty">Data belum tersedia</div>';
+            }
+
+            const fieldItem = $(`
+                <li id="field-${key}" data-field-key="field-${key}">
+                    <div class="field-header">
+                        <span class="field-name">${mapping?.displayName || formatFieldName(key)}</span>
+                        <div class="field-badges">
+                            ${badges}
+                        </div>
+                    </div>
+                    ${mapping?.description ? `<div class="field-description">${mapping.description}</div>` : ''}
+                    <div class="field-content ${hasValue ? 'has-data' : ''}">
+                        ${formattedContent}
+                    </div>
+                    ${mapping?.instruction ? createFieldInstruction(mapping.instruction) : ''}
+                    ${mapping ? createFieldMetadata(mapping) : ''}
+                    ${mapping?.validation ? createValidationInfo(mapping.validation) : ''}
+                </li>
+            `);
+
+            return fieldItem;
+        }
+
+        /**
+         * Create beautiful JSON visualization
+         * @param {any} data - Parsed JSON data
+         * @param {Object} mapping - Field mapping configuration
+         * @returns {string} - HTML visualization
+         */
+        function createJsonVisualization(data, mapping) {
+            if (data === null || data === undefined) {
+                return '<span class="json-null">null</span>';
+            }
+
+            if (Array.isArray(data)) {
+                return createArrayVisualization(data, mapping);
+            }
+
+            if (typeof data === 'object') {
+                return createObjectVisualization(data, mapping);
+            }
+
+            // Primitive values
+            return createPrimitiveVisualization(data);
+        }
+
+        /**
+         * Create array visualization with elegant styling
+         * @param {Array} array - Array to visualize
+         * @param {Object} mapping - Field mapping
+         * @returns {string} - HTML for array
+         */
+        function createArrayVisualization(array, mapping) {
+            if (array.length === 0) {
+                return '<div class="json-array-empty">Array kosong</div>';
+            }
+
+            const arrayItems = array.map((item, index) => `
+                <div class="json-array-item">
+                    <div class="json-array-index">[${index}]</div>
+                    <div class="json-array-content">
+                        ${createJsonVisualization(item, mapping)}
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="json-container json-array">
+                    <div class="json-header">
+                        <i class="fa fa-list"></i>
+                        <span class="json-type">Array</span>
+                        <span class="json-count">${array.length} items</span>
+                        <button class="json-toggle">
+                            <i class="fa fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="json-content">
+                        ${arrayItems}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Create object visualization with beautiful key-value pairs
+         * @param {Object} obj - Object to visualize  
+         * @param {Object} mapping - Field mapping
+         * @returns {string} - HTML for object
+         */
+        function createObjectVisualization(obj, mapping) {
+            const keys = Object.keys(obj);
+
+            if (keys.length === 0) {
+                return '<div class="json-object-empty">Object kosong</div>';
+            }
+
+            const objectProperties = keys.map(key => {
+                const value = obj[key];
+                const valueType = getJsonValueType(value);
+
+                return `
+                    <div class="json-property">
+                        <div class="json-key">
+                            <span class="json-key-name">${escapeHtml(key)}</span>
+                            <span class="json-value-type">${valueType}</span>
+                        </div>
+                        <div class="json-value">
+                            ${createJsonVisualization(value, mapping)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="json-container json-object">
+                    <div class="json-header">
+                        <i class="fa fa-cube"></i>
+                        <span class="json-type">Object</span>
+                        <span class="json-count">${keys.length} properties</span>
+                        <button class="json-toggle">
+                            <i class="fa fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="json-content">
+                        ${objectProperties}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Create visualization for primitive values
+         * @param {any} value - Primitive value
+         * @returns {string} - HTML for primitive
+         */
+        function createPrimitiveVisualization(value) {
+            const type = typeof value;
+
+            switch (type) {
+                case 'string':
+                    return `<span class="json-string">"${escapeHtml(value)}"</span>`;
+                case 'number':
+                    return `<span class="json-number">${value}</span>`;
+                case 'boolean':
+                    return `<span class="json-boolean ${value ? 'true' : 'false'}">${value}</span>`;
+                default:
+                    return `<span class="json-unknown">${escapeHtml(String(value))}</span>`;
+            }
+        }
+
+        /**
+         * Get human-readable type for JSON values
+         * @param {any} value - Value to check
+         * @returns {string} - Type description
+         */
+        function getJsonValueType(value) {
+            if (value === null) return 'null';
+            if (Array.isArray(value)) return `array[${value.length}]`;
+            if (typeof value === 'object') return `object{${Object.keys(value).length}}`;
+            if (typeof value === 'string') return 'string';
+            if (typeof value === 'number') return 'number';
+            if (typeof value === 'boolean') return 'boolean';
+            return 'unknown';
+        }
+
+        /**
+         * Toggle JSON section visibility
+         * @param {HTMLElement} button - Toggle button
+         */
+        function toggleJsonSection(button) {
+            const container = button.closest('.json-container');
+            const content = container.querySelector('.json-content');
+            const icon = button.querySelector('i');
+
+            const isExpanded = content.classList.contains('expanded');
+
+            if (isExpanded) {
+                content.classList.remove('expanded');
+                icon.className = 'fa fa-chevron-down';
+                button.setAttribute('aria-expanded', 'false');
+            } else {
+                content.classList.add('expanded');
+                icon.className = 'fa fa-chevron-up';
+                button.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+
+        /**
+         * Create field badges with enhanced logic
+         * @param {boolean} hasValue - Whether the field has a value
+         * @param {Object} mapping - The field mapping configuration
+         * @returns {string} - HTML for badges
+         */
+        function createFieldBadges(hasValue, mapping) {
+            let badges = [];
+
+            // Status badge
+            const statusBadge = hasValue
+                ? '<span class="badge success" title="Status ketersediaan kolom"><i class="fa fa-check"></i>Tersedia</span>'
+                : '<span class="badge danger" title="Status ketersediaan kolom"><i class="fa fa-ban"></i>Belum Diisi</span>';
+            badges.push(statusBadge);
+
+            // Required badge
+            if (mapping?.required) {
+                badges.push('<span class="badge warning" title="Tipe status kolom"><i class="fa fa-asterisk"></i>Wajib</span>');
+            }
+
+            // Data type badge
+            if (mapping?.dataType) {
+                badges.push(`<span class="badge info" title="Tipe data kolom">${mapping.dataType}</span>`);
+            }
+
+            return badges.join('');
+        }
+
+        /**
+         * Create field instruction with enhanced styling
+         * @param {string} instruction - The instruction text
+         * @returns {string} - HTML for instruction
+         */
+        function createFieldInstruction(instruction) {
+            return `
+                <div class="field-instruction" role="note">
+                    <strong>Petunjuk:</strong> ${escapeHtml(instruction)}
+                </div>
+            `;
+        }
+
+        /**
+         * Create field metadata display
+         * @param {Object} mapping - The field mapping configuration
+         * @returns {string} - HTML for metadata
+         */
+        function createFieldMetadata(mapping = {}) {
+            const metadataItems = [];
+
+            if (mapping.category) {
+                metadataItems.push(`<div class="metadata-item"><strong>Kategori:</strong> ${escapeHtml(mapping.category)}</div>`);
+            }
+
+            if (mapping.fhirPath) {
+                metadataItems.push(`<div class="metadata-item"><strong>FHIR Path:</strong> <code>${escapeHtml(mapping.fhirPath)}</code></div>`);
+            }
+
+            // if (mapping.aliases?.length > 0) {
+            //     metadataItems.push(`<div class="metadata-item"><strong>Alias:</strong> ${escapeHtml(mapping.aliases.join(', '))}</div>`);
+            // }
+
+            let resourcesSection = '';
+            // if (mapping.satusehatResource?.length > 0) {
+            //     const resourceTags = mapping.satusehatResource.map(resource =>
+            //         `<span class="fhir-resource-tag">${escapeHtml(resource)}</span>`
+            //     ).join('');
+            //     resourcesSection = `
+            //         <div class="metadata-item">
+            //             <strong>SATUSEHAT Resource:</strong>
+            //             <div class="fhir-resources">${resourceTags}</div>
+            //         </div>
+            //     `;
+            // }
+
+            if (mapping.usedInResources?.length > 0) {
+                const usedResourceTags = mapping.usedInResources.map(resource =>
+                    `<span class="fhir-resource-tag">${escapeHtml(resource)}</span>`
+                ).join('');
+                resourcesSection += `
+                    <div class="metadata-item">
+                        <div class="fhir-resources">${usedResourceTags}</div>
+                    </div>
+                `;
+            }
+
+            if (metadataItems.length > 0 || resourcesSection) {
+                return `
+                    <div class="field-metadata" role="complementary">
+                        <div class="metadata-list">
+                            ${metadataItems.join('')}
+                        </div>
+                        ${resourcesSection}
+                    </div>
+                `;
+            }
+
+            return '';
+        }
+
+        /**
+         * Create validation information display
+         * @param {Object} validation - The validation configuration
+         * @returns {string} - HTML for validation info
+         */
+        function createValidationInfo(validation = {}) {
+            const validationItems = [];
+
+            if (validation.pattern) {
+                validationItems.push(`<strong>Format:</strong> ${escapeHtml(validation.pattern)}`);
+            }
+
+            if (validation.example) {
+                validationItems.push(`<strong>Contoh:</strong> ${escapeHtml(validation.example)}`);
+            }
+
+            if (validation.maxLength) {
+                validationItems.push(`<strong>Maksimal karakter:</strong> ${validation.maxLength}`);
+            }
+
+            if (validation.range) {
+                validationItems.push(`<strong>Rentang:</strong> ${escapeHtml(validation.range.min ?? 'min')} - ${escapeHtml(validation.range.max ?? 'max')}`);
+            }
+
+            if (validation.values?.length > 0) {
+                validationItems.push(`<strong>Nilai valid:</strong> ${escapeHtml(validation.values.join(', '))}`);
+            }
+
+            if (validation.codeSystem) {
+                validationItems.push(`<strong>Sistem kode:</strong> ${escapeHtml(validation.codeSystem)}`);
+            }
+
+            if (validationItems.length > 0) {
+                return `
+                    <div class="validation-info" role="note">
+                        ${validationItems.join(' | ')}
+                    </div>
+                `;
+            }
+
+            return '';
+        }
+
+        /**
+         * Enhanced field value formatting with JSON support
+         * @param {any} value - Field value
+         * @param {Object} mapping - Field mapping
+         * @returns {string} - Formatted HTML
+         */
+        function formatFieldValue(value, mapping) {
+            if (value === null || value === undefined) {
+                return '<span class="text-muted">-</span>';
+            }
+
+            // Handle different data types
+            switch (mapping?.dataType) {
+                case DATATYPES.JSON:
+                    return formatJsonValue(value, mapping);
+                case 'datetime':
+                    return formatDateTime(value);
+                case 'boolean':
+                    return value ?
+                        '<span class="badge success">Ya</span>' :
+                        '<span class="badge danger">Tidak</span>';
+                case 'coded':
+                    return formatCodedValue(value);
+                case 'complex':
+                    return formatComplexValue(value, mapping);
+                default:
+                    return escapeHtml(String(value));
+            }
+        }
+
+        /**
+         * Format JSON value with enhanced visualization
+         * @param {any} value - The JSON value to format
+         * @param {Object} mapping - Field mapping configuration
+         * @returns {string} - Beautifully formatted HTML
+         */
+        function formatJsonValue(value, mapping) {
+            if (!value) return '<div class="field-empty">Data JSON belum tersedia</div>';
+
+            try {
+                let parsedValue = value;
+
+                // Parse if it's a string
+                if (typeof value === 'string') {
+                    parsedValue = JSON.parse(value);
+                }
+
+                return createJsonVisualization(parsedValue, mapping);
+            } catch (error) {
+                console.warn('JSON parsing error:', error);
+                return `<div class="json-error">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    Format JSON tidak valid: ${escapeHtml(String(value))}
+                </div>`;
+            }
+        }
+
+
+        /**
+         * Format datetime value
+         */
+        function formatDateTime(value) {
+            if (!value) return '';
+
+            try {
+                const date = new Date(value);
+                const options = {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                };
+                const timeAgo = utilityFormatter.timeAgo(date);
+                return `<strong>${date.toLocaleDateString('id-ID', options)}</strong><br>
+                <small style="color: #6c757d;"><em>${timeAgo}</em></small>`;
+            } catch (e) {
+                return escapeHtml(String(value));
+            }
+        }
+
+        /**
+         * Format date value
+         */
+        function formatDate(value) {
+            if (!value) return '';
+
+            try {
+                const date = new Date(value);
+                return date.toLocaleDateString('id-ID', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                return escapeHtml(String(value));
+            }
+        }
+
+        /**
+         * Format coded value
+         */
+        function formatCodedValue(value) {
+            if (typeof value === 'object' && value.code && value.display) {
+                return `<strong>${value.code}</strong> - ${value.display}`;
+            }
+            return escapeHtml(String(value));
+        }
+
+        /**
+         * Format complex value as JSON
+         */
+        function formatComplexValue(value) {
+            if (typeof value === 'object') {
+                return `<pre style="background: #f8f9fa; padding: 8px; border-radius: 4px; font-size: 0.85rem; overflow-x: auto;">${JSON.stringify(value, null, 2)}</pre>`;
+            }
+            return escapeHtml(String(value));
+        }
+
+        /**
+         * Format field name for display
+         */
+        function formatFieldName(fieldName) {
+            return fieldName
+                .replace(/_/g, ' ')
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, str => str.toUpperCase())
+                .trim();
+        }
+
+        /**
+         * Check if value exists and is not empty
+         */
+        function hasValueCheck(value) {
+            if (value === null || value === undefined) return false;
+            if (typeof value === 'string' && value.trim() === '') return false;
+            if (typeof value === 'object' && Object.keys(value).length === 0) return false;
+            if (Array.isArray(value) && value.length === 0) return false;
+            return true;
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Calculate JSON statistics
+        function calculateJsonStats(data) {
+            let totalKeys = 0;
+            let maxDepth = 0;
+
+            function traverse(obj, depth = 0) {
+                maxDepth = Math.max(maxDepth, depth);
+
+                if (obj && typeof obj === 'object') {
+                    const keys = Array.isArray(obj) ? obj : Object.keys(obj);
+                    totalKeys += Array.isArray(obj) ? 0 : keys.length;
+
+                    keys.forEach(key => {
+                        const value = Array.isArray(obj) ? key : obj[key];
+                        if (value && typeof value === 'object') {
+                            traverse(value, depth + 1);
+                        }
+                    });
+                }
+            }
+
+            traverse(data);
+
+            return {
+                totalKeys,
+                depth: maxDepth + 1,
+                size: JSON.stringify(data).length
+            };
+        }
+
+        // Utility functions for JSON interaction
+        function toggleJsonNode(nodeId, button) {
+            const node = document.getElementById(nodeId);
+            const isCollapsed = node.classList.contains('collapsed');
+
+            if (isCollapsed) {
+                node.classList.remove('collapsed');
+                button.classList.remove('collapsed');
+                button.classList.add('expanded');
+            } else {
+                node.classList.add('collapsed');
+                button.classList.remove('expanded');
+                button.classList.add('collapsed');
+            }
+        }
+
+        function toggleJsonView(jsonId, mode) {
+            const container = document.getElementById(jsonId);
+
+            if (mode === 'compact') {
+                container.classList.toggle('compact');
+            }
+        }
+
+        function expandAllJson(jsonId) {
+            const container = document.getElementById(jsonId);
+            const toggles = container.querySelectorAll('.json-toggle');
+            const children = container.querySelectorAll('.json-children');
+
+            toggles.forEach(toggle => {
+                toggle.classList.remove('collapsed');
+                toggle.classList.add('expanded');
+            });
+
+            children.forEach(child => {
+                child.classList.remove('collapsed');
+            });
+        }
+
+        function collapseAllJson(jsonId) {
+            const container = document.getElementById(jsonId);
+            const toggles = container.querySelectorAll('.json-toggle');
+            const children = container.querySelectorAll('.json-children');
+
+            toggles.forEach(toggle => {
+                toggle.classList.remove('expanded');
+                toggle.classList.add('collapsed');
+            });
+
+            children.forEach(child => {
+                child.classList.add('collapsed');
+            });
+        }
+
+        async function copyJsonToClipboard(jsonId) {
+            const container = document.getElementById(jsonId);
+            const rawDataScript = container.querySelector('.json-raw-data');
+
+            if (rawDataScript) {
+                try {
+                    await navigator.clipboard.writeText(rawDataScript.textContent);
+                    // Show success feedback
+                    const copyBtn = container.querySelector('.json-btn[onclick*="copyJsonToClipboard"]');
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fa fa-check"></i> Copied!';
+                    copyBtn.style.color = '#28a745';
+
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                        copyBtn.style.color = '';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy JSON:', err);
+                }
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        /**
+         * Show loading state
+         */
+        function showLoading() {
+            $(elements.body).html(`
+                <div class="loading">
+                    <span class="fa fa-spin fa-circle-notch"></span>
+                    <span>Memuat data</span>
+                </div>
+            `);
+            $(elements.navList).html('<li class="nav-item"><span class="nav-link">Memuat...</span></li>');
+        }
+
+        /**
+         * Show error state
+         */
+        function showError(message) {
+            $(elements.body).html(`
+                <div class="modal-error danger" role="alert">
+                    <span class="fa fa-exclamation-triangle error-icon"></span>
+                    <div class="error-content">
+                        <h1>Terjadi Kesalahan</h1>
+                        <div class="error-message">${escapeHtml(message)}</div>
+                    </div>
+                </div>
+            `);
+            $(elements.navList).html('<li class="nav-item"><span class="nav-link danger">Error</span></li>');
+        }
+
+        /**
+         * Populate modal with data
+         */
+        function populateModal() {
+            const resourceData = state.data;
+
+            if (!resourceData) {
+                showError('No data available for this resource');
+                return;
+            }
+
+            // Generate navigation
+            generateNavigation();
+
+            // Generate content
+            generateContent();
+
+            initializeNavigation();
+        }
+
+        /**
+         * Cleanup function to prevent memory leaks
+         */
+        function cleanup() {
+            // Disconnect observer
+            if (state.observer) {
+                state.observer.disconnect();
+                state.observer = null;
+            }
+
+            // Clear timeouts
+            [state.navigationTimeout, state.scrollTimeout].forEach(timeout => {
+                if (timeout) clearTimeout(timeout);
+            });
+
+
+            if (elements.fieldCount) elements.fieldCount.textContent = 0;
+            elements.completionStatus?.remove();
+            elements.pagination.forEach((p) => {
+                if (p.classList) p.classList.remove('show')
+            });
+
+            // Reset state
+            state.index = null;
+            state.isNavigating = false;
+            state.navigationTimeout = null;
+            state.scrollTimeout = null;
+            state.resource = null;
+            state.regpid = null;
+            state.data = null;
+
+            // Clear DOM element references
+            // Object.keys(elements).forEach(key => {
+            //     if (key !== 'modal' && key !== 'header' && key !== 'title' && key !== 'body') {
+            //         elements[key] = null;
+            //     }
+            // });
+        }
+
+        /**
+         * Main show function - public API
+         */
+        async function show(key, regpid, status = '') {
+            // Set current state
+            state.resource = RESOURCES[key] ?? {};
+            state.regpid = regpid;
+
+            if (Object.values(STATUS).includes(status)) {
+                state.status = status;
+            } else {
+                state.status = null
+            }
+
+            // Show modal
+            elements.modal.classList.add('show');
+            $('body').css('overflow', 'hidden');
+
+            // Show loading state
+            showLoading();
+
+            try {
+                // Fetch data
+                await fetchResourceData(key, regpid);
+
+                // Populate modal
+                populateModal();
+            } catch (error) {
+                console.error('Error loading resource data:', error);
+                showError('Failed to load resource data: ' + error.message);
+            }
+        }
+
+        /**
+         * Close modal - public API
+         */
+        function close() {
+            elements.modal.classList.remove('show');
+            $('body').css('overflow', 'auto');
+            cleanup();
+        }
+
+        // Initialize modal events on module load
+        initializeModalEvents();
+
+        // Public API
+        return {
+            show,
+            close,
+            get state() { return { ...state }; },
+            get elements() { return { ...elements }; }
+        };
+    })();
+
+    const resourceConsoleModal = (() => {
+        'use strict';
+
+        // === CONSTANTS ===
+        const STATUS_LOADING = Object.freeze({
+            SENDING: {
+                icon: 'fa-circle-notch',
+                label: 'Sedang mengirim',
+                description: 'Resources sedang dikirim ke server SATUSEHAT'
+            },
+            RETRIEVE: {
+                icon: 'fa-circle-notch',
+                label: 'Mengambil respon',
+                description: 'Resource sedang diproses...'
+            }
+        });
+
+        const STATUS_RESPONSE = Object.freeze({
+            SENT: {
+                LABEL: `
+                    <i class="fa fa-check-circle"></i>
+                    PENGIRIMAN BERHASIL
+                `,
+                CLASS: ['text-success'],
+            },
+            FAILED: {
+                LABEL: `
+                    <i class="fa fa-times-circle"></i>
+                    PENGIRIMAN GAGAL
+                `,
+                CLASS: ['text-danger'],
+            },
+            EMPTY: {
+                LABEL: `
+                    <i class="fa fa-exclamation-circle"></i>
+                    BELUM ADA PENGIRIMAN
+                `,
+                CLASS: ['text-warning'],
+            },
+        });
+
+        const STATUS_COPY = Object.freeze({
+            DEFAULT: {
+                LABEL: 'COPY',
+                CLASS: 'fa-clone',
+            },
+            COPIED: {
+                LABEL: 'COPIED',
+                CLASS: 'fa-check-circle',
+            }
+        });
+
+        const SWITCH_RESPONSE = Object.freeze({
+            RESPONSE: 'LIHAT DATA REQUEST',
+            REQUEST: 'LIHAT DATA RESPONSE',
+        });
+
+        const CONTENT_TYPE = Object.freeze({
+            request: '',
+            response: '',
+        });
+
+        const DEFAULTS = Object.freeze({
+            CONTENT_DATA: {
+                satusehat_resp: '',
+                data_request: '',
+                resp_error: '',
+                status_kirim: 'f',
+            },
+            STATE: {
+                id: null,
+                index: 0,
+                loading: false,
+                data: [],
+                content: '',
+                contentCache: {
+                    ...CONTENT_TYPE
+                },
+                renderCache: {
+                    // ...CONTENT_TYPE
+                },
+                responseType: SWITCH_RESPONSE.RESPONSE,
+                responseCopy: `
+                    <i class="fa ${STATUS_COPY.DEFAULT.CLASS}"></i>
+                    ${STATUS_COPY.DEFAULT.LABEL}
+                `
+            }
+        });
+
+        const BUTTON_STATES = Object.freeze({
+            default: {
+                icon: ['fa-paper-plane'],
+                class: ['btn-success'],
+                description: 'Kirim ke SATUSEHAT'
+            },
+            sending: {
+                icon: ['fa-spin', 'fa-circle-notch'],
+                class: ['btn-info'],
+                description: 'Sedang mengirim...'
+            },
+        });
+
+        // === STATE ===
+        let state = { ...DEFAULTS.STATE };
+
+        // === DOM ELEMENTS ===
+        const elements = {
+            modal: document.getElementById('resourceConsoleModal'),
+            navPanel: document.querySelector('#resourceConsoleModal .navigation-panel'),
+            navList: document.querySelector('#resourceConsoleModal .nav-list'),
+            navItems: document.querySelectorAll('#resourceConsoleModal .nav-item'),
+            navCounter: document.querySelector('#resourceConsoleModal .field-counter span'),
+            responsePanel: document.querySelector('#resourceConsoleModal .response-panel'),
+            responseData: document.querySelector('#resourceConsoleModal .response-data'),
+            responseNav: document.querySelector('#resourceConsoleModal .response-nav'),
+            responseStatus: document.querySelector('#resourceConsoleModal .response-status'),
+            responseSwitch: document.querySelector('#resourceConsoleModal .switch-response'),
+            requestSwitch: document.querySelector('#resourceConsoleModal .switch-request'),
+            responseCopy: document.querySelector('#resourceConsoleModal .response-copy'),
+            contentEmpty: document.querySelector('#resourceConsoleModal .response-data .empty'),
+            contentResponse: document.querySelector('#resourceConsoleModal .response-data .response'),
+            contentRequest: document.querySelector('#resourceConsoleModal .response-data .request'),
+            contentRefresh: document.querySelector('#resourceConsoleModal .response-data .refresh')
+        };
+
+        // === UTILITIES ===
+        const utils = {
+            /**
+             * Creates a delay promise
+             * @param {number} ms - Milliseconds to delay
+             * @returns {Promise} - Resolves after delay
+             */
+            delay: (ms) => new Promise(resolve => setTimeout(resolve, ms)),
+
+            /**
+             * Safely removes element with error handling
+             * @param {Element} element - Element to remove
+             */
+            safeRemove: (element) => {
+                if (element && element.parentNode) {
+                    element.remove();
+                }
+            },
+
+            /**
+             * Deep clones an object
+             * @param {Object} obj - Object to clone
+             * @returns {Object} - Cloned object
+             */
+            deepClone: (obj) => JSON.parse(JSON.stringify(obj)),
+
+            /**
+             * Checks if element exists in DOM
+             * @param {Element} element - Element to check
+             * @returns {boolean} - True if exists
+             */
+            elementExists: (element) => element && element.parentNode,
+        };
+
+        // === BUTTON MANAGEMENT ===
+        const buttonManager = {
+            /**
+             * Switches button state with proper cleanup
+             * @param {Element} button - Button element
+             * @param {Object} fromState - Current state
+             * @param {Object} toState - Target state
+             */
+            switchState: (button, fromState, toState) => {
+                const buttonIcon = button.querySelector('.fa');
+                const buttonTxt = button.querySelector('span');
+
+                if (!buttonIcon || !buttonTxt) {
+                    console.warn('Button elements not found');
+                    return;
+                }
+
+                button.classList.remove(...fromState.class);
+                button.classList.add(...toState.class);
+
+                buttonIcon.classList.remove(...fromState.icon);
+                buttonIcon.classList.add(...toState.icon);
+
+                buttonTxt.textContent = toState.description;
+            }
+        };
+
+        // === API LAYER ===
+        const api = {
+            /**
+             * Sends resource to SATUSEHAT
+             * @param {string|number} id - Resource ID
+             * @returns {Promise<Response>} - Fetch response
+             */
+            async sendResource(id) {
+                try {
+                    const response = await fetch(`${baseUrl}=send_resource&regpid=${id}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    console.error('Failed to send resource:', error);
+                    throw error;
+                }
+            },
+
+            /**
+             * Gets resource data from server
+             * @param {string|number} id - Resource ID
+             * @returns {Promise<Object>} - Resource data
+             */
+            async getResource(id) {
+                try {
+                    const response = await fetch(`${baseUrl}=get_resource&regpid=${id}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const json = await response.json();
+                    return json;
+                } catch (error) {
+                    console.error('Failed to get resource:', error);
+                    throw error;
+                }
+            }
+        };
+
+        // === LOADING MANAGEMENT ===
+        const loadingManager = {
+            /**
+             * Shows loading indicator
+             * @param {Object} config - Loading configuration
+             */
+            show({ icon, label, description }) {
+                const { responsePanel } = elements;
+                const loadingHtml = `
+                    <div class="loading text-gray">
+                        <span class="fa fa-spin ${icon}"></span>
+                        <div>
+                            <strong>${label}</strong>
+                            <p class="mt-4">${description}</p>
+                        </div>
+                    </div>
+                `;
+
+                responsePanel.insertAdjacentHTML('beforeEnd', loadingHtml);
+                const loadingElement = responsePanel.querySelector('.loading');
+                if (loadingElement) {
+                    loadingElement.classList.add('show');
+                }
+            },
+
+            /**
+             * Hides loading indicator with animation
+             * @param {Object} options - Hide options
+             * @returns {Promise<boolean>} - Promise that resolves when hidden
+             */
+            async hide({ delay = 0, animated = true } = {}) {
+                const { responsePanel } = elements;
+                const loading = responsePanel.querySelector('.loading');
+
+                if (!loading) {
+                    return Promise.resolve(true);
+                }
+
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        if (!animated) {
+                            utils.safeRemove(loading);
+                            resolve(true);
+                            return;
+                        }
+
+                        loading.classList.add('hide');
+
+                        const handleAnimationEnd = () => {
+                            loading.removeEventListener('animationend', handleAnimationEnd);
+                            loading.classList.remove('hide', 'show');
+                            utils.safeRemove(loading);
+                            resolve(true);
+                        };
+
+                        loading.addEventListener('animationend', handleAnimationEnd);
+                    }, delay);
+                });
+            }
+        };
+
+        // === CLIPBOARD MANAGEMENT ===
+        const clipboardManager = {
+            /**
+             * Copies text to clipboard with UI feedback
+             * @param {string} text - Text to copy
+             * @param {Element} button - Copy button element
+             */
+            async copyToClipboard(text, button) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    this.showSuccess(button);
+                } catch (error) {
+                    console.error('Failed to copy text:', error);
+                    alert('Failed to copy text to clipboard');
+                }
+            },
+
+            /**
+             * Shows success state for copy button
+             * @param {Element} button - Copy button element
+             */
+            showSuccess(button) {
+                button.classList.add('text-success');
+                button.innerHTML = `
+                <i class="fa ${STATUS_COPY.COPIED.CLASS}"></i>
+                ${STATUS_COPY.COPIED.LABEL}
+            `;
+
+                setTimeout(() => {
+                    button.classList.remove('text-success');
+                    button.innerHTML = DEFAULTS.STATE.responseCopy;
+                }, 3000);
+            }
+        };
+
+        // === CONTENT GENERATION ===
+        const contentGenerator = {
+            /**
+             * Generates navigation panel
+             */
+            generateNavigation() {
+                const { navPanel, navList, navCounter } = elements;
+                const logs = state.data;
+
+                navList.innerHTML = '';
+
+                if (!logs.length) {
+                    navList.insertAdjacentHTML('beforeend', `
+                <li class="no-results">
+                    Tidak ada log yang ditemukan
+                </li>
+            `);
+                    navCounter.textContent = '0';
+                    return;
+                }
+
+                // Use DocumentFragment for better performance with many items
+                const fragment = document.createDocumentFragment();
+
+                logs.forEach((log, i) => {
+                    const isActive = i === state.index;
+                    const isSuccess = log.status_kirim === 't';
+
+                    const li = document.createElement('li');
+                    li.className = 'nav-item';
+                    li.innerHTML = `
+                <a class="nav-link ${isActive ? 'active' : ''} ${isSuccess ? 'filled' : ''}">
+                    <span>${log.updated_at}</span>
+                    <small class="${isSuccess ? 'text-success' : 'text-danger'}">
+                        ${utilityFormatter.timeAgo(log.updated_at)}
+                    </small>
+                </a>
+            `;
+
+                    fragment.appendChild(li);
+                });
+
+                navList.appendChild(fragment);
+                this.bindNavigationEvents();
+                navPanel.classList.add('show');
+                navCounter.textContent = logs.length;
+            },
+
+            /**
+             * Binds events to navigation items
+             */
+            bindNavigationEvents() {
+                const navItems = elements.navList.querySelectorAll('.nav-item');
+
+                navItems.forEach((navItem, i) => {
+                    navItem.addEventListener('click', () => {
+                        this.handleNavItemClick(i, navItem);
+                    });
+                });
+            },
+
+            /**
+             * Handles navigation item click
+             * @param {number} index - Item index
+             * @param {Element} navItem - Navigation item element
+             */
+            handleNavItemClick(index, navItem) {
+                // Remove active class from current active item
+                const currentActive = elements.navList.querySelector('.active');
+                if (currentActive) {
+                    currentActive.classList.remove('active');
+                }
+
+                // Set new active item
+                navItem.querySelector('.nav-link').classList.add('active');
+                state.index = index;
+
+                this.generateContent();
+            },
+
+            /**
+             * Generates main content panel with chunked rendering
+             */
+            async generateContent() {
+                const { responseNav, responseStatus, contentResponse, contentRequest, contentRefresh } = elements;
+                const currentData = state.data[state.index] || DEFAULTS.CONTENT_DATA;
+                const { satusehat_resp, data_request, resp_error, status_kirim } = currentData;
+
+                const response = satusehat_resp || resp_error;
+                const isResponse = state.responseType === SWITCH_RESPONSE.RESPONSE;
+
+                const content = isResponse ? response : data_request;
+                state.content = content ?? '';
+                state.contentCache = {
+                    response: response,
+                    request: data_request,
+                };
+
+                // Clear previous status classes
+                responseStatus.textContent = '';
+                responseStatus.classList.remove(
+                    ...Object.values(STATUS_RESPONSE).flatMap(status => status.CLASS)
+                );
+
+                const { index, renderCache } = state;
+
+                if (!renderCache[index]) {
+                    state.renderCache[index] = utils.deepClone(CONTENT_TYPE);
+                }
+
+                // Show loading state for large content
+                const targetElement = isResponse ? contentResponse : contentRequest;
+                const contentToRender = isResponse ? response : data_request;
+
+                if (contentToRender && this.isLargeContent(contentToRender)) {
+                    targetElement.innerHTML = '<div class="loading-placeholder">Loading content...</div>';
+                }
+
+                // Render response content - always use progressive rendering
+                if (response) {
+                    await this.renderContentOptimized(response, contentResponse, 'response', index);
+                }
+
+                // Render request content - always use progressive rendering
+                if (data_request) {
+                    await this.renderContentOptimized(data_request, contentRequest, 'request', index);
+                }
+
+                (isResponse ? contentResponse : contentRequest).classList.add('show');
+                this.updateResponseStatus(status_kirim === 't', responseStatus);
+
+                this.showEmptyState(!(isResponse ? response : data_request));
+                responseNav.classList.add('show');
+
+                contentRefresh.addEventListener('click', () => publicAPI.getResponse(state.id));
+            },
+
+            /**
+             * Determines if content is large enough to require chunking
+             * @param {string} content - Content to check
+             * @returns {boolean} True if content should be chunked
+             */
+            isLargeContent(content) {
+                // Use the formatter's built-in threshold detection
+                return jsonFormatter.shouldUseChunking(content);
+            },
+
+            /**
+             * Optimized content rendering that always uses the best strategy
+             * @param {string} content - JSON content to render
+             * @param {Element} targetElement - Element to render into
+             * @param {string} cacheKey - Cache key type ('response' or 'request')
+             * @param {number} index - Current data index
+             */
+            async renderContentOptimized(content, targetElement, cacheKey, index) {
+                try {
+                    // Ensure element has an ID
+                    if (!targetElement.id) {
+                        targetElement.id = `json-content-${cacheKey}-${Date.now()}`;
+                    }
+
+                    // Check if we have cached formatted chunks (not HTML string)
+                    const cacheEntry = state.renderCache[index]?.[cacheKey];
+
+                    if (cacheEntry && Array.isArray(cacheEntry)) {
+                        // We have cached chunks, render them progressively
+                        targetElement.innerHTML = '';
+                        for (let i = 0; i < cacheEntry.length; i++) {
+                            const fragment = document.createDocumentFragment();
+                            const temp = document.createElement('div');
+                            temp.innerHTML = cacheEntry[i];
+
+                            while (temp.firstChild) {
+                                fragment.appendChild(temp.firstChild);
+                            }
+
+                            targetElement.appendChild(fragment);
+
+                            if (i % 3 === 0 && i < cacheEntry.length - 1) {
+                                await new Promise(resolve => requestAnimationFrame(resolve));
+                            }
+                        }
+                    } else {
+                        // Format and cache as chunks for next time
+                        const chunks = jsonFormatter.format(content, {
+                            chunked: true,
+                            threshold: 0 // Always get chunks for caching
+                        });
+
+                        // Cache the chunks instead of HTML string
+                        state.renderCache[index][cacheKey] = chunks;
+
+                        // Render progressively
+                        targetElement.innerHTML = '';
+                        for (let i = 0; i < chunks.length; i++) {
+                            const fragment = document.createDocumentFragment();
+                            const temp = document.createElement('div');
+                            temp.innerHTML = chunks[i];
+
+                            while (temp.firstChild) {
+                                fragment.appendChild(temp.firstChild);
+                            }
+
+                            targetElement.appendChild(fragment);
+
+                            // Yield to browser for smooth rendering
+                            if (i % 3 === 0 && i < chunks.length - 1) {
+                                await new Promise(resolve => requestAnimationFrame(resolve));
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Failed to render content:', error);
+                    targetElement.innerHTML = `<span class="error">Failed to render: ${error.message}</span>`;
+                }
+            },
+
+            /**
+             * Renders JSON content (fallback for non-chunked rendering)
+             * @param {string} content - JSON content to render
+             */
+            formatContent(content) {
+                try {
+                    return jsonFormatter.format(content);
+                } catch (error) {
+                    console.error('Failed to render JSON content:', error);
+                    return `<span class="error">Failed to format content: ${error.message}</span>`;
+                }
+            },
+
+            /**
+             * Updates response status display
+             * @param {boolean} isSent - Whether response was sent successfully
+             * @param {Element} statusElement - Status element
+             */
+            updateResponseStatus(isSent, statusElement) {
+                const status = isSent ? STATUS_RESPONSE.SENT : STATUS_RESPONSE.FAILED;
+                statusElement.classList.add(...status.CLASS);
+                statusElement.innerHTML = status.LABEL;
+            },
+
+            /**
+             * Shows empty state
+             * @param {boolean} isEmpty - Whether content is empty
+             * @param {boolean} reset - Whether to reset the display
+             */
+            showEmptyState(isEmpty, reset = false) {
+                const { contentEmpty, contentRequest, contentResponse } = elements;
+                const isResponse = state.responseType === SWITCH_RESPONSE.RESPONSE;
+
+                contentEmpty.classList.toggle('show', isEmpty && !reset);
+                contentRequest.classList.toggle('show', !isEmpty && !isResponse && !reset);
+                contentResponse.classList.toggle('show', !isEmpty && !reset && isResponse);
+            }
+        };
+
+        // === EVENT HANDLERS ===
+        const eventHandlers = {
+            /**
+             * Handles modal close
+             */
+            handleClose() {
+                modalManager.hide();
+            },
+
+            /**
+             * Handles escape key press
+             * @param {KeyboardEvent} event - Keyboard event
+             */
+            handleKeydown(event) {
+                if (event.key === "Escape" && elements.modal.classList.contains('show')) {
+                    modalManager.hide();
+                }
+            },
+
+            /**
+             * Handles modal backdrop click
+             * @param {MouseEvent} event - Mouse event
+             */
+            handleBackdropClick(event) {
+                if (event.target === elements.modal) {
+                    modalManager.hide();
+                }
+            },
+
+            /**
+             * Handles response type switch
+             */
+            handleResponseSwitch(type) {
+                const active = ['badge'];
+                const inactive = ['label-sm', 'text-gray', 'btn-text'];
+                const isResponse = state.responseType === SWITCH_RESPONSE.RESPONSE;
+                const { responseSwitch, requestSwitch, contentRequest, contentResponse } = elements;
+
+                if (type === state.responseType) return;
+                state.content = !isResponse ? state.contentCache.response : state.contentCache.request;
+                state.responseType = type;
+
+                contentGenerator.showEmptyState(!state.content);
+
+                if (isResponse) {
+                    responseSwitch.classList.remove(...active);
+                    responseSwitch.classList.add(...inactive)
+
+                    requestSwitch.classList.remove(...inactive)
+                    requestSwitch.classList.add(...active);
+
+                    if (state.content) {
+                        contentResponse.classList.remove('show');
+                        contentRequest.classList.add('show');
+                    }
+                } else {
+                    requestSwitch.classList.add(...inactive)
+                    requestSwitch.classList.remove(...active);
+
+                    responseSwitch.classList.add(...active);
+                    responseSwitch.classList.remove(...inactive)
+
+                    if (state.content) {
+                        contentRequest.classList.remove('show');
+                        contentResponse.classList.add('show');
+                    }
+                }
+            },
+
+            /**
+             * Handles copy button click
+             */
+            async handleCopyClick() {
+                await clipboardManager.copyToClipboard(state.content, elements.responseCopy);
+            }
+        };
+
+        // === MODAL MANAGEMENT ===
+        const modalManager = {
+            /**
+             * Shows the modal
+             */
+            show() {
+                baseModal.open(elements.modal, { fixed: true });
+            },
+
+            /**
+             * Hides the modal with cleanup
+             */
+            hide() {
+                baseModal.close(elements.modal, {
+                    animation: true,
+                    animationDelay: 500,
+                    animationAfter: this.cleanup()
+                });
+            },
+
+            /**
+             * Cleans up modal state
+             */
+            cleanup() {
+                const { navPanel, navList, responseNav, responseStatus, responseCopy, contentRequest, contentResponse, contentEmpty } = elements;
+
+                // Reset status classes
+                responseStatus.classList.remove(
+                    ...Object.values(STATUS_RESPONSE).flatMap(status => status.CLASS)
+                );
+
+                // Reset elements
+                navList.innerHTML = '';
+                navPanel.classList.remove('show');
+                responseCopy.innerHTML = DEFAULTS.STATE.responseCopy;
+                responseNav.classList.remove('show');
+                contentGenerator.showEmptyState(true, true);
+
+                eventHandlers.handleResponseSwitch(SWITCH_RESPONSE.RESPONSE);
+
+                // Reset state
+                state = utils.deepClone(DEFAULTS.STATE);
+                state.contentCache = utils.deepClone(CONTENT_TYPE);
+                state.renderCache = {};
+                state.content = '';
+
+
+            }
+        };
+
+        // === PUBLIC API ===
+        const publicAPI = {
+            /**
+             * Shows modal and gets response data
+             * @param {string|number} id - Resource ID
+             */
+            async getResponse(id) {
+                const { responseNav } = elements;
+                modalManager.show();
+                loadingManager.show(STATUS_LOADING.RETRIEVE);
+                responseNav.classList.remove('show');
+
+                try {
+                    const res = await api.getResource(id);
+                    state.data = res.data;
+                    if (id) state.id = id;
+
+                    await loadingManager.hide({ delay: 500 });
+                    contentGenerator.generateNavigation();
+                    contentGenerator.generateContent();
+                } catch (error) {
+                    console.error('Failed to get response:', error);
+                    await loadingManager.hide();
+                    // Could show error state here
+                }
+            },
+
+            /**
+             * Sends resource to SATUSEHAT
+             * @param {string|number} id - Resource ID
+             */
+            async send(id) {
+                const button = document.querySelector(`#send-${id}`);
+                if (!button) {
+                    console.error(`Send button not found for ID: ${id}`);
+                    return;
+                }
+
+                // Prevent concurrent sends
+                if (state.loading && state.id !== id) {
+                    return;
+                }
+
+                modalManager.show();
+
+                if (!state.loading) {
+                    loadingManager.show(STATUS_LOADING.SENDING);
+                    state.loading = true;
+                }
+
+                buttonManager.switchState(button, BUTTON_STATES.default, BUTTON_STATES.sending);
+
+                try {
+                    const response = await api.sendResource(id);
+
+                    if (response.ok) {
+                        await loadingManager.hide({ delay: 0 });
+
+                        const res = await api.getResource(id);
+                        await loadingManager.hide({ delay: 0 });
+
+                        buttonManager.switchState(button, BUTTON_STATES.sending, BUTTON_STATES.default);
+                        state.data = res.data;
+                        state.loading = false;
+                        state.id = id;
+
+                        contentGenerator.generateNavigation();
+                        contentGenerator.generateContent();
+                    }
+                } catch (error) {
+                    console.error('Failed to send resource:', error);
+                    buttonManager.switchState(button, BUTTON_STATES.sending, BUTTON_STATES.default);
+                    state.loading = false;
+                    await loadingManager.hide();
+                }
+            },
+
+            /**
+             * Shows the modal
+             */
+            show() {
+                modalManager.show();
+            }
+        };
+
+        // === INITIALIZATION ===
+        function init() {
+            bindEvents();
+        }
+
+        function bindEvents() {
+            const { modal, responseCopy, responseSwitch, requestSwitch } = elements;
+
+            // Modal close events
+            $(modal).find('.close').off('click').on('click', eventHandlers.handleClose);
+            $(document).off('keydown.resourceConsoleModal').on('keydown.resourceConsoleModal', eventHandlers.handleKeydown);
+            modal.addEventListener('click', eventHandlers.handleBackdropClick);
+
+            // Response controls
+            // responseSwitch.addEventListener('click', eventHandlers.handleResponseSwitch);
+            responseSwitch.addEventListener('click', () => eventHandlers.handleResponseSwitch(SWITCH_RESPONSE.RESPONSE));
+            requestSwitch.addEventListener('click', () => eventHandlers.handleResponseSwitch(SWITCH_RESPONSE.REQUEST));
+            responseCopy.addEventListener('click', eventHandlers.handleCopyClick);
+        }
+
+        // Initialize on creation
+        init();
+
+        // Return public API
+        return publicAPI;
+    })();
+
+    const utilityModal = (() => {
+        const modal = document.getElementById('utilityModal');
+        const titleEl = modal.querySelector('.modal-title');
+        const bodyEl = modal.querySelector('.modal-body');
+        const btnOk = modal.querySelector('.btn-ok');
+        const btnCancel = modal.querySelector('.btn-cancel');
+        const btnConfirm = modal.querySelector('.btn-confirm');
+
+        const config = {
+            static: false
+        }
+
+        let resolveFn = null;
+        let confirmFn = null;
+
+        function show({
+            title = '',
+            error = '',
+            message = '',
+            type = 'alert',
+            okText = 'OK',
+            cancelText = 'Batal',
+            confirmText = 'Ya',
+            isStatic = false,
+            onRender = null,
+            onConfirm = null,
+        }) {
+            titleEl.textContent = title || (type === 'confirm' ? 'Konfirmasi' : 'Pemberitahuan');
+
+            if (onConfirm && onConfirm instanceof Function) confirmFn = onConfirm;
+            if (onRender && onRender instanceof Function) {
+                onRender(bodyEl)
+            } else {
+                bodyEl.innerHTML = message;
+            };
+            config.static = isStatic || type === 'confirm';
+
+            btnOk.style.display = type === 'alert' ? '' : 'none';
+            btnConfirm.style.display = type === 'confirm' ? '' : 'none';
+            btnCancel.style.display = type === 'confirm' ? '' : 'none';
+
+            btnOk.textContent = okText;
+            btnCancel.textContent = cancelText;
+            btnConfirm.textContent = confirmText;
+
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function close() {
+            baseModal.close(modal, { animation: true });
+
+            if (resolveFn) resolveFn(false);
+            resolveFn = null;
+        }
+
+        btnOk.onclick = () => {
+            close();
+            if (resolveFn) resolveFn(true);
+        };
+        btnConfirm.onclick = () => {
+            if (confirmFn instanceof Function) confirmFn();
+
+            close();
+            if (resolveFn) resolveFn(true);
+        };
+        btnCancel.onclick = () => {
+            close();
+            if (resolveFn) resolveFn(false);
+        };
+        modal.addEventListener('click', e => {
+            if (e.target === modal && !config.static) close();
+
+            if (config.static) {
+                preventClose();
+            };
+
+        });
+
+        document.addEventListener('keydown', e => {
+            if (modal.classList.contains('show') && e.key === 'Escape' && !config.static) close();
+
+            if (config.static) preventClose();
+        });
+
+        function preventClose() {
+            const dialogClass = modal.querySelector('.modal-dialog').classList;
+            dialogClass.add('focus')
+            setTimeout(() => {
+                dialogClass.remove('focus')
+            }, 3500);
+        }
+
+        return {
+            alert(options = {}) {
+                return new Promise(resolve => {
+                    resolveFn = resolve;
+                    show({ ...options, type: 'alert' });
+                });
+            },
+            confirm(options = {}) {
+                return new Promise(resolve => {
+                    resolveFn = resolve;
+                    show({ ...options, type: 'confirm' });
+                });
+            }
+        };
+    })();
+
+    const table = (() => {
+        const URL = {
+            profile: {
+                patient: 'index.php?mod=person_add&pid=',
+                practitioner: 'index.php?mod=doctor_detail&pid='
+            }
+        }
+
+        let tablePengiriman = null;
+        let debounceTimer;
+
+        (function init() {
+            tablePengiriman = $('#table-pengiriman').DataTable({
+                searching: false,
+                ordering: false,
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: 'index.php?mod=satusehat_pengiriman_data&cmd=list',
+                    data: params => {
+                        params.rm = $('#rm').val();
+                        params.nama_pasien = $('#nama_pasien').val();
+                        params.nik = $('#nik').val();
+                        params.dept_id = $('#dept_id').val();
+                        params.doctor_id = $('#doctor_id').val();
+                        params.status_pulang = $('#status_pulang').val();
+                        params.tgl_reg = $('#tgl_reg').val();
+                        params.status_pengiriman = $('#status_pengiriman').val();
+                    },
+                    dataSrc: 'data',
+                    error: function (xhr, error, thrown) {
+                        console.error('DataTables error:', xhr.responseText);
+                    }
+                },
+                columns: [
+                    {
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1,
+                        width: '1px'
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => {
+                            const url = table.URL.profile.patient;
+                            const nama = row.nama_pasien && row.nama_pasien.trim() !== ''
+                                ? `<p class="label" title="Nama Pasien (SATUSEHAT)">${row.nama_pasien}</p>`
+                                : `
+                                    <p class="label" title="Nama Satusehat tidak tersedia">
+                                        <i class="fa fa-exclamation-triangle text-warning"></i>
+                                        ${row.nama_pasien_his || '-'}
+                                    </p>`;
+                            return `
+                                    <p title="Nomor RM">${row.rm}</p>
+                                    <small>
+                                        <a href='${url + row.pid}'>
+                                            ${nama}
+                                        </a>
+                                    </small>
+                                `;
+                        }
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => {
+                            const ago = row.tgl_reg ? utilityFormatter.timeAgo(row.tgl_reg) : '';
+                            const urlReg = `index5.php#m/patient/registration_detail/`;
+                            return `
+                                <span class="label mb-4" title="Nomor Registrasi" id="reg-${row.no_reg}">
+                                    <a href='${urlReg}/?pid=${row.pid}&regpid=${row.id}&regnum=${row.no_reg}'>
+                                        ${row.no_reg}
+                                    </a>
+                                </span>
+                                <div class="label badge success mb-4" title="Nama Departemen">
+                                    <i class="fa fa-hospital"></i>
+                                    ${row.dept}
+                                </div>
+                                <span title="Tanggal Registrasi">${formatDate(row.tgl_reg)}</span>
+                                <span title="Tanggal Registrasi">${ago}</span>
+                            `;
+                        }
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => `
+                    <div class='personal-info'>
+                        <div>
+                            <div class="label mb-4" title="NIK">
+                                ${row.nik}
+                            </div>
+                            <div class='label badge ${row.ihs_pasien ? '' : 'danger'}' title="IHS Pasien">
+                                <i class="fa fa-id-card"></i>
+                                ${row.ihs_pasien || 'IHS tidak tersedia'}
+                            </div>
+                        </div>
+                        <button class='btn btn-sm btn-ihs' data-id='${row.nik}' data-pid='${row.pid}' data-reg='${row.no_reg}' data-type='patient'>
+                            <i class="fas fa-sync-alt me-2"></i>
+                            Update IHS
+                        </button>
+                    </div>
+                `
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => {
+                            return `
+                                    <div class='personal-info'>
+                                        <div>
+                                            <div class="label mb-4" title="${row.nama_dokter ? 'Nama Dokter (SATUSEHAT)' : 'Nama Satusehat tidak tersedia'}">
+                                                <i class="${row.nama_dokter ? '' : 'fa fa-exclamation-triangle text-warning'}"></i>
+                                                ${row.nama_dokter || row.nama_dokter_his || '-'}
+                                            </div>
+                                            <div class='label badge ${row.ihs_dokter ? '' : 'danger'}' title="IHS Dokter">
+                                                <i class="fa fa-id-card"></i>
+                                                ${row.ihs_dokter || 'IHS tidak tersedia'}
+                                            </div>    
+                                        </div>
+                                        <button class='btn btn-sm btn-ihs' data-id='${row.nik_dokter}' data-pid='${row.doctor_id}' data-reg='${row.no_reg}' data-type='practitioner'>
+                                            <i class="fas fa-sync-alt me-2"></i>
+                                            Update IHS
+                                        </button>
+                                    </div>
+                                `;
+                        }
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => {
+                            return renderResources(row);
+                        }
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => {
+                            let statusText = '';
+                            let statusClass = '';
+                            let iconClass = '';
+
+                            if (row.status_pulang === true || row.status_pulang === 't' || row.status_pulang === 1 || row.status_pulang === 'true') {
+                                statusText = 'Sudah Pulang';
+                                statusClass = 'success';
+                                iconClass = 'fa-home';
+                            } else if (row.status_pulang === false || row.status_pulang === 'f' || row.status_pulang === 0 || row.status_pulang === 'false') {
+                                statusText = 'Belum Pulang';
+                                statusClass = 'warning';
+                                iconClass = 'fa-bed'
+                            } else {
+                                statusText = '';
+                            }
+
+                            let ago = row.tgl_pulang ? utilityFormatter.timeAgo(row.tgl_pulang) : '';
+                            return `
+                                <span class="label no-wrap badge ${statusClass} mb-6" title="Status Pulang">
+                                    <i class="fa ${iconClass}"></i>
+                                    ${statusText}
+                                </span>
+                                <div title="Tanggal Pulang">
+                                    ${formatDate(row.tgl_pulang)}
+                                    <span>${ago}</span>
+                                </div>
+                            `;
+                        }
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => {
+                            let statusClass = '';
+                            let statusText = row.status_pengiriman;
+                            let iconClass = '';
+
+                            if (row.error_pengiriman) {
+                                statusClass = 'danger';
+                                statusText = 'Gagal Kirim';
+                                iconClass = 'fa-exclamation-triangle';
+                            } else if (row.status_pengiriman === 't') {
+                                statusClass = 'success';
+                                statusText = 'Sudah Kirim';
+                                iconClass = 'fa-check-circle';
+                            } else if (row.status_pengiriman === 'f') {
+                                statusClass = 'warning';
+                                statusText = 'Belum Kirim';
+                                iconClass = 'fa-clock';
+                            }
+
+                            let tanggal = row.waktu_pengiriman ? formatDate(row.waktu_pengiriman) : '';
+                            let ago = row.waktu_pengiriman ? utilityFormatter.timeAgo(row.waktu_pengiriman) : '';
+                            return `
+                                <span class="label no-wrap badge ${statusClass}" title="Status Pengiriman">
+                                    <i class="fa ${iconClass}"></i>
+                                    ${statusText}
+                                </span>
+                                <div title="Tanggal Pengiriman Terakhir">
+                                    ${tanggal}
+                                    <span>${ago}</span>
+                                </div>
+                                `;
+                        }
+                    },
+                    {
+                        data: null,
+                        className: 'text-center',
+                        orderable: false,
+                        render: (data, type, row) => {
+                            const isSuccessful = row.status_pengiriman === 't' &&
+                                (row.status_terkirim === 't' || row.status_terkirim === true || row.status_terkirim === 1);
+
+                            if (isSuccessful) {
+                                return `
+                                    <div class="d-flex justify-content-center">
+                                        <button class="btn btn-primary btn-sm btn-response"
+                                                title="Lihat respons server"
+                                                data-id=${row.id}>
+                                            <i class="fas fa-eye me-1"></i>
+                                            <span>Cek Response</span>
+                                        </button>
+                                    </div>
+                                `;
+                            } else {
+                                return `
+                                    <div class="d-flex flex-col">
+                                        <button class="btn btn-success btn-sm btn-resource" 
+                                                title="Kirim resource ke tujuan"
+                                                data-id=${row.id}
+                                                id="send-${row.id}"
+                                                >
+                                            <i class="fa fa-paper-plane me-1"></i>
+                                            <span>Kirim ke SATUSEHAT</span>
+                                        </button>
+                                        <button class="btn btn-sm btn-doc" 
+                                           title="Cek kelengkapan dokumen" target="_blank" rel="noopener" data-id="${row.id}" data-pid="${row.pid}">
+                                            <i class="fa fa-check"></i>
+                                            <span>Kelengkapan Dokumen</span>
+                                        </button>
+                                    </div>
+                                `;
+                            }
+                        }
+                    }
+                ]
+            });
+
+            bindEvents();
+        })();
+
+        function bindEvents() {
+            $('#btn-reset').on('click', resetFilters);
+
+            $('#btn-export').off('click').on('click', (e) => {
+                e.preventDefault();
+
+                const params = new URLSearchParams({
+                    rm: $('#rm').val(),
+                    nama_pasien: $('#nama_pasien').val(),
+                    nik: $('#nik').val(),
+                    dept_id: $('#dept_id').val(),
+                    doctor_id: $('#doctor_id').val(),
+                    status_pulang: $('#status_pulang').val(),
+                    tgl_reg: $('#tgl_reg').val(),
+                    status_pengiriman: $('#status_pengiriman').val(),
+                });
+
+                const url = `index.php?mod=satusehat_pengiriman_data&cmd=export&${params.toString()}`;
+                window.open(url, '_blank');
+            });
+
+            tablePengiriman.on('draw', function () {
+                $('.dataTables_length select').select2({
+                    width: '20px'
+                });
+
+                $('.btn-collapse').each((id, el) => {
+                    $(el).on('click', (e) => { toggleCollapse(e) })
+                });
+
+                $('.btn-ihs').on('click', function () {
+                    $(this).addClass('fa-breath');
+                    $(this).children()[0].classList.add('fa-spin');
+                    updateIhs(
+                        $(this).data('id'),
+                        $(this).data('pid'),
+                        $(this).data('reg'),
+                        $(this).data('type')
+                    );
+                });
+
+                $('.btn-doc').on('click', function () {
+                    getDocuments($(this).data('id'), $(this).data('pid'));
+                });
+
+                $('.btn-resource').on('click', function () {
+                    resourceConsoleModal.send(this.dataset.id);
+                });
+
+                $('.btn-response').on('click', function () {
+                    resourceConsoleModal.getResponse(this.dataset.id);
+                });
+
+                $('.badge.resource').on('click', (e) => {
+                    const el = $(e.target);
+                    const keyRes = el.data('res');
+                    const regpid = el.data('id');
+
+                    // show new resource modal
+                    resourceModal.show(keyRes, regpid, el.hasClass('success') ? 'sent' : '');
+                });
+            });
+
+            $('#form-filter input, #form-filter select').on('input change', reloadTableDebounced);
+            $(document).on('click', '.day:not(.wn)', reloadTableDebounced);
+        }
+
+        async function updateIhs(id, pid, reg, type) {
+            const get = await fetch(`index.php?mod=satusehat_pengiriman_data&cmd=update_ihs&type=${type}&nik=${id}`);
+
+            if (get.ok) {
+                const res = await get.json();
+
+                if (res.data) {
+                    utilityModal.alert({ message: 'Update IHS berhasil.', title: 'Sukses' });
+                } else if (res.status === 'error') {
+                    utilityModal.alert({
+                        message: res.message || 'Terjadi kesalahan saat update IHS.',
+                        title: 'Error',
+                        error: res.error,
+                        onRender: bodyEl => {
+                            if (res.error == 'unavailable') {
+                                const url = (type === 'patient' ? URL.profile.patient : URL.profile.practitioner) + pid + '#ihs_pasien';
+                                bodyEl.innerHTML = '';
+                                bodyEl.insertAdjacentHTML('beforeend', `
+                                    <p>${res.message}</p>
+                                    <div class='instruction'>
+                                        <strong>Petunjuk</strong>
+                                        <p>
+                                            Jika NIK belum tersedia atau tidak valid, Anda dapat memperbarui data NIK melalui halaman berikut
+                                            <a href='${url}' target="_blank" rel="noopener">
+                                                <i class='fa fa-link'></i>
+                                            </a>
+                                        </p>
+                                    </div>
+                                `);
+                            }
+                        }
+                    });
+                } else {
+                    utilityModal.alert({ message: res.message || 'Tidak ada yang di update', title: 'Info' });
+                }
+            }
+
+            table.pengiriman.ajax.reload();
+            document.getElementById('reg-' + reg).scrollIntoView({ block: "nearest", behavior: 'smooth' });
+        }
+
+        async function getDocuments(id, pid) {
+            const urlNew = `index5.php#m/patient/patient_medical_document/?cmd=askep_form&pid=${pid}&regpid=${id}&kode_askep_satusehat=FSMIX00028&iframe=&calltab=&14`;
+            const urlEdit = `index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid=${pid}&regpid=${id}&adlid=`;
+            const get = await fetch(`index.php?mod=satusehat_pengiriman_data&cmd=get_documents&regpid=${id}`);
+
+            if (get.ok) {
+                const res = await get.json();
+
+                if (res.data) {
+                    try {
+                        const adlid = res.data.length ? res.data[0]['adlid'] : null;
+
+                        if (adlid) {
+                            utilityModal.confirm({
+                                onRender: (body) => {
+                                    body.innerHTML = `
+                                        <p>Anda akan mengedit dokumen yang telah terisi, klik <b>"Ya"</b> untuk melanjutkan</p>
+                                    `;
+                                },
+                                onConfirm: () => {
+                                    window.open(urlEdit + adlid, '_blank').focus();
+                                }
+                            });
+                        } else {
+                            window.open(urlNew, '_blank').focus();
+                        }
+                    } catch (error) {
+                        throw error;
+                    }
+                }
+            }
+        }
+
+        function renderResources(row) {
+            const limit = 6;
+
+            const enriched = RESOURCES.getExisting(row);
+
+            const existingResources = enriched.filter(r => r.exists);
+            const fallbackResources = enriched.filter(r => !r.exists);
+
+            const toRender = existingResources.length > 0 ? existingResources : fallbackResources.slice(0, limit);
+            const visible = toRender;
+            const hidden = fallbackResources.filter(r => !visible.includes(r));
+
+            const renderBadge = (res, hidden = false) =>
+                `<span class="badge resource ${res.exists ? 'success' : ''}${hidden ? ' hidden' : ''}" title="${res.name}" data-id="${row.id}" data-res="${res.key}">
+                <i class="fa ${res.exists ? 'fa-check-circle' : 'fa-ban'}"></i>
+                ${res.label}
+            </span>`;
+
+            const visibleHTML = visible.map(r => renderBadge(r)).join('');
+            const hiddenHTML = hidden.map(r => renderBadge(r, true)).join('');
+            const count = existingResources.length;
+
+            return `
+            <div class="resources">
+                <div class="resource-header">
+                    <strong>(${count}/${RESOURCES.length})</strong>
+                </div>
+                <div class="resource-badges">
+                    ${visibleHTML}
+                    ${hiddenHTML}
+                </div>
+                ${hidden.length > 0 ? `
+                <button class="btn btn-sm btn-link btn-collapse">
+                    Tampilkan (${hidden.length}+) lainnya
+                </button>
+            ` : ''}
+            </div>
+            `;
+        }
+
+        function toggleCollapse(e) {
+            const container = e.target.parentNode;
+            const hiddenBadges = container.querySelectorAll('.badge.hidden');
+
+            hiddenBadges.forEach(el => {
+                el.classList.toggle('show');
+            });
+
+            const isCollapsed = container.querySelectorAll('.badge.show').length;
+            e.target.textContent = isCollapsed ? 'Tutup lainnya' : `Show ${hiddenBadges.length}+ lainnya`;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const months = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const d = new Date(dateStr.replace(/-/g, '/'));
+            if (isNaN(d)) return '-';
+            const day = d.getDate().toString().padStart(2, '0');
+            const month = months[d.getMonth()];
+            const year = d.getFullYear();
+            const hour = d.getHours();
+            const minute = d.getMinutes();
+            return `${day} ${month} ${year} ${hour}:${minute}`;
+        }
+
+        function reloadTableDebounced() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                tablePengiriman.ajax.reload();
+            }, 400);
+        }
+
+        function resetFilters() {
+            $('#form-filter')[0].reset();
+            $('#form-filter .select2').val(null).trigger('change');
+            $('#tgl_reg').val('');
+        }
+
+        return { pengiriman: tablePengiriman, URL }
+    })();
+
+    const input = (() => {
+        (function init() {
+            $('.select2').select2();
+
+            $('.datepicker').on('click', function () {
+                const id = $(this).children('input').attr('id');
+                showCalendar(id, 'dd-mm-y');
+            });
+        })();
+    })();
+
+    const jsonFormatter = (() => {
+        // Performance constants
+        const CHUNK_LINES = 50; // Lines per chunk (reduced from 100)
+        const LARGE_CONTENT_THRESHOLD = 5000; // Bytes to trigger chunking (reduced from 10000)
+        const MAX_SYNC_RENDER_SIZE = 2000; // Max size for synchronous rendering
+
+        const escapeHtml = (str) => {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        };
+
+        // Optimized formatValue with string building instead of array operations
+        const formatValue = (value, depth = 0, output = { chunks: [], current: [], lineCount: 0 }) => {
+            const indent = '<span class="json-indent"></span>'.repeat(depth);
+
+            const addLine = (content) => {
+                output.current.push(content);
+                output.lineCount++;
+
+                // Flush chunk when it reaches the size limit
+                if (output.lineCount >= CHUNK_LINES) {
+                    output.chunks.push(output.current.join(''));
+                    output.current = [];
+                    output.lineCount = 0;
+                }
+            };
+
+            if (value === null) {
+                addLine(`<span class="json-null">null</span>`);
+                return output;
+            }
+
+            if (typeof value === 'boolean') {
+                addLine(`<span class="json-boolean">${value}</span>`);
+                return output;
+            }
+
+            if (typeof value === 'number') {
+                addLine(`<span class="json-number">${value}</span>`);
+                return output;
+            }
+
+            if (typeof value === 'string') {
+                // Handle long strings by breaking them if needed
+                const escaped = escapeHtml(value);
+                if (escaped.length > 1000) {
+                    // Break very long strings into smaller parts
+                    const parts = escaped.match(/.{1,500}/g) || [escaped];
+                    addLine(`<span class="json-string">"${parts.join('')}"</span>`);
+                } else {
+                    addLine(`<span class="json-string">"${escaped}"</span>`);
+                }
+                return output;
+            }
+
+            if (Array.isArray(value)) {
+                if (value.length === 0) {
+                    addLine(`<span class="json-bracket">[]</span>`);
+                    return output;
+                }
+
+                addLine(`<span class="json-bracket">[</span>\n`);
+                value.forEach((item, index) => {
+                    output.current.push(indent + '<span class="json-indent"></span>');
+                    formatValue(item, depth + 1, output);
+                    if (index < value.length - 1) {
+                        output.current.push(`<span class="json-comma">,</span>`);
+                    }
+                    output.current.push('\n');
+                    output.lineCount++;
+                });
+                addLine(indent + `<span class="json-bracket">]</span>`);
+                return output;
+            }
+
+            if (typeof value === 'object') {
+                const keys = Object.keys(value);
+                if (keys.length === 0) {
+                    addLine(`<span class="json-brace">{}</span>`);
+                    return output;
+                }
+
+                addLine(`<span class="json-brace">{</span>\n`);
+                keys.forEach((key, index) => {
+                    output.current.push(indent + '<span class="json-indent"></span>');
+                    output.current.push(`<span class="json-key">"${escapeHtml(key)}"</span>`);
+                    output.current.push(`<span class="json-colon">:</span>`);
+                    formatValue(value[key], depth + 1, output);
+                    if (index < keys.length - 1) {
+                        output.current.push(`<span class="json-comma">,</span>`);
+                    }
+                    output.current.push('\n');
+                    output.lineCount++;
+                });
+                addLine(indent + `<span class="json-brace">}</span>`);
+                return output;
+            }
+
+            addLine(escapeHtml(String(value)));
+            return output;
+        };
+
+        const format = (jsonString, options = {}) => {
+            const {
+                chunked = false,
+                threshold = LARGE_CONTENT_THRESHOLD
+            } = options;
+
+            try {
+                // Quick size check before parsing
+                const shouldChunk = chunked || jsonString.length > threshold;
+
+                const parsed = JSON.parse(jsonString);
+                const output = { chunks: [], current: [], lineCount: 0 };
+                formatValue(parsed, 0, output);
+
+                // Add remaining content
+                if (output.current.length > 0) {
+                    output.chunks.push(output.current.join(''));
+                }
+
+                return shouldChunk ? output.chunks : output.chunks.join('');
+            } catch (error) {
+                const errorMsg = `<span style="color: #ff6b6b;">Invalid JSON: ${escapeHtml(error.message)}</span>`;
+                return chunked ? [errorMsg] : errorMsg;
+            }
+        };
+
+        const insertIntoElement = (jsonString, elementId, options = {}) => {
+            const element = document.getElementById(elementId);
+            if (!element) return Promise.resolve();
+
+            const {
+                animated = true,
+                threshold = LARGE_CONTENT_THRESHOLD
+            } = options;
+
+            // For small content, render synchronously
+            if (jsonString.length < MAX_SYNC_RENDER_SIZE) {
+                element.innerHTML = format(jsonString, { chunked: false });
+                return Promise.resolve();
+            }
+
+            // For medium to large content, use optimized chunking
+            const chunks = format(jsonString, {
+                chunked: true,
+                threshold
+            });
+
+            if (!animated || chunks.length === 1) {
+                // Fast path: single chunk or no animation
+                element.innerHTML = chunks.join('');
+                return Promise.resolve();
+            }
+
+            // Progressive rendering using requestIdleCallback when available
+            return new Promise((resolve) => {
+                element.innerHTML = '';
+                let chunkIndex = 0;
+
+                const renderBatch = (deadline) => {
+                    const fragment = document.createDocumentFragment();
+                    const container = document.createElement('div');
+
+                    // Process chunks while we have time
+                    while (chunkIndex < chunks.length &&
+                        (!deadline || deadline.timeRemaining() > 0)) {
+                        container.innerHTML += chunks[chunkIndex++];
+
+                        // Break if we've processed enough chunks
+                        if (chunkIndex % 3 === 0 && deadline && deadline.timeRemaining() <= 0) {
+                            break;
+                        }
+                    }
+
+                    // Move all nodes from container to fragment
+                    while (container.firstChild) {
+                        fragment.appendChild(container.firstChild);
+                    }
+
+                    element.appendChild(fragment);
+
+                    if (chunkIndex < chunks.length) {
+                        // Schedule next batch
+                        if (window.requestIdleCallback) {
+                            requestIdleCallback(renderBatch, { timeout: 50 });
+                        } else {
+                            requestAnimationFrame(() => renderBatch());
+                        }
+                    } else {
+                        resolve();
+                    }
+                };
+
+                // Start rendering
+                if (window.requestIdleCallback) {
+                    requestIdleCallback(renderBatch, { timeout: 50 });
+                } else {
+                    requestAnimationFrame(() => renderBatch());
+                }
+            });
+        };
+
+        // Optimized async version for very large datasets
+        const insertIntoElementAsync = async (jsonString, elementId, options = {}) => {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            const {
+                chunkDelay = 0,
+                batchSize = 5,
+                threshold = LARGE_CONTENT_THRESHOLD
+            } = options;
+
+            // Fast path for small content
+            if (jsonString.length < MAX_SYNC_RENDER_SIZE) {
+                element.innerHTML = format(jsonString, { chunked: false });
+                return;
+            }
+
+            const chunks = format(jsonString, {
+                chunked: true,
+                threshold
+            });
+
+            element.innerHTML = '';
+
+            // Process chunks in batches
+            for (let i = 0; i < chunks.length; i += batchSize) {
+                const batch = chunks.slice(i, i + batchSize);
+                const fragment = document.createDocumentFragment();
+                const container = document.createElement('div');
+
+                container.innerHTML = batch.join('');
+
+                while (container.firstChild) {
+                    fragment.appendChild(container.firstChild);
+                }
+
+                element.appendChild(fragment);
+
+                // Yield to browser
+                if (chunkDelay > 0) {
+                    await new Promise(resolve => setTimeout(resolve, chunkDelay));
+                } else if (i + batchSize < chunks.length) {
+                    // Only yield if there are more chunks
+                    await new Promise(resolve =>
+                        requestAnimationFrame ? requestAnimationFrame(resolve) : setTimeout(resolve, 0)
+                    );
+                }
+            }
+        };
+
+        // Utility function to estimate if content needs chunking
+        const shouldUseChunking = (jsonString) => {
+            return jsonString && jsonString.length > LARGE_CONTENT_THRESHOLD;
+        };
+
+        return {
+            format,
+            insertIntoElement,
+            insertIntoElementAsync,
+            shouldUseChunking,
+            // Expose constants for external configuration
+            THRESHOLDS: {
+                LARGE_CONTENT: LARGE_CONTENT_THRESHOLD,
+                MAX_SYNC: MAX_SYNC_RENDER_SIZE,
+                CHUNK_LINES: CHUNK_LINES
+            }
+        };
+    })();
+
+    const utilityFormatter = (() => {
+        function timeAgo(dateStr) {
+            if (!dateStr) return '';
+            const now = new Date();
+            const d = new Date(dateStr.replace(/-/g, '/'));
+            if (isNaN(d)) return '';
+            const diff = now - d;
+            const seconds = Math.floor(diff / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+            const months = Math.floor(days / 30);
+            const years = Math.floor(days / 365);
+
+            if (years > 0) return `<small>${years} tahun lalu</small>`;
+            if (months > 0) return `<small>${months} bulan lalu</small>`;
+            if (days > 0) return `<small>${days} hari lalu</small>`;
+            if (hours > 0) return `<small>${hours} jam lalu</small>`;
+            if (minutes > 0) return `<small>${minutes} menit lalu</small>`;
+            return `<small>baru saja</small>`;
+        }
+
+        return { timeAgo }
+    })();
+</script>

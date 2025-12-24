@@ -24611,13 +24611,17 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
         
       $sql = "SELECT *
               FROM cashbank_inout WHERE cbiid=$cbiid";
-      $rs = $base->dbquery($sql);
-      //echo $sql;
+      $rs = $base->dbquery($sql); 
 
-      $type_payment = $base->dbgetOne('SELECT gttid FROM gl_trans WHERE cbiid='.$cbiid);
-      $gltid = $base->dbgetOne('SELECT gltid FROM gl_trans WHERE cbiid='.$cbiid);
-      
-      $gltdid= $base->dbgetOne("SELECT gltdid FROM gl_transdetail WHERE gltid =$gltid ORDER BY gltdid DESC");
+      $rs_gl = $base->dbQuery("SELECT a.gttid, a.gltid, b.gltdid FROM gl_trans a 
+	      			JOIN gl_transdetail b ON a.gltid = b.gltid 
+				WHERE a.cbiid = $cbiid
+				ORDER BY b.gltdid DESC
+				LIMIT 1");
+	
+      $type_payment = $rs_gl->fields['gttid']; 
+      $gltid = $rs_gl->fields['gltid']; 
+      $gltdid= $rs_gl->fields['gltdid']; 
          
       $gltdid_fix = intval($gltdid)-1;
            

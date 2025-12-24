@@ -1,12 +1,16 @@
 <!-- start list_finance_dp.html -->
 
 <div class='general-container'>
-<form method="get" class="forms">
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<form method="get" class="forms" id="myform" onsubmit="return submit_normal();">
 
 <header>Down Payment</header>
 
-<input type="hidden" name="mod" value="finance_ap">
+<input type="hidden" name="mod" id="mod" value="finance_ap">
 <input type="hidden" name="cmd" value="list_finance_dp">
+<input type="hidden" name="xls" id="xls" value="">
+<input type="hidden" name="show" id="show" value="">
 
 <div class="padding-10 form-bg">
     <fieldset class="fth">
@@ -54,9 +58,11 @@
   <div class="left">
     <input type="button" onclick="location.replace('?mod=finance_ap&cmd=proses_dp_purchasing')" value="Tambah DP"  class="btn btn-default" />
   </div>
+  <input type="button" class="btn btn-default" value="Export to Excel" onclick="show_data('yes');">
   <input name="login_button" type="submit"  value="Tampil"  class="btn btn-primary" />
   </footer>
 </form>
+<!-- END DYNAMIC BLOCK: search -->
 
 
 <table class='typ1 strp' width="100%" border="0" cellspacing="1" cellpadding="5">
@@ -100,3 +106,25 @@
 </tfoot>
 </table>
 </div>
+
+<script type="text/javascript">
+
+function submit_normal(){
+    document.getElementById('xls').value = '';
+    document.getElementById('mod').value = 'finance_ap';
+
+    return true;
+}
+
+function show_data(myxls){
+    document.getElementById('show').value = 'yes';
+
+    if(myxls === 'yes'){
+        document.getElementById('xls').value = 'yes';
+        document.getElementById('mod').value = 'finance_ap_noheader';
+    }
+
+    document.getElementById('myform').submit();
+}
+</script>
+

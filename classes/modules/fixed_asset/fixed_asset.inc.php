@@ -1760,6 +1760,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
   function sub_print_label_fa ($base) /*{{{*/
   {
+    //if($this->S['userdata']->pid == 1)$base->db->debug = true;
     $tpl = $base->_get_tpl('fixed_asset_print_label.html');
     $tpl->defineDynamicBlock('row');
     $gfaid = $this->get_var('gfaid');
@@ -1786,7 +1787,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         "FANAME"    => $rs->fields['gfaname'],
         // 'FALOKASI'  => $base->getLang('Lokasi').' : <strong>'.$rs->fields['location'].'</strong>',
         'FALOKASI'  => $rs->fields['location'].'</strong>',
-        'SID'       => MYSID,
+	'SID'       => MYSID,
+	'LABEL_DATE' => date("m/Y", strtotime($rs->fields['startdate'])),
+	'VSERIAL_NUMBER' => ($rs->fields['serial_number'] == '')? 'Serial' : $rs->fields['serial_number'],
+	'VNAMA_ALIAS' => ($rs->fields['nama_alias'] == '')? 'Alias' : $rs->fields['nama_alias']
       ));
 
       $tpl->parseConcatDynamic('row');
@@ -2478,6 +2482,7 @@ END AS jml_approvall_write_off_1,
 		LEFT JOIN (
 					    SELECT DISTINCT ON (gt.reff_id) gt.reff_id, gt.trans_date
 					    FROM gl_trans gt
+					    WHERE gt.gttid = 36
 					    ORDER BY gt.reff_id, gt.trans_date DESC
 					) gl ON gl.reff_id = a.gfaid
             WHERE
@@ -2887,6 +2892,7 @@ $coaid_list = implode(',', $coaid_array);
 
   function sub_act_write_off ($base)/*{{{*/
   {
+    //$base->db->debug=true;
     $tpl = $base->_get_tpl('one_var.html');
 
     $sql = array();
@@ -2981,6 +2987,27 @@ $coaid_list = implode(',', $coaid_array);
           }
       }
 
+        // COA untuk PPN 
+        $ppn_coaid = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='coaid_ppn_wo'");
+        $nilai_jual2 = floatval($nilai_jual);
+
+        // Hitung untuk PPN
+        $ppn_config = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='ppn_wo'");
+        $ppn_rate = $ppn_config/100;
+        //$ppn = round(floatval($nilai_jual2) * $ppn_rate);
+        //$net_sale = round($nilai_jual2 - $ppn, 2);
+
+        //Perhitungan DPP
+        $dpp = round($nilai_jual2 / (1 + $ppn_rate), 2);
+        
+        //Perhitungan Laba/Rugi
+        $ppn = round($nilai_jual2 - $dpp, 2);
+        $ppnfinal = abs($ppn);
+
+        //Perhitungan untuk laba rugi
+        $selisih = round($dpp - $sisa_nilai, 2);
+        $nominal_lr = abs($selisih);
+
 
       //update gl_fixed_asset
       $sql[] = "UPDATE gl_fixed_asset SET gfastatus=5, gfadesc = '(WRITE OFF TGL. '||'{$trans_date}'||' $txtadd oleh $oleh : {$this->P['wnote']} ) '||COALESCE(gfadesc,''), coaid_cashbank={$this->P['wcoaid']}, date_of_wr='".date('d-m-Y')."' 
@@ -2999,10 +3026,26 @@ $coaid_list = implode(',', $coaid_array);
         (CURRVAL('gl_trans_gltid_seq'),{$rs->fields['coaid']},0,{$rs->fields['original_amount']},'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
 
       //debet /credit gainloss
-      $sql[] = "INSERT INTO 
-        gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
-        VALUES
-        (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},$gl_deb,$gl_cre,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+
+      if($tipe == 'jual') {
+	   $cost_center = $base->dbGetOne("SELECT dccid FROM gl_fixed_asset WHERE gfaid=$gfaid");
+          if ($dpp > $sisa_nilai) {
+              $sql[] = "INSERT INTO 
+                  gl_transdetail (gltid,coaid,debet,credit,detailnote,dccid,create_id,modify_id)
+                  VALUES
+                  (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},0,$nominal_lr,'$desc',$cost_center,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+          } else if ($dpp < $sisa_nilai) {
+              $sql[] = "INSERT INTO 
+                  gl_transdetail (gltid,coaid,debet,credit,detailnote,dccid,create_id,modify_id)
+                  VALUES
+                  (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},$nominal_lr,0,'$desc',$cost_center,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+          }
+      } else {
+        $sql[] = "INSERT INTO 
+          gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+          VALUES
+          (CURRVAL('gl_trans_gltid_seq'),{$this->P['wcoaid']},$gl_deb,$gl_cre,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+      }
 
       //debet akumulasi F/A
       if ($total_depr <> 0)
@@ -3015,12 +3058,17 @@ $coaid_list = implode(',', $coaid_array);
 
       if ($tipe == 'jual')
       {
-        //debet kas/bank
+        // 1) debet kas/bank
         $sql[] = "INSERT INTO 
           gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
           VALUES
-          (CURRVAL('gl_trans_gltid_seq'),{$scoaid},{$nilai_jual},0,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+          (CURRVAL('gl_trans_gltid_seq'),{$scoaid},{$nilai_jual2},0,'$desc',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
 
+        // 2) jurnal PPN 
+            $sql[] = "INSERT INTO 
+              gl_transdetail (gltid,coaid,debet,credit,detailnote,create_id,modify_id)
+              VALUES
+              (CURRVAL('gl_trans_gltid_seq'),{$ppn_coaid},0,{$ppnfinal},'$desc - PPN',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
       }
 
     }

@@ -29,7 +29,10 @@ var EsignModule = {
 		],
 		'general_consent_patient': [
 			{ signatureName: 'OTHER', name: 'Petugas', personType: 'user' },
-			{ signatureName: 'PATIENT', name: 'Penerima', personType: 'patient' },
+			{ signatureName: 'PASIEN', name: 'Penerima', personType: 'patient' },
+		],
+		'purchasing': [
+			{ signatureName: 'PETUGAS', name: 'Petugas', personType: 'user' },
 		],
 	},
 	SwalModule: [ 'laboratorium', 'radiologi', 'kasir', 'general_consent' ],

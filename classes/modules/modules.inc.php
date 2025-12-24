@@ -4366,7 +4366,10 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
       $length_gk = strlen($kode_gk);
       $length_resep = 9 + $length_gk;
 
-      $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%' AND kode_gk NOT IN ($kode_gk_gas)";
+      $sqllock = "SELECT no_resep FROM transaksi WHERE no_resep LIKE '$kode_resep%' ORDER BY no_resep DESC FOR UPDATE";
+      $base->dbquery($sqllock);
+
+      $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
       $rs = $base->dbQuery($sql);
 
       $no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);
@@ -4382,7 +4385,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		$length_gk = strlen($kode_gk);
 		$length_resep = 9 + $length_gk;
 
-		$sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%' AND kode_gk IN ($kode_gk)";
+		$sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
 		$rs = $base->dbQuery($sql);
 
 		$no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);

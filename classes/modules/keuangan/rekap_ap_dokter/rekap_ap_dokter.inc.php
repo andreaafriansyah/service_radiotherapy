@@ -320,6 +320,7 @@ class rekap_ap_dokter extends keuangan
 	$status =$this->get_var('status');
 	$ifirm_id =$this->get_var('ifirm_id');
 	$status_verif = $this->get_var('status_verif', '', 'txt');
+	$tipe_filter = $this->get_var('tipe_filter', 'x', 'txt');
 	
 	if ($xls == 'yes') 
 	{
@@ -405,6 +406,8 @@ class rekap_ap_dokter extends keuangan
 		'CMBPENJAMIN'		=> $cbo_firm,
 		'SELVERIF1' 	=> ($status_verif == 1) ? 'selected' : '',
 		'SELVERIF2' 	=> ($status_verif == 2) ? 'selected' : '',
+		'SELBILL1' 	=> ($tipe_filter == 'x') ? 'selected' : '',
+		'SELBILL2' 	=> ($tipe_filter == 'z') ? 'selected' : '',
 		'DISP_VERIF'	=> ($status == 'NI') ? '' : 'none',
 	));
 	
@@ -421,6 +424,12 @@ class rekap_ap_dokter extends keuangan
 		$sql_where .= " AND a.is_verif is not true";
 	}else if($status_verif == 2){
 		$sql_where .= " AND a.is_verif is true";
+	}
+
+	if($tipe_filter == 'x'){
+		$ptgl = 'b.input_date';	
+	}else{
+		$ptgl = 'a.bill_date';
 	}
 	
 	$sql1 = "SELECT a.bpid,a.bill_date, 
@@ -446,7 +455,7 @@ class rekap_ap_dokter extends keuangan
 				  d.pid = e.pid AND
 				  (b.cost_dr) <> 0 AND
 				  b.doctor_id < 0 AND
-				  date(a.bill_date) BETWEEN '".$mydate1."' AND '".$mydate2."' 
+				  date(".$ptgl.") BETWEEN '".$mydate1."' AND '".$mydate2."' 
 				  ".$sql_where."
 			GROUP BY a.bpid,a.bill_date, 
 					c.pid, c.name_real,

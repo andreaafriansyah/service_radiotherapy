@@ -777,6 +777,70 @@ class report_unbill extends report
 		if($startdate!='') 
 			$sql_filter .= " AND DATE(a.trans_date) <= '".$startdate."'";
 
+		if($no_reg != '')
+			$sql_filter .= " AND bb.no_reg = '$no_reg'";
+
+		//if($this->S['userdata']->pid==1) {
+                        $sql = "WITH base AS (
+                                SELECT
+                                bb.regpid, bb.pid, cc.pid AS mrn, bb.no_reg,
+                                (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END) AS name_real,
+                                ccc.name_real as user_input,
+                                TO_CHAR(bb.reg_date, 'yyyy-mm-dd : HH24:MI:SS') AS reg_date,
+                                x.ifirm_name,
+                                (CASE WHEN bb.is_inpatient = 't' THEN
+                                xx.class_name || ' ' || xx.room_prefix
+                                ELSE
+                                xxx.name_short
+                                END) AS location,
+                                bb.create_id,
+                                (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END) AS type_kun,
+                                SUM(b.debet - b.credit) AS amount
+                                FROM gl_trans a
+                                JOIN gl_transdetail b ON a.gltid = b.gltid
+                                JOIN gl_coa c ON b.coaid = c.coaid
+                                LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
+                                LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
+                                JOIN regpatient bb ON bb.regpid = (CASE WHEN a.gttid = 3 THEN d.regpid WHEN a.gttid IN (76,77) THEN b.regpid ELSE e.regpid END)
+                                JOIN person cc ON  bb.pid = cc.pid
+                                JOIN person ccc ON  bb.create_id = ccc.pid
+                                LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
+                                LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
+                                JOIN department xxx ON xxx.did = bb.current_dept_nr
+                                WHERE a.is_posted = 't'
+                                AND c.default_account = 'MY_AR_UNBILL'
+                {$sql_filter}
+                GROUP BY
+                bb.regpid, bb.pid, cc.pid, bb.no_reg,
+                (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END),
+                ccc.name_real,
+                TO_CHAR(bb.reg_date, 'yyyy-mm-dd : HH24:MI:SS'),
+                x.ifirm_name,
+                (CASE WHEN bb.is_inpatient = 't' THEN
+                xx.class_name || ' ' || xx.room_prefix
+                ELSE
+                xxx.name_short
+                END),
+      bb.create_id,
+      (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END)
+),
+sum_per_kunjungan AS (
+        SELECT
+        pid,
+        SUM(amount) AS total_pasien
+        FROM base
+        GROUP BY pid
+)
+
+SELECT b.*
+FROM base b
+JOIN sum_per_kunjungan s
+ON s.pid = b.pid
+WHERE ROUND(s.total_pasien) <> 0
+AND ROUND(b.amount) <> 0
+ORDER BY DATE(b.reg_date) {$orderx}";
+                /*} else {
+
 		$sql = "SELECT bb.regpid, bb.pid, cc.pid AS mrn, bb.no_reg,
 				    (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END) AS name_real,
 				    ccc.name_real as user_input,
@@ -789,20 +853,18 @@ class report_unbill extends report
 				    END) AS location, 
 				    bb.create_id, 
 				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END) AS type_kun,
-				     SUM(b.debet - b.credit) AS amount,
-						 (CASE WHEN bb.regpid IS NOT NULL THEN 'REGISTRASI' ELSE aa.typename END) AS trans_type
+				     SUM(b.debet - b.credit) AS amount
 				FROM gl_trans a
 				     JOIN gl_transdetail b ON a.gltid = b.gltid
 				     JOIN gl_coa c ON b.coaid = c.coaid
-						 INNER JOIN gl_transtype aa ON a.gttid = aa.gttid
 				     LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
 				     LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
-				    LEFT JOIN regpatient bb ON bb.regpid = (CASE WHEN a.gttid = 3 THEN d.regpid WHEN a.gttid IN (76,77) THEN b.regpid ELSE e.regpid END)
-				    LEFT JOIN person cc ON  bb.pid = cc.pid
-				    LEFT JOIN person ccc ON  bb.create_id = ccc.pid
+				    JOIN regpatient bb ON COALESCE(d.regpid, e.regpid) = bb.regpid
+				    JOIN person cc ON  bb.pid = cc.pid
+				    JOIN person ccc ON  bb.create_id = ccc.pid
 				    LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
 				    LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
-				    LEFT JOIN department xxx ON xxx.did = bb.current_dept_nr
+				    JOIN department xxx ON xxx.did = bb.current_dept_nr
 				WHERE a.is_posted = 't' AND
 				        c.default_account = 'MY_AR_UNBILL'
 				        {$sql_filter}
@@ -817,11 +879,10 @@ class report_unbill extends report
 				        xxx.name_short
 				    END), 
 				    bb.create_id, 
-				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END),
-						(CASE WHEN bb.regpid IS NOT NULL THEN 'REGISTRASI' ELSE aa.typename END)
+				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END)
 				HAVING ROUND(SUM(b.debet - b.credit)) <> 0
-				ORDER BY DATE(bb.reg_date) {$orderx}";
-
+				ORDER BY DATE(bb.reg_date) {$orderx}";	
+			}*/
 		//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>";
 
 		if ($this->get_var('startdate')!='')

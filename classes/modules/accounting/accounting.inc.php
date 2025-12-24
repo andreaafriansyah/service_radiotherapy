@@ -25174,6 +25174,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $regpid    = $this->get_var('regpid');
     $kode_supp = $this->get_var('coid');
     $doc_id    = $this->get_var('doctor_id');
+    $tipe_regis = $this->get_var('tipe_regis', 'f');
 
     $excel      = $this->get_var('is_excel'); 
         	$header_print = $this->temp_kop_surat($base);
@@ -25252,6 +25253,17 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				$add_reg    = "AND b.no_reg  ='".$noreg."'";
     }
 
+    if($tipe_regis == 'f'){
+       $add_reg = "AND (
+                    b.is_inpatient IS NOT TRUE
+                    OR (a.from_regpid IS NOT NULL AND b.is_inpatient IS TRUE)
+                  )";
+      $coaid = "(5257,5563)";
+    }else if($tipe_regis == 't'){
+      $add_reg = " AND b.is_inpatient IS TRUE";
+      $coaid = "(5293)";
+    }
+
 
 
 
@@ -25270,38 +25282,6 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 						'VNOREG'            => $this->get_var('noreg'),
 		
             ));
-
-/*
-		$tpl->assignDynamic('row',array(
-		'TGL' => ' ',
-		'GL' => ' ',
-		'AJAXCOCE' => '',
-		'COCE' => '',
-		'COCAT' => '',
-		'ACC' => '',
-		'ID' => '',
-		'GCODE' => '',
-		'RCODE' => '',
-		'REF' => '',
-		'JO' => '',//$noreg,//$noregs[0],
-		'PATIENT' => '',//$rst->fields['patient'],//$noregs[0],
-		'COMP'	=> '',//$rst->fields['company_name'],
-		'DVAL' => '',
-		'CVAL' => '',
-		'VAL' => '',          
-		'DESC' => '',       
-		'DOCTOR' => '',
-		'INFO'  => '',
-		'REGTYPE' => '',
-		'BY' => '',
-		'KDBRG' => '',
-		'KDSATUAN' => '',
-		'VOL' => '',
-        'VUE'   =>'',
-        'VRTYPE' 	=>'',
-		));
-		$tpl->parseConcatDynamic('row');
-            */
 
 
           $arr_bal = array();
@@ -25482,29 +25462,61 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 	if($account == 'MY_PPN_KELUAR'){
 
 		$add_group = $order_in = "";
-		$order_out = "ORDER BY x.no_reg DESC";
-		if ($this->get_var('detail_rekap') == 't') {
-			$add_group = ", a.bprid";
-			$order_in = "ORDER BY (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) = 'RJ' DESC,b.kode_reg";
-			$order_out = "";
-		}
-			$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
-							SELECT b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) as tipe
-							,SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit-c.debet ELSE 0 END) as pendapatan
-							,SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet-c.credit ELSE 0 END) as selisih
-							,SUM(CASE WHEN c.coaid IN (4398) THEN c.credit-c.debet ELSE 0 END) as ppn
-							FROM bill_patient_row a
-							JOIN regpatient b ON (a.regpid = b.regpid)
-							JOIN gl_transdetail c ON (a.bprid = c.bprid)
-							WHERE a.bphid IN (16,40)
-							--AND a.bpid IS NOT NULL	
-							--AND b.current_dept_nr NOT IN (5,18)
-							AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
-							$add_reg
-							GROUP BY b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
-							$order_in
-						)x WHERE x.pendapatan > 0 $order_out";
-	}						  
+    $new_join = "";
+    $order_out = "ORDER BY x.no_reg DESC";
+    $new_select = "";
+    if ($this->get_var('detail_rekap') == 't') {
+      $new_select = "e.kode_brg, a.description,";
+      $add_group = ", a.bprid, e.kode_brg, a.description";
+      $order_in = "ORDER BY (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) = 'RJ' DESC,b.kode_reg";
+      $order_out = "";
+      $new_join = "LEFT JOIN mst_barang e ON a.base_id = e.mbid";
+    }
+
+    $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
+                SELECT $new_select 
+                (CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
+                (CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
+                (CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
+                CASE
+                  WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                  WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                  ELSE 'RJ'
+                END AS tipe,
+                SUM(CASE WHEN c.coaid IN $coaid THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
+                MAX(CASE WHEN c.coaid IN $coaid THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_pendapatan,
+                SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet - c.credit ELSE 0 END) AS selisih,
+                MAX(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_selisih,
+                SUM(CASE WHEN c.coaid IN (4398) THEN c.credit - c.debet ELSE 0 END) AS ppn,
+                MAX(CASE WHEN c.coaid IN (4398) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_ppn
+              FROM
+                bill_patient_row a
+              JOIN
+                regpatient b ON a.regpid = b.regpid
+              LEFT JOIN
+                regpatient d ON a.from_regpid = d.regpid
+              JOIN
+                gl_transdetail c ON a.bprid = c.bprid
+              $new_join
+              LEFT JOIN
+                gl_coa coa ON c.coaid = coa.coaid
+              WHERE
+                a.bphid IN (16,40)
+                AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
+                $add_reg
+                GROUP BY CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END,
+                CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
+                CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END,
+                CASE
+                        WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                        WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                        ELSE 'RJ'
+                END
+                $add_group
+                --$order_in
+            )x WHERE x.pendapatan > 0 $order_out";
+        }
+		  
 
 		$rs     = $base->dbquery($sql);
 
@@ -25573,6 +25585,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				'COCE' => $editable,
 				'VNOREG_NYA'  => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
 				'VTIPEREG_NYA'  => $rs->fields['tipe'],
+        'VCOA_PDP'      => $rs->fields['coaname_pendapatan'],
+        'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
+        'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
+        'VCOA_PPN'      => $rs->fields['coaname_ppn'],
+        'VKODE_BRG'     => $rs->fields['kode_brg'],
+        'VNAMA_BRG'     => $rs->fields['description'],
 				'VPENDAPATAN_NYA'  => $this->format_money($base,$rs->fields['pendapatan']),
 				'VDISKON_NYA'  => $this->format_money($base,$rs->fields['selisih']),
 				'VTOTAL_NYA'  => $this->format_money($base,$rs->fields['total']),

@@ -1505,6 +1505,8 @@ class Nurse extends Modules
 		$record["sip"] = $this->P['sip'];
 		$record["str"] = $this->P['str'];
 		$record["expire_date"] = $this->P['expire_date'];
+		$record["ihs_nakes"] = $this->P['ihs_nakes'];
+		$record["satusehat_nama"] = $this->P['satusehat_nama'];	
 			
     return $record;
 		
@@ -1767,6 +1769,8 @@ class Nurse extends Modules
           'REGISTRATION_URL' => $esign_uuid->registration_url,
           // E: e-Sign
           'VEMAIL' => $rs->fields['email'],
+		  'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
+		  'VIHS_NAKES' => $rs->fields['ihs_nakes'],
 					));
 			
 		}/*}}}*/
@@ -2249,6 +2253,266 @@ class Nurse extends Modules
 		
 		die("<script>window.location.replace('?mod=nurse_pop&cmd=setup_ttd&empid=".$empid."&".MYSID."')</script>");
     }/*}}}*/
+
+
+    function sub_setup_gudang_act_only_perawat($base) /*{{{*/
+{
+    // gudang yang ingin ditambahkan
+    $targetGudang = "235";
+
+    // 1) ambil daftar pid dari tabel person sesuai query Anda
+    $rsP = $base->dbQuery("
+        SELECT pid
+        FROM person
+        WHERE is_nurse IS TRUE
+          AND is_dead IS FALSE
+    ");
+
+    $pids = [];
+    if ($rsP && $rsP->RowCount() > 0) {
+        // iterasi recordset (ADODB-style assumed)
+        while (!$rsP->EOF) {
+            $pidRaw = $rsP->fields['pid'];
+            // pastikan integer (mempertahankan negative bila ada)
+            $pids[] = intval($pidRaw);
+            $rsP->MoveNext();
+        }
+    }
+
+    if (count($pids) === 0) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'message' => 'Tidak ada PID dari query person (is_nurse=true AND is_dead=false).',
+            'summary' => ['updated'=>0,'skipped'=>0,'missing'=>[], 'errors'=>[]]
+        ], JSON_PRETTY_PRINT);
+        return;
+    }
+
+    // prepare
+    $sqls = [];
+    $summary = [
+        'updated' => 0,
+        'skipped' => 0,
+        'missing' => [], // pid yang tidak ditemukan di web_users
+        'errors' => []
+    ];
+
+    foreach ($pids as $pid) {
+        // safety cast
+        $pid = intval($pid);
+
+        // ambil row web_users untuk pid ini
+        $rsU = $base->dbQuery("SELECT gudang FROM web_users WHERE pid = " . $pid);
+
+        if ($rsU && $rsU->RowCount() > 0) {
+            $currentSerialized = $rsU->fields['gudang'];
+
+            // Unserialize aman: jika gagal, jadikan array kosong
+            $arr = @unserialize($currentSerialized);
+            if (!is_array($arr)) {
+                $arr = [];
+            }
+
+            // Normalisasi isi (string, trim, hapus empty, uniq)
+            $clean = [];
+            foreach ($arr as $v) {
+                $vv = trim((string)$v);
+                if ($vv !== '') $clean[] = $vv;
+            }
+            $clean = array_values(array_unique($clean));
+
+            // Jika target belum ada, tambahkan dan buat UPDATE
+            if (!in_array($targetGudang, $clean, true)) {
+                $clean[] = $targetGudang;
+                $clean = array_values(array_unique($clean));
+                $newSerialized = serialize($clean);
+
+                // quoting/escaping safe (ADODB qstr if exists, else fallback to pg_escape_string)
+                if (method_exists($base->db, 'qstr')) {
+                    $q = $base->db->qstr($newSerialized);
+                } else {
+                    // fallback: pastikan function pg_escape_string tersedia (Postgres)
+                    if (function_exists('pg_escape_string')) {
+                        $q = "'" . pg_escape_string($newSerialized) . "'";
+                    } else {
+                        // very last resort: add simple addslashes (not ideal)
+                        $q = "'" . addslashes($newSerialized) . "'";
+                    }
+                }
+
+                $sqls[] = "UPDATE web_users SET gudang = $q WHERE pid = " . $pid;
+                $summary['updated']++;
+            } else {
+                $summary['skipped']++;
+            }
+        } else {
+            // web_users row tidak ditemukan -> catat dan jangan insert
+            $summary['missing'][] = $pid;
+        }
+    }
+
+    // Jika tidak ada SQL untuk dijalankan
+    if (count($sqls) === 0) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'message' => 'Tidak ada perubahan (semua user sudah memiliki gudang '.$targetGudang.' atau tidak ada user di web_users).',
+            'summary' => $summary
+        ], JSON_PRETTY_PRINT);
+        return;
+    }
+
+    // Execute semua UPDATE dalam 1 transaksi
+    $ret = $base->array_trans_execute($sqls);
+
+    if ($ret != '') {
+        // terjadi error saat eksekusi
+        $summary['errors'][] = $ret;
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => 'Gagal mengeksekusi',
+            'summary' => $summary
+        ], JSON_PRETTY_PRINT);
+        return;
+    }
+
+    // sukses
+    header('Content-Type: application/json');
+    echo json_encode([
+        'success' => true,
+        'message' => 'Batch update selesai',
+        'summary' => $summary
+    ], JSON_PRETTY_PRINT);
+}
+/*}}}*/
+
+function sub_setup_gudang_act_only_bypid($base) /*{{{*/
+{
+    // gudang yang ingin ditambahkan
+    $targetGudang = "235";
+
+    // daftar PID sebagai string (dari contoh Anda)
+    $pidString = "-1191,-691,-462,-718,-701,-415,-1028,-1134,-920,-713,-873,-621,-601,-965,-284,-615,-690,-595,-495,-708,-616,-1281,-704,-602,-771,-995,-775,-689,-719,-1327,-1264,-1161,-448,-332,-593,-717,-223,-457,-1278,-1268,-1121,-313,-506,-470,-177,-1094,-349,-151,-153,-536,-727,-1084,-447,-1122,-479,-729,-855,-375,-812,-1040,-767,-1076,-461,-469,-518,-1206,-1079,-869,-398,-614,-572,-705,-886,-285,-475,-765,-699,-1234,-573,-681,-703,-726,-639,-1357,-1108,-431,-229,-1025,-678,-510,-451,-653,-152,-1019,-526,-592,-527,-594,-1095,-433,-673,-1010,-971,-450,-1328,-557,-1041,-426,-772,-154,-252,-897";
+
+    // 1) parse string menjadi array integer (mempertahankan sign negatif jika ada)
+    $raw = array_map('trim', explode(',', $pidString));
+    $pids = [];
+    foreach ($raw as $r) {
+        if ($r === '') continue;
+        $pids[] = intval($r);
+    }
+    // hilangkan duplikat dan reindex
+    $pids = array_values(array_unique($pids));
+
+    if (count($pids) === 0) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'message' => 'Tidak ada PID valid ditemukan dari input.',
+            'summary' => ['updated'=>0,'skipped'=>0,'missing'=>[], 'errors'=>[]]
+        ], JSON_PRETTY_PRINT);
+        return;
+    }
+
+    // prepare summary and sql list
+    $sqls = [];
+    $summary = [
+        'updated' => 0,
+        'skipped' => 0,
+        'missing' => [], // pid yang tidak ditemukan di web_users
+        'errors' => []
+    ];
+
+    // 2) ambil semua web_users untuk pid yang relevan dalam 1 query (efisiensi)
+    // buat CSV pid untuk IN clause (perhatikan negatif di SQL tetap valid sebagai angka)
+    $pidListSql = implode(',', $pids);
+    $rsAll = $base->dbQuery("SELECT pid, gudang FROM web_users WHERE pid IN ($pidListSql)");
+
+    // build map pid -> gudang (jika ditemukan)
+    $existing = [];
+    if ($rsAll && $rsAll->RowCount() > 0) {
+        // iterasi ADODB-style
+        while (!$rsAll->EOF) {
+            $rowPid = intval($rsAll->fields['pid']);
+            $existing[$rowPid] = $rsAll->fields['gudang'];
+            $rsAll->MoveNext();
+        }
+    }
+
+    // 3) proses tiap pid
+    foreach ($pids as $pid) {
+        if (array_key_exists($pid, $existing)) {
+            $currentSerialized = $existing[$pid];
+
+            // Unserialize aman
+            $arr = @unserialize($currentSerialized);
+            if (!is_array($arr)) $arr = [];
+
+            // Normalisasi isi (string, trim, hapus empty, uniq)
+            $clean = [];
+            foreach ($arr as $v) {
+                $vv = trim((string)$v);
+                if ($vv !== '') $clean[] = $vv;
+            }
+            $clean = array_values(array_unique($clean));
+
+            if (!in_array($targetGudang, $clean, true)) {
+                $clean[] = $targetGudang;
+                $clean = array_values(array_unique($clean));
+                $newSerialized = serialize($clean);
+
+                // safe quoting (ADODB qstr if exists, else fallback)
+                if (method_exists($base->db, 'qstr')) {
+                    $q = $base->db->qstr($newSerialized);
+                } else {
+                    if (function_exists('pg_escape_string')) {
+                        $q = "'" . pg_escape_string($newSerialized) . "'";
+                    } else {
+                        $q = "'" . addslashes($newSerialized) . "'";
+                    }
+                }
+
+                $sqls[] = "UPDATE web_users SET gudang = $q WHERE pid = " . $pid;
+                $summary['updated']++;
+            } else {
+                $summary['skipped']++;
+            }
+        } else {
+            // user tidak ada di web_users => catat saja (tidak melakukan INSERT)
+            $summary['missing'][] = $pid;
+        }
+    }
+
+    // 4) jika tidak ada UPDATE, return summary
+    if (count($sqls) === 0) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'message' => 'Tidak ada perubahan (semua user sudah punya gudang '.$targetGudang.' atau tidak ada user di web_users).',
+            'summary' => $summary
+        ], JSON_PRETTY_PRINT);
+        return;
+    }
+
+    // 5) execute semua UPDATE dalam 1 transaksi
+    $ret = $base->array_trans_execute($sqls);
+
+    if ($ret != '') {
+        $summary['errors'][] = $ret;
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'message' => 'Gagal mengeksekusi', 'summary' => $summary], JSON_PRETTY_PRINT);
+        return;
+    }
+
+    // sukses
+    header('Content-Type: application/json');
+    echo json_encode(['success' => true, 'message' => 'Batch update selesai', 'summary' => $summary], JSON_PRETTY_PRINT);
+}
+/*}}}*/
+
+
 
 }
 
