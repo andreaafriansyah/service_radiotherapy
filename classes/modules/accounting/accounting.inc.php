@@ -25258,8 +25258,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                     b.is_inpatient IS NOT TRUE
                     OR (a.from_regpid IS NOT NULL AND b.is_inpatient IS TRUE)
                   )";
+      $coaid = "(5257,5563)";
     }else if($tipe_regis == 't'){
       $add_reg = " AND b.is_inpatient IS TRUE";
+      $coaid = "(5293)";
     }
 
 
@@ -25481,8 +25483,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                   WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
                   ELSE 'RJ'
                 END AS tipe,
-                SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
-                MAX(CASE WHEN c.coaid IN (5257,5563) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_pendapatan,
+                SUM(CASE WHEN c.coaid IN $coaid THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
+                MAX(CASE WHEN c.coaid IN $coaid THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_pendapatan,
                 SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet - c.credit ELSE 0 END) AS selisih,
                 MAX(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_selisih,
                 SUM(CASE WHEN c.coaid IN (4398) THEN c.credit - c.debet ELSE 0 END) AS ppn,
