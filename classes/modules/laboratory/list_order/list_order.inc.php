@@ -1158,7 +1158,8 @@ class list_order extends laboratory
 				$perawat_id = $this->get_var('perawat_id');
 				$nomer_lab = $this->get_var('nomer_lab','null');
 			  	$tester_id = $this->get_var('tester_id');
-				$q = "UPDATE laboratory_order_chem SET tgl_konfirm = NOW(), tester_id = ".$tester_id." , konfirm_id = ".$_SESSION['userdata']->pid.", perawat_id = ".$perawat_id.", no_lab = ".$nomer_lab."  WHERE locid = $locid";
+				$q = "UPDATE laboratory_order_chem SET sampling_date = NOW(), diterima_date = NOW(), issued_date = NOW(), efektif_date = NOW(), 
+					tgl_konfirm = NOW(), tester_id = ".$tester_id." , konfirm_id = ".$_SESSION['userdata']->pid.", perawat_id = ".$perawat_id.", no_lab = ".$nomer_lab."  WHERE locid = $locid";
 				//$q = "UPDATE laboratory_order_chem SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE locid = $locid";
 				$ok = $base->dbQuery($q);
 
