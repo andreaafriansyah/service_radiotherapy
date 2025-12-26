@@ -6963,7 +6963,7 @@ WHERE is_doctor is TRUE {$w_id}";
 	// Function untuk Registrasi pasien perjanjian, jika pasien baru maka daftar dulu untuk mendapatkan RM
 	function sub_act_pendaftaran_chatbot($base)
 	{
-		$base->db->debug = true;
+		//$base->db->debug = true;
 		$return_type = $this->get_var('return_type', 'json');
 
 		$check_auth = false;
@@ -7251,7 +7251,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				d.did AS department_id,
 				d.name_formal AS department
 			FROM department d
-			WHERE d.dept_type = '0' AND d.is_del IS FALSE
+			WHERE d.dept_type = '0' AND d.is_del IS FALSE AND admit_outpatient = 't' AND is_mobile ='t'
 			ORDER BY d.name_formal";
 
 		$rs = $base->dbQuery($sql);
