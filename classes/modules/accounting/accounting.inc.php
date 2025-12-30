@@ -25163,16 +25163,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 
   function sub_popup_laporan_pajak($base) /*{{{*/
 	{
-		// if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
+		//if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
 	
     $r_type    = $this->get_var('r_type'); // jenis laporan untuk ppn masukan
 	
-	if($r_type=='2' || $r_type=='3')
-		$tpl = $base->_get_tpl('print_laporan_ppn_masukan.html');
-	else
-    	$tpl = $base->_get_tpl('print_laporan_pajak_keluaran.html');
-	
-    $tpl->defineDynamicBlock(array('row','print'));
     $startdate = $this->get_var('startdate');
     $enddate   = $this->get_var('enddate');
     $subled    = $this->get_var('subled');
@@ -25183,6 +25177,15 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $kode_supp = $this->get_var('coid');
     $doc_id    = $this->get_var('doctor_id');
     $tipe_regis = $this->get_var('tipe_regis', 'f');
+
+	if($r_type=='2' || $r_type=='3'){
+                $tpl = $base->_get_tpl('print_laporan_ppn_masukan.html');
+	}elseif($account == 'MY_PPN_WO'){
+		$tpl = $base->_get_tpl('print_laporan_pajak_keluaran_wo.html');
+	}else
+	        $tpl = $base->_get_tpl('print_laporan_pajak_keluaran.html');
+
+    $tpl->defineDynamicBlock(array('row','print'));
 
     $excel      = $this->get_var('is_excel'); 
         	$header_print = $this->temp_kop_surat($base);
@@ -25268,7 +25271,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                   )";
       $coaid = "(5257,5563)";
     }else if($tipe_regis == 't'){
-      $add_reg = " AND b.is_inpatient IS TRUE";
+      $add_reg = " AND b.is_inpatient IS TRUE AND a.from_regpid IS NULL";
       $coaid = "(5293)";
     }
 
@@ -25523,8 +25526,25 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 $add_group
                 --$order_in
             )x WHERE x.pendapatan > 0 $order_out";
-        }
-		  
+	}
+
+	$dpp = 0;
+	if($account == 'MY_PPN_WO'){
+		$sql = "SELECT x.* FROM (SELECT a.gfacode_seq, b.fatname, a.relasi_aset, a.gfaname,
+				SUM(CASE WHEN d.coaid IN (6214) THEN d.debet - d.credit ELSE 0 END) AS laba_rugi,
+				MAX(CASE WHEN d.coaid IN (6214) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_laba_rugi,
+				SUM(CASE WHEN d.coaid IN (5243) THEN d.credit - d.debet ELSE 0 END) AS ppn,
+				MAX(CASE WHEN d.coaid IN (5243) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_ppn,
+				SUM(CASE WHEN d.coaid IN (4295,5186,5188,4296,6269,5187,5574,5653,5628,5591,5627,5630,5629,6179,6178,5673,6381,6212,6217) THEN d.debet - d.credit ELSE 0 END) pendapatan
+			FROM gl_fixed_asset a
+			JOIN fixed_asset_type b ON a.fatid  = b.fatid
+			JOIN gl_trans c ON a.gfaid = c.reff_id AND c.gttid = 36
+			JOIN gl_transdetail d ON c.gltid = d.gltid
+			LEFT JOIN gl_coa coa ON d.coaid = coa.coaid
+		 	WHERE DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
+				 GROUP BY a.gfacode_seq, b.fatname, a.relasi_aset, a.gfaname) x
+			WHERE x.ppn > 0";
+	}
 
 		$rs     = $base->dbquery($sql);
 
@@ -25584,6 +25604,9 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $totall += $subtot;
       }
 
+			if($account == 'MY_PPN_WO')
+				$dpp = $rs->fields['pendapatan']/1.11;
+
 
 			$tpl->assignDynamic('row',array(
 				'VNO'	=> $vno++,
@@ -25598,9 +25621,17 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
         'VCOA_PPN'      => $rs->fields['coaname_ppn'],
         'VKODE_BRG'     => $rs->fields['kode_brg'],
-        'VNAMA_BRG'     => $rs->fields['description'],
+	'VNAMA_BRG'     => $rs->fields['description'],
+				'VNO_ASSET' 	=> $rs->fields['gfacode_seq'],
+				'VKAT_ASSET'	=> $rs->fields['fatname'],
+				'VRELASI'	=> $rs->fields['relasi_aset'],
+				'VNAMA_ASSET'	=> $rs->fields['gfaname'],
+				'VRELASI_ASSET' => $rs->fields['relasi_aset'],
+				'VLABA_RUGI'	=> $this->format_money($base, $rs->fields['laba_rugi']),
+				'VCOA_LR'	=> $rs->fields['coaname_laba_rugi'],
 				'VPENDAPATAN_NYA'  => $this->format_money($base,$rs->fields['pendapatan']),
 				'VDISKON_NYA'  => $this->format_money($base,$rs->fields['selisih']),
+				'VDPP_WO'      => $this->format_money($base,$dpp),
 				'VTOTAL_NYA'  => $this->format_money($base,$rs->fields['total']),
 				'VPPN_NYA'  => $this->format_money($base,$rs->fields['ppn']),
 				'NAMASUPP' 	=> $rs->fields['nama_supp'],
