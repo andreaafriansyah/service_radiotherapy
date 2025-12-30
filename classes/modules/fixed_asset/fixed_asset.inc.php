@@ -420,7 +420,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
               a.*, extract(month from a.startdate) as startmonth,
               extract(year from a.startdate) as startyear,
               extract(day from a.startdate) as startday
-              ,to_char(b.maxdate,'MM/DD/YYYY') AS maxdate
+              ,to_char(coalesce(b.maxdate, a.startdate),'MM/DD/YYYY') AS maxdate
               from gl_fixed_asset a 
               left join (
                   select b.gfaid,count(b.gfarid) as numbdepre
@@ -877,19 +877,20 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
           //$must.='<br> ---NEXT DEPRE :'.date('n/j/Y',mktime(0,0,0,12,31,$startyear+$numbMustDepre+1));          
           $must.='<br>';
-          
+
           // Checking if depreciation is in range of selected Month & Year
           $is_ok = false;
           if ($this->is_real_depre_enable)
           {
-            $depre_date = mktime(0,0,0,12,31, $startyear + $i );
-            if (($depre_date >= strtotime($this->limit_atas)) and ($depre_date < strtotime($this->limit_bawah)))
+		$depre_date = mktime(0,0,0,12,31, $startyear + $i );
+            if ($depre_date >= strtotime($this->limit_bawah) && $depre_date <= strtotime($this->limit_atas))
               $is_ok = true;
             elseif ($depre_date < strtotime($this->limit_bawah)) 
             {
               $this->pesan = "Ada Penyusutan yang back DATED ".$base->dbGetOne("select gfaname from gl_fixed_asset where gfaid=$gfaid");
               break;              
-            }
+	    }
+
           }
           else // batas penyusutan untuk data migrasi
           {
@@ -902,7 +903,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
           // inserting depre 
           if ($is_ok)
           {
-            $depre_yearly = date('Y', $this->limit_atas);
+		$depre_yearly = date('Y', strtotime($this->limit_atas));  
             //$sqli[] = $this->_act_depre ($base,$gfaid,$depreval,mktime(0,0,0,12,31, $startyear + $i ));
             $sqli[] = $this->_act_depre ($base,$gfaid,$depreval,mktime(0,0,0,12,31, $depre_yearly));
             $total_depreval += $depreval;
