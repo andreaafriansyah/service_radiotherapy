@@ -1801,8 +1801,14 @@ class ant_farmasi extends Modules
 
 		if ($tipe == 2) {
 			$tpl = $base->_get_tpl('vf_plasma_bpjs_new.html');
-		} elseif ($tipe == 3 || $tipe==4 || $tipe == 5 || $tipe==6 ) {
+		} elseif ($tipe == 3 ) {
 			$tpl = $base->_get_tpl('vf_plasma_single_antrian_new.html');
+		} elseif ($tipe == 4) {
+			$tpl = $base->_get_tpl('vf_plasma_single_antrian_jkn.html');
+		} elseif ($tipe == 5) {
+			$tpl = $base->_get_tpl('vf_plasma_single_antrian_swicc.html');
+		} elseif ($tipe == 6 ) {
+			$tpl = $base->_get_tpl('vf_plasma_single_antrian_swicc_jkn.html');
 		} else {
 			$tpl = $base->_get_tpl('vf_plasma_new.html');
 		}
