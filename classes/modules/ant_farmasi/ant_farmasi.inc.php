@@ -1826,7 +1826,7 @@ class ant_farmasi extends Modules
 
 		$local_addr = explode(' ', exec('hostname -I'))[0];
 		$ipnodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
-		$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
+		$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");	
 
 		$tpl->assign(array(
 			//defaul angkana
@@ -2275,6 +2275,7 @@ class ant_farmasi extends Modules
 			$single_antrian = $this->get_var('single_antrian', '', 'txt');
 			$loket = $this->get_var('loket', '', 'txt');
 			$act = (int) $this->get_var('act', '1', 'int');
+			$tipe = $this->get_var('tipe', '', 'txt');
 
 			if ($single_antrian == '') {
 				http_response_code(400);
@@ -2301,7 +2302,8 @@ class ant_farmasi extends Modules
 				'single_antrian' => $single_antrian,
 				'psacid' => $psacid,
 				'loket' => $loket,
-				'act' => $act
+				'act' => $act,
+				'tipe' => $tipe
 			);
 
 			// kirim

@@ -12715,61 +12715,126 @@ function sub_acceptScheduling($base) {
             return;
         }
 
-        // Ambil semua data HL7 dari JSON
-        $patient_id   = isset($data['patient_id'])   ? $data['patient_id']   : '';
-        $patient_name = isset($data['patient_name']) ? $data['patient_name'] : '';
-        $procedure    = isset($data['procedure'])    ? $data['procedure']    : '';
-        $location     = isset($data['location'])     ? $data['location']     : '';
-        $start_time   = isset($data['start_time'])   ? $data['start_time']   : '';
-        $end_time     = isset($data['end_time'])     ? $data['end_time']     : '';
-        $prid         = isset($data['prid'])         ? $data['prid']         : '';
-        $ip_sender    = $_SERVER['REMOTE_ADDR'];
+        $patient_id       = isset($data['patient_id'])        ? $data['patient_id']        : '';
+        $schedule_number  = isset($data['schedule_number'])   ? $data['schedule_number']   : '';
+        $schedule_type    = isset($data['schedule_type'])     ? $data['schedule_type']     : '';
+        $patient_name     = isset($data['patient_name'])      ? $data['patient_name']      : '';
+        $procedure        = isset($data['procedure'])         ? $data['procedure']         : '';
+        $location         = isset($data['location'])          ? $data['location']          : '';
+        $start_time       = isset($data['start_time'])        ? $data['start_time']        : '';
+        $end_time         = isset($data['end_time'])          ? $data['end_time']          : '';
+        $prid             = isset($data['prid'])              ? $data['prid']              : '';
+        $ip_sender        = $_SERVER['REMOTE_ADDR'];
 
-        // Simpan ke log bridging
+        $this->log_to_file($base, "Received JSON: " . json_encode($data));
+
+        // simpan log bridging (opsional tapi disarankan)
         $sql = "INSERT INTO bridging_radiotherapy_log
-                (patient_id, patient_name, procedure, location, start_time, end_time, sender_ip, received_time)
+                (patient_id, schedule_number, schedule_type, patient_name, procedure, location, start_time, end_time, sender_ip, received_time)
                 VALUES (
-                    '$patient_id', '$patient_name', '$procedure', '$location',
+                    '$patient_id', '$schedule_number', '$schedule_type', '$patient_name', '$procedure', '$location',
                     '$start_time', '$end_time', '$ip_sender', NOW()
                 )";
-        $ok = $base->dbQuery($sql);
+        $ok_log = $base->dbQuery($sql);
+        $this->log_to_file($base, "Insert bridging_radiotherapy_log: $sql");
 
-        // Jika ada PRID
-        if ($ok) {
-            $tgl_janji = substr($end_time, 0, 8); // 20251209
+        if ($schedule_number == '' || $schedule_type == '') {
+            echo json_encode(array('status' => 'error', 'message' => 'Missing schedule_number or schedule_type'));
+            return;
+        }
+
+        // tgl_janji dari end_time (YYYYMMDDHHmm -> ambil YYYYMMDD)
+        $tgl_janji_pg = '';
+        if ($end_time != '' && strlen($end_time) >= 8) {
+            $tgl_janji = substr($end_time, 0, 8);
             $tgl_janji_pg = substr($tgl_janji, 0, 4) . '-' . substr($tgl_janji, 4, 2) . '-' . substr($tgl_janji, 6, 2);
+        }
 
+        // tarif (kalau prid kosong, set 0)
+        $tarif = 0;
+        if ($prid != '') {
+            $tarif_db = $base->dbGetOne("SELECT tarif FROM paket_tarif WHERE prid = '$prid' AND fgid = 1 AND hcid = 0 LIMIT 1");
+            if ($tarif_db !== null && $tarif_db !== '') $tarif = $tarif_db;
+        }
+
+        // Eksekusi sesuai tipe schedule
+        $ok = true;
+
+        if ($schedule_type === 'S12') {
+            // INSERT
             $pppid = $base->dbGetOne("SELECT nextval('paket_pasien_perjanjian_pppid_seq')");
-            $tarif = $base->dbGetOne("SELECT tarif FROM paket_tarif WHERE prid = '$prid' AND fgid = 1 AND hcid = 0 LIMIT 1");
 
             $record = array(
-                'pppid'                => $pppid,
-                'pid'                  => $patient_id,
-                'tgl_register_paket'   => $tgl_janji_pg, 
-                'prid'                 => $prid,
-                'status'               => 0,
-                'regpid'               => null,
-                'create_time'          => 'now()',
-                'create_id'            => 1,
-                'hcid'                 => 0,
-                'tarif'                => $tarif
+                'pppid'              => $pppid,
+                'pid'                => $patient_id,
+                'tgl_register_paket' => $tgl_janji_pg,
+                'prid'               => $prid,
+                'schedule_number'    => $schedule_number,
+                'status'             => 0,
+                'regpid'             => null,
+                'create_time'        => 'now()',
+                'create_id'          => 1,
+                'hcid'               => 0,
+                'tarif'              => $tarif
             );
 
-            $sql     = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
-	    $rs      = $base->db->Execute($sql);
-            $ok = $base->db->GetInsertSQL($rs, $record);
-	    $this->log_to_file($base, "Insert paket_pasien_perjanjian: $ok"); 
+            $rs     = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
+            $insert = $base->db->getInsertSQL($rs, $record);
+            $this->log_to_file($base, "Insert paket_pasien_perjanjian: $insert");
+            $ok = $base->dbQuery($insert);
 
-	    echo json_encode(array(
-            	'status'  => $ok ? 'success' : 'error',
-            	'message' => $ok ? 'Data inserted' : 'Insert failed'
-	    ));
+        } elseif ($schedule_type === 'S14') {
+            // UPDATE by schedule_number 
+            $rs = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
 
+            $record_update = array(
+                'pid'                => $patient_id,
+                'tgl_register_paket' => $tgl_janji_pg,
+                'prid'               => $prid,
+                'tarif'              => $tarif,
+                'status'             => 0,
+                'regpid'             => null
+            );
+
+            $update = $base->db->getUpdateSQL($rs, $record_update);
+            $this->log_to_file($base, "Update paket_pasien_perjanjian: $update");
+
+            if ($update) {
+                $ok = $base->dbQuery($update);
+            } else {
+                $ok = false;
+                $this->log_to_file($base, "Update failed: no record for schedule_number=$schedule_number");
+            }
+
+        } elseif ($schedule_type === 'S15') {
+            // DELETE by schedule_number 
+            $cek = $base->dbGetOne("SELECT pppid FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
+
+            if ($cek) {
+                $del = "DELETE FROM paket_pasien_perjanjian WHERE $where";
+                $this->log_to_file($base, "Delete paket_pasien_perjanjian: $del");
+                $ok = $base->dbQuery($del);
+            } else {
+                $ok = false;
+                $this->log_to_file($base, "Delete skipped: no record for schedule_number=$schedule_number");
+            }
+
+        } else {
+            // tipe lain -> tidak diproses
+            $ok = true;
+            $this->log_to_file($base, "Ignored schedule_type=$schedule_type schedule_number=$schedule_number");
         }
-    } else {
-        echo json_encode(array('status' => 'error', 'message' => 'Unsupported content type'));
+
+        echo json_encode(array(
+            'status'  => $ok ? 'success' : 'error',
+            'message' => $ok ? 'Processed' : 'Process failed'
+        ));
+        return;
     }
+
+    echo json_encode(array('status' => 'error', 'message' => 'Unsupported content type'));
 }
+
 
 function log_to_file($base, $message) {
     $dir = $base->kcfg['basedir'];  // Direktori root aplikasi, misalnya /var/www/html/

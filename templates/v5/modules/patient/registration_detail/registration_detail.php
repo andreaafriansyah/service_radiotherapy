@@ -25,7 +25,8 @@
 
     function index(&$base)
     {      
-      //$base->db->debug = 1;
+	    //$base->db->debug = 1;i
+      //if($this->S['userdata']->pid == 1)$base->db->debug = true;
       $tpl = $base->_get_tpl('modules/patient/registration_detail/registration_detail.html');
       $pid = $this->get_var('pid'); 
       $regnum = $this->get_var('regnum'); 

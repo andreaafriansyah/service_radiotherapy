@@ -9,8 +9,8 @@ class Pgmonitorv2 extends Modules
   var $modname = "Master Data";
 	var $errmsg  = "";
   //luki: ini untuk bisa nge kill, harus dibuat dulu superuser nya!!!
-  var $superuser_user = "terakorp";
-  var $superuser_pass = "c!k@rangDB#2024";
+  var $superuser_user = "teramedik";
+  var $superuser_pass = "DBpass%a85c1";
 
   //parameter 'base' is a caller class that extends base class
   function pgmonitorv2(&$base,$submenu="")/*{{{*/

@@ -146,7 +146,8 @@
 						psacid: psacid,            // unik (pakai kode_trans)
 						single_antrian: nomor,     // misal "NR023" / "R015" / "A123"
 						//loket: loket,              // teks loket atau ID
-						act: 1                     // 1 = upcall
+						act: 1,                     // 1 = upcall
+						tipe: $btn.data('tipe') 
 					}
 				});
 
@@ -320,7 +321,7 @@
 
 <template id="tplBtnUpCallFarmasi">
 	<a class="btn btn-default btnUpCallFarmasi btn-icon-32" rel="tooltip" data-placement="bottom"
-		data-original-title="Panggil ke plasma" data-act="1" title="Panggil">
+		data-original-title="Panggil ke plasma" data-act="1" data-tipe="{flag_antrian}" title="Panggil">
 		<i class="fa fa-bullhorn"></i>
 	</a>
 </template>

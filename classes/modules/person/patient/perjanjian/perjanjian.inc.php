@@ -752,7 +752,7 @@ class perjanjian extends Patient
 					$asal_booking = '<span class="w-badge w-badge-success">On Call</span>';
 					$data_asal_booking = 'On Call';
 					$disp_edit = "";
-			}elseif( $rs->fields['asal_booking'] == 'website' ){
+			}elseif( strtolower($rs->fields['asal_booking']) == 'website' ){
 					$asal_booking = '<span class="w-badge w-badge-info">Website</span>';
 					$data_asal_booking = 'Website';
 					$disp_edit = "";

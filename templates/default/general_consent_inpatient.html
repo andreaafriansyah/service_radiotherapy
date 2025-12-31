@@ -135,20 +135,6 @@ var REGPID = '{REGPID}';
 var EsignMoreData = {};
 var EsignSignerVisual = 1;
 
-function safeParseJsonFromDataEsign() {
-    const raw = $('.data-esign').html() || '';
-    // split lalu hapus elemen kosong
-    const parts = raw.split('|').map(s => (s||'').trim()).filter(Boolean);
-    if (!parts.length) return null; // tidak ada data
-    const last = parts[parts.length - 1];
-    try {
-        return JSON.parse(last);
-    } catch (err) {
-        console.error('Esign JSON parse error:', err, 'raw:', last);
-        return null;
-    }
-}
-
 function EsignHandler() {
     let url = new URLSearchParams(window.location.href.split('?')[1]);
     url.set('esign_print', 't');
@@ -159,54 +145,47 @@ function EsignHandler() {
     let tpl  = $($('#tplEsignActions')[0].innerHTML.trim());
 
     Swal.fire({
-        title: 'E-Sign',
-        html: tpl[0].outerHTML,
-        showCloseButton: true,
-        showCancelButton: false,
-        showConfirmButton: false,
-        didOpen: function () {
-            let esignStatus = dataEsign[0];
-            let show = [];
+      title: 'E-Sign',
+      html: tpl[0].outerHTML,
+      showCloseButton: true,
+      showCancelButton: false,
+      showConfirmButton: false,
+      didOpen: function () {
+        let esignStatus = dataEsign[0];
+        let show = [];
 
-            if (esignStatus < 0) {
-                show = ['btnEsignRequest'];
-            } else if (esignStatus < 2) {
-                show = ['btnEsignSign', 'btnEsignCheckStatus', 'btnEsignDel'];
-            } else {
-                show = ['btnEsignDoc', 'btnEsignDel'];
-            }
+        if (esignStatus < 0) {
+          show = ['btnEsignRequest'];
+        } else if (esignStatus < 2) {
+          show = ['btnEsignSign', 'btnEsignCheckStatus'];
+        } else {
+          show = ['btnEsignDoc'];
+        }
 
-           const signerObj = safeParseJsonFromDataEsign();
-
-			$(`.esign-action`).each(function () {
-				if (show.includes($(this).attr('id'))) {
-					$(this)
-						.data('esign', $('.data-esign').html())
-						.data('esign-source', '{VSOURCE_ESIGN}')
-						.data('esign-module', 'general_consent')
-						.data('esign-reff-id', '{VREFF_ID}')
-						.data('esign-regpid', '{REGPID}')
-						.data('esign-pid', '{PID}')
-						.data('signer', signerObj); // bisa null
-
-						const id = $(this).attr('id');
-						const allData = $(this).data();           // semua key/data jQuery
-						console.log('ESIGN ACTION:', id, allData);
-				} else {
-					$(this).hide();
-				}
-			});
-            
-            $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
-            $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
-            $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
-            $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
-            $(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
-        },
-    });
+        $(`.esign-action`).each(function () {
+          if (show.includes($(this).attr('id'))) {
+            $(this)
+              .data('esign', $('.data-esign').html())
+              .data('esign-source', '{VSOURCE_ESIGN}')
+              .data('esign-module', 'kasir')
+              .data('esign-reff-id', '{VREFF_ID}')
+              .data('esign-regpid', '{REGPID}')
+              .data('esign-pid', '{PID}')
+              .data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+          } else {
+            $(this).hide();
+          }
+        });
+        $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+        $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+        $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+        $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+      },
+    })
 
     return;
-}
+  }
+
 </script>
 
 <script type="text/javascript">

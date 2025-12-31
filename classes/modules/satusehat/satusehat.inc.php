@@ -219,6 +219,13 @@ class SatuSehat extends Modules
     ]));
   }
 
+  public function sub_terminologi($base)
+  {
+    $tpl = $base->_get_tpl('satusehat_terminologi.html');
+
+    $this->tpl = &$tpl;
+  }
+
   public function sub_pengiriman_data($base)
   {
     $tpl = $base->_get_tpl('satusehat_pengiriman_data.html');

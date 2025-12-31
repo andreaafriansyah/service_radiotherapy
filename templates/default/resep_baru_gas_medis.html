@@ -386,6 +386,8 @@
             </select>`;
         newCell6.innerHTML += "<input type='hidden' name='harga[]' id='harga[]' value='"+harga+"' />";
 
+	dosis_gas = parseFloat(dosis_gas);
+
     	var newCell7 = row.insertCell(7);
         newCell7.innerHTML = `<select name="dosis_gas[]" id="dosis_gas_${lastRow}" onchange="hitungTotal(this, ${lastRow});">
                 <option value="" ${dosis_gas === "" ? "selected" : ""}></option>
@@ -502,7 +504,8 @@
         var tblBody  = tblList.tBodies[0];
         var nama_brg = document.getElementsByName('nama_brg[]');
         var jumlah   = document.getElementsByName('jumlah[]');
-    	//var hari   = document.getElementsByName('hari[]');
+        var total_volume = document.getElementsByName('total_volume[]');
+	var dosis_gas = document.getElementsByName('dosis_gas[]');					      
 
         if (tblBody.rows.length < 1)
         {
@@ -515,17 +518,25 @@
         {
             if (jumlah[i].value == '')
             {
-                //alert('Jumlah '+nama_brg[i].value+' belum diisi !');
+              
                 talert('Jumlah '+nama_brg[i].value+' belum diisi !');
                 jumlah[i].focus();
                 return false;
             }
 
-    		if (jumlah[i].value == 0)
+	    if(dosis_gas[i].value == '')
             {
-                //alert('Jumlah '+nama_brg[i].value+' tidak boleh nol !');
-                talert('Jumlah '+nama_brg[i].value+' tidak boleh nol !');
-                jumlah[i].focus();
+
+                talert('Waktu Pemakaian '+nama_brg[i].value+' belum diisi !');
+                dosis_gas[i].focus();
+                return false;
+            }
+
+    	    if (total_volume[i].value == 0)
+            {
+                
+                talert('Total Volume '+nama_brg[i].value+' tidak boleh nol !');
+                total_volume[i].focus();
                 return false;
             }
         }

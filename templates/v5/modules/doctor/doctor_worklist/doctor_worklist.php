@@ -360,7 +360,7 @@
     {
 //      if($this->S['userdata']->pid==1)$base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
-      if ($this->S['userdata']->pid == 1) $doctor_id = -54;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -930;
       $now_lama = date('d-m-Y');
       $now = ($this->get_var('tanggal') != '')?date('d-m-Y',strtotime($this->get_var('tanggal'))):date('d-m-Y');
       $kondisi = $now_lama < $now;

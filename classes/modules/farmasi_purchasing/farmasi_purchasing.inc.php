@@ -3631,11 +3631,11 @@ class farmasi_purchasing extends modules
   # PO START
   function sub_list_po($base)/*{{{*/
   {
-    if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //if($this->S['userdata']->pid==1)$base->db->debug=true;
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
-     if($this->S['userdata']->pid==1)$base->db->debug =true;
+    // if($this->S['userdata']->pid==1)$base->db->debug =true;
     if ($this->get_var('xls') == 'yes')
     {
       $tpl->defineDynamicBlock(array('row','search'));
@@ -3826,6 +3826,10 @@ class farmasi_purchasing extends modules
 					   TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date, TO_CHAR(a.request_ddate,'dd-mm-YYYY') AS tgl_kirim, b.banyak ||' '|| b.kode_satuan as qty,
 					   e.otoritas_d AS room, b.subtot as total, d.nama_supp AS pbf, a.keterangan as desc,
 					   a.petugas_peminta as user, a.kode_spbgb AS kode, a.project_code AS kode_rev
+						 , a.approve_name, a.approve_name_t2, a.approve_name_t3
+                                                , a.approve_time, a.approve_time_t2, a.approve_time_t3
+                                                , a.reject_name, a.reject_time
+                                                , a.is_approve, a.reject_at
 						,(SELECT x.kode_spbgk FROM spb_gudang_kecil x,spb_gudang_kecil_d z where x.kode_spbgk=z.kode_spbgk AND z.kode_spbgk_d=b.nomorpr_d) as nomor_pr
 						 ,(SELECT TO_CHAR(x.tgl_spbgk,'dd-mm-YYYY') FROM spb_gudang_kecil x,spb_gudang_kecil_d z where x.kode_spbgk=z.kode_spbgk AND z.kode_spbgk_d=b.nomorpr_d) as tgl_pr
 				FROM spb_gudang_besar a

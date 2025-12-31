@@ -7307,26 +7307,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $nvdiag = str_replace(array('"',"'"), array('',''), $vdiag);
 
           $add_value = $add_field = '';
-          if($tipe == 'lab' )
-          {
-            if ($tgl_sampling !='') {
-              $add_field .= ", tgl_konsul";
-              $add_value .= ", '".$tgl_sampling."'";
-            }
-
-            if ($type_con != '' && $finish_note != '') {
-              $conclucion = [
-                'conclucion' => [
-                  'type' => $type_con,
-                  'text' => $finish_note,
-                ]
-              ];
-
-              $conclucion = json_encode($conclucion);
-              $add_field .= ", other_data";
-              $add_value .= ", '{$conclucion}'";
-            }
-          }
+          
 
           // if($tipe == 'lab' AND $tgl_sampling !='')
           // {

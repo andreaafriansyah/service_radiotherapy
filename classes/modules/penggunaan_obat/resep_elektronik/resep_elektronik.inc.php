@@ -1027,9 +1027,9 @@ class resep_elektronik extends penggunaan_obat
                                 elseif ($type_data=='2'){
                                         if($dept_id == 18){
                                                 $kode_gk = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_igd'");
-                                        }else{
-                                                if ( $ifirm_id == $firm_bpjs )
-                $kode_gk = $gk_bpjs;
+                                        }else{	
+						if ( in_array($ifirm_id, explode(',', $firm_bpjs)) )
+                					$kode_gk = $gk_bpjs;
                                                 else
                                                 $kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
                                         }

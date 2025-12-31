@@ -16200,7 +16200,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
             $hcid = $this->get_var('hcid');
             $wing = $this->get_var('wing');
             $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-            // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+            //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
             if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
@@ -16845,12 +16845,12 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                             $txticd = '';
                             while (!$rs_icd->EOF)
                             {
-															if ($is_excel == 1) {
-																$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'; ';
-															}else{
-																$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'<br>';
-															}
-															$rs_icd->moveNext();
+				if ($is_excel == 1) {
+					$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'; ';
+				}else{
+					$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'<br>';
+				}
+				$rs_icd->moveNext();
                             }
                             
                             #$txtda = $rs->fields['referrer_notes'];

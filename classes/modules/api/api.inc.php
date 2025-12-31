@@ -336,6 +336,54 @@ class api extends Modules
 		die($data);
 	}
 
+	function authorization_mapping($base){
+		if(!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])){
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
+		}
+		else if(!empty($_SERVER['HTTP_AUTHORIZATION'])){
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['HTTP_AUTHORIZATION'], 6)));
+		}
+		else if(function_exists(getallheaders)){
+			$headers = getallheaders();
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
+		}
+		else{
+			$_SERVER['PHP_AUTH_USER'] 	= '';
+			$_SERVER['PHP_AUTH_PW'] 	= '';
+		}
+
+		return array(
+			'user' 	=> $_SERVER['PHP_AUTH_USER'],
+			'pass'	=> $_SERVER['PHP_AUTH_PW']
+		);
+	}
+
+	/**
+	 * function untuk cek authorization api
+	 *
+	 * @param object $base template tera
+	 * @param string $return_type tipe pengembalian yang diinginkan
+	 * @return boolean $no_auth callback data hasil pengecekan authorization
+	 */
+	function check_authorization($base, $return_type) {
+        $auth = $this->authorization_mapping($base);
+
+		$req_secret_user 	= $auth['user'];
+		$req_secret_pass 	= $auth['pass'];
+
+		$req_auth = base64_encode($req_secret_user.':'.$req_secret_pass);
+		$auth = $this->get_auth($base);
+
+		if($req_auth != $auth) {
+			$no_auth = true;
+			$this->act_no_auth($return_type);
+		} else {
+			$no_auth = false;
+		}
+
+		return $no_auth;
+	}
+
 	/**
 	 * function untuk cek authorization api
 	 * 
@@ -343,7 +391,7 @@ class api extends Modules
 	 * @param string $return_type tipe pengembalian yang diinginkan
 	 * @return boolean $no_auth callback data hasil pengecekan authorization
 	 */
-	function check_authorization($base, $return_type) {
+	function check_authorization_hide($base, $return_type) {
 
 		// list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
 		$headers = getallheaders();
@@ -7010,7 +7058,7 @@ WHERE is_doctor is TRUE {$w_id}";
 			// ============================
 			// CEK PID DI TABEL PERSON
 			// ============================
-			$pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' AND date_birth::date = '$tgl_lahir'");
+			$pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' AND date_birth::date = '$tgl_lahir' AND pid > 0 ");
 
 			// ============================
 			// JIKA DATA PERSON DITEMUKAN
@@ -7340,6 +7388,26 @@ WHERE is_doctor is TRUE {$w_id}";
 		$end_date   = $this->get_var('end_date', date('Y-m-d', strtotime('+14 days')));
 
 		$where = "WHERE 1=1 AND a.is_vip IS TRUE";
+
+		$where .= " AND NOT EXISTS (
+                                SELECT 1
+                                FROM doctor_unschedule du
+                                WHERE du.pid = a.pid
+                                AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
+                                AND du.dsid_change IS NOT NULL
+                                AND (
+                                        a.start_hour BETWEEN DATE_PART('hour', du.mulai)::int
+                                        AND DATE_PART('hour', du.akhir)::int
+                                    )
+                        )";
+
+		$where .= "
+                        AND NOT EXISTS (
+                                SELECT 1
+                                FROM perjanjian_tanggal_merah tm
+                                WHERE tm.tanggal = g.tgl
+                        )";
+
 		$addJoin = "";
 		$addSelect = "";
 
@@ -7400,7 +7468,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 		while (!$rs->EOF) {
 			$data[] = [
-				"id"           => $id_random,
+				"id"           =>  $rs->fields['id_jadwal'] . '_' .  $rs->fields['tgl_raw'] . '_' . $rs->fields['id_departemen'],
 				"tanggal"       => $rs->fields['nama_hari'] . ', ' . $rs->fields['tgl'],
 				"weekday"       => $rs->fields['weekday'],
 				"id_jadwal"     => $rs->fields['id_jadwal'],

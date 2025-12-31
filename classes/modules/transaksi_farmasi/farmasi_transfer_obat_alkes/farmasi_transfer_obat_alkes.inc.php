@@ -6211,7 +6211,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   // kalau edit movement report hati2.. baiknya konsultasi dulu
   function sub_movement_report_list ($base) /*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+   // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     $xls      = $this->get_var('xls');
     
         $tgl1   = trim($this->get_var('tgl1',date('d-m-Y')));
@@ -6351,7 +6351,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.create_id END) AS user
         FROM gl_trans a
            JOIN gl_transdetail b ON a.gltid = b.gltid
-           JOIN mst_otoritas_d f ON b.kode_gk = f.kode_otoritas_d
+           LEFT JOIN mst_otoritas_d f ON b.kode_gk = f.kode_otoritas_d
            LEFT JOIN mst_otoritas_d g ON b.reff_kode_gk = g.kode_otoritas_d AND b.gttid IN (52,59)
            LEFT JOIN mst_supplier h ON b.gttid = 5 AND b.coid = h.coid
            JOIN barang_satuan e ON b.kode_brg = e.kode_brg AND b.kode_satuan = e.kode_satuan

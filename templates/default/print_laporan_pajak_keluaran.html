@@ -55,101 +55,107 @@
                          <table width="100%" class="bordered">
                               <thead>
                                    <tr>
-                                        <th>No</th>
-                                        <th align="center">
-                                             No Registrasi
-                                        </th>
-                                        <th align="center">
-                                             No Registrasi Induk
-                                        </th>
-                                        <th align="center">
-                                             Tipe Registrasi
-                                        </th>
-                                        <th align="center">
-                                             Kode Obat
-                                        </th>
-                                        <th align="center">
-                                             Nama Obat
-                                        </th>
-                                        <th align="center">
-                                             Pendapatan
-                                        </th>
-                                        <th align="center">
-                                             COA Pendapatan
-                                        </th>
-                                        <th align="center">
-                                             COA Diskon / Selisih
-                                        </th>
-                                        <th align="center">
-                                             Diskon / Selisih
-                                        </th>
-                                        <th align="center">
-                                             Total
-                                        </th>
-                                        <th align="center">
-                                             COA PPN
-                                        </th>
-                                        <th align="center">
-                                             PPN
-                                        </th>
+                                           <tr>
+                                                <th>No</th>
+                                                <th align="center">
+                                                     No Registrasi
+                                                </th>
+                                                <th align="center">
+                                                     No Registrasi Induk
+                                                </th>
+                                                <th align="center">
+                                                     Tipe Registrasi
+                                                </th>
+                                                <th align="center">
+                                                     Kode Obat
+                                                </th>
+                                                <th align="center">
+                                                     Nama Obat
+                                                </th>
+                                                <th align="center">
+                                                     Pendapatan
+                                                </th>
+                                                <th align="center">
+                                                     COA Pendapatan
+                                                </th>
+                                                <th align="center">
+                                                     Diskon / Selisih
+                                                </th>
+                                                <th align="center">
+                                                     COA Diskon / Selisih
+                                                </th>
+                                                <th align="center">
+                                                     COA PPN
+                                                </th>
+                                                <th align="center">
+                                                     PPN
+                                                </th>
+                                                <th align="center">
+                                                     Total
+                                                </th>
+                                           </tr>  
                                    </tr>
                               </thead>
                               <tbody>
                                    <!-- BEGIN DYNAMIC BLOCK: row -->
                                    <tr>
-                                        <td width="1">
-                                             {VNO}
-                                        </td>
-                                        <td width="10%" align="center">
-                                             {VNOREG_NYA}
-                                        </td>
-                                        <td width="10%" align="center">
-                                             {VNOREG_INDUK}
-                                        </td>
-                                        <td width="7%" align="center">
-                                             {VTIPEREG_NYA}
-                                        </td>
-                                        <td width="7%" align="center">
-                                             {VKODE_BRG}
-                                        </td>
-                                        <td width="7%" align="center">
-                                             {VNAMA_BRG}
-                                        </td>
-                                        <td align="right">
-                                             {VPENDAPATAN_NYA}
-                                        </td>
-                                        <td align="right">
-                                             {VCOA_PDP}
-                                        </td>
-                                        <td align="right">
-                                             {VCOA_SELISIH}
-                                        </td>
-                                        <td align="right">
-                                             {VDISKON_NYA}
-                                        </td>
-                                        <td align="right">
-                                             {VTOTAL_NYA}
-                                        </td>
-                                        <td align="right">
-                                             {VCOA_PPN}
-                                        </td>
-                                        <td align="right">
-                                             {VPPN_NYA}
-                                        </td>
-                                   </tr>
+                                                <td width="1">
+                                                     {VNO}
+                                                </td>
+                                                <td width="10%" align="center">
+                                                     {VNOREG_NYA}
+                                                </td>
+                                                <td width="10%" align="center">
+                                                     {VNOREG_INDUK}
+                                                </td>
+                                                <td width="7%" align="center">
+                                                     {VTIPEREG_NYA}
+                                                </td>
+                                                <td width="7%" align="center">
+                                                     {VKODE_BRG}
+                                                </td>
+                                                <td width="7%" align="center">
+                                                     {VNAMA_BRG}
+                                                </td>
+                                                <td align="right">
+                                                     {VPENDAPATAN_NYA}
+                                                </td>
+                                                <td align="right">
+                                                     {VCOA_PDP}
+                                                </td>
+                                                <td align="right">
+                                                     {VDISKON_NYA}
+                                                </td>
+                                                <td align="right">
+                                                     {VCOA_SELISIH}
+                                                </td>
+                                                <td align="right">
+                                                     {VCOA_PPN}
+                                                </td>
+                                                <td align="right">
+                                                     {VPPN_NYA}
+                                                </td>
+                                                <td align="right">
+                                                     {VTOTAL_NYA}
+                                                </td>
+                                    </tr>  
                                    <!-- END DYNAMIC BLOCK: row -->
                               </tbody>
                               <tfoot>
-                                   <tr>
-                                        <td colspan="6" align="right"><b>Total</b></td>
-                                        <td align="right"><b>{VTOT_PENDAPATAN}</b></td>
-                                        <td>&nbsp;</td>
+                                           <tr>
+                                                <td colspan="3" align="right"><b>Total</b></td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td align="right"><b>{VTOT_PENDAPATAN}</b></td>
                                         <td>&nbsp;</td>
                                         <td align="right"><b>{VTOT_SELISIH}</b></td>
-                                        <td align="right"><b>{VTOT_TOTAL}</b></td>
+                                        <td>&nbsp;</td>
                                         <td>&nbsp;</td>
                                         <td align="right"><b>{VTOT_PPN}</b></td>
+                                        <td align="right"><b>{VTOT_TOTAL}</b></td>
                                    </tr>
+  
                               </tfoot>
                          </table>
                     </td>

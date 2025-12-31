@@ -94,7 +94,6 @@ class pengiriman_data extends Modules
      */
     public function sub_index($base, $returnData = false)
     {
-        $base->db->debug = true;
         $base->dbsetMode(ADODB_FETCH_ASSOC);
 
         // Pagination parameters
@@ -270,7 +269,7 @@ SQL;
                     LEFT JOIN person pat ON pat.pid = reg.pid
                     LEFT JOIN person doc ON doc.pid = reg.doctor_id
                     LEFT JOIN department dep ON dep.did = reg.current_dept_nr
-                    LEFT JOIN logsatusehat log ON log.regpid = reg.regpid::text
+                    LEFT JOIN logsatusehat log ON log.regpid = reg.regpid
                     $sql_where
                     ORDER BY 
                         reg.regpid DESC

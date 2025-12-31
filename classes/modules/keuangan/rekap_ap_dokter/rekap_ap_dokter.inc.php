@@ -310,7 +310,8 @@ class rekap_ap_dokter extends keuangan
   }/*}}}*/
 
   function sub_laporan_jasa_dokter($base)/*{{{*/
-  {	
+  {
+  	//if($this->S['userdata']->pid == 1) $base->db->debug = true;		
 	$dp = new dateparse;
 	
 	$act = $this->get_var('act');
@@ -420,9 +421,9 @@ class rekap_ap_dokter extends keuangan
 		$sql_where .= " AND d.ifirm_id = $ifirm_id";
 	}
 
-	if($status_verif == 1){
+	if($status == 'NI' && $status_verif == 1){
 		$sql_where .= " AND a.is_verif is not true";
-	}else if($status_verif == 2){
+	}else if($status == 'NI' && $status_verif == 2){
 		$sql_where .= " AND a.is_verif is true";
 	}
 

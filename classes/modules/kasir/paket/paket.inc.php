@@ -1590,7 +1590,7 @@ class paket extends kasir
 				{
 					$tgl_order[$row]	= $tgl_order[$row].' '.$jam_order[$row].':00';
 			
-					$hcid			= $base->dbgetone("SELECT hcid FROM paket_pasien WHERE ppid = ".$ppid[$row]);
+					$hcid			= $base->dbgetone("SELECT COALESCE(hcid, 0) FROM paket_pasien WHERE ppid = ".$ppid[$row]);
 					$periode_date	= $this->_get_tanggal_periode_tarif($base,$regpid,$tgl_order[$row]);			
 					//echo $periode_date.'<br>';
 					$sqd = "select COALESCE(ttid,1) from person where pid=".$doctor_id[$row];

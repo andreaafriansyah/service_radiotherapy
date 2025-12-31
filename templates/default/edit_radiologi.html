@@ -368,7 +368,7 @@
 <script type="text/javascript">
   <!-- BEGIN DYNAMIC BLOCK: alat_list -->
   addItem('{VMAPID}', '{VKODE_ALAT}', '{VNAMA_ALAT}', '{VNOMOR_ALAT}');
-< !--END DYNAMIC BLOCK: alat_list-- >
+  <!-- END DYNAMIC BLOCK: alat_list -->
 
     $(document).ready(function () {
       $("#cari_alat").autocomplete("?mod=masterdata_ruprak_nh&cmd=searchAlat&type_alat=1",
@@ -392,8 +392,7 @@
 
       for (var i = 0; i < mapidList.length; i++) {
         if (mapid == mapidList[i].value) {
-          alert('Alat ' + data[0] + ' telah berada
-    dilist!'); return false; } } addItem(data[1], data[2], data[0], data[3]); } }); function showAlat () { var
+          alert('Alat ' + data[0] + ' telah berada dilist!'); return false; } } addItem(data[1], data[2], data[0], data[3]); } }); function showAlat () { var
     nilai = $('input:radio[name=is_use_equip]:checked').val(); if (nilai == 't') {
             $('#tr_tbl_alat').show();
             $('#td_alat1').show(); $('#td_alat2').show();

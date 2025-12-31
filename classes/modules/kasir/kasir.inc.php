@@ -213,7 +213,16 @@ class kasir extends modules
      */
     function sub_menu_kasir($base)
     {
-        $tpl = $base->_get_tpl("top_menu.html");
+	$this->_check_use_db_mirror($base);
+        if($this->use_db_mirror == 't') {
+             $db = $base->db; // simpan state $base->db ke variabel sementara
+             $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+             $base->dbQuery("set statement_timeout=0"); // no timeout
+             $base->dbQuery("set work_mem to '1GB'"); // set work memory
+        }
+    
+	$tpl = $base->_get_tpl("top_menu.html");
         $tpl->defineDynamicBlock('lst');
 		//CEK PAKET KIOSK ATAU TIDAK
         $cek_kios = $base->dbGetOne("SELECT is_show FROM appmenu_paket WHERE apmid = 902");
@@ -2776,7 +2785,7 @@ if ($this->S['userdata']->pid == 1) {
 
 	function sub_backdate_registrasi ($base)/*{{{*/
    {
-	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
      $tpl = $base->_get_tpl('one_var.html');
      $noreg = $this->get_var('noreg');
      $tgl1 = $this->get_var('tgl1');
@@ -9587,7 +9596,7 @@ if ($this->S['userdata']->pid == 1) {
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
 	{
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$prin   	 = $this->get_var('prin','no');
@@ -16438,7 +16447,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_kasir_view_depo ($base) /*{{{*/
 	{
-         if ( $this->S['userdata']->pid==1 )$base->db->debug = true;
+         //if ( $this->S['userdata']->pid==1 )$base->db->debug = true;
         $tpl = $base->_get_tpl('list_dp_pasien.html');
 
         $d = New DateParse;
@@ -18766,7 +18775,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	function sub_cancel_bill_note($base) /*{{{*/
 	{
 	
-		 if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+		// if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('cancel_bill_note.html');
 		$regpid = $this->get_var('regpid');
 		$bpid = $this->get_var('bpid');
@@ -19623,7 +19632,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $doctor_id = $this->get_var('doctor_id');
 		$pid = $this->get_var('pid');
 		$noreg = $this->get_var('noreg');
-    #if($this->S['userdata']->pid == 1)$base->db->debug = true;
+   // if($this->S['userdata']->pid == 1)$base->db->debug = true;
 
 		$ftid = @intval($this->get_var('ftid'));
     
@@ -22913,6 +22922,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         } elseif ($is_print == 'yes')
             $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap_prn.html');
 
+	// add by man
+	$header_print = $this->temp_kop_surat($base);
+	$header_excel = $this->temp_kop_excel($base);
+	$tpl->assign(array(
+  	  'header_print' => ($is_print == 'yes') ?  $header_print : '',
+  	  'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+	));
+
+	// end by man
         $dp = New DateParse;
         $tpl->defineDynamicBlock('row');
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -23272,6 +23290,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         } elseif ($is_print == 'yes')
             $tpl = $base->_get_tpl('laporan_penerimaan_kas_prn.html');
 
+        // add by man
+        $header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+          'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+        ));
+
+        // end by man
         $dp = New DateParse;
         $tpl1 = $tpl->defineDynamicBlock('row');
 				$tpl2 = $tpl1->defineDynamicBlock('row_d');

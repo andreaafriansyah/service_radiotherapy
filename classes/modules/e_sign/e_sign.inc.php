@@ -1887,6 +1887,7 @@
 		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = @intval($this->get_var('pid', '', 'int'));
 		$person_type = $this->get_var('person_type', '', 'txt');
+		$current_user_pid = $this->S['userdata']->pid;
 
         //echo "person type". $person_type;
 
@@ -1911,6 +1912,11 @@
 			$addSQLRelations = ($person_type == 'patient') ? "" : " AND 1=2";
 			$paramSQL[] = $person_type;
 		}
+
+		// Urutkan dengan user login di urutan pertama
+		$orderSQL = "ORDER BY
+			CASE WHEN pid = {$current_user_pid} THEN 0 ELSE 1 END,
+			nama ASC";
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$rs = $base->db->Execute("SELECT pid, name_real AS nama, esign_name, {$case_person_type} AS person_type FROM person WHERE esign_certified IS TRUE {$addSQL}
@@ -2609,7 +2615,11 @@
 			die('Error: empty source!');
 		}
 
-		$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+		if($source == 'purchasing') {
+			$noreg = 0;
+		} else {
+			$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+		}
 
 		$dir = $base->kcfg['basedir'];
 		$filename = "esign/unsigned/".$source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
@@ -2638,7 +2648,7 @@
 				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid =" .$reff_id);
 
 				if($is_pa == 't'){
-					$complete_url = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_nh&locid=".$reff_id;
+					$complete_url = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_nh&is_hide=t&locid=".$reff_id;
 
 					$data_pdf = array(
                 	                        'filename'  => $dir.$filename,
@@ -2712,7 +2722,7 @@
 				} else if ($source == 'general_consent_patient') {
 				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
                 } else if ($source == 'purchasing') {
-                    $complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev&cmd=print_po&from=esign&po_id='.$reff_id;
+                    $complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev_noauth&cmd=print_po&from=esign&po_id='.$reff_id;
                 }
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
@@ -2723,7 +2733,6 @@
 					'url'  => $complete_url,
 				);
 
-
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
 				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
@@ -2731,6 +2740,7 @@
 			/*	if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
 					copy($dir.$filename, $dir.$penunjang_filename);
 				}*/	
+
 
 				$ok = $res['response']['status'] == 'success';
 			}
@@ -2759,7 +2769,7 @@
 			die('Error: empty source!');
 		}
 
-		 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$base->db->beginTrans();
 
 		$dir = "esign/unsigned/";

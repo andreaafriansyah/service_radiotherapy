@@ -141,17 +141,20 @@ class jadwal_dokter extends patient
 		$site_initial = $this->get_var('site_initial',null,'txt');
 		$site_sid = $this->get_var('site_sid',null,'int');
 		$site_bid = $this->get_var('site_bid',null,'int');
+		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
 
-		$is_get_from_console = true;
-		if($site_initial == '' || $initial_site == $site_initial){
-			$is_get_from_console = false;
-		}
-
-		if($is_get_from_console == true){
-			LoadClass('modules.konsolidasi');
-            $console = new konsolidasi($base);
-            $console->Q['sid'] = $site_sid;
-            $console->Q['bid'] = $site_bid;
+		if($use_konsol == 't'){
+			$is_get_from_console = true;
+			if($site_initial == '' || $initial_site == $site_initial){
+				$is_get_from_console = false;
+			}
+	
+			if($is_get_from_console == true){
+				LoadClass('modules.konsolidasi');
+				$console = new konsolidasi($base);
+				$console->Q['sid'] = $site_sid;
+				$console->Q['bid'] = $site_bid;
+			}
 		}
 				
 		// INITIAL date n time

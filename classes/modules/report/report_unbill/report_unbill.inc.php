@@ -675,7 +675,7 @@ class report_unbill extends report
 
 	function sub_report_unbill($base)/*{{{*/
 	{
-		// if($this->S['userdata']->pid=='1')$base->db->debug = true;
+		//if($this->S['userdata']->pid=='1')$base->db->debug = true;
 
 		$dp = new dateparse;
 
@@ -683,6 +683,7 @@ class report_unbill extends report
 		$is_excel 		= $this->get_var('is_excel');
 		$from 			= $this->get_var('from');
 		$is_discharged 	= $this->get_var('is_discharge');
+		$no_reg = $this->get_var('no_reg');
 
 		if ($is_excel == 1)
 		{
@@ -738,7 +739,8 @@ class report_unbill extends report
 		 	'ASCCHK'		=> ($orderx=='ASC') ? 'selected' : '',
 		 	'DESCCHK'		=> ($orderx=='DESC') ? 'selected' : '',
 		 	'CARINAMA'		=> $this->get_var('namerm'),
-		 	'VKELAS'		=> $kelas->getMenu2('kelas',$this->get_var('kelas'),true,0,true,'class="textbox" id="kelas"'),
+			'VNO_REG'		=> $no_reg,
+			'VKELAS'		=> $kelas->getMenu2('kelas',$this->get_var('kelas'),true,0,true,'class="textbox" id="kelas"'),
 			'COMBORUANGAN'	=> $ruangan->getMenu2('ruangan',$this->get_var('ruangan'),true,0,true,'class="textbox" id="ruangan"'),
 			'CMBFIRM'		=> $rsf->getMenu2('firm', $firm, true, false, 0, 'class="textbox" id="firm"'),
 			'VDEPT'		=> $vdept,

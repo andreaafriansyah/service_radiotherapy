@@ -21,6 +21,18 @@
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
 <script type="text/javascript">
+
+function uniqueSignerById(signers) {
+    const map = {};
+    signers.forEach(s => {
+        if (!map[s.signer_id]) {
+            map[s.signer_id] = s;
+        }
+    });
+    return Object.values(map);
+}
+
+
 	$(document).ready(function ()
 	  {
 
@@ -94,11 +106,19 @@
         thisDiv.siblings('.dropdown').find(`.esign-action`).each(function () {
           if (show.includes($(this).attr('id'))) {
             $(this).data('esign', thisDiv.html());
-            $(this).data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
-			console.log("Raw:", dataEsign[dataEsign.length - 1]);
+            //$(this).data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+		//	console.log("Raw:", dataEsign[dataEsign.length - 1]);
 
+			  let rawSigner = JSON.parse(dataEsign[dataEsign.length - 1]);
+
+			  let uniqSigner = uniqueSignerById(rawSigner);
+
+			  $(this).data('signer', uniqSigner);
+
+			  console.log('Raw:', rawSigner);
+			  console.log('Unique:', uniqSigner);
             $(this).data('esign-source', 'purchasing');
-            $(this).data('esign-module', 'radiologi');
+            $(this).data('esign-module', 'purchasing');
           } else {
             $(this).parent().hide();
           }
@@ -365,6 +385,7 @@
 			<th> User</th>
 			<th> Approval Status</th>
 			<th {WH}> FUNGSI </th>
+			<th>E-Sign Status</th>
 			<th>Esign</th>
 		</tr>
 		</thead>
@@ -396,6 +417,7 @@
 				{status}
 				{B_COMENT2}{print}{E_COMENT2}{BRIDGING}
 			</td>
+			<td align="center">{VSTATUS_ESIGN}</td>
 			 <td align="center">
 				<div hidden class="data-esign">{VDATA_ESIGN}</div>
 				<label class="dropdown">
@@ -425,7 +447,7 @@
 
 		</tbody>
 		<tfoot>
-			<tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
+			<tr><td colspan="12" class="paging">{PREVNEXT}</td></tr>
 		</tfoot>
 	</table>
 

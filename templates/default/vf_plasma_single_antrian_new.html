@@ -45,7 +45,13 @@
 
 		// event dari server: "socket.{SOCKET_GROUP}"
 		socket.on('socket.' + SOCKET_GROUP, function (data) {
+			const MY_TIPE = '{VTIPE}';
 			// data: { single_antrian, psacid, loket, act }
+
+			/*	if (data.tipe && data.tipe.toString() !== MY_TIPE.toString()) {
+						console.log("DIBUANG, BUKAN UNTUK LAYAR INI:", data);
+						return;
+					}*/
 
 			// tampilkan di area current (opsional: sesuaikan id DOM Anda)
 			$('#td_VCNR').html(data.single_antrian); // atau pilih elemen yang sesuai

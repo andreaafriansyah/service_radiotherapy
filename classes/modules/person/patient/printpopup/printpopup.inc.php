@@ -3408,7 +3408,7 @@ exit;
 			$pdf->Cell($print_width, 0, $rs->fields['single_antrian'], '', 1, 'C');
 
 			$pdf->ln($space);
-			$qr_size = 32;
+			$qr_size = 15;
 			$pdf->Image(
 				"{$base->kcfg['url']}/qrcode.php?data={$rs->fields['single_antrian']}",
 				$pdf->GetX() + (($print_width - $qr_size) / 2),
