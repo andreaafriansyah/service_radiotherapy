@@ -875,9 +875,11 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
-							FROM gl_ar_ap_jo
-							group by bpid
+							SELECT SUM(dp_reversed +diskon_amount) as ar, xa.bpid
+						        FROM gl_ar_ap_jo xa
+						        join gl_transdetail xb ON xa.gajid = xb.reff_id
+						        join gl_trans xc ON xb.gltid = xc.gltid  AND xc.gttid = 21 AND xc.is_posted IS TRUE
+						        group by xa.bpid	
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
 						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
@@ -893,8 +895,7 @@ var $errormsg = "";
                       WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
-		  END) >= 100"; 
-	$addnewwhere = " AND ((apr.is_posted::int = 1 AND apr.alstatus = 1) OR (apr.is_posted::int = 1 AND apr.alstatus IS NULL) OR (apr.is_posted IS NULL AND apr.alstatus IS NULL))";
+		  END) >= 100"; 	
     }
     elseif ($paypas == 'belum_lunas')
     {
@@ -914,9 +915,11 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
-							FROM gl_ar_ap_jo
-							group by bpid
+							SELECT SUM(dp_reversed +diskon_amount) as ar, xa.bpid
+                                                        FROM gl_ar_ap_jo xa
+                                                        join gl_transdetail xb ON xa.gajid = xb.reff_id
+                                                        join gl_trans xc ON xb.gltid = xc.gltid  AND xc.gttid = 21 AND xc.is_posted IS TRUE
+                                                        group by xa.bpid	
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
 						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
@@ -933,10 +936,6 @@ var $errormsg = "";
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
 		  END) < 100"; 
-	$addnewwhere = " AND (
-    (apr.is_posted IS NULL OR apr.is_posted = FALSE)
-    AND (apr.alstatus IS NULL OR apr.alstatus = 0)   -- hanya ubah kalau boolean
-)";
     }
 
     if ($paystat == 'paid')
@@ -1075,7 +1074,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               AND DATE(h.bill_date) BETWEEN '$start' AND '$end'
               AND COALESCE(a.doctor_id, c.doctor_id) = $doctor_id
 	      $addsql
-	      $addnewwhere
+	      
             GROUP BY 
 	      a.regpid,
 	      h.is_final,
@@ -6179,7 +6178,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 	function sub_popup_edit_doctor($base)/*{{{*/
     {
 
-			  if($this->S['userdata']->pid==1)$base->db->debug=true;
+	//if($this->S['userdata']->pid==1)$base->db->debug=true;
 				$from = $this->get_var('from');
 				if($from == 'verif'){
         	$tpl = $base->_get_tpl('popup_edit_doctor_verif.html');
