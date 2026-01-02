@@ -41229,7 +41229,7 @@ $tpl->assign(array(
 		$rsa = $base->dbQuery("SELECT * FROM patient_alergi WHERE pid = $pid AND data <> 'Other : Tidak Ada Alergi' ORDER BY entry_time DESC");
 
 		if ($rsa->EOF) {
-			$tpl->Assign(array('row' => '<tr><td colspan="2" align="center">Tidak Ada Data</td></tr>'));
+			$tpl->Assign(array('row' => '<tr><td colspan="2" align="center">Tidak Ada Alergi</td></tr>'));
 		}
 
 		$no = 1;
@@ -43036,7 +43036,7 @@ $tpl->assign(array(
 
 		function sub_general_consent($base)
 		{
-			//$base->db->debug = true;
+			//if($this->S['userdata']->pid==1)$base->db->debug = true;
 			$is_print = $this->get_var('is_print');
 			$is_excel = $this->get_var('is_excel');
 			$regpid = $this->get_var('regpid', 0, 'int');
@@ -43122,7 +43122,7 @@ $tpl->assign(array(
 				'unable_to_change_registration_type_state' => $data->unable_to_change_registration_type == 't' ? 'checked' : '',
 				'charge_for_second_insurance_state' => $data->charge_for_second_insurance == 't' ? 'checked' : '',
 				'apology_for_inconvinience_during_treatment_period_state' => $data->apology_for_inconvinience_during_treatment_period == 't' ? 'checked' : '',
-				'petugas' => ($data->petugas) ? $data->petugas : $base->dbGetone("SELECT name_real FROM person WHERE pid=".$this->S['userdata']->pid),
+				//'petugas' => ($data->petugas) ? $data->petugas : $base->dbGetone("SELECT name_real FROM person WHERE pid=".$this->S['userdata']->pid),
 				'keluarga' => $data->keluarga,
 				'VTGL' => ($rs->fields['create_time'] == '') ? date('d M Y') : date('d M Y', strtotime($rs->fields['create_time'])),
 				'VPKL' => ($rs->fields['create_time'] == '') ? date('H:i') : date('H:i', strtotime($rs->fields['create_time'])),
@@ -43153,6 +43153,7 @@ $tpl->assign(array(
 
 		function get_general_consent_template($base)
 		{
+//			//if($this->S['userdata']->pid==1)$base->db->debug=true;
 			$pid = $this->get_var('pid');
 			$regpid = $this->get_var('regpid');
 			$is_reg = $this->get_var('is_reg');
@@ -43171,9 +43172,11 @@ $tpl->assign(array(
 					$tpl = $base->_get_tpl('general_consent_inpatient.html');
 				} elseif ($gc_status === 'new') {
 					$tpl = $base->_get_tpl('general_consent_newpatient.html');
+				} elseif ($gc_status === 'rajal' && $gc->fields['create_id'] == -966) {
+					$tpl = $base->_get_tpl('general_consent_apm.html');
 				} elseif ($gc_status === 'rajal') {
-					$tpl = $base->_get_tpl('general_consent_registration.html');
-				} else {
+					$tpl = $base->_get_tpl('general_consent_newpatient.html');
+				}else {
 					$tpl = null;
 				}
 			} else {
@@ -43217,8 +43220,10 @@ $tpl->assign(array(
 				'VALUE_GC_RANAP4' => '<input type="text" style="width: 100% ; float: left;" id="tanggal2" name="tanggal2" readonly value="'.$tanggal2.'">',
 				'VALUE_GC_RANAP5' => '<input type="text" name="pukul" value="'.$pukul.'" style="width: 50px" placeholder="00:00">',
 				'VALUE_GC_RANAP6' => '<input type="text" name="pukul2" value="'.$pukul2.'" style="width: 50px" placeholder="00:00">',
-				'VALUE_GC_RANAP7' => '<input type="text" style="width: 20%" name="ktamu" value="'.$ktamu.'">',
-				'VALUE_GC_RANAP8' => '<input type="text" style="width: 20%" name="diag" value="'.$diag.'">',
+				'VALUE_GC_RANAP7' => '<label><input type="radio" name="ktamu" value="Y" '.($ktamu == "Y" ? "checked" : "").'> Mengizinkan</label>
+									 <label style="margin-left:20px;"><input type="radio" name="ktamu" value="N" '.($ktamu == "N" ? "checked" : "").'> Tidak Mengizinkan</label>',
+				'VALUE_GC_RANAP8' => '<label><input type="radio" name="diag" value="Y" '.($diag == "Y" ? "checked" : "").'> Mengizinkan</label>
+									<label style="margin-left:20px;"><input type="radio" name="diag" value="N" '.($diag == "N" ? "checked" : "").'> Tidak Mengizinkan</label>',
 				'VALUE_GC_RANAP9' => '<input type="text" style="width: 20%" name="lain" value="'.$lain.'">',
 				'VALUE_GC_TTD1' => '<input myid="check_cara" type="hidden" name="paraf_1" id="paraf_1" value="'.$paraf_1.'" data-name="paraf" data-id="1">',
 				'VALUE_GC_TTD2' => '<input myid="check_cara" type="hidden" name="paraf_2" id="paraf_2" value="'.$paraf_2.'" data-name="paraf_nurse" data-id="2">',
@@ -43235,8 +43240,10 @@ $tpl->assign(array(
 				'VALUE_GC_RANAP4' => '<input type="text" style="width: 100% ; float: left;" id="tanggal2" name="tanggal2" readonly>',
 				'VALUE_GC_RANAP5' => '<input type="text" name="pukul" style="width: 50px" placeholder="00:00">',
 				'VALUE_GC_RANAP6' => '<input type="text" name="pukul2" style="width: 50px" placeholder="00:00">',
-				'VALUE_GC_RANAP7' => '<input type="text" style="width: 20%" name="ktamu">',
-				'VALUE_GC_RANAP8' => '<input type="text" style="width: 20%" name="diag">',
+				'VALUE_GC_RANAP7' => '<label><input type="radio" name="ktamu" value="Y"> Mengizinkan</label>
+									 <label style="margin-left:20px;"><input type="radio" name="ktamu" value="N"> Tidak Mengizinkan</label>',
+				'VALUE_GC_RANAP8' => '<label><input type="radio" name="diag" value="Y"> Mengizinkan</label>
+									<label style="margin-left:20px;"><input type="radio" name="diag" value="N"> Tidak Mengizinkan</label>',
 				'VALUE_GC_RANAP9' => '<input type="text" style="width: 20%" name="lain">',
 				'VALUE_GC_TTD1' => '<input myid="check_cara" type="hidden" name="paraf_1" id="paraf_1" data-name="paraf" data-id="1">',
 				'VALUE_GC_TTD2' => '<input myid="check_cara" type="hidden" name="paraf_2" id="paraf_2" data-name="paraf_nurse" data-id="2">',
@@ -43244,6 +43251,59 @@ $tpl->assign(array(
 				'VALUE_GC_NAMATTD2' => '<input type="text" class="txt-sajo" name="ttd_pas_name" style="width: 70%; text-align: center;">',
 			));
 			}
+
+			// B: E-Sign untuk General Consent
+			$addSQL = " AND a.pid = {$pid}";
+			if($mode === 'view') {
+				$addSQL .= " AND g.gcid = {$iddoc}";
+			}
+			$source_esign = "general_consent_patient";
+
+			$sql = "SELECT a.pid
+					, json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+					, (CASE
+					WHEN bool_and(ay.signer_status = 1) THEN 2
+					WHEN bool_or(ay.signer_status = 1) THEN 1
+					WHEN ax.edid IS NOT NULL THEN 0
+					ELSE -1
+					END) AS esign_status
+					, g.gcid
+					FROM regpatient a
+					LEFT JOIN general_consent g ON a.pid = g.pid
+					 LEFT JOIN esign_document ax ON a.pid = ax.regpid AND g.gcid = ax.reff_id AND ax.source = '{$source_esign}'
+				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				LEFT JOIN person az ON ay.pid = az.pid
+				WHERE 1=1 {$addSQL}
+				GROUP BY a.pid, ax.edid, g.gcid";
+			$rs = $base->dbQuery($sql);
+			loadClass('modules.e_sign');
+			$e_s = new e_sign($base, '_dummy');
+			$esign_print = $this->get_var('esign_print', 'f', 'txt');
+			$tpl->assign(array(
+			'VUSERID_ESIGN' => $this->S['userdata']->pid,
+			'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+			'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
+			'VREFF_ID' => $iddoc ? $iddoc : $rs->fields['gcid'],
+			'VSOURCE_ESIGN' => $source_esign,
+			'RANDOM_ID' => uniqid('',true),
+			'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
+			'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+			'DISP_ESIGN' => $mode == 'view' ? '' : 'none',
+			'VUSERID_ESIGN_ADMIN' => $this->S['userdata']->pid == 1 ? '' : 'none',
+			));
+
+			$signature = $this->get_var('signature', array(), 'txt');
+			if (!empty($signature)) {
+			$signature_pid = implode(',', array_column($signature, 'signer_id'));
+			$rs_signer = $base->dbQuery("SELECT pid, name_real FROM person WHERE pid IN ($signature_pid)");
+			$arr_signer = $rs_signer->GetAssoc();
+			foreach ($signature as $k => $v) {
+				$tpl->assign(array(
+				'VSIGNATURE_'.$k.'_NAME_REAL' => $arr_signer[$v['signer_id']],
+				));
+			}
+			}
+			// E: E-Sign
 
 			$tpl->defineDynamicBlock(array('row'));
 

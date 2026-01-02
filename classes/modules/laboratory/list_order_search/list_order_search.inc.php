@@ -287,7 +287,7 @@ function  sub_laboratorium_list_order_search_result_yahya($base)/*{{{*/
 /** Search  Result Laboratorium order list **/
 function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 {
-// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+ //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$tpl = $base->_get_tpl('laboratory_list_order_search_result.html');
 	$d = new DateParse ;
@@ -414,7 +414,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
                                 b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
                                 get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
                                 ,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien
-        , b.tester_id
+        , b.tester_id, b.is_pa
         , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
         , (CASE
           WHEN bool_and(ay.signer_status = 1) THEN 2
@@ -486,7 +486,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
        WHEN xx.total_terisi < xx.total_dipesan THEN 1
        WHEN xx.total_terisi = xx.total_dipesan THEN 2
        ELSE -1
-     END) AS status_progress
+     END) AS status_progress,
+	 h.authorize_dt
 			FROM laboratory_order_chem b
 			LEFT JOIN (SELECT a.locid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
 				FROM laboratory_order_chem_detail a
@@ -512,7 +513,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
                                  AND bcd.result_value IS NOT NULL 
                                  AND bcd.result_value <> '' 
                             THEN bcd.order_testid_lis 
-                          END) AS total_terisi
+                          END) AS total_terisi,
+						  MAX(bcd.authorize_dt) AS authorize_dt 
     FROM laboratory_order_chem_detail ocd
     JOIN laboratory_param lp ON lp.lpid = ocd.lpid
     LEFT JOIN laboratory_bridging_order_chem_detail bcd 
@@ -521,7 +523,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
     GROUP BY ocd.locid
 ) xx ON b.locid = xx.locid
 			WHERE 1=1 AND b.is_finished = 't' {$addSQL}
-			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, xx.total_dipesan, xx.total_terisi
+			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, xx.total_dipesan, xx.total_terisi,h.authorize_dt
 			{$addORDER}";
 
 	if($pid == '0') $pid = '';
@@ -683,7 +685,22 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 
                 if(in_array($this->S['userdata']->pid, $pidEsign)){
                         $dispEsign = '';
-                }	
+		}
+
+		if ($rs->fields['is_pa'] == 't') {
+		   $dispEsign2 = '';
+		} else if ($rs->fields['status_progress'] != 2 && $rs->fields['is_pa'] == 'f') {
+		   $dispEsign2 = 'none;';
+		} else if ($rs->fields['is_pa'] == 'f' && $rs->fields['status_progress'] == 2) {
+		   $dispEsign2 = '';
+		}
+
+		/*if ($this->S['userdata']->pid==1) {
+			myprint_r($rs->fields['is_pa']);
+			myprint_r($rs->fields['status_progress']);
+			myprint_r($dispEsign2);
+			//die();
+		}*/
 
 		$tpl->assignDynamic('row',array(
 			'VNOO'	=> $noo++,
@@ -715,6 +732,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       		'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
       		'VPID' => $rs->fields['pid'],
 		'VDISPESIGN'	=> $dispEsign,
+		'VLOGIN_ID' => $this->S['userdata']->pid,
+		'VDISP_ESIGN' => $dispEsign2,
 		));
 		$tpl->parseConcatDynamic('row');
 		if($pid != $rs->fields['pid'])
@@ -2547,6 +2566,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
       $view_only = $this->get_var('vo');
       $draft = $this->get_var('draft');
       $is_merge = $this->get_var('is_merge');
+	  $is_pa = $this->get_var('is_pa', '', 'txt');
+      $is_hide = $this->get_var('is_hide', '', 'txt');
 
       if($ret['result'] === FALSE) {
         die($ret['ch']);
@@ -2567,7 +2588,9 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
         }
       }
 	
-      if ($cmbtmp == 'tmptext')
+      if ($is_pa == 'true')
+		$tpl = $this->_get_tpl('print_laboratory_pa.html', $language);
+	  elseif ($cmbtmp == 'tmptext')
         $tpl = $this->_get_tpl('print_laboratory_text.html', $language);
       else
         $tpl = $this->_get_tpl('print_laboratory.html', $language);
@@ -2590,7 +2613,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                 'METODE_PEMERIKSAAN'  => $this->getLang('Metode Pemeriksaan', $language),
                 'COMBO_LANG'      => $this->_get_combo_language($base, $language),
                 'DISP_MERGE'      => $is_merge=='t' ? 'none' : '',
-        'VLOCID'        => $locid
+		'VLOCID'        => $locid,
+		'DISP_UPLOAD'      => $is_hide=='t' ? 'none' : '',
       ));
 
       //check bill status alert
@@ -2738,7 +2762,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                   $is_header = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs->fields['lpid']);
                   $nilai_normal = $is_header == 't' ? '' : $nilai_normal;
 
-          $result = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']); //$this->myprint_r($result);
+          $result_raw = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']); //$this->myprint_r($result);
+	  $result = nl2br($result_raw);
       if ($result == 'Negatif') $result = "Negative";
       if ($result == 'Positif') $result = "Positif".$rs->fields['result_note'];
                   if ($result == 'Reactive') $result .= " (".$rs->fields['result_note'].")";
@@ -2777,7 +2802,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
             $is_header2 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child->fields['lpid']);
                       $nilai_normal2 = $is_header2 == 't' ? '' : $nilai_normal2;
 
-                      $result2 = $this->_get_nilai_hasil($tipe_hasil2, $rs_child->fields['result']);
+                      $result2_raw = $this->_get_nilai_hasil($tipe_hasil2, $rs_child->fields['result']);
+		      $result2 = nl2br($result2_raw);
                       if ($result2 == 'Negatif') $result2 = "Negative";
                       if ($result2 == 'Positif') $result2 = "Positif".$rs_child->fields['result_note'];
             if ($result2 == 'Reactive') $result2 .= " (".$rs_child->fields['result_note'].")";
@@ -2830,7 +2856,8 @@ else{
               $is_header3 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child3->fields['lpid']);
               $nilai_normal3 = $is_header3 ==  't' ? '' : $nilai_normal3;
 
-              $result3 = $this->_get_nilai_hasil($tipe_hasil3,$rs_child3->fields['result']);
+	      $result3_raw = $this->_get_nilai_hasil($tipe_hasil3,$rs_child3->fields['result']);
+	      $result3 = nl2br($result3_raw);
                           if ($result3 == 'Negatif') $result3 = "Negative";
                           if ($result3 == 'Positif') $result3 = "Positif".$rs_child3->fields['result_note'];
               if ($result3 == 'Reactive') $result3 .= " (".$rs_child3->fields['result_note'].")";
@@ -2878,7 +2905,8 @@ else{
                 $is_header4 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child4->fields['lpid']);
                 $nilai_normal4 = $is_header4 == 't' ? '' : $nilai_normal4;
 
-                $result4 = $this->_get_nilai_hasil($tipe_hasil4, $rs_child4->fields['result']);
+                $result4_raw = $this->_get_nilai_hasil($tipe_hasil4, $rs_child4->fields['result']);
+		$result4 = nl2br($result4_raw);
                               if ($result4 == 'Negatif') $result4 = "Negative";
                               if ($result4 == 'Positif') $result4 = "+".$rs_child4->fields['result_note'];
                 if ($result4 == 'Reactive') $result4 .= " (".$rs_child4->fields['result_note'].")";
@@ -2968,6 +2996,73 @@ else{
           }
 
         }
+
+		 // --- Tambahan untuk menampilkan hasil upload file ---
+          $pid = $base->dbGetOne("SELECT r.pid FROM laboratory_order_chem l
+                                                INNER JOIN regpatient r ON l.regpid = r.regpid
+                                                WHERE l.locid = $locid");
+
+          $regpid = $base->dbGetOne("SELECT l.regpid FROM laboratory_order_chem l
+                                                WHERE l.locid = $locid");
+          //echo $regpid;       
+          //die ("here pid");
+
+          $pid_folder0 = $this->resize_string_width($pid, 10, "0");
+          $upload_path = KCFG_BASEDIR . "/medical_documents/uploads/" . $pid_folder0;
+		  //      echo $upload_path;
+		  
+          $upload_rows = '';
+          if (is_dir($upload_path) && is_readable($upload_path)) {
+		   $pid_clean = preg_replace('/[^0-9]/', '', $pid);
+		   $regpid_clean = preg_replace('/[^0-9]/', '', $regpid);
+		   $pattern = sprintf('%s/*_%s_%s_452_*', $upload_path, $pid_clean, $regpid_clean);
+                   $all_files = glob($pattern, GLOB_NOSORT);
+
+                  // Jika hanya mau PDF:
+                  $files = array_filter($all_files, function($f){
+                          return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'pdf';
+                  });
+
+                  if ($files) {
+                          foreach ($files as $f) {
+                                  $fname = basename($f);
+                                  $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
+                                  $view_link = '';
+
+                                  // Jika PDF, tampilkan dalam iframe
+                                  if ($ext == 'pdf') {
+                                           $view_link = "
+										<div style='page-break-before: always; text-align:center; margin-top:20px;'>
+											<iframe
+												src='medical_documents/uploads/{$pid_folder0}/{$fname}'
+												width='100%'
+												height='1100px'
+												style='border:none;'>
+											</iframe>
+										</div>
+									";
+                                  }
+                                  // Jika gambar, tampilkan dengan <img>
+                                  elseif (in_array($ext, ['jpg','jpeg','png','bmp','tif'])) {
+                                          $view_link = "<img src='medical_documents/uploads/{$pid_folder0}/{$fname}' style='max-width:100%; margin-bottom:20px;' />";
+                                  }
+                                  else {
+                                          // Format lain — tampilkan sebagai link
+                                          $view_link = "<a href='medical_documents/uploads/{$pid_folder0}/{$fname}' target='_blank'>{$fname}</a>";
+                                  }
+
+                                  $upload_rows .= "<div class='upload-section'>
+                                  {$view_link}
+                                  </div>";
+                          }
+                  } else {
+                          $upload_rows = "<p><i></i></p>";
+                  }
+
+                  $tpl->assign('UPLOAD_SECTION', $upload_rows);
+          } else {
+                  $tpl->assign('UPLOAD_SECTION', "<p><i></i></p>");
+          }
 
       $this->tpl = $tpl;
     } /*}}}*/

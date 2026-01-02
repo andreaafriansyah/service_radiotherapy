@@ -12670,71 +12670,187 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		die("<script language='javascript'>window.opener.location.reload();window.close();</script>");
 	} /*}}}*/
 
-	function sub_test_hl7($base){
+	function _send_adt($base, $regpid){
+		$rs_px = $base->dbQuery("SELECT a.pid, b.name_real as nama_pasien, b.addr_str1, b.kecamatan, b.kelurahan, b.kabupaten, b.addr_province, b.contact_zip,
+								to_char(b.date_birth, 'YYYYMMDD') AS birth_date, c.pid as pid_dokter, c.name_real as nama_dokter, b.mobile_nr1,
+								UPPER(b.sex) as sex, b.status
+								FROM regpatient a
+								JOIN person b ON a.pid = b.pid
+								JOIN person c ON a.doctor_id = c.doctor_id WHERE regpid = $regpid");
 		// Timestamp sekarang (untuk MSH dan nama file)
 		$timestamp = date("YmdHis");
 
-		$folderPath = "radiotherapy_hl7";
+		$nama = $rs_px->fields['nama_pasien']; // contoh: "NI NYOMAN SUARTARI"
 
-	// Pastikan folder ada
-	  	if (!file_exists($folderPath)) {
-   	 		mkdir($folderPath, 0777, true); // Buat folder jika belum ada (recursive)
-		}
+		// Pecah berdasarkan spasi
+		$parts = explode(' ', trim($nama));
 
-		// Nama file dengan path lengkap
-		$filename = $folderPath . "/adt_" . $patientId . ".hl7";
+		// Ambil prefix (bagian pertama)
+		$prefix = array_shift($parts); // "NI"
+
+		// Gabungkan sisa nama
+		$nama_utama = implode(' ', $parts); // "NYOMAN SUARTARI"
+
+		// Format HL7 XPN
+		$nama_hl7 = $nama_utama . '^' . $prefix;
 
 		// Isi HL7 message
-	 	$hl7_message = "MSH|^~\\&|HIS|Hospital|EMR|Hospital|20250703102000||ADT^A04|MSG00001|P|2.5\r";
-		$hl7_message .= "EVN|A04|20250703102000\r";
-		$hl7_message .= "PID|1||123456^^^HOSPITAL^MR||DOE^JOHN^A||19800101|M|||123 MAIN ST^^CITY^STATE^12345^ID||(021)12345678|||S||123456789|987654321\r";
-		$hl7_message .= "PV1|1|O|OPD^101^1^HOSPITAL||||1234^DOCTOR^SMITH^JOHN|||OPD|||||||123456|||||||||||||||||||||||||20250703102000";
+	 	$hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|$timestamp||ADT^A04|MSG00004|D|2.5\r";
+		$hl7_message .= "EVN|A04|$timestamp\r";
+		$hl7_message .= "PID|MR-MOS1240||".$rs_px->fields['pid']."^^^HOSPITAL^MR||".$nama_hl7."||".$rs_px->fields['birth_date']."|".$rs_px->fields['sex']."|||".$rs_px->fields['addr_str1']."^^".$rs_px->fields['kabupaten']."^".$rs_px->fields['addr_province']."^".$rs_px->fields['contact_zip']."^ID||".$rs_px->fields['mobile_nr1']."|||".$rs_px->fields['status']."||ABC-8768768|876587687678\r";
+		$hl7_message .= "PV1|1|I|||||".$rs_px->fields['pid_dokter']."^".$rs_px->fields['nama_dokter']."|||MED||||||||||||||||||||||||||||||||";
 	
-		echo "<pre>" . $hl7_message . "</pre>";
-
-		$this->_sendHL7viaMLLP("10.4.32.98", 9900, $hl7_message);
-
-		// Simpan ke file
-		file_put_contents($filename, $hl7_message);
-
-		// Output info
-		echo "File HL7 berhasil dibuat di folder <strong>$folderPath</strong>:<br />";
-		echo "<strong>" . htmlspecialchars($filename) . "</strong><br />";
-		echo nl2br(htmlspecialchars($hl7_message));	
-
+		$send_hl7 = $this->_sendHL7("10.4.32.98", 3006, $hl7_message);
+	
+		return '1';
 	}
 
-	function _sendHL7viaMLLP($host, $port, $hl7Message) {
-   		$startBlock = chr(0x0B);   // <VT>
-		$endBlock = chr(0x1C);     // <FS>
-		$carriageReturn = chr(0x0D); // <CR> 
+function sub_acceptScheduling($base) {
+    if ($_SERVER['CONTENT_TYPE'] === 'application/json') {
+        $json_input = file_get_contents('php://input');
+        $data = json_decode($json_input, true);
 
-    		// Bungkus HL7 dengan protokol MLLP
-    		$mllpMessage = $startBlock . $hl7Message . $endBlock . $carriageReturn;
+        if (!is_array($data)) {
+            echo json_encode(array('status' => 'error', 'message' => 'Invalid JSON input'));
+            return;
+        }
 
-    		// Buat koneksi TCP
-    		$socket = fsockopen($host, $port, $errno, $errstr, 10);
-    		if (!$socket) {
-        		echo "Gagal koneksi ke $host:$port. Error: $errstr ($errno)<br />";
-        		return fialse;
-    		}
+        $patient_id       = isset($data['patient_id'])        ? $data['patient_id']        : '';
+        $schedule_number  = isset($data['schedule_number'])   ? $data['schedule_number']   : '';
+        $schedule_type    = isset($data['schedule_type'])     ? $data['schedule_type']     : '';
+        $patient_name     = isset($data['patient_name'])      ? $data['patient_name']      : '';
+        $procedure        = isset($data['procedure'])         ? $data['procedure']         : '';
+        $location         = isset($data['location'])          ? $data['location']          : '';
+        $start_time       = isset($data['start_time'])        ? $data['start_time']        : '';
+        $end_time         = isset($data['end_time'])          ? $data['end_time']          : '';
+        $prid             = isset($data['prid'])              ? $data['prid']              : '';
+        $ip_sender        = $_SERVER['REMOTE_ADDR'];
 
-    		// Kirim data HL7
-    		fwrite($socket, $mllpMessage);
+        $this->log_to_file($base, "Received JSON: " . json_encode($data));
 
-    		// Baca response dari server (opsional)
-    		$response = '';
-    		while (!feof($socket)) {
-        		$response .= fgets($socket, 128);
-   	 	}
+        // simpan log bridging (opsional tapi disarankan)
+        $sql = "INSERT INTO bridging_radiotherapy_log
+                (patient_id, schedule_number, schedule_type, patient_name, procedure, location, start_time, end_time, sender_ip, received_time)
+                VALUES (
+                    '$patient_id', '$schedule_number', '$schedule_type', '$patient_name', '$procedure', '$location',
+                    '$start_time', '$end_time', '$ip_sender', NOW()
+                )";
+        $ok_log = $base->dbQuery($sql);
+        $this->log_to_file($base, "Insert bridging_radiotherapy_log: $sql");
 
-    		fclose($socket);
+        if ($schedule_number == '' || $schedule_type == '') {
+            echo json_encode(array('status' => 'error', 'message' => 'Missing schedule_number or schedule_type'));
+            return;
+        }
 
-    		echo "HL7 berhasil dikirim ke $host:$port.<br />";
-    		echo "Response:<br /><pre>" . htmlspecialchars($response) . "</pre>";
+        // tgl_janji dari end_time (YYYYMMDDHHmm -> ambil YYYYMMDD)
+        $tgl_janji_pg = '';
+        if ($end_time != '' && strlen($end_time) >= 8) {
+            $tgl_janji = substr($end_time, 0, 8);
+            $tgl_janji_pg = substr($tgl_janji, 0, 4) . '-' . substr($tgl_janji, 4, 2) . '-' . substr($tgl_janji, 6, 2);
+        }
 
-    		return true;
-	}
+        // tarif (kalau prid kosong, set 0)
+        $tarif = 0;
+        if ($prid != '') {
+            $tarif_db = $base->dbGetOne("SELECT tarif FROM paket_tarif WHERE prid = '$prid' AND fgid = 1 AND hcid = 0 LIMIT 1");
+            if ($tarif_db !== null && $tarif_db !== '') $tarif = $tarif_db;
+        }
+
+        // Eksekusi sesuai tipe schedule
+        $ok = true;
+
+        if ($schedule_type === 'S12') {
+            // INSERT
+            $pppid = $base->dbGetOne("SELECT nextval('paket_pasien_perjanjian_pppid_seq')");
+
+            $record = array(
+                'pppid'              => $pppid,
+                'pid'                => $patient_id,
+                'tgl_register_paket' => $tgl_janji_pg,
+                'prid'               => $prid,
+                'schedule_number'    => $schedule_number,
+                'status'             => 0,
+                'regpid'             => null,
+                'create_time'        => 'now()',
+                'create_id'          => 1,
+                'hcid'               => 0,
+                'tarif'              => $tarif
+            );
+
+            $rs     = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
+            $insert = $base->db->getInsertSQL($rs, $record);
+            $this->log_to_file($base, "Insert paket_pasien_perjanjian: $insert");
+            $ok = $base->dbQuery($insert);
+
+        } elseif ($schedule_type === 'S14') {
+            // UPDATE by schedule_number 
+            $rs = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
+
+            $record_update = array(
+                'pid'                => $patient_id,
+                'tgl_register_paket' => $tgl_janji_pg,
+                'prid'               => $prid,
+                'tarif'              => $tarif,
+                'status'             => 0,
+                'regpid'             => null
+            );
+
+            $update = $base->db->getUpdateSQL($rs, $record_update);
+            $this->log_to_file($base, "Update paket_pasien_perjanjian: $update");
+
+            if ($update) {
+                $ok = $base->dbQuery($update);
+            } else {
+                $ok = false;
+                $this->log_to_file($base, "Update failed: no record for schedule_number=$schedule_number");
+            }
+
+        } elseif ($schedule_type === 'S15') {
+            // DELETE by schedule_number 
+            $cek = $base->dbGetOne("SELECT pppid FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
+
+            if ($cek) {
+                $del = "DELETE FROM paket_pasien_perjanjian WHERE $where";
+                $this->log_to_file($base, "Delete paket_pasien_perjanjian: $del");
+                $ok = $base->dbQuery($del);
+            } else {
+                $ok = false;
+                $this->log_to_file($base, "Delete skipped: no record for schedule_number=$schedule_number");
+            }
+
+        } else {
+            // tipe lain -> tidak diproses
+            $ok = true;
+            $this->log_to_file($base, "Ignored schedule_type=$schedule_type schedule_number=$schedule_number");
+        }
+
+        echo json_encode(array(
+            'status'  => $ok ? 'success' : 'error',
+            'message' => $ok ? 'Processed' : 'Process failed'
+        ));
+        return;
+    }
+
+    echo json_encode(array('status' => 'error', 'message' => 'Unsupported content type'));
+}
+
+
+function log_to_file($base, $message) {
+    $dir = $base->kcfg['basedir'];  // Direktori root aplikasi, misalnya /var/www/html/
+    $log_relative_path = "logs_hl7/hl7_" . date('Ymd') . ".log";
+    $log_full_path = $dir . $log_relative_path;
+
+    $log_folder = dirname($log_full_path);
+    if (!is_dir($log_folder)) {
+        mkdir($log_folder, 0777, true); // Buat folder logs jika belum ada
+    }
+
+    $time = date('Y-m-d H:i:s');
+    file_put_contents($log_full_path, "[$time] $message\n", FILE_APPEND);
+}
+
+
 
 }
 ?>

@@ -27,6 +27,18 @@ class webservice_jknv2 extends Modules
   var $_flag_jkn_conf = '';
   //E: new_config_file
 
+  var $mapping_taskid = array(
+    -1 => 'waktu_tambah_antrian',
+    1 => 'waktu_tunggu_admisi',
+    2 => 'waktu_layan_admisi',
+    3 => 'waktu_tunggu_poli',
+    4 => 'waktu_layan_poli',
+    5 => 'waktu_tunggu_farmasi',
+    6 => 'waktu_layan_farmasi',
+    7 => 'waktu_selesai_obat',
+  ); // indexnya ditulis manual biar mudah dibaca :)
+
+
   function webservice_jknv2(&$base,$submenu="")/*{{{*/
   {
     if (!defined("BASE_LOADED")) die("webservice jkn v2: base class not loaded");
@@ -4975,7 +4987,7 @@ class webservice_jknv2 extends Modules
 
   function sub_monitoring_pengiriman($base)  /*{{{*/
   {
-        // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $excel = $this->get_var('excel');
         $print = $this->get_var('print');
 
@@ -5289,9 +5301,9 @@ class webservice_jknv2 extends Modules
 	    //B: icare_jkn
 	    $link_bpjs = $base->dbQuery("SELECT data FROM configs_rs WHERE confname IN ('link_bpjs','link_jkn_bpjs','link_icare_jkn_bpjs') ");
 	    while(!$link_bpjs->EOF){
-		$arr_link[] = $link_bpjs->fields['data'];
-		$link_bpjs->moveNext();
-            }		
+        $arr_link[] = $link_bpjs->fields['data'];
+        $link_bpjs->moveNext();
+      }		
 	    //E: icare_jkn
 
             while(!$rs->EOF){
@@ -5391,7 +5403,7 @@ class webservice_jknv2 extends Modules
 
                 $dis_kirim = '';
                 if($rs->fields['status_code'] == '200' || $rs->fields['status_code'] == '208' || $kode_booking == '-' || $rs->fields['status'] == '-2' || $rs->fields['status'] == '-3' || $rs->fields['is_from_verif'] == 't' || $rs->fields['status'] == '-7')  // icare_jkn (tambah -7)
-		{
+		            {
                     $dis_kirim = 'none';
                 }
 
@@ -5473,6 +5485,389 @@ class webservice_jknv2 extends Modules
         */
         $this->tpl = $tpl;
   } /*}}}*/
+
+  function sub_monitoring_pengiriman_new($base)  /*{{{*/
+  {
+        if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        $excel = $this->get_var('excel');
+        $print = $this->get_var('print');
+
+        if($excel == 't'){
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename=monitoring_pengiriman_jkn.xls');
+            $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_new_jkn_prn.html');
+            $filename       = $base->kcfg['basedir']."/images/style.css";
+            $fd             = fopen ($filename, "r");
+            $css            = fread ($fd, filesize ($filename));
+            fclose ($fd);
+            $tpl->assign('STYLE.CSS'        , $css);
+            $tpl->defineDynamicBlock(array('XLSHIDE'));
+            $tpl->assign('XLSHIDE', '');
+        }elseif($print == 't'){
+            $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_new_jkn_prn.html');
+        }else{
+            $tpl = $base->_get_tpl('bpjs/monitoring_pengiriman_jkn_new.html');
+        }
+
+        $dp = New DateParse;
+        $tpl->defineDynamicBlock('row');
+        $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
+        $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
+        $kode_booking_get = $this->get_var('kode_booking');
+        $task_id = $this->get_var('task_id','');
+        $kode_respon = $this->get_var('kode_respon','');
+        $status_pengiriman = $this->get_var('status_pengiriman','');
+        $dept = $this->get_var('dept');
+        $noreg = $this->get_var('no_reg');
+        $norm = $this->get_var('no_rm');
+        $tipe_pasien = $this->get_var('tipe_pasien');
+        $sumber_ta = $this->get_var('sumber_ta');
+
+        $rs_dept = $base->dbQuery("SELECT a.name_formal, a.did FROM department a, department_jkn b WHERE a.did = b.did AND a.bpjs_dept_code IS NOT NULL AND a.bpjs_dept_code <> '' ORDER BY a.name_formal");
+        $cbdept = $rs_dept->getMenu2('dept', $dept,true, false, 0, 'class="textbox" id="dept"');
+
+        $addSql = " AND DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') ";
+        $vfilter = " <b>Periode </b> : ".date('d M Y',strtotime($tgl1))." s/d ".date('d M Y',strtotime($tgl2))."<br>";
+
+				if (strpos(trim($kode_booking_get), '|') !== false) {
+						$kode_booking_get = explode('|', $kode_booking_get);
+						$kode_booking_sql;
+						foreach($kode_booking_get as $kode) {
+							$kode_booking_sql[] = "'$kode'";
+						}
+						$kode_booking_sql = implode(',', $kode_booking_sql);
+            $addSql .= " AND trim(a.kode_booking) IN ($kode_booking_sql) ";
+            $vfilter .= " <b>Kode Booking </b> : ".trim($kode_booking_get)."<br>";
+				} else if(trim($kode_booking_get) != ''){
+            $addSql .= " AND trim(a.kode_booking) = '".trim($kode_booking_get)."' ";
+            $vfilter .= " <b>Kode Booking </b> : ".trim($kode_booking_get)."<br>";
+        }
+
+        if($task_id != ''){
+            $addSql .= " AND a.status = '".$task_id."' ";
+            if($task_id != '-1' && $task_id != '-2' && $task_id != '-3' && $task_id != '-4' && $task_id != '-5' && $task_id != '-6' && $task_id != '-7') // antfarm_jkn (tambah -5) // jknvalidate (tambah -6) // icare_jkn (tambah -7)
+              $vfilter .= " <b>Jenis Pengiriman </b> : Task ID ".$task_id."<br>";
+            elseif($task_id == -1)
+              $vfilter .= " <b>Jenis Pengiriman </b> : (Tambah Antrean WS BPJS)<br>";
+            elseif($task_id == -2)
+              $vfilter .= " <b>Jenis Pengiriman </b> : (API Rujukan [Kebutuhan Pengecekan Jenis Kunjungan])<br>";
+            elseif($task_id == -3)
+              $vfilter .= " <b>Jenis Pengiriman </b> : (API SEP [Kebutuhan Pengecekan Jenis Kunjungan])<br>";
+            elseif($task_id == -4)
+              $vfilter .= " <b>Jenis Pengiriman </b> : (Batal Antrean WS BPJS)<br>";
+          //B: antfarm_jkn
+            elseif($task_id == -5) 
+              $vfilter .= " <b>Jenis Pengiriman </b> : (Tambah Antrean Farmasi WS BPJS)<br>";
+          //E: antfarm_jkn
+
+          //B: jknvalidate
+            elseif($task_id == -6)
+              $vfilter .= " <b>Jenis Pengiriman </b> : (API Rujukan Jumlah SEP)<br>";
+          //E: jknvalidate
+
+	        //B: icare_jkn
+            elseif($task_id == -7)
+              $vfilter .= " <b>Jenis Pengiriman </b> : (API iCare JKN)<br>";
+          //E: icare_jkn
+        }
+
+        if($kode_respon != ''){
+            if($kode_respon == 99){
+                $addSql .= " AND COALESCE(a.status_code,'0') <> '200' ";
+                $vfilter .= " <b>Kode Respon </b> : Selain 200 <br>";
+            }elseif($kode_respon == 98){
+                $addSql .= " AND COALESCE(a.status_code,'0') <> '200' AND COALESCE(a.status_code,'0') <> '208' ";
+                $vfilter .= " <b>Kode Respon </b> : Selain 200 & 208 <br>";
+            }else{
+                $addSql .= " AND a.status_code = '".$kode_respon."' ";
+                $vfilter .= " <b>Kode Respon </b> : ".$kode_respon." <br>";
+            }
+        }
+
+        if($status_pengiriman != ''){
+            $addSql .= " AND a.status_kirim = '".$status_pengiriman."' ";
+            if($status_pengiriman == 't')
+                $vfilter .= " <b>Status Pengiriman</b> : Sudah Terkirim <br>";
+            else
+                $vfilter .= " <b>Status Pengiriman</b> : Belum Terkirim <br>";
+        }
+
+        if($dept != ''){
+            $addSql .= " AND (CASE WHEN aa.regpid IS NOT NULL
+                                         THEN ac.did
+                                         ELSE bc.did
+                       END) = ".$dept;
+            $vfilter .= " <b>Department</b> : ".$base->dbGetOne("SELECT name_formal FROM department WHERE did = ".$dept)." <br>";
+        }
+
+        if($noreg != ''){
+            $addSql .= " AND (CASE WHEN aa.regpid IS NOT NULL
+                        THEN ab.no_reg
+                        ELSE bb.no_reg
+                      END) = '".trim($noreg)."' ";
+            $vfilter .= " <b>No. Reg</b> : ".trim($noreg)." <br>";
+        }
+
+        if($norm != ''){
+		     // B: jknvalidate
+          $addSql .= " AND COALESCE((CASE WHEN aa.regpid IS NOT NULL
+                              THEN ab.pid
+                              WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN a.norm
+                              ELSE bb.pid
+                          END),d.pid) = ".(preg_replace("/[^0-9]/", "", $norm ))." ";
+                    // E: jknvalidate
+
+            $vfilter .= " <b>No. RM</b> : ".$norm." <br>";
+        }
+
+        if($tipe_pasien != ''){
+            if($tipe_pasien == 'jkn'){
+              $addSql .= " AND bb.ifirm_id = ".$this->ifirm_bpjs_hardcode;
+              $vfilter .= " <b>Tipe Pasien</b> : JKN <br>";
+            }
+            elseif($tipe_pasien == 'nonjkn'){
+              $addSql .= " AND (bb.ifirm_id <> ".$this->ifirm_bpjs_hardcode." OR bb.ifirm_id IS NULL) AND bb.regpid IS NOT NULL ";
+              $vfilter .= " <b>Tipe Pasien</b> : NON JKN <br>";
+            }
+        }
+
+        if($sumber_ta != ''){
+            if($sumber_ta == 'mjkn'){
+                $addSql .= " AND ((aa.regpid IS NOT NULL AND aa.kode_booking_jkn IS NOT NULL) OR (ca.peid IS NOT NULL AND ca.kode_booking_jkn IS NOT NULL)) ";
+                $vfilter .= " <b>Pembuatan Tambah Antrean</b> : Mobile JKN <br>";
+            }
+            else{
+                $sql_booking = "SELECT a.kode_booking FROM log_waktu_jkn a WHERE DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') ";
+                if($sumber_ta == 'verifikasi'){
+                    $sql_booking .= " AND a.is_from_verif IS TRUE AND (a.is_from_autosep IS NOT TRUE OR a.is_from_autosep IS NULL) AND a.status = '-1' GROUP BY a.kode_booking";
+                    $vfilter .= " <b>Pembuatan Tambah Antrean</b> : Verifikasi SEP <br>";
+                }
+                elseif($sumber_ta == 'autosep'){
+                    $sql_booking .= " AND a.is_from_verif IS TRUE AND a.is_from_autosep IS TRUE AND a.status = '-1' GROUP BY a.kode_booking";
+                    $vfilter .= " <b>Pembuatan Tambah Antrean</b> : Auto SEP <br>";
+                }
+                elseif($sumber_ta == 'lainnya'){
+                    $sql_booking .= " AND a.is_from_verif IS NOT TRUE AND a.status = '-1' GROUP BY a.kode_booking";
+                    $addSql .= " AND (CASE WHEN aa.kode_booking_jkn IS NOT NULL THEN 1=2 ELSE 1=1 END) ";
+                    $vfilter .= " <b>Pembuatan Tambah Antrean</b> : Auto SEP <br>";
+                }
+
+                $rs_booking = $base->dbQuery($sql_booking);
+                while (!$rs_booking->EOF) {
+                  $list_kode_booking[] = "'".$rs_booking->fields['kode_booking']."'";
+
+                  $rs_booking->moveNext();
+                }
+
+                if(is_array($list_kode_booking)){
+                  $addSql .= " AND a.kode_booking IN (".implode(",", $list_kode_booking).") ";
+                }
+            }
+        }
+
+	$sql = "SELECT
+    x.kode_booking,
+    x.no_reg,
+    x.reg_date,
+    x.nama_pasien,
+    x.no_rm,
+    x.dept,
+
+    MAX(CASE WHEN x.status = '-1' THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m1,
+    MAX(CASE WHEN x.status = '-5' THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_m5,
+    MAX(CASE WHEN x.status = '1'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_1,
+    MAX(CASE WHEN x.status = '2'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_2,
+    MAX(CASE WHEN x.status = '3'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_3,
+    MAX(CASE WHEN x.status = '4'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_4,
+    MAX(CASE WHEN x.status = '5'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_5,
+    MAX(CASE WHEN x.status = '6'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_6,
+    MAX(CASE WHEN x.status = '7'  THEN to_char(x.create_time,'DD-MM-YY HH24:MI:SS') END) AS waktu_task_7,
+
+    MAX(CASE WHEN x.status = '-1' THEN x.status_code END) AS code_task_m1,
+    MAX(CASE WHEN x.status = '-5' THEN x.status_code END) AS code_task_m5,
+    MAX(CASE WHEN x.status = '1'  THEN x.status_code END) AS code_task_1,
+    MAX(CASE WHEN x.status = '2'  THEN x.status_code END) AS code_task_2,
+    MAX(CASE WHEN x.status = '3'  THEN x.status_code END) AS code_task_3,
+    MAX(CASE WHEN x.status = '4'  THEN x.status_code END) AS code_task_4,
+    MAX(CASE WHEN x.status = '5'  THEN x.status_code END) AS code_task_5,
+    MAX(CASE WHEN x.status = '6'  THEN x.status_code END) AS code_task_6,
+    MAX(CASE WHEN x.status = '7'  THEN x.status_code END) AS code_task_7
+
+FROM (
+    SELECT
+        a.create_time,
+        a.status,
+        a.status_code,
+        a.kode_booking,
+
+        COALESCE(aa.regpid, bb.regpid) AS regpid_fix,
+        COALESCE(ab.no_reg, bb.no_reg) AS no_reg,
+        COALESCE(ab.reg_date, bb.reg_date) AS reg_date,
+        COALESCE(ab.pid, bb.pid, a.norm, ca.pid) AS no_rm,
+
+        CASE
+            WHEN COALESCE(ab.pid, bb.pid) = 0
+                 THEN COALESCE(ab.nama_bebas, bb.nama_bebas)
+            ELSE get_name(COALESCE(ab.pid, bb.pid, a.norm, ca.pid))
+        END AS nama_pasien,
+
+        COALESCE(ac.name_formal, bc.name_formal, cc.name_formal) AS dept,
+
+        ad.did AS ad_did,
+        bd.did AS bd_did,
+        cd.did AS cd_did,
+        ca.peid AS ca_peid,
+        d.pid AS cancel_pid
+
+    FROM log_waktu_jkn a
+    LEFT JOIN ant_klik_kiostombol b
+           ON b.kode_booking_jkn = COALESCE(a.kode_booking_asal, a.kode_booking)
+    LEFT JOIN regcancel c ON a.regpid = c.regpid
+    LEFT JOIN person d ON c.pid = d.pid
+
+    LEFT JOIN perjanjian_for_backup aa
+           ON aa.regpid = a.regpid
+          AND aa.delete_note = 'registered'
+    LEFT JOIN regpatient ab ON ab.regpid = aa.regpid
+    LEFT JOIN regpatient bb ON bb.regpid = a.regpid
+
+    LEFT JOIN perjanjian ca ON ca.kode_booking_jkn = a.kode_booking
+
+    LEFT JOIN department ac ON ac.did = ab.current_dept_nr
+    LEFT JOIN department_jkn ad ON ac.did = ad.did
+    LEFT JOIN department bc ON bc.did = bb.current_dept_nr
+    LEFT JOIN department_jkn bd ON bc.did = bd.did
+    LEFT JOIN department cc ON cc.did = ca.did
+    LEFT JOIN department_jkn cd ON cc.did = cd.did
+	WHERE (CASE
+              WHEN aa.regpid IS NOT NULL THEN ad.did IS NOT NULL
+              WHEN bb.regpid IS NOT NULL THEN bd.did IS NOT NULL
+              WHEN ca.peid IS NOT NULL THEN cd.did IS NOT NULL
+              ELSE TRUE
+              END)
+              {$addSql}
+) x
+
+GROUP BY
+    x.regpid_fix,
+    x.kode_booking,
+    x.no_reg,
+    x.reg_date,
+    x.no_rm,
+    x.nama_pasien,
+    x.dept
+
+ORDER BY MAX(x.create_time) DESC";
+
+        if(!empty($this->P))  $arr=$this->P;
+        else if(!empty($this->Q)) $arr=$this->Q;
+        foreach($arr as $k => $v)
+        {
+            if($k!='row' && $k!='mod')$add_link .= "&cmd=monitoring_list_waktu&".$k."=".$v;
+        }
+        $link .= $add_link;
+        //echo $link;
+        global $QUERY_STRING;
+        $QUERY_STRING = $link;
+
+        $p = new TeraNavbar($base,'row');
+        $p->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ...
+        $base->kcfg['maxnum'] = 10;
+        if ($excel || $print)
+        {
+          $rs = $base->dbquery($sql); //ngga ada paging
+        }
+        else
+        {
+          $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+        }
+
+        $l= "";
+        $links = $p->getlinks("all","on");
+        if(count($links) > 0)
+        {
+          for ($y = 0; $y < count($links); $y++)
+          {
+            $l .= $links[$y] ."&nbsp;&nbsp;";
+          }
+          $tpl->assign('PREVNEXT',$l);
+        }
+        else
+        {
+          $tpl->assign('PREVNEXT','');
+        }
+        #$i = $this->get_var('row',0) * $this->kcfg['maxnum'] + 1;
+        $num = @intval($this->get_var('row') * $base->kcfg['maxnum']);
+        $no =  1;
+        if($rs->EOF) $tpl->assign('row','<tr><td colspan="11" align="center"><i>Tidak ada data.</i></td></tr>');
+
+        if(in_array($rs->fields[$res_field], array('200', '208'))) { // edit Ihsan
+            $v     = $rs->fields[$res_field];
+            $v_bg  = 'background-color:#ACF7C4;';
+          }else{
+            $v     = ($rs->fields[$res_field]=='')?'N/S':$rs->fields[$res_field];
+            $v_bg  = ($rs->fields[$res_field]=='')?'background-color:#FEA7A8;':'background-color:#FFD571;';
+          }
+
+        while(!$rs->EOF)
+        {
+          $tpl->assignDynamic('row',array(
+            'vno'           => $no+$num,
+            'vpid'          => $this->get_medical_record_id($rs->fields['no_rm']),
+            'vregpid'       => $rs->fields['regpidnya'],
+            'vnama_pasien'  => $rs->fields['nama_pasien'],
+            'vno_reg'       => $rs->fields['no_reg'],
+            'vreg_user'     => $rs->fields['user_reg'],
+            'vnoka'         => $rs->fields['no_kartu'],
+            'vnosep'        => $rs->fields['sep'],
+            'vasal_sep'     => $rs->fields['catatan'],
+            // 'vkode_booking' => $rs->fields['kode_booking'],
+            'vkode_booking' => !empty($rs->fields['kode_booking']) ? $rs->fields['kode_booking'] : $rs->fields['no_reg'],
+            'vname_formal'  => $rs->fields['dept'],
+            'vreg_date'     => $dp->dbtstamp2stringlong($rs->fields['reg_date']),
+            'vm1'           => $rs->fields['waktu_task_m1'],
+            'vm5'           => $rs->fields['waktu_task_m5'],
+            'v1'           => $rs->fields['waktu_task_1'],
+            'v2'           => $rs->fields['waktu_task_2'],
+            'v3'           => $rs->fields['waktu_task_3'],
+            'v4'           => $rs->fields['waktu_task_4'],
+            'v5'           => $rs->fields['waktu_task_5'],
+            'v6'           => $rs->fields['waktu_task_6'],
+            'v7'           => $rs->fields['waktu_task_7'],
+            'vm1_bg'           => (in_array($rs->fields['code_task_m1'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'vm5_bg'           => (in_array($rs->fields['code_task_m5'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'v1_bg'           => (in_array($rs->fields['code_task_1'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'v2_bg'           => (in_array($rs->fields['code_task_2'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'v3_bg'           => (in_array($rs->fields['code_task_3'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'v4_bg'           => (in_array($rs->fields['code_task_4'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'v5_bg'           => (in_array($rs->fields['code_task_5'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'v6_bg'           => (in_array($rs->fields['code_task_6'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+            'v7_bg'           => (in_array($rs->fields['code_task_7'], array('200', '208'))) ? 'background-color:#ACF7C4;' : 'background-color:#FEA7A8;',
+          ));
+
+          $tpl->parseConcatDynamic('row');
+
+          $rs->MoveNext();
+          $no++;
+        }
+
+      $tpl->assign(array(
+        'VTGL1'               => $tgl1,
+        'VTGL2'                   => $tgl2,
+        'VKODE_BOOKING'           => $kode_booking_get,
+        'VSETI'.$task_id      => 'selected="selected"',
+        'VSELKR'.$kode_respon     => 'selected="selected"',
+        'VSELST'.$status_pengiriman   => 'selected="selected"',
+        'VFILTER'         => $vfilter,
+        'VNO_RM'          => $norm,
+        'VNO_REG'         => $noreg,
+        'CBDEPT'          => $cbdept,
+        'selta_'.$sumber_ta => 'selected="selected"',
+        'seltp_'.$tipe_pasien => 'selected="selected"',
+      ));
+
+    $this->tpl = $tpl;
+  }
 
   function _munculin_json($txt_param) /*{{{*/
   {
@@ -8591,3 +8986,4 @@ class webservice_jknv2 extends Modules
 }
 
 ?>
+

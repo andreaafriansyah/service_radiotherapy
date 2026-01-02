@@ -490,10 +490,10 @@ $(document).ready(function ()
                     <div class="dd-button">E-Sign</div>
                     <input type="checkbox" class="dd-input" id="test">
                     <ul class="dd-menu">
-                      <li>
-                        <label class="esign-action" id="btnEsignRequest" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" data-esign-pid="{VPID}" title="Request E-Sign">Request E-Sign</label>
+                      <li style="display: {VDISPESIGN}">
+                        <label class="esign-action" style="display: {VDISP_ESIGN}" id="btnEsignRequest" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" data-esign-pid="{VPID}" title="Request E-Sign">Request E-Sign</label>
                       </li>
-                      <li>
+                      <li style="display: {VDISPESIGN}">
                         <label class="esign-action" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</label>
                       </li>
                       <li>
@@ -502,9 +502,9 @@ $(document).ready(function ()
                       <li>
                         <label class="esign-action" id="btnEsignDoc" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Dokumen E-Sign">Dokumen E-Sign</label>
                       </li>
-											<li>
-												<label class="esign-action" id="btnEsignDel" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Delete E-Sign">Delete E-Sign</label>
-											</li>
+		      <li style="display: {VDISPESIGN}">
+			<label class="esign-action" id="btnEsignDel" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Delete E-Sign">Delete E-Sign</label>
+		      </li>
                     </ul>
                   </label>
                 </td>
@@ -521,6 +521,7 @@ $(document).ready(function ()
                         -->
                     <a href="" onClick="NewWindow('sysmex/pdf/{LOCID}.pdf','print',1024,800,'yes');return false;" title="Print Hasil LIS"><img src="images/icon/print[1].gif"></a>
                     <a style="display:{DISP_PRINTPA}" href="print.php?mod=laboratory_list_order_search_detail&locid={LOCID}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik"><img src="images/print.gif"></a> 
+		    <!-- <a style="display:{DISP_PRINTPA}" href="print.php?mod=laboratory_list_order_search_detail&is_pa=true&locid={LOCID}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik (Lab PA)"><img src="images/print.gif"></a> -->
                     <a href="?mod=laboratory_list_order_edit_1&locid={VNO_REGISTRASI}&action=edit&{SID}" {ONCLICK} title="Detail Order"><img src="images/icon/note.gif"></a>
                     <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;" title="Print Label"><img src="images/data_medis.gif"></a>
 

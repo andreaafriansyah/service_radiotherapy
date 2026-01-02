@@ -9,10 +9,10 @@
         <column id="total_harga" type="ron" width="100" align="right" format="0,000" sort="int">{THARGA}</column>
         <column id="discount_type" type="co" width="100" align="center" sort="na">Discount {#set_discount}</column>
         <column id="discount_persen" type="edn" width="50" align="right" format="0,000" sort="int">#cspan</column>
-        <column id="discount_rp" type="edn" width="100" align="right" format="0,000" sort="int">#cspan</column>
+        <column id="discount_rp" type="edn" width="100" align="right" format="0,000.00" sort="int">#cspan</column>
         <column id="dijamin_persen" type="{VEDITABLE_DIJAMIN}" width="50" align="right" format="0,000" sort="na" {COL_HIDE}>{DIJAMIN}</column>
-        <column id="dijamin_rp" type="{VEDITABLE_DIJAMIN}" width="100" align="right" format="0,000" sort="int" {COL_HIDE}>#cspan</column>
-        <column id="wajib_bayar" type="edn[=c5-c8-c10]" width="100" align="right" format="0,000" sort="na">{WAJIB}</column>
+        <column id="dijamin_rp" type="{VEDITABLE_DIJAMIN}" width="100" align="right" format="0,000.00" sort="int" {COL_HIDE}>#cspan</column>
+        <column id="wajib_bayar" type="edn[=c5-c8-c10]" width="100" align="right" format="0,000.00" sort="na">{WAJIB}</column>
         <column id="discount_rp_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Disc Orig</column>
         <column id="dijamin_rp_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">Dijamin Orig</column>
         <column id="wajib_bayar_orig" type="edn" width="100" align="right" format="0,000" sort="int" hidden="true">{WAJIB}_ORIG</column>
@@ -26,7 +26,7 @@
         <column id="tarif_jkid" type="ro" width="0" align="center" hidden="true">tarif_kelas</column>
         <column id="disc_wajib_bayar" type="ro" width="0" align="center" hidden="true">disc_wajib_bayar</column>
         <column id="bphid" type="ro" width="0" align="center" hidden="true">bphid</column>
-        <column id="plid" type="ro" width="0" align="center" hidden="true">plid</column>
+        <column id="plid" type="ro" width="0" align="center" hidden="true">plid</column> 
         <settings>
             <colwidth>px</colwidth>
         </settings>

@@ -626,7 +626,10 @@ form fieldset div span{
 	{
 		entryFormatMoney(GetObjectByName('original_amount'));
 		entryFormatMoney(GetObjectByName('minimum_value'));
-        changeCoa();
+        	                        if($('#kode_fixed_asset_new').val() == ''){
+                                        changeCoa();
+                        }
+			//changeCoa();
 	}
 </script>
 

@@ -58,6 +58,7 @@ function hitung_balance()
 
   set_moneyval();
 }
+
 function chek_values(mystatus)
 {
   restore_moneyval();
@@ -134,16 +135,46 @@ function chek_values(mystatus)
   {
     if (confirm('Save ?')) 
     {
+       let butuhAutentikasi = false;
+
+     /* for (let i = 0; i < {numline}; i++) {
+        const combo = MWJ_findObj('pccid[' + i + ']');
+        if (combo && combo.options && combo.selectedIndex >= 0) {
+          const selectedText = combo.options[combo.selectedIndex].text;
+          if (
+            selectedText.includes("SELISIH PERHITUNGAN KLAIM PERUSAHAAN - RJ") &&
+            selectedText.includes("(cash out)")
+          ) {
+            butuhAutentikasi = true;
+            break;
+          }
+        }
+      } */
+      
       if (mystatus == 2)
       {
         document.frm.savenow2.disabled = true;
+				document.frm.save.value = mystatus;
+        document.frm.submit();
       }
       else
       {
         document.frm.savenow4.disabled = true;
+        //  NewWindow(
+        //     "?mod=authentifikasi&mode=admin&autgid=22&id=" + {gltid} + "&description=approve_petty_cash_gltid" + {gltid} + "&", "appData", 600, 500, "no"
+        // );
+         if (butuhAutentikasi) {
+            NewWindow(
+              "?mod=authentifikasi&mode=admin&autgid=22&id=" + {gltid} + "&description=approve_petty_cash_gltid" + {gltid} + "&", "appData", 600, 500, "no"
+            );
+          } else {
+            // langsung submit jika tidak perlu autentikasi
+            document.frm.save.value = mystatus;
+            document.frm.submit();
+          }
       }
       document.frm.save.value = mystatus;
-      document.frm.submit();
+      document.frm.submit(); 
     }
   }
   else
@@ -158,6 +189,16 @@ function chek_values(mystatus)
   //document.frm.savenow.value = ' SAVE TRANS ';
   set_moneyval();
   return false;
+}
+
+function set_val(gltid='', ket='') {
+  if (gltid != '' && ket != '') {
+    document.frm.save.value = 4; // Set status to final
+    document.frm.submit();
+  } else if (autgid == '22') {
+    window.opener.set_val('{id}', document.getElementById('keterangan').value);
+    window.close();
+  }
 }
 
 function endis_recurring_note(){
@@ -295,6 +336,7 @@ function set_moneyval()
   <tr>
     <td width="20%">{trtype} </td>
     <td><input type="text" name="detailnote[{GLTDID}]" value="{DESC}">{COANAME}</td>
+    
     <td width="2%">
       <input type="text" name="debet[{GLTDID}]" value="{DEB}" class="moneyval" size="15" onkeypress="return cek_angka(event);" onBlur="hitung_balance();" onkeyup="hitung_balance();">
       <i>{DEBO}</i>
@@ -321,9 +363,9 @@ function set_moneyval()
 
 			<input class="btn btn-default" type="button" name="daftar_transaksi" value="Daftar Transaksi" onclick="window.location.replace('?mod=petty_cash&cmd=list&{SID}');" />
 		</div>
-		  <input class="btn btn-primary" type=button name="savenow2" value=" SIMPAN DRAFT " onCLick="chek_values(2);" style="display:none;{MYSAVE}">
+		  <input class="btn btn-primary" type=button name="savenow2" value=" SIMPAN DRAFT " onCLick="chek_values(2);" style="display:none">
 		  <input class="btn btn-primary" type=button name="savenow4" value=" SIMPAN FINAL " onCLick="chek_values(4);" style="display:{MYSAVE}">
-		  <input class="btn btn-default" type=button name="savenow5" value=" HAPUS " onCLick="chek_values(5);" style="display:{MYDEL0}">
+		  {VBTN_DELETE}
 			<input class="btn btn-default" type="button"  value="CETAK" onClick="NewWindow('print.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash&print=yes&bpbid=0&gltid={gltid}&{SID}&','print_detail','800','600','yes');return false;" style="display:{MYDEL}">
 
 	</footer>
@@ -334,6 +376,57 @@ function set_moneyval()
 {ALERT}
 
 </script>
+
+<div class="general-container">
+<form class="forms" name="frmApprove" action="?mod=petty_cash&cmd=approve_petty_cash_act" method="post" style="{DISP_APPROVE}">
+		<header>Approval Note</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div style="display: none;">
+					<label> Tanggal Approve </label>
+					<input type="text" name="aldate" readonly id="aldate" style="width: 150px; text-align: center; float: left;" value="{trans_date}">
+					<img src="images/date_picker.gif" width="16" align="top" onclick="return showCalendar('aldate', 'dd-mm-y')" style="cursor: pointer;" />
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label> Notes </label>
+					<input type="hidden" name="alstatus" id="alstatus">
+					<input type="hidden" name="ref_id" id="ref_id" value="{DOCID}">
+					<textarea name="alnote" cols="150" rows="5"></textarea>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+      <input class="btn btn-update" type="button" onClick="if (confirm('Reject Now?')) {frmApprove.alstatus.value=0;frmApprove.submit();}" value="Reject Approve">
+      <input style="{HIDE_BTN_APPROVE}" class="btn btn-success" name="button" type="button" class="button" onClick="if (confirm('Approve Now?')) {frmApprove.alstatus.value=1;frmApprove.submit();}" value="Approve">
+		</footer>
+	</form>
+</div>
+<div class="general-container"  style="{DISP2}">
+
+    <table width="100%" class="typ2	strp noborder neutral">
+		<div class="header">Approval History</div>
+		<thead>
+			<tr>
+				<td width="18%" align="center" class="title">Date</td>
+				<td width="64%" align="center" class="title">Notes</td>
+				<td width="18%" align="center" class="title">By</td>
+				<td align="center" class="title">Approval</td>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: log -->
+			<tr>
+				<td align="center">{log_date}</td>
+				<td align="left">{log_note}</td>
+				<td align="left">{log_by}</td>
+				<td align="left">{log_app}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: log -->
+		</tbody>
+	</table>
+</div>
 
 
 <!-- BEGIN DYNAMIC BLOCK: approval -->

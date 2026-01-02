@@ -620,10 +620,10 @@ ORDER BY b.coatid,b.level,b.coacode";
     $app = new Accounting($base,'_dummy');
     $app->sub_balance_ledger_tb($base,false,true);
 
-    $tpl = $base->_get_tpl('accrep_trial_balance_printable.html');
-    $tpl->defineDynamicBlock(array('row'));
+    
+    
     //$tpl = $base->_get_tpl('accrep_trial_balance.html');
-    $this->_fill_static_report($base,$tpl);
+   
     $ryear = $this->get_var('ryear',date('Y'));
     $rmonth = $this->get_var('rmonth',date('m'));
     $tbtype = $this->get_var('tbtype');
@@ -632,19 +632,28 @@ ORDER BY b.coatid,b.level,b.coacode";
 
     if ($is_excel)
     {
-      $this->no_format_money = true;
+      $this->no_format_money = false;
       header('content-type: application/vnd.ms-excel');
       header('Content-Disposition: attachment; filename="trial_balance_'.$ryear.'-'.$rmonth.'.xls"');
+      $tpl = $base->_get_tpl('accrep_trial_balance_printable_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('accrep_trial_balance_printable.html');
     }
+    $tpl->defineDynamicBlock(array('row'));
+     $this->_fill_static_report($base,$tpl);
 
     //STATIC PARAM
     $num_digit_group = 3;
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->Assign(array(
 		  'VTHN'   => $ryear,
 			'VBLN'  => $rmonth,
 			'SID'      => MYSID,
 			'VCURR'      => '',
+      'header_print' => $header_print,
+      'header_excel' => $header_excel
     ));
 
     // untuk bulan koreksi
@@ -1608,6 +1617,7 @@ ORDER BY b.coacode";
 
                  $cache_expired = -1;
                  $ahref0 = "A";
+                 $header_print = $this->temp_kop_surat($base);
 
                  if ($this->get_var('xls')=='yes')
                  {
@@ -1617,6 +1627,7 @@ ORDER BY b.coacode";
                    $this->no_format_money = true;
                    $ahref0 = "TMPA";
                    $cache_expired = 360*100;
+                   $header_print = '<b>' . $this->temp_kop_excel($base) . '</b> - ';
                  }
 
                  $dp = new dateparse;
@@ -1721,6 +1732,7 @@ ORDER BY b.coacode";
                   //$newdatas[] = array($i,$datas[1],$datas[2],$datas[3],$datas[4]);
                   }
                   */
+                  
 
                  require_once(KCFG_CLASSDIR.'adodb/tohtml.inc.php');
                  echo "<html>
@@ -1738,7 +1750,9 @@ ORDER BY b.coacode";
     <script language=\"JavaScript\" src=\"images/popUp.js\"></script>
 </head>
                    
-                   <body>\r\n<b>TB DAILY from {$orig_startdate} to {$orig_enddate} <{$ahref0} href='?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')
+                   <body>
+                   {$header_print}
+                   \r\n<b>TB DAILY from {$orig_startdate} to {$orig_enddate} <{$ahref0} href='?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')
                  ."&reptype=".$this->get_var('reptype')."&xls=yes&startdate=$orig_startdate&enddate=$orig_enddate&".MYSID."'>[XLS]</{$ahref0}></b><br /><div class=\"print\">";
                  arr2html($newdatas,'cellpadding=2 cellspacing=2 border=1 style="border-collapse:collapse"',$col0);
                  echo "\r\n</div>\r\n</body></html>\r\n";
@@ -2149,6 +2163,13 @@ ORDER BY b.coacode";
 	
       $tpl = $base->_get_tpl('accrep_balance_sheet_printable.html');
     }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($is_excel != 1) ? $header_print : '',
+      'header_excel' => ($is_excel == 1) ? $header_excel : ''
+    ));
 
     //	$tpl = $base->_get_tpl('accrep_balance_sheet_printable.html');
     $tpl->defineDynamicBlock(array('row','row2'));
@@ -2773,7 +2794,8 @@ ORDER BY b.coacode";
 
     $gpid = $rs->fields['gpid'];
     $date_prev = date("Y-m-d",mktime(0,0,0,$rmonth-1,1,$ryear-1));
-
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
@@ -2784,6 +2806,8 @@ ORDER BY b.coacode";
       'VBLN'=>      'Budget',
       'VTHN'=>      '',
       'WHAT'=>      '',
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '' 
     ));
 
 
@@ -4324,10 +4348,14 @@ ORDER BY b.coacode";
       return $base->get_message_page('accounting_report: Exception '.$base->db->errorMsg() . " $sql");
     }
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
       'GPID'    => $gpid,
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : ''
     ));
 
 
@@ -5544,6 +5572,14 @@ ORDER BY b.coacode";
       $tot_amount += $v;
       $tpl->assign('VAL1'.$k, $this->format_money($base, $v,false,2));
     }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
+    $tpl->assign(array(
+      'header_print' => ($this->get_var('xls') != 'yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls') == 'yes') ? $header_excel : ''
+    ));
 
     $tpl->Assign(array(
       'FROM'    => $y,//$orig_startdate,
@@ -7680,6 +7716,14 @@ ORDER BY b.coatid,b.level,b.coacode";
       $this->no_format_money = true;
     }
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
+    $tpl->Assign(array(
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+    ));
+
     //cari tgl akhir
     if($rmonth > 12)
     {
@@ -7763,7 +7807,7 @@ ORDER BY b.coatid,b.level,b.coacode";
 
     if (!$myfound)
     {
-      die('BEGINNING BALANCE KODE COA DENGAN 3 DIGIT AWAL "'.$coacash.'" TIDAK DITEMUKAN');
+      //die('BEGINNING BALANCE KODE COA DENGAN 3 DIGIT AWAL "'.$coacash.'" TIDAK DITEMUKAN');
     }
 
     //$startdate = $dp->iddate2isodate($orig_startdate);
@@ -8837,9 +8881,12 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
                                     LEFT JOIN gl_coa b ON (a.default_account=b.default_account)
                                     WHERE a.is_mandatory='t' 
                                     AND a.gdcid IN (67,155,196)
-                                    ORDER BY a.description ) UNION ALL
-									(SELECT '101070201 PPN Masukan NEW', 'MY_PPN_MASUK_NEW')";
-    $rs     = $base->dbquery($sql);
+				    ORDER BY a.description ) 
+		UNION ALL
+			(SELECT '101070201 PPN Masukan NEW', 'MY_PPN_MASUK_NEW')
+		UNION ALL 
+			(SELECT '201020205 PPN Keluaran Penjualan Asset', 'MY_PPN_WO')";
+    	$rs     = $base->dbquery($sql);
 	$cb_paj = $rs->GetMenu2('account',true,false,0, '','id="account" onclick="change_pajak();" ');
 
         $sql = "(SELECT 'ALL',NULL) UNION ALL (SELECT a.nama,a.pid FROM list_dokter a)";
@@ -9783,6 +9830,9 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
     $gpid = $rs->fields['gpid'];
     $date_prev = date("Y-m-d",mktime(0,0,0,$rmonth-1,1,$ryear-1));
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
@@ -9793,6 +9843,8 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
       'VBLN'=>      'Budget',
       'VTHN'=>      '',
       'WHAT'=>      '',
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes')  ? $header_excel : '', 
     ));
 
     $unit_penunjang = array();
@@ -9838,6 +9890,7 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
           'TD'                 => '<td colspan="7">&nbsp;</td>',
           'VTOT_INCOME'        => ''
     ));
+
 
     $tpl->parseConcatDynamic('row');
     $tot_revenue = $tot_cost = array();
@@ -10096,6 +10149,8 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
 
     $tot_profit = $tot_income - $tot_cost;
 
+              $header_print = $this->temp_kop_surat($base);
+			$header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'XLSLINK'     => str_replace('print.php', 'print_no_style.php', $_SERVER['REQUEST_URI']).'&is_excel=1',
       'VTAHUN'      => $ryear,
@@ -10108,6 +10163,8 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
       'MYSUBAMOUNT' => $this->format_money($base, $tot_sub_amount),
       'SUBTOT3'     => $sub_profit_bln,
       'SUBMYPROFIT' => $this->format_money($base, $tot_profit),
+      'header_print' => ($is_excel != 1) ? $header_print : '',
+      'header_excel' => ($is_excel == 1) ? $header_excel : ''
     ));
 
     $this->tpl = $tpl;
@@ -12343,6 +12400,14 @@ $sql    = "SELECT * FROM (
         header('Content-Disposition: attachment; '.'filename=ratio_analisys_'.$year.'.xls');
         $this->no_format_money = true;
       }
+      
+      $header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+
+      ));
 
       #$base->db->debug =true;
       $gpid = $base->dbGetOne("SELECT gpid FROM gl_period WHERE DATE('01-01-$year') BETWEEN date(gpbegin) AND date(gpend) LIMIT 1");
@@ -12888,6 +12953,9 @@ $sql    = "SELECT * FROM (
       'TOT_COST'      => $this->format_money($base, $totat_cost),
 
       'TOT_LABA_RUGI' => $this->format_money($base, $total_laba_rugi),
+      'header_print' => ($this->get_var('xls')!='yes') ? $this->temp_kop_surat($base) : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $this->temp_kop_excel($base) : '',
+
     ));
 
     $this->tpl = $tpl;
@@ -12939,7 +13007,8 @@ $sql    = "SELECT * FROM (
 
     $gpid = $rs->fields['gpid'];
     $date_prev = date("Y-m-d", mktime(0, 0, 0, $rmonth - 1, 1, $ryear - 1));
-
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'RMONTH'  => $rmonth,
       'RYEAR'   => $ryear,
@@ -12950,6 +13019,8 @@ $sql    = "SELECT * FROM (
       'VTHN'=>      '',
       'WHAT'=>      '',
       'VDK' => $vdk,
+      'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+      'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
     ));
 
     $sql    = "SELECT * FROM (
@@ -14036,6 +14107,14 @@ ORDER BY nama_dokter";
       $this->no_format_money = true;
     }
 
+    	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+
+      ));
+
      $this->info_rs($base, $tpl);
      $bulan_sebelum = $bulan - 1;
      $bulan_sebelum = ($bulan_sebelum<1)?1:$bulan_sebelum;
@@ -14370,7 +14449,13 @@ ORDER BY nama_dokter";
       $this->no_format_money = true;
 
     }
+    	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
 
+      ));
     $this->info_rs($base, $tpl);
      $bulan_sebelum = $bulan - 1;
      $bulan_sebelum = ($bulan_sebelum<1)?1:$bulan_sebelum;
@@ -15249,6 +15334,15 @@ ORDER BY nama_dokter";
         $tpl->parseConcatDynamic('row');
         $rs->movenext();
      }
+
+     $header_print = $this->temp_kop_surat($base);
+
+     $header_excel = $this->temp_kop_excel($base);
+
+     $tpl->assign(array(
+        'header_print' => $header_print,
+        'header_excel' => $header_excel
+     ));
 
      $tpl->assign(array(
         'tgl_print' => date('d-m-Y'),

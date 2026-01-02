@@ -3470,6 +3470,7 @@ UNION SELECT 'Direktur RS', '4'";
 			'ALL'					=> $base->getLang('All'),
 			
             'Laporan Penjualan Obat' 						=> $base->getLang('Laporan Penjualan Obat'),
+            'Laporan Penjualan Obat New' 						=> $base->getLang('Laporan Penjualan Obat New'),
             'Laporan Penjualan Obat Per Pasien' 			=> $base->getLang('Laporan Penjualan Obat Per Pasien'),
             'Laporan Penjualan Obat Per Penjamin' 			=> $base->getLang('Laporan Penjualan Obat Per Penjamin'),
             'Laporan Penjualan Obat Per Dokter' 			=> $base->getLang('Laporan Penjualan Obat Per Dokter'),
@@ -3538,7 +3539,7 @@ UNION SELECT 'Direktur RS', '4'";
  	function sub_act_laporan_penjualan_barang($base)/*{{{*/
   {     
 		//B: use_db_mirror
-		 $use_db_mirror = $this->_check_use_db_mirror($base);
+		$use_db_mirror = $this->_check_use_db_mirror($base);
                 if($use_db_mirror == 't') {
                         $db = $base->db; // simpan state $base->db ke variabel sementara
                         $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
@@ -3548,7 +3549,7 @@ UNION SELECT 'Direktur RS', '4'";
                 }	
 		//E: use_db_mirror
   
-		//if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+	//if($_SESSION['userdata']->pid==1) $base->db->debug = true;
    
     $tgl1     = $this->get_var('tgl1');
     $h        = $this->get_var('h');
@@ -3600,7 +3601,11 @@ UNION SELECT 'Direktur RS', '4'";
     $sqlwheremain = '';
         $sqlorderby_main = ($is_rekap == 1) ? ' a.input_date,a.no_resep, a.kode_trans_d ,a.subid' : '';
     
+      if ($jenis_laporan == 'obat_new') {
+        $tpl = $base->_get_tpl('laporan_penjualan_barang_perobat_new.html');
+      } else {
         $tpl = $base->_get_tpl('laporan_penjualan_barang_perobat.html');
+      }
     
         $tpl->defineDynamicBlock(array('list','xls'));
     
@@ -3623,7 +3628,7 @@ UNION SELECT 'Direktur RS', '4'";
     
      
     // sek kosong pada variable yang tidak dipakai
-    if($jenis_laporan == 'obat') 
+    if($jenis_laporan == 'obat' || $jenis_laporan == 'obat_new') 
     {
       $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata') : $base->getLang('Laporan Penjualan Obat');
       $kodePabrik   = '';
@@ -4131,7 +4136,113 @@ UNION SELECT 'Direktur RS', '4'";
             ,f.no_reg, (CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END)
             ,(CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END)
           ORDER BY f.no_reg,f.pid";
-  }else{  
+  } elseif ($jenis_laporan == 'obat_new') {
+    $base->dbQuery("DROP TABLE IF EXISTS tmp_gl_racikan;");	  
+    $base->dbQuery("CREATE TEMP TABLE tmp_gl_racikan AS
+		SELECT
+		    g.gttid_type,
+		    g.subid,
+		    g.kode_brg,
+		    g.kode_satuan,
+		    SUM(g.vol) AS vol
+		FROM gl_transdetail g
+		WHERE g.gttid = 10
+		  AND g.kode_brg IS NOT NULL
+		  AND g.kode_gk IS NOT NULL
+		  AND g.vol IS NOT NULL
+		  AND g.reff_date IS NOT NULL
+		  AND g.kode_satuan IS NOT NULL
+		  $sqlgl
+		  GROUP BY g.gttid_type, g.subid, g.kode_brg, g.kode_satuan;"); 
+
+    $base->dbQuery("DROP TABLE IF EXISTS tmp_gl_retur;");
+    $base->dbQuery("CREATE TEMP TABLE tmp_gl_retur AS
+		SELECT
+		    kode_brg,
+		    kode_satuan,
+		    SUM(vol) AS banyak,
+		    other_id,
+		    reff_code,
+		    gltid
+		FROM gl_transdetail
+		WHERE gttid = 55
+		  AND gttid_type = 1
+		  $sqlgl
+		GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid;"); 
+
+    $base->dbQuery("DROP TABLE IF EXISTS tmp_extra_penjamin;");
+    $base->dbQuery("CREATE TEMP TABLE tmp_extra_penjamin AS
+		SELECT
+		    b.regpid,
+		    string_agg(DISTINCT f.ifirm_name, ',') AS penjamin_tambahan
+		FROM regpatient b
+		LEFT JOIN regpatient_insurance e
+		       ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
+		LEFT JOIN insurance_firm f
+		       ON (e.ifirm_id = f.ifirm_id)
+		GROUP BY b.regpid;"); 
+
+    $sql = "SELECT a.input_date,d.name_real as nama_user, 
+            a.title, a.is_paket,b.kode_trans_d,gl.subid,
+            
+                        (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END) as kode_brg_x, --untuk kode_brg head racikan
+                        (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE 
+                            (CASE WHEN b.kode_brg='OBT00000' THEN gl.kode_brg ELSE b.kode_brg END)
+                          END) as kode_brg , 
+                        (CASE WHEN LOWER(a.title) = 'retur' THEN a.description ELSE 
+                            (CASE WHEN gl.kode_brg='OBT00000' THEN b.nama_barang  ELSE br.nama_brg END)
+                          END) as nama_barang,
+                        (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_satuan ELSE 
+                            (CASE WHEN gl.subid IS NOT NULL THEN gl.kode_satuan ELSE b.kode_satuan END)
+                            END) as kode_satuan,
+                        (CASE WHEN gl.subid IS NOT NULL THEN ABS( gl.vol ) ELSE a.numcount END)  as banyak,
+			(CASE 
+                            WHEN gl.subid IS NOT NULL THEN ABS(gl.vol) * COALESCE(tpd.harga_satuan, 0)
+                            ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END) 
+                         END) as amount,
+                        (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.potongan END)  as potongan,
+                        (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.discount END)  as discount,
+                        (CASE WHEN gl.subid IS NOT NULL THEN COALESCE(tpd.harga_satuan, 0)  
+                         ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END) END) as harga_satuan,
+                         
+            f.no_reg,f.pid, 
+            (CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien, 
+            (CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep, 
+            e.name_real as nama_dokter, 
+            (CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen, 
+            (CASE WHEN LOWER(a.title) = 'retur' THEN 'APOTIK' ELSE h.otoritas_d END) as gudang
+            ,(CASE WHEN f.ifirm_id IS NOT NULL THEN l.ifirm_name ELSE 'UMUM' END) ifirm_name
+            , c.fgid_jp, a.regpid,extra_penjamin.penjamin_tambahan 
+             , f.reg_date as tanggal_masuk, f.discharge_date as tanggal_keluar
+            , (CASE WHEN bp.pay_date IS NOT NULL THEN 'Lunas' ELSE 'Belum Lunas' END) as status_invoice
+            , bp.pay_date as tanggal_bayar
+            , (CASE WHEN f.is_inpatient = 't' THEN 'IP' ELSE 'OP' END) as jenis_pasien
+            , (CASE WHEN j.sex ='f' THEN 'Perempuan' ELSE 'Laki-Laki' END) jenis_kelamin
+        FROM bill_patient_row a 
+           LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d 
+           LEFT JOIN tmp_gl_racikan gl ON (gl.gttid_type = b.kode_trans_d AND a.numcount > 0) 
+           LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg AND a.numcount > 0)
+	   -- TAMBAHAN: Join ke transaksi_puyer_d untuk mendapatkan harga_satuan detail racikan
+           LEFT JOIN transaksi_puyer_d tpd ON (tpd.kode_trans_d = gl.gttid_type AND tpd.kode_brg = gl.kode_brg)
+           -- end join racikan
+           LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
+           LEFT JOIN person d ON a.create_id = d.pid
+           LEFT JOIN person e ON a.doctor_id = e.pid
+           LEFT JOIN regpatient f ON a.regpid = f.regpid
+           LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
+           LEFT JOIN person j ON j.pid = f.pid
+           LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
+           LEFT JOIN department g ON f.current_dept_nr = g.did
+           LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
+           LEFT JOIN bill_patient_payment bp ON a.bpid = bp.bpid
+           LEFT JOIN tmp_gl_retur i ON a.retur_bprid = i.other_id AND a.numcount > 0 AND i.gltid = a.bill_id 
+       	   LEFT JOIN tmp_extra_penjamin extra_penjamin ON a.regpid = extra_penjamin.regpid 
+	   WHERE a.bphid IN (16,29,30,40,43) 
+            ".$sqlwhere." ";
+                      //*/
+                    
+        
+  } else{  
     //*
         $sql = "SELECT a.input_date,d.name_real as nama_user, 
             a.title, a.is_paket,b.kode_trans_d,gl.subid,
@@ -4147,7 +4258,11 @@ UNION SELECT 'Direktur RS', '4'";
                             (CASE WHEN gl.subid IS NOT NULL THEN gl.kode_satuan ELSE b.kode_satuan END)
                             END) as kode_satuan,
                         (CASE WHEN gl.subid IS NOT NULL THEN ABS( gl.vol ) ELSE a.numcount END)  as banyak,
-                        (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE (CASE WHEN a.is_paket is true THEN a.real_amount ELSE a.amount END) END)  as amount,
+                       -- (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE (CASE WHEN a.is_paket is true THEN a.real_amount ELSE a.amount END) END)  as amount,
+			(CASE 
+                            WHEN gl.subid IS NOT NULL THEN ABS(gl.vol) * COALESCE(tpd.harga_satuan, 0)
+                            ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END) 
+                         END) as amount,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.potongan END)  as potongan,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.discount END)  as discount,
                          
@@ -4176,6 +4291,8 @@ UNION SELECT 'Direktur RS', '4'";
                         GROUP BY g.gttid_type,g.subid,g.kode_brg,g.kode_satuan
                        ) gl ON (gl.gttid_type=b.kode_trans_d AND a.numcount > 0)
                      LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg AND a.numcount > 0)
+		      -- TAMBAHAN: Join ke transaksi_puyer_d untuk mendapatkan harga_satuan detail racikan
+                     LEFT JOIN transaksi_puyer_d tpd ON (tpd.kode_trans_d = gl.gttid_type AND tpd.kode_brg = gl.kode_brg)
                      -- end join racikan
            LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
            LEFT JOIN person d ON a.create_id = d.pid
@@ -4230,6 +4347,26 @@ UNION SELECT 'Direktur RS', '4'";
           FROM (".$sql.") a
               
           ORDER BY a.no_reg,a.pid";
+      }elseif ($jenis_laporan=='obat_new'){
+        $sql = "SELECT a.subid,a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg,a.kode_brg_x, a.nama_barang,
+              a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount, a.ifirm_name,
+              a.no_reg,a.pid, a.nama_pasien, a.no_resep, a.nama_dokter, a.departemen, a.gudang, 
+              COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
+              --COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
+              ".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")." 
+              ,a.fgid_jp, a.penjamin_tambahan, a.tanggal_masuk, a.tanggal_keluar
+              ,a.status_invoice, a.tanggal_bayar
+              , b.kel_brg, a.jenis_pasien
+              , a.jenis_kelamin
+              , b.harga_dasar, b.hna
+          FROM (".$sql.") a,
+             mst_barang b
+             ".(($kodeSupp!='') ? "LEFT JOIN obatsupplier c ON b.kode_brg = c.kode_brg" : "")."
+             LEFT JOIN mst_pabrik d ON b.kode_pabrik = d.kode_pabrik
+             ".(($kodeSupp!='') ? "LEFT JOIN mst_supplier e ON c.kode_supp = e.kode_supp" : "")."
+          WHERE a.kode_brg = b.kode_brg
+              ".$sqlwheremain." 
+          ORDER BY ".$sqlorderby_main." DESC ";
       }else{
         $sql = "SELECT a.subid,a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg,a.kode_brg_x, a.nama_barang,
               a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount, a.ifirm_name,
@@ -4316,7 +4453,72 @@ UNION SELECT 'Direktur RS', '4'";
     $last_pabrik = '';
     $last_supp   = '';
     $resep = "";
-        while(!$rs->EOF)
+    if ($is_excel == '1') {
+    set_time_limit(0);
+
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename=Laporan_Penjualan_Obat_dan_Alkes.csv');
+
+    $out = fopen('php://output', 'w');
+
+    // header kolom
+    fputcsv($out, [
+        'No','Tanggal','Departemen','Gudang','User','Nama Item','Kode','Satuan','Qty',
+        'Subtotal','No Reg','Penjamin','Penjamin Tambahan','No RM','Nama Pasien','Dokter',
+        'No Resep','Pabrik','Tgl Masuk','Jenis Kelamin','Jenis Pasien','Jenis Item',
+        'Harga Jual','Status Invoice','Tgl Pelunasan','Pasien Keluar'
+    ]);
+
+    $rs = $base->dbquery($sql);
+    $noo = 0;
+
+    while (!$rs->EOF) {
+        // hitung field yang kamu butuhkan (pakai logika kamu, tapi jangan tpl)
+        $tgl = ($rs->fields['input_date']=='-') ? '-' : date('d-m-Y', strtotime($rs->fields['input_date']));
+        $nama_barang = $rs->fields['nama_barang'];
+        if($rs->fields['title']=='Retur') $nama_barang .= ' [Retur]';
+        if($rs->fields['is_paket']=='t')  $nama_barang .= ' [Paket]';
+
+        fputcsv($out, [
+            ++$noo,
+            $tgl,
+            $rs->fields['departemen'],
+            $rs->fields['gudang'],
+            $rs->fields['nama_user'],
+            $nama_barang,
+            $rs->fields['kode_brg'],
+            $rs->fields['kode_satuan'],
+            round($rs->fields['banyak'],2),
+            ($rs->fields['amount'] + $rs->fields['potongan']),
+            $rs->fields['no_reg'],
+            $rs->fields['ifirm_name'],
+            $rs->fields['penjamin_tambahan'],
+            ($rs->fields['pid']=='' ? '-' : $this->get_medical_record_id($rs->fields['pid'])),
+            $rs->fields['nama_pasien'],
+            $rs->fields['nama_dokter'],
+            $rs->fields['no_resep'],
+            $rs->fields['nama_pabrik'],
+            ($rs->fields['tanggal_masuk'] ? date('d-m-Y', strtotime($rs->fields['tanggal_masuk'])) : ''),
+            $rs->fields['jenis_kelamin'],
+            $rs->fields['jenis_pasien'],
+            $rs->fields['kel_brg'],
+            $rs->fields['hna'],
+            $rs->fields['status_invoice'],
+            ($rs->fields['tanggal_bayar'] ? date('d-m-Y', strtotime($rs->fields['tanggal_bayar'])) : ''),
+            ($rs->fields['tanggal_keluar'] ? date('d-m-Y', strtotime($rs->fields['tanggal_keluar'])) : ''),
+        ]);
+
+        $rs->moveNext();
+
+        // optional: bantu flush biar ga buffer
+        if (($noo % 5000) === 0) { fflush($out); }
+    }
+
+    fclose($out);
+    exit;
+}else{
+   
+    while(!$rs->EOF)
     {         
       
       if($jenis_laporan == 'pabrik')
@@ -4326,14 +4528,7 @@ UNION SELECT 'Direktur RS', '4'";
         else
           $subheader = '';
       }
-      /*elseif($jenis_laporan == 'suplier')
-      {
-         if($last_supp == '' || $last_supp != $rs->fields['nama_supp'])
-          $subheader = '<tr><td colspan="13"><strong>'.strtoupper($rs->fields['nama_supp']).'</strong></td></tr>';
-        else 
-          $subheader = '';
-        $subheader = '';
-      }*/
+
       elseif($jenis_laporan == 'dokter')
       {
         if($last_dokter == '' || $last_dokter != $rs->fields['nama_dokter'])
@@ -4397,16 +4592,6 @@ UNION SELECT 'Direktur RS', '4'";
             }
             //E : untuk racikan
       
-      /**luki: ngga kepake ??
-
-      $supp = $base->dbgetone("SELECT array(SELECT y.nama_supp 
-                         FROM obatsupplier x, mst_supplier y 
-                         WHERE x.kode_supp = y.kode_supp AND x.kode_brg = '".$rs->fields['kode_brg']."')");
-      $supp = str_replace("\"","",$supp);
-      $supp = str_replace("{","- ",$supp);
-      $supp = str_replace("}","",$supp);
-      $supp = str_replace(",","<br> - ",$supp);
-      */
       
       $tpl->AssignDynamic('list', array(
         'SUBHEADER'     => $subheader,
@@ -4428,9 +4613,19 @@ UNION SELECT 'Direktur RS', '4'";
         'VNAMA_DOK'     => $rs->fields['nama_dokter'],
         'VNO_RESEP'     => $rs->fields['no_resep'],
         'VSUPPLIER'     => $supp,
-                'VPABRIK'           => $rs->fields['nama_pabrik'],//icep 04082014
-		'VIEWPASIENKONSI2'=> $jenis_laporan == 'pasien_konsi' ? 'style="display:none"' : '',
-		'BG_PAKET'	=> $rs->fields['is_paket']=='t'? '#fdc7c7' :'',
+        'VPABRIK'           => $rs->fields['nama_pabrik'],//icep 04082014
+		    'VIEWPASIENKONSI2'=> $jenis_laporan == 'pasien_konsi' ? 'style="display:none"' : '',
+		    'BG_PAKET'	=> $rs->fields['is_paket']=='t'? '#fdc7c7' :'',
+        'VTGL_MASUK' => date('d-m-Y',strtotime($rs->fields['tanggal_masuk'])),
+        'VJENIS_KELAMIN' => $rs->fields['jenis_kelamin'],
+        'VJENIS_PASIEN' => $rs->fields['jenis_pasien'],
+        'VJENIS_KELAMIN' => $rs->fields['jenis_kelamin'],
+        'VJENIS_ITEM' => $rs->fields['kel_brg'],
+        'VHARGA_JUAL' =>  $this->format_money($base,$rs->fields['hna']),
+        'VSTATUS_INVOICE' => $rs->fields['status_invoice'],
+        'VTANGGAL_PELUNASAN' => date('d-m-Y',strtotime($rs->fields['tanggal_bayar'])),
+        'VPASIEN_KELUAR' => date('d-m-Y',strtotime($rs->fields['tanggal_keluar'])),
+
       ));
       $tpl->parseConcatDynamic('list');
             if($resep!=$rs->fields['no_resep']) $tores += 1;
@@ -4446,25 +4641,15 @@ UNION SELECT 'Direktur RS', '4'";
       
       $rs->moveNext();
     }
-    if($_SESSION['userdata']->pid==1)
-        {
-            //var_dump($tores, $totem);
-        }
-        
+}
+
     $tpl->assign(array(
       'VTOTAL'    => $this->format_money($base,$total),
       'VTOTAL_ITEM'   => $this->format_money($base,$total_item),
-            'VTORES'    => $tores,
-            'VTOTEM'    => $totem,
+      'VTORES'    => $tores,
+      'VTOTEM'    => $totem,
     ));
 
-		//B: use_db_mirror
-		if($use_db_mirror == 't') {
-      $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
-			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
-			$base->db = $db; // kembalikan variabel $base->db ke state awal
-		}
-		//E: use_db_mirror
     
         $this->tpl = $tpl;  
   }/*}}}*/
@@ -6325,7 +6510,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 
   function sub_tebusan_resep_elektronik($base) /*{{{*/
   {
-    if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //if($this->S['userdata']->pid==1)$base->db->debug=true;
     //$base->db->debug = 1;
     $tpl = $base->_get_tpl('apotek.report.tebusan_resep_elektronik.html');
 
@@ -6369,13 +6554,22 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     $doctor_id = $this->get_var('doctor_id');
 		$ftid = @intval($this->get_var('ftid'));
 		$kode_gk = @intval($this->get_var('kode_gk'));
-    //$status_ditebus = $this->get_var('status_ditebus');
+    $status_ditebus = $this->get_var('status_ditebus');
 
     $addsql = "";
     if($fnama) $addsql .= " AND UPPER(zb.name_real) LIKE UPPER('%{$fnama}%')";
     if($doctor_id) $addsql .= " AND a.kode_dr={$doctor_id}";
-    //if($status_ditebus==1) $addsql .= " AND f.kode_trans > 0"; // ditebus
-    //elseif($status_ditebus==2) $addsql .= " AND COALESCE(f.kode_trans,0) = 0"; // tidak ditebus
+
+    if($status_ditebus == 'ditebus'){
+      $addstatus = " AND xx.status is null ";
+    }else if($status_ditebus == 'dihapus'){
+      $addstatus = " AND xx.status = 'Dihapus' ";
+    }else if($status_ditebus == 'diganti'){
+      $addstatus = " AND xx.status = 'Diganti' ";
+    }else if($status_ditebus == 'manual'){
+      $addstatus = " AND xx.status = 'Diluar Resep Dokter' ";
+    }
+
     if($fnorm) $addsql .= " AND zb.pid = {$fnorm}";
     if($fnoreg) $addsql .= " AND za.no_reg = '{$fnoreg}'";
 		if ($ftid) {
@@ -6387,66 +6581,68 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 		}
     if($kode_gk) $addsql .= " AND c.kode_gk = {$kode_gk}";
 
-		$sql = "SELECT y.regpid, y.no_reg, x.no_resep, x.tgl_eresep, x.tanggal::timestamp(0), COALESCE(ab.type_name, 'Pribadi') AS type_name,
-				x.otoritas_d, format_rm(y.pid) AS norm, z.name_real AS nama_pasien, zz.name_real AS nama_dokter, y.is_inpatient,
-				y.ifirm_id, COALESCE(aa.fgid, 1) AS fgid, y.current_bed_nr, json_agg(row_to_json(x)) AS detail_resep
-			FROM (
-				-- SQL2 --
-				WITH aa AS (
-					-- SQL1 --
-					SELECT 1 AS sumber, a.kode_trans AS kode_trans_daily, c.no_resep, c.kode_trans,
-						b.kode_brg AS kode_brg_eresep, b.nama_barang AS nama_barang_eresep, b.kode_satuan AS kode_satuan_eresep,
-						b.banyak AS qty_eresep, b.harga_satuan AS harga_eresep,
-						d.kode_brg AS kode_brg_tebus, d.nama_barang AS nama_barang_tebus, d.kode_satuan AS kode_satuan_tebus,
-						d.banyak AS qty_tebus, d.harga_satuan AS harga_tebus,
-						(b.banyak - d.banyak) AS selisih, a.tanggal::date AS tgl_eresep,
-						b.notes, a.noreg, a.tanggal, c.kode_gk, e.otoritas_d,
-						(CASE
-							WHEN COALESCE(b.kode_brg_ganti, '') <> '' AND COALESCE(b.notes, '') <> '' THEN 'Diganti'
-							WHEN d.banyak IS NULL AND COALESCE(b.kode_brg_ganti, '') = '' AND COALESCE(b.notes, '') <> '' THEN 'Dihapus'
-						END) AS status
-					FROM transaksi_daily a
-					INNER JOIN transaksi_daily_d b ON a.kode_trans = b.kode_trans
-					LEFT JOIN transaksi c ON a.kode_trans = c.kode_trans_daily
-					LEFT JOIN transaksi_d d ON c.kode_trans = d.kode_trans
-						AND COALESCE(NULLIF(b.kode_brg_ganti, ''), b.kode_brg) = d.kode_brg
-					LEFT JOIN mst_otoritas_d e ON c.kode_gk = e.kode_otoritas_d
-					INNER JOIN regpatient za ON a.noreg = za.regpid
-					INNER JOIN person zb ON za.pid = zb.pid
-					INNER JOIN person zc ON a.kode_dr = zc.pid
-					LEFT JOIN insurance_firm zd ON za.ifirm_id = zd.ifirm_id
-					LEFT JOIN firm_type h ON (zd.ftid = h.ftid)
-					WHERE 1=1
-						AND a.tanggal::date BETWEEN '{$tgl1}'::date AND '{$tgl2}'::date
-						{$addsql}
-					-- SQL1 --
-				)
-				SELECT aa.* FROM aa
-				UNION ALL
-				SELECT 2 AS sumber, ad.kode_trans AS kode_trans_daily, ab.no_resep, ab.kode_trans,
-					NULL AS kode_brg_eresep, NULL AS nama_barang_eresep, NULL AS kode_satuan_eresep,
-					NULL AS qty_eresep, NULL AS harga_eresep,
-					ac.kode_brg AS kode_brg_tebus, ac.nama_barang AS nama_barang_tebus, ac.kode_satuan AS kode_satuan_tebus,
-					ac.banyak AS qty_tebus, ac.harga_satuan AS harga_tebus,
-					(0 - ac.banyak) AS selisih, ad.tanggal::date AS tgl_eresep,
-					NULL AS notes, ab.noreg, ad.tanggal, ab.kode_gk, ae.otoritas_d,
-					'Diluar Resep Dokter' AS status
-				FROM transaksi ab
-				INNER JOIN transaksi_d ac ON ab.kode_trans = ac.kode_trans
-					AND NOT EXISTS (SELECT 1 FROM aa WHERE aa.kode_brg_eresep = ac.kode_brg OR aa.kode_brg_tebus = ac.kode_brg)
-				INNER JOIN transaksi_daily ad ON ab.kode_trans_daily = ad.kode_trans
-				INNER JOIN mst_otoritas_d ae ON ab.kode_gk = ae.kode_otoritas_d
-				WHERE ab.kode_trans = ANY(SELECT aa.kode_trans FROM aa)
-				-- SQL2 --
-			) x
-			INNER JOIN regpatient y ON x.noreg = y.regpid
-			INNER JOIN person z ON y.pid = z.pid
-			INNER JOIN person zz ON y.doctor_id = zz.pid
-			LEFT JOIN insurance_firm aa ON y.ifirm_id = aa.ifirm_id
-			LEFT JOIN firm_type ab ON aa.ftid = ab.ftid
-			GROUP BY y.regpid, y.no_reg, x.no_resep, x.tgl_eresep, x.tanggal, ab.type_name, x.otoritas_d,
-				y.pid, z.name_real, zz.name_real, y.is_inpatient, y.ifirm_id, aa.fgid, y.current_bed_nr
-			ORDER BY x.tanggal DESC";
+		 $sql = "SELECT y.regpid, y.no_reg, x.no_resep, x.tgl_eresep, x.tanggal::timestamp(0), COALESCE(ab.type_name, 'Pribadi') AS type_name,
+                                x.otoritas_d, format_rm(y.pid) AS norm, z.name_real AS nama_pasien, zz.name_real AS nama_dokter, y.is_inpatient,
+                                y.ifirm_id, COALESCE(aa.fgid, 1) AS fgid, y.current_bed_nr, json_agg(row_to_json(x)) AS detail_resep
+                        FROM (
+                                SELECT xx.* FROM (
+                                -- SQL2 --
+                                WITH aa AS (
+                                        -- SQL1 --
+                                        SELECT 1 AS sumber, a.kode_trans AS kode_trans_daily, c.no_resep, c.kode_trans,
+                                                b.kode_brg AS kode_brg_eresep, b.nama_barang AS nama_barang_eresep, b.kode_satuan AS kode_satuan_eresep,
+                                                b.banyak AS qty_eresep, b.harga_satuan AS harga_eresep,
+                                                d.kode_brg AS kode_brg_tebus, d.nama_barang AS nama_barang_tebus, d.kode_satuan AS kode_satuan_tebus,
+                                                d.banyak AS qty_tebus, d.harga_satuan AS harga_tebus,
+                                                (b.banyak - d.banyak) AS selisih, a.tanggal::date AS tgl_eresep,
+                                                b.notes, a.noreg, a.tanggal, c.kode_gk, e.otoritas_d,
+                                                (CASE
+                                                        WHEN COALESCE(b.kode_brg_ganti, '') <> '' AND COALESCE(b.notes, '') <> '' THEN 'Diganti'
+                                                        WHEN d.banyak IS NULL AND COALESCE(b.kode_brg_ganti, '') = '' AND COALESCE(b.notes, '') <> '' THEN 'Dihapus'
+                                                END) AS status
+                                        FROM transaksi_daily a
+                                        INNER JOIN transaksi_daily_d b ON a.kode_trans = b.kode_trans
+                                        LEFT JOIN transaksi c ON a.kode_trans = c.kode_trans_daily
+                                        LEFT JOIN transaksi_d d ON c.kode_trans = d.kode_trans
+                                                AND COALESCE(NULLIF(b.kode_brg_ganti, ''), b.kode_brg) = d.kode_brg
+                                        LEFT JOIN mst_otoritas_d e ON c.kode_gk = e.kode_otoritas_d
+                                        INNER JOIN regpatient za ON a.noreg = za.regpid
+                                        INNER JOIN person zb ON za.pid = zb.pid
+                                        INNER JOIN person zc ON a.kode_dr = zc.pid
+                                        LEFT JOIN insurance_firm zd ON za.ifirm_id = zd.ifirm_id
+                                        LEFT JOIN firm_type h ON (zd.ftid = h.ftid)
+                                        WHERE 1=1
+                                                AND a.tanggal::date BETWEEN '{$tgl1}'::date AND '{$tgl2}'::date
+                                                {$addsql}
+                                        -- SQL1 --
+                                )
+                                SELECT aa.* FROM aa
+                                UNION ALL
+                                SELECT 2 AS sumber, ad.kode_trans AS kode_trans_daily, ab.no_resep, ab.kode_trans,
+                                        NULL AS kode_brg_eresep, NULL AS nama_barang_eresep, NULL AS kode_satuan_eresep,
+                                        NULL AS qty_eresep, NULL AS harga_eresep,
+                                        ac.kode_brg AS kode_brg_tebus, ac.nama_barang AS nama_barang_tebus, ac.kode_satuan AS kode_satuan_tebus,
+                                        ac.banyak AS qty_tebus, ac.harga_satuan AS harga_tebus,
+                                        (0 - ac.banyak) AS selisih, ad.tanggal::date AS tgl_eresep,
+                                        NULL AS notes, ab.noreg, ad.tanggal, ab.kode_gk, ae.otoritas_d,
+                                        'Diluar Resep Dokter' AS status
+                                FROM transaksi ab
+                                INNER JOIN transaksi_d ac ON ab.kode_trans = ac.kode_trans
+                                        AND NOT EXISTS (SELECT 1 FROM aa WHERE aa.kode_brg_eresep = ac.kode_brg OR aa.kode_brg_tebus = ac.kode_brg)
+                                INNER JOIN transaksi_daily ad ON ab.kode_trans_daily = ad.kode_trans
+                                INNER JOIN mst_otoritas_d ae ON ab.kode_gk = ae.kode_otoritas_d
+                                WHERE ab.kode_trans = ANY(SELECT aa.kode_trans FROM aa)
+                                -- SQL2 --
+                                ) xx WHERE 1=1 $addstatus
+                        ) x
+                        INNER JOIN regpatient y ON x.noreg = y.regpid
+                        INNER JOIN person z ON y.pid = z.pid
+                        INNER JOIN person zz ON y.doctor_id = zz.pid
+                        LEFT JOIN insurance_firm aa ON y.ifirm_id = aa.ifirm_id
+                        LEFT JOIN firm_type ab ON aa.ftid = ab.ftid
+                        GROUP BY y.regpid, y.no_reg, x.no_resep, x.tgl_eresep, x.tanggal, ab.type_name, x.otoritas_d,
+                                y.pid, z.name_real, zz.name_real, y.is_inpatient, y.ifirm_id, aa.fgid, y.current_bed_nr
+                        ORDER BY x.tanggal DESC";
 
     if(!empty($this->P))  $arr=$this->P;
     else if(!empty($this->Q)) $arr=$this->Q;
@@ -6578,7 +6774,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     $sql = "SELECT name_real,pid FROM person WHERE is_doctor=TRUE ORDER BY name_real";
     $rs = $base->dbquery($sql);
 
-    $sql = "SELECT 'Ditebus', 1 UNION ALL SELECT 'Tidak ditebus', 2";
+    $sql = "SELECT 'Ditebus', 'ditebus' UNION ALL SELECT 'Tidak ditebus', 'dihapus' UNION ALL SELECT 'Obat Diganti', 'diganti' UNION ALL SELECT 'Ditambah Manual', 'manual'";
     $rsstatusditebus = $base->dbquery($sql);
 
 		$rs_ft = $base->dbquery("SELECT 'Pribadi' AS type_name, -1 UNION ALL

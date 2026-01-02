@@ -10,10 +10,11 @@ function fungsiTampil(){
 	var account = frm.account.value;
 	var startdate = frm.startdate.value;
 	var enddate = frm.enddate.value;
+	var tiperegis = frm.tipe_regis.value
 
 	var r_type = frm.r_type.value;
 
-	var urlnya = 'print.php?mod=accounting_noheader&cmd=popup_laporan_pajak&startdate='+startdate+'&enddate='+enddate+'&account='+account;
+	var urlnya = 'print.php?mod=accounting_noheader&cmd=popup_laporan_pajak&tipe_regis='+tiperegis+'&startdate='+startdate+'&enddate='+enddate+'&account='+account;
 
 	if(account == 'MY_PPH21_CONSULTANT'){
 		
@@ -267,6 +268,15 @@ var pilih = document.getElementById('account').value;
 					<label>Tampilkan data per komponen (lebih lambat) </label>
 					<input type="radio" name="detail_rekap" value="t" /> Ya
 					<input type="radio" name="detail_rekap" value="f" checked /> Tidak
+				</div>
+			</fieldset>
+			<fieldset class="fth filter MY_PPN_KELUAR" style="display:none">
+				<div>
+					<label>Tipe Registrasi </label>
+					<select name="tipe_regis" id="tipe_regis">
+						<option value="t">Rawat Inap</option>
+						<option value="f">Rawat Jalan</option>
+					</select>
 				</div>
 			</fieldset>
 			<fieldset class="fth" id="td_kode_supp" style="display:none">

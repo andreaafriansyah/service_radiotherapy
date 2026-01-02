@@ -1,0 +1,27 @@
+<h1>{TITLE} - LAPORAN SIRANAP</h1>
+<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>NAMA RUANGAN</th>
+				<th>KELAS KEMENKES</th>
+				<th>JUMLAH TEMPAT TIDUR</th>
+				<th>JUMLAH TEMPAT TIDUR TERPAKAI</th>
+				<th>COVID</th>
+				<th>UPDATE</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VRS}</td>
+				<td>{VMAPPING}</td>
+				<td>{VJMLBED}</td>
+				<td>{VJMLBEDTERPAKAI}</td>
+				<td>{VCBCOVID}</td>
+				<td align="center"><input class="btn btn-success" type="button" name="button" value="UPDATE" onclick="mapping_act('{HRID}')"></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table> 

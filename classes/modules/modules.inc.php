@@ -2947,7 +2947,7 @@ function _update_soap_file($base, $regpid, $odid)/*{{{*/
 
   function _write_sysmax_file($base, $locid, $status,$from='')/*{{{*/
   {
-	  #$base->db->debug = true;
+	 // if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	 $sqlOLD15082020 = "SELECT CASE WHEN b.pid=0 THEN '00' ELSE format_rm(b.pid) END as pid,
                 CASE WHEN b.pid=0 THEN b.nama_bebas ELSE c.name_real END as pname,
                 CASE WHEN b.pid=0 THEN b.alamat_bebas ELSE array_to_string(ARRAY[c.addr_str,c.addr_city,c.addr_zip,c.addr_province],'^') END as address,
@@ -3080,7 +3080,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     $str .= "order_control=".$status."\n";
     $str .= $data_str;
     $str .= "[END]";
-    
+
     if (!$handle = fopen($filename, 'w')) 
        $msg = "Cannot open file ($filename)";
     else if (fwrite($handle, $str) === FALSE) 
@@ -3088,13 +3088,15 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     else
       $msg = "Success, write sysmax file";
 
+ //    if($this->S['userdata']->pid == 1 ) echo $str . '<br><br>' . $msg; die();
+
     fclose($handle);
 
-		if($from == 'modul_pasien'){
+    if($from == 'modul_pasien'){
       $path1 = '/var/www/teramedikv5/sysmex/';
     }else{
     	$path1 = $base->kcfg['basedir'].'sysmex/';
-		}
+    }
     //if($_SESSION['userdata']->pid == 2) $path = $kcfg['basedir'].'sysmex_23112010/';
         //$path = $kcfg['basedir'].'sysmex_tmp/';
     //get_message_id
@@ -4352,16 +4354,20 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
       $kode_resep = $kode_resep.$kode_trans;
 
       return $kode_resep;
-    }
-
+    } 
     // With Reset Per Hari
     function get_no_resep_rev_new ($base, $is_apotek, $kode_gk)
     {
+	$kode_gk_gas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='gudang_gas_medis'");
+	$kode_resep = $is_apotek == 't' ? "R" : "I";
+
       $kode_gk = str_pad($kode_gk, 3, '0', STR_PAD_LEFT);
-      $kode_resep = $is_apotek == 't' ? "R" : "I";
       $kode_resep = $kode_resep.date('ymd').$kode_gk;
       $length_gk = strlen($kode_gk);
       $length_resep = 9 + $length_gk;
+
+      $sqllock = "SELECT no_resep FROM transaksi WHERE no_resep LIKE '$kode_resep%' ORDER BY no_resep DESC FOR UPDATE";
+      $base->dbquery($sqllock);
 
       $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
       $rs = $base->dbQuery($sql);
@@ -4370,6 +4376,22 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
       return $kode_resep.$no_urut;
     }
+
+	function get_no_resep_gas_medis ($base, $is_apotek, $kode_gk){
+		$kode_resep = "G";
+
+		$kode_gk = str_pad($kode_gk, 3, '0', STR_PAD_LEFT);
+		$kode_resep = $kode_resep.date('ymd').$kode_gk;
+		$length_gk = strlen($kode_gk);
+		$length_resep = 9 + $length_gk;
+
+		$sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
+		$rs = $base->dbQuery($sql);
+
+		$no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);
+
+		return $kode_resep.$no_urut;
+	}
 
     function _cb_pos_pl($base, $name, $value){
 
@@ -4790,6 +4812,135 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		return $this->use_db_mirror;
 	} /*}}}*/
 	//E: use_db_mirror
+
+	function show_hide_petty_ar($base) {
+		// Ambil data dari configs_rs
+		$akses_dicari_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_btn_petty_ar'");
+
+		// Convert "1,2,3" jadi array ['1','2','3']
+		$akses_dicari = array_map('trim', explode(',', $akses_dicari_raw));
+
+		// get pid dari session user
+		$pid = $this->S['userdata']->pid;
+
+		// Cek apakah pid valid dan termasuk dalam daftar akses
+		if (!empty($pid) && in_array($pid, $akses_dicari)) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	function show_btn_btl_approve($base){
+                // Ambil data dari configs_rs
+                $akses_dicari_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_btl_approve_pc'");
+
+                // Convert "1,2,3" jadi array ['1','2','3']
+                $akses_dicari = array_map('trim', explode(',', $akses_dicari_raw));
+
+                // get pid dari session user
+                $pid = $this->S['userdata']->pid;
+
+                // Cek apakah pid valid dan termasuk dalam daftar akses
+                if (!empty($pid) && in_array($pid, $akses_dicari)) {
+                        return true;
+                } else {
+                        return false;
+                }
+	}
+
+        // dibuat global supaya tidak buat berurang kali by hilman
+        function temp_kop_surat($base){
+                $rs_logo = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'report_image'");
+
+                $rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+
+                $rs_addr = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_address'");
+
+                $rs_phone = $base->dbGetOne("SELECT data FROM configs WHERE confname='company_phone'");
+
+                $rs_fax = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_fax'");
+
+                $rs_city = $base->dbGetOne("SELECT data FROM configs WHERE confname='city'");
+
+                $rs_prov = $base->dbGetOne("SELECT data FROM configs WHERE confname='provinsi'");
+
+                $html = '
+                                <style>
+                                    #lhd {    
+                                                border-bottom: 3px double #000000;    
+                                                clear: both;    
+                                                overflow: hidden;   
+                                                margin: 10px 0;                
+                                                margin-top: 0px;
+                                                font-size: 0.8em;
+                                                padding: 0 10px;
+                                        }
+                                        
+                                        #lhd .lgo {
+                                                float: left;
+                                                margin: 0; 
+                                                margin-bottom: 25px;
+                                        }
+                                        
+                                        #lhd .ttl {    
+                                                float: left;    
+                                                line-height: 1.2em;
+                                                padding: 15px 0 10px 0;
+                                                margin-left: 10px;
+                                                margin-top: -5px;
+                                                float: right;
+                                        }
+
+                                        #lhd .ttl span.nme {
+                                                font-family: "Tw Cen MT";
+                                                font-weight: bold;
+                                                font-size: 1.5em;
+                                                margin-bottom: 5px;
+                                        }
+                                        #lhd .ttl span {
+                                                display: block;
+                                        }
+                                        .fontman {
+                                                font-family: "Tw Cen MT";
+                                                font-size: 1.0em;
+
+
+                                        }                                       
+
+                                </style>
+                                <div id="lhd" style="margin-top: 0px;">
+                                        <div class="lgo" style="margin-bottom: 25px;"><img src="'.$rs_logo.'" style="height: 65px;"></div>
+                                        <div class="ttl" style="margin-left: 10px ; margin-top: -5px; float: right;">
+                                                <span class="nme">'.$rs_name.'</span>
+                                                <span class="fontman">'.$rs_addr.'</span>
+                                                <span class="fontman">Phone : '.$rs_phone.', Fax : '.$rs_fax.'</span>
+                                                <span class="fontman">'.$rs_city.' - '.$rs_prov.'</span>
+                                        </div>
+                                </div>';
+
+                return $html;
+        }
+
+		function temp_kop_excel($base){
+	            $rs_logo = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'report_image'");
+
+                $rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+
+                $rs_addr = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_address'");
+
+                $rs_phone = $base->dbGetOne("SELECT data FROM configs WHERE confname='company_phone'");
+
+                $rs_fax = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_fax'");
+
+                $rs_city = $base->dbGetOne("SELECT data FROM configs WHERE confname='city'");
+
+                $rs_prov = $base->dbGetOne("SELECT data FROM configs WHERE confname='provinsi'");	
+				
+				return $rs_name;
+		}
+
+
 
 }
 

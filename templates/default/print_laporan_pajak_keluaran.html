@@ -1,122 +1,168 @@
 <!-- print_overiew_ledger_bs -->
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <script language="javascript">
-//by cv 130715
-function to_excel()
-{
-    link = '&startdate='+$("#startdate").val()+'&enddate='+$("#enddate").val();
-    link += '&noreg='+$("#noreg").val();
+     //by cv 130715
+     function to_excel() {
+          link = '&startdate=' + $("#startdate").val() + '&enddate=' + $("#enddate").val();
+          link += '&noreg=' + $("#noreg").val();
 
-    window.location.replace('?mod=accounting_noheader&cmd=popup_laporan_pajak&account=MY_PPN_KELUAR&is_excel=t'+link);
+          window.location.replace('?mod=accounting_noheader&cmd=popup_laporan_pajak&account=MY_PPN_KELUAR&is_excel=t' + link);
 
-    $("#print").val('');
-    $("#xls").val('');
-}
+          $("#print").val('');
+          $("#xls").val('');
+     }
 </script>
 
 <html>
+
 <head>
-<title>Sistem Informasi Rumah Sakit</title>
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
-<style type="text/css">
-      @import url("assets/styles/reset.css");
-      @import url("assets/styles/frame.css");
-</style>
-<style type="text/css" media="print">
-      @import url("assets/styles/print.css");
-</style>
-<script language="JavaScript" src="images/popUp.js"></script>
-<script type="text/javascript" src="assets/scripts/jquery.js"></script>
-<script language="JavaScript" src="assets/scripts/jquery.jeditable.mini.js"></script>
+     <title>Sistem Informasi Rumah Sakit</title>
+     <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+     <style type="text/css">
+          @import url("assets/styles/reset.css");
+          @import url("assets/styles/frame.css");
+     </style>
+     <style type="text/css" media="print">
+          @import url("assets/styles/print.css");
+     </style>
+     <script language="JavaScript" src="images/popUp.js"></script>
+     <script type="text/javascript" src="assets/scripts/jquery.js"></script>
+     <script language="JavaScript" src="assets/scripts/jquery.jeditable.mini.js"></script>
 </head>
+
 <body>
-<div class="print_function" id="divButtons">
-    <input type="button" value="Print"  onClick="window.print();">
-		<input type="button" value="Excel"  onClick="to_excel();"/>
-    <input type="button" value="Close" onClick="JavaScript:window.close();">
-		<input name="id_show" id="id_show" type="hidden" value="n" />
-		<input type="hidden" name="startdate" id="startdate" value="{STARTDATE}" />
-    <input type="hidden" name="enddate" id="enddate" value="{ENDDATE}" />
-    <input type="hidden" name="noreg" id="noreg" value="{VNOREG}" />
-</div>
+     <div class="print_function" id="divButtons">
+          <input type="button" value="Print" onClick="window.print();">
+          <input type="button" value="Excel" onClick="to_excel();" />
+          <input type="button" value="Close" onClick="JavaScript:window.close();">
+          <input name="id_show" id="id_show" type="hidden" value="n" />
+          <input type="hidden" name="startdate" id="startdate" value="{STARTDATE}" />
+          <input type="hidden" name="enddate" id="enddate" value="{ENDDATE}" />
+          <input type="hidden" name="noreg" id="noreg" value="{VNOREG}" />
+     </div>
+     <div class="print">
+          {header_print}
+          <h1>
+               {header_excel} <br>
+               {Laporan_Pajak}<span>Periode : {STARTDATE} Until {ENDDATE} <br> {ACCOUNT}<br>
+                    {CARI}
+               </span>
+          </h1>
 
-<div class="print">
+          <table width="100%">
+               <tr>
+                    <td>
+                         <table width="100%" class="bordered">
+                              <thead>
+                                   <tr>
+                                           <tr>
+                                                <th>No</th>
+                                                <th align="center">
+                                                     No Registrasi
+                                                </th>
+                                                <th align="center">
+                                                     No Registrasi Induk
+                                                </th>
+                                                <th align="center">
+                                                     Tipe Registrasi
+                                                </th>
+                                                <th align="center">
+                                                     Kode Obat
+                                                </th>
+                                                <th align="center">
+                                                     Nama Obat
+                                                </th>
+                                                <th align="center">
+                                                     Pendapatan
+                                                </th>
+                                                <th align="center">
+                                                     COA Pendapatan
+                                                </th>
+                                                <th align="center">
+                                                     Diskon / Selisih
+                                                </th>
+                                                <th align="center">
+                                                     COA Diskon / Selisih
+                                                </th>
+                                                <th align="center">
+                                                     COA PPN
+                                                </th>
+                                                <th align="center">
+                                                     PPN
+                                                </th>
+                                                <th align="center">
+                                                     Total
+                                                </th>
+                                           </tr>  
+                                   </tr>
+                              </thead>
+                              <tbody>
+                                   <!-- BEGIN DYNAMIC BLOCK: row -->
+                                   <tr>
+                                                <td width="1">
+                                                     {VNO}
+                                                </td>
+                                                <td width="10%" align="center">
+                                                     {VNOREG_NYA}
+                                                </td>
+                                                <td width="10%" align="center">
+                                                     {VNOREG_INDUK}
+                                                </td>
+                                                <td width="7%" align="center">
+                                                     {VTIPEREG_NYA}
+                                                </td>
+                                                <td width="7%" align="center">
+                                                     {VKODE_BRG}
+                                                </td>
+                                                <td width="7%" align="center">
+                                                     {VNAMA_BRG}
+                                                </td>
+                                                <td align="right">
+                                                     {VPENDAPATAN_NYA}
+                                                </td>
+                                                <td align="right">
+                                                     {VCOA_PDP}
+                                                </td>
+                                                <td align="right">
+                                                     {VDISKON_NYA}
+                                                </td>
+                                                <td align="right">
+                                                     {VCOA_SELISIH}
+                                                </td>
+                                                <td align="right">
+                                                     {VCOA_PPN}
+                                                </td>
+                                                <td align="right">
+                                                     {VPPN_NYA}
+                                                </td>
+                                                <td align="right">
+                                                     {VTOTAL_NYA}
+                                                </td>
+                                    </tr>  
+                                   <!-- END DYNAMIC BLOCK: row -->
+                              </tbody>
+                              <tfoot>
+                                           <tr>
+                                                <td colspan="3" align="right"><b>Total</b></td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <td align="right"><b>{VTOT_PENDAPATAN}</b></td>
+                                        <td>&nbsp;</td>
+                                        <td align="right"><b>{VTOT_SELISIH}</b></td>
+                                        <td>&nbsp;</td>
+                                        <td>&nbsp;</td>
+                                        <td align="right"><b>{VTOT_PPN}</b></td>
+                                        <td align="right"><b>{VTOT_TOTAL}</b></td>
+                                   </tr>
+  
+                              </tfoot>
+                         </table>
+                    </td>
+               </tr>
+          </table>
+     </div>
 
-  <h1>
-   {Laporan_Pajak}<span>Periode : {STARTDATE} Until {ENDDATE} <br> {ACCOUNT}<br>
- {CARI}
- </span>
-  </h1>
+</body>
 
-    <table width="100%">
-      <tr>
-          <td>
-                <table width="100%" class="bordered">
-                <thead>
-                <tr>
-										<th>No</th>
-                    <th align="center">
-                         No Registrasi
-                    </th>
-                    <th align="center">
-                         Tipe Registrasi
-                    </th>
-                    <th align="center">
-                         Pendapatan
-                    </th>
-                    <th align="center">
-                         Diskon / Selisih
-                    </th>
-                    <th align="center">
-                         Total
-                    </th>
-                    <th align="center">
-                         PPN
-                    </th>
-									</tr>
-									</thead>
-									<tbody>
-									<!-- BEGIN DYNAMIC BLOCK: row -->
-                    <tr>
-												<td width="1">
-														{VNO}
-												</td>
-                        <td width="10%" align="center">
-                             {VNOREG_NYA}
-                        </td>
-                        <td width="7%" align="center">
-                             {VTIPEREG_NYA}
-                        </td>
-                        <td align="right">
-                             {VPENDAPATAN_NYA}
-                        </td>
-                        <td align="right">
-                             {VDISKON_NYA}
-                        </td>
-                        <td align="right">
-                             {VTOTAL_NYA}
-                        </td>
-                        <td align="right">
-                             {VPPN_NYA}
-                        </td>
-										</tr>
-										<!-- END DYNAMIC BLOCK: row -->
-									</tbody>
-									<tfoot>
-											<tr>
-													<td colspan="3" align="right"><b>Total</b></td>
-													<td align="right"><b>{VTOT_PENDAPATAN}</b></td>
-													<td align="right"><b>{VTOT_SELISIH}</b></td>
-													<td align="right"><b>{VTOT_TOTAL}</b></td>
-													<td align="right"><b>{VTOT_PPN}</b></td>
-											</tr>
-									</tfoot>
-									</table>
-				</td>
-		</tr>
-	</table>
-</div>
-
-    </body>
 </html>
-

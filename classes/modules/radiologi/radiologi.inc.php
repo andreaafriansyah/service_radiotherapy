@@ -551,10 +551,11 @@ class radiologi extends modules
 		#$rec['gmtid'] = $this->get_var('gmtid');
 		$rec['is_kontras'] = $this->get_var('is_kontras');
 		$rec['is_reserve']= $this->get_var('is_janji');
-	    	$rec['doctor_share']=$this->get_var('doctor_share');
+		$rec['doctor_share']=$this->get_var('doctor_share');
 		$rec['doctor_share_m']=$this->get_var('doctor_share_m');
 		$rec['rgrid']=$this->get_var('rgrid');
 		$rec['modify_id'] = $rec['create_id'] = $_SESSION['userdata']->pid;
+		$rec['service_code'] = $this->get_var('service_code');
 		
 		// SET COA ambil dari DEPARTMENT
 		$coaid 		= $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");
@@ -776,7 +777,7 @@ class radiologi extends modules
 			'VRSID'		=>	$rs->fields['rsid'],
 			'VDOK_SHARE'=>$rs->fields['doctor_share'],
   			'VDOK_SHARE_M'=>$rs->fields['doctor_share_m'],
-			
+			'VSERVICE'	  => $rs->fields['service_code'],
 			'VMODALITY'		=>	$rs->fields['pacs_modality'],
 			'pacs_modality'		=>	$rs->fields['pacs_modality'],
 			'VSTUDYIUID'		=>	$rs->fields['pacs_studyiuid'],
@@ -1012,7 +1013,7 @@ class radiologi extends modules
 		$rec['coaid_inpatient'] 		= $coaid_in;
 		$rec['coaid_cost_inpatient']	= $coaid_cost_in;
 		$rec['coaid_provision'] 		= $coaid_prov;
-
+		$rec['service_code']			= $this->get_var('service_code');
 		/*
 		$rec['coaid'] 					= $this->get_var('coaid');
 		$rec['coaid_inpatient'] 		= $this->get_var('coaid_inpatient');
@@ -5735,7 +5736,7 @@ class radiologi extends modules
 
 	  	$tpl->defineDynamicBlock('row');
 		$this->info_rs($base, $tpl);
-		$this->_infors($base, $tpl);
+		//$this->_infors($base, $tpl);
 
 	  	$base->kcfg['debug_level'] = 2;
       	$d = new DateParse;
@@ -7334,7 +7335,7 @@ class radiologi extends modules
 					AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
 					GROUP BY a.romid,a.rsid, c.is_closed, status_bill) bb ON a.romid = bb.romid
 				LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
-				LEFT JOIN person d ON a.confirmed_id = d.pid
+				LEFT JOIN person d ON a.konfirm_id = d.pid
         INNER JOIN regpatient b ON a.regpid=b.regpid
         INNER JOIN person c ON b.pid=c.pid
         LEFT JOIN insurance_firm ins ON ins.ifirm_id = b.ifirm_id
@@ -8715,6 +8716,20 @@ class radiologi extends modules
 			}
 		}
 
+		$roid = $this->get_var('roid', '', 'int');
+		$mapid = $this->get_var('mapid', '', 'int');
+
+		foreach ($roid as $k=>$v) {
+			$roid = $v;
+			$record_det['mapid'] = $mapid[$k];
+			$sql = "SELECT * FROM radiologi_order WHERE roid = ".$roid;
+			$rs_radiologi = $base->dbQuery($sql);
+			$sql_edit = $base->db->GetUpdateSQL($rs_radiologi, $record_det);
+			$ok_order = $base->dbQuery($sql_edit);
+
+			//if ( !$ok_order ) { $base->db->debug = true; die('DEBUG ERROR UPDATE ALAT'); }
+		}
+
 		$q = "UPDATE radiologi_order_mst SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE romid = $romid";
 		$ok = $base->dbQuery($q);
 		if ( $ok ) die('1');
@@ -8822,6 +8837,7 @@ class radiologi extends modules
 	'BTNESIGN'		=> $btnEsign,
 	#'HIDEB4CONF'		=> (intval($konfirm_id) == 0 && $rsh->fields['tgl_selesai'] == '') ? ' style="display:none" ' : '', # myTask : konfirmasi kedatangan penunjang
 	'HIDECONF'      	=> (($rsh->fields['is_valid']=='f' || $rsh->fields['is_valid']=='') && $rsh->fields['tgl_selesai']=='')? '' : ' style="display:none" ',
+	'READONLYCONF'		=> (intval($konfirm_id) == 0) ? '' : 'readonly',
 	'tipe_echo1' => $rsh->fields['tipe_echo']==1?'checked':'',
 	'tipe_echo2' => $rsh->fields['tipe_echo']==2?'checked':'',
 	'hasil1'  => $hasil_echo['hasil1'],
@@ -8897,6 +8913,8 @@ class radiologi extends modules
 					ro.hcid, r.fgid, ro.jenis_film, ro.mapid,
 					ro.pacs_status,ro.pacs_study_link, ro.jml_cd
 					, ro.is_kritis /*tid=111530*/
+					,ro.pacs_status,ro.pacs_study_link, ro.jml_cd,
+					rs.kode_rad_loinc, ro.kesimpulan
 			FROM radiologi_order ro 
 				INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
 				INNER JOIN (SELECT regpid,fgid,is_inpatient FROM regpatient) r ON ro.regpid = r.regpid 
@@ -9201,7 +9219,7 @@ class radiologi extends modules
 			'VNAMA_RADIO'	=> $rs->fields['rad_group_name'] . ' - ' . $rs->fields['jenis_periksa'],
 			'VPRICE'		=> $this->format_money($base,$vprice),
 			'TCLAS'			=> $rs->fields['class_name'],
-			
+			'CODE_LOINC'	=> $rs->fields['kode_rad_loinc'],
 			// pacs
 			'PACSSTATUS'			=> $rs->fields['pacs_status'],
 			'PACSSTUDYLINK'			=> $rs->fields['pacs_study_link'],
@@ -9210,6 +9228,7 @@ class radiologi extends modules
 			'VSCAN'			=> $vscan,
 			'VNJ_RADIO'		=> $rs->fields['tdk_dijamin'],
 			'VRESULT'		=> $diagnose,
+			'VKESIMPULAN'	=> $rs->fields['kesimpulan'],
 			'tgl1'          => $tgls_nya,
 			'VJML'			=> $jml_film,
 			'VJML_CD'			=> $jml_cd,
@@ -9804,6 +9823,7 @@ class radiologi extends modules
 		$nj_radio      = $this->get_var('nj_radio');
 		$tgl1      	   = $this->get_var('tgl1');
 		$result_note   = $this->get_var('result_note');
+		$kesimpulan		= $this->get_var('kesimpulan', '', 'txt');
 		$cis_kritis    = $this->get_var('cis_kritis'); #tid=111530
 		$jml_film      = $this->get_var('jml_film');
 		$jml_cd      = $this->get_var('jml_cd');
@@ -10174,6 +10194,7 @@ class radiologi extends modules
 				$record_det['no_scan'] 		= $noscan[$k];
 				$record_det['doc_op'] 		= $doc_op;
 				$record_det['is_kritis'] 		= $is_kritis; #tid=111530
+				$record_det['kesimpulan'] 	= $result_note[$v];
 
 				// icep,030114
 	            // jika read = t maka is_notread = f, jika read = f maka is_notread = t, artinya cost_dr nya tidak di isi, saler_rs = amount + potongan

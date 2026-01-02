@@ -51,7 +51,7 @@
              <fieldset>
                 <div>
                     <label>Nama</label>
-                    <input type='text' name='nama' id='nama' value='{VNAME_REAL}'/>
+                    <input type='text' name='nama' id='nama' value='{VNAME_REAL}' onblur="document.getElementById('satusehat_nama').value=this.value;"/>
                 </div>
              </fieldset>
              <fieldset>
@@ -97,6 +97,24 @@
                     <input type='text' name='email' id='email' value='{VEMAIL}' />
                 </div>
              </fieldset>
+        </div>
+        <header>Satusehat</header>
+        <div class='padding-10 form-bg'>
+                <fieldset>
+                        <div>
+                            <label>IHS PASIEN</label>
+                            <input type="text" name="ihs_pasien" id="ihs_pasien" value="{VIHS_PASIEN}" />
+                            <span class="float-fix">
+                                <input type="button" class="btn btn-success" value="cek ihs pasien" onClick="check_ihs($('#nat_idnr').val());">
+                            </span>
+                        </div>
+                </fieldset>
+                <fieldset>
+                        <div>
+                                <label>{{NAMA SATUSEHAT}}</label>
+                                <input name="satusehat_nama" type="text" id="satusehat_nama" value="{VSATUSEHAT_NAMA}">
+                        </div>
+                </fieldset>
         </div>
                 <footer>
 			<span style='float:left;'>

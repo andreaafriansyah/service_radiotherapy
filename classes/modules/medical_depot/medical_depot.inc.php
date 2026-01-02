@@ -1713,7 +1713,7 @@ class medical_depot extends Modules
       $tpl = $base->_get_tpl('pharmacy_depot_pesan_rev.html');
       $tpl->defineDynamicBlock('row');
       
-      if($_SESSION['userdata']->pid ==1)$base->db->debug = true;
+      //if($_SESSION['userdata']->pid ==1)$base->db->debug = true;
       $from = $this->get_var('from');
 	if(in_array($from, array('depo', 'apotek'))) {
       	$find_gudang = $base->dbQuery("SELECT gudang FROM web_users WHERE pid = ".$_SESSION['userdata']->pid);
@@ -1723,7 +1723,7 @@ class medical_depot extends Modules
       		$authorized_gudang = "-999999";
       	}
 
-      	$outstanding_unconfirm = $base->dbGetone("SELECT COUNT(a.kode_brg) as total
+      	/*$outstanding_unconfirm = $base->dbGetone("SELECT COUNT(a.kode_brg) as total
                     FROM gl_transdetail a
              LEFT JOIN (
               select g.other_code, g.kode_brg, g.trans_date, g.create_id
@@ -1747,7 +1747,7 @@ class medical_depot extends Modules
       	// echo '<script>alert("");</script>';
       	if($outstanding_unconfirm != "" || $outstanding_unconfirm > 0) {
       		echo '<script>alert("Masih Ada Distribusi Yang Belum Dikonfirmasi, Proses Tambah Baru Tetap Dapat Dilanjutkan..");</script>';
-      	}
+	}*/
       }
 
 
@@ -4435,7 +4435,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-   // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4477,8 +4477,10 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
 	$is_excel = $this->get_var('is_excel');
   if ($is_excel == 1 && $mod!='accounting_report_pharmacy_nh') 
   {
+    //if ($this->S['userdata']->pid != 1){	 
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
+    //}
     //$tpl = $base->_get_tpl('pharmacy_depot_stok_item_excel.html');
     if($akses_kolom == true){
       $tpl = $base->_get_tpl('pharmacy_depot_stok_item_excel.html');
@@ -4486,8 +4488,10 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
       $tpl = $base->_get_tpl('pharmacy_depot_stok_item_depo_excel.html');
     }
   }else if($is_excel == 1 && $mod=='accounting_report_pharmacy_nh'){
+    //if ($this->S['userdata']->pid != 1){	  
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
+    //}
     $tpl = $base->_get_tpl('pharmacy_depot_stok_item_accounting_excel.html');
   }
 	//saveexcel
@@ -4778,8 +4782,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $add_field = "";
             $add_join2 = " AND dd.kode_gk=-100";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc,
-                           (SUM(aa.debet - aa.credit)) as debminkredit,
-                           --SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
+                           --(SUM(aa.debet - aa.credit)) as debminkredit,
+                           SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
                           round( SUM(aa.vol*bb.isikecil),4) AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
                           round( SUM(CASE WHEN (aa.kode_gk = 1) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_1,
@@ -4799,8 +4803,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $addSQL    = "";
             $add_join2 = " AND dd.kode_gk=$kode_gk";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc, 
-                           SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
-                           --SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) * SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) / CASE WHEN SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END)=0 THEN 1 ELSE SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) END AS debminkredit,
+                           --SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
+                           SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) * SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) / CASE WHEN SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END)=0 THEN 1 ELSE SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) END AS debminkredit,
                             round(SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END),4)  AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
 
@@ -5044,7 +5048,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					AND b.coaid = 5153";
 	
 				$rsmj = $base->dbQuery($sqlmj);
-				$amount_manual = $rsmj->fields['amount_manual'];
+				$amount_manual = 0;
 			}
 				
 			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
@@ -5053,7 +5057,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			$rsx = $base->dbquery($sqlc);
 			$tamount  = floatval($rsx->fields['debminkredit']) + floatval($amount_manual);
 			$tpl->assign(array(
-			'T_VAMOUNT'     => ($is_excel == 1) ? floatval($tamount) : number_format($tamount,2,',','.'),
+				'T_VAMOUNT'     => ($is_excel == 1) ? floatval($tamount) : number_format($tamount, 0,',','.'),
 			));
 		}
     	
@@ -5074,13 +5078,12 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                 $alert_kurang = "";		
 
 			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
-			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
-				if($is_breakdown){
-						//$avg = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
-						$avg = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");			
-				}else{
-            				$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
-				}
+		if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
+		//if($is_breakdown){
+			$avg = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");			
+		//}else{
+         	//	$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
+		//}
 			//if($avg<0) $avg = $avg * -1;
 
 			/*
@@ -5101,10 +5104,34 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               $VAMOUNT = '';
             }
             else
-            {
-              $VAVG = ($is_excel == 1) ? number_format($avg, 0, '.', ',') : number_format($avg,0,',','.');
-              $VAMOUNT = ($is_excel == 1) ? floatval($amount2) : number_format($amount2,0,',','.');
-            }
+	    {
+	      	if($amount2 < 0 AND $amount2 > -0.9){
+                        $amount2 = 0;
+                }
+                if($avg < 0 AND floatval($avg) > -0.9){
+                        $avg = 0;
+                }
+              //$VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
+              //$VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
+              $VAVG = ($is_excel == 1) ? number_format($avg,4,',','.') : number_format($avg,0,',','.');
+              $VAMOUNT = ($is_excel == 1) ? number_format($amount2,4,',','.') : number_format($amount2,0,',','.');
+	    }
+
+	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
+		if($amount2 < 0 AND $amount2 > -0.9){
+                        $amount2 = 0;
+                }
+                if($avg < 0 AND floatval($avg) > -0.9){
+                        $avg = 0;
+                }
+
+		$avg = (float)$avg;    
+		$amount2 = $avg * ($rs->fields['stok'] * 1);
+		$amount2 = (float)$amount2;
+		$VAVG = number_format($avg, 4, ',', '.'); // "1.2346"	
+              	$VAMOUNT = number_format($amount2,4,',','.');
+	    }
+ 
             if($rs->fields['pna']=='t'){
                 $color  = "color:blue";
             }else{
@@ -5116,7 +5143,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             
             if($rs->fields['is_aktif']!='t')
                 $color = "color: red;";
-            $tpl->assignDynamic('row', array(
+ 
+	    $tpl->assignDynamic('row', array(
             'COLORPNA'   => $color,
 			'CODES'       => $rs->fields['kode_brg'],
 			'NAME'        => $rs->fields['nama_brg'],

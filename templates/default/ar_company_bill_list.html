@@ -360,8 +360,10 @@ function cancel_invoice(f)
 }
 
 function cek_receive_pay() {
+	debugger
 	var coaid = document.getElementById('coaid').value;
 	var cbidate = document.getElementById('cbidate').value;
+	var keterangan_ar = document.getElementById('keterangan_ar').value;
 
 	var d1 = frm.d_s.value;
 	var m1 = frm.m_s.value;
@@ -404,6 +406,18 @@ function cek_receive_pay() {
 		alert('Tanggal penerimaan payment belum dipilih!');
 		return false;
 	}
+
+	// Jika menggunakan diskon wajib mengisi keterangan (CR-2151)
+	$('.cb_disc').each(function () {
+    	if(this.value != ''){
+            if(keterangan_ar == ''){
+            	document.frmx.keterangan_ar.focus(); 
+				document.frmx.keterangan_ar.style.backgroundColor = "#f5deb3"; 
+				alert('Keterangan Diskon Belum diisi!');
+				return false;
+            }
+        }
+    });
 	
 	if ((coaid != '') && (cbidate != '')) {
 		set_restore_money_new('restore','','','all');
@@ -565,7 +579,8 @@ var totalChecked = 0;
 	GetObjectByName('mytotv').innerHTML = float2FormatMoney(parseFloat(objtot.value));
 }
 
-function chk_all_row (is_checked) {
+function chk_all_row(is_checked) {
+		console.log('here');
 	var  gaaid = {arr_gaaid};
 
 	if($("#is_rekap").is(':checked')) {
@@ -588,6 +603,7 @@ function chk_all_row (is_checked) {
 function chk_all_inv(gaaid, is_checked) {
 	$.post("?mod=report_company_bill&cmd=get_gjid_inv&{SID}", {gaaid:gaaid},
 		function (data) {
+				console.log(data);
 			for (var i = 0; i < data.length; i++) {
 				var paids = document.getElementById('paid['+data[i]+']');
 
@@ -826,7 +842,9 @@ function cek_receive_pay_new() {
 function saveDraftHandler() {
 	let data = {
 		gajid: [], // input amount
-		gaaid: [], // input discount
+		gaaid: [], // input discoun
+			dccid: [],
+			keterangan_ar : $('#keterangan_ar').val()
 	};
 	$('input[data-gajid]').each(function () {
 		let gajid = $(this).attr('data-gajid');
@@ -848,6 +866,19 @@ function saveDraftHandler() {
 		});
 	});
 
+		    // DCCID group
+$('[id^="dccid_"]').each(function () {
+    let dccid = this.id.split('_')[1];
+    let value = $(this).val(); // cocok untuk input & select
+    if (value !== '') {
+        data.dccid.push({ dccid, value });
+    }
+});
+		console.log('Isi data gajid:', data.gajid);
+console.log('Isi data gaaid:', data.gaaid);
+console.log('Isi data dccid:', data.dccid);
+
+		
 	$.confirm({
 		boxWidth: '50%',
 		useBootstrap: false,
@@ -1026,7 +1057,15 @@ function set_restore_obj(type,p,ret=''){
 				</div>
 			</fieldset>
 			<fieldset class="hlf">
+			<div>
+				<label>Draft</label>
+				<select name="filter_status" id="filter_status" style="width:150px;">
+				<option value=""></option>
+				<option value="draft" {VSELECTED}>DRAFT</option>
+				</select>
+			</div>
 			</fieldset>
+
 		</div>
 		<footer>
 			<div class="left">
@@ -1070,8 +1109,8 @@ function set_restore_obj(type,p,ret=''){
 			</fieldset>
 			<fieldset class="fth">
 				<div>
-					<label>Keterangan</label>
-					<input type="text" style="width:100%" name="keterangan_ar" value="" />
+					<label id="{VKETERANGAN_AR2}">Keterangan</label>
+					<input type="text" style="width:100%" name="keterangan_ar" id="keterangan_ar" value="{VKETERANGAN_AR2}" />
 				</div>
 			</fieldset>
 		</div>
@@ -1123,7 +1162,7 @@ function set_restore_obj(type,p,ret=''){
 				<input id="checkAllPerpenjamin[{GAAID}]" type="checkbox" value="{GAAID}" class="chk_gaaid" onClick="chk_all_inv(this.value,this.checked);" style="float:left;{DISP_REKAP1}"/>
 				
 				<a href="#" Onclick="NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',700,800,'yes');return false;"><img src="images/icons/payment/coverletter.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="Surat Pengantar" /></a>
-				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',850,500,'yes');return false;"><img src="images/icons/payment/kwitansi.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="kuitansi" /></a>
+				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',850,500,'yes');return false;"><img src="images/icons/payment/kwitansi.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="kwitansi" /></a>
 				<a onclick="popFullScreen2(this.href);return false;" href="cetak.php?mod=report_company_bill_print&is_rekap=t&checkRegpid={CHECK_REGPID}&is_inpatient=x&gaaid={GAAID}&firm_id={FIRM_ID}&inv_num={INV_NUM}&is_printed=t&d_s={d_s}&m_s={m_s}&y_s={y_s}&d_e={d_e}&m_e={m_e}&y_e={y_e}&{SID}">
 				<img width="16" align="absmiddle" title="Rekapitulasi Tagihan Pasien Penjamin" src="images/icon/bubble-jet-printer-icon.png" />
 				</a>
@@ -1193,7 +1232,7 @@ function set_restore_obj(type,p,ret=''){
 				<td height="25" align="right" nowrap class="label">&nbsp;</td>
 				<td class="label">&nbsp;</td>
 				</tr>
-				<tr id="tr_{GAAID}" style="display: none">
+				<tr id="tr_{GAAID}" {status_gll}>
 					<td colspan="2" class="label">						
 					</td>
 					<td class="label" align="right">
@@ -1348,7 +1387,7 @@ $(document).ready(function(){
     type: 'get',
     data: data,
     success: function (res) {
-      const { gaaid, gajid } = res;
+      const { gaaid, gajid, dccid } = res;
       gajid?.forEach(function (draft, i) {
         console.log(draft);
         $(`input[data-gajid="${draft.gajid}"]`).attr('checked', (draft.is_checked == 't' ? true : false));
@@ -1358,11 +1397,19 @@ $(document).ready(function(){
       });
       gaaid?.forEach(function (draft, i) {
         console.log(draft);
+		      $(`#dccid_${draft.gaaid}`).val(draft.dccid).trigger('change')
+		      console.log('Options:', $(`#dccid_${draft.gaaid}`).html());
         $(`input[data-gaaid-discount="${draft.gaaid}"]`).val(float2FormatMoney(draft.discount));
         $(`[name="coaid_disc[${draft.gaaid}]"]:first`).val(draft.coaid_disc);
         update_total_discount(draft.gaaid, $(`input[data-gaaid-discount="${draft.gaaid}"]`).val());
         set_diskon_patient(draft.gaaid, $(`input[data-gaaid-discount="${draft.gaaid}"]`).val());
       });
+dccid?.forEach(function (draft, i) {
+    console.log(draft); // { gaaid: "34209", dccid: "26", value: "26" }
+$(`#dccid_${draft.gaaid}`).val(draft.dccid);
+ });
+		    
+		    
     },
   });
 });

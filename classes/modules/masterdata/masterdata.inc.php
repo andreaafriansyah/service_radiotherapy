@@ -2017,6 +2017,7 @@ class MasterData extends Modules
 
           $record = array();
           $record['ttname'] = $this->get_var('ttname');
+		  $record['service_code'] = $this->get_var('service_code');
 
           if ($ttid != 0)
           {
@@ -2063,14 +2064,16 @@ class MasterData extends Modules
       if (!$rs->EOF)
       {
         $title = 'Edit';
-          $ttid = $rs->fields['ttid'];
-          $ttname = $rs->fields['ttname'];
+        $ttid = $rs->fields['ttid'];
+        $ttname = $rs->fields['ttname'];
+		$service_code = $rs->fields['service_code'];
       }
 
       $tpl->assign(array(
           'TITLE'   => $base->getLang($title.' Tipe Dokter'),
           'VTTID'   => $ttid,
           'VTTNAME' => $ttname,
+          'VSERVICECODE' => $service_code,
           'SID'   => MYSID,
       ));
 
@@ -2851,7 +2854,10 @@ class MasterData extends Modules
 
         $addSQL = '';
         if ($key)
-        	$addSQL .= "AND LOWER(a.kode_grouping || a.deskripsi) LIKE LOWER('%$key%')";
+        	$addSQL .= "AND LOWER(a.kode_alat || a.nama_alat) LIKE LOWER('%$key%')";
+
+		if ($type_alat)
+        	$addSQL .= "AND type_alat = $type_alat";
 
         $sql = "SELECT a.*, get_name(a.create_id) AS user_input, get_name(a.modify_id) AS user_edit
 				FROM mst_alat_penunjang a

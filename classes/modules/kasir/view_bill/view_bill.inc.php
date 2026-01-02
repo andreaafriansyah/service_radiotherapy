@@ -1118,12 +1118,13 @@ class view_bill extends kasir
         exit;
     }
 
-    $sql = "SELECT b.pid, b.ifirm_id, c.fgid,bprid, regpid, bphid, bill_id, hcid, amount, numcount, discount, real_amount, potongan, cost_dr,cost_jp,cost_other
+    $sql = "SELECT b.pid, b.ifirm_id, b.fgid,bprid, a.regpid, bphid, bill_id, hcid, amount, numcount, discount, real_amount, potongan, cost_dr,cost_jp,cost_other
       ,sales_rs,cost_dr_orig,cost_jp_orig,cost_other_orig,sales_rs_orig,amount_other,amount_tax,skb_amount, jml_masuk_paket, harga_masuk_paket,discount_wajib_bayar,sales_bahp,sales_bahp_orig,kso, kso_orig 
       ,a.from_regpid
-      FROM bill_patient_row a WHERE regpid=$regpid AND bprid IN ($bprids)
+      FROM bill_patient_row a 
       JOIN regpatient b ON a.regpid = b.regpid
-      LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id"; 
+      LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id
+	 WHERE a.regpid=$regpid AND bprid IN ($bprids)"; 
     $rsu = $base->dbquery($sql);
     $pid = $rsu->fields['pid'];
     $vfirmID = $rsu->fields['ifirm_id']; 
@@ -1326,7 +1327,7 @@ class view_bill extends kasir
 	
 	function sub_view_bill($base)/*{{{*/
 	{
-	//	 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
+		 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
 		$tpl = $base->_get_tpl('view_bill.html');
 		$tpl->defineDynamicBlock(array('list_paket','pdetail','block_jaminan_kelas','hide_penjamin'));
 	
@@ -1940,7 +1941,6 @@ class view_bill extends kasir
     function sub_view_bill_data($base)/*{{{*/
     {
 //       	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
 		
@@ -1978,6 +1978,9 @@ class view_bill extends kasir
         $dijamin_p_get = explode(",",$this->get_var('jamin_persen'));
         $wajib_p_get = explode(",",$this->get_var('wajib_persen'));
         //--
+
+		// Simpan history bphid mana yang menggunakan diskon
+		//$this->saveAuthHistoryByRegpid($base, $regpid, $bphid);
         
 		$disc_ket = array();
 		$disc_ket['f'] = " [Disc. Dr]";
@@ -2426,7 +2429,7 @@ class view_bill extends kasir
     							
                             $dijamin = $sisa_disc;
                         }
-                    }    
+                    }  
                 }
                 else
                 {
@@ -2622,22 +2625,37 @@ class view_bill extends kasir
                 				}else{
         	            			$ppn = $cek_ppn->fields['persenop'];
 	                			}
-		    					  }
+		    }
 
-									 if($base->kcfg['basedir'] == '/var/www/teramedikv5/pelatihan/'){
-											if($bprid){
-												$regpids = $base->dbGetOne("SELECT coalesce(from_regpid,regpid) FROM bill_patient_row WHERE bprid = $bprid ");
-												$pasien_rawat_inap = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpids");
-												$cek_dept =  $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpids");
-											}
-										}
+									 
+		   if($bprid){
+			$sql = "SELECT 
+        				COALESCE(bpr.from_regpid, bpr.regpid) AS regpids,
+        				bpr.amount_tax AS amount_tax_bpr,
+        				rp.is_inpatient AS pasien_rawat_inap,
+        				rp.current_dept_nr AS cek_dept
+    				FROM bill_patient_row bpr
+    				LEFT JOIN regpatient rp ON rp.regpid = COALESCE(bpr.from_regpid, bpr.regpid)
+    				WHERE bpr.bprid = $bprid";
 
+			$rs = $base->dbQuery($sql);
+
+			$regpids            = $rs->fields['regpids'];
+			$amount_tax_bpr     = $rs->fields['amount_tax_bpr'];
+			$pasien_rawat_inap  = $rs->fields['pasien_rawat_inap'];
+			$cek_dept           = $rs->fields['cek_dept'];	
+		   }
+										
                     $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
-                    $ppn = ($ppn == '') ? 0 : $ppn;
+		    $ppn = ($ppn == '') ? 0 : $ppn;
+		    if($amount_tax_bpr <> 0){
+                               $ppn = $amount_tax_bpr;
+                    }
+
 
                     $addsqli = ", bpid = ".$bpid."
-								, is_billed = 't'
-								, amount_tax = ".$ppn;
+				, is_billed = 't'
+				, amount_tax = ".$ppn;
 
                     $ada_bpid = "t";
 
@@ -6575,6 +6593,32 @@ class view_bill extends kasir
 
 			$this->tpl = $tpl;
 		} /*}}}*/
+
+		function sub_save_auth_history($base)
+		{
+		$regpid = $this->get_var('regpid');     		
+        $bphid = $this->get_var('bphid');
+        $from_set_disc = $this->get_var('from_set_disc',0);
+
+			if (empty($regpid) || empty($bphid)) return false;
+
+			$regpid = (int)$regpid;
+			$bphid  = addslashes($bphid);
+
+			$cek_ada = $base->dbGetOne("SELECT COUNT(*) FROM auth_history WHERE base_id = $regpid");
+
+			if ($cek_ada > 0) {
+				$sql_update = "
+					UPDATE auth_history 
+					SET bphid = '$bphid'
+					WHERE base_id = $regpid
+				";
+				$base->dbquery($sql_update);
+			}
+
+			return true;
+		}
+
 
 
 }

@@ -680,64 +680,20 @@ function setKarakter(id){
 
         }
     });
-	/*	if(id== 'OBAT'){
-			document.getElementById('skid').value = 1;
-		}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
-			document.getElementById('skid').value = 3;
-		}else if (id == 'KEMOTERAPI'){
-     const skid = document.getElementById('skid');
-		 skid.value = '4';
-		 for (let i = 0; i < skid.options.length; i++) {
-			 const opt = skid.options[i];
-			 if (opt.value === '4' || opt.value === '5') {
-				 opt.hidden = false;
-			 } else {
-				 opt.hidden = true;
-			 }
-		 }
-		}
-		else{
-			document.getElementById('skid').value = 2;
-		}*/
 
-	/*	const skid = document.getElementById('skid');
-
-    // Reset semua opsi terlihat
-    for (let i = 0; i < skid.options.length; i++) {
-        skid.options[i].hidden = false;
-    }
-
-    if (id == 'OBAT') {
-        skid.value = '1';
-        skid.disabled = true;
-    } else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS') {
-        skid.value = '3';
-        skid.disabled = true;
-    } else if (id == 'KEMOTERAPI') {
-        skid.value = '4';
-        skid.disabled = false;
-        // Hanya menampilkan 4 dan 5
-        for (let i = 0; i < skid.options.length; i++) {
-            const opt = skid.options[i];
-            if (opt.value !== '4' && opt.value !== '5') {
-                opt.hidden = true;
-            }
-        }
-    } else {
-        skid.value = '2';
-        skid.disabled = true;
-    }*/
-
-		if(id== 'OBAT'){
-			document.getElementById('skid').value = 1;
-		}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
-			document.getElementById('skid').value = 3;
-		}else if (id == 'KEMOTERAPI') {
-      document.getElementById('skid').value = 4;
-    }
-		else{
-			document.getElementById('skid').value = 2;
-		}
+	if(id== 'OBAT'){
+		document.getElementById('skid').value = 1;
+	}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
+		document.getElementById('skid').value = 3;
+	}else if (id == 'KEMOTERAPI') {
+      		document.getElementById('skid').value = 4;
+   	} else if (id == 'GAS MEDIS CHARGE') {
+		document.getElementById('ppn_rj').value = 0
+      		document.getElementById('skid').value = 6;
+   	}else{
+		document.getElementById('skid').value = 2;
+	}
+ 
 }
 
 function maxKarakter(){
@@ -1153,6 +1109,7 @@ $('#preview').html('');
 							<option value="3" {CHKTIPETARIF3}>KONSINYASI</option>
 							<option value="4" {CHKTIPETARIF4}>KEMOTERAPI - NON PROGRAM</option>
 							 <option value="5" {CHKTIPETARIF5}>KEMOTERAPI - PROGRAM</option>
+							  <option value="6" {CHKTIPETARIF6}>GAS MEDIS</option>
 						</select>
 					</div>
 				</fieldset>
@@ -1177,9 +1134,9 @@ $('#preview').html('');
             </fieldset>
 					</div>
 				</fieldset>
-				<!--
+				
 				<fieldset class="fixed">&nbsp;</fieldset>
-				<fieldset style="background-color: #b1f2c2; padding:10px;" class="">
+				<fieldset style="background-color: #b1f2c2; padding:10px;  display: {DISP_LOG1}" class="">
 					<fieldset class="hlf">
 						<div>
 							<label class="float-fix">KODE LAIN-LAIN <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(24);"></a></label></label>
@@ -1225,19 +1182,19 @@ $('#preview').html('');
 							<input type="hidden" name="previous_kfa_poak" value="{VKFA_POAK}"/>
 						</div>
 					</fieldset>
-					<fieldset class="thd"> -->
+					<fieldset class="thd">
 						<!--<div>
 							<label class="float-fix">Kode Infocom</label>
 							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_infocom" id="kode_infocom" value="{VKODE_INFOCOM}" maxlength="15"/> 
 						</div>-->
 					</fieldset>
 					<!-- B: ROUTE - KEBUTUHAN SATUSEHAT -->
-				 <!--<fieldset class="thd">
+				 <fieldset class="thd">
 						<div>
 							<label>{{Route}}</label>
 							{VCB_ROUTE_KFA}
 						</div>
-				 </fieldset>-->
+				 </fieldset>
 					<!-- E: ROUTE - KEBUTUHAN SATUSEHAT -->
 				</fieldset>
 				<fieldset class="fixed">&nbsp;</fieldset>

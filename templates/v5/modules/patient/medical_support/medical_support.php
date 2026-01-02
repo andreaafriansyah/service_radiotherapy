@@ -1288,9 +1288,9 @@
       elseif($param=='all') $addsql = " AND b.pid=?";
 
       $sql = "SELECT a.romid, a.tgl_order, 
-                    get_doctor_name(a.tester_id) as nama_dokter, 
+                    doc.name_real as nama_dokter, 
                     (SELECT y.name_real FROM radiologi_order x, person y WHERE x.create_id=y.pid AND x.romid=a.romid LIMIT 1) as usercreate, 
-                    get_name(a.confirmed_id::integer) as nama_confirm, 
+                    kf.name_real as nama_confirm, 
                     (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat, b.pid, b.regpid, b.no_reg as regnum, a.is_valid,a.tgl_sampling
                     , a.tgl_konfirm
                     , a.konfirm_id,f.name_real as confirm_by,e.confirm_date
@@ -1315,9 +1315,11 @@
               LEFT JOIN person f ON (e.confirm_pid = f.pid)
               LEFT JOIN esign_document x ON a.romid = x.reff_id AND source = 'radiologi'
               LEFT JOIN esign_document_signer y ON x.edid = y.edid
-              LEFT JOIN person z ON y.pid = z.pid
+	      LEFT JOIN person z ON y.pid = z.pid
+	      LEFT JOIN person kf ON a.konfirm_id = kf.pid
+	      LEFT JOIN person doc ON a.tester_id = doc.pid
               WHERE 1=1 $addsql
-              GROUP BY a.romid, b.regpid, e.confirm_pid, e.confirm_date, f.pid, x.edid
+              GROUP BY a.romid, b.regpid, e.confirm_pid, e.confirm_date, f.pid, x.edid, kf.name_real, doc.name_real
               ORDER BY a.tgl_order DESC";
 
       //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')

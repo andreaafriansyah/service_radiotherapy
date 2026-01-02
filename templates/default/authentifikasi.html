@@ -6,6 +6,21 @@ function check_valid()
     var autgid = {VAUTGID};
     var keterangan = document.getElementById('keterangan').value;
     var description = '{description}';
+    var id_param = '{base_id}';
+
+	// Wajib isi keterangan untuk diskon
+    if (autgid == '18') {
+        if (keterangan.trim() === '') {
+            alert('Keterangan wajib diisi !');
+            document.getElementById('keterangan').focus();
+            return false;
+        }
+        if (keterangan.trim().length < 5) {
+            alert('Keterangan minimal 5 karakter !');
+            document.getElementById('keterangan').focus();
+            return false;
+        }
+    }
     
     if((autgid=='2' || autgid=='31' || description == 'cancelbillmcuperusahaan') && (keterangan=='')) {
         alert('Keterangan wajib diisi !');
@@ -26,7 +41,7 @@ function check_valid()
 	}
     var description = '{description}'+ ' '+ keterangan; 
    
-	$.post('?mod=authentifikasi&cmd=cek_password',{ pass:pass,mode:'{mode}',pid:{pid},autid:autid, description:description },
+	$.post('?mod=authentifikasi&cmd=cek_password',{ pass:pass,mode:'{mode}',pid:{pid},autid:autid, description:description, base_id: id_param },
     	function(data){
 			if(data==1){
 				run_opener();

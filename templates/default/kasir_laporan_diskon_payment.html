@@ -1,0 +1,158 @@
+<!-- B: kasir_laporan_diskon_payment.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('[name="doctor_id"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script type="text/javascript">
+    function otorisasi (id)
+    {
+        NewWindow("?mod=authentifikasi&mode=admin&autgid=15&id="+id+"&description=export_excel_laporan_diskon&{SID}", "ganti_status", 600, 500, "no");
+        return false;
+    }
+
+    function set_val (id)
+    {
+        frm.action = '?mod=kasir_nh&cmd={CMD}&is_excel=1';
+        frm.submit();
+        frm.action = '?mod={MOD}&cmd={CMD}';
+    }
+</script>
+
+<div class="general-container">
+  
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form method="POST" name="frm" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="is_excel" value="0">
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{PERIODA_TGL}</label>
+                    <select name="d_s" class="float" style="width: 10%;">
+                        {CBO_DAYS_S}
+                    </select>
+                    <select name="m_s" class="float" style="width: 20%;">
+                        {CBO_MONTHS_S}
+                    </select>
+                    <select name="y_s" class="float" style="width: 10%;">
+                    {CBO_YEARS_S}
+                    </select>
+                    <span class="float" style="width: 10%; text-align: center;">{SAMPAI}</span>
+                    <select name="d_e" class="float" style="width: 10%;">
+                        {CBO_DAYS_E}
+                    </select>
+                    <select name="m_e" class="float" style="width: 20%;">
+                        {CBO_MONTHS_E}
+                    </select>
+                    <select name="y_e" class="float" style="width: 10%;">
+                        {CBO_YEARS_E}
+                    </select>                     
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{DOCTOR}</label>
+                    {CBO_DOCTOR}
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Nomor Reg.</label>
+                    <input type="text" name="noreg" id="noreg" value="{VNOREG}" />
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{RM}</label>
+                    <input type="text" name="pid" id="pid" value="{VPID}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" type="button" name="excel"  value="SImpan Ke Excel" onclick="set_val('excel_laporan_diskon');" />
+            <input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" />
+    </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: search -->
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{NO}</th>
+                <th>{NO_RM}</th>
+		        <th>{NOREG}</th>
+                <th>{NAMA_PASIEN}</th>
+                <th>{NAMA_DR}</th>
+                <th>{{Cara Bayar}}</th>
+                <th>{REGDATE}</th>
+                <th>{DISCHARGE_DATE}</th>
+                <th>{BILL_DATE}</th>
+                <th>{KASIR}</th>
+                <th>{DESC}</th>
+                <th>{TYPE_DISC}</th>
+                <th>{{Keterangan Diskon}}</th>
+                <th>{{Keterangan Diskon Detail}}</th>
+		        <th>{HARGA}</th>
+                <th>{DISC}</th>
+                <!--<th>{DIBAYAR}</th> -->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td align="center">{VNO_RM}</td>
+                <td align="center">{VNOREG}</td>
+		        <td>{VNAMA_PASIEN}</td>
+                <td>{VNAMA_DR}</td>
+                <td align="center">{VTYPE_NAME}</td>
+                <td align="center">{VREGDATE}</td>
+                <td align="center">{VDISCHARGE_DATE}</td>
+                <td align="center">{VBILL_DATE}</td>
+                <td align="left">{VKASIR}</td>
+                <td align="left">{VDESC}</td>
+                <td align="center">{VTYPE_DISC}</td>
+		        <td>{VKET_DISC}</td>
+                <td>{VKET_DISC_D}</td>
+                <td align="right">{VHARGA}</td>
+                <td align="right">{VDISC}</td>
+                <!-- <td align="right">{VDIBAYAR}</td> -->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="13">Total :</td>
+                <td>Total :</td>
+                <td align="right">{VTOTHARGA}</td>
+                <td align="right">{VTOTDISC}</td>
+                <!--<td align="right">{VTOTBAYAR}</td>-->
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- E: kasir_laporan_diskon_payment.html -->
