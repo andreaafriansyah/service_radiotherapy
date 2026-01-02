@@ -12562,6 +12562,31 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
             $no = 1;
             while (!$rs->EOF) {
+                $data_array = unserialize($rs->fields['data']);
+
+                // Daftar pertanyaan
+                $fields_pertanyaan = [
+                    'data1','data2','data3','data4','data5',
+                    'data9','data10','data11','data12','data13',
+                    'data16','data17'
+                ];
+
+                $total_ya = 0;
+                $total_pertanyaan = count($fields_pertanyaan);
+
+                // Hitung Nilai YA
+                foreach ($fields_pertanyaan as $f) {
+                    if (!empty($data_array[$f]) && $data_array[$f] === '1') {
+                        $total_ya++;
+                    }
+                }
+
+                // Hitung persen
+                $kepatuhan = 0;
+                if ($total_pertanyaan > 0) {
+                    $kepatuhan = round(($total_ya / $total_pertanyaan) * 100, 2);
+                }
+
                 $tpl->assignDynamic('row', array(
                     'no' => $no++, 
                     'miid' => $rs->fields['miid'],
@@ -12576,6 +12601,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                     'regpid' => $rs->fields['regpid'],
                     'tanggal_input' => $rs->fields['tanggal_input'],
                     'user_input' => $rs->fields['user_input'],
+                    'kepatuhan' => $kepatuhan . ' %',
                 ));
                 $tpl->parseConcatDynamic('row');
                 $rs->movenext();

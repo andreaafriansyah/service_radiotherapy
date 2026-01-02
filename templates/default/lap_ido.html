@@ -154,6 +154,7 @@ function form_check() {
                     <th>Kelas</th>
                     <th>Tanggal Input</th>
                     <th>User Input</th>
+                    <th>Kepatuhan</th>
                     <th>Fungsi</th>
                 </tr>
             </thead>
@@ -170,6 +171,7 @@ function form_check() {
                     <td>{kelas}</td>
                     <td>{tanggal_input}</td>
                     <td>{user_input}</td>
+                    <td>{kepatuhan}</td>
                     <td align="center">
                         <button type="button" class="btn btn-primary" onclick="location.replace('?mod=mutu&cmd=lap_ido_add_laporan&miid={miid}&regpid={regpid}&{MYSID}')">Edit</button>
                         <button type="button" class="btn btn-default" onclick="popFullScreen('printnew.php?mod=mutu_nh&cmd=lap_ido_add_laporan&print=t&miid={miid}&regpid={regpid}&{MYSID}')">Lihat History</button>
