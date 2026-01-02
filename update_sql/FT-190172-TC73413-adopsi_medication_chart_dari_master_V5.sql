@@ -87,6 +87,7 @@ CREATE TABLE public.patient_medication_daily_verif (
   data_benar TEXT,
   ttd_verif TEXT,
   is_completed BOOLEAN DEFAULT false,
+  keterangan TEXT,
   create_time TIMESTAMP WITHOUT TIME ZONE DEFAULT now(),
   create_id INTEGER NOT NULL,
   modify_time TIMESTAMP WITHOUT TIME ZONE DEFAULT now(),

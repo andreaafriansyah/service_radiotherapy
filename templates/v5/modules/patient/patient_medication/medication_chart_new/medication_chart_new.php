@@ -322,7 +322,7 @@
 		  JOIN person g ON (r.doctor_id = g.pid)
 		  where td.regpid = ".$regpid;
 
-            $sql3 = "SELECT 'f' as is_manual, td.kode_trans, g.name_real AS dokter ,'f' as is_tipe_udd, f.nama_barang, f.signa,
+		$sql3 = "SELECT 'f' as is_manual, td.kode_trans, g.name_real AS dokter ,'f' as is_tipe_udd, f.nama_barang, f.signa,
                    f.kode_satuan AS kode_satuan_obat, f.peringatan,
                    (f.banyak*COALESCE(bs.isikecil,1)) AS banyak_udd, -- konversi_satuan_farm
                    (CASE WHEN COALESCE(f.duration,'0') = '0' THEN '1' ELSE f.duration END) as duration,
@@ -346,7 +346,8 @@
             AND td.is_draft=false
             AND tdd.kode_trans_d IS NULL
             AND pmc1.kode_trans_d IS NULL
-            AND pmc2.kode_trans_d IS NULL";
+            AND pmc2.kode_trans_d IS NULL
+			ORDER BY is_high_alert DESC";
 
 	    $sql = "SELECT xx.* FROM (
 					{$sql1} 
@@ -1780,9 +1781,11 @@
 		}
 
 		$petugas_id = -2;
-		$rs_verif = $base->dbQuery("SELECT a.pmdvid , a.create_id, a.data_benar, get_name(a.create_id) as user_verif, a.is_completed, a.ttd_verif, a.modify_time, level_verif
+		$rs_verif = $base->dbQuery("SELECT a.pmdvid , a.create_id, a.data_benar, get_name(a.create_id) as user_verif, a.is_completed, a.ttd_verif, a.keterangan, a.modify_time, level_verif
 						FROM patient_medication_daily_verif a
 						WHERE a.pmdid = ".$pmdid);
+
+		$keterangan = '';
 
 		if($tipe_resep == '3') $is_manual = 'f';
 		else {
@@ -2034,6 +2037,8 @@
 					$stat_verif .= '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Petugas Verifikasi : '.$rs_verif->fields['user_verif'].' ('.date('d F Y H:i:s', strtotime($rs_verif->fields['modify_time'])).')</span><br>';
 			}
 
+			$keterangan .= '<span > ' . $rs_verif->fields['keterangan'] . '</span><br>';
+
 			$rs_verif->moveNext();
 		}
 
@@ -2077,6 +2082,7 @@
 			'VDISP_SIMPAN'		=> $disp_simpan,
 			'VSTATVERIF'		=> $stat_verif,
 			'VTTD_VERIF'		=> $rs_verif->fields['ttd_verif'],
+			'VKETERANGAN'		=> $keterangan,
 			'VDISBTN_TTDVERIF'	=> ($verif_lengkap != 't') ? ($cek_before != '' ? 'none' : '') : 'none',
 			'VDIS_VERIF_COMPLETE1'	=> ($verif_lengkap != 't') ? 'none' : '',
 			'VQTY_PLOT'		=> round($rs->fields['qty_plot'],4),
@@ -2127,6 +2133,7 @@
 		$alasan_tidak_diberikan = $this->get_var('alasan_tidak_diberikan','');
 		$alasan_tidak_diberikan_txt = $this->get_var('alasan_tidak_diberikan_txt','','txt');
 		$tipe_resep= $this->get_var('tipe_resep','','txt');
+		$keterangan = $this->get_var('keterangan','','txt');
 		if($tipe_resep == '3'){
 			$fieldTransid = 'kode_trans_d';
 		}else{
@@ -2277,8 +2284,8 @@
 				}
 	
 				// insert data verif
-				$sqli[] = "INSERT INTO patient_medication_daily_verif (pmdvid, pmdid, data_benar, is_completed, ttd_verif, create_id, modify_id, level_verif)
-						VALUES (".$pmdvid.", ".$pmdid.", '".serialize($data_benar)."', '".$is_completed."', '".$ttd_verif."', ".$petugas.", ".$petugas.", ".$level_verif.")";
+				$sqli[] = "INSERT INTO patient_medication_daily_verif (pmdvid, pmdid, data_benar, is_completed, ttd_verif, keterangan, create_id, modify_id, level_verif)
+						VALUES (".$pmdvid.", ".$pmdid.", '".serialize($data_benar)."', '".$is_completed."', '".$ttd_verif."', '".$keterangan."', ".$petugas.", ".$petugas.", ".$level_verif.")";
 
 				// insert patient_medication_daily_trans (relasi dengan transaksi.kode_trans_d
 				$arr_trans_d = explode(",",substr($trans_d,0,-1));
@@ -2390,8 +2397,8 @@
 				}
 	
 				// insert data verif
-				$sqli[] = "INSERT INTO patient_medication_daily_verif (pmdvid, pmdid, data_benar, is_completed, ttd_verif, create_id, modify_id, level_verif)
-						VALUES (".$pmdvid.", ".$pmdid.", '".serialize($data_benar)."', '".$is_completed."', '".$ttd_verif."', ".$petugas.", ".$petugas.", ".$level_verif.")";
+				$sqli[] = "INSERT INTO patient_medication_daily_verif (pmdvid, pmdid, data_benar, is_completed, ttd_verif, keterangan, create_id, modify_id, level_verif)
+						VALUES (".$pmdvid.", ".$pmdid.", '".serialize($data_benar)."', '".$is_completed."', '".$ttd_verif."', '".$keterangan."', ".$petugas.", ".$petugas.", ".$level_verif.")";
 			}
 
 			if($status == 'realisasi')
