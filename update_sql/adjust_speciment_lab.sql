@@ -1,0 +1,3 @@
+ALTER TABLE laboratory_param
+ADD COLUMN ssid INTEGER,
+ADD COLUMN scmid INTEGER;
