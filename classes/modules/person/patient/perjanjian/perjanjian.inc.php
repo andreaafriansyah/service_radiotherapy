@@ -132,7 +132,8 @@ class perjanjian extends Patient
     SELECT 'Alo Doc', 'alodoc' UNION ALL
     SELECT 'JKN Mobile', 'jkn_mobile' UNION ALL
     SELECT 'Rencana Kontrol JKN', 'rencana_kontrol_jkn' UNION ALL
-    SELECT 'On Site', 'other'");
+    SELECT 'On Site', 'other' UNION ALL
+    SELECT 'Chatbot', 'Chatbot'");
   $CBASAL_BOOKING = $rs_asal->getMenu2('asal_booking',$asal_booking,false,false,0,'class="textbox" id="asal_booking" ');
 
     $tpl->assign(array(
