@@ -7858,6 +7858,125 @@ WHERE is_doctor is TRUE {$w_id}";
 			die(json_encode($response));
 		}
 	}
+	
+	// Untuk get data jadwal yang dokternya cuti dan jadwal dengan tanggal merah
+	function sub_getDoctorUnavailableSchedule($base)
+	{
+		//$base->db->debug=true;
+		$return_type = $this->get_var('return_type', 'json');
+
+		// tanggal otomatis
+		$start_date = date('Y-m-d');
+		$end_date   = date('Y-m-d', strtotime('+2 months'));
+
+		$doctor_id     = $this->get_var('id_dokter');
+		$departemen_id = $this->get_var('id_departemen');
+
+		$where = "WHERE a.is_vip IS TRUE";
+
+		$where .= "
+			AND (
+				EXISTS (
+					SELECT 1 FROM doctor_unschedule du
+					WHERE du.pid = a.pid
+					AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
+				)
+				OR
+				EXISTS (
+					SELECT 1 FROM perjanjian_tanggal_merah tm
+					WHERE tm.tanggal = g.tgl
+				)
+			)
+		";
+
+		if (!empty($doctor_id)) {
+			$where .= " AND c.pid = {$doctor_id} ";
+		}
+
+		if (!empty($departemen_id)) {
+			$where .= " AND a.did = {$departemen_id} ";
+		}
+
+		$addJoin = "
+			INNER JOIN (
+				SELECT
+					d::date AS tgl,
+					CASE
+						WHEN EXTRACT(DOW FROM d)::int = 0 THEN 7
+						ELSE EXTRACT(DOW FROM d)::int
+					END AS weekday
+				FROM generate_series(
+					'{$start_date}'::date,
+					'{$end_date}'::date,
+					INTERVAL '1 day'
+				) d
+			) g ON g.weekday = a.weekday
+		";
+
+		$sql = "
+			SELECT
+				a.dsid,
+				a.did,
+				b.name_formal AS departemen,
+				c.pid AS doctor_id,
+				c.name_real AS doctor_name,
+				g.tgl,
+				a.weekday,
+				CASE  WHEN g.weekday = 0 THEN 'Minggu'
+						  	WHEN g.weekday = 1 THEN 'Senin'
+							WHEN g.weekday = 2 THEN 'Selasa'
+							WHEN g.weekday = 3 THEN 'Rabu'
+							WHEN g.weekday = 4 THEN 'Kamis'
+							WHEN g.weekday = 5 THEN 'Jumat'
+							WHEN g.weekday = 6 THEN 'Sabtu'
+						END AS nama_hari,
+				CASE
+					WHEN EXISTS (
+						SELECT 1 FROM doctor_unschedule du
+						WHERE du.pid = a.pid
+						AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
+					) THEN 'CUTI'
+					WHEN EXISTS (
+						SELECT 1 FROM perjanjian_tanggal_merah tm
+						WHERE tm.tanggal = g.tgl
+					) THEN 'TANGGAL_MERAH'
+				END AS unavailable_reason
+			FROM doctor_schedule a
+			JOIN department b ON b.did = a.did
+			JOIN person c ON c.pid = a.pid AND c.is_del IS NOT TRUE
+			{$addJoin}
+			{$where}
+			ORDER BY g.tgl, c.name_real
+		";
+
+		$rs = $base->dbQuery($sql);
+		$data = [];
+
+		while (!$rs->EOF) {
+			$data[] = [
+				"tanggal"       => $rs->fields['tgl'],
+				"dsid"     	=> $rs->fields['dsid'],
+				"did" 		=> $rs->fields['did'],
+				"weekday"       => $rs->fields['nama_hari'],
+				"departemen"    => $rs->fields['departemen'],
+				"doctor_name"   => $rs->fields['doctor_name'],
+				"alasan"        => $rs->fields['unavailable_reason'],
+			];
+			$rs->MoveNext();
+		}
+
+		header("Content-Type: application/json");
+		echo json_encode([
+			'status'  => empty($data) ? 'failed' : 'success',
+			'message' => empty($data) ? 'Data tidak ditemukan' : 'Data berhasil diambil',
+			'range'   => [
+				'start' => $start_date,
+				'end'   => $end_date
+			],
+			'data'    => $data
+		]);
+		exit;
+	}
 
 
 
