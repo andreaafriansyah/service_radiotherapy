@@ -3307,6 +3307,55 @@
 
 			if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
 
+			if ($ok) {
+				if($rs->fields['source'] == 'radiologi'){
+                $ok = $base->db->Execute("
+                    INSERT INTO esign_document_history (
+                        delete_id,
+                        delete_time,
+                        edid,
+                        reff_id,
+                        regpid,
+                        title,
+                        filename,
+                        pdf_location_original,
+                        pdf_location_provider,
+                        pdf_location_final,
+                        source,
+                        status,
+                        data,
+                        create_id,
+                        create_time,
+                        latest_upload_time,
+                        latest_download_time
+                    )
+                    SELECT
+                        ? AS delete_id,
+                        NOW() AS delete_time,
+                        edid,
+                        reff_id,
+                        regpid,
+                        title,
+                        filename,
+                        pdf_location_original,
+                        pdf_location_provider,
+                        pdf_location_final,
+                        source,
+                        status,
+                        data,
+                        create_id,
+                        create_time,
+                        latest_upload_time,
+                        latest_download_time
+                    FROM esign_document
+                    WHERE edid = ?
+                ", array(
+                    $this->S['userdata']->pid,
+                    $rs->fields['edid']
+		));
+				}
+            }
+
 			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_original']);
 			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_final']);
 
