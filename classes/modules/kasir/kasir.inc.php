@@ -3053,7 +3053,7 @@ if ($this->S['userdata']->pid == 1) {
            -- ,CASE WHEN b.is_inpatient='f' THEN 'RAWAT JALAN' ELSE 'RAWAT INAP' END AS tipe
            -- ,DATE('$tgl1')<=DATE(reg_date) AS lebih_awal
            ,'$tgl_bill'<=(SELECT min(to_char(reg_date,'YYYY-MM-DD hh24:mi:ss')) FROM regpatient where regpid = $regpid) AS tanggal_regis
-           ,'$tgl_bill'<= (SELECT max(to_char(input_date,'YYYY-MM-DD hh24:mi:ss')) FROM bill_patient_row where regpid = $regpid and bphid NOT IN (17,24) and title<>'Rounding') AS tanggal_tindakan
+           ,'$tgl_bill'<= (SELECT max(to_char(input_date,'YYYY-MM-DD hh24:mi:ss')) FROM bill_patient_row where regpid = $regpid and bphid NOT IN (17,24) and title<>'Rounding') AS tanggal_tindakan, b.pid
            -- ,(SELECT count(bprid) from bill_patient_row where regpid=$regpid and bphid=17 and note!='round') AS cek_pembulatan
            FROM regpatient b
            WHERE b.regpid=$regpid";
