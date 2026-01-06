@@ -29934,6 +29934,379 @@ if($val['gcid']<>0)
 ///		echo json_encode(['status' => 'ok', 'message' => 'Data berhasil di-approve.']);
 		exit;
 	}
+
+	function sub_cron_send_ar_reminder($base)
+	{
+		// HARD STOP kalau weekend
+		$dow = date('N'); // 6=Sat, 7=Sun
+		if ($dow >= 6) return;
+
+		$sql = "WITH ar_unpaid AS (
+				SELECT
+					ar.gaaid,
+					ar.invoice_num,
+					ar.coid,
+					f.mydate as invoice_date,
+					f.duedate,
+					g.ifirm_name,
+					g.addr_email,
+					ROUND(SUM(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0))) AS os_ar,
+					(DATE(f.duedate) - CURRENT_DATE) AS diff_day
+				FROM gl_ap_ar ar
+				JOIN gl_ar_ap_jo e ON ar.gaaid = e.gaaid
+				JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
+				JOIN insurance_firm g ON g.ifirm_id = f.coid
+				LEFT JOIN gl_transdetail td ON td.reff_id = e.gajid
+				LEFT JOIN gl_trans t ON t.gltid = td.gltid AND t.gttid = 21
+				WHERE
+					t.gltid IS NULL
+					AND g.addr_email IS NOT NULL
+					AND g.addr_email <> ''
+				GROUP BY ar.gaaid, ar.invoice_num, ar.coid, f.mydate, f.duedate, g.ifirm_name, g.addr_email
+			)
+			SELECT *
+			FROM ar_unpaid
+			WHERE diff_day IN (7,3,0)
+			AND NOT EXISTS (
+				SELECT 1 FROM ar_reminder_log l
+				WHERE l.gaaid = ar_unpaid.gaaid
+				AND l.invoice_num = ar_unpaid.invoice_num
+				AND l.status != 'FAILED'
+				AND l.reminder_type = 
+					CASE 
+						WHEN diff_day = 7 THEN 'H-7'
+						WHEN diff_day = 3 THEN 'H-3'
+						WHEN diff_day = 0 THEN 'H'
+					END)";
+
+		$rs = $base->dbQuery($sql);
+
+		while(!$rs->EOF) {
+			$this->sendReminderPerAR($base, $rs->fields);
+			$rs->MoveNext();
+		}
+	}
+
+	function sendReminderPerAR($base, $ar)
+	{
+		$base->db->debug=true;
+		$intro = $this->getReminderIntroText($ar['diff_day']);
+
+		// Kebututan testing
+		$testEmail = "umar.syahrifudin@teramedik.com";
+		$sendTo = ($testEmail) ? $testEmail : $ar['addr_email'];
+
+		$body = "
+		<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
+
+		<p>Dengan hormat,</p>
+
+		<p>
+		Melalui surat ini, kami dari <b>Nama Rumah Sakit</b> bermaksud menyampaikan pengingat pembayaran atas tagihan pelayanan kesehatan kepada 
+		<b>{$ar['ifirm_name']}</b> {$intro}, dengan rincian sebagai berikut:
+		</p>
+
+		<ul>
+			<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
+			<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
+			<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
+			<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
+		</ul>
+
+		<p>
+		Sebagai kelengkapan informasi, kami lampirkan detail tagihan dalam bentuk e-Statement (PDF).
+		</p>
+
+		<p>Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>
+
+		<p>Hormat kami,<br>
+		<b>Bagian Keuangan<br>
+		Nama Rumah Sakit</b></p>
+		";
+
+		$pdf = $this->generateARStatementPDF($base, $ar['gaaid']);
+		//$pdf = null;
+		$subject = "Reminder Invoice {$ar['invoice_num']} ({$this->getReminderTypeByDiffDay($ar['diff_day'])})";
+
+		$sent = $this->send_simple_mail(
+			$base,
+			$sendTo,
+			$subject,
+			$body,
+			$pdf
+		);
+
+		// LOG
+		$base->db->Execute("
+			INSERT INTO ar_reminder_log
+			(gaaid, invoice_num, coid, reminder_type, sent_date, status)
+			VALUES (?, ?, ?, ?, CURRENT_DATE, ?)
+		", [
+			$ar['gaaid'],
+			$ar['invoice_num'],
+			$ar['coid'],
+			$this->getReminderTypeByDiffDay($ar['diff_day']),
+			$sent ? 'SENT' : 'FAILED'
+		]);
+
+	}
+
+	function getReminderTypeByDiffDay($diff_day)
+	{
+		if ($diff_day == 7) return 'H-7';
+		if ($diff_day == 3) return 'H-3';
+		if ($diff_day == 0) return 'H';
+		return 'UNKNOWN';
+	}
+
+	function getReminderIntroText($diff_day)
+	{
+		if ($diff_day == 7) {
+			return 'yang akan segera memasuki tanggal jatuh tempo dalam 7 (tujuh) hari ke depan';
+		}
+		if ($diff_day == 3) {
+			return 'yang akan segera memasuki tanggal jatuh tempo dalam 3 (tiga) hari ke depan';
+		}
+		if ($diff_day == 0) {
+			return 'yang jatuh tempo pada hari ini';
+		}
+	}
+
+	function generateARStatementPDF($base, $gaaid)
+	{
+		if (!$gaaid) {
+			return null;
+		}
+
+		/* =========================
+		* SOURCE HTML URL
+		* ========================= */
+		$url = $base->kcfg['url']
+			. 'print.php?mod=report_company_bill_noheader'
+			. '&cmd=ar_statement'
+			. '&gaaid=' . intval($gaaid)
+			. '&is_pdf=yes';
+
+		/* =========================
+		* FILE OUTPUT
+		* ========================= */
+		$convert_pdf_url = $base->dbGetOne("
+			SELECT data 
+			FROM configs_rs 
+			WHERE confname = 'ppgos_link_convertpdf'
+		");
+
+		if (!$convert_pdf_url) {
+			return null;
+		}
+
+		$dir = $base->kcfg['basedir'] . 'esign/unsigned/';
+
+		$filename = 'AR_STATEMENT_' . $gaaid . '.pdf';
+		$saveTo   = $dir . $filename;
+
+		/* =========================
+		* PAYLOAD JSON
+		* ========================= */
+		$data = [];
+		$data['x1'] = [
+			'type'   => 'html',
+			'url'    => $url,
+			'urutan' => 1
+		];
+
+		$data_pdf = [
+			'files'    => $data,
+			'filename' => $saveTo
+		];
+
+		$payload = json_encode($data_pdf);
+
+		if ($payload === false) {
+			return null;
+		}
+
+		/* =========================
+		* CURL REQUEST
+		* ========================= */
+		$curl = curl_init();
+		curl_setopt_array($curl, [
+			CURLOPT_URL            => $convert_pdf_url,
+			CURLOPT_CUSTOMREQUEST  => "POST",
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_POSTFIELDS     => $payload,
+			CURLOPT_HTTPHEADER     => [
+				'Content-Type: application/json',
+				'Content-Length: ' . strlen($payload)
+			],
+			CURLOPT_TIMEOUT        => 120,
+		]);
+
+		$result = curl_exec($curl);
+		$error  = curl_error($curl);
+		$info   = curl_getinfo($curl);
+		curl_close($curl);
+
+		/* =========================
+		* VALIDASI HASIL
+		* ========================= */
+		if ($error) {
+			error_log('PDF CURL ERROR: ' . $error);
+			return null;
+		}
+
+		if ($info['http_code'] != 200) {
+			error_log('PDF HTTP ERROR: ' . print_r($info, true));
+			return null;
+		}
+
+		if (file_exists($saveTo)) {
+			chmod($saveTo, 0777);
+			return $saveTo;
+		}
+
+		return null;
+	}
+
+
+	function sub_ar_statement($base)
+	{
+		// if($_SESSION['userdata']->pid==1)$base->db->debug=true;
+
+		$gaaid = intval($this->get_var('gaaid'));
+		if ($gaaid <= 0) {
+			die('Invalid GAAID');
+		}
+
+		/* =========================
+		* LOAD TEMPLATE
+		* ========================= */
+		$tpl = $base->_get_tpl('ar_estatement.html');
+		$tpl->defineDynamicBlock('row');
+
+		/* =========================
+		* HEADER (GUARANTOR)
+		* ========================= */
+		$sqlHeader = "
+			SELECT
+				g.ifirm_name AS guarantor_name,
+				COALESCE(g.addr_mail::text, '') AS guarantor_addr,
+				f.mydate,
+				f.duedate,
+				ROUND(SUM(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0))) AS total_tagihan
+			FROM gl_ap_ar f
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			WHERE f.gaaid = $gaaid
+			GROUP BY g.ifirm_name, g.addr_mail, f.mydate, f.duedate
+		";
+		$header = $base->dbQuery($sqlHeader);
+
+		if (!$header) {
+			$tpl->assign('ERRMSG', 'Data tidak ditemukan');
+			$this->tpl = $tpl;
+			return;
+		}
+
+		/* =========================
+		* DETAIL TAGIHAN
+		* ========================= */
+		$sqlDetail = "
+			SELECT
+				f.mydate,
+				f.invoice_num,
+				ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) AS nilai
+			FROM gl_ap_ar f
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			WHERE
+				f.gaaid = $gaaid
+				AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) <> 0
+			ORDER BY f.mydate
+		";
+		$rs = $base->dbQuery($sqlDetail);
+
+		$total = 0;
+		$no = 1;
+
+		if ($rs->EOF) {
+			$tpl->assignDynamic('row', [
+				'NO'           => '',
+				'TGL_TAGIHAN'  => '',
+				'NO_TAGIHAN'   => 'Data Tidak Ada',
+				'NILAI'        => ''
+			]);
+			$tpl->parseConcatDynamic('row');
+		}
+
+		while(!$rs->EOF) {
+			$total += $rs->fields['nilai'];
+
+			$tpl->assignDynamic('row', [
+				'NO'           => $no++,
+				'TGL_TAGIHAN'  => date('d-m-Y', strtotime($rs->fields['mydate'])),
+				'NO_TAGIHAN'   => $rs->fields['invoice_num'],
+				'NILAI'        => $this->format_money($base, $rs->fields['nilai'])
+			]);
+
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		/* =========================
+		* ASSIGN HEADER
+		* ========================= */
+		$tpl->assign([
+			'TITLE'            => 'CLIENT e-STATEMENT',
+			'GUARANTOR_NAME'   => $header->fields['guarantor_name'],
+			'GUARANTOR_ADDR'   => $header->fields['guarantor_addr'],
+			'INVOICE_DATE'     => date('d-m-Y', strtotime($header->fields['invoice_date'])),
+			'DUE_DATE'         => date('d-m-Y', strtotime($header->fields['duedate'])),
+			'TOTAL_TAGIHAN'    => $this->format_money($base, $header->fields['total_tagihan']),
+			'TOTAL_DETAIL'     => $this->format_money($base, $total),
+			'ERRMSG'           => ''
+		]);
+
+		$this->tpl = $tpl;
+	}
+
+
+	function send_simple_mail($base, $to, $subject, $bodyHtml, $attachment = null)
+	{
+		if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+			return false;
+		}
+
+		require_once $base->kcfg['basedir'] . 'classes/PHPMailer/PHPMailerAutoload.php';
+
+		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name_sort'");
+
+		$mail = new PHPMailer;
+		$mail->isSMTP();
+		$mail->SMTPDebug  = 2;
+		$mail->Host       = 'zmail.biz.id';
+		$mail->Port       = 587;
+		$mail->SMTPSecure = 'tls';
+		$mail->SMTPAuth   = true;
+
+		$mail->Username   = "noreply.arcbn@smhg.co.id";
+		$mail->Password   = "1234512345";
+
+		$mail->setFrom($mail->Username, $rs_name);
+		$mail->addReplyTo($mail->Username, $rs_name);
+		$mail->addAddress($to);
+
+		$mail->Subject = $subject;
+		$mail->msgHTML($bodyHtml);
+		$mail->AltBody = strip_tags($bodyHtml);
+		if ($attachment && file_exists($attachment)) {
+			$mail->addAttachment($attachment);
+		}
+
+
+		return $mail->send();
+	}
+
+
 }
 
 

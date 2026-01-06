@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>{TITLE}</title>
+<style>
+body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; }
+h2 { text-align: center; }
+table { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td {
+    border: 1px solid #000;
+    padding: 6px;
+}
+.no-border td { padding: 4px; }
+.right { text-align: right; }
+.center { text-align: center; }
+.bold { font-weight: bold; }
+.mt20 { margin-top: 20px; }
+</style>
+</head>
+
+<body>
+
+<h2>{TITLE}</h2>
+<font color="red">{ERRMSG}</font>
+
+<table class="no-border">
+<tr>
+    <td width="15%">Nama Guarantor</td>
+    <td width="35%">: {GUARANTOR_NAME}</td>
+    <td width="15%">Periode</td>
+    <td width="35%">: -</td>
+</tr>
+<tr>
+    <td>Alamat Guarantor</td>
+    <td>: {GUARANTOR_ADDR}</td>
+    <td>Total Tagihan</td>
+    <td>: <b>{TOTAL_TAGIHAN}</b></td>
+</tr>
+</table>
+
+<br>
+
+<table class="tbl">
+<tr class="bold center">
+    <th width="5%">No</th>
+    <th width="20%">Tanggal Tagihan</th>
+    <th width="45%">Nomor Tagihan</th>
+    <th width="30%">Tagihan</th>
+</tr>
+
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td class="center">{NO}</td>
+    <td class="center">{TGL_TAGIHAN}</td>
+    <td>{NO_TAGIHAN}</td>
+    <td class="right">{NILAI}</td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+
+<tr class="bold">
+    <td colspan="3" class="right">TOTAL</td>
+    <td class="right">{TOTAL_DETAIL}</td>
+</tr>
+</table>
+
+<div class="mt20 bold">INFORMASI PENTING UNTUK GUARANTOR</div>
+
+<table class="tbl mt20">
+<tr class="bold center">
+    <td width="33%">Reconcile Tagihan</td>
+    <td width="33%">Batas Waktu Pembayaran</td>
+    <td width="34%">Pembayaran</td>
+</tr>
+<tr>
+    <td>
+        e-Statement ini merupakan informasi tagihan yang belum dibayarkan.
+        Apabila terdapat ketidaksesuaian mohon dikonfirmasikan dalam waktu
+        <b>14 hari</b>.
+    </td>
+    <td>
+        Batas waktu pembayaran adalah <b>30 hari</b> sejak tanggal tagihan diterima.
+    </td>
+    <td>
+        Nama : PT Sentra xx<br>
+        Bank : xxx<br>
+        No. Rekening : xxxxxxxxx<br>
+        Cabang : xxx
+    </td>
+</tr>
+</table>
+
+<table class="tbl mt20">
+<tr class="bold center">
+    <td width="50%">PIC</td>
+    <td width="50%">Denda Keterlambatan</td>
+</tr>
+<tr>
+    <td>
+        Keuangan : 08xxxx<br>
+        Marketing : 08xxxx
+    </td>
+    <td>
+        Denda keterlambatan <b>2 per mil per hari</b>.
+    </td>
+</tr>
+</table>
+
+</body>
+</html>
