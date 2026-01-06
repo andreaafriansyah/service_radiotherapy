@@ -1242,6 +1242,84 @@ if (window.opener) {
      * @author Firman Wandayandi <firman@php.net>
      * @since 2004/09/17 15:18:41
      */
+
+
+function hasIdSerializedByConfig($base)
+{
+    // Admin langsung lolos
+    if ($this->S['userdata']->is_admin == 't') {
+        return true;
+    }
+
+    // Ambil PID user login
+    $pid = $this->S['userdata']->pid;
+
+    // Ambil group akses user
+    $serialized = $base->dbGetOne(
+        "SELECT webgroups FROM web_users WHERE pid = '$pid'"
+    );
+
+    if ($serialized == '' || $serialized === null) {
+        return false;
+    }
+
+    $userGroups = @unserialize($serialized);
+    if (!is_array($userGroups)) {
+        return false;
+    }
+
+    // Ambil config (contoh: "89,90")
+    $config = $base->dbGetOne(
+        "SELECT data FROM configs_rs WHERE confname = 'appsubmodule_reset_password'"
+    );
+
+    // ambil config appsubmodule
+    $appsubmodule = $base->dbGetOne(
+        "SELECT data FROM configs_rs WHERE confname = 'group_reset_password'"
+    );
+
+    if ($config == '' || $config === null) {
+        return false;
+    }
+
+    // Pecah "89,90" jadi array
+    $configIds = explode(',', $config);
+
+    foreach ($configIds as $id) {
+
+        $id = trim($id);
+
+        // user harus punya group ini
+        if (!isset($userGroups[$id])) {
+            return false;
+        }
+
+        // ambil permission group
+        $wgperm_serialized = $base->dbGetOne(
+            "SELECT wgperm FROM web_group WHERE wgid = $id"
+        );
+
+        if ($wgperm_serialized == '' || $wgperm_serialized === null) {
+            return false;
+        }
+
+        $wgperm = @unserialize($wgperm_serialized);
+
+        if (!is_array($wgperm)) {
+            return false;
+        }
+
+        // cek permission 16-5558
+	if (is_array($wgperm) && in_array($appsubmodule, $wgperm)) {
+    		return true;
+	}
+
+    }
+
+    return true; // semua lolos
+}
+
+
     function _fill_list_users(&$base, $sql) {
         $is_print = $this->get_var('is_print');
         $is_excel = $this->get_var('is_excel');
@@ -1345,6 +1423,8 @@ if (window.opener) {
         $rss->close();
         $no = 1;
 
+	// get_config_reset_password
+	$config_rp = $base->dbgetone("SELECT data FROM configs_rs WHERE confname ='appsubmodule_reset_password'");
         while (!$rs->EOF) {
             $group='';
             if ($rs->fields['webgroups']) {
@@ -1436,7 +1516,15 @@ if (window.opener) {
 */          
 
 	    $ugudang  = '[<a href="?mod=akses_gudang&cmd=setup_gudang&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'setup_gudang\',\'500\',\'600\',\'no\');return false;">Gudang</a>]';
-	    $rpass = '[<a href="?mod=masterdata_user_noheader&cmd=reset_password_default&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'reset_password_default\',\'500\',\'600\',\'no\');return false;">Reset Password</a>]';
+	
+	    // acuannya bisa dilihat ditabel appmenu, appsubmodule untuk reset password
+	    if ($this->hasIdSerializedByConfig($base)) {
+    		$rpass = '[<a href="?mod=masterdata_user_noheader&cmd=reset_password_default&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'reset_password_default\',\'500\',\'600\',\'no\');return false;">Reset Password</a>]';
+	    } else {
+		$rpass = '<FONT style="color:#C0C0C0;">[Reset Password]</FONT>';
+
+	   }
+
             $tpl->assignDynamic('row', array(
                 'VNO'       => $no++,
                 'UAKSES'    => $uakses,
@@ -1480,11 +1568,13 @@ if (window.opener) {
     }
 
     function sub_reset_password_default(&$base){
-        $tpl = $base->_get_tpl('reset_password_default.html');
+	$tpl = $base->_get_tpl('reset_password_default.html');
         $pid = $this->get_var('pid');
+	$group = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='user_reset_password'");
+	$sql = "SELECT login_name, pid FROM web_users a WHERE a.pid IN (" . ($group ?: "NULL") . ") ORDER BY login_name";
+	$rs_akses = $base->dbQuery($sql);
 
-        $rs_akses = $base->dbQuery("SELECT login_name,pid FROM web_users a WHERE a.pid IN (1) ORDER BY login_name");
-        $cb = $rs_akses->getMenu2('pid_sel',$wgid,true,false,0,"class='textbox' id='pid_sel'");
+	$cb = $rs_akses->getMenu2('pid_sel',$wgid,true,false,0,"class='textbox' id='pid_sel'");
 
         $tpl->assign(array( 
             'PERHATIAN'=>$base->getlang('Perhatian'),
