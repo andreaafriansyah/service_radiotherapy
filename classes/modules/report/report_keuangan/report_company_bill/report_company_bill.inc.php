@@ -29995,7 +29995,7 @@ if($val['gcid']<>0)
 		$intro = $this->getReminderIntroText($ar['diff_day']);
 
 		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
-		$direktur = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'direktur_keuangan'");
+		$direktur = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'direktur_keuangan'");
 
 		// Kebututan testing
 		$testEmail = "umar.syahrifudin@teramedik.com";
@@ -30044,7 +30044,7 @@ if($val['gcid']<>0)
 		$pdf = $this->generateARStatementPDF($base, $ar['gaaid']);
 		//$pdf = null;
 
-		$code = $this->getReminderTextByDiffDay($ar['diff_day']);
+		$code = $this->getReminderTypeByDiffDay($ar['diff_day']);
 
 		$subjectText =
 			$code === 'H-7' ? 'Surat Pengingat Tagihan Akan Jatuh Tempo Dalam 7 Hari' :
@@ -30130,7 +30130,12 @@ if($val['gcid']<>0)
 		mkdir($dir, 0777, true);
 		}
 
-		$filename = 'AR_STATEMENT_NEW_NEW_' . $gaaid . '.pdf';
+		$ifirm_name = $base->dbGetOne("SELECT g.ifirm_name FROM gl_ap_ar ar
+                        JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
+                        JOIN insurance_firm g ON g.ifirm_id = f.coid
+                        WHERE ar.gaaid = $gaaid");
+
+        $filename = 'Receivable e-Statement_' . $ifirm_name . '.pdf';
 		$saveTo   = $dir . $filename;
 
 		/* =========================
@@ -30344,8 +30349,8 @@ if($val['gcid']<>0)
 		require_once $base->kcfg['basedir'] . 'classes/PHPMailer/PHPMailerAutoload.php';
 
 		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name_sort'");
-		$user_email = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'username_email_send_ar'");
-		$pass_email = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'pass_email_send_ar'");
+		$user_email = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'username_email_send_ar'");
+		$pass_email = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pass_email_send_ar'");
 
 		$mail = new PHPMailer;
 		$mail->isSMTP();
