@@ -20,6 +20,98 @@
 		});
 	}
 
+	function initSocketFarmasi() {
+    const NODE_URL = "{IPNODEJS}";
+    const SOCKET_GROUP = "plasma.farmasi";
+	var audio_farmasinya = 'Farmasi.mp3';
+	var audio_loket = 'diloket.mp3';
+
+    const socket = io(NODE_URL);
+    socket.on('connect_error', () => {
+      console.log('Gagal menghubungkan ke socket.');
+    });
+    socket.on('connect', () => {
+      console.log('Connected to plasma farmasi socket.');
+    });
+
+	socket.on('socket.' + SOCKET_GROUP, function (data) {
+
+		// =========================
+		// HAPUS ROW DONE
+		// =========================
+		$('#row-psacid-' + data.psacid).remove();
+
+		// =========================
+		// UPDATE TAMPILAN
+		// =========================
+		$('#plasma-current-antrian').html(data.single_antrian || '');
+		$('#plasma-current-loket').html(data.loket || '');
+
+		// =========================
+		// AUDIO QUEUE AWAL
+		// =========================
+		const currentQueue = [
+			'audio/bell.wav',
+			'audio/no_antrian.mp3'
+		];
+
+		if (data.act != 1) return;
+
+		// =========================
+		// NORMALISASI INPUT
+		// =========================
+		const urutan = (data.single_antrian || '').toString().toUpperCase();
+		//console.log('ANTRIAN:', urutan);
+
+		/**
+		 * FORMAT DIDUKUNG:
+		 * C001
+		 * A010
+		 * BP123
+		 * AA000
+		 */
+		const match = urutan.match(/^([A-Z]+)(\d+)$/);
+		if (!match) return;
+
+		const kodeHuruf = match[1]; // huruf (STRING)
+		const angkaStr  = match[2]; // angka STRING (001, 010, 000)
+
+		// =========================
+		// 🔊 PANGGIL HURUF (PER HURUF)
+		// =========================
+		kodeHuruf.split('').forEach(huruf => {
+			currentQueue.push('audio/alfabet/' + huruf + '.mp3');
+		});
+
+		// =========================
+		// 🔊 PANGGIL ANGKA (PER DIGIT, 0 IKUT)
+		// =========================
+		angkaStr.split('').forEach(digit => {
+			currentQueue.push('audio/' + digit + '.mp3');
+		});
+
+		// =========================
+		// 🔊 AKHIRAN
+		// =========================
+		currentQueue.push('audio/'+audio_loket);
+		currentQueue.push('audio/plasma-default/'+audio_farmasinya);
+		if (data.dprt) {
+			currentQueue.push('audio/plasma-default/' + data.dprt);
+		}
+
+		//console.log('QUEUE AUDIO:', currentQueue);
+
+		// =========================
+		// ▶️ PLAY QUEUE
+		// =========================
+		if (!running) {
+			callQueue(currentQueue);
+		} else {
+			queue.push(currentQueue);
+		}
+	});
+  }
+
 	function playAudio(url) {
 		return new Promise((resolve, reject) => {
 			const audio = new Audio();
@@ -31,103 +123,97 @@
 		});
 	}
 
-	function initSocketFarmasi() {
-		const NODE_URL = "{IPNODEJS}";
-		const SOCKET_GROUP = "plasma.farmasi"; // samakan dengan backend
+  function initSocketFarmasi() {
+    const NODE_URL = "{IPNODEJS}";
+    const SOCKET_GROUP = "plasma.farmasi";
+	var audio_farmasinya = 'Farmasi.mp3';
+	var audio_loket = 'diloket.mp3';
 
-		const socket = io(NODE_URL);
-		socket.on('connect_error', () => {
-			console.log('Gagal menghubungkan ke socket.');
+    const socket = io(NODE_URL);
+    socket.on('connect_error', () => {
+      console.log('Gagal menghubungkan ke socket.');
+    });
+    socket.on('connect', () => {
+      console.log('Connected to plasma farmasi socket.');
+    });
+
+	socket.on('socket.' + SOCKET_GROUP, function (data) {
+
+		// =========================
+		// HAPUS ROW DONE
+		// =========================
+		$('#row-psacid-' + data.psacid).remove();
+
+		// =========================
+		// UPDATE TAMPILAN
+		// =========================
+		$('#plasma-current-antrian').html(data.single_antrian || '');
+		$('#plasma-current-loket').html(data.loket || '');
+
+		// =========================
+		// AUDIO QUEUE AWAL
+		// =========================
+		const currentQueue = [
+			'audio/bell.wav',
+			'audio/no_antrian.mp3'
+		];
+
+		if (data.act != 1) return;
+
+		// =========================
+		// NORMALISASI INPUT
+		// =========================
+		const urutan = (data.single_antrian || '').toString().toUpperCase();
+		//console.log('ANTRIAN:', urutan);
+
+		/**
+		 * FORMAT DIDUKUNG:
+		 * C001
+		 * A010
+		 * BP123
+		 * AA000
+		 */
+		const match = urutan.match(/^([A-Z]+)(\d+)$/);
+		if (!match) return;
+
+		const kodeHuruf = match[1]; // huruf (STRING)
+		const angkaStr  = match[2]; // angka STRING (001, 010, 000)
+
+		// =========================
+		// 🔊 PANGGIL HURUF (PER HURUF)
+		// =========================
+		kodeHuruf.split('').forEach(huruf => {
+			currentQueue.push('audio/alfabet/' + huruf + '.mp3');
 		});
-		socket.on('connect', () => {
-			console.log('Connected to plasma farmasi socket.');
+
+		// =========================
+		// 🔊 PANGGIL ANGKA (PER DIGIT, 0 IKUT)
+		// =========================
+		angkaStr.split('').forEach(digit => {
+			currentQueue.push('audio/' + digit + '.mp3');
 		});
 
-		// event dari server: "socket.{SOCKET_GROUP}"
-		socket.on('socket.' + SOCKET_GROUP, function (data) {
-			const MY_TIPE = '{VTIPE}';
-			// data: { single_antrian, psacid, loket, act }
+		// =========================
+		// 🔊 AKHIRAN
+		// =========================
+		currentQueue.push('audio/'+audio_loket);
+		currentQueue.push('audio/plasma-default/'+audio_farmasinya);
+		if (data.dprt) {
+			currentQueue.push('audio/plasma-default/' + data.dprt);
+		}
 
-			/*	if (data.tipe && data.tipe.toString() !== MY_TIPE.toString()) {
-						console.log("DIBUANG, BUKAN UNTUK LAYAR INI:", data);
-						return;
-					}*/
+		//console.log('QUEUE AUDIO:', currentQueue);
 
-			// tampilkan di area current (opsional: sesuaikan id DOM Anda)
-			$('#td_VCNR').html(data.single_antrian); // atau pilih elemen yang sesuai
-			$('#nama_VCNR').html(''); // jika ingin isi nama, perlu kirim dari server
-			$('#reg_VCNR').html('<span>REG #</span>');
-			$('#mr_VCNR').html('<span>MR #</span>');
-
-			// rakit audio queue
-			if (data.act == 1) {
-				const playList = [
-					"audio/bell.wav",
-					"audio/no_antrian.mp3"
-				];
-
-				// parsing pola seperti "NR023", "R015", "A123" -> huruf + 3 digit
-				const match = (data.single_antrian || '').toString().match(/(^\D+)(\d{3})/);
-				if (match) {
-					const kode = match[1];     // alfabet
-					const nomor = parseInt(match[2], 10);
-
-					// alfabet
-					playList.push('audio/alfabet/' + kode + '.mp3');
-
-					// eja angka seperti logic contoh pertama
-					const digits = nomor.toString().split('');
-					const len = digits.length;
-					const last = digits[len - 1];
-					let panggilAkhir = false;
-
-					if (nomor <= 20) {
-						playList.push('audio/' + nomor + '.mp3');
-					} else {
-						// AWAL
-						playList.push('audio/' + digits[0] + '0'.repeat(len - 1) + '.mp3');
-
-						// TENGAH (ratusan/puluhan)
-						if (len === 3 && digits[1] != 0) {
-							const tengah = parseInt(digits[1] + digits[2], 10);
-							if (last != 0 && tengah >= 20) {
-								playList.push('audio/' + digits[1] + '0.mp3');
-								panggilAkhir = true;
-							} else if (tengah <= 20 || tengah % 10 == 0) {
-								playList.push('audio/' + tengah + '.mp3');
-							}
-							if (tengah % 10 != 0 && tengah >= 20) panggilAkhir = true;
-						} else {
-							panggilAkhir = true;
-						}
-
-						// AKHIR
-						if (last != 0 && panggilAkhir) playList.push('audio/' + last + '.mp3');
-					}
-				} else {
-					playList.push('audio/' + (data.single_antrian || '') + '.mp3');
-				}
-
-				if (!running) {
-					callQueue(playList);
-				} else {
-					queue.push(playList);
-				}
-			}
-
-			const $row = $(`
-        <div id="row-psacid-${data.psacid}" class="row-done">
-          <span class="done-antrian">${data.single_antrian}</span>
-          <span class="done-loket">${data.loket || ''}</span>
-        </div>
-      `);
-			$('#plasma-table-antrian').prepend($row);
-			$('#plasma-table-antrian').children().each(function (i) {
-				if (i >= 7) $(this).remove();
-			});
-		});
-	}
-
+		// =========================
+		// ▶️ PLAY QUEUE
+		// =========================
+		if (!running) {
+			callQueue(currentQueue);
+		} else {
+			queue.push(currentQueue);
+		}
+	});
+  }
 	$(document).ready(function () {
 
 		$('body').layout({
