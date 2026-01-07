@@ -13396,7 +13396,8 @@ $pilih		= "";
       $tpl  = $base->_get_tpl('finance_aging_ap_new.html');
 
     $tpl->assign(array(
-      'sdate' => $sdate,
+	    'sdate' => $sdate,
+	    'header_excel' => ($xls)?$this->temp_kop_excel($base):''
       #'edate' => $edate
     ));
     //coaid_ap

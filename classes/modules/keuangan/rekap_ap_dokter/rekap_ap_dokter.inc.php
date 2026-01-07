@@ -410,6 +410,7 @@ class rekap_ap_dokter extends keuangan
 		'SELBILL1' 	=> ($tipe_filter == 'x') ? 'selected' : '',
 		'SELBILL2' 	=> ($tipe_filter == 'z') ? 'selected' : '',
 		'DISP_VERIF'	=> ($status == 'NI') ? '' : 'none',
+		'header_excel' => ($xls == 'yes') ? $this->temp_kop_excel($base) : ''
 	));
 	
 	if($act!='cari') $sql_where = " AND 1=2 ";

@@ -13557,6 +13557,7 @@ $sql    = "SELECT * FROM (
     }
 
     $tpl->assign(array(
+	    'header_excel' => ($xls=='yes')?$this->temp_kop_excel($base):'',
       'VTGL1' => $tgl1,
       'cb_dokter' => $rs_dokter->getMenu2('pid_dokter',$pid_dokter,true,false,1,'id="pid_dokter"'),
       'total' => ($xls=='yes')?$total:number_format($total,2,',','.'),
