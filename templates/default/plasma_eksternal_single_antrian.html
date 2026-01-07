@@ -144,117 +144,141 @@ label {
 const queue = []
 let running = false
 
+var params = new URLSearchParams(window.location.search);
+
+var audio_kasirnya = 'Kasir.mp3';
+
 function initSocket() {
-	const queue = []
-        let running = false
+    const queue = [];
+    let running = false;
 
-	const NODE_URL = "{IPNODEJS}";
-	const initSocket = () => {
-	const socket = io(NODE_URL)
-		socket.on('connect_error', err => {
-			alert('Gagal menghubungkan ke socket.')
-		})
-		socket.on('connect', err => {
-			console.log('Connected.')
-		})
-		return socket
-	}
+    const NODE_URL = "{IPNODEJS}";
 
-	const socket = initSocket();
+    const initSocket = () => {
+        const socket = io(NODE_URL);
 
-	socket.on('socket.{SOCKET_GROUP}', function(data){
-		$('#row-psacid-'+data.psacid).remove();
+        socket.on('connect_error', err => {
+            alert('Gagal menghubungkan ke socket.');
+        });
 
-		$('#plasma-current-antrian').html(data.single_antrian);
-		$('#plasma-current-loket').html(data.loket);
+        socket.on('connect', err => {
+            console.log('Connected.');
+        });
 
-		$('#row-psacid-'+data.psacid).remove();
+        return socket;
+    };
 
-					const currentQueue = [
-                            "audio/bell.wav",
-                            "audio/no_antrian.mp3",
-                	    ]
-                        var urutan = data.single_antrian;
-                        
-                        var antrian = urutan.toString();
-   
-			if(data.act == 1){
+    const socket = initSocket();
 
-                        // const no_urut = parseInt(urutan)
-                        const cek_match = urutan.match(/(^\D+)(\d{3})/);
-                        const no_urut_code = cek_match[1];
-                        const no_urut = parseInt(cek_match[2]);
-				      const nPisah = no_urut.toString().split('')
-				      const panjang = nPisah.length
-				      const nAkhir = nPisah[panjang - 1]
+    console.log('{SOCKET_GROUP}');
 
-				      let panggilAkhir = false
+    socket.on('socket.{SOCKET_GROUP}', function (data) {
+        var psaid = params.get('psaid');
+		console.log(data);
+        // Hapus row antrian
+        $('#row-psacid-' + data.psacid).remove();
 
-                        currentQueue.push('audio/alfabet/'+no_urut_code+'.mp3');
+        // Update tampilan
+        $('#plasma-current-antrian').html(data.single_antrian);
+        $('#plasma-current-loket').html(data.loket);
 
-					      // Set no urut.
-					      if (no_urut <= 20) {
-					        currentQueue.push('audio/'+no_urut+'.mp3');
-					      } else {
-					        // AWAL: Puluh / Ratus
-					        currentQueue.push('audio/'+nPisah[0]+''+"0".repeat(panjang - 1)+'.mp3');
+        const currentQueue = [
+            "audio/bell.wav",
+            "audio/no_antrian.mp3"
+        ];
 
-					        // TENGAH (Ratus)
-					        if (panjang === 3 && nPisah[1] != 0) {
-					          const tengah = parseInt(nPisah[1] + nPisah[2])
+        const urutan = data.single_antrian;
 
-					          if (nAkhir != 0 && tengah >= 20) {
-					            // Puluh
-					            currentQueue.push('audio/'+nPisah[1]+'0.mp3');
-					            panggilAkhir = true
-					          } else if (tengah <= 20 || tengah % 10 == 0) {
-					            currentQueue.push('audio/'+tengah+'.mp3');
-					          }
+        if (data.act != 1) return;
 
-					          if (tengah % 10 != 0 && tengah >= 20) {
-					            panggilAkhir = true
-					          }
-					        } else {
-					          panggilAkhir = true
-					        }
+        /**
+         * FORMAT YANG DIDUKUNG:
+         * X001
+         * A010
+         * BP123
+         * AA000
+         */
+        const match = urutan.match(/^([A-Za-z]+)(\d+)$/);
+        if (!match) return;
 
-					        // AKHIR
-					        if (nAkhir != 0 && panggilAkhir) {
-					                currentQueue.push('audio/'+nAkhir+'.mp3');
-					        }
-					      }
+        const kodeHuruf = match[1]; // huruf dinamis
+        const angkaStr  = match[2]; // angka STRING (001, 010, dst)
 
-					       // currentQueue.push('audio/'+antrian+'.mp3');
-                        /*currentQueue.push('audio/menuju_poliklinik.mp3');
-                        if (is_spesialis==='t') {
-                                currentQueue.push('audio/plasma-default/Spesialis.mp3');
-                        }
-                        currentQueue.push('audio/plasma-default/'+poli);*/
+        /* =========================
+           🔊 PANGGIL HURUF
+           ========================= */
+        kodeHuruf.split('').forEach(huruf => {
+            currentQueue.push('audio/alfabet/' + huruf + '.mp3');
+        });
 
-                        // var no_ant = ('000' + antrian).slice(-3);
-                        var no_ant = urutan;
-                        
+        /* =========================
+           🔊 PANGGIL ANGKA (0 IKUT)
+           ========================= */
+        angkaStr.split('').forEach(digit => {
+            currentQueue.push('audio/' + digit + '.mp3');
+        });
 
-                        if (!running) {
-                        	callQueue(currentQueue);
-      			}else{
-        			queue.push(currentQueue);
-		      	}
+        /* =========================
+           🔊 AKHIRAN
+           ========================= */
+        if(data.psalid == 17){
+	    currentQueue.push('audio/diloket.mp3');
+            currentQueue.push('audio/ruang_sampling2.mp3');
+        }else if(data.psalid == 22 || data.psalid == 23 || data.psalid == 32 || data.psalid == 35 || data.psalid == 24 || data.psalid == 11) {
+			if (data.loket === 'Ruang CT Scan') {
+					currentQueue.push('audio/ruang_ct_scan.mp3');
+			} else if (data.loket === 'Ruang Mamografi') {
+					currentQueue.push('audio/ruang_mamography2.mp3');
+			} else if (data.loket === 'Ruang XRay 1') {
+					currentQueue.push('audio/ruang_xray_1.mp3');
+			} else if (data.loket === 'Ruang XRay 2') {
+					currentQueue.push('audio/ruang_x_ray_2.mp3');
+			} else if (data.loket === 'KASIR RAJAL A'){ 
+				currentQueue.push('audio/kasir_eksekutif_a.mp3');
+			} else if (data.loket === 'KASIR RAJAL B'){ 
+                                currentQueue.push('audio/kasir_eksekutif_b.mp3');
+                        } 
+	} else{
+            currentQueue.push('audio/diloket.mp3');
+        }
 
-				}
+        if (psaid == 8) {
+            currentQueue.push('audio/plasma-default/' + audio_kasirnya);
 
-		let html = $($('#done-list-template').html());
-		html.attr('id', 'row-psacid-'+data.psacid);
-		html.find('.done-antrian').html(data.single_antrian);
-		html.find('.done-loket').html(data.loket);
-		$('#plasma-table-antrian').prepend(html[0].outerHTML);
+		} else if(psaid == 6){
+			currentQueue.push('audio/plasma-default/' + audio_kasirnya);
+		} else if(psaid == 2){
+			currentQueue.push('audio/plasma-default/Radiologi.mp3');
+		} else if(psaid == 1){
+			currentQueue.push('audio/plasma-default/Lab.mp3');
+		} else {
+            //currentQueue.push('audio/plasma-default/' + data.dprt);
+        }
 
-		$('#plasma-table-antrian').children().each(function(index) {
-			if (index >= 7) {
-				$(this).remove();
-			}
-		});
-	});
+        /* =========================
+           ▶️ PLAY QUEUE
+           ========================= */
+        if (!running) {
+            callQueue(currentQueue);
+        } else {
+            queue.push(currentQueue);
+        }
+
+        let html = $($('#done-list-template').html());
+        html.attr('id', 'row-psacid-' + data.psacid);
+        html.find('.done-antrian').html(data.single_antrian);
+        html.find('.done-loket').html(data.loket);
+
+        $('#plasma-table-antrian').prepend(html[0].outerHTML);
+
+        $('#plasma-table-antrian')
+            .children()
+            .each(function (index) {
+                if (index >= 7) {
+                    $(this).remove();
+                }
+            });
+    });
 }
 
 function callQueue(daftarSuara){

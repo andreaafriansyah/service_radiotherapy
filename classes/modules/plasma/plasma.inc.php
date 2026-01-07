@@ -1743,12 +1743,20 @@ class plasma extends Modules
 			$loket = $base->dbGetOne("SELECT name FROM plasma_single_antrian_loket WHERE psalid = {$psalid}");
 			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 			$group = 'plasma.'.$rs->fields['psaid'];
+
+            $rs_departement = $base->dbQuery("SELECT c.suara_plasma FROM plasma_single_antrian_checkin a
+            JOIN regpatient b ON a.regpid = b.regpid
+            JOIN department c ON b.current_dept_nr = c.did
+            WHERE a.psacid = ${psacid}");
+
 			$ws = $this::trigger_socket_single_antrian($ip_nodejs, array(
 				'group' => $group,
 				'single_antrian' => $rs->fields['single_antrian'],
 				'psacid' => $rs->fields['psacid'],
 				'loket' => $loket,
 				'act' => $act,
+				                		'dprt' => $rs_departement->fields['suara_plasma'],
+				'psalid' => $psalid
 			));
 
       if ($base->db->debug) {

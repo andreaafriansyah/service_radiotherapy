@@ -3179,7 +3179,7 @@ class list_order extends laboratory
 			$tgl_diterima = $this->get_var('tgl_diterima', '', 'txt').' '.$this->get_var('jam_diterima', '', 'txt').':00';
 			$tgl_issued = $this->get_var('tgl_issued', '', 'txt').' '.$this->get_var('jam_issued', '', 'txt').':00';
 			$tgl_efektif = $this->get_var('tgl_efektif', '', 'txt').' '.$this->get_var('jam_efektif', '', 'txt').':00';
-			#var_dump($tgl_sampling);
+		 	$hl7_cate = $this->get_var('hl7_cate', 'LAB', 'txt');	
 			//*/
 			$finish_datetime = $this->P['finish_date'] . ' ' . $this->P['finish_time'];
 			
@@ -3213,7 +3213,7 @@ class list_order extends laboratory
 			$record['specimen_id'] = $this->get_var('iduser');
 			// $record['specimen_date'] = $this->get_var('datespeciment');
 			$record['type_conclusion'] = $this->P['type_c'];
-			$record['hl7_category'] = $this->P['hl7_cate'];
+			$record['hl7_category'] = $hl7_cate;
 
 			$sql_or = "SELECT * from laboratory_order_chem WHERE locid='$locid'";
 			$rs_chem = $base->db->Execute($sql_or);
