@@ -1,0 +1,302 @@
+<script type="application/javascript" src="assets/js/jquery-3.3.1.min.js"></script>
+<script type="application/javascript" src="assets/js/jquery-ui.js"></script>
+<link rel="stylesheet" href="assets/dash/styles/jquery-ui.css" />
+
+<script type="application/javascript" src="assets/bootstrap/js/bootstrap.min.js"></script>
+<link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css" />
+
+<script type="application/javascript" src="templates/v5/js/plugin/select2/select2.min.js"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css" />
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2-theme-bootstrap.min.css" />
+
+
+<style>
+    textarea,
+    .text-area {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    textarea.fit,
+    .text-area.fit {
+        resize: none;
+        height: fit-content;
+    }
+
+    .text-area:not(textarea, input, select) {
+        display: flex;
+        flex-wrap: wrap;
+        width: auto;
+        gap: .2rem;
+    }
+
+    .text-area:not(textarea, input, select) kbd {
+        height: fit-content;
+    }
+
+    .text-area:not(textarea, input, select).disabled {
+        background-color: #eee;
+        border-radius: 1px;
+        border-color: #ccc;
+    }
+
+    .text-area:not(textarea, input, select).disabled kbd {
+        opacity: 0.7;
+    }
+
+    .grid {
+        display: grid;
+    }
+
+    .grid-cols-12 {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .col-span-6 {
+        grid-column: span 6 / span 6;
+    }
+
+    .col-span-12 {
+        grid-column: span 12 / span 12;
+    }
+
+    .gap-1r {
+        gap: 1rem;
+    }
+
+    .flex {
+        display: flex;
+    }
+    .flex-1 {
+        flex: 1;
+    }
+
+    .w-full {
+        width: 100%;
+    }
+    /* .select2 .select2-selection {
+        height: 34px;
+    }
+
+    .select2-selection .select2-selection__rendered {
+        height: 34px;
+        line-height: 34px;
+        vertical-align: middle;
+    } */
+</style>
+
+<div class="modal-container">
+    <div class="modal-body">
+        <form id="imunisasi-detail-form" class="flex" onsubmit="event.preventDefault()" style="padding: 0 10rem;">
+
+            <div class="grid flex-1 w-full">
+                <fieldset class="form-group" style="gap: 1rem;">
+                    <label class="col-span-12" for="tanggal">
+                        Tanggal / Waktu Imunisasi
+                    </label>
+                    <div class="grid grid-cols-12 gap-1r">
+                        <input id="tanggal" type="date" name="praktik-tanggal" class="form-control col-span-6 datepicker" />
+                        <input id="waktu" type="time" name="praktik-waktu" class="form-control col-span-6" />
+                    </div>
+                </fieldset>
+                <fieldset class="form-group">
+                    <label for="desc">
+                        Deskripsi
+                    </label>
+                    <textarea id="desc" name="deskripsi" class="form-control"></textarea>
+                </fieldset>
+
+                <hr class="divider" />
+
+
+                <fieldset class="form-group">
+                    <label for="vaksin">
+                        Vaksin yang digunakan
+                    </label>
+                    <select id="vaksin" name="vaksin" class="form-control combobox"></select>
+                </fieldset>
+
+                <div class="grid grid-cols-12 gap-1r" style="float: left">
+                    <fieldset class="form-group col-span-6">
+                        <label for="vaksin-dosis">
+                            Dosis Vaksin
+                        </label>
+                        <input id="vaksin-dosis" type="number" name="vaksin-dosis" class="form-control" />
+                    </fieldset>
+                    <fieldset class="form-group col-span-6">
+                        <label for="vaksin-dosis-unit">
+                            Satuan Dosis
+                        </label>
+                        <select id="vaksin-dosis-unit" name="vaksin-dosis-unit" class="form-control combobox" data-options="dosis">
+                        </select>
+                    </fieldset>
+                </div>
+
+
+                <fieldset class="form-group">
+                    <label class="control-label" for="perawat">
+                        Perawat yg menangani
+                    </label>
+
+                    <select id="perawat" name="perawat" class="form-control combobox">
+                    </select>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <label for="program">
+                        Tipe Program Imunisasi
+                    </label>
+
+                    <select id="program" name="program" class="form-control combobox">
+                    </select>
+                </fieldset>
+
+                <hr class="divider" />
+
+                <fieldset class="form-group" data-field="kipi">
+                    <label for="kipi-check" style="display: inline-flex; gap: 1rem; vertical-align: middle;">
+                        <span class="control-label">Status Gejala KIPI</span>
+                        <input id="kipi-check" type="checkbox" name="kipi-check" />
+                    </label>
+
+                    <select id="kipi-kode" name="kipi-kode" class="form-control combobox" data-options="kipi">
+                    </select>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <label for="diagnosa">
+                        ICD 10
+                    </label>
+                    <textarea id="diagnosa" class="form-control fit" value="{ICD10}" readonly
+                        style="display: none;">{ICD10}</textarea>
+
+                    <div id="diagnosa-view" class="form-control text-area fit disabled">
+                        {ICD10}
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+    </div>
+    <div class="modal-footer" style="display: flex;">
+        <button id="form-delete" type="button" class="btn btn-danger" disabled>
+            Hapus
+        </button>
+        <span style="margin-left: auto;"></span>
+        <button id="form-cancel" type="button" class="btn btn-default">
+            Batal
+        </button>
+        <button id="form-save" type="button" class="btn btn-primary">
+            Simpan
+        </button>
+    </div>
+</div>
+
+<script>
+    /** @type {Record<string, any>} */
+    // const icd = JSON.parse(``);
+
+    /** @type {Record<string, {value: string; label: string}[]>} */
+    const search_options = JSON.parse(`{OPTIONS}`);
+
+    const ns = "{FIELD_NAMESPACE}";
+    const ce = document.createElement;
+    /** @type {typeof document.getElementById} */
+    const eid = document.getElementById.bind(document);
+    /** @type {typeof document.querySelector} */
+    const qs = document.querySelector.bind(document);
+
+    const values = { ...(window.opener?.__imunisasi[ns].values ?? {}) };
+
+    /** @type {HTMLFormElement} */
+    const form = eid('imunisasi-detail-form');
+    const kipi_check = eid('kipi-check');
+    const kipi_kode = eid('kipi-kode');
+
+    kipi_kode.disabled = !kipi_check.checked;
+    kipi_check.addEventListener('change', function () {
+        kipi_kode.disabled = !this.checked;
+    });
+
+    $(form).find("select.combobox").each(function (n, el) {
+        const options_field = el.dataset.options || el.name;
+        const options = search_options[options_field] || [];
+
+        $(el).removeClass("form-control").select2({
+            data: [{ id: '' }, ...options.map(e => ({ id: e.value, text: e.label }))],
+            placeholder: 'pilih / cari...',
+            allowClear: true,
+            width: '100%',
+            theme: 'bootstrap',
+            containerCssClass: ':all:',
+        });
+    });
+
+
+    $("#diagnosa").each(function (n, el) {
+        const update_view = (e) => {
+            /** @type {HTMLTextAreaElement} */
+            const el = e.target;
+            let items = el.value.split('||').map(e => `<kbd class="">${e}</kbd>`.repeat(1));
+
+            // mirror
+            $("#" + el.id + '-view').html(items.join(" "));
+        }
+
+        update_view({ target: el });
+        $(el).on("change", update_view);
+    });
+
+    if (values.filled) {
+        const selector = [
+            "input",
+            "textarea",
+            "select"
+        ].map(s => `${s}[name]:not(form form ${s})`).join(", ");
+
+        $(form).find(selector).each(function (n, el) {
+
+
+            const field = el.name;
+            const value = values[field];
+
+            if (el.type === 'checkbox')
+                el.checked = !!value;
+            else
+                el.value = value;
+
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    }
+
+    /** @type {(<T={}>(action: string, data?: T) => ({action: string; namespace: string} & T))} */
+    const createMessage = (action, data = {}) => Object.assign({
+        action,
+        namespace: ns,
+        ...data
+    });
+
+    $("#form-save").on('click', function () {
+        const values = {};
+        for (const inp of form.elements) {
+            if (inp instanceof HTMLInputElement) {
+                if (inp.type === 'checkbox') {
+                    values[inp.name] = inp.checked;
+                } else {
+                    values[inp.name] = inp.value;
+                }
+            } else if (inp instanceof HTMLTextAreaElement || inp instanceof HTMLSelectElement) {
+                values[inp.name] = inp.value;
+            }
+        }
+
+        window.opener?.postMessage(createMessage('save', { values }));
+    });
+    $("#form-cancel").on('click', function() {
+        window.opener?.postMessage(createMessage('close', { values }));
+    });
+    $("#form-delete")
+        .prop('disabled', !values.filled)
+        .on("click", function () {
+            window.opener?.postMessage(createMessage('delete'));
+        });
+</script>
