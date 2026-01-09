@@ -327,6 +327,35 @@ var AskepForm =
 					return false;
 				}
 
+        // ===== VALIDASI IMPLAN =====
+        let pakaiImplan = $("input[name=pakai_implan]:checked").val();
+
+        if (!pakaiImplan) {
+          alert("Pilihan Implan wajib dipilih");
+          return false;
+        }
+
+        if (pakaiImplan === "Y") {
+          let valid = true;
+
+          $("#tabel-implan tbody tr").each(function () {
+            let jenis    = $(this).find("textarea[name^=jenis_]").val()?.trim();
+            let produsen = $(this).find("input[name^=produsen_]").val()?.trim();
+            let nobatch  = $(this).find("input[name^=nobatch_]").val()?.trim();
+            let noseri   = $(this).find("input[name^=noseri_]").val()?.trim();
+
+            if (!jenis || !produsen || !nobatch || !noseri) {
+              valid = false;
+              $(this).find("textarea, input").addClass("is-invalid");
+            }
+          });
+
+          if (!valid) {
+            alert("Data Jenis, Produsen, No Batch, dan No Seri belum Diisi!");
+            return false;
+          }
+        }
+
         let formData = new URLSearchParams(s.serialize());
         formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
 
@@ -348,6 +377,36 @@ var AskepForm =
 
         let formData = new URLSearchParams(s.serialize());
         formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
+
+        // ===== VALIDASI IMPLAN =====
+        let pakaiImplan = $("input[name=pakai_implan]:checked").val();
+
+        if (!pakaiImplan) {
+          alert("Pilihan Implan wajib dipilih");
+          return false;
+        }
+
+        if (pakaiImplan === "Y") {
+          let valid = true;
+
+          $("#tabel-implan tbody tr").each(function () {
+            let jenis    = $(this).find("textarea[name^=jenis_]").val()?.trim();
+            let produsen = $(this).find("input[name^=produsen_]").val()?.trim();
+            let nobatch  = $(this).find("input[name^=nobatch_]").val()?.trim();
+            let noseri   = $(this).find("input[name^=noseri_]").val()?.trim();
+
+            if (!jenis || !produsen || !nobatch || !noseri) {
+              valid = false;
+              $(this).find("textarea, input").addClass("is-invalid");
+            }
+          });
+
+          if (!valid) {
+            alert("Data Jenis, Produsen, No Batch, dan No Seri belum Diisi!");
+            return false;
+          }
+        }
+
 
         AskepForm.SaveAskepRequest(formData, false);
         return false;
