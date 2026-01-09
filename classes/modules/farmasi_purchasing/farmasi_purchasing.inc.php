@@ -3725,7 +3725,21 @@ class farmasi_purchasing extends modules
     UNION SELECT 'Berhasil Terkirim', 'sended'";
     $rs_status = $base->dbQuery($sql_status);
     $cb_status = $rs_status->GetMenu2('status_bridging', $status_bridging, true, false, 0, "class='textbox'");
-		
+
+    // config tte po
+    $config_tte = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'user_tte_po'"); 
+ $allow = false;
+$pid_login = $this->S['userdata']->pid;
+if ($config_tte != '') {
+    $arr_pid = explode(',', $config_tte);
+
+    foreach ($arr_pid as $pid) {
+        if (trim($pid) == $pid_login) {
+            $allow = true;
+            break;
+        }
+    }
+}  
     $tpl->Assign(array(
       'VCB_PPGOS'          => $cb_status,
       'TITLE'     => $title,    
@@ -3759,6 +3773,7 @@ class farmasi_purchasing extends modules
     'IS_BRIDGING_PPGOS' => $isBridgingPPGOS,
     'checked_closed'  => ($is_close === 't') ? 'checked' : '',
     'VUSERID_ESIGN' => $this->S['userdata']->pid,
+    'DISP_ESIGN2' => ($allow)?'' : 'none'
     ));
     
     $addsql = ($is_lab=='t')?" AND a.is_lab='t'":" AND a.is_lab<>'t' ";
