@@ -316,6 +316,16 @@ class ant_farmasi extends Modules
 		$is_bpjs = $this->get_var('is_bpjs');
 		$is_swicc = $this->get_var('is_swicc');
 
+		if ($is_bpjs == 't' && $is_swicc == 't' ) {
+			$tipe = 6;
+		} else if ($is_bpjs == 't') {
+			$tipe = 4;
+		} else if ($is_swicc == 't') {
+			$tipe = 5;
+		} else {
+			$tipe = 3;
+		}
+
 
 		if ($flag_antrian == 'A') {
 			$tipe_pasien = 'PASIEN UMUM';
@@ -339,6 +349,7 @@ class ant_farmasi extends Modules
 			'rnr_limit' => $vcr,
 			'is_bpjs' => $is_bpjs,
 			'is_swicc' => $is_swicc,
+			'VTIPE' => $tipe
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/
@@ -1801,14 +1812,8 @@ class ant_farmasi extends Modules
 
 		if ($tipe == 2) {
 			$tpl = $base->_get_tpl('vf_plasma_bpjs_new.html');
-		} elseif ($tipe == 3 ) {
+		} elseif ($tipe == 3 || $tipe == 4 || $tipe == 5 || $tipe == 6) {
 			$tpl = $base->_get_tpl('vf_plasma_single_antrian_new.html');
-		} elseif ($tipe == 4) {
-			$tpl = $base->_get_tpl('vf_plasma_single_antrian_jkn.html');
-		} elseif ($tipe == 5) {
-			$tpl = $base->_get_tpl('vf_plasma_single_antrian_swicc.html');
-		} elseif ($tipe == 6 ) {
-			$tpl = $base->_get_tpl('vf_plasma_single_antrian_swicc_jkn.html');
 		} else {
 			$tpl = $base->_get_tpl('vf_plasma_new.html');
 		}
@@ -1848,6 +1853,7 @@ class ant_farmasi extends Modules
 			'VNONE2' => ($tipe == 2) ? 'none' : '',
 			'VTIPE' => $tipe,
 			'IPNODEJS' => $ipnodejs,
+			'SOCKET_GROUP' => 'plasma.farmasi.' . $tipe,
 		));
 
 		$this->tpl = $tpl;
@@ -2294,7 +2300,7 @@ class ant_farmasi extends Modules
 				die();
 			}
 
-			$socket_group = 'plasma.farmasi';
+			$socket_group = 'plasma.farmasi.' . $tipe;
 
 			// trigger ke Node
 			$payload = array(
