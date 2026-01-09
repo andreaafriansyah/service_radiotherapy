@@ -1244,81 +1244,24 @@ if (window.opener) {
      */
 
 
-function hasIdSerializedByConfig($base)
-{
-    // Admin langsung lolos
-    if ($this->S['userdata']->is_admin == 't') {
-        return true;
-    }
+    function cekOtorisasiReset($base){
+      $pid_login = $this->S['userdata']->pid;
 
-    // Ambil PID user login
-    $pid = $this->S['userdata']->pid;
+      if($this->S['userdata']->is_admin == 't'){
+         return true;
 
-    // Ambil group akses user
-    $serialized = $base->dbGetOne(
-        "SELECT webgroups FROM web_users WHERE pid = '$pid'"
-    );
+      }
+      
+      $totalData = $base->dbgetone("SELECT count(*) AS data FROM auth a
+	JOIN person b ON a.pid = b.pid
+	JOIN auth_group c ON a.autgid = c.autgid
+	WHERE c.autgid = 98 and a.pid = $pid_login");
 
-    if ($serialized == '' || $serialized === null) {
-        return false;
-    }
-
-    $userGroups = @unserialize($serialized);
-    if (!is_array($userGroups)) {
-        return false;
-    }
-
-    // Ambil config (contoh: "89,90")
-    $config = $base->dbGetOne(
-        "SELECT data FROM configs_rs WHERE confname = 'appsubmodule_reset_password'"
-    );
-
-    // ambil config appsubmodule
-    $appsubmodule = $base->dbGetOne(
-        "SELECT data FROM configs_rs WHERE confname = 'group_reset_password'"
-    );
-
-    if ($config == '' || $config === null) {
-        return false;
-    }
-
-    // Pecah "89,90" jadi array
-    $configIds = explode(',', $config);
-
-    foreach ($configIds as $id) {
-
-        $id = trim($id);
-
-        // user harus punya group ini
-        if (!isset($userGroups[$id])) {
-            return false;
-        }
-
-        // ambil permission group
-        $wgperm_serialized = $base->dbGetOne(
-            "SELECT wgperm FROM web_group WHERE wgid = $id"
-        );
-
-        if ($wgperm_serialized == '' || $wgperm_serialized === null) {
-            return false;
-        }
-
-        $wgperm = @unserialize($wgperm_serialized);
-
-        if (!is_array($wgperm)) {
-            return false;
-        }
-
-        // cek permission 16-5558
-	if (is_array($wgperm) && in_array($appsubmodule, $wgperm)) {
-    		return true;
+	if($totalData > 0){
+        	return true;
 	}
-
+	return false;
     }
-
-    return true; // semua lolos
-}
-
 
     function _fill_list_users(&$base, $sql) {
         $is_print = $this->get_var('is_print');
@@ -1518,7 +1461,7 @@ function hasIdSerializedByConfig($base)
 	    $ugudang  = '[<a href="?mod=akses_gudang&cmd=setup_gudang&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'setup_gudang\',\'500\',\'600\',\'no\');return false;">Gudang</a>]';
 	
 	    // acuannya bisa dilihat ditabel appmenu, appsubmodule untuk reset password
-	    if ($this->hasIdSerializedByConfig($base)) {
+	    if ($this->cekOtorisasiReset($base)) {
     		$rpass = '[<a href="?mod=masterdata_user_noheader&cmd=reset_password_default&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'reset_password_default\',\'500\',\'600\',\'no\');return false;">Reset Password</a>]';
 	    } else {
 		$rpass = '<FONT style="color:#C0C0C0;">[Reset Password]</FONT>';
