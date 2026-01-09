@@ -4782,8 +4782,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $add_field = "";
             $add_join2 = " AND dd.kode_gk=-100";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc,
-                           --(SUM(aa.debet - aa.credit)) as debminkredit,
-                           SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
+                           (SUM(aa.debet - aa.credit)) as debminkredit,
+                           --SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
                           round( SUM(aa.vol*bb.isikecil),4) AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
                           round( SUM(CASE WHEN (aa.kode_gk = 1) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_1,
