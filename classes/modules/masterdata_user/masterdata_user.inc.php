@@ -1513,8 +1513,13 @@ if (window.opener) {
     function sub_reset_password_default(&$base){
 	$tpl = $base->_get_tpl('reset_password_default.html');
         $pid = $this->get_var('pid');
-	$group = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='user_reset_password'");
-	$sql = "SELECT login_name, pid FROM web_users a WHERE a.pid IN (" . ($group ?: "NULL") . ") ORDER BY login_name";
+	$rs_akses = $base->dbQuery("
+		SELECT 'admin' AS name_real, 1 AS pid
+		UNION ALL
+		SELECT b.name_real, a.pid FROM auth a
+		JOIN person b ON a.pid = b.pid
+		JOIN auth_group c ON a.autgid = c.autgid
+	WHERE c.autgid = 98");
 	$rs_akses = $base->dbQuery($sql);
 
 	$cb = $rs_akses->getMenu2('pid_sel',$wgid,true,false,0,"class='textbox' id='pid_sel'");
