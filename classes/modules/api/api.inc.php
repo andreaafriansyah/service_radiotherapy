@@ -613,8 +613,8 @@ class api extends Modules
 			$return_type = $this->get_var('return_type', 'json');
 		}
 		// dibuat false karena ada condisi khusus
-		$check_auth = false;
-		// $check_auth = $this->check_authorization($base, $return_type);
+		//$check_auth = false;
+		 $check_auth = $this->check_authorization($base, $return_type);
 		if($check_auth == false) {	
 			$norm           = str_replace('-', '', $this->get_var('no_rm'));
 			$birth_date     = $this->get_var('birth_date');
@@ -779,8 +779,8 @@ class api extends Modules
 	      $return_type = $this->get_var('return_type', 'json');
 	   }
 
-		// $check_auth = $this->check_authorization($base, $return_type);
-		$check_auth = false;
+		$check_auth = $this->check_authorization($base, $return_type);
+		//$check_auth = false;
 	   if($check_auth == false) {
 	     $no_reg = $this->get_var('no_reg');
 	     $jenis  = strtolower($this->get_var('jenis'));
@@ -7013,8 +7013,9 @@ WHERE is_doctor is TRUE {$w_id}";
 	{
 		//$base->db->debug = true;
 		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
-		$check_auth = false;
+		//$check_auth = false;
 		if ($check_auth == false) {
 
 			// Ambil parameter umum
@@ -7195,6 +7196,9 @@ WHERE is_doctor is TRUE {$w_id}";
 
 	function sub_get_qr_booking($base)
 	{
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
+
 		$kode = $this->get_var('kode_booking');
 
 		if (empty($kode)) {
@@ -7282,9 +7286,11 @@ WHERE is_doctor is TRUE {$w_id}";
 		from, nik, nama, tgl_lahir, pid_primary, pid_site
 	*/
 	function sub_getProfileKonsol($base) {
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
 		LoadClass('modules.konsolidasi');
-        $console = new konsolidasi($base);
+       		$console = new konsolidasi($base);
 
 		$dataPatient = $console->sub_searchDataPatient($base);
 
@@ -7294,6 +7300,8 @@ WHERE is_doctor is TRUE {$w_id}";
 	function sub_getDepartment($base) /*{{{*/
 	{
 		//$base->db->debug = true;
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
 		$sql = "SELECT 
 				d.did AS department_id,
@@ -7326,6 +7334,8 @@ WHERE is_doctor is TRUE {$w_id}";
 	function sub_getDoctorByDepartment($base) /*{{{*/
 	{
 		//$base->db->debug = true;
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
 		// Optional filter by department (jika dikirim)
 		$did = $this->get_var('id_departemen','','txt');
@@ -7380,6 +7390,7 @@ WHERE is_doctor is TRUE {$w_id}";
 		//$base->db->debug = true;
 
 		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
 		// Parameter input (opsional)
 		$doctor_id   = $this->get_var('id_dokter');  // c.pid
@@ -7511,6 +7522,8 @@ WHERE is_doctor is TRUE {$w_id}";
 	function sub_apiKuotaPerjanjian($base) /*{{{*/
 	{
 		//$base->db->debug=true;
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
 
 		// 1. Ambil parameter
 		$doc_id = @intval($this->get_var('id_dokter')); // pid dokter
@@ -7687,6 +7700,8 @@ WHERE is_doctor is TRUE {$w_id}";
 		//$base->db->debug = true;
 
 		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
+
 		$action      = $this->get_var('action', '', 'txt'); // list_appoinment | cancel_appoinment | conf_appoinment
 
 		if (empty($action)) {
@@ -7864,6 +7879,8 @@ WHERE is_doctor is TRUE {$w_id}";
 	{
 		//$base->db->debug=true;
 		$return_type = $this->get_var('return_type', 'json');
+
+		$check_auth = $this->check_authorization($base, $return_type);
 
 		// tanggal otomatis
 		$start_date = date('Y-m-d');
