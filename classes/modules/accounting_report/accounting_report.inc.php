@@ -8875,12 +8875,13 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
 
     function sub_laporan_pajak($base){
     $tpl = $base->_get_tpl('laporan_pajak.html');
+    $config_default = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'config_default_coa_laporan_pajak'");
     $sql    = "(SELECT 'ALL',NULL) UNION ALL ( 
                 SELECT b.coacode ||' '|| a.description as description, b.default_account 
                                     FROM gl_default_coa a
                                     LEFT JOIN gl_coa b ON (a.default_account=b.default_account)
                                     WHERE a.is_mandatory='t' 
-                                    AND a.gdcid IN (67,155,196)
+                                    AND a.gdcid IN ($config_default)
 				    ORDER BY a.description ) 
 		UNION ALL
 			(SELECT '101070201 PPN Masukan NEW', 'MY_PPN_MASUK_NEW')
