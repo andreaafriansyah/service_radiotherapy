@@ -614,10 +614,12 @@ class ant_farmasi extends Modules
 			$addsql .= " AND a.kode_gk IN (215)";
 		} else if($is_bpjs == 't') {
 			$addsql .= " AND c.ifirm_id IN ($config_bpjs)";
+			$addsql .= " AND a.kode_gk IN (77)";
 		} else if ($is_swicc == 't') {
 			$addsql .= " AND a.kode_gk IN (214)";
 		} else {
 			$addsql .= "AND COALESCE(c.ifirm_id, 0) != 1000";
+			$addsql .= " AND a.kode_gk IN (77)";
 		}
 
 
@@ -756,10 +758,12 @@ class ant_farmasi extends Modules
 			$addWHERE .= " AND a.kode_gk IN (215)";
 		} else if($is_bpjs == 't') {
 			$addWHERE .= " AND c.ifirm_id IN ($config_bpjs)";
+			$addWHERE .= " AND a.kode_gk IN (77)";
 		} else if ($is_swicc == 't') {
 			$addWHERE .= " AND a.kode_gk IN (214)";
 		} else {
-                        $addWHERE .= "AND COALESCE(c.ifirm_id, 0) != 1000";
+			$addWHERE .= "AND COALESCE(c.ifirm_id, 0) != 1000";
+			$addWHERE .= " AND a.kode_gk IN (77)";
                 }		
 
 		if (in_array($flag_antrian, array('A', 'B', 'C'))) {
