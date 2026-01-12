@@ -2106,9 +2106,9 @@ class penggunaan_obat extends Modules
 				}
 			}
 
-      require_once($base->kcfg['basedir'] . 'templates/v5/modules/inventory/inventory_transaction/inventory_transaction.php');        
-      $app = new inventory_transaction($base);
-      $ok = $app->delete_resep($base, $regpid, $id_resep, $_SESSION['userdata']->pid, 'boolean','u');
+				require_once($base->kcfg['basedir'] . 'templates/v5/modules/inventory/inventory_transaction/inventory_transaction.php');        
+				$app = new inventory_transaction($base);
+				$ok = $app->delete_resep($base, $regpid, $id_resep, $_SESSION['userdata']->pid, 'boolean','u');
 
 			
 			if(!$ok)
@@ -2216,13 +2216,14 @@ class penggunaan_obat extends Modules
 				$rec['harga_satuan'] = $harga_satuan[$k];
 				$rec['kode_satuan']  = $kode_satuan[$k];
 				#$rec['id_dijamin']   = $this->get_var('is_dijamin');
-        $rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
+        		$rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
 				$rec['nama_barang']  = $nama_brg[$k];
 				$rec['jumlah']       = $jum_pesan*$harga_satuan[$k];
 				$rec['kode_trans_d'] = $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");
-        $rec['gttid_type']   = $rec['kode_trans_d'];
+        		$rec['gttid_type']   = $rec['kode_trans_d'];
 				$rec['kode_trans']   = $record['kode_trans'];
 				$rec['hargaratarata']= $base->dbGetOne("select get_avg_value_new('".$kd_brg."','".$kode_satuan[$k]."')");
+				$rec['is_reuse']	= $base->dbGetOne("Select is_reuse from mst_barang where kode_brg = '".$kd_brg."'");
 				
 				# DEFAULT DARI RUANGAN BPHID = 40
 				$rec['bphid']   = 40;
@@ -2234,7 +2235,7 @@ class penggunaan_obat extends Modules
 				
 				$sql_insert = $base->db->getInsertSQL($rss,$rec);
 				
-        if($ok)
+        		if($ok)
 				  $ok  = $base->dbquery($sql_insert);
 				
 				if (!$ok) {
@@ -2242,7 +2243,7 @@ class penggunaan_obat extends Modules
 					die('gagal insert transaksi detail!.');
 				}
 			
-        $sql_stok_real = "SELECT get_valid_qty('{$kd_brg}', '{$kode_satuan[$k]}', '{$record['kode_gk']}') AS stok";
+        		$sql_stok_real = "SELECT get_valid_qty('{$kd_brg}', '{$kode_satuan[$k]}', '{$record['kode_gk']}') AS stok";
 				$rs_stok_real = $base->dbQuery($sql_stok_real);
 				$banyak_stok = $rs_stok_real->fields['stok'];	
 				

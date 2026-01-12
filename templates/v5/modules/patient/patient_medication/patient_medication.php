@@ -665,7 +665,7 @@
         {
             // validate_token();
 
-            // $base->db->debug = true;
+            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $pid = $this->get_var('pid');
             $regpid = $this->get_var('regpid');
