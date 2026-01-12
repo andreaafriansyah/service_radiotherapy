@@ -597,6 +597,8 @@ class ant_farmasi extends Modules
 		$is_bpjs = $this->get_var('is_bpjs','','txt');
 		$is_swicc = $this->get_var('is_swicc','','txt');
 
+		$config_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'config_bpjs_plasma_single_ant'");
+
 		$addsql = "";
 
 		if ($plasma <> 't') {
@@ -608,12 +610,12 @@ class ant_farmasi extends Modules
 		}
 		
 		if ($is_bpjs == 't' && $is_swicc == 't') {
-			$addsql .= " AND c.ifirm_id = 1000";
-			$addsql .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			//$addsql .= " AND c.ifirm_id = 1000";
+			$addsql .= " AND a.kode_gk IN (215)";
 		} else if($is_bpjs == 't') {
-			$addsql .= " AND c.ifirm_id = 1000";
+			$addsql .= " AND c.ifirm_id IN ($config_bpjs)";
 		} else if ($is_swicc == 't') {
-			$addsql .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			$addsql .= " AND a.kode_gk IN (214)";
 		} else {
 			$addsql .= "AND COALESCE(c.ifirm_id, 0) != 1000";
 		}
@@ -750,12 +752,12 @@ class ant_farmasi extends Modules
 		$addWHERE = $addHAVING = $addFROM = $addORDER = $addGROUP = "";
 
 		if ($is_bpjs == 't' && $is_swicc == 't') {
-			$addWHERE .= " AND c.ifirm_id = 1000";
-			$addWHERE .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			//$addWHERE .= " AND c.ifirm_id = 1000";
+			$addWHERE .= " AND a.kode_gk IN (215)";
 		} else if($is_bpjs == 't') {
 			$addWHERE .= " AND c.ifirm_id IN ($config_bpjs)";
 		} else if ($is_swicc == 't') {
-			$addWHERE .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			$addWHERE .= " AND a.kode_gk IN (214)";
 		} else {
                         $addWHERE .= "AND COALESCE(c.ifirm_id, 0) != 1000";
                 }		
