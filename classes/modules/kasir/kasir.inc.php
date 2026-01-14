@@ -9821,10 +9821,8 @@ if ($this->S['userdata']->pid == 1) {
 		$regpid = @intval($this->get_var('regpid'));		
 		$pay_date = $this->get_var('pay_date');
 
-    // B: E-Sign
-		$privy_exclude_pasien_kwitansi = ($is_inpatient == 't') ? 'privy_exclude_pasien_kwitansi_op' : 'privy_exclude_pasien_kwitansi_ip';
-		$privy_exclude_pasien_kwitansi = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$privy_exclude_pasien_kwitansi}'") == 't' ? '_kasir' : '';
-		$source_esign = "kwitansi{$privy_exclude_pasien_kwitansi}";
+    // B: E-Sign	
+    $source_esign = "kwitansi";
     // E: E-Sign
     $addJOIN = $addSELECT = $addGROUP = "";
     if ($all == 't'){
