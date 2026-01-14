@@ -2773,7 +2773,19 @@
 		$base->db->beginTrans();
 
 		$dir = "esign/unsigned/";
-		$filename = $source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		if($source == 'purchasing'){
+		  $nama_po = $base->dbGetOne("
+			SELECT
+    			 REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g')  || '_' ||
+    			 REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS kode_gabung
+                        FROM spb_gudang_besar a
+                        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+                        WHERE a.po_id = $reff_id;
+		  ");
+		  $filename = $nama_po.'-'.$reff_id.".pdf";
+		}else{
+		  $filename = $source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		}
 
 		if (!file_exists($base->kcfg['basedir'].$dir.$filename)) {
 			die('File PDF Not Exists!');
