@@ -548,8 +548,8 @@ class bank_darah extends modules
         $record['volume']   = $volume;
         $record['kode_jenis'] = $kode_jenis;
         $record['gol_darah']   = $gol_darah;
-				$record['rhesus']   = $rhesus;
-				$record['ptiid']   = $ptiid;
+        $record['rhesus']   = $rhesus;
+        $record['ptiid']   = $ptiid;
         $record['ptiid_afiat']   = $ptiid_afiat;
 
         if($act=='1' && $kode_brg!=''){

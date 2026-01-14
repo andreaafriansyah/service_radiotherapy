@@ -154,6 +154,7 @@
                     LEFT JOIN department g ON c.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
                     WHERE DATE(a.tanggal) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
+                    AND e.kode_brg IS NULL
                     $addsql
                     AND b.is_reuse IS TRUE
                     AND a.not_billed = 'f'
@@ -276,5 +277,54 @@
             $status = $this->get_var('is_reject', '', 'txt');
             $kode_brg = $this->get_var('kode_brg', '', 'txt');
 
+            $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
+
+            $record = array();
+            $record['kode_brg'] = $kode_brg;
+            $record['kode_trans_d'] = $kode_trans_d;
+            $record['jumlah']    = $barang_d->fields['banyak'];
+            $record['harga_satuan']   = $barang_d->fields['harga_satuan'];
+            $record['kode_trans_d']   = $kode_trans_d;
+            $record['kode_satuan'] = $barang_d->fields['kode_satuan'];
+            $record['nama_barang']   = $barang_d->fields['nama_barang'];
+            $record['kode_reuse']   = 'RS'.$kode_brg;
+            $record['status']   = $status;
+            $record['create_id']   = $this->S['userdata']->pid;
+            $record['create_time']   = 'now()';
+
+            $sql = "select * from reuse_brg where 1=1";
+            $rs = $base->dbQuery($sql);
+            $sqlu = $base->db->getInsertSql($rs, $record);
+
+            $ok = true;
+            $ok=$base->dbquery($sqlu); 
+
+            if($base->db->debug)
+            {
+                $base->db->rollBackTrans();
+                die('DEBUG');
+            }
+            /*-----------------DEBUG-----------------*/
+
+            if($ok)
+            {
+                $base->db->CommitTrans();
+                $result['status'] = 'success';
+                $result['result'] = 'Barang berhasil ' . ($status == '1' ? 'Direject' : 'Diapprove');
+            }
+            else
+            {
+                $base->db->rollBackTrans();
+                $result['status'] = 'gagal';
+                $result['result'] = 'Barang Gagal ' . ($status == '1' ? 'Direject' : 'Diapprove');
+            }
+
+            $dtJSON[] = array(
+                'status'    => $result['status'],
+                'result'    => $result['result'],
+                'kode_brg' => $kode_brg
+            );
+
+            die(json_encode($dtJSON));
         }
     }

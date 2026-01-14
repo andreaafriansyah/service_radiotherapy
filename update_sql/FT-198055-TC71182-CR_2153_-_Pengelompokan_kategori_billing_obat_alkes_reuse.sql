@@ -14,8 +14,9 @@ CREATE TABLE public.reuse_brg (
   kode_satuan VARCHAR(32),
   nama_barang VARCHAR,
   kode_reuse VARCHAR(100),
-  bphid INTEGER DEFAULT 16,
-  is_reuse BOOLEAN DEFAULT false,
+  status VARCHAR(10),
+  create_id INTEGER,
+  create_time TIMESTAMP WITHOUT TIME ZONE,
   CONSTRAINT pk_reuse_brg PRIMARY KEY(rbid)
 ) 
 WITH (oids = false);
