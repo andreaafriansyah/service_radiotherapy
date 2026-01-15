@@ -978,6 +978,17 @@ if(!empty($rsid_arr))
 	 	
 			if ($ok) $ok = $base->dbQuery($sqli);
 
+			// Send Satusehat radencounter after successful confirmation (if auto-confirmed)
+			if ($ok && strtolower($cek_konfirm) == 't') {
+				try {
+					require_once __DIR__ . '/../../../satusehat/satusehat.inc.php';
+					loadclass('modules.pacs');
+					$pacs = new pacs($base);
+					$pacs->_send_satusehat_radencounter($base, $regpid);
+				} catch (\Throwable $th) {
+					// Ignore Satusehat errors so registration flow is not blocked
+				}
+			}
 
 			// insert into note_pasien
 			$note['romid'] = $romid;

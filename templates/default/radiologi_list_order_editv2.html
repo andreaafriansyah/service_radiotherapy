@@ -182,10 +182,98 @@ function isi_formula(isi,id)
 	tinyMCE.execInstanceCommand('textarea_'+id,"mceInsertContent",false,a);
 }
 
+var skipAlatValidation = ('{SKIP_ALAT_VALIDATION}' === 't');
+
+function validateMapidSelection(showAlert)
+{
+	if (skipAlatValidation) {
+		return true;
+	}
+	if (showAlert === undefined) {
+		showAlert = true;
+	}
+	var selects = document.querySelectorAll("select[name='mapid[]']");
+	if (!selects || !selects.length) {
+		return true;
+	}
+	for (var i = 0; i < selects.length; i++) {
+		var el = selects[i];
+		if (!el.value) {
+			el.style.backgroundColor = "wheat";
+			if (showAlert && typeof el.focus === 'function') {
+				el.focus();
+			}
+			if (showAlert) {
+				alert('Alat belum dipilih');
+			}
+			return false;
+		} else {
+			el.style.backgroundColor = "";
+		}
+	}
+	return true;
+}
+
 function check_input()
 {
     if(window.confirm('{confirm}'))
     {
+
+		document.addform.action = '?mod=radiologi_act_confirm&{SID}';
+		$('#addform').submit();                                                            
+    }       
+}
+
+function check_input_satusehat()
+{
+    var confirmationMessage = '{confirm}';
+    var satusehatEnabled = '{SATUSEHAT_FEATURE_ENABLED}' === '1';
+    var satusehatCheckbox = document.getElementById('kirim_satusehat');
+    var satusehatChecked = satusehatCheckbox && satusehatCheckbox.checked && !satusehatCheckbox.disabled;
+    if (satusehatEnabled && !satusehatChecked) {
+        confirmationMessage += "\n\nHasil radiologi ini tidak akan otomatis dikirim ke SATUSEHAT.";
+    }
+    if(window.confirm(confirmationMessage))
+    {
+        if('{ROW}' > 1){
+            talert('Untuk Pemeriksaan Radiologi Lebih Dari 1 Parameter, Silahkan Hapus Pemeriksaan Yang Tidak Dilakukan Terlebih Dahulu !!');
+            return false;
+        }
+
+        var ptiidList = document.getElementsByName('pid_petugas[]');
+        console.log(ptiidList);
+        if(ptiidList.length < 1){
+            talert('Silahka Pilih Petugas radiologi terlebih dahulu !!');
+            return false;
+        }
+
+        const form = new FormData($('#addform').get(0))
+        let roid = form.getAll('roid[]')
+        let mapid = form.getAll('mapid[]')
+        let valid = true
+
+        mapid.every( (value, index) => {
+            if (!value) {
+                valid = false
+                const ele_mapid = $("[name='mapid[]']").get(index)
+                ele_mapid.style.backgroundColor="wheat";
+                ele_mapid.focus();
+                alert('Alat belum dipilih')
+                return false
+            } else {
+                return true
+            }
+        })
+
+        if (!valid) return false
+
+        var diag_klinik = atob('{REF_NOTES2}');
+        var edit_notes = atob('{NOTES2}');
+
+        if(diag_klinik.trim() == '' || edit_notes.trim() == ''){
+            talert('Harap Melengkapi Diagnosis dan Diagnosa Klinis !!');
+            return false;
+        }
 
 		document.addform.action = '?mod=radiologi_act_confirm&{SID}';
 		$('#addform').submit();                                                            
@@ -234,7 +322,7 @@ $(document).ready(function()
         }
 
         if(!checkBlank(this.form.doctor_id)) return false;
-	<!-- if(!checkBlank(this.form.doc_op)) return false; -->
+	// <!-- if(!checkBlank(this.form.doc_op)) return false; -->
         
         var namanj="";
         var i=0;
@@ -251,17 +339,17 @@ $(document).ready(function()
         check_input();
     });   
     
-    $("input#nilai_normal").click(function(event)
-    {
-        var vroid  = $(this).parent().parent().parent().find("#roid").val();
-        var vrsid  = $(this).parent().parent().parent().find("#rsid").val();
-        var doc_id = $("#doctor_id").val();
-        if(doc_id=="") {
-            alert('Ahli Radiologi Yang Memeriksa harus dipilih');
-        } else {
-            NewWindow('?mod=formula_select&doc_id='+doc_id+'&roid='+vroid+'&rsid='+vrsid+'&is_rad=t&{SID}','select_formula',900,600,'yes'); 
-				}
-    });
+    // $("input#nilai_normal").click(function(event)
+    // {
+    //     var vroid  = $(this).parent().parent().parent().find("#roid").val();
+    //     var vrsid  = $(this).parent().parent().parent().find("#rsid").val();
+    //     var doc_id = $("#doctor_id").val();
+    //     if(doc_id=="") {
+    //         alert('Ahli Radiologi Yang Memeriksa harus dipilih');
+    //     } else {
+    //         NewWindow('?mod=formula_select&doc_id='+doc_id+'&roid='+vroid+'&rsid='+vrsid+'&is_rad=t&{SID}','select_formula',900,600,'yes'); 
+	// 			}
+    // });
     
     //add icep
     $("input#upload_image").click(function(event){
@@ -323,7 +411,62 @@ $(document).ready(function()
 
     
     if ( '{HIDEB4CONF}' != '' ) {
-        $('input[name^=metode], input[name^=result], input[name^=nnormal], input[type=checkbox]').prop('disabled',true);
+        // $('input[name^=metode], input[name^=result], input[name^=nnormal], input[type=checkbox]').prop('disabled',true);
+        $('input[name^=metode], input[name^=result], input[name^=nnormal], input[type=checkbox]')
+            .not('#kirim_satusehat')
+            .prop('disabled',true);
+    }
+
+    const isSatusehatLocked = '{SATUSEHAT_ORDER_CONFIRMED}' === 't';
+    const $satusehatCheckbox = $('#kirim_satusehat');
+    if (!isSatusehatLocked) {
+        $satusehatCheckbox.prop('disabled', false);
+    }
+    if ($satusehatCheckbox.prop('disabled')) {
+        $satusehatCheckbox.closest('.satusehat-toggle').addClass('satusehat-locked');
+    }
+    // Update SATUSEHAT card UI to clearly show concise status.
+    // Use server-provided flag '{SATUSEHAT_ORDER_CONFIRMED}' as authoritative "order completed" indicator.
+    const _satusehatOrderConfirmed = '{SATUSEHAT_ORDER_CONFIRMED}' === 't';
+    function updateSatusehatUI() {
+        const $card = $satusehatCheckbox.closest('.satusehat-toggle');
+        const $state = $card.find('.satusehat-state');
+        const checked = !!$satusehatCheckbox.prop('checked');
+        const disabledAttr = !!$satusehatCheckbox.prop('disabled');
+
+        // If server says order confirmed, show completed locked state regardless of element attributes.
+        const isLocked = _satusehatOrderConfirmed || disabledAttr;
+
+        if (isLocked) {
+            $card.addClass('satusehat-locked');
+            $card.attr('aria-disabled', 'true');
+            $state.text('Disabled');
+            // overlay text for explicit completed state
+            let $overlay = $card.find('.satusehat-overlay');
+            if (!$overlay.length) {
+                $overlay = $('<div class="satusehat-overlay" aria-hidden="true"></div>');
+                $card.append($overlay);
+            }
+            // $overlay.text(_satusehatOrderConfirmed ? 'Order completed' : 'Disabled');
+            $overlay.show();
+        } else {
+            $card.removeClass('satusehat-locked');
+            $card.attr('aria-disabled', 'false');
+            $card.find('.satusehat-overlay').hide();
+            $state.text(checked ? 'Enabled' : 'Off');
+        }
+    }
+
+    // wire checkbox change to refresh UI
+    $satusehatCheckbox.off('change.satusehat').on('change.satusehat', function() {
+        updateSatusehatUI();
+        if ('{USE_DICOM_ROUTER_MWL}' === '1') updateDicomRouterButtonState();
+    });
+
+    // initial run
+    updateSatusehatUI();
+    if ('{USE_DICOM_ROUTER_MWL}' === '1') {
+        initDicomRouterButtons();
     }
     /* e : myTask : konfirmasi kedatangan penunjang */
 	
@@ -433,6 +576,151 @@ function submitPacsPost() {
     document.body.appendChild(form);
     form.submit();
 }
+
+function retrySatusehatRadorder(regpid, roid) {
+    if (!confirm('Apakah anda yakin ingin mengirim ulang data radiologi ke Satusehat?')) {
+        return false;
+    }
+
+    // Show loading indicator
+    var btn = event.target || window.event.srcElement;
+    var originalSrc = btn.src;
+    btn.src = 'images/refresh.png';
+    btn.style.opacity = '0.5';
+    btn.style.cursor = 'wait';
+
+    // Create XMLHttpRequest for AJAX call
+    var xhr = new XMLHttpRequest();
+    var url = '?mod=pacs_popup&cmd=retry_satusehat_radorder&regpid=' + regpid + '&roid=' + roid + '&{SID}';
+
+    xhr.open('GET', url, true);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            btn.src = originalSrc;
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+
+            if (xhr.status === 200) {
+                try {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.success) {
+                        alert('✓ ' + response.message);
+                        // Reload page to update status
+                        window.location.reload();
+                    } else {
+                        var errorMsg = response.error || response.message || 'Terjadi kesalahan saat mengirim ulang ke Satusehat';
+                        alert('✗ ' + errorMsg);
+                    }
+                } catch (e) {
+                    alert('✗ Terjadi kesalahan saat memproses respons: ' + e.message);
+                }
+            } else {
+                alert('✗ Terjadi kesalahan: HTTP ' + xhr.status);
+            }
+        }
+    };
+
+    xhr.send();
+
+    return false;
+}
+
+function initDicomRouterButtons() {
+    updateDicomRouterButtonState();
+    $('#kirim_satusehat').off('change.dicomRouter').on('change.dicomRouter', function() {
+        updateDicomRouterButtonState();
+    });
+    $(document).off('click.dicomRouter', '.btn-dicom-router').on('click.dicomRouter', '.btn-dicom-router', function(event) {
+        event.preventDefault();
+        handleDicomRouterButton($(this));
+    });
+}
+
+function isSatusehatAllowedForDicomRouter() {
+    if ('{SATUSEHAT_FEATURE_ENABLED}' !== '1') {
+        return false;
+    }
+    var checkbox = document.getElementById('kirim_satusehat');
+    if (!checkbox) {
+        return true;
+    }
+    return checkbox.checked;
+}
+
+function getDicomRouterDisabledReason() {
+    if ('{SATUSEHAT_FEATURE_ENABLED}' !== '1') {
+        return 'Integrasi SATUSEHAT sedang nonaktif.';
+    }
+    var checkbox = document.getElementById('kirim_satusehat');
+    if (!checkbox) {
+        return 'Pengaturan SATUSEHAT tidak tersedia.';
+    }
+    if (checkbox.disabled && !checkbox.checked) {
+        return 'Kirim SATUSEHAT untuk order ini dinonaktifkan.';
+    }
+    return 'Aktifkan Kirim SATUSEHAT sebelum mengirim ke Dicom Router.';
+}
+
+function updateDicomRouterButtonState() {
+    if ('{USE_DICOM_ROUTER_MWL}' !== '1') {
+        return;
+    }
+    var allowed = isSatusehatAllowedForDicomRouter();
+    var hint = getDicomRouterDisabledReason();
+    $('.btn-dicom-router').each(function() {
+        var $btn = $(this);
+        if ($btn.data('locked') === 1 || $btn.attr('data-locked') === '1') {
+            return;
+        }
+        if (allowed) {
+            $btn.prop('disabled', false).removeClass('disabled').attr('title', '');
+        } else {
+            $btn.prop('disabled', true).addClass('disabled').attr('title', hint);
+        }
+    });
+}
+
+function handleDicomRouterButton($btn) {
+    if (!isSatusehatAllowedForDicomRouter()) {
+        alert(getDicomRouterDisabledReason());
+        updateDicomRouterButtonState();
+        return;
+    }
+    sendDicomRouterRequest($btn);
+}
+
+function sendDicomRouterRequest($btn) {
+    var regpid = $btn.data('regpid');
+    var roid = $btn.data('roid');
+    if (!regpid || !roid) {
+        alert('Parameter pengiriman MWL tidak lengkap.');
+        return;
+    }
+    var originalText = $btn.text();
+    $btn.prop('disabled', true).addClass('disabled').text('Mengirim...');
+    $.ajax({
+        url: '?mod=pacs_popup&cmd=send_dicom_router_mwl',
+        data: { regpid: regpid, roid: roid },
+        dataType: 'json'
+    }).done(function(resp) {
+        if (resp && resp.success) {
+            alert(resp.message || 'Berhasil mengirim ke MWL Dicom Router.');
+            var $statusLabel = $('.pacs-status-text[data-roid="'+roid+'"]');
+            if ($statusLabel.length) {
+                $statusLabel.text(resp.pacs_status || 'SCHEDULED');
+            }
+        } else {
+            alert((resp && (resp.error || resp.message)) || 'Pengiriman MWL gagal.');
+            $btn.prop('disabled', false).removeClass('disabled');
+        }
+    }).fail(function() {
+        alert('Pengiriman MWL gagal. Silakan coba kembali.');
+        $btn.prop('disabled', false).removeClass('disabled');
+    }).always(function() {
+        $btn.text(originalText);
+        updateDicomRouterButtonState();
+    });
+}
 </script>
 <style type="text/css">
     .hide {
@@ -481,6 +769,233 @@ function submitPacsPost() {
                         font-size: 2.5em;
                 }
 
+</style>
+<style>
+.hide{
+	display: none;
+}
+.satusehat-inline {
+        margin: 24px 0;
+    }
+    .satusehat-card {
+        border: 1px solid #d8dfe8;
+        border-radius: 6px;
+        padding: 14px 16px;
+        /* background: #fff; */
+        box-shadow: none;
+        transition: border-color .2s ease, background .2s ease;
+    }
+    /* .satusehat-card:hover {
+        border-color: #bfc9d7;
+        background: #fdfefe;
+    } */
+    .satusehat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .satusehat-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 auto;
+        min-width: 200px;
+    }
+    .satusehat-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        background: #f0f3f8;
+        color: #3867c2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .satusehat-label {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+        font-weight: 600;
+        color: #1f2e3c;
+        margin: 0;
+    }
+    .satusehat-label .satusehat-text {
+        font-size: 13px !important;
+        padding: 0;
+        margin: 0;
+    }
+    .satusehat-label .satusehat-help {
+        font-size: 11px;
+        font-weight: 400;
+        color: #7a828d;
+        padding: 0;
+        margin: 0;
+    }
+    .satusehat-status {
+        display: flex;
+        justify-content: flex-end;
+        flex: 0 0 auto;
+        min-width: 160px;
+    }
+    .satusehat-state {
+        font-size: 10px;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #edf2ff;
+        color: #3d5495;
+        border: 1px solid #c2cde9;
+        white-space: nowrap;
+        font-weight: 600;
+    }
+    .satusehat-state:empty {
+        display: none;
+    }
+    .satusehat-control {
+        margin-top: 8px;
+        padding-top: 10px;
+        border-top: 1px dashed #e4e7ee;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .satusehat-switch {
+        position: relative;
+        display: inline-flex;
+        width: 34px;
+        height: 18px;
+    }
+    .satusehat-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .satusehat-slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: #dce2ec;
+        border-radius: 999px;
+        transition: background .25s ease;
+    }
+    .satusehat-slider:before {
+        position: absolute;
+        content: "";
+        height: 14px;
+        width: 14px;
+        left: 2px;
+        top: 4px;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,.15);
+        transition: transform .25s ease;
+    }
+    .satusehat-switch input:checked + .satusehat-slider {
+        background: #2e6ed1;
+    }
+    .satusehat-switch input:checked + .satusehat-slider:before {
+        transform: translateX(15.5px);
+    }
+    .satusehat-switch input:disabled + .satusehat-slider {
+        cursor: not-allowed;
+        background: #d5dae3;
+    }
+    .satusehat-control-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 220px;
+    }
+    .satusehat-control-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #1f2e3c;
+        padding: 0;
+        margin: 0;
+    }
+    .satusehat-control-help {
+        font-size: 11px;
+        color: #777d89;
+        line-height: 1.4;
+        padding: 0;
+        margin: 0;
+    }
+    .satusehat-description {
+        margin-top: 10px;
+        font-size: 11px;
+        color: #5a6472;
+        line-height: 1.5;
+    }
+    .satusehat-note {
+        font-size: 11px;
+        color: #4a525e;
+        line-height: 1.4;
+        margin-top: 8px;
+    }
+    .satusehat-note:empty {
+        display: none;
+    }
+    .satusehat-toggle.satusehat-locked {
+        background: #fff8f2;
+        border-color: #f1d1b1;
+    }
+    .satusehat-toggle.satusehat-locked .satusehat-icon,
+    .satusehat-toggle.satusehat-locked .satusehat-state {
+        background: #ffe6d6;
+        color: #c65d00;
+    }
+    /* Highlight the switch when order is confirmed/locked without altering its shape */
+    .satusehat-switch { position: relative; z-index: 4; }
+    .satusehat-toggle.satusehat-locked .satusehat-switch {
+        box-shadow: none; /* removed outer ring per design */
+        border-radius: 20px;
+    }
+    .satusehat-toggle.satusehat-locked .satusehat-switch .satusehat-slider {
+        background: #f7e7df; /* subtle amber when locked and off */
+    }
+    .satusehat-toggle.satusehat-locked .satusehat-switch input:checked + .satusehat-slider {
+        background: #4caf50; /* green when locked but checked */
+    }
+    .satusehat-toggle.satusehat-locked .satusehat-switch input:disabled + .satusehat-slider {
+        opacity: 0.95;
+    }
+    .satusehat-toggle.satusehat-locked .satusehat-label,
+    .satusehat-toggle.satusehat-locked .satusehat-control-title,
+    .satusehat-toggle.satusehat-locked .satusehat-control-help,
+    .satusehat-toggle.satusehat-locked .satusehat-description,
+    .satusehat-toggle.satusehat-locked .satusehat-note {
+        color: #7a3a00;
+    }
+    .btn-dicom-router.disabled,
+    .btn-dicom-router:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    .satusehat-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255,255,255,0.65); /* semi-transparent dim */
+        display: none;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0;
+        font-weight: 600;
+        color: transparent; /* no visible text */
+        border-radius: 6px;
+        z-index: 2;
+        cursor: not-allowed;
+        pointer-events: auto; /* block interactions */
+    }
+    .satusehat-toggle { position: relative; }
+    .satusehat-toggle.satusehat-locked .satusehat-overlay { display: flex; }
+    .satusehat-state { min-width: 140px; display: none; }
 </style>
 
 <div class="general-container">
@@ -604,6 +1119,36 @@ function submitPacsPost() {
                             <tbody>
                             </tbody>
                         </table>
+                        <div class="satusehat-card satusehat-inline satusehat-toggle{SATUSEHAT_TOGGLE_CLASS}" style="display: {SATUSEHAT_SECTION_DISPLAY};">
+                            <div class="satusehat-header">
+                                <div class="satusehat-info">
+                                    <!-- <span class="satusehat-icon" aria-hidden="true">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </span> -->
+                                    <label class="satusehat-label" for="kirim_satusehat">
+                                        <span class="satusehat-text">SATUSEHAT</span>
+                                        <span class="satusehat-help">Kirim radiologi saat order dikonfirmasi.</span>
+                                    </label>
+                                </div>
+                                <!-- status pill removed: visual indicator now provided by switch highlight and overlay -->
+                            </div>
+                            <div class="satusehat-control">
+                                <input type="hidden" name="kirim_satusehat" value="f" />
+                                <label class="satusehat-switch" aria-label="Kirim SATUSEHAT">
+                                    <input type="checkbox" name="kirim_satusehat" id="kirim_satusehat" value="t" {SATUSEHAT_CHECKED} {SATUSEHAT_DISABLED_ATTR} />
+                                    <span class="satusehat-slider"></span>
+                                </label>
+                                <div class="satusehat-control-copy">
+                                    <span class="satusehat-control-title">Aktifkan pengiriman saat konfirmasi</span>
+                                    <span class="satusehat-control-help">Konfirmasi hasil radiologi akan dikirim ke SATUSEHAT.</span>
+                                </div>
+                            </div>
+                            <!-- <div class="satusehat-description">
+                                <strong>Catatan:</strong> Centang opsi ini untuk mengirim data radiologi ke SATUSEHAT saat hasil dikonfirmasi. Proses konfirmasi otomatis dibatalkan bila pengiriman tidak berhasil.
+                            </div> -->
+                            <input type="hidden" name="kirim_satusehat_submitted" value="{SATUSEHAT_SECTION_FLAG}" />
+                            <!-- <div class="satusehat-note" id="satusehat-note">{SATUSEHAT_NOTE}</div> -->
+                        </div>
                     </div>
                 </fieldset>
                 <style>
@@ -674,11 +1219,15 @@ function submitPacsPost() {
                         </tr>
                         <tr>
                             <td class="label">STATUS DI PACS</td>
-                            <td><strong>{PACSSTATUS}</strong></td>
+                            <td><strong class="pacs-status-text" data-roid="{VROID}">{PACSSTATUS}</strong></td>
                         </tr>
                         <tr>
+                            <td class="label">STATUS SATUSEHAT</td>
+                            <td><strong>{SATUSEHAT_STATUS}</strong> {SATUSEHAT_RETRY_BTN}</td>
+                        </tr>
+                        <tr class="pacs-action-row">
                             <td>[{VROID}]</td>
-                            <td>
+                            <!-- <td>
                                 <a href="" title="PACS : Refresh Status" onClick="window.location.reload(); return false;"><img src="images/refresh.png"></a>
                                 
                                 <a href="?mod=pacs_popup&cmd=popup_add_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Add Worklist" onClick="if(confirm('Apakah anda yakin?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/save.gif"></a>
@@ -690,7 +1239,8 @@ function submitPacsPost() {
                                 </a>
                                 
                                 <a href="?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Remove Worklist" onClick="if(confirm('Apakah anda yakin hapus worklist PACS?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/mark1.gif"></a>                    
-                            </td>
+                            </td> -->
+                            <td>{PACS_ACTIONS}</td>
                         </tr>
                     </table> 
                     <br />
@@ -904,6 +1454,7 @@ $(document).ready(function() {
       $('input[name="jml_cd[]"]').attr('readonly',true);
       $('.tblPACS').find('input').attr('disabled',true);
       $('.tblPACS').find('a').css('display', 'none');
+      $('.tblPACS').find('button').attr('disabled',true).addClass('disabled').attr('data-locked','1');
     }
 
     // init tooltip

@@ -281,6 +281,10 @@ class SatuSehat extends Modules
 
     curl_setopt($client, CURLOPT_URL, $baseUrl);
 
+    $batas_akses = 10; //detik
+    curl_setopt($client,CURLOPT_CONNECTTIMEOUT,$batas_akses);
+    curl_setopt($client,CURLOPT_TIMEOUT,$batas_akses);
+
     try {
       $response = curl_exec($client);
 
@@ -298,9 +302,26 @@ class SatuSehat extends Modules
 
       return $decodedResponse;
     } catch (Exception $error) {
-      curl_close($client);
+      if (curl_errno($client) == 28) { // timeout
+        $result = [
+            'metadata' => [
+                'message' => 'Waktu akses URL lebih dari waktu yang ditentukan !! (' . $batas_akses . ' detik)',
+                'status'  => 666
+            ]
+        ];
+        curl_close($client);
+        return json_encode($result);
+      }else{
+        curl_close($client);
 
-      throw new Exception($error->getMessage(), $error->getCode());
+        $result = [
+          'metadata' => [
+              'message' => 'Error saat mengirim ke Satusehat: ' . $error->getMessage(),
+              'status'  => 666
+          ]
+        ];
+        return json_encode($result);
+      }
     }
   }
 

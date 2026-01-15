@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../satusehat/satusehat.inc.php';
 
 class pacs extends Modules
 {
@@ -98,6 +99,94 @@ class pacs extends Modules
     curl_close($process);
     return $status;
   }/*}}}*/
+
+    function _send_satusehat_radorder($base, $regpid)
+  {
+    $result = array(
+      'success' => true,
+      'message' => '',
+      'error' => ''
+    );
+
+    $sendCheck = $this->_should_send_satusehat($base, $regpid);
+    if (!$sendCheck['should_send']) {
+      $result['message'] = $sendCheck['reason'];
+      return $result;
+    }
+
+    $baseUrl = $base->dbGetOne("select data from configs_rs where confname like 'satusehat_service_url'");
+    if (empty($baseUrl)) {
+      $result['success'] = false;
+      $result['error'] = 'URL layanan Satusehat tidak dikonfigurasi';
+      return $result;
+    }
+
+    $endpoint = "api/sendradorder/$regpid";
+
+    try {
+      $token = Satusehat::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
+      $apiResponse = SatuSehat::sent_request($base, $endpoint, [], 'GET', $baseUrl, false, $token);
+      if (is_object($apiResponse)) {
+        if (!empty($apiResponse->message)) {
+          $result['message'] = $apiResponse->message;
+        }
+        if (isset($apiResponse->ID) && isset($apiResponse->ID->Encounter)) {
+          $result['encounter_id'] = $apiResponse->ID->Encounter;
+        }
+      }
+
+      // Wait a moment for the API to process and log (500ms)
+      usleep(500000);
+
+      // Check logsatusehat table for success status
+      // Success criteria: status_kirim = 't' (true) AND status_code = '200'
+      $logCheck = $base->dbQuery("
+        SELECT status_kirim, status_code, resp_error, created_at 
+        FROM logsatusehat_manual 
+        WHERE regpid = '".intval($regpid)."' 
+          AND tipe = 'Create Encounter'
+        ORDER BY created_at DESC 
+        LIMIT 1
+      ");
+
+      if (!$logCheck->EOF) {
+        $status_kirim = $logCheck->fields['status_kirim'];
+        $status_code = $logCheck->fields['status_code'];
+        $resp_error = $logCheck->fields['resp_error'];
+
+        // Check if successful: status_kirim = true and status_code = 200
+        if ($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') {
+          if ($status_code == '200' || $status_code == 200) {
+            if (empty($result['message'])) {
+              $result['message'] = 'Data radiologi berhasil dikirim ke Satusehat';
+            }
+          } else {
+            $result['success'] = false;
+            $result['error'] = 'Pengiriman ke Satusehat gagal. Status Code: ' . $status_code;
+            if (!empty($resp_error)) {
+              $result['error'] .= '. Error: ' . $resp_error;
+            }
+          }
+        } else {
+          $result['success'] = false;
+          $result['error'] = 'Pengiriman ke Satusehat belum berhasil';
+          if (!empty($resp_error)) {
+            $result['error'] .= '. Error: ' . $resp_error;
+          }
+        }
+      } else {
+        // No log entry found yet, might still be processing
+        $result['success'] = false;
+        $result['error'] = 'Status pengiriman ke Satusehat belum tersedia';
+      }
+
+    } catch (\Throwable $th) {
+      $result['success'] = false;
+      $result['error'] = 'Error saat mengirim ke Satusehat: ' . $th->getMessage();
+    }
+
+    return $result;
+  }
   
   function sub_popup_add_worklist_by_roid($base)
   {
@@ -110,6 +199,9 @@ class pacs extends Modules
     if($cekis_valid!='t')
       die('<script>alert("Order belum dikonfirmasi.");window.close();</script>'); 
     
+    // Build alert messages
+    $alertMessages = array();
+
     $return = $this->_check_status_by_roid($base, $roid);
         
     if($return['status'] == 1) // kalau sudah ada work list tidak boleh tambah baru
@@ -124,12 +216,249 @@ class pacs extends Modules
     {
       $msg = 'Tambah Worklist Gagal';
       echo $return['status_desc'];
+
+      $alertMessages[] = $msg;
     }
-    else
+    else{
       $msg = $return['status_desc'];
-      
+
+      $alertMessages[] = $msg;
+      // Check Satusehat result
+      if(isset($return['satusehat'])) {
+        $satusehat = $return['satusehat'];
+        if($satusehat['success']) {
+          $alertMessages[] = '✓ ' . $satusehat['message'];
+        } else {
+          if(!empty($satusehat['error'])) {
+            $alertMessages[] = '⚠ Satusehat: ' . $satusehat['error'];
+          } else if(!empty($satusehat['message'])) {
+            $alertMessages[] = 'ℹ ' . $satusehat['message'];
+          }
+        }
+      }
+    }
+     
+    $finalMessage = implode('\\n', $alertMessages);
+    $finalMessage = addslashes($finalMessage);
     
-    die('<script>alert("'.$return['status_desc'].'");window.opener.location.reload();window.close();</script>');    
+    die('<script>alert("'.$finalMessage.'");window.opener.location.reload();window.close();</script>');
+    // die('<script>alert("'.$return['status_desc'].'");window.opener.location.reload();window.close();</script>');    
+  }
+
+   function sub_retry_satusehat_radorder($base)
+  {
+    $regpid = $this->get_var('regpid', 0, 'int');
+    $roid = $this->get_var('roid', 0, 'int');
+
+    if(empty($regpid)) {
+      die(json_encode(array('success' => false, 'message' => 'regpid tidak ditemukan')));
+    }
+
+    $result = $this->_send_satusehat_radorder($base, $regpid);
+
+    // Return JSON response for AJAX call
+    header('Content-Type: application/json');
+    die(json_encode($result));
+  }
+
+  function sub_send_dicom_router_mwl($base)
+  {
+    $regpid = $this->get_var('regpid', 0, 'int');
+    $roid = $this->get_var('roid', 0, 'int');
+    $result = $this->_send_dicom_router_mwl($base, $regpid, $roid);
+    header('Content-Type: application/json');
+    die(json_encode($result));
+  }
+
+  function _send_satusehat_radencounter($base, $regpid)
+  {
+    $result = array(
+      'success' => true,
+      'message' => '',
+      'error' => ''
+    );
+
+    $sendCheck = $this->_should_send_satusehat($base, $regpid);
+    if (!$sendCheck['should_send']) {
+      $result['message'] = $sendCheck['reason'];
+      return $result;
+    }
+
+    $baseUrl = $base->dbGetOne("select data from configs_rs where confname like 'satusehat_service_url'");
+    if (empty($baseUrl)) {
+      $result['success'] = false;
+      $result['error'] = 'URL layanan Satusehat tidak dikonfigurasi';
+      return $result;
+    }
+
+    $endpoint = "api/sendradencounter/$regpid";
+
+    try {
+      $token = Satusehat::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
+      $apiResponse = SatuSehat::sent_request($base, $endpoint, [], 'GET', $baseUrl, false, $token);
+      if (is_object($apiResponse)) {
+        if (!empty($apiResponse->message)) {
+          $result['message'] = $apiResponse->message;
+        }
+        if (isset($apiResponse->ID) && isset($apiResponse->ID->Encounter)) {
+          $result['encounter_id'] = $apiResponse->ID->Encounter;
+        }
+        if ($apiResponse->status == 'error') {
+          $result['success'] = false;
+          $result['error'] = $apiResponse->detail;
+        }
+
+        return $result;
+      }
+
+      // Wait a moment for the API to process and log (500ms)
+      usleep(500000);
+
+      // Check logsatusehat table for success status
+      // Success criteria: status_kirim = 't' (true) AND status_code = '200'
+      $logCheck = $base->dbQuery("
+        SELECT status_kirim, status_code, resp_error, created_at
+        FROM logsatusehat_manual
+        WHERE regpid = '".intval($regpid)."'
+          AND tipe = 'Create Encounter'
+        ORDER BY created_at DESC
+        LIMIT 1
+      ");
+
+      if (!$logCheck->EOF) {
+        $status_kirim = $logCheck->fields['status_kirim'];
+        $status_code = $logCheck->fields['status_code'];
+        $resp_error = $logCheck->fields['resp_error'];
+
+        // Check if successful: status_kirim = true and status_code = 200
+        if ($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') {
+          if ($status_code == '200' || $status_code == 200) {
+            if (empty($result['message'])) {
+              $result['message'] = 'Data encounter radiologi berhasil dikirim ke Satusehat';
+            }
+          } else {
+            $result['success'] = false;
+            $result['error'] = 'Pengiriman encounter ke Satusehat gagal. Status Code: ' . $status_code;
+            if (!empty($resp_error)) {
+              $result['error'] .= '. Error: ' . $resp_error;
+            }
+          }
+        } else {
+          $result['success'] = false;
+          $result['error'] = 'Pengiriman encounter ke Satusehat belum berhasil';
+          if (!empty($resp_error)) {
+            $result['error'] .= '. Error: ' . $resp_error;
+          }
+        }
+      } else {
+        // No log entry found yet, might still be processing
+        $result['success'] = false;
+        $result['error'] = 'Status pengiriman encounter ke Satusehat belum tersedia';
+      }
+      } catch (\Throwable $th) {
+      $result['success'] = false;
+      $result['error'] = 'Error saat mengirim encounter ke Satusehat: ' . $th->getMessage();
+    }
+
+    return $result;
+  }
+
+
+
+  protected function _send_dicom_router_mwl($base, $regpid, $roid)
+  {
+    $result = array(
+      'success' => false,
+      'message' => '',
+      'error' => ''
+    );
+
+    if (!$this->_is_dicom_router_mode($base)) {
+      $result['error'] = 'Mode Dicom Router tidak aktif.';
+      return $result;
+    }
+
+    if (empty($regpid) || empty($roid)) {
+      $result['error'] = 'Parameter pengiriman MWL tidak lengkap.';
+      return $result;
+    }
+
+    $orderInfo = $base->dbQuery("SELECT regpid, romid FROM radiologi_order WHERE roid = ".intval($roid)." LIMIT 1");
+    if ($orderInfo->EOF) {
+      $result['error'] = 'Order radiologi tidak ditemukan.';
+      return $result;
+    }
+    $regpid = intval($orderInfo->fields['regpid']);
+    $romid = intval($orderInfo->fields['romid']);
+    $isValidRaw = strtolower((string)$base->dbGetOne("SELECT is_valid FROM radiologi_order_mst WHERE romid = ".$romid));
+    if ($isValidRaw !== 't') {
+      $result['error'] = 'Order belum dikonfirmasi.';
+      return $result;
+    }
+
+    $sendCheck = $this->_should_send_satusehat($base, $regpid);
+    if (!$sendCheck['should_send']) {
+      $result['error'] = $sendCheck['reason'];
+      return $result;
+    }
+
+    $baseUrl = $base->dbGetOne("select data from configs_rs where confname like 'satusehat_service_url'");
+    if (empty($baseUrl)) {
+      $result['error'] = 'URL layanan Satusehat tidak dikonfigurasi';
+      return $result;
+    }
+
+    $endpoint = "api/sendradmwl/$regpid";
+
+    try {
+      $token = Satusehat::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
+      SatuSehat::sent_request($base, $endpoint, [], 'GET', $baseUrl, false, $token);
+      usleep(500000);
+
+      $logCheck = $base->dbQuery("
+        SELECT status_kirim, status_code, resp_error, created_at
+        FROM logsatusehat_manual
+        WHERE regpid = '".intval($regpid)."'
+          AND tipe = 'Create Radiology Service Request'
+        ORDER BY created_at DESC
+        LIMIT 1
+      ");
+
+      if ($logCheck->EOF) {
+        $result['error'] = 'Status pengiriman MWL belum tersedia.';
+        return $result;
+      }
+
+      $status_kirim = $logCheck->fields['status_kirim'];
+      $status_code = $logCheck->fields['status_code'];
+      $resp_error = $logCheck->fields['resp_error'];
+
+      if (($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') && ((int)$status_code === 200)) {
+        $result['success'] = true;
+        $result['message'] = 'Data MWL berhasil dikirim ke Dicom Router.';
+        $base->dbQuery("UPDATE radiologi_order SET pacs_status = 'SCHEDULED' WHERE roid = ".intval($roid));
+        $result['pacs_status'] = 'SCHEDULED';
+      } else {
+        $result['error'] = 'Pengiriman MWL gagal';
+        if (!empty($resp_error)) {
+          $result['error'] .= '. Error: '.$resp_error;
+        }
+      }
+    } catch (\Throwable $th) {
+      $result['error'] = 'Error saat mengirim MWL: '.$th->getMessage();
+    }
+
+    return $result;
+  }
+
+  protected function _is_dicom_router_mode($base)
+  {
+    static $cached = null;
+    if ($cached === null) {
+      $raw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'radiologi_dicom_router_as_mwl'"));
+      $cached = in_array($raw, array('t', 'true', '1'), true);
+    }
+    return $cached;
   }
   
   function _add_worklist_by_romid($base, $romid)
@@ -176,6 +505,8 @@ class pacs extends Modules
       return $return;
     }
     
+    $regpid = $rs->fields['regpid'];
+
     $data = array();
     
     $data['PATIENTID']        = $this->get_medical_record_id($rs->fields['pid']);
@@ -203,10 +534,40 @@ class pacs extends Modules
                 
     $return = $this->_send_data($base, $data, 1); 
     
-    if($return['status'] == 1) 
+    if($return['status'] == 1){
       $ok = $base->dbquery("UPDATE radiologi_order SET pacs_status = '".$data['spsStatus']."' WHERE roid = ".$roid);
+
+      $satusehatResult = $this->_send_satusehat_radorder($base, $regpid);
+      $return['satusehat'] = $satusehatResult;
+    }
     
     return $return; 
+  }
+
+  protected function _should_send_satusehat($base, $regpid)
+  {
+    $statusRaw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'status_pengiriman_radiologi'"));
+    $isIntegrationEnabled = in_array($statusRaw, array('t', 'true', '1'), true);
+    if (!$isIntegrationEnabled) {
+      return array(
+        'should_send' => false,
+        'reason' => 'Integrasi Satusehat untuk radiologi tidak aktif'
+      );
+    }
+
+    $flagRaw = strtolower((string)$base->dbGetOne("select satusehat from regpatient where regpid = ".intval($regpid)));
+    $isFlagEnabled = in_array($flagRaw, array('t', 'true', '1'), true);
+    if (!$isFlagEnabled) {
+      return array(
+        'should_send' => false,
+        'reason' => 'Pengiriman Satusehat dinonaktifkan untuk kunjungan ini'
+      );
+    }
+
+    return array(
+      'should_send' => true,
+      'reason' => ''
+    );
   }
   
   function _check_status_by_romid($base, $romid)
