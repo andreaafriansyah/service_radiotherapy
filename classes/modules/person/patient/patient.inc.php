@@ -5333,8 +5333,11 @@ WHERE A.did=0";
 				if ($data_janji->fields['pid'] != 0) {
 					$no_hp = $data_janji->fields['mobile_nr'];
 					$email = $data_janji->fields['email'];
-					if($no_hp != '' || $email != '') {
-						$base->dbQuery("UPDATE person SET mobile_nr1 = '{$no_hp}', email = '{$email}' WHERE pid = ".$data_janji->fields['pid']);
+					if($no_hp != '') {
+						$base->dbQuery("UPDATE person SET mobile_nr1 = '{$no_hp}' WHERE pid = ".$data_janji->fields['pid']);
+					}	
+					if($email != '') {
+						$base->dbQuery("UPDATE person SET email = '{$email}' WHERE pid = ".$data_janji->fields['pid']);
 					}	
 					//die("here");
 				}
