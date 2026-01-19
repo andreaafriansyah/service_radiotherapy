@@ -499,12 +499,12 @@ class ant_farmasi extends Modules
 			}
 		}
 
-		if (($tipe == -1 || $tipe == 1) && $check_skip != 't') {
+		if (($tipe == -1) && $check_skip != 't') {
 			if ($kode_trans) {
-				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '" . $this->S['userdata']->pid . "', waktu_selesai_jkn = 'now()' WHERE kode_trans = $kode_trans");
+				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '" . $this->S['userdata']->pid . "', waktu_selesai_jkn = 'now()' WHERE kode_trans = $kode_trans AND waktu_selesai_jkn IS NULL");
 			} else {
 				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '" . $this->S['userdata']->pid . "', waktu_selesai_jkn = 'now()' WHERE norm = '{$pid}' and no_antrian = '" . $no_antrian_new . "'
-					AND date(create_time) = date('" . date('d-m-Y') . "') ");
+					AND date(create_time) = date('" . date('d-m-Y') . "') AND waktu_selesai_jkn IS NULL");
 			}
 
 			if ($kode_trans) {
