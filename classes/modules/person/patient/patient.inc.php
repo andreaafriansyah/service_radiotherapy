@@ -5329,6 +5329,15 @@ WHERE A.did=0";
 				$asal_booking = $data_janji->fields['asal_booking'];
 				$record['peid']   = $vpeid;	
 				$record['asal_booking']   = $asal_booking;	
+
+				if ($data_janji->fields['pid'] != 0) {
+					$no_hp = $data_janji->fields['mobile_nr'];
+					$email = $data_janji->fields['email'];
+					if($no_hp != '' || $email != '') {
+						$base->dbQuery("UPDATE person SET mobile_nr1 = '{$no_hp}', email = '{$email}' WHERE pid = ".$data_janji->fields['pid']);
+					}	
+					//die("here");
+				}
 			} 
 			// end : pasien perjanjian		
         if ($dsid != '')

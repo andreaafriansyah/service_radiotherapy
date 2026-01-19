@@ -410,7 +410,7 @@ class perjanjian extends Patient
 								-- E: mobile_jknv2_new
                 ,d.nat_id_nr,to_char(e.start_hour,'00')||':'|| to_char(e.start_minute,'00') ||' - '||to_char(e.end_hour,'00') ||':'|| to_char(e.end_minute,'00') AS jam_praktik,f.name_short,d.mobile_nr1,d.email,g.name_real as verif_by
 								, d.name_real AS nama_asli
-								, e.is_vip
+								, e.is_vip, a.mobile_nr as janji_hp, a.email as janji_email, a.nat_id_nr as janji_nik
 					FROM 	perjanjian a
 							LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
 							LEFT JOIN person c ON (a.doctor_id=c.pid)
@@ -556,7 +556,7 @@ class perjanjian extends Patient
 				$thn = $this->date_part_year($tgl);
 				
 				
-				$mod="person_add&name_real=".rawurlencode(ucwords($rs->fields['nama']))."&birth_place=".rawurlencode($rs->fields['birth_place'])."&bdate=".$hariday."&bmonth=".$bln."&byear=".$thn."&addr_ktp=".rawurlencode($rs->fields['alamat'])."";
+				$mod="person_add&name_real=".rawurlencode(ucwords($rs->fields['nama']))."&birth_place=".rawurlencode($rs->fields['birth_place'])."&bdate=".$hariday."&bmonth=".$bln."&byear=".$thn."&addr_ktp=".rawurlencode($rs->fields['alamat'])."&mobile_nr1=".rawurlencode($rs->fields['mobile_nr'])."&email=".rawurlencode($rs->fields['email'])."&nat_idnr=".rawurlencode($rs->fields['nat_id_nr'])."";
 
                 if($rs->fields['asal_booking'] == 'mobile'){
                     $mod="cek_pasienada&name_real=".rawurlencode(ucwords($rs->fields['nama']))."&birth_place=".rawurlencode($rs->fields['birth_place'])."&bdate=".$hariday."&nat_idnr=".$rs->fields['nik']."&bmonth=".$bln."&byear=".$thn."&addr_str1=".rawurlencode($rs->fields['alamat'])."";
@@ -833,9 +833,9 @@ class perjanjian extends Patient
 			'VCHECKIN'		=> $checkin,
 			'VNORM'   		=> $this->get_medical_record_id($rs->fields['pid']),
 			'VALAMAT' 		=> $rs->fields['alamat'],
-			'VNIK' 		=> $rs->fields['nat_id_nr'],
-			'VTELP' 		=> $rs->fields['mobile_nr1'],
-			'VMAIL' 		=> $rs->fields['email'],
+			'VNIK' 			=> $is_inpatient=='f' ? $rs->fields['janji_nik'] : $rs->fields['nat_id_nr'],
+			'VTELP' 		=> $is_inpatient=='f' ? $rs->fields['janji_hp'] : $rs->fields['mobile_nr1'],
+			'VMAIL' 		=> $is_inpatient=='f' ? $rs->fields['janji_email'] : $rs->fields['email'],
 			'DEPT' 		=> $rs->fields['name_short']." | ".$rs->fields['jam_praktik'],
 			'DIS_VIP' 		=> $rs->fields['is_vip'] == 't' ? '' : 'none',
 			'VNOTES' 		=> $rs->fields['notes'],
