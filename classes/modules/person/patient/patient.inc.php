@@ -8635,7 +8635,7 @@ WHERE A.did=0";
                 2) AS utid");
 
               if($old_use_type != $new_use_type) {
-                $new_use_type = $thi->safe_sql($new_use_type,'int');
+                $new_use_type = $this->safe_sql($new_use_type,'int');
                 $sqladd .= " ,use_type=$new_use_type";
               }
             }
