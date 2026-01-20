@@ -7372,6 +7372,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				LEFT JOIN department d ON c.did = d.did
 				WHERE b.is_discharged = 'f'
 				AND a.is_doctor = 't'
+				AND b.is_doc_mobile = 't'
 			{$filter}
 			ORDER BY a.name_real
 ";
@@ -7413,7 +7414,7 @@ WHERE is_doctor is TRUE {$w_id}";
 			$start_date = $this->get_var('start_date', date('Y-m-d'));
 			$end_date   = $this->get_var('end_date', date('Y-m-d', strtotime('+14 days')));
 
-			$where = "WHERE 1=1 AND a.is_vip IS TRUE";
+			$where = "WHERE 1=1 AND a.is_vip IS TRUE AND a.is_active IS TRUE";
 
 			$where .= " AND NOT EXISTS (
 				SELECT 1

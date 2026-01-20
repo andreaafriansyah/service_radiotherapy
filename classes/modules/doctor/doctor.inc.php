@@ -1403,6 +1403,9 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
     $persen_janji = $max_slot == 0 ? 0 : round(($maks_pasien_perjanjian / $max_slot) * 100,2);
     $is_vip = $this->get_var('is_vip', $rs->fields['is_vip']);
 	$prid = $this->get_var('prid', null, 'int');
+	$is_active =   $this->get_var('is_active', $rs->fields['is_active']);
+
+	//die($is_active);
 
     if(!$is_vip) $is_vip = 'f';
 
@@ -1488,6 +1491,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
 
 				'CB_PRID' => $cb_prid,
+				'chk_active' => ($is_active == 't') ? 'checked="checked"' : '',
       ));
 			$this->tpl = $tpl;
     }elseif($act == 1) {
@@ -1515,6 +1519,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 			$rec['kuota_jkn']  = $kuota_jkn = $this->get_var('kuota_jkn');
 			$rec['kuota_non_jkn']  = $kuota_non_jkn = $this->get_var('kuota_non_jkn');
 			$rec['prid']  = $prid = $this->get_var('prid', null, 'int');
+			$rec['is_active']  = ($this->get_var('is_active') == 't') ? 't' : 'f';
 
 			$sqc = "
 				SELECT COUNT(dsid) as num_dsid
@@ -1538,8 +1543,8 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 				if (!$rs_history->EOF) {
 					// Insert data lama ke history
 					$sql_history_insert = "INSERT INTO doctor_schedule_history 
-						(dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
-						SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+						(dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active)
+						SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active
 						FROM (" . $sql_history_select . ") AS hist_data";
 					$base->dbquery($sql_history_insert);
 				}
@@ -1553,6 +1558,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 
         $sql = "SELECT * FROM doctor_schedule WHERE dsid=".$dsid_new;
         $rs = $base->dbquery($sql);
+		//die($is_active);
         $sqli = $base->db->getUpdateSQL($rs,$rec);
         $ok = $base->dbQuery($sqli);
 
@@ -1604,6 +1610,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 				$data['rsid']         = $rsid;
 				$data['tipe']         = $rec['tipe'];
 				$data['is_vip']       = $rec['is_vip'];
+				$data['is_active']    = $rec['is_active'];
 
 				$arr[] = $data;
 				$arr_data['data'] = $arr;
@@ -1658,8 +1665,8 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
         if (!$rs_history->EOF) {
                 // Insert data yang dihapus ke history
                 $sql_history_insert = "INSERT INTO doctor_schedule_history 
-                    (dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
-                    SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+                    (dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active)
+                    SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active
                     FROM (" . $sql_history_select . ") AS hist_data";
                 $base->dbquery($sql_history_insert);
         }
@@ -3245,7 +3252,7 @@ $this->tpl = $tpl;
 	{
  
    		// $base->kcfg['soft_error'] = true;
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+     //if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 		define('ADODB_FORCE_NULLS',1);
 		//check
 		$pid = @intval($this->P['pid']);
@@ -6856,6 +6863,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 		$record["expire_date"] = $this->P['expire_date'];
 		$record["expire_date_str"] = $this->P['expire_date_str'];
 		$record['coeid'] = $this->P['coeid'];
+		$record['is_doc_mobile'] = isset($this->P['is_doc_mobile']) ? 't' : 'f';
 
 		if ($this->P['join_byear'] != '')
 		{
@@ -7024,11 +7032,12 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 					'VACTIVE'=> $base->getLang('Aktivasi'),
 					'SHARE_KONSUL'=>$base->getLang('Sharing Konsultasi'),
 					'SHARE_VISITE'=>$base->getLang('Sharing Visite'),
-					'checklist_jika_dokter_tamu'=>$base->getLang('checklist jika dokter mitra'),
+					'checklist_jika_dokter_mobile'=>$base->getLang('Checklist jika dokter mobile'),
 					'GROUP_TARIF'				=>$base->getLang('Kelompok Dokter'),
 					'IMAGE_TITLE'			=>$base->getLang('Foto Dokter'),
 					'PHOTONAME'				=>$base->getLang('Foto'),
 					'BROWSE'				=>$base->getLang('Pilih File'),
+					'DOC_MOBILE'    => $base->getLang('Dokter Mobile'),
 					
 					));
 		
@@ -7205,6 +7214,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 						'VEMAIL' => $rs->fields['email'],
 			'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
 			'VIHS_NAKES' => $rs->fields['ihs_nakes'],
+			'CHECKLIST_MOBILE'         	=> ($rs->fields['is_doc_mobile'] == 't') ? 'checked':'',
           ));
           
 		  
