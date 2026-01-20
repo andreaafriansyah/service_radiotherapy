@@ -56,7 +56,7 @@
 			'rel="tooltip" data-placement="bottom" data-original-title="Panggil ke plasma" ' +
 			'data-kode_trans="' + kode_trans + '" ' +
 			'data-no_antrian_txt="' + no_antrian_txt + '" ' +
-			'data-no_antrian="' + no_antrian + '" ' +
+			'data-no_antrian="' + no_antrian_txt + '" ' +
 
 			'data-no_rm="'+ no_rm + '" '
 			'id="call-' + kode_trans + '" ' +
@@ -68,7 +68,7 @@
 		var $btnPanggil = $($('#tplBtnUpCallFarmasi').html());
 		$btnPanggil.attr('data-kode_trans', kode_trans);         // pakai sebagai psacid
 		$btnPanggil.attr('data-no_antrian_txt', no_antrian_txt); // nomor yang akan diumumkan
-		$btnPanggil.attr('data-no_antrian', no_antrian);
+		$btnPanggil.attr('data-no_antrian', no_antrian_txt);
 		$btnPanggil.attr('data-no_rm', no_rm);
 		$btnPanggil.attr('id', 'call-' + kode_trans);
 
@@ -132,6 +132,28 @@
 		}
 	}
 
+        function update_trans2(no_rm, no_antrian, no_antrian_txt, tipe, kode_trans = '') {
+
+                var flag_antrian = '{flag_antrian}';
+
+                        $.post(
+                                "?mod=ant_farmasi_user_noauth&cmd=update_status",
+                                { no_rm, no_antrian, kode_trans, tipe, flag_antrian },
+                                function (data) {
+                                        if (data == 0) {
+						// hide notif tombol  untuk pemanggilan
+                                                //alert('Gagal Update Status');
+                                        }
+                                        else {
+						// hide notif untuk tombol pemanggilan
+                                                //alert('Proses Berhasil');
+                                                if (tipe == 1) $('#tr-' + kode_trans).parent().parent().remove();
+                                                show_list_resep(1);
+                                        }
+                                });
+                
+        }	
+
 	function initEventPanggilFarmasi() {
 		$('.btnUpCallFarmasi').off('click').on('click', async function () {
 			const $btn = $(this);
@@ -143,7 +165,7 @@
 
 			try {
 				// tampilkan loading sederhana
-				update_trans(no_rm,nomor,nomor_antrian,'-1',psacid);
+				update_trans2(no_rm,nomor,nomor_antrian,'-1',psacid);
 				$btn.addClass('disabled');
 
 				const res = await $.ajax({
