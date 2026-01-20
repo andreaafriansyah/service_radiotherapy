@@ -410,7 +410,8 @@ class perjanjian extends Patient
 								-- E: mobile_jknv2_new
                 ,d.nat_id_nr,to_char(e.start_hour,'00')||':'|| to_char(e.start_minute,'00') ||' - '||to_char(e.end_hour,'00') ||':'|| to_char(e.end_minute,'00') AS jam_praktik,f.name_short,d.mobile_nr1,d.email,g.name_real as verif_by
 								, d.name_real AS nama_asli
-								, e.is_vip, a.mobile_nr as janji_hp, a.email as janji_email, a.nat_id_nr as janji_nik
+								, e.is_vip, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.mobile_nr ELSE d.mobile_nr1 END) as janji_hp, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.email ELSE d.email END)  as janji_email, 
+(CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.nat_id_nr ELSE d.nat_id_nr END) as janji_nik
 					FROM 	perjanjian a
 							LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
 							LEFT JOIN person c ON (a.doctor_id=c.pid)
