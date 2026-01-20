@@ -1192,6 +1192,7 @@ var PatientNotes = {
           $.ajax({
             url: _PATH + '/modules/patient/patient_notes/',
             data: data,
+	    type: 'POST',
             dataType: 'JSON',
             async: false,
             success: function(d){
