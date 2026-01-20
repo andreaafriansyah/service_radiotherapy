@@ -43280,7 +43280,7 @@ $tpl->assign(array(
 					ELSE -1
 					END) AS esign_status
 					, g.gcid
-					FROM regpatient a
+					FROM person a
 					LEFT JOIN general_consent g ON a.pid = g.pid
 					 LEFT JOIN esign_document ax ON a.pid = ax.regpid AND g.gcid = ax.reff_id AND ax.source = '{$source_esign}'
 				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
