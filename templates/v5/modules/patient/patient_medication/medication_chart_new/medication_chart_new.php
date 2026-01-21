@@ -66,50 +66,48 @@
 
 	    //B: Set data plotting
 	    $rs_daily = $base->dbQuery("SELECT a.pmdid,
-		COALESCE(b.kode_trans_d, b.kode_trans_daily_d) AS kode_trans_daily_d,
-		a.qty_plot,
-		a.jam_plot,
-		a.tgl_plot,
-		c.tgl_realisasi,
-		c.jam_realisasi,
-		get_name(c.create_id) AS user_beri,
-		get_name(d.create_id) AS user_verif,
-		get_name(a.create_id) AS user_plotting,
-		a.tidak_diberikan,
-		a.alasan_tidak_diberikan,
-		a.alasan_tidak_diberikan_txt,
-		a.data_tidak_diberikan,
-		b.obat_dihentikan,
-		b.obat_dihentikan_ket,
-		b.kegunaan,
-		b.konversi_satuan,
-		b.keterangan,
-		MAX(d.level_verif) as level_verif
-		FROM patient_medication_daily a
-		JOIN patient_medication_setting b ON a.pmsid = b.pmsid
-		LEFT JOIN patient_medication_daily_d c ON a.pmdid = c.pmdid
-		LEFT JOIN patient_medication_daily_verif d ON a.pmdid = d.pmdid
-		WHERE b.regpid = $regpid
-		GROUP BY
-		a.pmdid,
-		COALESCE(b.kode_trans_d, b.kode_trans_daily_d),
-		a.qty_plot,
-		a.jam_plot,
-		a.tgl_plot,
-		c.tgl_realisasi,
-		c.jam_realisasi,
-		c.create_id,
-		d.create_id,
-		a.create_id,
-		a.tidak_diberikan,
-		a.alasan_tidak_diberikan,
-		a.alasan_tidak_diberikan_txt,
-		a.data_tidak_diberikan,
-		b.obat_dihentikan,
-		b.obat_dihentikan_ket,
-		b.kegunaan,
-		b.keterangan,
-		b.konversi_satuan");
+								COALESCE(b.kode_trans_d, b.kode_trans_daily_d) AS kode_trans_daily_d,
+								a.qty_plot,
+								a.jam_plot,
+								c.tgl_realisasi,
+								c.jam_realisasi,
+								get_name(c.create_id) AS user_beri,
+								get_name(d.create_id) AS user_verif,
+								get_name(a.create_id) AS user_plotting,
+								a.tidak_diberikan,
+								a.alasan_tidak_diberikan,
+								a.alasan_tidak_diberikan_txt,
+								a.data_tidak_diberikan,
+								b.obat_dihentikan,
+								b.obat_dihentikan_ket,
+								b.kegunaan,
+								b.konversi_satuan,
+								b.keterangan,
+								a.tgl_plot,
+								MAX(d.level_verif) as level_verif
+							FROM patient_medication_daily a
+							JOIN patient_medication_setting b ON a.pmsid = b.pmsid
+							LEFT JOIN patient_medication_daily_d c ON a.pmdid = c.pmdid
+							LEFT JOIN patient_medication_daily_verif d ON a.pmdid = d.pmdid
+							WHERE b.regpid = $regpid
+							GROUP BY a.pmdid,
+								COALESCE(b.kode_trans_d, b.kode_trans_daily_d),
+								a.qty_plot,
+								a.jam_plot,
+								c.tgl_realisasi,
+								c.jam_realisasi,
+								c.create_id,
+								d.create_id,
+								a.create_id,
+								a.tidak_diberikan,
+								a.alasan_tidak_diberikan,
+								a.alasan_tidak_diberikan_txt,
+								a.data_tidak_diberikan,
+								b.obat_dihentikan,
+								b.obat_dihentikan_ket,
+								b.kegunaan,
+								b.keterangan,
+								b.konversi_satuan");
 		
 	    if(!$rs_daily->EOF){
 		$sudah_plotting = 't';
@@ -167,11 +165,13 @@
 		$num = round($datediff / (60 * 60 * 24));
 
 		$x = $z = 0;
+		//echo $min;
 		$tgl = date('Y-m-d', $min);
+		
 		do {
 			$z++;
-				if (($z % 2) == 0) $warna = '#81a0d1';
-				else $warna = '#9ac477';
+                        if (($z % 2) == 0) $warna = '#81a0d1';
+                        else $warna = '#9ac477';
 
 			$loop_tgl[] = $tgl;
 
@@ -346,8 +346,7 @@
             AND td.is_draft=false
             AND tdd.kode_trans_d IS NULL
             AND pmc1.kode_trans_d IS NULL
-            AND pmc2.kode_trans_d IS NULL
-			ORDER BY is_high_alert DESC";
+            AND pmc2.kode_trans_d IS NULL";
 
 	    $sql = "SELECT xx.* FROM (
 					{$sql1} 
@@ -356,7 +355,7 @@
 				UNION ALL
 					{$sql3}
 				) xx 
-		    ORDER BY xx.tgl, xx.kode_trans";
+		    ORDER BY xx.kode_trans, xx.is_high_alert DESC";
 
 	    $rs = $base->dbQuery($sql);
 
@@ -713,6 +712,7 @@
 				'sat'		=> $kode_satuan,
 				'diberi'	=> $act_diberi,
 				'detail'	=> $detail,
+				'clr_ha'	=> ($rs->fields['is_high_alert'] == 'f') ? '' : 'background-color: #f9a3a3;',
 				'is_ha'		=> ($rs->fields['is_high_alert'] == 'f') ? 'Tidak' : "<b style='color:red;'><i>Ya</i></b>",
 				'pengaturan'	=> $pengaturan,
 				'waktu_minum_tambahan' => $waktu_minum_tambahan,
@@ -1920,32 +1920,81 @@
 	                        }
 			}
 
-			$data_benar = $rs_verif->fields['data_benar'];
-			$sudah_simpan_verif = 'f'; // rev_mc_new
-			if($data_benar != ''){
-				$arr_db = unserialize($data_benar);
-				$list_user_verif = '';
-				foreach($arr_db as $kdb => $vdb){
-					if($vdb['status'] == 't'){
-						$list_user_verif .= $vdb['user'].",";
+
+			$data_p = array();
+			$verif_all = array();
+			$sudah_simpan_verif = 'f';
+
+			while(!$rs_verif->EOF){
+
+				$data_benar = $rs_verif->fields['data_benar'];
+				$level      = $rs_verif->fields['level_verif'];
+
+				if($data_benar != ''){
+					$arr_db = @unserialize($data_benar);
+
+					if(is_array($arr_db)){
+						foreach($arr_db as $kdb => $vdb){
+
+							if(isset($vdb['status']) && $vdb['status'] == 't'){
+								$verif_all[$kdb][] = array(
+									'user'  => $vdb['user'],
+									'waktu' => $vdb['waktu'],
+									'level' => $level
+								);
+							}
+						}
+
+						if(isset($arr_db['benar_pasien']) && is_array($arr_db['benar_pasien'])){
+							$sudah_simpan_verif = 't';
+						}
 					}
 				}
-				if($list_user_verif != ''){
-					$list_user_verif = substr($list_user_verif,0,-1);
-					$rs_p_verif = $base->dbQuery("SELECT name_real, pid FROM person WHERE pid IN (".$list_user_verif.") ");
-					while(!$rs_p_verif->EOF){
-						$data_p[$rs_p_verif->fields['pid']] = $rs_p_verif->fields['name_real'];
-						$rs_p_verif->moveNext();
-					}
+
+				$rs_verif->moveNext();
+			}
+			$rs_verif->moveFirst();
+
+			$list_user_verif = array();
+
+			foreach($verif_all as $items){
+				foreach($items as $v){
+					$list_user_verif[] = $v['user'];
 				}
-				foreach($arr_db as $kdb => $vdb){
-					$tpl->assign(array(
-						'chk_'.$kdb	=> (($vdb['status'] == 't') ? 'checked="checked" title="'.$data_p[$vdb['user']].' ('.$vdb['waktu'].')" style="cursor:pointer;" disabled' : ''),
-					));
+			}
+
+			$list_user_verif = array_unique($list_user_verif);
+
+			if(!empty($list_user_verif)){
+				$rs_p_verif = $base->dbQuery(
+					"SELECT pid, name_real
+					FROM person
+					WHERE pid IN (".implode(',', $list_user_verif).")"
+				);
+
+				while(!$rs_p_verif->EOF){
+					$data_p[$rs_p_verif->fields['pid']] =
+						$rs_p_verif->fields['name_real'];
+					$rs_p_verif->moveNext();
 				}
-				//$this->myprint_r($arr_db);
-				//if(is_array($arr_db['benar_pasien'])) $this->myprint_r($arr_db['benar_pasien']);
-				if(is_array($arr_db['benar_pasien'])) $sudah_simpan_verif = 't'; // rev_mc_new
+			}
+
+			foreach($verif_all as $kdb => $items){
+
+				$title = array();
+
+				foreach($items as $v){
+					$nama = isset($data_p[$v['user']]) ? $data_p[$v['user']] : '';
+
+					$title[] =
+						'L'.$v['level'].' - '.
+						$nama.
+						' ('.$v['waktu'].')';
+				}
+
+				$tpl->assign(array(
+					'chk_'.$kdb => 'checked="checked" '.'title="'.implode(' | ', $title).'" '.'style="cursor:pointer;" disabled'
+				));
 			}
 		}
 
