@@ -3635,7 +3635,7 @@ class farmasi_purchasing extends modules
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
-    // if($this->S['userdata']->pid==1)$base->db->debug =true;
+     if($this->S['userdata']->pid==1)$base->db->debug =true;
     if ($this->get_var('xls') == 'yes')
     {
       $tpl->defineDynamicBlock(array('row','search'));
@@ -3728,14 +3728,16 @@ class farmasi_purchasing extends modules
 
     // config tte po
     $config_tte = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'user_tte_po'"); 
- $allow = false;
-$pid_login = $this->S['userdata']->pid;
+    $allow = false;
+    $allowed_pid = null;
+    $pid_login = $this->S['userdata']->pid;
 if ($config_tte != '') {
     $arr_pid = explode(',', $config_tte);
 
     foreach ($arr_pid as $pid) {
         if (trim($pid) == $pid_login) {
-            $allow = true;
+		$allow = true;
+		$allowed_pid = $pid_login;
             break;
         }
     }
@@ -4081,7 +4083,23 @@ if ($config_tte != '') {
       }
 
       if(!$isBridgingPPGOS || $rs->fields['ppgos_tipe_po'] == '') $bridging = '';
+
+      if($e_s->status_req_disp[$rs->fields['esign_status']]){
+      $print_esign =
+    '<a class="btn btn-default btn-sm" id="btnEsignDoc"
+        title="Dokumen E-Sign"
+        data-regpid="0"
+        data-esign-reff-id="' . $rs->fields['po_id'] . '"
+        data-esign-source="purchasing"
+        data-esign-regpid="0">
+        Print E-Sign
+    </a>';
+
+      } else{
+		     
+	      $print_esign = '';
       
+      }
   
 		  $tpl->assignDynamic('row',array(
 			'no'     => $no,
@@ -4104,9 +4122,10 @@ if ($config_tte != '') {
       'CHECKLIST_PPGOS' => $checklist_ppgos,
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
-      'VUSERPO' => $rs->fields['modify_id'],
+      'VUSERPO' => $allowed_pid,
       'DISP_ESIGN' => empty($rs->fields['is_approve']) ? 'none' : (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false ? '' : 'none'),
       'VREGPID' => 0,
+      'VPRINT_ESIGN' => $print_esign
 		  ));  
 	  }
 	  else
