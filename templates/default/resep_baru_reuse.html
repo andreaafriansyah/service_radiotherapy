@@ -408,25 +408,6 @@
             return false;
         }
 
-        for (var i = 0; i < tblBody.rows.length; i++)
-        {
-            if (jumlah[i].value == '')
-            {
-                //alert('Jumlah '+nama_brg[i].value+' belum diisi !');
-                talert('Jumlah '+nama_brg[i].value+' belum diisi !');
-                jumlah[i].focus();
-                return false;
-            }
-
-    		if (jumlah[i].value == 0)
-            {
-                //alert('Jumlah '+nama_brg[i].value+' tidak boleh nol !');
-                talert('Jumlah '+nama_brg[i].value+' tidak boleh nol !');
-                jumlah[i].focus();
-                return false;
-            }
-        }
-
         let c = await tconfirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?')
 
     	//if (confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))

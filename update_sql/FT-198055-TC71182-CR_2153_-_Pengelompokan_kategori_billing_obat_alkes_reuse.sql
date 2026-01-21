@@ -29,3 +29,37 @@ CREATE INDEX reuse_brg_kode_trans_d_idx ON public.reuse_brg
 
 CREATE INDEX reuse_brg_kode_brg_idx ON public.reuse_brg
   USING btree (kode_brg COLLATE pg_catalog."default");
+
+CREATE TABLE public.reuse_order (
+  rsoid SERIAL,
+  regpid INTEGER,
+  kode_reuse VARCHAR(32),
+  jumlah NUMERIC(14,2) DEFAULT 0,
+  harga_satuan NUMERIC(14,2) DEFAULT 0,
+  kode_satuan VARCHAR(32),
+  nama_barang VARCHAR,
+  kode_gk INTEGER,
+  reuse_ke VARCHAR(10),
+  user_order INTEGER,
+  tgl_order TIMESTAMP,
+  status INTEGER,
+  user_app INTEGER,
+  app_time TIMESTAMP,
+  CONSTRAINT pk_reuse_order PRIMARY KEY(rsoid)
+) 
+WITH (oids = false);
+
+CREATE INDEX reuse_order_idx ON public.reuse_order
+  USING btree (regpid);
+
+CREATE INDEX reuse_order_idx_1 ON public.reuse_order
+  USING btree (kode_reuse);
+
+CREATE INDEX reuse_order_idx_2 ON public.reuse_order
+  USING btree (rsoid);
+
+CREATE INDEX reuse_order_idx_3 ON public.reuse_order
+  USING btree (user_app);
+
+CREATE INDEX reuse_order_idx_4 ON public.reuse_order
+  USING btree (user_order);
