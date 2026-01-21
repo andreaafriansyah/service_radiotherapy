@@ -15148,30 +15148,30 @@ ORDER BY nama_dokter";
   $this->tpl = $tpl;
   }
 
-  function sub_report_rugi_laba_baru($base){	
-     //if($this->S['userdata']->pid==1)$base->db->debug=true;
+    function sub_report_rugi_laba_baru($base){
+     // if($this->S['userdata']->pid==1)$base->db->debug=true;
 
      loadclass('modules.accounting');
      $app = new Accounting($base,'_dummy');
      $app->sub_balance_ledger_tb($base,false,true);
 
      $tpl = $base->_get_tpl('rugi_laba_baru.html');
-     
+
      $tahun = $this->get_var('ryear');
      $bulan = $this->get_var('rmonth');
      $gpid = $this->get_var('gpid');
 
          if ($this->get_var('xls')=='yes')
-	 {
-	$tpl = $base->_get_tpl('rugi_laba_baru_excel.html');
+         {
+        $tpl = $base->_get_tpl('rugi_laba_baru_excel.html');
       header('content-type: application/vnd.ms-excel');
       header('Content-Disposition: attachment; '.
         'filenamerugi_laba_baru_'."{$ryear}-{$rmonth}".'.xls');
       $this->no_format_money = true;
-	 }
+         }
 
-	 $tpl->defineDynamicBlock('row');
-	 $this->info_rs($base, $tpl);
+         $tpl->defineDynamicBlock('row');
+         $this->info_rs($base, $tpl);
 
 
      $bulan_sebelum = $bulan - 1;
@@ -15203,25 +15203,24 @@ ORDER BY nama_dokter";
         $bulan_period_sebelum = $bulan_sebelum;
 
      $rs_data = $base->dbQuery("SELECT COALESCE(d.pplid,0) AS pplid, d.coatid,COALESCE(c.is_pendapatan,'t') AS is_pendapatan,
-      				   c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)') AS nama_pl,
-      				   SUM(CASE WHEN d.coatid=4 THEN b.credit-b.debet ELSE b.debet-b.credit END) AS nominal,
-      				   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=4 {$sql_filter} THEN b.credit-b.debet 
-      						 WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=5 {$sql_filter} THEN b.debet-b.credit
-                  		       ELSE 0 END) AS nominal_current,
-       				   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=4 {$sql_filter_sebelum} THEN b.credit-b.debet 
-      					    WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=5 {$sql_filter_sebelum} THEN b.debet-b.credit
-                  		       ELSE 0 END) AS nominal_prev, d.coacode, d.coaid
-      				FROM gl_trans a
-      				JOIN gl_transdetail b ON a.gltid=b.gltid
-      				JOIN gl_coa d ON b.coaid=d.coaid
-      				LEFT JOIN pos_pl c ON (d.pplid=c.pplid)
-      				WHERE d.coatid > 3 AND a.is_posted='t'
-      				    AND DATE(a.trans_date) BETWEEN '$awal_tahun' AND '$periode_report'
-      				GROUP BY COALESCE(d.pplid,0), d.coatid, COALESCE(c.is_pendapatan,'t'),
-      					 c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)'), d.coacode, d.coaid");
+                                   c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)') AS nama_pl,
+                                   SUM(CASE WHEN d.coatid=4 THEN b.credit-b.debet ELSE b.debet-b.credit END) AS nominal,
+                                   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=4 {$sql_filter} THEN b.credit-b.debet
+                                                 WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=5 {$sql_filter} THEN b.debet-b.credit
+                                       ELSE 0 END) AS nominal_current,
+                                   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=4 {$sql_filter_sebelum} THEN b.credit-b.debet
+                                            WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=5 {$sql_filter_sebelum} THEN b.debet-b.credit
+                                       ELSE 0 END) AS nominal_prev, d.coacode, d.coaid
+                                FROM gl_trans a
+                                JOIN gl_transdetail b ON a.gltid=b.gltid
+                                JOIN gl_coa d ON b.coaid=d.coaid
+                                LEFT JOIN pos_pl c ON (d.pplid=c.pplid)
+                                WHERE d.coatid > 3 AND a.is_posted='t'
+                                    AND DATE(a.trans_date) BETWEEN '$awal_tahun' AND '$periode_report'
+                                GROUP BY COALESCE(d.pplid,0), d.coatid, COALESCE(c.is_pendapatan,'t'),
+                                         c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)'), d.coacode, d.coaid");
 
      $data = array();
-
      while(!$rs_data->EOF)
      {
         if($rs_data->fields['is_pendapatan']=='t')
@@ -15241,7 +15240,7 @@ ORDER BY nama_dokter";
         }
         else
         {
-	 if($rs_data->fields['coatid']==4)
+         if($rs_data->fields['coatid']==4)
             {
             $data[$rs_data->fields['pplid']]['nominal'] -= $rs_data->fields['nominal'];
             $data[$rs_data->fields['pplid']]['nominal_current'] -= $rs_data->fields['nominal_current'];
@@ -15256,8 +15255,8 @@ ORDER BY nama_dokter";
         }
         $rs_data->movenext();
      }
-	//var_dump($data);
-     $rs = $base->dbQuery("SELECT a.*, b.coacode, b.coaid FROM pos_pl a LEFT JOIN gl_coa b ON b.pplid = a.pplid WHERE a.pplid>0 ORDER BY urutan");
+
+         $rs = $base->dbQuery("SELECT a.*, b.coacode, b.coaid FROM pos_pl a LEFT JOIN gl_coa b ON b.pplid = a.pplid WHERE a.pplid>0 ORDER BY urutan");
      $subtotal = array();
      while(!$rs->EOF)
      {
@@ -15266,7 +15265,32 @@ ORDER BY nama_dokter";
         $nama = $rs->fields['kode_pl'].' '.$rs->fields['nama_pl'];
         $nama = ($rs->fields['is_header']=='t')?'<strong>'.$nama.'</strong>':"<a href=# onclick= \"NewWindow('print.php?mod=accounting_report_print&cmd=detail_rl&ryear=".$tahun."&rmonth=".$bulan."&gpid=".$gpid."&pplid=".$rs->fields['pplid']."','Changes CashFlow MAP',800,830,'yes');return false;\">".$nama."</a>";
 
-		$code = $rs->fields['coacode'];
+        $subtotal[$rs->fields['pplid_total']]['prev_month'] += $data[$rs->fields['pplid']]['nominal_prev'];
+        $subtotal[$rs->fields['pplid_total']]['current_month'] += $data[$rs->fields['pplid']]['nominal_current'];
+        $subtotal[$rs->fields['pplid_total']]['until_month'] += $data[$rs->fields['pplid']]['nominal'];
+
+        if($rs->fields['tipe_data']=='2')
+        {   //replace data array, dengan subtotal, biar viewnya ga banyak kondisi
+            $data[$rs->fields['pplid']]['nominal_prev'] = $subtotal[$rs->fields['pplid']]['prev_month'];
+            $data[$rs->fields['pplid']]['nominal_current'] = $subtotal[$rs->fields['pplid']]['current_month'];
+            $data[$rs->fields['pplid']]['nominal'] = $subtotal[$rs->fields['pplid']]['until_month'];
+
+            //jika pplid_total dari row pplid subtotal tidak kosong, maka tambahkan ke subtotal parentnya
+            if($rs->fields['pplid_total']!='')
+            {
+                $subtotal[$rs->fields['pplid_total']]['prev_month'] += $subtotal[$rs->fields['pplid']]['prev_month'];
+                $subtotal[$rs->fields['pplid_total']]['current_month'] += $subtotal[$rs->fields['pplid']]['current_month'];
+                $subtotal[$rs->fields['pplid_total']]['until_month'] += $subtotal[$rs->fields['pplid']]['until_month'];
+            }
+        }
+        if($rs->fields['is_header']=='t' AND $rs->fields['tipe_data']=='1')
+        {
+
+            $prevmonth_amount = $untilmonth_amount = $currmonth_amount = '';
+        }
+        else
+        {
+                $code = $rs->fields['coacode'];
                 $awal_angka = (int)substr($code, 0, 1); // ambil digit pertama
 
                 $prev_value = $data[$rs->fields['pplid']]['nominal_prev'];
@@ -15276,57 +15300,30 @@ ORDER BY nama_dokter";
                 $not_allowed = array('801010101', '801010102', '801010201', '801010202', '801010301', '801010302', '801010303', '801010304', '801010305', '801010306', '801010399', '899010101', '899010102');
 
                 if ($awal_angka >= 5 && !in_array($code, $not_allowed)) {
-                        $data[$rs->fields['pplid']]['nominal_prev'] = abs($data[$rs->fields['pplid']]['nominal_prev']);
-                        $data[$rs->fields['pplid']]['nominal_current'] = abs($data[$rs->fields['pplid']]['nominal_current']);
-                        $data[$rs->fields['pplid']]['nominal'] = abs($data[$rs->fields['pplid']]['nominal']);
-          	}
+                        $prev_value = abs($prev_value);
+                        $curr_value = abs($curr_value);
+                        $until_value = abs($until_value);
+                }
 
+                if ($this->get_var('xls')=='yes')
+                {
 
-      $subtotal[$rs->fields['pplid_total']]['prev_month'] += $data[$rs->fields['pplid']]['nominal_prev'];
-      $subtotal[$rs->fields['pplid_total']]['current_month'] += $data[$rs->fields['pplid']]['nominal_current'];
-      $subtotal[$rs->fields['pplid_total']]['until_month'] += $data[$rs->fields['pplid']]['nominal'];
+                        $prevmonth_amount = $prev_value;
+                        $currmonth_amount = $curr_value;
+                        $untilmonth_amount = $until_value;
 
-	if($rs->fields['tipe_data']=='2')
-	{   //replace data array, dengan subtotal, biar viewnya ga banyak kondisi
-	    $data[$rs->fields['pplid']]['nominal_prev'] = $subtotal[$rs->fields['pplid']]['prev_month'];
-	    $data[$rs->fields['pplid']]['nominal_current'] = $subtotal[$rs->fields['pplid']]['current_month'];
-	    $data[$rs->fields['pplid']]['nominal'] = $subtotal[$rs->fields['pplid']]['until_month'];
-	
-	    //jika pplid_total dari row pplid subtotal tidak kosong, maka tambahkan ke subtotal parentnya
-	    if($rs->fields['pplid_total']!='')
-	    {
-        $subtotal[$rs->fields['pplid_total']]['prev_month'] += $subtotal[$rs->fields['pplid']]['prev_month'];
-        $subtotal[$rs->fields['pplid_total']]['current_month'] += $subtotal[$rs->fields['pplid']]['current_month'];
-        $subtotal[$rs->fields['pplid_total']]['until_month'] += $subtotal[$rs->fields['pplid']]['until_month'];
-      }
-	}
+                }else {
+                        $prevmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($prev_value, 2, '.', ',') . '</b></u>' : number_format($prev_value, 2, '.', ',');
 
-	if($rs->fields['is_header']=='t' AND $rs->fields['tipe_data']=='1')
-        {
+                        $currmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($curr_value, 2, '.', ',') . '</b></u>' : number_format($curr_value, 2, '.', ',');
 
-	    $prevmonth_amount = $untilmonth_amount = $currmonth_amount = '';
-	}
-	else
-	{		
-		if ($this->get_var('xls')=='yes')
-   		{
-
-	    		$prevmonth_amount = $prev_value;
-	    		$currmonth_amount = $curr_value;
-	    		$untilmonth_amount = $data[$rs->fields['pplid']]['nominal'];;
-
-		}else {
-	    		$prevmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($data[$rs->fields['pplid']]['nominal_prev'], 2, '.', ',') . '</b></u>' : number_format($data[$rs->fields['pplid']]['nominal_prev'], 2, '.', ',');
-
-			$currmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($data[$rs->fields['pplid']]['nominal_current'], 2, '.', ',') . '</b></u>' : number_format($data[$rs->fields['pplid']]['nominal_current'], 2, '.', ',');
-
-			$untilmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($data[$rs->fields['pplid']]['nominal'], 2, '.', ',') . '</b></u>' : number_format($data[$rs->fields['pplid']]['nominal'], 2, '.', ',');	
-		}
-	}
+                        $untilmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($until_value, 2, '.', ',') . '</b></u>' : number_format($until_value, 2, '.', ',');
+                }
+        }
         $tpl->assignDynamic('row',array(
-		'pos_rugi_laba' => $space.$nama,
-	    'VKODE' => $rs->fields['kode_pl'],
-	    'VNAMA' => $rs->fields['nama_pl'],
+                'pos_rugi_laba' => $space.$nama,
+            'VKODE' => $rs->fields['kode_pl'],
+            'VNAMA' => $rs->fields['nama_pl'],
             'pplid' => $rs->fields['pplid'],
             'SBLN_PREV' => $prevmonth_amount,
             'SBLN' => $currmonth_amount,
@@ -15336,15 +15333,6 @@ ORDER BY nama_dokter";
         $tpl->parseConcatDynamic('row');
         $rs->movenext();
      }
-
-     $header_print = $this->temp_kop_surat($base);
-
-     $header_excel = $this->temp_kop_excel($base);
-
-     $tpl->assign(array(
-        'header_print' => $header_print,
-        'header_excel' => $header_excel
-     ));
 
      $tpl->assign(array(
         'tgl_print' => date('d-m-Y'),
@@ -15356,8 +15344,10 @@ ORDER BY nama_dokter";
         'RMONTH' => $bulan,
         'GPID' => $gpid,
      ));
-        $this->tpl = $tpl;
-  }
+
+     $this->tpl = $tpl;  
+   }
+
 
   function sub_report_rugi_laba_rekap_baru($base){
 
