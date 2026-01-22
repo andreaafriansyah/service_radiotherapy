@@ -69,7 +69,7 @@
         }
     } 
 
-    function addItem(coaid,coacogs,cost_center,kode_brg,nama_brg,satuan_amprah,satuan_default,no_batch,stok,jum_minta,jum_konversi, is_batch,stok_min,stok_max,stok_akh, jum_kirim = '', isikecil, jum_belum_konfirmasi = 0, keterangan_detail_pr)
+    function addItem(coaid,coacogs,cost_center,kode_brg,nama_brg,satuan_amprah,satuan_default,no_batch,stok,jum_minta,jum_konversi, is_batch,stok_min,stok_max,stok_akh, jum_kirim = '', isikecil, jum_belum_konfirmasi = 0)
     {
         var tblList = document.getElementById("list_barang");
         var tblBody = tblList.tBodies[0];
@@ -127,16 +127,13 @@
     	var newCell = row.insertCell(8);
         newCell.setAttribute('align','right');
     	newCell.innerHTML = stok_akh;
-
-        var newCell = row.insertCell(9);
-    	newCell.innerHTML = keterangan_detail_pr+"<input type='hidden' name='keterangan_detail_pr[]' id='keterangan_detail_pr[]' value='"+keterangan_detail_pr+"' />";
         
-        var newCell = row.insertCell(10);
+        var newCell = row.insertCell(9);
         newCell.align='center';
     	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" /></a>";
 
         if (is_cost=='yes') {
-            var newCell = row.insertCell(11);
+            var newCell = row.insertCell(10);
             newCell.align='center';
             newCell.innerHTML = "<input type='checkbox' name='is_mus[]' id='is_mus[]' value='t' />";
         };
@@ -153,7 +150,7 @@
         for (var i = 0; i < tblBody.rows.length; i++) {
             tblBody.rows[i].cells[0].innerHTML = i+1;
             tblBody.rows[i].cells[5].innerHTML = satuan_amprah[i].value+" <input type='text' name='jum_kirim[]' id='jum_kirim[]' size='5' value='"+jumlah_kirim[i].value+"' style='text-align:right;width:60px;' onkeyup='cekStok("+i+");' onkeypress='return cek_angka(event);' />";
-            tblBody.rows[i].cells[10].innerHTML ="<a href=\"#\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" /></a>";            
+            tblBody.rows[i].cells[9].innerHTML ="<a href=\"#\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" +i+ ")\" border=\"0\" title=\"{Hapus Item}\" /></a>";            
         }
     }
 
@@ -189,9 +186,6 @@
     	var gudang_gudang_asal =document.getElementById('asal_kirim').value;
     	var gudang_gudang_tujuan =document.getElementById('tujuan_kirim').value;
     	var is_cost		= document.getElementById('is_cost').value;
-        var keterangan_detail_pr    = document.getElementsByName('keterangan_detail_pr[]');
-
-
     	if((gudang_gudang_asal!='')||(gudang_gudang_tujuan!=''))
     	{
     		if(is_cost!='yes'){
@@ -284,7 +278,7 @@
                                 stok = parseInt(stok.formatMoney(0, '.', ''));
 
                                 if (parseFloat(hasil[i].jum_belum) > 0)
-                                    addItem (hasil[i].coa_inv, hasil[i].coa_cogs, hasil[i].is_cost_center, hasil[i].kode_brg, hasil[i].nama_brg, hasil[i].satuan_amprah, hasil[i].satuan_default, '', stok,hasil[i].jum_belum, hasil[i].jum_konversi, 'amprah', hasil[i].stok_min, hasil[i].stok_max, hasil[i].stok_tujuan, hasil[i].banyak, hasil[i].isikecil, hasil[i].keterangan_detail_pr);
+                                    addItem (hasil[i].coa_inv, hasil[i].coa_cogs, hasil[i].is_cost_center, hasil[i].kode_brg, hasil[i].nama_brg, hasil[i].satuan_amprah, hasil[i].satuan_default, '', stok,hasil[i].jum_belum, hasil[i].jum_konversi, 'amprah', hasil[i].stok_min, hasil[i].stok_max, hasil[i].stok_tujuan, hasil[i].banyak, hasil[i].isikecil);
                             }
                         }
                     }
@@ -370,7 +364,6 @@
                 <th width="120">{MinStock}</th>
                 <th width="120">{MaxStock}</th>
                 <th width="120">{Stock}</th>
-                <th width="120">Keterangan Detail</th>
                 <th width="100">{Action}</th>
         	   <th {VDISP}>Pemusnahan Stok</th>
             </tr>

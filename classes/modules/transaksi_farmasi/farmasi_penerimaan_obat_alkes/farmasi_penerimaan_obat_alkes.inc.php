@@ -1255,7 +1255,7 @@ ORDER BY date(c.trans_date) DESC";
 
   function sub_farmasi_add_penerimaan_obat_alkes($base) /*{{{*/
     {
-         //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+        // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('farmasi_add_penerimaan_obat_alkes_rev.html');
         $tpl->defineDynamicBlock('row');
         $aksi   = $this->get_var('act');
@@ -1448,7 +1448,7 @@ ORDER BY date(c.trans_date) DESC";
                       a.kode_gk, a.coid, a.gttid_type, a.other_code, a.reff_code, a.other_reff_code, a.other_id, a.other_value, a.other_text, a.trans_date,
                       a.reff_date, a.other_date, glt.reff_date, b.nama_brg, spbd.harga_satuan, spbd.harga_satuan_curr, spb.lain_lain, a.vol, glt.other_data,
                       glt.other_value, c.nama_supp, glt.description, d.name_real, a.gttid_sub_type, e.is_consignee, glt.other_data2, a.other_subtotal,
-                      spbd.ppn, spb.term, e.is_fixed_asset, b.kel_brg, e.is_service, spb.po_id, spb.bedaharga, ket_item,COALESCE(glt.is_ptkp,'f'), a.ppn_persen_barang
+                      spbd.ppn, spb.term, e.is_fixed_asset, b.kel_brg, e.is_service, spb.po_id, spb.bedaharga, ket_item,COALESCE(glt.is_ptkp,'f')
               ORDER BY b.nama_brg ";
             $rs = $base->dbQuery($sql);
             //var_dump($sql);
