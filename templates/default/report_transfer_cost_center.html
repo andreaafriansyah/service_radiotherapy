@@ -100,6 +100,9 @@ function printHandler(mode) {
         <th width="85">{{NOMINAL}}</th>
         <th width="205">{{PENGIRIM}}</th>
         <th width="205">{{PENERIMA}}</th>
+		<th width="205">{{DESCRIPTION HEADER}}</th>
+		<th width="205">{{DESCRIPTION DETAIL ITEM}}</th>
+		<th width="205">{{PENERIMA}}</th>
         <th style="display:none">{{KODE}}</th>
         <th>{{SPBGK}}</th>
         <th>{{PETUGAS}}</th>
@@ -119,6 +122,8 @@ function printHandler(mode) {
 				<td align="right">{VNOMINAL}</td>
 				<td>{VPENGIRIM}</td>
 				<td>{VPENERIMA}</td>
+				<td>{VDESC_HEADER}</td>
+				<td>{VDESC_DETAIL}</td>
 				<td style="display:none">{VKODE}</td> 
 				<td>{VSPBGK}</td> 
 				<td>{VPETUGAS}</td>
@@ -128,7 +133,7 @@ function printHandler(mode) {
 		</tbody>
 		<tfoot>
 			<tr>
-				<td colspan="13" class="paging">{PREVNEXT}</td>
+				<td colspan="15" class="paging">{PREVNEXT}</td>
 			</tr>
 		</tfoot>
 	</table>
