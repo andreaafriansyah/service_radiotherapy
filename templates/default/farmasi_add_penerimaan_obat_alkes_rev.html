@@ -1625,7 +1625,7 @@ function run_pkp_asset(){
         </div>
         <div {SHOWBTN_PRINT}>
             <input class="btn btn-default" type="button" value="{PRINT_PENERIMAAN}" name="btn_print" onclick="popFullScreen('print.php?mod=print_penerimaan_rev&gltid={ID}&is_log={VIS_LOG}&is_inpatient={VIS_INPATIENT}','print_penerimaan', 900, 800,'yes');" />
-            <input class="btn btn-primary" type="button" value="{CANCEL_PENERIMAAN}" name="btn_cancel" onclick="if(confirm('Data penerimaan akan dihapus ?'))window.location.replace('?mod=delete_penerimaan&gltid={ID}&kode_po={NO_PO}&is_log={VIS_LOG}&is_inpatient={VIS_INPATIENT}&grn={VGRN}');" style="display: {DISP_CANCEL}" />
+            <input class="btn btn-primary" type="button" value="{CANCEL_PENERIMAAN}" name="btn_cancel" onclick="if(confirm('Data penerimaan akan dihapus ?'))window.location.replace('?mod=farmasi_penerimaan_obat_alkes&cmd=delete_penerimaan&gltid={ID}&kode_po={NO_PO}&is_log={VIS_LOG}&is_inpatient={VIS_INPATIENT}&grn={VGRN}');" style="display: {DISP_CANCEL}" />
             <input class="btn btn-primary" type="button" value="Update Penerimaan" id="update_btn" onclick="proses_update();" style="display: {VTOMBOL_UPDATE}" />
             <input class="btn btn-default" type="button" value="{Back}" name="btn_back" onclick="window.location.replace('?mod=farmasi_list_penerimaan_obat_alkes&is_log={VIS_LOG}&is_inpatient={VIS_INPATIENT}');" />
         </div>
