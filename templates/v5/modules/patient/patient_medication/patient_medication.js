@@ -64,8 +64,6 @@ var Medication = {
 	  $(document).off('click', 'td.details-control').on('click', 'td.details-control', function() {
 	    var idtab = $(this).attr('data-idtab');
 
-		console.log(idtab)
-
     	if (idtab == 'Bill') var calltd = Medication.dtBill.DataTable();
     	else if (idtab == 'NotBill') var calltd = Medication.dtNotBill.DataTable();
 		else if (idtab == 'GasMedis') var calltd = Medication.dtGasMedis.DataTable();
@@ -575,10 +573,15 @@ var Medication = {
 
 					{
 						"render": function ( data, type, row, meta ) {
-							var status = '';
-							return 'Ditagihkan';
+							if(data == 0){
+								return "Not Confirmed"
+							}else if(data == 1){
+								return "Confirmed"
+							}else{
+								return "Reject"
+							}
 						},
-						"targets": [6]
+						"targets": [7]
 					},
 
 				{
@@ -586,15 +589,18 @@ var Medication = {
 						var arrAttr = row[0];
 						var arr = arrAttr.split('|');
 
-						tpl1 = $.parseHTML(tplView.innerHTML.trim());
-						tpl1 = $(tpl1).attr({'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab});
+						console.log(row[7])
 
-						tpl2 = $.parseHTML(tplDel.innerHTML.trim());
-						tpl2 = $(tpl2).attr({'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab});
-
-						tpl = tpl1[0].outerHTML + tpl2[0].outerHTML;
-
+						if(row[7] == 0){
+							tpl2 = $.parseHTML(tplDel.innerHTML.trim());
+							tpl2 = $(tpl2).attr({'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab});
+							tpl = tpl2[0].outerHTML;
+						}else{
+							tpl = '';
+						}
 						return tpl;
+
+
 						},
 
 						"targets": [8]

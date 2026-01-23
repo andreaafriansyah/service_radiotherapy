@@ -3,7 +3,8 @@ ADD COLUMN is_reuse BOOLEAN DEFAULT(false),
 ADD COLUMN limit_reuse numeric(14,2) DEFAULT(0);
 
 ALTER TABLE transaksi_d
-ADD COLUMN is_reuse BOOLEAN DEFAULT(false);
+ADD COLUMN is_reuse BOOLEAN DEFAULT(false),
+ADD COLUMN kode_reuse VARCHAR(100);
 
 CREATE TABLE public.reuse_brg (
   rbid SERIAL,
@@ -17,6 +18,8 @@ CREATE TABLE public.reuse_brg (
   status VARCHAR(10),
   create_id INTEGER,
   create_time TIMESTAMP WITHOUT TIME ZONE,
+  modify_id INTEGER,
+  modify_time TIMESTAMP WITHOUT TIME ZONE,
   CONSTRAINT pk_reuse_brg PRIMARY KEY(rbid)
 ) 
 WITH (oids = false);
@@ -63,3 +66,40 @@ CREATE INDEX reuse_order_idx_3 ON public.reuse_order
 
 CREATE INDEX reuse_order_idx_4 ON public.reuse_order
   USING btree (user_order);
+
+
+CREATE TABLE public.request_reuse (
+  rreid SERIAL,
+  kode_brg VARCHAR(32),
+  jumlah NUMERIC(14,2) DEFAULT 0,
+  kode_trans_d INTEGER,
+  nama_barang VARCHAR,
+  kode_reuse VARCHAR(100),
+  status VARCHAR(10),
+  create_id INTEGER,
+  create_time TIMESTAMP WITHOUT TIME ZONE,
+  modify_id INTEGER,
+  modify_time TIMESTAMP WITHOUT TIME ZONE,
+  CONSTRAINT pk_request_reuse PRIMARY KEY(rreid)
+) 
+WITH (oids = false);
+
+CREATE INDEX request_reuse_idx ON public.request_reuse
+  USING btree (rreid);
+
+CREATE INDEX request_reuse_kode_trans_d_idx ON public.request_reuse
+  USING btree (kode_trans_d);
+
+CREATE INDEX request_reuse_kode_brg_idx ON public.request_reuse
+  USING btree (kode_brg);
+
+CREATE INDEX request_reuse_kode_reuse_idx ON public.request_reuse
+  USING btree (kode_reuse);
+
+
+  status reuse
+  0 = belum confirmed
+  1 = confirmed
+  2 = reject
+  3 = sedang digunakan
+  4 = habis

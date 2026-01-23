@@ -298,7 +298,7 @@
 
         var newCell3 = row.insertCell(4);
     	newCell3.align = "right";
-    	newCell3.innerHTML = "<input type='text' id='jumlah["+lastRow+"]' class='jumlahnya' name='jumlah[]' onkeypress=\"return cek_angka(event);\" onblur=\"updateTotal(this,"+lastRow+");\" size='5' style='text-align:right' value='"+jumlah+"' {DISABLE} />";
+    	newCell3.innerHTML = "<input type='text' id='jumlah["+lastRow+"]' class='jumlahnya' name='jumlah[]' onkeypress=\"return cek_angka(event);\" size='5' style='text-align:right' value='"+jumlah+"' {DISABLE} />";
     	newCell3.innerHTML += "<input type='hidden' name='harga[]' id='harga[]' value='"+harga+"' />";
 
         var newCell4 = row.insertCell(5);
@@ -306,65 +306,6 @@
 
         var newCell14 = row.insertCell(6);
     	newCell14.innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none; display: {HIDE2}' onclick='removeItem(" + lastRow + ", this);' title='Remove item' />";
-    }
-
-    // icep 230513, ngecek stok minimal peruangan, jika stok ruangan lebih kecil atau sama dengan stok minimalnya maka muncul alert
-    function cek_stokmin (kode_brg, kode_gk, kode_satuan, stok_ruangan)
-    {
-        // alert('cek stok min '+kode_brg+' '+kode_gk+' '+kode_satuan+' '+stok_ruangan);
-        $.post('?mod=patient_outpatient_resep_noheader&cmd=cek_stok_min_ruangan', { kode_brg: kode_brg, kode_gk: kode_gk, kode_satuan: kode_satuan },
-            function (cekstok)
-            {
-                var hasil = $.evalJSON(cekstok);
-
-                if (hasil[0].status == '1')
-                {
-                    var nama_brg = hasil[1].nama_brg;
-                    var kode_satuan = hasil[1].kode_satuan;
-                    var gudang = hasil[1].gudang;
-                    var stokmin = hasil[1].min;
-
-                    // alert('Minimal stok '+nama_brg+' '+kode_satuan+' '+gudang+' '+stok_ruangan+' '+stokmin);
-                    if (stok_ruangan == stokmin)
-                        //alert('Stok obat '+nama_brg+' di '+gudang+' sama dengan minimal stok ! (stok ruangan = '+stok_ruangan+', stok min = '+stokmin+')');
-                        talert('Stok obat '+nama_brg+' di '+gudang+' sama dengan minimal stok ! (stok ruangan = '+stok_ruangan+', stok min = '+stokmin+')');
-                    else if (stok_ruangan < stokmin)
-                        //alert('Stok obat '+nama_brg+' di '+gudang+' LEBIH KECIL dari minimal stok ! (stok ruangan = '+stok_ruangan+', stok min = '+stokmin+')');
-                        talert('Stok obat '+nama_brg+' di '+gudang+' LEBIH KECIL dari minimal stok ! (stok ruangan = '+stok_ruangan+', stok min = '+stokmin+')');
-                }
-                else
-                    //alert('Tidak ada minimal stok untuk obat yang dimaksud!');
-                    talert('Tidak ada minimal stok untuk obat yang dimaksud!');
-            }
-        );
-    }
-
-    function updateTotal (objek, row)
-    {
-    	var nilai_jumlah   = $(objek).parent().parent().find('.jumlahnya').val();
-    	var qty_apotek     = $(objek).parent().parent().find('.qty_apoteknya').val();
-        var nama_brg       = $(objek).parent().parent().find('.nama_brgnya').val();
-        var isi_dosis      = $(objek).parent().parent().find('.isi_dosisnya').val();
-        var satuan_default = $(objek).parent().parent().find('.kode_satuan_defaultnya').val();
-        var kode_satuan    = $(objek).parent().parent().find('.kode_satuannya').val();
-
-    	if (nilai_jumlah == '') nilai_jumlah = 0;
-
-        var banyak = parseFloat(nilai_jumlah);
-
-        if (kode_satuan != satuan_default)
-            qty_apotek = qty_apotek * isi_dosis;
-
-        if (qty_apotek >= banyak || banyak == 0)
-        {
-    	}
-        else
-        {
-    		//alert('Stok '+nama_brg+' tidak mencukupi');
-            talert('Stok '+nama_brg+' tidak mencukupi');
-            $(objek).parent().parent().find('.jumlahnya').focus();
-            $(objek).parent().parent().find('.jumlahnya').val('');
-    	}
     }
 
     function removeItem (id, objek)

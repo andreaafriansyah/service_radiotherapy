@@ -10,12 +10,10 @@
 		//alert('test reload page'); 
 	}*/
 
-	function doApprove (kode_trans_d, kode_brg){
-		let is_reject = $('#is_reject').val();
-
+	function ajukanBarang (kode_trans_d, kode_reuse, kode_brg){
 		$.ajax({
-			url: '?mod=cssd_noheader&cmd=approve_cssd',
-			data: { kode_trans_d, is_reject, kode_brg },
+			url: '?mod=cssd_noheader&cmd=ajukan_cssd',
+			data: { kode_trans_d, kode_reuse, kode_brg },
 			dataType: 'json',
 			header: { 'X-Requested-With': 'json' },
 			success: function (data) {
@@ -114,6 +112,7 @@
 				<th width="7%" style="text-align: center;">{NM_PASIEN}</th>
 				<th width="7%" style="text-align: center;">{JNS_PASIEN}&nbsp;</th>
 				<th width="7%" style="text-align: center;">{{Barang}}</th>
+				<th width="7%" style="text-align: center;">{{Kode Reuse}}</th>
 				<th width="7%" style="text-align: center;">{{No Resep}}</th>
 				<th width="3%" style="text-align: center;">{{Jumlah}}</th>
 				<th width="7%" style="text-align: center;">{FUNGSI}</th>
@@ -139,13 +138,12 @@
 				<td align="left">
 					<strong style="font-weight: bold;">{VKODE_BRG} - {VNAMA_BRG}</strong>
 				</td>
+				<td align="center">{VKODE_REUSE}</td>
 				<td align="center">{VNO_RESEP}</td>
 				<td align="center">{VJUMLAH}</td>
 				<td align="center">
-					<input type="button" class="btn btn-danger" name="reject" id="reject" value="{{Reject}}"
-						onclick="$('#is_reject').val('1');doApprove({VKODE_TD}, '{VKODE_BRG}');" />
-					<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Approve}}"
-						onclick="$('#is_reject').val('2');doApprove({VKODE_TD}, '{VKODE_BRG}');" {VDISP} />
+					<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Ajukan}}"
+						onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}');" {VDISP} />
 				</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->

@@ -2340,38 +2340,186 @@ class penggunaan_obat extends Modules
         $satuan_dosis   = $this->get_var('kode_satuan');
 		$kode_reuse    = $this->get_var('kode_reuse');
 		$harga			= $this->get_var('harga');
+		$periode_id     = $this->get_var('periode_id');
+		$psn_prshn      = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
+        $rawat_inap     = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
 
         $from = $this->get_var('from');
         $jmid = $this->get_var('jmid');
 
+		$record['status']		 = 0;
+		$record['kode_gk']		 = $this->get_var('kode_gk');		
+		$record['noreg']		 = $regpid;
+		$record['is_paid']		 = 't';
+		$record['is_paketrawat'] = 't';
+		$record['is_perusahaan'] = ($psn_prshn!="")?'t':'f';
+		$record['noreg_new']	 = $this->get_var('noreg_new');
+		$record['modify_id'] 	 = $_SESSION['userdata']->pid;
+		$record['create_id'] 	 = $_SESSION['userdata']->pid;
+		$record['total_nett']	 = $this->get_var('total');
+		$record['asal_pasien']	 = ($is_rawatinap==true)?'RAWAT INAP':'RAWAT JALAN';
+		$record['norm'] 		 = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid='".$regpid."'");
+		$record['nama_pasien']	 = $base->dbGetOne("select name_real from person where pid='".$pid."'");
+		$record['nama_user']	 = $base->dbGetOne("select name_real from person where pid='".$_SESSION['userdata']->pid."'");
+		$record['keterangan']	 = $this->get_var('keterangan');		
+		
+		if ($rawat_inap=='t') {
+			$current_bed_nr	= $base->dbGetOne("select current_bed_nr from regpatient where regpid='".$regpid."'");
+			$kode_ruang		= $base->dbGetOne("select hcid from vhotel_bed where hbid=$current_bed_nr");
+		} else {
+			$kode_ruang	= $base->dbGetOne("select current_dept_nr from regpatient where regpid=".$regpid."");
+		}
+		
+		$record['kode_ruang']	= $kode_ruang;
+		
+		if($id_resep!='') 
+			$real_trans_date = $base->dbGetone("select tgl_resep from transaksi a where a.kode_trans = $id_resep");
+			//$real_trans_date = $trans_date; 
+		else 
+			$real_trans_date = 'now()';		
+			
+		$record['tanggal']	= $real_trans_date;
+
 		$sql  = "SELECT * FROM reuse_order WHERE 1=2";
-		$rss  = $base->dbquery($sql);
+		$rsuse  = $base->dbquery($sql);
 
 		$data = array();
 		if (!empty($this->P['kode_reuse']))
 		{
+
+			$record['no_resep'] = $id_resep == '' ? $this->get_no_resep_rev($base, 'f', $record['kode_gk']) : $nores;
+
+			$sqls = array();
+			$sql  = "SELECT * FROM transaksi WHERE 1=2";
+			$rs   = $base->dbquery($sql);
+			$sql  = "SELECT * FROM transaksi_d WHERE 1=2";
+			$rss  = $base->dbquery($sql);
+				
+			$record['kode_trans'] = $base->dbGetOne("select nextval('public.transapotik_seq'::text) as tid");
+			$sql = $base->db->getInsertSQL($rs,$record);
+
+            $ok  = $base->dbquery($sql);
+
+			if(!$ok)
+			{
+				$base->db->rollbackTrans();
+				$this->page_msg = $base->getLang($msg_error);
+				//die('debug');
+				return $this->sub_resep_baru_reuse($base);
+			}
+			
+			$ifirm_id = $this->get_firm_id_by_reg($base,$regpid);
+
+			// masuk ke gl trans
+			$rec_gl = array();
+			$rec_gl['gttid'] = 10;
+			$rec_gl['description'] = 'GS PID#'.$nama_pasien." ".$pid;
+			$rec_gl['modify_id']   = $_SESSION['userdata']->pid;
+			$rec_gl['create_id']   = $_SESSION['userdata']->pid;
+			$rec_gl['trans_date']  = 'now()';//$real_trans_date;
+			$rec_gl['gcid']        = 1;
+			$rec_gl['is_posted']   = 'f';
+			$rec_gl['kode_gk']     = $record['kode_gk'];
+			$rec_gl['other_id']    = $pid;
+			$rec_gl['reff_id']     = $this->get_var('dr_id');
+			$rec_gl['regpid']      = $regpid;
+			$rec_gl['reff_name']   = $nama_pasien;
+			$rec_gl['reff_code']   = $record['no_resep'];
+			
+			$rs_gl = $base->dbquery("SELECT * FROM gl_trans WHERE 1=2");
+			$sql_insert = $base->db->getInsertSQL($rs_gl,$rec_gl);
+						
+			if($ok)
+				$ok  = $base->dbquery($sql_insert);
+			
+			$gltid_curr  = $base->dbgetone("SELECT currval('gl_trans_gltid_seq')");
+			$rs_gl_d_ins = $base->dbquery("SELECT * FROM gl_transdetail WHERE 1=2");
+
 			foreach($kode_brg as $k=>$kd_brg)
 			{
-				$record = array();
-				$record['status']		 = 0;
-				$record['kode_gk']		 = $this->get_var('kode_gk');		
-				$record['regpid']		 = $regpid;
-				$record['kode_reuse']		 = $kode_reuse[$k];
-				$record['jumlah'] = $banyak[$k];
-				$record['harga_satuan'] = $harga[$k];
-				$record['kode_satuan']	 = $satuan_dosis[$k];
-				$record['nama_barang'] 	 = $nama_brg[$k];
-				$record['user_order'] 	 = $_SESSION['userdata']->pid;
-				$record['reuse_ke']	 = 1;
-				$record['tgl_order']	 = 'now()';
+				$rec = array();
+				
+				//if($ifirm_id != '') $v['is_dijamin'] = 't';
+				if(!$ok)
+					break;
+					
+				if($this->get_var('is_dijamin')=='t'){
+					$rec['harga_jaminan'] = $harga[$k];
+				}else{
+					$rec['harga_jaminan'] = 0;
+				}
 
-				$sql_insert = $base->db->getInsertSQL($rss,$record);
+				$rec['satuan_dosis']	 = $satuan_dosis[$k];
+				$rec['isi_dosis']	 	 = $isi_dosis[$k];
+                
+				$rec['periode_id']	 = $periode_id;
+				$rec['kode_brg']	 = $kd_brg;
+				$rec['banyak']	 	 = $banyak[$k];
+				
+				if($harga[$k]==0 || $harga[$k] =='' || $harga[$k] == 'null')
+				{
+					$base->db->rollbackTrans();
+                    #die("<script language='JavaScript'>alert(".$base->getLang('Belum Ada Harga Untuk item : '.$nama_brg[$k].'').");window.close();</script>");
+					die("<script language='JavaScript'>alert('Belum Ada Harga Untuk item ".$nama_brg[$k]."');window.close();</script>");
+				}
+
+				$rec['harga_satuan'] = $harga[$k];
+				$rec['kode_satuan']  = $satuan_dosis[$k];
+        		$rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
+				$rec['nama_barang']  = $nama_brg[$k];
+				$rec['jumlah']       = ($banyak[$k]*$harga[$k]) * 0.60;
+				$rec['kode_trans_d'] = $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");
+        		$rec['gttid_type']   = $rec['kode_trans_d'];
+				$rec['kode_trans']   = $record['kode_trans'];
+				$rec['hargaratarata']= $base->dbGetOne("select get_avg_value_new('".$kd_brg."','".$satuan_dosis[$k]."')");
+				$rec['is_reuse']	= 't';
+				$rec['kode_reuse']		 = $kode_reuse[$k];
+				
+				# DEFAULT DARI RUANGAN BPHID = 40
+				$rec['bphid']   = 40;				
+				
+				$sql_insert = $base->db->getInsertSQL($rss,$rec);
+				
+        		if($ok)
+				  $ok  = $base->dbquery($sql_insert);
+
+				$rc_reuse = array();
+				$rc_reuse['status']		 = 1;
+				$rc_reuse['kode_gk']	 = $this->get_var('kode_gk');		
+				$rc_reuse['regpid']		 = $regpid;
+				$rc_reuse['kode_reuse']	 = $kode_reuse[$k];
+				$rc_reuse['jumlah']      = $banyak[$k];
+				$rc_reuse['harga_satuan']= $harga[$k];
+				$rc_reuse['kode_satuan'] = $satuan_dosis[$k];
+				$rc_reuse['nama_barang'] = $nama_brg[$k];
+				$rc_reuse['user_order']  = $_SESSION['userdata']->pid;
+				$rc_reuse['reuse_ke']	 = 1;
+				$rc_reuse['tgl_order']	 = 'now()';
+
+				$sql_insert = $base->db->getInsertSQL($rsuse,$rc_reuse);
 					
 				$ok  = $base->dbquery($sql_insert);
 
 				if (!$ok) {
 					$base->db->rollBackTrans();
 					die('gagal insert transaksi detail!.');
+				}
+
+				
+				if($ok){
+					$jml_reuse = $base->dbQuery("SELECT COUNT(kode_trans) as jumlah_reuse
+							FROM transaksi_d
+							WHERE kode_reuse = '".$kode_reuse[$k]."'");
+
+					$limit_reuse = $base->dbQuery("SELECT limit_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");	
+
+					if($jml_reuse == $limit_reuse){
+						$status = '4';
+					}else{
+						$status = '3';
+					}
+
+					$ok = $base->dbQuery("UPDATE reuse_brg SET status = '$status' WHERE kode_reuse = '".$kode_reuse[$k]."'");
 				}
 			}
 
@@ -2400,8 +2548,9 @@ class penggunaan_obat extends Modules
 		if($ok){
 			$base->db->commitTrans();
 
-			if ($page == 'newframe')
-                    die('<script language="javascript">window.close();window.opener.refreshAfterAdd();</script>');
+			if ($page == 'newframe'){
+				die('<script language="javascript">window.close();window.opener.refreshAfterAdd();</script>');
+			}
 		}
 
 		$this->tpl = $tpl;
