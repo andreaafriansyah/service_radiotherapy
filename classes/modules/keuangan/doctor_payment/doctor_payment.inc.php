@@ -875,7 +875,7 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, xa.bpid
+							SELECT SUM(credit - debet) as ar, xa.bpid
 						        FROM gl_ar_ap_jo xa
 						        join gl_transdetail xb ON xa.gajid = xb.reff_id
 						        join gl_trans xc ON xb.gltid = xc.gltid  AND xc.gttid = 21 AND xc.is_posted IS TRUE
@@ -915,7 +915,7 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, xa.bpid
+							SELECT SUM(credit - debet) as ar, xa.bpid
                                                         FROM gl_ar_ap_jo xa
                                                         join gl_transdetail xb ON xa.gajid = xb.reff_id
                                                         join gl_trans xc ON xb.gltid = xc.gltid  AND xc.gttid = 21 AND xc.is_posted IS TRUE

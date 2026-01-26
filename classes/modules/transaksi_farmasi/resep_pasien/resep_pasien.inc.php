@@ -35,7 +35,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_transaksi_apotek($base)/*{{{*/
   {
-//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_add.html');
     $tpl1 =& $tpl->defineDynamicBlock('row');
@@ -5282,6 +5282,7 @@ class resep_pasien extends transaksi_farmasi
       //sfii
 // salah name     $id_no_mr_otc = $this->get_var('id_no_mr_otc');
 			 $id_no_mr_otc = $this->get_var('no_mr_otc');
+      $id_no_mr_otc = preg_replace('/[^0-9]/', '', $id_no_mr_otc);
       $id_edit_penjamin = $this->get_var('id_edit_penjamin') ? $this->get_var('id_edit_penjamin') : 'NULL';
       $no_antrian_pendaftaran = $this->get_var('no_antrian_pendaftaran', '', 'txt');
 

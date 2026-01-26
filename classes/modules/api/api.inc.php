@@ -613,8 +613,8 @@ class api extends Modules
 			$return_type = $this->get_var('return_type', 'json');
 		}
 		// dibuat false karena ada condisi khusus
-		$check_auth = false;
-		// $check_auth = $this->check_authorization($base, $return_type);
+		//$check_auth = false;
+		 $check_auth = $this->check_authorization($base, $return_type);
 		if($check_auth == false) {	
 			$norm           = str_replace('-', '', $this->get_var('no_rm'));
 			$birth_date     = $this->get_var('birth_date');
@@ -779,8 +779,8 @@ class api extends Modules
 	      $return_type = $this->get_var('return_type', 'json');
 	   }
 
-		// $check_auth = $this->check_authorization($base, $return_type);
-		$check_auth = false;
+		$check_auth = $this->check_authorization($base, $return_type);
+		//$check_auth = false;
 	   if($check_auth == false) {
 	     $no_reg = $this->get_var('no_reg');
 	     $jenis  = strtolower($this->get_var('jenis'));
@@ -7013,8 +7013,9 @@ WHERE is_doctor is TRUE {$w_id}";
 	{
 		//$base->db->debug = true;
 		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
-		$check_auth = false;
+		//$check_auth = false;
 		if ($check_auth == false) {
 
 			// Ambil parameter umum
@@ -7038,6 +7039,7 @@ WHERE is_doctor is TRUE {$w_id}";
 			$birth_place_raw   = $this->get_var('tempat_lahir', '', 'txt');
 			$sex_raw           = $this->get_var('jenis_kelamin', '', 'txt');
 			$telp_raw          = $this->get_var('no_hp', '', 'txt');
+			$email         = $this->get_var('email', '', 'txt');
 
 			$unit = 'Chatbot';
 
@@ -7069,7 +7071,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 				$nama        = $data_person->fields['name_real'];
 				$alamat      = $data_person->fields['addr_str1'];
-				$telp        = $data_person->fields['mobile_nr'];
+				$telp        = ($telp_raw != '') ? $telp_raw : $data_person->fields['mobile_nr'];
 				$birth_place = $data_person->fields['birth_place'];
 				$date_birth  = $data_person->fields['date_birth'];
 				$sex         = $data_person->fields['sex'];
@@ -7138,6 +7140,9 @@ WHERE is_doctor is TRUE {$w_id}";
 			$data['urutan']   = $urutan;
 			$data['no_urut']  = $urutan;
 			$data['tgl_janji']= $tgl_janji;
+			$data['mobile_nr']= $telp;
+			$data['email']	  = $email;
+			$data['nat_id_nr']= $nik;
 
 			// Insert data
 			$sql = "SELECT * FROM perjanjian WHERE 1=2";
@@ -7195,85 +7200,90 @@ WHERE is_doctor is TRUE {$w_id}";
 
 	function sub_get_qr_booking($base)
 	{
-		$kode = $this->get_var('kode_booking');
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
 
-		if (empty($kode)) {
-			header('Content-Type: application/json');
-			die(json_encode(['response' => 'failed', 'message' => 'kode booking kosong']));
-		}
+		if($check_auth == false) {	
+			$kode = $this->get_var('kode_booking');
 
-		// Validasi kode booking
-		$cek = $base->dbGetOne(
-			"SELECT COUNT(*) FROM perjanjian WHERE kode_booking = '$kode'"
-		);
+			if (empty($kode)) {
+				header('Content-Type: application/json');
+				die(json_encode(['response' => 'failed', 'message' => 'kode booking kosong']));
+			}
 
-		if ($cek == 0) {
-			header('Content-Type: application/json');
-			die(json_encode(['response' => 'failed', 'message' => 'kode booking tidak ditemukan']));
-		}
+			// Validasi kode booking
+			$cek = $base->dbGetOne(
+				"SELECT COUNT(*) FROM perjanjian WHERE kode_booking = '$kode'"
+			);
 
-		// ===========================================
-		// 1. GENERATE QR CODE MENJADI FILE PNG
-		// ===========================================
-		require_once("classes/phpqrcode/phpqrcode.inc.php");
+			if ($cek == 0) {
+				header('Content-Type: application/json');
+				die(json_encode(['response' => 'failed', 'message' => 'kode booking tidak ditemukan']));
+			}
 
-		$tempDir = $base->kcfg['basedir'] . "tmp/phpqrcode/";
-		if (!is_dir($tempDir)) mkdir($tempDir, 0777, true);
+			// ===========================================
+			// 1. GENERATE QR CODE MENJADI FILE PNG
+			// ===========================================
+			require_once("classes/phpqrcode/phpqrcode.inc.php");
 
-		$qrFile = $tempDir . "qr_" . md5($kode) . ".png";
+			$tempDir = $base->kcfg['basedir'] . "tmp/phpqrcode/";
+			if (!is_dir($tempDir)) mkdir($tempDir, 0777, true);
 
-		// generate langsung ke file
-		QRcode::png($kode, $qrFile, 'L', 4, 2);
+			$qrFile = $tempDir . "qr_" . md5($kode) . ".png";
 
-		// pastikan file ada
-		if (!file_exists($qrFile)) {
+			// generate langsung ke file
+			QRcode::png($kode, $qrFile, 'L', 4, 2);
+
+			// pastikan file ada
+			if (!file_exists($qrFile)) {
+				header('Content-Type: application/json');
+				die(json_encode([
+					'response' => 'failed',
+					'message' => 'gagal membuat QR code'
+				]));
+			}
+
+			// ===========================================
+			// 2. UPLOAD QR CODE KE SERVICE PUBLIK
+			// ===========================================
+			$curl = curl_init();
+
+			curl_setopt_array($curl, array(
+				CURLOPT_USERPWD => "terakorp:srvAn4nya@1KarIagnu5778",
+				CURLOPT_URL => 'https://websrvp.teramedik.com/post_whatsapp',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_POSTFIELDS => array(
+					'file' => new CURLFILE($qrFile),
+					'rsid' => 'sentramedika'
+				),
+			));
+
+			$upload_resp = curl_exec($curl);
+			curl_close($curl);
+
+			$upload = json_decode($upload_resp, true);
+
+			if (!isset($upload['url'])) {
+				header('Content-Type: application/json');
+				die(json_encode([
+					'response' => 'failed',
+					'message' => 'upload ke public storage gagal'
+				]));
+			}
+
+			// URL publik
+			$qr_public_url = $upload['url'];
+
+			// ===========================================
+			// 3. RETURN JSON KE CLIENT
+			// ===========================================
 			header('Content-Type: application/json');
 			die(json_encode([
-				'response' => 'failed',
-				'message' => 'gagal membuat QR code'
+				'response' => 'success',
+				'kode_booking' => $kode,
+				'qr_url' => $qr_public_url
 			]));
 		}
-
-		// ===========================================
-		// 2. UPLOAD QR CODE KE SERVICE PUBLIK
-		// ===========================================
-		$curl = curl_init();
-
-		curl_setopt_array($curl, array(
-			CURLOPT_USERPWD => "terakorp:srvAn4nya@1KarIagnu5778",
-			CURLOPT_URL => 'https://websrvp.teramedik.com/post_whatsapp',
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_POSTFIELDS => array(
-				'file' => new CURLFILE($qrFile),
-				'rsid' => 'sentramedika'
-			),
-		));
-
-		$upload_resp = curl_exec($curl);
-		curl_close($curl);
-
-		$upload = json_decode($upload_resp, true);
-
-		if (!isset($upload['url'])) {
-			header('Content-Type: application/json');
-			die(json_encode([
-				'response' => 'failed',
-				'message' => 'upload ke public storage gagal'
-			]));
-		}
-
-		// URL publik
-		$qr_public_url = $upload['url'];
-
-		// ===========================================
-		// 3. RETURN JSON KE CLIENT
-		// ===========================================
-		header('Content-Type: application/json');
-		die(json_encode([
-			'response' => 'success',
-			'kode_booking' => $kode,
-			'qr_url' => $qr_public_url
-		]));
 	}
 
 	//http://192.168.115.6/devel/index.php?mod=api&cmd=getProfileKonsol&doc_id=22&did=22&dsid=6379&date=2025-11-28
@@ -7282,60 +7292,73 @@ WHERE is_doctor is TRUE {$w_id}";
 		from, nik, nama, tgl_lahir, pid_primary, pid_site
 	*/
 	function sub_getProfileKonsol($base) {
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
-		LoadClass('modules.konsolidasi');
-        $console = new konsolidasi($base);
+		if($check_auth == false) {
 
-		$dataPatient = $console->sub_searchDataPatient($base);
+			LoadClass('modules.konsolidasi');
+			$console = new konsolidasi($base);
 
-		return json_decode($dataPatient, true);
+			$dataPatient = $console->sub_searchDataPatient($base);
+
+			return json_decode($dataPatient, true);
+		}
 	}
 
 	function sub_getDepartment($base) /*{{{*/
 	{
 		//$base->db->debug = true;
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
-		$sql = "SELECT 
+		if($check_auth == false) {
+			$sql = "SELECT 
 				d.did AS department_id,
 				d.name_formal AS department
-			FROM department d
-			WHERE d.dept_type = '0' AND d.is_del IS FALSE AND admit_outpatient = 't' AND is_mobile ='t'
-			ORDER BY d.name_formal";
+				FROM department d
+				WHERE d.dept_type = '0' AND d.is_del IS FALSE AND admit_outpatient = 't' AND is_mobile ='t'
+				ORDER BY d.name_formal";
 
-		$rs = $base->dbQuery($sql);
+			$rs = $base->dbQuery($sql);
 
-		$data = [];
-		while (!$rs->EOF) {
-			$data[] = [
-				'department_id' => intval($rs->fields['department_id']),
-				'department'    => $rs->fields['department']
-			];
-			$rs->MoveNext();
+			$data = [];
+			while (!$rs->EOF) {
+				$data[] = [
+					'department_id' => intval($rs->fields['department_id']),
+					'department'    => $rs->fields['department']
+				];
+				$rs->MoveNext();
+			}
+
+			header('Content-Type: application/json');
+			echo json_encode([
+				'success' => true,
+				'total'   => count($data),
+				'data'    => $data
+			]);
+			exit;
 		}
-
-		header('Content-Type: application/json');
-		echo json_encode([
-			'success' => true,
-			'total'   => count($data),
-			'data'    => $data
-		]);
-		exit;
 	} /*}}}*/
 
 
 	function sub_getDoctorByDepartment($base) /*{{{*/
 	{
 		//$base->db->debug = true;
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
-		// Optional filter by department (jika dikirim)
-		$did = $this->get_var('id_departemen','','txt');
+		if($check_auth == false) {
 
-		$filter = "";
-		if ($did != '') {
-			$filter = " AND c.did = {$did} ";
-		}
+			// Optional filter by department (jika dikirim)
+			$did = $this->get_var('id_departemen','','txt');
 
-		$sql = "SELECT 
+			$filter = "";
+			if ($did != '') {
+				$filter = " AND c.did = {$did} ";
+			}
+
+			$sql = "SELECT 
 				a.is_doctor,
 				a.name_real,
 				a.pid AS doctor_id,
@@ -7343,36 +7366,37 @@ WHERE is_doctor is TRUE {$w_id}";
 				b.empid,
 				c.did AS department_id,
 				d.name_formal AS department
-			FROM person a
-			INNER JOIN emp b ON a.pid = b.pid
-			INNER JOIN doctor_dept c ON b.empid = c.empid
-			LEFT JOIN department d ON c.did = d.did
-			WHERE b.is_discharged = 'f'
-			AND a.is_doctor = 't'
+				FROM person a
+				INNER JOIN emp b ON a.pid = b.pid
+				INNER JOIN doctor_dept c ON b.empid = c.empid
+				LEFT JOIN department d ON c.did = d.did
+				WHERE b.is_discharged = 'f'
+				AND a.is_doctor = 't'
 			{$filter}
 			ORDER BY a.name_real
-		";
+";
 
-		$rs = $base->dbQuery($sql);
+			$rs = $base->dbQuery($sql);
 
-		$data = [];
-		while (!$rs->EOF) {
-			$data[] = [
-				'doctor_id'     => intval($rs->fields['doctor_id']),
-				'name'          => $rs->fields['name_real'],
-				'department_id' => intval($rs->fields['department_id']),
-				'department'    => $rs->fields['department']
-			];
-			$rs->MoveNext();
+			$data = [];
+			while (!$rs->EOF) {
+				$data[] = [
+					'doctor_id'     => intval($rs->fields['doctor_id']),
+					'name'          => $rs->fields['name_real'],
+					'department_id' => intval($rs->fields['department_id']),
+					'department'    => $rs->fields['department']
+				];
+				$rs->MoveNext();
+			}
+
+			header('Content-Type: application/json');
+			echo json_encode([
+				'success' => true,
+				'total'   => count($data),
+				'data'    => $data
+			]);
+			exit;
 		}
-
-		header('Content-Type: application/json');
-		echo json_encode([
-			'success' => true,
-			'total'   => count($data),
-			'data'    => $data
-		]);
-		exit;
 	} /*}}}*/
 
 	function sub_getScheduleByDoctor($base)
@@ -7380,68 +7404,70 @@ WHERE is_doctor is TRUE {$w_id}";
 		//$base->db->debug = true;
 
 		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
 
-		// Parameter input (opsional)
-		$doctor_id   = $this->get_var('id_dokter');  // c.pid
-		$departemen_id = $this->get_var('id_departemen'); // a.did
-		$start_date = $this->get_var('start_date', date('Y-m-d'));
-		$end_date   = $this->get_var('end_date', date('Y-m-d', strtotime('+14 days')));
+		if($check_auth == false) {
+			// Parameter input (opsional)
+			$doctor_id   = $this->get_var('id_dokter');  // c.pid
+			$departemen_id = $this->get_var('id_departemen'); // a.did
+			$start_date = $this->get_var('start_date', date('Y-m-d'));
+			$end_date   = $this->get_var('end_date', date('Y-m-d', strtotime('+14 days')));
 
-		$where = "WHERE 1=1 AND a.is_vip IS TRUE";
+			$where = "WHERE 1=1 AND a.is_vip IS TRUE";
 
-		$where .= " AND NOT EXISTS (
-                                SELECT 1
-                                FROM doctor_unschedule du
-                                WHERE du.pid = a.pid
-                                AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
-                                AND du.dsid_change IS NOT NULL
-                                AND (
-                                        a.start_hour BETWEEN DATE_PART('hour', du.mulai)::int
-                                        AND DATE_PART('hour', du.akhir)::int
-                                    )
-                        )";
+			$where .= " AND NOT EXISTS (
+				SELECT 1
+				FROM doctor_unschedule du
+				WHERE du.pid = a.pid
+				AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
+				AND du.dsid_change IS NOT NULL
+				AND (
+					a.start_hour BETWEEN DATE_PART('hour', du.mulai)::int
+					AND DATE_PART('hour', du.akhir)::int
+				    )
+			)";
 
-		$where .= "
-                        AND NOT EXISTS (
-                                SELECT 1
-                                FROM perjanjian_tanggal_merah tm
-                                WHERE tm.tanggal = g.tgl
-                        )";
+			$where .= "
+			AND NOT EXISTS (
+				SELECT 1
+				FROM perjanjian_tanggal_merah tm
+				WHERE tm.tanggal = g.tgl
+			)";
 
-		$addJoin = "";
-		$addSelect = "";
+			$addJoin = "";
+			$addSelect = "";
 
-		if (!empty($doctor_id)) {
-			$where .= " AND c.pid = {$doctor_id} ";
-		}
+			if (!empty($doctor_id)) {
+				$where .= " AND c.pid = {$doctor_id} ";
+			}
 
-		if (!empty($departemen_id)) {
-			$where .= " AND a.did = {$departemen_id} ";
-		}
+			if (!empty($departemen_id)) {
+				$where .= " AND a.did = {$departemen_id} ";
+			}
 
-		// Jika tanggal tidak kosong, Untuk kebutuhan cek jadwal 2 Minggu kedepan
-		if (!empty($start_date) ) {
-			$addSelect = ",TO_CHAR(g.tgl, 'DD Mon YYYY') AS tgl, g.tgl as tgl_raw
-						  , CASE WHEN g.weekday = 1 THEN 'Senin'
-							WHEN g.weekday = 2 THEN 'Selasa'
-							WHEN g.weekday = 3 THEN 'Rabu'
-							WHEN g.weekday = 4 THEN 'Kamis'
-							WHEN g.weekday = 5 THEN 'Jumat'
-							WHEN g.weekday = 6 THEN 'Sabtu'
-							WHEN g.weekday = 7 THEN 'Minggu'
-						END AS nama_hari";
-			$addJoin = "INNER JOIN (
-				SELECT 
+			// Jika tanggal tidak kosong, Untuk kebutuhan cek jadwal 2 Minggu kedepan
+			if (!empty($start_date) ) {
+				$addSelect = ",TO_CHAR(g.tgl, 'DD Mon YYYY') AS tgl, g.tgl as tgl_raw
+					, CASE WHEN g.weekday = 1 THEN 'Senin'
+					WHEN g.weekday = 2 THEN 'Selasa'
+					WHEN g.weekday = 3 THEN 'Rabu'
+					WHEN g.weekday = 4 THEN 'Kamis'
+					WHEN g.weekday = 5 THEN 'Jumat'
+					WHEN g.weekday = 6 THEN 'Sabtu'
+					WHEN g.weekday = 7 THEN 'Minggu'
+					END AS nama_hari";
+				$addJoin = "INNER JOIN (
+					SELECT 
 					d::date AS tgl,
 					CASE 
-						WHEN EXTRACT(DOW FROM d)::int = 0 THEN 7
-						ELSE EXTRACT(DOW FROM d)::int
+					WHEN EXTRACT(DOW FROM d)::int = 0 THEN 7
+					ELSE EXTRACT(DOW FROM d)::int
 					END AS weekday
-				FROM generate_series('{$start_date}'::date, '{$end_date}'::date, INTERVAL '1 day') d
+					FROM generate_series('{$start_date}'::date, '{$end_date}'::date, INTERVAL '1 day') d
 			) g ON g.weekday = a.weekday";
-		}
+			}
 
-		$sql = "SELECT a.dsid as id_jadwal,
+			$sql = "SELECT a.dsid as id_jadwal,
 				a.did AS id_departemen,
 				b.name_formal AS departemen,
 				c.pid AS doctor_id,
@@ -7452,57 +7478,58 @@ WHERE is_doctor is TRUE {$w_id}";
 				|| ' - ' ||
 				LPAD(a.end_hour::VARCHAR,2,'0') || ':' || LPAD(a.end_minute::VARCHAR,2,'0')) AS jadwal
 				$addSelect
-			FROM doctor_schedule a
-			INNER JOIN department b ON b.did = a.did
-			INNER JOIN person c ON c.pid = a.pid AND c.is_del IS NOT TRUE
-			$addJoin
+				FROM doctor_schedule a
+				INNER JOIN department b ON b.did = a.did
+				INNER JOIN person c ON c.pid = a.pid AND c.is_del IS NOT TRUE
+				$addJoin
 			{$where}
 			ORDER BY g.tgl, a.start_hour, a.start_minute";
 
-		$rs = $base->dbQuery($sql);
+			$rs = $base->dbQuery($sql);
 
-		$data = [];
+			$data = [];
 
-		$tanggal_raw = $rs->fields['tgl_raw'];
-                $id_random = $rs->fields['id_jadwal'] . '_' . $tanggal_raw . '_' . $rs->fields['id_departemen'];
+			$tanggal_raw = $rs->fields['tgl_raw'];
+			$id_random = $rs->fields['id_jadwal'] . '_' . $tanggal_raw . '_' . $rs->fields['id_departemen'];
 
-		while (!$rs->EOF) {
-			$data[] = [
-				"id"           =>  $rs->fields['id_jadwal'] . '_' .  $rs->fields['tgl_raw'] . '_' . $rs->fields['id_departemen'],
-				"tanggal"       => $rs->fields['nama_hari'] . ', ' . $rs->fields['tgl'],
-				"weekday"       => $rs->fields['weekday'],
-				"id_jadwal"     => $rs->fields['id_jadwal'],
-				"id_departemen" => $rs->fields['id_departemen'],
-				"departemen"    => $rs->fields['departemen'],
-				"jadwal"        => $rs->fields['jadwal'],
-				"doctor_id"     => $rs->fields['doctor_id'],
-				"doctor_name"   => $rs->fields['doc_name'],
-				"is_vip"        => $rs->fields['is_vip'],
-			];
-			$rs->MoveNext();
-		}
+			while (!$rs->EOF) {
+				$data[] = [
+					"id"           =>  $rs->fields['id_jadwal'] . '_' .  $rs->fields['tgl_raw'] . '_' . $rs->fields['id_departemen'],
+					"tanggal"       => $rs->fields['nama_hari'] . ', ' . $rs->fields['tgl'],
+					"weekday"       => $rs->fields['weekday'],
+					"id_jadwal"     => $rs->fields['id_jadwal'],
+					"id_departemen" => $rs->fields['id_departemen'],
+					"departemen"    => $rs->fields['departemen'],
+					"jadwal"        => $rs->fields['jadwal'],
+					"doctor_id"     => $rs->fields['doctor_id'],
+					"doctor_name"   => $rs->fields['doc_name'],
+					"is_vip"        => $rs->fields['is_vip'],
+				];
+				$rs->MoveNext();
+			}
 
-		// Jika tidak ada data
-		if (empty($data)) {
-			$response = [
-				"response" => "failed",
-				"message"  => "Data jadwal tidak ditemukan"
-			];
-		} else {
-			$response = [
-				"response" => "success",
-				"message"  => "Data jadwal ditemukan",
-				"data"     => $data
-			];
-		}
+			// Jika tidak ada data
+			if (empty($data)) {
+				$response = [
+					"response" => "failed",
+					"message"  => "Data jadwal tidak ditemukan"
+				];
+			} else {
+				$response = [
+					"response" => "success",
+					"message"  => "Data jadwal ditemukan",
+					"data"     => $data
+				];
+			}
 
-		// Output format XML / JSON
-		if ($return_type == 'xml') {
-			header("Content-Type: text/xml");
-			die($this->set_data_xml_array($response));
-		} else {
-			header("Content-Type: application/json");
-			die(json_encode($response));
+			// Output format XML / JSON
+			if ($return_type == 'xml') {
+				header("Content-Type: text/xml");
+				die($this->set_data_xml_array($response));
+			} else {
+				header("Content-Type: application/json");
+				die(json_encode($response));
+			}
 		}
 	} /*}}}*/
 
@@ -7511,165 +7538,166 @@ WHERE is_doctor is TRUE {$w_id}";
 	function sub_apiKuotaPerjanjian($base) /*{{{*/
 	{
 		//$base->db->debug=true;
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
 
-		// 1. Ambil parameter
-		$doc_id = @intval($this->get_var('id_dokter')); // pid dokter
-		$did = @intval($this->get_var('id_departemen'));    // department id
-		$dsid = @intval($this->get_var('id_jadwal'));   // doctor_schedule id
-		$date = $this->get_var('tanggal');            // format: YYYY-MM-DD
+		if($check_auth == false) {
 
-		if ($date == '') {
-			$date = date('Y-m-d');
-		}
+			// 1. Ambil parameter
+			$doc_id = @intval($this->get_var('id_dokter')); // pid dokter
+			$did = @intval($this->get_var('id_departemen'));    // department id
+			$dsid = @intval($this->get_var('id_jadwal'));   // doctor_schedule id
+			$date = $this->get_var('tanggal');            // format: YYYY-MM-DD
 
-		list($year, $month, $day) = explode('-', $date);
-		$tstamp = mktime(0, 0, 0, $month, $day, $year);
-		$numday = date('w', $tstamp); // 0=Sunday, dst
-
-		// 2. Ambil data jadwal dokternya
-		$sql = "SELECT a.name_real, b.*
-            FROM person a, doctor_schedule b
-            WHERE a.pid = b.pid
-              AND b.pid = {$doc_id}
-              AND b.did = {$did}
-              AND b.weekday = {$numday}
-              AND b.dsid = {$dsid}";
-		$rs = $base->dbQuery($sql);
-
-		if ($rs->EOF) {
-			header('Content-Type: application/json');
-			echo json_encode([
-				'success' => false,
-				'message' => 'Jadwal tidak ditemukan'
-			]);
-			exit;
-		}
-
-		// 3. Hitung kuota per hari (bukan per slot)
-		$sqm = "
-        SELECT 
-          COUNT(p.peid) AS total_appointment,
-          b.maks_pasien_perjanjian
-        FROM doctor_schedule b
-        LEFT JOIN regpatient a ON a.dsid = b.dsid AND a.doctor_id = b.pid AND DATE(a.reg_date) = '{$date}'
-		LEFT JOIN perjanjian p ON p.dsid = b.dsid AND p.doctor_id = b.pid AND DATE(p.tgl_janji) = '{$date}'
-        WHERE b.dsid = {$dsid} 
-          AND b.pid  = {$doc_id}
-        GROUP BY b.maks_pasien_perjanjian
-    ";
-		$r_quota = $base->dbQuery($sqm);
-		$total_appointment = 0;
-		$maks_pasien_perjanjian = 0;
-		if (!$r_quota->EOF) {
-			$total_appointment = intval($r_quota->fields['total_appointment']);
-			$maks_pasien_perjanjian = intval($r_quota->fields['maks_pasien_perjanjian']);
-		}
-		$sisa_kuota = max($maks_pasien_perjanjian - $total_appointment, 0);
-
-		// 4. Generate slot-slot waktu seperti di function lama
-		$per_duration = $rs->fields['spare_time'];
-		$shour = $rs->fields['start_hour'];
-		$ehour = $rs->fields['end_hour'];
-		$sminu = $rs->fields['start_minute'];
-		$eminu = $rs->fields['end_minute'];
-
-		if ($per_duration == '' || $per_duration < 1) {
-			$per_duration = 10;
-		}
-
-		$start_time = mktime($shour, $sminu, 0, $month, $day, $year);
-		$finish_time = mktime($ehour, $eminu, 0, $month, $day, $year);
-		$end_day = mktime(23, 50, 0, $month, $day, $year);
-
-		$minute = $sminu;
-		$add_minute = 0;
-		$next_time = 0;
-		$no = 1;
-
-		$maks_pasien_perjanjian = 8; // contoh: 8
-		$walkin_quota = 2;                                                            // contoh: 2
-		$total_quota = $maks_pasien_perjanjian + $walkin_quota;
-
-		$slots = [];
-		$no = 1;
-
-		while ($next_time < $finish_time) {
-			$next_time = mktime($shour, $minute + $add_minute, 0, $month, $day, $year);
-			$until_time = mktime($shour, $minute + $add_minute + $per_duration, 0 - 1, $month, $day, $year);
-
-			$jamToPrint = date('H:i', $next_time);
-			$startToPrint = date('H:i', $start_time);
-			$finishToPrint = date('H:i', $finish_time);
-
-			$add_minute += $per_duration;
-
-			// fungsi lama untuk cek apakah slot ada pasien
-			loadclass('modules.person.patient.jadwal_dokter');
-			$ds = new jadwal_dokter($base);
-			$pasien = $ds->check_slot_time_boo(
-				$base,
-				$doc_id,
-				$did,
-				$next_time,
-				$until_time,
-				$rs->fields['dsid'],
-				$no
-			);
-
-			// HITUNG POSISI SLOT DALAM BATCH 10 SLOT
-			$posisi = (($no - 1) % ($maks_pasien_perjanjian + $walkin_quota)) + 1;
-
-			if ($posisi <= $maks_pasien_perjanjian) {
-				$jenis_slot = 'APPOINTMENT';
-				$selectable = true;
-			} elseif ($posisi <= ($maks_pasien_perjanjian + $walkin_quota)) {
-				$jenis_slot = 'WALK-IN';
-				$selectable = false;
-			} else {
-				$jenis_slot = 'WAITING-LIST';
-				$selectable = false;
+			if ($date == '') {
+				$date = date('Y-m-d');
 			}
 
+			list($year, $month, $day) = explode('-', $date);
+			$tstamp = mktime(0, 0, 0, $month, $day, $year);
+			$numday = date('w', $tstamp); // 0=Sunday, dst
 
-			// flag waiting list
-			$waiting_list = ($next_time > $finish_time) ? 't' : 'f';
+			// 2. Ambil data jadwal dokternya
+			$sql = "SELECT a.name_real, b.*
+				FROM person a, doctor_schedule b
+				WHERE a.pid = b.pid
+				AND b.pid = {$doc_id}
+				AND b.did = {$did}
+				AND b.weekday = {$numday}
+				AND b.dsid = {$dsid}";
+			$rs = $base->dbQuery($sql);
 
-			$slots[] = [
-				'no' => $no,
-				'jam' => $jamToPrint,
-				'status' => ($pasien['name'] != '' ? 'terisi' : 'kosong'),
-				'nama_pasien' => $pasien['name'],
-				'jenis' => $jenis_slot,   // APPOINTMENT / WALK-IN / WAITING-LIST
-				'selectable' => $selectable, 
-				'waiting_list' => $waiting_list
+			if ($rs->EOF) {
+				header('Content-Type: application/json');
+				echo json_encode([
+					'success' => false,
+					'message' => 'Jadwal tidak ditemukan'
+				]);
+				exit;
+			}
+
+			// 3. Hitung kuota per hari (bukan per slot)
+			$sqm = "SELECT COUNT(p.peid) AS total_appointment,b.maks_pasien_perjanjian
+				FROM doctor_schedule b
+				LEFT JOIN regpatient a ON a.dsid = b.dsid AND a.doctor_id = b.pid AND DATE(a.reg_date) = '{$date}'
+				LEFT JOIN perjanjian p ON p.dsid = b.dsid AND p.doctor_id = b.pid AND DATE(p.tgl_janji) = '{$date}'
+				WHERE b.dsid = {$dsid} 
+	  			AND b.pid  = {$doc_id}
+				GROUP BY b.maks_pasien_perjanjian";
+			$r_quota = $base->dbQuery($sqm);
+			$total_appointment = 0;
+			$maks_pasien_perjanjian = 0;
+			if (!$r_quota->EOF) {
+				$total_appointment = intval($r_quota->fields['total_appointment']);
+				$maks_pasien_perjanjian = intval($r_quota->fields['maks_pasien_perjanjian']);
+			}
+			$sisa_kuota = max($maks_pasien_perjanjian - $total_appointment, 0);
+
+			// 4. Generate slot-slot waktu seperti di function lama
+			$per_duration = $rs->fields['spare_time'];
+			$shour = $rs->fields['start_hour'];
+			$ehour = $rs->fields['end_hour'];
+			$sminu = $rs->fields['start_minute'];
+			$eminu = $rs->fields['end_minute'];
+
+			if ($per_duration == '' || $per_duration < 1) {
+				$per_duration = 10;
+			}
+
+			$start_time = mktime($shour, $sminu, 0, $month, $day, $year);
+			$finish_time = mktime($ehour, $eminu, 0, $month, $day, $year);
+			$end_day = mktime(23, 50, 0, $month, $day, $year);
+
+			$minute = $sminu;
+			$add_minute = 0;
+			$next_time = 0;
+			$no = 1;
+
+			$maks_pasien_perjanjian = 8; // contoh: 8
+			$walkin_quota = 2;                                                            // contoh: 2
+			$total_quota = $maks_pasien_perjanjian + $walkin_quota;
+
+			$slots = [];
+			$no = 1;
+
+			while ($next_time < $finish_time) {
+				$next_time = mktime($shour, $minute + $add_minute, 0, $month, $day, $year);
+				$until_time = mktime($shour, $minute + $add_minute + $per_duration, 0 - 1, $month, $day, $year);
+
+				$jamToPrint = date('H:i', $next_time);
+				$startToPrint = date('H:i', $start_time);
+				$finishToPrint = date('H:i', $finish_time);
+
+				$add_minute += $per_duration;
+
+				// fungsi lama untuk cek apakah slot ada pasien
+				loadclass('modules.person.patient.jadwal_dokter');
+				$ds = new jadwal_dokter($base);
+				$pasien = $ds->check_slot_time_boo(
+					$base,
+					$doc_id,
+					$did,
+					$next_time,
+					$until_time,
+					$rs->fields['dsid'],
+					$no
+				);
+
+				// HITUNG POSISI SLOT DALAM BATCH 10 SLOT
+				$posisi = (($no - 1) % ($maks_pasien_perjanjian + $walkin_quota)) + 1;
+
+				if ($posisi <= $maks_pasien_perjanjian) {
+					$jenis_slot = 'APPOINTMENT';
+					$selectable = true;
+				} elseif ($posisi <= ($maks_pasien_perjanjian + $walkin_quota)) {
+					$jenis_slot = 'WALK-IN';
+					$selectable = false;
+				} else {
+					$jenis_slot = 'WAITING-LIST';
+					$selectable = false;
+				}
+
+
+				// flag waiting list
+				$waiting_list = ($next_time > $finish_time) ? 't' : 'f';
+
+				$slots[] = [
+					'no' => $no,
+					'jam' => $jamToPrint,
+					'status' => ($pasien['name'] != '' ? 'terisi' : 'kosong'),
+					'nama_pasien' => $pasien['name'],
+					'jenis' => $jenis_slot,   // APPOINTMENT / WALK-IN / WAITING-LIST
+					'selectable' => $selectable, 
+					'waiting_list' => $waiting_list
+				];
+
+				$no++;
+			}
+
+			// FILTER: hanya tampil slot kosong & jenis APPOINTMENT
+			$slots = array_filter($slots, function($s) {
+				return $s['status'] === 'kosong' && $s['jenis'] === 'APPOINTMENT';
+			});
+
+			$slots = array_values($slots);
+
+			// 5. Kembalikan response JSON
+			$response = [
+				'success' => true,
+				'doctor_id' => $doc_id,
+				'did' => $did,
+				'dsid' => $dsid,
+				'tanggal' => $date,
+				'maks_pasien_perjanjian' => $maks_pasien_perjanjian,
+				'total_appointment' => $total_appointment,
+				'sisa_kuota' => $sisa_kuota,
+				'slots' => $slots
 			];
 
-			$no++;
+			header('Content-Type: application/json');
+			echo json_encode($response);
+			exit;
 		}
-
-		// FILTER: hanya tampil slot kosong & jenis APPOINTMENT
-		$slots = array_filter($slots, function($s) {
-			return $s['status'] === 'kosong' && $s['jenis'] === 'APPOINTMENT';
-		});
-
-		$slots = array_values($slots);
-
-		// 5. Kembalikan response JSON
-		$response = [
-			'success' => true,
-			'doctor_id' => $doc_id,
-			'did' => $did,
-			'dsid' => $dsid,
-			'tanggal' => $date,
-			'maks_pasien_perjanjian' => $maks_pasien_perjanjian,
-			'total_appointment' => $total_appointment,
-			'sisa_kuota' => $sisa_kuota,
-			'slots' => $slots
-		];
-
-		header('Content-Type: application/json');
-		echo json_encode($response);
-		exit;
 	} /*}}}*/
 
 	function cleanRow($row) {
@@ -7687,17 +7715,21 @@ WHERE is_doctor is TRUE {$w_id}";
 		//$base->db->debug = true;
 
 		$return_type = $this->get_var('return_type', 'json');
-		$action      = $this->get_var('action', '', 'txt'); // list_appoinment | cancel_appoinment | conf_appoinment
+		$check_auth = $this->check_authorization($base, $return_type);
 
-		if (empty($action)) {
-			die(json_encode(['response' => 'failed', 'message' => 'Parameter action wajib diisi']));
-		}
+		if($check_auth == false) {
 
-		switch ($action) {
+			$action      = $this->get_var('action', '', 'txt'); // list_appoinment | cancel_appoinment | conf_appoinment
 
-			// ======================================================
-			// 1. LIST APPOINTMENT
-			// ======================================================
+			if (empty($action)) {
+				die(json_encode(['response' => 'failed', 'message' => 'Parameter action wajib diisi']));
+			}
+
+			switch ($action) {
+
+				// ======================================================
+				// 1. LIST APPOINTMENT
+				// ======================================================
 			case 'list_appoinment':
 
 				$dsid        = $this->get_var('id_jadwal', '', 'txt');
@@ -7753,9 +7785,9 @@ WHERE is_doctor is TRUE {$w_id}";
 				break;
 
 
-			// ======================================================
-			// 2. CANCEL APPOINTMENT
-			// ======================================================
+				// ======================================================
+				// 2. CANCEL APPOINTMENT
+				// ======================================================
 			case 'cancel_appoinment':
 
 				$kode_booking = $this->get_var('kode_booking', '', 'txt');
@@ -7803,9 +7835,9 @@ WHERE is_doctor is TRUE {$w_id}";
 				break;
 
 
-			// ======================================================
-			// 3. KONFIRMASI KEHADIRAN
-			// ======================================================
+				// ======================================================
+				// 3. KONFIRMASI KEHADIRAN
+				// ======================================================
 			case 'conf_appoinment':
 
 				$kode_booking = $this->get_var('kode_booking', '', 'txt');
@@ -7840,22 +7872,23 @@ WHERE is_doctor is TRUE {$w_id}";
 				break;
 
 
-			// ======================================================
-			// Action tidak dikenal
-			// ======================================================
+				// ======================================================
+				// Action tidak dikenal
+				// ======================================================
 			default:
 				$response = ['response' => 'failed', 'message' => 'Action tidak dikenali'];
-		}
+			}
 
-		// ================================
-		// OUTPUT RESPONSE
-		// ================================
-		if ($return_type == 'xml') {
-			header('Content-Type: text/xml');
-			die($this->set_data_xml_array($response));
-		} else {
-			header('Content-Type: application/json');
-			die(json_encode($response));
+			// ================================
+			// OUTPUT RESPONSE
+			// ================================
+			if ($return_type == 'xml') {
+				header('Content-Type: text/xml');
+				die($this->set_data_xml_array($response));
+			} else {
+				header('Content-Type: application/json');
+				die(json_encode($response));
+			}
 		}
 	}
 	
@@ -7865,16 +7898,20 @@ WHERE is_doctor is TRUE {$w_id}";
 		//$base->db->debug=true;
 		$return_type = $this->get_var('return_type', 'json');
 
-		// tanggal otomatis
-		$start_date = date('Y-m-d');
-		$end_date   = date('Y-m-d', strtotime('+2 months'));
+		$check_auth = $this->check_authorization($base, $return_type);
 
-		$doctor_id     = $this->get_var('id_dokter');
-		$departemen_id = $this->get_var('id_departemen');
+		if($check_auth == false) {
 
-		$where = "WHERE a.is_vip IS TRUE";
+			// tanggal otomatis
+			$start_date = date('Y-m-d');
+			$end_date   = date('Y-m-d', strtotime('+2 months'));
 
-		$where .= "
+			$doctor_id     = $this->get_var('id_dokter');
+			$departemen_id = $this->get_var('id_departemen');
+
+			$where = "WHERE a.is_vip IS TRUE";
+
+			$where .= "
 			AND (
 				EXISTS (
 					SELECT 1 FROM doctor_unschedule du
@@ -7889,15 +7926,15 @@ WHERE is_doctor is TRUE {$w_id}";
 			)
 		";
 
-		if (!empty($doctor_id)) {
-			$where .= " AND c.pid = {$doctor_id} ";
-		}
+			if (!empty($doctor_id)) {
+				$where .= " AND c.pid = {$doctor_id} ";
+			}
 
-		if (!empty($departemen_id)) {
-			$where .= " AND a.did = {$departemen_id} ";
-		}
+			if (!empty($departemen_id)) {
+				$where .= " AND a.did = {$departemen_id} ";
+			}
 
-		$addJoin = "
+			$addJoin = "
 			INNER JOIN (
 				SELECT
 					d::date AS tgl,
@@ -7913,7 +7950,7 @@ WHERE is_doctor is TRUE {$w_id}";
 			) g ON g.weekday = a.weekday
 		";
 
-		$sql = "
+			$sql = "
 			SELECT
 				a.dsid,
 				a.did,
@@ -7923,7 +7960,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				g.tgl,
 				a.weekday,
 				CASE  WHEN g.weekday = 0 THEN 'Minggu'
-						  	WHEN g.weekday = 1 THEN 'Senin'
+							WHEN g.weekday = 1 THEN 'Senin'
 							WHEN g.weekday = 2 THEN 'Selasa'
 							WHEN g.weekday = 3 THEN 'Rabu'
 							WHEN g.weekday = 4 THEN 'Kamis'
@@ -7949,33 +7986,34 @@ WHERE is_doctor is TRUE {$w_id}";
 			ORDER BY g.tgl, c.name_real
 		";
 
-		$rs = $base->dbQuery($sql);
-		$data = [];
+			$rs = $base->dbQuery($sql);
+			$data = [];
 
-		while (!$rs->EOF) {
-			$data[] = [
-				"tanggal"       => $rs->fields['tgl'],
-				"dsid"     	=> $rs->fields['dsid'],
-				"did" 		=> $rs->fields['did'],
-				"weekday"       => $rs->fields['nama_hari'],
-				"departemen"    => $rs->fields['departemen'],
-				"doctor_name"   => $rs->fields['doctor_name'],
-				"alasan"        => $rs->fields['unavailable_reason'],
-			];
-			$rs->MoveNext();
+			while (!$rs->EOF) {
+				$data[] = [
+					"tanggal"       => $rs->fields['tgl'],
+					"dsid"     	=> $rs->fields['dsid'],
+					"did" 		=> $rs->fields['did'],
+					"weekday"       => $rs->fields['nama_hari'],
+					"departemen"    => $rs->fields['departemen'],
+					"doctor_name"   => $rs->fields['doctor_name'],
+					"alasan"        => $rs->fields['unavailable_reason'],
+				];
+				$rs->MoveNext();
+			}
+
+			header("Content-Type: application/json");
+			echo json_encode([
+				'status'  => empty($data) ? 'failed' : 'success',
+				'message' => empty($data) ? 'Data tidak ditemukan' : 'Data berhasil diambil',
+				'range'   => [
+					'start' => $start_date,
+					'end'   => $end_date
+				],
+				'data'    => $data
+			]);
+			exit;
 		}
-
-		header("Content-Type: application/json");
-		echo json_encode([
-			'status'  => empty($data) ? 'failed' : 'success',
-			'message' => empty($data) ? 'Data tidak ditemukan' : 'Data berhasil diambil',
-			'range'   => [
-				'start' => $start_date,
-				'end'   => $end_date
-			],
-			'data'    => $data
-		]);
-		exit;
 	}
 
 

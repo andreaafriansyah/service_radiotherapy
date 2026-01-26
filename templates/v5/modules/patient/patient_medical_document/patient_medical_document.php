@@ -2616,6 +2616,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_REQUEST_ESIGN' => $base->dbGetOne("SELECT 't' FROM esign_document WHERE source = 'form_builder' AND reff_id = {$adlid}"),
                 'DATA_SIGNER' => json_encode($data_signer),
                 'VUSER_ID' => $this->S['userdata']->pid,
+		'BASEURL' => $base->kcfg['url'],
     ));
 
             $tpl->echoParsedPage();
@@ -3453,7 +3454,14 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
 
     function _convertAskepToPDF ($base, $pid, $regpid, $adlid, $pdf_location) /*{{{*/
     {
-      $complete_url = $base->kcfg['url'].'index.php?mod=patient_notes_noauth&cmd=printAskepForm&pid='.$pid.'&regpid='.$regpid.'&adlid='.$adlid.'&ext=t&from=convert_pdf';
+
+      $alid = $base->dbGetOne("SELECT alid FROM askep_data_list WHERE adlid = $adlid");
+
+      if($alid == 652) {
+		$complete_url = $base->kcfg['url'].'index.php?mod=patient_notes_noauth&cmd=printAskepForm&pid='.$pid.'&regpid='.$regpid.'&adlid='.$adlid.'&ext=t&from=convert_pdf&landscape=yes';
+	} else {
+		$complete_url = $base->kcfg['url'].'index.php?mod=patient_notes_noauth&cmd=printAskepForm&pid='.$pid.'&regpid='.$regpid.'&adlid='.$adlid.'&ext=t&from=convert_pdf';
+	}
       // $complete_url = $base->kcfg['url'].'templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='.$pid.'&regpid='.$regpid.'&adlid='.$adlid.'&from=convert_pdf';
       /*
       $data_pdf = array(

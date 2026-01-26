@@ -316,6 +316,16 @@ class ant_farmasi extends Modules
 		$is_bpjs = $this->get_var('is_bpjs');
 		$is_swicc = $this->get_var('is_swicc');
 
+		if ($is_bpjs == 't' && $is_swicc == 't' ) {
+			$tipe = 6;
+		} else if ($is_bpjs == 't') {
+			$tipe = 4;
+		} else if ($is_swicc == 't') {
+			$tipe = 5;
+		} else {
+			$tipe = 3;
+		}
+
 
 		if ($flag_antrian == 'A') {
 			$tipe_pasien = 'PASIEN UMUM';
@@ -339,6 +349,7 @@ class ant_farmasi extends Modules
 			'rnr_limit' => $vcr,
 			'is_bpjs' => $is_bpjs,
 			'is_swicc' => $is_swicc,
+			'VTIPE' => $tipe
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/
@@ -499,12 +510,12 @@ class ant_farmasi extends Modules
 			}
 		}
 
-		if (($tipe == -1 || $tipe == 1) && $check_skip != 't') {
+		if (($tipe == -1) && $check_skip != 't') {
 			if ($kode_trans) {
-				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '" . $this->S['userdata']->pid . "', waktu_selesai_jkn = 'now()' WHERE kode_trans = $kode_trans");
+				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '" . $this->S['userdata']->pid . "', waktu_selesai_jkn = 'now()' WHERE kode_trans = $kode_trans AND waktu_selesai_jkn IS NULL");
 			} else {
 				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '" . $this->S['userdata']->pid . "', waktu_selesai_jkn = 'now()' WHERE norm = '{$pid}' and no_antrian = '" . $no_antrian_new . "'
-					AND date(create_time) = date('" . date('d-m-Y') . "') ");
+					AND date(create_time) = date('" . date('d-m-Y') . "') AND waktu_selesai_jkn IS NULL");
 			}
 
 			if ($kode_trans) {
@@ -586,6 +597,8 @@ class ant_farmasi extends Modules
 		$is_bpjs = $this->get_var('is_bpjs','','txt');
 		$is_swicc = $this->get_var('is_swicc','','txt');
 
+		$config_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'config_bpjs_plasma_single_ant'");
+
 		$addsql = "";
 
 		if ($plasma <> 't') {
@@ -597,14 +610,16 @@ class ant_farmasi extends Modules
 		}
 		
 		if ($is_bpjs == 't' && $is_swicc == 't') {
-			$addsql .= " AND c.ifirm_id = 1000";
-			$addsql .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			//$addsql .= " AND c.ifirm_id = 1000";
+			$addsql .= " AND a.kode_gk IN (215)";
 		} else if($is_bpjs == 't') {
-			$addsql .= " AND c.ifirm_id = 1000";
+			$addsql .= " AND c.ifirm_id IN (1000,1001)";
+			$addsql .= " AND a.kode_gk IN (77)";
 		} else if ($is_swicc == 't') {
-			$addsql .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			$addsql .= " AND a.kode_gk IN (214)";
 		} else {
-			$addsql .= "AND COALESCE(c.ifirm_id, 0) != 1000";
+			$addsql .= "AND COALESCE(c.ifirm_id, 0) NOT IN (1000,1001)";
+			$addsql .= " AND a.kode_gk IN (77)";
 		}
 
 
@@ -733,18 +748,22 @@ class ant_farmasi extends Modules
 		$is_bpjs = $this->get_var('is_bpjs','','txt');
 		$is_swicc = $this->get_var('is_swicc','','txt');
 
+		$config_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'config_bpjs_plasma_single_ant'");
+
 	//	 if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$addWHERE = $addHAVING = $addFROM = $addORDER = $addGROUP = "";
 
 		if ($is_bpjs == 't' && $is_swicc == 't') {
-			$addWHERE .= " AND c.ifirm_id = 1000";
-			$addWHERE .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			//$addWHERE .= " AND c.ifirm_id = 1000";
+			$addWHERE .= " AND a.kode_gk IN (215)";
 		} else if($is_bpjs == 't') {
-			$addWHERE .= " AND c.ifirm_id = 1000";
+			$addWHERE .= " AND c.ifirm_id IN (1000,1001)";
+			$addWHERE .= " AND a.kode_gk IN (77)";
 		} else if ($is_swicc == 't') {
-			$addWHERE .= " AND c.current_dept_nr IN (198,147,6,129,160,185,133,134,158,205,116)";
+			$addWHERE .= " AND a.kode_gk IN (214)";
 		} else {
-                        $addWHERE .= "AND COALESCE(c.ifirm_id, 0) != 1000";
+			$addWHERE .= "AND COALESCE(c.ifirm_id, 0) NOT IN (1000,1001)";
+			$addWHERE .= " AND a.kode_gk IN (77)";
                 }		
 
 		if (in_array($flag_antrian, array('A', 'B', 'C'))) {
@@ -1801,14 +1820,8 @@ class ant_farmasi extends Modules
 
 		if ($tipe == 2) {
 			$tpl = $base->_get_tpl('vf_plasma_bpjs_new.html');
-		} elseif ($tipe == 3 ) {
+		} elseif ($tipe == 3 || $tipe == 4 || $tipe == 5 || $tipe == 6) {
 			$tpl = $base->_get_tpl('vf_plasma_single_antrian_new.html');
-		} elseif ($tipe == 4) {
-			$tpl = $base->_get_tpl('vf_plasma_single_antrian_jkn.html');
-		} elseif ($tipe == 5) {
-			$tpl = $base->_get_tpl('vf_plasma_single_antrian_swicc.html');
-		} elseif ($tipe == 6 ) {
-			$tpl = $base->_get_tpl('vf_plasma_single_antrian_swicc_jkn.html');
 		} else {
 			$tpl = $base->_get_tpl('vf_plasma_new.html');
 		}
@@ -1848,6 +1861,7 @@ class ant_farmasi extends Modules
 			'VNONE2' => ($tipe == 2) ? 'none' : '',
 			'VTIPE' => $tipe,
 			'IPNODEJS' => $ipnodejs,
+			'SOCKET_GROUP' => 'plasma.farmasi.' . $tipe,
 		));
 
 		$this->tpl = $tpl;
@@ -2294,7 +2308,7 @@ class ant_farmasi extends Modules
 				die();
 			}
 
-			$socket_group = 'plasma.farmasi';
+			$socket_group = 'plasma.farmasi.' . $tipe;
 
 			// trigger ke Node
 			$payload = array(

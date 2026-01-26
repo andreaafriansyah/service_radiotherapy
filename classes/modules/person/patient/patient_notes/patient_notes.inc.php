@@ -707,7 +707,14 @@ LEFT JOIN person doc ON (k.doctor_id = doc.pid)
   function sub_printAskepForm (&$base) /*{{{*/
   {
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-    $tpl = $base->_get_tpl('e_sign/printAskepForm.html');
+
+    $landscape = $this->get_var('landscape', '', 'txt');
+
+    if ($landscape == 'yes') {
+    	$tpl = $base->_get_tpl('e_sign/printAskepFormLandscape.html');
+    } else {
+	$tpl = $base->_get_tpl('e_sign/printAskepForm.html');
+    }
 
     loadClass('dateparse');
     $dp = New DateParse;
