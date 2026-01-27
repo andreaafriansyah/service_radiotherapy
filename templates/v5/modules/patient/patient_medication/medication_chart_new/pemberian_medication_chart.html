@@ -1,0 +1,442 @@
+<!-- START : pemberian_medication_chart.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    .select2-container {
+        /*     width: 100% !important; */
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+
+<style>
+    #legend {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+
+        .legend-container {
+            background: #FCFDF5;
+            border: 2px solid #FFF;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .4);
+            padding: 0;
+            margin: 5px 20px;
+            font-size: 10pt;
+        }
+    }
+
+    table.utama tr td {
+        border: 1px solid #c7c7c7;
+        padding: 10px !important;
+    }
+
+    tr td.label {
+        all: revert;
+    }
+
+    tr td.label {
+        font-weight: bold;
+        vertical-align: middle;
+        text-align: right;
+        color: black;
+        background-color: #ddd;
+        border: 1px solid #c7c7c7;
+    }
+
+    footer,
+    header {
+        border: 1px solid #c7c7c7;
+        width: 98% !important;
+        margin: auto;
+        padding: 10px !important;
+    }
+
+    footer .btn {
+        border: 1px solid #c7c7c7;
+    }
+
+    header {
+        font-size: 12pt;
+        font-weight: bold;
+        background-color: #ddd;
+    }
+
+    #content {
+        padding-top: 0px !important;
+    }
+
+    textarea {
+        width: 100%;
+    }
+
+    .a_span {
+        color: purple;
+        cursor: pointer;
+    }
+</style>
+
+<style>
+    table.utama tr td {
+        border: 1px solid #c7c7c7;
+    }
+
+    tr td.label {
+        font-weight: bold;
+        vertical-align: middle;
+        text-align: right;
+    }
+</style>
+<div class="general-container">
+    <form class="forms" name="frm" id="frm"
+        action="templates/v5/modules/patient/patient_medication/medication_chart_new/?mod=v5_only&cmd=pemberian_medication_chart_act"
+        method="POST">
+        <input type="hidden" name="pmdid" id="pmdid" value="{VID}" />
+        <input type="hidden" name="status" id="status" value="{VSTATUS}" />
+        <input type="hidden" name="trans_d" id="trans_d" value="{VTRANS_D}" />
+        <input type="hidden" name="qty_d" id="qty_d" value="{VQTY_D}" />
+        <input type="hidden" name="tipe_resep" id="tipe_resep" value="{VTIPE_RESEP}" />
+        <header>{{Proses Pemberian Obat}} {KET_VERIF} <span style="float:right;">[{PASIEN}]</span></header>
+        <div class="padding-10 form-bg">
+            <table style="width:100%;" class="utama">
+                <tr>
+                    <td class="label" style="width:30%;">{{Nama Obat}}</td>
+                    <td colspan="3">{VNAMA_OBAT}
+                        {VNO_RESEP}
+                        <input type="hidden" id="detResep" value="0" />
+                        <font id="det_resep" style="display:none;">
+                            {VDETAIL_RESEP}
+                        </font>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">{{Tanggal}}</td>
+                    <td colspan="3">{VTGL_PLOT}</td>
+                </tr>
+                <tr>
+                    <td class="label">{{Jadwal Pemberian}}</td>
+                    <td colspan="3">{VJAM_PLOT}</td>
+                </tr>
+                <tr style="display:{VDISREALISASI1};">
+                    <td class="label">{{Realisasi Pemberian}}</td>
+                    <td colspan="3">
+                        {VTGL_REALISASI_TXT}
+                        <div style="display:{VDISP_REALISASI};">
+                            <input class="float tgl_realisasi" style="width: 30%; text-align: left;display:;"
+                                type="text" name="tgl_realisasi" id="tgl_realisasi" size="10" maxlength="10"
+                                value="{VTGL_REALISASI}" tabindex="2" readonly="readonly">
+                            <span class="float fas fa-calendar-alt append tgl_realisasi"
+                                onclick="return showCalendar('tgl_realisasi', 'dd-mm-y')" style="display:;"></span>
+                            &nbsp;
+
+                            <select name="jam_realisasi" id="jam_realisasi" class="float" style="width: 14%;">
+                                {HOURS}
+                            </select>
+                            <select name="menit_realisasi" id="menit_realisasi" class="float" style="width: 14%;">
+                                {MINUTES}
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+                <tr style="display:{VDISTIDAKBERI};">
+                    <td class="label">{{Tidak Diberikan}}</td>
+                    <td colspan="3">
+                        <input type="checkbox" name="tidak_diberikan" id="tidak_diberikan" value="t"
+                            onClick="tidak_beri();" {chk_tidak_diberikan}> <i>(Checklist Jika Ya)</i>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">{{Jumlah}}</td>
+                    <td colspan="3">
+                        {VQTY_PLOT}
+                    </td>
+                </tr>
+                <tr class="tidak_beri_txt1">
+                    <td class="label" style="vertical-align:top;">{{Alasan Tidak Diberikan}}</td>
+                    <td colspan="3">
+                        <select name="alasan_tidak_diberikan" id="alasan_tidak_diberikan" class="float"
+                            style="width: 100%;">
+                            <option value="Pasien Menolak Minum">{{Pasien Menolak Minum}}</option>
+                            <option value="Penundaan Medis karena operasi/hal lain">{{Penundaan Medis karena operasi/hal
+                                lain}}</option>
+                        </select><br><br>
+                        <textarea name="alasan_tidak_diberikan_txt" id="alasan_tidak_diberikan_txt"></textarea>
+                    </td>
+                </tr>
+                <tr class="tidak_beri_txt2" style="display:{VDISREALISASI2};">
+                    <td class="label" style="vertical-align:top;">{{Verifikasi Obat 7 Benar}}</td>
+                    <td colspan="3">
+                        <!-- B: rev_mc_new -->
+                        <input type="hidden" id="is_ada_verif_before" name="is_ada_verif_before"
+                            value="{vis_ada_verif_before}" />
+                        <div class="div_1_benar" style="display:{VDIS_VERIF_COMPLETE2};">
+                            <input type="radio" name="benar_7" id="benar_7" class="check_1_benar" value="t"
+                                onclick="click1Benar();" {chk_benart_pasien} /> Memenuhi 7 Benar &nbsp;&nbsp;
+                            <input type="radio" name="benar_7" id="benar_7" class="check_1_benar" value="f"
+                                onclick="click1Benar();" {chk_benarf_pasien} /> Tidak Memenuhi 7 Benar
+                            <hr style="border:1px solid #dedede;">
+                        </div>
+                        <!-- E: rev_mc_new -->
+                        <div class="div_verif_completed" style="display:{VDIS_VERIF_COMPLETE1};">
+                            <input type="checkbox" id="verif_completed" checked="checked" onClick="return false;" />
+                            Sudah Lengkap &nbsp; <span class="a_span" href="#" onClick="detailbenar();">[Detail]</span>
+                            <hr style="border:1px solid #dedede;display:none;" class="div_7_benar">
+                        </div>
+                        <input type="hidden" id="status_show" value="0" />
+                        <div class="div_7_benar" style="display:{VDISBTN_TTDVERIF};">
+                            <input type="checkbox" name="benar_pasien" id="benar_pasien" class="check_7_benar" value="t"
+                                onclick="click7Benar();" {chk_benar_pasien} /> 1. Benar Pasien &nbsp;&nbsp;<b
+                                id="title_benar_pasien" style="font-size:7pt;color:red;"></b><br>
+                            <input type="checkbox" name="benar_obat" id="benar_obat" class="check_7_benar" value="t"
+                                onclick="click7Benar();" {chk_benar_obat} /> 2. Benar Obat &nbsp;&nbsp;<b
+                                id="title_benar_obat" style="font-size:7pt;color:red;"></b><br>
+                            <input type="checkbox" name="benar_dosis" id="benar_dosis" class="check_7_benar" value="t"
+                                onclick="click7Benar();" {chk_benar_dosis} /> 3. Benar Dosis &nbsp;&nbsp;<b
+                                id="title_benar_dosis" style="font-size:7pt;color:red;"></b><br>
+                            <input type="checkbox" name="benar_rute" id="benar_rute" class="check_7_benar" value="t"
+                                onclick="click7Benar();" {chk_benar_rute} /> 4. Benar Rute &nbsp;&nbsp;<b
+                                id="title_benar_rute" style="font-size:7pt;color:red;"></b><br>
+                            <input type="checkbox" name="benar_waktu" id="benar_waktu" class="check_7_benar" value="t"
+                                onclick="click7Benar();" {chk_benar_waktu} /> 5. Benar Waktu &nbsp;&nbsp;<b
+                                id="title_benar_waktu" style="font-size:7pt;color:red;"></b><br>
+                            <input type="checkbox" name="benar_indikasi" id="benar_indikasi" class="check_7_benar"
+                                value="t" onclick="click7Benar();" {chk_benar_indikasi} /> 6. Benar Indikasi
+                            &nbsp;&nbsp;<b id="title_benar_indikasi" style="font-size:7pt;color:red;"></b><br>
+                            <input type="checkbox" name="benar_dokumentasi" id="benar_dokumentasi" class="check_7_benar"
+                                value="t" onclick="click7Benar();" {chk_benar_dokumentasi} /> 7. Benar Dokumentasi
+                            &nbsp;&nbsp;<b id="title_benar_dokumentasi" style="font-size:7pt;color:red;"></b>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="ttd_verif" style="display:none;">
+                    <td class="label" style="vertical-align:top;">{{TTD Verifikasi}}</td>
+                    <td colspan="3">
+                        <div id="back_img_med_chart1_new" style="width:200;display:none;"></div>
+                        <input name="ptmed_chart1_new" type="hidden" id="ptmed_chart1_new" value="{VTTD_VERIF}" />
+                        <img style="width:100px !important;height:100px !important;display:none;"
+                            id="image_ttd_med_chart1_new" src="{VTTD_VERIF}"></img><br>
+                        <input type="button" class="btn btn-primary" value="TTD PENTABLET"
+                            onclick="ttd_pentablet('med_chart1_new')" style="display:{VDISBTN_TTDVERIF};"></input>
+                    </td>
+                </tr>
+                <tr style="display:{VDIS_VERIF_COMPLETE1};">
+                    <td class="label" style="vertical-align:top;">{{TTD Petugas}}</td>
+                    <td>
+                        <div id="back_img_med_chart2_new" style="width:200;display:none;"></div>
+                        <input name="ptmed_chart2_new" type="hidden" id="ptmed_chart2_new" value="{VTTD_PETUGAS}" />
+                        <img style="width:100px !important;height:100px !important;display:none;"
+                            id="image_ttd_med_chart2_new" src="{VTTD_PETUGAS}"></img><br>
+                        <input type="button" class="btn btn-primary" value="TTD PENTABLET"
+                            onclick="ttd_pentablet('med_chart2_new')" style="display:{VDISBTN_TTDPETUGAS};"></input>
+                    </td>
+                    <td class="label" style="vertical-align:top;width:20%;">{{TTD Pasien}}</td>
+                    <td>
+                        <div id="back_img_med_chart3_new" style="width:200;display:none;"></div>
+                        <input name="ptmed_chart3_new" type="hidden" id="ptmed_chart3_new" value="{VTTD_PASIEN}" />
+                        <img style="width:100px !important;height:100px !important;display:none;"
+                            id="image_ttd_med_chart3_new" src="{VTTD_PASIEN}"></img><br>
+                        <input type="button" class="btn btn-primary" value="TTD PENTABLET"
+                            onclick="ttd_pentablet('med_chart3_new')" style="display:{VDISBTN_TTDPASIEN};"></input>
+                        <input type="hidden" name="ttd_pasien_flag" id="ttd_pasien_flag" value="{VTTD_PASIEN_FLAG}" />
+                        <!-- rev_mc_new -->
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">{{Keterangan}}</td>
+                    <td>
+                        <textarea name="keterangan" id="keterangan" style="display:{VDISBTN_TTDVERIF};"></textarea>
+                        {VKETERANGAN}
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <footer style="text-align:right;">
+            {VSTATWKT_REALISASI}
+            {VSTATVERIF}
+            {VSTATUSR_REALISASI}
+            <input type="button" class="btn btn-primary" name="btn_final" id="btn_final" value="Save"
+                onclick="return prosesData();" style="display:{VDISP_SIMPAN};">
+            <input type="button" class="btn" name="btn_cancel" id="btn_cancel" value="Cancel" onclick="window.close();">
+        </footer>
+    </form>
+</div>
+<script type="text/javascript">
+var disp_simpan = $("#btn_final").css('display');
+$(document).ready(function(){
+	$("#jam_realisasi").select2();
+	$("#menit_realisasi").select2();
+	tidak_beri();
+	click7Benar();
+});
+
+function click7Benar(){
+	var is_benar_pasien = $("#benar_pasien").is(":checked");
+        var is_benar_obat = $("#benar_obat").is(":checked");
+        var is_benar_dosis = $("#benar_dosis").is(":checked");
+        var is_benar_rute = $("#benar_rute").is(":checked");
+        var is_benar_waktu = $("#benar_waktu").is(":checked");
+        var is_benar_indikasi = $("#benar_indikasi").is(":checked");
+        var is_benar_dokumentasi = $("#benar_dokumentasi").is(":checked");
+	if( (is_benar_pasien) && (is_benar_obat) && (is_benar_dosis) && (is_benar_rute) && (is_benar_waktu) && (is_benar_indikasi) && (is_benar_dokumentasi) )
+	{
+		$(".ttd_verif").css("display","");
+		if($("#ptmed_chart1_new").val() != ''){
+			$("#image_ttd_med_chart1_new").css("display","");
+	        	$("#back_img_med_chart1_new").css("display","none");
+		}
+
+		if($("#ptmed_chart2_new").val() != ''){
+                        $("#image_ttd_med_chart2_new").css("display","");
+                        $("#back_img_med_chart2_new").css("display","none");
+                }
+
+                if($("#ptmed_chart3_new").val() != ''){
+                        $("#image_ttd_med_chart3_new").css("display","");
+                        $("#back_img_med_chart3_new").css("display","none");
+                }
+	}
+	else
+	{
+		$(".ttd_verif").css("display","none");
+	}
+
+	setTimeout(function(){
+		if((is_benar_pasien) && typeof $("#benar_pasien").attr('title') !== 'undefined' ) $("#title_benar_pasien").html("["+$("#benar_pasien").attr('title')+"]");
+		if((is_benar_obat) && typeof $("#benar_obat").attr('title') !== 'undefined' ) $("#title_benar_obat").html("["+$("#benar_obat").attr('title')+"]");
+		if((is_benar_dosis) && typeof $("#benar_dosis").attr('title') !== 'undefined' ) $("#title_benar_dosis").html("["+$("#benar_dosis").attr('title')+"]");
+		if((is_benar_rute) && typeof $("#benar_rute").attr('title') !== 'undefined' ) $("#title_benar_rute").html("["+$("#benar_rute").attr('title')+"]");
+		if((is_benar_waktu) && typeof $("#benar_waktu").attr('title') !== 'undefined' ) $("#title_benar_waktu").html("["+$("#benar_waktu").attr('title')+"]");
+		if((is_benar_indikasi) && typeof $("#benar_indikasi").attr('title') !== 'undefined' ) $("#title_benar_indikasi").html("["+$("#benar_indikasi").attr('title')+"]");
+		if((is_benar_dokumentasi) && typeof $("#benar_dokumentasi").attr('title') !== 'undefined' ) $("#title_benar_dokumentasi").html("["+$("#benar_dokumentasi").attr('title')+"]");
+	},1000);
+
+	$(".check_7_benar").attr('disabled','disabled'); // rev_mc_new
+}
+
+//B: rev_mc_new
+function click1Benar(){
+	var val = $('input[name="benar_7"]:checked').val();
+	if(val == 't'){
+		$(".check_7_benar").attr('checked','checked');
+	}else{
+		$(".check_7_benar").removeAttr('checked');
+	}
+
+	click7Benar();
+}
+//E: rev_mc_new
+
+function tidak_beri(){
+	if($("#tidak_diberikan").is(":checked")){
+		$(".tidak_beri_txt1").css("display","");
+		$(".tidak_beri_txt2").css("display","none");
+		$("#btn_final").css('display','');
+	}else{
+		$(".tidak_beri_txt1").css("display","none");
+		$(".tidak_beri_txt2").css("display","");
+		$("#btn_final").css('display',disp_simpan);
+	}
+}
+
+function detailbenar(){
+	if($("#status_show").val() == '0'){
+		$(".div_7_benar").css("display","");
+		$("#status_show").val('1');
+	}else{
+		$(".div_7_benar").css("display","none");
+                $("#status_show").val('0');
+	}
+	
+}
+
+function prosesData(){
+        var is_benar_pasien = $("#benar_pasien").is(":checked");
+        var is_benar_obat = $("#benar_obat").is(":checked");
+        var is_benar_dosis = $("#benar_dosis").is(":checked");
+        var is_benar_rute = $("#benar_rute").is(":checked");
+        var is_benar_waktu = $("#benar_waktu").is(":checked");
+        var is_benar_indikasi = $("#benar_indikasi").is(":checked");
+        var is_benar_dokumentasi = $("#benar_dokumentasi").is(":checked");
+        if( $("#status").val() != 'realisasi' && (is_benar_pasien) && (is_benar_obat) && (is_benar_dosis) && (is_benar_rute) && (is_benar_waktu) && (is_benar_indikasi) && (is_benar_dokumentasi) )
+        {
+		if($("#ptmed_chart1_new").val() == ''){
+			alert("Harap lakukan TTD Verifikasi apabila 7 benar sudah lengkap !");
+			return false;
+		}
+	}
+
+	if($("#status").val() == 'realisasi'){
+		if($("#ptmed_chart2_new").val() == ''){
+			alert("Harap lakukan TTD Petugas untuk proses realisasi !");
+                        return false;
+		}
+	}
+
+	if($("#tidak_diberikan").is(":checked")){
+		if($("#alasan_tidak_diberikan_txt").val() == '') {
+			alert("Harap isi alasan tidak diberikan");
+			$("#alasan_tidak_diberikan_txt").css("background-color","wheat");
+			return false;
+		}
+	}
+
+	if(confirm("Anda Yakin Akan Melakukan Proses Data ?")){
+		$(".check_7_benar").removeAttr("disabled");
+		$("#frm").submit();
+	}else{
+		return false;
+	}
+}
+
+function ttd_pentablet(x){
+	PopupCenter('index.php?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis='+x+'', 'pop', 800, 400);
+}
+
+function PopupCenter(url, title, w, h){
+	var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+	var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+	var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+	var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+	var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+	var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+	var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+	if (window.focus) {
+	    newWindow.focus();
+	}
+}
+
+function tampil_ttd(x, y){
+	$("#pt"+x).val(y);
+	$("#image_ttd_"+x).css("display","");
+	$("#image_ttd_"+x).attr("src",""+y+"");
+	$("#back_img_"+x).css("display","none");
+}
+
+function detailResep(){
+	var val = $("#detResep").val();
+	if(val == '0'){
+		$("#det_resep").fadeIn();
+		$("#detResep").val('1');
+	}else{
+		$("#det_resep").fadeOut();
+		$("#detResep").val('0');
+	}
+}
+</script>
+<!-- END : pemberian_medication_chart.html -->

@@ -1612,7 +1612,7 @@
 
     function sub_apiSaveSOAP($base)
     {
-       //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = @intval($this->get_var('regpid'));
       $pid    = @intval($this->get_var('pid')); # cegah_salah
@@ -1851,7 +1851,7 @@
         }
 
 	
-	$ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 't', $locid_pa);
+	      $ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 't', $locid_pa);
         if ( !$ok ){
           	$base->db->rollBackTrans();
           	die(json_encode(array('success'=>false, 'msg'=>'gagal insert lab')));
@@ -4341,7 +4341,7 @@
 
     function _insertAlergi($base, $regpid)
     {
-      # $base->db->debug = true;
+      // $base->db->debug = true;
 
       if ( !$regpid ) die(json_encode(array('success'=>false, 'msg'=>'regpid kosong'))); 
 
@@ -4368,8 +4368,19 @@
       {
         $palid = $base->dbGetOne("SELECT palid FROM patient_alergi WHERE data = '".$r->fields['data_text']."' AND pid = $pid");
         $data     = $r->fields['data_text'];
+        
         if($data == 'Other : Tidak Ada Alergi'){
+          $severity = $r->fields['qty'];
+          $nor      = $r->fields['other_notes'] ? $r->fields['other_notes'] : 'NULL';
+          $tipe     = strpos($r->fields['qty'], 'Other') === false ? 1 : 2;
+          $entry_by = $r->fields['user_id'];
+
+          $notes = $r->fields['notes'];
+          
           $q = "DELETE FROM patient_alergi WHERE pid = ".$pid;
+          $ok = $base->dbQuery($q);
+
+          $q = "INSERT INTO patient_alergi(pid, regpid, data, severity, nature_of_reaction, tipe, entry_by,notes) VALUES($pid, $regpid, '$data', $severity, '$nor', $tipe, $entry_by,'$notes')";
           $ok = $base->dbQuery($q);
         }else{
           $severity = $r->fields['qty'];
