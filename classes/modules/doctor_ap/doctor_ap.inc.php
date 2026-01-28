@@ -6319,6 +6319,7 @@ AND a.doctor_id = $doc_id
     //$pph21 = $base->dbGetOne("SELECT pph FROM cashbank_inout WHERE cbiid = ".$cbiid);
     $doc_name = $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$doc_id);
     $bayar_hutang = $tot_bayar_hutang = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbiid = ".$cbiid." AND ref_id = ".$doc_id." AND cbdnote LIKE 'Pembayaran Hutang Pasien Dijamin Dokter%'");
+    $bayar_tunai = $tot_bayar_tunai = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbiid = ".$cbiid." AND ref_id = ".$doc_id." AND cbdnote LIKE 'Settlement Pengambilan tunai dokter%'");
     $pot_rajal = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 21 AND cbiid = ".$cbiid);
     $pot_ranap = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 22 AND cbiid = ".$cbiid);
     $pot_dokter_tetap = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 23 AND cbiid = ".$cbiid);
@@ -6343,7 +6344,7 @@ AND a.doctor_id = $doc_id
       'VPPH21'                => $this->format_money($base, $pph21),
       'VPOT_CC'               => $this->format_money($base, $tot_pot_cc),
       'VKESKAR'               => ($tot_keskar > 0 ) ? "(" . $this->format_money($base, $tot_keskar) . ")" : 0 ,
-      'VTOTAL_RECEIVE'        => $this->format_money($base, ($total - $pph21 - $bayar_hutang - $tot_pot_cc - $tot_keskar + $tot_db_ap - $tot_cr_ap + $tot_db - $tot_cr - $pot_rajal - $pot_ranap - $pot_dokter_tetap+$gi)),
+      'VTOTAL_RECEIVE'        => $this->format_money($base, ($total - $pph21 - $bayar_hutang - $bayar_tunai - $tot_pot_cc - $tot_keskar + $tot_db_ap - $tot_cr_ap + $tot_db - $tot_cr - $pot_rajal - $pot_ranap - $pot_dokter_tetap+$gi)),
       'VNAMA_DOCTOR'          => $doc_name,
       'NAMA_DOCTOR'           => $base->getLang('Nama Dokter'),
       'VTANGGAL'              => $d->isodate2string(date('Y-m-d')),
@@ -6351,6 +6352,8 @@ AND a.doctor_id = $doc_id
       'HUTANG_PASIEN'         => $base->getLang('Hutang pasien dijamin dokter'),
       'VHUTANG_DR'            => $this->format_money($base, $bayar_hutang),
       'VHUTANG_PASIEN'        => $this->format_money($base, $bayar_hutang),
+      'TUNAI_DR'	      => $base->getLang('Pembayaran Pengambilan Tunai Dokter'),
+      'VTUNAI_DR'	      => $this->format_money($base, $bayar_tunai),
       'SUB_TOTAL_ADDLESSAP'   => $base->getLang('Sub Total Add/Less A/P'),
       'SUB_TOTAL_ADDLESS'     => $base->getLang('Sub Total Add/Less'),
       'VSUB_TOTAL_ADDLESSAP'  => $this->format_money($base, $tot_db_ap - $tot_cr_ap),
