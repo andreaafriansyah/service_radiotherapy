@@ -11848,16 +11848,70 @@ class radiologi extends modules
 		$sql = "SELECT b.reg_date,a.regpid,a.romid,(CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END) as confirmation_time, (CASE WHEN a.status = 't' THEN a.tgl_selesai ELSE NULL END) as finish_date , a.tgl_order as create_time, a.tgl_konfirm -- myTask : response time
 		, (CASE WHEN COALESCE(b.ifirm_id,0) = 1000 THEN 'BPJS' WHEN COALESCE(b.ifirm_id,0) = 0 THEN 'UMUM' ELSE 'PENJAMIN' END) as penjamin
 
-    , hitung_durasi_tera((CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END), a.tgl_selesai, 'id') AS selisih
-    , hitung_durasi_tera(a.tgl_konfirm, a.tgl_selesai, 'id') AS selisih_kedatangan, c.ifirm_name
+        , c.ifirm_name
 	, (CASE WHEN e.pdf_location_final IS NOT NULL OR e.pdf_location_original IS NOT NULL THEN e.latest_upload_time ELSE NULL END) AS esign_time
-	, (CASE WHEN a.status = 't' 
-    	 	THEN hitung_durasi_tera(a.tgl_konfirm, e.latest_upload_time, 'id') 
-        ELSE NULL END) AS selisih_esign_kedatangan
-	, (CASE WHEN a.is_valid = 't' 
-    	 	THEN hitung_durasi_tera(a.confirmation_time, e.latest_upload_time, 'id') 
-        ELSE NULL END) AS selisih_esign_order
-	, a.waktu_selesai_pacs AS waktu_selesai_pacs, hitung_durasi_tera(a.tgl_konfirm, a.waktu_selesai_pacs, 'id') as selisih_pacs_selesai
+	, a.waktu_selesai_pacs AS waktu_selesai_pacs
+		,get_name(a.tester_id) AS nama_dokter,
+        TO_CHAR(
+            (
+                EXTRACT(EPOCH FROM (a.tgl_selesai - a.tgl_konfirm)) || ' second'
+            )::interval,
+            'HH24:MI:SS'
+        ) AS selisih_kedatangan,
+        TO_CHAR(
+            (
+                EXTRACT(
+                    EPOCH FROM (
+                        a.tgl_selesai -
+                        (CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END)
+                    )
+                ) || ' second'
+            )::interval,
+            'HH24:MI:SS'
+        ) AS selisih,
+        (CASE 
+                WHEN a.status = 't' THEN
+                    TO_CHAR(
+                        (
+                            EXTRACT(
+                                EPOCH FROM (
+                                    e.latest_upload_time - a.tgl_konfirm
+                                )
+                            ) || ' second'
+                        )::interval,
+                        'HH24:MI:SS'
+                    )
+                ELSE NULL 
+            END
+        ) AS selisih_esign_kedatangan,
+        (
+            CASE 
+                WHEN a.is_valid = 't' THEN
+                    TO_CHAR(
+                        (
+                            EXTRACT(
+                                EPOCH FROM (
+                                    e.latest_upload_time - a.confirmation_time
+                                )
+                            ) || ' second'
+                        )::interval,
+                        'HH24:MI:SS'
+                    )
+                ELSE NULL 
+            END
+        ) AS selisih_esign_order
+        , a.waktu_selesai_pacs AS waktu_selesai_pacs
+          , TO_CHAR(
+              (
+                  EXTRACT(
+                      EPOCH FROM (
+                          a.waktu_selesai_pacs - a.tgl_konfirm
+                      )
+                  ) || ' second'
+              )::interval,
+              'HH24:MI:SS'
+        ) AS selisih_pacs_selesai
+
 		FROM radiologi_order_mst a
 		LEFT JOIN regpatient b ON (a.regpid = b.regpid)
 		LEFT JOIN insurance_firm c ON (c.ifirm_id = b.ifirm_id)
@@ -11969,6 +12023,7 @@ class radiologi extends modules
 				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?$rs->fields['selisih_esign_order'] : '-',
 				'VWAKTU_SELESAI_PACS' =>  $rs->fields['waktu_selesai_pacs']? date('d-m-Y H:i:s', strtotime($rs->fields['waktu_selesai_pacs'])) : ' - ',
 				'VSELISIH_PACS_KEDATANGAN' => $rs->fields['selisih_pacs_selesai'] ?: '-',
+				'VNAMA_DOKTER' => $rs->fields['nama_dokter']
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;
