@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -861,9 +861,10 @@ var $errormsg = "";
     {
       $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
       $newjoin = "JOIN (
-					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill,
+						SUM(x.ar) AS ar, SUM(x.total_ar - x.ar) as sisa_ar
 					FROM (
-						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar, COALESCE(total_ar, 0) as total_ar
 						FROM bill_patient a
 						LEFT JOIN (
 							SELECT SUM(CASE
@@ -875,14 +876,31 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(credit - debet) as ar, xa.bpid
-						        FROM gl_ar_ap_jo xa
-						        join gl_transdetail xb ON xa.gajid = xb.reff_id
-						        join gl_trans xc ON xb.gltid = xc.gltid  AND xc.gttid = 21 AND xc.is_posted IS TRUE
-						        group by xa.bpid	
+							SELECT
+								t.bpid,
+								SUM(invoiced_value) as total_ar,
+                                                                SUM(t.max_dp + t.max_diskon) AS ar 
+                                                        FROM (
+                                                                SELECT
+                                                                    xa.gajid,
+                                                                    xa.bpid,
+                                                                    xb.coid,
+								    MAX(xa.dp_reversed)  AS max_dp,
+								    MAX(xa.invoice_value) AS invoiced_value,
+                                                                    MAX(xa.diskon_amount)  AS max_diskon
+                                                                FROM gl_ar_ap_jo xa
+                                                                JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
+                                                                LEFT JOIN gl_transdetail xc ON xa.gajid = xc.reff_id
+                                                                LEFT JOIN gl_trans xd
+                                                                    ON xd.gltid = xc.gltid
+                                                                   AND xd.is_posted IS TRUE
+                                                                   AND xd.gttid = 21
+                                                                GROUP BY xa.gajid, xa.bpid, xb.coid
+                                                        ) t
+                                                    GROUP BY t.bpid	
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar, MAX(total_amount) as total_ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
 						GROUP BY a.bpid, a.is_final, a.is_closed
@@ -891,8 +909,10 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE
-                      WHEN  MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
-                      WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
+                      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
+		      WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0 THEN 100
+                      --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NOT NULL AND (MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0) THEN 100 
+		      WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
 		  END) >= 100"; 	
@@ -901,9 +921,10 @@ var $errormsg = "";
     {
       $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
       $newjoin = "JOIN (
-					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, 
+						SUM(x.ar) AS ar, SUM(x.total_ar - x.ar) as sisa_ar
 					FROM (
-						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill, COALESCE(ap.ar,0) AS ar, COALESCE(ap.total_ar,0) AS total_ar
 						FROM bill_patient a
 						LEFT JOIN (
 							SELECT SUM(CASE
@@ -915,14 +936,31 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(credit - debet) as ar, xa.bpid
-                                                        FROM gl_ar_ap_jo xa
-                                                        join gl_transdetail xb ON xa.gajid = xb.reff_id
-                                                        join gl_trans xc ON xb.gltid = xc.gltid  AND xc.gttid = 21 AND xc.is_posted IS TRUE
-                                                        group by xa.bpid	
+							SELECT 
+							        t.bpid, 
+								SUM(t.max_dp + t.max_diskon) AS ar,
+								SUM(invoiced_value) as total_ar
+							FROM (
+        							SELECT
+							            xa.gajid,
+							            xa.bpid,
+							            xb.coid,
+								    MAX(xa.dp_reversed)     AS max_dp,
+								    MAX(xa.invoice_value) AS invoiced_value,
+							            MAX(xa.diskon_amount)  AS max_diskon
+							        FROM gl_ar_ap_jo xa
+							        JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
+							        LEFT JOIN gl_transdetail xc ON xa.gajid = xc.reff_id
+							        LEFT JOIN gl_trans xd 
+							            ON xd.gltid = xc.gltid
+							           AND xd.is_posted IS TRUE
+							           AND xd.gttid = 21
+							        GROUP BY xa.gajid, xa.bpid, xb.coid
+							) t
+						    GROUP BY t.bpid		
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar, MAX(total_amount) as total_ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
 						GROUP BY a.bpid, a.is_final, a.is_closed
@@ -931,7 +969,9 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE 
-                      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
+		      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100
+		      WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0 THEN 100
+		      --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NOT NULL AND (MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0) THEN 100  
                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
@@ -1031,7 +1071,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               JOIN person d ON c.pid = d.pid
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
-              LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
+	      LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
+	       LEFT JOIN regpatient_insurance ri ON c.regpid = ri.regpid AND c.ifirm_id <> ri.ifirm_id
       	      LEFT JOIN (
                 SELECT 
                   a.bpid,
@@ -1318,10 +1359,10 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 					// $penjamin_tambahan = "<br>Tambahan : ".$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = $ifirm_cob");
 				}else{
 					$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-					// $penjamin_tambahan ="";
+					// $penjamin_tambahan ="";	
 				}
 			}else{
-      	$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
+      				$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
 				// $penjamin_tambahan = "";
 			}
 
