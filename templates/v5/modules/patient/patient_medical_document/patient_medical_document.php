@@ -1027,6 +1027,7 @@
 
         function sub_askep_form (&$base)/*{{{*/
         {
+		if($this->S['userdata']->pid==1) $base->db->debug=true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
 	  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
@@ -1048,6 +1049,28 @@
             $rs = $base->dbQuery($sql);
             $results = [];
             $results_404 = '';
+
+	    $login_pid = $this->S['userdata']->pid;
+
+	    $dpjp = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
+
+            $has_rm_access = $base->dbGetOne("
+                SELECT 1
+                FROM doctor_dept b
+                JOIN emp e ON b.empid = e.empid
+                JOIN person p ON e.pid = p.pid
+                WHERE p.pid = {$login_pid}
+                  AND b.did = 77
+                LIMIT 1
+            ");
+
+            $doc_need_access_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'alid_resume_medis'");
+            $doc_need_access = array_map('intval', explode(',', $doc_need_access_raw));
+
+            $alid = (int)$rs->fields['alid'];
+            $is_doc_need_access = in_array($alid, $doc_need_access, true);
+
+	     $isDoc = $base->dbGetOne("SELECT is_doctor FROM person WHERE pid =". $this->S['userdata']->pid);
 
             $dom = new DomDocument();
             @$dom->loadHTML($rs->fields['form_data']);
@@ -1133,8 +1156,8 @@ $rsp = $base->dbquery($sqlp);
                         e.name_real AS doctor, f.weight, f.height, f.bmi, b.blood_group, b.photo, format_rm(b.pid) AS norm,
                         b.pid, a.regpid, (CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END) AS date_of_birth,
                         a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
-                        a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place,
-												COALESCE(g.ifirm_name,'Pribadi') as penjamin, b.nat_id_nr
+                        a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place, a.ifirm_id,
+												COALESCE(g.ifirm_name,'Pribadi') as penjamin, b.nat_id_nr, TO_CHAR(a.discharge_date, 'DD-MM-YYYY') as discharge_date, a.doctor_id as dpjp
                     FROM person b
                     LEFT JOIN regpatient a ON b.pid = a.pid
                     LEFT JOIN department c ON a.current_dept_nr = c.did
@@ -1378,6 +1401,13 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'VTIME_NOW' => date('H:i'),
 								'PATH_ASSETS'               => '',
 								'IS_USE_ESIGN_CONFIGS' => (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f',
+                'VKETPAS' => $rs_header->fields['name_formal'],
+
+		'opt_antibiotik' => $opt_antibiotik,
+		'VUSER_ID' => $this->S['userdata']->pid,
+		'DPJP_ID'   => $rs_header->fields['dpjp'],
+                'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
+                'IS_DOC' => $isDoc,
             ));
 
             if (in_array($alid, array(5, 745, 880, 883)))
@@ -2509,7 +2539,11 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $regpid = intval($this->get_var('regpid'));
 
             $sql = "SELECT a.form_data, a.print_data, b.*
-												, age(now(), b.tanggal) as umur
+                        -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
+                        --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
+                        , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
+                            THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
+												, age(now(), b.tanggal) as umur, c.doctor_id as dpjp
                     FROM askep_list a, askep_data_list b, regpatient c
                     WHERE a.alid = b.alid AND b.regpid = c.regpid AND b.adlid = $adlid";
             $rs = $base->dbQuery($sql);
