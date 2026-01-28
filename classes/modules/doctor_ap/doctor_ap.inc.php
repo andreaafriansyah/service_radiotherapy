@@ -4525,6 +4525,8 @@ class doctor_ap extends modules
             die("<script>
                     alert('COA Piutang dokter belum disetting !');
                 </script>");
+       }else{
+             $coaid_piutang_dokter = 5637;
        }
 
       $sqli[] = "INSERT INTO cashbank_inoutdetail
