@@ -142,10 +142,10 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT a.tanggal, b.kode_trans_d, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
+            $sql = "SELECT TO_CHAR(a.tanggal, 'DD Mon YYYY') as tanggal, get_name(a.create_id) as user_resep, b.kode_trans_d, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
                            c.pid, b.kode_brg, b.nama_barang, a.no_resep, COALESCE(b.kode_reuse, '-') as kode_reuse,
                            (CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli,
-                           c.no_reg, b.banyak
+                           c.no_reg, b.banyak, d.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse
                     FROM transaksi a
                     JOIN transaksi_d b ON a.kode_trans = b.kode_trans
                     JOIN regpatient c ON a.noreg = c.regpid
@@ -155,6 +155,11 @@
                     LEFT JOIN department g ON c.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
                     LEFT JOIN reuse_brg i ON b.kode_reuse = i.kode_reuse
+                    LEFT JOIN (
+                        SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
+                        FROM transaksi_d
+                        GROUP BY kode_reuse 
+                    ) x ON x.kode_reuse = b.kode_reuse
                     WHERE DATE(a.tanggal) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
                     AND e.kode_brg IS NULL
                     $addsql
@@ -209,18 +214,21 @@
             while(!$rs->EOF)
             {
                 $tpl->assignDynamic('row',array(
-                    'VNO'               => $no+$num,
-                    'VTGL_ORDER' => $d->dbtstamp2stringlong($rs->fields['tanggal']),
-                    'VNM_PASIEN' => $rs->fields['nama_pasien'],
-                    'VNO_RM'     => $this->get_medical_record_id($rs->fields['pid']),
-                    'VKODE_BRG'  => $rs->fields['kode_brg'],
-                    'VNAMA_BRG'  => $rs->fields['nama_barang'],
-                    'VKODE_REUSE'=> $rs->fields['kode_reuse'],
-                    'VNO_RESEP'  => $rs->fields['no_resep'],
-                    'VPOLI'      => $rs->fields['poli'],
-                    'VNOREG'     => $rs->fields['no_reg'],
-                    'VKODE_TD'   => $rs->fields['kode_trans_d'],
-                    'VJUMLAH'    => $rs->fields['banyak']
+                    'VNO'           => $no+$num,
+                    'VTGL_ORDER'    => $d->dbtstamp2stringlong($rs->fields['tanggal']),
+                    'VUSER_ORDER'   => $rs->fields['user_resep'],
+                    'VNM_PASIEN'    => $rs->fields['nama_pasien'],
+                    'VNO_RM'        => $this->get_medical_record_id($rs->fields['pid']),
+                    'VKODE_BRG'     => $rs->fields['kode_brg'],
+                    'VNAMA_BRG'     => $rs->fields['nama_barang'],
+                    'VKODE_REUSE'   => $rs->fields['kode_reuse'],
+                    'VNO_RESEP'     => $rs->fields['no_resep'],
+                    'VPOLI'         => $rs->fields['poli'],
+                    'VNOREG'        => $rs->fields['no_reg'],
+                    'VKODE_TD'      => $rs->fields['kode_trans_d'],
+                    'VJUMLAH'       => $rs->fields['banyak'],
+                    'VLIMIT'        => $rs->fields['limit_reuse'],
+                    'VJUMLAH_REUSE' => $rs->fields['jumlah_reuse']
                 ));
                 
                 $tpl->parseConcatDynamic('row');
@@ -280,6 +288,8 @@
             $kode_trans_d = $this->get_var('kode_trans_d', '', 'txt');
             $kode_brg = $this->get_var('kode_brg', '', 'txt');
             $kode_reuse = $this->get_var('kode_reuse', '', 'txt');
+            $status = $this->get_var('status', '0', 'txt');
+            $keterangan = $this->get_var('keterangan', '', 'txt');
 
             $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
 
@@ -292,7 +302,8 @@
             $record['jumlah']    = $barang_d->fields['banyak'];
             $record['harga_satuan']   = $barang_d->fields['harga_satuan'];
             $record['nama_barang']   = $barang_d->fields['nama_barang'];
-            $record['status']   = 0;
+            $record['status']   = $status;
+            $record['keterangan']   = $keterangan;
             $record['create_id']   = $this->S['userdata']->pid;
             $record['create_time']   = 'now()';
             $record['modify_id']   = $this->S['userdata']->pid;
@@ -341,6 +352,7 @@
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
             $no_reg = $this->get_var('no_reg');
+            $kode_reuse = $this->get_var('kode_reuse');
 
             //coding icep 9-4-12
             $pid = trim($this->get_var('pid'));//untuk menghilangkan spasi
@@ -369,19 +381,19 @@
             $startdate = $tgl[2].''.$tgl[1].''.$tgl[0];
             $enddate = $tgl2[2].''.$tgl2[1].''.$tgl2[0];
 
-            $status_bill = $this->get_var('status_bill', 'x');
-            $status_order = $this->get_var('status_order', 't');
-            
+            $tpl->assign('JAVA','');
+
             if($no_reg!='')
-                $addsql.= " AND c.no_reg='$no_reg'";
+                $addsql.= " AND e.no_reg='$no_reg'";
             
             if($pid!='')
-                $addsql.= " AND c.pid='$pid'";
+                $addsql.= " AND e.pid='$pid'";
                 
             if($nama!='')
-                $addsql.= " AND (lower(f.name_real) LIKE '%%".strtolower($nama)."%%' OR lower(c.nama_bebas) LIKE '%%".strtolower($nama)."%%')";
-            
-            $tpl->assign('JAVA','');
+                $addsql.= " AND (lower(f.name_real) LIKE '%%".strtolower($nama)."%%' OR lower(e.nama_bebas) LIKE '%%".strtolower($nama)."%%')";
+
+            if($kode_reuse!='')
+                $addsql.= " AND lower(a.kode_reuse) LIKE '%".strtolower($kode_reuse)."%'";
 
             $sqlsb = "SELECT 'Semua' AS name, 'x' AS id UNION
                     SELECT 'Lunas' AS name, 't' AS id UNION
@@ -404,16 +416,24 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT a.*, b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse
+            $sql = "SELECT a.*, b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, get_name(a.create_id) as user_req,TO_CHAR(a.create_time, 'DD Mon YYYY') as tanggal_req,
+                    (CASE WHEN e.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli, b.nama_brg,
+                    (CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END) as nama_pasien, e.pid, d.no_resep, TO_CHAR(d.tanggal, 'DD Mon YYYY') as tanggal, e.no_reg
                     FROM request_reuse a
                     JOIN mst_barang b ON a.kode_brg = b.kode_brg
+                    LEFT JOIN transaksi_d c ON a.kode_trans_d = c.kode_trans_d
+                    LEFT JOIN transaksi d ON c.kode_trans = d.kode_trans
+                    LEFT JOIN regpatient e ON d.noreg = e.regpid
+                    LEFT JOIN person f ON e.pid = f.pid
+                    LEFT JOIN department g ON e.current_dept_nr = g.did
+                    LEFT JOIN vhotel_allbed h ON e.current_bed_nr = h.hbid
                     LEFT JOIN (
                         SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
                         FROM transaksi_d
                         GROUP BY kode_reuse 
                     ) x ON x.kode_reuse = a.kode_reuse
                     WHERE DATE(a.create_time) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
-                    AND a.status IN ('0', '3')
+                    AND a.status <> '1'
                     $addsql
                     ORDER BY a.create_time ASC";
 
@@ -463,14 +483,25 @@
             while(!$rs->EOF)
             {
                 $tpl->assignDynamic('row',array(
-                    'VNO'         => $no+$num,
-                    'VRREID'      => $rs->fields['rreid'],
-                    'VKODE_REUSE' => ($rs->fields['kode_reuse'] == '') ? '-' : $rs->fields['kode_reuse'],
-                    'VLIMIT_REUSE' => $rs->fields['limit_reuse'],
+                    'VNO'           => $no+$num,
+                    'VRREID'        => $rs->fields['rreid'],
+                    'VKODE_REUSE'   => ($rs->fields['kode_reuse'] == '') ? '-' : $rs->fields['kode_reuse'],
+                    'VLIMIT_REUSE'  => $rs->fields['limit_reuse'],
                     'VKODE_TD'      => $rs->fields['kode_trans_d'],
                     'VREUSE_KE'     => $rs->fields['jumlah_reuse'],
-                    'VKODE_BRG'  => $rs->fields['kode_brg'],
-                    'VNAMA_BRG'  => $rs->fields['nama_barang'],
+                    'VKODE_BRG'     => $rs->fields['kode_brg'],
+                    'VNAMA_BRG'     => $rs->fields['nama_brg'],
+                    'VTGL_RESEP'    => $rs->fields['tanggal'],
+                    'VNM_PASIEN'    => $rs->fields['nama_pasien'],
+                    'VKET'          => $rs->fields['keterangan'],
+                    'VNO_RM'        => $this->get_medical_record_id($rs->fields['pid']),
+                    'VPOLI'         => $rs->fields['poli'],
+                    'VNOREG'        => $rs->fields['no_reg'],
+                    'VNO_RESEP'     => $rs->fields['no_resep'],
+                    'VTGL_REQ'      => $rs->fields['tanggal_req'],
+                    'VUSER_REQ'     => $rs->fields['user_req'],
+                    'DISP1'         => ($rs->fields['status'] == '0') ? '' : 'display: none;',
+                    'DISP2'         => ($rs->fields['status'] == '2') ? '' : 'display: none;',
                 ));
                 
                 $tpl->parseConcatDynamic('row');
@@ -485,19 +516,7 @@
                 'no_reg'            => $no_reg,
                 'VSTART'              => $start,
                 'VEND'                => $end,
-                'PERIODE'                 =>$base->getLang('Periode'),
-                'SAMPAI'                  =>$base->getLang('Sampai'),
-                'STATUS'                  =>$base->getLang('Status'),
-                'STATUSORDER'           =>$base->getLang('Status Order'),
-                'all'                       =>$base->getLang('Semua'),
-                'buka'                    =>$base->getLang('Buka'),
-                'tutup'                   =>$base->getLang('Tutup'),
-
-                'CHKBUKA'                 => ($stator=='buka') ? 'checked' : '',
-                'CHKTUTUP'              => ($stator=='tutup') ? 'checked' : '',
-                'CHKALL'                  => ($stator=='all') ? 'checked' : '',
-                'DISPPERIOD'            => ($stator=='buka') ? 'style="display:none"' : '',
-
+                'kode_reuse'            => $kode_reuse,
                 'TITLE_LIST_ORDER'  =>$base->getLang('Approve Reuse'),
                 'NO'                        =>$base->getLang('No'),
                 'No.RM'                   =>$base->getLang('No.RM'),
@@ -507,19 +526,8 @@
                 'NO_ORDER'              =>$base->getLang('No.Order'),
                 'NO_RM'                   =>$base->getLang('No.RM'),
                 'NM_PASIEN'             =>$base->getLang('Nama Pasien'),
-                'JNS_PASIEN'            =>$base->getLang('Tipe kunjungan'),
-                'TGL_ORDER'             =>$base->getLang('Tgl.Order'),
-                'PAKET'                   =>$base->getLang('Paket'),
-                'EDIT'                    =>$base->getLang('Isi Diagnosa'),
-                'Diagnosa'              =>$base->getLang('Catatan'),
-                'TINDAKAN PESANAN'  =>$base->getLang('TINDAKAN PESANAN'),
                 'SID'                       =>MYSID,
-                'FUNGSI'                  =>$base->getLang('Fungsi'),
-                'MASKER'                  =>$base->getLang('Masker'),
-                'CBSTATBILL'        => $cbstatbill,
                 'TYPE_REG'          => $base->getLang('Jenis Registrasi'),
-                'CBTYPE_REG'        => $cbtypereg,
-                'CB_STATUS'        => $cb_status,
             ));
 
             $this->tpl=$tpl;
@@ -531,13 +539,19 @@
             $kode_trans_d = $this->get_var('kode_trans_d', '', 'int');
             $rreid = $this->get_var('rreid', '', 'int');
             $kode_brg = $this->get_var('kode_brg', '', 'txt');
+            $d = new DateParse;
+
+            $y1 = date("y");
+            $y2 = date("Y");
 
             $base->db->commitTrans();
 
             if($kode_reuse == '' || $kode_reuse == '-'){
                 $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
     
-                $idx_reuse = $base->dbGetOne("SELECT COALESCE(count(rbid), 0) FROM reuse_brg WHERE kode_brg = '".$kode_brg."'");
+                $idx_reuse = $base->dbGetOne("SELECT COALESCE(count(rbid), 0) FROM reuse_brg WHERE kode_brg = '".$kode_brg."' AND DATE_PART('year', create_time) = $y2");
+                $idx_reuse = $idx_reuse + 1;
+                $gk_reuse = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'gudang_reuse'");
 
                 $record = array();
                 $record['kode_brg'] = $kode_brg;
@@ -547,8 +561,9 @@
                 $record['kode_trans_d']   = $kode_trans_d;
                 $record['kode_satuan'] = $barang_d->fields['kode_satuan'];
                 $record['nama_barang']   = $barang_d->fields['nama_barang'];
-                $record['kode_reuse']   = 'RS'.$kode_brg. $idx_reuse+1;
+                $record['kode_reuse']   = 'RS' . $kode_brg . '-' . $y1 . '-' . $idx_reuse;
                 $record['status']   = '1';
+                $record['kode_gk']  = $gk_reuse;
                 $record['create_id']   = $this->S['userdata']->pid;
                 $record['create_time']   = 'now()';
     
@@ -590,6 +605,66 @@
                 $base->db->rollBackTrans();
                 $result['status'] = 'gagal';
                 $result['result'] = 'Barang Gagal Diapprove';
+            }
+
+            $dtJSON[] = array(
+                'status'    => $result['status'],
+                'result'    => $result['result'],
+                'kode_brg' => $kode_brg
+            );
+
+            die(json_encode($dtJSON));
+        }
+
+        function sub_destroy_reuse ($base)/*{{{*/
+        {
+            $kode_reuse = $this->get_var('kode_reuse', '', 'txt');
+            $kode_trans_d = $this->get_var('kode_trans_d', '', 'int');
+            $rreid = $this->get_var('rreid', '', 'int');
+            $kode_brg = $this->get_var('kode_brg', '', 'txt');
+            $d = new DateParse;
+
+            $y1 = date("y");
+            $y2 = date("Y");
+
+            $base->db->commitTrans();
+
+            if($kode_reuse != '' && $kode_reuse != '-'){
+                $record = array(); 
+                $record['status']   = '5';
+                $record['modify_id']   = $this->S['userdata']->pid;
+                $record['modify_time']   = 'now()';
+
+                $sql = "SELECT * FROM reuse_brg WHERE kode_reuse = '".$kode_reuse."' AND kode_brg = '".$kode_brg."'";
+				$rs = $base->db->Execute($sql);
+				$sqlu = $base->db->GetUpdateSQL($rs, $record);
+            }
+
+            $ok = true;
+            $ok=$base->dbquery($sqlu);
+
+            if($ok){
+                $ok = $base->dbQuery("UPDATE request_reuse SET status = '3' WHERE rreid = $rreid");
+            }
+
+            if($base->db->debug)
+            {
+                $base->db->rollBackTrans();
+                die('DEBUG');
+            }
+            /*-----------------DEBUG-----------------*/
+
+            if($ok)
+            {
+                $base->db->CommitTrans();
+                $result['status'] = 'success';
+                $result['result'] = 'Barang berhasil Dihanguskan' ;
+            }
+            else
+            {
+                $base->db->rollBackTrans();
+                $result['status'] = 'gagal';
+                $result['result'] = 'Barang Gagal Dihanguskan';
             }
 
             $dtJSON[] = array(

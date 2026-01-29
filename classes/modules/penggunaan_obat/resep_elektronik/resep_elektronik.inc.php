@@ -3617,7 +3617,7 @@ class resep_elektronik extends penggunaan_obat
                       AND periode_start < '".$periode_date."'
                     ORDER BY periode_start DESC
                     LIMIT 1) c ON(a.kode_brg=c.kode_brg AND c.hcid=".$hcid." AND c.fgid=".$fgid.")
-                  WHERE a.kode_reuse = '$kode_reuse' AND a.status <>'1'";
+                  WHERE a.kode_reuse = '$kode_reuse' AND a.status = '1'";
 
           $rs  = $base->dbQuery($sql);
           

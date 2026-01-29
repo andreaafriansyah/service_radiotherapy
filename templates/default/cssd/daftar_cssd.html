@@ -1,19 +1,12 @@
 <!-- start daftar_cssd.html -->
 <script language="javascript">
-	//add auto reload/refresh page , icep 180913 
-	/*$(document).ready(function() {
-	   setInterval('refreshPage()', 30000);//reload per 30 detik
-	});
-	
-	function refreshPage() { 
-		//location.reload();
-		//alert('test reload page'); 
-	}*/
+	function ajukanBarang (kode_trans_d, kode_reuse, kode_brg, status){
 
-	function ajukanBarang (kode_trans_d, kode_reuse, kode_brg){
+		var keterangan = $("#keterangan_"+kode_reuse).val()
+
 		$.ajax({
 			url: '?mod=cssd_noheader&cmd=ajukan_cssd',
-			data: { kode_trans_d, kode_reuse, kode_brg },
+			data: { kode_trans_d, kode_reuse, kode_brg, status, keterangan },
 			dataType: 'json',
 			header: { 'X-Requested-With': 'json' },
 			success: function (data) {
@@ -57,7 +50,7 @@
 {JAVA}
 <div class="general-container">
 
-	<form class="forms" name="form1" method="POST" action="?mod=cssd&cmd=daftar_cssd">
+	<form class="forms" name="form1" method="POST" action="?mod=depo_cssd&cmd=daftar_cssd">
 
 		<header>{TITLE_LIST_ORDER}</header>
 
@@ -109,12 +102,16 @@
 			<tr>
 				<th width="3%" style="text-align: center;">{NO}</th>
 				<th width="5%" style="text-align: center;">{{Tanggal Input Resep}}</th>
+				<th width="5%" style="text-align: center;">{{User Input Resep}}</th>
 				<th width="7%" style="text-align: center;">{NM_PASIEN}</th>
 				<th width="7%" style="text-align: center;">{JNS_PASIEN}&nbsp;</th>
 				<th width="7%" style="text-align: center;">{{Barang}}</th>
 				<th width="7%" style="text-align: center;">{{Kode Reuse}}</th>
 				<th width="7%" style="text-align: center;">{{No Resep}}</th>
 				<th width="3%" style="text-align: center;">{{Jumlah}}</th>
+				<th width="3%" style="text-align: center;">{{Jumlah Reuse}}</th>
+				<th width="3%" style="text-align: center;">{{Limit Reuse}}</th>
+				<th width="7%">Keterangan</th>
 				<th width="7%" style="text-align: center;">{FUNGSI}</th>
 			</tr>
 		</thead>
@@ -127,6 +124,7 @@
 					<input type="hidden" name="kode_trans_d" id="kode_trans_d" value="{VKODE_TD}">
 				</td>
 				<td>{VTGL_ORDER}</td>
+				<td>{VUSER_ORDER}</td>
 				<td>
 					{VNM_PASIEN}
 					<span>MR#: {VNO_RM}</span>
@@ -141,9 +139,14 @@
 				<td align="center">{VKODE_REUSE}</td>
 				<td align="center">{VNO_RESEP}</td>
 				<td align="center">{VJUMLAH}</td>
+				<td align="center">{VJUMLAH_REUSE}</td>
+				<td align="center">{VLIMIT}</td>
+				<td align="center"> <textarea type="textarea" name="keterangan" id="keterangan_{VKODE_REUSE}"> </textarea></td>
 				<td align="center">
 					<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Ajukan}}"
-						onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}');" {VDISP} />
+						onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0);" {VDISP} />
+					<input type="button" class="btn btn-danger" name="danger" id="danger" value="{{Reject}}"
+						onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2);" {VDISP} />	
 				</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->

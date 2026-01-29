@@ -1671,7 +1671,9 @@ class penggunaan_obat extends Modules
         
 		$_addsql = ($_gudang_person_in != '') ? " AND a.kode_otoritas_d IN (".$_gudang_person_in.") " : " AND 1=2"; 
 
-        $sql = "SELECT a.otoritas_d, a.kode_otoritas_d FROM mst_otoritas_d a WHERE a.is_apotek = '0' AND a.kode_otoritas = '2' {$_addsql} {$add_gudang} ORDER BY a.otoritas_d";
+        $gk_reuse = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'gudang_reuse'");
+
+        $sql = "SELECT a.otoritas_d, a.kode_otoritas_d FROM mst_otoritas_d a WHERE a.kode_otoritas_d IN ($gk_reuse) ORDER BY a.otoritas_d";
         //echo $sql;
         $rs  = $base->dbquery($sql);
         //only on gb
@@ -1719,7 +1721,7 @@ class penggunaan_obat extends Modules
 			'Pemakaian Obat/Alkes'=> $base->getLang('Pemakaian Obat/Alkes'),
 			'Anda_tidak_boleh_input_resep_untuk_pasien_yang_sudah_keluar'=>$base->getLang('anda tidak boleh input pasien yang sudah keluar'),
 			'Jumlah_tidak_mencukupi,jumlah_tersedia'=>$base->getLang('Jumlah tidak mencukupi,jumlah_tersedia'),
-			'VRUANG'    => $rs->getMenu2('kode_gk',$kode_gk,true,false,0,'class="textbox" id="kode_gk"'),
+			'VRUANG'    => $rs->getMenu2('kode_gk',$kode_gk,false,false,0,'class="textbox" id="kode_gk"'),
 			'VDOK'		=> $rss->getMenu2('dr_id',$dok,false,false,0,'class="textbox"'),
 			'VKET'		=> $this->get_var('keterangan'),
 			// 'VNORES'	=> ($trid == '' )?$this->get_next_noresep($base,$is_rawatinap) : $noresep,
@@ -3298,12 +3300,12 @@ class penggunaan_obat extends Modules
 		$kode_gk = $this->get_var('kode_gk');
 
         // 2021-02-02
-		$sql = "SELECT kode_brg, kode_reuse, nama_barang FROM reuse_brg WHERE status <> '1'";
+		$sql = "SELECT kode_brg, kode_reuse, nama_barang FROM reuse_brg WHERE status = '1'";
 
 		$rs  = $base->dbQuery($sql);
 		while(!$rs->EOF)
 		{     
-			echo $rs->fields['nama_barang'].'|'.$rs->fields['kode_brg'] . '|' . $rs->fields['kode_reuse']."\n";				
+			echo $rs->fields['nama_barang'] . ' - ' . $rs->fields['kode_reuse'] .'|'.$rs->fields['kode_brg'] . '|' . $rs->fields['kode_reuse']."\n";				
 	
 			$rs->moveNext();
 		}

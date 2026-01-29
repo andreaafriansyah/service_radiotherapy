@@ -298,7 +298,7 @@
 
         var newCell3 = row.insertCell(4);
     	newCell3.align = "right";
-    	newCell3.innerHTML = "<input type='text' id='jumlah["+lastRow+"]' class='jumlahnya' name='jumlah[]' onkeypress=\"return cek_angka(event);\" size='5' style='text-align:right' value='"+jumlah+"' {DISABLE} />";
+    	newCell3.innerHTML = "<input type='text' id='jumlah["+lastRow+"]' class='jumlahnya' name='jumlah[]' readonly size='5' style='text-align:right' value='"+jumlah+"' />";
     	newCell3.innerHTML += "<input type='hidden' name='harga[]' id='harga[]' value='"+harga+"' />";
 
         var newCell4 = row.insertCell(5);
@@ -532,22 +532,20 @@
 
         async function insertData(hasil)
         {
-            var kode_satuan = hasil[1].kode_satuan;
-            // var kodeBrgList = document.getElementsByName('kode_brg[]');
+            var kodeReuseList = document.getElementsByName('kode_reuse[]');
+            var ele_cari = $('#cari_obat');
 
-            // for (var i = 0; i < kodeBrgList.length; i++)
-            // {
-            //     if (hasil[1].kode_brg == kodeBrgList[i].value)
-            //     {
-            //         //alert('Obat '+hasil[1].nama_brg+' telah berada dilist !');
-            //         talert('Obat '+hasil[1].nama_brg+' telah berada dilist !');
-            //         ele_cari.val('');
-            //         ele_cari.focus('');
-            //         return false;
-            //     }
-            // }
-
-            console.log(hasil)
+            for (var i = 0; i < kodeReuseList.length; i++)
+            {
+                if (hasil[1].kode_reuse == kodeReuseList[i].value)
+                {
+                    //alert('Obat '+hasil[1].nama_brg+' telah berada dilist !');
+                    talert('Barang Reuse dengan kode '+hasil[1].kode_reuse+' telah berada dilist !');
+                    ele_cari.val('');
+                    ele_cari.focus('');
+                    return false;
+                }
+            }
 
             updateBeforeAdd();
             addItem(hasil[1].kode_brg, hasil[1].nama_barang, hasil[1].kode_satuan, hasil[1].kode_reuse, hasil[1].harga, hasil[1].kode_satuan, hasil[1].jumlah, hasil[1].list_satuan);

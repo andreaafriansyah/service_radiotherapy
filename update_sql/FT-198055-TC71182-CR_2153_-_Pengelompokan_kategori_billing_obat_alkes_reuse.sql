@@ -15,6 +15,7 @@ CREATE TABLE public.reuse_brg (
   kode_satuan VARCHAR(32),
   nama_barang VARCHAR,
   kode_reuse VARCHAR(100),
+  kode_gk INTEGER,
   status VARCHAR(10),
   create_id INTEGER,
   create_time TIMESTAMP WITHOUT TIME ZONE,
@@ -76,6 +77,7 @@ CREATE TABLE public.request_reuse (
   nama_barang VARCHAR,
   kode_reuse VARCHAR(100),
   status VARCHAR(10),
+  keterangan TEXT, 
   create_id INTEGER,
   create_time TIMESTAMP WITHOUT TIME ZONE,
   modify_id INTEGER,
@@ -103,3 +105,7 @@ CREATE INDEX request_reuse_kode_reuse_idx ON public.request_reuse
   2 = reject
   3 = sedang digunakan
   4 = habis
+  5 = hangus
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
+VALUES ('gudang_reuse', '210', 'Kode Gudang Reuse', 'integer', 't', 7, 't');

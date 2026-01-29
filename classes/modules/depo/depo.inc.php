@@ -53,6 +53,10 @@ class depo extends Modules
           $base->getLang('Stock Status') => '?mod=room_depot&cmd=list_stok&from=depo&'.MYSID,
           $base->getLang('Kartu Stock')     => '?mod=room_depot&cmd=kartu_stock&from=depo&'.MYSID,
           $base->getLang('Pemakaian Obat dan Alkes Ruangan')	=>	'?mod=room_depot&cmd=list_not_billed&from=depo'.MYSID,
+          $base->getLang('Laporan Reuse') => array('setup.png',array(
+						$base->getLang('Laporan Penggunaan')	=> '?mod=room_depot&cmd=report_penggunaan_reuse&' . MYSID,
+						$base->getLang('Laporan List Stok') 			=> '?mod=room_depot&cmd=report_stok_reuse&' . MYSID,
+					)),
         )),
     );
     //CARA BARU SET MENU!!!
