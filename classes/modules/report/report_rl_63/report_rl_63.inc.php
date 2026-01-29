@@ -1165,30 +1165,26 @@ class Report_rl_63 extends Modules
       $dataMapping->movenext();
     }
     $sql_where = '';
-    if ($month) $sql_where .= " AND date_part('month',a.tgl_tindakan) = '$month'";
+    if ($month) $sql_where .= " AND date_part('month',b.reg_date) = '$month'";
     $rs = $base->dbQuery("WITH ranked_data AS (
                               SELECT 
-                                a.regpid, 
+                                b.regpid, 
                                 b.pid, 
-                                a.tgl_tindakan, 
-                                a.ptid, 
+                                b.reg_date, 
                                 e.data_name AS kegiatan, 
                                 f.sex, 
                                 (CASE WHEN g.data IS NULL THEN 'Luar Kota' ELSE 'Dalam Kota' END) AS kategori,
-                                ROW_NUMBER() OVER (PARTITION BY date(a.tgl_tindakan), b.pid ORDER BY a.regpid ASC) AS rn
-                              from patient_tindakan a 
-                              join regpatient b  on b.regpid = a.regpid 
-                              join poly_tdk_list_sub c on c.ptiid = a.ptiid
-                              join poly_tdk_sub pts on pts.ptsid = c.ptsid  and pts.did = b.current_dept_nr
-                              join rl_mapping_assign d on d.base_id = c.ptlsid and d.rtmid = 8
+                                ROW_NUMBER() OVER (PARTITION BY date(b.reg_date), b.pid ORDER BY b.regpid ASC) AS rn
+                              from regpatient b
+                              join rl_mapping_assign d on d.base_id = b.current_dept_nr and d.rtmid = 8
                               join rl_data_mapping e on e.rdmid = d.rdmid
                               join person f on f.pid = b.pid
                               LEFT JOIN configs g ON g.confname = 'city' AND lower(f.kabupaten) LIKE '%' || lower(g.data) || '%'
-                              where date_part('year',a.tgl_tindakan) = '$year' 
+                              where date_part('year',b.reg_date) = '$year' 
                               $sql_where
-                              ORDER BY a.regpid,e.data_name
+                              ORDER BY b.regpid,e.data_name
                           )
-                          SELECT regpid, pid, tgl_tindakan, ptid, kegiatan, sex, kategori
+                          SELECT regpid, pid, reg_date, kegiatan, sex, kategori
                           FROM ranked_data
                           WHERE rn = 1;");
     $dataKunjungan = [];
