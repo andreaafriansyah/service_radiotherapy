@@ -18228,6 +18228,7 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
 				
 				if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
 					if($rs->fields['default_debet']=='f') {
+							$bb_deb = 0;
 							$bb_kre = $laba_tahun_lalu;
 							$kre_closing = $laba_tahun_lalu + $laba_tahun_ini;
 							//echo "Ini Detailnya: \n";
