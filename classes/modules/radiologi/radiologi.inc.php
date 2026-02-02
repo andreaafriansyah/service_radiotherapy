@@ -11789,7 +11789,7 @@ class radiologi extends modules
 			$tpl = $base->_get_tpl("respon_rad_report_excel.html");
 			
 			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=respon_lab_report.xls');
+			header('Content-Disposition: attachment; filename=respon_rad_report.xls');
 
 			$filename 	= $base->kcfg['basedir']."assets/styles/reset.css";
 			$fd 		= fopen ($filename, "r");
@@ -11958,7 +11958,7 @@ class radiologi extends modules
 					LEFT JOIN radiologi_setup b ON (a.rsid = b.rsid)";
 		$rs_p = $base->dbQuery($sql_p);
 		while (!$rs_p->EOF) {
-			$pemeriksaan[$rs_p->fields['romid']] .= " - ".$rs_p->fields['jenis_periksa']."<br>";
+			$pemeriksaan[$rs_p->fields['romid']] .= "  ".$rs_p->fields['jenis_periksa']."<br>";
 			$rs_p->movenext();
 		}
 
