@@ -3333,7 +3333,7 @@
 			if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
 
 			if ($ok) {
-				if($rs->fields['source'] == 'radiologi'){
+				if($rs->fields['source'] == 'radiologi' || $rs->fields['source'] == 'laboratorium'){
                 $ok = $base->db->Execute("
                     INSERT INTO esign_document_history (
                         delete_id,
