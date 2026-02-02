@@ -161,12 +161,13 @@
             }, 'json'
         );
     
-        var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = '';
+        var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = chk05 = '';
         if(ptax == '5') chk5 = 'selected';
         else if(ptax == '15') chk15 = 'selected';
         else if(ptax == '25') chk25 = 'selected';
         else if(ptax == '30') chk30 = 'selected';
         else if(ptax == '35') chk35 = 'selected';
+	else if(ptax == '0.5') chk05 = 'selected';
         else if(ptax == '1.75') chk175 = 'selected';
         else if(ptax == '2.65') chk265 = 'selected';
         else if(ptax == '4') chk4 = 'selected';
@@ -180,6 +181,7 @@
                         "<option value='30' "+chk30+">30%</option>" +
                         "<option value='35' "+chk35+">35%</option>" +
                         "<option value='2' "+chk2+">2%</option>" +
+			"<option value='0.5' "+chk05+">0.5%</option>" +
                         "<option value='1.75' "+chk175+">1.75%</option>" +
                         "<option value='2.65' "+chk265+">2.65%</option>" +
                         "<option value='4' "+chk4+">4%</option>" +
@@ -218,8 +220,8 @@ function chTax(id, seq=1) {
         tax_rp_curr[id].setAttribute("readonly", "readonly");
         persen_tax[id].style.display = "";
         $(persen_tax[id]).find('option').hide();
-        $(persen_tax[id]).find('option[value="1.75"], option[value="2.65"], option[value="4"]').show();
-        persen_tax[id].value = '1.75'; // Default value Pasal 4
+        $(persen_tax[id]).find('option[value="0.5"],option[value="1.75"], option[value="2.65"], option[value="4"]').show();
+        persen_tax[id].value = '0.5'; // Default value Pasal 4
 
     } else {
         tax_rp_curr[id].removeAttribute("readonly");
@@ -262,12 +264,13 @@ function chTax(id, seq=1) {
             tblBody.rows[i].cells[8].id = 'taxt_type_'+i;
             $('#taxt_type_'+i+' select').attr('onchange','chTax('+i+');');
             
-             var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = '';
+             var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = chk05 = '';
             if(persen_tax[i].value == '5') chk5 = 'selected';
             else if(persen_tax[i].value == '15') chk15 = 'selected';
             else if(persen_tax[i].value == '25') chk25 = 'selected';
             else if(persen_tax[i].value == '30') chk30 = 'selected';
             else if(persen_tax[i].value == '35') chk35 = 'selected';
+	    else if(persen_tax[i].value == '0.5') chk05 = 'selected';
             else if(persen_tax[i].value == '1.75') chk175 = 'selected';
             else if(persen_tax[i].value == '2.65') chk265 = 'selected';
             else if(persen_tax[i].value == '4') chk4 = 'selected';
