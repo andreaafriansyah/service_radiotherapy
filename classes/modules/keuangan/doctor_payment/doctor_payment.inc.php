@@ -3657,6 +3657,12 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
             }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN 2024 Rawat Inap'){
               $nett_jaminan2024_ranap = $total2;
               $gross_jaminan2024_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
           }
           $nx++;
@@ -3862,6 +3868,12 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
             }else if ($title_kunjungan == 'Total Pasien KARYAWAN SMHG Rawat Inap'){
               $nett_karyawan_ranap = $total2;
               $gross_karyawan_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
 
 
@@ -3870,11 +3882,11 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 
 //   echo $gross_inhealth_rajal;die();
      $tpl->assign(array(
-        'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal),
-        'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal),
-        'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap),
+        'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal + $gross_jaminan25_rajal),
+        'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal + $nett_jaminan25_rajal),
+        'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap + $gross_jaminan25_ranap),
         'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_inhealth_ranap + $nett_bpjstk_ranap),
-        'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
+        'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal + $nett_jaminan25_ranap),
         'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
         'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
         'nett_umum_ranap'=> $this->format_money($base, $nett_umum_ranap),
@@ -3882,8 +3894,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
         'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
         'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
         'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap + $gross_karyawan_rajal + $gross_karyawan_ranap),
-        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap + $nett_karyawan_ranap + $nett_karyawan_rajal),
+        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap + $gross_karyawan_rajal + $gross_karyawan_ranap + $gross_jaminan25_ranap + $gross_jaminan25_rajal),
+        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap + $nett_karyawan_ranap + $nett_karyawan_rajal + $nett_jaminan25_ranap + $nett_jaminan25_rajal),
       ));
 
 
