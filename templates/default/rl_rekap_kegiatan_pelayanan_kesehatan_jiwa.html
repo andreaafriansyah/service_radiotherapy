@@ -1,0 +1,141 @@
+<!-- start rl rekap kegiatan pelayanan kesehatan jiwa -->
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px;
+		font-weight: bold;
+    }
+
+	.txt-center{
+		text-align: center !important;
+	}
+
+	.btnx {
+		background-color: #d54848;
+		border: none;
+		color: white;
+		padding: 8px 8px;
+		font-size: 11px;
+		font-weight: bold;
+		cursor: pointer;
+		margin-right: 10px;
+		float: right;
+		margin-right: -10px;
+		margin-top: -6px;
+		border-top-left-radius: 10px;
+		border-bottom-left-radius: 10px;
+	}
+
+	/* Darker background on mouse-over */
+	.btnx:hover {
+		background-color: #8e3535;
+		color: white;
+	}
+
+	.popover-content{
+		display:none;
+		position: absolute;
+		left: 105%;
+		display: none;
+		font-size: 9pt;
+		background-color: rgba(230, 230, 230, 1);
+		padding: 10px 20px;
+		border-radius: 16px;
+		font-family: Tahoma, Verdana, Segoe, sans-serif;
+		font-weight: normal;
+		z-index:111;
+		width:300px;
+	}
+
+	.popover-content:hover{
+		display:none!important;
+	}
+	.card-2:hover .popover-content{
+		display: block;
+	}
+</style>
+<div class="general-container">
+	<form name="search" method="POST" action="#" class="forms" id="frm">
+		<input type="hidden" id="xls" name="xls">
+		<header>
+			Formulir RL 3.15 Rekapitulasi Kegiatan Pelayanan Kesehatan Jiwa
+			<button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label>TAHUN</label>
+					{VCB_YEAR}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-kesehatan-jiwa">
+		<thead>
+			<tr>
+				<th class="bg-color-bluelight txt-center" width="2%">No</th>
+				<th class="txt-center">Jenis Kegiatan</th>
+                <th class="txt-center">Laki-laki</th>
+                <th class="txt-center">Perempuan</th>
+                <th class="txt-center">Jumlah</th>
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{vno}</td>
+				<td>{vparam}</td>
+				<td align="center">{vjml_l}</td>
+				<td align="center">{vjml_p}</td>
+				<td align="center">{vjml}</td>
+		  	</tr>  
+		  	<!-- END DYNAMIC BLOCK: row -->  
+	    </tbody>
+		<tfoot>
+			<tr>
+				<td class="bg-color-bluelight" align="center">99</td>
+				<td class="bg-color-bluelight">TOTAL</td>
+				<td class="bg-color-bluelight" align="center">{vtotal_l}</td>
+				<td class="bg-color-bluelight" align="center">{vtotal_p}</td>
+				<td class="bg-color-bluelight" align="center">{vtotal}</td>
+		  	</tr>
+		</tfoot>
+	</table>
+</div>
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(60% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian Formulir RL 3.15 Rekapitulasi Kegiatan Pelayanan Kesehatan Jiwa sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td>Data yang ditampilkan harus terlebih dahulu dimapping di Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.15 Rekapitulasi Kegiatan Pelayanan Kesehatan Jiwa</td>
+            </tr>
+			<tr>
+                <td width="2%" align="center">2.</td>
+                <td>Data kegiatan kesehatan jiwa diisi dengan jumlah kegiatan pelayanan kesehatan jiwa yang diberikan menurut jenis kegiatan pelayanannya.</td>
+            </tr>
+        </table>
+    </div>
+</dialog>
+<script>
+	function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+</script>
+
+<!-- end rl  rekap kegiatan pelayanan farmsai RS - Resep  -->

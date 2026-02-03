@@ -1,0 +1,51 @@
+<!-- start Rekapitulasi Kegiatan Pelayanan Farmasi RS - Pengadaan Obat -->
+<header>
+	Formulir RL 3.17 Rekapitulasi Kegiatan Pelayanan Farmasi RS - Pengadaan Obat
+	<br>
+	Periode : {YEAR}
+</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-kegiatan-kb">
+	<thead>
+		<tr>
+			<th class="bg-color-bluelight txt-center">No</th>
+			<th class="bg-color-bluelight txt-center">Golongan</th>
+			<th class="bg-color-bluelight txt-center">Jumlah Item Obat</th>
+			<th class="bg-color-bluelight txt-center"> Jumlah Item Obat Yang Tersedia Di Rumah Sakit</th>
+		</tr>
+	</thead>
+	<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>1</td>
+			<td> Obat Generik Formularium Nasional </td>
+			<td>{VGEN_FORNAS}</td>
+			<td>{VJML_GEN_FORNAS}</td>
+		</tr>
+		<tr>
+			<td>2</td>
+			<td> Obat Generik Non Formularium Nasional </td>
+			<td>{VGEN_NON_FORNAS}</td>
+			<td>{VJML_GEN_NON_FORNAS}</td>
+		</tr>
+		<tr>
+			<td>3</td>
+			<td> Obat Non Generik Formularium Nasional </td>
+			<td>{VNON_GEN_FORNAS}</td>
+			<td>{VJML_NON_GEN_FORNAS}</td>
+		</tr>
+		<tr>
+			<td>4</td>
+			<td> Obat Non Generik Non Formularium Nasional </td>
+			<td>{VNON_GEN_NON_FORNAS}</td>
+			<td>{VJML_NON_GEN_NON_FORNAS}</td>
+		</tr>
+		<tr>
+			<td class="bg-color-bluelight">99</td>
+			<td class="bg-color-bluelight"> Total </td>
+			<td class="bg-color-bluelight">{TOTAL_1}</td>
+			<td class="bg-color-bluelight">{TOTAL_2}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->  
+	</tbody>
+</table>
+<!-- end rl Rekapitulasi Kegiatan Pelayanan Farmasi RS - Pengadaan Obat -->

@@ -1,0 +1,55 @@
+<!-- start rl rekap kegiatan kb-->
+<header>
+    RL 3.16  Rekapitulasi Kegiatan Pelayanan Keluarga Berencana
+    <br>
+    Periode : {YEAR}
+</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-kegiatan-kb">
+	<thead>
+		<tr>
+			<th rowspan="2" class="bg-color-bluelight txt-center">No</th>
+			<th rowspan="2" class="bg-color-bluelight txt-center">Jenis Pelayanan Keluarga Berencana</th>
+			<th colspan="4" class="bg-color-bluelight txt-center"> Pelayanan KB</th>
+			<th rowspan="2" class="bg-color-bluelight txt-center"> Komplikasi KB</th>
+			<th rowspan="2" class="bg-color-bluelight txt-center"> Kegagalan KB</th>
+			<th rowspan="2" class="bg-color-bluelight txt-center"> Efek Samping</th>
+			<th rowspan="2" class="bg-color-bluelight txt-center"> Drop Out</th>
+		</tr>
+		<tr>
+			<th class="bg-color-bluelight txt-center"> Pasca Persalinan </th>
+			<th class="bg-color-bluelight txt-center"> Pasca Keguguran </th>
+			<th class="bg-color-bluelight txt-center"> Interval </th>
+			<th class="bg-color-bluelight txt-center"> Total </th>
+			
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VPASCA_PERSALINAN}</td>
+			<td>{VPASCA_KEGUGURAN}</td>
+			<td>{VINTERVAL}</td>
+			<td class="bg-color-bluelight">{VSUB_TOTAL}</td>
+			<td>0</td>
+			<td>0</td>
+			<td>0</td>
+			<td>0</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->  
+		<tr>
+			<td class="bg-color-bluelight">99</td>
+			<th class="bg-color-bluelight">TOTAL</th>
+			<td class="bg-color-bluelight">{VTOTAL_PASCA_PERSALINAN}</td>
+			<td class="bg-color-bluelight">{VTOTAL_PASCA_KEGUGURAN}</td>
+			<td class="bg-color-bluelight">{VTOTAL_INTERVAL}</td>
+			<td class="bg-color-bluelight">{VTOTAL_ALL}</td>
+			<td class="bg-color-bluelight">0</td>
+			<td class="bg-color-bluelight">0</td>
+			<td class="bg-color-bluelight">0</td>
+			<td class="bg-color-bluelight">0</td>
+		</tr>
+	</tbody>
+</table>
+<!-- end rl kegiatan kb -->

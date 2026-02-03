@@ -204,28 +204,123 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat($base){
-      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat.html');
-      $yearNow = date('Y');
-      $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      $ynow = $this->get_var('ryear',date('Y'));
-      $ryear = '<select name="ryear" id="ryear" width="100%;">';
-
-      for ($i=2015; $i <= $yearNow ; $i++) {
-        $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      // $base->db->debug=true;
+      $xls = $this->get_var('xls','','txt');
+    
+      if($xls){
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_FARMASI_RS_PENGADAAN_OBAT.xls');
+        $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat_xls.html');
+      }else{
+        $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat.html');
       }
 
-      $ryear .= "</select>";
-      $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
-      foreach ($months as $index => $month) {
-          $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+      $year = $this->get_var('year', date('Y'), 'int');
+      
+      $dp = new dateparse;
+
+      // KARENA CODE GENERIK MASIH HARDCODE, JADI CUSTOM AJA YA KALO BEDA
+      $map_generik = [1,2];
+      
+      $sql = "SELECT
+                string_agg(a.kode_lokasi::text, ',') FILTER (WHERE b.rdmid = 466) AS fornas,
+                string_agg(a.kode_lokasi::text, ',') FILTER (WHERE b.rdmid = 467) AS non_fornas
+              FROM mst_lokasi a
+              JOIN rl_mapping_assign b ON (b.base_id = a.kode_lokasi AND b.rtmid = 15)";
+      $map_fornas = $base->db->getRow($sql);
+
+      $bind_generik = "'" . implode("','", $map_generik) . "'"; // KOLOM GENERIK TIPE NYA CHAR JADI BENTUK ARRAY NYA HARUS STRING
+      $bind_fornas = $map_fornas['fornas'];
+      $bind_nonfornas = $map_fornas['non_fornas'];
+
+      $select_fornas_1 = [
+        '0 AS gen_fornas',
+        '0 AS nongen_fornas',
+      ];
+      $select_nonfornas_1 = [
+        '0 AS gen_nonfornas',
+        '0 AS nongen_nonfornas',
+      ];
+      $select_fornas_2 = [
+        '0 AS jml_gen_fornas',
+        '0 AS jml_nongen_fornas'
+      ];
+      $select_nonfornas_2 = [
+        '0 AS jml_gen_nonfornas',
+        '0 AS jml_nongen_nonfornas'
+      ];
+      if ($bind_fornas) {
+        $select_fornas_1 = [
+          "SUM(CASE WHEN a.generik IN ($bind_generik) AND a.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS gen_fornas",
+          "SUM(CASE WHEN a.generik NOT IN ($bind_generik) AND a.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS nongen_fornas",
+        ];
+
+        $select_fornas_2 = [
+          "SUM(CASE WHEN x.generik IN ($bind_generik) AND x.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS jml_gen_fornas",
+          "SUM(CASE WHEN x.generik NOT IN ($bind_generik) AND x.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS jml_nongen_fornas",
+        ];
       }
-      $rmonth .= "</select>";
+      if ($bind_nonfornas) {
+        $select_nonfornas_1 = [
+          "SUM(CASE WHEN a.generik IN ($bind_generik) AND a.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS gen_nonfornas",
+          "SUM(CASE WHEN a.generik NOT IN ($bind_generik) AND a.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS nongen_nonfornas",
+        ];
 
+        $select_nonfornas_2 = [
+          "SUM(CASE WHEN x.generik IN ($bind_generik) AND x.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS jml_gen_nonfornas",
+          "SUM(CASE WHEN x.generik NOT IN ($bind_generik) AND x.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS jml_nongen_nonfornas",
+        ];
+      }
 
+      $sql = "SELECT
+                " . implode(",\n", array_merge($select_fornas_1, $select_nonfornas_1)) . "
+              FROM mst_barang a
+              WHERE a.is_logistik iS FALSE AND a.is_aktif IS TRUE";
+      $datas = $base->dbQuery($sql);
+
+      $sql = "SELECT
+                " . implode(",\n", array_merge($select_fornas_2, $select_nonfornas_2)) . "
+              FROM (
+                SELECT aa.kode_brg, cc.kode_lokasi, cc.kode_benbrg, SUM(aa.vol * bb.isikecil) AS stok, cc.generik
+                FROM gl_transdetail aa
+                LEFT JOIN barang_satuan bb ON (aa.kode_brg = bb.kode_brg AND aa.kode_satuan = bb.kode_satuan)
+                INNER JOIN mst_barang cc ON (aa.kode_brg = cc.kode_brg)
+                WHERE cc.is_logistik IS FALSE
+                  AND EXTRACT(YEAR FROM aa.trans_date) = $year
+                  AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL AND aa.vol != 0
+                  AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
+                  AND aa.gttid IS NOT NULL
+                GROUP BY aa.kode_brg, cc.kode_lokasi, cc.kode_benbrg, cc.generik
+                HAVING SUM(aa.vol * bb.isikecil) > 0
+              ) x";
+      $dataw = $base->dbQuery($sql);
+
+      $gen_fornas = $datas->fields['gen_fornas'] ?: 0;
+      $gen_nonfornas = $datas->fields['gen_nonfornas'] ?: 0;
+      $nongen_fornas = $datas->fields['nongen_fornas'] ?: 0;
+      $nongen_nofornas = $datas->fields['nongen_nonfornas'] ?: 0;
+      $jml_gen_fornas = $dataw->fields['jml_gen_fornas'] ?: 0;
+      $jml_gen_nonfornas = $dataw->fields['jml_gen_nonfornas'] ?: 0;
+      $jml_nongen_fornas = $dataw->fields['jml_nongen_fornas'] ?: 0;
+      $jml_nongen_nofornas = $dataw->fields['jml_nongen_nonfornas'] ?: 0;
+      
       $tpl->assign(array(
-        'VMONTH' => $rmonth,
-        'VTAHUN' => $ynow,
-        'VCB_YEAR' => $ryear,
+        'YEAR' => $year,
+        'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+        'SID' => MYSID,
+
+        'VGEN_FORNAS' => $gen_fornas,
+        'VGEN_NON_FORNAS' => $gen_nonfornas,
+        'VNON_GEN_FORNAS' => $nongen_fornas,
+        'VNON_GEN_NON_FORNAS' => $nongen_nofornas,
+        
+        'VJML_GEN_FORNAS' => $jml_gen_fornas,
+        'VJML_GEN_NON_FORNAS' => $jml_gen_nonfornas,
+        'VJML_NON_GEN_FORNAS' => $jml_nongen_fornas,
+        'VJML_NON_GEN_NON_FORNAS' => $jml_nongen_nofornas,
+        
+        'TOTAL_1' => $gen_fornas + $gen_nonfornas + $nongen_fornas + $nongen_nofornas,
+        'TOTAL_2' => $jml_gen_fornas + $jml_gen_nonfornas + $jml_nongen_fornas + $jml_nongen_nofornas,
       ));
       $this->tpl = $tpl;
   }
@@ -252,12 +347,14 @@ class Report_rl_63 extends Modules
           $end_date = "$year-12-31";
       }
 
-      $jml_hari_periode = (($end_date - $start_date) / 86400) + 1;
-
+      $start_ts = strtotime($start_date);
+      $end_ts   = strtotime($end_date);
+      $diff = ($end_ts - $start_ts) / (60 * 60 * 24);
+      $jml_hari_periode = $diff + 1;
       $dp = new dateparse;
 
       //ini sesuai juknis
-      $nonIntensif = ['Umum','Penyakit Dalam','Kesehatan Anak','Kesehatan','Remaja','Obstetri','Ginekologi','Bedah','Bedah Orthopedi','Bedah Saraf','Luka Bakar','Saraf','Jiwa','Psikologi','Penatalaksana Penyalahgunaan NAPZA','THT','Mata','Kulit dan Kelamin','Kardiologi','Paru','Kanker','Uronefrologi','Geriatri','Radioterapi','Kedokteran Nuklir','Kusta','Rehabilitasi Medik','Isolasi','Gigi dan Mulut','Pelayanan Rawat Darurat','Perinatolog'];
+      $nonIntensif = ['Umum','Penyakit Dalam','Kesehatan Anak','Kesehatan Remaja','Obstetri','Ginekologi','Bedah','Bedah Orthopedi','Bedah Saraf','Luka Bakar','Saraf','Jiwa','Psikologi','Penatalaksana Penyalahgunaan NAPZA','THT','Mata','Kulit dan Kelamin','Kardiologi','Paru','Kanker','Uronefrologi','Geriatri','Radioterapi','Kedokteran Nuklir','Kusta','Rehabilitasi Medik','Isolasi','Gigi dan Mulut','Pelayanan Rawat Darurat','Perinatologi'];
       $icu = ['ICU'];
       $nicu = ['NICU'];
       $picu = ['PICU'];
@@ -290,12 +387,18 @@ class Report_rl_63 extends Modules
       $totBor = $totLos = $totBto = $totToi = $totNdr = $totGdr = 0;
       $count = count($jenpel);
       foreach ($jenpel as $key => $hrid) {
-          $totalBed = $base->dbGetOne("select count(a.hbid) 
-                                      from hotel_room d,hotel_bed a 
-                                      where d.hrid=a.hrid AND a.hrid IN ($hrid)");
+          // INI QUERY AMBIL DARI QUERY JML BED DI LAPORAN BOR BIAR SAMA
+          $totalBed = $base->dbGetOne("SELECT SUM(COALESCE(fn_total_bed(a.hcid, NUll, 8, 2025), 0)) AS jml_bed
+                                        FROM hotel_class a
+                                        WHERE a.hcid IN (SELECT DISTINCT aa.hcid
+                                            FROM hotel_class aa, hotel_room bb, hotel_bed cc
+                                            WHERE aa.hcid = bb.hcid AND bb.hrid = cc.hrid AND bb.is_aktif = 't' 
+                                            and bb.hrid IN ($hrid)   
+                                            ORDER BY aa.hcid) AND a.hcid <> 61 AND a.is_temp_closed = 'f' AND a.is_aktif is true   ");
 
           $data = $base->dbQuery("SELECT SUM(x.lama_rawat) as lama_rawat
                                     ,SUM(x.hari_rawat) as hari_rawat
+                                    ,SUM(x.jml_pasien_keluar) as jml_pasien_keluar
                                     ,SUM(x.jml_pasien_keluar_hidupmati) as pasien_keluar_hidupmati
                                     ,SUM(x.jml_pasien_mati_lebih48) as pasien_mati_lebih48
                                     ,SUM(x.jml_pasien_mati) as pasien_mati
@@ -303,6 +406,7 @@ class Report_rl_63 extends Modules
                                     select a.regpid,a.start_date,a.exit_date,
                                       date(a.exit_date) - date(a.start_date) as lama_rawat,
                                       (a.exit_date::date - a.start_date::date)+1 as hari_rawat,
+                                      sum(case when b.is_discharged is true then 1 else 0 end) as jml_pasien_keluar,
                                       sum(case when b.is_discharged is true and b.reg_status <> 'dead' then 1 else 0 end) as jml_pasien_keluar_hidupmati,
                                       SUM(CASE WHEN b.reg_status = 'dead' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 THEN 1 ELSE 0 END) as jml_pasien_mati_lebih48,
                                       sum(case when b.reg_status = 'dead' then 1 else 0 end) as jml_pasien_mati
@@ -310,8 +414,10 @@ class Report_rl_63 extends Modules
                                     inner join regpatient b on b.regpid = a.regpid 
                                     inner join hotel_bed c on c.hbid = b.current_bed_nr 
                                     inner join hotel_room d on d.hrid = c.hrid 
-                                    where date(a.exit_date) between '".$start_date."' and '".$end_date."' AND 
-                                    d.hrid in ($hrid)
+                                    INNER JOIN hotel_class e ON e.hcid = d.hcid
+                                    where date(a.exit_date) between '".$start_date."' and '".$end_date."' 
+                                    AND e.hcid <> 61 AND e.is_temp_closed = 'f' AND e.is_aktif is true
+                                    AND d.hrid in ($hrid)
                                     group by a.regpid,a.start_date,a.exit_date
                                     ) x");
 
@@ -320,13 +426,14 @@ class Report_rl_63 extends Modules
           $pasien_keluar_hidupmati = $data->fields['pasien_keluar_hidupmati'];
           $pasien_mati_lebih48 = $data->fields['pasien_mati_lebih48'];
           $pasien_mati = $data->fields['pasien_mati'];
+          $pasien_keluar = $data->fields['jml_pasien_keluar'];
 
           $BOR = ($totalBed * $jml_hari_periode) > 0 ? ($hari_rawat / ($totalBed * $jml_hari_periode)) * 100 : 0;
-          $LOS = $pasien_keluar_hidupmati > 0 ? ($lama_rawat / $pasien_keluar_hidupmati) : 0;
-          $BTO = $totalBed > 0 ? ($pasien_keluar_hidupmati / $totalBed) : 0;
-          $TOI = $pasien_keluar_hidupmati > 0 ? ((($totalBed * $jml_hari_periode) - $hari_rawat) / $pasien_keluar_hidupmati) : 0;
-          $NDR = $pasien_keluar_hidupmati > 0 ? ($pasien_mati_lebih48 / $pasien_keluar_hidupmati) * 1000 : 0;
-          $GDR = $pasien_keluar_hidupmati > 0 ? ($pasien_mati / $pasien_keluar_hidupmati) * 1000 : 0;
+          $LOS = $pasien_keluar > 0 ? ($lama_rawat / $pasien_keluar) : 0;
+          $BTO = $totalBed > 0 ? ($pasien_keluar / $totalBed) : 0;
+          $TOI = $pasien_keluar > 0 ? ((($totalBed * $jml_hari_periode) - $hari_rawat) / $pasien_keluar) : 0;
+          $NDR = $pasien_keluar > 0 ? ($pasien_mati_lebih48 / $pasien_keluar) * 1000 : 0;
+          $GDR = $pasien_keluar > 0 ? ($pasien_mati / $pasien_keluar) * 1000 : 0;
 
           $BOR = number_format($BOR, 2);
           $LOS = number_format($LOS, 2);
@@ -1153,30 +1260,26 @@ class Report_rl_63 extends Modules
       $dataMapping->movenext();
     }
     $sql_where = '';
-    if ($month) $sql_where .= " AND date_part('month',a.tgl_tindakan) = '$month'";
+    if ($month) $sql_where .= " AND date_part('month',b.reg_date) = '$month'";
     $rs = $base->dbQuery("WITH ranked_data AS (
                               SELECT 
-                                a.regpid, 
+                                b.regpid, 
                                 b.pid, 
-                                a.tgl_tindakan, 
-                                a.ptid, 
+                                b.reg_date, 
                                 e.data_name AS kegiatan, 
                                 f.sex, 
                                 (CASE WHEN g.data IS NULL THEN 'Luar Kota' ELSE 'Dalam Kota' END) AS kategori,
-                                ROW_NUMBER() OVER (PARTITION BY date(a.tgl_tindakan), b.pid ORDER BY a.regpid ASC) AS rn
-                              from patient_tindakan a 
-                              join regpatient b  on b.regpid = a.regpid 
-                              join poly_tdk_list_sub c on c.ptiid = a.ptiid
-                              join poly_tdk_sub pts on pts.ptsid = c.ptsid  and pts.did = b.current_dept_nr
-                              join rl_mapping_assign d on d.base_id = c.ptlsid and d.rtmid = 8
+                                ROW_NUMBER() OVER (PARTITION BY date(b.reg_date), b.pid ORDER BY b.regpid ASC) AS rn
+                              from regpatient b
+                              join rl_mapping_assign d on d.base_id = b.current_dept_nr and d.rtmid = 8
                               join rl_data_mapping e on e.rdmid = d.rdmid
                               join person f on f.pid = b.pid
                               LEFT JOIN configs g ON g.confname = 'city' AND lower(f.kabupaten) LIKE '%' || lower(g.data) || '%'
-                              where date_part('year',a.tgl_tindakan) = '$year' 
+                              where date_part('year',b.reg_date) = '$year' 
                               $sql_where
-                              ORDER BY a.regpid,e.data_name
+                              ORDER BY b.regpid,e.data_name
                           )
-                          SELECT regpid, pid, tgl_tindakan, ptid, kegiatan, sex, kategori
+                          SELECT regpid, pid, reg_date, kegiatan, sex, kategori
                           FROM ranked_data
                           WHERE rn = 1;");
     $dataKunjungan = [];
@@ -2516,20 +2619,57 @@ class Report_rl_63 extends Modules
 
     $dp = new dateparse;
 
-    $sql_where = '';
-    if ($month) $sql_where .= " AND EXTRACT(MONTH FROM aa.tgl_tindakan) = $month ";
-    if ($year) $sql_where .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+    $sql_where_tdk = '';
+    $sql_where_lab = '';
+    $sql_where_rad = '';
+    if ($month) {
+      $sql_where_tdk .= " AND EXTRACT(MONTH FROM aa.tgl_tindakan) = $month ";
+      $sql_where_lab .= " AND EXTRACT(MONTH FROM bb.order_date) = $month ";
+      $sql_where_rad .= " AND EXTRACT(MONTH FROM bb.tgl_order) = $month ";
+    }
+    if ($year) {
+      $sql_where_tdk .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+      $sql_where_lab .= " AND EXTRACT(YEAR FROM bb.order_date) = $year ";
+      $sql_where_rad .= " AND EXTRACT(YEAR FROM bb.tgl_order) = $year ";
+    }
     $sql = "SELECT a.rdmid, a.data_name, a.parent_id, a.is_header, a.data_order, COUNT(c.ptlsid) AS count_data
             FROM rl_data_mapping a
             LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
             LEFT JOIN (
-              SELECT cc.ptlsid, dd.tdkname
+              SELECT bb.ptlsid, cc.tdkname
               FROM patient_tindakan aa
-              JOIN regpatient bb ON (bb.regpid = aa.regpid)
-              JOIN poly_tdk_list_sub cc ON (cc.ptiid = aa.ptiid)
-              JOIN poly_tdk_list dd ON (cc.ptiid = dd.ptiid)
+              JOIN poly_tdk_list_sub bb ON (bb.ptiid = aa.ptiid)
+              JOIN poly_tdk_list cc ON (bb.ptiid = cc.ptiid)
               WHERE 1=1
-              {$sql_where}
+              {$sql_where_tdk}
+              UNION ALL
+              SELECT bb.ptlsid, cc.tdkname
+              FROM rehab_medik_tindakan_list aa
+              JOIN poly_tdk_list_sub bb ON (bb.ptiid = aa.ptiid)
+              JOIN poly_tdk_list cc ON (bb.ptiid = cc.ptiid)
+              WHERE 1=1
+              {$sql_where_tdk}
+              UNION ALL
+              SELECT bb.ptlsid, cc.tdkname
+              FROM hemodialisa_tindakan_list aa
+              JOIN poly_tdk_list_sub bb ON (bb.ptiid = aa.ptiid)
+              JOIN poly_tdk_list cc ON (bb.ptiid = cc.ptiid)
+              WHERE 1=1
+              {$sql_where_tdk}
+              UNION ALL
+              SELECT aa.lpid, cc.lpname
+              FROM laboratory_order_chem_detail aa
+              JOIN laboratory_order_chem bb ON (aa.locid = bb.locid)
+              JOIN laboratory_param cc ON (cc.lpid = aa.lpid)
+              WHERE 1=1
+              {$sql_where_lab}
+              UNION ALL
+              SELECT aa.rsid, cc.jenis_periksa
+              FROM radiologi_order aa
+              JOIN radiologi_order_mst bb ON (aa.romid = bb.romid)
+              JOIN radiologi_setup cc ON (cc.rsid = aa.rsid)
+              WHERE 1=1
+              {$sql_where_rad}
             ) AS c ON (b.base_id = c.ptlsid)
             WHERE a.rtmid = 5
             GROUP BY a.rdmid
@@ -3251,41 +3391,216 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_cara_bayar($base){
-    $tpl = $base->_get_tpl('rl_rekap_cara_bayar.html');
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_CARA_BAYAR.xls');
+      $tpl = $base->_get_tpl('rl_rekap_cara_bayar_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_cara_bayar.html');
+    }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
+    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs' ");
+
+    $tpl->defineDynamicBlock('row');
+
     for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      $sel = '';
+      if($i == $ynow){
+        $sel = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$sel.'> '.$i.' </option>';
     }
 
     $ryear .= "</select>";
     $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
     foreach ($months as $index => $month) {
-        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+      $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
     }
     $rmonth .= "</select>";
 
+    $kategoriMaster = [
+      '1' => 'Membayar Sendiri',
+      '2' => 'Asuransi',
+      '2.1' => 'Asuransi JKN (BPJS Kesehatan)',
+      '2.2' => 'Asuransi Pemerintah Daerah (Jamkesda)',
+      '2.3' => 'Asuransi Pemerintah Lainnya',
+      '2.4' => 'Asuransi Swasta',
+      '3' => 'Keringanan (Cost Sharing)',
+      '4' => 'Gratis',
+      '4.1' => 'Kartu Sehat',
+      '4.2' => 'Keterangan Tidak Mampu',
+      '4.3' => 'Lain-lain'
+    ];
+
+    $dataAsuransi = [];
+    foreach ($kategoriMaster as $kode => $label) {
+      $dataAsuransi[$kode] = [
+        'kode' => $kode,
+        'label' => $label,
+        'hit1' => 0,
+        'hit2' => 0,
+        'hit3' => 0,
+        'hit4' => 0,
+        'hit5' => 0,
+        'hit6' => 0,
+      ];
+    }
+
+    $mapKategori = [
+      'Umum' => '1',
+      'BPJS' => '2.1',
+      'Asuransi' => '2.4'
+    ];
+
+    $resultData = $base->dbQuery("
+      SELECT 
+          CASE 
+              WHEN aa.ifirm_id IS NULL OR aa.ifirm_id = 0 THEN 'Umum'
+              WHEN dd.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS'
+              ELSE 'Asuransi'
+          END AS kategori_asuransi,
+          sum(CASE WHEN aa.current_dept_nr = 5 AND aa.is_discharged is true THEN 1 ELSE 0 END) as pri_jpk,
+          sum(CASE WHEN aa.current_dept_nr = 5 THEN date(aa.discharge_date) - date(aa.reg_date) ELSE 0 END) as pri_jld,
+          sum(CASE WHEN aa.current_dept_nr NOT IN (5,15,16,57) OR aa.pid != 0 THEN 1 ELSE 0 END) as jprjll,
+          sum(CASE WHEN aa.current_dept_nr = 15 THEN 1 ELSE 0 END) as jprjl,
+          sum(CASE WHEN aa.current_dept_nr = 16 THEN 1 ELSE 0 END) as jprjr
+      FROM regpatient aa
+          LEFT JOIN person bb ON aa.pid = bb.pid
+          LEFT JOIN bill_patient cc ON cc.regpid = aa.regpid
+          LEFT JOIN insurance_firm dd ON aa.ifirm_id = dd.ifirm_id
+      WHERE cc.is_closed = 't'
+          AND date_part('Y', aa.reg_date) = {$ynow}
+      GROUP BY 
+          CASE 
+              WHEN aa.ifirm_id IS NULL OR aa.ifirm_id = 0 THEN 'Umum'
+              WHEN dd.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS'
+              ELSE 'Asuransi'
+          END
+    ");
+
+    while (!$resultData->EOF) {
+      $row = $resultData->fields;
+      $key = isset($mapKategori[$row['kategori_asuransi']]) ? $mapKategori[$row['kategori_asuransi']] : '2.4';
+
+      $dataAsuransi[$key]['hit1'] += (int)$row['pri_jpk'];
+      $dataAsuransi[$key]['hit2'] += (int)$row['pri_jld'];
+      $dataAsuransi[$key]['hit3'] += (int)$row['jprjl'] + (int)$row['jprjr'] + (int)$row['jprjll'];
+      $dataAsuransi[$key]['hit4'] += (int)$row['jprjl'];
+      $dataAsuransi[$key]['hit5'] += (int)$row['jprjr'];
+      $dataAsuransi[$key]['hit6'] += (int)$row['jprjll'];
+
+      $resultData->MoveNext();
+    }
+
+    $groupings = [
+      '2' => ['2.1', '2.2', '2.3', '2.4'],
+      '4' => ['4.1', '4.2', '4.3']
+    ];
+
+    foreach ($groupings as $parent => $children) {
+      foreach ($children as $child) {
+          for ($i = 1; $i <= 6; $i++) {
+            $dataAsuransi[$parent]["hit{$i}"] += $dataAsuransi[$child]["hit{$i}"];
+          }
+      }
+    }
+
+    $htmlRows = '';
+    foreach ($kategoriMaster as $kode => $label) {
+        $data = $dataAsuransi[$kode];
+        $rowTag = in_array($kode, ['2', '3', '4']) ? 'th' : 'td';
+        $class = in_array($kode, ['2', '4']) ? ' class="bg-color-bluelight"' : '';
+        $htmlRows .= "<tr>";
+        $htmlRows .= "<{$rowTag}{$class}>{$kode}</{$rowTag}>";
+        $htmlRows .= "<{$rowTag}{$class}>{$label}</{$rowTag}>";
+        for ($i = 1; $i <= 6; $i++) {
+            $val = $data["hit{$i}"];
+            $cellClass = in_array($i, [3]) || in_array($kode, ['2', '4']) ? ' class="bg-color-bluelight"' : '';
+            $htmlRows .= "<td{$cellClass}>{$val}</td>";
+        }
+        $htmlRows .= "</tr>";
+    }
+
+    $totalHits = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0, 6 => 0];
+
+    foreach (['1', '2', '3', '4'] as $kode) {
+    for ($i = 1; $i <= 6; $i++) {
+        $totalHits[$i] += $dataAsuransi[$kode]["hit{$i}"];
+      }
+    }
 
     $tpl->assign(array(
+      'VISI' => $htmlRows,
+      'KODE_RS' => $base->getLang('Kode RS'),
+      'NAMA_RS' => $base->getLang('Nama RS'),
+      'TAHUN' => $base->getLang('Tahun'),
+      'NO' => $base->getLang('No'),
+      'CARA_BAYAR' => $base->getLang(' Cara Bayar'),
+      'PASIEN_RAWAT_INAP' => $base->getLang('Pasien Rawat Inap'),
+      'JML_PAS_RAJAL' => $base->getLang('Jumlah Pasien Rawat jalan'),
+      'JML_PAS_KELUAR' => $base->getLang('Jumlah Pasien keluar'),
+      'JML_LAMA_DORAWAT' => $base->getLang('Jumlah Lama Rawat'),
+      'LABORATORIUM' => $base->getLang('Laboratorium'),
+      'RADIOLOGI' => $base->getLang('Radiologi'),
+      'LAIN_LAIN' => $base->getLang('Lain-lain'),
+      'MEMBAYAR' => $base->getLang('Membayar'),
+      'PENUH' => $base->getLang('Penuh'),
+      'KERINGANAN' => $base->getLang('Keringanan'),
+      'ASURANSI' => $base->getLang('Asuransi'),
+      'ASKES' => $base->getLang('Askes'),
+      'ASURANSI_LAIN' => $base->getLang('Asuransi Lain'),
+      'JAMKESMAS' => $base->getLang('Jamkesmas/Jamkesda'),
+      'KONTRAK' => $base->getLang('Kontrak'),
+      'GRATIS' => $base->getLang('Gratis'),
+      'KARTU_SEHAT' => $base->getLang('Kartu Sehat'),
+      'KETERANGAN_TIDAK_MAMPU' => $base->getLang('Keterangan Tidak Mampu'),
+      'LAIN_LAIN' => $base->getLang('Lain-lain'),
+      'TOTAL' => $base->getLang('Total'),
+      'TOTAL_1' => $totalHits[1],
+      'TOTAL_2' => $totalHits[2],
+      'TOTAL_3' => $totalHits[3],
+      'TOTAL_4' => $totalHits[4],
+      'TOTAL_5' => $totalHits[5],
+      'TOTAL_6' => $totalHits[6],
+      'CARI' => $base->getLang('Cari'),
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
+      'SID' => MYSID,
     ));
+    
     $this->tpl = $tpl;
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_kesehatan_jiwa($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_kesehatan_jiwa.html');
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Kesehatan_Jiwa.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_kesehatan_jiwa_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_kesehatan_jiwa.html');
+    }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
+    $tpl->defineDynamicBlock('row');
+
     for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      $sel = '';
+      if($i == $ynow){
+        $sel = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$sel.'> '.$i.' </option>';
     }
 
     $ryear .= "</select>";
@@ -3294,52 +3609,214 @@ class Report_rl_63 extends Modules
         $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
     }
     $rmonth .= "</select>";
-
-
     $tpl->assign(array(
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
     ));
+
+    
+    $tgl1 = $ynow."-01-01";
+    $tgl2 = ($ynow+1)."-01-01";
+
+    $rs = $base->dbQuery("SELECT 
+                              d.data_name as param, 
+                              SUM(CASE 
+                                      WHEN a.tgl_tindakan >= '".$tgl1."' AND a.tgl_tindakan < '".$tgl2."' and f.sex = 'm' 
+                                      THEN a.jumlah 
+                                      ELSE 0 
+                                  END) as jml_laki,
+                              SUM(CASE 
+                                      WHEN a.tgl_tindakan >= '".$tgl1."' AND a.tgl_tindakan < '".$tgl2."' and f.sex = 'f' 
+                                      THEN a.jumlah 
+                                      ELSE 0 
+                                  END) as jml_perempuan
+                          FROM rl_data_mapping d
+                          LEFT JOIN rl_mapping_assign c ON d.rdmid = c.rdmid AND c.rtmid = 6 
+                          LEFT JOIN poly_tdk_list_sub b ON c.base_id = b.ptlsid 
+                          LEFT JOIN patient_tindakan a ON b.ptiid = a.ptiid
+                          left join poly_tdk_sub g on g.ptsid = b.ptsid
+                          left join regpatient e on e.regpid = a.regpid and g.did = e.current_dept_nr
+                          left join person f on f.pid = e.pid
+                          WHERE d.rtmid = 6
+                          GROUP BY d.data_name,d.data_order
+                          ORDER BY d.data_order");
+
+    if ($rs->EOF){
+      $tpl->assign('row',"<tr><td colspan='3'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+    }
+
+    $no = 1;
+    $total = 0;
+    $total_l = 0;
+    $total_p = 0;
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vparam' => $rs->fields['param'],
+            'vjml_l' => $rs->fields['jml_laki'],
+            'vjml_p' => $rs->fields['jml_perempuan'],
+            'vjml' => $rs->fields['jml_laki'] + $rs->fields['jml_perempuan'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $total += $rs->fields['jml_laki'] + $rs->fields['jml_perempuan'];
+      $total_l += $rs->fields['jml_laki'];
+      $total_p += $rs->fields['jml_perempuan'];
+      $rs->movenext();
+    }
+
+    $tpl->assign('vtotal',$total); 
+    $tpl->assign('vtotal_l',$total_l); 
+    $tpl->assign('vtotal_p',$total_p); 
+
     $this->tpl = $tpl;
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_farmasi_rs_resep($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_resep.html');
+    // $base->db->debug=true;
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_FARMASI_RS_RESEP.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_resep_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_resep.html');
+    }
+
     $yearNow = date('Y');
-    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $ynow = $this->get_var('ryear',date('Y'));
-    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    $year = $this->get_var('year', date('Y'), 'int');
 
-    for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    $dp = new dateparse;
+
+    // KARENA CODE GENERIK MASIH HARDCODE, JADI CUSTOM AJA YA KALO BEDA
+    $map_generik = [1,2];
+
+    $sql = "SELECT
+                string_agg(a.kode_lokasi::text, ',') FILTER (WHERE b.rdmid = 466) AS fornas,
+                string_agg(a.kode_lokasi::text, ',') FILTER (WHERE b.rdmid = 467) AS non_fornas
+              FROM mst_lokasi a
+              JOIN rl_mapping_assign b ON (b.base_id = a.kode_lokasi AND b.rtmid = 15)";
+      $map_fornas = $base->db->getRow($sql);
+
+      $bind_generik = "'" . implode("','", $map_generik) . "'"; // KOLOM GENERIK TIPE NYA CHAR JADI BENTUK ARRAY NYA HARUS STRING
+      $bind_fornas = $map_fornas['fornas'];
+      $bind_nonfornas = $map_fornas['non_fornas'];
+
+    $select_fornas = [
+      '0 AS rajal_gen_fornas',
+      '0 AS rajal_nongen_fornas',
+      '0 AS igd_gen_fornas',
+      '0 AS igd_nongen_fornas',
+      '0 AS ranap_gen_fornas',
+      '0 AS ranap_nongen_fornas',
+    ];
+    $select_nonfornas = [
+      '0 AS rajal_gen_nonfornas',
+      '0 AS rajal_nongen_nonfornas',
+      '0 AS igd_gen_nonfornas',
+      '0 AS igd_nongen_nonfornas',
+      '0 AS ranap_gen_nonfornas',
+      '0 AS ranap_nongen_nonfornas',
+    ];
+    if ($bind_fornas) {
+      $select_fornas = [
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS rajal_gen_fornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik NOT IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS rajal_nongen_fornas",
+
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS igd_gen_fornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik NOT IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS igd_nongen_fornas",
+
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS ranap_gen_fornas",
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik NOT IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS ranap_nongen_fornas",
+      ];
+    }
+    if ($bind_nonfornas) {
+      $select_nonfornas = [
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS rajal_gen_nonfornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik NOT IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS rajal_nongen_nonfornas",
+
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS igd_gen_nonfornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik NOT IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS igd_nongen_nonfornas",
+        
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS ranap_gen_nonfornas",
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik NOT IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS ranap_nongen_nonfornas",
+      ];
     }
 
-    $ryear .= "</select>";
-    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
-    foreach ($months as $index => $month) {
-        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
-    }
-    $rmonth .= "</select>";
+    $sql = "SELECT
+              " . implode(",\n", array_merge($select_fornas, $select_nonfornas)) . "
+            FROM bill_patient_row a
+            JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
+            JOIN mst_barang c ON c.kode_brg = b.kode_brg
+            JOIN regpatient reg ON reg.regpid = a.regpid
+            WHERE c.is_logistik iS FALSE AND EXTRACT(YEAR FROM a.input_date) = $year";
+    $datas = $base->dbQuery($sql);
 
+    $rajal_gen_fornas = $datas->fields['rajal_gen_fornas'] ?: 0;
+    $rajal_nongen_fornas = $datas->fields['rajal_nongen_fornas'] ?: 0;
+    $igd_gen_fornas = $datas->fields['igd_gen_fornas'] ?: 0;
+    $igd_nongen_fornas = $datas->fields['igd_nongen_fornas'] ?: 0;
+    $ranap_gen_fornas = $datas->fields['ranap_gen_fornas'] ?: 0;
+    $ranap_nongen_fornas = $datas->fields['ranap_nongen_fornas'] ?: 0;
+
+    $rajal_gen_nonfornas = $datas->fields['rajal_gen_nonfornas'] ?: 0;
+    $rajal_nongen_nonfornas = $datas->fields['rajal_nongen_nonfornas'] ?: 0;
+    $igd_gen_nonfornas = $datas->fields['igd_gen_nonfornas'] ?: 0;
+    $igd_nongen_nonfornas = $datas->fields['igd_nongen_nonfornas'] ?: 0;
+    $ranap_gen_nonfornas = $datas->fields['ranap_gen_nonfornas'] ?: 0;
+    $ranap_nongen_nonfornas = $datas->fields['ranap_nongen_nonfornas'] ?: 0;
 
     $tpl->assign(array(
-      'VMONTH' => $rmonth,
-      'VTAHUN' => $ynow,
-      'VCB_YEAR' => $ryear,
+      'YEAR' => $year,
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+
+      'VRAJAL_GEN_FORNAS' => $rajal_gen_fornas,
+      'VRAJAL_GEN_NON_FORNAS' => $rajal_gen_nonfornas,
+      'VRAJAL_NON_GEN_FORNAS' => $rajal_nongen_fornas,
+      'VRAJAL_NON_GEN_NON_FORNAS' => $rajal_nongen_nonfornas,
+      'TOTAL_RAJAL' => $rajal_gen_fornas + $rajal_gen_nonfornas + $rajal_nongen_fornas + $rajal_nongen_nonfornas,
+
+      'VIGD_GEN_FORNAS' => $igd_gen_fornas,
+      'VIGD_GEN_NON_FORNAS' => $igd_gen_nonfornas,
+      'VIGD_NON_GEN_FORNAS' => $igd_nongen_fornas,
+      'VIGD_NON_GEN_NON_FORNAS' => $igd_nongen_nonfornas,
+      'TOTAL_IGD' => $igd_gen_fornas + $igd_gen_nonfornas + $igd_nongen_fornas + $igd_nongen_nonfornas,
+
+      'VRANAP_GEN_FORNAS' => $ranap_gen_fornas,
+      'VRANAP_GEN_NON_FORNAS' => $ranap_gen_nonfornas,
+      'VRANAP_NON_GEN_FORNAS' => $ranap_nongen_fornas,
+      'VRANAP_NON_GEN_NON_FORNAS' => $ranap_nongen_nonfornas,
+      'TOTAL_RANAP' => $ranap_gen_fornas + $ranap_gen_nonfornas + $ranap_nongen_fornas + $ranap_nongen_nonfornas,
     ));
     $this->tpl = $tpl;
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_gigi_mulut($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_gigi_mulut.html');
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Gigi_dan_Mulut.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_gigi_mulut_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_gigi_mulut.html');
+    }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
+    $tpl->defineDynamicBlock('row');
+
     for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      $sel = '';
+      if($i == $ynow){
+        $sel = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$sel.'> '.$i.' </option>';
     }
 
     $ryear .= "</select>";
@@ -3348,32 +3825,184 @@ class Report_rl_63 extends Modules
         $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
     }
     $rmonth .= "</select>";
-
-
     $tpl->assign(array(
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
     ));
+
+    
+    $tgl1 = $ynow."-01-01";
+    $tgl2 = ($ynow+1)."-01-01";
+
+    $rs = $base->dbQuery("SELECT 
+                                d.data_name as param, 
+                                SUM(CASE 
+                                        WHEN a.tgl_tindakan >= '".$tgl1."' AND a.tgl_tindakan < '".$tgl2."' 
+                                        THEN a.jumlah 
+                                        ELSE 0 
+                                    END) as jml
+                            FROM rl_data_mapping d
+                            LEFT JOIN rl_mapping_assign c ON d.rdmid = c.rdmid AND c.rtmid = 4 
+                            LEFT JOIN poly_tdk_list_sub b ON c.base_id = b.ptlsid 
+                            LEFT JOIN patient_tindakan a ON b.ptiid = a.ptiid
+			                      left join poly_tdk_sub g on g.ptsid = b.ptsid
+                            left join regpatient e on e.regpid = a.regpid and g.did = e.current_dept_nr
+                            WHERE d.rtmid = 4
+                            GROUP BY d.data_name,d.data_order
+                            ORDER BY d.data_order");
+
+    if ($rs->EOF){
+      $tpl->assign('row',"<tr><td colspan='3'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+    }
+
+    $no = 1;
+    $total = 0;
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vparam' => $rs->fields['param'],
+            'vjml' => $rs->fields['jml'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $total += $rs->fields['jml'];
+      $rs->movenext();
+    }
+
+    $tpl->assign('vtotal',$total); 
+
     $this->tpl = $tpl;
   }
 
   function sub_rl_rekap_kegiatan_kb($base){
+    // $base->db->debug=true;
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Keluarga_Berencana.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_kb_xls.html');
+    }else{
       $tpl = $base->_get_tpl('rl_rekap_kegiatan_kb.html');
-      $ynow = $this->get_var('ryear',date('Y'));
-      $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    }
 
-      for ($i=2015; $i <= 2025 ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
-      }
+    $year = $this->get_var('year', date('Y'), 'int');
 
-      $ryear .= "</select>";
+    $dp = new dateparse;
 
-      $tpl->assign(array(
-      'VTAHUN' => $ynow,
-      'VCB_YEAR' => $ryear,
-      ));
-      $this->tpl = $tpl;
+    $sql_where = '';
+    if ($year) {
+      $sql_where .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+    }
+
+    $sql = "SELECT a.rdmid, a.data_name, a.data_order
+              , COUNT(CASE WHEN c.status = 'PP' THEN 1 END) AS pasca_persalinan
+              , COUNT(CASE WHEN c.status = 'PK' THEN 1 END) AS pasca_keguguran
+              , COUNT(CASE WHEN c.status = 'I' THEN 1 END) AS interval
+            FROM rl_data_mapping a
+            LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+            LEFT JOIN (
+              SELECT 
+                cc.ptlsid, dd.tdkname,
+                (
+                  SELECT CASE
+                    WHEN EXISTS (
+                      SELECT 1
+                      FROM patient_tindakan mm
+                      JOIN regpatient nn ON (nn.regpid = aa.regpid)
+                      JOIN poly_tdk_list_sub oo ON (oo.ptiid = mm.ptiid)
+                      JOIN poly_tdk_list pp ON (oo.ptiid = pp.ptiid)
+                      LEFT JOIN rl_mapping_assign qq ON (qq.base_id = oo.ptlsid)
+                      WHERE mm.regpid = (
+                        SELECT aaa.regpid
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) AND qq.rtmid = 17 AND qq.rdmid = 476
+                      AND EXTRACT( DAY FROM nn.reg_date - (
+                        SELECT aaa.reg_date
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) ) < 42
+                    ) THEN 'PP'
+                    WHEN EXISTS (
+                      SELECT 1
+                      FROM patient_tindakan mm
+                      JOIN regpatient nn ON (nn.regpid = aa.regpid)
+                      JOIN poly_tdk_list_sub oo ON (oo.ptiid = mm.ptiid)
+                      JOIN poly_tdk_list pp ON (oo.ptiid = pp.ptiid)
+                      LEFT JOIN rl_mapping_assign qq ON (qq.base_id = oo.ptlsid)
+                      WHERE mm.regpid = (
+                        SELECT aaa.regpid
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) AND qq.rtmid = 17 AND qq.rdmid = 477
+                      AND EXTRACT( DAY FROM nn.reg_date - (
+                        SELECT aaa.reg_date
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) ) < 14
+                    ) THEN 'PK'
+                    ELSE 'I'
+                  END
+                ) AS status
+              FROM patient_tindakan aa
+              JOIN regpatient bb ON (bb.regpid = aa.regpid)
+              JOIN poly_tdk_list_sub cc ON (cc.ptiid = aa.ptiid)
+              JOIN poly_tdk_list dd ON (cc.ptiid = dd.ptiid)
+              WHERE 1=1
+              $sql_where
+            ) AS c ON (b.base_id = c.ptlsid)
+            WHERE a.rtmid = 16
+            GROUP BY a.rdmid
+            ORDER BY a.data_order";
+
+    $datas = $base->dbQuery($sql);
+
+    $tpl->defineDynamicBlock('row');
+
+    $sub_total = 0;
+    $total_pasca_persalinan = 0;
+    $total_pasca_keguguran = 0;
+    $total_interval = 0;
+    $total_all = 0;
+    while($data = $datas->fetchRow()){
+      $sub_total = intval($data['pasca_persalinan']) + intval($data['pasca_keguguran']) + intval($data['interval']);
+      $total_pasca_persalinan += intval($data['pasca_persalinan']);
+      $total_pasca_keguguran += intval($data['pasca_keguguran']);
+      $total_interval += intval($data['interval']);
+      $total_all += $sub_total;
+
+      $tpl->assignDynamic('row', [
+        'VNO' => $data['data_order'],
+        'VNAME' => $data['data_name'],
+        'VPASCA_PERSALINAN' => $data['pasca_persalinan'],
+        'VPASCA_KEGUGURAN' => $data['pasca_keguguran'],
+        'VINTERVAL' => $data['interval'],
+        'VSUB_TOTAL' => $sub_total,
+      ]);
+
+      $tpl->parseConcatDynamic('row');
+    }
+    
+
+    $tpl->assign(array(
+      'YEAR' => $year,
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'VTOTAL_PASCA_PERSALINAN' => $total_pasca_persalinan,
+      'VTOTAL_PASCA_KEGUGURAN' => $total_pasca_keguguran,
+      'VTOTAL_INTERVAL' => $total_interval,
+      'VTOTAL_ALL' => $total_all,
+      'SID' => MYSID,
+    ));
+    $this->tpl = $tpl;
   }
 
   function sub_rekap_rawat_inap($base)
@@ -3677,14 +4306,28 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_rehabilitasi_medik($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rehabilitasi_medik.html');
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Rehab_Medik.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rehabilitasi_medik_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rehabilitasi_medik.html');
+    }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
+    $tpl->defineDynamicBlock('row');
+
     for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      $sel = '';
+      if($i == $ynow){
+        $sel = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$sel.'> '.$i.' </option>';
     }
 
     $ryear .= "</select>";
@@ -3693,13 +4336,97 @@ class Report_rl_63 extends Modules
         $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
     }
     $rmonth .= "</select>";
-
-
     $tpl->assign(array(
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
     ));
+
+    
+    $tgl1 = $ynow."-01-01";
+    $tgl2 = ($ynow+1)."-01-01";
+
+    $rs = $base->dbQuery("SELECT 
+                                d.data_name as param, 
+                                d.is_header,
+                                SUM(CASE 
+                                        WHEN a.tgl_tindakan >= '".$tgl1."' AND a.tgl_tindakan < '".$tgl2."' 
+                                        THEN a.jumlah 
+                                        ELSE 0 
+                                    END) as jml
+                            FROM rl_data_mapping d
+                            LEFT JOIN rl_mapping_assign c ON d.rdmid = c.rdmid AND c.rtmid = 3
+                            LEFT JOIN poly_tdk_list_sub b ON c.base_id = b.ptlsid 
+                            LEFT JOIN patient_tindakan a ON b.ptiid = a.ptiid
+			                      left join poly_tdk_sub g on g.ptsid = b.ptsid
+                            left join regpatient e on e.regpid = a.regpid and g.did = e.current_dept_nr
+                            WHERE d.rtmid = 3
+                            GROUP BY d.data_name,d.is_header,d.data_order,d.parent_id,d.rdmid
+                            ORDER BY 
+                              COALESCE(d.parent_id, d.rdmid),
+                              CASE WHEN d.is_header THEN d.data_order ELSE 999 END,
+                              d.parent_id,
+                              d.data_order");
+
+    if ($rs->EOF){
+      $tpl->assign('row',"<tr><td colspan='3'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+    }
+
+    $no = 1;          // nomor header
+    $no2 = 1;         // nomor anak
+    $total = 0;       // grand total
+    $rows = [];       // simpan semua row sementara
+    $subtotal = 0;    // subtotal per header
+    $currentHeaderIndex = null; // index row header di array
+
+    while (!$rs->EOF) {
+        $isHeader = ($rs->fields['is_header'] == 't');
+        $jml = (float)$rs->fields['jml'];
+
+        if ($isHeader) {
+            if ($currentHeaderIndex !== null) {
+                $rows[$currentHeaderIndex]['vjml'] = $subtotal;
+            }
+
+            $currentHeaderIndex = count($rows);
+            $rows[] = [
+                'vno'        => $no++,
+                'class_head' => 'bg-color-bluelight fw-bold',
+                'vparam'     => $rs->fields['param'],
+                'vjml'       => 0 // sementara 0, nanti diupdate
+            ];
+
+            $no2 = 1;
+            $subtotal = 0;
+
+        } else {
+            // Anak
+            $rows[] = [
+                'vno'        => ($no - 1) . "." . $no2++,
+                'class_head' => '',
+                'vparam'     => $rs->fields['param'],
+                'vjml'       => $jml
+            ];
+
+            $subtotal += $jml;
+            $total += $jml;
+        }
+
+        $rs->MoveNext();
+    }
+
+      if ($currentHeaderIndex !== null) {
+          $rows[$currentHeaderIndex]['vjml'] = $subtotal;
+      }
+
+      foreach ($rows as $row) {
+          $tpl->assignDynamic('row', $row);
+          $tpl->parseConcatDynamic('row');
+      }
+
+
+    $tpl->assign('vtotal',$total); 
+
     $this->tpl = $tpl;
   }
 
