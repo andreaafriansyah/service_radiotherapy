@@ -5126,6 +5126,9 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             var url = link+'&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
             var is_old_templates = arr[11];
             var is_final = arr[12];
+            var is_doc_need_access = arr[13];
+
+            var allowDelete = (is_doc_need_access !== 't');
 
             if (is_upload == 't') {
 							var url_prn = `#m/patient/patient_medical_document/?cmd=viewAskepPdf&pid=${pid}&regpid=${regpid}&regnum=${regnum}&adlid=${adlid}`;
@@ -5169,31 +5172,51 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
            if (is_upload == 't') 
 						{
-							if (is_final == 't')
-								tpl +=  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
-							else
-								tpl += tpl5[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+							if (is_final == 't') {
+								tpl +=  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+              } else {
+								tpl += tpl5[0].outerHTML + tpl6[0].outerHTML; 
+              }
+
+              if (allowDelete) {
+                tpl += tpl3[0].outerHTML;
+              }
 						} 
 						else if (is_scan == 'f' && is_form_builder == 'f')
             {
-              if (is_final == 't')
-                tpl += tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
-              else
-                tpl += tpl1[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+              if (is_final == 't') {
+                tpl += tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+              } else {
+                tpl += tpl1[0].outerHTML + tpl6[0].outerHTML; 
+              }
+
+              if (allowDelete) {
+                tpl += tpl3[0].outerHTML;
+              }
             }
             else if (is_scan == 't' || is_form_builder == 't')
             {
-              if (is_final == 't')
-                tpl += tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
-              else
-                tpl += tpl2[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+              if (is_final == 't') {
+                tpl += tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+              }else {
+                tpl += tpl2[0].outerHTML + tpl6[0].outerHTML; 
+              }
+
+              if (allowDelete) {
+                tpl += tpl3[0].outerHTML;
+              }
             }
             else
             {
-              if (is_final == 't')
-                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
-              else
-                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+              if (is_final == 't') {
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+              } else {
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML; 
+              }
+
+              if (allowDelete) {
+                tpl += tpl3[0].outerHTML;
+              }
             }
 
             return tpl;
@@ -5341,12 +5364,36 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                 var is_scan = arr[4];
                 var is_old_templates = arr[5];
                 var link = arr[6];
+                var is_doc_need_access = arr[7];
                 var totalUsed = row[11];
                 var url = link+'&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid;
 
                 tpl = $.parseHTML(tplBtnChooseDoc.innerHTML.trim());
-                if(totalUsed != null) tpl = $(tpl).append(` <b>${totalUsed}</b>`);
-                tpl = $(tpl).attr({'tabs': 'document','data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-scan': is_scan, 'data-old_templates': is_old_templates, 'data-url':url});
+
+                //console.log('is_doc_access ' +is_doc_need_access);
+
+                if (is_doc_need_access === 't' && !IS_DOKTER) {
+                  if(totalUsed != null) tpl = $(tpl).append(` <b>${totalUsed}</b>`);
+                  $(tpl)
+                    .addClass('disabled')
+                    .attr('href', 'javascript:void(0)')
+                    .on('click', function (e) {
+                      e.preventDefault();
+                      $.bigBox({
+                        title   : "Akses Ditolak",
+                        content : "Dokumen ini hanya dapat dibuat oleh Dokter.",
+                        color   : "#E43C3A",
+                        icon    : "fa fa-warning shake animated",
+                        timeout : 3000
+                      });
+                    });
+                } else {
+                  if(totalUsed != null) tpl = $(tpl).append(` <b>${totalUsed}</b>`);
+                  tpl = $(tpl).attr({'tabs': 'document','data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-scan': is_scan, 'data-old_templates': is_old_templates, 'data-url':url});
+                }
+
+                //if(totalUsed != null) tpl = $(tpl).append(` <b>${totalUsed}</b>`);
+                //tpl = $(tpl).attr({'tabs': 'document','data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-scan': is_scan, 'data-old_templates': is_old_templates, 'data-url':url});
 
                 return tpl[0].outerHTML;
               },

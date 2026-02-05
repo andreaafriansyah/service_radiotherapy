@@ -1,5 +1,19 @@
 <!-- START: history_askep_form.html -->
 
+<script>
+	function openAskepPopup(adlib) {
+    let url =
+        '?cmd=viewHistoryAskepForm'
+        + '&adlib=' + adlib;
+
+    window.open(
+        url,
+        'popupAskep',
+        'width=900,height=600,scrollbars=yes,resizable=yes'
+    );
+}
+</script>
+
 <!DOCTYPE HTML>
 <html>
     <head>
@@ -12,10 +26,23 @@
 <h2>{{History Data Update List}}</h2>
 <table class="table table-bordered">
 	<tr>
-		<th>Tanggal</th><th>Doc. Type</th><th>Replace By</th><th>Create By</th><th> Note</th></tr>
+		<th>Tanggal</th>
+		<th>Doc. Type</th>
+		<th>Replace By</th>
+		<th>Create By</th>
+		<th>Note</th>
+		<th>View</th>
+	</tr>
 
 <!-- BEGIN DYNAMIC BLOCK: row -->
-<tr><td>{tanggal}</td><td>{listname}</td><td>{delby}</td><td>{createby}</td><td>{note}</td></tr>
+<tr>
+	<td>{tanggal}</td>
+	<td>{listname}</td>
+	<td>{delby}</td>
+	<td>{createby}</td>
+	<td>{note}</td>
+	<td>{button}</td>
+</tr>
 <!-- END DYNAMIC BLOCK: row -->
 </table>
 
