@@ -85,6 +85,14 @@ function cek_penjamin(addform){
 $( document ).ready(function ()
 {
   showFile();
+
+  // init COB
+  toggleTypeCob();
+
+  // change event
+  $('#is_cob').on('change', function () {
+    toggleTypeCob();
+  });
 });
 
 function showFile ()
@@ -103,6 +111,17 @@ function showFile ()
     $('#td_file1').hide();
     $('#td_file2').hide();
   }
+}
+
+function toggleTypeCob() {
+    let cobVal = $('#is_cob').val();
+
+    if (cobVal == '1') {
+        $('#fieldset_type_cob').show();
+    } else {
+        $('#fieldset_type_cob').hide();
+        $('#type_cob').val('');
+    }
 }
 
 function disabled_parent_firm(status) {
@@ -188,6 +207,7 @@ function show_tooltip(tipe)
         document.getElementById('notif').innerHTML = 'List COAID ini dapat anda set/tambahkan pada menu <b>Master Data - Penjamin - Setup COA Master Penjamin</b>';
     }
 }
+
 </script>
 <div class="popwrap">
 <style type="text/css">
@@ -300,12 +320,41 @@ function show_tooltip(tipe)
                         {VBANK}
                     </div>
                 </fieldset>
+                
                 <fieldset class="thd">
                     <div>
                         <label>{DIREKTUR}</label>
                         <input name="director_name"  type="text" id="director_name" value="{VDIRECTOR_NAME}"  size="50" />
                     </div>
                 </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{Coorporate Insurance}}</label>
+                        <input name="insurance_name"  type="text" id="insurance_name" value="{VDIRECTOR_NAME}" />
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{{Asuransi TPA}}</label>
+                        {VTYPE_TPA}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{{COB}}</label>
+                        {VCOB}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt" id="fieldset_type_cob">
+                    <div>
+                        <label>{{Tipe COB}}</label>
+                        {VTYPECOB}
+                    </div>
+                </fieldset>
+
+                <div class="clear-fix clear"></div>
+                
                 <fieldset class="egt">
                     <div>
                         <label class="float-fix">Komisi CC <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(11);"></a></label>

@@ -631,6 +631,16 @@ class penjamin extends Modules
 		}
 
 
+	$type_tpa_rs = $base->dbquery("SELECT 'TPA/ASO' as tpa_name, 1 as id UNION ALL
+								SELECT 'Non TPA/ASO' as tpa_name, 2 as id ORDER BY id");
+
+	$cob_rs = $base->dbquery("SELECT 'COB' as cob_name, 1 as id UNION ALL
+								SELECT 'Non COB' as cob_name, 2 as id ORDER BY id");
+
+	$cob_type_rs = $base->dbquery("SELECT 'COB Full Cover' as cob_type_name, 1 as id UNION ALL
+								SELECT 'COB Partial' as cob_type_name, 2 as id ORDER BY id");
+
+
 
 	 
 		$tpl->assign(array(
@@ -675,6 +685,9 @@ class penjamin extends Modules
 		'perusahaan_sudah_ada'  => $base->getLang('Nama Perusahaan Penjamin Sudah Digunakan, Silakan Ganti Nama atau jadikan "Tidak Termasuk Penjamin"'), //add icep 290612
 		'addItem' => $addItem,
 		'disb_firm_parent' => $disb_firm_parent,
+		'VTYPE_TPA'=>$type_tpa_rs->getmenu2('type_tpa',$type_tpa,true,false,0,'class=textbox'),
+		'VCOB'=>$cob_rs->getmenu2('is_cob',$is_cob,true,false,0,'class=textbox id="is_cob"'),
+		'VTYPECOB'=>$cob_type_rs->getmenu2('type_cob',$type_cob,true,false,0,'class=textbox id="type_cob"'),
 		));
 					
 
