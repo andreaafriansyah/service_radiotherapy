@@ -7039,6 +7039,7 @@ WHERE is_doctor is TRUE {$w_id}";
 			$birth_place_raw   = $this->get_var('tempat_lahir', '', 'txt');
 			$sex_raw           = $this->get_var('jenis_kelamin', '', 'txt');
 			$telp_raw          = $this->get_var('no_hp', '', 'txt');
+			$email         = $this->get_var('email', '', 'txt');
 
 			$unit = 'Chatbot';
 
@@ -7070,7 +7071,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 				$nama        = $data_person->fields['name_real'];
 				$alamat      = $data_person->fields['addr_str1'];
-				$telp        = $data_person->fields['mobile_nr'];
+				$telp        = ($telp_raw != '') ? $telp_raw : $data_person->fields['mobile_nr'];
 				$birth_place = $data_person->fields['birth_place'];
 				$date_birth  = $data_person->fields['date_birth'];
 				$sex         = $data_person->fields['sex'];
@@ -7139,6 +7140,9 @@ WHERE is_doctor is TRUE {$w_id}";
 			$data['urutan']   = $urutan;
 			$data['no_urut']  = $urutan;
 			$data['tgl_janji']= $tgl_janji;
+			$data['mobile_nr']= $telp;
+			$data['email']	  = $email;
+			$data['nat_id_nr']= $nik;
 
 			// Insert data
 			$sql = "SELECT * FROM perjanjian WHERE 1=2";

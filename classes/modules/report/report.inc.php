@@ -16202,11 +16202,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
             $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
             //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+	    $mod = $this->get_var('mod');
             if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment; filename=rekap_pasien_rawat_inap_'.$start.'-'.$end.'.xls');
-                $tpl = $base->_get_tpl('rekap_rain_xls.html');
-
+		if($mod == 'rekap_rain'){
+			$tpl = $base->_get_tpl('rekap_rain_rr_xls.html');
+		}else{
+                	$tpl = $base->_get_tpl('rekap_rain_xls.html');
+		}
                 $tpl->assign(array(
                     'DATE' => 'Periode :'. $start." S/d ".$end,
                 ));
@@ -16930,11 +16934,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 			//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+			$mod = $this->get_var('mod');
 			if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment; filename=rekap_pasien_rawat_inap_'.$start.'-'.$end.'.xls');
+			if($mod == 'rekap_rain'){
+				$tpl = $base->_get_tpl('rekap_rain_rr_xls.html');
+			}else{
 				$tpl = $base->_get_tpl('rekap_rain_xls.html');
-
+			}
 				$tpl->assign(array(
 				    'DATE' => 'Periode :'. $start." S/d ".$end,
 				));

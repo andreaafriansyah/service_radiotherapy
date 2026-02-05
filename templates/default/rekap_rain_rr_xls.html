@@ -1,0 +1,84 @@
+<!-- start rekap_rain_rr_xls.html -->
+<h1>{JUDUL}</h1>
+<h3>{DATE}<br>
+{LKELAS} : {VKELAS}<br>
+{LWING} : {VWING}
+</h3>
+<div class="listing">
+  <table width="100%" id="mainTable">
+    <thead>
+    <tr> 
+      <th rowspan="2">No</th>
+			<th rowspan="2">Pasien (Baru/Lama)</th>
+      <th rowspan="2">No RM </th>
+      <th rowspan="2">Nama</th>
+      <th rowspan="2">Alamat</th>
+      <th rowspan="2">Email</th>
+      <th rowspan="2">No. Hp</th>
+			<th rowspan="2">Jenis Kelamin</th>
+			<th rowspan="2">Agama</th>
+			<th rowspan="2">Suku Bangsa</th>
+			<th rowspan="2">Usia</th>
+			<th rowspan="2">Pendidikan</th>
+			<th rowspan="2">Tipe Penjamin</th>
+      <th rowspan="2">Penjamin</th>
+      <th rowspan="2">No SEP</th>
+			<th rowspan="2">Cara Bayar</th>
+      <th rowspan="2">Kelas-Ruang</th>
+      <th rowspan="2">Tanggal Masuk</th>
+      <th rowspan="2">Tanggal Keluar</th>
+      <th colspan="3">Masuk Melalui</th>
+      <th colspan="2">Kedatangan</th>
+      <th rowspan="2">Dokter Yang Merawat</th>
+      <th colspan="2">Diagnosa</th>
+      <th rowspan="2">Keterangan Pulang</th>
+    </tr>
+    <tr> 
+      <th>IGD</th>
+      <th>Poli</th>
+      <th>Langsung</th>
+      <th>Datang<br />Sendiri</th>
+      <th>Rujukan</th>
+      <th>Awal</th>
+      <th>Akhir</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr bgcolor="{VBG}"> 
+      <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+			<td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VBARU_LAMA}</td>
+      <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VNORM}</td>
+      <td class="TDBorder" style="display : {DISPLAY1}">&nbsp;{VNAMA}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VALM}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VEMAIL}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VHP}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VSEX}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VAGAMA}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VSUKU}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VUSIA}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VPENDIDIKAN}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFGNAME}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFIRM}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VNOSEP}</td>
+			<td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VCARA_BAYAR}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRK}</td>
+      <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_M}</td>
+      <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_K}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VIGD}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VPOLY}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VLSG}</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VSENDIRI}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRUJUK}</td>
+      <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDOKTER}</td>
+      <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG_A}</td>
+      <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
+      <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG}&nbsp;</td>
+      <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VPLG}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+</table>
+
+  <!-- end rekap_rain_rr_xls.html -->
+

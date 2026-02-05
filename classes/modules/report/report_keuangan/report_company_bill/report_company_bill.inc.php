@@ -23505,7 +23505,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
       }
 
       $tpl->defineDynamicBlock('row');
-      if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+     // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
       $tgl1      = $this->get_var('tgl1',date('d-m-Y'));
       $tgl2      = $this->get_var('tgl2',date('d-m-Y'));
       $kode_costumer = $this->get_var('kode_costumer');
@@ -23564,7 +23564,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
     {
     $sql = "SELECT DISTINCT a.gaaid, a.coid, TO_CHAR(mydate, 'DD-MM-yyyy') AS mydate, TO_CHAR(duedate, 'DD-MM-yyyy') AS duedate
                     , format_inv(ref_id,mydate) AS apcode ,a.mynote , co.nama_costumer||' --'||co.kode_costumer AS coname,
-                    format_money(a.myamount+a.ppn_amount) AS original, format_money((a.myamount+a.ppn_amount)-a.total_payment) AS myamount,
+                    format_money(CEILING(a.myamount+a.ppn_amount)) AS original, format_money(CEILING((a.myamount+a.ppn_amount)-a.total_payment)) AS myamount,
                     CASE WHEN a.gcid=0 AND a.total_payment<a.myamount   THEN
                       --'<input type=\"button\" name=\"Out\" value=\"Create Payment\" class=\"btn btn-primary\" onClick=''location.replace(\"$urladd2&gaaid='||a.gaaid||'&coid='||a.coid||'&".MYSID."\") ''>' || '&nbsp;'
                         ''

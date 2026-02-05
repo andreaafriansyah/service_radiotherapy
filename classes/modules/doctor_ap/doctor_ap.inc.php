@@ -4525,6 +4525,8 @@ class doctor_ap extends modules
             die("<script>
                     alert('COA Piutang dokter belum disetting !');
                 </script>");
+       }else{
+             $coaid_piutang_dokter = 5637;
        }
 
       $sqli[] = "INSERT INTO cashbank_inoutdetail
@@ -6134,6 +6136,12 @@ AND a.doctor_id = $doc_id
             } else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Inap'){
               $nett_bpjstk_ranap = $total2;
               $gross_bpjstk_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
           }
           $nx++;
@@ -6220,15 +6228,21 @@ AND a.doctor_id = $doc_id
             } else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Inap'){
               $nett_bpjstk_ranap = $total2;
               $gross_bpjstk_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
 
 
 		 $tpl->assign(array(
         'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total2).'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td></tr>',
-				'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_bpjstk_rajal),
-				'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_bpjstk_rajal),
-				'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap),
-        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap),
+				'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_bpjstk_rajal + $gross_jaminan25_rajal),
+				'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_bpjstk_rajal + $nett_jaminan25_rajal),
+				'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_jaminan25_ranap),
+        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_jaminan25_ranap),
 				'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
         'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
         'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
@@ -6237,8 +6251,8 @@ AND a.doctor_id = $doc_id
         'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
         'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
         'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-				'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_ranap +  $gross_jaminan_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap),
-				'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_ranap  + $nett_jaminan_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap),
+				'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_ranap +  $gross_jaminan_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap  + $gross_jaminan25_ranap + $gross_jaminan25_rajal),
+				'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_ranap  + $nett_jaminan_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_jaminan25_ranap + $nett_jaminan25_rajal),
       ));
 
     #add/less
@@ -6305,6 +6319,7 @@ AND a.doctor_id = $doc_id
     //$pph21 = $base->dbGetOne("SELECT pph FROM cashbank_inout WHERE cbiid = ".$cbiid);
     $doc_name = $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$doc_id);
     $bayar_hutang = $tot_bayar_hutang = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbiid = ".$cbiid." AND ref_id = ".$doc_id." AND cbdnote LIKE 'Pembayaran Hutang Pasien Dijamin Dokter%'");
+    $bayar_tunai = $tot_bayar_tunai = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbiid = ".$cbiid." AND ref_id = ".$doc_id." AND cbdnote LIKE 'Settlement Pengambilan tunai dokter%'");
     $pot_rajal = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 21 AND cbiid = ".$cbiid);
     $pot_ranap = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 22 AND cbiid = ".$cbiid);
     $pot_dokter_tetap = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 23 AND cbiid = ".$cbiid);
@@ -6329,7 +6344,7 @@ AND a.doctor_id = $doc_id
       'VPPH21'                => $this->format_money($base, $pph21),
       'VPOT_CC'               => $this->format_money($base, $tot_pot_cc),
       'VKESKAR'               => ($tot_keskar > 0 ) ? "(" . $this->format_money($base, $tot_keskar) . ")" : 0 ,
-      'VTOTAL_RECEIVE'        => $this->format_money($base, ($total - $pph21 - $bayar_hutang - $tot_pot_cc - $tot_keskar + $tot_db_ap - $tot_cr_ap + $tot_db - $tot_cr - $pot_rajal - $pot_ranap - $pot_dokter_tetap+$gi)),
+      'VTOTAL_RECEIVE'        => $this->format_money($base, ($total - $pph21 - $bayar_hutang - $bayar_tunai - $tot_pot_cc - $tot_keskar + $tot_db_ap - $tot_cr_ap + $tot_db - $tot_cr - $pot_rajal - $pot_ranap - $pot_dokter_tetap+$gi)),
       'VNAMA_DOCTOR'          => $doc_name,
       'NAMA_DOCTOR'           => $base->getLang('Nama Dokter'),
       'VTANGGAL'              => $d->isodate2string(date('Y-m-d')),
@@ -6337,6 +6352,8 @@ AND a.doctor_id = $doc_id
       'HUTANG_PASIEN'         => $base->getLang('Hutang pasien dijamin dokter'),
       'VHUTANG_DR'            => $this->format_money($base, $bayar_hutang),
       'VHUTANG_PASIEN'        => $this->format_money($base, $bayar_hutang),
+      'TUNAI_DR'	      => $base->getLang('Pembayaran Pengambilan Tunai Dokter'),
+      'VTUNAI_DR'	      => $this->format_money($base, $bayar_tunai),
       'SUB_TOTAL_ADDLESSAP'   => $base->getLang('Sub Total Add/Less A/P'),
       'SUB_TOTAL_ADDLESS'     => $base->getLang('Sub Total Add/Less'),
       'VSUB_TOTAL_ADDLESSAP'  => $this->format_money($base, $tot_db_ap - $tot_cr_ap),

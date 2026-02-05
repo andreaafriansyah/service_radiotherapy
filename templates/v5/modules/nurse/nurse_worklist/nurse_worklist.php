@@ -886,7 +886,7 @@
 
 			$base->db->beginTrans();
 
-			$rs = $base->db->Execute("SELECT * FROM poly_utilisasi WHERE date(start_time) = date(now()) AND dsid = ?", array($dsid));
+			$rs = $base->db->Execute("SELECT * FROM poly_utilisasi WHERE dsid = ? AND start_time::date = CURRENT_DATE FOR UPDATE", array($dsid));
 
 			$record = array();
 			if ($act == 1 && $rs->EOF) {

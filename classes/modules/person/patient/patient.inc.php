@@ -5329,6 +5329,18 @@ WHERE A.did=0";
 				$asal_booking = $data_janji->fields['asal_booking'];
 				$record['peid']   = $vpeid;	
 				$record['asal_booking']   = $asal_booking;	
+
+				if ($data_janji->fields['pid'] != 0) {
+					$no_hp = $data_janji->fields['mobile_nr'];
+					$email = $data_janji->fields['email'];
+					if($no_hp != '') {
+						$base->dbQuery("UPDATE person SET mobile_nr1 = '{$no_hp}' WHERE pid = ".$data_janji->fields['pid']);
+					}	
+					if($email != '') {
+						$base->dbQuery("UPDATE person SET email = '{$email}' WHERE pid = ".$data_janji->fields['pid']);
+					}	
+					//die("here");
+				}
 			} 
 			// end : pasien perjanjian		
         if ($dsid != '')
@@ -8635,7 +8647,7 @@ WHERE A.did=0";
                 2) AS utid");
 
               if($old_use_type != $new_use_type) {
-                $new_use_type = $thi->safe_sql($new_use_type,'int');
+                $new_use_type = $this->safe_sql($new_use_type,'int');
                 $sqladd .= " ,use_type=$new_use_type";
               }
             }
@@ -43268,7 +43280,7 @@ $tpl->assign(array(
 					ELSE -1
 					END) AS esign_status
 					, g.gcid
-					FROM regpatient a
+					FROM person a
 					LEFT JOIN general_consent g ON a.pid = g.pid
 					 LEFT JOIN esign_document ax ON a.pid = ax.regpid AND g.gcid = ax.reff_id AND ax.source = '{$source_esign}'
 				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
