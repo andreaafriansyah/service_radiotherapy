@@ -305,8 +305,8 @@ var AskepForm =
     if (tipe == 'final')
     {
        var isDocNeedAccess = $('#is_doc_need_access').val() === 't';
-       var dpjp_id = $("#dpjp_id");
-       var login_pid = $("#user_id");
+       var dpjp_id = $("#dpjp_id").val();
+       var login_pid = $("#user_id").val();
 
        if (isDocNeedAccess && dpjp_id !== login_pid) {
         $.bigBox({
