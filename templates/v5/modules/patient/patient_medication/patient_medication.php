@@ -903,6 +903,21 @@
             $notes = $this->get_var('val');
             $userid = $_SESSION['userdata']->pid;
 
+            $jml_request = $base->dbGetOne("SELECT COUNT(c.rreid) as jml_request 
+                                    FROM transaksi a
+                                    INNER JOIN transaksi_d b ON a.kode_trans = b.kode_trans
+                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_a
+                                    WHERE a.kode_trans = $idorder");
+
+            if($jml_request > 0){
+
+                $data['msg']    = 'Barang sudah diajukan ke CSSD. Harap cancel pengajuan terlebih dahulu.';
+                $data['status'] = 'failed';
+
+                header('Content-Type: application/json');
+                die(json_encode($data));                
+            }
+
             $is_orderable = $this->is_orderable($base, $regpid);
             if ($is_orderable != 1)
                 $data['status'] = 'billConfirm';
@@ -969,6 +984,21 @@
             $idorder = $this->get_var('idorder');
             $notes = $this->get_var('val');
             $userid = $_SESSION['userdata']->pid;
+
+            $jml_request = $base->dbGetOne("SELECT COUNT(c.rreid) as jml_request 
+                                    FROM transaksi a
+                                    INNER JOIN transaksi_d b ON a.kode_trans = b.kode_trans
+                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_a
+                                    WHERE a.kode_trans = $idorder");
+
+            if($jml_request > 0){
+
+                $data['msg']    = 'Barang sudah diajukan ke CSSD. Harap cancel pengajuan terlebih dahulu.';
+                $data['status'] = 'failed';
+
+                header('Content-Type: application/json');
+                die(json_encode($data));                
+            }
 
             $is_orderable = $this->is_orderable($base, $regpid);
             if ($is_orderable != 1)

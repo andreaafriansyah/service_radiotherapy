@@ -13,6 +13,27 @@
 				if (data[0].status == 'success') {
 					alert(data[0].result);
 					window.location.reload();
+				} else{
+					alert(data[0].result);
+					window.location.reload();
+				}
+
+				return false;
+			},
+		});
+	}
+	
+	function batalkanBarang (kode_trans_d, kode_reuse, rreid){
+
+		$.ajax({
+			url: '?mod=cssd_noheader&cmd=cancel_reqReuse',
+			data: { kode_trans_d, kode_reuse, rreid },
+			dataType: 'json',
+			header: { 'X-Requested-With': 'json' },
+			success: function (data) {
+				if (data[0].status == 'success') {
+					alert(data[0].result);
+					window.location.reload();
 				} else
 					alert(data[0].result);
 
@@ -20,8 +41,6 @@
 			},
 		});
 	}
-	//E : cv 02 Dec 2014
-
 </script>
 
 
@@ -108,7 +127,6 @@
 				<th width="7%" style="text-align: center;">{{Barang}}</th>
 				<th width="7%" style="text-align: center;">{{Kode Reuse}}</th>
 				<th width="7%" style="text-align: center;">{{No Resep}}</th>
-				<th width="3%" style="text-align: center;">{{Jumlah}}</th>
 				<th width="3%" style="text-align: center;">{{Jumlah Reuse}}</th>
 				<th width="3%" style="text-align: center;">{{Limit Reuse}}</th>
 				<th width="7%">Keterangan</th>
@@ -138,15 +156,20 @@
 				</td>
 				<td align="center">{VKODE_REUSE}</td>
 				<td align="center">{VNO_RESEP}</td>
-				<td align="center">{VJUMLAH}</td>
 				<td align="center">{VJUMLAH_REUSE}</td>
 				<td align="center">{VLIMIT}</td>
 				<td align="center"> <textarea type="textarea" name="keterangan" id="keterangan_{VKODE_REUSE}"> </textarea></td>
 				<td align="center">
-					<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Ajukan}}"
-						onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0);" {VDISP} />
-					<input type="button" class="btn btn-danger" name="danger" id="danger" value="{{Reject}}"
-						onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2);" {VDISP} />	
+					<div style="display: {DISP_0};">
+						<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Ajukan}}"
+							onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0);"/>
+						<input type="button" class="btn btn-danger" name="danger" id="danger" value="{{Reject}}"
+							onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2);"/>	
+					</div>
+					<div style="display: {DISP_1};">
+						<input type="button" class="btn btn-update" name="danger" id="danger" value="{{Batalkan}}"
+							onclick="batalkanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VRREID}');"/>	
+					</div>
 				</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->

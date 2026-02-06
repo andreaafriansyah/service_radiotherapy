@@ -2612,7 +2612,7 @@ class view_bill extends kasir
                     $row_tagihan = true;
 
                     //ADD PPN By cx
-                    $cek_bphid = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
+                    $cek_bphid = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id, title FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
 
                     #if((($cek_bphid->fields['bphid']=='16') OR ($cek_bphid->fields['bphid']=='40')))
                     if ($cek_bphid->fields['bphid'] == 16 || $cek_bphid->fields['bphid'] == 29 || $cek_bphid->fields['bphid'] == 30 || $cek_bphid->fields['bphid'] == 40)
@@ -2621,11 +2621,11 @@ class view_bill extends kasir
                         $cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang WHERE mbid = ".$cek_bphid->fields['base_id']." LIMIT 1");
 		    								//$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
 	                			if($pasien_rawat_inap == 't'){
-                            $ppn = $cek_ppn->fields['persenip'];
+                    		        $ppn = $cek_ppn->fields['persenip'];
                 				}else{
         	            			$ppn = $cek_ppn->fields['persenop'];
 	                			}
-		    }
+		    		}
 
 									 
 		   if($bprid){
@@ -2646,14 +2646,16 @@ class view_bill extends kasir
 			$cek_dept           = $rs->fields['cek_dept'];	
 		   }
 										
-                    $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
+			$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
 		    $ppn = ($ppn == '') ? 0 : $ppn;
 		    if($amount_tax_bpr <> 0){
-                               $ppn = $amount_tax_bpr;
-                    }
+				$ppn = $amount_tax_bpr;
+			}
 
+			if($cek_bphid->fields['title'] == 'REUSE')
+				$ppn = 0;
 
-                    $addsqli = ", bpid = ".$bpid."
+			$addsqli = ", bpid = ".$bpid."
 				, is_billed = 't'
 				, amount_tax = ".$ppn;
 

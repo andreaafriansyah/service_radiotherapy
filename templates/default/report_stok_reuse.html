@@ -28,7 +28,7 @@
     <!-- BEGIN DYNAMIC BLOCK: xlshide -->
     <form method="GET" id="frm1" name="frm1" class="forms" style="width:100%">
         <header>List Stok Reuse</header>
-        <input type="hidden" name="mod" value="{MOD}" />
+        <input type="hidden" name="mod" value="room_depot" />
         <input type="hidden" name="cmd" value="report_stok_reuse" />
         <input type="hidden" name="xls" value="" />
         <input type="hidden" name="tampil" id="tampil" />
@@ -46,22 +46,28 @@
                     <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </div>
             </fieldset> -->
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label>Kode Reuse</label>
                     <input type="text" name="kode_reuse" value="{kode_reuse}" />
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label>Kode Barang</label>
                     <input type="text" name="kodebrg" value="{kodebrg}" />
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label>Nama Barang</label>
                     <input type="text" name="nama_barang" value="{nama_barang}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status</label>
+                    {CBSTAT}
                 </div>
             </fieldset>
         </div>
@@ -96,8 +102,8 @@
                 <td>{VNAMA_BRG}</td>
                 <td>{VKODE_REUSE}</td>
                 <td align="center">{VLIMIT_REUSE}</td>
-                <td align="center">{VLIMIT_REUSE}</td>
                 <td align="center">{VJML_REUSE}</td>
+                <td align="center">{VSISA}</td>
                 <td>{VSTATS}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->

@@ -15435,6 +15435,7 @@ function  sub_print_po($base)
 
 	function sub_report_stok_reuse ($base) /*{{{*/
 	{
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$dp = new dateparse;
 		$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));
@@ -15442,6 +15443,7 @@ function  sub_print_po($base)
 		$kode_reuse = $this->get_var('kode_reuse', '');
 		$nama_barang = $this->get_var('nama_barang', '');
 		$tampil = $this->get_var('tampil', '');
+		$status_reuse = $this->get_var('status', 1, 'txt');
 
     	//XLS ATAU HTML ?
     	if ($this->get_var('xls') == 'yes') {	
@@ -15464,44 +15466,35 @@ function  sub_print_po($base)
 
 		$tpl->defineDynamicBlock(array('row', 'print'));
 
+		$sql = "SELECT 'Belum Dikonfirmasi' as status, 0 as id
+			UNION ALL
+			SELECT 'Active' as status, 1 as id
+			UNION ALL
+			SELECT 'Ditolak' as status, 2 as id
+			UNION ALL
+			SELECT 'Sedang Digunakan' as status, 3 as id
+			UNION ALL
+			SELECT 'Habis' as status, 4 as id
+			UNION ALL
+			SELECT 'Dihanguskan' as status, 5 as id";
+		$status = $base->dbquery($sql);
+	
+
 		if ($this->get_var('xls') == 'yes')
 			$tpl->assign('print', '');
 
 		$addsql = "";
 		if ($kode_reuse != '')
-			$addsql .= " AND lower(b.kode_reuse) like '%".strtolower($kode_reuse)."%'";
+			$addsql .= " AND lower(a.kode_reuse) like '%".strtolower($kode_reuse)."%'";
 
 		if ($kode_brg != '')
-			$addsql .= " AND lower(b.kode_brg) like '%".strtolower($kode_brg)."%'";
+			$addsql .= " AND lower(a.kode_brg) like '%".strtolower($kode_brg)."%'";
 
 		if ($nama_barang != '')
-			$addsql .= " AND lower(b.nama_brg) like '%".strtolower($nama_barang)."%'";
+			$addsql .= " AND lower(a.nama_brg) like '%".strtolower($nama_barang)."%'";
 
-		$sql = "SELECT TO_CHAR(a.tanggal, 'DD Mon YYYY') as tanggal, b.kode_trans_d, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
-                           c.pid, b.kode_brg, b.nama_barang, a.no_resep, COALESCE(b.kode_reuse, '-') as kode_reuse,
-                           (CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli,
-                           c.no_reg, b.banyak, d.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse,
-						   COALESCE(j.ifirm_name, 'Umum') as penjamin, get_name(a.create_id) as user_create
-                    FROM transaksi a
-                    JOIN transaksi_d b ON a.kode_trans = b.kode_trans
-                    JOIN regpatient c ON a.noreg = c.regpid
-                    JOIN mst_barang d ON b.kode_brg = d.kode_brg
-                    LEFT JOIN person f ON c.pid = f.pid
-                    LEFT JOIN department g ON c.current_dept_nr = g.did
-                    LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
-                    LEFT JOIN reuse_brg i ON b.kode_reuse = i.kode_reuse
-					LEFT JOIN insurance_firm j ON c.ifirm_id = j.ifirm_id
-                    LEFT JOIN (
-                        SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
-                        FROM transaksi_d
-                        GROUP BY kode_reuse 
-                    ) x ON x.kode_reuse = b.kode_reuse
-                    WHERE DATE(a.tanggal) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') 
-                    $addsql
-					AND b.kode_reuse <> ''
-                    AND b.is_reuse IS TRUE
-                    AND a.not_billed = 'f'
-                    ORDER BY a.tanggal ASC";
+		if($status_reuse != '')
+			$addsql .= " AND a.status = '$status_reuse'";
 
 		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, a.status
 				FROM reuse_brg a
@@ -15512,6 +15505,7 @@ function  sub_print_po($base)
 					GROUP BY kode_reuse 
 				) x ON x.kode_reuse = a.kode_reuse
 				WHERE 1=1
+				$addsql
 				ORDER BY kode_reuse ASC";					
 
 		if ($this->get_var('xls') == "yes") {
@@ -15566,6 +15560,8 @@ function  sub_print_po($base)
 						break;
 			}
 
+			$sisa = floatval($rs->fields['limit_reuse']) - floatval($rs->fields['jumlah_reuse']);
+
 			$tpl->assignDynamic('row', array(
 				'VNO'			=> ++$no,
 				'VKODE'			=> $rs->fields['kode_brg'],
@@ -15573,7 +15569,8 @@ function  sub_print_po($base)
 				'VKODE_REUSE'   => $rs->fields['kode_reuse'],
 				'VLIMIT_REUSE'  => $rs->fields['limit_reuse'],
 				'VJML_REUSE'	=> $rs->fields['jumlah_reuse'],
-				'VSTATS'		=> $stats
+				'VSTATS'		=> $stats,
+				'VSISA'			=> $sisa
 			));
 
 			if ($no_resep_temp != $rs->fields['no_resep'])
@@ -15589,20 +15586,20 @@ function  sub_print_po($base)
 
 		$tpl->assign(array(
        		'TITLE'			=> $base->getLang('List Stok Reuse'),
-			'RM'				=> $base->getLang('NO. RM'),
+			'RM'			=> $base->getLang('NO. RM'),
 			'nama_pasien'	=> $nama_pasien,
-			'barang'			=> $base->getLang('Nama Barang'),
-			'NO'				=> $base->getLang('NO'),
+			'barang'		=> $base->getLang('Nama Barang'),
+			'NO'			=> $base->getLang('NO'),
 			'no_rm'			=> $no_rm,
 			'brg'			=> $brg,
 			'kodebrg'		=> $kode_brg,
-			'kode_reuse'		=> $kode_reuse,
-			'nama_barang'		=> $nama_barang,
+			'kode_reuse'	=> $kode_reuse,
+			'nama_barang'	=> $nama_barang,
 			'NAMA_BRG'		=> $base->getLang('Nama Barang'),
 			'ITEM'			=> $base->getLang('NAMA BARANG'),
-			'JUMLAH'			=> $base->getLang('QTY'),
+			'JUMLAH'		=> $base->getLang('QTY'),
+			'CBSTAT'		=> $status->getMenu2('status',$status_reuse,false,false,0,"class='textbox' id='status'"),
 			'SID'			=> MYSID,
-			'MOD'			=> $mod,
 		));
 
         $this->tpl = $tpl;

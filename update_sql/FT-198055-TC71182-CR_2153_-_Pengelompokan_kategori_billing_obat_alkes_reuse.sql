@@ -98,6 +98,37 @@ CREATE INDEX request_reuse_kode_brg_idx ON public.request_reuse
 CREATE INDEX request_reuse_kode_reuse_idx ON public.request_reuse
   USING btree (kode_reuse);
 
+CREATE TABLE public.request_reuse_backup (
+  rreid SERIAL,
+  kode_brg VARCHAR(32),
+  jumlah NUMERIC(14,2) DEFAULT 0,
+  kode_trans_d INTEGER,
+  nama_barang VARCHAR,
+  kode_reuse VARCHAR(100),
+  status VARCHAR(10),
+  keterangan TEXT, 
+  create_id INTEGER,
+  create_time TIMESTAMP WITHOUT TIME ZONE,
+  modify_id INTEGER,
+  modify_time TIMESTAMP WITHOUT TIME ZONE,
+  delete_id INTEGER,
+  delete_time TIMESTAMP WITHOUT TIME ZONE,
+  CONSTRAINT pk_request_reuse PRIMARY KEY(rreid)
+) 
+WITH (oids = false);
+
+CREATE INDEX request_reuse_backup_idx ON public.request_reuse_backup
+  USING btree (rreid);
+
+CREATE INDEX request_reuse_backup_kode_trans_d_idx ON public.request_reuse_backup
+  USING btree (kode_trans_d);
+
+CREATE INDEX request_reuse_backup_kode_brg_idx ON public.request_reuse_backup
+  USING btree (kode_brg);
+
+CREATE INDEX request_reuse_backup_kode_reuse_idx ON public.request_reuse_backup
+  USING btree (kode_reuse);
+
 
   status reuse
   0 = belum confirmed

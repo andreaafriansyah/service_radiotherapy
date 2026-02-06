@@ -74,6 +74,8 @@
 
         function sub_daftar_cssd($base) /*{{{*/
         {
+            // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
             $tpl = $base->_get_tpl('cssd/daftar_cssd.html');
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
@@ -142,15 +144,32 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT TO_CHAR(a.tanggal, 'DD Mon YYYY') as tanggal, get_name(a.create_id) as user_resep, b.kode_trans_d, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
-                           c.pid, b.kode_brg, b.nama_barang, a.no_resep, COALESCE(b.kode_reuse, '-') as kode_reuse,
-                           (CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli,
-                           c.no_reg, b.banyak, d.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse
+            $sql = "SELECT a.tanggal, get_name(a.create_id) as user_resep, b.kode_trans_d, 
+                    (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
+                    c.pid, b.kode_brg, b.nama_barang, a.no_resep, COALESCE(b.kode_reuse, '-') as kode_reuse,
+                    (CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli,
+                    c.no_reg, b.banyak, d.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse,
+                    CASE 
+                        WHEN rr.rreid IS NOT NULL
+                            THEN '1'
+                        ELSE '0'
+                    END AS status_request, rr.rreid
                     FROM transaksi a
                     JOIN transaksi_d b ON a.kode_trans = b.kode_trans
                     JOIN regpatient c ON a.noreg = c.regpid
-                    JOIN mst_barang d ON b.kode_brg = d.kode_brg
-                    LEFT JOIN request_reuse e ON b.kode_brg = e.kode_brg AND e.kode_trans_d = b.kode_trans_d
+                    JOIN mst_barang d ON b.kode_brg = d.kode_brg                    
+                    JOIN generate_series(1, b.banyak) gs(n) ON TRUE
+                    LEFT JOIN (
+                        SELECT
+                            rreid,
+                            kode_trans_d,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY kode_trans_d
+                                ORDER BY rreid
+                            ) AS rn
+                        FROM request_reuse
+                    ) rr 
+                        ON rr.kode_trans_d = b.kode_trans_d AND rr.rn = gs.n
                     LEFT JOIN person f ON c.pid = f.pid
                     LEFT JOIN department g ON c.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
@@ -161,7 +180,6 @@
                         GROUP BY kode_reuse 
                     ) x ON x.kode_reuse = b.kode_reuse
                     WHERE DATE(a.tanggal) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
-                    AND e.kode_brg IS NULL
                     $addsql
                     AND b.is_reuse IS TRUE
                     AND (i.kode_brg IS NULL OR i.status NOT IN ('2', '4'))
@@ -228,7 +246,10 @@
                     'VKODE_TD'      => $rs->fields['kode_trans_d'],
                     'VJUMLAH'       => $rs->fields['banyak'],
                     'VLIMIT'        => $rs->fields['limit_reuse'],
-                    'VJUMLAH_REUSE' => $rs->fields['jumlah_reuse']
+                    'VJUMLAH_REUSE' => $rs->fields['jumlah_reuse'],
+                    'DISP_0'        => ($rs->fields['status_request'] == 1) ? 'none' : '',
+                    'DISP_1'        => ($rs->fields['status_request'] == 1) ? '' : 'none',
+                    'VRREID'         => $rs->fields['rreid']
                 ));
                 
                 $tpl->parseConcatDynamic('row');
@@ -342,6 +363,67 @@
                 'kode_brg' => $kode_brg
             );
 
+            die(json_encode($dtJSON));
+        }
+
+        function sub_cancel_reqReuse($base){
+            $kode_trans_d = $this->get_var('kode_trans_d');  
+            $kode_reuse = $this->get_var('kode_reuse');
+            $rreid = $this->get_var('rreid');
+
+            $cek_req = $base->dbQuery("SELECT status FROM request_reuse WHERE rreid = $rreid");
+
+            if($cek_req != '0'){
+                $dtJSON[] = array(
+                    'status'    => 'failed',
+                    'result'    => 'Request sudah di-approve, tidak bisa melakukan pembatalan request',
+                    'kode_brg' => $kode_brg
+                );
+
+                header('Content-Type: application/json');
+                die(json_encode($dtJSON));            
+            }
+
+            $ok = true;
+            $base->kcfg['soft_error'] = true;
+            $base->db->beginTrans();
+
+            $sql = "INSERT INTO request_reuse_backup SELECT *, ?, now() FROM request_reuse WHERE rreid=?";            
+            if($ok) $ok = $base->db->Execute($sql,array($this->S['userdata']->pid, $rreid));
+
+            $sql = "delete from request_reuse where rreid=?";            
+            if($ok) $ok = $base->db->Execute($sql,array($rreid));
+
+            if (($ok == false) || $base->db->debug){
+                $errmsg = $base->getLang('Kesalahan Insert.' . $base->db->errormsg());
+                $data['msg'] = $errmsg;
+                $base->db->rollBackTrans();
+                $data['status'] = 'debug';
+            }else{
+                $base->db->commitTrans();       
+            }
+            $base->kcfg['soft_error'] = false;
+
+            if($ok)
+            {
+                $base->db->CommitTrans();
+                $result['status'] = 'success';
+                $result['result'] = 'Request berhasil dibatalkan' ;
+            }
+            else
+            {
+                $base->db->rollBackTrans();
+                $result['status'] = 'failed';
+                $result['result'] = 'Request gagal dibatalkan';
+            }
+
+            $dtJSON[] = array(
+                'status'    => $result['status'],
+                'result'    => $result['result'],
+                'kode_brg' => $kode_brg
+            );
+
+            header('Content-Type: application/json');
             die(json_encode($dtJSON));
         }
 

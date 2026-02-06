@@ -2343,8 +2343,9 @@ class penggunaan_obat extends Modules
 		$kode_reuse    = $this->get_var('kode_reuse');
 		$harga			= $this->get_var('harga');
 		$periode_id     = $this->get_var('periode_id');
-		$psn_prshn      = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
-        $rawat_inap     = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
+		$px = $base->dbQuery("SELECT pid, ifirm_id, is_inpatient, current_bed_nr, current_dept_nr FROM regpatient WHERE regpid =".$regpid);
+		$psn_prshn      = $px->fields['ifirm_id'];
+        $rawat_inap     = $px->fields['is_inpatient'];
 
         $from = $this->get_var('from');
         $jmid = $this->get_var('jmid');
@@ -2360,16 +2361,16 @@ class penggunaan_obat extends Modules
 		$record['create_id'] 	 = $_SESSION['userdata']->pid;
 		$record['total_nett']	 = $this->get_var('total');
 		$record['asal_pasien']	 = ($is_rawatinap==true)?'RAWAT INAP':'RAWAT JALAN';
-		$record['norm'] 		 = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid='".$regpid."'");
+		$record['norm'] 		 = $px->fields['pid'];
 		$record['nama_pasien']	 = $base->dbGetOne("select name_real from person where pid='".$pid."'");
 		$record['nama_user']	 = $base->dbGetOne("select name_real from person where pid='".$_SESSION['userdata']->pid."'");
 		$record['keterangan']	 = $this->get_var('keterangan');		
 		
 		if ($rawat_inap=='t') {
-			$current_bed_nr	= $base->dbGetOne("select current_bed_nr from regpatient where regpid='".$regpid."'");
+			$current_bed_nr	= $px->fields['current_bed_nr'];
 			$kode_ruang		= $base->dbGetOne("select hcid from vhotel_bed where hbid=$current_bed_nr");
 		} else {
-			$kode_ruang	= $base->dbGetOne("select current_dept_nr from regpatient where regpid=".$regpid."");
+			$kode_ruang	= $px->fields['current_dept_nr'];
 		}
 		
 		$record['kode_ruang']	= $kode_ruang;
@@ -2465,11 +2466,13 @@ class penggunaan_obat extends Modules
 					die("<script language='JavaScript'>alert('Belum Ada Harga Untuk item ".$nama_brg[$k]."');window.close();</script>");
 				}
 
+				$limit_reuse = $base->dbGetOne("SELECT limit_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");
+
 				$rec['harga_satuan'] = $harga[$k];
 				$rec['kode_satuan']  = $satuan_dosis[$k];
         		$rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
 				$rec['nama_barang']  = $nama_brg[$k];
-				$rec['jumlah']       = ($banyak[$k]*$harga[$k]) * 0.60;
+				$rec['jumlah']       = ($harga[$k] / ($limit_reuse * 0.60)) * $banyak[$k];
 				$rec['kode_trans_d'] = $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");
         		$rec['gttid_type']   = $rec['kode_trans_d'];
 				$rec['kode_trans']   = $record['kode_trans'];
