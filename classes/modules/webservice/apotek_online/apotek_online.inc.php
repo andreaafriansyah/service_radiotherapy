@@ -1898,22 +1898,23 @@ class apotek_online extends webservice
                                                         CASE WHEN gl.kode_brg='OBT00000' THEN MAX(b.banyak) ELSE SUM(abs(gl.vol)) END AS qty, if.ifirm_name,a.notlp, a.tanggal
                                                         ,(CASE WHEN d.pid=0 THEN age(d.lahir_bebas) ELSE age(c.date_birth) END) as usia, b.is_dijamin,
                                                         (CASE WHEN d.pid=0 THEN d.lahir_bebas ELSE c.date_birth END) as tgl_lahir, a.kode_gk, gl.gltid, d.is_inpatient,a.no_antrian as antrian,
-							(CASE WHEN b.kode_brg!='OBT00000' THEN '1' ELSE '0' END) as jenis_obat
+							(CASE WHEN b.kode_brg!='OBT00000' THEN '1' ELSE '0' END) as jenis_obat, bpr.status_obat
                                         FROM transaksi a
-                                                        INNER JOIN transaksi_d b ON(a.kode_trans=b.kode_trans)
-                                                        INNER JOIN gl_transdetail gl ON(gl.gttid_type=b.kode_trans_d)
-                                                        INNER JOIN regpatient d ON(a.noreg=d.regpid)
-                                                        INNER JOIN person c ON(c.pid=d.pid)
-                                                        INNER JOIN mst_barang br ON (br.kode_brg=gl.kode_brg)
-                                                        LEFT JOIN insurance_firm if ON(if.ifirm_id=d.ifirm_id)
-							LEFT JOIN mapping_obat_bpjs e ON (br.kode_brg = e.kode_brg)
+                                        INNER JOIN transaksi_d b ON(a.kode_trans=b.kode_trans)
+                                        INNER JOIN gl_transdetail gl ON(gl.gttid_type=b.kode_trans_d)
+                                        INNER JOIN regpatient d ON(a.noreg=d.regpid)
+                                        INNER JOIN person c ON(c.pid=d.pid)
+					INNER JOIN mst_barang br ON (br.kode_brg=gl.kode_brg)
+					LEFT JOIN bill_patient_row bpr ON b.kode_trans_d = bpr.bill_id
+                                        LEFT JOIN insurance_firm if ON(if.ifirm_id=d.ifirm_id)
+					LEFT JOIN mapping_obat_bpjs e ON (br.kode_brg = e.kode_brg)
                                         LEFT JOIN log_apotek_online f ON (a.kode_trans = f.kode_trans)
                                         LEFT JOIN log_apotek_online_item h ON (a.kode_trans = h.kode_trans AND br.kode_brg = h.kode_brg)
                                         WHERE a.kode_trans={$kode_trans} AND gl.gttid=10 AND gl.kode_brg IS NOT NULL AND gl.kode_gk IS NOT NULL AND gl.vol IS NOT NULL
                                                         AND gl.reff_date IS NOT NULL AND gl.kode_satuan IS NOT NULL
                                         GROUP BY  b.signa,b.kode_trans_d, gl.subid, a.nama_pasien, c.addr_str1, a.tanggal, a.dr_luar, a.no_resep, a.norm, d.no_reg,
 							e.kode, e.nama, e.harga, e.modify_time, e.sediaan, h.laoiid
-                		                        , f.no_apotik, f.no_resep_bpjs,
+                		                        , f.no_apotik, f.no_resep_bpjs, bpr.status_obat,
                                                         d.current_dept_nr,d.regpid,d.current_bed_nr,b.nama_barang, br.nama_brg, gl.kode_satuan, b.jumlah, b.kode_brg, br.nama_brg, gl.kode_brg,if.ifirm_name,c.pid,a.notlp, a.tanggal,a.no_antrian
                                                         ,(CASE WHEN d.pid=0 THEN age(d.lahir_bebas) ELSE age(c.date_birth) END), b.is_dijamin, a.kode_gk, gl.gltid, d.is_inpatient
                                         ORDER BY b.kode_trans_d, gl.subid DESC");
@@ -1979,7 +1980,11 @@ class apotek_online extends webservice
 				}
 
                                 if(@floatval($rs->fields['duration']) > 0) $durasi = $rs->fields['duration'];
-                                $tgl_mapping = date('d-m-Y H:i:s', strtotime($rs->fields['tgl_mapping']));
+				$tgl_mapping = date('d-m-Y H:i:s', strtotime($rs->fields['tgl_mapping']));
+				if($rs->fields['qty'] == 23 && $rs->fields['status_obat'] == 1){
+                                        $rs->fields['qty'] = 30;
+                                }
+
                                 if($rs->fields['sudah_kirim'] == 't'){
                                         $fungsi = '';
                                 }else{
@@ -1990,7 +1995,7 @@ class apotek_online extends webservice
 		
 				if($rs->fields['jenis_obat'] != 1){
 					$disp_racikan = "";
-				}
+				}	
 
                                 $tpl->assignDynamic('row',array(
                                         'VOBAT'                 => $rs->fields['kode_brg']." - ".$rs->fields['nama_brg'],
