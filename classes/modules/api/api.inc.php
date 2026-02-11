@@ -7454,15 +7454,12 @@ WHERE is_doctor is TRUE {$w_id}";
 					WHEN g.weekday = 4 THEN 'Kamis'
 					WHEN g.weekday = 5 THEN 'Jumat'
 					WHEN g.weekday = 6 THEN 'Sabtu'
-					WHEN g.weekday = 7 THEN 'Minggu'
+					WHEN g.weekday = 0 THEN 'Minggu'
 					END AS nama_hari";
 				$addJoin = "INNER JOIN (
 					SELECT 
 					d::date AS tgl,
-					CASE 
-					WHEN EXTRACT(DOW FROM d)::int = 0 THEN 7
-					ELSE EXTRACT(DOW FROM d)::int
-					END AS weekday
+					EXTRACT(DOW FROM d)::int AS weekday
 					FROM generate_series('{$start_date}'::date, '{$end_date}'::date, INTERVAL '1 day') d
 			) g ON g.weekday = a.weekday";
 			}
