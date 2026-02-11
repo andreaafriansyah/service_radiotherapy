@@ -1849,6 +1849,7 @@ class rehab_medik extends modules
 	
 	function sub_list_order_rehab_dev($base)/*{{{*/
 	{
+		//if ( $this->S['userdata']->pid==1) $base->db->debug = true;
 		//$base->db->debug = true;
 		$printx = $this->get_var('print');
 		
@@ -2015,7 +2016,7 @@ class rehab_medik extends modules
 		
 		$sql = "SELECT * FROM (
 							SELECT   --'1' as id_tbl,
-								a.regpid,
+								a.regpid, b.no_reg,
 								a.tgl_order AS tgl_order,
 								a.diagnosa AS diagnosa,
 								a.jmid AS jmid,
@@ -2220,7 +2221,7 @@ class rehab_medik extends modules
 																			SELECT ptid from rehab_medik_tindakan_list where jmid= ".$rs->fields['jmid']."
 																		) 
 																	");
-																	
+/* dibawahnya memang tidak digunakan																	
 			$sql_cek_payment = "SELECT count(a.bpid)
 											FROM bill_patient_row a
 												INNER JOIN regpatient b ON a.regpid = b.regpid
@@ -2239,14 +2240,14 @@ class rehab_medik extends modules
 			
 			if ($cek_payment > 0) {
 				$status_bayar = 'Lunas';
-			/*} else if ($cek_bill>0) {
-				$status_bayar = 'Simpan Billing';*/
+			//} else if ($cek_bill>0) {
+			//	$status_bayar = 'Simpan Billing';
 			} else if ($rs->fields['ifirm_id'] != '') {
 				$status_bayar = 'Dijamin';
 			} else {
 				$status_bayar = 'Belum Lunas';
 			}
-			
+*/	
 			
 			if($cek_bill>0)
 			{
@@ -2302,7 +2303,7 @@ class rehab_medik extends modules
 				'VNO' 			    => $no+$num,
 				'VKET_CONSUL'		=> $ket_konsul,
 				'VNO_RM' 		    => $this->get_medical_record_id($rs->fields['pid']),
-				'VNOREG' 		    => $this->get_admit_id($rs->fields['regpid']),
+				'VNOREG' 		    => $rs->fields['no_reg'], //$this->get_admit_id($rs->fields['regpid']),
 				'VNM_PASIEN' 	  => ($printx==1)?$vnama_pasien2:$vnama_pasien,
 				'VTGL_ORDER' 	  => $d->dbtstamp2stringlong($rs->fields['tgl_order']),
 				'VNO_ORDER' 	  => str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT),

@@ -304,6 +304,22 @@ var AskepForm =
 		
     if (tipe == 'final')
     {
+       var isDocNeedAccess = $('#is_doc_need_access').val() === 't';
+       var dpjp_id = $("#dpjp_id").val();
+       var login_pid = $("#user_id").val();
+	var isDoc = $("#is_doc").val() === 't';
+
+       if (isDocNeedAccess && (!isDoc || dpjp_id !== login_pid)) {
+        $.bigBox({
+          title   : "Akses Ditolak",
+          content : "Hanya Dokter DPJP yang dapat melakukan Save Final.",
+          color   : "#E43C3A",
+          icon    : "fa fa-warning shake animated",
+          timeout : 3000
+        });
+        return false;
+      }
+
       if (confirm('Save Final ?'))
       {
         var s = $("[myid='check_cara']");
@@ -372,6 +388,21 @@ var AskepForm =
     } 
     else
     {
+
+       var isDocNeedAccess = $('#is_doc_need_access').val() === 't';
+       var isDoc = $("#is_doc").val() === 't';
+
+       if (isDocNeedAccess && !isDoc) {
+        $.bigBox({
+          title   : "Akses Ditolak",
+          content : "Dokumen ini hanya dapat dibuat oleh Dokter.",
+          color   : "#E43C3A",
+          icon    : "fa fa-warning shake animated",
+          timeout : 3000
+        });
+        return false;
+      }
+
       if (confirm('Save Draft ?'))
       {
         var s = $("[myid='check_cara']");

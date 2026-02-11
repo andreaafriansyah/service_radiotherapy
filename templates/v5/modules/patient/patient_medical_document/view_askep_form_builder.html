@@ -123,6 +123,10 @@ $(document).ready(function() {
                       <input class="form-control" type="hidden" id="is_use_esign_configs" value="{IS_USE_ESIGN_CONFIGS}">
                       <input class="form-control" type="hidden" id="esign_driver" value="{ESIGN_DRIVER}">
                       <input class="form-control" type="hidden" myid="check_cara" name="user_id" value="{VUSER_ID}">
+                      <input class="form-control" type="hidden" myid="check_cara" name="dpjp_id" value="{DPJP_ID}">
+                      <input class="form-control" type="hidden" id="is_doc_need_access" value="{IS_DOK_NEED_ACCESS}">
+                      <input class="form-control" type="hidden" id="is_doc" value="{IS_DOC}">
+                      
 											<input id="save_draft" class="btn btn-primary" type="button"
 												onClick="AskepForm.saveAskep('draft', '{caller}');" 
 												value=" Save Draft "> </input>
@@ -133,9 +137,7 @@ $(document).ready(function() {
 												onClick="showHistory('templates/v5/modules/patient/patient_medical_document/?cmd=historyAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" 
 												value=" History "> </input>
 											<!-- <input style="display:{VSHOWPRINT}" class="btn" type="button" onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" value=" Print "> </input>-->
-											<input style="" class="btn" type="button" 
-												onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" 
-												value=" Print "> </input>
+                      {BUTTON_PRINT}
 											<input id="butuh_verif" name="butuh_verif" type="checkbox" 
 												value="t" {chk_butuh_verif} {disable_verif}
 											>

@@ -9,9 +9,39 @@
     });
 
   </script>
+  
 <style type="text/css">
     table tr th { vertical-align: middle; text-transform: uppercase; }
     h2 { text-transform: uppercase; }
+
+    .btn {
+        display: inline-block;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all .15s ease-in-out;
+        text-align: center;
+        user-select: none;
+    }
+
+    .btn-primary {
+        background-color: #3276B1;
+        border-color: #2c699d;
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        background-color: #2c699d;
+    }
+
+    .btn-sm {
+        padding: 4px 10px;
+        font-size: 12px;
+    }
+
 </style>
 
 <style type="text/css" media="print">
@@ -55,8 +85,10 @@
                 <th width="%">No.RM /<br> Nama Pasien</tg>
                 <th width="5%">Tgl. Registrasi</th>
                 <th width="20%">Dokter Pemeriksa</th>
-                <th width="15%">Kode</th>
-                <th width="25%">Nama Dokumen</th>
+                <th width="10%">Kode</th>
+                <th width="20%">Nama Dokumen</th>
+                <th width="10%">User Input</th>
+                <th width="10%">Tgl. Buat</th>
                 <th width="5%" class="no-print">Fungsi</th>
             </tr>
         </thead>
@@ -70,8 +102,11 @@
                 <td align="left">{VDPJP}</td>
                 <td>{VCODE}</td>
                 <td align="left">{VDOCNAME}</td>
+                <td align="left">{VUSER_CREATE}</td>
+                <td>{VCREATE_TIME}</td>
                 <td class="no-print" align="center">
-                    <button class="btn btn-primary btn-sm goto-patient" data-pid="{VMRN_RAW}" data-regnum="{VREGNUM}" data-regpid="{VREGPID}" data-adlid="{VADLID}">Lihat</button></td>
+                    <button type="button" class="btn btn-primary btn-sm goto-patient" data-pid="{VMRN_RAW}" data-regnum="{VREGNUM}" data-regpid="{VREGPID}" data-adlid="{VADLID}">Lihat</button>
+                </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>
