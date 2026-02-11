@@ -11,6 +11,36 @@ function chkform_addform(addform)
 	
 	if (addform.is_penjamin[1].checked)if (addform.ftid.value!=6)if(!checkBlank(addform.parent_firm))return false;
 	if (!checkBlank(addform.ftid,addform.ifirm_name,addform.coaid_ar)) return false;
+
+    if (addform.ftid.value == '1') // Asuransi
+    {
+        if (!checkBlank(addform.tpa_id)) {
+            alert('Corporate Insurance wajib diisi');
+            addform.tpa_id.focus();
+            return false;
+        }
+
+        if (!checkBlank(addform.type_tpa)) {
+            alert('Asuransi TPA wajib diisi');
+            addform.type_tpa.focus();
+            return false;
+        }
+
+        if (!checkBlank(addform.is_cob)) {
+            alert('COB wajib diisi');
+            addform.is_cob.focus();
+            return false;
+        }
+
+        // Jika COB = 1 → wajib Type COB
+        if (addform.is_cob.value == '1') {
+            if (!checkBlank(addform.type_cob)) {
+                alert('Tipe COB wajib diisi');
+                addform.type_cob.focus();
+                return false;
+            }
+        }
+    }
 	
   //if (frm.is_penjamin[0].checked)if(!checkBlank(frm.gmtid_payment))return false;
 	return true;
@@ -25,6 +55,11 @@ function disab_parent(nilai){
 //add icep 290612, fungsi untuk mengecek nama perusahaan, jika dia 'Termasuk Penjamin', maka di cek apakah namanya sudah digunakan atau belum
 function cek_penjamin(addform){
     var addform = document.getElementById('addform');
+
+     if (!chkform_addform(addform)) {
+        return false;
+    }
+
     var is_penjamin = document.getElementById('is_penjamin').checked ;
     var ifirm_name = $('#ifirm_name').val();
     var ifirm_id = $('#ifirm_id').val();
@@ -87,12 +122,15 @@ $( document ).ready(function ()
   showFile();
 
   // init COB
+  toggleAsuransiField();    
   toggleTypeCob();
 
   // change event
+  $('#ftid').on('change', toggleAsuransiField);
   $('#is_cob').on('change', function () {
     toggleTypeCob();
   });
+
 });
 
 function showFile ()
@@ -113,16 +151,35 @@ function showFile ()
   }
 }
 
-function toggleTypeCob() {
-    let cobVal = $('#is_cob').val();
+function toggleAsuransiField() {
 
-    if (cobVal == '1') {
+    let ftidVal = $('#ftid').val();
+
+    if (ftidVal == '1') { // Asuransi
+
+        $('.field-asuransi').show();
+        toggleTypeCob();
+
+    } else {
+
+        $('.field-asuransi').hide();
+
+    }
+}
+
+function toggleTypeCob() {
+
+    let cobVal  = $('#is_cob').val();
+    let ftidVal = $('#ftid').val();
+
+    if (ftidVal == '1' && cobVal == '1') {
         $('#fieldset_type_cob').show();
     } else {
         $('#fieldset_type_cob').hide();
         $('#type_cob').val('');
     }
 }
+
 
 function disabled_parent_firm(status) {
   if(status=='t') {
@@ -238,6 +295,14 @@ function show_tooltip(tipe)
         width: 100%;
         z-index: 100000;
     }
+
+    .field-asuransi {
+  display: none;
+}
+
+#fieldset_type_cob {
+  display: none;
+}
 </style>
 <div id="legend1" style="display: none;">
     <div class="legend-container">
@@ -328,27 +393,27 @@ function show_tooltip(tipe)
                     </div>
                 </fieldset>
 
-                <fieldset class="thd">
+                <fieldset class="thd field-asuransi">
                     <div>
-                        <label>{{Coorporate Insurance}}</label>
-                        <input name="insurance_name"  type="text" id="insurance_name" value="{VDIRECTOR_NAME}" />
+                        <label class="required">{{Coorporate Insurance}} *</label>
+                        {VMST_TPA}
                     </div>
                 </fieldset>
-                <fieldset class="sxt">
+                <fieldset class="sxt field-asuransi">
                     <div>
-                        <label>{{Asuransi TPA}}</label>
+                        <label class="required">{{Asuransi TPA}} *</label>
                         {VTYPE_TPA}
                     </div>
                 </fieldset>
-                <fieldset class="sxt">
+                <fieldset class="sxt field-asuransi">
                     <div>
-                        <label>{{COB}}</label>
+                        <label class="required">{{COB}} *</label>
                         {VCOB}
                     </div>
                 </fieldset>
-                <fieldset class="sxt" id="fieldset_type_cob">
+                <fieldset class="sxt field-asuransi" id="fieldset_type_cob">
                     <div>
-                        <label>{{Tipe COB}}</label>
+                        <label class="required">{{Tipe COB}} *</label>
                         {VTYPECOB}
                     </div>
                 </fieldset>
@@ -631,7 +696,7 @@ function show_tooltip(tipe)
                         <input type="text" name="plafon" id="plafon" value="{VPLAFON}" size="50" />
                     </div>
                 </fieldset> 
-                 <fieldset class="sxt">
+                <fieldset class="sxt" style="display: none;">
                     <div>
                         <label>{{Tipe TPA}}</label>
                         <!--<input type='radio' value='1' name='ntpa' id='tpa1' {VCHECKED_TPA1}/> TPA
@@ -664,7 +729,7 @@ function show_tooltip(tipe)
                 </fieldset>-->
             </div>
             <div class="form-bg">
-            <div style="float: left; width: 50%;">
+            <div style="float: left; width: 50%; display: none;">
 
                 <header>{PARENT_FIRM}</header>
                 <div style="margin: 5px;">
@@ -685,7 +750,7 @@ function show_tooltip(tipe)
                     </table>
                 </div>
             </div>
-            <div style="float: left; width: 50%;">
+            <div style="float: left; width: 100%;">
                 
                 <header>File MOU</header>
                 <div style="margin: 5px;">

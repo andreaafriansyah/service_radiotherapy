@@ -1,0 +1,28 @@
+<!-- B:add_tpa.html -->
+<script>
+function submit_form(frm)
+{	
+    frm.aksi.value = 'ok';
+    frm.aksi.submit();
+}
+
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return submit_form(this);" class="forms">
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <header>{LIST TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>
+          <td width="20%" class="label">TPA (Third Party Administrator)</label><input type="text" name="tpa_name" id="tpa_name"></div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.location.replace('?mod=penjamin&cmd=list_tpa')" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+        </footer>  
+    </form>
+</div>
+<!-- E:add_tpa.html -->

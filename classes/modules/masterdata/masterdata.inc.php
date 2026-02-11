@@ -66,6 +66,7 @@ class MasterData extends Modules
 				$base->getLang('Database')=>array('database.png',array( 
 					$base->getLang('Penjamin')=>array('insurance.png',array( 
 						$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+						$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
 						$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 			     	$base->getLang('Setup Diskon & Promo')  					=> '?mod=promo_tarif&' . MYSID,
 					)),
@@ -158,6 +159,7 @@ class MasterData extends Modules
 				)),	
 				$base->getLang('Penjamin')=>array('insurance.png',array( 
 					$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+					$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
 					$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 		      $base->getLang('Setup Diskon & Promo')  					=> '?mod=promo_tarif&' . MYSID,
 				)),
@@ -348,6 +350,7 @@ class MasterData extends Modules
 			$base->getLang('Penjamin')=>array('insurance.png',
 			array( 
 				$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+				$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
 				$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 				// $base->getLang('Setup Piutang')=>array('insurance.png',array( 
 				// 	$base->getLang('Setup Piutang Rawat Jalan') => '?mod=penjamin&cmd=model_report_list&is_inpatient=f&' . MYSID,
@@ -558,6 +561,7 @@ class MasterData extends Modules
 			$base->getLang('Penjamin')=>array('insurance.png',
 			array( 
 				$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+				$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
 				$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 				// $base->getLang('Setup Piutang')=>array('insurance.png',array( 
 				// 	$base->getLang('Setup Piutang Rawat Jalan') => '?mod=penjamin&cmd=model_report_list&is_inpatient=f&' . MYSID,
