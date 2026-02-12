@@ -1400,7 +1400,7 @@ class accounting extends modules
             LEFT JOIN dept_cost_center c ON (a.dccid=c.dccid)
             
             WHERE a.gltid=$gltid 
-            ORDER BY credit";
+            ORDER BY a.gltdid, a.credit";
 
     }
     else
@@ -1415,7 +1415,7 @@ class accounting extends modules
   				  LEFT JOIN dept_cost_center c ON (a.dccid=c.dccid)
   				  
   				  WHERE a.gltid=$gltid 
-  				  ORDER BY credit";
+  				  ORDER BY a.gltdid, a.credit";
     }
 
     $rs = $base->dbquery($sql);
