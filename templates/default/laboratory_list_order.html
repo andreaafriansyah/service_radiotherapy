@@ -70,6 +70,11 @@ function test(locid)
 
 function get_neworder()
 {
+
+if ($('#is_lab_page').length == 0) {
+     return; // stop kalau bukan halaman lab
+  }
+
   setTimeout("get_neworder()", 15000);
   //alert(1);
   var url = "?mod=laboratory_list_order_controller&cmd=get_update_list_order";
@@ -80,6 +85,7 @@ function get_neworder()
     {
       // soundManager.play('test');
       alert(res);
+      console.log(JSON.stringify(res));
       // window.location.reload();
       if(($('#status_bill').val()=='t' && $('#konfirmasi').val()=='konfirmasi') || ($('#status_bill').val()=='x' && $('#konfirmasi').val()=='all'))
       {
@@ -388,6 +394,7 @@ function advance(){
 </div>
 
 <div class="general-container">
+	<input type="hidden" id="is_lab_page" value="1">
 
 
     <div style="float: left; width: 100%;margin-bottom: 10px;">
