@@ -2082,7 +2082,7 @@ class rehab_medik extends modules
       $link_adds .= '&startdate='.$start;
       $link_adds .= '&enddate='.$end;
 
-			if(count($links) > 0)
+			if(count($links) > 20)
 			{
 				for ($y = 0; $y < count($links); $y++)
 				{
