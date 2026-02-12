@@ -2060,13 +2060,14 @@ class rehab_medik extends modules
 			// die();
 		// }
 		
-		$rs = $base->dbquery($sql);
+		//$rs = $base->dbquery($sql);
 
 		if($printx!=1){
-			$rss= $base->db->Execute($sql);
-			$count_row= $rss->RecordCount();
+			//$rss= $base->db->Execute($sql);
+			//$count_row= $rss->RecordCount();
 
 			$p = new TeraNavbar($base);
+			$p->show_page_num=false;
 			$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
 			$l= "";
 			$links = $p->getlinks("all","on");
@@ -2081,7 +2082,7 @@ class rehab_medik extends modules
       $link_adds .= '&startdate='.$start;
       $link_adds .= '&enddate='.$end;
 
-			if($count_row > 20)
+			if(count($links) > 0)
 			{
 				for ($y = 0; $y < count($links); $y++)
 				{
@@ -2092,6 +2093,8 @@ class rehab_medik extends modules
 			}else{
 				$tpl->assign('PREVNEXT','');
 			}
+		}else{
+			$rs = $base->dbquery($sql);
 		}
 
 		$kosong = "<tr><td colspan=\"7\" align=\"center\"><font color=\"red\">Tidak ada data baru !</font></td></tr>";
