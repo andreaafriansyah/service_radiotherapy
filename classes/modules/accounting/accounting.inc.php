@@ -23439,7 +23439,7 @@ function ubah(tipe)
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
 			LEFT JOIN regpatient e ON (b.regpid = e.regpid AND a.gttid = 75)
                         LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
-			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.") AND a.gltid NOT IN (16655493, 16655458, 16654962)
+			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.") AND a.gltid NOT IN (16655493, 16655458, 16654962, 10459305)
 				AND CASE 
         			WHEN b.coaid IN (6283, 6284) THEN 
             CASE 
@@ -23451,7 +23451,7 @@ function ubah(tipe)
 	   AND (CASE
 	        WHEN b.coaid IN (5632) THEN
             CASE
-              WHEN b.regpid NOT IN (277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536, 316685, 391464, 405416, 414184, 427452, 443365, 511442, 540932, 543279, 572215, 587738, 610054) THEN true
+              WHEN b.regpid NOT IN (741787, 743910, 277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536, 316685, 391464, 405416, 414184, 427452, 443365, 511442, 540932, 543279, 572215, 587738, 610054) THEN true
               ELSE false
             END
         ELSE true
