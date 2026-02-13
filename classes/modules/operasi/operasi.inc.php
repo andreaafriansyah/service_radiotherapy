@@ -2382,7 +2382,8 @@ $sql_cb = "select ttname,ttid from tariff_type";
                 WHERE a.is_discharged = 'f' AND a.illnes_category = 6
                   AND a.regpid NOT IN (SELECT a.regpid FROM ob_order_vk a, regpatient b WHERE b.regpid = a.regpid))
                 ) AS TBL
-              WHERE DATE(tgl_operasi) BETWEEN DATE('$start') AND DATE('$end')
+              WHERE program_ok IS NOT NULL
+    AND program_ok <> '' AND  DATE(tgl_operasi) BETWEEN DATE('$start') AND DATE('$end')
               ORDER BY tgl_operasi";
     }
     else
@@ -7455,7 +7456,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
 
    function sub_list_data_kelahiran_bayi ($base) /*{{{*/
     {
-      #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('list_data_kelahiran_bayi.html');
 

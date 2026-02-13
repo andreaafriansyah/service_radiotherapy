@@ -9256,8 +9256,8 @@ class radiologi extends modules
 				//$sql         = "select COALESCE( get_item_qty('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$ctgl."',false),0) as qty";
 
 				$sqlitem = "SELECT a.mbid, a.kode_brg, a.nama_brg, a.kode_satuan,
-													 COALESCE( get_item_qty('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',false),0) as qty_stok,
-													 COALESCE( get_item_qty('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',true),0) as qty_stok_rs, 
+													 COALESCE( get_item_qty_new('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',false),0) as qty_stok,
+													 COALESCE( get_item_qty_new('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',true),0) as qty_stok_rs, 
 													 b.periode_id, b.selling AS harga, c.rshid
 										FROM mst_barang a 
 												LEFT JOIN (SELECT * 
@@ -12654,7 +12654,7 @@ class radiologi extends modules
 	function getWaktuSelesai($mrn, $no_order, $id_cabang = "4") {
 		$token = $this->getSentraToken();
 		if (empty($token)) {
-			echo "DEBUG: Token gagal didapat<br>";
+			//echo "DEBUG: Token gagal didapat<br>";
 			return null;
 		}
 

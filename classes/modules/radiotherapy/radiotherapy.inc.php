@@ -8330,8 +8330,8 @@ class radiotherapy extends modules
 				//$sql         = "select COALESCE( get_item_qty('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$ctgl."',false),0) as qty";
 
 				$sqlitem = "SELECT a.mbid, a.kode_brg, a.nama_brg, a.kode_satuan,
-													 COALESCE( get_item_qty('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',false),0) as qty_stok,
-													 COALESCE( get_item_qty('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',true),0) as qty_stok_rs, 
+													 COALESCE( get_item_qty_new('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',false),0) as qty_stok,
+													 COALESCE( get_item_qty_new('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',true),0) as qty_stok_rs, 
 													 b.periode_id, b.selling AS harga, c.rshid
 										FROM mst_barang a 
 												LEFT JOIN (SELECT * 
@@ -11817,7 +11817,7 @@ class radiotherapy extends modules
 
 function sub_list_order_radiotherapy($base)/*{{{*/
 	{
-		//if($this->S['userdata']->pid == 1)$base->db->debug = true;
+		if($this->S['userdata']->pid == 1)$base->db->debug = true;
     		$is_print = $this->get_var('is_print');
 		$tpl = $base->_get_tpl('radiotherapy_list_order2.html');
     		if($is_print=='yes') {

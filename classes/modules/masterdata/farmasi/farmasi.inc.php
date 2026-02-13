@@ -2927,7 +2927,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 			if($aktif=='f')
 			{
-				$cek_stok = $base->dbGetOne("select get_item_qty('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
+				$cek_stok = $base->dbGetOne("select get_item_qty_new('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
 
 				if($cek_stok > 0)
 				{
@@ -2938,7 +2938,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 			if($aktif=='f')
 			{
-					$cek_stok = $base->dbGetOne("select get_item_qty('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
+					$cek_stok = $base->dbGetOne("select get_item_qty_new('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
 
 					if($cek_stok > 0)
 					{
