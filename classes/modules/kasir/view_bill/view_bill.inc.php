@@ -1327,7 +1327,7 @@ class view_bill extends kasir
 	
 	function sub_view_bill($base)/*{{{*/
 	{
-		 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
+		// if($_SESSION['userdata']->pid==1) $base->db->debug =true;
 		$tpl = $base->_get_tpl('view_bill.html');
 		$tpl->defineDynamicBlock(array('list_paket','pdetail','block_jaminan_kelas','hide_penjamin'));
 	
@@ -3063,121 +3063,135 @@ class view_bill extends kasir
         }//end foreach bill data
 
         //B : rounding
-		if ($rounding == 't') 
-		{
-          	$nom_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
-            $refund_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'round_refund_retur_type'"); // untuk billing negatif
-
-          	if ($nom_round != '' && $nom_round > 0)
-          	{
-                $totround = $total_amount % $nom_round;
-
-								if($totround > 0 && $totround < 250){
-                  $nom_round = 0;
-                  $totround = $totround;
-                }else if($totround >= 250 && $totround <= 500){
-                  $totround = $totround;
-                }else if($totround > 500 && $totround  < 750){
-                  $totround = $totround ;
-                }else if($totround >= 750 && $totround  < 1000){
-                  $totround = $totround;
-                  $nom_round = 1000;
-                }							
-	
-                if ($totround > 0)
-                	$totround = $nom_round - ($totround);
-                elseif ($totround < 0)
+	if ($rounding == 't')
                 {
-                  if($refund_round==1) // keatas
-                    $totround = -1 * $totround;
-                  else
-                    $totround = (-1 * $nom_round) - ($totround);
-                }
-								$nom_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
-                // $totround_dijamin = 0;
-                $totround_dijamin = $total_dijamin % $nom_round;
+                        $nom_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
+                        $refund_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'round_refund_retur_type'"); // untuk billing negatif
 
-								if($totround_dijamin > 0 && $totround_dijamin < 250){
-                  $nom_round = 0;
-                  $totround_dijamin = $totround_dijamin;
-                }else if($totround_dijamin >= 250 && $totround_dijamin <= 500){
-                  $totround_dijamin = $totround_dijamin;
-                }else if($totround_dijamin > 500 && $totround_dijamin  < 750){
-                  $totround_dijamin = $totround_dijamin ;
-                }else if($totround_dijamin >= 750 && $totround_dijamin  < 1000){
-                  $totround_dijamin = $totround_dijamin;
-                  $nom_round = 1000;
-                }
-
-                if ($totround_dijamin > 0)
-                	$totround_dijamin = $nom_round - ($totround_dijamin);
-                elseif ($totround_dijamin < 0)
+                if ($nom_round != '' && $nom_round > 0)
                 {
-                  if($refund_round==1) // keatas
-                    $totround_dijamin = -1 * $totround_dijamin;
-                  else
-                    $totround_dijamin = (-1 * $nom_round) - ($totround_dijamin);
-                }
 
-                //echo $totround.' :: '.$totround_dijamin;
+                        $amt = (float)$total_amount;
 
-                $all_totround = $totround + $totround_dijamin;
+                        $frac = $amt - floor($amt);
+                        $frac = round($frac, 6); // stabilin floating point
 
-                // kalau dijamin ngga rounding
-                $ifirm_id = $base->dbGetOne("SELECT COALESCE(ifirm_id, 0) FROM regpatient WHERE regpid = ".$regpid);
-				        $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+                        $totround_frac = 0.0;
+                        if ($frac > 0) {
+                                $totround_frac = 1.0 - $frac; // contoh 0.5
+                        }
 
-				// klo bukan penjamin di rounding
-                // if ($ifirm_id != '0' && $total_amount <= 0)
-                //	$totround = '';
+                                $nom_round_int = (int)$nom_round;
+        $totround_mod  = ((int)$amt) % $nom_round_int;
 
-				// echo $all_totround.'::'.$savedraft;
-
-                if ($all_totround != 0 && $savedraft != 't') // if save final
-                {
-                	$coa_round = $base->dbGetOne("SELECT a.coaid FROM gl_coa a, configs_rs b WHERE b.data = a.coacode AND b.confname = 'coa_nom_roud'");
-
-        					if ($coa_round == '')
-        					{
-        						$base->db->rollBackTrans();
-        						die('<script>
-        								alert("SIMPAN BILL GAGAL. COA pembulatan belum di-setting di Control Panel.");
-        								window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'");
-        							</script>');
-        					}
-
-                    $rec_round = array(
-		                'regpid'        => $regpid,
-		                'bphid'         => 17,
-		                'coaid'         => $coa_round,
-		                'amount'        => $totround,
-		                'real_amount'   => $all_totround,
-		                'potongan'      => $totround_dijamin,
-		                'discount'      => 0,
-		                'title'         => 'Rounding',
-		                'description'   => 'Pembulatan',
-		                'is_billed'     => 't',
-		                'modify_id'     => $_SESSION['userdata']->pid,
-		                'create_id'     => $_SESSION['userdata']->pid,
-		                'sales_rs'      => $all_totround,
-		                'dccid'         => 21,
-		                'gmtid'         => 2,
-		                'bphid_type'    => -1,
-		                'bpid'          => $bpid,
-		                'bill_id'       => -50,
-		                'note'          => 'round'
-                    );
-
-                    $rs_round = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
-                    $sqli = $base->db->getInsertSQL($rs_round, $rec_round);
-                    $ok = $base->dbQuery($sqli);
-
-                    $total_amount = $total_amount + $totround;
-                    $total_dijamin = $total_dijamin + $totround_dijamin;
-                }
-          	}
+        // Range rule kamu (aku rapihin sedikit + fix <250 jadi no rounding)
+        if ($totround_mod > 0 && $totround_mod < 250) {
+            $totround_mod = 0; // FIX: no rounding, jangan set nom_round=0
+        } else if ($totround_mod >= 250 && $totround_mod <= 500) {
+            // tetap
+        } else if ($totround_mod > 500 && $totround_mod < 750) {
+            // tetap
+        } else if ($totround_mod >= 750 && $totround_mod < 1000) {
+            $nom_round_int = 1000; // sesuai logic kamu
         }
-		//E : rounding
+       // Hitung selisih kelipatan (existing)
+        $totround = $totround_mod;
+
+        if ($totround > 0) {
+            $totround = $nom_round_int - $totround;
+        } elseif ($totround < 0) {
+            if ($refund_round == 1) // keatas
+                $totround = -1 * $totround;
+            else
+                $totround = (-1 * $nom_round_int) - ($totround);
+        }
+
+        // =========================================================
+        // 3) Gabungkan dengan selisih pecahan
+        // =========================================================
+        $totround = (float)$totround + (float)$totround_frac;
+
+        // =========================================================
+        // 4) ROUNDING UNTUK DIJAMIN (existing, tapi tetap integer)
+        // =========================================================
+        $nom_round2 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
+        $nom_round2_int = (int)$nom_round2;
+
+        $totround_dijamin_mod = ((int)$total_dijamin) % $nom_round2_int;
+
+        if ($totround_dijamin_mod > 0 && $totround_dijamin_mod < 250) {
+            $totround_dijamin_mod = 0; // FIX sama: no rounding
+        } else if ($totround_dijamin_mod >= 250 && $totround_dijamin_mod <= 500) {
+            // tetap
+        } else if ($totround_dijamin_mod > 500 && $totround_dijamin_mod < 750) {
+            // tetap
+        } else if ($totround_dijamin_mod >= 750 && $totround_dijamin_mod < 1000) {
+            $nom_round2_int = 1000;
+        }
+
+        $totround_dijamin = $totround_dijamin_mod;
+
+        if ($totround_dijamin > 0) {
+            $totround_dijamin = $nom_round2_int - $totround_dijamin;
+        } elseif ($totround_dijamin < 0) {
+            if ($refund_round == 1) // keatas
+                $totround_dijamin = -1 * $totround_dijamin;
+            else
+                $totround_dijamin = (-1 * $nom_round2_int) - ($totround_dijamin);
+        }
+        $all_totround = (float)$totround + (float)$totround_dijamin;
+
+        // kalau dijamin ngga rounding (bagian kamu tetap)
+        $ifirm_id   = $base->dbGetOne("SELECT COALESCE(ifirm_id, 0) FROM regpatient WHERE regpid = ".$regpid);
+        $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+        if ($all_totround != 0 && $savedraft != 't') // if save final
+        {
+            $coa_round = $base->dbGetOne("SELECT a.coaid FROM gl_coa a, configs_rs b WHERE b.data = a.coacode AND b.confname = 'coa_nom_roud'");
+
+            if ($coa_round == '')
+            {
+                $base->db->rollBackTrans();
+                die('<script>
+                        alert("SIMPAN BILL GAGAL. COA pembulatan belum di-setting di Control Panel.");
+                        window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'");
+                    </script>');
+            }
+
+            $rec_round = array(
+                'regpid'        => $regpid,
+                'bphid'         => 17,
+                'coaid'         => $coa_round,
+                'amount'        => $totround,
+                'real_amount'   => $all_totround,
+                'potongan'      => $totround_dijamin,
+                'discount'      => 0,
+                'title'         => 'Rounding',
+                'description'   => 'Pembulatan',
+                'is_billed'     => 't',
+                'modify_id'     => $_SESSION['userdata']->pid,
+                'create_id'     => $_SESSION['userdata']->pid,
+                'sales_rs'      => $all_totround,
+                'dccid'         => 21,
+                'gmtid'         => 2,
+                'bphid_type'    => -1,
+                'bpid'          => $bpid,
+                'bill_id'       => -50,
+                'note'          => 'round'
+            );
+
+            $rs_round = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
+            $sqli = $base->db->getInsertSQL($rs_round, $rec_round);
+            $ok = $base->dbQuery($sqli);
+
+            // ini yang bikin 589570.5 -> 589571 (karena $totround punya 0.5)
+            $total_amount  = (float)$total_amount  + (float)$totround;
+            $total_dijamin = (float)$total_dijamin + (float)$totround_dijamin;
+        }
+                }
+        }
+
+    	//E : rounding
 
         if ($savedraft != 't')// if save final
         {
@@ -3954,7 +3968,7 @@ class view_bill extends kasir
 				$hcid = $base->dbgetone("SELECT hcid FROM vregpatient WHERE regpid=".$regpid);
 											
 				$rec['regpid'] = $regpid;
-				$rec['doctor_id'] = '0';
+				$rec['doctor_id'] = $newk_doctor_id;
 				$rec['ptiid'] = $newk_id;
 				$rec['status'] = '2';
 				$rec['modify_id'] = $_SESSION['userdata']->pid;
