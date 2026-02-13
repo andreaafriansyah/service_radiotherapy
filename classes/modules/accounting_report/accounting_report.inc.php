@@ -18487,5 +18487,367 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
     $this->tpl =& $tpl;
   }/*}}}*/
 
+  function sub_report_pendapatan_gross($base) {
+    //B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {
+			$db = $base->db; // simpan state $base->db ke variabel sementara
+			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+			$base->dbQuery("set statement_timeout=0"); // no timeout
+			$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
+
+    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+		$norm = trim($this->get_var('norm'));
+		$pid = intval(preg_replace('/\D/', '', $norm));
+		$nama = trim($this->get_var('nama'));
+		$noreg = trim($this->get_var('noreg'));
+		$ifirm_id = $this->get_var('ifirm_id');
+		$act = $this->get_var('act');
+    $mode = $this->get_var('mode');
+
+		if ($mode == 'is_excel')
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=report_pendapatan_gross.xls');
+			$tpl = $base->_get_tpl('report_pendapatan_gross_prn.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+      $tpl->defineDynamicBlock('row');
+		} elseif ($mode == 'is_print') {
+			$tpl = $base->_get_tpl('report_pendapatan_gross_prn.html');
+
+      $tpl->defineDynamicBlock('row');
+		} else if($mode == 'is_csv'){
+      $this->no_format_money = true;
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=report_pendapatan_gross.csv');
+      $tpl = $base->_get_tpl('report_pendapatan_gross_csv1.html');
+      $tpl2 = $base->_get_tpl('report_pendapatan_gross_csv2.html');
+    } else {
+      $tpl = $base->_get_tpl('report_pendapatan_gross.html'); 
+      $tpl->defineDynamicBlock('row');
+		}
+
+    $this->info_rs($base, $tpl);
+
+    $sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm UNION ALL SELECT 'UMUM' as ifirm_name , -1 as ifirm_id ORDER BY ifirm_name";
+		$rspenjamin = $base->dbQuery($sql);
+		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
+
+		$tpl->assign(array(
+			'TITLE' => $base->getLang('Laporan Pendapatan Gross'),
+			'tgl1' => $tgl1,
+			'tgl2' => $tgl2,
+			'norm' => $norm,
+			'nama' => $nama,
+			'noreg' => $noreg,
+			'CBFIRM' => $cbpenjamin,
+		));
+
+    $addSQL = "";
+
+		if ($nama)
+			$addSQL .= " AND (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) ILIKE '%$nama%'";
+
+		if ($pid)
+			$addSQL .= " AND r.pid = $pid";
+
+		if ($noreg)
+			$addSQL .= " AND r.no_reg = '{$noreg}'";
+
+		if ($ifirm_id){
+			if($ifirm_id == -1){
+        $addSQL .= " AND r.ifirm_id IS NULL";
+      }else{
+				$addSQL .= " AND r.ifirm_id = $ifirm_id";
+			}
+		}
+
+		if($act!='cari') $addSQL = " AND 1=2 ";
+
+    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+    $inacbgs_rajal = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='nilai_plafon_rajal'");
+
+
+    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, p.name_real AS nama_pasien, d.name_short AS unit,
+            dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
+            a.unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
+            a.cost_dr_orig, COALESCE(mb.inacbg, $inacbgs_rajal) as inacbg, (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
+            (case when a.bphid in (16,30,29,40) then td.kode_brg
+            when a.bphid in (3, 42) then ptl.tdkcode
+            else '-' end ) as itemcode,
+            (CASE 
+              WHEN r.ifirm_id = $ifirm_bpjs THEN 
+                COALESCE(mb.inacbg, $inacbgs_rajal) - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
+              WHEN a.amount IS NULL OR a.amount = 0 THEN
+                a.real_amount - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
+              ELSE
+                (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
+              END) AS gm_rp,
+            (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
+            (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
+            ib.type_name, ii.type_name as type_name_2
+          FROM bill_patient_row a
+          LEFT JOIN regpatient r ON r.regpid = a.regpid
+          LEFT JOIN person p ON p.pid = r.pid
+          LEFT JOIN department d ON d.did = r.current_dept_nr
+          LEFT JOIN verifikasi_bpjs vb ON r.regpid = vb.regpid
+          LEFT JOIN person dp ON dp.pid = r.doctor_id
+          LEFT JOIN (
+            SELECT dd.ifirm_name, cc.regpid, ee.type_name
+            FROM regpatient_insurance cc 
+            JOIN insurance_firm dd ON cc.ifirm_id = dd.ifirm_id
+            JOIN firm_type ee ON dd.ftid = ee.ftid
+          ) ii ON ii.regpid = r.regpid
+          
+          LEFT JOIN vhotel_allbed bed ON r.current_bed_nr = bed.hbid
+          LEFT JOIN hotel_class hc ON a.hcid = hc.hcid
+          LEFT JOIN bill_patient_header bph ON a.bphid = bph.bphid
+          LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
+          LEFT JOIN firm_type ib ON i.ftid = ib.ftid
+          LEFT JOIN transaksi_d td ON a.bill_id = td.kode_trans_d
+          left join poly_tdk_list ptl on ptl.ptiid = a.base_id and a.bphid in (3, 42)
+          LEFT JOIN (
+            SELECT DISTINCT ON(regpid) regpid, inacbg
+            FROM monitoring_biaya
+            ORDER BY regpid, mbid DESC
+          ) mb ON mb.regpid = r.regpid
+          WHERE DATE(r.reg_date) BETWEEN '$tgl1' AND '$tgl2'
+          $addSQL
+          ORDER BY r.reg_date ASC, r.pid, a.bprid";
+
+
+    if ($mode) {
+			$rs = $base->dbQuery($sql);
+      $no = 1;
+		} else {
+			$rss = $base->db->Execute($sql);
+			$count_row = $rss->RecordCount();
+
+			$p = new TeraNavbar($base);
+			$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+			$l = "";
+			$links = $p->getlinks("all","on");
+
+			if($count_row > $base->kcfg['maxnum'])
+			{
+				for ($y = 0; $y < count($links); $y++)
+				{
+					$l .= $links[$y] ."&nbsp;&nbsp;";
+				}
+				$tpl->assign('PREVNEXT',$l);
+			}else{
+				$tpl->assign('PREVNEXT','');
+			}
+
+      $no = ($this->get_var('row', 0) * 20) + 1;
+		}
+
+		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+    if($mode == 'is_csv'){
+      echo $tpl->parsedPage();
+      echo "\r\n"; // Windows-style newline
+    }
+
+    if ($rs->EOF){
+      if($mode != 'is_csv'){
+        $tpl->assign('row', '<tr><td colspan="32">Data Tidak Ditemukan</td></tr>');
+  
+        $tpl->assign(array(
+          'VSBTOTAL_L'		=> '',  
+        ));
+      }
+    }else{
+
+      $sqlc = "SELECT x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan,x.inacbg,
+            SUM(x.cost_dr) AS total_cost_dr,
+            SUM(x.cost_jp) AS total_cost_jp,
+            SUM(x.unit_cost) AS total_unit_cost_only,
+            (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost)) AS total_unit_cost,
+            SUM(x.amount + x.potongan + x.discount) AS total_billing,
+            CASE
+                WHEN x.ifirm_id = 1000 THEN
+                (
+                  CASE
+                    WHEN x.penjamin_tambahan IS NULL THEN
+                      x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
+                    ELSE
+                      SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
+                  END
+                )
+                ELSE
+                  SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
+            END AS gm_rp_total,
+            CASE
+                WHEN x.ifirm_id = 1000 THEN
+                (
+                  CASE
+                    WHEN x.penjamin_tambahan IS NULL THEN
+                      x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
+                    ELSE
+                      SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
+                  END
+                ) / x.inacbg * 100
+                ELSE
+                  (SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))) / SUM(x.amount + x.potongan + x.discount) * 100
+            END AS gm_pct_total
+            FROM ( $sql ) x
+            GROUP BY  x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg";
+
+			$rsx = $base->dbquery($sqlc);
+
+      $mapTotal = [];
+      while(!$rsx->EOF){
+          $mapTotal[$rsx->fields['regpid']] = $rsx->fields;
+          $rsx->MoveNext();
+      }
+
+      $curr_regpid = null;
+
+      while(!$rs->EOF) {
+        $amount = floatval($rs->fields['amount']);
+        $real_amount = floatval($rs->fields['real_amount']);
+        $discount = floatval($rs->fields['discount']);
+        $cost_dr = floatval($rs->fields['cost_dr']);
+        $cost_jp = floatval($rs->fields['cost_jp']);
+        $unit_cost = floatval($rs->fields['unit_cost']);
+        $inacbg = floatval($rs->fields['inacbg']);
+        $ifirm_id = intval($rs->fields['ifirm_id']);
+        $potongan = floatval($rs->fields['potongan']);
+
+        if($ifirm_id != ''){
+          $cost_dr_pct = $real_amount > 0 ? round($cost_dr / $real_amount * 100, 2) : 0;
+          $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
+          $gm_pct = $real_amount > 0 ? round($rs->fields['gm_rp'] / $real_amount * 100, 2) : 0;
+        }else{
+          $cost_dr_pct = $amount > 0 ? round($cost_dr / $amount * 100, 2) : 0;
+          $cost_jp_pct = $amount > 0 ? round($cost_jp / $amount * 100, 2) : 0;
+          $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
+        }
+
+        $tot = $mapTotal[$rs->fields['regpid']] ? $mapTotal[$rs->fields['regpid']] : [];
+
+        $regpid = $rs->fields['regpid'];
+        if ($curr_regpid !== $regpid) {
+          $curr_regpid = $regpid;
+          $is_first_regpid_row = true;
+        } else {
+          $is_first_regpid_row = false;
+        }
+        $tot = $mapTotal[$rs->fields['regpid']] ? $mapTotal[$rs->fields['regpid']] : [];
+
+        if($mode != 'is_csv'){
+          $tpl->assignDynamic('row', [
+            'NO' => $no++,
+            'TGL' => date('d-m-Y', strtotime($rs->fields['input_date'])),
+            'NORM' => $this->get_medical_record_id($rs->fields['pid']),
+            'VNO_REG' => $rs->fields['no_reg'],
+            'VSEP' => $rs->fields['sep'],
+            'NAMAPASIEN' => $rs->fields['nama_pasien'],
+            'VKELAS' => $rs->fields['class_name'],
+            'UNIT' => $rs->fields['unit'],
+            'DOKTER' => $rs->fields['nama_dokter'],
+            'VDESC'  => $rs->fields['description'],
+            'VCODE'   => $rs->fields['itemcode'],
+            'VREG_DATE' => date('d-m-Y', strtotime($rs->fields['reg_date'])),
+            'VQTY'   => $rs->fields['numcount'],
+            'VITEM_TYPE' => $rs->fields['hdrname'],
+            'VPENJ'       => $rs->fields['penjamin'],
+            'VPENJ_TYPE'  => $rs->fields['type_name'],
+            'VPENJ_2'       => $rs->fields['penjamin_tambahan'],
+            'VPENJ_TYPE_2'  => $rs->fields['type_name_2'],
+            'AMOUNT' => $this->_fmt($amount + $potongan, $mode),
+            'DISCOUNT' => $this->_fmt($rs->fields['discount'], $mode),
+            'COSTDR' => $this->_fmt($rs->fields['cost_dr_orig'], $mode),
+            'COSTDR_PAY' => $this->_fmt($rs->fields['cost_dr_payment'], $mode),
+            'VCOSTDR_PRC'=> $this->_fmt($cost_dr_pct, $mode),
+            'COSTJP' => $this->_fmt($rs->fields['cost_jp'], $mode),
+            'VCOSTJP_PRC'=> $this->_fmt($cost_jp_pct, $mode),
+            'UNITCOST' => $this->_fmt($rs->fields['unit_cost'], $mode),
+            'GM_RP' => $this->_fmt($rs->fields['gm_rp'], $mode),
+            'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan, $mode),
+            'VINACBGS' => $this->_fmt($rs->fields['inacbg'], $mode),
+            'GM_PCT' => $this->_fmt($gm_pct, $mode),
+            'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->_fmt($tot['total_unit_cost'], $mode) : '',
+            'TOTAL_BILLING'   => $is_first_regpid_row ? $this->_fmt($tot['total_billing'], $mode) : '',
+            'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->_fmt($tot['gm_rp_total'], $mode) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->_fmt($tot['gm_pct_total'], $mode) : '',
+            'VNM_PAKET'      => $rs->fields['nama_paket'],
+          ]);
+
+          $tpl->parseConcatDynamic('row'); 
+        }else{
+          $tpl2->emptyParsedPage();
+          $tpl2->assign(array(
+            'NO' => $no++,
+            'TGL' => date('d-m-Y', strtotime($rs->fields['input_date'])),
+            'NORM' => $this->get_medical_record_id($rs->fields['pid']),
+            'VNO_REG' => $rs->fields['no_reg'],
+            'VSEP' => $rs->fields['sep'],
+            'NAMAPASIEN' => $rs->fields['nama_pasien'],
+            'VKELAS' => $rs->fields['class_name'],
+            'UNIT' => $rs->fields['unit'],
+            'DOKTER' => $rs->fields['nama_dokter'],
+            'VDESC'  => $rs->fields['description'],
+            'VREG_DATE' => date('d-m-Y', strtotime($rs->fields['reg_date'])),
+            'VQTY'   => $rs->fields['numcount'],
+            'VITEM_TYPE' => $rs->fields['hdrname'],
+            'VPENJ'       => $rs->fields['penjamin'],
+            'VPENJ_TYPE'  => $rs->fields['type_name'],
+            'VPENJ_2'       => $rs->fields['penjamin_tambahan'],
+            'VPENJ_TYPE_2'  => $rs->fields['type_name_2'],
+            'AMOUNT' =>  $this->format_money($base, $amount + $potongan, false, 2),
+            'DISCOUNT' => $this->format_money($base, $rs->fields['discount'], false, 2),
+            'COSTDR' => $this->format_money($base, $rs->fields['cost_dr'], false, 2),
+            'COSTDR_PAY' =>$this->format_money($base, $rs->fields['cost_dr_payment'], false, 2),
+            'VCOSTDR_PRC'=>  $this->format_money($base, $cost_dr_pct, false, 2),
+            'COSTJP' => $this->format_money($base, $rs->fields['cost_jp'], false, 2),
+            'VCOSTJP_PRC'=>  $this->format_money($base, $cost_jp_pct, false, 2),
+            'UNITCOST' => $this->format_money($base, $rs->fields['unit_cost'], false, 2),
+            'GM_RP' => $this->format_money($base, $rs->fields['gm_rp'], false, 2),
+            'PRICE' => ($real_amount <> 0) ? $this->format_money($base, $real_amount, false, 2) : $this->format_money($base, $real_amount + $potongan, false, 2),
+            'VINACBGS' => $this->format_money($base, $inacbg, false, 2),
+            'GM_PCT' => $this->format_money($base, $gm_pct, false, 2),
+            'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->format_money($base, $tot['total_unit_cost'], false,2) : '',
+            'TOTAL_BILLING'   => $is_first_regpid_row ? $this->format_money($base, $tot['total_billing'], false,2) : '',
+            'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->format_money($base, $tot['gm_rp_total'], false,2) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->format_money($base, $tot['gm_pct_total'], false,2) : '',
+            'VNM_PAKET'      => $rs->fields['nama_paket'],
+          ));
+          
+          echo $tpl2->parsedPage();
+          echo "\r\n"; // Windows-style newline
+          flush();
+        }
+
+        $rs->movenext();
+      }
+    }
+
+    if ($mode == 'is_csv'){
+      exit;
+    }else{
+      $this->tpl =& $tpl;
+    }
+    
+  }
+
 }
 ?>
