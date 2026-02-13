@@ -1177,7 +1177,7 @@ class radiologi extends modules
 		//sql select 
 		$sql = "SELECT b.hcid, b.class_name, a.rtid, a.tarif_khusus, a.cost_jp,  a.sales_bahp,
 						a.cost_dr, a.cost_other, a.sales_rs, a.skb, (a.tarif_khusus - a.skb) as iurbayar,
-						a.kso
+						a.kso, a.unit_cost
                 FROM hotel_class b LEFT JOIN radiologi_tarif a 
                 		ON (b.hcid=a.hcid AND a.rsid=$rsid AND a.fgid={$fgid} AND periode_id = {$periode_id}) 
                 WHERE b.is_delete IS NOT TRUE 
@@ -1203,6 +1203,7 @@ class radiologi extends modules
             $skb      = $rs->fields['skb'] ? $this->format_money2($base, $rs->fields['skb']) : "0";                    
             $iurbayar = $rs->fields['iurbayar'] ? $this->format_money2($base, $rs->fields['iurbayar']) : "0";
             $kso   = $rs->fields['kso'] ? $this->format_money2($base, $rs->fields['kso']) : "0";
+			$unit_cost   = $rs->fields['unit_cost'] ? $this->format_money2($base, $rs->fields['unit_cost']) : "0";
             
             $i++;
             if ($mode=="edit")
@@ -1219,6 +1220,7 @@ class radiologi extends modules
         		$skb      = $rs->fields['skb'];                  
         		$iurbayar = $rs->fields['iurbayar'];
         		$kso   = $rs->fields['kso'];
+				$unit_cost   = $rs->fields['unit_cost'];
                           
                 $costdr   = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr[]\"    value=\"".$costdr."\"   id=\"cost_dr".$i."\"    onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
                 $costjp   = "<input style=\"{$width}\" type=\"text\" name=\"cost_jp[]\"    value=\"".$costjp."\"   id=\"cost_jp".$i."\"    onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
@@ -1229,6 +1231,7 @@ class radiologi extends modules
         		$skb      = "<input style=\"{$width}\" type=\"text\" name=\"skb[]\"        value=\"".$skb."\"      id=\"skb".$i."\"        onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
         		$iurbayar = "<input style=\"{$width}\" type=\"text\" name=\"iurbayar[]\"   value=\"".$iurbayar."\" id=\"iurbayar".$i."\"   readonly=\"readonly\" /> ";
 				$kso   	  = "<input style=\"{$width}\" type=\"text\" name=\"kso[]\" value=\"".$kso."\" id=\"kso".$i."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$unit_cost   	  = "<input style=\"{$width}\" type=\"text\" name=\"unit_cost[]\" value=\"".$unit_cost."\" id=\"unit_cost".$i."\" onkeypress=\"return cek_angka(event);\" /> ";
 				$bmhp	  = "<input style=\"{$width}\" type=\"text\" name=\"bmhp[]\" value=\"".$bmhp."\" id=\"bmhp".$i."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
             }
               
@@ -1244,6 +1247,7 @@ class radiologi extends modules
 				'VIURBAYAR'		=> $iurbayar,
 				'VIURBAYAR'		=> $iurbayar,
 				'VKSO'			=> $kso,
+				'VUNIT_COST'	=> $unit_cost,
 				'VBMHP'	 		=> $bmhp,
 			));
 			$tpl->parseConcatDynamic('row');
@@ -1264,6 +1268,7 @@ class radiologi extends modules
       $sales_rs   = $this->get_var("sales_rs");  
       $skb        = $this->get_var("skb");
       $kso   = $this->get_var("kso",0);
+	  $unit_cost   = $this->get_var("unit_cost",0);
       $bmhp   = $this->get_var("bmhp",0);
       
       $hcid = $this->get_var("hcid");  
@@ -1288,6 +1293,7 @@ class radiologi extends modules
 		$rec["tarif_khusus"] = $rec["cost_dr"] + $rec["sales_rs"];
 		$rec["skb"]          = intval($skb[$i]);
 		$rec["kso"]          = intval($kso[$i]);
+		$rec["unit_cost"]          = intval($unit_cost[$i]);
 		$rec["bmhp"]          = intval($bmhp[$i]);
         
         if ($rtid[$i])

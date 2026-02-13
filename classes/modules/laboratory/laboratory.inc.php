@@ -3520,7 +3520,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
     }
     
     $sql = "SELECT a.*, b.cost_dr, b.cost_jp, b.cost_other, b.sales_rs, b.ltid, b.sales_bahp,
-                   b.tarif, b.skb, (b.tarif - b.skb) as iurbayar , b.kso
+                   b.tarif, b.skb, (b.tarif - b.skb) as iurbayar , b.kso, b.unit_cost
             FROM hotel_class a LEFT JOIN laboratory_tarif b 
             	 ON (b.hcid=a.hcid AND b.lpid={$lpid} AND b.fgid={$fgid} AND periode_id = {$periode_id})        
 	        WHERE a.is_delete IS NOT TRUE 
@@ -3552,6 +3552,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$skb      = $rs->fields['skb'];                  
 		$iurbayar = $rs->fields['iurbayar'];               
 		$kso 	  = $rs->fields['kso'];
+		$unit_cost 	  = $rs->fields['unit_cost'];
                   
         $costdr   = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr[]\"    value=\"".$costdr."\"   id=\"cost_dr".$i."\"    onchange=\"re_cal(".$i.")\"  onkeypress=\"return cek_angka(event);\" /> ";
         $costjp   = "<input style=\"{$width}\" type=\"text\" name=\"cost_jp[]\"    value=\"".$costjp."\"   id=\"cost_jp".$i."\"    onchange=\"re_cal(".$i.")\"  onkeypress=\"return cek_angka(event);\" /> ";
@@ -3562,6 +3563,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$skb      = "<input style=\"{$width}\" type=\"text\" name=\"skb[]\"        value=\"".$skb."\"      id=\"skb".$i."\"        onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 		$iurbayar = "<input style=\"{$width}\" type=\"text\" name=\"iurbayar[]\"   value=\"".$iurbayar."\" id=\"iurbayar".$i."\"   readonly=\"readonly\" /> ";
 		$kso = "<input style=\"{$width}\" type=\"text\" name=\"kso[]\"   		value=\"".$kso."\" 		id=\"kso".$i."\"  onkeypress=\"return cek_angka(event);\" /> ";
+		$unit_cost = "<input style=\"{$width}\" type=\"text\" name=\"unit_cost[]\"   		value=\"".$unit_cost."\" 		id=\"unit_cost".$i."\"  onkeypress=\"return cek_angka(event);\" /> ";
       }
 	  else
 	  {
@@ -3574,6 +3576,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		  $skb      = $rs->fields['skb'] ? $this->format_money2($base, $rs->fields['skb']) : "0";                    
 		  $iurbayar = $rs->fields['iurbayar'] ? $this->format_money2($base, $rs->fields['iurbayar']) : "0";             
 		  $kso = $rs->fields['kso'] ? $this->format_money2($base, $rs->fields['kso']) : "0";      
+		  $unit_cost = $rs->fields['unit_cost'] ? $this->format_money2($base, $rs->fields['unit_cost']) : "0";      
 	  }
 	          
       $tpl2->assignDynamic('row',array(
@@ -3587,6 +3590,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		  'VSKB'	 => $skb,
 		  'VIURBAYAR'=> $iurbayar,
 		  'KSO'		 => $kso,
+		  'VUNIT_COST' => $unit_cost
       ));
       $tpl2->parseConcatDynamic('row');
       $rs->moveNext();
@@ -3607,6 +3611,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
       $sales_rs   = $this->get_var("sales_rs");  
       $skb        = $this->get_var("skb");
       $kso        = $this->get_var("kso");
+	  $unit_cost        = $this->get_var("unit_cost");
       
       $hcid = $this->get_var("hcid");  
       $fgid = $this->get_var("fgid");  
@@ -3632,6 +3637,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
         $rec["tarif"]      = $rec["cost_dr"] + $rec["sales_rs"];
         $rec["skb"]        = intval($skb[$i]);
         $rec["kso"]        = intval($kso[$i]);
+		$rec["unit_cost"]        = intval($unit_cost[$i]);
         
         if ($ltid[$i])
         {

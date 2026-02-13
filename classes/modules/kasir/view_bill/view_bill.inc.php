@@ -2676,6 +2676,56 @@ class view_bill extends kasir
 							$data['description'] = 'Biaya Administrasi Rawat Inap';
 						else
 							$data['description'] = 'Biaya Administrasi';
+
+						$type = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='perhitungan_biaya_adm'");
+
+						$periode_date   = $this->_get_tanggal_periode_tarif($base,$regpid,$rs_px->fields['reg_date']);
+
+						switch($type)
+						{
+							case 'Persentasi' :
+
+								if($ifirm_id!='')
+                            		$cek_ifirm_id = $base->dbgetone("SELECT ifirm_id
+															FROM adm_firm_group_inap
+															WHERE fgid={$fgid} AND
+																ifirm_id = ".$ifirm_id." AND
+																periode_start <= '".$periode_date."' AND is_active ='t' AND
+																persentasi > 0
+															ORDER BY periode_start DESC
+															LIMIT 1");
+                        		else
+                                	$cek_ifirm_id = '';
+
+                    // jika tidak ada ikut ke "ALL" (ifirm_id = NULL)
+								if($cek_ifirm_id=='')
+									$sql_ifirm = " (ifirm_id IS NULL OR ifirm_id = 0) AND ";
+								else
+									$sql_ifirm = " ifirm_id = ".$ifirm_id." AND ";
+
+
+								$unit_cost = $base->dbGetOne("SELECT unit_cost
+												FROM adm_firm_group_inap
+												WHERE fgid={$fgid} AND
+																".$sql_ifirm."
+																periode_start <= '".$periode_date."' AND is_active ='t' AND
+																persentasi > 0
+												ORDER BY periode_start DESC
+												LIMIT 1");
+								break;
+							case 'Perkelas'	:
+								$unit_cost = $base->dbGetOne("SELECT unit_cost
+												FROM adm_inap_tarif
+												WHERE fgid={$fgid} AND hcid={$hcid} AND
+															periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0
+												ORDER BY periode_start DESC
+												LIMIT 1");
+								break;
+
+							default :
+								$unit_cost = 0;
+								break;
+						}
 							
                         $rec = array(
                             'regpid' 				=> $regpid,
@@ -2706,6 +2756,7 @@ class view_bill extends kasir
                             'input_date'  			=> ($tgL_pulang == '') ? 'NOW()' : $tgL_pulang,
                             'discount_wajib_bayar'	=> intval($data['disc_wajib_bayar']),
                             'plid'					=> $data['plid'],
+							'unit_cost'				=> $unit_cost
                         );
 
                         $sqli = $base->db->getInsertSQL($rsk, $rec);
@@ -2717,6 +2768,16 @@ class view_bill extends kasir
                     {
                         $hcid = $base->dbGetOne("SELECT COALESCE(b.hcid, 0) FROM regpatient a, vhotel_allbed b WHERE a.current_bed_nr = b.hbid AND a.regpid = ".$regpid);
                         $coaid_biaya_adm_ranap = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_MATERAI_INCOME_IP'");
+
+						$periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,$tgl_pulang);
+
+						$sql = "SELECT unit_cost
+                                        FROM materai
+                                        WHERE coalesce(biaya_min,0) <= ".$total_amount." AND coalesce(biaya_max,0) > ".$total_amount." AND
+                                                  periode_start <= '".$periode_date."' AND is_active ='t'
+                                        ORDER BY periode_start DESC
+                                        LIMIT 1";
+                        $unit_cost = $base->dbgetone($sql);
 
                         $rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
                         $rec = array(
@@ -2747,6 +2808,7 @@ class view_bill extends kasir
                             'hcid'  				=> $hcid,
                             'discount_wajib_bayar'	=> intval($data['disc_wajib_bayar']),
                             'plid'					=> $data['plid'],
+							'unit_cost'				=> $unit_cost
                         );
 
                         $sqli = $base->db->getInsertSQL($rsk, $rec);
