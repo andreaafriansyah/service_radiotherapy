@@ -9548,24 +9548,27 @@ if ($this->S['userdata']->pid == 1) {
     function sub_print_kwitansi_authentifikasi($base)
 	{  		
 	        $regpid = $this->get_var('regpid');
-            $doAuth = $this->get_var('doAuth');
-            $bpid=@intval($this->get_var('bpid'));
+            	$doAuth = $this->get_var('doAuth');
+            	$bpid=@intval($this->get_var('bpid'));
     		$waktu = @intval($this->get_var('waktu'));
     		$idmak = @intval($this->get_var('idmak'));
     		$pid = @intval($this->get_var('pid'));
     		$doc_id = @intval($this->get_var('doc_id'));
     		$is_family = $this->get_var('is_family');	
-            $act = $this->get_var('act');
-            $autgid = $this->get_var("autgid");
+            	$act = $this->get_var('act');
+            	$autgid = $this->get_var("autgid");
     		$tpl = $base->_get_tpl('print_kwitansi_otorisasi.html');
-            $sql = "SELECT y.name_real,x.pid FROM auth x, person y WHERE x.pid=y.pid AND x.autgid=$autgid AND x.autid != 0";
-			$rs  = $base->dbQuery($sql);
-            $autid = $this->get_var("autid",0);
-			$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
-			if($doAuth!=''){
-			 	 $pass = $this->get_var('pass');
-			 
-			    $is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+            	$sql = "SELECT y.name_real,x.pid FROM auth x, person y WHERE x.pid=y.pid AND x.autgid=$autgid AND x.autid != 0";
+		
+		$rs  = $base->dbQuery($sql);
+		
+		$autid = $this->get_var("autid",0);
+		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
+		if($doAuth!=''){
+			 $pass = $this->get_var('pass');
+			 	
+			 $is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+		 	 
 			 if($is_auth==0)
 			 {
 				die('<script language="javascript">
@@ -9574,14 +9577,14 @@ if ($this->S['userdata']->pid == 1) {
 					</script>');
 			 }
                 
-              if($act=='akses'){
-                    die("<script language='javascript'>
-						window.opener.document.frm_print.vasli[0].checked=\"checked\";
-                        window.opener.document.getElementById('vprint').value = 'ASLI';
-                        window.opener.document.getElementById('otorisasi_id').value = '".$autid."';							
-						window.close();
-                    </script>");
-              }
+              		if($act=='akses'){
+                    		die("<script language='javascript'>
+					window.opener.document.frm_print.vasli[0].checked=\"checked\";
+                        		window.opener.document.getElementById('vprint').value = 'ASLI';
+                        		window.opener.document.getElementById('otorisasi_id').value = '".$autid."';							
+					window.close();
+                    		</script>");
+              		}
             }else{
                 $tpl->assign(array(
     				'ACTION'	=>	'?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&autgid='.$autgid.'&regpid='.$regpid.'&pid='.$pid.'&bpid='.$bpid.'&prin=yes&act='.$act.'&'.MYSID,
