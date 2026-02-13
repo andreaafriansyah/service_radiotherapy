@@ -17271,7 +17271,7 @@ ORDER BY nama_dokter";
 
 	function sub_report_pendapatan_new($base) /*{{{*/
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	  //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		//B: use_db_mirror
                 $this->_check_use_db_mirror($base);
@@ -17368,6 +17368,7 @@ ORDER BY nama_dokter";
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, 
 				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE 'Asuransi' END) AS guarantor_type,
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+        , st.sales_name as sales_type
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
 			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4 AND ba.coacode::integer < 501000000
@@ -17378,7 +17379,8 @@ ORDER BY nama_dokter";
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
 			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
-                        LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
+      LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
+      LEFT JOIN sales_type st ON f.stid = st.stid
 			LEFT JOIN LATERAL (
 				SELECT (CASE 
 					WHEN a.bphid = 2 THEN (
@@ -17478,6 +17480,7 @@ ORDER BY nama_dokter";
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
                                 '' AS guarantor_type,
                                 '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+                                ,'' AS sales_type
                         FROM gl_trans a
                         INNER JOIN gl_transdetail b ON a.gltid = b.gltid
                         INNER JOIN gl_coa c ON b.coaid = c.coaid

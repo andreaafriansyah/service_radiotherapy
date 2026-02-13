@@ -470,7 +470,7 @@ class penjamin extends Modules
 	//-- List penjamin add/edit form --//
 	function sub_penjamin_add($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid == 1) $base->db->debug=true;
+		//if($_SESSION['userdata']->pid == 1) $base->db->debug=true;
 		$tpl = $base->_get_tpl('penjamin_add.html');
 		$ifirm_id=@intval($this->get_var('ifirm_id'));
 		$ftid=@intval($this->get_var('ftid'));
@@ -483,6 +483,37 @@ class penjamin extends Modules
 		$type_tpa = $this->get_var('type_tpa', $rs->fields['type_tpa'], 'txt');
 		$is_cob   = $this->get_var('is_cob',   ($rs->fields['is_cob'] == 't' ? 1 : 2),   'txt');
 		$type_cob = $this->get_var('type_cob', $rs->fields['type_cob'], 'txt');
+		$sales_type = $this->get_var('sales_type', $rs->fields['stid'], 'txt');
+		$insurance_tpa = $this->get_var('insurance_tpa', $rs->fields['insurance_coorporate'],'txt');
+
+
+		$addCorporate = '';
+
+		if($ifirm_id > 0)
+		{
+			$rsCorp = $base->dbQuery("
+				SELECT a.corporate_ifirm_id,
+					b.coorporate_name
+				FROM insurance_corporate_rel a
+				JOIN mst_coorporate_insurance b
+				ON a.corporate_ifirm_id = b.mcid
+				WHERE a.ifirm_id = {$ifirm_id}
+			");
+
+			while(!$rsCorp->EOF)
+			{
+				$id   = $rsCorp->fields['corporate_ifirm_id'];
+				$name = addslashes($rsCorp->fields['coorporate_name']);
+
+				$addCorporate .=
+					"addCorporate($id,'$name');";
+
+				$rsCorp->moveNext();
+			}
+		}
+
+		$tpl->assign('addCorporate',$addCorporate);
+
 
 		
 	if($ifirm_id != '') $tpl->assign('IS_EDIT', '1');
@@ -638,8 +669,9 @@ class penjamin extends Modules
 
 	$mst_tpa = $base->dbquery("SELECT tpa_name as name, mtid as id FROM mst_tpa WHERE is_status='t' order by name");	
 
-	$type_tpa_rs = $base->dbquery("SELECT 'TPA/ASO' as tpa_name, 1 as id UNION ALL
-								SELECT 'Non TPA/ASO' as tpa_name, 2 as id ORDER BY id");
+	$type_tpa_rs = $base->dbquery("SELECT 'TPA' as tpa_name, 1 as id UNION ALL
+								SELECT 'ASO' as tpa_name, 2 as id UNION ALL
+								SELECT 'Non TPA/ASO' as tpa_name, 3 as id ORDER BY id");
 
 	$cob_rs = $base->dbquery("SELECT 'COB' as cob_name, 1 as id UNION ALL
 								SELECT 'Non COB' as cob_name, 2 as id ORDER BY id");
@@ -648,6 +680,11 @@ class penjamin extends Modules
 								SELECT 'COB Partial' as cob_type_name, 2 as id ORDER BY id");
 
 
+	$sales_type_rs = $base->dbquery("SELECT sales_name as name, stid as id FROM sales_type WHERE is_active='t' ORDER BY name");
+	$cb_sales = $sales_type_rs->getmenu2('sales_type',$sales_type,true,false,0,'class=textbox id="sales_type"');
+
+	$insurance_tpa_rs = $base->dbquery("SELECT a.ifirm_name,a.ifirm_id FROM insurance_firm a WHERE a.ftid = 1 AND a.type_tpa = 3 ORDER BY a.ifirm_id");
+	$cbinsurance_tpa = $insurance_tpa_rs->getmenu2('insurance_tpa',$insurance_tpa,true,false,0,'class=textbox id="insurance_tpa"');
 
 	 
 		$tpl->assign(array(
@@ -696,6 +733,8 @@ class penjamin extends Modules
 		'VTYPE_TPA'=>$type_tpa_rs->getmenu2('type_tpa',$type_tpa,true,false,0,'class=textbox'),
 		'VCOB'=>$cob_rs->getmenu2('is_cob',$is_cob,true,false,0,'class=textbox id="is_cob"'),
 		'VTYPECOB'=>$cob_type_rs->getmenu2('type_cob',$type_cob,true,false,0,'class=textbox id="type_cob"'),
+		'VCBSALES_TYPE' => $cb_sales,
+		'VCBINSURANCE_TPA' => $cbinsurance_tpa,
 		));
 					
 
@@ -767,6 +806,8 @@ class penjamin extends Modules
 		$record['type_tpa']				= $this->get_var('type_tpa', '', 'txt');
 		$record['is_cob']				= $this->get_var('is_cob', '', 'txt') == 1 ? 't' : 'f';
 		$record['type_cob']				= $this->get_var('type_cob', '', 'txt');
+		$record['stid']				= $this->get_var('sales_type', '', 'txt');
+		$record['insurance_coorporate'] = $this->get_var('insurance_tpa', '', 'txt');
 		
 		#echo $record['description'] . '<br>';
 	
@@ -865,6 +906,31 @@ class penjamin extends Modules
 				$this->errmsg = $base->db->errorMsg()." ".$error."<br>";
 				die("<script language=\"javascript\">window.location.replace('?mod=penjamin&cmd=penjamin_list&ifirm_id=$ifirm_id&".SID."');</script>");
 			}
+
+			$corporates = $this->get_var('corporate_ifirm_id');
+
+			if(is_array($corporates))
+			{
+				// hapus lama
+				$base->dbquery("
+					DELETE FROM insurance_corporate_rel
+					WHERE ifirm_id = {$ifirm_id}
+				");
+
+				foreach($corporates as $corp_id)
+				{
+					$base->dbquery("
+						INSERT INTO insurance_corporate_rel
+						(ifirm_id, corporate_ifirm_id, create_id, modify_id)
+						VALUES
+						({$ifirm_id},
+						{$corp_id},
+						{$_SESSION['userdata']->pid},
+						{$_SESSION['userdata']->pid})
+					");
+				}
+			}
+
 
 
 			// SYNC TO MOBILE
@@ -2799,6 +2865,216 @@ class penjamin extends Modules
 		$this->tpl = $tpl;
 
 	}/*}}}*/
+
+	function sub_list_insurance_corporate($base)
+	{
+		//$base->db->debug=true;
+		$tpl = $base->_get_tpl('list_insurance_corporate.html');
+		$tpl->defineDynamicBlock('row');
+
+		$coorporate_name = $this->get_var('coorporate_name');
+
+		$sql = "
+			SELECT mcid, coorporate_name
+			FROM mst_coorporate_insurance
+			WHERE is_status = 't' 
+			AND UPPER(coorporate_name) LIKE UPPER('%{$coorporate_name}%')
+			ORDER BY UPPER(coorporate_name)
+		";
+
+		$rs = $base->db->Execute($sql);
+
+		if($rs->EOF)
+		{
+			$tpl->assign('row',
+				'<tr><td colspan="2">Data tidak ditemukan</td></tr>');
+		}
+
+		while(!$rs->EOF)
+		{
+			$tpl->assignDynamic('row',$rs->fields);
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$tpl->assign('coorporate_name',$coorporate_name);
+
+		$this->tpl = $tpl;
+	}
+
+	function sub_list_corporate_insurance($base)
+	{
+		$tpl = $base->_get_tpl("list_corporate_insurance.html");
+		$tpl->defineDynamicBlock('row');
+
+		$corp_name = $this->get_var('corp_name');
+
+		// SEARCH
+		if ($corp_name != "") {
+			$add_sql = "WHERE LOWER(coorporate_name)
+						LIKE LOWER('%$corp_name%')";
+		} else {
+			$add_sql = "ORDER BY mcid ASC";
+		}
+
+		$sql = "
+			SELECT *
+			FROM mst_coorporate_insurance
+			$add_sql
+		";
+
+		$rs = $base->dbQuery($sql);
+
+		$no = 1;
+
+		if ($rs->EOF) {
+
+			$tpl->assign('row',
+				'<tr><td colspan=\"3\">Tidak ada data</td></tr>');
+
+		} else {
+
+			while (!$rs->EOF) {
+
+				$mcid   = $rs->fields['mcid'];
+				$status = $rs->fields['is_status'];
+
+				// tombol status
+				if ($status == 't') {
+					$btn = "
+					<a href='?mod=penjamin
+								&cmd=update_status_corporate
+								&mcid=$mcid'>
+						<input type='button'
+							class='btn btn-default'
+							value='NON-AKTIFKAN'/>
+					</a>";
+				} else {
+					$btn = "
+					<a href='?mod=penjamin
+								&cmd=update_status_corporate
+								&mcid=$mcid'>
+						<input type='button'
+							class='btn btn-default'
+							value='AKTIFKAN'/>
+					</a>";
+				}
+
+				$tpl->assignDynamic('row', array(
+					'vno' => $no++,
+					'VNAME' => $rs->fields['coorporate_name'],
+					'FUNGSI' => $btn
+				));
+
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+		}
+
+		$tpl->assign(array(
+			'LIST TITLE' => 'Master Corporate Insurance',
+			'TAMBAH_URL' => '?mod=penjamin&cmd=add_corporate_insurance'
+		));
+
+		$this->tpl = $tpl;
+	}
+
+	function sub_add_corporate_insurance($base)
+	{
+		$tpl = $base->_get_tpl("add_corporate_insurance.html");
+
+		$corp_name = $this->get_var('corp_name');
+		$user      = $this->S['userdata']->pid;
+
+		// Generate ID
+		$sql_id  = "
+			SELECT mcid
+			FROM mst_coorporate_insurance
+			ORDER BY mcid DESC
+			LIMIT 1
+		";
+		$rs_id   = $base->dbQuery($sql_id);
+		$id_baru = $rs_id->fields['mcid'] + 1;
+
+		// INSERT
+		if ($this->get_var('aksi') == 'ok')
+		{
+			$sql_insert = "
+				INSERT INTO mst_coorporate_insurance
+				(mcid, coorporate_name,
+				create_id, modify_id)
+				VALUES
+				($id_baru,
+				'$corp_name',
+				$user,
+				$user)
+			";
+
+			$ok = $base->dbQuery($sql_insert);
+
+			if ($ok) {
+
+				echo "
+				<script>
+				alert('Corporate berhasil ditambahkan!');
+				location.replace(
+					'?mod=penjamin&cmd=list_corporate_insurance'
+				);
+				</script>";
+				exit;
+			}
+			else {
+
+				echo "
+				<script>
+				alert('Gagal menambah corporate!');
+				history.back();
+				</script>";
+			 exit;
+			}
+		}
+
+		$tpl->assign(array(
+			'LIST TITLE' => 'Tambah Corporate Insurance',
+			'SID' => MYSID
+		));
+
+		$this->tpl = $tpl;
+	}
+
+
+	function sub_update_status_corporate($base)
+	{
+		$mcid = $this->get_var('mcid');
+
+		$sql = "
+			SELECT is_status
+			FROM mst_coorporate_insurance
+			WHERE mcid = '$mcid'
+		";
+		$rs = $base->dbQuery($sql);
+
+		if ($rs->fields['is_status'] == 't')
+			$status = 'f';
+		else
+			$status = 't';
+
+		$sql_update = "
+			UPDATE mst_coorporate_insurance
+			SET is_status = '$status'
+			WHERE mcid = '$mcid'
+		";
+
+		$base->dbQuery($sql_update);
+
+		echo "
+		<script>
+		window.location.replace(
+			'?mod=penjamin
+			&cmd=list_corporate_insurance'
+		);
+		</script>";
+	}
 
 
 }

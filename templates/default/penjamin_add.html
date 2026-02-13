@@ -265,6 +265,39 @@ function show_tooltip(tipe)
     }
 }
 
+function addCorporate(ifirm_id, ifirm_name)
+{
+    var exist = 0;
+
+    $("input[name='corporate_ifirm_id[]']").each(function(){
+        if($(this).val() == ifirm_id) exist++;
+    });
+
+    if(exist > 0) return;
+
+    var tbl  = document.getElementById("tblCorporate");
+    var body = tbl.tBodies[0];
+    var row  = body.insertRow(body.rows.length);
+
+    // Nama
+    var cell1 = row.insertCell(0);
+    cell1.innerHTML =
+        ifirm_name +
+        '<input type="hidden" name="corporate_ifirm_id[]" value="'+ifirm_id+'">';
+
+    // Tombol hapus
+    var cell2 = row.insertCell(1);
+    cell2.innerHTML =
+        '<img src="images/mark1.gif" style="cursor:pointer;border:none;" title="Remove" onclick="removeCorporate(this)">';
+}
+
+function removeCorporate(el)
+{
+    var row = el.parentNode.parentNode;
+    row.parentNode.removeChild(row);
+}
+
+
 </script>
 <div class="popwrap">
 <style type="text/css">
@@ -303,6 +336,15 @@ function show_tooltip(tipe)
 #fieldset_type_cob {
   display: none;
 }
+
+.corporate-box {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 6px;
+    max-width: 500px;
+    background: #fff;
+}
+
 </style>
 <div id="legend1" style="display: none;">
     <div class="legend-container">
@@ -393,15 +435,50 @@ function show_tooltip(tipe)
                     </div>
                 </fieldset>
 
+                <fieldset class="thd">
+                    <div>
+                        <label>Corporate Insurance</label>
+
+                        <div class="corporate-box">
+
+                            <table id="tblCorporate" class="typ1 strp">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Corporate</th>
+                                        <th width="5%">&nbsp;</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+
+                            <div style="margin-top:5px;">
+                                <input type="button"
+                                    name="btnAddCorporate"
+                                    class="btn btn-default"
+                                    value="Add"
+                                    onclick="NewWindow('?mod=penjamin_noheader&cmd=list_insurance_corporate&{SID}','pCorporate',800,400,'yes'); return false;">
+                            </div>
+
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="sxt">
+                    <div>
+                        <label class="required">{{Asuransi}} *</label>
+                        {VCBINSURANCE_TPA}
+                    </div>
+                </fieldset>
+
                 <fieldset class="thd field-asuransi">
                     <div>
-                        <label class="required">{{Coorporate Insurance}} *</label>
+                        <label class="required">{{TPA Insurance}} *</label>
                         {VMST_TPA}
                     </div>
                 </fieldset>
                 <fieldset class="sxt field-asuransi">
                     <div>
-                        <label class="required">{{Asuransi TPA}} *</label>
+                        <label class="required">{{Jenis TPA}} *</label>
                         {VTYPE_TPA}
                     </div>
                 </fieldset>
@@ -797,4 +874,5 @@ function show_tooltip(tipe)
 
 </div>
  <script type="text/javascript">{addItem}</script>
+ <script>{addCorporate}</script>
 <!-- end penjamin_add.html -->

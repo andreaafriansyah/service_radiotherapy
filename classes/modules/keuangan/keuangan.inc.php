@@ -270,6 +270,7 @@ class Keuangan extends Modules
 					$base->getLang('Laporan DP Pasien') => '?mod=accounting_report&cmd=ar_deposit_new&'.MYSID,
 					$base->getLang('Laporan Edit Dokter dan Share Jasa Medis Dokter') 	=> "?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&".MYSID,
 					$base->getLang('Laporan Pendapatan')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+					$base->getLang('Laporan Pendapatan New')  => "?mod=report_pop&cmd=report_pendapatan&".MYSID,
 				)),
 				 $base->getLang('Laporan KSO [ teraMedik ]')=> array('setup.png',array(
           $base->getLang('Laporan KSO Rekap')             => '?mod=report_top_keuangan&cmd=show_all_rekap_kso&' . MYSID,
@@ -780,6 +781,7 @@ class Keuangan extends Modules
 				$base->getLang('Laporan DP Pasien') => '?mod=accounting_report&cmd=ar_deposit_new&'.MYSID,
 				$base->getLang('Laporan Edit Dokter dan Share Jasa Medis Dokter') 	=> "?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&".MYSID,
 				$base->getLang('Laporan Pendapatan')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+				$base->getLang('Laporan Pendapatan New')  => "?mod=report_pop&cmd=report_pendapatan&".MYSID,
 			)),
 
 			#$base->getLang('Custom Report') => array('custom_report.png','?mod=finance_custom_report&' . MYSID),
@@ -1296,6 +1298,7 @@ class Keuangan extends Modules
 				$base->getLang('Laporan DP Pasien') => '?mod=accounting_report&cmd=ar_deposit_new&'.MYSID,
 				$base->getLang('Laporan Edit Dokter dan Share Jasa Medis Dokter') 	=> "?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&".MYSID,
 				$base->getLang('Laporan Pendapatan')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+				$base->getLang('Laporan Pendapatan New')  => "?mod=report_pop&cmd=report_pendapatan&".MYSID,
 			)),
 
 		// 	$base->getLang('Laporan Edelweiss')   => array('kartu_kredit.png',array(
@@ -2760,6 +2763,7 @@ class Keuangan extends Modules
 			$base->getLang('Laporan DP Pasien') => '?mod=accounting_report&cmd=ar_deposit_new&'.MYSID,
 			$base->getLang('Laporan Edit Dokter dan Share Jasa Medis Dokter') 	=> "?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&".MYSID,
 			$base->getLang('Laporan Pendapatan')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+			$base->getLang('Laporan Pendapatan New')  => "?mod=report_pop&cmd=report_pendapatan&".MYSID,
 		)),
 
         #$base->getLang('Custom Report') => array('custom_report.png','?mod=finance_custom_report&' . MYSID),
@@ -3244,6 +3248,7 @@ class Keuangan extends Modules
 				$base->getLang('Laporan DP Pasien') => '?mod=accounting_report&cmd=ar_deposit_new&'.MYSID,
 				$base->getLang('Laporan Edit Dokter dan Share Jasa Medis Dokter') 	=> "?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&".MYSID,
 				$base->getLang('Laporan Pendapatan')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+				$base->getLang('Laporan Pendapatan New')  => "?mod=report_pop&cmd=report_pendapatan&".MYSID,
 			)),
 
 	        #$base->getLang('Custom Report') => array('custom_report.png','?mod=finance_custom_report&' . MYSID),
