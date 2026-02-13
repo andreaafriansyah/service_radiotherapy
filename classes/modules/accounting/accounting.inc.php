@@ -1291,6 +1291,7 @@ class accounting extends modules
   function sub_detail_jurnal_print($base)/*{{{*/
   {
     set_time_limit(0);
+    //if ($this->S['userdata']->pid==1) $base->db->debug=true;
     $tpl      = $base->_get_tpl('one_var.html');
     $gltid = $this->get_var('gltid',0);
   $jurnal_tipe = $this->get_var('jurnal_tipe','');
@@ -3849,7 +3850,7 @@ function sub_list_mandatory_coa($base)
 	$page = $this->get_var('row');
 	$tpl->defineDynamicBlock('row');
 	
-	$sql = "SELECT a.description,FORMAT_COA(b.coacode,b.coaname) AS coa,b.coaid
+	$sql = "SELECT a.description,FORMAT_COA(b.coacode,b.coaname) AS coa,b.coaid, a.gdcid
       FROM gl_default_coa a LEFT JOIN gl_coa b
       ON a.default_account=b.default_account
       WHERE a.is_mandatory='t'
@@ -3883,6 +3884,7 @@ function sub_list_mandatory_coa($base)
 				'VNO'			=> (($page*20)+$i),
 				'VDESKRIPSI'	=>  $rs->fields['description'],
 				'VCOA'			=>  $rs->fields['coa'],
+				'VID' => $rs->fields['gdcid'],
 			));
 		$tpl->parseConcatDynamic('row');
 		$rs->moveNext();
@@ -23220,8 +23222,23 @@ function ubah(tipe)
 
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
-  {
-   // if($this->S['userdata']->pid==1) $base->db->debug = true;
+  {	
+	//====SET TIMEOUT QUERY in miliseconds
+                $sectimeout = 1000 * 60 * 60 * 2; //2 jam
+                $timeout = intval($base->kcfg['statement_timeout']);
+
+                //B: use_db_mirror
+                $this->_check_use_db_mirror($base);
+                if($this->use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }
+                //E: use_db_mirror
+
+    //if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -25162,8 +25179,25 @@ GROUP BY a.coacode,a.coaname,a.coaid";
   }/*}}}*/
 
   function sub_popup_laporan_pajak($base) /*{{{*/
-	{
-		//if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
+{
+	
+	//====SET TIMEOUT QUERY in miliseconds
+                $sectimeout = 1000 * 60 * 60 * 2; //2 jam
+                $timeout = intval($base->kcfg['statement_timeout']);
+
+                //B: use_db_mirror
+                $this->_check_use_db_mirror($base);
+                if($this->use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }
+                //E: use_db_mirror
+
+
+//if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
 	
     $r_type    = $this->get_var('r_type'); // jenis laporan untuk ppn masukan
 	
