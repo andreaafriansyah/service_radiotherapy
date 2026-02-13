@@ -1245,7 +1245,7 @@ class kasir extends modules
 			'SIMPAN'		=> $base->getLang('Simpan'),
 		));
 		
-		$sql = "SELECT a.fgname, a.fgid, b.tarif, a.use_skb, b.skb
+		$sql = "SELECT a.fgname, a.fgid, b.tarif, a.use_skb, b.skb, b.unit_cost
 				FROM firm_group a LEFT JOIN tarif_statis_group b ON a.fgid = b.fgid AND b.tsid = ".$tsid." AND periode_id = ".$periode_id."
 				ORDER BY a.fgid";
 		
@@ -1262,6 +1262,7 @@ class kasir extends modules
 				'VTARIF' 		=> ($rs->fields['tarif']=='') ? 0 : $rs->fields['tarif'],
 				'VSKB' 			=> ($rs->fields['skb']=='' || $rs->fields['use_skb']!='t') ? 0 : $rs->fields['skb'],
 				'VDISABLE'		=> ($rs->fields['use_skb']=='t') ? '' : 'disabled="disabled"',
+				'VUNIT_COST'	=> $rs->fields['unit_cost']
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->movenext();
@@ -1277,6 +1278,8 @@ class kasir extends modules
 		$tsid = $this->get_var('tsid');
 		$tarif = $this->get_var('tarif');
 		$skb = $this->get_var('skb');
+		$unit_cost = $this->get_var('unit_cost');
+
 		
 		$periode_id = $this->get_var('periode_id');
 		$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
@@ -1288,13 +1291,16 @@ class kasir extends modules
 			
 			if($skb[$fgid]=='') $myskb = 0;
 			else $myskb = $skb[$fgid];
+
+			if($unit_cost[$fgid]=='') $myunit_cost = 0;
+			else $myunit_cost = $unit_cost[$fgid];
 			
 			$tsgid = $base->dbgetone("SELECT tsgid FROM tarif_statis_group WHERE periode_id = ".$periode_id." AND fgid = ".$fgid." AND tsid = ".$tsid);
 			
 			if($tsgid=='')
 			{
-				$exec_sql = "INSERT INTO tarif_statis_group (tsid,fgid,tarif,skb, periode_id ,periode_start, is_active ) 
-							 VALUES (".$tsid.",".$fgid.",".$mytarif.",".$myskb.",".$periode_id.",'".$periode_start."','".$is_active."')";
+				$exec_sql = "INSERT INTO tarif_statis_group (tsid,fgid,tarif,skb, unit_cost, periode_id ,periode_start, is_active ) 
+							 VALUES (".$tsid.",".$fgid.",".$mytarif.",".$myskb.",".$myunit_cost.",".$periode_id.",'".$periode_start."','".$is_active."')";
 			}
 			else
 			{
@@ -1302,7 +1308,8 @@ class kasir extends modules
 							 SET tsid = ".$tsid.",
 							 	 fgid = ".$fgid.",
 								 tarif=".$mytarif.",
-								 skb=".$myskb." 
+								 skb=".$myskb.",
+								 unit_cost=".$myunit_cost." 
 							 WHERE tsgid = ".$tsgid;
 
                 $update = $base->dbQuery("UPDATE tarif_statis SET modify_id = ".$this->S['userdata']->pid.",modify_time='NOW()' WHERE tsid = ".$tsid);

@@ -59,11 +59,14 @@ class tarif_visite_upload extends doctor
 				$hdr[] = '';
 				$hdr[] = '';
 				$hdr[] = '';
+				$hdr[] = '';
+
 				$hdr2[] = 'DR';
 				$hdr2[] = 'RS';
 				$hdr2[] = 'TOTAL';
 				$hdr2[] = 'SKB';
 				$hdr2[] = 'IURBAYAR';
+				$hdr2[] = 'UNIT COST';
 				$rs->moveNext();
 			}
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
@@ -86,7 +89,7 @@ class tarif_visite_upload extends doctor
 				
 				// dikasih 'DISTINCT' jika ada data yang sama
 				// ini kemungkinan data bisa lebih dari satu ketika di fungsi upload nya
-				$sql2="SELECT DISTINCT a.hcid, b.tarif_khusus, b.tarif_khusus_p, b.skb ,a.urutan, a.class_name
+				$sql2="SELECT DISTINCT a.hcid, b.tarif_khusus, b.tarif_khusus_p, b.skb ,a.urutan, a.class_name, b.unit_cost
 						FROM hotel_class a 
 					   			LEFT JOIN doctor_tarif_visite b ON(a.hcid=b.hcid AND fgid='$fgid' AND pid='$pid' AND periode_id = ".$periode_id.") 
 					   WHERE a.is_delete='f' and a.hcid <> 0 
@@ -103,7 +106,8 @@ class tarif_visite_upload extends doctor
 					$arr[] = ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p']==0) ? 0 : floatval($rs2->fields['tarif_khusus'] + $rs2->fields['tarif_khusus_p']);				
 					$arr[] = ($rs2->fields['skb']=='0') ? 0 : floatval($rs2->fields['skb']);
 					$arr[] = ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb']< 1 || $fgid!='3') ? 0 : floatval($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb']);
-				 
+				 	$arr[] = ($rs2->fields['unit_cost']=='0') ? 0 : floatval($rs2->fields['unit_cost']);
+
 					$rs2->moveNext();
 				}
 				
@@ -226,16 +230,17 @@ class tarif_visite_upload extends doctor
 									modify_time=NOW(), 
 									tarif_khusus=".floatval($csv[0][$n]).", 
 									tarif_khusus_p=".floatval($csv[0][$n+1]).",
-									skb=".floatval($csv[0][$n+3])." 
+									skb=".floatval($csv[0][$n+3])." ,
+									unit_cost=".floatval($csv[0][$n+5])."
 								WHERE pid={$csv[0][0]} and hcid={$hcid} and fgid={$fgid} AND periode_id=".$periode_id;
 					}
 					else //new
 					{
 					  $sql = "INSERT INTO doctor_tarif_visite (pid,hcid,tarif_khusus,create_id,modify_id,
-																tarif_khusus_p,skb,fgid,
+																tarif_khusus_p,skb,fgid, unit_cost,
 									 							periode_id, periode_start, is_active) 
 							  VALUES ({$csv[0][0]},$hcid,".floatval($csv[0][$n]).",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",
-									 ".floatval($csv[0][$n+1]).",".floatval($csv[0][$n+3]).",$fgid,
+									 ".floatval($csv[0][$n+1]).",".floatval($csv[0][$n+3]).",$fgid,".floatval($csv[0][$n+5]).",
 									 ".$periode_id.", '".$periode_start."', '".$is_active."')";					
 					}
 					$osql = $sql;
@@ -253,7 +258,8 @@ class tarif_visite_upload extends doctor
 										modify_time=NOW(), 
 										tarif_khusus=".floatval($csv[0][$n]).", 
 										tarif_khusus_p=".floatval($csv[0][$n+1]).",
-										skb=".floatval($csv[0][$n+3])." 
+										skb=".floatval($csv[0][$n+3])." ,
+										unit_cost=".floatval($csv[0][$n+5])."
 									WHERE pid={$csv[0][0]} and hcid={$hcid} and fgid={$fgid} AND periode_id=".$periode_id;
 							if ($ok) $ok = $base->dbquery($sql);
 							else break;// $this->rollback_and_error_page($base,"INSERT ERROR $osql");

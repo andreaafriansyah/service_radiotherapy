@@ -2366,7 +2366,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		");
 				$tpl->assign('STOCK_LEFT', number_format((float)$sisa_stok_all->fields['volume_sisa'], 2, '.', ''));
 				
-				$sqlEdit="SELECT a.*,rtrim(a.kode_satuan) as kode_satuan, b.margin_persen 
+				$sqlEdit="SELECT a.*,rtrim(a.kode_satuan) as kode_satuan, b.margin_persen , (CASE WHEN a.unit_cost = 0 THEN get_avg_value_new(a.kode_brg, rtrim(a.kode_satuan)) ELSE a.unit_cost END) as unit_cost_new
                           FROM mst_barang a
                           LEFT JOIN mst_harga_perusahaan b ON(a.kode_brg=b.kode_brg AND b.fgid=1 AND b.hcid=0)
                           WHERE a.kode_brg='".$id."'";
@@ -2420,7 +2420,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$kfa_form_code = $data_barang->fields['kfa_form_code'];
 				$kfa_form_display = $data_barang->fields['kfa_form_display'];
 
-				$unit_cost		= $data_barang->fields['unit_cost'];
+				$unit_cost		= $data_barang->fields['unit_cost_new'];
 
 	 $tpl->assign(array(
                         'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',

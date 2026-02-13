@@ -1885,9 +1885,6 @@ $sql_cb = "select ttname,ttid from tariff_type";
         'VDRASANAS'   => ($rs->fields['cost_dr_ass_anas']),
         'VRSASANAS'   => ($rs->fields['sales_rs_ass_anas']),
         'VTOTASANAS'  => ($rs->fields['cost_dr_ass_anas'] + $rs->fields['sales_rs_ass_anas']),
-                
-        'VUNIT_COST'  => $rs->fields['unit_cost']
-
       ));
       $tpl->parseConcatDynamic('rowdr');
       
@@ -1930,10 +1927,12 @@ $sql_cb = "select ttname,ttid from tariff_type";
         
         'VTOTROP'   =>($rs->fields['tarif_kamar']),
         'VTOTKSO'   =>($rs->fields['kso']),
+        'VUNIT_COST_RO'   =>($rs->fields['unit_cost_ro']),
         
         'VDRALAT'   =>($rs->fields['cost_dr_alat']),
         'VRSALAT'   =>($rs->fields['sales_rs_alat']),
         'VTOTALAT'  =>($rs->fields['cost_dr_alat'] + $rs->fields['sales_rs_alat']),
+        'VUNIT_COST_ALAT'   =>($rs->fields['unit_cost_alat']),
       ));
       $tpl->parseConcatDynamic('rowruang');
       
@@ -1983,9 +1982,11 @@ $sql_cb = "select ttname,ttid from tariff_type";
     
     $totrop   =$this->get_var('totrop');
     $totkso   =$this->get_var('totkso',0);
+    $unit_cost_ro = $this->get_var('unit_cost_ro');
           
     $dralat   =$this->get_var('dralat');
     $rsalat   =$this->get_var('rsalat');
+    $unit_cost_alat = $this->get_var('unit_cost_alat');
     
     $record = array();
     $sqlu = array();
@@ -2026,9 +2027,11 @@ $sql_cb = "select ttname,ttid from tariff_type";
       
       $record['tarif_kamar'] = $totrop[$k];
       $record['kso'] = $totkso[$k];
+      $record['unit_cost_ro'] = $unit_cost_ro[$k];
             
       $record['cost_dr_alat'] = $dralat[$k];
       $record['sales_rs_alat'] = $rsalat[$k];
+      $record['unit_cost_alat'] = $unit_cost_alat[$k];
             
       $cek = $base->dbgetone("SELECT count(ortsid) FROM or_tarif_standard 
                   WHERE hcid = ".$k." AND ttid = ".$ttid." AND fgid = ".$fgid." AND periode_id = ".$periode_id." AND otdkid = ".$otdkid." ");

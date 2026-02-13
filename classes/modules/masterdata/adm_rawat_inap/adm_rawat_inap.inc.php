@@ -104,7 +104,7 @@ class adm_rawat_inap extends masterdata
 			));
 			
 //======================= START SQL Looping Untuk Perkelas ===========================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================\\
-			$sql = "SELECT a.*,b.tarif_adm 
+			$sql = "SELECT a.*,b.tarif_adm, b.unit_cost
 					FROM hotel_class a 
 						LEFT JOIN adm_inap_tarif b ON a.hcid= b.hcid AND fgid = ".$fgid." AND periode_id = ".$periode_id."
 					WHERE a.is_delete is not true AND a.hcid <> 0
@@ -113,15 +113,19 @@ class adm_rawat_inap extends masterdata
 			
 			while(!$rs->EOF)
 			{
-				if($mode=='edit')
+				if($mode=='edit'){
 					$tarif = '<input name="tarif['.$rs->fields['hcid'].']" type="text" value="'.(($rs->fields['tarif_adm']=='') ? 0 : str_replace(".00","",$rs->fields['tarif_adm'])).'" />';
-				else
+					$unit_cost = '<input name="unit_cost['.$rs->fields['hcid'].']" type="text" value="'.(($rs->fields['unit_cost']=='') ? 0 : str_replace(".00","",$rs->fields['unit_cost'])).'" />';;
+				}else{
 					$tarif = ($rs->fields['tarif_adm']=='') ? 0 : $this->format_money2($base, $rs->fields['tarif_adm']);
+					$unit_cost = ($rs->fields['unit_cost']=='' || $rs->fields['unit_cost'] == 0) ? 0 : $this->format_money2($base, $rs->fields['unit_cost']);
+				}
 				
 				$tpl->assignDynamic('row',array(
 					'VHCID'						=> $rs->fields['hcid'],
 					'VKELAS'					=> $rs->fields['class_name'],
 					'VTARIF'					=> $tarif,
+					'VUNIT_COST'				=> $unit_cost,
 				));
 				$tpl->parseConcatDynamic('row');
 				
@@ -130,7 +134,7 @@ class adm_rawat_inap extends masterdata
 //======================= END SQL Looping Untuk Perkelas ===========================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================\\
 
 //======================= START SQL Looping Untuk Persentasi ===========================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================\\
-			$sql2 = "SELECT a.afgid,b.fgid,b.fgname,c.ifirm_name, c.ifirm_id, a.is_min,a.is_max,a.harga_min,a.harga_max,a.persentasi, a.periode_id
+			$sql2 = "SELECT a.afgid,b.fgid,b.fgname,c.ifirm_name, c.ifirm_id, a.is_min,a.is_max,a.harga_min,a.harga_max,a.persentasi, a.periode_id, COALESCE(a.unit_cost, 0) as unit_cost
 					 FROM firm_group b 
 					 		LEFT JOIN adm_firm_group_inap a ON a.fgid= b.fgid AND periode_id = ".$periode_id." 
 					 		LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
@@ -154,6 +158,7 @@ class adm_rawat_inap extends masterdata
 					$persentasi='<input type="text" name="persentasi['.$rs2->fields['afgid'].']" value="'.$rs2->fields['persentasi'].'" size="3" maxlength="3" onchange="cek_val(this);" style="width:50"> % ';
 					$hrg_min = '<input type="text" name="harga_min['.$rs2->fields['afgid'].']" id="harga_min['.$rs2->fields['afgid'].']" value="'.$rs2->fields['harga_min'].'" size="12" '.$dis_minv.' >';
 					$hrg_max = '<input type="text" name="harga_max['.$rs2->fields['afgid'].']" id="harga_max['.$rs2->fields['afgid'].']" value="'.$rs2->fields['harga_max'].'" size="12" '.$dis_maxv.' >';
+					$unit_cost = '<input type="text" name="unit_cost['.$rs2->fields['afgid'].']" id="unit_cost['.$rs2->fields['afgid'].']" value="'.$rs2->fields['unit_cost'].'" size="12" >';
 				}
 				else
 				{
@@ -164,6 +169,7 @@ class adm_rawat_inap extends masterdata
 					$persentasi=$rs2->fields['persentasi'];
 					$hrg_min = $rs2->fields['harga_min'];
 					$hrg_max = $rs2->fields['harga_max'];
+					$unit_cost = $rs2->fields['unit_cost'];
 				}
 				
 				if($rs2->fields['ifirm_name']=='')
@@ -182,6 +188,7 @@ class adm_rawat_inap extends masterdata
 					'HRG_MIN'					=> $hrg_min,
 					'CEK_MAX'					=> $cek_max,
 					'HRG_MAX'					=> $hrg_max,
+					'VUNIT_COST'				=> $unit_cost,
 					'DISMIN'					=> $dis_min,
 					'DISMAX'					=> $dis_max,
 					'TAMBAHPENJAMIN'			=> $tambah_penjamin,
@@ -234,6 +241,7 @@ class adm_rawat_inap extends masterdata
 		$is_max = $this->get_var('is_max');
 		$harga_min = $this->get_var('harga_min');
 		$harga_max = $this->get_var('harga_max');
+		$unit_cost = $this->get_var('unit_cost');
 		$fgid_arr = $this->get_var('fgid_arr');
 		$ifirm_id_arr = $this->get_var('ifirm_id_arr');
 		
@@ -264,7 +272,9 @@ class adm_rawat_inap extends masterdata
 					$rec['fgid'] = $fgid;
 					$rec['hcid'] = $hcid;
 					$rec['tarif_adm'] = $tarif_adm;
-					
+					if($unit_cost[$hcid]=='') $rec['unit_cost'] = 0;
+					else $rec['unit_cost'] = $unit_cost[$hcid];
+
 					if($cek != '')
 					{
 						$rs_u = $base->dbquery('SELECT * FROM adm_inap_tarif WHERE aitid = '.$cek);
@@ -328,15 +338,18 @@ class adm_rawat_inap extends masterdata
 					
 					$myifirm_id = ($ifirm_id_arr[$afgid]=='') ? 0 : $ifirm_id_arr[$afgid];
 
+					if($unit_cost[$afgid]=='') $myunit_cost = 0;
+					else $myunit_cost = $unit_cost[$afgid];	
+
 					$cek = $base->dbgetone('SELECT afgid FROM adm_firm_group_inap WHERE periode_id='.$periode_id.' AND fgid='.$fgid_arr[$afgid].' AND COALESCE(ifirm_id,0)='.$myifirm_id.' ');
 											
 					if($cek > 0)
-						$base->dbQuery("UPDATE adm_firm_group_inap SET fgid={$fgid_arr[$afgid]},persentasi={$vpercent},
+						$base->dbQuery("UPDATE adm_firm_group_inap SET fgid={$fgid_arr[$afgid]},persentasi={$vpercent}, unit_cost = {$myunit_cost},
 										is_min='{$is_min[$afgid]}',is_max='{$is_max[$afgid]}',harga_min={$harga_min[$afgid]},harga_max={$harga_max[$afgid]}
 										WHERE fgid={$fgid_arr[$afgid]} AND periode_id={$periode_id} AND COALESCE(ifirm_id,0)=".$myifirm_id." ");
 					else
-						$base->dbQuery("INSERT INTO adm_firm_group_inap (fgid, ifirm_id, persentasi, is_min, is_max, harga_min, harga_max, periode_id, periode_start, is_active) 
-										VALUES ({$fgid_arr[$afgid]},".$myifirm_id.",{$vpercent}, '{$is_min[$afgid]}','{$is_max[$afgid]}',{$harga_min[$afgid]},{$harga_max[$afgid]}, ".$periode_id.", '".$periode_start."', '".$is_active."')");
+						$base->dbQuery("INSERT INTO adm_firm_group_inap (fgid, ifirm_id, persentasi, is_min, is_max, harga_min, harga_max, unit_cost, periode_id, periode_start, is_active) 
+										VALUES ({$fgid_arr[$afgid]},".$myifirm_id.",{$vpercent}, '{$is_min[$afgid]}','{$is_max[$afgid]}',{$harga_min[$afgid]},{$harga_max[$afgid]}, {$myunit_cost}, ".$periode_id.", '".$periode_start."', '".$is_active."')");
 				}
 			}
 		}
