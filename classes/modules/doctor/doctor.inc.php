@@ -8096,5 +8096,100 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 		die('<script>history.back(-1);</script>');
 	} /*}}}}*/
 
+
+	function sub_sync_doctor_schedule_vip_bulk($base)
+	{
+		$dsid_param = $this->get_var('dsid');
+		if (!$dsid_param) {
+			die('dsid kosong');
+		}
+
+		// dsid bisa: 1,2,3
+		$arr_dsid = array_filter(array_map('intval', explode(',', $dsid_param)));
+		if (count($arr_dsid) == 0) {
+			die('dsid tidak valid');
+		}
+
+		/* =============================
+		 * SET CONFIG API
+		 * ============================= */
+		$config = $this->set_config_api_upload($base);
+		$rsid   = $config['rsid_v2'];
+		$token  = $config['token_v2'];
+
+		$arr_data = [
+			'rskey' => $token,
+			'rsid'  => $rsid,
+			'data'  => []
+		];
+
+		foreach ($arr_dsid as $dsid) {
+
+			/* =============================
+			 * 1. UPDATE LOKAL (VIP = true)
+			 * ============================= */
+			$base->dbQuery("
+	    UPDATE doctor_schedule
+	    SET is_vip = 't'
+	    WHERE dsid = {$dsid}
+	");
+
+	/* =============================
+	 * 2. AMBIL DATA TERBARU
+	 * ============================= */
+	$rs = $base->dbQuery("
+	    SELECT *
+	    FROM doctor_schedule
+	    WHERE dsid = {$dsid}
+	");
+
+	if ($rs->EOF) {
+	    continue;
+	}
+
+	/* =============================
+	 * 3. SIAPKAN PAYLOAD (FULL)
+	 * ============================= */
+	$data = [];
+	$data['dsid']         = $rs->fields['dsid'];
+	$data['pid']          = $rs->fields['pid'];
+	$data['did']          = $rs->fields['did'];
+	$data['weekday']      = $rs->fields['weekday'];
+	$data['start_hour']   = $rs->fields['start_hour'];
+	$data['end_hour']     = $rs->fields['end_hour'];
+	$data['start_minute'] = $rs->fields['start_minute'];
+	$data['end_minute']   = $rs->fields['end_minute'];
+	$data['created_id']   = $rs->fields['create_id'];
+	$data['create_time']  = 'NOW()';
+	$data['rsid']         = $rsid;
+	$data['tipe']         = $rs->fields['tipe'];
+	$data['is_vip']       = 't';
+	$data['is_active']    = $rs->fields['is_active'];
+
+	$arr_data['data'][] = $data;
+    }
+
+    if (count($arr_data['data']) == 0) {
+	die('tidak ada data yang dikirim');
+    }
+
+    /* =============================
+     * 4. PUSH KE MOBILE (EXISTING)
+     * ============================= */
+    $json_data = json_encode($arr_data);
+    $result = $this->sub_PushApi(
+	$base,
+	'/push/hospital_save_skedul_dokter',
+	'add',
+	$json_data
+    );
+
+    echo '<pre>';
+    echo "TOTAL DSID: " . count($arr_data['data']) . "\n";
+    echo "RESULT:\n";
+    print_r(json_decode($result, true));
+    echo '</pre>';
+}
+
 }
 ?>
