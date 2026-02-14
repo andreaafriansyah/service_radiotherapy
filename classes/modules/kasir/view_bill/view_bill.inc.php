@@ -2523,7 +2523,7 @@ class view_bill extends kasir
 
     function sub_bill_act ($base) /*{{{*/
     {
-	  //  if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
+	//    if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
 
 	
         $bill_data = $this->get_var('billdata', array());
@@ -2670,7 +2670,10 @@ class view_bill extends kasir
 														WHERE regpid = $regpid AND is_discharged = 't' AND discharge_date IS NOT NULL AND is_inpatient = 't'");
                         $coaid_biaya_adm_ranap = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_ADM_INCOME_IP'");
 							
-                        $rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
+			$rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
+
+			$rs_px = $base->dbQuery("SELECT fgid, reg_date FROM regpatient WHERE regpid = $regpid");
+			$fgid = $rs_px->fields['fgid'];
 						
 						if($pasien_rawat_inap=='t')
 							$data['description'] = 'Biaya Administrasi Rawat Inap';
