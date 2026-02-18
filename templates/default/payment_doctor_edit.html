@@ -1268,8 +1268,8 @@ function pop_edit_doc()
 					<th width="10%" align="center">Penjamin</th>
 					<th width="5%" align="center">Tgl A/P</th>
 					<th width="5%" align="center">Due Date</th>
-					<th width="8%" align="center">Share</th>
 					<th width="8%" align="center">Gross</th>
+                                        <th width="8%" align="center">Share</th>	
 					<th width="8%" align="center">Outstanding {gcid}</th>
 					<th width="10%" align="center">Pembayaran</th>
 					<th width="10%" align="center" style="display: none;">Potongan 60 %</th>
@@ -1285,9 +1285,8 @@ function pop_edit_doc()
 					<td style="vertical-align: middle;">{VPENJAMIN}</td>
 					<td align="center" style="vertical-align: middle;">{apdate}</td>
 					<td align="center" style="vertical-align: middle;">{due_date}</td>
-					<td align="right" style="vertical-align: middle;">{myamount}</td>
 					<td align="right" style="vertical-align: middle;">{gross_income}<input type="hidden" name="grossval_name" id="{id_inv}" value="{gross_income2}" />
-
+                                        <td align="right" style="vertical-align: middle;">{myamount}</td>	
 					<input name="isin[{id_inv}]" type="hidden" id="isin" style="text-align:right" class="payment"  value="{isin}" size="20"
 					maxlength="15" {reado2} />
 					<input type="hidden" name="firm_id[{id_inv}]" id="firm_id" value="{VFIRM_ID}" />

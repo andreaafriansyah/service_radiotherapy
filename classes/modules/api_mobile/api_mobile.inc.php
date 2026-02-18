@@ -1454,6 +1454,9 @@ class api_mobile extends Modules
 				$data['no_kunjungan_bpjs'] = $no_kunjungan_bpjs;
 				$data['data_lain'] = $data_lain;
 				$data['nik'] = $nik;
+				$data['nat_id_nr'] = $nik;
+				$data['email'] = $email;
+				$data['mobile_nr'] = $hp;
 				
 				$base->kcfg['soft_error'] = true;
 
@@ -1565,6 +1568,9 @@ class api_mobile extends Modules
 				$data['no_kunjungan_bpjs'] = $no_kunjungan_bpjs;
 				$data['data_lain'] = $data_lain;
 				$data['nik'] = $nik;
+				$data['nat_id_nr'] = $nik;
+				$data['email'] = $email;
+				$data['mobile_nr'] = $hp;
 				
 				$base->kcfg['soft_error'] = true;
 

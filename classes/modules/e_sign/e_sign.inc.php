@@ -2622,7 +2622,20 @@
 		}
 
 		$dir = $base->kcfg['basedir'];
-		$filename = "esign/unsigned/".$source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+
+		if($source == 'purchasing'){
+                  $nama_po = $base->dbGetOne("
+                        SELECT
+                         REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g')  || '_' ||
+                         REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS kode_gabung
+                        FROM spb_gudang_besar a
+                        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+                        WHERE a.po_id = $reff_id;
+                  ");
+                  $filename = "esign/unsigned/".$nama_po.'-'.$reff_id.".pdf";
+		} else {
+		  $filename = "esign/unsigned/".$source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		}
 
 		$penunjang_filename = "";
 
@@ -2721,9 +2734,9 @@
 					$complete_url = $base->kcfg['url'].'print.php?mod=radiologi_result_noauth&romid='.$reff_id;
 				} else if ($source == 'general_consent_patient') {
 				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
-                } else if ($source == 'purchasing') {
-                    $complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev_noauth&cmd=print_po&from=esign&po_id='.$reff_id;
-                }
+                		} else if ($source == 'purchasing') {
+                    			$complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev_noauth&cmd=print_po&from=esign&po_id='.$reff_id;
+                		}
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
@@ -2773,7 +2786,19 @@
 		$base->db->beginTrans();
 
 		$dir = "esign/unsigned/";
-		$filename = $source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		if($source == 'purchasing'){
+		  $nama_po = $base->dbGetOne("
+			SELECT
+    			 REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g')  || '_' ||
+    			 REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS kode_gabung
+                        FROM spb_gudang_besar a
+                        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+                        WHERE a.po_id = $reff_id;
+		  ");
+		  $filename = $nama_po.'-'.$reff_id.".pdf";
+		}else{
+		  $filename = $source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		}
 
 		if (!file_exists($base->kcfg['basedir'].$dir.$filename)) {
 			die('File PDF Not Exists!');
@@ -2793,7 +2818,7 @@
 			'create_time' => 'now()',
 		);
 
-		if($source == 'radiologi' || $source == 'laboratorium'){
+		if($source == 'radiologi' || $source == 'laboratorium' || $source == 'purchasing'){
 			$autosign = 1;
 		}else{
 			$autosign = 0;
@@ -3308,7 +3333,7 @@
 			if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
 
 			if ($ok) {
-				if($rs->fields['source'] == 'radiologi'){
+				if($rs->fields['source'] == 'radiologi' || $rs->fields['source'] == 'laboratorium'){
                 $ok = $base->db->Execute("
                     INSERT INTO esign_document_history (
                         delete_id,

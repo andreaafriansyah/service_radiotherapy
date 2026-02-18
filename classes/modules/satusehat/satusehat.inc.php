@@ -649,11 +649,122 @@ class SatuSehat extends Modules
     $this->tpl = &$tpl;
   }
 
-  public function sub_imunisasi_detail_form($base) 
+  public function sub_imunisasi_detail_form($base)
+  {
+     //$base->db->debug = true;
+
+    function as_option_element($rs) {
+      $arr = collect_resultset($rs);
+
+      $narr = [];
+
+      for ($i=0; $i < count($arr); $i++) {
+        $item = $arr[$i];
+        $value = $item["value"];
+        $label = $item["label"];
+        array_push($narr, "<option value=\"".$value."\">$label</option>");
+      }
+      return implode('', $narr);
+    };
+
+    $var_namespace = $this->get_var('namespace', '', 'txt');
+    $var_regpid = $this->get_var('regpid', '', 'int');
+
+    // simpan static kode kfa-poa, nama barang, & exp-date langsung
+    // dari sisi satusehat console tinggal mapping ulang
+    $kode_vaksin = $base->dbQuery("
+        SELECT DISTINCT ON (gt.kode_brg)
+           	mb.kfa_poa      AS value,
+           	mb.nama_brg     AS label,
+            gt.reff_date    AS expire
+        FROM gl_transdetail gt
+           	LEFT JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg
+           	INNER JOIN mst_barang mb ON mb.kode_brg = gt.kode_brg
+                AND mb.kel_brg = 'VAKSIN'
+                AND NULLIF(mb.kfa_poa, '') IS NOT NULL
+                --AND mb.kfa_poa LIKE '93%'
+        WHERE gt.reff_date >= (now() + '1 day'::interval)
+        -- GROUP BY gt.kode_brg, gt.gltdid, mb.nama_brg, gt.vol, bs.isikecil
+        GROUP BY mb.kfa_poa, mb.nama_brg, gt.reff_date, gt.kode_brg
+        HAVING round(sum(gt.vol * bs.isikecil)::numeric, 4) > 0
+        ORDER BY gt.kode_brg, gt.reff_date asc
+    ");
+
+    $kode_dosis = $base->dbQuery("SELECT
+      msh.mshl7id     as value,
+      msh.display_hl7 as label
+    FROM mst_satuan_hl7 msh
+    WHERE NULLIF(msh.not_selectable, false) IS NULL");
+
+    $kode_program = $base->dbQuery("SELECT
+      hl7g.mshid        as value,
+      hl7g.msh_display  as label
+    FROM mst_snomed_hl7_global hl7g
+    WHERE hl7g.msh_module = 'Immunization.reasonCode'");
+
+    $kode_kipi = $base->dbQuery("SELECT
+        hl7g.mshid        as value,
+        COALESCE(hl7g.msh_desc, hl7g.msh_display)  as label
+    FROM mst_snomed_hl7_global hl7g
+    WHERE hl7g.msh_module = 'Observation.valueCodeableConcept'
+        AND LOWER(hl7g.scope) = 'imunisasi.kipi'");
+
+    $perawat = $base->dbQuery("SELECT
+      pid       as value,
+      name_real as label
+    FROM person
+    WHERE is_nurse IS TRUE");
+
+    $icd_10_arr = collect_resultset($base->dbQuery("SELECT
+      b.kode as icd10_kode,
+      b.nama as icd10_nama
+    FROM patient_icd a
+      INNER JOIN icd10 b ON b.icdid = a.icdid
+      -- INNER JOIN icd_diagnosa c ON c.icddid = b.icddid
+    WHERE a.regpid = $var_regpid"));
+
+    $icd_10 = [];
+    foreach ($icd_10_arr as $index => $entry) {
+      $name = $entry['icd10_nama'];
+      $code = $entry['icd10_kode'];
+      array_push($icd_10, "$name / $code");
+    }
+    $icd_10 = implode($icd_10, "||");
+
+
+    $options = [
+      "vaksin" => $kode_vaksin,
+      "dosis" => $kode_dosis,
+      "program" => $kode_program,
+      "kipi" => $kode_kipi,
+      "perawat" => $perawat
+    ];
+
+    foreach($options as $key => $value) {
+      $items = collect_resultset($options[$key]);
+      $options[$key] = $items;
+    }
+
+    $tpl = $base->_get_tpl("satusehat_imunisasi_form.html");
+
+/*    echo "<pre>";
+print_r($options);
+echo "</pre>";*/
+
+    $tpl->assign([
+      "FIELD_NAMESPACE" => $var_namespace,
+      "OPTIONS" => json_encode($options),
+      "ICD10" => $icd_10,
+    ]);
+
+    $this->tpl = &$tpl;
+  }
+
+  public function sub_imunisasi_detail_form_hide($base) 
   {
     // $base->db->debug = true;
 
-    function as_option_element($rs) {
+    function as_option_element_hide($rs) {
       $arr = collect_resultset($rs);
 
       $narr = [];

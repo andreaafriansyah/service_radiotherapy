@@ -1245,7 +1245,7 @@ class kasir extends modules
 			'SIMPAN'		=> $base->getLang('Simpan'),
 		));
 		
-		$sql = "SELECT a.fgname, a.fgid, b.tarif, a.use_skb, b.skb
+		$sql = "SELECT a.fgname, a.fgid, b.tarif, a.use_skb, b.skb, b.unit_cost
 				FROM firm_group a LEFT JOIN tarif_statis_group b ON a.fgid = b.fgid AND b.tsid = ".$tsid." AND periode_id = ".$periode_id."
 				ORDER BY a.fgid";
 		
@@ -1262,6 +1262,7 @@ class kasir extends modules
 				'VTARIF' 		=> ($rs->fields['tarif']=='') ? 0 : $rs->fields['tarif'],
 				'VSKB' 			=> ($rs->fields['skb']=='' || $rs->fields['use_skb']!='t') ? 0 : $rs->fields['skb'],
 				'VDISABLE'		=> ($rs->fields['use_skb']=='t') ? '' : 'disabled="disabled"',
+				'VUNIT_COST'	=> $rs->fields['unit_cost']
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->movenext();
@@ -1277,6 +1278,8 @@ class kasir extends modules
 		$tsid = $this->get_var('tsid');
 		$tarif = $this->get_var('tarif');
 		$skb = $this->get_var('skb');
+		$unit_cost = $this->get_var('unit_cost');
+
 		
 		$periode_id = $this->get_var('periode_id');
 		$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
@@ -1288,13 +1291,16 @@ class kasir extends modules
 			
 			if($skb[$fgid]=='') $myskb = 0;
 			else $myskb = $skb[$fgid];
+
+			if($unit_cost[$fgid]=='') $myunit_cost = 0;
+			else $myunit_cost = $unit_cost[$fgid];
 			
 			$tsgid = $base->dbgetone("SELECT tsgid FROM tarif_statis_group WHERE periode_id = ".$periode_id." AND fgid = ".$fgid." AND tsid = ".$tsid);
 			
 			if($tsgid=='')
 			{
-				$exec_sql = "INSERT INTO tarif_statis_group (tsid,fgid,tarif,skb, periode_id ,periode_start, is_active ) 
-							 VALUES (".$tsid.",".$fgid.",".$mytarif.",".$myskb.",".$periode_id.",'".$periode_start."','".$is_active."')";
+				$exec_sql = "INSERT INTO tarif_statis_group (tsid,fgid,tarif,skb, unit_cost, periode_id ,periode_start, is_active ) 
+							 VALUES (".$tsid.",".$fgid.",".$mytarif.",".$myskb.",".$myunit_cost.",".$periode_id.",'".$periode_start."','".$is_active."')";
 			}
 			else
 			{
@@ -1302,7 +1308,8 @@ class kasir extends modules
 							 SET tsid = ".$tsid.",
 							 	 fgid = ".$fgid.",
 								 tarif=".$mytarif.",
-								 skb=".$myskb." 
+								 skb=".$myskb.",
+								 unit_cost=".$myunit_cost." 
 							 WHERE tsgid = ".$tsgid;
 
                 $update = $base->dbQuery("UPDATE tarif_statis SET modify_id = ".$this->S['userdata']->pid.",modify_time='NOW()' WHERE tsid = ".$tsid);
@@ -9548,24 +9555,27 @@ if ($this->S['userdata']->pid == 1) {
     function sub_print_kwitansi_authentifikasi($base)
 	{  		
 	        $regpid = $this->get_var('regpid');
-            $doAuth = $this->get_var('doAuth');
-            $bpid=@intval($this->get_var('bpid'));
+            	$doAuth = $this->get_var('doAuth');
+            	$bpid=@intval($this->get_var('bpid'));
     		$waktu = @intval($this->get_var('waktu'));
     		$idmak = @intval($this->get_var('idmak'));
     		$pid = @intval($this->get_var('pid'));
     		$doc_id = @intval($this->get_var('doc_id'));
     		$is_family = $this->get_var('is_family');	
-            $act = $this->get_var('act');
-            $autgid = $this->get_var("autgid");
+            	$act = $this->get_var('act');
+            	$autgid = $this->get_var("autgid");
     		$tpl = $base->_get_tpl('print_kwitansi_otorisasi.html');
-            $sql = "SELECT y.name_real,x.pid FROM auth x, person y WHERE x.pid=y.pid AND x.autgid=$autgid AND x.autid != 0";
-			$rs  = $base->dbQuery($sql);
-            $autid = $this->get_var("autid",0);
-			$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
-			if($doAuth!=''){
-			 	 $pass = $this->get_var('pass');
-			 
-			    $is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+            	$sql = "SELECT y.name_real,x.pid FROM auth x, person y WHERE x.pid=y.pid AND x.autgid=$autgid AND x.autid != 0";
+		
+		$rs  = $base->dbQuery($sql);
+		
+		$autid = $this->get_var("autid",0);
+		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
+		if($doAuth!=''){
+			 $pass = $this->get_var('pass');
+			 	
+			 $is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+		 	 
 			 if($is_auth==0)
 			 {
 				die('<script language="javascript">
@@ -9574,14 +9584,14 @@ if ($this->S['userdata']->pid == 1) {
 					</script>');
 			 }
                 
-              if($act=='akses'){
-                    die("<script language='javascript'>
-						window.opener.document.frm_print.vasli[0].checked=\"checked\";
-                        window.opener.document.getElementById('vprint').value = 'ASLI';
-                        window.opener.document.getElementById('otorisasi_id').value = '".$autid."';							
-						window.close();
-                    </script>");
-              }
+              		if($act=='akses'){
+                    		die("<script language='javascript'>
+					window.opener.document.frm_print.vasli[0].checked=\"checked\";
+                        		window.opener.document.getElementById('vprint').value = 'ASLI';
+                        		window.opener.document.getElementById('otorisasi_id').value = '".$autid."';							
+					window.close();
+                    		</script>");
+              		}
             }else{
                 $tpl->assign(array(
     				'ACTION'	=>	'?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&autgid='.$autgid.'&regpid='.$regpid.'&pid='.$pid.'&bpid='.$bpid.'&prin=yes&act='.$act.'&'.MYSID,
@@ -9821,10 +9831,8 @@ if ($this->S['userdata']->pid == 1) {
 		$regpid = @intval($this->get_var('regpid'));		
 		$pay_date = $this->get_var('pay_date');
 
-    // B: E-Sign
-		$privy_exclude_pasien_kwitansi = ($is_inpatient == 't') ? 'privy_exclude_pasien_kwitansi_op' : 'privy_exclude_pasien_kwitansi_ip';
-		$privy_exclude_pasien_kwitansi = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$privy_exclude_pasien_kwitansi}'") == 't' ? '_kasir' : '';
-		$source_esign = "kwitansi{$privy_exclude_pasien_kwitansi}";
+    // B: E-Sign	
+    $source_esign = "kwitansi";
     // E: E-Sign
     $addJOIN = $addSELECT = $addGROUP = "";
     if ($all == 't'){

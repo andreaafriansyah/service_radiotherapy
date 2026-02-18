@@ -1558,6 +1558,7 @@ class hotelservice extends modules
 			'VSALES_BAHP'	=> @intval($rs->fields['sales_bahp']),
 			'VCOST_OTHER'	=> @intval($rs->fields['cost_other']),
 			'VKSO'			=> @intval($rs->fields['kso']),
+			'VUNIT_COST'	=> @intval($rs->fields['unit_cost']),
 						
 			'DISPASKES'		=> $disp,//($skb=='f') ? 'display:none' : '',
 			'SKB'			=> $base->getLang('SKB'),
@@ -1582,6 +1583,7 @@ class hotelservice extends modules
 			'VSALES_BAHPBAYI'	=> @intval($rs->fields['sales_bahp_bayi']),
 			'VCOST_OTHERBAYI'	=> @intval($rs->fields['cost_other_bayi']),
 			'VKSOBAYI'			=> @intval($rs->fields['kso_bayi']),
+			'VUNIT_COST_BAYI'	=> @intval($rs->fields['unit_cost_bayi']),
 			
 			'BATAL'			=> $base->getLang('Batal'),
 			'SIMPAN'		=> $base->getLang('Simpan'),
@@ -1657,6 +1659,7 @@ class hotelservice extends modules
 		$cost_other 	= $this->get_var('cost_other',0);
 		$sales_rs 		= $sales_rs + $cost_jp + $sales_bahp + $cost_other;
 		$kso 			= $this->get_var('kso',0);
+		$unit_cost 			= $this->get_var('unit_cost',0);
 				
 		$skb 			= $this->get_var('skb',0);
 		$tarifsvc 		= $this->get_var('tarifsvc','null');
@@ -1669,6 +1672,7 @@ class hotelservice extends modules
 		$cost_other_bayi 	= $this->get_var('cost_other_bayi',0);
 		$sales_rs_bayi 		= $sales_rs_bayi + $cost_jp_bayi + $sales_bahp_bayi + $cost_other_bayi;
 		$kso_bayi 			= $this->get_var('kso_bayi',0);
+		$unit_cost_bayi 			= $this->get_var('unit_cost_bayi',0);
 		
         $base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
@@ -1682,12 +1686,12 @@ class hotelservice extends modules
 											tarif, sales_rs, cost_jp, sales_bahp, cost_other, kso,
 											tarif_service,tarif_drjaga,
 											tarif_bayi, sales_rs_bayi, cost_jp_bayi, sales_bahp_bayi, cost_other_bayi, kso_bayi,
-											periode_id, periode_start, is_active) 
+											periode_id, periode_start, is_active, unit_cost, unit_cost_bayi) 
 					VALUES (".$fgid.",".$hcid.",
 							".$tarif.",".$sales_rs.",".$cost_jp.",".$sales_bahp.",".$cost_other.",".$kso.",
 							".$tarifsvc.",".$tarifdrjaga.",
 							".$tarif_bayi.",".$sales_rs_bayi.",".$cost_jp_bayi.",".$sales_bahp_bayi.",".$cost_other_bayi.",".$kso_bayi.",
-							".$periode_id.", '".$periode_start."', '".$is_active."')";
+							".$periode_id.", '".$periode_start."', '".$is_active."', '".$unit_cost."', '".$unit_cost_bayi."')";
 		else
 			$sql = "UPDATE hotel_tarif 
 					SET tarif         	= ".$tarif.",
@@ -1706,7 +1710,9 @@ class hotelservice extends modules
 						cost_jp_bayi 	= ".$cost_jp_bayi.",
 						sales_bahp_bayi = ".$sales_bahp_bayi.",
 						cost_other_bayi = ".$cost_other_bayi.",
-						kso_bayi 		= ".$kso_bayi."
+						kso_bayi 		= ".$kso_bayi.",
+						unit_cost 		= ".$unit_cost.",
+						unit_cost_bayi 		= ".$unit_cost_bayi."
 					WHERE fgid=".$fgid." AND
 						  hcid=".$hcid." AND 
 						  periode_id = ".$periode_id;
@@ -1806,6 +1812,8 @@ class hotelservice extends modules
 		$rec["cost_other_bayi"] = $data_lama->fields["cost_other_bayi"] ;
 		$rec["kso_bayi"] 		= $data_lama->fields["kso_bayi"] ;
 		$rec["sales_rs_bayi"] 	= $data_lama->fields["sales_rs_bayi"] ;
+		$rec["unit_cost"] 	= $data_lama->fields["unit_cost"] ;
+		$rec["unit_cost_bayi"] 	= $data_lama->fields["unit_cost_bayi"] ;
 		// data baru
 		$rec["new_tarif"] 			= $data_baru["tarif"] ;
 		$rec["new_tarif_service"] 	= $data_baru["tarif_service"] ;
@@ -1822,6 +1830,8 @@ class hotelservice extends modules
 		$rec["new_cost_other_bayi"] = $data_baru["cost_other_bayi"] ;
 		$rec["new_kso_bayi"] 		= $data_baru["kso_bayi"] ;
 		$rec["new_sales_rs_bayi"] 	= $data_baru["sales_rs_bayi"] ;
+		$rec["new_unit_cost"]				= $data_baru["unit_cost"] ;
+		$rec["new_unit_cost_bayi"]				= $data_baru["unit_cost_bayi"] ;
 		
 		$sql = "SELECT * FROM hotel_tarif_history WHERE 1=2";
 		$rs  = $base->dbQuery($sql);

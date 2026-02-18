@@ -73,12 +73,13 @@ class materai extends masterdata
 			$addmin = $this->get_var('addmin',0);
 			$addmax = $this->get_var('addmax',0);
 			$addbiaya = $this->get_var('addbiaya',0);
+			$addunit_cost = $this->get_var('addunit_cost',0);
 			$periode_id = $this->get_var('periode_id');
 			$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
 			$is_active = $base->dbgetone("SELECT is_active FROM periode_tarif WHERE periode_id = ".$periode_id);
 
-			$sql_ins = "INSERT INTO materai (biaya_min, biaya_max, biaya, periode_id, periode_start, is_active) 
-						VALUES (".$addmin.",".$addmax.",".$addbiaya.",".$periode_id.",'".$periode_start."','".$is_active."')";
+			$sql_ins = "INSERT INTO materai (biaya_min, biaya_max, biaya, unit_cost, periode_id, periode_start, is_active) 
+						VALUES (".$addmin.",".$addmax.",".$addbiaya.",".$addunit_cost.",".$periode_id.",'".$periode_start."','".$is_active."')";
 			$ok = $base->dbquery($sql_ins);
 		}
 		
@@ -95,6 +96,7 @@ class materai extends masterdata
 			$min = $this->get_var('min',0);
 			$max = $this->get_var('max',0);
 			$biaya = $this->get_var('biaya',0);
+			$unit_cost = $this->get_var('unit_cost',0);
 			
 			$base->db->beginTrans();
 			
@@ -105,7 +107,8 @@ class materai extends masterdata
 					$sql_upd = "UPDATE materai 
 								SET biaya_min = ".$min[$matid].", 
 									biaya_max = ".$max[$matid].", 
-									biaya = ".$biaya[$matid]."
+									biaya = ".$biaya[$matid].",
+									unit_cost = ".$unit_cost[$matid]."
 								WHERE matid = ".$matid;
 					$ok = $base->dbquery($sql_upd);
 				}
@@ -140,6 +143,7 @@ class materai extends masterdata
 				'VMIN'		=> $rs->fields['biaya_min'],
 				'VMAX'		=> $rs->fields['biaya_max'],
 				'VBIAYA'	=> $rs->fields['biaya'],
+				'VUNIT_COST' => $rs->fields['unit_cost'],
 			));
 			$tpl->parseConcatDynamic('row');
 			

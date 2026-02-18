@@ -1,0 +1,179 @@
+<!-- START : ttd_pasien_medication_chart.html -->
+<!-- rev_mc_new -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    .select2-container {
+        /*     width: 100% !important; */
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+<style>
+    #legend {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+
+        .legend-container {
+            background: #FCFDF5;
+            border: 2px solid #FFF;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .4);
+            padding: 0;
+            margin: 5px 20px;
+            font-size: 10pt;
+        }
+    }
+
+    table.utama tr td {
+        border: 1px solid #c7c7c7;
+        padding: 10px !important;
+    }
+
+    tr td.label {
+        all: revert;
+    }
+
+    tr td.label {
+        font-weight: bold;
+        vertical-align: middle;
+        text-align: right;
+        color: black;
+        background-color: #ddd;
+        border: 1px solid #c7c7c7;
+    }
+
+    footer,
+    header {
+        border: 1px solid #c7c7c7;
+        width: 98% !important;
+        margin: auto;
+        padding: 10px !important;
+    }
+
+    footer .btn {
+        border: 1px solid #c7c7c7;
+    }
+
+    header {
+        font-size: 12pt;
+        font-weight: bold;
+        background-color: #ddd;
+    }
+
+    #content {
+        padding-top: 0px !important;
+    }
+
+    textarea {
+        width: 100%;
+    }
+
+    .a_span {
+        color: purple;
+        cursor: pointer;
+    }
+
+    tr td {
+        border: 1px solid #c7c7c7;
+        padding: 10px !important;
+    }
+
+    tr td.label {
+        font-weight: bold;
+        vertical-align: middle;
+        text-align: right;
+    }
+</style>
+
+<div class="general-container">
+    <form class="forms" name="frm" id="frm"
+        action="templates/v5/modules/patient/patient_medication/medication_chart_new/?mod=v5_only&cmd=ttd_pasien_medication_chart_act"
+        method="POST">
+        <input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
+        <input type="hidden" name="jam" id="jam" value="{VJAM}" />
+        <input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+        <header>{{TTD PASIEN}} <span style="float:right;">[{PASIEN}]</span></header>
+        <div class="padding-10 form-bg">
+            <table style="width:100%;">
+                <tr>
+                    <td class="label">{{Tanggal}}</td>
+                    <td colspan="3">{VTGL_PLOT}</td>
+                </tr>
+                <tr>
+                    <td class="label">{{Jadwal Pemberian}}</td>
+                    <td colspan="3">{VJAM_PLOT}</td>
+                </tr>
+                <tr style="display:;">
+                    <td class="label" style="vertical-align:top;width:20%;">{{TTD Pasien}}</td>
+                    <td colspan="3">
+                        <div id="back_img_med_chart3_new" style="width:200;display:none;"></div>
+                        <input name="ptmed_chart3_new" type="hidden" id="ptmed_chart3_new" value="{VTTD_PASIEN}" />
+                        <img style="width:100px !important;height:100px !important;display:none;"
+                            id="image_ttd_med_chart3_new" src="{VTTD_PASIEN}"></img><br>
+                        <input type="button" class="btn btn-primary" value="TTD PENTABLET"
+                            onclick="ttd_pentablet('med_chart3_new')" style="display:{VDISBTN_TTDPASIEN};"></input>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label"></td>
+                    <td colspan="3">{DETTTD}</td>
+                </tr>
+            </table>
+        </div>
+        <footer>
+            <input type="button" class="btn" name="btn_cancel" id="btn_cancel" value="Cancel" onclick="window.close();">
+            <input type="submit" class="btn btn-primary" name="btn_final" id="btn_final" value="Save"
+                style="display:{VDISBTN_TTDPASIEN};">
+        </footer>
+    </form>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        if ($("#ptmed_chart3_new").val() != '') {
+            $("#image_ttd_med_chart3_new").css("display", "");
+            $("#back_img_med_chart3_new").css("display", "none");
+        }
+    });
+    function ttd_pentablet(x) {
+        PopupCenter('index.php?mod=ranap_pengkajian_noheader&cmd=ttd_pentablet&jenis=' + x + '', 'pop', 800, 400);
+    }
+
+    function PopupCenter(url, title, w, h) {
+        var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+        var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+        var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+        var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+        var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+        var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+        var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+        if (window.focus) {
+            newWindow.focus();
+        }
+    }
+
+    function tampil_ttd(x, y) {
+        $("#pt" + x).val(y);
+        $("#image_ttd_" + x).css("display", "");
+        $("#image_ttd_" + x).attr("src", "" + y + "");
+        $("#back_img_" + x).css("display", "none");
+    }
+</script>
+<!-- END : ttd_pasien_medication_chart.html -->

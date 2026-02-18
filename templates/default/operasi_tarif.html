@@ -147,8 +147,10 @@ function recal(inid,vhcid)
         	<th>{COSTDR}</th>
         	<th>{SALESRS}</th>
         	<th class="bg-color-greenLight">{TOTAL}</th>
+			<th>Unit Cost</th>
         	<th>KAMAR</th>
         	<th>KSO</th>
+			<th>Unit Cost</th>
   		</tr>
         </thead>
   <!-- BEGIN DYNAMIC BLOCK: rowruang -->
@@ -160,8 +162,10 @@ function recal(inid,vhcid)
         	<td><input size="7" name="dralat[{HCID}]" id="dralat{HCID}" type="text" value="{VDRALAT}" onchange="recal('alat',{HCID})" onkeypress="return cek_angka(event);" /></td>
         	<td><input size="7" name="rsalat[{HCID}]" id="rsalat{HCID}" type="text" value="{VRSALAT}" onchange="recal('alat',{HCID})" onkeypress="return cek_angka(event);" /></td>
         	<td  class="bg-color-greenLight"><input size="7" readonly="readonly" name="totalat[{HCID}]" id="totalat{HCID}" type="text" value="{VTOTALAT}" /></td>
-        	<td ><input size="7" name="totrop[{HCID}]" id="totrop{HCID}" type="text" value="{VTOTROP}" onkeypress="return cek_angka(event);" /></td>
+        	<td><input size="7" name="unit_cost_alat[{HCID}]" id="unit_cost_alat{HCID}" type="text" value="{VUNIT_COST_ALAT}" onkeypress="return cek_angka(event);" /></td>
+			<td ><input size="7" name="totrop[{HCID}]" id="totrop{HCID}" type="text" value="{VTOTROP}" onkeypress="return cek_angka(event);" /></td>
 		    <td ><input size="7" name="totkso[{HCID}]" id="totkso{HCID}" type="text" value="{VTOTKSO}" onkeypress="return cek_angka(event);" /></td>
+			<td><input size="7" name="unit_cost_ro[{HCID}]" id="unit_cost_ro{HCID}" type="text" value="{VUNIT_COST_RO}" onkeypress="return cek_angka(event);" /></td>
   		</tr>
   <!-- END DYNAMIC BLOCK: rowruang -->
   

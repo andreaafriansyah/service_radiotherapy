@@ -3635,7 +3635,7 @@ class farmasi_purchasing extends modules
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
-    // if($this->S['userdata']->pid==1)$base->db->debug =true;
+     if($this->S['userdata']->pid==1)$base->db->debug =true;
     if ($this->get_var('xls') == 'yes')
     {
       $tpl->defineDynamicBlock(array('row','search'));
@@ -3725,7 +3725,23 @@ class farmasi_purchasing extends modules
     UNION SELECT 'Berhasil Terkirim', 'sended'";
     $rs_status = $base->dbQuery($sql_status);
     $cb_status = $rs_status->GetMenu2('status_bridging', $status_bridging, true, false, 0, "class='textbox'");
-		
+
+    // config tte po
+    $config_tte = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'user_tte_po'"); 
+    $allow = false;
+    $allowed_pid = null;
+    $pid_login = $this->S['userdata']->pid;
+if ($config_tte != '') {
+    $arr_pid = explode(',', $config_tte);
+
+    foreach ($arr_pid as $pid) {
+        if (trim($pid) == $pid_login) {
+		$allow = true;
+		$allowed_pid = $pid_login;
+            break;
+        }
+    }
+}  
     $tpl->Assign(array(
       'VCB_PPGOS'          => $cb_status,
       'TITLE'     => $title,    
@@ -3759,6 +3775,7 @@ class farmasi_purchasing extends modules
     'IS_BRIDGING_PPGOS' => $isBridgingPPGOS,
     'checked_closed'  => ($is_close === 't') ? 'checked' : '',
     'VUSERID_ESIGN' => $this->S['userdata']->pid,
+    'DISP_ESIGN2' => ($allow)?'' : 'none'
     ));
     
     $addsql = ($is_lab=='t')?" AND a.is_lab='t'":" AND a.is_lab<>'t' ";
@@ -4066,7 +4083,23 @@ class farmasi_purchasing extends modules
       }
 
       if(!$isBridgingPPGOS || $rs->fields['ppgos_tipe_po'] == '') $bridging = '';
+
+      if($e_s->status_req_disp[$rs->fields['esign_status']]){
+      $print_esign =
+    '<a class="btn btn-default btn-sm" id="btnEsignDoc"
+        title="Dokumen E-Sign"
+        data-regpid="0"
+        data-esign-reff-id="' . $rs->fields['po_id'] . '"
+        data-esign-source="purchasing"
+        data-esign-regpid="0">
+        Print E-Sign
+    </a>';
+
+      } else{
+		     
+	      $print_esign = '';
       
+      }
   
 		  $tpl->assignDynamic('row',array(
 			'no'     => $no,
@@ -4089,9 +4122,10 @@ class farmasi_purchasing extends modules
       'CHECKLIST_PPGOS' => $checklist_ppgos,
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
-      'VUSERPO' => $rs->fields['modify_id'],
+      'VUSERPO' => $allowed_pid,
       'DISP_ESIGN' => empty($rs->fields['is_approve']) ? 'none' : (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false ? '' : 'none'),
       'VREGPID' => 0,
+      'VPRINT_ESIGN' => $print_esign
 		  ));  
 	  }
 	  else

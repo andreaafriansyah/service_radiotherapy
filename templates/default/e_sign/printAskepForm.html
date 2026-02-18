@@ -52,10 +52,26 @@
 		}
 
 		@media print {
-			#dokumen_page_1 {
-				padding-top: 0px;
+
+			@page {
+				margin: 10mm;
 			}
+
+			html, body {
+				width: 100%;
+				max-width: 100%;
+				overflow: visible !important;
+				font-size: 12px;
+			}
+
+			.no-print {
+				display: none !important;
+			}
+
 		}
+
+
+
 	</style>
 	<script>
 		function printHandler(doPrint = true) {
@@ -101,7 +117,7 @@
 	<div class="line no-print"></div>
 	<div id="previews">
 		<div class="page">
-			<div>
+			<div class="print-header">
 				<table class="table" width="100%" style="margin: 20px 10px 0px;border:1px solid black">
 					<tr>
 						<!-- <th colspan="2" style="background: unset;border-right: 1px solid black;padding:5px ; text-align:center ; width:50% ; vertical-align:middle ; border-top:0px solid black">
@@ -184,7 +200,7 @@
 					</tr>
 				</table>
 			</div>
-			<div>
+			<div class="print-body">
 
 				<!-- {HEADER} -->
 

@@ -1164,6 +1164,7 @@ class lab_tarif_upload extends laboratory
                 $record_tarif['cost_other'] = $myrow[++$class_col];
                 $record_tarif['tarif']      = $myrow[++$class_col];
                 $record_tarif['kso']        = $myrow[++$class_col];
+                $record_tarif['unit_cost']  = $myrow[++$class_col];
 
                 $record_tarif['sales_rs']   = $record_tarif['sales_rs'] + $record_tarif['cost_jp'] + $record_tarif['sales_bahp'] + $record_tarif['cost_other'];
                 $record_tarif['tarif']      = $record_tarif['cost_dr'] + $record_tarif['sales_rs'];
@@ -1279,6 +1280,7 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'OTHER');
           $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'TOTAL');
           $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'KSO');
+          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'UNIT COST');
 
           $col_char_end = PHPExcel_Cell::stringFromColumnIndex($class_col);
 
@@ -1322,7 +1324,7 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->setCellValue("G".$myidx, $rs->fields['is_active']);
 
           //cari detail harga yg sdh ada per kalas
-          $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso
+          $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso, b.unit_cost
               FROM hotel_class a
                  LEFT JOIN laboratory_tarif b
                     ON (b.hcid=a.hcid AND b.lpid={$rs->fields['lpid']}
@@ -1345,6 +1347,7 @@ class lab_tarif_upload extends laboratory
             $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['cost_other']);
             $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['tarif']);
             $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['kso']);
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['unit_cost']);
 
             $class_idx++;
 

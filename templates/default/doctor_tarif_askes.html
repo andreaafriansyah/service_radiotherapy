@@ -39,6 +39,7 @@ function recal(num)
         <th rowspan="2" align="center" >{NAMA_CLASS}</th>
         <th colspan="2" align="center" >{TYPE}</th>
         <th rowspan="2" >{TOTAL}</th>
+        <th rowspan="2" >UNIT COST</th>
         <th rowspan="2" style="display:{VIEWASKES}">{SKB}</th>
         <th rowspan="2" style="display:{VIEWASKES}">{IURBAYAR}</th>
       </tr>
@@ -54,6 +55,7 @@ function recal(num)
         <td align="right"><input type="text" id="dr{VHCID}" name="dr[{VHCID}]" value="{VDOKTER}" style="width: 100%" onchange="recal({VHCID})" /></td>
         <td align="right"><input type="text" id="rs{VHCID}" name="rs[{VHCID}]" value="{VRS}" style="width: 100%" onchange="recal({VHCID})" /></td>
         <td align="right"><input type="text" id="total{VHCID}" name="total[{VHCID}]" value="{VTOTAL}" style="width: 100%" readonly="readonly" /></td>
+        <td align="right"><input type="text" id="unit_cost{VHCID}" name="unit_cost[{VHCID}]" value="{VUNIT_COST}" style="width: 100%" /></td>
         <td align="right" style="display:{VIEWASKES}"><input type="text" id="skb{VHCID}" name="skb[{VHCID}]" value="{VSKB}" style="width: 100%" onchange="recal({VHCID})" {READSKB} /></td>
         <td align="right" style="display:{VIEWASKES}"><input type="text" id="iurbayar{VHCID}" name="iurbayar[{VHCID}]" value="{VIURBAYAR}" style="width: 100%" readonly="readonly" /></td>
       </tr>

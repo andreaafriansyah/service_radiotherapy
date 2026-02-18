@@ -6776,7 +6776,7 @@ class penggunaan_obat extends Modules
         $qty = $this->get_var('qty');
         $msg = "";
 
-        $cek_stok = $base->dbGetone("SELECT get_item_qty('$kode_brg', $kode_gk, '$kode_satuan', 'now()')");
+        $cek_stok = $base->dbGetone("SELECT get_item_qty_new('$kode_brg', $kode_gk, '$kode_satuan', 'now()')");
         $cek_stok = $cek_stok == '' ? 0 : $cek_stok;
 
         if ($cek_stok <= 0)

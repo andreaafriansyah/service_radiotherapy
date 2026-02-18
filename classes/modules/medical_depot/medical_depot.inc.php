@@ -4435,6 +4435,18 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+	      
+	$base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+
+
     //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
@@ -4633,7 +4645,7 @@ if($pna==1){
 
   $rstot = $base->dbquery("SELECT 'No (lebih cepat)','f' UNION ALL SELECT 'Yes (lebih lambat)','t'");
   $show_total = $rstot->getMenu2('tot_show',$tot_show,false,0,false,'class="textbox" id="tot_show"');
-  $h1 = $this->get_var('h1','f');
+  $h1 = $this->get_var('h1','t');
   $rsh1 = $base->dbquery("SELECT 'Yes (paling cepat)','t' UNION ALL SELECT 'No (lambat)','f'");
   $show_h1 = $rsh1->getMenu2('h1',$h1,false,0,false,'class="textbox"');
 
@@ -4782,8 +4794,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $add_field = "";
             $add_join2 = " AND dd.kode_gk=-100";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc,
-                           --(SUM(aa.debet - aa.credit)) as debminkredit,
-                           SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
+                           (SUM(aa.debet - aa.credit)) as debminkredit,
+                           --SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
                           round( SUM(aa.vol*bb.isikecil),4) AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
                           round( SUM(CASE WHEN (aa.kode_gk = 1) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_1,
@@ -4964,7 +4976,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
 					LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND aa.kode_gk=dd.kode_gk $add_join2)
 					{$addJOIN}
-                WHERE 1=1
+                WHERE 1=1 
                     {$addSQL} $add_generik
 					{$coaadd1}
 					---AND aa.coaid IN ($coainv)
@@ -4977,7 +4989,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                   $having_vol
 
         ) s
-        INNER JOIN mst_golongan ff ON(ff.kode_golongan=s.kode_golbrg)
+	INNER JOIN mst_golongan ff ON(ff.kode_golongan=s.kode_golbrg)
+	 	
 				ORDER BY s.nama_brg";
 
       	//new summary report
@@ -5002,19 +5015,20 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 //        $base->db->debug = true;
         //luki: buat di temporary table spy saat sum() bisa query ke temposrary table
         $base->db->beginTrans();
-        $sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
+	/*
+	$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
-        $sqlnew = "SELECT * FROM my_inventory_tmp";
+	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
 		
         $p = new TeraNavbar($base);
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
         if ($is_excel == 1) 
         {
-          $rs = $base->dbquery($sqlnew); //ngga ada paging
+          $rs = $base->dbquery($sql); //ngga ada paging
         }
         else
         {
-          $rs = $p->Execute($sqlnew,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+          $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
         }
         $l= "";
         $links = $p->getlinks("all","on");
