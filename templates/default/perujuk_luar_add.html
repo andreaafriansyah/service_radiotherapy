@@ -13,25 +13,31 @@ $(document).ready(function() {
 function showHideDok ()
 {
   var id_luar = $('#tipe_perujuk').val();
-
-  
   $('#c_type').hide();
 
-  if (id_luar == 1 || id_luar == 2) 
-  {
-        if(id_luar == 1)
-        {
-            
-            $('#c_type').show();
-        }
+  if (id_luar == 1) {
 
-        $('#dokter_luar_rujuk').show();
+      $('#id_spesialis').show();
+      $('#dokter_luar_rujuk').show();
+      $('#c_type').show();
+
+  } 
+  else if (id_luar == 2) {
+
+      $('#dokter_luar_rujuk').show();
+
+  } 
+  else if (id_luar == 4 || id_luar == 5 || id_luar == 15) {
+
+      $('#id_spesialis').show();
+
+  } 
+  else {
+
+      $('#combo_type').val('');
+
   }
-  else 
-  {
-        $('#combo_type').val('');
-        $('#dokter_luar_rujuk').hide();
-  }
+
 }
 </script>
 <div class="popwrap">
@@ -75,6 +81,12 @@ function showHideDok ()
                     <div>
                         <label>{Alamat}</label>
                         <input type="text" name="alamat" id="alamat" value="{valm}">
+                    </div>
+                </fieldset>
+                <fieldset class='sxt' id='id_spesialis'>
+                    <div>
+                        <label>{{Spesialis}}</label>
+                        <input type="text" name="spesialis" id="spesialis" value="{vspesialis}">
                     </div>
                 </fieldset>
             </div>

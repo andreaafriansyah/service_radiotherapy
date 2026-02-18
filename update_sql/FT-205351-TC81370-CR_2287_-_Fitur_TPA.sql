@@ -52,5 +52,20 @@ CREATE TABLE insurance_corporate_rel (
 
 ALTER TABLE insurance_corporate_rel OWNER TO terakorp;
 
+CREATE TABLE public.mst_coorporate_insurance (
+	mcid int4 NOT NULL,
+	create_id int4 NULL,
+	modify_id int4 NULL,
+	create_time timestamp DEFAULT now() NULL,
+	modify_time timestamp DEFAULT now() NULL,
+	coorporate_name bpchar(255) NULL,
+	is_status bool DEFAULT true NULL,
+	CONSTRAINT mst_coorporate_insurance_pkey PRIMARY KEY (mcid)
+);
+
+ALTER TABLE mst_coorporate_insurance OWNER TO terakorp;
+
 INSERT INTO list_report_teramedik (nama, keterangan, url, create_id, create_time, modify_id, modify_time, kelompok, is_aktif, status) VALUES 
 ('Laporan Pendapatan New','Menampilkan Laporan pendapatan dengan format terbaru', '?mod=report_pop&cmd=report_pendapatan',1,NOW(),1,NOW(),4,'t','new' )
+
+ALTER TABLE perujuk_luar ADD COLUMN spesialis varchar(128) NULL;

@@ -14,22 +14,38 @@ function chkform_addform(addform)
 
     if (addform.ftid.value == '1') // Asuransi
     {
-        if (!checkBlank(addform.tpa_id)) {
-            alert('Corporate Insurance wajib diisi');
-            addform.tpa_id.focus();
-            return false;
-        }
-
         if (!checkBlank(addform.type_tpa)) {
-            alert('Asuransi TPA wajib diisi');
+            alert('Jenis Layanan Pengelolaan wajib diisi');
             addform.type_tpa.focus();
             return false;
         }
 
-        if (!checkBlank(addform.is_cob)) {
-            alert('COB wajib diisi');
-            addform.is_cob.focus();
-            return false;
+        if(addform.type_tpa.value == '1' || addform.type_tpa.value == '2') {
+
+            var corpCount = $("input[name='corporate_ifirm_id[]']").length;
+            if (corpCount == 0) {
+                alert('Corporate Insurance wajib diisi');
+                return false;
+            }
+
+            if (!checkBlank(addform.insurance_tpa)) {
+                alert('Asuransi wajib diisi');
+                addform.insurance_tpa.focus();
+                return false;
+            }
+
+            if (!checkBlank(addform.tpa_id)) {
+                alert('TPA Insurance wajib diisi');
+                addform.tpa_id.focus();
+                return false;
+            }
+
+            if (!checkBlank(addform.is_cob)) {
+                alert('COB wajib diisi');
+                addform.is_cob.focus();
+                return false;
+            }
+
         }
 
         // Jika COB = 1 → wajib Type COB
@@ -435,9 +451,16 @@ function removeCorporate(el)
                     </div>
                 </fieldset>
 
-                <fieldset class="thd">
+                <fieldset class="sxt field-asuransi">
                     <div>
-                        <label>Corporate Insurance</label>
+                        <label class="required">{{Jenis Layanan Pengelolaan}} *</label>
+                        {VTYPE_TPA}
+                    </div>
+                </fieldset>
+                
+                <fieldset class="thd field-asuransi">
+                    <div>
+                        <label class="required">Corporate Insurance *</label>
 
                         <div class="corporate-box">
 
@@ -463,7 +486,7 @@ function removeCorporate(el)
                     </div>
                 </fieldset>
 
-                <fieldset class="sxt">
+                <fieldset class="sxt field-asuransi">
                     <div>
                         <label class="required">{{Asuransi}} *</label>
                         {VCBINSURANCE_TPA}
@@ -474,12 +497,6 @@ function removeCorporate(el)
                     <div>
                         <label class="required">{{TPA Insurance}} *</label>
                         {VMST_TPA}
-                    </div>
-                </fieldset>
-                <fieldset class="sxt field-asuransi">
-                    <div>
-                        <label class="required">{{Jenis TPA}} *</label>
-                        {VTYPE_TPA}
                     </div>
                 </fieldset>
                 <fieldset class="sxt field-asuransi">

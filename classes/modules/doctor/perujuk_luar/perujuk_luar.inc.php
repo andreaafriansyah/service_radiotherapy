@@ -122,6 +122,7 @@ class perujuk_luar extends Doctor
 			$rec['telp'] = $this->get_var('telp');
 			$rec['alamat'] = $this->get_var('alamat');
 			$rec['tipe_rs'] = $this->get_var('combo_type');
+			$rec['spesialis'] = $this->get_var('spesialis');
 			
 			$sqli = $plid ? $base->db->getUpdateSql($rs, $rec) : $base->db->getInsertSql($rs, $rec);
 			$base->dbQuery($sqli);
@@ -172,6 +173,7 @@ class perujuk_luar extends Doctor
 			'VIND_PERJ'=> $rs->fields['individu_perujuk'],
 			'vtelp'=> $rs->fields['telp'],
 			'valm'=> $rs->fields['alamat'],
+			'vspesialis' => $rs->fields['spesialis'],
 			'SID'		=> MYSID,
 		));
 		
