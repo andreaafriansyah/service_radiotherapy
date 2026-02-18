@@ -75,11 +75,11 @@
         function sub_daftar_cssd($base) /*{{{*/
         {
             // if($this->S['userdata']->pid == 1) $base->db->debug = true;
-
             $tpl = $base->_get_tpl('cssd/daftar_cssd.html');
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
             $no_reg = $this->get_var('no_reg');
+            $kode_reuse = $this->get_var('kode_reuse');
             $is_inp = $this->get_var('is_inp');
 
             //coding icep 9-4-12
@@ -117,7 +117,10 @@
             
             if($pid!='')
                 $addsql.= " AND c.pid='$pid'";
-                
+            
+            if($kode_reuse != '')
+                $addsql.= " AND lower(b.kode_reuse) LIKE '%".strtolower($kode_reuse)."%'";
+
             if($nama!='')
                 $addsql.= " AND (lower(f.name_real) LIKE '%%".strtolower($nama)."%%' OR lower(c.nama_bebas) LIKE '%%".strtolower($nama)."%%')";
             
@@ -144,16 +147,52 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT a.tanggal, get_name(a.create_id) as user_resep, b.kode_trans_d, 
-                    (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
-                    c.pid, b.kode_brg, b.nama_barang, a.no_resep, COALESCE(b.kode_reuse, '-') as kode_reuse,
-                    (CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli,
-                    c.no_reg, b.banyak, d.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse,
-                    CASE 
-                        WHEN rr.rreid IS NOT NULL
-                            THEN '1'
-                        ELSE '0'
-                    END AS status_request, rr.rreid
+            $sql = "SELECT * FROM (
+                    SELECT 
+                        a.tanggal,
+                        get_name(a.create_id) as user_resep,
+                        b.kode_trans_d,
+                        (CASE 
+                            WHEN c.pid = 0 THEN c.nama_bebas 
+                            ELSE f.name_real 
+                        END) as nama_pasien,
+                        c.pid,
+                        b.kode_brg,
+                        b.nama_barang,
+                        a.no_resep,
+
+                        b.kode_reuse as kode_reuse_raw,
+                        COALESCE(b.kode_reuse, '-') as kode_reuse,
+
+                        (CASE 
+                            WHEN c.is_inpatient IS TRUE 
+                            THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr 
+                            ELSE g.name_short 
+                        END) as poli,
+
+                        c.no_reg,
+                        b.banyak,
+                        d.limit_reuse,
+                        /* Hitung total reuse sebenarnya */
+                        CASE 
+                            WHEN NULLIF(TRIM(b.kode_reuse), '') IS NULL THEN 0
+                            ELSE COUNT(*) OVER (
+                                    PARTITION BY b.kode_reuse
+                                )
+                        END AS jumlah_reuse,
+                        /* Tentukan mana data terakhir */
+                        ROW_NUMBER() OVER (
+                            PARTITION BY b.kode_reuse
+                            ORDER BY a.tanggal DESC, a.kode_trans DESC
+                        ) as rn_desc,
+
+                        CASE 
+                            WHEN rr.rreid IS NOT NULL THEN '1'
+                            ELSE '0'
+                        END AS status_request,
+
+                        rr.rreid
+
                     FROM transaksi a
                     JOIN transaksi_d b ON a.kode_trans = b.kode_trans
                     JOIN regpatient c ON a.noreg = c.regpid
@@ -170,21 +209,26 @@
                         FROM request_reuse
                     ) rr 
                         ON rr.kode_trans_d = b.kode_trans_d AND rr.rn = gs.n
+
                     LEFT JOIN person f ON c.pid = f.pid
                     LEFT JOIN department g ON c.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
                     LEFT JOIN reuse_brg i ON b.kode_reuse = i.kode_reuse
-                    LEFT JOIN (
-                        SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
-                        FROM transaksi_d
-                        GROUP BY kode_reuse 
-                    ) x ON x.kode_reuse = b.kode_reuse
-                    WHERE DATE(a.tanggal) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
-                    $addsql
-                    AND b.is_reuse IS TRUE
-                    AND (i.kode_brg IS NULL OR i.status NOT IN ('2', '4'))
-                    AND a.not_billed = 'f'
-                    ORDER BY a.tanggal ASC";
+                    WHERE DATE(a.tanggal) 
+                        BETWEEN DATE('".$startdate."') 
+                        AND DATE('".$enddate."')
+                        $addsql
+                        AND b.is_reuse IS TRUE
+                        AND (
+                            NULLIF(TRIM(b.kode_reuse), '') IS NULL
+                            OR i.status NOT IN ('2', '4')
+                        )
+                        AND a.not_billed = 'f'
+                ) x
+                WHERE 
+                    NULLIF(TRIM(x.kode_reuse_raw), '') IS NULL
+                    OR x.rn_desc = 1
+                ORDER BY x.tanggal ASC";
 
             $rs = $base->dbquery($sql);
 
@@ -260,6 +304,7 @@
             $tpl->assign(array(
                 'pid'               => $this->get_var('pid'),
                 'nama'              => $nama,
+                'vkode_reuse'        => $kode_reuse,
                 'regpid'            => $regpid,
                 'no_reg'            => $no_reg,
                 'VSTART'              => $start,

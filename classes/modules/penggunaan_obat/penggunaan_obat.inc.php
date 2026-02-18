@@ -2386,6 +2386,11 @@ class penggunaan_obat extends Modules
 		$sql  = "SELECT * FROM reuse_order WHERE 1=2";
 		$rsuse  = $base->dbquery($sql);
 
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$cost_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs'");
+		$cost_non_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_non_bpjs_sc'");
+		$cost_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs_sc'");
+
 		$data = array();
 		if (!empty($this->P['kode_reuse']))
 		{
@@ -2466,13 +2471,30 @@ class penggunaan_obat extends Modules
 					die("<script language='JavaScript'>alert('Belum Ada Harga Untuk item ".$nama_brg[$k]."');window.close();</script>");
 				}
 
-				$limit_reuse = $base->dbGetOne("SELECT limit_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");
+				$dt_brg = $base->dbQuery("SELECT limit_reuse, special_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");
+
+				$limit_reuse = $dt_brg->fields['limit_reuse'];
+				$special_reuse = $dt_brg->fields['special_reuse'];
+
+				if($special_reuse == 't'){
+					if($px->fields['ifirm_id'] == $ifirm_bpjs){
+						$reduce_cost = $cost_bpjs_sc / 100;
+					}else{
+						$reduce_cost = $cost_non_bpjs_sc / 100;
+					}
+				}else{
+					if($px->fields['ifirm_id'] == $ifirm_bpjs){
+						$reduce_cost = $cost_bpjs / 100;
+					}else{
+						$reduce_cost = 1 / $limit_reuse;
+					}
+				}
 
 				$rec['harga_satuan'] = $harga[$k];
 				$rec['kode_satuan']  = $satuan_dosis[$k];
         		$rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
 				$rec['nama_barang']  = $nama_brg[$k];
-				$rec['jumlah']       = ($harga[$k] / ($limit_reuse * 0.60)) * $banyak[$k];
+				$rec['jumlah']       = ($harga[$k] / ($limit_reuse * $reduce_cost)) * $banyak[$k];
 				$rec['kode_trans_d'] = $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");
         		$rec['gttid_type']   = $rec['kode_trans_d'];
 				$rec['kode_trans']   = $record['kode_trans'];
@@ -3303,7 +3325,7 @@ class penggunaan_obat extends Modules
 		$kode_gk = $this->get_var('kode_gk');
 
         // 2021-02-02
-		$sql = "SELECT kode_brg, kode_reuse, nama_barang FROM reuse_brg WHERE status = '1'";
+		$sql = "SELECT kode_brg, kode_reuse, nama_barang FROM reuse_brg WHERE status = '1' AND ( lower(nama_barang) LIKE lower('%$q%') or lower(kode_reuse) LIKE lower('%$q%') OR lower(kode_brg) LIKE lower('%$q%') )";
 
 		$rs  = $base->dbQuery($sql);
 		while(!$rs->EOF)

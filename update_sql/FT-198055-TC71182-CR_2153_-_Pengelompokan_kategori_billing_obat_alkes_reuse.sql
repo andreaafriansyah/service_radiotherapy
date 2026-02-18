@@ -1,6 +1,7 @@
 ALTER TABLE mst_barang
 ADD COLUMN is_reuse BOOLEAN DEFAULT(false),
-ADD COLUMN limit_reuse numeric(14,2) DEFAULT(0);
+ADD COLUMN limit_reuse numeric(14,2) DEFAULT(0),
+ADD COLUMN special_reuse BOOLEAN DEFAULT(false);
 
 ALTER TABLE transaksi_d
 ADD COLUMN is_reuse BOOLEAN DEFAULT(false),
@@ -140,3 +141,33 @@ CREATE INDEX request_reuse_backup_kode_reuse_idx ON public.request_reuse_backup
 
 INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
 VALUES ('gudang_reuse', '210', 'Kode Gudang Reuse', 'integer', 't', 7, 't');
+
+INSERT INTO appsubmodule(amid, modname, varname, description, varvalue)
+VALUES (25, 'depo_cssd', 'cmd', 'Transaksi > Pengajuan Reuse', 'cmd=daftar_cssd');
+
+INSERT INTO appsubmodule(amid, modname, varname, description, varvalue)
+VALUES (25, 'room_depot', 'cmd', 'Laporan > Laporan Reuse > Laporan Penggunaan Reuse', 'cmd=report_penggunaan_reuse');
+
+INSERT INTO appsubmodule(amid, modname, varname, description, varvalue)
+VALUES (25, 'room_depot', 'cmd', 'Laporan > Laporan Reuse > List Stok Reuse', 'cmd=report_stok_reuse');
+
+INSERT INTO appsubmodule(amid, modname, varname, description, varvalue)
+VALUES (59, 'cssd', 'cmd', 'Approve CSSD', 'cmd=approve_cssd');
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
+VALUES ('cost_bpjs', '80', 'Reduce Cost Group Tarif BPJS', 'float', 't', 7, 't');
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
+VALUES ('cost_non_bpjs_sc', '80', 'Reduce Cost Group Tarif Non BPJS Special Case', 'float', 't', 7, 't');
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
+VALUES ('cost_bpjs_sc', '80', 'Reduce Cost Group Tarif BPJS Special Case', 'float', 't', 7, 't');
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
+VALUES ('coa_reuse_rajal', '6526', 'COA Pendapatan Rajal Reuse', 'Integer', 't', 7, 't');
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
+VALUES ('coa_reuse_ranap', '6527', 'COA Pendapatan Ranap Reuse', 'Integer', 't', 7, 't');
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show)
+VALUES ('coa_reuse_igd', '6528', 'COA Pendapatan IGD Reuse', 'Integer', 't', 7, 't');
