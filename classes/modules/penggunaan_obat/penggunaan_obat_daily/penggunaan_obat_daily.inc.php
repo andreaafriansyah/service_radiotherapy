@@ -575,7 +575,7 @@ class penggunaan_obat_daily extends penggunaan_obat
     function _checkStock($base,$kode_brg,$kode_gk,$satuan)
     {
 		$today = date('Y-m-d');
-		$sql = "select get_item_qty('".rtrim($kode_brg)."',$kode_gk,'".rtrim($satuan)."','".$today."') as stok";
+		$sql = "select get_item_qty_new('".rtrim($kode_brg)."',$kode_gk,'".rtrim($satuan)."','".$today."') as stok";
 		$rs = $base->dbquery($sql);
 		
 		if($rs->numRows()>0)
@@ -597,7 +597,7 @@ class penggunaan_obat_daily extends penggunaan_obat
 		$kode_gk = $this->get_var('kode_gk');
 		$satuan = $this->get_var('satuan');
 		
-		$sql = "select get_item_qty('".rtrim($kode_brg)."',$kode_gk,'".rtrim($satuan)."','".$today."') as stok";
+		$sql = "select get_item_qty_new('".rtrim($kode_brg)."',$kode_gk,'".rtrim($satuan)."','".$today."') as stok";
 		$rs = $base->dbquery($sql);
 		
 		$stok = array();

@@ -269,7 +269,8 @@ class Keuangan extends Modules
 					)),
 					$base->getLang('Laporan DP Pasien') => '?mod=accounting_report&cmd=ar_deposit_new&'.MYSID,
 					$base->getLang('Laporan Edit Dokter dan Share Jasa Medis Dokter') 	=> "?mod=rekap_ap_dokter&cmd=laporan_edit_dokter&".MYSID,
-					$base->getLang('Laporan Pendapatan')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+					$base->getLang('Laporan Pendapatan (Accounting)')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+					$base->getLang('Laporan Pendapatan (gross margin)')  => "?mod=accounting_report&cmd=report_pendapatan_gross&".MYSID,
 					$base->getLang('Laporan Pendapatan New')  => "?mod=report_pop&cmd=report_pendapatan&".MYSID,
 				)),
 				 $base->getLang('Laporan KSO [ teraMedik ]')=> array('setup.png',array(

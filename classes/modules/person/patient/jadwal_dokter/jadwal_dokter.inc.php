@@ -497,10 +497,21 @@ class jadwal_dokter extends patient
 				$pasiens = $this->check_slot_time_all($base,$next_time,$dsid,$is_get_from_console,$console);
 				// myprint_r($pasiens);
 				// die('hayu');
-				while($next_time < $end_day)
+				while(true)
 				{										
-					$next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
-					$until_time = mktime($shour,$minute+$add_minute+$per_duration,0-1,$month,$day,$year);
+					//$next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
+					//$until_time = mktime($shour,$minute+$add_minute+$per_duration,0-1,$month,$day,$year);
+					
+					// hitung waktu mulai slot
+					$next_time = mktime($shour, $minute + $add_minute,0,$month,$day,$year);
+
+					// hitung waktu selesai slot
+					$slot_end = mktime($shour,$minute + $add_minute + $per_duration, 0, $month,$day, $year);
+
+					// STOP jika slot melewati jam praktik
+					if ($slot_end > $finish_time) {
+						break;
+					}
 					$timeToAssign = getdate($next_time);
 					$jamToPrint = date('H:i',$next_time);
 					$startToPrint = date('H:i',$start_time);

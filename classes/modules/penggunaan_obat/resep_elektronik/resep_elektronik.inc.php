@@ -2599,7 +2599,7 @@ class resep_elektronik extends penggunaan_obat
                     WHERE aa.kode_gk = $kode_gk AND aa.kode_brg = '$kode_brg' AND aa.kode_satuan = '$kode_satuan'
                     AND date(aa.reff_date) >= date(NOW())";
     $rs_apotek   = $base->dbquery($sql);
-      $sql         = "select COALESCE( get_item_qty('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',true),0) as qty";
+      $sql         = "select COALESCE( get_item_qty_new('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',true),0) as qty";
     $rs_all      = $base->dbquery($sql);
         
         $data        = array();
@@ -2668,7 +2668,7 @@ class resep_elektronik extends penggunaan_obat
     $kode_gk   = $this->get_var('kode_gk');
     $kode_satuan = $this->get_var('kode_satuan');
     $tgl     = date('Y-m-d');
-    $sql = "SELECT COALESCE( get_item_qty('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',false),0) AS qty";
+    $sql = "SELECT COALESCE( get_item_qty_new('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',false),0) AS qty";
     $res = $base->dbquery($sql);
     $qty = $res->fields['qty']."<input type='hidden' name='qty_apotek[]' id='qty_apotek[]' class='qty_apoteknya' value='".round($res->fields['qty'],2)."' />";
         die($qty);
@@ -3897,8 +3897,8 @@ class resep_elektronik extends penggunaan_obat
 
  
             $sql ="SELECT a.nama_brg, a.kode_brg, a.kode_satuan, 
-            COALESCE( get_item_qty(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',false),0) as stok,
-            COALESCE( get_item_qty(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',true),0) as stok_rs,
+            COALESCE( get_item_qty_new(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',false),0) as stok,
+            COALESCE( get_item_qty_new(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',true),0) as stok_rs,
             CASE WHEN a.dosis='' OR a.dosis IS NULL THEN 'Informasi dosis tidak tersedia.' ELSE a.dosis END AS dosis
                    FROM mst_barang a
                    WHERE /*a.kel_brg='OBAT' AND*/ $vzat_aktif AND a.kode_brg<>'{$kode_brg}' AND a.is_aktif='t' $addCond ORDER BY a.nama_brg LIMIT 20";

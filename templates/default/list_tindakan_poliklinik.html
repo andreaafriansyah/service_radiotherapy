@@ -119,6 +119,7 @@ function countit(){
         	<th colspan="{COLS_HEMO}" align="center" >TARIF {CLASS_NAME}</th>
         	<th align="center" rowspan="2" >TOTAL</th> 	
         	<th rowspan="2" >KSO</th>
+            <th rowspan="2" >UNIT COST</th>
 		<th rowspan="2" width="15%">Riwayat Terakhir Ubah Tarif</th>
             <th rowspan="2" >Fungsi</th>	
     	</tr>
@@ -136,7 +137,7 @@ function countit(){
     	
     	<!-- BEGIN DYNAMIC BLOCK: poly -->
     	<tr>	
-    		<td class="label" colspan="15"><b style="font-size: 15px;">{POLY_NAME}</b></td>
+    		<td class="label" colspan="16"><b style="font-size: 15px;">{POLY_NAME}</b></td>
     	</tr>
     	<!-- BEGIN DYNAMIC BLOCK: subpoly -->
     	<tr {EMPTYROW} {VCOL}>	
@@ -162,6 +163,7 @@ function countit(){
     		<td align="right">{VOTHER}</td>
     		<td align="right">{VTOTAL}</td>
     		<td align="right">{VKSO}</td>
+            <td align="right">{VUNIT_COST}</td>
 		<td align="center" width="10%"><b>{VHISTORY_EDIT}</b></td>
             <td align="center" width="20%">
             <!-- <input type="button" style="padding: 0px !important; height: 25px;" class="btn btn-small btn-primary" value="{DEPT}" 

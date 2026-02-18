@@ -3014,6 +3014,7 @@ function sub_list_hasil($base)/*{{{*/
         $nama = $this->get_var('menuNama', '');
         $harga = $this->get_var('menuHarga', '');
         $harga_p = $this->get_var('menuHarga_p', '');
+		$unit_cost = $this->get_var('unit_cost', '');
         $ket = $this->get_var('menuKet', '');
         $status = $this->get_var('menuStatus', '');
         $create_id = $_SESSION['userdata']->pid;
@@ -3054,6 +3055,7 @@ function sub_list_hasil($base)/*{{{*/
                 'VMENU_NAMA'          => $nama,
                 'VMENU_HARGA'         => $harga,
                 'VMENU_HARGA_P'       => $harga_p,
+				'VUNIT_COST'		  => $unit_cost,
                 'VMENU_KET'           => $ket,
                 'VMENU_STATUS'        => $status,
                 'VMENU_TERSEDIA_YA'   => $tersediaYa,
@@ -3104,10 +3106,10 @@ function sub_list_hasil($base)/*{{{*/
 			
 								
 			$sql = 'INSERT INTO mst_menu('.
-	                      	'menu_cat_id, nama,waktu, harga, harga_p,paket_item, keterangan, status, is_tersedia, create_id, modify_id'.')'.
+	                      	'menu_cat_id, nama,waktu, harga, harga_p, unit_cost, paket_item, keterangan, status, is_tersedia, create_id, modify_id'.')'.
 	                   	'VALUES('.
 	                        sprintf("%d,'%s','%d', '%s', '%s', '%s', '%s', '%s', '%s', %d, %d",
-	                                $this->get_var('menu_cat_id'),pg_escape_string($nama),$this->get_var('time',''), $harga, $harga_p, $paket_item,
+	                                $this->get_var('menu_cat_id'),pg_escape_string($nama),$this->get_var('time',''), $harga, $harga_p, $unit_cost, $paket_item,
 	                                pg_escape_string($ket), pg_escape_string($status),
 	                                $tersedia, $_SESSION['userdata']->pid,
 	                                $_SESSION['userdata']->pid).
@@ -3170,6 +3172,7 @@ function sub_list_hasil($base)/*{{{*/
             'nama'        => '',
             'harga'       => '',
             'harga_p'     => '',
+			'unit_cost'     => '',
             'keterangan'  => '',
             'status'      => '',
             'is_tersedia' => ''
@@ -3177,7 +3180,7 @@ function sub_list_hasil($base)/*{{{*/
 
         if ($mid !== null) 
 		{
-            $sql = sprintf('SELECT nama, harga, harga_p, keterangan, status,paket_item, is_tersedia,menu_cat_id, waktu '.
+            $sql = sprintf('SELECT nama, harga, harga_p, unit_cost, keterangan, status,paket_item, is_tersedia,menu_cat_id, waktu '.
                            'FROM mst_menu WHERE mid=%d', (int)$mid);
 						   //echo "$sql";
             $res = $base->dbQuery($sql);
@@ -3192,7 +3195,6 @@ function sub_list_hasil($base)/*{{{*/
 					$no=1;
 					foreach($data AS $k => $v)
 					{	
-						echo "$v";			    			
 						foreach($v AS $a => $b)
 						{	    								    				
 							$str_paket .= $b;					    			
@@ -3220,49 +3222,6 @@ else
 		    	}
 				else
 					$tpl->assign('row_food',array('ROW_MAKANAN'=>''));
-				
-				
-				
-				
-				/*
-				$arr_=$res->fields['paket_item'];
-				if($arr_!="")
-				{
-					$paket=unserialize($arr_);
-					
-					$no=0;
-					while(list($key,$val)=each($paket))
-					{
-						
-						while(list($key2,$val2)=each($val))
-						{
-							$tpl->assignDynamic('row_food',array(
-								'ROW_MAKANAN' => "&nbsp;<input size='30' type='text' id='temp[$no]' name='temp[$no]' value='$val2' class='textbox' />&nbsp;&nbsp;&nbsp;<input name=\"buah\" type=\"checkbox\" id=\"buah\" value=\"t\" 
-onClick=\"if(this.checked) 
-{ 
-	document.getElementById('temp[$no]').disabled=true; 
-} 
-else 
-{ 
-	document.getElementById('temp[$no]').disabled=false; 
-}\">&nbsp;&nbsp;&nbsp;".$base->getLang('Batal')."
-
-
-",
-							));
-							
-							
-							$tpl->parseConcatDynamic('row_food');
-							$no+=1;
-						}
-					}
-				}
-				else
-				{
-					$tpl->assign('row_food',array('ROW_MAKANAN'=>''));
-				
-				}
-				*/
 			
 			// ====================== PAKET ITEM
 		
@@ -3310,6 +3269,7 @@ else
                     'VMENU_NAMA'          => $fields['nama'],
                     'VMENU_HARGA'         => number_format($fields['harga'],0,',',''),
                     'VMENU_HARGA_P'       => number_format($fields['harga_p'],0,',',''),
+					'VUNIT_COST'       => number_format($fields['unit_cost'],0,',',''),
                     'VMENU_KET'           => $fields['keterangan'],
                     'VMENU_STATUS'        => $fields['status'],
                     'VMENU_TERSEDIA_YA'   => $tersediaYa,
@@ -3343,7 +3303,7 @@ else
     {
 		// 110681 EDIT
 		
-		$base->db->debug=true;
+		// $base->db->debug=true;
         $this->sub_manage_menu_act_show_edit($base);
         $tpl = &$this->tpl;
 
@@ -3351,6 +3311,7 @@ else
         $nama = pg_escape_string($this->get_var('menuNama', ''));
         $harga = $this->get_var('menuHarga', '');
         $harga_p = $this->get_var('menuHarga_p', '');
+		$unit_cost = $this->get_var('unit_cost', 0);
         $time = $this->get_var('time', 'NULL');
         $menu_cat_id = $this->get_var('menu_cat_id', '');
         $ket = pg_escape_string($this->get_var('menuKet', ''));
@@ -3393,10 +3354,10 @@ else
 			{
 				$array[$temp_][0]=$paket_item2[$temp_];
 			}
-			$yuniar=serialize($array);
+			$item_paket=serialize($array);
 		}
 		else
-			$yuniar='';			
+			$item_paket='';			
 		
 		
 	
@@ -3412,8 +3373,8 @@ else
         if ($mid != '') {
             $sql = 'UPDATE mst_menu ' .
                    'SET ' .
-                      "nama='$nama', harga=$harga,  keterangan='$ket', " .
-                      "status='$status', is_tersedia='$tersedia',paket_item='$yuniar', waktu=$time, menu_cat_id='$menu_cat_id', ".
+                      "nama='$nama', harga=$harga, unit_cost=$unit_cost,  keterangan='$ket', " .
+                      "status='$status', is_tersedia='$tersedia',paket_item='$item_paket', waktu=$time, menu_cat_id='$menu_cat_id', ".
                       "modify_id=$modify_id, modify_time=now()" .
                    "WHERE mid=$mid";
 

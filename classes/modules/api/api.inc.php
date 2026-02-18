@@ -713,7 +713,7 @@ class api extends Modules
 				if (file_exists($filename)) {
 					
 					$romid_list[] = [
-						'romid' => $rs->fields['romid'],
+						'romid' => $this->get_admit_key($rs->fields['romid']),
 						'nama_pemeriksaan' => $rs->fields['jenis_periksa'],
 						'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']
 												? date('Y-m-d', strtotime($rs->fields['tgl_pemeriksaan']))
@@ -7617,9 +7617,20 @@ WHERE is_doctor is TRUE {$w_id}";
 			$slots = [];
 			$no = 1;
 
-			while ($next_time < $finish_time) {
-				$next_time = mktime($shour, $minute + $add_minute, 0, $month, $day, $year);
-				$until_time = mktime($shour, $minute + $add_minute + $per_duration, 0 - 1, $month, $day, $year);
+			while (true) {
+				//$next_time = mktime($shour, $minute + $add_minute, 0, $month, $day, $year);
+				//$until_time = mktime($shour, $minute + $add_minute + $per_duration, 0 - 1, $month, $day, $year);
+
+				// hitung waktu mulai slot
+				$next_time = mktime($shour, $minute + $add_minute,0,$month,$day,$year);
+
+				// hitung waktu selesai slot
+				$slot_end = mktime($shour,$minute + $add_minute + $per_duration, 0, $month,$day, $year);
+
+				// STOP jika slot melewati jam praktik
+				if ($slot_end > $finish_time) {
+					break;
+				}
 
 				$jamToPrint = date('H:i', $next_time);
 				$startToPrint = date('H:i', $start_time);
