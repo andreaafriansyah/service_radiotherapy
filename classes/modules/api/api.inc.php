@@ -713,7 +713,7 @@ class api extends Modules
 				if (file_exists($filename)) {
 					
 					$romid_list[] = [
-						'romid' => $rs->fields['romid'],
+						'romid' => $this->get_admit_key($rs->fields['romid']),
 						'nama_pemeriksaan' => $rs->fields['jenis_periksa'],
 						'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']
 												? date('Y-m-d', strtotime($rs->fields['tgl_pemeriksaan']))
