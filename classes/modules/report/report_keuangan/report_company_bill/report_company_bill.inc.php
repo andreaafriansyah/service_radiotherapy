@@ -29968,7 +29968,7 @@ if($val['gcid']<>0)
 			)
 			SELECT *
 			FROM ar_unpaid
-			WHERE diff_day IN (7,3,0)
+			WHERE diff_day IN (10,5,2,-5,-19)
 			AND NOT EXISTS (
 				SELECT 1 FROM ar_reminder_log l
 				WHERE l.gaaid = ar_unpaid.gaaid
@@ -29976,9 +29976,11 @@ if($val['gcid']<>0)
 				AND l.status != 'FAILED'
 				AND l.reminder_type = 
 					CASE 
-						WHEN diff_day = 7 THEN 'H-7'
-						WHEN diff_day = 3 THEN 'H-3'
-						WHEN diff_day = 0 THEN 'H'
+						WHEN diff_day = 10 THEN 'H-7'
+						WHEN diff_day = 5 THEN 'H-3'
+						WHEN diff_day = 2 THEN 'H'
+						WHEN diff_day = -5 THEN 'H+5'
+						WHEN diff_day = -19 THEN 'H+19'
 					END)";
 
 		$rs = $base->dbQuery($sql);
@@ -29997,49 +29999,163 @@ if($val['gcid']<>0)
 		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
 		$direktur = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'direktur_keuangan'");
 
+		// Kontak Keuangan AR
+		$nama_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_keuangan_ar'");
+		$nomor_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_keuangan_ar'");
+		$email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
+
 		// Kebututan testing
 		$testEmail = "umar.syahrifudin@teramedik.com";
 		$sendTo = ($testEmail) ? $testEmail : $ar['addr_email'];
 
-		$body = "
-		<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
+		if ($ar['diff_day'] == 10 || $ar['diff_day'] == 5 || $ar['diff_day'] == 2 ) {
+			$body = "
+				<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
 
-		<p>Dengan hormat,</p>
+				<p>Dengan hormat,</p>
 
-		<p>
-		Melalui surat ini, kami dari <b>{$rs_name}</b> bermaksud menyampaikan pengingat pembayaran atas tagihan pelayanan kesehatan kepada 
-		<b>{$ar['ifirm_name']}</b> {$intro}, dengan rincian sebagai berikut:
-		</p>
+				<p>
+				Melalui surat ini, kami dari <b>{$rs_name}</b> bermaksud menyampaikan pengingat pembayaran atas tagihan pelayanan kesehatan kepada 
+				<b>{$ar['ifirm_name']}</b> {$intro}, dengan rincian sebagai berikut:
+				</p>
 
-		<ul>
-			<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
-			<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
-			<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
-			<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
-		</ul>
+				<ul>
+					<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
+					<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
+					<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
+					<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
+				</ul>
 
-		<p>
-		Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
-		</p>
+				<p>
+				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
+				</p>
 
-		<ul>
-			<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
-			<li>Cabang : <b>{$ar['cabang']}</b></li>
-			<li>No Rekening : <b>{$ar['bank_account']}</b></li>
-		</ul>
+				<ul>
+					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Cabang : <b>{$ar['cabang']}</b></li>
+					<li>No Rekening : <b>{$ar['bank_account']}</b></li>
+				</ul>
 
-		<p>Sehubungan dengan hal tersebut, kami mohon kesediaan Bapak/Ibu untuk dapat melakukan persiapan pembayaran sesuai dengan ketentuan yang telah disepakati, 
-		guna memastikan kelancaran administrasi dan kerja sama yang baik antara kedua belah pihak.</p>
+				<p>Sehubungan dengan hal tersebut, kami mohon kesediaan Bapak/Ibu untuk dapat melakukan persiapan pembayaran sesuai dengan ketentuan yang telah disepakati, 
+				guna memastikan kelancaran administrasi dan kerja sama yang baik antara kedua belah pihak.</p>
 
-		<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
-		Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
+				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
+				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
 
-		<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+				<ul>
+					<li>Nama : <b>$nama_keu </b></li>
+					<li>Email : <b>$email_keu </b></li>
+					<li>No Telp : <b>$nomor_keu </b></li>
+				</ul>
 
-		<p>Hormat kami,<br>
-		<b>{$direktur}<br></b>
-		Direktur Keuangan</p>
-		";
+				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+
+				<p>Hormat kami,<br>
+				<b>{$direktur}<br></b>
+				Direktur Keuangan</p>
+				";
+
+		} else if ($ar['diff_day'] == -5) {
+
+			$body = "
+				<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
+
+				<p>Dengan hormat,</p>
+
+				<p>
+				Melalui surat ini, kami dari <b>{$rs_name}</b> bermaksud menyampaikan adanya outstanding tagihan pelayanan kesehatan kepada 
+				<b>{$ar['ifirm_name']}</b> yang sudah memasuki tanggal jatuh tempo dengan rincian sebagai berikut:
+				</p>
+
+				<ul>
+					<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
+					<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
+					<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
+					<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
+				</ul>
+
+				<p>
+				Mengingat tagihan tersebut sudah lewat dari waktu jatuh tempo yang telah disepakati dalam perjanjian kerja sama, mohon kesediaan <b>{$ar['ifirm_name']}</b>
+				untuk melakukan pembayaran dalam batas waktu 14  hari dari tanggal terbitnya surat ini. Apabila pembayaran belum diterima pada tanggal tersebut, maka kami akan menerbitkan <b>Surat Kedua</b>
+				</p>
+
+				<p>
+				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
+				</p>
+
+				<ul>
+					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Cabang : <b>{$ar['cabang']}</b></li>
+					<li>No Rekening : <b>{$ar['bank_account']}</b></li>
+				</ul>
+
+				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
+				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
+
+				<ul>
+					<li>Nama : <b>$nama_keu </b></li>
+					<li>Email : <b>$email_keu </b></li>
+					<li>No Telp : <b>$nomor_keu </b></li>
+				</ul>
+
+				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+
+				<p>Hormat kami,<br>
+				<b>{$direktur}<br></b>
+				Direktur Keuangan</p>
+				";
+
+		} else if ($ar['diff_day'] == -19) {
+
+			$body = "
+				<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
+
+				<p>Dengan hormat,</p>
+
+				<p>
+				Melalui surat ini, kami dari <b>{$rs_name}</b> bermaksud menyampaikan adanya outstanding tagihan pelayanan kesehatan kepada 
+				<b>{$ar['ifirm_name']}</b> yang sudah memasuki tanggal jatuh tempo dengan rincian sebagai berikut:
+				</p>
+
+				<ul>
+					<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
+					<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
+					<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
+					<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
+				</ul>
+
+				<p>
+				Mengingat tagihan tersebut sudah lewat dari waktu jatuh tempo yang telah disepakati dalam perjanjian kerja sama, dan Surat Pengingat Pertama sudah kami kirimkan tetapi belum kami terima pembayaran, 
+				mohon kesediaan <b>{$ar['ifirm_name']}</b> untuk melakukan pembayaran dalam batas waktu 7 (tujuh)  hari dari tanggal terbitnya surat ini. Apabila pembayaran belum diterima pada tanggal tersebut, 
+				maka kami akan memberlakukan lock system sehingga pasien atas <b>{$ar['ifirm_name']}</b> akan diberlakukan sebagai pasien tunai.
+				</p>
+
+				<p>
+				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
+				</p>
+
+				<ul>
+					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Cabang : <b>{$ar['cabang']}</b></li>
+					<li>No Rekening : <b>{$ar['bank_account']}</b></li>
+				</ul>
+
+				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
+				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
+
+				<ul>
+					<li>Nama : <b>$nama_keu </b></li>
+					<li>Email : <b>$email_keu </b></li>
+					<li>No Telp : <b>$nomor_keu </b></li>
+				</ul>
+
+				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+
+				<p>Hormat kami,<br>
+				<b>{$direktur}<br></b>
+				Direktur Keuangan</p>
+				";
+		}
 
 		//$pdf = $this->generateARStatementPDF($base, $ar['gaaid']);
 		$pdf = null;
@@ -30078,21 +30194,21 @@ if($val['gcid']<>0)
 
 	function getReminderTypeByDiffDay($diff_day)
 	{
-		if ($diff_day == 7) return 'H-7';
-		if ($diff_day == 3) return 'H-3';
-		if ($diff_day == 0) return 'H';
+		if ($diff_day == 10) return 'H-7';
+		if ($diff_day == 5) return 'H-3';
+		if ($diff_day == 2) return 'H';
 		return 'UNKNOWN';
 	}
 
 	function getReminderIntroText($diff_day)
 	{
-		if ($diff_day == 7) {
+		if ($diff_day == 10) {
 			return 'yang akan segera memasuki tanggal jatuh tempo dalam 7 (tujuh) hari ke depan';
 		}
-		if ($diff_day == 3) {
+		if ($diff_day == 5) {
 			return 'yang akan segera memasuki tanggal jatuh tempo dalam 3 (tiga) hari ke depan';
 		}
-		if ($diff_day == 0) {
+		if ($diff_day == 2) {
 			return 'yang jatuh tempo pada hari ini';
 		}
 	}
@@ -30213,6 +30329,16 @@ if($val['gcid']<>0)
 
 		$todayText = date('d/m/Y', strtotime($periodEnd));
 
+		// Kontak Keuangan AR
+		$nama_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_keuangan_ar'");
+		$nomor_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_keuangan_ar'");
+		$email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
+
+		//Kontak Marketing AR
+		$nama_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_marketing_ar'");
+		$nomor_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_marketing_ar'");
+		$email_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_marketing_ar'");
+
 		$body = "
 		Kepada Yth. Bapak/Ibu PIC $firmName,<br><br>
 
@@ -30227,8 +30353,8 @@ if($val['gcid']<>0)
 		Apabila ada ketidaksesuaian antara Receivable e-Statement 
 		dengan pencatatan Bapak/Ibu mohon dapat disanggah melalui 
 		contact PIC kami :<br>
-		Keuangan : (Nama, email & no hp)<br>
-		Marketing : (Nama, email & no hp)<br><br>
+		Keuangan : $nama_keu -  $email_keu | $nomor_keu <br>
+		Marketing : $nama_mark -  $email_mark | $nomor_mark <br><br>
 
 		Apabila tidak ada sanggahan maka Receivable e-Statement 
 		ini kami anggap sudah sesuai.<br><br>
