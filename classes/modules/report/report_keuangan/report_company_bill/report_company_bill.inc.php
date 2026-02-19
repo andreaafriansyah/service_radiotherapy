@@ -30041,8 +30041,8 @@ if($val['gcid']<>0)
 		Direktur Keuangan</p>
 		";
 
-		$pdf = $this->generateARStatementPDF($base, $ar['gaaid']);
-		//$pdf = null;
+		//$pdf = $this->generateARStatementPDF($base, $ar['gaaid']);
+		$pdf = null;
 
 		$code = $this->getReminderTypeByDiffDay($ar['diff_day']);
 
@@ -30097,9 +30097,183 @@ if($val['gcid']<>0)
 		}
 	}
 
-	function generateARStatementPDF($base, $gaaid)
+	function sub_cron_send_ar_estatement($base)
 	{
-		if (!$gaaid) {
+		$today      = date('Y-m-d');
+		$day        = date('j');
+		$dow        = date('N'); // 1=Mon ... 7=Sun
+		$hour       = date('G'); // 0-23
+
+		/* ===============================
+		* CEK JADWAL KIRIM
+		* =============================== */
+
+		$sendToday = false;
+
+		// Jika tanggal 8 & weekday
+		if ($day == 8 && $dow <= 5) {
+			$sendToday = true;
+		}
+
+		// Jika tgl 7 & Sabtu → maju
+		if ($day == 7 && $dow == 6) {
+			$sendToday = true;
+		}
+
+		// Jika tgl 6 & Minggu → maju
+		if ($day == 6 && $dow == 7) {
+			$sendToday = true;
+		}
+
+		/* ===============================
+		* PERIODE = BULAN LALU
+		* =============================== */
+		$periodStart = date('Y-m-01', strtotime('first day of last month'));
+		$periodEnd   = date('Y-m-t', strtotime('last day of last month'));
+
+		/* ===============================
+		* AMBIL PENJAMIN ADA OS
+		* =============================== */
+		$sql = "
+			SELECT 
+				f.coid,
+				g.ifirm_name,
+				g.addr_email
+			FROM gl_ap_ar f
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			LEFT JOIN gl_transdetail td ON td.reff_id = e.gajid
+			LEFT JOIN gl_trans t ON t.gltid = td.gltid AND t.gttid = 21
+			WHERE 
+				t.gltid IS NULL
+				AND f.mydate BETWEEN '$periodStart' AND '$periodEnd'
+				AND g.addr_email IS NOT NULL
+				AND g.addr_email <> ''
+			GROUP BY f.coid, g.ifirm_name, g.addr_email
+		";
+
+		$rs = $base->dbQuery($sql);
+
+		while(!$rs->EOF) {
+
+			$this->sendARStatementPerGuarantor(
+				$base,
+				$rs->fields,
+				$periodStart,
+				$periodEnd
+			);
+
+			$rs->MoveNext();
+		}
+	}
+
+	function sendARStatementPerGuarantor($base, $firm, $periodStart, $periodEnd)
+	{
+		$coid       = $firm['coid'];
+		$firmName   = $firm['ifirm_name'];
+		$emailTo    = $firm['addr_email'];
+
+		/* ===============================
+		* CEK SUDAH PERNAH KIRIM?
+		* =============================== */
+		$cek = $base->dbGetOne("
+			SELECT COUNT(*) 
+			FROM ar_estatement_log
+			WHERE coid = $coid
+			AND period_start = '$periodStart'
+		");
+
+		if ($cek > 0) return;
+
+		/* ===============================
+		* GENERATE PDF (GROUP)
+		* =============================== */
+		$pdf = $this->generateARStatementPDF(
+			$base,
+			$coid
+		);
+
+		/* ===============================
+		* SUBJECT
+		* =============================== */
+		$periodText = date('F Y', strtotime($periodStart));
+
+		$subject = "
+		Receivable e-Statement Periode 
+		$periodText atas $firmName
+		";
+
+		/* ===============================
+		* BODY EMAIL
+		* =============================== */
+		$hospitalName = $base->dbGetOne("
+			SELECT data FROM configs 
+			WHERE confname='company_name'
+		");
+
+		$todayText = date('d/m/Y', strtotime($periodEnd));
+
+		$body = "
+		Kepada Yth. Bapak/Ibu PIC $firmName,<br><br>
+
+		Terima kasih atas kerjasama yang terjalin baik dengan 
+		<b>$hospitalName</b>.<br><br>
+
+		Berikut ini kami kirimkan Receivable e-Statement periode 
+		<b>$periodText</b> atas invoice yang kami tagihkan tetapi 
+		belum kami terima pembayarannya sampai dengan 
+		<b>$todayText</b>.<br><br>
+
+		Apabila ada ketidaksesuaian antara Receivable e-Statement 
+		dengan pencatatan Bapak/Ibu mohon dapat disanggah melalui 
+		contact PIC kami :<br>
+		Keuangan : (Nama, email & no hp)<br>
+		Marketing : (Nama, email & no hp)<br><br>
+
+		Apabila tidak ada sanggahan maka Receivable e-Statement 
+		ini kami anggap sudah sesuai.<br><br>
+
+		Jika ada perubahan alamat penerima email/PIC dapat 
+		diinformasikan ke kami.<br><br>
+
+		Demikian informasi ini kami sampaikan.<br><br>
+
+		Terima kasih<br>
+		$hospitalName<br>
+		Part of Sentra Medika Hospital Group
+		";
+
+		/* ===============================
+		* SEND
+		* =============================== */
+		$sent = $this->send_simple_mail(
+			$base,
+			$emailTo,
+			$subject,
+			$body,
+			$pdf
+		);
+
+		/* ===============================
+		* LOG
+		* =============================== */
+		/*$base->db->Execute("
+			INSERT INTO ar_estatement_log
+			(coid, period_start, period_end, sent_date, status)
+			VALUES (?, ?, ?, CURRENT_DATE, ?)
+		", [
+			$coid,
+			$periodStart,
+			$periodEnd,
+			$sent ? 'SENT' : 'FAILED'
+		]);*/
+	}
+
+
+
+	function generateARStatementPDF($base, $coid)
+	{
+		if (!$coid) {
 			return null;
 		}
 
@@ -30109,7 +30283,7 @@ if($val['gcid']<>0)
 		$url = $base->kcfg['url']
 		. 'print.php?mod=report_company_bill_noauth'
 		. '&cmd=ar_statement'
-		. '&gaaid=' . intval($gaaid)
+		. '&coid=' . intval($coid)
 		. '&is_pdf=yes';
 
 		/* =========================
@@ -30133,7 +30307,7 @@ if($val['gcid']<>0)
 		$ifirm_name = $base->dbGetOne("SELECT g.ifirm_name FROM gl_ap_ar ar
                         JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
                         JOIN insurance_firm g ON g.ifirm_id = f.coid
-                        WHERE ar.gaaid = $gaaid");
+                        WHERE f.coid = $coid");
 
         $filename = 'Receivable e-Statement_' . $ifirm_name . '.pdf';
 		$saveTo   = $dir . $filename;
@@ -30213,9 +30387,9 @@ if($val['gcid']<>0)
 	{
 		// if($_SESSION['userdata']->pid==1)$base->db->debug=true;
 
-		$gaaid = intval($this->get_var('gaaid'));
-		if ($gaaid <= 0) {
-			die('Invalid GAAID');
+		$coid = intval($this->get_var('coid'));
+		if ($coid <= 0) {
+			die('Invalid COID');
 		}
 
 		/* =========================
@@ -30237,7 +30411,7 @@ if($val['gcid']<>0)
 			FROM gl_ap_ar f
 			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
 			JOIN insurance_firm g ON g.ifirm_id = f.coid
-			WHERE f.gaaid = $gaaid
+			WHERE f.coid = $coid
 			GROUP BY g.ifirm_name, g.addr_mail, f.mydate, f.duedate
 		";
 		$header = $base->dbQuery($sqlHeader);
@@ -30261,7 +30435,7 @@ if($val['gcid']<>0)
 			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
 			JOIN insurance_firm g ON g.ifirm_id = f.coid
 			WHERE
-				f.gaaid = $gaaid
+				f.coid = $coid
 				AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) <> 0
 			ORDER BY f.mydate
 		";
