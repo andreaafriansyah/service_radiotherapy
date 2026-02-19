@@ -242,16 +242,17 @@ class apotek_online extends webservice
 
         $rss = $base->db->Execute($sql);
        	$p = new TeraNavbar($base);
-        $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-        
-        $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
-        
+        $p->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ... 
+        $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']); 
+  
         $l= "";
         $links = $p->getlinks("all","on");
         if(count($links) > 0)
         {
           for ($y = 0; $y < count($links); $y++)
-          {
+	  {
+		  $links[$y] = str_replace("mod=apotek_online","mod=apotek_online&cmd=mapping&tampil=yes",$links[$y]);
+
             $l .= $links[$y] ."&nbsp;&nbsp;";
           }
           $tpl->assign('PREVNEXT',$l);

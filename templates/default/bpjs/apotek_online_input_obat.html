@@ -338,11 +338,6 @@ function simpan_data(){
 		return false;
 	}
 
-	if(catatan_khusus == ''){
-		alert('Catatan Khusus Belum Terisi !');
-		return false;
-	}
-
 	if(kode_brg == ''){
 		alert('Kode Barang Belum Terisi !');
 		return false;
@@ -505,16 +500,7 @@ function hitung_jumlah(){
 function hitung_hari(){
 	var signa1 = $("#s1").val();
 	var signa2 = $("#s2").val();
-	var jml_obat = $("#jml_obat").val();
-	
-	/*if(signa1 > 3 || signa2 > 1){
-		 signa1 = 3
-		 signa2 = 1
-
-		 $("#s1").val(signa1);
-		 $("#s2").val(signa2)		
-		 alert('Jumlah Signa Tidak Boleh Lebih dari 3x1.');
-	}*/	
+	var jml_obat = $("#jml_obat").val();	
 	
 	if( (parseFloat(signa1) * parseFloat(signa2)) > 0 )
 		var hari = parseFloat(jml_obat) / (parseFloat(signa1) * parseFloat(signa2)) ;
