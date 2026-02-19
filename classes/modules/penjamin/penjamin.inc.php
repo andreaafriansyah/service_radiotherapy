@@ -730,7 +730,7 @@ class penjamin extends Modules
 		'addItem' => $addItem,
 		'disb_firm_parent' => $disb_firm_parent,
 		'VMST_TPA'=>$mst_tpa->getmenu2('tpa_id',$tpa_id,true,false,0,'class=textbox'),
-		'VTYPE_TPA'=>$type_tpa_rs->getmenu2('type_tpa',$type_tpa,true,false,0,'class=textbox'),
+		'VTYPE_TPA'=>$type_tpa_rs->getmenu2('type_tpa',$type_tpa,true,false,0,'class=textbox id="type_tpa"'),
 		'VCOB'=>$cob_rs->getmenu2('is_cob',$is_cob,true,false,0,'class=textbox id="is_cob"'),
 		'VTYPECOB'=>$cob_type_rs->getmenu2('type_cob',$type_cob,true,false,0,'class=textbox id="type_cob"'),
 		'VCBSALES_TYPE' => $cb_sales,

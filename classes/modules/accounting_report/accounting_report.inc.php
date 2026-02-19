@@ -18852,5 +18852,405 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
     
   }
 
+  function sub_report_pendapatan_sales ($base) /*{{{*/
+    {
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+        $tpl = $base->_get_tpl('report_pendapatan.html');
+
+        $is_excel = $this->get_var('is_excel');
+        $is_print = $this->get_var('is_print');
+				$is_inpatient = $this->get_var('is_inpatient');
+				$ifirm_id = $this->get_var('ifirm_id');
+				$fgid = $this->get_var('fgid');
+        if ($is_excel == 'yes')
+        {
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename=report_pendapatan_dan_tipe_sales.xls');
+            $tpl = $base->_get_tpl('report_pendapatan_xls.html');
+
+            // CSS. dadan 2006-08-31
+            $filename   = $base->kcfg['basedir']."/images/style.css";
+            $fd         = fopen ($filename, "r");
+            $css        = fread ($fd, filesize ($filename));
+            fclose ($fd);
+            $tpl->assign('STYLE.CSS', $css);
+
+            $tpl->defineDynamicBlock('XLSHIDE');
+            $tpl->assign('XLSHIDE', '');
+
+            $this->no_format_money = true;
+        } elseif ($is_print == 'yes')
+            $tpl = $base->_get_tpl('report_pendapatan_xls.html');
+
+	// add by man
+	$header_print = $this->temp_kop_surat($base);
+	$header_excel = $this->temp_kop_excel($base);
+	$tpl->assign(array(
+  	  'header_print' => ($is_print == 'yes') ?  $header_print : '',
+  	  'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+	));
+
+	// end by man
+        $dp = New DateParse;
+        $tpl->defineDynamicBlock('row');
+        $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+        $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+
+				$add_sql = "";
+				if($is_inpatient){
+          $add_sql .= " AND b.is_inpatient = '".$is_inpatient."' ";
+        }
+
+				if($ifirm_id){
+					if($ifirm_id == -1){
+						$add_sql .= " AND b.ifirm_id IS NULL";
+					}else{
+						$add_sql .= " AND b.ifirm_id = $ifirm_id";
+					}
+				}
+				if($fgid){
+					if($is_excel == 'yes' || $is_print == 'yes'){
+						$fgid_jadi = $fgid;
+					}else{
+						$fgid_jadi = "0";
+						foreach($fgid as $key => $value){
+							$fgid_jadi .= ",".$value;				
+						}
+					}
+					$add_sql .= " AND i.fgid IN (".$fgid_jadi.")";
+				}
+
+       	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
+                ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
+                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
+                ,xx.sales_type, xx.sales_type_tambahan, xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
+				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales
+				  FROM (
+                  SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2285, 3331) THEN COALESCE(bb.amount,0) END)as credit_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as credit_cimb
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as credit_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as debet_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2285,3331) THEN COALESCE(bb.amount,0) END)as debet_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as debet_mandiri
+									,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '3' THEN COALESCE(bb.amount,0) END)as multipayment
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id  THEN aa.total_discount END)as piutang
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) END)as piutang_tambahan
+									,SUM(CASE WHEN bb.pay_type = 10 THEN COALESCE(bb.amount,0) END)as piutang_karyawan
+									,SUM(aa.total_discount) as tot_dis
+                  ,SUM(CASE WHEN bb.pay_type = 5 THEN COALESCE(bb.amount,0) END)as dp
+                  ,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
+                  ,SUM(CASE WHEN bb.pay_type = 7 THEN COALESCE(bb.amount,0) END)as transfer
+                    FROM(
+                    SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) as tgl_keluar
+                    ,SUM(CASE WHEN a.bphid IN (1,24) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as adm
+                    ,SUM(CASE WHEN a.bphid = 2 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as alat
+                    ,SUM(CASE WHEN a.bphid = 3 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as tdk
+                    ,SUM(CASE WHEN a.bphid = 4 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as lab
+                    ,SUM(CASE WHEN a.bphid = 5 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rad
+                    ,SUM(CASE WHEN a.bphid = 7 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as kamar
+                    ,SUM(CASE WHEN a.bphid IN(6,8) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as visit
+                    ,SUM(CASE WHEN a.bphid IN(9,10,11,12) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as operasi
+                    ,SUM(CASE WHEN a.bphid IN(13,14) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as persalinan
+                    ,SUM(CASE WHEN a.bphid IN(16,40) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as obat
+                    ,SUM(CASE WHEN a.bphid = 26 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as facility
+                    ,SUM(CASE WHEN a.bphid IN(27,32) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as mcu
+                    ,SUM(CASE WHEN a.bphid = 31 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as paket
+                    ,SUM(CASE WHEN a.bphid = 33 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as darah
+					,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0)
+					WHEN a.bphid = 3 AND lower(a.description) LIKE '%ambulance%' THEN COALESCE(a.amount, 0) + COALESCE(a.potongan, 0) + COALESCE(a.discount, 0)  ELSE 0 END) as ambulance
+                    ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as hemo
+                    ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rehab
+                    ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') AND a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,24,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as biaya_lain
+										,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) END) as subtotal
+                    ,SUM(COALESCE(a.discount,0)) as disc
+                    ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rounding
+                    ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
+                    ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
+										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
+										, st.sales_name as sales_type, stt.sales_name as sales_type_tambahan
+										, ft.type_name, tpa.tpa_name, ftpa.ifirm_name as firm_tpa, b.firm_txt as perusahaan
+										, b.referrer_dr AS tipe_rujuk, b.referrer_name AS nama_rujuk, rd.deptname AS asal_rujuk
+										, (CASE WHEN d.type_cob = 1 THEN 'COB Full Cover' WHEN d.type_cob = 2 THEN 'COB Partial Cover' ELSE '' END) AS type_cob
+                    , (CASE WHEN ft.type_name IS NULL AND b.ifirm_id IS NULL THEN 'Pribadi' 
+											WHEN ft.type_name = 'Asuransi'AND ftpa.ifirm_name IS NOT NULL AND b.firm_txt IS NULL OR b.firm_txt = '' THEN 'Private Insurance' 
+											WHEN ft.type_name = 'Asuransi' AND ftpa.ifirm_name IS NOT NULL AND b.firm_txt IS NOT NULL THEN 'Coorporate Insurance' 
+											WHEN ft.type_name = 'Perusahaan' AND b.firm_txt IS NOT NULL THEN 'Coorporate/Goverment' 
+											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000 THEN 'BPJS Kesehatan' 
+											ELSE '-' END) as tipe_sales
+                    FROM bill_patient_row a
+                    JOIN regpatient b ON (a.regpid = b.regpid)
+                    JOIN person c ON (b.pid = c.pid)
+                    LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
+                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
+                    LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
+					LEFT JOIN person g ON (b.doctor_id = g.pid)
+					LEFT JOIN department h ON (b.current_dept_nr = h.did)
+					LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
+					LEFT JOIN firm_group j ON (f.fgid = j.fgid)
+					LEFT JOIN sales_type st ON d.stid = st.stid
+					LEFT JOIN sales_type stt ON f.stid = stt.stid
+					LEFT JOIN firm_type ft ON (d.ftid = ft.ftid)
+					LEFT JOIN mst_tpa tpa ON (d.tpa_id = tpa.mtid)
+					LEFT JOIN insurance_firm ftpa ON (b.firm_tpa = ftpa.ifirm_id)
+					LEFT JOIN referrer_dept rd ON b.rdid = rd.rdid
+                    WHERE 1=1--b.is_inpatient IS TRUE
+                    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
+                    AND is_discharged IS TRUE
+                    $add_sql
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), st.sales_name, stt.sales_name,ft.type_name, tpa.tpa_name, ftpa.ifirm_name, b.firm_txt, b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob
+                  )x
+                  JOIN bill_patient aa ON (x.bpid = aa.bpid)
+                  LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
+                  GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
+                  ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
+                  ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
+                  x.subtotal,x.disc,x.rounding,x.total,x.sales_type, x.sales_type_tambahan,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
+                  )xx
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar, xx.sales_type, xx.sales_type_tambahan,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
+ 
+  //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
+
+        $rs = $base->dbQuery($sql);
+
+        if ($rs->EOF)
+            $tpl->assign('row', '<tr><td colspan="15" align="center">Data Tidak Ditemukan</td></tr>');
+
+        $no = 1;
+
+        $tot_adm = 0;
+		$tot_alat = 0;
+		$tot_tdk = 0;
+		$tot_lab = 0;
+		$tot_rad = 0;
+		$tot_kamar = 0;
+		$tot_visit = 0;
+		$tot_operasi = 0;
+		$tot_persalinan = 0;
+		$tot_obat = 0;
+		$tot_facility = 0;
+		$tot_mcu = 0;
+		$tot_paket = 0;
+		$tot_darah = 0;
+		$tot_ambulance = 0;
+		$tot_hemo = 0;
+		$tot_rehab = 0;
+		$tot_biaya_lain = 0;
+		$tot_subtotal = 0;
+		$tot_disc = 0;
+		$tot_rounding = 0;
+		$tot_total = 0;
+		$tot_piutang = 0;
+		$tot_piutang_tambahan = 0;
+		$tot_piutang_karyawan = 0;
+		$tot_diskon = 0;
+		$tot_transfer = 0;
+		$tot_cash = 0;
+		$tot_dp = 0;
+		$tot_credit_bca = 0;
+		$tot_credit_bri = 0;
+		$tot_credit_cimb = 0;
+		$tot_credit_mandiri = 0;
+		$tot_debet_bca = 0;
+		$tot_debet_bri = 0;
+		$tot_debet_cimb = 0;
+		$tot_debet_mandiri = 0;
+		$tot_multipayment = 0;
+        while (!$rs->EOF) {
+
+					$tgl_keluar =  $rs->fields['tgl_keluar'];
+
+					if($tgl_keluar){
+						$tgl_keluar = $dp->dbtstamp2stringina($rs->fields['tgl_keluar']);
+					}else{
+						$tgl_keluar = '';
+					}
+
+            $tpl->assignDynamic('row', array(
+                'VNO'                   => $no++,
+                'VNO_RM'                => $this->get_medical_record_id($rs->fields['pid']),
+                'VNAMA_PASIEN'          => $rs->fields['name_real'],
+                'VNO_REG'               => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
+								'VPENJAMIN'             => $rs->fields['penjamin'],
+                'VPENJAMIN_TAMBAHAN'    => $rs->fields['penjamin_tambahan'],
+								'VGRUP'                 => $rs->fields['grup'],
+                'VGRUP_TAMBAHAN'        => $rs->fields['grup_tambahan'],
+                'VNO_SEP'               => $rs->fields['no_sep'],
+								'VDOKTER'               => $rs->fields['nama_dokter'],
+								'VDEPT'                 => $rs->fields['dept'],
+								'VTOT_VISIT'            => $rs->fields['tot_visit'],
+								'VTGL_MASUK'						=>  $dp->dbtstamp2stringina($rs->fields['tgl_masuk']),
+								'VTGL_KELUAR'            =>  $tgl_keluar,
+                'adm'               	=> $this->format_money($base, $rs->fields['adm']),
+                'alat'               	=> $this->format_money($base, $rs->fields['alat']),
+                'tdk'               	=> $this->format_money($base, $rs->fields['tdk']),
+                'lab'               	=> $this->format_money($base, $rs->fields['lab']),
+                'rad'               	=> $this->format_money($base, $rs->fields['rad']),
+                'kamar'               	=> $this->format_money($base, $rs->fields['kamar']),
+                'visit'               	=> $this->format_money($base, $rs->fields['visit']),
+                'operasi'               => $this->format_money($base, $rs->fields['operasi']),
+                'persalinan'          	=> $this->format_money($base, $rs->fields['persalinan']),
+                'obat'               	=> $this->format_money($base, $rs->fields['obat']),
+                'facility'             	=> $this->format_money($base, $rs->fields['facility']),
+                'mcu'               	=> $this->format_money($base, $rs->fields['mcu']),
+                'paket'               	=> $this->format_money($base, $rs->fields['paket']),
+                'darah'               	=> $this->format_money($base, $rs->fields['darah']),
+                'ambulance'            	=> $this->format_money($base, $rs->fields['ambulance']),
+                'hemo'               	=> $this->format_money($base, $rs->fields['hemo']),
+                'rehab'               	=> $this->format_money($base, $rs->fields['rehab']),
+                'biaya_lain'   		 	=> $this->format_money($base, $rs->fields['biaya_lain']),
+                'subtotal'             	=> $this->format_money($base, $rs->fields['subtotal']),
+                'disc'              	=> $this->format_money($base, $rs->fields['disc']),
+                'rounding'             	=> $this->format_money($base, $rs->fields['rounding']),
+                'total'               	=> $this->format_money($base, $rs->fields['total']),
+                'piutang'             	=> $this->format_money($base, $rs->fields['piutang']),
+								'piutang_tambahan'      => $this->format_money($base, $rs->fields['piutang_tambahan']),
+								'piutang_karyawan'      => $this->format_money($base, $rs->fields['piutang_karyawan']),
+                'diskon'               	=> $this->format_money($base, $rs->fields['diskon']),
+                'transfer'             	=> $this->format_money($base, $rs->fields['transfer']),
+                'cash'               	=> $this->format_money($base, $rs->fields['cash']),
+                'dp'       	        	=> $this->format_money($base, $rs->fields['dp']),
+                'credit_bca'            => $this->format_money($base, $rs->fields['credit_bca']),
+                'credit_bri'            => $this->format_money($base, $rs->fields['credit_bri']),
+                'credit_cimb'           => $this->format_money($base, $rs->fields['credit_cimb']),
+                'credit_mandiri'        => $this->format_money($base, $rs->fields['credit_mandiri']),
+                'debet_bca'        	  	=> $this->format_money($base, $rs->fields['debet_bca']),
+                'debet_bri'            	=> $this->format_money($base, $rs->fields['debet_bri']),
+                'debet_cimb'            => $this->format_money($base, $rs->fields['debet_cimb']),
+                'debet_mandiri'         => $this->format_money($base, $rs->fields['debet_mandiri']),
+				'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
+				'VSALES_TYPE'                 => $rs->fields['sales_type'],
+                'VSALES_TYPE_TAMBAHAN'        => $rs->fields['sales_type_tambahan'],
+				'VPASIEN_TYPE'			=> $rs->fields['type_name'],
+				'VTPA_NAME'			=> $rs->fields['tpa_name'],
+				'VFIRM_TPA'			=> $rs->fields['firm_tpa'],
+				'VPERUSAHAAN'			=> $rs->fields['perusahaan'],
+				'VTIPE_RUJUK'			=> $rs->fields['tipe_rujuk'],
+				'VNAMA_RUJUK'			=> $rs->fields['nama_rujuk'],
+				'VASAL_RUJUK'			=> $rs->fields['asal_rujuk'],
+				'VTYPE_COB'				=> $rs->fields['type_cob'],
+        'VTIPE_SALES' => $rs->fields['tipe_sales'],  
+            ));
+
+            $tot_adm += $rs->fields['adm'];
+			$tot_alat += $rs->fields['alat'];
+			$tot_tdk += $rs->fields['tdk'];
+			$tot_lab += $rs->fields['lab'];
+			$tot_rad += $rs->fields['rad'];
+			$tot_kamar += $rs->fields['kamar'];
+			$tot_visit += $rs->fields['visit'];
+			$tot_operasi += $rs->fields['operasi'];
+			$tot_persalinan += $rs->fields['persalinan'];
+			$tot_obat += $rs->fields['obat'];
+			$tot_facility += $rs->fields['facility'];
+			$tot_mcu += $rs->fields['mcu'];
+			$tot_paket += $rs->fields['paket'];
+			$tot_darah += $rs->fields['darah'];
+			$tot_ambulance += $rs->fields['ambulance'];
+			$tot_hemo += $rs->fields['hemo'];
+			$tot_rehab += $rs->fields['rehab'];
+			$tot_biaya_lain += $rs->fields['biaya_lain'];
+			$tot_subtotal += $rs->fields['subtotal'];
+			$tot_disc += $rs->fields['disc'];
+			$tot_rounding += $rs->fields['rounding'];
+			$tot_total += $rs->fields['total'];
+			$tot_piutang += $rs->fields['piutang'];
+			$tot_piutang_tambahan += $rs->fields['piutang_tambahan'];
+			$tot_piutang_karyawan += $rs->fields['piutang_karyawan'];
+			$tot_diskon += $rs->fields['diskon'];
+			$tot_transfer += $rs->fields['transfer'];
+			$tot_cash += $rs->fields['cash'];
+			$tot_dp += $rs->fields['dp'];
+			$tot_credit_bca += $rs->fields['credit_bca'];
+			$tot_credit_bri += $rs->fields['credit_bri'];
+			$tot_credit_cimb += $rs->fields['credit_cimb'];
+			$tot_credit_mandiri += $rs->fields['credit_mandiri'];
+			$tot_debet_bca += $rs->fields['debet_bca'];
+			$tot_debet_bri += $rs->fields['debet_bri'];
+			$tot_debet_cimb += $rs->fields['debet_cimb'];
+			$tot_debet_mandiri += $rs->fields['debet_mandiri'];
+			$tot_multipayment += $rs->fields['multipayment'];
+
+            $tpl->parseConcatDynamic('row');
+            $rs->MoveNext();
+        }
+
+
+        $this->_infors($base, $tpl);
+
+				$sql_tipe = "SELECT 'Rawat Jalan' as name, 'f' as id UNION ALL SELECT 'Rawat Inap' as name, 't' as id ORDER BY name ASC";
+        $rs_tipe = $base->dbQuery($sql_tipe);
+        $cb_tipe = $rs_tipe->getMenu2('is_inpatient',$is_inpatient,false,false,0,"class='textboxt' id='is_inpatient'");
+
+				$sqlf = "SELECT 'UMUM' AS ifirm_name, -1 AS ifirm_id UNION
+                    SELECT ifirm_name, ifirm_id FROM insurance_firm
+                    ORDER BY ifirm_name";
+        $rsf = $base->dbquery($sqlf);
+        $cb_firm = $rsf->getMenu2('ifirm_id',$ifirm_id,true,false,0,"class='textboxt' id='ifirm_id'");
+
+				$sqlg = " SELECT fgname, fgid FROM firm_group
+                    ORDER BY fgname";
+        $rsg = $base->dbquery($sqlg);
+        $cb_grup = $rsg->getMenu2('fgid',$fgid,true,true,0,"class='textboxt' id='fgid'");
+
+        $tpl->assign(array(
+            'TITLE'                 => ('Laporan Pendapatan dan Tipe Sales'),
+						'CB_TIPE'               => $cb_tipe,
+						'CB_FIRM'								=> $cb_firm,
+						'CB_GRUP'								=> $cb_grup,
+            'VTGL1'                 => $tgl1,
+            'VTGL2'                 => $tgl2,
+						'VFGID_JADI'						=> $fgid_jadi,
+            'tot_adm'              	=> $this->format_money($base, $tot_adm),
+            'tot_alat'              => $this->format_money($base, $tot_alat),
+            'tot_tdk'              	=> $this->format_money($base, $tot_tdk),
+            'tot_lab'              	=> $this->format_money($base, $tot_lab),
+            'tot_rad'              	=> $this->format_money($base, $tot_rad),
+            'tot_kamar'             => $this->format_money($base, $tot_kamar),
+            'tot_visit'             => $this->format_money($base, $tot_visit),
+            'tot_operasi'           => $this->format_money($base, $tot_operasi),
+            'tot_persalinan'   		=> $this->format_money($base, $tot_persalinan),
+            'tot_obat'              => $this->format_money($base, $tot_obat),
+            'tot_facility'          => $this->format_money($base, $tot_facility),
+            'tot_mcu'               => $this->format_money($base, $tot_mcu),
+            'tot_paket'             => $this->format_money($base, $tot_paket),
+            'tot_darah'             => $this->format_money($base, $tot_darah),
+            'tot_ambulance'    		=> $this->format_money($base, $tot_ambulance),
+            'tot_hemo'              => $this->format_money($base, $tot_hemo),
+            'tot_rehab'             => $this->format_money($base, $tot_rehab),
+            'tot_biaya_lain'        => $this->format_money($base, $tot_biaya_lain),
+            'tot_subtotal'          => $this->format_money($base, $tot_subtotal),
+            'tot_disc'              => $this->format_money($base, $tot_disc),
+            'tot_rounding'          => $this->format_money($base, $tot_rounding),
+            'tot_total'             => $this->format_money($base, $tot_total),
+            'tot_piutang'           => $this->format_money($base, $tot_piutang),
+						'tot_piutang_tambahan'  => $this->format_money($base, $tot_piutang_tambahan),
+						'tot_piutang_karyawan'  => $this->format_money($base, $tot_piutang_karyawan),
+            'tot_diskon'            => $this->format_money($base, $tot_diskon),
+            'tot_transfer'          => $this->format_money($base, $tot_transfer),
+            'tot_cash'              => $this->format_money($base, $tot_cash),
+            'tot_dp'                => $this->format_money($base, $tot_dp),
+            'tot_credit_bca'        => $this->format_money($base, $tot_credit_bca),
+            'tot_credit_bri'        => $this->format_money($base, $tot_credit_bri),
+            'tot_credit_cimb'       => $this->format_money($base, $tot_credit_cimb),
+            'tot_credit_mandiri'    => $this->format_money($base, $tot_credit_mandiri),
+            'tot_debet_bca'         => $this->format_money($base, $tot_debet_bca),
+            'tot_debet_bri'         => $this->format_money($base, $tot_debet_bri),
+            'tot_debet_cimb'        => $this->format_money($base, $tot_debet_cimb),
+            'tot_debet_mandiri'     => $this->format_money($base, $tot_debet_mandiri),
+						'tot_multipayment'      => $this->format_money($base, $tot_multipayment),
+            'SID'                   => MYSID,
+						'VTGL1'                 => $tgl1,
+            'VTG1'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
+            'VTGL2'                 => $tgl2,
+            'VTG2'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+        ));
+
+        $this->tpl = $tpl;
+    } /*}}}*/
+
 }
 ?>

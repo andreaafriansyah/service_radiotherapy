@@ -140,12 +140,14 @@ $( document ).ready(function ()
   // init COB
   toggleAsuransiField();    
   toggleTypeCob();
+  toggleTypeTPA();
 
   // change event
   $('#ftid').on('change', toggleAsuransiField);
   $('#is_cob').on('change', function () {
     toggleTypeCob();
   });
+  $('#type_tpa').on('change', toggleTypeTPA);
 
 });
 
@@ -195,6 +197,21 @@ function toggleTypeCob() {
         $('#type_cob').val('');
     }
 }
+
+function toggleTypeTPA() {
+
+    let tpaVal  = $('#type_tpa').val();
+    let ftidVal = $('#ftid').val();
+
+    if (ftidVal == '1' && tpaVal == '3') {
+        $('.only-tpa').hide();
+    } else if (ftidVal == '1' && (tpaVal == '1' || tpaVal == '2')) {
+        $('.only-tpa').show();
+    } else {
+        $('.only-tpa').hide();
+    }
+}
+
 
 
 function disabled_parent_firm(status) {
@@ -458,7 +475,7 @@ function removeCorporate(el)
                     </div>
                 </fieldset>
                 
-                <fieldset class="thd field-asuransi">
+                <fieldset class="thd field-asuransi only-tpa">
                     <div>
                         <label class="required">Corporate Insurance *</label>
 
@@ -486,14 +503,14 @@ function removeCorporate(el)
                     </div>
                 </fieldset>
 
-                <fieldset class="sxt field-asuransi">
+                <fieldset class="sxt field-asuransi only-tpa">
                     <div>
                         <label class="required">{{Asuransi}} *</label>
                         {VCBINSURANCE_TPA}
                     </div>
                 </fieldset>
 
-                <fieldset class="thd field-asuransi">
+                <fieldset class="thd field-asuransi only-tpa">
                     <div>
                         <label class="required">{{TPA Insurance}} *</label>
                         {VMST_TPA}

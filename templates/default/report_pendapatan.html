@@ -51,7 +51,7 @@
 
 <div class="general-container">
 
-    <form name="frm" id="frm" method="POST" action="?mod=report_pop&cmd=report_pendapatan&{SID}" class="forms">
+    <form name="frm" id="frm" method="POST" action="?mod=accounting_report&cmd=report_pendapatan_sales&{SID}" class="forms">
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">
             <fieldset class="fth">
@@ -106,7 +106,6 @@
 				<th>Tipe Jaminan</th>
                 <th>Tipe Jaminan Tambahan</th>
                 <th>Tipe Sales</th>
-                <th>Tipe Sales Jaminan Tambahan</th>
                 <th>Tipe Rujukan</th>
                 <th>Asal Rujukan</th>
                 <th>Nama Perujuk</th>
@@ -142,8 +141,7 @@
                 <td>{VPERUSAHAAN}</td>
 				<td>{VGRUP}</td>
                 <td>{VGRUP_TAMBAHAN}</td>
-                <td>{VSALES_TYPE}</td>
-                <td>{VSALES_TYPE_TAMBAHAN}</td>
+                <td>{VTIPE_SALES}</td>
                 <td>{VTIPE_RUJUK}</td>
                 <td>{VASAL_RUJUK}</td>
                 <td>{VNAMA_RUJUK}</td>
@@ -167,7 +165,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="label" colspan="24" align="right"><b>Total</b></td>
+                <td class="label" colspan="23" align="right"><b>Total</b></td>
                 <td class="label"><b>{tot_subtotal}</b></td>
                 <td class="label"><b>{tot_disc}</b></td>
                 <td class="label"><b>{tot_rounding}</b></td>
