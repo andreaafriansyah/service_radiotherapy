@@ -2274,7 +2274,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$mrgn_ip2     = $this->get_var('mrgn_ip2',0);
 		$avg_hrg      = $this->get_var('avg_hrg',0);
 		$stok_min     = $this->get_var('stok_min',0);
-		$unit_cost     = $this->get_var('unit_cost',0);
+		
 		$reorder_level= $this->get_var('reorder_level',0);
 		$ket          = $this->get_var('ket');
 		$komp         = $this->get_var('komp');
@@ -2366,8 +2366,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		");
 				$tpl->assign('STOCK_LEFT', number_format((float)$sisa_stok_all->fields['volume_sisa'], 2, '.', ''));
 				
-				$sqlEdit="SELECT a.*,rtrim(a.kode_satuan) as kode_satuan, b.margin_persen , (CASE WHEN a.unit_cost = 0 THEN get_avg_value_new(a.kode_brg, rtrim(a.kode_satuan)) ELSE a.unit_cost END) as unit_cost_new
-                          FROM mst_barang a
+				$sqlEdit="SELECT a.*,rtrim(a.kode_satuan) as kode_satuan, b.margin_persen 
+	       				FROM mst_barang a
                           LEFT JOIN mst_harga_perusahaan b ON(a.kode_brg=b.kode_brg AND b.fgid=1 AND b.hcid=0)
                           WHERE a.kode_brg='".$id."'";
 				# $this->myprint_r($sqlEdit);
@@ -2420,7 +2420,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$kfa_form_code = $data_barang->fields['kfa_form_code'];
 				$kfa_form_display = $data_barang->fields['kfa_form_display'];
 
-				$unit_cost		= $data_barang->fields['unit_cost_new'];
+				
 
 	 $tpl->assign(array(
                         'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
@@ -2700,7 +2700,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 sellingop,sellingip,minfm,discount,is_aktif,is_askes,harga_beli,is_logistik, satuan_dosis, is_pembulatan, generik, is_oot
 			      	 , route, instruksi_tambahan, jenis_penjamin, lama_hari,nama_brg_alias,keterangan_dosis,acid,reguid,tipe_obat,is_obat_luar,is_depleting_stok
 			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs
-               , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display, unit_cost) 
+               , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display) 
 
 			      	 VALUES 
 			      	 ('".$new_kode_barang."','".$mat_group."','".$lokasi."','".$kd_principal."','".$default."','".$gol."','".$kate_brg."',
@@ -2711,7 +2711,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 0,".$ppn_rj.",".$ppn_ri.",".$mrgn_op.",".$mrgn_ip.",
 			      	 ".$mrgn_op2.",".$mrgn_ip2.",0,0,'".$aktif."','".$askes."',".$hrg_bli.",'".$is_log."','".$satuan_dosis."','".$is_pembulatan."', '".$paten_generik."', '".$is_oot."' 
 			      	 ,'$route_kfa', '$instruksi_tambahan', '$jenis_penjamin', '$lama_hari', '".$nama_brg_alias."','".$keterangan_dosis."',".$atc_class_id.",".$regulatory_id.",".$tipe_obat.",'".$is_obat_luar."','".$is_depleting_stok."', '".$ijin_edar."', '".$is_high_alert."', '".$kode_produk."',".$skid." , '".$jenis_penjamin_umum."' , '".$jenis_penjamin_bpjs."'
-               , '".$kode_brg_lama."', '".$id_konsol."','".$kategori_iso."','".$kontraindikasi."','".$interaksi_obat."','".$subkategori_iso."','".json_encode($arr_komposisi_d)."','".$arr_code_form_kfa[0]."','".$arr_code_form_kfa[1]."', '".$unit_cost."')";
+               , '".$kode_brg_lama."', '".$id_konsol."','".$kategori_iso."','".$kontraindikasi."','".$interaksi_obat."','".$subkategori_iso."','".json_encode($arr_komposisi_d)."','".$arr_code_form_kfa[0]."','".$arr_code_form_kfa[1]."')";
 				$ok=$base->dbQuery($sql);
 				//print_r($ok);
 				//die();
@@ -3181,7 +3181,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 hargaratarata,jenis_barang, kode_gk,persenip,persenop,marginop,marginip,
 			      	 sellingop,sellingip,harga_beli,moving, mbid,discount,kode_supp, is_aktif,kode_lokasi, is_askes,modify_id_kodesatuan, modify_time_kodesatuan,is_logistik
 			      	 , 'OLD',nextval('mst_barang_history_mbhid_seq'),".$_SESSION['userdata']->pid.",'now()', satuan_dosis, dosis, is_pembulatan, is_oot
-			      	 , route, instruksi_tambahan, jenis_penjamin,is_obat_luar, ijin_edar, is_high_alert, kode_produk,skid, p_umum, p_bpjs, is_depleting_stok, id_konsol, kode_brg_lama, unit_cost FROM mst_barang WHERE kode_brg='$id'";
+			      	 , route, instruksi_tambahan, jenis_penjamin,is_obat_luar, ijin_edar, is_high_alert, kode_produk,skid, p_umum, p_bpjs, is_depleting_stok, id_konsol, kode_brg_lama FROM mst_barang WHERE kode_brg='$id'";
 					 $ok=$base->dbQuery($sqlin);
 			 }
 			
@@ -3282,8 +3282,6 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 					 kfa_pov='".$kode_pov."',
 					 kfa_poa='".$kode_poa."',
 					 kfa_poak='".$kode_poak."'
-					 -- E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
-					 unit_cost = '".$unit_cost."'
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
 
@@ -3819,7 +3817,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'Tanggal dan Jam'		=> $base->getLang('Tanggal dan Jam'),
             'Jenis'                 => $base->getLang('Jenis'),
 			'VHRG_DSR2'		        => '0',//$hrg_bli? ((100*($hrg_dsr2-$hrg_bli))/$hrg_bli) : "0", 
-			'VUNIT_COST'			=> $unit_cost,
+			
 			'VKD_BRG'		        => $kd_brg, 
 			'VNM_BRG'		        => $nm_brg, 
 			'VNM_BRG_ALIAS'		    => $nama_brg_alias, 

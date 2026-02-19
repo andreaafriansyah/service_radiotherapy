@@ -4932,6 +4932,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 						$subHeader[] = 'OTHER';
 						$subHeader[] = 'TOTAL';
 						$subHeader[] = 'KSO';
+						$subHeader[] = 'UNIT COST';
 
 						// ===== HEADER ATAS (SUITE:2 tepat di atas DR) =====
 						//$hdr[] = $class_name;
@@ -4983,7 +4984,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 
 						// detail harga per class
 						$sql = "SELECT tarif_tdk,cost_dr,cost_dr_hemo2,cost_dr_hemo3,
-									cost_jp,sales_bahp,cost_other,sales_rs,b.kso
+									cost_jp,sales_bahp,cost_other,sales_rs,b.kso, b.unit_cost
 								FROM hotel_class a
 								LEFT JOIN poly_tdk_tarif b
 								ON (a.hcid=b.hcid
@@ -5015,6 +5016,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 							$arr[] = floatval($rs2->fields['cost_other']);
 							$arr[] = floatval($rs2->fields['tarif_tdk']);
 							$arr[] = floatval($rs2->fields['kso']);
+							$arr[] = floatval($rs2->fields['unit_cost']);
 
 							$rs2->moveNext();
 						}
@@ -5310,7 +5312,7 @@ if($csv[0][0]){
                                                                                 cost_other              = ".$cost_other.",
                                                                                 sales_rs                = ".$sales_rs.",
                                                                                 kso                             = ".$kso.",
-                                                                                unit_cost               = ".$unit_cost.",
+                                                                                unit_cost               = ".$unit_cost."
                                                                         WHERE fgid=$fgid AND ttid=$ttid AND ptiid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id;
                                                 }elseif($cek_pttid>1){
                                                         $loggingerror[] = "Data sub > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2]." : ".$csv[0][3].
