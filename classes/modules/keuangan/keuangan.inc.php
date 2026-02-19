@@ -272,6 +272,8 @@ class Keuangan extends Modules
 					$base->getLang('Laporan Pendapatan (Accounting)')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
 					$base->getLang('Laporan Pendapatan (gross margin)')  => "?mod=accounting_report&cmd=report_pendapatan_gross&".MYSID,
 					$base->getLang('Laporan Pendapatan New')  => "?mod=report_pop&cmd=report_pendapatan&".MYSID,
+					$base->getLang('Laporan Pendapatan')  => "?mod=accounting_report&cmd=report_pendapatan_new&".MYSID,
+					/*$base->getLang('Laporan Pendapatan (gross margin)')  => "?mod=accounting_report&cmd=report_pendapatan_gross&".MYSID, */
 				)),
 				 $base->getLang('Laporan KSO [ teraMedik ]')=> array('setup.png',array(
           $base->getLang('Laporan KSO Rekap')             => '?mod=report_top_keuangan&cmd=show_all_rekap_kso&' . MYSID,
