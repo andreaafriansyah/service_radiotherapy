@@ -241,24 +241,28 @@ class apotek_online extends webservice
                 ORDER BY b.nama_brg";
 
         $rss = $base->db->Execute($sql);
-        $count_row = $rss->RecordCount();
-
-        $p = new TeraNavbar($base);
-        $p->show_page_num = false;
-        $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
-        $l = "";
+       	$p = new TeraNavbar($base);
+        $p->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ... 
+        $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']); 
+  
+        $l= "";
         $links = $p->getlinks("all","on");
-
-        if($count_row > $base->kcfg['maxnum'])
+        if(count($links) > 0)
         {
-                for ($y = 0; $y < count($links); $y++)
-                {
-                        $l .= $links[$y] ."&nbsp;&nbsp;";
-                }
-                $tpl->assign('PREVNEXT',$l);
-        }else{
-                $tpl->assign('PREVNEXT','');
+          for ($y = 0; $y < count($links); $y++)
+	  {
+		  $links[$y] = str_replace("mod=apotek_online","mod=apotek_online&cmd=mapping&tampil=yes",$links[$y]);
+
+            $l .= $links[$y] ."&nbsp;&nbsp;";
+          }
+          $tpl->assign('PREVNEXT',$l);
         }
+        else
+        {
+          $tpl->assign('PREVNEXT','');
+        }
+ 
+ 
 
         if($rs->EOF){
                 if($tampil == '')
@@ -298,7 +302,7 @@ class apotek_online extends webservice
         $tpl->defineDynamicBlock('row');
         $obat_bpjs = $this->get_var('obat_bpjs','','txt');
         $kode_brg = $this->get_var('kode_brg','','txt');
-        $keyword = $this->get_var('keyword','','txt');
+        $keyword = $this->get_var('keyword','');
         $jenis_obat = $this->get_var('jenis_obat','0','int');
         $edit_data = $this->get_var('edit_data','0','int');
 	$pattern = '/(\d+)\sSK/';
@@ -1456,8 +1460,8 @@ class apotek_online extends webservice
                 $no_resep = $this->get_var('no_resep','','txt');
                 $kd_obat = $this->get_var('kd_obat','','txt');
                 $nm_obat = $this->get_var('nm_obat','','txt');
-                $signa1 = $this->get_var('signa1','','int');
-                $signa2 = $this->get_var('signa2','','int');
+                $signa1 = $this->get_var('signa1','','txt');
+                $signa2 = $this->get_var('signa2','','txt');
                 $jml = $this->get_var('jml','','int');
                 $jho = $this->get_var('jho','','int');
                 $cat = $this->get_var('cat','','txt');
@@ -1981,8 +1985,9 @@ class apotek_online extends webservice
 
                                 if(@floatval($rs->fields['duration']) > 0) $durasi = $rs->fields['duration'];
 				$tgl_mapping = date('d-m-Y H:i:s', strtotime($rs->fields['tgl_mapping']));
+				
 				if($rs->fields['qty'] == 23 && $rs->fields['status_obat'] == 1){
-                                        $rs->fields['qty'] = 30;
+                                         $rs->fields['qty'] = 30;
                                 }
 
                                 if($rs->fields['sudah_kirim'] == 't'){

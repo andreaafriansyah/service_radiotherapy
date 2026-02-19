@@ -1257,7 +1257,7 @@ class lab_tarif_upload extends laboratory
 
         // colom tarif dimulai dari 
         $col_start = 7;
-        $col_wide = 7;
+        $col_wide = 8;
 
         $class_idx = 0;
 
@@ -1324,7 +1324,7 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->setCellValue("G".$myidx, $rs->fields['is_active']);
 
           //cari detail harga yg sdh ada per kalas
-          $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso, b.unit_cost
+          $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso, COALESCE(b.unit_cost, 0)
               FROM hotel_class a
                  LEFT JOIN laboratory_tarif b
                     ON (b.hcid=a.hcid AND b.lpid={$rs->fields['lpid']}
@@ -1337,6 +1337,11 @@ class lab_tarif_upload extends laboratory
           while (!$rs2->EOF)
           {
             $class_col = ($class_idx * $col_wide) + $col_start;
+	    $unit_cost = $rs2->fields['unit_cost'];
+
+		if ($unit_cost === null) {
+		    $unit_cost = 0;
+		}
 
             $sales_rs = $rs2->fields['sales_rs'] - $rs2->fields['cost_jp'] - $rs2->fields['sales_bahp'] - $rs2->fields['cost_other'];
 
@@ -1347,7 +1352,7 @@ class lab_tarif_upload extends laboratory
             $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['cost_other']);
             $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['tarif']);
             $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['kso']);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['unit_cost']);
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $unit_cost);
 
             $class_idx++;
 
