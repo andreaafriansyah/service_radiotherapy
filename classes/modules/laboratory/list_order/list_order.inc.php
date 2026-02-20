@@ -3898,6 +3898,7 @@ class list_order extends laboratory
   function sub_get_update_list_order($base)/*{{{*/
   {
 		// $base->db->debug = true;
+	  ob_clean();
     $sql = "SELECT 	a.locid 
             FROM 	laboratory_order_chem a LEFT JOIN person d ON a.create_id = d.pid,person b,regpatient c -- , bill_patient x
             WHERE 	a.regpid=c.regpid 
@@ -3916,13 +3917,13 @@ class list_order extends laboratory
     
     if(!$rs->EOF)
     {
-      $ret = "-= Ada Order Lab Baru =-";
+      echo "-= Ada Order Lab Baru =-";
     }
     
-		if ($this->S['userdata']->pid == 1) 
+/*		if ($this->S['userdata']->pid == 1) 
       echo "-= Ada Order Lab Baru =-";
 		else 
-			echo $ret;
+			echo "-= Ada Order Lab Baru =-";*/
     exit();
   }/*}}}*/
 

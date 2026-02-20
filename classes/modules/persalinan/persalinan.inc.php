@@ -908,6 +908,7 @@ class persalinan extends Modules
 				'VHCID'			=> $rs->fields['vhcid'],
 				'VNAMAKELAS'	=> $rs->fields['class_name'],
 				'VTARIF'		=> $rs->fields['tarif'],
+				'VUNIT_COST'	=> $rs->fields['unit_cost']
 			));
 
 			$tpl->parseConcatDynamic('row');
@@ -922,11 +923,12 @@ class persalinan extends Modules
 	// -- tambah tarif kamar persalinan -- //
 	function sub_persalinan_kamar_tarif_add ($base) /*{{{*/
 	{
-		$base->db->debug = false; # DEBUG
+		// $base->db->debug = true; # DEBUG
 
 		$obrid = $this->get_var('obrid');
 		$nama = $this->get_var('nama');
 		$tarif = $this->get_var('tarif');
+		$unit_cost = $this->get_var('unit_cost');
 		$periode_id = $this->get_var('periode_id');
 		$fgid = $this->get_var('fgid', 1);
 
@@ -938,6 +940,9 @@ class persalinan extends Modules
 
 		foreach($tarif as $k => $l)
 		{
+
+			$unit_cost_new = (empty($unit_cost[$k])) ? 0 : $unit_cost[$k];	
+			
 			if ($l != '')
 			{
 				$sql = "SELECT * FROM ob_room_tarif WHERE obrid = $obrid AND hcid = $k AND fgid = $fgid AND periode_id = ".$periode_id;
@@ -945,13 +950,13 @@ class persalinan extends Modules
 
 				if ($rs->EOF)
 				{
-					$sql_u = "INSERT INTO ob_room_tarif (obrid, hcid, tarif, fgid, periode_id, periode_start, is_active)
-							VALUES ($obrid, $k, $l, $fgid, $periode_id, '$periode_start', '$is_active')";
+					$sql_u = "INSERT INTO ob_room_tarif (obrid, hcid, tarif, unit_cost, fgid, periode_id, periode_start, is_active)
+							VALUES ($obrid, $k, $l, $unit_cost_new, $fgid, $periode_id, '$periode_start', '$is_active')";
 				}
 				else
 				{
 					$sql_u = "UPDATE ob_room_tarif
-							SET tarif = $l
+							SET tarif = $l, unit_cost = $unit_cost_new
 							WHERE obrid = $obrid
 								AND hcid = $k
 								AND fgid = $fgid

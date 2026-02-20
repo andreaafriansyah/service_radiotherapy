@@ -453,6 +453,16 @@ class tarif_operasi_upload extends operasi
 					$hdr3[] = 'KAMAR';				
 					$hdr3[] = 'KSO';
 				}
+				else if($rs->fields['judul']=="Pemakaian Alat"){
+					$hdr[] = '';
+					$hdr[] = '';
+					$hdr2[] = $rs->fields['judul'].':'.$rs->fields['nomor'];
+					$hdr2[] = '';
+					$hdr3[] = 'DR';
+					$hdr3[] = 'RS';
+					$hdr3[] = 'TOTAL';
+					$hdr3[] = 'UNIT COST';
+				}
 				elseif($rs->fields['judul']=="Dokter Operator")
 				{
 					$hdr[] = '';
@@ -578,10 +588,12 @@ class tarif_operasi_upload extends operasi
 				
 				$arr[] = number_format($rs2->fields['tarif_kamar'],2,".","");
 				$arr[] = number_format($rs2->fields['kso'],2,".","");
+				$arr[] = number_format($rs2->fields['unit_cost_ro'],2,".","");
 				
 				$arr[] = number_format($rs2->fields['cost_dr_alat'],2,".","");
 				$arr[] = number_format($rs2->fields['sales_rs_alat'],2,".","");
 				$arr[] = number_format($rs2->fields['cost_dr_alat'] + $rs2->fields['sales_rs_alat'],2,".","");
+				$arr[] = number_format($rs2->fields['unit_cost_alat'],2,".","");
 				
 				$rs2->moveNext();
         	}
@@ -793,9 +805,11 @@ class tarif_operasi_upload extends operasi
 						
 						$rec['tarif_kamar']		= number_format($csv[0][$n+34],2,'.','');
 						$rec['kso']				= number_format($csv[0][$n+35],2,'.','');
+						$rec['unit_cost_ro']	= number_format($csv[0][$n+36],2,'.','');
 						
 						$rec['cost_dr_alat']	= number_format($csv[0][$n+36],2,'.','');
 						$rec['sales_rs_alat']	= number_format($csv[0][$n+37],2,'.','');
+						$rec['unit_cost_alat']	= number_format($csv[0][$n+38],2,'.','');
 							
 						
 						$cek_ortsid = $base->dbGetOne("SELECT count(ortsid) 

@@ -425,22 +425,12 @@
               {
                  $display_bpjs = '';
               }
-
-
-              
-  
-
-
-
         }
         else
         {
-
-             $ket_plafon_bpjs = 0;
-             $ket_total_tag = 0;
+          $ket_plafon_bpjs = 0;
+          $ket_total_tag = 0;
         }
-
-      
     }
 
     ## e : show plafon bpjs
@@ -466,14 +456,24 @@
     $rsa = $base->db->Execute($sqla, array($pid));
 
     $patient_alergi = "";
-    while (!$rsa->EOF)
-    {
-      if ($mulai) $koma = ', ';
+    if($rsa->EOF){
+      $btn_alergi = 'btn-warning';
+    }else{
+      while (!$rsa->EOF)
+      {
+        if (strpos($rsa->fields['data'], 'Tidak Ada Alergi') !== false){
+          $btn_alergi = 'btn-success';
+        }else{
+          $btn_alergi = 'btn-danger';
+        }
 
-      $patient_alergi .= $koma.$rsa->fields['data'];
-      $mulai = true;
+        if ($mulai) $koma = ', ';
 
-      $rsa->MoveNext();
+        $patient_alergi .= $koma.$rsa->fields['data'];
+        $mulai = true;
+  
+        $rsa->MoveNext();
+      }
     }
 
     $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
@@ -512,6 +512,7 @@
       'vip_position'=> $rs->fields['vip_position'],
       'VNONE_BPJS'=> $display_bpjs,
       // end hendri 13-05-2018
+      'BTN_ALERGI' => $btn_alergi,
       'VALERGI' => $patient_alergi,
       'bc_blacklist_status' => $rs->fields['is_blacklist'] == 't' ? '(BLACKLIST)' : '', // blacklist_status
       'VBLACKLIST_STATUS' => $rs->fields['bsname'],

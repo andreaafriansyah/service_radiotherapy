@@ -881,7 +881,7 @@ class Equipment extends MasterData
                         b.cost_dr, b.cost_other,
                         b.sales_rs, b.cost_jp, b.fgid,
 						b.sales_bahp, b.kso,
-                        b.etid, b.tarif_khusus,
+                        b.etid, b.tarif_khusus, b.unit_cost,
                         b.skb, (b.tarif_khusus - b.skb) as iurbayar  
                 FROM hotel_class a 
 						LEFT JOIN equipment_tarif b  ON (a.hcid=b.hcid AND b.eqid='{$eqid}' AND b.fgid={$fgid}) AND periode_id = ".$periode_id."
@@ -906,6 +906,7 @@ class Equipment extends MasterData
             $costoth  = $rs->fields['cost_other'] ? $this->format_money2($base, $rs->fields['cost_other']) : "0";
             $salesrs  = $mysalesrs ? $this->format_money2($base, $mysalesrs) : "0";
             $kso  		= $rs->fields['kso'] ? $this->format_money2($base, $rs->fields['kso']) : "0";
+			$unit_cost  		= $rs->fields['unit_cost'] ? $this->format_money2($base, $rs->fields['unit_cost']) : "0";
             $etid     = $rs->fields['etid'];
             $hcid     = $rs->fields['hcid'];
             $total    = $this->format_money($base,$rs->fields['tarif_khusus']);
@@ -935,6 +936,7 @@ class Equipment extends MasterData
                 $salesrs  = "<input style=\"{$width}\" type=\"text\" name=\"sales_rs[]\"   value=\"".$salesrs."\"  id=\"sales_rs".$i."\"   onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
                 $total    = "<input style=\"{$width}\" type=\"text\" name=\"total[]\"      value=\"".$total."\"    id=\"total".$i."\"      readonly=\"readonly\" onkeypress=\"return cek_angka(event);\" /> ";
                 $kso    = "<input style=\"{$width}\" type=\"text\" name=\"kso[]\"      value=\"".$kso."\"    id=\"kso".$i."\"   onkeypress=\"return cek_angka(event);\"   /> ";
+				$unit_cost    = "<input style=\"{$width}\" type=\"text\" name=\"unit_cost[]\"      value=\"".$unit_cost."\"    id=\"unit_cost".$i."\"   onkeypress=\"return cek_angka(event);\"   /> ";
                 $skb      = "<input style=\"{$width}\" type=\"text\" name=\"skb[]\"        value=\"".$skb."\"      id=\"skb".$i."\"        onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
                 $iurbayar = "<input style=\"{$width}\" type=\"text\" name=\"iurbayar[]\"   value=\"".$iurbayar."\" id=\"iurbayar".$i."\"   readonly=\"readonly\" /> ";
             }
@@ -948,6 +950,7 @@ class Equipment extends MasterData
 				'VOTHER'  => $costoth,
 				'VTHARGA' => $total,
 				'VKSO' 		=> $kso,
+				'VUNIT_COST' => $unit_cost,
 				'VSKB'	  => $skb,
 				'VIURBAYAR'=> $iurbayar,
 				'from_crm'	=> $from_crm,
@@ -967,6 +970,7 @@ class Equipment extends MasterData
         $cost_other = $this->get_var("cost_other");
         $sales_rs   = $this->get_var("sales_rs");  
         $kso    = $this->get_var("kso");
+		$unit_cost    = $this->get_var("unit_cost");
         $skb        = $this->get_var("skb");
        
         $hcid = $this->get_var("hcid");  
@@ -990,6 +994,7 @@ class Equipment extends MasterData
             $rec["sales_rs"]     = ($sales_rs[$i]) + ($cost_jp[$i]) + ($sales_bahp[$i]) + ($cost_other[$i]);
             $rec["tarif_khusus"] = $rec["cost_dr"] + $rec["sales_rs"];
             $rec["kso"]          = ($kso[$i]);
+			$rec["unit_cost"]          = ($unit_cost[$i]);
             $rec["skb"]          = ($skb[$i]);
             
             if ($etid[$i])
@@ -1322,6 +1327,7 @@ class Equipment extends MasterData
 				$hdr[] = '';
 				$hdr[] = '';
 				$hdr[] = '';
+				$hdr[] = '';
 				
 				$hdr2[] = 'DR';
 				$hdr2[] = 'RS';
@@ -1330,6 +1336,7 @@ class Equipment extends MasterData
 				$hdr2[] = 'OTHER';
 				$hdr2[] = 'TOTAL';
 				$hdr2[] = 'KSO';
+				$hdr2[] = 'Unit Cost';
 				$rs->moveNext();
 			}
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
@@ -1344,7 +1351,7 @@ class Equipment extends MasterData
 				//cari detail harga yg sdh ada per kalas
 				$sql = "SELECT a.hcid,a.class_name,
 							b.cost_dr, b.cost_other,b.sales_bahp, b.sales_rs, b.cost_jp, b.fgid,
-							b.etid, b.tarif_khusus,b.skb,(b.tarif_khusus - b.skb) as iurbayar, b.kso
+							b.etid, b.tarif_khusus,b.skb,(b.tarif_khusus - b.skb) as iurbayar, b.kso, b.unit_cost
 					FROM hotel_class a LEFT 
 							JOIN equipment_tarif b 
 								ON (a.hcid=b.hcid AND b.eqid='".$rs->fields['eqid']."' AND b.fgid=".intval($fgid)." AND b.periode_id = ".$periode_id.")
@@ -1362,6 +1369,7 @@ class Equipment extends MasterData
 					$arr[] = $rs2->fields['cost_other'];
 					$arr[] = $rs2->fields['tarif_khusus'];
 					$arr[] = $rs2->fields['kso'];
+					$arr[] = $rs2->fields['unit_cost'];
 					$rs2->moveNext();
 				}
 				echo $csv->arrayToCsvString($arr,$separator)."\r\n";
@@ -1504,6 +1512,7 @@ class Equipment extends MasterData
 						$cost_other = floatval($csv[0][$n+4]);
 						
 						$kso 		= floatval($csv[0][$n+6]);
+						$unit_cost  = floatval($csv[0][$n+7]);
 						
 						$sales_rs	= $sales_rs + $cost_jp + $sales_bahp + $cost_other;
 						$total		= $cost_dr + $sales_rs;
@@ -1515,10 +1524,10 @@ class Equipment extends MasterData
 						{
 							$sql = "insert into equipment_tarif
 										(modify_id,create_id,tarif_khusus,
-										cost_dr,cost_jp,sales_bahp,cost_other,sales_rs,kso,
+										cost_dr,cost_jp,sales_bahp,cost_other,sales_rs,kso,unit_cost,
 										fgid,eqid,hcid,periode_id, periode_start, is_active)
 									values(".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.", ".$total.",
-										".$cost_dr.",".$cost_jp.",".$sales_bahp.",".$cost_other.",".$sales_rs.",".$kso.",
+										".$cost_dr.",".$cost_jp.",".$sales_bahp.",".$cost_other.",".$sales_rs.",".$kso.",".$unit_cost.",
 										$fgid,".$csv[0][0].",$hcid, ".$periode_id.", '".$periode_start."', '".$is_active."' )";
 							$ok = $base->dbquery($sql);
 							if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sql");
@@ -1534,7 +1543,8 @@ class Equipment extends MasterData
 										sales_bahp		=".$sales_bahp.",
 										cost_other		=".$cost_other.",
 										sales_rs		=".$sales_rs.",
-										kso				=".$kso." 
+										kso				=".$kso." ,
+										unit_cost		=".$unit_cost."
 									WHERE fgid=$fgid AND eqid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id;
 							$ok = $base->dbquery($sql);
 							if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sql");

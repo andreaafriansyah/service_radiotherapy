@@ -1,0 +1,318 @@
+DECLARE
+  bphid_equipment INT4 := 2;
+  myrow RECORD;
+  mytub RECORD;
+  txtdokter VARCHAR(64) := 'Biaya Dokter';
+  txtbahan VARCHAR(64) := 'Biaya Bahan';
+  special_txt_doctor VARCHAR(16) := 'doctor'; -- id yang membedakan biaya alat yg menjadi milik dokter
+  special_txt_rawmat VARCHAR(16) := 'rawmat'; -- id yang membedakan biaya alat yg menjadi biaya bahan
+  total_harga gl_transdetail.debet%TYPE;
+  newid gl_trans.gltid%TYPE;
+  newbprid bill_patient_row.bprid%TYPE;
+  myifirm_id regpatient.ifirm_id%TYPE;
+  ctg_type BOOL;
+  ctg_pengurang equipment.faktor_pengurang%TYPE;
+  ctg_max equipment.max_cost%TYPE;
+  ctg_tarif equipment.tarif_alat%TYPE;
+  jml_ctg NUMERIC;
+  ctg_currcost bill_patient_row.amount%TYPE;
+  ctg_currcount bill_patient_row.numcount%TYPE;
+  bprid_ctg bill_patient_row.bprid%TYPE;
+  jml_now bill_patient_row.numcount%TYPE := 0;
+  jml_max bill_patient_row.numcount%TYPE := 0;
+  cek_paid bill_patient_row.bill_id%TYPE := 0;
+  cek_bpid bill_patient_row.bpid%TYPE := 0;
+  mypaid patient_alat.paid%TYPE;
+  doctor_name VARCHAR(256);
+  share_visite numeric(14,2);
+  jasa_medik numeric(14,2) := 0;
+  tub_amount numeric(14,2) := 0;
+  
+  mycoaid_sales_mcu INTEGER :=NULL;
+  mycoaid_cost_mcu INTEGER :=NULL;
+  mycoaid_doctor_mcu INTEGER :=NULL;
+
+  -- SKB
+  myuse_skb BOOL;
+  myskb numeric(14,2) := 0;
+  
+  dibayar numeric(14,2) := 0;
+  
+  mytitle VARCHAR(64) := 'Tambahan dari Kasir';
+  
+  myrow_reg RECORD;
+  
+  mycoaid integer;
+  mycoaid_cost integer;
+  mycoaid_provision integer;
+  mycoaid_doctor integer;
+  
+  mycoaid_cost_jp integer;
+  mycoaid_sales_bahp integer;
+  mycoaid_cost_other integer;
+  
+  is_dijaminnya boolean;
+  
+  myrow_paket RECORD;
+  myprid INT;
+  mycoaid_paket_sales integer;
+  mycoaid_paket_cost integer;
+  mycoaid_doctor_paket INTEGER;
+
+  mycoaid_doctor_in INTEGER;
+  mycoaid_doctor_out INTEGER;
+  
+  myrow_mcu RECORD;
+  myppid BIGINT;
+  myis_paket BOOLEAN;
+BEGIN
+
+    IF TG_OP = 'UPDATE' THEN    
+      SELECT INTO cek_bpid bpid FROM bill_patient_row WHERE bphid=bphid_equipment AND bill_id=OLD.paid;    
+      IF cek_bpid IS NULL THEN      
+         DELETE FROM bill_patient_row WHERE bphid=bphid_equipment AND bill_id=OLD.paid;
+      ELSE
+         RAISE EXCEPTION '<h1>TIDAK DAPAT DIHAPUS.<br> BILL PASIEN UNTUK PEMAKAIAN ALAT INI SUDAH DISIMPAN.</h1>';
+      END IF;
+    END IF; --IF UPDATE
+    
+    --==========================================================
+
+    IF TG_OP = 'DELETE' THEN 
+      SELECT INTO cek_bpid bpid FROM bill_patient_row WHERE bphid=bphid_equipment AND bill_id=OLD.paid;    
+      IF cek_bpid IS NULL THEN      
+         DELETE FROM bill_patient_row WHERE bphid=bphid_equipment AND bill_id=OLD.paid;
+      ELSE
+         RAISE EXCEPTION '<h1>TIDAK DAPAT DIHAPUS.<br> BILL PASIEN UNTUK PEMAKAIAN ALAT INI SUDAH DISIMPAN.</h1>';
+      END IF;
+      
+      RETURN NULL;
+        
+    END IF; -- IF DELETE
+
+
+    --==========================================================
+
+    -- START INSERT/UPDATE TRIGGER .....................
+    
+    --data registrasi
+    SELECT INTO myrow_reg
+    is_inpatient,a.fgid,a.ifirm_id,a.current_dept_nr
+    FROM regpatient a WHERE a.regpid=NEW.regpid;
+
+    --cek ifirm kalo adaan berarti dijamin
+    IF myrow_reg.ifirm_id IS NOT NULL THEN
+      is_dijaminnya := TRUE;
+    ELSE
+      is_dijaminnya := FALSE;
+    END IF;
+    
+    -- check apakah ada perhitungan tarif khusus
+    SELECT INTO ctg_type,ctg_pengurang,ctg_max,ctg_tarif,jml_max is_ctg,
+    faktor_pengurang,max_cost,tarif_alat,
+    (tarif_alat/(CASE WHEN (COALESCE(faktor_pengurang,0) > 0)
+    THEN faktor_pengurang ELSE (CASE WHEN tarif_alat > 0 THEN tarif_alat ELSE 1 END)
+    END))
+    FROM equipment WHERE eqid=NEW.eqid;
+    
+    -- check pasien perusahaan
+    myifirm_id := myrow_reg.ifirm_id;
+
+    -- Cari tau nama dokter
+    SELECT INTO doctor_name get_doctor_name(NEW.doctor_id);
+    doctor_name := '['||doctor_name||']';
+    
+    IF NEW.etid IS NOT NULL THEN -- bukan ctg, ada kelas
+    
+      SELECT INTO myrow a.longname AS longname,
+              (SELECT ' (' || c.class_name || ')' FROM hotel_class c WHERE c.hcid = b.hcid) as kelas,
+              a.coaid,a.coaid_inpatient, a.coaid_cost, a.coaid_cost_inpatient, a.coaid_provision, 
+              a.coaid_cost_jp_in, a.coaid_cost_jp_out, a.coaid_cost_other_in, a.coaid_cost_other_out, a.coaid_doctor_in, a.coaid_doctor_out,
+              a.coaid_sales_bahp_in, a.coaid_sales_bahp_out,
+              a.gmtid, b.tarif_dokter,b.tarif_bahan_khusus AS tarif_bahan,
+              b.tarif_khusus AS tarif_alat,
+              b.cost_dr,b.cost_jp,b.sales_rs,b.cost_other, b.sales_bahp, 
+              b.cost_dr as cost_dr_orig,b.cost_jp as cost_jp_orig,b.sales_rs as sales_rs_orig,b.cost_other as cost_other_orig, b.sales_bahp as sales_bahp_orig,
+              b.kso,b.kso as kso_orig, 
+              b.skb, b.hcid, b.fgid, 
+              (SELECT c.is_discharged FROM regpatient c WHERE c.regpid=NEW.regpid) AS patient_discharged
+              , a.is_gross_net, b.periode_id
+              , a.coaid_mcu_sales, a.coaid_mcu_cost,a.coaid_doctor_mcu
+              ,0 as sales_paket
+              , b.unit_cost
+      FROM equipment_tarif b,equipment a 
+      WHERE a.eqid=b.eqid AND b.etid=NEW.etid;
+        
+      IF NOT FOUND THEN
+        RAISE EXCEPTION 'trigger: TARIFF IS NULL. PLEASE SET IT FIRST.';
+      END IF;
+      
+  --cek kalo dijaminnya true tp fgidnya 1 berarti ga dijamin
+     -- IF ((is_dijaminnya IS TRUE) AND (myrow.fgid = 1)) THEN
+     --   is_dijaminnya := FALSE;
+     -- END IF;
+    
+    ELSE    
+      RAISE EXCEPTION 'trigger: Please fill class for equipment usage.';      
+    END IF;
+
+    IF myrow_reg.is_inpatient = 't' OR myrow_reg.current_dept_nr = 18 THEN
+      mycoaid 				    := myrow.coaid_inpatient;
+      mycoaid_cost 			  := myrow.coaid_cost_inpatient;
+      mycoaid_cost_jp 		:= myrow.coaid_cost_jp_in;
+      mycoaid_sales_bahp	:= myrow.coaid_sales_bahp_in;
+      mycoaid_cost_other	:= myrow.coaid_cost_other_in;
+      mycoaid_doctor      := myrow.coaid_doctor_in;
+    ELSE
+      mycoaid 				    := myrow.coaid;
+      mycoaid_cost 			  := myrow.coaid_cost;
+      mycoaid_cost_jp 		:= myrow.coaid_cost_jp_out;
+      mycoaid_sales_bahp	:= myrow.coaid_sales_bahp_out;
+      mycoaid_cost_other	:= myrow.coaid_cost_other_out;
+      mycoaid_doctor      := myrow.coaid_doctor_out;
+    END IF;
+    
+    mycoaid_provision = myrow.coaid_provision;
+   
+    myrow.tarif_alat := myrow.tarif_alat * NEW.numcount;
+    
+    myrow.cost_dr    := myrow.cost_dr * NEW.numcount;
+    myrow.cost_jp    := myrow.cost_jp * NEW.numcount;
+    myrow.sales_bahp := myrow.sales_bahp * NEW.numcount;
+    myrow.cost_other := myrow.cost_other * NEW.numcount;
+    myrow.sales_rs   := myrow.sales_rs * NEW.numcount;
+    myrow.kso   	 := myrow.kso * NEW.numcount;
+    
+    myrow.cost_dr_orig    := myrow.cost_dr_orig * NEW.numcount;
+    myrow.cost_jp_orig    := myrow.cost_jp_orig * NEW.numcount;
+    myrow.sales_bahp_orig := myrow.sales_bahp_orig * NEW.numcount;
+    myrow.cost_other_orig := myrow.cost_other_orig * NEW.numcount;
+    myrow.sales_rs_orig   := myrow.sales_rs_orig * NEW.numcount;
+    myrow.kso_orig   	  := myrow.kso_orig * NEW.numcount;
+      
+    IF NEW.doctor_id >= 0 THEN
+       myrow.sales_rs := myrow.sales_rs + myrow.cost_dr;
+       myrow.cost_dr  := 0;
+    END IF;
+      
+    --RAISE EXCEPTION '%, %, %, %, %, %',NEW.numcount, myrow.tarif_alat, myrow.cost_dr,myrow.cost_jp,myrow.cost_other,myrow.sales_rs;    
+    
+    myuse_skb := is_use_skb(NEW.regpid);
+    IF myuse_skb = 't' THEN
+    	myskb  := myrow.skb * NEW.numcount; -- skb askes
+    ELSE
+    	myskb  := 0;
+    END IF;
+    
+    --dibayar  := myrow.tarif_alat * NEW.numcount;
+    dibayar  := myrow.tarif_alat;
+
+    IF NEW.is_tambahan_kasir IS TRUE THEN
+       mytitle := '(Tambahan dari Kasir)';
+    ELSE
+       mytitle := NULL;
+    END IF;
+    
+    myppid := NULL;
+    myis_paket := 'f';    
+
+	-- START kondisi untuk MCU
+    IF NEW.is_mcu = 't' THEN
+    	-- untuk MCU, COA nya diambil dari master data department MCU   
+      	SELECT INTO mycoaid coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 27;
+      	SELECT INTO mycoaid_cost coaid_cost FROM department_coa WHERE mytype = 'treatment_out' AND did = 27;   
+    	SELECT INTO mycoaid_provision coaid_provision FROM department_coa WHERE mytype = 'treatment_out' AND did = 27;
+        
+      	SELECT INTO mycoaid_cost_jp coaid FROM department_coa WHERE mytype = 'jp_out' AND did = 27;
+      	SELECT INTO mycoaid_sales_bahp coaid FROM department_coa WHERE mytype = 'bahp_out' AND did = 27;
+      	SELECT INTO mycoaid_cost_other coaid FROM department_coa WHERE mytype = 'other_out' AND did = 27;
+    	mycoaid_sales_mcu :=myrow.coaid_mcu_sales;
+  		mycoaid_cost_mcu := myrow.coaid_mcu_cost;
+      mycoaid_doctor_mcu := myrow.coaid_doctor_mcu;
+        
+    	IF mycoaid IS NULL OR mycoaid_cost IS NULL OR mycoaid_provision IS NULL THEN
+        	RAISE EXCEPTION 'Data gagal simpan. Pastikan set COA pada master data Departemen MCU sudah benar.';
+        END IF;
+    
+    	SELECT INTO myrow_mcu a.mpaid,c.module_name, b.cost_dr, b.sales_rs
+        FROM mcu_dokter a, mcu_paket_d b, mcu_module c
+        WHERE a.mpdid = b.mpdid AND b.mmid = c.mmid AND a.mcudid = NEW.mcudid;
+        
+        --RAISE EXCEPTION 'DR : % , MCUDID = %', myrow_mcu.cost_dr, NEW.mcudid;
+        
+        dibayar := 0;
+        myskb := 0;
+        myrow.longname := myrow_mcu.module_name;
+        myrow.cost_dr := myrow_mcu.cost_dr;
+        myrow.sales_rs := myrow_mcu.sales_rs;
+        myrow.cost_jp := 0;
+        myrow.sales_bahp := 0;
+        myrow.cost_other := 0;
+        myppid := myrow_mcu.mpaid;
+        myis_paket := 't';
+        
+        IF NEW.persentase_pengurang_tarif > 0 THEN
+           myrow.cost_dr    = 0;
+        END IF;
+    END IF;
+	-- END kondisi untuk MCU
+    
+    -- kondisi kalau paket rawat
+    IF COALESCE(NEW.ppid) > 0 THEN
+    	-- cek paketnya masih ada atau udah di hapus
+    	SELECT INTO myppid, myprid ppid, prid FROM paket_pasien WHERE regpid = NEW.regpid AND ppid = NEW.ppid;
+        
+        IF COALESCE(myppid) > 0 THEN
+        	myppid := NEW.ppid;
+        	myis_paket := 't';
+        	
+            SELECT INTO myrow_paket *
+            FROM paket_rawat_detail
+            WHERE prid = myprid AND hcid = myrow.hcid AND fgid = myrow.fgid 
+            		AND bphid = bphid_equipment AND item_id = NEW.eqid;
+        	
+            SELECT INTO mycoaid_doctor_in,mycoaid_doctor_out coaid_doctor,coaid_doctor_out FROM paket_rawat WHERE prid = myprid;
+
+            dibayar = 0;
+        	myskb := 0;
+            myrow.cost_dr 		:= myrow_paket.cost_dr;
+            myrow.sales_rs 		:= 0;
+            myrow.sales_paket	:= myrow_paket.sales_rs;
+            myrow.cost_jp 		:= 0;
+            myrow.sales_bahp 	:= 0;
+            myrow.cost_other 	:= 0;
+            
+            mycoaid_paket_sales = mycoaid;
+            mycoaid_paket_cost = mycoaid_cost; 
+            IF myrow_reg.is_inpatient = 't' OR myrow_reg.current_dept_nr = 18 THEN
+              mycoaid_doctor_paket := mycoaid_doctor_in;
+            ELSE
+              mycoaid_doctor_paket := mycoaid_doctor_out;
+            END IF;
+        END IF;
+    END IF;
+
+    INSERT INTO bill_patient_row (
+                coaid_charges,coaid_cost,coaid,regpid,bphid
+                ,bill_id,doctor_id,real_amount,amount,numcount,skb_amount
+                ,discount,title, description,modify_id,create_id
+                ,input_date,
+                cost_dr,cost_jp,cost_other,sales_rs, sales_bahp, kso,
+                cost_dr_orig,cost_jp_orig,cost_other_orig,sales_rs_orig, sales_bahp_orig, kso_orig,
+                base_id,fgid,is_dijamin,ifirm_id, ppid, is_paket, is_gross_net,
+                periode_id, coaid_cost_jp, coaid_sales_bahp, coaid_cost_other, coaid_mcu_sales, coaid_mcu_cost,
+                sales_paket, coaid_paket_sales, coaid_paket_cost,coaid_doctor,coaid_doctor_mcu,coaid_doctor_paket, unit_cost)
+    VALUES    (
+                mycoaid_provision,mycoaid_cost,mycoaid,NEW.regpid,bphid_equipment,
+                NEW.paid,NEW.doctor_id,myrow.tarif_alat,dibayar, NEW.numcount,myskb,
+                0, mytitle, myrow.longname,NEW.modify_id,NEW.create_id,
+                NEW.tgl_pakai, 
+                myrow.cost_dr,myrow.cost_jp,myrow.cost_other,myrow.sales_rs,myrow.sales_bahp, myrow.kso,
+                myrow.cost_dr_orig,myrow.cost_jp_orig,myrow.cost_other_orig,myrow.sales_rs_orig,myrow.sales_bahp_orig, myrow.kso_orig,
+                NEW.eqid,myrow.fgid,is_dijaminnya,myrow_reg.ifirm_id, myppid, myis_paket, myrow.is_gross_net,
+                myrow.periode_id, mycoaid_cost_jp, mycoaid_sales_bahp, mycoaid_cost_other,mycoaid_sales_mcu,mycoaid_cost_mcu,
+                myrow.sales_paket, mycoaid_paket_sales, mycoaid_paket_cost,mycoaid_doctor,mycoaid_doctor_mcu,mycoaid_doctor_paket, myrow.unit_cost);
+ 
+    RETURN NEW;
+
+END;

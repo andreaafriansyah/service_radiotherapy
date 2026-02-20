@@ -16202,11 +16202,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
             $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
             //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+	    $mod = $this->get_var('mod');
             if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment; filename=rekap_pasien_rawat_inap_'.$start.'-'.$end.'.xls');
-                $tpl = $base->_get_tpl('rekap_rain_xls.html');
-
+		if($mod == 'rekap_rain'){
+			$tpl = $base->_get_tpl('rekap_rain_rr_xls.html');
+		}else{
+                	$tpl = $base->_get_tpl('rekap_rain_xls.html');
+		}
                 $tpl->assign(array(
                     'DATE' => 'Periode :'. $start." S/d ".$end,
                 ));
@@ -16930,11 +16934,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 			//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+			$mod = $this->get_var('mod');
 			if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment; filename=rekap_pasien_rawat_inap_'.$start.'-'.$end.'.xls');
+			if($mod == 'rekap_rain'){
+				$tpl = $base->_get_tpl('rekap_rain_rr_xls.html');
+			}else{
 				$tpl = $base->_get_tpl('rekap_rain_xls.html');
-
+			}
 				$tpl->assign(array(
 				    'DATE' => 'Periode :'. $start." S/d ".$end,
 				));
@@ -38835,11 +38843,14 @@ function sub_log_satu_sehat($base)/*{{{*/
 		));
 		$addsql = "";
 		if($listcode) $addsql .= " AND a.listcode = '$listcode'";
-		$sql = "SELECT b.adlid, c.regpid, c.no_reg, c.pid, p_p.name_real as patient_name, c.reg_date, p_d.name_real as doctor_name, a.listname, a.listcode FROM askep_list a
+		$sql = "SELECT b.adlid, c.regpid, c.no_reg, c.pid, p_p.name_real as patient_name, c.reg_date, p_d.name_real as doctor_name, a.listname, a.listcode 
+				, us.name_real as user_create, b.create_time
+			FROM askep_list a
 			LEFT JOIN askep_data_list b ON b.alid = a.alid
 			INNER JOIN regpatient c ON c.regpid = b.regpid
 			INNER JOIN person p_p ON p_p.pid = c.pid
 			INNER JOIN person p_d ON p_d.pid = c.doctor_id
+			INNER JOIN person us ON b.create_id = us.pid
 			WHERE DATE(b.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}') {$addsql}
 			ORDER BY listname";
 		$q = $base->dbQuery($sql);
@@ -38856,12 +38867,14 @@ function sub_log_satu_sehat($base)/*{{{*/
 				'VMRN_RAW' => $q->fields['pid'],
 				'VREGPID' => $q->fields['regpid'],
 				'VREGNUM' => $q->fields['no_reg'],
-				'VREG_DATE'        => $q->fields['reg_date'],
+				'VREG_DATE'        => date('d-m-Y H:i', strtotime($q->fields['reg_date'])),
 				'VDPJP'                 => $q->fields['doctor_name'],
 				'VCODE' => $q->fields['listcode'],
 				'VDOCNAME' => $q->fields['listname'],
 				'VPATIENT_NAME' => $q->fields['patient_name'],
-				'VADLID'        => $q->fields['adlid']
+				'VADLID'        => $q->fields['adlid'],
+				'VCREATE_TIME'        => date('d-m-Y H:i', strtotime($q->fields['create_time'])),
+				'VUSER_CREATE'        => $q->fields['user_create'],
 			));
 
 			$tpl->parseConcatDynamic('row');

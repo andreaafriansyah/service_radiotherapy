@@ -1,0 +1,424 @@
+<!-- START : setting_medication_chart.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    .select2-container {
+        /*     width: 100% !important; */
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+<style>
+    #legend {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+
+        .legend-container {
+            background: #FCFDF5;
+            border: 2px solid #FFF;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .4);
+            padding: 0;
+            margin: 5px 20px;
+            font-size: 10pt;
+        }
+    }
+
+    table.utama tr td {
+        border: 1px solid #c7c7c7;
+        padding: 10px !important;
+    }
+
+    tr td.label {
+        all: revert;
+    }
+
+    tr td.label {
+        font-weight: bold;
+        vertical-align: middle;
+        text-align: right;
+        color: black;
+        background-color: #ddd;
+        border: 1px solid #c7c7c7;
+    }
+
+    footer,
+    header {
+        border: 1px solid #c7c7c7;
+        width: 98% !important;
+        margin: auto;
+        padding: 10px !important;
+    }
+
+    footer .btn {
+        border: 1px solid #c7c7c7;
+    }
+
+    header {
+        font-size: 12pt;
+        font-weight: bold;
+        background-color: #ddd;
+    }
+
+    #content {
+        padding-top: 0px !important;
+    }
+
+    textarea {
+        width: 100%;
+    }
+
+    .a_span {
+        color: purple;
+        cursor: pointer;
+    }
+
+    #left-panel {
+        display: none !important;
+    }
+</style>
+<div class="general-container">
+    <form class="forms" name="frm" id="frm"
+        action="templates/v5/modules/patient/patient_medication/medication_chart_new/?mod=v5_only&cmd=setting_medication_chart_act"
+        method="POST">
+        <input type="hidden" name="mod" value="v5_only" />
+        <input type="hidden" name="cmd" value="setting_medication_chart_act" />
+        <input type="hidden" name="kode_trans_d" id="kode_trans_d" value="{VID}" />
+        <input type="hidden" name="pmsid_rutin" id="pmsid_rutin" value="{VPMSID_RUTIN}" />
+        <input type="hidden" name="is_manual" id="is_manual" value="{VIS_MANUAL}" />
+        <input type="hidden" name="tipe_resep" id="tipe_resep" value="{VTIPE_RESEP}" />
+        <header>{{Pengaturan Pemberian Obat}} <span style="float:right;">[{PASIEN}]</span></header>
+        <div class="padding-10 form-bg">
+            <table style="width:100%;" class="utama">
+                <tr>
+                    <td class="label" style="width:30%;">{{Nama Obat}}</td>
+                    <td>{VNAMA_OBAT}</td>
+                </tr>
+                <tr>
+                    <td class="label">{{Tanggal Mulai / Pemberian}}</td>
+                    <td>
+                        <font class="tgl_mulai_txt">{VTGL_MULAI}</font>
+                        <input class="float tgl_mulai datepicker" style="width: 30%; text-align: left;display:none;"
+                            type="text" name="tgl_mulai" id="tgl_mulai" size="10" maxlength="10" value="{VTGL_MULAI}"
+                            tabindex="2" readonly="readonly">
+                        <span class="float fa fa-calendar-alt append tgl_mulai hide_sudah_rutin"
+                            onclick="return showCalendar('tgl_mulai', 'dd-mm-y')" style="display:none;"></span>
+                    </td>
+                </tr>
+                <tr class="not_rutin hide_sudah_rutin">
+                    <td class="label">{{Jam Mulai / Pemberian}}</td>
+                    <td>
+                        <select name="jam_mulai" id="jam_mulai" class="float" style="width: 14%;">
+                            {HOURS}
+                        </select>
+                        <select name="menit_mulai" id="menit_mulai" class="float" style="width: 14%;">
+                            {MINUTES}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">{{Signa}}</td>
+                    <td>
+                        {VSIGNA}
+                        <input type="hidden" name="signa" id="signa" value="{VSIGNA}" readonly="readonly">
+                    </td>
+                </tr>
+                <tr style="display:none;">
+                    <td class="label">{{Rute}}</td>
+                    <td>
+                        {VRUTE}
+                        <input type="hidden" name="rute" id="rute" value="{VRUTE}" readonly="readonly">
+                    </td>
+                </tr>
+                <tr class="">
+                    <td class="label">{{Jml. Obat yang diberikan}}</td>
+                    <td>
+                        <!--font id="qty_plot_txt">1</font-->
+                        <input type="text" name="qty_plot_manual" id="qty_plot_manual" value="{VQTY_PLOT_MANUAL}"
+                            style="width:20%;" onkeypress="return cek_angka(event);">
+                        {CB_SATUAN}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">{{Kegunaan Obat}}</td>
+                    <td>
+                        <font id="kegunaan_obat_prn_span">
+                            <input type="radio" name="kegunaan_obat" id="kegunaan_obat_prn" value="PRN"
+                                onClick="return guna_obat();" {CHK_KEGUNAAN_PRN}> Non Rutin &nbsp;&nbsp;
+                        </font>
+                        <font id="kegunaan_obat_non_selective_span" style="display: none;">
+                            <input type="radio" name="kegunaan_obat" id="kegunaan_obat_non_selective"
+                                value="NON-SELECTIVE" onClick="return guna_obat();" {CHK_KEGUNAAN_NON-SELECTIVE}>
+                            NON-SELECTIVE &nbsp;&nbsp;
+                        </font>
+                        <input type="radio" name="kegunaan_obat" id="kegunaan_obat_rutin" value="RUTIN"
+                            onClick="return guna_obat();" {CHK_KEGUNAAN_RUTIN}> RUTIN &nbsp;&nbsp;
+                    </td>
+                </tr>
+                <tr class="just_rutin">
+                    <td class="label">{{Aturan Interval}} <a title="Informasi Aturan Interval" style="cursor:pointer;"
+                            class="fa fa-question-circle info_interval" onclick="show_legend('aturan_interval');"> </a>
+                    </td>
+                    <td>
+                        <div class="hide_sudah_rutin">
+                            {SEL_INTERVAL}
+                        </div>
+                        {SEL_INTERVAL_TXT}
+                    </td>
+                </tr>
+                <tr class="just_rutin">
+                    <td class="label" style="vertical-align: top !important;">
+                        {{Pemberian Hari Pertama}}
+                        <a title="Informasi Aturan Interval" style="cursor:pointer;"
+                            class="fa fa-question-circle info_first" onclick="show_legend('aturan_first');"> </a>
+                    </td>
+                    <td>
+                        <input type="hidden" name="row_hari_pertama" id="row_hari_pertama" value="{VROW_FIRST}" />
+                        <table style="width:100%;">
+                            <!-- BEGIN DYNAMIC BLOCK: row_first -->
+                            <tr>
+                                <td class="label" style="width:30%;">Jam Ke-{JAMKE}</td>
+                                <td>
+                                    <div class="hide_sudah_rutin">
+                                        <select name="jam_first_{JAMKE}" id="jam_first_{JAMKE}" class="float jam_first"
+                                            style="width: 25%;">
+                                            {HOURS_FIRST}
+                                        </select>
+                                        <select name="menit_first_{JAMKE}" id="menit_first_{JAMKE}"
+                                            class="float menit_first" style="width: 25%;">
+                                            {MINUTES_FIRST}
+                                        </select>
+                                    </div>
+                                    {TXTJAMKE}
+                                </td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: row_first -->
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">{{Obat Dihentikan}}</td>
+                    <td>
+                        <input type="checkbox" name="obat_dihentikan" id="obat_dihentikan" value="t"
+                            onClick="obat_henti();"> <i>(Checklist Jika Ya)</i>
+                    </td>
+                </tr>
+                <tr class="dihentikan_txt" style="display:none;">
+                    <td class="label">{{Alasan Dihentikan}}</td>
+                    <td>
+                        <textarea name="alasan_dihentikan" id="alasan_dihentikan"></textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">{{Keterangan}}</td>
+                    <td>
+                        <textarea name="keterangan" id="keterangan"></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <footer style="text-align:right;">
+            <input type="button" class="btn btn-primary" name="btn_final" id="btn_final" value="Save"
+                onclick="return prosesPengaturan();">
+            <input type="button" class="btn" name="btn_cancel" id="btn_cancel" value="Cancel" onclick="window.close();">
+        </footer>
+    </form>
+</div>
+
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tr>
+                <td id="legendTitle" class="bg-color-blue"><strong>Legend Title</strong></td>
+            </tr>
+            <tr>
+                <td id="legendDetail"> Legend Detail </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    if ($.fn.datepicker) {
+        $(".datepicker").each(function () {
+            var $this = $(this),
+                dataDateFormat = $this.attr("data-dateformat") || "dd-mm-yy";
+
+            $this.datepicker({
+                dateFormat: dataDateFormat,
+                prevText: '<i class="fa fa-chevron-left"></i>',
+                nextText: '<i class="fa fa-chevron-right"></i>',
+                todayBtn: "linked",
+            });
+
+            // clear memory reference
+            $this = null;
+        });
+    }
+
+    var legendDisp = '';
+    $(document).ready(function () {
+        /*
+    $("#jam_mulai").select2();
+    $("#menit_mulai").select2();
+    $("#aturan_interval").select2();
+    $(".jam_first").select2();
+    $(".menit_first").select2();
+        */
+        obat_henti();
+        guna_obat('t');
+
+        var pmsid_rutin = $("#pmsid_rutin").val();
+        if (parseInt(pmsid_rutin) > 0) {
+            $(".hide_sudah_rutin").css("display", "none");
+            $("#kegunaan_obat_non_selective_span").css("display", "none");
+            $("#kegunaan_obat_prn_span").css("display", "none");
+        }
+    });
+
+    function chSat() {
+        var satuan = $("select[name='satuan']").val();
+        if (satuan != '{REAL_SATUAN}') {
+
+        }
+    }
+
+    function set_val(val) {
+        $("input[name=kegunaan_obat][value=" + val + "]").prop('checked', true);
+        guna_obat('f', 't')
+    }
+
+    function guna_obat(is_auto = 'f', sudah_auth = 'f') {
+        sudah_auth = 't'; // auth di komen
+        if (is_auto == 'f') {
+            if (sudah_auth == 'f') {
+                if (confirm("Apakah Anda Yakin Mengubah Kegunaan Obat ini ?")) {
+                    var kegunaan = $('input[name="kegunaan_obat"]:checked').val();
+                    NewWindow("index.php?mod=authentifikasi&mode=self&autgid=0&id=" + kegunaan + "&description=editkegunaanmedchart_kodetrans{VID}&{SID}", "auth_guna", "500", "350", "yes");
+                    return false;
+                }
+                else {
+                    return false;
+                }
+            }
+            var pmsid_rutin = $("#pmsid_rutin").val();
+            if (parseInt(pmsid_rutin) > 0) {
+                return false;
+            }
+        }
+
+        var kegunaan = $('input[name="kegunaan_obat"]:checked').val();
+        var is_manual = $("#is_manual").val();
+        if (kegunaan == 'NON-SELECTIVE' || (is_manual == 't')) {
+            //$("#qty_plot_manual").css("display","");
+            $("#qty_plot_txt").css("display", "none");
+        } else {
+            //$("#qty_plot_manual").css("display","none");
+            $("#qty_plot_txt").css("display", "");
+        }
+
+        if (kegunaan != 'RUTIN') {
+            $(".tgl_mulai_txt").css("display", "none");
+            $(".tgl_mulai").css("display", "");
+            $(".just_rutin").css("display", "none");
+            $(".not_rutin").css("display", "");
+        } else {
+            //$(".tgl_mulai_txt").css("display","");
+            //$(".tgl_mulai").css("display","none");
+            $(".tgl_mulai_txt").css("display", "none");
+            $(".tgl_mulai").css("display", "");
+            $(".just_rutin").css("display", "");
+            $(".not_rutin").css("display", "none");
+            $(".not_rutin_manual").css("display", "");
+        }
+    }
+
+    function obat_henti() {
+        if ($("#obat_dihentikan").is(":checked")) {
+            $(".dihentikan_txt").css("display", "");
+        } else {
+            $(".dihentikan_txt").css("display", "none");
+        }
+    }
+
+    function show_legend(myType) {
+        if (myType == 'aturan_interval') {
+            $('#legendTitle').html('{{Penjelasan Aturan Interval}}');
+            $('#legendDetail').html(`- Settingan berlaku untuk pemberian 1 hari setelah tgl pemberian dan seterusnya<br>- Untuk plotting pada tgl pemberian bisa lakukan pengisian pada inputan "Pemberian Hari Pertama"`);
+        }
+        else if (myType == 'aturan_first') {
+            $('#legendTitle').html('{{Penjelasan Pemberian Hari Pertama}}');
+            $('#legendDetail').html(`- Settingan berlaku untuk pemberian sesuai isian tgl pemberian<br>- Untuk hari selanjutnya/seterusnya bisa lakukan pengisian pada inputan "Aturan Interval"`);
+        }
+        if (legendDisp == '') legendDisp = myType;
+
+        if (legendDisp == myType || $('#legend').is(':hidden')) // kalau udah show ngga perlu di slide
+            $('#legend').slideToggle();
+        else
+            legendDisp = myType;
+    }
+
+    function prosesPengaturan() {
+        if ($("#obat_dihentikan").is(":checked")) {
+            if ($("#alasan_dihentikan").val() == '') {
+                alert("Alasan DiHentikan belum di isi");
+                return false;
+            }
+        }
+
+        var kegunaan = $('input[name="kegunaan_obat"]:checked').val();
+        if (typeof kegunaan === 'undefined') {
+            alert("Kegunaan Belum Dipilih");
+            return false;
+        }
+
+        if (!($("#obat_dihentikan").is(":checked"))) {
+            if (kegunaan == 'RUTIN') {
+                if ($("#aturan_interval").val() == '') {
+                    alert("Aturan Interval Belum Dipilih");
+                    return false;
+                }
+            }
+            else {
+                if ($("#jam_mulai").val() == '00') {
+                    alert("Jam Mulai Belum Sesuai");
+                    return false;
+                }
+            }
+        }
+
+        if (confirm("Apakah Inputan Sudah Sesuai ?")) {
+            $("#frm").submit();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+
+    function cek_angka(e) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank != 8) && (ank != 46) && (!(ank >= 37) || !(ank <= 40))) {
+            if (ank < 48 || ank > 57) {
+                return false;
+            }
+        }
+    }
+</script>
+<!-- END : setting_medication_chart.html -->

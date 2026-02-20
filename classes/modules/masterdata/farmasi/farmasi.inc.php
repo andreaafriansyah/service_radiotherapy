@@ -2274,6 +2274,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$mrgn_ip2     = $this->get_var('mrgn_ip2',0);
 		$avg_hrg      = $this->get_var('avg_hrg',0);
 		$stok_min     = $this->get_var('stok_min',0);
+		
 		$reorder_level= $this->get_var('reorder_level',0);
 		$ket          = $this->get_var('ket');
 		$komp         = $this->get_var('komp');
@@ -2366,7 +2367,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$tpl->assign('STOCK_LEFT', number_format((float)$sisa_stok_all->fields['volume_sisa'], 2, '.', ''));
 				
 				$sqlEdit="SELECT a.*,rtrim(a.kode_satuan) as kode_satuan, b.margin_persen 
-                          FROM mst_barang a
+	       				FROM mst_barang a
                           LEFT JOIN mst_harga_perusahaan b ON(a.kode_brg=b.kode_brg AND b.fgid=1 AND b.hcid=0)
                           WHERE a.kode_brg='".$id."'";
 				# $this->myprint_r($sqlEdit);
@@ -2407,7 +2408,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$nm_principal  = $base->dbGetOne("SELECT nama_pabrik FROM mst_pabrik where kode_pabrik='".$kd_principal."'");//mencari nama pabrik
                 $is_pembulatan = $data_barang->fields['is_pembulatan'];
                 $is_obat_luar  = $data_barang->fields['is_obat_luar'];
-								$is_depleting_stok  = ($data_barang->fields['is_depleting_stok']) ? $data_barang->fields['is_depleting_stok'] : 'f';
+				$is_depleting_stok  = ($data_barang->fields['is_depleting_stok']) ? $data_barang->fields['is_depleting_stok'] : 'f';
                 $paten_generik = $data_barang->fields['generik'];
                 $skid 		   = $data_barang->fields['skid'];
 				// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
@@ -2418,6 +2419,9 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 				$kfa_form_code = $data_barang->fields['kfa_form_code'];
 				$kfa_form_display = $data_barang->fields['kfa_form_display'];
+
+				
+
 	 $tpl->assign(array(
                         'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
                         'CHKGENERIK2'   => $paten_generik == '2' ? 'selected' : '',
@@ -2697,6 +2701,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 , route, instruksi_tambahan, jenis_penjamin, lama_hari,nama_brg_alias,keterangan_dosis,acid,reguid,tipe_obat,is_obat_luar,is_depleting_stok
 			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs
                , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display) 
+
 			      	 VALUES 
 			      	 ('".$new_kode_barang."','".$mat_group."','".$lokasi."','".$kd_principal."','".$default."','".$gol."','".$kate_brg."',
 			      	 '".$nm_brg."',".$hrg_dsr.",'".$ket."',0,'".$stok_min."',0,".$hrg_dsr.",0,
@@ -2927,7 +2932,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 			if($aktif=='f')
 			{
-				$cek_stok = $base->dbGetOne("select get_item_qty('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
+				$cek_stok = $base->dbGetOne("select get_item_qty_new('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
 
 				if($cek_stok > 0)
 				{
@@ -2938,7 +2943,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 			if($aktif=='f')
 			{
-					$cek_stok = $base->dbGetOne("select get_item_qty('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
+					$cek_stok = $base->dbGetOne("select get_item_qty_new('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
 
 					if($cek_stok > 0)
 					{
@@ -3277,7 +3282,6 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 					 kfa_pov='".$kode_pov."',
 					 kfa_poa='".$kode_poa."',
 					 kfa_poak='".$kode_poak."'
-					 -- E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
 
@@ -3813,6 +3817,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'Tanggal dan Jam'		=> $base->getLang('Tanggal dan Jam'),
             'Jenis'                 => $base->getLang('Jenis'),
 			'VHRG_DSR2'		        => '0',//$hrg_bli? ((100*($hrg_dsr2-$hrg_bli))/$hrg_bli) : "0", 
+			
 			'VKD_BRG'		        => $kd_brg, 
 			'VNM_BRG'		        => $nm_brg, 
 			'VNM_BRG_ALIAS'		    => $nama_brg_alias, 
