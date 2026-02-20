@@ -39908,12 +39908,17 @@ ORDER BY nama_dokter
 				}
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar
+				,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
 				,xx.sales_type, xx.sales_type_tambahan, xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
 				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales
 				  FROM (
                   SELECT x.*
                     FROM(
                     SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) as tgl_keluar
+					,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) END) as subtotal
+                    ,SUM(COALESCE(a.discount,0)) as disc
+                    ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rounding
+                    ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
                     ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
 										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
 										, st.sales_name as sales_type, stt.sales_name as sales_type_tambahan
@@ -39951,7 +39956,8 @@ ORDER BY nama_dokter
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
                   GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
-                 ,x.sales_type, x.sales_type_tambahan,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
+                 ,x.subtotal,x.disc,x.rounding,x.total
+				 ,x.sales_type, x.sales_type_tambahan,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
                   )xx
                 GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar, xx.sales_type, xx.sales_type_tambahan,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
  
@@ -39963,6 +39969,11 @@ ORDER BY nama_dokter
             $tpl->assign('row', '<tr><td colspan="15" align="center">Data Tidak Ditemukan</td></tr>');
 
         $no = 1;
+
+		$tot_subtotal = 0;
+		$tot_disc = 0;
+		$tot_rounding = 0;
+		$tot_total = 0;
 
         while (!$rs->EOF) {
 
@@ -40000,7 +40011,16 @@ ORDER BY nama_dokter
 				'VASAL_RUJUK'			=> $rs->fields['asal_rujuk'],
 				'VTYPE_COB'				=> $rs->fields['type_cob'],
 				'VTIPE_SALES'			=>$rs->fields['tipe_sales'],
+				'subtotal'             	=> $this->format_money($base, $rs->fields['subtotal']),
+                'disc'              	=> $this->format_money($base, $rs->fields['disc']),
+                'rounding'             	=> $this->format_money($base, $rs->fields['rounding']),
+                'total'               	=> $this->format_money($base, $rs->fields['total']),
             ));
+
+			$tot_subtotal += $rs->fields['subtotal'];
+			$tot_disc += $rs->fields['disc'];
+			$tot_rounding += $rs->fields['rounding'];
+			$tot_total += $rs->fields['total'];
 
             $tpl->parseConcatDynamic('row');
             $rs->MoveNext();

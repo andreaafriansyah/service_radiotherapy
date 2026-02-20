@@ -142,7 +142,7 @@ class perujuk_luar extends Doctor
 
 
 		
-		$sqlTipe = "select deptname, rdid FROM referrer_dept";
+		$sqlTipe = "select deptname, rdid FROM referrer_dept WHERE rdid NOT IN (3,5,8,9,7,10) ORDER BY rdid";
 		$rsTipe = $base->dbQuery($sqlTipe);
 		$cbTipe = $rsTipe->getMenu2('tipe_perujuk', $rs->fields['tipe_perujuk'], true, false, 0, 'id="tipe_perujuk" onchange="showHideDok();"');
 

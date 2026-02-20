@@ -6,17 +6,20 @@
   .select2-container {
     width: 100% !important;
   }
+
   form fieldset div span {
     padding: 0px 0;
-    margin:0px 0;
+    margin: 0px 0;
   }
 
   .select2-results__option:not([id]) {
     min-height: 12.8px;
   }
+
   .select2-container--default .select2-selection--single {
     padding-left: 5px !important;
   }
+
   .select2-results {
     font-size: 80%;
   }
@@ -26,130 +29,148 @@
     $('#ifirm_id').select2({
       dropdownPosition: 'below',
     });
-		$('#fgid').select2({
+    $('#fgid').select2({
       dropdownPosition: 'below',
     });
   });
 </script>
 <script type="text/javascript">
-    function do_printxls (type) {
-        $link = "cetak.php?mod=report_pop&cmd=report_pendapatan";
-        $link += "&tgl1="+frm.tgl1.value;
-        $link += "&tgl2="+frm.tgl2.value;
-				$link += "&is_inpatient="+frm.is_inpatient.value;
-				$link += "&ifirm_id="+frm.ifirm_id.value;
-				$link += "&fgid="+"{VFGID_JADI}";
-        if (type == 1) {
-            $link += "&is_excel=yes";
-            window.location.replace($link);
-        } else {
-            $link += "&is_print=yes";
-            popFullScreen($link);
-        };
-    }
+  function do_printxls(type) {
+    $link = "cetak.php?mod=report_pop&cmd=report_pendapatan";
+    $link += "&tgl1=" + frm.tgl1.value;
+    $link += "&tgl2=" + frm.tgl2.value;
+    $link += "&is_inpatient=" + frm.is_inpatient.value;
+    $link += "&ifirm_id=" + frm.ifirm_id.value;
+    $link += "&fgid=" + "{VFGID_JADI}";
+    if (type == 1) {
+      $link += "&is_excel=yes";
+      window.location.replace($link);
+    } else {
+      $link += "&is_print=yes";
+      popFullScreen($link);
+    };
+  }
 </script>
 
 <div class="general-container">
 
-    <form name="frm" id="frm" method="POST" action="?mod=report_pop&cmd=report_tpa&{SID}" class="forms">
-        <header>{TITLE}</header>
-        <div class="padding-10 form-bg">
-            <fieldset class="fth">
-                <div>
-                    <label>Periode Tgl Input</label>
-                    <input class="float" style="width: 20%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
-                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
-                    <span class="float" style="width: 20%; text-align: center;">S/D</span>
-                    <input class="float" style="width: 20%" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
-                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
-                </div>
-            </fieldset>
-						<fieldset class="fth">
-                <div>
-                    <label>Tipe Rawat</label>
-                    {CB_TIPE}
-                </div>
-            </fieldset>
-						<fieldset class="fth">
-                <div>
-                    <label>Penjamin</label>
-                    {CB_FIRM}
-                </div>
-            </fieldset>
-						<fieldset class="fth">
-                <div>
-                    <label>Tipe Jaminan</label>
-                    {CB_GRUP}
-                </div>
-            </fieldset>
+  <form name="frm" id="frm" method="POST" action="?mod=report_pop&cmd=report_tpa&{SID}" class="forms">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <div>
+          <label>Periode Tgl Input</label>
+          <input class="float" style="width: 20%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+          <span class="float" style="width: 20%; text-align: center;">S/D</span>
+          <input class="float" style="width: 20%" type="text" name="tgl2" id="tgl2" value="{VTGL2}" readonly="" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
         </div>
-        <footer>
-            <input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel" onclick="do_printxls(1);" />
-            <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
-            <input class="btn btn-primary" type="submit" name="view" id="view" value="Tampil" />
-        </footer>
-    </form>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Tipe Rawat</label>
+          {CB_TIPE}
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Penjamin</label>
+          {CB_FIRM}
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Tipe Jaminan</label>
+          {CB_GRUP}
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel"
+        onclick="do_printxls(1);" />
+      <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+      <input class="btn btn-primary" type="submit" name="view" id="view" value="Tampil" />
+    </footer>
+  </form>
 
-    <table width="100%" class="typ1 strp">
-        <thead>
-            <tr>
-                <th width="1%">No</th>
-                <th>No.RM</th>
-                <th>NAMA PASIEN</th>
-                <th>NO REG</th>
-                <th>Tipe Pasien</th>
-				<th>Penjamin</th>
-                <th>Penjamin Tambahan</th>
-                <th>TPA/ASO</th>
-                <th>Asuransi</th>
-                <th>Nama Perusahaan</th>
-				<th>Tipe Jaminan</th>
-                <th>Tipe Jaminan Tambahan</th>
-                <th>Tipe Sales</th>
-                <th>Tipe Sales Jaminan Tambahan</th>
-                <th>Tipe Rujukan</th>
-                <th>Asal Rujukan</th>
-                <th>Nama Perujuk</th>
-                <th>Tipe COB</th>
-                <th>No. SEP</th>
-				<th>Dokter DPJP</th>
-				<th>Department</th>
-				<th>Jml Visit</th>
-				<th>Tgl Masuk</th>
-				<th>Tgl Keluar</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- BEGIN DYNAMIC BLOCK: row -->
-            <tr>
-                <td>{VNO}</td>
-				<td>{VNO_RM}</td>
-				<td>{VNAMA_PASIEN}</td>
-				<td>{VNO_REG}</td>
-                <td>{VPASIEN_TYPE}</td>
-				<td>{VPENJAMIN}</td>
-                <td>{VPENJAMIN_TAMBAHAN}</td>
-                <td>{VTPA_NAME}</td>
-                <td>{VFIRM_TPA}</td>
-                <td>{VPERUSAHAAN}</td>
-				<td>{VGRUP}</td>
-                <td>{VGRUP_TAMBAHAN}</td>
-                <td>{VTIPE_SALES}</td>
-                <td>{VSALES_TYPE_TAMBAHAN}</td>
-                <td>{VTIPE_RUJUK}</td>
-                <td>{VASAL_RUJUK}</td>
-                <td>{VNAMA_RUJUK}</td>
-                <td>{VTYPE_COB}</td>
-                <td>{VNO_SEP}</td>
-				<td>{VDOKTER}</td>
-				<td>{VDEPT}</td>
-				<td>{VTOT_VISIT}</td>
-				<td>{VTGL_MASUK}</td>
-				<td>{VTGL_KELUAR}</td>
-            </tr>
-            <!-- END DYNAMIC BLOCK: row -->
-        </tbody>
-    </table>
+  <table width="100%" class="typ1 strp">
+    <thead>
+      <tr>
+        <th width="1%">No</th>
+        <th>No.RM</th>
+        <th>NAMA PASIEN</th>
+        <th>NO REG</th>
+        <th>Tipe Pasien</th>
+        <th>Penjamin</th>
+        <th>Penjamin Tambahan</th>
+        <th>TPA/ASO</th>
+        <th>Asuransi</th>
+        <th>Nama Perusahaan</th>
+        <th>Tipe Jaminan</th>
+        <th>Tipe Jaminan Tambahan</th>
+        <th>Tipe Sales</th>
+        <th>Tipe Sales Jaminan Tambahan</th>
+        <th>Tipe Rujukan</th>
+        <th>Asal Rujukan</th>
+        <th>Nama Perujuk</th>
+        <th>Tipe COB</th>
+        <th>No. SEP</th>
+        <th>Dokter DPJP</th>
+        <th>Department</th>
+        <th>Jml Visit</th>
+        <th>Tgl Masuk</th>
+        <th>Tgl Keluar</th>
+        <th>subtotal</th>
+        <th>disc</th>
+        <th>rounding</th>
+        <th>total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td>{VNO_RM}</td>
+        <td>{VNAMA_PASIEN}</td>
+        <td>{VNO_REG}</td>
+        <td>{VPASIEN_TYPE}</td>
+        <td>{VPENJAMIN}</td>
+        <td>{VPENJAMIN_TAMBAHAN}</td>
+        <td>{VTPA_NAME}</td>
+        <td>{VFIRM_TPA}</td>
+        <td>{VPERUSAHAAN}</td>
+        <td>{VGRUP}</td>
+        <td>{VGRUP_TAMBAHAN}</td>
+        <td>{VTIPE_SALES}</td>
+        <td>{VSALES_TYPE_TAMBAHAN}</td>
+        <td>{VTIPE_RUJUK}</td>
+        <td>{VASAL_RUJUK}</td>
+        <td>{VNAMA_RUJUK}</td>
+        <td>{VTYPE_COB}</td>
+        <td>{VNO_SEP}</td>
+        <td>{VDOKTER}</td>
+        <td>{VDEPT}</td>
+        <td>{VTOT_VISIT}</td>
+        <td>{VTGL_MASUK}</td>
+        <td>{VTGL_KELUAR}</td>
+        <td>{subtotal}</td>
+        <td>{disc}</td>
+        <td>{rounding}</td>
+        <td>{total}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <td class="label" colspan="24" align="right"><b>Total</b></td>
+        <td class="label"><b>{tot_subtotal}</b></td>
+        <td class="label"><b>{tot_disc}</b></td>
+        <td class="label"><b>{tot_rounding}</b></td>
+        <td class="label"><b>{tot_total}</b></td>
+      </tr>
+    </tfoot>
+  </table>
 </div>
 
 <!-- END: report_tpa.html -->

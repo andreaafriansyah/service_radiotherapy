@@ -20,19 +20,19 @@ function chkform_addform(addform)
             return false;
         }
 
-        if(addform.type_tpa.value == '1' || addform.type_tpa.value == '2') {
-
-            var corpCount = $("input[name='corporate_ifirm_id[]']").length;
+        var corpCount = $("input[name='corporate_ifirm_id[]']").length;
             if (corpCount == 0) {
                 alert('Corporate Insurance wajib diisi');
                 return false;
             }
 
-            if (!checkBlank(addform.insurance_tpa)) {
-                alert('Asuransi wajib diisi');
-                addform.insurance_tpa.focus();
-                return false;
-            }
+        if (!checkBlank(addform.insurance_tpa)) {
+            alert('Asuransi wajib diisi');
+            addform.insurance_tpa.focus();
+            return false;
+        }
+
+        if(addform.type_tpa.value == '1' || addform.type_tpa.value == '2') {
 
             if (!checkBlank(addform.tpa_id)) {
                 alert('TPA Insurance wajib diisi');
@@ -436,6 +436,70 @@ function removeCorporate(el)
                     </div>
                 </fieldset>
                 <div class="clear-fix clear"></div>
+
+                 <fieldset class="sxt field-asuransi">
+                    <div>
+                        <label class="required">{{Jenis Layanan Pengelolaan}} *</label>
+                        {VTYPE_TPA}
+                    </div>
+                </fieldset>
+
+                <fieldset class="sxt field-asuransi">
+                    <div>
+                        <label class="required">{{Asuransi}} *</label>
+                        {VCBINSURANCE_TPA}
+                    </div>
+                </fieldset>
+
+                <fieldset class="sxt field-asuransi only-tpa">
+                    <div>
+                        <label class="required">{{TPA Insurance}} *</label>
+                        {VMST_TPA}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt field-asuransi">
+                    <div>
+                        <label class="required">{{COB}} *</label>
+                        {VCOB}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt field-asuransi" id="fieldset_type_cob">
+                    <div>
+                        <label class="required">{{Tipe COB}} *</label>
+                        {VTYPECOB}
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd field-asuransi">
+                    <div>
+                        <label class="required">Corporate Insurance *</label>
+
+                        <div class="corporate-box">
+
+                            <table id="tblCorporate" class="typ1 strp">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Corporate</th>
+                                        <th width="5%">&nbsp;</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+
+                            <div style="margin-top:5px;">
+                                <input type="button"
+                                    name="btnAddCorporate"
+                                    class="btn btn-default"
+                                    value="Add"
+                                    onclick="NewWindow('?mod=penjamin_noheader&cmd=list_insurance_corporate&{SID}','pCorporate',800,400,'yes'); return false;">
+                            </div>
+
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="clear-fix clear"></div>
+
                 <fieldset class="thd">
                     <div>
                         <label>{ADDR_MAIL}</label>
@@ -467,69 +531,6 @@ function removeCorporate(el)
                         <input name="director_name"  type="text" id="director_name" value="{VDIRECTOR_NAME}"  size="50" />
                     </div>
                 </fieldset>
-
-                <fieldset class="sxt field-asuransi">
-                    <div>
-                        <label class="required">{{Jenis Layanan Pengelolaan}} *</label>
-                        {VTYPE_TPA}
-                    </div>
-                </fieldset>
-                
-                <fieldset class="thd field-asuransi only-tpa">
-                    <div>
-                        <label class="required">Corporate Insurance *</label>
-
-                        <div class="corporate-box">
-
-                            <table id="tblCorporate" class="typ1 strp">
-                                <thead>
-                                    <tr>
-                                        <th>Nama Corporate</th>
-                                        <th width="5%">&nbsp;</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-
-                            <div style="margin-top:5px;">
-                                <input type="button"
-                                    name="btnAddCorporate"
-                                    class="btn btn-default"
-                                    value="Add"
-                                    onclick="NewWindow('?mod=penjamin_noheader&cmd=list_insurance_corporate&{SID}','pCorporate',800,400,'yes'); return false;">
-                            </div>
-
-                        </div>
-                    </div>
-                </fieldset>
-
-                <fieldset class="sxt field-asuransi only-tpa">
-                    <div>
-                        <label class="required">{{Asuransi}} *</label>
-                        {VCBINSURANCE_TPA}
-                    </div>
-                </fieldset>
-
-                <fieldset class="thd field-asuransi only-tpa">
-                    <div>
-                        <label class="required">{{TPA Insurance}} *</label>
-                        {VMST_TPA}
-                    </div>
-                </fieldset>
-                <fieldset class="sxt field-asuransi">
-                    <div>
-                        <label class="required">{{COB}} *</label>
-                        {VCOB}
-                    </div>
-                </fieldset>
-                <fieldset class="sxt field-asuransi" id="fieldset_type_cob">
-                    <div>
-                        <label class="required">{{Tipe COB}} *</label>
-                        {VTYPECOB}
-                    </div>
-                </fieldset>
-
-                <div class="clear-fix clear"></div>
                 
                 <fieldset class="egt">
                     <div>
