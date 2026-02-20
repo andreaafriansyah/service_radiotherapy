@@ -242,16 +242,17 @@ class apotek_online extends webservice
 
         $rss = $base->db->Execute($sql);
        	$p = new TeraNavbar($base);
-        $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-        
-        $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
-        
+        $p->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ... 
+        $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']); 
+  
         $l= "";
         $links = $p->getlinks("all","on");
         if(count($links) > 0)
         {
           for ($y = 0; $y < count($links); $y++)
-          {
+	  {
+		  $links[$y] = str_replace("mod=apotek_online","mod=apotek_online&cmd=mapping&tampil=yes",$links[$y]);
+
             $l .= $links[$y] ."&nbsp;&nbsp;";
           }
           $tpl->assign('PREVNEXT',$l);
@@ -1309,7 +1310,7 @@ class apotek_online extends webservice
                         if($laodid){
                                 $resp = $this->_send_request_apotek($base, $api, $completeurl, $this->HashBPJS($base), $uid, $timestmp, $petugas_id, $batas_waktu_custom, $laodid, $method, $data, $kode_trans);
                                	$data_resp = json_encode($resp);
-				if($data_resp['code'] == 200){
+				/*if($data_resp['code'] == 200){
 					if($iaid > 0){
         		                        $base->dbQuery("UPDATE iter_apotek SET is_send = 'true' WHERE iaid = $iaid");
 	                	        }
@@ -1320,18 +1321,14 @@ class apotek_online extends webservice
                                 		}
                         		}
 	
-				}
+				}*/
 				die($data_resp);
                         }else{
                                 $ret['code'] = '201';
                                 $ret['msg'] = 'Gagal Proses Simpan Log';
                                 die(json_encode($ret));
-                        }
-
-                        //var_dump($response);
+                        } 
                 }
-
-                //die('test');
         }
 
 
@@ -1985,8 +1982,8 @@ class apotek_online extends webservice
                                 if(@floatval($rs->fields['duration']) > 0) $durasi = $rs->fields['duration'];
 				$tgl_mapping = date('d-m-Y H:i:s', strtotime($rs->fields['tgl_mapping']));
 				
-				if($rs->fields['qty'] == 23 && $rs->fields['status_obat'] == 1){
-                                         $rs->fields['qty'] = 30;
+				if($rs->fields['status_obat'] == 1){
+                                         $durasi = 30;
                                 }
 
                                 if($rs->fields['sudah_kirim'] == 't'){
