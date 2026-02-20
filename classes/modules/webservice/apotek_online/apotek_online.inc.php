@@ -1310,7 +1310,7 @@ class apotek_online extends webservice
                         if($laodid){
                                 $resp = $this->_send_request_apotek($base, $api, $completeurl, $this->HashBPJS($base), $uid, $timestmp, $petugas_id, $batas_waktu_custom, $laodid, $method, $data, $kode_trans);
                                	$data_resp = json_encode($resp);
-				if($data_resp['code'] == 200){
+				/*if($data_resp['code'] == 200){
 					if($iaid > 0){
         		                        $base->dbQuery("UPDATE iter_apotek SET is_send = 'true' WHERE iaid = $iaid");
 	                	        }
@@ -1321,18 +1321,14 @@ class apotek_online extends webservice
                                 		}
                         		}
 	
-				}
+				}*/
 				die($data_resp);
                         }else{
                                 $ret['code'] = '201';
                                 $ret['msg'] = 'Gagal Proses Simpan Log';
                                 die(json_encode($ret));
-                        }
-
-                        //var_dump($response);
+                        } 
                 }
-
-                //die('test');
         }
 
 
@@ -1986,8 +1982,8 @@ class apotek_online extends webservice
                                 if(@floatval($rs->fields['duration']) > 0) $durasi = $rs->fields['duration'];
 				$tgl_mapping = date('d-m-Y H:i:s', strtotime($rs->fields['tgl_mapping']));
 				
-				if($rs->fields['qty'] == 23 && $rs->fields['status_obat'] == 1){
-                                         $rs->fields['qty'] = 30;
+				if($rs->fields['status_obat'] == 1){
+                                         $durasi = 30;
                                 }
 
                                 if($rs->fields['sudah_kirim'] == 't'){
