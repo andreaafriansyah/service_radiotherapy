@@ -213,14 +213,14 @@ class kasir extends modules
      */
     function sub_menu_kasir($base)
     {
-	$this->_check_use_db_mirror($base);
+	/*$this->_check_use_db_mirror($base);
         if($this->use_db_mirror == 't') {
              $db = $base->db; // simpan state $base->db ke variabel sementara
              $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
              $base->dbQuery("set statement_timeout=0"); // no timeout
              $base->dbQuery("set work_mem to '1GB'"); // set work memory
-        }
+	}*/
     
 	$tpl = $base->_get_tpl("top_menu.html");
         $tpl->defineDynamicBlock('lst');
