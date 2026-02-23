@@ -614,6 +614,22 @@ ORDER BY b.coatid,b.level,b.coacode";
   function sub_report_trial_balance($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
 //  	$base->db->debug = true;
+	  //
+	
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -982,7 +998,15 @@ ORDER BY b.coatid,b.level,b.coacode";
 
     //echo "DEBUG:TESTTTTTTTTT $sql";
 
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl =& $tpl;
+
+
   }/*}}}*/
 
   function sub_report_trial_balance_aslii($base, $is_excel=false, $from_cf_report = false)/*{{{*/
@@ -2138,6 +2162,24 @@ ORDER BY b.coacode";
   function sub_report_balance_sheet($base,$monthly='')/*{{{*/
   {
     //if($this->S['userdata']->pid==1)$base->db->debug=true;
+	  //
+	  //
+	
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror  
+
     //luki: auto balance ajalah
     loadclass('modules.accounting');
     $app = new Accounting($base,'_dummy');
@@ -2264,7 +2306,14 @@ ORDER BY b.coacode";
     ));
     $tpl->parseCOncatDynamic('row2');
 
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl =& $tpl;
+
   }/*}}}*/
 
   function sub_report_balance_sheet_m ($base)/*{{{*/
@@ -13893,6 +13942,22 @@ ORDER BY nama_dokter";
 	}
 
 	function sub_utang_supplier_belum_proses($base){
+
+
+		set_time_limit(0);
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
+
     $tipe = $this->get_var('tipe',1);
     if($tipe == 1){
        $tpl = $base->_get_tpl('utang_supplier_belum_proses.html');
@@ -14011,7 +14076,15 @@ ORDER BY nama_dokter";
       'total' => ($xls=='yes')?$total:number_format($total,2,',','.')
     ));
 
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl = $tpl;
+
+
   }
 
     function sub_utang_supplier_belum_proses_22april2020 ($base)
@@ -17543,6 +17616,12 @@ ORDER BY nama_dokter";
 			'alltot_credit_debet' => $this->format_money($base, ($rs_all->fields['credit'] - $rs_all->fields['debet'])),
 		));
 
+		if($this->use_db_mirror == 't') {
+			$base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
+		}
+
 		$this->tpl = $tpl;
 	} /*}}}*/
 
@@ -17753,6 +17832,21 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
   function sub_report_trial_balance_new_format($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
   	// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -18484,8 +18578,26 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
     }
 
     //echo "DEBUG:TESTTTTTTTTT $sql";
+
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl =& $tpl;
+
+
   }/*}}}*/
+
+  function _fmt($value, $mode, $dec = 2) {
+    if ($mode === 'is_excel') {
+        return (int)$value == $value ? (int)$value : (float)$value;
+    }
+
+    return number_format((float)$value, $dec);
+  }
+
 
   function sub_report_pendapatan_gross($base) {
     //B: use_db_mirror
@@ -18499,7 +18611,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 		}
 		//E: use_db_mirror
 
-    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
@@ -18839,6 +18951,12 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 
         $rs->movenext();
       }
+    }
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
     }
 
     if ($mode == 'is_csv'){

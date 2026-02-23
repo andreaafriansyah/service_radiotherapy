@@ -5214,6 +5214,18 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+        $base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+ 
+
     //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
@@ -6529,6 +6541,22 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
  
   function sub_stock_detail($base)/*{{{*/
   {
+
+    set_time_limit(0);
+    $sql = "set statement_timeout=0";
+    $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+        $base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+	  
     //if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
@@ -7248,6 +7276,12 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         $tpl->assign(array('row'=>'<tr><td colspan="12">&nbsp</td></tr>','PREVNEXT'=>''));
 		$tpl->Assign('TVT','none');
     }      
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
     
 
     $this->tpl = $tpl;
@@ -11422,6 +11456,23 @@ function  sub_print_po($base)
   function sub_adjustment($base)/*{{{*/
   {
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
+
     $tpl = $base->_get_tpl('pharmacy_depot_adjustment_list.html');
 	$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
@@ -11625,6 +11676,12 @@ function  sub_print_po($base)
       $newtpl->parseConcat();
       $newtpl->echoParsedPage();
       exit;
+    }
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
     }
 
     $this->tpl = $tpl;
@@ -14310,7 +14367,23 @@ function  sub_print_po($base)
 
   function sub_stock_transaction_report ($base)/*{{{*/
   {
-#if($this->S['userdata']->pid=='1' AND $this->get_var('xls') != 'yes')$base->db->debug = true;
+
+    set_time_limit(0);
+    $sql = "set statement_timeout=0";
+    $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+        $base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+	  
+    #if($this->S['userdata']->pid=='1' AND $this->get_var('xls') != 'yes')$base->db->debug = true;
     $tpl = $base->_get_tpl('stok_transaction_report.html');
 
     $mode = $this->get_var('mode');

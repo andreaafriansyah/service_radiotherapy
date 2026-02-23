@@ -4650,8 +4650,16 @@ UNION SELECT 'Direktur RS', '4'";
       'VTOTEM'    => $totem,
     ));
 
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     
         $this->tpl = $tpl;  
+
+
   }/*}}}*/
 
 
