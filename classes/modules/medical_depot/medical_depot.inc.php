@@ -4997,6 +4997,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         $base->kcfg['soft_error'] = true;
        
         //special case
+	$h1 = 't';
         if ($h1 == 't')
         {
           $sql = str_replace('v_gl_transdetail_inventory','inventory_daily',$sql);
@@ -6955,6 +6956,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 //myprint_r($sql);die();
     
 
+     $h1 = 't';
       if ($h1 == 't') 
       {
         $sql = str_replace('gl_transdetail','inventory_daily', $sql);
@@ -8135,6 +8137,21 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     $brg = $this->get_var('brg');
     $kd_brg = $this->get_var('brg');
 
+
+    set_time_limit(0);
+    $sql = "set statement_timeout=0";
+    $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+    $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+    $base->dbQuery("set statement_timeout=0"); // no timeout
+    $base->dbQuery("set work_mem to '1GB'"); // set work memory
+    }
+    //E: use_db_mirror
+
 	$from = $this->get_var('from');
 	
 	if($from=='apotek')
@@ -8288,6 +8305,13 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     {
         $add_field  = " dd.stok_min ";
         $add_field2 = " dd.stok_min ";
+    }
+
+    $h1 = 't';
+    if ($h1 == 't')
+    {
+	    $sql = str_replace('gl_transdetail', 'inventory_daily', $sql);
+	    $sql_stok = str_replace('gl_transdetail', 'inventory_daily', $sql_stok);
     }
     
     if($this->get_var('tampil')=='yes')
@@ -8471,6 +8495,13 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               'PREVNEXT' => ""
         ));
     }
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl = $tpl;
   }/*}}}*/
  
