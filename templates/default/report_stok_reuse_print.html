@@ -23,25 +23,27 @@
 
     <table class="bdr1 pad" width="100%">
         <tr>
-            <th>NO</th>
-            <th>Kode Barang</th>
-            <th>Nama Barang</th>
-            <th>Kode Reuse</th>
-            <th>QTY Penggunaan</th>
-            <th>Penggunaan Ke -</th>
-            <th>Sisa</th>
-            <th>Status</th>
+            <th style="text-align: center;">NO</th>
+            <th style="text-align: center;">Kode Barang</th>
+            <th style="text-align: center;">Nama Barang</th>
+            <th style="text-align: center;">Departement Awal</th>
+            <th style="text-align: center;">Kode Reuse</th>
+            <th style="text-align: center;">QTY Penggunaan</th>
+            <th style="text-align: center;">Penggunaan Ke -</th>
+            <th style="text-align: center;">Sisa</th>
+            <th style="text-align: center;">Status</th>
         </tr>
         <!-- BEGIN DYNAMIC BLOCK: row -->
         <tr>
             <td align="center">{VNO}</td>
-            <td>{VKODE}</td>
-            <td>{VNAMA_BRG}</td>
-            <td>{VKODE_REUSE}</td>
-            <td align="center">{VLIMIT_REUSE}</td>
-            <td align="center">{VLIMIT_REUSE}</td>
-            <td align="center">{VJML_REUSE}</td>
-            <td>{VSTATS}</td>
+                <td>{VKODE}</td>
+                <td>{VNAMA_BRG}</td>
+                <td>{VDEPT}</td>
+                <td>{VKODE_REUSE}</td>
+                <td align="center">{VLIMIT_REUSE}</td>
+                <td align="center">{VJML_REUSE}</td>
+                <td align="center">{VSISA}</td>
+                <td>{VSTATS}</td>
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
     </table>

@@ -15259,7 +15259,6 @@ function  sub_print_po($base)
 		$tampil = $this->get_var('tampil', '');
 		$no_reg = $this->get_var('no_reg');
 		$ifirm_id = $this->get_var('ifirm_id');
-		$mod = $this->get_var('mod', 'report_notbill');
 
     	//XLS ATAU HTML ?
     	if ($this->get_var('xls') == 'yes') {	
@@ -15307,8 +15306,12 @@ function  sub_print_po($base)
 		$sql = "SELECT TO_CHAR(a.tanggal, 'DD Mon YYYY') as tanggal, b.kode_trans_d, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
                            c.pid, b.kode_brg, b.nama_barang, a.no_resep, COALESCE(b.kode_reuse, '-') as kode_reuse,
                            (CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli,
-                           c.no_reg, b.banyak, d.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse,
-						   COALESCE(j.ifirm_name, 'Umum') as penjamin, get_name(a.create_id) as user_create
+                           c.no_reg, b.banyak, d.limit_reuse,
+                           COALESCE(j.ifirm_name, 'Umum') as penjamin, get_name(a.create_id) as user_create,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY b.kode_reuse
+                                ORDER BY a.tanggal ASC, a.kode_trans ASC
+                            ) AS jumlah_reuse
                     FROM transaksi a
                     JOIN transaksi_d b ON a.kode_trans = b.kode_trans
                     JOIN regpatient c ON a.noreg = c.regpid
@@ -15317,15 +15320,10 @@ function  sub_print_po($base)
                     LEFT JOIN department g ON c.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
                     LEFT JOIN reuse_brg i ON b.kode_reuse = i.kode_reuse
-					LEFT JOIN insurance_firm j ON c.ifirm_id = j.ifirm_id
-                    LEFT JOIN (
-                        SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
-                        FROM transaksi_d
-                        GROUP BY kode_reuse 
-                    ) x ON x.kode_reuse = b.kode_reuse
-                    WHERE DATE(a.tanggal) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') 
+                    LEFT JOIN insurance_firm j ON c.ifirm_id = j.ifirm_id
+                    WHERE DATE(a.tanggal) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."')
                     $addsql
-					AND b.kode_reuse <> ''
+                    AND b.kode_reuse <> ''
                     AND b.is_reuse IS TRUE
                     AND a.not_billed = 'f'
                     ORDER BY a.tanggal ASC";
@@ -15384,23 +15382,9 @@ function  sub_print_po($base)
 				'VUSER'			=> $rs->fields['user_create']
 			));
 
-			if ($no_resep_temp != $rs->fields['no_resep'])
-				$total_resep += 1;
-
-			$no_resep_temp = $rs->fields['no_resep'];
-			$subtotal += $rs->fields['total'];
-			$tot_wacc += $rs->fields['wacc'];
-
 			$tpl->parseConcatDynamic('row');
 			$rs->movenext();
 		}
-
-		$url_search = "";
-		$url_search .= 'printnew.php?mod=pharmacy_depot_nh&cmd=list_not_billed&xls=yes';
-		$url_search .= '&tgl1='.$tgl1.'&tgl2='.$tgl2.'&kode_gk='.$kode_gk;
-		$url_search .= '&kode_brg='.$kode_brg.'&brg='.$brg;
-		$url_search .= '&no_rm='.$no_rm.'&nama_pasien='.$nama_pasien;
-		$url_search .= '&kat='.$kat.'&no_reg='.$no_reg.'&'.MYSID;
 		
 		$sql_firm = "(SELECT 'UMUM' AS ifirm_name, 0 AS ifirm_id)
                   UNION
@@ -15426,7 +15410,6 @@ function  sub_print_po($base)
 		  	'MOD'			=> $mod,
 		  	'REG'			=> $base->getlang('No. Reg'),
 		  	'NOREG'			=> $no_reg,
-		  	'URL_SEARCH'	=> $url_search,		
 			'MOD_PRINT'	=> $mod=='room_depot' ? 'room_depot_noheader' : 'pharmacy_depot_nh',
 		));
 
@@ -15562,15 +15545,17 @@ function  sub_print_po($base)
 			$sisa = floatval($rs->fields['limit_reuse']) - floatval($rs->fields['jumlah_reuse']);
 
 			$tpl->assignDynamic('row', array(
-				'VNO'			=> ++$no,
-				'VKODE'			=> $rs->fields['kode_brg'],
-				'VNAMA_BRG'		=> $rs->fields['nama_brg'],
+				'VNO'           => ++$no,
+				'VKODE'         => $rs->fields['kode_brg'],
+				'VNAMA_BRG'     => $rs->fields['nama_brg'],
 				'VKODE_REUSE'   => $rs->fields['kode_reuse'],
 				'VLIMIT_REUSE'  => $rs->fields['limit_reuse'],
-				'VJML_REUSE'	=> $rs->fields['jumlah_reuse'],
-				'VSTATS'		=> $stats,
-				'VSISA'			=> $sisa
+				'VJML_REUSE'    => $rs->fields['jumlah_reuse'],
+				'VSISA'			=> $sisa,
+				'VDEPT'         => $rs->fields['name_formal'],
+				'VSTATS'        => $stats
 			));
+
 
 			if ($no_resep_temp != $rs->fields['no_resep'])
 				$total_resep += 1;

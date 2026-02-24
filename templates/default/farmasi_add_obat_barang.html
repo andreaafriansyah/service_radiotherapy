@@ -84,7 +84,9 @@ $(document).ready(function() {
 	$('#is_reuse').change(function () {
 		if ($(this).is(':checked')) {
 			$('#limit_reuse').css('display', '');
+			$('#special_reuse').css('display', '');
 		} else {
+			$('#special_reuse').css('display', 'none');
 			$('#limit_reuse').css('display', 'none');
 		}
 	});
@@ -1115,6 +1117,14 @@ $('#preview').html('');
 						<label>{{Limit Reuse}}</label>
 						<span>
 							<input type="text" name="limit_reuse" value="{vlimit_reuse}"> 
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="sxt"  id="special_reuse" {DISP_REUSE} {HIDE_IS_EDIT_HNA}>
+					<div>
+						<label>{{Special Reuse}}</label>
+						<span>
+							<input type="checkbox" name="special_reuse" class="special_reuse" {special_reuse} >
 						</span>
 					</div>
 				</fieldset>
