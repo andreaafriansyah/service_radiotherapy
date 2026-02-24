@@ -5067,7 +5067,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			}
 				
 			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
-					 FROM (".$sqlnew.") x ";
+					 FROM (".$sql.") x ";
 
 			$rsx = $base->dbquery($sqlc);
 			$tamount  = floatval($rsx->fields['debminkredit']) + floatval($amount_manual);
@@ -5761,19 +5761,19 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 //        $base->db->debug = true;
         //luki: buat di temporary table spy saat sum() bisa query ke temposrary table
         $base->db->beginTrans();
-        $sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
+        /*$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
-        $sqlnew = "SELECT * FROM my_inventory_tmp";
+	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
 		
         $p = new TeraNavbar($base);
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
         if ($is_excel == 1) 
         {
-          $rs = $base->dbquery($sqlnew); //ngga ada paging
+          $rs = $base->dbquery($sql); //ngga ada paging
         }
         else
         {
-          $rs = $p->Execute($sqlnew,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+          $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
         }
         $l= "";
         $links = $p->getlinks("all","on");
@@ -5804,7 +5804,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					 FROM (".$sql.") x ";
       **/
 			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
-					 FROM (".$sqlnew.") x ";
+					 FROM (".$sql.") x ";
 
 			$rsx = $base->dbquery($sqlc);
 			$tamount  = $rsx->fields['debminkredit'];
@@ -6558,7 +6558,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
      }
     //E: use_db_mirror
 	  
-    //if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
+    if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
     $mode = $this->get_var('mode');
@@ -6979,9 +6979,9 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
       //luki: biar ga 2x query berat ...
         //luki: buat di temporary table spy saat sum() bisa query ke temposrary table
         $base->db->beginTrans();
-        $sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
+        /*$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
-        $sqlnew = "SELECT * FROM my_inventory_tmp";
+	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
     }
 
 
@@ -7001,11 +7001,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     
 		if ($this->get_var('xls') == 'yes')
 		{
-		  $rs = $base->dbquery($sqlnew); //ngga ada paging
+		  $rs = $base->dbquery($sql); //ngga ada paging
 		}
 		else
 		{
-		  $rs = $p->Execute($sqlnew,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+		  $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
 		}
 		//buat total
 		//$rsx = $base->dbquery($sql);
@@ -7149,9 +7149,83 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			      SUM(x.masuk) as allmasuk,
                       	      SUM(x.keluar) as allkeluar,
                       	      SUM(x.adj) as alladj
-			   FROM (".$sqlnew.") x ";
+			   FROM (".$sql.") x ";
 			//echo "<pre>$sqlc</pre>";
-			$sqlc = "SELECT SUM(x.amount_awal) as tvawalamount,
+			//
+
+			$sqlc = "
+WITH my_inventory_tmp AS (
+    $sql
+)
+SELECT
+    SUM(x.amount_awal) as tvawalamount,
+    SUM(x.masuk_amount) as tvinamount,
+    SUM(COALESCE(x.keluaramount,0)) as keluaramount,
+    SUM(COALESCE(x.masukamount,0)) as masukamount,
+    SUM(COALESCE(x.adjamount,0)) as adjamount,
+    SUM(x.keluar_amount) as tvoutamount,
+    SUM(x.adj_amount) as tvadjamount,
+    SUM(x.amount) as tvamount,
+    SUM(x.awal) as allawal,
+    SUM(x.masuk) as allmasuk,
+    SUM(x.keluar) as allkeluar,
+    SUM(x.adj) as alladj
+FROM (
+    SELECT
+	COALESCE(ROUND(
+	    CASE WHEN y.tots != 0
+		THEN y.wacc_pergerakan * y.masuk
+		WHEN y.pergerakan_wac != 0
+		THEN (y.masuk * y.wac_awal) + y.pergerakan_wac
+		ELSE y.masuk_amount
+	    END
+	),0) as masukamount,
+
+	COALESCE(ROUND(
+	    CASE WHEN y.tots != 0
+		THEN y.wacc_pergerakan * y.keluar
+		WHEN y.pergerakan_wac != 0
+		THEN y.wac_awal * y.keluar
+		ELSE y.keluar_amount * -1
+	    END
+	),0) as keluaramount,
+
+	COALESCE(ROUND(
+	    CASE WHEN y.tots != 0
+		THEN y.wacc_pergerakan * y.adj
+		WHEN y.pergerakan_wac != 0
+		THEN y.wac_awal * y.adj
+		ELSE y.adj_amount
+	    END
+	),0) as adjamount,
+
+	y.*
+    FROM (
+	SELECT
+	    *,
+	    (amount - amount_awal)
+		/ (CASE WHEN (masuk + keluar + adj) = 0
+		   THEN 1 ELSE (masuk + keluar + adj) END)
+		as wacc_pergerakan,
+
+	    CASE WHEN awal > 0
+		THEN amount_awal / COALESCE(awal,1)
+		ELSE 0
+	    END as wac_awal,
+
+	    (masuk + keluar + adj) as tots,
+	    (amount - amount_awal) as pergerakan_wac,
+
+	    COALESCE(masuk_amount,0)
+		/ (CASE WHEN masuk = 0 THEN 1 ELSE masuk END)
+		as wacnew
+
+	FROM my_inventory_tmp
+    ) y
+) x
+";
+
+			$sqlc_hide = "SELECT SUM(x.amount_awal) as tvawalamount,
                                 SUM(x.masuk_amount) as tvinamount,
                                 SUM(COALESCE(x.keluaramount,0)) as keluaramount,
                                 SUM(COALESCE(x.masukamount,0)) as masukamount,
@@ -14836,9 +14910,9 @@ function  sub_print_po($base)
       //luki: biar ga 2x query berat ...
         //luki: buat di temporary table spy saat sum() bisa query ke temposrary table
         $base->db->beginTrans();
-        $sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
+        /*$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
-        $sqlnew = "SELECT * FROM my_inventory_tmp";
+	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
     }
 
 
@@ -14855,11 +14929,11 @@ function  sub_print_po($base)
     
       if ($this->get_var('xls') == 'yes')
       {
-        $rs = $base->dbquery($sqlnew); //ngga ada paging
+        $rs = $base->dbquery($sql); //ngga ada paging
       }
       else
       {
-        $rs = $p->Execute($sqlnew,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+        $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
       }
       //buat total
       //$rsx = $base->dbquery($sql);
@@ -15025,7 +15099,7 @@ function  sub_print_po($base)
               SUM(x.masuk) as allmasuk,
                                 SUM(x.keluar) as allkeluar,
                                 SUM(x.adj) as alladj
-           FROM (".$sqlnew.") x ";
+           FROM (".$sql.") x ";
         //echo "<pre>$sqlc</pre>";
         $rsx = $base->dbquery($sqlc);
         $TVAWALAMOUNT = $rsx->fields['tvawalamount'];
@@ -15109,7 +15183,7 @@ function  sub_print_po($base)
 
   function sub_list_not_billed ($base) /*{{{*/
 	{
-	//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
     	$kode_gk = $this->get_var('kode_gk');
@@ -15216,7 +15290,7 @@ function  sub_print_po($base)
 
 		($kat != '') ? $addsqlkel = " AND j.kel_brg = '".$kat."'" : $addsqlkel = "";
 
-		$sql = "SELECT TO_CHAR(a.tanggal, 'DD Mon YYYY') AS tanggal, d.kode_brg, d.nama_barang, d.kode_satuan, d.harga_satuan,
+		/*$sql = "SELECT TO_CHAR(a.tanggal, 'DD Mon YYYY') AS tanggal, d.kode_brg, d.nama_barang, d.kode_satuan, d.harga_satuan,
 					d.banyak::INTEGER, (d.harga_satuan * d.banyak::INTEGER) AS total, b.pid,
 					(SELECT name_real || ' ' || CASE WHEN (name_marga) IS NULL THEN '' ELSE name_marga END FROM person WHERE pid = b.pid) AS name_real,
 					(SELECT name_formal FROM department WHERE did = b.current_dept_nr) AS name_formal,
@@ -15232,7 +15306,7 @@ function  sub_print_po($base)
             aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL AND
             aa.reff_code=a.no_resep AND aa.kode_brg=d.kode_brg
           ) AS wacc,
-					*/
+					
 					a.not_billed
 		      	FROM transaksi a
                 LEFT JOIN (SELECT f.is_confirmed, g.kode_trans, f.amount
@@ -15246,7 +15320,65 @@ function  sub_print_po($base)
 			  	WHERE c.kode_otoritas_d = a.kode_gk AND c.kode_otoritas = '2' AND c.is_apotek = '0' AND a.noreg = b.regpid
 			  		AND i.kode_brg = d.kode_brg AND j.kel_brg = i.kel_brg
 					AND DATE(a.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}') $addsql $addsqlkel
-				ORDER BY a.tanggal DESC, b.pid, b.current_dept_nr";
+					ORDER BY a.tanggal DESC, b.pid, b.current_dept_nr";*/
+		$sql = "SELECT
+    TO_CHAR(a.tanggal, 'DD Mon YYYY') AS tanggal,
+    d.kode_brg,
+    d.nama_barang,
+    d.kode_satuan,
+    d.harga_satuan,
+    d.banyak::INTEGER,
+    d.harga_satuan * d.banyak::INTEGER AS total,
+    b.pid,
+    p.name_real || ' ' || COALESCE(p.name_marga, '') AS name_real,
+    dep.name_formal,
+    p.sex,
+    a.no_resep,
+    c.otoritas_d,
+    get_name(a.create_id) AS user,
+    b.current_dept_nr,
+    b.no_reg,
+    j.kel_brg,
+    CASE
+        WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'UMUM'
+        ELSE k.ifirm_name
+    END AS penjamin,
+    a.not_billed,
+    h.is_confirmed
+FROM transaksi a
+JOIN regpatient b ON b.regpid = a.noreg
+JOIN mst_otoritas_d c ON c.kode_otoritas_d = a.kode_gk
+JOIN transaksi_d d ON d.kode_trans = a.kode_trans
+JOIN mst_barang i ON i.kode_brg = d.kode_brg
+JOIN mst_kel_brg j ON j.kel_brg = i.kel_brg
+LEFT JOIN person p ON p.pid = b.pid
+LEFT JOIN department dep ON dep.did = b.current_dept_nr
+LEFT JOIN insurance_firm k ON k.ifirm_id = b.ifirm_id
+LEFT JOIN (
+    SELECT DISTINCT ON (g.kode_trans)
+        g.kode_trans,
+        f.is_confirmed
+    FROM bill_patient_row f
+    JOIN transaksi_d g ON f.bill_id = g.kode_trans_d
+    JOIN transaksi x ON g.kode_trans = x.kode_trans
+    WHERE
+        f.is_confirmed = 't'
+        AND f.bphid IN (16, 40)
+        AND x.tanggal >= '{$tgl1}'::date
+        AND x.tanggal < ('{$tgl2}'::date + INTERVAL '1 day')
+) h ON h.kode_trans = a.kode_trans
+WHERE
+    c.kode_otoritas = '2'
+    AND c.is_apotek = '0'
+    AND a.tanggal >= '{$tgl1}'::date
+    AND a.tanggal < ('{$tgl2}'::date + INTERVAL '1 day')
+    $addsql
+    $addsqlkel
+ORDER BY
+    a.tanggal DESC,
+    b.pid,
+    b.current_dept_nr
+";
 		if ($this->get_var('xls') == "yes") {
 			$rsn = $rs = $base->dbQuery($sql);
 		} else {
