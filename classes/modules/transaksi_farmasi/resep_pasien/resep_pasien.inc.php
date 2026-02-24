@@ -5612,6 +5612,8 @@ class resep_pasien extends transaksi_farmasi
         $rec2["lama_penggunaan"]        = $v[24]; # penyesuaian omni
         $rec2["satuan_pakai"]           = $v[25]; # penyesuaian omni
         $rec2["ppid"]                   = $v[26]; # ppid paket
+        $rec2['is_reuse']        = $base->dbGetOne("Select is_reuse from mst_barang where kode_brg = '".$kode_brg."'");
+
         if($is_edit_23 == 't'){
 					$rec2["status_obat"] = 1; # update status_obat buat_obat23 - isal 22 juli 2021
         }
