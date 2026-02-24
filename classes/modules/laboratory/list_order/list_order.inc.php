@@ -1158,7 +1158,8 @@ class list_order extends laboratory
 				$perawat_id = $this->get_var('perawat_id');
 				$nomer_lab = $this->get_var('nomer_lab','null');
 			  	$tester_id = $this->get_var('tester_id');
-				$q = "UPDATE laboratory_order_chem SET tgl_konfirm = NOW(), tester_id = ".$tester_id." , konfirm_id = ".$_SESSION['userdata']->pid.", perawat_id = ".$perawat_id.", no_lab = ".$nomer_lab."  WHERE locid = $locid";
+				$q = "UPDATE laboratory_order_chem SET sampling_date = NOW(), diterima_date = NOW(), issued_date = NOW(), efektif_date = NOW(), 
+					tgl_konfirm = NOW(), tester_id = ".$tester_id." , konfirm_id = ".$_SESSION['userdata']->pid.", perawat_id = ".$perawat_id.", no_lab = ".$nomer_lab."  WHERE locid = $locid";
 				//$q = "UPDATE laboratory_order_chem SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE locid = $locid";
 				$ok = $base->dbQuery($q);
 
@@ -3178,7 +3179,7 @@ class list_order extends laboratory
 			$tgl_diterima = $this->get_var('tgl_diterima', '', 'txt').' '.$this->get_var('jam_diterima', '', 'txt').':00';
 			$tgl_issued = $this->get_var('tgl_issued', '', 'txt').' '.$this->get_var('jam_issued', '', 'txt').':00';
 			$tgl_efektif = $this->get_var('tgl_efektif', '', 'txt').' '.$this->get_var('jam_efektif', '', 'txt').':00';
-			#var_dump($tgl_sampling);
+		 	$hl7_cate = $this->get_var('hl7_cate', 'LAB', 'txt');	
 			//*/
 			$finish_datetime = $this->P['finish_date'] . ' ' . $this->P['finish_time'];
 			
@@ -3212,7 +3213,7 @@ class list_order extends laboratory
 			$record['specimen_id'] = $this->get_var('iduser');
 			// $record['specimen_date'] = $this->get_var('datespeciment');
 			$record['type_conclusion'] = $this->P['type_c'];
-			$record['hl7_category'] = $this->P['hl7_cate'];
+			$record['hl7_category'] = $hl7_cate;
 
 			$sql_or = "SELECT * from laboratory_order_chem WHERE locid='$locid'";
 			$rs_chem = $base->db->Execute($sql_or);
@@ -3897,6 +3898,7 @@ class list_order extends laboratory
   function sub_get_update_list_order($base)/*{{{*/
   {
 		// $base->db->debug = true;
+	  ob_clean();
     $sql = "SELECT 	a.locid 
             FROM 	laboratory_order_chem a LEFT JOIN person d ON a.create_id = d.pid,person b,regpatient c -- , bill_patient x
             WHERE 	a.regpid=c.regpid 
@@ -3915,13 +3917,13 @@ class list_order extends laboratory
     
     if(!$rs->EOF)
     {
-      $ret = "-= Ada Order Lab Baru =-";
+      echo "-= Ada Order Lab Baru =-";
     }
     
-		if ($this->S['userdata']->pid == 1) 
+/*		if ($this->S['userdata']->pid == 1) 
       echo "-= Ada Order Lab Baru =-";
 		else 
-			echo $ret;
+			echo "-= Ada Order Lab Baru =-";*/
     exit();
   }/*}}}*/
 

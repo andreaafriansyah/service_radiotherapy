@@ -39,3 +39,7 @@ esign/signed/*
 *.swo
 medical_documents/
 medical_documents/#recycle/
+create_ar_bpjs_file/*
+audio/*
+hasil_penunjang/*
+logs_hl7/*

@@ -697,16 +697,14 @@ function setKarakter(id){
 	}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
 		document.getElementById('skid').value = 3;
 	}else if (id == 'KEMOTERAPI') {
-      document.getElementById('skid').value = 4;
-   } else if (id == 'GAS MEDIS CHARGE') {
-      document.getElementById('skid').value = 6;
-   }else{
-			document.getElementById('skid').value = 2;
-		}
-  
-  if(id == 'GAS MEDIS'){
-		document.getElementById('hrg_stndr').value = 0
+      		document.getElementById('skid').value = 4;
+   	} else if (id == 'GAS MEDIS CHARGE') {
+		document.getElementById('ppn_rj').value = 0
+      		document.getElementById('skid').value = 6;
+   	}else{
+		document.getElementById('skid').value = 2;
 	}
+ 
 }
 
 function maxKarakter(){
@@ -1279,6 +1277,7 @@ $('#preview').html('');
 						<input type="text" id="stok_min"  name="stok_min"  value="{VSTOK_MIN}" style="text-align: right;" />
 					</div>
 				</fieldset>
+				
 				<fieldset {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{Indikasi} </label>

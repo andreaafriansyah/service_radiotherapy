@@ -434,9 +434,9 @@ class ugd extends Modules
      * author icep@terakorp.com [100512]
      * di midifikasi dari sub_ugd_view_wait_old
     */
-    function sub_ugd_view_wait($base)/*{{{*/
-  	{
-			// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    	function sub_ugd_view_wait($base)/*{{{*/
+	{
+			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
@@ -486,9 +486,9 @@ class ugd extends Modules
 
         if($pid2 > 2147483647)
             die('<script language="javascript">
-							alert(\''.$base->getLang('Masukkan No. RM dengan benar !').'\');
-							window.location.replace(\'?mod=ugd_wait&'.MYSID.'\');
-						</script>');
+		alert(\''.$base->getLang('Masukkan No. RM dengan benar !').'\');
+		window.location.replace(\'?mod=ugd_wait&'.MYSID.'\');
+	    </script>');
 	$rs_keluar = $base->dbQuery("SELECT 'ALL' as ket, 0 as id UNION ALL SELECT 'Sudah Keluar' as ket, 1 as id UNIOn ALL SELECT 'Belum Keluar' as ket, 2 as id");
         $cb_keluar = $rs_keluar->GetMenu2('rsk', $rsk, true, false, 0, 'class="textbox" id="rsk"');
 
@@ -548,30 +548,22 @@ class ugd extends Modules
     	$sql = "SELECT
                 c.name_real,c.name_marga,a.pid,b.name_short,b.did,to_char(a.reg_date,'DD Mon YYYY HH24:MI:SS') AS reg_date,
                 b.name_formal,c.sex,a.regpid,a.status AS nopanggil,
-                (SELECT d.nama FROM list_dokter d WHERE pid=a.doctor_id LIMIT 1) AS nama_dokter,
-                (SELECT e.start_hour||'.00 - '||e.end_hour ||'.00'
-                 FROM doctor_schedule e 
-                 WHERE 
-                  e.pid=a.doctor_id AND 
-                          date_part('dow',a.reg_date)=e.weekday AND
-                          date_part('hour',a.reg_date) >= e.start_hour AND
-                          date_part('hour',a.reg_date) <= e.end_hour
-                LIMIT 1) AS jadwal,(cast(cast(a.reg_date as text) as date) = current_date) as wkt,c.title
-								, (COALESCE((SELECT FALSE FROM regpatient x WHERE x.referral_registration = a.regpid LIMIT 1), TRUE)
-									AND (EXTRACT(EPOCH FROM (now() - a.reg_date))::INTEGER / 3600) > 6) AS is_overtime
+		e.name_real as nama_dokter, a.no_reg,
+                (cast(cast(a.reg_date as text) as date) = current_date) as wkt,c.title
+			, (rref.regpid IS NULL
+        			AND (EXTRACT(EPOCH FROM (now() - a.reg_date)) / 3600) > 6
+    			) AS is_overtime 
                 FROM person c
-								INNER JOIN regpatient a ON a.pid = c.pid
-								INNER JOIN department b ON a.current_dept_nr = b.did AND b.dept_code='ugd'
-								LEFT JOIN regpatient d ON d.referral_registration = a.regpid
+			INNER JOIN regpatient a ON a.pid = c.pid
+			INNER JOIN department b ON a.current_dept_nr = b.did AND b.dept_code='ugd'
+			LEFT JOIN regpatient d ON d.referral_registration = a.regpid
+			LEFT JOIN regpatient rref ON rref.referral_registration = a.regpid
+			JOIN person e ON a.doctor_id = e.pid
                 WHERE 1=1
-            	  -- AND cast(cast(a.reg_date as text) as timestamp) > (NOW()- interval '7 days') 
-								-- AND a.is_discharged='f' 
-								AND a.is_in_dept != 't' AND a.ugd_type=1
-								-- AND date(a.reg_date) BETWEEN '".$start."' AND '".$end."' 
+			AND a.is_in_dept != 't' AND a.ugd_type=1	
 		  $w_date
                   $addSQL
-            	  ORDER BY a.reg_date DESC
-                ";
+            	  ORDER BY a.reg_date DESC";
         //var_dump("<pre>".$sql."</pre>");
 
 			if ($is_excel || $is_print) {
@@ -608,37 +600,37 @@ class ugd extends Modules
     	$no = 1+$arr['row']*$maxnum;
     	
     	if($rs->EOF){
-    			$tpl ->assign("row","<tr><td colspan='9'>tidak ada data</td></tr>");
+    		$tpl ->assign("row","<tr><td colspan='9'>tidak ada data</td></tr>");
     	} else {
             while (!$rs->EOF) {
                 $nopanggil = intval($rs->fields['nopanggil']);
                 if ($nopanggil == 0) $nopanggil = 1;
                 $tpl->assignDynamic('row',array(
-    				'VBG'     => ($rs->fields['wkt']=='f')?'#cccccc':'#f5f5f5',
+    		    'VBG'     => ($rs->fields['wkt']=='f')?'#cccccc':'#f5f5f5',
                     'NAME'    => $rs->fields['name_real'] . ($rs->fields['title'] ? ' ,'.$rs->fields['title'] : ''),
                     'SEX'     => $base->getLang($this->get_sex($rs->fields['sex'])),
                     'SEXIMG'  => $this->get_sex_image($rs->fields['sex']),
                     'NUM'     => "&nbsp;". $i,
                     'PID'     => $rs->fields['pid'],
                     'REGPID'  => $rs->fields['regpid'],
-                    'NDOCTOR' => $rs->fields['nama_dokter'],
-                    'VJADWAL' => $rs->fields['jadwal'],
+                    'NDOCTOR' => $rs->fields['nama_dokter'], 
                     'SID'     => MYSID,
                     'NOP'     => $nopanggil,
                     'SELECT'  => $base->getLang("Sudah Periksa"),
                     'SELESAI' => $base->getLang("Pasien Sudah Selesai"),
                     'REGID'   => "&nbsp;". $this->get_medical_record_id($rs->fields['pid']),
-                    'NOKUNJ'  => "&nbsp;". $this->get_admit_id($rs->fields['regpid']),
+                    'NOKUNJ'  => "&nbsp;". $rs->fields['no_reg'],
                     'TIME'    => "&nbsp;". $rs->fields['reg_date'],
-										'COLOR_CLASS' => $rs->fields['is_overtime'] == 't' ? 'bg-color-redLight' : '',
-    			));
-    			$tpl->parseConcatDynamic('row');
-    			$rs->movenext();
+		    'COLOR_CLASS' => $rs->fields['is_overtime'] == 't' ? 'bg-color-redLight' : '',
+		));
+
+    		$tpl->parseConcatDynamic('row');
+    		$rs->movenext();
                 $no++;
-    		}
+    	    }
     	}
     	$this->tpl = $tpl;
-  	}/*}}}*/
+      }/*}}}*/
 
   	/*
      * fungsi sub_ugd_view_wait [new]

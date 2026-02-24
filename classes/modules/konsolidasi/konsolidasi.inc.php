@@ -2134,8 +2134,12 @@ class konsolidasi extends Modules
     }
 
     private function logData($base,$url, $data = [], $response = []) {
+
+         $created_by = (isset($_SESSION['userdata']->pid) && $_SESSION['userdata']->pid != '') 
+                        ? $_SESSION['userdata']->pid : -845;
+
         $sql_api = "INSERT INTO api_konsol_log (endpoint, data, log_response, status, created_by, created_at) 
-                        VALUES('$url', '".json_encode($data)."', '".json_encode($response)."',1, ".$_SESSION['userdata']->pid.", 'NOW()')";
+                        VALUES('$url', '".json_encode($data)."', '".json_encode($response)."',1, $created_by, 'NOW()')";
         $ok    = $base->dbquery($sql_api);
         return $ok;
     }

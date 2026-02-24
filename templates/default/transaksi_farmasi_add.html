@@ -85,6 +85,19 @@
 
 <script type="text/javascript">
 
+ $(function () {
+    var $mr = $('#no_mr_otc');
+
+    if ($mr.length) {
+        $mr.on('input', function () {
+            var clean = this.value.replace(/[^0-9]/g, '');
+            if (this.value !== clean) {
+                this.value = clean;
+            }
+        });
+    }
+});
+
   $(document).ready(function(){
     $(".search-toggle a").click(function(){
       $("#patient-details").slideToggle();

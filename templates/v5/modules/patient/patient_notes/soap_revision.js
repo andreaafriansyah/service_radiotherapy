@@ -219,7 +219,7 @@ var SoapRevision = {
 			      	data: data,
 			      	type: 'get',
 			      	success: function(res) {
-			      	if(res == '200 OK') {
+			      	if(res.status == 200) {
 			      		$.bigBox({
 			                title : 'Proses berhasil',
 			                content : 'Revisi SOAP berhasil disimpan',
@@ -236,7 +236,6 @@ var SoapRevision = {
 			      	} else {
 			      		alert('SOAP Revision Failed.');
 			      	}
-
 			      	}
 			      })
 			});

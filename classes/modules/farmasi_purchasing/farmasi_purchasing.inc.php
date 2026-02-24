@@ -3631,7 +3631,7 @@ class farmasi_purchasing extends modules
   # PO START
   function sub_list_po($base)/*{{{*/
   {
-    if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //if($this->S['userdata']->pid==1)$base->db->debug=true;
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
@@ -3725,7 +3725,23 @@ class farmasi_purchasing extends modules
     UNION SELECT 'Berhasil Terkirim', 'sended'";
     $rs_status = $base->dbQuery($sql_status);
     $cb_status = $rs_status->GetMenu2('status_bridging', $status_bridging, true, false, 0, "class='textbox'");
-		
+
+    // config tte po
+    $config_tte = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'user_tte_po'"); 
+    $allow = false;
+    $allowed_pid = null;
+    $pid_login = $this->S['userdata']->pid;
+if ($config_tte != '') {
+    $arr_pid = explode(',', $config_tte);
+
+    foreach ($arr_pid as $pid) {
+        if (trim($pid) == $pid_login) {
+		$allow = true;
+		$allowed_pid = $pid_login;
+            break;
+        }
+    }
+}  
     $tpl->Assign(array(
       'VCB_PPGOS'          => $cb_status,
       'TITLE'     => $title,    
@@ -3759,6 +3775,7 @@ class farmasi_purchasing extends modules
     'IS_BRIDGING_PPGOS' => $isBridgingPPGOS,
     'checked_closed'  => ($is_close === 't') ? 'checked' : '',
     'VUSERID_ESIGN' => $this->S['userdata']->pid,
+    'DISP_ESIGN2' => ($allow)?'' : 'none'
     ));
     
     $addsql = ($is_lab=='t')?" AND a.is_lab='t'":" AND a.is_lab<>'t' ";
@@ -3826,6 +3843,10 @@ class farmasi_purchasing extends modules
 					   TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date, TO_CHAR(a.request_ddate,'dd-mm-YYYY') AS tgl_kirim, b.banyak ||' '|| b.kode_satuan as qty,
 					   e.otoritas_d AS room, b.subtot as total, d.nama_supp AS pbf, a.keterangan as desc,
 					   a.petugas_peminta as user, a.kode_spbgb AS kode, a.project_code AS kode_rev
+						 , a.approve_name, a.approve_name_t2, a.approve_name_t3
+                                                , a.approve_time, a.approve_time_t2, a.approve_time_t3
+                                                , a.reject_name, a.reject_time
+                                                , a.is_approve, a.reject_at
 						,(SELECT x.kode_spbgk FROM spb_gudang_kecil x,spb_gudang_kecil_d z where x.kode_spbgk=z.kode_spbgk AND z.kode_spbgk_d=b.nomorpr_d) as nomor_pr
 						 ,(SELECT TO_CHAR(x.tgl_spbgk,'dd-mm-YYYY') FROM spb_gudang_kecil x,spb_gudang_kecil_d z where x.kode_spbgk=z.kode_spbgk AND z.kode_spbgk_d=b.nomorpr_d) as tgl_pr
 				FROM spb_gudang_besar a
@@ -4062,7 +4083,23 @@ class farmasi_purchasing extends modules
       }
 
       if(!$isBridgingPPGOS || $rs->fields['ppgos_tipe_po'] == '') $bridging = '';
+
+      if($e_s->status_req_disp[$rs->fields['esign_status']]){
+      $print_esign =
+    '<a class="btn btn-default btn-sm" id="btnEsignDoc"
+        title="Dokumen E-Sign"
+        data-regpid="0"
+        data-esign-reff-id="' . $rs->fields['po_id'] . '"
+        data-esign-source="purchasing"
+        data-esign-regpid="0">
+        Print E-Sign
+    </a>';
+
+      } else{
+		     
+	      $print_esign = '';
       
+      }
   
 		  $tpl->assignDynamic('row',array(
 			'no'     => $no,
@@ -4085,9 +4122,10 @@ class farmasi_purchasing extends modules
       'CHECKLIST_PPGOS' => $checklist_ppgos,
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
-      'VUSERPO' => $rs->fields['modify_id'],
+      'VUSERPO' => $allowed_pid,
       'DISP_ESIGN' => empty($rs->fields['is_approve']) ? 'none' : (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false ? '' : 'none'),
       'VREGPID' => 0,
+      'VPRINT_ESIGN' => $print_esign
 		  ));  
 	  }
 	  else
@@ -7229,6 +7267,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'COLSPANTOTAL'  => $is_log == 't' ? '7' : '6',
             'VKODE_SPGB'  => $kode_spbgb,
             'VGABUNG'  => $gabung,
+	    'DISPESIGN'  => $from == "esign" ? 'none' : '',
 
             'VDISPDEF'   => $jenis_print != 'def' ? 'none' : '',
             'VDISPCAT'   => $jenis_print != 'cat' ? 'none' : '',

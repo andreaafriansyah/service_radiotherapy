@@ -320,7 +320,7 @@
 			<fieldset class="thd">
 				<div>
 					<label class="required">{NAME_REAL} *</label>
-					<input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" size="44" maxlength="127">
+					<input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" size="44" maxlength="127" onblur="document.getElementById('satusehat_nama').value=this.value;">
 				</div>
 			</fieldset>
 			<fieldset class="fth">
@@ -673,7 +673,24 @@
 				</fieldset>
 			</div>
 		</div>
-
+		<header>{{SATUSEHAT}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{{IHS NAKES}}</label>
+					<input name="ihs_nakes" type="text" id="ihs_nakes" value="{VIHS_NAKES}" maxlength="50">
+					<span class="float-fix">
+						<input type="button" class="btn btn-success" value="cek ihs pegawai" onClick="check_ihs('{VNAT_IDNR}');">
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{NAMA SATUSEHAT}}</label>
+					<input name="satusehat_nama" type="text" id="satusehat_nama" value="{VSATUSEHAT_NAMA}">
+				</div>
+			</fieldset>
+		</div>
 		<input name="act" type="hidden" value="{VACT}">
 		<input name="pid" type="hidden" id="pid" value="{VPID}">
 		<input name="esign_certified" id="esign_certified" type="hidden" value="{VESIGN_CERTIFIED}">

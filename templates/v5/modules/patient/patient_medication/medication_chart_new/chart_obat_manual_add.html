@@ -1,0 +1,399 @@
+<!-- START : chart_obat_manual_add.html -->
+<style>
+    #legend {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+
+        .legend-container {
+            background: #FCFDF5;
+            border: 2px solid #FFF;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .4);
+            padding: 0;
+            margin: 5px 20px;
+            font-size: 10pt;
+        }
+    }
+
+    table.utama tr td {
+        border: 1px solid #c7c7c7;
+        padding: 10px !important;
+    }
+
+    tr td.label {
+        all: revert;
+    }
+
+    tr td.label {
+        font-weight: bold;
+        vertical-align: middle;
+        text-align: right;
+        color: black;
+        background-color: #ddd;
+        border: 1px solid #c7c7c7;
+    }
+
+    footer,
+    header {
+        border: 1px solid #c7c7c7;
+        width: 98% !important;
+        margin: auto;
+        padding: 10px !important;
+    }
+
+    footer .btn {
+        border: 1px solid #c7c7c7;
+    }
+
+    header {
+        font-size: 12pt;
+        font-weight: bold;
+        background-color: #ddd;
+    }
+
+    #content {
+        padding-top: 0px !important;
+    }
+
+    textarea {
+        width: 100%;
+    }
+
+    .a_span {
+        color: purple;
+        cursor: pointer;
+    }
+</style>
+<div class="general-container">
+    <form class="forms" name="frm" id="frm"
+        action="templates/v5/modules/patient/patient_medication/medication_chart_new/?mod=v5_only&cmd=chart_obat_manual_add_act"
+        method="POST">
+        <input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
+        <header>{{Penambahan Obat Dibawa Pasien Medication Chart}}</header>
+        <div class="padding-10 form-bg">
+            <table width="100%" id="tblObat" class="typ1 utama">
+                <thead>
+                    <tr>
+                        <th rowspan="2" width="20%">{{Nama Item}}</th>
+                        <th rowspan="2">{{Signa}}</th>
+                        <th rowspan="2" width="10%">{{Satuan}}</th>
+                        <!--th rowspan="2">{{Kegunaan}}</th-->
+                        <th rowspan="2">{{Aturan Pakai}}</th>
+                        <th rowspan="2">{{Instruksi Tambahan}}</th>
+                        <!--th rowspan="2">{{Rute}}</th-->
+                        <th rowspan="2" width="10%">{{Jumlah Obat}}</th>
+                        <th width="6%" rowspan="2">{{Fungsi}}</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <footer>
+            <input type="button" value="Tambah Baris" class="btn" onClick="addItem();" />
+            <div style="float:right;">
+                <input type="button" value="Simpan" class="btn btn-primary" onClick="return simpan_data();" />
+                <input type="button" value="Tutup" class="btn" onClick="window.close();" />
+            </div>
+        </footer>
+    </form>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        addItem();
+    });
+
+    function simpan_data() {
+        var tblList = document.getElementById("tblObat");
+        var tblBody = tblList.tBodies[0];
+        var nama_brg = document.getElementsByName('nama_brg[]');
+        var jumlah = document.getElementsByName('jumlah[]');
+
+        if (tblBody.rows.length < 1) {
+            alert('Resep belum diisi !');
+            return false;
+        }
+
+        for (var i = 0; i < tblBody.rows.length; i++) {
+            if ((nama_brg[i].value).trim() == '') {
+                alert("Nama Barang Tidak Boleh Kosong !");
+                return false;
+            }
+
+            if (jumlah[i].value == '' || jumlah[i].value == '0') {
+                alert("Jumlag Obat Tidak Boleh Kosong !");
+                return false;
+            }
+        }
+
+        if (confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+            $("#frm").submit();
+        else
+            return false;
+    }
+
+    function cek_angka(e) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank != 8) && (ank != 46) && (!(ank >= 37) || !(ank <= 40))) {
+            if (ank < 48 || ank > 57) {
+                return false;
+            }
+        }
+    }
+
+    function addItem() {
+        var tblList = document.getElementById("tblObat");
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row = tblBody.insertRow(lastRow);
+
+        var ts = '' + Math.round((new Date()).getTime());
+        var randomId1 = Math.floor(10000000 + Math.random() * 90000000);
+        var randomId = randomId1 + '_' + ts.substr(7, 6);
+
+        row.id = randomId;
+
+        var newCell1 = row.insertCell(0);
+        newCell1.innerHTML = '';
+        var vtooltips = '';
+
+        newCell1.innerHTML += "<input type='text' name='nama_brg[]' id='nama_brg[]' value='' />";
+
+        var newCell2 = row.insertCell(1);
+        //newCell2.innerHTML  ='<input type="text" name="signa_free[]" style="width:140px;" xonchange="reset_signa(\''+randomId+'\');" onblur="calc_qty(\''+randomId+'\');" id="signa_free['+randomId+']" data-lr='+randomId+' size="35" value="" /><input type="hidden" name="kode_signa[]" id="kode_signa['+randomId+']" />';
+        newCell2.innerHTML = '<input type="text" name="signa_free[]" style="width:140px;" id="signa_free[' + randomId + ']" data-lr=' + randomId + ' size="35" value="" /><input type="hidden" name="kode_signa[]" id="kode_signa[' + randomId + ']" />';
+
+        var newCell8 = row.insertCell(2);
+        newCell8.innerHTML = '<input type="text" name="satuan_obat[]" id="satuan_obat[]" value="" />';
+
+
+        var kegunaan_obat = 'RUTIN';
+        var ko1 = kegunaan_obat == 'RUTIN' ? 'selected' : '';
+        var ko2 = kegunaan_obat == 'PRN' ? 'selected' : '';
+        var ko3 = kegunaan_obat == 'NON-SELECTIVE' ? 'selected' : '';
+        /*
+            var newCell_kegunaan = row.insertCell(3);
+            newCell_kegunaan.innerHTML = '<select name="kegunaan_obat[]" id="kegunaan_obat[]"> \
+                                  <option></option> \
+                                  <option value="RUTIN" '+ko1+'>{{RUTIN}}</option> \
+                                  <option value="PRN" '+ko2+'>{{PRN}}</option> \
+                                  <option value="NON-SELECTIVE" '+ko3+'>{{NON-SELECTIVE}}</option> \
+                                </select>';
+        */
+        var waktu_minum_tambahan = '';
+        var s1 = waktu_minum_tambahan == 'SEBELUM MAKAN' ? 'selected' : '';
+        var s2 = waktu_minum_tambahan == 'SAAT MAKAN' ? 'selected' : '';
+        var s3 = waktu_minum_tambahan == 'SESUDAH MAKAN' ? 'selected' : '';
+        var s4 = waktu_minum_tambahan == 'PENGGUNAAN LUAR' ? 'selected' : '';
+        var s5 = waktu_minum_tambahan == 'PEMAKAIAN DIKETAHUI' ? 'selected' : '';
+        var s6 = waktu_minum_tambahan == 'SETIAP JAM' ? 'selected' : '';
+        var s7 = waktu_minum_tambahan == 'SETIAP PAGI' ? 'selected' : '';
+        var s8 = waktu_minum_tambahan == 'SETIAP MALAM' ? 'selected' : '';
+        var s9 = waktu_minum_tambahan == 'SEBELUM TIDUR' ? 'selected' : '';
+
+        var newCell14 = row.insertCell(3);
+        newCell14.innerHTML = '<select name="waktu_minum_tambahan[]" id="waktu_minum_tambahan[]"> \
+                          <option></option> \
+                          <option value="SEBELUM MAKAN" '+ s1 + '>{{AC}}</option> \
+                          <option value="SAAT MAKAN" '+ s2 + '>{{DC}}</option> \
+                          <option value="SESUDAH MAKAN" '+ s3 + '>{{PC}}</option> \
+                        </select>';
+
+        var newCell9 = row.insertCell(4);
+        newCell9.innerHTML = "<input type='text' name='instruksi_tambahan[]' id='instruksi_tambahan[" + randomId + "]' value='' />";
+
+        var rute_obat = '';
+        var ro1 = rute_obat == 'PERORAL' ? 'selected' : '';
+        var ro2 = rute_obat == 'SUBLINGUAL' ? 'selected' : '';
+        var ro3 = rute_obat == 'INTRA-NASAL' ? 'selected' : '';
+        var ro4 = rute_obat == 'INHALASI' ? 'selected' : '';
+        var ro5 = rute_obat == 'TRANS-DERMAL' ? 'selected' : '';
+        var ro6 = rute_obat == 'INTRA-VAGINAL' ? 'selected' : '';
+        var ro7 = rute_obat == 'INTRA-ARTERIAL' ? 'selected' : '';
+        var ro8 = rute_obat == 'INTRAMUSKULAR' ? 'selected' : '';
+        var ro9 = rute_obat == 'INTRAKUTAN' ? 'selected' : '';
+        var ro10 = rute_obat == 'SUBKUTAN' ? 'selected' : '';
+        var ro11 = rute_obat == 'TOPIKAL' ? 'selected' : '';
+        var ro12 = rute_obat == 'EPIDURAL' ? 'selected' : '';
+        var ro13 = rute_obat == 'INTRA-OSSEOUS' ? 'selected' : '';
+        var ro14 = rute_obat == 'INTRA-ARTIKULER' ? 'selected' : '';
+        /*
+            var newCell_rute = row.insertCell(6);
+            newCell_rute.innerHTML = '<select name="rute_obat[]" id="rute_obat[]"> \
+                                  <option></option> \
+                                  <option value="PERORAL"  '+ro1+' >{{PERORAL}}</option> \
+                                  <option value="SUBLINGUAL"  '+ro2+' >{{SUBLINGUAL}}</option> \
+                                  <option value="INTRA-NASAL" '+ro3+' >{{INTRA-NASAL}}</option> \
+                                  <option value="INHALASI"  '+ro4+' >{{INHALASI}}</option> \
+                                  <option value="TRANS-DERMAL" '+ro5+' >{{TRANS-DERMAL}}</option> \
+                                  <option value="INTRA-VAGINAL" '+ro6+' >{{INTRA-VAGINAL}}</option> \
+                                  <option value="INTRA-ARTERIAL" '+ro7+' >{{INTRA-ARTERIAL}}</option> \
+                                  <option value="INTRAMUSKULAR"  '+ro8+' >{{INTRAMUSKULAR}}</option> \
+                                  <option value="INTRAKUTAN"  '+ro9+' >{{INTRAKUTAN}}</option> \
+                                  <option value="SUBKUTAN"  '+ro10+' >{{SUBKUTAN}}</option> \
+                                  <option value="TOPIKAL"  '+ro11+' >{{TOPIKAL}}</option> \
+                                  <option value="EPIDURAL"  '+ro12+' >{{EPIDURAL}}</option> \
+                                  <option value="INTRA-OSSEOUS" '+ro13+' >{{INTRA-OSSEOUS}}</option> \
+                                  <option value="INTRA-ARTIKULER" '+ro14+' >{{INTRA-ARTIKULER}}</option> \
+                                </select>';
+        */
+        var newCell5 = row.insertCell(5);
+        newCell5.innerHTML = " <input type='text' id='jumlah[" + randomId + "]' style='float:left; text-align:center; width:50px;' \
+                          onkeypress=\"return cek_angka(event);\" name='jumlah[]' value='' />";
+
+        var newCell9b = row.insertCell(6);
+        newCell9b.align = "center";
+        newCell9b.innerHTML = "<img src='images/mark1.gif' style='cursor:pointer;border:none;display:{HIDE2}' onclick='removeItem(\"" + randomId + "\",this); return false;' title='Remove item' />";
+
+        return randomId;
+    }
+
+    function calc_qty(x) {
+        var qty_per_hari = undefined,
+            dosis_per_minum = undefined;
+
+        var kode_signa = $('input[id="kode_signa[' + x + ']"]').val().toLowerCase();
+
+        //if ( !kode_signa ) kode_signa = $('input[id="signa_free['+x+']"]').val();
+        kode_signa = $('input[id="signa_free[' + x + ']"]').val();
+
+        var cek0 = kode_signa.toLowerCase();
+        var cek = cek0.split('dd');
+        if (cek.length !== 2) {
+            kode_signa = $('input[id="kode_signa[' + x + ']"]').val();
+            $('input[id="signa_free[' + x + ']"]').val(kode_signa);
+        }
+        else {
+            $('input[id="kode_signa[' + x + ']"]').val(kode_signa);
+        }
+        cek = cek0.split('dd');
+        console.log('2. kode_signa:' + kode_signa + ' len:' + cek.length);
+
+        if (kode_signa) {
+            console.log('3. masuk sini');
+            kode_signa = kode_signa.toLowerCase();
+
+            var spl_signa = kode_signa.split('dd');
+
+            /* jika format kode signa tidak sesuai dengan standar maka set qty obat jadi 1 */
+            if (spl_signa.length !== 2) {
+                $('input[id="jumlah[' + x + ']"]').val(0);
+                $('input[id="signa_free[' + x + ']"]').val('');
+                //alert('Error: Format Signa tidak sesuai');
+                alert('Error: Format Signa tidak sesuai !');
+                $('input[id="kode_signa[' + x + ']"]').val('');
+                return;
+            }
+            else if (spl_signa[0].length > 1) {
+                $('input[id="signa_free[' + x + ']"]').val('');
+                //alert('Error: Format Signa tidak sesuai');
+                alert('Error: Format Signa tidak sesuai !!');
+                $('input[id="kode_signa[' + x + ']"]').val('');
+                return;
+            }
+            else if (isNaN(spl_signa[1])) {
+                $('input[id="signa_free[' + x + ']"]').val('');
+                //alert('Error: Format Signa tidak sesuai');
+                alert('Error: Format Signa tidak sesuai !!!');
+                $('input[id="kode_signa[' + x + ']"]').val('');
+                return;
+            }
+            else {
+                qty_per_hari = spl_signa[0];
+
+                if (parseFloat(spl_signa[1])) {
+                    dosis_per_minum = parseFloat(spl_signa[1]);
+                } else {
+                    dosis_per_minum = spl_signa[1].match(/\d+/)[0];
+                }
+                //console.log('dosis_per_minum:'+ dosis_per_minum);
+
+                var qty = undefined;
+
+                /* masuk kesini jika signa nya menggunakan decimal, contoh : 0,2 ml */
+                if (dosis_per_minum == 0) dosis_per_minum = spl_signa[1].match(/^-?\d+(?:\.\d{0,2})?/)[0];
+            }
+        }
+        else {
+            //console.log('7. masuk sini');
+            var signa_free_val = $('input[id="signa_free[' + x + ']"]').val();
+            if (!signa_free_val) {
+                $('input[id="jumlah[' + x + ']"]').val('');
+                $('input[id="kode_signa[' + x + ']"]').val('');
+            }
+            else {
+                $('input[id="signa_free[' + x + ']"]').val('');
+                //alert('Error: Format Signa tidak sesuai');
+                alert('Error: Format Signa tidak sesuai');
+                $('input[id="kode_signa[' + x + ']"]').val('');
+                return;
+            }
+            //console.log('Signa belum ditentukan');
+        }
+        //console.log(x+':kodesigna='+$('input[id="kode_signa['+x+']"]').val());
+    }
+
+    function initInstruksiAutocomplete(idx) {
+        $('input[id="instruksi_tambahan[' + idx + ']"]').autocomplete({
+            autoFocus: true,
+            minLength: 2,
+            appendTo: 'input[id="instruksi_tambahan[' + idx + ']"]',
+
+            source: function (req, res) {
+                $.ajax({
+                    url: _PATH + '/modules/patient/patient_medication/medication_chart_new/',
+                    data: { cmd: 'initInstruksiAutocomplete', param: req.term },
+                    dataType: 'JSON',
+
+                    success: function (data) {
+                        res(data);
+                    }
+                });
+            },
+
+            select: function (ev, ui) {
+                ev.preventDefault();
+
+                //$(this).val('');
+                $(this).removeClass("ui-autocomplete-loading");
+                return false;
+            }
+        });
+    }
+
+    function removeItem(myid, objek) {
+        /*var nilai_diberi = $(objek).parent().parent().find('.diberinya').val();*/
+        var tblList = document.getElementById("tblObat");
+        var tblBody = tblList.tBodies[0];
+
+        var n = 0;
+        var id = -999;
+
+        //cari id row
+        for (n = 0; n < tblBody.rows.length; n++) {
+            var tes = tblBody.rows[n];
+            if ($(tes).attr('id') == myid) {
+                id = n;
+                break;
+            }
+        }
+
+        var childRows = document.getElementsByClassName('row_parent[' + myid + ']').length;
+
+        //B:hapus detail racikan, klo header'a dihapus
+        if (parseInt(childRows) > 0) {
+            for (var i = (id + childRows); i > id; i--) {
+                //console.log(i);
+                tblBody.deleteRow(i);
+            }
+        }
+        $('#' + myid).remove();
+
+    }
+</script>
+<!-- END : chart_obat_manual_add.html -->

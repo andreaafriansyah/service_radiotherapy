@@ -56,6 +56,9 @@
 			'rel="tooltip" data-placement="bottom" data-original-title="Panggil ke plasma" ' +
 			'data-kode_trans="' + kode_trans + '" ' +
 			'data-no_antrian_txt="' + no_antrian_txt + '" ' +
+			'data-no_antrian="' + no_antrian_txt + '" ' +
+
+			'data-no_rm="'+ no_rm + '" '
 			'id="call-' + kode_trans + '" ' +
 			'title="Panggil">' +
 			'<img class="largest blocks" src="img/system/icons/insurance.png">' +
@@ -65,6 +68,8 @@
 		var $btnPanggil = $($('#tplBtnUpCallFarmasi').html());
 		$btnPanggil.attr('data-kode_trans', kode_trans);         // pakai sebagai psacid
 		$btnPanggil.attr('data-no_antrian_txt', no_antrian_txt); // nomor yang akan diumumkan
+		$btnPanggil.attr('data-no_antrian', no_antrian_txt);
+		$btnPanggil.attr('data-no_rm', no_rm);
 		$btnPanggil.attr('id', 'call-' + kode_trans);
 
 		var newCell0 = row.insertCell(0);
@@ -127,15 +132,40 @@
 		}
 	}
 
+        function update_trans2(no_rm, no_antrian, no_antrian_txt, tipe, kode_trans = '') {
+
+                var flag_antrian = '{flag_antrian}';
+
+                        $.post(
+                                "?mod=ant_farmasi_user_noauth&cmd=update_status",
+                                { no_rm, no_antrian, kode_trans, tipe, flag_antrian },
+                                function (data) {
+                                        if (data == 0) {
+						// hide notif tombol  untuk pemanggilan
+                                                //alert('Gagal Update Status');
+                                        }
+                                        else {
+						// hide notif untuk tombol pemanggilan
+                                                //alert('Proses Berhasil');
+                                                if (tipe == 1) $('#tr-' + kode_trans).parent().parent().remove();
+                                                show_list_resep(1);
+                                        }
+                                });
+                
+        }	
+
 	function initEventPanggilFarmasi() {
 		$('.btnUpCallFarmasi').off('click').on('click', async function () {
 			const $btn = $(this);
 			const psacid = $btn.data('kode_trans');      // kirim sebagai psacid
 			const loket = $btn.data('loket') || '';     // atau pakai psalid numerik jika ada
 			const nomor = $btn.data('no_antrian_txt');  // “single_antrian” yang dibaca speaker
+			const nomor_antrian = $btn.data('no_antrian');  // “single_antrian” yang dibaca speaker
+			const no_rm = $btn.data('no_rm');  // “single_antrian” yang dibaca speaker
 
 			try {
 				// tampilkan loading sederhana
+				update_trans2(no_rm,nomor,nomor_antrian,'-1',psacid);
 				$btn.addClass('disabled');
 
 				const res = await $.ajax({
@@ -146,7 +176,8 @@
 						psacid: psacid,            // unik (pakai kode_trans)
 						single_antrian: nomor,     // misal "NR023" / "R015" / "A123"
 						//loket: loket,              // teks loket atau ID
-						act: 1                     // 1 = upcall
+						act: 1,                     // 1 = upcall
+						tipe: '{VTIPE}'
 					}
 				});
 
@@ -320,7 +351,7 @@
 
 <template id="tplBtnUpCallFarmasi">
 	<a class="btn btn-default btnUpCallFarmasi btn-icon-32" rel="tooltip" data-placement="bottom"
-		data-original-title="Panggil ke plasma" data-act="1" title="Panggil">
+		data-original-title="Panggil ke plasma" data-act="1" data-tipe="{flag_antrian}" title="Panggil">
 		<i class="fa fa-bullhorn"></i>
 	</a>
 </template>

@@ -3520,7 +3520,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
     }
     
     $sql = "SELECT a.*, b.cost_dr, b.cost_jp, b.cost_other, b.sales_rs, b.ltid, b.sales_bahp,
-                   b.tarif, b.skb, (b.tarif - b.skb) as iurbayar , b.kso
+                   b.tarif, b.skb, (b.tarif - b.skb) as iurbayar , b.kso, b.unit_cost
             FROM hotel_class a LEFT JOIN laboratory_tarif b 
             	 ON (b.hcid=a.hcid AND b.lpid={$lpid} AND b.fgid={$fgid} AND periode_id = {$periode_id})        
 	        WHERE a.is_delete IS NOT TRUE 
@@ -3552,6 +3552,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$skb      = $rs->fields['skb'];                  
 		$iurbayar = $rs->fields['iurbayar'];               
 		$kso 	  = $rs->fields['kso'];
+		$unit_cost 	  = $rs->fields['unit_cost'];
                   
         $costdr   = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr[]\"    value=\"".$costdr."\"   id=\"cost_dr".$i."\"    onchange=\"re_cal(".$i.")\"  onkeypress=\"return cek_angka(event);\" /> ";
         $costjp   = "<input style=\"{$width}\" type=\"text\" name=\"cost_jp[]\"    value=\"".$costjp."\"   id=\"cost_jp".$i."\"    onchange=\"re_cal(".$i.")\"  onkeypress=\"return cek_angka(event);\" /> ";
@@ -3562,6 +3563,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$skb      = "<input style=\"{$width}\" type=\"text\" name=\"skb[]\"        value=\"".$skb."\"      id=\"skb".$i."\"        onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 		$iurbayar = "<input style=\"{$width}\" type=\"text\" name=\"iurbayar[]\"   value=\"".$iurbayar."\" id=\"iurbayar".$i."\"   readonly=\"readonly\" /> ";
 		$kso = "<input style=\"{$width}\" type=\"text\" name=\"kso[]\"   		value=\"".$kso."\" 		id=\"kso".$i."\"  onkeypress=\"return cek_angka(event);\" /> ";
+		$unit_cost = "<input style=\"{$width}\" type=\"text\" name=\"unit_cost[]\"   		value=\"".$unit_cost."\" 		id=\"unit_cost".$i."\"  onkeypress=\"return cek_angka(event);\" /> ";
       }
 	  else
 	  {
@@ -3574,6 +3576,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		  $skb      = $rs->fields['skb'] ? $this->format_money2($base, $rs->fields['skb']) : "0";                    
 		  $iurbayar = $rs->fields['iurbayar'] ? $this->format_money2($base, $rs->fields['iurbayar']) : "0";             
 		  $kso = $rs->fields['kso'] ? $this->format_money2($base, $rs->fields['kso']) : "0";      
+		  $unit_cost = $rs->fields['unit_cost'] ? $this->format_money2($base, $rs->fields['unit_cost']) : "0";      
 	  }
 	          
       $tpl2->assignDynamic('row',array(
@@ -3587,6 +3590,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		  'VSKB'	 => $skb,
 		  'VIURBAYAR'=> $iurbayar,
 		  'KSO'		 => $kso,
+		  'VUNIT_COST' => $unit_cost
       ));
       $tpl2->parseConcatDynamic('row');
       $rs->moveNext();
@@ -3607,6 +3611,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
       $sales_rs   = $this->get_var("sales_rs");  
       $skb        = $this->get_var("skb");
       $kso        = $this->get_var("kso");
+	  $unit_cost        = $this->get_var("unit_cost");
       
       $hcid = $this->get_var("hcid");  
       $fgid = $this->get_var("fgid");  
@@ -3632,6 +3637,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
         $rec["tarif"]      = $rec["cost_dr"] + $rec["sales_rs"];
         $rec["skb"]        = intval($skb[$i]);
         $rec["kso"]        = intval($kso[$i]);
+		$rec["unit_cost"]        = intval($unit_cost[$i]);
         
         if ($ltid[$i])
         {
@@ -4046,13 +4052,13 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
   	
   	function sub_laboratorium_parameter_add_2($base)/*{{{*/
   	{
-// *tambah dropdown list yg berisi data yg ada di tabel lab_param_group (ok)
-// *tambah check box is_test dan is_header (ok)
-// *tambah check box is_rujukan dan dropdown tipe hasil 1=angka,2=text (ok)
-    		$tpl = $base->_get_tpl("laboratory_parameter_add.html");
-    		$tpl->defineDynamicBlock(array('row','rowradio', 'satusehat'));
-    		$tpl->defineDynamicBlock('item_list');
-    		$this->_static_vars_parameter($base,$d,$tpl);
+		// *tambah dropdown list yg berisi data yg ada di tabel lab_param_group (ok)
+		// *tambah check box is_test dan is_header (ok)
+		// *tambah check box is_rujukan dan dropdown tipe hasil 1=angka,2=text (ok)
+		$tpl = $base->_get_tpl("laboratory_parameter_add.html");
+		$tpl->defineDynamicBlock(array('row','rowradio', 'satusehat'));
+		$tpl->defineDynamicBlock('item_list');
+		$this->_static_vars_parameter($base,$d,$tpl);
 		
 		//mod untuk membedakan dari lab dan masterdata
 		$mod=$this->get_var('mod');
@@ -4101,12 +4107,13 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
     		//echo"gak terus";
 		//$base->db->debug = true;
 
+
 		$tpl->assign(array(
 			'VLPID' => $lpid,
             'DISP'  => "",
             'FACTION' => $fact,
             'TAMBAH'  => $base->getLang('Submit'),
-            'VACTION' => $act	
+            'VACTION' => $act,
 		));
 		
 
@@ -4120,9 +4127,8 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
       			return;
 		}
 
-      		$vjml_col = 1;
-      		$vjml_row = 1;
-      		
+		$vjml_col = 1;
+		$vjml_row = 1;
 
 		// while not END OF FILE =============================================
 		while (!$rs->EOF)
@@ -4131,17 +4137,17 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
             $tpl->assign('RUJUKCEK' , ($rs->fields['is_rujukan']=="t" ? "checked" : ""));
             $tpl->assign('HEADCEK' , ($rs->fields['is_header']=="t" ? "checked" : ""));
             $tpl->assign('HIDE',($rs->fields['is_rujukan']=="t" ? "" : "style='display: none;'"));
-	    $tpl->assign('VKODE_RUJUK',$rs->fields['kode_rujukan']);
-	    $tpl->assign('VURUTAN',$rs->fields['urutan']);
+			$tpl->assign('VKODE_RUJUK',$rs->fields['kode_rujukan']);
+			$tpl->assign('VURUTAN',$rs->fields['urutan']);
             $tpl->assign('VKODE_LIS',$rs->fields['kode_lis']);
 			$tpl->assign('VSERVICE',$rs->fields['service_code']);
            	$tpl->assign('VID_KONSOL',$rs->fields['id_konsol']); 
-						$tpl->assign(array(
-									'SEL1' => ($rs->fields['tipe_hasil'] == 1) ? "selected" : "",
-									'SEL2' => ($rs->fields['tipe_hasil'] == 2) ? "selected" : "",
-									'SEL3' => ($rs->fields['tipe_hasil'] == 3) ? "selected" : "",
-									'SEL4' => ($rs->fields['tipe_hasil'] == 4) ? "selected" : "",
-						));
+			$tpl->assign(array(
+				'SEL1' => ($rs->fields['tipe_hasil'] == 1) ? "selected" : "",
+				'SEL2' => ($rs->fields['tipe_hasil'] == 2) ? "selected" : "",
+				'SEL3' => ($rs->fields['tipe_hasil'] == 3) ? "selected" : "",
+				'SEL4' => ($rs->fields['tipe_hasil'] == 4) ? "selected" : "",
+			));
 
 	    	$tpl->assignDynamic('satusehat', array(
 				'kode_lab_loinc' => $rs->fields['kode_lab_loinc'],
@@ -4155,7 +4161,13 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
                         FROM lab_paramgroup a
                          ORDER BY a.lpgrname";
             $rs_lpg= $base->dbquery($sql_lpg);
+
+			$rs_speciment = $base->dbquery("SELECT display, ssid FROM snomedct_speciment");
+		
+			$rs_collect_method = $base->dbquery("SELECT display, scmid FROM snomedct_collect_method");
         
+			$tpl->assign("CB_SSID",$rs_speciment->getMenu2('ssid',$rs->fields['ssid'],true,false,0,"class='textbox'") );  
+			$tpl->assign("CB_SCMID",$rs_collect_method->getMenu2('scmid',$rs->fields['scmid'],true,false,0,"class='textbox'") );  
             $tpl->assign("CBLABGRUP",$rs_lpg->getMenu2('lpgid',$rs->fields['lpgid'],true,false,0,"class='textbox'") );  
 
             $sql_lpgd = "SELECT c.lpname AS child, c.lpid AS child_id
@@ -4277,49 +4289,51 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 			        $tpl->parseConcatDynamic('row');
       			}
     		}
-    		
+			
+			
+
     		
     		$sql = "SELECT satuan,kode_satuan FROM mst_satuan";
 	    	$rs  = $base->dbquery($sql);
 	    	$tpl->assign('CBSAT',$rs->getMenu2('kode_satuan','',false,false,0,'class="textbox"'));
 	      	$tpl->assign(array(
-		      		'LIST' => $base->getLang('Pesan Barang untuk Ruangan'),
-		      		'TGL'  => $base->getLang('Tanggal'),
-		      		'DOK'  => $base->getLang('Dokter'),
-		      		'RUANG'  => $base->getLang('Ruangan Pemesan'),
-		      		'SID'  => MYSID,
-		      		'NAMA_OBAT'  => $base->getLang('Nama Obat'),
-		      		'KODE_OBAT'  => $base->getLang('Kode Obat'),
-		      		'JUMLAH'  => $base->getLang('Jumlah'),
-		      		'NAMA'  => $base->getLang('Nama Pasien'),
-		      		'SAT'  => $base->getLang('Satuan'),
-		      		'KET'  => $base->getLang('Keteranganaa'),
-		      		'INSERT'  => $base->getLang('Insert To List'),
-		      		'VRUANG' => $rs->getMenu2('kode_gk',$this->get_var('kode_gk', $_SESSION['userdata']->ruang),true,false,0,'class="textbox" onChange="berubah(this.value);"'),
-				//'VGK' => $rss->getMenu2('kode_gk',$this->get_var('kode_gb'),false,false,0,'class="textbox"'),
-		      		'VKET'  => $this->get_var('keterangan'),
-		      		'NORM'  => $base->getLang('No RM'),
-		      		'ERR'   			=> $errmsg,
-		      		'NUMVAL' 			=> $numitem,
-		      		'GK'     			=> $base->getLang('Gudang Asal'),
-			  	'KODE_PESAN'		=> 'Kode Pemesan',
-			  	'VKODE_PESAN'		=> $this->get_var('kode_pesan'),
-			  	'IS_FARMASI'		=> $base->getLang('Tujuan'),
-			  	'NONE'			=> $none,
-			  	'NS'				=> $ns,
-			  	'IT'				=> $it,
-			  	'IF'				=> $if,
-			  	'List_Barang_Pesanan'=>$base->getlang('List Barang Pesanan'),
-			  	'Kode_Item'=>$base->getlang('Kode Item'),
-			  	'Nama_Item'=>$base->getlang('Nama Item'),
-			  	'Jumlah'=>$base->getlang('Jumlah'),
-			  	'Satuan'=>$base->getlang('Satuan'),
-			  	'Harga_Dasar'=>$base->getlang('Harga Dasar'),
-			  	'Pesan Item'=>$base->getlang('Pesan Item'),
-			  	'Pilihan_Item'=>$base->getlang('Pilihan Item'),	  
-			  	'VKODE'			=> "",
-			  	'VQTY'			=> "",
-		));
+				'LIST' => $base->getLang('Pesan Barang untuk Ruangan'),
+				'TGL'  => $base->getLang('Tanggal'),
+				'DOK'  => $base->getLang('Dokter'),
+				'RUANG'  => $base->getLang('Ruangan Pemesan'),
+				'SID'  => MYSID,
+				'NAMA_OBAT'  => $base->getLang('Nama Obat'),
+				'KODE_OBAT'  => $base->getLang('Kode Obat'),
+				'JUMLAH'  => $base->getLang('Jumlah'),
+				'NAMA'  => $base->getLang('Nama Pasien'),
+				'SAT'  => $base->getLang('Satuan'),
+				'KET'  => $base->getLang('Keteranganaa'),
+				'INSERT'  => $base->getLang('Insert To List'),
+				'VRUANG' => $rs->getMenu2('kode_gk',$this->get_var('kode_gk', $_SESSION['userdata']->ruang),true,false,0,'class="textbox" onChange="berubah(this.value);"'),
+			//'VGK' => $rss->getMenu2('kode_gk',$this->get_var('kode_gb'),false,false,0,'class="textbox"'),
+				'VKET'  => $this->get_var('keterangan'),
+				'NORM'  => $base->getLang('No RM'),
+				'ERR'   			=> $errmsg,
+				'NUMVAL' 			=> $numitem,
+				'GK'     			=> $base->getLang('Gudang Asal'),
+				'KODE_PESAN'		=> 'Kode Pemesan',
+				'VKODE_PESAN'		=> $this->get_var('kode_pesan'),
+				'IS_FARMASI'		=> $base->getLang('Tujuan'),
+				'NONE'			=> $none,
+				'NS'				=> $ns,
+				'IT'				=> $it,
+				'IF'				=> $if,
+				'List_Barang_Pesanan'=>$base->getlang('List Barang Pesanan'),
+				'Kode_Item'=>$base->getlang('Kode Item'),
+				'Nama_Item'=>$base->getlang('Nama Item'),
+				'Jumlah'=>$base->getlang('Jumlah'),
+				'Satuan'=>$base->getlang('Satuan'),
+				'Harga_Dasar'=>$base->getlang('Harga Dasar'),
+				'Pesan Item'=>$base->getlang('Pesan Item'),
+				'Pilihan_Item'=>$base->getlang('Pilihan Item'),	  
+				'VKODE'			=> "",
+				'VQTY'			=> "",
+			));
 		
 		
     		// CHECKING DATA  INPUT FOR SESSION DATA
@@ -4579,6 +4593,10 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 			$act = "add";
 			$button = "SUBMIT";
 	
+			$rs_speciment = $base->dbquery("SELECT display, ssid FROM snomedct_speciment");
+				
+			$rs_collect_method = $base->dbquery("SELECT display, scmid FROM snomedct_collect_method");
+
 			$sql_lpg = "SELECT  a.lpgrname , a.lpgid
 											FROM lab_paramgroup a
 											ORDER BY a.lpgrname";
@@ -4586,6 +4604,8 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 			
 
 			$tpl->assign(array(
+				  "CB_SSID"     => $rs_speciment->getMenu2('ssid',true,false,0,"class='textbox'"),
+				  "CB_SCMID"     => $rs_collect_method->getMenu2('scmid',true,false,0,"class='textbox'"),
                   "CBLABGRUP"     => $rs_lpg->getMenu2('lpgid',$lpgid,true,false,0,"class='textbox'"),
                   'HIDE'          => 'style="float:left; display: none;"',
                   'TESTCEK'       => "",
@@ -4819,6 +4839,8 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$is_gross_net = $this->get_var('is_gross_net','f');
 		$mapid = $this->get_var('mapid');
 		$service_code = $this->get_var('service_code');
+		$ssid = $this->get_var('ssid');
+		$scmid = $this->get_var('scmid');
 
         //echo $is_test;
         //$base->db->debug =true;
@@ -4904,6 +4926,8 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$record['coaid_cost_inpatient'] = $coaid_cost_in;		
 		$record['coaid_provision'] 		= $coaid_prov;
 		$record['is_gross_net']			= $is_gross_net;
+		$record['ssid']					= $ssid;
+		$record['scmid']				= $scmid;
 		
 		if($action == 'add')  // add data 
 		{

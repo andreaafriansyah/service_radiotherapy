@@ -370,6 +370,55 @@ class api_mobile extends Modules
 		die($data);
 	}
 
+	function authorization_mapping($base){
+		if(!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])){
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
+		}
+		else if(!empty($_SERVER['HTTP_AUTHORIZATION'])){
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['HTTP_AUTHORIZATION'], 6)));
+		}
+		else if(function_exists(getallheaders)){
+			$headers = getallheaders();
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
+		}
+		else{
+			$_SERVER['PHP_AUTH_USER'] 	= '';
+			$_SERVER['PHP_AUTH_PW'] 	= '';
+		}
+
+		return array(
+			'user' 	=> $_SERVER['PHP_AUTH_USER'],
+			'pass'	=> $_SERVER['PHP_AUTH_PW']
+		);
+	}
+
+	/**
+	 * function untuk cek authorization api
+	 *
+	 * @param object $base template tera
+	 * @param string $return_type tipe pengembalian yang diinginkan
+	 * @return boolean $no_auth callback data hasil pengecekan authorization
+	 */
+	function check_authorization($base, $return_type) {
+        $auth = $this->authorization_mapping($base);
+
+		$req_secret_user 	= $auth['user'];
+		$req_secret_pass 	= $auth['pass'];
+
+		$req_auth = base64_encode($req_secret_user.':'.$req_secret_pass);
+		$auth = $this->get_auth($base);
+
+		if($req_auth != $auth) {
+			$no_auth = true;
+			$this->act_no_auth($return_type);
+		} else {
+			$no_auth = false;
+		}
+
+		return $no_auth;
+	}
+
+
 	/**
 	 * function untuk cek authorization api
 	 * 
@@ -377,7 +426,7 @@ class api_mobile extends Modules
 	 * @param string $return_type tipe pengembalian yang diinginkan
 	 * @return boolean $no_auth callback data hasil pengecekan authorization
 	 */
-	function check_authorization($base, $return_type) {
+	function check_authorization_hide($base, $return_type) {
     
 		// $headers = getallheaders();
 		// list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
@@ -1078,6 +1127,7 @@ class api_mobile extends Modules
 			$asuransi = 'f';
 		} else {
 			$asuransi = 't';
+			$ifirm_id = 2767;
 		}
 
 		/*
@@ -1404,6 +1454,9 @@ class api_mobile extends Modules
 				$data['no_kunjungan_bpjs'] = $no_kunjungan_bpjs;
 				$data['data_lain'] = $data_lain;
 				$data['nik'] = $nik;
+				$data['nat_id_nr'] = $nik;
+				$data['email'] = $email;
+				$data['mobile_nr'] = $hp;
 				
 				$base->kcfg['soft_error'] = true;
 
@@ -1515,6 +1568,9 @@ class api_mobile extends Modules
 				$data['no_kunjungan_bpjs'] = $no_kunjungan_bpjs;
 				$data['data_lain'] = $data_lain;
 				$data['nik'] = $nik;
+				$data['nat_id_nr'] = $nik;
+				$data['email'] = $email;
+				$data['mobile_nr'] = $hp;
 				
 				$base->kcfg['soft_error'] = true;
 
@@ -2116,7 +2172,47 @@ class api_mobile extends Modules
 	 * @param string $return_type tipe pengembalian yang diminta oleh frontend
      	 * @return JSON|XML
 	 */
+
 	function sub_act_batal_perjanjian($base) {
+		$return_type = $this->get_var('return_type', 'json');
+		$peid 		 = $this->get_var('peid');
+		$pid             = $this->get_var('pid');
+		$alasan             = $this->get_var('alasan');
+		$tgl 		 = $this->get_var('tgl');
+		$check_auth  = $this->check_authorization($base, $return_type);
+		$del = true;
+		if($check_auth == false) {
+
+			// $sql_asuransi_lain = "UPDATE perjanjian SET tipe_janji=77, is_cancel=true WHERE peid=$peid and pid=$pid";
+			$usql = $base->dbQuery("UPDATE perjanjian SET cancel_from = 'mobile', alasan='".$alasan."' WHERE peid = ".$peid);
+			$ok = $base->dbquery("INSERT INTO perjanjian_for_backup SELECT {$pid},'now()','cancel from mobile',* FROM perjanjian where peid='$peid'");
+			if($ok){
+				$base->dbquery("delete from perjanjian where peid='$peid'");
+				$param = array('Batal Berhasil');
+
+				$url        = "/push/updateStatus";
+			    $json_data  = array(
+			        "status_visit"  => '0.5',
+			        "keterangan"  => 'DIBATALKAN PASIEN',
+			        "peid"   =>  $peid,
+			    );
+			    $modRequest = $this->mobileRequest($url, $json_data, false);
+			}else{
+				$param = array('Batal Gagal');
+			}
+
+			if($return_type == 'xml') {
+				$data = $this->set_data_xml($ok, $param);
+			} else {
+				$data = $this->set_data_json($ok, $param,null,$del);
+			}
+		}
+
+		die($data);
+	}
+
+
+	function sub_act_batal_perjanjian_hide($base) {
 		$return_type = $this->get_var('return_type', 'json');
 		$peid 		 = $this->get_var('peid');
 		$pid             = $this->get_var('pid');

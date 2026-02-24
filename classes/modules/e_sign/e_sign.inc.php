@@ -1887,6 +1887,7 @@
 		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = @intval($this->get_var('pid', '', 'int'));
 		$person_type = $this->get_var('person_type', '', 'txt');
+		$current_user_pid = $this->S['userdata']->pid;
 
         //echo "person type". $person_type;
 
@@ -1911,6 +1912,11 @@
 			$addSQLRelations = ($person_type == 'patient') ? "" : " AND 1=2";
 			$paramSQL[] = $person_type;
 		}
+
+		// Urutkan dengan user login di urutan pertama
+		$orderSQL = "ORDER BY
+			CASE WHEN pid = {$current_user_pid} THEN 0 ELSE 1 END,
+			nama ASC";
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$rs = $base->db->Execute("SELECT pid, name_real AS nama, esign_name, {$case_person_type} AS person_type FROM person WHERE esign_certified IS TRUE {$addSQL}
@@ -2609,10 +2615,27 @@
 			die('Error: empty source!');
 		}
 
-		$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+		if($source == 'purchasing') {
+			$noreg = 0;
+		} else {
+			$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+		}
 
 		$dir = $base->kcfg['basedir'];
-		$filename = "esign/unsigned/".$source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+
+		if($source == 'purchasing'){
+                  $nama_po = $base->dbGetOne("
+                        SELECT
+                         REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g')  || '_' ||
+                         REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS kode_gabung
+                        FROM spb_gudang_besar a
+                        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+                        WHERE a.po_id = $reff_id;
+                  ");
+                  $filename = "esign/unsigned/".$nama_po.'-'.$reff_id.".pdf";
+		} else {
+		  $filename = "esign/unsigned/".$source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		}
 
 		$penunjang_filename = "";
 
@@ -2638,7 +2661,7 @@
 				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid =" .$reff_id);
 
 				if($is_pa == 't'){
-					$complete_url = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_nh&locid=".$reff_id;
+					$complete_url = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_nh&is_hide=t&locid=".$reff_id;
 
 					$data_pdf = array(
                 	                        'filename'  => $dir.$filename,
@@ -2711,9 +2734,9 @@
 					$complete_url = $base->kcfg['url'].'print.php?mod=radiologi_result_noauth&romid='.$reff_id;
 				} else if ($source == 'general_consent_patient') {
 				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
-                } else if ($source == 'purchasing') {
-                    $complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev&cmd=print_po&from=esign&po_id='.$reff_id;
-                }
+                		} else if ($source == 'purchasing') {
+                    			$complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev_noauth&cmd=print_po&from=esign&po_id='.$reff_id;
+                		}
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
@@ -2723,7 +2746,6 @@
 					'url'  => $complete_url,
 				);
 
-
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
 				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
@@ -2731,6 +2753,7 @@
 			/*	if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
 					copy($dir.$filename, $dir.$penunjang_filename);
 				}*/	
+
 
 				$ok = $res['response']['status'] == 'success';
 			}
@@ -2759,11 +2782,23 @@
 			die('Error: empty source!');
 		}
 
-		 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$base->db->beginTrans();
 
 		$dir = "esign/unsigned/";
-		$filename = $source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		if($source == 'purchasing'){
+		  $nama_po = $base->dbGetOne("
+			SELECT
+    			 REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g')  || '_' ||
+    			 REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS kode_gabung
+                        FROM spb_gudang_besar a
+                        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+                        WHERE a.po_id = $reff_id;
+		  ");
+		  $filename = $nama_po.'-'.$reff_id.".pdf";
+		}else{
+		  $filename = $source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+		}
 
 		if (!file_exists($base->kcfg['basedir'].$dir.$filename)) {
 			die('File PDF Not Exists!');
@@ -2783,7 +2818,7 @@
 			'create_time' => 'now()',
 		);
 
-		if($source == 'radiologi' || $source == 'laboratorium'){
+		if($source == 'radiologi' || $source == 'laboratorium' || $source == 'purchasing'){
 			$autosign = 1;
 		}else{
 			$autosign = 0;
@@ -3296,6 +3331,55 @@
 			$ok = $base->db->Execute("INSERT INTO esign_document_signer_backup SELECT nextval('esign_document_signer_edsid_seq'), * FROM esign_document_signer WHERE edid = ?", array($rs->fields['edid']));
 
 			if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+
+			if ($ok) {
+				if($rs->fields['source'] == 'radiologi' || $rs->fields['source'] == 'laboratorium'){
+                $ok = $base->db->Execute("
+                    INSERT INTO esign_document_history (
+                        delete_id,
+                        delete_time,
+                        edid,
+                        reff_id,
+                        regpid,
+                        title,
+                        filename,
+                        pdf_location_original,
+                        pdf_location_provider,
+                        pdf_location_final,
+                        source,
+                        status,
+                        data,
+                        create_id,
+                        create_time,
+                        latest_upload_time,
+                        latest_download_time
+                    )
+                    SELECT
+                        ? AS delete_id,
+                        NOW() AS delete_time,
+                        edid,
+                        reff_id,
+                        regpid,
+                        title,
+                        filename,
+                        pdf_location_original,
+                        pdf_location_provider,
+                        pdf_location_final,
+                        source,
+                        status,
+                        data,
+                        create_id,
+                        create_time,
+                        latest_upload_time,
+                        latest_download_time
+                    FROM esign_document
+                    WHERE edid = ?
+                ", array(
+                    $this->S['userdata']->pid,
+                    $rs->fields['edid']
+		));
+				}
+            }
 
 			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_original']);
 			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_final']);

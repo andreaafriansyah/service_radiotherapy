@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -861,9 +861,10 @@ var $errormsg = "";
     {
       $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
       $newjoin = "JOIN (
-					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill,
+						SUM(x.ar) AS ar, SUM(x.total_ar - x.ar) as sisa_ar
 					FROM (
-						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar, COALESCE(total_ar, 0) as total_ar
 						FROM bill_patient a
 						LEFT JOIN (
 							SELECT SUM(CASE
@@ -875,12 +876,31 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
-							FROM gl_ar_ap_jo
-							group by bpid
+							SELECT
+								t.bpid,
+								SUM(invoiced_value) as total_ar,
+                                                                SUM(t.max_dp + t.max_diskon) AS ar 
+                                                        FROM (
+                                                                SELECT
+                                                                    xa.gajid,
+                                                                    xa.bpid,
+                                                                    xb.coid,
+								    MAX(xa.dp_reversed)  AS max_dp,
+								    MAX(xa.invoice_value) AS invoiced_value,
+                                                                    MAX(xa.diskon_amount)  AS max_diskon
+                                                                FROM gl_ar_ap_jo xa
+                                                                JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
+                                                                LEFT JOIN gl_transdetail xc ON xa.gajid = xc.reff_id
+                                                                LEFT JOIN gl_trans xd
+                                                                    ON xd.gltid = xc.gltid
+                                                                   AND xd.is_posted IS TRUE
+                                                                   AND xd.gttid = 21
+                                                                GROUP BY xa.gajid, xa.bpid, xb.coid
+                                                        ) t
+                                                    GROUP BY t.bpid	
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar, MAX(total_amount) as total_ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
 						GROUP BY a.bpid, a.is_final, a.is_closed
@@ -889,20 +909,22 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE
-                      WHEN  MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
-                      WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
+                      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
+		      WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0 THEN 100
+                      --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NOT NULL AND (MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0) THEN 100 
+		      WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
-		  END) >= 100"; 
-	$addnewwhere = " AND ((apr.is_posted::int = 1 AND apr.alstatus = 1) OR (apr.is_posted::int = 1 AND apr.alstatus IS NULL) OR (apr.is_posted IS NULL AND apr.alstatus IS NULL))";
+		  END) >= 100"; 	
     }
     elseif ($paypas == 'belum_lunas')
     {
       $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
       $newjoin = "JOIN (
-					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, 
+						SUM(x.ar) AS ar, SUM(x.total_ar - x.ar) as sisa_ar
 					FROM (
-						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill, COALESCE(ap.ar,0) AS ar, COALESCE(ap.total_ar,0) AS total_ar
 						FROM bill_patient a
 						LEFT JOIN (
 							SELECT SUM(CASE
@@ -914,12 +936,31 @@ var $errormsg = "";
 							GROUP BY bpid
 						 ) bp on (a.bpid=bp.bpid)
 						LEFT JOIN (
-							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
-							FROM gl_ar_ap_jo
-							group by bpid
+							SELECT 
+							        t.bpid, 
+								SUM(t.max_dp + t.max_diskon) AS ar,
+								SUM(invoiced_value) as total_ar
+							FROM (
+        							SELECT
+							            xa.gajid,
+							            xa.bpid,
+							            xb.coid,
+								    MAX(xa.dp_reversed)     AS max_dp,
+								    MAX(xa.invoice_value) AS invoiced_value,
+							            MAX(xa.diskon_amount)  AS max_diskon
+							        FROM gl_ar_ap_jo xa
+							        JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
+							        LEFT JOIN gl_transdetail xc ON xa.gajid = xc.reff_id
+							        LEFT JOIN gl_trans xd 
+							            ON xd.gltid = xc.gltid
+							           AND xd.is_posted IS TRUE
+							           AND xd.gttid = 21
+							        GROUP BY xa.gajid, xa.bpid, xb.coid
+							) t
+						    GROUP BY t.bpid		
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar, MAX(total_amount) as total_ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
 						GROUP BY a.bpid, a.is_final, a.is_closed
@@ -928,15 +969,13 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE 
-                      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
+		      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100
+		      WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0 THEN 100
+		      --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NOT NULL AND (MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0) THEN 100  
                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
 		  END) < 100"; 
-	$addnewwhere = " AND (
-    (apr.is_posted IS NULL OR apr.is_posted = FALSE)
-    AND (apr.alstatus IS NULL OR apr.alstatus = 0)   -- hanya ubah kalau boolean
-)";
     }
 
     if ($paystat == 'paid')
@@ -1032,7 +1071,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               JOIN person d ON c.pid = d.pid
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
-              LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
+	      LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
+	       LEFT JOIN regpatient_insurance ri ON c.regpid = ri.regpid AND c.ifirm_id <> ri.ifirm_id
       	      LEFT JOIN (
                 SELECT 
                   a.bpid,
@@ -1075,7 +1115,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               AND DATE(h.bill_date) BETWEEN '$start' AND '$end'
               AND COALESCE(a.doctor_id, c.doctor_id) = $doctor_id
 	      $addsql
-	      $addnewwhere
+	      
             GROUP BY 
 	      a.regpid,
 	      h.is_final,
@@ -1319,10 +1359,10 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 					// $penjamin_tambahan = "<br>Tambahan : ".$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = $ifirm_cob");
 				}else{
 					$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-					// $penjamin_tambahan ="";
+					// $penjamin_tambahan ="";	
 				}
 			}else{
-      	$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
+      				$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
 				// $penjamin_tambahan = "";
 			}
 
@@ -3617,6 +3657,12 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
             }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN 2024 Rawat Inap'){
               $nett_jaminan2024_ranap = $total2;
               $gross_jaminan2024_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
           }
           $nx++;
@@ -3822,6 +3868,12 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
             }else if ($title_kunjungan == 'Total Pasien KARYAWAN SMHG Rawat Inap'){
               $nett_karyawan_ranap = $total2;
               $gross_karyawan_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
 
 
@@ -3830,11 +3882,11 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 
 //   echo $gross_inhealth_rajal;die();
      $tpl->assign(array(
-        'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal),
-        'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal),
-        'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap),
+        'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal + $gross_jaminan25_rajal),
+        'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal + $nett_jaminan25_rajal),
+        'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap + $gross_jaminan25_ranap),
         'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_inhealth_ranap + $nett_bpjstk_ranap),
-        'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
+        'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal + $nett_jaminan25_ranap),
         'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
         'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
         'nett_umum_ranap'=> $this->format_money($base, $nett_umum_ranap),
@@ -3842,8 +3894,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
         'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
         'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
         'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap + $gross_karyawan_rajal + $gross_karyawan_ranap),
-        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap + $nett_karyawan_ranap + $nett_karyawan_rajal),
+        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap + $gross_karyawan_rajal + $gross_karyawan_ranap + $gross_jaminan25_ranap + $gross_jaminan25_rajal),
+        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap + $nett_karyawan_ranap + $nett_karyawan_rajal + $nett_jaminan25_ranap + $nett_jaminan25_rajal),
       ));
 
 
@@ -6179,7 +6231,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 	function sub_popup_edit_doctor($base)/*{{{*/
     {
 
-			  if($this->S['userdata']->pid==1)$base->db->debug=true;
+	//if($this->S['userdata']->pid==1)$base->db->debug=true;
 				$from = $this->get_var('from');
 				if($from == 'verif'){
         	$tpl = $base->_get_tpl('popup_edit_doctor_verif.html');

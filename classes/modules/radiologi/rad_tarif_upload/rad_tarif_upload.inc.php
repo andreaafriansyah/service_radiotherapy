@@ -67,6 +67,7 @@ class rad_tarif_upload extends radiologi
 				$hdr[] = '';
 				$hdr[] = '';
 				$hdr[] = '';
+				$hdr[] = '';
 				
 				$hdr2[] = 'DR';
 				$hdr2[] = 'RS';
@@ -75,6 +76,7 @@ class rad_tarif_upload extends radiologi
 				$hdr2[] = 'OTHER';
 				$hdr2[] = 'TOTAL';
 				$hdr2[] = 'KSO';
+				$hdr2[] = 'UNIT COST';
 				$rs->moveNext();
 			}
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
@@ -90,7 +92,7 @@ class rad_tarif_upload extends radiologi
 			{
 				$arr = array($rs->fields['rsid'],$rs->fields['id_konsol'],str_replace(",","",$rs->fields['rad_group_name']),str_replace(",","",$rs->fields['jenis_periksa']));
 				//cari detail harga yg sdh ada per kalas
-				$sql = "SELECT b.tarif_khusus,b.cost_dr,b.cost_jp,b.sales_bahp,b.cost_other,b.sales_rs,(b.cost_dr + b.sales_rs) as tarif, b.kso
+				$sql = "SELECT b.tarif_khusus,b.cost_dr,b.cost_jp,b.sales_bahp,b.cost_other,b.sales_rs,(b.cost_dr + b.sales_rs) as tarif, b.kso, b.unit_cost
 						FROM hotel_class a
 							 LEFT JOIN radiologi_tarif b ON (b.hcid=a.hcid
 							 AND b.rsid={$rs->fields['rsid']} AND b.fgid={$fgid} AND b.periode_id={$periode_id}) 
@@ -107,7 +109,8 @@ class rad_tarif_upload extends radiologi
 					$arr[] = floatval($rs2->fields['cost_other']);
 					$arr[] = floatval($rs2->fields['tarif']);
 					$arr[] = floatval($rs2->fields['kso']);
-					
+					$arr[] = floatval($rs2->fields['unit_cost']);
+
 					$rs2->moveNext();
 				}
 				echo $csv->arrayToCsvString($arr,$separator)."\r\n";
@@ -263,6 +266,7 @@ class rad_tarif_upload extends radiologi
 						$cost_other = floatval($csv[0][$n+4]);
 						
 						$kso 		= floatval($csv[0][$n+6]);
+						$unit_cost 		= floatval($csv[0][$n+7]);
 						
 						$sales_rs	= $sales_rs + $cost_jp + $sales_bahp + $cost_other;
 						$total		= $cost_dr + $sales_rs;
@@ -280,12 +284,12 @@ class rad_tarif_upload extends radiologi
 							$sql = "INSERT INTO radiologi_tarif 
 									(rsid, hcid, fgid, 
 									 create_id, modify_id, tarif_khusus,
-									 cost_dr, cost_jp, sales_bahp, cost_other, sales_rs, kso,
+									 cost_dr, cost_jp, sales_bahp, cost_other, sales_rs, kso,unit_cost,
 									 periode_id, periode_start, is_active) 
 									 VALUES 
 									({$csv[0][0]}, $hcid, $fgid,".
 									 $_SESSION['userdata']->pid.", ".$_SESSION['userdata']->pid.", $total,
-									 ".$cost_dr.", ".$cost_jp.", ".$sales_bahp.", ".$cost_other.", ".$sales_rs.", ".$kso.",
+									 ".$cost_dr.", ".$cost_jp.", ".$sales_bahp.", ".$cost_other.", ".$sales_rs.", ".$kso.",  ".$unit_cost.",
 									 ".$periode_id.", '".$periode_start."', '".$is_active."')";
 						}
 						elseif($cek_rtid==1)
@@ -299,7 +303,8 @@ class rad_tarif_upload extends radiologi
 										sales_bahp		= ".$sales_bahp.",
 										cost_other		= ".$cost_other.",
 										sales_rs		= ".$sales_rs.",
-										kso				= ".$kso." 
+										kso				= ".$kso.",
+										unit_cost				= ".$unit_cost."
 									WHERE fgid=$fgid AND rsid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id;
 						}elseif($cek_rtid>1){
 							$loggingerror[] = "Data sub > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2].

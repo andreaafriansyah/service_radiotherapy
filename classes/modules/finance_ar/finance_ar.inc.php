@@ -3061,7 +3061,7 @@ $ok  = $base->dbQuery($sql);
                     GROUP BY i.invoice_num,aa.gltid,aa.trans_date,aa.glcode,aa.reff_id,f.ifirm_name,i.mydate,aa.si_payment,aa.gcode,j.nama_costumer,aa.bank
                    ORDER BY i.mydate";
 		 }else{
-     	$sql = "SELECT aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
+     	$sql = "SELECT DISTINCT  aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
                           get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&RSDH=uonsg4p61j5m5d0hktit1c6gb7') as mystat,sum(g.diskon_amount) as diskon,aa.gcode,aa.bank, aa.detailnote
             FROM (
                         SELECT (CASE WHEN lower(h.detailnote) LIKE lower('%migrasi%') THEN 1 ELSE 0 END) as is_migrasi,g.gltid, DATE(g.trans_date) as trans_date, SUM(h.credit) as amount, g.glcode,
@@ -3697,8 +3697,8 @@ WHERE al.ref_id =".$gaaid);
               if ($mystat_check == 'final' && $approval_needed && $is_posted == 'f') {
                   $approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=final">[Approve]</a>';
 	      } else {
-		      $approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=draft">[Approve]</a>';
-                  //$approval_link = '';
+		      //$approval_link = '<a href="?mod=report_company_bill&cmd=approve_ar_payment_form&gaaid='.$gaaid.'&star=draft">[Approve]</a>';
+                  $approval_link = '';
               }
 
   

@@ -16200,13 +16200,17 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
             $hcid = $this->get_var('hcid');
             $wing = $this->get_var('wing');
             $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-            // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+            //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+	    $mod = $this->get_var('mod');
             if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment; filename=rekap_pasien_rawat_inap_'.$start.'-'.$end.'.xls');
-                $tpl = $base->_get_tpl('rekap_rain_xls.html');
-
+		if($mod == 'rekap_rain'){
+			$tpl = $base->_get_tpl('rekap_rain_rr_xls.html');
+		}else{
+                	$tpl = $base->_get_tpl('rekap_rain_xls.html');
+		}
                 $tpl->assign(array(
                     'DATE' => 'Periode :'. $start." S/d ".$end,
                 ));
@@ -16845,12 +16849,12 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                             $txticd = '';
                             while (!$rs_icd->EOF)
                             {
-															if ($is_excel == 1) {
-																$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'; ';
-															}else{
-																$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'<br>';
-															}
-															$rs_icd->moveNext();
+				if ($is_excel == 1) {
+					$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'; ';
+				}else{
+					$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'<br>';
+				}
+				$rs_icd->moveNext();
                             }
                             
                             #$txtda = $rs->fields['referrer_notes'];
@@ -16930,11 +16934,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 			//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+			$mod = $this->get_var('mod');
 			if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment; filename=rekap_pasien_rawat_inap_'.$start.'-'.$end.'.xls');
+			if($mod == 'rekap_rain'){
+				$tpl = $base->_get_tpl('rekap_rain_rr_xls.html');
+			}else{
 				$tpl = $base->_get_tpl('rekap_rain_xls.html');
-
+			}
 				$tpl->assign(array(
 				    'DATE' => 'Periode :'. $start." S/d ".$end,
 				));
@@ -38133,7 +38141,136 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 	AND count(na.odid) < 1
 	ORDER BY bbb.room_prefix, bbb.regpid";
 
-		$rs = $base->dbQuery($sql2);
+
+	$sql = "WITH bbb AS (
+			SELECT bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
+				(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END) AS nama_pasien,
+				ee.ifirm_name, bb.referrer_notes AS diagnosa,
+				get_name(bb.doctor_id) AS nama_dokter, get_age_tera(dd.date_birth) AS umur,
+				bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
+				get_effective_hcid(cc.hcid, bb.regpid) AS effective_hcid, ee.fgid, bb.doctor_id,
+				EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
+				SUM(ff.amount + ff.potongan) AS total_billing, bb.referral_registration, hh.response_bpjs,
+				STRING_AGG(DISTINCT (CASE WHEN ff.bphid IN (42,48,5,4) AND ff.input_date > NOW() - INTERVAL '72 hours' THEN ff.description END), E'\n') AS pemeriksaan_penunjang
+			FROM regpatient bb
+			LEFT JOIN v_pbu_class_hrid aa ON bb.regpid = aa.regpid AND aa.start_date::date < '{$start1}'::date AND DATE(aa.exit_date) >= '{$start1}'::date
+			INNER JOIN vhotel_allbed cc ON bb.current_bed_nr = cc.hbid
+			INNER JOIN person dd ON bb.pid = dd.pid
+			LEFT JOIN insurance_firm ee ON bb.ifirm_id = ee.ifirm_id
+			LEFT JOIN bill_patient_row ff ON bb.regpid = ff.regpid
+			LEFT JOIN hotel_class gg ON bb.req_hcid = gg.hcid
+			LEFT JOIN verifikasi_bpjs hh ON bb.regpid = hh.regpid
+			WHERE 1 = 1
+			AND bb.current_dept_nr = 5
+			AND (CASE
+					WHEN aa.pbuid IS NOT NULL THEN TRUE
+					ELSE cc.start_booked::date < '{$start1}'::date AND bb.is_in_dept = 't' AND bb.is_discharged = 'f'
+				END)
+			{$addsql}
+			GROUP BY bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
+					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END),
+					ee.ifirm_name, bb.referrer_notes, bb.doctor_id, dd.date_birth,
+					bb.reg_date, cc.class_name, gg.class_name, hh.nama_kelas_jaminan,
+					cc.hcid, ee.fgid, bb.doctor_id, bb.referral_registration, hh.response_bpjs,
+					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date))
+		),
+		-- Data administrasi terbaru per grup firm (fgid)
+		latest_adm_firm AS (
+			SELECT DISTINCT ON (fgid) fgid, is_min, harga_min, is_max, harga_max, persentasi
+			FROM adm_firm_group_inap
+			WHERE periode_start <= now() AND is_active = 't' AND persentasi > 0
+			ORDER BY fgid, periode_start DESC
+		),
+		-- Data tarif administrasi terbaru per (fgid, hcid)
+		latest_adm_inap_tarif AS (
+			SELECT DISTINCT ON (fgid, hcid) fgid, hcid, tarif_adm
+			FROM adm_inap_tarif
+			WHERE periode_start <= now() AND is_active = 't' AND tarif_adm > 0
+			ORDER BY fgid, hcid, periode_start DESC
+		),
+		-- Kunjungan dokter terbaru untuk setiap regpid (mempertimbangkan referral_registration)
+		kunjungan_ranked AS (
+			SELECT bbb.regpid AS bbb_regpid, 
+				kd.tgl_kunjungan, kd.assesment, kd.kdid,
+				ROW_NUMBER() OVER (PARTITION BY bbb.regpid ORDER BY kd.kdid DESC) AS rn
+			FROM bbb
+			LEFT JOIN kunjungan_dokter kd 
+				ON kd.regpid IN (bbb.regpid, bbb.referral_registration) AND kd.status IS NULL
+		),
+		-- Ops diagnosa terbaru untuk setiap regpid
+		diagnosa_ranked AS (
+			SELECT bbb.regpid AS bbb_regpid, 
+				od.diag_date, od.assesment, od.odid,
+				ROW_NUMBER() OVER (PARTITION BY bbb.regpid ORDER BY od.odid DESC) AS rn
+			FROM bbb
+			LEFT JOIN ops_diagnosa od 
+				ON od.regpid IN (bbb.regpid, bbb.referral_registration) AND od.is_perawat IS FALSE
+		),
+		-- Agregasi ICD-10
+		icd10_agg AS (
+			SELECT ia.regpid, 
+				ARRAY_TO_STRING(ARRAY_AGG(DISTINCT '- ' || ii.kode || ' ' || ii.nama), E'\n') AS icd10
+			FROM patient_icd ia
+			JOIN icd10 ii ON ia.icdid = ii.icdid
+			WHERE ia.regpid IN (SELECT regpid FROM bbb)
+			GROUP BY ia.regpid
+		),
+		-- Agregasi ICD-10 casemix
+		icd10_casemix_agg AS (
+			SELECT ja.regpid, 
+				ARRAY_TO_STRING(ARRAY_AGG('- ' || jj.kode || ' ' || jj.nama), E'\n') AS icd10_casemix
+			FROM patient_icd_eklaim ja
+			JOIN icd10 jj ON ja.icdid = jj.icdid
+			WHERE ja.regpid IN (SELECT regpid FROM bbb)
+			GROUP BY ja.regpid
+		),
+		-- Agregasi terapi
+		terapi_agg AS (
+			SELECT xa.noreg AS regpid,
+				STRING_AGG(DISTINCT xc.nama_barang, E'\n') AS terapi,
+				STRING_AGG(DISTINCT CASE WHEN xa.type_data = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_udd,
+				STRING_AGG(DISTINCT CASE WHEN xa.jns_resep = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_baru
+			FROM transaksi_daily xa
+			LEFT JOIN transaksi xb ON xa.kode_trans = xb.kode_trans_daily
+			LEFT JOIN transaksi_d xc ON xb.kode_trans = xc.kode_trans
+			WHERE xa.noreg IN (SELECT regpid FROM bbb) AND xa.type_data IN ('1', '3')
+			GROUP BY xa.noreg
+		)
+		-- Query utama
+		SELECT bbb.*,
+			bbb.total_billing + 
+			(CASE 
+				WHEN 'Persentasi' = 'Persentasi' THEN 
+					(CASE 
+						WHEN laf.is_min = 't' AND laf.persentasi * bbb.total_billing / 100 < laf.harga_min THEN laf.harga_min
+						WHEN laf.is_max = 't' AND laf.persentasi * bbb.total_billing / 100 > laf.harga_max THEN laf.harga_max
+						ELSE laf.persentasi * bbb.total_billing / 100
+						END)
+				WHEN 'Persentasi' = 'Perkelas' THEN 
+					lait.tarif_adm
+				ELSE 0
+			END) AS total_billing,
+			COALESCE(ic.icd10, '') AS icd10,
+			COALESCE(icc.icd10_casemix, '') AS icd10_casemix,
+			(CASE
+				WHEN (kr.tgl_kunjungan IS NOT NULL AND kr.tgl_kunjungan > dr.diag_date) OR dr.diag_date IS NULL
+				THEN kr.assesment
+				ELSE dr.assesment
+			END) AS assesment,
+			COALESCE(ta.terapi, '') AS terapi,
+			COALESCE(ta.terapi_udd, '') AS terapi_udd,
+			COALESCE(ta.terapi_baru, '') AS terapi_baru
+		FROM bbb
+		LEFT JOIN kunjungan_ranked kr ON kr.bbb_regpid = bbb.regpid AND kr.rn = 1
+		LEFT JOIN diagnosa_ranked dr ON dr.bbb_regpid = bbb.regpid AND dr.rn = 1
+		LEFT JOIN icd10_agg ic ON ic.regpid = bbb.regpid
+		LEFT JOIN icd10_casemix_agg icc ON icc.regpid = bbb.regpid
+		LEFT JOIN terapi_agg ta ON ta.regpid = bbb.regpid
+		LEFT JOIN latest_adm_firm laf ON laf.fgid = COALESCE(bbb.fgid, 1)
+		LEFT JOIN latest_adm_inap_tarif lait ON lait.fgid = COALESCE(bbb.fgid, 1) AND lait.hcid = bbb.effective_hcid
+		ORDER BY bbb.room_prefix, bbb.regpid";
+
+		$rs = $base->dbQuery($sql);
 
 		loadclass('modules.report');
 		$rp = new report($base,'_dummy');
@@ -38835,11 +38972,14 @@ function sub_log_satu_sehat($base)/*{{{*/
 		));
 		$addsql = "";
 		if($listcode) $addsql .= " AND a.listcode = '$listcode'";
-		$sql = "SELECT b.adlid, c.regpid, c.no_reg, c.pid, p_p.name_real as patient_name, c.reg_date, p_d.name_real as doctor_name, a.listname, a.listcode FROM askep_list a
+		$sql = "SELECT b.adlid, c.regpid, c.no_reg, c.pid, p_p.name_real as patient_name, c.reg_date, p_d.name_real as doctor_name, a.listname, a.listcode 
+				, us.name_real as user_create, b.create_time
+			FROM askep_list a
 			LEFT JOIN askep_data_list b ON b.alid = a.alid
 			INNER JOIN regpatient c ON c.regpid = b.regpid
 			INNER JOIN person p_p ON p_p.pid = c.pid
 			INNER JOIN person p_d ON p_d.pid = c.doctor_id
+			INNER JOIN person us ON b.create_id = us.pid
 			WHERE DATE(b.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}') {$addsql}
 			ORDER BY listname";
 		$q = $base->dbQuery($sql);
@@ -38856,12 +38996,14 @@ function sub_log_satu_sehat($base)/*{{{*/
 				'VMRN_RAW' => $q->fields['pid'],
 				'VREGPID' => $q->fields['regpid'],
 				'VREGNUM' => $q->fields['no_reg'],
-				'VREG_DATE'        => $q->fields['reg_date'],
+				'VREG_DATE'        => date('d-m-Y H:i', strtotime($q->fields['reg_date'])),
 				'VDPJP'                 => $q->fields['doctor_name'],
 				'VCODE' => $q->fields['listcode'],
 				'VDOCNAME' => $q->fields['listname'],
 				'VPATIENT_NAME' => $q->fields['patient_name'],
-				'VADLID'        => $q->fields['adlid']
+				'VADLID'        => $q->fields['adlid'],
+				'VCREATE_TIME'        => date('d-m-Y H:i', strtotime($q->fields['create_time'])),
+				'VUSER_CREATE'        => $q->fields['user_create'],
 			));
 
 			$tpl->parseConcatDynamic('row');

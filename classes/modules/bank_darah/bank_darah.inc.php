@@ -4400,7 +4400,7 @@ die();*/
 
         $sql = "SELECT e.tgl_pengambilan as tanggal,e.no_kantong,(CASE WHEN g.ifirm_name IS NOT NULL THEN g.ifirm_name ELSE 'UMUM' END) as jenis_bayar
                     , r.pid,get_name(r.pid) as nama,AGE(p.date_birth) as umur,b.gol_darah,b.rhesus,f.nama_jenis,e.hasil,e.keterangan
-                    ,r.is_inpatient, c.name_formal as department,d.class_name||' / '||d.room_prefix||' / '||d.bed_prefix  as ruangan, pp.name_real as dpjp
+                    ,r.is_inpatient, c.name_formal as department,d.class_name||' / '||d.room_prefix||' / '||d.bed_prefix  as ruangan, pp.name_real as dpjp, r.no_reg
                FROM bank_darah_order a
               INNER JOIN bank_darah_pemberian e ON e.bdid=a.bdid
               INNER JOIN mst_darah b ON e.kode_brg=b.kode_brg
@@ -4439,6 +4439,7 @@ die();*/
                 'VHASIL'        => $rs->fields['hasil']==1 ? 'Compatible' : 'Incompatible',
 		'VKET'          => $rs->fields['keterangan'],
 		'VDPJP'         => $rs->fields['dpjp'],
+		'VNOREG'        => $rs->fields['no_reg']
             ));
 
             $tpl->parseConcatDynamic('row');

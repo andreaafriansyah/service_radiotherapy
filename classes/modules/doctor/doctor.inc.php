@@ -2843,6 +2843,7 @@ $this->tpl = $tpl;
 				'VHCID' => $rs->fields['hcid'],
 				'VDOKTER' => $harga,
 				'VRS' => $harga_p,
+				'VUNIT_COST' => $rs2->fields['unit_cost'],
 				'VTOTAL' => ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p']==0) ? '' : round($rs2->fields['tarif_khusus'] + $rs2->fields['tarif_khusus_p'],0),
 				'VSKB' => ($rs2->fields['skb']==0) ? '' : round($rs2->fields['skb'],0),
 				'VIURBAYAR' => ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb']< 1 || $fgid!='3') ? '' : round($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb'],0),
@@ -2874,6 +2875,7 @@ $this->tpl = $tpl;
 		$dr =$this->get_var('dr');
 		$skb =$this->get_var('skb');
 		$total =$this->get_var('total');
+		$unit_cost =$this->get_var('unit_cost');
 			
 		$base->db->beginTrans();	
 		
@@ -2885,6 +2887,7 @@ $this->tpl = $tpl;
 			$rec1['tarif_khusus']=	($dr[$vv]=='') ? 0 : $dr[$vv];
 			$rec1['tarif_khusus_p']=	($srs[$vv]=='') ? 0 : $srs[$vv];
 			$rec1['skb']=($skb[$vv]=='') ? 0 : $skb[$vv];
+			$rec1['unit_cost']=($unit_cost[$vv]=='') ? 0 : $unit_cost[$vv];
 			//$rec1['tarif_kesepakatan']=($total[$vv]=='') ? 0 : $total[$vv];
 			$rec1['modify_id']= $_SESSION['userdata']->pid;
 			$rec1['modify_time']='now()';
@@ -6833,6 +6836,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
     //$record["share_konsul"] = $this->P['share_konsul'];
     //$record["share_visite"] = $this->P['share_visite'];
 		$record["modify_id"] = $_SESSION['userdata']->login_id;
+		$record["ihs_nakes"] = $this->P['ihs_nakes'];
+		$record["satusehat_nama"] = $this->P['satusehat_nama'];	
 
 		//untuk upload files
 		//$files = $base->get_uploaded_files('VPHOTO', array('jpg','png','gif','bmp'), $base64=false);
@@ -7201,7 +7206,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
             'REGISTRATION_URL' => $esign_uuid->registration_url,
             // E: e-Sign
 						'VEMAIL' => $rs->fields['email'],
-
+			'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
+			'VIHS_NAKES' => $rs->fields['ihs_nakes'],
           ));
           
 		  
@@ -8092,6 +8098,101 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 
 		die('<script>history.back(-1);</script>');
 	} /*}}}}*/
+
+
+	function sub_sync_doctor_schedule_vip_bulk($base)
+	{
+		$dsid_param = $this->get_var('dsid');
+		if (!$dsid_param) {
+			die('dsid kosong');
+		}
+
+		// dsid bisa: 1,2,3
+		$arr_dsid = array_filter(array_map('intval', explode(',', $dsid_param)));
+		if (count($arr_dsid) == 0) {
+			die('dsid tidak valid');
+		}
+
+		/* =============================
+		 * SET CONFIG API
+		 * ============================= */
+		$config = $this->set_config_api_upload($base);
+		$rsid   = $config['rsid_v2'];
+		$token  = $config['token_v2'];
+
+		$arr_data = [
+			'rskey' => $token,
+			'rsid'  => $rsid,
+			'data'  => []
+		];
+
+		foreach ($arr_dsid as $dsid) {
+
+			/* =============================
+			 * 1. UPDATE LOKAL (VIP = true)
+			 * ============================= */
+			$base->dbQuery("
+	    UPDATE doctor_schedule
+	    SET is_vip = 't'
+	    WHERE dsid = {$dsid}
+	");
+
+	/* =============================
+	 * 2. AMBIL DATA TERBARU
+	 * ============================= */
+	$rs = $base->dbQuery("
+	    SELECT *
+	    FROM doctor_schedule
+	    WHERE dsid = {$dsid}
+	");
+
+	if ($rs->EOF) {
+	    continue;
+	}
+
+	/* =============================
+	 * 3. SIAPKAN PAYLOAD (FULL)
+	 * ============================= */
+	$data = [];
+	$data['dsid']         = $rs->fields['dsid'];
+	$data['pid']          = $rs->fields['pid'];
+	$data['did']          = $rs->fields['did'];
+	$data['weekday']      = $rs->fields['weekday'];
+	$data['start_hour']   = $rs->fields['start_hour'];
+	$data['end_hour']     = $rs->fields['end_hour'];
+	$data['start_minute'] = $rs->fields['start_minute'];
+	$data['end_minute']   = $rs->fields['end_minute'];
+	$data['created_id']   = $rs->fields['create_id'];
+	$data['create_time']  = 'NOW()';
+	$data['rsid']         = $rsid;
+	$data['tipe']         = $rs->fields['tipe'];
+	$data['is_vip']       = 't';
+	$data['is_active']    = $rs->fields['is_active'];
+
+	$arr_data['data'][] = $data;
+    }
+
+    if (count($arr_data['data']) == 0) {
+	die('tidak ada data yang dikirim');
+    }
+
+    /* =============================
+     * 4. PUSH KE MOBILE (EXISTING)
+     * ============================= */
+    $json_data = json_encode($arr_data);
+    $result = $this->sub_PushApi(
+	$base,
+	'/push/hospital_save_skedul_dokter',
+	'add',
+	$json_data
+    );
+
+    echo '<pre>';
+    echo "TOTAL DSID: " . count($arr_data['data']) . "\n";
+    echo "RESULT:\n";
+    print_r(json_decode($result, true));
+    echo '</pre>';
+}
 
 }
 ?>

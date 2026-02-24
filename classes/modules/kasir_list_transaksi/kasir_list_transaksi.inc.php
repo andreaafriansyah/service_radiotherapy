@@ -587,6 +587,20 @@ $sql_penjamin = "SELECT ifirm_name,ifirm_id
 		//$base->db->debug=true;
 //		if($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 		set_time_limit(0); 
+
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
+
 		$is_excel = $this->get_var('is_excel');
 		$print    = $this->get_var('print');
 		
@@ -1532,8 +1546,16 @@ if($penjamin=='1'){ //JKN / BPJS
 			'VCOP1'		=> $colspan1,
 			'VSHIFT' => $ket_shift[$shift],
 		));
+
+		if($this->use_db_mirror == 't') {
+                        $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+                        $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                        $base->db = $db; // kembalikan variabel $base->db ke state awal
+                }
 		
 		$this->tpl = $tpl;
+
+
 	}/*}}}*/
 	
 	
@@ -2435,6 +2457,21 @@ if($penjamin=='1'){ //JKN / BPJS
 		$y=$this->get_var('y');
         	$dt = $this->_get_date_param();
         	$op_id = $this->get_var('op_id');        	
+
+
+		set_time_limit(0);
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
         	
         	if($is_excel=="1"){        		
         		header('content-type: application/vnd.ms-excel');
@@ -2823,8 +2860,15 @@ if($penjamin=='1'){ //JKN / BPJS
 				
 				'VNETTOTAL'			=>	$ctotal,
 		));
+
+		if($this->use_db_mirror == 't') {
+                        $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+                        $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                        $base->db = $db; // kembalikan variabel $base->db ke state awal
+                }
 		
 		$this->tpl = $tpl;
+
 	}/*}}}*/
 
 

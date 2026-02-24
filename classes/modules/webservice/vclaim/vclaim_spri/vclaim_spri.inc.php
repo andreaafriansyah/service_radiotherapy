@@ -934,7 +934,8 @@ class vclaim_spri extends vclaim
           $ttl = "Inap";
           $noSurat = $rs_res['noSPRI'];
         }
-        $msg = "$note Sukses..!!\\nNo. Rencana $ttl : $noSurat";
+	// Hide atas permintaan user
+	//$msg = "$note Sukses..!!\\nNo. Rencana $ttl : $noSurat";
         $reload = "window.opener.location.reload()";
 				$prn = "window.open('printnew.php?mod=vclaim_spri_nh&cmd=rencana_kontrol_print&noSurat=".$noSurat."&jnsKontrol=".$jns_kontrol."', 'print surat kontrol', 'toolbar=no,  width=850, height=500, top=100, left=100');";
 
@@ -1957,7 +1958,8 @@ class vclaim_spri extends vclaim
           $send_data = $jkn->sub_send_log_jkn($base, $kode_booking, $kode_update); // kirim data JKN
           if($send_data['status_code'] == '200'){
             $ret = true;
-            echo "<script language='javascript'>alert('Tambah Antrean Mobile JKN berhasil terkirim');</script>";
+	    //hide atas permintaan user
+	    //echo "<script language='javascript'>alert('Tambah Antrean Mobile JKN berhasil terkirim');</script>";
           }else{
             $ret = false;
             echo "<script language='javascript'>alert('Tambah Antrean Mobile JKN gagal terkirim ([".$send_data['status_code']."] - ".$send_data['msg'].")');</script>";

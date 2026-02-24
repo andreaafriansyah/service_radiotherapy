@@ -12648,7 +12648,7 @@ Hasilnya bisa di lihat di report stok status.<br>
         }
         elseif($rs->fields['gttid']==55)
         {
-          if($rs->fields['reff_date']=='')
+          if($rs->fields['reff_date']!='')
           {
            $debet = floatval($wacc * ABS($rs->fields['vol']) * $rs->fields['isikecil']); 
           }else

@@ -1122,6 +1122,16 @@ class plasma extends Modules
 				$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
 
         $this->info_rs($base,$tpl);
+	
+	if($plid == 9){
+		$name_file_video = 'iklan3.mp4';
+	
+	}else if($plid == 12 || $plid == 13 || $plid == 15 || $plid == 16 || $plid == 41 || $plid == 44 || $plid == 45 || $plid == 46){
+		$name_file_video = 'iklan4.mp4';
+	}else{
+		$name_file_video = '';
+	
+	}
 
         $tpl->assign(array(
             'SID'   =>MYSID,
@@ -1133,6 +1143,7 @@ class plasma extends Modules
             'ipnodejs'   =>$ipnodejs,
             'DISP_USE_VIDEO' => $rs->fields['is_use_video'] == 't' ? '' : 'hidden',
             'HIDE_USE_VIDEO' => $rs->fields['is_use_video'] == 't' ? 'hidden' : '',
+	    'VIDEO_NEW' => $name_file_video
         ));
 
         $this->tpl =& $tpl;
@@ -1743,12 +1754,20 @@ class plasma extends Modules
 			$loket = $base->dbGetOne("SELECT name FROM plasma_single_antrian_loket WHERE psalid = {$psalid}");
 			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 			$group = 'plasma.'.$rs->fields['psaid'];
+
+            $rs_departement = $base->dbQuery("SELECT c.suara_plasma FROM plasma_single_antrian_checkin a
+            JOIN regpatient b ON a.regpid = b.regpid
+            JOIN department c ON b.current_dept_nr = c.did
+            WHERE a.psacid = ${psacid}");
+
 			$ws = $this::trigger_socket_single_antrian($ip_nodejs, array(
 				'group' => $group,
 				'single_antrian' => $rs->fields['single_antrian'],
 				'psacid' => $rs->fields['psacid'],
 				'loket' => $loket,
 				'act' => $act,
+				                		'dprt' => $rs_departement->fields['suara_plasma'],
+				'psalid' => $psalid
 			));
 
       if ($base->db->debug) {
@@ -1786,11 +1805,22 @@ class plasma extends Modules
 				$ip_nodejs = '192.168.115.6:3000';
 
 			}
+			if($psaid == 1){
+			  $nama_file_video = 'iklan4.mp4';
+			}else if($psaid == 2){
+				$nama_file_video = 'iklan1.mp4';
+			}else if($psaid == 12 || $psaid == 4 || $psaid == 10 || $psaid == 11 || $psaid == 8 || $psaid == 6)
+			       $nama_file_video = 'iklan2.mp4';	
+			else{
+				$nama_file_video = '';
+			}
+
 			$tpl->assign(array(
 				'TITLE' => $base->getLang('Antrian '.$rs->fields['name']),
 				'RSNAME' => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'"),
 				'IPNODEJS' => $ip_nodejs,
 				'SOCKET_GROUP' => 'plasma.'.$psaid,
+				'NAME_FILE_VIDEO' => $nama_file_video
 			));
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);

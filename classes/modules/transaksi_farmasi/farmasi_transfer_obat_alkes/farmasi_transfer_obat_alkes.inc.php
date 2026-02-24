@@ -1455,7 +1455,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     {
         $tpl = $base->_get_tpl('farmasi_list_transfer_obat_alkes_ciu.html');
         //$tpl->defineDynamicBlock('row');
-        if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+        //if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
         $tgl1           = $this->get_var('tgl1',date('01-m-Y'));
         $tgl2           = $this->get_var('tgl2',date('d-m-Y'));
         $brg            = str_replace("'","''",$this->get_var('brg'));
@@ -1621,6 +1621,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                         SUM(a.vol) as vol, SUM(a.credit - a.debet) AS nominal,a.other_code
 												, aa.description
 												, b.kel_brg
+                        , split_part(a.detailnote, '|', 2) AS keterangan_detail
                 FROM gl_transdetail a
 										 INNER JOIN gl_trans aa ON a.gltid = aa.gltid
                      LEFT JOIN mst_otoritas_d c ON a.kode_gk = c.kode_otoritas_d
@@ -1637,7 +1638,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                      {$addsql}
                 GROUP BY a.kode_brg,a.gltid, a.kode_satuan,a.reff_code,a.trans_date, a.kode_gk,a.other_code,
                         b.nama_brg, pengirim, penerima,a.other_reff_code, e.login_name, a.reff_kode_gk
-												, aa.description, b.kel_brg
+												, aa.description, b.kel_brg, a.detailnote
                 ORDER BY a.trans_date DESC";
         
         if(!empty($this->P))  $arr=$this->P;
@@ -1712,6 +1713,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                 'VSTATUS'   => ($rs->fields['other_code'] == '1') ? "Terbatalkan" : ($rs->fields['vol'] > 0 ? 'Pembatalan' : ''),
 								'VDESC' 		=> $rs->fields['description'],
 								'VKEL_BRG' 	=> $rs->fields['kel_brg'],
+                'VKETERANGAN_DETAIL' 	=> $rs->fields['keterangan_detail'],
               ));
       
       $tpl->parseConcatDynamic('row');
@@ -3399,6 +3401,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         $jum_kirim      = $this->get_var('jum_kirim');
         $jum_minta      = $this->get_var('jum_konversi'); //jum minta yang telah dikonversi
         $pid            = $_SESSION['userdata']->pid;
+        $keterangan_detail     = $this->get_var('keterangan_detail_pr');
+
         $record         = array();
     
         $is_cost        = $this->get_var('is_cost');
@@ -3537,6 +3541,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                     break;
                 }
 
+                $ket_detail_item = isset($keterangan_detail[$id]) ? trim($keterangan_detail[$id]) : '';
+
                 //gudang asal
                 $myrec = array();
                 $myrec['kode_brg'] = $kode_brg[$id];
@@ -3546,7 +3552,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                 $myrec['avg']  = $avg;
                 $myrec['qty'] = -1 * $jum_kirim[$id];
                 $myrec["kode_satuan"]     = $kode_satuan[$id];
-                $myrec["detailnote"]      = "COST CENTER BRG#".$kode_brg[$id]." ".$nama_brg[$id]." ". $keterangan;
+                $myrec["detailnote"]      = "COST CENTER BRG#".$kode_brg[$id]." ".$nama_brg[$id]." | ". $ket_detail_item;
                 $myrec["other_reff_code"] = $kode_spbgk;
                 $myrec['other_value'] = 0;
                 $myrec['other_subtotal'] = 0;
@@ -5097,6 +5103,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                         AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND ag.vol NOTNULL
                         AND ag.vol >0 AND ag.gttid_sub_type IS NOT NULL
                         AND ag.other_reff_code=a.kode_spbgk AND ag.kode_brg=a.kode_brg) AS jum_belum_konfirmasi -- optimalisasi query
+                    , a.keterangan_detail_pr
                 FROM spb_gudang_kecil_d a 
                 LEFT JOIN (SELECT 
                               aa.kode_brg,
@@ -5135,7 +5142,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                 WHERE a.kode_spbgk='{$kode_spbgk}' AND (a.is_approve='f' OR a.is_approve IS NULL)
                 AND a.status_approval_amprah = 1
                 GROUP BY a.kode_brg, a.kode_satuan, a.kode_spbgk, a.banyak, b.nama_brg, b.kode_satuan, d.coa_inv, d.is_cost_center, e.isikecil, d.coa_ciu
-                ,f.stok_min,f.stok_max
+                ,f.stok_min,f.stok_max, a.keterangan_detail_pr
                 ORDER BY b.nama_brg ";
 
         #echo "<pre>$sql</pre>";exit;
@@ -6211,7 +6218,24 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   // kalau edit movement report hati2.. baiknya konsultasi dulu
   function sub_movement_report_list ($base) /*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+   // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+	
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
+
     $xls      = $this->get_var('xls');
     
         $tgl1   = trim($this->get_var('tgl1',date('d-m-Y')));
@@ -6351,7 +6375,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.create_id END) AS user
         FROM gl_trans a
            JOIN gl_transdetail b ON a.gltid = b.gltid
-           JOIN mst_otoritas_d f ON b.kode_gk = f.kode_otoritas_d
+           LEFT JOIN mst_otoritas_d f ON b.kode_gk = f.kode_otoritas_d
            LEFT JOIN mst_otoritas_d g ON b.reff_kode_gk = g.kode_otoritas_d AND b.gttid IN (52,59)
            LEFT JOIN mst_supplier h ON b.gttid = 5 AND b.coid = h.coid
            JOIN barang_satuan e ON b.kode_brg = e.kode_brg AND b.kode_satuan = e.kode_satuan
@@ -8227,9 +8251,24 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 
 	function sub_report_transfer_cost_center($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('mode') == 'xls';
 		$is_print = $this->get_var('mode') == 'prn';
+
+
+		set_time_limit(0);
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
 
 		if ($is_excel)
 		{
@@ -8318,7 +8357,10 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 				d.otoritas_d as penerima,
 				e.login_name, a.other_reff_code as kode_spbgk,
 				SUM(a.vol) as vol, SUM(a.credit) AS nominal,a.other_code
+        , aa.description
+        , split_part(a.detailnote, '|', 2) as keterangan_detail
 			FROM gl_transdetail a
+      LEFT JOIN gl_trans aa ON a.gltid = aa.gltid
 			LEFT JOIN mst_otoritas_d c ON a.kode_gk = c.kode_otoritas_d
 			LEFT JOIN mst_otoritas_d d ON a.reff_kode_gk = d.kode_otoritas_d,
 			mst_barang b, web_users e, gl_trans f
@@ -8329,7 +8371,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 				AND DATE(a.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND COALESCE(a.other_code,'') <> '2'  
 			{$addsql}
 			GROUP BY a.kode_brg,a.gltid, a.kode_satuan,a.reff_code,a.trans_date, a.kode_gk,a.other_code,
-				b.nama_brg, pengirim, penerima,a.other_reff_code, e.login_name, a.reff_kode_gk
+				b.nama_brg, pengirim, penerima,a.other_reff_code, e.login_name, a.reff_kode_gk, aa.description, a.detailnote
 			ORDER BY a.trans_date DESC";
 
 		if ($is_excel || $is_print) {
@@ -8380,6 +8422,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 				'VGLTID'  => $rs->fields['gltid'],
 				'VSHOW_DEL' => ($rs->fields['other_code']=='1')?"none":'',
 				'VSTATUS'   => ($rs->fields['other_code']=='1')?"Terbatalkan":'',
+        'VDESC_HEADER'  => $rs->fields['description'],
+        'VDESC_DETAIL'  => $rs->fields['keterangan_detail'],
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->MoveNext();

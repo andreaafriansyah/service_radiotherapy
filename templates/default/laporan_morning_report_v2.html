@@ -44,6 +44,31 @@
   color: white;
 }
 </style>
+
+<style>
+#loading-overlay {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.7);
+    text-align: center;
+}
+
+#loading-overlay .loader-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+</style>
+
 <script type="text/javascript">
 	$(document).ready(function () {
 		$('#ifirm_id, #room').select2({
@@ -58,15 +83,60 @@
 		});  
   });
 </script>
-<script type="text/javascript">
-	function submitHandler(type) {
-		$('#mode').val(type);
-		let form = $('#frm').serialize();
 
-		if (type == 'is_excel') window.open('cetak.php?'+form);
-		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
-	}
+<script type="text/javascript">
+function showLoading(button) {
+    $('input[type=button], input[type=submit]').prop('disabled', true);
+
+    if (button) {
+        $(button).data('original-text', $(button).val());
+        $(button).val('Please wait...');
+    }
+
+    $('#loading-overlay').fadeIn(200);
+}
+
+function submitHandler(type, btn) {
+
+    showLoading(btn);
+
+    $('#mode').val(type);
+    let form = $('#frm').serialize();
+
+    if (type == 'is_excel') {
+        window.open('cetak.php?' + form);
+        setTimeout(resetLoading, 3000);
+    }
+    else if (type == 'is_print') {
+        popFullScreen('cetak.php?' + form);
+        setTimeout(resetLoading, 3000);
+    }
+}
+
+function resetLoading() {
+    $('#loading-overlay').fadeOut(200);
+    $('input[type=button], input[type=submit]').prop('disabled', false);
+    $('input[type=button], input[type=submit]').each(function(){
+        let original = $(this).data('original-text');
+        if(original){
+            $(this).val(original);
+        }
+    });
+}
+
+$(document).ready(function(){
+    $('#frm').on('submit', function(){
+        showLoading($('input[name=tampil_button]'));
+    });
+});
 </script>
+
+<div id="loading-overlay">
+    <div class="loader-text">
+        <i class="fas fa-spinner fa-spin"></i><br>
+        Please wait...
+    </div>
+</div>
 
 <div id="legend">
 	<div class="legend-container">
@@ -138,10 +208,10 @@
 		</div>
 		<footer>
 			<div class="left">
-				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
-				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel', this);" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print', this);" />
 			</div>
-			<input class="btn btn-report" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+				<input class="btn btn-report" type="submit" name="tampil_button" value="{{Tampil}}" />
 		</footer>
 	</form>
 

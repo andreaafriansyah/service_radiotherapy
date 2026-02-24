@@ -213,7 +213,16 @@ class kasir extends modules
      */
     function sub_menu_kasir($base)
     {
-        $tpl = $base->_get_tpl("top_menu.html");
+	/*$this->_check_use_db_mirror($base);
+        if($this->use_db_mirror == 't') {
+             $db = $base->db; // simpan state $base->db ke variabel sementara
+             $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+             $base->dbQuery("set statement_timeout=0"); // no timeout
+             $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	}*/
+    
+	$tpl = $base->_get_tpl("top_menu.html");
         $tpl->defineDynamicBlock('lst');
 		//CEK PAKET KIOSK ATAU TIDAK
         $cek_kios = $base->dbGetOne("SELECT is_show FROM appmenu_paket WHERE apmid = 902");
@@ -1236,7 +1245,7 @@ class kasir extends modules
 			'SIMPAN'		=> $base->getLang('Simpan'),
 		));
 		
-		$sql = "SELECT a.fgname, a.fgid, b.tarif, a.use_skb, b.skb
+		$sql = "SELECT a.fgname, a.fgid, b.tarif, a.use_skb, b.skb, b.unit_cost
 				FROM firm_group a LEFT JOIN tarif_statis_group b ON a.fgid = b.fgid AND b.tsid = ".$tsid." AND periode_id = ".$periode_id."
 				ORDER BY a.fgid";
 		
@@ -1253,6 +1262,7 @@ class kasir extends modules
 				'VTARIF' 		=> ($rs->fields['tarif']=='') ? 0 : $rs->fields['tarif'],
 				'VSKB' 			=> ($rs->fields['skb']=='' || $rs->fields['use_skb']!='t') ? 0 : $rs->fields['skb'],
 				'VDISABLE'		=> ($rs->fields['use_skb']=='t') ? '' : 'disabled="disabled"',
+				'VUNIT_COST'	=> $rs->fields['unit_cost']
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->movenext();
@@ -1268,6 +1278,8 @@ class kasir extends modules
 		$tsid = $this->get_var('tsid');
 		$tarif = $this->get_var('tarif');
 		$skb = $this->get_var('skb');
+		$unit_cost = $this->get_var('unit_cost');
+
 		
 		$periode_id = $this->get_var('periode_id');
 		$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
@@ -1279,13 +1291,16 @@ class kasir extends modules
 			
 			if($skb[$fgid]=='') $myskb = 0;
 			else $myskb = $skb[$fgid];
+
+			if($unit_cost[$fgid]=='') $myunit_cost = 0;
+			else $myunit_cost = $unit_cost[$fgid];
 			
 			$tsgid = $base->dbgetone("SELECT tsgid FROM tarif_statis_group WHERE periode_id = ".$periode_id." AND fgid = ".$fgid." AND tsid = ".$tsid);
 			
 			if($tsgid=='')
 			{
-				$exec_sql = "INSERT INTO tarif_statis_group (tsid,fgid,tarif,skb, periode_id ,periode_start, is_active ) 
-							 VALUES (".$tsid.",".$fgid.",".$mytarif.",".$myskb.",".$periode_id.",'".$periode_start."','".$is_active."')";
+				$exec_sql = "INSERT INTO tarif_statis_group (tsid,fgid,tarif,skb, unit_cost, periode_id ,periode_start, is_active ) 
+							 VALUES (".$tsid.",".$fgid.",".$mytarif.",".$myskb.",".$myunit_cost.",".$periode_id.",'".$periode_start."','".$is_active."')";
 			}
 			else
 			{
@@ -1293,7 +1308,8 @@ class kasir extends modules
 							 SET tsid = ".$tsid.",
 							 	 fgid = ".$fgid.",
 								 tarif=".$mytarif.",
-								 skb=".$myskb." 
+								 skb=".$myskb.",
+								 unit_cost=".$myunit_cost." 
 							 WHERE tsgid = ".$tsgid;
 
                 $update = $base->dbQuery("UPDATE tarif_statis SET modify_id = ".$this->S['userdata']->pid.",modify_time='NOW()' WHERE tsid = ".$tsid);
@@ -2776,7 +2792,7 @@ if ($this->S['userdata']->pid == 1) {
 
 	function sub_backdate_registrasi ($base)/*{{{*/
    {
-	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
      $tpl = $base->_get_tpl('one_var.html');
      $noreg = $this->get_var('noreg');
      $tgl1 = $this->get_var('tgl1');
@@ -3044,7 +3060,7 @@ if ($this->S['userdata']->pid == 1) {
            -- ,CASE WHEN b.is_inpatient='f' THEN 'RAWAT JALAN' ELSE 'RAWAT INAP' END AS tipe
            -- ,DATE('$tgl1')<=DATE(reg_date) AS lebih_awal
            ,'$tgl_bill'<=(SELECT min(to_char(reg_date,'YYYY-MM-DD hh24:mi:ss')) FROM regpatient where regpid = $regpid) AS tanggal_regis
-           ,'$tgl_bill'<= (SELECT max(to_char(input_date,'YYYY-MM-DD hh24:mi:ss')) FROM bill_patient_row where regpid = $regpid and bphid NOT IN (17,24) and title<>'Rounding') AS tanggal_tindakan
+           ,'$tgl_bill'<= (SELECT max(to_char(input_date,'YYYY-MM-DD hh24:mi:ss')) FROM bill_patient_row where regpid = $regpid and bphid NOT IN (17,24) and title<>'Rounding') AS tanggal_tindakan, b.pid
            -- ,(SELECT count(bprid) from bill_patient_row where regpid=$regpid and bphid=17 and note!='round') AS cek_pembulatan
            FROM regpatient b
            WHERE b.regpid=$regpid";
@@ -3173,25 +3189,33 @@ if ($this->S['userdata']->pid == 1) {
                    where a.regpid = b.regpid AND b.bpid= c.bpid AND a.regpid = $regpid)";
            $check_ar = $base->dbGetone($sql_ar);
            if ($check_ar=='t') die("Tanggal Payment tidak boleh lebih besar dari tanggal pengakuan AR");
+
+	   //Tambahan: cek tanggal payment >= tanggal deposit terbaru
+           $sql_dep = "SELECT MAX(deposit_date) FROM bill_patient_deposit WHERE pid = ".$rs->fields['pid'];
+           $last_dep = $base->dbGetOne($sql_dep);
+           if (!empty($last_dep)) {
+                   $check_dep = $base->dbGetOne("SELECT '$tgl_pay' >= '$last_dep'");
+                   if ($check_dep != 't') {
+                           die("Tanggal Payment tidak boleh lebih kecil dari tanggal deposit terbaru ($last_dep)");
+                   }
+           }
+
          }
 
          # $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid)";
          # $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id IN (SELECT d.bpayid FROM bill_patient_payment d WHERE d.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid) )";
          # $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id IN (SELECT f.bpayid FROM bill_patient_payment f WHERE f.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid))) ";
 
-         $bpayid_new = $base->dbGetOne("SELECT STRING_AGG(bpayid::text, ', ') AS bpayid FROM  bill_patient_payment WHERE bpid = $bpid");
+         $bpayid_new = $base->dbGetOne("SELECT STRING_AGG(bpayid::text, ', ') AS bpayid FROM  bill_patient_payment WHERE pay_type NOT IN (9,8) AND bpid = $bpid");
 
-         $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpayid_new)";
+         $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (9,8) AND bpid =$bpid AND bpayid IN ($bpayid_new)";
          $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id IN ($bpayid_new)";
          $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id IN ($bpayid_new)) ";
-
-         //if($this->S['userdata']->pid==1){
-         //$rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpayid)");
 
          $bpayids = explode(",", $bpayid_new); // Ubah string ke array
 
          foreach ($bpayids as $bpyid) {
-		 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpyid)");
+		 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (9,8) AND bpid =$bpid AND bpayid IN ($bpyid)");
 		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',3,'".$notes."')");
         }
         //}
@@ -9531,24 +9555,27 @@ if ($this->S['userdata']->pid == 1) {
     function sub_print_kwitansi_authentifikasi($base)
 	{  		
 	        $regpid = $this->get_var('regpid');
-            $doAuth = $this->get_var('doAuth');
-            $bpid=@intval($this->get_var('bpid'));
+            	$doAuth = $this->get_var('doAuth');
+            	$bpid=@intval($this->get_var('bpid'));
     		$waktu = @intval($this->get_var('waktu'));
     		$idmak = @intval($this->get_var('idmak'));
     		$pid = @intval($this->get_var('pid'));
     		$doc_id = @intval($this->get_var('doc_id'));
     		$is_family = $this->get_var('is_family');	
-            $act = $this->get_var('act');
-            $autgid = $this->get_var("autgid");
+            	$act = $this->get_var('act');
+            	$autgid = $this->get_var("autgid");
     		$tpl = $base->_get_tpl('print_kwitansi_otorisasi.html');
-            $sql = "SELECT y.name_real,x.pid FROM auth x, person y WHERE x.pid=y.pid AND x.autgid=$autgid AND x.autid != 0";
-			$rs  = $base->dbQuery($sql);
-            $autid = $this->get_var("autid",0);
-			$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
-			if($doAuth!=''){
-			 	 $pass = $this->get_var('pass');
-			 
-			    $is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+            	$sql = "SELECT y.name_real,x.pid FROM auth x, person y WHERE x.pid=y.pid AND x.autgid=$autgid AND x.autid != 0";
+		
+		$rs  = $base->dbQuery($sql);
+		
+		$autid = $this->get_var("autid",0);
+		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
+		if($doAuth!=''){
+			 $pass = $this->get_var('pass');
+			 	
+			 $is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+		 	 
 			 if($is_auth==0)
 			 {
 				die('<script language="javascript">
@@ -9557,14 +9584,14 @@ if ($this->S['userdata']->pid == 1) {
 					</script>');
 			 }
                 
-              if($act=='akses'){
-                    die("<script language='javascript'>
-						window.opener.document.frm_print.vasli[0].checked=\"checked\";
-                        window.opener.document.getElementById('vprint').value = 'ASLI';
-                        window.opener.document.getElementById('otorisasi_id').value = '".$autid."';							
-						window.close();
-                    </script>");
-              }
+              		if($act=='akses'){
+                    		die("<script language='javascript'>
+					window.opener.document.frm_print.vasli[0].checked=\"checked\";
+                        		window.opener.document.getElementById('vprint').value = 'ASLI';
+                        		window.opener.document.getElementById('otorisasi_id').value = '".$autid."';							
+					window.close();
+                    		</script>");
+              		}
             }else{
                 $tpl->assign(array(
     				'ACTION'	=>	'?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&autgid='.$autgid.'&regpid='.$regpid.'&pid='.$pid.'&bpid='.$bpid.'&prin=yes&act='.$act.'&'.MYSID,
@@ -9587,7 +9614,7 @@ if ($this->S['userdata']->pid == 1) {
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
 	{
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$prin   	 = $this->get_var('prin','no');
@@ -9804,10 +9831,8 @@ if ($this->S['userdata']->pid == 1) {
 		$regpid = @intval($this->get_var('regpid'));		
 		$pay_date = $this->get_var('pay_date');
 
-    // B: E-Sign
-		$privy_exclude_pasien_kwitansi = ($is_inpatient == 't') ? 'privy_exclude_pasien_kwitansi_op' : 'privy_exclude_pasien_kwitansi_ip';
-		$privy_exclude_pasien_kwitansi = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$privy_exclude_pasien_kwitansi}'") == 't' ? '_kasir' : '';
-		$source_esign = "kwitansi{$privy_exclude_pasien_kwitansi}";
+    // B: E-Sign	
+    $source_esign = "kwitansi";
     // E: E-Sign
     $addJOIN = $addSELECT = $addGROUP = "";
     if ($all == 't'){
@@ -16438,7 +16463,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_kasir_view_depo ($base) /*{{{*/
 	{
-         if ( $this->S['userdata']->pid==1 )$base->db->debug = true;
+         //if ( $this->S['userdata']->pid==1 )$base->db->debug = true;
         $tpl = $base->_get_tpl('list_dp_pasien.html');
 
         $d = New DateParse;
@@ -18766,7 +18791,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	function sub_cancel_bill_note($base) /*{{{*/
 	{
 	
-		 if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+		// if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('cancel_bill_note.html');
 		$regpid = $this->get_var('regpid');
 		$bpid = $this->get_var('bpid');
@@ -19623,7 +19648,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $doctor_id = $this->get_var('doctor_id');
 		$pid = $this->get_var('pid');
 		$noreg = $this->get_var('noreg');
-    #if($this->S['userdata']->pid == 1)$base->db->debug = true;
+   // if($this->S['userdata']->pid == 1)$base->db->debug = true;
 
 		$ftid = @intval($this->get_var('ftid'));
     
@@ -22595,6 +22620,21 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     {
         #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+
+	    set_time_limit(0);
+	    $sql = "set statement_timeout=0";
+	    $base->dbquery($sql);
+
+	    //B: use_db_mirror
+	    $this->_check_use_db_mirror($base);
+	    if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	    $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	    $base->dbQuery("set statement_timeout=0"); // no timeout
+	    $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	    }
+	    //E: use_db_mirror
+
         $tpl = $base->_get_tpl('laporan_belum_tutup_kunjugan.html');
 
         $is_excel = $this->get_var('is_excel');
@@ -22756,7 +22796,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'SID'           => MYSID,
         )); 
 
+	if($this->use_db_mirror == 't') {
+                $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+                $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                $base->db = $db; // kembalikan variabel $base->db ke state awal
+        }
+
         $this->tpl = $tpl;
+
+
     } /*}}}*/
 
     function sub_discharged_patient_kasir ($base) /*{{{*/
@@ -22913,6 +22961,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         } elseif ($is_print == 'yes')
             $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap_prn.html');
 
+	// add by man
+	$header_print = $this->temp_kop_surat($base);
+	$header_excel = $this->temp_kop_excel($base);
+	$tpl->assign(array(
+  	  'header_print' => ($is_print == 'yes') ?  $header_print : '',
+  	  'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+	));
+
+	// end by man
         $dp = New DateParse;
         $tpl->defineDynamicBlock('row');
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -23272,6 +23329,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         } elseif ($is_print == 'yes')
             $tpl = $base->_get_tpl('laporan_penerimaan_kas_prn.html');
 
+        // add by man
+        $header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+          'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+        ));
+
+        // end by man
         $dp = New DateParse;
         $tpl1 = $tpl->defineDynamicBlock('row');
 				$tpl2 = $tpl1->defineDynamicBlock('row_d');

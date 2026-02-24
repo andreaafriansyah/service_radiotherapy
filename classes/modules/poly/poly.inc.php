@@ -118,13 +118,15 @@ class Poly extends Modules
     $tpl->assign('TAMBAH',$base->getLang('Tambah'));
   $tpl->assign('SID',MYSID);
 
-  $mod = $this->get_var('mod','','txt');
-    $is_inactive = $this->get_var('is_inactive');
-    $isdel = $this->get_var('isdel');
-    $name= $this->get_var('name');
-    $dept_list= $this->get_var('dept_list');
-    $dept_type= $this->get_var('dept_type');
-    $is_mobile= $this->get_var('is_mobile');
+  	$mod = $this->get_var('mod','','txt');
+    $is_inactive = $this->get_var('is_inactive', '', 'txt');
+    $isdel = $this->get_var('isdel', '', 'txt');
+    $name= $this->get_var('name', '', 'txt');
+    $dept_list= $this->get_var('dept_list', '', 'txt');
+    $dept_type= $this->get_var('dept_type', '', 'txt');
+    $is_mobile= $this->get_var('is_mobile', '', 'txt');
+	$is_vip= $this->get_var('is_vip', '', 'txt');
+	$kode_satusehat= $this->get_var('kode_satusehat', '', 'txt');
     $dgid = $this->get_var('dgid');
 
     $cbsql = "SELECT 'Active' as name, 'f' as status UNION ALL SELECT 'Inactive' as name, 't' as status";
@@ -149,6 +151,9 @@ class Poly extends Modules
   $cbrs  = $base->dbQuery($cbsql);
   $cb_dept_list =  $cbrs->getMenu2('dept_list',$dept_list,true,false,0, ' onchange="this.form.submit();" class="textbox"');
 
+  $rstipepoli  = $base->dbQuery("SELECT type_name,mtdid FROM mst_type_dept ORDER BY mtdid");
+  $cbtipepoli =  $rstipepoli->getMenu2('kode_satusehat',$kode_satusehat,true,false,0, ' class="textbox"');
+
   $rs_dgid  = $base->dbQuery("SELECT nama_group, dgid FROM department_group ORDER BY nama_group");
   $cb_dgid =  $rs_dgid->getMenu2('dgid', $dgid, true, false, 0, ' onchange="this.form.submit();" class="textbox"');
 
@@ -162,6 +167,7 @@ class Poly extends Modules
         'sel_mobile' => $is_mobile == '' ? 'selected' : '',
         'sel_f_mobile' => $is_mobile == 'f' ? 'selected' : '',
         'sel_t_mobile' => $is_mobile == 't' ? 'selected' : '',
+		'CBTIPEPOLI' => $cbtipepoli,
     ));
 
     $addSql = "";
@@ -186,8 +192,13 @@ class Poly extends Modules
     if($dgid!='')
         $addSql .= " AND a.dgid = ".$dgid." ";
 
-    $sql = "SELECT a.*, b.nama_group FROM department a
-						LEFT JOIN department_group b ON a.dgid = b.dgid
+	if($kode_satusehat!='')
+        $addSql .= " AND kode_satusehat= '".$kode_satusehat."' ";
+
+    $sql = "SELECT a.*, b.nama_group, c.type_name 
+			FROM department a
+			LEFT JOIN department_group b ON a.dgid = b.dgid
+			LEFT JOIN mst_type_dept c ON a.kode_satusehat = c.mtdid
             WHERE --(dept_type IN ('0','1') AND is_del<>'t') or did IN (15,16)
                   1=1 
                   ".$addSql."
@@ -227,6 +238,7 @@ class Poly extends Modules
             'START'   => "&nbsp;{$rs->fields['start_hour']}",
             'END'     => "&nbsp;{$rs->fields['end_hour']}",
             'LOCATION'=> "&nbsp;{$rs->fields['dept_location']}",
+			'TYPE_NAME'=> "&nbsp;{$rs->fields['type_name']}",
             'CLASS' => ($rs->fields['is_del']=='t' || $rs->fields['is_inactive']=='t') ? 'bg-color-red' : '',
             'is_mobile' => ($rs->fields['is_mobile']=='t') ? '<i style="font-size:18px;color:#03C988 " class="fa fa-check"></i>' : '<i style="font-size:18px;color:#CD0404 " class="fa fa-times"></i>',
             'VFUNGSI'=>$fungsi
@@ -860,6 +872,10 @@ function sub_view_detail_poly($base)/*{{{*/
     $pplid_bhp = $this->_cb_pos_pl($base,'pplid_bhp',$rs->fields['pplid_bhp']);
     $pplid_alat = $this->_cb_pos_pl($base,'pplid_alat',$rs->fields['pplid_alat']);
     $pplid_adm = $this->_cb_pos_pl($base,'pplid_adm',$rs->fields['pplid_adm']);
+	
+	$rstipepoli  = $base->dbQuery("SELECT type_name,mtdid FROM mst_type_dept ORDER BY mtdid");
+    $cbtipepoli =  $rstipepoli->getMenu2('kode_satusehat',$rs->fields['kode_satusehat'],true,false,0, ' class="textbox"');
+
     $tpl->assign(array(
       'TOMBOL'=> '<input type="button" class="buttons" name="tambah2" value="Tambah Akun Baru" onClick="NewWindow(\'?mod=poly_gl_edit_coa&gctid=4&'.SID.'\', \'myname\', \'600\', \'400\', \'auto\')">',
       'cb_tindakan_medik' => $pplid_medik,
@@ -869,6 +885,7 @@ function sub_view_detail_poly($base)/*{{{*/
       'cb_adm' => $pplid_adm,
       'sel_f_mobile' => $rs->fields['is_mobile'] != 't' ? 'selected' : '',
       'sel_t_mobile' => $rs->fields['is_mobile'] == 't' ? 'selected' : '',
+	  'CBTIPEPOLI' => $cbtipepoli,
       //'VCONSULT_IN' => $consultIn->getMenu2('consultin',$this->get_var('consultin',$rs->fields['coaid']),false,false,0,'class="textbox"'),
       //'VCONSULT_OUT' => $consultOut->getMenu2('consultout',$this->get_var('consultout',$rs->fields['coaid']),false,false,0,'class="textbox"'),
       //'VOT_IN' => $otIn->getMenu2('otin',$this->get_var('otin',$rs->fields['coaid']),false,false,0,'class="textbox"'),
@@ -1107,11 +1124,12 @@ function sub_view_detail_poly($base)/*{{{*/
     $record['pplid_bhp'] = $this->get_var('pplid_bhp');
     $record['pplid_alat'] = $this->get_var('pplid_alat');
     $record['pplid_adm'] = $this->get_var('pplid_adm');
-
     $record['dept_type'] = $this->get_var('dept_type');
     $record['is_inactive'] = $this->get_var('is_inactive');
     $record['is_del'] = $record['is_inactive'];
-    $record['is_mobile'] = $this->get_var('is_mobile');
+    $record['is_mobile'] = $this->get_var('is_mobile', '', 'txt');
+	$record['is_vip'] = $this->get_var('is_vip', '', 'txt');
+	$record['kode_satusehat'] = $this->get_var('kode_satusehat', 0, 'int');
     $record['dgid'] = $this->get_var('dgid');
 
     if (($record['is_dept_list'] == 3) && ($this->get_var('dept_type')==1))
@@ -2314,19 +2332,22 @@ function sub_poly_wait_update($base)/*{{{*/
                         (SELECT 'Unit Penunjang', 3) UNION ALL 
                         (SELECT 'Office', 4) UNION ALL
                         (SELECT 'Other', 5)");
-		  
+
+			$rstipepoli  = $base->dbQuery("SELECT type_name,mtdid FROM mst_type_dept ORDER BY mtdid");
+			$cbtipepoli =  $rstipepoli->getMenu2('kode_satusehat','',true,false,0, ' class="textbox"');	
 			
 			$tpl->assign(array(
-					'TOMBOL'=> '<input type="button" class="buttons" name="tambah2" value="Tambah Akun Baru" onClick="NewWindow(\'?mod=poly_gl_edit_coa&gctid=4&'.MYSID.'\', \'myname\', \'600\', \'400\', \'auto\')">',
-					'VCONSULT_IN' => $consultIn->getMenu2('mytype[consult_in]',$this->get_var('consult_in'),false,false,0,'class="textbox"'),
-					'VCONSULT_OUT' => $consultOut->getMenu2('mytype[consult_out]',$this->get_var('consult_out'),false,false,0,'class="textbox"'),
-					'VOT_IN' => $otIn->getMenu2('mytype[ot_in]',$this->get_var('ot_in'),false,false,0,'class="textbox"'),
-					'VOT_OUT' => $otOut->getMenu2('mytype[ot_out]',$this->get_var('ot_out'),false,false,0,'class="textbox"'),
-					'VTREATMENT_IN' => $treatmentIn->getMenu2('mytype[treatment_in]',$this->get_var('treatment_in'),false,false,0,'class="textbox"'),
-					'VTREATMENT_OUT' => $treatmentOut->getMenu2('mytype[treatment_out]',$this->get_var('treatment_out'),false,false,0,'class="textbox"'),
-					'VJDOC' => $rs5->getMenu2('jdoc',$jdoc,false,false,0, 'class="textbox"'),
-                    'CB_MENU_LIST_D'=>$rs_dept->getMenu2('is_dept_list',$is_dept_list,false,false,0,'id="is_dept_list" class="textbox" onChange="cek_khusus();"'),//add icep 100712  
-					));			
+				'TOMBOL'=> '<input type="button" class="buttons" name="tambah2" value="Tambah Akun Baru" onClick="NewWindow(\'?mod=poly_gl_edit_coa&gctid=4&'.MYSID.'\', \'myname\', \'600\', \'400\', \'auto\')">',
+				'VCONSULT_IN' => $consultIn->getMenu2('mytype[consult_in]',$this->get_var('consult_in'),false,false,0,'class="textbox"'),
+				'VCONSULT_OUT' => $consultOut->getMenu2('mytype[consult_out]',$this->get_var('consult_out'),false,false,0,'class="textbox"'),
+				'VOT_IN' => $otIn->getMenu2('mytype[ot_in]',$this->get_var('ot_in'),false,false,0,'class="textbox"'),
+				'VOT_OUT' => $otOut->getMenu2('mytype[ot_out]',$this->get_var('ot_out'),false,false,0,'class="textbox"'),
+				'VTREATMENT_IN' => $treatmentIn->getMenu2('mytype[treatment_in]',$this->get_var('treatment_in'),false,false,0,'class="textbox"'),
+				'VTREATMENT_OUT' => $treatmentOut->getMenu2('mytype[treatment_out]',$this->get_var('treatment_out'),false,false,0,'class="textbox"'),
+				'VJDOC' => $rs5->getMenu2('jdoc',$jdoc,false,false,0, 'class="textbox"'),
+				'CB_MENU_LIST_D'=>$rs_dept->getMenu2('is_dept_list',$is_dept_list,false,false,0,'id="is_dept_list" class="textbox" onChange="cek_khusus();"'),//add icep 100712  
+				'CBTIPEPOLI' => $cbtipepoli,
+			));			
 			/*$rs4->moveFirst();
 			$tpl->assign(array(
 					'SCURCOA2' => $rs4->getMenu2('gmtid_visite',$this->get_var('gmtid_visite'),false,false,0,'class="textbox"')					
@@ -3840,6 +3861,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
                      t.pttid,
                      t.sales_bahp,
                      t.kso,
+					 t.unit_cost,
                      u.name_real as user_tarif,
                      t.modify_time as time_tarif
                      , l.tdkcode_old,l.id_konsol
@@ -3852,7 +3874,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
   				    GROUP BY l.ptiid, s.ptsid, t.pttid, u.pid
                 ORDER BY l.tdkname ";
     }else{
-  		$sql = "SELECT l.tdkcode, l.tdkname, l.ptiid, s.subname, s.ptsid, l.is_del, t.cost_dr,t.cost_dr_hemo2,t.cost_dr_hemo3, t.sales_rs, t.cost_jp, t.cost_other, t.tarif_tdk, t.pttid, t.sales_bahp, t.kso
+  		$sql = "SELECT l.tdkcode, l.tdkname, l.ptiid, s.subname, s.ptsid, l.is_del, t.cost_dr,t.cost_dr_hemo2,t.cost_dr_hemo3, t.sales_rs, t.cost_jp, t.cost_other, t.tarif_tdk, t.pttid, t.sales_bahp, t.kso, t.unit_cost
                       ,u.name_real as user_tarif, t.modify_time as time_tarif
                      , l.tdkcode_old,l.id_konsol
 										 $addSELECT
@@ -3928,6 +3950,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 					'VOTHER' 		=> $this->format_money($base,$rst->fields['cost_other']),													
 					'VTOTAL' 		=> $this->format_money($base,$rst->fields['tarif_tdk']),														
 					'VKSO' 			=> $this->format_money($base,$rst->fields['kso']),	
+					'VUNIT_COST' 			=> $this->format_money($base,$rst->fields['unit_cost']),	
 					'VTTID'     	=> $ttid,
 					'VFGID'     	=> $fgid,
 					'VPTIID'    	=> $rst->fields['ptiid'],
@@ -4132,7 +4155,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		$tpl = $base->_get_tpl('inpatient_tarif.html');						
     	$tpl->defineDynamicBlock('hot_class');       
 							
-		//$base->db->debug = true;
+		// $base->db->debug = true;
 		$pttid=$this->get_var('pttid');
 		$fgid=$this->get_var('fgid');
 		$ttid = $this->get_var('ttid');
@@ -4234,7 +4257,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 						a.cost_jp,a.sales_bahp, a.cost_other,
 						a.tarif_tdk, a.skb, (a.tarif_tdk - a.skb) as iurbayar, a.kso,
 						a.pttid, b.class_name,
-						b.hcid,a.cost_dr_hemo2,a.cost_dr_hemo3
+						b.hcid,a.cost_dr_hemo2,a.cost_dr_hemo3, a.unit_cost
 			FROM hotel_class b 
 				LEFT JOIN poly_tdk_tarif a 
 						ON (a.hcid=b.hcid AND a.fgid={$fgid} 
@@ -4254,8 +4277,8 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		 	$salesrs_net =  $rs2->fields['sales_rs'] - $rs2->fields['cost_jp'] - $rs2->fields['sales_bahp'] - $rs2->fields['cost_other'];
 		 
 			$costdr =  $rs2->fields['cost_dr'] ? $this->format_money2($base, $rs2->fields['cost_dr']) : "0";
-      $costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo2']) : "0";
-      $costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo3']) : "0";
+			$costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo2']) : "0";
+			$costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo3']) : "0";
 			$costjp =  $rs2->fields['cost_jp'] ? $this->format_money2($base, $rs2->fields['cost_jp']) : "0";
 			$sales_bahp =  $rs2->fields['sales_bahp'] ? $this->format_money2($base, $rs2->fields['sales_bahp']) : "0";
 			$costoth =  $rs2->fields['cost_other'] ? $this->format_money2($base, $rs2->fields['cost_other']) : "0";
@@ -4265,6 +4288,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 			$skb 		=  $rs2->fields['skb'] ? $this->format_money2($base, $rs2->fields['skb']) : "0";                    
 			$iurbayar 	=  $rs2->fields['iurbayar'] ? $this->format_money2($base, $rs2->fields['iurbayar']) : "0";         
 			$kso 		=  $rs2->fields['kso'] ? $this->format_money2($base, $rs2->fields['kso']) : "0";               
+			$unit_cost  =  $rs2->fields['unit_cost'] ? $this->format_money2($base, $rs2->fields['unit_cost']) : "0";
 			
 			$pttid = $rs2->fields['pttid'];
 			$hcid = $rs2->fields['hcid'];
@@ -4281,8 +4305,8 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				$ptiid_text = "<input type=\"hidden\" name=\"ptiid[]\" value=\"{$ptiid}\" /> ";
 				
 				$costdr =  $rs2->fields['cost_dr'];
-        $costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'];
-        $costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'];
+				$costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'];
+				$costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'];
 				$costjp =  $rs2->fields['cost_jp'];
 				$sales_bahp =  $rs2->fields['sales_bahp'];
 				$costoth =  $rs2->fields['cost_other'];
@@ -4292,10 +4316,11 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				$skb =  $rs2->fields['skb'];                  
 				$iurbayar =  $rs2->fields['iurbayar'];
 				$kso =  $rs2->fields['kso'];          
+				$unit_cost =  $rs2->fields['unit_cost'];          
 			
 				$costdr = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr[]\" id=\"cost_dr".$i."\" value=\"".$costdr."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
-        $costdr_hemo2 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo2[]\" id=\"cost_dr_hemo2".$i."\" value=\"".$costdr_hemo2."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
-        $costdr_hemo3 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo3[]\" id=\"cost_dr_hemo3".$i."\" value=\"".$costdr_hemo3."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$costdr_hemo2 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo2[]\" id=\"cost_dr_hemo2".$i."\" value=\"".$costdr_hemo2."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$costdr_hemo3 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo3[]\" id=\"cost_dr_hemo3".$i."\" value=\"".$costdr_hemo3."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$costjp = "<input style=\"{$width}\" type=\"text\" name=\"cost_jp[]\" id=\"cost_jp".$i."\" value=\"".$costjp."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$sales_bahp = "<input style=\"{$width}\" type=\"text\" name=\"sales_bahp[]\" id=\"sales_bahp".$i."\" value=\"".$sales_bahp."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$costoth = "<input style=\"{$width}\" type=\"text\" name=\"cost_other[]\" id=\"cost_other".$i."\" value=\"".$costoth."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
@@ -4305,14 +4330,15 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				$skb = "<input style=\"{$width}\" type=\"text\" name=\"skb[]\" id=\"skb".$i."\" value=\"".$skb."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$iurbayar="<input style=\"{$width}\" type=\"text\" name=\"iurbayar[]\" id=\"iurbayar".$i."\" value=\"".$iurbayar."\" readonly=\"readonly\" /> ";
 				$kso = "<input style=\"{$width}\" type=\"text\" name=\"kso[]\" id=\"kso".$i."\" value=\"".$kso."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$unit_cost = "<input style=\"{$width}\" type=\"text\" name=\"unit_cost[]\" id=\"unit_cost".$i."\" value=\"".$unit_cost."\" onkeypress=\"return cek_angka(event);\" /> ";
 			}
 					 
 			$tpl->assignDynamic('hot_class',array(
 				'VNAMA_CLASS' 	=>$rs2->fields['class_name'],
 				'VLTPID' 	=>$ltpid,
 				'VDOKTER' =>$costdr.$periode_id_text.$hcid_text.$pttid_text.$fgid_text,					
-        'VDOKTER_HEMO2' =>($costdr_hemo2) ? $costdr_hemo2 : 0,         
-        'VDOKTER_HEMO3' =>($costdr_hemo3) ? $costdr_hemo3 : 0,         
+				'VDOKTER_HEMO2' =>($costdr_hemo2) ? $costdr_hemo2 : 0,         
+				'VDOKTER_HEMO3' =>($costdr_hemo3) ? $costdr_hemo3 : 0,         
 				'VJP'			=>$costjp,				
 				'VBAHP'			=>$sales_bahp,
 				'VRS'			=>$salesrs.$ttid_text.$ptiid_text,
@@ -4321,6 +4347,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				'VIURBAYAR'	=>$iurbayar,
 				'VTOTAL'	=> $total,
 				'KSO'		=>$kso,
+				'UNIT_COST' => $unit_cost,
 			));
 			$tpl->ParseConcatDynamic('hot_class');
 			$rs2->moveNext();
@@ -4349,6 +4376,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
       $sales_bahp = $this->get_var("sales_bahp");  
       $skb = $this->get_var("skb");  
       $kso = $this->get_var("kso");  
+	  $unit_cost = $this->get_var("unit_cost");  
 			
       $base->db->beginTrans();
       
@@ -4372,6 +4400,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				
         $rec["skb"] = intval($skb[$i]);
         $rec["kso"] = intval($kso[$i]);
+		$rec["unit_cost"] = intval($unit_cost[$i]);
         
         if ($pttid[$i])
         {
@@ -4830,525 +4859,573 @@ function sub_poly_doctor_dutty($base)/*{{{*/
   //LAST MODIFIED ICEP 131013
   
 	function sub_setup_tarif($base)/*{{{*/
-	{
-		loadclass('Bs_CsvUtil');
-		$tpl = $base->_get_tpl('setup_tarif_poly.html');
-		$mode = $this->get_var('mode');
-	
-		$ttid = $this->get_var('ttid',0);
-		$fgid = $this->get_var('fgid',0);
-		$did = intval($this->get_var('did'));
-	
-		if ($mode=='download')
-		{
-			$periode_id = $this->get_var('periode_id');
-			
-			$csv = new Bs_CsvUtil;
-			$deptname = $base->dbGetOne("SELECT name_short FROM poly_list WHERE did=".intval($did));
-			$fgname = $base->dbGetOne("SELECT fgname,fgid FROM firm_group WHERE fgid=".intval($fgid));
-			$ttname = $base->dbGetOne("SELECT ttname,ttid FROM tariff_type WHERE ttid=".intval($ttid));
-			
-			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename="Tariff_'.$deptname.'_'.$fgname.'_'.$ttname.'.csv"');
-	
-			$separator = "\t";
-			//line1=header
-			$hdr = array("TTID","TARIFF TYPE","FGID","FIRM GROUP","DID","POLYNAME");
-			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
-			$hdr = array($ttid,$ttname,$fgid,$fgname,$did,$deptname);
-			echo $csv->arrayToCsvString($hdr,$separator)."\r\n\r\n";
-	
-			//kelas
-			$hdr = $hdr2 = array();
-			$hdr[] = "ID#";
-			$hdr[] = "ID KONSOL";
-			$hdr[] = "CODE";
-			$hdr[] = "NAME";
-			$hdr[] = "BUTUH DOKTER (t/f)";
-			$hdr[] = "PTSID LIST";
-			$hdr2 = array("","","","","","");
-			$sql = "SELECT hcid,class_name FROM hotel_class  WHERE is_delete IS NOT TRUE ORDER BY urutan, class_name";
-			$rs = $base->dbquery($sql);
-			$kelas = array();
-			while (!$rs->EOF)
-			{
-				$hdr[] = $rs->fields['class_name'].':'.$rs->fields['hcid'];
-				$hdr[] = '';
-				$hdr[] = '';
-				$hdr[] = '';
-				$hdr[] = '';
-				$hdr[] = '';
-				$hdr[] = '';
+        {
+                loadclass('Bs_CsvUtil');
+                $tpl = $base->_get_tpl('setup_tarif_poly.html');
+                $mode = $this->get_var('mode');
 
-        if($did == 81){
-          $hdr[] = '';
-          $hdr[] = '';
-        }
-				
-				$hdr2[] = 'DR';
-        if($did == 81){
-          $hdr2[] = 'DR HEMO 2';
-          $hdr2[] = 'DR HEMO 3';
-        }
-				$hdr2[] = 'RS';
-				$hdr2[] = 'JP';
-				$hdr2[] = 'BAHP';
-				$hdr2[] = 'OTHER';
-				$hdr2[] = 'TOTAL';
-				$hdr2[] = 'KSO';
-				$rs->moveNext();
-			}
-			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
-			echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
-			
-			$sql = "SELECT b.ptiid,b.tdkcode,b.tdkname,b.is_req_doctor,b.id_konsol
-					FROM poly_tdk_list b
+                $ttid = $this->get_var('ttid',0);
+                $fgid = $this->get_var('fgid',0);
+                $did = intval($this->get_var('did'));
+
+                if ($mode=='download')
+                {
+					$periode_id = $this->get_var('periode_id');
+
+					$csv = new Bs_CsvUtil;
+					$deptname = $base->dbGetOne("SELECT name_short FROM poly_list WHERE did=".intval($did));
+					$fgname = $base->dbGetOne("SELECT fgname FROM firm_group WHERE fgid=".intval($fgid));
+					$ttname = $base->dbGetOne("SELECT ttname FROM tariff_type WHERE ttid=".intval($ttid));
+
+					header('content-type: application/vnd.ms-excel');
+					header('Content-Disposition: attachment; filename="Tariff_'.$deptname.'_'.$fgname.'_'.$ttname.'.csv"');
+
+					$separator = "\t";
+
+					// ================= HEADER AWAL =================
+					$hdr = array("TTID","TARIFF TYPE","FGID","FIRM GROUP","DID","POLYNAME");
+					echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
+
+					$hdr = array($ttid,$ttname,$fgid,$fgname,$did,"","",$deptname);
+					echo $csv->arrayToCsvString($hdr,$separator)."\r\n\r\n";
+
+
+					// ================= HEADER KELAS =================
+
+					$hdr  = array(
+						"ID#",
+						"ID KONSOL",
+						"CODE",
+						"NAME",
+						"BUTUH DOKTER (t/f)",
+						"PTSID LIST"
+					);
+
+					$hdr2 = array("","","","","","");
+
+					// ambil class
+					$sql = "SELECT hcid,class_name
+							FROM hotel_class
+							WHERE is_delete IS NOT TRUE
+							ORDER BY urutan, class_name";
+
+					$rs = $base->dbquery($sql);
+
+					while (!$rs->EOF)
+					{
+						$class_name = $rs->fields['class_name'].':'.$rs->fields['hcid'];
+
+						// ===== SUB HEADER =====
+						$subHeader = array();
+
+						//$subHeader[] = 'DR';
+						$subHeader[] = str_pad('DR', 25, " ");
+
+						if($did == 81){
+							$subHeader[] = 'DR HEMO 2';
+							$subHeader[] = 'DR HEMO 3';
+						}
+
+						$subHeader[] = 'RS';
+						$subHeader[] = 'JP';
+						$subHeader[] = 'BAHP';
+						$subHeader[] = 'OTHER';
+						$subHeader[] = 'TOTAL';
+						$subHeader[] = 'KSO';
+						$subHeader[] = 'UNIT COST';
+
+						// ===== HEADER ATAS (SUITE:2 tepat di atas DR) =====
+						//$hdr[] = $class_name;
+						$hdr[] = str_pad($class_name, 20, " ");
+
+						// isi kosong sesuai jumlah sub header
+						for($i=1; $i<count($subHeader); $i++){
+							$hdr[] = '';
+						}
+
+						// HEADER BAWAH
+						foreach($subHeader as $sh){
+							$hdr2[] = $sh;
+						}
+
+						$rs->moveNext();
+					}
+
+					// OUTPUT HEADER
+					echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
+					echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
+
+					// ================= DATA =================
+
+					$sql = "SELECT b.ptiid,b.tdkcode,b.tdkname,b.is_req_doctor,b.id_konsol
+							FROM poly_tdk_list b
 							INNER JOIN poly_tdk_list_sub bb ON (b.ptiid=bb.ptiid)
 							INNER JOIN poly_tdk_sub d ON (bb.ptsid=d.ptsid)
-					WHERE d.did=$did AND b.is_del<>'t' 
-					ORDER BY b.tdkname";
-			$rs = $base->dbQuery($sql);
-			$arr = array();
-			while (!$rs->EOF)
-			{
-				$ptsid_list = $base->dbgetone("SELECT array(SELECT ptsid FROM poly_tdk_list_sub WHERE ptiid = ".$rs->fields['ptiid'].")");
-				$ptsid_list = str_replace("{","",$ptsid_list);
-				$ptsid_list = str_replace("}","",$ptsid_list);
-				$ptsid_list = str_replace(",","&",$ptsid_list);
-				
-				$arr = array(' '.$rs->fields['ptiid'],$rs->fields['id_konsol'],$rs->fields['tdkcode'],str_replace(",","",str_replace("/"," atau ",str_replace("'","",$rs->fields['tdkname']))),$rs->fields['is_req_doctor'],$ptsid_list);
-				//cari detail harga yg sdh ada per kalas
-				$sql = "SELECT tarif_tdk,cost_dr,cost_dr_hemo2,cost_dr_hemo3,cost_jp,sales_bahp,cost_other,sales_rs ,b.kso
-						FROM hotel_class a 
-						LEFT JOIN poly_tdk_tarif b ON (a.hcid=b.hcid AND ptiid={$rs->fields['ptiid']} AND fgid={$fgid} AND ttid={$ttid} AND periode_id={$periode_id}) 
-						ORDER BY a.urutan, a.class_name";
-				$rs2 = $base->dbquery($sql);
-				while (!$rs2->EOF)
-				{
-					$sales_rs = $rs2->fields['sales_rs'] - $rs2->fields['cost_jp'] - $rs2->fields['sales_bahp'] - $rs2->fields['cost_other'];
-					
-					$arr[] = floatval($rs2->fields['cost_dr']);
-          if($did == 81){
-            $arr[] = floatval($rs2->fields['cost_dr_hemo2']);
-            $arr[] = floatval($rs2->fields['cost_dr_hemo3']);
-          }
-					$arr[] = floatval($sales_rs);
-					$arr[] = floatval($rs2->fields['cost_jp']);
-					$arr[] = floatval($rs2->fields['sales_bahp']);
-					$arr[] = floatval($rs2->fields['cost_other']);
-					$arr[] = floatval($rs2->fields['tarif_tdk']);
-					$arr[] = floatval($rs2->fields['kso']);
-					
-					$rs2->moveNext();
-				}
-				echo $csv->arrayToCsvString($arr,$separator)."\r\n";
-				$rs->moveNext();
-			}
-			exit;
-		}
-		elseif ($mode == 'upload')
-		{
-			//$base->db->debug = true;
-			
-			$periode_id = $this->get_var('periode_id_upload');
-			$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
-			$is_active = $base->dbgetone("SELECT is_active FROM periode_tarif WHERE periode_id = ".$periode_id);
-			
-			$bs = new Bs_CsvUtil;
-			$files = $base->get_uploaded_files('file',array('csv','xls'),false,true);
-			$fp = @fopen($files[0]['tmp_name'],'r');
-			if(!$fp){
-				return $this->sub_error_page($base,'Can not open '.htmlentities($files[0]['tmp_name']));
-			}
-			$alldata = array();
-			
-			$base->db->BeginTrans();
-			$sep   = "\t";//default, tp bisa disesuaikan, lihat code dibawah
-			$i 	   = 0;
-			$kelas = array();
-			$ok    = true;
-			$loggingerror = "";
-			while(!feof($fp))
-			{
-				$str = rtrim(fgets($fp,16384));
-				$csv = $bs->csvArrayToArray(array($str),$sep);
-				if($i == 0) //check for separator first and other rewuirement
-				{
-					if(count($csv[0]) < 6)//separatornya salah
+							WHERE d.did=$did AND b.is_del<>'t'
+							ORDER BY b.tdkname";
+
+					$rs = $base->dbQuery($sql);
+
+					while (!$rs->EOF)
 					{
-						$old_csv = $csv;
-						$sep = ';';
-						$csv = $bs->csvArrayToArray(array($str),$sep);
-						//check again
-						if(count($csv[0]) < 6)
+						$ptsid_list = $base->dbgetone("SELECT array(SELECT ptsid FROM poly_tdk_list_sub WHERE ptiid = ".$rs->fields['ptiid'].")");
+						$ptsid_list = str_replace("{","",$ptsid_list);
+						$ptsid_list = str_replace("}","",$ptsid_list);
+						$ptsid_list = str_replace(",","&",$ptsid_list);
+
+						$arr = array(
+							' '.$rs->fields['ptiid'],
+							$rs->fields['id_konsol'],
+							$rs->fields['tdkcode'],
+							str_replace(",","",str_replace("/"," atau ",str_replace("'","",$rs->fields['tdkname']))),
+							$rs->fields['is_req_doctor'],
+							$ptsid_list
+						);
+
+						// detail harga per class
+						$sql = "SELECT tarif_tdk,cost_dr,cost_dr_hemo2,cost_dr_hemo3,
+									cost_jp,sales_bahp,cost_other,sales_rs,b.kso, b.unit_cost
+								FROM hotel_class a
+								LEFT JOIN poly_tdk_tarif b
+								ON (a.hcid=b.hcid
+									AND ptiid={$rs->fields['ptiid']}
+									AND fgid={$fgid}
+									AND ttid={$ttid}
+									AND periode_id={$periode_id})
+								ORDER BY a.urutan, a.class_name";
+
+						$rs2 = $base->dbquery($sql);
+
+						while (!$rs2->EOF)
 						{
-							$old_csv = $csv;
-							$sep = ',';
-							$csv = $bs->csvArrayToArray(array($str),$sep);
-							//check again
-							if(count($csv[0]) < 6){
-								return $this->sub_error_page($base,$base->getLang('CSV File ERROR.'));
+							$sales_rs = $rs2->fields['sales_rs']
+										- $rs2->fields['cost_jp']
+										- $rs2->fields['sales_bahp']
+										- $rs2->fields['cost_other'];
+
+							$arr[] = floatval($rs2->fields['cost_dr']);
+
+							if($did == 81){
+								$arr[] = floatval($rs2->fields['cost_dr_hemo2']);
+								$arr[] = floatval($rs2->fields['cost_dr_hemo3']);
 							}
+
+							$arr[] = floatval($sales_rs);
+							$arr[] = floatval($rs2->fields['cost_jp']);
+							$arr[] = floatval($rs2->fields['sales_bahp']);
+							$arr[] = floatval($rs2->fields['cost_other']);
+							$arr[] = floatval($rs2->fields['tarif_tdk']);
+							$arr[] = floatval($rs2->fields['kso']);
+							$arr[] = floatval($rs2->fields['unit_cost']);
+
+							$rs2->moveNext();
 						}
+
+						echo $csv->arrayToCsvString($arr,$separator)."\r\n";
+						$rs->moveNext();
 					}
-					//valid?
-					if (strtoupper(rtrim($csv[0][0]))!='TTID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'TTID'"));
-					if (strtoupper(rtrim($csv[0][2]))!='FGID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'FGID'"));
-					$i++;continue;//skip header
-				}
-				elseif ($i==1) //header content
-				{
-					$ttid 	= $csv[0][0];
-					$fgid 	= $csv[0][2];
-					$did 	= $csv[0][4];
-					$i++;continue;//skip header
-				}
-				elseif ($i==2)//blank
-				{
-					$i++;continue;//skip header
-				}
-				elseif ($i==3)//detail header 
-				{
-					//cari ID hcid
+
+					exit;
+                }
+				elseif ($mode == 'upload')
+                {
+                        //$base->db->debug = true;
+
+                        $periode_id = $this->get_var('periode_id_upload');
+                        $periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
+                        $is_active = $base->dbgetone("SELECT is_active FROM periode_tarif WHERE periode_id = ".$periode_id);
+
+                        $bs = new Bs_CsvUtil;
+                        $files = $base->get_uploaded_files('file',array('csv','xls'),false,true);
+                        $fp = @fopen($files[0]['tmp_name'],'r');
+                        if(!$fp){
+                                return $this->sub_error_page($base,'Can not open '.htmlentities($files[0]['tmp_name']));
+                        }
+                        $alldata = array();
+
+                        $base->db->BeginTrans();
+                        $sep   = "\t";//default, tp bisa disesuaikan, lihat code dibawah
+                        $i         = 0;
+                        $kelas = array();
+                        $ok    = true;
+                        $loggingerror = "";
+                        while(!feof($fp))
+                        {
+                                $str = rtrim(fgets($fp,16384));
+                                $csv = $bs->csvArrayToArray(array($str),$sep);
+                                if($i == 0) //check for separator first and other rewuirement
+                                {
+                                        if(count($csv[0]) < 6)//separatornya salah
+                                        {
+                                                $old_csv = $csv;
+                                                $sep = ';';
+                                                $csv = $bs->csvArrayToArray(array($str),$sep);
+                                                //check again
+                                                if(count($csv[0]) < 6)
+                                                {
+                                                        $old_csv = $csv;
+                                                        $sep = ',';
+                                                        $csv = $bs->csvArrayToArray(array($str),$sep);
+                                                        //check again
+                                                        if(count($csv[0]) < 6){
+                                                                return $this->sub_error_page($base,$base->getLang('CSV File ERROR.'));
+                                                        }
+                                                }
+                                        }
+                                        //valid?
+                                        if (strtoupper(rtrim($csv[0][0]))!='TTID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'TTID'"));
+                                        if (strtoupper(rtrim($csv[0][2]))!='FGID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'FGID'"));
+                                        $i++;continue;//skip header
+                                }
+                                elseif ($i==1) //header content
+                                {
+                                        $ttid   = $csv[0][0];
+                                        $fgid   = $csv[0][2];
+                                        $did    = $csv[0][4];
+                                        $i++;continue;//skip header
+                                }
+                                elseif ($i==2)//blank
+                                {
+                                        $i++;continue;//skip header
+                                }
+
+								elseif ($i==3)//detail header
+                                {
+                                        //cari ID hcid
           if($did == 81){
             for ($n=6;;$n+=9)
-            {         
+            {
               if ($csv[0][$n]=='') break;
               $_kelas = explode(':',$csv[0][$n]);
               $kelas[$n] = $_kelas[1];
             }
           }else{
-  					for ($n=6;;$n+=7)
-  					{		  		
-  						if ($csv[0][$n]=='') break;
-  						$_kelas = explode(':',$csv[0][$n]);
-  						$kelas[$n] = $_kelas[1];
-  					}
+                                        for ($n=6;;$n+=7)
+                                        {
+                                                if ($csv[0][$n]=='') break;
+                                                $_kelas = explode(':',$csv[0][$n]);
+                                                $kelas[$n] = $_kelas[1];
+                                        }
           }
-					$i++;continue;//skip header
-				}
-				elseif ($i==4)//detail header2
-				{
-					$i++;continue;//skip header
-				}
-								
-				//cek ID di csv
-				if(($csv[0][0]=='')&&($csv[0][3]!=''))
-				{
+                                        $i++;continue;//skip header
+                                }
+                                elseif ($i==4)//detail header2
+                                {
+                                        $i++;continue;//skip header
+                                }
+
+                                //cek ID di csv
+                                if(($csv[0][0]=='')&&($csv[0][3]!=''))
+                                {
 
           $cek_nama = $base->dbGetOne("SELECT count(ptiid) FROM poly_tdk_list WHERE lower(tdkname) = lower('".$csv[0][3]."')");
           if ($cek_nama>0 ) {
-            $loggingerror = "Nama tindakan > ".$csv[0][3]. "Sudah ada pada sistem "; 
+            $loggingerror = "Nama tindakan > ".$csv[0][3]. "Sudah ada pada sistem ";
             return $this->rollback_and_error_page($base,"UPDATE ERROR : ".$loggingerror);
           }else{
-            // tindakan         
+            // tindakan
             $sqltdk = "INSERT INTO poly_tdk_list (tdkcode,tdkname,is_req_doctor,id_konsol) VALUES ('".$csv[0][2]."','".$csv[0][3]."','".$csv[0][4]."',".$csv[0][1].")";
             $ok = $base->dbquery($sqltdk);
             if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqltdk");
             $csv[0][0] = $base->dbGetOne("SELECT CURRVAL('poly_tdk_list_ptiid_seq')");
           }
-					
-				}
-				elseif($csv[0][0]!='')
-				{
-					//cek tdknamena hapus bukan, kalau hapus = non aktif
-					if(trim(strtolower($csv[0][1]))=='hapus'){ 
-						$sqltdk = "UPDATE poly_tdk_list 
-									SET is_del = 't', 
-										is_active = 'f' 
-									WHERE ptiid = ".$csv[0][0];
-						$ok = $base->dbquery($sqltdk);
-						if(!$ok) return $this->rollback_and_error_page($base,"HAPUS ERROR $sqltdk");
-						$i++;continue;
-					}
-				}
-				else
-				{
-					$i++;continue;
-				}
+
+                                }
+                                elseif($csv[0][0]!='')
+                                {
+                                        //cek tdknamena hapus bukan, kalau hapus = non aktif
+                                        if(trim(strtolower($csv[0][1]))=='hapus'){
+                                                $sqltdk = "UPDATE poly_tdk_list
+                                                                        SET is_del = 't',
+                                                                                is_active = 'f'
+                                                                        WHERE ptiid = ".$csv[0][0];
+                                                $ok = $base->dbquery($sqltdk);
+                                                if(!$ok) return $this->rollback_and_error_page($base,"HAPUS ERROR $sqltdk");
+                                                $i++;continue;
+                                        }
+                                }
+                                else
+								{
+                                        $i++;continue;
+                                }
+
+                                //cek id ptiid na aya teu
+                                $cek_ptiid = $base->dbGetOne("SELECT count(ptiid) FROM poly_tdk_list WHERE ptiid = ".@intval($csv[0][0]));
+                                if($cek_ptiid==0){
+                                        $loggingerror = "Data > ".$csv[0][0]. " : ".$csv[0][2]." : ".$csv[0][3]." > tidak ada di database";
+                                        return $this->rollback_and_error_page($base,"UPDATE ERROR : ".$loggingerror);
+                                }
+
+                                //jika kode / nama tindakan = 'hapus' maka dinonaktifkan kalo kode tindakan = 1 aktifkan lagi
+                                if (strtolower($csv[0][2])=='hapus' || strtolower($csv[0][3])=='hapus')
+                                        $sql_update_desc = "UPDATE poly_tdk_list
+                                                                                SET is_del = TRUE
+                                                                                WHERE ptiid = ".$csv[0][0];
+                                else
+                                        $sql_update_desc = "UPDATE poly_tdk_list
+                                                                                SET id_konsol = ". $csv[0][1].",
+                                                                                        tdkname         = '". $csv[0][3]."',
+                                                                                        billname        = '". $csv[0][3]."',
+                                                                                        tdkcode         = '".$csv[0][2]."',
+                                                                                        is_del          = FALSE ,
+                                                                                        is_req_doctor = '".$csv[0][4]."'
+                                                                                WHERE ptiid = ".$csv[0][0];
+
+                                if($sql_update_desc) $ok = $base->dbquery($sql_update_desc);
+
+                                // cek matrix
+                                $ptsid_list = explode("&",$csv[0][5]);
 								
-				//cek id ptiid na aya teu
-				$cek_ptiid = $base->dbGetOne("SELECT count(ptiid) FROM poly_tdk_list WHERE ptiid = ".@intval($csv[0][0]));
-				if($cek_ptiid==0){ 
-					$loggingerror = "Data > ".$csv[0][0]. " : ".$csv[0][2]." : ".$csv[0][3]." > tidak ada ditabase";
-					return $this->rollback_and_error_page($base,"UPDATE ERROR : ".$loggingerror);
-				}
-				
-				//jika kode / nama tindakan = 'hapus' maka dinonaktifkan kalo kode tindakan = 1 aktifkan lagi
-				if (strtolower($csv[0][2])=='hapus' || strtolower($csv[0][3])=='hapus') 
-					$sql_update_desc = "UPDATE poly_tdk_list 
-										SET is_del = TRUE
-										WHERE ptiid = ".$csv[0][0];
-				else 
-					$sql_update_desc = "UPDATE poly_tdk_list 
-										SET id_konsol = ". $csv[0][1].", 
-											tdkname 	= '". $csv[0][3]."', 
-											billname 	= '". $csv[0][3]."',
-											tdkcode 	= '".$csv[0][2]."', 
-											is_del 		= FALSE ,
-											is_req_doctor = '".$csv[0][4]."'
-										WHERE ptiid = ".$csv[0][0];
-										
-				if($sql_update_desc) $ok = $base->dbquery($sql_update_desc);
-						
-				// cek matrix
-				$ptsid_list = explode("&",$csv[0][5]);
-				
-				/*echo '<pre>';
-				print_r($ptsid_list);
-				echo '</pre>';*/
-								
-				// jika ptsid kosong
-				if(empty($ptsid_list[0]))
-				{
-					// cek ptsid yang sudah di assign
-					$ptsid = $base->dbGetOne("SELECT a.ptsid FROM poly_tdk_sub a, poly_tdk_list_sub b 
-												WHERE a.ptsid = b.ptsid AND a.did=$did AND b.ptiid = ".$csv[0][0]."
-												LIMIT 1");
-					// jika kosong cek ptsid yang tersedia
-					if($ptsid=='')
-					{
-						//ambil ptsid yang tersedia
-						if($did)
-							$ptsid = $base->dbGetOne("SELECT ptsid FROM poly_tdk_sub WHERE did=$did LIMIT 1");
-						else
-							return $this->rollback_and_error_page($base,"DID invalid");
-							
-						//jika masih kosong insert polytdklist jika ptsidnya ga ada insert dulu sama kaya polinya
-						if(!$ptsid)
-						{	
-							$didname = $base->dbGetOne("SELECT name_formal FROM department WHERE did=$did");
-							$sqlsub = "INSERT INTO poly_tdk_sub (did,subname) VALUES ($did,'".$didname."')";
-							$ok = $base->dbquery($sqlsub);
-							if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqlsub");
-							$ptsid = $base->dbGetOne("SELECT CURRVAL('poly_tdk_sub_ptsid_seq')");
-						}
-					}
-					
-					$ptsid_list[0] = $ptsid;					
-				}
-				else
-				{
-					// cek ptsid departement ini sudah ada di array atau belum					
-					$cek_array = $base->dbgetone("SELECT count(ptsid) FROM poly_tdk_sub WHERE did = ".$did." AND ptsid IN (".implode(",",$ptsid_list).")");
-					
-					// kalau belum ada tambahkan
-					if($cek_array==0)
-					{
-						// cek sudah ada ptsid nya atau belum
-						$ptsid = $base->dbGetOne("SELECT ptsid FROM poly_tdk_sub WHERE did=$did LIMIT 1");
-						if(!$ptsid)
-						{	
-							$didname = $base->dbGetOne("SELECT name_formal FROM department WHERE did=$did");
-							$sqlsub = "INSERT INTO poly_tdk_sub (did,subname) VALUES ($did,'".$didname."')";
-							$ok = $base->dbquery($sqlsub);
-							if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqlsub");
-							$ptsid = $base->dbGetOne("SELECT CURRVAL('poly_tdk_sub_ptsid_seq')");
-						}
-						// tambahkan ptsid
-						$ptsid_list[] = $ptsid;
-					}
-				}
-				
-				/*echo 'test<pre>';
-				print_r($ptsid_list);
-				echo '</pre>';*/
-				if($csv[0][0]){
+								if(empty($ptsid_list[0]))
+                                {
+                                        // cek ptsid yang sudah di assign
+                                        $ptsid = $base->dbGetOne("SELECT a.ptsid FROM poly_tdk_sub a, poly_tdk_list_sub b
+                                                                                                WHERE a.ptsid = b.ptsid AND a.did=$did AND b.ptiid = ".$csv[0][0]."
+                                                                                                LIMIT 1");
+                                        // jika kosong cek ptsid yang tersedia
+                                        if($ptsid=='')
+                                        {
+                                                //ambil ptsid yang tersedia
+                                                if($did)
+                                                        $ptsid = $base->dbGetOne("SELECT ptsid FROM poly_tdk_sub WHERE did=$did LIMIT 1");
+                                                else
+                                                        return $this->rollback_and_error_page($base,"DID invalid");
+
+                                                //jika masih kosong insert polytdklist jika ptsidnya ga ada insert dulu sama kaya polinya
+                                                if(!$ptsid)
+                                                {
+                                                        $didname = $base->dbGetOne("SELECT name_formal FROM department WHERE did=$did");
+                                                        $sqlsub = "INSERT INTO poly_tdk_sub (did,subname) VALUES ($did,'".$didname."')";
+                                                        $ok = $base->dbquery($sqlsub);
+                                                        if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqlsub");
+                                                        $ptsid = $base->dbGetOne("SELECT CURRVAL('poly_tdk_sub_ptsid_seq')");
+                                                }
+                                        }
+
+                                        $ptsid_list[0] = $ptsid;
+                                }
+                                else
+                                {
+                                        // cek ptsid departement ini sudah ada di array atau belum
+                                        $cek_array = $base->dbgetone("SELECT count(ptsid) FROM poly_tdk_sub WHERE did = ".$did." AND ptsid IN (".implode(",",$ptsid_list).")");
+
+                                        // kalau belum ada tambahkan
+                                        if($cek_array==0)
+                                        {
+                                                // cek sudah ada ptsid nya atau belum
+                                                $ptsid = $base->dbGetOne("SELECT ptsid FROM poly_tdk_sub WHERE did=$did LIMIT 1");
+                                                if(!$ptsid)
+                                                {
+                                                        $didname = $base->dbGetOne("SELECT name_formal FROM department WHERE did=$did");
+                                                        $sqlsub = "INSERT INTO poly_tdk_sub (did,subname) VALUES ($did,'".$didname."')";
+                                                        $ok = $base->dbquery($sqlsub);
+                                                        if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqlsub");
+                                                        $ptsid = $base->dbGetOne("SELECT CURRVAL('poly_tdk_sub_ptsid_seq')");
+                                                }
+                                                // tambahkan ptsid
+                                                $ptsid_list[] = $ptsid;
+                                        }
+                                }
+if($csv[0][0]){
           $del = $base->dbQuery("DELETE FROM poly_tdk_list_sub WHERE ptiid = ".$csv[0][0]." ");
         }
-				foreach($ptsid_list as $ptsid_row => $ptsid_val)
-				{
-					if($ptsid_val!='')
-					{
-						// cek sudah ada di matrix atau belum
-						$cek_matrix= $base->dbgetone("SELECT ptlsid FROM poly_tdk_list_sub WHERE ptiid = ".$csv[0][0]." AND ptsid = ".$ptsid_val);
-						
-						// kalau belum ada insert 
-						if($cek_matrix=='')
-						{
-							// matrik
-							$sqltdk = "INSERT INTO poly_tdk_list_sub (ptsid,ptiid,create_id,modify_id) 
-										VALUES (".$ptsid_val.",".$csv[0][0].",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
-							$ok = $base->dbquery($sqltdk);
-						}
-					}
-				}
-												
-				//tataripanna didieu
-				if((!empty($kelas)) && $cek_ptiid>0 )
-				{
-					foreach($kelas as $n=>$hcid)
-					{
-						//echo 'Mulai:'.$csv[0][2].'::'.$hcid;
-          if($did==81){
-            $cost_dr  = floatval($csv[0][$n]);
-            $cost_dr_hemo2  = floatval($csv[0][$n+1]);
-            $cost_dr_hemo3  = floatval($csv[0][$n+2]);
-            $sales_rs   = floatval($csv[0][$n+3]);
-            $cost_jp  = floatval($csv[0][$n+4]);
-            $sales_bahp = floatval($csv[0][$n+5]);
-            $cost_other = floatval($csv[0][$n+6]);
-            $kso    = floatval($csv[0][$n+8]);
-          }else{
-            $cost_dr  = floatval($csv[0][$n]);
-            $sales_rs   = floatval($csv[0][$n+1]);
-            $cost_jp  = floatval($csv[0][$n+2]);
-            $sales_bahp = floatval($csv[0][$n+3]);
-            $cost_other = floatval($csv[0][$n+4]);
-            $kso    = floatval($csv[0][$n+6]);
-            $cost_dr_hemo2  = 0;
-            $cost_dr_hemo3  = 0;
-          }
-						
-						
-						$sales_rs	= $sales_rs + $cost_jp + $sales_bahp + $cost_other;
-						$total		= $cost_dr + $sales_rs + $cost_dr_hemo2 + $cost_dr_hemo3 ;
-						
-						$cek_pttid = $base->dbGetOne("SELECT count(pttid) 
-													  FROM poly_tdk_tarif a 
-													  WHERE a.fgid=$fgid AND a.ttid=$ttid AND a.ptiid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id);
+                                foreach($ptsid_list as $ptsid_row => $ptsid_val)
+                                {
+                                        if($ptsid_val!='')
+                                        {
+                                                // cek sudah ada di matrix atau belum
+                                                $cek_matrix= $base->dbgetone("SELECT ptlsid FROM poly_tdk_list_sub WHERE ptiid = ".$csv[0][0]." AND ptsid = ".$ptsid_val);
 
-													  
-						//cek id pttid na aya teu
-						if($cek_pttid==0)
-						{
-							$sql = "INSERT INTO poly_tdk_tarif 
-									(ptiid, hcid, ttid,
-									 fgid, create_id, modify_id, tarif_tdk, 
-									 cost_dr, cost_dr_hemo2, cost_dr_hemo3, cost_jp,sales_bahp, cost_other, sales_rs,kso,
-									 periode_id, periode_start, is_active) 
-									 VALUES 
-									(".$csv[0][0].",".$hcid.",".$ttid.",".
-									 $fgid.",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$total.",
-									 ".$cost_dr.", ".$cost_dr_hemo2.", ".$cost_dr_hemo3.", ".$cost_jp.", ".$sales_bahp.", ".$cost_other.", ".$sales_rs.", ".$kso.",
-									 ".$periode_id.", '".$periode_start."', '".$is_active."')";
-						}
-						elseif($cek_pttid==1)
-						{
-							$sql = "UPDATE poly_tdk_tarif 
-									SET modify_id		= ".$_SESSION['userdata']->pid.", 
-										modify_time		= NOW(), 
-										tarif_tdk		= ".$total.", 
-										cost_dr			= ".$cost_dr.", 
-                    cost_dr_hemo2     = ".$cost_dr_hemo2.", 
-                    cost_dr_hemo3     = ".$cost_dr_hemo3.", 
-										cost_jp			= ".$cost_jp.", 
-										sales_bahp		= ".$sales_bahp.",
-										cost_other		= ".$cost_other.",
-										sales_rs		= ".$sales_rs.",
-										kso				= ".$kso." 
-									WHERE fgid=$fgid AND ttid=$ttid AND ptiid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id;
-						}elseif($cek_pttid>1){
-							$loggingerror[] = "Data sub > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2]." : ".$csv[0][3].
-											  " : fgid(".$fgid.") ttid(".$ttid.") hcid(".$hcid.") > duplicate count tarif";
-							continue;
-						}else{
-							$loggingerror[] = "Data sub > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2]." : ".$csv[0][3].
-											  " : fgid(".$fgid.") ttid(".$ttid.") hcid(".$hcid.") > minus count tarif";
-							continue;
-						}
-						$ok = $base->dbquery($sql);
-						if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sql");
-					}//end looping kelas
-				}
-			}	
-		   
-			if(!empty($loggingerror)){ 
-				$alertnya = 'alert("Tapi terdapat beberapa invalid data';
-				foreach($loggingerror as $kl=>$kv){
-					$alertnya .= '\n'.$kv;
-				}
-				$alertnya .= '");';
-			}
-			
-			if($base->db->debug==true){
-				$base->db->rollBackTrans();
-				die('DEBUG');
-			}
-			
-			if($ok){
-				$urlbalik = "?mod=poly_ctrl&cmd=setup_tarif&".MYSID;
-				$base->db->commitTrans();
-				die("<script>alert('Upload berhasil');$loggingerror
-					 window.location.replace('$urlbalik');</script>");
-			}
-			else
-			{
-				return $this->rollback_and_error_page($base,"UPDATE ERROR");
-			}
-		}
+                                                // kalau belum ada insert
+                                                if($cek_matrix=='')
+                                                {
+                                                        // matrik
+                                                        $sqltdk = "INSERT INTO poly_tdk_list_sub (ptsid,ptiid,create_id,modify_id)
+                                                                                VALUES (".$ptsid_val.",".$csv[0][0].",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+                                                        $ok = $base->dbquery($sqltdk);
+                                                }
+                                        }
+                                }
 
-		//periode tarif 
-		$curr_periode_id = $base->dbgetone("select MAX(periode_id) FROM periode_tarif WHERE periode_start <= now()"); 
-		$periode_id = $this->get_var('periode_id',$curr_periode_id);  
-		$sql4 = "SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']',periode_id FROM periode_tarif ORDER BY periode_start DESC";
-		$rs4  = $base->dbQuery($sql4);
-		$cmb_periode =  $rs4->getMenu2('periode_id',$periode_id,false,false,0, 'id="periode_id" class="textbox"');
-		$rs4  = $base->dbQuery($sql4);
-		$cmb_periode2 =  $rs4->getMenu2('periode_id_upload',$periode_id,false,false,0, 'id="periode_id" class="textbox"');
-			
-		//company
-		$sql = "SELECT fgname,fgid FROM firm_group ORDER BY fgid";
-		$rs = $base->dbQuery($sql);
-		$ctipe = $rs->getMenu2('fgid',$fgid,false,0);
-	
-		//tipe tariff
-		$sql = "SELECT ttname,ttid FROM tariff_type ORDER BY ttid";
-		$rs = $base->dbQuery($sql);
-		$ttipe = $rs->getMenu2('ttid',$ttid,false,0);
-	
-		//poly
-		$sql = "SELECT name_short,did FROM poly_list 
-				WHERE (dept_type='0' OR (dept_type='1' AND is_dept_list='3'))
-				ORDER BY name_short";
-		$rs = $base->dbQuery($sql);
-		$ptipe = $rs->getMenu2('did',$did,false,0);
-	
-		$tpl->assign(array(
-			'Periode'   => $base->getLang('Periode tarif'),
-			'CMBPERIODE'  => $cmb_periode,
-			'CMBPERIODEUPLOAD'  => $cmb_periode2,
-			'TTIPE'   => $ttipe,
-			'CTIPE'   => $ctipe,
-			'PTIPE'   => $ptipe,
-			'Company Type' => $base->getLang('Tarif Group Perusahaan'),
-			'Tariff Type'  => $base->getLang('Tarif Dokter'),
-			'Poly Type'=> $base->getLang('Tipe Poly'),
-			'Download Tarif' => $base->getLang('Download Tarif Tindakan'),
-		));
-		
-		$tpl->defineDynamicBlock('rowsub');
-		
-		$sql = "SELECT * 
-				FROM department a, poly_tdk_sub b
-				WHERE a.did = b.did AND (a.dept_type='0' OR (a.dept_type='1' AND a.is_dept_list='3'))
-				ORDER BY a.name_formal,b.subname ";
-		$rs = $base->dbquery($sql);
-		
-		if($rs->EOF)
-			$tpl->assign('rowsub','<tr><td colspan="3">'.$base->getLang('Data Kosong').'</td></tr>');
+                                //tataripanna didieu
+                                if((!empty($kelas)) && $cek_ptiid>0 )
+                                {
+                                        foreach($kelas as $n=>$hcid)
+                                        {
+                                                //echo 'Mulai:'.$csv[0][2].'::'.$hcid;
+                                        if($did==81){
+                                                $cost_dr  = floatval($csv[0][$n]);
+                                                $cost_dr_hemo2  = floatval($csv[0][$n+1]);
+                                                $cost_dr_hemo3  = floatval($csv[0][$n+2]);
+                                                $sales_rs   = floatval($csv[0][$n+3]);
+                                                $cost_jp  = floatval($csv[0][$n+4]);
+                                                $sales_bahp = floatval($csv[0][$n+5]);
+                                                $cost_other = floatval($csv[0][$n+6]);
+                                                $kso    = floatval($csv[0][$n+8]);
+                                                $unit_cost    = floatval($csv[0][$n+9]);
+                                        }else{
+                                                $cost_dr  = floatval($csv[0][$n]);
+                                                $sales_rs   = floatval($csv[0][$n+1]);
+                                                $cost_jp  = floatval($csv[0][$n+2]);
+                                                $sales_bahp = floatval($csv[0][$n+3]);
+                                                $cost_other = floatval($csv[0][$n+4]);
+                                                $kso    = floatval($csv[0][$n+6]);
+                                                $unit_cost    = floatval($csv[0][$n+7]);
+                                                $cost_dr_hemo2  = 0;
+                                                $cost_dr_hemo3  = 0;
+                                        }
 
-		while(!$rs->EOF)
-		{
-			if($last_sub == $rs->fields['name_formal'])
-				$subname = "";
-			else
-				$subname = $rs->fields['name_formal'];
-			
-			$tpl->assignDynamic('rowsub',array(
-				'VDEPT' 	=> $subname,
-				'VPTSID' 	=> $rs->fields['ptsid'],
-				'VSUBNAME' 	=> $rs->fields['subname'],
-			));
-			$tpl->parseConcatDynamic('rowsub');
-			
-			$last_sub = $rs->fields['name_formal'];
-			
-			$rs->movenext();
-		}		
-		
-		$this->tpl = $tpl;
-	}/*}}}*/
+
+                                                $sales_rs       = $sales_rs + $cost_jp + $sales_bahp + $cost_other;
+                                                $total          = $cost_dr + $sales_rs + $cost_dr_hemo2 + $cost_dr_hemo3 ;
+
+                                                $cek_pttid = $base->dbGetOne("SELECT count(pttid)
+                                                                                                          FROM poly_tdk_tarif a
+                                                                                                          WHERE a.fgid=$fgid AND a.ttid=$ttid AND a.ptiid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id);
+
+
+                                                //cek id pttid na aya teu
+                                                if($cek_pttid==0)
+                                                {
+                                                        $sql = "INSERT INTO poly_tdk_tarif
+                                                                        (ptiid, hcid, ttid,
+                                                                         fgid, create_id, modify_id, tarif_tdk,
+                                                                         cost_dr, cost_dr_hemo2, cost_dr_hemo3, cost_jp,sales_bahp, cost_other, sales_rs,kso,unit_cost,
+                                                                         periode_id, periode_start, is_active)
+                                                                         VALUES
+                                                                        (".$csv[0][0].",".$hcid.",".$ttid.",".
+                                                                         $fgid.",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$total.",
+                                                                         ".$cost_dr.", ".$cost_dr_hemo2.", ".$cost_dr_hemo3.", ".$cost_jp.", ".$sales_bahp.", ".$cost_other.", ".$sales_rs.", ".$kso.",".$unit_cost.",
+                                                                         ".$periode_id.", '".$periode_start."', '".$is_active."')";
+                                                }
+                                                elseif($cek_pttid==1)
+                                                {
+                                                        $sql = "UPDATE poly_tdk_tarif
+                                                                        SET modify_id           = ".$_SESSION['userdata']->pid.",
+                                                                                modify_time             = NOW(),
+                                                                                tarif_tdk               = ".$total.",
+                                                                                cost_dr                 = ".$cost_dr.",
+                                                                                cost_dr_hemo2     = ".$cost_dr_hemo2.",
+                                                                                cost_dr_hemo3     = ".$cost_dr_hemo3.",
+                                                                                cost_jp                 = ".$cost_jp.",
+                                                                                sales_bahp              = ".$sales_bahp.",
+                                                                                cost_other              = ".$cost_other.",
+                                                                                sales_rs                = ".$sales_rs.",
+                                                                                kso                             = ".$kso.",
+                                                                                unit_cost               = ".$unit_cost."
+                                                                        WHERE fgid=$fgid AND ttid=$ttid AND ptiid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id;
+                                                }elseif($cek_pttid>1){
+                                                        $loggingerror[] = "Data sub > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2]." : ".$csv[0][3].
+                                                                                          " : fgid(".$fgid.") ttid(".$ttid.") hcid(".$hcid.") > duplicate count tarif";
+                                                        continue;
+                                                }else{
+                                                        $loggingerror[] = "Data sub > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2]." : ".$csv[0][3].
+                                                                                          " : fgid(".$fgid.") ttid(".$ttid.") hcid(".$hcid.") > minus count tarif";
+                                                        continue;
+                                                }
+                                                $ok = $base->dbquery($sql);
+                                                if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sql");
+                                        }//end looping kelas
+                                }
+                        }
+
+						
+                        if(!empty($loggingerror)){
+                                $alertnya = 'alert("Tapi terdapat beberapa invalid data';
+                                foreach($loggingerror as $kl=>$kv){
+                                        $alertnya .= '\n'.$kv;
+                                }
+                                $alertnya .= '");';
+                        }
+
+                        if($base->db->debug==true){
+                                $base->db->rollBackTrans();
+                                die('DEBUG');
+                        }
+
+                        if($ok){
+                                $urlbalik = "?mod=poly_ctrl&cmd=setup_tarif&".MYSID;
+                                $base->db->commitTrans();
+                                die("<script>alert('Upload berhasil');$loggingerror
+                                         window.location.replace('$urlbalik');</script>");
+                        }
+                        else
+                        {
+                                return $this->rollback_and_error_page($base,"UPDATE ERROR");
+                        }
+                }
+
+                //periode tarif
+                $curr_periode_id = $base->dbgetone("select MAX(periode_id) FROM periode_tarif WHERE periode_start <= now()");
+                $periode_id = $this->get_var('periode_id',$curr_periode_id);
+                $sql4 = "SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']',periode_id FROM periode_tarif ORDER BY periode_start DESC";
+                $rs4  = $base->dbQuery($sql4);
+                $cmb_periode =  $rs4->getMenu2('periode_id',$periode_id,false,false,0, 'id="periode_id" class="textbox"');
+                $rs4  = $base->dbQuery($sql4);
+                $cmb_periode2 =  $rs4->getMenu2('periode_id_upload',$periode_id,false,false,0, 'id="periode_id" class="textbox"');
+
+                //company
+                $sql = "SELECT fgname,fgid FROM firm_group ORDER BY fgid";
+                $rs = $base->dbQuery($sql);
+                $ctipe = $rs->getMenu2('fgid',$fgid,false,0);
+
+                //tipe tariff
+                $sql = "SELECT ttname,ttid FROM tariff_type ORDER BY ttid";
+                $rs = $base->dbQuery($sql);
+                $ttipe = $rs->getMenu2('ttid',$ttid,false,0);
+
+                //poly
+                $sql = "SELECT name_short,did FROM poly_list
+                                WHERE (dept_type='0' OR (dept_type='1' AND is_dept_list='3'))
+                                ORDER BY name_short";
+                $rs = $base->dbQuery($sql);
+                $ptipe = $rs->getMenu2('did',$did,false,0);
+                $tpl->assign(array(
+                        'Periode'   => $base->getLang('Periode tarif'),
+                        'CMBPERIODE'  => $cmb_periode,
+                        'CMBPERIODEUPLOAD'  => $cmb_periode2,
+                        'TTIPE'   => $ttipe,
+                        'CTIPE'   => $ctipe,
+                        'PTIPE'   => $ptipe,
+                        'Company Type' => $base->getLang('Tarif Group Perusahaan'),
+                        'Tariff Type'  => $base->getLang('Tarif Dokter'),
+                        'Poly Type'=> $base->getLang('Tipe Poly'),
+                        'Download Tarif' => $base->getLang('Download Tarif Tindakan'),
+                ));
+
+                $tpl->defineDynamicBlock('rowsub');
+
+                $sql = "SELECT *
+                                FROM department a, poly_tdk_sub b
+                                WHERE a.did = b.did AND (a.dept_type='0' OR (a.dept_type='1' AND a.is_dept_list='3'))
+                                ORDER BY a.name_formal,b.subname ";
+                $rs = $base->dbquery($sql);
+
+                if($rs->EOF)
+                        $tpl->assign('rowsub','<tr><td colspan="3">'.$base->getLang('Data Kosong').'</td></tr>');
+
+                while(!$rs->EOF)
+                {
+                        if($last_sub == $rs->fields['name_formal'])
+                                $subname = "";
+                        else
+                                $subname = $rs->fields['name_formal'];
+
+                        $tpl->assignDynamic('rowsub',array(
+                                'VDEPT'         => $subname,
+                                'VPTSID'        => $rs->fields['ptsid'],
+                                'VSUBNAME'      => $rs->fields['subname'],
+                        ));
+                        $tpl->parseConcatDynamic('rowsub');
+
+                        $last_sub = $rs->fields['name_formal'];
+
+                        $rs->movenext();
+                }
+
+                $this->tpl = $tpl;
+        }/*}}}*/
+
   
   //UPLOAD / DOWNLOAD TARIF
   

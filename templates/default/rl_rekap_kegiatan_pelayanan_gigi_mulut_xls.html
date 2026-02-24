@@ -1,0 +1,43 @@
+<!-- start rl rekap kegiatan pelayanan gigi dan mulut -->
+ <style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px;
+        font-weight: bold;
+    }
+
+	.txt-center{
+		text-align: center !important;
+	}
+</style>
+<header>Formulir RL 3.11 Rekapitulasi Kegiatan Pelayanan Gigi dan Mulut</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-gigi-mulut">
+    <thead>
+        <tr>
+            <th class="bg-color-bluelight txt-center" width="2%">No</th>
+            <th class="bg-color-bluelight txt-center">Jenis Kegiatan</th>
+            <th class="bg-color-bluelight txt-center">Jumlah</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{vno}</td>
+            <td>{vparam}</td>
+            <td align="center">{vjml}</td>
+          </tr>  
+        <!-- END DYNAMIC BLOCK: row -->  
+    </tbody>
+    <tfoot>
+        <tr>
+            <td class="bg-color-bluelight" align="center">99</td>
+            <td class="bg-color-bluelight">TOTAL</td>
+            <td class="bg-color-bluelight" align="center">{vtotal}</td>
+          </tr>
+    </tfoot>
+</table>
+<!-- end rl rekap cara bayar  -->

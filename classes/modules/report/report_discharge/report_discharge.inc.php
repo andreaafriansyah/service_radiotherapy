@@ -46,6 +46,21 @@ class report_discharge extends report
   		$cmd = $this->get_var('cmd');
 			$is_inp = $this->get_var('is_inp', 't');
   		$is_excel = $this->get_var('is_excel');
+
+
+		set_time_limit(0);
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
   		
   		if ($is_excel == 1) 
   		{
@@ -153,6 +168,8 @@ class report_discharge extends report
 		$rs = $base->dbQuery($sql);
 		if($rs->EOF) $tpl->assign('row','<tr><td colspan="22">'.$base->getLang('Data Tidak Ada').'</td></tr>');
 		else {
+			if ($_SERVER['REQUEST_METHOD'] == 'POST' || empty($is_excel)) {
+
 			$vtotal = 0;
 			$i = 1;
 			while(!$rs->EOF) 
@@ -264,6 +281,9 @@ class report_discharge extends report
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();
 			}
+			} else {
+				$tpl->assign('row','<tr><td colspan="22">'.$base->getLang('Data Tidak Ada').'</td></tr>');
+			}
 		}
 		
 		if($is_inp=='f') {
@@ -331,8 +351,15 @@ class report_discharge extends report
 			'SID'			=>	MYSID,
             'JUDUL'         =>  $base->GetLang('Discharge Patient Report'),
 		));
+
+		if($this->use_db_mirror == 't') {
+                        $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+                        $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                        $base->db = $db; // kembalikan variabel $base->db ke state awal
+                }
 		
 		$this->tpl=$tpl;
+
 	}/*}}}*/
 
 	function sub_report_discharge_per_penjamin($base)/*{{{*/

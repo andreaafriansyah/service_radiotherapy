@@ -13371,6 +13371,22 @@ $pilih		= "";
    function sub_aging_ap($base)/*{{{*/
   {
   //  if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+	  //
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
 
     $xls = ($this->get_var('xls','')=="")? false: true;
     $reload = ($this->get_var('reload','')=="")? false: true;
@@ -13396,7 +13412,8 @@ $pilih		= "";
       $tpl  = $base->_get_tpl('finance_aging_ap_new.html');
 
     $tpl->assign(array(
-      'sdate' => $sdate,
+	    'sdate' => $sdate,
+	    'header_excel' => ($xls)?$this->temp_kop_excel($base):''
       #'edate' => $edate
     ));
     //coaid_ap
@@ -13747,7 +13764,14 @@ $pilih		= "";
                         'TGL_TERIMA'=> ($this->get_var('from')=='terima') ? 'TGL PENERIMAAN' : 'TGL INVOICE',
                 ));
 
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl = $tpl;
+
   }/*}}}*/
 
   function sub_aging_ap_rhx($base)/*{{{*/
@@ -26424,7 +26448,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     while (!$rspo->EOF) {
       $sjsdid = $rspo->fields['sjsdid'];
 
-      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) ) AND allow_post=TRUE ORDER BY coacode";
+      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint = 102030101 ) AND allow_post=TRUE ORDER BY coacode";
       $rs_coa = $base->dbQuery($sql_coa);
       #$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item['.++$n2.']"');
 			if($gaaid <> 0)
@@ -29706,7 +29730,8 @@ if ($gaaid <> 0 && $mystatus =='4'){
     
     $tpl = $base->_get_tpl('list_finance_dp.html');
 
-    $tpl->defineDynamicBlock('row');
+   // $tpl->defineDynamicBlock('row');
+   $tpl->defineDynamicBlock(array('row','search'));
 
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
@@ -29714,6 +29739,14 @@ if ($gaaid <> 0 && $mystatus =='4'){
     $faktur_pajak = trim($this->get_var('faktur_pajak'));
     $kode_po = trim($this->get_var('kode_po'));
     $coid = $this->get_var('coid');
+
+    $xls = $this->get_var('xls');
+    if ($xls == 'yes')
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=laporan_down_payment.xls');
+        $tpl->assign('search','');
+    }
 
     $res_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
 
@@ -29752,7 +29785,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
     $p = new TeraNavbar($base,'row'); 
     // $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
     $p->show_page_num = $show_page_list;
-    if ($this->get_var('xls') == 'yes')
+    if ($xls == 'yes')
     {
       $rs = $base->dbquery($sql); //ngga ada paging
     }

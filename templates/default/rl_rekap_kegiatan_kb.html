@@ -1,0 +1,135 @@
+<!-- start rl rekap kegiatan kb-->
+<style>
+    .btnx {
+        background-color: #d54848;
+        border: none;
+        color: white;
+        padding: 8px 8px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-right: 10px;
+        float: right;
+        margin-right: -10px;
+        margin-top: -6px;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+        background-color: #8e3535;
+        color: white;
+    }
+</style>
+<div class="general-container">
+
+	<form name="search" method="POST" action="#" class="forms">
+		<header>
+			RL 3.16  Rekapitulasi Kegiatan Pelayanan Keluarga Berencana
+			<button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label>TAHUN</label>
+					<select name="year" id="">
+                        {CB_YEAR}
+                    </select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+            <div class="left">
+				<input type="submit" class="btn btn-default" name="xls"  value="Export to Excel">
+			</div>
+		  	<input type="submit" class="btn btn-primary" name="Submit"  value="CARI">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-kegiatan-kb">
+		<thead>
+			<tr>
+				<th rowspan="2" class="bg-color-bluelight txt-center">No</th>
+				<th rowspan="2" class="bg-color-bluelight txt-center">Jenis Pelayanan Keluarga Berencana</th>
+				<th colspan="4" class="bg-color-bluelight txt-center"> Pelayanan KB</th>
+				<th rowspan="2" class="bg-color-bluelight txt-center"> Komplikasi KB</th>
+				<th rowspan="2" class="bg-color-bluelight txt-center"> Kegagalan KB</th>
+				<th rowspan="2" class="bg-color-bluelight txt-center"> Efek Samping</th>
+				<th rowspan="2" class="bg-color-bluelight txt-center"> Drop Out</th>
+			</tr>
+			<tr>
+				<th class="bg-color-bluelight txt-center"> Pasca Persalinan </th>
+				<th class="bg-color-bluelight txt-center"> Pasca Keguguran </th>
+				<th class="bg-color-bluelight txt-center"> Interval </th>
+				<th class="bg-color-bluelight txt-center"> Total </th>
+				
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VNAME}</td>
+				<td>{VPASCA_PERSALINAN}</td>
+				<td>{VPASCA_KEGUGURAN}</td>
+				<td>{VINTERVAL}</td>
+				<td class="bg-color-bluelight">{VSUB_TOTAL}</td>
+				<td>0</td>
+				<td>0</td>
+				<td>0</td>
+				<td>0</td>
+		  	</tr>
+			<!-- END DYNAMIC BLOCK: row -->  
+			<tr>
+				<td class="bg-color-bluelight">99</td>
+				<th class="bg-color-bluelight">TOTAL</th>
+				<td class="bg-color-bluelight">{VTOTAL_PASCA_PERSALINAN}</td>
+				<td class="bg-color-bluelight">{VTOTAL_PASCA_KEGUGURAN}</td>
+				<td class="bg-color-bluelight">{VTOTAL_INTERVAL}</td>
+				<td class="bg-color-bluelight">{VTOTAL_ALL}</td>
+				<td class="bg-color-bluelight">0</td>
+				<td class="bg-color-bluelight">0</td>
+				<td class="bg-color-bluelight">0</td>
+				<td class="bg-color-bluelight">0</td>
+			</tr>
+	    </tbody>
+	</table>
+
+</div>
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+	<table class="typ1 strp table table-border">
+		<tr>
+			<td class="label" colspan="2"><b>Aturan Pengisian Formulir RL 3.16 Rekapitulasi Kegiatan Pelayanan Keluarga Berencana sebagai berikut:</b></td>
+		</tr>
+		<tr>
+			<td width="2%">1.</td>
+			<td>Data kegiatan pelayanan KB diisi berdasarkan jumlah kegiatan selama <b>1 (satu) tahun</b> menurut metode kontrasepsi yang digunakan.</td>
+		</tr>
+		<tr>
+			<td width="2%">2.</td>
+			<td>
+				Data yang ditampilkan harus terlebih dahulu dilakukan <b>mapping</b> di:
+				<ul style="list-style: inside">
+					<li>Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.16 Rekapitulasi Kegiatan Pelayanan Keluarga Berencana</li>
+					<li>Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.16 Rekapitulasi Kegiatan Pelayanan Keluarga Berencana (Status Persalinan)</li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<td width="2%">3.</td>
+			<td>Kolom <b>Pasca Persalinan</b> menampilkan data pasien yang pada <b>registrasi sebelumnya</b> memiliki tindakan yang <b>sudah dimapping "Bersalin"</b> pada [RL 3.16 (Status Persalinan)], dan mendapatkan pelayanan KB dalam <b>0-42 hari pasca persalinan</b>.</td>
+		</tr>
+		<tr>
+			<td width="2%">4.</td>
+			<td>Kolom <b>Pasca Keguguran</b> menampilkan data pasien yang pada <b>registrasi sebelumnya</b> memiliki tindakan yang <b>sudah dimapping "Keguguran"</b> pada [RL 3.16 (Status Persalinan)], dan mendapatkan pelayanan KB dalam <b>0-14 hari pasca keguguran</b>.</td>
+		</tr>
+		<tr>
+			<td width="2%">5.</td>
+			<td>Kolom <b>Interval</b> menampilkan data pelayanan KB untuk pasien yang <b>bukan merupakan kasus Pasca Persalinan maupun Pasca Keguguran</b>.</td>
+		</tr>
+	</table>
+	</div>
+</dialog>
+<!-- end rl kegiatan kb -->

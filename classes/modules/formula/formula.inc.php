@@ -370,7 +370,7 @@ class formula extends Modules
 
 	function sub_formula_list($base)
 	{
-		if($this->S['userdata']->pid==1)$base->db->debug=true;
+		//if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$tpl = $base->_get_tpl('formula_list.html');
 		$tipe= $this->get_var('tipe','');
 		$tpl->defineDynamicBlock('row');
@@ -459,7 +459,10 @@ class formula extends Modules
 		$links = $p->getlinks("all", "on");
 		for ($y = 0; $y < count($links); $y++)
 		{
-				$l .= $links[$y] . "&nbsp;&nbsp;";
+			$links_new = $links[$y];
+			//$l .= $links[$y] . "&nbsp;&nbsp;";
+			$links_new = str_replace('">','&cari='.$cari.'&tipe='.$tipe.'&jenis_rsid='.$this->get_var('jenis_rsid').'&'.MYSID.'">',$links_new);
+			$l .= $links_new . "&nbsp;&nbsp;";
 		}
 		$tpl->assign('PREVNEXT',$l);
 

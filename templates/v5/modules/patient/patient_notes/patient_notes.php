@@ -1612,7 +1612,7 @@
 
     function sub_apiSaveSOAP($base)
     {
-       //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = @intval($this->get_var('regpid'));
       $pid    = @intval($this->get_var('pid')); # cegah_salah
@@ -1851,7 +1851,7 @@
         }
 
 	
-	$ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 't', $locid_pa);
+	      $ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 't', $locid_pa);
         if ( !$ok ){
           	$base->db->rollBackTrans();
           	die(json_encode(array('success'=>false, 'msg'=>'gagal insert lab')));
@@ -4341,7 +4341,7 @@
 
     function _insertAlergi($base, $regpid)
     {
-      # $base->db->debug = true;
+      // $base->db->debug = true;
 
       if ( !$regpid ) die(json_encode(array('success'=>false, 'msg'=>'regpid kosong'))); 
 
@@ -4368,8 +4368,19 @@
       {
         $palid = $base->dbGetOne("SELECT palid FROM patient_alergi WHERE data = '".$r->fields['data_text']."' AND pid = $pid");
         $data     = $r->fields['data_text'];
+        
         if($data == 'Other : Tidak Ada Alergi'){
+          $severity = $r->fields['qty'];
+          $nor      = $r->fields['other_notes'] ? $r->fields['other_notes'] : 'NULL';
+          $tipe     = strpos($r->fields['qty'], 'Other') === false ? 1 : 2;
+          $entry_by = $r->fields['user_id'];
+
+          $notes = $r->fields['notes'];
+          
           $q = "DELETE FROM patient_alergi WHERE pid = ".$pid;
+          $ok = $base->dbQuery($q);
+
+          $q = "INSERT INTO patient_alergi(pid, regpid, data, severity, nature_of_reaction, tipe, entry_by,notes) VALUES($pid, $regpid, '$data', $severity, '$nor', $tipe, $entry_by,'$notes')";
           $ok = $base->dbQuery($q);
         }else{
           $severity = $r->fields['qty'];
@@ -7307,26 +7318,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $nvdiag = str_replace(array('"',"'"), array('',''), $vdiag);
 
           $add_value = $add_field = '';
-          if($tipe == 'lab' )
-          {
-            if ($tgl_sampling !='') {
-              $add_field .= ", tgl_konsul";
-              $add_value .= ", '".$tgl_sampling."'";
-            }
-
-            if ($type_con != '' && $finish_note != '') {
-              $conclucion = [
-                'conclucion' => [
-                  'type' => $type_con,
-                  'text' => $finish_note,
-                ]
-              ];
-
-              $conclucion = json_encode($conclucion);
-              $add_field .= ", other_data";
-              $add_value .= ", '{$conclucion}'";
-            }
-          }
+          
 
           // if($tipe == 'lab' AND $tgl_sampling !='')
           // {
@@ -11119,7 +11111,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
     /* JAPAR: ACT REVISI SOAP */
     function sub_ActSoapRevision($base) {
-      //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //$base->db->debug = 1;
 
       $soapid = $this->get_var('soapid');
       $is_inpatient = $this->get_var('is_inpatient');
@@ -11271,14 +11263,26 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $updateSOAPNow = $base->dbQuery($sqli);
         else
           $updateSOAPNow = true;
-
-        if(!$updateSOAPNow) {
+	
+	if(!$updateSOAPNow) {  
            $base->db->rollBackTrans();
-          die('<b>Error:</b> Update Failed, Check Query Error.');
-        } else {
-          $base->db->commitTrans();
-          die("200 OK");
+          //die('<b>Error:</b> Update Failed, Check Query Error.');
+               header('Content-Type: application/json');
+                echo json_encode([
+                        'status' => 400,
+                        'message' => 'Update Failed, Check Query Error'
+               ]);
+        } else {    
+                $base->db->commitTrans();
+                header('Content-Type: application/json');
+                echo json_encode([
+                        'status' => 200,
+                        'message' => 'OK'
+                ]);
+                                    
+          //die("200 OK");
         }
+
       }
 
       if($base->db->debug == 1) {
@@ -11288,7 +11292,6 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
 
     }
-
     //== END ACT SOAP REVISION
 
     /* s : coding_darah */

@@ -141,17 +141,20 @@ class jadwal_dokter extends patient
 		$site_initial = $this->get_var('site_initial',null,'txt');
 		$site_sid = $this->get_var('site_sid',null,'int');
 		$site_bid = $this->get_var('site_bid',null,'int');
+		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
 
-		$is_get_from_console = true;
-		if($site_initial == '' || $initial_site == $site_initial){
-			$is_get_from_console = false;
-		}
-
-		if($is_get_from_console == true){
-			LoadClass('modules.konsolidasi');
-            $console = new konsolidasi($base);
-            $console->Q['sid'] = $site_sid;
-            $console->Q['bid'] = $site_bid;
+		if($use_konsol == 't'){
+			$is_get_from_console = true;
+			if($site_initial == '' || $initial_site == $site_initial){
+				$is_get_from_console = false;
+			}
+	
+			if($is_get_from_console == true){
+				LoadClass('modules.konsolidasi');
+				$console = new konsolidasi($base);
+				$console->Q['sid'] = $site_sid;
+				$console->Q['bid'] = $site_bid;
+			}
 		}
 				
 		// INITIAL date n time
@@ -494,10 +497,21 @@ class jadwal_dokter extends patient
 				$pasiens = $this->check_slot_time_all($base,$next_time,$dsid,$is_get_from_console,$console);
 				// myprint_r($pasiens);
 				// die('hayu');
-				while($next_time < $end_day)
+				while(true)
 				{										
-					$next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
-					$until_time = mktime($shour,$minute+$add_minute+$per_duration,0-1,$month,$day,$year);
+					//$next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
+					//$until_time = mktime($shour,$minute+$add_minute+$per_duration,0-1,$month,$day,$year);
+					
+					// hitung waktu mulai slot
+					$next_time = mktime($shour, $minute + $add_minute,0,$month,$day,$year);
+
+					// hitung waktu selesai slot
+					$slot_end = mktime($shour,$minute + $add_minute + $per_duration, 0, $month,$day, $year);
+
+					// STOP jika slot melewati jam praktik
+					if ($slot_end > $finish_time) {
+						break;
+					}
 					$timeToAssign = getdate($next_time);
 					$jamToPrint = date('H:i',$next_time);
 					$startToPrint = date('H:i',$start_time);

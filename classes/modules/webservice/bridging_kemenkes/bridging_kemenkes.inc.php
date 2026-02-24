@@ -257,7 +257,7 @@ class bridging_kemenkes extends webservice
     }
     function sub_updatekemenkes($base)
     {
-	//    if($this->S['userdata']->pid == 1)$base->db->debug = true;
+	    if($this->S['userdata']->pid == 1)$base->db->debug = true;
 	//$base->db->debug = true;
         $url           = "http://sirs.kemkes.go.id/fo/index.php/Fasyankes";
         $uid           = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='user_kemenkes'");
@@ -279,23 +279,63 @@ class bridging_kemenkes extends webservice
                                           a.is_del='f'
                                         GROUP BY a.room_kemenkes,upper(a.room_prefix),a.covid_kemenkes");
         $data         = array();
-        $jml_all_beds = $base->dbquery("SELECT count(c.hbid) as jmlbed,b.room_kemenkes,b.covid_kemenkes FROM hotel_class a,hotel_room b, hotel_bed c
-                                        LEFT JOIN (
-                                    SELECT  f.pid,f.sex,f.name_real,f.name_marga,g.regpid,g.current_bed_nr,g.is_inpatient,g.reg_date,g.is_in_dept,
-                                              g.is_differ,g.bill_status, g.doctor_id, g.referrer_notes,g.req_hcid
-                                    FROM  person f,regpatient g
-                                    WHERE   f.pid=g.pid AND g.is_discharged='f' AND g.parent_regpid IS NULL  AND g.is_inpatient='t' AND g.current_bed_nr IS NOT NULL
-                                ) d ON d.current_bed_nr=c.hbid
-                                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f'
-                                        AND b.is_del='f' AND c.is_del='f' AND b.is_aktif='t' AND c.status!='2' AND c.is_aktif='t'
-                                        AND b.room_kemenkes is not null AND b.room_kemenkes!=''
-                                        GROUP BY b.room_kemenkes,b.covid_kemenkes");
+
+	$jml_all_beds = $base->dbQuery("
+SELECT 
+  count(c.hbid) as jmlbed, 
+  b.room_kemenkes, 
+  b.covid_kemenkes 
+FROM 
+  hotel_class a, 
+  hotel_room b, 
+  hotel_bed c 
+  LEFT JOIN (
+    SELECT 
+      f.pid, 
+      f.sex, 
+      f.name_real, 
+      f.name_marga, 
+      g.regpid, 
+      g.current_bed_nr, 
+      g.is_inpatient, 
+      g.reg_date, 
+      g.is_in_dept, 
+      g.is_differ, 
+      g.bill_status, 
+      g.doctor_id, 
+      g.referrer_notes, 
+      g.req_hcid 
+    FROM 
+      person f, 
+      regpatient g 
+    WHERE 
+      f.pid = g.pid 
+      AND g.is_discharged = 'f' 
+      AND g.parent_regpid IS NULL 
+      AND g.is_inpatient = 't' 
+      AND g.current_bed_nr IS NOT NULL
+  ) d ON d.current_bed_nr = c.hbid 
+WHERE 
+  a.hcid = b.hcid 
+  AND b.hrid = c.hrid 
+  AND a.is_temp_closed = 'f' 
+  AND b.is_temporary_closed = 'f' 
+  AND b.is_del = 'f' 
+  AND c.is_del = 'f' 
+  AND b.is_aktif = 't' 
+  AND c.status != '2' 
+  AND c.is_aktif = 't' 
+  AND b.room_kemenkes is not null 
+  AND b.room_kemenkes != '' 
+  
+GROUP BY b.room_prefix, b.room_kemenkes, b.covid_kemenkes
+	");	
         $arrajmlbed   = array();
         while (!$jml_all_beds->EOF) {
             $arrajmlbed[$jml_all_beds->fields['room_kemenkes']][$jml_all_beds->fields['covid_kemenkes']] = $jml_all_beds->fields['jmlbed'];
             $jml_all_beds->movenext();
         }
-        //hitung jumlah beds filled
+        //hitung jumlah beds filled yang terpakai
         $jml_beds_filled   = $base->dbquery("SELECT count(c.hbid) as jmlbedfilled,b.room_kemenkes,b.covid_kemenkes FROM hotel_class a,hotel_room b, hotel_bed c
                                         LEFT JOIN (
                                     SELECT  f.pid,f.sex,f.name_real,f.name_marga,g.regpid,g.current_bed_nr,g.is_inpatient,g.reg_date,g.is_in_dept,
@@ -335,7 +375,7 @@ class bridging_kemenkes extends webservice
             $arraybeddilock[$jml_beds_lockin->fields['room_kemenkes']][$jml_beds_lockin->fields['covid_kemenkes']] = $jml_beds_lockin->fields['jmllockin'];
             $jml_beds_lockin->movenext();
         }
-        
+        myprint_r($arraybeddigunakan);
         while (!$rs_ruang->EOF) {
             $data          = array(
                 'id_tt' => $rs_ruang->fields['room_kemenkes'],
@@ -348,8 +388,8 @@ class bridging_kemenkes extends webservice
                 'covid' => $rs_ruang->fields['covid_kemenkes']
             );
             $data          = json_encode($data);
-	   // myprint_r($data);
-	    //exit;
+	   myprint_r($data);
+	    exit;
             $url           = "http://sirs.kemkes.go.id/fo/index.php/Fasyankes";
             $uid           = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='user_kemenkes'");
             $pass          = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='pas_kemenkes'");
@@ -371,6 +411,184 @@ class bridging_kemenkes extends webservice
             $rs_ruang->movenext();
         }
     }
+
+
+function sub_updatekemenkes_v2($base)
+{
+    $url  = "http://sirs.kemkes.go.id/fo/index.php/Fasyankes";
+    $uid  = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='user_kemenkes'");
+    $pass = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='pas_kemenkes'");
+
+    /* =========================================================
+     * STEP 1 : HAPUS DATA DI KEMENKES
+     * ========================================================= */
+    $result = $this->_send_request_nodata_kemenkes($url, $uid, $pass, 'GET');
+    $kamarkemenkes = json_decode($result, true);
+
+    if (isset($kamarkemenkes['fasyankes']) && is_array($kamarkemenkes['fasyankes'])) {
+        foreach ($kamarkemenkes['fasyankes'] as $val) {
+            if (!isset($val['id_t_tt'])) continue;
+
+            $payload_del = json_encode(array(
+                'id_t_tt' => $val['id_t_tt']
+            ));
+
+            $this->_send_request_post_data_kemenkes(
+                $url, $uid, $pass, $payload_del, 'DELETE'
+            );
+        }
+    }
+
+    /* =========================================================
+     * STEP 2 : DATA RUANGAN
+     * ========================================================= */
+    $rs_ruang = $base->dbQuery("
+        SELECT
+            UPPER(a.room_prefix) AS namaruangan,
+            a.room_kemenkes,
+            a.covid_kemenkes,
+            COUNT(a.hrid) AS jml_room
+        FROM hotel_room a
+        WHERE
+            a.room_kemenkes IS NOT NULL
+            AND a.room_kemenkes != ''
+            AND a.is_temporary_closed = 'f'
+            AND a.is_del = 'f'
+        GROUP BY
+            UPPER(a.room_prefix),
+            a.room_kemenkes,
+            a.covid_kemenkes
+    ");
+
+    /* =========================================================
+     * STEP 3 : HITUNG BED PER RUANGAN
+     * ========================================================= */
+    $rs_bed = $base->dbQuery("
+        SELECT
+            UPPER(b.room_prefix) AS namaruangan,
+            b.room_kemenkes,
+            b.covid_kemenkes,
+            COUNT(c.hbid) AS total_bed,
+            SUM(
+                CASE
+                    WHEN (
+                        (c.is_booked='t' AND c.patient_in='t')
+                        OR (c.is_booked='t' AND d.is_in_dept='t' AND d.is_differ='t')
+                        OR (c.is_booked='t' AND d.is_in_dept='t')
+                        OR e.hbid IS NOT NULL
+                    ) THEN 1 ELSE 0
+                END
+            ) AS bed_terpakai,
+            SUM(
+                CASE WHEN c.is_temporary_closed='t' THEN 1 ELSE 0 END
+            ) AS bed_lock
+        FROM hotel_class a
+        JOIN hotel_room b ON a.hcid = b.hcid
+        JOIN hotel_bed  c ON b.hrid = c.hrid
+        LEFT JOIN (
+            SELECT current_bed_nr, is_in_dept, is_differ
+            FROM regpatient
+            WHERE is_discharged='f'
+              AND parent_regpid IS NULL
+              AND is_inpatient='t'
+              AND current_bed_nr IS NOT NULL
+        ) d ON d.current_bed_nr = c.hbid
+        LEFT JOIN (
+            SELECT hbid
+            FROM perjanjian
+            WHERE hcid IS NOT NULL
+              AND DATE(tgl_janji) >= DATE(NOW())
+        ) e ON e.hbid = c.hbid
+        WHERE
+            a.is_temp_closed='f'
+            AND b.is_temporary_closed='f'
+            AND b.is_del='f'
+            AND c.is_del='f'
+            AND b.is_aktif='t'
+            AND c.is_aktif='t'
+            AND c.status!='2'
+            AND b.room_kemenkes IS NOT NULL
+            AND b.room_kemenkes!=''
+        GROUP BY
+            UPPER(b.room_prefix),
+            b.room_kemenkes,
+            b.covid_kemenkes
+    ");
+
+    /* =========================================================
+     * STEP 4 : MAPPING BED KE ARRAY
+     * ========================================================= */
+    $bed = array();
+
+    while (!$rs_bed->EOF) {
+        $rk = $rs_bed->fields['room_kemenkes'];
+        $cv = $rs_bed->fields['covid_kemenkes'];
+        $ru = $rs_bed->fields['namaruangan'];
+
+        $bed[$rk][$cv][$ru] = array(
+            'total'    => (int)$rs_bed->fields['total_bed'],
+            'terpakai' => (int)$rs_bed->fields['bed_terpakai'],
+            'lock'     => (int)$rs_bed->fields['bed_lock']
+        );
+
+        $rs_bed->MoveNext();
+    }
+
+    /* =========================================================
+     * STEP 5 : KIRIM KE KEMENKES + DEBUG
+     * ========================================================= */
+    while (!$rs_ruang->EOF) {
+
+        $rk = $rs_ruang->fields['room_kemenkes'];
+        $cv = $rs_ruang->fields['covid_kemenkes'];
+        $ru = $rs_ruang->fields['namaruangan'];
+
+        $total_bed = isset($bed[$rk][$cv][$ru]['total'])
+            ? $bed[$rk][$cv][$ru]['total']
+            : 0;
+
+        $terpakai = (
+            (isset($bed[$rk][$cv][$ru]['terpakai']) ? $bed[$rk][$cv][$ru]['terpakai'] : 0) +
+            (isset($bed[$rk][$cv][$ru]['lock']) ? $bed[$rk][$cv][$ru]['lock'] : 0)
+        );
+
+        /* ================= DEBUG ================= */
+        echo "<pre>
+=== DEBUG RUANGAN ===
+Room Kemenkes : {$rk}
+Covid         : {$cv}
+Nama Ruang    : {$ru}
+Jumlah Ruang  : {$rs_ruang->fields['jml_room']}
+Total Bed     : {$total_bed}
+Terpakai      : {$terpakai}
+</pre>";
+
+        $payload = json_encode(array(
+            'id_tt'        => $rk,
+            'ruang'        => $ru,
+            'jumlah_ruang' => (int)$rs_ruang->fields['jml_room'],
+            'jumlah'       => $total_bed,
+            'terpakai'     => $terpakai,
+            'prepare'      => 0,
+            'prepare_plan' => 0,
+            'covid'        => $cv
+        ));
+
+        // AKTIFKAN JIKA SUDAH SIAP
+        $this->_send_request_post_data_kemenkes($url, $uid, $pass, $payload, 'POST');
+
+        $rs_ruang->MoveNext();
+    }
+
+    echo '
+    <div style="text-align:center;margin-top:20px">
+        <input type="button" value="Tutup" onclick="window.close();" id="buttonsGreen">
+        <input type="button" value="Refresh / Kirim Ulang" onclick="window.location.reload();" id="buttonsRed">
+    </div>';
+}
+
+
+
     function _send_request_post_data_kemenkes($url, $uid, $pass, $postdata, $type)
     {
         $timestamp = time();

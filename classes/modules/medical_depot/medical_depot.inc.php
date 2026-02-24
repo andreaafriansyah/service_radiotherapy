@@ -1713,7 +1713,7 @@ class medical_depot extends Modules
       $tpl = $base->_get_tpl('pharmacy_depot_pesan_rev.html');
       $tpl->defineDynamicBlock('row');
       
-      if($_SESSION['userdata']->pid ==1)$base->db->debug = true;
+      //if($_SESSION['userdata']->pid ==1)$base->db->debug = true;
       $from = $this->get_var('from');
 	if(in_array($from, array('depo', 'apotek'))) {
       	$find_gudang = $base->dbQuery("SELECT gudang FROM web_users WHERE pid = ".$_SESSION['userdata']->pid);
@@ -4435,6 +4435,18 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+	      
+	$base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+
+
     //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
@@ -4633,7 +4645,7 @@ if($pna==1){
 
   $rstot = $base->dbquery("SELECT 'No (lebih cepat)','f' UNION ALL SELECT 'Yes (lebih lambat)','t'");
   $show_total = $rstot->getMenu2('tot_show',$tot_show,false,0,false,'class="textbox" id="tot_show"');
-  $h1 = $this->get_var('h1','f');
+  $h1 = $this->get_var('h1','t');
   $rsh1 = $base->dbquery("SELECT 'Yes (paling cepat)','t' UNION ALL SELECT 'No (lambat)','f'");
   $show_h1 = $rsh1->getMenu2('h1',$h1,false,0,false,'class="textbox"');
 
@@ -4803,8 +4815,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $addSQL    = "";
             $add_join2 = " AND dd.kode_gk=$kode_gk";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc, 
-                           SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
-                           --SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) * SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) / CASE WHEN SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END)=0 THEN 1 ELSE SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) END AS debminkredit,
+                           --SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
+                           SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) * SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.debet - aa.credit ELSE 0 END) / CASE WHEN SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END)=0 THEN 1 ELSE SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END) END AS debminkredit,
                             round(SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END),4)  AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
 
@@ -4964,7 +4976,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
 					LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND aa.kode_gk=dd.kode_gk $add_join2)
 					{$addJOIN}
-                WHERE 1=1
+                WHERE 1=1 
                     {$addSQL} $add_generik
 					{$coaadd1}
 					---AND aa.coaid IN ($coainv)
@@ -4977,13 +4989,15 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                   $having_vol
 
         ) s
-        INNER JOIN mst_golongan ff ON(ff.kode_golongan=s.kode_golbrg)
+	INNER JOIN mst_golongan ff ON(ff.kode_golongan=s.kode_golbrg)
+	 	
 				ORDER BY s.nama_brg";
 
       	//new summary report
         $base->kcfg['soft_error'] = true;
        
         //special case
+	$h1 = 't';
         if ($h1 == 't')
         {
           $sql = str_replace('v_gl_transdetail_inventory','inventory_daily',$sql);
@@ -5002,19 +5016,20 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 //        $base->db->debug = true;
         //luki: buat di temporary table spy saat sum() bisa query ke temposrary table
         $base->db->beginTrans();
-        $sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
+	/*
+	$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
-        $sqlnew = "SELECT * FROM my_inventory_tmp";
+	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
 		
         $p = new TeraNavbar($base);
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
         if ($is_excel == 1) 
         {
-          $rs = $base->dbquery($sqlnew); //ngga ada paging
+          $rs = $base->dbquery($sql); //ngga ada paging
         }
         else
         {
-          $rs = $p->Execute($sqlnew,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+          $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
         }
         $l= "";
         $links = $p->getlinks("all","on");
@@ -5048,7 +5063,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					AND b.coaid = 5153";
 	
 				$rsmj = $base->dbQuery($sqlmj);
-				$amount_manual = $rsmj->fields['amount_manual'];
+				$amount_manual = 0;
 			}
 				
 			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
@@ -5057,7 +5072,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			$rsx = $base->dbquery($sqlc);
 			$tamount  = floatval($rsx->fields['debminkredit']) + floatval($amount_manual);
 			$tpl->assign(array(
-			'T_VAMOUNT'     => ($is_excel == 1) ? floatval($tamount) : number_format($tamount,2,',','.'),
+				'T_VAMOUNT'     => ($is_excel == 1) ? floatval($tamount) : number_format($tamount, 0,',','.'),
 			));
 		}
     	
@@ -5079,11 +5094,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 
 			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
 		if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
-		if($is_breakdown){
+		//if($is_breakdown){
 			$avg = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");			
-		}else{
-         		$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
-		}
+		//}else{
+         	//	$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
+		//}
 			//if($avg<0) $avg = $avg * -1;
 
 			/*
@@ -5104,14 +5119,27 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               $VAMOUNT = '';
             }
             else
-            {
+	    {
+	      	if($amount2 < 0 AND $amount2 > -0.9){
+                        $amount2 = 0;
+                }
+                if($avg < 0 AND floatval($avg) > -0.9){
+                        $avg = 0;
+                }
               //$VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
               //$VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
-              $VAVG = number_format($avg,4,',','.');
-              $VAMOUNT = number_format($amount2,4,',','.');
+              $VAVG = ($is_excel == 1) ? number_format($avg,4,',','.') : number_format($avg,0,',','.');
+              $VAMOUNT = ($is_excel == 1) ? number_format($amount2,4,',','.') : number_format($amount2,0,',','.');
 	    }
 
 	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
+		if($amount2 < 0 AND $amount2 > -0.9){
+                        $amount2 = 0;
+                }
+                if($avg < 0 AND floatval($avg) > -0.9){
+                        $avg = 0;
+                }
+
 		$avg = (float)$avg;    
 		$amount2 = $avg * ($rs->fields['stok'] * 1);
 		$amount2 = (float)$amount2;
@@ -5186,6 +5214,18 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     set_time_limit(0);
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+        $base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+ 
 
     //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
@@ -6502,6 +6542,22 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
  
   function sub_stock_detail($base)/*{{{*/
   {
+
+    set_time_limit(0);
+    $sql = "set statement_timeout=0";
+    $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+        $base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+	  
     //if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
@@ -6900,6 +6956,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 //myprint_r($sql);die();
     
 
+     $h1 = 't';
       if ($h1 == 't') 
       {
         $sql = str_replace('gl_transdetail','inventory_daily', $sql);
@@ -7221,6 +7278,12 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         $tpl->assign(array('row'=>'<tr><td colspan="12">&nbsp</td></tr>','PREVNEXT'=>''));
 		$tpl->Assign('TVT','none');
     }      
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
     
 
     $this->tpl = $tpl;
@@ -8074,6 +8137,21 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     $brg = $this->get_var('brg');
     $kd_brg = $this->get_var('brg');
 
+
+    set_time_limit(0);
+    $sql = "set statement_timeout=0";
+    $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+    $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+    $base->dbQuery("set statement_timeout=0"); // no timeout
+    $base->dbQuery("set work_mem to '1GB'"); // set work memory
+    }
+    //E: use_db_mirror
+
 	$from = $this->get_var('from');
 	
 	if($from=='apotek')
@@ -8227,6 +8305,13 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     {
         $add_field  = " dd.stok_min ";
         $add_field2 = " dd.stok_min ";
+    }
+
+    $h1 = 't';
+    if ($h1 == 't')
+    {
+	    $sql = str_replace('gl_transdetail', 'inventory_daily', $sql);
+	    $sql_stok = str_replace('gl_transdetail', 'inventory_daily', $sql_stok);
     }
     
     if($this->get_var('tampil')=='yes')
@@ -8410,6 +8495,13 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               'PREVNEXT' => ""
         ));
     }
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl = $tpl;
   }/*}}}*/
  
@@ -11395,6 +11487,23 @@ function  sub_print_po($base)
   function sub_adjustment($base)/*{{{*/
   {
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
+
     $tpl = $base->_get_tpl('pharmacy_depot_adjustment_list.html');
 	$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
@@ -11598,6 +11707,12 @@ function  sub_print_po($base)
       $newtpl->parseConcat();
       $newtpl->echoParsedPage();
       exit;
+    }
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
     }
 
     $this->tpl = $tpl;
@@ -14283,7 +14398,23 @@ function  sub_print_po($base)
 
   function sub_stock_transaction_report ($base)/*{{{*/
   {
-#if($this->S['userdata']->pid=='1' AND $this->get_var('xls') != 'yes')$base->db->debug = true;
+
+    set_time_limit(0);
+    $sql = "set statement_timeout=0";
+    $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {
+        $db = $base->db; // simpan state $base->db ke variabel sementara
+        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+        $base->dbQuery("set statement_timeout=0"); // no timeout
+        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+     }
+    //E: use_db_mirror
+	  
+    #if($this->S['userdata']->pid=='1' AND $this->get_var('xls') != 'yes')$base->db->debug = true;
     $tpl = $base->_get_tpl('stok_transaction_report.html');
 
     $mode = $this->get_var('mode');

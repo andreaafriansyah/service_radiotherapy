@@ -68,7 +68,10 @@ class dashboard_tatlab extends laboratory
 				AND date(a.order_date) = date(now())
 				AND d.is_inpatient IS NOT TRUE
 				AND estimasi ~ '^[[:digit:]]+(\\\\.[[:digit:]]+)?$'
-        AND estimasi::numeric > 0
+				AND estimasi::numeric > 0
+				AND d.single_antrian IS NOT NULL
+				AND d.single_antrian <> ''
+				AND d.current_dept_nr NOT IN (18,27)
 			GROUP BY d.single_antrian, a.locid, b.id, c.sample_type
 			HAVING 1=1
 				AND MIN(c.specimen_dt) IS NOT NULL

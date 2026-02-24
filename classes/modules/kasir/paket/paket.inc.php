@@ -1590,7 +1590,7 @@ class paket extends kasir
 				{
 					$tgl_order[$row]	= $tgl_order[$row].' '.$jam_order[$row].':00';
 			
-					$hcid			= $base->dbgetone("SELECT hcid FROM paket_pasien WHERE ppid = ".$ppid[$row]);
+					$hcid			= $base->dbgetone("SELECT COALESCE(hcid, 0) FROM paket_pasien WHERE ppid = ".$ppid[$row]);
 					$periode_date	= $this->_get_tanggal_periode_tarif($base,$regpid,$tgl_order[$row]);			
 					//echo $periode_date.'<br>';
 					$sqd = "select COALESCE(ttid,1) from person where pid=".$doctor_id[$row];
@@ -3537,7 +3537,7 @@ class paket extends kasir
 	
 	function sub_daftar_paket_pasien_act($base) /*{{{*/
 	{	
-		//$base->db->debug = true;
+		#if($this->S['userdata']->pid == 1)$base->db->debug = true;
 		
 		$regpid = $this->get_var('regpid');
 		$add_prid = $this->get_var('add_prid');
@@ -3599,7 +3599,7 @@ class paket extends kasir
 		
 
 		 $cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $add_prid");
-          if($cek_order != ''){
+          if($cek_order != '' && 1==2 /*BG-201991 FMR sesuai koordinasi dengan mas Ari meski ada paket yg sama di registrasi sebelumnya harusnya bisa di tambahkan di registrasi sekarang*/){
                         die('<script language="javascript">
 					alert("Paket yang sama sudah ada untuk registrasi ini.");
 					window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');

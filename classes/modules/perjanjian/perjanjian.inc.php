@@ -483,19 +483,23 @@ function _janji_ok($base,&$tpl) {
         $rs_dr_ri 	= $base->dbquery("SELECT nama,pid FROM list_dokter WHERE is_discharged='f' ORDER BY nama");
         $cb_dr_ri  = $rs_dr_ri->getmenu2('doc_id_ri',$doc_id_ri,true,false,0,'id="doc_id_ri" class="textbox" ');
 
+		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+
 		LoadClass('modules.konsolidasi');
 		$console = new konsolidasi($base);
-		
-		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
-		$site_initial = $this->get_var('site_initial', $initial_site, 'txt');
-		$site_sid = $this->get_var('site_sid', null, 'int');
-
-		$is_get_from_console = true;
-		if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
-			$is_get_from_console = false;
+		if($use_konsol == 't'){
+			$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+			$site_initial = $this->get_var('site_initial', $initial_site, 'txt');
+			$site_sid = $this->get_var('site_sid', null, 'int');
+	
+			$is_get_from_console = true;
+			if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
+				$is_get_from_console = false;
+			}
+	
+			$console->Q['sid'] = $site_sid;
 		}
-
-		$console->Q['sid'] = $site_sid;
+		
 		
         
         $tpl->assign(array(
@@ -2721,7 +2725,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-//		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 		$site_initial = $this->get_var('site', $initial_site, 'txt');
@@ -2731,7 +2735,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 		if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
 			$is_get_from_console = false;
 		}
-		
+
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
     	$lay = $this->get_var('lay');
@@ -2749,6 +2753,24 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 		$notes_awal = $this->get_var('notes_awal');
 		$this->myprint_r($this->P);
 		#die($this->get_var('lay'));
+		#
+
+		$doc_id = $this->get_var('ddoctor_id',$this->P['doc_id']);
+                $dsid = $this->get_var('ddsid');
+
+		if ($is_get_from_console == false AND $doc_id != '') {
+			$check_cuti_sql = $base->dbquery("select duid, pid_change from doctor_unschedule where pid = $doc_id and
+				mulai::date <= '".$tgl_janji."' and akhir::date >= '".$tgl_janji."'");
+			if(!empty($check_cuti_sql->fields['duid'])) {
+				if(!empty($check_cuti_sql->fields['pid_change'])) {
+					$doc_change = $check_cuti_sql->fields['pid_change'];
+				} else {
+					$message = 'Dokter Sedang Cuti!';
+					die("<script type='text/javascript'>alert('{$message}');history.back(-1);</script>");
+				}
+			}
+		}
+
 		if ($peid == '' && $is_get_from_console == false)
 		{
 			$data['peid'] = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
@@ -2817,7 +2839,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 		$data['date_birth']   =$date_birth;
 		$data['nama_kantor']  =$this->get_var('ktr');
 		$data['did']		  =$this->get_var('ddid');
-		$data['doctor_id']	  =$this->get_var('ddoctor_id',$this->P['doc_id']);
+		$data['doctor_id']	  = $check_cuti_sql->fields['duid'] != 0 ? $doc_change : $this->get_var('ddoctor_id',$this->P['doc_id']);
 		$data['telp']		  =$this->get_var('tlp1');
 		$data['create_id']	  =$_SESSION['userdata']->pid;
 		$data['dsid']		  =$this->get_var('ddsid')==''?'null':$this->get_var('ddsid');
@@ -4476,8 +4498,10 @@ function convert_to_timestamptz($tgl)
                 extract($this->Q);
                 if(!$tahun) $tahun = date('Y');
 
+		$endYear   = date('Y') + 1;
+
                 $listTahun = array();
-                for($i = 2022 ; $i <= date('Y'); $i++){
+                for($i = 2022 ; $i <= $endYear; $i++){
     						$listTahun[$i] = $i;
 								}
                 $selectTahun = "<select name = 'tahun'>";
@@ -4569,7 +4593,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 
         }
 	
-				function sub_reschedule_janji($base){
+	function sub_reschedule_janji($base){
             //$base->db->debug=true;
             $peid = $this->get_var('peid');
 						$lay = $this->get_var('lay');
