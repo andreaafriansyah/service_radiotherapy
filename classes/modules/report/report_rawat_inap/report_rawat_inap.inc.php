@@ -351,7 +351,26 @@ Class report_rawat_inap extends report
 		$nama = trim($this->get_var('nama'));
 		$ifirm_id = intval($this->get_var('ifirm_id'));
 
+
+		set_time_limit(0);
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
+
 		$is_excel = $this->get_var('mode') == 'is_excel';
+		$doTampil = $this->get_var('tampil_button');
+
+		$tpl->defineDynamicBlock(array('row'));
+
 		if ($is_excel)
 		{
 			header('content-type: application/vnd.ms-excel');
@@ -429,6 +448,7 @@ Class report_rawat_inap extends report
 				AND count(ga.romid) < 1
 				AND count(ja.kode_trans) < 1";
 
+
 		if ($is_excel) {
 			$rs = $base->dbQuery($sql);
 			$no = 1; // nomor urut tetap dimulai dari 1 saat Excel
@@ -481,6 +501,13 @@ Class report_rawat_inap extends report
 			$tpl->parseConcatDynamic('row');
 
 			$rs->moveNext();
+		}
+
+
+		if($this->use_db_mirror == 't') {
+			$base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
 		}
 
 		$this->tpl = $tpl;

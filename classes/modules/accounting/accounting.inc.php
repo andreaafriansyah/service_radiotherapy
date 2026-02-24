@@ -8213,7 +8213,7 @@ where xa.pengid  = xb.pengid
 		}
 		//E: use_db_mirror
 
-	 if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+	 //if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -9278,6 +9278,12 @@ where xa.pengid  = xb.pengid
 	  	echo "</table></body></html>";
 		
       exit;
+    }
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
     }
 
   } /* }}} */
@@ -23773,8 +23779,15 @@ function ubah(tipe)
       'jml_up3' => $this->format_money($base,$jml[3]),
       'jml_up4' => $this->format_money($base,$jml[4]),
     ));
+
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
     
     $this->tpl = $tpl;
+
   }/*}}}*/
 
 

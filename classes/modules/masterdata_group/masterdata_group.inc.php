@@ -149,6 +149,8 @@ class MasterData_group extends Modules
 
 	function sub_add_group($base)/*{{{*/
 	{
+		if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
 		$tpl = $base->_get_tpl('group_add.html');
 		$tpl->defineDynamicBlock(array('row'));
 		$wgid = @intval($this->get_var('wgid'));
