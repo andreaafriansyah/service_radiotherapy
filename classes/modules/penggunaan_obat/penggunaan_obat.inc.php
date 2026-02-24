@@ -2511,21 +2511,21 @@ class penggunaan_obat extends Modules
 				}
 
 				
-				if($ok){
-					$jml_reuse = $base->dbQuery("SELECT COUNT(kode_trans) as jumlah_reuse
+				$jml_reuse = $base->dbQuery("SELECT COUNT(kode_trans) as jumlah_reuse
 							FROM transaksi_d
 							WHERE kode_reuse = '".$kode_reuse[$k]."'");
 
-					$limit_reuse = $base->dbQuery("SELECT limit_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");	
+				$limit_reuse = $base->dbGetOne("SELECT limit_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");	
 
-					if($jml_reuse == $limit_reuse){
-						$status = '4';
-					}else{
-						$status = '3';
-					}
+				$sisa = $limit_reuse - $jml_reuse;
 
-					$ok = $base->dbQuery("UPDATE reuse_brg SET status = '$status' WHERE kode_reuse = '".$kode_reuse[$k]."'");
+				if($sisa <= 1){
+					$status = '4';
+				}else{
+					$status = '3';
 				}
+
+				$ok = $base->dbQuery("UPDATE reuse_brg SET status = '$status' WHERE kode_reuse = '".$kode_reuse[$k]."'");
 			}
 
 			if(!$ok)

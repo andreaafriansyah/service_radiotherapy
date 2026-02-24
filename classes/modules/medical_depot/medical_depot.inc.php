@@ -15466,7 +15466,7 @@ function  sub_print_po($base)
 
 		$tpl->defineDynamicBlock(array('row', 'print'));
 
-		$sql = "SELECT 'Belum Dikonfirmasi' as status, 0 as id
+		$sql = "SELECT 'ALL' as status, 0 as id
 			UNION ALL
 			SELECT 'Active' as status, 1 as id
 			UNION ALL
@@ -15493,20 +15493,19 @@ function  sub_print_po($base)
 		if ($nama_barang != '')
 			$addsql .= " AND lower(a.nama_brg) like '%".strtolower($nama_barang)."%'";
 
-		if($status_reuse != '')
+		if($status_reuse != '' AND $status_reuse != 0)
 			$addsql .= " AND a.status = '$status_reuse'";
 
-		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, a.status
-				FROM reuse_brg a
-				JOIN mst_barang b ON a.kode_brg = b.kode_brg
-				LEFT JOIN (
-					SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
-					FROM transaksi_d
-					GROUP BY kode_reuse 
-				) x ON x.kode_reuse = a.kode_reuse
-				WHERE 1=1
-				$addsql
-				ORDER BY kode_reuse ASC";					
+		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, COUNT(td2.kode_trans) AS jumlah_reuse, d.name_formal
+			FROM reuse_brg a
+			JOIN mst_barang b ON a.kode_brg = b.kode_brg
+			LEFT JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans_d
+			LEFT JOIN transaksi t ON t.kode_trans = td.kode_trans
+			LEFT JOIN regpatient rp ON t.noreg = rp.regpid
+			LEFT JOIN department d ON rp.current_dept_nr = d.did
+			LEFT JOIN transaksi_d td2 ON td2.kode_reuse = a.kode_reuse
+			WHERE 1=1 $addsql
+			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal";			
 
 		if ($this->get_var('xls') == "yes") {
 			$rsn = $rs = $base->dbQuery($sql);

@@ -3606,17 +3606,15 @@ class resep_elektronik extends penggunaan_obat
           $fgid = $this->get_patient_fgid($base,$regpid);
           $hcid = $this->get_patient_default_hcid($base,$regpid);
 
-          $sql = "SELECT a.kode_brg, a.nama_barang, kode_reuse, COALESCE(c.selling, a.harga_satuan) AS harga, 
-                  a.jumlah, a.kode_satuan,  
+         $sql = "SELECT a.kode_brg, a.nama_barang, kode_reuse, c.selling AS harga, 
+                  1 as jumlah, a.kode_satuan,  
                   CASE WHEN b.satuan_dosis ISNULL OR b.satuan_dosis='' THEN b.kode_satuan ELSE b.kode_satuan || ':::' ||  b.satuan_dosis END AS list_satuan 
                   FROM reuse_brg a 
                   LEFT JOIN mst_barang b ON a.kode_brg = b.kode_brg
                   LEFT JOIN (SELECT * 
                     FROM mst_harga_perusahaan 
-                    WHERE kode_brg='$kode_brg' AND hcid=$hcid AND fgid=$fgid
-                      AND periode_start < '".$periode_date."'
-                    ORDER BY periode_start DESC
-                    LIMIT 1) c ON(a.kode_brg=c.kode_brg AND c.hcid=".$hcid." AND c.fgid=".$fgid.")
+                    where  periode_start < 'now()' and is_active ='t'
+                    ORDER BY periode_start DESC) c ON(a.kode_brg=c.kode_brg AND c.hcid=".$hcid." AND c.fgid=".$fgid.")
                   WHERE a.kode_reuse = '$kode_reuse' AND a.status = '1'";
 
           $rs  = $base->dbQuery($sql);

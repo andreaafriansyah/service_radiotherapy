@@ -2652,8 +2652,9 @@ class view_bill extends kasir
 				$ppn = $amount_tax_bpr;
 			}
 
-			if($cek_bphid->fields['title'] == 'REUSE')
-				$ppn = 0;
+			if (stripos($cek_bphid->fields['title'], 'REUSE') !== false) {
+			    $ppn = 0;
+		    }
 
 			$addsqli = ", bpid = ".$bpid."
 				, is_billed = 't'
