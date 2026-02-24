@@ -1,0 +1,63 @@
+<!-- START: list_resep_not_bill_print.html -->
+
+<style type="text/css">
+    table.pad th {
+        padding: 5px;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<!-- B: Print View -->
+<div id="previews">
+    <h2>
+        {TITLE}
+        <span>Periode Transaksi : {tgl1} s.d. {tgl2}</span>
+    </h2>
+
+    <table class="bdr1 pad" width="100%">
+        <tr>
+            <th>NO</th>
+            <th>Kode Reuse</th>
+            <th>Nama Barang</th>
+            <th>QTY</th>
+            <th>QTY Penggunaan</th>
+            <th>Penggunaan Ke -</th>
+            <th>No. RM</th>
+            <th>No. Reg</th>
+            <th>Nama</th>
+            <th>Department</th>
+            <th>Penjamin</th>
+            <th>No. Resep</th>
+            <th>User</th>
+            <th>Tanggal</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td>{VKODE_REUSE}</td>
+            <td>{VNAMA_BRG}</td>
+            <td>{VJUMLAH}</td>
+            <td>{VLIMIT_REUSE}</td>
+            <td>{VJML_REUSE}</td>
+            <td>{VRM}</td>
+            <td>{VNOREG}</td>
+            <td>{VPASIEN}</td>
+            <td>{VUNIT}</td>
+            <td>{VPENJAMIN}</td>
+            <td>{VNO_RESEP}</td>
+            <td>{VUSER}</td>
+            <td>{VTANGGAL}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+</div>
+
+<!-- END: list_resep_not_bill_print.html -->

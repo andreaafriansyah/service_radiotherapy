@@ -50,6 +50,9 @@
 								<li id="tabNotBill">
 									<a href="#NotBill" data-toggle="tab" data-id='NotBill'>{{Pemakaian Obat Dan Alkes (Ruangan Not Billed)}}</a>
 								</li>
+								<li id="tabReuse">
+									<a href="#Reuse" data-toggle="tab" data-id='Reuse'>{{Reuse}}</a>
+								</li>
 								<li id="tabGasMedis">
 									<a href="#GasMedis" data-toggle="tab" data-id='GasMedis'>{{Gas Medis}}</a>
 								</li>
@@ -114,6 +117,28 @@
 													<th>{{Ruang}}</th>
 													<th>{{Status}}</th>
 													<th>{{Petugas Input}}</th>													
+													<th>&nbsp;</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+
+								<div class="tab-pane" id="Reuse">
+								
+									<div class="reslist" id="idReuse">
+										<table id="tblReuse" class="table table-striped table-hover font-xs" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>{{Tanggal}}</th>
+													<th>{{Kode Reuse}}</th>
+													<th>{{Nama Barang}}</th>													
+													<th>{{Jumlah}}</th>
+													<th>{{Petugas Input}}</th>													
+													<th>{{Status}}</th>
 													<th>&nbsp;</th>
 												</tr>
 											</thead>
@@ -451,6 +476,12 @@
 
 <template id="tplDel">
 	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="DelMed" title="Hapus">
+		<i class="fa fa-times"></i>
+	</a>
+</template>
+
+<template id="tplRet">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="RetMed" title="Hapus">
 		<i class="fa fa-times"></i>
 	</a>
 </template>

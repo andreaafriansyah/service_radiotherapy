@@ -655,6 +655,9 @@
                 case 'GasMedis':
                     $this->_GasMedisData($base);
                     break;
+                case 'Reuse':
+                    $this->_ReuseData($base);
+                    break;
                 default:
                     $this->_MedData($base, 'f');
                     break;
@@ -665,7 +668,7 @@
         {
             // validate_token();
 
-            // $base->db->debug = true;
+            // if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $pid = $this->get_var('pid');
             $regpid = $this->get_var('regpid');
@@ -686,6 +689,13 @@
                         (SELECT SUM(e.jumlah) FROM transaksi_d e WHERE e.kode_trans = a.kode_trans) AS total_jumlah,
                         h.is_confirmed, b.pid, b.no_reg AS regnum, b.regpid
                     FROM transaksi a
+                    LEFT JOIN ( 
+                        SELECT 
+                            kode_trans,
+                            MAX(kode_reuse) AS kode_reuse
+                        FROM transaksi_d
+                        GROUP BY kode_trans
+                    ) l ON a.kode_trans = l.kode_trans
                     LEFT JOIN (SELECT f.is_confirmed, g.kode_trans
                         FROM bill_patient_row f, transaksi_d g
                         WHERE f.bill_id = g.kode_trans_d
@@ -693,6 +703,7 @@
                             AND f.bphid IN (16, 40)
                             LIMIT 1) h ON a.kode_trans = h.kode_trans, regpatient b, mst_otoritas_d c
                     WHERE c.kode_otoritas_d = a.kode_gk AND c.kode_otoritas = '2' AND c.is_apotek IN ('0', '1')
+                        AND l.kode_reuse IS NULL
                         AND b.regpid = a.noreg AND a.not_billed = '$not_billed' AND b.regpid = ? AND kode_gk NOT IN ({$kode_gk}, {$kode_gk_gudang})
                     ORDER BY a.tgl_resep DESC";
 
@@ -714,6 +725,51 @@
                     $rs->fields['nm_ru'],
                     $rs->fields['not_billed'],
                     $rs->fields['user'],
+                    ''
+                );
+
+                $rs->MoveNext();
+            }
+
+            header('Content-Type: application/json');
+            die(json_encode($data));
+        } /*}}}*/
+
+        function _ReuseData (&$base) /*{{{*/
+        {
+            // $base->db->debug = true;
+
+            $pid = $this->get_var('pid');
+            $regpid = $this->get_var('regpid');
+            $regnum = $this->get_var('regnum');
+            
+            $sql = "SELECT a.*, c.otoritas_d AS nm_ru, get_name(a.user_order) AS user,
+                        get_doctor_name(b.doctor_id) AS nm_dok, get_department_name(b.current_dept_nr) AS nm_dept,
+                        b.pid, b.no_reg AS regnum, b.regpid
+                    FROM reuse_order a
+                    JOIN regpatient b ON a.regpid = b.regpid
+                    JOIN mst_otoritas_d c ON a.kode_gk = c.kode_otoritas_d
+                    WHERE b.regpid = ?
+                    ORDER BY a.tgl_order DESC";
+
+            // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
+            $base->dbsetMode(ADODB_FETCH_ASSOC);
+
+            $rs = $base->db->Execute($sql, array($regpid));
+
+            $data = array();
+            $no = 1;
+            while (!$rs->EOF)
+            {
+                $data[] = array(
+                    $rs->fields['kode_reuse'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Med',
+                    '',
+                    date('F d, Y',strtotime($rs->fields['tgl_order'])),
+                    $rs->fields['kode_reuse'],
+                    $rs->fields['nama_barang'],
+                    $rs->fields['jumlah'],
+                    $rs->fields['user'],
+                    $rs->fields['status'],
                     ''
                 );
 
@@ -820,9 +876,11 @@
                 case 'Bill':
                     $this->_MedDel($base);
                     break;
-
                 case 'NotBill':
                     $this->_MedDel($base);
+                    break;
+                case 'Reuse':
+                    $this->_ReuseDel($base);
                     break;
                 case 'GasMedis':
                     $this->_MedDel($base);
@@ -844,6 +902,21 @@
             $idorder = $this->get_var('idorder');
             $notes = $this->get_var('val');
             $userid = $_SESSION['userdata']->pid;
+
+            $jml_request = $base->dbGetOne("SELECT COUNT(c.rreid) as jml_request 
+                                    FROM transaksi a
+                                    INNER JOIN transaksi_d b ON a.kode_trans = b.kode_trans
+                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_a
+                                    WHERE a.kode_trans = $idorder");
+
+            if($jml_request > 0){
+
+                $data['msg']    = 'Barang sudah diajukan ke CSSD. Harap cancel pengajuan terlebih dahulu.';
+                $data['status'] = 'failed';
+
+                header('Content-Type: application/json');
+                die(json_encode($data));                
+            }
 
             $is_orderable = $this->is_orderable($base, $regpid);
             if ($is_orderable != 1)
@@ -894,6 +967,74 @@
                     }
 
                 }
+            }
+
+            header('Content-Type: application/json');
+            die(json_encode($data));
+        } /*}}}*/
+
+        function _ReuseDel (&$base) /*{{{*/
+        {
+             #$base->db->debug = true; # DEBUG
+
+            $type = $this->get_var('type');
+            $pid = $this->get_var('pid');
+            $regpid = $this->get_var('regpid');
+            $regnum = $this->get_var('regnum');
+            $idorder = $this->get_var('idorder');
+            $notes = $this->get_var('val');
+            $userid = $_SESSION['userdata']->pid;
+
+            $jml_request = $base->dbGetOne("SELECT COUNT(c.rreid) as jml_request 
+                                    FROM transaksi a
+                                    INNER JOIN transaksi_d b ON a.kode_trans = b.kode_trans
+                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_a
+                                    WHERE a.kode_trans = $idorder");
+
+            if($jml_request > 0){
+
+                $data['msg']    = 'Barang sudah diajukan ke CSSD. Harap cancel pengajuan terlebih dahulu.';
+                $data['status'] = 'failed';
+
+                header('Content-Type: application/json');
+                die(json_encode($data));                
+            }
+
+            $is_orderable = $this->is_orderable($base, $regpid);
+            if ($is_orderable != 1)
+                $data['status'] = 'billConfirm';
+            else
+            {
+
+                $sqc = "SELECT bpid
+                        FROM bill_patient_row
+                        WHERE regpid = ? AND bphid IN (16, 40) AND bpid NOTNULL
+                            AND bill_id IN (SELECT x.kode_trans_d FROM transaksi_d x WHERE x.kode_trans = ?)";
+                $bpid = $base->db->GetOne($sqc, array($regpid, $idorder));
+
+                if ($bpid == '')
+                {
+                    require_once($base->kcfg['basedir'] . 'templates/v5/modules/inventory/inventory_transaction/inventory_transaction.php');
+                    $app = new inventory_transaction($base);
+                    $ok = $app->delete_resep($base, $regpid, $idorder, $userid, 'boolean', 'd', 't');
+
+                    if (!$ok)
+                    {
+                        $data['msg']    = $app->errmsg;
+                        $data['status'] = 'failed';
+                    }
+                    else {
+                        $data['status'] = 'success';
+                    }
+                }
+                else
+                {
+                    $sqd = "SELECT a.no_resep FROM transaksi a WHERE a.kode_trans = ?";
+                    $no_resep = $base->db->GetOne($sqd, array($idorder));
+
+                    $data['status']     = 'billPayment';
+                    $data['no_resep']   = $no_resep;
+                }                
             }
 
             header('Content-Type: application/json');

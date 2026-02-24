@@ -15107,7 +15107,7 @@ function  sub_print_po($base)
     $this->tpl = $tpl;
   }/*}}}*/
 
-  function sub_list_not_billed ($base) /*{{{*/
+  	function sub_list_not_billed ($base) /*{{{*/
 	{
 	//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
@@ -15153,7 +15153,7 @@ function  sub_print_po($base)
 			fclose ($fd);
 
 			$tpl->assign('STYLE.CSS', $css);
-	} else if ($this->get_var('print') == 'yes'){
+		} else if ($this->get_var('print') == 'yes'){
 			if($mod=='room_depot_noheader'){
                                 $tpl = $base->_get_tpl('list_resep_not_bill_print_depo.html');
                         }
@@ -15222,27 +15222,16 @@ function  sub_print_po($base)
 					(SELECT name_formal FROM department WHERE did = b.current_dept_nr) AS name_formal,
 					(SELECT sex FROM person WHERE pid = b.pid) AS sex, a.no_resep, c.otoritas_d, get_name(a.create_id) as user,
 					b.current_dept_nr, b.no_reg, j.kel_brg, (CASE WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'UMUM' ELSE k.ifirm_name END) AS penjamin,
-					/*
-					(SELECT 
-            SUM(aa.credit-aa.debet) AS wacc
-          FROM gl_transdetail aa
-          WHERE 
-            aa.gttid=10 AND aa.kode_brg IS NOT NULL AND 
-            aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL AND 
-            aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL AND
-            aa.reff_code=a.no_resep AND aa.kode_brg=d.kode_brg
-          ) AS wacc,
-					*/
 					a.not_billed
 		      	FROM transaksi a
                 LEFT JOIN (SELECT f.is_confirmed, g.kode_trans, f.amount
                 	FROM bill_patient_row f, transaksi_d g, transaksi x
                     WHERE f.bill_id = g.kode_trans_d AND f.is_confirmed='t' AND (f.bphid = 40 OR f.bphid = 16)
-										  AND g.kode_trans = x.kode_trans
-										  AND DATE(x.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}') 
+						AND g.kode_trans = x.kode_trans
+						AND DATE(x.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}') 
                     LIMIT 1) h ON (h.kode_trans = a.kode_trans)
-              	LEFT JOIN transaksi_d d ON (d.kode_trans = a.kode_trans), regpatient b
-		LEFT JOIN insurance_firm k ON b.ifirm_id = k.ifirm_id, mst_otoritas_d c, mst_barang i, mst_kel_brg j
+              	LEFT JOIN transaksi_d d ON (d.kode_trans = a.kode_trans AND d.is_reuse IS FALSE), regpatient b
+				LEFT JOIN insurance_firm k ON b.ifirm_id = k.ifirm_id, mst_otoritas_d c, mst_barang i, mst_kel_brg j
 			  	WHERE c.kode_otoritas_d = a.kode_gk AND c.kode_otoritas = '2' AND c.is_apotek = '0' AND a.noreg = b.regpid
 			  		AND i.kode_brg = d.kode_brg AND j.kel_brg = i.kel_brg
 					AND DATE(a.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}') $addsql $addsqlkel
@@ -15384,6 +15373,348 @@ function  sub_print_po($base)
 			'VSUB_TOTAL_WACC'  => ($this->get_var('xls') != "yes") ? $this->format_money($base, $base->dbGetOne($tot_allpage_wacc)) : $tot_wacc,
 			'DISP_HARGA'	=> $mod=='room_depot' ? 'none' : '',		
 			'MOD_PRINT'	=> $mod=='room_depot' ? 'room_depot_noheader' : 'pharmacy_depot_nh',
+		));
+
+        $this->tpl = $tpl;
+    }
+
+	function sub_report_penggunaan_reuse ($base) /*{{{*/
+	{
+		$dp = new dateparse;
+		$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));
+		$kode_brg = $this->get_var('kodebrg', '');
+		$kode_reuse = $this->get_var('kode_reuse', '');
+    	$no_rm = str_replace('-', '', $this->get_var('no_rm', ''));
+		$nama_pasien = $this->get_var('nama_pasien', '');
+		$tampil = $this->get_var('tampil', '');
+		$no_reg = $this->get_var('no_reg');
+		$ifirm_id = $this->get_var('ifirm_id');
+
+    	//XLS ATAU HTML ?
+    	if ($this->get_var('xls') == 'yes') {	
+			header('Content-Disposition: attachment; filename=laporan_penggunaan_reuse.'.xls);
+      		
+			$tpl = $base->_get_tpl('report_penggunaan_reuse_print.html');
+
+			$filename 	= $base->kcfg['basedir']."/images/style.css";
+			$fd 		= fopen ($filename, "r");
+			$css 		= fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+		} else if ($this->get_var('print') == 'yes'){
+			$tpl = $base->_get_tpl('report_penggunaan_reuse_print.html');
+		}
+		else{
+			$tpl = $base->_get_tpl('report_penggunaan_reuse.html');
+		}
+
+		$tpl->defineDynamicBlock(array('row', 'print'));
+
+		if ($this->get_var('xls') == 'yes')
+			$tpl->assign('print', '');
+
+		$addsql = "";
+		if ($kode_reuse != '')
+			$addsql .= " AND lower(b.kode_reuse) like '%".strtolower($kode_reuse)."%'";
+
+		if ($kode_brg != '')
+			$addsql .= " AND lower(b.kode_brg) like '%".strtolower($kode_brg)."%'";
+
+    	if ($no_rm != '')
+    		$addsql .= " AND c.pid=".$no_rm;
+
+		if ($nama_pasien != '')
+			$addsql .= " AND lower(a.nama_pasien) like '%".strtolower($nama_pasien)."%'";
+
+		if ($no_reg != '')
+			$addsql .= " AND c.no_reg = '".$no_reg."'";
+
+		if ($ifirm_id != '')
+			$addsql .= " AND COALESCE(c.ifirm_id, 0) = ".$ifirm_id;
+
+		$sql = "SELECT TO_CHAR(a.tanggal, 'DD Mon YYYY') as tanggal, b.kode_trans_d, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE f.name_real END) as nama_pasien,
+                           c.pid, b.kode_brg, b.nama_barang, a.no_resep, COALESCE(b.kode_reuse, '-') as kode_reuse,
+                           (CASE WHEN c.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli,
+                           c.no_reg, b.banyak, d.limit_reuse,
+                           COALESCE(j.ifirm_name, 'Umum') as penjamin, get_name(a.create_id) as user_create,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY b.kode_reuse
+                                ORDER BY a.tanggal ASC, a.kode_trans ASC
+                            ) AS jumlah_reuse
+                    FROM transaksi a
+                    JOIN transaksi_d b ON a.kode_trans = b.kode_trans
+                    JOIN regpatient c ON a.noreg = c.regpid
+                    JOIN mst_barang d ON b.kode_brg = d.kode_brg
+                    LEFT JOIN person f ON c.pid = f.pid
+                    LEFT JOIN department g ON c.current_dept_nr = g.did
+                    LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
+                    LEFT JOIN reuse_brg i ON b.kode_reuse = i.kode_reuse
+                    LEFT JOIN insurance_firm j ON c.ifirm_id = j.ifirm_id
+                    WHERE DATE(a.tanggal) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."')
+                    $addsql
+                    AND b.kode_reuse <> ''
+                    AND b.is_reuse IS TRUE
+                    AND a.not_billed = 'f'
+                    ORDER BY a.tanggal ASC";
+
+		if ($this->get_var('xls') == "yes") {
+			$rsn = $rs = $base->dbQuery($sql);
+		} else {
+			// $rss = $base->db->Execute($sql);
+			// $count_row = $rss->RecordCount();
+			$p = new TeraNavbar($base);
+//			$p->show_page_num=false;
+
+			$rs = $p->Execute($sql, $base->kcfg['maxnum'], $base->kcfg['maxnum']);
+			$rsn = $base->dbQuery($sql);
+			$count_row = $rsn->RecordCount();
+
+			$l = "";
+			$links = $p->getlinks("all", "on");
+			if ($count_row > $base->kcfg['maxnum']) {
+		  	for ($y = 0; $y < count($links); $y++)
+			  	$l .= $links[$y] ."&nbsp;&nbsp;";
+
+				$tpl->assign('PREVNEXT', $l);
+			} else {
+		  	$tpl->assign('PREVNEXT', '');
+			}
+		}
+
+		$no = ($this->get_var('row', 0) * ($base->kcfg['maxnum']));
+		$total_resep = $subtotal = 0;
+
+		if ($rs->EOF)
+			$tpl->Assign('row', '<tr><td colspan="15" align="center">Tidak ada data</td></tr>');
+
+		while (!$rs->EOF) {
+			$sex = ($rs->fields['sex'] == 'm' ) ? 'L' : 'P';
+
+			$tpl->assignDynamic('row', array(
+				'VNO'			=> ++$no,
+				'VTANGGAL'		=> $rs->fields['tanggal'],
+				'VKODE'			=> $rs->fields['kode_brg'],
+				'VNAMA_BRG'		=> $rs->fields['nama_barang'],
+				'VSATUAN'		=> $rs->fields['kode_satuan'],
+				'VJUMLAH'		=> $rs->fields['banyak'],
+				'VKODE_REUSE'   => $rs->fields['kode_reuse'],
+				'VRM'			=> $this->get_medical_record_id($rs->fields['pid']),
+				'VPASIEN'		=> $rs->fields['nama_pasien'],
+				'VUNIT'			=> $rs->fields['poli'],
+				'VFIRM'			=> $rs->fields['penjamin'],
+				'VNO_RESEP'		=> $rs->fields['no_resep'],
+				'VUSER'			=> $rs->fields['user'],
+				'VNOREG'		=> $rs->fields['no_reg'],
+				'VLIMIT_REUSE'  => $rs->fields['limit_reuse'],
+				'VJML_REUSE'	=> $rs->fields['jumlah_reuse'],
+				'VPENJAMIN'		=> $rs->fields['penjamin'],
+				'VUSER'			=> $rs->fields['user_create']
+			));
+
+			$tpl->parseConcatDynamic('row');
+			$rs->movenext();
+		}
+		
+		$sql_firm = "(SELECT 'UMUM' AS ifirm_name, 0 AS ifirm_id)
+                  UNION
+                  (SELECT a.ifirm_name, a.ifirm_id
+                  FROM insurance_firm a, firm_type b
+                  WHERE a.is_valid = 't' AND b.is_cc = 'f' AND a.is_penjamin = 't' AND a.ftid = b.ftid
+                    AND a.end_date > NOW() AND a.status_aktif = 't'
+                    ORDER BY LOWER(a.ifirm_name))
+		  ORDER BY ifirm_name";
+		$rs_firm = $base->dbQuery($sql_firm);
+		$comb_firm = $rs_firm->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'class="textbox" id="ifirm_id"');
+
+		$tpl->assign(array(
+			'CMBFIRM'   	=> $comb_firm,
+		   'tgl1'        	=> $tgl1,
+           'tgl2'        	=> $tgl2,
+		   'nama_pasien'	=> $nama_pasien,
+		   'no_rm'			=> $no_rm,
+		   'brg'			=> $brg,
+		   'kodebrg'		=> $kode_brg,
+		   'kode_reuse'		=> $kode_reuse,
+		  	'SID'			=> MYSID,
+		  	'MOD'			=> $mod,
+		  	'REG'			=> $base->getlang('No. Reg'),
+		  	'NOREG'			=> $no_reg,
+			'MOD_PRINT'	=> $mod=='room_depot' ? 'room_depot_noheader' : 'pharmacy_depot_nh',
+		));
+
+        $this->tpl = $tpl;
+    }
+
+	function sub_report_stok_reuse ($base) /*{{{*/
+	{
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$dp = new dateparse;
+		$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));
+		$kode_brg = $this->get_var('kodebrg', '');
+		$kode_reuse = $this->get_var('kode_reuse', '');
+		$nama_barang = $this->get_var('nama_barang', '');
+		$tampil = $this->get_var('tampil', '');
+		$status_reuse = $this->get_var('status', 1, 'txt');
+
+    	//XLS ATAU HTML ?
+    	if ($this->get_var('xls') == 'yes') {	
+			header('Content-Disposition: attachment; filename=laporan_stok_reuse.'.xls);
+      		
+			$tpl = $base->_get_tpl('report_stok_reuse_print.html');
+
+			$filename 	= $base->kcfg['basedir']."/images/style.css";
+			$fd 		= fopen ($filename, "r");
+			$css 		= fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+		} else if ($this->get_var('print') == 'yes'){
+			$tpl = $base->_get_tpl('report_stok_reuse_print.html');
+		}
+		else{
+			$tpl = $base->_get_tpl('report_stok_reuse.html');
+		}
+
+		$tpl->defineDynamicBlock(array('row', 'print'));
+
+		$sql = "SELECT 'ALL' as status, 0 as id
+			UNION ALL
+			SELECT 'Active' as status, 1 as id
+			UNION ALL
+			SELECT 'Ditolak' as status, 2 as id
+			UNION ALL
+			SELECT 'Sedang Digunakan' as status, 3 as id
+			UNION ALL
+			SELECT 'Habis' as status, 4 as id
+			UNION ALL
+			SELECT 'Dihanguskan' as status, 5 as id";
+		$status = $base->dbquery($sql);
+	
+
+		if ($this->get_var('xls') == 'yes')
+			$tpl->assign('print', '');
+
+		$addsql = "";
+		if ($kode_reuse != '')
+			$addsql .= " AND lower(a.kode_reuse) like '%".strtolower($kode_reuse)."%'";
+
+		if ($kode_brg != '')
+			$addsql .= " AND lower(a.kode_brg) like '%".strtolower($kode_brg)."%'";
+
+		if ($nama_barang != '')
+			$addsql .= " AND lower(a.nama_brg) like '%".strtolower($nama_barang)."%'";
+
+		if($status_reuse != '' AND $status_reuse != 0)
+			$addsql .= " AND a.status = '$status_reuse'";
+
+		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, COUNT(td2.kode_trans) AS jumlah_reuse, d.name_formal
+			FROM reuse_brg a
+			JOIN mst_barang b ON a.kode_brg = b.kode_brg
+			LEFT JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans_d
+			LEFT JOIN transaksi t ON t.kode_trans = td.kode_trans
+			LEFT JOIN regpatient rp ON t.noreg = rp.regpid
+			LEFT JOIN department d ON rp.current_dept_nr = d.did
+			LEFT JOIN transaksi_d td2 ON td2.kode_reuse = a.kode_reuse
+			WHERE 1=1 $addsql
+			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal";			
+
+		if ($this->get_var('xls') == "yes") {
+			$rsn = $rs = $base->dbQuery($sql);
+		} else {
+			$p = new TeraNavbar($base);
+
+			$rs = $p->Execute($sql, $base->kcfg['maxnum'], $base->kcfg['maxnum']);
+			$rsn = $base->dbQuery($sql);
+			$count_row = $rsn->RecordCount();
+
+			$l = "";
+			$links = $p->getlinks("all", "on");
+			if ($count_row > $base->kcfg['maxnum']) {
+		  	for ($y = 0; $y < count($links); $y++)
+			  	$l .= $links[$y] ."&nbsp;&nbsp;";
+
+				$tpl->assign('PREVNEXT', $l);
+			} else {
+		  	$tpl->assign('PREVNEXT', '');
+			}
+		}
+
+		$no = ($this->get_var('row', 0) * ($base->kcfg['maxnum']));
+		$total_resep = $subtotal = 0;
+
+		if ($rs->EOF)
+			$tpl->Assign('row', '<tr><td colspan="15" align="center">Tidak ada data</td></tr>');
+
+		while (!$rs->EOF) {
+			switch($rs->fields['status']){
+				case '0':
+						$stats = 'Belum Dikonfirmasi';
+						break;
+				case '1':
+						$stats = 'Active';
+						break;
+				case '2':
+						$stats = 'Ditolak';
+						break;
+				case '3':
+						$stats = 'Sedang digunakan';
+						break;
+				case '4':
+						$stats = 'Habis';
+						break;
+				case '5': 
+						$stats = 'Dihanguskan';
+						break;
+				default:
+						$stats = 'Active';
+						break;
+			}
+
+			$sisa = floatval($rs->fields['limit_reuse']) - floatval($rs->fields['jumlah_reuse']);
+
+			$tpl->assignDynamic('row', array(
+				'VNO'           => ++$no,
+				'VKODE'         => $rs->fields['kode_brg'],
+				'VNAMA_BRG'     => $rs->fields['nama_brg'],
+				'VKODE_REUSE'   => $rs->fields['kode_reuse'],
+				'VLIMIT_REUSE'  => $rs->fields['limit_reuse'],
+				'VJML_REUSE'    => $rs->fields['jumlah_reuse'],
+				'VSISA'			=> $sisa,
+				'VDEPT'         => $rs->fields['name_formal'],
+				'VSTATS'        => $stats
+			));
+
+
+			if ($no_resep_temp != $rs->fields['no_resep'])
+				$total_resep += 1;
+
+			$no_resep_temp = $rs->fields['no_resep'];
+			$subtotal += $rs->fields['total'];
+			$tot_wacc += $rs->fields['wacc'];
+
+			$tpl->parseConcatDynamic('row');
+			$rs->movenext();
+		}
+
+		$tpl->assign(array(
+       		'TITLE'			=> $base->getLang('List Stok Reuse'),
+			'RM'			=> $base->getLang('NO. RM'),
+			'nama_pasien'	=> $nama_pasien,
+			'barang'		=> $base->getLang('Nama Barang'),
+			'NO'			=> $base->getLang('NO'),
+			'no_rm'			=> $no_rm,
+			'brg'			=> $brg,
+			'kodebrg'		=> $kode_brg,
+			'kode_reuse'	=> $kode_reuse,
+			'nama_barang'	=> $nama_barang,
+			'NAMA_BRG'		=> $base->getLang('Nama Barang'),
+			'ITEM'			=> $base->getLang('NAMA BARANG'),
+			'JUMLAH'		=> $base->getLang('QTY'),
+			'CBSTAT'		=> $status->getMenu2('status',$status_reuse,false,false,0,"class='textbox' id='status'"),
+			'SID'			=> MYSID,
 		));
 
         $this->tpl = $tpl;
