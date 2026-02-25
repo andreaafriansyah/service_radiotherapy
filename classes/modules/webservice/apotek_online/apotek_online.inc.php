@@ -558,7 +558,7 @@ class apotek_online extends webservice
     }
 
     function sub_tambah_klaim($base){
-	        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	       // if($this->S['userdata']->pid == 1) $base->db->debug = true;
                 $tpl = $base->_get_tpl('bpjs/apotek_online_tambah_klaim_obat.html');
                 $tpl->defineDynamicBlock('row');
 
@@ -617,9 +617,9 @@ class apotek_online extends webservice
 			, d.name_formal as dept, a.pid as no_rm
 			, a.regpid, c.kode_trans, COALESCE(ia.iaid,0) as iaid, ia.iter
 			FROM regpatient a
-			JOIN person b ON (a.pid = b.pid)
+			LEFT JOIN person b ON (a.pid = b.pid)
 			JOIN transaksi c ON (a.regpid = c.noreg)
-			JOIN department d ON (a.current_dept_nr = d.did)
+			LEFT JOIN department d ON (a.current_dept_nr = d.did)
 			LEFT JOIN  log_apotek_online e ON (c.kode_trans = e.kode_trans)
 			LEFT JOIN iter_apotek ia ON (c.kode_trans = ia.kode_trans) AND ia.is_send IS FALSE
 			WHERE a.ifirm_id IN (".$list_ifirm.")				
@@ -1653,6 +1653,66 @@ class apotek_online extends webservice
                 $this->tpl = $tpl;
         }
 
+	function getKodeBulan($base, $bulan)
+	{
+    		$map = [
+		        1 => 'A',  // Januari
+		        2 => 'B',  // Februari
+		        3 => 'C',
+		        4 => 'D',
+		        5 => 'E',
+		        6 => 'F',
+		        7 => 'G',
+		        8 => 'H',
+		        9 => 'I',
+		        10 => 'J',
+		        11 => 'K',
+		        12 => 'L'
+		];
+
+    		return $map[(int)$bulan];
+	}
+
+	function _get_no_resep($base, $jenis_obat){
+		$bulan = date('n');       // bulan tanpa leading zero
+		$tahun = date('Y');
+	    	$kodeBulan = $this->getKodeBulan($base, $bulan);
+
+		// Tentukan format LIKE berdasarkan jenis obat
+		if ($jenis_obat == 3) {
+		        // Kemoterapi
+		        $prefix = $kodeBulan . 'K';
+		        $digit  = 3;
+	    	} else {
+		        // Non kemoterapi
+		        $prefix = $kodeBulan;
+		        $digit  = 4;
+		}
+
+	    	// Ambil nomor terakhir bulan ini
+    		$sql = "SELECT no_resep_bpjs
+		        FROM log_apotek_online
+		        WHERE no_resep_bpjs LIKE '".$prefix."%'
+		        AND EXTRACT(MONTH FROM create_time) = ".$bulan."
+		        AND EXTRACT(YEAR FROM create_time) = ".$tahun."
+		        ORDER BY no_resep_bpjs DESC
+		        LIMIT 1";
+
+		$last = $base->dbGetOne($sql);
+
+		if ($last) {
+		        // Ambil angka terakhir
+		        $lastNumber = (int)substr($last, strlen($prefix));
+		        $newNumber  = $lastNumber + 1;
+    		} else {
+        		$newNumber = 1;
+    		}
+
+    		// Format dengan leading zero
+    		$formattedNumber = str_pad($newNumber, $digit, '0', STR_PAD_LEFT);
+
+    		return $prefix . $formattedNumber;	
+	}
 
         function _save_request_apotek($base, $api, $url, $petugas_id, $method = 'GET', $data = '', $kode_trans = '', $laodid = '', $data_response = '', $status_kirim = 'f', $arrheader = '', $status_code = ''){
                 //if($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -1663,12 +1723,11 @@ class apotek_online extends webservice
                         $rs_data = $base->dbQuery("SELECT * FROM log_apotek_online WHERE kode_trans = ".$kode_trans." ORDER BY laoid ASC ");
                         //B: Proses generate no_resep_bpjs
                         if($data['NORESEP'] == ''){ // Kondisi API insert resep (simpan resep) belum ada nomer resep bulanan
-                                if(@intval($rs_data->fields['no_resep_bpjs']) > 0) {
+                                if($rs_data->fields['no_resep_bpjs'] > 0) {
                                         $data['NORESEP'] = $rs_data->fields['no_resep_bpjs'];
-                                }else {
-                                        $dmy1 = "01-".date('m-Y');
-                                        $dmy2 = date('t-m-Y');
-                                        $data['NORESEP'] = @intval($base->dbGetOne("SELECT MAX(no_resep_bpjs) FROM log_apotek_online WHERE DATE(create_time) BETWEEN DATE('".$dmy1."') AND DATE('".$dmy2."') ")) + 1;
+                                }else { 
+				    
+					$data['NORESEP'] = $this->_get_no_resep($base, $data['KDJNSOBAT']); 
                                         if(strlen($data['NORESEP']) > 5){ // Info BPJS tidak boleh lebih dari 5 digit
                                                 $ret['status'] = '-1';
                                                 return $ret;
@@ -1679,12 +1738,12 @@ class apotek_online extends webservice
 
                         if($rs_data->EOF OR $rs_data->fields['iterasi'] > 0){
                                 $ok = $base->dbQuery("INSERT INTO log_apotek_online (kode_trans,create_id, create_time, modify_id, modify_time,no_resep_bpjs)
-                                                        VALUES (".$kode_trans.",".$petugas_id.", 'NOW()', ".$petugas_id.", 'NOW()', ".@intval($data['NORESEP']).")");
+							VALUES (".$kode_trans.",".$petugas_id.", 'NOW()', ".$petugas_id.", 'NOW()', '".$data['NORESEP']."')");
                         }elseif($rs_data->fields['last_status_code'] != '200'){ // jika sebelumnya belum berhasil
                                 $ok = $base->dbQuery("UPDATE log_apotek_online SET
                                                                 modify_id = ".$petugas_id." ,
                                                                 modify_time = 'NOW()' ,
-                                                                no_resep_bpjs = ".@intval($data['NORESEP'])."
+                                                                no_resep_bpjs = '".$data['NORESEP']."'
                                                         WHERE kode_trans = ".$kode_trans." ");
                         }
                         //E: Proses generate no_resep_bpjs
