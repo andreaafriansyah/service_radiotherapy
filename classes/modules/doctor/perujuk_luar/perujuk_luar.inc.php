@@ -122,11 +122,10 @@ class perujuk_luar extends Doctor
 			$rec['telp'] = $this->get_var('telp');
 			$rec['alamat'] = $this->get_var('alamat');
 			$rec['tipe_rs'] = $this->get_var('combo_type');
-			$rec['spesialis'] = $this->get_var('spesialis');
+			$rec['specialist_id'] = $this->get_var('specialist');
 			
 			$sqli = $plid ? $base->db->getUpdateSql($rs, $rec) : $base->db->getInsertSql($rs, $rec);
 			$base->dbQuery($sqli);
-			
 			
 			die('<script language="javascript">
 					window.opener.location.reload();
@@ -154,6 +153,10 @@ class perujuk_luar extends Doctor
 		$combo_t = $rt->getMenu2('combo_type',$rs->fields['tipe_rs'],true,false,0,"class='textbox' id='combo_type'");
 
 		## end combo type
+
+		$sql_specialist = "select specialist_name, msid FROM mst_specialist WHERE is_status IS TRUE ORDER BY specialist_name";
+		$rs_specialist = $base->dbQuery($sql_specialist);
+		$cb_specialist = $rs_specialist->getMenu2('specialist', $rs->fields['specialist_id'], true, false, 0, 'id="specialist"');
 		
 		$tpl->assign(array(
 			'LIST' => $plid ? $base->getlang('Tambah') . ' ' . $base->getLang('Perujuk Luar RS') : $base->getlang('Rubah') . ' ' . $base->getLang('Perujuk Luar RS'),
@@ -174,6 +177,7 @@ class perujuk_luar extends Doctor
 			'vtelp'=> $rs->fields['telp'],
 			'valm'=> $rs->fields['alamat'],
 			'vspesialis' => $rs->fields['spesialis'],
+			'CMB_SPECIALIST' => $cb_specialist,
 			'SID'		=> MYSID,
 		));
 		

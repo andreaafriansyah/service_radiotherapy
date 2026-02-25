@@ -19093,12 +19093,37 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 										, ft.type_name, tpa.tpa_name, ftpa.ifirm_name as firm_tpa, b.firm_txt as perusahaan
 										, b.referrer_dr AS tipe_rujuk, b.referrer_name AS nama_rujuk, rd.deptname AS asal_rujuk
 										, (CASE WHEN d.type_cob = 1 THEN 'COB Full Cover' WHEN d.type_cob = 2 THEN 'COB Partial Cover' ELSE '' END) AS type_cob
-                    , (CASE WHEN ft.type_name IS NULL AND b.ifirm_id IS NULL THEN 'Pribadi' 
-											WHEN ft.type_name = 'Asuransi'AND ftpa.ifirm_name IS NOT NULL AND b.firm_txt IS NULL OR b.firm_txt = '' THEN 'Private Insurance' 
-											WHEN ft.type_name = 'Asuransi' AND ftpa.ifirm_name IS NOT NULL AND b.firm_txt IS NOT NULL THEN 'Coorporate Insurance' 
-											WHEN ft.type_name = 'Perusahaan' AND b.firm_txt IS NOT NULL THEN 'Coorporate/Goverment' 
-											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000 THEN 'BPJS Kesehatan' 
-											ELSE '-' END) as tipe_sales
+                    , CASE
+                        -- PRIBADI
+                        WHEN ft.type_name IS NULL
+                          AND b.ifirm_id IS NULL
+                        THEN 'Pribadi'
+
+                        -- BPJS
+                        WHEN ft.type_name = 'BPJS'
+                          AND b.ifirm_id = 1000
+                        THEN 'BPJS Kesehatan'
+
+                        -- PRIVATE INSURANCE
+                        WHEN ft.type_name = 'Asuransi'
+                          AND ftpa.ifirm_name IS NOT NULL
+                          AND (b.firm_txt IS NULL OR b.firm_txt = '')
+                        THEN 'Private Insurance'
+
+                        -- CORPORATE INSURANCE
+                        WHEN ft.type_name = 'Asuransi'
+                          AND ftpa.ifirm_name IS NOT NULL
+                          AND (b.firm_txt IS NOT NULL AND b.firm_txt <> '')
+                        THEN 'Coorporate Insurance'
+
+                        -- CORPORATE / GOVERNMENT
+                        WHEN ft.type_name = 'Perusahaan'
+                          AND ftpa.ifirm_name IS NULL
+                          AND (b.firm_txt IS NOT NULL AND b.firm_txt <> '')
+                        THEN 'Coorporate/Goverment'
+
+                        ELSE '-'
+                      END AS tipe_sales
                     FROM bill_patient_row a
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)

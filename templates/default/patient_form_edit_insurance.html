@@ -22,12 +22,35 @@
   }
 </style>
 <script>
-$(function() {
-	// $( "#combobox" ).combobox();
-	$( "#toggle" ).click(function() {
-		$( "#combobox" ).toggle();
-        _reload();
-	});
+
+$('#combobox').on('change', function() {
+
+    var ifirm_id = $(this).val();
+
+    if(ifirm_id == ''){
+        $('#firm_tpa').val('').trigger('change');
+        return;
+    }
+
+    $.ajax({
+        url: '?mod=patient_noheader&cmd=get_coorporate_tpa',
+        type: 'POST',
+        data: { ifirm_id: ifirm_id },
+        dataType: 'json',
+        success: function(res){
+
+            if(res && res.id){
+                // set value ke corporate insurance
+                $('#coorporate').html(
+                    '<option value="'+res.id+'" selected>'+res.name+'</option>'
+                );
+            }else{
+                $('#coorporate').html('<option value="">-</option>');
+            }
+
+        }
+    });
+
 });
 
 function _reload(){
@@ -67,11 +90,17 @@ function plwait()
 		//E : cv
 		else {
       // Jika bukan BPJS, kolom perusahaan wajib diisi
-      if($('#firm_txt').val().trim() == '') {
+      /*if($('#firm_txt').val().trim() == '') {
         alert('Nama Perusahaan harus diisi!');
         $('#firm_txt').focus().css({'background-color': 'wheat'});
         return false;
-      }
+      }*/
+
+	  if($('#coorporate').val() == '' || $('#coorporate').val() == null) {
+			alert('Corporate Insurance harus diisi!');
+			$('#coorporate').focus();
+			return false;
+	   }
     }
 	}
 
@@ -403,8 +432,9 @@ $(document).ready(function(){
 		<div class="padding-10 form-bg" style="display :{DISP}">
 			<fieldset class="hlf" id="jamin">
 				<div>
-					<label>{PENJAMIN_A}</label>
-					<input type="text" name="firm_txt" id="firm_txt" value="{VPENJAMIN_A}" />
+					<label>{{Coorporate Insurance}}</label>
+					<!--<input type="text" name="firm_txt" id="firm_txt" value="{VPENJAMIN_A}" /> -->
+					{VCBO_COORPORATE}
 				</div>
 			</fieldset>
 			<fieldset class="fth" id="jamin9">

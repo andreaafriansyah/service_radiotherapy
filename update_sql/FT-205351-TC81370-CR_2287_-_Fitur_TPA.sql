@@ -68,4 +68,23 @@ ALTER TABLE mst_coorporate_insurance OWNER TO terakorp;
 INSERT INTO list_report_teramedik (nama, keterangan, url, create_id, create_time, modify_id, modify_time, kelompok, is_aktif, status) VALUES 
 ('Laporan Pendapatan New','Menampilkan Laporan pendapatan dengan format terbaru', '?mod=report_pop&cmd=report_pendapatan',1,NOW(),1,NOW(),4,'t','new' )
 
-ALTER TABLE perujuk_luar ADD COLUMN spesialis varchar(128) NULL;
+ALTER TABLE perujuk_luar ADD COLUMN spesialis varchar(128) NULL; 
+ALTER TABLE perujuk_luar ADD COLUMN specialist_id int4 NULL;
+
+ALTER TABLE regpatient ADD COLUMN spesialis_txt varchar(128) NULL;
+ALTER TABLE regpatient ADD COLUMN coorperate_id int4 NULL;
+ALTER TABLE regpatient ADD COLUMN specialist_id int4 NULL;
+
+
+CREATE TABLE public.mst_specialist (
+	msid int4 NOT NULL,
+	create_id int4 NULL,
+	modify_id int4 NULL,
+	create_time timestamp DEFAULT now() NULL,
+	modify_time timestamp DEFAULT now() NULL,
+	specialist_name bpchar(255) NULL,
+	is_status bool DEFAULT true NULL,
+	CONSTRAINT mst_specialist_pkey PRIMARY KEY (msid)
+);
+
+ALTER TABLE mst_specialist OWNER TO terakorp;
