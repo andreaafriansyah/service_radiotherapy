@@ -401,7 +401,7 @@ var PatientNotes = {
             text_data += `MAP = ${ttv.map}, \n`; //[TID: 57187]
 
             // Tanda Vital Heart Rate
-            text_data += `HR = ${ttv.pr}, `;
+            text_data += `PR = ${ttv.pr}, `;
             // text_data += ttv.pr_interpretation ? `PR Interpretation = ${ttv.pr_interpretation}, ` : '';
 
             // Tanda Vital Respiration Rate
