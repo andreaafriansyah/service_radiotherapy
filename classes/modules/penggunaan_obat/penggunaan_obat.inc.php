@@ -2541,7 +2541,7 @@ class penggunaan_obat extends Modules
 
 				$sisa = $limit_reuse - $jml_reuse;
 
-				if($sisa <= 1){
+				if($sisa < 1){
 					$status = '4';
 				}else{
 					$status = '3';

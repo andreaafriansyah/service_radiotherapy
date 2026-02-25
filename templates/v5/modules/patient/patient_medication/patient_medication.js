@@ -598,7 +598,7 @@ var Medication = {
 
 						console.log(row[7])
 
-						if(row[7] == 0){
+						if(row[7] != 0){
 							tpl2 = $.parseHTML(tplDel.innerHTML.trim());
 							tpl2 = $(tpl2).attr({'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab});
 							tpl = tpl2[0].outerHTML;

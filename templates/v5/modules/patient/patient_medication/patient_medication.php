@@ -794,7 +794,7 @@ ORDER BY a.tgl_resep DESC;
                     JOIN regpatient b ON a.regpid = b.regpid
                     JOIN mst_otoritas_d c ON a.kode_gk = c.kode_otoritas_d
                     WHERE b.regpid = ?
-                    ORDER BY a.tgl_order DESC";
+                    ORDER BY a.tgl_order DESC"; 
 
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
             $base->dbsetMode(ADODB_FETCH_ASSOC);
@@ -993,7 +993,7 @@ ORDER BY
             $jml_request = $base->dbGetOne("SELECT COUNT(c.rreid) as jml_request 
                                     FROM transaksi a
                                     INNER JOIN transaksi_d b ON a.kode_trans = b.kode_trans
-                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_a
+                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_d
                                     WHERE a.kode_trans = $idorder");
 
             if($jml_request > 0){
@@ -1068,15 +1068,15 @@ ORDER BY
             $pid = $this->get_var('pid');
             $regpid = $this->get_var('regpid');
             $regnum = $this->get_var('regnum');
-            $idorder = $this->get_var('idorder');
+            $kode_reuse = $this->get_var('idorder');
             $notes = $this->get_var('val');
             $userid = $_SESSION['userdata']->pid;
 
             $jml_request = $base->dbGetOne("SELECT COUNT(c.rreid) as jml_request 
                                     FROM transaksi a
                                     INNER JOIN transaksi_d b ON a.kode_trans = b.kode_trans
-                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_a
-                                    WHERE a.kode_trans = $idorder");
+                                    LEFT JOIN request_reuse c ON b.kode_trans_d = c.kode_trans_d
+                                    WHERE b.kode_reuse = '$kode_reuse' AND a.noreg = $regpid");
 
             if($jml_request > 0){
 
@@ -1092,15 +1092,20 @@ ORDER BY
                 $data['status'] = 'billConfirm';
             else
             {
-
                 $sqc = "SELECT bpid
                         FROM bill_patient_row
-                        WHERE regpid = ? AND bphid IN (16, 40) AND bpid NOTNULL
-                            AND bill_id IN (SELECT x.kode_trans_d FROM transaksi_d x WHERE x.kode_trans = ?)";
-                $bpid = $base->db->GetOne($sqc, array($regpid, $idorder));
+                        WHERE regpid = $regpid AND bphid IN (16, 40) AND bpid NOTNULL
+                            AND bill_id IN (SELECT xd.kode_trans_d FROM transaksi x
+                                           JOIN transaksi_d xd ON x.kode_trans = xd.kode_trans
+                                           WHERE xd.kode_reuse = '$kode_reuse' AND noreg = $regpid)";
+ 
+                $bpid = $base->dbGetOne($sqc);
 
                 if ($bpid == '')
-                {
+		{
+		    $idorder = $base->dbGetOne("SELECT xd.kode_trans FROM transaksi x
+                                           JOIN transaksi_d xd ON x.kode_trans = xd.kode_trans
+                                           WHERE xd.kode_reuse = '$kode_reuse' AND noreg = $regpid");
                     require_once($base->kcfg['basedir'] . 'templates/v5/modules/inventory/inventory_transaction/inventory_transaction.php');
                     $app = new inventory_transaction($base);
                     $ok = $app->delete_resep($base, $regpid, $idorder, $userid, 'boolean', 'd', 't');

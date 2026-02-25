@@ -1,8 +1,8 @@
 <!-- start daftar_cssd.html -->
 <script language="javascript">
-	function ajukanBarang (kode_trans_d, kode_reuse, kode_brg, status){
+	function ajukanBarang (ele, kode_trans_d, kode_reuse, kode_brg, status){
 
-		var keterangan = $("#keterangan_"+kode_reuse).val()
+	  	var keterangan = $(ele).closest("tr").find("textarea").val().trim();
 
 		$.ajax({
 			url: '?mod=cssd_noheader&cmd=ajukan_cssd',
@@ -164,13 +164,13 @@
 				<td align="center">{VNO_RESEP}</td>
 				<td align="center">{VJUMLAH_REUSE}</td>
 				<td align="center">{VLIMIT}</td>
-				<td align="center"> <textarea type="textarea" name="keterangan" id="keterangan_{VKODE_REUSE}"> </textarea></td>
+				<td align="center"> <textarea type="textarea" name="keterangan" id="keterangan_{VKODE_TD}"></textarea></td>
 				<td align="center">
 					<div style="display: {DISP_0};">
 						<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Ajukan}}"
-							onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0);"/>
+							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0);"/>
 						<input type="button" class="btn btn-danger" name="danger" id="danger" value="{{Reject}}"
-							onclick="ajukanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2);"/>	
+							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2);"/>	
 					</div>
 					<div style="display: {DISP_1};">
 						<input type="button" class="btn btn-update" name="danger" id="danger" value="{{Batalkan}}"

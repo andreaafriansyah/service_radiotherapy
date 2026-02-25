@@ -350,7 +350,8 @@
         }
 
         function sub_ajukan_cssd ($base)/*{{{*/
-        {
+	{
+	    if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $kode_trans_d = $this->get_var('kode_trans_d', '', 'txt');
             $kode_brg = $this->get_var('kode_brg', '', 'txt');
             $kode_reuse = $this->get_var('kode_reuse', '', 'txt');
@@ -416,7 +417,7 @@
             $kode_reuse = $this->get_var('kode_reuse');
             $rreid = $this->get_var('rreid');
 
-            $cek_req = $base->dbQuery("SELECT status FROM request_reuse WHERE rreid = $rreid");
+            $cek_req = $base->dbGetOne("SELECT status FROM request_reuse WHERE rreid = $rreid");
 
             if($cek_req != '0'){
                 $dtJSON[] = array(
@@ -770,9 +771,7 @@
             $ok = true;
             $ok=$base->dbquery($sqlu);
 
-            if($ok){
-                $ok = $base->dbQuery("UPDATE request_reuse SET status = '3' WHERE rreid = $rreid");
-            }
+	    $ok = $base->dbQuery("UPDATE request_reuse SET status = '3' WHERE rreid = $rreid"); 
 
             if($base->db->debug)
             {

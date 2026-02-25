@@ -15505,7 +15505,8 @@ ORDER BY
 		$ifirm_id = $this->get_var('ifirm_id');
 
     	//XLS ATAU HTML ?
-    	if ($this->get_var('xls') == 'yes') {	
+    		if ($this->get_var('xls') == 'yes') {	
+			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=laporan_penggunaan_reuse.'.xls);
       		
 			$tpl = $base->_get_tpl('report_penggunaan_reuse_print.html');
@@ -15672,8 +15673,9 @@ ORDER BY
 		$tampil = $this->get_var('tampil', '');
 		$status_reuse = $this->get_var('status', 1, 'txt');
 
-    	//XLS ATAU HTML ?
-    	if ($this->get_var('xls') == 'yes') {	
+    		//XLS ATAU HTML ?
+	    	if ($this->get_var('xls') == 'yes') {	
+			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=laporan_stok_reuse.'.xls);
       		
 			$tpl = $base->_get_tpl('report_stok_reuse_print.html');
