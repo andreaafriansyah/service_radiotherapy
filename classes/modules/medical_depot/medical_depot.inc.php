@@ -6558,15 +6558,17 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
      }
     //E: use_db_mirror
 	  
-    if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
+    //if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
     $mode = $this->get_var('mode');
     $cari = $this->get_var('search');
     $tgl1 = $this->get_var('tgl1',date('01-m-Y'));
     $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
-    $tgl1ori = $this->get_var('tgl1');
-    $tgl2ori = $this->get_var('tgl2');
+    $tgl1 = date('Y-m-d 00:00:00', strtotime($tgl1));
+    $tgl2 = date('Y-m-d 23:59:59', strtotime($tgl2));
+    $tgl1ori = $this->get_var('tgl1',date('01-m-Y'));
+    $tgl2ori = $this->get_var('tgl2',date('d-m-Y'));
 	$kodebrg = trim($this->get_var('kodebrg'));
     $brg = trim($this->get_var('brg'));
     $kode_gk = $this->get_var('kode_gk');
@@ -6712,8 +6714,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		  'SID'            => MYSID,
 		  'VMOD'			=> $vmod,
 		  'VFROM'			=> $from,
-          'tgl1'           => $tgl1,
-          'tgl2'           => $tgl2,
+          'tgl1'           => $tgl1ori,
+          'tgl2'           => $tgl2ori,
           'TITLE'          => $base->getLang("Info stok detail"),
           'KOMODITI'    => $base->getlang('Commodity'),
           'H1'    => $show_h1,
@@ -6752,206 +6754,401 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 	    }
 	}   
 
-		$sql = "SELECT cc.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kel_brg, cc.kode_golbrg, cc.golongan, komoditi, material,
-		                SUM(awal) AS awal, SUM(masuk) AS masuk, SUM(keluar) AS keluar, SUM(volume_akhir) AS volume_akhir
-		                ,SUM(amount_awal) AS amount_awal, SUM(masuk_amount) AS masuk_amount, SUM(keluar_amount) AS keluar_amount
-		                ,SUM(amount) AS amount, SUM(wacc) as wacc
-										, cc.nama_rak
-              	FROM
-              	(
-						(
-							SELECT
-								aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kel_brg, cc.kode_golbrg, xx.golongan,ff.keterangan AS komoditi,kk.bentuk AS material,  --  
-								SUM(CASE WHEN (DATE(aa.trans_date) < DATE('$tgl1')) THEN (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS awal,
-								SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND aa.vol > 0) THEN 
-									(aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS masuk,
+		$sql = "SELECT cc.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kel_brg, cc.kode_golbrg, cc.golongan, komoditi, material, SUM(awal) AS awal,
+			SUM(masuk) AS masuk, SUM(keluar) AS keluar, SUM(volume_akhir) AS volume_akhir, SUM(amount_awal) AS amount_awal,	SUM(masuk_amount) AS masuk_amount,
+			SUM(keluar_amount) AS keluar_amount, SUM(amount) AS amount, SUM(wacc) as wacc, cc.nama_rak
+			FROM(
+				SELECT aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kel_brg, cc.kode_golbrg, xx.golongan, ff.keterangan AS komoditi, kk.bentuk AS material, rak.nama_rak,
 
-								SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND aa.vol < 0) THEN 
-								      (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS keluar,
+		SUM(
+			CASE
+				WHEN (DATE(aa.trans_date) < DATE('$tgl1'))
+				THEN (aa.vol * bb.isikecil::NUMERIC)
+				ELSE 0
+			END
+		) AS awal,
 
-								SUM(CASE WHEN (aa.gttid = 20 AND aa.gttid = 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND aa.vol < 0) THEN 
-								      (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS adj,
+		SUM(
+			CASE
+				WHEN (
+					aa.gttid <> 20
+					AND aa.gttid <> 53
+					AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+					AND aa.vol > 0
+				)
+				THEN (aa.vol * bb.isikecil::NUMERIC)
+				ELSE 0
+			END
+		) AS masuk,
 
-								SUM(aa.vol*bb.isikecil::NUMERIC) as volume_akhir,
+		SUM(
+			CASE
+				WHEN (
+					aa.gttid <> 20
+					AND aa.gttid <> 53
+					AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+					AND aa.vol < 0
+				)
+				THEN (aa.vol * bb.isikecil::NUMERIC)
+				ELSE 0
+			END
+		) AS keluar,
 
-								(SUM(CASE WHEN (DATE(aa.trans_date) < DATE('$tgl1')) THEN (aa.debet-aa.credit) ELSE 0 END))  AS amount_awal,
+		SUM(
+			CASE
+				WHEN (
+					aa.gttid = 20
+					AND aa.gttid = 53
+					AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+					AND aa.vol < 0
+				)
+				THEN (aa.vol * bb.isikecil::NUMERIC)
+				ELSE 0
+			END
+		) AS adj,
 
-								(SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND (aa.vol >= 0 OR (aa.vol < 0 AND (aa.debet-aa.credit) > 0)) ) THEN (aa.debet-aa.credit) ELSE 0 END)) AS masuk_amount,
+		SUM(aa.vol * bb.isikecil::NUMERIC) AS volume_akhir,
 
-								(SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND aa.vol < 0 AND (aa.credit-aa.debet)>=0 ) THEN (aa.credit-aa.debet) ELSE 0 END)) AS keluar_amount,
+		SUM(
+			CASE
+				WHEN (DATE(aa.trans_date) < DATE('$tgl1'))
+				THEN (aa.debet - aa.credit)
+				ELSE 0
+			END
+		) AS amount_awal,
 
-								(SUM(CASE WHEN (aa.gttid = 20 AND aa.gttid = 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND aa.vol < 0 AND (aa.credit-aa.debet)>=0 ) THEN (aa.credit-aa.debet) ELSE 0 END)) AS adj_amount,
+		SUM(
+			CASE
+				WHEN (
+					aa.gttid <> 20
+					AND aa.gttid <> 53
+					AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+					AND (
+						aa.vol >= 0
+						OR (aa.vol < 0 AND (aa.debet - aa.credit) > 0)
+					)
+				)
+				THEN (aa.debet - aa.credit)
+				ELSE 0
+			END
+		) AS masuk_amount,
 
-								SUM(aa.debet-aa.credit) AS amount
-								,SUM(aa.debet- aa.credit) / (CASE WHEN ROUND(SUM(aa.vol*bb.isikecil::NUMERIC),4)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil::NUMERIC) END) AS wacc
-								, (SELECT aab.nama_rak FROM mst_setup_minimal aaa, mst_rak_penyimpanan aab WHERE aaa.mrpid=aab.mrpid AND aaa.kode_gk=$kode_gk AND aaa.kode_brg=aa.kode_brg) AS nama_rak
-							FROM gl_transdetail aa
-							--JOIN gl_trans ab ON (aa.gltid=ab.gltid /*AND ab.is_posted='t'*/)
-							INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
-							INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg AND cc.is_so='t' AND cc.is_aktif = 't' $addwhere)
-							INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid)
-							LEFT JOIN mst_golongan xx ON (xx.kode_golongan=cc.kode_golbrg)
-							LEFT JOIN mst_lokasi ff ON(cc.kode_lokasi=ff.kode_lokasi)
-							LEFT JOIN mst_bentuk kk ON(cc.kode_benbrg=kk.kode_bentuk)
-		                
-		                    WHERE 1=1 
-		                        
-			                    AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.kode_satuan IS NOT NULL 
-			                    AND aa.reff_date IS NOT NULL AND aa.vol IS NOT NULL
-			                    ----AND   ( SUBSTRING(aa.log_data,1,7)<>'HD_ADM:'  OR aa.log_data ISNULL or SUBSTRING(aa.log_data,1,3)<>'HD:') 
-			                    $addsqlnya
-			                    AND DATE(aa.trans_date) <= date('$tgl2')
-		                    GROUP BY aa.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, xx.golongan, komoditi, material
-                        	, nama_rak
-		                      
-		                )
-		            
-		        ) cc
-				GROUP BY cc.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, cc.golongan, komoditi, material
-					, cc.nama_rak
-				ORDER BY cc.nama_brg
-		";
+		SUM(
+			CASE
+				WHEN (
+					aa.gttid <> 20
+					AND aa.gttid <> 53
+					AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+					AND aa.vol < 0
+					AND (aa.credit - aa.debet) >= 0
+				)
+				THEN (aa.credit - aa.debet)
+				ELSE 0
+			END
+		) AS keluar_amount,
+
+		SUM(aa.debet - aa.credit) AS amount,
+
+		SUM(aa.debet - aa.credit) /
+		CASE
+			WHEN ROUND(SUM(aa.vol * bb.isikecil::NUMERIC),4) = 0 THEN 1
+			ELSE SUM(aa.vol * bb.isikecil::NUMERIC)
+		END AS wacc
+
+	FROM gl_transdetail aa
+
+	INNER JOIN barang_satuan bb
+		ON aa.kode_brg = bb.kode_brg
+		AND aa.kode_satuan = bb.kode_satuan
+
+	INNER JOIN mst_barang cc
+		ON aa.kode_brg = cc.kode_brg
+		AND cc.is_so = 't'
+		AND cc.is_aktif = 't'
+		$addwhere
+
+	INNER JOIN mst_kel_brg ee
+		ON ee.kel_brg = cc.kel_brg
+		AND ee.coa_inv = aa.coaid
+
+	LEFT JOIN mst_golongan xx
+		ON xx.kode_golongan = cc.kode_golbrg
+
+	LEFT JOIN mst_lokasi ff
+		ON cc.kode_lokasi = ff.kode_lokasi
+
+	LEFT JOIN mst_bentuk kk
+		ON cc.kode_benbrg = kk.kode_bentuk
+
+	/* ==== LEFT JOIN pengganti subquery nama_rak ==== */
+	LEFT JOIN mst_setup_minimal sm
+		ON sm.kode_brg = aa.kode_brg
+		AND sm.kode_gk = $kode_gk
+
+	LEFT JOIN mst_rak_penyimpanan rak
+		ON rak.mrpid = sm.mrpid
+
+	WHERE
+		aa.kode_brg IS NOT NULL
+		AND aa.kode_gk IS NOT NULL
+		AND aa.kode_satuan IS NOT NULL
+		AND aa.reff_date IS NOT NULL
+		AND aa.vol IS NOT NULL
+		$addsqlnya
+		AND DATE(aa.trans_date) <= DATE('$tgl2')
+
+	GROUP BY
+		aa.kode_brg,
+		cc.nama_brg,
+		cc.kel_brg,
+		cc.kode_satuan,
+		cc.kode_golbrg,
+		xx.golongan,
+		komoditi,
+		material,
+		rak.nama_rak
+) cc
+
+GROUP BY
+	cc.kode_brg,
+	cc.nama_brg,
+	cc.kel_brg,
+	cc.kode_satuan,
+	cc.kode_golbrg,
+	cc.golongan,
+	komoditi,
+	material,
+	cc.nama_rak
+
+ORDER BY
+	cc.nama_brg";
 
     if($kode_gk!=''){
-    	$sql = "SELECT cc.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kel_brg, cc.kode_golbrg, cc.golongan, komoditi, material,
-                  SUM(awal) AS awal, SUM(masuk) AS masuk, SUM(keluar) AS keluar, SUM(adj) AS adj, SUM(volume_akhir) AS volume_akhir
-                  ,SUM( coalesce(amount_awal,0)) AS amount_awal, SUM(masuk_amount) AS masuk_amount, SUM(keluar_amount) AS keluar_amount, SUM(adj_amount) AS adj_amount
-			--, SUM(adj_amount_wac) AS adj_amount_wac
-                  ,SUM(amount) AS amount, SUM(wacc) as wacc, SUM(awal_qty_keseluruhan) as awal_qty_keseluruhan, SUM(awal_amount_keseluruhan) as awal_amount_keseluruhan
-		 ,SUM(qty_keseluruhan) as qty_keseluruhan, SUM(amount_keseluruhan) as amount_keseluruhan, sum(akhir_amount) as akhir_amount
-		 , cc.nama_rak
-                FROM
-                (
-					(
-						SELECT
-                      		aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kel_brg, cc.kode_golbrg, xx.golongan,ff.keterangan AS komoditi,kk.bentuk AS material,
-                            SUM(CASE WHEN (DATE(aa.trans_date) < DATE('$tgl1') AND aa.kode_gk=$kode_gk) THEN 
-                              (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS awal,
+    	$sql = "SELECT
+    cc.kode_brg,
+    cc.nama_brg,
+    cc.kode_satuan,
+    cc.kel_brg,
+    cc.kode_golbrg,
+    cc.golongan,
+    cc.komoditi,
+    cc.material,
+    SUM(cc.awal) AS awal,
+    SUM(cc.masuk) AS masuk,
+    SUM(cc.keluar) AS keluar,
+    SUM(cc.adj) AS adj,
+    SUM(cc.volume_akhir) AS volume_akhir,
+    SUM(COALESCE(cc.amount_awal,0)) AS amount_awal,
+    SUM(cc.masuk_amount) AS masuk_amount,
+    SUM(cc.keluar_amount) AS keluar_amount,
+    SUM(cc.adj_amount) AS adj_amount,
+    SUM(cc.amount) AS amount,
+    SUM(cc.wacc) AS wacc,
+    SUM(cc.awal_qty_keseluruhan) AS awal_qty_keseluruhan,
+    SUM(cc.awal_amount_keseluruhan) AS awal_amount_keseluruhan,
+    SUM(cc.qty_keseluruhan) AS qty_keseluruhan,
+    SUM(cc.amount_keseluruhan) AS amount_keseluruhan,
+    SUM(cc.akhir_amount) AS akhir_amount,
+    cc.nama_rak
+FROM
+(
+    SELECT
+        aa.kode_brg,
+        cc.nama_brg,
+        cc.kode_satuan,
+        cc.kel_brg,
+        cc.kode_golbrg,
+        gol.golongan,
+        lok.keterangan AS komoditi,
+        ben.bentuk AS material,
+        rak.nama_rak,
 
-                            --start
-                            SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND 
-                            DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND aa.vol > 0  AND aa.kode_gk=$kode_gk) THEN 
-                            (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS masuk,
-                            
-                            SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND aa.vol < 0  AND aa.kode_gk=$kode_gk) THEN 
-                                (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS keluar,
+        SUM(
+            CASE
+                WHEN aa.trans_date < '$tgl1'
+                THEN aa.vol * bs.isikecil::NUMERIC
+                ELSE 0
+            END
+        ) AS awal,
 
-                            SUM(CASE WHEN ((aa.gttid = 20 OR aa.gttid = 53) AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')  AND aa.kode_gk=$kode_gk) THEN 
-                                (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) AS adj,
-                            --end
-                                  
-                            SUM(CASE WHEN aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil::NUMERIC ELSE 0 END) as volume_akhir,
-                            
-                            (
-								SELECT 
-								    (SUM(CASE WHEN  xx.kode_gk=$kode_gk THEN xx.vol*yy.isikecil::NUMERIC ELSE 0 END)
-								    *
-								    ----SUM(CASE WHEN xx.debet>0 THEN xx.debet ELSE (-1 * xx.credit) END) / CASE WHEN SUM(xx.vol*yy.isikecil)=0 THEN 1 ELSE SUM(xx.vol*yy.isikecil) END) AS amount
-								    SUM(xx.debet - xx.credit) / CASE WHEN SUM(xx.vol*yy.isikecil::NUMERIC)=0 THEN 1 ELSE SUM(xx.vol*yy.isikecil::NUMERIC) END) AS amount
+        --start
+        SUM(
+            CASE
+                WHEN aa.gttid NOT IN (20,53)
+                     AND aa.trans_date BETWEEN '$tgl1' AND '$tgl2'
+                     AND aa.vol > 0
+                THEN aa.vol * bs.isikecil::NUMERIC
+                ELSE 0
+            END
+        ) AS masuk,
 
-								FROM gl_transdetail xx
-								INNER JOIN barang_satuan yy ON (xx.kode_brg=yy.kode_brg AND xx.kode_satuan=yy.kode_satuan)
-								INNER JOIN mst_barang zz ON (xx.kode_brg=zz.kode_brg )
-								INNER JOIN mst_kel_brg aaa ON (zz.kel_brg=aaa.kel_brg AND aaa.coa_inv=xx.coaid AND COALESCE(aaa.is_fixed_asset,'f')='f' )
-								WHERE 1=1
-									AND xx.kode_brg = aa.kode_brg
-									--AND DATE(xx.trans_date) <= (SELECT date('$tgl2') - interval '1 month')
-									AND DATE(xx.trans_date) < '$tgl1'
-									AND xx.kode_brg IS NOT NULL AND xx.kode_gk IS NOT NULL AND xx.vol IS NOT NULL 
-									AND xx.kode_satuan IS NOT NULL AND xx.reff_date IS NOT NULL
-									AND xx.kode_gk=$kode_gk
-									----AND   ( SUBSTRING(xx.log_data,1,7)<>'HD_ADM:'  OR xx.log_data ISNULL or SUBSTRING(xx.log_data,1,3)<>'HD:')
-								GROUP BY xx.kode_brg, zz.nama_brg, zz.kel_brg, zz.kode_satuan 
-								ORDER BY zz.nama_brg 
-                            ) AS amount_awal,
+        SUM(
+            CASE
+                WHEN aa.gttid NOT IN (20,53)
+                     AND aa.trans_date BETWEEN '$tgl1' AND '$tgl2'
+                     AND aa.vol < 0
+                THEN aa.vol * bs.isikecil::NUMERIC
+                ELSE 0
+            END
+        ) AS keluar,
 
-			    --(SUM(CASE WHEN  aa.kode_gk=$kode_gk AND DATE(aa.trans_date) < DATE('$tgl1')   THEN aa.vol*bb.isikecil ELSE 0 END)
-                            --*
-                            --SUM(CASE WHEN DATE(aa.trans_date) < DATE('$tgl1') AND aa.debet>0 THEN (aa.debet) ELSE (-1 * aa.credit) END) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END) AS amount_awal,
-                            
-                            --(SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') 
-                              --  AND DATE('$tgl2') AND aa.vol > 0  AND aa.kode_gk=$kode_gk) THEN (aa.vol*bb.isikecil) ELSE 0 END)
-                              -- *
-                             -- SUM(CASE WHEN aa.debet>0 THEN aa.debet ELSE (-1 * aa.credit) END) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 
-                               --     THEN 1 ELSE SUM(aa.vol*bb.isikecil) END) AS masuk_amount,
+        SUM(
+            CASE
+                WHEN aa.gttid IN (20,53)
+                     AND aa.trans_date BETWEEN '$tgl1' AND '$tgl2'
+                THEN aa.vol * bs.isikecil::NUMERIC
+                ELSE 0
+            END
+        ) AS adj,
+        --end
 
-                            --2ndstart
-			     SUM(CASE WHEN ((aa.kode_gk=$kode_gk) AND aa.gttid <> 20 AND aa.gttid <> 53 
-				AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND ROUND(aa.vol,4) > 0 ) 
-                                THEN (aa.debet- aa.credit) ELSE 0 END) AS masuk_amount,
-                             
-                            --(SUM(CASE WHEN (aa.gttid <> 20 AND aa.gttid <> 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') 
-                              --  AND DATE('$tgl2') AND aa.vol < 0  AND aa.kode_gk=$kode_gk) THEN (aa.vol*bb.isikecil) ELSE 0 END)
-                               --*
-                              --SUM(CASE WHEN aa.debet>0 THEN aa.debet ELSE (-1 * aa.credit) END) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 
-                                --  THEN 1 ELSE SUM(aa.vol*bb.isikecil) END) AS keluar_amount,
+        SUM(aa.vol * bs.isikecil::NUMERIC) AS volume_akhir,
 
-			     SUM(CASE WHEN ((aa.kode_gk=$kode_gk) AND aa.gttid <> 20 AND aa.gttid <> 53 
-				AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND ROUND(aa.vol,4) < 0 ) 
-                                THEN (aa.debet- aa.credit) ELSE 0 END) AS keluar_amount,
+        COALESCE(awal_join.amount_awal,0) AS amount_awal,
 
-                            -- (SUM(CASE WHEN (aa.gttid = 20 AND aa.gttid = 53 AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') 
-                              --  AND DATE('$tgl2') AND aa.vol < 0  AND aa.kode_gk=$kode_gk) THEN (aa.vol*bb.isikecil) ELSE 0 END)
-                              -- *
-                              --SUM(CASE WHEN aa.debet>0 THEN aa.debet ELSE (-1 * aa.credit) END) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 
-                                --  THEN 1 ELSE SUM(aa.vol*bb.isikecil) END) AS adj_amount,
+        --2ndstart
+        SUM(
+            CASE
+                WHEN aa.gttid NOT IN (20,53)
+                     AND aa.trans_date BETWEEN '$tgl1' AND '$tgl2'
+                     AND ROUND(aa.vol,4) > 0
+                THEN (aa.debet - aa.credit)
+                ELSE 0
+            END
+        ) AS masuk_amount,
 
-			    SUM(CASE WHEN ((aa.kode_gk=$kode_gk) AND (aa.gttid = 20 OR aa.gttid = 53) 
-                             	AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')) 
-                 		THEN (aa.debet- aa.credit) ELSE 0 END) AS adj_amount,
-                            --2ndend
+        SUM(
+            CASE
+                WHEN aa.gttid NOT IN (20,53)
+                     AND aa.trans_date BETWEEN '$tgl1' AND '$tgl2'
+                     AND ROUND(aa.vol,4) < 0
+                THEN (aa.debet - aa.credit)
+                ELSE 0
+            END
+        ) AS keluar_amount,
 
-                           /* SUM(CASE WHEN ((aa.kode_gk=$kode_gk) AND (aa.gttid = 20 OR aa.gttid = 53) AND (aa.log_data='ADJUSTMENT WAC') 
-                                AND DATE(aa.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2'))
-                                THEN (aa.debet- aa.credit) ELSE 0 END) AS adj_amount_wac, 
-                            */
-                            (SUM(CASE WHEN  aa.kode_gk=$kode_gk THEN aa.vol*bb.isikecil ELSE 0 END)
-                               *
-                              ------SUM(CASE WHEN aa.debet>0 THEN aa.debet ELSE (-1 * aa.credit) END) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 
-                              SUM(aa.debet-aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil::NUMERIC)=0 
-                                THEN 1 ELSE SUM(aa.vol*bb.isikecil::NUMERIC) END) AS amount
+        SUM(
+            CASE
+                WHEN aa.gttid IN (20,53)
+                     AND aa.trans_date BETWEEN '$tgl1' AND '$tgl2'
+                THEN (aa.debet - aa.credit)
+                ELSE 0
+            END
+        ) AS adj_amount,
+        --2ndend
 
-			    ,SUM(aa.debet- aa.credit) / (CASE WHEN ROUND(SUM(aa.vol*bb.isikecil::NUMERIC),4)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil::NUMERIC) END) AS wacc
+        SUM(aa.debet - aa.credit) AS amount_keseluruhan,
+        SUM(aa.vol * bs.isikecil::NUMERIC) AS qty_keseluruhan,
 
-			    ,SUM(aa.debet-aa.credit) as amount_keseluruhan
+        SUM(
+            CASE
+                WHEN aa.trans_date < '$tgl1'
+                THEN (aa.debet - aa.credit)
+                ELSE 0
+            END
+        ) AS awal_amount_keseluruhan,
 
-			    ,SUM(aa.vol*bb.isikecil::NUMERIC) as qty_keseluruhan
+        SUM(
+            CASE
+                WHEN aa.trans_date < '$tgl1'
+                THEN aa.vol * bs.isikecil::NUMERIC
+                ELSE 0
+            END
+        ) AS awal_qty_keseluruhan,
 
-			    ,SUM(CASE WHEN date(aa.trans_date) < date('$tgl1') THEN (aa.debet-aa.credit) ELSE 0 END) as awal_amount_keseluruhan
+        SUM(
+            CASE
+                WHEN aa.kode_gk = $kode_gk
+                THEN aa.debet - aa.credit
+                ELSE 0
+            END
+        ) AS akhir_amount,
 
-			    , SUM(CASE WHEN  date(aa.trans_date) < date('$tgl1') THEN (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) as awal_qty_keseluruhan
+        SUM(aa.debet - aa.credit) /
+        CASE
+            WHEN SUM(aa.vol * bs.isikecil::NUMERIC) = 0 THEN 1
+            ELSE SUM(aa.vol * bs.isikecil::NUMERIC)
+        END AS wacc,
 
-			   ,SUM(CASE WHEN  aa.kode_gk=$kode_gk  THEN aa.debet-aa.credit ELSE 0 END) as akhir_amount
-					, (SELECT aab.nama_rak FROM mst_setup_minimal aaa, mst_rak_penyimpanan aab WHERE aaa.mrpid=aab.mrpid AND aaa.kode_gk=$kode_gk AND aaa.kode_brg=aa.kode_brg) AS nama_rak
+        (
+            SUM(aa.vol * bs.isikecil::NUMERIC) *
+            (
+                SUM(aa.debet - aa.credit) /
+                CASE
+                    WHEN SUM(aa.vol * bs.isikecil::NUMERIC) = 0 THEN 1
+                    ELSE SUM(aa.vol * bs.isikecil::NUMERIC)
+                END
+            )
+        ) AS amount
 
-                        FROM gl_transdetail aa
-                        --JOIN gl_trans ab ON (aa.gltid=ab.gltid /*AND ab.is_posted='t'*/)
-                        INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
-                        INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg $addwhere)
-                        INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid)
-                        LEFT JOIN mst_golongan xx ON (xx.kode_golongan=cc.kode_golbrg)
-												LEFT JOIN mst_lokasi ff ON(cc.kode_lokasi=ff.kode_lokasi)
-												LEFT JOIN mst_bentuk kk ON(cc.kode_benbrg=kk.kode_bentuk)
-												LEFT JOIN mst_setup_minimal ll ON(aa.kode_gk=ll.kode_gk AND aa.kode_brg=ll.kode_brg)
-												LEFT JOIN mst_rak_penyimpanan mm ON(ll.mrpid=mm.mrpid AND aa.kode_gk=mm.kode_gk)
-                  
-                        WHERE 1=1 
-                          
-                          AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.kode_satuan IS NOT NULL 
-                          AND aa.reff_date IS NOT NULL AND aa.vol IS NOT NULL
-                          AND DATE(aa.trans_date) <= date('$tgl2')
-													AND aa.kode_gk=$kode_gk
-                          ----AND   ( SUBSTRING(aa.log_data,1,7)<>'HD_ADM:'  OR aa.log_data ISNULL or SUBSTRING(aa.log_data,1,3)<>'HD:') 
-                          $addsqlnya
-                        GROUP BY aa.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, xx.golongan, komoditi, material
-                        	, nama_rak
-                        
-                  	)
-                      
-	            ) cc
-	            GROUP BY cc.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, cc.golongan, komoditi, material
-								, cc.nama_rak
-	      		ORDER BY cc.nama_brg";
+    FROM gl_transdetail aa
+    INNER JOIN barang_satuan bs
+        ON aa.kode_brg = bs.kode_brg
+        AND aa.kode_satuan = bs.kode_satuan
+    INNER JOIN mst_barang cc
+        ON aa.kode_brg = cc.kode_brg $addwhere
+    INNER JOIN mst_kel_brg kb
+        ON kb.kel_brg = cc.kel_brg
+        AND kb.coa_inv = aa.coaid
+    LEFT JOIN mst_golongan gol
+        ON gol.kode_golongan = cc.kode_golbrg
+    LEFT JOIN mst_lokasi lok
+        ON cc.kode_lokasi = lok.kode_lokasi
+    LEFT JOIN mst_bentuk ben
+        ON cc.kode_benbrg = ben.kode_bentuk
+    LEFT JOIN mst_setup_minimal sm
+        ON aa.kode_gk = sm.kode_gk
+        AND aa.kode_brg = sm.kode_brg
+    LEFT JOIN mst_rak_penyimpanan rak
+        ON sm.mrpid = rak.mrpid
+        AND aa.kode_gk = rak.kode_gk
+    /* LEFT JOIN pengganti subquery amount_awal */
+    LEFT JOIN (
+        SELECT
+            xx.kode_brg,
+            SUM(xx.debet - xx.credit) AS amount_awal
+        FROM gl_transdetail xx
+        WHERE
+            xx.trans_date < '$tgl1'
+            AND xx.kode_gk = $kode_gk
+        GROUP BY xx.kode_brg
+    ) awal_join
+        ON awal_join.kode_brg = aa.kode_brg
+    WHERE
+        1=1
+        AND aa.trans_date <= '$tgl2'
+        AND aa.kode_gk = $kode_gk
+        AND aa.kode_brg IS NOT NULL
+        AND aa.kode_satuan IS NOT NULL
+        AND aa.vol IS NOT NULL
+        AND aa.reff_date IS NOT NULL
+        $addsqlnya
+    GROUP BY
+        aa.kode_brg,
+        cc.nama_brg,
+        cc.kode_satuan,
+        cc.kel_brg,
+        cc.kode_golbrg,
+        gol.golongan,
+        lok.keterangan,
+        ben.bentuk,
+        rak.nama_rak,
+        awal_join.amount_awal
+) cc
+
+GROUP BY
+    cc.kode_brg,
+    cc.nama_brg,
+    cc.kode_satuan,
+    cc.kel_brg,
+    cc.kode_golbrg,
+    cc.golongan,
+    cc.komoditi,
+    cc.material,
+    cc.nama_rak
+
+ORDER BY
+    cc.nama_brg";
     }
 //myprint_r($sql);die();
     
