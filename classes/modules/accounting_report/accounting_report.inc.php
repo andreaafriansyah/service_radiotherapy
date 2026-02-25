@@ -18611,8 +18611,8 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 		}
 		//E: use_db_mirror
 
-    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
-    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+    		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+  	  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
 		$pid = intval(preg_replace('/\D/', '', $norm));
@@ -18620,12 +18620,10 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 		$noreg = trim($this->get_var('noreg'));
 		$ifirm_id = $this->get_var('ifirm_id');
 		$act = $this->get_var('act');
-    $mode = $this->get_var('mode');
+	    	$mode = $this->get_var('mode');
 
 		if ($mode == 'is_excel')
-		{
-			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=report_pendapatan_gross.xls');
+		{	
 			$tpl = $base->_get_tpl('report_pendapatan_gross_prn.html');
 
 			$filename   = $base->kcfg['basedir']."/images/style.css";
@@ -18640,20 +18638,20 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 			$tpl->assign('XLSHIDE', '');
 			$tpl->assign('XLSHIDE_2', '');
 
-      $tpl->defineDynamicBlock('row');
+      			$tpl->defineDynamicBlock('row');
 		} elseif ($mode == 'is_print') {
 			$tpl = $base->_get_tpl('report_pendapatan_gross_prn.html');
 
-      $tpl->defineDynamicBlock('row');
+		      $tpl->defineDynamicBlock('row');
 		} else if($mode == 'is_csv'){
-      $this->no_format_money = true;
-      header('content-type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment; filename=report_pendapatan_gross.csv');
-      $tpl = $base->_get_tpl('report_pendapatan_gross_csv1.html');
-      $tpl2 = $base->_get_tpl('report_pendapatan_gross_csv2.html');
-    } else {
-      $tpl = $base->_get_tpl('report_pendapatan_gross.html'); 
-      $tpl->defineDynamicBlock('row');
+      			$this->no_format_money = true;
+			header('content-type: application/vnd.ms-excel');
+      			header('Content-Disposition: attachment; filename=report_pendapatan_gross.csv');
+ 		     	$tpl = $base->_get_tpl('report_pendapatan_gross_csv1.html');
+      			$tpl2 = $base->_get_tpl('report_pendapatan_gross_csv2.html');
+	    	} else {
+      			$tpl = $base->_get_tpl('report_pendapatan_gross.html'); 
+      			$tpl->defineDynamicBlock('row');
 		}
 
     $this->info_rs($base, $tpl);
@@ -18700,7 +18698,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
     $sql = "SELECT a.input_date, r.reg_date, r.no_reg, p.name_real AS nama_pasien, d.name_short AS unit,
             dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
             a.unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
-            a.cost_dr_orig, COALESCE(mb.inacbg, $inacbgs_rajal) as inacbg, (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
+            a.cost_dr_orig, (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) as inacbg, (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
             (case when a.bphid in (16,30,29,40) then td.kode_brg
             when a.bphid in (3, 42) then ptl.tdkcode
             else '-' end ) as itemcode,
@@ -18746,32 +18744,49 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 
 
     if ($mode) {
-			$rs = $base->dbQuery($sql);
-      $no = 1;
-		} else {
-			$rss = $base->db->Execute($sql);
-			$count_row = $rss->RecordCount();
+	if($mode == 'is_excel'){    
+		$sql_count = "SELECT COUNT(*) as total FROM (".$sql.") as x";
+        	$total = $base->dbGetOne($sql_count);
 
-			$p = new TeraNavbar($base);
-			$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
-			$l = "";
-			$links = $p->getlinks("all","on");
+	        if ($total > 50000) {
+                		echo "<script>
+		                        alert('Data terlalu besar. Maksimal 50.000 baris. Silakan perkecil filter.');
+                        		window.close();
+                      		</script>";
+                	exit;
+		}else{
+			header('content-type: application/vnd.ms-excel');
+                        header('Content-Disposition: attachment; filename=report_pendapatan_gross.xls');
+		}
+	}
 
-			if($count_row > $base->kcfg['maxnum'])
-			{
-				for ($y = 0; $y < count($links); $y++)
-				{
-					$l .= $links[$y] ."&nbsp;&nbsp;";
-				}
-				$tpl->assign('PREVNEXT',$l);
-			}else{
-				$tpl->assign('PREVNEXT','');
-			}
+	$rs = $base->dbQuery($sql);
+        $no = 1;
+    } else {
+	$rss = $base->db->Execute($sql);
+	$count_row = $rss->RecordCount();
+		
+	$p = new TeraNavbar($base);
+	$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+	$l = "";
+	$links = $p->getlinks("all","on");
 
-      $no = ($this->get_var('row', 0) * 20) + 1;
+	if($count_row > $base->kcfg['maxnum'])
+	{
+		for ($y = 0; $y < count($links); $y++)
+		{
+			$l .= $links[$y] ."&nbsp;&nbsp;";
 		}
 
-		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+		$tpl->assign('PREVNEXT',$l);
+	}else{
+		$tpl->assign('PREVNEXT','');
+	}
+
+      	$no = ($this->get_var('row', 0) * 20) + 1;
+     }
+
+     $base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
     if($mode == 'is_csv'){
       echo $tpl->parsedPage();
@@ -18816,9 +18831,9 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
                     ELSE
                       SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
                   END
-                ) / x.inacbg * 100
+                ) / NULLIF(x.inacbg,0) * 100
                 ELSE
-                  (SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))) / SUM(x.amount + x.potongan + x.discount) * 100
+                  (SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))) / NULLIF(SUM(x.amount + x.potongan + x.discount),0) * 100
             END AS gm_pct_total
             FROM ( $sql ) x
             GROUP BY  x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg";
@@ -18895,7 +18910,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             'UNITCOST' => $this->_fmt($rs->fields['unit_cost'], $mode),
             'GM_RP' => $this->_fmt($rs->fields['gm_rp'], $mode),
             'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan, $mode),
-            'VINACBGS' => $this->_fmt($rs->fields['inacbg'], $mode),
+            'VINACBGS' => $is_first_regpid_row ? $this->_fmt($rs->fields['inacbg'], $mode) : '',
             'GM_PCT' => $this->_fmt($gm_pct, $mode),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->_fmt($tot['total_unit_cost'], $mode) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->_fmt($tot['total_billing'], $mode) : '',
@@ -18935,7 +18950,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             'UNITCOST' => $this->format_money($base, $rs->fields['unit_cost'], false, 2),
             'GM_RP' => $this->format_money($base, $rs->fields['gm_rp'], false, 2),
             'PRICE' => ($real_amount <> 0) ? $this->format_money($base, $real_amount, false, 2) : $this->format_money($base, $real_amount + $potongan, false, 2),
-            'VINACBGS' => $this->format_money($base, $inacbg, false, 2),
+	    'VINACBGS' => $is_first_regpid_row ? $this->format_money($base, $inacbg, false, 2) : '',
             'GM_PCT' => $this->format_money($base, $gm_pct, false, 2),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->format_money($base, $tot['total_unit_cost'], false,2) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->format_money($base, $tot['total_billing'], false,2) : '',
