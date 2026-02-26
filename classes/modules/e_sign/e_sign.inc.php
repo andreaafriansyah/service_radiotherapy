@@ -2280,7 +2280,7 @@
 
 		function sub_apiCheckStatusDocument ($base, $source ='', $reff_id = '', $from ='' ) /*{{{*/
 		{
-		//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$source = ($source) ? $source : $this->get_var('source', '', 'txt');
 			$reff_id = ($reff_id) ? $reff_id : $this->get_var('reff_id', '', 'int');
 			$base->db->beginTrans();
@@ -2392,7 +2392,9 @@
                             $penunjang_filename = "hasil_penunjang/RAD_" . $noreg . "_" . $reff_id . ".pdf";
                         } elseif ($source == 'laboratorium') {
                             $penunjang_filename = "hasil_penunjang/lab/".$reff_id.".pdf";
-                        }
+			}elseif ($source == 'form_builder') {
+			    $penunjang_filename = "hasil_penunjang/resume/" . $noreg . "_" . $reff_id . ".pdf";
+			}
 
                         if ($penunjang_filename) {
                             $dir = $base->kcfg['basedir'];
