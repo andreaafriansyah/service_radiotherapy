@@ -2310,6 +2310,98 @@ class apotek_online extends webservice
                 }
 
                 $this->tpl = $tpl;
+  }
+
+  function sub_riwayat_pelayanan_obat($base)
+        {
+                //$base->db->debug = true;
+                $tpl = $base->_get_tpl("bpjs/apotek_online_riwayat_pelayanan_obat.html");
+                $tpl->defineDynamicBlock('row');
+                $tgl_awal = $this->get_var('tgl1',date('Y-m-d'),'txt');
+                $tgl_akhir = $this->get_var('tgl2',date('Y-m-d'),'txt');
+                $no_kartu = $this->get_var('no_kartu', '', 'txt');
+                $doSearch = $this->get_var('doSearch','','txt');
+                $dp = new dateparse;
+
+                if($doSearch != ''){
+                        $uid            = $this->uid;
+                        $uri            = $this->url;
+                        $pas            = $this->secret; 
+
+                        $completeurl    = "$uri"."riwayatobat/{$tgl_awal}/{$tgl_akhir}/{$no_kartu}";
+                        $api            = 'monitoring_data_klaim';
+                        $timestmp       = time();
+                        $petugas_id     = $_SESSION['userdata']->pid;
+                        $batas_waktu_custom = ''; // dalam detik
+                        //$this->myprint_r($completeurl);
+
+                        //echo 'cek ' . $completeurl;
+
+                        $resp = $this->_send_request_apotek($base, $api, $completeurl, $this->HashBPJS($base), $uid, $timestmp, $petugas_id, $batas_waktu_custom, $laodid);
+                        $response = unserialize($resp['resp']);
+                        //echo($this->myprint_r($response));
+                        if(!(is_array($response))){
+                                $tpl->assign('row','<tr><td colspan="20" align="center">'.$resp.'</td></tr>');
+                        }
+                        elseif($response['metaData']['code'] == '200'){
+                                if(is_array($response['response']) || $response['response'] != '') {
+                                                if(is_array($response['response'])){
+                                                        $no = 1;
+                                                        $nama_peserta = $response['response']['list']['namapeserta'];
+                                                        $tgl_lahir    = $response['response']['list']['tgllhr'];
+
+							foreach($response['response']['list']['history'] as $k => $v){
+
+								$val_nosjp = $v['nosjp'];
+                                                                $nosjp = substr($val_nosjp, 0, 8);
+                                                                $completeurl    = "$uri"."referensi/ppk/3/{$nosjp}";
+                                                                //echo $completeurl;
+                                                                $resp2 = $this->_send_request_apotek($base, $api, $completeurl, $this->HashBPJS($base), $uid, $timestmp, $petugas_id, $batas_waktu_custom, $laodid);
+								//echo($this->myprint_r($resp2['resp']));
+								$response2 = $resp2['resp'];
+								$arr = unserialize($response2);
+								$nama_faskes = $arr['response']['list'][0]['nama'];
+								//echo '<br> nama ' .$nama_faskes;
+
+                                                                $tpl->assignDynamic('row',array(
+                                                                        'vno'   => $no,
+                                                                        'vnamapeserta' => $nama_peserta,
+									'vtgllhr'       => $tgl_lahir,
+									'vnama_faskes'	=> $nama_faskes,
+                                                                ));
+                                                                foreach($v as $kk => $vv){
+                                                                        $tpl->assignDynamic('row',array(
+                                                                                'v'.$kk   => $vv,
+                                                                        ));
+                                                                }
+
+                                                                $no++;
+                                                                $tpl->parseConcatDynamic('row');
+                                                        }
+                                                }else{
+                                                        $tpl->assign('row','<tr><td colspan="20" align="center">Data Respon Tidak Valid</td></tr>');
+                                                }
+                                }else{
+                                        $tpl->assign('row','<tr><td colspan="20" align="center">Data Respon Kosong</td></tr>');
+                                }
+                                //$this->myprint_r($response);
+                        }else{
+                                if($response['metaData']['code'] == '-999') $message = "[".$response['metaData']['code']."] ".$response['metaData']['message'];
+                                else $message = "[".$response['metaData']['code']."] ".$response['metaData']['message'];
+                                $tpl->assign('row','<tr><td colspan="20" align="center">'.$message.'</td></tr>');
+                        }
+                }else{
+                        $tpl->assign('row','<tr><td colspan="20" align="center">Tidak Ada Data</td></tr>');
+                }
+
+                $tpl->assign(array(
+                        'tgl1'          => $tgl_awal,
+                        'tgl2'          => $tgl_akhir,
+                        'no_kartu'      => $no_kartu,
+                        'MOD'           => $this->get_var('mod','','txt'),
+                ));
+
+                $this->tpl = $tpl;
         }
 
 }

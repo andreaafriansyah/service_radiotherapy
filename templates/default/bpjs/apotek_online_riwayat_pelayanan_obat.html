@@ -1,0 +1,168 @@
+<!-- START : bpjs/apotek_online_riwayat_pelayanan_obat.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<style>
+        .select2-container {
+                width: 100% !important;
+        }
+
+        form fieldset div span {
+                padding: 0px 0;
+                margin: 0px 0;
+        }
+
+        .select2-container--default .select2-selection--single {
+                padding-left: 5px !important;
+        }
+
+        .select2-results {
+                font-size: 80%;
+        }
+</style>
+
+<style type="text/css">
+        table.dataTable thead th,
+        table.dataTable tfoot th {
+                font-weight: normal;
+        }
+
+        #tbl-data_wrapper .dt-buttons {
+                float: right;
+        }
+
+        #tbl-data_wrapper .dataTables_filter {
+                color: #15428B;
+                float: left;
+                font: .9em Arial, Helvetica, sans-serif;
+                text-align: left;
+                text-shadow: 1px 1px 0 #ccc;
+                margin-right: 10px;
+                padding-right: 15px;
+                border-right: 1px solid #aaa;
+        }
+
+        #tbl-data_wrapper .dataTables_filter input {
+                padding: 4px;
+                width: 300px;
+        }
+
+        #tbl-data_wrapper .dt-buttons button.dt-button {
+                font-weight: bold;
+                padding: .2em 2em;
+        }
+
+        #tbl-data_wrapper .dataTables_length {
+                color: #15428B;
+                font: .9em Arial, Helvetica, sans-serif;
+                text-shadow: 1px 1px 0 #ccc;
+        }
+
+        #tbl-data_wrapper .dataTables_length select {
+                font: .8em Arial, Helvetica, sans-serif;
+        }
+</style>
+<script type="text/javascript">
+        $(document).ready(function () {
+                /* dom option :
+                l - length changing input control
+                f - filtering input
+                t - The table!
+                i - Table information summary
+                p - pagination control
+                r - processing display element
+                B - Buttons
+                R - ColReorder
+                S - Scroller
+                P - SearchPanes
+                Q - SearchBuilder
+                */
+
+                $('#tbl-data').DataTable({
+                        dom: 'Bflrtip',
+                        buttons: [
+                                'searchBuilder',
+                                {
+                                        extend: 'excel',
+                                        title: 'List Riwayat Pengobatan Pasien',
+                                        exportOptions: {
+                                                columns: ':not(.td_fungsi)'
+                                        }
+                                },
+                                {
+                                        extend: 'print',
+                                        title: 'List Riwayat Pengobatan Pasien',
+                                        exportOptions: {
+                                                columns: ':not(.td_fungsi)'
+                                        }
+                                }
+                        ]
+                });
+
+        });
+
+</script>
+<div class="general-container">
+        <form name="frm" method="post" action="?mod={MOD}&cmd=riwayat_pelayanan_obat" style="margin:auto;width:800px;" class="centered forms">
+		<header>{{Riwayat Pelayanan Obat}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+                <div>
+                    <label>Periode</label>
+                    <input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'y-mm-dd')"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input type="text" class="float" style="width: 30%" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'y-mm-dd')"></span>
+            </div>
+			</fieldset>
+			<fieldset class="hlf">
+                                <div>
+                                        <label>{{No. Kartu}}</label>
+                                        <input type="text" name="no_kartu" id="no_kartu" value="{no_kartu}">
+                                </div>
+                        </fieldset>
+			
+		</div>
+		<footer>
+			<input name="doSearch" class="btn btn-primary" type="submit" value="Tampil">
+		</footer>
+        </form>
+        <br>
+	<div style="padding:8px; border : 1px solid #CCC;">
+                <table id="tbl-data" width="100%" class="typ1 strp">
+                        <thead>
+                                <tr>
+                                        <th>No</th>
+                                        <th>Nama Peserta</th>
+                                        <th>Tanggal Lahir</th>
+                                        <th>No. SJP</th>
+					<th>Nama Apotek</th>
+                                        <th>Tanggal Pelayanan</th>
+                                        <th>No. Resep</th>
+                                        <th>Kode Obat BPJS</th>
+                                        <th>Nama Obat</th>
+                                        <th>Jumlah Obat</th>
+                                </tr>
+                        </thead>
+                        <tbody>
+                                <!-- BEGIN DYNAMIC BLOCK: row -->
+                                <tr>
+                                        <td align="center">{vno}</td>
+                                        <td>{vnamapeserta}</td>
+                                        <td>{vtgllhr}</td>
+                                        <td>{vnosjp}</td>
+					<td>{vnama_faskes}</td>
+                                        <td>{vtglpelayanan}</td>
+                                        <td>{vnoresep}</td>
+                                        <td>{vkodeobat}</td>
+                                        <td>{vnamaobat}</td>
+                                        <td>{vjmlobat}</td>
+                                </tr>
+                                <!-- END DYNAMIC BLOCK: row -->
+                        </tbody>
+                </table>
+	</div>
+</div>
+<!-- END : bpjs/apotek_online_riwayat_pelayanan_obat.html -->
