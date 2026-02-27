@@ -558,7 +558,7 @@ class apotek_online extends webservice
     }
 
     function sub_tambah_klaim($base){
-	        if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
                 $tpl = $base->_get_tpl('bpjs/apotek_online_tambah_klaim_obat.html');
                 $tpl->defineDynamicBlock('row');
 
@@ -1244,8 +1244,8 @@ class apotek_online extends webservice
                             			FROM regpatient
                             			ORDER BY current_dept_nr, regpid DESC
                        	 		) dx ON UPPER(b.no_sep) = UPPER(dx.no_sep) AND b.regpid != dx.regpid and b.current_dept_nr != dx.current_dept_nr
-                        		LEFT JOIN department d ON d.did = (CASE WHEN b.current_dept_nr = 57  THEN dx.current_dept_nr ELSE b.current_dept_nr END) 
-                                        LEFT JOIN verifikasi_bpjs d ON (b.regpid = d.regpid AND trim(b.no_sep) = trim(d.sep))
+                        		LEFT JOIN department c ON c.did = (CASE WHEN b.current_dept_nr = 57  THEN dx.current_dept_nr ELSE b.current_dept_nr END) 
+                                        LEFT JOIN verifikasi_bpjs d ON (trim(b.no_sep) = trim(d.sep))
                                         WHERE a.kode_trans = ".$kode_trans."
                                         AND b.ifirm_id IN (".$list_ifirm.") ");
 
