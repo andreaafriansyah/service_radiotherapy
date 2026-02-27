@@ -6877,7 +6877,8 @@ function sub_list_mandatory_coa($base)
       $rscc->moveFirst();
       if ($rss->fields['coatid']>=4)
       {
-        $CC    = $rscc->getMenu2("dccid[{$rss->fields['gltdid']}]",$rss->fields['dccid'],true,0,true);
+	      $CC = $rss->fields['cc'];
+        //$CC    = $rscc->getMenu2("dccid[{$rss->fields['gltdid']}]",$rss->fields['dccid'],true,0,true);
       }
       else
       {
