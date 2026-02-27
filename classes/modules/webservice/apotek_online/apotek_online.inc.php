@@ -558,7 +558,7 @@ class apotek_online extends webservice
     }
 
     function sub_tambah_klaim($base){
-	       // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	        if($this->S['userdata']->pid == 1) $base->db->debug = true;
                 $tpl = $base->_get_tpl('bpjs/apotek_online_tambah_klaim_obat.html');
                 $tpl->defineDynamicBlock('row');
 
@@ -613,25 +613,28 @@ class apotek_online extends webservice
                 
 
 		$sql = "SELECT a.no_reg, b.name_real as nama_pasien,c.no_resep, e.last_status_code
-			, a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+			, a.no_sep, COALESCE(a.nopeg,b.nopeg) as nopeg, a.reg_date, a.is_inpatient
 			, d.name_formal as dept, a.pid as no_rm
-			, a.regpid, c.kode_trans, COALESCE(ia.iaid,0) as iaid, ia.iter
+			, a.regpid, c.kode_trans
 			FROM regpatient a
 			LEFT JOIN person b ON (a.pid = b.pid)
 			JOIN transaksi c ON (a.regpid = c.noreg)
-			LEFT JOIN department d ON (a.current_dept_nr = d.did)
+			LEFT JOIN (
+			    SELECT current_dept_nr,regpid,no_sep
+			    FROM regpatient
+			    ORDER BY current_dept_nr, regpid DESC
+			) dx ON UPPER(a.no_sep) = UPPER(dx.no_sep) AND a.regpid != dx.regpid and a.current_dept_nr != dx.current_dept_nr	
+			LEFT JOIN department d ON d.did = (CASE WHEN a.current_dept_nr = 57  THEN dx.current_dept_nr ELSE a.current_dept_nr END)	
 			LEFT JOIN  log_apotek_online e ON (c.kode_trans = e.kode_trans)
-			LEFT JOIN iter_apotek ia ON (c.kode_trans = ia.kode_trans) AND ia.is_send IS FALSE
 			WHERE a.ifirm_id IN (".$list_ifirm.")				
         			AND a.ifirm_id IS NOT NULL
         			AND DATE(c.tgl_resep) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}')
 				  AND (e.last_status_code IS NULL OR e.last_status_code != '200')
                                 {$addSql} 
 			GROUP BY a.no_reg, b.name_real,c.no_resep, e.last_status_code
-        			, a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+        			, a.no_sep, COALESCE(a.nopeg, b.nopeg), a.reg_date, a.is_inpatient
         			, d.name_formal, a.pid
-      	 	 		, a.regpid, c.kode_trans
-        			, ia.iaid, ia.iter
+      	 	 		, a.regpid, c.kode_trans	
 			ORDER BY c.tgl_resep DESC";
 
                 $rss = $base->db->Execute($sql);
@@ -797,7 +800,7 @@ class apotek_online extends webservice
 
     function sub_klaim_obat($base)
     {
-       // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $tpl = $base->_get_tpl('bpjs/apotek_online_klaim_obat.html');
         $tpl->defineDynamicBlock('row');
 
@@ -891,7 +894,7 @@ class apotek_online extends webservice
                                 $no_apotik = $val['NOAPOTIK'];
 
                                 $sql = "SELECT a.no_reg, b.name_real as nama_pasien,c.no_resep
-                                                , a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+                                                , a.no_sep, COALESCE(a.nopeg,b.nopeg) as nopeg, a.reg_date, a.is_inpatient
                                                 , d.name_formal as dept, a.pid as no_rm
                                                 , a.regpid, c.kode_trans
                                                 , e.no_apotik, e.last_status_code, e.last_response
@@ -903,7 +906,12 @@ class apotek_online extends webservice
                                         FROM regpatient a
                                         JOIN person b ON (a.pid = b.pid)
                                         JOIN transaksi c ON (a.regpid = c.noreg)
-                                        JOIN department d ON (a.current_dept_nr = d.did)
+                                        LEFT JOIN (
+                            			SELECT current_dept_nr, regpid, no_sep
+                            			FROM regpatient
+                            			ORDER BY current_dept_nr, regpid DESC
+                        		) dx ON UPPER(a.no_sep) = UPPER(dx.no_sep) AND a.regpid != dx.regpid and a.current_dept_nr != dx.current_dept_nr
+                        		LEFT JOIN department d ON d.did = (CASE WHEN a.current_dept_nr = 57  THEN dx.current_dept_nr ELSE a.current_dept_nr END) 
                                         JOIN log_apotek_online e ON (c.kode_trans = e.kode_trans)
                                         JOIN transaksi_d f ON (c.kode_trans = f.kode_trans)
                                         LEFT JOIN transaksi_puyer_d g ON (f.kode_trans_d = g.kode_trans_d)
@@ -915,7 +923,7 @@ class apotek_online extends webservice
                                                 AND e.no_apotik LIKE '$no_apotik'
                                                 {$addSql}
                                         GROUP BY a.no_reg, b.name_real,c.no_resep
-                                                , a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+                                                , a.no_sep, COALESCE(a.nopeg,b.nopeg), a.reg_date, a.is_inpatient
                                                 , d.name_formal, a.pid
                                                 , a.regpid, c.kode_trans
                                                 , e.no_apotik, e.last_status_code, e.last_response
@@ -1231,7 +1239,12 @@ class apotek_online extends webservice
                 $rs = $base->dbQuery("SELECT a.kode_trans, b.no_sep, c.bpjs_dept_code, c.did, c.name_formal, COALESCE(d.tgl_sep,b.tgl_sep) as tgl_sep, d.bpjsid, a.no_resep, a.tanggal
                                         FROM transaksi a
                                         JOIN regpatient b ON (a.noreg = b.regpid)
-                                        JOIN department c ON (b.current_dept_nr = c.did)
+                                        LEFT JOIN (
+                            			SELECT current_dept_nr, regpid, no_sep
+                            			FROM regpatient
+                            			ORDER BY current_dept_nr, regpid DESC
+                       	 		) dx ON UPPER(b.no_sep) = UPPER(dx.no_sep) AND b.regpid != dx.regpid and b.current_dept_nr != dx.current_dept_nr
+                        		LEFT JOIN department d ON d.did = (CASE WHEN b.current_dept_nr = 57  THEN dx.current_dept_nr ELSE b.current_dept_nr END) 
                                         LEFT JOIN verifikasi_bpjs d ON (b.regpid = d.regpid AND trim(b.no_sep) = trim(d.sep))
                                         WHERE a.kode_trans = ".$kode_trans."
                                         AND b.ifirm_id IN (".$list_ifirm.") ");
