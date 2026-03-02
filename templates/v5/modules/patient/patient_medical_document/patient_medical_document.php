@@ -97,7 +97,7 @@
                 $addCond .= " AND b.alid = ? ";
                 array_push($arrParam, $alid);
 	    }else if($alid && $from == 'tab-resume'){
-		$addCond .= " AND b.alid IN(880, 882, 883)";
+		$addCond .= " AND b.alid IN(880, 882, 883, 903, 904)";
 	    }
 
             $sql = "SELECT a.adlid, a.alid, a.tanggal, b.listname, get_name(a.modify_id) AS input_by, b.link_print
@@ -1027,7 +1027,7 @@
 
         function sub_askep_form (&$base)/*{{{*/
         {
-		if($this->S['userdata']->pid==1) $base->db->debug=true;
+		//if($this->S['userdata']->pid==1) $base->db->debug=true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
 	  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
@@ -1410,7 +1410,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'IS_DOC' => $isDoc,
             ));
 
-            if (in_array($alid, array(5, 745, 880, 883)))
+            if (in_array($alid, array(5, 745, 880, 883, 903, 904)))
             {
                 $reg_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(COALESCE(b.reg_date, a.reg_date), 'DD-MM-YYYY') AS tgl_masuk
                                                         FROM regpatient a
