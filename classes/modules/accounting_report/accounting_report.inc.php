@@ -18704,7 +18704,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             else '-' end ) as itemcode,
             (CASE 
               WHEN r.ifirm_id = $ifirm_bpjs THEN 
-                COALESCE(mb.inacbg, $inacbgs_rajal) - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
+                (CASE WHEN r.ifirm_id IS NOT NULL THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
               WHEN a.amount IS NULL OR a.amount = 0 THEN
                 a.real_amount - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
               ELSE
@@ -18911,11 +18911,11 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             'GM_RP' => $this->_fmt($rs->fields['gm_rp'], $mode),
             'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan, $mode),
             'VINACBGS' => $is_first_regpid_row ? $this->_fmt($rs->fields['inacbg'], $mode) : '',
-            'GM_PCT' => $this->_fmt($gm_pct, $mode),
+            'GM_PCT' => $mode == 'is_excel' ? number_format((float)$gm_pct, 2, '.', ''): $this->_fmt($gm_pct, $mode),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->_fmt($tot['total_unit_cost'], $mode) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->_fmt($tot['total_billing'], $mode) : '',
             'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->_fmt($tot['gm_rp_total'], $mode) : '',
-            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->_fmt($tot['gm_pct_total'], $mode) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', ''): $this->_fmt($tot['gm_pct_total'], $mode)) : '',
             'VNM_PAKET'      => $rs->fields['nama_paket'],
           ]);
 
