@@ -401,7 +401,7 @@ var PatientNotes = {
             text_data += `MAP = ${ttv.map}, \n`; //[TID: 57187]
 
             // Tanda Vital Heart Rate
-            text_data += `HR = ${ttv.pr}, `;
+            text_data += `PR = ${ttv.pr}, `;
             // text_data += ttv.pr_interpretation ? `PR Interpretation = ${ttv.pr_interpretation}, ` : '';
 
             // Tanda Vital Respiration Rate
@@ -786,7 +786,7 @@ var PatientNotes = {
                 var v = $(this).html();
 
                 //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
                 //var x = v.replace(/\r|\n/g, '<br />');
 
@@ -4335,14 +4335,15 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       var html = Mustache.render(tpl, data);
       //var nhtml = html.allReplace({'&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
       var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
-
+// ✅ replace disini (global)
+nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
       $('#outputPatientNotes').html(nhtml);
       $('#outputPatientNotes').find('.more').each(function ()
       {
         var v = $(this).html();
         //var x = v.replace(/\r|\n/g, '<br />');
         //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
         $(this).html(x);
       });
@@ -7218,7 +7219,7 @@ function getDataCppt(all='f',currentPage=1,limit=5)
           $('#outputPatientNotes').find('.more').each(function ()
           {
             var v = $(this).html();
-            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&','HR =':'PR ='});
   
             $(this).html(x);
           });

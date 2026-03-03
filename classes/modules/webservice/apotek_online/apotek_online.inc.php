@@ -613,25 +613,28 @@ class apotek_online extends webservice
                 
 
 		$sql = "SELECT a.no_reg, b.name_real as nama_pasien,c.no_resep, e.last_status_code
-			, a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+			, a.no_sep, COALESCE(a.nopeg,b.nopeg) as nopeg, a.reg_date, a.is_inpatient
 			, d.name_formal as dept, a.pid as no_rm
-			, a.regpid, c.kode_trans, COALESCE(ia.iaid,0) as iaid, ia.iter
+			, a.regpid, c.kode_trans
 			FROM regpatient a
-			JOIN person b ON (a.pid = b.pid)
+			LEFT JOIN person b ON (a.pid = b.pid)
 			JOIN transaksi c ON (a.regpid = c.noreg)
-			JOIN department d ON (a.current_dept_nr = d.did)
+			LEFT JOIN (
+			    SELECT current_dept_nr,regpid,no_sep
+			    FROM regpatient
+			    ORDER BY current_dept_nr, regpid DESC
+			) dx ON UPPER(a.no_sep) = UPPER(dx.no_sep) AND a.regpid != dx.regpid and a.current_dept_nr != dx.current_dept_nr	
+			LEFT JOIN department d ON d.did = (CASE WHEN a.current_dept_nr = 57  THEN dx.current_dept_nr ELSE a.current_dept_nr END)	
 			LEFT JOIN  log_apotek_online e ON (c.kode_trans = e.kode_trans)
-			LEFT JOIN iter_apotek ia ON (c.kode_trans = ia.kode_trans) AND ia.is_send IS FALSE
 			WHERE a.ifirm_id IN (".$list_ifirm.")				
         			AND a.ifirm_id IS NOT NULL
         			AND DATE(c.tgl_resep) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}')
 				  AND (e.last_status_code IS NULL OR e.last_status_code != '200')
                                 {$addSql} 
 			GROUP BY a.no_reg, b.name_real,c.no_resep, e.last_status_code
-        			, a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+        			, a.no_sep, COALESCE(a.nopeg, b.nopeg), a.reg_date, a.is_inpatient
         			, d.name_formal, a.pid
-      	 	 		, a.regpid, c.kode_trans
-        			, ia.iaid, ia.iter
+      	 	 		, a.regpid, c.kode_trans	
 			ORDER BY c.tgl_resep DESC";
 
                 $rss = $base->db->Execute($sql);
@@ -797,7 +800,7 @@ class apotek_online extends webservice
 
     function sub_klaim_obat($base)
     {
-       // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $tpl = $base->_get_tpl('bpjs/apotek_online_klaim_obat.html');
         $tpl->defineDynamicBlock('row');
 
@@ -891,7 +894,7 @@ class apotek_online extends webservice
                                 $no_apotik = $val['NOAPOTIK'];
 
                                 $sql = "SELECT a.no_reg, b.name_real as nama_pasien,c.no_resep
-                                                , a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+                                                , a.no_sep, COALESCE(a.nopeg,b.nopeg) as nopeg, a.reg_date, a.is_inpatient
                                                 , d.name_formal as dept, a.pid as no_rm
                                                 , a.regpid, c.kode_trans
                                                 , e.no_apotik, e.last_status_code, e.last_response
@@ -903,7 +906,12 @@ class apotek_online extends webservice
                                         FROM regpatient a
                                         JOIN person b ON (a.pid = b.pid)
                                         JOIN transaksi c ON (a.regpid = c.noreg)
-                                        JOIN department d ON (a.current_dept_nr = d.did)
+                                        LEFT JOIN (
+                            			SELECT current_dept_nr, regpid, no_sep
+                            			FROM regpatient
+                            			ORDER BY current_dept_nr, regpid DESC
+                        		) dx ON UPPER(a.no_sep) = UPPER(dx.no_sep) AND a.regpid != dx.regpid and a.current_dept_nr != dx.current_dept_nr
+                        		LEFT JOIN department d ON d.did = (CASE WHEN a.current_dept_nr = 57  THEN dx.current_dept_nr ELSE a.current_dept_nr END) 
                                         JOIN log_apotek_online e ON (c.kode_trans = e.kode_trans)
                                         JOIN transaksi_d f ON (c.kode_trans = f.kode_trans)
                                         LEFT JOIN transaksi_puyer_d g ON (f.kode_trans_d = g.kode_trans_d)
@@ -915,7 +923,7 @@ class apotek_online extends webservice
                                                 AND e.no_apotik LIKE '$no_apotik'
                                                 {$addSql}
                                         GROUP BY a.no_reg, b.name_real,c.no_resep
-                                                , a.no_sep, a.nopeg, a.reg_date, a.is_inpatient
+                                                , a.no_sep, COALESCE(a.nopeg,b.nopeg), a.reg_date, a.is_inpatient
                                                 , d.name_formal, a.pid
                                                 , a.regpid, c.kode_trans
                                                 , e.no_apotik, e.last_status_code, e.last_response
@@ -1231,8 +1239,13 @@ class apotek_online extends webservice
                 $rs = $base->dbQuery("SELECT a.kode_trans, b.no_sep, c.bpjs_dept_code, c.did, c.name_formal, COALESCE(d.tgl_sep,b.tgl_sep) as tgl_sep, d.bpjsid, a.no_resep, a.tanggal
                                         FROM transaksi a
                                         JOIN regpatient b ON (a.noreg = b.regpid)
-                                        JOIN department c ON (b.current_dept_nr = c.did)
-                                        LEFT JOIN verifikasi_bpjs d ON (b.regpid = d.regpid AND trim(b.no_sep) = trim(d.sep))
+                                        LEFT JOIN (
+                            			SELECT current_dept_nr, regpid, no_sep
+                            			FROM regpatient
+                            			ORDER BY current_dept_nr, regpid DESC
+                       	 		) dx ON UPPER(b.no_sep) = UPPER(dx.no_sep) AND b.regpid != dx.regpid and b.current_dept_nr != dx.current_dept_nr
+                        		LEFT JOIN department c ON c.did = (CASE WHEN b.current_dept_nr = 57  THEN dx.current_dept_nr ELSE b.current_dept_nr END) 
+                                        LEFT JOIN verifikasi_bpjs d ON (trim(b.no_sep) = trim(d.sep))
                                         WHERE a.kode_trans = ".$kode_trans."
                                         AND b.ifirm_id IN (".$list_ifirm.") ");
 
@@ -1653,6 +1666,66 @@ class apotek_online extends webservice
                 $this->tpl = $tpl;
         }
 
+	function getKodeBulan($base, $bulan)
+	{
+    		$map = [
+		        1 => 'A',  // Januari
+		        2 => 'B',  // Februari
+		        3 => 'C',
+		        4 => 'D',
+		        5 => 'E',
+		        6 => 'F',
+		        7 => 'G',
+		        8 => 'H',
+		        9 => 'I',
+		        10 => 'J',
+		        11 => 'K',
+		        12 => 'L'
+		];
+
+    		return $map[(int)$bulan];
+	}
+
+	function _get_no_resep($base, $jenis_obat){
+		$bulan = date('n');       // bulan tanpa leading zero
+		$tahun = date('Y');
+	    	$kodeBulan = $this->getKodeBulan($base, $bulan);
+
+		// Tentukan format LIKE berdasarkan jenis obat
+		if ($jenis_obat == 3) {
+		        // Kemoterapi
+		        $prefix = $kodeBulan . 'K';
+		        $digit  = 3;
+	    	} else {
+		        // Non kemoterapi
+		        $prefix = $kodeBulan;
+		        $digit  = 4;
+		}
+
+	    	// Ambil nomor terakhir bulan ini
+    		$sql = "SELECT no_resep_bpjs
+		        FROM log_apotek_online
+		        WHERE no_resep_bpjs LIKE '".$prefix."%'
+		        AND EXTRACT(MONTH FROM create_time) = ".$bulan."
+		        AND EXTRACT(YEAR FROM create_time) = ".$tahun."
+		        ORDER BY no_resep_bpjs DESC
+		        LIMIT 1";
+
+		$last = $base->dbGetOne($sql);
+
+		if ($last) {
+		        // Ambil angka terakhir
+		        $lastNumber = (int)substr($last, strlen($prefix));
+		        $newNumber  = $lastNumber + 1;
+    		} else {
+        		$newNumber = 1;
+    		}
+
+    		// Format dengan leading zero
+    		$formattedNumber = str_pad($newNumber, $digit, '0', STR_PAD_LEFT);
+
+    		return $prefix . $formattedNumber;	
+	}
 
         function _save_request_apotek($base, $api, $url, $petugas_id, $method = 'GET', $data = '', $kode_trans = '', $laodid = '', $data_response = '', $status_kirim = 'f', $arrheader = '', $status_code = ''){
                 //if($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -1663,12 +1736,11 @@ class apotek_online extends webservice
                         $rs_data = $base->dbQuery("SELECT * FROM log_apotek_online WHERE kode_trans = ".$kode_trans." ORDER BY laoid ASC ");
                         //B: Proses generate no_resep_bpjs
                         if($data['NORESEP'] == ''){ // Kondisi API insert resep (simpan resep) belum ada nomer resep bulanan
-                                if(@intval($rs_data->fields['no_resep_bpjs']) > 0) {
+                                if($rs_data->fields['no_resep_bpjs'] > 0) {
                                         $data['NORESEP'] = $rs_data->fields['no_resep_bpjs'];
-                                }else {
-                                        $dmy1 = "01-".date('m-Y');
-                                        $dmy2 = date('t-m-Y');
-                                        $data['NORESEP'] = @intval($base->dbGetOne("SELECT MAX(no_resep_bpjs) FROM log_apotek_online WHERE DATE(create_time) BETWEEN DATE('".$dmy1."') AND DATE('".$dmy2."') ")) + 1;
+                                }else { 
+				    
+					$data['NORESEP'] = $this->_get_no_resep($base, $data['KDJNSOBAT']); 
                                         if(strlen($data['NORESEP']) > 5){ // Info BPJS tidak boleh lebih dari 5 digit
                                                 $ret['status'] = '-1';
                                                 return $ret;
@@ -1679,12 +1751,12 @@ class apotek_online extends webservice
 
                         if($rs_data->EOF OR $rs_data->fields['iterasi'] > 0){
                                 $ok = $base->dbQuery("INSERT INTO log_apotek_online (kode_trans,create_id, create_time, modify_id, modify_time,no_resep_bpjs)
-                                                        VALUES (".$kode_trans.",".$petugas_id.", 'NOW()', ".$petugas_id.", 'NOW()', ".@intval($data['NORESEP']).")");
+							VALUES (".$kode_trans.",".$petugas_id.", 'NOW()', ".$petugas_id.", 'NOW()', '".$data['NORESEP']."')");
                         }elseif($rs_data->fields['last_status_code'] != '200'){ // jika sebelumnya belum berhasil
                                 $ok = $base->dbQuery("UPDATE log_apotek_online SET
                                                                 modify_id = ".$petugas_id." ,
                                                                 modify_time = 'NOW()' ,
-                                                                no_resep_bpjs = ".@intval($data['NORESEP'])."
+                                                                no_resep_bpjs = '".$data['NORESEP']."'
                                                         WHERE kode_trans = ".$kode_trans." ");
                         }
                         //E: Proses generate no_resep_bpjs
@@ -2249,6 +2321,98 @@ class apotek_online extends webservice
 			));
 			$tpl->parseConcatDynamic('row');
                 }
+
+                $this->tpl = $tpl;
+  }
+
+  function sub_riwayat_pelayanan_obat($base)
+        {
+                //$base->db->debug = true;
+                $tpl = $base->_get_tpl("bpjs/apotek_online_riwayat_pelayanan_obat.html");
+                $tpl->defineDynamicBlock('row');
+                $tgl_awal = $this->get_var('tgl1',date('Y-m-d'),'txt');
+                $tgl_akhir = $this->get_var('tgl2',date('Y-m-d'),'txt');
+                $no_kartu = $this->get_var('no_kartu', '', 'txt');
+                $doSearch = $this->get_var('doSearch','','txt');
+                $dp = new dateparse;
+
+                if($doSearch != ''){
+                        $uid            = $this->uid;
+                        $uri            = $this->url;
+                        $pas            = $this->secret; 
+
+                        $completeurl    = "$uri"."riwayatobat/{$tgl_awal}/{$tgl_akhir}/{$no_kartu}";
+                        $api            = 'monitoring_data_klaim';
+                        $timestmp       = time();
+                        $petugas_id     = $_SESSION['userdata']->pid;
+                        $batas_waktu_custom = ''; // dalam detik
+                        //$this->myprint_r($completeurl);
+
+                        //echo 'cek ' . $completeurl;
+
+                        $resp = $this->_send_request_apotek($base, $api, $completeurl, $this->HashBPJS($base), $uid, $timestmp, $petugas_id, $batas_waktu_custom, $laodid);
+                        $response = unserialize($resp['resp']);
+                        //echo($this->myprint_r($response));
+                        if(!(is_array($response))){
+                                $tpl->assign('row','<tr><td colspan="20" align="center">'.$resp.'</td></tr>');
+                        }
+                        elseif($response['metaData']['code'] == '200'){
+                                if(is_array($response['response']) || $response['response'] != '') {
+                                                if(is_array($response['response'])){
+                                                        $no = 1;
+                                                        $nama_peserta = $response['response']['list']['namapeserta'];
+                                                        $tgl_lahir    = $response['response']['list']['tgllhr'];
+
+							foreach($response['response']['list']['history'] as $k => $v){
+
+								$val_nosjp = $v['nosjp'];
+                                                                $nosjp = substr($val_nosjp, 0, 8);
+                                                                $completeurl    = "$uri"."referensi/ppk/3/{$nosjp}";
+                                                                //echo $completeurl;
+                                                                $resp2 = $this->_send_request_apotek($base, $api, $completeurl, $this->HashBPJS($base), $uid, $timestmp, $petugas_id, $batas_waktu_custom, $laodid);
+								//echo($this->myprint_r($resp2['resp']));
+								$response2 = $resp2['resp'];
+								$arr = unserialize($response2);
+								$nama_faskes = $arr['response']['list'][0]['nama'];
+								//echo '<br> nama ' .$nama_faskes;
+
+                                                                $tpl->assignDynamic('row',array(
+                                                                        'vno'   => $no,
+                                                                        'vnamapeserta' => $nama_peserta,
+									'vtgllhr'       => $tgl_lahir,
+									'vnama_faskes'	=> $nama_faskes,
+                                                                ));
+                                                                foreach($v as $kk => $vv){
+                                                                        $tpl->assignDynamic('row',array(
+                                                                                'v'.$kk   => $vv,
+                                                                        ));
+                                                                }
+
+                                                                $no++;
+                                                                $tpl->parseConcatDynamic('row');
+                                                        }
+                                                }else{
+                                                        $tpl->assign('row','<tr><td colspan="20" align="center">Data Respon Tidak Valid</td></tr>');
+                                                }
+                                }else{
+                                        $tpl->assign('row','<tr><td colspan="20" align="center">Data Respon Kosong</td></tr>');
+                                }
+                                //$this->myprint_r($response);
+                        }else{
+                                if($response['metaData']['code'] == '-999') $message = "[".$response['metaData']['code']."] ".$response['metaData']['message'];
+                                else $message = "[".$response['metaData']['code']."] ".$response['metaData']['message'];
+                                $tpl->assign('row','<tr><td colspan="20" align="center">'.$message.'</td></tr>');
+                        }
+                }else{
+                        $tpl->assign('row','<tr><td colspan="20" align="center">Tidak Ada Data</td></tr>');
+                }
+
+                $tpl->assign(array(
+                        'tgl1'          => $tgl_awal,
+                        'tgl2'          => $tgl_akhir,
+                        'no_kartu'      => $no_kartu,
+                        'MOD'           => $this->get_var('mod','','txt'),
+                ));
 
                 $this->tpl = $tpl;
         }

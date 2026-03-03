@@ -204,7 +204,8 @@ class webservice extends Modules
             $base->getLang('Bridging Apotek Online')    => array('akses_aplikasi.png', array(  //On Development asalnya
                 $base->getLang('Klaim Obat') => '?mod=apotek_online&cmd=klaim_obat&'.MYSID,
                 $base->getLang('Monitoring') => '?mod=apotek_online&cmd=monitoring_obat&'.MYSID,
-                $base->getLang('Laporan Log Internal') => '?mod=apotek_online&cmd=log_pengiriman&'.MYSID,
+		$base->getLang('Laporan Log Internal') => '?mod=apotek_online&cmd=log_pengiriman&'.MYSID,
+		$base->getLang('Riwayat Pelayanan Obat') => '?mod=apotek_online&cmd=riwayat_pelayanan_obat&' . MYSID,
                 $base->getLang('Mapping Data') => '?mod=apotek_online&cmd=mapping&' . MYSID,
                 $base->getLang('Konfigurasi Bridging') => '?mod=apotek_online&cmd=konfig&' . MYSID,
             )),
@@ -5562,6 +5563,374 @@ print_r($response);
       $this->tpl =& $tpl;
 
     }
+
+// update query applicare by versi hilman
+function send_applicare_with_retry($base, $url, $uid, $data, $maxRetry = 4)
+{
+    $attempt = 0;
+    $lastResponse = null;
+
+    while ($attempt < $maxRetry)
+    {
+        $attempt++;
+
+        $timestamp = time();
+
+        $response = $this->_applicare_send_request($url, $this->HashBPJS($base) , $uid, $timestamp, $data);
+
+        if ($response)
+        {
+            $res = json_decode($response, true);
+
+            if (isset($res['metadata']['code']) && $res['metadata']['code'] == '200')
+            {
+                return ['success' => true, 'attempt' => $attempt, 'response' => $res];
+            }
+
+            $lastResponse = $res;
+        }
+
+        sleep(1); // delay antar retry
+        
+    }
+
+    return ['success' => false, 'attempt' => $attempt, 'response' => $lastResponse];
+}
+
+// hapus query applicare by versi hilman
+function sub_hapus_all_kelas_applicare($base)
+{
+    $uid = $base->dbgetOne("select data from configs_rs where confname='user_bpjs'");
+    $ppk_pelayanan = $base->dbgetOne("select data from configs_rs where confname='ppk_pelayanan_bpjs'");
+    $timestmp = time();
+    $str = $uid . "&" . $timestmp;
+    $method = $this->get_var('method');
+    $cari = $this->get_var('cari');
+    $uri = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bpjs_applicare_link'");
+    $hcid = $this->get_var('hcid');
+    $completeurl = $uri . 'ref/kelas';
+    $completeurl = $uri . 'bed/read/' . $ppk_pelayanan . '/1/1000';
+    $response = $this->_applicare_send_request_hapus($completeurl, $this->HashBPJS($base) , $uid, $timestmp, $data);
+    $res = json_decode($response, true);
+    myprint_r($res);
+    // die();
+    foreach ($res['response']['list'] as $jum => $val)
+    {
+        $this->sub_hapus_hack($base, $val['kodekelas'], $val['koderuang']);
+        //myprint_r();
+        //echo $val['kodekelas']."-".$val['koderuang']."<br>";
+        
+    }
+    //die();
+    die('<script>alert("Berhasil Hapus All");window.close();</script>');
+}
+
+function sub_hapus_hack($base, $kodekelas, $koderuangan)
+{
+    //echo 'adad';
+    $data = array(
+        'kodekelas' => $kodekelas,
+        'koderuang' => $koderuangan,
+    );
+    //$this->myprint_r($data);
+    $data = trim(json_encode($data) , '[]');
+    $data = str_replace('\n', '', $data);
+    $data = str_replace('\"', '', $data);
+    //$response       = $this->_applicare_send_request_hapus($completeurl, $this->HashBPJS($base), $uid, $timestmp, $data);
+    $uri = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bpjs_applicare_link'");
+    $ppk_pelayanan = $base->dbgetOne("select data from configs_rs where confname='ppk_pelayanan_bpjs'");
+    $timestmp = time();
+    $completeurl = $uri . 'bed/delete/' . $ppk_pelayanan;
+    $uid = $base->dbgetOne("select data from configs_rs where confname='user_bpjs'");
+    $response = $this->_applicare_send_request($completeurl, $this->HashBPJS($base) , $uid, $timestmp, $data);
+    $res = json_decode($response, true);
+    //myprint_r($response);
+    //die('<script>alert("Berhasil Hapus All");window.close();</script>');
+    
+}
+
+function _applicare_send_request_hapus($url, $hashsignature, $uid, $timestmp, $data)
+{
+    //$base->db->debug =true;
+    $session = curl_init($url);
+    $arrheader = array(
+        'X-cons-id: ' . $uid,
+        'X-timestamp: ' . $timestmp,
+        'X-signature: ' . $hashsignature,
+        'Accept: application/json',
+        'Content-Type: application/json',
+        'Content-length: ' . strlen($data)
+    );
+
+    curl_setopt($session, CURLOPT_URL, $url);
+    curl_setopt($session, CURLOPT_HTTPHEADER, $arrheader);
+    curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($session, CURLOPT_CUSTOMREQUEST, "GET");
+    curl_setopt($session, CURLOPT_POSTFIELDS, $data);
+    curl_setopt($session, CURLOPT_CONNECTTIMEOUT, 50); //Limit 60 Detik
+    curl_setopt($session, CURLOPT_TIMEOUT, 50); //Limit 60 Detik
+    
+
+    $response = curl_exec($session);
+    return $response;
+}
+
+function sub_hapus_class($base)
+{
+    $tpl = $base->_get_tpl('bpjs/hapus_class.html');
+    $tpl->defineDynamicBlock('row');
+    $uid = $base->dbgetOne("select data from configs_rs where confname='user_bpjs'");
+    $ppk_pelayanan = $base->dbgetOne("select data from configs_rs where confname='ppk_pelayanan_bpjs'");
+    $timestmp = time();
+    $str = $uid . "&" . $timestmp;
+    $method = $this->get_var('method');
+    $cari = $this->get_var('cari');
+    $uri = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bpjs_applicare_link'");
+    $hcid = $this->get_var('hcid');
+    $completeurl = $uri . 'ref/kelas';
+    $completeurl = $uri . 'bed/read/' . $ppk_pelayanan . '/1/1000';
+    $response = $this->_applicare_send_request_hapus($completeurl, $this->HashBPJS($base) , $uid, $timestmp, $data);
+    $res = json_decode($response, true);
+    $no = 1;
+    if (is_array($res['response']['list']))
+    {
+        //myprint_r($res['response']['list']);
+        foreach ($res['response']['list'] as $jum => $val)
+        {
+            $tpl->assignDynamic('row', array(
+                'VNO' => $no++,
+                'VRS' => $val['kodekelas'],
+                'VKODECLASS' => $val['kodekelas'],
+                'VMAPPING' => $val['koderuang'],
+                'HCID' => $val['koderuang'],
+                'VNAMARUANGAN' => $val['namaruang'],
+            ));
+
+            $tpl->parseConcatDynamic('row');
+        }
+    }
+    $tpl->assign(array(
+        'RS NAME' => $vcompanyname,
+    ));
+    $this->tpl = & $tpl;
+}
+
+// insert function update baru versi hilman
+function sub_applicare_update_room_all_man($base)
+{
+    $uid = $base->dbgetOne("select data from configs_rs where confname='user_bpjs'");
+    $ppk_pelayanan = $base->dbgetOne("SELECT data FROM configs_rs WHERE confname='ppk_pelayanan_bpjs'");
+    $uri = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bpjs_applicare_link'");
+    $completeurl = $uri . 'bed/update/' . $ppk_pelayanan;
+
+    $sql_ruang = "
+        SELECT
+            a.room_prefix,
+            a.room_applicare_code,
+            b.applicare_code,
+            ARRAY_TO_STRING(ARRAY_AGG(a.hrid), ',') AS hrid_list,
+            SUM(
+                (SELECT COUNT(b.hbid)
+                 FROM hotel_bed b
+                 WHERE b.hrid = a.hrid
+                   AND b.is_del = 'f'
+                   AND b.is_aktif = 't')
+            ) AS jml_bed
+        FROM hotel_room a
+        INNER JOIN hotel_class b ON a.hcid = b.hcid
+        WHERE
+            b.is_temp_closed = 'f'
+            AND b.is_delete = 'f'
+            AND a.is_aktif IS TRUE
+            AND a.is_temporary_closed = 'f'
+            AND a.is_del = 'f'
+            AND COALESCE(NULLIF(a.room_applicare_code,''), NULL) IS NOT NULL
+            AND COALESCE(NULLIF(b.applicare_code,''), NULL) IS NOT NULL
+        GROUP BY
+            a.room_prefix,
+            a.room_applicare_code,
+            b.applicare_code
+        ORDER BY a.room_applicare_code
+    ";
+
+    $rs_ruang = $base->dbQuery($sql_ruang);
+    $messagestatus = '';
+
+    while (!$rs_ruang->EOF)
+    {
+        $jml_empty_beds = 0;
+        $hrid_list = explode(',', $rs_ruang->fields['hrid_list']);
+
+        foreach ($hrid_list as $hrid)
+        {
+            $jml_empty_beds += $this->_jumlah_empty_bed($base, $hrid);
+        }
+
+        $payload = ['kodekelas' => $rs_ruang->fields['applicare_code'], 'koderuang' => $rs_ruang->fields['room_applicare_code'], 'namaruang' => $rs_ruang->fields['room_applicare_code'], 'kapasitas' => (int)$rs_ruang->fields['jml_bed'], 'tersedia' => (int)$jml_empty_beds, 'tersediapria' => "0", 'tersediapriawanita' => "0"];
+
+        $data = json_encode($payload);
+        $data = str_replace(["\n", '\"'], '', $data);
+
+        // === KIRIM + RETRY ===
+        $result = $this->send_applicare_with_retry($base, $completeurl, $uid, $data, 4
+        // retry max
+        );
+
+        if ($result['success'])
+        {
+            $status = "<span style='color:green;font-weight:bold'>BERHASIL</span>";
+            $msg = $result['response']['metadata']['message'];
+        }
+        else
+        {
+            $status = "<span style='color:red;font-weight:bold'>GAGAL</span>";
+            $msg = isset($result['response']['metadata']['message']) ? $result['response']['metadata']['message'] : 'Tidak ada response dari Applicare';
+        }
+
+        $messagestatus .= "
+        <tr>
+            <td height='40'>
+                <b>Kode Ruang:</b> {$rs_ruang->fields['room_applicare_code']}<br>
+                <b>Status:</b> {$status}<br>
+                <b>Percobaan:</b> {$result['attempt']}x<br>
+                <b>Pesan:</b> {$msg}
+            </td>
+        </tr>
+        ";
+
+        $rs_ruang->moveNext();
+    }
+
+    echo "
+    <h1>RESPONSE INPUT DATA RUANGAN</h1>
+    <div class='listing'>
+        <table width='100%' style='font-size:1em'>
+            {$messagestatus}
+        </table>
+        <div style='margin:auto;text-align:center'>
+            <input type='button' value='Tutup' onclick='window.close();' id='buttonsGreen'>
+            &nbsp;
+            <input type='button' value='Refresh / Kirim Ulang' onclick='window.location.reload();' id='buttonsRed'>
+        </div>
+    </div>
+    ";
+}
+
+// insert function update baru versi hilman
+function sub_applicare_insert_room_all_man($base)
+{
+    $uid = $base->dbgetOne("select data from configs_rs where confname='user_bpjs'");
+    $ppk_pelayanan = $base->dbgetOne("SELECT data FROM configs_rs WHERE confname='ppk_pelayanan_bpjs'");
+    $uri = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bpjs_applicare_link'");
+    $completeurl = $uri . 'bed/create/' . $ppk_pelayanan;
+
+    $sql_ruang = "
+        SELECT 
+            a.room_prefix,
+            a.room_applicare_code,
+            b.applicare_code,
+            ARRAY_TO_STRING(ARRAY_AGG(a.hrid), ',') AS hrid_list,
+            SUM(
+                (SELECT COUNT(b.hbid)
+                 FROM hotel_bed b
+                 WHERE b.hrid = a.hrid
+                   AND b.is_del = 'f'
+                   AND b.is_aktif = 't')
+            ) AS jml_bed
+        FROM hotel_room a
+        INNER JOIN hotel_class b ON a.hcid = b.hcid
+        WHERE 
+            b.is_temp_closed = 'f'
+            AND b.is_delete = 'f'
+            AND a.is_aktif IS TRUE
+            AND a.is_temporary_closed = 'f'
+            AND a.is_del = 'f'
+            AND COALESCE(NULLIF(a.room_applicare_code,''), NULL) IS NOT NULL
+            AND COALESCE(NULLIF(b.applicare_code,''), NULL) IS NOT NULL
+        GROUP BY 
+            a.room_prefix,
+            a.room_applicare_code,
+            b.applicare_code
+        ORDER BY a.room_applicare_code
+    ";
+
+    $rs_ruang = $base->dbQuery($sql_ruang);
+    $messagestatus = '';
+
+    while (!$rs_ruang->EOF)
+    {
+        $jml_empty_beds = 0;
+        foreach (explode(',', $rs_ruang->fields['hrid_list']) as $hrid)
+        {
+            $jml_empty_beds += $this->_jumlah_empty_bed($base, $hrid);
+        }
+
+        $payloadArr = ['kodekelas' => $rs_ruang->fields['applicare_code'], 'koderuang' => $rs_ruang->fields['room_applicare_code'], 'namaruang' => $rs_ruang->fields['room_applicare_code'], 'kapasitas' => (int)$rs_ruang->fields['jml_bed'], 'tersedia' => (int)$jml_empty_beds, 'tersediapria' => "0", 'tersediapriawanita' => "0", ];
+
+        $payload = json_encode($payloadArr);
+        $payload = str_replace(["\n", '\"'], '', $payload);
+
+        // ===============================
+        // KIRIM + RETRY
+        // ===============================
+        $result = $this->send_applicare_with_retry($base, $completeurl, $uid, $payload, 4);
+
+        if ($result['success'])
+        {
+
+            $status = "<span style='color:green;font-weight:bold'>BERHASIL</span>";
+            $msg = $result['response']['metadata']['message'];
+
+        }
+        else
+        {
+
+            // ===============================
+            // SIMPAN LOG YANG GAGAL
+            // ===============================
+            /*$this->save_applicare_log(
+                $base,
+                $rs_ruang->fields['room_applicare_code'],
+                $rs_ruang->fields['applicare_code'],
+                $payload,
+                $result['response'],
+                $result['attempt'],
+                'FAILED'
+            );*/
+
+            $status = "<span style='color:red;font-weight:bold'>GAGAL</span>";
+            $msg = isset($result['response']['metadata']['message']) ? $result['response']['metadata']['message'] : 'Tidak ada response dari Applicare';
+        }
+
+        $messagestatus .= "
+        <tr>
+            <td height='40'>
+                <b>Kode Ruang:</b> {$rs_ruang->fields['room_applicare_code']}<br>
+                <b>Status:</b> {$status}<br>
+                <b>Retry:</b> {$result['attempt']}x<br>
+                <b>Pesan:</b> {$msg}
+            </td>
+        </tr>
+        ";
+
+        $rs_ruang->moveNext();
+    }
+
+    echo "
+    <h1>RESPONSE INPUT DATA RUANGAN (CREATE)</h1>
+    <div class='listing'>
+        <table width='100%' style='font-size:1em'>
+            {$messagestatus}
+        </table>
+        <div style='margin:auto;text-align:center'>
+            <input type='button' value='Tutup' onclick='window.close();' id='buttonsGreen'>
+            &nbsp;
+            <input type='button' value='Refresh / Kirim Ulang' onclick='window.location.reload();' id='buttonsRed'>
+        </div>
+    </div>
+    ";
+}
+    
     
     function sub_mapping_act($base){
       $hcid     = $this->get_var('hcid');

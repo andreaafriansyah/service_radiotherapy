@@ -1324,7 +1324,7 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->setCellValue("G".$myidx, $rs->fields['is_active']);
 
           //cari detail harga yg sdh ada per kalas
-          $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso, COALESCE(b.unit_cost, 0)
+          $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso, COALESCE(b.unit_cost, 0) as unit_cost
               FROM hotel_class a
                  LEFT JOIN laboratory_tarif b
                     ON (b.hcid=a.hcid AND b.lpid={$rs->fields['lpid']}

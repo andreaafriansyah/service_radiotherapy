@@ -158,7 +158,7 @@
                         END) as nama_pasien,
                         c.pid,
                         b.kode_brg,
-                        b.nama_barang,
+                        d.nama_brg,
                         a.no_resep,
 
                         b.kode_reuse as kode_reuse_raw,
@@ -241,17 +241,37 @@
                 $l= "";
                 $links = $p->getlinks("all","on");
 
-                if($count_row > 20)
-                {
-                    for ($y = 0; $y < count($links); $y++)
-                    {
-            $links[$y] = str_replace('&mod', $link_adds . '&mod', $links[$y]);
-                        $l .= $links[$y] ."&nbsp;&nbsp;";
-                    }
-                    $tpl->assign('PREVNEXT',$l);
-                }else{
-                    $tpl->assign('PREVNEXT','');
-                }
+		$link_adds = '&cmd=daftar_cssd';
+		if($no_reg!='')
+			$link_adds .= '&no_reg='.urlencode($no_reg);
+
+		if($pid!='')
+			$link_adds .= '&pid='.urlencode($pid);
+
+		if($kode_reuse!='')
+			$link_adds .= '&kode_reuse='.urlencode($kode_reuse);
+
+		if($nama!='')
+			$link_adds .= '&nama='.urlencode($nama);
+
+		if($start!='')
+			$link_adds .= '&startdate='.urlencode($start);
+
+		if($end!='')
+			$link_adds .= '&enddate='.urlencode($end);
+
+		if($count_row > 20)
+		{
+			for ($y = 0; $y < count($links); $y++)
+			{
+				$links[$y] = str_replace('&mod', $link_adds . '&mod', $links[$y]);
+				$l .= $links[$y] ."&nbsp;&nbsp;";
+			}
+			$tpl->assign('PREVNEXT',$l);
+		}else{
+			$tpl->assign('PREVNEXT','');
+		}
+
             }
 
             $kosong = "<tr><td colspan=\"7\" align=\"center\"><font color=\"red\">Tidak ada data baru !</font></td></tr>";
@@ -282,7 +302,7 @@
                     'VNM_PASIEN'    => $rs->fields['nama_pasien'],
                     'VNO_RM'        => $this->get_medical_record_id($rs->fields['pid']),
                     'VKODE_BRG'     => $rs->fields['kode_brg'],
-                    'VNAMA_BRG'     => $rs->fields['nama_barang'],
+                    'VNAMA_BRG'     => $rs->fields['nama_brg'],
                     'VKODE_REUSE'   => $rs->fields['kode_reuse'],
                     'VNO_RESEP'     => $rs->fields['no_resep'],
                     'VPOLI'         => $rs->fields['poli'],
@@ -350,7 +370,8 @@
         }
 
         function sub_ajukan_cssd ($base)/*{{{*/
-        {
+	{
+	    if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $kode_trans_d = $this->get_var('kode_trans_d', '', 'txt');
             $kode_brg = $this->get_var('kode_brg', '', 'txt');
             $kode_reuse = $this->get_var('kode_reuse', '', 'txt');
@@ -416,7 +437,7 @@
             $kode_reuse = $this->get_var('kode_reuse');
             $rreid = $this->get_var('rreid');
 
-            $cek_req = $base->dbQuery("SELECT status FROM request_reuse WHERE rreid = $rreid");
+            $cek_req = $base->dbGetOne("SELECT status FROM request_reuse WHERE rreid = $rreid");
 
             if($cek_req != '0'){
                 $dtJSON[] = array(
@@ -770,9 +791,7 @@
             $ok = true;
             $ok=$base->dbquery($sqlu);
 
-            if($ok){
-                $ok = $base->dbQuery("UPDATE request_reuse SET status = '3' WHERE rreid = $rreid");
-            }
+	    $ok = $base->dbQuery("UPDATE request_reuse SET status = '3' WHERE rreid = $rreid"); 
 
             if($base->db->debug)
             {

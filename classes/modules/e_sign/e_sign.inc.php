@@ -2280,7 +2280,7 @@
 
 		function sub_apiCheckStatusDocument ($base, $source ='', $reff_id = '', $from ='' ) /*{{{*/
 		{
-		//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$source = ($source) ? $source : $this->get_var('source', '', 'txt');
 			$reff_id = ($reff_id) ? $reff_id : $this->get_var('reff_id', '', 'int');
 			$base->db->beginTrans();
@@ -2348,7 +2348,7 @@
 
                 // Menyimpan ke folder hasil_penunjang (Kebutuhan WA Blast)
                 if ($ok && $signer_status_done && !empty($regpid)) {
-                    $noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . (int)$regpid);
+                    $reg = $base->dbQuery("SELECT no_reg, ifirm_id FROM regpatient WHERE regpid = " . (int)$regpid);
 
                     $pdf_location_final = $base->dbGetOne("
                         SELECT pdf_location_final 
@@ -2389,10 +2389,15 @@
                     if (!empty($pdf_location_final)) {
                         $penunjang_filename = '';
                         if ($source == 'radiologi') {
-                            $penunjang_filename = "hasil_penunjang/RAD_" . $noreg . "_" . $reff_id . ".pdf";
+                            $penunjang_filename = "hasil_penunjang/RAD_" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
                         } elseif ($source == 'laboratorium') {
                             $penunjang_filename = "hasil_penunjang/lab/".$reff_id.".pdf";
-                        }
+			}elseif ($source == 'form_builder' && $reg->fields['ifirm_id'] != 1000) {
+			    $penunjang_filename = "hasil_penunjang/resume/" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
+			}else if ($source == 'purchasing'){
+			    $penunjang_filename = "tte_po/" . $nama_po . '-' . $reff_id . ".pdf";
+			    
+			}
 
                         if ($penunjang_filename) {
                             $dir = $base->kcfg['basedir'];

@@ -97,7 +97,7 @@
                 $addCond .= " AND b.alid = ? ";
                 array_push($arrParam, $alid);
 	    }else if($alid && $from == 'tab-resume'){
-		$addCond .= " AND b.alid IN(880, 882, 883)";
+		$addCond .= " AND b.alid IN(880, 882, 883, 903, 904)";
 	    }
 
             $sql = "SELECT a.adlid, a.alid, a.tanggal, b.listname, get_name(a.modify_id) AS input_by, b.link_print
@@ -1027,7 +1027,7 @@
 
         function sub_askep_form (&$base)/*{{{*/
         {
-		if($this->S['userdata']->pid==1) $base->db->debug=true;
+		//if($this->S['userdata']->pid==1) $base->db->debug=true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
 	  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
@@ -1410,13 +1410,16 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'IS_DOC' => $isDoc,
             ));
 
-            if (in_array($alid, array(5, 745, 880, 883)))
+            if (in_array($alid, array(5, 745, 880, 883, 903, 904)))
             {
                 $reg_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(COALESCE(b.reg_date, a.reg_date), 'DD-MM-YYYY') AS tgl_masuk
                                                         FROM regpatient a
                                                         LEFT JOIN regpatient b ON a.referral_registration = b.regpid
-                                                        WHERE a.regpid = ".$regpid) : '';
-                $discharge_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(discharge_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
+							WHERE a.regpid = ".$regpid) : '';
+
+		$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
+		
+		$discharge_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(discharge_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
 
 								$data_pemeriksaan_fisik = $base->dbQuery("
                 SELECT * FROM
@@ -1572,23 +1575,33 @@ WHERE
 		
 		}
 
-		if($this->S['userdata']->pid == 1){
+		/*if($this->S['userdata']->pid == 1){
 			echo $sql_cek_procedure;
 			echo $dt_poli_man_2->fields['asal_regpid'];
 		//	echo $dt_poli_man;exit;
 		//echo $data_khusus['Inputan3'];exit;
 		
-		}
+		}*/
+
+		$tgl_plng = $base->dbGetOne("
+   			 SELECT
+       	 			TO_CHAR(
+            			COALESCE(r.discharge_date, CURRENT_DATE),
+            			'DD-MM-YYYY'
+        		) AS tgl_plng
+    			FROM regpatient r
+    			WHERE r.regpid = $regpid
+		");
 				
                 $tpl->Assign(array(
                     'VTGL_MASUK'    => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
                     'VTGL_PULANG'   => date('d-m-Y'),
-                    'VTGL_MASUK2'   => $reg_date,
+                    'VTGL_MASUK2'   => $reg_date_new,
                     'VTGL_PULANG2'  => $discharge_date == '' ? date('d-m-Y') : $discharge_date,
 		    'VPEMFISIK'	    => ($data_pem == '')? '&nbsp;' : $data_pem,
 		    'VDIAG_U'	    => ($diag_u == '')? '&nbsp;' : $diag_u,
 		    'VDIAG_T'	    => ($diag_t == '') ? '&nbsp;' : $diag_t,
-		    'VTGL_DOKUMEN' => $tgldocumentnya,
+		    'VTGL_DOKUMEN' => $tgl_plng == '' ? date('d-m-Y') : $tgl_plng,
 		    'VDIDNYA' => $rs_alid5->fields['did'],
 		    'VTXT_KELUHAN_IGD' => json_encode($txt_keluhan),
 		    'VDATA_KHUSUS' => $json_khusus ,
