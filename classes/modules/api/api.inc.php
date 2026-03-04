@@ -660,6 +660,11 @@ class api extends Modules
 					JOIN radiologi_order ro ON ro.romid = rom.romid
 					INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
 					WHERE r.no_reg = '$no_reg'";
+		} else if ($jenis == 'resume') {
+			$sql = "select a.create_time,  b.no_reg, a.adlid, a.alid, b.no_reg || '_' || a.adlid || '.pdf' AS nama_file
+				from askep_data_list a 
+				JOIN regpatient b ON a.regpid = b.regpid
+				where b.no_reg = '$no_reg' and a.alid IN (880, 883)";
 		} else {
 			
 			// updatq query lab
@@ -723,6 +728,25 @@ class api extends Modules
 				}
 				$rs->MoveNext();
 			}
+		} else if ($jenis == 'resume') {
+                        while (!$rs->EOF) {
+                                $path = $base->kcfg['basedir'].'hasil_penunjang/resume/';
+                                $filename = $path . $rs->fields['nama_file'];
+                                $file_list[] = $filename;
+
+                                if (file_exists($filename)) {
+
+                                        $romid_list[] = [
+                                                'romid' => $rs->fields['nama_file'],
+                                                'nama_pemeriksaan' => 'resume_medis',
+                                                'tgl_pemeriksaan' => $rs->fields['create_time']
+                                                                                                ? date('Y-m-d', strtotime($rs->fields['create_time']))
+                                                                                                : ' '
+                                                ];
+
+                                }
+                                $rs->MoveNext();
+                        }
 		} else {
 			while (!$rs->EOF) {
 				$romid = $rs->fields['romid'];
