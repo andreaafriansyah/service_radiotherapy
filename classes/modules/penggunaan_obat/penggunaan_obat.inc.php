@@ -2477,6 +2477,9 @@ class penggunaan_obat extends Modules
 				$special_reuse = $dt_brg->fields['special_reuse'];
 
 				if($special_reuse == 't'){
+					if($limit_reuse == 1)
+						$limit_reuse = 2;
+
 					if($px->fields['ifirm_id'] == $ifirm_bpjs){
 						$reduce_cost = $cost_bpjs_sc / 100;
 					}else{
@@ -2484,6 +2487,9 @@ class penggunaan_obat extends Modules
 					}
 				}else{
 					if($px->fields['ifirm_id'] == $ifirm_bpjs){
+						if($limit_reuse == 1)
+	                                                $limit_reuse = 2;
+
 						$reduce_cost = $cost_bpjs / 100;
 					}else{
 						$reduce_cost = 1 / $limit_reuse;
