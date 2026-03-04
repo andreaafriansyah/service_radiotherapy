@@ -968,36 +968,35 @@ class lab_tarif_upload extends laboratory
 
       if($myact=='upload')
       {
-        //$base->db->debug = true;
+        $base->db->debug = true;
 
         require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
-
-        $periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id_upload);
-        $is_active = $base->dbgetone("SELECT is_active FROM periode_tarif WHERE periode_id = ".$periode_id_upload);
-
-        loadClass('Spreadsheet_Excel_Reader');
-        $xls = new Spreadsheet_Excel_Reader;
-            
-        $xls->read($_FILES['file']['tmp_name']);
-        $data = $xls->sheets[0]['cells'];
-
-        //$this->myprint_r($data);
+        require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
 
         // cek apakah judul data yang diinput adalah benar
-        $title = $data[2][1];
+        $objReader = PHPExcel_IOFactory::createReader('Excel2007');
+        $objPHPExcel = $objReader->load($_FILES['file']['tmp_name']);
+        $sheet = $objPHPExcel->getSheet(0);
+        $data = $sheet->toArray(null, true, true, false); 
+        // false = index numerik (0,1,2...)
+
+        $periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id_upload);
+        $is_active     = $base->dbgetone("SELECT is_active FROM periode_tarif WHERE periode_id = ".$periode_id_upload);
+
+        $title = $data[1][0] ? $data[1][0] : '';
 
         if($title != "UPLOAD DOWNLOAD TARIF LABORATORIUM")
         {
-          die("<script>
-                  alert('Wrong File');
-                  window.location.replace('?mod=".$mod."&cmd=updol_tarif_lab&".MYSID."');
-                </script>");
+            die("<script>alert('Wrong File');</script>");
         }
-
-        // cek apakah firm group yang diinput adalah benar
-        $firm_group_text = $data[4][2];
+        /*
+        |--------------------------------------------------------------------------
+        | CEK FIRM GROUP (B4)
+        |--------------------------------------------------------------------------
+        */
+        $firm_group_text = $data[3][1] ? $data[3][1] : '';
         $firm_group = explode(":", $firm_group_text);
-        $fgid = $firm_group[0];
+        $fgid = $firm_group[0] ? $firm_group[0] : '';
 
         if($fgid=='')
         {
@@ -1019,14 +1018,6 @@ class lab_tarif_upload extends laboratory
           }
         }
 
-        if($title != "UPLOAD DOWNLOAD TARIF LABORATORIUM")
-        {
-          die("<script>
-                  alert('Wrong File');
-                  window.location.replace('?mod=".$mod."&cmd=updol_tarif_lab&".MYSID."');
-                </script>");
-        }
-
         $sqlgr = "SELECT * FROM lab_paramgroup WHERE 1=2";
         $rsgr  = $base->dbQuery($sqlgr);
 
@@ -1037,173 +1028,168 @@ class lab_tarif_upload extends laboratory
         $list_kelas = array();
 
         // colom tarif dimulai dari 
-        $col_start = 8;
-        $col_wide = 7;
+        $col_start = 7;
+        $col_wide = 8;
 
         // data dimulai dari row ke 5      
         if(!empty($data))
         {
-          foreach($data as $myidx => $myrow)
+          foreach($data as $row_index => $myrow)
           {
-            // cek daftar kelas
-            if($myidx == 6)
-            {
-              //$this->myprint_r($myrow);
+              $excel_row = $row_index + 1;
 
-              if(!empty($myrow))
+              if($excel_row == 6)
               {
-                foreach ($myrow as $classidx => $class_detail) 
-                {                
-                  if($classidx >= $col_start)
-                  {                    
-                    $col_char = PHPExcel_Cell::stringFromColumnIndex($classidx-1);
+                  foreach($myrow as $col_index => $class_detail)
+                  {
+                      if($col_index >= $col_start && $class_detail != "")
+                      {
+                          $class_array = explode(":", $class_detail);
+                          $hcid = $class_array[1] != '' ? $class_array[1] : '';
+                          
+                          if($hcid!='')
+                              $cek_class = $base->dbGetone("SELECT hcid FROM hotel_class WHERE hcid = ".$hcid);
+                          else
+                              $cek_class = '';
 
-                    $class_array = explode(":", $class_detail);
-                    $hcid = $class_array[1];
+                          if($cek_class == '')
+                              $error_msg .= "Kelas ".$class_detail." tidak ditemukan (ROW 6).<br>";
 
-                    // cek apakah kelas sudah terdaftar
-                    if($hcid!='')
-                      $cek_class = $base->dbGetone("SELECT hcid FROM hotel_class WHERE hcid = ".$hcid);
-                    else
-                      $cek_class = '';
-
-                    if($cek_class == '')
-                      $error_msg .= 'Kelas '.$class_detail.' tidak ditemukan di daftar kelas. (CELL: '.$col_char.'6).<br>';
-
-                    $list_kelas[] = $class_detail;
+                          $list_kelas[] = $class_detail;
+                      }
                   }
-                }
+
+                  if(empty($list_kelas))
+                      $error_msg .= "Tidak ditemukan daftar kelas (ROW 6).<br>";
               }
 
-              //$this->myprint_r($list_kelas);
-              if(empty($list_kelas))
+              if($excel_row >= 8 && !empty($myrow[2]))
               {
-                $error_msg .= 'Tidak ditemukan daftar kelas (CELL ROW: 6).<br>';
+                  $record = array();
+
+                  // mapping sesuai export
+                  $record['lpid']       = $myrow[0];
+                  $lpgrname             = $myrow[1];
+                  $record['lpname']     = $myrow[2];
+                  $record['lpsatuan']   = $myrow[3];
+                  $record['tipe_hasil'] = $myrow[4];
+                  $record['is_test']    = ($myrow[5]=='f') ? 'f' : 't';
+                  $record['is_active']  = ($myrow[6]=='f') ? 'f' : 't';
+
+                  if($lpgrname=="")
+                      $error_msg .= "Lab Group kosong (ROW ".$excel_row.")<br>";
+
+                  if($record['tipe_hasil']=="")
+                      $error_msg .= "Tipe Hasil kosong (ROW ".$excel_row.")<br>";
+
+
+                  /*
+                  |--------------------------------------------------------------------------
+                  | CEK / INSERT GROUP
+                  |--------------------------------------------------------------------------
+                  */
+                  $lpgid = $base->dbGetOne("SELECT lpgid FROM lab_paramgroup WHERE lpgrname = '".$lpgrname."'");
+
+                  if($lpgid=='')
+                  {
+                      $lpgid = $base->dbGetOne("SELECT nextval('lab_paramgroup_lpgid_seq')");
+                      $sql = "INSERT INTO lab_paramgroup(lpgid, lpgrname) VALUES ($lpgid, '".$lpgrname."')";
+                      if($ok && $error_msg=='') $ok = $base->dbquery($sql);
+                  }
+
+                  $record['lpgid'] = $lpgid;
+
+
+                  /*
+                  |--------------------------------------------------------------------------
+                  | INSERT / UPDATE laboratory_param
+                  |--------------------------------------------------------------------------
+                  */
+                  if($record['lpid']=='')
+                  {
+                      $record['lpid'] = $base->dbGetOne("SELECT nextval('laboratory удов_param_lpid_seq')");
+                      $sql = "SELECT * FROM laboratory_param WHERE 1=2";
+                      $rsi = $base->dbQuery($sql);
+                      $sqli = $base->db->getInsertSql($rsi, $record);
+                  }
+                  else
+                  {
+                      $sql = "SELECT * FROM laboratory_param WHERE lpid=".$record['lpid'];
+                      $rsi = $base->dbQuery($sql);
+                      $sqli = $base->db->getUpdateSql($rsi, $record);
+                  }
+
+                  if($ok && $error_msg=='' && $sqli!='')
+                      $ok = $base->dbquery($sqli);
+
+
+                  /*
+                  |--------------------------------------------------------------------------
+                  | TARIF PER KELAS
+                  |--------------------------------------------------------------------------
+                  */
+                  $class_idx = 0;
+
+                  foreach ($list_kelas as $class_detail)
+                  {
+                      $class_array = explode(":", $class_detail);
+                      $hcid = $class_array[1];
+
+                      $class_col = ($class_idx * $col_wide) + $col_start;
+
+                      $cost_dr    = $myrow[$class_col] ? $myrow[$class_col] : 0;
+                      $sales_rs   = $myrow[$class_col+1] ? $myrow[$class_col+1] : 0;
+                      $cost_jp    = $myrow[$class_col+2] ? $myrow[$class_col+2] : 0;
+                      $sales_bahp = $myrow[$class_col+3] ? $myrow[$class_col+3] : 0;
+                      $cost_other = $myrow[$class_col+4] ? $myrow[$class_col+4] : 0;
+                      $tarif      = $myrow[$class_col+5] ? $myrow[$class_col+5] : 0;
+                      $kso        = $myrow[$class_col+6] ? $myrow[$class_col+6] : 0;
+                      $unit_cost  = $myrow[$class_col+7] ? $myrow[$class_col+7] : 0;
+
+                      $sales_rs = $sales_rs + $cost_jp + $sales_bahp + $cost_other;
+                      $tarif    = $cost_dr + $sales_rs;
+
+                      $cek_ltid = $base->dbGetOne("SELECT ltid FROM laboratory_tarif
+                          WHERE fgid=$fgid
+                          AND lpid=".$record['lpid']."
+                          AND hcid=$hcid
+                          AND periode_id=$periode_id_upload");
+
+                      echo 'ltid ' . $cek_ltid . '<br>';
+
+                      if($cek_ltid=='')
+                      {
+                          $sql = "INSERT INTO laboratory_tarif
+                          (lpid, fgid, hcid, periode_id, periode_start, is_active,
+                          cost_dr, sales_rs, cost_jp, sales_bahp, cost_other,
+                          tarif, kso, unit_cost)
+                          VALUES
+                          (".$record['lpid'].",$fgid,$hcid,$periode_id_upload,
+                          '$periode_start','$is_active',
+                          $cost_dr,$sales_rs,$cost_jp,$sales_bahp,$cost_other,
+                          $tarif,$kso,$unit_cost)";
+                      }
+                      else
+                      {
+                          $sql = "UPDATE laboratory_tarif SET
+                          cost_dr=$cost_dr,
+                          sales_rs=$sales_rs,
+                          cost_jp=$cost_jp,
+                          sales_bahp=$sales_bahp,
+                          cost_other=$cost_other,
+                          tarif=$tarif,
+                          kso=$kso,
+                          unit_cost=$unit_cost
+                          WHERE ltid=$cek_ltid";
+                      }
+                      
+                      $ok = $base->dbquery($sql);
+
+                      $class_idx++;
+                  }
               }
-            }
-
-            // list tindakan dan tarif
-            if($myidx >= 8)
-            {
-              //this->myprint_r($myrow);
-
-              // tindakan
-
-              $record = array();
-
-              $record['lpid']     = $myrow[1];
-
-              if($myrow[2]=="") $error_msg .= "Kolom Lab Group masih kosong (CELL: B".$myidx.") <br>";
-              $lpgrname         = $myrow[2];
-
-              $lpgid          = $base->dbGetOne("SELECT lpgid FROM lab_paramgroup WHERE lpgrname = '".$lpgrname."'");              
-              if($lpgid=='')
-              {
-                $lpgid = $base->dbGetOne("SELECT nextval('lab_paramgroup_lpgid_seq')");
-
-                $recordgr = array();
-                $recordgr['lpgid'] = $lpgid;
-                $recordgr['lpgrname'] = $lpgrname;
-
-                $sqlgr = $base->db->getInsertSql($rsgr, $recordgr);
-
-                if($ok && $error_msg=='' && $sqlgr!='') // jika ok dan tidak ada pesan error
-                {
-                  $ok = $base->dbquery($sqlgr);
-                }
-              }
-
-              $record['lpgid']      = $lpgid;
-
-              $record['lpname']         = $myrow[3];
-              $record['lpsatuan']       = ($myrow[4]=='') ? '' : $myrow[4] ;
-
-              if($myrow[5]=="") $error_msg .= "Kolom Tipe Hasil masih kosong (CELL: E".$myidx.") <br>";
-              $record['tipe_hasil']       = $myrow[5];
-
-              $record['is_test']        = $myrow[6]=='f' ? 'f' : 't';
-							$record['is_active']        = $myrow[7]=='f' ? 'f' : 't';
-
-              //$this->myprint_r($record);
-
-              if($record['lpid']=='')  // insert
-              {
-                $record['lpid'] = $base->dbGetOne("SELECT nextval('laboratory_param_lpid_seq')");
-
-                $sql = "SELECT * FROM laboratory_param WHERE 1=2";
-                $rsi  = $base->dbQuery($sql);
-                $sqli = $base->db->getInsertSql($rsi, $record);
-              }
-              else  // update
-              {
-                $sql = "SELECT * FROM laboratory_param WHERE lpid = ".$record['lpid'];
-                $rsi  = $base->dbQuery($sql);
-                $sqli = $base->db->getUpdateSql($rsi, $record);
-              }
-
-              if($ok && $error_msg=='' && $sqli!='') // jika ok dan tidak ada pesan error
-              {
-                $ok = $base->dbquery($sqli);
-              }
-
-              // tarif
-              $class_idx = 0;
-              foreach ($list_kelas as $classidx => $class_detail) 
-              {
-                $class_array = explode(":", $class_detail);
-                $hcid = $class_array[1];
-
-                $class_col = ($class_idx * $col_wide) + $col_start;
-
-                $record_tarif = array();
-
-                $record_tarif['cost_dr']    = $myrow[$class_col];
-                $record_tarif['sales_rs']   = $myrow[++$class_col];
-                $record_tarif['cost_jp']    = $myrow[++$class_col];
-                $record_tarif['sales_bahp'] = $myrow[++$class_col];
-                $record_tarif['cost_other'] = $myrow[++$class_col];
-                $record_tarif['tarif']      = $myrow[++$class_col];
-                $record_tarif['kso']        = $myrow[++$class_col];
-                $record_tarif['unit_cost']  = $myrow[++$class_col];
-
-                $record_tarif['sales_rs']   = $record_tarif['sales_rs'] + $record_tarif['cost_jp'] + $record_tarif['sales_bahp'] + $record_tarif['cost_other'];
-                $record_tarif['tarif']      = $record_tarif['cost_dr'] + $record_tarif['sales_rs'];
-
-                //$this->myprint_r($record_tarif);
-
-                $cek_ltid = $base->dbGetOne("SELECT ltid 
-                                              FROM laboratory_tarif a 
-                                              WHERE a.fgid=$fgid AND a.lpid = ".$record['lpid']." AND hcid=".$hcid." AND periode_id = ".$periode_id_upload);
-
-                if($cek_ltid=='') // insert`
-                {
-                  $record_tarif['lpid']           = $record['lpid'];
-                  $record_tarif['fgid']           = $fgid;
-                  $record_tarif['hcid']           = $hcid;
-                  $record_tarif['periode_id']     = $periode_id_upload;
-                  $record_tarif['periode_start']  = $periode_start;
-                  $record_tarif['is_active']      = $is_active;
-
-                  $sql = "SELECT * FROM laboratory_tarif WHERE 1=2";
-                  $rsi  = $base->dbQuery($sql);
-                  $sqli = $base->db->getInsertSql($rsi, $record_tarif);
-                }
-                else //  update
-                {
-                  $sql = "SELECT * FROM laboratory_tarif WHERE ltid = ".$cek_ltid;
-                  $rsi  = $base->dbQuery($sql);
-                  $sqli = $base->db->getUpdateSql($rsi, $record_tarif);
-                }
-
-                if($ok && $error_msg=='' && $sqli!='') // jika ok dan tidak ada pesan error
-                {
-                  $ok = $base->dbquery($sqli);
-                }
-
-                $class_idx++;
-              }
-            }
           }
+
         }
 
         if($error_msg!='')
@@ -1236,11 +1222,10 @@ class lab_tarif_upload extends laboratory
       }
       elseif($myact=='download')
       {
-
         require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
-        $objReader = PHPExcel_IOFactory::createReader('Excel5');
+        $objReader = PHPExcel_IOFactory::createReader('Excel2007');
         ob_end_clean();
-        $objPHPExcel = $objReader->load("classes/modules/migrasi_import/excel/updol_laboratorium_tarif.xls");
+        $objPHPExcel = $objReader->load("classes/modules/migrasi_import/excel/updol_laboratorium_tarif_new.xlsx");
         
         // MASTER DATA tarif LAB
         $objPHPExcel->setActiveSheetIndex(0);
@@ -1249,114 +1234,115 @@ class lab_tarif_upload extends laboratory
         $fgtext = $base->dbGetone("SELECT fgid||':'||fgname FROM firm_group WHERE fgid = ".$fgid);
         $objPHPExcel->getActiveSheet()->setCellValue("B4", $fgtext);
 
-        // set kolom kelas
-        $sql = "SELECT a.*
-            FROM hotel_class a
-            ORDER BY a.hcid";
+        // ambil kelas
+        $sql = "SELECT a.* FROM hotel_class a ORDER BY a.hcid";
         $rsclass = $base->dbquery($sql);
 
-        // colom tarif dimulai dari 
+        // kolom tarif dimulai dari
         $col_start = 7;
-        $col_wide = 8;
-
+        $col_wide  = 8;
         $class_idx = 0;
 
         while (!$rsclass->EOF)
         {
-          $class_col = ($class_idx * $col_wide) + $col_start;
+            $class_col = ($class_idx * $col_wide) + $col_start;
+            $col_char_start = PHPExcel_Cell::stringFromColumnIndex($class_col);
 
-          $col_char_start = PHPExcel_Cell::stringFromColumnIndex($class_col);
+            // nama kelas
+            $kelastext = $rsclass->fields['class_name'].':'.$rsclass->fields['hcid'];
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow($class_col, 6, $kelastext);
 
-          // nama kelas
-          $kelastext = $rsclass->fields['class_name'].':'.$rsclass->fields['hcid'];
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow($class_col, 6, $kelastext);
+            // sub header
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow($class_col,   7, 'DR');
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col,7, 'RS');
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col,7, 'JP');
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col,7, 'BAHP');
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col,7, 'OTHER');
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col,7, 'TOTAL');
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col,7, 'KSO');
+            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col,7, 'UNIT COST');
 
-          // sub tarif
-          // DR RS  JP  BAHP  OTHER TOTAL KSO
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow($class_col, 7, 'DR');
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'RS');
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'JP');
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'BAHP');
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'OTHER');
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'TOTAL');
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'KSO');
-          $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, 7, 'UNIT COST');
+            $col_char_end = PHPExcel_Cell::stringFromColumnIndex($class_col);
 
-          $col_char_end = PHPExcel_Cell::stringFromColumnIndex($class_col);
+            // warna selang-seling per kelas
+            if($class_idx % 2 == 1)
+            {
+                $objPHPExcel->getActiveSheet()
+                    ->getStyle($col_char_start."6:".$col_char_end."7")
+                    ->getFill()
+                    ->setFillType(PHPExcel_Style_Fill::FILL_SOLID)
+                    ->getStartColor()
+                    ->setRGB('e3e3e3');
+            }
 
-          // set backgroud buat membedakan perkelas          
-          if($class_idx % 2 == 1)
-          {
-            $objPHPExcel->getActiveSheet()->getStyle($col_char_start."6:".$col_char_end."7")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('e3e3e3');
-          }
-
-          $class_idx++;
-
-          $rsclass->movenext();
+            $class_idx++;
+            $rsclass->movenext();
         }
 
-        $col_char_end = PHPExcel_Cell::stringFromColumnIndex($class_col + 6);
+        $col_char_end = PHPExcel_Cell::stringFromColumnIndex($class_col);
         $objPHPExcel->getActiveSheet()->getStyle('F6:'.$col_char_end.'7')->getFont()->setBold(true);
 
         // tampilkan data
-        if($with_data=='false')
-          $sql_filter = " AND 1=2 ";
-        else
-          $sql_filter = " AND 1=1 ";
+        $sql_filter = ($with_data=='false') ? " AND 1=2 " : " AND 1=1 ";  
 
-        $sql = "SELECT a.* , b.lpgrname
-                FROM laboratory_param a
-                    JOIN lab_paramgroup b ON a.lpgid = b.lpgid
-                WHERE 1=1
-                      ".$sql_filter."
-                ORDER BY a.lpgid, a.lpname";
+        $sql = "SELECT a.*, b.lpgrname
+          FROM laboratory_param a
+          JOIN lab_paramgroup b ON a.lpgid = b.lpgid
+          WHERE 1=1 ".$sql_filter."
+          ORDER BY a.lpgid, a.lpname";
         $rs = $base->dbquery($sql);
 
         $myidx = 8;
         while(!$rs->EOF)
         {
-          $objPHPExcel->getActiveSheet()->setCellValue("A".$myidx, $rs->fields['lpid']);
-          $objPHPExcel->getActiveSheet()->setCellValue("B".$myidx, $rs->fields['lpgrname']);
-          $objPHPExcel->getActiveSheet()->setCellValue("C".$myidx, $rs->fields['lpname']);
-          $objPHPExcel->getActiveSheet()->setCellValue("D".$myidx, $rs->fields['lpsatuan']);
-          $objPHPExcel->getActiveSheet()->setCellValue("E".$myidx, $rs->fields['tipe_hasil']);
-          $objPHPExcel->getActiveSheet()->setCellValue("F".$myidx, $rs->fields['is_test']);
-          $objPHPExcel->getActiveSheet()->setCellValue("G".$myidx, $rs->fields['is_active']);
+          $sheet = $objPHPExcel->getActiveSheet();
 
-          //cari detail harga yg sdh ada per kalas
-          $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso, COALESCE(b.unit_cost, 0) as unit_cost
-              FROM hotel_class a
-                 LEFT JOIN laboratory_tarif b
-                    ON (b.hcid=a.hcid AND b.lpid={$rs->fields['lpid']}
-                     AND b.fgid={$fgid} AND b.periode_id={$periode_id_download})
-              ORDER BY a.hcid";
-          $rs2 = $base->dbquery($sql);
+          $sheet->setCellValue("A".$myidx, $rs->fields['lpid']);
+          $sheet->setCellValue("B".$myidx, $rs->fields['lpgrname']);
+          $sheet->setCellValue("C".$myidx, $rs->fields['lpname']);
+          $sheet->setCellValue("D".$myidx, $rs->fields['lpsatuan']);
+          $sheet->setCellValue("E".$myidx, $rs->fields['tipe_hasil']);
+          $sheet->setCellValue("F".$myidx, $rs->fields['is_test']);
+          $sheet->setCellValue("G".$myidx, $rs->fields['is_active']);
+
+          // ambil tarif per kelas
+          $sql2 = "SELECT b.tarif,b.cost_dr,b.cost_jp,b.sales_bahp,
+                          b.cost_other,b.sales_rs,b.kso,
+                          COALESCE(b.unit_cost,0) as unit_cost
+                  FROM hotel_class a
+                  LEFT JOIN laboratory_tarif b
+                    ON (b.hcid=a.hcid 
+                    AND b.lpid={$rs->fields['lpid']}
+                    AND b.fgid={$fgid}
+                    AND b.periode_id={$periode_id_download})
+                  ORDER BY a.hcid";
+
+          $rs2 = $base->dbquery($sql2);
 
           $class_idx = 0;
 
           while (!$rs2->EOF)
           {
-            $class_col = ($class_idx * $col_wide) + $col_start;
-	    $unit_cost = $rs2->fields['unit_cost'];
+              $class_col = ($class_idx * $col_wide) + $col_start;
 
-		if ($unit_cost === null) {
-		    $unit_cost = 0;
-		}
+              $unit_cost = $rs2->fields['unit_cost'] ? $rs2->fields['unit_cost'] : 0;
 
-            $sales_rs = $rs2->fields['sales_rs'] - $rs2->fields['cost_jp'] - $rs2->fields['sales_bahp'] - $rs2->fields['cost_other'];
+              $sales_rs = $rs2->fields['sales_rs']
+                          - $rs2->fields['cost_jp']
+                          - $rs2->fields['sales_bahp']
+                          - $rs2->fields['cost_other'];
 
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow($class_col, $myidx, $rs2->fields['cost_dr']);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $sales_rs);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['cost_jp']);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['sales_bahp']);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['cost_other']);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['tarif']);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['kso']);
-            $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(++$class_col, $myidx, $unit_cost);
+              $sheet->setCellValueByColumnAndRow($class_col,   $myidx, $rs2->fields['cost_dr']);
+              $sheet->setCellValueByColumnAndRow(++$class_col, $myidx, $sales_rs);
+              $sheet->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['cost_jp']);
+              $sheet->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['sales_bahp']);
+              $sheet->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['cost_other']);
+              $sheet->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['tarif']);
+              $sheet->setCellValueByColumnAndRow(++$class_col, $myidx, $rs2->fields['kso']);
+              $sheet->setCellValueByColumnAndRow(++$class_col, $myidx, $unit_cost);
 
-            $class_idx++;
-
-            $rs2->movenext();
+              $class_idx++;
+              $rs2->movenext();
           }
 
           $myidx++;
@@ -1368,39 +1354,37 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
           $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
         }
+
         //END - MASTER DATA LAB
 
         //GROUP LAB
         $objPHPExcel->setActiveSheetIndex(1);
-        
+
         $sql = "SELECT * FROM lab_paramgroup ORDER BY lpgrname";
         $rs = $base->dbquery($sql);
 
         $myidx = 5;
+
         while(!$rs->EOF)
         {
-          $objPHPExcel->getActiveSheet()->setCellValue("A".$myidx, $rs->fields['lpgrname']);
-          $myidx++;
-          $rs->movenext();
+            $objPHPExcel->getActiveSheet()
+                ->setCellValue("A".$myidx, $rs->fields['lpgrname']);
+            $myidx++;
+            $rs->movenext();
         }
-        //END - GROUP LAB        
+        //END - GROUP LAB         
 
         // set sheet aktif yang pertama kali terbuka adalah sheet pertama
         $objPHPExcel->setActiveSheetIndex(0);
         
         // tutup 3 header dibawah jika tidak otomatis save as (download)
-        header('Content-Type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="updol_laboratorium_tarif.xls"');
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="updol_laboratorium_tarif.xlsx"');
         header('Cache-Control: max-age=0');
-        
-        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-        
-        // simpan di server
-        // $objWriter->save('upload_file/payment_ar/upload_payment_ar_result.xls');
-        // langsung download di browser
-        $objWriter->save('php://output');        
-        
-        exit;  
+
+        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+        $objWriter->save('php://output');
+        exit;     
       }
 
       $this->tpl = $tpl;
