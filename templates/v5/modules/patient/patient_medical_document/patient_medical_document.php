@@ -212,6 +212,7 @@
 		                $rs->fields['no_reg'],
                     $has_resume_access ? 1 : 0,
                     $rs->fields['ifirm_id'],
+                    $login_pid,
                 );
 				
                 $rs->MoveNext();

@@ -5152,6 +5152,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             var is_doc_need_access = arr[13];
             var allowSendResume = row[12];
             var ifirm_id = row[13];
+            var login_id = row[14];
 
             var allowDelete = (is_doc_need_access !== 't');
 
@@ -5198,7 +5199,8 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             if (row[9] == 2) {
               tpl += tpl7[0].outerHTML;
 
-              if (allowSendResume == 1 && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+              // Untuk kebutuhan testing di prod, hanya admin saja yang bisa muncul tombolnya
+              if (login_id == 1 && (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
                   tpl += tpl8[0].outerHTML;
               } else {
                   tpl8 = $(tpl8).prop('disabled', true)
