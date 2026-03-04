@@ -34021,11 +34021,18 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 				(CASE WHEN e.ftid = 1 THEN a.regpid END) AS jml_asuransi,
 				(CASE WHEN e.ftid = 2 THEN a.regpid END) AS jml_perusahaan,
 				(CASE WHEN e.ftid = 6 THEN a.regpid END) AS jml_rekanan,
-				(SELECT (CASE WHEN (SELECT COUNT(x.pid) FROM regpatient x WHERE x.pid = a.pid AND x.is_inpatient != 't' AND x.regpid <= a.regpid) > 1 THEN
-				      'L'
-				  ELSE
-				      'B' END)
-				) AS status_pasien,a.is_discharged,a.reg_status,a.regpid,b.sex
+CASE
+                    WHEN NOT EXISTS (
+                        SELECT 1
+                        FROM regpatient aa
+                        WHERE aa.pid = a.pid
+                        AND aa.reg_date < a.reg_date
+                    )
+                    AND COALESCE(b.old_rm, '') = ''
+                    THEN 'B'
+                    ELSE 'L'
+                END AS status_pasien
+				,a.is_discharged,a.reg_status,a.regpid,b.sex
 				FROM regpatient a
 				LEFT JOIN person b ON a.pid = b.pid
 				LEFT JOIN department c ON a.current_dept_nr = c.did
