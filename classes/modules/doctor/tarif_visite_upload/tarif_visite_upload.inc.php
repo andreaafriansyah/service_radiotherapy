@@ -199,7 +199,7 @@ class tarif_visite_upload extends doctor
 				elseif ($i==3)//detail header 
 				{				
 					//cari ID hcid
-				  for ($n=2;;$n+=5)
+				  for ($n=2;;$n+=6)
 				  {				  
 					  if ($csv[0][$n]=='') break;
 					  $_kelas = explode(':',$csv[0][$n]);
