@@ -2523,7 +2523,7 @@ class view_bill extends kasir
 
     function sub_bill_act ($base) /*{{{*/
     {
-	//    if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
+	//if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
 
 	
         $bill_data = $this->get_var('billdata', array());
@@ -3215,7 +3215,15 @@ class view_bill extends kasir
 
         if ($all_totround != 0 && $savedraft != 't') // if save final
         {
-            $coa_round = $base->dbGetOne("SELECT a.coaid FROM gl_coa a, configs_rs b WHERE b.data = a.coacode AND b.confname = 'coa_nom_roud'");
+            if($pasien_rawat_inap == 't'){
+	 	$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '402070199'");	
+	    }else{
+		if($cek_dept == 18){
+			$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '403030199'");	
+		}else{
+			$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '401070199'");
+		}
+	    } 
 
             if ($coa_round == '')
             {
