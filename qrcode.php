@@ -4,7 +4,7 @@
 header("Content-Type: image/png");
 
 //Set the content-length header
-header("Content-Length: " . filesize($filename));
+//header("Content-Length: " . filesize($filename));
 
 require_once("config/config.inc.php");
 
@@ -39,6 +39,9 @@ if ( !file_exists($filename) ) {
   // generating
   QRcode::png($data, $filename, $errorCorrectionLevel, $matrixPointSize, 2);
 }
+
+//Set the content-length header (dipindahkan setelah file ada)
+header("Content-Length: " . filesize($filename));
 
 // get file
 $fp = fopen($filename, 'rb');
