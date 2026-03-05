@@ -79,6 +79,19 @@
 	    $tipe = $this->get_var('tipe', 'regpid', 'txt');
 	    $from = $this->get_var('from');
 	    $did = $base->db->GetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
+
+      $login_pid = $this->S['userdata']->pid;
+
+      $has_resume_access = $base->dbGetOne("
+          SELECT 1
+          FROM doctor_dept b
+          JOIN emp e ON b.empid = e.empid
+          JOIN person p ON e.pid = p.pid
+          WHERE p.pid = {$login_pid}
+            AND b.did = 101
+          LIMIT 1
+      ");
+
             $addCond = '';
 	    $arrParam = [];
 
@@ -123,6 +136,7 @@
                         END) AS esign_status
 			,TO_CHAR(a.tanggal, 'DD Month YYYY') as doc_date
                    	,TO_CHAR(a.tanggal, 'HH24:MI:SS') as doc_time
+                    , c.ifirm_id
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
 		    JOIN regpatient c ON (a.regpid = c.regpid)
@@ -195,7 +209,10 @@
                     $esign_status,
                     $rs->fields['esign_status'],
                     $rs->fields['dept'],
-		    $rs->fields['no_reg'],
+		                $rs->fields['no_reg'],
+                    $has_resume_access ? 1 : 0,
+                    $rs->fields['ifirm_id'],
+                    $login_pid,
                 );
 				
                 $rs->MoveNext();
@@ -4013,6 +4030,103 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
         'message' => $ok ? 'Ok' : 'Error',
       );
     } /*}}}*/
+
+    function sub_apiSendResumeMedis(&$base)
+    {
+        // if($this->S['userdata']->pid==1) $base->db->debug=true;
+
+        $adlid = intval($this->get_var('adlid'));
+
+        if (empty($adlid)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'adlid kosong'
+            ]));
+        }
+
+        // Ambil data dokumen
+        $sql = "
+            SELECT 
+                a.regpid,
+                b.no_reg,
+                c.pdf_location_final,
+                c.title
+            FROM askep_data_list a
+            JOIN regpatient b ON a.regpid = b.regpid
+            JOIN esign_document c ON c.reff_id = a.adlid AND c.source = 'form_builder'
+            WHERE a.adlid = {$adlid}
+            LIMIT 1
+        ";
+
+        $rs = $base->dbQuery($sql);
+
+        if ($rs->EOF) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'Dokumen tidak ditemukan'
+            ]));
+        }
+
+        $no_reg = $rs->fields['no_reg'];
+        $pdf_location_final = $rs->fields['pdf_location_final'];
+        $title = $rs->fields['title'];
+
+        if (empty($pdf_location_final)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'File signed belum tersedia'
+            ]));
+        }
+
+        // Hanya dokumen resume medis yang dikirim
+        if (stripos($title,'resume medis') === false) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'Dokumen bukan resume medis'
+            ]));
+        }
+
+        $basedir = $base->kcfg['basedir'];
+
+        $source_file = $basedir . $pdf_location_final;
+
+        if (!file_exists($source_file)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'File tidak ditemukan'
+            ]));
+        }
+
+        // lokasi tujuan
+        $target_file = "hasil_penunjang/resume/".$no_reg."_".$adlid.".pdf";
+
+        $target_dir = dirname($basedir.$target_file);
+
+        if (!is_dir($target_dir)) {
+            mkdir($target_dir,0777,true);
+        }
+
+        $target_full = $basedir.$target_file;
+
+        // replace jika sudah ada
+        if (file_exists($target_full)) {
+            unlink($target_full);
+        }
+
+        if (!copy($source_file,$target_full)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'Gagal kirim file'
+            ]));
+        }
+
+        echo json_encode([
+            'success'=>true,
+            'message'=>'Resume berhasil dikirim'
+        ]);
+
+        die();
+    }
 
 	}
 
