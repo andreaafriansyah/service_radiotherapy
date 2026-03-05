@@ -39969,7 +39969,7 @@ ORDER BY nama_dokter
 
 	function sub_report_tpa ($base) /*{{{*/
     {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('report_tpa.html');
 
@@ -40038,7 +40038,7 @@ ORDER BY nama_dokter
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar
 				,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
-				,xx.sales_type, xx.sales_type_tambahan, xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
+				,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
 				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales
 				  FROM (
                   SELECT x.*
@@ -40050,37 +40050,42 @@ ORDER BY nama_dokter
                     ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
                     ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
 										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
-										, st.sales_name as sales_type, stt.sales_name as sales_type_tambahan
-										, (CASE WHEN ft.type_name IS NOT NULL THEN ft.type_name ELSE 'Pribadi' END) as type_name, tpa.tpa_name, ftpa.ifirm_name as firm_tpa, b.firm_txt as perusahaan
+										, (CASE WHEN ft.type_name IS NOT NULL THEN ft.type_name ELSE 'Pribadi' END) as type_name, tpa.tpa_name
+										, CASE 
+											WHEN b.firm_tpa_source = 'master_asuransi' THEN ftpa_mi.insurance_name
+											ELSE ftpa_if.ifirm_name
+										END AS firm_tpa
+										, CASE 
+											WHEN icr.corporate_source = 'insurance_firm' THEN corp_f.ifirm_name
+											ELSE corp_m.coorporate_name
+										END AS perusahaan
 										, b.referrer_dr AS tipe_rujuk, b.referrer_name AS nama_rujuk, rd.deptname AS asal_rujuk
 										, (CASE WHEN d.type_cob = 1 THEN 'COB Full Cover' WHEN d.type_cob = 2 THEN 'COB Partial Cover' ELSE '' END) AS type_cob
 										, CASE
 											-- PRIBADI
-											WHEN ft.type_name IS NULL
-												AND b.ifirm_id IS NULL
+											WHEN ft.type_name IS NULL AND b.ifirm_id IS NULL
 											THEN 'Pribadi'
 
 											-- BPJS
-											WHEN ft.type_name = 'BPJS'
-												AND b.ifirm_id = 1000
+											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000
 											THEN 'BPJS Kesehatan'
 
 											-- PRIVATE INSURANCE
-											WHEN ft.type_name = 'Asuransi'
-												AND ftpa.ifirm_name IS NOT NULL
-												AND (b.firm_txt IS NULL OR b.firm_txt = '')
+											WHEN ft.type_name = 'Asuransi'  
+												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+												AND (b.coorperate_id IS NULL OR b.coorperate_id = 0)
 											THEN 'Private Insurance'
 
 											-- CORPORATE INSURANCE
 											WHEN ft.type_name = 'Asuransi'
-												AND ftpa.ifirm_name IS NOT NULL
-												AND (b.firm_txt IS NOT NULL AND b.firm_txt <> '')
+												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
 											THEN 'Coorporate Insurance'
 
 											-- CORPORATE / GOVERNMENT
 											WHEN ft.type_name = 'Perusahaan'
-												AND ftpa.ifirm_name IS NULL
-												AND (b.firm_txt IS NOT NULL AND b.firm_txt <> '')
+												AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
 											THEN 'Coorporate/Goverment'
 
 											ELSE '-'
@@ -40095,25 +40100,40 @@ ORDER BY nama_dokter
 					LEFT JOIN department h ON (b.current_dept_nr = h.did)
 					LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
 					LEFT JOIN firm_group j ON (f.fgid = j.fgid)
-					LEFT JOIN sales_type st ON d.stid = st.stid
-					LEFT JOIN sales_type stt ON f.stid = stt.stid
 					LEFT JOIN firm_type ft ON (d.ftid = ft.ftid)
 					LEFT JOIN mst_tpa tpa ON (d.tpa_id = tpa.mtid)
-					LEFT JOIN insurance_firm ftpa ON (b.firm_tpa = ftpa.ifirm_id)
+					-- S : Asuransi TPA
+					LEFT JOIN insurance_firm ftpa_if ON (b.firm_tpa = ftpa_if.ifirm_id 
+							AND b.firm_tpa_source = 'insurance_firm')
+					LEFT JOIN mst_insurance ftpa_mi ON (b.firm_tpa = ftpa_mi.mid 
+							AND b.firm_tpa_source = 'master_asuransi')
+					-- E : Asuransi TPA
+
+					-- S : Coorporate Insurance
+					LEFT JOIN insurance_corporate_rel icr ON (icr.ifirm_id = b.ifirm_id 
+							AND icr.corporate_ifirm_id = b.coorperate_id)
+					LEFT JOIN mst_coorporate_insurance corp_m ON (b.coorperate_id = corp_m.mcid 
+							AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
+					LEFT JOIN insurance_firm corp_f ON (b.coorperate_id = corp_f.ifirm_id 
+							AND icr.corporate_source = 'insurance_firm')
+					-- E: Coorporate Insurance
+
 					LEFT JOIN referrer_dept rd ON b.rdid = rd.rdid
                     WHERE 1=1--b.is_inpatient IS TRUE
                     AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
-                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), st.sales_name, stt.sales_name,ft.type_name, tpa.tpa_name, ftpa.ifirm_name, b.firm_txt, b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date),ft.type_name, tpa.tpa_name
+					, ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source
+					, b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob, b.coorperate_id
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
                   GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                  ,x.subtotal,x.disc,x.rounding,x.total
-				 ,x.sales_type, x.sales_type_tambahan,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
+				 ,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
                   )xx
-                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar, xx.sales_type, xx.sales_type_tambahan,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 
@@ -40199,38 +40219,20 @@ ORDER BY nama_dokter
         $cb_grup = $rsg->getMenu2('fgid',$fgid,true,true,0,"class='textboxt' id='fgid'");
 
         $tpl->assign(array(
-            'TITLE'                 => ('Laporan TPA'),
-						'CB_TIPE'               => $cb_tipe,
-						'CB_FIRM'								=> $cb_firm,
-						'CB_GRUP'								=> $cb_grup,
+            'TITLE'                 => ('Laporan Payor Mix Sales'),
+			'CB_TIPE'               => $cb_tipe,
+			'CB_FIRM'								=> $cb_firm,
+			'CB_GRUP'								=> $cb_grup,
             'VTGL1'                 => $tgl1,
             'VTGL2'                 => $tgl2,
-						'VFGID_JADI'						=> $fgid_jadi,
-            'tot_adm'              	=> $this->format_money($base, $tot_adm),
-            'tot_alat'              => $this->format_money($base, $tot_alat),
-            'tot_tdk'              	=> $this->format_money($base, $tot_tdk),
-            'tot_lab'              	=> $this->format_money($base, $tot_lab),
-            'tot_rad'              	=> $this->format_money($base, $tot_rad),
-            'tot_kamar'             => $this->format_money($base, $tot_kamar),
-            'tot_visit'             => $this->format_money($base, $tot_visit),
-            'tot_operasi'           => $this->format_money($base, $tot_operasi),
-            'tot_persalinan'   		=> $this->format_money($base, $tot_persalinan),
-            'tot_obat'              => $this->format_money($base, $tot_obat),
-            'tot_facility'          => $this->format_money($base, $tot_facility),
-            'tot_mcu'               => $this->format_money($base, $tot_mcu),
-            'tot_paket'             => $this->format_money($base, $tot_paket),
-            'tot_darah'             => $this->format_money($base, $tot_darah),
-            'tot_ambulance'    		=> $this->format_money($base, $tot_ambulance),
-            'tot_hemo'              => $this->format_money($base, $tot_hemo),
-            'tot_rehab'             => $this->format_money($base, $tot_rehab),
-            'tot_biaya_lain'        => $this->format_money($base, $tot_biaya_lain),
+			'VFGID_JADI'						=> $fgid_jadi,
             'tot_subtotal'          => $this->format_money($base, $tot_subtotal),
             'tot_disc'              => $this->format_money($base, $tot_disc),
             'tot_rounding'          => $this->format_money($base, $tot_rounding),
             'tot_total'             => $this->format_money($base, $tot_total),
             'tot_piutang'           => $this->format_money($base, $tot_piutang),
-						'tot_piutang_tambahan'  => $this->format_money($base, $tot_piutang_tambahan),
-						'tot_piutang_karyawan'  => $this->format_money($base, $tot_piutang_karyawan),
+			'tot_piutang_tambahan'  => $this->format_money($base, $tot_piutang_tambahan),
+			'tot_piutang_karyawan'  => $this->format_money($base, $tot_piutang_karyawan),
             'tot_diskon'            => $this->format_money($base, $tot_diskon),
             'tot_transfer'          => $this->format_money($base, $tot_transfer),
             'tot_cash'              => $this->format_money($base, $tot_cash),
@@ -40243,9 +40245,9 @@ ORDER BY nama_dokter
             'tot_debet_bri'         => $this->format_money($base, $tot_debet_bri),
             'tot_debet_cimb'        => $this->format_money($base, $tot_debet_cimb),
             'tot_debet_mandiri'     => $this->format_money($base, $tot_debet_mandiri),
-						'tot_multipayment'      => $this->format_money($base, $tot_multipayment),
+			'tot_multipayment'      => $this->format_money($base, $tot_multipayment),
             'SID'                   => MYSID,
-						'VTGL1'                 => $tgl1,
+			'VTGL1'                 => $tgl1,
             'VTG1'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
             'VTGL2'                 => $tgl2,
             'VTG2'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),

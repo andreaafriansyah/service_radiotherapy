@@ -88,3 +88,26 @@ CREATE TABLE public.mst_specialist (
 );
 
 ALTER TABLE mst_specialist OWNER TO terakorp;
+
+
+CREATE TABLE public.mst_insurance (
+	mid int4 NOT NULL,
+	create_id int4 NULL,
+	modify_id int4 NULL,
+	create_time timestamp DEFAULT now() NULL,
+	modify_time timestamp DEFAULT now() NULL,
+	insurance_name bpchar(255) NULL,
+	is_status bool DEFAULT true NULL,
+	CONSTRAINT mst_insurance_pkey PRIMARY KEY (mid)
+);
+
+ALTER TABLE mst_insurance OWNER TO terakorp;
+
+ALTER TABLE insurance_firm 
+ADD COLUMN insurance_coorporate_source VARCHAR(20) DEFAULT 'insurance_firm';
+
+ALTER TABLE insurance_corporate_rel 
+ADD COLUMN corporate_source VARCHAR(20) DEFAULT 'mst_coorporate';
+
+ALTER TABLE regpatient 
+ADD COLUMN firm_tpa_source VARCHAR(20) DEFAULT 'insurance_firm';

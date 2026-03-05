@@ -19057,7 +19057,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
                 ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
-                ,xx.sales_type, xx.sales_type_tambahan, xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
+                ,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
 				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales
 				  FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
@@ -19093,8 +19093,8 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
                     ,SUM(CASE WHEN a.bphid IN(27,32) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as mcu
                     ,SUM(CASE WHEN a.bphid = 31 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as paket
                     ,SUM(CASE WHEN a.bphid = 33 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as darah
-					,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0)
-					WHEN a.bphid = 3 AND lower(a.description) LIKE '%ambulance%' THEN COALESCE(a.amount, 0) + COALESCE(a.potongan, 0) + COALESCE(a.discount, 0)  ELSE 0 END) as ambulance
+					          ,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0)
+					          WHEN a.bphid = 3 AND lower(a.description) LIKE '%ambulance%' THEN COALESCE(a.amount, 0) + COALESCE(a.potongan, 0) + COALESCE(a.discount, 0)  ELSE 0 END) as ambulance
                     ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as hemo
                     ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rehab
                     ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') AND a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,24,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as biaya_lain
@@ -19104,38 +19104,43 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
                     ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
                     ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
 										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
-										, st.sales_name as sales_type, stt.sales_name as sales_type_tambahan
-										, ft.type_name, tpa.tpa_name, ftpa.ifirm_name as firm_tpa, b.firm_txt as perusahaan
+										, ft.type_name, tpa.tpa_name
+                    , CASE 
+											WHEN b.firm_tpa_source = 'master_asuransi' THEN ftpa_mi.insurance_name
+											ELSE ftpa_if.ifirm_name
+										END AS firm_tpa
+										, CASE 
+											WHEN icr.corporate_source = 'insurance_firm' THEN corp_f.ifirm_name
+											ELSE corp_m.coorporate_name
+										END AS perusahaan
 										, b.referrer_dr AS tipe_rujuk, b.referrer_name AS nama_rujuk, rd.deptname AS asal_rujuk
 										, (CASE WHEN d.type_cob = 1 THEN 'COB Full Cover' WHEN d.type_cob = 2 THEN 'COB Partial Cover' ELSE '' END) AS type_cob
                     , CASE
                         -- PRIBADI
-                        WHEN ft.type_name IS NULL
-                          AND b.ifirm_id IS NULL
-                        THEN 'Pribadi'
+											  WHEN ft.type_name IS NULL AND b.ifirm_id IS NULL
+											  THEN 'Pribadi'
 
-                        -- BPJS
-                        WHEN ft.type_name = 'BPJS'
-                          AND b.ifirm_id = 1000
-                        THEN 'BPJS Kesehatan'
+											-- BPJS
+											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000
+											THEN 'BPJS Kesehatan'
 
-                        -- PRIVATE INSURANCE
-                        WHEN ft.type_name = 'Asuransi'
-                          AND ftpa.ifirm_name IS NOT NULL
-                          AND (b.firm_txt IS NULL OR b.firm_txt = '')
-                        THEN 'Private Insurance'
+											-- PRIVATE INSURANCE
+											WHEN ft.type_name = 'Asuransi'
+												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+												AND (b.coorperate_id IS NULL OR b.coorperate_id = 0)
+											THEN 'Private Insurance'
 
-                        -- CORPORATE INSURANCE
-                        WHEN ft.type_name = 'Asuransi'
-                          AND ftpa.ifirm_name IS NOT NULL
-                          AND (b.firm_txt IS NOT NULL AND b.firm_txt <> '')
-                        THEN 'Coorporate Insurance'
+											-- CORPORATE INSURANCE
+											WHEN ft.type_name = 'Asuransi'
+												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+											THEN 'Coorporate Insurance'
 
-                        -- CORPORATE / GOVERNMENT
-                        WHEN ft.type_name = 'Perusahaan'
-                          AND ftpa.ifirm_name IS NULL
-                          AND (b.firm_txt IS NOT NULL AND b.firm_txt <> '')
-                        THEN 'Coorporate/Goverment'
+											-- CORPORATE / GOVERNMENT
+											WHEN ft.type_name = 'Perusahaan'
+												AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+											THEN 'Coorporate/Goverment'
 
                         ELSE '-'
                       END AS tipe_sales
@@ -19145,30 +19150,46 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
                     LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
-					LEFT JOIN person g ON (b.doctor_id = g.pid)
-					LEFT JOIN department h ON (b.current_dept_nr = h.did)
-					LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
-					LEFT JOIN firm_group j ON (f.fgid = j.fgid)
-					LEFT JOIN sales_type st ON d.stid = st.stid
-					LEFT JOIN sales_type stt ON f.stid = stt.stid
-					LEFT JOIN firm_type ft ON (d.ftid = ft.ftid)
-					LEFT JOIN mst_tpa tpa ON (d.tpa_id = tpa.mtid)
-					LEFT JOIN insurance_firm ftpa ON (b.firm_tpa = ftpa.ifirm_id)
-					LEFT JOIN referrer_dept rd ON b.rdid = rd.rdid
+                    LEFT JOIN person g ON (b.doctor_id = g.pid)
+                    LEFT JOIN department h ON (b.current_dept_nr = h.did)
+                    LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
+                    LEFT JOIN firm_group j ON (f.fgid = j.fgid)
+                    LEFT JOIN firm_type ft ON (d.ftid = ft.ftid)
+                    LEFT JOIN mst_tpa tpa ON (d.tpa_id = tpa.mtid)
+                    LEFT JOIN referrer_dept rd ON b.rdid = rd.rdid
+
+                    -- S : Asuransi TPA
+                    LEFT JOIN insurance_firm ftpa_if ON (b.firm_tpa = ftpa_if.ifirm_id 
+                        AND b.firm_tpa_source = 'insurance_firm')
+                    LEFT JOIN mst_insurance ftpa_mi ON (b.firm_tpa = ftpa_mi.mid 
+                        AND b.firm_tpa_source = 'master_asuransi')
+                    -- E : Asuransi TPA
+
+                    -- S : Coorporate Insurance
+                    LEFT JOIN insurance_corporate_rel icr ON (icr.ifirm_id = b.ifirm_id 
+                        AND icr.corporate_ifirm_id = b.coorperate_id)
+                    LEFT JOIN mst_coorporate_insurance corp_m ON (b.coorperate_id = corp_m.mcid 
+                        AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
+                    LEFT JOIN insurance_firm corp_f ON (b.coorperate_id = corp_f.ifirm_id 
+                        AND icr.corporate_source = 'insurance_firm')
+                    -- E: Coorporate Insurance
+
                     WHERE 1=1--b.is_inpatient IS TRUE
                     AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
-                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), st.sales_name, stt.sales_name,ft.type_name, tpa.tpa_name, ftpa.ifirm_name, b.firm_txt, b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), ft.type_name, tpa.tpa_name
+                    , ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source
+					          , b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob, b.coorperate_id
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
                   GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                   ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
                   ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
-                  x.subtotal,x.disc,x.rounding,x.total,x.sales_type, x.sales_type_tambahan,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
+                  x.subtotal,x.disc,x.rounding,x.total,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
                   )xx
-                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar, xx.sales_type, xx.sales_type_tambahan,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 

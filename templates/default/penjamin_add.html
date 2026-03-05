@@ -20,12 +20,6 @@ function chkform_addform(addform)
             return false;
         }
 
-        var corpCount = $("input[name='corporate_ifirm_id[]']").length;
-            if (corpCount == 0) {
-                alert('Corporate Insurance wajib diisi');
-                return false;
-            }
-
         if (!checkBlank(addform.insurance_tpa)) {
             alert('Asuransi wajib diisi');
             addform.insurance_tpa.focus();
@@ -179,8 +173,8 @@ function toggleAsuransiField() {
         toggleTypeCob();
 
     } else {
-
         $('.field-asuransi').hide();
+        toggleTypeCob();
 
     }
 }
@@ -190,7 +184,7 @@ function toggleTypeCob() {
     let cobVal  = $('#is_cob').val();
     let ftidVal = $('#ftid').val();
 
-    if (ftidVal == '1' && cobVal == '1') {
+    if (cobVal == '1') {
         $('#fieldset_type_cob').show();
     } else {
         $('#fieldset_type_cob').hide();
@@ -457,7 +451,7 @@ function removeCorporate(el)
                         {VMST_TPA}
                     </div>
                 </fieldset>
-                <fieldset class="sxt field-asuransi">
+                <fieldset class="sxt">
                     <div>
                         <label class="required">{{COB}} *</label>
                         {VCOB}
@@ -472,7 +466,7 @@ function removeCorporate(el)
 
                 <fieldset class="thd field-asuransi">
                     <div>
-                        <label class="required">Corporate Insurance *</label>
+                        <label>Corporate Insurance</label>
 
                         <div class="corporate-box">
 

@@ -67,6 +67,7 @@ class MasterData extends Modules
 					$base->getLang('Penjamin')=>array('insurance.png',array( 
 						$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
 						$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
+						$base->getLang('Daftar Asuransi') => '?mod=penjamin&cmd=list_tpa_insurance&' . MYSID,
 						$base->getLang('Daftar Perusahan') => '?mod=penjamin&cmd=list_corporate_insurance&' . MYSID,
 						$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 			     	$base->getLang('Setup Diskon & Promo')  					=> '?mod=promo_tarif&' . MYSID,
