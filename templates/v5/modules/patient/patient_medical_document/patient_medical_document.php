@@ -151,11 +151,11 @@
 								$judul_file = '';
                 if ($rs->fields['is_scan'] == 't') {
                     $file_loc = $rs->fields['data_askep'];
-										$data_json = json_decode($rs->fields['data_json'], true);
-										$judul_file = $data_json['file_title'];
+		    $data_json = json_decode($rs->fields['data_json'], true);
+		    $judul_file = $data_json['file_title'];
                 } elseif ($rs->fields['is_form_builder']=='t') {
                     $file_loc = $base->kcfg['relpath'].'templates/'.$_SESSION['template']."/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid=$pid&regnum=$regnum&regpid=$regpid&adlid={$rs->fields['adlid']}";
-								}
+		}
 
                 if ($rs->fields['is_cancel'] == 't')
                 {
@@ -1269,7 +1269,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
-		'REGNUM'	    => $regnum,						
+		'REGNUM'	    => $rs_header->fields['no_reg'],						
                 'DATA'              => $rs->fields['form_data'],
                 'RESULTS'           => $results,
                 'MSG_ERR'           => $results_404,

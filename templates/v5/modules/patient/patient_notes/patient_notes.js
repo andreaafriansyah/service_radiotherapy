@@ -5132,11 +5132,10 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             var allowDelete = (is_doc_need_access !== 't');
 
             if (is_upload == 't') {
-							var url_prn = `#m/patient/patient_medical_document/?cmd=viewAskepPdf&pid=${pid}&regpid=${regpid}&regnum=${regnum}&adlid=${adlid}`;
-						} else if (is_form_builder == 't' || is_scan == 't') {
+		var url_prn = `#m/patient/patient_medical_document/?cmd=viewAskepPdf&pid=${pid}&regpid=${regpid}&regnum=${regnum}&adlid=${adlid}`;
+	    } else if (is_form_builder == 't' || is_scan == 't') {
               var url_prn = file_loc;
-            }
-            else {
+            } else {
               var url_prn = link_prn+'&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
             }
 
