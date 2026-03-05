@@ -2409,6 +2409,7 @@
 			}elseif ($source == 'form_builder' && $reg->fields['ifirm_id'] != 1000 && stripos($title, 'resume medis') !== false && $reg->fields['is_inpatient'] == 't') {
 			    $penunjang_filename = "hasil_penunjang/resume/" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
 			}else if ($source == 'purchasing'){
+			   // penambahan copy ke tte_po
 			    $penunjang_filename = "tte_po/" . $nama_po . '-' . $reff_id . ".pdf";
 			    
 			}
