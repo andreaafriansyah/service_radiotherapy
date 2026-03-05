@@ -4008,6 +4008,28 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     });
 });
 
+$(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #BtnSendResume', function () {
+
+    var pid = $(this).attr('data-pid'),
+        regpid = $(this).attr('data-regpid'),
+        regnum = $(this).attr('data-regnum'),
+        alid = $(this).attr('data-alid'),
+        adlid = $(this).attr('data-adlid');
+
+    $.SmartMessageBox({
+        title: "Kirim Resume Medis?",
+        content: "Resume medis yang sudah ditandatangani akan dikirim ke Portal. Lanjutkan?",
+        buttons: "[Tidak][Kirim]"
+    }, function (ButtonPress) {
+
+        if (ButtonPress == "Kirim") {
+            t.sendResume(pid, regpid, regnum, alid, adlid);
+        }
+
+    });
+
+});
+
     $(document).off('click', '#back').on('click', '#back', function(){
       loadURL('#' + _AURL[1], $('div[id=content]'));
     });
@@ -5128,6 +5150,9 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             var is_old_templates = arr[11];
             var is_final = arr[12];
             var is_doc_need_access = arr[13];
+            var allowSendResume = row[12];
+            var ifirm_id = row[13];
+            var login_id = row[14];
 
             var allowDelete = (is_doc_need_access !== 't');
 
@@ -5162,12 +5187,27 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             tpl7 = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
             tpl7 = $(tpl7).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
 
+            tpl8 = $.parseHTML(tplBtnSendResume.innerHTML.trim());
+            tpl8 = $(tpl8).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
+
             //console.log(arr[6] + ' => ' + url);
+
+            var allowedFirm = [1000];
 
             tpl = '';
             // if (row[9] != -1) {
             if (row[9] == 2) {
               tpl += tpl7[0].outerHTML;
+
+              // Untuk kebutuhan testing di prod, hanya admin saja yang bisa muncul tombolnya
+              if (login_id == 1 && (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+                  tpl += tpl8[0].outerHTML;
+              } else {
+                  tpl8 = $(tpl8).prop('disabled', true)
+                                .attr('title','Hanya UPJ yang dapat mengirim dokumen resume');
+                  tpl += tpl8[0].outerHTML;
+              }
+
               tpl2.hide();
             }
 
@@ -6073,6 +6113,66 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
         async: false,
         cache: false
     });
+},
+
+sendResume: function (pid, regpid, regnum, alid, adlid) {
+
+    $.ajax({
+        url: _PATH + '/modules/patient/patient_medical_document',
+        data: {
+            cmd: 'apiSendResumeMedis',
+            JWT: _JWT,
+            pid: pid,
+            regpid: regpid,
+            regnum: regnum,
+            alid: alid,
+            adlid: adlid
+        },
+        type: 'GET',
+        dataType: 'JSON',
+
+        error: function (req, stat, err) {
+            return false;
+        },
+
+        success: function (data) {
+
+            if (data.status == 'expired') {
+                getToken(_JWT, 'PatientNotes', 'sendResume', { pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid });
+                return false;
+            }
+
+            let title = data.success ? 'Sukses' : 'Gagal';
+            let content = data.message;
+
+            if (data.success) {
+
+                PatientNotes.updateData();
+
+                var color = "#739E73";
+                var icon = "fa fa-check";
+
+            } else {
+
+                var color = "#C46A69";
+                var icon = "fa fa-warning shake animated";
+
+            }
+
+            $.bigBox({
+                title: title,
+                content: content,
+                color: color,
+                icon: icon,
+                timeout: 3000
+            });
+
+        },
+
+        async: false,
+        cache: false
+    });
+
 },
 
   setSoapValue: function() {
