@@ -1750,6 +1750,7 @@ WHERE
                 $recb['delete_id']      = $this->S['userdata']->pid;
                 $recb['delete_note']    = 'Update';
 
+                $recb['ip_address'] = $this->get_var('ip_address_user');
                 $sqlb = $base->db->GetInsertSQL($rsb, $recb);
                 $ok = $base->dbQuery($sqlb);
 
@@ -1760,6 +1761,20 @@ WHERE
 
                     $sql = $base->db->GetUpdateSQL($rs, $rec);
                     $ok = $base->dbQuery($sql);
+                }
+
+                // dibuat untuk kebutuhan history dokumen
+                if($final == 't'){
+                    $sqlb = "SELECT * FROM askep_data_list_backup WHERE 1 = 2";
+                    $rsb = $base->dbQuery($sqlb);
+
+                    $recb = $rec;
+                    $recb['delete_id']      = $this->S['userdata']->pid;
+                    $recb['delete_note']    = 'Update';
+
+                    $recb['ip_address'] = $this->get_var('ip_address_user');
+                    $sqlb = $base->db->GetInsertSQL($rsb, $recb);
+                    $ok = $base->dbQuery($sqlb);
                 }
             }
             else
@@ -2753,76 +2768,217 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             $tpl->echoParsedPage();
         } /*}}}*/
 
-        function sub_historyAskepForm (&$base) /*{{{*/
-        {
-            $tpl = $base->_get_tpl('modules/patient/patient_medical_document/history_askep_form.html');
+  function compareJsonSeparated($old, $new, $excludeFields = []) {
 
-            $tpl->defineDynamicBlock('row');
-            $adlid = intval($this->get_var('adlid'));
-            $pid = intval($this->get_var('pid'));
-            $regnum = $this->get_var('regnum');
-            $regpid = intval($this->get_var('regpid'));
+      $result = [
+          'modified' => [],
+          'added'    => []
+      ];
 
-            $addSQL = "";
-            if ($adlid != 0)
-                $addSQL = "AND b.adlid = ".$adlid;
-            else
-                $addSQL = "AND b.regpid = ".$regpid;
+      foreach ($new as $key => $value) {
 
-            $sql = "SELECT b.adlib, b.tanggal, b.delete_note, a.name_real AS delby, c.name_real AS createby, z.listname, b.delete_time
-                    FROM askep_data_list_backup b
-                    LEFT JOIN person a ON b.delete_id = a.pid
-                    LEFT JOIN person c ON b.create_id = c.pid
-                    LEFT JOIN askep_list z ON b.alid = z.alid
-                    WHERE 1 = 1 $addSQL
-                    ORDER BY b.delete_time DESC";
-            $rs = $base->dbQuery($sql);
+          // ====== PENGECUALIAN FIELD ======
+          if (in_array($key, $excludeFields)) {
+              continue;
+          }
 
-            if ($rs->EOF)
-            {
-                $tpl->assignDynamic('row', array(
-                    'listname'  => '',
-                    'tanggal'   => '',
-                    'delby'     => '',
-                    'createby'  => '',
-                    'note'      => '&nbsp;',
-                    'button'      => '',
-                ));
+          // Abaikan field yang diawali underscore
+          if (substr($key, 0, 1) === '_') {
+              continue;
+          }
 
-                $tpl->parseConcatDynamic('row');
-            }
+          $oldVal = isset($old[$key]) ? $old[$key] : null;
 
-            while (!$rs->EOF)
-            {
-                $tpl->assignDynamic('row', array(
-                    'tanggal'   => date('d-m-Y H:i',strtotime($rs->fields['delete_time'])),
-                    'delby'     => $rs->fields['delby'],
-                    'createby'  => $rs->fields['createby'],
-                    'note'      => $rs->fields['delete_note'],
-                    'listname'  => $rs->fields['listname'],
-                    'button' => '<input class="btn" type="button" value="View"
-                                    onclick="openAskepPopup(' . (int)$rs->fields['adlib'] . ')"
-                                />'
-                ));
+          // Normalisasi kosong
+          $isOldEmpty = ($oldVal === null || trim((string)$oldVal) === '' || $oldVal === []);
+          $isNewEmpty = ($value === null || trim((string)$value) === '' || $value === []);
 
-                $tpl->parseConcatDynamic('row');
-                $rs->MoveNext();
-            }
+          // ===== PENAMBAHAN =====
+          if ($isOldEmpty && !$isNewEmpty) {
+              $result['added'][$key] = $value;
+          }
 
-            $tpl->Assign(array(
-                'PATH_ASSETS'       => '../../../../../',
-                'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
-                'RND'               => rand(999,999999),
-                'ADLID'             => $adlid,
-                'ALID'              => $rs->fields['alid'],
-                'PID'               => $pid,
-                'REGPID'            => $regpid,
-                'PROFILE_HEADER'    => _getProfilePasientHeader($base, $pid, $regnum, $jwt, $regpid),
-                'NAV'               => _getNav($base, $pid, $regnum, $jwt, $regpid),
-          ));
+          // ===== PERUBAHAN =====
+          elseif (!$isOldEmpty && !$isNewEmpty && $oldVal != $value) {
+              $result['modified'][$key] = [
+                  'old' => $oldVal,
+                  'new' => $value
+              ];
+          }
+      }
 
-          $tpl->echoParsedPage();
-        } /*}}}*/
+      return $result;
+  }
+
+  function sub_historyAskepForm (&$base) /*{{{*/
+  {
+      $tpl = $base->_get_tpl('modules/patient/patient_medical_document/history_askep_form.html');
+
+      //if($this->S['userdata']->pid == 1)$base->db->debug = true;
+      $tpl->defineDynamicBlock('row');
+
+      $adlid  = intval($this->get_var('adlid'));
+      $pid    = intval($this->get_var('pid'));
+      $regnum = $this->get_var('regnum');
+      $regpid = intval($this->get_var('regpid'));
+
+      $exclude = [
+          'signature_name_arr',
+          'final',
+          'signer_id_arr',
+          'signer_name_arr'
+      ];
+
+      $addSQL = "";
+      if ($adlid != 0)
+          $addSQL = "AND b.adlid = " . $adlid;
+      else
+          $addSQL = "AND b.regpid = " . $regpid;
+
+      $sql = "
+          SELECT 
+              b.data_json,
+              b.data_terbaru_json,
+              b.is_final,
+              b.ip_address,
+              b.adlib,
+              b.tanggal,
+              b.delete_note,
+              a.name_real AS delby,
+              c.name_real AS createby,
+              z.listname,
+              b.delete_time
+          FROM askep_data_list_backup b
+          LEFT JOIN person a ON b.delete_id = a.pid
+          LEFT JOIN person c ON b.create_id = c.pid
+          LEFT JOIN askep_list z ON b.alid = z.alid
+          WHERE 1 = 1 $addSQL
+          ORDER BY b.delete_time ASC
+      ";
+
+      $rs = $base->dbQuery($sql);
+
+      if ($rs->EOF) {
+          $tpl->assignDynamic('row', [
+              'listname'   => '',
+              'tanggal'    => '',
+              'delby'      => '',
+              'createby'   => '',
+              'note'       => '&nbsp;',
+              'button'     => '',
+              'no'         => '',
+              'ip_address' => '',
+              'status'     => ''
+          ]);
+
+          $tpl->parseConcatDynamic('row');
+      }
+
+      $no = 1;
+
+      while (!$rs->EOF) {
+
+          $status = '';
+
+          if ($rs->fields['is_final'] == 't') {
+              $status = 'Save Final';
+          } elseif ($rs->fields['is_final'] == 'f' && $rs->fields['delete_note'] == 'Print') {
+              $status = 'Print';
+          } elseif ($rs->fields['is_final'] == 'f') {
+              $status = 'Save Draft';
+          }
+
+          $oldJson = json_decode($rs->fields['data_json'], true);
+          $newJson = json_decode($rs->fields['data_terbaru_json'], true);
+
+          $diff = $this->compareJsonSeparated($oldJson ?: [], $newJson ?: [], $exclude);
+
+          $htmlModified = '';
+          $htmlAdded    = '';
+
+          // ====== PERUBAHAN ======
+          if (!empty($diff['modified'])) {
+
+              foreach ($diff['modified'] as $field => $val) {
+
+                  $htmlModified .= "
+                      <div style='margin-bottom:6px; padding:6px; background:#fff3cd; border-left:4px solid orange'>
+                          <b>$field</b><br>
+                          <span style='color:red'>" . $val['old'] . "</span>
+                          →
+                          <span style='color:green'>" . $val['new'] . "</span>
+                      </div>
+                  ";
+              }
+
+          } else {
+
+              $htmlModified = "<span style='color:gray'>Tidak ada perubahan</span>";
+          }
+
+          // ====== PENAMBAHAN ======
+          if (!empty($diff['added'])) {
+
+              foreach ($diff['added'] as $field => $val) {
+
+                  $htmlAdded .= "
+                      <div style='margin-bottom:6px; padding:6px; background:#d4edda; border-left:4px solid green'>
+                          <b>$field</b><br>
+                          " . $val . "
+                      </div>
+                  ";
+              }
+
+          } else {
+
+              $htmlAdded = "<span style='color:gray'>Tidak ada penambahan</span>";
+
+              $tpl->assignDynamic('row', [
+                  'no'        => $no++,
+                  'tanggal'   => date('d-M-Y H:i', strtotime($rs->fields['delete_time'])),
+                  'delby'     => ($rs->fields['delete_note'] != 'Print') ? $rs->fields['delby'] : '',
+                  'createby'  => $rs->fields['createby'],
+                  'note'      => $rs->fields['delete_note'],
+                  'listname'  => $rs->fields['listname'],
+                  'button'    => ($rs->fields['delete_note'] != 'Print')
+                      ? '<input class="btn" type="button" value="View"
+                          onclick="openAskepPopup(' . (int)$rs->fields['adlib'] . ')"
+                      />'
+                      : '',
+                  'ip_address' => $rs->fields['ip_address'],
+                  'status'     => $status,
+                  'PERUBAHAN'  => $htmlModified,
+                  'PENAMBAHAN' => $htmlAdded
+              ]);
+
+              $tpl->parseConcatDynamic('row');
+
+              $rs->MoveNext();
+          }
+      }
+
+      $tpl->Assign([
+          'PATH_ASSETS'    => '../../../../../',
+          'RELPATH'        => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
+          'RND'            => rand(999, 999999),
+          'ADLID'          => $adlid,
+          'ALID'           => $rs->fields['alid'],
+          'PID'            => $pid,
+          'REGPID'         => $regpid,
+          'PROFILE_HEADER' => _getProfilePasientHeader($base, $pid, $regnum, $jwt, $regpid),
+          'NAV'            => _getNav($base, $pid, $regnum, $jwt, $regpid),
+          'NAMA_PASIEN'    => $base->dbgetone("SELECT get_name($pid)"),
+          'no_rm'          => $base->dbgetone("SELECT format_rm($pid)"),
+          'nama_dokumen'   => $base->dbgetone("
+              SELECT b.listname
+              FROM askep_data_list_backup a
+              JOIN askep_list b ON a.alid = b.alid
+              WHERE adlid = $adlid
+          ")
+      ]);
+
+      $tpl->echoParsedPage();
+  } /*}}}*/
 
 	function sub_viewHistoryAskepForm (&$base)
 	{
