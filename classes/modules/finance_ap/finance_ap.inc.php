@@ -15482,7 +15482,7 @@ function sub_aging_ap_old($base)/*{{{*/
                     abs(sum(case when a.gttid_type=4 then (a.debet-a.credit) else 0 end)) as ongkir,
                     abs(sum(case when a.gttid_type=5 then (a.debet-a.credit) else 0 end)) as other_cost,
 										abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
-                    abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as pph,
+                    abs(sum(case when a.gttid_type=7 AND a.coaid = 4397 then (a.credit-a.debet) else 0 end)) as pph,
                     (sum(case when a.gttid_type in (8) AND a.coaid NOT IN (6129) then (a.debet-a.credit) else 0 end)) as ots_dp,
                     (sum(case when a.gttid_type=9 then (a.debet-a.credit) else 0 end)) as cicilan,
                     abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur
