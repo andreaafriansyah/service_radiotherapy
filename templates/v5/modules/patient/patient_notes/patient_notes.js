@@ -5482,7 +5482,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
     val     = $(this).attr('data-var');
     console.log('xxx : '+name,id,val);
     table.column( 9 )// apgid ada di col 9, bisa di ubah sesuai col di datatable nya aja
-    .search( id )
+    .search( val )
     .draw();
     });
   },
