@@ -664,7 +664,7 @@ class api extends Modules
 			$sql = "select a.create_time,  b.no_reg, a.adlid, a.alid, b.no_reg || '_' || a.adlid || '.pdf' AS nama_file
 				from askep_data_list a 
 				JOIN regpatient b ON a.regpid = b.regpid
-				where b.no_reg = '$no_reg' and a.alid IN (880, 883)";
+				where b.no_reg = '$no_reg' and a.alid IN (880, 883, 903, 904)";
 		} else {
 			
 			// updatq query lab
