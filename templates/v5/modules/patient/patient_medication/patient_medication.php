@@ -850,49 +850,32 @@ ORDER BY a.tgl_resep DESC;
                     WHERE c.kode_otoritas_d = a.kode_gk AND c.kode_otoritas = '2' AND c.is_apotek IN ('0', '1')
                         AND b.regpid = a.noreg AND b.regpid = ? AND kode_gk IN ({$kode_gk})
 			ORDER BY a.tgl_resep DESC"*/;
-	    $sql = "SELECT 
-  a.*, 
-  c.otoritas_d AS nm_ru, 
-  get_name(a.create_id) AS user, 
-  get_doctor_name(a.kode_dr) AS nm_dok, 
-  get_department_name(b.current_dept_nr) AS nm_dept, 
-  COALESCE(td.total_jumlah, 0) AS total_jumlah, 
-  h.is_confirmed, 
-  b.pid, 
-  b.no_reg AS regnum, 
-  b.regpid 
-FROM 
-  transaksi a 
-  JOIN regpatient b ON b.regpid = a.noreg 
-  JOIN mst_otoritas_d c ON c.kode_otoritas_d = a.kode_gk 
-  LEFT JOIN (
-    SELECT 
-      e.kode_trans, 
-      SUM(e.jumlah) AS total_jumlah 
-    FROM 
-      transaksi_d e 
-    GROUP BY 
-      e.kode_trans
-  ) td ON td.kode_trans = a.kode_trans 
-  LEFT JOIN (
-    SELECT 
-      DISTINCT ON (g.kode_trans) g.kode_trans, 
-      f.is_confirmed 
-    FROM 
-      bill_patient_row f 
-      JOIN transaksi_d g ON f.bill_id = g.kode_trans_d 
-    WHERE 
-      f.is_confirmed = 't' 
-      AND f.bphid IN (16, 40)
-  ) h ON h.kode_trans = a.kode_trans 
-WHERE 
-  c.kode_otoritas = '2' 
-  AND c.is_apotek IN ('0', '1') 
+$sql = "SELECT 
+  a.*, c.otoritas_d AS nm_ru, get_name(a.create_id) AS user,
+  get_doctor_name(a.kode_dr) AS nm_dok, get_department_name(b.current_dept_nr) AS nm_dept,
+  COALESCE(td.total_jumlah,0) AS total_jumlah, h.is_confirmed,
+  b.pid, b.no_reg AS regnum, b.regpid
+FROM transaksi a
+JOIN regpatient b ON b.regpid = a.noreg
+JOIN mst_otoritas_d c ON c.kode_otoritas_d = a.kode_gk
+LEFT JOIN (
+  SELECT e.kode_trans, SUM(e.jumlah) AS total_jumlah
+  FROM transaksi_d e
+  GROUP BY e.kode_trans
+) td ON td.kode_trans = a.kode_trans
+LEFT JOIN (
+  SELECT DISTINCT ON (g.kode_trans) g.kode_trans, f.is_confirmed
+  FROM bill_patient_row f
+  JOIN transaksi_d g ON f.bill_id = g.kode_trans_d
+  WHERE f.is_confirmed = 't'
+    AND f.bphid IN (16,40)
+) h ON h.kode_trans = a.kode_trans
+WHERE c.kode_otoritas = '2'
+  AND c.is_apotek IN ('0','1')
   AND b.regpid = ?
-  AND a.kode_gk IN ({$kode_gk}) 
-ORDER BY 
-  a.tgl_resep DESC;
-";
+  AND a.kode_gk IN ({$kode_gk})
+ORDER BY a.tgl_resep DESC;";
+
 
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
             $base->dbsetMode(ADODB_FETCH_ASSOC);
