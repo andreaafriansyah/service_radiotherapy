@@ -664,7 +664,7 @@ class api extends Modules
 			$sql = "select a.create_time,  b.no_reg, a.adlid, a.alid, b.no_reg || '_' || a.adlid || '.pdf' AS nama_file
 				from askep_data_list a 
 				JOIN regpatient b ON a.regpid = b.regpid
-				where b.no_reg = '$no_reg' and a.alid IN (880, 883)";
+				where b.no_reg = '$no_reg' and a.alid IN (880, 883, 903, 904)";
 		} else {
 			
 			// updatq query lab
@@ -7334,34 +7334,58 @@ WHERE is_doctor is TRUE {$w_id}";
 	{
 		//$base->db->debug = true;
 		$return_type = $this->get_var('return_type', 'json');
-                $check_auth = $this->check_authorization($base, $return_type);
+        $check_auth = $this->check_authorization($base, $return_type);
+
+		$name_dept = strtolower($this->get_var('departemen','','txt'));
+
+        $filter = "";
+        if ($name_dept != '') {
+        	$filter .= " AND lower(d.name_formal) LIKE '%$name_dept%' ";
+        }
 
 		if($check_auth == false) {
 			$sql = "SELECT 
 				d.did AS department_id,
 				d.name_formal AS department
 				FROM department d
-				WHERE d.dept_type = '0' AND d.is_del IS FALSE AND admit_outpatient = 't' AND is_mobile ='t'
+				WHERE d.dept_type = '0' $filter
+				AND d.is_del IS FALSE AND admit_outpatient = 't' AND is_mobile ='t'
 				ORDER BY d.name_formal";
 
 			$rs = $base->dbQuery($sql);
 
 			$data = [];
-			while (!$rs->EOF) {
-				$data[] = [
-					'department_id' => intval($rs->fields['department_id']),
-					'department'    => $rs->fields['department']
-				];
-				$rs->MoveNext();
-			}
+            while (!$rs->EOF) {
+                    $data[] = [
+                            'department_id' => intval($rs->fields['department_id']),
+                            'department'    => $rs->fields['department']
+                    ];
+                    $rs->MoveNext();
+            }
 
-			header('Content-Type: application/json');
-			echo json_encode([
-				'success' => true,
-				'total'   => count($data),
-				'data'    => $data
-			]);
-			exit;
+            if (empty($data)) {
+                    $response = [
+                            'success' => true,
+                            'total'   => count($data),
+                            'data'    => $data,
+                            "message"  => "Data tidak ditemukan"
+                    ];
+            } else {
+                    $response = [
+                                'success' => true,
+                                'total'   => count($data),
+                                'data'    => $data
+                    ];
+            }
+
+            // Output format XML / JSON
+            if ($return_type == 'xml') {
+                    header("Content-Type: text/xml");
+                    die($this->set_data_xml_array($response));
+            } else {
+                    header("Content-Type: application/json");
+                    die(json_encode($response));
+            }
 		}
 	} /*}}}*/
 
@@ -7370,7 +7394,9 @@ WHERE is_doctor is TRUE {$w_id}";
 	{
 		//$base->db->debug = true;
 		$return_type = $this->get_var('return_type', 'json');
-                $check_auth = $this->check_authorization($base, $return_type);
+        $check_auth = $this->check_authorization($base, $return_type);
+		$name_dept = strtolower($this->get_var('departemen','','txt'));
+        $name_doc = strtolower($this->get_var('dokter','','txt'));
 
 		if($check_auth == false) {
 
@@ -7381,6 +7407,14 @@ WHERE is_doctor is TRUE {$w_id}";
 			if ($did != '') {
 				$filter = " AND c.did = {$did} ";
 			}
+
+			if ($name_dept != '') {
+                $filter .= " AND lower(d.name_formal) LIKE '%$name_dept%' ";
+            }
+
+            if ($name_doc != '') {
+                $filter .= " AND lower(a.name_real) LIKE '%$name_doc%' ";
+            }
 
 			$sql = "SELECT 
 				a.is_doctor,
@@ -7396,6 +7430,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				LEFT JOIN department d ON c.did = d.did
 				WHERE b.is_discharged = 'f'
 				AND a.is_doctor = 't'
+				AND b.is_doc_mobile = 't'
 			{$filter}
 			ORDER BY a.name_real
 ";
@@ -7413,13 +7448,29 @@ WHERE is_doctor is TRUE {$w_id}";
 				$rs->MoveNext();
 			}
 
-			header('Content-Type: application/json');
-			echo json_encode([
-				'success' => true,
-				'total'   => count($data),
-				'data'    => $data
-			]);
-			exit;
+			if (empty($data)) {
+                    $response = [
+                            'success' => true,
+                            'total'   => count($data),
+                            'data'    => $data,
+                            "message"  => "Data tidak ditemukan"
+                    ];
+            } else {
+                    $response = [
+                            'success' => true,
+                            'total'   => count($data),
+                            'data'    => $data
+                    ];
+            }
+
+            // Output format XML / JSON
+            if ($return_type == 'xml') {
+                    header("Content-Type: text/xml");
+                    die($this->set_data_xml_array($response));
+            } else {
+                    header("Content-Type: application/json");
+                    die(json_encode($response));
+            }
 		}
 	} /*}}}*/
 
@@ -7437,7 +7488,7 @@ WHERE is_doctor is TRUE {$w_id}";
 			$start_date = $this->get_var('start_date', date('Y-m-d'));
 			$end_date   = $this->get_var('end_date', date('Y-m-d', strtotime('+14 days')));
 
-			$where = "WHERE 1=1 AND a.is_vip IS TRUE";
+			$where = "WHERE 1=1 AND a.is_vip IS TRUE AND a.is_active IS TRUE";
 
 			$where .= " AND NOT EXISTS (
 				SELECT 1
@@ -7847,10 +7898,12 @@ WHERE is_doctor is TRUE {$w_id}";
 				// Update cancel flag
 				$base->dbQuery("UPDATE perjanjian SET cancel_from = 'whatsapp' WHERE peid = {$peid}");
 
+				$user_delete = $base->dbGetOne("SELECT pid FROM web_users w WHERE w.login_name = 'by.chatbot'");
+
 				// Backup perjanjian
 				$sql_backup = "
 					INSERT INTO perjanjian_for_backup
-					SELECT {$pid}, NOW(), '{$alasan}', *
+					SELECT {$user_delete}, NOW(), '{$alasan}', *
 					FROM perjanjian 
 					WHERE peid = '{$peid}'
 				";
@@ -7892,7 +7945,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				// Insert ke histori
 				$sql_hist = "
 					INSERT INTO histori_konf_call(peid, pid_call, create_time)
-					VALUES ($peid, 'whatsapp', NOW())
+					VALUES ($peid, 'WA Chatbot', NOW())
 				";
 				$base->dbQuery($sql_hist);
 

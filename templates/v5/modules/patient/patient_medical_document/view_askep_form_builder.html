@@ -126,7 +126,7 @@ $(document).ready(function() {
                       <input class="form-control" type="hidden" myid="check_cara" name="dpjp_id" value="{DPJP_ID}">
                       <input class="form-control" type="hidden" id="is_doc_need_access" value="{IS_DOK_NEED_ACCESS}">
                       <input class="form-control" type="hidden" id="is_doc" value="{IS_DOC}">
-                      
+                      <input class="form-control" type="hidden" myid="check_cara" name="ip_address_user" id="ip_address_user">
 											<input id="save_draft" class="btn btn-primary" type="button"
 												onClick="AskepForm.saveAskep('draft', '{caller}');" 
 												value=" Save Draft "> </input>
@@ -466,6 +466,12 @@ function showHistory(Url) {
     if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
 
 }
+
+    setIpUserMan();
+    function setIpUserMan(){
+      $('#ip_address_user').val(window.location.origin);
+      //console.log('ip jalan');
+    }
 
 /* tampilkan semua data SOAP / all data soap */
     $("#divBtnCI").off('click', '#myhistIntergrasi').on('click', '#myhistIntergrasi', function(){

@@ -4486,10 +4486,11 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
         - Sisa Stock menampilkan stock digudang lainnya ';
 
 
-	$is_excel = $this->get_var('is_excel');
+  $is_excel = $this->get_var('is_excel');
   if ($is_excel == 1 && $mod!='accounting_report_pharmacy_nh') 
   {
     //if ($this->S['userdata']->pid != 1){	 
+    $this->no_format_money = true;    
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
     //}
@@ -4501,6 +4502,8 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
     }
   }else if($is_excel == 1 && $mod=='accounting_report_pharmacy_nh'){
     //if ($this->S['userdata']->pid != 1){	  
+    $this->no_format_money = true;
+	 
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
     //}
@@ -4958,7 +4961,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		$add_join2 = "";
 		$add_fields .= ", hh.otoritas_d, ii.nama_rak";
 		$addGROUP .= ", hh.kode_otoritas_d, ii.mrpid";
-		$addJOIN .= " INNER JOIN mst_otoritas_d hh ON (aa.kode_gk = hh.kode_otoritas_d)
+		$addJOIN .= " LEFT JOIN mst_otoritas_d hh ON (aa.kode_gk = hh.kode_otoritas_d)
 			LEFT JOIN mst_rak_penyimpanan ii ON dd.mrpid = ii.mrpid";
 	}
 
@@ -5072,7 +5075,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			$rsx = $base->dbquery($sqlc);
 			$tamount  = floatval($rsx->fields['debminkredit']) + floatval($amount_manual);
 			$tpl->assign(array(
-				'T_VAMOUNT'     => ($is_excel == 1) ? floatval($tamount) : number_format($tamount, 0,',','.'),
+				'T_VAMOUNT'     => ($is_excel == 1) ? number_format($tamount, 0,'.','') : number_format($tamount, 0,',','.'),
 			));
 		}
     	
@@ -5128,8 +5131,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                 }
               //$VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
               //$VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
-              $VAVG = ($is_excel == 1) ? number_format($avg,4,',','.') : number_format($avg,0,',','.');
-              $VAMOUNT = ($is_excel == 1) ? number_format($amount2,4,',','.') : number_format($amount2,0,',','.');
+              $VAVG = ($is_excel == 1) ? number_format($avg,4,'.','') : number_format($avg,0,',','.');
+              $VAMOUNT = ($is_excel == 1) ? number_format($amount2,4,'.','') : number_format($amount2,0,',','.');
 	    }
 
 	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
@@ -5143,8 +5146,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		$avg = (float)$avg;    
 		$amount2 = $avg * ($rs->fields['stok'] * 1);
 		$amount2 = (float)$amount2;
-		$VAVG = number_format($avg, 4, ',', '.'); // "1.2346"	
-              	$VAMOUNT = number_format($amount2,4,',','.');
+		$VAVG = number_format($avg, 4, '.', ''); // "1.2346"	
+              	$VAMOUNT = number_format($amount2,4,'.','');
 	    }
  
             if($rs->fields['pna']=='t'){

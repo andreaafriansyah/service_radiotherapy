@@ -563,7 +563,9 @@ class apotek_online extends webservice
                 $tpl->defineDynamicBlock('row');
 
                 $tgl1 = $this->get_var('tgl1',date('d-m-Y'),'txt');
-                $tgl2 = $this->get_var('tgl2',date('d-m-Y'),'txt');
+		$tgl2 = $this->get_var('tgl2',date('d-m-Y'),'txt');
+		$tgl1_filt = date('Y-m-d 00:00:00', strtotime($tgl1)); 
+		$tgl2_filt = date('Y-m-d 23:59:59', strtotime($tgl2)); 
                 $no_reg = $this->get_var('no_reg','','txt');
                 $tipe_reg = $this->get_var('tipe_reg','','int');
                 $no_rm = $this->get_var('no_rm','','txt');
@@ -595,7 +597,7 @@ class apotek_online extends webservice
                 }
 
                 if(trim($no_sep) != ''){
-                        $addSql .= " AND a.no_sep LIKE '%".trim($no_sep)."%' ";
+                        $addSql .= " AND (a.no_sep LIKE '%".trim($no_sep)."%' OR v.sep LIKE '%".trim($no_sep)."%') ";
                 }
 
                 if($did != ''){
@@ -609,30 +611,33 @@ class apotek_online extends webservice
 
                 $list_ifirm = $ifirm_bpjs;
                 if($ifirm_bpjs_obat != '') $list_ifirm .= ','.$ifirm_bpjs_obat;
-
                 
 
 		$sql = "SELECT a.no_reg, b.name_real as nama_pasien,c.no_resep, e.last_status_code
-			, a.no_sep, COALESCE(a.nopeg,b.nopeg) as nopeg, a.reg_date, a.is_inpatient
+			, coalesce(a.no_sep, v.sep) as no_sep, COALESCE(a.nopeg,b.nopeg) as nopeg, a.reg_date, a.is_inpatient
 			, d.name_formal as dept, a.pid as no_rm
 			, a.regpid, c.kode_trans
 			FROM regpatient a
 			LEFT JOIN person b ON (a.pid = b.pid)
 			JOIN transaksi c ON (a.regpid = c.noreg)
-			LEFT JOIN (
-			    SELECT current_dept_nr,regpid,no_sep
-			    FROM regpatient
-			    ORDER BY current_dept_nr, regpid DESC
-			) dx ON UPPER(a.no_sep) = UPPER(dx.no_sep) AND a.regpid != dx.regpid and a.current_dept_nr != dx.current_dept_nr	
-			LEFT JOIN department d ON d.did = (CASE WHEN a.current_dept_nr = 57  THEN dx.current_dept_nr ELSE a.current_dept_nr END)	
-			LEFT JOIN  log_apotek_online e ON (c.kode_trans = e.kode_trans)
+			LEFT JOIN LATERAL (
+    				SELECT dx.current_dept_nr
+			    	FROM regpatient dx
+    				WHERE LOWER(dx.no_sep) = LOWER(a.no_sep)
+				      AND dx.regpid <> a.regpid
+				      AND dx.current_dept_nr <> a.current_dept_nr
+				      LIMIT 1
+			) dx ON TRUE	
+			LEFT JOIN department d ON d.did = (CASE WHEN a.current_dept_nr = 57 AND a.no_sep != '' THEN dx.current_dept_nr ELSE a.current_dept_nr END)		
+			LEFT JOIN log_apotek_online e ON (c.kode_trans = e.kode_trans)
+			LEFT JOIN verifikasi_bpjs v on a.regpid = v.regpid
 			WHERE a.ifirm_id IN (".$list_ifirm.")				
         			AND a.ifirm_id IS NOT NULL
-        			AND DATE(c.tgl_resep) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}')
+        			AND c.tgl_resep BETWEEN '{$tgl1_filt}' AND '{$tgl2_filt}'
 				  AND (e.last_status_code IS NULL OR e.last_status_code != '200')
                                 {$addSql} 
 			GROUP BY a.no_reg, b.name_real,c.no_resep, e.last_status_code
-        			, a.no_sep, COALESCE(a.nopeg, b.nopeg), a.reg_date, a.is_inpatient
+        			, coalesce(a.no_sep, v.sep), COALESCE(a.nopeg, b.nopeg), a.reg_date, a.is_inpatient
         			, d.name_formal, a.pid
       	 	 		, a.regpid, c.kode_trans	
 			ORDER BY c.tgl_resep DESC";
@@ -1736,32 +1741,29 @@ class apotek_online extends webservice
                         $rs_data = $base->dbQuery("SELECT * FROM log_apotek_online WHERE kode_trans = ".$kode_trans." ORDER BY laoid ASC ");
                         //B: Proses generate no_resep_bpjs
                         if($data['NORESEP'] == ''){ // Kondisi API insert resep (simpan resep) belum ada nomer resep bulanan
-                                if($rs_data->fields['no_resep_bpjs'] > 0) {
+                                if($rs_data->fields['no_resep_bpjs'] != '') {
                                         $data['NORESEP'] = $rs_data->fields['no_resep_bpjs'];
-                                }else { 
-				    
+                                }else { 	
 					$data['NORESEP'] = $this->_get_no_resep($base, $data['KDJNSOBAT']); 
                                         if(strlen($data['NORESEP']) > 5){ // Info BPJS tidak boleh lebih dari 5 digit
                                                 $ret['status'] = '-1';
                                                 return $ret;
                                         }
                                 }
-                        }
-                        $data['NORESEP'] = str_pad($data['NORESEP'],5,"0",STR_PAD_LEFT);
+                        } 
 
-                        if($rs_data->EOF OR $rs_data->fields['iterasi'] > 0){
+                        if($rs_data->EOF){
                                 $ok = $base->dbQuery("INSERT INTO log_apotek_online (kode_trans,create_id, create_time, modify_id, modify_time,no_resep_bpjs)
 							VALUES (".$kode_trans.",".$petugas_id.", 'NOW()', ".$petugas_id.", 'NOW()', '".$data['NORESEP']."')");
                         }elseif($rs_data->fields['last_status_code'] != '200'){ // jika sebelumnya belum berhasil
                                 $ok = $base->dbQuery("UPDATE log_apotek_online SET
                                                                 modify_id = ".$petugas_id." ,
-                                                                modify_time = 'NOW()' ,
-                                                                no_resep_bpjs = '".$data['NORESEP']."'
+                                                                modify_time = 'NOW()'
                                                         WHERE kode_trans = ".$kode_trans." ");
                         }
                         //E: Proses generate no_resep_bpjs
                 }
-                //$this->myprint_r($data);
+
                 if($laodid == ''){
                         $laodid = $base->dbGetOne("SELECT nextval('log_apotek_online_d_laodid_seq')");
                         if($kode_trans == '') $data_kode_trans = 'null';

@@ -129,8 +129,8 @@
         });
     }
 
-    function printantrian(atid){
-    	//insert ke tabel histori kliknya terus print tombol di klik dan counternya
+function printantrian(atid){
+
     // tampilkan loading
     $("body").append(`
         <div id="loading-overlay" style="
@@ -149,31 +149,38 @@
         </div>
     `);
 
-	$.ajax({
+    // delay 5 detik
+    setTimeout(function(){
+
+        $.ajax({
             url: "index.php?mod=ant_awal&cmd=act_klik",
             type: "POST",
             data: { atid: atid },
             success: function(data){
                 var hasil = $.evalJSON(data);
-   		console.log(hasil)
-    			    if(hasil[0].status==1){
-   				
-    				NewWindow('cetak.php?mod=ant_awal&cmd=print_antrian&hasil='+hasil[1].antrian+'&{SID}','noantrian',1,1,'yes');
-                    //printzpl(hasil[1].antrian)
-    		
-    			}else{
-    				alert('gagal');	
-    			}
+                console.log(hasil);
+
+                if(hasil[0].status == 1){
+                    NewWindow(
+                        'cetak.php?mod=ant_awal&cmd=print_antrian&hasil='+hasil[1].antrian+'&{SID}',
+                        'noantrian',
+                        1,1,'yes'
+                    );
+                }else{
+                    alert('gagal');
+                }
             },
-	    error: function(){
-            	alert('Terjadi kesalahan');
+            error: function(){
+                alert('Terjadi kesalahan');
             },
             complete: function(){
-            	// hilangkan loading setelah selesai (success / error)
-            	$("#loading-overlay").remove();
+                // hilangkan loading setelah selesai
+                $("#loading-overlay").remove();
             }
         });
-    }
+
+    }, 5000); // 5000 ms = 5 detik
+}
 </script>
 
 <!-- Start Kiosk Layout -->
