@@ -54,7 +54,7 @@ var legendDisp = '';
         	margin-right: 5px;
         	font-size: 15px;
         	border-radius: 5px;
-        	width: 31%;
+        	width: 23%;
         	float: left;
         	text-align: center;
         	cursor: pointer;
@@ -474,7 +474,7 @@ function _reload(){
  var pasienTipe = $("#pasien_tipe:checked").val();
     var rujukan = $("#rujukan").val();
 
-    if (pasienTipe == 'perusahaan') {
+    if (pasienTipe == 'asuransi') {
       if ($('#firm_txt').val().trim() == '') {
         alert('Nama Perusahaan harus diisi!');
         $('#firm_txt').focus().css({'background-color': 'wheat'});
@@ -482,27 +482,45 @@ function _reload(){
       }
     }
 
-    if (rujukan == '2') {
-      if ($('#id_perujuk_luar').val() == null || $('#id_perujuk_luar').val().trim() == '') {
+if (rujukan === '2') {
+
+    if (
+        $('#id_perujuk_luar').val() === null ||
+        $('#id_perujuk_luar').val().trim() === ''
+    ) {
         alert('Referensi detail harus diisi untuk rujukan luar RS!');
-        $('#id_perujuk_luar').focus().next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'});
+        $('#id_perujuk_luar')
+            .focus()
+            .next('.select2-container')
+            .find('.select2-selection')
+            .css({ 'background-color': 'wheat' });
         return false;
-      }
+    }
 
-      if ($("#alm_luar").is(":visible")) {
-        if ($('#nama_luar').val().trim() == '') {
-          alert('Nama Institusi harus diisi untuk rujukan luar RS!');
-          $('#nama_luar').focus().css({'background-color': 'wheat'});
-          return false;
+    if ($("#alm_luar").is(":visible")) {
+
+        if ($('#nama_luar').val().trim() === '') {
+            alert('Nama Institusi harus diisi untuk rujukan luar RS!');
+            $('#nama_luar')
+                .focus()
+                .css({ 'background-color': 'wheat' });
+            return false;
         }
 
-        if ($('#individu_perujuk').val() == null || $('#individu_perujuk').val().trim() == '') {
-          alert('Nama Dokter harus diisi untuk rujukan luar RS!');
-          $('#individu_perujuk').next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'}).focus();
-          return false;
+        if (
+            $('#individu_perujuk').val() === null ||
+            $('#individu_perujuk').val().trim() === ''
+        ) {
+            alert('Nama Perujuk harus diisi');
+            $('#nama_perujuk_2')
+                .focus()
+                .next('.select2-container')
+                .find('.select2-selection')
+                .css({ 'background-color': 'wheat' });
+            return false;
         }
-      }
-    }	
+    }
+}
 
 
 		//B: mobile_jknv2_new	
@@ -566,6 +584,37 @@ function _reload(){
 			if (!checkBlank(frm.alm_luar)) return false;
 		}
 
+		if($('#rujukan').val() == '4')
+		{	
+			if ($('#kode_provider').val() == '')
+			{
+				alert('Kode Perujuk harus diisi');
+				$('#kode_provider').focus();
+				return false;
+			}
+
+			if ($('#nama_provider').val() == '')
+			{
+				alert('Nama Institusi harus diisi');
+				$('#nama_provider').focus();
+				return false;
+			}
+
+			if ($('#alamat_provider').val() == '')
+			{
+				alert('Alamat Perujuk harus diisi');
+				$('#alamat_provider').focus();
+				return false;
+			}
+
+			if ($('#nama_perujuk_2').val() == '')
+			{
+				alert('Nama Perujuk harus diisi');
+				$('#nama_perujuk_2').focus();
+				return false;
+			}
+		}
+
 	        document.getElementById('save').value = "Please Wait..";
 	        document.getElementById('save').disabled = true;
 	        
@@ -601,6 +650,14 @@ function _reload(){
 					dropdownPosition: 'below',
 					width: '100%',
 				});
+			$('#nama_perujuk_2').hide();
+			$('#label_nama_perujuk_2').hide();
+			if($("#pasien_tipe:checked").val() == 'perusahaan'){
+				$('#jamin').hide();
+			}else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin').hide();
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+			}
    		}
    		else if(rujukan=='2')
    		{
@@ -613,11 +670,38 @@ function _reload(){
 					$('select[name="id_perujuk_luar"]').select2();
 				}, 'json'
 			);
+			$('#nama_perujuk_2').hide();
+			$('#label_nama_perujuk_2').hide();
+			$('#cs-sentra2').text('NAMA PERUJUK');
+			if($("#pasien_tipe:checked").val() == 'perusahaan' ){
+				$('#jamin').hide();
+			}else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin').hide();
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+			}
    		}
    		else if(rujukan=='4')
    		{
 			$('#tblbpjs').show();
-   		}
+			$('#nama_perujuk_2').show();
+			$('#label_nama_perujuk_2').show();
+
+			if($("#pasien_tipe:checked").val() == 'perusahaan'){
+				$('#jamin').hide();
+			}else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin').hide();
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+			}
+   		}else if(rujukan=='3')
+		{
+			if($("#pasien_tipe:checked").val() == 'perusahaan'){
+                $('#jamin').hide();
+            }else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+				$('#jamin').hide();
+
+			}
+		}
 	}
 
 function opjamin()
@@ -1196,18 +1280,23 @@ function bpjs_sep_manual(is_checked) {
 							<label class="radioChk radioChkP1 {VRADIO_PT_UMUM}">
 								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
 								<i class="fas fa-user" style="font-size:20; margin-right:5px;"></i>
-								{Umum} 
+								{PRIBADI} 
 							</label>
 							<label class="radioChk radioChkP2 {VRADIO_BPJS}">
-								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="bpjs" onClick="set_pasien_tipe(this.value)" {VCHECK_BPJS}>
+								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="bpjs" onclick="set_pasien_tipe(this.value)" {VCHECK_BPJS}>
 								<img src="images/icons/bpjs-icon-white.png" alt="" id="bpjs-icon-white" class="imgBpjs" width="25" height="25" {VCHECK_BPJS_ICON_WHITE}>
 								<img src="images/icons/bpjs-icon.png" alt="" id="bpjs-icon" class="imgBpjs" width="25" height="25" {VCHECK_BPJS_ICON}>
 								{{BPJS}} 
 							</label>
 							<label class="radioChk radioChkP3 {VRADIO_PT_PERUSAHAAN}">
-								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
+								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onclick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
 								<i class="fas fa-building" style="font-size:20; margin-right:5px;"></i>
-								{Perusahaan}
+								{PERUSAHAAN_2}
+							</label>
+							<label class="radioChk radioChkP4 {VRADIO_PT_ASURANSI}">
+								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="asuransi" onclick="set_pasien_tipe(this.value);" {VCHECK_PT_ASURANSI}>
+								<i class="fas fa-building" style="font-size:20; margin-right:5px;"></i>
+								Asuransi
 							</label>
 						</div>
 					</div>
@@ -1267,10 +1356,10 @@ function bpjs_sep_manual(is_checked) {
 							<input type="checkbox" style="cursor:pointer;margin-left:15px;" onclick="bpjs_sep_manual(this.checked);" {DIS_SEP_MANUAL}> manual
 						</label>
 						<input name="no_sjp" type="text" id="no_sjp" value="{VNO_SJP}" class="float" style="width: 50%; margin-right:8px;" readonly />
-						<input class="btn btn-primary float append" type="button" id="bpjs" name="bpjs" value="Verifikasi BPJS" onclick="bpjs_popup();" style="display:none;" />
+						<input class="btn btn-primary float append" type="button" id="bpjs" name="bpjs" value="Verifikasi BPJS" onclick="bpjs_popup();" />
 						<input class="btn btn-primary float append" type="button" name="bpjs_susulan" id="bpjs_susulan" value="SEP Susulan" onclick="bpjs_susulan_new();" style="display:none;" />
 						<!-- B: autosep_vclaim --> 
-						<input class="btn btn-success float append" type="button" id="auto_sep" name="auto_sep" value="Auto SEP" onclick="auto_sep_popup();" style="display:none;" />
+						<input class="btn btn-success float append" type="button" id="auto_sep" name="auto_sep" value="Auto SEP" onclick="auto_sep_popup();"/>
 						<!-- E: autosep_vclaim --> 
 					</div>
 				</fieldset>
@@ -1294,14 +1383,14 @@ function bpjs_sep_manual(is_checked) {
 				<fieldset id="jamin1" class="hlf"> 
 					<div>
 						<label>{NOPEG}</label>
-						<input name="nopeg" type="text" id="nopeg" value="{VNOPEG}" {VREADBPJS} >
+						<input placeholder="Nomor Kartu pada ID Card Karyawan" name="nopeg" type="text" id="nopeg" value="{VNOPEG}" {VREADBPJS} >
 					</div>
 				</fieldset>
 
 				<fieldset id="jamin2" class="hlf"> 
 					<div>
 						<label>{NAMAPEG}</label>
-						<input name="nama_pegawai" type="text" id="nama_pegawai2" value="{VNAMAPEG}" {VREADBPJS}>
+						<input placeholder="Nama Karyawan yang tertulis di kartu" name="nama_pegawai" type="text" id="nama_pegawai2" value="{VNAMAPEG}" {VREADBPJS}>
 					</div>
 				</fieldset>
 
@@ -1310,14 +1399,14 @@ function bpjs_sep_manual(is_checked) {
 				<fieldset id="jamin3" class="thd"> 
 					<div>
 						<label>{{Departemen}}</label>
-						<input name="bagian" type="text" id="bagian2" value="{VBAGIAN}">
+						<input placeholder="Departemen Kerja" name="bagian" type="text" id="bagian2" value="{VBAGIAN}">
 					</div>
 				</fieldset>
 
 				<fieldset id="jamin4" class="thd"> 
 					<div>
 						<label>{{Divisi}}</label>
-						<input name="subgroup" type="text" id="subgroup2" value="{VGROUP}">
+						<input placeholder="Divisi Kerja" name="subgroup" type="text" id="subgroup2" value="{VGROUP}">
 					</div>
 				</fieldset>
 
@@ -1372,10 +1461,17 @@ function bpjs_sep_manual(is_checked) {
 						<fieldset class="hlf">
 							<select name="rujukan" id="rujukan" class="float" onchange="return disable1();">
 								<option value="1" {VRUJUK_DALAM}>{{Dalam RS}}</option>
-								<option value="2" {VRUJUK_LUAR}>{{Luar Rs}}</option>
+								<option value="2" {VRUJUK_LUAR}>{{Luar RS}}</option>
 								<option value="3" {VRUJUK_SENDIRI}>{{Inisiatif Sendiri}}</option>
 								<option value="4" {VRUJUK_BPJS}>{{Faskes BPJS}}</option>
 							</select>
+						</fieldset>
+
+						<fieldset class="hlf" id="fieldset_nama_perujuk_2" style="margin-top: -21px;">
+							<div>			
+								<label id="label_nama_perujuk_2">{{Nama Perujuk}}</label>			
+								<input type="text" name="nama_perujuk_2" id="nama_perujuk_2">
+							</div>
 						</fieldset>
 
 						<fieldset class="hlf">
@@ -1384,6 +1480,8 @@ function bpjs_sep_manual(is_checked) {
 						</fieldset>
 					</div>
 				</fieldset>
+
+
 					
 				<div class="clear-fix"></div>
 
@@ -1398,13 +1496,13 @@ function bpjs_sep_manual(is_checked) {
 					<fieldset class="hlf">
 						<div>
 							<!--label>{Nama}</label-->
-							<label>Nama Institusi</label>
+							<label id="cs-sentra1">Nama Institusi</label>
 							<input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
 						</div>
 	                		</fieldset>
 					<fieldset class="hlf">
 						<div id="dokter_luar_rujuk">
-							<label>Nama Dokter</label>
+							<label id="cs-sentra2">Nama Dokter</label>
 							 <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
 							<!--{VINDIVIDU_PERUJUK} -->
 						</div>
@@ -1421,57 +1519,7 @@ function bpjs_sep_manual(is_checked) {
 							<textarea name="alm_luar" id="textarea" rows="1">{VALM_LUAR}</textarea>
 						</div>
 					</fieldset>
-					<fieldset class="hlf">
-						<div>
-							<label>&nbsp;</label>
-							<label>
-								<input type="checkbox" name="diterima_kembali" id="diterima_kembali" value="t">
-								Diterima Kembali
-							</label>
-						</div>
-					</fieldset>
 		        	</div>
-
-				<!--	<header>Detail Perujuk Luar</header>
-
-					<div class="padding-10 form-bg">
-
-						<input type="hidden" name="plid" id="plid" value="{VPLID}">
-						<fieldset class="hlf">
-							<div>
-								<label>Nama Institusi</label>
-								<input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
-							</div>
-							<div id="dokter_luar_rujuk">
-								<label>Nama Dokter</label>
-								<input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
-							</div>
-							<div>
-								<label>{Telp}</label>
-								<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40">
-							</div>
-						</fieldset>
-						<fieldset class="hlf">
-							<div>
-								<label>{Alamat}</label>
-								<textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
-							</div>
-						</fieldset>
-						<fieldset class="hlf">
-							<div>
-								<label>&nbsp;</label>
-								<label>
-									<input type="checkbox" name="diterima_kembali" id="diterima_kembali" value="t">
-									Diterima Kembali
-								</label>
-							</div>
-						</fieldset>
-
-						<div class="clear-fix"></div>
-
-					</div>
-
-				</div>-->
 
 				<div id="tblbpjs" style='display:none'>
 					<fieldset class="hlf">
@@ -1480,7 +1528,7 @@ function bpjs_sep_manual(is_checked) {
 							<input type="text" name="kode_provider" value="{KODEPROVIDER}" id="kode_provider" />
 						</div>
 						<div>
-							<label>Nama Perujuk</label>
+							<label>Nama Insitusi</label>
 							<input type="text" name="nama_provider" value="{NMPROVIDER}"  id="nama_provider"/>
 						</div>
 					</fieldset>
@@ -1517,7 +1565,7 @@ function bpjs_sep_manual(is_checked) {
         </div>
     </div>
 
-</div>      
+</div>  
 
 <script language="javascript">
 //	alm_lr = document.getElementById('alm_luar').innerHTML;
@@ -1630,6 +1678,58 @@ function auto_sep_popup(){
 
 {SCRIPTLOAD}
 
+custom_sentra();
+
+// // add custom pendaftaran sentra
+function custom_sentra(){
+	var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+	
+	
+	// umum sama saja dengan pribadi cuma direname view nya saja dari umum ke pribadi
+	if(tipe_pasien_sentra == 'umum'){
+		$("#rujukan option[value='4']").hide();
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#jamin').hide();
+		$('#cs-sentra2').text('NAMA PERUJUK');
+		$('#jamin10').hide();
+		$('#jamin11').hide();
+
+	} else if(tipe_pasien_sentra == 'bpjs'){
+		$('#nama_perujuk_2').show();
+		$('#label_nama_perujuk_2').show();
+		$('#jamin,#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+		$('#cs-sentra2').text('NAMA DOKTER');
+		$('#jamin10').show();
+		$('#jamin11').show();
+	} else if(tipe_pasien_sentra == 'perusahaan'){
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#jamin').hide();
+		$("#rujukan option[value='4']").hide();
+		$('#cs-sentra2').text('NAMA PERUJUK');
+		$('#jamin10').hide();
+		$('#jamin11').hide();
+
+	} else if(tipe_pasien_sentra == 'asuransi'){
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#jamin').show();
+		$("#rujukan option[value='4']").hide();
+		$('#cs-sentra2').text('NAMA PERUJUK')
+		$('#jamin10').hide();
+		$('#jamin11').hide();
+	} else{
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$("#rujukan option[value='4']").show();
+		$('#jamin').hide();
+		$('#cs-sentra2').text('NAMA DOKTER');
+				$('#jamin10').hide();
+		$('#jamin11').hide();
+	}
+	
+}
 </script>
 <!-- start patient_form_admit_jalan -->
 

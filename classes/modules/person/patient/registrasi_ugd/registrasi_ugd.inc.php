@@ -73,7 +73,14 @@ class Registrasi_UGD extends Patient
 		if($this->get_var('is_ambulan')=='t')
 			$tpl = $base->_get_tpl('patient_form_admit_ambulan.html');
 		else
+
+      $set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+      if($set_mode == 't'){
 	    	$tpl = $base->_get_tpl('patient_form_admit_ugd.html');
+      }else{
+        $tpl = $base->_get_tpl('patient_form_admit_ugd_ori.html');
+      }
 	
 		$tpl->defineDynamicBlock('radio');
 		$tpl->assign('TIPE',$this->get_var('tipe'));

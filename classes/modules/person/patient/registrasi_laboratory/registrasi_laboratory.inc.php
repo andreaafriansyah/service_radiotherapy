@@ -83,7 +83,13 @@ class Registrasi_Laboratory extends Patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_laboratory_new.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_laboratory_new.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_laboratory_new_ori.html');	
+	}
 		$tpl->defineDynamicBlock('param');
 		$tpl->defineDynamicBlock('hrg');
 		$tpl->assign('TIPE',$this->get_var('tipe'));
@@ -448,6 +454,14 @@ class Registrasi_Laboratory extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+		}elseif($rujukan == '4'){   //bpjs
+			$ref_dr = "Faskes BPJS";
+			$ref_name = "";
+			$ref_ind_per = "";
+			$ref_addr = "";
+			$rdid = NULL;
+			$ref_int_dr = "";
+			$diterima_kembali = null;
 		}
 		
 			//$reg_pro = $this->get_var('pros_msk');
