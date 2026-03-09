@@ -491,7 +491,7 @@ class Registrasi_UGD extends Patient
 		$record_reg['nama_bebas'] 	= $this->get_var('nama_bebas');
 		$record_reg['alamat_bebas'] = $this->get_var('alamat_bebas');
 		$record_reg['sex_bebas'] 	= $this->get_var('sex_bebas');
-		$record['firm_txt'] = $this->get_var('firm_txt');
+		$record_reg['firm_txt'] = $this->get_var('firm_txt');
 		
 		if($this->get_var('is_ambulan')=='t')
 		{

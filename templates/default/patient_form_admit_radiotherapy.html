@@ -280,7 +280,20 @@ function cek_data(frm)
         return false;
 
       }
-      if($('#nama_luar').val() == ''){
+      if($('#nama_luar_alm').val() == ''){
+        alert('Nama Institusi Tidak boleh kosong');
+        return false;
+
+      }
+    }
+
+    if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 2){
+      if($('#individu_perujuk').val() == ''){
+        alert('Nama Perujuk Tidak boleh kosong');
+        return false;
+
+      }
+      if($('#nama_luar_alm').val() == ''){
         alert('Nama Institusi Tidak boleh kosong');
         return false;
 
@@ -288,8 +301,8 @@ function cek_data(frm)
     }
 
     if( $('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 4){
-      if($('#nama_perujuk_2').val() == ''){
-        alert('Nama Perujuk Tidak boleh kosong');
+      if($('#nama_luar').val() == ''){
+        alert('Nama Institusi Tidak boleh kosong');
         return false;
       }
       if($('#kode_provider').val() == ''){
@@ -297,7 +310,7 @@ function cek_data(frm)
         return false;
       }
       if($('#nama_provider').val() == ''){
-        alert('Nama Institusi Tidak boleh kosong');
+        alert('Nama Perujuk Tidak boleh kosong');
         return false;
       }
     }
@@ -541,7 +554,7 @@ function cek_data(frm)
     if (!checkBlank(frm.rujuk_id)) return false;
   }
 
-x
+
     
     //icep
   if (!checkBlank(frm.doctor_id)) return false;
@@ -1335,7 +1348,7 @@ function bpjs_popup(){
         <fieldset class="fth">
           <div>
             <label>Nama Institusi</label>
-            <input name="nama_luar" id="nama_luar" type="text" value="{VNAMA_LUAR}">
+            <input name="nama_luar_alm" id="nama_luar_alm" type="text" value="{VNAMA_LUAR}">
           </div>
           <div id="dokter_luar_rujuk">
             <label>Nama Perujuk</label>
@@ -1563,6 +1576,7 @@ custom_sentra();
 // sentra custom
 function custom_sentra(){
   var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val(); 
+  var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS
   if(tipe_pasien_sentra == 'perusahaan'){
     $('.perusahaan-sentra').hide();
     $('#sentra-fasker-bpjs').hide();
@@ -1573,7 +1587,13 @@ function custom_sentra(){
     $('#sentra-fasker-bpjs').show();
     $('#tblbpjs').hide();
     $('.sentra-jamin').hide();
-
+    // 🔥 SET PENJAMIN KE BPJS
+    if ($('#combobox').val() !== bpjs_penjamin) {
+        $('#combobox')
+          .val(bpjs_penjamin)
+          .trigger('change');          // normal
+          // .trigger('change.select2'); // pakai ini kalau Select2
+    }
   }else if(tipe_pasien_sentra == 'asuransi'){
     $('.perusahaan-sentra').show();
     $('#sentra-fasker-bpjs').hide();
