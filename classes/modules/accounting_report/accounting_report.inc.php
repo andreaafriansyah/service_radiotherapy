@@ -13517,17 +13517,18 @@ $sql    = "SELECT * FROM (
 		
 	    $this->tpl = $tpl;
 	}
-    	function sub_utang_dokter_belum_proses($base){
-  // if($this->S['userdata']->pid==1)$base->db->debug=true;
+    	function sub_utang_dokter_belum_proses($base){ 
 
-   $this->_check_use_db_mirror($base);
-                if($this->use_db_mirror == 't') {
-                        $db = $base->db; // simpan state $base->db ke variabel sementara
-                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+	   $this->_check_use_db_mirror($base);
+           if($this->use_db_mirror == 't') {
+                  $db = $base->db; // simpan state $base->db ke variabel sementara
+                  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
-                        $base->dbQuery("set statement_timeout=0"); // no timeout
-                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
-                }
+                  $base->dbQuery("set statement_timeout=0"); // no timeout
+                  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	   }
+
+	   //if($this->S['userdata']->pid==1)$base->db->debug=true;
 
     $tpl = $base->_get_tpl('utang_dokter_belum_proses.html');
 
@@ -13548,9 +13549,12 @@ $sql    = "SELECT * FROM (
 
     $show = $this->get_var('show');
 
-   // $rs_dokter = $base->dbquery("SELECT name_real, pid FROM person WHERE is_doctor='t' ORDER BY name_real");
+    $rs_dokter = $base->dbquery("SELECT 'LAIN-LAIN' AS name_real, 0 AS pid
+				UNION ALL
+				SELECT name_real, pid FROM person WHERE is_doctor = 't'
+				ORDER BY name_real");
 
-    $rs_dokter = $base->dbquery("SELECT DISTINCT
+    /*$rs_dokter = $base->dbquery("SELECT DISTINCT
         CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS name_real,
         COALESCE(d.pid, 0) AS pid
     FROM gl_trans a
@@ -13562,16 +13566,15 @@ $sql    = "SELECT * FROM (
     WHERE b.coaid=4804
         AND a.is_posted='t'
         AND DATE(a.trans_date)<='$tgl1'
-    ORDER BY name_real
-");
+	ORDER BY name_real");*/
 
     $add_filter = ($pid_dokter!='')?" AND c.pid=$pid_dokter":"";
 
     if($pid_dokter=='0') {
-    $addsql = "AND (d.pid=0 OR d.pid IS NULL)";
-} else if ($pid_dokter!='') {
-    $addsql = "AND d.pid=$pid_dokter";
-}
+    	$addsql = "AND (d.pid=0 OR d.pid IS NULL)";
+    } else if ($pid_dokter!='') {
+    	$addsql = "AND d.pid=$pid_dokter";
+    }
 
     $this->info_rs($base, $tpl);
     if($show=='')
