@@ -6659,6 +6659,8 @@ WHERE A.did=0";
 		{
 			return $this->sub_auth_edit_penjamin($base);
 		}
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		$tpl = $base->_get_tpl('patient_form_edit_insurance.html');
 		$regpid = $this->get_var('regpid');
@@ -6819,6 +6821,14 @@ WHERE A.did=0";
 		} else {
 			$cbo_coorporate = '<select id="coorporate" disabled><option value="">-</option></select>';
 		}
+
+		if ($is_config_tpa == 't') {
+			$label_penjamin = "Daftar Perusahaan";
+			$isi_penjamin   = $cbo_coorporate; 
+		} else {
+			$label_penjamin = "Perusahaan";
+			$isi_penjamin   = '<input type="text" name="firm_txt" id="firm_txt" value="'.$this->P['firm_txt'].'" />';
+		}
         
 		$tpl->assign(array(
             'VERIFBPJS'      => $verifikasi_bpjs,
@@ -6872,6 +6882,8 @@ WHERE A.did=0";
 				'IS_USE_NEW_BPJS_UI' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_new_bpjs_ui'"), // new_ui_vclaim
 				'SEP_MANUAL' => $sep_manual,
 				'VCBO_COORPORATE' => $cbo_coorporate,
+				'LABEL_PERUSAHAAN' => $label_penjamin,
+    			'VPERUSAHAAN'    => $isi_penjamin,
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/

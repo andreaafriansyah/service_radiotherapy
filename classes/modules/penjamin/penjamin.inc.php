@@ -471,7 +471,15 @@ class penjamin extends Modules
 	function sub_penjamin_add($base)/*{{{*/
 	{
 		//if($_SESSION['userdata']->pid == 1) $base->db->debug=true;
-		$tpl = $base->_get_tpl('penjamin_add.html');
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
+
+		if ($is_config_tpa == 't') {
+			$tpl = $base->_get_tpl('penjamin_add_new.html');
+		} else {
+			$tpl = $base->_get_tpl('penjamin_add.html');
+		}
+		
 		$ifirm_id=@intval($this->get_var('ifirm_id'));
 		$ftid=@intval($this->get_var('ftid'));
 		$gmtid = $this->get_var('gmtid_payment');

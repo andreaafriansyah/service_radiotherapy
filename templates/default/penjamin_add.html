@@ -11,46 +11,6 @@ function chkform_addform(addform)
 	
 	if (addform.is_penjamin[1].checked)if (addform.ftid.value!=6)if(!checkBlank(addform.parent_firm))return false;
 	if (!checkBlank(addform.ftid,addform.ifirm_name,addform.coaid_ar)) return false;
-
-    if (addform.ftid.value == '1') // Asuransi
-    {
-        if (!checkBlank(addform.type_tpa)) {
-            alert('Jenis Layanan Pengelolaan wajib diisi');
-            addform.type_tpa.focus();
-            return false;
-        }
-
-        /*if (!checkBlank(addform.insurance_tpa)) {
-            alert('Asuransi wajib diisi');
-            addform.insurance_tpa.focus();
-            return false;
-        }*/
-
-        if(addform.type_tpa.value == '1' || addform.type_tpa.value == '2') {
-
-            if (!checkBlank(addform.tpa_id)) {
-                alert('TPA Insurance wajib diisi');
-                addform.tpa_id.focus();
-                return false;
-            }
-
-            if (!checkBlank(addform.is_cob)) {
-                alert('COB wajib diisi');
-                addform.is_cob.focus();
-                return false;
-            }
-
-        }
-
-        // Jika COB = 1 → wajib Type COB
-        if (addform.is_cob.value == '1') {
-            if (!checkBlank(addform.type_cob)) {
-                alert('Tipe COB wajib diisi');
-                addform.type_cob.focus();
-                return false;
-            }
-        }
-    }
 	
   //if (frm.is_penjamin[0].checked)if(!checkBlank(frm.gmtid_payment))return false;
 	return true;
@@ -65,11 +25,6 @@ function disab_parent(nilai){
 //add icep 290612, fungsi untuk mengecek nama perusahaan, jika dia 'Termasuk Penjamin', maka di cek apakah namanya sudah digunakan atau belum
 function cek_penjamin(addform){
     var addform = document.getElementById('addform');
-
-     if (!chkform_addform(addform)) {
-        return false;
-    }
-
     var is_penjamin = document.getElementById('is_penjamin').checked ;
     var ifirm_name = $('#ifirm_name').val();
     var ifirm_id = $('#ifirm_id').val();
@@ -130,19 +85,6 @@ function cek_penjamin(addform){
 $( document ).ready(function ()
 {
   showFile();
-
-  // init COB
-  toggleAsuransiField();    
-  toggleTypeCob();
-  toggleTypeTPA();
-
-  // change event
-  $('#ftid').on('change', toggleAsuransiField);
-  $('#is_cob').on('change', function () {
-    toggleTypeCob();
-  });
-  $('#type_tpa').on('change', toggleTypeTPA);
-
 });
 
 function showFile ()
@@ -162,57 +104,6 @@ function showFile ()
     $('#td_file2').hide();
   }
 }
-
-function toggleAsuransiField() {
-
-    let ftidVal = $('#ftid').val();
-
-    if (ftidVal == '1') { // Asuransi
-
-        $('.field-asuransi').show();
-        toggleTypeCob();
-
-    } else {
-        $('.field-asuransi').hide();
-        toggleTypeCob();
-
-    }
-
-     if (ftidVal == '1' || ftidVal == '2') {
-        $('.cooporate-ins').show();
-    } else {
-        $('.cooporate-ins').hide();
-    }
-}
-
-function toggleTypeCob() {
-
-    let cobVal  = $('#is_cob').val();
-    let ftidVal = $('#ftid').val();
-
-    if (cobVal == '1') {
-        $('#fieldset_type_cob').show();
-    } else {
-        $('#fieldset_type_cob').hide();
-        $('#type_cob').val('');
-    }
-}
-
-function toggleTypeTPA() {
-
-    let tpaVal  = $('#type_tpa').val();
-    let ftidVal = $('#ftid').val();
-
-    if (ftidVal == '1' && tpaVal == '3') {
-        $('.only-tpa').hide();
-    } else if (ftidVal == '1' && (tpaVal == '1' || tpaVal == '2')) {
-        $('.only-tpa').show();
-    } else {
-        $('.only-tpa').hide();
-    }
-}
-
-
 
 function disabled_parent_firm(status) {
   if(status=='t') {
@@ -297,40 +188,6 @@ function show_tooltip(tipe)
         document.getElementById('notif').innerHTML = 'List COAID ini dapat anda set/tambahkan pada menu <b>Master Data - Penjamin - Setup COA Master Penjamin</b>';
     }
 }
-
-function addCorporate(ifirm_id, ifirm_name)
-{
-    var exist = 0;
-
-    $("input[name='corporate_ifirm_id[]']").each(function(){
-        if($(this).val() == ifirm_id) exist++;
-    });
-
-    if(exist > 0) return;
-
-    var tbl  = document.getElementById("tblCorporate");
-    var body = tbl.tBodies[0];
-    var row  = body.insertRow(body.rows.length);
-
-    // Nama
-    var cell1 = row.insertCell(0);
-    cell1.innerHTML =
-        ifirm_name +
-        '<input type="hidden" name="corporate_ifirm_id[]" value="'+ifirm_id+'">';
-
-    // Tombol hapus
-    var cell2 = row.insertCell(1);
-    cell2.innerHTML =
-        '<img src="images/mark1.gif" style="cursor:pointer;border:none;" title="Remove" onclick="removeCorporate(this)">';
-}
-
-function removeCorporate(el)
-{
-    var row = el.parentNode.parentNode;
-    row.parentNode.removeChild(row);
-}
-
-
 </script>
 <div class="popwrap">
 <style type="text/css">
@@ -361,23 +218,6 @@ function removeCorporate(el)
         width: 100%;
         z-index: 100000;
     }
-
-    .field-asuransi {
-  display: none;
-}
-
-#fieldset_type_cob {
-  display: none;
-}
-
-.corporate-box {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    padding: 6px;
-    max-width: 500px;
-    background: #fff;
-}
-
 </style>
 <div id="legend1" style="display: none;">
     <div class="legend-container">
@@ -436,70 +276,6 @@ function removeCorporate(el)
                     </div>
                 </fieldset>
                 <div class="clear-fix clear"></div>
-
-                 <fieldset class="sxt field-asuransi">
-                    <div>
-                        <label class="required">{{Jenis Layanan Pengelolaan}} *</label>
-                        {VTYPE_TPA}
-                    </div>
-                </fieldset>
-
-                <fieldset class="sxt field-asuransi">
-                    <div>
-                        <label class="required">{{Daftar Asuransi}} *</label>
-                        {VCBINSURANCE_TPA}
-                    </div>
-                </fieldset>
-
-                <fieldset class="sxt field-asuransi only-tpa">
-                    <div>
-                        <label class="required">{{TPA Insurance}} *</label>
-                        {VMST_TPA}
-                    </div>
-                </fieldset>
-                <fieldset class="sxt">
-                    <div>
-                        <label class="required">{{COB}} *</label>
-                        {VCOB}
-                    </div>
-                </fieldset>
-                <fieldset class="sxt field-asuransi" id="fieldset_type_cob">
-                    <div>
-                        <label class="required">{{Tipe COB}} *</label>
-                        {VTYPECOB}
-                    </div>
-                </fieldset>
-
-                <fieldset class="thd field-asuransi cooporate-ins">
-                    <div>
-                        <label>Daftar Perusahaan</label>
-
-                        <div class="corporate-box">
-
-                            <table id="tblCorporate" class="typ1 strp">
-                                <thead>
-                                    <tr>
-                                        <th>Nama Corporate</th>
-                                        <th width="5%">&nbsp;</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-
-                            <div style="margin-top:5px;">
-                                <input type="button"
-                                    name="btnAddCorporate"
-                                    class="btn btn-default"
-                                    value="Add"
-                                    onclick="NewWindow('?mod=penjamin_noheader&cmd=list_insurance_corporate&{SID}','pCorporate',800,400,'yes'); return false;">
-                            </div>
-
-                        </div>
-                    </div>
-                </fieldset>
-
-                <div class="clear-fix clear"></div>
-
                 <fieldset class="thd">
                     <div>
                         <label>{ADDR_MAIL}</label>
@@ -524,14 +300,12 @@ function removeCorporate(el)
                         {VBANK}
                     </div>
                 </fieldset>
-                
                 <fieldset class="thd">
                     <div>
                         <label>{DIREKTUR}</label>
                         <input name="director_name"  type="text" id="director_name" value="{VDIRECTOR_NAME}"  size="50" />
                     </div>
                 </fieldset>
-                
                 <fieldset class="egt">
                     <div>
                         <label class="float-fix">Komisi CC <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(11);"></a></label>
@@ -808,7 +582,7 @@ function removeCorporate(el)
                         <input type="text" name="plafon" id="plafon" value="{VPLAFON}" size="50" />
                     </div>
                 </fieldset> 
-                <fieldset class="sxt" style="display: none;">
+                 <fieldset class="sxt">
                     <div>
                         <label>{{Tipe TPA}}</label>
                         <!--<input type='radio' value='1' name='ntpa' id='tpa1' {VCHECKED_TPA1}/> TPA
@@ -841,7 +615,7 @@ function removeCorporate(el)
                 </fieldset>-->
             </div>
             <div class="form-bg">
-            <div style="float: left; width: 50%; display: none;">
+            <div style="float: left; width: 50%;">
 
                 <header>{PARENT_FIRM}</header>
                 <div style="margin: 5px;">
@@ -862,7 +636,7 @@ function removeCorporate(el)
                     </table>
                 </div>
             </div>
-            <div style="float: left; width: 100%;">
+            <div style="float: left; width: 50%;">
                 
                 <header>File MOU</header>
                 <div style="margin: 5px;">
@@ -909,5 +683,4 @@ function removeCorporate(el)
 
 </div>
  <script type="text/javascript">{addItem}</script>
- <script>{addCorporate}</script>
 <!-- end penjamin_add.html -->
