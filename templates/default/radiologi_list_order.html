@@ -1,4 +1,40 @@
 <!-- START: radiologi_list_order.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 57px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+    $('#group_rad').select2({
+			dropdownPosition: 'below',
+		});
+    $('#room_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
 <style type="text/css">
     .dropdown {
       display: inline-block;
@@ -334,6 +370,7 @@ function get_neworder()
                     {CBSTAT_PACS}
                 </div>
             </fieldset> 
+            
             <fieldset class="thd">
                 <div>
                     <label class="float-fix">Periode</label>
@@ -344,7 +381,7 @@ function get_neworder()
                     <span class="float append fas fa-calendar-alt" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="sxt">
                 <div>
                     <label>{cnama}</label>
                     <input type="text" name="name_real" value="{name_real}"/>
@@ -362,6 +399,13 @@ function get_neworder()
                     {CBFIRM_GROUP}
                 </div>
             </fieldset>
+
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Group Radiologi}}<label>
+                    {CB_GROUP_RAD}
+                </div>
+            </fieldset> 
 
         </div> 
         <footer>
