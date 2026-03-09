@@ -177,6 +177,12 @@ function toggleAsuransiField() {
         toggleTypeCob();
 
     }
+
+     if (ftidVal == '1' || ftidVal == '2') {
+        $('.cooporate-ins').show();
+    } else {
+        $('.cooporate-ins').hide();
+    }
 }
 
 function toggleTypeCob() {
@@ -464,7 +470,7 @@ function removeCorporate(el)
                     </div>
                 </fieldset>
 
-                <fieldset class="thd field-asuransi">
+                <fieldset class="thd field-asuransi cooporate-ins">
                     <div>
                         <label>Daftar Perusahaan</label>
 
