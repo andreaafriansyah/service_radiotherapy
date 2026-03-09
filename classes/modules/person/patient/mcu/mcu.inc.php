@@ -228,7 +228,13 @@ class mcu extends patient
      */
     function sub_admit_mcu(&$base)
     {
-			$tpl =& $base->_get_tpl('patient_form_admit_mcu.html');
+            $set_mode = $base->dbgetone("select data from configs_rs where confname ='pendaftaran_dan_tpa'");
+
+            if($set_mode == 't'){
+                $tpl =& $base->_get_tpl('patient_form_admit_mcu.html');
+            }else{
+                $tpl =& $base->_get_tpl('patient_form_admit_mcu_ori.html');
+            }
 			$tpl->defineDynamicBlock('mcu_row_mod');
 			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 			#print_r($this->P);

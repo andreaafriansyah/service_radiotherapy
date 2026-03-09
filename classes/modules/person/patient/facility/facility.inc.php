@@ -47,7 +47,13 @@ class facility extends patient
 	
 	function sub_admit_facility(&$base)
     {
-        $tpl =& $base->_get_tpl('patient_form_admit_facility.html');
+		$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+		if($set_mode == 't'){
+			$tpl =& $base->_get_tpl('patient_form_admit_facility.html');
+		}else{
+			$tpl =& $base->_get_tpl('patient_form_admit_facility_ori.html');
+		}
 		$upid 	= $this->get_var('pid');		
         $regpid = $this->get_var('regpid');
         		
@@ -81,6 +87,10 @@ class facility extends patient
 		$rs_dr 	= $base->dbQuery($sql_dr);
 		$vdr 	= $rs_dr->getMenu2('doctor_id', '', true, false, 0, 'class="textbox"');
         
+		$sql = 'SELECT a.nama, a.pid FROM list_dokter a';
+		$rs = $base->dbquery($sql);
+		$dlist = $rs->getMenu2('rujuk_id', $this->get_var('rujuk_id', ''), true, false, 0, 'class="textbox"');
+		
 		$tpl->assign(array(
 		'NOREG'					=>	$base->getLang('No. Registrasi'),
 		'TGLREG'				=>	$base->getLang('Tgl. Registrasi'),
@@ -94,11 +104,12 @@ class facility extends patient
 		'MOBILE_NR'				=>	$base->getLang('Nomor HP *'),
 		'PH_NR'					=>	$base->getLang('Nomor Telepon'),
 		'VFASILITAS'			=>	$vfasilitas,
-		'REGISTRASI_FASILITAS'	=>	$base->getLang('REGISTRASI FASILITAS'),
+		'REGISTRASI_FASILITAS'	=>	$base->getLang('REGISTRASI FASILITAS RUMAH SAKIT'),
 		'SAVE'					=>	$base->getLang('Simpan'),
 		'BATAL'					=>	$base->getLang('Batal'),
 		'DR'					=>	$base->getLang('Dokter Pemeriksa'),
 		'VDR'					=>	$vdr,
+		'DLIST'          => $dlist,
 		));
                 
         $this->tpl =& $tpl;
@@ -221,11 +232,45 @@ class facility extends patient
 		$rec_regpatient['mobile_nr_bebas'] 	 	= $this->get_var('mobile_nr_bebas');		
 		$rec_regpatient['ph_nr_bebas']			= $this->get_var('ph_code_bebas').$this->get_var('ph_nr_bebas');
 		}
-		$ref_dr 	= "".$base->getLang('Inisiatif Sendiri')."";
-		$ref_name 	= "";
-		$ref_addr 	= "";
-		$rdid 		= "null";
-		$ref_int_dr = "";
+
+		$rujukan = $this->get_var('rujukan',3);		
+		$diterima_kembali = null;		
+
+		if($rujukan == '1')//dr dari dalam
+		{
+			$ref_dr = "Dalam R.S.";
+			$ref_name = "";
+			$ref_addr = "";
+			$rdid = NULL;
+			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = null;
+		}
+		elseif($rujukan == '2')  //dr dari luar
+		{
+			$ref_dr = "Dari Luar";
+			$ref_name = $this->get_var('nama_luar');
+			$ref_addr = $this->get_var('alm_luar');
+			$rdid = $this->get_var('id_luar');
+			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
+		}
+		elseif($rujukan == '3')	//keinginan sendiri
+		{
+			$ref_dr = "Keinginan Sendiri";
+			$ref_name = "";
+			$ref_addr = "";
+			$rdid = NULL;
+			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = null;
+		}elseif($rujukan == '4'){   //bpjs
+			$ref_dr = "Faskes BPJS";
+			$ref_name = "";
+			$ref_ind_per = "";
+			$ref_addr = "";
+			$rdid = NULL;
+			$ref_int_dr = "";
+			$diterima_kembali = null;
+		}
 		$rec_regpatient['referrer_name'] 	= $ref_name;
         $rec_regpatient['referrer_address'] = $ref_addr;
         $rec_regpatient['referrer_dr'] 		= $ref_dr;

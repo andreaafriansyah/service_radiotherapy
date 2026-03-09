@@ -55,7 +55,13 @@ class registrasi_hemo extends Patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_hemo.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_hemo.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_hemo_ori.html');
+	}
 		$tpl->defineDynamicBlock('param');
 		$tpl->defineDynamicBlock('row');
 		$tpl->assign('TIPE',$this->get_var('tipe'));
