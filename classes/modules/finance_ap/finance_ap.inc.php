@@ -25782,6 +25782,14 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 	      	$tpl = $base->_get_tpl('laporan_jasa_perawat_prn.html');
 
 	    $dp = New DateParse;
+	            // add by man
+        $header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+          'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+        ));
+        // end by man
 	    $tpl->defineDynamicBlock('row');
 	    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 	    $tgl2 = $this->get_var('tgl2', date('d-m-Y'));

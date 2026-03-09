@@ -13371,6 +13371,15 @@ $sql    = "SELECT * FROM (
           $tpl->assign('search', '');
       }
 
+      	// add by man
+     	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($xls != 'yes') ?  $header_print : '',
+        	'header_excel' => ($xls == 'yes') ? $header_excel : ''
+     	));
+	// end by man
+
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('pid_dokter');
     	$show = $this->get_var('show');
@@ -13442,6 +13451,14 @@ $sql    = "SELECT * FROM (
         $tpl = $base->_get_tpl('utang_dokter_detail.html');
       }
 
+      	// add by man
+     	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($is_excel != 1) ?  $header_print : '',
+        	'header_excel' => ($is_excel == 1) ? $header_excel : ''
+     	));
+	// end by man
     	$tpl->defineDynamicBlock('row');
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	
