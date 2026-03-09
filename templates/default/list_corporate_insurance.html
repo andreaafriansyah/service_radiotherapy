@@ -1,0 +1,45 @@
+<!-- B:list_tpa.html -->
+<div class="general-container">
+
+	<form name="frm" id="frm" method="POST" action="" class="forms">
+		<input type="hidden" name="aksi" id="aksi" value="" />
+		<header>{LIST TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>Master Corporate Insurance</label>
+					<input type="text" name="corp_name">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="Button"  value="Tambah" onClick="window.location.replace('?mod=penjamin&cmd=add_corporate_insurance')" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit" value="Cari"  />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+		<tr>
+			 <th>No</th>
+            <th>Corporate Name</th>
+            <th>Aksi</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+            <td>{vno}</td>
+            <td>{VNAME}</td>
+            <td>{FUNGSI}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		
+	</table>
+
+</div>
+<!-- E:list_tpa.html -->
+
