@@ -1072,13 +1072,12 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
 	      LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
-	      LEFT JOIN LATERAL (
-    		SELECT ri.regpid
-    		FROM regpatient_insurance ri
-		WHERE ri.regpid = c.regpid
-      			AND ri.ifirm_id <> c.ifirm_id
-    		LIMIT 1
-	      ) ri ON TRUE 
+	      LEFT JOIN (
+		    SELECT regpid, MIN(ifirm_id) ifirm_id
+		    FROM regpatient_insurance
+		    GROUP BY regpid
+	      ) ri ON ri.regpid = c.regpid
+   		AND ri.ifirm_id <> c.ifirm_id 
       	      LEFT JOIN (
                 SELECT 
                   a.bpid,
