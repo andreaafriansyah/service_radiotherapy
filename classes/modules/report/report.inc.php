@@ -39976,7 +39976,7 @@ ORDER BY nama_dokter
 
 	function sub_report_tpa ($base) /*{{{*/
     {
-        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('report_tpa.html');
 

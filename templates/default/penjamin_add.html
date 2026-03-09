@@ -20,11 +20,11 @@ function chkform_addform(addform)
             return false;
         }
 
-        if (!checkBlank(addform.insurance_tpa)) {
+        /*if (!checkBlank(addform.insurance_tpa)) {
             alert('Asuransi wajib diisi');
             addform.insurance_tpa.focus();
             return false;
-        }
+        }*/
 
         if(addform.type_tpa.value == '1' || addform.type_tpa.value == '2') {
 
@@ -440,7 +440,7 @@ function removeCorporate(el)
 
                 <fieldset class="sxt field-asuransi">
                     <div>
-                        <label class="required">{{Asuransi}} *</label>
+                        <label class="required">{{Daftar Asuransi}} *</label>
                         {VCBINSURANCE_TPA}
                     </div>
                 </fieldset>
@@ -466,7 +466,7 @@ function removeCorporate(el)
 
                 <fieldset class="thd field-asuransi">
                     <div>
-                        <label>Corporate Insurance</label>
+                        <label>Daftar Perusahaan</label>
 
                         <div class="corporate-box">
 
