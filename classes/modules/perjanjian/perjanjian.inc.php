@@ -4820,6 +4820,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 					CURRENT_DATE+INTERVAL '1 day'
 				)
 				AND p.mobile_nr1 IS NOT NULL
+				AND pj.kode_booking_jkn IS NULL
 			";
 
 			$rs = $base->dbQuery($sql);
