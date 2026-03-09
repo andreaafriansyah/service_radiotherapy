@@ -309,10 +309,10 @@ var AskepForm =
        var login_pid = $("#user_id").val();
 	var isDoc = $("#is_doc").val() === 't';
 
-       if (isDocNeedAccess && (!isDoc || dpjp_id !== login_pid)) {
+       if (isDocNeedAccess && !isDoc) {
         $.bigBox({
           title   : "Akses Ditolak",
-          content : "Hanya Dokter DPJP yang dapat melakukan Save Final.",
+          content : "Hanya Dokter yang dapat melakukan Save Final.",
           color   : "#E43C3A",
           icon    : "fa fa-warning shake animated",
           timeout : 3000

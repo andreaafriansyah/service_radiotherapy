@@ -5089,24 +5089,25 @@ function sub_poly_doctor_dutty($base)/*{{{*/
                                         $i++;continue;//skip header
                                 }
 
-								elseif ($i==3)//detail header
+				elseif ($i==3)//detail header
                                 {
                                         //cari ID hcid
-          if($did == 81){
-            for ($n=6;;$n+=9)
-            {
-              if ($csv[0][$n]=='') break;
-              $_kelas = explode(':',$csv[0][$n]);
-              $kelas[$n] = $_kelas[1];
-            }
-          }else{
-                                        for ($n=6;;$n+=7)
-                                        {
-                                                if ($csv[0][$n]=='') break;
-                                                $_kelas = explode(':',$csv[0][$n]);
-                                                $kelas[$n] = $_kelas[1];
-                                        }
-          }
+          				if($did == 81){
+				            for ($n=6;;$n+=10)
+				            {
+				             	if ($csv[0][$n]=='') break;
+              					$_kelas = explode(':',$csv[0][$n]);
+              					$kelas[$n] = $_kelas[1];
+            				    }
+          				}else{
+                                        	for ($n=6;;$n+=8)
+                                        	{
+                                                	if ($csv[0][$n]=='') break;
+                                                	$_kelas = explode(':',$csv[0][$n]);
+							$kelas[$n] = $_kelas[1];
+							//if($this->S['userdata']->pid == 1) echo 'kelas ' . $kelas[$n];
+                                        	}
+          				}
                                         $i++;continue;//skip header
                                 }
                                 elseif ($i==4)//detail header2

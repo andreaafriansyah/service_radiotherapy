@@ -13371,6 +13371,22 @@ $pilih		= "";
    function sub_aging_ap($base)/*{{{*/
   {
   //  if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+	  //
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
 
     $xls = ($this->get_var('xls','')=="")? false: true;
     $reload = ($this->get_var('reload','')=="")? false: true;
@@ -13748,7 +13764,14 @@ $pilih		= "";
                         'TGL_TERIMA'=> ($this->get_var('from')=='terima') ? 'TGL PENERIMAAN' : 'TGL INVOICE',
                 ));
 
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     $this->tpl = $tpl;
+
   }/*}}}*/
 
   function sub_aging_ap_rhx($base)/*{{{*/
@@ -15459,7 +15482,7 @@ function sub_aging_ap_old($base)/*{{{*/
                     abs(sum(case when a.gttid_type=4 then (a.debet-a.credit) else 0 end)) as ongkir,
                     abs(sum(case when a.gttid_type=5 then (a.debet-a.credit) else 0 end)) as other_cost,
 										abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
-                    abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as pph,
+                    abs(sum(case when a.gttid_type=7 AND a.coaid = 4397 then (a.credit-a.debet) else 0 end)) as pph,
                     (sum(case when a.gttid_type in (8) AND a.coaid NOT IN (6129) then (a.debet-a.credit) else 0 end)) as ots_dp,
                     (sum(case when a.gttid_type=9 then (a.debet-a.credit) else 0 end)) as cicilan,
                     abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur

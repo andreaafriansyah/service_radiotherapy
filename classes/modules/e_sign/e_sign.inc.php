@@ -2280,7 +2280,7 @@
 
 		function sub_apiCheckStatusDocument ($base, $source ='', $reff_id = '', $from ='' ) /*{{{*/
 		{
-		//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$source = ($source) ? $source : $this->get_var('source', '', 'txt');
 			$reff_id = ($reff_id) ? $reff_id : $this->get_var('reff_id', '', 'int');
 			$base->db->beginTrans();
@@ -2348,7 +2348,7 @@
 
                 // Menyimpan ke folder hasil_penunjang (Kebutuhan WA Blast)
                 if ($ok && $signer_status_done && !empty($regpid)) {
-                    $noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . (int)$regpid);
+                    $reg = $base->dbQuery("SELECT no_reg, ifirm_id, is_inpatient FROM regpatient WHERE regpid = " . (int)$regpid);
 
                     $pdf_location_final = $base->dbGetOne("
                         SELECT pdf_location_final 
@@ -2357,6 +2357,12 @@
                         AND source = '{$source}'
                         LIMIT 1
                     ");
+
+		    $title = $base->dbGetOne("SELECT title
+					FROM esign_document
+    					WHERE reff_id = {$reff_id}
+    					AND source = '{$source}'
+    					LIMIT 1");
 
                     if (empty($pdf_location_final) || !file_exists($base->kcfg['basedir'] . $pdf_location_final)) {
                         $rs_edoc = $base->dbQuery("SELECT a.edid, MAX(b.order_id) AS upload_id, a.filename, a.pdf_location_final, a.pdf_location_original,
@@ -2385,14 +2391,28 @@
                             }
                         }
                     }
-
+                  $nama_po = $base->dbGetOne("
+                        SELECT
+                         REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g')  || '_' ||
+                         REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS kode_gabung
+                        FROM spb_gudang_besar a
+                        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+                        WHERE a.po_id = $reff_id;
+                  ");
+                  
                     if (!empty($pdf_location_final)) {
                         $penunjang_filename = '';
                         if ($source == 'radiologi') {
-                            $penunjang_filename = "hasil_penunjang/RAD_" . $noreg . "_" . $reff_id . ".pdf";
+                            $penunjang_filename = "hasil_penunjang/RAD_" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
                         } elseif ($source == 'laboratorium') {
                             $penunjang_filename = "hasil_penunjang/lab/".$reff_id.".pdf";
-                        }
+			}elseif ($source == 'form_builder' && $reg->fields['ifirm_id'] != 1000 && stripos($title, 'resume medis') !== false && $reg->fields['is_inpatient'] == 't') {
+			    $penunjang_filename = "hasil_penunjang/resume/" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
+			}else if ($source == 'purchasing'){
+			   // penambahan copy ke tte_po
+			    $penunjang_filename = "tte_po/" . $nama_po . '-' . $reff_id . ".pdf";
+			    
+			}
 
                         if ($penunjang_filename) {
                             $dir = $base->kcfg['basedir'];

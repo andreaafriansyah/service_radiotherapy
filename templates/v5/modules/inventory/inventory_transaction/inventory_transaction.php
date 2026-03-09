@@ -600,7 +600,7 @@ class inventory_transaction extends inventory
   }/*}}}*/
 
   //$reason: d=delete, u=update resep
-  function delete_resep (&$base, $regpid, $transid, $delete_by, $errtype='text',$reason='d')/*{{{*/
+  function delete_resep (&$base, $regpid, $transid, $delete_by, $errtype='text',$reason='d', $is_reuse='f')/*{{{*/
   {
     //$base->db->debug = false; # DEBUG
 
@@ -663,6 +663,15 @@ class inventory_transaction extends inventory
 
       //=======================
     
+    if($is_reuse == 't'){
+      $rs_d = $base->dbQuery("SELECT kode_trans_d, kode_reuse FROM transaksi_d WHERE kode_trans =".$transid);
+  
+      while(!$rs_d->EOF){
+        $sqlu[] = "DELETE FROM reuse_order WHERE kode_trans_d = " . $rs_d->fields['kode_trans_d'];
+  
+        $rs_d->moveNext();
+      }
+    }
 
     $sqlu[] = "DELETE FROM transaksi_d WHERE kode_trans=".$transid;
     $sqlu[] = "DELETE FROM transaksi WHERE kode_trans=".$transid;
