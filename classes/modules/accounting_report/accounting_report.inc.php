@@ -17452,11 +17452,11 @@ ORDER BY nama_dokter";
 		$sql = "SELECT x.* FROM (SELECT c.gltid AS journal_id, c.gcode AS document_number, to_char(c.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, x.item_id AS item_id,
 				a.description AS item_name, a.numcount AS qty, y.item_group_name AS item_group_name, d.hdrname AS item_type, y.item_group_name AS service_unit_name,
 				z.name_real AS dokter_dpjp, z.title AS title_dpjp, t.name_real AS main_paramedic, t.title AS title_main_paramedic, u.name_real AS dokter_pelaksana, 
-				COALESCE(f.ifirm_name,'UMUM') AS guarantor_name, b.debet AS debet, b.credit AS credit,
+				COALESCE(f.ifirm_name,'UMUM') AS guarantor_name, round(b.debet) AS debet, round(b.credit) AS credit,
 				e.kode_reg||'#'||e.no_reg AS registration_no, e.kode_reg || '#' || e.no_reg AS reg_induk, p.no_reg AS reg_child, format_rm(e.pid) AS medical_no,
 				COALESCE(NULLIF(e.nama_bebas, ''), g.name_real) AS patientname, c.description AS description_header,
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, 
-				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE 'Asuransi' END) AS guarantor_type,
+				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,	
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
@@ -17465,6 +17465,7 @@ ORDER BY nama_dokter";
 			LEFT JOIN bill_patient_header d ON a.bphid = d.bphid
 			LEFT JOIN regpatient e ON b.regpid = e.regpid
 			LEFT JOIN insurance_firm f ON e.ifirm_id = f.ifirm_id
+			LEFT JOIN firm_type ft ON f.ftid = ft.ftid
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
 			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
@@ -17562,7 +17563,7 @@ ORDER BY nama_dokter";
 			 SELECT a.gltid AS journal_id, a.gcode AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
                                 a.description AS item_name, null AS qty, '' AS item_group_name, '' AS item_type, '' AS service_unit_name,
                                 '' AS dokter_dpjp, '' AS title_dpjp, '' AS main_paramedic, '' AS title_main_paramedic, '' AS dokter_pelaksana,
-                                '' AS guarantor_name, b.debet AS debet, b.credit AS credit,
+                                '' AS guarantor_name, round(b.debet) AS debet, round(b.credit) AS credit,
                                 '' AS registration_no, '' AS reg_induk, '' AS reg_child, '' AS medical_no,
                                 '' AS patientname, '' AS description_header,
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
