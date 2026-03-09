@@ -5116,7 +5116,7 @@ WHERE A.did=0";
 					$record['financial_class_nr'] = $this->P['pay'];
 					$record['insurance_class_nr'] = $this->P['asuransi'];
 					$record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
-			$record['rpid'] = $this->get_var('rpid');
+					$record['rpid'] = $this->get_var('rpid');
 		
 			if($this->P['ifirm_id'] == $ifirm_bpjs){
 				$record['ins_pay_type'] = 1;
@@ -6652,13 +6652,15 @@ WHERE A.did=0";
 	
 	function sub_edit_penjamin($base)/*{{{*/
 	{
-		//if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+		if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
         #$base->db->debug = true;
 		/* NANYAIN password setiap membuka halaman edit penjamin */
 		if($_SESSION['auth_ep'] != true)
 		{
 			return $this->sub_auth_edit_penjamin($base);
 		}
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		$tpl = $base->_get_tpl('patient_form_edit_insurance.html');
 		$regpid = $this->get_var('regpid');
@@ -6679,7 +6681,7 @@ WHERE A.did=0";
 		
 		if($this->get_var('reload')=='')
 		{
-			$sql = "SELECT ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,ins_pay_type,no_sep, firm_txt
+			$sql = "SELECT ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,ins_pay_type,no_sep, firm_txt, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
@@ -6698,6 +6700,7 @@ WHERE A.did=0";
                 $this->P['no_sep'] 	    = $rs->fields['no_sep'];
 				$this->P['tgl_sep']     = $rs->fields['tgl_sep'];
 				$this->P['firm_txt']     = $rs->fields['firm_txt'];
+				$this->P['coorporate']     = $rs->fields['coorperate_id'];
 			}
 		}
 		
@@ -6802,6 +6805,30 @@ WHERE A.did=0";
         $sep                    = ($sep_reg!='')?$sep_reg:$this->get_var('no_sjp');
 
         $ifirm                  = ($this->P['ifirm_id'])?$this->P['ifirm_id']:$this->get_var('ifirm_id');
+
+        if(!empty($ifirm)) {
+		$rs_coorporate = $base->dbQuery("SELECT b.coorporate_name,a.corporate_ifirm_id
+                                FROM insurance_corporate_rel a
+                                JOIN mst_coorporate_insurance b
+                                ON a.corporate_ifirm_id = b.mcid
+                                WHERE a.ifirm_id = '".$ifirm."'
+                                ");
+
+		$selected_coorp = ($this->P['coorporate']) ? $this->P['coorporate'] : $this->get_var('coorporate');
+
+        $cbo_coorporate = $rs_coorporate->getMenu2('coorporate', $selected_coorp, true, false, 0, 'id="coorporate"');
+
+		} else {
+			$cbo_coorporate = '<select id="coorporate" disabled><option value="">-</option></select>';
+		}
+
+		if ($is_config_tpa == 't') {
+			$label_penjamin = "Daftar Perusahaan";
+			$isi_penjamin   = $cbo_coorporate; 
+		} else {
+			$label_penjamin = "Perusahaan";
+			$isi_penjamin   = '<input type="text" name="firm_txt" id="firm_txt" value="'.$this->P['firm_txt'].'" />';
+		}
         
 		$tpl->assign(array(
             'VERIFBPJS'      => $verifikasi_bpjs,
@@ -6854,6 +6881,9 @@ WHERE A.did=0";
         'DID' => $did,
 				'IS_USE_NEW_BPJS_UI' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_new_bpjs_ui'"), // new_ui_vclaim
 				'SEP_MANUAL' => $sep_manual,
+				'VCBO_COORPORATE' => $cbo_coorporate,
+				'LABEL_PERUSAHAAN' => $label_penjamin,
+    			'VPERUSAHAAN'    => $isi_penjamin,
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/
@@ -7291,8 +7321,10 @@ WHERE A.did=0";
             $record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
 			$record['tgl_sep'] = $this->get_var('tgl_sep');
 			$record['firm_txt'] = $this->get_var('firm_txt');
+			$record['coorperate_id'] = $this->get_var('coorporate');
+
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
@@ -43697,6 +43729,29 @@ error_reporting(E_ALL & ~E_NOTICE);
 			$json['use_db_mirror'] = $this->_check_use_db_mirror($base);
 			die(json_encode($json));
 		} /*}}}*/
+
+		function sub_get_coorporate_tpa($base)
+		{
+			$ifirm = $_POST['ifirm_id'];
+
+			$sql = "SELECT b.coorporate_name,a.corporate_ifirm_id
+                                FROM insurance_corporate_rel a
+                                JOIN mst_coorporate_insurance b
+                                ON a.corporate_ifirm_id = b.mcid
+                                WHERE a.ifirm_id = '".$ifirm."'";
+
+			$rs = $base->dbQuery($sql);
+
+			if(!$rs->EOF){
+				echo json_encode([
+					'id'   => $rs->fields['ifirm_id'],
+					'name' => $rs->fields['ifirm_name']
+				]);
+			} else {
+				echo json_encode(null);
+			}
+			exit;
+		}
 
 
 }

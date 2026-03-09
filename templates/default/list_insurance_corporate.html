@@ -1,0 +1,46 @@
+<form name="fsearch" id="fsearch" method="GET" class="forms">
+    <input type="hidden" name="mod" value="penjamin_noheader" />
+    <input type="hidden" name="cmd" value="list_insurance_corporate" />
+
+    <header>
+        <div class="search-toggle"></div>
+
+        {{Daftar Perusahaan}}
+    </header>
+
+    <div class="form-bg padding-10">
+        <fieldset>
+            <div>
+                <label>{{Perusahaan}}</label>
+                <input type="text" name="coorporate_name" id="coorporate_name" value="{coorporate_name}" />
+            </div>
+        </fieldset>
+    </div>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="bsearch" id="bsearch" value="{{Cari}}" />
+    </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+<thead>
+<tr>
+    <th>Corporate</th>
+    <th width="5%">&nbsp;</th>
+</tr>
+</thead>
+
+<tbody>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+<tr>
+    <td>{coorporate_name}</td>
+    <td>
+        <input type="button"
+               class="btn btn-default"
+               value="Add"
+               onclick="window.opener.addCorporate('{id}', '{coorporate_name}');">
+    </td>
+</tr>
+<!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
