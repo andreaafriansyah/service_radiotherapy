@@ -18,5 +18,10 @@ CREATE TABLE booking_log (
 CREATE INDEX idx_booking_code
 ON booking_log(booking_code);
 
+ALTER TABLE doctor_schedule_history ADD COLUMN is_active bool DEFAULT TRUE;
+ALTER TABLE doctor_schedule ADD COLUMN is_active bool DEFAULT TRUE;
+
+ALTER TABLE emp ADD COLUMN is_doc_mobile bool DEFAULT TRUE;
+
 INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
 	 ('access_key_vendor','trmdk-0000-1111-xy123','Access Key untuk API Vendor (Pengiriman data perjanjian)',NULL,true,25,true,NULL);
