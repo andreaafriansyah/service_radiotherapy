@@ -2423,7 +2423,6 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$kfa_form_code = $data_barang->fields['kfa_form_code'];
 				$kfa_form_display = $data_barang->fields['kfa_form_display'];
 
-<<<<<<< FT-198055-TC71182-CR_2153_-_Pengelompokan_kategori_billing_obat_alkes_reuse
 	 			$tpl->assign(array(
 					'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
 					'CHKGENERIK2'   => $paten_generik == '2' ? 'selected' : '',
@@ -2435,21 +2434,6 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 					'CHKTIPETARIF4'   => $skid == '4' ? 'selected' : '',
 					'CHKTIPETARIF5'   => $skid == '5' ? 'selected' : '',
 					'CHKTIPETARIF6'   => $skid == '6' ? 'selected' : '',
-=======
-				
-
-	 $tpl->assign(array(
-                        'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
-                        'CHKGENERIK2'   => $paten_generik == '2' ? 'selected' : '',
-                        'CHKGENERIK3'   => $paten_generik == '3' ? 'selected' : '',
-                        'CHKGENERIK4'   => $paten_generik == '4' ? 'selected' : '',
-                        'CHKTIPETARIF1'   => $skid == '1' ? 'selected' : '',
-                        'CHKTIPETARIF2'   => $skid == '2' ? 'selected' : '',
-												'CHKTIPETARIF3'   => $skid == '3' ? 'selected' : '',
-												'CHKTIPETARIF4'   => $skid == '4' ? 'selected' : '',
-												'CHKTIPETARIF5'   => $skid == '5' ? 'selected' : '',
-												'CHKTIPETARIF6'   => $skid == '6' ? 'selected' : '',
->>>>>>> master
                 ));
 
 			
@@ -2721,12 +2705,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 sellingop,sellingip,minfm,discount,is_aktif,is_askes,harga_beli,is_logistik, satuan_dosis, is_pembulatan, generik, is_oot
 			      	 , route, instruksi_tambahan, jenis_penjamin, lama_hari,nama_brg_alias,keterangan_dosis,acid,reguid,tipe_obat,is_obat_luar,is_depleting_stok
 			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs
-<<<<<<< FT-198055-TC71182-CR_2153_-_Pengelompokan_kategori_billing_obat_alkes_reuse
                , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display, is_reuse, limit_reuse, special_reuse) 
-=======
-               , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display) 
-
->>>>>>> master
 			      	 VALUES 
 			      	 ('".$new_kode_barang."','".$mat_group."','".$lokasi."','".$kd_principal."','".$default."','".$gol."','".$kate_brg."',
 			      	 '".$nm_brg."',".$hrg_dsr.",'".$ket."',0,'".$stok_min."',0,".$hrg_dsr.",0,
@@ -3306,15 +3285,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 					 kfa_bza='".$kode_bza."',
 					 kfa_pov='".$kode_pov."',
 					 kfa_poa='".$kode_poa."',
-<<<<<<< FT-198055-TC71182-CR_2153_-_Pengelompokan_kategori_billing_obat_alkes_reuse
 					 kfa_poak='".$kode_poak."',
 					 is_reuse='".$is_reuse."',
 					 limit_reuse='".$limit_reuse."',
 					 special_reuse='".$special_reuse."'
 					 -- E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
-=======
-					 kfa_poak='".$kode_poak."'
->>>>>>> master
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
 
