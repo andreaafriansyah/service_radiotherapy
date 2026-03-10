@@ -4226,6 +4226,11 @@ WHERE A.did=0";
 		$regpid = @intval($this->P['regpid']);
 		$date_now=date("Y-m-d H:i:s");		
 		$pid = $this->get_var('pid');
+		$tpa_id = $this->get_var('tpa_id');
+        $firm_tpa = $this->get_var('firm_tpa');
+        $coorporate = $this->get_var('coorporate');
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		//variabel id paket
 		//$paket_id = $this->get_var('paket_id');	
@@ -4245,6 +4250,7 @@ WHERE A.did=0";
             $ref_ind_per = "";
             $ref_int_dr = $this->get_var('rujuk_id', $this->get_var('rujukan_doctor_id'));
 			$diterima_kembali = null;
+			$ref_spesialis = "";
         }elseif($rujukan == '2'){  //dr dari luar
             $ref_dr = "Dari Luar";
             $ref_name = $this->P['nama_luar'];
@@ -4253,6 +4259,7 @@ WHERE A.did=0";
             $ref_ind_per = $this->P['individu_perujuk'];
             $ref_int_dr = "";
 			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
+			$ref_spesialis = $this->get_var('specialist_id');
         }elseif($rujukan == '3'){   //keinginan sendiri
             $ref_dr = "Keinginan Sendiri";
             $ref_name = "";
@@ -4261,6 +4268,7 @@ WHERE A.did=0";
             $ref_int_dr = "";
             $ref_ind_per = "";
 			$diterima_kembali = null;
+			$ref_spesialis = "";
         }elseif($rujukan == '4'){   //keinginan sendiri
             $ref_dr = "Faskes BPJS";
             $ref_name = "";
@@ -4269,6 +4277,7 @@ WHERE A.did=0";
             $ref_int_dr = "";
             $ref_ind_per = "";
 			$diterima_kembali = null;
+			$ref_spesialis = "";
         }
 
         if ($this->P['regpid'] != '') //edit
@@ -4317,15 +4326,23 @@ WHERE A.did=0";
 					$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 					$_POST['plid'] = $plid;
 
-					$sql_rujuk = "INSERT INTO perujuk_luar (plid, nama, individu_perujuk, telp, alamat, tipe_perujuk, create_id, modify_id)
-									VALUES ({$plid}, '{$this->get_var('nama_luar')}', '{$this->get_var('individu_perujuk')}', '{$this->get_var('telp_luar')}',
-										'{$this->get_var('alm_luar')}', {$this->get_var('id_luar')}, {$_SESSION['userdata']->pid}, {$_SESSION['userdata']->pid})";
+					if ($is_config_tpa == 't') {
+						$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                            values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+					} else {
+						$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+					}
 					$ok = $base->dbQuery($sql_rujuk);
 				} else {
 					$plid = $rs_cek_perujuk->fields['plid'];
 					$ref_name = $rs_cek_perujuk->fields['nama'];
 					$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 					$ref_addr = $rs_cek_perujuk->fields['alamat'];
+					if ($is_config_tpa == 't') {
+						$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+					}
+
 				}
 				
 			}
@@ -4440,6 +4457,28 @@ WHERE A.did=0";
 		if ($is_send_satusehat === 't') {
 			$record['is_send_satusehat_reg'] = true;
 		}	
+
+		if ($is_config_tpa == 't') {
+			$record['tpa_id'] =$tpa_id;
+
+            // S: Asuransi TPA
+            $firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+            if (strpos($firm_tpa_raw, 'IF_') === 0) {
+                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+                    $record['firm_tpa_source'] = 'insurance_firm';
+            } elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+                    $record['firm_tpa_source'] = 'master_asuransi';
+            } else {
+                    $record['firm_tpa']        = '';
+                    $record['firm_tpa_source'] = '';
+            }
+            // E: Asuransi TPA
+
+            $record['coorperate_id'] =$coorporate;
+            $record['specialist'] = $ref_spesialis;
+		}
 
 		// add firm_txt
 		$record['firm_txt'] = $this->get_var('firm_txt');	
@@ -4879,7 +4918,7 @@ WHERE A.did=0";
     /** act admit pasien jalan */
 		function act_admit_jalan($base,$upid)/*{{{*/
 		{
-			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			$base->db->beginTrans();		
 			//echo '<pre>';
@@ -4913,6 +4952,11 @@ WHERE A.did=0";
 			#die();
 			$date = date('Y-m-d',$tstamp);	
 			$date_now = date('Y-m-d');
+			$tpa_id = $this->get_var('tpa_id');
+            $firm_tpa = $this->get_var('firm_tpa');
+            $coorporate = $this->get_var('coorporate');
+
+			$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 
 			// cek input tanggal,
 			if ($date < $date_now && $this->get_var('dd') !=''){
@@ -4956,6 +5000,7 @@ WHERE A.did=0";
 				$ref_addr = "";
 				$rdid = NULL;
 				$ref_int_dr = $this->get_var('rujuk_id');
+				$ref_spesialis = "";
 			}elseif($rujukan == '2'){  //dr dari luar
 				$ref_dr = "Dari Luar";
 				$ref_name = $this->get_var('nama_luar');
@@ -4963,6 +5008,7 @@ WHERE A.did=0";
 				$ref_addr = $this->get_var('alm_luar');
 				$rdid = $this->get_var('id_luar');
 				$ref_int_dr = "";
+				$ref_spesialis = $this->get_var('specialist_id');
 			}elseif($rujukan == '3'){   //keinginan sendiri
 				$ref_dr = "Keinginan Sendiri";
 				$ref_name = "";
@@ -4970,6 +5016,7 @@ WHERE A.did=0";
 				$ref_addr = "";
 				$rdid = NULL;
 				$ref_int_dr = "";
+				$ref_spesialis = "";
 			}elseif($rujukan == '4'){   //bpjs
 				$ref_dr = "Faskes BPJS";
 				$ref_name = "";
@@ -4977,6 +5024,7 @@ WHERE A.did=0";
 				$ref_addr = "";
 				$rdid = NULL;
 				$ref_int_dr = "";
+				$ref_spesialis = "";
 			}
 
 
@@ -5064,14 +5112,23 @@ WHERE A.did=0";
 					{
 						$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 						$_POST['plid'] = $plid;
-						$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
-								values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+
+						if ($is_config_tpa == 't') {
+							$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                                values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+						} else {
+							$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+								values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+						}
 						$ok = $base->dbQuery($sql_rujuk);
 					} else {
 						$plid = $rs_cek_perujuk->fields['plid'];
 						$ref_name = $rs_cek_perujuk->fields['nama'];
 						$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 						$ref_addr = $rs_cek_perujuk->fields['alamat'];
+						if ($is_config_tpa == 't') {
+							$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+						}
 					}
 					
 				}else if($rujukan==2 && $this->get_var('plid')!=""){
@@ -5147,6 +5204,28 @@ WHERE A.did=0";
 					$record['insurance_class_nr'] = $this->P['asuransi'];
 					$record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
 					$record['rpid'] = $this->get_var('rpid');
+
+					if ($is_config_tpa == 't') {
+						$record['tpa_id'] =$tpa_id;
+
+                        // S: Asuransi TPA
+                        $firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+                        if (strpos($firm_tpa_raw, 'IF_') === 0) {
+                                $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+                                $record['firm_tpa_source'] = 'insurance_firm';
+                        } elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+                                $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+                                $record['firm_tpa_source'] = 'master_asuransi';
+                        } else {
+                                $record['firm_tpa']        = '';
+                                $record['firm_tpa_source'] = '';
+                        }
+                        // E: Asuransi TPA
+
+                        $record['coorperate_id'] =$coorporate;
+                        $record['specialist'] = $ref_spesialis;
+					}
 		
 			if($this->P['ifirm_id'] == $ifirm_bpjs){
 				$record['ins_pay_type'] = 1;
@@ -23184,6 +23263,7 @@ WHERE A.did=0";
 			$on_ch.="&lahir_bebas='+frm.lahir_bebas.value+'";
 			$on_ch.="&sex_bebas='+frm.sex_bbs.value+'";
 		}
+		$on_ch .= "&coorporate='+this.value+'";
 		$on_ch.="&direct_change=t&".MYSID."');";
 		if($this->get_var('mod', '', 'txt')=='patient_admit_mcu'){
 			$addsql = "and cooperation_type like'%mcu%'";
@@ -23230,10 +23310,10 @@ WHERE A.did=0";
 	        	if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
 	        	{
 					$blankfirst = true;
-					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
+					$sql .= " AND a.ftid = 2 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
 				}else if($mod == 'patient_admit_laboratory' || $mod == 'patient_admit_other_support'){
 					$blankfirst = true;
-					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
+					$sql .= " AND a.ftid = 2 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
 
 				}
 			}
@@ -23242,10 +23322,10 @@ WHERE A.did=0";
 	        	if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
 	        	{
 					$blankfirst = true;
-					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
+					$sql .= " AND a.ftid = 1 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
 				}else if($mod == 'patient_admit_laboratory' || $mod == 'patient_admit_other_support'){
 					$blankfirst = true;
-					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
+					$sql .= " AND a.ftid = 1 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
 
 				}
 			}
@@ -23286,6 +23366,109 @@ WHERE A.did=0";
         // $cbo_firm = $res_firm->getMenu2('ifirm_id', $ifirm_id_v, $blankfirst, false, 0, ' id="combobox" onChange="set_pasien_tipe(\'perusahaan\')"'.$disabled_jamin.'');
         // else
         $cbo_firm = $res_firm->getMenu2('ifirm_id', $ifirm_id_v, $blankfirst, false, 0, ' id="combobox" onChange="'.$on_ch.'"'.$disabled_jamin.'');
+
+
+		$ifirm_id_filter = $this->get_var('ifirm_id', $ifirm_id_v);
+
+        $rs_firm_tpa = $base->dbQuery(" SELECT
+			CASE
+				WHEN a.insurance_coorporate_source = 'master_asuransi' THEN mi.insurance_name
+				ELSE tpa.ifirm_name
+			END AS tpa_name,
+			CASE
+				WHEN a.insurance_coorporate_source = 'master_asuransi'
+					THEN 'MA_' || a.insurance_coorporate
+				WHEN a.insurance_coorporate_source = 'insurance_firm'
+					THEN 'IF_' || a.insurance_coorporate
+				ELSE a.insurance_coorporate::text
+			END AS tpa_id
+		FROM insurance_firm a
+		LEFT JOIN firm_type b
+			ON a.ftid = b.ftid
+		LEFT JOIN insurance_firm tpa
+			ON tpa.ifirm_id = a.insurance_coorporate
+			AND a.insurance_coorporate_source = 'insurance_firm'
+		LEFT JOIN mst_insurance mi
+			ON mi.mid = a.insurance_coorporate
+			AND a.insurance_coorporate_source = 'master_asuransi'
+		WHERE a.is_valid = 't'
+		AND b.is_cc = 'f'
+		AND a.ftid = 1
+		AND a.status_aktif = 't'
+		AND a.end_date >= now()
+		AND a.ifirm_id = '".$ifirm_id_filter."'
+		ORDER BY LOWER(a.ifirm_name)");
+
+        $selected_firm_tpa = $this->get_var('firm_tpa',$rs_firm_tpa->fields['tpa_id']);
+
+		$firm_tpa_id    = $this->get_var('firm_tpa', $rs_firm_tpa->fields['tpa_id']);
+		$firm_tpa_label = $rs_firm_tpa->fields['tpa_name'];
+
+		$cb_firm_tpa = '<input type="text"   class="textbox" value="'.htmlspecialchars($firm_tpa_label).'" readonly>'
+             		. '<input type="hidden" name="firm_tpa"  value="'.htmlspecialchars($firm_tpa_id).'">';
+
+		$rs_mst_tpa = $base->dbquery("SELECT  tpa.tpa_name as name, i.tpa_id as id FROM insurance_firm i
+                                  LEFT JOIN mst_tpa tpa ON i.tpa_id = tpa.mtid
+                                  WHERE i.ifirm_id = '".$ifirm_id_filter."' ");
+
+        $selected_tpa = $this->get_var('tpa_id',$rs_mst_tpa->fields['id']);
+
+        $mst_tpa_id    = $this->get_var('tpa_id', $rs_mst_tpa->fields['id']);
+		$mst_tpa_label = $rs_mst_tpa->fields['name'];
+
+		$cb_mst_tpa = '<input type="text"   class="textbox" value="'.htmlspecialchars($mst_tpa_label).'" readonly>'
+            		. '<input type="hidden" name="tpa_id"    value="'.htmlspecialchars($mst_tpa_id).'">';
+
+		$rs_coorporate = $base->dbQuery("SELECT
+				CASE
+					WHEN a.corporate_source = 'insurance_firm' THEN f.ifirm_name
+					ELSE m.coorporate_name
+				END AS coorporate_name
+				,a.corporate_ifirm_id
+			FROM insurance_corporate_rel a
+			LEFT JOIN mst_coorporate_insurance m
+				ON a.corporate_ifirm_id = m.mcid
+				AND (a.corporate_source = 'mst_coorporate' OR a.corporate_source IS NULL)
+			LEFT JOIN insurance_firm f
+				ON a.corporate_ifirm_id = f.ifirm_id
+				AND a.corporate_source = 'insurance_firm'
+			WHERE a.ifirm_id = '".$ifirm_id_filter."'
+		");
+
+        $cbo_coorporate = $rs_coorporate->getMenu2('coorporate', $this->get_var('coorporate'),
+                                        true, false, 0, 'onChange="'.$on_ch.'"  id="combobox"');
+
+        $rs_cob = $base->dbQuery("SELECT CASE WHEN is_cob = 't' THEN 1 ELSE 2 END as is_cob,type_cob FROM insurance_firm
+                        WHERE ifirm_id = '".$ifirm_id_filter."'");
+
+        $cob_rs = $base->dbquery("
+			SELECT 'COB' as cob_name, 1 as id
+			UNION ALL
+			SELECT 'Non COB' as cob_name, 2 as id
+			ORDER BY id
+		");
+
+		$cob_type_rs = $base->dbquery("
+			SELECT 'COB Full Cover' as cob_type_name, 1 as id
+			UNION ALL
+			SELECT 'COB Partial' as cob_type_name, 2 as id
+			ORDER BY id
+		");
+
+		$disabled_type_cob = ($is_cob == 2 ? 'disabled' : '');
+
+		$is_cob_val = $rs_cob->fields['is_cob'];
+		$is_cob_label = ($is_cob_val == 1) ? 'COB' : 'Non COB';
+
+		$cbo_iscob = '<input type="text" class="textbox" value="'.$is_cob_label.'" readonly>'
+          		. '<input type="hidden" name="is_cob" id="is_cob" value="'.$is_cob_val.'">';
+
+		$type_cob_val = $rs_cob->fields['type_cob'];
+		$type_cob_label = ($type_cob_val == 1) ? 'COB Full Cover' : 'COB Partial';
+
+		$cbo_typecob = '<input type="text" class="textbox" value="'.$type_cob_label.'" readonly>'
+           			. '<input type="hidden" name="type_cob" id="type_cob" value="'.$type_cob_val.'">';
+
         $tpl->assign('ON_CH',$on_ch);
 
         if($pasien_tipe!='umum')
@@ -23735,6 +23918,17 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	$rs_perujuk_dr->moveFirst();
 	$cb_perujuk_dr_bpjs = $rs_perujuk_dr->getMenu2("dokter_perujuk_bpjs", null, true, false, 0, 'id="dokter_perujuk_bpjs"');
 
+
+	$sql_spec = "SELECT specialist_name, msid
+             FROM mst_specialist
+             WHERE is_status = true
+             ORDER BY specialist_name";
+
+    $rs_spec = $base->dbQuery($sql_spec);
+
+
+    $cb_specialist = $rs_spec->getMenu2('specialist_id',$this->P['id_specialist'],true,false,0,'id="specialist_id"');
+
 	
 
 	$tpl->assign(array(
@@ -23867,6 +24061,13 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 		  'VREADBPJS'	=> $pasien_tipe =='bpjs' ? 'readonly' : '',
 			'VINDIVIDU_PERUJUK' => $cb_perujuk_dr,
 			'VINDIVIDU_PERUJUK_BPJS' => $cb_perujuk_dr_bpjs,
+			'VFIRM_TPA'                => $cb_firm_tpa,
+            'VMST_TPA'=> $cb_mst_tpa,
+            'VCOORPORATE' => $cbo_coorporate,
+            'VSPESIALIS'  =>$this->P['spesialis'],
+            'CB_SPECIALIST' => $cb_specialist,
+            'CB_ISCOB' => $cbo_iscob,
+            'CB_TYPECOB' => $cbo_typecob,
         ));
     }/*}}}*/ 
 

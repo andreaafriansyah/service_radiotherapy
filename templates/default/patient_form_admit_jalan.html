@@ -6,6 +6,23 @@
 
 var legendDisp = '';
 
+function toggleTypeCob() {
+	var is_cob = $('#is_cob').val();
+ 	var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+
+    if (tipe_pasien_sentra !== 'asuransi' && tipe_pasien_sentra !== 'perusahaan') {
+        $('#tcob').hide();
+        return;
+    }
+
+    if (parseInt(is_cob) === 2) {
+        $('#tcob').hide();
+        $('#type_cob').val('');
+    } else {
+        $('#tcob').show();
+    }
+}
+
  $( document ).ready(function() {
 	$("select[name='ifirm_id']").select2();	
 
@@ -24,6 +41,8 @@ var legendDisp = '';
 	$('select[name="dsid"]').click (function (e) {
 	    opjamin();return false;
 	});
+
+	toggleTypeCob();
 
 
 	{ALERTCEKPENJAMIN}
@@ -474,13 +493,13 @@ function _reload(){
  var pasienTipe = $("#pasien_tipe:checked").val();
     var rujukan = $("#rujukan").val();
 
-    if (pasienTipe == 'asuransi') {
+    /*if (pasienTipe == 'asuransi') {
       if ($('#firm_txt').val().trim() == '') {
         alert('Nama Perusahaan harus diisi!');
         $('#firm_txt').focus().css({'background-color': 'wheat'});
         return false;
       }
-    }
+    }*/
 
 if (rujukan === '2') {
 
@@ -1083,6 +1102,36 @@ function bpjs_sep_manual(is_checked) {
 		    $('#legendDetail').html(`List penjamin BPJS berdasarkan konfigurasi control panel dengan judul "IFIRM ID BPJS"`);
 		}
 
+		 if(myType=='asuransi_tpa')
+         {
+             $('#legendTitle').html('{{Penjelasan Asuransi}}');
+             $('#legendDetail').html(`List Asuransi berdasarkan master penjamin dengan tipe perusahaan "Asuransi"`);
+         }
+
+         if(myType=='tpa')
+         {
+             $('#legendTitle').html('{{Penjelasan TPA}}');
+             $('#legendDetail').html(`List TPA berdasarkan master TPA yang disetting`);
+         }
+
+		if(myType=='corporate_ins')
+         {
+             $('#legendTitle').html('{{Penjelasan TPA}}');
+             $('#legendDetail').html(`List TPA berdasarkan master TPA yang disetting`);
+         }
+
+		if(myType=='is_cob')
+         {
+             $('#legendTitle').html('{{Penjelasan COB}}');
+             $('#legendDetail').html(`Penjamin tersebut mengakomodir COB atau Tidak berdasarkan Master data`);
+         }
+
+		if(myType=='type_cob')
+         {
+             $('#legendTitle').html('{{Penjelasan Type COB}}');
+             $('#legendDetail').html(`Jenis COB berdasarkan master data`);
+         }
+
 		//B: mobile_jknv2_new
 		else if(myType == 'jkn')
 		{
@@ -1347,6 +1396,53 @@ function bpjs_sep_manual(is_checked) {
 					</div>
 				</fieldset>
 
+				<fieldset id="asuransi_tpa" class="hlf">
+                        <div>
+                                <label>{{Asuransi}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('asuransi_tpa')"></a>
+                                </label>
+                                {VFIRM_TPA}
+                        </div>
+                </fieldset>
+
+                <fieldset id="tpa" class="hlf">
+                        <div>
+                                <label>{{TPA}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('tpa')"></a>
+                                </label>
+                                <!-- <input type="text" name="tpa_txt" id="tpa_txt" />-->
+                                {VMST_TPA}
+                                <!-- <div class="ui-widget"></div> -->
+                        </div>
+                </fieldset>
+
+                <fieldset id="coorporate" class="hlf">
+                        <div>
+                                <label>{{Corporate Insurance}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('corporate_ins')"></a>
+                                </label>
+                                {VCOORPORATE}
+                        </div>
+                </fieldset>
+
+                <fieldset id="icob" class="hlf">
+                        <div>
+                                <label>{{COB}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('is_cob')"></a>
+                                </label>
+                                {CB_ISCOB}
+                        </div>
+                </fieldset>
+
+				<fieldset id="tcob" class="hlf">
+                        <div>
+                                <label>{{Tipe COB}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('type_cob')"></a>
+                                </label>
+                                {CB_TYPECOB}
+                        </div>
+                </fieldset>
+
 				<div class="clear-fix clear"></div>
 
 				<fieldset id="jamin10" class="tsx"> 
@@ -1487,32 +1583,40 @@ function bpjs_sep_manual(is_checked) {
 
 				<div id="alm_luar" name="alm_luar" style='display:none'> 
 	                		<input type="hidden" name="plid" id="plid" value="{VPLID}">
-	                		<fieldset class="hlf">
-						<div>
-							<label>{{Referensi Detail}}</label>
-		                			<div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
-		                		</div>
-	                		</fieldset>
-					<fieldset class="hlf">
-						<div>
-							<!--label>{Nama}</label-->
-							<label id="cs-sentra1">Nama Institusi</label>
-							<input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
-						</div>
-	                		</fieldset>
-					<fieldset class="hlf">
-						<div id="dokter_luar_rujuk">
-							<label id="cs-sentra2">Nama Dokter</label>
-							 <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
-							<!--{VINDIVIDU_PERUJUK} -->
-						</div>
-	                		</fieldset>
+	                <fieldset class="hlf">
+                            <div>
+                                    <!--<label>{{Referensi Detail}}</label>-->
+                                    <label id="cs-sentra1">Nama Institusi</label>
+                                    <div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
+                            </div>
+                    </fieldset>
+                    <fieldset class="hlf" style="display:none;">
+                            <div>
+                                    <!--label>{Nama}</label-->
+                                    <label id="cs-sentra1">Nama Institusi</label>
+                                    <input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
+                            </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                            <div id="dokter_luar_rujuk">
+                                    <label id="cs-sentra2">Nama Dokter</label>
+                                        <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
+                                    <!--{VINDIVIDU_PERUJUK} -->
+                            </div>
+                    </fieldset>
 					<fieldset class="hlf">
 						<div>
 							<label>{Telp}</label>
 							<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40">
 						</div>
 					</fieldset>
+					<fieldset class="hlf">
+                            <div>
+                                    <label>Spesialis</label>
+                                    <!--<input name="spesialis_txt" type="text" id="spesialis_txt" value="{VSPESIALIS}" size="40">-->
+                                    {CB_SPECIALIST}
+                            </div>
+                    </fieldset>
 					<fieldset class="hlf">
 						<div>
 							<label>{Alamat}</label>
@@ -1537,7 +1641,8 @@ function bpjs_sep_manual(is_checked) {
 							<label>Alamat Perujuk</label>
 							<textarea name="alamat_provider" id="alamat_provider">{ALMPROVIDER}</textarea>
 						</div>
-					</fieldset>			
+					</fieldset>		
+
 				</div>
 			</fieldset>
 			<!-- kanan -->
@@ -1586,6 +1691,7 @@ $(document).ready(function() {
 				$('#individu_perujuk').val('');
 				$('#telp_luar').val('');
 				$('#textarea').val('');
+				$('#spesialis_id').val('');
 			}, 'json'
 		);
 
@@ -1608,6 +1714,7 @@ function get_perujuk(id)
 			$('#individu_perujuk').val(data[0].individu_perujuk);
 			$('#telp_luar').val(data[0].telp_luar);
 			$('#textarea').val(data[0].alm_luar);
+			$('#specialist_id').val(data[0].specialist_id).trigger('change');
 			
 			return false;
 		}, 'json'
@@ -1694,6 +1801,11 @@ function custom_sentra(){
 		$('#cs-sentra2').text('NAMA PERUJUK');
 		$('#jamin10').hide();
 		$('#jamin11').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
 
 	} else if(tipe_pasien_sentra == 'bpjs'){
 		$('#nama_perujuk_2').hide();
@@ -1702,6 +1814,11 @@ function custom_sentra(){
 		$('#cs-sentra2').text('NAMA DOKTER');
 		$('#jamin10').show();
 		$('#jamin11').show();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
 	} else if(tipe_pasien_sentra == 'perusahaan'){
 		$('#nama_perujuk_2').hide();
 		$('#label_nama_perujuk_2').hide();
@@ -1710,23 +1827,38 @@ function custom_sentra(){
 		$('#cs-sentra2').text('NAMA PERUJUK');
 		$('#jamin10').hide();
 		$('#jamin11').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+       	$('#coorporate').show();
+        $('#icob').show();
+    	$('#tcob').show();
 
 	} else if(tipe_pasien_sentra == 'asuransi'){
 		$('#nama_perujuk_2').hide();
 		$('#label_nama_perujuk_2').hide();
-		$('#jamin').show();
+		$('#jamin').hide();
 		$("#rujukan option[value='4']").hide();
 		$('#cs-sentra2').text('NAMA PERUJUK')
 		$('#jamin10').hide();
 		$('#jamin11').hide();
+		$('#asuransi_tpa').show();
+        $('#tpa').show();
+        $('#coorporate').show();
+        $('#icob').show();
+        $('#tcob').show();
 	} else{
 		$('#nama_perujuk_2').hide();
 		$('#label_nama_perujuk_2').hide();
 		$("#rujukan option[value='4']").show();
 		$('#jamin').hide();
 		$('#cs-sentra2').text('NAMA DOKTER');
-				$('#jamin10').hide();
+		$('#jamin10').hide();
 		$('#jamin11').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
 	}
 	
 }
