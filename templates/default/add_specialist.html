@@ -1,0 +1,28 @@
+<!-- B:add_tpa.html -->
+<script>
+function submit_form(frm)
+{	
+    frm.aksi.value = 'ok';
+    frm.aksi.submit();
+}
+
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return submit_form(this);" class="forms">
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <header>{LIST TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>
+          <td width="20%" class="label">Specialist</label><input type="text" name="specialist_name" id="specialist_name"></div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.location.replace('?mod=specialist&cmd=list_specialist')" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+        </footer>  
+    </form>
+</div>
+<!-- E:add_tpa.html -->

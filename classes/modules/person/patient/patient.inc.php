@@ -2766,7 +2766,13 @@ WHERE A.did=0";
     // cek blackist
     if($this->_is_blackist($base, $upid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$upid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_inap.html');
+	$set_mode = $base->dbgetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_inap.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_inap_ori.html');
+	}
 
     //B : cv 160615, cek kalo pasien sedang menjalani perawatan di ODC gak boleh regis ke ranap 
     $cek_odc = $base->db->GetOne("SELECT a.regpid FROM regpatient a WHERE a.pid=".$upid." AND a.is_discharged IS FALSE AND a.current_dept_nr=26");
@@ -2869,7 +2875,8 @@ WHERE A.did=0";
     $rs = $base->dbquery($sql);
     $tpl->assign('DLIST',$rs->getMenu2('rujuk_id','',true,false,0,'class="textbox" id="rujuk_id" style="width:98%; margin-left: 5px;"'));
 
-    $sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept order by rdid");
+	// HERE FOR RANAP
+    $sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept where rdid NOT IN (3,5,8,9,7,10) order by rdid");
 	$slc = $sql_rujuk->getMenu2('id_luar',$this->get_var('id_luar'),false,false,0,'class="textbox" id="id_luar" style="width: 98%; margin-left:5px;"');
 	$tpl->assign('VRJK_LUAR',$slc);
 
@@ -2928,7 +2935,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -2947,7 +2954,14 @@ WHERE A.did=0";
 		if($peid != '') $is_perj = 't'; # adam :: edit dikit
 		$pasien_tipe = $this->get_var('pasien_tipe', '', 'txt');
 
-		$tpl = $base->_get_tpl('patient_form_admit_jalan.html');
+		$set_mode = $base->dbgetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
+
+		if($set_mode == 't'){
+			$tpl = $base->_get_tpl('patient_form_admit_jalan.html');
+		}else{
+			$tpl = $base->_get_tpl('patient_form_admit_jalan_ori.html');
+		}
+		
 		$tpl->assign('ERR_MSG','');
 		if ($this->page_msg != ''){
 			$tpl->assign('ERR_MSG', $this->page_msg);
@@ -3531,7 +3545,7 @@ WHERE A.did=0";
 																																									AND ifirm_id IN ($ifirm_bpjs) AND DATE(reg_date) = DATE(now())";
 									$cek_reg_ugd = $base->dbGetOne($sql_reg_ugd);
 							if($this->get_var('pasien_tipe') == 'bpjs'){
-								$last_regis_bpjs = $base->dbGetOne("SELECT DATE(reg_date) FROM regpatient WHERE pid = $upid AND ifirm_id = ".$ifirm_bpjs." ORDER BY reg_date DESC LIMIT 1");
+								$last_regis_bpjs = $base->dbGetOne("SELECT DATE(reg_date) FROM regpatient WHERE pid = $upid AND ifirm_id IN (".$ifirm_bpjs.") ORDER BY reg_date DESC LIMIT 1");
 					
 								if($last_regis_bpjs){
 									$now_str = strtotime(date('Y-m-d'));
@@ -4426,7 +4440,9 @@ WHERE A.did=0";
 		if ($is_send_satusehat === 't') {
 			$record['is_send_satusehat_reg'] = true;
 		}	
-        
+
+		// add firm_txt
+		$record['firm_txt'] = $this->get_var('firm_txt');	
         //tambahan nirwan 14 april paket id 
         //if ($paket_id != null) $record['paket_id'] = $paket_id;
 		
@@ -4866,14 +4882,14 @@ WHERE A.did=0";
 			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			$base->db->beginTrans();		
-	/*		echo '<pre>';
-			print_r($this->P);
-			echo '</pre>';
-			echo '<pre>';
-			print_r($this->Q);
-			echo '</pre>';
-			die('Under Construction');
-	*/		
+			//echo '<pre>';
+			//print_r($this->P);
+			//echo '</pre>';
+			//echo '<pre>';
+			//print_r($this->Q);
+			//echo '</pre>';
+			//die('Under Construction');
+			
 			$sqlu = array();
 			$pasien_tipe = $this->get_var('pasien_tipe');
 			$rujukan = $this->get_var('rujukan');
@@ -5058,6 +5074,20 @@ WHERE A.did=0";
 						$ref_addr = $rs_cek_perujuk->fields['alamat'];
 					}
 					
+				}else if($rujukan==2 && $this->get_var('plid')!=""){
+                                        $sql_cek_perujuk = "select * from perujuk_luar where plid='{$this->get_var('plid')}'";
+					$rs_cek_perujuk = $base->dbQuery($sql_cek_perujuk);
+					if (!$rs_cek_perujuk->EOF) {
+    						$telp_lama = trim($rs_cek_perujuk->fields['telp']);
+    						$telp_baru = trim($this->get_var('telp_luar'));
+
+    						if ($telp_lama !== $telp_baru) {
+        						$sql_update_telp = "UPDATE perujuk_luar SET telp = '{$telp_baru}' WHERE plid = '{$this->get_var('plid')}'";
+        						$base->dbQuery($sql_update_telp);
+    						}
+					}
+
+				
 				}
 							if($rujukan==4){
 									$kode_provider    = $this->get_var('kode_provider');
@@ -5116,7 +5146,7 @@ WHERE A.did=0";
 					$record['financial_class_nr'] = $this->P['pay'];
 					$record['insurance_class_nr'] = $this->P['asuransi'];
 					$record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
-			$record['rpid'] = $this->get_var('rpid');
+					$record['rpid'] = $this->get_var('rpid');
 		
 			if($this->P['ifirm_id'] == $ifirm_bpjs){
 				$record['ins_pay_type'] = 1;
@@ -5327,17 +5357,14 @@ WHERE A.did=0";
 				$data_janji = $base->dbQuery("SELECT * FROM perjanjian where peid = ".$vpeid);
 				$urutan = $data_janji->fields['urutan'];
 				$asal_booking = $data_janji->fields['asal_booking'];
-				$record['peid']   = $vpeid;	
-				$record['asal_booking']   = $asal_booking;	
+				$record['peid']   = $vpeid;
+                                $record['asal_booking']   = $asal_booking;
 
 				if ($data_janji->fields['pid'] != 0) {
 					$no_hp = $data_janji->fields['mobile_nr'];
 					$email = $data_janji->fields['email'];
-					if($no_hp != '') {
-						$base->dbQuery("UPDATE person SET mobile_nr1 = '{$no_hp}' WHERE pid = ".$data_janji->fields['pid']);
-					}	
-					if($email != '') {
-						$base->dbQuery("UPDATE person SET email = '{$email}' WHERE pid = ".$data_janji->fields['pid']);
+					if($no_hp != '' && $email != '') {
+						$base->dbQuery("UPDATE person SET mobile_nr1 = '{$no_hp}', email = '{$email}' WHERE pid = ".$data_janji->fields['pid']);
 					}	
 					//die("here");
 				}
@@ -5420,7 +5447,7 @@ WHERE A.did=0";
 		$record['bebas_biaya_reg'] = ($this->get_var('bebas_biaya_reg')=='t')? $this->get_var('bebas_biaya_reg'): 'f'; //add rino 111113
 			$record['nurse_id'] = $nurse_id;
 			$record['surat_rujukan'] = $this->get_var('surat_rujuk','f');
-					$record['firm_txt'] = $this->P['firm_txt'];
+					$record['firm_txt'] = $this->get_var('firm_txt');
 
 			// echo $this->get_var('kartu_pasien');
 
@@ -6652,13 +6679,15 @@ WHERE A.did=0";
 	
 	function sub_edit_penjamin($base)/*{{{*/
 	{
-		//if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+		if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
         #$base->db->debug = true;
 		/* NANYAIN password setiap membuka halaman edit penjamin */
 		if($_SESSION['auth_ep'] != true)
 		{
 			return $this->sub_auth_edit_penjamin($base);
 		}
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		$tpl = $base->_get_tpl('patient_form_edit_insurance.html');
 		$regpid = $this->get_var('regpid');
@@ -6679,7 +6708,7 @@ WHERE A.did=0";
 		
 		if($this->get_var('reload')=='')
 		{
-			$sql = "SELECT ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,ins_pay_type,no_sep, firm_txt
+			$sql = "SELECT ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,ins_pay_type,no_sep, firm_txt, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
@@ -6698,6 +6727,7 @@ WHERE A.did=0";
                 $this->P['no_sep'] 	    = $rs->fields['no_sep'];
 				$this->P['tgl_sep']     = $rs->fields['tgl_sep'];
 				$this->P['firm_txt']     = $rs->fields['firm_txt'];
+				$this->P['coorporate']     = $rs->fields['coorperate_id'];
 			}
 		}
 		
@@ -6739,6 +6769,7 @@ WHERE A.did=0";
               WHERE a.ftid=b.ftid AND  a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='f' 
               AND c.ifirm_id=a.ifirm_id
               AND c.ifirm_parent = '".$this->get_var('ifirm_id')."'");
+			  
           $cbo_firm1 = $res_firm1->getMenu2('firm_member', $this->get_var('firm_member'),
               true, false, 0, '');
           $dis_jamin='';
@@ -6802,6 +6833,30 @@ WHERE A.did=0";
         $sep                    = ($sep_reg!='')?$sep_reg:$this->get_var('no_sjp');
 
         $ifirm                  = ($this->P['ifirm_id'])?$this->P['ifirm_id']:$this->get_var('ifirm_id');
+
+        if(!empty($ifirm)) {
+		$rs_coorporate = $base->dbQuery("SELECT b.coorporate_name,a.corporate_ifirm_id
+                                FROM insurance_corporate_rel a
+                                JOIN mst_coorporate_insurance b
+                                ON a.corporate_ifirm_id = b.mcid
+                                WHERE a.ifirm_id = '".$ifirm."'
+                                ");
+
+		$selected_coorp = ($this->P['coorporate']) ? $this->P['coorporate'] : $this->get_var('coorporate');
+
+        $cbo_coorporate = $rs_coorporate->getMenu2('coorporate', $selected_coorp, true, false, 0, 'id="coorporate"');
+
+		} else {
+			$cbo_coorporate = '<select id="coorporate" disabled><option value="">-</option></select>';
+		}
+
+		if ($is_config_tpa == 't') {
+			$label_penjamin = "Daftar Perusahaan";
+			$isi_penjamin   = $cbo_coorporate; 
+		} else {
+			$label_penjamin = "Perusahaan";
+			$isi_penjamin   = '<input type="text" name="firm_txt" id="firm_txt" value="'.$this->P['firm_txt'].'" />';
+		}
         
 		$tpl->assign(array(
             'VERIFBPJS'      => $verifikasi_bpjs,
@@ -6854,6 +6909,9 @@ WHERE A.did=0";
         'DID' => $did,
 				'IS_USE_NEW_BPJS_UI' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_new_bpjs_ui'"), // new_ui_vclaim
 				'SEP_MANUAL' => $sep_manual,
+				'VCBO_COORPORATE' => $cbo_coorporate,
+				'LABEL_PERUSAHAAN' => $label_penjamin,
+    			'VPERUSAHAAN'    => $isi_penjamin,
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/
@@ -6917,6 +6975,7 @@ WHERE A.did=0";
         $cbo_firm = $res_firm->getMenu2('ifirm_id', $this->get_var('ifirm_id'),
                                         true, false, 0, 'class="textbox" onChange="'.$on_ch.'"');
 										
+										
 		if($this->get_var('ifirm_id')!='')
         {
           $res_firm1 = $base->dbQuery("SELECT a.ifirm_name, a.ifirm_id
@@ -6928,6 +6987,7 @@ WHERE A.did=0";
 			  ");
           $cbo_firm1 = $res_firm1->getMenu2('firm_member', $this->get_var('firm_member'),
               true, false, 0, 'class="textbox"');
+			  
           $dis_jamin='';
         }
 				
@@ -7291,8 +7351,10 @@ WHERE A.did=0";
             $record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
 			$record['tgl_sep'] = $this->get_var('tgl_sep');
 			$record['firm_txt'] = $this->get_var('firm_txt');
+			$record['coorperate_id'] = $this->get_var('coorporate');
+
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
@@ -8647,7 +8709,7 @@ WHERE A.did=0";
                 2) AS utid");
 
               if($old_use_type != $new_use_type) {
-                $new_use_type = $this->safe_sql($new_use_type,'int');
+                $new_use_type = $thi->safe_sql($new_use_type,'int');
                 $sqladd .= " ,use_type=$new_use_type";
               }
             }
@@ -22811,9 +22873,13 @@ WHERE A.did=0";
 			$sep_manual			= str_pad($ppk_pelayanan,19,'X',STR_PAD_RIGHT);
 			$date_now 			= date('Y-m-d');
 			$date_now2 			= date('d-m-Y');
+	
 			
         $tpl->assign(array(
-		'CETAK_JP'		=> $cetak_jp,
+		'PERUSAHAAN_2'    				=>   $base->getLang('Perusahaan'),
+		'ASURANSI_2'    				=>   $base->getLang('Asuransi'),
+
+			'CETAK_JP'		=> $cetak_jp,
 		'SEP_MANUAL'	=> $sep_manual,
 		'DATE_NOW'		=> $date_now,
 		'DATE_NOW2'		=> $date_now2,
@@ -22873,11 +22939,11 @@ WHERE A.did=0";
         'ASURANSI'   					=> $base->getLang('Asuransi'),
         'PERUSAHAAN'   				=> $base->getLang('Perusahaan'),
         'BAYAR_CASH'   				=> $base->getLang('Bayar Cash'),
-        'PERUSAHAAN_/_ASURANSI'   => $base->getLang('Perusahaan/Asuransi'),
+        'PERUSAHAAN_/_ASURANSI'   => $base->getLang('Perusahaan'),
         'PETUGAS_REGISTRASI'   		=> $base->getLang('Registrasi Oleh'),
         'Status_Tagihan'			=> $base->getLang('Status Tagihan'),
         'Dokter'		=> $base->getLang('Dokter'),
-        'Umum'			=> 	$base->getLang('Umum'),
+        'PRIBADI'			=> 	$base->getLang('PRIBADI'),
         'Karyawan'		=> 	$base->getLang('Karyawan'),
         'Khusus'			=> 	$base->getLang('Khusus'),
         'SAVE'   			=> 	$base->getLang('Simpan'),
@@ -22995,6 +23061,8 @@ WHERE A.did=0";
 		$check_pt_karyawan = ($pasien_tipe=='karyawan')?'checked':'';
 		$check_pt_khusus = ($pasien_tipe=='khusus')?'checked':'';
 		$check_pt_umum = ($pasien_tipe=='')?'checked':'';
+		$check_pt_asuransi = ($pasien_tipe=='asuransi')?'checked':'';
+
 		$no_ktp = $rs->fields['no_ktp'];
 		// ------------------------------------------------
 		$peid = $this->get_var('peid', '', 'int');
@@ -23084,8 +23152,12 @@ WHERE A.did=0";
 			'ALERTCEKPENJAMIN'	=> $alertcekpenjamin,
 		));
 
-		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept order by rdid");
+	
+		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept where rdid NOT IN (3,5,8,9,7,10) order by rdid");
 		$slc = $sql_rujuk->getMenu2('id_luar',$this->get_var('id_luar', '', 'txt'),false,false,0,'class="textbox" id="id_luar"');
+
+	
+	
 
 		
         // {{{ insurance_firm combo box
@@ -23122,6 +23194,7 @@ WHERE A.did=0";
 		else{
 			$addsql = "and cooperation_type like'%op%'";
 		}
+		//$base->db->debug = true;
 		$sql = "
             SELECT 	a.ifirm_name, a.ifirm_id 
             	FROM 	insurance_firm a,firm_type b 
@@ -23136,9 +23209,9 @@ WHERE A.did=0";
 				$dis_jamin='none';//display
 				//$disabled_jamin = 'disabled';
 			}
-			elseif($mod == 'patient_admit_hemo' || $mod == 'patient_admit_rehab'){
-				$blankfirst = true;
-			}
+			// elseif($mod == 'patient_admit_hemo' || $mod == 'patient_admit_rehab'){
+			// 	$blankfirst = true;
+			// }
 			else if($pasien_tipe=='bpjs')
 			{
 	        	if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0) 
@@ -23149,13 +23222,29 @@ WHERE A.did=0";
 			}
 			else if($pasien_tipe=='perusahaan')
 			{
+				
 	        	if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
 	        	{
 					$blankfirst = true;
 					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
+				}else if($mod == 'patient_admit_laboratory' || $mod == 'patient_admit_other_support'){
+					$blankfirst = true;
+					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
+
 				}
 			}
-		
+			else if($pasien_tipe=='asuransi')
+			{
+	        	if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
+	        	{
+					$blankfirst = true;
+					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
+				}else if($mod == 'patient_admit_laboratory' || $mod == 'patient_admit_other_support'){
+					$blankfirst = true;
+					$sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
+
+				}
+			}
 
 		$sql .= " order by lower(a.ifirm_name)";
 //		myprint_r($sql);	
@@ -23613,6 +23702,8 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	$rs_perujuk_dr->moveFirst();
 	$cb_perujuk_dr_bpjs = $rs_perujuk_dr->getMenu2("dokter_perujuk_bpjs", null, true, false, 0, 'id="dokter_perujuk_bpjs"');
 
+	
+
 	$tpl->assign(array(
 		'VKODE_BOOKING_JKN'     => $kode_booking_jkn, #JKN Mobile 2.0
 			'NONE'				=> $cek_ugd < 1 ? '' : 'none',
@@ -23657,7 +23748,8 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
     	  'VCHECK_BPJS_ICON'		=> $pasien_tipe =='bpjs' ? 'style="display:none"' : '',
     	  'VCHECK_PT_PERUSAHAAN'	=> $pasien_tipe =='perusahaan' ? 'checked' : '',
     	  'VRADIO_PT_PERUSAHAAN'	=> $pasien_tipe =='perusahaan' ? 'radioChked' : 'radioUnChk',
-
+		  'VCHECK_PT_ASURANSI'	=> $pasien_tipe =='asuransi' ? 'checked' : '',
+		  'VRADIO_PT_ASURANSI'      => $pasien_tipe =='asuransi' ? 'radioChked' : 'radioUnChk',
     	  'VCHECK_PT_KHUSUS'		=> $check_pt_khusus,
 
           'VRJK_LUAR'			=> $slc,
@@ -43280,7 +43372,7 @@ $tpl->assign(array(
 					ELSE -1
 					END) AS esign_status
 					, g.gcid
-					FROM person a
+					FROM regpatient a
 					LEFT JOIN general_consent g ON a.pid = g.pid
 					 LEFT JOIN esign_document ax ON a.pid = ax.regpid AND g.gcid = ax.reff_id AND ax.source = '{$source_esign}'
 				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
@@ -43697,6 +43789,29 @@ error_reporting(E_ALL & ~E_NOTICE);
 			$json['use_db_mirror'] = $this->_check_use_db_mirror($base);
 			die(json_encode($json));
 		} /*}}}*/
+
+		function sub_get_coorporate_tpa($base)
+		{
+			$ifirm = $_POST['ifirm_id'];
+
+			$sql = "SELECT b.coorporate_name,a.corporate_ifirm_id
+                                FROM insurance_corporate_rel a
+                                JOIN mst_coorporate_insurance b
+                                ON a.corporate_ifirm_id = b.mcid
+                                WHERE a.ifirm_id = '".$ifirm."'";
+
+			$rs = $base->dbQuery($sql);
+
+			if(!$rs->EOF){
+				echo json_encode([
+					'id'   => $rs->fields['ifirm_id'],
+					'name' => $rs->fields['ifirm_name']
+				]);
+			} else {
+				echo json_encode(null);
+			}
+			exit;
+		}
 
 
 }

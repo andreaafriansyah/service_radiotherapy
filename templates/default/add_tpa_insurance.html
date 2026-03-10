@@ -1,0 +1,28 @@
+<!-- B:add_tpa_insurance.html -->
+<script>
+function submit_form(frm)
+{	
+    frm.aksi.value = 'ok';
+    return true;
+}
+
+</script>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="" onsubmit="return submit_form(this);" class="forms">
+        <input type="hidden" name="aksi" id="aksi" value="" />
+        <header>{LIST TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div><label>
+          <td width="20%" class="label">Master Insurance</label><input type="text" name="insurance_name"  id="insurance_name">
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="batal"  value="Batal" onclick="window.location.replace('?mod=penjamin&cmd=list_tpa_insurance')" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+        </footer>  
+    </form>
+</div>
+<!-- E:add_tpa_insurance.html -->
