@@ -413,7 +413,7 @@ class MasterData_User extends Modules
         if (!$login_id) {
             //sql insert into web users
     //		echo $webgroups;
-            $sql = "INSERT INTO web_users(pid,login_name,login_pass,is_admin,modify_id,create_id,webgroups) VALUES($pid,'{$login_name}','{$pass}','{$is_admin}',$mc_id,$mc_id,'{$webgroups}')";
+            $sql = "INSERT INTO web_users(pid,login_name,login_pass,is_admin,modify_id,create_id,webgroups,change_pass_time) VALUES($pid,'{$login_name}','{$pass}','{$is_admin}',$mc_id,$mc_id,'{$webgroups}',NOW())";
     //		echo "<pre>$sql</pre>";
     		// die();
             $rs = $base->dbquery($sql);
