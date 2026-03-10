@@ -89,6 +89,19 @@ form fieldset div span{
 
 </style>
 <script language="javascript">
+
+function toggleTypeCob() {
+    var is_cob = $('#is_cob').val();
+     console.log('is_cob:', is_cob);
+  
+    if (parseInt(is_cob) === 2) {
+        $('#tcob').hide();
+        $('#type_cob').val('');
+    } else {
+        $('#tcob').show();
+    }
+}
+
  $( document ).ready(function() {
 	var arr_ifirmbpjs = [{IFIRMBPJS}];
 	var ifirmId = frm.ifirm_id.value;
@@ -113,6 +126,9 @@ form fieldset div span{
 		document.getElementById('jamin10').style.display = 'none';
 		document.getElementById('jamin11').style.display = 'none';
 	}
+
+	$('#is_cob').change(toggleTypeCob);      
+        toggleTypeCob();
  });
 </script>
 
@@ -887,6 +903,7 @@ function bpjs_sep_manual(is_checked) {
 		$('#tgl_sep').val('');
 	}
 }
+
 </script>
 
 
@@ -1100,13 +1117,59 @@ function bpjs_sep_manual(is_checked) {
 						<input type="hidden" name="fgid" id="fgid" value="{VFGID}" />
 					</div>
 				</fieldset>
-				<fieldset class="hlf" id="jamin">
+				<!--<fieldset class="hlf" id="jamin">
+					<div>
+						<label>{PENJAMIN_A}</label>
+						//{VPENJAMIN_A}
+						<input type="text" name="firm_txt" id="firm_txt" />
+					</div>
+				</fieldset> -->
+
+				<fieldset id="jamin" class="hlf"> 
 					<div>
 						<label>{PENJAMIN_A}</label>
 						<!-- {VPENJAMIN_A} -->
 						<input type="text" name="firm_txt" id="firm_txt" />
 					</div>
 				</fieldset>
+
+				<fieldset id="asuransi_tpa" class="hlf">
+                        <div>
+                                <label>{{Asuransi}}</label>
+                                {VFIRM_TPA}
+                        </div>
+                </fieldset>
+
+                <fieldset id="tpa" class="hlf">
+                        <div>
+                                <label>{{TPA}}</label>
+                                <!-- <input type="text" name="tpa_txt" id="tpa_txt" />-->
+                                {VMST_TPA}
+                                <!-- <div class="ui-widget"></div> -->
+                        </div>
+                </fieldset>
+
+                <fieldset id="coorporate" class="hlf">
+                        <div>
+                                <label>{{Corporate Insurance}}</label>
+                                {VCOORPORATE}
+                        </div>
+                </fieldset>
+
+                <fieldset id="icob" class="hlf">
+                        <div>
+                                <label>{{COB}}</label>
+                                {CB_ISCOB}
+                        </div>
+                </fieldset>
+
+				<fieldset id="tcob" class="hlf">
+                        <div>
+                                <label>{{Tipe COB}}</label>
+                                {CB_TYPECOB}
+                        </div>
+                </fieldset>
+
 				<div class="clear-fix clear"></div>
 				
 				<fieldset class="tsx" id="jamin10">
@@ -1307,6 +1370,12 @@ function bpjs_sep_manual(is_checked) {
 							<textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
 						</div>
 					</fieldset>
+					<fieldset class="hlf">
+                        <div>
+                                <label>Spesialis</label>
+                                {CB_SPECIALIST}
+                         </div>
+                	</fieldset>
 				</div>
 				<fieldset>
 					<!-- <div>
@@ -1463,6 +1532,7 @@ function get_perujuk(id)
 			$('#individu_perujuk').val(data[0].individu_perujuk);
 			$('#telp_luar').val(data[0].telp_luar);
 			$('#textarea').val(data[0].alm_luar);
+			$('#specialist_id').val(data[0].specialist_id).trigger('change');
 			
 			return false;
 		}, 'json'
@@ -1571,7 +1641,13 @@ function custom_sentra(){
 	var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
 	//alert(tipe_pasien_sentra)
 	if(tipe_pasien_sentra == 'bpjs'){
-
+		$('#jamin,#jamin1,#jamin2,#jamin3,#jamin4').hide();
+        $('.hide_input').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
 
 	}else if(tipe_pasien_sentra == 'perusahaan'){
 		$('#jamin').hide();
@@ -1579,14 +1655,27 @@ function custom_sentra(){
 		$("#rujukan option[value='4']").hide();
 		$('#combobox option[value="2521"]').prop('hidden', true);
 		// $('#combobox option[value="2521"]').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').show();
+        $('#icob').show();
+        toggleTypeCob();
 	}else if(tipe_pasien_sentra == 'asuransi'){
-		$('#jamin').show();
+		$('#jamin').hide();
 		$("#rujukan option[value='4']").hide();
+		$('#asuransi_tpa').show();
+        $('#tpa').show();
+        $('#coorporate').show();
+        $('#icob').show();
+        toggleTypeCob();
 	}else{
 		$('#jamin').hide();
 		$("#rujukan option[value='4']").hide();
-
-
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
 	}
 
 	if($('#rujukan').val() == ""){

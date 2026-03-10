@@ -8659,7 +8659,10 @@ $sql .= " ORDER BY a.bphid, a.description";
 	{
 		$id_perujuk_luar = $this->get_var('id_perujuk_luar',-1);
 		
-		$sql = "select * from perujuk_luar where is_del<>'t' and plid={$id_perujuk_luar}";
+		$sql = "select p.*, m.specialist_name from perujuk_luar p 
+                        LEFT JOIN mst_specialist m
+                        ON p.specialist_id = m.msid
+                        where p.is_del<>'t' and p.plid={$id_perujuk_luar}";
 		$rs = $base->dbQuery($sql);
 		
 		$dtJSON[] = array(
@@ -8668,6 +8671,8 @@ $sql .= " ORDER BY a.bphid, a.description";
 						'telp_luar'=>$rs->fields['telp'],
 						'alm_luar'=>$rs->fields['alamat'],
 						'individu_perujuk'=>$rs->fields['individu_perujuk'],
+						'spesialis'=>$rs->fields['specialist_name'],
+                        'specialist_id' => $rs->fields['specialist_id'],
 					);
 		die(json_encode($dtJSON));
 	}
