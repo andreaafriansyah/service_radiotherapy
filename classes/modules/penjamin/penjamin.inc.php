@@ -717,9 +717,6 @@ class penjamin extends Modules
 								SELECT 'COB Partial' as cob_type_name, 2 as id ORDER BY id");
 
 
-	$sales_type_rs = $base->dbquery("SELECT sales_name as name, stid as id FROM sales_type WHERE is_active='t' ORDER BY name");
-	$cb_sales = $sales_type_rs->getmenu2('sales_type',$sales_type,true,false,0,'class=textbox id="sales_type"');
-
 	$insurance_tpa_rs = $base->dbquery("
 		SELECT ifirm_name AS name, 'IF_' || ifirm_id AS id 
 		FROM insurance_firm 

@@ -8709,7 +8709,7 @@ WHERE A.did=0";
                 2) AS utid");
 
               if($old_use_type != $new_use_type) {
-                $new_use_type = $thi->safe_sql($new_use_type,'int');
+                $new_use_type = $this->safe_sql($new_use_type,'int');
                 $sqladd .= " ,use_type=$new_use_type";
               }
             }
@@ -23201,6 +23201,10 @@ WHERE A.did=0";
             	WHERE 	a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='t'  AND a.ftid=b.ftid AND a.status_aktif = 't' $addsql
                 AND a.end_date > now() ";
 
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
+
+		if ($is_config_tpa == 't') {
+
 			if($pasien_tipe=='umum')
 			{
 				$sql .= " AND 1=2";
@@ -23245,6 +23249,35 @@ WHERE A.did=0";
 
 				}
 			}
+		} else {
+			 if($pasien_tipe=='umum')
+                        {
+                                $sql .= " AND 1=2";
+                                $blankfirst = true;
+                                $check_pt_umum = 'checked';
+                                $dis_jamin='none';//display
+                                //$disabled_jamin = 'disabled';
+                        }
+                        elseif($mod == 'patient_admit_hemo' || $mod == 'patient_admit_rehab'){
+                                $blankfirst = true;
+                        }
+                        else if($pasien_tipe=='bpjs')
+                        {
+                        if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
+                        {
+                                        $blankfirst = true;
+                                        $sql .= " AND a.ifirm_id IN (".implode(",", $arr_ifirm_bpjs).")";
+                        }
+                        }
+                        else if($pasien_tipe=='perusahaan')
+                        {
+                        if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
+                        {
+                                        $blankfirst = true;
+                                        $sql .= " AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";
+                                }
+                        }
+		}
 
 		$sql .= " order by lower(a.ifirm_name)";
 //		myprint_r($sql);	
@@ -41194,10 +41227,8 @@ $tpl->assign(array(
 
 
     function sub_check_is_training($base) {
-
 	$json['is_training'] = $base->kcfg['is_training'];
 	die(json_encode($json));
-
     }
 
     /*JAPAR: NEW LABEL PASIEN */
