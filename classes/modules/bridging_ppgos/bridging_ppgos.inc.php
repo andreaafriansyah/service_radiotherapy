@@ -120,41 +120,62 @@ class Bridging_PPGOS extends Modules
   function sub_apiGeneratePurchaseOrderPdf($base)
   {
     $po_id = $this->get_var('po_id');
+
 		$poInfo = $base->db->Execute("
-            SELECT a.po_id, a.kode_spbgb
-            FROM
-            spb_gudang_besar a 
-            WHERE a.po_id = '{$po_id}'
+        SELECT a.po_id, a.kode_spbgb,
+               REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g') || '_' ||
+               REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS nama_po
+        FROM spb_gudang_besar a
+        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+        WHERE a.po_id = '{$po_id}'
     ");
 
-    // Pertama Cek Dulu, Barangkali Udah Ada
-    $folderPath = "converted-po/{$po_id}.pdf";
-    $defaultPath = "{$base->kcfg['basedir']}/{$folderPath}";
-    if(file_exists($defaultPath)) { //Udah Ada Berarti
-      die(json_encode(array(
-        'status' => 'done',
-        'url' => $folderPath,
-        'source' => 'existFile',
-				'po_code' => $poInfo->fields['kode_spbgb']
-      )));
+    if ($poInfo->EOF || !$poInfo) {
+        die(json_encode([
+            'status'  => 'error',
+            'message' => "PO Tidak Ditemukan"
+        ]));
     }
 
-    // Proses Untuk Generate PDF
-    if($poInfo->EOF || !$poInfo) {
-      die(json_encode(array(
-        'status' => 'error',
-        'message' => "PO Tidak Ditemukan"
-      )));
+    $dir = $base->kcfg['basedir'];
+
+    // Cek apakah ada PDF hasil e-sign
+    $esignPath     = "esign/signed/{$poInfo->fields['nama_po']}-{$po_id}.pdf";
+    $esignFullPath = "{$dir}/{$esignPath}";
+
+    if (file_exists($esignFullPath)) {
+        die(json_encode([
+            'status'  => 'done',
+            'url'     => $esignPath,
+            'source'  => 'esignFile', 
+            'po_code' => $poInfo->fields['kode_spbgb']
+        ]));
     }
-    $linkPO = "{$base->kcfg['url']}/cetak.php?mod=print_po_rev_noauth&cmd=print_po&kode_spbgb={$poInfo->fields['kode_spbgb']}&is_log=f&is_inpatient=f&is_aset=&from=convert";
+
+    // Jika tidak ada esign, cek hasil konversi (non esign)
+    $folderPath  = "converted-po/{$po_id}.pdf";
+    $defaultPath = "{$dir}/{$folderPath}";
+
+    if (file_exists($defaultPath)) {
+        die(json_encode([
+            'status'  => 'done',
+            'url'     => $folderPath,
+            'source'  => 'existFile',
+            'po_code' => $poInfo->fields['kode_spbgb']
+        ]));
+    }
+
+    // Terakhir jika memang tidak ada, generate PDF baru
+    $linkPO  = "{$base->kcfg['url']}/cetak.php?mod=print_po_rev_noauth&cmd=print_po&kode_spbgb={$poInfo->fields['kode_spbgb']}&is_log=f&is_inpatient=f&is_aset=&from=convert";
     $filename = "{$poInfo->fields['po_id']}.pdf";
     $generate = $this->_generatePurchaseOrderPdf($base, $linkPO, $filename);
 
-    die(json_encode(array(
-        'status' => 'done',
-        'url' => $generate,
-        'source' => 'newGeneratedFile'
-    )));
+    die(json_encode([
+        'status'  => 'done',
+        'url'     => $generate,
+        'source'  => 'newGeneratedFile',
+        'po_code' => $poInfo->fields['kode_spbgb']
+    ]));
 
   }
 
