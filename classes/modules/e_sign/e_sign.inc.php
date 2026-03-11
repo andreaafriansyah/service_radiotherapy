@@ -2347,8 +2347,11 @@
 				}
 
                 // Menyimpan ke folder hasil_penunjang (Kebutuhan WA Blast)
-                if ($ok && $signer_status_done && !empty($regpid)) {
-                    $reg = $base->dbQuery("SELECT no_reg, ifirm_id, is_inpatient FROM regpatient WHERE regpid = " . (int)$regpid);
+		if ($ok && $signer_status_done && ($source == 'purchasing' || !empty($regpid)) ) {
+
+		if ($source != 'purchasing') {
+			$reg = $base->dbQuery("SELECT no_reg, ifirm_id, is_inpatient FROM regpatient WHERE regpid = " . (int)$regpid);
+		}
 
                     $pdf_location_final = $base->dbGetOne("
                         SELECT pdf_location_final 
@@ -2399,6 +2402,7 @@
                         LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
                         WHERE a.po_id = $reff_id;
                   ");
+
                   
                     if (!empty($pdf_location_final)) {
                         $penunjang_filename = '';
@@ -2411,7 +2415,7 @@
 			}else if ($source == 'purchasing'){
 			   // penambahan copy ke tte_po
 			    $penunjang_filename = "tte_po/" . $nama_po . '-' . $reff_id . ".pdf";
-			    
+
 			}
 
                         if ($penunjang_filename) {
