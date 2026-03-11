@@ -495,7 +495,7 @@
 
         function sub_approve_cssd($base) /*{{{*/
         {
-            // $base->db->debug = true;
+            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('cssd/approve_cssd.html');
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
@@ -520,14 +520,9 @@
             $pid = preg_replace("/\D/","",$rm_pas);
             //end icep
             $nama=$this->get_var('nama');
-            $start = $this->get_var('startdate', date('d-m-Y'));
-            $end = $this->get_var('enddate', date('d-m-Y'));
-            
-            $tgl = explode('-',$start);
-            $tgl2 = explode('-',$end);
-            
-            $startdate = $tgl[2].''.$tgl[1].''.$tgl[0];
-            $enddate = $tgl2[2].''.$tgl2[1].''.$tgl2[0];
+            $startdate = $this->get_var('startdate', date('d-m-Y'));
+            $enddate = $this->get_var('enddate', date('d-m-Y'));
+           
 
             $tpl->assign('JAVA','');
 
@@ -587,7 +582,7 @@
 
             $rs = $base->dbquery($sql);
 
-            if($printx!=1){
+            if($printx!=1){ 
                 $rss= $base->db->Execute($sql);
                 $count_row= $rss->RecordCount();
 
@@ -596,16 +591,38 @@
                 $l= "";
                 $links = $p->getlinks("all","on");
 
+                $link_adds = '&cmd=approve_cssd';
+                if($no_reg!='')
+                        $link_adds .= '&no_reg='.urlencode($no_reg);
+
+                if($pid!='')
+                        $link_adds .= '&pid='.urlencode($pid);
+
+                if($kode_reuse!='')
+                        $link_adds .= '&kode_reuse='.urlencode($kode_reuse);
+
+                if($nama!='')
+                        $link_adds .= '&nama='.urlencode($nama);
+
+                if($startdate!='')
+                        $link_adds .= '&startdate='.urlencode($startdate);
+
+                if($enddate!='')
+                        $link_adds .= '&enddate='.urlencode($enddate);
+
+		if($kode_reuse!='')
+			$link_adds .= '&kode_reuse='.urlencode($kode_reuse);
+
                 if($count_row > 20)
                 {
-                    for ($y = 0; $y < count($links); $y++)
-                    {
-                        $links[$y] = str_replace('&mod', $link_adds . '&mod', $links[$y]);
-                        $l .= $links[$y] ."&nbsp;&nbsp;";
-                    }
-                    $tpl->assign('PREVNEXT',$l);
+                        for ($y = 0; $y < count($links); $y++)
+                        {
+                                $links[$y] = str_replace('&mod', $link_adds . '&mod', $links[$y]);
+                                $l .= $links[$y] ."&nbsp;&nbsp;";
+                        }
+                        $tpl->assign('PREVNEXT',$l);
                 }else{
-                    $tpl->assign('PREVNEXT','');
+                        $tpl->assign('PREVNEXT','');
                 }
             }
 
@@ -662,8 +679,8 @@
                 'nama'              => $nama,
                 'regpid'            => $regpid,
                 'no_reg'            => $no_reg,
-                'VSTART'              => $start,
-                'VEND'                => $end,
+                'VSTART'              => $startdate,
+                'VEND'                => $enddate,
                 'kode_reuse'            => $kode_reuse,
                 'TITLE_LIST_ORDER'  =>$base->getLang('Approve Reuse'),
                 'NO'                        =>$base->getLang('No'),
