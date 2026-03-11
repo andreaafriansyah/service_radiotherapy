@@ -23370,6 +23370,8 @@ WHERE A.did=0";
 
 		$ifirm_id_filter = $this->get_var('ifirm_id', $ifirm_id_v);
 
+	if ($ifirm_id_filter != '') {
+
         $rs_firm_tpa = $base->dbQuery(" SELECT
 			CASE
 				WHEN a.insurance_coorporate_source = 'master_asuransi' THEN mi.insurance_name
@@ -23467,7 +23469,8 @@ WHERE A.did=0";
 		$type_cob_label = ($type_cob_val == 1) ? 'COB Full Cover' : 'COB Partial';
 
 		$cbo_typecob = '<input type="text" class="textbox" value="'.$type_cob_label.'" readonly>'
-           			. '<input type="hidden" name="type_cob" id="type_cob" value="'.$type_cob_val.'">';
+			. '<input type="hidden" name="type_cob" id="type_cob" value="'.$type_cob_val.'">';
+	}
 
         $tpl->assign('ON_CH',$on_ch);
 
