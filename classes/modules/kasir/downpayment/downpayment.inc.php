@@ -139,6 +139,7 @@ class downpayment extends kasir
 
     $this->_fill_static_bill($base,$tpl,$regpid);
     $this->_fill_dynamic_bill($base,$regpid,$pid,$doctor_id,$tpl);
+    $this->_fill_downpayment_paket($base, $tpl);
 
 		$sql = "
 			SELECT * FROM
@@ -150,30 +151,12 @@ class downpayment extends kasir
 			 FROM bill_patient_payback b
 			) AS c WHERE c.pid='$pid' ORDER BY deposit_date DESC";
 
-    //$sql = "SELECT a.bpdid,a.deposit_date,a.amount FROM bill_patient_deposit a WHERE a.pid='$pid' ORDER BY a.deposit_date DESC";
-		// for PREVNEXT
-    $p = new TeraNavbar($base);
-    $rs = $p->Execute($sql,$base->kcfg['maxnum']-5,$base->kcfg['maxnum']-5);
-    $l = "";
-    $links = $p->getlinks("all", "on");
-		
-		for ($y = 0; $y < count($links); $y++)
-		{
-				$l .= $links[$y] . "&nbsp;&nbsp;";
-		}
-		$tpl->assign('PREVNEXT',$l);
+    $rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
 		{
 				$tpl->Assign('row','');
 		}
-/*
-    $rs = $base->dbquery($sql);
-    if ($rs->EOF)
-    {
-      $tpl->Assign('row','');
-    }
-*/
 
 		$sql = "SELECT deposit FROM person WHERE pid=$pid";
 		$totalum = (float) $base->dbgetOne($sql);
@@ -260,6 +243,102 @@ class downpayment extends kasir
     $this->tpl = $tpl;
   }/*}}}*/
 
+  function _fill_downpayment_paket($base, $tpl){
+    $d = new dateparse;
+    $regpid = $this->get_var('regpid');
+    $pid = $this->get_var('pid');
+    $doctor_id = -1;
+
+    $tpl->defineDynamicBlock('row_paket');
+    $sql = "
+                        SELECT * FROM
+                        (
+                         SELECT a.bpdpid,(select x.name_real from person x where x.pid = a.create_id) as create_by, a.deposit_date,a.amount,a.pid,bool ('t') AS is_deposit,description, a.pay_type
+                         FROM bill_patient_deposit_paket a
+                         UNION
+                         SELECT b.bppid,(select x.name_real from person x where x.pid = b.create_id) as create_by,b.payback_date, b.amount,b.pid,bool ('f'),b.ket as description, NULL
+                         FROM bill_patient_payback b
+       WHERE b.deposit_type = 'paket'
+                        ) AS c WHERE c.pid='$pid' ORDER BY deposit_date DESC";
+    $rs = $base->dbQuery($sql);
+
+                if ($rs->EOF)
+                {
+                                $tpl->Assign('row_paket','');
+                }
+
+                $sql = "SELECT deposit FROM person WHERE pid=$pid";
+                $totalum = (float) $base->dbgetOne($sql);
+    $i = $amount = 0;
+    $show_btn_edit_dp = true;
+    $show_btn_hapus_dp = true;
+    $show_btn_edit_refund = true;
+    $show_btn_hapus_refund = true;
+    while (!$rs->EOF)
+    {
+      $i++;
+        $nonecc = 'none';
+      if ($rs->fields['is_deposit'] == 'f') //pengembalian uang muka
+      {
+                                $bgcol = "#f5bbbb";
+        #$tipe = "(".$base->getLang('Pengembalian Uang Muka').")";
+                                $prefix = "PU";
+                                $bppid = $rs->fields['bpdpid'];
+                                $nonecc = 'none';
+
+        if ($show_btn_hapus_refund) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusRDP('.$rs->fields['bpdpid'].');" />';
+        else $btn_hapus = '';
+
+        $show_btn_edit_refund = false;
+        $show_btn_hapus_refund = false;
+      }
+      else //sudah di ambil
+      {
+                                $amount += $rs->fields['amount'];
+                                $bgcol = "#f5f5f5";
+                                if($amount<=$totalum) {
+                                        $bgcol = "#a1d287";#eaf5e4
+                                        $totalum -= $amount;
+                                }
+        #$tipe = ''.$base->getLang('Penerimaan Uang Muka').'';
+                                $prefix = "DP";
+                                $bppid = '';
+                                if($rs->fields['pay_type']==2) $nonecc = '';
+                                else $nonecc = 'none';
+
+        if ($show_btn_hapus_dp) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusDP('.$rs->fields['bpdpid'].');" />';
+        else $btn_hapus = '';
+
+        $show_btn_edit_dp = false;
+        $show_btn_hapus_dp = false;
+      }
+
+                  $tipe = trim($rs->fields['description'] . ' (Create By : ' . $rs->fields['create_by'] . ')');
+
+      $tpl->assignDynamic('row_paket', array(
+        'VNO'      => $i,
+        'BPDID'    => $rs->fields['bpdpid'],
+        'SID'      => MYSID,
+        'PID'      => $pid,
+        'BPPID'      => $bppid,
+        'REGPID'   => $regpid,
+        'PAYSTATUS'=> $status,
+        'TIPE'=> $prefix,
+        'VTIPE'=> $tipe,
+        'BGCOL'=> $bgcol,
+        'VNKWI'    => $prefix.$this->get_kwitansi_id($rs->fields['bpdpid']),
+        'VTGLK'    => $d->dbtstamp2stringlong($rs->fields['deposit_date']),
+        'VJUMLAH'  => $this->format_money($base,$rs->fields['amount']),
+        'SHOW'     =>($rs->fields['pay_type']==2) ? '' : 'none',
+        'BTN_EDIT'  => $btn_edit,
+        'BTN_HAPUS' => $btn_hapus,
+        ));
+      $tpl->parseConcatDynamic('row_paket');
+      $rs->moveNext();
+
+    }
+  }
+
   function sub_add_down_payment($base)/*{{{*/
   {
     $d = new dateparse;
@@ -337,6 +416,13 @@ class downpayment extends kasir
   function sub_act_add_down_payment ($base) /*{{{*/
   {
     // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+    $tipe_uang_muka = $this->get_var('tipe_uang_muka');
+    if($tipe_uang_muka == 2){
+	loadClass('modules.kasir.downpayment_paket');
+	$downpayment_paket = new downpayment_paket($base, '_dummy');
+    	return $downpayment_paket->sub_act_add_down_payment($base);
+    }
 
     $regpid = $this->get_var('regpid');
     $pid = $this->get_var('pid');

@@ -2263,7 +2263,7 @@ class kasir extends modules
 	/** view payment list */
 	function sub_lihat_payment($base)/*{{{*/
 	{
-		if($this->S['userdata']->pid == 1)$base->db->debug=true;
+		# if($this->S['userdata']->pid == 1)$base->db->debug=true;
 		# $base->db->debug = true;
 		$d = new dateparse;
 		$tpl = $base->_get_tpl('bill_pembayaran_pasien.html');

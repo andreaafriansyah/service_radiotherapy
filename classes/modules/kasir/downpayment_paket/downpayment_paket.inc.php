@@ -447,7 +447,7 @@ class downpayment_paket extends kasir
     // add icep 14-05-12
     die('<script language="javascript">
 				  alert(\'Sukses\');
-				  window.location.replace("?mod=kasir_down_payment_paket&from=&pid='.$pid.'&regpid='.$regpid.'");
+				  window.location.replace("?mod=kasir_down_payment&from=&pid='.$pid.'&regpid='.$regpid.'");
 				  window.close();
 			  </script>');
   } /*}}}*/
