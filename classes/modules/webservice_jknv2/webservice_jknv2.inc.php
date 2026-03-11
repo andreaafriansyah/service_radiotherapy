@@ -195,7 +195,7 @@ class webservice_jknv2 extends Modules
   }
   
   function check_authorization_jkn($base, $return_type) {
-		list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
+		//list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
     $req_secret_user  = $_SERVER['PHP_AUTH_USER'];
     $req_secret_pass  = $_SERVER['PHP_AUTH_PW'];
 

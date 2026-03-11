@@ -62,7 +62,13 @@ class other_support extends patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_other_support.html');
+    $set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+    if($set_mode == 't'){
+      $tpl = $base->_get_tpl('patient_form_admit_other_support.html');
+    }else{
+      $tpl = $base->_get_tpl('patient_form_admit_other_support_ori.html');
+    }
     $tpl->assign('TIPE',$this->get_var('tipe'));
     $tpl->assign('ERR_MSG','');
     if ($this->page_msg != '')
@@ -248,7 +254,7 @@ class other_support extends patient
 
     $tpl->assign(array(
         'DISABLE_DOCTOR'=>($str_doc !='')? 'true':'false',
-        'DID'=>$did,
+        'DID'=>$_GET['did'],
         'VDOKTER' => $str,
         'SESI'    => $jstr . $strs,
         'NOURUT'    => $nourut,
@@ -337,12 +343,11 @@ class other_support extends patient
     $dates = getdate($tstamp);
     $numday = $dates['wday'];
 
-
     $tpl->assign(array(
 
       'LIHAT_JADWAL_DOKTER' => $base->getLang('Lihat Jadwal Dokter'),
-      'REGISTRASI'  => $base->getLang('Registrasi Penunjang'),
-      'h_penunjang' => $base->dbGetOne("select name_formal from department where did = " . $this->get_var('did')),
+      'REGISTRASI'  => $base->getLang('REGISTRASI PENUNJANG'),
+      'h_penunjang' => $base->dbGetOne("select UPPER(name_formal) from department where did = " . $this->get_var('did')),
       'PID'  => $this->get_var('pid'),
       'SESI' => $rs->fields['start_hour'] .' - '.$rs->fields['end_hour'],
       'JUMLAH_ANTRI' => $base->getLang('Jumlah Antrian'),
