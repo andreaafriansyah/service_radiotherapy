@@ -371,7 +371,7 @@
 
         function sub_ajukan_cssd ($base)/*{{{*/
 	{
-	    if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	    #if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $kode_trans_d = $this->get_var('kode_trans_d', '', 'txt');
             $kode_brg = $this->get_var('kode_brg', '', 'txt');
             $kode_reuse = $this->get_var('kode_reuse', '', 'txt');
@@ -380,7 +380,20 @@
 
             $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
 
-            $base->db->commitTrans();
+	    # check dulu udah ada belum
+	    if($this->S['userdata']->pid == 1){
+	    $check = $base->dbQuery("SELECT * FROM request_reuse WHERE kode_trans_d = $kode_trans_d");
+	    if(!$check->EOF){
+		$dtJSON[] = array(
+                	'status'    => 'gagal',
+                	'result'    => 'Gagal, barang sudah diajukan!',
+                	'kode_brg' => $kode_brg
+            	);
+            	die(json_encode($dtJSON));
+	    }
+	    }
+
+	    $base->db->beginTrans();
 
             $record = array();
             $record['kode_brg'] = $kode_brg;

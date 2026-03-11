@@ -3,6 +3,8 @@
 	function ajukanBarang (ele, kode_trans_d, kode_reuse, kode_brg, status){
 
 	  	var keterangan = $(ele).closest("tr").find("textarea").val().trim();
+		$('#approve').val('Please wait..');
+		$('#approve').attr('disabled','disabled');
 
 		$.ajax({
 			url: '?mod=cssd_noheader&cmd=ajukan_cssd',
@@ -17,9 +19,15 @@
 					alert(data[0].result);
 					window.location.reload();
 				}
-
+				$('#approve').val('Ajukan');
+				$('#approve').removeAttr('disabled');
 				return false;
 			},
+			error: function(err){
+				alert('Server internal error.');
+				$('#approve').val('Ajukan');
+                                $('#approve').removeAttr('disabled');
+			}
 		});
 	}
 	
