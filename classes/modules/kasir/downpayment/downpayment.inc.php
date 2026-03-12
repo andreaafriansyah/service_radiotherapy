@@ -120,7 +120,7 @@ class downpayment extends kasir
 	  /** list down payment */
   function sub_down_payment($base)/*{{{*/
   {
-    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $d = new dateparse;
     $tpl = $base->_get_tpl('bill_dp_pasien.html');
     $tpl->defineDynamicBlock('row');
@@ -146,9 +146,11 @@ class downpayment extends kasir
 			(
 			 SELECT a.bpdid,(select x.name_real from person x where x.pid = a.create_id) as create_by, a.deposit_date,a.amount,a.pid,bool ('t') AS is_deposit,description, a.pay_type 
 			 FROM bill_patient_deposit a
+			 WHERE a.deposit_type = 1
 			 UNION
 			 SELECT b.bppid,(select x.name_real from person x where x.pid = b.create_id) as create_by,b.payback_date, b.amount,b.pid,bool ('f'),b.ket as description, NULL  
 			 FROM bill_patient_payback b
+			 WHERE b.deposit_type <> 'paket'
 			) AS c WHERE c.pid='$pid' ORDER BY deposit_date DESC";
 
     $rs = $base->dbQuery($sql);
@@ -253,8 +255,9 @@ class downpayment extends kasir
     $sql = "
                         SELECT * FROM
                         (
-                         SELECT a.bpdpid,(select x.name_real from person x where x.pid = a.create_id) as create_by, a.deposit_date,a.amount,a.pid,bool ('t') AS is_deposit,description, a.pay_type
-                         FROM bill_patient_deposit_paket a
+                         SELECT a.bpdid,(select x.name_real from person x where x.pid = a.create_id) as create_by, a.deposit_date,a.amount,a.pid,bool ('t') AS is_deposit,description, a.pay_type
+                         FROM bill_patient_deposit a
+			 WHERE a.deposit_type = '2'
                          UNION
                          SELECT b.bppid,(select x.name_real from person x where x.pid = b.create_id) as create_by,b.payback_date, b.amount,b.pid,bool ('f'),b.ket as description, NULL
                          FROM bill_patient_payback b
@@ -283,10 +286,10 @@ class downpayment extends kasir
                                 $bgcol = "#f5bbbb";
         #$tipe = "(".$base->getLang('Pengembalian Uang Muka').")";
                                 $prefix = "PU";
-                                $bppid = $rs->fields['bpdpid'];
+                                $bppid = $rs->fields['bpdid'];
                                 $nonecc = 'none';
 
-        if ($show_btn_hapus_refund) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusRDP('.$rs->fields['bpdpid'].');" />';
+        if ($show_btn_hapus_refund) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusRDP('.$rs->fields['bpdid'].');" />';
         else $btn_hapus = '';
 
         $show_btn_edit_refund = false;
@@ -306,7 +309,7 @@ class downpayment extends kasir
                                 if($rs->fields['pay_type']==2) $nonecc = '';
                                 else $nonecc = 'none';
 
-        if ($show_btn_hapus_dp) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusDP('.$rs->fields['bpdpid'].');" />';
+        if ($show_btn_hapus_dp) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusDP('.$rs->fields['bpdid'].');" />';
         else $btn_hapus = '';
 
         $show_btn_edit_dp = false;
@@ -317,7 +320,7 @@ class downpayment extends kasir
 
       $tpl->assignDynamic('row_paket', array(
         'VNO'      => $i,
-        'BPDID'    => $rs->fields['bpdpid'],
+        'BPDID'    => $rs->fields['bpdid'],
         'SID'      => MYSID,
         'PID'      => $pid,
         'BPPID'      => $bppid,
@@ -326,7 +329,7 @@ class downpayment extends kasir
         'TIPE'=> $prefix,
         'VTIPE'=> $tipe,
         'BGCOL'=> $bgcol,
-        'VNKWI'    => $prefix.$this->get_kwitansi_id($rs->fields['bpdpid']),
+        'VNKWI'    => $prefix.$this->get_kwitansi_id($rs->fields['bpdid']),
         'VTGLK'    => $d->dbtstamp2stringlong($rs->fields['deposit_date']),
         'VJUMLAH'  => $this->format_money($base,$rs->fields['amount']),
         'SHOW'     =>($rs->fields['pay_type']==2) ? '' : 'none',
@@ -415,14 +418,7 @@ class downpayment extends kasir
 
   function sub_act_add_down_payment ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-
-    $tipe_uang_muka = $this->get_var('tipe_uang_muka');
-    if($tipe_uang_muka == 2){
-	loadClass('modules.kasir.downpayment_paket');
-	$downpayment_paket = new downpayment_paket($base, '_dummy');
-    	return $downpayment_paket->sub_act_add_down_payment($base);
-    }
+     #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $regpid = $this->get_var('regpid');
     $pid = $this->get_var('pid');
@@ -436,6 +432,7 @@ class downpayment extends kasir
     $coaid_transfer = $this->get_var('coaid');
     $transfer_from = $this->get_var('transfer_from');
     $account_no = $this->get_var('account_no');
+    $tipe_uang_muka = $this->get_var('tipe_uang_muka');
     $an = $this->get_var('an');
     $tipe = $this->get_var('tipe');
     $description = $this->get_var('description');
@@ -464,8 +461,8 @@ class downpayment extends kasir
         }
 
         $gmtid = $base->dbGetOne("SELECT gmtid_um FROM insurance_firm WHERE ifirm_id = ".$v);
-        $sql[] = "INSERT INTO bill_patient_deposit (bpdid, pid, amount, modify_id, create_id, cc_id, cc_number, description, auth_num, batch_num, is_notall, cc_status, pay_type)
-                  VALUES ($bpdid, $pid, {$cc_amount[$k]}, $myid, $myid, $v, '{$cc_number[$k]}', '$description', '{$auth_num[$k]}', '{$batch_num[$k]}', '$is_notall', '{$cc_status[$k]}', 2)";
+        $sql[] = "INSERT INTO bill_patient_deposit (bpdid, pid, amount, modify_id, create_id, cc_id, cc_number, description, auth_num, batch_num, is_notall, cc_status, pay_type, deposit_type)
+                  VALUES ($bpdid, $pid, {$cc_amount[$k]}, $myid, $myid, $v, '{$cc_number[$k]}', '$description', '{$auth_num[$k]}', '{$batch_num[$k]}', '$is_notall', '{$cc_status[$k]}', 2, $tipe_uang_muka)";
       }
     }
     elseif ($tipe == 'transfer')
@@ -479,14 +476,14 @@ class downpayment extends kasir
       // kalo transfer ngga ada ke insurance_firm, langsung pake COA
       // $gmtid = $base->dbGetOne("SELECT gmtid_um FROM insurance_firm WHERE ifirm_id = ".$cc_id);
       $gmtid = 'null';
-      $sql[] = "INSERT INTO bill_patient_deposit (bpdid, pid, amount, modify_id, create_id, transfer_from, account_no, an, description, auth_num, batch_num, is_notall, coaid, pay_type)
-                VALUES ($bpdid, $pid, $jml, $myid, $myid, '$transfer_from', '$account_no', '$an', '$description', '$auth_num', '$batch_num', '$is_notall', '$coaid_transfer', 3)";
+      $sql[] = "INSERT INTO bill_patient_deposit (bpdid, pid, amount, modify_id, create_id, transfer_from, account_no, an, description, auth_num, batch_num, is_notall, coaid, pay_type, deposit_type)
+                VALUES ($bpdid, $pid, $jml, $myid, $myid, '$transfer_from', '$account_no', '$an', '$description', '$auth_num', '$batch_num', '$is_notall', '$coaid_transfer', 3, $tipe_uang_muka)";
     }
     else
     {
       $gmtid = $base->dbGetOne("SELECT gmtid FROM system_gmt WHERE keyname = 'pp_um_cash'");
-      $sql[] = "INSERT INTO bill_patient_deposit (bpdid, pid, amount, modify_id, create_id, description, is_notall)
-                VALUES ($bpdid, $pid, $jml, $myid, $myid, '$description', '$is_notall')";
+      $sql[] = "INSERT INTO bill_patient_deposit (bpdid, pid, amount, modify_id, create_id, description, is_notall, deposit_type)
+                VALUES ($bpdid, $pid, $jml, $myid, $myid, '$description', '$is_notall', $tipe_uang_muka)";
     }
 
     if ($is_notall == 't')
@@ -502,7 +499,7 @@ class downpayment extends kasir
     $base->db->BeginTrans();
 
     $sql = array_filter($sql);
-    $ret = $base->array_trans_execute($sql);
+    $ret = $base->array_trans_execute($sql,$base->db->debug);
 
     if ($base->db->debug)
     {
@@ -946,7 +943,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 	
 	function sub_act_payback_deposit($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		#if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$pid = $this->get_var('pid',-1);
 		$regpid = $this->get_var('regpid',-1);
 		$pass = $this->get_var('pass','');
@@ -956,6 +953,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 		$coaid = $this->get_var('coaid');
 		$pcbid = $this->get_var('pcbid');
 		$coaid_tr = $this->get_var('coaid_tr');
+		$deposit_type = $this->get_var('deposit_type', 'regular', 'txt');
 
 		//cek password
     	$sql = "SELECT b.pid,b.name_real,b.name_marga FROM {$base->kcfg['table']['web_users']} a,person b WHERE a.pid=b.pid AND a.pid='{$_SESSION['userdata']->pid}' AND a.login_pass='".md5("{$pass}") ."'";
@@ -975,7 +973,11 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 
 		$pasien = '<b>'.$this->get_medical_record_id($rs->fields['pid']).'</b> '.$rs->fields['name_real'];
 
-		$sql = "SELECT deposit FROM person WHERE pid=$pid";
+		if($deposit_type == 'paket'){
+			$sql = "SELECT deposit_paket FROM person WHERE pid=$pid";
+		} else {
+			$sql = "SELECT deposit FROM person WHERE pid=$pid";
+		}
 		$total = @intval($base->dbgetOne($sql));
 		$totum = $this->format_money($base,$total);
 
@@ -987,7 +989,11 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 
 		//update sisa deposit
 		$sisa = $total - $amount;
-		$sql = "UPDATE person SET deposit=$sisa WHERE pid=$pid";
+		if($deposit_type == 'paket'){
+			$sql = "UPDATE person SET deposit_paket=$sisa WHERE pid=$pid";
+		} else {
+			$sql = "UPDATE person SET deposit=$sisa WHERE pid=$pid";
+		}
 		$sqls = array();
 		$sqls[0] = $sql;
 		$rec 				= array();
@@ -1044,6 +1050,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 		$rec['payback_by'] 	= $_SESSION['userdata']->pid;
 		$rec['ket'] 		= $ket;
 		$rec['bpayid'] 		= $bpayid;
+		$rec['deposit_type']	= $deposit_type;
     //if($this->P['return_option']=='cash')
       //$rec['coaid'] = $coaid;  
 		$sqls[] = $base->db->getInsertSQL($rs,$rec);
@@ -1099,12 +1106,14 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
      */
     function sub_payback_um($base)
     {
+	#if($this->S['userdata']->pid == 1) $base->db->debug = 1;
         $tpl = $base->_get_tpl('kasir_payback_deposit.html');
         $tpl->defineDynamicBlock(array('blockPayback'));
         $coaid = $this->get_var('coaid');
 		$coaid_tr = $this->get_var('coaid_tr');
         $pid = $this->get_var('pid',-1);
         $regpid = $this->get_var('regpid',-1);
+	$deposit_type = $this->get_var('deposit_type', null, 'txt');
 
         $coaid_bank = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'BILLING_FLOAT' LIMIT 1");
 		    $pcbid = $this->get_var('pcbid', $coaid_bank);
@@ -1116,7 +1125,11 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 
         $pasien = '<b>'.$this->get_medical_record_id($rs->fields['pid']).'</b> '.$rs->fields['name_real'];
 
-        $sql = "SELECT deposit FROM person WHERE pid=$pid";
+	if($deposit_type == 'paket'){
+		$sql = "SELECT deposit_paket FROM person WHERE pid=$pid";
+	} else {
+		$sql = "SELECT deposit FROM person WHERE pid=$pid";
+	}
         $total = (float) $base->dbgetOne($sql);
         $totalum = $total;
 
@@ -1226,7 +1239,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 			'VCOA'  => $rs_coa->getMenu2('coaid', $coaid, false, false),
 			'VCOA_TR'	=> $rs_coa_tr->getMenu2('coaid_tr', $coaid_tr, false, false),
 			'VCOACASH' => $rs_cash->getMenu2('pcbid', $pcbid ?: $default_coaid_cash, false, false, 0, 'class="textbox" id="pcbid"'),
-			
+		'DEPOSIT_TYPE' => $deposit_type,			
         ));
 
         $this->tpl = $tpl;
@@ -1394,7 +1407,12 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
     }
 
 
-    $dp_sekarang = $base->dbGetOne("SELECT deposit FROM person WHERE pid = ".$pid);
+    $deposit_type = $base->dbGetOne("SELECT deposit_type FROM bill_patient_deposit WHERE bpdid = $bpdid");
+    if($deposit_type == 2){
+    	$dp_sekarang = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = ".$pid);
+    } else {
+    	$dp_sekarang = $base->dbGetOne("SELECT deposit FROM person WHERE pid = ".$pid);
+    }
 
     $amount_dp = $base->dbGetOne("SELECT amount FROM bill_patient_deposit WHERE bpdid = ".$bpdid);
 
@@ -1420,14 +1438,13 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 
     $sql = array_filter($sql);
 
+    $ret = $base->array_trans_execute($sql, $base->db->debug);
+
     if ($base->db->debug)
     {
-      $ret = $base->array_trans_execute($sql, true);
       $base->db->RollBackTrans();
       die('DEBUG SYSTEM');
     }
-
-    $ret = $base->array_trans_execute($sql);
 
     if ($ret == '') $ok = true;
 
@@ -1450,12 +1467,13 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 
   function sub_delete_refund_down_payment ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $pid = $this->get_var('pid');
     $regpid = $this->get_var('regpid');
     $bppid = $this->get_var('bppid', 0);
     $mypid = $_SESSION['userdata']->pid;
+    $deposit_type = $base->dbGetOne("SELECT deposit_type FROM bill_patient_payback WHERE bppid = $bppid");
 
     $sql = array();
     if ($pid == 0 || $pid == '')
@@ -1470,7 +1488,11 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       return;
     }
 
-    $dp_sekarang = $base->dbGetOne("SELECT deposit FROM person WHERE pid = ".$pid);
+    if($deposit_type == 'paket'){
+	$dp_sekarang = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = ".$pid);
+    } else {
+    	$dp_sekarang = $base->dbGetOne("SELECT deposit FROM person WHERE pid = ".$pid);
+    }
 
     $amount_dp = $base->dbGetOne("SELECT amount FROM bill_patient_payback WHERE bppid = ".$bppid);
 
@@ -1486,14 +1508,13 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 
     $sql = array_filter($sql);
 
+    $ret = $base->array_trans_execute($sql, $base->db->debug);
+
     if ($base->db->debug)
     {
-      $ret = $base->array_trans_execute($sql, true);
       $base->db->RollBackTrans();
       die('DEBUG SYSTEM');
     }
-
-    $ret = $base->array_trans_execute($sql);
 
     if ($ret == '') $ok = true;
 

@@ -3599,7 +3599,7 @@ if ($this->S['userdata']->pid == 1) {
 	/** cancel payment (pembayaran pasien) */
 	function sub_cancel_payment ($base) /*{{{*/
 	{
-		//$base->db->debug = true;
+		#$base->db->debug = true;
 
 		$regpid = $this->get_var('regpid');
 		$pid = $this->get_var('pid');
@@ -3714,7 +3714,7 @@ if ($this->S['userdata']->pid == 1) {
 
 				if ($cekccsettled < 1)
 				{
-					$sql_bill = "SELECT * FROM bill_patient_payment WHERE bpid = ".$bpid;
+					$sql_bill = "SELECT * FROM bill_patient_payment WHERE bpid = ".$bpid." ORDER BY pay_type";
 					$rs_bill = $base->dbQuery($sql_bill);
 
 					$sql_bill = "SELECT bill_type, bill_no FROM bill_patient WHERE bpid = ".$bpid;
@@ -3730,7 +3730,8 @@ if ($this->S['userdata']->pid == 1) {
 						// cek deposit
 						if ($rs_bill->fields['pay_type'] == 5) {
 							$deposit += $rs_bill->fields['amount'];
-						} else if ($rs_bill->fields['pay_type'] == 12) {
+						}
+						if ($rs_bill->fields['pay_type'] == 12) {
 							$deposit_paket += $rs_bill->fields['amount'];
 						}
 
@@ -3756,7 +3757,8 @@ if ($this->S['userdata']->pid == 1) {
 					// kalau ada pembayaran dari deposit harus di balikin dulu ke pasien nya
 					if ($deposit > 0) {
 						$sqli[] = "UPDATE person SET deposit = deposit + ".$deposit." WHERE pid =".$pid;
-					} elseif ($deposit_paket > 0) {
+					}
+					if ($deposit_paket > 0) {
 						$sqli[] = "UPDATE person SET deposit_paket = deposit_paket + ".$deposit_paket." WHERE pid =".$pid;
 					}
 
@@ -3853,7 +3855,7 @@ if ($this->S['userdata']->pid == 1) {
   {
     //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bill_pembayaran_pasien_detail.html');
-    $tpl->defineDynamicBlock(array('dep'));
+    $tpl_dep = $tpl->defineDynamicBlock('dep');
 		
     $regpid = $this->get_var('regpid');
 	$from_cn = $this->get_var('from_cn');
@@ -4028,6 +4030,19 @@ if ($this->S['userdata']->pid == 1) {
 	//B::Deposit Paket
 	$deposit_paket = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid");
 	$bayar_deposit_paket = $hutang - $deposit;
+	$tpl_dep->defineDynamicBlock('row_deposit_paket');
+	$sql = "SELECT bpdid, amount FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
+	$rs_dp_paket = $base->dbQuery($sql);
+
+	while(!$rs_dp_paket->EOF){
+		$tpl_dep->assignDynamic('row_deposit_paket', array(
+			'VDPPAKET_AMOUNT' => $rs_dp_paket->fields['amount'],
+			'VDPPAKET_AMOUNT_FORMAT' => $this->format_money($base, $rs_dp_paket->fields['amount']),
+			'VDPPAKET_BPDID' => $rs_dp_paket->fields['bpdid'],
+		));
+		$tpl_dep->parseConcatDynamic('row_deposit_paket');
+		$rs_dp_paket->moveNext();
+	}
 
 	$tpl->assign(array(
 		'VSISADEPOSITPAKET' => $this->format_money($base, $deposit_paket),
@@ -5013,6 +5028,10 @@ if ($this->S['userdata']->pid == 1) {
   function sub_act_add_payment($base)/*{{{*/
   {
 	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+	  if($this->S['userdata']->pid == 1){
+	  	//myprint_r($_POST);
+		//die('asd');
+	  }
 
     $tpl  = $base->_get_tpl('bill_pasien_printout.html');
     $tpls = $base->_get_tpl('bill_pasien_kwitansi.html');
@@ -5371,8 +5390,9 @@ if ($this->S['userdata']->pid == 1) {
 
 		// Update deposit paket
 		if ($bayar_deposit_paket > 0) {
+			$bpdid = $this->get_var('bpdid', null, 'int');
 			$sqls[] = "UPDATE person SET deposit_paket = deposit_paket - $bayar_deposit_paket WHERE pid='$pid'";
-			$sqls[] = "UPDATE bill_patient_deposit SET modify_time=NOW(),modify_id='$myid' WHERE pid='$pid'";
+			$sqls[] = "UPDATE bill_patient_deposit SET is_taken='t',modify_time=NOW(),modify_id='$myid' WHERE pid='$pid' AND bpdid = $bpdid AND deposit_type=1";
 		}
 		//E: Deposit Paket
 	
@@ -5741,7 +5761,7 @@ if ($this->S['userdata']->pid == 1) {
       $sql_null = "UPDATE person SET deposit=$back_deposit WHERE pid='$pid'";
       $sqls[] = $sql_null;
       //set is_taken to true
-      $sql_null = "UPDATE bill_patient_deposit SET is_taken='t',modify_time=NOW(),modify_id='$myid' WHERE pid='$pid'";
+      $sql_null = "UPDATE bill_patient_deposit SET is_taken='t',modify_time=NOW(),modify_id='$myid' WHERE pid='$pid' AND deposit_type <> 2";
       $sqls[] = $sql_null;
     }
 			
@@ -17424,6 +17444,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	}
 
 		$totum = intval($base->dbgetOne($sql));
+		$totum_paket = intval($base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid"));
 		$payum = '';
 		if ($totum > 0)
 		{
@@ -17444,7 +17465,28 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             else
                 $payum = "<input class=\"btn btn-default\" type=\"button\" value=\"".$base->getLang('Kembalikan U.M')."\" onClick=\"NewWindow('?mod=kasir_payback_um&pid={$pid}&regpid={$regpid}&".MYSID."','pb_depo',600,400,'yes')\" class=\"buttons\">";
 		}
+
+		if($totum_paket > 0){
+			$sqlum = "SELECT COALESCE(a.is_closed,'f')is_closed,
+                            (COALESCE(a.total_amount, 0) - COALESCE((SELECT SUM(COALESCE(b.amount, 0))
+                                FROM bill_patient_payment b WHERE b.bpid = a.bpid), 0) -
+                            COALESCE((SELECT COALESCE(SUM((CASE WHEN COALESCE(k.is_closed, 'f') = 'f' THEN j.credit ELSE 0 END)), 0)
+                                FROM cashbank_inout k, cashbank_inoutdetail j WHERE k.cbiid = j.cbiid AND k.cbitype = 5 AND j.credit > 0 AND k.ref_id = a.bpid), 0)) AS sisa
+                        FROM bill_patient a
+                        LEFT JOIN person k ON a.tunda_id = k.pid
+                        WHERE a.regpid = $regpid AND a.is_apotik = 'f'
+                        ORDER BY a.bill_date DESC, a.bpid";
+            $rsum = $base->dbQuery($sqlum);
+
+            // if ($rsum->fields['is_closed'] != 't' || $rsum->fields['sisa'] > 0)
+            if ($rsum->fields['sisa'] > 0)
+                $payum_paket = "";
+            else
+                $payum_paket = "<input class=\"btn btn-default\" type=\"button\" value=\"".$base->getLang('Kembalikan U.M')."\" onClick=\"NewWindow('?mod=kasir_payback_um&pid={$pid}&regpid={$regpid}&deposit_type=paket&".MYSID."','pb_depo',600,400,'yes')\" class=\"buttons\">";
+		}
+
 		$totum = $this->format_money($base,$totum);
+		$totum_paket = $this->format_money($base,$totum_paket);
 
 		//sql select identitas
 		$sql = "SELECT a.name_real,a.name_marga,a.title,a.addr_str1,b.* FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid AND b.regpid=$regpid)
@@ -17459,7 +17501,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'VNOREG'	=>	'-',
 				'VNAMA'		=>	'-',
 				'TOTUM'		=>	$totum,
+				'TOTUM_PAKET'	=>	$totum_paket,
 				'PAYUM'		=>	$payum,
+				'PAYUM_PAKET'	=>	$payum_paket,
 				'VALMT'		=>	'-',
 				'VNORM'		=>	'-',
 				'VPENJAMIN'	=>	'',
@@ -17686,9 +17730,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'VNAMA'           => $nama,
                 'VDOKTER'           => $rs->fields['doctor_id'] == '' ? '' : $this->_get_patient_name($base,$rs->fields['doctor_id']),
 				'TOTUM'           => $totum,
+				'TOTUM_PAKET'	  => $totum_paket,
 				'VPAKET'           => $paket_name,
 				'PAKETRAWAT'			=> $paket_rawat,
 				'PAYUM'           => $payum,
+				'PAYUM_PAKET'	  => $payum_paket,
 				'VALMT'			=>	($rs->fields['pid']!=0)?$rs->fields['addr_str1']:$this->_get_patient_bebas_addr($base,$regpid),
 				'VNORM'           => $this->get_medical_record_id($rs->fields['pid']),
 				'VVISIT'			=> $this->get_patient_visit_info_by_regpid($base,$regpid),
