@@ -6914,12 +6914,21 @@ WHERE A.did=0";
         $ifirm                  = ($this->P['ifirm_id'])?$this->P['ifirm_id']:$this->get_var('ifirm_id');
 
         if(!empty($ifirm)) {
-		$rs_coorporate = $base->dbQuery("SELECT b.coorporate_name,a.corporate_ifirm_id
-                                FROM insurance_corporate_rel a
-                                JOIN mst_coorporate_insurance b
-                                ON a.corporate_ifirm_id = b.mcid
-                                WHERE a.ifirm_id = '".$ifirm."'
-                                ");
+		$rs_coorporate = $base->dbQuery("SELECT
+				CASE
+					WHEN a.corporate_source = 'insurance_firm' THEN f.ifirm_name
+					ELSE m.coorporate_name
+				END AS coorporate_name
+				,a.corporate_ifirm_id
+			FROM insurance_corporate_rel a
+			LEFT JOIN mst_coorporate_insurance m
+				ON a.corporate_ifirm_id = m.mcid
+				AND (a.corporate_source = 'mst_coorporate' OR a.corporate_source IS NULL)
+			LEFT JOIN insurance_firm f
+				ON a.corporate_ifirm_id = f.ifirm_id
+				AND a.corporate_source = 'insurance_firm'
+			WHERE a.ifirm_id = '".$ifirm."'
+		");
 
 		$selected_coorp = ($this->P['coorporate']) ? $this->P['coorporate'] : $this->get_var('coorporate');
 
@@ -7430,10 +7439,24 @@ WHERE A.did=0";
             $record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
 			$record['tgl_sep'] = $this->get_var('tgl_sep');
 			$record['firm_txt'] = $this->get_var('firm_txt');
-			$record['coorperate_id'] = $this->get_var('coorporate');
+			
+			// S: Asuransi TPA
+            $firm_tpa_raw = $this->get_var('coorporate', '', 'txt');
+
+            if (strpos($firm_tpa_raw, 'IF_') === 0) {
+                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+                    $record['firm_tpa_source'] = 'insurance_firm';
+            } elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+                    $record['firm_tpa_source'] = 'master_asuransi';
+            } else {
+                    $record['firm_tpa']        = '';
+                    $record['firm_tpa_source'] = '';
+            }
+            // E: Asuransi TPA
 
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, coorperate_id
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, firm_tpa, firm_tpa_source
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
