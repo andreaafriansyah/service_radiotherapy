@@ -520,19 +520,7 @@ class penjamin extends Modules
 				JOIN mst_coorporate_insurance b
 					ON a.corporate_ifirm_id = b.mcid
 				WHERE a.ifirm_id = {$ifirm_id}
-				AND (a.corporate_source = 'mst_coorporate' OR a.corporate_source IS NULL)
-
-				UNION ALL
-
-				SELECT a.corporate_ifirm_id,
-					a.corporate_source,
-					b.ifirm_name AS coorporate_name
-				FROM insurance_corporate_rel a
-				JOIN insurance_firm b
-					ON a.corporate_ifirm_id = b.ifirm_id
-				WHERE a.ifirm_id = {$ifirm_id}
-				AND a.corporate_source = 'insurance_firm'
-			");
+				AND (a.corporate_source = 'mst_coorporate' OR a.corporate_source IS NULL)");
 
 			while(!$rsCorp->EOF)
 			{
@@ -717,12 +705,7 @@ class penjamin extends Modules
 								SELECT 'COB Partial' as cob_type_name, 2 as id ORDER BY id");
 
 
-	$insurance_tpa_rs = $base->dbquery("
-		SELECT ifirm_name AS name, 'IF_' || ifirm_id AS id 
-		FROM insurance_firm 
-		WHERE ftid = 1 AND type_tpa = 3
-		UNION ALL
-		SELECT insurance_name AS name, 'MA_' || mid AS id 
+	$insurance_tpa_rs = $base->dbquery("SELECT insurance_name AS name, 'MA_' || mid AS id 
 		FROM mst_insurance 
 		WHERE is_status = 't'
 		ORDER BY name
