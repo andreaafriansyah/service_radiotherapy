@@ -1826,6 +1826,7 @@ $('#tabResume .resume-content').load(
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
       var cttn = $('#catatan').val();
+      
 
       if(tipe == 'alih_rawat'){
         if ( tipe == '' || tgl == '' || dsid == '' || diag == '' || cttn == '') {
@@ -1849,7 +1850,6 @@ $('#tabResume .resume-content').load(
         }
       }
 
-
       var data = {
         cmd: 'apiSaveKonsulTemp',
         regpid: REGPID,
@@ -1865,6 +1865,7 @@ $('#tabResume .resume-content').load(
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
       var cttn = $('#catatan').val();
+      var is_rujuk = $('#tipe_konsul').is(':checked');
 
       if ( tipe == '' || tgl == '' || dsid == '' || diag == '' ) {
         $.bigBox({
@@ -1883,7 +1884,8 @@ $('#tabResume .resume-content').load(
         tgl_konsul: tgl,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
-        catatan: cttn
+        catatan: cttn,
+        is_rujuk: is_rujuk
       };
     }
 

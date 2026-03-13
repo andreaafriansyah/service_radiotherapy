@@ -2183,6 +2183,7 @@
         $dsid       = $r->fields['data_id'];
         $d_perujuk  = $r->fields['other_notes'];
         $catatan    = $r->fields['notes'];
+        $is_rujuk   = $r->fields['other_data'];
 
         if ( $dsid < 0 )
         {
@@ -2197,7 +2198,7 @@
         }
         else
         {
-          $ok = $this->sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan);
+          $ok = $this->sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan, $is_rujuk);
 
           if ( !$ok )
           {

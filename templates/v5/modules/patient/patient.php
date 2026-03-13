@@ -2233,7 +2233,7 @@
 
     }/*}}}*/
 
-    function sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan)
+    function sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan, $is_rujuk = false)
     {
       # $base->db->debug = true;
 
@@ -2308,7 +2308,7 @@
         $record['bebas_biaya_reg']            = 't';
         $record['surat_rujukan']              = 'f';
         $record['catatan_tambahan']           = $catatan;
-	$record['referral_registration']      = $regpid;
+	      $record['referral_registration']      = $regpid;
 
         $lock_sql = "SELECT * FROM regpatient_sequence WHERE doc_id = $doctor_id AND dsid = $dsid AND is_perjanjian IN ('f','t') AND DATE(reg_date_orig) = DATE(NOW()) FOR UPDATE";
         $base->dbQuery($lock_sql);
@@ -2479,6 +2479,7 @@
         $record['tipe_janji']       = 0;
         $record['tgl_janji']        = $tgl_konsul;
         $record['catatan_tambahan'] = $catatan;
+        $record['is_rujuk'] = $is_rujuk;
 
         $base->kcfg['soft_error'] = true;
         
@@ -2661,7 +2662,7 @@
 
     function sub_apiSaveKonsulTemp($base)
     {
-      # $base->db->debug = true;
+      // $base->db->debug = true;
 
       $regpid     = @intval($this->get_var('regpid'));
 
@@ -2672,6 +2673,7 @@
       $dsid       = $this->get_var('konsul_dsid');
       $d_perujuk  = $this->get_var('diagnosa_perujuk');
       $catatan    = $this->get_var('catatan','');
+      $is_rujuk    = $this->get_var('is_rujuk','false');
       $pid        = @intval($base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid"));
       $user       = $_SESSION['userdata']->pid;
       $inp        = $this->get_var('inp');
@@ -2720,6 +2722,7 @@
           $rec['tgl_konsul']  = 'now()';
           $rec['user_id']     = $user;
           $rec['grup']        = 'planning';
+          $rec['other_data'] = $is_rujuk;
 
           $rs   = $base->dbQuery("SELECT * FROM temp_soap_data WHERE 1 = 2");
           $sqli = $base->db->getInsertSQL($rs, $rec);
@@ -2750,6 +2753,7 @@
           $rec['tgl_konsul']  = $tgl_konsul;
           $rec['user_id']     = $user;
           $rec['grup']        = 'planning';
+          $rec['other_data'] = $is_rujuk;
 
           $rs   = $base->dbQuery("SELECT * FROM temp_soap_data WHERE 1 = 2");
           $sqli = $base->db->getInsertSQL($rs, $rec);

@@ -11,8 +11,11 @@
 							<div class="inline-group">
 								<label class="radio">
 									<input type="radio" name="tipe_regis" id="tipe_regis" value="now"> <i></i> {{Sekarang}} </label>
-								<label class="radio" style="display:none">
-									<input style="display:none" type="radio" name="tipe_regis" id="tipe_regis" value="next"> <i></i> {{Selanjutnya}} </label>
+								<label class="radio">
+									<input type="radio" name="tipe_regis" id="tipe_regis" value="next"> <i></i> {{Akan Datang}} </label>
+
+								<label class="sec-rujuk-internal hidden">
+									<input type="checkbox" name="tipe_konsul" id="tipe_konsul" value="t"> <i></i> {{Rujuk Internal}} </label>
 							</div>
 						</div>
 					</div>
@@ -97,8 +100,11 @@
 		var val = $(this).val();
 		var e_tgl = $('.sec-tgl-konsul');
 		var e_dok = $('.sec-dok-perujuk');
+		var r_internal = $('.sec-rujuk-internal');
+
 		if ( val == 'now' ) {
 			$(e_tgl).addClass('hidden');
+			$(r_internal).addClass('hidden');
 			$(e_dok).removeClass('hidden');
 
 			var today = new Date();
@@ -118,6 +124,7 @@
 			$('#tgl_konsul').trigger('change');
 		} else if ( val == 'next' ) {
 			$(e_tgl).removeClass('hidden');
+			$(r_internal).removeClass('hidden');
 			$(e_dok).addClass('hidden');
 		}
 	});

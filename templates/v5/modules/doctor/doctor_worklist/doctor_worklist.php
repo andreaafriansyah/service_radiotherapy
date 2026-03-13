@@ -358,7 +358,7 @@
  
     function _outpatientData($base,$stat='',$id_jadwal='')
     {
-//      if($this->S['userdata']->pid==1)$base->db->debug = true;
+      //if($this->S['userdata']->pid==1)$base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
       if ($this->S['userdata']->pid == 1) $doctor_id = -930;
       $now_lama = date('d-m-Y');
@@ -436,18 +436,20 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 							FROM regpatient_insurance fa, insurance_firm fb WHERE fa.regpid = a.regpid AND fa.ifirm_id = fb.ifirm_id), '')
 					ELSE ''
 				END) AS guarantor
-				, a.single_antrian
+				, a.single_antrian, g.is_rujuk, h.name_real as nama_perujuk
               FROM regpatient a
                   INNER JOIN person b ON b.pid = a.pid
                   LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
               LEFT JOIN list_dokter_loket d ON c.dsid = d.dsid
               LEFT JOIN department e ON e.did = c.did
               LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
+              LEFT JOIN perjanjian_for_backup g ON g.peid = a.peid
+              LEFT JOIN person h ON h.pid = (CASE WHEN a.peid IS NOT NULL THEN g.create_id ELSE a.create_id END)
               WHERE date(a.reg_date) = date('{$now}') AND a.doctor_id = $doctor_id AND a.is_inpatient IS NOT TRUE --AND a.is_discharged IS NOT TRUE
               $addsql
               $addsql2
               GROUP BY a.regpid, b.sex, b.date_birth,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short
-							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name";
+							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name, g.is_rujuk, h.name_real";
 
       $sql .= " UNION ALL ";
 
@@ -464,16 +466,17 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, 'f' AS is_prioritas
 				, a.tgl_janji AS reg_date
 				, f.ifirm_name AS guarantor
-				, NULL AS single_antrian
+				, NULL AS single_antrian, a.is_rujuk, h.name_real as nama_perujuk
               FROM perjanjian a
 							LEFT JOIN person b ON b.pid = a.pid
 							LEFT JOIN doctor_schedule c on c.dsid = a.dsid
 							LEFT JOIN department d on d.did = c.did
               LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
+              LEFT JOIN person h ON a.create_id = h.pid
               WHERE date(a.tgl_janji) = date('{$now}') AND a.doctor_id = $doctor_id AND COALESCE(a.tipe_janji,0) = 0
               $addsql2
               GROUP BY a.peid, b.sex, b.date_birth,a.dsid,d.name_short
-							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name";
+							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name, a.is_rujuk, h.name_real";
 
       $sql .= " ) x 
                   INNER JOIN regpatient_sequence y ON (CASE WHEN x.is_appoinment='f' THEN y.regpid ELSE y.peid END) = x.sid AND y.doc_id = $doctor_id AND date(y.reg_date) = date('{$now}')
@@ -520,6 +523,8 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
           $rs->fields['suara_plasma'],
           $rs->fields['dsid'],
           $rs->fields['is_spesialis'],
+          $rs->fields['is_rujuk'],
+          $rs->fields['nama_perujuk'],
         );
 
         $rs->moveNext();
