@@ -24,7 +24,13 @@ function toggleTypeCob() {
 }
 
  $( document ).ready(function() {
-	$("select[name='ifirm_id']").select2();	
+	
+	if ($('#combobox').hasClass('select2-hidden-accessible')) {
+        $('#combobox').select2('destroy');
+    }
+    
+
+	$('#combobox').select2();	
 	$("select[name='coorporate']").select2();	
 
 	$('select[name="did"] option').css('display', 'none');
@@ -1419,7 +1425,7 @@ function bpjs_sep_manual(is_checked) {
 
                 <fieldset id="coorporate" class="hlf">
                         <div>
-                                <label>{{Corporate Insurance}}
+				<label>{CORP_RED}
                                         <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('corporate_ins')"></a>
                                 </label>
                                 {VCOORPORATE}
@@ -1724,9 +1730,6 @@ function get_perujuk(id)
 	return false;
 }
 
-(function(){
-	$('select[name="ifirm_id"]').select2();  // name combonya
-}());
 
 //B: mobile_jknv2_new
 function chAnt(){

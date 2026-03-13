@@ -535,7 +535,7 @@ function set_pasien_tipe(tipe_val)
 
 
  $( document ).ready(function() {
-	if ([{IFIRMBPJS}].includes(frm.ifirm_id.value)) {
+	if (["{IFIRMBPJS}"].includes(frm.ifirm_id.value)) {
         document.getElementById('jamin10').style.display = '';
         document.getElementById('jamin11').style.display = '';
     }else{
@@ -544,7 +544,7 @@ function set_pasien_tipe(tipe_val)
     }
 
 	var ifirm = document.getElementById('combobox').value;
-	if(ifirm=={IFIRMBPJS}){
+	if(ifirm=="{IFIRMBPJS}"){
 		document.getElementById('bpjs').style.display='';
 		document.getElementById('bpjs_susulan').style.display='';
 	}
@@ -552,10 +552,10 @@ function set_pasien_tipe(tipe_val)
 
 function bpjs_susulan_new() {
         var ifirm = document.getElementById('combobox').value;
-//    var ifirm = $('#ifirm_id').val();
+//    var ifirm = $('#combobox').val();
         var hasil = new Array();
 
-        if(ifirm=={IFIRMBPJS}){
+        if(ifirm=="{IFIRMBPJS}"){
                 var sep = prompt("Masukan SEP : ","");
 
                 if (sep != null)
@@ -611,7 +611,7 @@ function bpjs_susulan_new_old() {
 //    var ifirm = $('#ifirm_id').val();
 	var hasil = new Array();
 
-	if(ifirm=={IFIRMBPJS}){
+	if(ifirm=="{IFIRMBPJS}"){
 		var sep = prompt("Masukan SEP : ","");
 		
 		if (sep != null)
@@ -647,7 +647,7 @@ function bpjs_popup(){
 		return false;
 		}
 	var ifirm = document.getElementById('combobox').value;
-    if(ifirm=={IFIRMBPJS}){
+    if(ifirm=="{IFIRMBPJS}"){
         // popFullScreen2('?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&tipe=2&{SID}');
 				//B: new_ui_vclaim
         let didParam = '&did={DID}';
@@ -1254,6 +1254,10 @@ function custom_sentra(){
 	$('.sentra-jamin').hide();	
 	$('.jamin-sentra').hide();
 	$('#sentra-penjamin').hide();
+		   $('#jamin10').show();
+    $('#jamin11').show();
+    $('#bpjs').show();
+    $('#bpjs_susulan').show();
     // 🔥 SET PENJAMIN KE BPJS
     if ($('#combobox').val() !== bpjs_penjamin) {
         $('#combobox')

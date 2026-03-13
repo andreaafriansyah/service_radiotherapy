@@ -334,8 +334,7 @@ function cek_angka(e,id){
   { 
     // validasi tambahan sentra
     var sentra_rujukan = $('input[name="rujukan"]:checked').val();
-    alert(sentra_rujukan);
-    if(sentra_rujukan == 2 && $('#pasien_tipe:checked').val() != 'bpjs'){
+    if($('#pasien_tipe:checked').val() != 'bpjs' && sentra_rujukan == 2){
       if($('#nama_luar_alm').val() == ''){
         alert('Nama Institusi Tidak boleh kosong');
         return false;
@@ -349,7 +348,7 @@ function cek_angka(e,id){
 
     }
     
-    if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 4 ){
+    if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 4){
       if($('#kode_provider').val() == ''){
         alert('Kode Perujuk Tidak boleh kosong');
         return false;
@@ -368,16 +367,12 @@ function cek_angka(e,id){
     }
 
     if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 2){
-      if($('#nama_perujuk_2').val() == ''){
-        alert('Nama Perujuk Tidak boleh kosong');
-        return false;
-      }
-      if($('#kode_provider').val() == ''){
-        alert('Kode Perujuk Tidak boleh kosong');
-        return false;
-      }
-      if($('#nama_provider').val() == ''){
+      if($('#nama_luar_alm').val() == ''){
         alert('Nama Institusi Tidak boleh kosong');
+        return false;
+      }
+      if($('#individu_perujuk').val() == ''){
+        alert('Nama Perujuk Tidak boleh kosong');
         return false;
       }
     }
@@ -601,7 +596,7 @@ function cek_angka(e,id){
         } else if ($("input[name='rujukan']:checked").val() == 2) {
             $('#tbl_alm_luar').show();
         } else if ($("input[name='rujukan']:checked").val() == 3) {
-            $('#tbl_alm_luar').show();
+            $('#tbl_alm_luar').hide();
         } else {
             $('#tbl_alm_luar').hide();
         }
@@ -643,7 +638,7 @@ function delParLab()
   sel.options[sel.selectedIndex]=null;
 }
 
-function addItem(vl,nm)
+function addItem(vl,nm, is_pa)
 {
     var tblList = document.getElementById("list_parlab");
     var tblBody = tblList.tBodies[0];
@@ -659,7 +654,8 @@ function addItem(vl,nm)
   newCell.innerHTML = nm;
   newCell.innerHTML+= "<input type='hidden' name='lpid[]' id='lpid["+lastRow+"]' value='"+vl+"' />";
   newCell.innerHTML+= "<input type='hidden' name='lgdid["+vl+"]' id='lgdid["+vl+"]' value='' />";
-    
+  newCell.innerHTML+= "<input type='hidden' name='is_pa["+vl+"]' id='is_pa["+vl+"]' value='"+is_pa+"' />";
+
     var newCell = row.insertCell(2);
   newCell.align='center';
   newCell.innerHTML = "<input type='text' name='qty["+vl+"]' id='qty["+vl+"]' value='1' />";
@@ -740,16 +736,16 @@ $("#cari_param").result(function(event, data, formatted) {
                                 }        
                             }
               
-              if((parseInt(hasil[1].tarif)==null) || (parseInt(hasil[1].tarif)==0) || isNaN(parseInt(hasil[1].tarif)))
-              {
-                 alert('Parameter '+hasil[1].lpname+' belum memiliki tarif !');
-                 document.getElementById('cari_param').value = '';
-                 return false;
-              }
-              else
-              {
-                addItem(hasil[1].lpid,hasil[1].lpname);
-              }
+              		if((parseInt(hasil[1].tarif)==null) || (parseInt(hasil[1].tarif)==0) || isNaN(parseInt(hasil[1].tarif)))
+              		{
+                 		alert('Parameter '+hasil[1].lpname+' belum memiliki tarif !');
+                 		document.getElementById('cari_param').value = '';
+                 		return false;
+              		}
+              		else
+              		{
+                		addItem(hasil[1].lpid,hasil[1].lpname,hasil[1].is_pa);
+             		}
 
                         } else {
                             alert('Parameter tersebut tidak tersedia di sistem !');
@@ -1112,8 +1108,8 @@ $("#cari_param").result(function(event, data, formatted) {
           </div>
           <div id="dokter_luar_rujuk">
             <label>Nama Perujuk</label>
-						<input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
-						<!-- {VINDIVIDU_PERUJUK} -->
+						<!-- <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}"> -->
+						{VINDIVIDU_PERUJUK}
           </div>
           <div>
             <label>{Telp}</label>
@@ -1223,7 +1219,7 @@ $("#cari_param").result(function(event, data, formatted) {
 
 <script type="text/javascript">
   <!-- BEGIN DYNAMIC BLOCK: row_lab -->
-  addItem('{VLPID}','{VNAMA_PARAM}');
+	addItem('{VLPID}','{VNAMA_PARAM}','{VIS_PA}');
    <!-- END DYNAMIC BLOCK: row_lab -->
 </script>
 

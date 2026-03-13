@@ -94,7 +94,7 @@ function toggleTypeCob() {
     var is_cob = $('#is_cob').val();
      console.log('is_cob:', is_cob);
   
-    if (parseInt(is_cob) === 2) {
+    if (!is_cob || parseInt(is_cob) === 2) {
         $('#tcob').hide();
         $('#type_cob').val('');
     } else {
@@ -129,6 +129,8 @@ function toggleTypeCob() {
 
 	$('#is_cob').change(toggleTypeCob);      
         toggleTypeCob();
+
+	$("select[name='coorporate']").select2(); 
  });
 </script>
 
@@ -438,6 +440,7 @@ function disable1()
 			});
 			$('#jamin').hide();
 			$('#sentra-div1').hide();
+		    $('#hide_perujuk_luar').show();
     }
     else if(rujukan=='2')
     {
@@ -445,6 +448,7 @@ function disable1()
 	$('#alm_luar').show();
 	$('#sentra-div1').show();
 	$('#jamin').hide();
+		    $('#hide_perujuk_luar').hide();
 
 	$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
 	function(data) {
@@ -564,8 +568,8 @@ function bpjs_popup(){
       }
     }
 
-    if($('#pasien_tipe:checked').val() == 'bpjs'){
-      if($('#nama_perujuk_2').val() == ''){
+    /*if($('#pasien_tipe:checked').val() == 'bpjs'){
+     if($('#nama_perujuk_2').val() == ''){
         alert('Nama Perujuk Tidak boleh kosong');
         return false;
       }
@@ -577,7 +581,7 @@ function bpjs_popup(){
         alert('Nama Institusi Tidak boleh kosong');
         return false;
       }
-    }
+    }*/
     //end validasi tambahan sentra
 		// cek promo
 		var promo_plid = $("#promo_plid").val();
@@ -1151,7 +1155,7 @@ function bpjs_sep_manual(is_checked) {
 
                 <fieldset id="coorporate" class="hlf">
                         <div>
-                                <label>{{Corporate Insurance}}</label>
+				<label>{CORP_RED}</label>
                                 {VCOORPORATE}
                         </div>
                 </fieldset>
@@ -1241,7 +1245,7 @@ function bpjs_sep_manual(is_checked) {
 							</select>
 						</fieldset>
 
-						<fieldset class="hlf">
+						<fieldset class="hlf" id="hide_perujuk_luar">
 							{DLIST}
 							{VRJK_LUAR}
 						</fieldset>
@@ -1418,9 +1422,8 @@ function bpjs_sep_manual(is_checked) {
 						<select name="prid[]" id="prid" multiple style="height: 81px;"></select>
 					</div>
 				</fieldset>
-				<fieldset class="sxt">
+				<fieldset class="thd">
 					<div>
-						<label>&nbsp;</label>
 						<input class="btn btn-small btn-default" name="batal" type="button"  value="{Set_Paket}" onClick="select_paket();return false;"> 
 					</div>
 				</fieldset>

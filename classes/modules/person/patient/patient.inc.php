@@ -7327,7 +7327,7 @@ WHERE A.did=0";
 	
 	function sub_act_edit_penjamin($base)/*{{{*/
 	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+		 //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 
 		$regpid = $this->get_var('regpid');
 		$sql = "SELECT b.pid, b.is_inpatient, b.ifirm_id, b.ins_pay_type, b.current_dept_nr,
@@ -7439,24 +7439,11 @@ WHERE A.did=0";
             $record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
 			$record['tgl_sep'] = $this->get_var('tgl_sep');
 			$record['firm_txt'] = $this->get_var('firm_txt');
-			
-			// S: Asuransi TPA
-            $firm_tpa_raw = $this->get_var('coorporate', '', 'txt');
 
-            if (strpos($firm_tpa_raw, 'IF_') === 0) {
-                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
-                    $record['firm_tpa_source'] = 'insurance_firm';
-            } elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
-                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
-                    $record['firm_tpa_source'] = 'master_asuransi';
-            } else {
-                    $record['firm_tpa']        = '';
-                    $record['firm_tpa_source'] = '';
-            }
-            // E: Asuransi TPA
+			$record['coorperate_id'] = $this->get_var('coorporate');
 
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, firm_tpa, firm_tpa_source
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
@@ -7742,7 +7729,7 @@ WHERE A.did=0";
     
     	function sub_act_edit_penjamin_gf($base)/*{{{*/
 	{
-		if($_SESSION['userdata']->pid==1) $base->db->debug = true;# DEBUG
+		//if($_SESSION['userdata']->pid==1) $base->db->debug = true;# DEBUG
 		$regpid = $this->get_var('regpid');
 		$sql = "SELECT b.pid, b.is_inpatient, b.ifirm_id, b.ins_pay_type, 
 						get_effective_hcid((select a.hcid from vhotel_allbed a where a.hbid = b.current_bed_nr), b.regpid) as req_hcid,
@@ -23255,7 +23242,7 @@ WHERE A.did=0";
 		));
 
 	
-		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept where rdid NOT IN (3,5,8,9,7,10) order by rdid");
+		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept WHERE rdid NOT IN (3,5, 9, 10, 8)  order by rdid");
 		$slc = $sql_rujuk->getMenu2('id_luar',$this->get_var('id_luar', '', 'txt'),false,false,0,'class="textbox" id="id_luar"');
 
 	
@@ -23345,10 +23332,10 @@ WHERE A.did=0";
 	        	if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
 	        	{
 					$blankfirst = true;
-					$sql .= " AND a.ftid = 1 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
+					$sql .= " AND (a.ftid = 1 OR a.ifirm_id IN (2521,2574,2699,2733) ) AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
 				}else if($mod == 'patient_admit_laboratory' || $mod == 'patient_admit_other_support'){
 					$blankfirst = true;
-					$sql .= " AND a.ftid = 1 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
+					$sql .= " AND (a.ftid = 1 OR a.ifirm_id IN (2521,2574,2699,2733) ) AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
 
 				}
 			}
@@ -23461,7 +23448,7 @@ WHERE A.did=0";
 		");
 
         $cbo_coorporate = $rs_coorporate->getMenu2('coorporate', $this->get_var('coorporate'),
-                                        true, false, 0, 'onChange="'.$on_ch.'"  id="combobox"');
+                                        true, false, 0, 'onChange="'.$on_ch.'"  id="coorporate"');
 
         $rs_cob = $base->dbQuery("SELECT CASE WHEN is_cob = 't' THEN 1 ELSE 2 END as is_cob,type_cob FROM insurance_firm
                         WHERE ifirm_id = '".$ifirm_id_filter."'");
@@ -23877,6 +23864,14 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	{
 		$sql_filter_promo .= " AND pgid <> 2 ";		
 	}
+
+
+    $corporate_redaksi = '';
+    if($pasien_tipe=='perusahaan') {
+	    $corporate_redaksi = 'Corporate';
+    } else if ($pasien_tipe=='asuransi') {
+	    $corporate_redaksi = 'Corporate Insurance';
+   }
 		
 	// cek tipe layanan
 	if($mod=="patient_admit" && $tipe=="0") // rawat inap
@@ -24094,6 +24089,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
             'CB_SPECIALIST' => $cb_specialist,
             'CB_ISCOB' => $cbo_iscob,
             'CB_TYPECOB' => $cbo_typecob,
+	    'CORP_RED' => $corporate_redaksi,
         ));
     }/*}}}*/ 
 

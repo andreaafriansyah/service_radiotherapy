@@ -638,12 +638,10 @@ function disable1()
     document.getElementById('perujuk_luar').innerHTML = "";
   }
   
-  alert('man ' + $("input[name='rujukan']:checked").val());
 
   if($('#pasien_tipe:checked').val() == 'bpjs'){
     
     if($("input[name='rujukan']:checked").val() == 4){
-      alert('here');
       $('#tblbpjs').show();
       $('#id_perujuk_luar').hide();
     }else{
@@ -1314,7 +1312,6 @@ custom_sentra();
 function custom_sentra(){
   var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val(); 
   var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS
-  alert(tipe_pasien_sentra);
   if(tipe_pasien_sentra == 'perusahaan'){
     $('.perusahaan-sentra').hide();
     $('#sentra-fasker-bpjs').hide();
