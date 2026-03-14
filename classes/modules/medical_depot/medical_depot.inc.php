@@ -5123,9 +5123,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
 	    {
-	      	if($amount2 < 0 AND $amount2 > -0.9){
-                        $amount2 = 0;
-                }
+	      	
                 if($avg < 0 AND floatval($avg) > -0.9){
                         $avg = 0;
                 }
@@ -5136,16 +5134,13 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 	    }
 
 	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
-		if($amount2 < 0 AND $amount2 > -0.9){
-                        $amount2 = 0;
-                }
+		
                 if($avg < 0 AND floatval($avg) > -0.9){
                         $avg = 0;
                 }
 
 		$avg = (float)$avg;    
-		$amount2 = $avg * ($rs->fields['stok'] * 1);
-		$amount2 = (float)$amount2;
+		
 		$VAVG = number_format($avg, 4, '.', ''); // "1.2346"	
               	$VAMOUNT = number_format($amount2,4,'.','');
 	    }
