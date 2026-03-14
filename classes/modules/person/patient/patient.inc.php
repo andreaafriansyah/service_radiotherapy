@@ -2935,7 +2935,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -23129,14 +23129,20 @@ WHERE A.did=0";
 		$arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
 		if($direct_change!='t'){
 			if ($this->get_var('peid', '', 'int')) {
-				$data_perjanjian = $base->dbQuery("SELECT * FROM perjanjian WHERE peid = ".$this->get_var('peid', '', 'int'));
+				$data_perjanjian = $base->dbQuery("SELECT a.*, c.ftid, c.type_name FROM perjanjian a 
+									LEFT JOIN insurance_firm b on a.ifirm_id = b.ifirm_id
+									LEFT JOIN firm_type c on b.ftid = c.ftid
+									WHERE peid = ".$this->get_var('peid', '', 'int'));
 				$ifirm_id_v = $data_perjanjian->fields['ifirm_id'];
-				 if (empty($ifirm_id_v)) {
-          $ifirm_id_v = $base->dbgetone("SELECT ifirm_id FROM laboratory_order_chem_perj WHERE pid_pasien = $upid ORDER BY order_date DESC LIMIT 1");
-        }
+				if (empty($ifirm_id_v)) {
+          				$ifirm_id_v = $base->dbgetone("SELECT ifirm_id FROM laboratory_order_chem_perj WHERE pid_pasien = $upid ORDER BY order_date DESC LIMIT 1");
+				}
+
 				if ($ifirm_id_v) {
 					if (in_array($ifirm_id_v, $arr_ifirm_bpjs)) {
 						$pasien_tipe = 'bpjs';
+					}else if(strpos($data_perjanjian->fields['type_name'], 'Asuransi') === 0){
+						$pasien_tipe = 'asuransi';
 					}else{
 						$pasien_tipe = 'perusahaan';
 					}
