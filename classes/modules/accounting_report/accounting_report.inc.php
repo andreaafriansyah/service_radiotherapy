@@ -18703,14 +18703,16 @@ $tpl->assignDynamic('row', array(
             (case when a.bphid in (16,30,29,40) then td.kode_brg
             when a.bphid in (3, 42) then ptl.tdkcode
             else '-' end ) as itemcode,
-            (CASE 
+            /*(CASE 
               WHEN r.ifirm_id = $ifirm_bpjs THEN 
                 (CASE WHEN r.ifirm_id IS NOT NULL THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
               WHEN a.amount IS NULL OR a.amount = 0 THEN
                 a.real_amount - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
               ELSE
                 (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
-              END) AS gm_rp,
+	      END) AS gm_rp,*/
+	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - Doctor Fee - JP Amount - Unit Cost */
+	    (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) AS gm_rp,
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
             ib.type_name, ii.type_name as type_name_2
@@ -18862,8 +18864,11 @@ $tpl->assignDynamic('row', array(
 
         if($ifirm_id != ''){
           $cost_dr_pct = $real_amount > 0 ? round($cost_dr / $real_amount * 100, 2) : 0;
-          $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
-          $gm_pct = $real_amount > 0 ? round($rs->fields['gm_rp'] / $real_amount * 100, 2) : 0;
+	  $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
+	  /* tid: 210538 
+	   * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
+	   * */
+	  $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
         }else{
           $cost_dr_pct = $amount > 0 ? round($cost_dr / $amount * 100, 2) : 0;
           $cost_jp_pct = $amount > 0 ? round($cost_jp / $amount * 100, 2) : 0;
