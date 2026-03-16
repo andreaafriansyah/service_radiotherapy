@@ -23822,7 +23822,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	*/
 		
 	// cek penjamin
-	if($pasien_tipe=='perusahaan') 
+	if($pasien_tipe=='perusahaan' || $pasien_tipe=='asuransi') 
 	{		
 		// kecuali yang "hanya umum"
 		$sql_filter_promo .= " AND COALESCE(pl_jaminan,2) <> 1  ";
@@ -23911,7 +23911,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 						".$sql_filter_promo." 
 				ORDER BY pgid, plname ";
 	
-	// if($this->S['userdata']$this->myprint_r($sql_cb);
+	// if($this->S['userdata']->pid == 1)$this->myprint_r($sql_cb);
 	
 	$rs_cb = $base->dbquery($sql_cb);			
 	$cmbpromo_plid = $rs_cb->getmenu2('promo_plid',$promo_plid,true,false,0,'id="promo_plid" class="textbox" onchange="search_card();"');
