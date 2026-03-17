@@ -4031,13 +4031,14 @@ if ($this->S['userdata']->pid == 1) {
 	$deposit_paket = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid");
 	$bayar_deposit_paket = $hutang - $deposit;
 	$tpl_dep->defineDynamicBlock('row_deposit_paket');
-	$sql = "SELECT bpdid, amount FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
+	$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
 	$rs_dp_paket = $base->dbQuery($sql);
 
 	while(!$rs_dp_paket->EOF){
 		$tpl_dep->assignDynamic('row_deposit_paket', array(
 			'VDPPAKET_AMOUNT' => $rs_dp_paket->fields['amount'],
 			'VDPPAKET_AMOUNT_FORMAT' => $this->format_money($base, $rs_dp_paket->fields['amount']),
+			'VDDPAKET_DESCRIPTION' => ($rs_dp_paket->fields['description']) ? $rs_dp_paket->fields['description'] : '-',
 			'VDPPAKET_BPDID' => $rs_dp_paket->fields['bpdid'],
 		));
 		$tpl_dep->parseConcatDynamic('row_deposit_paket');

@@ -830,6 +830,8 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
     $nmr  = $this->get_medical_record_id($rs->fields['pid']);
     $nkw  = $prefix . $this->get_kwitansi_id($rs->fields['bpdid']);
     $nama = ($rs->fields['pid']!='0')?$rs->fields['name_real'] .' '. $rs->fields['name_marga']:$this->_get_patient_bebas_name($base,$regpid);
+    $namana = ucwords($this->get_var('pembayar', $nama, 'txt'));
+    if($rs->fields['nama_penerima']) $namana = $rs->fields['nama_penerima'];
 
     if ($rs->fields['is_closed'] == 't')
     {
@@ -867,7 +869,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       'BIL'         => '-',
       'NKP'         => $nkw,
       'NKW'         => '-',
-      'NAMA'        => ucwords($this->get_var('pembayar', $nama, 'txt')),
+      'NAMA'        => $namana,
       'NOREG'       => $reg,
       'NOPID'       => $this->get_medical_record_id($rs->fields['pid']),
       'ADDR'        => $addr,
@@ -954,6 +956,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 		$pcbid = $this->get_var('pcbid');
 		$coaid_tr = $this->get_var('coaid_tr');
 		$deposit_type = $this->get_var('deposit_type', 'regular', 'txt');
+		$nama_penerima = $this->get_var('nama_penerima', '-', 'txt');
 
 		//cek password
     	$sql = "SELECT b.pid,b.name_real,b.name_marga FROM {$base->kcfg['table']['web_users']} a,person b WHERE a.pid=b.pid AND a.pid='{$_SESSION['userdata']->pid}' AND a.login_pass='".md5("{$pass}") ."'";
@@ -1051,6 +1054,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 		$rec['ket'] 		= $ket;
 		$rec['bpayid'] 		= $bpayid;
 		$rec['deposit_type']	= $deposit_type;
+		$rec['nama_penerima']   = $nama_penerima;
     //if($this->P['return_option']=='cash')
       //$rec['coaid'] = $coaid;  
 		$sqls[] = $base->db->getInsertSQL($rs,$rec);

@@ -38,12 +38,6 @@
             return false;
         }
 
-	if(!checkBlankAndNumber(document.billform.tipe_uang_muka)){
-		document.getElementById('add').value = '{Simpan}';
-		document.getElementById('add').disabled = false;
-		return false;
-	}
-
         if (document.billform.tipe[1].checked)
         {
             var div_cc = parseInt($('[id^=cc_status1]').length);
@@ -261,11 +255,8 @@
                 <div>
                     <label>Tipe Uang Muka</label>
                     <span>
-                        <select name="tipe_uang_muka">
-                                <option></option>
-                                <option value="1">Non Paket</option>
-                                <option value="2">Paket</option>
-                        </select>
+			<input type="radio" name="tipe_uang_muka" value="1" checked /> Regular
+			<input type="radio" name="tipe_uang_muka" value="2" /> Paket
                     </span>
                 </div>
             </fieldset>

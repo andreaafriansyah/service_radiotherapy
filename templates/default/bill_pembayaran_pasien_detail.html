@@ -413,8 +413,14 @@ function hitung_kembalian(obj1,obj2,asc)
   return true;
 }
 
-function radPaketChange(el,zxc){
-	document.getElementById('bayar_deposit_paket').value = parseInt(zxc);
+function radPaketChange(el, depo_amount){
+	var current = parseFloat(document.getElementById('bayar_deposit_paket_clean').value);
+	if(!current) current = 0;
+	var new_amount = current;
+	if(el.checked) new_amount = current + parseFloat(depo_amount);
+	else new_amount = current - depo_amount;
+	document.getElementById('bayar_deposit_paket').value = parseFloat(new_amount);
+	document.getElementById('bayar_deposit_paket_clean').value = parseFloat(new_amount);
 	hitung_kembalian(amount,bayar_deposit_paket,49);
 }
 
@@ -790,7 +796,7 @@ function check_form(frm)
 				//alert(sisa);
 				//if (sisa > amount)
 				//{			
-					alert('Jumlah pembayaran NON-CASH (Kartu Kredit atau Transfer) melebihi Jumlah Tagihan!!!');
+					alert('Jumlah pembayaran NON-CASH (Kartu Kredit atau Transfer) / Deposit Paket melebihi Jumlah Tagihan!!!');
 					document.getElementById('btnSave').value = '{Bayar}';
 					document.getElementById('btnSave').disabled = false;
 					toMoneyFormat(0);
@@ -1487,7 +1493,6 @@ $('.kode_satuan_tambahan').each(function(){
 		  <li><a href="?mod=kasir_lihat_bill{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{TAGIHAN}</a></li>
 		  <li><a class="current in-form" href="?mod=kasir_payment{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{PEMBAYARAN} </a></li>
 		  <li><a href="?mod=kasir_down_payment{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></li>
-		  <li><a href="?mod=kasir_down_payment_paket{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT_PAKET} </a></li>
 		  <li><a href="?mod=patient_list_notes{NOMENU}&regpid={REGPID}&pid={PID}&{SID}" onClick="NewWindow(this.href,'Notes','800','400','yes');return false;">{Notes pasien} {VIMGNOTES}</a></li>
 		</ul>
 		<!-- END DYNAMIC BLOCK: singel -->
@@ -1853,8 +1858,8 @@ $('.kode_satuan_tambahan').each(function(){
 							<fieldset>
 								<div style="display:flex;flex-direction:column;">
 									<!-- BEGIN DYNAMIC BLOCK: row_deposit_paket -->
-									<label style="font-size:1rem;font-weight:normal;">
-										<input type="radio" name="bpdid" value="{VDPPAKET_BPDID}" onchange="radPaketChange(this,'{VDPPAKET_AMOUNT}')" /> Rp. {VDPPAKET_AMOUNT_FORMAT}
+									<label style="font-size:0.8rem;font-weight:normal;padding:0;">
+										<input type="checkbox" name="bpdid" value="{VDPPAKET_BPDID}" onchange="radPaketChange(this,'{VDPPAKET_AMOUNT}')" /> Rp. {VDPPAKET_AMOUNT_FORMAT} ({VDDPAKET_DESCRIPTION})
 									</label>
 									<!-- END DYNAMIC BLOCK: row_deposit_paket -->
 									<div>
@@ -1877,6 +1882,12 @@ $('.kode_satuan_tambahan').each(function(){
                                                                                         onkeyup="hitung_kembalian(amount,bayar_deposit_paket,event.keyCode);"
                                                                                         class="float"
 											readonly
+                                                                                        style="width: 90%; text-align: right;">
+										<input type="hidden"
+                                                                                        name="bayar_deposit_paket_clean"
+                                                                                        id="bayar_deposit_paket_clean"
+                                                                                        class="float"
+                                                                                        readonly
                                                                                         style="width: 90%; text-align: right;">
                                                                         </div>
 								</div>
