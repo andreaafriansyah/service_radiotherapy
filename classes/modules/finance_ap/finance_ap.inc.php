@@ -6265,7 +6265,7 @@ $pilih		= "";
 
   function sub_input_ap_consignee_act($base) /*{{{*/
 	{
-	if($this->S['userdata']->pid=='1')$base->db->debug = true;
+	#if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $base->db->beginTrans();
         $base->kcfg['soft_error'] = true;
         #$lock_sql = "SELECT * FROM global_setup WHERE  setup_group='lock' AND setup_name='inventory_related' FOR UPDATE";
