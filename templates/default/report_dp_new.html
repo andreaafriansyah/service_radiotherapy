@@ -66,6 +66,7 @@
 			<fieldset class="thd">
 				<div>
 					<label>Tipe Uang Muka</label>
+					<input type="radio" name="deposit_type" value="-1" {CHK_DEPOSIT_TYPE_0} /> All
 					<input type="radio" name="deposit_type" value="1" {CHK_DEPOSIT_TYPE_1} /> Regular
                                         <input type="radio" name="deposit_type" value="2" {CHK_DEPOSIT_TYPE_2} /> Paket
 				</div>
@@ -91,6 +92,7 @@
 			<th align="center" width="15%">{JML_UANG}</th>
 <!-- 			<th align="center" width="15%">{PEMAKAIAN_UANG_MUKA}</th>
 			<th align="center" width="15%">{SISA}</th> -->
+			<th align="center" width="7%">Tipe Deposit</th>
 			<th align="center" width="5%">&nbsp;  </th>
 		  </tr>
 		  </thead>
@@ -106,6 +108,7 @@
 				<td align="right">{VJML_UANG}</td>
 <!-- 				<td align="right">{VPEMAKAIAN_UANG_MUKA}</td>
 				<td align="right">{VSISA}</td> -->
+				<td>{VDEPO_TYPE}</td>
 				<td align="center">{VDETAIL}</td>
 		  </tr>
 		  <!-- END DYNAMIC BLOCK: row -->

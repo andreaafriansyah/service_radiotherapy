@@ -1361,8 +1361,7 @@ class kasir_laporan extends kasir
 		$key_parse	= substr($pid,0,4);
 		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
-		$deposit_type = $this->get_var('deposit_type', 1, 'int');
-		myprint_r($deposit_type);
+		$deposit_type = $this->get_var('deposit_type', -1, 'int');
 		$remaining_balance = $this->get_var('remaining_balance', 2);
 
 		if($remaining_balance == "1") {
@@ -1397,7 +1396,7 @@ class kasir_laporan extends kasir
 				FROM bill_patient_deposit a,person b
 				WHERE a.pid=b.pid AND DATE(a.deposit_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')"; */
 
-		$sql = "SELECT a.pid AS rm, b.name_real, (b.deposit)::BIGINT AS sisa, (SUM(a.amount))::BIGINT AS jml_um, DATE(a.deposit_date) AS dp_date
+		$sql = "SELECT a.pid AS rm, b.name_real, (b.deposit)::BIGINT AS sisa, (SUM(a.amount))::BIGINT AS jml_um, DATE(a.deposit_date) AS dp_date, a.deposit_type
 				FROM bill_patient_deposit a,person b
 				WHERE a.pid=b.pid AND DATE(a.deposit_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
 				";
@@ -1425,13 +1424,13 @@ class kasir_laporan extends kasir
 			$sql .= " AND b.deposit > 0";
 		}
 
-		if($deposit_type){
+		if($deposit_type && $deposit_type != -1){
 			$sql .= " AND a.deposit_type = $deposit_type";
 		}
 		
 		#$sql .= " GROUP BY a.pid,b.name_real,b.deposit";
 		#$sql .= " GROUP BY a.pid,b.name_real,b.deposit, DATE(xx.pay_date), xx.no_reg, DATE(a.deposit_date)";
-		$sql .= " GROUP BY a.pid, b.name_real, b.deposit, a.deposit_date";
+		$sql .= " GROUP BY a.pid, b.name_real, b.deposit, a.deposit_date, a.deposit_type";
 		// $sql .= " ORDER BY b.name_real, DATE(a.deposit_date) DESC";
 		$sql .= " ORDER BY b.name_real, a.pid, a.deposit_date DESC";
 		$rs=$base->dbQuery($sql);
@@ -1504,7 +1503,8 @@ class kasir_laporan extends kasir
 					'VNO_REG'				=> $rs->fields['no_reg'],
 					'VTGL_DP'				=> date('d-m-Y', strtotime($rs->fields['dp_date'])),
 					'DETAIL_STYLE'			=> 'background-color: #e0e0e0 !important;',
-					'ALIGN_TGLDP'			=> 'center'
+					'ALIGN_TGLDP'			=> 'center',
+                                        'VDEPO_TYPE' => $rs->fields['deposit_type'] == 2 ? 'Paket' : 'Regular',
 				));
 				$i++;
 				$tpl->parseConcatDynamic('row');
@@ -1540,7 +1540,8 @@ class kasir_laporan extends kasir
 					'VNO_REG'				=> $rs->fields['no_reg'],
 					'VTGL_DP'				=> "TOTAL",
 					'DETAIL_STYLE'			=> 'background-color: white !important;',
-					'ALIGN_TGLDP'			=> 'right'
+					'ALIGN_TGLDP'			=> 'right',
+                                        'VDEPO_TYPE' => '',
 				));
 					$tpl->parseConcatDynamic('row');
 
@@ -1558,7 +1559,8 @@ class kasir_laporan extends kasir
 					'VNO_REG'				=> $rs->fields['no_reg'],
 					'VTGL_DP'				=> "SISA",
 					'DETAIL_STYLE'			=> 'background-color: white !important;',
-					'ALIGN_TGLDP'			=> 'right'
+					'ALIGN_TGLDP'			=> 'right',
+					'VDEPO_TYPE' => '',
 				));
 					$tpl->parseConcatDynamic('row');
 				}
@@ -1602,6 +1604,7 @@ class kasir_laporan extends kasir
             'VTOTUSE'     	=> $this->format_money($base, $totuse, false),
             'VTOTSISA'     	=> $this->format_money($base, $totsisa, false),
 	    		'DEPOSIT_TYPE' => $deposit_type,
+			'CHK_DEPOSIT_TYPE_0' => $deposit_type == -1 ? 'checked' : '',
 			'CHK_DEPOSIT_TYPE_1' => $deposit_type == 1 ? 'checked' : '',
 			'CHK_DEPOSIT_TYPE_2' => $deposit_type == 2 ? 'checked' : '',
 			'SID'			=> MYSID
@@ -2051,20 +2054,20 @@ class kasir_laporan extends kasir
 		$pid = $this->get_var('pid', null, 'int');
 		$deposit_type = $this->get_var('deposit_type', null, 'int');
 		$addSqlDT = "";
-		if($deposit_type){
+		if($deposit_type && $deposit_type != -1){
 			$addSqlDT = "AND a.deposit_type = $deposit_type";
 		}
 		$tpl->defineDynamicBlock('row');
 		$name_real = $base->dbGetOne("SELECT name_real FROM person WHERE pid={$pid}");
-		$sql = "(SELECT a.bpdid as bpdid,TO_CHAR(a.create_time,'DD-MM-YYYY  HH:MM:SS') as create_time,(a.amount)::BIGINT as jml_um,null as depo_amount,'' as amount_back
+		$sql = "(SELECT a.bpdid as bpdid,TO_CHAR(a.create_time,'DD-MM-YYYY  HH:MM:SS') as create_time,(a.amount)::BIGINT as jml_um,null as depo_amount,'' as amount_back, (CASE WHEN a.deposit_type = 2 THEN 'Paket' ELSE 'Regular' END) as deposit_type_txt
 				FROM bill_patient_deposit a WHERE a.pid={$pid} $addSqlDT ORDER BY a.create_time)
 				UNION ALL
-				(SELECT a.bpid as bpdid,TO_CHAR(a.pay_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,(a.depo_amount)::BIGINT as depo_amount,'' as amount_back
+				(SELECT a.bpid as bpdid,TO_CHAR(a.pay_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,(a.depo_amount)::BIGINT as depo_amount,'' as amount_back, '' as deposit_type_txt
 				FROM bill_patient_payment a,bill_patient b,regpatient c WHERE a.bpid=b.bpid AND b.regpid=c.regpid AND c.pid={$pid} AND a.depo_amount <> 0
 				ORDER BY a.pay_date)
 				UNION ALL
 				(
-					SELECT bppid as bpdid,TO_CHAR(payback_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,null as depo_amount,(amount)::TEXT as amount_back
+					SELECT bppid as bpdid,TO_CHAR(payback_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,null as depo_amount,(amount)::TEXT as amount_back, '' as deposit_type_txt
 					FROM bill_patient_payback
 					WHERE pid={$pid} ORDER BY payback_date
 				)";
@@ -2107,6 +2110,7 @@ class kasir_laporan extends kasir
 				'VJML_UANG'					=> $rs->fields['jml_um'],
 				'VJML_BYR'	=>  $rs->fields['depo_amount'],
 				'VJML_BACK'	=> $amount_back,
+				'VDEPO_TYPE' => $rs->fields['deposit_type_txt'],
 			));
 			$total_um+=$rs->fields['jml_um'];
 			$total_byr+=$rs->fields['depo_amount'];
