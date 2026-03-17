@@ -18728,14 +18728,15 @@ $tpl->assignDynamic('row', array(
             JOIN insurance_firm dd ON cc.ifirm_id = dd.ifirm_id
             JOIN firm_type ee ON dd.ftid = ee.ftid
           ) ii ON ii.regpid = r.regpid
-          
           LEFT JOIN vhotel_allbed bed ON r.current_bed_nr = bed.hbid
-          LEFT JOIN hotel_class hc ON a.hcid = hc.hcid
           LEFT JOIN bill_patient_header bph ON a.bphid = bph.bphid
           LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
           LEFT JOIN firm_type ib ON i.ftid = ib.ftid
           LEFT JOIN transaksi_d td ON a.bill_id = td.kode_trans_d
           left join poly_tdk_list ptl on ptl.ptiid = a.base_id and a.bphid in (3, 42)
+          LEFT JOIN patient_tindakan pt on pt.ptid = a.bill_id and pt.regpid = a.regpid
+          left join poly_tdk_tarif ptt on pt.pttid = ptt.pttid
+          LEFT JOIN hotel_class hc ON hc.hcid = (case when a.bphid in (3, 42) and ptt.hcid is not null then ptt.hcid else a.hcid end) 
           LEFT JOIN (
             SELECT DISTINCT ON(regpid) regpid, inacbg
             FROM monitoring_biaya
