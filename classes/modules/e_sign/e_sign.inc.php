@@ -3357,6 +3357,7 @@
 
 			# muzz: di pindah ke trigger esign_document_signer_backup
 			# if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+			$ok = true;
 
 			if ($ok) {
 				if($rs->fields['source'] == 'radiologi' || $rs->fields['source'] == 'laboratorium'){
