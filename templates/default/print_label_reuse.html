@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+
+<style>
+    @page {
+        margin: 0;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    .label-container {
+        width: 5cm;
+        height: 2.5cm;
+        padding: 5px;
+        box-sizing: border-box;
+    }
+
+    .kode {
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .nama {
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    .gudang {
+        font-size: 10px;
+    }
+
+    .pakai {
+        font-size: 10px;
+    }
+
+    /* Optional biar rapih kalau banyak label */
+    .label-container+.label-container {
+        margin-top: 5px;
+    }
+</style>
+<body onload="window.print()">
+
+    <!-- LABEL -->
+    <!-- BEGIN DYNAMIC BLOCK: row -->  
+    <div class="label-container">
+        <div class="kode">{VKODE_REUSE}</div>
+        <div class="nama">{VNAMA_BRG}</div>
+        <div class="gudang">Gudang: {VGUDANG}</div>
+        <div class="pakai">Penggunaan Ke: {VPENGGUNAAN}</div>
+    </div>
+    <!-- END DYNAMIC BLOCK: row -->
+</body>

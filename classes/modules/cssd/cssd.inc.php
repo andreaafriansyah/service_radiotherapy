@@ -173,14 +173,12 @@
                         c.no_reg,
                         b.banyak,
                         d.limit_reuse,
-                        /* Hitung total reuse sebenarnya */
                         CASE 
                             WHEN NULLIF(TRIM(b.kode_reuse), '') IS NULL THEN 0
                             ELSE COUNT(*) OVER (
                                     PARTITION BY b.kode_reuse
                                 )
                         END AS jumlah_reuse,
-                        /* Tentukan mana data terakhir */
                         ROW_NUMBER() OVER (
                             PARTITION BY b.kode_reuse
                             ORDER BY a.tanggal DESC, a.kode_trans DESC
@@ -190,9 +188,7 @@
                             WHEN rr.rreid IS NOT NULL THEN '1'
                             ELSE '0'
                         END AS status_request,
-
                         rr.rreid
-
                     FROM transaksi a
                     JOIN transaksi_d b ON a.kode_trans = b.kode_trans
                     JOIN regpatient c ON a.noreg = c.regpid
@@ -508,7 +504,7 @@
 
         function sub_approve_cssd($base) /*{{{*/
         {
-            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+            // if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('cssd/approve_cssd.html');
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
@@ -575,6 +571,7 @@
             $sql = "SELECT a.*, b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, get_name(a.create_id) as user_req,TO_CHAR(a.create_time, 'DD Mon YYYY') as tanggal_req,
                     (CASE WHEN e.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli, b.nama_brg,
                     (CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END) as nama_pasien, e.pid, d.no_resep, TO_CHAR(d.tanggal, 'DD Mon YYYY') as tanggal, e.no_reg
+                    , a.status, i.otoritas_d as gudang
                     FROM request_reuse a
                     JOIN mst_barang b ON a.kode_brg = b.kode_brg
                     LEFT JOIN transaksi_d c ON a.kode_trans_d = c.kode_trans_d
@@ -583,13 +580,13 @@
                     LEFT JOIN person f ON e.pid = f.pid
                     LEFT JOIN department g ON e.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON e.current_bed_nr = h.hbid
+                    left join mst_otoritas_d i on d.kode_gk = i.kode_otoritas_d
                     LEFT JOIN (
                         SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
                         FROM transaksi_d
                         GROUP BY kode_reuse 
                     ) x ON x.kode_reuse = a.kode_reuse
                     WHERE DATE(a.create_time) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
-                    AND a.status <> '1'
                     $addsql
                     ORDER BY a.create_time ASC";
 
@@ -678,8 +675,10 @@
                     'VNO_RESEP'     => $rs->fields['no_resep'],
                     'VTGL_REQ'      => $rs->fields['tanggal_req'],
                     'VUSER_REQ'     => $rs->fields['user_req'],
+                    'VGUDANG'       => $rs->fields['gudang'],
                     'DISP1'         => ($rs->fields['status'] == '0') ? '' : 'display: none;',
                     'DISP2'         => ($rs->fields['status'] == '2') ? '' : 'display: none;',
+                    'DISP3'         => ($rs->fields['status'] == '1' && ($rs->fields['kode_reuse'] != '-' && $rs->fields['kode_reuse'] != '')) ? '' : 'display: none;',
                 ));
                 
                 $tpl->parseConcatDynamic('row');

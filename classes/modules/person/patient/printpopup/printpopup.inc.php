@@ -628,6 +628,48 @@ class printpopup extends patient
 		$this->tpl = $tpl;
 	}
 
+	function sub_print_label_reuse ($base)
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$tpl = $base->_get_tpl('print_label_reuse.html');
+
+		$dp = new dateparse;
+		$tpl->defineDynamicBlock('row');
+		$kode_reuse = $this->get_var('kode_reuse', 0);
+
+		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, 
+				COUNT(td2.kode_trans) AS penggunaan_ke, d.otoritas_d as gudang
+				FROM reuse_brg a
+				JOIN mst_barang b ON a.kode_brg = b.kode_brg
+				LEFT JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans_d
+				LEFT JOIN transaksi t ON t.kode_trans = td.kode_trans
+				left join mst_otoritas_d d on t.kode_gk = d.kode_otoritas_d
+				LEFT JOIN transaksi_d td2 ON td2.kode_reuse = a.kode_reuse
+				WHERE a.kode_reuse = '".$kode_reuse."'
+				GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.otoritas_d";
+
+		$rs = $base->dbQuery($sql);
+
+		if ($rs->EOF)
+			$tpl->assign('row', '');
+
+		while (!$rs->EOF) {
+
+			$tpl->assignDynamic('row', array(
+				'VNAMA_BRG' 	=> $rs->fields['nama_brg'],
+				'VKODE_REUSE'	=> $rs->fields['kode_reuse'],
+				'VGUDANG'		=> $rs->fields['gudang'],
+				'VPENGGUNAAN'	=> $rs->fields['penggunaan_ke']
+			));
+
+			$tpl->parseConcatDynamic('row');
+			$rs->MoveNext();
+		}
+
+		$this->tpl = $tpl;
+	}
+
 	function sub_print_label_rad ($base)
 	{
 		#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -696,8 +738,7 @@ class printpopup extends patient
 				'VDOKTER_PENGIRIM'	=> $perujuk,
 				'VTGL_ORDER'		=> date('d-m-Y',strtotime($rs->fields['tgl_order'])),
 				'VIFIRM'			=> ($rs->fields['ifirm_id']!='') ? $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = '".$rs->fields['ifirm_id']."'") : 'Umum',
-#'VNO_FOTO'             => $this->get_admit_key($rs->fields['romid']),
-         'VNO_FOTO' => $rs->fields['roid']
+         		'VNO_FOTO' => $rs->fields['roid']
 			));
 
 			$tpl->parseConcatDynamic('row');
