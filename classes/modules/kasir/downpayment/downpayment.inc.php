@@ -830,8 +830,8 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
     $nmr  = $this->get_medical_record_id($rs->fields['pid']);
     $nkw  = $prefix . $this->get_kwitansi_id($rs->fields['bpdid']);
     $nama = ($rs->fields['pid']!='0')?$rs->fields['name_real'] .' '. $rs->fields['name_marga']:$this->_get_patient_bebas_name($base,$regpid);
-    $namana = ucwords($this->get_var('pembayar', $nama, 'txt'));
-    if($rs->fields['nama_penerima']) $namana = $rs->fields['nama_penerima'];
+    $nama_penerima = ucwords($this->get_var('pembayar', $nama, 'txt'));
+    if($rs->fields['nama_penerima']) $nama_penerima = $rs->fields['nama_penerima'];
 
     if ($rs->fields['is_closed'] == 't')
     {
@@ -869,7 +869,8 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       'BIL'         => '-',
       'NKP'         => $nkw,
       'NKW'         => '-',
-      'NAMA'        => $namana,
+      'NAMA_PENERIMA' => $nama_penerima,
+      'NAMA'        => ucwords($this->get_var('pembayar', $nama, 'txt')),
       'NOREG'       => $reg,
       'NOPID'       => $this->get_medical_record_id($rs->fields['pid']),
       'ADDR'        => $addr,
