@@ -1486,7 +1486,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 
 		$tgldocumentnya = $base->dbGetOne("SELECT  TO_CHAR(tanggal, 'DD-MM-YYYY')  FROM askep_data_list a WHERE a.regpid = " . $regpid);
 
-		$json_khusus = $base->dbGetOne("SELECT data_json FROM askep_data_list a WHERE a.pid = $pid AND a.alid = 491 ORDER BY a.adlid DESC LIMIT 1");
+		$json_khusus = $base->dbGetOne("SELECT data_json FROM askep_data_list a WHERE a.pid = $pid AND a.alid = 893 ORDER BY a.adlid DESC LIMIT 1");
 		
 		$data_khusus = json_decode($json_khusus, true);
 
