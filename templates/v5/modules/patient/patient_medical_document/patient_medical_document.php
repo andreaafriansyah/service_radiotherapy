@@ -2863,7 +2863,40 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
     ));
-
+        //combo buat tenaga medis by rino 
+        $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
+        $rs_tenaga = $base->dbquery($sql_tenaga);
+        $rs_tenaga2 = "";
+		while(!$rs_tenaga->EOF){
+        		$rs_tenaga2 .= '<option value="'.$rs_tenaga->fields['title'].'">'
+            		.$rs_tenaga->fields['title'].
+         		'</option>';
+    		$rs_tenaga->movenext();
+		}
+		$rs_tenaga2 .= '<option value="dokter">Dokter</option>';
+               
+        $tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
+		// khusus
+		$slt_tegmed = "";
+		$sql_tegmed = "SELECT a.pid, a.name_real, b.title
+                    FROM person a 
+                    JOIN tenaga_medis b ON a.tmid = b.tmid
+                    WHERE a.tmid IN (15,16,17,18,20)
+                    UNION
+                    SELECT a.pid, a.nama AS name_real, 'dokter'
+                    FROM list_dokter_perawat a
+                    where a.is_doctor IS TRUE
+                    ORDER BY pid ASC;";
+		$rs_tegmed = $base->dbquery($sql_tegmed);
+		
+		while(!$rs_tegmed->EOF){
+	           $slt_tegmed .= '<option value="'.$rs_tegmed->fields['pid'].'" 
+                        data-title="'.$rs_tegmed->fields['title'].'">'
+                        .$rs_tegmed->fields['name_real'].
+                     '</option>';	
+		   $rs_tegmed->movenext();
+		}
+		$tpl->assign('opt_khusus_new', $slt_tegmed); 
             $tpl->echoParsedPage();
         } /*}}}*/
 
