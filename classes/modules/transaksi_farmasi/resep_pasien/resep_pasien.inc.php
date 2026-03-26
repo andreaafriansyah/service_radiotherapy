@@ -9293,7 +9293,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseMedicine($base)
   {
-    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_medicine_list.html');
     $tpl->defineDynamicBlock('row');
@@ -9440,40 +9440,46 @@ class resep_pasien extends transaksi_farmasi
         $fgid = 1;
       }   
 
-      $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-      $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+      $firm_bpjs           = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+      $ifirm_bpjstk        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+      $ifirm_obat_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
       $ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
-      $jenisPasien = '';
+      $arr_bpjs     = explode(',', $ifirm_obat_bpjs);
+      $arr_bpjstk   = explode(',', $ifirm_bpjstk);
+      $arr_penjamin = explode(',', $ifirm_obat_penjamin);
+
+      $jenisPasien = " AND c.p_umum IS TRUE";
 
       if ($firm_id) {
-	      $filter .= " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+        $filter .= " AND (jenis_penjamin IS NULL OR jenis_penjamin = 'umum' OR jenis_penjamin = '')";
 
-        if (in_array($firm_id, explode(',', $ifirm_obat_bpjs))) {
+        if (in_array($firm_id, $arr_bpjs)) {
           $jenisPasien = " AND c.p_bpjs IS TRUE";
-        }else if (!in_array($firm_id, explode(',', $ifirm_obat_penjamin))){
-          $jenisPasien = " AND c.p_umum IS TRUE";
-        }else{
+
+          if (in_array($firm_id, $arr_bpjstk)) {
+            $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
+          }
+
+        } elseif (in_array($firm_id, $arr_penjamin)) {
           $jenisPasien = "";
         }
-       }else{
-          $jenisPasien = " AND c.p_umum IS TRUE";
-       }
-
+      }
 
       $filter .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
             
       if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
 			$sql = "SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis , c.komposisi
-              FROM gl_transdetail a
+              FROM inventory_daily a
                   JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
                   JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
+                  LEFT JOIN mst_lokasi d ON c.kode_lokasi = d.kode_lokasi
               WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
                   AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
                   $filter
-		  AND a.kode_gk=$dept 
-		  AND DATE(a.reff_date) > '$tanggal'
+                  AND a.kode_gk=$dept
+                  AND DATE(a.reff_date) > '$tanggal'
                   AND DATE(a.trans_date) <= '$tanggal' AND c.is_logistik='f'
                   AND c.is_aktif='t'
               GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis, c.komposisi
@@ -17358,25 +17364,31 @@ ORDER BY
 
     $ifirm = $this->get_firm_id_by_reg($base, $regpid);
 
-    $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-    $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+    $firm_bpjs           = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $ifirm_bpjstk        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+    $ifirm_obat_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
     $ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
-    if ( !$kode_brg ) die('kode barang kosong!');
-    if ( !$kode_gk ) die('kode gudang kosong!'); 
+    $arr_bpjs     = explode(',', $ifirm_obat_bpjs);
+    $arr_bpjstk   = explode(',', $ifirm_bpjstk);
+    $arr_penjamin = explode(',', $ifirm_obat_penjamin);
+
+    $addCond = '';
+    $jenisPasien = " AND c.p_umum IS TRUE";
 
     if ($ifirm) {
-	    $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
-	 
-      if (in_array($ifirm, explode(',', $ifirm_obat_bpjs))) {
+      $addCond .= " AND (jenis_penjamin IS NULL OR jenis_penjamin = 'umum' OR jenis_penjamin = '')";
+
+      if (in_array($ifirm, $arr_bpjs)) {
         $jenisPasien = " AND c.p_bpjs IS TRUE";
-      } else if (!in_array($ifirm, explode(',', $ifirm_obat_penjamin))){
-        $jenisPasien = " AND c.p_umum IS TRUE";
-      }else{
+
+        if (in_array($ifirm, $arr_bpjstk)) {
+          $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
+        }
+
+      } elseif (in_array($ifirm, $arr_penjamin)) {
         $jenisPasien = "";
-      } 
-    }else{
-      $jenisPasien = " AND c.p_umum IS TRUE";
+      }
     }
 
     $addCond .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
@@ -17385,17 +17397,18 @@ ORDER BY
             FROM inventory_daily a
               JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
               JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
+              LEFT JOIN mst_lokasi d ON c.kode_lokasi = d.kode_lokasi
             WHERE 1 = 1
-              AND (
-		UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
-		OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
-		OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
-	     )
-	      AND a.kode_gk = $kode_gk 
-	      AND DATE(a.reff_date) > DATE('NOW()')
-              AND DATE(a.trans_date) <= DATE('NOW()') AND c.is_logistik = 'f'
-              AND c.is_aktif = 't'
-              $addCond
+            AND (
+              UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
+              OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
+              OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
+            )
+            AND a.kode_gk = $kode_gk 
+            AND DATE(a.reff_date) > DATE('NOW()')
+            AND DATE(a.trans_date) <= DATE('NOW()') AND c.is_logistik = 'f'
+            AND c.is_aktif = 't'
+            $addCond
             GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
             HAVING SUM(a.vol * b.isikecil) <> 0
             ORDER BY c.nama_brg";
