@@ -109,10 +109,10 @@ class Bridging_PPGOS extends Modules
         $esignPath    = "{$dir}/esign/signed/{$poInfo->fields['nama_po']}-{$po_id}.pdf";
         $defaultPath  = "{$dir}/converted-po/{$po_id}.pdf";
 
-        if (!file_exists($esignPath) && !file_exists($defaultPath)) {
+        if (!file_exists($esignPath)) {
             die(json_encode([
                 'status'  => 'error',
-                'message' => 'File PDF Untuk PO Ini Belum Dibuat'
+                'message' => 'File PDF Untuk PO Ini Belum Dilakukan Esign'
             ]));
         }
 
@@ -327,6 +327,20 @@ class Bridging_PPGOS extends Modules
   function _getPurchaseOrderPdfPath($base, $po_id)
   {
     $dir = $base->kcfg['basedir'];
+
+    $poInfo = $base->db->Execute("
+        SELECT a.po_id, a.kode_spbgb,
+               REGEXP_REPLACE(a.kode_spbgb, '[^A-Za-z0-9]', '', 'g') || '_' ||
+               REGEXP_REPLACE(d.nama_supp, '[ .]+', '_', 'g') AS nama_po
+        FROM spb_gudang_besar a
+        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+        WHERE a.po_id = '{$po_id}'
+	");
+
+    $esignPath = "{$dir}/esign/signed/{$poInfo->fields['nama_po']}-{$po_id}.pdf";
+    if (file_exists($esignPath)) {
+        return $esignPath;
+    }
     
     $defaultPath = "{$base->kcfg['basedir']}/converted-po/{$po_id}.pdf";
     if(file_exists($defaultPath)) { //Udah Ada Berarti
