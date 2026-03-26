@@ -9465,8 +9465,8 @@ class resep_pasien extends transaksi_farmasi
             
       if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
-			$sql = "SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis , c.komposisi
-              FROM gl_transdetail a
+	$sql = "SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis , c.komposisi
+              FROM inventory_daily a
                   JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
                   JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
               WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
