@@ -23127,7 +23127,7 @@ WHERE A.did=0";
 		$direct_change = $this->get_var('direct_change', '', 'txt');
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
-		if($direct_change!='t'){
+		if(empty($pasien_tipe) && $direct_change!='t'){
 			if ($this->get_var('peid', '', 'int')) {
 				$data_perjanjian = $base->dbQuery("SELECT a.*, c.ftid, c.type_name FROM perjanjian a 
 									LEFT JOIN insurance_firm b on a.ifirm_id = b.ifirm_id
