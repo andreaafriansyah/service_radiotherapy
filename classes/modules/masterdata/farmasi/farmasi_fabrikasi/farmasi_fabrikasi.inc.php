@@ -1279,11 +1279,15 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
                 INNER JOIN mst_barang d ON(d.kode_brg=b.kode_brg)
                 INNER JOIN mst_golongan e ON(e.kode_golongan=d.kode_golbrg)
                 INNER JOIN mst_kel_brg f ON(d.kel_brg=f.kel_brg AND f.coa_inv=b.coaid)
-                LEFT JOIN (SELECT aa.kode_brg, SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol*bb.isikecil) END) AS stok  
+                /*LEFT JOIN (SELECT aa.kode_brg, SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol*bb.isikecil) END) AS stok  
                            FROM gl_transdetail aa 
                            INNER JOIN barang_satuan bb ON(aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
                            WHERE aa.kode_gk={$kode_gk} AND aa.kode_brg NOTNULL AND aa.kode_satuan NOTNULL AND aa.reff_date NOTNULL AND aa.vol NOTNULL
-                           GROUP BY aa.kode_brg) st ON(st.kode_brg=b.kode_brg)
+			   GROUP BY aa.kode_brg) st ON(st.kode_brg=b.kode_brg)*/
+                LEFT JOIN (SELECT SUM(aa.vol) AS stok, aa.kode_brg
+                                  FROM inventory_daily aa
+                                  WHERE aa.kode_gk={$kode_gk}
+                                  group by aa.kode_brg) st ON (st.kode_brg=b.kode_brg)
                 WHERE a.kode_brg='{$kode_brg}'";
         $rs = $base->dbQuery($sql);
         
