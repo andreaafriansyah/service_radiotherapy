@@ -4729,6 +4729,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VITEM'     => '',
           'VQTY'      => '',
           'VDISKON'      => '',
+	   'VPPN'      => $this->format_money($base, $ppnnya),
           'VSATUAN'   => '',
           'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya),
           'VPBF'      => '',
