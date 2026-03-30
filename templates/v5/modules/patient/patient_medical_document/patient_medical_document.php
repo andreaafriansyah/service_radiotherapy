@@ -4464,10 +4464,14 @@ function sub_historyAskepForm (&$base) /*{{{*/
 
         $target_full = $basedir.$target_file;
 
-        // replace jika sudah ada
-        if (file_exists($target_full)) {
-            unlink($target_full);
-        }
+	//Block jika sudah ada filenya
+	if (file_exists($target_full)) {
+		echo json_encode([
+			'success' => false,
+			'message' => 'Dokumen tersebut sudah ada di portal.'
+		]);
+		die();
+	}
 
         if (!copy($source_file,$target_full)) {
             die(json_encode([
