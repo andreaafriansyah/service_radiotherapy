@@ -568,11 +568,25 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT a.*,  (case when (a.kode_reuse = '' or a.kode_reuse = '-') AND a.status = '1' then j.kode_reuse else a.kode_reuse END) as kode_reuse, 
-                    b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, get_name(a.create_id) as user_req,TO_CHAR(a.create_time, 'DD Mon YYYY') as tanggal_req,
-                    (CASE WHEN e.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli, b.nama_brg,
-                    (CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END) as nama_pasien, e.pid, d.no_resep, TO_CHAR(d.tanggal, 'DD Mon YYYY') as tanggal, e.no_reg
-                    , a.status, i.otoritas_d as gudang
+            $sql = "SELECT a.kode_brg, a.keterangan,
+                        CASE 
+                            WHEN (a.kode_reuse = '' OR a.kode_reuse = '-') AND a.status = '1' 
+                            THEN j.kode_reuse 
+                            ELSE a.kode_reuse 
+                        END AS kode_reuse,
+                        b.limit_reuse, COALESCE(x.jumlah_reuse,0) AS jumlah_reuse, get_name(a.create_id) AS user_req,
+                        TO_CHAR(a.create_time,'DD Mon YYYY') AS tanggal_req, b.nama_brg,
+                        CASE 
+                            WHEN e.is_inpatient IS TRUE 
+                            THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr
+                            ELSE g.name_short 
+                        END AS poli,
+                        CASE 
+                            WHEN e.pid = 0 THEN e.nama_bebas 
+                            ELSE f.name_real 
+                        END AS nama_pasien,
+                        e.pid, d.no_resep, TO_CHAR(d.tanggal,'DD Mon YYYY') AS tanggal, e.no_reg, a.status,
+                        COALESCE(xx.otoritas_d,i.otoritas_d) AS gudang
                     FROM request_reuse a
                     JOIN mst_barang b ON a.kode_brg = b.kode_brg
                     LEFT JOIN transaksi_d c ON a.kode_trans_d = c.kode_trans_d
@@ -581,15 +595,25 @@
                     LEFT JOIN person f ON e.pid = f.pid
                     LEFT JOIN department g ON e.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON e.current_bed_nr = h.hbid
-                    left join mst_otoritas_d i on d.kode_gk = i.kode_otoritas_d
-                    left join reuse_brg j on c.kode_trans_d = j.kode_trans_d
+                    LEFT JOIN mst_otoritas_d i ON d.kode_gk = i.kode_otoritas_d
+                    LEFT JOIN reuse_brg j ON c.kode_trans_d = j.kode_trans_d
                     LEFT JOIN (
-                        SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
+                        SELECT kode_reuse, COUNT(*) AS jumlah_reuse
                         FROM transaksi_d
-                        GROUP BY kode_reuse 
+                        GROUP BY kode_reuse
                     ) x ON x.kode_reuse = a.kode_reuse
-                    WHERE DATE(a.create_time) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
+                    LEFT JOIN (
+                        SELECT rb.kode_reuse, mo.otoritas_d
+                        FROM reuse_brg rb
+                        JOIN transaksi_d td ON rb.kode_trans_d = td.kode_trans_d
+                        JOIN transaksi t ON td.kode_trans = t.kode_trans
+                        JOIN mst_otoritas_d mo ON t.kode_gk = mo.kode_otoritas_d
+                        GROUP BY rb.kode_reuse, mo.otoritas_d
+                    ) xx ON xx.kode_reuse = a.kode_reuse
+                    WHERE DATE(a.create_time) 
+                        BETWEEN DATE('".$startdate."') AND DATE('".$enddate."')
                     $addsql
+
                     ORDER BY a.create_time ASC";
 
             $rs = $base->dbquery($sql);
