@@ -15,11 +15,13 @@
     <th  > {No.RM}</th>
     <th  >{NAMA PEGAWAI} </th>
     <th >{DEPOSIT}</th>
+        <th>Tanggal</th>
     <th  >{PENGEMBALIAN}</th>
      <th  >{PEMAKAIAN}</th>
-     <th  >{SALDO}</th>
+        <th>{SALDO}</th>
   </tr>
   <!-- BEGIN DYNAMIC BLOCK: row -->
+  	{VTR_SALDO_AKHIR}
  	<tr>
   			<td align="center">{VNO}</td>
         <!--<td NOWRAP>{VCOA} {VDESC} &nbsp;&nbsp;</td>
@@ -27,15 +29,17 @@
          <td align="center">{VNO_RM}</td>
         <td align="left">{PEGAWAI}</td>
         <td>{VDEP}</td>
+       <td>{VTGL}</td>
         <td align="right">{VPENG}</td>
         <td align="right">{VPEM}</td>
-        <td align="right">{VSALDO}</td>
+	<td></td>
   </tr>
   <!-- END DYNAMIC BLOCK: row -->
   <tfoot>
   <tr>
     <td colspan="3" align="right">{TOTAL}</td>
     <td align="right">{VTOTAL_DEP}</td>
+          <td></td>
     <td align="right">{VTOTAL_PENG}</td>
     <td align="right">{VTOTAL_PEM}</td>
     <td align="right">{VTOTAL_SALDO}</td>

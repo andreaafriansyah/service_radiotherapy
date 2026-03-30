@@ -2050,26 +2050,33 @@ class kasir_laporan extends kasir
 	
 	function sub_report_dp_subdetail_result($base)
 	{
+		if($this->S['userdata']->pid == 1) $base->db->debug = 1;
 		$tpl = $base->_get_tpl("report_dp_subdetail.html");
 		$pid = $this->get_var('pid', null, 'int');
 		$deposit_type = $this->get_var('deposit_type', null, 'int');
 		$addSqlDT = "";
 		if($deposit_type && $deposit_type != -1){
 			$addSqlDT = "AND a.deposit_type = $deposit_type";
+
+			$pay_type = $deposit_type == 2 ? '12' : '5';
+			$addSqlPT = "AND a.pay_type = $pay_type";
+
+			$deposit_type2 = $deposit_type == 2 ? 'paket' : 'regular';
+			$addSqlDT2 = "AND deposit_type = '$deposit_type2'";
 		}
 		$tpl->defineDynamicBlock('row');
 		$name_real = $base->dbGetOne("SELECT name_real FROM person WHERE pid={$pid}");
 		$sql = "(SELECT a.bpdid as bpdid,TO_CHAR(a.create_time,'DD-MM-YYYY  HH:MM:SS') as create_time,(a.amount)::BIGINT as jml_um,null as depo_amount,'' as amount_back, (CASE WHEN a.deposit_type = 2 THEN 'Paket' ELSE 'Regular' END) as deposit_type_txt
 				FROM bill_patient_deposit a WHERE a.pid={$pid} $addSqlDT ORDER BY a.create_time)
 				UNION ALL
-				(SELECT a.bpid as bpdid,TO_CHAR(a.pay_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,(a.depo_amount)::BIGINT as depo_amount,'' as amount_back, '' as deposit_type_txt
-				FROM bill_patient_payment a,bill_patient b,regpatient c WHERE a.bpid=b.bpid AND b.regpid=c.regpid AND c.pid={$pid} AND a.depo_amount <> 0
+				(SELECT a.bpid as bpdid,TO_CHAR(a.pay_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,(a.depo_amount)::BIGINT as depo_amount,'' as amount_back, (CASE WHEN a.pay_type = 5 THEN 'Regular' WHEN a.pay_type = 12 THEN 'Paket' ELSE '' END) as deposit_type_txt
+				FROM bill_patient_payment a,bill_patient b,regpatient c WHERE a.bpid=b.bpid AND b.regpid=c.regpid AND c.pid={$pid} AND a.depo_amount <> 0 $addSqlPT
 				ORDER BY a.pay_date)
 				UNION ALL
 				(
-					SELECT bppid as bpdid,TO_CHAR(payback_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,null as depo_amount,(amount)::TEXT as amount_back, '' as deposit_type_txt
+					SELECT bppid as bpdid,TO_CHAR(payback_date,'DD-MM-YYYY  HH:MM:SS') as create_time,null as jml_um,null as depo_amount,(amount)::TEXT as amount_back, (CASE WHEN deposit_type = 'paket' THEN 'Paket' WHEN deposit_type = 'regular' THEN 'Regular' ELSE '' END) as deposit_type_txt
 					FROM bill_patient_payback
-					WHERE pid={$pid} ORDER BY payback_date
+					WHERE pid={$pid} $addSqlDT2 ORDER BY payback_date
 				)";
 		$rs=$base->dbQuery($sql);
 		while(!$rs->EOF)

@@ -38,6 +38,12 @@
             return false;
         }
 
+	if(!checkBlankAndNumber(document.billform.description)){
+	    document.getElementById('add').value = '{Simpan}';
+            document.getElementById('add').disabled = false;
+            return false;
+	}
+
         if (document.billform.tipe[1].checked)
         {
             var div_cc = parseInt($('[id^=cc_status1]').length);

@@ -15734,10 +15734,11 @@ ORDER BY nama_dokter";
 				COALESCE(xb.pid, xa.pid) as mypid, COALESCE(xb.name_real, xa.name_real) as myname_real,
 				SUM(CASE WHEN aa.gttid = 18 THEN aa.credit - aa.debet ELSE 0 END) as amount_deposit,
 				SUM(CASE WHEN aa.gttid = 15 THEN aa.debet - aa.credit ELSE 0 END) as amount_pemakaian,
-				SUM(CASE WHEN aa.gttid = 8 THEN aa.debet - aa.credit ELSE 0 END) as amount_payback
+				SUM(CASE WHEN aa.gttid = 8 THEN aa.debet - aa.credit ELSE 0 END) as amount_payback,
+				aa.trans_date
 			FROM (
 				SELECT
-					b.reff_id as pid, a.gttid, b.debet, b.credit
+					b.reff_id as pid, a.gttid, b.debet, b.credit, a.trans_date
 				FROM
 					gl_trans a
 				JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -15750,7 +15751,7 @@ ORDER BY nama_dokter";
 				UNION ALL
 
 				SELECT
-					c.pid as pid, a.gttid, b.debet, b.credit
+					c.pid as pid, a.gttid, b.debet, b.credit, a.trans_date
 				FROM
 					gl_trans a
 				JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -15763,7 +15764,8 @@ ORDER BY nama_dokter";
 			) as aa
 		LEFT JOIN person xa ON xa.pid = aa.pid
 		LEFT JOIN person xb ON xa.merge_pid = xb.pid
-    GROUP BY mypid, myname_real
+		--WHERE xa.pid = 121
+    GROUP BY mypid, myname_real, trans_date
     ORDER BY mypid ASC
 		)
 		UNION ALL
@@ -15773,7 +15775,8 @@ ORDER BY nama_dokter";
 				'Other Transaction' as myname_real,
 				SUM(b.credit-b.debet) as amount_deposit,
 				0 as amount_pemakaian,
-				0 as amount_payback
+				0 as amount_payback,
+				a.trans_date
 			FROM
 				gl_trans a
 			JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -15782,6 +15785,7 @@ ORDER BY nama_dokter";
 			AND a.gttid NOT IN (8,15,18)
 			AND b.coaid = $coaid
 			AND date(a.trans_date) <= DATE('$tgl1')
+			GROUP BY a.trans_date
 		)";
     $rs = $base->dbquery($sql);
 
@@ -15789,12 +15793,25 @@ ORDER BY nama_dokter";
       $tpl->assign('row',$base->getLang('Data Tidak Ada'));
 
     $vno    = 1;
+    $curr_pid = null;
+    $saldo_per_pid = 0;
     while(!$rs->EOF)
     {   
+      $tr_saldo_akhir = '';
       $amount_deposit   = $rs->fields['amount_deposit'];
       $amount_payback   = $rs->fields['amount_payback'];
       $amount_pemakaian = $rs->fields['amount_pemakaian'];
       $saldo        = $amount_deposit - $amount_payback - $amount_pemakaian;
+
+      if($curr_pid == null) $curr_pid = $rs->fields['mypid'];
+
+      if($curr_pid != $rs->fields['mypid']){
+	$tr_saldo_akhir = '<tr><td colspan="7" align="right"><b>SALDO AKHIR</b></td><td align="right">'.($formatMoney ? $this->format_money($base, $saldo_per_pid) : $saldo_per_pid).'</td></tr>';
+	$curr_pid = $curr_pid = $rs->fields['mypid'];
+	$saldo_per_pid = 0;
+      }
+
+      $saldo_per_pid = $saldo_per_pid+$saldo;
 
       $tot_amount_deposit   += $amount_deposit;
       $tot_amount_payback   += $amount_payback;
@@ -15805,10 +15822,12 @@ ORDER BY nama_dokter";
         'VNO'     => $vno++,
         'PEGAWAI'   => $rs->fields['myname_real'],
         'VDEP'      => ($formatMoney) ? $this->format_money($base,$amount_deposit) : $amount_deposit,
+	'VTGL' => date('Y-m-d',strtotime($rs->fields['trans_date'])),
         'VPENG'     => ($formatMoney) ? $this->format_money($base,$amount_payback) : $amount_payback,
         'VPEM'      => ($formatMoney) ? $this->format_money($base,$amount_pemakaian) : $amount_pemakaian,
         'VSALDO'    => ($formatMoney) ? $this->format_money($base,$saldo) : $saldo,
         'VNO_RM'    => $this->get_medical_record_id($rs->fields['mypid']),
+	'VTR_SALDO_AKHIR' => $tr_saldo_akhir,
       ));
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
