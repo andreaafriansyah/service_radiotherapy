@@ -1,6 +1,6 @@
 <!-- start daftar_cssd.html -->
 <script language="javascript">
-	function doApprove (kode_reuse, kode_brg, kode_trans_d, rreid){
+	function doApprove(kode_reuse, kode_brg, kode_trans_d, rreid) {
 		$.ajax({
 			url: '?mod=cssd_noheader&cmd=approve_reuse',
 			data: { kode_reuse, kode_brg, kode_trans_d, rreid },
@@ -17,8 +17,8 @@
 			},
 		});
 	}
-	
-	function doDestroy(kode_reuse, kode_brg, kode_trans_d, rreid){
+
+	function doDestroy(kode_reuse, kode_brg, kode_trans_d, rreid) {
 		$.ajax({
 			url: '?mod=cssd_noheader&cmd=destroy_reuse',
 			data: { kode_reuse, kode_brg, kode_trans_d, rreid },
@@ -72,7 +72,7 @@
 
 			<fieldset class="fot" id="showperiode" {DISPPERIOD}>
 				<div>
-					<label class="float-fix">{PERIODE}</label>
+					<label class="float-fix">{{PERIODE}}</label>
 					<input class="float" style="width: 30%;" type='text' class='textbox' name="startdate"
 						value="{VSTART}" size='11' maxlength='10'>
 					<span class="float fas fa-calendar append" style="margin-right: 10px;"
@@ -124,6 +124,7 @@
 				<th style="text-align: center;">{{Tanggal Input Resep}}</th>
 				<th style="text-align: center;">{NM_PASIEN}</th>
 				<th style="text-align: center;">{{Jenis Pasien}}&nbsp;</th>
+				<th style="text-align: center;">{{Gudang}}</th>
 				<th style="text-align: center;">{{Barang}}</th>
 				<th style="text-align: center;">{{Kode Reuse}}</th>
 				<th style="text-align: center;">{{No Resep}}</th>
@@ -153,9 +154,12 @@
 					<strong style="font-weight: bold;">{VPOLI}</strong>
 					<span>REG#: {VNOREG}</span>
 				</td>
-                <td align="left">
-                    <strong style="font-weight: bold;">{VKODE_BRG} - {VNAMA_BRG}</strong>
-                </td>
+				<td align="center">
+					{VGUDANG}
+				</td>
+				<td align="left">
+					<strong style="font-weight: bold;">{VKODE_BRG} - {VNAMA_BRG}</strong>
+				</td>
 				<td align="center">
 					{VKODE_REUSE}
 				</td>
@@ -178,11 +182,17 @@
 					{VKET}
 				</td>
 				<td align="center">
-					<a href="" onclick="doApprove('{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;" style="{DISP1}">
+					<a href="" onclick="doApprove('{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;"
+						style="{DISP1}">
 						<img src="images/icon/confirmed.gif" title="Approve CSSD" width="16" height="16" border="0">
 					</a>
-					<a href="" onclick="doDestroy('{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;" style="{DISP2}">
+					<a href="" onclick="doDestroy('{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;"
+						style="{DISP2}">
 						<img src="images/icon/rejected.gif" title="Hanguskan" width="16" height="16" border="0">
+					</a>
+					<a title="Cetak Label" style="{DISP3}" href=""
+						onclick="NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_reuse&kode_reuse={VKODE_REUSE}&{SID}','yes');return false;">
+						<img src="images/icon/print.gif" title="Hanguskan" width="16" height="16" border="0">
 					</a>
 				</td>
 			</tr>
