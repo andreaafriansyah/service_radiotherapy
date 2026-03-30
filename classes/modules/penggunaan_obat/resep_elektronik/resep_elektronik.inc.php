@@ -3368,12 +3368,9 @@ class resep_elektronik extends penggunaan_obat
 
       		if (in_array($ifirm, $arr_bpjs)) {
         		$jenisPasien = " AND p_bpjs IS TRUE";
-
-        		if (in_array($ifirm, $arr_bpjstk)) {
-          			$jenisPasien .= " OR (p_umum IS TRUE AND UPPER(b.lokasi) = 'FORNAS')";
-        		}
-
-      		} elseif (in_array($ifirm, $arr_penjamin)) {
+      		}elseif (in_array($ifirm, $arr_bpjstk)) {
+            $jenisPasien .= " OR (p_umum IS TRUE AND UPPER(b.lokasi) = 'FORNAS')";
+          } elseif (in_array($ifirm, $arr_penjamin)) {
         		$jenisPasien = "";
       		}
     	}
