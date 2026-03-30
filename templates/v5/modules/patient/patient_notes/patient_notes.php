@@ -1834,7 +1834,7 @@
           die(json_encode(array('success'=>false, 'msg'=>'deleted_temp_data', 'source'=>'ALL')));
         }
 
-	$locid  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
+	      $locid  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
        	$order_lab    = $base->dbGetOne("SELECT count(*) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user");
 
       	$locid_pa  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
@@ -1928,7 +1928,7 @@
          die(json_encode(array('success'=>false, 'msg'=>'gagal insert ICD')));
         }
 
-  # insert Konsul
+        # insert Konsul
         $ok = $this->_insertKonsul($base, $regpid, $ifirm_id);
         if ( !$ok ){
           $base->db->rollBackTrans();

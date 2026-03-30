@@ -1095,8 +1095,10 @@
 			$cek_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 			if($cek_ifirm == $ifirm_bpjs){
 				$disp_bpjs = 'none;';
+        $is_bpjs = '1';
 			}else{
 				$disp_bpjs = '';
+        $is_bpjs = '0';
 			}
       
       $rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
@@ -1179,7 +1181,7 @@
         'VORVKID'                         => $orvkid,
         'VTGL_VK'                         => $tgl_vk,
         'VJAM_VK'                         => $jam_vk,
-        
+        'IS_BPJS'                         => $is_bpjs,
         'scriptload'                      => $script_load,
         'is_gabung'                       => $is_gabung,
 				'VNOKA_PASIEN'                    => $nopeg,
@@ -1214,8 +1216,17 @@
 
     function sub_getJadwalDokterByTgl($base)
     {
+      // if($this->S['userdata']->pid == 1)$base->db->debug = true;
       $tgl  = $this->get_var('tgl', date('d-m-Y'));
+      $today = date('d-m-Y');
       $ajax = $this->get_var('ajax', false);
+
+      $addSql = "";
+      if($tgl == $today){
+        $addSql = "AND (
+                    make_time(a.end_hour, a.end_minute, 0) - CURRENT_TIME::time
+                  ) > interval '15 minutes'";
+      }
 
       $weekday  = date('w', strtotime($tgl));
       $n_hour   = date('H');
@@ -1227,13 +1238,14 @@
                     INNER JOIN emp y ON y.pid = a.pid AND y.is_discharged IS NOT TRUE
                     INNER JOIN department b ON b.did = a.did
                     LEFT JOIN (SELECT x.dsid_change, x.pid_change, x.pid, x.mulai, x.akhir
-                               FROM doctor_unschedule x
-                               WHERE DATE(NOW()) BETWEEN DATE(x.mulai) AND DATE(x.akhir)
-                              ) c ON c.pid = a.pid AND DATE_PART('hour',c.mulai)::int <= a.start_hour::int AND DATE_PART('hour',c.akhir)::int >= a.start_hour::int
+                      FROM doctor_unschedule x
+                      WHERE DATE(NOW()) BETWEEN DATE(x.mulai) AND DATE(x.akhir)
+                    ) c ON c.pid = a.pid AND DATE_PART('hour',c.mulai)::int <= a.start_hour::int 
+                    AND DATE_PART('hour',c.akhir)::int >= a.start_hour::int
                    WHERE a.weekday = $weekday
                      AND ( ((a.end_hour + 24) = $n_hour AND a.end_minute >= $n_minute) OR (a.end_hour + 24) > $n_hour )
+                     $addSql
                      and c.pid_change is null
-                    --AND ( (a.end_hour = $n_hour AND a.end_minute >= $n_minute) OR (a.end_hour > $n_hour ) )
                    ORDER BY b.name_formal, get_name(COALESCE(a.pid, c.pid_change)) || ' (' || LPAD(a.start_hour::text, 2, '0') || '.00 - ' || LPAD(a.end_hour::text, 2, '0') || '.00) '";
       $r_dok_av = $base->dbQuery($s_dok_av);
 
@@ -2313,12 +2325,7 @@
         $lock_sql = "SELECT * FROM regpatient_sequence WHERE doc_id = $doctor_id AND dsid = $dsid AND is_perjanjian IN ('f','t') AND DATE(reg_date_orig) = DATE(NOW()) FOR UPDATE";
         $base->dbQuery($lock_sql);
 
-        /* s: que reg */   
-        //$que = $this->_quereg($base, $dsid, date('d'), date('m'), date('Y'), 'f', 0);
-        //$urutan = $que['quereg'];
-        /* e : que reg */
-
-	                                                    //B: Cek antrian perjanjian dan registrasi dari perjanjian
+        //B: Cek antrian perjanjian dan registrasi dari perjanjian
         $no_urut_sequence = $base->dbGetOne("SELECT MAX(urutan) FROM regpatient_sequence
                         WHERE dsid = $dsid AND date(reg_date) =date(now())
                         AND urutan NOT IN
@@ -2460,6 +2467,12 @@
         $urutan = $que['quereg'];
         /* e : que reg */
 
+        if($is_rujuk == true){
+          $notes = 'Rujuk Internal - ' . $d_perujuk;
+        }else{
+          $notes = 'Konsul Internal - ' . $d_perujuk;
+        }
+
         $record['peid']             = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
         $record['pid']              = $pid;
         $record['nama']             = $p_info->fields['name_real'];
@@ -2474,7 +2487,7 @@
         $record['create_id']        = $this->S['userdata']->pid;
         $record['dsid']             = $dsid;
         $record['sex']              = $p_info->fields['sex'];
-        $record['notes']            = 'Pasien Kontrol Dari Tanggal : ' . $tgl_konsul . ', ' . $d_perujuk;
+        $record['notes']            = $notes;
         $record['urutan']           = $urutan;
         $record['tipe_janji']       = 0;
         $record['tgl_janji']        = $tgl_konsul;
@@ -2500,7 +2513,7 @@
 
     function sub_apiSaveKonsulNew($base)
     {
-      # $base->db->debug = true;
+      $base->db->debug = true;
 
       $regpid     = @intval($this->get_var('regpid'));
 
@@ -2511,6 +2524,7 @@
       $dsid       = $this->get_var('konsul_dsid');
       $d_perujuk  = $this->get_var('diagnosa_perujuk');
       $catatan    = $this->get_var('catatan','');
+      $konsul_now = $this->get_var('konsul_now','');
       $pid        = @intval($base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid"));
 
       # cek doble registrasi yang sudah ke rawat inap
@@ -2532,7 +2546,7 @@
       {
         $record = array();
 
-        if ( $tipe == 'now' )
+        if ( $konsul_now === true )
         {
 
           $doctor_id  = $base->dbGetOne("SELECT pid FROM doctor_schedule WHERE dsid = $v");
@@ -2668,12 +2682,12 @@
 
       if ( !$regpid ) die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
 
-      $tipe_konsul= $this->get_var('tipe_regis');
+      $tipe_konsul = $this->get_var('tipe_regis');
       $tgl_konsul = $this->get_var('tgl_konsul', date('d-m-Y'));
       $dsid       = $this->get_var('konsul_dsid');
       $d_perujuk  = $this->get_var('diagnosa_perujuk');
       $catatan    = $this->get_var('catatan','');
-      $is_rujuk    = $this->get_var('is_rujuk','false');
+      $konsul_now = $this->get_var('konsul_now','');
       $pid        = @intval($base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid"));
       $user       = $_SESSION['userdata']->pid;
       $inp        = $this->get_var('inp');
@@ -2710,12 +2724,17 @@
         # myTask : multi konsul dokter
         foreach ($dsid as $k => $v)
         {
+          $data_doc = $base->dbQuery("SELECT get_name(pid) as nama_dokter, b.name_formal
+                                      FROM doctor_schedule a
+                                      JOIN department b ON a.did = b.did
+                                      WHERE dsid = $v");
+
           $rec = array();
 
           $rec['tipe']        = 'KONSUL';
           $rec['regpid']      = $regpid;
           $rec['data_id']     = $v; # myTask : multi konsul dokter, dan query dibawah ganti dari $dsid jadi $v
-          $rec['data_text']   = "Tipe. Konsul : ".$type_konsul."\n" .$base->dbGetOne("SELECT get_name(pid) FROM person WHERE pid = $v") . " \n Tgl. Konsul : " . $tgl_konsul . " \n Catatan : " . $catatan;
+          $rec['data_text']   = "Tipe. Konsul : ".$type_konsul."\n" . $data_doc->fields['name_formal'] . "\n" . $data_doc->fields['nama_dokter'] . " \n Tgl. Konsul : " . $tgl_konsul . " \n Catatan : " . $catatan;
           $rec['other_notes'] = $d_perujuk;
           $rec['notes']       = $catatan;
           $rec['tipe_konsul'] = $tipe_konsul;
@@ -2741,12 +2760,23 @@
       {
         foreach ($dsid as $k => $v)
         {
+          $data_doc = $base->dbQuery("SELECT get_name(pid) as nama_dokter, b.name_formal
+                                      FROM doctor_schedule a
+                                      JOIN department b ON a.did = b.did
+                                      WHERE dsid = $v");
+
           $rec = array();
+
+          if($tipe_konsul == 'rujuk_internal'){
+            $is_rujuk = 'true';
+          }else{
+            $is_rujuk = 'false';
+          }
 
           $rec['tipe']        = 'KONSUL';
           $rec['regpid']      = $regpid;
           $rec['data_id']     = $v;
-          $rec['data_text']   = $base->dbGetOne("SELECT get_name(pid) FROM doctor_schedule WHERE dsid = $v") . " \n Tgl. Konsul : " . $tgl_konsul . " \n Catatan : " . $catatan;
+          $rec['data_text']   = $data_doc->fields['name_formal'] . "\n". $data_doc->fields['nama_dokter'] . " \n Tgl. Konsul : " . $tgl_konsul . " \n Catatan : " . $catatan;
           $rec['other_notes'] = $d_perujuk;
           $rec['notes']       = $catatan;
           $rec['tipe_konsul'] = $tipe_konsul;

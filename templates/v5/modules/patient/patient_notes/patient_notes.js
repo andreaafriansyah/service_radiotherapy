@@ -1860,7 +1860,7 @@ $('#tabResume .resume-content').load(
         inp: 't'
       };
     } else {
-      var tipe = $('#tipe_regis:checked').val();
+      var tipe = $('#jenis_pelayanan:checked').val();
       var tgl  = $('#tgl_konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
@@ -6279,8 +6279,8 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                         txt_order += z;
 
                           console.log('txt_order', txt_order);
-                      console.log('txt_konsul',   x );  
-                      console.log('w', z);  
+                          console.log('txt_konsul',   x );  
+                          console.log('w', z);  
 
                       if( w == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
