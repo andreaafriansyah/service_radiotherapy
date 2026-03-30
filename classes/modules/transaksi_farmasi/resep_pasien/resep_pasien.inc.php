@@ -9456,12 +9456,9 @@ class resep_pasien extends transaksi_farmasi
 
         if (in_array($firm_id, $arr_bpjs)) {
           $jenisPasien = " AND c.p_bpjs IS TRUE";
-
-          if (in_array($firm_id, $arr_bpjstk)) {
+        }elseif (in_array($firm_id, $arr_bpjstk)) {
             $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
-          }
-
-        } elseif (in_array($firm_id, $arr_penjamin)) {
+        }elseif (in_array($firm_id, $arr_penjamin)) {
           $jenisPasien = "";
         }
       }
@@ -17381,11 +17378,8 @@ ORDER BY
 
       if (in_array($ifirm, $arr_bpjs)) {
         $jenisPasien = " AND c.p_bpjs IS TRUE";
-
-        if (in_array($ifirm, $arr_bpjstk)) {
-          $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
-        }
-
+      }elseif (in_array($ifirm, $arr_bpjstk)) {
+        $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
       } elseif (in_array($ifirm, $arr_penjamin)) {
         $jenisPasien = "";
       }
