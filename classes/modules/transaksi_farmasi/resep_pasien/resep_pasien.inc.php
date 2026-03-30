@@ -9293,7 +9293,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseMedicine($base)
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_medicine_list.html');
     $tpl->defineDynamicBlock('row');
@@ -9457,7 +9457,7 @@ class resep_pasien extends transaksi_farmasi
         if (in_array($firm_id, $arr_bpjs)) {
           $jenisPasien = " AND c.p_bpjs IS TRUE";
         }elseif (in_array($firm_id, $arr_bpjstk)) {
-            $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
+            $jenisPasien = " AND (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
         }elseif (in_array($firm_id, $arr_penjamin)) {
           $jenisPasien = "";
         }
@@ -17379,7 +17379,7 @@ ORDER BY
       if (in_array($ifirm, $arr_bpjs)) {
         $jenisPasien = " AND c.p_bpjs IS TRUE";
       }elseif (in_array($ifirm, $arr_bpjstk)) {
-        $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
+        $jenisPasien = " AND (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
       } elseif (in_array($ifirm, $arr_penjamin)) {
         $jenisPasien = "";
       }
