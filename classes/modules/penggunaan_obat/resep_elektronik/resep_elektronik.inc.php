@@ -3351,30 +3351,34 @@ class resep_elektronik extends penggunaan_obat
 
         $ifirm = $this->get_firm_id_by_reg($base, $regpid);
 
-        $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-				$ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
-        $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+        $firm_bpjs           = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+      	$ifirm_bpjstk        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+      	$ifirm_obat_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+      	$ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
-        $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+      	$arr_bpjs     = explode(',', $ifirm_obat_bpjs);
+      	$arr_bpjstk   = explode(',', $ifirm_bpjstk);
+      	$arr_penjamin = explode(',', $ifirm_obat_penjamin);
+ 
+        $addCond = '';
+    	$jenisPasien = " AND p_umum IS TRUE";
 
-        if ( $ifirm )
-        {
-					// if ( $ifirm == $firm_bpjs ){
-					if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
-						//$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
-						//if($cek_cob){
-          	//	$addCond = "";
-						//}else{
-							$addCond = " AND p_bpjs IS TRUE";
-						//}
-					}else{
-						$addCond = " AND p_umum IS TRUE";
-					}
-          //if ( $ifirm == $firm_inhealth )
-          //$addCond = " AND jenis_penjamin = 'inhealth' ";
-        }else{
-					$addCond = " AND p_umum IS TRUE";
-				}
+    	if ($ifirm) {
+      		$addCond .= " AND (jenis_penjamin IS NULL OR jenis_penjamin = 'umum' OR jenis_penjamin = '')";
+
+      		if (in_array($ifirm, $arr_bpjs)) {
+        		$jenisPasien = " AND p_bpjs IS TRUE";
+
+        		if (in_array($ifirm, $arr_bpjstk)) {
+          			$jenisPasien .= " OR (p_umum IS TRUE AND UPPER(b.lokasi) = 'FORNAS')";
+        		}
+
+      		} elseif (in_array($ifirm, $arr_penjamin)) {
+        		$jenisPasien = "";
+      		}
+    	}
+
+    	$addCond .= " AND (kel_brg <> 'OBAT' OR (kel_brg = 'OBAT' $jenisPasien))";
 
         if($zat_aktif=='t'){
           $addZat = "AND komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$q%')";
@@ -3390,7 +3394,8 @@ class resep_elektronik extends penggunaan_obat
         }
 
         $sql = "SELECT kode_brg,CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END as nama_brg 
-                FROM mst_barang 
+		FROM mst_barang a
+		LEFT JOIN mst_lokasi b ON a.kode_lokasi = b.kode_lokasi
                       $addWhere
                       AND is_aktif='t' $addZat $addCond
                 ORDER BY CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END";
