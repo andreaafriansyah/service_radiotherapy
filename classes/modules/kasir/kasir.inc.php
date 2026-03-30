@@ -213,14 +213,14 @@ class kasir extends modules
      */
     function sub_menu_kasir($base)
     {
-	$this->_check_use_db_mirror($base);
+	/*$this->_check_use_db_mirror($base);
         if($this->use_db_mirror == 't') {
              $db = $base->db; // simpan state $base->db ke variabel sementara
              $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
              $base->dbQuery("set statement_timeout=0"); // no timeout
              $base->dbQuery("set work_mem to '1GB'"); // set work memory
-        }
+	}*/
     
 	$tpl = $base->_get_tpl("top_menu.html");
         $tpl->defineDynamicBlock('lst');
@@ -22620,6 +22620,21 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     {
         #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+
+	    set_time_limit(0);
+	    $sql = "set statement_timeout=0";
+	    $base->dbquery($sql);
+
+	    //B: use_db_mirror
+	    $this->_check_use_db_mirror($base);
+	    if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	    $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	    $base->dbQuery("set statement_timeout=0"); // no timeout
+	    $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	    }
+	    //E: use_db_mirror
+
         $tpl = $base->_get_tpl('laporan_belum_tutup_kunjugan.html');
 
         $is_excel = $this->get_var('is_excel');
@@ -22781,7 +22796,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'SID'           => MYSID,
         )); 
 
+	if($this->use_db_mirror == 't') {
+                $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+                $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                $base->db = $db; // kembalikan variabel $base->db ke state awal
+        }
+
         $this->tpl = $tpl;
+
+
     } /*}}}*/
 
     function sub_discharged_patient_kasir ($base) /*{{{*/
@@ -22979,7 +23002,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
                 ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
-                  FROM (
+                ,xx.sales_type, xx.sales_type_tambahan
+				  FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2285, 3331) THEN COALESCE(bb.amount,0) END)as credit_bri
@@ -23024,6 +23048,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
                     ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
 										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
+										, st.sales_name as sales_type, stt.sales_name as sales_type_tambahan
                     FROM bill_patient_row a
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
@@ -23034,20 +23059,22 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						        LEFT JOIN department h ON (b.current_dept_nr = h.did)
 										LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
 										LEFT JOIN firm_group j ON (f.fgid = j.fgid)
+										LEFT JOIN sales_type st ON d.stid = st.stid
+										LEFT JOIN sales_type stt ON f.stid = stt.stid
                     WHERE 1=1--b.is_inpatient IS TRUE
                     AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
-                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), st.sales_name, stt.sales_name
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
                   GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                   ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
                   ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
-                  x.subtotal,x.disc,x.rounding,x.total
+                  x.subtotal,x.disc,x.rounding,x.total,x.sales_type, x.sales_type_tambahan
                   )xx
-                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar";
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar, xx.sales_type, xx.sales_type_tambahan";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 
@@ -23158,7 +23185,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 'debet_bri'            	=> $this->format_money($base, $rs->fields['debet_bri']),
                 'debet_cimb'            => $this->format_money($base, $rs->fields['debet_cimb']),
                 'debet_mandiri'         => $this->format_money($base, $rs->fields['debet_mandiri']),
-								'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
+				'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
+				'VSALES_TYPE'                 => $rs->fields['sales_type'],
+                'VSALES_TYPE_TAMBAHAN'        => $rs->fields['sales_type_tambahan'],
             ));
 
             $tot_adm += $rs->fields['adm'];

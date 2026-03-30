@@ -96,6 +96,16 @@ function uniqueSignerById(signers) {
         let esignStatus = dataEsign[0];
         let show = [];
 
+        let row = thisDiv.closest('tr');
+        let checkboxPPGOS = row.find('.ppgos-po');
+
+        if (esignStatus == 2) {
+            checkboxPPGOS.show();
+        } else {
+            checkboxPPGOS.hide();
+            checkboxPPGOS.prop('checked', false); 
+        }
+
         if (esignStatus < 0) {
           show = ['btnEsignRequest'];
         } else if (esignStatus < 2) {
@@ -441,6 +451,7 @@ function uniqueSignerById(signers) {
 					</li>
 					</ul>
 				</label>
+				{VPRINT_ESIGN}
 			</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row -->

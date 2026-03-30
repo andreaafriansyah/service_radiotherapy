@@ -3546,10 +3546,10 @@ UNION SELECT 'Direktur RS', '4'";
 
                         $base->dbQuery("set statement_timeout=0"); // no timeout
                         $base->dbQuery("set work_mem to '1GB'"); // set work memory
-                }	
+		}	
 		//E: use_db_mirror
   
-	//if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+//	if($_SESSION['userdata']->pid==1) $base->db->debug = true;
    
     $tgl1     = $this->get_var('tgl1');
     $h        = $this->get_var('h');
@@ -4137,7 +4137,115 @@ UNION SELECT 'Direktur RS', '4'";
             ,(CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END)
           ORDER BY f.no_reg,f.pid";
   } elseif ($jenis_laporan == 'obat_new') {
-    $base->dbQuery("DROP TABLE IF EXISTS tmp_gl_racikan;");	  
+
+	  if($this->use_db_mirror == 't') {
+		  $sql = " WITH tmp_gl_racikan AS (
+			  SELECT
+			  g.gttid_type,
+			  g.subid,
+			  g.kode_brg,
+			  g.kode_satuan,
+			  SUM(g.vol) AS vol
+			  FROM gl_transdetail g
+			  WHERE g.gttid = 10
+			  AND g.kode_brg IS NOT NULL
+			  AND g.kode_gk IS NOT NULL
+			  AND g.vol IS NOT NULL
+			  AND g.reff_date IS NOT NULL
+			  AND g.kode_satuan IS NOT NULL
+			  $sqlgl
+			  GROUP BY g.gttid_type, g.subid, g.kode_brg, g.kode_satuan
+),
+tmp_gl_retur AS (
+	SELECT
+	kode_brg,
+	kode_satuan,
+	SUM(vol) AS banyak,
+	other_id,
+	reff_code,
+	gltid
+	FROM gl_transdetail
+	WHERE gttid = 55
+	AND gttid_type = 1
+	$sqlgl
+	GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
+),
+tmp_extra_penjamin AS (
+	SELECT
+	b.regpid,
+	string_agg(DISTINCT f.ifirm_name, ',') AS penjamin_tambahan
+	FROM regpatient b
+	LEFT JOIN regpatient_insurance e
+	ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
+	LEFT JOIN insurance_firm f
+	ON (e.ifirm_id = f.ifirm_id)
+	GROUP BY b.regpid
+)
+SELECT a.input_date,d.name_real as nama_user,
+a.title, a.is_paket,b.kode_trans_d,gl.subid,
+
+(CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END) as kode_brg_x, --untuk kode_brg head racikan
+(CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE
+(CASE WHEN b.kode_brg='OBT00000' THEN gl.kode_brg ELSE b.kode_brg END)
+END) as kode_brg ,
+(CASE WHEN LOWER(a.title) = 'retur' THEN a.description ELSE
+(CASE WHEN gl.kode_brg='OBT00000' THEN b.nama_barang  ELSE br.nama_brg END)
+END) as nama_barang,
+(CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_satuan ELSE
+(CASE WHEN gl.subid IS NOT NULL THEN gl.kode_satuan ELSE b.kode_satuan END)
+END) as kode_satuan,
+(CASE WHEN gl.subid IS NOT NULL THEN ABS( gl.vol ) ELSE a.numcount END)  as banyak,
+(CASE
+WHEN gl.subid IS NOT NULL THEN ABS(gl.vol) * COALESCE(tpd.harga_satuan, 0)
+ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END)
+END) as amount,
+(CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.potongan END)  as potongan,
+(CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.discount END)  as discount,
+(CASE WHEN gl.subid IS NOT NULL THEN COALESCE(tpd.harga_satuan, 0)
+ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END) END) as harga_satuan,
+
+f.no_reg,f.pid,
+(CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien,
+(CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep,
+e.name_real as nama_dokter,
+(CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen,
+(CASE WHEN LOWER(a.title) = 'retur' THEN 'APOTIK' ELSE h.otoritas_d END) as gudang
+,(CASE WHEN f.ifirm_id IS NOT NULL THEN l.ifirm_name ELSE 'UMUM' END) ifirm_name
+, c.fgid_jp, a.regpid,extra_penjamin.penjamin_tambahan
+, f.reg_date as tanggal_masuk, f.discharge_date as tanggal_keluar
+, (CASE WHEN bp.pay_date IS NOT NULL THEN 'Lunas' ELSE 'Belum Lunas' END) as status_invoice
+, bp.pay_date as tanggal_bayar
+, (CASE WHEN f.is_inpatient = 't' THEN 'IP' ELSE 'OP' END) as jenis_pasien
+, (CASE WHEN j.sex ='f' THEN 'Perempuan' ELSE 'Laki-Laki' END) jenis_kelamin
+FROM bill_patient_row a
+LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
+LEFT JOIN tmp_gl_racikan gl ON (gl.gttid_type = b.kode_trans_d AND a.numcount > 0)
+LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg AND a.numcount > 0)
+-- TAMBAHAN: Join ke transaksi_puyer_d untuk mendapatkan harga_satuan detail racikan
+LEFT JOIN transaksi_puyer_d tpd ON (tpd.kode_trans_d = gl.gttid_type AND tpd.kode_brg = gl.kode_brg)
+-- end join racikan
+LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
+LEFT JOIN person d ON a.create_id = d.pid
+LEFT JOIN person e ON a.doctor_id = e.pid
+LEFT JOIN regpatient f ON a.regpid = f.regpid
+LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
+LEFT JOIN person j ON j.pid = f.pid
+LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
+LEFT JOIN department g ON f.current_dept_nr = g.did
+LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
+--LEFT JOIN bill_patient_payment bp ON a.bpid = bp.bpid
+LEFT JOIN (SELECT  bpid,
+        MAX(pay_date) AS pay_date
+    FROM bill_patient_payment
+    GROUP BY bpid
+) bp ON a.bpid = bp.bpid
+LEFT JOIN tmp_gl_retur i ON a.retur_bprid = i.other_id AND a.numcount > 0 AND i.gltid = a.bill_id
+LEFT JOIN tmp_extra_penjamin extra_penjamin ON a.regpid = extra_penjamin.regpid
+WHERE a.bphid IN (16,29,30,40,43)
+".$sqlwhere." ";
+
+    } else {
+        $base->dbQuery("DROP TABLE IF EXISTS tmp_gl_racikan;");
     $base->dbQuery("CREATE TEMP TABLE tmp_gl_racikan AS
 		SELECT
 		    g.gttid_type,
@@ -4153,7 +4261,7 @@ UNION SELECT 'Direktur RS', '4'";
 		  AND g.reff_date IS NOT NULL
 		  AND g.kode_satuan IS NOT NULL
 		  $sqlgl
-		  GROUP BY g.gttid_type, g.subid, g.kode_brg, g.kode_satuan;"); 
+		  GROUP BY g.gttid_type, g.subid, g.kode_brg, g.kode_satuan;");
 
     $base->dbQuery("DROP TABLE IF EXISTS tmp_gl_retur;");
     $base->dbQuery("CREATE TEMP TABLE tmp_gl_retur AS
@@ -4168,7 +4276,7 @@ UNION SELECT 'Direktur RS', '4'";
 		WHERE gttid = 55
 		  AND gttid_type = 1
 		  $sqlgl
-		GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid;"); 
+		GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid;");
 
     $base->dbQuery("DROP TABLE IF EXISTS tmp_extra_penjamin;");
     $base->dbQuery("CREATE TEMP TABLE tmp_extra_penjamin AS
@@ -4180,47 +4288,47 @@ UNION SELECT 'Direktur RS', '4'";
 		       ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
 		LEFT JOIN insurance_firm f
 		       ON (e.ifirm_id = f.ifirm_id)
-		GROUP BY b.regpid;"); 
+		GROUP BY b.regpid;");
 
-    $sql = "SELECT a.input_date,d.name_real as nama_user, 
+    $sql = "SELECT a.input_date,d.name_real as nama_user,
             a.title, a.is_paket,b.kode_trans_d,gl.subid,
-            
+
                         (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END) as kode_brg_x, --untuk kode_brg head racikan
-                        (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE 
+                        (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE
                             (CASE WHEN b.kode_brg='OBT00000' THEN gl.kode_brg ELSE b.kode_brg END)
-                          END) as kode_brg , 
-                        (CASE WHEN LOWER(a.title) = 'retur' THEN a.description ELSE 
+                          END) as kode_brg ,
+                        (CASE WHEN LOWER(a.title) = 'retur' THEN a.description ELSE
                             (CASE WHEN gl.kode_brg='OBT00000' THEN b.nama_barang  ELSE br.nama_brg END)
                           END) as nama_barang,
-                        (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_satuan ELSE 
+                        (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_satuan ELSE
                             (CASE WHEN gl.subid IS NOT NULL THEN gl.kode_satuan ELSE b.kode_satuan END)
                             END) as kode_satuan,
                         (CASE WHEN gl.subid IS NOT NULL THEN ABS( gl.vol ) ELSE a.numcount END)  as banyak,
-			(CASE 
+			(CASE
                             WHEN gl.subid IS NOT NULL THEN ABS(gl.vol) * COALESCE(tpd.harga_satuan, 0)
-                            ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END) 
+                            ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END)
                          END) as amount,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.potongan END)  as potongan,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.discount END)  as discount,
-                        (CASE WHEN gl.subid IS NOT NULL THEN COALESCE(tpd.harga_satuan, 0)  
+                        (CASE WHEN gl.subid IS NOT NULL THEN COALESCE(tpd.harga_satuan, 0)
                          ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END) END) as harga_satuan,
-                         
-            f.no_reg,f.pid, 
-            (CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien, 
-            (CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep, 
-            e.name_real as nama_dokter, 
-            (CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen, 
+
+            f.no_reg,f.pid,
+            (CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien,
+            (CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep,
+            e.name_real as nama_dokter,
+            (CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen,
             (CASE WHEN LOWER(a.title) = 'retur' THEN 'APOTIK' ELSE h.otoritas_d END) as gudang
             ,(CASE WHEN f.ifirm_id IS NOT NULL THEN l.ifirm_name ELSE 'UMUM' END) ifirm_name
-            , c.fgid_jp, a.regpid,extra_penjamin.penjamin_tambahan 
+            , c.fgid_jp, a.regpid,extra_penjamin.penjamin_tambahan
              , f.reg_date as tanggal_masuk, f.discharge_date as tanggal_keluar
             , (CASE WHEN bp.pay_date IS NOT NULL THEN 'Lunas' ELSE 'Belum Lunas' END) as status_invoice
             , bp.pay_date as tanggal_bayar
             , (CASE WHEN f.is_inpatient = 't' THEN 'IP' ELSE 'OP' END) as jenis_pasien
             , (CASE WHEN j.sex ='f' THEN 'Perempuan' ELSE 'Laki-Laki' END) jenis_kelamin
-        FROM bill_patient_row a 
-           LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d 
-           LEFT JOIN tmp_gl_racikan gl ON (gl.gttid_type = b.kode_trans_d AND a.numcount > 0) 
+        FROM bill_patient_row a
+           LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
+           LEFT JOIN tmp_gl_racikan gl ON (gl.gttid_type = b.kode_trans_d AND a.numcount > 0)
            LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg AND a.numcount > 0)
 	   -- TAMBAHAN: Join ke transaksi_puyer_d untuk mendapatkan harga_satuan detail racikan
            LEFT JOIN transaksi_puyer_d tpd ON (tpd.kode_trans_d = gl.gttid_type AND tpd.kode_brg = gl.kode_brg)
@@ -4235,11 +4343,12 @@ UNION SELECT 'Direktur RS', '4'";
            LEFT JOIN department g ON f.current_dept_nr = g.did
            LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
            LEFT JOIN bill_patient_payment bp ON a.bpid = bp.bpid
-           LEFT JOIN tmp_gl_retur i ON a.retur_bprid = i.other_id AND a.numcount > 0 AND i.gltid = a.bill_id 
-       	   LEFT JOIN tmp_extra_penjamin extra_penjamin ON a.regpid = extra_penjamin.regpid 
-	   WHERE a.bphid IN (16,29,30,40,43) 
+           LEFT JOIN tmp_gl_retur i ON a.retur_bprid = i.other_id AND a.numcount > 0 AND i.gltid = a.bill_id
+       	   LEFT JOIN tmp_extra_penjamin extra_penjamin ON a.regpid = extra_penjamin.regpid
+	   WHERE a.bphid IN (16,29,30,40,43)
             ".$sqlwhere." ";
                       //*/
+    }
                     
         
   } else{  
@@ -4650,8 +4759,16 @@ UNION SELECT 'Direktur RS', '4'";
       'VTOTEM'    => $totem,
     ));
 
+    if($this->use_db_mirror == 't') {
+            $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+            $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+            $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
     
         $this->tpl = $tpl;  
+
+
   }/*}}}*/
 
 

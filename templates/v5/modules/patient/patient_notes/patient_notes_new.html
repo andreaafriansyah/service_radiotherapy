@@ -594,8 +594,10 @@ function autosize(){
                       <div class="row">
                         <div class="col-md-3">
                           <select id="languageFilter" class="form-control">
-                            <option value="880">Indonesia</option>
-                            <option value="883">English</option>
+			    <option value="880">Indonesia (Dokter dan Pasien)</option>
+                            <option value="903">Indonesia (Hanya Dokter)</option>
+                            <option value="883">English (Doctor and Patient)</option>
+                            <option value="904">English (Only Doctor)</option>
                           </select>
                         </div>
                       </div>
@@ -2051,6 +2053,13 @@ function autosize(){
     <i class="fa fa-external-link"></i>
   </a>
 </template>
+
+<template id="tplBtnSendResume">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="BtnSendResume" rel="tooltip" data-placement="bottom" data-original-title="Send Document" title="Send Document">
+    <i class="fa fa-send"></i>
+  </a>
+</template>
+
 
 <template id="tplAllDataSoap">
   <div class="modal-body">

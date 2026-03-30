@@ -1,52 +1,244 @@
-<!-- START: history_askep_form.html -->
+ <!-- START: history_askep_form.html -->
 
 <script>
-	function openAskepPopup(adlib) {
-    let url =
-        '?cmd=viewHistoryAskepForm'
-        + '&adlib=' + adlib;
+function openAskepPopup(adlib) {
+    let url = '?cmd=viewHistoryAskepForm&adlib=' + adlib;
 
     window.open(
         url,
         'popupAskep',
-        'width=900,height=600,scrollbars=yes,resizable=yes'
+        'width=1000,height=650,scrollbars=yes,resizable=yes'
     );
 }
 </script>
 
 <!DOCTYPE HTML>
 <html>
-    <head>
-	    <title>{judul} | teraMedik : Healthcare Informatics</title>
-        <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
-		<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}templates/v5/css/bootstrap.min.css">
-  		<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}templates/v5/css/smartadmin-production.min.css">
-	</head>
-<body class="padding-10">
-<h2>{{History Data Update List}}</h2>
-<table class="table table-bordered">
-	<tr>
-		<th>Tanggal</th>
-		<th>Doc. Type</th>
-		<th>Replace By</th>
-		<th>Create By</th>
-		<th>Note</th>
-		<th>View</th>
-	</tr>
+<head>
+    <title>{judul} | teraMedik : Healthcare Informatics</title>
+    <meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
 
-<!-- BEGIN DYNAMIC BLOCK: row -->
-<tr>
-	<td>{tanggal}</td>
-	<td>{listname}</td>
-	<td>{delby}</td>
-	<td>{createby}</td>
-	<td>{note}</td>
-	<td>{button}</td>
-</tr>
-<!-- END DYNAMIC BLOCK: row -->
-</table>
+    <link rel="stylesheet" href="{PATH_ASSETS}templates/v5/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{PATH_ASSETS}templates/v5/css/smartadmin-production.min.css">
+    <link rel="stylesheet" href="{PATH_ASSETS}templates/v5/css/font-awesome.min.css">
 
-<input type="button" class="btn btn-primary" onclick="window.close();" value="Close" />
+    <style>
+        body {
+            font-size: 13px;
+            background: #f4f6f9;
+            padding: 15px;
+        }
+
+        .header-bar {
+            margin-bottom: 15px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .header-title i {
+            margin-right: 6px;
+        }
+ 		/* ================= INFO PASIEN ================= */
+
+        .patient-info-box {
+            background: linear-gradient(135deg, #ffffff, #f8fbff);
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            border-left: 4px solid #3498db;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .info-label {
+            width: 130px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .info-separator {
+            width: 15px;
+            text-align: center;
+        }
+
+        .info-value {
+            flex: 1;
+            font-weight: 500;
+            color: #34495e;
+        }
+
+        /* ================= TABLE ================= */
+
+        .wrapper-box {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+            padding: 18px;
+        }
+
+        .table {
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #eef2f7;
+            font-weight: 600;
+            text-align: center;
+            vertical-align: middle;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .table td {
+            vertical-align: top;
+            padding: 8px;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f1f5ff;
+            transition: 0.2s;
+        }
+
+        .change-box {
+            background: #fff8e1;
+            border-left: 4px solid #f39c12;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .add-box {
+            background: #eafaf1;
+            border-left: 4px solid #28a745;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .small-text {
+            font-size: 11px;
+            color: #777;
+        }
+
+        .table-responsive {
+            max-height: 520px;
+            overflow-y: auto;
+            border-radius: 8px;
+        }
+
+        .btn-close-custom {
+            padding: 5px 14px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+<!-- HEADER -->
+<div class="header-bar">
+    <div class="header-title">
+        <i class="fa fa-history text-primary" style="text-align:center"></i>
+        History Data Update List
+    </div>
+</div>
+
+<!-- INFO PASIEN -->
+<div class="patient-info-box">
+    <div class="row">
+        <!-- KIRI -->
+        <div class="col-md-6">
+            <div class="info-row">
+                <span class="info-label">No RM</span>
+                <span class="info-separator">:</span>
+                <span class="info-value">{no_rm}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Judul Dokumen</span>
+                <span class="info-separator">:</span>
+                <span class="info-value">{nama_dokumen}</span>
+            </div>
+        </div>
+
+        <!-- KANAN -->
+        <div class="col-md-6">
+            <div class="info-row">
+                <span class="info-label">Nama Pasien</span>
+                <span class="info-separator">:</span>
+                <span class="info-value">{NAMA_PASIEN}</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="wrapper-box">
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+
+            <thead>
+                <tr>
+                    <th width="3%">No</th>
+                    <th width="10%">Tanggal & Jam</th>
+                    <th width="12%">Judul Dokumen</th>
+                    <th width="18%">Perubahan Data</th>
+                    <th width="18%">Penambahan Data</th>
+                    <th width="8%">Replace By</th>
+                    <th width="8%">Create By</th>
+                    <th width="8%">Note</th>
+                    <th width="6%">Status</th>
+                    <th width="6%">IP</th>
+                    <th width="3%">View</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{no}</td>
+                <td>{tanggal}</td>
+                <td>{listname}</td>
+                <td>{PERUBAHAN}</td>
+                <td>{PENAMBAHAN}</td>
+                <td>{delby}</td>
+                <td>{createby}</td>
+                <td class="small-text">{note}</td>
+                <td align="center">{status}</td>
+                <td class="small-text">{ip_address}</td>
+                <td align="center">{button}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- CLOSE BUTTON -->
+<div class="text-right" style="margin-top:15px;">
+    <input type="button"
+           style="width:100%"
+           class="btn btn-primary btn-sm btn-close-custom"
+           onclick="window.close();"
+           value="Close" />
+</div>
 
 </body>
 </html>

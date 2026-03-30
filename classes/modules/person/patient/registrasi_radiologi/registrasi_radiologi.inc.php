@@ -65,7 +65,14 @@ class Registrasi_Radiologi extends Patient
 
     $did = $base->dbGetOne("SELECT did FROM department WHERE dept_code='rad'");
 
-    $tpl = $base->_get_tpl('patient_form_admit_radiologi.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_radiologi.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_radiologi_ori.html');
+
+	}
 		$tpl->defineDynamicBlock('radio');
 
 		$tpl->assign('TIPE',$this->get_var('tipe'));

@@ -5612,6 +5612,8 @@ class resep_pasien extends transaksi_farmasi
         $rec2["lama_penggunaan"]        = $v[24]; # penyesuaian omni
         $rec2["satuan_pakai"]           = $v[25]; # penyesuaian omni
         $rec2["ppid"]                   = $v[26]; # ppid paket
+        $rec2['is_reuse']        = $base->dbGetOne("Select is_reuse from mst_barang where kode_brg = '".$kode_brg."'");
+
         if($is_edit_23 == 't'){
 					$rec2["status_obat"] = 1; # update status_obat buat_obat23 - isal 22 juli 2021
         }
@@ -9291,7 +9293,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseMedicine($base)
   {
-    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_medicine_list.html');
     $tpl->defineDynamicBlock('row');
@@ -9438,40 +9440,46 @@ class resep_pasien extends transaksi_farmasi
         $fgid = 1;
       }   
 
-      $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-      $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+      $firm_bpjs           = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+      $ifirm_bpjstk        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+      $ifirm_obat_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
       $ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
-      $jenisPasien = '';
+      $arr_bpjs     = explode(',', $ifirm_obat_bpjs);
+      $arr_bpjstk   = explode(',', $ifirm_bpjstk);
+      $arr_penjamin = explode(',', $ifirm_obat_penjamin);
+
+      $jenisPasien = " AND c.p_umum IS TRUE";
 
       if ($firm_id) {
-	      $filter .= " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+        $filter .= " AND (jenis_penjamin IS NULL OR jenis_penjamin = 'umum' OR jenis_penjamin = '')";
 
-        if (in_array($firm_id, explode(',', $ifirm_obat_bpjs))) {
+        if (in_array($firm_id, $arr_bpjs)) {
           $jenisPasien = " AND c.p_bpjs IS TRUE";
-        }else if (!in_array($firm_id, explode(',', $ifirm_obat_penjamin))){
-          $jenisPasien = " AND c.p_umum IS TRUE";
-        }else{
+
+          if (in_array($firm_id, $arr_bpjstk)) {
+            $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
+          }
+
+        } elseif (in_array($firm_id, $arr_penjamin)) {
           $jenisPasien = "";
         }
-       }else{
-          $jenisPasien = " AND c.p_umum IS TRUE";
-       }
-
+      }
 
       $filter .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
             
       if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
-			$sql = "SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis , c.komposisi
-              FROM gl_transdetail a
+	$sql = "SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis , c.komposisi
+              FROM inventory_daily a
                   JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
                   JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
+                  LEFT JOIN mst_lokasi d ON c.kode_lokasi = d.kode_lokasi
               WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
                   AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
                   $filter
-		  AND a.kode_gk=$dept 
-		  AND DATE(a.reff_date) > '$tanggal'
+                  AND a.kode_gk=$dept
+                  AND DATE(a.reff_date) > '$tanggal'
                   AND DATE(a.trans_date) <= '$tanggal' AND c.is_logistik='f'
                   AND c.is_aktif='t'
               GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis, c.komposisi
@@ -15785,7 +15793,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_print_penjualan_resep ($base) /*{{{*/
   {
-    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $from = $this->get_var('from');
     if ($from == 'telaah'){
@@ -15840,121 +15848,456 @@ class resep_pasien extends transaksi_farmasi
 
     if ( $cek_kode_trans_daily > 0 && $from == 'copy' )
     {
-      $sql = "SELECT (CASE WHEN d.current_dept_nr = 57 THEN 'INSTALASI FARMASI' ELSE get_department_name(d.current_dept_nr) END) AS current_dept_nr,
-              (CASE WHEN d.current_bed_nr IS NULL THEN
-                '-'
-              ELSE
-                (SELECT xx.room_location FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr)
-              END) AS lokasi,
-              d.regpid, d.current_bed_nr, b.signa, a.nama_pasien, c.title, c.addr_str1 AS alamat, get_doctor_name(a.kode_dr) as dr_luar, a.no_resep, a.norm, d.no_reg, c.pid,
-              MAX(b.kode_satuan) AS kode_satuan,
-              b.jumlah AS subtotal, br.nama_brg, b.kode_trans_d, '' as subid
-              ,b.nama_barang, b.banyak, if.ifirm_name, c.mobile_nr1 AS notlp, a.tanggal, a.create_time, b.kode_trans_d,
-              AGE(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS usia, b.is_dijamin,
-              (CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, a.kode_gk, 0 as gltid, d.is_inpatient, a.kode_trans_daily
-              ,b.kode_brg
-        --,x.nomor_dokter as sip
-    ,x.sip,x.npwp,z.status_obat,d.doctor_id
-              ,b.satuan_dosis
-        ,b.banyak as qty
-    ,(SELECT xx.class_name||' / '||xx.room_prefix||' / '||xx.bed_nr FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr) AS kelas
-							, b.waktu_minum, b.waktu_minum_tambahan, b.peringatan
-                , (SELECT SUM(det.jml) FROM (SELECT (CASE WHEN aa.kode_brg = 'OBT00000' THEN MAX(bb.banyak) ELSE (CASE WHEN bb.status_obat = 1 THEN MAX(bb.banyak) ELSE ABS(SUM(aa.vol)) END) END) AS jml
-                FROM gl_transdetail aa
-                INNER JOIN transaksi_d bb ON bb.kode_trans_d = aa.gttid_type
-                INNER JOIN transaksi cc ON cc.kode_trans = bb.kode_trans
-                WHERE aa.kode_gk = a.kode_gk
-                  AND aa.gttid = 10 AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL
-                  AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
-                  AND aa.kode_brg = COALESCE(b.kode_brg_ganti, b.kode_brg) AND cc.kode_trans_daily = a.kode_trans
-                GROUP BY aa.kode_brg,bb.banyak, bb.status_obat) det) AS det
-							, z.banyak AS qty_jual
-							, b.waktu_minum, b.waktu_minum_tambahan, b.peringatan
-							, (CASE WHEN z.kode_brg = b.kode_brg THEN NULL ELSE z.kode_brg END) AS kode_brg_ganti
-              , d.single_antrian
-            FROM transaksi_daily a
-      --LEFT JOIN emp x ON x.pid = a.kode_dr
-            INNER JOIN transaksi_daily_d b ON b.kode_trans = a.kode_trans
-            INNER JOIN regpatient d ON d.regpid = a.noreg
-            INNER JOIN person c ON c.pid = d.pid
-            INNER JOIN mst_barang br ON br.kode_brg = b.kode_brg
-      LEFT JOIN insurance_firm if ON if.ifirm_id = d.ifirm_id
-      LEFT JOIN emp x ON x.pid = d.doctor_id
-				LEFT JOIN transaksi y ON y.kode_trans = $kode_trans
-				LEFT JOIN transaksi_d z ON z.kode_brg IN (b.kode_brg_ganti, b.kode_brg) AND y.kode_trans = z.kode_trans
-            WHERE a.kode_trans = $cek_kode_trans_daily
-            GROUP BY b.signa, b.kode_trans_d, a.nama_pasien, c.title, c.addr_str1, a.tanggal, a.create_time, a.kode_dr, a.no_resep, a.norm, d.no_reg, d.current_dept_nr,
-              d.regpid, d.current_bed_nr, b.nama_barang, br.nama_brg, b.jumlah, br.nama_brg, if.ifirm_name, c.pid, c.mobile_nr1,
-              usia, b.is_dijamin, a.kode_gk  , d.is_inpatient, a.kode_trans_daily, b.kode_trans_d, x.nomor_dokter,x.sip,x.npwp,z.status_obat,a.kode_trans
-							, b.waktu_minum, b.waktu_minum_tambahan, b.peringatan
-							, z.banyak, z.kode_brg
-            ORDER BY b.kode_trans_d";
+      $sql = "SELECT
+    CASE
+        WHEN d.current_dept_nr = 57 THEN 'INSTALASI FARMASI'
+        ELSE get_department_name(d.current_dept_nr)
+    END AS current_dept_nr,
+
+    COALESCE(bed.room_location, '-') AS lokasi,
+
+    d.regpid,
+    d.current_bed_nr,
+    b.signa,
+    a.nama_pasien,
+    c.title,
+    c.addr_str1 AS alamat,
+    get_doctor_name(a.kode_dr) AS dr_luar,
+    a.no_resep,
+    a.norm,
+    d.no_reg,
+    c.pid,
+
+    MAX(b.kode_satuan) AS kode_satuan,
+    b.jumlah AS subtotal,
+    br.nama_brg,
+    b.kode_trans_d,
+    '' AS subid,
+    b.nama_barang,
+    b.banyak,
+    ifirm.ifirm_name,
+    c.mobile_nr1 AS notlp,
+    a.tanggal,
+    a.create_time,
+    b.kode_trans_d,
+
+    AGE(
+        CASE
+            WHEN d.pid = 0 THEN d.lahir_bebas
+            ELSE c.date_birth
+        END
+    ) AS usia,
+
+    b.is_dijamin,
+
+    CASE
+        WHEN d.pid = 0 THEN d.lahir_bebas
+        ELSE c.date_birth
+    END AS tgl_lahir,
+
+    a.kode_gk,
+    0 AS gltid,
+    d.is_inpatient,
+    a.kode_trans_daily,
+    b.kode_brg,
+
+    x.sip,
+    x.npwp,
+    z.status_obat,
+    d.doctor_id,
+    b.satuan_dosis,
+    b.banyak AS qty,
+
+    bed.class_name || ' / ' || bed.room_prefix || ' / ' || bed.bed_nr AS kelas,
+
+    b.waktu_minum,
+    b.waktu_minum_tambahan,
+    b.peringatan,
+
+    det.det,
+
+    z.banyak AS qty_jual,
+
+    CASE
+        WHEN z.kode_brg = b.kode_brg THEN NULL
+        ELSE z.kode_brg
+    END AS kode_brg_ganti,
+
+    d.single_antrian
+
+FROM transaksi_daily a
+
+INNER JOIN transaksi_daily_d b
+    ON b.kode_trans = a.kode_trans
+
+INNER JOIN regpatient d
+    ON d.regpid = a.noreg
+
+INNER JOIN person c
+    ON c.pid = d.pid
+
+INNER JOIN mst_barang br
+    ON br.kode_brg = b.kode_brg
+
+LEFT JOIN insurance_firm ifirm
+    ON ifirm.ifirm_id = d.ifirm_id
+
+LEFT JOIN emp x
+    ON x.pid = d.doctor_id
+
+LEFT JOIN transaksi y
+    ON y.kode_trans = $kode_trans
+
+LEFT JOIN transaksi_d z
+    ON z.kode_brg IN (b.kode_brg_ganti, b.kode_brg)
+    AND y.kode_trans = z.kode_trans
+LEFT JOIN vhotel_allbed bed
+    ON bed.hbid = d.current_bed_nr
+LEFT JOIN (
+    SELECT
+        cc.kode_trans_daily,
+        aa.kode_gk,
+        aa.kode_brg,
+        SUM(
+            CASE
+                WHEN aa.kode_brg = 'OBT00000' THEN bb.banyak
+                WHEN bb.status_obat = 1 THEN bb.banyak
+                ELSE ABS(aa.vol)
+            END
+        ) AS det
+    FROM gl_transdetail aa
+    INNER JOIN transaksi_d bb
+        ON bb.kode_trans_d = aa.gttid_type
+    INNER JOIN transaksi cc
+        ON cc.kode_trans = bb.kode_trans
+    WHERE
+        aa.gttid = 10
+        AND aa.kode_brg IS NOT NULL
+        AND aa.kode_gk IS NOT NULL
+        AND aa.vol IS NOT NULL
+        AND aa.reff_date IS NOT NULL
+        AND aa.kode_satuan IS NOT NULL
+    GROUP BY
+        cc.kode_trans_daily,
+        aa.kode_gk,
+        aa.kode_brg
+) det
+    ON det.kode_trans_daily = a.kode_trans
+    AND det.kode_gk = a.kode_gk
+    AND det.kode_brg = COALESCE(b.kode_brg_ganti, b.kode_brg)
+
+WHERE
+    a.kode_trans = $cek_kode_trans_daily
+
+GROUP BY
+    d.current_dept_nr,
+    bed.room_location,
+    bed.class_name,
+    bed.room_prefix,
+    bed.bed_nr,
+    d.regpid,
+    d.current_bed_nr,
+    b.signa,
+    a.nama_pasien,
+    c.title,
+    c.addr_str1,
+    a.kode_dr,
+    a.no_resep,
+    a.norm,
+    d.no_reg,
+    c.pid,
+    b.jumlah,
+    br.nama_brg,
+    b.kode_trans_d,
+    b.nama_barang,
+    b.banyak,
+    ifirm.ifirm_name,
+    c.mobile_nr1,
+    a.tanggal,
+    a.create_time,
+    b.is_dijamin,
+    a.kode_gk,
+    d.is_inpatient,
+    a.kode_trans_daily,
+    b.kode_brg,
+    x.sip,
+    x.npwp,
+    z.status_obat,
+    d.doctor_id,
+    b.satuan_dosis,
+    b.waktu_minum,
+    b.waktu_minum_tambahan,
+    b.peringatan,
+    z.banyak,
+    z.kode_brg,
+    d.single_antrian,
+    det.det,
+    c.date_birth,
+    d.lahir_bebas
+
+ORDER BY
+    b.kode_trans_d";
     }
     else
     {
-      $sql = "SELECT (CASE WHEN d.current_dept_nr = 57 THEN 'INSTALASI FARMASI' ELSE get_department_name(d.current_dept_nr) END) AS current_dept_nr,
-          (CASE WHEN d.current_bed_nr IS NULL THEN
-            '-'
-          ELSE
-            (SELECT xx.room_location FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr)
-          END) AS lokasi,
-          d.regpid, d.current_bed_nr, b.signa, a.nama_pasien, c.title, c.addr_str1 AS alamat, a.dr_luar, a.no_resep, a.norm, d.no_reg, c.pid,
-          CASE WHEN COALESCE(gl.kode_brg, 'OBT00000') = 'OBT00000' THEN MAX(b.kode_satuan) ELSE MAX(gl.kode_satuan) END AS kode_satuan,
-          b.jumlah AS subtotal, br.nama_brg, b.kode_trans_d, gl.subid,
-          (CASE WHEN gl.kode_brg = 'OBT00000' THEN b.nama_barang ELSE br.nama_brg END) AS nama_barang,
-          CASE WHEN COALESCE(gl.kode_brg, 'OBT00000') = 'OBT00000' THEN MAX(b.banyak) ELSE SUM(ABS(gl.vol)) END AS qty,
-          if.ifirm_name, (CASE WHEN d.current_dept_nr = 57 THEN a.notlp WHEN d.pid = 0 THEN d.mobile_nr_bebas ELSE c.mobile_nr1 END) AS notlp,a.tanggal, b.kode_trans_d_daily,
-          AGE(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS usia, b.is_dijamin,
-          (CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, a.kode_gk, gl.gltid, d.is_inpatient, a.kode_trans_daily,
-          (CASE WHEN gl.subid IS NOT NULL THEN gl.kode_brg ELSE b.kode_brg END) AS kode_brg
-    --,x.nomor_dokter as sip
-    ,x.sip,x.npwp,b.status_obat,d.doctor_id
-    ,(CASE WHEN v.satuan_dosis IS NOT NULL THEN v.satuan_dosis ELSE b.satuan_pakai END) as satuan_dosis
-    ,(SELECT xx.class_name||' / '||xx.room_prefix||' / '||xx.bed_nr FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr) AS kelas
-    ,(SELECT z.data from patient_alergi z where z.regpid=d.regpid ORDER BY z.palid desc LIMIT 1) AS alergi
-    ,(SELECT z.weight from patient_vital_signs z where z.regpid=d.regpid ORDER BY z.pvsid desc LIMIT 1) as bb
-      ,(CASE WHEN v.is_tipe_udd IS TRUE AND v.jumlah_udd > 0 THEN 'RESEP HARIAN' ELSE 'RESEP PULANG' END) as tipe_resep
-   ,(SELECT z.height from patient_vital_signs z where z.regpid=d.regpid ORDER BY z.pvsid desc LIMIT 1) as tb
-        /*  , (SUM(bp.banyak) * b.banyak) / (CASE 
-							WHEN COALESCE(MAX(br.dosis)::numeric, 0) = 0
-								OR MAX(bp.kode_satuan) <> br.satuan_dosis
-							THEN 1
-							ELSE MAX(br.dosis)::numeric
-						END) AS banyak_item_racik*/
-					, (SELECT SUM(det.jml) FROM (SELECT (CASE 
-								WHEN aa.kode_brg = 'OBT00000' THEN MAX(bb.banyak) 
-								ELSE (CASE WHEN bb.status_obat = 1 THEN MAX(bb.banyak) ELSE ABS(SUM(aa.vol)) END)
-							END) AS jml
-						FROM gl_transdetail aa
-						INNER JOIN transaksi_d bb ON bb.kode_trans_d = aa.gttid_type
-						INNER JOIN transaksi cc ON cc.kode_trans = bb.kode_trans
-						WHERE cc.kode_trans = a.kode_trans AND aa.kode_gk = a.kode_gk
-							AND aa.gttid = 10 AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL
-							AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
-							AND aa.kode_brg = b.kode_brg AND cc.kode_trans_daily = a.kode_trans_daily
-						GROUP BY aa.kode_brg,bb.banyak, bb.status_obat) det) AS det
-   , (SELECT aa.judul FROM mst_jenis_resep aa, transaksi_daily ab WHERE aa.mjrid = ab.jns_resep AND ab.kode_trans = a.kode_trans_daily) AS jenis_resep
-						, b.peringatan, v.banyak AS qty_eresep, d.single_antrian
-        FROM transaksi a
-       -- LEFT JOIN emp x ON x.pid = a.kode_dr
-        INNER JOIN transaksi_d b ON b.kode_trans = a.kode_trans
-        LEFT JOIN transaksi_daily_d v ON v.kode_trans_d = b.kode_trans_d_daily
-        LEFT JOIN gl_transdetail gl ON gl.gttid_type = b.kode_trans_d AND gl.gttid = 10 AND gl.kode_brg IS NOT NULL AND gl.kode_gk IS NOT NULL
-          AND gl.vol IS NOT NULL AND gl.reff_date IS NOT NULL AND gl.kode_satuan IS NOT NULL
-        LEFT JOIN transaksi_puyer_d bp ON b.kode_trans_d = bp.kode_trans_d AND gl.kode_brg = bp.kode_brg
-        INNER JOIN regpatient d ON d.regpid = a.noreg
-        INNER JOIN person c ON c.pid = d.pid
-        -- INNER JOIN mst_barang br ON br.kode_brg = b.kode_brg
-        INNER JOIN mst_barang br ON br.kode_brg = gl.kode_brg
-				LEFT JOIN insurance_firm if ON if.ifirm_id = d.ifirm_id
-				LEFT JOIN emp x ON x.pid = d.doctor_id
-        WHERE a.kode_trans = $kode_trans
-        GROUP BY b.signa, a.kode_trans, b.kode_trans_d, gl.subid, a.nama_pasien, c.title, c.addr_str1, a.tanggal, a.dr_luar, a.no_resep, a.norm, d.no_reg, d.current_dept_nr,
-          d.regpid, d.current_bed_nr, b.nama_barang, br.nama_brg, gl.kode_satuan, b.jumlah, br.nama_brg, gl.kode_brg, if.ifirm_name, c.pid,
-          (CASE WHEN d.current_dept_nr = 57 THEN a.notlp WHEN d.pid = 0 THEN d.mobile_nr_bebas ELSE c.mobile_nr1 END),
-          a.tanggal, usia, b.is_dijamin, a.kode_gk, gl.gltid, d.is_inpatient, a.kode_trans_daily, b.kode_trans_d_daily, x.nomor_dokter, v.satuan_dosis,x.sip,x.npwp,b.status_obat,v.is_tipe_udd,v.jumlah_udd, br.satuan_dosis, v.banyak
-        ORDER BY b.kode_trans_d, gl.subid DESC";
+      $sql = "SELECT
+  CASE
+    WHEN d.current_dept_nr = 57 THEN 'INSTALASI FARMASI'
+    ELSE get_department_name(d.current_dept_nr)
+  END AS current_dept_nr,
+
+  CASE
+    WHEN d.current_bed_nr IS NULL THEN '-'
+    ELSE bed.room_location
+  END AS lokasi,
+
+  d.regpid,
+  d.current_bed_nr,
+  b.signa,
+  a.nama_pasien,
+  c.title,
+  c.addr_str1 AS alamat,
+  a.dr_luar,
+  a.no_resep,
+  a.norm,
+  d.no_reg,
+  c.pid,
+
+  CASE
+    WHEN COALESCE(gl.kode_brg, 'OBT00000') = 'OBT00000'
+      THEN MAX(b.kode_satuan)
+    ELSE MAX(gl.kode_satuan)
+  END AS kode_satuan,
+
+  b.jumlah AS subtotal,
+  br.nama_brg,
+  b.kode_trans_d,
+  gl.subid,
+
+  CASE
+    WHEN gl.kode_brg = 'OBT00000'
+      THEN b.nama_barang
+    ELSE br.nama_brg
+  END AS nama_barang,
+
+  CASE
+    WHEN COALESCE(gl.kode_brg, 'OBT00000') = 'OBT00000'
+      THEN MAX(b.banyak)
+    ELSE SUM(ABS(gl.vol))
+  END AS qty,
+
+  ifirm.ifirm_name,
+
+  CASE
+    WHEN d.current_dept_nr = 57 THEN a.notlp
+    WHEN d.pid = 0 THEN d.mobile_nr_bebas
+    ELSE c.mobile_nr1
+  END AS notlp,
+
+  a.tanggal,
+  b.kode_trans_d_daily,
+
+  AGE(
+    CASE
+      WHEN d.pid = 0 THEN d.lahir_bebas
+      ELSE c.date_birth
+    END
+  ) AS usia,
+
+  b.is_dijamin,
+
+  CASE
+    WHEN d.pid = 0 THEN d.lahir_bebas
+    ELSE c.date_birth
+  END AS tgl_lahir,
+
+  a.kode_gk,
+  gl.gltid,
+  d.is_inpatient,
+  a.kode_trans_daily,
+
+  CASE
+    WHEN gl.subid IS NOT NULL THEN gl.kode_brg
+    ELSE b.kode_brg
+  END AS kode_brg,
+
+  x.sip,
+  x.npwp,
+  b.status_obat,
+  d.doctor_id,
+
+  COALESCE(v.satuan_dosis, b.satuan_pakai) AS satuan_dosis,
+
+  bed.class_name || ' / ' || bed.room_prefix || ' / ' || bed.bed_nr AS kelas,
+
+  alergi.data AS alergi,
+  vital.weight AS bb,
+  vital.height AS tb,
+
+  CASE
+    WHEN v.is_tipe_udd IS TRUE AND v.jumlah_udd > 0
+      THEN 'RESEP HARIAN'
+    ELSE 'RESEP PULANG'
+  END AS tipe_resep,
+
+  det.det AS det,
+
+  jr.judul AS jenis_resep,
+
+  b.peringatan,
+  v.banyak AS qty_eresep,
+  d.single_antrian
+
+FROM transaksi a
+
+INNER JOIN transaksi_d b
+  ON b.kode_trans = a.kode_trans
+
+LEFT JOIN transaksi_daily_d v
+  ON v.kode_trans_d = b.kode_trans_d_daily
+
+LEFT JOIN gl_transdetail gl
+  ON gl.gttid_type = b.kode_trans_d
+  AND gl.gttid = 10
+  AND gl.kode_brg IS NOT NULL
+  AND gl.kode_gk IS NOT NULL
+  AND gl.vol IS NOT NULL
+  AND gl.reff_date IS NOT NULL
+  AND gl.kode_satuan IS NOT NULL
+
+INNER JOIN regpatient d
+  ON d.regpid = a.noreg
+
+INNER JOIN person c
+  ON c.pid = d.pid
+
+INNER JOIN mst_barang br
+  ON br.kode_brg = gl.kode_brg
+
+LEFT JOIN insurance_firm ifirm
+  ON ifirm.ifirm_id = d.ifirm_id
+
+LEFT JOIN emp x
+  ON x.pid = d.doctor_id
+
+LEFT JOIN vhotel_allbed bed
+  ON bed.hbid = d.current_bed_nr
+
+LEFT JOIN (
+    SELECT DISTINCT ON (regpid)
+        regpid,
+        data
+    FROM patient_alergi
+    ORDER BY regpid, palid DESC
+) alergi
+  ON alergi.regpid = d.regpid
+
+LEFT JOIN (
+    SELECT DISTINCT ON (regpid)
+        regpid,
+        weight,
+        height
+    FROM patient_vital_signs
+    ORDER BY regpid, pvsid DESC
+) vital
+  ON vital.regpid = d.regpid
+LEFT JOIN (
+    SELECT
+        cc.kode_trans,
+        cc.kode_trans_daily,
+        aa.kode_gk,
+        aa.kode_brg,
+        SUM(
+            CASE
+                WHEN aa.kode_brg = 'OBT00000' THEN bb.banyak
+                WHEN bb.status_obat = 1 THEN bb.banyak
+                ELSE ABS(aa.vol)
+            END
+        ) AS det
+    FROM gl_transdetail aa
+    INNER JOIN transaksi_d bb
+        ON bb.kode_trans_d = aa.gttid_type
+    INNER JOIN transaksi cc
+        ON cc.kode_trans = bb.kode_trans
+    WHERE aa.gttid = 10
+    GROUP BY
+        cc.kode_trans,
+        cc.kode_trans_daily,
+        aa.kode_gk,
+        aa.kode_brg
+) det
+  ON det.kode_trans = a.kode_trans
+  AND det.kode_trans_daily = a.kode_trans_daily
+  AND det.kode_gk = a.kode_gk
+  AND det.kode_brg = b.kode_brg
+
+LEFT JOIN (
+    SELECT
+        ab.kode_trans,
+        aa.judul
+    FROM transaksi_daily ab
+    INNER JOIN mst_jenis_resep aa
+        ON aa.mjrid = ab.jns_resep
+) jr
+  ON jr.kode_trans = a.kode_trans_daily
+
+WHERE a.kode_trans = $kode_trans
+
+GROUP BY
+  d.current_dept_nr,
+  bed.room_location,
+  d.regpid,
+  d.current_bed_nr,
+  b.signa,
+  a.nama_pasien,
+  c.title,
+  c.addr_str1,
+  a.dr_luar,
+  a.no_resep,
+  a.norm,
+  d.no_reg,
+  c.pid,
+  b.jumlah,
+  br.nama_brg,
+  b.kode_trans_d,
+  gl.subid,
+  gl.kode_brg,
+  ifirm.ifirm_name,
+  a.notlp,
+  d.mobile_nr_bebas,
+  c.mobile_nr1,
+  a.tanggal,
+  b.kode_trans_d_daily,
+  b.is_dijamin,
+  a.kode_gk,
+  gl.gltid,
+  d.is_inpatient,
+  a.kode_trans_daily,
+  x.sip,
+  x.npwp,
+  b.status_obat,
+  d.doctor_id,
+  v.satuan_dosis,
+  b.satuan_pakai,
+  bed.class_name,
+  bed.room_prefix,
+  bed.bed_nr,
+  alergi.data,
+  vital.weight,
+  vital.height,
+  v.is_tipe_udd,
+  v.jumlah_udd,
+  det.det,
+  jr.judul,
+  b.peringatan,
+  v.banyak,
+  d.single_antrian
+
+ORDER BY
+  b.kode_trans_d,
+  gl.subid DESC";
     }
+ 
 
     $rs = $base->dbQuery($sql);
     // if($_SESSION['userdata']->pid == 1) echo '<PRE>'.$sql.'</PRE>';
@@ -17021,25 +17364,31 @@ class resep_pasien extends transaksi_farmasi
 
     $ifirm = $this->get_firm_id_by_reg($base, $regpid);
 
-    $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-    $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+    $firm_bpjs           = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $ifirm_bpjstk        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+    $ifirm_obat_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
     $ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
-    if ( !$kode_brg ) die('kode barang kosong!');
-    if ( !$kode_gk ) die('kode gudang kosong!'); 
+    $arr_bpjs     = explode(',', $ifirm_obat_bpjs);
+    $arr_bpjstk   = explode(',', $ifirm_bpjstk);
+    $arr_penjamin = explode(',', $ifirm_obat_penjamin);
+
+    $addCond = '';
+    $jenisPasien = " AND c.p_umum IS TRUE";
 
     if ($ifirm) {
-	    $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
-	 
-      if (in_array($ifirm, explode(',', $ifirm_obat_bpjs))) {
+      $addCond .= " AND (jenis_penjamin IS NULL OR jenis_penjamin = 'umum' OR jenis_penjamin = '')";
+
+      if (in_array($ifirm, $arr_bpjs)) {
         $jenisPasien = " AND c.p_bpjs IS TRUE";
-      } else if (!in_array($ifirm, explode(',', $ifirm_obat_penjamin))){
-        $jenisPasien = " AND c.p_umum IS TRUE";
-      }else{
+
+        if (in_array($ifirm, $arr_bpjstk)) {
+          $jenisPasien .= " OR (c.p_umum IS TRUE AND UPPER(d.lokasi) = 'FORNAS')";
+        }
+
+      } elseif (in_array($ifirm, $arr_penjamin)) {
         $jenisPasien = "";
-      } 
-    }else{
-      $jenisPasien = " AND c.p_umum IS TRUE";
+      }
     }
 
     $addCond .= " AND (c.kel_brg <> 'OBAT' OR (c.kel_brg = 'OBAT' $jenisPasien))";
@@ -17048,17 +17397,18 @@ class resep_pasien extends transaksi_farmasi
             FROM inventory_daily a
               JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
               JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
+              LEFT JOIN mst_lokasi d ON c.kode_lokasi = d.kode_lokasi
             WHERE 1 = 1
-              AND (
-		UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
-		OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
-		OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
-	     )
-	      AND a.kode_gk = $kode_gk 
-	      AND DATE(a.reff_date) > DATE('NOW()')
-              AND DATE(a.trans_date) <= DATE('NOW()') AND c.is_logistik = 'f'
-              AND c.is_aktif = 't'
-              $addCond
+            AND (
+              UPPER(c.kode_brg) LIKE UPPER('%$kode_brg%')
+              OR UPPER(c.nama_brg) LIKE UPPER('%$kode_brg%')
+              OR (komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$kode_brg%'))
+            )
+            AND a.kode_gk = $kode_gk 
+            AND DATE(a.reff_date) > DATE('NOW()')
+            AND DATE(a.trans_date) <= DATE('NOW()') AND c.is_logistik = 'f'
+            AND c.is_aktif = 't'
+            $addCond
             GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
             HAVING SUM(a.vol * b.isikecil) <> 0
             ORDER BY c.nama_brg";
@@ -17863,33 +18213,43 @@ class resep_pasien extends transaksi_farmasi
     $sql = "SELECT (CASE WHEN d.current_dept_nr = 57 THEN
             'INSTALASI FARMASI'
           ELSE
-              get_department_name(d.current_dept_nr)
+              dp.name_formal
             END) AS current_dept_nr, d.regpid, d.current_bed_nr, b.signa, a.nama_pasien, c.addr_str1 AS alamat,
-            get_doctor_name(a.kode_dr) AS dr_luar, a.no_resep, a.norm, d.no_reg, c.pid,
+            cd.name_real AS dr_luar, a.no_resep, a.norm, d.no_reg, c.pid,
             b.jumlah AS subtotal, br.nama_brg, b.kode_trans_d, if.ifirm_name, a.notlp, a.tanggal,
             AGE(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS usia, b.is_dijamin,
             (CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, a.kode_gk, d.is_inpatient,
             b.kode_brg, b.kode_satuan,
-            (CASE WHEN b.kode_brg = 'OBT00000' THEN b.nama_barang ELSE br.nama_brg END) AS nama_barang, b.banyak
-      --, x.nomor_dokter as sip
-    ,x.sip,d.doctor_id
-    ,(SELECT xx.class_name||' / '||xx.room_prefix||' / '||xx.bed_nr FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr) AS kelas
-    ,(SELECT z.data from patient_alergi z where z.regpid=d.regpid ORDER BY z.palid desc LIMIT 1) AS alergi
-    ,(SELECT z.weight from patient_vital_signs z where z.regpid=d.regpid ORDER BY z.pvsid desc LIMIT 1) as bb
-      ,(CASE WHEN b.is_tipe_udd IS TRUE AND b.jumlah_udd > 0  THEN 'RESEP HARIAN' ELSE 'RESEP PULANG' END) as tipe_resep
-   ,(SELECT z.height from patient_vital_signs z where z.regpid=d.regpid ORDER BY z.pvsid desc LIMIT 1) as tb
-   ,(CASE WHEN d.current_bed_nr IS NULL THEN
-            '-'
-          ELSE
-            (SELECT xx.room_location FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr)
-          END) AS lokasi
+            (CASE WHEN b.kode_brg = 'OBT00000' THEN b.nama_barang ELSE br.nama_brg END) AS nama_barang, b.banyak 
+    	    ,x.sip,d.doctor_id
+	    ,xx.class_name||' / '||xx.room_prefix||' / '||xx.bed_nr AS kelas
+   	    ,pa.data AS alergi
+    	    ,pvs.weight AS bb
+	    ,pvs.height AS tb
+      	    ,(CASE WHEN b.is_tipe_udd IS TRUE AND b.jumlah_udd > 0  THEN 'RESEP HARIAN' ELSE 'RESEP PULANG' END) as tipe_resep
+   	    ,(CASE WHEN d.current_bed_nr IS NULL THEN '-' ELSE xx.room_location END) AS lokasi
         FROM transaksi_daily a
         INNER JOIN emp x ON x.pid = a.kode_dr
         INNER JOIN transaksi_daily_d b ON b.kode_trans = a.kode_trans
         INNER JOIN regpatient d ON d.regpid = a.noreg
         INNER JOIN person c ON c.pid = d.pid
-        INNER JOIN mst_barang br ON br.kode_brg = b.kode_brg
-        LEFT JOIN insurance_firm if ON if.ifirm_id = d.ifirm_id
+	INNER JOIN mst_barang br ON br.kode_brg = b.kode_brg
+	LEFT JOIN vhotel_allbed xx ON xx.hbid = d.current_bed_nr
+	LEFT JOIN insurance_firm if ON if.ifirm_id = d.ifirm_id
+	LEFT JOIN person cd ON a.kode_dr = cd.pid
+	LEFT JOIN department dp ON d.current_dept_nr = dp.did
+	-- ambil alergi terakhir
+	LEFT JOIN (
+    		SELECT DISTINCT ON (regpid) regpid, data
+    		FROM patient_alergi
+	    	ORDER BY regpid, palid DESC
+	) pa ON pa.regpid = d.regpid
+	-- ambil vital sign terakhir (bb & tb)
+	LEFT JOIN (
+	    	SELECT DISTINCT ON (regpid) regpid, weight, height
+	    	FROM patient_vital_signs
+    		ORDER BY regpid, pvsid DESC
+	) pvs ON pvs.regpid = d.regpid
         WHERE a.kode_trans = $kode_trans
         ORDER BY b.kode_trans_d";
     $rs = $base->dbQuery($sql);

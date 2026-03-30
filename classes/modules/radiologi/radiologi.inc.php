@@ -1986,6 +1986,7 @@ class radiologi extends modules
             $is_finished = $this->get_var('is_finished');
             $status_bill = $this->get_var('status_bill', 'x');
             $is_valid = $this->get_var('is_valid', 'x');
+			$group_rad = $this->get_var('group_rad', '' ,'txt');
             
             $fgid = $this->get_var('fgid');
 
@@ -2046,6 +2047,10 @@ class radiologi extends modules
                                         UNION SELECT 'UMUM' AS fgname,0 AS fgid order by fgid";
             $rsfg = $base->dbQuery($sqlfg);
             $cbfirm_gruop = $rsfg->getMenu2('fgid', $fgid, true, false, 0, 'class="textbox" id="fgid"');
+
+			$sql_group = "SELECT rad_group_name, rgrid FROM radiologi_group ORDER BY rad_group_name";
+            $rsr = $base->dbQuery($sql_group);
+            $cbgroup = $rsr->GetMenu2('group_rad', $group_rad, true, false, 0, 'class="textbox" id="group_rad"');
 
 	    if ($this->S['userdata']->pid != '') {
 		 $sql_dok = '';
@@ -2118,6 +2123,7 @@ class radiologi extends modules
                 'CBCONF'                                                => $cbkonf,
                 'CBFIRM_GROUP'                                  => $cbfirm_gruop,
                 'CBSTAT_PACS'                                   => $cbpacs,
+				'CB_GROUP_RAD'									=> $cbgroup,
                 'SID'                                                   => MYSID
             ));
 
@@ -2175,6 +2181,8 @@ class radiologi extends modules
                 $sql .= " AND (c.ifirm_id IS NULL OR c.ifirm_id = 0)";
             elseif ($fgid != '' && $fgid != 0)
                 $sql .= " AND ins.fgid = " . $fgid; 
+
+			if ($group_rad != '') $sql .= " AND aa.rgrid = $group_rad";
 
             $sql .= " ORDER BY a.romid ASC,bb.is_cito  DESC,bb.modify_time ASC";
 
@@ -7112,6 +7120,7 @@ class radiologi extends modules
 		$is_inp = $this->get_var('is_inp');
 		$fgid = $this->get_var('fgid');
 		$stgl = $this->get_var('periode_tanggal', 't');
+		$group_rad = $this->get_var('group_rad', '' ,'txt');
 
 		$tpl = $base->_get_tpl('radiologi_list_order_search.html');
 
@@ -7163,6 +7172,10 @@ class radiologi extends modules
 		$rs_doc = $base->dbQuery($sql_doc);
 		$cb_doc = $rs_doc->getMenu2('doc_id', $selected, true, false, 0, 'class="textbox" id="doc_id"');
 
+		$sql_group = "SELECT rad_group_name, rgrid FROM radiologi_group ORDER BY rad_group_name";
+		$rsr = $base->dbQuery($sql_group);
+		$cbgroup = $rsr->GetMenu2('group_rad', $group_rad, true, false, 0, 'class="textbox" id="group_rad"');
+
 		$tpl->assign(array(
               'TITLE' =>$base->getLang('Pencarian Data Radiologi'),
 			  'CARI_PID' =>$base->getLang('No.Rekam Medis'),
@@ -7186,6 +7199,7 @@ class radiologi extends modules
 			'CBTYPE_REG'		=> $cbtypereg,
 			'CBFG'		=> $cbfirm_gruop,
 			'CB_DOC' => $cb_doc,
+			'CB_GROUP_RAD' => $cbgroup,
 		));
 
 		$this->tpl = $tpl;
@@ -7206,6 +7220,7 @@ class radiologi extends modules
 				$stanggal = $this->get_var('periode_tanggal', 't');
 
 				$doc_id = $this->get_var('doc_id');
+				$group_rad = $this->get_var('group_rad', '' ,'txt');
 			
 				if ($is_excel == 1) 
 				{
@@ -7313,6 +7328,10 @@ class radiologi extends modules
 		}
 		if (($stgl_order != '') and ($etgl_order != '')) { 
 			$addSQL .= " AND DATE(".$ptgl.") BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";
+		}
+
+		if ($group_rad != '') {
+			$addSQL .= " AND rs.rgrid = $group_rad";
 		}
 
 		if($cari == ''){

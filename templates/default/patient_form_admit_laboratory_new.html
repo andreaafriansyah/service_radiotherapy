@@ -16,6 +16,19 @@
 			dropdownPosition: 'below',
 			width: '100%',
 		});
+
+    var ifirmId = String(frm.ifirm_id.value);
+    var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // value BPJS
+
+    if ($('#combobox option').length === 2) {
+        if (ifirmId !== String(bpjs_penjamin)) {
+            $('#combobox')
+                .val(bpjs_penjamin)
+                .trigger('change');
+        }
+    }
+
+
 	});
 
   
@@ -319,7 +332,51 @@ function cek_angka(e,id){
   
   function cek_data(frm)
   { 
-  
+    // validasi tambahan sentra
+    var sentra_rujukan = $('input[name="rujukan"]:checked').val();
+    if($('#pasien_tipe:checked').val() != 'bpjs' && sentra_rujukan == 2){
+      if($('#nama_luar_alm').val() == ''){
+        alert('Nama Institusi Tidak boleh kosong');
+        return false;
+
+      }
+      if($('#individu_perujuk').val() == ''){
+        alert('Nama Perujuk Tidak boleh kosong..');
+        return false;
+
+      }
+
+    }
+    
+    if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 4){
+      if($('#kode_provider').val() == ''){
+        alert('Kode Perujuk Tidak boleh kosong');
+        return false;
+
+      }
+      if($('#nama_luar').val() == ''){
+        alert('Nama Institusi Tidak boleh kosong');
+        return false;
+
+      }
+      if($('#nama_provider').val() == ''){
+        alert('Nama Perujuk Tidak boleh kosong');
+        return false;
+
+      }
+    }
+
+    if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 2){
+      if($('#nama_luar_alm').val() == ''){
+        alert('Nama Institusi Tidak boleh kosong');
+        return false;
+      }
+      if($('#individu_perujuk').val() == ''){
+        alert('Nama Perujuk Tidak boleh kosong');
+        return false;
+      }
+    }
+    //end validasi tambahan sentra
     // cek promo
     var promo_plid = $("#promo_plid").val();
     
@@ -422,7 +479,7 @@ function cek_angka(e,id){
     //=========================
     
     
-    if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)) {
+    if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)&&(!document.getElementById('rujukan4').checked)) {
       alert('Harap memilih jenis rujukan');
       return false;
     }
@@ -431,9 +488,9 @@ function cek_angka(e,id){
       if (!checkBlank(frm.doc_id)) return false;
     }
 
-    if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
-    { 
-      if (!checkBlank(frm.nama_luar)) return false;
+    if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true && $('#pasien_tipe:checked').val() != 'bpjs')
+    {       
+      if (!checkBlank(frm.nama_luar_alm)) return false;
       if ( frm.id_luar.value == 1 || frm.id_luar.value == 2 || frm.id_luar.value == 3 || frm.id_luar.value == 4) {
         if (!checkBlank(frm.individu_perujuk)) return false;
       }
@@ -521,6 +578,29 @@ function cek_angka(e,id){
       document.getElementById('tbl_alm_luar').style.display = "none";
       document.getElementById('perujuk_luar').innerHTML = "";
     }
+
+    if($('#pasien_tipe:checked').val() == 'bpjs'){
+      if($("input[name='rujukan']:checked").val() == 4){
+        $('#tblbpjs').show();
+        $('.sentra-jamin').hide();
+      }else{
+        $('#tblbpjs').hide();
+        $('.sentra-jamin').hide();
+      }
+    }else{
+      $('#tblbpjs').hide();
+      // $('.sentra-jamin').hide();
+    }
+    	if ($("input[name='rujukan']:checked").val() == 1) {
+            $('#tbl_alm_luar').hide();
+        } else if ($("input[name='rujukan']:checked").val() == 2) {
+            $('#tbl_alm_luar').show();
+        } else if ($("input[name='rujukan']:checked").val() == 3) {
+            $('#tbl_alm_luar').hide();
+        } else {
+            $('#tbl_alm_luar').hide();
+        }
+
   }
 function opjamin()
 {
@@ -558,7 +638,7 @@ function delParLab()
   sel.options[sel.selectedIndex]=null;
 }
 
-function addItem(vl,nm)
+function addItem(vl,nm, is_pa)
 {
     var tblList = document.getElementById("list_parlab");
     var tblBody = tblList.tBodies[0];
@@ -574,7 +654,8 @@ function addItem(vl,nm)
   newCell.innerHTML = nm;
   newCell.innerHTML+= "<input type='hidden' name='lpid[]' id='lpid["+lastRow+"]' value='"+vl+"' />";
   newCell.innerHTML+= "<input type='hidden' name='lgdid["+vl+"]' id='lgdid["+vl+"]' value='' />";
-    
+  newCell.innerHTML+= "<input type='hidden' name='is_pa["+vl+"]' id='is_pa["+vl+"]' value='"+is_pa+"' />";
+
     var newCell = row.insertCell(2);
   newCell.align='center';
   newCell.innerHTML = "<input type='text' name='qty["+vl+"]' id='qty["+vl+"]' value='1' />";
@@ -655,16 +736,16 @@ $("#cari_param").result(function(event, data, formatted) {
                                 }        
                             }
               
-              if((parseInt(hasil[1].tarif)==null) || (parseInt(hasil[1].tarif)==0) || isNaN(parseInt(hasil[1].tarif)))
-              {
-                 alert('Parameter '+hasil[1].lpname+' belum memiliki tarif !');
-                 document.getElementById('cari_param').value = '';
-                 return false;
-              }
-              else
-              {
-                addItem(hasil[1].lpid,hasil[1].lpname);
-              }
+              		if((parseInt(hasil[1].tarif)==null) || (parseInt(hasil[1].tarif)==0) || isNaN(parseInt(hasil[1].tarif)))
+              		{
+                 		alert('Parameter '+hasil[1].lpname+' belum memiliki tarif !');
+                 		document.getElementById('cari_param').value = '';
+                 		return false;
+              		}
+              		else
+              		{
+                		addItem(hasil[1].lpid,hasil[1].lpname,hasil[1].is_pa);
+             		}
 
                         } else {
                             alert('Parameter tersebut tidak tersedia di sistem !');
@@ -834,14 +915,18 @@ $("#cari_param").result(function(event, data, formatted) {
           <label>{PATIENT_TYPE}</label>
           <span>
             <input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
-            {Umum} 
+            Pribadi
             <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
-            {Perusahaan}
+            {PERUSAHAAN_2}
+            <input type="radio" name="pasien_tipe" id="pasien_tipe" value="asuransi" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_ASURANSI} />
+            Asuransi
+            <input type="radio" name="pasien_tipe" id="pasien_tipe" value="bpjs" onClick="set_pasien_tipe(this.value);" {VCHECK_BPJS}>
+            BPJS
           </span>
         </div>
       </fieldset>
       <fieldset class="thd" style="display : {VDISP}">
-        <div>
+        <div class="sentra-penjamin">
           <label>{PENJAMIN}</label>
           {VPENJAMIN}
         </div>
@@ -857,38 +942,38 @@ $("#cari_param").result(function(event, data, formatted) {
       <div id="jamin" style="display : {VDISP}">
         <header>Informasi Penjamin</header>
       <div class="padding-10 form-bg">
-        <fieldset class="thd" id="jamin" style="display : {VDISP}">
+        <fieldset class="thd perusahaan-sentra" id="jamin" style="display : {VDISP}">
           <div>
             <label>{PENJAMIN_A}</label>
 						<!-- {VPENJAMIN_A} -->
 						<input type="text" name="firm_txt" id="firm_txt" />
           </div>
         </fieldset>
-        <fieldset class="thd" id="jamin1" style="display : {VDISP}">
+        <fieldset class="thd sentra-jamin" id="jamin1" style="display : {VDISP}">
           <div>
             <label>{NOPEG} / No. Polis</label>
-            <input name="nopeg" type="text" class="textbox" id="nopeg2" value="{VNOPEG}">
+            <input placeholder="Nomor Kartu pada ID Card Karyawan" name="nopeg" type="text" class="textbox" id="nopeg2" value="{VNOPEG}">
           </div>
         </fieldset>
-        <fieldset class="thd" id="jamin2" style="display : {VDISP}">
+        <fieldset class="thd sentra-jamin" id="jamin2" style="display : {VDISP}">
           <div>
             <label>{NAMAPEG}</label>
-            <input name="nama_pegawai" type="text" class="textbox" id="nama_pegawai2" value="{VNAMAPEG}">
+            <input placeholder="Nama Karyawan yang tertulis di kartu" name="nama_pegawai" type="text" class="textbox" id="nama_pegawai2" value="{VNAMAPEG}">
           </div>
         </fieldset>
-        <fieldset class="thd" id="jamin3" style="display : {VDISP}">
+        <fieldset class="thd sentra-jamin" id="jamin3" style="display : {VDISP}">
           <div>
             <label>{{Departemen}}</label>
-            <input name="bagian" type="text" class="textbox" id="bagian" value="{VBAGIAN}">
+            <input placeholder="Departemen Kerja" name="bagian" type="text" class="textbox" id="bagian" value="{VBAGIAN}">
           </div>
         </fieldset>
-        <fieldset class="thd" id="jamin4" style="display : {VDISP}">
+        <fieldset class="thd sentra-jamin" id="jamin4" style="display : {VDISP}">
           <div>
             <label>{{Divisi}}</label>
-            <input name="subgroup" type="text" class="textbox" id="subgroup2" value="{VGROUP}">
+            <input placeholder="Divisi Kerja"  name="subgroup" type="text" class="textbox" id="subgroup2" value="{VGROUP}">
           </div>
         </fieldset>
-        <fieldset class="thd"  id="jamin5" style="display : {VDISP}">
+        <fieldset class="thd sentra-jamin"  id="jamin5" style="display : {VDISP}">
           <div>
             <label>{HUBPEG}</label>
             {VHUBPEG}
@@ -973,7 +1058,43 @@ $("#cari_param").result(function(event, data, formatted) {
             <span class="append">{Keinginan_Sendiri}</span>
           </div>
         </fieldset>
+        <fieldset class="thd" id="sentra-fasker-bpjs">
+					<div>
+						<label class="float-fix">Faskes BPJS</label>
+						<span class="float prepend" style="padding: 14px 5px;">
+							<input type="radio" name="rujukan" id="rujukan4" value="4" {VRUJUK_BPJS} onClick="return disable1();">
+						</span>
+						<span class="append">Faskes BPJS</span>
+					</div>
+				</fieldset>
       </div>
+
+      				<div id="tblbpjs">
+					<div class="padding-10 form-bg">
+            <fieldset class="hlf">
+              <div>
+                <label>Nama Institusi</label>
+                <input name="nama_luar" id="nama_luar" type="text" value="{VNAMA_LUAR}">
+              </div>
+              <div>
+                <label>Kode Perujuk</label>
+                <input type="text" name="kode_provider" value="{KODEPROVIDER}" id="kode_provider" />
+              </div>
+              <div>
+                <label>Nama Perujuk</label>
+                <input type="text" name="nama_provider" style="width:70%" value="{NMPROVIDER}"  id="nama_provider"/>
+              </div>
+            </fieldset>
+            <fieldset class="hlf">
+              <div>
+                <label>Alamat Perujuk</label>
+                <textarea name="alamat_provider" id="alamat_provider">{ALMPROVIDER}</textarea>
+              </div>
+            </fieldset>
+
+          </div>
+
+				</div>
 
                   
       <div id="tbl_alm_luar" style="display:none;">
@@ -982,11 +1103,11 @@ $("#cari_param").result(function(event, data, formatted) {
         <div class="padding-10 form-bg">
         <fieldset class="fth">
           <div>
-            <label>{Nama}</label>
-            <input name="nama_luar" id="nama_luar" type="text" value="{VNAMA_LUAR}">
+            <label>Nama Institusi</label>
+            <input name="nama_luar_alm" id="nama_luar_alm" type="text" value="{VNAMA_LUAR}">
           </div>
           <div id="dokter_luar_rujuk">
-            <label>Nama Dokter</label>
+            <label>Nama Perujuk</label>
 						<!-- <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}"> -->
 						{VINDIVIDU_PERUJUK}
           </div>
@@ -1098,7 +1219,7 @@ $("#cari_param").result(function(event, data, formatted) {
 
 <script type="text/javascript">
   <!-- BEGIN DYNAMIC BLOCK: row_lab -->
-  addItem('{VLPID}','{VNAMA_PARAM}');
+	addItem('{VLPID}','{VNAMA_PARAM}','{VIS_PA}');
    <!-- END DYNAMIC BLOCK: row_lab -->
 </script>
 
@@ -1171,6 +1292,48 @@ function get_card(myplid, mypmid, myregpid, mypid)
 }
 
 {SCRIPTLOAD}
+
+custom_sentra();
+
+function custom_sentra(){	
+
+  var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val(); 
+  var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS
+
+  if(tipe_pasien_sentra === 'perusahaan'){
+    $('.perusahaan-sentra').hide();
+    $('#sentra-fasker-bpjs').hide();
+    $('.sentra-penjamin').show();
+
+  } 
+  else if(tipe_pasien_sentra === 'bpjs'){
+    $('.sentra-jamin').hide();
+    $('.perusahaan-sentra').hide();
+    $('#sentra-fasker-bpjs').show();
+    $('#jamin').hide();
+    $('.sentra-penjamin').hide();
+
+    // 🔥 SET PENJAMIN KE BPJS
+    if ($('#combobox').val() !== bpjs_penjamin) {
+        $('#combobox')
+          .val(bpjs_penjamin)
+          .trigger('change');          // normal
+          // .trigger('change.select2'); // pakai ini kalau Select2
+    }
+  } 
+  else if(tipe_pasien_sentra === 'asuransi'){
+    $('.perusahaan-sentra').show();
+    $('#sentra-fasker-bpjs').hide();
+    $('.sentra-penjamin').show();
+  }  
+  else{
+    $('.sentra-penjamin').hide();
+    $('#sentra-penjamin').hide();
+    $('#sentra-fasker-bpjs').hide();
+  }
+}
+
+
 </script>
 <!-- end patient_form_admit_laboratory_new.html -->
 

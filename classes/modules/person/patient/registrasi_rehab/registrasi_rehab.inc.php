@@ -56,7 +56,15 @@ class Registrasi_Rehab extends Patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_rehab.html');
+    $set_mode = $base->dbgetone("select data from configs_rs where cofname = 'pendaftaran_dan_tpa'");
+
+    if($set_mode == 't'){
+    	    $tpl = $base->_get_tpl('patient_form_admit_rehab.html');
+    }else{
+	    $tpl = $base->_get_tpl('patient_form_admit_rehab_ori.html');
+
+    }
+    
 		$tpl->defineDynamicBlock('param');
 		$tpl->assign('TIPE',$this->get_var('tipe'));
     $tpl->assign('ERR_MSG','');
@@ -280,7 +288,16 @@ class Registrasi_Rehab extends Patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-	$tpl = $base->_get_tpl('patient_form_admit_rehab_dev.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+
+    	//$set_mode = 'f';
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_rehab_dev.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_rehab_dev_ori.html');
+	}
 	$tpl->defineDynamicBlock('param');
 	$tpl->defineDynamicBlock('row');
 	$tpl->assign('TIPE',$this->get_var('tipe'));
@@ -516,7 +533,7 @@ class Registrasi_Rehab extends Patient
     $rs = $base->dbquery($sql);
     
 	$tpl->assign(array(
-	'REGISTRASI'  => $base->getLang('REGISTRASI PENUJANG Fisioterapi'),
+	'REGISTRASI'  => $base->getLang('REGISTRASI PENUJANG FISIOTERAPI'),
 	'PID'  => $this->get_var('pid'),
 	//'SESI' => $rs->fields['start_hour'] .' - '.$rs->fields['end_hour'],
 	'JUMLAH_ANTRI' 	=> $base->getLang('Jumlah Antrian'),

@@ -122,7 +122,7 @@ class rad_tarif_upload extends radiologi
 		/*-- upload : to database --*/
 		elseif ($mode == 'upload')
 		{
-			//$base->db->debug = true;
+			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 			
 			$periode_id = $this->get_var('periode_id_upload');
 			$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
@@ -195,7 +195,7 @@ class rad_tarif_upload extends radiologi
 				elseif ($i==3)//detail header 
 				{				
 					//cari ID hcid
-					for ($n=4;;$n+=7)
+					for ($n=4;;$n+=8)
 					{			  		
 						if ($csv[0][$n]=='') break;
 						$_kelas = explode(':',$csv[0][$n]);

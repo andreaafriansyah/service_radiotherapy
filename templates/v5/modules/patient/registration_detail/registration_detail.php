@@ -105,7 +105,12 @@
                     (CASE WHEN a.is_inpatient='f' THEN 
                       (CASE WHEN a.current_dept_nr = 26 THEN c.name_formal || a.history ELSE c.name_formal END)
                       ELSE COALESCE(d.class_name,'') || ' - ' || COALESCE(d.room_prefix,'') || ' ' || COALESCE(d.room_nr,'') || ' - ' || COALESCE(d.bed_nr::varchar,'') END) as ruang
-                      , e.name_real as docname, f.ifirm_name, g.ifirm_name as ifirm_member, a.nopeg, a.no_sep,
+		      , e.name_real as docname, f.ifirm_name
+		 	, CASE
+				WHEN icr.corporate_source = 'insurance_firm' THEN corp_f.ifirm_name
+			ELSE corp_m.coorporate_name
+			END as ifirm_member
+			, a.nopeg, a.no_sep,
                     a.nama_pegawai, a.bagian, a.subgroup, a.hub_pegawai, a.referrer_notes as diag, h.name_real as usercreate,
                     (CASE WHEN a.req_hcid=NULL THEN '' ELSE i.class_name END) detail_reqclass, f.ifirm_id
 					, j.plname, k.pmcode,(CASE WHEN a.referrer_dr ='Keinginan Sendiri' THEN 'Keinginan Sendiri'
@@ -128,6 +133,11 @@
                   LEFT JOIN regpatient l ON a.referral_registration = l.regpid
                   LEFT JOIN department m ON l.current_dept_nr = m.did 
                   LEFT JOIN person n ON l.doctor_id = n.pid
+		 -- S : Coorporate Insurance
+		LEFT JOIN insurance_corporate_rel icr ON (icr.ifirm_id = b.ifirm_id AND icr.corporate_ifirm_id = a.coorperate_id)
+		LEFT JOIN mst_coorporate_insurance corp_m ON (a.coorperate_id = corp_m.mcid AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
+		LEFT JOIN insurance_firm corp_f ON (a.coorperate_id = corp_f.ifirm_id AND icr.corporate_source = 'insurance_firm')
+		-- E: Coorporate Insurance
               WHERE a.regpid=?";
       $base->dbsetMode(ADODB_FETCH_ASSOC);
       $rs = $base->db->Execute($sql,array($regpid));

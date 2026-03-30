@@ -1,83 +1,83 @@
 <!-- start daftar_cssd.html -->
 <script language="javascript">
-//add auto reload/refresh page , icep 180913 
-/*$(document).ready(function() {
-   setInterval('refreshPage()', 30000);//reload per 30 detik
-});
+	function ajukanBarang (ele, kode_trans_d, kode_reuse, kode_brg, status){
 
-function refreshPage() { 
-    //location.reload();
-    //alert('test reload page'); 
-}*/
+	  	var keterangan = $(ele).closest("tr").find("textarea").val().trim();
+		$('#approve').val('Please wait..');
+		$('#approve').attr('disabled','disabled');
 
-function check_one_field(f)
-{
-	return true;
-}
-function disp_period(disp)
-{
-	if(disp=='t')
-		document.getElementById('showperiode').style.display = "";
-	else
-		document.getElementById('showperiode').style.display = "none";
-}
+		$.ajax({
+			url: '?mod=cssd_noheader&cmd=ajukan_cssd',
+			data: { kode_trans_d, kode_reuse, kode_brg, status, keterangan },
+			dataType: 'json',
+			header: { 'X-Requested-With': 'json' },
+			success: function (data) {
+				if (data[0].status == 'success') {
+					alert(data[0].result);
+					window.location.reload();
+				} else{
+					alert(data[0].result);
+					window.location.reload();
+				}
+				$('#approve').val('Ajukan');
+				$('#approve').removeAttr('disabled');
+				return false;
+			},
+			error: function(err){
+				alert('Server internal error.');
+				$('#approve').val('Ajukan');
+                                $('#approve').removeAttr('disabled');
+			}
+		});
+	}
+	
+	function batalkanBarang (kode_trans_d, kode_reuse, rreid){
 
-//B : cv 02 Dec 2014
-function set_val(id){
-    var datasplit = id.split("_");
-    var pid     = datasplit[0];
-    var regpid  = datasplit[1];
-    var jmid    = datasplit[2];
-    //alert('undercontruction '+id);
-    //return false;
-    window.location.replace('?mod=rehab_medik_nomenu&cmd=rehab_medik_delete_order&pid='+pid+'&regpid='+regpid+'&jmid='+jmid+'&{SID}');
-    return false;
-}
+		$.ajax({
+			url: '?mod=cssd_noheader&cmd=cancel_reqReuse',
+			data: { kode_trans_d, kode_reuse, rreid },
+			dataType: 'json',
+			header: { 'X-Requested-With': 'json' },
+			success: function (data) {
+				if (data[0].status == 'success') {
+					alert(data[0].result);
+					window.location.reload();
+				} else
+					alert(data[0].result);
 
-function otorisasi(id){
-    var datasplit = id.split("_");
-    var pid     = datasplit[0];
-    var regpid  = datasplit[1];
-    var jmid    = datasplit[2];
-    
-    NewWindow("?mod=authentifikasi&mode=admin&autgid=9&id="+id+"&description=hapusorderfisioterapi_pid"+pid+"_regpid"+regpid+"_jmid"+jmid+"&{SID}", "hapus_ap", 600, 500, "no");
-    return false;
-}
-
-//E : cv 02 Dec 2014
-
+				return false;
+			},
+		});
+	}
 </script>
 
 
 
 <script lang="javascript">
-function preview_print(is_excel)
-{
-	myaction = '?mod=cssd_noheader&print=1';
-	myaction +='&no_reg='+document.getElementById('no_reg').value;
-    myaction +='&nama='+document.getElementById('nama').value;
-    myaction +='&pid='+document.getElementById('pid').value;
-    // myaction +='&status_bill='+document.getElementById('status_bill').value;
-    // myaction +='&is_inp='+document.getElementById('is_inp').value;
-	
-	if(is_excel== 'excel')
-	{
-		myaction +='&is_excel=1';
-		window.location.replace(myaction);
+	function preview_print(is_excel) {
+		myaction = '?mod=cssd_noheader&print=1';
+		myaction += '&no_reg=' + document.getElementById('no_reg').value;
+		myaction += '&nama=' + document.getElementById('nama').value;
+		myaction += '&pid=' + document.getElementById('pid').value;
+		// myaction +='&status_bill='+document.getElementById('status_bill').value;
+		// myaction +='&is_inp='+document.getElementById('is_inp').value;
+
+		if (is_excel == 'excel') {
+			myaction += '&is_excel=1';
+			window.location.replace(myaction);
+		}
+		else {
+			myaction += '&is_excel=0';
+			popFullScreen('print.php' + myaction, 'Window1', 'menubar=no,,,toolbar=no');
+		}
 	}
-	else	
-	{
-		myaction +='&is_excel=0';		
-    	popFullScreen('print.php'+myaction,'Window1','menubar=no,,,toolbar=no');
-	}
-}
 </script>
 
 
 {JAVA}
 <div class="general-container">
 
-	<form class="forms" name="form1" method="POST" action="?mod=cssd&cmd=daftar_cssd">
+	<form class="forms" name="form1" method="POST" action="?mod=depo_cssd&cmd=daftar_cssd">
 
 		<header>{TITLE_LIST_ORDER}</header>
 
@@ -86,10 +86,20 @@ function preview_print(is_excel)
 			<fieldset class="fot" id="showperiode" {DISPPERIOD}>
 				<div>
 					<label class="float-fix">{PERIODE}</label>
-					<input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
-					<span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
-					<input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}" size='11' maxlength='10'>
-					<span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+					<input class="float" style="width: 30%;" type='text' class='textbox' name="startdate"
+						value="{VSTART}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar append" style="margin-right: 10px;"
+						onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+					<input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}"
+						size='11' maxlength='10'>
+					<span class="float fas fa-calendar append"
+						onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Kode Reuse</label>
+					<input name="kode_reuse" type="text" id="kode_reuse" value="{vkode_reuse}">
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
@@ -110,70 +120,71 @@ function preview_print(is_excel)
 					<input type="text" name="nama" id="nama" value="{nama}">
 				</div>
 			</fieldset>
-			<fieldset class="sxt">
-				<div>
-					<label>{STATUSORDER}</label>
-					{CB_STATUS}
-				</div>
-			</fieldset>
-			<!--fieldset class="fot">
-                <div>
-                    <label>{{Status Tagihan}}</label>
-                    {CBSTATBILL}
-                </div>
-            </fieldset>
-            <fieldset class="fot">
-                <div>
-                    <label>{TYPE_REG}</label>
-                    {CBTYPE_REG}
-                </div>
-            </fieldset-->
-
 		</div>
 
 		<footer>
-			<input class="btn btn-default" type="button" onclick="preview_print()"  value="Cetak"/>
-			<input class="btn btn-primary" type="submit" name="Submit" value="{FIND}" onClick="check_one_field(this.form);">
+			<input class="btn btn-default" type="button" onclick="preview_print()" value="Cetak" />
+			<input class="btn btn-primary" type="submit" name="Submit" value="{FIND}"
+				onClick="check_one_field(this.form);">
 		</footer>
 
 	</form>
 
 	<table width="100%" class="typ1 strp">
-		<thead> 
+		<thead>
 			<tr>
-				<th width="2%" style="text-align: center;" >{NO}</th>
-				<th width="8%" style="text-align: center;" >{TGL_ORDER}</th>
-				<th width="5%" style="text-align: center;" >ORDER#</th>
-				<th width="10%" style="text-align: center;">{NM_PASIEN}</th>
-				<th width="10%" style="text-align: center;">{JNS_PASIEN}&nbsp;</th>
-				<th width="15%" style="text-align: center;">{Diagnosa}</th>
-				<th width="15%" style="text-align: center;">{{Tindakan}}</th>
-				<th width="15%" style="text-align: center;">{{Status Order}}</th>
-                <th width="7%" style="text-align: center;" >{FUNGSI}</th>
+				<th width="3%" style="text-align: center;">{NO}</th>
+				<th width="5%" style="text-align: center;">{{Tanggal Input Resep}}</th>
+				<th width="5%" style="text-align: center;">{{User Input Resep}}</th>
+				<th width="7%" style="text-align: center;">{NM_PASIEN}</th>
+				<th width="7%" style="text-align: center;">{JNS_PASIEN}&nbsp;</th>
+				<th width="7%" style="text-align: center;">{{Barang}}</th>
+				<th width="7%" style="text-align: center;">{{Kode Reuse}}</th>
+				<th width="7%" style="text-align: center;">{{No Resep}}</th>
+				<th width="3%" style="text-align: center;">{{Jumlah Reuse}}</th>
+				<th width="3%" style="text-align: center;">{{Limit Reuse}}</th>
+				<th width="7%">Keterangan</th>
+				<th width="7%" style="text-align: center;">{FUNGSI}</th>
 			</tr>
 		</thead>
 		<tbody>
-			{KOSONG} 
+			{KOSONG}
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			<tr>
-				<!-- <td align="center">&nbsp;</td> -->
-				<td align="center">{VNO}</td> 
-				<td>{VTGL_ORDER}</td>
-				<td align="center">{VNO_ORDER}</td>
 				<td>
-					<!-- {VSEX}&nbsp; -->{VNM_PASIEN}
+					{VNO}
+					<input type="hidden" name="kode_trans_d" id="kode_trans_d" value="{VKODE_TD}">
+				</td>
+				<td>{VTGL_ORDER}</td>
+				<td>{VUSER_ORDER}</td>
+				<td>
+					{VNM_PASIEN}
 					<span>MR#: {VNO_RM}</span>
 				</td>
 				<td align="left">
-					<strong style="font-weight: bold;">{VJNS_PASIEN}</strong>
+					<strong style="font-weight: bold;">{VPOLI}</strong>
 					<span>REG#: {VNOREG}</span>
-				</td>    
-				<td align="left" >{vtindak}&nbsp;</td>
-				<td align="left" >{VTINDAKAN}&nbsp;</td>
-				<td align="center" >{VSTATUS}&nbsp;</td>
-                                 <td align="center" >
-                                        {IMG_CONS} {IMG_SELESAI}
-                                 </td>
+				</td>
+				<td align="left">
+					<strong style="font-weight: bold;">{VKODE_BRG} - {VNAMA_BRG}</strong>
+				</td>
+				<td align="center">{VKODE_REUSE}</td>
+				<td align="center">{VNO_RESEP}</td>
+				<td align="center">{VJUMLAH_REUSE}</td>
+				<td align="center">{VLIMIT}</td>
+				<td align="center"> <textarea type="textarea" name="keterangan" id="keterangan_{VKODE_TD}"></textarea></td>
+				<td align="center">
+					<div style="display: {DISP_0};">
+						<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Ajukan}}"
+							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0);"/>
+						<input type="button" class="btn btn-danger" name="danger" id="danger" value="{{Reject}}"
+							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2);"/>	
+					</div>
+					<div style="display: {DISP_1};">
+						<input type="button" class="btn btn-update" name="danger" id="danger" value="{{Batalkan}}"
+							onclick="batalkanBarang({VKODE_TD}, '{VKODE_REUSE}', '{VRREID}');"/>	
+					</div>
+				</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 		</tbody>

@@ -3351,30 +3351,34 @@ class resep_elektronik extends penggunaan_obat
 
         $ifirm = $this->get_firm_id_by_reg($base, $regpid);
 
-        $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-				$ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
-        $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+        $firm_bpjs           = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+      	$ifirm_bpjstk        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+      	$ifirm_obat_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+      	$ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
-        $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+      	$arr_bpjs     = explode(',', $ifirm_obat_bpjs);
+      	$arr_bpjstk   = explode(',', $ifirm_bpjstk);
+      	$arr_penjamin = explode(',', $ifirm_obat_penjamin);
+ 
+        $addCond = '';
+    	$jenisPasien = " AND p_umum IS TRUE";
 
-        if ( $ifirm )
-        {
-					// if ( $ifirm == $firm_bpjs ){
-					if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
-						//$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
-						//if($cek_cob){
-          	//	$addCond = "";
-						//}else{
-							$addCond = " AND p_bpjs IS TRUE";
-						//}
-					}else{
-						$addCond = " AND p_umum IS TRUE";
-					}
-          //if ( $ifirm == $firm_inhealth )
-          //$addCond = " AND jenis_penjamin = 'inhealth' ";
-        }else{
-					$addCond = " AND p_umum IS TRUE";
-				}
+    	if ($ifirm) {
+      		$addCond .= " AND (jenis_penjamin IS NULL OR jenis_penjamin = 'umum' OR jenis_penjamin = '')";
+
+      		if (in_array($ifirm, $arr_bpjs)) {
+        		$jenisPasien = " AND p_bpjs IS TRUE";
+
+        		if (in_array($ifirm, $arr_bpjstk)) {
+          			$jenisPasien .= " OR (p_umum IS TRUE AND UPPER(b.lokasi) = 'FORNAS')";
+        		}
+
+      		} elseif (in_array($ifirm, $arr_penjamin)) {
+        		$jenisPasien = "";
+      		}
+    	}
+
+    	$addCond .= " AND (kel_brg <> 'OBAT' OR (kel_brg = 'OBAT' $jenisPasien))";
 
         if($zat_aktif=='t'){
           $addZat = "AND komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$q%')";
@@ -3390,7 +3394,8 @@ class resep_elektronik extends penggunaan_obat
         }
 
         $sql = "SELECT kode_brg,CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END as nama_brg 
-                FROM mst_barang 
+		FROM mst_barang a
+		LEFT JOIN mst_lokasi b ON a.kode_lokasi = b.kode_lokasi
                       $addWhere
                       AND is_aktif='t' $addZat $addCond
                 ORDER BY CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END";
@@ -3596,9 +3601,50 @@ class resep_elektronik extends penggunaan_obat
         
         }/*}}}*/
  
+        function sub_getItemReuse($base){
+          $kode_reuse = $this->get_var('kode_reuse');
+        
+          $pid = $this->get_var('pid'); # myTask : alergi obat pasien
+          $regpid = $this->get_var('regpid'); # myTask : alergi obat pasien
+
+          $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+          $fgid = $this->get_patient_fgid($base,$regpid);
+          $hcid = $this->get_patient_default_hcid($base,$regpid);
+
+         $sql = "SELECT a.kode_brg, a.nama_barang, kode_reuse, c.selling AS harga, 
+                  1 as jumlah, a.kode_satuan,  
+                  CASE WHEN b.satuan_dosis ISNULL OR b.satuan_dosis='' THEN b.kode_satuan ELSE b.kode_satuan || ':::' ||  b.satuan_dosis END AS list_satuan 
+                  FROM reuse_brg a 
+                  LEFT JOIN mst_barang b ON a.kode_brg = b.kode_brg
+                  LEFT JOIN (SELECT * 
+                    FROM mst_harga_perusahaan 
+                    where  periode_start < 'now()' and is_active ='t'
+                    ORDER BY periode_start DESC) c ON(a.kode_brg=c.kode_brg AND c.hcid=".$hcid." AND c.fgid=".$fgid.")
+                  WHERE a.kode_reuse = '$kode_reuse' AND a.status = '1'";
+
+          $rs  = $base->dbQuery($sql);
+          
+          $dtJSON = array();
+          if($rs->EOF)
+          {
+            $dtJSON[] = array('status'=>'0','is_fornas'=>'null');
+          }
+          else
+          {   
+            $dtJSON[] = array('status'=>'1');
+            while(!$rs->EOF)
+            {
+              $dtJSON[] = $rs->fields;
+              $rs->movenext();
+            }
+          }
+
+          die(json_encode($dtJSON));
+        }
+
         function sub_getItem($base)/*{{{*/
         {
-    //  if($this->S['userdata']->pid==1) $base->db->debug = true;
+        //  if($this->S['userdata']->pid==1) $base->db->debug = true;
             $kode_brg = $this->get_var('kode_brg');
             $regpid = $this->get_var('regpid');
             
@@ -3614,7 +3660,7 @@ class resep_elektronik extends penggunaan_obat
                         , (CASE WHEN a.is_askes = 't' OR a.kode_lokasi = '12001' THEN 't' ELSE 'f' END) AS is_fornas , b.periode_id
                         , a.route, a.instruksi_tambahan, a.lama_hari, d.is_consignee, a.kel_brg
                    FROM mst_barang a
-               LEFT JOIN (SELECT * 
+                   LEFT JOIN (SELECT * 
                     FROM mst_harga_perusahaan 
                     WHERE kode_brg='$kode_brg' AND hcid=$hcid AND fgid=$fgid
                       AND periode_start < '".$periode_date."'
