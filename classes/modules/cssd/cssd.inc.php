@@ -504,7 +504,7 @@
 
         function sub_approve_cssd($base) /*{{{*/
         {
-            // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+            if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('cssd/approve_cssd.html');
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
@@ -568,7 +568,8 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT a.*, b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, get_name(a.create_id) as user_req,TO_CHAR(a.create_time, 'DD Mon YYYY') as tanggal_req,
+            $sql = "SELECT a.*,  (case when (a.kode_reuse = '' or a.kode_reuse = '-') AND a.status = '1' then j.kode_reuse else a.kode_reuse END) as kode_reuse, 
+                    b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, get_name(a.create_id) as user_req,TO_CHAR(a.create_time, 'DD Mon YYYY') as tanggal_req,
                     (CASE WHEN e.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli, b.nama_brg,
                     (CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END) as nama_pasien, e.pid, d.no_resep, TO_CHAR(d.tanggal, 'DD Mon YYYY') as tanggal, e.no_reg
                     , a.status, i.otoritas_d as gudang
@@ -581,6 +582,7 @@
                     LEFT JOIN department g ON e.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON e.current_bed_nr = h.hbid
                     left join mst_otoritas_d i on d.kode_gk = i.kode_otoritas_d
+                    left join reuse_brg j on c.kode_trans_d = j.kode_trans_d
                     LEFT JOIN (
                         SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
                         FROM transaksi_d
