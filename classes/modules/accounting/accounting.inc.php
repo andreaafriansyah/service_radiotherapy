@@ -23338,7 +23338,8 @@ function ubah(tipe)
     $coaid = $this->get_var('coaid',$coa_ar);
     $sql_coaid = "select myconcats(a.coacode,myconcats(' :: ',a.coaname)),a.coaid 
                   from gl_coa a 
-									JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
+		  JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
+		  where b.is_del is not true
                   order by a.coacode";
     $rs_coaid=$base->dbQuery($sql_coaid); 
     $combcoaid=$rs_coaid->getMenu2('coaid',$coaid,true,0,true,'id="coaid" class="textbox" onclick="cek_coa();"');
