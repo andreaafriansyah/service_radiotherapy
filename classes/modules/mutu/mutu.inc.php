@@ -11602,12 +11602,9 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
         $rs = $base->dbQuery("SELECT b.locid,dep.name_formal as unit,b.order_date,c.pid,d.name_real
                                 , CASE WHEN c.is_inpatient IS FALSE THEN dep_current.name_short ELSE (hc.class_name || ' - ' || hr.room_prefix) END AS dept
                                 , c.no_reg
-    							, CASE WHEN l.result_ft != '' THEN  l.result_ft ELSE l.test_nm END AS nama_kuman
+				, CASE WHEN l.result_ft != '' THEN  l.result_ft ELSE l.test_nm END AS nama_kuman
                                 FROM laboratory_order_chem b 
-                                LEFT JOIN laboratory_order_chem_detail a ON b.locid = a.locid 
                                 LEFT JOIN laboratory_bridging_order_chem_detail l ON b.locid::text = l.ono
-                                LEFT JOIN laboratory_param lp ON a.lpid = lp.lpid 
-								LEFT JOIN lab_paramgroup lg ON lp.lpgid = lg.lpgid
                                 INNER JOIN regpatient c ON b.regpid = c.regpid
                                 INNER JOIN person d ON d.pid = c.pid
                                 INNER JOIN department dep ON dep.did = c.current_dept_nr
@@ -11616,7 +11613,17 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 								LEFT JOIN hotel_room hr ON hr.hrid = hb.hrid
 								LEFT JOIN hotel_class hc ON hc.hcid = hr.hcid
                                 WHERE date(b.order_date) BETWEEN date('".$tgl1."') AND date('".$tgl2."') AND c.pid <> 0 
-                                AND lg.lpgid = '195'
+				AND EXISTS (
+					SELECT 1
+					FROM laboratory_order_chem_detail a
+					JOIN laboratory_param lp ON a.lpid = lp.lpid
+					JOIN lab_paramgroup lg ON lp.lpgid = lg.lpgid
+					WHERE a.locid = b.locid
+					AND lg.lpgid = '195'
+				)
+				AND b.is_finished = 't' AND l.test_group = 'MIKROBIOLOGI' 
+				AND lower(l.test_nm) LIKE '%kuman%'
+				AND COALESCE(NULLIF(l.authorize_dt, ''), NULL) IS NOT NULL
                                 $addSQL
                                 ORDER BY c.pid,b.order_date");
 
