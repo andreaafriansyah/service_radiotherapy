@@ -653,8 +653,8 @@ class radiologi extends modules
 	// iwenk:
 	function sub_edit_radiologi($base)/*{{{*/
 	{		
-    // $base->db->debug=true;
-    $rsid = $this->get_var('rsid');
+    		// $base->db->debug=true;
+    		$rsid = $this->get_var('rsid');
 		$tpl = $base->_get_tpl('edit_radiologi.html');
 		$tpl->defineDynamicBlock('item_list');
 
@@ -670,28 +670,9 @@ class radiologi extends modules
 			$rs = $base->dbquery($sql);			
 		}
 				
-		/* ------------- BEGIN : JANGIR ---------------- */
-		/*$sqm = "select nama_brg, kode_brg from mst_barang order by nama_brg";
-		$rm = $base->dbQuery($sqm);
-		$voa1 = $rm->getMenu2('k_brg', '', false, false, 10, ' style="width:220px" class="textbox"');
-		$arr_gkb = explode(':',$rs->fields['group_kode_brg']);
-		$gkb = '';
-		if(!empty($rs->fields['group_kode_brg']))
-		foreach($arr_gkb as $a => $b)
-		{
-		  $sqg = "select nama_brg from mst_barang where kode_brg='".$b."'";
-		  $nb = $base->dbGetOne($sqg);
-		  $gkb .= '<option value="'.$b.'">'.$nb.'</option>\n\r';
-		}
+		$dp = new dateparse;	
 		
-		$tpl->assign(array(
-			'VOA'   =>$base->getLang('Obat dan Alat Kesehatan'),
-			'VOA1'  =>  $voa1,
-			'gkb' =>  $gkb
-		));*/
-		/* ------------- END : JANGIR ---------------- */
-		
-    $check1=$check2='';
+    		$check1=$check2='';
 		if ($rs->fields['is_kontras']=='t') $check1='CHECKED';
 		else $check2='CHECKED';	
 		
@@ -792,6 +773,19 @@ class radiologi extends modules
 			'VSTUDYIUID'		=>	$rs->fields['pacs_studyiuid'],
 			'CHK_USE_EQUIP_T'	=> $rs->fields['is_use_equip'] == 't' ? 'checked' : '',
 			'CHK_USE_EQUIP_F'	=> $rs->fields['is_use_equip'] != 't' ? 'checked' : '',
+			'kode_rad_loinc' => $rs->fields['kode_rad_loinc'],
+			'nama_rad_loinc' => $rs->fields['nama_rad_loinc'],
+			'group_rad_loinc' => $rs->fields['group_rad_loinc'],
+			'display_rad_loinc' => $rs->fields['display_rad_loinc'],
+			
+			'VRSID'	=> $rs->fields['rsid'],
+			'VRAD_GROUP_NAME'	=> $rs->fields['rad_group_name'],
+			'IS_ACTIVE'	=> $rs->fields['is_active'],
+			'VKODE_RAD_LOINC' => $rs->fields['kode_rad_loinc'],
+			'VNAMA_RAD_LOINC' => $rs->fields['nama_rad_loinc'],
+			'VGROUP_RAD_LOINC' => $rs->fields['group_rad_loinc'],
+			'VDISPLAY_RAD_LOINC' => $rs->fields['display_rad_loinc'],
+			'VLAST_CHANGE_DATE' => $dp->isodate2stringina(date('Y-m-d', strtotime($rs->fields['last_changed_date']))),
 		));
 		
 		// Item			
