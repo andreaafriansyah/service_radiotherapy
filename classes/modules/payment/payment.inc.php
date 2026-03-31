@@ -900,7 +900,7 @@ class payment extends modules
 
 	function sub_input_payment ($base)/*{{{*/
   {
-     if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+     #if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     //$this->my_print_r($this->Q);
     //$this->my_print_r($this->P);
 	  //$base->db->debug = true;
