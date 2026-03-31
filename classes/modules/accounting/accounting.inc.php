@@ -8587,11 +8587,22 @@ where xa.pengid  = xb.pengid
         }
         elseif ($subledger == '') //simple, fast
         {
-          $sql = "SELECT to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, y.other_id,
+          $sql = "SELECT TRIM(
+                  y.detailnote
+                        || CASE 
+                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(COALESCE(gaa.invoice_num, y.reff_code),'#- ','') || '%' 
+                        THEN '' 
+                        ELSE ' ' || COALESCE(gaa.invoice_num, y.reff_code) 
+                        END
+                        || CASE 
+                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(rp.kode_reg || rp.no_reg,'#- ','') || '%' 
+                        THEN '' 
+                        ELSE ' ' || rp.kode_reg || '-' || rp.no_reg 
+                        END ) AS detailnote,to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, y.other_id,
                  x.coatid, x.coaid, x.coaname, x.coacode, x.default_account,
                  y.gltdid, y.gltid, y.reff_code,y.debet,y.credit, y.regpid, y.dccid, y.reff_id,  a.reff_id as id_doc, -- add rezon
                  y.vol, y.kode_brg, y.kode_satuan, y.coaid, y.other_text, y.gltdid, y.bprid,
-                 y.detailnote,
+                 --y.detailnote,
                              rp.no_reg,format_rm(rp.pid) as no_rm,rp.kode_reg, 
                              w.typename, 
                  b.dcccode||' '||b.dccname AS dccname_sum, 
@@ -8609,6 +8620,8 @@ where xa.pengid  = xb.pengid
              LEFT JOIN gl_coa x ON (y.coaid = x.coaid)     
              LEFT JOIN dept_cost_center b ON (y.dccid = b.dccid)
              LEFT JOIN regpatient rp ON (y.regpid = rp.regpid)
+             LEFT JOIN gl_ar_ap_jo gaaj ON gaaj.gajid = y.reff_id
+             LEFT JOIN gl_ap_ar gaa ON gaa.gaaid = gaaj.gaaid
              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid > -1) i ON (rp.pid = i.pid)
 						 LEFT JOIN insurance_firm if ON ( CASE WHEN a.gttid = 21 THEN a.reff_id=if.ifirm_id
 						 										WHEN rp.ifirm_id IS NOT NULL AND a.gttid = 15 THEN y.other_id=if.ifirm_id
