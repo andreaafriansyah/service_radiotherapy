@@ -29967,6 +29967,11 @@ if($val['gcid']<>0)
 
 	function sub_cron_send_ar_reminder($base)
 	{
+	error_reporting(-1);
+	ini_set('display_errors', 1);
+	error_reporting(E_ALL & ~E_NOTICE);
+	//die("here");
+	$base->db->debug=true;
 		// HARD STOP kalau weekend
 		$dow = date('N'); // 6=Sat, 7=Sun
 		if ($dow >= 6) return;
@@ -30028,6 +30033,9 @@ if($val['gcid']<>0)
 
 		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
 		$direktur = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'direktur_keuangan'");
+		$namaKanit = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_kanit'");
+		$emailKanit = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_kanit'");
+		$telpKanit = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_telp_kanit'");
 
 		// Kontak Keuangan AR
 		$nama_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_keuangan_ar'");
@@ -30060,11 +30068,11 @@ if($val['gcid']<>0)
 				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
 				</p>
 
-				<ul>
-					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
-					<li>Cabang : <b>{$ar['cabang']}</b></li>
-					<li>No Rekening : <b>{$ar['bank_account']}</b></li>
-				</ul>
+		<ul>
+			<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+			<li>Cabang : <b>{$ar['cabang']}</b></li>
+			<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
+		</ul>
 
 				<p>Sehubungan dengan hal tersebut, kami mohon kesediaan Bapak/Ibu untuk dapat melakukan persiapan pembayaran sesuai dengan ketentuan yang telah disepakati, 
 				guna memastikan kelancaran administrasi dan kerja sama yang baik antara kedua belah pihak.</p>
@@ -30072,11 +30080,12 @@ if($val['gcid']<>0)
 				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
 				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
 
-				<ul>
-					<li>Nama : <b>$nama_keu </b></li>
-					<li>Email : <b>$email_keu </b></li>
-					<li>No Telp : <b>$nomor_keu </b></li>
-				</ul>
+		<ul>
+                        <li>Nama : <b>{$namaKanit}</b></li>
+                        <li>Email : <b>{$emailKanit}</b></li>
+                        <li>No Telp : <b>{$telpKanit}</b></li>
+                </ul>
+
 
 				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
 
@@ -30192,10 +30201,15 @@ if($val['gcid']<>0)
 
 		$code = $this->getReminderTypeByDiffDay($ar['diff_day']);
 
-		$subjectText =
-			$code === 'H-7' ? 'Surat Pengingat Tagihan Akan Jatuh Tempo Dalam 7 Hari' :
-			($code === 'H-3' ? 'Surat Pengingat Tagihan Akan Jatuh Tempo Dalam 3 Hari' :
-			($code === 'H'   ? 'Surat Pengingat Tagihan Akan Jatuh Tempo Pada Hari Ini' : null));
+		$subjectMap = [
+			'H-7'  => 'Surat Pengingat Tagihan Akan Jatuh Tempo Dalam 7 Hari',
+			'H-3'  => 'Surat Pengingat Tagihan Akan Jatuh Tempo Dalam 3 Hari',
+			'H'    => 'Surat Pengingat Tagihan Akan Jatuh Tempo Pada Hari Ini',
+			'H+5'  => 'Surat Pengingat Tagihan Anda Telah Lewat Jatuh Tempo 5 Hari',
+			'H+19' => 'Surat Pengingat Tagihan Anda Telah Lewat Jatuh Tempo 19 Hari',
+		];
+
+		$subjectText = $subjectMap[$code] ? $subjectMap[$code] : null;	
 
 		$subject = "{$subjectText}";
 
@@ -30210,14 +30224,15 @@ if($val['gcid']<>0)
 		// LOG
 		$base->db->Execute("
 			INSERT INTO ar_reminder_log
-			(gaaid, invoice_num, coid, reminder_type, sent_date, status)
-			VALUES (?, ?, ?, ?, CURRENT_DATE, ?)
+			(gaaid, invoice_num, coid, reminder_type, sent_date, status, error_message)
+			VALUES (?, ?, ?, ?, CURRENT_DATE, ?, ?)
 		", [
 			$ar['gaaid'],
 			$ar['invoice_num'],
 			$ar['coid'],
 			$this->getReminderTypeByDiffDay($ar['diff_day']),
-			$sent ? 'SENT' : 'FAILED'
+			$sent ? 'SENT' : 'FAILED',
+			$errorMessage
 		]);
 
 	}
@@ -30227,6 +30242,8 @@ if($val['gcid']<>0)
 		if ($diff_day == 10) return 'H-7';
 		if ($diff_day == 5) return 'H-3';
 		if ($diff_day == 2) return 'H';
+		if ($diff_day == -5) return 'H+5';
+		if ($diff_day == -19) return 'H+19';
 		return 'UNKNOWN';
 	}
 
@@ -30245,6 +30262,7 @@ if($val['gcid']<>0)
 
 	function sub_cron_send_ar_estatement($base)
 	{
+		$base->db->debug=true;
 		$today      = date('Y-m-d');
 		$day        = date('j');
 		$dow        = date('N'); // 1=Mon ... 7=Sun
@@ -30254,7 +30272,7 @@ if($val['gcid']<>0)
 		* CEK JADWAL KIRIM
 		* =============================== */
 
-		$sendToday = false;
+		$sendToday = true;
 
 		// Jika tanggal 8 & weekday
 		if ($day == 8 && $dow <= 5) {
@@ -30317,19 +30335,20 @@ if($val['gcid']<>0)
 	{
 		$coid       = $firm['coid'];
 		$firmName   = $firm['ifirm_name'];
-		$emailTo    = $firm['addr_email'];
+		//$emailTo    = $firm['addr_email'];
+		$emailTo = 'umar.syahrifudin@teramedik.com';
 
 		/* ===============================
 		* CEK SUDAH PERNAH KIRIM?
 		* =============================== */
-		$cek = $base->dbGetOne("
+		/*$cek = $base->dbGetOne("
 			SELECT COUNT(*) 
 			FROM ar_estatement_log
 			WHERE coid = $coid
 			AND period_start = '$periodStart'
 		");
 
-		if ($cek > 0) return;
+		if ($cek > 0) return;*/
 
 		/* ===============================
 		* GENERATE PDF (GROUP)
@@ -30456,16 +30475,13 @@ if($val['gcid']<>0)
 		* FILE OUTPUT
 		* ========================= */
 		$dir = $base->kcfg['basedir'] . 'esign/unsigned/';
-		if (!is_dir($dir)) {
-		mkdir($dir, 0777, true);
-		}
 
 		$ifirm_name = $base->dbGetOne("SELECT g.ifirm_name FROM gl_ap_ar ar
-                        JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
-                        JOIN insurance_firm g ON g.ifirm_id = f.coid
-                        WHERE f.coid = $coid");
+							JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
+							JOIN insurance_firm g ON g.ifirm_id = f.coid
+							WHERE f.coid = $coid");
 
-        $filename = 'Receivable e-Statement_' . $ifirm_name . '.pdf';
+					$filename = 'Receivable e-Statement_' . $ifirm_name . '.pdf';
 		$saveTo   = $dir . $filename;
 
 		/* =========================
@@ -30541,16 +30557,13 @@ if($val['gcid']<>0)
 
 	function sub_ar_statement($base)
 	{
-		// if($_SESSION['userdata']->pid==1)$base->db->debug=true;
+	 //if($_SESSION['userdata']->pid==1)$base->db->debug=true;
 
 		$coid = intval($this->get_var('coid'));
 		if ($coid <= 0) {
 			die('Invalid COID');
 		}
 
-		/* =========================
-		* LOAD TEMPLATE
-		* ========================= */
 		$tpl = $base->_get_tpl('ar_estatement.html');
 		$tpl->defineDynamicBlock('row');
 
@@ -30584,15 +30597,15 @@ if($val['gcid']<>0)
 		$sqlDetail = "
 			SELECT
 				f.mydate,
-				f.invoice_num,
-				ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) AS nilai
+				f.invoice_num
+				,SUM(ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0))) AS nilai
 				,g.bank_account,g.nomor_rekening_a_r,g.bank_account_atas_nama,g.cabang
 			FROM gl_ap_ar f
 			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
 			JOIN insurance_firm g ON g.ifirm_id = f.coid
-			WHERE
-				f.coid = $coid
-				AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) <> 0
+			WHERE f.coid = $coid AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) <> 0
+			GROUP BY f.invoice_num, f.mydate, g.bank_account
+			, g.nomor_rekening_a_r, g.bank_account_atas_nama, g.cabang
 			ORDER BY f.mydate
 		";
 		$rs = $base->dbQuery($sqlDetail);
@@ -30628,8 +30641,8 @@ if($val['gcid']<>0)
 		* ASSIGN HEADER
 		* ========================= */
 
-		$nomor_marketing = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'no_marketing_email_ar'");
-		$nomor_keuangan = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'no_keuangan_email_ar'");
+		$nomor_marketing = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_marketing_email_ar'");
+		$nomor_keuangan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_keuangan_email_ar'");
 
 		$rs_bank_account			=$rs->fields['bank_account'];
 		$rs_nomor_rekening_a_r		=$rs->fields['nomor_rekening_a_r'];
@@ -30688,6 +30701,8 @@ if($val['gcid']<>0)
 		$mail->Host       = 'mail.smhg.co.id';
 		$mail->Port       = 587;
 		$mail->SMTPSecure = 'tls';
+		//$mail->SMTPSecure = 'ssl';
+		//$mail->Port = 465;
 		$mail->SMTPAuth   = true;
 
 		$mail->Username   = $user_email;
@@ -30705,6 +30720,18 @@ if($val['gcid']<>0)
 		}
 
 		return $mail->send();
+		/*if (!$mail->send()) {
+			return [
+				'success' => false,
+				'error'   => $mail->ErrorInfo
+			];
+		}
+
+		return [
+			'success' => true,
+			'error'   => null
+		];*/
+
 	}
 
 

@@ -55,3 +55,12 @@ INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,i
 	 ('email_marketing_ar','marketing.cibinong@smhg.co.id','Email kontak keuangan sebagai PIC pengiriman invoice via email',NULL,true,13,true,NULL);
 
 
+-- Kontak Kanit 
+INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
+	 ('nama_kanit','Dwi Puspita','Nama kontak Kanit sebagai PIC pengiriman AR via email',NULL,true,13,true,NULL);
+INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
+	 ('no_telp_kanit','081928821899','Nomor kontak Kanit sebagai PIC pengiriman AR via email',NULL,true,13,true,NULL);
+INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
+	 ('email_kanit','marketing.cibinong@smhg.co.id','Email kontak Kanit sebagai PIC pengiriman AR via email',NULL,true,13,true,NULL);
+
+
