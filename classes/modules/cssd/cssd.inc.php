@@ -377,7 +377,6 @@
             $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
 
 	    # check dulu udah ada belum
-	    if($this->S['userdata']->pid == 1){
 	    $check = $base->dbQuery("SELECT * FROM request_reuse WHERE kode_trans_d = $kode_trans_d");
 	    if(!$check->EOF){
 		$dtJSON[] = array(
@@ -386,7 +385,6 @@
                 	'kode_brg' => $kode_brg
             	);
             	die(json_encode($dtJSON));
-	    }
 	    }
 
 	    $base->db->beginTrans();
