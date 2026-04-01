@@ -7262,6 +7262,41 @@ WHERE A.did=0";
 			}
 				
 			$ok = $base->dbQuery($sqlu);
+
+			if($ok) {
+				if($bayi=='yes'){}
+				else{
+					$check = $base->dbQuery("SELECT bprid FROM bill_patient_row WHERE regpid = ". $rs->fields['from_regpid'] . " AND bphid IN (1)");
+					if($check->EOF){
+						$ok = $base->dbQuery("INSERT INTO bill_patient_row
+                                                  SELECT
+                                                    nextval('bill_patient_row_bprid_seq'), t.*
+                                                  FROM (
+                                                    SELECT
+                                                      regpid, bpid, bphid, bill_id, coaid, amount, numcount, discount,
+                                                      title, description, doctor_id, is_billed, modify_id, modify_time,
+                                                      create_id, create_time, input_date, gmtid, real_amount, ifirm_id,
+                                                      jkid, is_paid, bill_type, potongan, bphid_type, is_acc_done,
+                                                      pasid, parent_bprid, old_regpid, cost_dr, cost_jp, cost_other,
+                                                      sales_rs, fgid, paket_id, is_paket, cost_dr_orig, cost_jp_orig,
+                                                      cost_other_orig, sales_rs_orig, skip_trigger, coaid_cost,
+                                                      coaid_charges, amount_other, amount_tax, note, is_confirmed,
+                                                      item_type, base_id, ppid, confirm_date, confirm_pid, skb_amount,
+                                                      is_dijamin, dccid, no_reg, hcid, from_regpid, retur_bprid, pdid,
+                                                      merge_from, jml_masuk_paket, harga_masuk_paket, is_fix,
+                                                      discount_wajib_bayar, bphid_assign, sales_bahp, sales_bahp_orig,
+                                                      coaid_sales_bahp, coaid_cost_jp, kso, kso_orig, is_gross_net,
+                                                      kebijakan_tarif, coaid_cost_other, periode_id, coaid_mcu_sales,
+                                                      coaid_mcu_cost, plid, coaid_paket_sales, coaid_paket_cost,
+                                                      sales_paket, status_obat, pplid, pplid_bhp, pplid_jp,
+                                                      cost_dr_bpjs, coaid_doctor, coaid_doctor_mcu,
+                                                      coaid_doctor_paket, selisih_dr, selisih_dr_plus,
+                                                      user_merge, time_merge, unit_cost
+                                                    FROM bill_patient_row_backup2 WHERE bphid = 1 AND regpid = ".$rs->fields['from_regpid']." ORDER BY create_time DESC LIMIT 1
+                                                  ) t;");
+					}
+				}
+			}
 			
 			$rs->movenext();
 		}				
