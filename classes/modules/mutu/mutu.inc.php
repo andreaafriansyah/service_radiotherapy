@@ -69,7 +69,7 @@
 		    $base->getlang('Laporan')   => array('report.png', array(
 			$base->getLang('LAPORAN HASIL SURVELANS')                      => '?mod=mutu&cmd=mutu_laporan_hasil_surveilans&'.MYSID,
                     $base->getLang('REKAPAN SENSUS HARIAN')                           => '?mod=mutu&cmd=mutu_rekapan_mutu_ranap&'.MYSID,
-            $base->getLang('LAPORAN HASIL LABORATORIUM')                      => '?mod=mutu&cmd=lap_lab&'.MYSID,
+            $base->getLang('LAPORAN HASIL KULTUR PASIEN')                      => '?mod=mutu&cmd=lap_lab&'.MYSID,
             $base->getLang('LAPORAN PENCEGAHAN PNEUMONIA')                      => '?mod=mutu&cmd=lap_pneu&'.MYSID,
             $base->getLang('LAPORAN PENCEGAHAN INFEKSI ALIRAN DARAH PRIMER')                      => '?mod=mutu&cmd=lap_infeksi&'.MYSID,
             $base->getLang('LAPORAN PENCEGAHAN INFEKSI DAERAH OPERASI (IDO)')                      => '?mod=mutu&cmd=lap_ido&'.MYSID,
@@ -11531,9 +11531,9 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
         die(json_encode($dtJSON));
     }/*}}}*/
 
-    function sub_lap_lab($base)
+     function sub_lap_lab($base)
     {
-        // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('lap_lab.html');
         $is_excel = $this->get_var('is_excel');
@@ -11547,7 +11547,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             $fd         = fopen ($filename, "r");
             $css        = fread ($fd, filesize ($filename));
             fclose ($fd);
-            $tpl->assign('STYLE.CSS'    , $css);            
+            $tpl->assign('STYLE.CSS'    , $css);
         }
 
         if ($is_print) {
@@ -11555,12 +11555,17 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
         }
 
         $this->_infors($base, $tpl);
-        
+
         $param = $this->get_var('param');
         $param_id = $this->get_var('param_id');
         $inp = $this->get_var('inp');
         $tgl1 = $this->get_var('tgl1' , date('d-m-Y'));
         $tgl2 = $this->get_var('tgl2' , date('d-m-Y'));
+        $pid = $this->get_var('norm', '', 'txt');
+        $norm       = str_replace('-','',$pid);
+        $noreg = $this->get_var('noreg', '', 'txt');
+        $nama_pasien = $this->get_var('nama_pasien', '', 'txt');
+        $no_order = $this->get_var('no_order', '', 'txt');
 
         $dp = New Dateparse;
         $tpl->defineDynamicBlock('row');
@@ -11574,36 +11579,51 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             $addSQL .= '';
         }
 
-        if ($param) 
-            $addSQL .= " AND lower(lp.lpname) like lower('%".$param."%')";   
+        if ($param) {
+            $addSQL .= " AND lower(lp.lpname) like lower('%".$param."%')";
+        }
 
-        // $rsori_gadipake = $base->dbQuery("SELECT a.no_pesanan,a.nama_pemeriksaan,a.unit,a.normal,a.hasil,b.order_date,c.pid,d.name_real,
-        //                             (CASE WHEN c.is_inpatient is false 
-        //                                 THEN (SELECT name_short FROM department WHERE did = c.current_dept_nr) 
-        //                                 ELSE (SELECT z.class_name || ' - ' || y.room_prefix
-        //                                         FROM hotel_bed x,hotel_room y,hotel_class z
-        //                                         WHERE x.hbid = c.current_bed_nr AND x.hrid = y.hrid AND y.hcid = z.hcid) END) as dept
-        //                         FROM lab_hasil a
-        //                         INNER JOIN laboratory_order_chem b ON b.locid = a.no_pesanan
-        //                         INNER JOIN regpatient c ON b.regpid = c.regpid
-        //                         INNER JOIN person d ON d.pid = c.pid
-        //                         WHERE date(b.order_date) BETWEEN date('".$tgl1."') AND date('".$tgl2."') AND c.pid <> 0 
-        //                         $addSQL
-        //                         ORDER BY c.pid,b.order_date");
+        if ($norm) {
+            $addSQL .= " AND c.pid = $norm";
+        }
 
-                                $rs = $base->dbQuery("SELECT a.locid,lp.lpname as nama_pemeriksaan,dep.name_formal as unit,a.nnormal as normal,b.order_date,c.pid,d.name_real,
-                                    (CASE WHEN c.is_inpatient is false 
-                                        THEN (SELECT name_short FROM department WHERE did = c.current_dept_nr) 
-                                        ELSE (SELECT z.class_name || ' - ' || y.room_prefix
-                                                FROM hotel_bed x,hotel_room y,hotel_class z
-                                                WHERE x.hbid = c.current_bed_nr AND x.hrid = y.hrid AND y.hcid = z.hcid) END) as dept
-                                FROM laboratory_order_chem_detail a
-                                INNER JOIN laboratory_order_chem b ON b.locid = a.locid
-                                                                INNER JOIN laboratory_param lp ON lp.lpid=a.lpid
+        if ($noreg) {
+            $addSQL .= " AND c.no_reg = '$noreg'";
+        }
+
+        if ($nama_pasien) {
+            $addSQL .= " AND lower(d.name_real) LIKE LOWER('%".$nama_pasien."%')";
+        }
+
+        if ($no_order) {
+            $addSQL .= " AND b.locid = $no_order";
+        }
+
+        $rs = $base->dbQuery("SELECT b.locid,dep.name_formal as unit,b.order_date,c.pid,d.name_real
+                                , CASE WHEN c.is_inpatient IS FALSE THEN dep_current.name_short ELSE (hc.class_name || ' - ' || hr.room_prefix) END AS dept
+                                , c.no_reg
+				, CASE WHEN l.result_ft != '' THEN  l.result_ft ELSE l.test_nm END AS nama_kuman
+                                FROM laboratory_order_chem b 
+                                LEFT JOIN laboratory_bridging_order_chem_detail l ON b.locid::text = l.ono
                                 INNER JOIN regpatient c ON b.regpid = c.regpid
                                 INNER JOIN person d ON d.pid = c.pid
                                 INNER JOIN department dep ON dep.did = c.current_dept_nr
+                                LEFT JOIN department dep_current ON dep_current.did = c.current_dept_nr
+								LEFT JOIN hotel_bed hb ON hb.hbid = c.current_bed_nr
+								LEFT JOIN hotel_room hr ON hr.hrid = hb.hrid
+								LEFT JOIN hotel_class hc ON hc.hcid = hr.hcid
                                 WHERE date(b.order_date) BETWEEN date('".$tgl1."') AND date('".$tgl2."') AND c.pid <> 0 
+				AND EXISTS (
+					SELECT 1
+					FROM laboratory_order_chem_detail a
+					JOIN laboratory_param lp ON a.lpid = lp.lpid
+					JOIN lab_paramgroup lg ON lp.lpgid = lg.lpgid
+					WHERE a.locid = b.locid
+					AND lg.lpgid = '195'
+				)
+				AND b.is_finished = 't' AND l.test_group = 'MIKROBIOLOGI' 
+				AND lower(l.test_nm) LIKE '%kuman%'
+				AND COALESCE(NULLIF(l.authorize_dt, ''), NULL) IS NOT NULL
                                 $addSQL
                                 ORDER BY c.pid,b.order_date");
 
@@ -11616,27 +11636,32 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
             if ($rm == $rs->fields['pid']) {
                 $tpl->assignDynamic('row', array(
-                    'no' => '', 
+                    'no' => '',
                     'bghead' => '',
                     'nama' => '',
                     'norm' => '',
                     'tgl'   => date('d-m-Y',strtotime($rs->fields['order_date'])),
                     'dept' => $rs->fields['dept'],
-                    'param' => $rs->fields['nama_pemeriksaan'],
-            'locid' => $rs->fields['no_pesanan'],
-                    'hasil' => $rs->fields['hasil'] == '' ? '' : ($rs->fields['hasil']." ".$rs->fields['unit']." (Nilai Normal : ".$rs->fields['normal'].")"),
+                    'locid' => $rs->fields['locid'],
+                    //'hasil' => $rs->fields['hasil_kultur'],
+                    'hasil' => '',
+                    'VREG'  => $rs->fields['no_reg'],
+                    'kuman' => $rs->fields['nama_kuman'],
                 ));
             }else{
                 $tpl->assignDynamic('row', array(
-                    'no' => $no++, 
+                    'no' => $no++,
                     'bghead' => '#c3edea',
                     'nama' => $rs->fields['name_real'],
                     'norm' => $rs->fields['pid'],
                     'tgl'   => date('d-m-Y',strtotime($rs->fields['order_date'])),
                     'dept' => $rs->fields['dept'],
                     'param' => $rs->fields['nama_pemeriksaan'],
-            'locid' => $rs->fields['no_pesanan'],
-                    'hasil' => $rs->fields['hasil'] == '' ? '' : ($rs->fields['hasil']." ".$rs->fields['unit']." (Nilai Normal : ".$rs->fields['normal'].")"),
+                    'locid' => $rs->fields['locid'],
+                    //'hasil' => $rs->fields['hasil_kultur'],
+                    'hasil' => '',
+                    'VREG'  => $rs->fields['no_reg'],
+                    'kuman' => $rs->fields['nama_kuman'],
                 ));
             }
 
@@ -11655,12 +11680,16 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             'param'        => $param,
             'param_id'        => $param_id,
             'cbtipe'    => $cb_tipe_pasien,
-            'TITLE'         => $base->getLang("Laporan Hasil Laboratorium"),
+            'TITLE'         => $base->getLang("Laporan Hasil Kultur Pasien"),
+            'norm'          => $norm,
+            'noreg'         => $noreg,
+            'nama_pasien'   => $nama_pasien,
+            'no_order'      => $no_order,
             'MYSID' => SID,
         ));
 
-        $this->tpl = $tpl; 
-    }
+        $this->tpl = $tpl;
+     }
 
     function sub_searchParamLab($base)/*{{{*/
     {

@@ -272,12 +272,13 @@ var AskepForm =
         .attr('title', 'Dokumen Sudah Dilakukan Request E-Sign')
     }
     $('#request_esign').on('click', AskepForm.SelectSigner);
-
+    
     if ($('#is_use_esign_configs').val() == 't' && $('[name="adlid"]').val() != '') {
       AskepForm.initTableEsignInfo();
     } else {
       $('#row-signer-container').hide();
     }
+   
   },
 
   initTemplates: function() {
@@ -450,33 +451,41 @@ var AskepForm =
     return false;
   },
 
-  showCombo: function (obj, param, regpid)
+  showCombo: function (obj, param, regpid, params = {})
   {
     regpid = typeof regpid !== 'undefined' ? regpid : regpid;
-    $.ajax({
+
+    return $.ajax({
       url         : _PATH + '/modules/patient/patient_medical_document/',
-      data        : { cmd: 'getCombo', param: param, regpid: regpid },
+      data        : { cmd: 'getCombo', param: param, regpid: regpid, ...params },
       dataType    : 'JSON',
 
-      success     : function (data)
-                  {
-                    for (var i = 0; i < data.length; i++)
-                      $(obj).append($("<option></option>").attr("value", data[i].pid).text(data[i].nama));
+      success     : function (data) {
+                      for (var i = 0; i < data.length; i++) {
+                        var $option = $("<option></option>")
+                          .attr("value", data[i].pid)
+                          .text(data[i].nama);
+                        
+                        // Assign other keys as data attributes
+                        $.each(data[i], function (key, value) {
+                          if (key !== "pid" && key !== "nama" && isNaN(key)) {
+                            $option.attr("data-" + key, value);
+                          }
+                        });
+                        
+                        $(obj).append($option);
+                      }
+                    
+                      $.each(arr_select, function () {
+                        $('[name="' + this.obj + '"]')
+                          .attr("selected", "selected")
+                          .val(this.nilai);
+                      });
+                    },
 
-                    $.each(arr_select, function ()
-                    {
-                      // $('[name="'+this.obj+'"]').val(this.nilai);
-                      $('[name="' + this.obj + '"]').attr("selected", "selected").val(this.nilai);
-                      
-
-                    }); 
-                  },
-
-      error       : function (req, stat, err)
-                  {
-                  }
+      error       : function (req, stat, err) {}
     });
-  },
+  }, 
 
   //Japar: buat ambil data otomatis, ini buat fungsi deteksi dulu
   detectFunction: function() {
@@ -928,7 +937,6 @@ var AskepForm =
       }
     });
   },
-
   initTableEsignInfo: function () {
     try {
       let data_signer = JSON.parse($('#data_signer').html());

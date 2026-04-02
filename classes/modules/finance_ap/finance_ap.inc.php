@@ -5802,7 +5802,7 @@ $pilih		= "";
             'VTGL_PO' => "", 'VFAKTUR_PAJAK' => "", 'VTERM' => "", 'VTGL_FAKTUR' => "",
             'VNAMA_SUPP' => "", 'VDUE_DATE' => "", 'VPO_AMOUNT' => "", 'VSUPP_INVOICE' => "",
             'VCURR_PO' => "", 'VCURR_RATE' => "", 'DUE7' => "", 'DUE14' => "", 'DUE21' => "",
-            'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'VKET_PO' => "", 'VKET_AP' => "",
+            'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'DUE90' => "" ,'VKET_PO' => "", 'VKET_AP' => "",
             'VPPN_RP' => "", 'VPPH_RP'=> "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
             'HIDE3' => ($act == '2') ? "display:none;" : "", 'HIDE5' =>
             "style='display:none;'", 'VCMD' => ($act == '2') ? "act_update_ap_consignee" :
@@ -5918,7 +5918,7 @@ $pilih		= "";
                 "selected='selected'" : "", 'DUE21' => ($jum_hari == 21) ? "selected='selected'" :
                 "", 'DUE30' => ($jum_hari == 30) ? "selected='selected'" : "", 'DUE45' => ($jum_hari ==
                 45) ? "selected='selected'" : "", 'DUE60' => ($jum_hari == 60) ?
-                "selected='selected'" : "", ));
+		"selected='selected'" : "", 'DUE90' => ($juml_hari == 90) ? "selected='selected'" : "" ));
 
             $subtotal = 0;
             while (!$rs->EOF)

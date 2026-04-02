@@ -32,24 +32,26 @@
 		<thead>
 			<tr>
 				<th width="5%">No</th>
-				<th width="7%">No. MR</th>
-				<th>Nama Pasien</th>
-				<th>Tgl. Order</th>
-				<th>Unit</th>
-				<th>Parameter</th>
-				<th>Hasil</th>
+                <th width="7%">No. MR</th>
+                <th>Nama Pasien</th>
+                <th>No Registrasi</th>
+                <th>Tgl. Order</th>
+                <th>Unit</th>
+                <th>No. Order</th>
+                <th>Nama Kuman</th>
 			</tr>
 		</thead>
 		<tbody>
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			<tr style="background-color: {bghead}">
-				<td>{no}</td>
-				<td>{norm}</td>
-				<td>{nama}</td>
-				<td>{tgl}</td>
-				<td>{dept}</td>
-				<td>{param}</td>
-				<td>{hasil}</td>
+				 <td>{no}</td>
+                <td>{norm}</td>
+                <td>{nama}</td>
+                <td>{VREG}</td>
+                <td>{tgl}</td>
+                <td>{dept}</td>
+                <td>{locid}</td>
+                <td>{kuman}</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 		</tbody>

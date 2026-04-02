@@ -465,9 +465,9 @@ class tarif_operasi_upload extends operasi
 						$rec['kso']				= number_format($csv[0][$n+35],2,'.','');
 						$rec['unit_cost_ro']	= number_format($csv[0][$n+36],2,'.','');
 						
-						$rec['cost_dr_alat']	= number_format($csv[0][$n+36],2,'.','');
-						$rec['sales_rs_alat']	= number_format($csv[0][$n+37],2,'.','');
-						$rec['unit_cost_alat']	= number_format($csv[0][$n+38],2,'.','');
+						$rec['cost_dr_alat']	= number_format($csv[0][$n+37],2,'.','');
+						$rec['sales_rs_alat']	= number_format($csv[0][$n+38],2,'.','');
+						$rec['unit_cost_alat']	= number_format($csv[0][$n+40],2,'.','');
 							
 						
 						$cek_ortsid = $base->dbGetOne("SELECT count(ortsid) 
