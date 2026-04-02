@@ -8590,9 +8590,9 @@ where xa.pengid  = xb.pengid
           $sql = "SELECT TRIM(
                   y.detailnote
                         || CASE 
-                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(COALESCE(gaa.invoice_num, y.reff_code),'#- ','') || '%' 
+                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(COALESCE(gaa.invoice_num, COALESCE(y.reff_code,'')),'#- ','') || '%' 
                         THEN '' 
-                        ELSE ' ' || COALESCE(gaa.invoice_num, y.reff_code) 
+                        ELSE ' ' || COALESCE(gaa.invoice_num, COALESCE(y.reff_code,'')) 
                         END
                         || CASE 
                         WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(rp.kode_reg || rp.no_reg,'#- ','') || '%' 
