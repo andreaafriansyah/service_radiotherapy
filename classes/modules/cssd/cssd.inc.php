@@ -502,7 +502,7 @@
 
         function sub_approve_cssd($base) /*{{{*/
         {
-            if($this->S['userdata']->pid == 1) $base->db->debug = true;
+            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('cssd/approve_cssd.html');
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
@@ -566,7 +566,7 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT a.kode_brg, a.keterangan,
+            $sql = "SELECT a.kode_brg, a.keterangan, a.kode_trans_d, a.rreid,
                         CASE 
                             WHEN (a.kode_reuse = '' OR a.kode_reuse = '-') AND a.status = '1' 
                             THEN j.kode_reuse 
