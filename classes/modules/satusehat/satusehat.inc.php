@@ -176,14 +176,14 @@ class SatuSehat extends Modules
     $base->dbsetMode(ADODB_FETCH_ASSOC);
     $offset = $this->get_var('start', 0, 'int');
     $limit = $this->get_var('length', 0, 'int');
-    $nama = $this->get_var('nama', '', 'txt');
+    $nama = strtolower($this->get_var('nama', '', 'txt'));
     $nik = $this->get_var('nik', 0, 'txt');
     $have_ihs = $this->get_var('have_ihs', 'true', 'txt');
     $tipe_ihs = $this->get_var('tipe_ihs', 1, 'int');
     $tipe_nakes_ihs = $this->get_var('tipe_nakes_ihs', 0, 'int');
 
     $sql_where = '';
-    if ($nama) $sql_where .= " AND name_real ILIKE '%$nama%' ";
+    if ($nama) $sql_where .= " AND LOWER(TRIM(name_real)) LIKE '%$nama%' ";
     if ($nik) $sql_where .= " AND nat_id_nr = '$nik' ";
 
     if ($tipe_ihs === 1) {
@@ -257,8 +257,11 @@ class SatuSehat extends Modules
     $baseUrl = $result->fields["data"] . $endpoint;
 
     if ($url !== "") {
+      if (substr($url, -1) !== '/' && strpos($url, 'accesstoken') === false) {
+        $url .= '/';
+      }
       $baseUrl = $url . $endpoint;
-    }
+    } 
 
     $client = curl_init();
     curl_setopt($client, CURLOPT_RETURNTRANSFER, true);
@@ -281,10 +284,6 @@ class SatuSehat extends Modules
 
     curl_setopt($client, CURLOPT_URL, $baseUrl);
 
-    $batas_akses = 10; //detik
-    curl_setopt($client,CURLOPT_CONNECTTIMEOUT,$batas_akses);
-    curl_setopt($client,CURLOPT_TIMEOUT,$batas_akses);
-
     try {
       $response = curl_exec($client);
 
@@ -302,26 +301,9 @@ class SatuSehat extends Modules
 
       return $decodedResponse;
     } catch (Exception $error) {
-      if (curl_errno($client) == 28) { // timeout
-        $result = [
-            'metadata' => [
-                'message' => 'Waktu akses URL lebih dari waktu yang ditentukan !! (' . $batas_akses . ' detik)',
-                'status'  => 666
-            ]
-        ];
-        curl_close($client);
-        return json_encode($result);
-      }else{
-        curl_close($client);
+      curl_close($client);
 
-        $result = [
-          'metadata' => [
-              'message' => 'Error saat mengirim ke Satusehat: ' . $error->getMessage(),
-              'status'  => 666
-          ]
-        ];
-        return json_encode($result);
-      }
+      throw new Exception($error->getMessage(), $error->getCode());
     }
   }
 
@@ -335,7 +317,7 @@ class SatuSehat extends Modules
 
     if (!$token) {
       try {
-        $token = $this->request_new_token($base);
+        $token = self::request_new_token($base);
       } catch (Exception $e) {
         throw new Exception($e->getMessage() || "Gagal mengambil token");
       }
