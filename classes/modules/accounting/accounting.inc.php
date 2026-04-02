@@ -8597,7 +8597,7 @@ where xa.pengid  = xb.pengid
                         || CASE 
                         WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(rp.kode_reg || rp.no_reg,'#- ','') || '%' 
                         THEN '' 
-                        ELSE ' ' || rp.kode_reg || '-' || rp.no_reg 
+                        ELSE ' ' || COALESCE(rp.kode_reg,'') || '-' || COALESCE(rp.no_reg,'') 
                         END ) AS detailnote,to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, y.other_id,
                  x.coatid, x.coaid, x.coaname, x.coacode, x.default_account,
                  y.gltdid, y.gltid, y.reff_code,y.debet,y.credit, y.regpid, y.dccid, y.reff_id,  a.reff_id as id_doc, -- add rezon
