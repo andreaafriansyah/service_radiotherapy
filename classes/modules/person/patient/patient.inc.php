@@ -2602,6 +2602,8 @@ WHERE A.did=0";
 			
 			$base->getLang('Transfer / Mutasi Kamar') => array('pasien_terdaftar.png','?mod=act_hotelservice_search_patient_2&'. MYSID),
 			// $base->getLang('Konfirmasi Penunjang Medis') => array('setup.png','?mod=fo_konfirmasi_jangmed&cmd=konfirmasi_penunjang_medis&' . MYSID),
+	
+			$base->getLang('Verifikasi KYC Satu Sehat') => array('pasien_terdaftar.png', '?mod=kyc_satusehat&' . MYSID),
 
 			$base->getLang('Laporan') => array('poliklinik.png', array(
 	        	//$base->getLang('Daftar Antrian') => '?mod=poly_wait&'. MYSID,
@@ -44021,6 +44023,57 @@ error_reporting(E_ALL & ~E_NOTICE);
 
 			die("<script>window.location.replace('?mod=patient_noheader&cmd=general_consent&regpid=$regpid&pid=$pid&from=$from&page=$page&".MYSID."');</script>");
 		} /*}}}*/
+
+		function sub_kyc_satusehat($base)
+	{
+		$tpl = $base->_get_tpl('kyc_satusehat.html');
+		$token = $this->generateSatusehatServiceToken($base);	
+		$satusehatServiceUrl = $base->dbGetOne("SELECT data from configs_rs where confname = 'satusehat_service_url'");
+		$agent = $base->dbQuery("SELECT name_real, nat_id_nr FROM person WHERE pid = {$this->S['userdata']->pid}");
+
+	
+		$url = '';
+		$MYSID = MYSID;
+		
+		$main = "<script>window.location.href = '?mod=patient&{$MYSID}' </script>" ;
+		
+		$client = curl_init();
+		curl_setopt_array($client, array(
+			CURLOPT_URL => $satusehatServiceUrl . '/api/kyc/generate-url',
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_HTTPHEADER => array(
+				"Accept: application/json",
+				"Content-Type: application/json",
+				"Authorization: Bearer {$token}",
+			),
+			CURLOPT_POST => false,
+			CURLOPT_CUSTOMREQUEST => 'GET',
+			CURLOPT_POSTFIELDS => json_encode(array(
+				'agent_name' => $agent->fields['name_real'],
+				'agent_nik' => $agent->fields['nat_id_nr'],
+			)),
+		));
+		
+		$response = curl_exec($client);
+		if (curl_errno($client)) {
+			$error = '<script>alert("Gagal terhubung dengan satusehat")</script>';
+		}
+		curl_close($client);
+		$decodedResponse = json_decode($response);
+		echo $satusehatServiceUrl;
+		print_r($decodedResponse);
+		die();
+		if (!$decodedResponse || !$decodedResponse->success) {
+			$error = '<script>alert("Terjadi kesalahan sistem")</script>';
+		}
+		if ($decodedResponse->success) {
+			$url = "<script>NewWindow('{$decodedResponse->data->url}', 'detailStatusIntegrasi', 1200, 800, 'no');</script>";
+		}
+		$tpl->assign(array(
+			'url' => $url . $error . $main,
+		));
+		$this->tpl = $tpl;
+	}
 
 		function generateSatusehatServiceToken($base)
 		{

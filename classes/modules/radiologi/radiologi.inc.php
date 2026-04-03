@@ -2994,10 +2994,10 @@ class radiologi extends modules
 			{
 				if ($is_satusehat_enabled && $should_send_satusehat) {
 					require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+					loadclass('modules.pacs');
+					$pacs = new pacs($base);
 					$satusehatResult = $pacs->_send_satusehat_radencounter($base, $regpid);
 					if (!$satusehatResult['success']) {
-						$base->db->rollbackTrans();
-
 						if ($satusehatResult['status'] == 'error') {
 							$errorMessage = !empty($satusehatResult['detail'])
 								? $satusehatResult['detail']
@@ -9357,7 +9357,7 @@ class radiologi extends modules
 			'vchecked_read'	=> ($rs->fields['is_notread']=='f')?'checked':'',
 			'VSC'			=> ($rs->fields['rgrid']==91) ? '' : 'none',
 			'CHKSC'			=> ($rs->fields['is_second_lock']=='t') ? 'checked' : '',
-			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, true, 2, $rs->fields['roid'], $rs->fields['rsid']),
+			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, false, 2, $rs->fields['roid'], $rs->fields['rsid']),
 			));
 
 			// s: data item

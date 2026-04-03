@@ -339,17 +339,17 @@ $(document).ready(function()
         check_input();
     });   
     
-    // $("input#nilai_normal").click(function(event)
-    // {
-    //     var vroid  = $(this).parent().parent().parent().find("#roid").val();
-    //     var vrsid  = $(this).parent().parent().parent().find("#rsid").val();
-    //     var doc_id = $("#doctor_id").val();
-    //     if(doc_id=="") {
-    //         alert('Ahli Radiologi Yang Memeriksa harus dipilih');
-    //     } else {
-    //         NewWindow('?mod=formula_select&doc_id='+doc_id+'&roid='+vroid+'&rsid='+vrsid+'&is_rad=t&{SID}','select_formula',900,600,'yes'); 
-	// 			}
-    // });
+     $("input#nilai_normal").click(function(event)
+     {
+         var vroid  = $(this).parent().parent().parent().find("#roid").val();
+         var vrsid  = $(this).parent().parent().parent().find("#rsid").val();
+         var doc_id = $("#doctor_id").val();
+         if(doc_id=="") {
+             alert('Ahli Radiologi Yang Memeriksa harus dipilih');
+         } else {
+             NewWindow('?mod=formula_select&doc_id='+doc_id+'&roid='+vroid+'&rsid='+vrsid+'&is_rad=t&{SID}','select_formula',900,600,'yes'); 
+	 			}
+     });
     
     //add icep
     $("input#upload_image").click(function(event){
@@ -1223,23 +1223,21 @@ function sendDicomRouterRequest($btn) {
                         </tr>
                         <tr>
                             <td class="label">STATUS SATUSEHAT</td>
-                            <td><strong>{SATUSEHAT_STATUS}</strong> {SATUSEHAT_RETRY_BTN}</td>
+                            <td><strong>{SATUSEHAT_STATUS}</strong> {SATUSEHAT_RETRY_BTN} 
+			    	<a href="?mod=pacs_popup&cmd=popup_add_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Add Worklist" onClick="if(confirm('Apakah anda yakin?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/save.gif"></a>
+
+                                <a href="?mod=pacs_popup&cmd=change_status_popup&roid={VROID}&{SID}" title="PACS : Edit Status" onClick="NewWindow(this.href,'pacs_change_status','500','300','yes');return false;"><img src="images/edit.gif"></a>
+
+                                    <a href="#" onclick="submitPacsPost(); return false;" title="PACS : View Image">
+                                    <img src="images/mark5.gif" alt="View Gambar" />
+                                </a>
+
+                                <a href="?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Remove Worklist" onClick="if(confirm('Apakah anda yakin hapus worklist PACS?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/mark1.gif"></a>
+			    </td>
                         </tr>
                         <tr class="pacs-action-row">
                             <td>[{VROID}]</td>
-                            <!-- <td>
-                                <a href="" title="PACS : Refresh Status" onClick="window.location.reload(); return false;"><img src="images/refresh.png"></a>
-                                
-                                <a href="?mod=pacs_popup&cmd=popup_add_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Add Worklist" onClick="if(confirm('Apakah anda yakin?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/save.gif"></a>
-                                
-                                <a href="?mod=pacs_popup&cmd=change_status_popup&roid={VROID}&{SID}" title="PACS : Edit Status" onClick="NewWindow(this.href,'pacs_change_status','500','300','yes');return false;"><img src="images/edit.gif"></a> 
-                                
-				    <a href="#" onclick="submitPacsPost(); return false;" title="PACS : View Image">
-                                    <img src="images/mark5.gif" alt="View Gambar" />
-                                </a>
-                                
-                                <a href="?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Remove Worklist" onClick="if(confirm('Apakah anda yakin hapus worklist PACS?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/mark1.gif"></a>                    
-                            </td> -->
+                       
                             <td>{PACS_ACTIONS}</td>
                         </tr>
                     </table> 
