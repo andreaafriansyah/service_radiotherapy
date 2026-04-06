@@ -8762,12 +8762,12 @@ class radiologi extends modules
 			'_IS_ALLOW_EXPERTISE' => 't',
 		));
 	}
-	if ($this->S['userdata']->is_admin == 't') {
+	
 		$tpl->assign(array(
 			'tinyMCEDisabled' => '0',
 			'_IS_ADMIN' => 't',
 		));
-	}
+
 
 	$statusbill = $this->_statusBayar($base,$regpid,$romid);
 
@@ -12863,28 +12863,43 @@ class radiologi extends modules
     }
 
     // Check logsatusehat table for the latest sendradorder status
-    $logCheck = $base->dbQuery("
-      SELECT status_kirim, status_code, resp_error, created_at
-      FROM logsatusehat_manual
-      WHERE regpid = '".$regpid."'
-        AND tipe = 'Create Encounter'
-      ORDER BY created_at DESC
-      LIMIT 1
-    ");
+    	$logCheckEncounter = $base->dbQuery("SELECT status_kirim, status_code
+    			FROM logsatusehat_manual
+    			WHERE regpid = '".$regpid."'
+      				AND tipe = 'Create Encounter'
+    			ORDER BY created_at DESC
+			LIMIT 1");
 
-    if ($logCheck->EOF) {
-      return '';
-    }
+	$logCheckSR = $base->dbQuery("SELECT status_kirim, status_code
+    			FROM logsatusehat_manual
+    			WHERE regpid = '".$regpid."'
+      				AND tipe = 'Create Radiology Service Request'
+    			ORDER BY created_at DESC
+    			LIMIT 1");
 
-    $status_kirim = $logCheck->fields['status_kirim'];
-    $status_code = $logCheck->fields['status_code'];
+	if ($logCheckEncounter->EOF || $logCheckSR->EOF) {
+    		return '';
+	}
 
-    // Success: status_kirim = true and status_code = 200
-    if (($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') && ($status_code == '200' || $status_code == 200)) {
-      return '<span style="color: green;">✓ Berhasil</span>';
-    } else {
-      return '<span style="color: red;">✗ Gagal</span>';
-    }
+	// helper untuk cek sukses
+	$isSuccess = function ($status_kirim, $status_code) {
+    		return in_array($status_kirim, [true, 't', '1'], true)
+        	&& (string)$status_code === '200';
+	};
+
+	$successEn = $isSuccess(
+    		$logCheckEncounter->fields['status_kirim'],
+    		$logCheckEncounter->fields['status_code']
+	);
+
+	$successSR = $isSuccess(
+ 	   $logCheckSR->fields['status_kirim'],
+    	   $logCheckSR->fields['status_code']
+	);
+
+	if ($successEn && $successSR) {
+    		return '<span style="color: green;">✓ Berhasil</span>';
+	} 
   }
 
   function _get_satusehat_retry_button($base, $regpid, $roid)
@@ -12896,29 +12911,44 @@ class radiologi extends modules
       return '';
     }
 
-    // Check logsatusehat table for the latest sendradorder status
-    $logCheck = $base->dbQuery("
-      SELECT status_kirim, status_code
-      FROM logsatusehat_manual
-      WHERE regpid = '".$regpid."'
-        AND tipe = 'Create Encounter'
-      ORDER BY created_at DESC
-      LIMIT 1
-    ");
+	$logCheckEncounter = $base->dbQuery("SELECT status_kirim, status_code
+                        FROM logsatusehat_manual
+                        WHERE regpid = '".$regpid."'
+                                AND tipe = 'Create Encounter'
+                        ORDER BY created_at DESC
+                        LIMIT 1");
 
-    if ($logCheck->EOF) {
+        $logCheckSR = $base->dbQuery("SELECT status_kirim, status_code
+                        FROM logsatusehat_manual
+                        WHERE regpid = '".$regpid."'
+                                AND tipe = 'Create Radiology Service Request'
+                        ORDER BY created_at DESC
+                        LIMIT 1");
+
+        if ($logCheckEncounter->EOF || $logCheckSR->EOF) {
       // No log entry, show retry button
-      return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>';
-    }
+      		return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>';
+    } 
 
-    $status_kirim = $logCheck->fields['status_kirim'];
-    $status_code = $logCheck->fields['status_code'];
+        // helper untuk cek sukses
+        $isSuccess = function ($status_kirim, $status_code) {
+                return in_array($status_kirim, [true, 't', '1'], true)
+                && (string)$status_code === '200';
+        };
 
-    // Show retry button if failed or rejected (not success)
-    if (!(($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') && ($status_code == '200' || $status_code == 200))) {
-      return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>';
-    }
+        $successEn = $isSuccess(
+                $logCheckEncounter->fields['status_kirim'],
+                $logCheckEncounter->fields['status_code']
+        );
 
+        $successSR = $isSuccess(
+           $logCheckSR->fields['status_kirim'],
+           $logCheckSR->fields['status_code']
+	);
+
+        if (!$successEn || !$successSR) {
+               return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>'; 
+        }
     return '';
   }
 

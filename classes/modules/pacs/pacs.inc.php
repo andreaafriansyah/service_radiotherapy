@@ -155,8 +155,8 @@ class pacs extends Modules
         $resp_error = $logCheck->fields['resp_error'];
 
         // Check if successful: status_kirim = true and status_code = 200
-        if ($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') {
-          if ($status_code == '200' || $status_code == 200) {
+        if ($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') {	
+	   if ($status_code == '200' || $status_code == 200) {
             if (empty($result['message'])) {
               $result['message'] = 'Data radiologi berhasil dikirim ke Satusehat';
             }
@@ -245,6 +245,56 @@ class pacs extends Modules
     // die('<script>alert("'.$return['status_desc'].'");window.opener.location.reload();window.close();</script>');    
   }
 
+  function _retry_satusehat_radencounter($base, $regpid)
+  {
+	$status_satusehat_raw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'status_pengiriman_radiologi'"));
+        $is_satusehat_enabled = in_array($status_satusehat_raw, array('t','true','1'), true);
+        $router_as_mwl_raw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'radiologi_dicom_router_as_mwl'"));
+        $use_dicom_router_mwl = in_array($router_as_mwl_raw, array('t','true','1'), true);
+        $should_send_satusehat = false;
+        $kirim_satusehat_submitted = 't';
+
+	if ($is_satusehat_enabled) {
+                 $current_flag_raw = strtolower((string)$base->dbGetOne("SELECT satusehat FROM regpatient WHERE regpid = ".$regpid));
+                 $should_send_satusehat = in_array($current_flag_raw, array('t','true','1'), true);
+                 if (in_array($kirim_satusehat_submitted, array('1','t','true'), true)) {
+                        $kirim_satusehat_value = strtolower((string)$this->get_var('kirim_satusehat', 't', 'txt'));
+                        $new_flag = in_array($kirim_satusehat_value, array('t','true','1','on'), true) ? 't' : 'f';
+                        $base->dbQuery("UPDATE regpatient SET satusehat = '".$new_flag."' WHERE regpid = ".$regpid);
+                        $should_send_satusehat = ($new_flag === 't');
+                 }
+       }
+
+       $result = array(
+	      	'success' => true,
+      		'message' => '',
+      		'error' => ''
+       );
+
+
+       if ($is_satusehat_enabled && $should_send_satusehat) {  
+            $satusehatResult = $this->_send_satusehat_radencounter($base, $regpid);
+            if (!$satusehatResult['success']) {
+                 if ($satusehatResult['status'] == 'error') {
+                      	$result['success'] = false;
+			$result['error'] = 'Pengiriman ke Satusehat belum berhasil';
+                 } else {
+                      	$result['success'] = false;
+		        $result['error'] = 'Pengiriman ke Satusehat belum berhasil';
+                 }
+
+                 $errorMessage = addslashes($errorMessage);
+                 echo "<script>alert('{$errorMessage}');</script>"; 
+	    }else{
+		$result['success'] = true;
+                $result['message'] = 'Pengiriman ke Satusehat berhasil.';
+
+	    }
+       }
+
+       return $result;
+  }
+
    function sub_retry_satusehat_radorder($base)
   {
     $regpid = $this->get_var('regpid', 0, 'int');
@@ -254,7 +304,28 @@ class pacs extends Modules
       die(json_encode(array('success' => false, 'message' => 'regpid tidak ditemukan')));
     }
 
-    $result = $this->_send_satusehat_radorder($base, $regpid);
+    $logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+        FROM logsatusehat_manual
+        WHERE regpid = '".intval($regpid)."'
+          AND tipe = 'Create Encounter'
+        ORDER BY created_at DESC
+        LIMIT 1");
+
+    if($logCheck->EOF || $logCheck->fields['status_code'] != 200){
+	    $result = $this->_retry_satusehat_radencounter($base, $regpid);
+    }
+    
+
+    $logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+        FROM logsatusehat_manual
+        WHERE regpid = '".intval($regpid)."'
+          AND tipe = 'Create Radiology Service Request'
+        ORDER BY created_at DESC
+        LIMIT 1");
+
+    if ($logCheck->EOF || $logCheck->fields['status_code'] != 200) {
+    	$result = $this->_send_satusehat_radorder($base, $regpid);
+    }  
 
     // Return JSON response for AJAX call
     header('Content-Type: application/json');
@@ -296,6 +367,7 @@ class pacs extends Modules
     try {
       $token = Satusehat::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
       $apiResponse = SatuSehat::sent_request($base, $endpoint, [], 'GET', $baseUrl, false, $token);
+      
       if (is_object($apiResponse)) {
         if (!empty($apiResponse->message)) {
           $result['message'] = $apiResponse->message;
