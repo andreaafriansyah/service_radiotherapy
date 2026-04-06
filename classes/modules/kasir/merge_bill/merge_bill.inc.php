@@ -318,7 +318,8 @@ class merge_bill extends kasir
   
   function sub_mergeBillConfirmAct($base)
   {
- 	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+ 	#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	#myprint_r($_POST);
 
   $idMerge = $this->get_var('idMerge');
 	$vidMerge = trim($idMerge, ',');
@@ -356,13 +357,23 @@ class merge_bill extends kasir
 	//die($cektipeins);
 	
 	# PENYELARASAN TARIF 
-	$sql = "SELECT a.fgid, a.ifirm_id, a.regpid, a.no_reg
-			FROM regpatient a				 
+	$sql = "SELECT a.fgid, a.ifirm_id, a.regpid, a.no_reg, a.is_inpatient, a.current_dept_nr
+			FROM regpatient a
 			WHERE a.regpid IN (
 				  SELECT z.regpid
 				  FROM regpatient z
 				  WHERE z.no_reg IN ($vidMerge))";
 	$rs = $base->dbQuery($sql);
+
+	$allRajal = false;
+	$jumRajal = 0;
+	while(!$rs->EOF){
+		if($rs->fields['is_inpatient'] != 't' && $rs->fields['current_dept_nr'] != 18) $jumRajal++;
+		$rs->moveNext();
+	}
+	if($jumRajal == $rs->recordCount()) $allRajal = true;
+	$rs->moveFirst();
+
 	if(!$rs->EOF) while(!$rs->EOF) {
 		# TARIF dirubah sesuai dengan tarif tipe yang dipilih
 		if($rs->fields['fgid']<>$cekFGID) 
@@ -382,10 +393,16 @@ class merge_bill extends kasir
 			$rd_info = $base->dbQuery($sqd_info);
 					
 			//echo 'test joko 1 : '.$rd_info->fields['ifirm_id'];
-			
+
+			$add_adm_rajal = "";
+			if($allRajal == true){
+				# tid: 212051: selain IGD dan Ranap, adm gak perlu di merge
+				$add_adm_rajal = " AND bphid NOT IN (1)";
+			}
+
 			$sqd = "SELECT bprid, bphid, bill_id, numcount, regpid, doctor_id, input_date, periode_id
 					FROM bill_patient_row 
-					WHERE bpid IS NULL AND bphid NOT IN (16,40) AND regpid=".$rs->fields['regpid']." ORDER BY bphid";
+					WHERE bpid IS NULL AND bphid NOT IN (16,40) AND regpid=".$rs->fields['regpid']."$add_adm_rajal ORDER BY bphid";
 			$rd = $base->dbQuery($sqd);
 			$i = 0;			
 			if(!$rd->EOF) while(!$rd->EOF) {				
@@ -454,7 +471,7 @@ class merge_bill extends kasir
 		{
 			$sqlu = "UPDATE bill_patient_row 
 					 SET is_fix = NULL
-					 WHERE bpid IS NULL AND regpid = ".$rs->fields['regpid'];
+					 WHERE bpid IS NULL AND regpid = ".$rs->fields['regpid']."$add_adm_rajal";
 			if($ok) $ok = $base->dbQuery($sqlu);
 			else break;			
 		}
@@ -550,12 +567,30 @@ ORDER BY bb.reg_date  ) x ORDER BY x.confirm_pid = 0 DESC");
 }
 		}
 
+		$add_adm_rajal = "";
+               	if($allRajal == true){
+			# tid: 212051: selain IGD dan Ranap, adm gak perlu di merge
+                    	$add_adm_rajal = " AND bphid NOT IN (1)";
+              	}
 		$sqlu = "UPDATE bill_patient_row 
 			SET regpid=$idDept, from_regpid=".$rs->fields['regpid']." 
 				,user_merge=".$_SESSION['userdata']->pid." 
 				,time_merge='NOW()' 
-			WHERE bpid IS NULL AND regpid=".$rs->fields['regpid'];
+			WHERE bpid IS NULL AND regpid=".$rs->fields['regpid']."$add_adm_rajal";
 		if($ok) $ok = $base->dbQuery($sqlu);
+
+		# tid: 212051
+		# hapus dan backup bill adm nya
+		if($allRajal == true){
+			$login_id = $_SESSION['userdata']->pid;
+			$backup_id = $myid = rand(1000000,9999999); // nyapain dengan yang di classes/modules/kasir/view_bill/view_bill.inc.php hehe
+			$backup_time = date('Y-m-d H:i:s');
+			$sqli = "INSERT INTO bill_patient_row_backup2 SELECT $login_id,$backup_id,'$backup_time', * FROM bill_patient_row WHERE bphid = 1 AND regpid = ".$rs->fields['regpid'];
+			if($ok) $ok = $base->dbQuery($sqli);
+
+			$sqld = "DELETE FROM bill_patient_row WHERE bphid = 1 AND regpid = " . $rs->fields['regpid'];
+			if($ok) $ok = $base->dbQuery($sqld);
+		}
 		
 		/*$cek = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'auto_discharge_from_merge_bill' ");
 		if($cek == 't')
