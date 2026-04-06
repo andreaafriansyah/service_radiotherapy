@@ -44060,9 +44060,7 @@ error_reporting(E_ALL & ~E_NOTICE);
 		}
 		curl_close($client);
 		$decodedResponse = json_decode($response);
-		echo $satusehatServiceUrl;
-		print_r($decodedResponse);
-		die();
+		
 		if (!$decodedResponse || !$decodedResponse->success) {
 			$error = '<script>alert("Terjadi kesalahan sistem")</script>';
 		}

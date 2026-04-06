@@ -26,12 +26,10 @@
     	s += '&nores=' + document.frm_main.nores2.value;
         s += '&kode_gk=' + document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
     	s += '&dr_id=' + document.frm_main.dr_id.options[document.frm_main.dr_id.selectedIndex].value;
-    	s += '&id_resep=' + document.frm_main.id_resep.value;
-    	s += '&ooid=' + document.frm_main.ooid.value;
-    	s += '&from_or=' + document.frm_main.from_or.value;
+    	s += '&id_resep=' + document.frm_main.id_resep.value;	
     	s += '&tambahan_kasir=' + document.frm_main.tambahan_kasir.value;
 
-        location_x = '?mod=patient_obat&cmd=resep_baru&inp=remove&regpid={VREGPID}&pid={VPID}&num='+kode+'&ktd='+ktd+s+'&{SID}';
+        location_x = '?mod=patient_obat&cmd=resep_baru_reuse&inp=remove&regpid={VREGPID}&pid={VPID}&num='+kode+'&ktd='+ktd+s+'&{SID}';
     }
 
     async function delete_row (rowid, obj, kode, ktd)

@@ -968,7 +968,7 @@ class lab_tarif_upload extends laboratory
 
       if($myact=='upload')
       {
-        $base->db->debug = true;
+
 
         require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
         require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
@@ -1154,8 +1154,6 @@ class lab_tarif_upload extends laboratory
                           AND lpid=".$record['lpid']."
                           AND hcid=$hcid
                           AND periode_id=$periode_id_upload");
-
-                      echo 'ltid ' . $cek_ltid . '<br>';
 
                       if($cek_ltid=='')
                       {

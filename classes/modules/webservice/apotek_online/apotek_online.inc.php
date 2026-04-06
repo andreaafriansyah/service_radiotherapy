@@ -1328,18 +1328,7 @@ class apotek_online extends webservice
                         if($laodid){
                                 $resp = $this->_send_request_apotek($base, $api, $completeurl, $this->HashBPJS($base), $uid, $timestmp, $petugas_id, $batas_waktu_custom, $laodid, $method, $data, $kode_trans);
                                	$data_resp = json_encode($resp);
-				/*if($data_resp['code'] == 200){
-					if($iaid > 0){
-        		                        $base->dbQuery("UPDATE iter_apotek SET is_send = 'true' WHERE iaid = $iaid");
-	                	        }
-
-                        	        if($is_iter > 0){
-                                		for($it = 1; $it <= $iterasi; $it++){
-                                       	 		$base->dbQuery("INSERT INTO iter_apotek (kode_trans, sep, iter, is_send) VALUES ($kode_trans, '$no_sep',$it, 'false')");
-                                		}
-                        		}
-	
-				}*/
+				
 				die($data_resp);
                         }else{
                                 $ret['code'] = '201';
@@ -2145,7 +2134,7 @@ class apotek_online extends webservice
 
         function sub_log_pengiriman($base){
                 // if($this->S['userdata']->pid == 1) $base->db->debug = true;
-                $tpl = $base->_get_tpl("bpjs/apotek_online_log_pengiriman.html");
+                $tpl = $base->_get_tpl('bpjs/apotek_online_log_pengiriman.html');
                 $tpl->defineDynamicBlock('row');
 
                 $tgl1 = $this->get_var('tgl1',date('d-m-Y'),'txt');
@@ -2197,12 +2186,26 @@ class apotek_online extends webservice
                     'CB_DEPT'               => $cb_dept,
                 ));
 
-		//$base->db->debug=true;
-		$sql = "SELECT b.no_resep,get_name(a.create_id) as namapetugas,a.create_time,get_name(c.pid) as nama_pasien,c.no_reg,d.name_formal,last_request,last_response
+		$addsql = '';
+
+		if($no_sep != '')
+			$addsql = " AND (LOWER(c.no_sep) LIKE LOWER('%$no_sep%') OR LOWER(v.sep) LIKE LOWER('%$no_sep%'))";
+
+		if($code != '')
+			$addsql = " AND a.last_status_code = $code";
+
+		if($did != '')
+			$addsql = " AND c.current_dept_nr = $did";
+
+		$sql = "SELECT b.no_resep,get_name(a.create_id) as namapetugas,a.create_time, a.last_status_code,
+				get_name(c.pid) as nama_pasien,c.no_reg,d.name_formal,last_request,last_response,
+				COALESCE(c.no_sep,v.sep) as sep 
 			FROM log_apotek_online a
 			LEFT JOIN transaksi b ON b.kode_trans=a.kode_trans
 			LEFT JOIN regpatient c ON b.noreg=c.regpid
-			LEFT JOIN department d ON d.did=c.current_dept_nr";
+			LEFT JOIN department d ON d.did=c.current_dept_nr
+			LEFT JOIN verifikasi_bpjs v on c.regpid = v.regpid
+			WHERE DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') $addsql";
 		$rs  = $base->dbquery($sql);
 
 		 if ($rs->EOF) {
@@ -2225,6 +2228,8 @@ class apotek_online extends webservice
 				'VTGLC'	    => $rs->fields['create_time'],
 				'VRESPONC'  => $dataresp['metaData']['code'],
 				'VDETAIL'   => $this->_munculin_json($dataresp),
+				'VNO_SEP'   => $rs->fields['sep'],
+				'VSTATUS_CODE' => $rs->fields['last_status_code'],
 			));
             		$tpl->parseConcatDynamic('row');
 

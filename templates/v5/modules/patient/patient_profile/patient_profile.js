@@ -354,6 +354,18 @@ var PatientProfile = {
                 }
               }
 
+	      if (k === 'verifikasi_satusehat') {
+                if (v === 't') {
+                  $('#status_verifikasi_satusehat').html('TERVERIFIKASI');
+                  $('#status_verifikasi_satusehat').removeClass('label-danger');
+                  $('#status_verifikasi_satusehat').addClass('label-primary');
+                } else {
+                  $('#status_verifikasi_satusehat').html('BELUM TERVERIFIKASI');
+                  $('#status_verifikasi_satusehat').removeClass('label-primary');
+                  $('#status_verifikasi_satusehat').addClass('label-danger');
+                }
+              }
+
           });
         }
       }

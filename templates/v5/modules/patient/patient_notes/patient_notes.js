@@ -1296,6 +1296,18 @@ var PatientNotes = {
       if (_interval) clearInterval(_interval);
       _interval = setInterval(() => t.setResumeTab(), 30000);
 
+	    const url = _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID +
+    '&regnum=' + REGNUM + '&regpid=' + REGPID + '&alid=' + alid + '&only_form_askep=1&caller=resume';
+
+  $.get(url, function(raw) {
+    console.log('=== RAW RESPONSE ===', raw);
+
+    $(raw).find('script').addBack('script').each(function(i) {
+      console.log('--- SCRIPT BLOCK #' + i + ' ---');
+      console.log(this.innerHTML || this.text || this.textContent);
+    });
+  });
+
 $('#tabResume .resume-content').load(
   _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID +
   '&regnum=&regpid=' + REGPID + '&alid=' + alid + '&only_form_askep=1&caller=resume',
@@ -5198,8 +5210,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             if (row[9] == 2) {
               tpl += tpl7[0].outerHTML;
 
-              // Untuk kebutuhan testing di prod, hanya admin saja yang bisa muncul tombolnya
-              if (login_id == 1 && (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+              if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
                   tpl += tpl8[0].outerHTML;
               } else {
                   tpl8 = $(tpl8).prop('disabled', true)

@@ -1303,7 +1303,7 @@
                     END) AS esign_status, a.tester_id
               FROM radiologi_order_mst a
               INNER JOIN regpatient b ON b.regpid=a.regpid
-							LEFT JOIN 
+	      LEFT JOIN 
               (
                   SELECT a.romid,c.confirm_pid,c.confirm_date 
                   FROM radiologi_order_mst a 
