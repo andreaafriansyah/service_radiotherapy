@@ -42773,7 +42773,7 @@ $tpl->assign(array(
 		$mrn = $this->get_var('mrn');
 		$tpl = $base->_get_tpl('edit_data_pasien_only.html');
 
-		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr,primary_pid FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
+		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr,primary_pid, ihs_pasien, satusehat_nama FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
 		$rs  = $base->dbquery($sql);
 
 
@@ -42789,6 +42789,8 @@ $tpl->assign(array(
 			'primary_pid'  => $rs->fields['primary_pid'],
 			'VEMAIL'  => $rs->fields['email'],
 			'VRM' => $this->get_medical_record_id($mrn),
+			'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
+			'VIHS_PASIEN' => $rs->fields['ihs_pasien'],
 		));
 
 		$this->tpl = $tpl;

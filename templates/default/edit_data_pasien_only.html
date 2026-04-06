@@ -1,4 +1,6 @@
 <!-- start edit_data_pasien_only.html -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
 <script language="JavaScript">
                 $(document).ready(function(){
 
@@ -127,6 +129,32 @@
 
 <!-- B: mobile_jknv2_new -->
 <script type="text/javascript">
+async function check_ihs(identifier) {
+    try {
+        const response = await $.ajax({
+            type: 'GET',
+            url: `?mod=satusehat&cmd=check_ihs_patient&identifier=https://fhir.kemkes.go.id/id/nik|${identifier}`,
+            dataType: 'json',
+        });
+
+        const { data } = response;
+
+        if (data.entry[0].resource.id !== '') {
+            Swal.fire({
+                text: "IHS PASIEN TERDAFTAR DI SATUSEHAT !",
+                icon: "success",
+            });
+            // Simpan IHS PASIEN ke inputan dengan id="ihs_pasien"
+            $('#ihs_pasien').val(data.entry[0].resource.id);
+        }
+    } catch (error) {
+        Swal.fire({
+            text: "IHS PASIEN TIDAK TERDAFTAR DI SATUSEHAT !",
+            icon: "error",
+        });
+    }
+}
+
 function chkTxt(type){
         if(type=='nik'){
                 var txt = $("#nat_idnr").val();
