@@ -3332,7 +3332,7 @@ class report_top extends report
 
 				$pemicu_rm = $rs->fields['pid'];
 //				echo "<br>".$nomax;
-				if($nomax > 3 && $rs->fields['is_inpatient'] == 't'){
+				if($nomax > 2 && $rs->fields['is_inpatient'] == 't'){
 					$rs->MoveNext();
 					$tpl->emptyParsedPage();
 				}else{
