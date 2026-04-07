@@ -354,6 +354,20 @@ var PatientProfile = {
                 }
               }
 
+	      if (k === 'ihs_pasien') {
+                if (v != '' && v != 'null' && v != null) {
+                  $('#status_ihs').html(v);
+                  $('#status_ihs').removeClass('label-danger');
+                  $('#status_ihs').addClass('label-primary');
+                  $('#btn-info-ihs').show();
+                } else {
+                  $('#status_ihs').html('IHS PASIEN BELUM TERISI');
+                  $('#status_ihs').removeClass('label-primary');
+                  $('#status_ihs').addClass('label-danger');
+                  $('#btn-info-ihs').hide();
+                }
+              }	
+
 	      if (k === 'verifikasi_satusehat') {
                 if (v === 't') {
                   $('#status_verifikasi_satusehat').html('TERVERIFIKASI');

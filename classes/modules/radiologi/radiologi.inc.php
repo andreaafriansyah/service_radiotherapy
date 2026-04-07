@@ -8480,6 +8480,7 @@ class radiologi extends modules
   function sub_radiologi_list_order_edit_v2($base)/*{{{*/
   {	
 	//if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
+
   /*
 	if($this->S['userdata']->pid==-207) {
     echo "<pre>";
@@ -8695,7 +8696,8 @@ class radiologi extends modules
 					WHEN BOOL_OR(ay.signer_status = 1) THEN 1
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
-				END AS esign_status
+				END AS esign_status,
+				p.ihs_pasien
 
 			FROM 
 				radiologi_order_mst rom 
@@ -8720,7 +8722,7 @@ class radiologi extends modules
 				r.pid, r.no_reg, r.reg_date, r.ifirm_id, r.firm_member, r.bagian, r.subgroup, 
 				r.nopeg, r.regpid, r.rdid, r.is_discharged, r.nama_pegawai, r.hub_pegawai, 
 				r.referrer_internal_dr, r.referrer_name, rom.tester_id, ifr.ifirm_name, 
-				if.ifirm_name, r.is_inpatient, rom.petugas_pid, rom.petugas_nama, 
+				if.ifirm_name, r.is_inpatient, rom.petugas_pid, rom.petugas_nama, p.ihs_pasien,
 				rom.diag_klinik, rom.perujuk_id, rom.jaga_id, rom.is_cito, rom.tgl_selesai, 
 				rom.no_scan, rom.is_valid, r.lahir_bebas, p.date_birth, r.nama_bebas, 
 				p.name_real, r.sex_bebas, p.sex, r.current_bed_nr, d.name_formal, 
@@ -8902,6 +8904,7 @@ class radiologi extends modules
 	'VTGL_REGISTRASI' => $d->dbtstamp2string($rsh->fields['reg_date']),
 	'VTANGGAL_LAHIR' => $d->dbtstamp2string($rsh->fields['tanggal_lahir']),
 	'VNAMA' 	=> $rsh->fields['nama'],
+	'VIHS_PASIEN'   => $rsh->fields['ihs_pasien'] == '' ? '<b><font color="red">IHS Pasien Belum Terisi</font></b>' : '<b><font color="green">'.$rsh->fields['ihs_pasien'].'</font></b>',
 	'VTKUNJUNGAN' => ( $rsh->fields['is_discharged']=='t')? '- <b><font color="red">[Telah Tutup Kunjungan]</font></b>' : '' ,
 	'UMUR'		=> str_replace('year','thn.',str_replace('mon','bln',
 				   str_replace('mons','bln.',str_replace('day','hr.',
