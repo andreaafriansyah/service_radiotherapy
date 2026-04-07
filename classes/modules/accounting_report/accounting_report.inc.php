@@ -18696,7 +18696,7 @@ $tpl->assignDynamic('row', array(
     $inacbgs_rajal = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='nilai_plafon_rajal'");
 
 
-    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, p.name_real AS nama_pasien, d.name_short AS unit,
+    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
             dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
             a.unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
 	    a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) as inacbg, 
@@ -18727,9 +18727,24 @@ $tpl->assignDynamic('row', array(
           LEFT JOIN firm_type ib ON i.ftid = ib.ftid
           LEFT JOIN transaksi_d td ON a.bill_id = td.kode_trans_d
           left join poly_tdk_list ptl on ptl.ptiid = a.base_id and a.bphid in (3, 42)
+	  LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid IN (10,11)
+	  LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND a.bphid IN (5)
+	  LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid IN (4)
+	  LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid
+	  /* ini bikin lama */
+	  LEFT JOIN or_order_tdk oot ON (CASE 
+		WHEN a.bphid IN (10,11) THEN oot.ootid = ood.ootid 
+		ELSE oot.ooid = a.bill_id
+	  END) AND a.bphid IN (9,10,11)
           LEFT JOIN patient_tindakan pt on pt.ptid = a.bill_id and pt.regpid = a.regpid
           left join poly_tdk_tarif ptt on pt.pttid = ptt.pttid
-          LEFT JOIN hotel_class hc ON hc.hcid = (case when a.bphid in (3, 42) and ptt.hcid is not null then ptt.hcid else a.hcid end) 
+	  LEFT JOIN hotel_class hc ON hc.hcid = (case 
+		WHEN a.bphid IN (3, 42) AND ptt.hcid IS NOT NULL THEN ptt.hcid 
+		WHEN a.bphid IN (9,10,11) AND oot.hcid IS NOT NULL THEN oot.hcid 
+		WHEN a.bphid IN (5) AND ro.hcid IS NOT NULL THEN ro.hcid
+		WHEN a.bphid IN (4) AND loc.hcid IS NOT NULL THEN loc.hcid
+		ELSE a.hcid 
+	  END)
           LEFT JOIN (
             SELECT DISTINCT ON(regpid) regpid, inacbg
             FROM monitoring_biaya
