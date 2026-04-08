@@ -31,24 +31,24 @@
     <table width="100%" class="typ1 strp">
       <tr>
         <th width="7%" >{NO}</th>
+	<th>Tanggal</th>
         <th  > {No.RM}</th>
         <th  >{NAMA PEGAWAI} </th>
         <th >{DEPOSIT}</th>
-	<th>Tanggal</th>
-        <th  >{PENGEMBALIAN}</th>
         <th  >{PEMAKAIAN}</th>
+        <th  >{PENGEMBALIAN}</th>
 	<th>{SALDO}</th>
       </tr>
       <!-- BEGIN DYNAMIC BLOCK: row -->
       {VTR_SALDO_AKHIR}
       <tr>
        <td align="center">{VNO}</td>
+       <td>{VTGL}</td>
        <td align="center">{VNO_RM}</td>
        <td align="left">{PEGAWAI}</td>
        <td align="right">{VDEP}</td>
-       <td>{VTGL}</td>
-       <td align="right">{VPENG}</td>
        <td align="right">{VPEM}</td>
+       <td align="right">{VPENG}</td>
        <td></td>
        </tr>
        <!-- END DYNAMIC BLOCK: row -->
