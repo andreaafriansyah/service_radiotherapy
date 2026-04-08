@@ -3638,7 +3638,7 @@ echo '</pre>';
 	
 		if ($this->get_var('xls')=='t')
 		{
-      $this->no_format_money = true;
+      		$this->no_format_money = true;
 			// if ($this->S['userdata']->pid != 1) {
 				header('content-type: application/vnd.ms-excel');
 				header('Content-Disposition: attachment; '.'filename=list_client.xls');
@@ -4209,6 +4209,8 @@ echo '</pre>';
 		        $add_w_bphid = " AND a.bphid IN (".substr($add_bphid, 0,-1).")"; 
       		}	
 
+		$dpp_obat = 0;
+
 		$sql = "{$sql1}
 				SELECT a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid,
 						a.bill_id, a.description, a.input_date, 
@@ -4392,6 +4394,10 @@ echo '</pre>';
 				{
 					$vhdr_name = '';
 					$sub_tot = '';
+				}
+
+				if($rs->fields['bphid'] == 16 || $rs->fields['bphid'] == 29 || $rs->fields['bphid'] == 30 || $rs->fields['bphid'] == 40){
+					$dpp_obat += $rs->fields['amount'] + $rs->fields['potongan'];
 				}
 
 				if ($vg_tipe=='a') { //bill patient 
@@ -5059,7 +5065,18 @@ echo '</pre>';
 			$tpl->defineDynamicBlock(array('R_DISP2NEW'));
 			$tpl->assign('R_DISP2NEW', '');
 		}
+
+		$ppn_obat = $base->dbGetOne("select SUM(a.credit - a.debet) from gl_transdetail a
+			join bill_patient_row b on a.bprid = b.bprid 
+			where b.bphid in (16, 29, 30, 40) and a.coaid in (4398)
+			and b.regpid = $regpid");
+
+		$dpp_nilai = $dpp_obat - $ppn_obat;
+
 		$tpl->assign(array(
+			'VDPP_OBAT'		=> $this->_get_format_money_new($dpp_obat),
+			'VPPN_OBAT'		=> $this->_get_format_money_new($ppn_obat),
+			'VDPP_LAIN'		=> $this->_get_format_money_new($dpp_nilai),
       'DISP_RANAP' => $in_patient == 't' ? '' : 'none',
       'DISP_RJL_GRT' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : '',
       'DISP2NEW' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : 'none',
