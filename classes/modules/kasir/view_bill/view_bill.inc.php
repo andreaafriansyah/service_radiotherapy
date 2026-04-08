@@ -2523,7 +2523,7 @@ class view_bill extends kasir
 
     function sub_bill_act ($base) /*{{{*/
     {
-	//if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
+	#if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
 
 	
         $bill_data = $this->get_var('billdata', array());
@@ -2575,6 +2575,29 @@ class view_bill extends kasir
 
         if ($savedraft != 't') // if save final
         {
+	    $get_ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	    $arr_ifirm_bpjs = array_map('trim', explode(",", $get_ifirm_bpjs));
+	    if(in_array($ifirm_id,$arr_ifirm_bpjs)){
+	    	$check_bpr = $base->dbQuery("SELECT bprid FROM bill_patient_row WHERE bpid IS NOT NULL AND ifirm_id IN ($get_ifirm_bpjs) AND regpid = $regpid");
+	    	# kalo udah ada bill bpjs yang di simpan
+	    	if(!$check_bpr->EOF){
+			$arr_bprid = array();
+			foreach($bill_data as $key => $data){
+				$arr_bprid[] = $key;
+			}
+			$currbill = $base->dbQuery("SELECT ifirm_id FROM bill_patient_row WHERE regpid = $regpid AND bprid IN (".implode(",",$arr_bprid).")");
+			while(!$currbill->EOF){
+				if(in_array($currbill->fields['ifirm_id'],$arr_ifirm_bpjs)){
+					$block = true;
+					break;
+				}
+				$currbill->moveNext();
+			}
+			if($block){
+				die('<script>alert("GAGAL simpan bill! Sudah ada bill BPJS yang sudah di simpan. Harap CANCEL terlebih dahulu bill tersebut.");window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'");</script>');
+			}
+	    	}
+	    }
             //create bill_patient
             $bpid = $base->dbGetOne("SELECT NEXTVAL('bill_patient_bpid_seq')");
             $bill_type = $base->dbGetOne("SELECT CASE WHEN is_inpatient = 't' THEN 'IP' ELSE 'OP' END FROM regpatient WHERE regpid=".$regpid."");
