@@ -12,7 +12,7 @@
                                 <select name="jenis_konsul" id="jenis-konsul" class="input-sm" style="width: 400px;background-color: white">
                                     <option></option>
                                     <option value="konsul_1x">Konsul 1x</option>
-																		<option value="konsul_igd">Konsul IGD</option>
+									<option value="konsul_igd">Konsul IGD</option>
                                     <option value="raber">Rawat Bersama</option>
                                     <option value="alih_rawat">Alih Rawat</option>
                                     <option value="dokter_pengganti">Dokter Pengganti</option>
@@ -23,7 +23,19 @@
                     </div>
                 </section>
 
-				<section class="sec-dok-perujuk">
+				<section class="sec-dok-dept">
+					<div class="row">
+						<label class="label col col-2"> {{Departement}} </label>
+						<div class="col col-6">
+							<label id="combo-dept">
+								{CB_DEPT_RANAP}
+								<i></i>
+							</label>
+						</div>
+					</div>
+				</section>
+
+				<section class="sec-dok-perujuk hidden">
 					<div class="row">
 						<label class="label col col-2"> {{Dokter}} </label>
 						<div class="col col-6">
@@ -151,7 +163,72 @@
 		return false;
 	}
 
-  $('select#konsul_dsid, select#jenis-konsul').select2({
+  $('select#konsul_dsid, select#jenis-konsul, select#dept').select2({
     dropdownParent: $('#myModal')
   });
+
+  $(document).off('change', '#dept').on('change', '#dept', function () {
+		var did = $(this).val();
+		console.log(did)
+		var today = new Date();
+		var dd = today.getDate();
+		var mm = today.getMonth() + 1;
+
+		var yyyy = today.getFullYear();
+		if (dd < 10)
+			dd = '0' + dd;
+
+		if (mm < 10)
+			mm = '0' + mm;
+
+		var tgl = dd + '-' + mm + '-' + yyyy;
+		var el = $('#combo-dokter');
+		var e_dok = $('.sec-dok-perujuk');
+		$.ajax({
+			url: '{RELPATH}/modules/patient',
+			data: { cmd: 'getJadwalDokterByTgl', tgl: tgl, ajax: true, tipe_regis: 'ranap' },
+			dataType: 'JSON',
+			success: function (data) {
+				$(el).html(data.data);
+				$(e_dok).removeClass('hidden');
+				$('#konsul_dsid').select2({
+					dropdownParent: $('#myModal')
+				});
+
+				/* myTask : multi konsul dokter */
+				// ini kenapa ga dihapus, karena buat contekan >>>> $("#konsul_dsid").on("select2:select select2:unselect", function (e) {
+				$("#konsul_dsid").on("select2:selecting", function (e) {
+					var lastVal = e.params.args.data.text.trim(),
+						jam = lastVal.match(/\((.*)\)/).pop(),
+						spl_jam = jam.split(' - '),
+						raw_start = spl_jam[0],
+						start_hour = raw_start.split('.')[0],
+						start_min = raw_start.split('.')[1],
+						raw_end = spl_jam[1],
+						end_hour = raw_end.split('.')[0],
+						end_min = raw_end.split('.')[1];
+
+					var now = new Date();
+
+					var start = new Date();
+					start.setHours(start_hour - '{tol_start_hour}');
+					start.setMinutes(start_min - '{tol_start_min}');
+
+					var end = new Date();
+					end.setHours(end_hour + '{tol_end_hour}');
+					end.setMinutes(end_min + '{tol_end_min}');
+					//end.setHours(end_hour);
+					//end.setMinutes(end_min);
+					//alert(end);
+					if (now < start) {
+						alert('Praktek dokter belum dimulai');
+						return false;
+					} else if (now > end) {
+						alert('Praktek dokter telah selesai');
+						return false;
+					}
+				});
+			}
+		});
+	});
 </script>

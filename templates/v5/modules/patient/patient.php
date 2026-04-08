@@ -915,7 +915,7 @@
       );
 
       $this->P['tgl'] = $tgl;
-      if ( $filename == 'patient_konsul_form_ranap' )
+      if ( $filename == 'patient_konsul_form_ranap' || $filename == 'patient_konsul_form_igd' )
       {
         $CBDOKAV  = '<select name="konsul_dsid" id="konsul_dsid" class="input-sm" style="width:400px;" multiple>'; # myTask : multi konsul dokter
 
@@ -1122,6 +1122,9 @@
 			$rs_hl7_lab = $base->dbquery("SELECT * FROM (VALUES ('Normal', 'N'), ('Abnormal', 'A')) AS hl7 (display, id)");
 			$cb_hl7_lab = $rs_hl7_lab->getMenu2('finish_note_lab[hl7]',(false),true,false,0, ' id="finish_note_lab_hl7" class="textbox" style="width: 100%;" ');
 
+      $rs_dept = $base->dbQuery("SELECT xx.name_formal, xx.did FROM department xx WHERE dept_type='0'
+                                ORDER BY xx.name_formal ASC");
+
       $tpl->assign(array(
         'tol_start_hour'                  => $hour_start, # myTask : multi konsul dokter
         'tol_start_min'                   => $minute_start, # myTask : multi konsul dokter
@@ -1168,6 +1171,7 @@
         'VVKPPID'                         => ($vk_ppid=='') ? 0 : $vk_ppid,
         'VOOID'                           => $ooid,
         'VLAMA_OK'                        => $lama_ok,
+        'CB_DEPT_RANAP'                   => $rs_dept->getMenu2('dept', $current_dept_nr, false, false, 0, 'class="input-sm" id="dept" style="width: 400px;background-color: white"'),
         'VTGL_OP'                         => $tgl_op,
         'VJAM_OP'                         => $jam_op,
         'VBERAT_BADAN'                    => $berat_badan,
@@ -1177,7 +1181,6 @@
         'VTENSI_SUHU'                     => $tensi_suhu,
         'VCHK_SPO1'                       => $spo == 1 ? 'checked="checked"' : '',
         'VCHK_SPO0'                       => $spo == 0 ? 'checked="checked"' : '',
-
         'VORVKID'                         => $orvkid,
         'VTGL_VK'                         => $tgl_vk,
         'VJAM_VK'                         => $jam_vk,
@@ -1186,7 +1189,6 @@
         'is_gabung'                       => $is_gabung,
 				'VNOKA_PASIEN'                    => $nopeg,
         'CBDEPT'                          => $rsdept->getMenu2('did', $current_dept_nr, false, false, 0, 'class="textbox" id="did"'),
-
         'for'                       			=> $this->get_var('for'),
         'idx'                       			=> $this->get_var('idx'),
 	 'hide_rdt_perj'                => $from != 'soap' ? 'style="display:none;"' : '',
@@ -1220,13 +1222,17 @@
       $tgl  = $this->get_var('tgl', date('d-m-Y'));
       $today = date('d-m-Y');
       $ajax = $this->get_var('ajax', false);
+      $tipe_regis = $this->get_var('tipe_regis', '');
 
       $addSql = "";
-      if($tgl == $today){
-        $addSql = "AND (
+      if($tipe_regis != 'ranap'){
+        if($tgl == $today){
+          $addSql = "AND (
                     make_time(a.end_hour, a.end_minute, 0) - CURRENT_TIME::time
                   ) > interval '15 minutes'";
+        }  
       }
+      
 
       $weekday  = date('w', strtotime($tgl));
       $n_hour   = date('H');
@@ -2271,9 +2277,13 @@
 
       $record = array();
 
+      $today = date('d-m-Y');
+      
+      $tgl_konsul_date = date('d-m-Y', strtotime($tgl_konsul));
+
       $ok = true;
 
-      if ( $tipe == 'now' )
+      if ( $tgl_konsul_date = $today )
       {
         $sql_info = "SELECT * FROM regpatient WHERE regpid = $regpid";
         $rs_info  = $base->dbquery($sql_info);
@@ -2321,6 +2331,7 @@
         $record['surat_rujukan']              = 'f';
         $record['catatan_tambahan']           = $catatan;
 	      $record['referral_registration']      = $regpid;
+        $record['is_rujuk'] = $is_rujuk;
 
         $lock_sql = "SELECT * FROM regpatient_sequence WHERE doc_id = $doctor_id AND dsid = $dsid AND is_perjanjian IN ('f','t') AND DATE(reg_date_orig) = DATE(NOW()) FOR UPDATE";
         $base->dbQuery($lock_sql);
@@ -2468,9 +2479,9 @@
         /* e : que reg */
 
         if($is_rujuk == true){
-          $notes = 'Rujuk Internal - ' . $d_perujuk;
+          $notes = 'Rujuk Internal - ' . $this->S['userdata']->real_name;
         }else{
-          $notes = 'Konsul Internal - ' . $d_perujuk;
+          $notes = 'Konsul Internal - ' . $this->S['userdata']->real_name;
         }
 
         $record['peid']             = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");

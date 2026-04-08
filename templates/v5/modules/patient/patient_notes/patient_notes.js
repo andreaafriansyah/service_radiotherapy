@@ -1787,9 +1787,19 @@ $('#tabResume .resume-content').load(
 
     //if( is_jamin == 0 ) {
       var ctn = undefined;
-      if ( INP == 't' || DEPT == 18 ) {
+      if ( INP == 't' ) {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_ranap&from=soap&regpid='+REGPID, function(res, stat, xhr){
+                var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+
+                if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
+                  $('#diagnosa_perujuk').text(icd);
+                } 
+
+              });
+      } else if(DEPT == 18){
+        ctn = $('<div class="modal-body">')
+              .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_igd&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
