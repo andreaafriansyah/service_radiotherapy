@@ -1816,8 +1816,10 @@ function sub_print_SOAP($base)/*{{{*/
 
                         if ($rs->recordCount() == 1){
                                 $sd = $ed = date("Y-m-d");
-                                $sql = "SELECT  a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour
-                                                FROM    perjanjian a,doctor_schedule b
+                                $sql = "SELECT  a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour,ins.ftid,ins.ifirm_id
+                                                FROM    perjanjian a
+						LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
+						,doctor_schedule b
                                                 WHERE   a.dsid=b.dsid AND a.hcid is NULL
                                                                 AND date(a.tgl_janji) BETWEEN '".$sd."' AND '".$ed."'
                                                                 AND a.pid=".$rs->fields['pid'];
@@ -1827,7 +1829,17 @@ function sub_print_SOAP($base)/*{{{*/
                                         $tgl_janji = explode(" ",$rsj->fields['tgl_janji']);
                                         $date_janji = explode("-",$tgl_janji[0]);
                                         $wkt_janji = explode(":",$tgl_janji[1]);
-                                        $hrefx  = "main.php?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."";
+
+					$pasien_tipe = "";
+					if($rsj->fields['ifirm_id']){
+						$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+						$arr_ifirm_bpjs = array_map('trim', explode(",", $ifirm_bpjs));
+						if(in_array($rsj->fields['ifirm_id'], $arr_ifirm_bpjs)) $pasien_tipe = "&pasien_tipe=bpjs";
+						else if($rsj->fields['ftid'] == 1) $pasien_tipe = "&pasien_tipe=asuransi";
+						else if($rsj->fields['ftid'] == 2) $pasien_tipe = "&pasien_tipe=perusahaan";
+					}
+
+                                        $hrefx  = "main.php?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."$pasien_tipe";
 
                                     if ( $_SESSION['userdata']->is_doctor == 't' ) {
                                                 $url = $base->kcfg['url'].'index5.php#m/patient/past_visite?pid='.$rsj->fields['pid'];
