@@ -40018,6 +40018,10 @@ ORDER BY nama_dokter
         $tpl->defineDynamicBlock('row');
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
         $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+	$norm = $this->get_var('norm', null, 'txt');
+        $nama_pasien = $this->get_var('nama_pasien', null, 'txt');
+        $noreg = $this->get_var('noreg', null, 'txt');
+        $tipe_sales = $this->get_var('tipe_sales', null, 'txt');
 
 				$add_sql = "";
 				if($is_inpatient){
@@ -40042,6 +40046,20 @@ ORDER BY nama_dokter
 					}
 					$add_sql .= " AND i.fgid IN (".$fgid_jadi.")";
 				}
+
+				if($norm){
+                                        $norm2 = str_replace('-','',$norm);
+                                        $add_sql .= " AND b.pid = $norm2";
+                                }
+                                if($nama_pasien){
+                                        $add_sql .= " AND lower(c.name_real) LIKE lower('%$nama_pasien%')";
+                                }
+                                if($noreg){
+                                        $add_sql .= " AND b.no_reg = '$noreg'";
+                                }
+                                if($tipe_sales){
+                                        $add_sql_xx .= " AND xx.tipe_sales = '$tipe_sales'";
+                                }
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar
 				,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
@@ -40140,6 +40158,7 @@ ORDER BY nama_dokter
                  ,x.subtotal,x.disc,x.rounding,x.total
 				 ,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
                   )xx
+		WHERE 1=1 $add_sql_xx
                 GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
@@ -40225,6 +40244,18 @@ ORDER BY nama_dokter
         $rsg = $base->dbquery($sqlg);
         $cb_grup = $rsg->getMenu2('fgid',$fgid,true,true,0,"class='textboxt' id='fgid'");
 
+	$rs_tipe_sales = $base->dbQuery("
+                SELECT 'Pribadi' AS id, 'Pribadi' AS name
+                UNION ALL
+                SELECT 'BPJS Kesehatan' AS id, 'BPJS Kesehatan' AS name
+                UNION ALL
+                SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+        $cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
+
         $tpl->assign(array(
             'TITLE'                 => ('Laporan Payor Mix Sales'),
 			'CB_TIPE'               => $cb_tipe,
@@ -40258,6 +40289,11 @@ ORDER BY nama_dokter
             'VTG1'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
             'VTGL2'                 => $tgl2,
             'VTG2'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+
+	    'NORM' => $norm,
+            'NAMA_PASIEN' => $nama_pasien,
+            'NOREG' => $noreg,
+            'CB_TIPE_SALES' => $cb_tipe_sales,
         ));
 
         $this->tpl = $tpl;
