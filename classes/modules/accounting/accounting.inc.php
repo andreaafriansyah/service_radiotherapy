@@ -25744,6 +25744,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		//$tpl->parseConcatDynamic('row');
 
 		$tpl->assign(array(
+			'DETAIL_REKAP'	=> $this->get_var('detail_rekap'),
 			'TDPP' => $this->format_money($base,ceil($totdpp)),
 			'TPPN' => $this->format_money($base,$totppn),
 			'TTOTAL' => $this->format_money($base,$totall),
