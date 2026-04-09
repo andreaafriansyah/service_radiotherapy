@@ -245,7 +245,7 @@
 
             if($this->S['userdata']->pid==1){
                     // $doctor_id = -3;
-                    $doctor_id = -52;
+                    $doctor_id = -18;
           }
 
       $dsid = $this->get_var('dsid');
@@ -360,7 +360,7 @@
     {
       // if($this->S['userdata']->pid==1) $base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
-      if ($this->S['userdata']->pid == 1) $doctor_id = -930;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
       $now_lama = date('d-m-Y');
       $now = ($this->get_var('tanggal') != '')?date('d-m-Y',strtotime($this->get_var('tanggal'))):date('d-m-Y');
       $kondisi = $now_lama < $now;
@@ -506,7 +506,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
         # set data sesuai dengan urutan di HTML nya
         $data[] = array(
           $rs->fields['num'],
-          $rs->fields['urutan'],
+          $rs->fields['urutan_orig'],
           $rs->fields['single_antrian'],
           $no++,
 	  // date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),

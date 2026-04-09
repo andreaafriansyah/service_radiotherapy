@@ -1816,8 +1816,10 @@ function sub_print_SOAP($base)/*{{{*/
 
                         if ($rs->recordCount() == 1){
                                 $sd = $ed = date("Y-m-d");
-                                $sql = "SELECT  a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour
-                                                FROM    perjanjian a,doctor_schedule b
+                                $sql = "SELECT  a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour,ins.ftid,ins.ifirm_id
+                                                FROM    perjanjian a
+						LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
+						,doctor_schedule b
                                                 WHERE   a.dsid=b.dsid AND a.hcid is NULL
                                                                 AND date(a.tgl_janji) BETWEEN '".$sd."' AND '".$ed."'
                                                                 AND a.pid=".$rs->fields['pid'];
@@ -1827,7 +1829,17 @@ function sub_print_SOAP($base)/*{{{*/
                                         $tgl_janji = explode(" ",$rsj->fields['tgl_janji']);
                                         $date_janji = explode("-",$tgl_janji[0]);
                                         $wkt_janji = explode(":",$tgl_janji[1]);
-                                        $hrefx  = "main.php?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."";
+
+					$pasien_tipe = "";
+					if($rsj->fields['ifirm_id']){
+						$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+						$arr_ifirm_bpjs = array_map('trim', explode(",", $ifirm_bpjs));
+						if(in_array($rsj->fields['ifirm_id'], $arr_ifirm_bpjs)) $pasien_tipe = "&pasien_tipe=bpjs";
+						else if($rsj->fields['ftid'] == 1) $pasien_tipe = "&pasien_tipe=asuransi";
+						else if($rsj->fields['ftid'] == 2) $pasien_tipe = "&pasien_tipe=perusahaan";
+					}
+
+                                        $hrefx  = "main.php?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."$pasien_tipe";
 
                                     if ( $_SESSION['userdata']->is_doctor == 't' ) {
                                                 $url = $base->kcfg['url'].'index5.php#m/patient/past_visite?pid='.$rsj->fields['pid'];
@@ -2602,6 +2614,8 @@ WHERE A.did=0";
 			
 			$base->getLang('Transfer / Mutasi Kamar') => array('pasien_terdaftar.png','?mod=act_hotelservice_search_patient_2&'. MYSID),
 			// $base->getLang('Konfirmasi Penunjang Medis') => array('setup.png','?mod=fo_konfirmasi_jangmed&cmd=konfirmasi_penunjang_medis&' . MYSID),
+	
+			$base->getLang('Verifikasi KYC Satu Sehat') => array('pasien_terdaftar.png', '?mod=kyc_satusehat&' . MYSID),
 
 			$base->getLang('Laporan') => array('poliklinik.png', array(
 	        	//$base->getLang('Daftar Antrian') => '?mod=poly_wait&'. MYSID,
@@ -2935,7 +2949,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -7262,6 +7276,41 @@ WHERE A.did=0";
 			}
 				
 			$ok = $base->dbQuery($sqlu);
+
+			if($ok) {
+				if($bayi=='yes'){}
+				else{
+					$check = $base->dbQuery("SELECT bprid FROM bill_patient_row WHERE regpid = ". $rs->fields['from_regpid'] . " AND bphid IN (1)");
+					if($check->EOF){
+						$ok = $base->dbQuery("INSERT INTO bill_patient_row
+                                                  SELECT
+                                                    nextval('bill_patient_row_bprid_seq'), t.*
+                                                  FROM (
+                                                    SELECT
+                                                      regpid, bpid, bphid, bill_id, coaid, amount, numcount, discount,
+                                                      title, description, doctor_id, is_billed, modify_id, modify_time,
+                                                      create_id, create_time, input_date, gmtid, real_amount, ifirm_id,
+                                                      jkid, is_paid, bill_type, potongan, bphid_type, is_acc_done,
+                                                      pasid, parent_bprid, old_regpid, cost_dr, cost_jp, cost_other,
+                                                      sales_rs, fgid, paket_id, is_paket, cost_dr_orig, cost_jp_orig,
+                                                      cost_other_orig, sales_rs_orig, skip_trigger, coaid_cost,
+                                                      coaid_charges, amount_other, amount_tax, note, is_confirmed,
+                                                      item_type, base_id, ppid, confirm_date, confirm_pid, skb_amount,
+                                                      is_dijamin, dccid, no_reg, hcid, from_regpid, retur_bprid, pdid,
+                                                      merge_from, jml_masuk_paket, harga_masuk_paket, is_fix,
+                                                      discount_wajib_bayar, bphid_assign, sales_bahp, sales_bahp_orig,
+                                                      coaid_sales_bahp, coaid_cost_jp, kso, kso_orig, is_gross_net,
+                                                      kebijakan_tarif, coaid_cost_other, periode_id, coaid_mcu_sales,
+                                                      coaid_mcu_cost, plid, coaid_paket_sales, coaid_paket_cost,
+                                                      sales_paket, status_obat, pplid, pplid_bhp, pplid_jp,
+                                                      cost_dr_bpjs, coaid_doctor, coaid_doctor_mcu,
+                                                      coaid_doctor_paket, selisih_dr, selisih_dr_plus,
+                                                      user_merge, time_merge, unit_cost
+                                                    FROM bill_patient_row_backup2 WHERE bphid = 1 AND regpid = ".$rs->fields['from_regpid']." ORDER BY create_time DESC LIMIT 1
+                                                  ) t;");
+					}
+				}
+			}
 			
 			$rs->movenext();
 		}				
@@ -7327,7 +7376,7 @@ WHERE A.did=0";
 	
 	function sub_act_edit_penjamin($base)/*{{{*/
 	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+		 //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 
 		$regpid = $this->get_var('regpid');
 		$sql = "SELECT b.pid, b.is_inpatient, b.ifirm_id, b.ins_pay_type, b.current_dept_nr,
@@ -7439,24 +7488,11 @@ WHERE A.did=0";
             $record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
 			$record['tgl_sep'] = $this->get_var('tgl_sep');
 			$record['firm_txt'] = $this->get_var('firm_txt');
-			
-			// S: Asuransi TPA
-            $firm_tpa_raw = $this->get_var('coorporate', '', 'txt');
 
-            if (strpos($firm_tpa_raw, 'IF_') === 0) {
-                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
-                    $record['firm_tpa_source'] = 'insurance_firm';
-            } elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
-                    $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
-                    $record['firm_tpa_source'] = 'master_asuransi';
-            } else {
-                    $record['firm_tpa']        = '';
-                    $record['firm_tpa_source'] = '';
-            }
-            // E: Asuransi TPA
+			$record['coorperate_id'] = $this->get_var('coorporate');
 
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, firm_tpa, firm_tpa_source
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
@@ -7742,7 +7778,7 @@ WHERE A.did=0";
     
     	function sub_act_edit_penjamin_gf($base)/*{{{*/
 	{
-		if($_SESSION['userdata']->pid==1) $base->db->debug = true;# DEBUG
+		//if($_SESSION['userdata']->pid==1) $base->db->debug = true;# DEBUG
 		$regpid = $this->get_var('regpid');
 		$sql = "SELECT b.pid, b.is_inpatient, b.ifirm_id, b.ins_pay_type, 
 						get_effective_hcid((select a.hcid from vhotel_allbed a where a.hbid = b.current_bed_nr), b.regpid) as req_hcid,
@@ -22984,16 +23020,22 @@ WHERE A.did=0";
 		$direct_change = $this->get_var('direct_change', '', 'txt');
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
-		if($direct_change!='t'){
+		if(empty($pasien_tipe) && $direct_change!='t'){
 			if ($this->get_var('peid', '', 'int')) {
-				$data_perjanjian = $base->dbQuery("SELECT * FROM perjanjian WHERE peid = ".$this->get_var('peid', '', 'int'));
+				$data_perjanjian = $base->dbQuery("SELECT a.*, c.ftid, c.type_name FROM perjanjian a 
+									LEFT JOIN insurance_firm b on a.ifirm_id = b.ifirm_id
+									LEFT JOIN firm_type c on b.ftid = c.ftid
+									WHERE peid = ".$this->get_var('peid', '', 'int'));
 				$ifirm_id_v = $data_perjanjian->fields['ifirm_id'];
-				 if (empty($ifirm_id_v)) {
-          $ifirm_id_v = $base->dbgetone("SELECT ifirm_id FROM laboratory_order_chem_perj WHERE pid_pasien = $upid ORDER BY order_date DESC LIMIT 1");
-        }
+				if (empty($ifirm_id_v)) {
+          				$ifirm_id_v = $base->dbgetone("SELECT ifirm_id FROM laboratory_order_chem_perj WHERE pid_pasien = $upid ORDER BY order_date DESC LIMIT 1");
+				}
+
 				if ($ifirm_id_v) {
 					if (in_array($ifirm_id_v, $arr_ifirm_bpjs)) {
 						$pasien_tipe = 'bpjs';
+					}else if(strpos($data_perjanjian->fields['type_name'], 'Asuransi') === 0){
+						$pasien_tipe = 'asuransi';
 					}else{
 						$pasien_tipe = 'perusahaan';
 					}
@@ -23099,7 +23141,7 @@ WHERE A.did=0";
 		));
 
 	
-		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept where rdid NOT IN (3,5,8,9,7,10) order by rdid");
+		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept WHERE rdid NOT IN (3,5, 9, 10, 8)  order by rdid");
 		$slc = $sql_rujuk->getMenu2('id_luar',$this->get_var('id_luar', '', 'txt'),false,false,0,'class="textbox" id="id_luar"');
 
 	
@@ -23189,10 +23231,10 @@ WHERE A.did=0";
 	        	if($this->get_var('tipe', '', 'txt') == 1 || $this->get_var('tipe', '', 'txt') == 0)
 	        	{
 					$blankfirst = true;
-					$sql .= " AND a.ftid = 1 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
+					$sql .= " AND (a.ftid = 1 OR a.ifirm_id IN (2521,2574,2699,2733) ) AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";			
 				}else if($mod == 'patient_admit_laboratory' || $mod == 'patient_admit_other_support'){
 					$blankfirst = true;
-					$sql .= " AND a.ftid = 1 AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
+					$sql .= " AND (a.ftid = 1 OR a.ifirm_id IN (2521,2574,2699,2733) ) AND a.ifirm_id NOT IN (".implode(",", $arr_ifirm_bpjs).")";	
 
 				}
 			}
@@ -23305,7 +23347,7 @@ WHERE A.did=0";
 		");
 
         $cbo_coorporate = $rs_coorporate->getMenu2('coorporate', $this->get_var('coorporate'),
-                                        true, false, 0, 'onChange="'.$on_ch.'"  id="combobox"');
+                                        true, false, 0, 'onChange="'.$on_ch.'"  id="coorporate"');
 
         $rs_cob = $base->dbQuery("SELECT CASE WHEN is_cob = 't' THEN 1 ELSE 2 END as is_cob,type_cob FROM insurance_firm
                         WHERE ifirm_id = '".$ifirm_id_filter."'");
@@ -23673,7 +23715,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	*/
 		
 	// cek penjamin
-	if($pasien_tipe=='perusahaan') 
+	if($pasien_tipe=='perusahaan' || $pasien_tipe=='asuransi') 
 	{		
 		// kecuali yang "hanya umum"
 		$sql_filter_promo .= " AND COALESCE(pl_jaminan,2) <> 1  ";
@@ -23721,6 +23763,14 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	{
 		$sql_filter_promo .= " AND pgid <> 2 ";		
 	}
+
+
+    $corporate_redaksi = '';
+    if($pasien_tipe=='perusahaan') {
+	    $corporate_redaksi = 'Corporate';
+    } else if ($pasien_tipe=='asuransi') {
+	    $corporate_redaksi = 'Corporate Insurance';
+   }
 		
 	// cek tipe layanan
 	if($mod=="patient_admit" && $tipe=="0") // rawat inap
@@ -23754,7 +23804,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 						".$sql_filter_promo." 
 				ORDER BY pgid, plname ";
 	
-	// if($this->S['userdata']$this->myprint_r($sql_cb);
+	// if($this->S['userdata']->pid == 1)$this->myprint_r($sql_cb);
 	
 	$rs_cb = $base->dbquery($sql_cb);			
 	$cmbpromo_plid = $rs_cb->getmenu2('promo_plid',$promo_plid,true,false,0,'id="promo_plid" class="textbox" onchange="search_card();"');
@@ -23938,6 +23988,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
             'CB_SPECIALIST' => $cb_specialist,
             'CB_ISCOB' => $cbo_iscob,
             'CB_TYPECOB' => $cbo_typecob,
+	    'CORP_RED' => $corporate_redaksi,
         ));
     }/*}}}*/ 
 
@@ -42613,7 +42664,7 @@ $tpl->assign(array(
 		$mrn = $this->get_var('mrn');
 		$tpl = $base->_get_tpl('edit_data_pasien_only.html');
 
-		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr,primary_pid FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
+		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr,primary_pid, ihs_pasien, satusehat_nama FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
 		$rs  = $base->dbquery($sql);
 
 
@@ -42629,6 +42680,8 @@ $tpl->assign(array(
 			'primary_pid'  => $rs->fields['primary_pid'],
 			'VEMAIL'  => $rs->fields['email'],
 			'VRM' => $this->get_medical_record_id($mrn),
+			'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
+			'VIHS_PASIEN' => $rs->fields['ihs_pasien'],
 		));
 
 		$this->tpl = $tpl;
@@ -43863,6 +43916,55 @@ error_reporting(E_ALL & ~E_NOTICE);
 
 			die("<script>window.location.replace('?mod=patient_noheader&cmd=general_consent&regpid=$regpid&pid=$pid&from=$from&page=$page&".MYSID."');</script>");
 		} /*}}}*/
+
+		function sub_kyc_satusehat($base)
+	{
+		$tpl = $base->_get_tpl('kyc_satusehat.html');
+		$token = $this->generateSatusehatServiceToken($base);	
+		$satusehatServiceUrl = $base->dbGetOne("SELECT data from configs_rs where confname = 'satusehat_service_url'");
+		$agent = $base->dbQuery("SELECT name_real, nat_id_nr FROM person WHERE pid = {$this->S['userdata']->pid}");
+
+	
+		$url = '';
+		$MYSID = MYSID;
+		
+		$main = "<script>window.location.href = '?mod=patient&{$MYSID}' </script>" ;
+		
+		$client = curl_init();
+		curl_setopt_array($client, array(
+			CURLOPT_URL => $satusehatServiceUrl . '/api/kyc/generate-url',
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_HTTPHEADER => array(
+				"Accept: application/json",
+				"Content-Type: application/json",
+				"Authorization: Bearer {$token}",
+			),
+			CURLOPT_POST => false,
+			CURLOPT_CUSTOMREQUEST => 'GET',
+			CURLOPT_POSTFIELDS => json_encode(array(
+				'agent_name' => $agent->fields['name_real'],
+				'agent_nik' => $agent->fields['nat_id_nr'],
+			)),
+		));
+		
+		$response = curl_exec($client);
+		if (curl_errno($client)) {
+			$error = '<script>alert("Gagal terhubung dengan satusehat")</script>';
+		}
+		curl_close($client);
+		$decodedResponse = json_decode($response);
+		
+		if (!$decodedResponse || !$decodedResponse->success) {
+			$error = '<script>alert("Terjadi kesalahan sistem")</script>';
+		}
+		if ($decodedResponse->success) {
+			$url = "<script>NewWindow('{$decodedResponse->data->url}', 'detailStatusIntegrasi', 1200, 800, 'no');</script>";
+		}
+		$tpl->assign(array(
+			'url' => $url . $error . $main,
+		));
+		$this->tpl = $tpl;
+	}
 
 		function generateSatusehatServiceToken($base)
 		{

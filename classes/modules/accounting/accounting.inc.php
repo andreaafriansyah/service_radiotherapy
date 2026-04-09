@@ -8587,11 +8587,22 @@ where xa.pengid  = xb.pengid
         }
         elseif ($subledger == '') //simple, fast
         {
-          $sql = "SELECT to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, y.other_id,
+          $sql = "SELECT TRIM(
+                  y.detailnote
+                        || CASE 
+                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(COALESCE(gaa.invoice_num, COALESCE(y.reff_code,'')),'#- ','') || '%' 
+                        THEN '' 
+                        ELSE ' ' || COALESCE(gaa.invoice_num, COALESCE(y.reff_code,'')) 
+                        END
+                        || CASE 
+                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(rp.kode_reg || rp.no_reg,'#- ','') || '%' 
+                        THEN '' 
+                        ELSE ' ' || COALESCE(rp.kode_reg,'') || '-' || COALESCE(rp.no_reg,'') 
+                        END ) AS detailnote,to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, y.other_id,
                  x.coatid, x.coaid, x.coaname, x.coacode, x.default_account,
                  y.gltdid, y.gltid, y.reff_code,y.debet,y.credit, y.regpid, y.dccid, y.reff_id,  a.reff_id as id_doc, -- add rezon
                  y.vol, y.kode_brg, y.kode_satuan, y.coaid, y.other_text, y.gltdid, y.bprid,
-                 y.detailnote,
+                 --y.detailnote,
                              rp.no_reg,format_rm(rp.pid) as no_rm,rp.kode_reg, 
                              w.typename, 
                  b.dcccode||' '||b.dccname AS dccname_sum, 
@@ -8609,6 +8620,8 @@ where xa.pengid  = xb.pengid
              LEFT JOIN gl_coa x ON (y.coaid = x.coaid)     
              LEFT JOIN dept_cost_center b ON (y.dccid = b.dccid)
              LEFT JOIN regpatient rp ON (y.regpid = rp.regpid)
+             LEFT JOIN gl_ar_ap_jo gaaj ON gaaj.gajid = y.reff_id
+             LEFT JOIN gl_ap_ar gaa ON gaa.gaaid = gaaj.gaaid
              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid > -1) i ON (rp.pid = i.pid)
 						 LEFT JOIN insurance_firm if ON ( CASE WHEN a.gttid = 21 THEN a.reff_id=if.ifirm_id
 						 										WHEN rp.ifirm_id IS NOT NULL AND a.gttid = 15 THEN y.other_id=if.ifirm_id
@@ -23338,7 +23351,8 @@ function ubah(tipe)
     $coaid = $this->get_var('coaid',$coa_ar);
     $sql_coaid = "select myconcats(a.coacode,myconcats(' :: ',a.coaname)),a.coaid 
                   from gl_coa a 
-									JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
+		  JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
+		  where b.is_del is not true
                   order by a.coacode";
     $rs_coaid=$base->dbQuery($sql_coaid); 
     $combcoaid=$rs_coaid->getMenu2('coaid',$coaid,true,0,true,'id="coaid" class="textbox" onclick="cek_coa();"');
@@ -25730,6 +25744,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		//$tpl->parseConcatDynamic('row');
 
 		$tpl->assign(array(
+			'DETAIL_REKAP'	=> $this->get_var('detail_rekap'),
 			'TDPP' => $this->format_money($base,ceil($totdpp)),
 			'TPPN' => $this->format_money($base,$totppn),
 			'TTOTAL' => $this->format_money($base,$totall),

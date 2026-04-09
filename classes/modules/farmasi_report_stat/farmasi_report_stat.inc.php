@@ -3549,7 +3549,7 @@ UNION SELECT 'Direktur RS', '4'";
 		}	
 		//E: use_db_mirror
   
-	//if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+//	if($_SESSION['userdata']->pid==1) $base->db->debug = true;
    
     $tgl1     = $this->get_var('tgl1');
     $h        = $this->get_var('h');
@@ -4233,7 +4233,12 @@ LEFT JOIN person j ON j.pid = f.pid
 LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
 LEFT JOIN department g ON f.current_dept_nr = g.did
 LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
-LEFT JOIN bill_patient_payment bp ON a.bpid = bp.bpid
+--LEFT JOIN bill_patient_payment bp ON a.bpid = bp.bpid
+LEFT JOIN (SELECT  bpid,
+        MAX(pay_date) AS pay_date
+    FROM bill_patient_payment
+    GROUP BY bpid
+) bp ON a.bpid = bp.bpid
 LEFT JOIN tmp_gl_retur i ON a.retur_bprid = i.other_id AND a.numcount > 0 AND i.gltid = a.bill_id
 LEFT JOIN tmp_extra_penjamin extra_penjamin ON a.regpid = extra_penjamin.regpid
 WHERE a.bphid IN (16,29,30,40,43)

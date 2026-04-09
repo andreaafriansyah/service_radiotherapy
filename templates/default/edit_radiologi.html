@@ -293,7 +293,36 @@
         </tr>
       </table>
     </div>
+    <div class="form-bg" id="div_mapping_loinc_satusehat">
+      <header>Mapping Loinc Satusehat</header>
 
+      <table width="100%" class="typ1 strp noborder" id="listMappingLoincSatusehat">
+        <thead>
+          <tr>
+            <th>{{Kode Satusehat}}</th>
+            <th>{{Nama Satusehat}}</th>
+            <th>{{Group Satusehat}}</th>
+            <th>{{Display Satusehat}}</th>
+            <th>{{Fungsi}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{kode_rad_loinc}</td>
+            <td>{nama_rad_loinc}</td>
+            <td>{group_rad_loinc}</td>
+            <td>{display_rad_loinc}</td>
+            <td align="center">
+              <a href="#"
+                onclick="NewWindow('?mod=satusehat&cmd=edit_satusehat_radiologi_loinc&rsid={VRSID}','edit_satusehat_radiologi_loinc', 400, 350, 'yes')"
+                title="Edit">
+                <i class="fa fa-edit"></i>
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <footer>
     </footer>
     <header>Item List For Saving</header>

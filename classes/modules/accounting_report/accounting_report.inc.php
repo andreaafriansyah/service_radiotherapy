@@ -17461,7 +17461,6 @@ ORDER BY nama_dokter";
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, 
 				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,	
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
-        , st.sales_name as sales_type
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
 			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4 AND ba.coacode::integer < 501000000
@@ -17474,7 +17473,6 @@ ORDER BY nama_dokter";
 			LEFT JOIN department h ON e.current_dept_nr = h.did
 			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
       LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
-      LEFT JOIN sales_type st ON f.stid = st.stid
 			LEFT JOIN LATERAL (
 				SELECT (CASE 
 					WHEN a.bphid = 2 THEN (
@@ -17574,7 +17572,6 @@ ORDER BY nama_dokter";
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
                                 '' AS guarantor_type,
                                 '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
-                                ,'' AS sales_type
                         FROM gl_trans a
                         INNER JOIN gl_transdetail b ON a.gltid = b.gltid
                         INNER JOIN gl_coa c ON b.coaid = c.coaid
@@ -17583,6 +17580,7 @@ ORDER BY nama_dokter";
                         WHERE c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
                         AND a.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date) as x			
 			ORDER BY x.journal_id";	
+
 
 		if ($is_excel || $is_print) {
 			$rs = $base->dbQuery($sql);
@@ -17607,7 +17605,11 @@ ORDER BY nama_dokter";
 			}
 		}
 
-		$rs_all = $base->dbQuery("SELECT SUM(xxx.debet) AS debet, SUM(xxx.credit) AS credit FROM ($sql) xxx");
+		$sql_no_order = preg_replace('/ORDER BY.*$/i', '', $sql);
+
+		$rs_all = $base->dbQuery("SELECT SUM(xxx.debet) AS debet, SUM(xxx.credit) AS credit FROM ($sql_no_order) xxx");
+
+		//$rs_all = $base->dbQuery("SELECT SUM(xxx.debet) AS debet, SUM(xxx.credit) AS credit FROM ($sql) xxx");
 
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
@@ -18694,21 +18696,16 @@ $tpl->assignDynamic('row', array(
     $inacbgs_rajal = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='nilai_plafon_rajal'");
 
 
-    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, p.name_real AS nama_pasien, d.name_short AS unit,
+    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
             dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
             a.unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
-            a.cost_dr_orig, (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) as inacbg, (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
+	    a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) as inacbg, 
+	    (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
             (case when a.bphid in (16,30,29,40) then td.kode_brg
             when a.bphid in (3, 42) then ptl.tdkcode
-            else '-' end ) as itemcode,
-            (CASE 
-              WHEN r.ifirm_id = $ifirm_bpjs THEN 
-                (CASE WHEN r.ifirm_id IS NOT NULL THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
-              WHEN a.amount IS NULL OR a.amount = 0 THEN
-                a.real_amount - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
-              ELSE
-                (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
-              END) AS gm_rp,
+            else '-' end ) as itemcode, 
+	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - Doctor Fee - JP Amount - Unit Cost */
+	    (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) AS gm_rp,
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
             ib.type_name, ii.type_name as type_name_2
@@ -18724,14 +18721,30 @@ $tpl->assignDynamic('row', array(
             JOIN insurance_firm dd ON cc.ifirm_id = dd.ifirm_id
             JOIN firm_type ee ON dd.ftid = ee.ftid
           ) ii ON ii.regpid = r.regpid
-          
           LEFT JOIN vhotel_allbed bed ON r.current_bed_nr = bed.hbid
-          LEFT JOIN hotel_class hc ON a.hcid = hc.hcid
           LEFT JOIN bill_patient_header bph ON a.bphid = bph.bphid
           LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
           LEFT JOIN firm_type ib ON i.ftid = ib.ftid
           LEFT JOIN transaksi_d td ON a.bill_id = td.kode_trans_d
           left join poly_tdk_list ptl on ptl.ptiid = a.base_id and a.bphid in (3, 42)
+	  LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid IN (10,11)
+	  LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND a.bphid IN (5)
+	  LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid IN (4)
+	  LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid
+	  /* ini bikin lama */
+	  LEFT JOIN or_order_tdk oot ON (CASE 
+		WHEN a.bphid IN (10,11) THEN oot.ootid = ood.ootid 
+		ELSE oot.ooid = a.bill_id
+	  END) AND a.bphid IN (9,10,11)
+          LEFT JOIN patient_tindakan pt on pt.ptid = a.bill_id and pt.regpid = a.regpid
+          left join poly_tdk_tarif ptt on pt.pttid = ptt.pttid
+	  LEFT JOIN hotel_class hc ON hc.hcid = (case 
+		WHEN a.bphid IN (3, 42) AND ptt.hcid IS NOT NULL THEN ptt.hcid 
+		WHEN a.bphid IN (9,10,11) AND oot.hcid IS NOT NULL THEN oot.hcid 
+		WHEN a.bphid IN (5) AND ro.hcid IS NOT NULL THEN ro.hcid
+		WHEN a.bphid IN (4) AND loc.hcid IS NOT NULL THEN loc.hcid
+		ELSE a.hcid 
+	  END)
           LEFT JOIN (
             SELECT DISTINCT ON(regpid) regpid, inacbg
             FROM monitoring_biaya
@@ -18860,8 +18873,11 @@ $tpl->assignDynamic('row', array(
 
         if($ifirm_id != ''){
           $cost_dr_pct = $real_amount > 0 ? round($cost_dr / $real_amount * 100, 2) : 0;
-          $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
-          $gm_pct = $real_amount > 0 ? round($rs->fields['gm_rp'] / $real_amount * 100, 2) : 0;
+	  $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
+	  /* tid: 210538 
+	   * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
+	   * */
+	  $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
         }else{
           $cost_dr_pct = $amount > 0 ? round($cost_dr / $amount * 100, 2) : 0;
           $cost_jp_pct = $amount > 0 ? round($cost_jp / $amount * 100, 2) : 0;

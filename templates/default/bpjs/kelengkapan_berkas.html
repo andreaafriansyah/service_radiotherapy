@@ -48,13 +48,14 @@ function do_merge ()
         obj = MWJ_findObj("mpid" + i);
 				let target = $(obj);
 
-				if (target.data('is-askep') == 't' && obj.checked) {
+				if (target.data('isaskep') == 't' && obj.checked) {
 					askep_arr.push(obj.value);
 				} else if (obj.checked) {
 					arr.push(obj.value);
         }
       }
-			addUrl += arr.join(',') + '&askep_adlid=' + askep_arr.join(',');
+
+     addUrl += arr.join(',') + '&askep_adlid=' + askep_arr.join(',');
 
       var url = "index.php?mod=kelengkapan_berkas&cmd=mergepdf&regpid={regpid}&"+addUrl+"&{SID}";
 
@@ -416,7 +417,7 @@ function do_merge ()
                 </tr>
                         <!-- BEGIN DYNAMIC BLOCK: row -->
                 <tr>
-                    <td><input type="checkbox" name="mpid{VNO}" id="mpid{VNO}" value="{VMPID}" {CHK_FORM}/></td>
+			<td><input type="checkbox" data-isaskep="{VIS_ASKEP}" name="mpid{VNO}" id="mpid{VNO}" value="{VMPID}" {CHK_FORM}/></td>
                     <td width="5%">{VKODE}</td>
                     <td>{VFORM}</td>
                     <td>{VSTATUS_PDF}</td>

@@ -129,6 +129,8 @@ $('#combobox').select2({
       dropdownPosition: 'below',
     });
 
+$("select[name='coorporate']").select2();
+
 	var ifirmId = frm.ifirm_id.value;
 	var arr_ifirmbpjs = [{IFIRMBPJS}];
 	
@@ -431,17 +433,10 @@ $(document).ready(function(){
 		<div class="padding-10 form-bg" style="display :{DISP}">
 			<fieldset class="hlf" id="jamin">
 					<div>
-							<label>{{Coorporate Insurance}}</label>
+							<label>{{Corporate Insurance}}</label>
 							<!--<input type="text" name="firm_txt" id="firm_txt" value="{VPENJAMIN_A}" /> -->
 							{VCBO_COORPORATE}
 					</div>
-			</fieldset>
-			<fieldset class="hlf" id="jamin">
-				<div>
-					<label>{LABEL_PERUSAHAAN}</label>
-					<!--<input type="text" name="firm_txt" id="firm_txt" value="{VPENJAMIN_A}" /> -->
-					{VPERUSAHAAN}
-				</div>
 			</fieldset>
 			<fieldset class="fth" id="jamin9">
 				<div>

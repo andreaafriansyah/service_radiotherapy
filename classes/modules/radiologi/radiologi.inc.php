@@ -482,14 +482,23 @@ class radiologi extends modules
          			//check if same regpid and kode_brg is exists
          			$found = false;         	
 	         		//foreach ($_SESSION['input_brg'] as $k=>$v){
-					$i = 0;
-           				if (($v['kode_brg'] == $data['kode_brg'])){
-						$i++;
-             					$found = true;
-             					$_SESSION['input_brg'][$k]['qty'] = $v['qty']+$data['qty'];
-             					break;
-           				}
+					// $i = 0;
+           			// 	if (($v['kode_brg'] == $data['kode_brg'])){
+					// 	$i++;
+             		// 			$found = true;
+             		// 			$_SESSION['input_brg'][$k]['qty'] = $v['qty']+$data['qty'];
+             		// 			break;
+           			// 	}
          			//}
+					if (is_array($_SESSION['input_brg'])) {
+						foreach ($_SESSION['input_brg'] as $k => $v) {
+							if (($v['kode_brg'] == $data['kode_brg'])) {
+								$found = true;
+								$_SESSION['input_brg'][$k]['qty'] = $v['qty'] + $data['qty'];
+								break;
+							}
+						}
+					}
          			if (!$found){
            				//echo "add to session";
            				$_SESSION['input_brg'][] = $data;
@@ -644,8 +653,8 @@ class radiologi extends modules
 	// iwenk:
 	function sub_edit_radiologi($base)/*{{{*/
 	{		
-    // $base->db->debug=true;
-    $rsid = $this->get_var('rsid');
+    		// $base->db->debug=true;
+    		$rsid = $this->get_var('rsid');
 		$tpl = $base->_get_tpl('edit_radiologi.html');
 		$tpl->defineDynamicBlock('item_list');
 
@@ -661,28 +670,9 @@ class radiologi extends modules
 			$rs = $base->dbquery($sql);			
 		}
 				
-		/* ------------- BEGIN : JANGIR ---------------- */
-		/*$sqm = "select nama_brg, kode_brg from mst_barang order by nama_brg";
-		$rm = $base->dbQuery($sqm);
-		$voa1 = $rm->getMenu2('k_brg', '', false, false, 10, ' style="width:220px" class="textbox"');
-		$arr_gkb = explode(':',$rs->fields['group_kode_brg']);
-		$gkb = '';
-		if(!empty($rs->fields['group_kode_brg']))
-		foreach($arr_gkb as $a => $b)
-		{
-		  $sqg = "select nama_brg from mst_barang where kode_brg='".$b."'";
-		  $nb = $base->dbGetOne($sqg);
-		  $gkb .= '<option value="'.$b.'">'.$nb.'</option>\n\r';
-		}
+		$dp = new dateparse;	
 		
-		$tpl->assign(array(
-			'VOA'   =>$base->getLang('Obat dan Alat Kesehatan'),
-			'VOA1'  =>  $voa1,
-			'gkb' =>  $gkb
-		));*/
-		/* ------------- END : JANGIR ---------------- */
-		
-    $check1=$check2='';
+    		$check1=$check2='';
 		if ($rs->fields['is_kontras']=='t') $check1='CHECKED';
 		else $check2='CHECKED';	
 		
@@ -783,6 +773,19 @@ class radiologi extends modules
 			'VSTUDYIUID'		=>	$rs->fields['pacs_studyiuid'],
 			'CHK_USE_EQUIP_T'	=> $rs->fields['is_use_equip'] == 't' ? 'checked' : '',
 			'CHK_USE_EQUIP_F'	=> $rs->fields['is_use_equip'] != 't' ? 'checked' : '',
+			'kode_rad_loinc' => $rs->fields['kode_rad_loinc'],
+			'nama_rad_loinc' => $rs->fields['nama_rad_loinc'],
+			'group_rad_loinc' => $rs->fields['group_rad_loinc'],
+			'display_rad_loinc' => $rs->fields['display_rad_loinc'],
+			
+			'VRSID'	=> $rs->fields['rsid'],
+			'VRAD_GROUP_NAME'	=> $rs->fields['rad_group_name'],
+			'IS_ACTIVE'	=> $rs->fields['is_active'],
+			'VKODE_RAD_LOINC' => $rs->fields['kode_rad_loinc'],
+			'VNAMA_RAD_LOINC' => $rs->fields['nama_rad_loinc'],
+			'VGROUP_RAD_LOINC' => $rs->fields['group_rad_loinc'],
+			'VDISPLAY_RAD_LOINC' => $rs->fields['display_rad_loinc'],
+			'VLAST_CHANGE_DATE' => $dp->isodate2stringina(date('Y-m-d', strtotime($rs->fields['last_changed_date']))),
 		));
 		
 		// Item			
@@ -2894,6 +2897,13 @@ class radiologi extends modules
 			$pid_petugas   = $this->get_var('pid_petugas');
 			$nama_petugas  = $this->get_var('nama_petugas');
 			
+			$status_satusehat_raw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'status_pengiriman_radiologi'"));
+			$is_satusehat_enabled = in_array($status_satusehat_raw, array('t','true','1'), true);
+			$router_as_mwl_raw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'radiologi_dicom_router_as_mwl'"));
+			$use_dicom_router_mwl = in_array($router_as_mwl_raw, array('t','true','1'), true);
+			$should_send_satusehat = false;
+			$kirim_satusehat_submitted = strtolower((string)$this->get_var('kirim_satusehat_submitted', 'f', 'txt'));
+
 			if(strlen($this->P['ms']) == 1)
 			{
 				$mounth = '0'.$this->P['ms'];
@@ -2919,6 +2929,17 @@ class radiologi extends modules
 				$sql_cekk = $base->dbgetone("SELECT doctor_id FROM regpatient WHERE regpid = ".$regpid."");
 				if ($sql_cekk == ''){
 					$sqll_update = $base->dbQuery("UPDATE regpatient SET doctor_id = ".$doctor_id." WHERE regpid = ".$regpid."");
+				}
+
+				if ($is_satusehat_enabled) {
+					$current_flag_raw = strtolower((string)$base->dbGetOne("SELECT satusehat FROM regpatient WHERE regpid = ".$regpid));
+					$should_send_satusehat = in_array($current_flag_raw, array('t','true','1'), true);
+					if (in_array($kirim_satusehat_submitted, array('1','t','true'), true)) {
+						$kirim_satusehat_value = strtolower((string)$this->get_var('kirim_satusehat', 't', 'txt'));
+						$new_flag = in_array($kirim_satusehat_value, array('t','true','1','on'), true) ? 't' : 'f';
+						$base->dbQuery("UPDATE regpatient SET satusehat = '".$new_flag."' WHERE regpid = ".$regpid);
+						$should_send_satusehat = ($new_flag === 't');
+					}
 				}
 			}
 				
@@ -2971,6 +2992,28 @@ class radiologi extends modules
 			}
 			else
 			{
+				if ($is_satusehat_enabled && $should_send_satusehat) {
+					require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+					loadclass('modules.pacs');
+					$pacs = new pacs($base);
+					$satusehatResult = $pacs->_send_satusehat_radencounter($base, $regpid);
+					if (!$satusehatResult['success']) {
+						if ($satusehatResult['status'] == 'error') {
+							$errorMessage = !empty($satusehatResult['detail'])
+								? $satusehatResult['detail']
+								: 'Terjadi kesalahan saat mengirim data encounter radiologi ke SATUSEHAT. Konfirmasi dibatalkan.';
+						} else {
+							$errorMessage = !empty($satusehatResult['error'])
+								? $satusehatResult['error']
+								: 'Pengiriman encounter SATUSEHAT gagal. Konfirmasi dibatalkan.';
+						}
+
+						$errorMessage = addslashes($errorMessage);
+						die('<script>alert("'.$errorMessage.'");window.history.back();</script>');
+					}
+				}
+
+
 				$base->db->commitTrans();
 			}
 			$base->kfgc['soft_error'] = false;
@@ -8437,6 +8480,7 @@ class radiologi extends modules
   function sub_radiologi_list_order_edit_v2($base)/*{{{*/
   {	
 	//if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
+
   /*
 	if($this->S['userdata']->pid==-207) {
     echo "<pre>";
@@ -8451,6 +8495,12 @@ class radiologi extends modules
 	$regpid	= $this->get_var('regpid'); if(!$regpid) die('Parsing value incomplete, contact Administrator');
 	$romid	= $this->get_var('romid'); if(!$regpid) die('Parsing value incomplete, contact Administrator');
 	$fvmod = $this->get_var('fvmod', 'radiologi_list_order');
+
+	$status_satusehat_raw = strtolower((string)$base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'status_pengiriman_radiologi'"));
+	$is_satusehat_feature_enabled = in_array($status_satusehat_raw, array('t','true','1'));
+	$router_as_mwl_raw = strtolower((string)$base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_dicom_router_as_mwl'"));
+	$use_dicom_router_mwl = in_array($router_as_mwl_raw, array('t','true','1'));
+
 	// pacs
 	$is_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_pacs'");
 	if($is_pacs == 't'){
@@ -8539,6 +8589,7 @@ class radiologi extends modules
     'disabled_radiographer' => (in_array('180',$this->S['userdata']->group)) ? 'disabled_radiographer' : '',
     // disabled akses dr. radiologi
     'disabled_dr_radiologi' => (in_array('95',$this->S['userdata']->group)) ? 'disabled_dr_radiologi' : '',
+	'USE_DICOM_ROUTER_MWL' => $use_dicom_router_mwl ? '1' : '0',
 	));
 	
 	//data2 header
@@ -8645,7 +8696,8 @@ class radiologi extends modules
 					WHEN BOOL_OR(ay.signer_status = 1) THEN 1
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
-				END AS esign_status
+				END AS esign_status,
+				p.ihs_pasien
 
 			FROM 
 				radiologi_order_mst rom 
@@ -8670,7 +8722,7 @@ class radiologi extends modules
 				r.pid, r.no_reg, r.reg_date, r.ifirm_id, r.firm_member, r.bagian, r.subgroup, 
 				r.nopeg, r.regpid, r.rdid, r.is_discharged, r.nama_pegawai, r.hub_pegawai, 
 				r.referrer_internal_dr, r.referrer_name, rom.tester_id, ifr.ifirm_name, 
-				if.ifirm_name, r.is_inpatient, rom.petugas_pid, rom.petugas_nama, 
+				if.ifirm_name, r.is_inpatient, rom.petugas_pid, rom.petugas_nama, p.ihs_pasien,
 				rom.diag_klinik, rom.perujuk_id, rom.jaga_id, rom.is_cito, rom.tgl_selesai, 
 				rom.no_scan, rom.is_valid, r.lahir_bebas, p.date_birth, r.nama_bebas, 
 				p.name_real, r.sex_bebas, p.sex, r.current_bed_nr, d.name_formal, 
@@ -8712,14 +8764,46 @@ class radiologi extends modules
 			'_IS_ALLOW_EXPERTISE' => 't',
 		));
 	}
-	if ($this->S['userdata']->is_admin == 't') {
+	
 		$tpl->assign(array(
 			'tinyMCEDisabled' => '0',
 			'_IS_ADMIN' => 't',
 		));
-	}
+
 
 	$statusbill = $this->_statusBayar($base,$regpid,$romid);
+
+	$is_order_unconfirmed = (($rsh->fields['konfirm_id'] == null || $rsh->fields['konfirm_id'] == '') && $rsh->fields['tgl_selesai'] == '');
+	$is_order_confirmed = !$is_order_unconfirmed;
+	$current_satusehat_flag_raw = $rsh->fields['satusehat'];
+	$current_satusehat_flag = strtolower((string)$current_satusehat_flag_raw);
+	$is_satusehat_reg_enabled = in_array($current_satusehat_flag, array('t','true','1'));
+	$has_satusehat_value = $is_order_confirmed && !is_null($current_satusehat_flag_raw) && $current_satusehat_flag !== '';
+	$should_check_satusehat = $is_order_confirmed ? 'true' : '';//$is_satusehat_reg_enabled : true;
+	$satusehat_note = '';
+	if ($is_satusehat_feature_enabled) {
+		$satusehat_note = $is_order_confirmed
+			? 'Order radiologi telah dikonfirmasi. Status pengiriman ke SATUSEHAT tidak dapat diubah.'
+			: 'Centang opsi ini untuk mengirim Radiologi ke SATUSEHAT. Proses konfirmasi akan dibatalkan bila pengiriman gagal.';
+	}
+	$satusehat_state_text = '';
+	if ($is_satusehat_feature_enabled) {
+		$satusehat_state_text = $is_order_confirmed
+			? 'Status terkunci'
+			: '';
+	}
+
+	$tpl->assign(array(
+		'SATUSEHAT_SECTION_DISPLAY' => $is_satusehat_feature_enabled ? 'block' : 'none',
+		'SATUSEHAT_SECTION_FLAG' => $is_satusehat_feature_enabled ? '1' : '0',
+		'SATUSEHAT_FEATURE_ENABLED' => $is_satusehat_feature_enabled ? '1' : '0',
+		'SATUSEHAT_CHECKED' => ($is_satusehat_feature_enabled && $should_check_satusehat) ? 'checked' : '',
+		'SATUSEHAT_NOTE' => $satusehat_note,
+		'SATUSEHAT_STATE_TEXT' => $satusehat_state_text,
+		'SATUSEHAT_DISABLED_ATTR' => $is_order_confirmed ? 'disabled="disabled"' : '',
+		'SATUSEHAT_TOGGLE_CLASS' => $is_order_confirmed ? ' satusehat-locked' : '',
+		'SATUSEHAT_ORDER_CONFIRMED' => $is_order_confirmed ? 't' : 'f'
+	));
 
 	# s : myTask : konfirmasi kedatangan penunjang
 	if ( $action == 'konfirm_datang' )
@@ -8820,6 +8904,7 @@ class radiologi extends modules
 	'VTGL_REGISTRASI' => $d->dbtstamp2string($rsh->fields['reg_date']),
 	'VTANGGAL_LAHIR' => $d->dbtstamp2string($rsh->fields['tanggal_lahir']),
 	'VNAMA' 	=> $rsh->fields['nama'],
+	'VIHS_PASIEN'   => $rsh->fields['ihs_pasien'] == '' ? '<b><font color="red">IHS Pasien Belum Terisi</font></b>' : '<b><font color="green">'.$rsh->fields['ihs_pasien'].'</font></b>',
 	'VTKUNJUNGAN' => ( $rsh->fields['is_discharged']=='t')? '- <b><font color="red">[Telah Tutup Kunjungan]</font></b>' : '' ,
 	'UMUR'		=> str_replace('year','thn.',str_replace('mon','bln',
 				   str_replace('mons','bln.',str_replace('day','hr.',
@@ -9036,6 +9121,8 @@ class radiologi extends modules
 			
 			$diagnose = str_replace('\"','"',$rs->fields['diagnosa']);
 
+			$pacsActionsHtml = $this->_build_pacs_actions_html($rs->fields, $use_dicom_router_mwl, $is_order_confirmed);
+
 			// jumlah film di masterkan
 			$sqljf = "SELECT jenis_film, mjfid FROM mst_jenis_film ORDER BY mjfid";
 			$rsjf = $base->dbQuery($sqljf);
@@ -9250,6 +9337,10 @@ class radiologi extends modules
 			'PACSSTUDYLINK'			=> $rs->fields['pacs_study_link'],
 			'PACSSTUDYLINKPOPUP'	=> $rs->fields['pacs_study_link'] == '' ? "alert('No Link Found');" : "NewWindow(this.href,'pacs_view_image','1000','600','yes');",
 			
+			'PACS_ACTIONS'          => $pacsActionsHtml,
+			'SATUSEHAT_STATUS'		=> $this->_get_satusehat_radorder_status($base, $rs->fields['regpid']),
+			'SATUSEHAT_RETRY_BTN'	=> $this->_get_satusehat_retry_button($base, $rs->fields['regpid'], $rs->fields['roid']),
+
 			'VSCAN'			=> $vscan,
 			'VNJ_RADIO'		=> $rs->fields['tdk_dijamin'],
 			'VRESULT'		=> $diagnose,
@@ -9269,7 +9360,7 @@ class radiologi extends modules
 			'vchecked_read'	=> ($rs->fields['is_notread']=='f')?'checked':'',
 			'VSC'			=> ($rs->fields['rgrid']==91) ? '' : 'none',
 			'CHKSC'			=> ($rs->fields['is_second_lock']=='t') ? 'checked' : '',
-			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, true, 2, $rs->fields['roid'], $rs->fields['rsid']),
+			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, false, 2, $rs->fields['roid'], $rs->fields['rsid']),
 			));
 
 			// s: data item
@@ -12732,7 +12823,137 @@ class radiologi extends modules
 		return null;
 	}
 
+	protected function _build_pacs_actions_html($rowFields, $useDicomRouter, $isOrderConfirmed)
+  {
+    if ($useDicomRouter) {
+      return $this->_build_dicom_router_button_html($rowFields, $isOrderConfirmed);
+    }
+    return $this->_build_default_pacs_actions_html($rowFields);
+  }
 
+  protected function _build_default_pacs_actions_html($rowFields)
+  {
+    $roid = intval($rowFields['roid']);
+    $studyLink = $rowFields['pacs_study_link'];
+    $studyLinkEsc = htmlspecialchars($studyLink, ENT_QUOTES);
+    $sid = MYSID;
+    $refresh = '<a href="" title="PACS : Refresh Status" onClick="window.location.reload(); return false;"><img src="images/refresh.png"></a>';
+    $add = '<a href="?mod=pacs_popup&cmd=popup_add_worklist_by_roid&roid='.$roid.'&'.$sid.'" title="PACS : Add Worklist" onClick="if(confirm(\'Apakah anda yakin?\')) { NewWindow(this.href,\'pacs_change_status\',\'500\',\'300\',\'yes\'); } return false;"><img src="images/save.gif"></a>';
+    $edit = '<a href="?mod=pacs_popup&cmd=change_status_popup&roid='.$roid.'&'.$sid.'" title="PACS : Edit Status" onClick="NewWindow(this.href,\'pacs_change_status\',\'500\',\'300\',\'yes\');return false;"><img src="images/edit.gif"></a>';
+    $view = '<a href="'.$studyLinkEsc.'" title="PACS : View Image" target="_blank"><img src="images/mark5.gif"></a>';
+    $remove = '<a href="?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid='.$roid.'&'.$sid.'" title="PACS : Remove Worklist" onClick="if(confirm(\'Apakah anda yakin hapus worklist PACS?\')) { NewWindow(this.href,\'pacs_change_status\',\'500\',\'300\',\'yes\'); } return false;"><img src="images/mark1.gif"></a>';
+    return $refresh.' '.$add.' '.$edit.' '.$view.' '.$remove;
+  }
+
+  protected function _build_dicom_router_button_html($rowFields, $isOrderConfirmed)
+  {
+    $roid = intval($rowFields['roid']);
+    $regpid = intval($rowFields['regpid']);
+    $disabledAttr = $isOrderConfirmed ? '' : ' disabled="disabled" ';
+    $titleAttr = $isOrderConfirmed ? '' : ' title="Order belum dikonfirmasi." ';
+    $lockedAttr = $isOrderConfirmed ? '' : ' data-locked="1" ';
+    $button = '<button type="button" class="btn btn-small btn-default btn-dicom-router'.($isOrderConfirmed ? '' : ' disabled').'" data-roid="'.$roid.'" data-regpid="'.$regpid.'"'.$lockedAttr.$disabledAttr.$titleAttr.'>MWL Dicom Router</button>';
+    return $button;
+  }
+
+  function _get_satusehat_radorder_status($base, $regpid)
+  {
+    // Check if Satusehat integration is enabled
+    $resultStatus = $base->dbGetOne("select data from configs_rs where confname = 'status_pengiriman_radiologi'");
+    $isSatusehatEnabled = in_array(strtolower((string)$resultStatus), array('t', 'true', '1'), true);
+    if (!$isSatusehatEnabled) {
+      return '';
+    }
+
+    // Check logsatusehat table for the latest sendradorder status
+    	$logCheckEncounter = $base->dbQuery("SELECT status_kirim, status_code
+    			FROM logsatusehat_manual
+    			WHERE regpid = '".$regpid."'
+      				AND tipe = 'Create Encounter'
+    			ORDER BY created_at DESC
+			LIMIT 1");
+
+	$logCheckSR = $base->dbQuery("SELECT status_kirim, status_code
+    			FROM logsatusehat_manual
+    			WHERE regpid = '".$regpid."'
+      				AND tipe = 'Create Radiology Service Request'
+    			ORDER BY created_at DESC
+    			LIMIT 1");
+
+	if ($logCheckEncounter->EOF || $logCheckSR->EOF) {
+    		return '';
+	}
+
+	// helper untuk cek sukses
+	$isSuccess = function ($status_kirim, $status_code) {
+    		return in_array($status_kirim, [true, 't', '1'], true)
+        	&& (string)$status_code === '200';
+	};
+
+	$successEn = $isSuccess(
+    		$logCheckEncounter->fields['status_kirim'],
+    		$logCheckEncounter->fields['status_code']
+	);
+
+	$successSR = $isSuccess(
+ 	   $logCheckSR->fields['status_kirim'],
+    	   $logCheckSR->fields['status_code']
+	);
+
+	if ($successEn && $successSR) {
+    		return '<span style="color: green;">✓ Berhasil</span>';
+	} 
+  }
+
+  function _get_satusehat_retry_button($base, $regpid, $roid)
+  {
+    // Check if Satusehat integration is enabled
+    $resultStatus = $base->dbGetOne("select data from configs_rs where confname = 'status_pengiriman_radiologi'");
+    $isSatusehatEnabled = in_array(strtolower((string)$resultStatus), array('t', 'true', '1'), true);
+    if (!$isSatusehatEnabled) {
+      return '';
+    }
+
+	$logCheckEncounter = $base->dbQuery("SELECT status_kirim, status_code
+                        FROM logsatusehat_manual
+                        WHERE regpid = '".$regpid."'
+                                AND tipe = 'Create Encounter'
+                        ORDER BY created_at DESC
+                        LIMIT 1");
+
+        $logCheckSR = $base->dbQuery("SELECT status_kirim, status_code
+                        FROM logsatusehat_manual
+                        WHERE regpid = '".$regpid."'
+                                AND tipe = 'Create Radiology Service Request'
+                        ORDER BY created_at DESC
+                        LIMIT 1");
+
+        if ($logCheckEncounter->EOF || $logCheckSR->EOF) {
+      // No log entry, show retry button
+      		return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>';
+    } 
+
+        // helper untuk cek sukses
+        $isSuccess = function ($status_kirim, $status_code) {
+                return in_array($status_kirim, [true, 't', '1'], true)
+                && (string)$status_code === '200';
+        };
+
+        $successEn = $isSuccess(
+                $logCheckEncounter->fields['status_kirim'],
+                $logCheckEncounter->fields['status_code']
+        );
+
+        $successSR = $isSuccess(
+           $logCheckSR->fields['status_kirim'],
+           $logCheckSR->fields['status_code']
+	);
+
+        if (!$successEn || !$successSR) {
+               return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>'; 
+        }
+    return '';
+  }
 
 }
 ?>

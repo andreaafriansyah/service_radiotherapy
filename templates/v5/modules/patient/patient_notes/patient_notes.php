@@ -8897,36 +8897,41 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $q = "SELECT a.pid as doctor_id,a.subjective, a.objective, a.assesment, a.planning, intruksi, is_verif -- readback
                   , NULL AS verif_date
                   , NULL AS verif_time
-                  , get_name(verif_by) AS verif_by -- readback
-									, verif_by as verif_id
+                  , d.name_real AS verif_by -- readback
+		  , verif_by as verif_id
                   , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                   , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                  , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                  , (CASE WHEN a.modify_id <> 0 THEN e.name_real ELSE '' END) as modified_by
                   , a.tgl_kunjungan AS diagnosa_date
                   , TO_CHAR(a.tgl_kunjungan, 'DD Month YYYY') as diag_date
                   , TO_CHAR(a.tgl_kunjungan, 'HH24:MI:SS') as diag_time
-                  , a.kdid as id, get_name(a.pid) as doctor
+                  , a.kdid as id, doc.name_real as doctor
                   , 'Dokter' as source
                   , 0 as gambar
-                  , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                  , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-            FROM kunjungan_dokter a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM kunjungan_dokter a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+	    JOIN department c ON b.current_dept_nr = c.did
+	    LEFT JOIN person d ON a.verif_by = d.pid
+	    LEFT JOIN person e ON a.modify_id = e.pid
+	    LEFT JOIN person doc ON a.pid = doc.pid
             WHERE 1 = 1 AND a.status IS NULL $condition
             UNION ALL
             SELECT a.create_id as doctor_id,a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
                   , TO_CHAR(a.verif_time, 'HH24:MI') as verif_time
-                  , get_name(a.verif_by) as verif_by
-									, a.verif_by as verif_id
+                  , d.name_real as verif_by
+		  , a.verif_by as verif_id
                   , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                   , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                  , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                  , (CASE WHEN a.modify_id <> 0 THEN e.name_real ELSE '' END) as modified_by
                   , a.create_time AS diagnosa_date
                   , TO_CHAR(a.create_time, 'DD Month YYYY') as diag_date
                   , TO_CHAR(a.create_time, 'HH24:MI:SS') as diag_time
-                  , a.catperid as id, get_name(a.create_id::integer) as doctor
+                  , a.catperid as id, doc.name_real as doctor
                   , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
                        WHEN is_fisioterapi = 't' THEN 'Fisioterapi' 
                        WHEN is_gizi = 't' THEN 'Gizi' 
@@ -8934,46 +8939,55 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                        WHEN is_occupation = 't' THEN 'Occupation Therapist' -- task_soap_perawat
                        ELSE 'Perawat' END) as source
                   , 0 as gambar
-                  , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                  , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-            FROM ops_catper a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM ops_catper a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+            JOIN department c ON b.current_dept_nr = c.did
+	    LEFT JOIN person d ON a.verif_by = d.pid
+	    LEFT JOIN person e ON a.modify_id = e.pid
+            LEFT JOIN person doc ON a.create_id::integer = doc.pid
             WHERE 1 = 1 $condition
             UNION ALL
             SELECT a.doctor_id, a.subjective, a.objective, a.assesment, a.planning, intruksi, is_verif -- readback
                 , NULL AS verif_date
                 , NULL AS verif_time
                 , NULL AS verif_by
-								, a.verif_by as verif_id
+		, a.verif_by as verif_id
                 , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                 , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                , (CASE WHEN a.modify_id <> 0 THEN d.name_real ELSE '' END) as modified_by
                 , a.diag_date AS diagnosa_date
                 , TO_CHAR(a.diag_date, 'DD Month YYYY') as diag_date
                 , TO_CHAR(a.diag_date, 'HH24:MI:SS') as diag_time
-                , a.odid as id, get_name(a.doctor_id) as doctor
+                , a.odid as id, doc.name_real as doctor
                 , 'Dokter' as source
                 , a.odid as gambar
-                , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                 , b.doctor_id AS doc_dpjp
                 , b.regpid AS regpid_from -- hapus_soap_dokter
                 , rev
-            FROM ops_diagnosa a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM ops_diagnosa a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+	    JOIN department c ON b.current_dept_nr = c.did 
+	    LEFT JOIN person d ON a.modify_id = d.pid
+            LEFT JOIN person doc ON a.doctor_id::integer = doc.pid
             WHERE 1 = 1 $condition AND is_perawat is false
             UNION ALL
             SELECT a.create_id as doctor_id,a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
                   , TO_CHAR(a.verif_time, 'HH24:MI') as verif_time
-                  , get_name(a.verif_by) as verif_by
-									, a.verif_by as verif_id
+                  , d.name_real as verif_by
+		  , a.verif_by as verif_id
                   , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                   , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                  , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                  , (CASE WHEN a.modify_id <> 0 THEN e.name_real ELSE '' END) as modified_by
                   , a.diag_date AS diagnosa_date
                   , TO_CHAR(a.diag_date, 'DD Month YYYY') as diag_date
                   , TO_CHAR(a.diag_date, 'HH24:MI:SS') as diag_time
-                  , a.odpid as id, get_name(a.create_id) as doctor
+                  , a.odpid as id, doc.name_real as doctor
 
                   -- myTask : soap perawat dept
                   , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
@@ -8982,13 +8996,17 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                      WHEN is_speech = 't' THEN 'Speech Therapist'
                      WHEN is_occupation = 't' THEN 'Occupation Therapist'
                      ELSE 'Perawat' END) as source
-
                   , 0 as gambar
-                  , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                  , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-            FROM ops_diagnosa_perawat a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM ops_diagnosa_perawat a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+	    JOIN department c ON b.current_dept_nr = c.did
+	    LEFT JOIN person d ON a.verif_by = d.pid
+	    LEFT JOIN person e ON a.modify_id = e.pid
+            LEFT JOIN person doc ON a.create_id::integer = doc.pid
             WHERE 1 = 1 $condition ORDER BY diagnosa_date DESC";
       $r = $base->dbQuery($q);
 

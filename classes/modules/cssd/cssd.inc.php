@@ -173,14 +173,12 @@
                         c.no_reg,
                         b.banyak,
                         d.limit_reuse,
-                        /* Hitung total reuse sebenarnya */
                         CASE 
                             WHEN NULLIF(TRIM(b.kode_reuse), '') IS NULL THEN 0
                             ELSE COUNT(*) OVER (
                                     PARTITION BY b.kode_reuse
                                 )
                         END AS jumlah_reuse,
-                        /* Tentukan mana data terakhir */
                         ROW_NUMBER() OVER (
                             PARTITION BY b.kode_reuse
                             ORDER BY a.tanggal DESC, a.kode_trans DESC
@@ -190,9 +188,7 @@
                             WHEN rr.rreid IS NOT NULL THEN '1'
                             ELSE '0'
                         END AS status_request,
-
                         rr.rreid
-
                     FROM transaksi a
                     JOIN transaksi_d b ON a.kode_trans = b.kode_trans
                     JOIN regpatient c ON a.noreg = c.regpid
@@ -381,7 +377,6 @@
             $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
 
 	    # check dulu udah ada belum
-	    if($this->S['userdata']->pid == 1){
 	    $check = $base->dbQuery("SELECT * FROM request_reuse WHERE kode_trans_d = $kode_trans_d");
 	    if(!$check->EOF){
 		$dtJSON[] = array(
@@ -390,7 +385,6 @@
                 	'kode_brg' => $kode_brg
             	);
             	die(json_encode($dtJSON));
-	    }
 	    }
 
 	    $base->db->beginTrans();
@@ -572,9 +566,25 @@
             $rs_status = $base->dbQuery($sql_status);
             $cb_status = $rs_status->getMenu2('status_order', $status_order, false, false, 0, 'class="textbox" id="status_order"');
 
-            $sql = "SELECT a.*, b.limit_reuse, COALESCE(x.jumlah_reuse, 0) as jumlah_reuse, get_name(a.create_id) as user_req,TO_CHAR(a.create_time, 'DD Mon YYYY') as tanggal_req,
-                    (CASE WHEN e.is_inpatient IS TRUE THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr ELSE g.name_short END) as poli, b.nama_brg,
-                    (CASE WHEN e.pid = 0 THEN e.nama_bebas ELSE f.name_real END) as nama_pasien, e.pid, d.no_resep, TO_CHAR(d.tanggal, 'DD Mon YYYY') as tanggal, e.no_reg
+            $sql = "SELECT a.kode_brg, a.keterangan, a.kode_trans_d, a.rreid,
+                        CASE 
+                            WHEN (a.kode_reuse = '' OR a.kode_reuse = '-') AND a.status = '1' 
+                            THEN j.kode_reuse 
+                            ELSE a.kode_reuse 
+                        END AS kode_reuse,
+                        b.limit_reuse, COALESCE(x.jumlah_reuse,0) AS jumlah_reuse, get_name(a.create_id) AS user_req,
+                        TO_CHAR(a.create_time,'DD Mon YYYY') AS tanggal_req, b.nama_brg,
+                        CASE 
+                            WHEN e.is_inpatient IS TRUE 
+                            THEN h.class_name||','||h.room_prefix||h.room_nr||','||h.bed_prefix||h.bed_nr
+                            ELSE g.name_short 
+                        END AS poli,
+                        CASE 
+                            WHEN e.pid = 0 THEN e.nama_bebas 
+                            ELSE f.name_real 
+                        END AS nama_pasien,
+                        e.pid, d.no_resep, TO_CHAR(d.tanggal,'DD Mon YYYY') AS tanggal, e.no_reg, a.status,
+                        COALESCE(xx.otoritas_d,i.otoritas_d) AS gudang
                     FROM request_reuse a
                     JOIN mst_barang b ON a.kode_brg = b.kode_brg
                     LEFT JOIN transaksi_d c ON a.kode_trans_d = c.kode_trans_d
@@ -583,14 +593,25 @@
                     LEFT JOIN person f ON e.pid = f.pid
                     LEFT JOIN department g ON e.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON e.current_bed_nr = h.hbid
+                    LEFT JOIN mst_otoritas_d i ON d.kode_gk = i.kode_otoritas_d
+                    LEFT JOIN reuse_brg j ON c.kode_trans_d = j.kode_trans_d
                     LEFT JOIN (
-                        SELECT COUNT(kode_trans) as jumlah_reuse, kode_reuse
+                        SELECT kode_reuse, COUNT(*) AS jumlah_reuse
                         FROM transaksi_d
-                        GROUP BY kode_reuse 
+                        GROUP BY kode_reuse
                     ) x ON x.kode_reuse = a.kode_reuse
-                    WHERE DATE(a.create_time) BETWEEN DATE('".$startdate."') AND DATE('".$enddate."') 
-                    AND a.status <> '1'
+                    LEFT JOIN (
+                        SELECT rb.kode_reuse, mo.otoritas_d
+                        FROM reuse_brg rb
+                        JOIN transaksi_d td ON rb.kode_trans_d = td.kode_trans_d
+                        JOIN transaksi t ON td.kode_trans = t.kode_trans
+                        JOIN mst_otoritas_d mo ON t.kode_gk = mo.kode_otoritas_d
+                        GROUP BY rb.kode_reuse, mo.otoritas_d
+                    ) xx ON xx.kode_reuse = a.kode_reuse
+                    WHERE DATE(a.create_time) 
+                        BETWEEN DATE('".$startdate."') AND DATE('".$enddate."')
                     $addsql
+
                     ORDER BY a.create_time ASC";
 
             $rs = $base->dbquery($sql);
@@ -678,8 +699,10 @@
                     'VNO_RESEP'     => $rs->fields['no_resep'],
                     'VTGL_REQ'      => $rs->fields['tanggal_req'],
                     'VUSER_REQ'     => $rs->fields['user_req'],
+                    'VGUDANG'       => $rs->fields['gudang'],
                     'DISP1'         => ($rs->fields['status'] == '0') ? '' : 'display: none;',
                     'DISP2'         => ($rs->fields['status'] == '2') ? '' : 'display: none;',
+                    'DISP3'         => ($rs->fields['status'] == '1' && ($rs->fields['kode_reuse'] != '-' && $rs->fields['kode_reuse'] != '')) ? '' : 'display: none;',
                 ));
                 
                 $tpl->parseConcatDynamic('row');

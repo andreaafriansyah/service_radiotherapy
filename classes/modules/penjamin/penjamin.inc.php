@@ -2927,11 +2927,6 @@ class penjamin extends Modules
 			FROM mst_coorporate_insurance
 			WHERE is_status = 't'
 			AND UPPER(coorporate_name) LIKE UPPER('%{$coorporate_name}%')
-			UNION ALL
-			SELECT 'IF_' || ifirm_id AS id, ifirm_name AS coorporate_name
-			FROM insurance_firm
-			WHERE ftid = 2
-			AND UPPER(ifirm_name) LIKE UPPER('%{$coorporate_name}%')
 			ORDER BY coorporate_name
 		";
 

@@ -2739,7 +2739,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
       
       $tpl->assignDynamic('row',array(
         'disp_del' => $rs->fields['is_discharged'] == 't' ? 'none' : '',
-      'VTGL'       => $d->dbtstamp2string($rs->fields['tgl_operasi']),
+      'VTGL'       => $is_excel == 'yes' ? "'" . date('d M Y : H:i', strtotime($rs->fields['tgl_operasi'])) : $d->dbtstamp2string($rs->fields['tgl_operasi']),
       'VJAM'       => substr($rs->fields['tgl_operasi'],11,5),
       'VNM_PASIEN' => $nama_pasien.$rm,
       'VSEX'       => $this->get_sex_image($rspasien->fields['sex']),

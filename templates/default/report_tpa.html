@@ -23,7 +23,30 @@
   .select2-results {
     font-size: 80%;
   }
+
+#loading-overlay {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.7);
+    text-align: center;
+}
+
+#loading-overlay .loader-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
 </style>
+
 <script type="text/javascript">
   $(document).ready(function () {
     $('#ifirm_id').select2({
@@ -32,11 +55,46 @@
     $('#fgid').select2({
       dropdownPosition: 'below',
     });
+
+    $('#frm').on('submit', function(){
+      showLoading($('#view'));
   });
+
+  });
+
+
+function showLoading(button) {
+
+    $('input[type=button], input[type=submit]').prop('disabled', true);
+
+    if (button) {
+        $(button).data('original-text', $(button).val());
+        $(button).val('Please wait...');
+    }
+
+    $('#loading-overlay').fadeIn(200);
+}
+
+function resetLoading() {
+
+    $('#loading-overlay').fadeOut(200);
+
+    $('input[type=button], input[type=submit]').prop('disabled', false);
+
+    $('input[type=button], input[type=submit]').each(function(){
+        let original = $(this).data('original-text');
+        if(original){
+            $(this).val(original);
+        }
+    });
+}
 </script>
 <script type="text/javascript">
-  function do_printxls(type) {
-    $link = "cetak.php?mod=report_pop&cmd=report_pendapatan";
+  function do_printxls(type, btn) {
+
+    showLoading(btn);
+
+    $link = "cetak.php?mod=report_pop&cmd=report_tpa";
     $link += "&tgl1=" + frm.tgl1.value;
     $link += "&tgl2=" + frm.tgl2.value;
     $link += "&is_inpatient=" + frm.is_inpatient.value;
@@ -45,12 +103,21 @@
     if (type == 1) {
       $link += "&is_excel=yes";
       window.location.replace($link);
+      setTimeout(resetLoading, 3000);
     } else {
       $link += "&is_print=yes";
       popFullScreen($link);
+      setTimeout(resetLoading, 3000);
     };
   }
 </script>
+
+<div id="loading-overlay">
+    <div class="loader-text">
+        <i class="fas fa-spinner fa-spin"></i><br>
+        Please wait...
+    </div>
+</div>
 
 <div class="general-container">
 
@@ -88,8 +155,8 @@
     </div>
     <footer>
       <input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel"
-        onclick="do_printxls(1);" />
-      <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
+        onclick="do_printxls(1, this);" />
+      <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls(0,this);" />
       <input class="btn btn-primary" type="submit" name="view" id="view" value="Tampil" />
     </footer>
   </form>

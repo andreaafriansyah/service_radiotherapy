@@ -5123,9 +5123,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
 	    {
-	      	if($amount2 < 0 AND $amount2 > -0.9){
-                        $amount2 = 0;
-                }
+	      	
                 if($avg < 0 AND floatval($avg) > -0.9){
                         $avg = 0;
                 }
@@ -5136,16 +5134,13 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 	    }
 
 	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
-		if($amount2 < 0 AND $amount2 > -0.9){
-                        $amount2 = 0;
-                }
+		
                 if($avg < 0 AND floatval($avg) > -0.9){
                         $avg = 0;
                 }
 
 		$avg = (float)$avg;    
-		$amount2 = $avg * ($rs->fields['stok'] * 1);
-		$amount2 = (float)$amount2;
+		
 		$VAVG = number_format($avg, 4, '.', ''); // "1.2346"	
               	$VAMOUNT = number_format($amount2,4,'.','');
 	    }
@@ -15925,7 +15920,8 @@ ORDER BY
 		if($status_reuse != '' AND $status_reuse != 0)
 			$addsql .= " AND a.status = '$status_reuse'";
 
-		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, COUNT(td2.kode_trans) AS jumlah_reuse, d.name_formal
+		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, 
+				COUNT(td2.kode_trans) AS jumlah_reuse, d.name_formal, i.otoritas_d as gudang
 			FROM reuse_brg a
 			JOIN mst_barang b ON a.kode_brg = b.kode_brg
 			LEFT JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans_d
@@ -15933,8 +15929,9 @@ ORDER BY
 			LEFT JOIN regpatient rp ON t.noreg = rp.regpid
 			LEFT JOIN department d ON rp.current_dept_nr = d.did
 			LEFT JOIN transaksi_d td2 ON td2.kode_reuse = a.kode_reuse
+			left join mst_otoritas_d i on t.kode_gk = i.kode_otoritas_d
 			WHERE 1=1 $addsql
-			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal";			
+			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal, i.otoritas_d";			
 
 		if ($this->get_var('xls') == "yes") {
 			$rsn = $rs = $base->dbQuery($sql);
@@ -15999,6 +15996,7 @@ ORDER BY
 				'VJML_REUSE'    => $rs->fields['jumlah_reuse'],
 				'VSISA'			=> $sisa,
 				'VDEPT'         => $rs->fields['name_formal'],
+				'VGUDANG'         => $rs->fields['gudang'],
 				'VSTATS'        => $stats
 			));
 
