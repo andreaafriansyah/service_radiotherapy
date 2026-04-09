@@ -1494,7 +1494,11 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                                                         LEFT JOIN regpatient b ON a.referral_registration = b.regpid
 							WHERE a.regpid = ".$regpid) : '';
 
-		$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
+		if (in_array($alid, array(880, 883, 903, 904)) && $rs_header->fields['ifirm_id'] == 1000) {
+			$reg_date_new = $base->dbGetOne("SELECT TO_CHAR(tgl_sep, 'DD-MM-YYYY') FROM regpatient WHERE regpid = " . $regpid);
+		} else {
+			$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
+		}
 		
 		$discharge_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(discharge_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
 
@@ -1661,6 +1665,10 @@ WHERE
 		
 		}*/
 
+		if (in_array($alid, array(880, 883, 903, 904))) {
+                  $tgl_plng = $regpid ? $base->dbGetOne("SELECT TO_CHAR(validator_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
+                } else {
+
 		$tgl_plng = $base->dbGetOne("
    			 SELECT
        	 			TO_CHAR(
@@ -1669,7 +1677,8 @@ WHERE
         		) AS tgl_plng
     			FROM regpatient r
     			WHERE r.regpid = $regpid
-		");
+			");
+		}
 				
                 $tpl->Assign(array(
                     'VTGL_MASUK'    => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
