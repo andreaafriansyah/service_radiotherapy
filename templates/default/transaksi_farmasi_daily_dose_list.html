@@ -163,7 +163,7 @@ function checkKey(e,val,f) {
 					<input  name="nama_dokter" id="nama_dokter" type="text" value="{vnama_dokter}" onKeyPress="checkKey(event,this,this.form);" />
 				</div>
 			</fieldset>
-			<fieldset class="thd">
+			<fieldset class="fot">
         <div>
           <label>Department</label>
 					{CBDEPT}
@@ -175,12 +175,23 @@ function checkKey(e,val,f) {
 					{CBGUDANG}
         </div>
       </fieldset>
-			<fieldset class="thd">
+	<fieldset class="thd">
         <div>
           <label>Penjamin</label>
           {CBPENJAMIN}
         </div>
       </fieldset>
+	<fieldset class="sxt">
+                                <div>
+                                        <label>Tanggapan Kuesioner</label>
+                                        <select name="tgk" id="tgk">
+                                                <option value="" {select1_tgk}>[ALL]</option>
+                                                <option value="sudah" {select2_tgk}>Sudah Terisi</option>
+                                                <option value="terisi" {select3_tgk}>Belum Terisi</option>
+                                        </select>
+                                </div>
+                        </fieldset>
+
 		</div>
 		<footer>
 			<input type="hidden" name="tview" id="tview" value="f" />

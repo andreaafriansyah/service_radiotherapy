@@ -161,16 +161,16 @@ function approve2(f, app)
         document.getElementsByName('alnote')[0].focus();
         return false;
     }
+
         if (!checkBlank(f.alnote)) return false;
         if (confirm(note_confirm))
         {
                 f.original_amount.value = restoreMoneyValue(f.original_amount);
                 f.minimum_value.value = restoreMoneyValue(f.minimum_value);
-
-        //alert(f.minimum_value.value);
+ 
                 document.getElementById('alstatus').value = app ? 1 : 2;
-        var gltid = document.getElementById('row_gltid').value;
-        stat = app ? 1:2;
+        	var gltid = document.getElementById('row_gltid').value;
+        	stat = app ? 1:2;
                 f.action = "?mod={MOD}&cmd=approval_fa_posting_write_off&__submenu=3&alstatus="+stat+"&gltid="+gltid+"&{SID}";
                 f.submit();
         }
@@ -200,7 +200,7 @@ function generate_code(){
     var startdate = document.getElementById('startdate').value;
     var kode_perusahaan = document.getElementById('kode_perusahaan').value;
     var fatid = document.getElementById('fatid').value;
-		var fascid = document.getElementById('tipe_fixed_asset').value;
+    var fascid = document.getElementById('tipe_fixed_asset').value;
 
     $.post("?mod=fixed_asset_noheader&cmd=get_facode",{startdate:startdate,kode_perusahaan:kode_perusahaan,fatid:fatid,fascid:fascid},function(data){
 
@@ -297,6 +297,7 @@ function changeCoa () {
 
 function changeLokasiHandler(e) {
     let elem = $(e);
+    console.log(elem)
     let val_html = $(e).find('option:selected').html();
     let data = JSON.parse(atob(elem.data('list')));
     $('#dccid').val(data[val_html]?.dccid);

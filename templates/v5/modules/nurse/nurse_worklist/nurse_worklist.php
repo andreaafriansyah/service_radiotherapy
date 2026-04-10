@@ -282,7 +282,7 @@
 
       $sql .= " ) x 
                   INNER JOIN regpatient_sequence y ON (CASE WHEN x.is_appoinment='f' THEN y.regpid ELSE y.peid END)=x.sid AND x.dsid = y.dsid
-                ORDER BY x.is_appoinment ASC ,x.reg_date,y.urutan $addlimit";
+                ORDER BY x.is_appoinment ASC ,x.reg_date,y.urutan_orig $addlimit";
 
       $rs = $base->db->Execute($sql);
 
@@ -302,7 +302,7 @@
 
         # set data sesuai dengan urutan di HTML nya
         $data[] = array(
-          $rs->fields['urutan'],
+          $rs->fields['urutan_orig'],
           $rs->fields['num'],
           $rs->fields['single_antrian'],
 	  $no++,
@@ -359,7 +359,7 @@
           $stat[$status] => date('Y-m-d H:i')
         );
 
-        $exsData = json_decode($r->fields['status_log'],true);
+        $exsData = json_decode($r->fields['nurse_status_log'],true);
 
         if ( $exsData )
           $updData = json_encode(array_merge($exsData,$newData));

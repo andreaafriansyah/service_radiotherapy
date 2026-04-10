@@ -1039,11 +1039,8 @@
     var pid = document.getElementById('norm').value;
     var regpid = document.getElementById('regpid').value;
 
-		// ihsan: task pre golive hapus confirm ini
-    /* if (pid != '' && tipe_rawat == 'ip') {
-      if (!window.confirm('APAKAH GUDANG / DEPO SUDAH DIPILIH DENGAN BENAR ?'))
-        return false;
-    } */
+    var no_sep = document.getElementById('no_sep').value;
+   
     
     modes = document.getElementById('md').value;
     var kode_trans_daily = (args.kode_trans_daily)?args.kode_trans_daily:'';
@@ -1093,6 +1090,10 @@
       addurl += "&hcid=0";
       if(id_edit_penjamin != ''){
         addurl += "&firm_id="+id_edit_penjamin;
+      }
+
+       if(no_sep != ''){
+	addurl += "&sep="+no_sep;
       }
     }
     
@@ -2772,21 +2773,26 @@
 
             </div>
           </fieldset>
-          <fieldset class="hlf">
+          <fieldset class="sxt">
             <div>
               <label>{Penjamin}</label>
               <span id="innerFirm" style="display: inline;">{vpenjamin}</span>
               <input type="hidden" name="penjamin" id="penjamin" value="{vpenjamin}">
               <input type="hidden" name="flag_obt" id="flag_obt" value="">
               <!--sfii -->
-              <input type="text" id="edit_penjamin" name="edit_penjamin" value="{vedit_penjamin}" placeholder="Edit Penjamin" {rdnly} style="display:{noneKaryawan} {disp_edit_penj}; width: 50%; display: inline;">
+              <input type="text" id="edit_penjamin" name="edit_penjamin" value="{vedit_penjamin}" placeholder="Edit Penjamin" {rdnly} style="display:{noneKaryawan} {disp_edit_penj}; width: 100%; display: inline;">
               <input type="hidden" id="id_edit_penjamin" name="id_edit_penjamin" value="{vid_edit_penjamin}" style="display:{noneKaryawan}">
 							<br>
               <span id="innerFirmCob" style="display: inline;">{vpenjamin_cob}</span> <!-- TID 130555 penjamin_cob -->
               <input type="hidden" name="penjamin_cob" id="penjamin_cob" value="{vpenjamin_cob}"> <!-- TID 130555 penjamin_cob -->
             </div>
           </fieldset>
-
+	  <fieldset class="sxt" id="fld_sep" style="{DISP_SEP}">
+            <div>
+              <label>No SEP</label>
+	      <input type="text" id="no_sep" name="no_sep" value="{vsep}" placeholder="No. SEP"> 
+	    </div>
+          </fieldset>
         </div>
         <div class="padding-10 form-bg" style="margin: 0 20px; border: 1px solid #ccc; border-top: none; display: none;" id="patient-details">
 
@@ -5969,18 +5975,19 @@ function domo2()
     // var row_obat= mygrid.getRowsNum();
     var curr_penj = $("#edit_penjamin").val();
     $("#edit_penjamin").autocomplete("?mod=resep_pasien&cmd=searchByPenjaminOTC");
-    $("#edit_penjamin").result(function(event,data,formatted){
-      // alert(rCount);
-      // if (parseInt(rCount) > 0) {
-      //   alert('Tidak bisa mengganti penjamin, karena obat telah terinput!');
-      //   $("#edit_penjamin").val(curr_penj);
-      // }else{
+    $("#edit_penjamin").result(function(event,data,formatted){     
         if(data){
-          console.log(data);
           $('#id_edit_penjamin').val(data[1]);
-          // $('#edit_penjamin').attr('readonly', true);
+   	   
+	  var ifirm_bpjs_obat = '{ifirm_bpjs_obat}'
+
+	  if (ifirm_bpjs_obat.includes(data[1])) {
+ 	   	$('#fld_sep').show();   // tampilkan
+	  } else {
+	    	$('#fld_sep').hide();   // sembunyikan lagi kalau bukan
+	  }
         }
-      // }
+     
     });
      
     for(var i=0; i < rCount; i++)

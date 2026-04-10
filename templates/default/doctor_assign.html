@@ -290,6 +290,33 @@
 			});
 		}
 	}
+
+	async function check_ihs(identifier) {
+	identifier = $('#nat_idnr').val();
+	try {
+		const response = await $.ajax({
+			type: 'GET',
+			url: `?mod=satusehat&cmd=check_ihs_practitioner&identifier=https://fhir.kemkes.go.id/id/nik|${identifier}`,
+			dataType: 'json',
+		});
+
+		const { data } = response;
+
+		if (data.entry[0].resource.id !== '') {
+			Swal.fire({
+				text: "IHS PEGAWAI TERDAFTAR DI SATUSEHAT !",
+				icon: "success",
+			});
+			// Simpan IHS NAKES ke inputan dengan id="ihs_nakes"
+			$('#ihs_nakes').val(data.entry[0].resource.id);
+		}
+	} catch (error) {
+		Swal.fire({
+			text: "IHS PEGAWAI TIDAK TERDAFTAR DI SATUSEHAT !",
+			icon: "error",
+		});
+	}
+}
 </script>
 
 <div class="general-container">

@@ -39982,13 +39982,13 @@ ORDER BY nama_dokter
 
         $is_excel = $this->get_var('is_excel');
         $is_print = $this->get_var('is_print');
-				$is_inpatient = $this->get_var('is_inpatient');
+				$is_inpatient = $this->get_var('is_inpatient', 't', 'txt');
 				$ifirm_id = $this->get_var('ifirm_id');
 				$fgid = $this->get_var('fgid');
         if ($is_excel == 'yes')
         {
             header('content-type: application/vnd.ms-excel');
-            header('Content-Disposition: attachment; filename=report_tpa.xls');
+            header('Content-Disposition: attachment; filename=Laporan_Payor_Mix_Sales.xls');
             $tpl = $base->_get_tpl('report_tpa_xls.html');
 
             // CSS. dadan 2006-08-31

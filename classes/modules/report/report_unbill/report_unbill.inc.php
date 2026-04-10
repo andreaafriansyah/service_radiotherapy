@@ -678,7 +678,7 @@ class report_unbill extends report
 		//if($this->S['userdata']->pid=='1')$base->db->debug = true;
 
 
-		set_time_limit(0);
+		set_time_limit(600);
 		$sql = "set statement_timeout=0";
 		$base->dbquery($sql);
 
@@ -822,9 +822,9 @@ FROM (
             WHEN bb.is_inpatient = 't' THEN 'Ranap' 
             ELSE 'Rajal' 
         END AS type_kun,
-        SUM(b.debet - b.credit) AS amount,
-        SUM(SUM(b.debet - b.credit)) 
-            OVER (PARTITION BY bb.pid) AS total_pasien
+        SUM(b.debet - b.credit) AS amount
+        --,SUM(SUM(b.debet - b.credit)) 
+        --    OVER (PARTITION BY bb.pid) AS total_pasien
     FROM gl_trans a
     JOIN gl_transdetail b ON a.gltid = b.gltid
     JOIN gl_coa c ON b.coaid = c.coaid
@@ -832,7 +832,7 @@ FROM (
         ON a.reff_id = d.bprid AND a.gttid = 3
     LEFT JOIN bill_patient e 
         ON a.reff_id = e.bpid AND a.gttid = 4
-    JOIN regpatient bb 
+    LEFT JOIN regpatient bb 
         ON bb.regpid = (
             CASE 
                 WHEN a.gttid = 3 THEN d.regpid 
@@ -840,11 +840,11 @@ FROM (
                 ELSE e.regpid 
             END
         )
-    JOIN person cc ON bb.pid = cc.pid
-    JOIN person ccc ON bb.create_id = ccc.pid
+    LEFT JOIN person cc ON bb.pid = cc.pid
+    LEFT JOIN person ccc ON bb.create_id = ccc.pid
     LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
     LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
-    JOIN department xxx ON xxx.did = bb.current_dept_nr
+    LEFT JOIN department xxx ON xxx.did = bb.current_dept_nr
     WHERE a.is_posted = 't'
       AND c.default_account = 'MY_AR_UNBILL'
       {$sql_filter}
@@ -867,9 +867,10 @@ FROM (
             WHEN bb.is_inpatient = 't' THEN 'Ranap' 
             ELSE 'Rajal' 
         END
+    HAVING ABS(SUM(b.debet - b.credit)) > 1
 ) z
-WHERE ROUND(z.total_pasien) <> 0
-  AND ROUND(z.amount) > 1
+--WHERE ROUND(z.total_pasien) <> 0
+  --AND ROUND(z.amount) > 1
 ORDER BY DATE(z.reg_date) {$orderx};";
                 /*} else {
 
@@ -915,7 +916,7 @@ ORDER BY DATE(z.reg_date) {$orderx};";
 				HAVING ROUND(SUM(b.debet - b.credit)) <> 0
 				ORDER BY DATE(bb.reg_date) {$orderx}";	
 			}*/
-		//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>";
+		//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>"; die();
 
 		if ($this->get_var('startdate')!='')
 		{

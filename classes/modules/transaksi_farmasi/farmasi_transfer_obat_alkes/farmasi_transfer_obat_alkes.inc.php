@@ -528,7 +528,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
   function sub_farmasi_list_transfer_obat_alkes($base) /*{{{*/
   {
-    // if($this->S['userdata']->pid==1) $base->db->debug = true;  
+    //if($this->S['userdata']->pid==1) $base->db->debug = true;  
 
     $tpl = $base->_get_tpl('farmasi_list_transfer_obat_alkes.html');
     $tpl->defineDynamicBlock('row');
@@ -870,78 +870,105 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
           $addsql .= "";
         }
 
-	}
-
-        /*if($chkb=='1'){
-          $addsql .= " AND a.other_value=-1 ";
-        } else {
-          $addsql .= " AND a.other_value=0 ";
-        }
-
-        if($chk_trx_verif != '1') {
-          $addsql .= " AND a.kode_gk<>-3";
-        } else {
-          $addsql .= "";
-	}*/
-        //echo "<pre>$addsql</pre>";
+	} 
       
         $addsql .= ($kat !='') ? " AND b.kel_brg='".$kat."'" : "";
-        $addsql .= ($mat_group!='') ? " AND b.kode_benbrg='$mat_group' ": '';
-            
-            $sql = "SELECT a.kode_brg,a.gltid,a.reff_kode_gk,
-                            a.kode_satuan,a.reff_code,a.trans_date,
-                            b.nama_brg, 
-                            c.otoritas_d as pengirim, 
-                            d.otoritas_d as penerima,
-                            e.login_name, a.other_reff_code as kode_spbgk,
-                            SUM(a.vol) as vol, SUM(a.credit) AS nominal                          
-                    FROM gl_transdetail a
-                         LEFT JOIN mst_otoritas_d c ON a.kode_gk = c.kode_otoritas_d
-                         LEFT JOIN mst_otoritas_d d ON a.reff_kode_gk = d.kode_otoritas_d,
-                         mst_barang b, web_users e, gl_trans f
-                    WHERE a.vol<0
-                         AND a.gttid=52 AND (a.gttid_sub_type<>'yes' OR a.gttid_sub_type IS NULL)
-                         AND a.kode_brg=b.kode_brg
-                         AND a.modify_id=e.pid AND a.gltid = f.gltid 
-                         AND DATE(a.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
-                         {$addsql}
-                    GROUP BY a.kode_brg,a.gltid, a.kode_satuan,a.reff_code,a.trans_date,
-                            b.nama_brg, pengirim, penerima,a.other_reff_code, e.login_name, a.reff_kode_gk
-                    ORDER BY a.trans_date DESC, b.nama_brg";
+        $addsql .= ($mat_group!='') ? " AND b.kode_benbrg='$mat_group' ": ''; 
 
-        $sql = "SELECT f.description,a.kode_brg,a.gltid,a.reff_kode_gk,
-                            a.kode_satuan,a.reff_code,a.trans_date,
-              gg.trans_date as verif_date, 
-              age(gg.trans_date,a.trans_date) as selisih_date,
-                            b.nama_brg,b.kel_brg, 
-                            /*c.otoritas_d as pengirim, 
-                            d.otoritas_d as penerima, */
-              (CASE WHEN a.kode_gk=-3 THEN (SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d=a.subid)||'-'||c.otoritas_d ELSE c.otoritas_d END) as pengirim, 
-              (CASE WHEN a.reff_kode_gk=-3 THEN d.otoritas_d||'-'||(SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d=a.subid) ELSE d.otoritas_d END) as penerima, 
-                            e.name_real as login_name, a.other_reff_code as kode_spbgk,a.other_value,xy.name_real as petugas_penerima,
-                            SUM(a.vol) as vol, SUM(a.credit) AS nominal,h.banyak,h.kode_satuan as satuan_pesan
-                    FROM gl_transdetail a
-             LEFT JOIN (
-              select g.other_code, g.kode_brg, g.trans_date, g.create_id
-              from gl_transdetail g 
-              where g.other_code IS NOT NULL AND g.gttid=52 AND g.vol<0 AND g.kode_gk=-3
-              group by  g.other_code, g.kode_brg, g.trans_date, g.create_id
-             ) gg ON (a.gltid::TEXT=gg.other_code AND gg.kode_brg=a.kode_brg)
-                         LEFT JOIN mst_otoritas_d c ON a.kode_gk = c.kode_otoritas_d
-                         LEFT JOIN person xy ON xy.pid=gg.create_id
-                         LEFT JOIN mst_otoritas_d d ON a.reff_kode_gk = d.kode_otoritas_d
-                         LEFT JOIN spb_gudang_kecil_d h ON (h.kode_spbgk = a.other_reff_code AND h.kode_brg = a.kode_brg),
-                         mst_barang b, person e, gl_trans f
-                    WHERE a.vol<0
-                         AND a.gttid=52 AND (a.gttid_sub_type<>'yes' OR a.gttid_sub_type IS NULL)
-                         AND a.kode_brg=b.kode_brg
-                         AND a.modify_id=e.pid AND a.gltid = f.gltid 
-                         AND DATE(a.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
-                         {$addsql}
-                        {$addsqllog}
-                    GROUP BY f.description,a.kode_brg,a.gltid, a.kode_satuan,a.reff_code,a.trans_date,verif_date,
-                            b.nama_brg, pengirim, penerima,a.other_reff_code, login_name, a.reff_kode_gk,b.kel_brg,a.other_value,petugas_penerima,h.banyak,h.kode_satuan
-                    ORDER BY a.trans_date DESC, b.nama_brg";
+        $sql = "SELECT  f.description,
+        a.kode_brg,
+        a.gltid,
+        a.reff_kode_gk,
+        a.kode_satuan,
+        a.reff_code,
+        a.trans_date,
+        gg.trans_date AS verif_date,
+        age(gg.trans_date,a.trans_date) AS selisih_date,
+        b.nama_brg,
+        b.kel_brg,
+        (CASE 
+            WHEN a.kode_gk = -3 
+            THEN od_sub.otoritas_d || '-' || c.otoritas_d 
+            ELSE c.otoritas_d 
+        END) AS pengirim,
+        (CASE 
+            WHEN a.reff_kode_gk = -3 
+            THEN d.otoritas_d || '-' || od_sub.otoritas_d 
+            ELSE d.otoritas_d 
+        END) AS penerima,
+        e.name_real AS login_name,
+        a.other_reff_code AS kode_spbgk,
+        a.other_value,
+        xy.name_real AS petugas_penerima,
+        SUM(a.vol) AS vol,
+        SUM(a.credit) AS nominal,
+        h.banyak,
+        h.kode_satuan AS satuan_pesan
+FROM gl_transdetail a
+
+LEFT JOIN (
+    SELECT DISTINCT ON (g.other_code, g.kode_brg)
+           g.other_code,
+           g.kode_brg,
+           g.trans_date,
+           g.create_id
+    FROM gl_transdetail g
+    WHERE g.other_code IS NOT NULL
+      AND g.gttid = 52
+      AND g.vol < 0
+      AND g.kode_gk = -3
+    ORDER BY g.other_code, g.kode_brg, g.trans_date DESC
+) gg 
+ON gg.other_code = a.gltid::text 
+AND gg.kode_brg = a.kode_brg
+
+LEFT JOIN mst_otoritas_d c 
+    ON a.kode_gk = c.kode_otoritas_d
+
+LEFT JOIN mst_otoritas_d d 
+    ON a.reff_kode_gk = d.kode_otoritas_d
+
+LEFT JOIN mst_otoritas_d od_sub
+    ON a.subid = od_sub.kode_otoritas_d
+
+LEFT JOIN person xy 
+    ON xy.pid = gg.create_id
+
+LEFT JOIN spb_gudang_kecil_d h 
+    ON (h.kode_spbgk = a.other_reff_code AND h.kode_brg = a.kode_brg)
+
+, mst_barang b, person e, gl_trans f
+
+WHERE a.vol < 0
+  AND a.gttid = 52 
+  AND (a.gttid_sub_type <> 'yes' OR a.gttid_sub_type IS NULL)
+  AND a.kode_brg = b.kode_brg
+  AND a.modify_id = e.pid 
+  AND a.gltid = f.gltid
+  AND DATE(a.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+  {$addsql}
+  {$addsqllog}
+
+GROUP BY f.description,
+         a.kode_brg,
+         a.gltid,
+         a.kode_satuan,
+         a.reff_code,
+         a.trans_date,
+         verif_date,
+         b.nama_brg,
+         pengirim,
+         penerima,
+         a.other_reff_code,
+         login_name,
+         a.reff_kode_gk,
+         b.kel_brg,
+         a.other_value,
+         petugas_penerima,
+         h.banyak,
+         h.kode_satuan
+
+ORDER BY a.trans_date DESC, b.nama_brg";
 
         //query jumlah yang belum confirm
         if($chkb==1) {

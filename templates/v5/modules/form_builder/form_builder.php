@@ -84,7 +84,7 @@
         'TIPE'     => $rst->getMenu2('is_inpatient', $rs->fields['is_inpatient'],false,0,false,'id="is_inpatient"'),
         'ASKEP_FORM' => $rs->fields['listname'],
         'LISTCODE' => $rs->fields['listcode'],
-        'KODE_SATUSEHAT' => $rs->fields['kode_askep_satuseshat'],
+        'KODE_SATUSEHAT' => $rs->fields['kode_askep_satusehat'],
         'DOKUMEN_SATUSEHAT' => $rs->fields['is_satusehat'] ? 'checked' : '',
         'IFORM' => $rs->fields['iform'],
         'SAVE_BUTTON' => $saveBtn

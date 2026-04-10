@@ -667,7 +667,9 @@ class inventory_transaction extends inventory
       $rs_d = $base->dbQuery("SELECT kode_trans_d, kode_reuse FROM transaksi_d WHERE kode_trans =".$transid);
   
       while(!$rs_d->EOF){
-        $sqlu[] = "DELETE FROM reuse_order WHERE kode_trans_d = " . $rs_d->fields['kode_trans_d'];
+        $sqlu[] = "UPDATE reuse_order SET status = '5' WHERE regpid = $regpid AND kode_reuse = '".$rs_d->fields['kode_reuse']."'";
+
+        $sqlu[] = "UPDATE reuse_brg SET status = '1' WHERE kode_reuse = '".$rs_d->fields['kode_reuse']."'"; 
   
         $rs_d->moveNext();
       }

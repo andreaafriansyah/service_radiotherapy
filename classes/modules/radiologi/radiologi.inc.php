@@ -2994,10 +2994,10 @@ class radiologi extends modules
 			{
 				if ($is_satusehat_enabled && $should_send_satusehat) {
 					require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+					loadclass('modules.pacs');
+					$pacs = new pacs($base);
 					$satusehatResult = $pacs->_send_satusehat_radencounter($base, $regpid);
 					if (!$satusehatResult['success']) {
-						$base->db->rollbackTrans();
-
 						if ($satusehatResult['status'] == 'error') {
 							$errorMessage = !empty($satusehatResult['detail'])
 								? $satusehatResult['detail']
@@ -8480,6 +8480,7 @@ class radiologi extends modules
   function sub_radiologi_list_order_edit_v2($base)/*{{{*/
   {	
 	//if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
+
   /*
 	if($this->S['userdata']->pid==-207) {
     echo "<pre>";
@@ -8695,7 +8696,8 @@ class radiologi extends modules
 					WHEN BOOL_OR(ay.signer_status = 1) THEN 1
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
-				END AS esign_status
+				END AS esign_status,
+				p.ihs_pasien
 
 			FROM 
 				radiologi_order_mst rom 
@@ -8720,7 +8722,7 @@ class radiologi extends modules
 				r.pid, r.no_reg, r.reg_date, r.ifirm_id, r.firm_member, r.bagian, r.subgroup, 
 				r.nopeg, r.regpid, r.rdid, r.is_discharged, r.nama_pegawai, r.hub_pegawai, 
 				r.referrer_internal_dr, r.referrer_name, rom.tester_id, ifr.ifirm_name, 
-				if.ifirm_name, r.is_inpatient, rom.petugas_pid, rom.petugas_nama, 
+				if.ifirm_name, r.is_inpatient, rom.petugas_pid, rom.petugas_nama, p.ihs_pasien,
 				rom.diag_klinik, rom.perujuk_id, rom.jaga_id, rom.is_cito, rom.tgl_selesai, 
 				rom.no_scan, rom.is_valid, r.lahir_bebas, p.date_birth, r.nama_bebas, 
 				p.name_real, r.sex_bebas, p.sex, r.current_bed_nr, d.name_formal, 
@@ -8762,12 +8764,12 @@ class radiologi extends modules
 			'_IS_ALLOW_EXPERTISE' => 't',
 		));
 	}
-	if ($this->S['userdata']->is_admin == 't') {
+	
 		$tpl->assign(array(
 			'tinyMCEDisabled' => '0',
 			'_IS_ADMIN' => 't',
 		));
-	}
+
 
 	$statusbill = $this->_statusBayar($base,$regpid,$romid);
 
@@ -8902,6 +8904,7 @@ class radiologi extends modules
 	'VTGL_REGISTRASI' => $d->dbtstamp2string($rsh->fields['reg_date']),
 	'VTANGGAL_LAHIR' => $d->dbtstamp2string($rsh->fields['tanggal_lahir']),
 	'VNAMA' 	=> $rsh->fields['nama'],
+	'VIHS_PASIEN'   => $rsh->fields['ihs_pasien'] == '' ? '<b><font color="red">IHS Pasien Belum Terisi</font></b>' : '<b><font color="green">'.$rsh->fields['ihs_pasien'].'</font></b>',
 	'VTKUNJUNGAN' => ( $rsh->fields['is_discharged']=='t')? '- <b><font color="red">[Telah Tutup Kunjungan]</font></b>' : '' ,
 	'UMUR'		=> str_replace('year','thn.',str_replace('mon','bln',
 				   str_replace('mons','bln.',str_replace('day','hr.',
@@ -9357,7 +9360,7 @@ class radiologi extends modules
 			'vchecked_read'	=> ($rs->fields['is_notread']=='f')?'checked':'',
 			'VSC'			=> ($rs->fields['rgrid']==91) ? '' : 'none',
 			'CHKSC'			=> ($rs->fields['is_second_lock']=='t') ? 'checked' : '',
-			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, true, 2, $rs->fields['roid'], $rs->fields['rsid']),
+			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, false, 2, $rs->fields['roid'], $rs->fields['rsid']),
 			));
 
 			// s: data item
@@ -12863,28 +12866,43 @@ class radiologi extends modules
     }
 
     // Check logsatusehat table for the latest sendradorder status
-    $logCheck = $base->dbQuery("
-      SELECT status_kirim, status_code, resp_error, created_at
-      FROM logsatusehat_manual
-      WHERE regpid = '".$regpid."'
-        AND tipe = 'Create Encounter'
-      ORDER BY created_at DESC
-      LIMIT 1
-    ");
+    	$logCheckEncounter = $base->dbQuery("SELECT status_kirim, status_code
+    			FROM logsatusehat_manual
+    			WHERE regpid = '".$regpid."'
+      				AND tipe = 'Create Encounter'
+    			ORDER BY created_at DESC
+			LIMIT 1");
 
-    if ($logCheck->EOF) {
-      return '';
-    }
+	$logCheckSR = $base->dbQuery("SELECT status_kirim, status_code
+    			FROM logsatusehat_manual
+    			WHERE regpid = '".$regpid."'
+      				AND tipe = 'Create Radiology Service Request'
+    			ORDER BY created_at DESC
+    			LIMIT 1");
 
-    $status_kirim = $logCheck->fields['status_kirim'];
-    $status_code = $logCheck->fields['status_code'];
+	if ($logCheckEncounter->EOF || $logCheckSR->EOF) {
+    		return '';
+	}
 
-    // Success: status_kirim = true and status_code = 200
-    if (($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') && ($status_code == '200' || $status_code == 200)) {
-      return '<span style="color: green;">✓ Berhasil</span>';
-    } else {
-      return '<span style="color: red;">✗ Gagal</span>';
-    }
+	// helper untuk cek sukses
+	$isSuccess = function ($status_kirim, $status_code) {
+    		return in_array($status_kirim, [true, 't', '1'], true)
+        	&& (string)$status_code === '200';
+	};
+
+	$successEn = $isSuccess(
+    		$logCheckEncounter->fields['status_kirim'],
+    		$logCheckEncounter->fields['status_code']
+	);
+
+	$successSR = $isSuccess(
+ 	   $logCheckSR->fields['status_kirim'],
+    	   $logCheckSR->fields['status_code']
+	);
+
+	if ($successEn && $successSR) {
+    		return '<span style="color: green;">✓ Berhasil</span>';
+	} 
   }
 
   function _get_satusehat_retry_button($base, $regpid, $roid)
@@ -12896,29 +12914,44 @@ class radiologi extends modules
       return '';
     }
 
-    // Check logsatusehat table for the latest sendradorder status
-    $logCheck = $base->dbQuery("
-      SELECT status_kirim, status_code
-      FROM logsatusehat_manual
-      WHERE regpid = '".$regpid."'
-        AND tipe = 'Create Encounter'
-      ORDER BY created_at DESC
-      LIMIT 1
-    ");
+	$logCheckEncounter = $base->dbQuery("SELECT status_kirim, status_code
+                        FROM logsatusehat_manual
+                        WHERE regpid = '".$regpid."'
+                                AND tipe = 'Create Encounter'
+                        ORDER BY created_at DESC
+                        LIMIT 1");
 
-    if ($logCheck->EOF) {
+        $logCheckSR = $base->dbQuery("SELECT status_kirim, status_code
+                        FROM logsatusehat_manual
+                        WHERE regpid = '".$regpid."'
+                                AND tipe = 'Create Radiology Service Request'
+                        ORDER BY created_at DESC
+                        LIMIT 1");
+
+        if ($logCheckEncounter->EOF || $logCheckSR->EOF) {
       // No log entry, show retry button
-      return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>';
-    }
+      		return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>';
+    } 
 
-    $status_kirim = $logCheck->fields['status_kirim'];
-    $status_code = $logCheck->fields['status_code'];
+        // helper untuk cek sukses
+        $isSuccess = function ($status_kirim, $status_code) {
+                return in_array($status_kirim, [true, 't', '1'], true)
+                && (string)$status_code === '200';
+        };
 
-    // Show retry button if failed or rejected (not success)
-    if (!(($status_kirim === true || $status_kirim === 't' || $status_kirim === '1') && ($status_code == '200' || $status_code == 200))) {
-      return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>';
-    }
+        $successEn = $isSuccess(
+                $logCheckEncounter->fields['status_kirim'],
+                $logCheckEncounter->fields['status_code']
+        );
 
+        $successSR = $isSuccess(
+           $logCheckSR->fields['status_kirim'],
+           $logCheckSR->fields['status_code']
+	);
+
+        if (!$successEn || !$successSR) {
+               return '<a href="#" onclick="retrySatusehatRadorder('.$regpid.', '.$roid.'); return false;" title="Kirim ulang ke Satusehat" style="margin-left: 5px;"><img src="images/refresh.png" alt="Retry Satusehat"></a>'; 
+        }
     return '';
   }
 
