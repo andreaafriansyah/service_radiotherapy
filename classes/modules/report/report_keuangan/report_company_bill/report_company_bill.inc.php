@@ -30566,6 +30566,14 @@ if($val['gcid']<>0)
 			die('Invalid COID');
 		}
 
+		$periodStart = date('j F Y', strtotime('first day of last month'));
+		$periodEnd   = date('j F Y', strtotime('last day of last month'));
+
+		$periode     = $periodStart . " - " . $periodEnd;
+
+		$startDate = date('Y-m-01', strtotime('first day of last month'));
+		$endDate   = date('Y-m-t', strtotime('last day of last month'));
+
 		$tpl = $base->_get_tpl('ar_estatement.html');
 		$tpl->defineDynamicBlock('row');
 
@@ -30596,7 +30604,7 @@ if($val['gcid']<>0)
 		/* =========================
 		* DETAIL TAGIHAN
 		* ========================= */
-		$sqlDetail = "
+		$sqlDetail_Old = "
 			SELECT
 				f.mydate,
 				f.invoice_num
@@ -30610,6 +30618,80 @@ if($val['gcid']<>0)
 			, g.nomor_rekening_a_r, g.bank_account_atas_nama, g.cabang
 			ORDER BY f.mydate
 		";
+		
+		$sqlDetail = "
+			-- BELUM BAYAR (nilai positif)
+			SELECT 
+				f.mydate,
+				f.invoice_num,
+				SUM(ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0))) AS nilai
+			FROM gl_ap_ar f
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			WHERE f.coid = $coid 
+			AND DATE(f.mydate) BETWEEN DATE('$startDate') AND DATE('$endDate')
+			AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0)) <> 0
+			GROUP BY f.invoice_num, f.mydate, 
+					g.bank_account, g.nomor_rekening_a_r, g.bank_account_atas_nama, g.cabang
+
+			UNION ALL
+
+			-- SUDAH BAYAR (nilai negatif dan is_posted = true)
+			SELECT
+				DATE(aa.trans_date) AS mydate,
+				tes.ar_list         AS invoice_num,
+				-1 * aa.amount      AS nilai
+			FROM (
+				SELECT 
+					g.gltid,
+					DATE(g.trans_date) AS trans_date,
+					SUM(h.debet)       AS amount,
+					g.glcode,
+					(CASE WHEN g.reff_id = 0 THEN
+						(SELECT x.other_id FROM gl_transdetail x 
+						WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1)
+					ELSE g.reff_id END) AS reff_id,
+					dis.debet,
+					h.detailnote,
+					g.is_posted
+				FROM v_gl_trans g
+				INNER JOIN gl_transdetail h 
+					ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3)
+				LEFT JOIN (
+					SELECT ds.gltid, SUM(ds.debet) AS debet
+					FROM gl_transdetail ds
+					WHERE ds.credit = 0
+					AND ds.dccid IS NOT NULL
+					AND ds.gttid_type = 2
+					GROUP BY ds.gltid
+				) dis ON dis.gltid = g.gltid
+				WHERE g.gttid = 21
+				AND DATE(g.trans_date) BETWEEN DATE('$startDate') AND DATE('$endDate')
+				AND g.is_posted = TRUE
+				GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id,
+						dis.debet, g.create_id, h.detailnote, g.is_posted
+			) aa
+			INNER JOIN insurance_firm f ON aa.reff_id = f.ifirm_id
+			LEFT JOIN (
+				SELECT
+					gltid,
+					string_agg(DISTINCT ar, ',') AS ar_list
+				FROM (
+					SELECT gltid,
+						unnest(regexp_matches(
+							detailnote,
+							'(AR-[0-9]{4}/[0-9]{2}/[0-9]{2}/[0-9]+)',
+							'g'
+						)) AS ar
+					FROM gl_transdetail
+					WHERE gttid_type = 1
+				) x
+				GROUP BY gltid
+			) tes ON tes.gltid = aa.gltid
+			WHERE f.ifirm_id = $coid
+			ORDER BY mydate
+		";
+
 		$rs = $base->dbQuery($sqlDetail);
 
 		$total = 0;
@@ -30650,12 +30732,13 @@ if($val['gcid']<>0)
 		$rs_nomor_rekening_a_r		=$rs->fields['nomor_rekening_a_r'];
 		$rs_bank_account_atas_nama	=$rs->fields['bank_account_atas_nama'];
 		$rs_cabang					=$rs->fields['cabang'];
+		$nama_perusahaan 			= 'PT. SENTRA MEDIKA PERSADA';
 
         if ($rs_bank_account !='' || $rs_nomor_rekening_a_r !='' || $rs_bank_account_atas_nama !='' || $rs_cabang !=''){
             $bank_account   = $rs_bank_account;
             $account_num    = $rs_nomor_rekening_a_r;
             $branch         = $rs_cabang;
-            $scomp_rek 		= $rs_bank_account_atas_nama;
+            $scomp_rek 		= $nama_perusahaan;
             
         }else{
             $bank_account   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bank_account'");
@@ -30678,6 +30761,7 @@ if($val['gcid']<>0)
 			'CABANG_BANK'	   => $branch,
 			'NOREK_BANK'	   => $account_num,
 			'AN_BANK'		   => $scomp_rek,
+			'PERIODE'		   => $periode,
 			'ERRMSG'           => ''
 		]);
 
