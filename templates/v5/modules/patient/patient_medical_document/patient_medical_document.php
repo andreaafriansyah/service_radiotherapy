@@ -2873,7 +2873,8 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'opt_emp'           => $opt_emp,
                 'opt_doctor_dpjp'		=> $opt_doctor_dpjp,
                 'opt_nurse_login' 	=> $opt_nurse_login,
-
+		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
+		'IHS_PASIEN'        => $base->dbGetOne("SELECT ihs_pasien FROM person WHERE pid = $pid"),
                 'OPT_DAY'           => $dp->get_combo_option_date(date('d')),
                 'OPT_MONTH'         => $dp->get_combo_option_month(date('m')),
                 'OPT_YEAR'          => $dp->get_combo_option_year(date('Y'), date('Y') - 2, date('Y')),
