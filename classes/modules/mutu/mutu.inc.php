@@ -1533,7 +1533,7 @@
 
         function sub_mutu_list_ppi_sido ($base) /*{{{*/
         {
-            //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+            if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_list_ppi_sido.html');
 
@@ -1568,7 +1568,8 @@
 
             $rs_unit = $base->dbQuery("select name_formal,did 
                                         from department 
-                                        WHERE is_del != 't' AND did NOT IN (6,10,29, 66, 57, 67, 23, 316, 81, 27, 26, 301, 302, 77, 54, 10, 97, 308, 309, 310, 307, 306)
+                                        WHERE is_del != 't' AND ( is_mobile IS TRUE OR did IN (18))
+                                        --AND did NOT IN (6,10,29, 66, 57, 67, 23, 316, 81, 27, 26, 301, 302, 77, 54, 10, 97, 308, 309, 310, 307, 306)
                                         order by name_formal asc");
             $cb_unit = $rs_unit->getMenu2('dept',$dept,true,false,0,"class='textbox'");
 
@@ -1583,7 +1584,7 @@
                     LEFT JOIN mutu_list_ppi_d b ON (a.mlpid = b.mlpid AND COALESCE(b.is_show, 't') IS TRUE)
                     LEFT JOIN department d ON a.dept = d.did
                     WHERE a.type = 2 AND a.is_show IS TRUE --AND TO_CHAR(a.tanggal, 'MM-YYYY') = '$bulan-$y'
-            AND DATE(a.tanggal) BETWEEN '$tgl1' AND '$tgl2' $addsql
+                    AND DATE(a.tanggal) BETWEEN '$tgl1' AND '$tgl2' $addsql
                     ORDER BY a.mlpid";
             $rs = $base->dbQuery($sql);
 
@@ -1621,7 +1622,7 @@
 
                     $tgl_op = date('Y-m-d', strtotime($data['tgl_op']));
                     $tgl_op = $dp->dbtstamp2stringina($tgl_op);
-                    $fungsi = '<input type="button" name="edit[]" id="edit[]" value="'.$base->getLang('Edit').'" onclick="viewData(\''.$mlpid.'\');" />';
+                    $fungsi = '<input class="btn btn-default" type="button" name="edit[]" id="edit[]" value="'.$base->getLang('Edit').'" onclick="viewData(\''.$mlpid.'\');" />';
                 } else
                     $nomer = $tgl = $norm = $nama = $umur = $sex = $alamat = $dokter = $room = $alamat = $lama_rawat = $diagnosa = $jenis_op = $tgl_op = $fungsi = '';
 
@@ -4562,7 +4563,7 @@
 
     function sub_searchPasien ($base) /*{{{*/
         {
-           if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+           //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_searchPasien.html');
 
@@ -11762,7 +11763,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
     function sub_lap_pneu($base)
     {
-        $base->db->debug=true;
+        //$base->db->debug=true;
         $tpl = $base->_get_tpl('lap_pneu.html');
         $is_excel = $this->get_var('is_excel');
         if ($is_excel) {
@@ -11932,7 +11933,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
     function sub_lap_pneu_add_laporan($base)
     {
-        $base->db->debug=true;
+        //$base->db->debug=true;
         $tpl = $base->_get_tpl('lap_pneu_add_laporan.html');
         $regpid = $this->get_var('regpid');
         $mpid = $this->get_var('mpid');
@@ -11963,7 +11964,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
         $bun = [];
         foreach ($fields as $f) {
-            $bun[$f] = $rs->fields[$f] ? unserialize($rs->fields[$f]) : 'f';
+            $bun[$f] = $rs->fields[$f] ? unserialize($rs->fields[$f]) : '';
         }
 
         $bun11 = unserialize($rs->fields['bun11']);
@@ -12041,7 +12042,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
     function sub_act_lap_pneu_add_laporan($base)
     {
-        $base->db->debug=true;
+        //$base->db->debug=true;
         $mpid = $this->get_var('mpid');
         $mod = $this->get_var('mod');
         $regpid = $this->get_var('regpid');
@@ -13063,7 +13064,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
         $rs_kelas = $base->dbQuery("SELECT class_name,hcid FROM hotel_class ORDER BY class_name");
         $cbkelas = $rs_kelas->getMenu2('kelas', $kelas, true, false, 0, 'id="kelas"');
         $tpl->assign(array(
-            'TITLE'         => $base->getLang("List Pencarian BUNDLES UPAYA PENCEGAHAN INFEKSI ALIRAN DARAH PRIMER"),
+            'TITLE'         => $base->getLang("List Pencarian BUNDLES UPAYA PENCEGAHAN INFEKSI ALIRAN DARAH"),
             'nama'  => $nama,
             'norm'  => $norm,
             'cbruang'  => $cbruang,
@@ -13198,6 +13199,11 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             $rshis->moveNext();
         }
 
+        $shift = '';
+        if ($rs && isset($rs->fields['shift'])) {
+            $shift = trim($rs->fields['shift']);
+        }
+
         $data = unserialize($rs->fields['data']);
         $data2 = unserialize($rs2->fields['data']);
 
@@ -13259,6 +13265,16 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             'data40' => $data['data40'],
             'data41' => $data['data41'],
             'data42' => $data['data42'],
+            'data22_ya'    => ($data['data22'] == 't') ? 'checked' : '',
+            'data22_tidak' => ($data['data22'] == 'f') ? 'checked' : '',
+            'data23_ya'    => ($data['data23'] == 't') ? 'checked' : '',
+            'data23_tidak' => ($data['data23'] == 'f') ? 'checked' : '',
+            'data24_ya'    => ($data['data24'] == 't') ? 'checked' : '',
+            'data24_tidak' => ($data['data24'] == 'f') ? 'checked' : '',
+            'data25_ya'    => ($data['data25'] == 't') ? 'checked' : '',
+            'data25_tidak' => ($data['data25'] == 'f') ? 'checked' : '',
+            'data26_ya'    => ($data['data26'] == 't') ? 'checked' : '',
+            'data26_tidak' => ($data['data26'] == 'f') ? 'checked' : '',
 
 
             'tanggal' => $rs->fields['tanggal'] == '' ? date('d-m-Y') : date('d-m-Y',strtotime($rs->fields['tanggal'])),
@@ -13266,6 +13282,9 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             'mod'       => $this->get_var('mod'),
             'VALLHIS'   => $allhis,
             'VDESKRIPSIHIS'   => ($allhis == '1') ? 'Lihat semua history' : 'History hari ini saja',
+            'SHIFT_PAGI'  => ($shift === 'Pagi')  ? 'selected' : '',
+            'SHIFT_SIANG' => ($shift === 'Siang') ? 'selected' : '',
+            'SHIFT_MALAM' => ($shift === 'Malam') ? 'selected' : '',
         ));        
 
         $this->tpl = $tpl;
@@ -13406,12 +13425,14 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
     function sub_act_lap_infeksi_add_laporan($base)
     {
+        //$base->db->debug=true;
         $miid = $this->get_var('miid');
         $mihid = $this->get_var('mihid');
         $from = $this->get_var('from');
         $mod = $this->get_var('mod');
         $regpid = $this->get_var('regpid');
         $pid = $this->get_var('pid');
+
 
         /*if($mod == 'ranap_pengkajian_mutu'){
             $miid = $base->dbGetone("SELECT miid FROM mutu_infeksi WHERE regpid=".$regpid);
@@ -13529,6 +13550,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             $data['data'] = $data_post;
             $data['tanggal'] = $this->get_var('tanggal');
             $data['regpid'] = $this->get_var('regpid');
+            $data['shift']   = $this->get_var('shift');
 
             if ($miid) {
                 $data['modify_id'] = $this->S['userdata']->pid;
@@ -13930,13 +13952,13 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
         $data2 = unserialize($rs2->fields['data']);
 
         $fields = [
-            'data2_1','data2_2','data2_3','data2_4','data2_5','data2_6',
-            'data2_7','data2_8','data2_9','data2_10','data2_11'
+            'data21','data22','data23','data24','data25','data26',
+            'data27','data28','data29','data30','data31'
         ];
 
         $data3 = [];
         foreach ($fields as $f) {
-            $data3[$f] = $rs2->fields[$f] ? unserialize($rs2->fields[$f]) : 'f';
+            $data3[$f] = $rs->fields[$f] ? unserialize($rs->fields[$f]) : '';
         }
 
         // ================= SHIFT =================
@@ -14028,9 +14050,12 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             'VDESKRIPSIHIS'   => ($allhis == '1') ? 'Lihat semua history' : 'History hari ini saja',
         ));   
         
-        foreach ($data3 as $k => $v) {
-            $assign[$k.'_ya']    = ($v === 't') ? 'checked' : '';
-            $assign[$k.'_tidak'] = ($v === 'f') ? 'checked' : '';
+        $assign = [];
+        foreach ($fields as $f) {
+            $val = isset($data[$f]) ? $data[$f] : '';
+            
+            $assign[$f.'_ya']    = ($val === 't') ? 'checked' : '';
+            $assign[$f.'_tidak'] = ($val === 'f') ? 'checked' : '';
         }
         $tpl->assign($assign);
 
@@ -15173,7 +15198,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 		} /*}}}*/
 
         function sub_showSelectionData($base) {
-            $base->db->debug=true;
+            //$base->db->debug=true;
             $tpl = $base->_get_tpl('mutu_selection_popup.html');
             $tpl->defineDynamicBlock('row');
             
