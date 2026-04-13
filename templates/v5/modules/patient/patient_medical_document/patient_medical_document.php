@@ -1300,7 +1300,21 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 $rs_tipean->MoveNext();
             }
 
+            $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
 
+            $opt_antibiotik = '';
+            while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+            }
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
@@ -2177,6 +2191,22 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rs_emp->MoveNext();
         }
 
+          $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
+
+          $opt_antibiotik = '';
+          while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+            }
+
         $tpl->assign(array(
                 'PRINT'             => 't',
                 'opt_doctor'               => $opt_doctor,
@@ -2228,6 +2258,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 								'VPEMFISIK'			=> '&nbsp;',
 								'VDIAG_AWAL'		=> '&nbsp;',
 								'VTGL_REGIS'        => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
+
+                'opt_antibiotik' => $opt_antibiotik,
     ));
 
             $this->_infors($base, $tpl);
@@ -2846,6 +2878,22 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
               $data_signer = $data_signer->GetAssoc();
             }
 
+                        $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
+
+            $opt_antibiotik = '';
+            while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+            }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -2898,6 +2946,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
+                'opt_antibiotik' => $opt_antibiotik,
     ));
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";

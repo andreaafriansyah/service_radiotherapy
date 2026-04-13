@@ -64,7 +64,9 @@
                 <td>{tgl}</td>
                 <td>{umur}</td>
                 <td>{ruang}</td>
-                <td align="center"><a href="?mod=mutu&cmd=lap_isk_add_laporan&regpid={regpid}&{MYSID}" onclick="location.replace(this.href);"><input type="button" name="edit" value="INPUT"></a></td>
+                <td align="center">
+                    <button type="button" class="btn btn-default" onclick="location.replace('?mod=mutu&cmd=lap_isk_add_laporan&regpid={regpid}&{MYSID}')">INPUT</button>
+                </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>

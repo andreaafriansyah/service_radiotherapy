@@ -141,6 +141,8 @@ function form_check() {
                 <th>Umur</th>
                 <th>Ruang</th>
                 <th>Kelas</th>
+                <th>Tanggal Input</th>
+                <th>User Input</th>
                 <th>Fungsi</th>
             </tr>
         </thead>
@@ -155,10 +157,12 @@ function form_check() {
                 <td>{umur}</td>
                 <td>{ruang}</td>
                 <td>{kelas}</td>
+                <td>{tanggal_input}</td>
+                <td>{user_input}</td>
                 <td align="center">
-                    <a href="?mod=mutu&cmd=lap_isk_add_laporan&miid={miid}&regpid={regpid}&{MYSID}" onclick="location.replace(this.href);"><input type="button" name="edit" value="Edit Data"></a>
-                    <a onclick="popFullScreen('?mod=mutu_nh&cmd=lap_isk_history&regpid={regpid}&{MYSID}');"><input type="button" name="print" value="Lihat History"></a>
-                    <a onclick="delete_handler('{miid}');"><input type="button" name="delete" value="Delete"></a>
+                    <button type="button" class="btn btn-primary" onclick="location.replace('?mod=mutu&cmd=lap_isk_add_laporan&miid={miid}&regpid={regpid}&{MYSID}')">Edit</button>
+                    <button type="button" class="btn btn-default" onclick="popFullScreen('?mod=mutu_nh&cmd=lap_isk_history&regpid={regpid}&{MYSID}')">Lihat History</button>
+                    <button type="button" class="btn btn-danger" onclick="delete_handler('{mpid}')">Delete</button>
                 </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->

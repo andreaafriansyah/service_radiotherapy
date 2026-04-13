@@ -306,17 +306,86 @@ function allHistory(x){
     }
 }
 </script>
-<style type="text/css">
-    .label {
-        text-align: ;
-    }
 
-    .txt {
-        width: 100%%
-    }
+<style>
+/* ===== General ===== */
+body {
+    background: #f5f6f8;
+}
+
+.centered {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+
+/* ===== Header ===== */
+.form-title {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.form-title h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* ===== Table ===== */
+.table {
+    border-collapse: collapse;
+}
+
+.table th {
+    background: #f1f3f5;
+    font-weight: 600;
+}
+
+.table td {
+    padding: 8px;
+}
+
+.table-bordered td,
+.table-bordered th {
+    border: 1px solid #dee2e6;
+}
+
+/* ===== radio ===== */
+.radio-group input[type="radio"] {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+/* ===== Signature Image ===== */
+.ttd-preview {
+    border: 1px dashed #ced4da;
+    border-radius: 6px;
+    padding: 4px;
+    background: #fafafa;
+}
+
+/* ===== Button ===== */
+.btn {
+    border-radius: 6px;
+}
+
+.btn + .btn {
+    margin-left: 6px;
+}
+
+/* ===== History Box ===== */
+.listing {
+    background: #fff;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
 </style>
+
     <div class="listing">
-      <table width="100%">
+      <table width="100%" class="table table-sm table-bordered">
         <tr>
           <th colspan="4">Histori FORM INPUT LAPORAN PENCEGAHAN INFEKSI DAERAH OPERASI</th>
         </tr>
@@ -335,7 +404,9 @@ function allHistory(x){
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
         <tr>
-            <td colspan="4" class="label"><a href="#" onclick="allHistory({VALLHIS})" id="allhis">{VDESKRIPSIHIS}</a></td>
+            <td colspan="4" class="label">
+                <button type="button" class="btn btn-default" onclick="allHistory({VALLHIS})" id="allhis">{VDESKRIPSIHIS}</button>
+            </td>
         </tr>
       </table>
     </div>
@@ -345,12 +416,21 @@ function allHistory(x){
     <head>
         <h2>FORM INPUT LAPORAN PENCEGAHAN INFEKSI DAERAH OPERASI</h2>
     </head>
-    <table width="100%">
+    <table width="100%"  class="table table-bordered table-hover">
         <tr>
             <td class="label" width="20%">Tanggal</td>
             <td>
                 <input type="text" style="width:87%" readonly="" id="tanggal" name="tanggal" value="{tanggal}" maxlength="10" size="26" />
                 <img width="16"  onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif" />
+            </td>
+            <td class="label" width="20%">Shift</td>
+            <td>
+                <select name="shift" required>
+                <option value="">-- Pilih Shift --</option>
+                <option value="Pagi" {SHIFT_PAGI}>Pagi</option>
+                <option value="Siang" {SHIFT_SIANG}>Siang</option>
+                <option value="Malam" {SHIFT_MALAM}>Malam</option>
+                </select>
             </td>
         </tr>
     </table>
@@ -615,6 +695,8 @@ function allHistory(x){
             </tr>
         </tbody>
     </table>
-    <button type="submit">SIMPAN</button>
-    <button type="button" onclick="history.back();">BATAL</button>
+    <div style="margin-top: 10px;">
+        <button class="btn btn-primary" type="submit">SIMPAN</button>
+        <button class="btn btn-default" type="button" onclick="history.back();">BATAL</button>
+    </div>
 </form>
