@@ -138,18 +138,86 @@ function allHistory(x){
     }
 }
 </script>
-<style type="text/css">
-    .label {
-        text-align: ;
-    }
 
-    .txt {
-        width: 100%%
-    }
+<style>
+/* ===== General ===== */
+body {
+    background: #f5f6f8;
+}
+
+.centered {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+
+/* ===== Header ===== */
+.form-title {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.form-title h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* ===== Table ===== */
+.table {
+    border-collapse: collapse;
+}
+
+.table th {
+    background: #f1f3f5;
+    font-weight: 600;
+}
+
+.table td {
+    padding: 8px;
+}
+
+.table-bordered td,
+.table-bordered th {
+    border: 1px solid #dee2e6;
+}
+
+/* ===== Checkbox ===== */
+.checkbox-group input[type="checkbox"] {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+/* ===== Signature Image ===== */
+.ttd-preview {
+    border: 1px dashed #ced4da;
+    border-radius: 6px;
+    padding: 4px;
+    background: #fafafa;
+}
+
+/* ===== Button ===== */
+.btn {
+    border-radius: 6px;
+}
+
+.btn + .btn {
+    margin-left: 6px;
+}
+
+/* ===== History Box ===== */
+.listing {
+    background: #fff;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
 </style>
 
     <div class="listing">
-      <table width="100%">
+      <table width="100%" class="table table-sm table-bordered">
         <tr>
           <th colspan="4">Histori FORM INPUT LAPORAN PENCEGAHAN INFEKSI ALIRAN DARAH PRIMER</th>
         </tr>
@@ -168,7 +236,9 @@ function allHistory(x){
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
         <tr>
-            <td colspan="4" class="label"><a href="#" onclick="allHistory({VALLHIS})" id="allhis">{VDESKRIPSIHIS}</a></td>
+            <td colspan="4" class="label">
+                <button type="button" class="btn btn-default" id="allhis" onclick="allHistory({VALLHIS})">{VDESKRIPSIHIS}</button>
+            </td>
         </tr>
       </table>
     </div>
@@ -180,7 +250,7 @@ function allHistory(x){
     <head>
         <h2>FORM INPUT LAPORAN PENCEGAHAN INFEKSI ALIRAN DARAH PRIMER</h2>
     </head>
-    <table width="100%">
+    <table width="100%" class="table table-bordered table-hover">
         <tr>
             <td class="label" width="20%">Nama Pasien</td>
             <td width="30%">{nama}</td>
@@ -203,6 +273,17 @@ function allHistory(x){
             </td>
             <td style="vertical-align: middle;" class="label" width="20%">UVC</td>
             <td style="vertical-align: middle;" width="30%">&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">Shift</td>
+            <td>
+                <select name="shift" required>
+                <option value="">-- Pilih Shift --</option>
+                <option value="Pagi" {SHIFT_PAGI}>Pagi</option>
+                <option value="Siang" {SHIFT_SIANG}>Siang</option>
+                <option value="Malam" {SHIFT_MALAM}>Malam</option>
+                </select>
+            </td>
         </tr>
     </table>
     <table width="100%">
@@ -281,7 +362,11 @@ function allHistory(x){
                 <td align="center"><input type="radio" name="data21" value="1" {data21_1}></td>
                 <td align="center"><input type="radio" name="data21" value="2" {data21_2}></td>
             </tr>
-            <tr><td colspan="6" align="right" class="label"><button type="button" onclick="document.getElementById('from').value='head';frm.submit();">SIMPAN </button></td></tr>
+            <tr>
+                <td colspan="6" align="right" class="label">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('from').value='head';frm.submit();">SIMPAN </button>
+                </td>
+            </tr>
         </tbody>
         
     </table>
@@ -295,44 +380,38 @@ function allHistory(x){
             <tr>
                 <td class="label" width="5%" align="center">NO</td>
                 <td class="label" width="65%" align="center">KOMPONEN BUNDLES</td>
-                <td class="label" width="10%" align="center">PAGI</td>
-                <td class="label" width="10%" align="center">SIANG</td>
-                <td class="label" width="10%" align="center">MALAM</td>
+                <td class="label" width="10%" align="center">YA</td>
+                <td class="label" width="10%" align="center">TIDAK</td>
             </tr>
             <tr>
                 <td class="label" align="center">1</td>
                 <td>Apakah Kateter vena sentral masih dibutuhkan?</td>
-                <td align="center"><input type="checkbox" name="data22" value="t" {data22}></td>
-                <td align="center"><input type="checkbox" name="data23" value="t" {data23}></td>
-                <td align="center"><input type="checkbox" name="data24" value="t" {data24}></td>
+                <td align="center"><input type="radio" name="data22" value="t" {data22_ya}></td>
+                <td align="center"><input type="radio" name="data22" value="f" {data22_tidak}></td>
             </tr>
             <tr>
                 <td class="label" align="center">2</td>
                 <td>Hand Hygiene saat penanganan CVC</td>
-                <td align="center"><input type="checkbox" name="data25" value="t" {data25}></td>
-                <td align="center"><input type="checkbox" name="data26" value="t" {data26}></td>
-                <td align="center"><input type="checkbox" name="data27" value="t" {data27}></td>
+                <td align="center"><input type="radio" name="data23" value="t" {data23_ya}></td>
+                <td align="center"><input type="radio" name="data23" value="f" {data23_tidak}></td>
             </tr>
             <tr>
                 <td class="label" align="center">3</td>
                 <td>APD Sarung tangan  saat penanganan CVC </td>
-                <td align="center"><input type="checkbox" name="data28" value="t" {data28}></td>
-                <td align="center"><input type="checkbox" name="data29" value="t" {data29}></td>
-                <td align="center"><input type="checkbox" name="data30" value="t" {data30}></td>
+                <td align="center"><input type="radio" name="data24" value="t" {data24_ya}></td>
+                <td align="center"><input type="radio" name="data24" value="f" {data24_tidak}></td>
             </tr>
             <tr>
                 <td class="label" align="center">4</td>
                 <td>Perawatan lokasi insersi jika kotor </td>
-                <td align="center"><input type="checkbox" name="data31" value="t" {data31}></td>
-                <td align="center"><input type="checkbox" name="data32" value="t" {data32}></td>
-                <td align="center"><input type="checkbox" name="data33" value="t" {data33}></td>
+                <td align="center"><input type="radio" name="data25" value="t" {data25_ya}></td>
+                <td align="center"><input type="radio" name="data25" value="f" {data25_tidak}></td>
             </tr>
             <tr>
                 <td class="label" align="center">5</td>
                 <td>Tanda muncul infeksi</td>
-                <td align="center"><input type="checkbox" name="data34" value="t" {data34}></td>
-                <td align="center"><input type="checkbox" name="data35" value="t" {data35}></td>
-                <td align="center"><input type="checkbox" name="data36" value="t" {data36}></td>
+                <td align="center"><input type="radio" name="data26" value="t" {data26_ya}></td>
+                <td align="center"><input type="radio" name="data26" value="f" {data26_tidak}></td>
             </tr>
             <tr>
                 <td colspan="2" class="label" style="vertical-align: middle;">Nama dan Tanda Ttangan</td>
@@ -357,6 +436,8 @@ function allHistory(x){
             </tr> -->
         </tbody>
     </table>
-    <button type="submit">SIMPAN</button>
-    <button type="button" onclick="history.back();">BATAL</button>
+    <div style="margin-top: 10px;">
+        <button class="btn btn-primary" type="submit">SIMPAN</button>
+        <button class="btn btn-default" type="button" onclick="history.back();">BATAL</button>
+    </div>
 </form>

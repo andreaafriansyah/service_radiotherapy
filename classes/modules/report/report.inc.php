@@ -39976,13 +39976,13 @@ ORDER BY nama_dokter
 
 	function sub_report_tpa ($base) /*{{{*/
     {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('report_tpa.html');
 
         $is_excel = $this->get_var('is_excel');
         $is_print = $this->get_var('is_print');
-				$is_inpatient = $this->get_var('is_inpatient', 't', 'txt');
+				$is_inpatient = $this->get_var('is_inpatient', null, 'txt');
 				$ifirm_id = $this->get_var('ifirm_id');
 				$fgid = $this->get_var('fgid');
         if ($is_excel == 'yes')
@@ -40018,6 +40018,10 @@ ORDER BY nama_dokter
         $tpl->defineDynamicBlock('row');
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
         $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+	$norm = $this->get_var('norm', null, 'txt');
+        $nama_pasien = $this->get_var('nama_pasien', null, 'txt');
+        $noreg = $this->get_var('noreg', null, 'txt');
+        $tipe_sales = $this->get_var('tipe_sales', null, 'txt');
 
 				$add_sql = "";
 				if($is_inpatient){
@@ -40043,10 +40047,24 @@ ORDER BY nama_dokter
 					$add_sql .= " AND i.fgid IN (".$fgid_jadi.")";
 				}
 
+				if($norm){
+                                        $norm2 = str_replace('-','',$norm);
+                                        $add_sql .= " AND b.pid = $norm2";
+                                }
+                                if($nama_pasien){
+                                        $add_sql .= " AND lower(c.name_real) LIKE lower('%$nama_pasien%')";
+                                }
+                                if($noreg){
+                                        $add_sql .= " AND b.no_reg = '$noreg'";
+                                }
+                                if($tipe_sales){
+                                        $add_sql_xx .= " AND xx.tipe_sales = '$tipe_sales'";
+                                }
+
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar
 				,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
 				,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
-				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales
+				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales, xx.user_regis
 				  FROM (
                   SELECT x.*
                     FROM(
@@ -40096,10 +40114,11 @@ ORDER BY nama_dokter
 											THEN 'Coorporate/Goverment'
 
 											ELSE '-'
-										END AS tipe_sales
+										END AS tipe_sales, p.name_real as user_regis
                     FROM bill_patient_row a
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
+		    LEFT JOIN person p ON p.pid = b.create_id
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
                     LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
@@ -40132,15 +40151,16 @@ ORDER BY nama_dokter
                     $add_sql
                     GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date),ft.type_name, tpa.tpa_name
 					, ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source
-					, b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob, b.coorperate_id
+					, b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob, b.coorperate_id, p.name_real
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
                   GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                  ,x.subtotal,x.disc,x.rounding,x.total
-				 ,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
+				 ,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales, x.user_regis
                   )xx
-                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
+		WHERE 1=1 $add_sql_xx
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales, xx.user_regis";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 
@@ -40196,6 +40216,7 @@ ORDER BY nama_dokter
                 'disc'              	=> $this->format_money($base, $rs->fields['disc']),
                 'rounding'             	=> $this->format_money($base, $rs->fields['rounding']),
                 'total'               	=> $this->format_money($base, $rs->fields['total']),
+		'user_regis' => $rs->fields['user_regis'],
             ));
 
 			$tot_subtotal += $rs->fields['subtotal'];
@@ -40210,7 +40231,7 @@ ORDER BY nama_dokter
 
         $this->_infors($base, $tpl);
 
-				$sql_tipe = "SELECT 'Rawat Jalan' as name, 'f' as id UNION ALL SELECT 'Rawat Inap' as name, 't' as id ORDER BY name ASC";
+				$sql_tipe = "SELECT 'All' as name, '' as id UNION ALL SELECT 'Rawat Jalan' as name, 'f' as id UNION ALL SELECT 'Rawat Inap' as name, 't' as id ORDER BY name ASC";
         $rs_tipe = $base->dbQuery($sql_tipe);
         $cb_tipe = $rs_tipe->getMenu2('is_inpatient',$is_inpatient,false,false,0,"class='textboxt' id='is_inpatient'");
 
@@ -40224,6 +40245,18 @@ ORDER BY nama_dokter
                     ORDER BY fgname";
         $rsg = $base->dbquery($sqlg);
         $cb_grup = $rsg->getMenu2('fgid',$fgid,true,true,0,"class='textboxt' id='fgid'");
+
+	$rs_tipe_sales = $base->dbQuery("
+                SELECT 'Pribadi' AS id, 'Pribadi' AS name
+                UNION ALL
+                SELECT 'BPJS Kesehatan' AS id, 'BPJS Kesehatan' AS name
+                UNION ALL
+                SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+        $cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
         $tpl->assign(array(
             'TITLE'                 => ('Laporan Payor Mix Sales'),
@@ -40258,6 +40291,11 @@ ORDER BY nama_dokter
             'VTG1'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
             'VTGL2'                 => $tgl2,
             'VTG2'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+
+	    'NORM' => $norm,
+            'NAMA_PASIEN' => $nama_pasien,
+            'NOREG' => $noreg,
+            'CB_TIPE_SALES' => $cb_tipe_sales,
         ));
 
         $this->tpl = $tpl;

@@ -92,18 +92,88 @@ function allHistory(x){
     }
 }
 </script>
-<style type="text/css">
-    .label {
-        text-align: ;
-    }
 
-    .txt {
-        width: 100%%
-    }
+<style>
+/* ===== General ===== */
+body {
+    background: #f5f6f8;
+}
+
+.centered {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+
+/* ===== Header ===== */
+.form-title {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.form-title h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* ===== Table ===== */
+.table {
+    border-collapse: collapse;
+}
+
+.table th {
+    background: #f1f3f5;
+    font-weight: 600;
+}
+
+.table td {
+    padding: 8px;
+}
+
+.table-bordered td,
+.table-bordered th {
+    border: 1px solid #dee2e6;
+}
+
+/* ===== radio ===== */
+.radio-group input[type="radio"] {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+/* ===== Signature Image ===== */
+.ttd-preview {
+    border: 1px dashed #ced4da;
+    border-radius: 6px;
+    padding: 4px;
+    background: #fafafa;
+}
+
+/* ===== Button ===== */
+.btn {
+    border-radius: 6px;
+}
+
+.btn + .btn {
+    margin-left: 6px;
+}
+
+/* ===== History Box ===== */
+.listing {
+    background: #fff;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
 </style>
 
-    <div class="listing">
-      <table width="100%">
+
+
+<div class="listing">
+      <table width="100%" class="table table-sm table-bordered">
         <tr>
           <th colspan="4">Histori FORM INPUT LAPORAN PENCEGAHAN PNEUMONIA</th>
         </tr>
@@ -115,24 +185,26 @@ function allHistory(x){
         </tr>
         <!-- BEGIN DYNAMIC BLOCK: row -->
         <tr>
-          <td align="center">{VNO}</td>
-          <td align="center">{VTANGGAL}</td>
-          <td align="center">{VUSER}</td>
-          <td align="center">{REVISI}<!--  {HAPUS} {PREVIEW} --></td>
+          <td>{VNO}</td>
+          <td>{VTANGGAL}</td>
+          <td>{VUSER}</td>
+          <td>{REVISI}<!--  {HAPUS} {PREVIEW} --></td>
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
         <tr>
-            <td colspan="4" class="label"><a href="#" onclick="allHistory({VALLHIS})" id="allhis">{VDESKRIPSIHIS}</a></td>
+            <td colspan="4" class="label">
+                <button type="button" class="btn btn-default" id="allhis" onclick="allHistory({VALLHIS})">{VDESKRIPSIHIS}</button>
+            </td>
         </tr>
       </table>
-    </div>
+</div>
 
 <form name="frm" id="frm" method="POST" action="?mod={mod}&cmd=act_lap_pneu_add_laporan&regpid={regpid}&pid={pid}&mpid={mpid}&{SID}" class="centered">
     <input type="hidden" name="miid" value="{miid}">
-    <head>
+    <div class="form-title">
         <h2>FORM INPUT LAPORAN PENCEGAHAN PNEUMONIA</h2>
-    </head>
-    <table width="100%">
+    </div>
+    <table width="100%" class="table table-bordered table-hover">
         <tr>
             <td class="label" width="20%">Nama Pasien</td>
             <td width="30%">{nama}</td>
@@ -149,40 +221,45 @@ function allHistory(x){
     <table width="100%">
         <tr>
             <td class="label" width="20%">Tanggal</td>
-            <td>
-                <input type="text" style="width:87%" readonly="" id="tanggal" name="tanggal" value="{tanggal}" maxlength="10" size="26" />
+            <td width="30%">
+                <input type="text" style="width:90%" readonly="" id="tanggal" name="tanggal" value="{tanggal}" maxlength="10" size="26" />
                 <img width="16"  onclick="return showCalendar('tanggal', 'dd-mm-y')" src="images/date_picker.gif" />
+            </td>
+            <td class="label" width="20%">Shift</td>
+            <td>
+                <select name="shift" required>
+                <option value="{shift}">-- Pilih Shift --</option>
+                <option value="Pagi" {SHIFT_PAGI}>Pagi</option>
+                <option value="Siang" {SHIFT_SIANG}>Siang</option>
+                <option value="Malam" {SHIFT_MALAM}>Malam</option>
+                </select>
             </td>
         </tr>
     </table>
     <table width="100%">
         <tr>
             <td align="center" style="font-size: 14px;" width="5%" class="label">No</td>
-            <td align="center" style="font-size: 14px;" width="65%" class="label">Komponen Bundles</td>
-            <td align="center" style="font-size: 14px;" width="10%" class="label">Pagi</td>
-            <td align="center" style="font-size: 14px;" width="10%" class="label">Siang</td>
-            <td align="center" style="font-size: 14px;" width="10%" class="label">Malam</td>
+            <td align="center" style="font-size: 14px;" width="75%" class="label">Komponen Bundles</td>
+            <td align="center" style="font-size: 14px;" width="10%" class="label">Ya</td>
+            <td align="center" style="font-size: 14px;" width="10%" class="label">Tidak</td>
         </tr>
         <tr>
             <td class="label" align="center">1</td>
             <td style="font-weight: bold;">Hand Hygiene dengan menggunakan 5 momen kebersihan tangan.</td>
-            <td align="center"><input type="checkbox" name="bun1_1" value="t" {bun1_1}></td>
-            <td align="center"><input type="checkbox" name="bun1_2" value="t" {bun1_2}></td>
-            <td align="center"><input type="checkbox" name="bun1_3" value="t" {bun1_3}></td>
+            <td align="center"><input type="radio" name="bun1" value="t" {bun1_ya}></td>
+            <td align="center"><input type="radio" name="bun1" value="f" {bun1_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">2</td>
             <td style="font-weight: bold;">Posisi kepala 30&deg; - 45&deg; bila tidak ada kontra indikasi</td>
-            <td align="center"><input type="checkbox" name="bun2_1" value="t" {bun2_1}></td>
-            <td align="center"><input type="checkbox" name="bun2_2" value="t" {bun2_2}></td>
-            <td align="center"><input type="checkbox" name="bun2_3" value="t" {bun2_3}></td>
+            <td align="center"><input type="radio" name="bun2" value="t" {bun2_ya}></td>
+            <td align="center"><input type="radio" name="bun2" value="f" {bun2_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">3</td>
             <td style="font-weight: bold;">Oral hygiene setiap 8 - 12 jam dengan menggunakan bahan dasar anti septik clorhexidine 0,2%</td>
-            <td align="center"><input type="checkbox" name="bun3_1" value="t" {bun3_1}></td>
-            <td align="center"><input type="checkbox" name="bun3_2" value="t" {bun3_2}></td>
-            <td align="center"><input type="checkbox" name="bun3_3" value="t" {bun3_3}></td>
+            <td align="center"><input type="radio" name="bun3" value="t" {bun3_ya}></td>
+            <td align="center"><input type="radio" name="bun3" value="f" {bun3_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">4</td>
@@ -194,44 +271,38 @@ function allHistory(x){
         <tr>
             <td class="label" align="center"></td>
             <td>1) Suctioning dengan memperhatikan teknik aseptik.</td>
-            <td align="center"><input type="checkbox" name="bun4_1_1" value="t" {bun4_1_1}></td>
-            <td align="center"><input type="checkbox" name="bun4_1_2" value="t" {bun4_1_2}></td>
-            <td align="center"><input type="checkbox" name="bun4_1_3" value="t" {bun4_1_3}></td>
+            <td align="center"><input type="radio" name="bun4_1" value="t" {bun4_1_ya}></td>
+            <td align="center"><input type="radio" name="bun4_1" value="f" {bun4_1_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center"></td>
             <td>2) Petugas yang melakukan suctioning menggunakan alat pelindung diri (APD).</td>
-            <td align="center"><input type="checkbox" name="bun4_2_1" value="t" {bun4_2_1}></td>
-            <td align="center"><input type="checkbox" name="bun4_2_2" value="t" {bun4_2_2}></td>
-            <td align="center"><input type="checkbox" name="bun4_2_3" value="t" {bun4_2_3}></td>
+            <td align="center"><input type="radio" name="bun4_2" value="t" {bun4_2_ya}></td>
+            <td align="center"><input type="radio" name="bun4_2" value="f" {bun4_2_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center"></td>
             <td>3) Gunakan kateter suction sekali pakai</td>
-            <td align="center"><input type="checkbox" name="bun4_3_1" value="t" {bun4_3_1}></td>
-            <td align="center"><input type="checkbox" name="bun4_3_2" value="t" {bun4_3_2}></td>
-            <td align="center"><input type="checkbox" name="bun4_3_3" value="t" {bun4_3_3}></td>
+            <td align="center"><input type="radio" name="bun4_3" value="t" {bun4_3_ya}></td>
+            <td align="center"><input type="radio" name="bun4_3" value="f" {bun4_3_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center"></td>
             <td>*4) Tidak sering membuka selang/tubing ventilator </td>
-            <td align="center"><input type="checkbox" name="bun4_4_1" value="t" {bun4_4_1}></td>
-            <td align="center"><input type="checkbox" name="bun4_4_2" value="t" {bun4_4_2}></td>
-            <td align="center"><input type="checkbox" name="bun4_4_3" value="t" {bun4_4_3}></td>
+            <td align="center"><input type="radio" name="bun4_4" value="t" {bun4_4_ya}></td>
+            <td align="center"><input type="radio" name="bun4_4" value="f" {bun4_4_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center"></td>
             <td>*5) Perhatikan kelembaban pada humidifire ventilator</td>
-            <td align="center"><input type="checkbox" name="bun4_5_1" value="t" {bun4_5_1}></td>
-            <td align="center"><input type="checkbox" name="bun4_5_2" value="t" {bun4_5_2}></td>
-            <td align="center"><input type="checkbox" name="bun4_5_3" value="t" {bun4_5_3}></td>
+            <td align="center"><input type="radio" name="bun4_5" value="t" {bun4_5_ya}></td>
+            <td align="center"><input type="radio" name="bun4_5" value="f" {bun4_5_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center"></td>
             <td>*6) Tubing ventilator diganti bila kotor</td>
-            <td align="center"><input type="checkbox" name="bun4_6_1" value="t" {bun4_6_1}></td>
-            <td align="center"><input type="checkbox" name="bun4_6_2" value="t" {bun4_6_2}></td>
-            <td align="center"><input type="checkbox" name="bun4_6_3" value="t" {bun4_6_3}></td>
+            <td align="center"><input type="radio" name="bun4_6" value="t" {bun4_6_ya}></td>
+            <td align="center"><input type="radio" name="bun4_6" value="f" {bun4_6_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">5</td>
@@ -243,44 +314,38 @@ function allHistory(x){
         <tr>
             <td class="label" align="center"></td>
             <td>*1) Melakukan pengkajian penggunaan obat sedasi dan dosis obat.</td>
-            <td align="center"><input type="checkbox" name="bun5_1_1" value="t" {bun5_1_1}></td>
-            <td align="center"><input type="checkbox" name="bun5_1_2" value="t" {bun5_1_2}></td>
-            <td align="center"><input type="checkbox" name="bun5_1_3" value="t" {bun5_1_3}></td>
+            <td align="center"><input type="radio" name="bun5_1" value="t" {bun5_1_ya}></td>
+            <td align="center"><input type="radio" name="bun5_1" value="f" {bun5_1_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center"></td>
             <td>*2) Bangunkan pasien setiap hari, nilai responnya untuk melihat apakah sudah dapat dilakukan penyapihan modus pemberian ventilasi</td>
-            <td align="center"><input type="checkbox" name="bun5_2_1" value="t" {bun5_2_1}></td>
-            <td align="center"><input type="checkbox" name="bun5_2_2" value="t" {bun5_2_2}></td>
-            <td align="center"><input type="checkbox" name="bun5_2_3" value="t" {bun5_2_3}></td>
+            <td align="center"><input type="radio" name="bun5_2" value="t" {bun5_2_ya}></td>
+            <td align="center"><input type="radio" name="bun5_2" value="f" {bun5_2_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">6</td>
             <td style="font-weight: bold;">Peptic ulcer disease Prophylaxis diberikan pada pasien-pasien dengan risiko tinggi</td>
-            <td align="center"><input type="checkbox" name="bun6_1" value="t" {bun6_1}></td>
-            <td align="center"><input type="checkbox" name="bun6_2" value="t" {bun6_2}></td>
-            <td align="center"><input type="checkbox" name="bun6_3" value="t" {bun6_3}></td>
+            <td align="center"><input type="radio" name="bun6" value="t" {bun6_ya}></td>
+            <td align="center"><input type="radio" name="bun6" value="f" {bun6_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">7</td>
             <td style="font-weight: bold;">Pemberian therapi Anti Biotik</td>
-            <td align="center"><input type="checkbox" name="bun7_1" value="t" {bun7_1}></td>
-            <td align="center"><input type="checkbox" name="bun7_2" value="t" {bun7_2}></td>
-            <td align="center"><input type="checkbox" name="bun7_3" value="t" {bun7_3}></td>
+            <td align="center"><input type="radio" name="bun7" value="t" {bun7_ya}></td>
+            <td align="center"><input type="radio" name="bun7" value="f" {bun7_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">8</td>
             <td style="font-weight: bold;">*Berikan Deep Vein Trombosis (DVT) Prophylaxis</td>
-            <td align="center"><input type="checkbox" name="bun8_1" value="t" {bun8_1}></td>
-            <td align="center"><input type="checkbox" name="bun8_2" value="t" {bun8_2}></td>
-            <td align="center"><input type="checkbox" name="bun8_3" value="t" {bun8_3}></td>
+            <td align="center"><input type="radio" name="bun8" value="t" {bun8_ya}></td>
+            <td align="center"><input type="radio" name="bun8" value="f" {bun8_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">9</td>
             <td style="font-weight: bold;">Tanda muncul infeksi</td>
-            <td align="center"><input type="checkbox" name="bun9_1" value="t" {bun9_1}></td>
-            <td align="center"><input type="checkbox" name="bun9_2" value="t" {bun9_2}></td>
-            <td align="center"><input type="checkbox" name="bun9_3" value="t" {bun9_3}></td>
+            <td align="center"><input type="radio" name="bun9" value="t" {bun9_ya}></td>
+            <td align="center"><input type="radio" name="bun9" value="f" {bun9_tidak}></td>
         </tr>
         <tr>
             <td class="label" align="center">10</td>
@@ -288,20 +353,19 @@ function allHistory(x){
             <td align="center">
                 <input name="bun11_1" type="hidden" id="bun11_1" value="{bun11_1}" />
                 <img width="200px" height="100px" id="image_ttd_1" src="{bun11_1}" style="display:{DISTTD};"></img><br>
-                <input type="text" name="bun10_1" id="bun10_1" value="{bun10_1}">
             </td>
             <td align="center">
                 <input name="bun11_2" type="hidden" id="bun11_2" value="{bun11_2}" />
                 <img width="200px" height="100px" id="image_ttd_2" src="{bun11_2}" style="display:{DISTTD};"></img><br>
-                <input type="text" name="bun10_2" id="bun10_2" value="{bun10_2}">
             </td>
             <td align="center">
                 <input name="bun11_3" type="hidden" id="bun11_3" value="{bun11_3}" />
                 <img width="200px" height="100px" id="image_ttd_3" src="{bun11_3}" style="display:{DISTTD};"></img><br>
-                <input type="text" name="bun10_3" id="bun10_3" value="{bun10_3}">
             </td>
         </tr>
     </table>
-    <button type="submit">SIMPAN</button>
-    <button type="button" onclick="history.back();">BATAL</button>
+    <div style="margin-top: 10px;">
+        <button class="btn btn-primary" type="submit">SIMPAN</button>
+        <button class="btn btn-default" type="button" onclick="history.back();">BATAL</button>
+    </div>
 </form>

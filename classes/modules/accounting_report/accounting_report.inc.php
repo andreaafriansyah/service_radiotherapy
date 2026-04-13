@@ -17364,7 +17364,7 @@ ORDER BY nama_dokter";
 
 	function sub_report_pendapatan_new($base) /*{{{*/
 	{
-	  //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	  #if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		//B: use_db_mirror
                 $this->_check_use_db_mirror($base);
@@ -17388,6 +17388,7 @@ ORDER BY nama_dokter";
 		$noreg = trim($this->get_var('noreg'));
 		$ifirm_id = $this->get_var('ifirm_id');
 		$act = $this->get_var('act');
+		$tipe_sales = $this->get_var('tipe_sales', null, 'txt');
 
 		if ($is_excel)
 		{
@@ -17418,6 +17419,18 @@ ORDER BY nama_dokter";
 		$rspenjamin = $base->dbQuery($sql);
 		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
 
+		$rs_tipe_sales = $base->dbQuery("
+                SELECT 'Pribadi' AS id, 'Pribadi' AS name
+                UNION ALL
+                SELECT 'BPJS Kesehatan' AS id, 'BPJS Kesehatan' AS name
+                UNION ALL
+                SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+        	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
+
 		$tpl->assign(array(
 			'TITLE' => $base->getLang('Laporan Pendapatan'),
 			'tgl1' => $tgl1,
@@ -17426,6 +17439,7 @@ ORDER BY nama_dokter";
 			'nama' => $nama,
 			'noreg' => $noreg,
 			'CBFIRM' => $cbpenjamin,
+			'CB_TIPE_SALES' => $cb_tipe_sales,
 		));
 
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -17448,6 +17462,9 @@ ORDER BY nama_dokter";
 				$addSQL .= " AND e.ifirm_id = $ifirm_id";
 			}
 		}
+		if($tipe_sales){
+			$add_sql_x .= " AND x.sales_type = '$tipe_sales'";
+		}
 
 		if($act!='cari') $addSQL = " AND 1=2 ";
 
@@ -17461,6 +17478,35 @@ ORDER BY nama_dokter";
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, 
 				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,	
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+				,CASE
+                        -- PRIBADI
+                                                                                          WHEN ft.type_name IS NULL AND e.ifirm_id IS NULL
+                                                                                          THEN 'Pribadi'
+
+                                                                                        -- BPJS
+                                                                                        WHEN ft.type_name = 'BPJS' AND e.ifirm_id = 1000
+                                                                                        THEN 'BPJS Kesehatan'
+
+                                                                                        -- PRIVATE INSURANCE
+                                                                                        WHEN ft.type_name = 'Asuransi'
+                                                                                                AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+                                                                                                AND (e.coorperate_id IS NULL OR e.coorperate_id = 0)
+                                                                                        THEN 'Private Insurance'
+
+                                                                                        -- CORPORATE INSURANCE
+                                                                                        WHEN ft.type_name = 'Asuransi'
+                                                                                                AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+                                                                                                AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
+                                                                                        THEN 'Coorporate Insurance'
+
+                                                                                        -- CORPORATE / GOVERNMENT
+                                                                                        WHEN ft.type_name = 'Perusahaan'
+                                                                                                AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+                                                                                                AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
+                                                                                        THEN 'Coorporate/Goverment'
+
+                        ELSE '-'
+                      END AS sales_type
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
 			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4 AND ba.coacode::integer < 501000000
@@ -17469,6 +17515,8 @@ ORDER BY nama_dokter";
 			LEFT JOIN regpatient e ON b.regpid = e.regpid
 			LEFT JOIN insurance_firm f ON e.ifirm_id = f.ifirm_id
 			LEFT JOIN firm_type ft ON f.ftid = ft.ftid
+			LEFT JOIN insurance_firm ftpa_if ON (e.firm_tpa = ftpa_if.ifirm_id AND e.firm_tpa_source = 'insurance_firm')
+			LEFT JOIN mst_insurance ftpa_mi ON (e.firm_tpa = ftpa_mi.mid AND e.firm_tpa_source = 'master_asuransi')
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
 			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
@@ -17571,7 +17619,7 @@ ORDER BY nama_dokter";
                                 '' AS patientname, '' AS description_header,
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
                                 '' AS guarantor_type,
-                                '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+                                '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat, '' as sales_type
                         FROM gl_trans a
                         INNER JOIN gl_transdetail b ON a.gltid = b.gltid
                         INNER JOIN gl_coa c ON b.coaid = c.coaid
@@ -17579,6 +17627,7 @@ ORDER BY nama_dokter";
                         LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
                         WHERE c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
                         AND a.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date) as x			
+			WHERE 1=1 $add_sql_x
 			ORDER BY x.journal_id";	
 
 
@@ -19042,6 +19091,10 @@ $tpl->assignDynamic('row', array(
         $tpl->defineDynamicBlock('row');
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
         $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+	$norm = $this->get_var('norm', null, 'txt');
+	$nama_pasien = $this->get_var('nama_pasien', null, 'txt');
+	$noreg = $this->get_var('noreg', null, 'txt');
+	$tipe_sales = $this->get_var('tipe_sales', null, 'txt');
 
 				$add_sql = "";
 				if($is_inpatient){
@@ -19065,6 +19118,20 @@ $tpl->assignDynamic('row', array(
 						}
 					}
 					$add_sql .= " AND i.fgid IN (".$fgid_jadi.")";
+				}
+
+				if($norm){
+					$norm2 = str_replace('-','',$norm);
+					$add_sql .= " AND b.pid = $norm2";
+				}
+				if($nama_pasien){
+					$add_sql .= " AND lower(c.name_real) LIKE lower('%$nama_pasien%')";
+				}
+				if($noreg){
+					$add_sql .= " AND b.no_reg = '$noreg'";
+				}
+				if($tipe_sales){
+					$add_sql_xx .= " AND xx.tipe_sales = '$tipe_sales'";
 				}
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
@@ -19202,6 +19269,7 @@ $tpl->assignDynamic('row', array(
                   ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
                   x.subtotal,x.disc,x.rounding,x.total,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
                   )xx
+		WHERE 1=1 $add_sql_xx
                 GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
@@ -19388,6 +19456,18 @@ $tpl->assignDynamic('row', array(
         $rsg = $base->dbquery($sqlg);
         $cb_grup = $rsg->getMenu2('fgid',$fgid,true,true,0,"class='textboxt' id='fgid'");
 
+	$rs_tipe_sales = $base->dbQuery("
+                SELECT 'Pribadi' AS id, 'Pribadi' AS name
+                UNION ALL
+                SELECT 'BPJS Kesehatan' AS id, 'BPJS Kesehatan' AS name
+                UNION ALL
+                SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                UNION ALL
+		SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
+
         $tpl->assign(array(
             'TITLE'                 => ('Laporan Pendapatan dan Tipe Sales'),
 						'CB_TIPE'               => $cb_tipe,
@@ -19439,6 +19519,11 @@ $tpl->assignDynamic('row', array(
             'VTG1'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
             'VTGL2'                 => $tgl2,
             'VTG2'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+
+	    'NORM' => $norm,
+	    'NAMA_PASIEN' => $nama_pasien,
+	    'NOREG' => $noreg,
+	    'CB_TIPE_SALES' => $cb_tipe_sales,
         ));
 
         $this->tpl = $tpl;
