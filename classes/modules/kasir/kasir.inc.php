@@ -4986,7 +4986,8 @@ if ($this->S['userdata']->pid == 1) {
   /** act bayar tagihan */
   function sub_act_add_payment($base)/*{{{*/
   {
-	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+	 #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+	 #myprint_r($_POST);
 
     $tpl  = $base->_get_tpl('bill_pasien_printout.html');
     $tpls = $base->_get_tpl('bill_pasien_kwitansi.html');
@@ -5577,6 +5578,8 @@ if ($this->S['userdata']->pid == 1) {
 	
     //check apa ada pembayaran dgn asuransi     
     if( $ifirm_id != '') {
+	$get_ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	$arr_ifirm_bpjs = array_map('trim', explode(",", $get_ifirm_bpjs));
         $cmbifirm_id = $this->get_var('cmbifirm_id');
         //check pembayaran dgn asuransi
         if (($ins_bill) && ($asuransi > 0)) {
@@ -5587,6 +5590,30 @@ if ($this->S['userdata']->pid == 1) {
                         $sql_asuransi = "SELECT gmtid_payment, coaid_ar FROM insurance_firm WHERE ifirm_id = " . $cmbifirm_id[$k]; // get coa per asuransi
                         $res_asuransi  = $base->dbquery($sql_asuransi);
                         $gmtid_as = $res_asuransi->fields['gmtid_payment'];
+
+			/* S: PF-213331-TC84216
+                 	 * permintaan sentra, blocking jika ada payment bpjs lebih dari 1
+			 *
+			 * kondisi ini jika dijamnin pada saat pembayaran (Agunan)
+                 	 * */
+			if(in_array($cmbifirm_id[$k],$arr_ifirm_bpjs)){
+				// cek apakah sudah ada bill bpjs yang sudah di bayar atau belum
+				$rs_bill_bpjs = $base->dbQuery("SELECT (CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) as amount
+				FROM regpatient c
+				INNER JOIN bill_patient a ON c.regpid = a.regpid
+				LEFT JOIN bill_patient_payment x ON x.bpid = a.bpid AND x.pay_type = 3 AND COALESCE(x.ifirm_id, c.ifirm_id) IN (".implode(",",$arr_ifirm_bpjs).")
+				WHERE c.regpid = $regpid
+				GROUP BY c.ifirm_id, a.total_discount
+				HAVING (
+					(CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0)
+				) != 0");
+				if(!$rs_bill_bpjs->EOF){
+					$base->db->RollbackTrans();
+					$msg = $base->getLang('Pembayaran bill gagal! Sudah ada bill BPJS yang dibayarkan. Harap CANCEL terlebih dahulu payment tersebut.');
+					die("<script>alert('".$msg."');window.location.replace('?mod=kasir_dopay&bpid=".$bpid."&pid=".$pid."&regpid=".$regpid."&".MYSID."');</script>");
+				}
+			}
+			/* E: PF-213331-TC84216 */
 
                         // untuk kebutuhan coa per per asuransi
                         $coaid_ar = $res_asuransi->fields['coaid_ar']; 
@@ -5671,7 +5698,32 @@ if ($this->S['userdata']->pid == 1) {
                     }
                 }
             }
-        }
+	} else {
+		/* S: PF-213331-TC84216
+		 * permintaan sentra, blocking jika ada payment bpjs lebih dari 1
+		 *
+		 * kondisi ini jika di jamin nya sebelum simpan bill
+		 * */
+		$jum_potongan = $base->dbGetOne("SELECT SUM(potongan) FROM bill_patient_row WHERE bpid = $bpid");
+		if(in_array($ifirm_id,$arr_ifirm_bpjs) && $jmlbayar != 0 && $jum_potongan > 0){
+                        // cek apakah sudah ada bill bpjs yang sudah di bayar atau belum
+                        $rs_bill_bpjs = $base->dbQuery("SELECT (CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) as amount
+                        FROM regpatient c
+                        INNER JOIN bill_patient a ON c.regpid = a.regpid
+                        LEFT JOIN bill_patient_payment x ON x.bpid = a.bpid AND x.pay_type = 3 AND COALESCE(x.ifirm_id, c.ifirm_id) IN (".implode(",",$arr_ifirm_bpjs).")
+                        WHERE c.regpid = $regpid
+                        GROUP BY c.ifirm_id, a.total_discount
+                        HAVING (
+                                (CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0)
+                        ) != 0");
+                        if(!$rs_bill_bpjs->EOF){
+                                $base->db->RollbackTrans();
+                                $msg = $base->getLang('Pembayaran bill gagal! Sudah ada bill BPJS yang dibayarkan. Harap CANCEL terlebih dahulu payment tersebut.');
+                                die("<script>alert('".$msg."');window.location.replace('?mod=kasir_dopay&bpid=".$bpid."&pid=".$pid."&regpid=".$regpid."&".MYSID."');</script>");
+                        }
+                }
+		/* E: PF-213331-TC84216 */
+	}
     }
     
     //action regarding to uang muka

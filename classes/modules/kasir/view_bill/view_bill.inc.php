@@ -2577,10 +2577,24 @@ class view_bill extends kasir
         {
 	    $get_ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 	    $arr_ifirm_bpjs = array_map('trim', explode(",", $get_ifirm_bpjs));
+	    foreach ($bill_data as $bprid => $data){}
 	    if(in_array($ifirm_id,$arr_ifirm_bpjs)){
+		$jum_wajib_bayar = 0;
+		$jum_potongan = 0;
+		foreach ($bill_data as $bprid => $data){
+			$jum_wajib_bayar += floatval($data['wajib_bayar']);
+			$jum_potongan += floatval($data['dijamin_rp']);
+		}
+
+		$block_gak = "no";
+		// kalo wajib bayarnya 0 dan 0 nya bukan karna diskon
+		if($jum_wajib_bayar == 0 && $jum_potongan > 0){
+			$block_gak = "yes";
+		}
+
 	    	$check_bpr = $base->dbQuery("SELECT bprid FROM bill_patient_row WHERE bpid IS NOT NULL AND ifirm_id IN ($get_ifirm_bpjs) AND regpid = $regpid");
 	    	# kalo udah ada bill bpjs yang di simpan
-	    	if(!$check_bpr->EOF){
+	    	if(!$check_bpr->EOF && $block_gak == "yes"){
 			$arr_bprid = array();
 			foreach($bill_data as $key => $data){
 				$arr_bprid[] = $key;
