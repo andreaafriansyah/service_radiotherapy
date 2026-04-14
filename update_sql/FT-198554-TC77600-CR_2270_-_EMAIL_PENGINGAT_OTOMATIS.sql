@@ -48,9 +48,9 @@ INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,i
 
 -- Kontak marketing AR 
 INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
-	 ('nama_marketing_ar','Dwi Puspita','Nama kontak keuangan sebagai PIC pengiriman invoice via email',NULL,true,13,true,NULL);
+	 ('nama_marketing_ar','Dwi Puspita','Nama kontak marketing sebagai PIC pengiriman invoice via email',NULL,true,13,true,NULL);
 INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
-	 ('nomor_marketing_ar','081928821899','Nomor kontak keuangan sebagai PIC pengiriman invoice via email',NULL,true,13,true,NULL);
+	 ('nomor_marketing_ar','081928821899','Nomor kontak marketing sebagai PIC pengiriman invoice via email',NULL,true,13,true,NULL);
 INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
 	 ('email_marketing_ar','marketing.cibinong@smhg.co.id','Email kontak keuangan sebagai PIC pengiriman invoice via email',NULL,true,13,true,NULL);
 

@@ -30000,6 +30000,7 @@ if($val['gcid']<>0)
 					t.gltid IS NULL
 					AND g.addr_email IS NOT NULL
 					AND g.addr_email <> ''
+					AND ar.tgl_ar IS NOT NULL
 				GROUP BY ar.gaaid, ar.invoice_num, e.invoice_value, e.diskon_amount, e.dp_reversed, ar.coid, f.mydate, f.duedate, g.ifirm_name, g.addr_email
 						,g.bank_account,g.nomor_rekening_a_r,g.bank_account_atas_nama,g.cabang
 			)
@@ -30045,8 +30046,23 @@ if($val['gcid']<>0)
 		$email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
 
 		// Kebututan testing
-		$testEmail = "umar.syahrifudin@teramedik.com";
-		$sendTo = ($testEmail) ? $testEmail : $ar['addr_email'];
+		$testEmail = "dea.restian@smhg.co.id";
+		//$sendTo = ($testEmail) ? $testEmail : $ar['addr_email'];
+
+		 // Split multiple emails jika ada (Hanya beberapa penjamin)
+		$emailList = $testEmail ? 
+			array_map('trim', explode(',', $testEmail)) : 
+			array_map('trim', explode(',', $ar['addr_email']));
+		
+		// Filter dan validasi email
+		$emailList = array_filter($emailList, function($email) {
+			return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+		});
+		
+		// Jika tidak ada email valid, return
+		if (empty($emailList)) {
+			return;
+		}
 
 		if ($ar['diff_day'] == 10 || $ar['diff_day'] == 5 || $ar['diff_day'] == 2 ) {
 			$body = "
@@ -30070,11 +30086,12 @@ if($val['gcid']<>0)
 				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
 				</p>
 
-		<ul>
-			<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
-			<li>Cabang : <b>{$ar['cabang']}</b></li>
-			<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
-		</ul>
+				<ul>
+					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Bank : <b>{$ar['bank_account']}</b></li>
+					<li>Cabang : <b>{$ar['cabang']}</b></li>
+					<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
+				</ul>
 
 				<p>Sehubungan dengan hal tersebut, kami mohon kesediaan Bapak/Ibu untuk dapat melakukan persiapan pembayaran sesuai dengan ketentuan yang telah disepakati, 
 				guna memastikan kelancaran administrasi dan kerja sama yang baik antara kedua belah pihak.</p>
@@ -30082,7 +30099,7 @@ if($val['gcid']<>0)
 				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
 				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
 
-		<ul>
+				<ul>
                         <li>Nama : <b>{$namaKanit}</b></li>
                         <li>Email : <b>{$emailKanit}</b></li>
                         <li>No Telp : <b>{$telpKanit}</b></li>
@@ -30126,18 +30143,27 @@ if($val['gcid']<>0)
 
 				<ul>
 					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Bank : <b>{$ar['bank_account']}</b></li>
 					<li>Cabang : <b>{$ar['cabang']}</b></li>
-					<li>No Rekening : <b>{$ar['bank_account']}</b></li>
+					<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
 				</ul>
 
 				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
 				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
 
+				<p>Keuangan :</p>
 				<ul>
 					<li>Nama : <b>$nama_keu </b></li>
 					<li>Email : <b>$email_keu </b></li>
 					<li>No Telp : <b>$nomor_keu </b></li>
 				</ul>
+
+				<p>Marketing :</p>
+				<ul>
+                    <li>Nama : <b>{$namaKanit}</b></li>
+                    <li>Email : <b>{$emailKanit}</b></li>
+                    <li>No Telp : <b>{$telpKanit}</b></li>
+                </ul>
 
 				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
 
@@ -30177,18 +30203,27 @@ if($val['gcid']<>0)
 
 				<ul>
 					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Bank : <b>{$ar['bank_account']}</b></li>
 					<li>Cabang : <b>{$ar['cabang']}</b></li>
-					<li>No Rekening : <b>{$ar['bank_account']}</b></li>
+					<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
 				</ul>
 
 				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
 				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
 
+				<p>Keuangan :</p>
 				<ul>
 					<li>Nama : <b>$nama_keu </b></li>
 					<li>Email : <b>$email_keu </b></li>
 					<li>No Telp : <b>$nomor_keu </b></li>
 				</ul>
+
+				<p>Marketing :</p>
+				<ul>
+                    <li>Nama : <b>{$namaKanit}</b></li>
+                    <li>Email : <b>{$emailKanit}</b></li>
+                    <li>No Telp : <b>{$telpKanit}</b></li>
+                </ul>
 
 				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
 
@@ -30215,27 +30250,29 @@ if($val['gcid']<>0)
 
 		$subject = "{$subjectText}";
 
-		$sent = $this->send_simple_mail(
-			$base,
-			$sendTo,
-			$subject,
-			$body,
-			$pdf
-		);
+		foreach ($emailList as $sendTo) {
+			$sent = $this->send_simple_mail(
+				$base,
+				$sendTo,
+				$subject,
+				$body,
+				$pdf
+			);
 
-		// LOG
-		$base->db->Execute("
-			INSERT INTO ar_reminder_log
-			(gaaid, invoice_num, coid, reminder_type, sent_date, status, error_message)
-			VALUES (?, ?, ?, ?, CURRENT_DATE, ?, ?)
-		", [
-			$ar['gaaid'],
-			$ar['invoice_num'],
-			$ar['coid'],
-			$this->getReminderTypeByDiffDay($ar['diff_day']),
-			$sent ? 'SENT' : 'FAILED',
-			$errorMessage
-		]);
+			// LOG
+			$base->db->Execute("
+				INSERT INTO ar_reminder_log
+				(gaaid, invoice_num, coid, reminder_type, sent_date, status, error_message)
+				VALUES (?, ?, ?, ?, CURRENT_DATE, ?, ?)
+			", [
+				$ar['gaaid'],
+				$ar['invoice_num'],
+				$ar['coid'],
+				$this->getReminderTypeByDiffDay($ar['diff_day']),
+				$sent ? 'SENT' : 'FAILED',
+				$errorMessage
+			]);
+		}
 
 	}
 
@@ -30274,7 +30311,7 @@ if($val['gcid']<>0)
 		* CEK JADWAL KIRIM
 		* =============================== */
 
-		$sendToday = true;
+		$sendToday = true; // kebutuhan testing
 
 		// Jika tanggal 8 & weekday
 		if ($day == 8 && $dow <= 5) {
@@ -30338,11 +30375,21 @@ if($val['gcid']<>0)
 		$coid       = $firm['coid'];
 		$firmName   = $firm['ifirm_name'];
 		//$emailTo    = $firm['addr_email'];
-		$emailTo = 'umar.syahrifudin@teramedik.com';
+		$emailTo = 'umar.syahrifudin@teramedik.com'; // kebutuhan testing
 
-		/* ===============================
-		* CEK SUDAH PERNAH KIRIM?
-		* =============================== */
+		// Jika ada beberapa email
+		$emailList = array_map('trim', explode(',', $emailTo));
+    
+		// Validasi email
+		$emailList = array_filter($emailList, function($email) {
+			return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+		});
+		
+		if (empty($emailList)) {
+			return;
+		}
+
+		// CEK SUDAH PERNAH KIRIM?
 		/*$cek = $base->dbGetOne("
 			SELECT COUNT(*) 
 			FROM ar_estatement_log
@@ -30423,27 +30470,29 @@ if($val['gcid']<>0)
 		/* ===============================
 		* SEND
 		* =============================== */
-		$sent = $this->send_simple_mail(
-			$base,
-			$emailTo,
-			$subject,
-			$body,
-			$pdf
-		);
+		foreach ($emailList as $sendTo) {
+			$sent = $this->send_simple_mail(
+				$base,
+				$emailTo,
+				$subject,
+				$body,
+				$pdf
+			);
 
-		/* ===============================
-		* LOG
-		* =============================== */
-		/*$base->db->Execute("
-			INSERT INTO ar_estatement_log
-			(coid, period_start, period_end, sent_date, status)
-			VALUES (?, ?, ?, CURRENT_DATE, ?)
-		", [
-			$coid,
-			$periodStart,
-			$periodEnd,
-			$sent ? 'SENT' : 'FAILED'
-		]);*/
+			/* ===============================
+			* LOG
+			* =============================== */
+			$base->db->Execute("
+				INSERT INTO ar_estatement_log
+				(coid, period_start, period_end, sent_date, status)
+				VALUES (?, ?, ?, CURRENT_DATE, ?)
+			", [
+				$coid,
+				$periodStart,
+				$periodEnd,
+				$sent ? 'SENT' : 'FAILED'
+			]);
+		}
 	}
 
 
@@ -30738,7 +30787,7 @@ if($val['gcid']<>0)
             $bank_account   = $rs_bank_account;
             $account_num    = $rs_nomor_rekening_a_r;
             $branch         = $rs_cabang;
-            $scomp_rek 		= $nama_perusahaan;
+            $scomp_rek 		= $rs_bank_account_atas_nama;
             
         }else{
             $bank_account   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bank_account'");
