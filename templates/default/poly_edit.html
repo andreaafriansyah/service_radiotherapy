@@ -211,6 +211,11 @@
       var cek = true;
 
       $.each(mytypes, function(){
+  
+	if (this.name === 'mytype[bahp_in]' || this.name === 'mytype[bahp_out]') {
+     	   return true; // lanjut ke element berikutnya
+    	}
+
         if ( !this.value ) { 
           cek = false;
           alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 

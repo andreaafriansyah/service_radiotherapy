@@ -23,7 +23,7 @@
 
 <script language="javascript" src="assets/webcam.js"></script>
 <script language="javascript" src="assets/js/moment.min.js"></script>
-
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
 <!-- start scanner ektp -->
 <script>
     $( document ).ready(function() {
@@ -280,6 +280,34 @@
         $("#loader").attr("style", "display:none");
         $("#loaderText").attr("style", "display:none");
     });
+
+      // B: FUNGSI CEK IHS PASIEN
+    async function check_ihs(identifier) {
+    try {
+        const response = await $.ajax({
+            type: 'GET',
+            url: `?mod=satusehat&cmd=check_ihs_patient&identifier=https://fhir.kemkes.go.id/id/nik|${identifier}`,
+            dataType: 'json',
+        });
+
+        const { data } = response;
+
+        if (data.entry[0].resource.id !== '') {
+            Swal.fire({
+                text: "IHS PASIEN TERDAFTAR DI SATUSEHAT !",
+                icon: "success",
+            });
+            // Simpan IHS PASIEN ke inputan dengan id="ihs_pasien"
+            $('#ihs_pasien').val(data.entry[0].resource.id);
+        }
+    } catch (error) {
+        Swal.fire({
+            text: "IHS PASIEN TIDAK TERDAFTAR DI SATUSEHAT !",
+            icon: "error",
+        });
+    }
+    }
+    // E: FUNGSI CEK IHS PASIEN			
 </script>   
 <!-- end scanner ektp -->
 

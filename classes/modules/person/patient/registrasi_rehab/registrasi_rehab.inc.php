@@ -290,6 +290,9 @@ class Registrasi_Rehab extends Patient
 
 	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
 
+
+    	//$set_mode = 'f';
+
 	if($set_mode == 't'){
 		$tpl = $base->_get_tpl('patient_form_admit_rehab_dev.html');
 	}else{

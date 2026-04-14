@@ -37,6 +37,7 @@ class histori_tarif extends pharmacy_report
 	
 	function sub_laporan_perubahan_tarif($base)/*{{{*/
 	{
+		//if($this->S['userdata']->pid==1) $base->db->debug=true;
 		$dp = new dateparse;
 		$is_inp = $this->get_var('is_inp', 't');
 		$xls = $this->get_var('xls');
@@ -99,7 +100,7 @@ class histori_tarif extends pharmacy_report
 					INNER JOIN firm_group c ON c.fgid = a.fgid
 					INNER JOIN hotel_class d ON d.hcid = a.hcid
 					INNER JOIN mst_barang e ON e.kode_brg = a.kode_brg
-					INNER JOIN person f ON f.pid = a.create_id_edit
+					LEFT JOIN person f ON f.pid = a.create_id_edit
 				WHERE DATE(a.create_time_edit) BETWEEN '{$start}' AND '{$end}' {$addsql}
 				ORDER BY a.create_time_edit DESC, a.kode_brg";
 		// echo "<pre>".$sql."</pre>";

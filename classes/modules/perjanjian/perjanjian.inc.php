@@ -4798,7 +4798,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 					pj.kode_booking,
 					pj.kode_booking_jkn,
 					pj.nama AS nama_pasien,
-					p.mobile_nr1 AS phone,
+					CASE WHEN pj.pid = 0 THEN pj.mobile_nr ELSE p.mobile_nr1 END AS phone,	
 					pj.tgl_janji,
 					d.name_formal AS poli,
 					dds.name_real AS dokter,
@@ -4820,7 +4820,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 					CURRENT_DATE+INTERVAL '1 day'
 				)
 				AND p.mobile_nr1 IS NOT NULL
-				AND pj.kode_booking_jkn IS NULL
+				AND pj.kode_booking_jkn IS NULL AND COALESCE(pj.ifirm_id, 0) != 1000	
 			";
 
 			$rs = $base->dbQuery($sql);
@@ -4836,7 +4836,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 			// Config API
 			// =========================
 			$access_key = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_key_vendor' ");
-			$api_url = "http://sentra-medika-api.diginect.id/teramedik/reminder-pasien";
+			$api_url = "https://sentramedika-api.diginect.id/teramedik/reminder-pasien";
 			$api_key = $access_key;
 			$rsid    = "216";
 
@@ -4896,52 +4896,74 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				// =========================
 				// CURL SEND
 				// =========================
-				$ch=curl_init();
+				$ch = curl_init();
 
-				curl_setopt_array($ch,[
-					CURLOPT_URL=>$api_url,
-					CURLOPT_POST=>true,
-					CURLOPT_RETURNTRANSFER=>true,
-					CURLOPT_HTTPHEADER=>[
-						"Content-Type: application/json",
-						"x-access-key: $api_key"
-					],
-					CURLOPT_POSTFIELDS=>json_encode($payload)
-				]);
+                                curl_setopt_array($ch,[
+                                        CURLOPT_URL=>$api_url,
+                                        CURLOPT_POST=>true,
+                                        CURLOPT_RETURNTRANSFER=>true,
+                                        CURLOPT_HTTPHEADER=>[
+                                                "Content-Type: application/json",
+                                                "x-access-key: $api_key"
+                                        ],
+                                        CURLOPT_POSTFIELDS=>json_encode($payload)
+                                ]);
 
-				$resp=curl_exec($ch);
-				$http=curl_getinfo($ch,CURLINFO_HTTP_CODE);
-				curl_close($ch);
+                                $resp = curl_exec($ch);
+                                $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                                $curl_error = curl_error($ch);
+                                curl_close($ch);
 
-				$status = ($http==200)?'sukses':'gagal';
+                                $status = ($http==200)?'sukses':'gagal';
 
-				// =========================
-				// UPDATE RESPONSE LOG
-				// =========================
-				$sql_up="
-					UPDATE booking_log
-					SET
-						response_data='".pg_escape_string($resp)."'::jsonb,
-						reminder_status='$status',
-						updated_at=NOW()
-					WHERE booking_code='$kode_booking'
-				";
+                                // =========================
+                                // UPDATE RESPONSE LOG
+                                // =========================
 
-				$base->dbQuery($sql_up);
+                                //var_dump($http, $resp); exit;
 
-				$results[]=[
-					'booking_code'=>$kode_booking,
-					'status'=>$status
-				];
+                                $status = ($http==200)?'sukses':'gagal';
 
-				$rs->MoveNext();
-			}
+                                if ($resp === false || empty($resp)) {
+                                        $safe_resp = json_encode([
+                                                "error" => $curl_error ?: "Empty response",
+                                                "http_code" => $http
+                                        ]);
+                                } else {
+                                        $decoded = json_decode($resp, true);
+                                        if (json_last_error() === JSON_ERROR_NONE) {
+                                                $safe_resp = $resp; // sudah valid json
+                                        } else {
+                                                $safe_resp = json_encode([
+                                                        "raw_response" => $resp,
+                                                        "note" => "invalid json from API"
+                                                ]);
+                                        }
+                                }
+
+                                $sql_up="UPDATE booking_log
+                                        SET
+                                        response_data='".pg_escape_string($safe_resp)."'::jsonb,
+                                        reminder_status='$status',
+                                        updated_at=NOW()
+                                        WHERE booking_code='$kode_booking'";
+
+                                $base->dbQuery($sql_up);
+
+                                $results[]=[
+                                        'booking_code'=>$kode_booking,
+                                        'status'=>$status
+                                ];
+
+                                $rs->MoveNext();
+                        }	
 
 			echo json_encode([
 				'status'=>'done',
 				'mode'=>$mode,
 				'results'=>$results
 			]);
+			exit;
 		}
 
 

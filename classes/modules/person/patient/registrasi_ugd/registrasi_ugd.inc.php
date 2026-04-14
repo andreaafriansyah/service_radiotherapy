@@ -335,6 +335,12 @@ class Registrasi_UGD extends Patient
 		$descripsi = $this->get_var('description');
 		$ugd_type = $this->get_var('ugd_type');
 
+		 $tpa_id = $this->get_var('tpa_id');
+        $firm_tpa = $this->get_var('firm_tpa');
+        $coorporate = $this->get_var('coorporate');
+
+                $is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
+
 		$curr_dept = $this->get_var('ddid');
 
 		if ($ugd_type == 2)
@@ -403,6 +409,8 @@ class Registrasi_UGD extends Patient
 			$rdid = NULL;
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
 			$diterima_kembali = null;
+			$ref_spesialis = "";
+
 		}
 		elseif($rujukan == '2')  //dr dari luar
 		{
@@ -412,6 +420,7 @@ class Registrasi_UGD extends Patient
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
 			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
+			$ref_spesialis = $this->get_var('specialist_id');
 		}
 		elseif($rujukan == '3')	//keinginan sendiri
 		{
@@ -421,6 +430,7 @@ class Registrasi_UGD extends Patient
 			$rdid = NULL;
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
 			$diterima_kembali = null;
+			$ref_spesialis = "";
 		}elseif($rujukan == '4'){   //bpjs
 			$ref_dr = "Faskes BPJS";
 			$ref_name = "";
@@ -429,6 +439,7 @@ class Registrasi_UGD extends Patient
 			$rdid = NULL;
 			$ref_int_dr = "";
 			$diterima_kembali = null;
+			$ref_spesialis = "";
 		}
 		//echo 'RUJUKAN'.$rujukan.'HUHUY'.$ref_int_dr;
 		$ref_notes = $this->get_var('catatan');
@@ -450,12 +461,21 @@ class Registrasi_UGD extends Patient
 			{
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,telp,alamat,tipe_perujuk,create_id,modify_id) values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				if ($is_config_tpa == 't') {
+                                                        $sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                                values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+                                                } else {
+                                                        $sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+                                                                values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+                                                }
 				$ok = $base->dbQuery($sql_rujuk);
 			} else {
 				$plid = $rs_cek_perujuk->fields['plid'];
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+                                                        $ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+                                                }
 			}
 		}
 		
@@ -492,6 +512,28 @@ class Registrasi_UGD extends Patient
 		$record_reg['alamat_bebas'] = $this->get_var('alamat_bebas');
 		$record_reg['sex_bebas'] 	= $this->get_var('sex_bebas');
 		$record_reg['firm_txt'] = $this->get_var('firm_txt');
+
+		if ($is_config_tpa == 't') {
+
+		$record_reg['tpa_id'] =$tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record_reg['firm_tpa']        = '';
+			$record_reg['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record_reg['coorperate_id'] =$coorporate;
+		}
 		
 		if($this->get_var('is_ambulan')=='t')
 		{

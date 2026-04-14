@@ -3007,7 +3007,7 @@ class report_top extends report
 				LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
 				--INNER JOIN bill_patient_row e ON b.regpid = e.regpid AND e.bphid = 7
 				INNER JOIN (
-					SELECT e.regpid, (CASE WHEN SUM(e.numcount) > 3 THEN 3 ELSE  SUM(e.numcount) END) as numcount
+					SELECT e.regpid, (CASE WHEN SUM(e.numcount) > 2 THEN 2 ELSE  SUM(e.numcount) END) as numcount
 					FROM bill_patient_row e
 					JOIN regpatient b ON (e.regpid = b.regpid)
 					WHERE bphid = 7
@@ -3332,7 +3332,7 @@ class report_top extends report
 
 				$pemicu_rm = $rs->fields['pid'];
 //				echo "<br>".$nomax;
-				if($nomax > 3 && $rs->fields['is_inpatient'] == 't'){
+				if($nomax > 2 && $rs->fields['is_inpatient'] == 't'){
 					$rs->MoveNext();
 					$tpl->emptyParsedPage();
 				}else{
@@ -3539,7 +3539,7 @@ class report_top extends report
     }
 
 		$sql_ranap = "SELECT ROUND(sum(aa.numcount)) AS jml FROM (
-			SELECT e.regpid, (CASE WHEN SUM(e.numcount) > 3 THEN 3 ELSE SUM(e.numcount) END) as numcount
+			SELECT e.regpid, (CASE WHEN SUM(e.numcount) > 2 THEN 2 ELSE SUM(e.numcount) END) as numcount
 			FROM bill_patient_row e
 			JOIN regpatient b ON (e.regpid = b.regpid)
 			WHERE bphid = 7

@@ -37,7 +37,7 @@ esign/signed/*
 *.swp
 *.swn
 *.swo
-medical_documents/
+#recycle
 medical_documents/#recycle/
 create_ar_bpjs_file/*
 audio/*

@@ -328,7 +328,7 @@
                   b.pid, a.regpid, (CASE WHEN a.pid=0 THEN a.lahir_bebas ELSE b.date_birth END) as date_of_birth,
                   a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
                   a.kode_provider, a.nama_provider, a.alamat_provider,a.ifirm_id,b.vip_position, b.is_blacklist, bs.bsname, bs.bscolor, f.map -- [TID: 57187]
-									, a.is_prioritas
+		  , a.is_prioritas, b.ihs_pasien
             FROM person b
                 LEFT JOIN regpatient a ON b.pid=a.pid
                 LEFT JOIN department c ON c.did=a.current_dept_nr
@@ -518,8 +518,10 @@
       'VBLACKLIST_STATUS' => $rs->fields['bsname'],
       'blacklist_color' => $rs->fields['bscolor'],
       'map'   => $rs->fields['map'], //[TID: 57187]
-			'VIS_PRIORITAS' => $rs->fields['is_prioritas'] == 't' ? 'PRIORITAS' : 'REGULER',
-			'prioritas_color' => $rs->fields['is_prioritas'] == 't' ? 'orange' : 'black',
+      'VIS_PRIORITAS' => $rs->fields['is_prioritas'] == 't' ? 'PRIORITAS' : 'REGULER',
+      'prioritas_color' => $rs->fields['is_prioritas'] == 't' ? 'orange' : 'black',
+      'VIHS_PASIEN'	=> $rs->fields['ihs_pasien'] == '' ? 'BELUM TERISI' : $rs->fields['ihs_pasien'],
+      'VTEXT_IHS'	=> $rs->fields['ihs_pasien'] == '' ? 'text-danger' : 'text-success',
     ));
 
     $tpl->assign(array(

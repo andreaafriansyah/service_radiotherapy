@@ -3352,9 +3352,12 @@
 			$rs = $base->db->Execute("SELECT * FROM esign_document WHERE reff_id = ? AND source = ?", array($reff_id, $source));
 			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
-			$ok = $base->db->Execute("INSERT INTO esign_document_signer_backup SELECT nextval('esign_document_signer_edsid_seq'), * FROM esign_document_signer WHERE edid = ?", array($rs->fields['edid']));
+			# muzz: di pindah ke trigger esign_document_signer_backup
+			# $ok = $base->db->Execute("INSERT INTO esign_document_signer_backup SELECT nextval('esign_document_signer_backup_edsbid_seq'), * FROM esign_document_signer WHERE edid = ?", array($rs->fields['edid']));
 
-			if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+			# muzz: di pindah ke trigger esign_document_signer_backup
+			# if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+			$ok = true;
 
 			if ($ok) {
 				if($rs->fields['source'] == 'radiologi' || $rs->fields['source'] == 'laboratorium'){

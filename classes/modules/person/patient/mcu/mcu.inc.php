@@ -1159,9 +1159,14 @@ class mcu extends patient
         $create = $_SESSION['userdata']->pid;
         $dokter = $this->get_var('doctor_id');
         $dokter_rad = $this->get_var('doctor_rad');
+	$tpa_id = $this->get_var('tpa_id');
+            $firm_tpa = $this->get_var('firm_tpa');
+            $coorporate = $this->get_var('coorporate');
 
         $is_cancel = $this->get_var('is_cancel');
         $persentase_potongan = $this->get_var('persentase_pengurang');
+
+	 $is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 
         switch ($rujukan) {
             case 1:
@@ -1171,6 +1176,7 @@ class mcu extends patient
                 $ref_addr = "";
                 $rdid = NULL;
                 $ref_int_dr = $this->get_var('rujuk_id');
+		 $ref_spesialis = "";
                 break;
             case 2:
                 $ref_dr = "Dari Luar";
@@ -1180,6 +1186,7 @@ class mcu extends patient
                 $ref_addr = $this->get_var('alm_luar');
                 $rdid = $this->get_var('id_luar');
                 $ref_int_dr = "";
+		$ref_spesialis = $this->get_var('specialist_id');
                 break;
             case 3:
                 $ref_dr = "" . $base->getLang('Inisiatif Sendiri') . "";
@@ -1187,7 +1194,8 @@ class mcu extends patient
                 $ref_ind_per = "";
                 $ref_addr = "";
                 $rdid = NULL;
-                $ref_int_dr = "";
+		$ref_int_dr = "";
+		 $ref_spesialis = "";
                 break;
         }
 
@@ -1274,6 +1282,28 @@ class mcu extends patient
         $rec_regpatient['kabupaten_bebas']     = $this->get_var('kabupaten'); # add isal - 11 november 2020
         $rec_regpatient['provinsi_bebas']     = $this->get_var('province'); # add isal - 11 november 2020
         $rec_regpatient['addr_zip_bebas']     = $this->get_var('addr_zip'); # add isal - 11 november 2020
+
+	if ($is_config_tpa == 't') {
+		$record['tpa_id'] =$tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record_regpatientt['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_regpatient['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record_regpatient['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_regpatient['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record_regpatient['firm_tpa']        = '';
+			$record_regpatient['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record_regpatient['coorperate_id'] =$coorporate;
+		$record_regpatient['specialist'] = $ref_spesialis;
+	}
 
         // Build insert SQL command for table regpatient.
         $sql = "SELECT * FROM regpatient WHERE 1=2";
