@@ -4396,10 +4396,6 @@ echo '</pre>';
 					$sub_tot = '';
 				}
 
-				if($rs->fields['bphid'] == 16 || $rs->fields['bphid'] == 29 || $rs->fields['bphid'] == 30 || $rs->fields['bphid'] == 40){
-					$dpp_obat += $rs->fields['amount'] + $rs->fields['potongan'];
-				}
-
 				if ($vg_tipe=='a') { //bill patient 
 					$nilai = $rs->fields['amount'];
 					$nilai_disc = $rs->fields['amount'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? $rs->fields['amount']+$rs->fields['discount'] : '';
@@ -4561,14 +4557,27 @@ echo '</pre>';
 				}
 
 				$get_detail = '';
+				$merge_did = '';
 
 				if ($rs->fields['from_regpid'] != '')
 				{
+
+					$merge_did = $base->dbQuery("SELECT get_department_name(current_dept_nr) as nama_dept, current_dept_nr FROM regpatient WHERE regpid = ".$rs->fields['from_regpid']);
 					$get_detail = ' <i style="color: red;">
 										<b>
-											('.$base->dbGetOne("SELECT get_department_name(current_dept_nr) FROM regpatient WHERE regpid = ".$rs->fields['from_regpid']).')
+											('.$merge_did->fields['nama_dept'].')
 										</b>
 									</i>';
+				}
+
+				
+
+				$isBphidValid = in_array($rs->fields['bphid'], [16, 29, 30, 40]);
+
+				$isValidInpatient = ($is_inpatient == 't' && !empty($merge_did) && $merge_did != 18) || ($is_inpatient != 't');
+
+				if ($isBphidValid && $isValidInpatient) {
+					$dpp_obat += $rs->fields['amount'] + $rs->fields['potongan'] * 1.11;
 				}
 
 				if ($rs->fields['discount'] > 0)
@@ -5066,17 +5075,15 @@ echo '</pre>';
 			$tpl->assign('R_DISP2NEW', '');
 		}
 
-		$ppn_obat = $base->dbGetOne("select SUM(a.credit - a.debet) from gl_transdetail a
-			join bill_patient_row b on a.bprid = b.bprid 
-			where b.bphid in (16, 29, 30, 40) and a.coaid in (4398)
-			and b.regpid = $regpid");
+		$ppn_obat = $dpp_obat * (12 / 100);
 
-		$dpp_nilai = $dpp_obat - $ppn_obat;
+		$dpp_nilai = $dpp_obat * (11 / 12);
 
 		$tpl->assign(array(
 			'VDPP_OBAT'		=> $this->_get_format_money_new($dpp_obat),
 			'VPPN_OBAT'		=> $this->_get_format_money_new($ppn_obat),
 			'VDPP_LAIN'		=> $this->_get_format_money_new($dpp_nilai),
+			'VDISP_DPP'		=> ($dpp > 0) ? '' : 'display: none;',
       'DISP_RANAP' => $in_patient == 't' ? '' : 'none',
       'DISP_RJL_GRT' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : '',
       'DISP2NEW' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : 'none',
