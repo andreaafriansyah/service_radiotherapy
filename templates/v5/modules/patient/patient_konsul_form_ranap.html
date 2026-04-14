@@ -59,6 +59,18 @@
 					</div>
 				</section>
 
+				<section class="sec-diagnosa-ft">
+					<div class="row">
+						<label class="label col col-2"> {{Diagnosa Free Text}} </label>
+						<div class="col col-6">
+							<label class="textarea">
+								<textarea name="diagnosa_ft" id="diagnosa_ft"></textarea>
+								<i></i>
+							</label>
+						</div>
+					</div>
+				</section>
+
 				<section class="sec-diagnosa-perujuk">
 					<div class="row">
 						<label class="label col col-2"> {{Catatan}} </label>
@@ -123,8 +135,6 @@
 				dataType: 'JSON',
 				success: function(d) {
 					if ( d.success ) {
-
-/* set value to el */
 						$(el).html(txt);
 						$(el).text(txt);
 						$(el).val(txt);
@@ -186,47 +196,13 @@
 		var e_dok = $('.sec-dok-perujuk');
 		$.ajax({
 			url: '{RELPATH}/modules/patient',
-			data: { cmd: 'getJadwalDokterByTgl', tgl: tgl, ajax: true, tipe_regis: 'ranap' },
+			data: { cmd: 'getDokterByDept', tgl: tgl, did : did, ajax: true},
 			dataType: 'JSON',
 			success: function (data) {
 				$(el).html(data.data);
 				$(e_dok).removeClass('hidden');
 				$('#konsul_dsid').select2({
 					dropdownParent: $('#myModal')
-				});
-
-				/* myTask : multi konsul dokter */
-				// ini kenapa ga dihapus, karena buat contekan >>>> $("#konsul_dsid").on("select2:select select2:unselect", function (e) {
-				$("#konsul_dsid").on("select2:selecting", function (e) {
-					var lastVal = e.params.args.data.text.trim(),
-						jam = lastVal.match(/\((.*)\)/).pop(),
-						spl_jam = jam.split(' - '),
-						raw_start = spl_jam[0],
-						start_hour = raw_start.split('.')[0],
-						start_min = raw_start.split('.')[1],
-						raw_end = spl_jam[1],
-						end_hour = raw_end.split('.')[0],
-						end_min = raw_end.split('.')[1];
-
-					var now = new Date();
-
-					var start = new Date();
-					start.setHours(start_hour - '{tol_start_hour}');
-					start.setMinutes(start_min - '{tol_start_min}');
-
-					var end = new Date();
-					end.setHours(end_hour + '{tol_end_hour}');
-					end.setMinutes(end_min + '{tol_end_min}');
-					//end.setHours(end_hour);
-					//end.setMinutes(end_min);
-					//alert(end);
-					if (now < start) {
-						alert('Praktek dokter belum dimulai');
-						return false;
-					} else if (now > end) {
-						alert('Praktek dokter telah selesai');
-						return false;
-					}
 				});
 			}
 		});

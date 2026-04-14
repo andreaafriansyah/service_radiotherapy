@@ -239,7 +239,7 @@
 
         </div>
 
-        <div class="col-sm-3 padding-10">
+        <div class="col-sm-2 padding-10">
 
             <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">CATATAN PENTING</span>
         
@@ -252,13 +252,22 @@
         <div class="col-sm-2 padding-10">
 
             <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Alergi}}</span>
+            
+            <div style="display: flex; gap: 5px;">
+                <p class="font-xs" style="margin: 0;">
+                    <button type="button" class="btn {BTN_ALERGI} btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=his_alergi_pasien&pid={PID}&{sid}', 'alergi', 1200, 500, 'yes'); return false;">
+                        <i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alergi Pasien
+                    </button>
+                </p>
 
-            <p class="font-xs" style="margin: 0;">
-                <button type="button" class="btn {BTN_ALERGI} btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=his_alergi_pasien&pid={PID}&{sid}', 'alergi', 1200, 500, 'yes'); return false;"><i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alergi Pasien</button>
-                <!-- <strong><i class="text-danger">{VALERGI}</i></strong> -->
-            </p>
-
+                <p class="font-xs" style="margin: 0;">
+                    <button type="button" class="btn btn-success btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=history_alih&pid={PID}&regpid={REGPID}&{sid}', 'alih_rawat', 1200, 500, 'yes'); return false;">
+                        <i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alih Rawat
+                    </button>
+                </p>
+            </div>
         </div>
+        
     </div>
 
 </div>

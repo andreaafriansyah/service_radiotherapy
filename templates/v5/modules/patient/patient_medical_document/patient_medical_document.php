@@ -1637,7 +1637,7 @@ WHERE
             $adlid = intval($this->get_var('adlid'));
             $final = $this->get_var('final') == 'yes' ? 't' : 'f';
             $butuh_verif = $this->get_var('butuh_verif','f');
-//            $base->db->debug = true;
+            // $base->db->debug = true;
             if ($adlid != 0)
                 $sql = "SELECT * FROM askep_data_list WHERE adlid = ".$adlid;
             else
@@ -1646,22 +1646,11 @@ WHERE
             $rs = $base->dbQuery($sql);
 
             //B: Coba save file gambar
-            /*
-            //$this->myprint_r($this->P['paraf_4']);
-            if($adlid != 0){
-            $data_adlid = $adlid;
-            }else{
-            $data_adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
-            }
             
-            $this->P['paraf_4'] = ($this->P['paraf_4'] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $this->P['paraf_4'], 'paraf4');
-            $this->P['paraf_3'] = ($this->P['paraf_3'] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $this->P['paraf_3'], 'paraf3');
-            //$this->myprint_r($this->P['paraf_4']);
-            //die("test");
-            */
             //E: Coba save file gambar
 
             $data_askep = $this->P;
+            
             $id_askep = $this->get_var('alid', '', 'int');
             $data_regpid = $this->get_var('regpid', '', 'int');
             if($id_askep == '5') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
@@ -1670,6 +1659,19 @@ WHERE
                 if($alasan_pulang == 'diet_kontrol'){
                     $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['intruksi_tindak_lanjut']}' WHERE regpid = ".$data_regpid);
                 }
+            }
+
+            if($id_askep == '628' && $final == 't') //hardcode karena id askep surat rujukan external
+            {
+                $dok_id = $data_askep['doctor_ttd'];
+                $tujuan_pelayanan = '';
+                $diag_perujuk = $data_askep['diagnosa'];
+                $alasan_perujuk = $data_askep['alasan_dirujuk1'];
+                $create_id = $this->S['userdata']->pid;
+
+                $q_i = "INSERT INTO history_re(regpid, doctor_id, tujuan_pelayanan, diag_perujuk, alasan_perujuk, create_id, create_time) 
+                                    VALUES($data_regpid, $dok_id, '$tujuan_pelayanan', '$diag_perujuk', '$alasan_perujuk', $create_id, 'NOW()')";
+                $ins_history = $base->dbQuery($q_i);
             }
 
 						// $base->db->debug = true;

@@ -1791,30 +1791,45 @@ $('#tabResume .resume-content').load(
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_ranap&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
                 } 
+
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       } else if(DEPT == 18){
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_igd&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
                 } 
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       } else {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
-                } 
+                }
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       }
@@ -1835,6 +1850,7 @@ $('#tabResume .resume-content').load(
       var tipe = $('#jenis-konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
       
 
@@ -1866,6 +1882,7 @@ $('#tabResume .resume-content').load(
         tipe_regis: tipe,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
+        diagnosa_ft: diag_ft,
         catatan: cttn,
         inp: 't'
       };
@@ -1874,6 +1891,7 @@ $('#tabResume .resume-content').load(
       var tgl  = $('#tgl_konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
       var is_rujuk = $('#tipe_konsul').is(':checked');
 
@@ -1894,6 +1912,7 @@ $('#tabResume .resume-content').load(
         tgl_konsul: tgl,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
+        diagnosa_ft: diag_ft,
         catatan: cttn,
         is_rujuk: is_rujuk
       };

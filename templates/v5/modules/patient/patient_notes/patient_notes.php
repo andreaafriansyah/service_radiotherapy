@@ -2171,6 +2171,8 @@
       $q = "SELECT * FROM temp_soap_data WHERE LOWER(tipe) = 'konsul' AND user_id = $user AND regpid = $regpid";
       $r = $base->dbQuery($q);
 
+      $is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient where regpid = $regpid");
+
       if ( $r->EOF )
         return true;
 

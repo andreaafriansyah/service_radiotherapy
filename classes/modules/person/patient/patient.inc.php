@@ -13774,7 +13774,7 @@ WHERE A.did=0";
 
     function sub_patient_inside($base)/*{{{*/
     {		
-		// $base->db->debug=true;
+		$base->db->debug=true;
 		if(($this->get_var('mod') == 'bloodbank_order') || ($this->get_var('mod') == 'hemodialisa_order')) {
 			$tpl = $base->_get_tpl('patient_list_rawat2.html');
 			$vsearch = $this->get_var('search');
@@ -13870,15 +13870,14 @@ WHERE A.did=0";
 	
 	if($vsearch == '') {
 		$sql = 'SELECT		b.doctor_id,a.pid
-							--,x.name_real AS nama_dokter
 							,a.name_real,
                             a.name_family,a.name_marga,a.pid,a.addr_str,a.addr_str1,a.sex,b.ifirm_id,
                             b.regpid,b.reg_date,b.current_dept_nr,b.is_inpatient,b.is_icu,
                             (SELECT c.name_short FROM department c WHERE c.did=b.current_dept_nr) as dept,                            
                             b.nama_bebas,b.alamat_bebas,b.sex_bebas,b.current_bed_nr,
-														b.surat_jamin_masuk
-														,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.reg_date
-														, b.firm_txt
+							b.surat_jamin_masuk
+							,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.reg_date
+							, b.firm_txt
                         FROM person a,regpatient b
                         WHERE 1=2';
 		$rs = $base->dbQuery($sql);
@@ -13893,11 +13892,13 @@ WHERE A.did=0";
 					e.name_short as dept,                            
 					b.nama_bebas,b.alamat_bebas,b.sex_bebas,b.current_bed_nr,b.is_discharged,
 					b.surat_jamin_masuk,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.no_reg as regnum 
-					, b.firm_txt, c.is_rujuk, d.name_real as nama_perujuk
+					, b.firm_txt,  (CASE WHEN b.peid IS NOT NULL THEN b.is_rujuk 
+                              WHEN b.peid is null AND b.referrer_internal_dr IS NOT NULL THEN b.is_rujuk END) as is_rujuk, 
+					d.name_real as nama_perujuk
                	FROM regpatient b
 			   	LEFT JOIN person a ON a.pid = b.pid
 			   	LEFT JOIN perjanjian_for_backup c ON c.peid = b.peid
-              	LEFT JOIN person d ON d.pid = (CASE WHEN b.peid IS NOT NULL THEN c.create_id ELSE a.create_id END)
+              	LEFT JOIN person d ON d.pid = (CASE WHEN b.peid IS NOT NULL THEN c.create_id WHEN b.peid is null AND b.referrer_internal_dr IS NOT NULL THEN b.referrer_internal_dr END)
 				LEFT JOIN department e ON e.did = b.current_dept_nr
                	WHERE  b.is_perjanjian='f' $addsql 
 		";		
@@ -41423,7 +41424,7 @@ $tpl->assign(array(
 		}
 	}/*}}}*/
 
-   function sub_his_alergi_pasien($base)
+ 	function sub_his_alergi_pasien($base)
     {
 		$tpl = $base->_get_tpl('his_alergi_pasien.html');
 
@@ -41460,6 +41461,49 @@ $tpl->assign(array(
 				'VSEV' => $dataSnomed ? $dataSnomed['severity'] : $sev,
 				'VCLINICAL' => $dataSnomed ? $dataSnomed['clinical'] : '',
 				'VSTAT' => $dataSnomed ? $dataSnomed['verif_stat'] : '',
+        	));
+      		$tpl->parseConcatDynamic('row');
+	      	$rsa->MoveNext();
+	    }
+
+    	$this->tpl = $tpl;
+    }
+
+	function sub_history_alih($base)
+    {
+		$tpl = $base->_get_tpl('riwayat_alih_rawat.html');
+
+		$tpl->defineDynamicBlock('row');
+		$pid = $this->get_var('pid');
+		$regpid = $this->get_var('regpid');
+
+		if(!$regpid){
+			die("<script languange='javascript'>alert('Harap Pilih Registrasi Terlebih Dahulu.');window.opener.location.reload();window.close();</script>");
+		}
+
+		$tpl->Assign(array('NAMA' => $base->dbGetone("SELECT name_real FROM person where pid = ".$pid)));
+
+		$rsa = $base->dbQuery("SELECT a.regpid, b.name_real as dpjp_asal,  c.name_real as dpjp_baru, 
+								a.alasan, TO_CHAR(a.create_time, 'DD Month YYYY') AS tgl_alih
+						FROM history_edit_dpjp a
+						JOIN person b ON a.dpjp_from = b.pid
+						JOIN person c ON a.dpjp_to = c.pid
+						JOIN regpatient d ON a.regpid = d.regpid
+						WHERE a.regpid = $regpid ORDER BY a.create_time DESC");
+
+		if ($rsa->EOF) {
+			$tpl->Assign(array('row' => '<tr><td colspan="2" align="center">Tidak Ada History</td></tr>'));
+		}
+
+		$no = 1;
+	    while (!$rsa->EOF)
+	    {
+	      	$tpl->assignDynamic('row',array(
+        		'VNO' => $no++,
+        		'VDPJP_FROM' => $rsa->fields['dpjp_asal'],
+        		'VDPJP_TO' => $rsa->fields['dpjp_baru'],
+        		'VALASAN' => $rsa->fields['alasan'],
+				'VTGL' => $rsa->fields['tgl_alih'],
         	));
       		$tpl->parseConcatDynamic('row');
 	      	$rsa->MoveNext();
