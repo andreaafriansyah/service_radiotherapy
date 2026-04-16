@@ -98,6 +98,8 @@ function show_tooltip(tipe)
         document.getElementById('notif').innerHTML = 'Berpengaruh kepada perhitungan nilai pajak dokter yang ada pada halaman AP Dokter Payment';
     }else if (tipe==5) {
         document.getElementById('notif').innerHTML = 'Kode tindakan secara default akan terbentuk dari kode Sub Tindakan yang dipilih.<br> Kode Tindakan dapat diisi secara manual jika tidak ingin mengikuti kode Sub Tindakannya. <br> Klik tombol Refresh Jika ingin mengenerate ulang kode tindakan.';
+    }else if (tipe==6) {
+        document.getElementById('notif').innerHTML = 'Tindakan yang dianggap tindakan radiologi, yang membutuhkan PACS dan hasilnya bisa dilihat melalui PACS.';
     }
 }
 
@@ -166,6 +168,7 @@ function show_tooltip(tipe)
                     <th align="center" >{REQDOC} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></th>
                     <th align="center" >{KONSULTASI} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></th>
                     <th align="center" >VAKSIN <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></th>
+                    <th align="center" >RADIOLOGI <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(6);"></a></th>
                     <th align="center" >{SUB_BDG}</th>
                 </tr>
             </thead>
@@ -188,6 +191,9 @@ function show_tooltip(tipe)
                 </label></td>
                 <td align="center"><label>
                 <input type="checkbox" name="is_vaksin{NO}" id="is_vaksin{NO}" value="true" />
+                </label></td>
+                <td align="center"><label>
+                <input type="checkbox" name="is_rad{NO}" id="is_rad{NO}" value="true" />
                 </label></td>
                 <td align="center">
                 <select name="sub_bdg{NO}" id="ptsid_sub" onchange="getNewCode();">

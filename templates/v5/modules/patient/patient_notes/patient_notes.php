@@ -3412,7 +3412,7 @@
     // jika ada perubahan di function ini, harus update juga di function sub_apiSaveTindakan($base)
     function _insertTindakan($base, $regpid, $ifirm_id)
     {
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       if ( !$regpid ) die('regpid kosong (tdk) ' . $regpid);
 
@@ -3483,6 +3483,7 @@
 
       $sqli = array();
 			$catper = ""; // tambah ke Catatan Perawat
+      $sqli_radiologi = array();
 
       while ( !$r->EOF )
       {
@@ -3508,6 +3509,8 @@
 
         $tdkname = $base->dbGetOne('SELECT tdkname FROM poly_tdk_list WHERE ptiid = '.$r->fields['data_id']);
  				$catper .= "- " . $tdkname . "\n"; // tambah ke Catatan Perawat
+
+        $is_rad = $base->dbGetOne('SELECT is_rad FROM poly_tdk_list WHERE ptiid = '.$r->fields['data_id']);
         
         $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,$tm);
         
@@ -3571,6 +3574,21 @@
         
         $sqli[] = $base->db->getInsertSQL($rs,$record);
 
+        if($is_rad == 't') 
+        {
+          // Simpan data radiologi untuk diproses setelah insert patient_tindakan
+          $rad_data = array(
+            'ptiid' => $r->fields['data_id'],
+            'tdkname' => $tdkname,
+            'qty' => $r->fields['qty'],
+            'ppid' => $r->fields['ppid'],
+            'doctor_id' => ($doc_id == '')? 0 : $doc_id,
+            'notes' => $r->fields['notes'],
+            'did' => $r->fields['did']
+          );
+          $sqli_radiologi[] = $rad_data;
+        }
+
         $r->moveNext();
       }
 				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
@@ -3611,10 +3629,48 @@
       # $base->db->beginTrans();
 
       $rs = TRUE;
+      $ptid_arr = array();
       foreach( $sqli as $x => $y )
       {
         $rs = $base->db->Execute($y);
+        if ( strpos(strtolower($y), 'insert into patient_tindakan') !== false && $rs )
+        {
+          $ptid = $base->dbGetOne("SELECT CURRVAL('patient_tindakan_ptid_seq') as newest_ptid");
+          if ( $ptid ) {
+            $ptid_arr[] = $ptid;  // Simpan ptid untuk referensi radiologi
+          }
+        }
+
         if( !$rs ) break;
+      }
+
+      if( $rs && !empty($sqli_radiologi) )
+      {
+        foreach($sqli_radiologi as $idx => $rad_item)
+        {
+          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+          
+          if( $ptid )
+          {
+            // Ambil data yang diperlukan untuk radiologi
+            $tgl_o = date('Y-m-d H:i:s');
+            $vrom = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+            $doc_id_rad = $rad_item['doctor_id'];
+            if($doc_id_rad == '') $doc_id_rad = 'NULL';
+            
+            // Insert ke radiologi_order_mst dengan no_photo = ptid
+            $sql_rad = "INSERT INTO radiologi_order_mst(romid, tgl_order, regpid, diag_klinik, tester_id, perujuk_id, no_photo, notes, source)
+                        VALUES ({$vrom}, '{$tgl_o}', {$regpid}, '{$rad_item['notes']}', {$doc_id_rad}, {$doc_id_rad}, {$ptid}, '{$rad_item['tdkname']}', 'tindakan')";
+            
+            $rs = $base->db->Execute($sql_rad);
+            
+            if( !$rs ) {
+              $this->errmsg = $base->getLang('Kesalahan Insert Radiologi. ' . _clearErrorMsg($base->db->errormsg()) );
+              break;
+            }
+            
+          }
+        }
       }
         
       if( $base->db->debug == true )
@@ -6544,7 +6600,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
     // jika ada perubahan di function ini, harus update juga di function _insertTindakan($base)
     function sub_apiSaveTindakan($base)
     {
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
       # validate_token();
       
       $tdkdid = $this->get_var('did');
@@ -6677,6 +6733,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       {
         $sqli = array();
         $catper = ""; // tambah ke Catatan Perawat
+        $sqli_radiologi = array(); 
+
         foreach( $ptiid as $k => $v )
         {
           $record['ptiid']  = $v;
@@ -6685,6 +6743,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $record['ppid'] = $ppid[$v];
           $tdkname = $base->dbGetOne('SELECT tdkname FROM poly_tdk_list WHERE ptiid = '.$v);
 					$catper .= "- " . $tdkname . "\n"; // tambah ke Catatan Perawat
+
+          $is_rad = $base->dbGetOne('SELECT is_rad FROM poly_tdk_list WHERE ptiid = '.$v);
           
           $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,$tm);
           
@@ -6753,6 +6813,19 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           }
           
           $sqli[] = $base->db->getInsertSQL($rs,$record);
+
+          if($is_rad == 't') 
+          {
+            $rad_data = array(
+              'ptiid' => $v,
+              'tdkname' => $tdkname,
+              'qty' => $qtys[$v],
+              'ppid' => $ppid[$v],
+              'doctor_id' => ($doc_id == '')? 0 : $doc_id,
+              'notes' => $this->get_var('notes', '')
+            );
+            $sqli_radiologi[] = $rad_data;
+          }
 
           // s: khusus untuk penunjang medis, jika memerlukan dr anastesi
           if($dr_anastesi[$v] != '' && $dr_anastesi[$v] < 0) {
@@ -6829,15 +6902,18 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $base->db->beginTrans();
 
       $rs = TRUE;
+      $ptid_arr = array();
+
       foreach( $sqli as $x => $y )
       {
         $rs = $base->db->Execute($y);
 
-        if ( strpos(strtolower($y), 'insert into patient_tindakan') )
+        if ( strpos(strtolower($y), 'insert into patient_tindakan') !== false && $rs )
         {
           $ptid = $base->dbGetOne("SELECT CURRVAL('patient_tindakan_ptid_seq') as newest_ptid");
           if ( $ptid )
           {
+            $ptid_arr[] = $ptid;
             if ( isset($_SESSION['SOAP'][$regpid][$user]['planning']['PTIDS']) )
               $_SESSION['SOAP'][$regpid][$user]['planning']['PTIDS'] .= ', ' . $ptid;
             else
@@ -6846,6 +6922,32 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         }
 
         if( !$rs ) break;
+      }
+
+      if( $rs && !empty($sqli_radiologi) )
+      {
+        foreach($sqli_radiologi as $idx => $rad_item)
+        {
+          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+          
+          if( $ptid )
+          {
+            $tgl_o = date('Y-m-d H:i:s');
+            $vrom = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+            $doc_id_rad = $rad_item['doctor_id'];
+            if($doc_id_rad == '') $doc_id_rad = 'NULL';
+            
+            $sql_rad = "INSERT INTO radiologi_order_mst(romid, tgl_order, regpid, diag_klinik, tester_id, perujuk_id, no_photo, notes, source)
+                        VALUES ({$vrom}, '{$tgl_o}', {$regpid}, '{$rad_item['notes']}', {$doc_id_rad}, {$doc_id_rad}, {$ptid}, '{$rad_item['tdkname']}', 'tindakan')";
+            
+            $rs = $base->db->Execute($sql_rad);
+            
+            if( !$rs ) {
+              $this->errmsg = $base->getLang('Kesalahan Insert Radiologi. ' . $base->db->errormsg());
+              break;
+            }
+          }
+        }
       }
         
       if( $base->db->debug == true )
