@@ -697,22 +697,6 @@ class SatuSehat extends Modules
     // simpan static kode kfa-poa, nama barang, & exp-date langsung
     // dari sisi satusehat console tinggal mapping ulang
     $kode_vaksin = $base->dbQuery("
-        SELECT DISTINCT ON (gt.kode_brg)
-           	mb.kfa_poa      AS value,
-           	mb.nama_brg     AS label,
-            gt.reff_date    AS expire
-        FROM gl_transdetail gt
-           	LEFT JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg
-           	INNER JOIN mst_barang mb ON mb.kode_brg = gt.kode_brg
-        	AND mb.kode_benbrg = 'M017' 
-		AND NULLIF(mb.kfa_poa, '') IS NOT NULL
-	WHERE gt.reff_date >= (now() + '1 day'::interval)
-        GROUP BY mb.kfa_poa, mb.nama_brg, gt.reff_date, gt.kode_brg
-        --HAVING round(sum(gt.vol * bs.isikecil)::numeric, 4) > 0
-        ORDER BY gt.kode_brg, gt.reff_date asc
-	");
-
-    $kode_vaksin = $base->dbQuery("
 			SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
                 		cc.nama_brg     AS label,
  		           	aa.reff_date    AS expire
@@ -726,7 +710,7 @@ class SatuSehat extends Modules
                     		AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                     		AND aa.gttid IS NOT NULL
                 	GROUP BY aa.kode_brg, cc.kfa_poa, cc.nama_brg, aa.reff_date  
-                	HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
+                	--HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
 			ORDER BY aa.kode_brg, aa.reff_date asc");
 
     $kode_dosis = $base->dbQuery("SELECT
