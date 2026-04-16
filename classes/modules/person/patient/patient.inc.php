@@ -44073,54 +44073,58 @@ error_reporting(E_ALL & ~E_NOTICE);
 			die("<script>window.location.replace('?mod=patient_noheader&cmd=general_consent&regpid=$regpid&pid=$pid&from=$from&page=$page&".MYSID."');</script>");
 		} /*}}}*/
 
-		function sub_kyc_satusehat($base)
-	{
+    	function sub_kyc_satusehat($base)
+    	{
 		$tpl = $base->_get_tpl('kyc_satusehat.html');
-		$token = $this->generateSatusehatServiceToken($base);	
-		$satusehatServiceUrl = $base->dbGetOne("SELECT data from configs_rs where confname = 'satusehat_service_url'");
-		$agent = $base->dbQuery("SELECT name_real, nat_id_nr FROM person WHERE pid = {$this->S['userdata']->pid}");
 
-	
-		$url = '';
-		$MYSID = MYSID;
-		
-		$main = "<script>window.location.href = '?mod=patient&{$MYSID}' </script>" ;
-		
-		$client = curl_init();
-		curl_setopt_array($client, array(
-			CURLOPT_URL => $satusehatServiceUrl . '/api/kyc/generate-url',
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_HTTPHEADER => array(
-				"Accept: application/json",
-				"Content-Type: application/json",
-				"Authorization: Bearer {$token}",
-			),
-			CURLOPT_POST => false,
-			CURLOPT_CUSTOMREQUEST => 'GET',
-			CURLOPT_POSTFIELDS => json_encode(array(
-				'agent_name' => $agent->fields['name_real'],
-				'agent_nik' => $agent->fields['nat_id_nr'],
-			)),
-		));
-		
-		$response = curl_exec($client);
-		if (curl_errno($client)) {
-			$error = '<script>alert("Gagal terhubung dengan satusehat")</script>';
-		}
-		curl_close($client);
-		$decodedResponse = json_decode($response);
-		
-		if (!$decodedResponse || !$decodedResponse->success) {
-			$error = '<script>alert("Terjadi kesalahan sistem")</script>';
-		}
-		if ($decodedResponse->success) {
-			$url = "<script>NewWindow('{$decodedResponse->data->url}', 'detailStatusIntegrasi', 1200, 800, 'no');</script>";
-		}
+                $token = $this->generateSatusehatServiceToken($base);
+                $satusehatServiceUrl = 'http://localhost:27711'; //$base->dbGetOne("SELECT data from configs_rs where confname = 'satusehat_service_url'");
+                $agent = $base->dbQuery("SELECT name_real, nat_id_nr FROM person WHERE pid = {$this->S['userdata']->pid}");
+
+                $url = '';
+                $MYSID = MYSID;
+                $main = "<script>window.location.href = '?mod=patient&{$MYSID}' </script>" ;
+
+
+                $client = curl_init();
+                curl_setopt_array($client, array(
+                        CURLOPT_URL => $satusehatServiceUrl . '/api/kyc/generate-url',
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_HTTPHEADER => array(
+                                "Accept: application/json",
+                                "Content-Type: application/json",
+                                "Authorization: Bearer {$token}",
+                        ),
+                        CURLOPT_POST => false,
+                        CURLOPT_CUSTOMREQUEST => 'GET',
+                        CURLOPT_POSTFIELDS => json_encode(array(
+                                'agent_name' => $agent->fields['name_real'],
+                                'agent_nik' => $agent->fields['nat_id_nr'],
+                        )),
+                ));
+
+                $response = curl_exec($client);
+                if (curl_errno($client)) {
+                        $error = '<script>alert("Gagal terhubung dengan satusehat")</script>';
+                }
+
+                curl_close($client);
+
+                $decodedResponse = json_decode($response);
+                if (!$decodedResponse || !$decodedResponse->success) {
+                        $error = '<script>alert("Terjadi kesalahan sistem")</script>';
+                }
+
+                if ($decodedResponse->success) {
+                        $url = "<script>NewWindow('{$decodedResponse->data->url}', 'detailStatusIntegrasi', 1200, 800, 'no');</script>";
+                }
+
 		$tpl->assign(array(
-			'url' => $url . $error . $main,
-		));
-		$this->tpl = $tpl;
-	}
+                        'url' => $url . $error . $main,
+                ));
+
+                $this->tpl = $tpl;
+	    }	
 
 		function generateSatusehatServiceToken($base)
 		{
