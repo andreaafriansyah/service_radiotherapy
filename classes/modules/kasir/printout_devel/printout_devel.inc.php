@@ -3580,7 +3580,9 @@ echo '</pre>';
         $pid            = $this->get_var('pid',0);
 		$ok 			= $this->get_var('ok');
 		$is_rekap 		= $this->get_var('is_rekap');
-		$is_inpatient 	= $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid=".$regpid);
+		$data_px 	= $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid=".$regpid);
+		$is_inpatient 	= $data_px->fields['is_inpatient'];
+		$current_did    = $data_px->fields['current_dept_nr'];	
 		$vg_tipe 		= $this->get_var('tipe', 'a');
 		//$vins_pay_type	= $this->get_var('ins_pay_type');
 		$vins_pay_type	= $this->get_ins_pay_type($base, $regpid);
@@ -4210,6 +4212,7 @@ echo '</pre>';
       		}	
 
 		$dpp_obat = 0;
+		$total_obat = 0;
 
 		$sql = "{$sql1}
 				SELECT a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid,
@@ -4571,14 +4574,14 @@ echo '</pre>';
 				}
 
 				
-
 				$isBphidValid = in_array($rs->fields['bphid'], [16, 29, 30, 40]);
 
-				$isValidInpatient = ($is_inpatient == 't' && !empty($merge_did) && $merge_did != 18) || ($is_inpatient != 't');
+				$isValidInpatient = ($is_inpatient == 't' && !empty($merge_did) && $merge_did->fields['current_dept_nr'] != 18) || ($is_inpatient != 't' && $current_did != 18);
 
 				if ($isBphidValid && $isValidInpatient) {
-					$dpp_obat += $rs->fields['amount'] + $rs->fields['potongan'] * 1.11;
-				}
+					$dpp_obat += ($rs->fields['amount'] + $rs->fields['potongan']) / 1.11;
+					$total_obat += ($rs->fields['amount'] + $rs->fields['potongan']);
+				}	
 
 				if ($rs->fields['discount'] > 0)
 				{
@@ -5075,15 +5078,14 @@ echo '</pre>';
 			$tpl->assign('R_DISP2NEW', '');
 		}
 
-		$ppn_obat = $dpp_obat * (12 / 100);
-
-		$dpp_nilai = $dpp_obat * (11 / 12);
+		$ppn_obat = $total_obat - $dpp_obat;	
+		$dpp_nilai = $dpp_obat * (11 / 12);	
 
 		$tpl->assign(array(
-			'VDPP_OBAT'		=> $this->_get_format_money_new($dpp_obat),
-			'VPPN_OBAT'		=> $this->_get_format_money_new($ppn_obat),
-			'VDPP_LAIN'		=> $this->_get_format_money_new($dpp_nilai),
-			'VDISP_DPP'		=> ($dpp > 0) ? '' : 'display: none;',
+			'VDPP_OBAT'		=> $this->_get_format_money_new(round($dpp_obat)),
+			'VPPN_OBAT'		=> $this->_get_format_money_new(round($ppn_obat)),
+			'VDPP_LAIN'		=> $this->_get_format_money_new(round($dpp_nilai)),
+			'VDISP_DPP'		=> ($dpp_obat > 0) ? '' : 'display: none;',	
       'DISP_RANAP' => $in_patient == 't' ? '' : 'none',
       'DISP_RJL_GRT' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : '',
       'DISP2NEW' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : 'none',
