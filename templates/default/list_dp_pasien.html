@@ -22,16 +22,40 @@
             // body...
     }
 
-    function hapusDP (bpdid)
-    {
-        if (confirm('Hapus Uang Muka Pasien ? '))
-        {
-            NewWindow('?mod=kasir_down_payment_nh&cmd=delete_down_payment&pid={PID}&regpid={REGPID}&bpdid=' + bpdid + '&{SID}', 'hapus_dp', 600, 400, 'yes');
-            return true;
-        }
+    function hapusDP (bpdid,is_otorisasi='f')
+  {
+                if(is_otorisasi == 'f'){
+                if (confirm('Hapus Uang Muka Pasien ? '))
+                {
+                  otorisasi(bpdid);
+                  return false;
+                }else{
+                        return false;
+                }
+        }else{
+                NewWindow('?mod=kasir_down_payment_nh&cmd=delete_down_payment&pid={PID}&regpid={REGPID}&bpdid=' + bpdid + '&{SID}', 'hapus_dp', 600, 400, 'yes');
 
-        return false;
+                return false;
+        }
+                /*
+    if (confirm('Hapus Uang Muka Pasien ? '))
+    {
+      NewWindow('?mod=kasir_down_payment_nh&cmd=delete_down_payment&pid={PID}&regpid={REGPID}&bpdid=' + bpdid + '&{SID}', 'hapus_dp', 600, 400, 'yes');
+      return true;
     }
+
+    return false;
+                */
+  }
+
+        function set_val(id){
+          hapusDP(id,'t')
+  }
+
+        function otorisasi(id){
+        NewWindow("?mod=authentifikasi&mode=admin&autgid=91&id="+id+"&description=cancelDeposit_bpdid="+id+"&{sid}", "ganti_status", 600, 500, "no");
+        return false;
+        }
 </script>
 
 <div class="general-container">
