@@ -8,6 +8,15 @@
     if (optionToHide) optionToHide.hidden = true;
   };
 
+function disabledDependOnItems(){
+	const listBarangBody = $('#list_barang tbody').children();
+	if(listBarangBody.length > 0){
+		// kalo udah ada item yang dipilih
+	} else {
+		// kalo belum ada item yang dipilih
+	}
+}
+
 function setKategori(radio) {
     const select = document.getElementById('kode_gk_tujuan');
     const optionToHide = select.querySelector('option[value="2"]');
@@ -140,6 +149,7 @@ function addItem(kode_brg,nama_brg,kode_satuan,jumlah,status_item,ket_pr)
     newCell.align='center';
 	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" /></a>";
 
+	disabledDependOnItems();
 }
 
 function updateIndex() {
@@ -158,6 +168,7 @@ function removeRow(id) {
     
     tblBody.deleteRow(id);
     updateIndex();  
+    disabledDependOnItems();
 }
 
 function blockedPesan(msg) {

@@ -329,12 +329,11 @@ function addItem(kode_po_d, kode_brg, nama_brg, kode_satuan, harga, status_item,
     var newCell = row.insertCell(19);
     newCell.align ="center";
 	newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeItem(" + lastRow + ");\" border=\"0\" title=\"Remove item\" {HIDE2} /></a>";
-		console.log(more_data[lastRow].apidd_app_type, !more_data[lastRow].is_stop);
-		if (more_data[lastRow].apidd_app_type == '-1a' && !more_data[lastRow].is_stop) newCell.innerHTML += "<a href=\"#bottom\"><img src=\"images/icons/functions/data-delete.png\" onclick=\"stopItem(" + lastRow + ");\" border=\"0\" title=\"Stop item\" /></a>";
+		if (more_data[lastRow] && more_data[lastRow].apidd_app_type == '-1a' && !more_data[lastRow].is_stop) newCell.innerHTML += "<a href=\"#bottom\"><img src=\"images/icons/functions/data-delete.png\" onclick=\"stopItem(" + lastRow + ");\" border=\"0\" title=\"Stop item\" /></a>";
 
     }
 
-    if (more_data[lastRow].is_stop) $(row).css('background-color', '#ffb1b1');
+    if (more_data[lastRow] && more_data[lastRow].is_stop) $(row).css('background-color', '#ffb1b1');
     $(`#prefix_item_${lastRow}`).val(prefix_kode_brg); // is_bayangan
 		
 }
