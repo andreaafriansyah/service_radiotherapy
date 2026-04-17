@@ -120,7 +120,7 @@ class downpayment extends kasir
 	  /** list down payment */
   function sub_down_payment($base)/*{{{*/
   {
-    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $d = new dateparse;
     $tpl = $base->_get_tpl('bill_dp_pasien.html');
     $tpl->defineDynamicBlock('row');
