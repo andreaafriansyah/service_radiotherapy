@@ -1069,8 +1069,6 @@
 
 	    $login_pid = $this->S['userdata']->pid;
 
-	    $dpjp = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
-
             $has_rm_access = $base->dbGetOne("
                 SELECT 1
                 FROM doctor_dept b
@@ -1205,8 +1203,8 @@ $rsp = $base->dbquery($sqlp);
                 WHERE r.regpid = $regpid";
             $drDPJP = $base->dbQuery($sql_drDPJP); 
 
-	    $rsi = $base->dbQuery("SELECT b.reg_date,a.name_real,b.reg_date,a.date_birth,a.ethnic_orig,a.religion,a.last_education,a.title,
-		    			    b.no_reg,
+	        $rsi = $base->dbQuery("SELECT b.reg_date,a.name_real,b.reg_date,a.date_birth,a.ethnic_orig,a.religion,a.last_education,a.title,
+		    			                    b.no_reg, b.is_inpatient,
                                             a.mobile_nr1,a.kecamatan,a.kelurahan,a.kabupaten,a.job,a.addr_str1,a.kerja_ayah, a.nat_id_nr, 
                                             a.birth_place, a.addr_province, a.citizenship 
                                     FROM person a JOIN regpatient b ON a.pid = b.pid WHERE b.regpid = '".$regpid."'");
@@ -1300,12 +1298,126 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 $rs_tipean->MoveNext();
             }
 
+            $doc_dpjp = $drDPJP->fields['pid_dpjp'];
+            if($rsi->fields['is_inpatient'] == 't'){
+                $sql_soap = "SELECT * FROM kunjungan_dokter WHERE regpid = $regpid AND pid = $doc_dpjp ORDER BY tgl_kunjungan DESC LIMIT 1";
+                $rs_soap = $base->dbQuery($sql_soap);
+            } else {
+                $sql_soap = "SELECT * FROM ops_diagnosa WHERE regpid = $regpid ORDER BY diag_date DESC LIMIT 1";
+                $rs_soap = $base->dbQuery($sql_soap);
+            }
 
+            while(!$rs_soap->EOF){
+                $subjective = $rs_soap->fields['subjective'];
+
+                $s_cchpi = $this->getContents($subjective,'[CCHPI]','[/CCHPI]');
+                $keluhan_utamanya = isset($s_cchpi[0]) ? $s_cchpi[0] : "";
+
+                $s_pmh= $this->getContents($rs_soap->fields['subjective'],'[PMH]','[/PMH]');
+                if ( isset($s_pmh[0]) )
+                {
+                    $penyakit_dahulunya = $s_pmh[0];
+                }
+
+                $p_terapi= $this->getContents($rs_soap->fields['planning'],'[ADVICE]','[/ADVICE]');
+                if ( isset($p_terapi[0]) )
+                {
+                    $terapinya = $p_terapi[0];
+                }
+
+                $s_pmh = $this->getContents($subjective,'[PMH]','[/PMH]');
+                $riwayat_penyakit_dahulu = isset($s_pmh[0]) ? $s_pmh[0] : "";
+
+                $s_psh = $this->getContents($subjective,'[PSH]','[/PSH]');
+                $riwayat_operasi_sebelumnya = isset($s_psh[0]) ? $s_psh[0] : "";
+
+                $s_alergi = $this->getContents($subjective,'[ALERGI]','[/ALERGI]');
+                $riwayat_alergi = isset($s_alergi[0]) ? $s_alergi[0] : "";
+
+                $s_other = $this->getContents($subjective,'[OTHER]','[/OTHER]');
+                $lainnya = isset($s_other[0]) ? $s_other[0] : "";
+
+                $summary_subjective  = "Keluhan Utama : $keluhan_utamanya\n";
+                $summary_subjective .= "Riwayat Penyakit Dahulu : $riwayat_penyakit_dahulu\n";
+                $summary_subjective .= "Riwayat Operasi Sebelumnya : $riwayat_operasi_sebelumnya\n";
+                $summary_subjective .= "Riwayat Alergi : $riwayat_alergi\n";
+                $summary_subjective .= "Lainnya : $lainnya\n";
+
+                $objective = $rs_soap->fields['objective'];
+
+                $s_vital = $this->getContents($objective,'[VITAL]','[/VITAL]');
+                $tanda_vital = isset($s_vital[0]) ? $s_vital[0] : "";
+
+                $s_pexam = $this->getContents($objective,'[PEXAM]','[/PEXAM]');
+                $keadaan_umum = isset($s_pexam[0]) ? $s_pexam[0] : "";
+
+                $s_sexam = $this->getContents($objective,'[SEXAM]','[/SEXAM]');
+                $kesadaran = isset($s_sexam[0]) ? $s_sexam[0] : "";
+
+                $s_obser = $this->getContents($objective,'[OBSER]','[/OBSER]');
+                $status_generalis = isset($s_obser[0]) ? $s_obser[0] : "";
+
+                $s_other_o = $this->getContents($objective,'[OTHER]','[/OTHER]');
+                $status_lokalis = isset($s_other_o[0]) ? $s_other_o[0] : "";
+
+                $s_lainnya_o = $this->getContents($objective,'[O_LAINNYA]','[/O_LAINNYA]');
+                $lainnya_o = isset($s_lainnya_o[0]) ? $s_lainnya_o[0] : "";
+                $summary_objective  = "Tanda Vital : $tanda_vital\n";
+            
+                $assesment = $rs_soap->fields['assesment'];
+
+                $s_diag_ft = $this->getContents($assesment,'[DIAGNOSIS_FREETEXT]','[/DIAGNOSIS_FREETEXT]');
+                $diagnosis_freetext = isset($s_diag_ft[0]) ? $s_diag_ft[0] : "";
+
+                $s_diag_icd = $this->getContents($assesment,'[DIAGNOSIS]','[/DIAGNOSIS]');
+                $diagnosis_icd10 = isset($s_diag_icd[0]) ? $s_diag_icd[0] : "";
+
+                $s_db = $this->getContents($assesment,'[OTHER]','[/OTHER]');
+                $diagnosis_banding = isset($s_db[0]) ? $s_db[0] : "";
+
+                $s_lainnya = $this->getContents($assesment,'[A_LAINNYA]','[/A_LAINNYA]');
+                $lainnya_ass = isset($s_lainnya[0]) ? $s_lainnya[0] : "";
+
+                $summary_assesment  = "DIAGNOSIS (FREE TEXT) : $diagnosis_freetext\n";
+                $summary_assesment .= "DIAGNOSIS (ICD 10) : $diagnosis_icd10\n";
+                $summary_assesment .= "Diagnosis Banding : $diagnosis_banding\n";
+                $summary_assesment .= "Lainnya : $lainnya_ass\n";
+
+                $planning = $rs_soap->fields['planning'];
+
+                $s_advice = $this->getContents($planning, '[ADVICE]', '[/ADVICE]');
+                $rencana_terapi = isset($s_advice[0]) ? trim($s_advice[0]) : "";
+
+                $s_konsul = $this->getContents($planning, '[KONSUL]', '[/KONSUL]');
+                $konsul_internal = isset($s_konsul[0]) ? trim($s_konsul[0]) : "";
+
+                $s_okvk = $this->getContents($planning, '[ORDEROKVK]', '[/ORDEROKVK]');
+                $order_okvk = isset($s_okvk[0]) ? trim($s_okvk[0]) : "";
+
+                $s_prescrip = $this->getContents($planning, '[PRESCRIP]', '[/PRESCRIP]');
+                $peresepan = isset($s_prescrip[0]) ? trim($s_prescrip[0]) : "";
+
+                $s_tgl = $this->getContents($planning, '[TGL_KONTROL]', '[/TGL_KONTROL]');
+                $tanggal_kontrol = isset($s_tgl[0]) ? trim($s_tgl[0]) : "";
+
+                $s_other = $this->getContents($planning, '[OTHER]', '[/OTHER]');
+                $lainnya_plan = isset($s_other[0]) ? trim($s_other[0]) : "";
+
+                $summary_planning  = "Rencana Terapi :  $rencana_terapi\n";
+                $summary_planning .= "Peresepan Obat :  $peresepan\n";
+                $summary_planning .= "KONSUL INTERNAL :  $konsul_internal\n";
+                $summary_planning .= "ORDER OK, VK, Penunjang :  $order_okvk\n";
+                $summary_planning .= "Tanggal Kontrol :  $tanggal_kontrol\n";
+                $summary_planning .= "Lainnya :  $lainnya_plan\n";
+
+                $rs_soap->moveNext();
+            }
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
+
 		'REGNUM'	    => $rs_header->fields['no_reg'],						
                 'DATA'              => $rs->fields['form_data'],
                 'RESULTS'           => $results,
@@ -1424,7 +1536,15 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 #checkbox
 
                 'KONS_HASIL_LAIN'   => ($dk_hasil_lain !='')? $dk_hasil_lain : '-',
-
+		'KELUHAN_UTAMA' => $keluhan_utamanya != '' ? $keluhan_utamanya : '',
+                'PENYAKIT_DAHULU' => $penyakit_dahulunya != '' ? $penyakit_dahulunya : '',
+                'DIAG_TEXT'              => $diagnosis_freetext,
+                'STATUS_GENERALIS'      => $status_generalis,
+                'SUBJECTIVE_DOKTER' => $summary_subjective,
+                'OBJECTIVE_DOKTER' => $summary_objective,
+                'ASSESMENT_DOKTER' => $summary_assesment,
+                'PLANNING_DOKTER' => $summary_planning,
+                'TERAPI_TXT'            => $rencana_terapi,
                 #checkbox
                 'KONS_KONS1'        => ($dk_kons1 !='')? $dk_kons1 : '',
                 'KONS_KONS2'        => ($dk_kons2 !='')? $dk_kons2 : '',
