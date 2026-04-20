@@ -109,9 +109,53 @@
 </table>
         <footer>
             <div class="left">{PAYUM}</div>
-            <input class="btn btn-default" name="button" type="button"  onclick="window.location.replace('?mod=bill_add_dpayment&pid={PID}&regpid={REGPID}&{SID}');" value="{Tambah}"/> 
-            <input class="btn btn-primary" name="button" type="button"  onclick="window.history.back(1);" value="{Kembali}"/>  
         </footer>  
+    </form>
+
+    <form action="" method="POST" name="bill" class="forms">
+    <header>
+        <div class="search-toggle">Total {Uang Muka Tersisa}: <span class="text-danger">Rp. {TOTUM_PAKET}</span></div>
+        Informasi Uang Muka Paket : <strong>{VNAMA}</strong> ( {VNORM} )
+    </header>
+<table width="100%" class="typ1 strp noborder">
+    <thead>
+  <tr align="center">
+    <th width="5%"  align="center" >&nbsp;</th>
+    <th width="12%"  align="left" >{No Kwitansi}</th>
+    <th width="13%" align="center" >{Tgl Pembayaran}</th>
+    <th width="15%" align="center" >{Jml Uang}</th>
+    <th align="center" >{Tipe}</th>
+    <th width="20%" align="center" >&nbsp;</th>
+  </tr>
+  </thead>
+      <tbody>
+
+<!-- BEGIN DYNAMIC BLOCK: row_paket -->
+    <tr align="center">
+      <td align="right">{VNO}.</td>
+      <td align="left">{VNKWI}</td>
+      <td align="right">{VTGLK} </td>
+      <td align="right">{VJUMLAH}</td>
+      <td align="left">{VTIPE}</td>
+      <td valign="middle">
+      {PAYSTATUS}
+        <input class="btn btn-small btn-default" onClick="popFullScreen('cetak.php?mod=kasir_preview_kwitansi_dp&tipe={TIPE}&regpid={REGPID}&pid={PID}&bpdid={BPDID}&bppid={BPPID}&{SID}');return false;" name="submit2" type="button" value="Cetak" />
+        <div style="display: {SHOW}; float: left;">
+            <input onclick="NewWindow('?mod=kasir_dp_info_cc&cmd=info_cc_edit&tipe={TIPE}&regpid={REGPID}&pid={PID}&bpdid={BPDID}&{SID}','popCC',450,235,'yes');return false;" name="bEditCC" type="button" class="btn btn-small btn-default"  value="Edit Info CC" style="display:{nonecc};" />
+        </div>
+        {BTN_EDIT}
+        {BTN_HAPUS}
+      </td>
+    </tr>
+<!-- END DYNAMIC BLOCK: row_paket -->
+      </tbody>
+
+</table>
+        <footer>
+		<div class="left">{PAYUM_PAKET}</div>
+            <input class="btn btn-default" name="button" type="button"  onclick="window.location.replace('?mod=bill_add_dpayment&pid={PID}&regpid={REGPID}&{SID}');" value="{Tambah}"/>
+            <input class="btn btn-primary" name="button" type="button"  onclick="window.history.back(1);" value="{Kembali}"/>
+        </footer>
     </form>
 
 </div>

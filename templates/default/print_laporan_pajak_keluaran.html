@@ -5,6 +5,7 @@
      function to_excel() {
           link = '&startdate=' + $("#startdate").val() + '&enddate=' + $("#enddate").val();
           link += '&noreg=' + $("#noreg").val();
+	  link += '&detail_rekap=' + $("#detail_rekap").val();
 
           window.location.replace('?mod=accounting_noheader&cmd=popup_laporan_pajak&account=MY_PPN_KELUAR&is_excel=t' + link);
 
@@ -39,6 +40,7 @@
           <input type="hidden" name="startdate" id="startdate" value="{STARTDATE}" />
           <input type="hidden" name="enddate" id="enddate" value="{ENDDATE}" />
           <input type="hidden" name="noreg" id="noreg" value="{VNOREG}" />
+	  <input type="hidden" name="detail_rekap" id="detail_rekap" value="{DETAIL_REKAP}" />
      </div>
      <div class="print">
           {header_print}

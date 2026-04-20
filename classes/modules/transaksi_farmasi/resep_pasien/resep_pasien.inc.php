@@ -9690,7 +9690,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseDailyDose($base)
   {
-   //  	  if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+  //   	  if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
   $tpl = $base->_get_tpl('transaksi_farmasi_daily_dose_list.html');
   $tpl->defineDynamicBlock('row');
   //$no_reg = $this->get_var('no_reg');
@@ -9799,6 +9799,7 @@ class resep_pasien extends transaksi_farmasi
 									FROM regpatient_insurance x, insurance_firm y
 									WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
 									,p.vip_position,c.no_sep
+								,tgk.kode_trans_farmasi
         FROM transaksi_daily a
             LEFT JOIN note_patient x ON a.kode_trans = x.kode_trans AND a.noreg = x.regpid
               JOIN regpatient c ON (a.noreg_new=c.no_reg)
@@ -9912,18 +9913,18 @@ class resep_pasien extends transaksi_farmasi
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['noreg']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
-        $db_kuisioner = "SELECT b.kode_trans_farmasi, d.did, c.regpid
+      /*  $db_kuisioner = "SELECT b.kode_trans_farmasi, d.did, c.regpid
                             FROM transaksi_daily a
                             LEFT JOIN transaksi_tanggapan_kuisioner b ON b.kode_trans_farmasi = a.kode_trans
                             LEFT JOIN regpatient c ON c.regpid = a.noreg
                             LEFT JOIN department d ON d.did = c.current_dept_nr
                             WHERE a.kode_trans=".$rs->fields['kode_trans'];
-        $rs_kuisioner = $base->dbquery($db_kuisioner);
+	$rs_kuisioner = $base->dbquery($db_kuisioner);*/
 
         $kuisioner_color = "";
         $kuisioner_hidden = "";
 
-        if($rs->fields['kode_trans'] != $rs_kuisioner->fields['kode_trans_farmasi']){
+        if($rs->fields['kode_trans'] != $rs->fields['kode_trans_farmasi']){
           $kuisioner_color .= "color:red;";
           if($rs->fields['pid'] == 0){
             $kuisioner_hidden .= "display:none;";
@@ -15096,7 +15097,7 @@ class resep_pasien extends transaksi_farmasi
     
     function sub_chooseDailyDose_ri($base)
   {
-    if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+//    if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
   $tpl = $base->_get_tpl('transaksi_farmasi_daily_dose_list_ri.html');
   $tpl->defineDynamicBlock('row');
   //$no_reg = $this->get_var('no_reg');
@@ -15247,11 +15248,13 @@ class resep_pasien extends transaksi_farmasi
 						FROM regpatient_insurance x, insurance_firm y
 						WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
 						,p.vip_position,c.no_sep
+						,tgk.kode_trans_farmasi
         FROM transaksi_daily a
         JOIN regpatient c ON (a.noreg_new=c.no_reg)
         JOIN person e ON (a.kode_dr=e.pid AND is_doctor='t')
         LEFT JOIN vhotel_allbed f ON (c.current_bed_nr = f.hbid)
         LEFT JOIN department g ON (g.did=c.current_bed_nr)
+	 LEFT JOIN transaksi_tanggapan_kuisioner tgk ON tgk.kode_trans_farmasi = a.kode_trans
                 LEFT JOIN (SELECT kode_trans_daily FROM transaksi 
                   WHERE kode_trans_daily>0 AND date(tanggal)=date(NOW()) GROUP BY kode_trans_daily) d ON(a.kode_trans=d.kode_trans_daily)
 				LEFT JOIN(
@@ -15342,18 +15345,18 @@ class resep_pasien extends transaksi_farmasi
         if($rs->fields['jk']=='m') $jk = $base->getLang('Laki-laki');
         else $jk = $base->getLang('Perempuan');
 
-        $db_kuisioner = "SELECT b.kode_trans_farmasi, d.did, c.regpid
+       /* $db_kuisioner = "SELECT b.kode_trans_farmasi, d.did, c.regpid
                             FROM transaksi_daily a
                             LEFT JOIN transaksi_tanggapan_kuisioner b ON b.kode_trans_farmasi = a.kode_trans
                             LEFT JOIN regpatient c ON c.regpid = a.noreg
                             LEFT JOIN department d ON d.did = c.current_dept_nr
                             WHERE a.kode_trans=".$rs->fields['kode_trans'];
-        $rs_kuisioner = $base->dbquery($db_kuisioner);
+	$rs_kuisioner = $base->dbquery($db_kuisioner);*/
 
         $kuisioner_color = "";
         $kuisioner_hidden = "";
 
-        if($rs->fields['kode_trans'] != $rs_kuisioner->fields['kode_trans_farmasi']){
+        if($rs->fields['kode_trans'] != $rs->fields['kode_trans_farmasi']){
           $kuisioner_color .= "color:red;";
           if($rs->fields['pid'] == 0){
             $kuisioner_hidden .= "display:none;";

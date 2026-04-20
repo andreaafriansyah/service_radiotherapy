@@ -1300,7 +1300,21 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 $rs_tipean->MoveNext();
             }
 
+            $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
 
+            $opt_antibiotik = '';
+            while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+            }
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
@@ -1494,7 +1508,11 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                                                         LEFT JOIN regpatient b ON a.referral_registration = b.regpid
 							WHERE a.regpid = ".$regpid) : '';
 
-		$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
+		if (in_array($alid, array(880, 883, 903, 904)) && $rs_header->fields['ifirm_id'] == 1000) {
+			$reg_date_new = $base->dbGetOne("SELECT TO_CHAR(tgl_sep, 'DD-MM-YYYY') FROM regpatient WHERE regpid = " . $regpid);
+		} else {
+			$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
+		}
 		
 		$discharge_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(discharge_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
 
@@ -1661,6 +1679,10 @@ WHERE
 		
 		}*/
 
+		if (in_array($alid, array(880, 883, 903, 904))) {
+                  $tgl_plng = $regpid ? $base->dbGetOne("SELECT TO_CHAR(validator_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
+                } else {
+
 		$tgl_plng = $base->dbGetOne("
    			 SELECT
        	 			TO_CHAR(
@@ -1669,7 +1691,8 @@ WHERE
         		) AS tgl_plng
     			FROM regpatient r
     			WHERE r.regpid = $regpid
-		");
+			");
+		}
 				
                 $tpl->Assign(array(
                     'VTGL_MASUK'    => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
@@ -1724,12 +1747,14 @@ WHERE
 
             $data_askep = $this->P;
             $id_askep = $this->get_var('alid', '', 'int');
-            $data_regpid = $this->get_var('regpid', '', 'int');
-            if($id_askep == '5') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
-            {
-                $alasan_pulang = $data_askep['alasan_pulang'];
-                if($alasan_pulang == 'diet_kontrol'){
-                    $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['intruksi_tindak_lanjut']}' WHERE regpid = ".$data_regpid);
+	    $data_regpid = $this->get_var('regpid', '', 'int');
+
+	   $kode_askep_satusehat = $base->dbGetOne("SELECT kode_askep_satusehat FROM askep_list where alid = $id_askep");
+
+            if($kode_askep_satusehat == 'FSMIX00028') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
+            { 
+                if($data_askep['diet_compo'] != ''){
+                    $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['diet_compo']}' WHERE regpid = ".$data_regpid);
                 }
             }
 
@@ -2168,6 +2193,22 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rs_emp->MoveNext();
         }
 
+          $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
+
+          $opt_antibiotik = '';
+          while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+            }
+
         $tpl->assign(array(
                 'PRINT'             => 't',
                 'opt_doctor'               => $opt_doctor,
@@ -2219,6 +2260,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 								'VPEMFISIK'			=> '&nbsp;',
 								'VDIAG_AWAL'		=> '&nbsp;',
 								'VTGL_REGIS'        => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
+
+                'opt_antibiotik' => $opt_antibiotik,
     ));
 
             $this->_infors($base, $tpl);
@@ -2837,6 +2880,35 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
               $data_signer = $data_signer->GetAssoc();
             }
 
+                        $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
+
+            $opt_antibiotik = '';
+            while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+	    }
+
+	    // B: FT-144819-Impresi_klinik_satusehat
+        $sql_impresi_klinik = "SELECT code_hl7, display_en
+            FROM mst_prognosis_term
+            ORDER BY mptid";
+        $rs_impresi = $base->dbQuery($sql_impresi_klinik);
+
+        $opt_prognosis_term = '';
+        while (!$rs_impresi->EOF)
+        {
+            $opt_prognosis_term .= '<option value="'.$rs_impresi->fields['code_hl7'].'">'.$rs_impresi->fields['display_en'].'</option>';
+            $rs_impresi->MoveNext();
+        }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -2861,10 +2933,12 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'opt_nurse2'        => $opt_nurse2, 
                 'opt_doctor'        => $opt_doctor,
                 'opt_nurse'         => $opt_nurse,
-                'opt_emp'           => $opt_emp,
+		'opt_emp'           => $opt_emp,
+		'opt_prognosis_term' => $opt_prognosis_term,
                 'opt_doctor_dpjp'		=> $opt_doctor_dpjp,
                 'opt_nurse_login' 	=> $opt_nurse_login,
-
+		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
+		'IHS_PASIEN'        => $base->dbGetOne("SELECT ihs_pasien FROM person WHERE pid = $pid"),
                 'OPT_DAY'           => $dp->get_combo_option_date(date('d')),
                 'OPT_MONTH'         => $dp->get_combo_option_month(date('m')),
                 'OPT_YEAR'          => $dp->get_combo_option_year(date('Y'), date('Y') - 2, date('Y')),
@@ -2888,6 +2962,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
+                'opt_antibiotik' => $opt_antibiotik,
     ));
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";

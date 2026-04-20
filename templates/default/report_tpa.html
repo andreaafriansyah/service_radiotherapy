@@ -152,6 +152,31 @@ function resetLoading() {
           {CB_GRUP}
         </div>
       </fieldset>
+      <div class="clear-fix"></div>
+            <fieldset class="fth">
+                <div>
+                        <label>Nama RM</label>
+                        <input type="text" name="norm" value="{NORM}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                        <label>Nama Pasien</label>
+                        <input type="text" name="nama_pasien" value="{NAMA_PASIEN}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                        <label>No. Registrasi</label>
+                        <input type="text" name="noreg" value="{NOREG}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                        <label>Tipe Sales</label>
+                        {CB_TIPE_SALES}
+                </div>
+            </fieldset>
     </div>
     <footer>
       <input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel"
@@ -192,6 +217,7 @@ function resetLoading() {
         <th>disc</th>
         <th>rounding</th>
         <th>total</th>
+	<th>User Regis</th>
       </tr>
     </thead>
     <tbody>
@@ -225,6 +251,7 @@ function resetLoading() {
         <td>{disc}</td>
         <td>{rounding}</td>
         <td>{total}</td>
+	<td>{user_regis}</td>
       </tr>
       <!-- END DYNAMIC BLOCK: row -->
     </tbody>
