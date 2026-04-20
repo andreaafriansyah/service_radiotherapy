@@ -2523,8 +2523,7 @@ class view_bill extends kasir
 
     function sub_bill_act ($base) /*{{{*/
     {
-	//if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
-
+		// if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
 	
         $bill_data = $this->get_var('billdata', array());
 
@@ -2783,7 +2782,7 @@ class view_bill extends kasir
                                                   periode_start <= '".$periode_date."' AND is_active ='t'
                                         ORDER BY periode_start DESC
                                         LIMIT 1";
-                        $unit_cost = $base->dbgetone($sql);
+                        $unit_cost = 0;
 
                         $rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
                         $rec = array(

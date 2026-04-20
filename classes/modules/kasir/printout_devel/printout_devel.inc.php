@@ -3580,7 +3580,9 @@ echo '</pre>';
         $pid            = $this->get_var('pid',0);
 		$ok 			= $this->get_var('ok');
 		$is_rekap 		= $this->get_var('is_rekap');
-		$is_inpatient 	= $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid=".$regpid);
+		$data_px 	= $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid=".$regpid);
+		$is_inpatient 	= $data_px->fields['is_inpatient'];
+		$current_did    = $data_px->fields['current_dept_nr'];	
 		$vg_tipe 		= $this->get_var('tipe', 'a');
 		//$vins_pay_type	= $this->get_var('ins_pay_type');
 		$vins_pay_type	= $this->get_ins_pay_type($base, $regpid);
@@ -3638,7 +3640,7 @@ echo '</pre>';
 	
 		if ($this->get_var('xls')=='t')
 		{
-      $this->no_format_money = true;
+      		$this->no_format_money = true;
 			// if ($this->S['userdata']->pid != 1) {
 				header('content-type: application/vnd.ms-excel');
 				header('Content-Disposition: attachment; '.'filename=list_client.xls');
@@ -4209,6 +4211,9 @@ echo '</pre>';
 		        $add_w_bphid = " AND a.bphid IN (".substr($add_bphid, 0,-1).")"; 
       		}	
 
+		$dpp_obat = 0;
+		$total_obat = 0;
+
 		$sql = "{$sql1}
 				SELECT a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid,
 						a.bill_id, a.description, a.input_date, 
@@ -4555,15 +4560,28 @@ echo '</pre>';
 				}
 
 				$get_detail = '';
+				$merge_did = '';
 
 				if ($rs->fields['from_regpid'] != '')
 				{
+
+					$merge_did = $base->dbQuery("SELECT get_department_name(current_dept_nr) as nama_dept, current_dept_nr FROM regpatient WHERE regpid = ".$rs->fields['from_regpid']);
 					$get_detail = ' <i style="color: red;">
 										<b>
-											('.$base->dbGetOne("SELECT get_department_name(current_dept_nr) FROM regpatient WHERE regpid = ".$rs->fields['from_regpid']).')
+											('.$merge_did->fields['nama_dept'].')
 										</b>
 									</i>';
 				}
+
+				
+				$isBphidValid = in_array($rs->fields['bphid'], [16, 29, 30, 40]);
+
+				$isValidInpatient = ($is_inpatient == 't' && !empty($merge_did) && $merge_did->fields['current_dept_nr'] != 18) || ($is_inpatient != 't' && $current_did != 18);
+
+				if ($isBphidValid && $isValidInpatient) {
+					$dpp_obat += ($rs->fields['amount'] + $rs->fields['potongan']) / 1.11;
+					$total_obat += ($rs->fields['amount'] + $rs->fields['potongan']);
+				}	
 
 				if ($rs->fields['discount'] > 0)
 				{
@@ -5059,7 +5077,15 @@ echo '</pre>';
 			$tpl->defineDynamicBlock(array('R_DISP2NEW'));
 			$tpl->assign('R_DISP2NEW', '');
 		}
+
+		$ppn_obat = $total_obat - $dpp_obat;	
+		$dpp_nilai = $dpp_obat * (11 / 12);	
+
 		$tpl->assign(array(
+			'VDPP_OBAT'		=> $this->_get_format_money_new(round($dpp_obat)),
+			'VPPN_OBAT'		=> $this->_get_format_money_new(round($ppn_obat)),
+			'VDPP_LAIN'		=> $this->_get_format_money_new(round($dpp_nilai)),
+			'VDISP_DPP'		=> ($dpp_obat > 0) ? '' : 'display: none;',	
       'DISP_RANAP' => $in_patient == 't' ? '' : 'none',
       'DISP_RJL_GRT' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : '',
       'DISP2NEW' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : 'none',
