@@ -4804,6 +4804,9 @@ echo '</pre>';
 					case 5 : //uang muka
 						$title_bayar = $base->getLang('Uang Muka');
 						break;
+					case 12 : //uang muka paket
+						$title_bayar = $base->getLang('Uang Muka Paket');
+						break;
 					case 6 : //discount all
 						$title_bayar = $base->getLang('Diskon Semua');
 						break;
