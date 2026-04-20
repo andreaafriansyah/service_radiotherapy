@@ -18404,12 +18404,16 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 						,c.deptname AS dept_perujuk
 						,a.referrer_address
 						,d.name_formal AS unit
-                        ,e.telp
+                        ,e.telp,b.mobile_nr1, b.email 
+			,(CASE WHEN a.ifirm_id IS NULL THEN 'UMUM' ELSE 'PENJAMIN' END) AS jaminan 
+			, (CASE WHEN a.is_prioritas IS TRUE THEN 'YES' ELSE 'NO' END) as prio
+			, up.name_real as user_pendaftaran
 				FROM 	regpatient a
                 INNER JOIN person b ON a.pid=b.pid
                 LEFT JOIN referrer_dept c ON c.rdid = a.rdid
                 LEFT JOIN department d ON d.did = a.current_dept_nr
                 LEFT JOIN perujuk_luar e ON e.plid = a.id_perujuk_luar
+		 LEFT JOIN person up ON a.create_id = up.pid
 				WHERE   date(a.reg_date) BETWEEN '".$start."' AND '".$end."'
 						AND a.is_inpatient='f'
                         --$addDID
@@ -18478,6 +18482,18 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 					$alamat = $base->dbGetOne("SELECT alamat_bebas FROM regpatient WHERE regpid=".$rs->fields['regpid']);
 					if($alamat == '') $alamat = '-';
 				}
+
+				//Keterangan Pulang
+				switch ($rs->fields['reg_status'])
+				{
+				case 'normal' : $kepulangan=''.$base->getLang('Boleh Pulang').''; break;
+				case 'self' : $kepulangan=''.$base->getLang('Pulang Paksa').''; break;
+				case 'transfer' : $kepulangan=''.$base->getLang('Dirujuk').''; break;
+				case 'dead' : $kepulangan=''.$base->getLang('Meninggal').''; break;
+				case 'runaway' : $kepulangan=''.$base->getLang('Tidak Jelas').''; break;
+				case 'inpatient' : $kepulangan=''.$base->getLang('Tidak Jelas').''; break;
+				case '' : $kepulangan=''.$base->getLang('Masih Dirawat').''; break;
+				}
 				
 				// JUMLAH KWITANSI
 				$sql = "SELECT (total_amount + total_discount) FROM bill_patient WHERE regpid=".$rs->fields['regpid'];
@@ -18513,6 +18529,13 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 				'VA_PERUJUK'	=> $rs->fields['alamat_provider'] ?: $rs->fields['referrer_address'],
 				'VTELP_PERUJUK'	=> $rs->fields['telp'],
 				'VJUMLAH_KWI'	=> "Rp. ".$this->format_money2($base, $jumlah_kwitansi),
+				'VNO_HP'	=> $rs->fields['mobile_nr1'],
+				'VEMAIL'        => $rs->fields['email'],
+				'VJAMINAN'        => $rs->fields['jaminan'],
+				'VPERUSAHAAN'	=> $rs->fields['firm_txt'],
+				'VPRIO'   => $rs->fields['prio'],
+				'VJENIS_PERUJUK'   => $rs->fields['dept_perujuk'],
+				'VU_PEN'   => $rs->fields['user_pendaftaran'],
 				
 				));
 				$tpl->parseConcatDynamic('row');
