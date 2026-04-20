@@ -4034,6 +4034,10 @@ if ($this->S['userdata']->pid == 1) {
 	$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
 	$rs_dp_paket = $base->dbQuery($sql);
 
+	if($rs_dp_paket->EOF){
+		$tpl->assign('row_deposit_paket', '');
+	}
+
 	while(!$rs_dp_paket->EOF){
 		$tpl_dep->assignDynamic('row_deposit_paket', array(
 			'VDPPAKET_AMOUNT' => $rs_dp_paket->fields['amount'],
