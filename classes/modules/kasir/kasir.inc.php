@@ -4035,7 +4035,7 @@ if ($this->S['userdata']->pid == 1) {
 	$rs_dp_paket = $base->dbQuery($sql);
 
 	if($rs_dp_paket->EOF){
-		$tpl->assign('row_deposit_paket', '');
+		$tpl_dep->assign('row_deposit_paket', '<label style="font-size:0.8rem;font-weight:normal;padding:0;text-align:center;">Deposit paket tidak tersedia</label>');
 	}
 
 	while(!$rs_dp_paket->EOF){
