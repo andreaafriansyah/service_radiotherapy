@@ -1898,27 +1898,28 @@ class farmasi_purchasing extends modules
                 COALESCE(tmp_pr.jumlah_app, 0) AS jumlah_app, COALESCE(tmp_po.jumlah_po, 0) AS jumlah_po, COALESCE(ss.stok_pakai_apotek, 0) AS stok_pakai_apotek,
                 (COALESCE(h.min_gudang, 0) + COALESCE(h.buffer_gudang, 0)) AS min_buffer_gudang, (COALESCE(h.min_apotek, 0) + COALESCE(h.buffer_apotek, 0)) AS min_buffer_apotek
               FROM mst_barang a
-              LEFT JOIN (SELECT gt.kode_brg, SUM(CASE WHEN gt.kode_gk IN (1,77) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai,
-                  SUM(CASE WHEN gt.kode_gk NOT IN (1,77) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai_apotek,
-                  SUM(CASE WHEN gt.kode_gk IN (1,77) AND DATE(gt.reff_date) > DATE(NOW()) THEN gt.vol * bs.isikecil ELSE 0 END) AS volume_sisa,
+              LEFT JOIN (SELECT gt.kode_brg, SUM(CASE WHEN gt.kode_gk IN (1,77,$kode_gks) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai,
+                  SUM(CASE WHEN gt.kode_gk NOT IN (1,77,$kode_gks) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai_apotek,
+                  SUM(CASE WHEN gt.kode_gk IN (1,77,$kode_gks) AND DATE(gt.reff_date) > DATE(NOW()) THEN gt.vol * bs.isikecil ELSE 0 END) AS volume_sisa,
                   SUM(CASE WHEN DATE(gt.reff_date) <= DATE(NOW()) THEN 0 ELSE gt.vol * bs.isikecil END) AS stok_sisa
                 FROM gl_transdetail gt
                 INNER JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg AND bs.kode_satuan = gt.kode_satuan
                 WHERE gt.kode_brg IS NOT NULL AND gt.kode_gk IS NOT NULL AND gt.vol IS NOT NULL AND gt.reff_date IS NOT NULL
-                  AND gt.kode_satuan IS NOT NULL AND gt.gttid IS NOT NULL AND gt.kode_gk IN (1,77)
+                  AND gt.kode_satuan IS NOT NULL AND gt.gttid IS NOT NULL AND gt.kode_gk IN (1,77,$kode_gks)
                 GROUP BY gt.kode_brg) ss ON a.kode_brg = ss.kode_brg
-              INNER JOIN mst_golongan f ON f.kode_golongan = a.kode_golbrg AND (f.is_log = 'f' OR f.is_log IS NULL)
+              INNER JOIN mst_golongan f ON f.kode_golongan = a.kode_golbrg AND $addJOIN
               LEFT JOIN obatsupplier g ON a.kode_brg = g.kode_brg AND g.is_supplier_utama = 't'
               LEFT JOIN (SELECT kode_brg, SUM(stok_min) AS stok_min, SUM(stok_max) AS stok_max, SUM(buffer) AS buffer,
-                  SUM(CASE WHEN kode_gk IN (1,77) THEN stok_min ELSE 0 END) AS min_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77) THEN stok_min ELSE 0 END) AS min_apotek,
-                  SUM(CASE WHEN kode_gk IN (1,77) THEN buffer ELSE 0 END) AS buffer_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77) THEN buffer ELSE 0 END) AS buffer_apotek
+                  SUM(CASE WHEN kode_gk IN (1,77,$kode_gks) THEN stok_min ELSE 0 END) AS min_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77,$kode_gks) THEN stok_min ELSE 0 END) AS min_apotek,
+                  SUM(CASE WHEN kode_gk IN (1,77,$kode_gks) THEN buffer ELSE 0 END) AS buffer_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77,$kode_gks) THEN buffer ELSE 0 END) AS buffer_apotek
                 FROM mst_setup_minimal
-                WHERE kode_gk IN (1,77)
+                WHERE kode_gk IN (1,77,$kode_gks)
                 GROUP BY kode_brg) h ON a.kode_brg = h.kode_brg
               LEFT JOIN temp_outstanding_pr tmp_pr ON a.kode_brg = tmp_pr.kode_brg
               LEFT JOIN temp_outstanding_po tmp_po ON a.kode_brg = tmp_po.kode_brg
-              WHERE a.is_aktif = TRUE AND h.stok_min NOTNULL AND h.stok_max NOTNULL AND COALESCE(ss.volume_sisa, 0) < COALESCE(h.stok_max, 0)
+              WHERE a.is_aktif = TRUE AND h.stok_min NOTNULL AND h.stok_max NOTNULL AND COALESCE(ss.volume_sisa, 0) < COALESCE(h.stok_min, 0)
                 AND UPPER(a.kode_brg || a.nama_brg) LIKE UPPER('%$keyw%') $addSQL";
+
 
       $sql = "SELECT data_pr.*
               FROM ($sql) AS data_pr
