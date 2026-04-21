@@ -1356,12 +1356,7 @@ class apotek_online extends webservice
                         $uri            = $this->url;
                         $pas            = $this->secret;
  
-			$no_sep = $rs->fields['no_sep'];
-	
-			$is_iter = 0;
-                        if($iterasi > 0){
-                           $is_iter = 1;
-			}
+			$no_sep = $rs->fields['no_sep'];	
 	
                         $data           = array(
                                 'TGLSJP'        => date('Y-m-d H:i:s'),//, strtotime($rs->fields['tgl_sep'])),
@@ -1373,7 +1368,7 @@ class apotek_online extends webservice
                                 'TGLRSP'        => date('Y-m-d', strtotime($rs->fields['tanggal'])).' 00:00:00',
                                 'TGLPELRSP'     => date('Y-m-d', strtotime($rs->fields['tanggal'])).' 00:00:00',
                                 'KdDokter'      => '0',
-                                'iterasi'       => $is_iter
+                                'iterasi'       => $iterasi
                         );
 	
                         $completeurl    = "$uri"."sjpresep/v3/insert";
@@ -2201,115 +2196,210 @@ class apotek_online extends webservice
                 $this->tpl = $tpl;
             }
 
+     function sub_log_pengiriman($base){
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        $tpl = $base->_get_tpl("bpjs/apotek_online_log_pengiriman.html");
+        $tpl->defineDynamicBlock('row');
 
-        function sub_log_pengiriman($base){
-                // if($this->S['userdata']->pid == 1) $base->db->debug = true;
-                $tpl = $base->_get_tpl('bpjs/apotek_online_log_pengiriman.html');
-                $tpl->defineDynamicBlock('row');
+        $tgl1 = $this->get_var('tgl1',date('d-m-Y'),'txt');
+        $tgl2 = $this->get_var('tgl2',date('d-m-Y'),'txt');
+        $no_reg = $this->get_var('no_reg','','txt');
+        $tipe_reg = $this->get_var('tipe_reg','','int');
+        $no_rm = $this->get_var('no_rm','','txt');
+        $no_sep = $this->get_var('no_sep','','txt');
+        $did = $this->get_var('did','','int');
+        $api = $this->get_var('api','','txt');
+        $code = $this->get_var('code','','txt');
 
-                $tgl1 = $this->get_var('tgl1',date('d-m-Y'),'txt');
-                $tgl2 = $this->get_var('tgl2',date('d-m-Y'),'txt');
-                $no_reg = $this->get_var('no_reg','','txt');
-                $tipe_reg = $this->get_var('tipe_reg','','int');
-                $no_rm = $this->get_var('no_rm','','txt');
-                $no_rm_lama = $this->get_var('no_rm_lama','','txt');
-                $no_sep = $this->get_var('no_sep','','txt');
-                $did = $this->get_var('did','','int');
+        $rs_tipe_reg = $base->dbQuery("SELECT 'RAWAT JALAN' as ket, 1 as id UNION ALL
+                                                                    SELECT 'RAWAT INAP' as ket, 2 as id");
+        $cb_tipe_reg = $rs_tipe_reg->getMenu2('tipe_reg',$tipe_reg,true,false,false,' id="tipe_reg" class="textbox" ');
 
-                $rs_tipe_reg = $base->dbQuery("SELECT 'RAWAT JALAN' as ket, 1 as id UNION ALL
-                                                                           SELECT 'RAWAT INAP' as ket, 2 as id");
-                $cb_tipe_reg = $rs_tipe_reg->getMenu2('tipe_reg',$tipe_reg,true,false,false,' id="tipe_reg" class="textbox" ');
+        $rs_dept = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
+        $cb_dept = $rs_dept->getMenu2('did',$did,true,false,false,' id="did" class="textbox" ');
 
-                $rs_dept = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
-                $cb_dept = $rs_dept->getMenu2('did',$did,true,false,false,' id="did" class="textbox" ');
-
-                $cb_list_api = '<select name="api" id="api"><option></option>';
-                if(is_array($this->list_api)){
-                    foreach($this->list_api as $k => $v){
-                        $sel = '';
-                        if($api == $k) $sel = 'selected';
-                        $cb_list_api .= '<option value="'.$k.'" '.$sel.'>'.$v.'</option>';
-                    }
-                }
-                $cb_list_api .= '</select>';
-
-                $rs_code = $base->dbQuery("SELECT '200', '200' UNION ALL
-                            SELECT '201', '201' UNION ALL
-                                                SELECT '404', '404' UNION ALL
-                                                SELECT '405', '405' UNION ALL
-                            SELECT 'Selain 200', '-200' UNION ALL
-                                                SELECT '-999', '-999'");
-                $cb_code = $rs_code->getMenu2('code',$code,true,false,false,' id="code" class="textbox" ');
-
-                $tpl->assign(array(
-                    'MOD'                   => $this->get_var('mod','','txt'),
-                    'CMD'                   => $this->get_var('cmd','','txt'),
-                    'TGL1'                  => $tgl1,
-                    'TGL2'                  => $tgl2,
-                    'NO_REG'                => $no_reg,
-                    'CB_TIPE_REG'   => $cb_tipe_reg,
-                    'NO_RM'                 => $no_rm,
-                    'NO_RM_LAMA'    => $no_rm_lama,
-                    'NO_SEP'                => $no_sep,
-                    'CB_API'		=> $cb_list_api,
-                    'CB_RESPON_API'		=> $cb_code,
-                    'CB_DEPT'               => $cb_dept,
-                ));
-
-		$addsql = '';
-
-		if($no_sep != '')
-			$addsql = " AND (LOWER(c.no_sep) LIKE LOWER('%$no_sep%') OR LOWER(v.sep) LIKE LOWER('%$no_sep%'))";
-
-		if($code != '')
-			$addsql = " AND a.last_status_code = $code";
-
-		if($did != '')
-			$addsql = " AND c.current_dept_nr = $did";
-
-		$sql = "SELECT b.no_resep,get_name(a.create_id) as namapetugas,a.create_time, a.last_status_code,
-				get_name(c.pid) as nama_pasien,c.no_reg,d.name_formal,last_request,last_response,
-				COALESCE(c.no_sep,v.sep) as sep 
-			FROM log_apotek_online a
-			LEFT JOIN transaksi b ON b.kode_trans=a.kode_trans
-			LEFT JOIN regpatient c ON b.noreg=c.regpid
-			LEFT JOIN department d ON d.did=c.current_dept_nr
-			LEFT JOIN verifikasi_bpjs v on c.regpid = v.regpid
-			WHERE DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') $addsql";
-		$rs  = $base->dbquery($sql);
-
-		 if ($rs->EOF) {
-            		$tpl->Assign('row', '<tr><td align=center colspan=9>' . $base->getLang('Tidak Ada Data') . '</td></tr>');
-        	}
-        	$no = 1;
-        	while (!$rs->EOF){
-			$dataresp = unserialize($rs->fields['last_response']);
-			$datareq  = unserialize($rs->fields['last_request']);
-			//myprint_r($dataresp);
-			$tpl->assignDynamic('row', array(
-                		'VNO'       => $no++,
-				'VNORESEP'  => $rs->fields['no_resep'],
-				'VAPI'	    => '',
-				'VURL'	    => '',
-				'VPETUGAS'  => $rs->fields['namapetugas'],
-				'VNAMAP'    => $rs->fields['nama_pasien'],
-				'VNOREG'    => $rs->fields['no_reg'],
-				'VNAMEF'    => $rs->fields['name_formal'],
-				'VTGLC'	    => $rs->fields['create_time'],
-				'VRESPONC'  => $dataresp['metaData']['code'],
-				'VDETAIL'   => $this->_munculin_json($dataresp),
-				'VNO_SEP'   => $rs->fields['sep'],
-				'VSTATUS_CODE' => $rs->fields['last_status_code'],
-			));
-            		$tpl->parseConcatDynamic('row');
-
-			$rs->movenext();	
-		}
-
-                $this->tpl = $tpl;
+        $cb_list_api = '<select name="api" id="api"><option></option>';
+        if(is_array($this->list_api)){
+            foreach($this->list_api as $k => $v){
+                $sel = '';
+                if($api == $k) $sel = 'selected';
+                $cb_list_api .= '<option value="'.$k.'" '.$sel.'>'.$v.'</option>';
+            }
         }
-  function _munculin_json($txt_param) /*{{{*/
-  {
+        $cb_list_api .= '</select>';
+
+        $rs_code = $base->dbQuery("SELECT '200', '200' UNION ALL
+                        SELECT '201', '201' UNION ALL
+                                            SELECT '404', '404' UNION ALL
+                                            SELECT '405', '405' UNION ALL
+                        SELECT 'Selain 200', '-200' UNION ALL
+                                            SELECT '-999', '-999'");
+        $cb_code = $rs_code->getMenu2('code',$code,true,false,false,' id="code" class="textbox" ');
+
+        $tpl->assign(array(
+            'MOD'                   => $this->get_var('mod','','txt'),
+            'CMD'                   => $this->get_var('cmd','','txt'),
+            'TGL1'                  => $tgl1,
+            'TGL2'                  => $tgl2,
+            'NO_REG'                => $no_reg,
+            'CB_TIPE_REG'   => $cb_tipe_reg,
+            'NO_RM'                 => $no_rm,
+            'NO_RM_LAMA'    => $no_rm_lama,
+            'NO_SEP'                => $no_sep,
+            'CB_DEPT'               => $cb_dept,
+            'CB_API'		=> $cb_list_api,
+            'CB_RESPON_API'		=> $cb_code,
+        ));
+
+        $addSql = "";
+        if($did > 0){
+            $addSql .= " AND d.did = ".$did." ";
+        }
+
+        if($no_reg != ''){
+            $addSql .= " AND c.no_reg = '".$no_reg."' ";
+        }
+
+        if($no_rm != ''){
+            $addSql .= " AND c.pid = ".(preg_replace("/[^0-9]/", "", $no_rm ))." ";
+        }
+
+        if($no_sep != ''){
+            $addSql .= " AND LOWER(c.no_sep) = LOWER('".$no_sep."') ";
+        }
+
+        if($tipe_reg != ''){
+            if($tipe_reg == 1){
+                $addSql .= " AND c.is_inpatient IS NOT TRUE ";
+            }else{
+                $addSql .= " AND c.is_inpatient IS TRUE ";
+            }
+        }
+
+        if($code != ''){
+            if($code == '-200'){
+                $addSql .= " AND a.status_code <> '200' ";
+            }else{
+                $addSql .= " AND a.status_code = '".$code."' ";
+            }
+        }
+
+        if($api != ''){
+            $addSql .= " AND LOWER(a.api) = LOWER('".$api."') ";
+        }
+
+        //$base->db->debug=true;
+        $sql = "(SELECT b.no_resep,e.name_real as namapetugas,a.create_time,f.name_real as nama_pasien,c.no_reg,d.name_formal, c.pid as rm_pasien
+            , c.no_sep, a.laodid, a.arrheader, a.data_request, a.data_response, a.status_code, a.method, a.completeurl, a.api, a.status_kirim
+            FROM log_apotek_online_d a
+            JOIN transaksi b ON b.kode_trans=a.kode_trans
+            LEFT JOIN regpatient c ON b.noreg=c.regpid
+            LEFT JOIN department d ON d.did=c.current_dept_nr
+            JOIN person e ON (a.create_id = e.pid)
+            LEFT JOIN person f ON (c.pid = f.pid)
+            WHERE DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') 
+            {$addSql}
+            ORDER BY a.create_time DESC)
+            UNION ALL
+            (SELECT b.no_resep,e.name_real as namapetugas,a.create_time,f.name_real as nama_pasien,c.no_reg,d.name_formal, c.pid as rm_pasien
+            , c.no_sep, a.laodid, a.arrheader, a.data_request, a.data_response, a.status_code, a.method, a.completeurl, a.api, a.status_kirim
+            FROM log_apotek_online_d a
+            JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans
+            LEFT JOIN transaksi b ON b.kode_trans=td.kode_trans
+            LEFT JOIN regpatient c ON b.noreg=c.regpid
+            LEFT JOIN department d ON d.did=c.current_dept_nr
+            JOIN person e ON (a.create_id = e.pid)
+            LEFT JOIN person f ON (c.pid = f.pid)
+            WHERE DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') 
+            {$addSql}
+            ORDER BY a.create_time DESC)
+            ORDER BY create_time DESC";
+        $rs  = $base->dbquery($sql);
+
+        if ($rs->EOF) {
+            $tpl->Assign('row', '<tr><td align=center colspan=9>' . $base->getLang('Tidak Ada Data') . '</td></tr>');
+        }else{
+            if($this->S['userdata']->is_admin == 't'){
+                $ls_hide = array();
+            }else{
+                $ls_hide = array('X-cons-id', 'X-signature', 'user_key');
+            }
+
+            $no = 1;
+            while (!$rs->EOF){
+                $txt_header = (unserialize($rs->fields['arrheader']));
+                if(is_array($txt_header)){
+                    foreach($txt_header as $k_head => $v_head){
+                        foreach($ls_hide as $k_hide => $v_hide){
+                            if(@intval(strpos( "|||".strtolower($v_head) , strtolower($v_hide) )) > 0 ){
+                                $txt_header[$k_head] = $v_hide.": <i>(---)</i> ";
+                            }
+                        }
+                    }
+                    $header = str_replace("Array","","<pre>".print_r($txt_header,true)."</pre>");
+                }else{
+                    if($txt_header)
+                        $header = $txt_header;
+                    else
+                        $header = htmlentities($rs->fields['arrheader']);
+                }
+
+                $txt_request = (unserialize($rs->fields['data_request']));
+                if(is_array($txt_request) && $rs->fields['data_request'] != ''){
+                    $req = str_replace("Array","","<pre>".print_r($txt_request,true)."</pre>");
+                    //$req = $this->_munculin_json($txt_request);
+                }else{
+                    if($txt_request)
+                        $req = $txt_request;
+                    else
+                        $req = htmlentities($rs->fields['data_request']);
+                }
+
+                $txt_response = (unserialize($rs->fields['data_response']));
+                if(is_array($txt_response)){
+                    $res = str_replace("Array","","<pre>".print_r($txt_response,true)."</pre>");
+                    //$res = $this->_munculin_json($txt_response);
+                }else{
+                    if($txt_response)
+                        $res = $txt_response;
+                    else
+                        $res = htmlentities($rs->fields['data_response']);
+                }
+                //myprint_r($dataresp);
+
+                $bg = '';
+                if($rs->fields['status_kirim'] != 't') $bg = "#ffd1d1";
+
+                $tpl->assignDynamic('row', array(
+                    'VNO'       	=> $no++,
+                    'VNORESEP'  	=> $rs->fields['no_resep'],
+                    'VAPI'          => ($this->list_api[$rs->fields['api']]) ? $this->list_api[$rs->fields['api']] : $rs->fields['api'],
+                    'VPETUGAS'  	=> $rs->fields['namapetugas'],
+                    'VNAMAP'    	=> $rs->fields['nama_pasien']." [".$this->get_medical_record_id($rs->fields['rm_pasien'])."]",
+                    'VNOREG'    	=> $rs->fields['no_reg'],
+                    'VNAMEF'    	=> $rs->fields['name_formal'],
+                    'VTGLC'	    	=> $rs->fields['create_time'],
+                    'VNO_SEP'   	=> $rs->fields['no_sep'],
+                    'VLAODID'   	=> $rs->fields['laodid'],
+                    'VDATA_HEADER'  => $header,
+                    'VDATA_RESPONSE'=> $res,
+                    'VDATA_REQUEST' => $req,
+                    'VSTATUS_CODE'  => $rs->fields['status_code'],
+                    'VMETHOD'	=> $rs->fields['method'],
+                    'VURL'          => $rs->fields['completeurl'],
+                    'VBG'		=> $bg,
+                ));
+                $tpl->parseConcatDynamic('row');
+
+                $rs->movenext();	
+            }
+        }
+
+        $this->tpl = $tpl;
+    }
+
+	  function _munculin_json($txt_param) /*{{{*/
+	  {
                 $req = '{';
                 foreach($txt_param as $k => $v){
                         if(is_array($v)){
