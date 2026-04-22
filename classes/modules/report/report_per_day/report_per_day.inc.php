@@ -4325,7 +4325,7 @@ class report_per_day extends modules
 			
 			$sql = "SELECT a.input_date as tgl_input,b.no_reg,b.pid,a.description as tdkname,d.name_real as dokter,
 									(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as namapasien,a.bprid,
-									a.numcount as jml,a.amount+a.potongan as harga,a.discount,(a.cost_dr+a.sales_rs+a.cost_jp) as total,(a.cost_dr+a.sales_rs+a.discount+a.cost_jp) as total_sblm,
+									a.numcount as jml,a.amount+a.potongan as harga,a.discount,(a.cost_dr+a.sales_rs) as total,(a.cost_dr+a.sales_rs+a.discount) as total_sblm,
 									(COALESCE(a.cost_dr,0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) as cost_dr,(a.sales_rs-a.cost_jp-a.cost_other-a.sales_bahp) as sales_rs,a.cost_jp,a.cost_other,a.sales_bahp,
 									(CASE WHEN a.bpid IS NULL THEN 'Not Billed' ELSE 'Billed' END) as status,a.bpid,e.is_verif,e.verif_by,e.verif_time,f.name_formal as department,g.name_real as dpjp,(CASE WHEN a.bphid=17 and bill_id=0 THEN 't' ELSE 'f' END) as is_lain,a.doctor_id,a.regpid,h.ifirm_name as penjamin,(CASE WHEN COALESCE(a.cost_dr,0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0) < cost_dr THEN (cost_dr - (COALESCE(a.cost_dr,0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))) ELSE (COALESCE(a.cost_dr,0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))  - cost_dr END) as selisih_dr,COALESCE(a.cost_dr,0) as cost_dr_ori,fn_bpjs_total_inacbg(b.regpid,COALESCE(a.bpid,0)) as inacbg,b.ifirm_id,a.bphid
 							FROM bill_patient_row a 

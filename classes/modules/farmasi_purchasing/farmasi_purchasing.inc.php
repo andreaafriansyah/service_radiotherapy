@@ -1898,27 +1898,28 @@ class farmasi_purchasing extends modules
                 COALESCE(tmp_pr.jumlah_app, 0) AS jumlah_app, COALESCE(tmp_po.jumlah_po, 0) AS jumlah_po, COALESCE(ss.stok_pakai_apotek, 0) AS stok_pakai_apotek,
                 (COALESCE(h.min_gudang, 0) + COALESCE(h.buffer_gudang, 0)) AS min_buffer_gudang, (COALESCE(h.min_apotek, 0) + COALESCE(h.buffer_apotek, 0)) AS min_buffer_apotek
               FROM mst_barang a
-              LEFT JOIN (SELECT gt.kode_brg, SUM(CASE WHEN gt.kode_gk IN (1,77) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai,
-                  SUM(CASE WHEN gt.kode_gk NOT IN (1,77) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai_apotek,
-                  SUM(CASE WHEN gt.kode_gk IN (1,77) AND DATE(gt.reff_date) > DATE(NOW()) THEN gt.vol * bs.isikecil ELSE 0 END) AS volume_sisa,
+              LEFT JOIN (SELECT gt.kode_brg, SUM(CASE WHEN gt.kode_gk IN (1,77,$kode_gks) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai,
+                  SUM(CASE WHEN gt.kode_gk NOT IN (1,77,$kode_gks) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai_apotek,
+                  SUM(CASE WHEN gt.kode_gk IN (1,77,$kode_gks) AND DATE(gt.reff_date) > DATE(NOW()) THEN gt.vol * bs.isikecil ELSE 0 END) AS volume_sisa,
                   SUM(CASE WHEN DATE(gt.reff_date) <= DATE(NOW()) THEN 0 ELSE gt.vol * bs.isikecil END) AS stok_sisa
                 FROM gl_transdetail gt
                 INNER JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg AND bs.kode_satuan = gt.kode_satuan
                 WHERE gt.kode_brg IS NOT NULL AND gt.kode_gk IS NOT NULL AND gt.vol IS NOT NULL AND gt.reff_date IS NOT NULL
-                  AND gt.kode_satuan IS NOT NULL AND gt.gttid IS NOT NULL AND gt.kode_gk IN (1,77)
+                  AND gt.kode_satuan IS NOT NULL AND gt.gttid IS NOT NULL AND gt.kode_gk IN (1,77,$kode_gks)
                 GROUP BY gt.kode_brg) ss ON a.kode_brg = ss.kode_brg
-              INNER JOIN mst_golongan f ON f.kode_golongan = a.kode_golbrg AND (f.is_log = 'f' OR f.is_log IS NULL)
+              INNER JOIN mst_golongan f ON f.kode_golongan = a.kode_golbrg AND $addJOIN
               LEFT JOIN obatsupplier g ON a.kode_brg = g.kode_brg AND g.is_supplier_utama = 't'
               LEFT JOIN (SELECT kode_brg, SUM(stok_min) AS stok_min, SUM(stok_max) AS stok_max, SUM(buffer) AS buffer,
-                  SUM(CASE WHEN kode_gk IN (1,77) THEN stok_min ELSE 0 END) AS min_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77) THEN stok_min ELSE 0 END) AS min_apotek,
-                  SUM(CASE WHEN kode_gk IN (1,77) THEN buffer ELSE 0 END) AS buffer_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77) THEN buffer ELSE 0 END) AS buffer_apotek
+                  SUM(CASE WHEN kode_gk IN (1,77,$kode_gks) THEN stok_min ELSE 0 END) AS min_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77,$kode_gks) THEN stok_min ELSE 0 END) AS min_apotek,
+                  SUM(CASE WHEN kode_gk IN (1,77,$kode_gks) THEN buffer ELSE 0 END) AS buffer_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77,$kode_gks) THEN buffer ELSE 0 END) AS buffer_apotek
                 FROM mst_setup_minimal
-                WHERE kode_gk IN (1,77)
+                WHERE kode_gk IN (1,77,$kode_gks)
                 GROUP BY kode_brg) h ON a.kode_brg = h.kode_brg
               LEFT JOIN temp_outstanding_pr tmp_pr ON a.kode_brg = tmp_pr.kode_brg
               LEFT JOIN temp_outstanding_po tmp_po ON a.kode_brg = tmp_po.kode_brg
-              WHERE a.is_aktif = TRUE AND h.stok_min NOTNULL AND h.stok_max NOTNULL AND COALESCE(ss.volume_sisa, 0) < COALESCE(h.stok_max, 0)
+              WHERE a.is_aktif = TRUE AND h.stok_min NOTNULL AND h.stok_max NOTNULL AND COALESCE(ss.volume_sisa, 0) < COALESCE(h.stok_min, 0)
                 AND UPPER(a.kode_brg || a.nama_brg) LIKE UPPER('%$keyw%') $addSQL";
+
 
       $sql = "SELECT data_pr.*
               FROM ($sql) AS data_pr
@@ -9780,6 +9781,9 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			-- , CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, jb.create_time::TIMESTAMP)), 0), 1) as durasi_po_grn
 			-- DATA GRN
+			-- ESIGN
+			, TO_CHAR(ed.latest_upload_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') as esign_time
+			-- ESIGN
 		$addFROM
 		-- APPROVAL PR
 		LEFT JOIN approval_proses_d pa ON a.kode_spbgk_d = pa.nomorpr_d
@@ -9799,9 +9803,13 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 		 AND LEFT(sa.apidd_app_type, LENGTH(sa.apidd_app_type) - 1)::int = -1
 		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
+
+		--Start Esign
+		LEFT JOIN esign_document ed ON jb.po_id = ed.reff_id AND ed.source = 'purchasing'
+		--END Esign
 		WHERE 1=1 AND b.is_purchase = 't' {$addsql}
 		GROUP BY b.kode_po, a.kode_po_d, c.kode_brg, e.kode_pabrik, pa.apidd, p.apid, qa.apidd, q.apid, ra.apidd, r.apid, sa.apidd, s.apid,
-			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid
+			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid, ed.latest_upload_time
 		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, kb.trans_date DESC";
 
     if (!empty($this->P)) $arr = $this->P;
@@ -9910,6 +9918,7 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
         'VAPPROVAL_PO_2'      => $rs->fields['approval_po_2'],
         'VAPPROVAL_PO_3'      => $rs->fields['approval_po_3'],
         'VAPPROVAL_PO_STATUS' => $rs->fields['approval_po_status'],
+	'VESIGN_TIME' => $rs->fields['esign_time'],
 			);
 
 			$data_pr = array(
@@ -9985,7 +9994,7 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			'VAPPROVAL_PR_1', 'VAPPROVAL_PR_2', 'VAPPROVAL_PR_3', 'VAPPROVAL_PR_LAST', 'VAPPROVAL_PR_STATUS',
 			'VKODE_PO', 'VTANGGAL_PO', 'VBANYAK_PO', 'VHARGA_PO', 'VDISKON_PO', 'VDISKON_RP_PO', 'VSUBTOT_PO',
 			'VPPN_PO', 'VPPNRP_PO', 'VGTOTAL_PO', 'VKETERANGAN_PO', 'VSUPP_PO', 'VAPPROVAL_PO_1', 'VAPPROVAL_PO_2',
-			'VAPPROVAL_PO_3', 'VAPPROVAL_PO_STATUS', 'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN',
+			'VAPPROVAL_PO_3', 'VAPPROVAL_PO_STATUS', 'VESIGN_TIME', 'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN',
 			'VBANYAK_PENERIMAAN', 'VHARGA_GRN', 'VDISKON_GRN', 'VDISKON_RP_GRN', 'VSUBTOT_GRN', 'VPPN_GRN',
 			'VPPN_RP_GRN', 'VGTOTAL_GRN', 'VKETERANGAN_GRN', 'VDURASI_PO_GR', 'VKEL_BRG', 'VPRINCIPAL_BRG',
 		);

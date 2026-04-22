@@ -1747,12 +1747,14 @@ WHERE
 
             $data_askep = $this->P;
             $id_askep = $this->get_var('alid', '', 'int');
-            $data_regpid = $this->get_var('regpid', '', 'int');
-            if($id_askep == '5') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
-            {
-                $alasan_pulang = $data_askep['alasan_pulang'];
-                if($alasan_pulang == 'diet_kontrol'){
-                    $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['intruksi_tindak_lanjut']}' WHERE regpid = ".$data_regpid);
+	    $data_regpid = $this->get_var('regpid', '', 'int');
+
+	   $kode_askep_satusehat = $base->dbGetOne("SELECT kode_askep_satusehat FROM askep_list where alid = $id_askep");
+
+            if($kode_askep_satusehat == 'FSMIX00028') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
+            { 
+                if($data_askep['diet_compo'] != ''){
+                    $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['diet_compo']}' WHERE regpid = ".$data_regpid);
                 }
             }
 
@@ -2892,7 +2894,20 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                      . '</option>';
 
                 $rs_antibiotik->MoveNext();
-            }
+	    }
+
+	    // B: FT-144819-Impresi_klinik_satusehat
+        $sql_impresi_klinik = "SELECT code_hl7, display_en
+            FROM mst_prognosis_term
+            ORDER BY mptid";
+        $rs_impresi = $base->dbQuery($sql_impresi_klinik);
+
+        $opt_prognosis_term = '';
+        while (!$rs_impresi->EOF)
+        {
+            $opt_prognosis_term .= '<option value="'.$rs_impresi->fields['code_hl7'].'">'.$rs_impresi->fields['display_en'].'</option>';
+            $rs_impresi->MoveNext();
+        }
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
@@ -2918,10 +2933,12 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'opt_nurse2'        => $opt_nurse2, 
                 'opt_doctor'        => $opt_doctor,
                 'opt_nurse'         => $opt_nurse,
-                'opt_emp'           => $opt_emp,
+		'opt_emp'           => $opt_emp,
+		'opt_prognosis_term' => $opt_prognosis_term,
                 'opt_doctor_dpjp'		=> $opt_doctor_dpjp,
                 'opt_nurse_login' 	=> $opt_nurse_login,
-
+		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
+		'IHS_PASIEN'        => $base->dbGetOne("SELECT ihs_pasien FROM person WHERE pid = $pid"),
                 'OPT_DAY'           => $dp->get_combo_option_date(date('d')),
                 'OPT_MONTH'         => $dp->get_combo_option_month(date('m')),
                 'OPT_YEAR'          => $dp->get_combo_option_year(date('Y'), date('Y') - 2, date('Y')),

@@ -1667,12 +1667,6 @@ class radiologi extends modules
 		$rsc = $base->dbquery($sqlchk);
 		while (!$rsc->EOF)
 		{
-			if ($rsc->fields['pacs_status'] != '')
-            {
-                $this->tpl = $base->getMessagePage('<b><font color="red">PERHATIAN<br> Hapus Tindakan Tidak bisa di lakukan<br>Harap Hapus worklist dahulu!</font></b><br><input type="button" class="buttons" value="Tutup" onClick="window.close();" />');
-                return;
-            }
-
 		    $sql1 = "SELECT bpid FROM bill_patient_row WHERE bphid=5 AND regpid=$regpid AND bill_id={$rsc->fields['roid']}";
         	$cek_bpid = $base->dbgetOne($sql1);
         	
@@ -8765,8 +8759,10 @@ class radiologi extends modules
 		));
 	}
 	
-		$tpl->assign(array(
+	
+	$tpl->assign(array(
 			'tinyMCEDisabled' => '0',
+			 '_IS_ALLOW_EXPERTISE' => 't',
 			'_IS_ADMIN' => 't',
 		));
 

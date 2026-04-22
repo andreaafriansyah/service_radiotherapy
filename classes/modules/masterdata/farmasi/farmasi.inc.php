@@ -2305,6 +2305,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
         $kode_poa        = $this->get_var('kode_poa', '', 'txt');
         $kode_poak       = $this->get_var('kode_poak', '', 'txt');
 		$is_reuse		 = $this->get_var('is_reuse', 'f', 'txt');
+	$is_rutin = $this->get_var('is_rutin', 'f', 'txt');
 		$special_reuse		 = $this->get_var('special_reuse', 'f', 'txt');
 		$limit_reuse     = $this->get_var('limit_reuse', 0, 'int');
 		// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
@@ -2468,6 +2469,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$kode_produk = $data_barang->fields['kode_produk'];
 
 				$is_reuse = $data_barang->fields['is_reuse'];
+				$is_rutin = $data_barang->fields['is_rutin'];
 				$special_reuse = $data_barang->fields['special_reuse'];
 				$limit_reuse = $data_barang->fields['limit_reuse'];
 
@@ -2705,7 +2707,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 sellingop,sellingip,minfm,discount,is_aktif,is_askes,harga_beli,is_logistik, satuan_dosis, is_pembulatan, generik, is_oot
 			      	 , route, instruksi_tambahan, jenis_penjamin, lama_hari,nama_brg_alias,keterangan_dosis,acid,reguid,tipe_obat,is_obat_luar,is_depleting_stok
 			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs
-               , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display, is_reuse, limit_reuse, special_reuse) 
+               , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display, is_reuse, limit_reuse, special_reuse, is_rutin) 
 			      	 VALUES 
 			      	 ('".$new_kode_barang."','".$mat_group."','".$lokasi."','".$kd_principal."','".$default."','".$gol."','".$kate_brg."',
 			      	 '".$nm_brg."',".$hrg_dsr.",'".$ket."',0,'".$stok_min."',0,".$hrg_dsr.",0,
@@ -2715,7 +2717,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 0,".$ppn_rj.",".$ppn_ri.",".$mrgn_op.",".$mrgn_ip.",
 			      	 ".$mrgn_op2.",".$mrgn_ip2.",0,0,'".$aktif."','".$askes."',".$hrg_bli.",'".$is_log."','".$satuan_dosis."','".$is_pembulatan."', '".$paten_generik."', '".$is_oot."' 
 			      	 ,'$route_kfa', '$instruksi_tambahan', '$jenis_penjamin', '$lama_hari', '".$nama_brg_alias."','".$keterangan_dosis."',".$atc_class_id.",".$regulatory_id.",".$tipe_obat.",'".$is_obat_luar."','".$is_depleting_stok."', '".$ijin_edar."', '".$is_high_alert."', '".$kode_produk."',".$skid." , '".$jenis_penjamin_umum."' , '".$jenis_penjamin_bpjs."'
-               , '".$kode_brg_lama."', '".$id_konsol."','".$kategori_iso."','".$kontraindikasi."','".$interaksi_obat."','".$subkategori_iso."','".json_encode($arr_komposisi_d)."','".$arr_code_form_kfa[0]."','".$arr_code_form_kfa[1]."', '".$is_reuse."', '".$limit_reuse."', '".$special_reuse."')";
+               , '".$kode_brg_lama."', '".$id_konsol."','".$kategori_iso."','".$kontraindikasi."','".$interaksi_obat."','".$subkategori_iso."','".json_encode($arr_komposisi_d)."','".$arr_code_form_kfa[0]."','".$arr_code_form_kfa[1]."', '".$is_reuse."', '".$limit_reuse."', '".$special_reuse."', '".$is_rutin."')";
 				$ok=$base->dbQuery($sql);
 				//print_r($ok);
 				//die();
@@ -3288,8 +3290,9 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 					 kfa_poak='".$kode_poak."',
 					 is_reuse='".$is_reuse."',
 					 limit_reuse='".$limit_reuse."',
-					 special_reuse='".$special_reuse."'
+					 special_reuse='".$special_reuse."',
 					 -- E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+					 is_rutin='".$is_rutin."'
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
 
@@ -3667,6 +3670,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'vregulatory' => $regulatory ? $regulatory : ($regulatory_id ? $base->dbGetOne("SELECT nama FROM regulatory WHERE reguid = $regulatory_id") : ''),
 			'vregulatory_id' => $regulatory_id,
 			'c_reuse' => $is_reuse == 't' ? 'checked' : '',
+			'cb_rutin' => $is_rutin == 't' ? 'checked' : '',
 			'vlimit_reuse' => $limit_reuse,
 			'special_reuse' => $special_reuse == 't' ? 'checked' : '',
 			//'c_umum' => $jenis_penjamin == 'umum' ? 'checked' : '',
@@ -3676,6 +3680,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'c_inhealth' => $jenis_penjamin == 'inhealth' ? 'checked' : '',
 
             'DISP_LOG'              => ($is_log=='t')?'style="display:none"':'',//RIOOO
+	    'SHOW_ON_LOG' => ($is_log=='t') ? '' : 'style="display:none"',
 			'DISP_REUSE'			=> ($is_reuse != 't') ? 'style="display:none"' : '',//RIOOO
 			'DISP_DROP'    => ($skid=='1' || $skid =='2' || $skid =='3')?'style="pointer-events:none"':'', 
 			'Data Obat/Alkes'		=> $dt_jg,

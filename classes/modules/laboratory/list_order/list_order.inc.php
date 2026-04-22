@@ -4896,7 +4896,7 @@ class list_order extends laboratory
             $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
             if($sysmex_mode == 't')
 	    {
-		    $cek_lis = $base->dbgetone("SELECT ono FROM laboratory_bridging_order_chem where trim(ono)='".$locid."'");
+		  $cek_lis = $base->dbgetone("SELECT no_order FROM bridging_lis where no_order=".$locid.""); 
                   if($cek_lis){
                     $stat = 'RP';
                   }else{
