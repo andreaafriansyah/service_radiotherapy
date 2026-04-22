@@ -4578,8 +4578,13 @@
             $klinik = $this->get_var('klinik');
             $dokter = $this->get_var('dokter');
             $tanggal = $this->get_var('tanggal');
-            $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+	    //$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
             $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+	    if ($room == 'ICU' || $room == 'NICU' || $room == 'PICU') {
+                    $tgl1 = date('d-m-Y', strtotime('-1 month', strtotime($tgl2)));
+            } else {
+                    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+            }
             $klinik = $this->get_var('klinik', '', 'txt');
             $norm	        = trim($this->get_var('norm', '', 'txt'));
             $pid		= str_replace("-","",$norm);

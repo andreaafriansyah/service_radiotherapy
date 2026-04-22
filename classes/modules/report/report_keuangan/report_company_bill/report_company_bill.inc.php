@@ -15024,6 +15024,14 @@ if($is_inpatient=='a'){
 		$ifirm_name = $base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id=".$ifirm_id);
 		$sqli = array();
 
+		$ada_diskon = false;
+                foreach ($discount_rp as $gaaid => $disc_val) {
+                        if ($disc_val > 0) {
+                                $ada_diskon = true;
+                                break;
+                        }
+                }
+
 		//$mytot = 0;
 		$base->db->beginTrans();
 
@@ -15052,6 +15060,9 @@ if($is_inpatient=='a'){
 																			insurance_firm b
 																	 WHERE a.coid = b.ifirm_id AND
 																			a.gaaid = ".$get_gaaid);
+		// Tentukan status berdasarkan ada/tidaknya diskon
+    		$status = $ada_diskon ? 3 : 4; // 3: Tobe Approved, 4: Approved
+    		$is_posted = $ada_diskon ? 'f' : 't';
 
 		$sqli[] = "INSERT INTO gl_trans (gttid,trans_date,description,create_id,modify_id,reff_id) 
 							 VALUES (21,'".$format_cbidate."','AR Receipt From Guarantor {$comp_names}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},{$ifirm_id})";
@@ -15175,7 +15186,7 @@ if($is_inpatient=='a'){
 		// $cek = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_group='accounting' AND setup_name='auto_posting'");
 		// if ($cek == 't')
 		// {
-			$sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
+			$sqli[] = "UPDATE gl_trans SET is_posted='$is_posted' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
 		// }
 
 		#print_r($sqli);die();
