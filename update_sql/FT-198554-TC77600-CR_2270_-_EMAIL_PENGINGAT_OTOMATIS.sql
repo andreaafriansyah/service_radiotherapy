@@ -19,6 +19,24 @@ ALTER TABLE ar_reminder_log OWNER TO terakorp;
 CREATE UNIQUE INDEX ux_ar_reminder_unique
 ON ar_reminder_log (gaaid, invoice_num, reminder_type);
 
+CREATE TABLE ar_estatement_log (
+    aelid           SERIAL PRIMARY KEY,
+
+    invoice_num     VARCHAR(100) NOT NULL,
+    coid            INT NOT NULL,
+
+    sent_date        DATE NOT NULL,
+	period_start     DATE NOT NULL,
+	period_end       DATE NOT NULL,
+
+    status          VARCHAR(10) NOT NULL,   -- SENT | FAILED
+    error_message text NULL,
+    created_time     TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
+	CONSTRAINT ar_estatement_log_pkey PRIMARY KEY (aelid)
+);
+
+ALTER TABLE ar_estatement_log OWNER TO terakorp;
+
 
 --------------
 --Config

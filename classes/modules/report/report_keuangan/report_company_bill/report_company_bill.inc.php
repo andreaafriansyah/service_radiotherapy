@@ -29980,11 +29980,11 @@ if($val['gcid']<>0)
 
 	function sub_cron_send_ar_reminder($base)
 	{
-	error_reporting(-1);
-	ini_set('display_errors', 1);
-	error_reporting(E_ALL & ~E_NOTICE);
-	//die("here");
-	$base->db->debug=true;
+		/*error_reporting(-1);
+		ini_set('display_errors', 1);
+		error_reporting(E_ALL & ~E_NOTICE);
+		die("here");
+		$base->db->debug=true;*/
 		// HARD STOP kalau weekend
 		$dow = date('N'); // 6=Sat, 7=Sun
 		if ($dow >= 6) return;
@@ -30057,13 +30057,11 @@ if($val['gcid']<>0)
 		$email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
 
 		// Kebututan testing
-		$testEmail = "dea.restian@smhg.co.id";
+		//$testEmail = "ariyanto@teramedik.com";
 		//$sendTo = ($testEmail) ? $testEmail : $ar['addr_email'];
 
 		 // Split multiple emails jika ada (Hanya beberapa penjamin)
-		$emailList = $testEmail ? 
-			array_map('trim', explode(',', $testEmail)) : 
-			array_map('trim', explode(',', $ar['addr_email']));
+		$emailList =  array_map('trim', explode(',', $ar['addr_email']));
 		
 		// Filter dan validasi email
 		$emailList = array_filter($emailList, function($email) {
@@ -30111,17 +30109,17 @@ if($val['gcid']<>0)
 				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
 
 				<ul>
-                        <li>Nama : <b>{$namaKanit}</b></li>
-                        <li>Email : <b>{$emailKanit}</b></li>
-                        <li>No Telp : <b>{$telpKanit}</b></li>
-                </ul>
+                                        <li>Nama : <b>$nama_keu </b></li>
+                                        <li>Email : <b>$email_keu </b></li>
+                                        <li>No Telp : <b>$nomor_keu </b></li>
+                                </ul>
 
 
 				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
 
 				<p>Hormat kami,<br>
 				<b>{$direktur}<br></b>
-				Direktur Keuangan</p>
+				Direktur</p>
 				";
 
 		} else if ($ar['diff_day'] == -5) {
@@ -30180,7 +30178,7 @@ if($val['gcid']<>0)
 
 				<p>Hormat kami,<br>
 				<b>{$direktur}<br></b>
-				Direktur Keuangan</p>
+				Direktur</p>
 				";
 
 		} else if ($ar['diff_day'] == -19) {
@@ -30240,7 +30238,7 @@ if($val['gcid']<>0)
 
 				<p>Hormat kami,<br>
 				<b>{$direktur}<br></b>
-				Direktur Keuangan</p>
+				Direktur</p>
 				";
 		}
 
@@ -30312,7 +30310,7 @@ if($val['gcid']<>0)
 
 	function sub_cron_send_ar_estatement($base)
 	{
-		$base->db->debug=true;
+		//$base->db->debug=true;
 		$today      = date('Y-m-d');
 		$day        = date('j');
 		$dow        = date('N'); // 1=Mon ... 7=Sun
@@ -30322,7 +30320,7 @@ if($val['gcid']<>0)
 		* CEK JADWAL KIRIM
 		* =============================== */
 
-		$sendToday = true; // kebutuhan testing
+		//$sendToday = true; // kebutuhan testing
 
 		// Jika tanggal 8 & weekday
 		if ($day == 8 && $dow <= 5) {
@@ -30385,8 +30383,8 @@ if($val['gcid']<>0)
 	{
 		$coid       = $firm['coid'];
 		$firmName   = $firm['ifirm_name'];
-		//$emailTo    = $firm['addr_email'];
-		$emailTo = 'umar.syahrifudin@teramedik.com'; // kebutuhan testing
+		$emailTo    = $firm['addr_email'];
+		//$emailTo = 'umar.syahrifudin@teramedik.com'; // kebutuhan testing
 
 		// Jika ada beberapa email
 		$emailList = array_map('trim', explode(',', $emailTo));
@@ -30679,7 +30677,7 @@ if($val['gcid']<>0)
 			ORDER BY f.mydate
 		";
 		
-		$sqlDetail = "
+		$sqlDetail_hide = "
 			-- BELUM BAYAR (nilai positif)
 			SELECT 
 				f.mydate,
@@ -30752,6 +30750,77 @@ if($val['gcid']<>0)
 			ORDER BY mydate
 		";
 
+		$sqlDetail = "SELECT 
+			x.mydate,
+			x.invoice_num,
+			x.nilai,
+			g.bank_account,
+			g.nomor_rekening_a_r,
+			g.bank_account_atas_nama,
+			g.cabang
+			FROM (
+
+				-- =========================
+				-- BELUM BAYAR
+				-- =========================
+				SELECT
+				f.mydate,
+				f.invoice_num,
+				SUM(ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0))) AS nilai,
+				f.coid
+				FROM gl_ap_ar f
+				JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+				WHERE f.coid = $coid
+				AND DATE(f.mydate) BETWEEN DATE('$startDate') AND DATE('$endDate')
+				AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0)) <> 0
+				GROUP BY f.invoice_num, f.mydate, f.coid
+
+				UNION ALL
+
+				-- =========================
+				-- SUDAH BAYAR
+				-- =========================
+				SELECT
+				DATE(g.trans_date) AS mydate,
+				inv.invoice_num,
+				-1 * d.credit AS nilai,
+				f.ifirm_id AS coid
+				FROM v_gl_trans g
+				JOIN gl_transdetail d 
+				ON g.gltid = d.gltid
+
+				JOIN LATERAL (
+					SELECT unnest(regexp_matches(
+						d.detailnote,
+						'(AR-[0-9]{4}/[0-9]{2}/[0-9]{2}/[0-9]+)'
+					)) AS invoice_num
+				) inv ON TRUE
+
+				JOIN insurance_firm f 
+				ON (
+					CASE 
+					WHEN g.reff_id = 0 THEN (
+						SELECT x.other_id 
+						FROM gl_transdetail x
+						WHERE x.gltid = g.gltid 
+						AND x.reff_id IS NOT NULL 
+						LIMIT 1
+					)
+					ELSE g.reff_id 
+					END
+				) = f.ifirm_id
+
+				WHERE g.gttid = 21
+				AND g.is_posted = TRUE
+				AND d.credit > 0
+				AND d.gttid_type = 1
+				AND DATE(g.trans_date) BETWEEN DATE('$startDate') AND DATE('$endDate')
+				AND f.ifirm_id = $coid
+
+			) x
+			JOIN insurance_firm g ON g.ifirm_id = x.coid
+			ORDER BY x.nilai,x.mydate, x.invoice_num ";
+
 		$rs = $base->dbQuery($sqlDetail);
 
 		$total = 0;
@@ -30768,7 +30837,9 @@ if($val['gcid']<>0)
 		}
 
 		while(!$rs->EOF) {
-			$total += $rs->fields['nilai'];
+			if ($rs->fields['nilai'] > 0) {
+				$total += $rs->fields['nilai'];
+			}
 
 			$tpl->assignDynamic('row', [
 				'NO'           => $no++,
@@ -30788,24 +30859,29 @@ if($val['gcid']<>0)
 		$nomor_marketing = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_marketing_email_ar'");
 		$nomor_keuangan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_keuangan_email_ar'");
 
-		$rs_bank_account			=$rs->fields['bank_account'];
+		// Kontak Keuangan AR
+        $nama_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_keuangan_ar'");
+    	$nomor_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_keuangan_ar'");
+        $email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
+
+        //Kontak Marketing AR
+        $nama_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_marketing_ar'");
+    	$nomor_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_marketing_ar'");
+        $email_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_marketing_ar'");
+
+		/*$rs_bank_account			=$rs->fields['bank_account'];
 		$rs_nomor_rekening_a_r		=$rs->fields['nomor_rekening_a_r'];
 		$rs_bank_account_atas_nama	=$rs->fields['bank_account_atas_nama'];
 		$rs_cabang					=$rs->fields['cabang'];
-		$nama_perusahaan 			= 'PT. SENTRA MEDIKA PERSADA';
+		$nama_perusahaan 			= 'PT. SENTRA MEDIKA PERSADA';*/
 
-        if ($rs_bank_account !='' || $rs_nomor_rekening_a_r !='' || $rs_bank_account_atas_nama !='' || $rs_cabang !=''){
-            $bank_account   = $rs_bank_account;
-            $account_num    = $rs_nomor_rekening_a_r;
-            $branch         = $rs_cabang;
-            $scomp_rek 		= $rs_bank_account_atas_nama;
-            
-        }else{
-            $bank_account   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bank_account'");
-            $account_num    = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bank_transfer'");
-            $branch         = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='bank_branch'");
-            $scomp_rek 		= $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ar_company_rek'");
-        }
+        $sqlBank = "SELECT bank_account, nomor_rekening_a_r, bank_account_atas_nama,cabang FROM insurance_firm WHERE ifirm_id = $coid";
+		$rsBank = $base->dbQuery($sqlBank);
+
+		$bank_account   = $rsBank->fields['bank_account'];
+		$account_num    = $rsBank->fields['nomor_rekening_a_r'];
+		$branch         = $rsBank->fields['cabang'];
+		$scomp_rek      = $rsBank->fields['bank_account_atas_nama'];
         
 		$tpl->assign([
 			'TITLE'            => 'CLIENT e-STATEMENT',
@@ -30822,6 +30898,12 @@ if($val['gcid']<>0)
 			'NOREK_BANK'	   => $account_num,
 			'AN_BANK'		   => $scomp_rek,
 			'PERIODE'		   => $periode,
+			'KEU_NAMA' 		   => $nama_keu,
+			'KEU_NOMOR' 	   => $nomor_keu,
+			'KEU_EMAIL' 	   => $email_keu,
+			'MAR_NAMA' 		   => $nama_mark,
+            'MAR_NOMOR' 	   => $nomor_mark,
+            'MAR_EMAIL' 	   => $email_mark,
 			'ERRMSG'           => ''
 		]);
 
