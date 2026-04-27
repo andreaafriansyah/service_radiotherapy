@@ -33,10 +33,6 @@ var PatientNotes = {
         $('#soap-history').trigger('click');
       }
     }
-
-    if(TIDAK_ADA_ALERGI == 't'){
-        $('.no-alergic').trigger('click');
-    }
   },
 
   loadVars: function() {
@@ -471,7 +467,7 @@ var PatientNotes = {
         dataType: 'JSON',
         cache: true,
         success: function(data) {
-          
+
           if ( data.success ) {
             var arr_alergi = [];
             $.each(data.data, function(k,v){
@@ -1516,9 +1512,14 @@ $('#tabResume .resume-content').load(
           type    : 'GET', // typena bisana GET uy ga bisa POST
           dataType: 'JSON',
           success : function(d) {
+	    console.log(d,'wkwkwk');
             if (d.count > 0) {
               openModal('tplWarningTempData');
-            }
+            } else {
+	      if(TIDAK_ADA_ALERGI == 't'){
+           	$('.no-alergic').trigger('click');
+              }
+	    }
           }
         });
 
@@ -6257,6 +6258,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
             }
             else
             {
+		    var ada_sess_alergi = false;
               $.each(v, function(x, y) {
                 
                 console.log('setSoapValue', x, y, v);
@@ -6353,11 +6355,17 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
                   }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
+		    ada_sess_alergi = true;
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
-                  } else {
+                  } else if(x == 'alg'){
+		    if(y == 'Other : Tidak Ada Alergi'){
+			$('.no-alergic').trigger('click');
+		    }
+		    ada_sess_alergi = true;
+		  } else {
 
                       if(x == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
@@ -6371,6 +6379,11 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                 }
 
               });
+	      if(ada_sess_alergi == false){
+		if(TIDAK_ADA_ALERGI == 't'){
+                        $('.no-alergic').trigger('click');
+                }
+	      }
             }
             
           });
