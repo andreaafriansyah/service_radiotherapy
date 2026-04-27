@@ -33,6 +33,10 @@ var PatientNotes = {
         $('#soap-history').trigger('click');
       }
     }
+
+    if(TIDAK_ADA_ALERGI == 't'){
+        $('.no-alergic').trigger('click');
+    }
   },
 
   loadVars: function() {
@@ -7414,7 +7418,7 @@ function LihatResep()
 }
 
 function chk_alergi(x){
-  if(x === true){
+  if(x === 't'){
     alert('Pasien sudah memiliki riwayat alergi pada kunjungan sebelumnya, apabila anda menyatakan Pasien tidak memiliki alergi, data alergi sebelumnya akan otomatis terhapus ketika anda menyimpan SOAP.')
   }
 }
