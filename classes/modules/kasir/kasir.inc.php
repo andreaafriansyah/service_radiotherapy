@@ -2341,7 +2341,7 @@ class kasir extends modules
 	$sql = "SELECT  (SELECT SUM(x.amount) FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 3) as total_disc, 
 			a.*, k.name_real AS user_tunda
             ,DATE(a.bill_date) as tgl_bill
-              ,(SELECT MAX(ifirm_id) FROM bill_patient_row WHERE regpid={$regpid}) AS ifirm
+              ,COALESCE((SELECT MAX(ifirm_id) FROM bill_patient_row WHERE regpid={$regpid}),r.ifirm_id) AS ifirm
             /*,((a.total_amount) -   (SELECT SUM(COALESCE(b.amount,0))
                           FROM bill_patient_payment b WHERE b.bpid=a.bpid)
                                - (SELECT coalesce(SUM((CASE WHEN COALESCE(k.is_closed,'f')='f' THEN j.credit ELSE 0 END)) ,0)
@@ -2362,6 +2362,7 @@ class kasir extends modules
               (select max(y.name_real)  from person y where a.create_id=y.pid) as bill_by,
               a.bill_type || '-' || a.bill_no as bill_number
         FROM  bill_patient a LEFT JOIN person k ON a.tunda_id = k.pid
+		JOIN regpatient r ON a.regpid = r.regpid
         WHERE   a.regpid='{$regpid}' AND a.is_apotik='f'
         ORDER BY a.bill_date DESC, a.bpid";		
     //die($sql);
