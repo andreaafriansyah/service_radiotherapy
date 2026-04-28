@@ -601,8 +601,13 @@ class SatuSehat extends Modules
   {
     $tpl = $base->_get_tpl('satusehat_radiologi_loinc_edit.html');
     $rsid = $this->get_var('rsid', 0, 'int');
+    $from = $this->get_var('from', '', 'txt');
 
-    $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+		if ($from == 'tindakan') {
+       $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM poly_tdk_list WHERE ptiid = {$rsid}");
+    } else {
+      $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+    }
 
     $tpl->assign(array(
       'Kode Satusehat' => $base->getLang('Kode Satusehat'),
@@ -616,6 +621,7 @@ class SatuSehat extends Modules
       'nama_rad_loinc' => $radiologiSetup->fields['nama_rad_loinc'],
       'group_rad_loinc' => $radiologiSetup->fields['group_rad_loinc'],
       'display_rad_loinc' => $radiologiSetup->fields['display_rad_loinc'],
+      'from' => $from,
     ));
 
     $this->tpl = &$tpl;
@@ -623,15 +629,21 @@ class SatuSehat extends Modules
 
   public function sub_update_satusehat_radiologi_loinc($base)
   {
-    // $base->db->debug = true;
+    //$base->db->debug = true;
 
     $rsid = $this->get_var('rsid');
     $kode_rad_loinc = $this->get_var('kode_rad_loinc');
     $nama_rad_loinc = $this->get_var('nama_rad_loinc');
     $group_rad_loinc = $this->get_var('group_rad_loinc');
     $display_rad_loinc = $this->get_var('display_rad_loinc');
+    $from = $this->get_var('from', '', 'txt');
 
-    $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+		if ($from == 'tindakan') {
+       $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM poly_tdk_list WHERE ptiid = {$rsid}");
+    } else {
+      $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+    }
+
     $loincUpdateQuery = $base->db->getUpdateSQL($radiologiSetup, array(
       'kode_rad_loinc' => $kode_rad_loinc,
       'nama_rad_loinc' => $nama_rad_loinc,
