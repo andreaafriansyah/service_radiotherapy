@@ -4946,8 +4946,8 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 						$subHeader[] = 'UNIT COST';
 
 						// ===== HEADER ATAS (SUITE:2 tepat di atas DR) =====
-						//$hdr[] = $class_name;
-						$hdr[] = str_pad($class_name, 20, " ");
+						$hdr[] = $class_name;
+						//$hdr[] = str_pad($class_name, 20, " ");
 
 						// isi kosong sesuai jumlah sub header
 						for($i=1; $i<count($subHeader); $i++){
