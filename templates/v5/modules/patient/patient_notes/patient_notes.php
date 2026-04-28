@@ -3412,7 +3412,7 @@
     // jika ada perubahan di function ini, harus update juga di function sub_apiSaveTindakan($base)
     function _insertTindakan($base, $regpid, $ifirm_id)
     {
-      if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       if ( !$regpid ) die('regpid kosong (tdk) ' . $regpid);
 

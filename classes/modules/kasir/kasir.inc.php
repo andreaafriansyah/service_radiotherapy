@@ -24274,7 +24274,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis ($base) /*{{{*/
     {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				if ($this->get_var('mod') == 'pelayanan_jaminan_kasir'){
 	        $tpl = $base->_get_tpl('konfirmasi_penunjang_medis_bpjs.html');
 				}else{
@@ -24412,7 +24412,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
                         SELECT a.regpid, 16 AS did, a.tgl_order AS tgl_tindakan, b.roid AS bill_id
                         FROM radiologi_order_mst a
-                        LEFT JOIN radiologi_order b ON a.romid = b.romid
+                        JOIN radiologi_order b ON a.romid = b.romid
                         WHERE DATE(a.tgl_order) BETWEEN '$tgl1' and '$tgl2'
 
 			UNION ALL
