@@ -15464,7 +15464,10 @@ function sub_aging_ap_old($base)/*{{{*/
                 ,c.nama_supp AS coname
                 ,coalesce(d.other_id||' - ','')|| d.name_real AS nama
                 ,f.disc AS disc_rp, f.ppn, f.other_cost AS bi_materai, f.pph, f.ongkir
-                ,f.tot_inv, f.gltid, h.no_invoice,f.invs,f.ots_dp, f.cicilan,f.retur,x.retur_detail,x.kode_retur,x.tgl_retur, get_name(h.create_id) AS user_create
+                ,f.tot_inv, f.gltid, h.no_invoice,f.invs,f.ots_dp, f.cicilan,f.retur--,x.retur_detail,x.kode_retur,x.tgl_retur
+		, x.retur_detail,x.kode_retur
+		, x.tgl_retur
+		, get_name(h.create_id) AS user_create
                 , g.other_reff_code,g.reff_code as no_app
             FROM header_invoice h  
                 INNER JOIN gl_ap_ar a ON(a.id_group=h.hiid)
@@ -15481,26 +15484,36 @@ function sub_aging_ap_old($base)/*{{{*/
                     abs(sum(case when a.gttid_type=3 then (a.debet-a.credit) else 0 end)) as ppn,
                     abs(sum(case when a.gttid_type=4 then (a.debet-a.credit) else 0 end)) as ongkir,
                     abs(sum(case when a.gttid_type=5 then (a.debet-a.credit) else 0 end)) as other_cost,
-										abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
-                    abs(sum(case when a.gttid_type=7 AND a.coaid = 4397 then (a.credit-a.debet) else 0 end)) as pph,
+		    abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
+                    abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as pph,
                     (sum(case when a.gttid_type in (8) AND a.coaid NOT IN (6129) then (a.debet-a.credit) else 0 end)) as ots_dp,
                     (sum(case when a.gttid_type=9 then (a.debet-a.credit) else 0 end)) as cicilan,
-                    abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur
+                    abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as retur 
                   from gl_transdetail a
                   where a.gttid=6
                   group by a.gltid
                 ) f ON (e.gltid=f.gltid AND f.gttid=6)
                 LEFT JOIN (
-                select a.gltid, max(a.gttid) as gttid,a.gltdid,b.reff_code as kode_retur,DATE(b.trans_date) as tgl_retur,
-                    abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur_detail
-                  from gl_transdetail a
-                  join gl_transdetail b ON (a.reff_id = b.gltdid)
-                  where a.gttid=6 AND a.gttid_type = 20
-                  group by a.gltid,a.gltdid,b.reff_code,DATE(b.trans_date)
-                ) x ON (e.gltid = x.gltid AND x.gttid = 6)
-            WHERE h.hiid IN ($hiid)
-            ORDER BY a.gaaid";
-     //$this->myprint_r($sql);
+               	  SELECT 
+        a.gltid, 
+        SUM(
+            CASE 
+                WHEN a.gttid_type = 20 
+                THEN (a.credit - a.debet) 
+                ELSE 0 
+            END
+        ) AS retur_detail,
+        STRING_AGG(DISTINCT b.reff_code, ',') AS kode_retur,
+        STRING_AGG(DISTINCT DATE(b.trans_date)::text, ',') AS tgl_retur
+    FROM gl_transdetail a
+    JOIN gl_transdetail b ON (a.reff_id = b.gltdid)
+    WHERE a.gttid = 6 
+      AND a.gttid_type = 20
+    GROUP BY a.gltid 
+                ) x ON (e.gltid = x.gltid)
+            WHERE h.hiid IN ($hiid)	
+            ORDER BY a.gaaid"; 
+     
     $rs = $base->dbquery($sql);
     if ($rs->EOF)
     {
@@ -29734,7 +29747,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_list_finance_dp($base)
   {
-//    $base->db->debug = true;
+    if($this->S['userdata']->pid == 1)$base->db->debug = true;
     
     $tpl = $base->_get_tpl('list_finance_dp.html');
 
