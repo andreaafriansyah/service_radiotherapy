@@ -7544,7 +7544,7 @@ print_r($response);
                             LEFT JOIN poly_tdk_list ON (poly_tdk_list.ptiid = bill_patient_row.base_id)
                             LEFT JOIN mst_barang ON (mst_barang.mbid = bill_patient_row.base_id)
                             LEFT JOIN equipment on (bill_patient_row.base_id=equipment.eqid)
-                            WHERE bill_patient_row.regpid = {$regpid}";
+                            WHERE bill_patient_row.regpid = {$regpid} and status_obat is null";
                 $rs_harga = $base->dbQuery($sql_harga);
                 
                 if($rs_harga->fields['non_bedah'])
@@ -7628,7 +7628,8 @@ print_r($response);
                                 LEFT JOIN general j ON (a.regpid=j.regpid)
                                 LEFT JOIN (
                                       SELECT SUM(COALESCE(amount,0)+COALESCE(potongan,0)) AS allbill,SUM(potongan) as dijamin,regpid
-                                                FROM bill_patient_row 
+						FROM bill_patient_row 
+						where status_obat is null
                                                     GROUP BY regpid
                                             ) k ON (a.regpid=k.regpid)
                                 LEFT JOIN (
