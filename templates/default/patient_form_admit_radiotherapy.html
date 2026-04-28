@@ -1555,18 +1555,11 @@ function opjamin()
 {
   var str;  
   var lay = $("input[name=lay]:checked").val();   
-  
-    str='?mod=radiotherapy_set_paket&regpid=&pid={PID}&from=rdtregis&{SID}';
+  let fgid = $('#fgid').val();
 
-  /*if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
-  {
-    str+='&ifirm_id='+document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value;
-    str+='&firm_member='+document.frm.firm_member.options[document.frm.firm_member.selectedIndex].value;
-    str+='&bagian='+document.frm.bagian.value+'&subgroup='+document.frm.subgroup.value+'&nopeg='+document.frm.nopeg.value;
-    str+='&nama_pegawai='+document.frm.nama_pegawai.value+'&hub_pegawai='+document.frm.hub_pegawai.value;
-    str+='&pasien_tipe='+document.frm.pasien_tipe.value;
-    str+='&ltpid='+document.frm.ltpid.value;
-  }*/
+    str='?mod=radiotherapy_set_paket&regpid=&pid={PID}&fgid='+fgid+'&from=rdtregis&{SID}';
+
+  
   NewWindow(str,'Select Test Lab',1000,600,'yes');
   //f.action = "?mod=patient_admit_laboratory&tipe=3&cmd=admit_lab&pid=" + f.pid.value + "&ifirm_id=" + f.ifirm_id.value + "&pop_win=yes";
   //f.submit();
