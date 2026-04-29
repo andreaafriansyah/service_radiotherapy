@@ -1291,7 +1291,8 @@ where htl.regpid=$regpid)
 	function sub_get_icd9($base){
 		$aui = $this->get_var('aui');
 		
-		$sql ="SELECT a.aui,a.cui,a.code,a.str,(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, snomedct_procedure_code
+		$sql ="SELECT a.aui,a.cui,a.code,a.str,
+				(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, snomedct_procedure_code
 				FROM icd9_rel a LEFT JOIN icd9 b ON (a.aui = b.paui)
                 WHERE b.paui IS NULL AND a.aui='{$aui}'";
 		$rs  = $base->dbQuery($sql);
