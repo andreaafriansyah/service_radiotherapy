@@ -7251,7 +7251,7 @@ print_r($response);
     //  e : edit icd
     function sub_detail_eclaim_popup($base)
     {
-        //if($this->S['userdata']->pid == 1) $base->db->debug =true;
+        if($this->S['userdata']->pid == 1) $base->db->debug =true;
 
         //kalo session login'a habis
         //login ulang dulu, biar ga error nyari NIK'a
@@ -7543,8 +7543,15 @@ print_r($response);
                             FROM bill_patient_row
                             LEFT JOIN poly_tdk_list ON (poly_tdk_list.ptiid = bill_patient_row.base_id)
                             LEFT JOIN mst_barang ON (mst_barang.mbid = bill_patient_row.base_id)
-                            LEFT JOIN equipment on (bill_patient_row.base_id=equipment.eqid)
-                            WHERE bill_patient_row.regpid = {$regpid} and status_obat is null";
+			    LEFT JOIN equipment on (bill_patient_row.base_id=equipment.eqid)
+			    LEFT JOIN (
+				SELECT bb.bpid, MAX(bb.ifirm_id) as ifirm_id
+			    	FROM bill_patient aa
+ 		       		LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
+        			WHERE bb.pay_type=3 AND ifirm_id IN ($firm_bpjs)
+        			GROUP BY bb.bpid
+			    ) l ON (bill_patient_row.bpid=l.bpid)
+			    WHERE bill_patient_row.regpid = {$regpid} and status_obat is null AND l.ifirm_id IN ($firm_bpjs)";
                 $rs_harga = $base->dbQuery($sql_harga);
                 
                 if($rs_harga->fields['non_bedah'])
@@ -7593,7 +7600,7 @@ print_r($response);
                                (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight::NUMERIC*1000)::varchar END) as weight,
                                (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1 
                                 ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
-                                k.allbill as dijamin, k.allbill as real_dijamin,
+                                k.allbill - coalesce(m.wajib_bayar, 0) as dijamin, k.allbill - coalesce(m.wajib_bayar, 0) as real_dijamin, 
                                 to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new,
                                 y.nama_tarif,b.old_rm,
                               ( CASE WHEN coalesce(tarif_rs_non_bedah,NULL) IS NOT NULL THEN tarif_rs_non_bedah  ELSE {$harga_conf[1]}  END ) as tarif_rs_non_bedah,
@@ -7640,7 +7647,7 @@ print_r($response);
                                                     GROUP BY regpid, bb.ifirm_id
                                             ) l ON (a.regpid=l.regpid)
                                 LEFT JOIN (
-                                      SELECT SUM(bb.amount) AS wajib_bayar,aa.regpid
+                                      SELECT SUM(bb.amount - bb.pembulatan_akhir) AS wajib_bayar,aa.regpid
                                                 FROM bill_patient aa
                                                     LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
                                                     WHERE bb.pay_type=1
