@@ -111,7 +111,35 @@ class authentifikasi extends Modules
 			if($rsx->EOF) 
 				die('<script language="javascript">alert(\'Tidak mempunyai otoritas!\'); window.close();</script>');
 			
-		}else{
+		} else if ($autgid == 1) {
+			$explode_id = explode('_',$id);
+			$bpid = $explode_id[3];
+
+			# S: PF-216647-TC86968
+                        //periksa apakah AP doctor sudah di create atau belon
+                        $ap_created = $base->dbGetOne("SELECT bpid FROM ap_medical_service WHERE bpid=".$bpid);
+
+                        //validasi kalo ap doctor sudah create
+                        if ($ap_created != '')
+                        {
+                                die("<script language='javascript'>
+                            alert('Doctor fee untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                            window.close();
+                        </script>");
+                        }
+
+                        // cek apakah sudah di buat ar company - nya
+                        $ar_created = $base->dbGetOne("SELECT bpid FROM gl_ar_ap_jo WHERE bpid=".$bpid);
+                        if ($ar_created != '')
+                        {
+                                die("<script language='javascript'>
+                            alert('AR Company Bill untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                            window.close();
+                        </script>");
+			}
+			# E: PF-216647-TC86968
+
+		} else {
 			$autid = "$('#autid').val()";
 			$login_autid = $base->dbGetOne("
     						SELECT autid
