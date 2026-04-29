@@ -3834,6 +3834,30 @@ if ($this->S['userdata']->pid == 1) {
 		$bpid = $this->get_var('bpid');
 		$verifikasipass = $this->get_var('verifikasipass');
 
+		# S: PF-216647-TC86968
+                //periksa apakah AP doctor sudah di create atau belon
+                $ap_created = $base->dbGetOne("SELECT bpid FROM ap_medical_service WHERE bpid=".$bpid);
+
+                //validasi kalo ap doctor sudah create
+                if ($ap_created != '')
+                {
+                        die("<script language='javascript'>
+                    alert('Doctor fee untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                    window.close();
+                </script>");
+                }
+
+                // cek apakah sudah di buat ar company - nya
+                $ar_created = $base->dbGetOne("SELECT bpid FROM gl_ar_ap_jo WHERE bpid=".$bpid);
+                if ($ar_created != '')
+                {
+                        die("<script language='javascript'>
+                    alert('AR Company Bill untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                    window.close();
+                </script>");
+		}
+		# E: PF-216647-TC86968
+
 		$tpl->assign(array(
 		  	'TITLE'	   => $base->getLang('Verifikasi Pembatalan Pembayaran'),
 		  	'NOTES'	   => $base->getLang('Alasan Pembatalan'),
