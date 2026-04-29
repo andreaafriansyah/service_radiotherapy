@@ -3,9 +3,31 @@
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
 <script language="javascript">
+
+	function toggleTypeCob() {
+		var is_cob = $('#is_cob').val();
+		var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+
+		if (tipe_pasien_sentra !== 'asuransi' && tipe_pasien_sentra !== 'perusahaan') {
+			$('#tcob').hide();
+			return;
+		}
+
+		if (parseInt(is_cob) === 2) {
+			$('#tcob').hide();
+			$('#type_cob').val('');
+		} else {
+			$('#tcob').show();
+		}
+	}
+
 	$( document ).ready(function() {
 		$("select[name='ifirm_id']").select2();
 		$("select[name='ptiid']").select2();
+		$("select[name='coorporate']").select2();
+
+		toggleTypeCob();
+		
 		$('#individu_perujuk, [name="terapis"]').select2({
 			dropdownPosition: 'below',
 			width: '100%',
@@ -875,13 +897,49 @@ function bpjs_popup(){
 				
 				<div class="clear-fix"></div>
 
-				<fieldset class="hlf" id="jamin" style="display : {VDISP}">
+				<!-- <fieldset class="hlf" id="jamin" style="display : {VDISP}">
 					<div class="perusahaan-sentra">
 						<label>{PENJAMIN_A}</label>
-						<!-- {VPENJAMIN_A} -->
+						 {VPENJAMIN_A}
 						<input type="text" name="firm_txt" id="firm_txt" />
 					</div>
+				</fieldset>  -->
+
+				<fieldset id="asuransi_tpa" class="thd">
+					<div>
+						<label>{{Asuransi}}</label>
+						{VFIRM_TPA}
+					</div>
 				</fieldset>
+
+				<fieldset id="tpa" class="thd">
+					<div>
+						<label>{{TPA}}</label>
+						{VMST_TPA}
+					</div>
+				</fieldset>
+
+				<fieldset id="coorporate" class="thd">
+					<div>
+						<label>{CORP_RED}</label>
+						{VCOORPORATE}
+					</div>
+				</fieldset>
+
+				<fieldset id="icob" class="thd">
+					<div>
+						<label>{{COB}}</label>
+						{CB_ISCOB}
+					</div>
+				</fieldset>
+
+				<fieldset id="tcob" class="thd">
+					<div>
+						<label>{{Tipe COB}}</label>
+						{CB_TYPECOB}
+					</div>
+				</fieldset>
+
 				<fieldset class="hlf sentra-jamin" id="jamin1" style="display : {VDISP}">
 					<div>
 						<label>{NOPEG} / No. Polis</label>
@@ -1241,16 +1299,25 @@ custom_sentra();
 function custom_sentra(){
   var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
   var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS 
+
+  $('#asuransi_tpa').hide();
+  $('#tpa').hide();
+  $('#coorporate').hide();
+  $('#icob').hide();
+  $('#tcob').hide();
+  toggleTypeCob();
+
   if(tipe_pasien_sentra == 'perusahaan'){
-    $('.perusahaan-sentra').hide();
 	$('#sentra-fasker-bpjs').hide();
 	$('#jamin10').hide();
 	$('.sentra-jamin').show();
 	$('#tblbpjs').hide();
+	$('#coorporate').show();
+    $('#icob').show();
+    $('#tcob').show();
   } else if(tipe_pasien_sentra == 'bpjs'){
 	$('#tblbpjs').hide();
 	$('#sentra-fasker-bpjs').show();
-	 $('.perusahaan-sentra').hide();
 	$('.sentra-jamin').hide();	
 	$('.jamin-sentra').hide();
 	$('#sentra-penjamin').hide();
@@ -1269,6 +1336,11 @@ function custom_sentra(){
 
 	$('#sentra-fasker-bpjs').hide();
 	$('#tblbpjs').hide();
+	$('#asuransi_tpa').show();
+    $('#tpa').show();
+    $('#coorporate').show();
+    $('#icob').show();
+    $('#tcob').show();
 
 
   } else{
@@ -1276,7 +1348,6 @@ function custom_sentra(){
 	$('#sentra-fasker-bpjs').hide();
 	$('.sentra-jamin').hide();
 	$('#tblbpjs').hide();
-	$('.perusahaan-sentra').hide();
 	
   }
 }
