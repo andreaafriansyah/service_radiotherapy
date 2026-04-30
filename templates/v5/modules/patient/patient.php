@@ -375,6 +375,12 @@
         }
       }
 
+      if($filename == 'modal_icd9'){
+        $tpl->assign(array(
+          'MYIDX' => $this->get_var('idx'),
+        ));
+      }
+
       if ($filename == 'patient_list_order_form')
       {
         $type = $this->get_var('type');
@@ -3568,6 +3574,7 @@
 
 		function _getListOrder($base, $type, $regpids = array(0), $return_type = null) /*{{{*/
 		{
+			#$base->db->debug = 1;
 			$in_regpid = implode(',', $regpids);
 
 			$addsql = " WHERE x.id = ".$type;
@@ -3577,6 +3584,9 @@
 					$addsql = " WHERE x.id IN (1, 2)";
 				elseif ($type == 5)
 					$addsql = " WHERE x.id IN (5, 6, 7)";
+				elseif ($type == 'icd9'){
+					$addsql = " WHERE x.id IN (9)";
+				}
 			}
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
@@ -3698,6 +3708,14 @@
 						JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) AND d.jns_resep = 3
 
+						UNION ALL
+
+						-- ICD9
+                                                SELECT 9 AS id, -1 AS id_order, icd.code || ' - ' || icd.str AS nama,
+                                                        NULL AS utama, NULL AS dept
+                                                FROM icd9_rel icd
+                                                WHERE icd.is_aktif IS TRUE
+
 					) x
 					$addsql
 					ORDER by x.id, x.dept";
@@ -3713,6 +3731,31 @@
 					return $rs;
 			}
 		} /*}}}*/
+
+		function sub_getICD9($base){
+
+			$fsearch = $this->get_var('fsearch', null, 'txt');
+
+			if($fsearch){
+				$addSql = "AND (str LIKE '%$fsearch%' OR code = '$fsearch')";
+			}
+
+			$rs = $base->dbQuery("SELECT code as code, str as name
+			FROM icd9_rel
+			WHERE is_aktif IS TRUE $addSql");
+
+			$result = array();
+			while(!$rs->EOF){
+				$res = array(
+					'code' => $rs->fields['code'],
+					'str' => $rs->fields['name'],
+				);
+				$result[] = $res;
+				$rs->moveNext();
+			}
+
+			die(json_encode($result));
+		}
 
 		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/
 		{
