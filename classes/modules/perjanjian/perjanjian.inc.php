@@ -2725,7 +2725,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-	//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 		$site_initial = $this->get_var('site', $initial_site, 'txt');
@@ -2769,6 +2769,20 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 					die("<script type='text/javascript'>alert('{$message}');history.back(-1);</script>");
 				}
 			}
+		}
+
+		if ($is_get_from_console == false AND $doc_id != '') {
+			$tgl_formatted = date('Y-m-d', strtotime($tgl_janji));
+			$check_libur =  $base->dbquery("SELECT tmid, event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = '".$tgl_formatted."' ");
+
+			if(!empty($check_libur->fields['tmid'])) {
+				$nama_libur = $check_libur->fields['event']; 
+        		$message = "Mohon maaf, tidak dapat membuat perjanjian pada tanggal tersebut karena hari libur nasional ({$nama_libur}). Silakan pilih tanggal lain.";
+
+        		$message_escaped = addslashes($message);
+				die("<script type='text/javascript'>alert('{$message_escaped}');history.back(-1);</script>");
+			}
+		
 		}
 
 		if ($peid == '' && $is_get_from_console == false)

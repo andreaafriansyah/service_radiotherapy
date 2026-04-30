@@ -3411,6 +3411,27 @@ class webservice_jknv2 extends Modules
 				}
 			}
 			//E: Bloking jika dokter cuti
+      
+
+      // START: Blocking Libur Nasional ---
+      $jkn_blocking_libur_nasional = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'jkn_blocking_libur_nasional'");
+			if ($jkn_blocking_libur_nasional == 't') {
+        $tgl_cek_libur = date('Y-m-d', strtotime($tanggalperiksa));
+        $check_libur = $base->db->Execute("SELECT event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = ? LIMIT 1", array($tgl_cek_libur));
+  
+        if ($check_libur && !empty($check_libur->fields['event'])) {
+            $nama_libur = $check_libur->fields['event'];
+            $message = "Mohon maaf, tidak dapat membuat perjanjian pada tanggal tersebut karena hari libur nasional ({$nama_libur}). Silakan pilih tanggal lain.";
+            
+            $data_meta['message'] = $message;
+            $data_meta['code'] = 201; 
+            $data['metadata'] = $data_meta;
+            
+            header('Content-Type: application/json');
+            die(json_encode($data));
+        }
+      }
+      // END: Blocking Libur Nasional
 
 
 
