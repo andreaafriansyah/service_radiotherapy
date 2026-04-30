@@ -42488,6 +42488,25 @@ $tpl->assign(array(
   	$mm = date('m', $tgl_janji);
   	$yy = date('Y', $tgl_janji);
 
+	// START: Blocking Libur Nasional
+	$tgl_db = date('Y-m-d', $tgl_janji);
+	$check_libur = $base->db->Execute("SELECT event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = ? LIMIT 1", array($tgl_db));
+
+	if ($check_libur && !empty($check_libur->fields['event'])) {
+		$nama_libur = $check_libur->fields['event'];
+
+		$msg = "Mohon maaf, tidak dapat membuat perjanjian pada tanggal tersebut karena hari libur nasional ({$nama_libur}). Silakan pilih tanggal lain.";
+
+		if ($this->get_var('request_type') == 'json') {
+			http_response_code(400);
+			echo json_encode(array('message' => $msg));
+			die();
+		} else {
+			die("<script type='text/javascript'>alert('{$msg}');history.back(-1);</script>");
+		}
+	}
+	// END: Blocking Libur Nasional
+
 		$data = array(
 			'pid' => $pid,
 			'nama' => $rs_p->fields['name_real'],
