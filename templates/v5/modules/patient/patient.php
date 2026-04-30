@@ -3737,7 +3737,7 @@
 			$fsearch = $this->get_var('fsearch', null, 'txt');
 
 			if($fsearch){
-				$addSql = "AND (str LIKE '%$fsearch%' OR code = '$fsearch')";
+				$addSql = "AND (LOWER(str) LIKE LOWER('%$fsearch%') OR code = '$fsearch')";
 			}
 
 			$rs = $base->dbQuery("SELECT code as code, str as name
