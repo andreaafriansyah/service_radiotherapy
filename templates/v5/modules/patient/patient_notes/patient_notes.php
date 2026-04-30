@@ -1507,7 +1507,7 @@
 
       $suhu = $temp['Temp'];
 
-      $pr = $temp['HR'];
+      $pr = $temp['PR'];
 
       $rr = $temp['RR'];
 

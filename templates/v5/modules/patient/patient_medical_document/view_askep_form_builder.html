@@ -542,6 +542,10 @@ function showHistory(Url) {
 
     });
 
+    $(document).ajaxStop(function() {
+	$('input[name="regnum"]').val('{regnum}');
+    });
+
 </script>
 
 <script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
