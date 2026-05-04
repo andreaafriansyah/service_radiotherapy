@@ -51,7 +51,8 @@ class api_hamster extends Modules
 		$url = $this->base_url.'/api/assets';
 
 		$sql_fa = "SELECT a.*, b.fatname,to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate , to_char(a.startdate,'DD-MM-YYYY') as startdate ,
-                        gfacode_seq as facode,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode, h.fascname, gt.kode_satuan
+                        gfacode_seq as facode,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode, h.fascname, gt.kode_satuan,
+                        LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode
                 FROM gl_fixed_asset a
                 LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
                 LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
@@ -70,6 +71,8 @@ class api_hamster extends Modules
             'Content-Type: application/json',
         );
 
+        $location = explode('-',$rs_fa->fields['location']);
+
         $deprePerMonth = $rs_fa->fields['original_amount'] / $rs_fa->fields['age_month'];
 
         $payload = json_encode([
@@ -79,11 +82,13 @@ class api_hamster extends Modules
             'ownership' => 'OWNED',
             'total' => 1,
             'description' => $rs_fa->fields['gfadesc'],
-            'roomId' => '',
-            'responsibleDivisionId' => '',
+            'hospitalCode' => $rs_fa->fields['hospitalcode'],
+            'buildingCode' => $location[0],
+            'location' => $rs_fa->fields['nama_lokasi'],
+            'costCenter' => $rs_fa->fields['dcccode'],
             'procurementDate' => $rs_fa->fields['original_startdate'],
             'purchasePrice' => $rs_fa->fields['original_amount'],
-            'poNumber' => $rs->fields['kode_spbgb'],
+            'poNumber' => $rs_fa->fields['kode_spbgb'],
             'parentCode' => $rs_fa->fields['relasi_aset'],
             'aliasNameTeramedik' => $rs_fa->fields['nama_alias'],
             'assetCategoryTera' => $rs_fa->fields['fatname'],

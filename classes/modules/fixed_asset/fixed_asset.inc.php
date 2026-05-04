@@ -1285,7 +1285,7 @@ class fixed_asset extends modules
   
   function sub_add_fa ($base)/*{{{*/
   {
-    if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
+    // if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
 
     $tpl    = $base->_get_tpl('fixed_asset_add.html');
     $gfaid  = $this->get_var('gfaid',0);
