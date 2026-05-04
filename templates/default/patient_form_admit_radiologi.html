@@ -337,6 +337,25 @@ function cek_data(frm)
       }
     }
     //end validasi tambahan sentra
+
+
+    var pasienTipe = $("#pasien_tipe:checked").val();
+var corporateVal = $('select[name="coorporate"]').val(); 
+
+if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
+    
+    if (!corporateVal || corporateVal == '0' || corporateVal == '') {
+        alert('Data Corporate/Perusahaan harus dipilih!');
+        
+        $('select[name="coorporate"]').next('.select2-container').find('.select2-selection').css({
+            'border': '2px solid red',
+            'background-color': 'wheat'
+        });
+        
+        return false;
+    }
+}
+
     // cek promo
     var promo_plid = $("#promo_plid").val();
     

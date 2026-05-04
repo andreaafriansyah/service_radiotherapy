@@ -568,6 +568,23 @@ function bpjs_popup(){
       }
     }
 
+    var pasienTipe = $("#pasien_tipe:checked").val();
+var corporateVal = $('select[name="coorporate"]').val(); 
+
+if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
+    
+    if (!corporateVal || corporateVal == '0' || corporateVal == '') {
+        alert('Data Corporate/Perusahaan harus dipilih!');
+        
+        $('select[name="coorporate"]').next('.select2-container').find('.select2-selection').css({
+            'border': '2px solid red',
+            'background-color': 'wheat'
+        });
+        
+        return false;
+    }
+}
+
     /*if($('#pasien_tipe:checked').val() == 'bpjs'){
      if($('#nama_perujuk_2').val() == ''){
         alert('Nama Perujuk Tidak boleh kosong');
