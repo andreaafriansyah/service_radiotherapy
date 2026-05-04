@@ -1,0 +1,80 @@
+<div class="smart-form">
+        <header class="form-header mp3">{{Pilih ICD 9}}</header>
+        <div class="row padding-10" id="modal-select-icd9">
+		<div style="display:flex; align-items:center; gap: 8px;margin: 1rem;">
+		<label class="input" style="flex:1;">
+			<input class="ui-autocomplete-input" autocomplete="off" id="fsearch" name="fsearch" />
+		</label>
+		<div>
+			<button class="btn btn-primary" style="padding: 6px 12px;" id="modal-icd-cari"> Cari </button>
+		</div>
+		</div>
+                <label class="table padding-10 col col-xs-12">
+                        <table class="table table-hover" id="tbl-vital">
+                                <thead>
+                                        <tr>
+                                                <th> {{Nama}} </th>
+                                                <th> {{Fungsi}}</th>
+                                        </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                        </table>
+                </label>
+                <footer>
+                <button class="btn btn-default font-xs" id="cancelTtv"> {{Tutup}} </button>
+        </footer>
+        </div>
+</div>
+
+<script type="text/javascript">
+$(document).off('click', '#cancelTtv').on('click', '#cancelTtv', function () {
+                 closeModal();
+        });
+
+$(document).off('click', '#modal-icd-cari').on('click', '#modal-icd-cari', function () {
+	var keyword = $('#fsearch').val().trim();
+	if (!keyword) {
+		alert('Keyword pencarian tidak boleh kosong');
+		return;
+	}
+
+	$.ajax({
+		type: "POST",
+		async: false,
+		url: _PATH + "/modules/patient/?cmd=getICD9",
+		data: {
+			fsearch: keyword,
+		},
+		dataType: "json",
+		success: function (res) {
+			var tbody = $('#tbl-vital tbody');
+			tbody.empty();
+
+			if (res && res.length > 0) {
+				$.each(res, function (idx, item) {
+					var nama_kombinasi = item.code + ' - ' + item.str;
+					var btn = $('<button class="btn btn-primary btn-xs">Pilih</button>');
+					btn.on('click', function () {
+						select_data(nama_kombinasi, '{MYIDX}');
+					});
+					var row = $('<tr></tr>');
+					row.append($('<td></td>').text(nama_kombinasi));
+					row.append($('<td></td>').append(btn));
+					tbody.append(row);
+				});
+			} else {
+				tbody.append('<tr><td colspan="2" class="text-center">Data tidak ditemukan</td></tr>');
+			}
+		},
+		error: function () {
+			console.log("error");
+		},
+	});
+});
+
+function select_data(nama, idx)
+{
+        ModalSetICD(nama, idx);
+}
+</script>

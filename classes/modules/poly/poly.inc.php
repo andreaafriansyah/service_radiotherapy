@@ -2728,8 +2728,8 @@ function sub_poly_doctor_dutty($base)/*{{{*/
     $tpl->defineDynamicBlock('alat_penunjang');
     $maptid = $base->dbGetOne("SELECT maptid FROM mst_alat_penunjang_type WHERE did = ".$did);
 
-    if ($maptid != '' || $rs->fields['is_rad'] == 't')
-    {
+    /*if ($maptid != '' || $rs->fields['is_rad'] == 't')
+    {*/
 	$final_maptid = ($maptid != '') ? $maptid : 1;
       $tpl->assignDynamic('alat_penunjang', array(
         'CHK_USE_EQUIP_T' => $rs->fields['is_use_equip'] == 't' ? 'checked' : '',
@@ -2737,9 +2737,9 @@ function sub_poly_doctor_dutty($base)/*{{{*/
       ));
 
       $rsd = $this->_showDetailAlatPenunjang ($base, $tpl, $final_maptid, $ptiid);
-    }
+    /*}
     else
-      $tpl->assign('alat_penunjang', '');
+	    $tpl->assign('alat_penunjang', '');*/
 
 	$rsd = $this->_showDetailIcd9_Mst ($base, $tpl, $ptiid, 3);
 

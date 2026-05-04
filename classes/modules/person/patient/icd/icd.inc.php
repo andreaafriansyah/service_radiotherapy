@@ -2678,7 +2678,7 @@ where htl.regpid=$regpid)
 
 	function sub_add_patient_icd($base)/*{{{*/
 	{	
-        //$base->db->debug = true;
+       // if($this->S['userdata']->pid==1) $base->db->debug = true;
 
 		$regpid = $this->get_var('regpid');		
 		$pid = $this->get_var('pid');
@@ -2771,6 +2771,20 @@ where htl.regpid=$regpid)
 					$tbl = "patient_icd";
 				}
 
+				$current_pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
+
+				$sudah_pernah = $base->dbGetOne("SELECT pi.icdid
+								FROM $tbl pi
+								JOIN regpatient rp ON pi.regpid = rp.regpid
+								WHERE rp.pid = '$current_pid'
+								AND pi.icdid = '$v'
+								LIMIT 1");
+				if ($sudah_pernah) {
+					$kasus_final = 2; // Kasus Lama
+				} else {
+					$kasus_final = 1; // Kasus Baru
+				}
+
 			  if($is_utama == 't'){
 					$cek_utama = $base->dbGetOne("SELECT icdid FROM patient_icd WHERE regpid = $regpid AND is_utama IS TRUE");
 				  if($cek_utama){
@@ -2779,7 +2793,7 @@ where htl.regpid=$regpid)
                                                     window.location.replace(\'?mod=cari_icd10&pid='.$pid.'&regpidd='.$regpid.'&'.MYSID.'\');
                                             </script>');
 					}
-				}
+			  }
 
 				$sql = "INSERT INTO ".$tbl." (regpid,icdid,status,is_utama,is_bedah,modify_id,create_id, kasus, umur, umur_bln, umur_hari,is_dead,urut) VALUES($regpid,$v,'$status','$is_utama','$is_b',$create_id,$create_id, $kasus_baru, $umur, $umur_bln, $umur_hari,'$is_dead','$d')"; 					
 				$rs = $base->dbquery($sql);					

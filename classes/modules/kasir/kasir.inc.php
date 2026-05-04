@@ -3834,6 +3834,30 @@ if ($this->S['userdata']->pid == 1) {
 		$bpid = $this->get_var('bpid');
 		$verifikasipass = $this->get_var('verifikasipass');
 
+		# S: PF-216647-TC86968
+                //periksa apakah AP doctor sudah di create atau belon
+                $ap_created = $base->dbGetOne("SELECT bpid FROM ap_medical_service WHERE bpid=".$bpid);
+
+                //validasi kalo ap doctor sudah create
+                if ($ap_created != '')
+                {
+                        die("<script language='javascript'>
+                    alert('Doctor fee untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                    window.close();
+                </script>");
+                }
+
+                // cek apakah sudah di buat ar company - nya
+                $ar_created = $base->dbGetOne("SELECT bpid FROM gl_ar_ap_jo WHERE bpid=".$bpid);
+                if ($ar_created != '')
+                {
+                        die("<script language='javascript'>
+                    alert('AR Company Bill untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                    window.close();
+                </script>");
+		}
+		# E: PF-216647-TC86968
+
 		$tpl->assign(array(
 		  	'TITLE'	   => $base->getLang('Verifikasi Pembatalan Pembayaran'),
 		  	'NOTES'	   => $base->getLang('Alasan Pembatalan'),
@@ -24274,7 +24298,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis ($base) /*{{{*/
     {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				if ($this->get_var('mod') == 'pelayanan_jaminan_kasir'){
 	        $tpl = $base->_get_tpl('konfirmasi_penunjang_medis_bpjs.html');
 				}else{
@@ -24412,7 +24436,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
                         SELECT a.regpid, 16 AS did, a.tgl_order AS tgl_tindakan, b.roid AS bill_id
                         FROM radiologi_order_mst a
-                        LEFT JOIN radiologi_order b ON a.romid = b.romid
+                        JOIN radiologi_order b ON a.romid = b.romid
                         WHERE DATE(a.tgl_order) BETWEEN '$tgl1' and '$tgl2'
 
 			UNION ALL

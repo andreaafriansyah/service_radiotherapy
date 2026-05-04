@@ -375,6 +375,12 @@
         }
       }
 
+      if($filename == 'modal_icd9'){
+        $tpl->assign(array(
+          'MYIDX' => $this->get_var('idx'),
+        ));
+      }
+
       if ($filename == 'patient_list_order_form')
       {
         $type = $this->get_var('type');
@@ -3582,6 +3588,9 @@
 					$addsql = " WHERE x.id IN (5, 6, 7)";
 				elseif ($type == 4)
                                         $addsql = " WHERE x.id IN (10, 6, 7)";
+				elseif ($type == 'icd9'){
+					$addsql = " WHERE x.id IN (9)";
+				}
 			}
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
@@ -3738,6 +3747,12 @@
                                                 WHERE a.regpid IN ($in_regpid) AND f.osjid IN (2,3,4)
                                                 GROUP BY id_order, c.tdkname
 
+						-- ICD9
+                                                SELECT 9 AS id, -1 AS id_order, icd.code || ' - ' || icd.str AS nama,
+                                                        NULL AS utama, NULL AS dept
+                                                FROM icd9_rel icd
+                                                WHERE icd.is_aktif IS TRUE
+
 					) x
 					$addsql
 					ORDER by x.id, x.dept";
@@ -3753,6 +3768,31 @@
 					return $rs;
 			}
 		} /*}}}*/
+
+		function sub_getICD9($base){
+
+			$fsearch = $this->get_var('fsearch', null, 'txt');
+
+			if($fsearch){
+				$addSql = "AND (str LIKE '%$fsearch%' OR code = '$fsearch')";
+			}
+
+			$rs = $base->dbQuery("SELECT code as code, str as name
+			FROM icd9_rel
+			WHERE is_aktif IS TRUE $addSql");
+
+			$result = array();
+			while(!$rs->EOF){
+				$res = array(
+					'code' => $rs->fields['code'],
+					'str' => $rs->fields['name'],
+				);
+				$result[] = $res;
+				$rs->moveNext();
+			}
+
+			die(json_encode($result));
+		}
 
 		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/
 		{

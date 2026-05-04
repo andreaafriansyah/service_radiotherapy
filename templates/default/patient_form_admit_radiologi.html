@@ -4,9 +4,30 @@
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <script language="javascript">
+
+  function toggleTypeCob() {
+	var is_cob = $('#is_cob').val();
+ 	var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+
+    if (tipe_pasien_sentra !== 'asuransi' && tipe_pasien_sentra !== 'perusahaan') {
+        $('#tcob').hide();
+        return;
+    }
+
+    if (parseInt(is_cob) === 2) {
+        $('#tcob').hide();
+        $('#type_cob').val('');
+    } else {
+        $('#tcob').show();
+    }
+}
+
 	$( document ).ready(function() {
 		$("select[name='ifirm_id']").select2();
 		$("select[name='doctor_id']").select2();
+    $("select[name='coorporate']").select2();
+
+    toggleTypeCob();
 	});
 	$('#individu_perujuk').select2({
 		dropdownPosition: 'below',
@@ -990,13 +1011,49 @@ $(document).ready(function() {
     <div id="jamin">
       <header>Informasi Penjamin</header>
       <div class="padding-10 form-bg">
-        <fieldset id="jamin" class="thd">
-          <div class="perusahaan-sentra">
+        <!-- <fieldset id="jamin" class="thd">
+         <div class="perusahaan-sentra">
             <label>{PENJAMIN_A}</label>
-						<!-- {VPENJAMIN_A} -->
+						{VPENJAMIN_A}
 						<input type="text" name="firm_txt" id="firm_txt" />
           </div>
+        </fieldset> -->
+
+         <fieldset id="asuransi_tpa" class="thd">
+          <div>
+            <label>{{Asuransi}}</label>
+            {VFIRM_TPA}
+          </div>
         </fieldset>
+
+        <fieldset id="tpa" class="thd">
+          <div>
+            <label>{{TPA}}</label>
+            {VMST_TPA}
+        </div>
+        </fieldset>
+
+        <fieldset id="coorporate" class="thd">
+          <div>
+              <label>{CORP_RED}</label>
+              {VCOORPORATE}
+          </div>
+        </fieldset>
+
+        <fieldset id="icob" class="thd">
+          <div>
+            <label>{{COB}}</label>
+            {CB_ISCOB}
+          </div>
+        </fieldset>
+
+        <fieldset id="tcob" class="thd">
+          <div>
+            <label>{{Tipe COB}}</label>
+            {CB_TYPECOB}
+          </div>
+        </fieldset>
+
         <fieldset id="jamin3" class="thd sentra-jamin">
           <div>
             <label>{NOPEG} / {No.Polis}</label>
@@ -1312,13 +1369,21 @@ custom_sentra();
 function custom_sentra(){
   var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val(); 
   var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS
+
+  $('#asuransi_tpa').hide();
+  $('#tpa').hide();
+  $('#coorporate').hide();
+  $('#icob').hide();
+  $('#tcob').hide();
+
   if(tipe_pasien_sentra == 'perusahaan'){
-    $('.perusahaan-sentra').hide();
     $('#sentra-fasker-bpjs').hide();
     $('#tblbpjs').hide();
+    $('#coorporate').show();
+    $('#icob').show();
+    $('#tcob').show();
   }else if(tipe_pasien_sentra == 'bpjs'){
     $('#sentra-penjamin').hide();
-    $('.perusahaan-sentra').hide();
     $('#sentra-fasker-bpjs').show();
     $('#tblbpjs').hide();
     $('.sentra-jamin').hide();
@@ -1330,9 +1395,13 @@ function custom_sentra(){
           // .trigger('change.select2'); // pakai ini kalau Select2
     }
   }else if(tipe_pasien_sentra == 'asuransi'){
-    $('.perusahaan-sentra').show();
     $('#sentra-fasker-bpjs').hide();
     $('#tblbpjs').hide();
+    $('#asuransi_tpa').show();
+    $('#tpa').show();
+    $('#coorporate').show();
+    $('#icob').show();
+    $('#tcob').show();
   }else{
     $('#sentra-penjamin').hide();
     $('#sentra-fasker-bpjs').hide();

@@ -629,11 +629,11 @@ function show_tooltip(tipe)
         <input type="hidden" name="maptid" value="{VMAPTID}" />
 
         <div class="options-container" id="container_alat_penunjang">
-            <header class="sub-header" style="margin-bottom: 15px;">
-                <label><strong><i class="fa fa-wrench"></i> Mastering Alat Penunjang</strong></label>
-            </header>
 
             <div id="section_cari_alat" style="display:none;">
+		  <header class="sub-header" style="margin-bottom: 15px;">
+                <label><strong><i class="fa fa-wrench"></i> Mastering Alat Penunjang</strong></label>
+            </header>
                 <div class="form-row">
                     <div class="form-group col-12">
                         <label>{{Cari Alat}}</label>
@@ -664,7 +664,7 @@ function show_tooltip(tipe)
         <!-- END DYNAMIC BLOCK: alat_penunjang -->
     </div>
 
-    <div id="section_radiologi" style="display: {SHOW_RAD_SECTION};">
+    <div id="section_radiologi">
         <header class="form-header" style="margin-top: 20px;">
             <h3>Mapping LOINC Satusehat</h3>
         </header>
@@ -835,6 +835,12 @@ function show_tooltip(tipe)
             } else {
                 $('#section_cari_alat').slideUp();
             }
+
+	    if (isRadiologi) {
+		$('#section_radiologi').slideDown();
+	    } else {
+		$('#section_radiologi').slideUp();
+	    }
         }
 
         // 4. Listeners

@@ -1263,7 +1263,7 @@
     function _RadData($base)
     {
             //validate_token();
-      //$base->db->debug = 1; 
+//      $base->db->debug = 1; 
       $pid = $this->get_var('pid');
       $regpid = $this->get_var('regpid');
       $regnum = $this->get_var('regnum');
@@ -1313,12 +1313,12 @@
                   GROUP BY a.romid,c.confirm_pid,c.confirm_date 
               ) e ON (a.romid = e.romid)
               LEFT JOIN person f ON (e.confirm_pid = f.pid)
-              LEFT JOIN esign_document x ON a.romid = x.reff_id AND source = 'radiologi'
+              LEFT JOIN esign_document x ON a.romid = x.reff_id AND x.source = 'radiologi'
               LEFT JOIN esign_document_signer y ON x.edid = y.edid
 	      LEFT JOIN person z ON y.pid = z.pid
 	      LEFT JOIN person kf ON a.konfirm_id = kf.pid
 	      LEFT JOIN person doc ON a.tester_id = doc.pid
-              WHERE 1=1 $addsql
+              WHERE 1=1 AND a.source IS NULL  $addsql
               GROUP BY a.romid, b.regpid, e.confirm_pid, e.confirm_date, f.pid, x.edid, kf.name_real, doc.name_real
               ORDER BY a.tgl_order DESC";
 

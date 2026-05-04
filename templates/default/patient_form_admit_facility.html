@@ -1,6 +1,9 @@
 <!-- start patient_form_admit_facility.html -->
 <script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <script language="javascript">
+
 
 jQuery(function($){
    $("#lahir_bebas").mask("99-99-9999");
@@ -15,7 +18,7 @@ jQuery(function($){
 		document.frm.rujuk_id.disabled = true;
 		// document.frm.id_luar.disabled = true;
 
-		document.getElementById('jamin').style.display='{VDISJAMIN}';
+		//document.getElementById('jamin').style.display='{VDISJAMIN}';
 		// document.getElementById('jamin1').style.display='{VDISJAMIN}';
 		// document.getElementById('jamin2').style.display='{VDISJAMIN}';
 		// document.getElementById('jamin3').style.display='{VDISJAMIN}';
@@ -262,7 +265,51 @@ function prosesTambah(){
 	NewWindow('?mod=patient_facility_nh&cmd=popup_tambah_facility', 'select_order_lab', 600, 500, 'yes');
 }
 
+function toggleTypeCob() {
+		var is_cob = $('#is_cob').val();
+		var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+
+		if (tipe_pasien_sentra !== 'asuransi' && tipe_pasien_sentra !== 'perusahaan') {
+			$('#tcob').hide();
+			return;
+		}
+
+		if (parseInt(is_cob) === 2) {
+			$('#tcob').hide();
+			$('#type_cob').val('');
+		} else {
+			$('#tcob').show();
+		}
+	}
+
+	$( document ).ready(function() {
+		$("select[name='ifirm_id']").select2();
+		$("select[name='coorporate']").select2();
+
+		toggleTypeCob();
+
+	});
+
 </script>
+
+<style type="text/css">
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+        .select2-results{
+                font-size: 80%;
+        }
+
+        #jamin-sentra {
+            padding: 0;
+        }
+
+</style>
 
 <div class="general-container">
 
@@ -449,22 +496,58 @@ function prosesTambah(){
 
 								<div class="clear clear-fix"></div>
 
-                <fieldset class="hlf">
+                <fieldset class="hlf" style="display: none;">
                     <div>
                         <label>{NAMA KONTAK}</label>
                         {VNAMA_KONTAK}
                     </div>
                 </fieldset>
 
-								<fieldset id="jamin" class="hlf"> 
+								<!-- <fieldset id="jamin" class="hlf"> 
 									<div class="perusahaan-sentra">
 										<label>{PENJAMIN_A}</label>
 										<input type="text" name="firm_txt" id="firm_txt" />
 									</div>
-								</fieldset>
+								</fieldset> -->
+
+                                <fieldset id="asuransi_tpa" class="thd">
+                                    <div>
+                                        <label>{{Asuransi}}</label>
+                                        {VFIRM_TPA}
+                                    </div>
+                                </fieldset>
+
+                                <fieldset id="tpa" class="thd">
+                                    <div>
+                                        <label>{{TPA}}</label>
+                                        {VMST_TPA}
+                                    </div>
+                                </fieldset>
+
+                                <fieldset id="coorporate" class="thd">
+                                    <div>
+                                        <label>{CORP_RED}</label>
+                                        {VCOORPORATE}
+                                    </div>
+                                </fieldset>
+
+                                <fieldset id="icob" class="thd">
+                                    <div>
+                                        <label>{{COB}}</label>
+                                        {CB_ISCOB}
+                                    </div>
+                                </fieldset>
+
+                                <fieldset id="tcob" class="thd">
+                                    <div>
+                                        <label>{{Tipe COB}}</label>
+                                        {CB_TYPECOB}
+                                    </div>
+                                </fieldset>
+
                                 <div id="jamin-sentra">
                                 <!-- <header>Informasi Penjamin</header> -->
-                                <div class="padding-10 form-bg">
+                                <!-- <div class="padding-10 form-bg"> -->
 
                                     <fieldset id="jamin3" class="thd">
                                     <div>
@@ -496,7 +579,7 @@ function prosesTambah(){
                                         {VHUBPEG}
                                     </div>
                                     </fieldset>
-                                </div>
+                                <!-- </div> -->
                                 </div>
 								<div class="clear clear-fix"></div>
 
@@ -601,22 +684,35 @@ custom_sentra();
 function custom_sentra(){
   var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val(); 
   var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS
+
+  $('#asuransi_tpa').hide();
+  $('#tpa').hide();
+  $('#coorporate').hide();
+  $('#icob').hide();
+  $('#tcob').hide();
+
   if(tipe_pasien_sentra == 'perusahaan'){
-    $('.perusahaan-sentra').hide();
 	$('#sentra-fasker-bpjs').hide();
     $('#jamin-sentra').show();
+    $('#coorporate').show();
+    $('#icob').show();
+	toggleTypeCob();
+
     
   }else if(tipe_pasien_sentra == 'bpjs'){
 	$('#sentra-penjamin').hide();
-     $('.perusahaan-sentra').hide();
 	$('#sentra-fasker-bpjs').show();
     $('#jamin-sentra').hide();
     $('#combobox').val(bpjs_penjamin);
   }else if(tipe_pasien_sentra == 'asuransi'){
 	$('#sentra-penjamin').show();
-    $('.perusahaan-sentra').show();
 	$('#sentra-fasker-bpjs').hide();
     $('#jamin-sentra').show();
+    $('#asuransi_tpa').show();
+    $('#tpa').show();
+    $('#coorporate').show();
+    $('#icob').show();
+	toggleTypeCob();
 
   }else{
     $('#jamin-sentra').hide();

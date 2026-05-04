@@ -25615,7 +25615,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 	}
 		if($excel == 'csv'){
       		echo $tpl->parsedPage();
-      		echo "\r\n"; // Windows-style newline
+      		//echo "\r\n"; // Windows-style newline
     		}
 
 		$rs     = $base->dbquery($sql);
@@ -25821,7 +25821,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                                 'VTOTAL_IN'                     => $this->format_money($base, $total_in),
                         ));
 			echo $tpl2->parsedPage();
-          		echo "\r\n"; // Windows-style newline
+          		//echo "\r\n"; // Windows-style newline
           		flush();
 		}
 			$rs->moveNext();
