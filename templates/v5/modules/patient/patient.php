@@ -420,6 +420,8 @@
                   break;
                 case 9: $head = "Resep Pasien";
                   break;
+                case 10: $head = "OT/IBS/Kamar Bedah";
+                  break;
                 default:
 									$head = $this->get_var('judul');
                   # code...
@@ -3578,6 +3580,8 @@
 					$addsql = " WHERE x.id IN (1, 2)";
 				elseif ($type == 5)
 					$addsql = " WHERE x.id IN (5, 6, 7)";
+				elseif ($type == 4)
+                                        $addsql = " WHERE x.id IN (10, 6, 7)";
 			}
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
@@ -3718,6 +3722,21 @@
 						JOIN mst_barang c ON c.kode_brg = a.kode_brg
 						JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) AND d.jns_resep = 3
+
+						UNION ALL
+						
+						-- OK NON CATHLAB, ESWL, ENDOSKOPI
+                                                SELECT 10 AS id, b.ootid AS id_order
+                                                , (CASE WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN c.tdkname || ' -- ICD9 : ' || ' ' || STRING_AGG(e.code || ' ' || e.str, ', ') ELSE c.tdkname END) AS nama
+                                                , FALSE AS utama, NULL AS dept
+                                                FROM or_order a
+                                                JOIN or_order_tdk b ON a.ooid = b.ooid
+                                                JOIN or_tindakan c ON c.otdkid = b.otdkid
+                                                LEFT JOIN or_sub_jenis f ON f.osjid = a.osjid
+                                                LEFT JOIN icd9_for_mst d ON d.reff_id = c.otdkid AND d.bphid = 9
+                                                LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+                                                WHERE a.regpid IN ($in_regpid) AND f.osjid IN (2,3,4)
+                                                GROUP BY id_order, c.tdkname
 
 					) x
 					$addsql
