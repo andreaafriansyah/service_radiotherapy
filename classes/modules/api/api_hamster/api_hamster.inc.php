@@ -83,7 +83,7 @@ class api_hamster extends Modules
             'total' => 1,
             'description' => $rs_fa->fields['gfadesc'],
             'hospitalCode' => $rs_fa->fields['hospitalcode'],
-            'buildingCode' => $location[0],
+            'buildingCode' => $rs_fa->fields['hospitalcode'] . '-' .$location[0],
             'location' => $rs_fa->fields['nama_lokasi'],
             'costCenter' => $rs_fa->fields['dcccode'],
             'procurementDate' => $rs_fa->fields['original_startdate'],
