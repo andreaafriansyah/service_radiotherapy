@@ -40121,7 +40121,7 @@ ORDER BY nama_dokter
 											THEN 'Pribadi'
 
 											-- BPJS
-											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000
+											WHEN ft.type_name = 'BPJS' --AND b.ifirm_id = 1000
 											THEN 'BPJS Kesehatan'
 
 											-- PRIVATE INSURANCE
