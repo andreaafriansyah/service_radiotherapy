@@ -3878,7 +3878,20 @@
 				$rs->moveNext();
 			}
 
-			die(json_encode($actual_data));
+			$fsearch = $this->get_var('fsearch', null, 'txt');
+
+			$filtered = $actual_data;
+			if($fsearch){
+				$filtered = array();
+				foreach($actual_data as $data){
+					$nama = strtolower(trim($data['nama']));
+					if (strpos($nama, strtolower($fsearch)) !== false) {
+						$filtered[] = $data;
+					}
+				}
+			}
+
+			die(json_encode($filtered));
 		}
 
 		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/
