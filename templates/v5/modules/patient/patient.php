@@ -378,7 +378,17 @@
       if($filename == 'modal_icd9'){
         $tpl->assign(array(
           'MYIDX' => $this->get_var('idx'),
+	  'MYINPUT_NAME' => $this->get_var('inputname'),
         ));
+      }
+
+      if($filename == 'prosedure_icd9_laporan_operasi'){
+	$alid = $this->get_var('alid', null, 'int');
+	$tpl->assign(array(
+		'MYIDX' => $this->get_var('idx'),
+		'MYALID' => $alid,
+		'MYREGPID' => $regpid,
+	));
       }
 
       if ($filename == 'patient_list_order_form')
@@ -3747,6 +3757,8 @@
                                                 WHERE a.regpid IN ($in_regpid) AND f.osjid IN (2,3,4)
                                                 GROUP BY id_order, c.tdkname
 
+						UNION ALL
+
 						-- ICD9
                                                 SELECT 9 AS id, -1 AS id_order, icd.code || ' - ' || icd.str AS nama,
                                                         NULL AS utama, NULL AS dept
@@ -3792,6 +3804,81 @@
 			}
 
 			die(json_encode($result));
+		}
+
+		function sub_getLaporanOperasi($base){
+			#$base->db->debug = 1;
+			$alid = $this->get_var('alid', null, 'int');
+			$regpid = $this->get_var('regpid', null, 'int');
+
+			$rs = $base->dbQuery("SELECT DISTINCT ON (b.alid) b.alid, b.listname, a.data_json, a.adlid, b.iform
+			FROM askep_data_list a 
+			JOIN askep_list b ON b.alid = a.alid
+			WHERE a.regpid = $regpid AND b.iform IN ('Laporan Operasi','SMHG.02.064_04','SMHG.02.064_03','SMHG.02.064_02')
+			ORDER BY alid ASC, adlid DESC");
+
+			$actual_data = array();
+			while(!$rs->EOF){
+				$nama_form = $rs->fields['listname'];
+				$data_json = $rs->fields['data_json'];
+				$data_json = json_decode($data_json, true);
+				if($rs->fields['iform'] === 'Laporan Operasi'){
+					foreach($data_json as $key => $data){
+						if(strpos($key, 'tindakan_') === 0 && $data){
+							$explode_key = explode("_", $key);
+							$getno = $explode_key[1];
+							$get_icd = $data_json['diagnosa9_' . $getno];
+
+							if($get_icd){
+								$get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+								$inject_icd = " -- ICD9 : $get_icd";
+							} else $inject_icd = "";
+
+							$temp = array(
+								'nama_form' => $nama_form,
+								'nama' => $data.$inject_icd
+							);
+
+							$actual_data[] = $temp;
+						}
+					}
+				} else if ($rs->fields['iform'] === 'SMHG.02.064_04'){
+					foreach($data_json as $key => $data){
+						if($key === 'tindakan_pembedahan' && $data){
+							$get_icd = $data_json['diagnosa9'];
+							if($get_icd){
+                                                                $get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+                                                                $inject_icd = " -- ICD9 : $get_icd";
+                                                        } else $inject_icd = "";
+
+                                                        $temp = array(
+                                                                'nama_form' => $nama_form,
+                                                                'nama' => $data.$inject_icd
+							);
+
+							$actual_data[] = $temp;
+						} else if(strpos($key, 'tindakan_pembedahan') === 0 && $data){
+							$getno = substr($key, -1);
+							$get_icd = $data_json['diagnosa9_' . $getno];
+
+							if($get_icd){
+                                                                $get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+                                                                $inject_icd = " -- ICD9 : $get_icd";
+                                                        } else $inject_icd = "";
+
+                                                        $temp = array(
+                                                                'nama_form' => $nama_form,
+                                                                'nama' => $data.$inject_icd
+                                                        );
+
+                                                        $actual_data[] = $temp;
+						}
+					}
+				}
+				$rs->moveNext();
+			}
+
+			die(json_encode($actual_data));
 		}
 
 		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/

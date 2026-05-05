@@ -1,0 +1,66 @@
+<div class="smart-form">
+        <header class="form-header mp3">{{Pilih Tindakan Laporan Operasi}}</header>
+        <div class="row padding-10" id="modal-select-icd9">
+                <label class="table padding-10 col col-xs-12">
+                        <table class="table table-hover" id="tbl-vital">
+                                <thead>
+                                        <tr>
+						<th> {{Nama Form}}  </th>
+                                                <th> {{Nama}} </th>
+                                                <th> {{Fungsi}}</th>
+                                        </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                        </table>
+                </label>
+                <footer>
+                <button class="btn btn-default font-xs" id="cancelTtv"> {{Tutup}} </button>
+        </footer>
+        </div>
+</div>
+
+<script type="text/javascript">
+$(document).off('click', '#cancelTtv').on('click', '#cancelTtv', function () {
+                 closeModal();
+        });
+
+$(document).ready(function(){
+        $.ajax({
+                type: "POST",
+                async: false,
+		url: _PATH + "/modules/patient/?cmd=getLaporanOperasi&alid={MYALID}&regpid={MYREGPID}",
+                dataType: "json",
+                success: function (res) {
+                        var tbody = $('#tbl-vital tbody');
+                        tbody.empty();
+
+                        if (res && res.length > 0) {
+                                $.each(res, function (idx, item) {
+                                        var nama_kombinasi = item.nama;
+                                        var btn = $('<button class="btn btn-primary btn-xs">Pilih</button>');
+                                        btn.on('click', function () {
+                                                select_data(nama_kombinasi, '{MYIDX}', '{MYINPUT_NAME}');
+                                        });
+                                        var row = $('<tr></tr>');
+					row.append($('<td style="white-space:nowrap;"></td>').text(item.nama_form));
+                                        row.append($('<td></td>').text(nama_kombinasi));
+                                        row.append($('<td></td>').append(btn));
+                                        tbody.append(row);
+                                });
+                        } else {
+                                tbody.append('<tr><td colspan="2" class="text-center">Data tidak ditemukan</td></tr>');
+                        }
+                },
+                error: function () {
+                        console.log("error");
+                },
+        });
+});
+
+function select_data(nama, idx, inputname)
+{
+	console.log(nama, idx);
+        ModalSetICD(nama, idx, inputname);
+}
+</script>
