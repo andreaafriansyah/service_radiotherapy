@@ -29912,6 +29912,65 @@ if($val['gcid']<>0)
 		if ($dow >= 6) return;
 
 		$sql = "WITH ar_unpaid AS (
+			SELECT
+			ar.gaaid,
+			ar.invoice_num,
+			ar.coid,
+			f.mydate AS invoice_date,
+			f.duedate,
+			g.ifirm_name,
+			g.addr_email,
+			ar.tgl_ar,
+			ROUND(SUM(e.invoice_value) 
+			- SUM(e.diskon_amount) 
+			- SUM(COALESCE(e.dp_reversed,0))) AS os_ar,
+			(DATE(f.duedate) - CURRENT_DATE) AS diff_day,
+			g.bank_account,
+			g.nomor_rekening_a_r,
+			g.bank_account_atas_nama,
+			g.cabang
+
+			FROM gl_ap_ar ar
+			JOIN gl_ar_ap_jo e ON ar.gaaid = e.gaaid
+			JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			WHERE g.addr_email IS NOT NULL
+			AND g.addr_email <> ''
+			AND ar.tgl_ar IS NOT NULL
+			AND NOT EXISTS (
+				SELECT 1
+				FROM gl_transdetail td
+				JOIN gl_trans t 
+				ON t.gltid = td.gltid
+				WHERE td.reff_id = e.gajid
+				AND t.gttid = 21
+			)
+			GROUP BY
+			ar.gaaid,ar.invoice_num, ar.coid,f.mydate,f.duedate,g.ifirm_name,
+			g.addr_email,g.bank_account,g.nomor_rekening_a_r,g.bank_account_atas_nama,g.cabang
+		)
+
+		SELECT *
+		FROM ar_unpaid
+		WHERE diff_day IN (10,5,2,-5,-19)
+
+		AND NOT EXISTS (
+			SELECT 1 
+			FROM ar_reminder_log l
+			WHERE l.gaaid = ar_unpaid.gaaid
+			AND l.invoice_num = ar_unpaid.invoice_num
+			AND l.status != 'FAILED'
+			AND l.reminder_type =
+			CASE
+			WHEN diff_day = 10 THEN 'H-7'
+			WHEN diff_day = 5 THEN 'H-3'
+			WHEN diff_day = 2 THEN 'H'
+			WHEN diff_day = -5 THEN 'H+5'
+			WHEN diff_day = -19 THEN 'H+19'
+			END
+		)";
+
+		$sql_old = "WITH ar_unpaid AS (
 				SELECT
 					ar.gaaid,
 					ar.invoice_num,
