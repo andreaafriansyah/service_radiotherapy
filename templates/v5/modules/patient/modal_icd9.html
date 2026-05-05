@@ -29,26 +29,26 @@
 
 <script type="text/javascript">
 $(document).off('click', '#cancelTtv').on('click', '#cancelTtv', function () {
-                 closeModal();
-        });
+	closeModal();
+});
 
-$(document).off('click', '#modal-icd-cari').on('click', '#modal-icd-cari', function () {
+function searchICD9() {
 	var keyword = $('#fsearch').val().trim();
 	if (!keyword) {
-		alert('Keyword pencarian tidak boleh kosong');
 		return;
 	}
 
+	var tbody = $('#tbl-vital tbody');
+	tbody.html('<tr><td colspan="2" class="text-center"><i class="fa fa-spinner fa-spin"></i> Mencari data...</td></tr>');
+
 	$.ajax({
 		type: "POST",
-		async: false,
 		url: _PATH + "/modules/patient/?cmd=getICD9",
 		data: {
 			fsearch: keyword,
 		},
 		dataType: "json",
 		success: function (res) {
-			var tbody = $('#tbl-vital tbody');
 			tbody.empty();
 
 			if (res && res.length > 0) {
@@ -68,13 +68,36 @@ $(document).off('click', '#modal-icd-cari').on('click', '#modal-icd-cari', funct
 			}
 		},
 		error: function () {
-			console.log("error");
+			tbody.html('<tr><td colspan="2" class="text-center text-danger">Gagal mengambil data</td></tr>');
 		},
 	});
+}
+
+var icd9SearchTimer;
+$(document).off('input', '#fsearch').on('input', '#fsearch', function () {
+	clearTimeout(icd9SearchTimer);
+	var keyword = $(this).val().trim();
+	if (!keyword) {
+		$('#tbl-vital tbody').empty();
+		return;
+	}
+	icd9SearchTimer = setTimeout(function () {
+		searchICD9();
+	}, 1000);
+});
+
+$(document).off('click', '#modal-icd-cari').on('click', '#modal-icd-cari', function () {
+	clearTimeout(icd9SearchTimer);
+	var keyword = $('#fsearch').val().trim();
+	if (!keyword) {
+		alert('Keyword pencarian tidak boleh kosong');
+		return;
+	}
+	searchICD9();
 });
 
 function select_data(nama, idx, inputname)
 {
-        ModalSetICD(nama, idx, inputname);
+	ModalSetICD(nama, idx, inputname);
 }
 </script>
