@@ -918,10 +918,24 @@
 
       $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
       $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
+
+      $check_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE regpid = $regpid AND data NOT LIKE '%Tidak Ada Alergi%'");
+      $check_tidak_ada_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE regpid = $regpid AND data LIKE '%Tidak Ada Alergi%'");
+
+      if($check_alergi > 0){
+      	$ada_alergi = 't';
+      } else {
+      	$ada_alergi = 'f';
+	if($check_tidak_ada_alergi > 0) $tidak_ada_alergi = 't';
+	else $tidak_ada_alergi = 'f';
+      }
+
       $tpl->assign(array(
         'cbreact' => $cbreact,
         'cbclinical' => $cbclinical,
         'cbverif' => $cbverif,
+	'ADA_ALERGI' => $ada_alergi,
+	'TIDAK_ADA_ALERGI' => $tidak_ada_alergi,
       ));
 
 
@@ -951,6 +965,7 @@
 							var INITIAL_SITE = '".$initialSite."';
 							var RM_PUSAT = '".$pid_primary."';
 	     var stp_st = '".$stp."';
+	     var TIDAK_ADA_ALERGI = '".$tidak_ada_alergi."';
             </script>";
 
       $tpl->echoParsedPage();
