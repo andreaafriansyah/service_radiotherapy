@@ -125,34 +125,34 @@ $(document).ready(function() {
 });
 
 $(document).ready(function() {
-$("#key_icd9").result(function(event, data, formatted) {
+	$("#key_icd9").result(function(event, data, formatted) {
 		if (data) {
 		    var aui = data[1];
-//			alert(aui);
+
 			var regpid = document.getElementById('regpid').value;
 			var pid = document.getElementById('pid').value;
 			var did = document.getElementById('did').value;
 		    $.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
                     function(data) {
                         var hasil = $.evalJSON(data);
-			console.log(hasil)
+						console.log(hasil)
                         if(hasil[0].status=='1'){   
-				if(cek_diagnosa(hasil[1].aui) == true){
-					add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id, hasil[1].snomedct_procedure_code);
-					insert_icd_patient(pid,regpid,did,hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].id, hasil[1].snomedct_procedure_code)
-					document.getElementById('key_icd9').value='';
-				}else{
-					alert("Kode ICD 9: "+aui+" Sudah ada di list");
-					document.getElementById('key_icd9').value='';
-				}
+							if(cek_diagnosa(hasil[1].aui) == true){
+								add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id, hasil[1].snomedct_procedure_code);
+								insert_icd_patient(pid,regpid,did,hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].id, hasil[1].snomedct_procedure_code)
+								document.getElementById('key_icd9').value='';
+							}else{
+								alert("Kode ICD 9: "+aui+" Sudah ada di list");
+								document.getElementById('key_icd9').value='';
+							}
                         } else {
-                            	alert('Parameter tersebut tidak tersedia di sistem !');
-				document.getElementById('key_icd9').value='';
+							alert('Parameter tersebut tidak tersedia di sistem !');
+							document.getElementById('key_icd9').value='';
                         }
                     }
             );   
 		}	
-});
+	});
 });
 
 //list icd10

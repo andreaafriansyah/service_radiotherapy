@@ -544,7 +544,9 @@ class radiologi extends modules
 	// iwenk:
 	function sub_act_new_radiologi($base)/*{{{*/
 	{
-	//	$base->db->debug = false; # DEBUG
+		$base->db->debug = true; # DEBUG
+		$arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
 		$action = $this->get_var('action');
 		//echo"ACTION = " . $this->get_var('action');
 		$rec['jenis_periksa'] = $this->get_var('jenis');
@@ -620,6 +622,13 @@ class radiologi extends modules
 			//sql insert
 			$sqli = $base->db->getInsertSql($rs, $rec);			
 			$ok = $base->dbQuery($sqli);
+
+			$rsId = $base->dbQuery("SELECT currval('radiologi_setup_rsid_seq') as rsid");
+			$rsid = $rsId->fields['rsid'];
+		}
+
+		if(is_array($arr_aui)){
+			$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
 		}
 		
 		unset($_SESSION['input_brg']);
@@ -965,6 +974,7 @@ class radiologi extends modules
     } // if ($this->get_var('pesan') == '')
 
     	$rsd = $this->_showDetailAlatPenunjang ($base, $tpl, 1, $rsid);
+		$icd9 = $this->_showDetailIcd9_Mst ($base, $tpl, $rsid, 5);
 
 		$this->tpl = $tpl;
 	} /*}}}*/
@@ -972,13 +982,15 @@ class radiologi extends modules
 	// iwenk:
 	function sub_act_edit_radiologi ($base) /*{{{*/
 	{
-//		 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$base->db->BeginTrans();
 
 		$action = $this->get_var('action');
 		$rsid = $this->get_var('rsid');
 		$mapid = $this->get_var('mapid');
+		$arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
 
 		// SET COA ambil dari DEPARTMENT
 		$coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");
@@ -1044,6 +1056,10 @@ class radiologi extends modules
 			$rs = $base->dbQuery($sql);
 			$sqlu = $base->db->GetUpdateSQL($rs, $rec);
 			$ok = $base->dbQuery($sqlu);
+		}
+
+		if(is_array($arr_aui)){
+			$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
 		}
 
 		if (is_array($mapid) && $ok)
