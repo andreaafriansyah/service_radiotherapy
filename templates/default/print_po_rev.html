@@ -216,6 +216,19 @@ function pisah(){
     $link += '&is_log={IS_LOG}';
 	window.location.replace($link);
 }
+
+function toggleBreakdown() {
+    var url = new URL(window.location.href);
+    var currentStatus = url.searchParams.get("is_breakdown");
+    
+    if (currentStatus === 't') {
+        url.searchParams.set("is_breakdown", "f");
+    } else {
+        url.searchParams.set("is_breakdown", "t");
+    }
+    
+    window.location.href = url.href;
+}
 </script>
 <style media="print">
     body {
@@ -245,6 +258,7 @@ function pisah(){
         <li><a href="#" onclick="viewHarga();" name="harga" id="harga" >Hide Prices</a></li>
         <li><a href="#" style="display:{VDISP_G1}" onclick="gabung();" name="gabung" id="gabung">Gabungkan Item Yang Sama</a></li>
         <li><a href="#" style="display:{VDISP_G2}" onclick="pisah();" name="pisah" id="pisah">Pisahkan Item Yang Sama</a></li>
+        <li><a href="#" style="display:{VDISP_PPN_ASSET}" onclick="toggleBreakdown();" id="btn_breakdown">{LABEL_BREAKDOWN}</a></li>
         <li><a href="#" onclick="JavaScript:window.close();">Close</a></li>
         <li><a href="#" onclick="show_setting();">Setting</a></li>
     </ul>        
