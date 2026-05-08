@@ -1296,5 +1296,296 @@ class Registrasi_UGD extends Patient
     }
   }
 	// END HAEKAL 21 Nov '07 : buat fasilitas tambahan di link popup patient's list IGD mengenai catatan perawat untuk pasien
+
+  function sub_list_pasien_triase($base)
+  {
+    //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    $dp = new dateparse;
+    $tpl = $base->_get_tpl("list_pasien_triase.html");
+    $tpl->defineDynamicBlock('row');
+
+    $startdate =$this->get_var('startdate',date('d-m-Y'));
+    $enddate =$this->get_var('enddate',date('d-m-Y'));
+    $cari_no_rm = $this->get_var('cari_no_rm','','txt');
+    $cari_nama_pasien = $this->get_var('cari_nama_pasien','','txt');
+    $cari_doc_id = $this->get_var('cari_doc_id','','txt');
+
+    $sql_cb = "select name_real,pid as doc_id from person WHERE is_doctor IS TRUE ORDER BY name_real";
+    $rs_cb = $base->dbquery($sql_cb);
+    $cmbdoc = $rs_cb->getmenu2('cari_doc_id',$cari_doc_id,true,false,0,'id="cari_doc_id" class="textbox"');
+
+    $tpl->assign(array(
+      'MYDATE1'           => $startdate,
+      'MYDATE2'           => $enddate,
+      'VCARINORM'         => $cari_no_rm,
+      'VCARINAMAPASIEN'   => $cari_nama_pasien,
+      'CMBDOC'            => $cmbdoc,
+    ));
+
+    $sqladd = " AND DATE(a.waktu_kedatangan) BETWEEN '".$startdate."' AND '".$enddate."'";
+    if($cari_no_rm != '')
+    {
+      $pid = preg_replace("/\D/", "", $cari_no_rm);
+      if($pid) {
+        $sqladd .= " AND a.pid = ".$pid." ";
+      }
+    }
+
+    if($cari_nama_pasien != '') {
+      $sqladd .= " AND LOWER(a.name_real) LIKE '%".strtolower($cari_nama_pasien)."%'";
+    }
+
+    if($cari_doc_id!='') {
+      $sqladd .= " AND a.doctor_id = ".$cari_doc_id." ";
+    }
+
+    $sql = "SELECT a.*, format_rm(a.pid) as no_rm, b.name_real as dokter, c.mobile_nr1, d.no_reg as no_reg
+            FROM patient_triase a 
+            LEFT JOIN person b ON a.doctor_id = b.pid
+            LEFT JOIN person c ON a.pid = c.pid
+            LEFT JOIN regpatient d ON a.regpid = d.regpid AND a.regpid IS NOT NULL
+            WHERE a.is_triase = 't' ".$sqladd."
+            ORDER BY a.waktu_kedatangan DESC";
+    
+    foreach($this->P as $k => $v)
+    {
+      $add_link .= "&".$k."=".$v;
+    }
+            
+    foreach($this->Q as $k => $v)
+    {
+      if($k != 'row' && $k != 'mod' && $k != 'cmd')
+      $add_link .= "&".$k."=".$v;
+    }
+
+    $row = $this->get_var('row',0, 'int');
+    $link = '&mod='.$this->get_var('mod').'&cmd='.$this->get_var('cmd').''.$add_link;
+    global $QUERY_STRING;
+    $QUERY_STRING = $link; 
+    $p = new TeraNavbar($base);
+    $p->show_page_num=true;
+    $rowperpage = 10;
+    $rs = $p->Execute($sql,$rowperpage,$rowperpage);
+    $l = "";
+    $links = $p->getlinks("all", "on");
+    for ($y = 0; $y < count($links); $y++)
+    {
+      $l .= $links[$y] . "&nbsp;&nbsp;";
+    }
+    $tpl->assign('PREVNEXT',$l);
+
+    if($rs->EOF)
+      $tpl->assign('row','<tr><td colspan="5">'.$base->getLang('Data Kosong').'</td></tr>');
+
+    while(!$rs->EOF)
+    {
+      if($rs->fields['regpid'] == '') {
+        if($rs->fields['pid'] != '') {
+          $name_real = (strpos($rs->fields['name_real'], "'") !== false) ? str_replace("'", "", $rs->fields['name_real']) : $rs->fields['name_real'];
+          
+          $btntriase = '<input class="btn btn-primary" type="button" name="btn_regis_igd" id="btn_regis_igd" value="Registrasikan ke IGD" onClick="showValidasiModal('.$rs->fields['ptrid'].','.$rs->fields['pid'].', \''.$name_real.'\', \''.$rs->fields['mobile_nr1'].'\');">';
+        } else {
+          $nama_triase = addslashes($rs->fields['name_real']);
+          $nik_triase  = $rs->fields['nik'];
+          $ptrid       = $rs->fields['ptrid'];
+
+          $btntriase = '
+            <input class="btn btn-warning" type="button" value="Verifikasi Pasien" 
+              onClick="showVerifikasiModal('.$ptrid.', \''.$nama_triase.'\', \''.$nik_triase.'\');">
+            <input class="btn btn-success" type="button" value="Daftarkan Baru Langsung" 
+              onClick="NewWindow(\'?mod=person_add&ptrid='.$ptrid.'\',\'register_igd\',\'1000\',\'650\',\'yes\');return false;">
+          ';
+        }
+      } else {
+        $btntriase = 'NO. REGISTRASI:<br><span class="text-danger">'.$rs->fields['no_reg'].'</span>';
+      }
+
+      $tpl->assignDynamic('row',array(
+          'VNO'       => ($row*$rowperpage) + ++$no,
+          'VWAKTU_KEDATANGAN' => $dp->dbtstamp2stringlong($rs->fields['waktu_kedatangan']),
+          'VNAME_REAL'    => ucwords($rs->fields['name_real']),
+          'VNORM'   => $rs->fields['no_rm'] ? $rs->fields['no_rm'] : 'Belum memiliki No.RM',
+          'VNIK'   => $rs->fields['nik'] ? $rs->fields['nik'] : '-',
+          'VUMUR'   => $rs->fields['umur'] ? $rs->fields['umur'].' Tahun' : '-',
+          'VTAHUN_LAHIR'   => $rs->fields['tahun_lahir'] ? $rs->fields['tahun_lahir'] : '-',
+          'VDOKTER'   => $rs->fields['dokter'],
+          'VBTNTRIASE'   => $btntriase,
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->movenext();
+    }
+
+    $this->tpl =& $tpl;
+  }
+
+  function sub_update_person_triase($base)
+  {
+    $base->db->beginTrans();
+    $pid = $this->get_var('pid');
+    $mobile_nr1 = $this->get_var('mobile_nr1');
+
+    $sql = "UPDATE person SET mobile_nr1 = '$mobile_nr1' WHERE pid = ".$pid;
+    $ok = $base->dbQuery($sql);
+
+    if($ok) {
+        $base->db->commitTrans();
+        $result = array(
+            "success" => true,
+            "message" => 'Data Berhasil Diperbarui.'
+        );
+    } else {
+        $base->db->rollBackTrans();
+        $result = array(
+            "success" => false,
+            "message" => 'Data Gagal Diperbarui. Silahkan Coba Kembali Sesaat Lagi.'
+        );
+    }
+
+    header('Content-Type: application/json');
+    echo json_encode($result);
+    die();
+  }
+
+  function sub_check_registrasi_igd_aktif($base)
+  {
+    $pid = @intval($this->get_var('pid','','int'));
+    $sql = "SELECT COUNT(a.regpid) as count
+            FROM regpatient a
+            WHERE a.pid = {$pid} AND a.is_discharged = 'f' AND a.current_dept_nr = 18";
+    $count = $base->dbGetOne($sql);
+
+    header('Content-Type: application/json');
+    echo json_encode(['has_active' => $count > 0]);
+    die();
+  }
+
+  function sub_registrasi_igd_aktif($base)
+  {
+    // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    $tpl = $base->_get_tpl("registrasi_igd_aktif.html");
+    $tpl->defineDynamicBlock('row');
+
+    $pid = @intval($this->get_var('pid','','int'));
+    $ptrid = @intval($this->get_var('ptrid','','int'));
+    $dp = new dateparse;
+
+    $sql = "SELECT format_rm(a.pid) as no_rm, b.name_real, a.regpid, a.no_reg, a.reg_date, c.name_real as dokter
+            FROM regpatient a
+            INNER JOIN person b ON a.pid = b.pid
+            INNER JOIN person c ON a.doctor_id = c.pid
+            WHERE a.pid = {$pid} AND a.is_discharged = 'f' AND a.current_dept_nr = 18
+            ORDER BY a.reg_date DESC";
+    $rs = $base->dbquery($sql);
+
+    $no = 1;
+    while(!$rs->EOF)
+    {
+        $name_real = ucwords($rs->fields['name_real']);
+        $btnpilih = '<input class="btn btn-primary" type="button" name="pilih" id="pilih" value="Pilih" onClick="pilih('.$ptrid.','.$pid.', \''.$name_real.'\', \''.$rs->fields['regpid'].'\');">';
+       
+      $tpl->assignDynamic('row',array(
+          'VNO'       => $no++,
+          'VNAME_REAL'    => ucwords($rs->fields['name_real']),
+          'VNORM'   => $rs->fields['no_rm'] ? $rs->fields['no_rm'] : 'Belum memiliki No.RM',
+          'VNOREG'   => $rs->fields['no_reg'] ? 'RJ#'.$rs->fields['no_reg'] : 'Belum memiliki Registrasi',
+          'VBTNPILIH'   => $btnpilih,
+          'VREGDATE'   => $rs->fields['reg_date'] ? $dp->dbtstamp2stringlong($rs->fields['reg_date']) : '-',
+          'VDOKTER'   => $rs->fields['dokter'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->movenext();
+    }
+
+    $this->tpl =& $tpl;
+  }
+
+  function sub_insert_keregis_aktif($base)
+  {
+    $base->db->beginTrans();
+    $pid = @intval($this->get_var('pid','','int'));
+    $regpid = @intval($this->get_var('regpid','','int'));
+
+    // Cek jika ada data triase
+    $ptrid = @intval($this->get_var('ptrid', '', 'int'));
+    $sql_triase = "SELECT * FROM patient_triase WHERE ptrid = '".$ptrid."'";
+    $rs_triase = $base->dbquery($sql_triase);
+
+    $alid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triage'");
+    if ($rs_triase->fields['pid']) {
+        $record_patient_triase = ['regpid' => $regpid];
+        $record_askep = ['alid' => $alid, 'regpid' => $regpid, 'pid' => $pid];
+        $record_keluhan_utama = ['keluhan_utama' => $rs_triase->fields['keluhan_utama']];
+
+        // Update patient_triase
+        $rs_patient_triase = $base->dbquery("SELECT * FROM patient_triase WHERE pid = ".$rs_triase->fields['pid']." AND ptrid = '".$ptrid."'");
+        $ok = $base->dbquery($base->db->getUpdateSql($rs_patient_triase, $record_patient_triase));
+
+        // Update askep
+        $rs_askep = $base->dbquery("SELECT * FROM askep_data_list WHERE adlid = ".$rs_triase->fields['adlid']);
+        $ok = $base->dbquery($base->db->getUpdateSql($rs_askep, $record_askep));
+
+        // Update keluhan utama untuk ke regpatient
+        if($rs_triase->fields['keluhan_utama'] != '') {
+          $rs_keluhan_utama = $base->dbquery("SELECT * FROM regpatient WHERE regpid = ".$regpid);
+          $ok = $base->dbquery($base->db->getUpdateSql($rs_keluhan_utama, $record_keluhan_utama));
+        }
+
+         // Cek dan update ttv jika ada data
+         $sql_check_ttv = "SELECT COUNT(*) FROM patient_vital_signs WHERE reff_triase_ptrid = '".$ptrid."'";
+         $ttv_count = $base->dbGetOne($sql_check_ttv);
+         
+         if ($ttv_count > 0) {
+             $rs_ttv = $base->dbquery("SELECT * FROM patient_vital_signs WHERE reff_triase_ptrid = '".$ptrid."'");
+             $ok = $base->dbquery($base->db->getUpdateSql($rs_ttv, $record_patient_triase));
+         }
+    } 
+
+    if($ok) {
+        $base->db->commitTrans();
+        $result = array(
+            "success" => true,
+            "message" => 'Data Berhasil Diperbarui.'
+        );
+    } else {
+        $base->db->rollBackTrans();
+        $result = array(
+            "success" => false,
+            "message" => 'Data Gagal Diperbarui. Silahkan Coba Kembali Sesaat Lagi.'
+        );
+    }
+
+    header('Content-Type: application/json');
+    echo json_encode($result);
+    die();
+  }
+
+  function sub_verifikasi_pasien_triase($base)
+  {
+      // Reuse class yang sudah ada (patient admission)
+      LoadClass('modules.person.patient');
+      $adm = new patient($base); // sesuaikan nama class-nya
+
+      // Teruskan parameter pencarian dari request
+      $nama  = $this->get_var('nama', '', 'txt');
+      $nik   = $this->get_var('nik', '', 'txt');
+      $ptrid = $this->get_var('ptrid', '', 'int');
+
+      $adm->Q['keyword1']  = $nama;
+      $adm->Q['nik']       = $nik;
+      $adm->Q['is_nama']   = 't';
+      $adm->Q['is_nik']    = $nik ? 't' : 'f';
+      $adm->Q['ptrid']     = $ptrid;
+
+      // Panggil pencarian — hasil render tpl dari sub_patient_search_result
+      // tapi kita override tombol "Pilih" menjadi "Gunakan Data Ini" → arahkan ke person_add dengan pid
+
+      // Alternatif lebih simpel: redirect ke popup search dengan param ptrid
+      $nama_enc = urlencode($nama);
+      $nik_enc  = urlencode($nik);
+
+      // Redirect ke halaman pencarian yang sudah ada, tambah param ptrid
+      header("Location: ?mod=patient_admission&cmd=search_to_admit&keyword1={$nama_enc}&nik={$nik_enc}&is_nama=t&is_nik=t&ptrid={$ptrid}&from_triase=t");
+      die();
+  }
 }
 ?>

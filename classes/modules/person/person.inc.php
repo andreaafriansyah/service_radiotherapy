@@ -1615,6 +1615,12 @@ class person extends Modules
 			'disp_rmv2' => ($ps->fields['ktp_capture']=='') ? 'none' : '',
 		));		
 
+		$ptrid = $this->get_var('ptrid', '', 'int');
+		if ($ptrid) {
+			$sql_triase = "SELECT * FROM patient_triase WHERE ptrid = ".$ptrid;
+			$rs_triase = $base->dbquery($sql_triase);
+		}
+
 		$tpl->assign(array(
 			'ACTIVEWEBCAM' => strtolower($confwebcam),
 			'dis_btn_bpjs'	=> $disp_btn_bpjs,
@@ -1647,7 +1653,7 @@ class person extends Modules
             
 			'VDISB' => $disb,
 			'VNAME_FAMILY' => $this->get_var('name_family', $ps->fields['name_family']),
-			'VNAME_REAL' => $this->get_var('name_real', $ps->fields['name_real']),
+			'VNAME_REAL' => $ptrid ? $rs_triase->fields['name_real'] : $this->get_var('name_real', $ps->fields['name_real']),
 			'VNAME_MARGA'  => $this->get_var('name_marga', $ps->fields['name_marga']),
 			'VWORKPLACE' => $this->get_var('workplace', $ps->fields['workplace']),
 			'VSATUSEHAT_NAMA' => $this->get_var('satusehat_nama', $ps->fields['satusehat_nama']),
@@ -1749,7 +1755,7 @@ class person extends Modules
 			'VETHNIC' => $this->get_var('ethnic'),
 			'VOTHER_ID' => $this->get_var('other_id'),
 			'VOTHER_IDNR' => $this->get_var('other_idnr'),
-			'VNAT_IDNR' => $this->get_var('nat_idnr', $ps->fields['nat_id_nr']),
+			'VNAT_IDNR' => $ptrid ? $rs_triase->fields['nik'] : $this->get_var('nat_idnr', $ps->fields['nat_id_nr']),
 			'VRELIGION' => $this->get_var('religion'),
 			'VGUARANTOR' => $this->get_var('guarantor'),
 			'VBLOOD_GROUP' => $this->get_var('blood_group', $ps->fields['blood_group']),
