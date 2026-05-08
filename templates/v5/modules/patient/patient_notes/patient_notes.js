@@ -5167,6 +5167,45 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
           "targets": [6]
             },
 
+            {
+          "render": function( data, type, row, meta ) {
+            var originalStatus = row[7]; // Menangkap nilai asli (draft/final) dari PHP
+            
+            var allowSendResume = row[12];
+            var ifirm_id = row[13];
+            var login_id = row[14];
+            var resume_sent = row[15];  
+            var arr = row[0].split('|');
+            var is_doc_need_access = arr[13];
+
+            console.log(resume_sent);
+            
+            var allowedFirm = [1000];
+            var ALLOW_SEND_RESUME_WITHOUT_ESIGN = true;  
+            
+            var canShowSendResumeButton = ALLOW_SEND_RESUME_WITHOUT_ESIGN ? true : (row[9] == 2);
+            
+            var statusKirimHtml = '';
+
+            // Jika tombol kirim muncul, baru kita tampilkan status kirimnya
+            if (canShowSendResumeButton) {
+                if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+                    
+                    // Cek angka 1 (jika dari is_sent PHP) atau 't' (jika tipe text)
+                    if (resume_sent == 1 || resume_sent == 't') {
+                        statusKirimHtml = ' <br> <span class="label label-success" style="font-size: 90%; margin-top:4px; display:inline-block;"><i class="fa fa-check"></i> Terkirim</span>';
+                    } else if (resume_sent == 'f') {
+                        statusKirimHtml = ' <br> <span class="label label-warning" style="font-size: 90%; margin-top:4px; display:inline-block;"><i class="fa fa-clock-o"></i> Belum Terkirim</span>';
+                    }
+                }
+            }
+
+            // Menggabungkan status dokumen (draft/final) dengan status kirim dengan format vertikal atau dipisah pemisah vertikal
+            return originalStatus + statusKirimHtml;
+          },
+          "targets": [7]
+        },
+
         {
           "render": function( data, type, row, meta ) {
             var arr = row[0].split('|');
@@ -5188,6 +5227,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             var allowSendResume = row[12];
             var ifirm_id = row[13];
             var login_id = row[14];
+            var resume_sent = row[15];
 
             var allowDelete = (is_doc_need_access !== 't');
 
@@ -5230,17 +5270,31 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 
             tpl = '';
             // if (row[9] != -1) {
-            if (row[9] == 2) {
-              tpl += tpl7[0].outerHTML;
 
+            var ALLOW_SEND_RESUME_WITHOUT_ESIGN = true;  // Untuk testing saja
+            
+            var canShowSendResumeButton = false;
+            
+            if (ALLOW_SEND_RESUME_WITHOUT_ESIGN) {
+                // Tampilkan tombol meski belum e-sign
+                canShowSendResumeButton = true;
+            } else {
+                // Hanya tampilkan jika sudah e-sign final
+                canShowSendResumeButton = (row[9] == 2);
+            }
+            
+            if (canShowSendResumeButton) {
+              tpl += tpl7[0].outerHTML;  // Tombol E-Sign
+ 
+              // ====== TAMPILKAN TOMBOL SEND RESUME JIKA AUTHORIZED ======
               if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
-                  tpl += tpl8[0].outerHTML;
+                  tpl += tpl8[0].outerHTML;  // Tombol Send Resume
               } else {
                   tpl8 = $(tpl8).prop('disabled', true)
-                                .attr('title','Hanya UPJ yang dapat mengirim dokumen resume');
+                                .attr('title','Anda tidak memiliki otorisasi untuk mengirim dokumen resume');
                   tpl += tpl8[0].outerHTML;
               }
-
+ 
               tpl2.hide();
             }
 
