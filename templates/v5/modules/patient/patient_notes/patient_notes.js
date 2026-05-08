@@ -6361,7 +6361,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
                   } else if(x == 'alg'){
-		    if(y == 'Other : Tidak Ada Alergi'){
+		    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
 			$('.no-alergic').trigger('click');
 		    }
 		    ada_sess_alergi = true;
