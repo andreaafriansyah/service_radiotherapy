@@ -6261,7 +6261,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
 		    var ada_sess_alergi = false;
 		    var ada_sess = false;
               $.each(v, function(x, y) {
-                
+		      ada_sess = true; 
                 console.log('setSoapValue', x, y, v);
                 if ( x.startsWith('ORDERLIST') )
                 {
@@ -6270,7 +6270,6 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                   var txt_konsul = '';
 
                   $.each(y, function(w,z){
-			  ada_sess = true;
                     if ( w == 'RESEP' )
                     {
                       $('#PRESCRIP').editable('setValue',z.text);
