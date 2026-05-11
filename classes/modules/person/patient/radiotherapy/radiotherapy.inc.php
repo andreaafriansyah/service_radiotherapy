@@ -40,7 +40,7 @@ class Radiotherapy extends Patient
 
 	function sub_admit_radiotherapy($base)/*{{{*/
 	{
-	//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		//die();
 		$pid = $this->get_var('pid');
@@ -353,7 +353,7 @@ class Radiotherapy extends Patient
 
 
 		$tpl->defineDynamicBlock('rowpaketkunjungan');
-		$sql = "SELECT (case when ppk.ppkid is null then a.pppid else ppk.ppkid end) as ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+		$sql = "SELECT MAX(CASE WHEN ppk.ppkid IS NULL THEN a.pppid ELSE ppk.ppkid END) AS ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
 				FROM 
 					paket_pasien_perjanjian a
 					JOIN paket_rawat b on a.prid = b.prid and a.prid = b.prid and b.is_paket_radiotherapy = 't'
@@ -361,8 +361,7 @@ class Radiotherapy extends Patient
 					LEFT JOIN paket_pasien c ON c.ppkid = ppk.ppkid
 				WHERE a.status = 0 AND a.pid = ".$pid."
 						".$sql_notin."
-				GROUP BY a.pppid, a.prid, b.paket_nama, ppk.ppkid
-				ORDER BY ppk.ppkid";
+				GROUP BY ppk.ppkid, a.pppid, a.prid, b.paket_nama";
 		//$this->myprint_r($sql);
 		$rspaket = $base->dbquery($sql);
 
@@ -870,7 +869,7 @@ class Radiotherapy extends Patient
 
 	function sub_act_admit_radiologi($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$rsid_arr = $this->get_var('rsid');
 		$tstamp = mktime(date('H'), date('i'), date('s'), $this->get_var('mm'), $this->get_var('dd'), $this->get_var('yy'));
@@ -1275,7 +1274,7 @@ class Radiotherapy extends Patient
 												
 		 		$cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $value");
 				if($cek_order != ''){
-							die('<script language="javascript">
+					die('<script language="javascript">
 					alert("Paket yang sama sudah ada untuk registrasi ini.");
 					window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
 			
@@ -1358,12 +1357,13 @@ class Radiotherapy extends Patient
 				$ok  = $base->dbQuery($sql_i);
 			}
 		}
-		
+
+		$schedule_number = '';
+
+		$ppkid = array_filter($ppkid);
+
 		if(!empty($ppkid) && is_array($ppkid))
 		{
-	
-			
-
 			$sql_pkt = "SELECT * FROM paket_pasien WHERE 1=2";
 			$rs_pkt  = $base->dbQuery($sql_pkt);
 
@@ -1383,6 +1383,8 @@ class Radiotherapy extends Patient
 					$data_perjanjian = $base->dbquery('select * from paket_pasien_perjanjian where pppid = '.$ppkidval);
 				
 				       	$ppkid_new = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");     
+
+					$schedule_number = $data_perjanjian->fields['schedule_number'];
 
 					$rec_kunj = array();
 					$rec_kunj['ppkid']	    = $ppkid_new;
@@ -1408,7 +1410,6 @@ class Radiotherapy extends Patient
 					if($ok){
 						$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$ppkidval);
 					}
-
 
 					$ppkidval	= $ppkid_new;
 					$tarif		= $data_perjanjian->fields['tarif'];
@@ -1472,9 +1473,9 @@ class Radiotherapy extends Patient
 				$sqli = $base->db->getInsertSQL($rs,$rec); 
 				
 				$ok = $base->dbquery($sqli);
-									if($ok){
-						$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$pppid);
-					}
+				if($ok){
+					$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$pppid);
+				}
 
 
 				// insert ke bill_patient_row		
@@ -1504,6 +1505,9 @@ class Radiotherapy extends Patient
 				$sql_i = $base->db->getInsertSql($rs, $rec_p);
 				$ok  = $base->dbQuery($sql_i);
 			}
+
+			if($schedule_number != '')
+				$update_reg = $base->dbQuery("UPDATE regpatient SET schedule_number = '$schedule_number' WHERE regpid = $regpid");
 		}
 
 		if ($base->db->debug) {
@@ -1521,11 +1525,28 @@ class Radiotherapy extends Patient
 		}
 
 		if($ok){
+			$sendHL7 = false;
                         if (in_array($this->P['ifirm_id'], $arr_ifirm_bpjs)) {
-                                $this->_send_adt($base, $regpid);
+                                $sendHL7 = true; 
                         }else if(!in_array($this->P['ifirm_id'], $arr_ifirm_bpjs) && $cek_order == '') {
-                                $this->_send_adt($base, $regpid);
-                        }
+                                $sendHL7 = true; 
+			}
+
+			$is_send_adt = $base->dbQuery("select regpid from regpatient where pid = $pid and is_send_adt is true");
+
+			if($is_send_adt)
+				$sendHL7 = false;
+
+			if ($sendHL7) {
+     			 	$adtResult = $this->_send_adt($base, $regpid);
+				$msg = $adtResult['message'];
+				if (!$adtResult['status']) {
+					$this->log_to_file($base, "Error send ADT $msg");
+        			}
+
+				$base->dbQuery("UPDATE regpatient SET is_send_adt = 't' WHERE regpid = $regpid");
+				$this->log_to_file($base, "Success send ADT $msg");	
+    			}
                 }
 
 
@@ -2070,7 +2091,7 @@ class Radiotherapy extends Patient
 	function _send_adt($base, $regpid){		
 		$rs_px = $base->dbQuery("SELECT a.pid, b.name_real as nama_pasien, b.addr_str1, b.kecamatan, b.kelurahan, b.kabupaten, b.addr_province, b.contact_zip,
                                                                 to_char(b.date_birth, 'YYYYMMDD') AS birth_date, c.pid as pid_dokter, c.name_real as nama_dokter, b.mobile_nr1,
-                                                                UPPER(b.sex) as sex, b.status
+                                                                UPPER(b.sex) as sex, b.status, b.nat_id_nr
                                                                 FROM regpatient a
                                                                 JOIN person b ON a.pid = b.pid
                                                                 JOIN person c ON a.doctor_id = c.pid WHERE regpid = $regpid");
@@ -2089,35 +2110,95 @@ class Radiotherapy extends Patient
                 $nama_utama_dr = implode(' ', $parts_dr); // "NYOMAN SUARTARI"
                 $nama_hl7_dr = $nama_utama_dr . '^' . $prefix_dr;
 
+		switch ($rs_px->fields['status']) {
+			case 'Tidak Menikah':
+				$status_nikah = 'S';		
+	 	       	case 'Belum Nikah':
+            			$status_nikah = 'S'; // Single
+		        case 'Menikah':
+		            	$status_nikah = 'M'; // Married
+		        case 'Janda':
+            			$status_nikah = 'W'; // Widowe
+        		case 'Duda':
+            			$status_nikah = 'D'; // Divorced
+        		default:
+			        $status_nikah = 'U'; // Unknown / kosong
+    		}
+
                 // Isi HL7 message
                 $hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|$timestamp||ADT^A04|MSG00004|D|2.5\r";
                 $hl7_message .= "EVN|A04|$timestamp\r";
-                $hl7_message .= "PID|MR-MOS".$rs_px->fields['pid']."||".$rs_px->fields['pid']."^^^HOSPITAL^MR||".$nama_hl7."||".$rs_px->fields['birth_date']."|".$rs_px->fields['sex']."|||".$rs_px->fields['addr_str1']."^^".$rs_px->fields['kabupaten']."^".$rs_px->fields['addr_province']."^".$rs_px->fields['contact_zip']."^ID||".$rs_px->fields['mobile_nr1']."|||".$rs_px->fields['status']."||ABC-8768768|876587687678\r";
+                $hl7_message .= "PID|MR-MOS".$rs_px->fields['pid']."||".$rs_px->fields['pid']."^^^HOSPITAL^MR||".$nama_hl7."||".$rs_px->fields['birth_date']."|".$rs_px->fields['sex']."|||".$rs_px->fields['addr_str1']."^^".$rs_px->fields['kabupaten']."^".$rs_px->fields['addr_province']."^".$rs_px->fields['contact_zip']."^ID||".$rs_px->fields['mobile_nr1']."|||".$status_nikah."||ABC-8768768|".$rs_px->fields['nat_id_nr']."\r";
                 $hl7_message .= "PV1|1|I|||||".abs($rs_px->fields['pid_dokter'])."^".$nama_hl7_dr."|||MED||||||||||||||||||||||||||||||||";
 
-                $this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message); 
+                $response = $this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message);
 
-                return '1';
+		$result = json_decode($response, true);
+
+		if (!$result) {
+		    return [
+		        'status' => 0,
+		        'message' => 'Invalid response from HL7 service',
+		        'raw' => $response
+	    	    ];
+		}
+
+		if (isset($result['error'])) {
+		    return [
+		        'status' => 0,
+		        'message' => $result['error']
+    		    ];
+		}
+
+		return [
+		    'status' => 1,
+		    'message' => 'HL7 sent successfully',
+		    'response' => $result['response'] ? $result['response'] : ''
+		]; 
         }
 
 	function _sendHL7($host, $port, $hl7Message) {
-                $endpoint = "http://$host:$port/send";
-                $postdata = json_encode(['hl7' => $hl7Message]);
+ 		$endpoint = "http://$host:$port/send";
 
-                $ch = curl_init($endpoint);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
-                curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                        'Content-Type: application/json',
-                        'Content-Length: ' . strlen($postdata)
-                ]);
-                $response = curl_exec($ch);
-                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-                curl_close($ch);
+	    	$postdata = json_encode([
+        		'hl7' => $hl7Message
+    		]);
 
-		return true;
+    		$ch = curl_init($endpoint);
+
+    		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    		curl_setopt($ch, CURLOPT_POST, true);
+    		curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+    		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        		'Content-Type: application/json',
+        		'Content-Length: ' . strlen($postdata)
+    		]);
+    		curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+    		$response = curl_exec($ch);
+
+    		// curl error
+    		if (curl_errno($ch)) {
+	        	$error = curl_error($ch);
+		        curl_close($ch);
+
+		        return json_encode([
+		            'error' => 'CURL Error: ' . $error
+		        ]);
+    		}
+
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		// non 200 response
+    		if ($httpCode != 200) {
+		        return json_encode([
+		            'error' => 'HTTP Error ' . $httpCode,
+		            'response' => $response
+        		]);
+    		}
+
+	    	return $response;
 	}
-
 
 	//=======================static================
 	function Get_Jumlah_Antri_Radiologi($base)/*{{{*/
@@ -2135,6 +2216,20 @@ class Radiotherapy extends Patient
 	{
 		$this->sub_admit_radiologi($base);
 	}/*}}}*/
+
+	function log_to_file($base, $message) {
+	    	$dir = $base->kcfg['basedir'];  // Direktori root aplikasi, misalnya /var/www/html/
+    		$log_relative_path = "logs_hl7/hl7_" . date('Ymd') . ".log";
+		$log_full_path = $dir . $log_relative_path;
+
+    		$log_folder = dirname($log_full_path);
+    		if (!is_dir($log_folder)) {
+		        mkdir($log_folder, 0777, true); // Buat folder logs jika belum ada
+    		}
+
+    		$time = date('Y-m-d H:i:s');
+		file_put_contents($log_full_path, "[$time] $message\n", FILE_APPEND);
+	}
 
 }
 ?>

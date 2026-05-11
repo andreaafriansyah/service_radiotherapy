@@ -108,8 +108,8 @@ class janji_rdt extends patient
 					pr.prid ,
 					r.no_reg as noreg_pasien,
 					p.mobile_nr1 as hp_pasien,p.sex,
-					pr.paket_nama as diagnosa
-				--	p2.name_real as user
+					pr.paket_nama as diagnosa,
+					COALESCE(ppj.schedule_number, '0') as schedule_number
 				from paket_pasien_perjanjian ppj 
 				join paket_rawat pr on pr.prid = ppj.prid and pr.is_paket_radiotherapy = 't'
 				join paket_rawat_detail prd on prd.prid = prd.prid and prd.bphid = 53				
@@ -134,8 +134,6 @@ class janji_rdt extends patient
 		while (!$rs->EOF) {
 			$tgl_janji = date('d-m-Y', strtotime($rs->fields['tgl_order']));
 			$nama_pasien = '<strong>[' . $this->get_medical_record_id($rs->fields['pid']) . '] </strong>- ' . $rs->fields['nama_pasien'];
-
-
 
 			$vfungsi = "";
 
@@ -162,18 +160,18 @@ class janji_rdt extends patient
 				}
 
 
-				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
+				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ", ".$rs->fields['schedule_number'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
 				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['pppid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
 
 			} elseif ($now > $tgl_janji) {
 				$link = $nama_pasien;
-				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
+				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ", ".$rs->fields['schedule_number'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
 				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['pppid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
 
 			} else {
 
 				$link = $nama_pasien;
-				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
+				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ", ".$rs->fields['schedule_number'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
 				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['pppid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
 
 
@@ -228,6 +226,7 @@ class janji_rdt extends patient
 				'VCATATAN' => $rs->fields['catatan'],
 				'VUSER' => $rs->fields['user'],
 				'VNOREG_PASIEN' => $rs->fields['noreg_pasien'],
+				'VSN'	=> $rs->fields['schedule_number'],
 				'VFUNGSI' => $vfungsi,
 			));
 
