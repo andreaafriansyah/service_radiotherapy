@@ -5050,8 +5050,9 @@ class view_bill extends kasir
 		$hcid 		= $base->dbgetone("SELECT get_effective_hcid(".$hcid.", ".$regpid.")");	
 					
         $cek1 = $base->dbGetOne("SELECT 1 FROM regpatient WHERE regpid={$regpid} AND is_discharged='t' AND is_inpatient='t' ");
-        $cek2 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
-    $cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
+        $cek2 = $base->dbGetOne("SELECT 0 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
+	$cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
+	$cek4 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
 		        
         $tpl->assign(array(
             'COL_HIDE'  => ($ifirm_id == 0) ? 'hidden="true"' : '', 
@@ -5173,6 +5174,17 @@ class view_bill extends kasir
                 default: 
                     $value = 0;
                     break;
+            }
+
+            if($value > 0 && $cek4 == 1){
+                    $ambil_min = $base->dbGetOne("SELECT harga_min FROM adm_firm_group_inap WHERE fgid = {$fgid_admin} AND ".$sql_ifirm." periode_start <= '".$periode_date."' AND is_active ='t'");
+                    $ifirm_bpjs_new = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+                    $ifirm_bpjs_new = explode(',',$ifirm_bpjs_new);
+                    if($ifirm_id && in_array($ifirm_id, $ifirm_bpjs_new)){
+                        $value = 0;
+                    } else if($value < $ambil_min){
+                        $value = 0;
+                    }
             }
             
             if($value == 0)
