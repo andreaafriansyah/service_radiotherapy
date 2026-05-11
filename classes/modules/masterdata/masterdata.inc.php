@@ -3053,7 +3053,7 @@ class MasterData extends Modules
 
   	function sub_searchAlat ($base) /*{{{*/
 	{
-		// $base->db->debug = true;
+		 //$base->db->debug = true;
 
 		$q = $this->get_var('q');
 		$type_alat = $this->get_var('type_alat', 0);

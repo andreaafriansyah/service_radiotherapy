@@ -40086,10 +40086,16 @@ ORDER BY nama_dokter
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar
 				,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
+				,SUM(COALESCE(xx.piutang, xx.tot_dis)) as piutang
+    				,SUM(xx.piutang_tambahan) as piutang_tambahan
 				,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
 				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales, xx.user_regis
 				  FROM (
                   SELECT x.*
+			,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) 
+                 WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id THEN aa.total_discount END) as piutang,
+        SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) END) as piutang_tambahan,
+        SUM(aa.total_discount) as tot_dis
                     FROM(
                     SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) as tgl_keluar
 					,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) END) as subtotal
@@ -40115,7 +40121,7 @@ ORDER BY nama_dokter
 											THEN 'Pribadi'
 
 											-- BPJS
-											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000
+											WHEN ft.type_name = 'BPJS' --AND b.ifirm_id = 1000
 											THEN 'BPJS Kesehatan'
 
 											-- PRIVATE INSURANCE
@@ -40128,13 +40134,13 @@ ORDER BY nama_dokter
 											WHEN ft.type_name = 'Asuransi'
 												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
 												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
-											THEN 'Coorporate Insurance'
+											THEN 'Corporate Insurance'
 
 											-- CORPORATE / GOVERNMENT
 											WHEN ft.type_name = 'Perusahaan'
-												AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
-												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
-											THEN 'Coorporate/Goverment'
+											--	AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+											--	AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+											THEN 'Corporate/Goverment'
 
 											ELSE '-'
 										END AS tipe_sales, p.name_real as user_regis
@@ -40198,6 +40204,8 @@ ORDER BY nama_dokter
 		$tot_disc = 0;
 		$tot_rounding = 0;
 		$tot_total = 0;
+		$tot_piutang = 0;
+                $tot_piutang_tambahan = 0;
 
         while (!$rs->EOF) {
 
@@ -40239,6 +40247,8 @@ ORDER BY nama_dokter
                 'disc'              	=> $this->format_money($base, $rs->fields['disc']),
                 'rounding'             	=> $this->format_money($base, $rs->fields['rounding']),
                 'total'               	=> $this->format_money($base, $rs->fields['total']),
+		'piutang'               => $this->format_money($base, $rs->fields['piutang']),
+                 'piutang_tambahan'      => $this->format_money($base, $rs->fields['piutang_tambahan']),
 		'user_regis' => $rs->fields['user_regis'],
             ));
 
@@ -40246,6 +40256,8 @@ ORDER BY nama_dokter
 			$tot_disc += $rs->fields['disc'];
 			$tot_rounding += $rs->fields['rounding'];
 			$tot_total += $rs->fields['total'];
+			$tot_piutang += $rs->fields['piutang'];
+			$tot_piutang_tambahan += $rs->fields['piutang_tambahan'];
 
             $tpl->parseConcatDynamic('row');
             $rs->MoveNext();
@@ -40276,9 +40288,9 @@ ORDER BY nama_dokter
                 UNION ALL
                 SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
                 UNION ALL
-                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-                SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+                SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name");
         $cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
         $tpl->assign(array(

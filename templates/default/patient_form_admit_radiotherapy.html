@@ -3,9 +3,28 @@
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <script language="javascript">
+	function toggleTypeCob() {
+      var is_cob = $('#is_cob').val();
+      var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+
+      if (tipe_pasien_sentra !== 'asuransi' && tipe_pasien_sentra !== 'perusahaan') {
+        $('#tcob').hide();
+        return;
+      }
+
+      if (parseInt(is_cob) === 2) {
+        $('#tcob').hide();
+        $('#type_cob').val('');
+      } else {
+        $('#tcob').show();
+      }
+    }
+
 	$( document ).ready(function() {
 		$("select[name='ifirm_id']").select2();
 		$("select[name='doctor_id']").select2();
+		$("select[name='coorporate']").select2();
+		toggleTypeCob();
 	});
 </script>
 <style type="text/css">
@@ -315,6 +334,24 @@ function cek_data(frm)
       }
     }
     //end validasi tambahan sentra
+
+    var pasienTipe = $("#pasien_tipe:checked").val();
+var corporateVal = $('select[name="coorporate"]').val(); 
+
+if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
+    
+    if (!corporateVal || corporateVal == '0' || corporateVal == '') {
+        alert('Data Corporate/Perusahaan harus dipilih!');
+        
+        $('select[name="coorporate"]').next('.select2-container').find('.select2-selection').css({
+            'border': '2px solid red',
+            'background-color': 'wheat'
+        });
+        
+        return false;
+    }
+}
+
     // cek promo
     var promo_plid = $("#promo_plid").val();
     
@@ -1151,12 +1188,48 @@ function bpjs_popup(){
       <header>Informasi Penjamin</header>
       <div class="padding-10 form-bg">
         <fieldset id="jamin" class="thd">
-          <div class="perusahaan-sentra">
+         <!-- <div class="perusahaan-sentra">
             <label>{PENJAMIN_A}</label>
-						<!-- {VPENJAMIN_A} -->
+						 {VPENJAMIN_A}
 						<input type="text" name="firm_txt" id="firm_txt" />
-          </div>
+	  </div>-->
         </fieldset>
+
+	<fieldset id="asuransi_tpa" class="thd">
+		<div>
+			<label>{{Asuransi}}</label>
+			{VFIRM_TPA}
+		</div>
+	</fieldset>
+
+	<fieldset id="tpa" class="thd">
+		<div>
+			<label>{{TPA}}</label>
+			{VMST_TPA}
+		</div>
+	</fieldset>
+
+	<fieldset id="coorporate" class="thd">
+		<div>
+			<label>{CORP_RED}</label>
+			{VCOORPORATE}
+		</div>
+	</fieldset>
+
+	<fieldset id="icob" class="thd">
+		<div>
+			<label>{{COB}}</label>
+			{CB_ISCOB}
+		</div>
+	</fieldset>
+
+	<fieldset id="tcob" class="thd">
+		<div>
+			<label>{{Tipe COB}}</label>
+			{CB_TYPECOB}
+		</div>
+	</fieldset>
+
         <fieldset id="jamin3" class="thd sentra-jamin">
           <div>
             <label>{NOPEG} / {No.Polis}</label>
@@ -1555,18 +1628,11 @@ function opjamin()
 {
   var str;  
   var lay = $("input[name=lay]:checked").val();   
-  
-    str='?mod=radiotherapy_set_paket&regpid=&pid={PID}&from=rdtregis&{SID}';
+  let fgid = $('#fgid').val();
 
-  /*if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
-  {
-    str+='&ifirm_id='+document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value;
-    str+='&firm_member='+document.frm.firm_member.options[document.frm.firm_member.selectedIndex].value;
-    str+='&bagian='+document.frm.bagian.value+'&subgroup='+document.frm.subgroup.value+'&nopeg='+document.frm.nopeg.value;
-    str+='&nama_pegawai='+document.frm.nama_pegawai.value+'&hub_pegawai='+document.frm.hub_pegawai.value;
-    str+='&pasien_tipe='+document.frm.pasien_tipe.value;
-    str+='&ltpid='+document.frm.ltpid.value;
-  }*/
+    str='?mod=radiotherapy_set_paket&regpid=&pid={PID}&fgid='+fgid+'&from=rdtregis&{SID}';
+
+  
   NewWindow(str,'Select Test Lab',1000,600,'yes');
   //f.action = "?mod=patient_admit_laboratory&tipe=3&cmd=admit_lab&pid=" + f.pid.value + "&ifirm_id=" + f.ifirm_id.value + "&pop_win=yes";
   //f.submit();
@@ -1577,10 +1643,20 @@ custom_sentra();
 function custom_sentra(){
   var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val(); 
   var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS
+
+   $('#asuransi_tpa').hide();
+  $('#tpa').hide();
+  $('#coorporate').hide();
+  $('#icob').hide();
+  $('#tcob').hide();
+
   if(tipe_pasien_sentra == 'perusahaan'){
     $('.perusahaan-sentra').hide();
     $('#sentra-fasker-bpjs').hide();
     $('#tblbpjs').hide();
+    $('#coorporate').show();
+    $('#icob').show();
+	  toggleTypeCob();
   }else if(tipe_pasien_sentra == 'bpjs'){
     $('#sentra-penjamin').hide();
     $('.perusahaan-sentra').hide();
@@ -1598,6 +1674,11 @@ function custom_sentra(){
     $('.perusahaan-sentra').show();
     $('#sentra-fasker-bpjs').hide();
     $('#tblbpjs').hide();
+    $('#asuransi_tpa').show();
+    $('#tpa').show();
+    $('#coorporate').show();
+    $('#icob').show();
+	  toggleTypeCob();
   }else{
     $('#sentra-penjamin').hide();
     $('#sentra-fasker-bpjs').hide();

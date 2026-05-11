@@ -12565,7 +12565,7 @@ Hasilnya bisa di lihat di report stok status.<br>
        
         WHERE  a.kode_brg=b.kode_brg  AND b.kel_brg=d.kel_brg 
         AND a.coaid=e.coaid
-        AND b.kode_brg = '$brg' AND a.coaid IN (d.coa_inv, d.coa_cogs, d.coa_cogs_inpatient,d.coa_adjustment)
+        AND b.kode_brg = '$brg' AND a.coaid IN (d.coa_inv, d.coa_cogs, d.coa_cogs_inpatient,d.coa_adjustment,d.coa_ciu,d.coa_ciu_non_medis,d.coa_adjustment_non_medis)
         AND a.gttid IN (10,11,20,30,52,53,55,59, 60 ) 
         ----AND date(a.trans_date) BETWEEN date('$tgl1') AND date('$tgl2')
         ORDER BY a.trans_date,a.gltid,a.credit DESC,a.gltdid";

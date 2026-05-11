@@ -2,6 +2,7 @@
 <script src="assets/jquery_select2/select2.full.min.js"></script>
 <script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
 <style type="text/css">
   .select2-container {
     width: 100% !important;
@@ -29,6 +30,122 @@
   });
 </script>
 <script type="text/javascript">
+    $(document).ready(function() {
+        $("#key_icd9").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd9", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#key_icd9").result(function(event, data, formatted) {
+            if (data) {
+                var aui = data[1];
+
+                var ptiid = `{TIID}`;
+                
+                $.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            console.log(hasil)
+                            if(hasil[0].status=='1'){   
+                                if(cek_diagnosa(hasil[1].aui) == true){
+                                    add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id, hasil[1].snomedct_procedure_code);
+                                    document.getElementById('key_icd9').value='';
+                                }else{
+                                    alert("Kode ICD 9: "+aui+" Sudah ada di list");
+                                    document.getElementById('key_icd9').value='';
+                                }
+                            } else {
+                                alert('Parameter tersebut tidak tersedia di sistem !');
+                                document.getElementById('key_icd9').value='';
+                            }
+                        }
+                );   
+            }	
+        });
+    });
+
+    function add_icd9(aui,cui,code,str,picd9,kode_procedure=''){
+        var tblList = document.getElementById("list_icd9");
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row     = tblBody.insertRow(lastRow);	
+        row.setAttribute("class", "odd");
+
+        var newCell = row.insertCell(0);
+        newCell.innerHTML = lastRow+1;
+                    
+        var newCell = row.insertCell(1);
+        newCell.innerHTML = code;
+        newCell.innerHTML+= "<input type='hidden' name='aui[]' id='aui["+lastRow+"]' value='"+aui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+        
+        var newCell = row.insertCell(2);
+        newCell.align='center';
+        newCell.innerHTML = str;
+
+        var newCell = row.insertCell(3)
+        newCell.align='center';
+        newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
+    }
+
+    function cek_diagnosa(aui){
+        var tblList    = document.getElementById("list_icd9");
+        var tblBody    = tblList.tBodies[0];
+        var rows     = tblBody.rows.length;
+
+        if(rows > 0){
+            for (var i = 0; i < rows; i++) {
+                if(document.getElementById('aui['+i+']').value == aui)
+                    return false;
+            }
+        }
+        
+        return true;
+    }
+
+    function updateIndexIcd(id,rows) {
+        var tblList         = document.getElementById("list_icd9");
+        var tblBody         = tblList.tBodies[0];	
+        
+        var j=0;
+        for (var i = 0; i < rows; i++) {
+            var aui = document.getElementById('aui['+i+']').value;
+            var cui = document.getElementById('cui['+aui+']').value;
+            var picd9 = document.getElementById('picd9['+aui+']').value;
+            var code = document.getElementById('code['+aui+']').value;
+            var str = document.getElementById('str['+aui+']').value;
+            var no_urut=j+1;
+            
+            if(i != id){
+                tblBody.rows[j].cells[0].innerHTML  =no_urut;
+                tblBody.rows[j].cells[1].innerHTML  =code;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='aui[]' id='aui["+j+"]' value='"+aui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+                tblBody.rows[j].cells[2].innerHTML  =str;
+                tblBody.rows[j].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +j+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+                j++;
+            }else{
+                tblBody.deleteRow(id);
+            }
+        }
+    }
+
+    function removeRow(id){
+        var tblList    = document.getElementById("list_icd9");
+        var tblBody    = tblList.tBodies[0];
+        var aui = document.getElementById('aui['+id+']').value;
+        var picd9 = document.getElementById('picd9['+aui+']').value;
+        var rows = tblBody.rows.length;
+        updateIndexIcd(id,rows);
+    }
+
     var show_coa = "{SHOW_COA}";
 
     function show_hide_coa ()
@@ -93,6 +210,7 @@
     function addItem (mapid, kode_alat, nama_alat, nomor_alat)
     {
         var tblList     = document.getElementById("listAlat");
+        console.log(tblList)
         var tblBody     = tblList.tBodies[0];
         var lastRow     = tblBody.rows.length;
         var row         = tblBody.insertRow(lastRow);
@@ -181,6 +299,8 @@ function show_tooltip(tipe)
         document.getElementById('notif').innerHTML = 'Tindakan akan dianggap tindakan Vaksin, mungkin berpengaruh pada beberapa laporan atau perhitungan jasa medis bila ada kustomisasi atas penanda tindakan Vaksin ini';
     }else if (tipe==5) {
         document.getElementById('notif').innerHTML = 'Berpengaruh kepada perhitungan nilai pajak dokter yang ada pada halaman AP Dokter Payment';
+    }else if (tipe==6) {
+        document.getElementById('notif').innerHTML = 'Tindakan yang dianggap tindakan radiologi, yang membutuhkan PACS dan hasilnya bisa dilihat melalui PACS.';
     }
 }
 </script>
@@ -214,6 +334,148 @@ function show_tooltip(tipe)
         z-index: 100000;
     }
 </style>
+
+<style>
+    .modern-form {
+        background: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        max-width: 1000px;
+        margin: 20px auto;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    .form-header {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #dee2e6;
+        border-radius: 8px 8px 0 0;
+    }
+    .form-header h2 { margin: 0; font-size: 1.2rem; color: #333; }
+
+    .form-content { padding: 20px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+    .form-group { flex: 1; min-width: 200px; margin-bottom: 15px; }
+    .col-4 { flex: 0 0 calc(33.33% - 10px); }
+    .col-6 { flex: 0 0 calc(50% - 10px); }
+    .col-8 { flex: 0 0 calc(66.66% - 10px); }
+
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #495057; font-size: 0.9rem; }
+    input[type="text"], select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: #007bff; outline: none; }
+
+    .btn-tooltip {
+        color: #007bff;
+        cursor: pointer;
+        font-size: 0.85rem;
+        margin-left: 4px;
+        transition: transform 0.2s;
+    }
+    .btn-tooltip:hover { transform: scale(1.2); }
+    .info-text { font-size: 0.75rem; color: #6c757d; display: block; margin-top: 4px; }
+
+    .options-container {
+        background: #fdfdfd;
+        border: 1px solid #eee;
+        padding: 15px;
+        border-radius: 6px;
+        margin: 15px 0;
+    }
+    .checkbox-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+    }
+    .check-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: normal;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .input-with-unit { display: flex; align-items: center; gap: 8px; }
+    .unit { font-size: 0.9rem; color: #495057; }
+    .anestesi-box {
+        background: #f0f7ff;
+        padding: 15px;
+        border-radius: 6px;
+        border-left: 4px solid #007bff;
+        margin-top: 20px;
+    }
+    .description-text { font-size: 0.8rem; color: #5a6268; margin-top: 8px; font-style: italic; }
+
+    @media (max-width: 768px) {
+        .col-4, .col-6, .col-8, .form-group {
+            flex: 0 0 100%;
+        }
+        .form-row { gap: 0; }
+    }
+
+    .table-loinc {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        background: white;
+    }
+    .table-loinc th, .table-loinc td {
+        padding: 10px;
+        border: 1px solid #dee2e6;
+        font-size: 0.85rem;
+    }
+    .table-loinc thead th {
+        background-color: #f1f1f1;
+        text-align: left;
+    }
+
+    /* START Tabel Cari Alat */
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border: 1px solid #eee;
+        font-size: 0.9rem;
+    }
+
+    .modern-table th {
+        background: #f4f6f8;
+        padding: 12px;
+        text-align: left;
+        color: #333;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .modern-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+
+    .radio-group {
+        padding: 10px;
+        background: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        display: inline-block;
+    }
+
+    #cari_alat {
+        border: 2px solid #3498db !important; /* Memberi warna khusus agar menonjol */
+        background-image: url('images/search.png'); /* Opsional jika ada ikon */
+        background-position: 10px center;
+        background-repeat: no-repeat;
+    }
+    /* END Tabel Cari Alat */
+</style>
+
 <div id="legend1" style="display: none;">
     <div class="legend-container">
         <table width="100%" class="typ2">
@@ -239,147 +501,204 @@ function show_tooltip(tipe)
     <input name="tiid" type="hidden" value="{TIID}" />
     <input name="did" type="hidden" value="{DID}" />
 
-    <header>
+    <header class="form-header">
         <div class="search-toggle"></div>
-
-        {TITLE}
+        <h2>{TITLE}</h2>
     </header>
 
-    <div class="form-bg padding-10">
-        <fieldset class="thd">
-            <div>
+    <div class="form-content">
+        <div class="form-row">
+            <div class="form-group col-4">
                 <label>{Kode}</label>
                 <input type="text" name="kode" value="{VKODE}" />
             </div>
-        </fieldset>
-
-        <fieldset class="thd">
-            <div>
+            <div class="form-group col-8">
                 <label>{Tindakan}</label>
                 <input type="text" name="tindakan" id="tindakan" value="{VTINDAKAN}" />
             </div>
-        </fieldset>
+        </div>
 
-        <fieldset class="thd">
-            <div>
-                <label>{Tindakan Ditagihan}</label>
-                <input type="text" name="tindakan_tagih" value="{VTINDAKBILL}" />
-            </div>
-        </fieldset>
+        <div class="form-group">
+            <label>{Tindakan Ditagihan}</label>
+            <input type="text" name="tindakan_tagih" value="{VTINDAKBILL}" />
+        </div>
 
-        <fieldset class="fth">
-            <div>
-                <label>{Butuh Dokter} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+        <div class="form-row">
+            <div class="form-group col-6">
+                <label>
+                    {Butuh Dokter} 
+                    <i class="fas fa-question-circle btn-tooltip" onclick="show_tooltip(1);"></i>
+                </label>
                 <select name="is_dokter" onchange="is_dokter(this, frm.share_dok{NO}, frm.share_rs{NO});">
                     <option value="t" {SELECT_T}>{ya}</option>
                     <option value="f" {SELECT_F}>{tidak}</option>
                 </select>
             </div>
-        </fieldset>
-
-        <fieldset class="fth">
-            <div>
-                <label>{autocharge} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></label>
-                <span>
-                    <input type="checkbox" name="autocharge" id="autocharge" value="true" {VALCHKAUTO} />&nbsp;{autocharge}<br />
-                </span>
+            <div class="form-group col-6">
+                <label>{JMLJIKAPAKET}</label>
+                <input type="text" name="jml_tdk" value="{JML_TDK}" />
+                <small class="info-text">** Default jumlah tindakan dalam satu paket</small>
             </div>
-        </fieldset>
+        </div>
 
-        <fieldset class="fot">
-            <div>
-                <label>{Konsul} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
-                <span>
-                    <input type="checkbox" name="konsul" id="konsul" value="true" {VALCHK} />&nbsp;{adalah Konsultasi}
-                </span>
-            </div>
-        </fieldset>
+        <div class="options-container">
+            <div class="checkbox-wrapper">
+                <label class="check-item">
+                    <input type="checkbox" name="autocharge" id="autocharge" value="true" {VALCHKAUTO} />
+                    <span>{autocharge}</span>
+                    <i class="fas fa-question-circle btn-tooltip" onclick="show_tooltip(2);"></i>
+                </label>
+                
+                <label class="check-item">
+                    <input type="checkbox" name="konsul" id="konsul" value="true" {VALCHK} />
+                    <span>{adalah Konsultasi}</span>
+                    <i class="fas fa-question-circle btn-tooltip" onclick="show_tooltip(3);"></i>
+                </label>
 
-        <fieldset class="fot">
-            <div>
-                <label>{{Vaksin}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(4);"></a></label>
-                <span>
-                    <input type="checkbox" name="vaksin" id="vaksin" value="true" {VALCHKX} />&nbsp;Adalah Vaksin
-                </span>
-            </div>
-        </fieldset>
+                <label class="check-item">
+                    <input type="checkbox" name="vaksin" id="vaksin" value="true" {VALCHKX} />
+                    <span>{{Vaksin}}</span>
+                    <i class="fas fa-question-circle btn-tooltip" onclick="show_tooltip(4);"></i>
+                </label>
 
-        <fieldset class="fth">
-            <div>
-                <label>** {JMLJIKAPAKET}</label>
-                <span>
-                    <input type="text" name="jml_tdk" value="{JML_TDK}" /><br />
-                    ** Default jumlah tindakan dalam satu paket (untuk Hemodialisa dan Rehab Medis)
-                </span>
-            </div>
-        </fieldset>
+                <label class="check-item">
+                    <input type="checkbox" name="radiologi" id="radiologi" value="true" {VALCHKR} />
+                    <span>{{Radiologi}}</span>
+                    <i class="fas fa-question-circle btn-tooltip" onclick="show_tooltip(6);"></i>
+                </label>
 
-        <fieldset class="fot">
-            <div>
-                <label>{{Hitung Gross Jasa Dokter}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></label>
-                <span>
+                <label class="check-item">
                     <input type="checkbox" name="is_gross_net" id="is_gross_net" value="true" {VCHKGROSSNET} />
-                    Gross dihitung hanya dari jasa dokter
-                </span>
+                    <span>Gross Jasa Dokter</span>
+                    <i class="fas fa-question-circle btn-tooltip" onclick="show_tooltip(5);"></i>
+                </label>
             </div>
-        </fieldset>
+        </div>
 
-        <fieldset class="fot">
-            <div>
+        <div class="form-row">
+            <div class="form-group col-6">
                 <label>{{Packet Expired}}</label>
-                <input type="text" name="packet_expired" id="packet_expired" value="{packet_expired}" /> Hari
-                <span>{{Untuk kebutuhan Rehab Medik}}</span>
+                <div class="input-with-unit">
+                    <input type="text" name="packet_expired" id="packet_expired" value="{packet_expired}" />
+                    <span class="unit">Hari</span>
+                </div>
+                <small class="info-text">Untuk kebutuhan Rehab Medik</small>
             </div>
-        </fieldset>
-
-        <fieldset class="fot" style="display:{VDISREHAB};">
-            <div>
-                <label>{{Jumlah Tindakan}}</label>
+            <div class="form-group col-6" style="display:{VDISREHAB};">
+                <label>{Jumlah Tindakan}</label>
                 <input type="text" name="jml_tdk_rehab" id="jml_tdk_rehab" value="{jml_tdk_rehab}" />
             </div>
-        </fieldset>
+        </div>
 
-	<fieldset class="fot">
-            <div>
-                <label>{{Tindakan Anastesi dari tindakan}}</label>
+        <div class="anestesi-box">
+            <label><strong>{{Tindakan Anastesi dari tindakan}}</strong></label>
+            <div class="select-anestesi">
                 {cbTreat}
-                <span>{{Untuk kebutuhan penunjang lainnya jika membutuhkan dr anastesi}}</span>
             </div>
-        </fieldset>
+            <p class="description-text">{{Untuk kebutuhan penunjang lainnya jika membutuhkan dr anastesi}}</p>
+        </div>
+
+        <header>Search ICD 9</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<input type="text" size="50" name="key_icd9" id="key_icd9" class="textboxt ac_input" value="" autocomplete="off" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-small btn-primary buttons" type="button" name="browse" value="Cari" onClick="browseAllICd9(this)" />
+		</footer>
+
+		<table width="100%" id="list_icd9" class="typ1" style="margin: 0; padding: 0; border: none; box-shadow: none;display:{mcunone};" >
+			<thead>
+				<tr>
+					<th>NO</th>
+					<th>Code</th>
+					<th>ICD 9 Name</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+    </div>
 
         <!-- BEGIN DYNAMIC BLOCK: alat_penunjang -->
         <input type="hidden" name="maptid" value="{VMAPTID}" />
 
-        <fieldset class="fth">
-            <div>
-                <label>{{Menggunakan Alat}}</label>
-                <span>
-                    <input type="radio" name="is_use_equip" id="is_use_equip_t" value="t" {CHK_USE_EQUIP_T} /> Ya&nbsp;
-                    <input type="radio" name="is_use_equip" id="is_use_equip_f" value="f" {CHK_USE_EQUIP_F} /> Tidak
-                </span>
-            </div>
-        </fieldset>
+        <div class="options-container" id="container_alat_penunjang">
 
-        <fieldset class="fth" id="div_alat">
-            <div>
-                <label>{{Cari Alat}}</label>
-                <input type="text" name="cari_alat" id="cari_alat" />
-            </div>
-        </fieldset>
+            <div id="section_cari_alat" style="display:none;">
+		  <header class="sub-header" style="margin-bottom: 15px;">
+                <label><strong><i class="fa fa-wrench"></i> Mastering Alat Penunjang</strong></label>
+            </header>
+                <div class="form-row">
+                    <div class="form-group col-12">
+                        <label>{{Cari Alat}}</label>
+                        <div class="input-group">
+                            <input type="text" name="cari_alat" id="cari_alat" placeholder="Ketik nama atau kode alat..." class="form-control" />
+                            <small class="info-text">Pilih alat dari hasil pencarian untuk menambahkan ke daftar.</small>
+                        </div>
+                    </div>
+                </div>
 
-        <table width="100%" class="typ1 strp" id="listAlat">
-            <thead>
-                <tr>
-                    <th>No</th>
-                    <th>{{Kode Alat}}</th>
-                    <th>{{Nama Alat}}</th>
-                    <th>{{Nomor Alat}}</th>
-                    <th>&nbsp;</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="modern-table" id="listAlat">
+                        <thead>
+                            <tr>
+                                <th width="50">No</th>
+                                <th>{{Kode Alat}}</th>
+                                <th>{{Nama Alat}}</th>
+                                <th>{{Nomor Alat}}</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
         <!-- END DYNAMIC BLOCK: alat_penunjang -->
+    </div>
+
+    <div id="section_radiologi">
+        <header class="form-header" style="margin-top: 20px;">
+            <h3>Mapping LOINC Satusehat</h3>
+        </header>
+        
+        <div class="form-content" style="background: #f8f9fa; border: 1px solid #ddd; border-top: none;">
+
+            <div class="table-responsive">
+                <table width="100%" class="table-loinc">
+                    <thead>
+                        <tr style="background: #eee;">
+                            <th>Kode LOINC</th>
+                            <th>Nama Satusehat</th>
+                            <th>Group Satusehat</th>
+                            <th>Display</th>
+                            <th width="50">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{KODE_RAD_LOINC}</td>
+                            <td>{NAMA_RAD_LOINC}</td>
+                            <td>{GROUP_RAD_LOINC}</td>
+                            <td>{DISP_RAD_LOINC}</td>
+                            <td align="center">
+                                <a href="#" class="btn btn-xs btn-primary"
+                                onclick="NewWindow('?mod=satusehat&cmd=edit_satusehat_radiologi_loinc&from=tindakan&rsid={TIID}','edit_loinc', 400, 350, 'yes')">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <table width="100%"    >
@@ -468,54 +787,73 @@ function show_tooltip(tipe)
 </form>
 
 <script type="text/javascript">
-    <!-- BEGIN DYNAMIC BLOCK: alat_list -->
-    /*addItem('{VMAPID}', '{VKODE_ALAT}', '{VNAMA_ALAT}', '{VNOMOR_ALAT}');*/
-    <!-- END DYNAMIC BLOCK: alat_list -->
+  <!-- BEGIN DYNAMIC BLOCK: icd9_list -->
+  add_icd9('{VAUI}', '{VCUI}', '{VCODE}', '{VSTR}', '{VID}', '{VPCODE}');
+  <!-- END DYNAMIC BLOCK: icd9_list -->
 
-    $(document).ready(function()
-    {
-        $("#cari_alat").autocomplete("?mod=masterdata_ruprak_nh&cmd=searchAlat&type_alat={VMAPTID}",
-        {
+   <!-- BEGIN DYNAMIC BLOCK: alat_list -->
+  addItem('{VMAPID}', '{VKODE_ALAT}', '{VNAMA_ALAT}', '{VNOMOR_ALAT}');
+  <!-- END DYNAMIC BLOCK: alat_list -->
+
+
+    $(document).ready(function() {
+        // 1. Inisialisasi Autocomplete
+        $("#cari_alat").autocomplete("?mod=masterdata_ruprak_nh&cmd=searchAlat&type_alat=1", {
             minChars: 2,
             width: 350,
             mustMatch: true
         });
 
-        $( "input:radio[name=is_use_equip]" ).change(function ()
-        {
-            showAlat();
-        });
+        // 2. Event saat Alat dipilih dari pencarian
+        $("#cari_alat").result(function(event, data, formatted) {
+            if (data) {
+                var mapid = data[1];
+                var mapidList = document.getElementsByName('mapid[]');
 
-        showAlat();
-
-        if($('#is_custom_pos').attr('checked'))
-            $('.hideme').show();
-        else
-            $('.hideme').hide();
-
-        $('#is_custom_pos').change(function(){
-            $('.hideme').toggle();    
-        });
-    });
-
-    $("#cari_alat").result(function(event, data, formatted)
-    {
-        if (data)
-        {
-            var mapid = data[1];
-            var mapidList = document.getElementsByName('mapid[]');
-
-            for (var i = 0; i < mapidList.length; i++)
-            {
-                if (mapid == mapidList[i].value)
-                {
-                    alert('Alat '+data[0]+' telah berada dilist !');
-                    return false;
+                for (var i = 0; i < mapidList.length; i++) {
+                    if (mapid == mapidList[i].value) {
+                        alert('Alat ' + data[0] + ' telah berada di list!');
+                        return false;
+                    }
                 }
+                // Memanggil fungsi untuk menambah baris ke tabel
+                addItem(data[1], data[2], data[0], data[3]);
+                $(this).val(''); // Kosongkan input setelah pilih
+            }
+        });
+
+        // 3. Fungsi Gabungan untuk Kontrol Tampilan Section
+        function updateVisibility() {
+            var isUseEquip = $('input:radio[name=is_use_equip]:checked').val();
+            var isRadiologi = $('#radiologi').is(':checked');
+
+            // Jika Salah Satu TRUE, tampilkan section cari alat
+            if (isUseEquip == 't' || isRadiologi == true) {
+                $('#section_cari_alat').slideDown();
+                $('#container_alat_penunjang').fadeIn();
+                $('#listAlat').show(); // Pastikan tabel terlihat
+            } else {
+                $('#section_cari_alat').slideUp();
             }
 
-            addItem(data[1], data[2], data[0], data[3]);
+	    if (isRadiologi) {
+		$('#section_radiologi').slideDown();
+	    } else {
+		$('#section_radiologi').slideUp();
+	    }
         }
+
+        // 4. Listeners
+        $(document).on('change', 'input:radio[name=is_use_equip], #radiologi', function() {
+            updateVisibility();
+        });
+
+        // Jalankan awal
+        updateVisibility();
+        
+        // Logic tambahan untuk POS Rugi Laba
+        if($('#is_custom_pos').is(':checked')) $('.hideme').show();
+        $('#is_custom_pos').change(function(){ $('.hideme').toggle(); });
     });
 
     function showAlat ()

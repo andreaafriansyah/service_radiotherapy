@@ -885,6 +885,12 @@ class Radiotherapy extends Patient
 		$iterasi_radiotherapy = $this->get_var('iterasi_radiotherapy', 0, 'int');
 		//nambahin dikdik
 
+		$tpa_id = $this->get_var('tpa_id', '', 'txt');
+		$firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+		$coorporate = $this->get_var('coorporate', '', 'txt');
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
+
 		if ($rsid_arr != "") {
 
 			foreach ($rsid_arr as $valrsid) {
@@ -935,6 +941,7 @@ class Radiotherapy extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = $this->get_var('rujuk_id');
+			$ref_spesialis = "";
 		} elseif ($rujukan == '2') {  //dr dari luar
 			$ref_dr = "Dari Luar";
 			$ref_name = $this->get_var('nama_luar');
@@ -942,6 +949,7 @@ class Radiotherapy extends Patient
 			$ref_addr = $this->get_var('alm_luar');
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = "";
+			$ref_spesialis = $this->get_var('specialist_id');
 		} elseif ($rujukan == '3') {	//keinginan sendiri
 			$ref_dr = "Keinginan Sendiri";
 			$ref_name = "";
@@ -949,13 +957,15 @@ class Radiotherapy extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+			$ref_spesialis = "";
 		} elseif($rujukan == '4'){   //keinginan sendiri
             		$ref_dr = "Faskes BPJS";
             		$ref_name = "";
             		$ref_ind_per = "";
             		$ref_addr = "";
             		$rdid = NULL;
-            		$ref_int_dr = "";
+			$ref_int_dr = "";
+			$ref_spesialis = "";
         	}
 
 		//die("TESTTT".$test."<br>".$ref_dr."<br>RUJUKAN".$rujukan);
@@ -984,14 +994,23 @@ class Radiotherapy extends Patient
 			if ($rs_cek_perujuk->EOF) {
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
-								values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				if ($is_config_tpa == 't') {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+						values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				} else {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+						values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+				}      
+
 				$ok = $base->dbQuery($sql_rujuk);
 			} else {
 				$plid = $rs_cek_perujuk->fields['plid'];
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+					$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+				}
 			}
 		}
 
@@ -1051,6 +1070,25 @@ class Radiotherapy extends Patient
 		$record['no_sep']= $this->get_var('no_sjp');
 		$record['tgl_sep']= ($this->get_var('no_sjp') != '' ) ? $this->get_var('tgl_sep').' '.date('H:i:s') : '' ;
 		$record['surat_rujukan'] = $this->get_var('surat_rujuk','f');
+
+		$record['tpa_id']			= $tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record['firm_tpa']        = '';
+			$record['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record['coorperate_id'] =$coorporate;
 		
 		$fgid = $this->get_var('fgid', 1); //add isal - 11 november 2020
 

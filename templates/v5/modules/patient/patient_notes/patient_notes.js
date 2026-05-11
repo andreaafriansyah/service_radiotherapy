@@ -467,7 +467,7 @@ var PatientNotes = {
         dataType: 'JSON',
         cache: true,
         success: function(data) {
-          
+
           if ( data.success ) {
             var arr_alergi = [];
             $.each(data.data, function(k,v){
@@ -989,13 +989,14 @@ var PatientNotes = {
         var det_param = document.getElementById('det_param').value;
       }
       for(var i = 0; i < divsToHide.length; i++){
+	console.log($('#'+divsToHide[i].value).val(), document.getElementsByName(divsToHide[i].value)[0].value);
         if ($('#'+divsToHide[i].value).val() == '' && document.getElementsByName(divsToHide[i].value)[0].value == '') {
           if ($(divsToHide[i]).data('id') == 'Riwayat Alergi') {
             var checkedValue = document.querySelector('.no-alergic:checked');
             if (!checkedValue) {
               $.bigBox({
                 title : "Konten Mandatory Belum di isi!",
-                content : "Silahkan untuk melengkapi isian dari : \n "+$(divsToHide[i]).data('id')+' Terlebih dahulu',
+                content : "Silahkan untuk melengkapi isian dari : \n "+$(divsToHide[i]).data('id')+" Terlebih dahulu.<br>Apabila pasien tidak memiliki riwayat alergi, harap melakukan centang pada checkbox 'Tidak Ada Alergi'.",
                 color : "#E43C3A",
                 icon : "fa fa-warning shake animated"
               });
@@ -1511,9 +1512,14 @@ $('#tabResume .resume-content').load(
           type    : 'GET', // typena bisana GET uy ga bisa POST
           dataType: 'JSON',
           success : function(d) {
+	    console.log(d,'wkwkwk');
             if (d.count > 0) {
               openModal('tplWarningTempData');
-            }
+            } else {
+	      if(TIDAK_ADA_ALERGI == 't'){
+           	$('.no-alergic').trigger('click');
+              }
+	    }
           }
         });
 
@@ -3743,6 +3749,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
         var no = 1;
 
+	var block = false;
+
         $(listAlergi).each(function(){
           var name      = $(this).find('td:first').text().trim();
           var nor       = $(this).find('input[id=nature_of_reaction]').val();
@@ -3759,6 +3767,19 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
           var clinical    = $(this).find('select[id=clinical]').val();
           var verif_stat    = $(this).find('select[id=verif_stat]').val();
           var tsdid       = $(this).find('#tsdid').val();
+
+	  if(!reaction) {
+		  alert('Inputan Reaction Manifestation wajib di isi!'); block=true; return false;
+	  }
+	  if(!severity) {
+		  alert('Inputan Severity wajib di isi!'); block=true; return false;
+	  }
+	  if(!clinical) {
+		  alert('Inputan Clinical Status wajib di isi!'); block=true; return false;
+	  }
+	  if(!verif_stat) {
+		  alert('Inputan Verification Status wajib di isi!'); block=true; return false;
+	  }
 
           let idsev = 3
           if(severity == 'mild'){
@@ -3782,6 +3803,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
           no++;
         });
+
+	if(block==true) return false;
 
         /* save ke temp table */
         var data = {
@@ -3822,7 +3845,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
             $('#ALERGI').editable('setValue', '');
             var et = $('#ALERGI').attr('data-emptytext');
-            $('textarea[name=ALERGI]').text(et);
+            $('textarea[name=ALERGI]').text('');
 
             //PatientNotes.saveSessionSOAP(REGPID, group, 'ALERGI', '');
             closeModal();
@@ -6235,8 +6258,10 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
             }
             else
             {
+		    var ada_sess_alergi = false;
+		    var ada_sess = false;
               $.each(v, function(x, y) {
-                
+		      ada_sess = true; 
                 console.log('setSoapValue', x, y, v);
                 if ( x.startsWith('ORDERLIST') )
                 {
@@ -6331,11 +6356,17 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
                   }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
+		    ada_sess_alergi = true;
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
-                  } else {
+                  } else if(x == 'alg'){
+		    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
+			$('.no-alergic').trigger('click');
+		    }
+		    ada_sess_alergi = true;
+		  } else {
 
                       if(x == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
@@ -6349,6 +6380,11 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                 }
 
               });
+	      if(ada_sess_alergi == false && ada_sess == false){
+		if(TIDAK_ADA_ALERGI == 't'){
+                        $('.no-alergic').trigger('click');
+                }
+	      }
             }
             
           });
@@ -7396,7 +7432,7 @@ function LihatResep()
 }
 
 function chk_alergi(x){
-  if(x === true){
+  if(x === 't'){
     alert('Pasien sudah memiliki riwayat alergi pada kunjungan sebelumnya, apabila anda menyatakan Pasien tidak memiliki alergi, data alergi sebelumnya akan otomatis terhapus ketika anda menyimpan SOAP.')
   }
 }

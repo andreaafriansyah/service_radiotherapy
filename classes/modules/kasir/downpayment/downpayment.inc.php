@@ -120,7 +120,7 @@ class downpayment extends kasir
 	  /** list down payment */
   function sub_down_payment($base)/*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $d = new dateparse;
     $tpl = $base->_get_tpl('bill_dp_pasien.html');
     $tpl->defineDynamicBlock('row');
@@ -1396,21 +1396,25 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       return;
     }
 
-     // Pengecekan apakah DP sudah disetorkan
-    $sql_check = "
-        SELECT COUNT(*) 
-        FROM gl_transdetail 
-        WHERE gttid = 67 
-        AND log_data::json->>'bpid' = '".$bpdid."'
-    ";
-    $is_setor = $base->dbGetOne($sql_check);
+    $bill = $base->dbQuery("SELECT bpid FROM bill_patient WHERE regpid = $regpid");
+    while(!$bill->EOF){
+	$bpid = $bill->fields['bpid'];
+    	// Pengecekan apakah DP sudah disetorkan
+    	$sql_check = "
+        	SELECT COUNT(*)
+        	FROM gl_transdetail
+        	WHERE gttid = 67
+        	AND log_data::json->>'bpid' = '".$bpid."'
+    	";
+    	$is_setor = $base->dbGetOne($sql_check);
 
-    if ($is_setor > 0) {
-        // Jika sudah ada setoran kasir, blokir penghapusan
-        $this->tpl = $base->getMessagePage("DP tidak dapat dihapus karena sudah dilakukan setoran kasir.");
-        return;
+    	if ($is_setor > 0) {
+        	// Jika sudah ada setoran kasir, blokir penghapusan
+        	$this->tpl = $base->getMessagePage("DP tidak dapat dihapus karena sudah dilakukan setoran kasir.");
+        	return;
+    	}
+    	$bill->moveNext();
     }
-
 
     $deposit_type = $base->dbGetOne("SELECT deposit_type FROM bill_patient_deposit WHERE bpdid = $bpdid");
     if($deposit_type == 2){

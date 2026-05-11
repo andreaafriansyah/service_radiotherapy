@@ -7283,6 +7283,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       $gabung     = $this->get_var('gabung', 'f'); 
       $from = $this->get_var('from', '', 'txt');
       $po_id = $this->get_var('po_id', '','txt');
+      $is_breakdown = $this->get_var('is_breakdown', 'f');
 	  //if($_SESSION['userdata']->pid=='1')$base->db->debug=true;
       $tpl->assign(array(
 			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none !important' : '',
@@ -7488,6 +7489,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       
       $no = 1;
       $total = 0; 
+      $total_ppn_breakdown = 0;
       $ppn  = $rs->fields['ppnrp'] > 0 ? $rs->fields['ppnrp'] / $rs->fields['curr_rate'] : 0;
       $ongkir  = $rs->fields['ongkir'] > 0 ? $rs->fields['ongkir'] / $rs->fields['curr_rate'] : 0;
 	//if($_SESSION['userdata']->pid==1) echo $ppn . ' :: ' . $rs->fields['ppnrp'] .' / '. $rs->fields['curr_rate'];
@@ -7499,6 +7501,12 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 
           $disc   = ($rs->fields['discount_rp']/$rs->fields['curr_rate'])*$rs->fields['banyak'];
           $subtot = $rs->fields['subtot']/$rs->fields['curr_rate'];
+
+          if ($rs->fields['is_fixed_asset'] == 't' && $is_breakdown == 't' && $rs->fields['ppnrp'] == 0) {
+              $ppn_asset = $subtot * 0.11;
+              $total_ppn_breakdown += $ppn_asset; // Masukkan ke penampung PPN
+          }
+
           $total  = $total + $subtot;
           
           //format tampilan
@@ -7648,12 +7656,19 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       #PREKUSOR
       $no2 = 1;
 			$subtot_all = 0;
+      
       while(!$rs_pre->EOF)
       {
           if ($rs_pre->fields['is_consignee'] == 't') $konsinyasi_title_pre = true;
 
           $disc   = ($rs_pre->fields['discount_rp']/$rs_pre->fields['curr_rate'])*$rs_pre->fields['banyak'];
           $subtot = $rs_pre->fields['subtot']/$rs_pre->fields['curr_rate'];
+
+          if ($rs->fields['is_fixed_asset'] == 't' && $is_breakdown == 't' && $rs->fields['ppnrp'] == 0) {
+              $ppn_asset = $subtot * 0.11;
+              $subtot = $subtot - $ppn_asset; // Kurangi subtotal 11%
+          }
+
           $total  = $total + $subtot;
 					$subtot_all += $subtot;
           
@@ -7794,7 +7809,9 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
           $rs_oot->movenext();
       }
 
+      $ppn = $ppn + $total_ppn_breakdown;
 
+      $subtot_all = $subtot_all - $total_ppn_breakdown;
 
       //format tampilan
       if($gcid=='1')
@@ -7899,14 +7916,15 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 			
       // echo $kode_spbgb;
       $supp = $base->dbQuery("SELECT 
-                                d.nama_supp, d.kode_supp, d.alamat_supp, d.tlp
+                                d.nama_supp, d.kode_supp, d.alamat_supp, d.tlp, h.is_fixed_asset, a.ppnrp
                                 FROM spb_gudang_besar_d a
                                 INNER JOIN spb_gudang_besar b ON (b.po_id=a.po_id)
                                 INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
                                 INNER JOIN mst_supplier d ON (TRIM(d.kode_supp)=TRIM(b.kode_supp))
+                                INNER JOIN mst_kel_brg h ON h.kel_brg = c.kel_brg
                                 LEFT JOIN gl_currency e ON (e.gcid=a.gcid)
                                 WHERE b.kode_spbgb='{$this->get_var('kode_spbgb')}'
-                                GROUP by d.kode_supp
+                                GROUP by d.kode_supp, h.is_fixed_asset, a.ppnrp
                                 ORDER BY d.nama_supp");
       $disp_g1 = '';
       $disp_g2 = '';
@@ -7959,6 +7977,9 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'VAPOTEKER_SIPA'    => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'apotek_sp'"),
             'VNAMA_PENYELENGGARA'    => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'nama_penyelenggara'"),
             'RS NAME'    => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ar_company_rek'"),
+            'IS_BREAKDOWN' => $is_breakdown,
+            'LABEL_BREAKDOWN' => $is_breakdown == 't' ? 'Normal View' : 'Breakdown PPN Asset',
+            'VDISP_PPN_ASSET' => ($supp->fields['is_fixed_asset'] == 't' && $supp->fields['ppnrp'] == 0) ? '' : 'none',
       ));
       
       $this->tpl = $tpl;
