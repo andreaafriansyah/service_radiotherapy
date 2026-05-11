@@ -6259,6 +6259,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
             else
             {
 		    var ada_sess_alergi = false;
+		    var ada_sess = false;
               $.each(v, function(x, y) {
                 
                 console.log('setSoapValue', x, y, v);
@@ -6269,6 +6270,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                   var txt_konsul = '';
 
                   $.each(y, function(w,z){
+			  ada_sess = true;
                     if ( w == 'RESEP' )
                     {
                       $('#PRESCRIP').editable('setValue',z.text);
@@ -6379,7 +6381,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                 }
 
               });
-	      if(ada_sess_alergi == false){
+	      if(ada_sess_alergi == false && ada_sess == false){
 		if(TIDAK_ADA_ALERGI == 't'){
                         $('.no-alergic').trigger('click');
                 }
