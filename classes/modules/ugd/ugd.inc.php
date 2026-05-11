@@ -1317,6 +1317,9 @@ $findLatestSOAP->moveNext();
 			// Parameter getmenu2: name, default_value, show_empty_option, multiple, size, extra_attributes
 			$cmbdoc = $rs_cb->getmenu2('doctor_id', $doctor_id, true, false, 0, 'id="doctor_id" class="textbox" style="width:100%;"');
 
+			$rs_cb2      = $base->dbQuery($sql_cb);
+    		$cmbdoc_modal = $rs_cb2->getmenu2('modal_add_doctor_id', '', true, false, 0,'id="modal_add_doctor_id" class="textbox" style="width:100%;"');
+
 			// Main SQL - Belum Triase
 			$sql_belum = "SELECT 
 							pt.ptrid, 
@@ -1404,10 +1407,10 @@ $findLatestSOAP->moveNext();
 						ORDER BY pt.waktu_kedatangan DESC";
 
 			// Execute queries
-			if ($is_excel || $is_print) {
+			//if ($is_excel || $is_print) {
 				$rs_belum = $base->dbQuery($sql_belum);
 				$rs_sudah = $base->dbQuery($sql_sudah);
-			} else {
+			/*} else {
 				// With pagination
 				$p = new TeraNavbar($base, 'row');
 				$maxnum = 20;
@@ -1420,7 +1423,7 @@ $findLatestSOAP->moveNext();
 					$l .= $links[$y];
 				}
 				$tpl->assign('PREVNEXT', $l);
-			}
+			} */
 
 			// Count totals
 			$sql_count_all = "SELECT COUNT(*) as total FROM patient_triase pt WHERE pt.tahun_lahir IS NOT NULL";
@@ -1441,7 +1444,7 @@ $findLatestSOAP->moveNext();
 				'NAMA' => $base->getLang('Nama'),
 				'NIK' => $base->getLang('NIK'),
 				'RM' => $base->getLang('No RM'),
-				'DOKTER' => $base->getLang('Dokter'),
+				'DOKTER' => $base->getLang('Petugas yang Menangani'),
 				'CARI' => $base->getLang('Cari'),
 				'RESET' => $base->getLang('Reset'),
 				'BUAT_TRIASE' => $base->getLang('Buat Triase'),
@@ -1455,6 +1458,7 @@ $findLatestSOAP->moveNext();
 				'tgl2' => $end,
 				'DOKTER' => $base->getLang('Dokter'),
     			'CMBDOC' => $cmbdoc,
+				'CMBDOC_MODAL' => $cmbdoc_modal,
 				//'DOCTOR_LIST' => json_encode($doctor_list),
 			));
 
@@ -1499,19 +1503,36 @@ $findLatestSOAP->moveNext();
 			// Process Sudah Triase rows
 			$no = 1;
 			if ($rs_sudah->EOF) {
-				$tpl->assign('row_sudah_triase', '<tr><td colspan="6" class="text-center">Tidak ada data</td></tr>');
+				$tpl->assign('row_sudah_triase', '<tr><td colspan="7" class="text-center">Tidak ada data</td></tr>');
 			} else {
 				while (!$rs_sudah->EOF) {
-					$umur = !empty($rs_sudah->fields['umur']) ? $rs_sudah->fields['umur'] : '-';
-					$label_color = 'secondary'; // Default
-					$triase_text = $rs_sudah->fields['triase_label'] ? strtoupper($rs_sudah->fields['triase_label']) : '-';
+					$umur        = !empty($rs_sudah->fields['umur']) ? $rs_sudah->fields['umur'] : '-';
+					$label_color = 'secondary';
+					$triase_text = $rs_sudah->fields['triase_label']
+						? strtoupper($rs_sudah->fields['triase_label']) : '-';
 
-					switch(strtolower($rs_sudah->fields['triase_label'])) {
+					switch (strtolower($rs_sudah->fields['triase_label'])) {
 						case 'merah':  $label_color = 'danger';  break;
 						case 'kuning': $label_color = 'warning'; break;
 						case 'hijau':  $label_color = 'success'; break;
 						case 'hitam':  $label_color = 'dark';    break;
 					}
+
+					// BUG 6: Pasien DOA (hitam) → tombol edit dikunci
+					$is_doa = (strtolower($rs_sudah->fields['triase_label']) === 'hitam');
+
+					if ($is_doa) {
+						$edit_btn = '<button class="btn-icon btn-edit" title="DOA — tidak dapat diedit"
+										style="opacity:0.4;cursor:not-allowed;" disabled>
+										<i class="fas fa-edit"></i>
+									</button>';
+					} else {
+						$edit_btn = '<button class="btn-icon btn-edit" title="Edit"
+										onclick="openModalTriase(' . $rs_sudah->fields['ptrid'] . ', null, null)">
+										<i class="fas fa-edit"></i>
+									</button>';
+					}
+
 					
 					$tpl->assignDynamic('row_sudah_triase', array(
 						'NO' => $no,
@@ -1528,6 +1549,7 @@ $findLatestSOAP->moveNext();
 						'TRIASE_LABEL' => $rs_sudah->fields['triase_label'] ? strtoupper($rs_sudah->fields['triase_label']) : '-',
     					'KATEGORI_ATS' => $rs_sudah->fields['kategori_ats'] ? $rs_sudah->fields['kategori_ats'] : '-',
 						'TRIASE_BADGE' => '<span class="badge-triase badge-'.$label_color.'"> </span>',
+						'EDIT_BTN'        => $edit_btn,
 						'SID' => MYSID,
 					));
 					
@@ -1721,11 +1743,12 @@ $findLatestSOAP->moveNext();
 			}
 			
 			// Ambil vital signs dari form
-			$tekanan_darah = $this->get_var('ttv_td', '');
-			$nadi = $this->get_var('ttv_nadi', '');
-			$respirasi = $this->get_var('ttv_nafas', '');
-			$suhu = $this->get_var('ttv_suhu', '');
-			$spo2 = $this->get_var('ttv_saturation', '');
+			$bp_sistol  = $this->get_var('dewasa_bp',      '');  // TD Sistol
+			$bp_diastol = $this->get_var('dewasa_bp_dias', '');  // TD Diastol
+			$nadi       = $this->get_var('dewasa_pr',      '');  // Heart Rate / Nadi
+			$respirasi  = $this->get_var('dewasa_rr',      '');  // Respiratory Rate
+			$suhu       = $this->get_var('dewasa_suhu',    '');  // Temperature
+			$spo2       = $this->get_var('dewasa_spo2',    '');  // SpO2
 			
 			// GCS (jika ada di form)
 			$gcs_e = $this->get_var('gcs_e', '0');
@@ -1773,38 +1796,38 @@ $findLatestSOAP->moveNext();
 				$gcs = ($gcs_e ? (int)$gcs_e : 0) + ($gcs_v ? (int)$gcs_v : 0) + ($gcs_m ? (int)$gcs_m : 0);
                 
                 $sql_vital = "INSERT INTO patient_vital_signs (
-                                regpid,
-                                pid,
-                                bp,
-                                bp_diastolik,
-                                pr,
-                                rr,
-                                temperature,
-                                spo2,
-                                gcse,
-                                gcsv,
-                                gcsm,
-                                gcs,
-                                reff_triase_ptrid,
-                                entry_by,
-                                entry_time
-                            ) VALUES (
-                                " . $val_regpid . ",
-                                " . $val_pid . ",
-                                '" . $this->get_var('dewasa_bp', '') . "',
-                                '" . $this->get_var('dewasa_bp_dias', '') . "',
-                                '" . $nadi . "',
-                                '" . $respirasi . "',
-                                '" . $suhu . "',
-                                '" . $spo2 . "',
-                                '" . $gcs_e . "',
-                                '" . $gcs_v . "',
-                                '" . $gcs_m . "',
-                                '" . $gcs . "',
-                                '" . $ptrid . "',
-                                " . $_SESSION['userdata']->pid . ",
-                                NOW()
-                            )";
+								regpid,
+								pid,
+								bp,
+								bp_diastolik,
+								pr,
+								rr,
+								temperature,
+								spo2,
+								gcse,
+								gcsv,
+								gcsm,
+								gcs,
+								reff_triase_ptrid,
+								entry_by,
+								entry_time
+							) VALUES (
+								" . $val_regpid . ",
+								" . $val_pid    . ",
+								'" . $bp_sistol  . "',
+								'" . $bp_diastol . "',
+								'" . $nadi       . "',
+								'" . $respirasi  . "',
+								'" . $suhu       . "',
+								'" . $spo2       . "',
+								'" . $gcs_e      . "',
+								'" . $gcs_v      . "',
+								'" . $gcs_m      . "',
+								'" . $gcs        . "',
+								'" . $ptrid      . "',
+								"  . $_SESSION['userdata']->pid . ",
+								NOW()
+							)";
 				
 				$base->dbQuery($sql_vital);
 			}
@@ -2043,7 +2066,12 @@ $findLatestSOAP->moveNext();
 			$tpl = $base->_get_tpl('form_triase.html');
 
 			// 3. Ambil Data Pasien
-			$sql = "SELECT * FROM patient_triase WHERE ptrid = '" . $ptrid . "'";
+			$sql = "SELECT 
+						pt.*,
+						COALESCE(d.name_real, '') AS nama_dokter_triase
+					FROM patient_triase pt
+					LEFT JOIN person d ON pt.doctor_id = d.pid
+					WHERE pt.ptrid = '" . $ptrid . "'";
 			$rs = $base->dbQuery($sql);
 
 			if ($rs->EOF) {
@@ -2080,6 +2108,9 @@ $findLatestSOAP->moveNext();
 				'VPETUGAS_TRIASE'   => $nama_petugas,
 				'VWAKTU_TRIASE'     => date('d-m-Y H:i'),
 				'VPID'              => $patient['pid'],
+
+				'VDOCTOR_ID'        => $patient['doctor_id'] ? $patient['doctor_id'] : '',
+        		'VNAMA_DOKTER'      => $patient['nama_dokter_triase'] ? $patient['nama_dokter_triase'] : '(Dokter tidak dipilih)',
 				
 				// Data Vital Signs (Jika ada)
 				'VTD'               => isset($vital['sbp']) ? $vital['sbp'] : '',

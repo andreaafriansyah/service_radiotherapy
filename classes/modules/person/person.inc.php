@@ -2423,6 +2423,15 @@ class person extends Modules
 			//$sql = "select currval('person_pid_seq')";
 			$newpid = $seqpid; //$base->dbGetOne($sql);
 			$this->Q['pid'] = $newpid;
+
+			// ★ Jika berasal dari triase, langsung ke registrasi IGD
+			$ptrid = intval($this->get_var('ptrid', 0, 'int'));
+			if ($ptrid) {
+				die("<script language='JavaScript'>
+						window.location.replace('?mod=patient_admit_ugd&cmd=admit_ugd&is_perj=false&pid={$newpid}&tipe=1&ptrid={$ptrid}');
+					</script>");
+			}
+
 			$go_poli=$this->get_var('goto_poli','','text');
 			if ($go_poli=='yes'){
 				 die("<SCRIPT LANGUAGE=\"JavaScript\">window.location.replace('?mod=patient_select_admit&tipe=1&pid=".$newpid."&pop_jadwal=yes&".MYSID."');</SCRIPT>");

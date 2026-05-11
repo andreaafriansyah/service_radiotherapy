@@ -39,6 +39,22 @@
     #wing-panel .wing { float: left; width: 25%; }  
     #wing-panel .wing .wing-wrap { margin: 2px; background: #DFE8F6; border: 1px solid #99BBE8; box-shadow: 0 0 2px rgba(0,0,0,.2); }  
     #wing-panel .wing .wing-wrap .wing-content { border-top: 1px solid rgba(255,255,255,.5); color: #0D213C; padding: 10px 15px; line-height: 1.2em; font-size: 12px; }
+
+    .badge-triase {
+        border-radius: 0 !important;
+        padding: 4px 10px !important;
+        font-weight: bold;
+        text-transform: uppercase;
+        display: inline-block;
+        line-height: 1.2;
+        width: 20px;
+        height: 20px;
+    }
+
+    .badge-triase.badge-danger { background-color: #d9534f !important; color: white !important; }
+    .badge-triase.badge-warning { background-color: #ffc107 !important; color: black !important; }
+    .badge-triase.badge-success { background-color: #28a745 !important; color: white !important; }
+    .badge-triase.badge-dark { background-color: #343a40 !important; color: white !important; }
 </style>
 
 <style type="text/css">
@@ -148,38 +164,14 @@
         });
     }
 
-function showVerifikasiModal(ptrid, nama, nik) {
-    Swal.fire({
-        title: 'Verifikasi Pasien',
-        html: `Pasien <b>${nama}</b> belum memiliki No. RM di site ini.<br><br>
-               Cek apakah pasien sudah terdaftar di site lain?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#28a745',
-        confirmButtonText: 'Ya, Cari di Site Lain',
-        cancelButtonText: 'Langsung Daftarkan Baru',
-        reverseButtons: true
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // Buka popup pencarian dengan parameter nama/NIK + ptrid
-            NewWindow(
-                '?mod=patient_admission&cmd=search_to_admit'
-                + '&keyword1=' + encodeURIComponent(nama)
-                + '&nik=' + encodeURIComponent(nik)
-                + '&is_nama=t&is_nik=t'
-                + '&ptrid=' + ptrid
-                + '&from_triase=t',
-                'verifikasi_pasien', '1100', '700', 'yes'
-            );
-        } else if (result.dismiss === Swal.DismissReason.cancel) {
-            // Langsung daftarkan baru
-            NewWindow(
-                '?mod=person_add&ptrid=' + ptrid,
-                'register_igd', '1000', '650', 'yes'
-            );
-        }
-    });
+function bukaHalamanCariPasien(ptrid, nama, nik) {
+    NewWindow(
+        '?mod=patient_admit_ugd&cmd=cari_pasien_triase'
+        + '&ptrid=' + ptrid
+        + '&nama=' + encodeURIComponent(nama)
+        + '&nik='  + encodeURIComponent(nik),
+        'cari_pasien_triase', '1100', '750', 'yes'
+    );
 }
 </script>
 
@@ -193,7 +185,7 @@ function showVerifikasiModal(ptrid, nama, nik) {
         </header>
 
         <div class="form-bg padding-10">
-            <fieldset  class="fot">
+            <fieldset  class="fth">
                 <div>
                     <label class="float-fix">{{Waktu Kedatangan}}</label>
                     <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" id="startdate" value="{MYDATE1}" size='11' maxlength='10' readonly>
@@ -238,8 +230,10 @@ function showVerifikasiModal(ptrid, nama, nik) {
                 <th>{{No}}</th>
                 <th>{{Waktu Kedatangan}}</th>
                 <th>{{Identitas}}</th>
+                <th>{{Triase ID}}</th>
                 <th>{{NIK, Usia dan Tahun lahir}}</th>
                 <th>{{Dokter}}</th>
+                <th>{{Label}}</th>
                 <th>{{Fungsi}}</th>
             </tr>
         </thead>
@@ -252,11 +246,13 @@ function showVerifikasiModal(ptrid, nama, nik) {
                     {VNAME_REAL}
                     <span style="color: red;">{VNORM}</span>
                 </td>
+                <td>{TRIASE_ID}</td>
                 <td>
                     {VNIK}
                     <span style="color: gray;">{VUMUR}, {VTAHUN_LAHIR}</span>
                 </td>
                 <td>{VDOKTER}</td>
+                <td>{TRIASE_BADGE}</td>
                 <td width="10%" style="white-space: nowrap;">
                     {VBTNTRIASE}
                 </td>
@@ -265,7 +261,7 @@ function showVerifikasiModal(ptrid, nama, nik) {
         </tbody>  
         <tfoot>
             <tr>
-                <td colspan="7" class="paging">{PREVNEXT}</td>
+                <td colspan="9" class="paging">{PREVNEXT}</td>
             </tr>
         </tfoot>
     </table>

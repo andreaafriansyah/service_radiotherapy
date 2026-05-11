@@ -49,9 +49,17 @@
                 <div class="form-group">
                     <label>{PERIODE}</label>
                     <div class="input-range">
-                        <input type="text" name="tgl1" id="tgl1" value="{tgl1}" maxlength="10" placeholder="DD-MM-YYYY">
+                        <input class="float textbox" type="text" name="tgl1" id="tgl1" 
+                            value="{tgl1}" size="11" maxlength="10" readonly>
+                        <span class="float fas fa-calendar-alt append mr-10" 
+                            onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                        
                         <span>s/d</span>
-                        <input type="text" name="tgl2" id="tgl2" value="{tgl2}" maxlength="10" placeholder="DD-MM-YYYY">
+                        
+                        <input class="float textbox" type="text" name="tgl2" id="tgl2" 
+                            value="{tgl2}" size="11" maxlength="10" readonly>
+                        <span class="float fas fa-calendar-alt append" 
+                            onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
                     </div>
                 </div>
 
@@ -68,10 +76,10 @@
                 </div>
 
                 <!-- Rekam Medis -->
-                <div class="form-group">
+                <!-- <div class="form-group">
                     <label>{RM}</label>
                     <input type="text" name="srcrm" id="srcrm" value="{srcrm}" placeholder="No. RM">
-                </div>
+                </div> -->
 
                 <!-- Dokter -->
                 <div class="form-group full-width">
@@ -83,12 +91,12 @@
 
         <footer class="form-footer-action">
             <div class="action-left">
-                <button type="button" class="btn btn-outline" onclick="submitHandler('is_excel')">
+                <!-- <button type="button" class="btn btn-outline" onclick="submitHandler('is_excel')">
                     <i class="fas fa-file-excel"></i> Export Excel
                 </button>
                 <button type="button" class="btn btn-outline" onclick="submitHandler('is_print')">
                     <i class="fas fa-print"></i> Cetak
-                </button>
+                </button> -->
             </div>
             <button type="submit" class="btn btn-primary" onclick="frm.submit();">
                 <i class="fas fa-search"></i> {CARI}
@@ -121,6 +129,7 @@
                         <th width="50">No.</th>
                         <th>Waktu Kedatangan</th>
                         <th>Nama Pasien</th>
+                        <th>Triase ID</th>
                         <th>Identitas (NIK/Usia)</th>
                         <th>Dokter</th>
                         <th width="150">Aksi</th>
@@ -132,6 +141,7 @@
                         <td class="text-center">{NO}</td>
                         <td>{WAKTU_KEDATANGAN}</td>
                         <td><strong>{NAMA}</strong></td>
+                        <td>{TRIASE_ID}</td>
                         <td>{NIK} <br><small>{UMUR} thn ({TAHUN_LAHIR})</small></td>
                         <td>{DOKTER}</td>
                         <td class="text-center action-btns">
@@ -147,7 +157,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="pagination-container">{PREVNEXT}</div>
+        <!--<div class="pagination-container">{PREVNEXT}</div> -->
     </div>
 
     <!-- TAB 2: SUDAH TRIASE -->
@@ -159,6 +169,7 @@
                         <th width="50">No.</th>
                         <th>Waktu Kedatangan</th>
                         <th>Nama Pasien</th>
+                        <th>Triase ID</th>
                         <th>Identitas (NIK/Usia)</th>
                         <th>Dokter</th>
                         <th>Label</th>
@@ -171,6 +182,7 @@
                         <td class="text-center">{NO}</td>
                         <td>{WAKTU_KEDATANGAN}</td>
                         <td><strong>{NAMA}</strong></td>
+                        <td>{TRIASE_ID}</td>
                         <td>{NIK} <br><small>{UMUR} thn ({TAHUN_LAHIR})</small></td>
                         <td>{DOKTER}</td>
                         <td>{TRIASE_BADGE}</td>
@@ -178,16 +190,14 @@
                             <button class="btn-icon btn-view" title="Lihat" onclick="viewTriase({PTRID})">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            <button class="btn-icon btn-edit" title="Edit" onclick="openModalTriase({PTRID}, null, null)">
-                                <i class="fas fa-edit"></i>
-                            </button>
+                           {EDIT_BTN}
                         </td>
                     </tr>
                     <!-- END DYNAMIC BLOCK: row_sudah_triase -->
                 </tbody>
             </table>
         </div>
-        <div class="pagination-container">{PREVNEXT}</div>
+        <!-- <div class="pagination-container">{PREVNEXT}</div> -->
     </div>
     <!-- MODAL: Add Patient -->
     <div id="modalAddPatient" class="modal-overlay">
@@ -205,13 +215,13 @@
                     </div>
 
                     <div class="form-group-modal">
-                        <label>NIK / No. Identitas <span style="color: red;">*</span></label>
+                        <label>NIK / No. Identitas </label>
                         <input type="text" name="nik" id="nik" required>
                         <span class="error" id="err-nik"></span>
                     </div>
 
                     <div class="form-group-modal">
-                        <label>Jenis Kelamin <span style="color: red;">*</span></label>
+                        <label>Jenis Kelamin </label>
                         <select name="jenis_kelamin" id="jenis_kelamin" required>
                             <option value="">-- Pilih --</option>
                             <option value="L">Laki-Laki</option>
@@ -220,14 +230,15 @@
                     </div>
 
                     <div class="form-group-modal">
-                        <label>Tahun Lahir <span style="color: red;">*</span></label>
+                        <label>Tahun Lahir</label>
                         <input type="number" name="tahun_lahir" id="tahun_lahir" min="1900" max="2026" required>
                         <span class="error" id="err-tahun_lahir"></span>
                     </div>
 
                     <div class="form-group-modal">
-                        <label>Dokter yang Menangani</label>
-                        {CMBDOC}
+                        <label>Petugas yang Menangani <span style="color: red;">*</span></label>
+                        {CMBDOC_MODAL}
+                        <span class="error" id="err-doctor"></span>
                     </div>
 
                     <div class="form-group-modal">
@@ -264,14 +275,41 @@
 
 <style>
     :root {
-        --primary: #007bff;
-        --success: #28a745;
+        /* Color Palette Sesuai Permintaan */
+        --primary: #216295fa;
+        --success: #198754;
         --danger: #dc3545;
         --warning: #ffc107;
         --gray: #6c757d;
         --border: #dee2e6;
         --light: #f8f9fa;
+        --dark-text: #2c3e50;
     }
+
+    @media (max-width: 1024px) {
+        .filter-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Update Warna Komponen Lain */
+    .general-container { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f4f7f9; }
+    
+    .tab-link.active { 
+        color: var(--primary); 
+        border-bottom-color: var(--primary); 
+    }
+    
+    .active .badge { background: var(--primary); }
+
+    .btn-primary { background: var(--primary) !important; color: white; border: none; }
+    
+    .box-total .stat-icon { background: rgba(33, 98, 149, 0.1); color: var(--primary); }
+    .box-total { border-left: 4px solid var(--primary); }
+
+    /* Button Styling */
+    .btn-triase { background: var(--primary); }
+    .btn-success { background-color: var(--success) !important; }
+    .btn-edit { background: var(--warning) !important; color: #000; }
+    .btn-delete { background: var(--danger) !important; }
 
     .general-container { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; color: #333; }
     .page-title { font-size: 1.5rem; margin-bottom: 20px; color: #2c3e50; }
@@ -393,7 +431,7 @@
 
     .form-group label { display: block; margin-bottom: 5px; font-size: 0.85rem; font-weight: 600; }
     .form-group input, .form-group select { width: 100%; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-    .input-range { display: flex; align-items: center; gap: 10px; }
+    .input-range { display: flex; align-items: center; gap: 5px; }
     
     .form-footer-action { padding: 15px 20px; background: #f8f9fa; display: flex; justify-content: space-between; border-top: 1px solid var(--border); }
 
@@ -509,21 +547,21 @@
         border-radius: 4px;
         border: 1px solid #ced4da;
         background-color: #fff;
-        color: #0d6efd; /* Warna teks biru */
+        color: #216295fa; /* Warna teks biru */
         transition: all 0.2s ease-in-out;
     }
 
     .pagination-container a:hover {
         background-color: #f8f9fa;
         border-color: #b6effb;
-        color: #0a58ca;
+        color: #216295fa;
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
 
     .pagination-container span {
-        background-color: #0d6efd;
+        background-color: #216295fa;
         color: #fff;
-        border-color: #0d6efd;
+        border-color: #216295fa;
         cursor: default;
         font-weight: bold;
     }
@@ -609,6 +647,7 @@ function resetFormAddPatient() {
     document.getElementById('err-nama_pasien').textContent = '';
     document.getElementById('err-nik').textContent = '';
     document.getElementById('err-tahun_lahir').textContent = '';
+    document.getElementById('err-doctor').textContent = '';
 }
 
 function savePatient() {
@@ -617,7 +656,8 @@ function savePatient() {
     var nik = document.getElementById('nik').value.trim();
     var jenis_kelamin = document.getElementById('jenis_kelamin').value;
     var tahun_lahir = document.getElementById('tahun_lahir').value;
-    var doctor_id = $('#doctor_id').val();
+    //var doctor_id = $('#doctor_id').val();
+    var doctor_id    = document.getElementById('modal_add_doctor_id') ? document.getElementById('modal_add_doctor_id').value : '';
     var keterangan = document.getElementById('keterangan').value;
     
     // Validasi
@@ -628,15 +668,15 @@ function savePatient() {
         isValid = false;
     }
     
-    if (nik === '') {
-        document.getElementById('err-nik').textContent = 'NIK tidak boleh kosong';
+    if (doctor_id === '') {
+        document.getElementById('err-doctor').textContent = 'Petugas yang menangani tidak boleh kosong';
         isValid = false;
     }
     
-    if (tahun_lahir === '') {
+    /*if (tahun_lahir === '') {
         document.getElementById('err-tahun_lahir').textContent = 'Tahun lahir tidak boleh kosong';
         isValid = false;
-    }
+    }*/
     
     if (!isValid) return;
     
@@ -687,6 +727,11 @@ function loadTriaseForm(ptrid, callback) {
                 document.body.removeChild(newScript);
             });
 
+            if (typeof setupAutoFillListeners === 'function') setupAutoFillListeners();
+            if (typeof setupUncheckableRadios  === 'function') setupUncheckableRadios(
+                document.getElementById('form_triase_main')
+            );
+
             // Jalankan callback setelah form siap
             if (typeof callback === 'function') {
                 callback();
@@ -712,6 +757,12 @@ function fetchAndFillTriaseData(ptrid, mode) {
                 // Isi form dengan data yang tersimpan
                 fillFormFromJSON(res.form_data);
 
+                if (typeof toggleSkriningPsikiatri === 'function') toggleSkriningPsikiatri();
+                if (typeof toggleDOA               === 'function') toggleDOA();
+                if (typeof toggleLainnya           === 'function') toggleLainnya();
+                // Hitung ulang label otomatis dari data lama
+                if (typeof autoFillTriaseFields    === 'function') autoFillTriaseFields();
+
                 // Tampilkan info terakhir edit jika ada
                 if (res.adlid) {
                     var infoEl = document.getElementById('last_edit_info');
@@ -725,6 +776,28 @@ function fetchAndFillTriaseData(ptrid, mode) {
     };
 
     xhr.send();
+}
+
+function setupUncheckableRadios(form) {
+    if (!form) return;
+    form.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+        // Simpan state terakhir
+        radio.addEventListener('click', function () {
+            if (this.dataset.wasChecked === 'true') {
+                // Klik kedua pada radio yang sama → uncheck
+                this.checked = false;
+                this.dataset.wasChecked = 'false';
+                // Trigger recalculate label otomatis
+                if (typeof autoFillTriaseFields === 'function') autoFillTriaseFields();
+            } else {
+                // Tandai semua radio dalam grup ini sebagai "tidak dicek sebelumnya"
+                form.querySelectorAll('input[name="' + this.name + '"]').forEach(function (r) {
+                    r.dataset.wasChecked = 'false';
+                });
+                this.dataset.wasChecked = 'true';
+            }
+        });
+    });
 }
 
 // ═══════════════════════════════════════
