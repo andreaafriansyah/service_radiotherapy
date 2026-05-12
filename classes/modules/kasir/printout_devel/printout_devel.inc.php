@@ -3572,7 +3572,7 @@ echo '</pre>';
 	
 	function sub_printout_bill_printable_new(&$base)/*{{{*/
 	{	
-		if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
+		//if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
 
 		$with_head		= $this->get_var('with_head','t');
 		$regpid 		= $this->get_var('regpid');
@@ -4184,8 +4184,8 @@ echo '</pre>';
 			a.bill_id,
 			a.description AS description,
 			a.input_date,
-			a.cost_dr AS amount,
-			a.potongan,
+			(CASE WHEN a.amount > 0 THEN a.cost_dr ELSE a.amount END) AS amount,
+			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
 			a.numcount,
 			(a.cost_dr_orig - a.cost_dr) AS discount
 			FROM bill_patient_row a
@@ -4205,8 +4205,8 @@ echo '</pre>';
 			a.bill_id,
 			trim(split_part(a.description, '[', 1)) || ' - Sarana' AS description,
 			a.input_date,
-			((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) AS amount,
-			a.potongan,
+			(CASE WHEN a.amount > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.amount END) AS amount,
+			(CASE WHEN a.potongan > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.potongan END) as potongan,
 			a.numcount,
 			(a.sales_rs_orig - a.sales_rs) AS discount
 			FROM bill_patient_row a
@@ -4279,6 +4279,7 @@ echo '</pre>';
 				THEN a.bphid_assign ELSE a.bphid
 			END) = b.bphid
 			WHERE LOWER(COALESCE(a.title,'')) <> 'rounding'
+			AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
 			AND a.regpid = {$regpid}
 			AND a.bpid IN ($bpid_all)
 			AND a.bphid NOT IN ($conf_bphid)
@@ -5271,7 +5272,7 @@ echo '</pre>';
 			'VPEMBULATAN'			=> $this->_get_format_money_new($pembulatan),
 			'VDISKON'			=> $this->_get_format_money_new($tot_diskon),
 			// 'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $pembulatan),
-			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
+			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
 			'VDISKON_BAYAR'	=> $this->_get_format_money_new($disc_bayar),
 			'VTOTALADMIN'	=> $this->_get_format_money_new($total_admin),
 
