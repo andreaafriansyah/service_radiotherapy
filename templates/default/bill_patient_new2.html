@@ -659,25 +659,92 @@
                           <input type="checkbox" name="asstoprint[{assurance_id}]" id="asstoprint[{assurance_id}]"
                             value="t" {checked} />
                         </td>
-                        <td style="vertical-align: middle">{NAMA_ASS}</td>
-                      </tr>
-                      <!-- END DYNAMIC BLOCK: row_asuransi -->
-                    </tbody>
-                  </table>
-                </div>
-              </td>
-            </tr>
+                    </tr>
+                    <tr>
+                        <td class="label" style="vertical-align: middle;">{Tampilsubtotal}</td>
+                        <td>
+                            <input name="view_subtotal" type="radio" value="1" {CHKVIEWSUBTOTYES} /> {Yes}
+                            <input name="view_subtotal" type="radio" value="0" {CHKVIEWSUBTOTNO} /> {No}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="vertical-align: middle;">{Tampilnoresep}</td>
+                        <td>
+                            <input name="view_noresep" type="radio" value="1" {CHKVIEWNORESEP} /> {Yes}
+                            <input name="view_noresep" type="radio" value="0" {CHKVIEWNORESEPNO} /> {No}
+                        </td>
+                    </tr>
+										<tr>
+                        <td class="label" style="vertical-align: middle;">Tampilkan No Antrian Farmasi</td>
+                        <td>
+                            <input name="view_antfar" type="radio" value="1" {CHKVIEWANTFARYES} /> {Yes}
+                            <input name="view_antfar" type="radio" value="0" {CHKVIEWANTFARNO} /> {No}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="vertical-align: middle;">Bahasa</td>
+                        <td>
+                            <input type="radio" name="language" value="id" {CHKLANGIN} /> Indonesia
+                            <input type="radio" name="language" value="en" {CHKLANGEN} /> English
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Detail Billing</td>
+                        <td>
+                            <input type="radio" name="detail_bill" value="yes" {CHKBILLYES} /> Ya
+                            <input type="radio" name="detail_bill" value="no" {CHKBILLNO} /> Tidak
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div style="margin-left:-15px" class="setscroll">
+                                <table width="100%">
+                                    <tbody>
+                                        <!-- BEGIN DYNAMIC BLOCK: row_setting -->
+                                        <tr>
+                                            <td align="center" width="5%" style="vertical-align: middle">
+                                                <input name="toprint[{BPHID}]" id="toprint[{BPHID}]" type="checkbox" value="t" {checked} />
+                                            </td>
+                                            <td style="vertical-align: middle">{HEADER}</td>
+                                        </tr>
+                                        <!-- END DYNAMIC BLOCK: row_setting -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+									 <tr style="display: {VDISPGUAR}">
+                    <td colspan="2">
+                      <div class="setscroll">
+                        <table width="100%">
+                          <tbody>
+                            <tr style="display: {DISP_ASU}">
+                              <td colspan="2">Piutang Asuransi</td>
+                            </tr>
+                            <!-- BEGIN DYNAMIC BLOCK: row_asuransi -->
+                            <tr>
+                              <td align="center" width="5%" style="vertical-align: middle">
+                                <input type="checkbox" name="asstoprint[{assurance_id}]" id="asstoprint[{assurance_id}]" value="t" {checked} />
+                              </td>
+                              <td style="vertical-align: middle">{NAMA_ASS}</td>
+                            </tr>
+                            <!-- END DYNAMIC BLOCK: row_asuransi -->
+                          </tbody>
+                        </table>
+                          </div>
+                </td>
+                  </tr>
 
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2">
-                <input type="hidden" name="status_print" value="{VPRINT}" />
-                <input name="submit" type="submit" value="{reload}" />
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">
+                            <input type="hidden" name="status_print" value="{VPRINT}" />
+                            <input name="submit" type="submit" value="{reload}" />
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
 
       </form>
     </div>
