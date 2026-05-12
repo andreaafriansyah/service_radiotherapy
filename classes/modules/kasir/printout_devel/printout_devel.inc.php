@@ -3572,7 +3572,7 @@ echo '</pre>';
 	
 	function sub_printout_bill_printable_new(&$base)/*{{{*/
 	{	
-		// if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
+		if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
 
 		$with_head		= $this->get_var('with_head','t');
 		$regpid 		= $this->get_var('regpid');
@@ -4205,7 +4205,7 @@ echo '</pre>';
 			a.bill_id,
 			trim(split_part(a.description, '[', 1)) || ' - Sarana' AS description,
 			a.input_date,
-			(a.sales_rs + a.cost_jp + COALESCE(a.cost_other,0)) AS amount,
+			((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) AS amount,
 			a.potongan,
 			a.numcount,
 			(a.sales_rs_orig - a.sales_rs) AS discount
