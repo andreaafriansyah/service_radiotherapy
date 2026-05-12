@@ -12646,7 +12646,7 @@ $pilih		= "";
 
   function sub_popup_select_po_consignee($base) /*{{{*/
     {
-       // if($this->S['userdata']->pid=='1')$base->db->debug = true;
+        #if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_select_po_consignee.html');
         $tpl->defineDynamicBlock(array('row'));
 
@@ -13010,7 +13010,7 @@ $pilih		= "";
   
   function sub_get_items_po($base) /*{{{*/
   {
-//	   If($this->S['userdata']->pid==1)$base->db->debug=true;
+	  #if($this->S['userdata']->pid==1)$base->db->debug=true;
     $kodepo = $this->get_var('kodepo');
     $po_id  = $this->get_var('po_id');
     if (trim($kodepo) == '') exit;
@@ -13088,6 +13088,12 @@ $pilih		= "";
             $rs->movenext();
         }
     }
+
+    array_walk_recursive($dtJSON, function (&$item) {
+    if (is_string($item)) {
+        $item = iconv('UTF-8', 'UTF-8//IGNORE', $item);
+    }
+    });
  
     die(json_encode($dtJSON));
   }/*}}}*/
