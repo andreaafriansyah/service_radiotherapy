@@ -11817,7 +11817,6 @@ function sub_preview_tagihan_old($base)/*{{{*/
     $vresep = $this->get_var('vresep','no');
 	$vharga = $this->get_var('vharga','no');
 	$merge_vo = $this->get_var('merge_vo','yes');
-	$detail_bill = $this->get_var('detail_bill','no'); // default tampil detail
 	
 	$is_excel = $this->get_var('is_excel');
     $mod = $this->get_var('mod');
@@ -11848,7 +11847,7 @@ loadclass('modules.person.patient');
   $pat = new patient($base,'_dummy');
 
   $pat->sub_patient_room_charge($base, $regpid, date('d-m-Y'));
-	//if($this->S['userdata']->pid==1)$base->db->debug=true;
+//	if($this->S['userdata']->pid==1)$base->db->debug=true;
     $cek_pulang = $base->dbGetOne("SELECT is_discharged FROM regpatient WHERE regpid = ".$regpid);
     $cek_bill = $base->dbGetOne("SELECT count(bpid) FROM bill_patient WHERE regpid = ".$regpid);
     if ($cek_bill > 0) {
@@ -11983,8 +11982,6 @@ loadclass('modules.person.patient');
 		'TOTAL_DISCOUNT'			=> $base->getLang('Total Discount'),
         'DISPLAY_HRG'               => $harga,
         'VMOD'                      => $mod,
-		'CHKDETBILLY' => ($detail_bill =='yes') ? 'checked="checked"' : '',
-		'CHKDETBILLN' => ($detail_bill =='no')  ? 'checked="checked"' : '',
 	));
 
     if($vresep=='yes'){
@@ -11996,14 +11993,7 @@ loadclass('modules.person.patient');
     						ELSE (CASE WHEN a.bphid_assign > 0 THEN a.bphid_assign ELSE a.bphid END) END) AS bphid
     				,a.bill_id,a.coaid
     				,a.amount
-    	  			,((a.numcount)::INTEGER) as qty
-					,a.discount,a.title
-					,a.cost_dr
-					,a.cost_dr_orig
-					,a.sales_rs
-					,a.sales_rs_orig
-					,a.cost_jp
-					,a.cost_other
+    	  			,((a.numcount)::INTEGER) as qty,a.discount,a.title
     				,a.description,a.doctor_id,a.is_billed,a.modify_id,a.modify_time,a.create_id,a.create_time
     				,a.input_date,a.gmtid,a.real_amount,a.ifirm_id,a.jkid,a.is_paid,a.bill_type,a.potongan,a.bphid_type,a.is_acc_done
     				,(CASE WHEN a.bphid=10 THEN (SELECT hdrname FROM bill_patient_header WHERE bphid=9)
@@ -12067,12 +12057,6 @@ loadclass('modules.person.patient');
     				,a.bill_id,a.coaid
     				,a.amount
     	  			,((a.numcount)::INTEGER) as qty,a.discount,a.title
-					,a.cost_dr
-					,a.cost_dr_orig
-					,a.sales_rs
-					,a.sales_rs_orig
-					,a.cost_jp
-					,a.cost_other
     				,a.description,a.doctor_id,a.is_billed,a.modify_id,a.modify_time,a.create_id,a.create_time
     				,a.input_date,a.gmtid,a.real_amount,a.ifirm_id,a.jkid,a.is_paid,a.bill_type,a.potongan,a.bphid_type,a.is_acc_done
     				,(CASE WHEN a.bphid=10 THEN (SELECT hdrname FROM bill_patient_header WHERE bphid=9)
@@ -12100,10 +12084,6 @@ loadclass('modules.person.patient');
 	//echo "<pre>$sql_x</pre>";		
     $rs = $base->dbquery($sql_x);
 	$sql_parmed = "SELECT DISTINCT 't'::text AS bersalin FROM (".$sql_x.") x WHERE x.bphid=14";#echo $sql_parmed;
-
-	$conf_bphid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'bphid_split_bill'");
-
-	$split_bphid = $conf_bphid ? explode(',', $conf_bphid) : array();
 		
 	$is_bersalin = $base->dbGetOne($sql_parmed);
 
@@ -12263,69 +12243,6 @@ loadclass('modules.person.patient');
 			//	$addtitle .= "[ Disc. ".$this->format_money2($base,$rs->fields['discount'])." ]";
 			$discount = $rs->fields['discount'];
 			$amount = $rs->fields['amount'];
-
-			$desc = $rs->fields['description'];
-			$bphid = $rs->fields['bphid'];
-			$is_split = in_array($bphid, $split_bphid);
-
-			if ($is_split && $detail_bill =='no') {
-
-				$desc_clean = trim(preg_replace('/\s*\[.*?\]/','',$desc));
-
-				// SHARE DOKTER
-				$amount_dokter = floatval($rs->fields['cost_dr']);
-				$discount_dokter = floatval($rs->fields['cost_dr_orig']) - floatval($rs->fields['cost_dr']);
-
-				if ($amount_dokter > 0) {
-
-					$tpl->assignDynamic('row',array(
-						'rekap_hide' => $rekap_hide,
-						'BTGL'       => $tgl_input,
-						'DISPLAY_HRG'=> $harga,
-						'BSUBTITLE'  => $bsub,
-						'BNUM'       => $i,
-						'VQTY'       => $rs->fields['qty'],
-						'VDISCOUNT'  => $this->format_money2($base,$discount_dokter),
-						'BTITLE'     => $desc,
-						'BAMOUNT'    => $this->format_money2($base,$amount_dokter),
-					));
-
-					$tpl->parseConcatDynamic('row');
-
-					$tothrg += $amount_dokter;
-					$bsubtotal += $amount_dokter;
-					$i++;
-				}
-
-				// SHARE SARANA
-				$amount_sarana = floatval($rs->fields['sales_rs']) + floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']);
-
-				$discount_sarana = floatval($rs->fields['sales_rs_orig']) - floatval($rs->fields['sales_rs']);
-
-				if ($amount_sarana > 0) {
-
-					$tpl->assignDynamic('row',array(
-						'rekap_hide' => $rekap_hide,
-						'BTGL'       => $tgl_input,
-						'DISPLAY_HRG'=> $harga,
-						'BSUBTITLE'  => '',
-						'BNUM'       => $i,
-						'VQTY'       => $rs->fields['qty'],
-						'VDISCOUNT'  => $this->format_money2($base,$discount_sarana),
-						'BTITLE'     => $desc_clean . ' - Sarana',
-						'BAMOUNT'    => $this->format_money2($base,$amount_sarana),
-					));
-
-					$tpl->parseConcatDynamic('row');
-
-					$tothrg += $amount_sarana;
-					$bsubtotal += $amount_sarana;
-					$i++;
-				}
-
-				$rs->moveNext();
-				continue;
-			}
 			
 			//$mypromodiscount = $view_bill->sub_get_diskon_promo($base, $rs->fields['plid'], $rs->fields['bphid'], $rs->fields['did'], $rs->fields['base_id'], $amount);
 						
