@@ -296,6 +296,7 @@
                 $("select[name=did]").select2();
                 $("select[name=tipe_reg]").select2();
         });
+
         function kirim_resep(kode_trans) {
                 //alert('Kirim Resep Under Development');
                 //return false;
@@ -320,7 +321,7 @@
                 else if (jenis_obat == '3') txt_jenis_obat = 'OBAT KEMOTERAPI';
 
                 if (iterasi == '0') txt_iterasi = 'NON ITERASI';
-                else if (iterasi == '1') txt_iterasi = 'ITERASI';
+                else txt_iterasi = 'ITERASI';
 
                 var conf = 'Jenis Obat = ' + txt_jenis_obat + '\nIterasi = ' + txt_iterasi + ' ';
                 if (confirm('Apakah anda yakin akan mengirimkan data resep ' + no_resep + ' dengan detail sbg berikut :\n' + conf)) {

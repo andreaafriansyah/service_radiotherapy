@@ -65,7 +65,14 @@ class Registrasi_Radiologi extends Patient
 
     $did = $base->dbGetOne("SELECT did FROM department WHERE dept_code='rad'");
 
-    $tpl = $base->_get_tpl('patient_form_admit_radiologi.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_radiologi.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_radiologi_ori.html');
+
+	}
 		$tpl->defineDynamicBlock('radio');
 
 		$tpl->assign('TIPE',$this->get_var('tipe'));
@@ -667,7 +674,10 @@ class Registrasi_Radiologi extends Patient
 		$cito = $this->get_var('cito');
 		$is_perj = $this->get_var('is_perj');
         $doctor_id = $this->get_var('doctor_id');//icep
-	$doc_op = $this->get_var('doctor_op','NULL');
+		$doc_op = $this->get_var('doctor_op','NULL');
+		$tpa_id = $this->get_var('tpa_id', '', 'txt');
+		$firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+		$coorporate = $this->get_var('coorporate', '', 'txt');
 
 
 //nambahin dikdik
@@ -723,6 +733,7 @@ if ($rsid_arr !=""){
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = $this->get_var('rujuk_id');
+			$ref_spesialis = "";
 		}elseif($rujukan == '2'){  //dr dari luar
 			$ref_dr = "Dari Luar";
 			$ref_name = $this->get_var('nama_luar');
@@ -730,6 +741,7 @@ if ($rsid_arr !=""){
 			$ref_addr = $this->get_var('alm_luar');
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = "";
+			$ref_spesialis = $this->get_var('specialist_id');
 		}elseif($rujukan == '3'){	//keinginan sendiri
 			$ref_dr = "Keinginan Sendiri";
 			$ref_name = "";
@@ -737,6 +749,7 @@ if ($rsid_arr !=""){
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+			$ref_spesialis = "";
 		}
 //die("TESTTT".$test."<br>".$ref_dr."<br>RUJUKAN".$rujukan);
   		//print '<font color=red>Rujukan      : ' . $rujukan . '</font><br>';
@@ -766,14 +779,23 @@ if ($rsid_arr !=""){
 			{
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
-								values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+
+				if ($is_config_tpa == 't') {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                            values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				} else {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+				}
 				$ok = $base->dbQuery($sql_rujuk);
 			} else {
 				$plid = $rs_cek_perujuk->fields['plid'];
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+					$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+				}
 			}
 		}
 		
@@ -825,9 +847,28 @@ if ($rsid_arr !=""){
 		$record['kabupaten_bebas'] 	= $this->get_var('kabupaten'); //add isal - 11 november 2020
 		$record['provinsi_bebas'] 	= $this->get_var('province'); //add isal - 11 november 2020
 		$record['addr_zip_bebas'] 	= $this->get_var('addr_zip'); //add isal - 11 november 2020
-    $record['fgid']   = $this->get_var('fgid',1); //add isal - 11 november 2020
-    $record['is_prioritas']   	= $this->get_var('is_prioritas', 'f');
+    	$record['fgid']   = $this->get_var('fgid',1); //add isal - 11 november 2020
+    	$record['is_prioritas']   	= $this->get_var('is_prioritas', 'f');
 		$record['no_antrian_pendaftaran'] = $this->get_var('no_antrian_pendaftaran', '', 'txt');
+
+		$record['tpa_id'] =$tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record['firm_tpa']        = '';
+			$record['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record['coorperate_id'] =$coorporate;
 		
         //var_dump($this->get_var('mobile_nr_bebas').' '.$this->get_var('ph_code_bebas').' '.$this->get_var('ph_nr_bebas'));
         //die('stop dulu');
@@ -978,6 +1019,17 @@ if(!empty($rsid_arr))
 	 	
 			if ($ok) $ok = $base->dbQuery($sqli);
 
+			// Send Satusehat radencounter after successful confirmation (if auto-confirmed)
+			if ($ok && strtolower($cek_konfirm) == 't') {
+				try {
+					require_once __DIR__ . '/../../../satusehat/satusehat.inc.php';
+					loadclass('modules.pacs');
+					$pacs = new pacs($base);
+					$pacs->_send_satusehat_radencounter($base, $regpid);
+				} catch (\Throwable $th) {
+					// Ignore Satusehat errors so registration flow is not blocked
+				}
+			}
 
 			// insert into note_pasien
 			$note['romid'] = $romid;

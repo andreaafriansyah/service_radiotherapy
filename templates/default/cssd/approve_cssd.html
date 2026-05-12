@@ -1,0 +1,209 @@
+<!-- start daftar_cssd.html -->
+<script language="javascript">
+	function doApprove(kode_reuse, kode_brg, kode_trans_d, rreid) {
+		$.ajax({
+			url: '?mod=cssd_noheader&cmd=approve_reuse',
+			data: { kode_reuse, kode_brg, kode_trans_d, rreid },
+			dataType: 'json',
+			header: { 'X-Requested-With': 'json' },
+			success: function (data) {
+				if (data[0].status == 'success') {
+					alert(data[0].result);
+					window.location.reload();
+				} else
+					alert(data[0].result);
+
+				return false;
+			},
+		});
+	}
+
+	function doDestroy(kode_reuse, kode_brg, kode_trans_d, rreid) {
+		$.ajax({
+			url: '?mod=cssd_noheader&cmd=destroy_reuse',
+			data: { kode_reuse, kode_brg, kode_trans_d, rreid },
+			dataType: 'json',
+			header: { 'X-Requested-With': 'json' },
+			success: function (data) {
+				if (data[0].status == 'success') {
+					alert(data[0].result);
+					window.location.reload();
+				} else
+					alert(data[0].result);
+
+				return false;
+			},
+		});
+	}
+</script>
+
+
+
+<script lang="javascript">
+	function preview_print(is_excel) {
+		myaction = '?mod=cssd_noheader&print=1';
+		myaction += '&no_reg=' + document.getElementById('no_reg').value;
+		myaction += '&nama=' + document.getElementById('nama').value;
+		myaction += '&pid=' + document.getElementById('pid').value;
+		myaction += '&kode_reuse=' + document.getElementById('kode_reuse').value;
+		// myaction +='&status_bill='+document.getElementById('status_bill').value;
+		// myaction +='&is_inp='+document.getElementById('is_inp').value;
+
+		if (is_excel == 'excel') {
+			myaction += '&is_excel=1';
+			window.location.replace(myaction);
+		}
+		else {
+			myaction += '&is_excel=0';
+			popFullScreen('print.php' + myaction, 'Window1', 'menubar=no,,,toolbar=no');
+		}
+	}
+</script>
+
+
+{JAVA}
+<div class="general-container">
+
+	<form class="forms" name="form1" method="POST" action="?mod=cssd&cmd=approve_cssd">
+
+		<header>{TITLE_LIST_ORDER}</header>
+
+		<div class="padding-10 form-bg">
+
+			<fieldset class="fot" id="showperiode" {DISPPERIOD}>
+				<div>
+					<label class="float-fix">{{PERIODE}}</label>
+					<input class="float" style="width: 30%;" type='text' class='textbox' name="startdate"
+						value="{VSTART}" size='11' maxlength='10'>
+					<span class="float fas fa-calendar append" style="margin-right: 10px;"
+						onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+					<input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}"
+						size='11' maxlength='10'>
+					<span class="float fas fa-calendar append"
+						onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>No. Registrasi</label>
+					<input name="no_reg" type="text" id="no_reg" value="{no_reg}">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{No.RM}</label>
+					<input name="pid" type="text" id="pid" value="{pid}">
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{NAMA}</label>
+					<input type="text" name="nama" id="nama" value="{nama}">
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{{Kode Reuse}}</label>
+					<input type="text" name="kode_reuse" id="kode_reuse" value="{kode_reuse}">
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<input class="btn btn-default" type="button" onclick="preview_print()" value="Cetak" />
+			<input class="btn btn-primary" type="submit" name="Submit" value="{FIND}"
+				onClick="check_one_field(this.form);">
+		</footer>
+
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th style="text-align: center;">{NO}</th>
+				<th style="text-align: center;">{{Tanggal Input Resep}}</th>
+				<th style="text-align: center;">{NM_PASIEN}</th>
+				<th style="text-align: center;">{{Jenis Pasien}}&nbsp;</th>
+				<th style="text-align: center;">{{Gudang}}</th>
+				<th style="text-align: center;">{{Barang}}</th>
+				<th style="text-align: center;">{{Kode Reuse}}</th>
+				<th style="text-align: center;">{{No Resep}}</th>
+				<th style="text-align: center;">{{Reuse Ke}}</th>
+				<th style="text-align: center;">{{Limit Reuse}}&nbsp;</th>
+				<th style="text-align: center;">{{Tanggal Pengajuan}}&nbsp;</th>
+				<th style="text-align: center;">{{User Pengajuan}}&nbsp;</th>
+				<th style="text-align: center;">{{Keterangan}}&nbsp;</th>
+				<th style="text-align: center;">{{Fungsi}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{KOSONG}
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>
+					{VNO}
+				</td>
+				<td align="center">
+					{VTGL_RESEP}
+				</td>
+				<td>
+					{VNM_PASIEN}
+					<span>MR#: {VNO_RM}</span>
+				</td>
+				<td align="left">
+					<strong style="font-weight: bold;">{VPOLI}</strong>
+					<span>REG#: {VNOREG}</span>
+				</td>
+				<td align="center">
+					{VGUDANG}
+				</td>
+				<td align="left">
+					<strong style="font-weight: bold;">{VKODE_BRG} - {VNAMA_BRG}</strong>
+				</td>
+				<td align="center">
+					{VKODE_REUSE}
+				</td>
+				<td align="center">
+					{VNO_RESEP}
+				</td>
+				<td align="center">
+					{VREUSE_KE}
+				</td>
+				<td align="center">
+					{VLIMIT_REUSE}
+				</td>
+				<td align="center">
+					{VTGL_REQ}
+				</td>
+				<td align="center">
+					{VUSER_REQ}
+				</td>
+				<td align="center">
+					{VKET}
+				</td>
+				<td align="center">
+					<a href="" onclick="doApprove('{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;"
+						style="{DISP1}">
+						<img src="images/icon/confirmed.gif" title="Approve CSSD" width="16" height="16" border="0">
+					</a>
+					<a href="" onclick="doDestroy('{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;"
+						style="{DISP2}">
+						<img src="images/icon/rejected.gif" title="Hanguskan" width="16" height="16" border="0">
+					</a>
+					<a title="Cetak Label" style="{DISP3}" href=""
+						onclick="NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_reuse&kode_reuse={VKODE_REUSE}&{SID}','yes');return false;">
+						<img src="images/icon/print.gif" title="Hanguskan" width="16" height="16" border="0">
+					</a>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="12" align="right" valign="middle" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- end daftar_cssd.html -->

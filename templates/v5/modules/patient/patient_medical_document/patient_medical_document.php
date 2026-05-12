@@ -79,6 +79,19 @@
 	    $tipe = $this->get_var('tipe', 'regpid', 'txt');
 	    $from = $this->get_var('from');
 	    $did = $base->db->GetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
+
+      $login_pid = $this->S['userdata']->pid;
+
+      $has_resume_access = $base->dbGetOne("
+          SELECT 1
+          FROM doctor_dept b
+          JOIN emp e ON b.empid = e.empid
+          JOIN person p ON e.pid = p.pid
+          WHERE p.pid = {$login_pid}
+            AND b.did = 101
+          LIMIT 1
+      ");
+
             $addCond = '';
 	    $arrParam = [];
 
@@ -97,7 +110,7 @@
                 $addCond .= " AND b.alid = ? ";
                 array_push($arrParam, $alid);
 	    }else if($alid && $from == 'tab-resume'){
-		$addCond .= " AND b.alid IN(880, 882, 883)";
+		$addCond .= " AND b.alid IN(880, 882, 883, 903, 904)";
 	    }
 
             $sql = "SELECT a.adlid, a.alid, a.tanggal, b.listname, get_name(a.modify_id) AS input_by, b.link_print
@@ -123,6 +136,7 @@
                         END) AS esign_status
 			,TO_CHAR(a.tanggal, 'DD Month YYYY') as doc_date
                    	,TO_CHAR(a.tanggal, 'HH24:MI:SS') as doc_time
+                    , c.ifirm_id
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
 		    JOIN regpatient c ON (a.regpid = c.regpid)
@@ -151,11 +165,11 @@
 								$judul_file = '';
                 if ($rs->fields['is_scan'] == 't') {
                     $file_loc = $rs->fields['data_askep'];
-										$data_json = json_decode($rs->fields['data_json'], true);
-										$judul_file = $data_json['file_title'];
+		    $data_json = json_decode($rs->fields['data_json'], true);
+		    $judul_file = $data_json['file_title'];
                 } elseif ($rs->fields['is_form_builder']=='t') {
                     $file_loc = $base->kcfg['relpath'].'templates/'.$_SESSION['template']."/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid=$pid&regnum=$regnum&regpid=$regpid&adlid={$rs->fields['adlid']}";
-								}
+		}
 
                 if ($rs->fields['is_cancel'] == 't')
                 {
@@ -195,7 +209,10 @@
                     $esign_status,
                     $rs->fields['esign_status'],
                     $rs->fields['dept'],
-		    $rs->fields['no_reg'],
+		                $rs->fields['no_reg'],
+                    $has_resume_access ? 1 : 0,
+                    $rs->fields['ifirm_id'],
+                    $login_pid,
                 );
 				
                 $rs->MoveNext();
@@ -1027,7 +1044,7 @@
 
         function sub_askep_form (&$base)/*{{{*/
         {
-		if($this->S['userdata']->pid==1) $base->db->debug=true;
+		//if($this->S['userdata']->pid==1) $base->db->debug=true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
 	  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
@@ -1111,6 +1128,19 @@
             $religion = trim($base->dbGetOne("SELECT (CASE WHEN religion IN ('kepercayaan', 'konghucu', 'lain2') THEN 'lainnya' ELSE religion END) FROM person WHERE pid = ".$pid));
             $last_education = trim($base->dbGetOne("SELECT last_education FROM person WHERE pid = ".$pid));
 
+	    // B: FT-144819-Impresi_klinik_satusehat
+            $sql_impresi_klinik = "SELECT code_hl7, display_en
+                FROM mst_prognosis_term
+                ORDER BY mptid";
+            $rs_impresi = $base->dbQuery($sql_impresi_klinik);
+
+            $opt_prognosis_term = '';
+            while (!$rs_impresi->EOF)
+            {
+                $opt_prognosis_term .= '<option value="'.$rs_impresi->fields['code_hl7'].'">'.$rs_impresi->fields['display_en'].'</option>';
+                $rs_impresi->MoveNext();
+            }
+
         $sqld = "SELECT a.nama,a.pid FROM list_dokter a";
             $rsd = $base->dbquery($sqld);
 $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
@@ -1157,7 +1187,8 @@ $rsp = $base->dbquery($sqlp);
                         b.pid, a.regpid, (CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END) AS date_of_birth,
                         a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
                         a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place, a.ifirm_id,
-												COALESCE(g.ifirm_name,'Pribadi') as penjamin, b.nat_id_nr, TO_CHAR(a.discharge_date, 'DD-MM-YYYY') as discharge_date, a.doctor_id as dpjp
+			COALESCE(g.ifirm_name,'Pribadi') as penjamin, b.nat_id_nr, TO_CHAR(a.discharge_date, 'DD-MM-YYYY') as discharge_date, a.doctor_id as dpjp,
+			b.ihs_pasien
                     FROM person b
                     LEFT JOIN regpatient a ON b.pid = a.pid
                     LEFT JOIN department c ON a.current_dept_nr = c.did
@@ -1168,9 +1199,14 @@ $rsp = $base->dbquery($sqlp);
                     WHERE a.regpid = ".$regpid;
             $rs_header = $base->dbQuery($sql);
 
-            $drDPJP = $base->dbGetOne("SELECT (SELECT name_real FROM person WHERE pid = r.doctor_id) as nm_dpjp FROM regpatient r WHERE r.regpid = $regpid");
+            $sql_drDPJP = "SELECT a.name_real as nm_dpjp, a.pid as pid_dpjp, a.ihs_nakes as ihs_dpjp
+                FROM regpatient r
+                LEFT JOIN person a ON a.pid = r.doctor_id
+                WHERE r.regpid = $regpid";
+            $drDPJP = $base->dbQuery($sql_drDPJP); 
 
-            $rsi = $base->dbQuery("SELECT b.reg_date,a.name_real,b.reg_date,a.date_birth,a.ethnic_orig,a.religion,a.last_education,a.title,
+	    $rsi = $base->dbQuery("SELECT b.reg_date,a.name_real,b.reg_date,a.date_birth,a.ethnic_orig,a.religion,a.last_education,a.title,
+		    			    b.no_reg,
                                             a.mobile_nr1,a.kecamatan,a.kelurahan,a.kabupaten,a.job,a.addr_str1,a.kerja_ayah, a.nat_id_nr, 
                                             a.birth_place, a.addr_province, a.citizenship 
                                     FROM person a JOIN regpatient b ON a.pid = b.pid WHERE b.regpid = '".$regpid."'");
@@ -1210,6 +1246,7 @@ $rsp = $base->dbquery($sqlp);
                     elseif ($last_education2 == 'S2' || $last_education2 == 'S3') $last_education2 = 'P. Sarjana';
                     elseif ($last_education == 'SLA') $last_education2 = 'SMA';
                     elseif ($last_education2 == 'SLP') $last_education2 = 'SMP';
+			   
             else $last_education2 = strtoupper($last_education2);
 	    $opt_nurse2 = "";
             $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
@@ -1263,13 +1300,27 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 $rs_tipean->MoveNext();
             }
 
+            $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
 
+            $opt_antibiotik = '';
+            while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+            }
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
-		'REGNUM'	    => $regnum,						
+		'REGNUM'	    => $rs_header->fields['no_reg'],						
                 'DATA'              => $rs->fields['form_data'],
                 'RESULTS'           => $results,
                 'MSG_ERR'           => $results_404,
@@ -1281,7 +1332,8 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
 		'DOC_ID'	    => $regData->fields['doctor_id'],
 		'VTGL_MASUK'        => '',
-                'VTGL_PULANG'       => '',    
+		'VTGL_PULANG'       => '',   
+	       'DEPT' => $rs_header->fields['name_formal'],
                 // 'PROFILE_HEADER'    => $this->get_var('only_form_askep', false) ? '' : _getProfilePasientHeader($base, $pid, $regnum, $jwt, $regpid),
                 'PROFILE_HEADER'    => ($this->get_var('only_form_askep', false) && $this->get_var('allow_profile') != 't') 
 									? ''
@@ -1291,7 +1343,9 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'class_nav'         => $this->get_var('only_form_askep', false) ? 'col-xs-12 col-sm-1 no-padding' : 'col-xs-12 col-sm-2 no-padding',
                 'class_nav_col'     => $this->get_var('only_form_askep', false) ? 'col-sm-12' : 'col-sm-10',
                 'caller'            => $this->get_var('caller', false),
-                'regnum'            => $regnum,
+		'regnum'            => $regnum,
+		'NO_REG'	    => $rsi->fields['no_reg'],
+		'IHS_PASIEN' 	    => $rsi->fields['ihs_pasien'],
                 'VTGL_REGIS'        => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
                 'VWKT_REGIS'        => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'HH24:MI') FROM regpatient WHERE regpid = ".$regpid) : '',
                 'VDIAG_AWAL'        => $regpid ? $base->dbGetOne("SELECT referrer_notes FROM regpatient WHERE regpid = ".$regpid):'',
@@ -1299,7 +1353,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'RELIGION'          => $religion,
                 'DISPDPJP'          => ($regData->fields['dpjp'] == $this->S['userdata']->pid || $this->S['userdata']->pid == 1) ? '' : 'none',
                 'LAST_EDUCATION'    => $last_education,
-
+		'opt_prognosis_term' => $opt_prognosis_term,
                 'OPT_DAY'           => $dp->get_combo_option_date(date('d')),
                 'OPT_MONTH'         => $dp->get_combo_option_month(date('m')),
                 'OPT_YEAR'          => $dp->get_combo_option_year(date('Y'), date('Y') - 2, date('Y')),
@@ -1393,9 +1447,11 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 # E: Data konsul internal
 
                 'R_RAWAT'       => $rs_header->fields['class_name'],
-                'NAMA_DOKTER'   => $drDPJP,
-                'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
-                'DPJP' => $drDPJP,
+                'NAMA_DOKTER'   => $drDPJP->fields['nm_dpjp'], 
+		'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
+		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
+		'DPJP' => $drDPJP->fields['nm_dpjp'],
+		'IHS_DPJP' => $drDPJP->fields['ihs_dpjp'],
                 'JENIS_KELAMIN'              => $rs_header->fields['sex'] == 'f' ? 'Perempuan' : 'Laki - Laki',
                 'VDATE_NOW' => date('d-m-Y'),
                 'VTIME_NOW' => date('H:i'),
@@ -1410,13 +1466,55 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'IS_DOC' => $isDoc,
             ));
 
-            if (in_array($alid, array(5, 745, 880, 883)))
+        //combo buat tenaga medis by rino 
+        $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
+        $rs_tenaga = $base->dbquery($sql_tenaga);
+        $rs_tenaga2 = "";
+		while(!$rs_tenaga->EOF){
+        		$rs_tenaga2 .= '<option value="'.$rs_tenaga->fields['title'].'">'
+            		.$rs_tenaga->fields['title'].
+         		'</option>';
+    		$rs_tenaga->movenext();
+		}
+		$rs_tenaga2 .= '<option value="dokter">Dokter</option>';
+               
+        $tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
+		// khusus
+		$slt_tegmed = "";
+		$sql_tegmed = "SELECT a.pid, a.name_real, b.title
+                    FROM person a 
+                    JOIN tenaga_medis b ON a.tmid = b.tmid
+                    WHERE a.tmid IN (15,16,17,18,20)
+                    UNION
+                    SELECT a.pid, a.nama AS name_real, 'dokter'
+                    FROM list_dokter_perawat a
+                    where a.is_doctor IS TRUE
+                    ORDER BY pid ASC;";
+		$rs_tegmed = $base->dbquery($sql_tegmed);
+		
+		while(!$rs_tegmed->EOF){
+	           $slt_tegmed .= '<option value="'.$rs_tegmed->fields['pid'].'" 
+                        data-title="'.$rs_tegmed->fields['title'].'">'
+                        .$rs_tegmed->fields['name_real'].
+                     '</option>';	
+		   $rs_tegmed->movenext();
+		}
+		$tpl->assign('opt_khusus_new', $slt_tegmed);           
+
+            if (in_array($alid, array(5, 745, 880, 883, 903, 904)))
             {
                 $reg_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(COALESCE(b.reg_date, a.reg_date), 'DD-MM-YYYY') AS tgl_masuk
                                                         FROM regpatient a
                                                         LEFT JOIN regpatient b ON a.referral_registration = b.regpid
-                                                        WHERE a.regpid = ".$regpid) : '';
-                $discharge_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(discharge_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
+							WHERE a.regpid = ".$regpid) : '';
+
+		if (in_array($alid, array(880, 883, 903, 904)) && $rs_header->fields['ifirm_id'] == 1000) {
+			$reg_date_new = $base->dbGetOne("SELECT TO_CHAR(tgl_sep, 'DD-MM-YYYY') FROM regpatient WHERE regpid = " . $regpid);
+		} else {
+			$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
+		}
+		
+		$discharge_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(discharge_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
 
 								$data_pemeriksaan_fisik = $base->dbQuery("
                 SELECT * FROM
@@ -1466,9 +1564,10 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 
 		$tgldocumentnya = $base->dbGetOne("SELECT  TO_CHAR(tanggal, 'DD-MM-YYYY')  FROM askep_data_list a WHERE a.regpid = " . $regpid);
 
-		$json_khusus = $base->dbGetOne("SELECT data_json FROM askep_data_list a WHERE a.pid = $pid AND a.alid = 491 ORDER BY a.adlid DESC LIMIT 1");
+		$json_khusus = $base->dbGetOne("SELECT data_json FROM askep_data_list a WHERE a.pid = $pid AND a.alid = 893 ORDER BY a.adlid DESC LIMIT 1");
 		
 		$data_khusus = json_decode($json_khusus, true);
+		$json_khusus = str_replace('`', '\`', $json_khusus);
 
 		// cek apakah ada IGD
 		$cek_igd = $base->dbGetOne("SELECT count(*) FROM regpatient WHERE pid = $pid AND current_dept_nr = 18");
@@ -1480,7 +1579,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 			$txt_keluhan .= 'Keluhan Utama : ' . $data_khusus['Inputan3'] . '\n';
 			$txt_keluhan .= 'Riwayat Penyakit Sekarang : ' . $data_khusus['Inputan4'] . '\n';
 			$txt_keluhan .= 'Riwayat Kesehatan Pasien : ' . $data_khusus['Inputan6'];
-		
+
 		}
 
 		// get all poli
@@ -1572,25 +1671,40 @@ WHERE
 		
 		}
 
-		if($this->S['userdata']->pid == 1){
+		/*if($this->S['userdata']->pid == 1){
 			echo $sql_cek_procedure;
 			echo $dt_poli_man_2->fields['asal_regpid'];
 		//	echo $dt_poli_man;exit;
 		//echo $data_khusus['Inputan3'];exit;
 		
+		}*/
+
+		if (in_array($alid, array(880, 883, 903, 904))) {
+                  $tgl_plng = $regpid ? $base->dbGetOne("SELECT TO_CHAR(validator_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '';
+                } else {
+
+		$tgl_plng = $base->dbGetOne("
+   			 SELECT
+       	 			TO_CHAR(
+            			COALESCE(r.discharge_date, CURRENT_DATE),
+            			'DD-MM-YYYY'
+        		) AS tgl_plng
+    			FROM regpatient r
+    			WHERE r.regpid = $regpid
+			");
 		}
 				
                 $tpl->Assign(array(
                     'VTGL_MASUK'    => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
                     'VTGL_PULANG'   => date('d-m-Y'),
-                    'VTGL_MASUK2'   => $reg_date,
+                    'VTGL_MASUK2'   => $reg_date_new,
                     'VTGL_PULANG2'  => $discharge_date == '' ? date('d-m-Y') : $discharge_date,
 		    'VPEMFISIK'	    => ($data_pem == '')? '&nbsp;' : $data_pem,
 		    'VDIAG_U'	    => ($diag_u == '')? '&nbsp;' : $diag_u,
 		    'VDIAG_T'	    => ($diag_t == '') ? '&nbsp;' : $diag_t,
-		    'VTGL_DOKUMEN' => $tgldocumentnya,
+		    'VTGL_DOKUMEN' => $tgl_plng == '' ? date('d-m-Y') : $tgl_plng,
 		    'VDIDNYA' => $rs_alid5->fields['did'],
-		    'VTXT_KELUHAN_IGD' => json_encode($txt_keluhan),
+		    'VTXT_KELUHAN_IGD' => str_replace('`', '\`', json_encode($txt_keluhan)),
 		    'VDATA_KHUSUS' => $json_khusus ,
 		    'VCEK_IGD' => $cek_igd,
 		    'VIGD_ROW' => $dt_poli_man,
@@ -1633,12 +1747,14 @@ WHERE
 
             $data_askep = $this->P;
             $id_askep = $this->get_var('alid', '', 'int');
-            $data_regpid = $this->get_var('regpid', '', 'int');
-            if($id_askep == '5') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
-            {
-                $alasan_pulang = $data_askep['alasan_pulang'];
-                if($alasan_pulang == 'diet_kontrol'){
-                    $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['intruksi_tindak_lanjut']}' WHERE regpid = ".$data_regpid);
+	    $data_regpid = $this->get_var('regpid', '', 'int');
+
+	   $kode_askep_satusehat = $base->dbGetOne("SELECT kode_askep_satusehat FROM askep_list where alid = $id_askep");
+
+            if($kode_askep_satusehat == 'FSMIX00028') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
+            { 
+                if($data_askep['diet_compo'] != ''){
+                    $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['diet_compo']}' WHERE regpid = ".$data_regpid);
                 }
             }
 
@@ -1720,6 +1836,9 @@ WHERE
                 $recb['delete_id']      = $this->S['userdata']->pid;
                 $recb['delete_note']    = 'Update';
 
+
+		$recb['data_terbaru_json'] = $data_json;
+                $recb['ip_address'] = $this->get_var('ip_address_user');
                 $sqlb = $base->db->GetInsertSQL($rsb, $recb);
                 $ok = $base->dbQuery($sqlb);
 
@@ -1730,6 +1849,21 @@ WHERE
 
                     $sql = $base->db->GetUpdateSQL($rs, $rec);
                     $ok = $base->dbQuery($sql);
+                }
+
+                // dibuat untuk kebutuhan history dokumen
+                if($final == 't'){
+                    $sqlb = "SELECT * FROM askep_data_list_backup WHERE 1 = 2";
+                    $rsb = $base->dbQuery($sqlb);
+
+                    $recb = $rec;
+		    $recb['create_id']      = $this->S['userdata']->pid;
+                    $recb['delete_id']      = $this->S['userdata']->pid;
+                    $recb['delete_note']    = 'Update';
+
+                    $recb['ip_address'] = $this->get_var('ip_address_user');
+                    $sqlb = $base->db->GetInsertSQL($rsb, $recb);
+                    $ok = $base->dbQuery($sqlb);
                 }
             }
             else
@@ -1973,6 +2107,35 @@ WHERE
             $rsd = $base->dbquery($sqld);
 $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rsp = $base->dbquery($sqlp);
+	    
+	        $origin = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://".$_SERVER['HTTP_HOST'];
+
+
+                $sqlb = "SELECT * FROM askep_data_list_backup WHERE 1 = 2";
+                $rsb = $base->dbQuery($sqlb);
+
+                // $recb = $rs->fields;
+                $recb['adlid']      = $rs->fields['adlid'];
+
+                $recb['alid'] = $rs->fields['alid'];
+
+                $recb['regpid'] = $rs->fields['regpid'];
+
+                $recb['pid'] = $rs->fields['pid'];
+
+                $recb['modify_id'] = $this->S['userdata']->pid;
+
+                $recb['is_final'] = 'f';
+
+                $recb['create_id']      = $this->S['userdata']->pid;
+
+                $recb['delete_id']      = $this->S['userdata']->pid;
+                $recb['delete_note']    = 'Print';
+
+                $recb['ip_address'] = $origin;
+
+                $sqlb = $base->db->GetInsertSQL($rsb, $recb);
+                $ok = $base->dbQuery($sqlb);
 
         $dataHeaderPatient = array(
             'PID'               => $pid,
@@ -2030,7 +2193,24 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rs_emp->MoveNext();
         }
 
+          $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
+
+          $opt_antibiotik = '';
+          while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+            }
+
         $tpl->assign(array(
+                'PRINT'             => 't',
                 'opt_doctor'               => $opt_doctor,
                 'opt_nurse'                => $opt_nurse,
                 'opt_emp'                  => $opt_emp,
@@ -2080,11 +2260,44 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 								'VPEMFISIK'			=> '&nbsp;',
 								'VDIAG_AWAL'		=> '&nbsp;',
 								'VTGL_REGIS'        => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
+
+                'opt_antibiotik' => $opt_antibiotik,
     ));
 
             $this->_infors($base, $tpl);
             $this->info_rs($base, $tpl);
-
+            //combo buat tenaga medis by rino 
+            $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
+            $rs_tenaga = $base->dbquery($sql_tenaga);
+            $rs_tenaga2 = "";
+            while(!$rs_tenaga->EOF){
+                        $rs_tenaga2 .= '<option value="'.$rs_tenaga->fields['title'].'">'
+                        .$rs_tenaga->fields['title'].
+                        '</option>';
+            $rs_tenaga->movenext();
+            }
+            $rs_tenaga2 .= '<option value="dokter">Dokter</option>';
+            $tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
+            // khusus
+            $slt_tegmed = "";
+            $sql_tegmed = "SELECT a.pid, a.name_real, b.title
+                    FROM person a 
+                    JOIN tenaga_medis b ON a.tmid = b.tmid
+                    WHERE a.tmid IN (15,16,17,18, 20)
+                    UNION
+                    SELECT a.pid, a.nama AS name_real, 'dokter'
+                    FROM list_dokter_perawat a
+                    where a.is_doctor IS TRUE
+                    ORDER BY pid ASC;";
+            $rs_tegmed = $base->dbquery($sql_tegmed);
+            while(!$rs_tegmed->EOF){
+                   $slt_tegmed .= '<option value="'.$rs_tegmed->fields['pid'].'" 
+                        data-title="'.$rs_tegmed->fields['title'].'">'
+                        .$rs_tegmed->fields['name_real'].
+                     '</option>';
+                   $rs_tegmed->movenext();
+            }
+            $tpl->assign('opt_khusus_new', $slt_tegmed);
             $tpl->echoParsedPage();
         
         } /*}}}*/
@@ -2667,6 +2880,35 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
               $data_signer = $data_signer->GetAssoc();
             }
 
+                        $rs_antibiotik = $base->dbQuery("SELECT t.nama_pasien,t.noreg , td2.kode_brg as kode_brg, m.nama_brg as nama_barang
+                    FROM transaksi t
+                    LEFT JOIN transaksi_d td2 ON td2.kode_trans = t.kode_trans
+                    LEFT JOIN mst_barang m ON td2.kode_brg = m.kode_brg
+                   	WHERE m.kode_benbrg ='M002' AND t.noreg = $regpid");
+
+            $opt_antibiotik = '';
+            while (!$rs_antibiotik->EOF)
+            {
+                $opt_antibiotik .= '<option value="'.$rs_antibiotik->fields['kode_brg'].' - '.$rs_antibiotik->fields['nama_barang'].'">'
+                     . $rs_antibiotik->fields['nama_barang']
+                     . '</option>';
+
+                $rs_antibiotik->MoveNext();
+	    }
+
+	    // B: FT-144819-Impresi_klinik_satusehat
+        $sql_impresi_klinik = "SELECT code_hl7, display_en
+            FROM mst_prognosis_term
+            ORDER BY mptid";
+        $rs_impresi = $base->dbQuery($sql_impresi_klinik);
+
+        $opt_prognosis_term = '';
+        while (!$rs_impresi->EOF)
+        {
+            $opt_prognosis_term .= '<option value="'.$rs_impresi->fields['code_hl7'].'">'.$rs_impresi->fields['display_en'].'</option>';
+            $rs_impresi->MoveNext();
+        }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -2691,10 +2933,12 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'opt_nurse2'        => $opt_nurse2, 
                 'opt_doctor'        => $opt_doctor,
                 'opt_nurse'         => $opt_nurse,
-                'opt_emp'           => $opt_emp,
+		'opt_emp'           => $opt_emp,
+		'opt_prognosis_term' => $opt_prognosis_term,
                 'opt_doctor_dpjp'		=> $opt_doctor_dpjp,
                 'opt_nurse_login' 	=> $opt_nurse_login,
-
+		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
+		'IHS_PASIEN'        => $base->dbGetOne("SELECT ihs_pasien FROM person WHERE pid = $pid"),
                 'OPT_DAY'           => $dp->get_combo_option_date(date('d')),
                 'OPT_MONTH'         => $dp->get_combo_option_month(date('m')),
                 'OPT_YEAR'          => $dp->get_combo_option_year(date('Y'), date('Y') - 2, date('Y')),
@@ -2718,82 +2962,285 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
+                'opt_antibiotik' => $opt_antibiotik,
     ));
-
+        //combo buat tenaga medis by rino 
+        $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
+        $rs_tenaga = $base->dbquery($sql_tenaga);
+        $rs_tenaga2 = "";
+		while(!$rs_tenaga->EOF){
+        		$rs_tenaga2 .= '<option value="'.$rs_tenaga->fields['title'].'">'
+            		.$rs_tenaga->fields['title'].
+         		'</option>';
+    		$rs_tenaga->movenext();
+		}
+		$rs_tenaga2 .= '<option value="dokter">Dokter</option>';
+               
+        $tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
+		// khusus
+		$slt_tegmed = "";
+		$sql_tegmed = "SELECT a.pid, a.name_real, b.title
+                    FROM person a 
+                    JOIN tenaga_medis b ON a.tmid = b.tmid
+                    WHERE a.tmid IN (15,16,17,18,20)
+                    UNION
+                    SELECT a.pid, a.nama AS name_real, 'dokter'
+                    FROM list_dokter_perawat a
+                    where a.is_doctor IS TRUE
+                    ORDER BY pid ASC;";
+		$rs_tegmed = $base->dbquery($sql_tegmed);
+		
+		while(!$rs_tegmed->EOF){
+	           $slt_tegmed .= '<option value="'.$rs_tegmed->fields['pid'].'" 
+                        data-title="'.$rs_tegmed->fields['title'].'">'
+                        .$rs_tegmed->fields['name_real'].
+                     '</option>';	
+		   $rs_tegmed->movenext();
+		}
+		$tpl->assign('opt_khusus_new', $slt_tegmed); 
             $tpl->echoParsedPage();
         } /*}}}*/
 
-        function sub_historyAskepForm (&$base) /*{{{*/
-        {
-            $tpl = $base->_get_tpl('modules/patient/patient_medical_document/history_askep_form.html');
+function compareJsonSeparated($old, $new, $excludeFields = [])
+{
+    $result = [
+        'modified' => [],
+        'added'    => []
+    ];
 
-            $tpl->defineDynamicBlock('row');
-            $adlid = intval($this->get_var('adlid'));
-            $pid = intval($this->get_var('pid'));
-            $regnum = $this->get_var('regnum');
-            $regpid = intval($this->get_var('regpid'));
+    foreach ($new as $key => $value) {
 
-            $addSQL = "";
-            if ($adlid != 0)
-                $addSQL = "AND b.adlid = ".$adlid;
-            else
-                $addSQL = "AND b.regpid = ".$regpid;
+        // Exclude field tertentu
+        if (in_array($key, $excludeFields)) {
+            continue;
+        }
 
-            $sql = "SELECT b.adlib, b.tanggal, b.delete_note, a.name_real AS delby, c.name_real AS createby, z.listname, b.delete_time
-                    FROM askep_data_list_backup b
-                    LEFT JOIN person a ON b.delete_id = a.pid
-                    LEFT JOIN person c ON b.create_id = c.pid
-                    LEFT JOIN askep_list z ON b.alid = z.alid
-                    WHERE 1 = 1 $addSQL
-                    ORDER BY b.delete_time DESC";
-            $rs = $base->dbQuery($sql);
+        // Skip field diawali underscore
+        if (substr($key, 0, 1) === '_') {
+            continue;
+        }
 
-            if ($rs->EOF)
-            {
-                $tpl->assignDynamic('row', array(
-                    'listname'  => '',
-                    'tanggal'   => '',
-                    'delby'     => '',
-                    'createby'  => '',
-                    'note'      => '&nbsp;',
-                    'button'      => '',
-                ));
+        $oldVal = isset($old[$key]) ? $old[$key] : null;
 
-                $tpl->parseConcatDynamic('row');
+        $isOldEmpty = ($oldVal === null || trim((string)$oldVal) === '' || $oldVal === []);
+        $isNewEmpty = ($value === null || trim((string)$value) === '' || $value === []);
+
+        // ===== PENAMBAHAN =====
+        if ($isOldEmpty && !$isNewEmpty) {
+            $result['added'][$key] = $value;
+        }
+
+        // ===== PERUBAHAN =====
+        elseif (!$isOldEmpty && !$isNewEmpty && $oldVal != $value) {
+            $result['modified'][$key] = [
+                'old' => $oldVal,
+                'new' => $value
+            ];
+        }
+    }
+
+    return $result;
+}
+
+
+function sub_historyAskepForm (&$base) /*{{{*/
+{
+    $tpl = $base->_get_tpl('modules/patient/patient_medical_document/history_askep_form.html');
+    $tpl->defineDynamicBlock('row');
+
+    $adlid  = intval($this->get_var('adlid'));
+    $pid    = intval($this->get_var('pid'));
+    $regnum = $this->get_var('regnum');
+    $regpid = intval($this->get_var('regpid'));
+
+    $exclude = [
+        'signature_name_arr',
+        'final',
+        'signer_id_arr',
+        'signer_name_arr'
+    ];
+
+    $addSQL = ($adlid != 0)
+        ? "AND b.adlid = ".$adlid
+        : "AND b.regpid = ".$regpid;
+
+    $sql = "
+        SELECT 
+            b.data_json,
+            b.data_terbaru_json,
+            b.is_final,
+            b.ip_address,
+            b.adlib,
+            b.tanggal,
+            b.delete_note,
+            a.name_real AS delby,
+            c.name_real AS createby,
+            z.listname,
+            b.delete_time
+        FROM askep_data_list_backup b
+        LEFT JOIN person a ON b.delete_id = a.pid
+        LEFT JOIN person c ON b.create_id = c.pid
+        LEFT JOIN askep_list z ON b.alid = z.alid
+        WHERE 1 = 1 $addSQL
+        ORDER BY b.delete_time ASC
+    ";
+
+    $rs = $base->dbQuery($sql);
+
+    if ($rs->EOF) {
+
+        $tpl->assignDynamic('row', [
+            'listname'   => '',
+            'tanggal'    => '',
+            'delby'      => '',
+            'createby'   => '',
+            'note'       => '&nbsp;',
+            'button'     => '',
+            'no'         => '',
+            'ip_address' => '',
+            'status'     => '',
+            'PERUBAHAN'  => '',
+            'PENAMBAHAN' => ''
+        ]);
+
+        $tpl->parseConcatDynamic('row');
+    }
+
+    $no = 1;
+
+    while (!$rs->EOF) {
+
+        $status = '';
+
+        if ($rs->fields['is_final'] == 't') {
+            $status = 'Save Final';
+        } elseif ($rs->fields['is_final'] == 'f' && $rs->fields['delete_note'] == 'Print') {
+            $status = 'Print';
+        } elseif ($rs->fields['is_final'] == 'f') {
+            $status = 'Save Draft';
+        }
+
+        $oldJson = json_decode($rs->fields['data_json'], true);
+        $newJson = json_decode($rs->fields['data_terbaru_json'], true);
+
+        if (!is_array($oldJson)) $oldJson = [];
+        if (!is_array($newJson)) $newJson = [];
+
+        $diff = $this->compareJsonSeparated($oldJson, $newJson, $exclude);
+
+        $htmlModified = '';
+        $htmlAdded    = '';
+
+        // ===== PERUBAHAN =====
+        if (!empty($diff['modified'])) {
+
+            foreach ($diff['modified'] as $field => $val) {
+
+                $old = htmlspecialchars($val['old']);
+                $new = htmlspecialchars($val['new']);
+
+                $htmlModified .= "
+                    <div style='margin-bottom:6px;padding:6px;background:#fff3cd;border-left:4px solid orange'>
+                        <b>$field</b><br>
+                        <span style='color:red'>$old</span>
+                        →
+                        <span style='color:green'>$new</span>
+                    </div>
+                ";
             }
 
-            while (!$rs->EOF)
-            {
-                $tpl->assignDynamic('row', array(
-                    'tanggal'   => date('d-m-Y H:i',strtotime($rs->fields['delete_time'])),
-                    'delby'     => $rs->fields['delby'],
-                    'createby'  => $rs->fields['createby'],
-                    'note'      => $rs->fields['delete_note'],
-                    'listname'  => $rs->fields['listname'],
-                    'button' => '<input class="btn" type="button" value="View"
-                                    onclick="openAskepPopup(' . (int)$rs->fields['adlib'] . ')"
-                                />'
-                ));
+        } else {
 
-                $tpl->parseConcatDynamic('row');
-                $rs->MoveNext();
+            $htmlModified = "<span style='color:gray'>Tidak ada perubahan</span>";
+        }
+
+        // ===== PENAMBAHAN =====
+        if (!empty($diff['added'])) {
+
+            foreach ($diff['added'] as $field => $val) {
+
+                $val = htmlspecialchars($val);
+
+                $htmlAdded .= "
+                    <div style='margin-bottom:6px;padding:6px;background:#d4edda;border-left:4px solid green'>
+                        <b>$field</b><br>
+                        $val
+                    </div>
+                ";
             }
 
-            $tpl->Assign(array(
-                'PATH_ASSETS'       => '../../../../../',
-                'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
-                'RND'               => rand(999,999999),
-                'ADLID'             => $adlid,
-                'ALID'              => $rs->fields['alid'],
-                'PID'               => $pid,
-                'REGPID'            => $regpid,
-                'PROFILE_HEADER'    => _getProfilePasientHeader($base, $pid, $regnum, $jwt, $regpid),
-                'NAV'               => _getNav($base, $pid, $regnum, $jwt, $regpid),
-          ));
+        } else {
 
-          $tpl->echoParsedPage();
-        } /*}}}*/
+            $htmlAdded = "<span style='color:gray'>Tidak ada penambahan</span>";
+        }
 
+        $tpl->assignDynamic('row', [
+
+            'no'        => $no++,
+
+            'tanggal'   => date('d-M-Y H:i', strtotime($rs->fields['delete_time'])),
+
+            'delby'     => ($rs->fields['delete_note'] != 'Print')
+                ? $rs->fields['delby']
+                : '',
+
+            'createby'  => $rs->fields['createby'],
+
+            'note'      => $rs->fields['delete_note'],
+
+            'listname'  => $rs->fields['listname'],
+
+            'button'    => ($rs->fields['delete_note'] != 'Print')
+                ? '<input class="btn" type="button" value="View"
+                    onclick="openAskepPopup('.(int)$rs->fields['adlib'].')"
+                />'
+                : '',
+
+            'ip_address' => $rs->fields['ip_address'],
+
+            'status'     => $status,
+
+            'PERUBAHAN'  => $htmlModified,
+
+            'PENAMBAHAN' => $htmlAdded
+        ]);
+
+        $tpl->parseConcatDynamic('row');
+
+        // PENTING: HARUS SELALU DIPANGGIL
+        $rs->MoveNext();
+    }
+
+    $tpl->Assign([
+
+        'PATH_ASSETS' => '../../../../../',
+
+        'RELPATH' => $base->kcfg['relpath'].'templates/'.$_SESSION['template'],
+
+        'RND' => rand(999,999999),
+
+        'ADLID'  => $adlid,
+        'PID'    => $pid,
+        'REGPID' => $regpid,
+
+        'PROFILE_HEADER' => _getProfilePasientHeader($base,$pid,$regnum,$jwt,$regpid),
+
+        'NAV' => _getNav($base,$pid,$regnum,$jwt,$regpid),
+
+        'NAMA_PASIEN' => $base->dbgetone("SELECT get_name($pid)"),
+
+        'no_rm' => $base->dbgetone("SELECT format_rm($pid)"),
+
+        'nama_dokumen' => $base->dbgetone("
+            SELECT b.listname
+            FROM askep_data_list_backup a
+            JOIN askep_list b ON a.alid = b.alid
+            WHERE adlid = $adlid
+        ")
+    ]);
+
+    $tpl->echoParsedPage();
+}
 	function sub_viewHistoryAskepForm (&$base)
 	{
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -2945,6 +3392,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
         }
 
         $tpl->assign(array(
+                'PRINT'        => 't',
                 'opt_doctor'               => $opt_doctor,
                 'opt_nurse'                => $opt_nurse,
                 'opt_emp'                  => $opt_emp,
@@ -2998,7 +3446,46 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
 
             $this->_infors($base, $tpl);
             $this->info_rs($base, $tpl);
+            //combo buat tenaga medis by rino
+            $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
+            $rs_tenaga = $base->dbquery($sql_tenaga);
 
+            $rs_tenaga2 = "";
+
+            while(!$rs_tenaga->EOF){
+                        $rs_tenaga2 .= '<option value="'.$rs_tenaga->fields['title'].'">'
+                        .$rs_tenaga->fields['title'].
+                        '</option>';
+                $rs_tenaga->movenext();
+            }
+
+            $rs_tenaga2 .= '<option value="dokter">Dokter</option>';
+
+            $tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
+
+            // khusus
+            $slt_tegmed = "";
+            $sql_tegmed = "SELECT a.pid, a.name_real, b.title
+                FROM person a
+                JOIN tenaga_medis b ON a.tmid = b.tmid
+                WHERE a.tmid IN (15,16,17,18,20)
+
+                UNION
+
+                SELECT a.pid, a.nama AS name_real, 'dokter'
+                FROM list_dokter_perawat a
+                where a.is_doctor IS TRUE
+                ORDER BY pid ASC;";
+            $rs_tegmed = $base->dbquery($sql_tegmed);
+
+            while(!$rs_tegmed->EOF){
+                   $slt_tegmed .= '<option value="'.$rs_tegmed->fields['pid'].'"
+                        data-title="'.$rs_tegmed->fields['title'].'">'
+                        .$rs_tegmed->fields['name_real'].
+                     '</option>';
+                   $rs_tegmed->movenext();
+            }
+            $tpl->assign('opt_khusus_new', $slt_tegmed);
             $tpl->echoParsedPage();
 			
   }
@@ -3068,11 +3555,273 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                     ORDER by nama_alat ";
 
             return $sql;
-        }/*}}}*/
+	}/*}}}*/
+
+	function _comboSatusehat($type = '', $regpid = '')
+        {
+            $pidArg = null;
+            if (is_array($regpid)) {
+                $pidArg = isset($regpid['pid']) ? $regpid['pid'] : null;
+                $regpidArg = isset($regpid['regpid']) ? $regpid['regpid'] : '';
+            } else {
+                $regpidArg = $regpid;
+            }
+
+            $type = $type ?: strtolower($this->get_var('type', '', 'txt'));
+            $regpid = $regpidArg !== '' ? $regpidArg : $this->get_var('regpid', '', 'txt');
+
+            switch ($type) {
+                case 'lokasi_luka':
+                    $sql = "SELECT code AS pid,
+                                concat(code, ' - ', display) AS nama,
+                                display
+                                FROM mst_lokasi_luka_zn
+                                ORDER BY code
+                            ";
+                    break;
+
+                case 'jenis_vaksin':
+                    $sql = "SELECT mb.kfa_poa pid,
+                                concat(mb.kfa_poa, ' - ', mb.nama_brg) nama,
+                                t.tanggal,
+                                mb.nama_brg display,
+                                mb.route
+                                from transaksi t
+                                join transaksi_d td ON td.kode_trans = t.kode_trans
+                                join mst_barang mb on mb.kode_brg = td.kode_brg
+                                where t.noreg = '$regpid'
+                                and mb.is_obat_var is true
+                                group by mb.kfa_poa, mb.nama_brg, t.kode_trans, mb.route
+                                order by t.tanggal
+                            ";
+                    break;
+
+                case 'medication':
+                    $sql = "SELECT mb.kfa_poa pid,
+                                concat(mb.kfa_poa, ' - ', mb.nama_brg) nama,
+                                td.medis_type med_type
+                                from transaksi t
+                                join transaksi_d td ON td.kode_trans = t.kode_trans
+                                join mst_barang mb on mb.kode_brg = td.kode_brg
+                                where t.noreg = '$regpid'
+                                group by mb.kfa_poa, mb.nama_brg, t.kode_trans, mb.route, td.medis_type
+                                order by t.tanggal
+                            ";
+                    break;
+
+                case 'lokasi_vaksin':
+                    $sql = "SELECT code AS pid,
+                                concat(code, ' - ', display) AS nama,
+                                display
+                                FROM mst_lokasi_vaksin_zn
+                                ORDER BY code
+                            ";
+                    break;
+
+                case 'keluhan':
+                    $sql = "SELECT code AS pid,
+                                concat(code, ' - ', ket_keluhan) AS nama,
+                                ket_keluhan display
+                                FROM mst_keluhan
+                                ORDER BY code
+                            ";
+                    break;
+
+                case 'hewan':
+                    $sql = "SELECT code AS pid,
+                                concat(code, ' - ', display_id) AS nama,
+                                display_id display
+                                FROM mst_hewan_zn
+                                ORDER BY code
+                            ";
+                    break;
+
+                case 'lab_order':
+                    $sql = "SELECT lp.lpname AS nama, FALSE AS utama, NULL AS dept, locd.lodid AS kode
+                                FROM laboratory_order_chem loc
+                                JOIN laboratory_order_chem_detail locd ON loc.locid = locd.locid
+                                JOIN laboratory_param lp ON lp.lpid = locd.lpid
+                                WHERE locd.lpid_parent IS NULL AND locd.is_billed = 't'
+                            AND loc.regpid = $regpid";
+                    break;
+
+                case 'prosedur':
+                    $sql = "SELECT ir.code pid,
+                                concat(ir.code , ' - ', ir.str) nama,
+                                ir.str display
+                                from patient_icd9 pi
+                                join icd9_rel ir on pi.aui = ir.aui
+                                where regpid = '$regpid'
+                            ";
+                    break;
+
+                case 'ucum':
+                    $sql = "SELECT code pid,
+                                code nama,
+                                description display
+                                FROM mst_satuan_ucum
+                                ORDER BY code
+                            ";
+                    break;
+
+                case 'visit_history':
+                    $pid = $pidArg !== null ? (int) $pidArg : (int) $this->get_var('pid', 0, 'int');
+                    $regpidFilter = is_numeric($regpid) ? (int) $regpid : (int) $this->get_var('regpid', 0, 'int');
+                    $sql = "SELECT r.regpid pid, logs.id_satusehat resource_id,
+                                r.no_reg || ' ' || d.name_short || ' - ' || p.name_real nama,
+                                COALESCE(meds.is_medication, false) AS is_medication,
+                                COALESCE(meds.medication_list, '') AS previous_medication,
+                                COALESCE(logs.sent_medication, false) AS sent_medication
+                                from regpatient r
+                                join department d on d.did = r.current_dept_nr
+                                join person p on p.pid = r.doctor_id
+                                left join regpatient r_filter on r_filter.regpid = $regpidFilter
+                                left join (
+                                    SELECT rsub.regpid,
+                                           bool_or(true) AS is_medication,
+                                           string_agg(DISTINCT concat(mb.kfa_poa, ' - ', mb.nama_brg), ', ') AS medication_list
+                                    FROM regpatient rsub
+                                    JOIN transaksi t ON t.noreg = rsub.regpid
+                                    JOIN transaksi_d td ON td.kode_trans = t.kode_trans
+                                    JOIN mst_barang mb ON mb.kode_brg = td.kode_brg
+                                    WHERE rsub.pid = $pid
+                                    GROUP BY rsub.regpid
+                                ) meds ON meds.regpid = r.regpid
+                                left join (
+                                    SELECT regpid,
+                                           id_satusehat,
+                                           bool_or(true) AS sent_medication
+                                    FROM logsatusehat
+                                    WHERE satusehat_resp::text LIKE '%\"resourceType\":\"Medication\"%'
+                                    GROUP BY regpid, id_satusehat
+                                ) logs ON logs.regpid::int = r.regpid
+                                where r.pid = $pid
+                                and r.regpid <> $regpidFilter
+                                and (r_filter.reg_date is null or r.reg_date < r_filter.reg_date)
+                                order by r.regpid desc";
+                    break;
+                case 'careplan_status':
+                    $sql = static::sqlSatusehatTerminology("= 'CarePlan.status'");
+                    break;
+                case 'careplan_intent':
+                    $sql = static::sqlSatusehatTerminology("= 'CarePlan.intent'");
+                    break;
+                case 'careplan_category':
+                    $sql = static::sqlSatusehatTerminology("= 'CarePlan.category'");
+                    break;
+                case 'careplan_activity_kind':
+                    $sql = static::sqlSatusehatTerminology("= 'CarePlan.activity.detail.kind'");
+                    break;
+                case 'careplan_activity_status':
+                    $sql = static::sqlSatusehatTerminology("= 'CarePlan.activity.detail.status'");
+                    break;
+                case 'careplan_activity_outcome':
+                    $sql = static::sqlSatusehatTerminology("= 'CarePlan.activity.outcomeCodableConcept'");
+                    break;
+                case 'doctor_dept':
+                    $sql = "SELECT
+                                p.ihs_nakes pid,
+                                p.name_real || ' - ' || d.name_short nama,
+                                p.name_real display,
+                                coalesce(d.ihs_location, '') department,
+                                d.name_short department_display
+                                from doctor_dept dd
+                                join emp e on e.empid = dd.empid
+                                join person p on p.pid = e.pid
+                                join department d on d.did = dd.did
+                                where nullif(p.ihs_nakes, '') is not null";
+                    break;
+                case 'nurse':
+                    $sql = $this->_comboDoctorNurse($this, 'nurse', 'ihs_nakes');
+                    break;
+                default:
+                    $sql = "";
+                    break;
+            }
+
+            return $sql;
+        }
+        // E: FT-165513-Development_fitur_satuseshat_Zoonosis_rabies
+
+        function _comboLocation()
+        {
+            $type = strtolower($this->get_var('type', '', 'txt'));
+            $parent = strtolower($this->get_var('parent', '', 'txt'));
+
+            switch ($type) {
+                case 'provinsi':
+                    $table = "mst_wilayah_provinsi";
+                    break;
+
+                case 'kota':
+                    $table = "mst_wilayah_kota";
+                    break;
+
+                case 'kecamatan':
+                    $table = "mst_wilayah_kecamatan";
+                    break;
+
+                case 'kelurahan':
+                    $table = "mst_wilayah_kelurahan";
+                    break;
+
+                default:
+                    $table = "";
+                    break;
+            }
+
+            $filter = $parent ? "WHERE id LIKE '$parent%'" : "";
+
+            return $table ? "SELECT id AS pid, nama
+                FROM $table
+                $filter
+                ORDER BY id
+            " : "";
+        }
+
+        static function sqlSatusehatTerminology($module = '')
+        {
+            $sql = "SELECT msh_display nama,
+                        msh_code pid,
+                        msh_code_system code_system
+                    FROM mst_snomed_hl7_global
+                    WHERE msh_module $module";
+
+            return $sql;
+        }
+
+        function sub_getKeluhanUtama($base)
+        {
+            $regpid = strtolower($this->get_var('regpid', '', 'txt'));
+
+            $rsconfig = $base->dbQuery("SELECT data,confname FROM configs_rs WHERE cgid=4 AND confname='askep_rekam_medis'");
+            if (!$rsconfig->EOF) {
+              $alid = $rsconfig->fields['data'];
+            } else {
+              $rsalid = $base->dbQuery("SELECT alid FROM askep_list where listcode = 'RM000005'");
+              if ($rsalid->EOF) {
+                $alid = 5;
+              } else {
+                $alid = $rsconfig->fields['alid'];
+              }
+            }
+
+            $sql  = "SELECT
+                        data_json::jsonb->>'mst_keluhan' as value
+                        from askep_data_list adl
+                        where adl.regpid = '$regpid'
+                        and adl.alid  = '$alid'";
+
+            $rs = $base->db->Execute($sql);
+
+            header("Content-type:application/json");
+
+            die($rs->fields['value']);
+        }
 
         function sub_getCombo (&$base) /*{{{*/
         {
-            // $base->db->debug = true;
+            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $param = strtolower($this->get_var('param'));
 
@@ -3080,6 +3829,12 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             switch ($param) {
                 case 'barang':
                     $sql = $this->_comboMesin($base,$param);
+		    break;
+		case 'satusehat':
+                    $sql = $this->_comboSatusehat();
+                    break;
+                case 'location':
+                    $sql = $this->_comboLocation();
                     break;
                 default: #doctor atau nurse
                     $sql = $this->_comboDoctorNurse($base,$param);
@@ -4000,6 +4755,107 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
         'message' => $ok ? 'Ok' : 'Error',
       );
     } /*}}}*/
+
+    function sub_apiSendResumeMedis(&$base)
+    {
+        // if($this->S['userdata']->pid==1) $base->db->debug=true;
+
+        $adlid = intval($this->get_var('adlid'));
+
+        if (empty($adlid)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'adlid kosong'
+            ]));
+        }
+
+        // Ambil data dokumen
+        $sql = "
+            SELECT 
+                a.regpid,
+                b.no_reg,
+                c.pdf_location_final,
+                c.title
+            FROM askep_data_list a
+            JOIN regpatient b ON a.regpid = b.regpid
+            JOIN esign_document c ON c.reff_id = a.adlid AND c.source = 'form_builder'
+            WHERE a.adlid = {$adlid}
+            LIMIT 1
+        ";
+
+        $rs = $base->dbQuery($sql);
+
+        if ($rs->EOF) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'Dokumen tidak ditemukan'
+            ]));
+        }
+
+        $no_reg = $rs->fields['no_reg'];
+        $pdf_location_final = $rs->fields['pdf_location_final'];
+        $title = $rs->fields['title'];
+
+        if (empty($pdf_location_final)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'File signed belum tersedia'
+            ]));
+        }
+
+        // Hanya dokumen resume medis yang dikirim
+        if (stripos($title,'resume medis') === false) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'Dokumen bukan resume medis'
+            ]));
+        }
+
+        $basedir = $base->kcfg['basedir'];
+
+        $source_file = $basedir . $pdf_location_final;
+
+        if (!file_exists($source_file)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'File tidak ditemukan'
+            ]));
+        }
+
+        // lokasi tujuan
+        $target_file = "hasil_penunjang/resume/".$no_reg."_".$adlid.".pdf";
+
+        $target_dir = dirname($basedir.$target_file);
+
+        if (!is_dir($target_dir)) {
+            mkdir($target_dir,0777,true);
+        }
+
+        $target_full = $basedir.$target_file;
+
+	//Block jika sudah ada filenya
+	if (file_exists($target_full)) {
+		echo json_encode([
+			'success' => false,
+			'message' => 'Dokumen tersebut sudah ada di portal.'
+		]);
+		die();
+	}
+
+        if (!copy($source_file,$target_full)) {
+            die(json_encode([
+                'success'=>false,
+                'message'=>'Gagal kirim file'
+            ]));
+        }
+
+        echo json_encode([
+            'success'=>true,
+            'message'=>'Resume berhasil dikirim'
+        ]);
+
+        die();
+    }
 
 	}
 

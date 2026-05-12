@@ -6877,7 +6877,8 @@ function sub_list_mandatory_coa($base)
       $rscc->moveFirst();
       if ($rss->fields['coatid']>=4)
       {
-        $CC    = $rscc->getMenu2("dccid[{$rss->fields['gltdid']}]",$rss->fields['dccid'],true,0,true);
+	      $CC = $rss->fields['cc'];
+        //$CC    = $rscc->getMenu2("dccid[{$rss->fields['gltdid']}]",$rss->fields['dccid'],true,0,true);
       }
       else
       {
@@ -8586,11 +8587,22 @@ where xa.pengid  = xb.pengid
         }
         elseif ($subledger == '') //simple, fast
         {
-          $sql = "SELECT to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, y.other_id,
+          $sql = "SELECT TRIM(
+                  y.detailnote
+                        || CASE 
+                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(COALESCE(gaa.invoice_num, COALESCE(y.reff_code,'')),'#- ','') || '%' 
+                        THEN '' 
+                        ELSE ' ' || COALESCE(gaa.invoice_num, COALESCE(y.reff_code,'')) 
+                        END
+                        || CASE 
+                        WHEN translate(y.detailnote,'#- ','') LIKE '%' || translate(rp.kode_reg || rp.no_reg,'#- ','') || '%' 
+                        THEN '' 
+                        ELSE ' ' || COALESCE(rp.kode_reg,'') || '-' || COALESCE(rp.no_reg,'') 
+                        END ) AS detailnote,to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, y.other_id,
                  x.coatid, x.coaid, x.coaname, x.coacode, x.default_account,
                  y.gltdid, y.gltid, y.reff_code,y.debet,y.credit, y.regpid, y.dccid, y.reff_id,  a.reff_id as id_doc, -- add rezon
                  y.vol, y.kode_brg, y.kode_satuan, y.coaid, y.other_text, y.gltdid, y.bprid,
-                 y.detailnote,
+                 --y.detailnote,
                              rp.no_reg,format_rm(rp.pid) as no_rm,rp.kode_reg, 
                              w.typename, 
                  b.dcccode||' '||b.dccname AS dccname_sum, 
@@ -8608,6 +8620,8 @@ where xa.pengid  = xb.pengid
              LEFT JOIN gl_coa x ON (y.coaid = x.coaid)     
              LEFT JOIN dept_cost_center b ON (y.dccid = b.dccid)
              LEFT JOIN regpatient rp ON (y.regpid = rp.regpid)
+             LEFT JOIN gl_ar_ap_jo gaaj ON gaaj.gajid = y.reff_id
+             LEFT JOIN gl_ap_ar gaa ON gaa.gaaid = gaaj.gaaid
              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid > -1) i ON (rp.pid = i.pid)
 						 LEFT JOIN insurance_firm if ON ( CASE WHEN a.gttid = 21 THEN a.reff_id=if.ifirm_id
 						 										WHEN rp.ifirm_id IS NOT NULL AND a.gttid = 15 THEN y.other_id=if.ifirm_id
@@ -23337,7 +23351,8 @@ function ubah(tipe)
     $coaid = $this->get_var('coaid',$coa_ar);
     $sql_coaid = "select myconcats(a.coacode,myconcats(' :: ',a.coaname)),a.coaid 
                   from gl_coa a 
-									JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
+		  JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
+		  where b.is_del is not true
                   order by a.coacode";
     $rs_coaid=$base->dbQuery($sql_coaid); 
     $combcoaid=$rs_coaid->getMenu2('coaid',$coaid,true,0,true,'id="coaid" class="textbox" onclick="cek_coa();"');
@@ -25154,7 +25169,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
   {
     #$base->db->debug = true;
 
-    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (1,5,6,28,34,52,51,53,54,55,56,67)";
+    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (1,5,6,21,28,34,52,51,53,54,55,56,67)";
     $rs = $base->dbquery($sql);
     $no=0;
     $sqlgttid='-1';
@@ -25269,6 +25284,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
         $newtpl->parseConcat();
         $this->no_format_money = true;
+    } else if($excel == 'csv'){
+    	$this->no_format_money = true;
+     	header('content-type: application/vnd.ms-excel');
+    	header('Content-Disposition: attachment; filename=laporan_ppn_keluaran.csv');
+    	$tpl = $base->_get_tpl('laporan_ppn_keluaran_csv1.html');
+     	$tpl2 = $base->_get_tpl('laporan_ppn_keluaran_csv2.html');
     }
 
     $sql    = "SELECT description,default_account 
@@ -25592,6 +25613,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				 GROUP BY a.gfacode_seq, b.fatname, a.relasi_aset, a.gfaname) x
 			WHERE x.ppn > 0";
 	}
+		if($excel == 'csv'){
+      		echo $tpl->parsedPage();
+      		//echo "\r\n"; // Windows-style newline
+    		}
 
 		$rs     = $base->dbquery($sql);
 
@@ -25655,6 +25680,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				$dpp = $rs->fields['pendapatan']/1.11;
 
 
+		if($excel != 'csv'){
 			$tpl->assignDynamic('row',array(
 				'VNO'	=> $vno++,
 				'TGL' => $rs->fields['trans_date'],
@@ -25663,12 +25689,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				'COCE' => $editable,
 				'VNOREG_NYA'  => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
 				'VTIPEREG_NYA'  => $rs->fields['tipe'],
-        'VCOA_PDP'      => $rs->fields['coaname_pendapatan'],
-        'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
-        'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
-        'VCOA_PPN'      => $rs->fields['coaname_ppn'],
-        'VKODE_BRG'     => $rs->fields['kode_brg'],
-	'VNAMA_BRG'     => $rs->fields['description'],
+        			'VCOA_PDP'      => $rs->fields['coaname_pendapatan'],
+			        'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
+			        'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
+			        'VCOA_PPN'      => $rs->fields['coaname_ppn'],
+			        'VKODE_BRG'     => $rs->fields['kode_brg'],
+				'VNAMA_BRG'     => $rs->fields['description'],
 				'VNO_ASSET' 	=> $rs->fields['gfacode_seq'],
 				'VKAT_ASSET'	=> $rs->fields['fatname'],
 				'VRELASI'	=> $rs->fields['relasi_aset'],
@@ -25680,7 +25706,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				'VDISKON_NYA'  => $this->format_money($base,$rs->fields['selisih']),
 				'VDPP_WO'      => $this->format_money($base,$dpp),
 				'VTOTAL_NYA'  => $this->format_money($base,$rs->fields['total']),
-				'VPPN_NYA'  => $this->format_money($base,$rs->fields['ppn']),
+				'VPPN_NYA'  	=> ($excel == 't') ? $this->format_money($base,$rs->fields['ppn'], false, 4) : $this->format_money($base,$rs->fields['ppn']),
 				'NAMASUPP' 	=> $rs->fields['nama_supp'],
 				'NPWP' 		=> $rs->fields['npwp'], 
 				'ALAMAT'	=> $rs->fields['alamat_supp'],
@@ -25724,11 +25750,86 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				'VTOTAL_IN'			=> $this->format_money($base, $total_in),
 			));
 			$tpl->parseConcatDynamic('row');
+		} else {
+			$tpl2->emptyParsedPage();
+                        $tpl2->assign(array(
+                                'VNO'   => $vno++,
+                                'TGL' => $rs->fields['trans_date'],
+                                'GL' => $rs->fields['coacode'],
+                                'AJAXCOCE' => $ajax,
+                                'COCE' => $editable,
+                                'VNOREG_NYA'  => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
+                                'VTIPEREG_NYA'  => $rs->fields['tipe'],
+        'VCOA_PDP'      => $rs->fields['coaname_pendapatan'],
+        'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
+        'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
+        'VCOA_PPN'      => $rs->fields['coaname_ppn'],
+        'VKODE_BRG'     => $rs->fields['kode_brg'],
+        'VNAMA_BRG'     => $rs->fields['description'],
+                                'VNO_ASSET'     => $rs->fields['gfacode_seq'],
+                                'VKAT_ASSET'    => $rs->fields['fatname'],
+                                'VRELASI'       => $rs->fields['relasi_aset'],
+                                'VNAMA_ASSET'   => $rs->fields['gfaname'],
+                                'VRELASI_ASSET' => $rs->fields['relasi_aset'],
+                                'VLABA_RUGI'    => $this->format_money($base, $rs->fields['laba_rugi']),
+                                'VCOA_LR'       => $rs->fields['coaname_laba_rugi'],
+                                'VPENDAPATAN_NYA'  => $this->format_money($base,$rs->fields['pendapatan']),
+                                'VDISKON_NYA'  => $this->format_money($base,$rs->fields['selisih']),
+                                'VDPP_WO'      => $this->format_money($base,$dpp),
+                                'VTOTAL_NYA'  => $this->format_money($base,$rs->fields['total']),
+                                'VPPN_NYA'  	=> $this->format_money($base,$rs->fields['ppn'], false, 4),  
+                                'NAMASUPP'      => $rs->fields['nama_supp'],
+                                'NPWP'          => $rs->fields['npwp'],
+                                'ALAMAT'        => $rs->fields['alamat_supp'],
+                                'No. FP'        => $rs->fields['other_text'],
+                                'VDPP'          => $this->format_money($base,$dpp),
+                                'VPPN'          => ($account == 'MY_PPN_MASUK_NEW') ? $this->format_money($base,$rs->fields['ppn']) :  $this->format_money($base,$ppn),
+                                'VKET'          => $rs->fields['recurring_note'],
+                                'VTOTAL'        => $this->format_money($base,$subtot),
+
+                                'COCAT' => $rs->fields['dept_name'],
+                                'ACC' => $rs->fields['coaname'],
+                                'ID' => "<a onClick=\"window.open('?mod=accounting_noheader&cmd=edit_trans_simple&gltid=".$rs->fields['gltid']."&".MYSID."','','')\" href=\"#\">".$rs->fields['kodegl']."</a>",
+                                'GCODE' => $rs->fields['gcode'],
+                                'RCODE' => $rs->fields['reff_code'],
+                                'REF' => $rs->fields['typename'],
+                                'JO' => $rs->fields['no_reg'],//$noreg,//$noregs[0],
+                                'PATIENT' => $nama_patient,//$rst->fields['patient'],//$noregs[0],
+                                'COMP'  => $nama_comp,//$rst->fields['company_name'],
+                                'DVAL' => $this->format_money($base,($rs->fields['debet']),false,2),
+                                'CVAL' => $this->format_money($base,($rs->fields['credit']),false,2),
+                                'VAL' => $this->format_money($base,$sdval,false,2),
+                                'DESC' => $rs->fields['detailnote'],
+                                'DOCTOR' => $doctor,
+                                'INFO'  => $infos,
+                                'REGTYPE' => $noregs[1],
+                                'BY' => $by,
+                                'KDBRG' => $kode_brg,
+                                'KDSATUAN' => $kode_satuan,
+                                'VOL' => $vol,
+                                'VUE'   => $rs->fields['pcreate'],
+                                'VRTYPE'        => $rst->fields['vrtype'],
+
+                                'NAMA_GUDANG'   => $rs->fields['nama_gudang'],
+                                'TGL_AP'                                => $rs->fields['tgl_ap'],
+                                'TGL_FAKTUR'            => $rs->fields['tgl_faktur'],
+                                'NO_FAKTUR'             => $rs->fields['no_faktur'],
+                                'KODE_SUPP'             => $rs->fields['kode_supp'],
+                                'NO_AP'                                 => $rs->fields['no_ap'],
+                                'KODE_PERUSAHAAN'=> $rs->fields['kode_perusahaan'],
+                                'VDPP_IN'                               => $this->format_money($base, $dpp_in),
+                                'VTOTAL_IN'                     => $this->format_money($base, $total_in),
+                        ));
+			echo $tpl2->parsedPage();
+          		//echo "\r\n"; // Windows-style newline
+          		flush();
+		}
 			$rs->moveNext();
 		} // end while looping recordset
 		//$tpl->parseConcatDynamic('row');
 
 		$tpl->assign(array(
+			'DETAIL_REKAP'	=> $this->get_var('detail_rekap'),
 			'TDPP' => $this->format_money($base,ceil($totdpp)),
 			'TPPN' => $this->format_money($base,$totppn),
 			'TTOTAL' => $this->format_money($base,$totall),
@@ -25737,8 +25838,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			'VTOT_PPN' => $this->format_money($base,$tot_ppnnya),
 			'VTOT_TOTAL' => $this->format_money($base,$tot_totalnya),
 		));
-		
-		$this->tpl = $tpl;
+
+		if($excel == 'csv'){
+			exit;
+		} else {
+			$this->tpl = $tpl;
+		}
  
 	} /*}}}*/
  

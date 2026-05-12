@@ -2263,7 +2263,7 @@ class kasir extends modules
 	/** view payment list */
 	function sub_lihat_payment($base)/*{{{*/
 	{
-		if($this->S['userdata']->pid == 1)$base->db->debug=true;
+		# if($this->S['userdata']->pid == 1)$base->db->debug=true;
 		# $base->db->debug = true;
 		$d = new dateparse;
 		$tpl = $base->_get_tpl('bill_pembayaran_pasien.html');
@@ -2341,7 +2341,7 @@ class kasir extends modules
 	$sql = "SELECT  (SELECT SUM(x.amount) FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 3) as total_disc, 
 			a.*, k.name_real AS user_tunda
             ,DATE(a.bill_date) as tgl_bill
-              ,(SELECT MAX(ifirm_id) FROM bill_patient_row WHERE regpid={$regpid}) AS ifirm
+              ,COALESCE((SELECT MAX(ifirm_id) FROM bill_patient_row WHERE regpid={$regpid}),r.ifirm_id) AS ifirm
             /*,((a.total_amount) -   (SELECT SUM(COALESCE(b.amount,0))
                           FROM bill_patient_payment b WHERE b.bpid=a.bpid)
                                - (SELECT coalesce(SUM((CASE WHEN COALESCE(k.is_closed,'f')='f' THEN j.credit ELSE 0 END)) ,0)
@@ -2362,6 +2362,7 @@ class kasir extends modules
               (select max(y.name_real)  from person y where a.create_id=y.pid) as bill_by,
               a.bill_type || '-' || a.bill_no as bill_number
         FROM  bill_patient a LEFT JOIN person k ON a.tunda_id = k.pid
+		JOIN regpatient r ON a.regpid = r.regpid
         WHERE   a.regpid='{$regpid}' AND a.is_apotik='f'
         ORDER BY a.bill_date DESC, a.bpid";		
     //die($sql);
@@ -3599,7 +3600,7 @@ if ($this->S['userdata']->pid == 1) {
 	/** cancel payment (pembayaran pasien) */
 	function sub_cancel_payment ($base) /*{{{*/
 	{
-		//$base->db->debug = true;
+		#$base->db->debug = true;
 
 		$regpid = $this->get_var('regpid');
 		$pid = $this->get_var('pid');
@@ -3714,7 +3715,7 @@ if ($this->S['userdata']->pid == 1) {
 
 				if ($cekccsettled < 1)
 				{
-					$sql_bill = "SELECT * FROM bill_patient_payment WHERE bpid = ".$bpid;
+					$sql_bill = "SELECT * FROM bill_patient_payment WHERE bpid = ".$bpid." ORDER BY pay_type";
 					$rs_bill = $base->dbQuery($sql_bill);
 
 					$sql_bill = "SELECT bill_type, bill_no FROM bill_patient WHERE bpid = ".$bpid;
@@ -3723,12 +3724,17 @@ if ($this->S['userdata']->pid == 1) {
 					$sql = "SELECT * FROM cancel_payment WHERE 1 = 2";
 					$rs  = $base->dbQuery($sql);
 					$deposit = 0;
+					$deposit_paket = 0;
 
 					while (!$rs_bill->EOF)
 					{
 						// cek deposit
-						if ($rs_bill->fields['pay_type'] == 5)
+						if ($rs_bill->fields['pay_type'] == 5) {
 							$deposit += $rs_bill->fields['amount'];
+						}
+						if ($rs_bill->fields['pay_type'] == 12) {
+							$deposit_paket += $rs_bill->fields['amount'];
+						}
 
 						$rec['pay_date']  = $rs_bill->fields['pay_date'];
 						$rec['amount']    = $rs_bill->fields['amount'];
@@ -3750,11 +3756,17 @@ if ($this->S['userdata']->pid == 1) {
 					}
 
 					// kalau ada pembayaran dari deposit harus di balikin dulu ke pasien nya
-					if ($deposit > 0)
+					if ($deposit > 0) {
 						$sqli[] = "UPDATE person SET deposit = deposit + ".$deposit." WHERE pid =".$pid;
+					}
+					if ($deposit_paket > 0) {
+						$sqli[] = "UPDATE person SET deposit_paket = deposit_paket + ".$deposit_paket." WHERE pid =".$pid;
+					}
 
 					$sqli[] = 'DELETE FROM bill_patient_payment WHERE bpid ='.$bpid;
 					$sqli[] = "UPDATE bill_patient SET is_closed = 'f' WHERE bpid =".$bpid;
+
+
 
 					if (!empty($sqli))
 					{
@@ -3822,6 +3834,30 @@ if ($this->S['userdata']->pid == 1) {
 		$bpid = $this->get_var('bpid');
 		$verifikasipass = $this->get_var('verifikasipass');
 
+		# S: PF-216647-TC86968
+                //periksa apakah AP doctor sudah di create atau belon
+                $ap_created = $base->dbGetOne("SELECT bpid FROM ap_medical_service WHERE bpid=".$bpid);
+
+                //validasi kalo ap doctor sudah create
+                if ($ap_created != '')
+                {
+                        die("<script language='javascript'>
+                    alert('Doctor fee untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                    window.close();
+                </script>");
+                }
+
+                // cek apakah sudah di buat ar company - nya
+                $ar_created = $base->dbGetOne("SELECT bpid FROM gl_ar_ap_jo WHERE bpid=".$bpid);
+                if ($ar_created != '')
+                {
+                        die("<script language='javascript'>
+                    alert('AR Company Bill untuk bill ini sudah diproses oleh finance, contact finance untuk cancel bill');
+                    window.close();
+                </script>");
+		}
+		# E: PF-216647-TC86968
+
 		$tpl->assign(array(
 		  	'TITLE'	   => $base->getLang('Verifikasi Pembatalan Pembayaran'),
 		  	'NOTES'	   => $base->getLang('Alasan Pembatalan'),
@@ -3844,10 +3880,10 @@ if ($this->S['userdata']->pid == 1) {
   {
     //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bill_pembayaran_pasien_detail.html');
-    $tpl->defineDynamicBlock(array('dep'));
+    $tpl_dep = $tpl->defineDynamicBlock('dep');
 		
     $regpid = $this->get_var('regpid');
-		$from_cn = $this->get_var('from_cn');
+	$from_cn = $this->get_var('from_cn');
     $pid = $this->get_var('pid');
     $bpid = $this->get_var('bpid');
     $nomenu = ($this->get_var('from')=='apotek')?'_nomenu':'';
@@ -3944,10 +3980,13 @@ if ($this->S['userdata']->pid == 1) {
 		$hutang  = (float) $rs->fields['sisa'];
 
         // kalau CN atau retur (hutang = minus), maka tidak perlu lihat depositnya
-        if($hutang > 0)
+        if($hutang > 0) {
             $deposit = @floatval($base->dbGetOne("SELECT deposit FROM person WHERE pid=$pid"));
-        else
+			$deposit_paket = @floatval($base->dbGetOne("SELECT deposit_paket FROM person WHERE pid=$pid"));
+		}else {
             $deposit = 0;
+			$deposit_paket =0;
+		}
 
 		#echo '1 : ' . $hutang.'<br>';
 		$hutang  = intval($rs->fields['total_amount']) - intval($rs->fields['total_payment']);
@@ -3988,8 +4027,8 @@ if ($this->S['userdata']->pid == 1) {
 		}
 		*/
 //		echo $nominal_bpjs;
-    $kembali = $deposit - $hutang;
-    if ($kembali < 0) $kembali = 0;
+		$kembali = $deposit + $deposit_paket - $hutang;
+		if ($kembali < 0) $kembali = 0;
 
 		$sql = "SELECT (myconcats(a.ifirm_name,'['||b.type_name||']')) AS nmfirm,a.ifirm_id FROM insurance_firm a,firm_type b WHERE a.ftid=b.ftid AND b.is_cc='f'";
 		$rs_asuransi=$base->dbquery($sql);
@@ -4012,6 +4051,35 @@ if ($this->S['userdata']->pid == 1) {
 			$rs_cc->moveNext();
 		}
 		$rs_cc=$base->dbquery($sql);
+
+	//B::Deposit Paket
+	$deposit_paket = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid");
+	$bayar_deposit_paket = $hutang - $deposit;
+	$tpl_dep->defineDynamicBlock('row_deposit_paket');
+	$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
+	$rs_dp_paket = $base->dbQuery($sql);
+
+	if($rs_dp_paket->EOF){
+		$tpl_dep->assign('row_deposit_paket', '<label style="font-size:0.8rem;font-weight:normal;padding:0;text-align:center;">Deposit paket tidak tersedia</label>');
+	}
+
+	while(!$rs_dp_paket->EOF){
+		$tpl_dep->assignDynamic('row_deposit_paket', array(
+			'VDPPAKET_AMOUNT' => $rs_dp_paket->fields['amount'],
+			'VDPPAKET_AMOUNT_FORMAT' => $this->format_money($base, $rs_dp_paket->fields['amount']),
+			'VDDPAKET_DESCRIPTION' => ($rs_dp_paket->fields['description']) ? $rs_dp_paket->fields['description'] : '-',
+			'VDPPAKET_BPDID' => $rs_dp_paket->fields['bpdid'],
+		));
+		$tpl_dep->parseConcatDynamic('row_deposit_paket');
+		$rs_dp_paket->moveNext();
+	}
+
+	$tpl->assign(array(
+		'VSISADEPOSITPAKET' => $this->format_money($base, $deposit_paket),
+		'VBAYARDEPOSITPAKET' => $this->format_money($base, $bayar_deposit_paket),
+	));
+	//E::Deposit Paket
+
 
     // multi penjamin
     $ins_pay_type = $base->dbGetOne("SELECT ins_pay_type FROM regpatient WHERE regpid = ".$regpid); 
@@ -4068,10 +4136,12 @@ if ($this->S['userdata']->pid == 1) {
 			'NOTES'	=> $rs->fields['notes'],
 			'MSG'   => "<div class=\"messages warning\"><span>PERHATIAN</span>".$this->errmsg."</div>",
 			'VDEPOSIT' => $this->format_money($base,$deposit),
+			'VDEPOSIT_PAKET' => $this->format_money($base, $deposit_paket),
 			'BPID'  => $bpid,
 			'SID'  => MYSID,
 			'VDEP'  => $deposit,
-            'ONKEMBALIAN' => $deposit > 0 ? 'hitung_kembalian(document.pembayaran.amount,document.pembayaran.cc_amount);' : '',
+			'VDEP_PAKET'  => $deposit_paket,
+            'ONKEMBALIAN' =>($deposit > 0) || ($deposit_paket > 0) ? 'hitung_kembalian(document.pembayaran.amount,document.pembayaran.cc_amount);' : '',
 			'VPJWB' => $pjwb,
 					'VCMBPENJAMIN' => $rs_insurance->getMenu2('cmbifirm_id[1]',$ifirms,true,false,0,'class="textbox" id="cmbifirm_id[1]" '),
 			'KEMBALI'  => "Rp. ". $kembali,
@@ -4809,6 +4879,7 @@ if ($this->S['userdata']->pid == 1) {
     $rs = $base->dbquery($sql);
 	#echo $sql;
     $deposit = round(@floatval($base->dbGetOne("SELECT deposit FROM person WHERE pid=$pid")),2);
+	
     $hutang  = round((float) $rs->fields['sisa'],2);
 	#echo '1 : ' . $hutang.'<br>';
 	$hutang  = $this->_numround($base, intval($rs->fields['total_amount'])) - intval($rs->fields['total_payment']);
@@ -4986,7 +5057,7 @@ if ($this->S['userdata']->pid == 1) {
   /** act bayar tagihan */
   function sub_act_add_payment($base)/*{{{*/
   {
-	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+	 #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
 
     $tpl  = $base->_get_tpl('bill_pasien_printout.html');
     $tpls = $base->_get_tpl('bill_pasien_kwitansi.html');
@@ -4999,7 +5070,7 @@ if ($this->S['userdata']->pid == 1) {
     $bpid   = $this->get_var('bpid');
     $paid_by = @trim($this->P['paid_by']);
     $notes = $this->get_var('notes');
-		$pembulatan_akhir = $this->get_var('pembulatan_akhir',0);
+	$pembulatan_akhir = $this->get_var('pembulatan_akhir',0);
     $use_pembulatan = $this->get_var('use_pembulatan');
 	
     $nomenu = ($this->get_var('from')=='apotek')?'_nomenu':'';  
@@ -5074,6 +5145,10 @@ if ($this->S['userdata']->pid == 1) {
   	#echo '2 : '.$sisa.'<br>';
   	$sisa	 = $this->_numround($base, intval($rs->fields['total_bill'])) - intval($rs->fields['total_payment']);
   	#echo '3 : '.$rs->fields['total_bill'].' - '.$rs->fields['total_payment'].'<br>';
+
+	//DPAKET
+	$bayar_deposit_paket = $this->get_var('bayar_deposit_paket');
+    if($bayar_deposit_paket=='') $bayar_deposit_paket = 0;
 
     // batal kalau bill sudah di tutup
     if($rs->fields['is_closed']=='t')
@@ -5213,7 +5288,7 @@ if ($this->S['userdata']->pid == 1) {
     {
         /* type_diskon */
         
-					if (($deposit > $sisa || $deposit < $sisa) and (($promo_amount + $bayar + $cheque + $transfer + $transfer_dr + $diskon) == 0)) //kembalikan uang pasien, tidak ada komponen cash 
+					if (($deposit > $sisa || $deposit < $sisa) and (($promo_amount + $bayar + $cheque + $transfer + $transfer_dr + $diskon + $bayar_deposit_paket) == 0)) //kembalikan uang pasien, tidak ada komponen cash 
       // if (($deposit > $sisa) and (($promo_amount + $bayar + $cheque + $transfer + $transfer_dr + $diskon) == 0)) //kembalikan uang pasien, tidak ada komponen cash 
       {
         if($ifirm_id!='' && $asuransi>0) //dijamin sejumlah uang, harus di kurangi jumlah sisanya nya
@@ -5242,7 +5317,7 @@ if ($this->S['userdata']->pid == 1) {
         }
         
       }
-      elseif (($promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet) >= $sisa) //ada komponen cash/cheque/asuransi/transfer /* type_diskon */
+      elseif (($promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet + $bayar_deposit_paket) >= $sisa) //ada komponen cash/cheque/asuransi/transfer /* type_diskon */
       {				
         // echo "test : (".$deposit." > ".$sisa." || ".$deposit." < ".$sisa." ) AND (".$promo_amount." + ".$bayar." + ".$cheque." + ".$transfer." + ".$transfer_dr." + ".$diskon;
         // echo "test : (".$promo_amount." + ".$deposit." + ".$bayar." + ".$cheque." + ".$asuransi." + ".$transfer." + ".$transfer_dr." + ".$diskon.") >= ".$sisa;
@@ -5266,7 +5341,7 @@ if ($this->S['userdata']->pid == 1) {
 				
         $lunas        = true;
         $bill_deposit = $deposit;
-        $bill_cash    = $sisa - $deposit - $cheque - $asuransi - $transfer - $transfer_dr - $diskon  + $pembulatan_akhir; /* type_diskon */
+        $bill_cash    = $sisa - $deposit - $cheque - $asuransi - $transfer - $transfer_dr - $diskon - $bayar_deposit_paket  + $pembulatan_akhir; /* type_diskon */
         $jmlbayar     = $sisa;
       }
       elseif ($deposit == $sisa) //tidak ada komponen cash
@@ -5278,7 +5353,7 @@ if ($this->S['userdata']->pid == 1) {
       else //masih hutang
       {
 			#echo $deposit . ' + ' . $bayar . ' + ' . $cheque . ' + ' . $asuransi . ' + ' . $transfer . ' + ' . $transfer_dr . ') >=' . $sisa;
-			$jmlbayar     	= $promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon; /* type_diskon */
+			$jmlbayar     	= $promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $bayar_deposit_paket; /* type_diskon */
 			$bill_cash    	= $bayar;
 			$bill_deposit 	= $deposit;
       }
@@ -5288,17 +5363,17 @@ if ($this->S['userdata']->pid == 1) {
 			
 			//echo ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $pembulatan_akhir)." | ".$sisa;
 //			echo ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet)." | ".$sisa;
-      if ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet >= $sisa) //lunas /* type_diskon */
+      if ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet + $bayar_deposit_paket >= $sisa) //lunas /* type_diskon */
       {
         $lunas        = true;
         ///$bill_cash    = $sisa;
-        $bill_cash    = $sisa - $cheque - $asuransi - $transfer - $transfer_dr - $diskon + $pembulatan_akhir; /* type_diskon */
+        $bill_cash    = $sisa - $cheque - $asuransi - $transfer - $transfer_dr - $diskon - $bayar_deposit_paket + $pembulatan_akhir ; /* type_diskon */
         $jmlbayar     = $sisa;
       }
       else //masih hutang
       {
         //$jmlbayar  = $bayar;
-        $jmlbayar  = $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon; /* type_diskon */
+        $jmlbayar  = $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $bayar_deposit_paket; /* type_diskon */
         $bill_cash = $bayar;
         //$bill_cash = $jmlbayar;
       }
@@ -5316,6 +5391,36 @@ if ($this->S['userdata']->pid == 1) {
 	$datepay = 'now()';
 		
 	//die($deposit .' > 0 || '.$bill_cash .' > 0 || ('.$cc_bill.') &&( '.$cheque.' > 0) || '.$ifirm_id.' !=\'\' && '. $asuransi. ' > 0');
+	
+	
+			// Insert payment record untuk deposit paket
+		if ($bayar_deposit_paket > 0 ) {
+			$gmtid_deposit_paket = $base->dbGetOne("SELECT gmtid FROM system_gmt WHERE keyname='pp_dari_um_paket'");
+			$record_paket = array(
+				'gmtid'        => $gmtid_deposit_paket,
+				'bpid'         => $bpid,
+				'pay_date'     => $datepay,
+				'amount'       => $bayar_deposit_paket,
+				'src'          => 'kasir',
+				'pay_type'     => 12, //harcode untuk pembayaran uang muka paket
+				'depo_amount'  => $bayar_deposit_paket,
+				'description'  => 'Penggunaan Deposit Paket',
+				'modify_id'    => $myid,
+				'create_id'    => $myid,
+				'paid_by'      => $paid_by,
+				'amount_round' => $this->_numround($base, $bayar_deposit_paket),
+			);
+			$sql_pay = $base->db->getInsertSQL($rs,$record_paket);
+			$sqls[] = $sql_pay;
+		}
+
+		// Update deposit paket
+		if ($bayar_deposit_paket > 0) {
+			$bpdid = $this->get_var('bpdid', null, 'int');
+			$sqls[] = "UPDATE person SET deposit_paket = deposit_paket - $bayar_deposit_paket WHERE pid='$pid'";
+			$sqls[] = "UPDATE bill_patient_deposit SET is_taken='t',modify_time=NOW(),modify_id='$myid' WHERE pid='$pid' AND bpdid = $bpdid AND deposit_type=1";
+		}
+		//E: Deposit Paket
 	
 	// cek pembayaran dengan voucher promo
     if ($promo_amount > 0)
@@ -5577,6 +5682,8 @@ if ($this->S['userdata']->pid == 1) {
 	
     //check apa ada pembayaran dgn asuransi     
     if( $ifirm_id != '') {
+	$get_ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	$arr_ifirm_bpjs = array_map('trim', explode(",", $get_ifirm_bpjs));
         $cmbifirm_id = $this->get_var('cmbifirm_id');
         //check pembayaran dgn asuransi
         if (($ins_bill) && ($asuransi > 0)) {
@@ -5587,6 +5694,30 @@ if ($this->S['userdata']->pid == 1) {
                         $sql_asuransi = "SELECT gmtid_payment, coaid_ar FROM insurance_firm WHERE ifirm_id = " . $cmbifirm_id[$k]; // get coa per asuransi
                         $res_asuransi  = $base->dbquery($sql_asuransi);
                         $gmtid_as = $res_asuransi->fields['gmtid_payment'];
+
+			/* S: PF-213331-TC84216
+                 	 * permintaan sentra, blocking jika ada payment bpjs lebih dari 1
+			 *
+			 * kondisi ini jika dijamnin pada saat pembayaran (Agunan)
+                 	 * */
+			if(in_array($cmbifirm_id[$k],$arr_ifirm_bpjs)){
+				// cek apakah sudah ada bill bpjs yang sudah di bayar atau belum
+				$rs_bill_bpjs = $base->dbQuery("SELECT (CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) as amount
+				FROM regpatient c
+				INNER JOIN bill_patient a ON c.regpid = a.regpid
+				LEFT JOIN bill_patient_payment x ON x.bpid = a.bpid AND x.pay_type = 3 AND COALESCE(x.ifirm_id, c.ifirm_id) IN (".implode(",",$arr_ifirm_bpjs).")
+				WHERE c.regpid = $regpid
+				GROUP BY c.ifirm_id, a.total_discount
+				HAVING (
+					(CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0)
+				) != 0");
+				if(!$rs_bill_bpjs->EOF){
+					$base->db->RollbackTrans();
+					$msg = $base->getLang('Pembayaran bill gagal! Sudah ada bill BPJS yang dibayarkan. Harap CANCEL terlebih dahulu payment tersebut.');
+					die("<script>alert('".$msg."');window.location.replace('?mod=kasir_dopay&bpid=".$bpid."&pid=".$pid."&regpid=".$regpid."&".MYSID."');</script>");
+				}
+			}
+			/* E: PF-213331-TC84216 */
 
                         // untuk kebutuhan coa per per asuransi
                         $coaid_ar = $res_asuransi->fields['coaid_ar']; 
@@ -5671,7 +5802,32 @@ if ($this->S['userdata']->pid == 1) {
                     }
                 }
             }
-        }
+	} else {
+		/* S: PF-213331-TC84216
+		 * permintaan sentra, blocking jika ada payment bpjs lebih dari 1
+		 *
+		 * kondisi ini jika di jamin nya sebelum simpan bill
+		 * */
+		$jum_potongan = $base->dbGetOne("SELECT SUM(potongan) FROM bill_patient_row WHERE bpid = $bpid");
+		if(in_array($ifirm_id,$arr_ifirm_bpjs) && $jmlbayar != 0 && $jum_potongan > 0){
+                        // cek apakah sudah ada bill bpjs yang sudah di bayar atau belum
+                        $rs_bill_bpjs = $base->dbQuery("SELECT (CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) as amount
+                        FROM regpatient c
+                        INNER JOIN bill_patient a ON c.regpid = a.regpid
+                        LEFT JOIN bill_patient_payment x ON x.bpid = a.bpid AND x.pay_type = 3 AND COALESCE(x.ifirm_id, c.ifirm_id) IN (".implode(",",$arr_ifirm_bpjs).")
+                        WHERE c.regpid = $regpid
+                        GROUP BY c.ifirm_id, a.total_discount
+                        HAVING (
+                                (CASE WHEN c.ifirm_id IN (".implode(",",$arr_ifirm_bpjs).") THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0)
+                        ) != 0");
+                        if(!$rs_bill_bpjs->EOF){
+                                $base->db->RollbackTrans();
+                                $msg = $base->getLang('Pembayaran bill gagal! Sudah ada bill BPJS yang dibayarkan. Harap CANCEL terlebih dahulu payment tersebut.');
+                                die("<script>alert('".$msg."');window.location.replace('?mod=kasir_dopay&bpid=".$bpid."&pid=".$pid."&regpid=".$regpid."&".MYSID."');</script>");
+                        }
+                }
+		/* E: PF-213331-TC84216 */
+	}
     }
     
     //action regarding to uang muka
@@ -5682,7 +5838,7 @@ if ($this->S['userdata']->pid == 1) {
       $sql_null = "UPDATE person SET deposit=$back_deposit WHERE pid='$pid'";
       $sqls[] = $sql_null;
       //set is_taken to true
-      $sql_null = "UPDATE bill_patient_deposit SET is_taken='t',modify_time=NOW(),modify_id='$myid' WHERE pid='$pid'";
+      $sql_null = "UPDATE bill_patient_deposit SET is_taken='t',modify_time=NOW(),modify_id='$myid' WHERE pid='$pid' AND deposit_type <> 2";
       $sqls[] = $sql_null;
     }
 			
@@ -15868,6 +16024,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'TAGIHAN'     => $base->getLang('Tagihan Pasien'),
       'PEMBAYARAN'  => $base->getLang('Pembayaran Pasien'),
       'DPAYMENT'    => $base->getLang('Uang Muka'),
+	  'DPAYMENT_PAKET'    => $base->getLang('Uang Muka Paket'),
       'PID'         => @intval($this->get_var('pid')),
       'REGPID'      => @intval($this->get_var('regpid')),
       'SID'         => MYSID));
@@ -16557,6 +16714,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
         $this->_fill_static_bill($base, $tpl, $regpid);
         $this->_fill_dynamic_bill($base, $regpid, $pid, $doctor_id, $tpl);
+	$this->_fill_downpayment_paket($base, $tpl);
 
 		$sql = "SELECT pid, name_real, name_marga, addr_str, sex FROM person WHERE pid = ".$pid;
 		$rs = $base->dbQuery($sql);
@@ -16574,9 +16732,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 		$sql = "SELECT *
                 FROM (
-                    SELECT a.bpdid, a.deposit_date, a.amount, a.pid, TRUE AS is_deposit, is_taken, description FROM bill_patient_deposit a
+                    SELECT a.bpdid, a.deposit_date, a.amount, a.pid, TRUE AS is_deposit, is_taken, description FROM bill_patient_deposit a WHERE a.deposit_type = 1
                     UNION
-                    SELECT b.bppid, b.payback_date, b.amount, b.pid, FALSE AS is_deposit, NULL AS is_taken, b.ket AS description FROM bill_patient_payback b
+                    SELECT b.bppid, b.payback_date, b.amount, b.pid, FALSE AS is_deposit, NULL AS is_taken, b.ket AS description FROM bill_patient_payback b WHERE b.deposit_type = 'regular'
                     ) AS c
                 WHERE c.pid = $pid
                 ORDER BY deposit_date DESC";
@@ -16669,6 +16827,103 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
         $this->tpl = $tpl;
 	} /*}}}*/
+
+    function _fill_downpayment_paket($base, $tpl){
+    $d = new dateparse;
+    $regpid = $this->get_var('regpid');
+    $pid = $this->get_var('pid');
+    $doctor_id = -1;
+
+    $tpl->defineDynamicBlock('row_paket');
+    $sql = "
+                        SELECT * FROM
+                        (
+                         SELECT a.bpdid,(select x.name_real from person x where x.pid = a.create_id) as create_by, a.deposit_date,a.amount,a.pid,bool ('t') AS is_deposit,description, a.pay_type
+                         FROM bill_patient_deposit a
+                         WHERE a.deposit_type = '2'
+                         UNION
+                         SELECT b.bppid,(select x.name_real from person x where x.pid = b.create_id) as create_by,b.payback_date, b.amount,b.pid,bool ('f'),b.ket as description, NULL
+                         FROM bill_patient_payback b
+       WHERE b.deposit_type = 'paket'
+                        ) AS c WHERE c.pid='$pid' ORDER BY deposit_date DESC";
+    $rs = $base->dbQuery($sql);
+
+                if ($rs->EOF)
+                {
+                                $tpl->Assign('row_paket','');
+                }
+
+                $sql = "SELECT deposit FROM person WHERE pid=$pid";
+                $totalum = (float) $base->dbgetOne($sql);
+    $i = $amount = 0;
+    $show_btn_edit_dp = true;
+    $show_btn_hapus_dp = true;
+    $show_btn_edit_refund = true;
+    $show_btn_hapus_refund = true;
+    while (!$rs->EOF)
+    {
+      $i++;
+        $nonecc = 'none';
+      if ($rs->fields['is_deposit'] == 'f') //pengembalian uang muka
+      {
+                                $bgcol = "#f5bbbb";
+        #$tipe = "(".$base->getLang('Pengembalian Uang Muka').")";
+                                $prefix = "PU";
+                                $bppid = $rs->fields['bpdid'];
+                                $nonecc = 'none';
+
+        if ($show_btn_hapus_refund) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusRDP('.$rs->fields['bpdid'].');" />';
+        else $btn_hapus = '';
+
+        $show_btn_edit_refund = false;
+        $show_btn_hapus_refund = false;
+      }
+      else //sudah di ambil
+      {
+                                $amount += $rs->fields['amount'];
+                                $bgcol = "#f5f5f5";
+                                if($amount<=$totalum) {
+                                        $bgcol = "#a1d287";#eaf5e4
+                                        $totalum -= $amount;
+                                }
+        #$tipe = ''.$base->getLang('Penerimaan Uang Muka').'';
+                                $prefix = "DP";
+                                $bppid = '';
+                                if($rs->fields['pay_type']==2) $nonecc = '';
+                                else $nonecc = 'none';
+
+        if ($show_btn_hapus_dp) $btn_hapus = '<input class="btn btn-default" type="button" name="btn_hapus" value="Hapus" onclick="hapusDP('.$rs->fields['bpdid'].');" />';
+        else $btn_hapus = '';
+
+        $show_btn_edit_dp = false;
+        $show_btn_hapus_dp = false;
+      }
+
+                  $tipe = trim($rs->fields['description'] . ' (Create By : ' . $rs->fields['create_by'] . ')');
+
+      $tpl->assignDynamic('row_paket', array(
+        'VNO'      => $i,
+        'BPDID'    => $rs->fields['bpdid'],
+        'SID'      => MYSID,
+        'PID'      => $pid,
+        'BPPID'      => $bppid,
+        'REGPID'   => $regpid,
+        'PAYSTATUS'=> $status,
+        'TIPE'=> $prefix,
+        'VTIPE'=> $tipe,
+        'BGCOL'=> $bgcol,
+        'VNKWI'    => $prefix.$this->get_kwitansi_id($rs->fields['bpdid']),
+        'VTGLK'    => $d->dbtstamp2stringlong($rs->fields['deposit_date']),
+        'VJUMLAH'  => $this->format_money($base,$rs->fields['amount']),
+        'SHOW'     =>($rs->fields['pay_type']==2) ? '' : 'none',
+        'BTN_EDIT'  => $btn_edit,
+        'BTN_HAPUS' => $btn_hapus,
+        ));
+      $tpl->parseConcatDynamic('row_paket');
+      $rs->moveNext();
+
+    }
+  }
 
 	function sub_hapus_uang_muka($base)
 	{
@@ -17087,6 +17342,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     {
       $title = $base->getLang('Pengembalian Uang Pembatalan Registrasi Pasien');
     }
+    elseif ($mod == 'kasir_down_payment_paket')
+    {
+      $title = $base->getLang('Informasi Pembayaran Uang Muka Paket');
+    }
+    elseif ($mod == 'bill_add_dpayment_paket')
+    {
+      $title = $base->getLang('Tambah Pembayaran Uang Muka Paket');
+    }
 
     if ($this->get_var('editmode') != 'y' && $referrer != 'keuangan')
     {
@@ -17266,6 +17529,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     elseif ($mod == 'kasir_do_regcancel')
     {
       $title = $base->getLang('Pengembalian Uang Pembatalan Registrasi Pasien');
+    }elseif ($mod == 'kasir_down_payment_paket')
+    {
+      $title = $base->getLang('Informasi Pembayaran Uang Muka Paket Pasien');
+    }
+    elseif ($mod == 'bill_add_dpayment_paket')
+    {
+      $title = $base->getLang('Tambah Pembayaran Uang Muka Paket Pasien');
     }
 
     if ($this->get_var('editmode') != 'y' && $referrer != 'keuangan')
@@ -17313,6 +17583,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			'TAGIHAN'	                                                  =>	$base->getLang('Tagihan Pasien'),
 			'PEMBAYARAN'	                                              =>	$base->getLang('Pembayaran Pasien'),
 			'DPAYMENT'	                                                =>	$base->getLang('Uang Muka Pasien'),
+			'DPAYMENT_PAKET'	                                                =>	$base->getLang('Uang Muka Paket Pasien'),
 			'Notes pasien'                                              => $base->getLang('Notes Pasien'),
 			'NOTES'		                                                  => $base->getLang('Notes Pasien'),
 			//'No / Tgl Tagihan'                                        => $base->getLang('No/Tgl Tagihan'),
@@ -17379,6 +17650,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			''                                                          => $base->getLang(''),
 
 			'Informasi Uang Muka'	                                      => $base->getLang('Informasi Uang Muka'),
+			'Informasi Uang Muka Paket'	                                      => $base->getLang('Informasi Uang Muka Paket'),
 			'No Kwitansi'			                                          => $base->getLang('No Kwitansi'),
 			'Tgl Pembayaran'		                                        => $base->getLang('Tgl Pembayaran'),
 			'Jml Uang'			                                            => $base->getLang('Jml Uang'),
@@ -17386,6 +17658,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			'Tambah'				                                            => $base->getLang('Tambah'),
 			'Kembali'				                                            => $base->getLang('kembali'),
 			'Uang Muka Tersisa'	                                        => $base->getLang('Uang Muka Tersisa'),
+			'Uang Muka Paket Tersisa'	                                        => $base->getLang('Uang Muka Paket Tersisa'),
 			'Cetak'				                                              => $base->getLang('Cetak'),
 
 			'Informasi Pembayaran'	                                    => $base->getLang('INFORMASI TAGIHAN PASIEN'),
@@ -17415,9 +17688,21 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
   function _fill_dynamic_bill($base,$regpid,$pid,&$id_doc,&$tpl)/*{{{*/
   {
       $referrer = $this->get_var('referrer', '');
+	  $mod = $this->get_var('mod');
 
+	if ($mod == 'kasir_down_payment')
+    {
 		$sql = "SELECT deposit FROM person WHERE pid=$pid";
+    }
+    elseif ($mod == 'kasir_down_payment_paket')
+    {
+		$sql = "SELECT deposit_paket FROM person WHERE pid=$pid";
+    }else {
+		$sql = "SELECT deposit, deposit_paket FROM person WHERE pid=$pid";
+	}
+
 		$totum = intval($base->dbgetOne($sql));
+		$totum_paket = intval($base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid"));
 		$payum = '';
 		if ($totum > 0)
 		{
@@ -17438,7 +17723,28 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             else
                 $payum = "<input class=\"btn btn-default\" type=\"button\" value=\"".$base->getLang('Kembalikan U.M')."\" onClick=\"NewWindow('?mod=kasir_payback_um&pid={$pid}&regpid={$regpid}&".MYSID."','pb_depo',600,400,'yes')\" class=\"buttons\">";
 		}
+
+		if($totum_paket > 0){
+			$sqlum = "SELECT COALESCE(a.is_closed,'f')is_closed,
+                            (COALESCE(a.total_amount, 0) - COALESCE((SELECT SUM(COALESCE(b.amount, 0))
+                                FROM bill_patient_payment b WHERE b.bpid = a.bpid), 0) -
+                            COALESCE((SELECT COALESCE(SUM((CASE WHEN COALESCE(k.is_closed, 'f') = 'f' THEN j.credit ELSE 0 END)), 0)
+                                FROM cashbank_inout k, cashbank_inoutdetail j WHERE k.cbiid = j.cbiid AND k.cbitype = 5 AND j.credit > 0 AND k.ref_id = a.bpid), 0)) AS sisa
+                        FROM bill_patient a
+                        LEFT JOIN person k ON a.tunda_id = k.pid
+                        WHERE a.regpid = $regpid AND a.is_apotik = 'f'
+                        ORDER BY a.bill_date DESC, a.bpid";
+            $rsum = $base->dbQuery($sqlum);
+
+            // if ($rsum->fields['is_closed'] != 't' || $rsum->fields['sisa'] > 0)
+            if ($rsum->fields['sisa'] > 0)
+                $payum_paket = "";
+            else
+                $payum_paket = "<input class=\"btn btn-default\" type=\"button\" value=\"".$base->getLang('Kembalikan U.M')."\" onClick=\"NewWindow('?mod=kasir_payback_um&pid={$pid}&regpid={$regpid}&deposit_type=paket&".MYSID."','pb_depo',600,400,'yes')\" class=\"buttons\">";
+		}
+
 		$totum = $this->format_money($base,$totum);
+		$totum_paket = $this->format_money($base,$totum_paket);
 
 		//sql select identitas
 		$sql = "SELECT a.name_real,a.name_marga,a.title,a.addr_str1,b.* FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid AND b.regpid=$regpid)
@@ -17453,7 +17759,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'VNOREG'	=>	'-',
 				'VNAMA'		=>	'-',
 				'TOTUM'		=>	$totum,
+				'TOTUM_PAKET'	=>	$totum_paket,
 				'PAYUM'		=>	$payum,
+				'PAYUM_PAKET'	=>	$payum_paket,
 				'VALMT'		=>	'-',
 				'VNORM'		=>	'-',
 				'VPENJAMIN'	=>	'',
@@ -17680,9 +17988,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'VNAMA'           => $nama,
                 'VDOKTER'           => $rs->fields['doctor_id'] == '' ? '' : $this->_get_patient_name($base,$rs->fields['doctor_id']),
 				'TOTUM'           => $totum,
+				'TOTUM_PAKET'	  => $totum_paket,
 				'VPAKET'           => $paket_name,
 				'PAKETRAWAT'			=> $paket_rawat,
 				'PAYUM'           => $payum,
+				'PAYUM_PAKET'	  => $payum_paket,
 				'VALMT'			=>	($rs->fields['pid']!=0)?$rs->fields['addr_str1']:$this->_get_patient_bebas_addr($base,$regpid),
 				'VNORM'           => $this->get_medical_record_id($rs->fields['pid']),
 				'VVISIT'			=> $this->get_patient_visit_info_by_regpid($base,$regpid),
@@ -23015,7 +23325,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
@@ -23084,8 +23394,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
-                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
-                  FROM (
+                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer, xx.tipe_sales
+				  FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2285, 3331) THEN COALESCE(bb.amount,0) END)as credit_bri
@@ -23130,6 +23440,36 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
                     ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
 										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
+		   , CASE
+                                                                                        -- PRIBADI
+                                                                                        WHEN ft.type_name IS NULL AND b.ifirm_id IS NULL
+                                                                                        THEN 'Pribadi'
+
+                                                                                        -- BPJS
+                                                                                        WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000
+                                                                                        THEN 'BPJS Kesehatan'
+
+                                                                                        -- PRIVATE INSURANCE
+                                                                                        WHEN ft.type_name = 'Asuransi'
+                                                                                                AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+                                                                                                AND (b.coorperate_id IS NULL OR b.coorperate_id = 0)
+                                                                                        THEN 'Private Insurance'
+
+                                                                                        -- CORPORATE INSURANCE
+                                                                                        WHEN ft.type_name = 'Asuransi'
+                                                                                                AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+                                                                                                AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+                                                                                        THEN 'Coorporate Insurance'
+
+                                                                                        -- CORPORATE / GOVERNMENT
+                                                                                        WHEN ft.type_name = 'Perusahaan'
+                                                                                                AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+                                                                                                AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+                                                                                        THEN 'Coorporate/Goverment'
+
+                                                                                        ELSE '-'
+                                                                                END AS tipe_sales
+										
                     FROM bill_patient_row a
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
@@ -23140,20 +23480,35 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						        LEFT JOIN department h ON (b.current_dept_nr = h.did)
 										LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
 										LEFT JOIN firm_group j ON (f.fgid = j.fgid)
+										LEFT JOIN firm_type ft ON (d.ftid = ft.ftid)
+										LEFT JOIN insurance_firm ftpa_if ON (b.firm_tpa = ftpa_if.ifirm_id
+                                                        AND b.firm_tpa_source = 'insurance_firm')
+                                        LEFT JOIN mst_insurance ftpa_mi ON (b.firm_tpa = ftpa_mi.mid
+                                                        AND b.firm_tpa_source = 'master_asuransi')
+                                        -- E : Asuransi TPA
+
+                                        -- S : Coorporate Insurance
+                                        LEFT JOIN insurance_corporate_rel icr ON (icr.ifirm_id = b.ifirm_id
+                                                        AND icr.corporate_ifirm_id = b.coorperate_id)
+                                        LEFT JOIN mst_coorporate_insurance corp_m ON (b.coorperate_id = corp_m.mcid
+                                                        AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
+                                        LEFT JOIN insurance_firm corp_f ON (b.coorperate_id = corp_f.ifirm_id
+                                                        AND icr.corporate_source = 'insurance_firm')
+                                        -- E: Coorporate Insurance	
                     WHERE 1=1--b.is_inpatient IS TRUE
                     AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
-                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), ft.type_name , ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
                   GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                   ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
                   ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
-                  x.subtotal,x.disc,x.rounding,x.total
+                  x.subtotal,x.disc,x.rounding,x.total, x.tipe_sales
                   )xx
-                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar";
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar, xx.tipe_sales";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 
@@ -23264,7 +23619,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 'debet_bri'            	=> $this->format_money($base, $rs->fields['debet_bri']),
                 'debet_cimb'            => $this->format_money($base, $rs->fields['debet_cimb']),
                 'debet_mandiri'         => $this->format_money($base, $rs->fields['debet_mandiri']),
-								'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
+				'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
+				'VSALES_TYPE'                 => $rs->fields['tipe_sales'],
+                'VSALES_TYPE_TAMBAHAN'        => $rs->fields['sales_type_tambahan'],
             ));
 
             $tot_adm += $rs->fields['adm'];
@@ -24024,7 +24381,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis ($base) /*{{{*/
     {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				if ($this->get_var('mod') == 'pelayanan_jaminan_kasir'){
 	        $tpl = $base->_get_tpl('konfirmasi_penunjang_medis_bpjs.html');
 				}else{
@@ -24162,7 +24519,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
                         SELECT a.regpid, 16 AS did, a.tgl_order AS tgl_tindakan, b.roid AS bill_id
                         FROM radiologi_order_mst a
-                        LEFT JOIN radiologi_order b ON a.romid = b.romid
+                        JOIN radiologi_order b ON a.romid = b.romid
                         WHERE DATE(a.tgl_order) BETWEEN '$tgl1' and '$tgl2'
 
 			UNION ALL
@@ -24896,7 +25253,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     // kalau belum di confirm dulu
                     if($confirmed!='t')
                     {
-                        // confirm lab
+                        // confirm rad
                         $recConfirm = array();
                         $recConfirm['is_valid'] = 't';
                         $recConfirm['confirmation_time'] = 'NOW()';
@@ -24911,7 +25268,49 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         $sql = "select * from note_patient where romid = ".$order_id[$key];
                         $rs_note = $base->dbQuery($sql);
                         $sqli = $base->db->getUpdateSql($rs_note,$note);
-                        $ok = $base->dbquery($sqli);
+			$ok = $base->dbquery($sqli);
+
+			$status_satusehat_raw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'status_pengiriman_radiologi'"));
+                        $is_satusehat_enabled = in_array($status_satusehat_raw, array('t','true','1'), true);
+                        $router_as_mwl_raw = strtolower((string)$base->dbGetOne("select data from configs_rs where confname = 'radiologi_dicom_router_as_mwl'"));
+                        $use_dicom_router_mwl = in_array($router_as_mwl_raw, array('t','true','1'), true);
+                        $should_send_satusehat = false;
+                        $kirim_satusehat_submitted = 't';
+			
+			if ($is_satusehat_enabled) {
+                               $current_flag_raw = strtolower((string)$base->dbGetOne("SELECT satusehat FROM regpatient WHERE regpid = ".$regpid));
+                               $should_send_satusehat = in_array($current_flag_raw, array('t','true','1'), true);
+                               if (in_array($kirim_satusehat_submitted, array('1','t','true'), true)) {
+                                   $kirim_satusehat_value = strtolower((string)$this->get_var('kirim_satusehat', 't', 'txt'));
+				   $new_flag = in_array($kirim_satusehat_value, array('t','true','1','on'), true) ? 't' : 'f';
+                                   $base->dbQuery("UPDATE regpatient SET satusehat = '".$new_flag."' WHERE regpid = ".$regpid);
+                                   $should_send_satusehat = ($new_flag === 't');
+                               }
+                        }
+			
+			if ($is_satusehat_enabled && $should_send_satusehat) {
+			       require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+				loadclass('modules.pacs');
+				$pacs = new pacs($base);
+			       $satusehatResult = $pacs->_send_satusehat_radencounter($base, $regpid);
+				
+                               if (!$satusehatResult['success']) {
+                                    if ($satusehatResult['status'] == 'error') {
+                                           $errorMessage = !empty($satusehatResult['detail'])
+                                                ? $satusehatResult['detail']
+                                                : 'Terjadi kesalahan saat mengirim data encounter radiologi ke SATUSEHAT. ' . $satusehatResult['message'];
+                                    } else {
+                                           $errorMessage = !empty($satusehatResult['error'])
+                                                ? $satusehatResult['error']
+                                                : 'Pengiriman encounter SATUSEHAT gagal. '  . $satusehatResult['message'];
+                                    }
+
+                                    $errorMessage = addslashes($errorMessage);
+                                    echo "<script>alert('{$errorMessage}');</script>";
+                              }
+ 
+                        }	
+
                     }
 		}
                 elseif($did[$key]==205) // RAD

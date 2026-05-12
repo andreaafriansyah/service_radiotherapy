@@ -1130,8 +1130,12 @@ class vclaim_spri extends vclaim
       $response_sep_saved = $rs->fields['data_respon_sep'];
       $response_sep = json_decode($response_sep_saved,true);
       
-      // $this->myprint_r($response_sep);
+      $getDiagJSON = $base->dbGetone("SELECT response_bpjs FROM verifikasi_bpjs where no_kartu = '$noka' ORDER BY bpjsid DESC LIMIT 1");
+      $getDiagDecode = json_decode($getDiagJSON, true);
+      $getDiag = $getDiagDecode['sep_vclaim_2.0']['diagnosa']; 
     }
+
+    $getDiagFromResponse = $data_rk['response']['sep']['diagnosa'];
     
     if(trim($rs_data_rk['sep']['peserta']['noKartu']) != '') {
       $no_kartu = $rs_data_rk['sep']['peserta']['noKartu'];
@@ -1196,7 +1200,7 @@ class vclaim_spri extends vclaim
       'VNAMA_PESERTA' => $nama,
       'VJK'           => ($sex == 'L') ? "Laki-laki" : "Perempuan",
       'VTGL_LAHIR'    => $dp->isodate2stringina($tglLahir),
-      'VDIAGNOSA'     => $diagnosa,
+      'VDIAGNOSA'     => ($diagnosa != '') ? $diagnosa : (($getDiagFromResponse != '') ? $getDiagFromResponse : $getDiag), 
       'VTGL_KONTROL'  => $dp->isodate2stringina($rs_data_rk['tglRencanaKontrol']),
       'VPOLITUJUAN'   => $rs_data_rk['namaPoliTujuan'],
       'VDOKTER_TUJU'  => $rs_data_rk['namaDokter'],

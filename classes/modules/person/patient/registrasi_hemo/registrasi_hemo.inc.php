@@ -55,7 +55,13 @@ class registrasi_hemo extends Patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_hemo.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_hemo.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_hemo_ori.html');
+	}
 		$tpl->defineDynamicBlock('param');
 		$tpl->defineDynamicBlock('row');
 		$tpl->assign('TIPE',$this->get_var('tipe'));
@@ -491,6 +497,12 @@ class registrasi_hemo extends Patient
 		$dochemo_id = $this->P['dochemo_id'];
 		//echo 'doc:'.$dochemo_id;
 		//die('stop'.$date);
+
+		$tpa_id = $this->get_var('tpa_id', '', 'txt');
+		$firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+		$coorporate = $this->get_var('coorporate', '', 'txt');
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		$rujukan = $this->get_var('rujukan');
 		if($rujukan == '1')//dr dari dalam
@@ -501,6 +513,7 @@ class registrasi_hemo extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = $this->get_var('doc_id');
+			$ref_spesialis = "";
 		}elseif($rujukan == '2'){  //dr dari luar
 			$ref_dr = "Dari Luar";
 			$ref_name = $this->get_var('nama_luar');
@@ -508,6 +521,7 @@ class registrasi_hemo extends Patient
 			$ref_addr = $this->get_var('alm_luar');
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = "";
+			$ref_spesialis = $this->get_var('specialist_id');
 		}elseif($rujukan == '3'){	//keinginan sendiri
 			$ref_dr = "Keinginan Sendiri";
 			$ref_name = "";
@@ -515,6 +529,7 @@ class registrasi_hemo extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+			$ref_spesialis = "";
         }elseif($rujukan == '4'){   //keinginan sendiri
             $ref_dr = "Faskes BPJS";
             $ref_name = "";
@@ -522,6 +537,7 @@ class registrasi_hemo extends Patient
             $ref_addr = "";
             $rdid = NULL;
             $ref_int_dr = "";
+			$ref_spesialis = "";
         }
 		//$reg_pro = $this->get_var('pros_msk');
 		$doc_id = $this->get_var('doc_id');
@@ -560,8 +576,15 @@ class registrasi_hemo extends Patient
 			{
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
-							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+
+				if ($is_config_tpa == 't') {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                            values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				} else {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+				}
+
 				$ok = $base->dbQuery($sql_rujuk);
 			}
 			else {
@@ -569,6 +592,9 @@ class registrasi_hemo extends Patient
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+					$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+				}
 			}
 		}
 
@@ -648,6 +674,25 @@ class registrasi_hemo extends Patient
 		$record_reg['addr_zip_bebas'] 	= $this->get_var('addr_zip');
 
 		$record_reg['firm_txt'] 		= $this->get_var('firm_txt');
+
+		$record_reg['tpa_id']			= $tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record_reg['firm_tpa']        = '';
+			$record_reg['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record_reg['coorperate_id'] =$coorporate;
 		
 		# end insert identitas pasien otc - 11 november 2020
 		

@@ -39,7 +39,7 @@ form fieldset div span{
         	margin-right: 5px;
         	font-size: 15px;
         	border-radius: 5px;
-        	width: 31%;
+        	width: 23%;
         	float: left;
         	text-align: center;
         	cursor: pointer;
@@ -89,6 +89,19 @@ form fieldset div span{
 
 </style>
 <script language="javascript">
+
+function toggleTypeCob() {
+    var is_cob = $('#is_cob').val();
+     console.log('is_cob:', is_cob);
+  
+    if (!is_cob || parseInt(is_cob) === 2) {
+        $('#tcob').hide();
+        $('#type_cob').val('');
+    } else {
+        $('#tcob').show();
+    }
+}
+
  $( document ).ready(function() {
 	var arr_ifirmbpjs = [{IFIRMBPJS}];
 	var ifirmId = frm.ifirm_id.value;
@@ -113,6 +126,11 @@ form fieldset div span{
 		document.getElementById('jamin10').style.display = 'none';
 		document.getElementById('jamin11').style.display = 'none';
 	}
+
+	$('#is_cob').change(toggleTypeCob);      
+        toggleTypeCob();
+
+	$("select[name='coorporate']").select2(); 
  });
 </script>
 
@@ -404,6 +422,7 @@ function disable1()
     $('#alm_luar').hide();
     $('#tblbpjs').hide();
     $('#titip').hide();
+	$('#jamin').hide();
 
 		if ($('#rujuk_id').hasClass('select2-hidden-accessible')) {
 			$('#rujuk_id').select2('destroy');
@@ -419,26 +438,39 @@ function disable1()
 				dropdownPosition: 'below',
 				width: '100%',
 			});
+			$('#jamin').hide();
+			$('#sentra-div1').hide();
+		    $('#hide_perujuk_luar').show();
     }
     else if(rujukan=='2')
     {
 	$('#id_luar').show();
 	$('#alm_luar').show();
+	$('#sentra-div1').show();
+	$('#jamin').hide();
+		    $('#hide_perujuk_luar').hide();
 
 	$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
 	function(data) {
 	    $('#perujuk_luar').html(data[0].combo);
 	    $('select[name="id_perujuk_luar"]').select2();
 	}, 'json');
+	
     }
     else if(rujukan=='4')
     {
+
 		$('#tblbpjs').show();
        	$('#dokter_perujuk_bpjs').show();
     	$('#dokter_perujuk_bpjs').select2({
         dropdownPosition: 'below',
         width: '100%',
 		});
+
+		if($('#pasien_tipe:checked').val() == 'bpjs'){
+			$('#sentra-div1').hide();
+
+		}
     }
 
     if($('input[name="titipan"]:checked').val() =='1')
@@ -521,7 +553,53 @@ function bpjs_popup(){
 	
 		function chkform_addform(frm)
 	{	
+    // validasi tambahan sentra
+    var sentra_rujukan = $('#rujukan').val();
+    if(sentra_rujukan == 2){
+      if($('#individu_perujuk').val() == ''){
+        alert('Nama Perujuk Tidak boleh kosong');
+        return false;
 
+      }
+      if($('#nama_luar').val() == ''){
+        alert('Nama Institusi Tidak boleh kosong');
+        return false;
+
+      }
+    }
+
+    var pasienTipe = $("#pasien_tipe:checked").val();
+var corporateVal = $('select[name="coorporate"]').val(); 
+
+if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
+    
+    if (!corporateVal || corporateVal == '0' || corporateVal == '') {
+        alert('Data Corporate/Perusahaan harus dipilih!');
+        
+        $('select[name="coorporate"]').next('.select2-container').find('.select2-selection').css({
+            'border': '2px solid red',
+            'background-color': 'wheat'
+        });
+        
+        return false;
+    }
+}
+
+    /*if($('#pasien_tipe:checked').val() == 'bpjs'){
+     if($('#nama_perujuk_2').val() == ''){
+        alert('Nama Perujuk Tidak boleh kosong');
+        return false;
+      }
+      if($('#kode_provider').val() == ''){
+        alert('Kode Perujuk Tidak boleh kosong');
+        return false;
+      }
+      if($('#nama_provider').val() == ''){
+        alert('Nama Institusi Tidak boleh kosong');
+        return false;
+      }
+    }*/
+    //end validasi tambahan sentra
 		// cek promo
 		var promo_plid = $("#promo_plid").val();
 		
@@ -846,6 +924,7 @@ function bpjs_sep_manual(is_checked) {
 		$('#tgl_sep').val('');
 	}
 }
+
 </script>
 
 
@@ -1005,7 +1084,7 @@ function bpjs_sep_manual(is_checked) {
 							<label class="radioChk radioChkP1 {VRADIO_PT_UMUM}">
 								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
 								<i class="fas fa-user" style="font-size:20; margin-right:5px;"></i>
-								{Umum} 
+								{PRIBADI} 
 							</label>
 							<label class="radioChk radioChkP2 {VRADIO_BPJS}">
 								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="bpjs" onClick="set_pasien_tipe(this.value)" {VCHECK_BPJS}>
@@ -1016,7 +1095,12 @@ function bpjs_sep_manual(is_checked) {
 							<label class="radioChk radioChkP3 {VRADIO_PT_PERUSAHAAN}">
 								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
 								<i class="fas fa-building" style="font-size:20; margin-right:5px;"></i>
-								{Perusahaan}
+								{PERUSAHAAN_2}
+							</label>
+							<label class="radioChk radioChkP4 {VRADIO_PT_ASURANSI}">
+								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="asuransi" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_ASURANSI}>
+								<i class="fas fa-building" style="font-size:20; margin-right:5px;"></i>
+								Asuransi
 							</label>
 						</div>
 					</div>
@@ -1054,13 +1138,59 @@ function bpjs_sep_manual(is_checked) {
 						<input type="hidden" name="fgid" id="fgid" value="{VFGID}" />
 					</div>
 				</fieldset>
-				<fieldset class="hlf" id="jamin">
+				<!--<fieldset class="hlf" id="jamin">
+					<div>
+						<label>{PENJAMIN_A}</label>
+						//{VPENJAMIN_A}
+						<input type="text" name="firm_txt" id="firm_txt" />
+					</div>
+				</fieldset> -->
+
+				<fieldset id="jamin" class="hlf"> 
 					<div>
 						<label>{PENJAMIN_A}</label>
 						<!-- {VPENJAMIN_A} -->
 						<input type="text" name="firm_txt" id="firm_txt" />
 					</div>
 				</fieldset>
+
+				<fieldset id="asuransi_tpa" class="hlf">
+                        <div>
+                                <label>{{Asuransi}}</label>
+                                {VFIRM_TPA}
+                        </div>
+                </fieldset>
+
+                <fieldset id="tpa" class="hlf">
+                        <div>
+                                <label>{{TPA}}</label>
+                                <!-- <input type="text" name="tpa_txt" id="tpa_txt" />-->
+                                {VMST_TPA}
+                                <!-- <div class="ui-widget"></div> -->
+                        </div>
+                </fieldset>
+
+                <fieldset id="coorporate" class="hlf">
+                        <div>
+				<label>{CORP_RED}</label>
+                                {VCOORPORATE}
+                        </div>
+                </fieldset>
+
+                <fieldset id="icob" class="hlf">
+                        <div>
+                                <label>{{COB}}</label>
+                                {CB_ISCOB}
+                        </div>
+                </fieldset>
+
+				<fieldset id="tcob" class="hlf">
+                        <div>
+                                <label>{{Tipe COB}}</label>
+                                {CB_TYPECOB}
+                        </div>
+                </fieldset>
+
 				<div class="clear-fix clear"></div>
 				
 				<fieldset class="tsx" id="jamin10">
@@ -1087,13 +1217,13 @@ function bpjs_sep_manual(is_checked) {
 				<fieldset class="hlf" id="jamin1">
 					<div>
 						<label>{NOPEG}</label>
-						<input name="nopeg" type="text"  id="nopeg2" value="{VNOPEG}">
+						<input placeholder="Nomor Kartu pada ID Card Karyawan" name="nopeg" type="text"  id="nopeg2" value="{VNOPEG}">
 					</div>
 				</fieldset>
 				<fieldset class="hlf" id="jamin2">
 					<div>
 						<label>{NAMAPEG}</label>
-						<input name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}">
+						<input placeholder="Nama Karyawan yang tertulis di kartu" name="nama_pegawai" type="text"  id="nama_pegawai2" value="{VNAMAPEG}">
 					</div>
 				</fieldset>
 
@@ -1102,16 +1232,16 @@ function bpjs_sep_manual(is_checked) {
 				<fieldset class="thd" id="jamin3">
 					<div>
 						<label>{{Departemen}}</label>
-						<input name="bagian" type="text"  id="bagian" value="{VBAGIAN}">
+						<input placeholder="Departemen Kerja" name="bagian" type="text"  id="bagian" value="{VBAGIAN}">
 					</div>
 				</fieldset>
 				<fieldset class="thd" id="jamin4">
 					<div>
 						<label>{{Divisi}}</label>
-						<input name="subgroup" type="text"  id="subgroup2" value="{VGROUP}">
+						<input placeholder="Divisi Kerja" name="subgroup" type="text"  id="subgroup2" value="{VGROUP}">
 					</div>
 				</fieldset>
-				<fieldset class="thd" id="jamin5">
+				<fieldset class="thd jamin5" id="jamin5">
 					<div>
 						<label>{HUBPEG}</label>
 						{VHUBPEG}
@@ -1127,12 +1257,12 @@ function bpjs_sep_manual(is_checked) {
 							<select name="rujukan" id="rujukan" class="float" onchange="return disable1();" style="width: 99%;">
 								<option></option>
 								<option value="1" {VRUJUK_DALAM}>{{Dalam RS}}</option>
-								<option value="2" {VRUJUK_LUAR}>{{Luar Rs}}</option>
+								<option value="2" {VRUJUK_LUAR}>{{Luar RS}}</option>
 								<option value="4" {VRUJUK_BPJS}>{{Faskes BPJS}}</option>
 							</select>
 						</fieldset>
 
-						<fieldset class="hlf">
+						<fieldset class="hlf" id="hide_perujuk_luar">
 							{DLIST}
 							{VRJK_LUAR}
 						</fieldset>
@@ -1170,18 +1300,6 @@ function bpjs_sep_manual(is_checked) {
                 				<div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
 	                		    </div>
 	                		</fieldset>
-					<fieldset class="hlf" id="dokter_luar_rujuk">
-					<div>
-						<label>{Telp}</label>
-						<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}">
-					</div>
-				</fieldset>
-				<fieldset>
-					<div>
-						<label>{Alamat}</label>
-						<textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
-					</div>
-				</fieldset>
 				<fieldset>
 					<div>
 						<label>
@@ -1192,13 +1310,13 @@ function bpjs_sep_manual(is_checked) {
 				</fieldset>
 			</div>
 			<fieldset >
-				<div id="refout">
+				<!-- <div id="refout">
 				    <label class="float-fix">Faskes BPJS</label>
 				            <span class="float prepend" style="padding: 14px 5px; margin-right: 10px; border-right: 1px solid #ccc;">
 				                    <input type="radio" name="rujukan" id="rujukan4" value="4" {VRUJUK_BPJS} onClick="return disablexx();">
 				            </span>
 				            <span class="append">Faskes BPJS</span>
-				</div>
+				</div> -->
 				<div style="display:none; margin: 0;" id="tblbpjs">
 				    <header>Detail Faskes BPJS</header>
 
@@ -1209,10 +1327,16 @@ function bpjs_sep_manual(is_checked) {
 				                            <input type="text" name="kode_provider" value="{KODEPROVIDER}" id="kode_provider" />
 				                    </div>
 				                    <div>
-				                            <label>Nama Perujuk</label>
+				                            <label>Nama Institusi</label>
 				                            <input type="text" name="nama_provider" style="width:70%" value="{NMPROVIDER}"  id="nama_provider"/>
 				                    </div>
 				            </fieldset>
+							<fieldset class="hlf">
+												                    <div>
+				                            <label>Nama Perujuk</label>
+				                            <input type="text" name="individu_perujuk" style="width:70%" value="{VIND_PERJ}"  id="nama_provider_2"/>
+				                    </div>
+							</fieldset>
 				            <fieldset class="hlf">
 				                    <div>
 				                            <label>Alamat Perujuk</label>
@@ -1222,13 +1346,13 @@ function bpjs_sep_manual(is_checked) {
 				    </div>
 				</div>
 				</fieldset>
-			<fieldset id="jamin5">
+			<fieldset class="jamin5" id="jamin5">
 				<div>
 					<label>{{PILIH PROMO}}</label>
 					{SELECT_PROMO}
 				</div>
 			</fieldset>
-			<fieldset class="sxh" id="jamin5">
+			<fieldset class="sxh jamin5" id="jamin5">
 				<div>
 					<label>{{CARD/VOUCHER}}</label>
 					<input type="hidden" name="pmid" id="pmid" value="" style="width:50px" />
@@ -1243,17 +1367,17 @@ function bpjs_sep_manual(is_checked) {
 			</fieldset>
 
 			<div style="display: {VIS_PRB}">
-				<div class="padding-10 form-bg">
+				<div class="padding-10 form-bg" id="sentra-div1">
 					<fieldset style="text-align: center;">
 						<div>
-							<label>Nama Dokter</label>
+							<label>Nama Perujuk</label>
 							<!-- <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}"> -->
 							{VINDIVIDU_PERUJUK}
 						</div>
 					</fieldset>
 					<fieldset class="hlf">
 						<div>
-							<label>{Nama}</label>
+							<label>Nama Institusi</label>
 							<input name="nama_luar" id="nama_luar" type="text" value="{VNAMA_LUAR}">
 						</div>
 						<div>
@@ -1267,6 +1391,12 @@ function bpjs_sep_manual(is_checked) {
 							<textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
 						</div>
 					</fieldset>
+					<fieldset class="hlf">
+                        <div>
+                                <label>Spesialis</label>
+                                {CB_SPECIALIST}
+                         </div>
+                	</fieldset>
 				</div>
 				<fieldset>
 					<!-- <div>
@@ -1276,7 +1406,7 @@ function bpjs_sep_manual(is_checked) {
 						</span>
 						<span class="append">Faskes BPJS</span>
 					</div> -->
-					<div style="margin: 0;" id="tblbpjs">
+					<!-- <div  id="tblbpjs tblbpjs-sentra">
 						<fieldset class="hlf">
 							<div>
 								<label>Kode Perujuk</label>
@@ -1299,7 +1429,7 @@ function bpjs_sep_manual(is_checked) {
 							        {VINDIVIDU_PERUJUK_BPJS}
 							</div>
 						</fieldset>
-					</div>
+					</div> -->
 				</fieldset>
 
 
@@ -1309,9 +1439,8 @@ function bpjs_sep_manual(is_checked) {
 						<select name="prid[]" id="prid" multiple style="height: 81px;"></select>
 					</div>
 				</fieldset>
-				<fieldset class="sxt">
+				<fieldset class="thd">
 					<div>
-						<label>&nbsp;</label>
 						<input class="btn btn-small btn-default" name="batal" type="button"  value="{Set_Paket}" onClick="select_paket();return false;"> 
 					</div>
 				</fieldset>
@@ -1423,6 +1552,7 @@ function get_perujuk(id)
 			$('#individu_perujuk').val(data[0].individu_perujuk);
 			$('#telp_luar').val(data[0].telp_luar);
 			$('#textarea').val(data[0].alm_luar);
+			$('#specialist_id').val(data[0].specialist_id).trigger('change');
 			
 			return false;
 		}, 'json'
@@ -1525,6 +1655,66 @@ function _choose(rujukan_regpid,rujukan_reg_date,rujukan_no_reg,rujukan_departem
 }
 
 {SCRIPTLOAD}
+custom_sentra();
+// sentra custom
+function custom_sentra(){
+	var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+	//alert(tipe_pasien_sentra)
+	if(tipe_pasien_sentra == 'bpjs'){
+		$('#jamin,#jamin1,#jamin2,#jamin3,#jamin4').hide();
+        $('.hide_input').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
+
+	}else if(tipe_pasien_sentra == 'perusahaan'){
+		$('#jamin').hide();
+	    $('#refout').hide();
+		$("#rujukan option[value='4']").hide();
+		$('#combobox option[value="2521"]').prop('hidden', true);
+		// $('#combobox option[value="2521"]').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').show();
+        $('#icob').show();
+        toggleTypeCob();
+	}else if(tipe_pasien_sentra == 'asuransi'){
+		$('#jamin').hide();
+		$("#rujukan option[value='4']").hide();
+		$('#asuransi_tpa').show();
+        $('#tpa').show();
+        $('#coorporate').show();
+        $('#icob').show();
+        toggleTypeCob();
+	}else{
+		$('#jamin').hide();
+		$("#rujukan option[value='4']").hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
+	}
+
+	if($('#rujukan').val() == ""){
+		document.querySelectorAll('.jamin5').forEach(el => {
+			el.style.display = 'none';
+		});
+		document.querySelectorAll('.sxt').forEach(el => {
+			el.style.display = 'none';
+		});
+		$('#sentra-div1').hide();
+
+	}
+
+	if(document.frm.rujukan[2].checked== true){
+		document.getElementById('tblbpjs-sentra').style.display='';	
+	}else{
+		document.getElementById('tblbpjs-sentra').style.display='none';	
+	}
+}
 
 </script>
 <!-- end patient_form_admit_inap -->

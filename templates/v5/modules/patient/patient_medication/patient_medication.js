@@ -8,6 +8,8 @@ var Medication = {
 
 	dtGasMedis: undefined,
 
+	dtReuse: undefined,
+
 	dtHistoryMed: undefined,
 
 	configs: {
@@ -69,11 +71,10 @@ var Medication = {
 	  $(document).off('click', 'td.details-control').on('click', 'td.details-control', function() {
 	    var idtab = $(this).attr('data-idtab');
 
-		console.log(idtab)
-
     	if (idtab == 'Bill') var calltd = Medication.dtBill.DataTable();
     	else if (idtab == 'NotBill') var calltd = Medication.dtNotBill.DataTable();
 		else if (idtab == 'GasMedis') var calltd = Medication.dtGasMedis.DataTable();
+		else if (idtab == 'Reuse') var calltd = Medication.dtReuse.DataTable();
 
     	var tr = $(this).closest('tr');
     	var row = calltd.row( tr );
@@ -181,6 +182,11 @@ var Medication = {
 									if ( ! $.fn.DataTable.isDataTable( '#tblGasMedis' ) )
 										Medication.setDatatableMed(data, type, '#tblGasMedis');
 								}
+								else if (type == 'Reuse')
+								{
+									if ( ! $.fn.DataTable.isDataTable( '#tblReuse' ) )
+										Medication.setDatatableMed(data, type, '#tblReuse');
+								}
 							}
 						},
 
@@ -231,8 +237,6 @@ var Medication = {
       tablet : 1024,
       phone : 480
     };
-
-	console.log('type tab ' + typetab)
 
     if (typetab == 'Bill')
     {
@@ -503,6 +507,113 @@ var Medication = {
 					}
 					],
 			});
+		}else if (typetab == 'Reuse'){
+      		Medication.dtReuse = $(idname).dataTable({
+				// custom tampilan datatable toolbar dengan menggunan class bootstrap
+				"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+					"t"+
+					"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+				// set autowidth
+				"autoWidth" : true,
+
+				// custom label search dengan glyphicon
+				"oLanguage": {
+					"sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+				},
+
+				// load datatable helper
+				"preDrawCallback" : function () {
+				// Initialize the responsive datatables helper once.
+				if (!datatableHelper)
+					datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+				},
+
+				"rowCallback" : function (nRow) {
+				datatableHelper.createExpandIcon(nRow);
+				},
+
+				"drawCallback" : function (oSettings) {
+				datatableHelper.respond();
+				},
+
+				// set data
+				"data": data,
+
+				// set default value
+				"columns": [
+				{ defaultContent: '' },
+
+				{
+					className: 'details-control',
+					orderable: false,
+					defaultContent: ''
+				},
+
+				{ defaultContent: '' },
+
+				{ defaultContent: '' },
+
+				{ defaultContent: '' },
+
+				{ defaultContent: '' },
+
+				{ defaultContent: '' },
+
+				{ defaultContent: '' },
+
+				{ defaultContent: '' }
+				],
+
+				"columnDefs": [
+				{
+					"targets": [ 0 ],
+					"visible": false
+				},
+
+					{
+						"targets": [ 1 ],
+						"createdCell":  function (td, cellData, rowData, row, col) {
+						$(td).attr('data-idtab', typetab);
+						}
+					},
+
+					{
+						"render": function ( data, type, row, meta ) {
+							if(data == 0){
+								return "Not Confirmed"
+							}else if(data == 1){
+								return "Confirmed"
+							}else{
+								return "Reject"
+							}
+						},
+						"targets": [7]
+					},
+
+				{
+					"render": function ( data, type, row, meta ) {
+						var arrAttr = row[0];
+						var arr = arrAttr.split('|');
+
+						console.log(row[7])
+
+						if(row[7] != 0){
+							tpl2 = $.parseHTML(tplDel.innerHTML.trim());
+							tpl2 = $(tpl2).attr({'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab});
+							tpl = tpl2[0].outerHTML;
+						}else{
+							tpl = '';
+						}
+						return tpl;
+
+
+						},
+
+						"targets": [8]
+					}
+					],
+			});
 		}else{
       Medication.dtNotBill = $(idname).dataTable({
         // custom tampilan datatable toolbar dengan menggunan class bootstrap
@@ -672,6 +783,18 @@ var Medication = {
 										ret += '</tbody></table>';
 
 										break;
+									case 'Reuse':
+										ret = '<table id="detReuse" class="table table-striped table-hover font-xs" width="100%">';
+										ret += '<thead><tr><th>No</th><th>Kode Item</th><th>Nama Item</th><th>Banyak</th><th>Satuan</th></tr></thead><tbody>';
+
+										$.each(data, function(i, item) {
+											if (item.kode_brg != undefined)
+												ret += '<tr><td>'+(parseInt(i)+1)+'</td><td>'+item.kode_brg+'</td><td>'+item.nama_brg+'</td><td>'+item.banyak+'</td><td>'+item.kode_satuan+'</td></tr>';
+										});
+
+										ret += '</tbody></table>';
+
+										break;
 									default:
 										ret = '';
 								}
@@ -707,6 +830,13 @@ var Medication = {
 				child_window = window.open('index.php?mod=patient_obat&cmd=edit_resep_gas_medis&page=newframe&id_resep='+idorder+'&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 'fullscreen=yes, menubar=no, resizable=yes, scrollbars=yes');
 			else
 				child_window = window.open('index.php?mod=patient_obat&cmd=resep_baru_gas_medis&page=newframe&regpid='+_REGPID+'&pid='+_PID+'&'+_SID, '', 'fullscreen=yes, menubar=no, resizable=yes, scrollbars=yes');
+		}
+		else if (_MDL == 'Reuse')
+		{
+			if (idorder != '')
+				child_window = window.open('index.php?mod=patient_obat&cmd=edit_resep_reuse&page=newframe&id_resep='+idorder+'&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 'fullscreen=yes, menubar=no, resizable=yes, scrollbars=yes');
+			else
+				child_window = window.open('index.php?mod=patient_obat&cmd=resep_baru_reuse&page=newframe&regpid='+_REGPID+'&pid='+_PID+'&'+_SID, '', 'fullscreen=yes, menubar=no, resizable=yes, scrollbars=yes');
 		}
 		else if (_MDL == 'RE')
 		{

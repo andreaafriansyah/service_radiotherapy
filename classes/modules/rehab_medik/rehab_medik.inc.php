@@ -1849,7 +1849,7 @@ class rehab_medik extends modules
 	
 	function sub_list_order_rehab_dev($base)/*{{{*/
 	{
-		//if ( $this->S['userdata']->pid==1) $base->db->debug = true;
+		#if ( $this->S['userdata']->pid==1) $base->db->debug = true;
 		//$base->db->debug = true;
 		$printx = $this->get_var('print');
 		
@@ -1887,7 +1887,7 @@ class rehab_medik extends modules
 		$nama=$this->get_var('nama');
 		$stator=$this->get_var('stator','buka');
         
-		$start = $this->get_var('startdate', date('d-m-Y'));
+		$start = $this->get_var('startdate', date('d-m-Y',strtotime('-1 month')));
 		$end = $this->get_var('enddate', date('d-m-Y'));
 		
 		$tgl = explode('-',$start);
@@ -1982,7 +1982,7 @@ class rehab_medik extends modules
 		
 		if($stator == "buka")
 		{
-			$addsqlfilter = " AND a.is_finished IS NOT TRUE ";
+			$addsqlfilter = " AND a.is_finished IS NOT TRUE AND DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' ";
 			$addsqlfilter2 = " ";
 		}
 		if($stator == "tutup")
@@ -2002,7 +2002,7 @@ class rehab_medik extends modules
 		if($kategori != '')
 			$addsqlfilter .= " AND a.consul_ordered ~ '{$kategori}'";
 
-		if ($status_bill != 'x') $addsqlfilter .= " AND COALESCE(d.is_closed, 'f') = '$status_bill'";
+		if ($status_bill != 'x') $addsqlfilter .= " AND COALESCE(g.is_closed, 'f') = '$status_bill'";
 
 		if ($is_inp !='')
 		{
@@ -2013,9 +2013,11 @@ class rehab_medik extends modules
 			elseif ($is_inp == 'f')
 				$addsqlfilter .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
 		}
+
+		$did_rehab = $base->dbGetOne("SELECT c.did FROM department c WHERE c.dept_code='rehab'");
 		
-		$sql = "SELECT * FROM (
-							SELECT   --'1' as id_tbl,
+		$sql = "
+							SELECT  
 								a.regpid, b.no_reg,
 								a.tgl_order AS tgl_order,
 								a.diagnosa AS diagnosa,
@@ -2028,12 +2030,13 @@ class rehab_medik extends modules
 								c.name_real AS name_real,
 								c.sex AS sex,
 								c.name_marga AS name_marga,
-								(SELECT d.name_short FROM department d WHERE TRUE $addsql  AND d.did = b.current_dept_nr) AS deptname,
+								dept.name_short as deptname,
 								a.is_finished,
 								b.referrer_notes
 								,b.masker_anak
 								,b.masker_dewasa
-								, d.status_bill, d.is_closed
+								,(CASE WHEN COALESCE(g.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
+    								,g.is_closed
 								, b.no_reg as regnum
 								,a.consul_ordered as list_order_jangmet
 								,a.notes, e.ifirm_name
@@ -2041,19 +2044,18 @@ class rehab_medik extends modules
 								INNER JOIN regpatient b on (a.regpid=b.regpid AND b.is_perjanjian='f')
 								inner join person c on (b.pid=c.pid AND c.is_dead='f')
 								LEFT JOIN insurance_firm e ON (b.ifirm_id = e.ifirm_id)
-							LEFT JOIN (SELECT a.jmid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
-								FROM rehab_medik_tindakan_list a
-								LEFT JOIN bill_patient_row b ON a.ptid = b.bill_id AND b.bphid = 48
-								LEFT JOIN bill_patient c ON b.bpid = c.bpid
-								GROUP BY a.jmid, c.is_closed, status_bill) d ON a.jmid = d.jmid
+								LEFT JOIN department dept ON dept.did = b.current_dept_nr
+								LEFT JOIN rehab_medik_tindakan_list d ON d.jmid = a.jmid
+    								LEFT JOIN bill_patient_row f ON f.bill_id = d.ptid AND f.bphid = 48
+    								LEFT JOIN bill_patient g ON g.bpid = f.bpid
 							WHERE TRUE $addsql
 									$addsqlfilter AND 
 									a.status='f'
-									AND a.did=(SELECT c.did 
-															FROM department c
-															WHERE c.dept_code='rehab')
-						) XY 
-						ORDER BY XY.tgl_order DESC";
+									AND a.did=$did_rehab
+							GROUP BY a.regpid, a.tgl_order, a.diagnosa, a.jmid, b.pid, b.regpid, b.is_inpatient, b.nama_bebas, b.ifirm_id
+							,c.name_real, c.sex, c.name_marga, deptname, a.is_finished, b.referrer_notes, b.masker_anak, b.masker_dewasa
+							,status_bill, g.is_closed, b.no_reg, a.consul_ordered, a.notes, e.ifirm_name
+						ORDER BY a.tgl_order DESC";
 			
 		// if($_SESSION['userdata']->pid==1){
 			// $this->myprint_r($sql);
@@ -2062,7 +2064,33 @@ class rehab_medik extends modules
 		
 		//$rs = $base->dbquery($sql);
 
+		$rss= $base->db->Execute($sql);
+		$count_row= $rss->RecordCount();
+
+		$p = new TeraNavbar($base);
+                //$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+                if($xls == 'yes'){
+                        $rs = $base->dbQuery($sql);
+                }else{
+                        $rs = $p->Execute($sql,50,50);
+                }
+                $l= "";
+		$links = $p->getlinks("all","on");
+
 		if($printx!=1){
+		if($count_row >50)
+                {
+                        for ($y = 0; $y < count($links); $y++)
+                                {
+                                        $l .= $links[$y] ."&nbsp;&nbsp;";
+                                }
+                                $tpl->assign('PREVNEXT',$l);
+                        }else{
+                        $tpl->assign('PREVNEXT','');
+                }
+		}
+
+		/*if($printx!=1){
 			//$rss= $base->db->Execute($sql);
 			//$count_row= $rss->RecordCount();
 
@@ -2095,7 +2123,7 @@ class rehab_medik extends modules
 			}
 		}else{
 			$rs = $base->dbquery($sql);
-		}
+		}*/
 
 		$kosong = "<tr><td colspan=\"7\" align=\"center\"><font color=\"red\">Tidak ada data baru !</font></td></tr>";
 		if($rs->EOF)

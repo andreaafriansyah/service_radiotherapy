@@ -111,7 +111,7 @@ class authentifikasi extends Modules
 			if($rsx->EOF) 
 				die('<script language="javascript">alert(\'Tidak mempunyai otoritas!\'); window.close();</script>');
 			
-		}else{
+		} else {
 			$autid = "$('#autid').val()";
 			$login_autid = $base->dbGetOne("
     						SELECT autid
@@ -123,6 +123,7 @@ class authentifikasi extends Modules
 			$rs  = $base->dbQuery($sql);
 			$vuser = $rs->getmenu2('autid',$default_autid,true,false,0,' id="autid" ');
 		}
+
 		$subtitle = $base->dbGetOne("SELECT subtitle FROM auth_group where autgid=$autgid");
 		$tpl->assign(array(
 		"TITLE"  	=> $base->getLang("Otorisasi Akses"),

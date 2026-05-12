@@ -73,7 +73,7 @@ class icd extends patient
 	function sub_patient_icd($base)/*{{{*/
 	{
 		
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug=1;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug=1;
 		$tpl = $base->_get_tpl('icd_new.html');
 		$from = $this->get_var('from');
 		$darimana = $this->get_var('darimana');
@@ -1291,7 +1291,8 @@ where htl.regpid=$regpid)
 	function sub_get_icd9($base){
 		$aui = $this->get_var('aui');
 		
-		$sql ="SELECT a.aui,a.cui,a.code,a.str,(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id 
+		$sql ="SELECT a.aui,a.cui,a.code,a.str,
+				(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, snomedct_procedure_code
 				FROM icd9_rel a LEFT JOIN icd9 b ON (a.aui = b.paui)
                 WHERE b.paui IS NULL AND a.aui='{$aui}'";
 		$rs  = $base->dbQuery($sql);
@@ -1387,6 +1388,7 @@ where htl.regpid=$regpid)
 		$picd9= $this->get_var('picd9');
 		$no_urut = $this->get_var('no_urut');
 		$aui = $this->get_var('aui');
+		$kode_procedure = $this->get_var('kode_procedure', '0', 'txt');
 
 		$otdkid = $this->get_var('otdkid');	
 		if($otdkid){
@@ -1397,7 +1399,7 @@ where htl.regpid=$regpid)
 			$did = $base->dbGetOne("select current_dept_nr from regpatient where regpid=$regpid");
 		}
 		
-		$sql="INSERT INTO patient_icd9 (picd9,pid,regpid,did,aui,cui,code,no_urut {$adds}) VALUES ({$picd9},{$pid},{$regpid},{$did},'{$aui}','{$cui}','{$code}',{$no_urut} {$adds_val} )";	
+		$sql="INSERT INTO patient_icd9 (picd9,pid,regpid,did,aui,cui,code,no_urut,kode_procedure {$adds}) VALUES ({$picd9},{$pid},{$regpid},{$did},'{$aui}','{$cui}','{$code}',{$no_urut}, '{$kode_procedure}' {$adds_val} )";	
 		$rs=$base->dbQuery($sql);
 		
 		die('OK');
@@ -2676,7 +2678,7 @@ where htl.regpid=$regpid)
 
 	function sub_add_patient_icd($base)/*{{{*/
 	{	
-        //$base->db->debug = true;
+       // if($this->S['userdata']->pid==1) $base->db->debug = true;
 
 		$regpid = $this->get_var('regpid');		
 		$pid = $this->get_var('pid');
@@ -2769,6 +2771,20 @@ where htl.regpid=$regpid)
 					$tbl = "patient_icd";
 				}
 
+				$current_pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
+
+				$sudah_pernah = $base->dbGetOne("SELECT pi.icdid
+								FROM $tbl pi
+								JOIN regpatient rp ON pi.regpid = rp.regpid
+								WHERE rp.pid = '$current_pid'
+								AND pi.icdid = '$v'
+								LIMIT 1");
+				if ($sudah_pernah) {
+					$kasus_final = 2; // Kasus Lama
+				} else {
+					$kasus_final = 1; // Kasus Baru
+				}
+
 			  if($is_utama == 't'){
 					$cek_utama = $base->dbGetOne("SELECT icdid FROM patient_icd WHERE regpid = $regpid AND is_utama IS TRUE");
 				  if($cek_utama){
@@ -2777,7 +2793,7 @@ where htl.regpid=$regpid)
                                                     window.location.replace(\'?mod=cari_icd10&pid='.$pid.'&regpidd='.$regpid.'&'.MYSID.'\');
                                             </script>');
 					}
-				}
+			  }
 
 				$sql = "INSERT INTO ".$tbl." (regpid,icdid,status,is_utama,is_bedah,modify_id,create_id, kasus, umur, umur_bln, umur_hari,is_dead,urut) VALUES($regpid,$v,'$status','$is_utama','$is_b',$create_id,$create_id, $kasus_baru, $umur, $umur_bln, $umur_hari,'$is_dead','$d')"; 					
 				$rs = $base->dbquery($sql);					

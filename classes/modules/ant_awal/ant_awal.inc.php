@@ -841,7 +841,7 @@ class ant_awal extends Modules
    // 'PRS' => $hasil[0],
 		'PRS' => $nama_antrian . ' [' . $hasil[2] . ']',
     'JAM' => $tanggal,
-		'URL_QRCODE' => $base->kcfg['url'].'/qrcode.php?data='.$kode.''.$hasil[1],
+		'URL_QRCODE' => $base->kcfg['url'].'qrcode.php?data='.$kode.''.$hasil[1],
     ));
     $this->tpl = $tpl;
   }/*}}}*/

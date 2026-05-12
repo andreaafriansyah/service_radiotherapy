@@ -232,7 +232,7 @@ class perjanjian extends Patient
   // Last edited by Antio (16-12-08)
   function sub_perjanjian_list($base)/*{{{*/
   {
-        // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        #if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
         $is_inpatient = $this->get_var('is_inpatient');
         # $is_mobile = $this->get_var('is_mobile');
         $asal_booking = $this->get_var('asal_booking');
@@ -411,7 +411,7 @@ class perjanjian extends Patient
                 ,d.nat_id_nr,to_char(e.start_hour,'00')||':'|| to_char(e.start_minute,'00') ||' - '||to_char(e.end_hour,'00') ||':'|| to_char(e.end_minute,'00') AS jam_praktik,f.name_short,d.mobile_nr1,d.email,g.name_real as verif_by
 								, d.name_real AS nama_asli
 								, e.is_vip, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.mobile_nr ELSE d.mobile_nr1 END) as janji_hp, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.email ELSE d.email END)  as janji_email, 
-(CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.nat_id_nr ELSE d.nat_id_nr END) as janji_nik
+(CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.nat_id_nr ELSE d.nat_id_nr END) as janji_nik, ins.ftid
 					FROM 	perjanjian a
 							LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
 							LEFT JOIN person c ON (a.doctor_id=c.pid)
@@ -441,7 +441,7 @@ class perjanjian extends Patient
 			$tipe = '0';
 			$sql = "SELECT 	a.*,DATE(a.tgl_janji) as hari, to_char(a.create_time, 'yyyy-mm-dd hh:ii:ss') as tgl_create
 							,b.log_operasi,b.doctor_id AS doc_id_operator, a.kode_booking
-                            , x.class_name as kelas, a.referrer_dr, a.is_verif_penjamin, a.verif_penjamin_by, a.ifirm_id, COALESCE(ins.ifirm_name, 'umum') as penjamin
+                            , x.class_name as kelas, a.referrer_dr, a.is_verif_penjamin, a.verif_penjamin_by, a.ifirm_id, COALESCE(ins.ifirm_name, 'umum') as penjamin, ins.ftid
 					FROM 	perjanjian a
 						LEFT JOIN hotel_class x ON x.hcid = a.hcid
 							LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
@@ -501,6 +501,9 @@ class perjanjian extends Patient
 	//	echo "is_inpatient=".$is_inpatient." is_odc=".$is_odc;
         $num = @intval($this->get_var('row') * $base->kcfg['maxnum']); //add cv 161116
         $no = 1;  //add cv 161116
+
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$arr_ifirm_bpjs = array_map('trim', explode(",", $ifirm_bpjs));
 		while (!$rs->EOF)
 		{
 			$alert_admit =(date('Y-m-d') <= substr($rs->fields['tgl_janji'],0,10))? "".$base->getLang('Pasien Tidak dijadwalkan registrasi untuk hari ini').",\\n".$base->getLang('Apakah Pasien akan diregistrasi untuk hari ini')." ?" :"".$base->getLang('Pasien akan diregistrasi')." ? ";
@@ -540,8 +543,14 @@ class perjanjian extends Patient
 						$mod = "patient_admit_odc&tipe=7&cmd=hal_odc&is_perj=yes&pid=".$rs->fields['pid']."&peid=".$rs->fields['peid']."&".MYSID;
 					else
 					{
+						$pasien_tipe = "";
+						if($rs->fields['ifirm_id']){
+							if(in_array($rs->fields['ifirm_id'], $arr_ifirm_bpjs)) $pasien_tipe = "&pasien_tipe=bpjs";
+							else if($rs->fields['ftid'] == 1) $pasien_tipe = "&pasien_tipe=asuransi";
+							else if($rs->fields['ftid'] == 2) $pasien_tipe = "&pasien_tipe=perusahaan";
+						}
 						$mod="patient_admit&tipe=".$tipe."&pid=".$rs->fields['pid']."&dsid=".$rs->fields['dsid']."&did=".$rs->fields['did']."&doctor_id=".$rs->fields['doctor_id']
-							."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rs->fields['peid']."";
+							."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rs->fields['peid']."$pasien_tipe";
 					}
 				}
 				else

@@ -918,10 +918,24 @@
 
       $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
       $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
+
+      $check_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE regpid = $regpid AND data NOT LIKE '%Tidak Ada Alergi%'");
+      $check_tidak_ada_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE regpid = $regpid AND data LIKE '%Tidak Ada Alergi%'");
+
+      if($check_alergi > 0){
+      	$ada_alergi = 't';
+      } else {
+      	$ada_alergi = 'f';
+	if($check_tidak_ada_alergi > 0) $tidak_ada_alergi = 't';
+	else $tidak_ada_alergi = 'f';
+      }
+
       $tpl->assign(array(
         'cbreact' => $cbreact,
         'cbclinical' => $cbclinical,
         'cbverif' => $cbverif,
+	'ADA_ALERGI' => $ada_alergi,
+	'TIDAK_ADA_ALERGI' => $tidak_ada_alergi,
       ));
 
 
@@ -951,6 +965,7 @@
 							var INITIAL_SITE = '".$initialSite."';
 							var RM_PUSAT = '".$pid_primary."';
 	     var stp_st = '".$stp."';
+	     var TIDAK_ADA_ALERGI = '".$tidak_ada_alergi."';
             </script>";
 
       $tpl->echoParsedPage();
@@ -1507,7 +1522,7 @@
 
       $suhu = $temp['Temp'];
 
-      $pr = $temp['HR'];
+      $pr = $temp['PR'];
 
       $rr = $temp['RR'];
 
@@ -3412,7 +3427,7 @@
     // jika ada perubahan di function ini, harus update juga di function sub_apiSaveTindakan($base)
     function _insertTindakan($base, $regpid, $ifirm_id)
     {
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       if ( !$regpid ) die('regpid kosong (tdk) ' . $regpid);
 
@@ -3483,6 +3498,7 @@
 
       $sqli = array();
 			$catper = ""; // tambah ke Catatan Perawat
+      $sqli_radiologi = array();
 
       while ( !$r->EOF )
       {
@@ -3508,6 +3524,8 @@
 
         $tdkname = $base->dbGetOne('SELECT tdkname FROM poly_tdk_list WHERE ptiid = '.$r->fields['data_id']);
  				$catper .= "- " . $tdkname . "\n"; // tambah ke Catatan Perawat
+
+        $is_rad = $base->dbGetOne('SELECT is_rad FROM poly_tdk_list WHERE ptiid = '.$r->fields['data_id']);
         
         $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,$tm);
         
@@ -3571,6 +3589,21 @@
         
         $sqli[] = $base->db->getInsertSQL($rs,$record);
 
+        if($is_rad == 't') 
+        {
+          // Simpan data radiologi untuk diproses setelah insert patient_tindakan
+          $rad_data = array(
+            'ptiid' => $r->fields['data_id'],
+            'tdkname' => $tdkname,
+            'qty' => $r->fields['qty'],
+            'ppid' => $r->fields['ppid'],
+            'doctor_id' => ($doc_id == '')? 0 : $doc_id,
+            'notes' => $r->fields['notes'],
+            'did' => $r->fields['did']
+          );
+          $sqli_radiologi[] = $rad_data;
+        }
+
         $r->moveNext();
       }
 				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
@@ -3611,10 +3644,48 @@
       # $base->db->beginTrans();
 
       $rs = TRUE;
+      $ptid_arr = array();
       foreach( $sqli as $x => $y )
       {
         $rs = $base->db->Execute($y);
+        if ( strpos(strtolower($y), 'insert into patient_tindakan') !== false && $rs )
+        {
+          $ptid = $base->dbGetOne("SELECT CURRVAL('patient_tindakan_ptid_seq') as newest_ptid");
+          if ( $ptid ) {
+            $ptid_arr[] = $ptid;  // Simpan ptid untuk referensi radiologi
+          }
+        }
+
         if( !$rs ) break;
+      }
+
+      if( $rs && !empty($sqli_radiologi) )
+      {
+        foreach($sqli_radiologi as $idx => $rad_item)
+        {
+          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+          
+          if( $ptid )
+          {
+            // Ambil data yang diperlukan untuk radiologi
+            $tgl_o = date('Y-m-d H:i:s');
+            $vrom = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+            $doc_id_rad = $rad_item['doctor_id'];
+            if($doc_id_rad == '') $doc_id_rad = 'NULL';
+            
+            // Insert ke radiologi_order_mst dengan no_photo = ptid
+            $sql_rad = "INSERT INTO radiologi_order_mst(romid, tgl_order, regpid, diag_klinik, tester_id, perujuk_id, no_photo, notes, source)
+                        VALUES ({$vrom}, '{$tgl_o}', {$regpid}, '{$rad_item['notes']}', {$doc_id_rad}, {$doc_id_rad}, {$ptid}, '{$rad_item['tdkname']}', 'tindakan')";
+            
+            $rs = $base->db->Execute($sql_rad);
+            
+            if( !$rs ) {
+              $this->errmsg = $base->getLang('Kesalahan Insert Radiologi. ' . _clearErrorMsg($base->db->errormsg()) );
+              break;
+            }
+            
+          }
+        }
       }
         
       if( $base->db->debug == true )
@@ -6544,7 +6615,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
     // jika ada perubahan di function ini, harus update juga di function _insertTindakan($base)
     function sub_apiSaveTindakan($base)
     {
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
       # validate_token();
       
       $tdkdid = $this->get_var('did');
@@ -6677,6 +6748,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       {
         $sqli = array();
         $catper = ""; // tambah ke Catatan Perawat
+        $sqli_radiologi = array(); 
+
         foreach( $ptiid as $k => $v )
         {
           $record['ptiid']  = $v;
@@ -6685,6 +6758,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $record['ppid'] = $ppid[$v];
           $tdkname = $base->dbGetOne('SELECT tdkname FROM poly_tdk_list WHERE ptiid = '.$v);
 					$catper .= "- " . $tdkname . "\n"; // tambah ke Catatan Perawat
+
+          $is_rad = $base->dbGetOne('SELECT is_rad FROM poly_tdk_list WHERE ptiid = '.$v);
           
           $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,$tm);
           
@@ -6753,6 +6828,19 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           }
           
           $sqli[] = $base->db->getInsertSQL($rs,$record);
+
+          if($is_rad == 't') 
+          {
+            $rad_data = array(
+              'ptiid' => $v,
+              'tdkname' => $tdkname,
+              'qty' => $qtys[$v],
+              'ppid' => $ppid[$v],
+              'doctor_id' => ($doc_id == '')? 0 : $doc_id,
+              'notes' => $this->get_var('notes', '')
+            );
+            $sqli_radiologi[] = $rad_data;
+          }
 
           // s: khusus untuk penunjang medis, jika memerlukan dr anastesi
           if($dr_anastesi[$v] != '' && $dr_anastesi[$v] < 0) {
@@ -6829,15 +6917,18 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $base->db->beginTrans();
 
       $rs = TRUE;
+      $ptid_arr = array();
+
       foreach( $sqli as $x => $y )
       {
         $rs = $base->db->Execute($y);
 
-        if ( strpos(strtolower($y), 'insert into patient_tindakan') )
+        if ( strpos(strtolower($y), 'insert into patient_tindakan') !== false && $rs )
         {
           $ptid = $base->dbGetOne("SELECT CURRVAL('patient_tindakan_ptid_seq') as newest_ptid");
           if ( $ptid )
           {
+            $ptid_arr[] = $ptid;
             if ( isset($_SESSION['SOAP'][$regpid][$user]['planning']['PTIDS']) )
               $_SESSION['SOAP'][$regpid][$user]['planning']['PTIDS'] .= ', ' . $ptid;
             else
@@ -6846,6 +6937,32 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         }
 
         if( !$rs ) break;
+      }
+
+      if( $rs && !empty($sqli_radiologi) )
+      {
+        foreach($sqli_radiologi as $idx => $rad_item)
+        {
+          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+          
+          if( $ptid )
+          {
+            $tgl_o = date('Y-m-d H:i:s');
+            $vrom = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+            $doc_id_rad = $rad_item['doctor_id'];
+            if($doc_id_rad == '') $doc_id_rad = 'NULL';
+            
+            $sql_rad = "INSERT INTO radiologi_order_mst(romid, tgl_order, regpid, diag_klinik, tester_id, perujuk_id, no_photo, notes, source)
+                        VALUES ({$vrom}, '{$tgl_o}', {$regpid}, '{$rad_item['notes']}', {$doc_id_rad}, {$doc_id_rad}, {$ptid}, '{$rad_item['tdkname']}', 'tindakan')";
+            
+            $rs = $base->db->Execute($sql_rad);
+            
+            if( !$rs ) {
+              $this->errmsg = $base->getLang('Kesalahan Insert Radiologi. ' . $base->db->errormsg());
+              break;
+            }
+          }
+        }
       }
         
       if( $base->db->debug == true )
@@ -8896,36 +9013,41 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $q = "SELECT a.pid as doctor_id,a.subjective, a.objective, a.assesment, a.planning, intruksi, is_verif -- readback
                   , NULL AS verif_date
                   , NULL AS verif_time
-                  , get_name(verif_by) AS verif_by -- readback
-									, verif_by as verif_id
+                  , d.name_real AS verif_by -- readback
+		  , verif_by as verif_id
                   , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                   , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                  , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                  , (CASE WHEN a.modify_id <> 0 THEN e.name_real ELSE '' END) as modified_by
                   , a.tgl_kunjungan AS diagnosa_date
                   , TO_CHAR(a.tgl_kunjungan, 'DD Month YYYY') as diag_date
                   , TO_CHAR(a.tgl_kunjungan, 'HH24:MI:SS') as diag_time
-                  , a.kdid as id, get_name(a.pid) as doctor
+                  , a.kdid as id, doc.name_real as doctor
                   , 'Dokter' as source
                   , 0 as gambar
-                  , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                  , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-            FROM kunjungan_dokter a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM kunjungan_dokter a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+	    JOIN department c ON b.current_dept_nr = c.did
+	    LEFT JOIN person d ON a.verif_by = d.pid
+	    LEFT JOIN person e ON a.modify_id = e.pid
+	    LEFT JOIN person doc ON a.pid = doc.pid
             WHERE 1 = 1 AND a.status IS NULL $condition
             UNION ALL
             SELECT a.create_id as doctor_id,a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
                   , TO_CHAR(a.verif_time, 'HH24:MI') as verif_time
-                  , get_name(a.verif_by) as verif_by
-									, a.verif_by as verif_id
+                  , d.name_real as verif_by
+		  , a.verif_by as verif_id
                   , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                   , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                  , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                  , (CASE WHEN a.modify_id <> 0 THEN e.name_real ELSE '' END) as modified_by
                   , a.create_time AS diagnosa_date
                   , TO_CHAR(a.create_time, 'DD Month YYYY') as diag_date
                   , TO_CHAR(a.create_time, 'HH24:MI:SS') as diag_time
-                  , a.catperid as id, get_name(a.create_id::integer) as doctor
+                  , a.catperid as id, doc.name_real as doctor
                   , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
                        WHEN is_fisioterapi = 't' THEN 'Fisioterapi' 
                        WHEN is_gizi = 't' THEN 'Gizi' 
@@ -8933,46 +9055,55 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                        WHEN is_occupation = 't' THEN 'Occupation Therapist' -- task_soap_perawat
                        ELSE 'Perawat' END) as source
                   , 0 as gambar
-                  , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                  , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-            FROM ops_catper a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM ops_catper a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+            JOIN department c ON b.current_dept_nr = c.did
+	    LEFT JOIN person d ON a.verif_by = d.pid
+	    LEFT JOIN person e ON a.modify_id = e.pid
+            LEFT JOIN person doc ON a.create_id::integer = doc.pid
             WHERE 1 = 1 $condition
             UNION ALL
             SELECT a.doctor_id, a.subjective, a.objective, a.assesment, a.planning, intruksi, is_verif -- readback
                 , NULL AS verif_date
                 , NULL AS verif_time
                 , NULL AS verif_by
-								, a.verif_by as verif_id
+		, a.verif_by as verif_id
                 , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                 , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                , (CASE WHEN a.modify_id <> 0 THEN d.name_real ELSE '' END) as modified_by
                 , a.diag_date AS diagnosa_date
                 , TO_CHAR(a.diag_date, 'DD Month YYYY') as diag_date
                 , TO_CHAR(a.diag_date, 'HH24:MI:SS') as diag_time
-                , a.odid as id, get_name(a.doctor_id) as doctor
+                , a.odid as id, doc.name_real as doctor
                 , 'Dokter' as source
                 , a.odid as gambar
-                , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                 , b.doctor_id AS doc_dpjp
                 , b.regpid AS regpid_from -- hapus_soap_dokter
                 , rev
-            FROM ops_diagnosa a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM ops_diagnosa a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+	    JOIN department c ON b.current_dept_nr = c.did 
+	    LEFT JOIN person d ON a.modify_id = d.pid
+            LEFT JOIN person doc ON a.doctor_id::integer = doc.pid
             WHERE 1 = 1 $condition AND is_perawat is false
             UNION ALL
             SELECT a.create_id as doctor_id,a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
                   , TO_CHAR(a.verif_time, 'HH24:MI') as verif_time
-                  , get_name(a.verif_by) as verif_by
-									, a.verif_by as verif_id
+                  , d.name_real as verif_by
+		  , a.verif_by as verif_id
                   , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
                   , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
-                  , (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                  , (CASE WHEN a.modify_id <> 0 THEN e.name_real ELSE '' END) as modified_by
                   , a.diag_date AS diagnosa_date
                   , TO_CHAR(a.diag_date, 'DD Month YYYY') as diag_date
                   , TO_CHAR(a.diag_date, 'HH24:MI:SS') as diag_time
-                  , a.odpid as id, get_name(a.create_id) as doctor
+                  , a.odpid as id, doc.name_real as doctor
 
                   -- myTask : soap perawat dept
                   , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
@@ -8981,13 +9112,17 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                      WHEN is_speech = 't' THEN 'Speech Therapist'
                      WHEN is_occupation = 't' THEN 'Occupation Therapist'
                      ELSE 'Perawat' END) as source
-
                   , 0 as gambar
-                  , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                  , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-            FROM ops_diagnosa_perawat a INNER JOIN regpatient b ON b.regpid = a.regpid
+	    FROM ops_diagnosa_perawat a 
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+	    JOIN department c ON b.current_dept_nr = c.did
+	    LEFT JOIN person d ON a.verif_by = d.pid
+	    LEFT JOIN person e ON a.modify_id = e.pid
+            LEFT JOIN person doc ON a.create_id::integer = doc.pid
             WHERE 1 = 1 $condition ORDER BY diagnosa_date DESC";
       $r = $base->dbQuery($q);
 

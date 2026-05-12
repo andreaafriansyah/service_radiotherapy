@@ -13371,6 +13371,15 @@ $sql    = "SELECT * FROM (
           $tpl->assign('search', '');
       }
 
+      	// add by man
+     	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($xls != 'yes') ?  $header_print : '',
+        	'header_excel' => ($xls == 'yes') ? $header_excel : ''
+     	));
+	// end by man
+
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('pid_dokter');
     	$show = $this->get_var('show');
@@ -13442,6 +13451,14 @@ $sql    = "SELECT * FROM (
         $tpl = $base->_get_tpl('utang_dokter_detail.html');
       }
 
+      	// add by man
+     	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($is_excel != 1) ?  $header_print : '',
+        	'header_excel' => ($is_excel == 1) ? $header_excel : ''
+     	));
+	// end by man
     	$tpl->defineDynamicBlock('row');
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	
@@ -13500,17 +13517,18 @@ $sql    = "SELECT * FROM (
 		
 	    $this->tpl = $tpl;
 	}
-    	function sub_utang_dokter_belum_proses($base){
-  // if($this->S['userdata']->pid==1)$base->db->debug=true;
+    	function sub_utang_dokter_belum_proses($base){ 
 
-   $this->_check_use_db_mirror($base);
-                if($this->use_db_mirror == 't') {
-                        $db = $base->db; // simpan state $base->db ke variabel sementara
-                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+	   $this->_check_use_db_mirror($base);
+           if($this->use_db_mirror == 't') {
+                  $db = $base->db; // simpan state $base->db ke variabel sementara
+                  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
-                        $base->dbQuery("set statement_timeout=0"); // no timeout
-                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
-                }
+                  $base->dbQuery("set statement_timeout=0"); // no timeout
+                  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	   }
+
+	   //if($this->S['userdata']->pid==1)$base->db->debug=true;
 
     $tpl = $base->_get_tpl('utang_dokter_belum_proses.html');
 
@@ -13531,9 +13549,12 @@ $sql    = "SELECT * FROM (
 
     $show = $this->get_var('show');
 
-   // $rs_dokter = $base->dbquery("SELECT name_real, pid FROM person WHERE is_doctor='t' ORDER BY name_real");
+    $rs_dokter = $base->dbquery("SELECT 'LAIN-LAIN' AS name_real, 0 AS pid
+				UNION ALL
+				SELECT name_real, pid FROM person WHERE is_doctor = 't'
+				ORDER BY name_real");
 
-    $rs_dokter = $base->dbquery("SELECT DISTINCT
+    /*$rs_dokter = $base->dbquery("SELECT DISTINCT
         CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS name_real,
         COALESCE(d.pid, 0) AS pid
     FROM gl_trans a
@@ -13545,16 +13566,15 @@ $sql    = "SELECT * FROM (
     WHERE b.coaid=4804
         AND a.is_posted='t'
         AND DATE(a.trans_date)<='$tgl1'
-    ORDER BY name_real
-");
+	ORDER BY name_real");*/
 
     $add_filter = ($pid_dokter!='')?" AND c.pid=$pid_dokter":"";
 
     if($pid_dokter=='0') {
-    $addsql = "AND (d.pid=0 OR d.pid IS NULL)";
-} else if ($pid_dokter!='') {
-    $addsql = "AND d.pid=$pid_dokter";
-}
+    	$addsql = "AND (d.pid=0 OR d.pid IS NULL)";
+    } else if ($pid_dokter!='') {
+    	$addsql = "AND d.pid=$pid_dokter";
+    }
 
     $this->info_rs($base, $tpl);
     if($show=='')
@@ -13568,10 +13588,10 @@ $sql    = "SELECT * FROM (
                           INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                           LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
 			 -- LEFT JOIN regpatient e ON e.regpid = c.regpid
-		--	LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
+			-- LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
 			LEFT JOIN regpatient e ON e.regpid = COALESCE(c.regpid,b.regpid)
 			  --left join ap_medical_service aps on aps.bpid = c.bpid
-                          --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
+                          -- LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
 			--  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END))
 			 LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE COALESCE(c.doctor_id,e.doctor_id) END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
@@ -15714,10 +15734,11 @@ ORDER BY nama_dokter";
 				COALESCE(xb.pid, xa.pid) as mypid, COALESCE(xb.name_real, xa.name_real) as myname_real,
 				SUM(CASE WHEN aa.gttid = 18 THEN aa.credit - aa.debet ELSE 0 END) as amount_deposit,
 				SUM(CASE WHEN aa.gttid = 15 THEN aa.debet - aa.credit ELSE 0 END) as amount_pemakaian,
-				SUM(CASE WHEN aa.gttid = 8 THEN aa.debet - aa.credit ELSE 0 END) as amount_payback
+				SUM(CASE WHEN aa.gttid = 8 THEN aa.debet - aa.credit ELSE 0 END) as amount_payback,
+				aa.trans_date
 			FROM (
 				SELECT
-					b.reff_id as pid, a.gttid, b.debet, b.credit
+					b.reff_id as pid, a.gttid, b.debet, b.credit, a.trans_date
 				FROM
 					gl_trans a
 				JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -15730,7 +15751,7 @@ ORDER BY nama_dokter";
 				UNION ALL
 
 				SELECT
-					c.pid as pid, a.gttid, b.debet, b.credit
+					c.pid as pid, a.gttid, b.debet, b.credit, a.trans_date
 				FROM
 					gl_trans a
 				JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -15743,7 +15764,8 @@ ORDER BY nama_dokter";
 			) as aa
 		LEFT JOIN person xa ON xa.pid = aa.pid
 		LEFT JOIN person xb ON xa.merge_pid = xb.pid
-    GROUP BY mypid, myname_real
+		--WHERE xa.pid = 121
+    GROUP BY mypid, myname_real, trans_date
     ORDER BY mypid ASC
 		)
 		UNION ALL
@@ -15753,7 +15775,8 @@ ORDER BY nama_dokter";
 				'Other Transaction' as myname_real,
 				SUM(b.credit-b.debet) as amount_deposit,
 				0 as amount_pemakaian,
-				0 as amount_payback
+				0 as amount_payback,
+				a.trans_date
 			FROM
 				gl_trans a
 			JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -15762,6 +15785,7 @@ ORDER BY nama_dokter";
 			AND a.gttid NOT IN (8,15,18)
 			AND b.coaid = $coaid
 			AND date(a.trans_date) <= DATE('$tgl1')
+			GROUP BY a.trans_date
 		)";
     $rs = $base->dbquery($sql);
 
@@ -15769,12 +15793,25 @@ ORDER BY nama_dokter";
       $tpl->assign('row',$base->getLang('Data Tidak Ada'));
 
     $vno    = 1;
+    $curr_pid = null;
+    $saldo_per_pid = 0;
     while(!$rs->EOF)
     {   
+      $tr_saldo_akhir = '';
       $amount_deposit   = $rs->fields['amount_deposit'];
       $amount_payback   = $rs->fields['amount_payback'];
       $amount_pemakaian = $rs->fields['amount_pemakaian'];
       $saldo        = $amount_deposit - $amount_payback - $amount_pemakaian;
+
+      if($curr_pid == null) $curr_pid = $rs->fields['mypid'];
+
+      if($curr_pid != $rs->fields['mypid']){
+	$tr_saldo_akhir = '<tr><td colspan="7" align="right"><b>SALDO AKHIR</b></td><td align="right">'.($formatMoney ? $this->format_money($base, $saldo_per_pid) : $saldo_per_pid).'</td></tr>';
+	$curr_pid = $curr_pid = $rs->fields['mypid'];
+	$saldo_per_pid = 0;
+      }
+
+      $saldo_per_pid = $saldo_per_pid+$saldo;
 
       $tot_amount_deposit   += $amount_deposit;
       $tot_amount_payback   += $amount_payback;
@@ -15785,10 +15822,12 @@ ORDER BY nama_dokter";
         'VNO'     => $vno++,
         'PEGAWAI'   => $rs->fields['myname_real'],
         'VDEP'      => ($formatMoney) ? $this->format_money($base,$amount_deposit) : $amount_deposit,
+	'VTGL' => date('Y-m-d',strtotime($rs->fields['trans_date'])),
         'VPENG'     => ($formatMoney) ? $this->format_money($base,$amount_payback) : $amount_payback,
         'VPEM'      => ($formatMoney) ? $this->format_money($base,$amount_pemakaian) : $amount_pemakaian,
         'VSALDO'    => ($formatMoney) ? $this->format_money($base,$saldo) : $saldo,
         'VNO_RM'    => $this->get_medical_record_id($rs->fields['mypid']),
+	'VTR_SALDO_AKHIR' => $tr_saldo_akhir,
       ));
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
@@ -17344,7 +17383,7 @@ ORDER BY nama_dokter";
 
 	function sub_report_pendapatan_new($base) /*{{{*/
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	  #if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		//B: use_db_mirror
                 $this->_check_use_db_mirror($base);
@@ -17368,6 +17407,7 @@ ORDER BY nama_dokter";
 		$noreg = trim($this->get_var('noreg'));
 		$ifirm_id = $this->get_var('ifirm_id');
 		$act = $this->get_var('act');
+		$tipe_sales = $this->get_var('tipe_sales', null, 'txt');
 
 		if ($is_excel)
 		{
@@ -17398,6 +17438,18 @@ ORDER BY nama_dokter";
 		$rspenjamin = $base->dbQuery($sql);
 		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
 
+		$rs_tipe_sales = $base->dbQuery("
+                SELECT 'Pribadi' AS id, 'Pribadi' AS name
+                UNION ALL
+                SELECT 'BPJS Kesehatan' AS id, 'BPJS Kesehatan' AS name
+                UNION ALL
+                SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+        	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
+
 		$tpl->assign(array(
 			'TITLE' => $base->getLang('Laporan Pendapatan'),
 			'tgl1' => $tgl1,
@@ -17406,6 +17458,7 @@ ORDER BY nama_dokter";
 			'nama' => $nama,
 			'noreg' => $noreg,
 			'CBFIRM' => $cbpenjamin,
+			'CB_TIPE_SALES' => $cb_tipe_sales,
 		));
 
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -17428,6 +17481,9 @@ ORDER BY nama_dokter";
 				$addSQL .= " AND e.ifirm_id = $ifirm_id";
 			}
 		}
+		if($tipe_sales){
+			$add_sql_x .= " AND x.sales_type = '$tipe_sales'";
+		}
 
 		if($act!='cari') $addSQL = " AND 1=2 ";
 
@@ -17435,12 +17491,41 @@ ORDER BY nama_dokter";
 		$sql = "SELECT x.* FROM (SELECT c.gltid AS journal_id, c.gcode AS document_number, to_char(c.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, x.item_id AS item_id,
 				a.description AS item_name, a.numcount AS qty, y.item_group_name AS item_group_name, d.hdrname AS item_type, y.item_group_name AS service_unit_name,
 				z.name_real AS dokter_dpjp, z.title AS title_dpjp, t.name_real AS main_paramedic, t.title AS title_main_paramedic, u.name_real AS dokter_pelaksana, 
-				COALESCE(f.ifirm_name,'UMUM') AS guarantor_name, b.debet AS debet, b.credit AS credit,
+				COALESCE(f.ifirm_name,'UMUM') AS guarantor_name, round(b.debet) AS debet, round(b.credit) AS credit,
 				e.kode_reg||'#'||e.no_reg AS registration_no, e.kode_reg || '#' || e.no_reg AS reg_induk, p.no_reg AS reg_child, format_rm(e.pid) AS medical_no,
 				COALESCE(NULLIF(e.nama_bebas, ''), g.name_real) AS patientname, c.description AS description_header,
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, 
-				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE 'Asuransi' END) AS guarantor_type,
+				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,	
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+				,CASE
+                        -- PRIBADI
+                                                                                          WHEN ft.type_name IS NULL AND e.ifirm_id IS NULL
+                                                                                          THEN 'Pribadi'
+
+                                                                                        -- BPJS
+                                                                                        WHEN ft.type_name = 'BPJS' AND e.ifirm_id = 1000
+                                                                                        THEN 'BPJS Kesehatan'
+
+                                                                                        -- PRIVATE INSURANCE
+                                                                                        WHEN ft.type_name = 'Asuransi'
+                                                                                                AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+                                                                                                AND (e.coorperate_id IS NULL OR e.coorperate_id = 0)
+                                                                                        THEN 'Private Insurance'
+
+                                                                                        -- CORPORATE INSURANCE
+                                                                                        WHEN ft.type_name = 'Asuransi'
+                                                                                                AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+                                                                                                AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
+                                                                                        THEN 'Coorporate Insurance'
+
+                                                                                        -- CORPORATE / GOVERNMENT
+                                                                                        WHEN ft.type_name = 'Perusahaan'
+                                                                                                AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+                                                                                                AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
+                                                                                        THEN 'Coorporate/Goverment'
+
+                        ELSE '-'
+                      END AS sales_type
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
 			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4 AND ba.coacode::integer < 501000000
@@ -17448,10 +17533,13 @@ ORDER BY nama_dokter";
 			LEFT JOIN bill_patient_header d ON a.bphid = d.bphid
 			LEFT JOIN regpatient e ON b.regpid = e.regpid
 			LEFT JOIN insurance_firm f ON e.ifirm_id = f.ifirm_id
+			LEFT JOIN firm_type ft ON f.ftid = ft.ftid
+			LEFT JOIN insurance_firm ftpa_if ON (e.firm_tpa = ftpa_if.ifirm_id AND e.firm_tpa_source = 'insurance_firm')
+			LEFT JOIN mst_insurance ftpa_mi ON (e.firm_tpa = ftpa_mi.mid AND e.firm_tpa_source = 'master_asuransi')
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
 			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
-                        LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
+      LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
 			LEFT JOIN LATERAL (
 				SELECT (CASE 
 					WHEN a.bphid = 2 THEN (
@@ -17545,12 +17633,12 @@ ORDER BY nama_dokter";
 			 SELECT a.gltid AS journal_id, a.gcode AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
                                 a.description AS item_name, null AS qty, '' AS item_group_name, '' AS item_type, '' AS service_unit_name,
                                 '' AS dokter_dpjp, '' AS title_dpjp, '' AS main_paramedic, '' AS title_main_paramedic, '' AS dokter_pelaksana,
-                                '' AS guarantor_name, b.debet AS debet, b.credit AS credit,
+                                '' AS guarantor_name, round(b.debet) AS debet, round(b.credit) AS credit,
                                 '' AS registration_no, '' AS reg_induk, '' AS reg_child, '' AS medical_no,
                                 '' AS patientname, '' AS description_header,
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
                                 '' AS guarantor_type,
-                                '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+                                '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat, '' as sales_type
                         FROM gl_trans a
                         INNER JOIN gl_transdetail b ON a.gltid = b.gltid
                         INNER JOIN gl_coa c ON b.coaid = c.coaid
@@ -17558,7 +17646,9 @@ ORDER BY nama_dokter";
                         LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
                         WHERE c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
                         AND a.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date) as x			
+			WHERE 1=1 $add_sql_x
 			ORDER BY x.journal_id";	
+
 
 		if ($is_excel || $is_print) {
 			$rs = $base->dbQuery($sql);
@@ -17583,7 +17673,11 @@ ORDER BY nama_dokter";
 			}
 		}
 
-		$rs_all = $base->dbQuery("SELECT SUM(xxx.debet) AS debet, SUM(xxx.credit) AS credit FROM ($sql) xxx");
+		$sql_no_order = preg_replace('/ORDER BY.*$/i', '', $sql);
+
+		$rs_all = $base->dbQuery("SELECT SUM(xxx.debet) AS debet, SUM(xxx.credit) AS credit FROM ($sql_no_order) xxx");
+
+		//$rs_all = $base->dbQuery("SELECT SUM(xxx.debet) AS debet, SUM(xxx.credit) AS credit FROM ($sql) xxx");
 
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
@@ -17831,9 +17925,6 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 
   function sub_report_trial_balance_new_format($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
-  	// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-
-
 	  set_time_limit(0);
 	  $sql = "set statement_timeout=0";
 	  $base->dbquery($sql);
@@ -17847,6 +17938,8 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
 	  }
 	  //E: use_db_mirror
+
+	//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -17925,13 +18018,15 @@ WHERE a.gpid < $curgpid
 GROUP BY a.coaid");
 		while(!$detail_opening_balance->EOF) {
 			$opening_balance[$detail_opening_balance->fields['coaid']] = array(
-						'credit' => $detail_opening_balance->fields['credit'],
-						'debet' => $detail_opening_balance->fields['debet']
+				'credit' => $detail_opening_balance->fields['credit'],
+				'debet' => $detail_opening_balance->fields['debet']
 			);
+
 			$closing_balance[$detail_opening_balance->fields['coaid']] = array(
-            'credit' => $detail_opening_balance->fields['credit_closing'],
-            'debet' => $detail_opening_balance->fields['debet_closing']
-      );
+            			'credit' => $detail_opening_balance->fields['credit_closing'],
+		            	'debet' => $detail_opening_balance->fields['debet_closing']
+      			);
+
 			$detail_opening_balance->moveNext();
 		}
 
@@ -17963,10 +18058,7 @@ GROUP BY a.coaid");
       FROM gl_coa a
      WHERE default_account = 'INCOMESUMMARY_ACCT'
 
-     ORDER BY coacode
-
-
-      ";
+     ORDER BY coacode";
       }
       else
       {
@@ -18032,15 +18124,7 @@ GROUP BY a.coaid");
     }
 
 		$mygpend = $rs->fields['gpend'];
-    /*
-     $sql = "SELECT a.*,
-     b.coatid,b.coacode,b.coaname,b.default_debet,b.period_reset
-     FROM gl_summary a, gl_coa b
-     WHERE a.coaid=b.coaid AND
-     a.gpid=(SELECT MAX(d.gpid) FROM gl_period d WHERE d.gpend<=DATE('{$rs->fields['gpend']}'))
-     ORDER BY b.coatid,b.level,b.coacode";
-     */
-    //echo "TEST: $sql <br>\n";
+
     $rs = $base->dbQuery($sql);
     if ($rs->EOF)
     {
@@ -18125,10 +18209,8 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
 
       //print subtotal
       $coagroup = substr($rs->fields['coacode'],0,$num_digit_group);
-//			if($coagroup = 802) $coagroup = 802000;
       if (($i > 0) && ($old_coagroup <> $coagroup))
       {
-//			echo $coagroup."<br>";
         //get coadetail
         $sql = "SELECT coacode,coaname FROM gl_coa WHERE coacode='{$old_coagroup}000000'";
         $rsd = $base->dbquery($sql);
@@ -18229,19 +18311,12 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
         $bbg += $bb;
         $ebg += $eb;
       }
-/*
-        //luki: harusnya minus
-        if ($rs->fields['default_account']=='RETAINEDEARNING_ACCT')
-        {
-          $bb = $bb * -1;
-          $eb = $eb * -1;
-        }
-*/
+
       $i++;
       if ($tbtype == '')
       {
         /* lihat dulu nilai normalnya ...*/
-        if (($rs->fields['coatid'] == '1') && ($rs->fields['default_debet']=='f') && ($rs->fields['default_account']!='RETAINEDEARNING_ACCT'))
+	if (($rs->fields['coatid'] == '1') && ($rs->fields['default_debet']=='f') && ($rs->fields['default_account']!='RETAINEDEARNING_ACCT'))
         {
           $bb = $bb * -1;
           $eb = $eb * -1;
@@ -18263,18 +18338,19 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
 			
 				//Cari closing balance tahun ini
 				for($bulan = 1; $bulan <= $rmonth; $bulan++) {
-          $deb_to_end += $rs->fields["amount{$bulan}_debet"];
-          $kre_to_end += $rs->fields["amount{$bulan}_credit"];
+          				$deb_to_end += $rs->fields["amount{$bulan}_debet"];
+          				$kre_to_end += $rs->fields["amount{$bulan}_credit"];
 				}
 
 				}
 			
-					$deb_closing = ($deb_to_thismonth - $kre_to_thismonth);
-          $kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
+				$deb_closing = ($deb_to_thismonth - $kre_to_thismonth);
+		    	      	$kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
+				
 				if($rs->fields['default_debet'] == 'f') {
 					$kre_closing = ($deb_to_thismonth - $kre_to_thismonth);	
 				} else {
-          $kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
+ 				        $kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
 				}
 
 				if(in_array($rs->fields['coatid'], array(4,5,6,7,8,9))) {
@@ -18309,26 +18385,21 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
 				}
 
 
-
 				if(in_array($rs->fields['coatid'], array(2,3)) && $bb < 0) {
 					$bb_deb = $bb;
-          $bb_kre = 0;
+          				$bb_kre = 0;
 				}
 
 				if(in_array($rs->fields['coatid'], array(2,3)) && $kre_closing < 0) {
-              $deb_closing = $kre_closing;
-              $kre_closing = 0;
-          }
+			              	$deb_closing = $kre_closing;
+              				$kre_closing = 0;
+          			}
 				
 				if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
 					if($rs->fields['default_debet']=='f') {
 							$bb_deb = 0;
 							$bb_kre = $laba_tahun_lalu;
-							$kre_closing = $laba_tahun_lalu + $laba_tahun_ini;
-							//echo "Ini Detailnya: \n";
-							//echo print_r($laba_tahun_ini_find);
-						//	echo "NOMINAL: $kre_closing | Tahun Ini: $laba_tahun_ini | Tahun Lalu: $laba_tahun_lalu";
-
+							$kre_closing = $laba_tahun_lalu + $laba_tahun_ini;	
 					} else {
 							$deb_closing = $laba_tahun_lalu;
 							$bb_deb = $laba_tahun_lalu + $laba_tahun_ini;
@@ -18337,29 +18408,35 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
 				}
 
 				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
-          if($rs->fields['default_debet']=='f') {
-              $kre_closing = $laba_tahun_ini_closing;
-							$bb_kre = $laba_tahun_ini;
-          } else {
-              $deb_closing = $laba_tahun_ini_closing;
-							$bb_deb = $laba_tahun_ini;
-          }
+				        if($rs->fields['default_debet']=='f') {
+				              	$kre_closing = $laba_tahun_ini_closing;
+		   			      	$bb_kre = $laba_tahun_ini;
+          				} else {
+             					$deb_closing = $laba_tahun_ini_closing;
+						$bb_deb = $laba_tahun_ini;
+          				}
 
 					if($laba_tahun_ini< 0) {
-            $bb_deb = $laba_tahun_ini;
-            $bb_kre = 0;
-          }
+				            	$bb_deb = $laba_tahun_ini;
+            					$bb_kre = 0;
+          				}
+				}
 
-        }
 
-if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNING_ACCT') {
-          $bb_deb = 0;
-      }
+				if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNING_ACCT') {
+				          $bb_deb = 0;
+      				}
 
-		if($rs->fields['default_account'] != 'RETAINEDEARNING_ACCT' && $rs->fields['default_account'] != "INCOMESUMMARY_ACCT") {
+				if($deb_closing < 0 && $rs->fields['coatid'] != 1) {
+                                                $kre_closing = abs($deb_closing);
+						$deb_closing = 0;
+                                }
 
-          $deb_closing += $bb_deb;
-          $kre_closing += $bb_kre;
+
+				if($rs->fields['default_account'] != 'RETAINEDEARNING_ACCT' && $rs->fields['default_account'] != "INCOMESUMMARY_ACCT") {
+
+				          $deb_closing += $bb_deb;
+				          $kre_closing += $bb_kre;
 
 					 if($rs->fields['default_debet']=='f' && $rs->fields['coacode'] != '303010103') {
 						$deb_closing = 0;
@@ -18368,16 +18445,15 @@ if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNI
 					 }
 
 					 if(in_array($rs->fields['coatid'], array(1)) && $deb_closing < 0) {
-              $kre_closing = $deb_closing;
+              						$kre_closing = $deb_closing;
 							$deb_closing = 0;
-          }
+          				}
 
 					if(in_array($rs->fields['coatid'], array(1)) && $bb_deb < 0) {
 						$bb_kre = $bb_deb;
 						$bb_deb = 0;
 					}
-        }
-
+        			}
 
 
 				if(in_array($rs->fields['coatid'], array(2)) && $curgpid == $rs->fields['gpid']) {
@@ -18388,9 +18464,12 @@ if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNI
 					}
 				}
 
-				if($kre_closing < 0 && $rs->fields['coatid'] != 1) {
-						$deb_closing = $kre_closing;
-						$kre_closing = 0;
+				if(in_array($rs->fields['coaid'], array(6129, 6537)) && $deb_closing < 0){
+						$bb_kre = $bb_deb;	
+						$kre_closing = $deb_closing;
+
+						$bb_deb = 0;
+						$deb_closing = 0;
 				}
 
 				if($rs->fields['coacode'] == "303010102") $deb_closing += ($bb_deb + $bb_kre);
@@ -18399,31 +18478,28 @@ if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNI
 					//$deb_closing = 0;
 				}
 
-				//if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') $deb_to_thismonth = $kre_to_thismonth = 0;
-				//if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') $deb_to_thismonth = $kre_to_thismonth = $deb = $cre = 0;
 				$sub_bb_deb += $bb_deb;
-$sub_bb_kre += $bb_kre;
-$sub_deb_to_thismonth += $deb_to_thismonth;
-$sub_kre_to_thismonth += $kre_to_thismonth;
+				$sub_bb_kre += $bb_kre;
+				$sub_deb_to_thismonth += $deb_to_thismonth;
+				$sub_kre_to_thismonth += $kre_to_thismonth;
 
-$sub_deb_closing += $deb_closing;
-$sub_kre_closing += $kre_closing;
-$sub_deb += $deb;
-$sub_cre += $cre;
+				$sub_deb_closing += $deb_closing;
+				$sub_kre_closing += $kre_closing;
+				$sub_deb += $deb;
+				$sub_cre += $cre;
 
-if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
-          $deb_to_thismonth = $mutasi_laba_debit;
-          $kre_to_thismonth = $mutasi_laba_kredit;
+				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
+				       	$deb_to_thismonth = $mutasi_laba_debit;
+          				$kre_to_thismonth = $mutasi_laba_kredit;
 					$deb = $mutasi_month_debit;
 					$cre = $mutasi_month_kredit;
-      }
+      				}
 
 
-if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
-	$deb_to_thismonth = abs($laba_tahun_ini_find['debit']); //array_sum($rets_this_month_debit_py); //abs($laba_tahun_ini_closing_find['debit']); // + abs($laba_tahun_ini_find['debit']);
-        $kre_to_thismonth = $laba_tahun_ini_find['credit']; //array_sum($rets_this_month_kredit_py); //$laba_tahun_ini_closing_find['credit']; // + $laba_tahun_ini_find['credit'];	
+				if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
+					$deb_to_thismonth = abs($laba_tahun_ini_find['debit']); //array_sum($rets_this_month_debit_py); //abs($laba_tahun_ini_closing_find['debit']); // + abs($laba_tahun_ini_find['debit']);
+				        $kre_to_thismonth = $laba_tahun_ini_find['credit']; //array_sum($rets_this_month_kredit_py); //$laba_tahun_ini_closing_find['credit']; // + $laba_tahun_ini_find['credit'];	
 }
-
 
        $tpl->assignDynamic('row', array(
           'VNO'   => $i,
@@ -18432,10 +18508,6 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
     #'VDESC' => '&nbsp;<a href = "?mod=accounting_report_print&cmd=show_report&reptype=overview_ledger&is_excel=0&ryear='.$ryear.'&rmonth='.$rmonth.'&gpid=10&coaid='.$rs->fields['coaid'].'&coaid2='.$rs->fields['coaid'].'&tbtype='.$tbtype.'&startdate=01-'.$rmonth.'-'.$ryear.'&enddate='.$tglAkhir.'-'.$rmonth.'-'.$ryear.'&'.MYSID.'&cctype=&show_coa=&eyear=2014&emonth1=7&emonth2=7&is_penunjang=1" onClick="NewWindow(this.href,\'detail\',\'1050\',\'700\',\'yes\');return false;">'.$rs->fields['coaname'].'</a>',
           'VDESC' => '&nbsp;<a href = "'.$href.'" onClick="NewWindow(this.href, \'test\', \'1050\', \'700\', \'yes\'); return false;">'.$rs->fields['coaname'].'</a>',
           'SNORM' => $rs->fields['default_debet'] == 't' ? 'Dr':'Cr',
-          // 'BBAL'  => $this->format_money($base,abs($bb),false,0),
-          // 'EB'    => $this->format_money($base,abs($eb),false,0),
-          // 'KRE'   => $this->format_money($base,abs($cre),false,0),
-          // 'DEB'   => $this->format_money($base,abs($deb),false,0),
           'BBAL'  => ($is_excel) ? abs(number_format($bb, 0, ',', '')) : $this->format_money($base,abs($bb),false,0),
           'EB'    => ($is_excel) ? abs(number_format($eb, 0, ',', '')) : $this->format_money($base,abs($eb),false,0),
           'KRE'   => ($is_excel) ? abs(number_format($cre, 0, ',', '')) : $this->format_money($base,abs($cre),false,0),
@@ -18541,20 +18613,17 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
     unset($tot_kre_to_thismonth[4]);
     unset($tot_kre_to_thismonth[5]);
 
-		$tot_cre = array_sum($tot_cre); //$tot_cre[1] - ($tot_cre[2] + $tot_cre[3]);
-		$tot_bb_deb = $tot_bb_deb[1] - ($tot_bb_deb[2] + $tot_bb_deb[3]);
-		$tot_bb_kre = $tot_bb_kre[1] - ($tot_bb_kre[2] + $tot_bb_kre[3]);
-$tot_deb_to_thismonth = array_sum($tot_deb_to_thismonth); //$tot_deb_to_thismonth[1] - ($tot_deb_to_thismonth[2] + $tot_deb_to_thismonth[3]);
-$tot_kre_to_thismonth = array_sum($tot_kre_to_thismonth); //$tot_kre_to_thismonth[1] - ($tot_kre_to_thismonth[2] + $tot_kre_to_thismonth[3]);
-$tot_deb = array_sum($tot_deb); //$tot_deb[1] - ($tot_deb[2] + $tot_deb[3]);
-// echo "INI AKHIR: ";
-// echo print_r($tot_kre_closing);
-// echo "-----";
-// echo "PER COA: ";
-// echo print_r($tot_kre_closing_percoa);
-$tot_deb_closing = $tot_deb_closing[1] - ($tot_deb_closing[2] + $tot_deb_closing[3]);
-$tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing[3]);
-    $tpl->assignDynamic('row', array(
+	$tot_cre = array_sum($tot_cre); //$tot_cre[1] - ($tot_cre[2] + $tot_cre[3]);
+	$tot_bb_deb = $tot_bb_deb[1] - ($tot_bb_deb[2] + $tot_bb_deb[3]);
+	$tot_bb_kre = $tot_bb_kre[1] - ($tot_bb_kre[2] + $tot_bb_kre[3]);
+	$tot_deb_to_thismonth = array_sum($tot_deb_to_thismonth); //$tot_deb_to_thismonth[1] - ($tot_deb_to_thismonth[2] + $tot_deb_to_thismonth[3]);
+	$tot_kre_to_thismonth = array_sum($tot_kre_to_thismonth); //$tot_kre_to_thismonth[1] - ($tot_kre_to_thismonth[2] + $tot_kre_to_thismonth[3]);
+	$tot_deb = array_sum($tot_deb); //$tot_deb[1] - ($tot_deb[2] + $tot_deb[3]);
+
+	$tot_deb_closing = $tot_deb_closing[1] - ($tot_deb_closing[2] + $tot_deb_closing[3]);
+	$tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing[3]);
+
+$tpl->assignDynamic('row', array(
         'VNO'   => '',
         'VCOA'  => '',
         'VDESC' => '<b>GRAND TOTAL</b>',
@@ -18611,8 +18680,8 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 		}
 		//E: use_db_mirror
 
-    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
-    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+    		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+  	  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
 		$pid = intval(preg_replace('/\D/', '', $norm));
@@ -18620,12 +18689,10 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 		$noreg = trim($this->get_var('noreg'));
 		$ifirm_id = $this->get_var('ifirm_id');
 		$act = $this->get_var('act');
-    $mode = $this->get_var('mode');
+	    	$mode = $this->get_var('mode');
 
 		if ($mode == 'is_excel')
-		{
-			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=report_pendapatan_gross.xls');
+		{	
 			$tpl = $base->_get_tpl('report_pendapatan_gross_prn.html');
 
 			$filename   = $base->kcfg['basedir']."/images/style.css";
@@ -18640,20 +18707,20 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 			$tpl->assign('XLSHIDE', '');
 			$tpl->assign('XLSHIDE_2', '');
 
-      $tpl->defineDynamicBlock('row');
+      			$tpl->defineDynamicBlock('row');
 		} elseif ($mode == 'is_print') {
 			$tpl = $base->_get_tpl('report_pendapatan_gross_prn.html');
 
-      $tpl->defineDynamicBlock('row');
+		      $tpl->defineDynamicBlock('row');
 		} else if($mode == 'is_csv'){
-      $this->no_format_money = true;
-      header('content-type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment; filename=report_pendapatan_gross.csv');
-      $tpl = $base->_get_tpl('report_pendapatan_gross_csv1.html');
-      $tpl2 = $base->_get_tpl('report_pendapatan_gross_csv2.html');
-    } else {
-      $tpl = $base->_get_tpl('report_pendapatan_gross.html'); 
-      $tpl->defineDynamicBlock('row');
+      			$this->no_format_money = true;
+			header('content-type: application/vnd.ms-excel');
+      			header('Content-Disposition: attachment; filename=report_pendapatan_gross.csv');
+ 		     	$tpl = $base->_get_tpl('report_pendapatan_gross_csv1.html');
+      			$tpl2 = $base->_get_tpl('report_pendapatan_gross_csv2.html');
+	    	} else {
+      			$tpl = $base->_get_tpl('report_pendapatan_gross.html'); 
+      			$tpl->defineDynamicBlock('row');
 		}
 
     $this->info_rs($base, $tpl);
@@ -18697,21 +18764,16 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
     $inacbgs_rajal = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='nilai_plafon_rajal'");
 
 
-    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, p.name_real AS nama_pasien, d.name_short AS unit,
+    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
             dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
             a.unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
-            a.cost_dr_orig, COALESCE(mb.inacbg, $inacbgs_rajal) as inacbg, (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
+	    a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) as inacbg, 
+	    (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
             (case when a.bphid in (16,30,29,40) then td.kode_brg
             when a.bphid in (3, 42) then ptl.tdkcode
-            else '-' end ) as itemcode,
-            (CASE 
-              WHEN r.ifirm_id = $ifirm_bpjs THEN 
-                COALESCE(mb.inacbg, $inacbgs_rajal) - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
-              WHEN a.amount IS NULL OR a.amount = 0 THEN
-                a.real_amount - COALESCE(a.discount,0) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
-              ELSE
-                (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0)
-              END) AS gm_rp,
+            else '-' end ) as itemcode, 
+	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - Doctor Fee - JP Amount - Unit Cost */
+	    (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) AS gm_rp,
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
             ib.type_name, ii.type_name as type_name_2
@@ -18727,14 +18789,30 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             JOIN insurance_firm dd ON cc.ifirm_id = dd.ifirm_id
             JOIN firm_type ee ON dd.ftid = ee.ftid
           ) ii ON ii.regpid = r.regpid
-          
           LEFT JOIN vhotel_allbed bed ON r.current_bed_nr = bed.hbid
-          LEFT JOIN hotel_class hc ON a.hcid = hc.hcid
           LEFT JOIN bill_patient_header bph ON a.bphid = bph.bphid
           LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
           LEFT JOIN firm_type ib ON i.ftid = ib.ftid
           LEFT JOIN transaksi_d td ON a.bill_id = td.kode_trans_d
           left join poly_tdk_list ptl on ptl.ptiid = a.base_id and a.bphid in (3, 42)
+	  LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid IN (10,11)
+	  LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND a.bphid IN (5)
+	  LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid IN (4)
+	  LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid
+	  /* ini bikin lama */
+	  LEFT JOIN or_order_tdk oot ON (CASE 
+		WHEN a.bphid IN (10,11) THEN oot.ootid = ood.ootid 
+		ELSE oot.ooid = a.bill_id
+	  END) AND a.bphid IN (9,10,11)
+          LEFT JOIN patient_tindakan pt on pt.ptid = a.bill_id and pt.regpid = a.regpid
+          left join poly_tdk_tarif ptt on pt.pttid = ptt.pttid
+	  LEFT JOIN hotel_class hc ON hc.hcid = (case 
+		WHEN a.bphid IN (3, 42) AND ptt.hcid IS NOT NULL THEN ptt.hcid 
+		WHEN a.bphid IN (9,10,11) AND oot.hcid IS NOT NULL THEN oot.hcid 
+		WHEN a.bphid IN (5) AND ro.hcid IS NOT NULL THEN ro.hcid
+		WHEN a.bphid IN (4) AND loc.hcid IS NOT NULL THEN loc.hcid
+		ELSE a.hcid 
+	  END)
           LEFT JOIN (
             SELECT DISTINCT ON(regpid) regpid, inacbg
             FROM monitoring_biaya
@@ -18746,32 +18824,49 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 
 
     if ($mode) {
-			$rs = $base->dbQuery($sql);
-      $no = 1;
-		} else {
-			$rss = $base->db->Execute($sql);
-			$count_row = $rss->RecordCount();
+	if($mode == 'is_excel'){    
+		$sql_count = "SELECT COUNT(*) as total FROM (".$sql.") as x";
+        	$total = $base->dbGetOne($sql_count);
 
-			$p = new TeraNavbar($base);
-			$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
-			$l = "";
-			$links = $p->getlinks("all","on");
+	        if ($total > 50000) {
+                		echo "<script>
+		                        alert('Data terlalu besar. Maksimal 50.000 baris. Silakan perkecil filter.');
+                        		window.close();
+                      		</script>";
+                	exit;
+		}else{
+			header('content-type: application/vnd.ms-excel');
+                        header('Content-Disposition: attachment; filename=report_pendapatan_gross.xls');
+		}
+	}
 
-			if($count_row > $base->kcfg['maxnum'])
-			{
-				for ($y = 0; $y < count($links); $y++)
-				{
-					$l .= $links[$y] ."&nbsp;&nbsp;";
-				}
-				$tpl->assign('PREVNEXT',$l);
-			}else{
-				$tpl->assign('PREVNEXT','');
-			}
+	$rs = $base->dbQuery($sql);
+        $no = 1;
+    } else {
+	$rss = $base->db->Execute($sql);
+	$count_row = $rss->RecordCount();
+		
+	$p = new TeraNavbar($base);
+	$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+	$l = "";
+	$links = $p->getlinks("all","on");
 
-      $no = ($this->get_var('row', 0) * 20) + 1;
+	if($count_row > $base->kcfg['maxnum'])
+	{
+		for ($y = 0; $y < count($links); $y++)
+		{
+			$l .= $links[$y] ."&nbsp;&nbsp;";
 		}
 
-		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+		$tpl->assign('PREVNEXT',$l);
+	}else{
+		$tpl->assign('PREVNEXT','');
+	}
+
+      	$no = ($this->get_var('row', 0) * 20) + 1;
+     }
+
+     $base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
     if($mode == 'is_csv'){
       echo $tpl->parsedPage();
@@ -18816,9 +18911,9 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
                     ELSE
                       SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
                   END
-                ) / x.inacbg * 100
+                ) / NULLIF(x.inacbg,0) * 100
                 ELSE
-                  (SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))) / SUM(x.amount + x.potongan + x.discount) * 100
+                  (SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))) / NULLIF(SUM(x.amount + x.potongan + x.discount),0) * 100
             END AS gm_pct_total
             FROM ( $sql ) x
             GROUP BY  x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg";
@@ -18846,8 +18941,11 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 
         if($ifirm_id != ''){
           $cost_dr_pct = $real_amount > 0 ? round($cost_dr / $real_amount * 100, 2) : 0;
-          $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
-          $gm_pct = $real_amount > 0 ? round($rs->fields['gm_rp'] / $real_amount * 100, 2) : 0;
+	  $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
+	  /* tid: 210538 
+	   * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
+	   * */
+	  $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
         }else{
           $cost_dr_pct = $amount > 0 ? round($cost_dr / $amount * 100, 2) : 0;
           $cost_jp_pct = $amount > 0 ? round($cost_jp / $amount * 100, 2) : 0;
@@ -18879,7 +18977,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             'VDESC'  => $rs->fields['description'],
             'VCODE'   => $rs->fields['itemcode'],
             'VREG_DATE' => date('d-m-Y', strtotime($rs->fields['reg_date'])),
-            'VQTY'   => $rs->fields['numcount'],
+            'VQTY'   => ($mode == 'is_excel') ? (int)$rs->fields['numcount']  : $rs->fields['numcount'],
             'VITEM_TYPE' => $rs->fields['hdrname'],
             'VPENJ'       => $rs->fields['penjamin'],
             'VPENJ_TYPE'  => $rs->fields['type_name'],
@@ -18895,12 +18993,12 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             'UNITCOST' => $this->_fmt($rs->fields['unit_cost'], $mode),
             'GM_RP' => $this->_fmt($rs->fields['gm_rp'], $mode),
             'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan, $mode),
-            'VINACBGS' => $this->_fmt($rs->fields['inacbg'], $mode),
-            'GM_PCT' => $this->_fmt($gm_pct, $mode),
+            'VINACBGS' => $is_first_regpid_row ? $this->_fmt($rs->fields['inacbg'], $mode) : '',
+            'GM_PCT' => $mode == 'is_excel' ? number_format((float)$gm_pct, 2, '.', ''): $this->_fmt($gm_pct, $mode),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->_fmt($tot['total_unit_cost'], $mode) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->_fmt($tot['total_billing'], $mode) : '',
             'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->_fmt($tot['gm_rp_total'], $mode) : '',
-            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->_fmt($tot['gm_pct_total'], $mode) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', ''): $this->_fmt($tot['gm_pct_total'], $mode)) : '',
             'VNM_PAKET'      => $rs->fields['nama_paket'],
           ]);
 
@@ -18918,8 +19016,9 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             'UNIT' => $rs->fields['unit'],
             'DOKTER' => $rs->fields['nama_dokter'],
             'VDESC'  => $rs->fields['description'],
+	    'VCODE'   => $rs->fields['itemcode'],
             'VREG_DATE' => date('d-m-Y', strtotime($rs->fields['reg_date'])),
-            'VQTY'   => $rs->fields['numcount'],
+            'VQTY'   => (int)$rs->fields['numcount'],
             'VITEM_TYPE' => $rs->fields['hdrname'],
             'VPENJ'       => $rs->fields['penjamin'],
             'VPENJ_TYPE'  => $rs->fields['type_name'],
@@ -18935,7 +19034,7 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
             'UNITCOST' => $this->format_money($base, $rs->fields['unit_cost'], false, 2),
             'GM_RP' => $this->format_money($base, $rs->fields['gm_rp'], false, 2),
             'PRICE' => ($real_amount <> 0) ? $this->format_money($base, $real_amount, false, 2) : $this->format_money($base, $real_amount + $potongan, false, 2),
-            'VINACBGS' => $this->format_money($base, $inacbg, false, 2),
+	    'VINACBGS' => $is_first_regpid_row ? $this->format_money($base, $inacbg, false, 2) : '',
             'GM_PCT' => $this->format_money($base, $gm_pct, false, 2),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->format_money($base, $tot['total_unit_cost'], false,2) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->format_money($base, $tot['total_billing'], false,2) : '',
@@ -18966,6 +19065,488 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
     }
     
   }
+
+  function sub_report_pendapatan_sales ($base) /*{{{*/
+    {
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+        $tpl = $base->_get_tpl('report_pendapatan.html');
+
+        $is_excel = $this->get_var('is_excel');
+        $is_print = $this->get_var('is_print');
+				$is_inpatient = $this->get_var('is_inpatient');
+				$ifirm_id = $this->get_var('ifirm_id');
+				$fgid = $this->get_var('fgid');
+        if ($is_excel == 'yes')
+        {
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename=report_pendapatan_dan_tipe_sales.xls');
+            $tpl = $base->_get_tpl('report_pendapatan_xls.html');
+
+            // CSS. dadan 2006-08-31
+            $filename   = $base->kcfg['basedir']."/images/style.css";
+            $fd         = fopen ($filename, "r");
+            $css        = fread ($fd, filesize ($filename));
+            fclose ($fd);
+            $tpl->assign('STYLE.CSS', $css);
+
+            $tpl->defineDynamicBlock('XLSHIDE');
+            $tpl->assign('XLSHIDE', '');
+
+            $this->no_format_money = true;
+        } elseif ($is_print == 'yes')
+            $tpl = $base->_get_tpl('report_pendapatan_xls.html');
+
+	// add by man
+	$header_print = $this->temp_kop_surat($base);
+	$header_excel = $this->temp_kop_excel($base);
+	$tpl->assign(array(
+  	  'header_print' => ($is_print == 'yes') ?  $header_print : '',
+  	  'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+	));
+
+	// end by man
+        $dp = New DateParse;
+        $tpl->defineDynamicBlock('row');
+        $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+        $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+	$norm = $this->get_var('norm', null, 'txt');
+	$nama_pasien = $this->get_var('nama_pasien', null, 'txt');
+	$noreg = $this->get_var('noreg', null, 'txt');
+	$tipe_sales = $this->get_var('tipe_sales', null, 'txt');
+
+				$add_sql = "";
+				if($is_inpatient){
+          $add_sql .= " AND b.is_inpatient = '".$is_inpatient."' ";
+        }
+
+				if($ifirm_id){
+					if($ifirm_id == -1){
+						$add_sql .= " AND b.ifirm_id IS NULL";
+					}else{
+						$add_sql .= " AND b.ifirm_id = $ifirm_id";
+					}
+				}
+				if($fgid){
+					if($is_excel == 'yes' || $is_print == 'yes'){
+						$fgid_jadi = $fgid;
+					}else{
+						$fgid_jadi = "0";
+						foreach($fgid as $key => $value){
+							$fgid_jadi .= ",".$value;				
+						}
+					}
+					$add_sql .= " AND i.fgid IN (".$fgid_jadi.")";
+				}
+
+				if($norm){
+					$norm2 = str_replace('-','',$norm);
+					$add_sql .= " AND b.pid = $norm2";
+				}
+				if($nama_pasien){
+					$add_sql .= " AND lower(c.name_real) LIKE lower('%$nama_pasien%')";
+				}
+				if($noreg){
+					$add_sql .= " AND b.no_reg = '$noreg'";
+				}
+				if($tipe_sales){
+					$add_sql_xx .= " AND xx.tipe_sales = '$tipe_sales'";
+				}
+
+       	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
+                ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
+                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
+                ,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan
+				,xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales
+				  FROM (
+                  SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2285, 3331) THEN COALESCE(bb.amount,0) END)as credit_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as credit_cimb
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as credit_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as debet_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2285,3331) THEN COALESCE(bb.amount,0) END)as debet_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as debet_mandiri
+									,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '3' THEN COALESCE(bb.amount,0) END)as multipayment
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id  THEN aa.total_discount END)as piutang
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) END)as piutang_tambahan
+									,SUM(CASE WHEN bb.pay_type = 10 THEN COALESCE(bb.amount,0) END)as piutang_karyawan
+									,SUM(aa.total_discount) as tot_dis
+                  ,SUM(CASE WHEN bb.pay_type = 5 THEN COALESCE(bb.amount,0) END)as dp
+                  ,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
+                  ,SUM(CASE WHEN bb.pay_type = 7 THEN COALESCE(bb.amount,0) END)as transfer
+                    FROM(
+                    SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) as tgl_keluar
+                    ,SUM(CASE WHEN a.bphid IN (1,24) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as adm
+                    ,SUM(CASE WHEN a.bphid = 2 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as alat
+                    ,SUM(CASE WHEN a.bphid = 3 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as tdk
+                    ,SUM(CASE WHEN a.bphid = 4 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as lab
+                    ,SUM(CASE WHEN a.bphid = 5 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rad
+                    ,SUM(CASE WHEN a.bphid = 7 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as kamar
+                    ,SUM(CASE WHEN a.bphid IN(6,8) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as visit
+                    ,SUM(CASE WHEN a.bphid IN(9,10,11,12) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as operasi
+                    ,SUM(CASE WHEN a.bphid IN(13,14) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as persalinan
+                    ,SUM(CASE WHEN a.bphid IN(16,40) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as obat
+                    ,SUM(CASE WHEN a.bphid = 26 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as facility
+                    ,SUM(CASE WHEN a.bphid IN(27,32) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as mcu
+                    ,SUM(CASE WHEN a.bphid = 31 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as paket
+                    ,SUM(CASE WHEN a.bphid = 33 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as darah
+					          ,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0)
+					          WHEN a.bphid = 3 AND lower(a.description) LIKE '%ambulance%' THEN COALESCE(a.amount, 0) + COALESCE(a.potongan, 0) + COALESCE(a.discount, 0)  ELSE 0 END) as ambulance
+                    ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as hemo
+                    ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rehab
+                    ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') AND a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,24,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as biaya_lain
+										,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) END) as subtotal
+                    ,SUM(COALESCE(a.discount,0)) as disc
+                    ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rounding
+                    ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
+                    ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
+										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
+										, ft.type_name, tpa.tpa_name
+                    , CASE 
+											WHEN b.firm_tpa_source = 'master_asuransi' THEN ftpa_mi.insurance_name
+											ELSE ftpa_if.ifirm_name
+										END AS firm_tpa
+										, CASE 
+											WHEN icr.corporate_source = 'insurance_firm' THEN corp_f.ifirm_name
+											ELSE corp_m.coorporate_name
+										END AS perusahaan
+										, b.referrer_dr AS tipe_rujuk, b.referrer_name AS nama_rujuk, rd.deptname AS asal_rujuk
+										, (CASE WHEN d.type_cob = 1 THEN 'COB Full Cover' WHEN d.type_cob = 2 THEN 'COB Partial Cover' ELSE '' END) AS type_cob
+                    , CASE
+                        -- PRIBADI
+											  WHEN ft.type_name IS NULL AND b.ifirm_id IS NULL
+											  THEN 'Pribadi'
+
+											-- BPJS
+											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000
+											THEN 'BPJS Kesehatan'
+
+											-- PRIVATE INSURANCE
+											WHEN ft.type_name = 'Asuransi'
+												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+												AND (b.coorperate_id IS NULL OR b.coorperate_id = 0)
+											THEN 'Private Insurance'
+
+											-- CORPORATE INSURANCE
+											WHEN ft.type_name = 'Asuransi'
+												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
+												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+											THEN 'Coorporate Insurance'
+
+											-- CORPORATE / GOVERNMENT
+											WHEN ft.type_name = 'Perusahaan'
+												AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+											THEN 'Coorporate/Goverment'
+
+                        ELSE '-'
+                      END AS tipe_sales
+                    FROM bill_patient_row a
+                    JOIN regpatient b ON (a.regpid = b.regpid)
+                    JOIN person c ON (b.pid = c.pid)
+                    LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
+                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
+                    LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
+                    LEFT JOIN person g ON (b.doctor_id = g.pid)
+                    LEFT JOIN department h ON (b.current_dept_nr = h.did)
+                    LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
+                    LEFT JOIN firm_group j ON (f.fgid = j.fgid)
+                    LEFT JOIN firm_type ft ON (d.ftid = ft.ftid)
+                    LEFT JOIN mst_tpa tpa ON (d.tpa_id = tpa.mtid)
+                    LEFT JOIN referrer_dept rd ON b.rdid = rd.rdid
+
+                    -- S : Asuransi TPA
+                    LEFT JOIN insurance_firm ftpa_if ON (b.firm_tpa = ftpa_if.ifirm_id 
+                        AND b.firm_tpa_source = 'insurance_firm')
+                    LEFT JOIN mst_insurance ftpa_mi ON (b.firm_tpa = ftpa_mi.mid 
+                        AND b.firm_tpa_source = 'master_asuransi')
+                    -- E : Asuransi TPA
+
+                    -- S : Coorporate Insurance
+                    LEFT JOIN insurance_corporate_rel icr ON (icr.ifirm_id = b.ifirm_id 
+                        AND icr.corporate_ifirm_id = b.coorperate_id)
+                    LEFT JOIN mst_coorporate_insurance corp_m ON (b.coorperate_id = corp_m.mcid 
+                        AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
+                    LEFT JOIN insurance_firm corp_f ON (b.coorperate_id = corp_f.ifirm_id 
+                        AND icr.corporate_source = 'insurance_firm')
+                    -- E: Coorporate Insurance
+
+                    WHERE 1=1--b.is_inpatient IS TRUE
+                    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
+                    AND is_discharged IS TRUE
+                    $add_sql
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), ft.type_name, tpa.tpa_name
+                    , ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source
+					          , b.referrer_dr, b.referrer_name, rd.deptname, d.type_cob, b.coorperate_id
+                  )x
+                  JOIN bill_patient aa ON (x.bpid = aa.bpid)
+                  LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
+                  GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
+                  ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
+                  ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
+                  x.subtotal,x.disc,x.rounding,x.total,x.type_name, x.tpa_name, x.firm_tpa, x.perusahaan, x.tipe_rujuk, x.nama_rujuk, x.asal_rujuk, x.type_cob, x.tipe_sales
+                  )xx
+		WHERE 1=1 $add_sql_xx
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,xx.type_name, xx.tpa_name, xx.firm_tpa, xx.perusahaan, xx.tipe_rujuk, xx.nama_rujuk, xx.asal_rujuk, xx.type_cob, xx.tipe_sales";
+ 
+  //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
+
+        $rs = $base->dbQuery($sql);
+
+        if ($rs->EOF)
+            $tpl->assign('row', '<tr><td colspan="15" align="center">Data Tidak Ditemukan</td></tr>');
+
+        $no = 1;
+
+        $tot_adm = 0;
+		$tot_alat = 0;
+		$tot_tdk = 0;
+		$tot_lab = 0;
+		$tot_rad = 0;
+		$tot_kamar = 0;
+		$tot_visit = 0;
+		$tot_operasi = 0;
+		$tot_persalinan = 0;
+		$tot_obat = 0;
+		$tot_facility = 0;
+		$tot_mcu = 0;
+		$tot_paket = 0;
+		$tot_darah = 0;
+		$tot_ambulance = 0;
+		$tot_hemo = 0;
+		$tot_rehab = 0;
+		$tot_biaya_lain = 0;
+		$tot_subtotal = 0;
+		$tot_disc = 0;
+		$tot_rounding = 0;
+		$tot_total = 0;
+		$tot_piutang = 0;
+		$tot_piutang_tambahan = 0;
+		$tot_piutang_karyawan = 0;
+		$tot_diskon = 0;
+		$tot_transfer = 0;
+		$tot_cash = 0;
+		$tot_dp = 0;
+		$tot_credit_bca = 0;
+		$tot_credit_bri = 0;
+		$tot_credit_cimb = 0;
+		$tot_credit_mandiri = 0;
+		$tot_debet_bca = 0;
+		$tot_debet_bri = 0;
+		$tot_debet_cimb = 0;
+		$tot_debet_mandiri = 0;
+		$tot_multipayment = 0;
+        while (!$rs->EOF) {
+
+					$tgl_keluar =  $rs->fields['tgl_keluar'];
+
+					if($tgl_keluar){
+						$tgl_keluar = $dp->dbtstamp2stringina($rs->fields['tgl_keluar']);
+					}else{
+						$tgl_keluar = '';
+					}
+
+            $tpl->assignDynamic('row', array(
+                'VNO'                   => $no++,
+                'VNO_RM'                => $this->get_medical_record_id($rs->fields['pid']),
+                'VNAMA_PASIEN'          => $rs->fields['name_real'],
+                'VNO_REG'               => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
+								'VPENJAMIN'             => $rs->fields['penjamin'],
+                'VPENJAMIN_TAMBAHAN'    => $rs->fields['penjamin_tambahan'],
+								'VGRUP'                 => $rs->fields['grup'],
+                'VGRUP_TAMBAHAN'        => $rs->fields['grup_tambahan'],
+                'VNO_SEP'               => $rs->fields['no_sep'],
+								'VDOKTER'               => $rs->fields['nama_dokter'],
+								'VDEPT'                 => $rs->fields['dept'],
+								'VTOT_VISIT'            => $rs->fields['tot_visit'],
+								'VTGL_MASUK'						=>  $dp->dbtstamp2stringina($rs->fields['tgl_masuk']),
+								'VTGL_KELUAR'            =>  $tgl_keluar,
+                'adm'               	=> $this->format_money($base, $rs->fields['adm']),
+                'alat'               	=> $this->format_money($base, $rs->fields['alat']),
+                'tdk'               	=> $this->format_money($base, $rs->fields['tdk']),
+                'lab'               	=> $this->format_money($base, $rs->fields['lab']),
+                'rad'               	=> $this->format_money($base, $rs->fields['rad']),
+                'kamar'               	=> $this->format_money($base, $rs->fields['kamar']),
+                'visit'               	=> $this->format_money($base, $rs->fields['visit']),
+                'operasi'               => $this->format_money($base, $rs->fields['operasi']),
+                'persalinan'          	=> $this->format_money($base, $rs->fields['persalinan']),
+                'obat'               	=> $this->format_money($base, $rs->fields['obat']),
+                'facility'             	=> $this->format_money($base, $rs->fields['facility']),
+                'mcu'               	=> $this->format_money($base, $rs->fields['mcu']),
+                'paket'               	=> $this->format_money($base, $rs->fields['paket']),
+                'darah'               	=> $this->format_money($base, $rs->fields['darah']),
+                'ambulance'            	=> $this->format_money($base, $rs->fields['ambulance']),
+                'hemo'               	=> $this->format_money($base, $rs->fields['hemo']),
+                'rehab'               	=> $this->format_money($base, $rs->fields['rehab']),
+                'biaya_lain'   		 	=> $this->format_money($base, $rs->fields['biaya_lain']),
+                'subtotal'             	=> $this->format_money($base, $rs->fields['subtotal']),
+                'disc'              	=> $this->format_money($base, $rs->fields['disc']),
+                'rounding'             	=> $this->format_money($base, $rs->fields['rounding']),
+                'total'               	=> $this->format_money($base, $rs->fields['total']),
+                'piutang'             	=> $this->format_money($base, $rs->fields['piutang']),
+								'piutang_tambahan'      => $this->format_money($base, $rs->fields['piutang_tambahan']),
+								'piutang_karyawan'      => $this->format_money($base, $rs->fields['piutang_karyawan']),
+                'diskon'               	=> $this->format_money($base, $rs->fields['diskon']),
+                'transfer'             	=> $this->format_money($base, $rs->fields['transfer']),
+                'cash'               	=> $this->format_money($base, $rs->fields['cash']),
+                'dp'       	        	=> $this->format_money($base, $rs->fields['dp']),
+                'credit_bca'            => $this->format_money($base, $rs->fields['credit_bca']),
+                'credit_bri'            => $this->format_money($base, $rs->fields['credit_bri']),
+                'credit_cimb'           => $this->format_money($base, $rs->fields['credit_cimb']),
+                'credit_mandiri'        => $this->format_money($base, $rs->fields['credit_mandiri']),
+                'debet_bca'        	  	=> $this->format_money($base, $rs->fields['debet_bca']),
+                'debet_bri'            	=> $this->format_money($base, $rs->fields['debet_bri']),
+                'debet_cimb'            => $this->format_money($base, $rs->fields['debet_cimb']),
+                'debet_mandiri'         => $this->format_money($base, $rs->fields['debet_mandiri']),
+				'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
+				'VSALES_TYPE'                 => $rs->fields['sales_type'],
+                'VSALES_TYPE_TAMBAHAN'        => $rs->fields['sales_type_tambahan'],
+				'VPASIEN_TYPE'			=> $rs->fields['type_name'],
+				'VTPA_NAME'			=> $rs->fields['tpa_name'],
+				'VFIRM_TPA'			=> $rs->fields['firm_tpa'],
+				'VPERUSAHAAN'			=> $rs->fields['perusahaan'],
+				'VTIPE_RUJUK'			=> $rs->fields['tipe_rujuk'],
+				'VNAMA_RUJUK'			=> $rs->fields['nama_rujuk'],
+				'VASAL_RUJUK'			=> $rs->fields['asal_rujuk'],
+				'VTYPE_COB'				=> $rs->fields['type_cob'],
+        'VTIPE_SALES' => $rs->fields['tipe_sales'],  
+            ));
+
+            $tot_adm += $rs->fields['adm'];
+			$tot_alat += $rs->fields['alat'];
+			$tot_tdk += $rs->fields['tdk'];
+			$tot_lab += $rs->fields['lab'];
+			$tot_rad += $rs->fields['rad'];
+			$tot_kamar += $rs->fields['kamar'];
+			$tot_visit += $rs->fields['visit'];
+			$tot_operasi += $rs->fields['operasi'];
+			$tot_persalinan += $rs->fields['persalinan'];
+			$tot_obat += $rs->fields['obat'];
+			$tot_facility += $rs->fields['facility'];
+			$tot_mcu += $rs->fields['mcu'];
+			$tot_paket += $rs->fields['paket'];
+			$tot_darah += $rs->fields['darah'];
+			$tot_ambulance += $rs->fields['ambulance'];
+			$tot_hemo += $rs->fields['hemo'];
+			$tot_rehab += $rs->fields['rehab'];
+			$tot_biaya_lain += $rs->fields['biaya_lain'];
+			$tot_subtotal += $rs->fields['subtotal'];
+			$tot_disc += $rs->fields['disc'];
+			$tot_rounding += $rs->fields['rounding'];
+			$tot_total += $rs->fields['total'];
+			$tot_piutang += $rs->fields['piutang'];
+			$tot_piutang_tambahan += $rs->fields['piutang_tambahan'];
+			$tot_piutang_karyawan += $rs->fields['piutang_karyawan'];
+			$tot_diskon += $rs->fields['diskon'];
+			$tot_transfer += $rs->fields['transfer'];
+			$tot_cash += $rs->fields['cash'];
+			$tot_dp += $rs->fields['dp'];
+			$tot_credit_bca += $rs->fields['credit_bca'];
+			$tot_credit_bri += $rs->fields['credit_bri'];
+			$tot_credit_cimb += $rs->fields['credit_cimb'];
+			$tot_credit_mandiri += $rs->fields['credit_mandiri'];
+			$tot_debet_bca += $rs->fields['debet_bca'];
+			$tot_debet_bri += $rs->fields['debet_bri'];
+			$tot_debet_cimb += $rs->fields['debet_cimb'];
+			$tot_debet_mandiri += $rs->fields['debet_mandiri'];
+			$tot_multipayment += $rs->fields['multipayment'];
+
+            $tpl->parseConcatDynamic('row');
+            $rs->MoveNext();
+        }
+
+
+        $this->_infors($base, $tpl);
+
+				$sql_tipe = "SELECT 'Rawat Jalan' as name, 'f' as id UNION ALL SELECT 'Rawat Inap' as name, 't' as id ORDER BY name ASC";
+        $rs_tipe = $base->dbQuery($sql_tipe);
+        $cb_tipe = $rs_tipe->getMenu2('is_inpatient',$is_inpatient,false,false,0,"class='textboxt' id='is_inpatient'");
+
+				$sqlf = "SELECT 'UMUM' AS ifirm_name, -1 AS ifirm_id UNION
+                    SELECT ifirm_name, ifirm_id FROM insurance_firm
+                    ORDER BY ifirm_name";
+        $rsf = $base->dbquery($sqlf);
+        $cb_firm = $rsf->getMenu2('ifirm_id',$ifirm_id,true,false,0,"class='textboxt' id='ifirm_id'");
+
+				$sqlg = " SELECT fgname, fgid FROM firm_group
+                    ORDER BY fgname";
+        $rsg = $base->dbquery($sqlg);
+        $cb_grup = $rsg->getMenu2('fgid',$fgid,true,true,0,"class='textboxt' id='fgid'");
+
+	$rs_tipe_sales = $base->dbQuery("
+                SELECT 'Pribadi' AS id, 'Pribadi' AS name
+                UNION ALL
+                SELECT 'BPJS Kesehatan' AS id, 'BPJS Kesehatan' AS name
+                UNION ALL
+                SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
+                UNION ALL
+                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                UNION ALL
+		SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
+
+        $tpl->assign(array(
+            'TITLE'                 => ('Laporan Pendapatan dan Tipe Sales'),
+						'CB_TIPE'               => $cb_tipe,
+						'CB_FIRM'								=> $cb_firm,
+						'CB_GRUP'								=> $cb_grup,
+            'VTGL1'                 => $tgl1,
+            'VTGL2'                 => $tgl2,
+						'VFGID_JADI'						=> $fgid_jadi,
+            'tot_adm'              	=> $this->format_money($base, $tot_adm),
+            'tot_alat'              => $this->format_money($base, $tot_alat),
+            'tot_tdk'              	=> $this->format_money($base, $tot_tdk),
+            'tot_lab'              	=> $this->format_money($base, $tot_lab),
+            'tot_rad'              	=> $this->format_money($base, $tot_rad),
+            'tot_kamar'             => $this->format_money($base, $tot_kamar),
+            'tot_visit'             => $this->format_money($base, $tot_visit),
+            'tot_operasi'           => $this->format_money($base, $tot_operasi),
+            'tot_persalinan'   		=> $this->format_money($base, $tot_persalinan),
+            'tot_obat'              => $this->format_money($base, $tot_obat),
+            'tot_facility'          => $this->format_money($base, $tot_facility),
+            'tot_mcu'               => $this->format_money($base, $tot_mcu),
+            'tot_paket'             => $this->format_money($base, $tot_paket),
+            'tot_darah'             => $this->format_money($base, $tot_darah),
+            'tot_ambulance'    		=> $this->format_money($base, $tot_ambulance),
+            'tot_hemo'              => $this->format_money($base, $tot_hemo),
+            'tot_rehab'             => $this->format_money($base, $tot_rehab),
+            'tot_biaya_lain'        => $this->format_money($base, $tot_biaya_lain),
+            'tot_subtotal'          => $this->format_money($base, $tot_subtotal),
+            'tot_disc'              => $this->format_money($base, $tot_disc),
+            'tot_rounding'          => $this->format_money($base, $tot_rounding),
+            'tot_total'             => $this->format_money($base, $tot_total),
+            'tot_piutang'           => $this->format_money($base, $tot_piutang),
+						'tot_piutang_tambahan'  => $this->format_money($base, $tot_piutang_tambahan),
+						'tot_piutang_karyawan'  => $this->format_money($base, $tot_piutang_karyawan),
+            'tot_diskon'            => $this->format_money($base, $tot_diskon),
+            'tot_transfer'          => $this->format_money($base, $tot_transfer),
+            'tot_cash'              => $this->format_money($base, $tot_cash),
+            'tot_dp'                => $this->format_money($base, $tot_dp),
+            'tot_credit_bca'        => $this->format_money($base, $tot_credit_bca),
+            'tot_credit_bri'        => $this->format_money($base, $tot_credit_bri),
+            'tot_credit_cimb'       => $this->format_money($base, $tot_credit_cimb),
+            'tot_credit_mandiri'    => $this->format_money($base, $tot_credit_mandiri),
+            'tot_debet_bca'         => $this->format_money($base, $tot_debet_bca),
+            'tot_debet_bri'         => $this->format_money($base, $tot_debet_bri),
+            'tot_debet_cimb'        => $this->format_money($base, $tot_debet_cimb),
+            'tot_debet_mandiri'     => $this->format_money($base, $tot_debet_mandiri),
+						'tot_multipayment'      => $this->format_money($base, $tot_multipayment),
+            'SID'                   => MYSID,
+						'VTGL1'                 => $tgl1,
+            'VTG1'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
+            'VTGL2'                 => $tgl2,
+            'VTG2'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+
+	    'NORM' => $norm,
+	    'NAMA_PASIEN' => $nama_pasien,
+	    'NOREG' => $noreg,
+	    'CB_TIPE_SALES' => $cb_tipe_sales,
+        ));
+
+        $this->tpl = $tpl;
+    } /*}}}*/
 
 }
 ?>

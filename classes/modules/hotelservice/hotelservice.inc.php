@@ -1134,7 +1134,7 @@ class hotelservice extends modules
 	//----------------Manajemen Hotel Service------------------
 	function sub_service_manage($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid==1)$base->db->debug=true;
+		//if($_SESSION['userdata']->pid==1)$base->db->debug=true;
 		$tpl  = $base->_get_tpl('manage_inap.html');
 		$tpl->defineDynamicBlock('row');
 
@@ -1142,14 +1142,14 @@ class hotelservice extends modules
 		if(strtolower($mod)=='crm_harga_bed'){
 			$judul = 'Daftar Tarif Kelas';
 			$tpl->Assign(array(
-        	'F_CRM' => $base->getLang(''),
-			'F_INP' => $base->getLang('none'),
+				'F_CRM' => $base->getLang(''),	
+				'F_INP' => $base->getLang('none'),
 			));
 		}else{
 			$judul = 'Manajemen Ruang Inap';
 			$tpl->Assign(array(
-        	'F_CRM' => $base->getLang('none'),
-			'F_INP' => $base->getLang(''),
+				'F_CRM' => $base->getLang('none'),
+				'F_INP' => $base->getLang(''),
 			));
 		}
 

@@ -81,6 +81,17 @@ $(document).ready(function() {
 		}
 	});
 
+	$('#is_reuse').change(function () {
+		if ($(this).is(':checked')) {
+			$('#limit_reuse').css('display', '');
+			$('#special_reuse').css('display', '');
+		} else {
+			$('#special_reuse').css('display', 'none');
+			$('#limit_reuse').css('display', 'none');
+		}
+	});
+
+
 	if($('#id_gambar').attr('src') != ''){
 		$('#id_gambar').css('display','');
 	}else{
@@ -481,7 +492,7 @@ function set_val(id){
 	var regpid = datasplit[0];
 	//window.location.replace('?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&{sid}');
 
-  restoreMoney();
+  // restoreMoney(); ini udah di panggil pada saat klik tombol submit di function chkform_
 	frm.submit();
   setMoney();
 }
@@ -1061,7 +1072,7 @@ $('#preview').html('');
 							<input type="radio" name="jenis_penjamin" value="bpjs" {c_bpjs} > BPJS 
 							<input type="radio" name="jenis_penjamin" value="inhealth" {c_inhealth} > Inhealth -->
 							<input type="checkbox" name="jenis_penjamin_umum" id="jenis_penjamin_umum" class="jenis_penjamin" value="t" {c_umum} > Umum
-              <input type="checkbox" name="jenis_penjamin_bpjs" id="jenis_penjamin_bpjs" class="jenis_penjamin" value="t" {c_bpjs} > BPJS
+              				<input type="checkbox" name="jenis_penjamin_bpjs" id="jenis_penjamin_bpjs" class="jenis_penjamin" value="t" {c_bpjs} > BPJS
 						</span>
 					</div>
 				</fieldset>
@@ -1091,7 +1102,38 @@ $('#preview').html('');
 						</span>
 					</div>
 				</fieldset>
-
+				<fieldset class="egt" style="display: ;" {HIDE_IS_EDIT_HNA}>
+					<div>
+						<label>{{Is Reuse}}</label>
+						<span>
+              				<input type="checkbox" name="is_reuse" id="is_reuse" class="is_reuse" {c_reuse} >
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="egt" {SHOW_ON_LOG} {HIDE_IS_EDIT_HNA}>
+                                        <div>
+                                                <label>{{Is Rutin}}</label>
+                                                <span>
+                                        <input type="checkbox" name="is_rutin" id="is_rutin" {cb_rutin} value='t'/>
+                                                </span>
+                                        </div>
+                                </fieldset>
+				<fieldset class="sxt"  id="limit_reuse" {DISP_REUSE} {HIDE_IS_EDIT_HNA}>
+					<div>
+						<label>{{Limit Reuse}}</label>
+						<span>
+							<input type="text" name="limit_reuse" value="{vlimit_reuse}"> 
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="sxt"  id="special_reuse" {DISP_REUSE} {HIDE_IS_EDIT_HNA}>
+					<div>
+						<label>{{Special Reuse}}</label>
+						<span>
+							<input type="checkbox" name="special_reuse" class="special_reuse" {special_reuse} >
+						</span>
+					</div>
+				</fieldset>
 			</fieldset>
 			<!-- E: Left Side -->
 

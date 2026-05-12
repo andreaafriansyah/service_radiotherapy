@@ -1898,27 +1898,28 @@ class farmasi_purchasing extends modules
                 COALESCE(tmp_pr.jumlah_app, 0) AS jumlah_app, COALESCE(tmp_po.jumlah_po, 0) AS jumlah_po, COALESCE(ss.stok_pakai_apotek, 0) AS stok_pakai_apotek,
                 (COALESCE(h.min_gudang, 0) + COALESCE(h.buffer_gudang, 0)) AS min_buffer_gudang, (COALESCE(h.min_apotek, 0) + COALESCE(h.buffer_apotek, 0)) AS min_buffer_apotek
               FROM mst_barang a
-              LEFT JOIN (SELECT gt.kode_brg, SUM(CASE WHEN gt.kode_gk IN (1,77) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai,
-                  SUM(CASE WHEN gt.kode_gk NOT IN (1,77) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai_apotek,
-                  SUM(CASE WHEN gt.kode_gk IN (1,77) AND DATE(gt.reff_date) > DATE(NOW()) THEN gt.vol * bs.isikecil ELSE 0 END) AS volume_sisa,
+              LEFT JOIN (SELECT gt.kode_brg, SUM(CASE WHEN gt.kode_gk IN (1,77,$kode_gks) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai,
+                  SUM(CASE WHEN gt.kode_gk NOT IN (1,77,$kode_gks) THEN gt.vol * bs.isikecil ELSE 0 END) AS stok_pakai_apotek,
+                  SUM(CASE WHEN gt.kode_gk IN (1,77,$kode_gks) AND DATE(gt.reff_date) > DATE(NOW()) THEN gt.vol * bs.isikecil ELSE 0 END) AS volume_sisa,
                   SUM(CASE WHEN DATE(gt.reff_date) <= DATE(NOW()) THEN 0 ELSE gt.vol * bs.isikecil END) AS stok_sisa
                 FROM gl_transdetail gt
                 INNER JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg AND bs.kode_satuan = gt.kode_satuan
                 WHERE gt.kode_brg IS NOT NULL AND gt.kode_gk IS NOT NULL AND gt.vol IS NOT NULL AND gt.reff_date IS NOT NULL
-                  AND gt.kode_satuan IS NOT NULL AND gt.gttid IS NOT NULL AND gt.kode_gk IN (1,77)
+                  AND gt.kode_satuan IS NOT NULL AND gt.gttid IS NOT NULL AND gt.kode_gk IN (1,77,$kode_gks)
                 GROUP BY gt.kode_brg) ss ON a.kode_brg = ss.kode_brg
-              INNER JOIN mst_golongan f ON f.kode_golongan = a.kode_golbrg AND (f.is_log = 'f' OR f.is_log IS NULL)
+              INNER JOIN mst_golongan f ON f.kode_golongan = a.kode_golbrg AND $addJOIN
               LEFT JOIN obatsupplier g ON a.kode_brg = g.kode_brg AND g.is_supplier_utama = 't'
               LEFT JOIN (SELECT kode_brg, SUM(stok_min) AS stok_min, SUM(stok_max) AS stok_max, SUM(buffer) AS buffer,
-                  SUM(CASE WHEN kode_gk IN (1,77) THEN stok_min ELSE 0 END) AS min_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77) THEN stok_min ELSE 0 END) AS min_apotek,
-                  SUM(CASE WHEN kode_gk IN (1,77) THEN buffer ELSE 0 END) AS buffer_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77) THEN buffer ELSE 0 END) AS buffer_apotek
+                  SUM(CASE WHEN kode_gk IN (1,77,$kode_gks) THEN stok_min ELSE 0 END) AS min_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77,$kode_gks) THEN stok_min ELSE 0 END) AS min_apotek,
+                  SUM(CASE WHEN kode_gk IN (1,77,$kode_gks) THEN buffer ELSE 0 END) AS buffer_gudang, SUM(CASE WHEN kode_gk NOT IN (1,77,$kode_gks) THEN buffer ELSE 0 END) AS buffer_apotek
                 FROM mst_setup_minimal
-                WHERE kode_gk IN (1,77)
+                WHERE kode_gk IN (1,77,$kode_gks)
                 GROUP BY kode_brg) h ON a.kode_brg = h.kode_brg
               LEFT JOIN temp_outstanding_pr tmp_pr ON a.kode_brg = tmp_pr.kode_brg
               LEFT JOIN temp_outstanding_po tmp_po ON a.kode_brg = tmp_po.kode_brg
-              WHERE a.is_aktif = TRUE AND h.stok_min NOTNULL AND h.stok_max NOTNULL AND COALESCE(ss.volume_sisa, 0) < COALESCE(h.stok_max, 0)
+              WHERE a.is_aktif = TRUE AND h.stok_min NOTNULL AND h.stok_max NOTNULL AND COALESCE(ss.volume_sisa, 0) < COALESCE(h.stok_min, 0)
                 AND UPPER(a.kode_brg || a.nama_brg) LIKE UPPER('%$keyw%') $addSQL";
+
 
       $sql = "SELECT data_pr.*
               FROM ($sql) AS data_pr
@@ -5122,7 +5123,7 @@ if ($config_tte != '') {
 		function sub_popup_select_item_po_rev($base)/*{{{*/
 		 {
 			//$base->db->debug = true;
-			 if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG
+			 #if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG
 			$tpl = $base->_get_tpl('select_mst_barang_po_rev.html');
 			if ($this->get_var('is_multi') == 'yes')
 			{
@@ -5205,8 +5206,8 @@ if ($config_tte != '') {
 
 					// $addSql .= " AND ";
 					//sfii tambah a.status_item,
-					$sql ="SELECT g.is_fixed_asset,a.status_item, d.is_oot,d.is_askes,a.kode_supp_app, a.nomorpr_d, a.apidd, a.apid, a.jumlah_app, sum(COALESCE(b.banyak,0)) AS jumlah_po, 
-								(a.jumlah_app - sum(COALESCE(b.banyak,0))) AS jum_belum, a.satuan_app AS kode_satuan, 
+					$sql ="SELECT g.is_fixed_asset,a.status_item, d.is_oot,d.is_askes,a.kode_supp_app, a.nomorpr_d, a.apidd, a.apid, a.jumlah_app, SUM(CASE WHEN bc.is_reject IS NOT TRUE THEN COALESCE(bb.banyak,0) ELSE 0 END) AS jumlah_po, 
+								(a.jumlah_app - SUM(CASE WHEN bc.is_reject IS NOT TRUE THEN COALESCE(bb.banyak,0) ELSE 0 END)) AS jum_belum, a.satuan_app AS kode_satuan, 
 								 a.harga_app AS harga, a.discount_app As diskon, a.disc_persen_app, a.kode_brg, 
 								 /* d.nama_brg */ (CASE WHEN d.nama_brg IS NULL THEN h.nama_barang ELSE d.nama_brg END) AS nama_brg, -- is_bayangan
 								 (CASE WHEN d.kode_brg IS NULL THEN 'bayangan' ELSE 'master' END) AS pr_type, -- is_bayangan
@@ -5217,10 +5218,12 @@ if ($config_tte != '') {
 										INNER JOIN approval_proses aa ON a.apid = aa.apid
 										INNER JOIN spb_gudang_kecil ab ON aa.nomorpr = ab.kode_spbgk
 										-- LEFT JOIN spb_gudang_besar_d b ON a.nomorpr_d=b.nomorpr_d
-										LEFT JOIN (SELECT bb.nomorpr_d, SUM(bb.banyak) AS banyak
+										LEFT JOIN spb_gudang_besar_d bb ON a.nomorpr_d = bb.nomorpr_d
+	  									LEFT JOIN spb_gudang_besar bc ON bb.po_id = bc.po_id
+										/*LEFT JOIN (SELECT bb.nomorpr_d, SUM(bb.banyak) AS banyak
 											FROM spb_gudang_besar_d bb
 											INNER JOIN spb_gudang_besar bc ON bb.po_id = bc.po_id AND bc.is_reject IS NOT TRUE
-											GROUP BY bb.nomorpr_d) b ON a.nomorpr_d = b.nomorpr_d
+											GROUP BY bb.nomorpr_d) b ON a.nomorpr_d = b.nomorpr_d*/
 										LEFT JOIN mst_supplier su ON (a.kode_supp_app=su.kode_supp)
 										INNER JOIN approval_proses c ON (a.apid=c.apid AND c.is_proccesed_all=TRUE)
 										-- is_bayangan
@@ -5239,9 +5242,31 @@ if ($config_tte != '') {
                         a.kode_supp_app, c.approval_date, g.is_consignee, d.kode_golbrg, d.kel_brg
                           ,COALESCE(su.nama_supp,''),su.duedate,c.total_app,g.is_fixed_asset
 													, i.keterangan
-               HAVING a.jumlah_app > sum(COALESCE(b.banyak,0)) {$addSql} {$addsql} -- adam fixing
+               HAVING a.jumlah_app > SUM(CASE WHEN bc.is_reject IS NOT TRUE THEN COALESCE(bb.banyak,0) ELSE 0 END) {$addSql} {$addsql} -- adam fixing
                ORDER BY c.approval_date DESC
                --a.nomorpr_d DESC
+               ";
+
+		$sql_kode_barang ="SELECT DISTINCT a.kode_brg
+                                                                 FROM approval_proses_d a
+                                                                                INNER JOIN approval_proses aa ON a.apid = aa.apid
+                                                                                INNER JOIN spb_gudang_kecil ab ON aa.nomorpr = ab.kode_spbgk
+                                                                                -- LEFT JOIN spb_gudang_besar_d b ON a.nomorpr_d=b.nomorpr_d
+                                                                                LEFT JOIN spb_gudang_besar_d bb ON a.nomorpr_d = bb.nomorpr_d
+                                                                                LEFT JOIN spb_gudang_besar bc ON bb.po_id = bc.po_id
+                                                                                INNER JOIN approval_proses c ON (a.apid=c.apid AND c.is_proccesed_all=TRUE)
+                                                                                LEFT JOIN mst_barang d ON d.kode_brg=a.kode_brg
+                                                                                LEFT JOIN mst_kel_brg g ON (d.kel_brg=g.kel_brg)
+                                                                                INNER JOIN spb_gudang_kecil_d h ON h.kode_spbgk_d = a.nomorpr_d
+                                                                                -- is_bayangan
+                                                                 WHERE 1=1 AND NOT(h.is_approve AND COALESCE(h.stop_id, 0) <> 0) $addwhere $add_aset
+		GROUP BY a.nomorpr_d, a.apidd, a.apid, a.apidd_app_type, a.jumlah_app,d.is_oot,d.is_askes, 
+        a.satuan_app, a.harga_app, a.discount_app, a.disc_persen_app, a.kode_brg, 
+        d.kode_brg, -- is_bayangan
+        /* d.nama_brg */ (CASE WHEN d.nama_brg IS NULL THEN h.nama_barang ELSE d.nama_brg END), -- is_bayangan
+        a.kode_supp_app, c.approval_date, g.is_consignee, d.kode_golbrg, d.kel_brg
+          ,c.total_app,g.is_fixed_asset
+               HAVING a.jumlah_app > SUM(CASE WHEN bc.is_reject IS NOT TRUE THEN COALESCE(bb.banyak,0) ELSE 0 END) {$addSql} {$addsql} -- adam fixing
                ";
 	} 
     else 
@@ -5257,6 +5282,12 @@ if ($config_tte != '') {
 				   WHERE 1=1 {$addSql2} AND d.is_aktif='t' $addJOIN
 						AND (UPPER(d.kode_brg) LIKE UPPER('%".trim($keyw)."%') OR UPPER(d.nama_brg) LIKE UPPER('%".trim($keyw)."%'))
 					ORDER BY d.nama_brg";
+		$sql_kode_barang = "SELECT d.kode_brg FROM mst_barang d
+                                                INNER JOIN mst_kel_brg g ON (d.kel_brg=g.kel_brg)
+                                                LEFT JOIN obatsupplier h ON d.kode_brg=h.kode_brg and h.kode_supp='{$kode_supp}'
+                                   WHERE 1=1 {$addSql2} AND d.is_aktif='t' $addJOIN
+                                                AND (UPPER(d.kode_brg) LIKE UPPER('%".trim($keyw)."%') OR UPPER(d.nama_brg) LIKE UPPER('%".trim($keyw)."%'))
+                                        ORDER BY d.nama_brg";
 	}
     // echo "<pre>$sql</pre>";
 //    $base->db->debug =true;
@@ -5294,6 +5325,27 @@ if ($config_tte != '') {
         
     $no=1*$arr['row']*$base->kcfg['maxnum'];
     $id=0;
+
+    $arr_sat_kecil = array();
+    $rs_sat_kecil = $base->dbQuery("SELECT kode_brg, kode_satuan, isikecil
+	FROM (
+   		SELECT *,ROW_NUMBER() OVER (PARTITION BY kode_brg ORDER BY isikecil ASC) AS rn
+    		FROM barang_satuan
+    		WHERE kode_brg IN (
+    			$sql_kode_barang
+    		)
+      		AND is_aktif IS TRUE
+	) t
+	WHERE rn = 1");
+    while(!$rs_sat_kecil->EOF){
+	$datana = array(
+		'kode_satuan' => $rs_sat_kecil->fields['kode_satuan'],
+		'isikecil' => $rs_sat_kecil->fields['isikecil'],
+	);
+	$arr_sat_kecil[$rs_sat_kecil->fields['kode_brg']] = $datana;
+   	$rs_sat_kecil->moveNext();
+    }
+
     while ((!$rs->EOF) AND ($asalbarang=='pr'))
     {
         $jum_app   = $rs->fields['jumlah_app'];
@@ -5329,7 +5381,14 @@ if ($config_tte != '') {
           $asset_txt = '';
         }
 
-				$rs_sat_kecil = $base->dbQuery("SELECT kode_satuan, isikecil FROM barang_satuan WHERE kode_brg = '".$rs->fields['kode_brg']."' and is_aktif iS TRUE ORDER BY isikecil ASC LIMIT 1");
+	if($arr_sat_kecil[$rs->fields['kode_brg']]){
+		$ini_kode_satuan = $arr_sat_kecil[$rs->fields['kode_brg']]['kode_satuan'];
+		$ini_isi_kecil = $arr_sat_kecil[$rs->fields['kode_brg']]['isikecil'];
+	} else {
+		$rs_sat_kecil = $base->dbQuery("SELECT kode_satuan, isikecil FROM barang_satuan WHERE kode_brg = '".$rs->fields['kode_brg']."' and is_aktif iS TRUE ORDER BY isikecil ASC LIMIT 1");
+		$ini_kode_satuan = $rs_sat_kecil->fields['kode_satuan'];
+		$ini_isi_kecil = $rs_sat_kecil->fields['isikecil'];
+	}
 
     		$tpl->AssignDynamic('row', array(
                 'VNO'              => $no,
@@ -5367,8 +5426,8 @@ if ($config_tte != '') {
                 'VDUEDATE'    => $rs->fields['duedate'],
                 'VPRTYPE'          => $rs->fields['pr_type'] == 'bayangan' ? 'PR Bayangan' : 'Master Data', // is_bayangan
                 'VTYPE'            => $rs->fields['pr_type'], // is_bayangan
-								'VSATKECIL'        => $rs_sat_kecil->fields['kode_satuan'],
-				        'VSATKECIL_JML'    => $rs_sat_kecil->fields['isikecil'], 
+								'VSATKECIL'        => $ini_kode_satuan, //$rs_sat_kecil->fields['kode_satuan'],
+				        'VSATKECIL_JML'    => $ini_isi_kecil, //$rs_sat_kecil->fields['isikecil'], 
 								'VKONVERS'  => $this->get_list_satuan($base, $rs->fields['kode_brg']),
                 'VKETERANGAN' 		=> nl2br($rs->fields['keterangan']),
     		));
@@ -7224,6 +7283,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       $gabung     = $this->get_var('gabung', 'f'); 
       $from = $this->get_var('from', '', 'txt');
       $po_id = $this->get_var('po_id', '','txt');
+      $is_breakdown = $this->get_var('is_breakdown', 'f');
 	  //if($_SESSION['userdata']->pid=='1')$base->db->debug=true;
       $tpl->assign(array(
 			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none !important' : '',
@@ -7429,6 +7489,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       
       $no = 1;
       $total = 0; 
+      $total_ppn_breakdown = 0;
       $ppn  = $rs->fields['ppnrp'] > 0 ? $rs->fields['ppnrp'] / $rs->fields['curr_rate'] : 0;
       $ongkir  = $rs->fields['ongkir'] > 0 ? $rs->fields['ongkir'] / $rs->fields['curr_rate'] : 0;
 	//if($_SESSION['userdata']->pid==1) echo $ppn . ' :: ' . $rs->fields['ppnrp'] .' / '. $rs->fields['curr_rate'];
@@ -7440,6 +7501,12 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 
           $disc   = ($rs->fields['discount_rp']/$rs->fields['curr_rate'])*$rs->fields['banyak'];
           $subtot = $rs->fields['subtot']/$rs->fields['curr_rate'];
+
+          if ($rs->fields['is_fixed_asset'] == 't' && $is_breakdown == 't' && $rs->fields['ppnrp'] == 0) {
+              $ppn_asset = $subtot * 0.11;
+              $total_ppn_breakdown += $ppn_asset; // Masukkan ke penampung PPN
+          }
+
           $total  = $total + $subtot;
           
           //format tampilan
@@ -7589,12 +7656,19 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       #PREKUSOR
       $no2 = 1;
 			$subtot_all = 0;
+      
       while(!$rs_pre->EOF)
       {
           if ($rs_pre->fields['is_consignee'] == 't') $konsinyasi_title_pre = true;
 
           $disc   = ($rs_pre->fields['discount_rp']/$rs_pre->fields['curr_rate'])*$rs_pre->fields['banyak'];
           $subtot = $rs_pre->fields['subtot']/$rs_pre->fields['curr_rate'];
+
+          if ($rs->fields['is_fixed_asset'] == 't' && $is_breakdown == 't' && $rs->fields['ppnrp'] == 0) {
+              $ppn_asset = $subtot * 0.11;
+              $subtot = $subtot - $ppn_asset; // Kurangi subtotal 11%
+          }
+
           $total  = $total + $subtot;
 					$subtot_all += $subtot;
           
@@ -7735,7 +7809,9 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
           $rs_oot->movenext();
       }
 
+      $ppn = $ppn + $total_ppn_breakdown;
 
+      $subtot_all = $subtot_all - $total_ppn_breakdown;
 
       //format tampilan
       if($gcid=='1')
@@ -7840,14 +7916,15 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 			
       // echo $kode_spbgb;
       $supp = $base->dbQuery("SELECT 
-                                d.nama_supp, d.kode_supp, d.alamat_supp, d.tlp
+                                d.nama_supp, d.kode_supp, d.alamat_supp, d.tlp, h.is_fixed_asset, a.ppnrp
                                 FROM spb_gudang_besar_d a
                                 INNER JOIN spb_gudang_besar b ON (b.po_id=a.po_id)
                                 INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
                                 INNER JOIN mst_supplier d ON (TRIM(d.kode_supp)=TRIM(b.kode_supp))
+                                INNER JOIN mst_kel_brg h ON h.kel_brg = c.kel_brg
                                 LEFT JOIN gl_currency e ON (e.gcid=a.gcid)
                                 WHERE b.kode_spbgb='{$this->get_var('kode_spbgb')}'
-                                GROUP by d.kode_supp
+                                GROUP by d.kode_supp, h.is_fixed_asset, a.ppnrp
                                 ORDER BY d.nama_supp");
       $disp_g1 = '';
       $disp_g2 = '';
@@ -7900,6 +7977,9 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'VAPOTEKER_SIPA'    => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'apotek_sp'"),
             'VNAMA_PENYELENGGARA'    => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'nama_penyelenggara'"),
             'RS NAME'    => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ar_company_rek'"),
+            'IS_BREAKDOWN' => $is_breakdown,
+            'LABEL_BREAKDOWN' => $is_breakdown == 't' ? 'Normal View' : 'Breakdown PPN Asset',
+            'VDISP_PPN_ASSET' => ($supp->fields['is_fixed_asset'] == 't' && $supp->fields['ppnrp'] == 0) ? '' : 'none',
       ));
       
       $this->tpl = $tpl;
@@ -9780,6 +9860,9 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			-- , CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, jb.create_time::TIMESTAMP)), 0), 1) as durasi_po_grn
 			-- DATA GRN
+			-- ESIGN
+			, TO_CHAR(ed.latest_upload_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') as esign_time
+			-- ESIGN
 		$addFROM
 		-- APPROVAL PR
 		LEFT JOIN approval_proses_d pa ON a.kode_spbgk_d = pa.nomorpr_d
@@ -9799,9 +9882,13 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 		 AND LEFT(sa.apidd_app_type, LENGTH(sa.apidd_app_type) - 1)::int = -1
 		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
+
+		--Start Esign
+		LEFT JOIN esign_document ed ON jb.po_id = ed.reff_id AND ed.source = 'purchasing'
+		--END Esign
 		WHERE 1=1 AND b.is_purchase = 't' {$addsql}
 		GROUP BY b.kode_po, a.kode_po_d, c.kode_brg, e.kode_pabrik, pa.apidd, p.apid, qa.apidd, q.apid, ra.apidd, r.apid, sa.apidd, s.apid,
-			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid
+			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid, ed.latest_upload_time
 		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, kb.trans_date DESC";
 
     if (!empty($this->P)) $arr = $this->P;
@@ -9910,6 +9997,7 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
         'VAPPROVAL_PO_2'      => $rs->fields['approval_po_2'],
         'VAPPROVAL_PO_3'      => $rs->fields['approval_po_3'],
         'VAPPROVAL_PO_STATUS' => $rs->fields['approval_po_status'],
+	'VESIGN_TIME' => $rs->fields['esign_time'],
 			);
 
 			$data_pr = array(
@@ -9985,7 +10073,7 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			'VAPPROVAL_PR_1', 'VAPPROVAL_PR_2', 'VAPPROVAL_PR_3', 'VAPPROVAL_PR_LAST', 'VAPPROVAL_PR_STATUS',
 			'VKODE_PO', 'VTANGGAL_PO', 'VBANYAK_PO', 'VHARGA_PO', 'VDISKON_PO', 'VDISKON_RP_PO', 'VSUBTOT_PO',
 			'VPPN_PO', 'VPPNRP_PO', 'VGTOTAL_PO', 'VKETERANGAN_PO', 'VSUPP_PO', 'VAPPROVAL_PO_1', 'VAPPROVAL_PO_2',
-			'VAPPROVAL_PO_3', 'VAPPROVAL_PO_STATUS', 'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN',
+			'VAPPROVAL_PO_3', 'VAPPROVAL_PO_STATUS', 'VESIGN_TIME', 'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN',
 			'VBANYAK_PENERIMAAN', 'VHARGA_GRN', 'VDISKON_GRN', 'VDISKON_RP_GRN', 'VSUBTOT_GRN', 'VPPN_GRN',
 			'VPPN_RP_GRN', 'VGTOTAL_GRN', 'VKETERANGAN_GRN', 'VDURASI_PO_GR', 'VKEL_BRG', 'VPRINCIPAL_BRG',
 		);

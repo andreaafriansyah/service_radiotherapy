@@ -87,7 +87,7 @@ function preview_print(is_excel)
 
 		<div class="padding-10 form-bg">
 
-			<fieldset class="fot" id="showperiode" {DISPPERIOD}>
+			<fieldset class="fot" id="showperiode">
 				<div>
 					<label class="float-fix">{PERIODE}</label>
 					<input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
@@ -118,7 +118,7 @@ function preview_print(is_excel)
 				<div>
 					<label>{STATUSORDER}</label>
 					<span>
-						<input name="stator" type="radio" value="buka" {CHKBUKA} onchange="disp_period('f');" id="stator" /> {buka}
+						<input name="stator" type="radio" value="buka" {CHKBUKA} onchange="disp_period('t');" id="stator" /> {buka}
 						<input name="stator" type="radio" value="tutup" {CHKTUTUP} onchange="disp_period('t');" id="stator" /> {tutup}   
 						<input name="stator" type="radio" value="all" {CHKALL} onchange="disp_period('t');"id="stator"  /> {all}
 					</span>

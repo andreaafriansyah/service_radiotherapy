@@ -628,9 +628,51 @@ class printpopup extends patient
 		$this->tpl = $tpl;
 	}
 
+	function sub_print_label_reuse ($base)
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$tpl = $base->_get_tpl('print_label_reuse.html');
+
+		$dp = new dateparse;
+		$tpl->defineDynamicBlock('row');
+		$kode_reuse = $this->get_var('kode_reuse', 0);
+
+		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, 
+				COUNT(td2.kode_trans) AS penggunaan_ke, d.otoritas_d as gudang
+				FROM reuse_brg a
+				JOIN mst_barang b ON a.kode_brg = b.kode_brg
+				LEFT JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans_d
+				LEFT JOIN transaksi t ON t.kode_trans = td.kode_trans
+				left join mst_otoritas_d d on t.kode_gk = d.kode_otoritas_d
+				LEFT JOIN transaksi_d td2 ON td2.kode_reuse = a.kode_reuse
+				WHERE a.kode_reuse = '".$kode_reuse."'
+				GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.otoritas_d";
+
+		$rs = $base->dbQuery($sql);
+
+		if ($rs->EOF)
+			$tpl->assign('row', '');
+
+		while (!$rs->EOF) {
+
+			$tpl->assignDynamic('row', array(
+				'VNAMA_BRG' 	=> $rs->fields['nama_brg'],
+				'VKODE_REUSE'	=> $rs->fields['kode_reuse'],
+				'VGUDANG'		=> $rs->fields['gudang'],
+				'VPENGGUNAAN'	=> $rs->fields['penggunaan_ke']
+			));
+
+			$tpl->parseConcatDynamic('row');
+			$rs->MoveNext();
+		}
+
+		$this->tpl = $tpl;
+	}
+
 	function sub_print_label_rad ($base)
 	{
-		#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('print_label_rad_new.html');
 
@@ -639,14 +681,33 @@ class printpopup extends patient
 		$regpid = $this->get_var('regpid', 0);
 		$romid = $this->get_var('romid', 0);
 
-		$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
+		$from = $this->get_var('from', '', 'txt');
+
+		if ($from == 'tindakan') {
+			$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
+					(CASE WHEN d.pid = 0 THEN d.sex_bebas ELSE e.sex END) AS jk,
+					(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE e.date_birth END) AS tgl_lahir, d.pid,
+					b.notes AS jenis_periksa, b.tgl_order, f.room_prefix, f.room_nr, d.current_dept_nr,
+					(CASE WHEN d.pid = 0 THEN d.alamat_bebas ELSE e.addr_str1 END) AS alamat, b.perujuk_id,
+					a.tgl_tindakan as tgl_order,(CASE WHEN d.pid =0  THEN DATE_PART('year',AGE(d.lahir_bebas)) ELSE DATE_PART('year',AGE(e.date_birth)) END) as umur
+					,d.ifirm_id,b.romid
+          			,d.kode_reg,d.no_reg
+				FROM patient_tindakan a
+				INNER JOIN radiologi_order_mst b ON b.no_photo = a.ptid AND b.source = 'tindakan'
+				INNER JOIN regpatient d ON d.regpid = b.regpid
+				INNER JOIN person e ON e.pid = d.pid
+				LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
+				WHERE b.romid = ".$romid."
+				ORDER BY b.tgl_order DESC";
+		} else {
+			$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
 					(CASE WHEN d.pid = 0 THEN d.sex_bebas ELSE e.sex END) AS jk,
 					(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE e.date_birth END) AS tgl_lahir, d.pid,
 					c.jenis_periksa, a.no_scan, b.tgl_order, f.room_prefix, f.room_nr, d.current_dept_nr,
 					(CASE WHEN d.pid = 0 THEN d.alamat_bebas ELSE e.addr_str1 END) AS alamat, b.perujuk_id,
 					a.tgl_order,(CASE WHEN d.pid =0  THEN DATE_PART('year',AGE(d.lahir_bebas)) ELSE DATE_PART('year',AGE(e.date_birth)) END) as umur
 					,d.ifirm_id,b.romid
-          ,a.roid,d.kode_reg,d.no_reg
+          			,a.roid,d.kode_reg,d.no_reg
 				FROM radiologi_order a
 				INNER JOIN radiologi_order_mst b ON b.romid = a.romid
 				INNER JOIN radiologi_setup c ON c.rsid = a.rsid
@@ -655,6 +716,7 @@ class printpopup extends patient
 				LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
 				WHERE b.romid = ".$romid."
 				ORDER BY b.tgl_order DESC";
+		}
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
@@ -696,8 +758,7 @@ class printpopup extends patient
 				'VDOKTER_PENGIRIM'	=> $perujuk,
 				'VTGL_ORDER'		=> date('d-m-Y',strtotime($rs->fields['tgl_order'])),
 				'VIFIRM'			=> ($rs->fields['ifirm_id']!='') ? $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = '".$rs->fields['ifirm_id']."'") : 'Umum',
-#'VNO_FOTO'             => $this->get_admit_key($rs->fields['romid']),
-         'VNO_FOTO' => $rs->fields['roid']
+         		'VNO_FOTO' => $rs->fields['roid']
 			));
 
 			$tpl->parseConcatDynamic('row');

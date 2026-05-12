@@ -3092,7 +3092,7 @@ $coaid_list = implode(',', $coaid_array);
 
   function sub_approval_fa_posting_write_off ($base)/*{{{*/
   {
-    $base->db->debug = true;
+    //$base->db->debug = true;
     $gfaid= $this->get_var('gfaid',0);
   
     $alstatus = $this->get_var('alstatus');
@@ -3118,6 +3118,7 @@ $coaid_list = implode(',', $coaid_array);
       //delete
       $sql[] = "DELETE FROM gl_transdetail WHERE gltid=$get_detail";
       $sql[] = "DELETE FROM gl_trans WHERE gltid=$get_detail";
+      $sql[] = "UPDATE gl_fixed_asset SET gfastatus = 4, date_of_wr = null where gfaid = $gfaid";
      }else{
        $sql[] = "UPDATE gl_trans SET is_posted = 't' WHERE reff_id=$gfaid";
       // $sql[] = "UPDATE gl_transdetail SET is_posted = 't' WHERE reff_id=$gltid";

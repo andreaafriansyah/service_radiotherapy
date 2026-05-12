@@ -1442,7 +1442,7 @@ class Equipment extends MasterData
 				elseif ($i==3)//detail header 
 				{				
 					//cari ID hcid
-					for ($n=4;;$n+=7)
+					for ($n=4;;$n+=8)
 					{			  		
 						if ($csv[0][$n]=='') break;
 						$_kelas = explode(':',$csv[0][$n]);

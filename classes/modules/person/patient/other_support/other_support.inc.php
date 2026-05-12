@@ -62,7 +62,13 @@ class other_support extends patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_other_support.html');
+    $set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+    if($set_mode == 't'){
+      $tpl = $base->_get_tpl('patient_form_admit_other_support.html');
+    }else{
+      $tpl = $base->_get_tpl('patient_form_admit_other_support_ori.html');
+    }
     $tpl->assign('TIPE',$this->get_var('tipe'));
     $tpl->assign('ERR_MSG','');
     if ($this->page_msg != '')
@@ -248,7 +254,7 @@ class other_support extends patient
 
     $tpl->assign(array(
         'DISABLE_DOCTOR'=>($str_doc !='')? 'true':'false',
-        'DID'=>$did,
+        'DID'=>$_GET['did'],
         'VDOKTER' => $str,
         'SESI'    => $jstr . $strs,
         'NOURUT'    => $nourut,
@@ -337,12 +343,11 @@ class other_support extends patient
     $dates = getdate($tstamp);
     $numday = $dates['wday'];
 
-
     $tpl->assign(array(
 
       'LIHAT_JADWAL_DOKTER' => $base->getLang('Lihat Jadwal Dokter'),
-      'REGISTRASI'  => $base->getLang('Registrasi Penunjang'),
-      'h_penunjang' => $base->dbGetOne("select name_formal from department where did = " . $this->get_var('did')),
+      'REGISTRASI'  => $base->getLang('REGISTRASI PENUNJANG'),
+      'h_penunjang' => $base->dbGetOne("select UPPER(name_formal) from department where did = " . $this->get_var('did')),
       'PID'  => $this->get_var('pid'),
       'SESI' => $rs->fields['start_hour'] .' - '.$rs->fields['end_hour'],
       'JUMLAH_ANTRI' => $base->getLang('Jumlah Antrian'),
@@ -485,6 +490,12 @@ class other_support extends patient
       $doctor_id = $this->get_var('doctor_id'); 
       $ptiid = $this->get_var('ptiid'); // array tindakan
 
+      $tpa_id = $this->get_var('tpa_id', '', 'txt');
+      $firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+      $coorporate = $this->get_var('coorporate', '', 'txt');
+
+      $is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
+
       if(count($ptiid) == 0) {
           die('<script language="javascript">
                 alert(\'Pilih dulu nama pemeriksaannya!\');
@@ -523,6 +534,7 @@ class other_support extends patient
         $ref_addr = "";
         $rdid = NULL;
         $ref_int_dr = $this->get_var('rujuk_id');
+        $ref_spesialis = "";
       }elseif($rujukan == '2'){  //dr dari luar
         $ref_dr = "Dari Luar";
         $ref_name = $this->get_var('nama_luar');
@@ -530,6 +542,7 @@ class other_support extends patient
         $ref_addr = $this->get_var('alm_luar');
         $rdid = $this->get_var('id_luar');
         $ref_int_dr = "";
+        $ref_spesialis = $this->get_var('specialist_id');
       }elseif($rujukan == '3'){ //keinginan sendiri
         $ref_dr = "Keinginan Sendiri";
         $ref_name = "";
@@ -537,6 +550,7 @@ class other_support extends patient
         $ref_addr = "";
         $rdid = NULL;
         $ref_int_dr = "";
+        $ref_spesialis = "";
       }
 
       $reg_pro = $this->get_var('pros_msk');
@@ -559,14 +573,24 @@ class other_support extends patient
         {
           $plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
           $_POST['plid'] = $plid;
-          $sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
-                values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+
+          if ($is_config_tpa == 't') {
+            $sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                              values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+          } else {
+            $sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+                values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+          }      
+
           $ok = $base->dbQuery($sql_rujuk);
         } else {
           $plid = $rs_cek_perujuk->fields['plid'];
           $ref_name = $rs_cek_perujuk->fields['nama'];
           $ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
           $ref_addr = $rs_cek_perujuk->fields['alamat'];
+          if ($is_config_tpa == 't') {
+            $ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+          }
         }
       }
 
@@ -612,6 +636,25 @@ class other_support extends patient
       $record['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : NULL;
       $record['pmid'] = ($this->get_var('pmid') > 0) ? $this->get_var('pmid') : NULL;
       // END - PROMO
+
+      $record['tpa_id']			= $tpa_id;
+
+      // S: Asuransi TPA
+      $firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+      if (strpos($firm_tpa_raw, 'IF_') === 0) {
+        $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+        $record['firm_tpa_source'] = 'insurance_firm';
+      } elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+        $record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+        $record['firm_tpa_source'] = 'master_asuransi';
+      } else {
+        $record['firm_tpa']        = '';
+        $record['firm_tpa_source'] = '';
+      }
+      // E: Asuransi TPA
+
+      $record['coorperate_id'] =$coorporate;
 
       // set by kel
       $is_admission = 0;

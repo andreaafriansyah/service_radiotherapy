@@ -5802,7 +5802,7 @@ $pilih		= "";
             'VTGL_PO' => "", 'VFAKTUR_PAJAK' => "", 'VTERM' => "", 'VTGL_FAKTUR' => "",
             'VNAMA_SUPP' => "", 'VDUE_DATE' => "", 'VPO_AMOUNT' => "", 'VSUPP_INVOICE' => "",
             'VCURR_PO' => "", 'VCURR_RATE' => "", 'DUE7' => "", 'DUE14' => "", 'DUE21' => "",
-            'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'VKET_PO' => "", 'VKET_AP' => "",
+            'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'DUE90' => "" ,'VKET_PO' => "", 'VKET_AP' => "",
             'VPPN_RP' => "", 'VPPH_RP'=> "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
             'HIDE3' => ($act == '2') ? "display:none;" : "", 'HIDE5' =>
             "style='display:none;'", 'VCMD' => ($act == '2') ? "act_update_ap_consignee" :
@@ -5918,7 +5918,7 @@ $pilih		= "";
                 "selected='selected'" : "", 'DUE21' => ($jum_hari == 21) ? "selected='selected'" :
                 "", 'DUE30' => ($jum_hari == 30) ? "selected='selected'" : "", 'DUE45' => ($jum_hari ==
                 45) ? "selected='selected'" : "", 'DUE60' => ($jum_hari == 60) ?
-                "selected='selected'" : "", ));
+		"selected='selected'" : "", 'DUE90' => ($juml_hari == 90) ? "selected='selected'" : "" ));
 
             $subtotal = 0;
             while (!$rs->EOF)
@@ -6265,7 +6265,7 @@ $pilih		= "";
 
   function sub_input_ap_consignee_act($base) /*{{{*/
 	{
-	if($this->S['userdata']->pid=='1')$base->db->debug = true;
+	#if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $base->db->beginTrans();
         $base->kcfg['soft_error'] = true;
         #$lock_sql = "SELECT * FROM global_setup WHERE  setup_group='lock' AND setup_name='inventory_related' FOR UPDATE";
@@ -12646,7 +12646,7 @@ $pilih		= "";
 
   function sub_popup_select_po_consignee($base) /*{{{*/
     {
-       // if($this->S['userdata']->pid=='1')$base->db->debug = true;
+        #if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_select_po_consignee.html');
         $tpl->defineDynamicBlock(array('row'));
 
@@ -13010,7 +13010,7 @@ $pilih		= "";
   
   function sub_get_items_po($base) /*{{{*/
   {
-//	   If($this->S['userdata']->pid==1)$base->db->debug=true;
+	  #if($this->S['userdata']->pid==1)$base->db->debug=true;
     $kodepo = $this->get_var('kodepo');
     $po_id  = $this->get_var('po_id');
     if (trim($kodepo) == '') exit;
@@ -13088,6 +13088,12 @@ $pilih		= "";
             $rs->movenext();
         }
     }
+
+    array_walk_recursive($dtJSON, function (&$item) {
+    if (is_string($item)) {
+        $item = iconv('UTF-8', 'UTF-8//IGNORE', $item);
+    }
+    });
  
     die(json_encode($dtJSON));
   }/*}}}*/
@@ -15464,7 +15470,10 @@ function sub_aging_ap_old($base)/*{{{*/
                 ,c.nama_supp AS coname
                 ,coalesce(d.other_id||' - ','')|| d.name_real AS nama
                 ,f.disc AS disc_rp, f.ppn, f.other_cost AS bi_materai, f.pph, f.ongkir
-                ,f.tot_inv, f.gltid, h.no_invoice,f.invs,f.ots_dp, f.cicilan,f.retur,x.retur_detail,x.kode_retur,x.tgl_retur, get_name(h.create_id) AS user_create
+                ,f.tot_inv, f.gltid, h.no_invoice,f.invs,f.ots_dp, f.cicilan,f.retur--,x.retur_detail,x.kode_retur,x.tgl_retur
+		, x.retur_detail,x.kode_retur
+		, x.tgl_retur
+		, get_name(h.create_id) AS user_create
                 , g.other_reff_code,g.reff_code as no_app
             FROM header_invoice h  
                 INNER JOIN gl_ap_ar a ON(a.id_group=h.hiid)
@@ -15481,26 +15490,36 @@ function sub_aging_ap_old($base)/*{{{*/
                     abs(sum(case when a.gttid_type=3 then (a.debet-a.credit) else 0 end)) as ppn,
                     abs(sum(case when a.gttid_type=4 then (a.debet-a.credit) else 0 end)) as ongkir,
                     abs(sum(case when a.gttid_type=5 then (a.debet-a.credit) else 0 end)) as other_cost,
-										abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
+		    abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
                     abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as pph,
                     (sum(case when a.gttid_type in (8) AND a.coaid NOT IN (6129) then (a.debet-a.credit) else 0 end)) as ots_dp,
                     (sum(case when a.gttid_type=9 then (a.debet-a.credit) else 0 end)) as cicilan,
-                    abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur
+                    abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as retur 
                   from gl_transdetail a
                   where a.gttid=6
                   group by a.gltid
                 ) f ON (e.gltid=f.gltid AND f.gttid=6)
                 LEFT JOIN (
-                select a.gltid, max(a.gttid) as gttid,a.gltdid,b.reff_code as kode_retur,DATE(b.trans_date) as tgl_retur,
-                    abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur_detail
-                  from gl_transdetail a
-                  join gl_transdetail b ON (a.reff_id = b.gltdid)
-                  where a.gttid=6 AND a.gttid_type = 20
-                  group by a.gltid,a.gltdid,b.reff_code,DATE(b.trans_date)
-                ) x ON (e.gltid = x.gltid AND x.gttid = 6)
-            WHERE h.hiid IN ($hiid)
-            ORDER BY a.gaaid";
-     //$this->myprint_r($sql);
+               	  SELECT 
+        a.gltid, 
+        SUM(
+            CASE 
+                WHEN a.gttid_type = 20 
+                THEN (a.credit - a.debet) 
+                ELSE 0 
+            END
+        ) AS retur_detail,
+        STRING_AGG(DISTINCT b.reff_code, ',') AS kode_retur,
+        STRING_AGG(DISTINCT DATE(b.trans_date)::text, ',') AS tgl_retur
+    FROM gl_transdetail a
+    JOIN gl_transdetail b ON (a.reff_id = b.gltdid)
+    WHERE a.gttid = 6 
+      AND a.gttid_type = 20
+    GROUP BY a.gltid 
+                ) x ON (e.gltid = x.gltid)
+            WHERE h.hiid IN ($hiid)	
+            ORDER BY a.gaaid"; 
+     
     $rs = $base->dbquery($sql);
     if ($rs->EOF)
     {
@@ -25782,6 +25801,14 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 	      	$tpl = $base->_get_tpl('laporan_jasa_perawat_prn.html');
 
 	    $dp = New DateParse;
+	            // add by man
+        $header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+          'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
+        ));
+        // end by man
 	    $tpl->defineDynamicBlock('row');
 	    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 	    $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
@@ -29726,7 +29753,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_list_finance_dp($base)
   {
-//    $base->db->debug = true;
+    if($this->S['userdata']->pid == 1)$base->db->debug = true;
     
     $tpl = $base->_get_tpl('list_finance_dp.html');
 

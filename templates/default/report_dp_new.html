@@ -7,8 +7,9 @@
 		var tgl1  = document.getElementById('tgl1').value;
 		var tgl2  = document.getElementById('tgl2').value;
 		var remaining_balance = $('[name="remaining_balance"]:checked').val();
+		var deposit_type = search.deposit_type.value;
 		
-		window.location.replace('?mod=kasir_laporan&cmd=report_dp_detail&nm_rm='+rm+'&name_real='+name+'&tgl1='+tgl1+'&tgl2='+tgl2+'&remaining_balance='+remaining_balance+'&{SID}');
+		window.location.replace('?mod=kasir_laporan&cmd=report_dp_detail&nm_rm='+rm+'&name_real='+name+'&tgl1='+tgl1+'&tgl2='+tgl2+'&remaining_balance='+remaining_balance+'&deposit_type='+deposit_type+'&{SID}');
 	}
 
 	function print_xls (frm, type) {
@@ -17,6 +18,7 @@
 		$link += "&tgl2="+frm.tgl2.value;
 		$link += "&nm_rm="+frm.nm_rm.value;
 		$link += "&name_real="+frm.name_real.value;
+		$link += "&deposit_type="+frm.deposit_type.value;
 
 		if (type==0) {
 			$link += "&is_excel=yes";
@@ -61,6 +63,14 @@
 					<input type="radio" name="remaining_balance" id="remaining_balance" value="1" {REM1}/> Ya &nbsp; <input type="radio" name="remaining_balance" id="remaining_balance" value="2" {REM2} /> Tidak
 				</div>
 			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Tipe Uang Muka</label>
+					<input type="radio" name="deposit_type" value="-1" {CHK_DEPOSIT_TYPE_0} /> All
+					<input type="radio" name="deposit_type" value="1" {CHK_DEPOSIT_TYPE_1} /> Regular
+                                        <input type="radio" name="deposit_type" value="2" {CHK_DEPOSIT_TYPE_2} /> Paket
+				</div>
+			</fieldset>
 		</div>
 		<footer>
 			<input class="btn btn-default" type="button" name="xls" id="xls" value="{XLS}" onclick="print_xls(this.form, 0)" />
@@ -82,6 +92,7 @@
 			<th align="center" width="15%">{JML_UANG}</th>
 <!-- 			<th align="center" width="15%">{PEMAKAIAN_UANG_MUKA}</th>
 			<th align="center" width="15%">{SISA}</th> -->
+			<th align="center" width="7%">Tipe Deposit</th>
 			<th align="center" width="5%">&nbsp;  </th>
 		  </tr>
 		  </thead>
@@ -97,6 +108,7 @@
 				<td align="right">{VJML_UANG}</td>
 <!-- 				<td align="right">{VPEMAKAIAN_UANG_MUKA}</td>
 				<td align="right">{VSISA}</td> -->
+				<td>{VDEPO_TYPE}</td>
 				<td align="center">{VDETAIL}</td>
 		  </tr>
 		  <!-- END DYNAMIC BLOCK: row -->

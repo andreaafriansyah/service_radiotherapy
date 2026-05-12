@@ -1774,6 +1774,26 @@ class paket extends kasir
 						$rpt = $base->dbquery($spt);
 						$sql = $base->db->getInsertSQL($rpt,$rec);  
 						$ok = $base->dbquery($sql);
+
+						if ($ok)
+						{
+							$is_rad = $base->dbGetOne("SELECT is_rad FROM poly_tdk_list WHERE ptiid = ".$item_id[$row]);
+
+							if ($is_rad == 't')
+							{
+								$tgl_o       = date('Y-m-d H:i:s');
+								$vrom        = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+								$tdkname_rad = $base->dbGetOne("SELECT tdkname FROM poly_tdk_list WHERE ptiid = ".$item_id[$row]);
+								$doc_id_rad  = !empty($doctor_id[$row]) ? intval($doctor_id[$row]) : 'NULL';
+
+								$sql_rad = "INSERT INTO radiologi_order_mst
+												(romid, tgl_order, regpid, diag_klinik, tester_id, perujuk_id, no_photo, notes, source)
+											VALUES
+												({$vrom}, '{$tgl_o}', {$regpid}, '{$diagnosa}', {$doc_id_rad}, {$doc_id_rad},
+												{$newptid}, '{$tdkname_rad}', 'tindakan')";
+								$ok = $base->dbquery($sql_rad);
+							}
+						}
 						
 						// update bill_patient_row menjadi paket
 						$update_bpr_paket = true;

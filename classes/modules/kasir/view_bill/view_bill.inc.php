@@ -2523,8 +2523,7 @@ class view_bill extends kasir
 
     function sub_bill_act ($base) /*{{{*/
     {
-	//    if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
-
+	#if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
 	
         $bill_data = $this->get_var('billdata', array());
 
@@ -2575,6 +2574,43 @@ class view_bill extends kasir
 
         if ($savedraft != 't') // if save final
         {
+	    $get_ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	    $arr_ifirm_bpjs = array_map('trim', explode(",", $get_ifirm_bpjs));
+	    foreach ($bill_data as $bprid => $data){}
+	    if(in_array($ifirm_id,$arr_ifirm_bpjs)){
+		$jum_wajib_bayar = 0;
+		$jum_potongan = 0;
+		foreach ($bill_data as $bprid => $data){
+			$jum_wajib_bayar += floatval($data['wajib_bayar']);
+			$jum_potongan += floatval($data['dijamin_rp']);
+		}
+
+		$block_gak = "no";
+		// kalo wajib bayarnya 0 dan 0 nya bukan karna diskon
+		if($jum_wajib_bayar == 0 && $jum_potongan > 0){
+			$block_gak = "yes";
+		}
+
+	    	$check_bpr = $base->dbQuery("SELECT bprid FROM bill_patient_row WHERE bpid IS NOT NULL AND ifirm_id IN ($get_ifirm_bpjs) AND regpid = $regpid");
+	    	# kalo udah ada bill bpjs yang di simpan
+	    	if(!$check_bpr->EOF && $block_gak == "yes"){
+			$arr_bprid = array();
+			foreach($bill_data as $key => $data){
+				$arr_bprid[] = $key;
+			}
+			$currbill = $base->dbQuery("SELECT ifirm_id FROM bill_patient_row WHERE regpid = $regpid AND bprid IN (".implode(",",$arr_bprid).")");
+			while(!$currbill->EOF){
+				if(in_array($currbill->fields['ifirm_id'],$arr_ifirm_bpjs)){
+					$block = true;
+					break;
+				}
+				$currbill->moveNext();
+			}
+			if($block){
+				die('<script>alert("GAGAL simpan bill! Sudah ada bill BPJS yang sudah di simpan. Harap CANCEL terlebih dahulu bill tersebut.");window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'");</script>');
+			}
+	    	}
+	    }
             //create bill_patient
             $bpid = $base->dbGetOne("SELECT NEXTVAL('bill_patient_bpid_seq')");
             $bill_type = $base->dbGetOne("SELECT CASE WHEN is_inpatient = 't' THEN 'IP' ELSE 'OP' END FROM regpatient WHERE regpid=".$regpid."");
@@ -2612,7 +2648,7 @@ class view_bill extends kasir
                     $row_tagihan = true;
 
                     //ADD PPN By cx
-                    $cek_bphid = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
+                    $cek_bphid = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id, title FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
 
                     #if((($cek_bphid->fields['bphid']=='16') OR ($cek_bphid->fields['bphid']=='40')))
                     if ($cek_bphid->fields['bphid'] == 16 || $cek_bphid->fields['bphid'] == 29 || $cek_bphid->fields['bphid'] == 30 || $cek_bphid->fields['bphid'] == 40)
@@ -2621,11 +2657,11 @@ class view_bill extends kasir
                         $cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang WHERE mbid = ".$cek_bphid->fields['base_id']." LIMIT 1");
 		    								//$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
 	                			if($pasien_rawat_inap == 't'){
-                            $ppn = $cek_ppn->fields['persenip'];
+                    		        $ppn = $cek_ppn->fields['persenip'];
                 				}else{
         	            			$ppn = $cek_ppn->fields['persenop'];
 	                			}
-		    }
+		    		}
 
 									 
 		   if($bprid){
@@ -2646,14 +2682,17 @@ class view_bill extends kasir
 			$cek_dept           = $rs->fields['cek_dept'];	
 		   }
 										
-                    $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
+			$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
 		    $ppn = ($ppn == '') ? 0 : $ppn;
 		    if($amount_tax_bpr <> 0){
-                               $ppn = $amount_tax_bpr;
-                    }
+				$ppn = $amount_tax_bpr;
+			}
 
+			if (stripos($cek_bphid->fields['title'], 'REUSE') !== false) {
+			    $ppn = 0;
+		    }
 
-                    $addsqli = ", bpid = ".$bpid."
+			$addsqli = ", bpid = ".$bpid."
 				, is_billed = 't'
 				, amount_tax = ".$ppn;
 
@@ -2780,7 +2819,7 @@ class view_bill extends kasir
                                                   periode_start <= '".$periode_date."' AND is_active ='t'
                                         ORDER BY periode_start DESC
                                         LIMIT 1";
-                        $unit_cost = $base->dbgetone($sql);
+                        $unit_cost = 0;
 
                         $rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
                         $rec = array(
@@ -3212,7 +3251,15 @@ class view_bill extends kasir
 
         if ($all_totround != 0 && $savedraft != 't') // if save final
         {
-            $coa_round = $base->dbGetOne("SELECT a.coaid FROM gl_coa a, configs_rs b WHERE b.data = a.coacode AND b.confname = 'coa_nom_roud'");
+            if($pasien_rawat_inap == 't'){
+	 	$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '402070199'");	
+	    }else{
+		if($cek_dept == 18){
+			$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '403030199'");	
+		}else{
+			$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '401070199'");
+		}
+	    } 
 
             if ($coa_round == '')
             {
@@ -5003,7 +5050,7 @@ class view_bill extends kasir
 		$hcid 		= $base->dbgetone("SELECT get_effective_hcid(".$hcid.", ".$regpid.")");	
 					
         $cek1 = $base->dbGetOne("SELECT 1 FROM regpatient WHERE regpid={$regpid} AND is_discharged='t' AND is_inpatient='t' ");
-        $cek2 = $base->dbGetOne("SELECT 0 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
+        $cek2 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
     $cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
 		        
         $tpl->assign(array(

@@ -115,6 +115,7 @@
                         (CASE WHEN a.doctor_id = 0 THEN '' ELSE D.name_real END) AS nama_dokter
                         --, BB.subname
                         , r.pid, r.no_reg AS regnum, r.regpid, A.is_disc, A.disc_type, A.disc_value
+                        , ro.romid, B.is_rad
                     FROM patient_tindakan A
                         INNER JOIN poly_tdk_list B ON B.ptiid = A.ptiid
                         --INNER JOIN poly_tdk_list_sub BBB ON BBB.ptiid = B.ptiid
@@ -127,6 +128,7 @@
                         LEFT JOIN person pk ON A.doctor_id_k = pk.pid
                         LEFT JOIN person pc ON A.create_id = pc.pid
                         INNER JOIN regpatient r ON r.regpid = A.regpid
+                        LEFT JOIN radiologi_order_mst ro ON A.ptid = ro.no_photo AND source = 'tindakan'
                     WHERE COALESCE(A.status, '0') <> '1' AND A.regpid = ?
                     ORDER BY A.tgl_tindakan";
 
@@ -141,6 +143,36 @@
                 if($rs->fields['is_disc']=='f') $txtdisc = '';
                 else $txtdisc = '<br><i class="text-danger text-sm">['.$arr_disc[$rs->fields['disc_type']].' - '.round($rs->fields['disc_value']).'%]</i>';
 
+                $idOrder = $rs->fields['romid'];
+                $pid = $rs->fields['pid'];
+                $regpid = $rs->fields['regpid'];
+                $regnum = $rs->fields['regnum'];
+                $is_rad = $rs->fields['is_rad'];
+
+                if ($is_rad == 't') {
+                  $btnRadiologi = '
+                    <div class="btn-group">
+                        <a id="idModalRad1" class="btn btn-default btn-xs" title="Lihat Label" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-tag"></i>
+                        </a>
+                        <a id="idModalRad2" class="btn btn-default btn-xs" title="Hasil Expertise" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-file-text"></i>
+                        </a>
+                        <a id="idModalRad4" class="btn btn-default btn-xs" title="Edit Hasil Expertise" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-pencil-square-o"></i>
+                        </a>
+                        <a id="idModalRad3" class="btn btn-default btn-xs" title="Lihat Gambar PACS" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-picture-o"></i>
+                        </a>
+                    </div>';
+                } else {
+                  $btnRadiologi = '';
+                }
+
                 $data[] = array(
                     $rs->fields['ptid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Pro',
                     $no++,
@@ -152,6 +184,7 @@
                     $rs->fields['class_name'],
                     $rs->fields['create_person'],
                     $rs->fields['diagnosa'],
+                    $btnRadiologi,
                     ''
                 );
 
@@ -353,6 +386,9 @@
 
               $sql = "delete from patient_tindakan where ptid=?";            
               if($ok) $ok = $base->db->Execute($sql,array($idorder));
+
+              $sql = "delete from radiologi_order_mst where source = 'tindakan' AND no_photo=?";
+              if($ok) $ok = $base->db->Execute($sql,array($idorder));  
               
               $sql="delete from bill_patient_row where bill_id=? and bphid=3";
               if($ok) $ok = $base->db->Execute($sql,array($idorder));

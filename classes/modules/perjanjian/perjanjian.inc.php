@@ -2725,7 +2725,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-	//	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 		$site_initial = $this->get_var('site', $initial_site, 'txt');
@@ -2769,6 +2769,20 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 					die("<script type='text/javascript'>alert('{$message}');history.back(-1);</script>");
 				}
 			}
+		}
+
+		if ($is_get_from_console == false AND $doc_id != '') {
+			$tgl_formatted = date('Y-m-d', strtotime($tgl_janji));
+			$check_libur =  $base->dbquery("SELECT tmid, event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = '".$tgl_formatted."' ");
+
+			if(!empty($check_libur->fields['tmid'])) {
+				$nama_libur = $check_libur->fields['event']; 
+        		$message = "Mohon maaf, tidak dapat membuat perjanjian pada tanggal tersebut karena hari libur nasional ({$nama_libur}). Silakan pilih tanggal lain.";
+
+        		$message_escaped = addslashes($message);
+				die("<script type='text/javascript'>alert('{$message_escaped}');history.back(-1);</script>");
+			}
+		
 		}
 
 		if ($peid == '' && $is_get_from_console == false)
@@ -4758,6 +4772,214 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 //die($this->P['simpan']);
                 die('<script>window.opener.location.reload();window.close()</script>');
         }
+
+		function normalizePhone($phone) {
+			// Hilangkan spasi, strip, titik, dsb.
+			$phone = preg_replace('/[^0-9\+]/', '', $phone);
+
+			// Jika ada prefix +62
+			if (substr($phone, 0, 3) === '+62') {
+				$phone = '62' . substr($phone, 3);
+			}
+			// Jika mulai dengan 0
+			elseif (substr($phone, 0, 1) === '0') {
+				$phone = '62' . substr($phone, 1);
+			}
+			// Jika sudah mulai dengan 62 (biarkan saja)
+			elseif (substr($phone, 0, 2) === '62') {
+				$phone = $phone;
+			}
+			// Jika tidak sesuai format apapun → fallback (opsional)
+			else {
+				$phone = '62' . $phone;
+			}
+
+			return $phone;
+		}
+
+
+		function sub_send_api_reminder_perjanjian($base){
+
+			//$base->db->debug = false;
+			session_start();
+			header('Content-Type: application/json');
+
+			// =========================
+			// Query Data
+			// =========================
+			$sql = "
+				SELECT 
+					pj.kode_booking,
+					pj.kode_booking_jkn,
+					pj.nama AS nama_pasien,
+					CASE WHEN pj.pid = 0 THEN pj.mobile_nr ELSE p.mobile_nr1 END AS phone,	
+					pj.tgl_janji,
+					d.name_formal AS poli,
+					dds.name_real AS dokter,
+					(CASE 
+						WHEN pj.ifirm_id != 0 
+						THEN firm.ifirm_name 
+						ELSE 'UMUM' 
+					END) AS penjamin
+				FROM perjanjian pj
+				JOIN person p ON p.pid=pj.pid
+				JOIN doctor_schedule ds ON ds.dsid=pj.dsid
+				JOIN department d ON d.did=ds.did
+				JOIN person dds ON dds.pid=ds.pid
+				LEFT JOIN insurance_firm firm 
+					ON firm.ifirm_id=pj.ifirm_id
+				WHERE pj.tgl_janji::date IN
+				(
+					CURRENT_DATE,
+					CURRENT_DATE+INTERVAL '1 day'
+				)
+				AND p.mobile_nr1 IS NOT NULL
+				AND pj.kode_booking_jkn IS NULL AND COALESCE(pj.ifirm_id, 0) != 1000	
+			";
+
+			$rs = $base->dbQuery($sql);
+
+			if(!$rs || $rs->EOF){
+				die(json_encode([
+					'status'=>'success',
+					'message'=>'Tidak ada data'
+				]));
+			}
+
+			// =========================
+			// Config API
+			// =========================
+			$access_key = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_key_vendor' ");
+			$api_url = "https://sentramedika-api.diginect.id/teramedik/reminder-pasien";
+			$api_key = $access_key;
+			$rsid    = "216";
+
+			$results=[];
+
+			while(!$rs->EOF){
+
+				$kode_booking = $rs->fields['kode_booking_jkn']
+					? $rs->fields['kode_booking_jkn']
+					: $rs->fields['kode_booking'];
+
+				// Format tanggal Indo
+				$tgl = strtotime($rs->fields['tgl_janji']);
+				$tanggal_konsultasi = date('d-m-Y',$tgl);
+				$waktu_konsultasi   = date('H:i',$tgl).' WIB';
+
+				// =========================
+				// Payload
+				// =========================
+				$payload = [
+					"to" => $this->normalizePhone($rs->fields['phone']),
+					"nama_pasien" => $rs->fields['nama_pasien'],
+					"rumah_sakit" => "RS Sentra Medika Cibinong",
+					"poliklinik" => $rs->fields['poli'],
+					"nama_dokter" => $rs->fields['dokter'],
+					"tanggal_konsultasi" => $tanggal_konsultasi,
+					"waktu_konsultasi" => $waktu_konsultasi,
+					"jenis_pembayaran" => $rs->fields['penjamin'],
+					"kode_booking" => $kode_booking,
+					"rsid" => $rsid
+				];
+
+				// =========================
+				// INSERT LOG AWAL
+				// =========================
+				$sql_log="
+					INSERT INTO booking_log
+					(
+						rsid,
+						booking_code,
+						request_payload,
+						reminder_status,
+						created_at
+					)
+					VALUES
+					(
+						'$rsid',
+						'$kode_booking',
+						'".pg_escape_string(json_encode($payload))."'::jsonb,
+						'proses',
+						NOW()
+					)
+				";
+
+				$base->dbQuery($sql_log);
+
+				// =========================
+				// CURL SEND
+				// =========================
+				$ch = curl_init();
+
+                                curl_setopt_array($ch,[
+                                        CURLOPT_URL=>$api_url,
+                                        CURLOPT_POST=>true,
+                                        CURLOPT_RETURNTRANSFER=>true,
+                                        CURLOPT_HTTPHEADER=>[
+                                                "Content-Type: application/json",
+                                                "x-access-key: $api_key"
+                                        ],
+                                        CURLOPT_POSTFIELDS=>json_encode($payload)
+                                ]);
+
+                                $resp = curl_exec($ch);
+                                $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                                $curl_error = curl_error($ch);
+                                curl_close($ch);
+
+                                $status = ($http==200)?'sukses':'gagal';
+
+                                // =========================
+                                // UPDATE RESPONSE LOG
+                                // =========================
+
+                                //var_dump($http, $resp); exit;
+
+                                $status = ($http==200)?'sukses':'gagal';
+
+                                if ($resp === false || empty($resp)) {
+                                        $safe_resp = json_encode([
+                                                "error" => $curl_error ?: "Empty response",
+                                                "http_code" => $http
+                                        ]);
+                                } else {
+                                        $decoded = json_decode($resp, true);
+                                        if (json_last_error() === JSON_ERROR_NONE) {
+                                                $safe_resp = $resp; // sudah valid json
+                                        } else {
+                                                $safe_resp = json_encode([
+                                                        "raw_response" => $resp,
+                                                        "note" => "invalid json from API"
+                                                ]);
+                                        }
+                                }
+
+                                $sql_up="UPDATE booking_log
+                                        SET
+                                        response_data='".pg_escape_string($safe_resp)."'::jsonb,
+                                        reminder_status='$status',
+                                        updated_at=NOW()
+                                        WHERE booking_code='$kode_booking'";
+
+                                $base->dbQuery($sql_up);
+
+                                $results[]=[
+                                        'booking_code'=>$kode_booking,
+                                        'status'=>$status
+                                ];
+
+                                $rs->MoveNext();
+                        }	
+
+			echo json_encode([
+				'status'=>'done',
+				'mode'=>$mode,
+				'results'=>$results
+			]);
+			exit;
+		}
+
 
 	/*
 	 * PARAM:

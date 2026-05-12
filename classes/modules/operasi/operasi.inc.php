@@ -1057,6 +1057,8 @@ class operasi extends Modules
       $nm_dr_5 = $rs->fields['nama_dokter_5'];
     
       $url="window.location.replace('?mod=list_tindakan&orkid=$orkid&orjid=$orjid&nm_tindakan=$nm_tindakan&".SID."');";
+
+      $icd9 = $this->_showDetailIcd9_Mst ($base, $tpl, $otdkid, 9);
     } else if ($act=="add") {
       $disabled = $readonly = "";
       $tpl->assign('OTDKID','');
@@ -1347,7 +1349,7 @@ class operasi extends Modules
 
   function sub_save_tindakan_operasi($base)/*{{{*/
   {
-    //$base->db->debug=true;
+    // if($this->S['userdata']->pid == 1) $base->db->debug=true;
     $otdkid=$this->get_var('otdkid');
     $ortid=$this->get_var('ortid');
     $orjid=$this->get_var('orjid');
@@ -1364,6 +1366,8 @@ class operasi extends Modules
     $service_code_rr = $this->get_var('service_code_rr');
     $modify_id=$_SESSION['userdata']->pid;
     $create_id=$_SESSION['userdata']->pid;
+    $arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
     $act=$this->get_var('act');
     $is_active=$this->get_var('is_active');
     
@@ -1494,8 +1498,9 @@ class operasi extends Modules
       {   
       // entry or_tarif_standard
         
-        $sql = "select currval('or_tindakan_otdkid_seq')";
+          $sql = "select currval('or_tindakan_otdkid_seq')";
           $newotdkid = $base->dbGetOne($sql);
+          $otdkid = $newotdkid;
 
           $record['otdkid'] = $newotdkid;
           $record['create_id']=$_SESSION['userdata']->pid;
@@ -1530,6 +1535,10 @@ class operasi extends Modules
       $base->kcfg['soft_error'] = false;          
 
     }
+
+    if(is_array($arr_aui)){
+			$this->_insertIcd9_Mst($base, $code, $otdkid, $arr_aui, 9);
+		}
     
     if($base->db->debug==true)
     {
@@ -2739,7 +2748,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
       
       $tpl->assignDynamic('row',array(
         'disp_del' => $rs->fields['is_discharged'] == 't' ? 'none' : '',
-      'VTGL'       => $d->dbtstamp2string($rs->fields['tgl_operasi']),
+      'VTGL'       => $is_excel == 'yes' ? "'" . date('d M Y : H:i', strtotime($rs->fields['tgl_operasi'])) : $d->dbtstamp2string($rs->fields['tgl_operasi']),
       'VJAM'       => substr($rs->fields['tgl_operasi'],11,5),
       'VNM_PASIEN' => $nama_pasien.$rm,
       'VSEX'       => $this->get_sex_image($rspasien->fields['sex']),

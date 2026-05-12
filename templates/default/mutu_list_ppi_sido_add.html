@@ -19,7 +19,7 @@
         return false;
 	}
 
-	function addRecord (mlpid, pid, no_rm, nama_pasien, umur, sex, alamat, doctor_id, dokter, ruang, hrid, lama, diagnosa, jenis_op, tgl_op,orrid,room_op) {
+	function addRecord (mlpid, pid, no_rm, nama_pasien, umur, sex, alamat, doctor_id, dokter, dept, ruang, hrid, lama, diagnosa, jenis_op, tgl_op,orrid,room_op) {
 		// mplid
 		$('#mlpid').val(mlpid);
 
@@ -46,6 +46,8 @@
 		// Dokter yg Merawat (Last)
 		$('#doc').html(dokter);
 		$('#dokter').val(doctor_id);
+
+		$('#dept').val(dept);
 
 		// Ruangan (Last)
 		$('#room').html(ruang);
@@ -232,6 +234,7 @@
 			<td width="20%">
 				<font id="room"></font>
 				<input type="hidden" name="room_id" id="room_id" />
+				<input type="hidden" name="dept" id="dept" />
 			</td>
 			<td class="label" width="10%">{LAMA}</td>
 			<td width="20%">
@@ -339,7 +342,7 @@
 							}
 						}
 
-                        addRecord (0, hasil[1].pid, hasil[1].no_rm, hasil[1].nama_pasien, hasil[1].umur, hasil[1].sex, hasil[1].alamat, hasil[1].doctor_id, hasil[1].dokter, hasil[1].ruang, hasil[1].hrid, hasil[1].lama, hasil[1].diagnosa, '', hasil[1].tgl_op);
+                        addRecord (0, hasil[1].pid, hasil[1].no_rm, hasil[1].nama_pasien, hasil[1].umur, hasil[1].sex, hasil[1].alamat, hasil[1].doctor_id, hasil[1].dokter, hasil[1].dept, hasil[1].ruang, hasil[1].hrid, hasil[1].lama, hasil[1].diagnosa, '', hasil[1].tgl_op);
 					} else
                     	alert('Pasien Tidak Tersedia Di Sistem !');
 				}

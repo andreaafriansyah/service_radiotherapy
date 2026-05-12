@@ -23,6 +23,36 @@
     .select2-results {
         font-size: 80%;
     }
+
+    /* Samakan lebar form dan table */
+#frm,
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Wrapper table agar bisa scroll */
+.table-wrapper {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 500px; /* bisa disesuaikan */
+    border: 1px solid #ddd;
+}
+
+/* Supaya table tidak mengecil */
+#list_data {
+    min-width: 1800px; /* sesuaikan dengan jumlah kolom */
+    border-collapse: collapse;
+}
+
+/* Supaya header tetap terlihat saat scroll */
+#list_data thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 2;
+}
 </style>
 <script type="text/javascript">
     $(document).ready(function () {
@@ -106,6 +136,7 @@
         </footer>
     </form>
 
+<div class="table-wrapper">
     <table width="100%" id="list_data" class="typ1 strp">
         <thead>
             <tr align="center">
@@ -193,6 +224,6 @@
             </tr>
         </tfoot>
     </table>
-
+</div>
 </div>
 <!-- END report_pendapatan_new.html -->

@@ -401,7 +401,7 @@ var PatientNotes = {
             text_data += `MAP = ${ttv.map}, \n`; //[TID: 57187]
 
             // Tanda Vital Heart Rate
-            text_data += `HR = ${ttv.pr}, `;
+            text_data += `PR = ${ttv.pr}, `;
             // text_data += ttv.pr_interpretation ? `PR Interpretation = ${ttv.pr_interpretation}, ` : '';
 
             // Tanda Vital Respiration Rate
@@ -467,7 +467,7 @@ var PatientNotes = {
         dataType: 'JSON',
         cache: true,
         success: function(data) {
-          
+
           if ( data.success ) {
             var arr_alergi = [];
             $.each(data.data, function(k,v){
@@ -786,7 +786,7 @@ var PatientNotes = {
                 var v = $(this).html();
 
                 //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
                 //var x = v.replace(/\r|\n/g, '<br />');
 
@@ -989,13 +989,14 @@ var PatientNotes = {
         var det_param = document.getElementById('det_param').value;
       }
       for(var i = 0; i < divsToHide.length; i++){
+	console.log($('#'+divsToHide[i].value).val(), document.getElementsByName(divsToHide[i].value)[0].value);
         if ($('#'+divsToHide[i].value).val() == '' && document.getElementsByName(divsToHide[i].value)[0].value == '') {
           if ($(divsToHide[i]).data('id') == 'Riwayat Alergi') {
             var checkedValue = document.querySelector('.no-alergic:checked');
             if (!checkedValue) {
               $.bigBox({
                 title : "Konten Mandatory Belum di isi!",
-                content : "Silahkan untuk melengkapi isian dari : \n "+$(divsToHide[i]).data('id')+' Terlebih dahulu',
+                content : "Silahkan untuk melengkapi isian dari : \n "+$(divsToHide[i]).data('id')+" Terlebih dahulu.<br>Apabila pasien tidak memiliki riwayat alergi, harap melakukan centang pada checkbox 'Tidak Ada Alergi'.",
                 color : "#E43C3A",
                 icon : "fa fa-warning shake animated"
               });
@@ -1296,6 +1297,18 @@ var PatientNotes = {
       if (_interval) clearInterval(_interval);
       _interval = setInterval(() => t.setResumeTab(), 30000);
 
+	    const url = _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID +
+    '&regnum=' + REGNUM + '&regpid=' + REGPID + '&alid=' + alid + '&only_form_askep=1&caller=resume';
+
+  $.get(url, function(raw) {
+    console.log('=== RAW RESPONSE ===', raw);
+
+    $(raw).find('script').addBack('script').each(function(i) {
+      console.log('--- SCRIPT BLOCK #' + i + ' ---');
+      console.log(this.innerHTML || this.text || this.textContent);
+    });
+  });
+
 $('#tabResume .resume-content').load(
   _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID +
   '&regnum=&regpid=' + REGPID + '&alid=' + alid + '&only_form_askep=1&caller=resume',
@@ -1499,9 +1512,14 @@ $('#tabResume .resume-content').load(
           type    : 'GET', // typena bisana GET uy ga bisa POST
           dataType: 'JSON',
           success : function(d) {
+	    console.log(d,'wkwkwk');
             if (d.count > 0) {
               openModal('tplWarningTempData');
-            }
+            } else {
+	      if(TIDAK_ADA_ALERGI == 't'){
+           	$('.no-alergic').trigger('click');
+              }
+	    }
           }
         });
 
@@ -3731,6 +3749,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
         var no = 1;
 
+	var block = false;
+
         $(listAlergi).each(function(){
           var name      = $(this).find('td:first').text().trim();
           var nor       = $(this).find('input[id=nature_of_reaction]').val();
@@ -3747,6 +3767,19 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
           var clinical    = $(this).find('select[id=clinical]').val();
           var verif_stat    = $(this).find('select[id=verif_stat]').val();
           var tsdid       = $(this).find('#tsdid').val();
+
+	  if(!reaction) {
+		  alert('Inputan Reaction Manifestation wajib di isi!'); block=true; return false;
+	  }
+	  if(!severity) {
+		  alert('Inputan Severity wajib di isi!'); block=true; return false;
+	  }
+	  if(!clinical) {
+		  alert('Inputan Clinical Status wajib di isi!'); block=true; return false;
+	  }
+	  if(!verif_stat) {
+		  alert('Inputan Verification Status wajib di isi!'); block=true; return false;
+	  }
 
           let idsev = 3
           if(severity == 'mild'){
@@ -3770,6 +3803,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
           no++;
         });
+
+	if(block==true) return false;
 
         /* save ke temp table */
         var data = {
@@ -3810,7 +3845,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
             $('#ALERGI').editable('setValue', '');
             var et = $('#ALERGI').attr('data-emptytext');
-            $('textarea[name=ALERGI]').text(et);
+            $('textarea[name=ALERGI]').text('');
 
             //PatientNotes.saveSessionSOAP(REGPID, group, 'ALERGI', '');
             closeModal();
@@ -4006,6 +4041,28 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             t.copyDocument(pid, regpid, regnum, alid, adlid, false, false);
         }
     });
+});
+
+$(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #BtnSendResume', function () {
+
+    var pid = $(this).attr('data-pid'),
+        regpid = $(this).attr('data-regpid'),
+        regnum = $(this).attr('data-regnum'),
+        alid = $(this).attr('data-alid'),
+        adlid = $(this).attr('data-adlid');
+
+    $.SmartMessageBox({
+        title: "Kirim Resume Medis?",
+        content: "Resume medis yang sudah ditandatangani akan dikirim ke Portal. Lanjutkan?",
+        buttons: "[Tidak][Kirim]"
+    }, function (ButtonPress) {
+
+        if (ButtonPress == "Kirim") {
+            t.sendResume(pid, regpid, regnum, alid, adlid);
+        }
+
+    });
+
 });
 
     $(document).off('click', '#back').on('click', '#back', function(){
@@ -4335,14 +4392,15 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       var html = Mustache.render(tpl, data);
       //var nhtml = html.allReplace({'&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
       var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
-
+// ✅ replace disini (global)
+nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
       $('#outputPatientNotes').html(nhtml);
       $('#outputPatientNotes').find('.more').each(function ()
       {
         var v = $(this).html();
         //var x = v.replace(/\r|\n/g, '<br />');
         //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
         $(this).html(x);
       });
@@ -5127,15 +5185,17 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             var is_old_templates = arr[11];
             var is_final = arr[12];
             var is_doc_need_access = arr[13];
+            var allowSendResume = row[12];
+            var ifirm_id = row[13];
+            var login_id = row[14];
 
             var allowDelete = (is_doc_need_access !== 't');
 
             if (is_upload == 't') {
-							var url_prn = `#m/patient/patient_medical_document/?cmd=viewAskepPdf&pid=${pid}&regpid=${regpid}&regnum=${regnum}&adlid=${adlid}`;
-						} else if (is_form_builder == 't' || is_scan == 't') {
+		var url_prn = `#m/patient/patient_medical_document/?cmd=viewAskepPdf&pid=${pid}&regpid=${regpid}&regnum=${regnum}&adlid=${adlid}`;
+	    } else if (is_form_builder == 't' || is_scan == 't') {
               var url_prn = file_loc;
-            }
-            else {
+            } else {
               var url_prn = link_prn+'&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
             }
 
@@ -5161,12 +5221,26 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             tpl7 = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
             tpl7 = $(tpl7).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
 
+            tpl8 = $.parseHTML(tplBtnSendResume.innerHTML.trim());
+            tpl8 = $(tpl8).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
+
             //console.log(arr[6] + ' => ' + url);
+
+            var allowedFirm = [1000];
 
             tpl = '';
             // if (row[9] != -1) {
             if (row[9] == 2) {
               tpl += tpl7[0].outerHTML;
+
+              if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+                  tpl += tpl8[0].outerHTML;
+              } else {
+                  tpl8 = $(tpl8).prop('disabled', true)
+                                .attr('title','Hanya UPJ yang dapat mengirim dokumen resume');
+                  tpl += tpl8[0].outerHTML;
+              }
+
               tpl2.hide();
             }
 
@@ -5442,7 +5516,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     val     = $(this).attr('data-var');
     console.log('xxx : '+name,id,val);
     table.column( 9 )// apgid ada di col 9, bisa di ubah sesuai col di datatable nya aja
-    .search( id )
+    .search( val )
     .draw();
     });
   },
@@ -6074,6 +6148,66 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     });
 },
 
+sendResume: function (pid, regpid, regnum, alid, adlid) {
+
+    $.ajax({
+        url: _PATH + '/modules/patient/patient_medical_document',
+        data: {
+            cmd: 'apiSendResumeMedis',
+            JWT: _JWT,
+            pid: pid,
+            regpid: regpid,
+            regnum: regnum,
+            alid: alid,
+            adlid: adlid
+        },
+        type: 'GET',
+        dataType: 'JSON',
+
+        error: function (req, stat, err) {
+            return false;
+        },
+
+        success: function (data) {
+
+            if (data.status == 'expired') {
+                getToken(_JWT, 'PatientNotes', 'sendResume', { pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid });
+                return false;
+            }
+
+            let title = data.success ? 'Sukses' : 'Gagal';
+            let content = data.message;
+
+            if (data.success) {
+
+                PatientNotes.updateData();
+
+                var color = "#739E73";
+                var icon = "fa fa-check";
+
+            } else {
+
+                var color = "#C46A69";
+                var icon = "fa fa-warning shake animated";
+
+            }
+
+            $.bigBox({
+                title: title,
+                content: content,
+                color: color,
+                icon: icon,
+                timeout: 3000
+            });
+
+        },
+
+        async: false,
+        cache: false
+    });
+
+},
+
   setSoapValue: function() {
     var param = {
       cmd: 'apiGetTempData',
@@ -6124,8 +6258,10 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             }
             else
             {
+		    var ada_sess_alergi = false;
+		    var ada_sess = false;
               $.each(v, function(x, y) {
-                
+		      ada_sess = true; 
                 console.log('setSoapValue', x, y, v);
                 if ( x.startsWith('ORDERLIST') )
                 {
@@ -6220,11 +6356,17 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
                   }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
+		    ada_sess_alergi = true;
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
-                  } else {
+                  } else if(x == 'alg'){
+		    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
+			$('.no-alergic').trigger('click');
+		    }
+		    ada_sess_alergi = true;
+		  } else {
 
                       if(x == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
@@ -6238,6 +6380,11 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                 }
 
               });
+	      if(ada_sess_alergi == false && ada_sess == false){
+		if(TIDAK_ADA_ALERGI == 't'){
+                        $('.no-alergic').trigger('click');
+                }
+	      }
             }
             
           });
@@ -7218,7 +7365,7 @@ function getDataCppt(all='f',currentPage=1,limit=5)
           $('#outputPatientNotes').find('.more').each(function ()
           {
             var v = $(this).html();
-            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&','HR =':'PR ='});
   
             $(this).html(x);
           });
@@ -7285,7 +7432,7 @@ function LihatResep()
 }
 
 function chk_alergi(x){
-  if(x === true){
+  if(x === 't'){
     alert('Pasien sudah memiliki riwayat alergi pada kunjungan sebelumnya, apabila anda menyatakan Pasien tidak memiliki alergi, data alergi sebelumnya akan otomatis terhapus ketika anda menyimpan SOAP.')
   }
 }

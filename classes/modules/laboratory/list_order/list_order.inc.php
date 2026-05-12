@@ -1311,7 +1311,7 @@ class list_order extends laboratory
 															,to_char(b.diterima_date,'DD-MM-YYYY HH24:MI') as diterima_date
 						  									,to_char(b.issued_date,'DD-MM-YYYY HH24:MI') as issued_date
 						  									,to_char(b.efektif_date,'DD-MM-YYYY HH24:MI') as efektif_date
-															,b.type_conclusion, b.hl7_category
+															,b.type_conclusion, b.hl7_category, d.ihs_pasien
 											FROM laboratory_order_chem_detail a
                                                     LEFT JOIN bill_patient_row x
                                                         ON (x.bill_id=a.lodid)
@@ -1646,6 +1646,7 @@ class list_order extends laboratory
 					'VSEX'				    =>  $sex,
 					'VFINISH_NOTE'          =>  $rs_header->fields['finish_note'],
 					'VRUJUKAN'		        =>  $rujukan,
+					'VIHS_PASIEN'   => $rsh->fields['ihs_pasien'] == '' ? '<b><font color="red">IHS Pasien Belum Terisi</font></b>' : '<b><font color="green">'.$rsh->fields['ihs_pasien'].'</font></b>',
 					'VRUANG'			    => $ruang,
 					'VPEMERIKSA'	        =>  $tester_doc,
 					'COMBO_PETUGAS'			=> $tester_per,
@@ -2856,7 +2857,7 @@ class list_order extends laboratory
 	//add by zuly
 	function sub_laboratorium_list_order_act($base)/*{{{*/ 
 	{
-		// if($_SESSION['userdata']->pid==1) $base->db->debug = true; #DEBUG
+		//if($_SESSION['userdata']->pid==1) $base->db->debug = true; #DEBUG
 
 		$jml_row 	= @intval($this->P['jml_row']);		
 		$locid 		= @intval($this->P['locid']);
@@ -4895,7 +4896,7 @@ class list_order extends laboratory
             $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
             if($sysmex_mode == 't')
 	    {
-		    $cek_lis = $base->dbgetone("SELECT ono FROM laboratory_bridging_order_chem where trim(ono)='".$locid."'");
+		  $cek_lis = $base->dbgetone("SELECT no_order FROM bridging_lis where no_order=".$locid.""); 
                   if($cek_lis){
                     $stat = 'RP';
                   }else{
