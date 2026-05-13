@@ -778,7 +778,7 @@ var PatientNotes = {
               var allDataNotes = $(tpl).find('#allDataNotes');
 
               //var nhtml = html.allReplace({'&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-              var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+              var nhtml = html.allReplace({'&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
 
               $(allDataNotes).html(nhtml);
               $(allDataNotes).find('.more').each(function ()
@@ -786,7 +786,7 @@ var PatientNotes = {
                 var v = $(this).html();
 
                 //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
+                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
                 //var x = v.replace(/\r|\n/g, '<br />');
 
@@ -4391,7 +4391,7 @@ $(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #Btn
 
       var html = Mustache.render(tpl, data);
       //var nhtml = html.allReplace({'&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-      var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+      var nhtml = html.allReplace({'&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
 // ✅ replace disini (global)
 nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
       $('#outputPatientNotes').html(nhtml);
@@ -4400,7 +4400,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
         var v = $(this).html();
         //var x = v.replace(/\r|\n/g, '<br />');
         //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
+        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
         $(this).html(x);
       });
@@ -6649,7 +6649,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
 
       html.find('.more:not(.not-nl2br)').each(function () {
         var v = $(this).html().trim();
-        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
         $(this).html(x);
       });
 
@@ -7360,12 +7360,12 @@ function getDataCppt(all='f',currentPage=1,limit=5)
           var tpl   = $("#tplPatientNotes").html().trim();
           var datas = dataSoap
           var html = Mustache.render(tpl, datas);
-          var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+          var nhtml = html.allReplace({'&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
           $('#outputPatientNotes').html(nhtml);
           $('#outputPatientNotes').find('.more').each(function ()
           {
             var v = $(this).html();
-            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&','HR =':'PR ='});
+            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&','HR =':'PR ='});
   
             $(this).html(x);
           });
