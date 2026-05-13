@@ -5182,7 +5182,7 @@ class view_bill extends kasir
                     $ifirm_bpjs_new = explode(',',$ifirm_bpjs_new);
                     if($ifirm_id && in_array($ifirm_id, $ifirm_bpjs_new)){
                         $value = 0;
-                    } else if($value >= $ambil_min){
+                    } else if($value > $ambil_min){
                         $value = 0;
                     }
             }
