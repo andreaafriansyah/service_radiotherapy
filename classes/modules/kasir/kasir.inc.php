@@ -11818,6 +11818,8 @@ function sub_preview_tagihan_old($base)/*{{{*/
 	$vharga = $this->get_var('vharga','no');
 	$merge_vo = $this->get_var('merge_vo','yes');
 	$detail_bill = $this->get_var('detail_bill','no'); // default tampil detail
+	$show_um_reg = $this->get_var('show_umreguler', '');
+	$show_um_paket = $this->get_var('show_umpaket', '');
 	
 	$is_excel = $this->get_var('is_excel');
     $mod = $this->get_var('mod');
@@ -12984,7 +12986,17 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	
     //uangmuka
     $tothrg = $tothrg + $tot_harga_kamar;
-    $um   = $base->dbgetOne("SELECT deposit FROM person WHERE pid='$pid'");
+
+	//S: Hide Uang muka Paket/Reguler
+    $uang_muka   = $base->dbquery("SELECT deposit,deposit_paket FROM person WHERE pid='$pid'");
+	$um = $uang_muka->fields['deposit'];
+	$um_paket = $uang_muka->fields['deposit_paket'];
+
+	$display_um_reg = ($show_um_reg == '1') ? '' : 'none';
+	$display_um_paket = ($show_um_paket == '1') ? '' : 'none';
+
+	//E: Hide Uang muka Paket/Reguler
+
     $sisa = $tothrg - $um;
     if ($sisa < 0) $sisa = 0;
 	if (!$isRekap){
@@ -13018,6 +13030,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'CHKHRGN'                  =>  ($vharga=='no') ? 'checked="checked"' : '',
 	
 	'REKAP'			  => $isRekap,
+    'UM_PAKET'   => $this->format_money2($base, $um_paket),
+    'DISP_UM_REG'    => $display_um_reg,
+    'DISP_UM_PAKET'  => $display_um_paket,
+	'CHK_UM_REG'     => ($show_um_reg == '1') ? 'checked' : '',
+    'CHK_UM_PAKET'   => ($show_um_paket == '1') ? 'checked' : '',
     ));
     $tpl->assign('NKP',$this->get_kwitansi_id($no_pay));
 		

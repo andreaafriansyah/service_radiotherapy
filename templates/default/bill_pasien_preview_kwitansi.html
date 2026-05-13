@@ -107,6 +107,13 @@ function printPage () {
           	<input name="detail_bill" type="radio" value="no" {CHKDETBILLN} /> {No}
           </td>
         </tr>
+		<tr>
+		<td class="label" style="vertical-align: middle;">Tampilkan Uang Muka</td>
+		<td> 
+			<input name="show_umreguler" type="checkbox" value="1" {CHK_UM_REG} /> Reguler
+			<input name="show_umpaket" type="checkbox" value="1" {CHK_UM_PAKET} /> Paket
+		</td>
+		</tr>
       </table>
       <input name="submit" type="submit" value="Reload" />
    </form>
@@ -271,7 +278,7 @@ function printPage () {
 			<td align="right" nowrap >{SUBBAYAR}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: pay -->
-		<tr style="display:{DISPLAY_HRG}">
+		<tr style="display:{DISP_UM_REG}">
 			<td align="right">&nbsp;			</td>
 			<td colspan="2">
 				&nbsp;&nbsp;&nbsp;{UANG_MUKA}			</td>
@@ -281,6 +288,14 @@ function printPage () {
 			<td align="right" nowrap>
 				Rp.			</td>
 			<td align="right" nowrap>{UM}</td>
+		</tr>
+		<tr style="display:{DISP_UM_PAKET}">
+			<td align="right">&nbsp;</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;Uang Muka Paket</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{UM_PAKET}</td>
 		</tr>
 		<tr style="display:{DISPLAY_HRG}">
 			<td align="right">&nbsp;			</td>
