@@ -3606,6 +3606,9 @@ echo '</pre>';
 		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
 		$detail_bill = $this->get_var('detail_bill', 'yes');
 
+		$show_umpaket = $this->get_var('show_umpaket', '', 'txt');
+		$show_umreguler = $this->get_var('show_umreguler', '', 'txt');
+
 
 		if (in_array($ifirm_id_tambahan,$arr_ifirm_bpjs))
     	{
@@ -4819,6 +4822,20 @@ echo '</pre>';
     } */
 
 		#============PEMBAYARAN==============#
+
+		$exclude_paytype = array();
+
+		if ($show_umpaket != '1') {
+			$exclude_paytype[] = 12;
+		}
+		if ($show_umreguler != '1') {
+			$exclude_paytype[] = 5;
+		}
+
+		if (!empty($exclude_paytype)) {
+			$cond .= " AND bpp.pay_type NOT IN (" . implode(',', $exclude_paytype) . ") ";
+		}
+
 		$sql = "select bpayid,amount,depo_amount,pay_type,cc_number
 					,description,history,fee_cc_rp
 					,pay_date,assurance_id,change,cc_status_done
@@ -5426,6 +5443,10 @@ echo '</pre>';
 			'VDISP_MERGE'      => ($this->get_var('is_merge') == 't') ? 'none' : '',
 			'CHKBILLYES'        =>  $detail_bill == 'yes' ? 'checked="checked"' : '',
             'CHKBILLNO'         =>  $detail_bill == 'no' ? 'checked="checked"' : '',
+
+			'CHK_UMPAKET'        =>  $show_umpaket == '1' ? 'checked="checked"' : '',
+            'CHK_UMREGULER'         =>  $show_umreguler == '1' ? 'checked="checked"' : '',
+
 		));
 
     // B: E-Sign
