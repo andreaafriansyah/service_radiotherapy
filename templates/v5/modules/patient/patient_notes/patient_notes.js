@@ -5271,7 +5271,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             tpl = '';
             // if (row[9] != -1) {
 
-            var ALLOW_SEND_RESUME_WITHOUT_ESIGN = true;  // Untuk testing saja
+            var ALLOW_SEND_RESUME_WITHOUT_ESIGN = false;  // Untuk testing saja
             
             var canShowSendResumeButton = false;
             
