@@ -919,8 +919,8 @@
       $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
       $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
 
-      $check_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE regpid = $regpid AND data NOT LIKE '%Tidak Ada Alergi%'");
-      $check_tidak_ada_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE regpid = $regpid AND data LIKE '%Tidak Ada Alergi%'");
+      $check_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE pid = $pid AND data NOT LIKE '%Tidak Ada Alergi%'");
+      $check_tidak_ada_alergi = $base->dbGetOne("SELECT count(palid) FROM patient_alergi WHERE pid = $pid AND data LIKE '%Tidak Ada Alergi%'");
 
       if($check_alergi > 0){
       	$ada_alergi = 't';
