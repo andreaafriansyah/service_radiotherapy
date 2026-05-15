@@ -5189,7 +5189,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 
             // Jika tombol kirim muncul, baru kita tampilkan status kirimnya
             if (canShowSendResumeButton) {
-                if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+                if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access === 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
                     
                     // Cek angka 1 (jika dari is_sent PHP) atau 't' (jika tipe text)
                     if (resume_sent == 1 || resume_sent == 't') {
@@ -5287,7 +5287,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
               tpl += tpl7[0].outerHTML;  // Tombol E-Sign
  
               // ====== TAMPILKAN TOMBOL SEND RESUME JIKA AUTHORIZED ======
-              if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+              if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access === 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
                   tpl += tpl8[0].outerHTML;  // Tombol Send Resume
               } else {
                   tpl8 = $(tpl8).prop('disabled', true)
