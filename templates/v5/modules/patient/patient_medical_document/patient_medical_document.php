@@ -1210,7 +1210,15 @@ $rsp = $base->dbquery($sqlp);
                                             a.mobile_nr1,a.kecamatan,a.kelurahan,a.kabupaten,a.job,a.addr_str1,a.kerja_ayah, a.nat_id_nr, 
                                             a.birth_place, a.addr_province, a.citizenship 
                                     FROM person a JOIN regpatient b ON a.pid = b.pid WHERE b.regpid = '".$regpid."'");
-            $s_diff = date_diff(date_create($rsi->fields['date_birth']) ,date_create(date('Y-m-d')));
+	    $s_diff = date_diff(date_create($rsi->fields['date_birth']) ,date_create(date('Y-m-d')));
+
+	    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	    $arr_ifirm_bpjs = array_map('trim', explode(",", $ifirm_bpjs));
+	    $is_bpjs = 0;
+	    if(in_array($rs_header->fields['ifirm_id'], $arr_ifirm_bpjs)){
+		$is_bpjs = 1;
+	    }
+	
 
             if($s_diff->y > 0){
                     if($s_diff->m > 0){
@@ -1463,7 +1471,8 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		'VUSER_ID' => $this->S['userdata']->pid,
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
-                'IS_DOC' => $isDoc,
+		'IS_DOC' => $isDoc,
+		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : ''
             ));
 
         //combo buat tenaga medis by rino 
