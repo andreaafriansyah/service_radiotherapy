@@ -1229,7 +1229,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $lokasi_lantai = $this->get_var('lokasi_lantai');
     $lokasi_lokasi = $this->get_var('lokasi_lokasi');
     $kode_perusahaan = $this->get_var('kode_perusahaan');
-
+    $kode_supp = $this->get_var('kode_supp');
     ## end rezon
 
     $original_amount= $this->get_var('original_amount',0);
@@ -1262,8 +1262,8 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     if ($gfaid==0)
     {
       $sql = "INSERT into gl_fixed_asset 
-      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb, relasi_aset) values
-      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb','$relasi_aset') ";   
+      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb, relasi_aset, code_supp) values
+      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb','$relasi_aset', '$kode_supp') ";   
     }
     else
     {
@@ -1278,6 +1278,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       tipe_fixed_asset = '$tipe_fixed_asset',
       location = '$location',
       kode_spbgb = '$kode_spbgb',
+      code_supp = '$kode_supp',
 			relasi_aset = '$relasi_aset'
       where gfaid=$gfaid";
     }
@@ -1322,7 +1323,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $serial_number = $this->get_var('serial_number');
     $kode_per = $this->get_var('kode_perusahaan');
     $display_gfaid = '';
-    $nama_supp = '';
+    $code_supp = '';
     
     $age_month = ($age_month_year * 12) + $age_month_month;
     if ($gfaid==0)
@@ -1335,7 +1336,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 		    b.*,
 		    c.*, 
 		    d.kode_spbgb,
-		    e.nama_supp,
+		    COALESCE(a.code_supp, e.kode_supp) as kode_supp,
 		    to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate,
 		    to_char(a.startdate,'DD-MM-YYYY') as startdate,
 		    gfacode_seq as facode
@@ -1388,13 +1389,21 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       $kode_spbgb = $rs->fields['kode_spbgb'];
 	$relasi_aset = $rs->fields['relasi_aset'];
       $gltid = $rs->fields['gltid'];
-      $nama_supp = $rs->fields['nama_supp'];
+      $code_supp = $rs->fields['kode_supp'];
       if ($gfacode_seq != '') $display_gfaid = 'none';
 
 
       //$tpl->defineDynamicBlock('row');
       //$tpl->Assign('row','');
     }
+
+    $sql_supp = "SELECT a.nama_supp,a.kode_supp
+                    FROM mst_supplier a,gl_coa b
+                    WHERE b.coaid = a.coaid_ap AND COALESCE(a.is_aktif,'f') = 't'
+                    ORDER BY nama_supp";
+    $rs_supp  = $base->dbquery($sql_supp);
+
+    $vsupp = $rs_supp->getMenu2('kode_supp', $code_supp,true,false,0,'class="textbox" id="kode_supp"');
 
     $fxStatus = "<img src='images/mark".$gfastatus.".gif' width='16' height='16' align='left'>&nbsp;&nbsp;";
     if ($gfastatus==1)
@@ -1641,7 +1650,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       'dccid' => $dccid ,
       'dccid_val' => $dccid_val ,
       'original_startdate' => $original_startdate,
-      'nama_supp' => $nama_supp,
+      'VSUPP'             => $vsupp, 
       'LOCATION' => $location,
       'VCOMBO_LOK'=> $lok,
       'VDISP_GFAID'=> $display_gfaid,
