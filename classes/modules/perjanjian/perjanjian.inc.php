@@ -1511,7 +1511,7 @@ function _janji_ok($base,&$tpl) {
 	$rs_cbrd = $base->dbquery($sql_cbrd);				
 	$cmbdokter_radioterapi = $rs_cbrd->getmenu2('docrdt_id',$docrdt_id,true,false,0,'class="textbox"');
 
-	$tgl_order = $this->get_var('arr_tgl_order');
+	$tgl_order = $this->get_var('arr_tgl_order', date('Y-m-d'), 'txt');
 
 	// Ubah ke timestamp
 	//$timestamp = strtotime($tgl_order_awal);
