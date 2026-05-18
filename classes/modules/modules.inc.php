@@ -3937,7 +3937,13 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 	{
 		$userid = $_SESSION['userdata']->pid;
   		$oldmapid = 0;
-  		$ok = false;
+		$ok = false;
+
+		# delete dulu semua
+		$sql = "DELETE FROM icd9_for_mst WHERE bphid = $bphid AND reff_id = $reff_id";
+		$ok = $base->dbQuery($sql);
+
+		# baru insert ulang
 		foreach ($arr_aui as $k => $aui){
 			$data['code']	= $code[$aui];
 			$data['bphid']  = $bphid;
@@ -3962,15 +3968,12 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
   				$sql = $base->db->GetUpdateSQL($rs, $data);
   			}
 
-			$oldauiArr[] = "'".trim($aui)."'";
+			$oldcodeArr[] = "'".trim($code[$aui])."'";
 
   			$ok = $base->dbQuery($sql);
 		}
 
-		$oldaui = implode(',', $oldauiArr);
-
-		$sql = "DELETE FROM icd9_for_mst WHERE bphid = $bphid AND reff_id = $reff_id AND code NOT IN ($oldaui)";
-  		$ok = $base->dbQuery($sql);
+		$oldcode = implode(',', $oldcodeArr);
 	}
 
 	function _showDetailIcd9_Mst ($base, $tpl, $reff_id = 0, $bphid = 0) /*{{{*/
@@ -3980,7 +3983,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
   		$sqld = "SELECT b.aui, b.cui, a.code, b.str,
 				(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, b.snomedct_procedure_code
   				FROM icd9_for_mst a
-  				INNER JOIN icd9_rel b ON b.aui = a.code
+  				INNER JOIN icd9_rel b ON b.code = a.code
 				LEFT JOIN icd9 c ON (c.aui = b.aui)
   				WHERE a.reff_id = $reff_id AND a.bphid = $bphid
   				ORDER BY a.code";

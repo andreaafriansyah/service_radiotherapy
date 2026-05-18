@@ -1058,9 +1058,7 @@ class radiologi extends modules
 			$ok = $base->dbQuery($sqlu);
 		}
 
-		if(is_array($arr_aui)){
-			$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
-		}
+		$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
 
 		if (is_array($mapid) && $ok)
 			$this->_insertDetailAlatPenunjang($base, 1, $rsid, $mapid);

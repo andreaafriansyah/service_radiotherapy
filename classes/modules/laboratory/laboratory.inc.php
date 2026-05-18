@@ -5017,9 +5017,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
             }
 		}
 
-		if(is_array($arr_aui)){
-			$this->_insertIcd9_Mst($base, $code, $lpid, $arr_aui, 4);
-		}
+		$this->_insertIcd9_Mst($base, $code, $lpid, $arr_aui, 4);
 
 		// if (is_array($mapid))
 		if ($mapid[0]!='{VMAPID}')
