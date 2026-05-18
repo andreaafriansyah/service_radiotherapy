@@ -28097,7 +28097,7 @@ if($val['gcid']<>0)
 									$count_gagal += 1;
 								}
 
-								if ($rsawal->fields['sep_created'] != '') {
+								if ($data_sep['sep_created']) {
 									$berhasil = false;
 									$curr_berhasil = false;
 									$status = "No SEP sudah di Buat Pengakuan";
