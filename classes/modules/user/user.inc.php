@@ -837,8 +837,12 @@ class User extends Modules
 	function update_user($base,$login_id, $tipe="")/*{{{*/
 	{
 	    if($tipe=="NULL"){
-	        $recvd["last_action"] = NULL;
-            $recvd["last_ip"]     = NULL; 
+	        //$recvd["last_action"] = NULL;
+		    //$recvd["last_ip"]     = NULL; 
+		    $now = date('d-m-Y H:i:s');
+		    $ip  = $_SERVER['REMOTE_ADDR'];
+		    $recvd["last_action"] = $now;
+		    $recvd["last_ip"]     = $ip;
 	    }else{
             $now = date('d-m-Y H:i:s');
             $ip  = $_SERVER['REMOTE_ADDR'];

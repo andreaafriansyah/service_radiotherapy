@@ -2741,6 +2741,8 @@ function sub_poly_doctor_dutty($base)/*{{{*/
     else
 	    $tpl->assign('alat_penunjang', '');*/
 
+	$rsd = $this->_showDetailIcd9_Mst ($base, $tpl, $ptiid, 3);
+
     $pplid_medik = $this->_cb_pos_pl($base,'pplid_medik',$rs->fields['pplid_medik']);
     $pplid_perawat = $this->_cb_pos_pl($base,'pplid_keperawatan',$rs->fields['pplid_keperawatan']);
     $pplid_bhp = $this->_cb_pos_pl($base,'pplid_bhp',$rs->fields['pplid_bhp']); 
@@ -2788,7 +2790,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 
   function sub_act_edit_tindakan ($base) /*{{{*/
 	{
-    // $base->db->debug = true;
+    	// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
     $base->db->beginTrans();
 
@@ -2798,16 +2800,18 @@ function sub_poly_doctor_dutty($base)/*{{{*/
     $ptiid = $this->get_var('tiid', 0);
     $maptid = $this->get_var('maptid', 0);
     $mapid = $this->get_var('mapid');
+	$arr_aui = $this->get_var('aui');
+	$code = $this->get_var('code');
 
     $record['tdkcode']        = $this->get_var('kode');
-		$record['tdkname']        = $this->get_var('tindakan');
-		$record['billname']       = $this->get_var('tindakan_tagih');
-		$record['is_req_doctor']  = $this->get_var('is_dokter');
-		$record['is_konsul']      = $this->get_var('konsul', 'false');
-		$record['is_vaksin']      = $this->get_var('vaksin', 'false');
-		$record['is_autocharge']  = $this->get_var('autocharge', 'false');
-		$record['is_gross_net']   = $this->get_var('is_gross_net', 'false');
-		$record['jml_tdk_paket']	= ($did == 23 || $did == 81) && $this->get_var('jml_tdk') > 0 ? $this->get_var('jml_tdk') : 'null';
+	$record['tdkname']        = $this->get_var('tindakan');
+	$record['billname']       = $this->get_var('tindakan_tagih');
+	$record['is_req_doctor']  = $this->get_var('is_dokter');
+	$record['is_konsul']      = $this->get_var('konsul', 'false');
+	$record['is_vaksin']      = $this->get_var('vaksin', 'false');
+	$record['is_autocharge']  = $this->get_var('autocharge', 'false');
+	$record['is_gross_net']   = $this->get_var('is_gross_net', 'false');
+	$record['jml_tdk_paket']	= ($did == 23 || $did == 81) && $this->get_var('jml_tdk') > 0 ? $this->get_var('jml_tdk') : 'null';
     $record['packet_expired'] = $this->get_var('packet_expired');
     $record['is_use_equip']   = $this->get_var('is_use_equip', 'f');
     $record['ptiid_header']   = $this->get_var('ptiid_header');
@@ -2829,6 +2833,10 @@ function sub_poly_doctor_dutty($base)/*{{{*/
     $rs = $base->db->Execute($sql);
     $newsql = $base->db->GetUpdateSQL($rs, $record);
     $rs = $base->dbQuery($newsql);
+
+	if(is_array($arr_aui)){
+		$this->_insertIcd9_Mst($base, $code, $ptiid, $arr_aui, 3);
+	}
 
     if (is_array($mapid) && $rs)
       $this->_insertDetailAlatPenunjang($base, 1, $ptiid, $mapid);
@@ -3228,8 +3236,12 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 
 	function sub_act_tambah_tindakan($base)/*{{{*/
 	{
-		//$base->db->debug=true;
+		// if($this->S['userdata']->pid == 1) $base->db->debug=true;
 		
+		// start insert
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+
         $ttid = $this->get_var('ttid',0);
         $fgid = $this->get_var('fgid',0);
 		$did  = $this->get_var('did');
@@ -3237,6 +3249,9 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		$act  = $this->get_var('act');
 		$gctid = $this->get_var('gctid');
 		$cmid = $_SESSION['userdata']->pid;
+		$arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
+
         if ($ttid == 0 && $fgid == 0)
         {
           die('Please set compny and tariff type.');
@@ -3258,16 +3273,16 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		}
 		// end kel
 		
-    $sql = "SELECT hcid FROM hotel_class";
-    $myrs = $base->dbquery($sql);
-    $myclass = array();
-    while (!$myrs->EOF)
-    {
-      $myclass[] = $myrs->fields['hcid'];
-      $myrs->moveNext();
-    }
+		$sql = "SELECT hcid FROM hotel_class";
+		$myrs = $base->dbquery($sql);
+		$myclass = array();
+		while (!$myrs->EOF)
+		{
+		$myclass[] = $myrs->fields['hcid'];
+		$myrs->moveNext();
+		}
 
-    $n = 0;
+		$n = 0;
 		$sqli = array();		
 		for ($i=1;$i<=$jml;$i++)
 		{
@@ -3326,35 +3341,37 @@ function sub_poly_doctor_dutty($base)/*{{{*/
         				$data['doctor_share'] = $share_dok;
         				$data['hospital_share'] = $share_rs;
         				$data['doctor_share_m'] = $share_dok_m;
-                $data['hospital_share_m'] = $share_rs_m;
+                		$data['hospital_share_m'] = $share_rs_m;
         				$data['billname'] = $tdkbill;
         				$data['is_req_doctor'] = $is_req_doctor;
         				$data['is_konsul'] = $is_konsul;
-    						$data['is_vaksin'] = $is_vaksin;
-                $data['packet_expired'] = $packet_expired;
-                $data['is_custom_pos']  = $this->get_var('is_custom_pos','f');
-                $data['pplid_medik']    = $this->get_var('pplid_medik');
-                $data['pplid_keperawatan']  = $this->get_var('pplid_keperawatan',null);
-                $data['pplid_bhp']    = $this->get_var('pplid_bhp',null);
-                $data['is_gross_net'] = $this->get_var('is_gross_net','f'); //24.08.2020
-				$data['is_rad'] = $is_rad;
+						$data['is_vaksin'] = $is_vaksin;
+						$data['packet_expired'] = $packet_expired;
+						$data['is_custom_pos']  = $this->get_var('is_custom_pos','f');
+						$data['pplid_medik']    = $this->get_var('pplid_medik');
+						$data['pplid_keperawatan']  = $this->get_var('pplid_keperawatan',null);
+						$data['pplid_bhp']    = $this->get_var('pplid_bhp',null);
+						$data['is_gross_net'] = $this->get_var('is_gross_net','f'); //24.08.2020
+						$data['is_rad'] = $is_rad;
 
-              //custom coa, biar cepet
-              foreach ($this->P as $k=>$v)
-              {
-                if (substr($k,0,5) == 'coaid')
-                {
-                  $data[$k] = $v;
-                }
-              }
+						//custom coa, biar cepet
+						foreach ($this->P as $k=>$v)
+						{
+							if (substr($k,0,5) == 'coaid')
+							{
+							$data[$k] = $v;
+							}
+						}
 
         				$sql = "select * from poly_tdk_list where 1=2";
         				$rs  = $base->dbQuery($sql);
-        				$sqli[$n]= $base->db->getInsertSql($rs,$data);
-                $cost_dr = round(($share_dok/100) * $tdkprice);
-                $sales_rs = $tdkprice - $cost_dr;
+        				$sqli= $base->db->getInsertSql($rs,$data);
+						$ok = $base->dbQuery($sqli);
+						$cost_dr = round(($share_dok/100) * $tdkprice);
+						$sales_rs = $tdkprice - $cost_dr;
 				
-				//echo $tdksub.'xa';
+						$rsId = $base->dbQuery("SELECT currval('poly_tdk_list_ptiid_seq') as ptiid");
+    					$ptiid = $rsId->fields['ptiid'];
 				
 				// matrix tindakan				
 				if($tdksub=='')
@@ -3362,24 +3379,17 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 						
                 $n++;
 					
-				$sqli[$n] = "INSERT INTO poly_tdk_list_sub(ptiid,ptsid,modify_id,create_id) 
+				$sqli = "INSERT INTO poly_tdk_list_sub(ptiid,ptsid,modify_id,create_id) 
 							VALUES(currval('poly_tdk_list_ptiid_seq'),$tdksub,$cmid,$cmid)";
-				
+				$ok = $base->dbQuery($sqli);
+
         		endif;			
               $n++;
            }
 		}
 
-		// start insert
-		$base->kcfg['soft_error'] = true;
-		$base->db->beginTrans();
-		foreach($sqli as $k => $v)
-		{
-			$ok = $base->dbQuery($v);
-			if(!$ok)
-			{
-				break;
-			}			
+		if(is_array($arr_aui)){
+			$this->_insertIcd9_Mst($base, $code, $ptiid, $arr_aui, 3);
 		}
 
 		if($base->db->debug==true)

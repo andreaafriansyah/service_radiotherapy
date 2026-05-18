@@ -82,7 +82,7 @@
 
       $login_pid = $this->S['userdata']->pid;
 
-      $has_resume_access = $base->dbGetOne("
+     /* $has_resume_access = $base->dbGetOne("
           SELECT 1
           FROM doctor_dept b
           JOIN emp e ON b.empid = e.empid
@@ -90,7 +90,11 @@
           WHERE p.pid = {$login_pid}
             AND b.did = 101
           LIMIT 1
-      ");
+      ");*/
+
+      $send_resume_pids = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'send_resume_authorized_pids'");
+      $send_resume_pid_array = array_map('intval', array_map('trim', explode(',', $send_resume_pids ?: '')));
+      $has_resume_access = in_array($login_pid, $send_resume_pid_array) ? 1 : 0;
 
             $addCond = '';
 	    $arrParam = [];
@@ -159,6 +163,10 @@
             $no = 1;
             loadClass('modules.e_sign');
             $es = new e_sign($base, '_dummy');
+
+            $resume_base_path = $base->kcfg['basedir'];
+            $resume_folder = $resume_base_path . '/hasil_penunjang/resume/';
+
             while (!$rs->EOF)
             {
 								$regnum = $rs->fields['no_reg'];
@@ -195,6 +203,10 @@
 
                 $is_doc_need_access = in_array((int)$rs->fields['alid'],$doc_need_access,true) ? 't' : 'f';
 
+                $resume_filename = $no_reg."_".$adlid.".pdf";
+                $resume_filepath = $resume_folder . $resume_filename;
+                $resume_sent = file_exists($resume_filepath) ? 't' : 'f';
+
 
                 $data[] = array(
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'].'|'.$is_doc_need_access,
@@ -213,6 +225,7 @@
                     $has_resume_access ? 1 : 0,
                     $rs->fields['ifirm_id'],
                     $login_pid,
+                    $resume_sent,
                 );
 				
                 $rs->MoveNext();

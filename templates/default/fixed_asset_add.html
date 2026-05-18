@@ -349,19 +349,25 @@ form fieldset div span{
                 <span>{original_startdate}</span>
             </div> 
         </fieldset>
-        <fieldset class="sxt">
+        <fieldset class="nin">
              <div >
                 <label>Status</label>
                 <span>{FXSTATUS}<input type="hidden" name="gfastatus" value="{GFASTATUS}"></span>
             </div> 
         </fieldset>
-        <fieldset class="sxt">
+	<fieldset class="nin">
+             <div >
+		<label>Nama Supplier</label>
+                <span>{nama_supp}</span>
+            </div>
+        </fieldset>
+        <fieldset class="nin">
              <div >
                 <label>{{Kode PO}}</label>
-									<input name="kode_spbgb" type="text" value="{KODE_SPBGB}" {D_KODE_SPBGB}>
+		<input name="kode_spbgb" type="text" value="{KODE_SPBGB}" {D_KODE_SPBGB}>
             </div> 
         </fieldset>
-				<div class="clear clear-fix"></div>
+	<div class="clear clear-fix"></div>
         <fieldset class="sxt">
             <div>
                 <label>Nilai Awal</label>

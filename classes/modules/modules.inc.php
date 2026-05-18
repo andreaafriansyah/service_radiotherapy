@@ -3933,6 +3933,78 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		return $cb_alat_penunjang;
   	} /*}}}*/
 
+	function _insertIcd9_Mst ($base, $code = '', $reff_id = 0, $arr_aui = array(), $bphid) /*{{{*/
+	{
+		$userid = $_SESSION['userdata']->pid;
+  		$oldmapid = 0;
+  		$ok = false;
+		foreach ($arr_aui as $k => $aui){
+			$data['code']	= $code[$aui];
+			$data['bphid']  = $bphid;
+			$data['reff_id'] = $reff_id;
+
+  			$sql = "SELECT * FROM icd9_for_mst WHERE reff_id = $reff_id 
+					AND code = '".$code[$aui]."' AND bphid = $bphid";
+  			$rs = $base->dbQuery($sql);
+
+			if ($rs->EOF)
+  			{
+  				$data['create_id']	= $userid;
+  				$data['modify_id']	= $userid;
+
+  				$sql = $base->db->GetInsertSQL($rs, $data);
+  			}
+  			else
+  			{
+  				$data['modify_id']		= $userid;
+  				$data['modify_time']	= 'NOW()';
+
+  				$sql = $base->db->GetUpdateSQL($rs, $data);
+  			}
+
+			$oldauiArr[] = "'".trim($aui)."'";
+
+  			$ok = $base->dbQuery($sql);
+		}
+
+		$oldaui = implode(',', $oldauiArr);
+
+		$sql = "DELETE FROM icd9_for_mst WHERE bphid = $bphid AND reff_id = $reff_id AND code NOT IN ($oldaui)";
+  		$ok = $base->dbQuery($sql);
+	}
+
+	function _showDetailIcd9_Mst ($base, $tpl, $reff_id = 0, $bphid = 0) /*{{{*/
+  	{
+  		$tpl->defineDynamicBlock('icd9_list');
+
+  		$sqld = "SELECT b.aui, b.cui, a.code, b.str,
+				(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, b.snomedct_procedure_code
+  				FROM icd9_for_mst a
+  				INNER JOIN icd9_rel b ON b.aui = a.code
+				LEFT JOIN icd9 c ON (c.aui = b.aui)
+  				WHERE a.reff_id = $reff_id AND a.bphid = $bphid
+  				ORDER BY a.code";
+    	$rsd = $base->dbQuery($sqld);
+
+    	if ($rsd->EOF)
+    		$tpl->assign('icd9_list', '');
+
+    	while (!$rsd->EOF)
+		{
+			$tpl->assignDynamic('icd9_list', array(
+				'VAUI'			=> $rsd->fields['aui'],
+				'VCUI'			=> $rsd->fields['cui'],
+				'VCODE'			=> $rsd->fields['code'],
+				'VSTR'			=> $rsd->fields['str'],
+				'VID'			=> $rsd->fields['id'],
+				'VPCODE'		=> $rsd->fields['snomedct_procedure_code']
+			));
+
+			$tpl->parseConcatDynamic('icd9_list');
+			$rsd->MoveNext();
+		}
+  	}
+
   	function _insertDetailAlatPenunjang ($base, $maptid = 0, $penunjang_id = 0, $arr_mapid = array()) /*{{{*/
   	{
   		$userid = $_SESSION['userdata']->pid;

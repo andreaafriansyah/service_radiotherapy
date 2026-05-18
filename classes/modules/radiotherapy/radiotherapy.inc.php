@@ -11822,7 +11822,7 @@ class radiotherapy extends modules
 
 function sub_list_order_radiotherapy($base)/*{{{*/
 	{
-		if($this->S['userdata']->pid == 1)$base->db->debug = true;
+		//if($this->S['userdata']->pid == 1)$base->db->debug = true;
     		$is_print = $this->get_var('is_print');
 		$tpl = $base->_get_tpl('radiotherapy_list_order2.html');
     		if($is_print=='yes') {
@@ -12038,10 +12038,9 @@ $pid = preg_replace("/\D/","",$rm_pas);
 						a.notes ,
 						rts.jenis_periksa,
 						rto.radiotherapy_ke ,
-						iff.ifirm_name
-					FROM 
-						--radio_therapy_order rto 
-						--inner join 
+						iff.ifirm_name,
+						b.is_send_adt
+					FROM 	
 						radio_therapy_order_mst a --on a.rtomid = a.rtomid
 						join radio_therapy_order rto on a.rtomid = rto.rtomid
 						inner join radio_therapy_setup rts on rts.rtsid = rto.rtsid 
@@ -12071,7 +12070,8 @@ $pid = preg_replace("/\D/","",$rm_pas);
 	,'' as notes,
 	'' as jenis_periksa,
 		null as radiotherapy_ke ,
-		iff.ifirm_name 
+		iff.ifirm_name,
+	b.is_send_adt
 	FROM 
 		regpatient b 
 		INNER JOIN person c ON b.pid=c.pid 
@@ -12201,6 +12201,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 							'vtindak' => $tdk_diag2,
 							'VTREAT'  => $order_treat,	
 							'VSTATUS' => ($rs->fields['is_finished']=='t') ? '<font color="red">'.$base->getLang('Tutup').'</font>' : $base->getLang('Buka'),
+							'VSTATUS_BRD' => ($rs->fields['is_send_adt']=='t') ? 'Sudah' : 'Belum',
 							'IMG' => $img, // ($rs->fields['is_finished']) ? '' : $img,
 							'IMG_CONS'	=>$ket_href,
                             'IMG_DEL'	=>$hapus,
@@ -12710,6 +12711,57 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		return '1';
 	}
 
+	function sub_test_hl7($base){
+		// Timestamp sekarang (untuk MSH dan nama file)
+		$timestamp = date("YmdHis");
+
+		$folderPath = "radiotherapy_hl7";
+
+	// Pastikan folder ada
+	  	if (!file_exists($folderPath)) {
+   	 		mkdir($folderPath, 0777, true); // Buat folder jika belum ada (recursive)
+		}
+
+				
+		// Nama file dengan path lengkap
+		$filename = $folderPath . "/adt_" . $patientId . ".hl7";
+
+		// Isi HL7 message
+	 	$hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|20250728120600||ADT^A04|MSG00004|D|2.5\r";
+		$hl7_message .= "EVN|A04|20250728120800\r";
+		$hl7_message .= "PID|MR-MOS1240||MR-H1240^^^HOSPITAL^MR||PERSIB^1933||19840126|M|||Jl. Baranang Siang 273 ^^Bogor^Jawa Barat^40132^ID||(021)876857657|||D||ABC-8768768|876587687678\r";
+		$hl7_message .= "PV1|1|I|||||1133^Giselvania, Dr^Angela|||MED||||||||||||||||||||||||||||||||";
+
+		echo "<pre>" . $hl7_message . "</pre>";
+
+		$this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message);
+
+		// Simpan ke file
+		file_put_contents($filename, $hl7_message);
+
+		// Output info
+		echo "File HL7 berhasil dibuat di folder <strong>$folderPath</strong>:<br />";
+		echo "<strong>" . htmlspecialchars($filename) . "</strong><br />";
+		echo nl2br(htmlspecialchars($hl7_message));
+	}
+
+function _sendHL7($host, $port, $hl7Message) {
+    $endpoint = "http://$host:$port/send";
+    $postdata = json_encode(['hl7' => $hl7Message]);
+
+    $ch = curl_init($endpoint);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/json',
+        'Content-Length: ' . strlen($postdata)
+    ]);
+    $response = curl_exec($ch);
+    curl_close($ch);
+
+    echo "Sent via Express HL7 Service:<br /><pre>" . htmlspecialchars($response) . "</pre>";
+}
+
 function sub_acceptScheduling($base) {
     if ($_SERVER['CONTENT_TYPE'] === 'application/json') {
         $json_input = file_get_contents('php://input');
@@ -12728,7 +12780,8 @@ function sub_acceptScheduling($base) {
         $location         = isset($data['location'])          ? $data['location']          : '';
         $start_time       = isset($data['start_time'])        ? $data['start_time']        : '';
         $end_time         = isset($data['end_time'])          ? $data['end_time']          : '';
-        $prid             = isset($data['prid'])              ? $data['prid']              : '';
+	$prid             = isset($data['prid'])              ? $data['prid']              : '';
+	$status             = isset($data['status'])              ? $data['status']              : '';
         $ip_sender        = $_SERVER['REMOTE_ADDR'];
 
         $this->log_to_file($base, "Received JSON: " . json_encode($data));
@@ -12765,7 +12818,7 @@ function sub_acceptScheduling($base) {
         // Eksekusi sesuai tipe schedule
         $ok = true;
 
-        if ($schedule_type === 'S12') {
+        if ($schedule_type == 'S12') {
             // INSERT
             $pppid = $base->dbGetOne("SELECT nextval('paket_pasien_perjanjian_pppid_seq')");
 
@@ -12788,35 +12841,34 @@ function sub_acceptScheduling($base) {
             $this->log_to_file($base, "Insert paket_pasien_perjanjian: $insert");
             $ok = $base->dbQuery($insert);
 
-        } elseif ($schedule_type === 'S14') {
-            // UPDATE by schedule_number 
-            $rs = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
-
+        } elseif ($schedule_type == 'S14') {
+		// UPDATE by schedule_number 
+	    $regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE schedule_number = '$schedule_number'");	
+	
+            $rs = $base->dbQuery("SELECT * FROM radio_therapy_order_mst WHERE regpid = '$regpid'");
+	    
             $record_update = array(
-                'pid'                => $patient_id,
-                'tgl_register_paket' => $tgl_janji_pg,
-                'prid'               => $prid,
-                'tarif'              => $tarif,
-                'status'             => 0,
-                'regpid'             => null
+		'is_finished' => true,
+		'status' => true,
             );
 
             $update = $base->db->getUpdateSQL($rs, $record_update);
             $this->log_to_file($base, "Update paket_pasien_perjanjian: $update");
 
-            if ($update) {
-                $ok = $base->dbQuery($update);
+	    if ($update) {
+		if($status == 'Complete')
+	                $ok = $base->dbQuery($update);
             } else {
                 $ok = false;
                 $this->log_to_file($base, "Update failed: no record for schedule_number=$schedule_number");
             }
 
-        } elseif ($schedule_type === 'S15') {
+        } elseif ($schedule_type == 'S15') {
             // DELETE by schedule_number 
             $cek = $base->dbGetOne("SELECT pppid FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
 
             if ($cek) {
-                $del = "DELETE FROM paket_pasien_perjanjian WHERE $where";
+                $del = "DELETE FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'";
                 $this->log_to_file($base, "Delete paket_pasien_perjanjian: $del");
                 $ok = $base->dbQuery($del);
             } else {
@@ -12825,8 +12877,8 @@ function sub_acceptScheduling($base) {
             }
 
         } else {
-            // tipe lain -> tidak diproses
-            $ok = true;
+            // tipe lain -> tidak diproses	
+	    $ok = true;
             $this->log_to_file($base, "Ignored schedule_type=$schedule_type schedule_number=$schedule_number");
         }
 

@@ -94,7 +94,7 @@
 
       $sql = "SELECT a.idmak,a.tanggal,a.diagnosa,a.diet,a.bentuk_makanan,a.keterangan, get_name(a.modify_id) AS usere , case when a.status='1' then 'Pasien Baru' WHEN a.status='2' THEN 'Perubahan Diet' WHEN a.status='3' THEN 'Pasien Puasa' ELSE '' END AS vstatus, alergi
               FROM  makanan a, regpatient b 
-              WHERE COALESCE(a.is_family,'f')='f'  AND a.regpid = b.regpid AND b.pid = $pid ORDER BY a.tanggal DESC";
+              WHERE COALESCE(a.is_family,'f')='f'  AND a.regpid = b.regpid AND b.regpid = $regpid ORDER BY a.tanggal DESC";
         
 		  $rs = $base->dbQuery($sql);
 

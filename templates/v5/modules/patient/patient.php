@@ -378,7 +378,17 @@
       if($filename == 'modal_icd9'){
         $tpl->assign(array(
           'MYIDX' => $this->get_var('idx'),
+	  'MYINPUT_NAME' => $this->get_var('inputname'),
         ));
+      }
+
+      if($filename == 'prosedure_icd9_laporan_operasi'){
+	$alid = $this->get_var('alid', null, 'int');
+	$tpl->assign(array(
+		'MYIDX' => $this->get_var('idx'),
+		'MYALID' => $alid,
+		'MYREGPID' => $regpid,
+	));
       }
 
       if ($filename == 'patient_list_order_form')
@@ -425,6 +435,8 @@
                 case 7: $head = $rs->fields['dept'] != '' ? $rs->fields['dept'] : "Procedure";
                   break;
                 case 9: $head = "Resep Pasien";
+                  break;
+                case 10: $head = "OT/IBS/Kamar Bedah";
                   break;
                 default:
 									$head = $this->get_var('judul');
@@ -3579,11 +3591,15 @@
 
 			$addsql = " WHERE x.id = ".$type;
 
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
 			if ($this->get_var('bypass_default') != 't') {
 				if ($type == 6)
 					$addsql = " WHERE x.id IN (1, 2)";
 				elseif ($type == 5)
 					$addsql = " WHERE x.id IN (5, 6, 7)";
+				elseif ($type == 4)
+                                        $addsql = " WHERE x.id IN (10, 6, 7)";
 				elseif ($type == 'icd9'){
 					$addsql = " WHERE x.id IN (9)";
 				}
@@ -3630,21 +3646,47 @@
 				$sql = "SELECT *
 					FROM (
 						-- LAB
-						SELECT 1 AS id, locd.lodid AS id_order, lp.lpname AS nama, FALSE AS utama, NULL AS dept
+						SELECT 1 AS id, locd.lodid AS id_order
+						,  CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        lp.lpname
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        lp.lpname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        lp.lpname
+                                                 END AS nama 
+						, FALSE AS utama, NULL AS dept
 						FROM laboratory_order_chem loc
 						JOIN laboratory_order_chem_detail locd ON loc.locid = locd.locid
 						JOIN laboratory_param lp ON lp.lpid = locd.lpid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = lp.lpid AND d.bphid = 4
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON loc.regpid = r.regpid
 						WHERE locd.lpid_parent IS NULL AND locd.is_billed = 't'
 							AND loc.regpid IN ($in_regpid)
+						GROUP BY id_order, lp.lpname, r.ifirm_id
 
 						UNION ALL
 
 						-- RAD
-						SELECT 2 AS id, rom.romid AS id_order, rs.jenis_periksa AS nama, FALSE AS utama, NULL AS dept
+						SELECT 2 AS id, rom.romid AS id_order
+							, CASE
+	                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+        	                                                rs.jenis_periksa
+                	                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                        	                                rs.jenis_periksa || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                	                    ELSE
+                                        	                rs.jenis_periksa
+                                                	   END AS nama 
+							, FALSE AS utama, NULL AS dept
 						FROM radiologi_order_mst rom
 						JOIN radiologi_order ro ON rom.romid = ro.romid
 						JOIN radiologi_setup rs ON rs.rsid = ro.rsid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = rs.rsid AND d.bphid = 5
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON rom.regpid = r.regpid
 						WHERE rom.regpid IN ($in_regpid)
+						GROUP BY id_order, rs.jenis_periksa, r.ifirm_id
 
 						UNION ALL
 
@@ -3670,11 +3712,24 @@
 						UNION ALL
 
 						-- OK
-						SELECT 5 AS id, b.ootid AS id_order, c.tdkname AS nama, FALSE AS utama, NULL AS dept
+						SELECT 5 AS id, b.ootid AS id_order
+					 	, CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        c.tdkname
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        c.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        c.tdkname
+                                                 END AS nama	
+						, FALSE AS utama, NULL AS dept
 						FROM or_order a
 						JOIN or_order_tdk b ON a.ooid = b.ooid
 						JOIN or_tindakan c ON c.otdkid = b.otdkid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = c.otdkid AND d.bphid = 9
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, c.tdkname, r.ifirm_id
 
 						UNION ALL
 
@@ -3689,12 +3744,25 @@
 						UNION ALL
 
 						-- Procedures & Other Penunjang
-						SELECT 7 AS id, a.ptid AS id_order, b.tdkname AS nama, FALSE AS utama,
+						SELECT 7 AS id, a.ptid AS id_order
+							, CASE
+                                                            WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                                b.tdkname
+                                                            WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                                b.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                            ELSE
+                                                                b.tdkname
+                                                         END AS nama	
+							, FALSE AS utama,
 							(CASE WHEN c.dept_type = '1' AND c.is_dept_list = '3' THEN c.name_formal ELSE NULL END) AS dept
 						FROM patient_tindakan a 
 						JOIN poly_tdk_list b ON b.ptiid = a.ptiid
 						JOIN department c ON c.did = a.did
+                                                LEFT JOIN icd9_for_mst d ON d.reff_id = b.ptiid AND d.bphid = 3
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid	
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, b.tdkname, dept, r.ifirm_id
 
 						UNION ALL
 
@@ -3707,6 +3775,29 @@
 						JOIN mst_barang c ON c.kode_brg = a.kode_brg
 						JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) AND d.jns_resep = 3
+
+						UNION ALL
+						
+						-- OK NON CATHLAB, ESWL, ENDOSKOPI
+                                                SELECT 10 AS id, b.ootid AS id_order	
+						, CASE
+                                                      WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                            c.tdkname
+                                                       WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                            c.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                       ELSE
+                                                            c.tdkname
+                                                END AS nama
+                                                , FALSE AS utama, NULL AS dept
+                                                FROM or_order a
+                                                JOIN or_order_tdk b ON a.ooid = b.ooid
+                                                JOIN or_tindakan c ON c.otdkid = b.otdkid
+                                                LEFT JOIN or_sub_jenis f ON f.osjid = a.osjid
+                                                LEFT JOIN icd9_for_mst d ON d.reff_id = c.otdkid AND d.bphid = 9
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
+                                                WHERE a.regpid IN ($in_regpid) AND f.osjid IN (2,3,4)
+                                                GROUP BY id_order, c.tdkname, r.ifirm_id
 
 						UNION ALL
 
@@ -3757,6 +3848,94 @@
 			die(json_encode($result));
 		}
 
+		function sub_getLaporanOperasi($base){
+			#$base->db->debug = 1;
+			$alid = $this->get_var('alid', null, 'int');
+			$regpid = $this->get_var('regpid', null, 'int');
+
+			$rs = $base->dbQuery("SELECT DISTINCT ON (b.alid) b.alid, b.listname, a.data_json, a.adlid, b.iform
+			FROM askep_data_list a 
+			JOIN askep_list b ON b.alid = a.alid
+			WHERE a.regpid = $regpid AND b.iform IN ('Laporan Operasi','SMHG.02.064_04','SMHG.02.064_03','SMHG.02.064_02')
+			ORDER BY alid ASC, adlid DESC");
+
+			$actual_data = array();
+			while(!$rs->EOF){
+				$nama_form = $rs->fields['listname'];
+				$data_json = $rs->fields['data_json'];
+				$data_json = json_decode($data_json, true);
+				if($rs->fields['iform'] === 'Laporan Operasi'){
+					foreach($data_json as $key => $data){
+						if(strpos($key, 'tindakan_') === 0 && $data){
+							$explode_key = explode("_", $key);
+							$getno = $explode_key[1];
+							$get_icd = $data_json['diagnosa9_' . $getno];
+
+							if($get_icd){
+								$get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+								$inject_icd = " -- ICD9 : $get_icd";
+							} else $inject_icd = "";
+
+							$temp = array(
+								'nama_form' => $nama_form,
+								'nama' => $data.$inject_icd
+							);
+
+							$actual_data[] = $temp;
+						}
+					}
+				} else if ($rs->fields['iform'] === 'SMHG.02.064_04'){
+					foreach($data_json as $key => $data){
+						if($key === 'tindakan_pembedahan' && $data){
+							$get_icd = $data_json['diagnosa9'];
+							if($get_icd){
+                                                                $get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+                                                                $inject_icd = " -- ICD9 : $get_icd";
+                                                        } else $inject_icd = "";
+
+                                                        $temp = array(
+                                                                'nama_form' => $nama_form,
+                                                                'nama' => $data.$inject_icd
+							);
+
+							$actual_data[] = $temp;
+						} else if(strpos($key, 'tindakan_pembedahan') === 0 && $data){
+							$getno = substr($key, -1);
+							$get_icd = $data_json['diagnosa9_' . $getno];
+
+							if($get_icd){
+                                                                $get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+                                                                $inject_icd = " -- ICD9 : $get_icd";
+                                                        } else $inject_icd = "";
+
+                                                        $temp = array(
+                                                                'nama_form' => $nama_form,
+                                                                'nama' => $data.$inject_icd
+                                                        );
+
+                                                        $actual_data[] = $temp;
+						}
+					}
+				}
+				$rs->moveNext();
+			}
+
+			$fsearch = $this->get_var('fsearch', null, 'txt');
+
+			$filtered = $actual_data;
+			if($fsearch){
+				$filtered = array();
+				foreach($actual_data as $data){
+					$nama = strtolower(trim($data['nama']));
+					if (strpos($nama, strtolower($fsearch)) !== false) {
+						$filtered[] = $data;
+					}
+				}
+			}
+
+			die(json_encode($filtered));
+		}
+
 		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -3787,27 +3966,55 @@
 
         $in_regpid = $this->get_var('regpid'); // bisa array atau string yang dipisahkan koma
 
+	$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");	
+
         $sql = "SELECT *
 					FROM (
 						-- LAB
-						SELECT 1 AS id, locd.lodid AS id_order, lp.lpname AS nama, FALSE AS utama, NULL AS dept, CASE 
+						SELECT 1 AS id, locd.lodid AS id_order
+						, CASE 
+						    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN 
+						        lp.lpname
+						    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+						        lp.lpname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+						    ELSE
+						        lp.lpname
+						 END AS nama
+						, FALSE AS utama, NULL AS dept, CASE 
 				         WHEN  finish_date IS NOT NULL THEN 'Hasil Terlampir'
 				         ELSE 'Belum ada Hasil'
 				       END as st_hs_ord, loc.locid as id_st_hs_ord, 'lab' as alias_st_hs_order
 						FROM laboratory_order_chem loc
 						JOIN laboratory_order_chem_detail locd ON loc.locid = locd.locid
 						JOIN laboratory_param lp ON lp.lpid = locd.lpid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = lp.lpid AND d.bphid = 4
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON loc.regpid = r.regpid
 						WHERE locd.lpid_parent IS NULL AND locd.is_billed = 't'
 							AND loc.regpid IN ($in_regpid)
+						GROUP BY id_order, lp.lpname, st_hs_ord, id_st_hs_ord, r.ifirm_id
 
 						UNION ALL
 
 						-- RAD
-						SELECT 2 AS id, rom.romid AS id_order, rs.jenis_periksa AS nama, FALSE AS utama, NULL AS dept, CASE WHEN rom.tgl_selesai IS NOT NULL THEN 'Hasil Terlampir' ELSE 'Belum ada Hasil' END as st_hs_ord, null as id_st_hs_ord, 'rad' as alias_st_hs_order
+						SELECT 2 AS id, rom.romid AS id_order
+						, CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        rs.jenis_periksa
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        rs.jenis_periksa || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        rs.jenis_periksa
+                                                 END AS nama
+						, FALSE AS utama, NULL AS dept, CASE WHEN rom.tgl_selesai IS NOT NULL THEN 'Hasil Terlampir' ELSE 'Belum ada Hasil' END as st_hs_ord, null as id_st_hs_ord, 'rad' as alias_st_hs_order
 						FROM radiologi_order_mst rom
 						JOIN radiologi_order ro ON rom.romid = ro.romid
 						JOIN radiologi_setup rs ON rs.rsid = ro.rsid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = rs.rsid AND d.bphid = 5
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON rom.regpid = r.regpid
 						WHERE rom.regpid IN ($in_regpid)
+						GROUP BY id_order, rs.jenis_periksa, r.ifirm_id
 
 						UNION ALL
 
@@ -3833,11 +4040,24 @@
 						UNION ALL
 
 						-- OK
-						SELECT 5 AS id, b.ootid AS id_order, c.tdkname AS nama, FALSE AS utama, NULL AS dept, null as st_hs_ord, null as id_st_hs_ord, 'ok' as alias_st_hs_order
+						SELECT 5 AS id, b.ootid AS id_order
+						, CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        c.tdkname
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        c.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        c.tdkname
+                                                 END AS nama	
+						, FALSE AS utama, NULL AS dept, null as st_hs_ord, null as id_st_hs_ord, 'ok' as alias_st_hs_order
 						FROM or_order a
 						JOIN or_order_tdk b ON a.ooid = b.ooid
 						JOIN or_tindakan c ON c.otdkid = b.otdkid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = c.otdkid AND d.bphid = 9
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, c.tdkname, r.ifirm_id
 
 						UNION ALL
 
@@ -3852,12 +4072,25 @@
 						UNION ALL
 
 						-- Procedures & Other Penunjang
-						SELECT 7 AS id, a.ptid AS id_order, b.tdkname AS nama, FALSE AS utama,
+						SELECT 7 AS id, a.ptid AS id_order
+							, CASE
+	                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+        	                                                b.tdkname
+                	                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                        	                                b.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                	                    ELSE
+                                        	                b.tdkname
+                                                	 END AS nama
+							, FALSE AS utama,
 							(CASE WHEN c.dept_type = '1' AND c.is_dept_list = '3' THEN c.name_formal ELSE NULL END) AS dept, null as st_hs_ord, null as id_st_hs_ord, 'pop' as alias_st_hs_order
 						FROM patient_tindakan a 
 						JOIN poly_tdk_list b ON b.ptiid = a.ptiid
 						JOIN department c ON c.did = a.did
+						LEFT JOIN icd9_for_mst d ON d.reff_id = b.ptiid AND d.bphid = 3
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, b.tdkname, dept, r.ifirm_id
 
 						UNION ALL
 

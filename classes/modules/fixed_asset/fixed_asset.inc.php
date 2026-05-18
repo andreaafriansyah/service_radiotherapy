@@ -1180,56 +1180,28 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
     if ($alstatus == 1) //aprove
     {
-      /*
-      $gltid = $base->dbGetOne("select gltid from gl_trans where reff_id=$gfaid");
-      
-      if ($gltid > 0)
-      {
-        $sql = "delete from gl_transdetail where gltid=$gltid"; 
-        $ok = $base->dbQuery($sql);
-        $sql = "delete from gl_trans where gltid=$gltid";
-        $ok = $base->dbQuery($sql);
-      }
-       
-      //masukkan ke GL trans
-      $gltid = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
-      $sql[] = "insert into gl_trans (gltid,gttid,description,trans_date,reff_id,create_id,modify_id) 
-        values ($gltid,13,'Pembelian Fixed Asset','".date('Y-m-d H:i:s')."',$gfaid,
-      {$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
-      
-      //masukkan ke GL trans  
-      $sqla = "select * from gl_transdetail where 1=2";
-      $rst = $base->dbQuery($sqla);
-      $create_id = $_SESSION['userdata']->pid;
-      $data=array(
-        'gltid' => $gltid,
-        'coaid' => $coaid,
-        'debet'=> $original_amount,
-        'credit' => 0,
-        'detailnote' => $gfaname,
-        'modify_id' =>$create_id,
-        'create_id' => $create_id
-      );
-     $sql[] = $base->db->getInsertSQL($rst,$data);
-
-     $data=array(
-          'gltid' => $gltid,
-          'coaid' => $coaid_cashbank,
-          'debet'=> 0,
-          'credit' => $original_amount,
-          'detailnote' => 'Pembelian '.$gfaname,
-          'modify_id' =>$create_id,
-          'create_id' => $create_id
-            );
-     $sql[]= $base->db->getInsertSQL($rst,$data);    
-       */
-
      // update fixed asset
      $sql[] ="update gl_fixed_asset set gfaname='$gfaname',gfacode='$gfacode',original_amount=$original_amount,
        minimum_value=$minimum_value,gfadesc='$gfadesc',startdate='$startdate',is_monthly='$is_monthly',
        gfastatus=4,coaid=$coaid,fatid=$fatid,age_month=$age_month,modify_id=$create_id,modify_time= now()
        ,coaid_cashbank= $coaid_cashbank,coaid_accumulated= $coaid_accumulated,coaid_depreciation= $coaid_depreciation 
        where gfaid=$gfaid";
+      
+      $use_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='use_hamster'");
+
+      if($use_hamster == 't'){
+        LoadClass('modules.api.api_hamster');
+				$hamster = new api_hamster($base);
+				$create_assets = $hamster->sub_create_assets($base,$gfaid);
+				$returnHamster = json_decode($create_assets, true);
+			
+				if($returnHamster['metadata']['code'] != 200) {
+					die('<script language="javascript">
+						alert("Gagal Kirim Data Ke Hamster!!");
+						window.opener.location.reload();
+					</script>');
+				}
+      }
     }
     else //reject aprove
     {
@@ -1326,7 +1298,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
   
   function sub_add_fa ($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
+    // if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
 
     $tpl    = $base->_get_tpl('fixed_asset_add.html');
     $gfaid  = $this->get_var('gfaid',0);
@@ -1350,6 +1322,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $serial_number = $this->get_var('serial_number');
     $kode_per = $this->get_var('kode_perusahaan');
     $display_gfaid = '';
+    $nama_supp = '';
     
     $age_month = ($age_month_year * 12) + $age_month_month;
     if ($gfaid==0)
@@ -1358,15 +1331,28 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     }
     else
     {
-      $sql  = "SELECT *,to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate , to_char(a.startdate,'DD-MM-YYYY') as startdate ,
-              --format_facode(a.gfaid,a.fatid,a.original_startdate) as facode
-              -- format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode
-              gfacode_seq as facode
-           FROM gl_fixed_asset a
-           LEFT JOIN mst_perusahaan_fixed_asset c ON (CASE WHEN a.kode_supp_asset = '' THEN '0' ELSE COALESCE(a.kode_supp_asset,'0') END)::integer = c.mpfaid, fixed_asset_type b
-             WHERE
-                 a.fatid=b.fatid
-         and a.gfaid=$gfaid";
+      $sql  = "SELECT a.*,
+		    b.*,
+		    c.*, 
+		    d.kode_spbgb,
+		    e.nama_supp,
+		    to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate,
+		    to_char(a.startdate,'DD-MM-YYYY') as startdate,
+		    gfacode_seq as facode
+		FROM gl_fixed_asset a
+		JOIN fixed_asset_type b 
+		    ON a.fatid = b.fatid
+		LEFT JOIN mst_perusahaan_fixed_asset c 
+		    ON (
+		        CASE 
+		            WHEN a.kode_supp_asset = '' THEN '0'
+		            ELSE COALESCE(a.kode_supp_asset,'0')
+		        END
+		    )::integer = c.mpfaid
+		LEFT JOIN spb_gudang_besar d 
+		    ON REPLACE(a.kode_spbgb, 'PO#', '') = d.kode_spbgb
+		left join mst_supplier e on d.kode_supp = e.kode_supp
+		WHERE a.gfaid =$gfaid";
       $rs   = $base->dbquery($sql);
       
       $facode  = $rs->fields['facode'];
@@ -1400,8 +1386,9 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       $nama_alias  = $rs->fields['nama_alias'];
       $tipe_fixed_asset  = $rs->fields['tipe_fixed_asset'];
       $kode_spbgb = $rs->fields['kode_spbgb'];
-			$relasi_aset = $rs->fields['relasi_aset'];
+	$relasi_aset = $rs->fields['relasi_aset'];
       $gltid = $rs->fields['gltid'];
+      $nama_supp = $rs->fields['nama_supp'];
       if ($gfacode_seq != '') $display_gfaid = 'none';
 
 
@@ -1654,6 +1641,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       'dccid' => $dccid ,
       'dccid_val' => $dccid_val ,
       'original_startdate' => $original_startdate,
+      'nama_supp' => $nama_supp,
       'LOCATION' => $location,
       'VCOMBO_LOK'=> $lok,
       'VDISP_GFAID'=> $display_gfaid,
