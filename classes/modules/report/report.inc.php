@@ -40106,7 +40106,7 @@ ORDER BY nama_dokter
 										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
 										, (CASE WHEN ft.type_name IS NOT NULL THEN ft.type_name ELSE 'Pribadi' END) as type_name, tpa.tpa_name
 										, CASE 
-											WHEN b.firm_tpa_source = 'master_asuransi' THEN ftpa_mi.insurance_name
+											WHEN d.insurance_coorporate_source = 'master_asuransi' THEN ftpa_mi.insurance_name
 											ELSE ftpa_if.ifirm_name
 										END AS firm_tpa
 										, CASE 
@@ -40158,10 +40158,8 @@ ORDER BY nama_dokter
 					LEFT JOIN firm_type ft ON (d.ftid = ft.ftid)
 					LEFT JOIN mst_tpa tpa ON (d.tpa_id = tpa.mtid)
 					-- S : Asuransi TPA
-					LEFT JOIN insurance_firm ftpa_if ON (b.firm_tpa = ftpa_if.ifirm_id 
-							AND b.firm_tpa_source = 'insurance_firm')
-					LEFT JOIN mst_insurance ftpa_mi ON (b.firm_tpa = ftpa_mi.mid 
-							AND b.firm_tpa_source = 'master_asuransi')
+					LEFT JOIN insurance_firm ftpa_if ON (d.insurance_coorporate = ftpa_if.ifirm_id AND d.insurance_coorporate_source = 'insurance_firm')
+					LEFT JOIN mst_insurance ftpa_mi ON (d.insurance_coorporate = ftpa_mi.mid AND d.insurance_coorporate_source = 'master_asuransi')
 					-- E : Asuransi TPA
 
 					-- S : Coorporate Insurance
