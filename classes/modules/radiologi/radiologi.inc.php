@@ -2066,7 +2066,7 @@ class radiologi extends modules
 	    if ($this->S['userdata']->pid != '') {
 		 $sql_dok = '';
                 $is_dokter = $base->dbGetOne("SELECT true FROM list_dokter WHERE pid = {$this->S['userdata']->pid} LIMIT 1");
-                if ($is_dokter == 't' && $this->S['userdata']->pid != -63) {
+                if ($is_dokter == 't') {
                     $sql_dok= " AND a.tester_id = " . $this->S['userdata']->pid;
 
                     $stat_pacs = $this->get_var('status_pacs', 't');
