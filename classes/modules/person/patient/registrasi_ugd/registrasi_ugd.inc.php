@@ -1347,9 +1347,30 @@ class Registrasi_UGD extends Patient
     $cari_nama_pasien = $this->get_var('cari_nama_pasien','','txt');
     $cari_doc_id = $this->get_var('cari_doc_id','','txt');
 
+    $label = $this->get_var('label', '', 'txt');
+    $regis = $this->get_var('regis', '', 'txt');
+
     $sql_cb = "select name_real,pid as doc_id from person WHERE is_doctor IS TRUE ORDER BY name_real";
     $rs_cb = $base->dbquery($sql_cb);
     $cmbdoc = $rs_cb->getmenu2('cari_doc_id',$cari_doc_id,true,false,0,'id="cari_doc_id" class="textbox"');
+
+    $sql_cblabel = "SELECT 'Merah' AS name, 'merah' AS id 
+                    UNION ALL 
+                    SELECT 'Kuning' AS name, 'kuning' AS id 
+                    UNION ALL 
+                    SELECT 'Hijau' AS name, 'hijau' AS id
+                    UNION ALL 
+                    SELECT 'Hitam' AS name, 'hitam' AS id";
+    $rs_cblabel = $base->dbquery($sql_cblabel);
+    $cmblabel = $rs_cblabel->getmenu2('label',$label,true,false,0,'id="label" class="textbox"');
+
+    $sql_cbregis = "SELECT 'Semua (All)' AS name, '' AS id 
+                    UNION ALL 
+                    SELECT 'Sudah Registrasi' AS name, 'sudah' AS id 
+                    UNION ALL 
+                    SELECT 'Belum Registrasi' AS name, 'belum' AS id";
+    $rs_cbregis = $base->dbquery($sql_cbregis);
+    $cmbregis = $rs_cbregis->getmenu2('regis',$regis,false,false,0,'id="regis" class="textbox"');
 
     $tpl->assign(array(
       'MYDATE1'           => $startdate,
@@ -1357,6 +1378,8 @@ class Registrasi_UGD extends Patient
       'VCARINORM'         => $cari_no_rm,
       'VCARINAMAPASIEN'   => $cari_nama_pasien,
       'CMBDOC'            => $cmbdoc,
+      'CMBLABEL'          => $cmblabel,
+      'CMBREGIS'          => $cmbregis,
     ));
 
     $sqladd = " AND DATE(a.waktu_kedatangan) BETWEEN '".$startdate."' AND '".$enddate."'";
@@ -1376,13 +1399,31 @@ class Registrasi_UGD extends Patient
       $sqladd .= " AND a.doctor_id = ".$cari_doc_id." ";
     }
 
-    $sql = "SELECT a.*, format_rm(a.pid) as no_rm, b.name_real as dokter, c.mobile_nr1, d.no_reg as no_reg
+    if ($label != '') {
+      $sqladd .= "AND LOWER(a.triase_label) = '".$label."' ";
+    }
+
+    if ($regis == 'sudah') {
+      $sqladd .= " AND a.regid IS NOT NULL AND a.regid != '' ";
+    } elseif ($regis == 'belum') {
+      $sqladd .= " AND (a.regid IS NULL OR a.regid = '') ";
+    }
+
+    $sql = "SELECT a.*, COALESCE(c.name_real, a.name_real) AS name_real, format_rm(a.pid) as no_rm, b.name_real as dokter, c.mobile_nr1, d.no_reg as no_reg
             FROM patient_triase a 
             LEFT JOIN person b ON a.doctor_id = b.pid
             LEFT JOIN person c ON a.pid = c.pid
             LEFT JOIN regpatient d ON a.regpid = d.regpid AND a.regpid IS NOT NULL
             WHERE a.is_triase = 't' ".$sqladd."
-            ORDER BY a.waktu_kedatangan DESC";
+            ORDER BY 
+              CASE LOWER(a.triase_label)
+                WHEN 'merah'  THEN 1
+                WHEN 'kuning' THEN 2
+                WHEN 'hijau'  THEN 3
+                WHEN 'hitam'  THEN 4
+                ELSE 5 
+              END ASC,
+              a.waktu_kedatangan ASC";
     
     foreach($this->P as $k => $v)
     {
@@ -1551,13 +1592,15 @@ class Registrasi_UGD extends Patient
     $rs_triase = $base->dbquery($sql_triase);
 
     $alid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triage'");
-    if ($rs_triase->fields['pid']) {
-        $record_patient_triase = ['regpid' => $regpid];
+    if ($rs_triase->fields['pid'] || $pid !='') {
+        $record_patient_triase = ['regpid' => $regpid, 'pid' => $pid];
         $record_askep = ['alid' => $alid, 'regpid' => $regpid, 'pid' => $pid];
         $record_keluhan_utama = ['keluhan_utama' => $rs_triase->fields['keluhan_utama']];
 
+        $pid_new = $rs_triase->fields['pid'] ? $rs_triase->fields['pid'] : $pid;
+
         // Update patient_triase
-        $rs_patient_triase = $base->dbquery("SELECT * FROM patient_triase WHERE pid = ".$rs_triase->fields['pid']." AND ptrid = '".$ptrid."'");
+        $rs_patient_triase = $base->dbquery("SELECT * FROM patient_triase WHERE ptrid = '".$ptrid."'");
         $ok = $base->dbquery($base->db->getUpdateSql($rs_patient_triase, $record_patient_triase));
 
         // Update askep
@@ -1565,10 +1608,10 @@ class Registrasi_UGD extends Patient
         $ok = $base->dbquery($base->db->getUpdateSql($rs_askep, $record_askep));
 
         // Update keluhan utama untuk ke regpatient
-        if($rs_triase->fields['keluhan_utama'] != '') {
+        /*if($rs_triase->fields['keluhan_utama'] != '') {
           $rs_keluhan_utama = $base->dbquery("SELECT * FROM regpatient WHERE regpid = ".$regpid);
           $ok = $base->dbquery($base->db->getUpdateSql($rs_keluhan_utama, $record_keluhan_utama));
-        }
+        }*/
 
          // Cek dan update ttv jika ada data
          $sql_check_ttv = "SELECT COUNT(*) FROM patient_vital_signs WHERE reff_triase_ptrid = '".$ptrid."'";

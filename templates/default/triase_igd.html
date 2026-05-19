@@ -131,7 +131,7 @@
                         <th>Nama Pasien</th>
                         <th>Triase ID</th>
                         <th>Identitas (NIK/Usia)</th>
-                        <th>Dokter</th>
+                        <th>{DOKTER}</th>
                         <th width="150">Aksi</th>
                     </tr>
                 </thead>
@@ -171,7 +171,7 @@
                         <th>Nama Pasien</th>
                         <th>Triase ID</th>
                         <th>Identitas (NIK/Usia)</th>
-                        <th>Dokter</th>
+                        <th>{DOKTER}</th>
                         <th>Label</th>
                         <th width="150">Aksi</th>
                     </tr>
@@ -275,7 +275,6 @@
 
 <style>
     :root {
-        /* Color Palette Sesuai Permintaan */
         --primary: #216295fa;
         --success: #198754;
         --danger: #dc3545;
@@ -645,8 +644,8 @@ function openModalTriase(ptrid, pid, regpid) {
 function resetFormAddPatient() {
     document.getElementById('formAddPatient').reset();
     document.getElementById('err-nama_pasien').textContent = '';
-    document.getElementById('err-nik').textContent = '';
-    document.getElementById('err-tahun_lahir').textContent = '';
+    //document.getElementById('err-nik').textContent = '';
+    //document.getElementById('err-tahun_lahir').textContent = '';
     document.getElementById('err-doctor').textContent = '';
 }
 
@@ -687,6 +686,7 @@ function savePatient() {
     
     xhr.onload = function() {
         if (xhr.status === 200) {
+            console.log("Respon:", xhr.responseText);
             var response = JSON.parse(xhr.responseText);
             if (response.success) {
                 closeModal('modalAddPatient');
@@ -754,23 +754,23 @@ function fetchAndFillTriaseData(ptrid, mode) {
             var res = JSON.parse(xhr.responseText);
 
             if (res.success && res.form_data && Object.keys(res.form_data).length > 0) {
-                // Isi form dengan data yang tersimpan
                 fillFormFromJSON(res.form_data);
+
+                if (typeof detectAndSwitchTab === 'function') detectAndSwitchTab();
 
                 if (typeof toggleSkriningPsikiatri === 'function') toggleSkriningPsikiatri();
                 if (typeof toggleDOA               === 'function') toggleDOA();
                 if (typeof toggleLainnya           === 'function') toggleLainnya();
-                // Hitung ulang label otomatis dari data lama
                 if (typeof autoFillTriaseFields    === 'function') autoFillTriaseFields();
+                if (typeof autoCalculateATSDewasa  === 'function') autoCalculateATSDewasa();
+                if (typeof autoCalculateATSAnak    === 'function') autoCalculateATSAnak();
 
-                // Tampilkan info terakhir edit jika ada
                 if (res.adlid) {
                     var infoEl = document.getElementById('last_edit_info');
                     if (infoEl) infoEl.style.display = 'inline';
                 }
             }
 
-            // Set mode view atau edit
             setFormMode(mode);
         }
     };
@@ -833,6 +833,19 @@ function fillFormFromJSON(jsonData) {
         } else {
             // Input text, select, hidden, textarea
             elements[0].value = val;
+
+            if (fieldName === 'paraf_employee') {
+                var backImg = document.getElementById('back_img_employee');
+                var sigImg = document.getElementById('image_paraf_0');
+                
+                if (backImg) backImg.style.display = 'none';
+                
+                // Tampilkan gambar TTD
+                if (sigImg) {
+                    sigImg.src = val;
+                    sigImg.style.display = 'block';
+                }
+            }
         }
     });
 }
@@ -846,14 +859,16 @@ function setFormMode(mode) {
 
     var isView = (mode === 'view');
 
-    // Disable/enable semua input kecuali yang memang disabled dari awal (nama pasien dll)
+    // Field yang selalu disabled (info pasien)
+    var alwaysDisabled = ['modal_name', 'modal_year_of_birth', 'modal_norm', 'modal_arrival_time'];
+    // Field yang auto-calculated, TIDAK boleh diubah manual
+    var autoCalcFields = ['dats_kategori_ats', 'dats_label_dewasa', 'ats_kategori_ats', 'ats_label_anak'];
+
     var inputs = form.querySelectorAll('input:not([disabled]), select:not([disabled]), textarea:not([disabled])');
     inputs.forEach(function(el) {
-        // Jangan disable field yang memang selalu disabled (header info pasien)
-        var alwaysDisabled = ['modal_name', 'modal_year_of_birth', 'modal_norm', 'modal_arrival_time'];
-        if (alwaysDisabled.indexOf(el.id) === -1) {
-            el.disabled = isView;
-        }
+        if (alwaysDisabled.indexOf(el.id) !== -1) return;
+        if (autoCalcFields.indexOf(el.name) !== -1) return;
+        el.disabled = isView;
     });
 
     // Tombol Simpan & Edit
@@ -1341,33 +1356,41 @@ document.addEventListener('DOMContentLoaded', function() {
 function submitTriaseWithLabel() {
     const form = document.getElementById('form_triase_main');
     const modalTriase = document.getElementById('modalTriase');
-    const ptrid = modalTriase.getAttribute('data-ptrid');
-    const regpid = modalTriase.getAttribute('data-regpid') || '';
-    const pid = modalTriase.getAttribute('data-pid') || '';
+    const ptrid   = modalTriase.getAttribute('data-ptrid');
+    const regpid  = modalTriase.getAttribute('data-regpid') || '';
+    const pid     = modalTriase.getAttribute('data-pid') || '';
 
-    // Pastikan kategori sudah ter-auto-fill
-    autoFillTriaseFields();
+    autoCalculateATSDewasa();
+    autoCalculateATSAnak();
 
-    // Ambil data JSON
-    const jsonData = collectFormDataAsJSON();
-    const formData = new FormData(form);
-    
-    formData.append('ptrid', ptrid);
-    formData.append('regpid', regpid);
-    formData.append('pid', pid);
-    formData.append('action', 'save_triase');
-    formData.append('data_json', JSON.stringify(jsonData));
+    // Deteksi tab aktif
+    var activeTab = document.getElementById('active_tab') 
+                    ? document.getElementById('active_tab').value 
+                    : 'dewasa';
 
-    // Ambil label yang sudah di-auto-fill
-    const result = determineTriaseCategory();
+    // Pilih fungsi kalkulasi sesuai tab
+    var result = (activeTab === 'anak')
+                 ? determineTriaseCategoryAnak()
+                 : determineTriaseCategory();
+
+    var jsonData = collectFormDataAsJSON();
+    var formData = new FormData(form);
+
+    formData.append('ptrid',       ptrid);
+    formData.append('regpid',      regpid);
+    formData.append('pid',         pid);
+    formData.append('action',      'save_triase');
+    formData.append('active_tab',  activeTab);
+    formData.append('data_json',   JSON.stringify(jsonData));
+
     if (result) {
-        formData.append('triase_label', result.label.toLowerCase());
+        formData.append('triase_label',    result.label.toLowerCase());
         formData.append('triase_kategori', result.kategori);
     }
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '?mod=ugd_new&cmd=handle_triase_actions&{SID}', true);
-    
+
     xhr.onload = function() {
         if (xhr.status === 200) {
             const response = JSON.parse(xhr.responseText);
@@ -1380,11 +1403,7 @@ function submitTriaseWithLabel() {
             }
         }
     };
-    
-    xhr.onerror = function() {
-        alert('Connection error');
-    };
-    
+
     xhr.send(formData);
 }
  

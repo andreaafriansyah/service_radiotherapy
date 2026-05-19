@@ -1224,7 +1224,6 @@ $findLatestSOAP->moveNext();
 
 		function sub_triase_igd($base)
 		{
-			// Handle export modes
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			
@@ -1250,12 +1249,10 @@ $findLatestSOAP->moveNext();
 				$tpl = $base->_get_tpl('triase_igd.html');
 			}
 
-			// Parse untuk dynamic blocks
 			$tpl->defineDynamicBlock(array('row_belum_triase', 'row_sudah_triase'));
 			
 			$dp = new dateparse;
 			
-			// Get filter parameters
 			$nama = trim($this->get_var('srcnama', ''));
 			$pid = trim($this->get_var('srcrm', ''));
 			$nik = trim($this->get_var('cari_nik', ''));
@@ -1264,7 +1261,6 @@ $findLatestSOAP->moveNext();
 			$status_triase = $this->get_var('status_triase', ''); // belum, sudah, all
 			$doctor_id = $this->get_var('doctor_id', '');
 			
-			// Parse RM
 			$mypid = str_replace("9000-", "", $pid);
 			$pid2 = preg_replace("/\D/", "", $mypid);
 			
@@ -1275,7 +1271,6 @@ $findLatestSOAP->moveNext();
 				</script>');
 			}
 
-			// Build SQL conditions
 			$addSQL = "";
 			
 			if ($nama != '') {
@@ -1302,19 +1297,9 @@ $findLatestSOAP->moveNext();
 				$addSQL .= " AND pt.doctor_id = '".$doctor_id."'";
 			}
 
-			// Get doctor list for dropdown
-			/*$sql_doctors = "SELECT pid, name_real FROM person WHERE is_doctor IS TRUE ORDER BY name_real";
-			$rs_doctors = $base->dbQuery($sql_doctors);
-			$doctor_list = array();
-			while (!$rs_doctors->EOF) {
-				$doctor_list[$rs_doctors->fields['pid']] = $rs_doctors->fields['name_real'];
-				$rs_doctors->movenext();
-			}*/
-
 			$sql_cb = "SELECT name_real, pid AS doc_id FROM person WHERE is_doctor IS TRUE ORDER BY name_real";
 			$rs_cb = $base->dbQuery($sql_cb);
 
-			// Parameter getmenu2: name, default_value, show_empty_option, multiple, size, extra_attributes
 			$cmbdoc = $rs_cb->getmenu2('doctor_id', $doctor_id, true, false, 0, 'id="doctor_id" class="textbox" style="width:100%;"');
 
 			$rs_cb2      = $base->dbQuery($sql_cb);
@@ -1326,7 +1311,7 @@ $findLatestSOAP->moveNext();
 							pt.pid, 
 							pt.regpid, 
 							pt.triase_id,
-							pt.nik,
+							COALESCE(p.nat_id_nr,pt.nik) as nik,
 							pt.name_real,
 							pt.jenis_kelamin,
 							pt.tahun_lahir,
@@ -1355,7 +1340,7 @@ $findLatestSOAP->moveNext();
                 pt.pid, 
                 pt.regpid, 
                 pt.triase_id,
-                pt.nik,
+                COALESCE(p.nat_id_nr, pt.nik) as nik,
                 pt.name_real,
                 pt.jenis_kelamin,
                 pt.tahun_lahir,
@@ -1456,7 +1441,6 @@ $findLatestSOAP->moveNext();
 				'cari_nik' => $nik,
 				'tgl1' => $start,
 				'tgl2' => $end,
-				'DOKTER' => $base->getLang('Dokter'),
     			'CMBDOC' => $cmbdoc,
 				'CMBDOC_MODAL' => $cmbdoc_modal,
 				//'DOCTOR_LIST' => json_encode($doctor_list),
@@ -1608,13 +1592,12 @@ $findLatestSOAP->moveNext();
 			$doctor_id = (int)$this->get_var('doctor_id', 0);
 			$keterangan = $this->get_var('keterangan', '');
 			
-			// Validasi
 			if (empty($nama_pasien)) {
 				echo json_encode(['success' => false, 'message' => 'Nama pasien tidak boleh kosong']);
 				return;
 			}
 			
-			if (empty($nik)) {
+			/*if (empty($nik)) {
 				echo json_encode(['success' => false, 'message' => 'NIK tidak boleh kosong']);
 				return;
 			}
@@ -1622,18 +1605,22 @@ $findLatestSOAP->moveNext();
 			if (empty($tahun_lahir)) {
 				echo json_encode(['success' => false, 'message' => 'Tahun lahir tidak boleh kosong']);
 				return;
+			}*/
+
+			if (empty($doctor_id)) {
+				echo json_encode(['success' => false, 'message' => 'Petugas yang menangani tidak boleh kosong']);
+				return;
 			}
 			
-			// Generate triase_id
-			$alid_triase = $base->dbGetOne("SELECT \"data\" FROM configs_rs WHERE confname='alid_triase' LIMIT 1");
+			$alid_triase = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase' LIMIT 1");
 			if (!$alid_triase) {
 				$alid_triase = 561; // default
 			}
 
-			//cek apakah mempunyai RM
-			$check_pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' LIMIT 1");
+			if (!empty($nik)) {
+				$check_pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' LIMIT 1");
+			}
 			
-			// Get next sequence
 			$current_prefix = 'TRIASE-' . date('Ym') . '-';
 			$sql_check = "SELECT MAX(triase_id) FROM patient_triase WHERE triase_id LIKE '$current_prefix%'";
 			$last_id = $base->dbGetOne($sql_check);
@@ -1712,7 +1699,6 @@ $findLatestSOAP->moveNext();
 		/**
 		 * Handle Simpan Triase
 		 */
-
 		function handle_save_triase($base)
 		{
 			//$base->db->debug=true;
@@ -1723,18 +1709,18 @@ $findLatestSOAP->moveNext();
 			$triase_kategori = (int)$this->get_var('triase_kategori', 0);
 			$triase_label = $this->get_var('triase_label', 'unknown');
 		
-			// Handle undefined atau empty values
 			$raw_regpid = $this->get_var('regpid', '');
 			$raw_pid = $this->get_var('pid', '');
 			
 			$regpid = ($raw_regpid === 'undefined' || $raw_regpid === '') ? 'NULL' : (int)$raw_regpid;
 			$pid = ($raw_pid === 'undefined' || $raw_pid === '') ? 'NULL' : (int)$raw_pid;
 			
-			// Tangkap data JSON
 			$data_json = isset($_POST['data_json']) ? $_POST['data_json'] : '';
 			
-			// Tentukan ALID (ID Master Askep untuk Form Triase)
-			$alid_triase = 478; // Sesuaikan dengan master data Anda
+			$alid_triase = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase' LIMIT 1");
+			if (!$alid_triase) {
+				$alid_triase = 478;
+			}
 			
 			// Validasi
 			if (empty($ptrid) || empty($data_json)) {
@@ -1756,14 +1742,8 @@ $findLatestSOAP->moveNext();
 			$gcs_m = $this->get_var('gcs_m', '0');
 			$gcs_total = (int)$gcs_e + (int)$gcs_v + (int)$gcs_m;
 			
-			// ═══════════════════════════════════════════════════════════
-			// 1. Buat ADLID Baru dari Sequence PostgreSQL
-			// ═══════════════════════════════════════════════════════════
 			$adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
 			
-			// ═══════════════════════════════════════════════════════════
-			// 2. Insert Record ke askep_data_list
-			// ═══════════════════════════════════════════════════════════
 			$rs_askep = $base->dbQuery("SELECT * FROM askep_data_list WHERE 1 = 2");
 			
 			$rec_askep = array(
@@ -1774,22 +1754,18 @@ $findLatestSOAP->moveNext();
 				'data_json' => $data_json,
 				'tanggal'   => 'NOW()',
 				'create_id' => $_SESSION['userdata']->pid,
-				'is_final'  => 't'
+				'is_final'  => 'f'
 			);
 		
 			$sql_askep = $base->db->GetInsertSQL($rs_askep, $rec_askep);
 			$base->dbQuery($sql_askep);
 			
-			// ═══════════════════════════════════════════════════════════
-			// 3. Cek & Insert Vital Signs (Sesuaikan dengan logic Anda)
-			// ═══════════════════════════════════════════════════════════
 			$sql_check_vital = "SELECT pvsid FROM patient_vital_signs 
 								WHERE reff_triase_ptrid::int = '" . $ptrid . "'
 								ORDER BY entry_time DESC LIMIT 1";
 			$pvsid = $base->dbGetOne($sql_check_vital);
 			
 			if (!$pvsid) {
-				// Pastikan nilai default bukan 'NULL' string
 				$val_regpid = ($regpid === 'NULL' || empty($regpid)) ? 'NULL' : (int)$regpid;
 				$val_pid = ($pid === 'NULL' || empty($pid)) ? 'NULL' : (int)$pid;
 				
@@ -1832,13 +1808,11 @@ $findLatestSOAP->moveNext();
 				$base->dbQuery($sql_vital);
 			}
 			
-			// Validasi
 			$valid_labels = array('merah', 'kuning', 'hijau', 'hitam');
 			if (!in_array($triase_label, $valid_labels)) {
 				$triase_label = 'unknown';
 			}
 
-			// Tentukan kategori ATS text
 			$kategori_ats_text = '';
 			switch($triase_label) {
 				case 'merah':
@@ -1855,7 +1829,6 @@ $findLatestSOAP->moveNext();
 					break;
 			}
 			
-			// UPDATE dengan tambahan kolom label
 			$sql_update = "UPDATE patient_triase SET
 							is_triase = TRUE,
 							adlid = '" . $adlid . "',
@@ -1867,9 +1840,6 @@ $findLatestSOAP->moveNext();
 			
 			$base->dbQuery($sql_update);
 			
-			// ═══════════════════════════════════════════════════════════
-			// 5. Response Success dengan info label
-			// ═══════════════════════════════════════════════════════════
 			echo json_encode([
 				'success' => true,
 				'message' => 'Triase berhasil disimpan',
@@ -1878,136 +1848,6 @@ $findLatestSOAP->moveNext();
 				'label' => $triase_label,
 				'label_display' => $label_display,
 				'kategori_ats' => $kategori_ats
-			]);
-			exit;
-		}
-
-		function handle_save_triase_old($base)
-		{
-			//$base->db->debug=true;
-			$ptrid = $this->get_var('ptrid', '');
-			$regpid = $this->get_var('regpid', '');
-			$pid = $this->get_var('pid', '');
-
-			$regpid = ($raw_regpid === 'undefined' || $raw_regpid === '') ? 'NULL' : (int)$raw_regpid;
-    		$pid = ($raw_pid === 'undefined' || $raw_pid === '') ? 'NULL' : (int)$raw_pid;
-			
-			// Tangkap data JSON (gunakan $_POST langsung jika fungsi get_var memfilter string JSON)
-			$data_json = isset($_POST['data_json']) ? $_POST['data_json'] : '';
-			
-			// Tentukan ALID (ID Master Askep untuk Form Triase). 
-			// Sesuaikan ID ini dengan master data di tabel askep_list milik Anda
-			$alid_triase = 629; // Contoh ID, mohon disesuaikan
-			
-			// Validasi
-			if (empty($ptrid) || empty($data_json)) {
-				echo json_encode(['success' => false, 'message' => 'PTRID atau Data Form tidak boleh kosong']);
-				return;
-			}
-			
-			/* 
-			* Blok pengambilan var satuan (jenis_kasus, jenis_triase, dll) 
-			* tetap bisa dibiarkan di sini JIKA Anda masih memakainya 
-			* untuk insert ke patient_vital_signs. 
-			*/
-			$tekanan_darah = $this->get_var('dewasa_bp', '') . '/' . $this->get_var('dewasa_bp_dias', '');
-			$nadi = $this->get_var('dewasa_pr', '');
-			$respirasi = $this->get_var('dewasa_rr', '');
-			$suhu = $this->get_var('dewasa_suhu', '');
-			$spo2 = $this->get_var('dewasa_spo2', '');
-			$gcs_e = $this->get_var('gcs_e', ''); // Sesuaikan name input form
-			$gcs_v = $this->get_var('gcs_v', '');
-			$gcs_m = $this->get_var('gcs_m', '');
-			$kesadaran = $this->get_var('kesadaran', '');
-			
-			// 1. Buat ADLID Baru dari Sequence PostgreSQL
-			$adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
-			
-			// 2. Insert Record ke askep_data_list
-			$rs_askep = $base->dbQuery("SELECT * FROM askep_data_list WHERE 1 = 2");
-    
-			$rec_askep = array(
-				'adlid'     => $adlid,
-				'alid'      => $alid_triase,
-				'regpid'    => $regpid === 'NULL' ? null : $regpid, // Pakai tipe data native null agar ADOdb paham
-				'pid'       => $pid === 'NULL' ? null : $pid,
-				'data_json' => $data_json,
-				'tanggal'   => 'NOW()',
-				'create_id' => $_SESSION['userdata']->pid,
-				'is_final'  => 't'
-			);
-
-			// GetInsertSQL akan otomatis mengubah format array menjadi query INSERT yang aman dari error kutip
-			$sql_askep = $base->db->GetInsertSQL($rs_askep, $rec_askep);
-			$base->dbQuery($sql_askep);
-					
-			// 3. Cek & Insert Vital Signs (Menyesuaikan logic bawaan Anda)
-			$sql_check_vital = "SELECT pvs.pvsid FROM patient_vital_signs pvs 
-								INNER JOIN patient_triase pt ON pvs.reff_triase_ptrid::int = pt.ptrid
-								WHERE pt.ptrid = '" . $ptrid . "'
-								ORDER BY pvs.entry_time DESC LIMIT 1";
-			$pvid = $base->dbGetOne($sql_check_vital);
-			
-			if (!$pvid) {
-                // Pastikan nilai default regpid dan pid bukan 'NULL' string, tapi angka 0 jika kosong
-                // (Sesuaikan dengan logic regpid/pid di aplikasi Anda)
-                $val_regpid = ($regpid === 'NULL' || empty($regpid)) ? 'NULL' : (int)$regpid;
-            	$val_pid = ($pid === 'NULL' || empty($pid)) ? 'NULL' : (int)$pid;
-
-                $gcs = ($gcs_e ? (int)$gcs_e : 0) + ($gcs_v ? (int)$gcs_v : 0) + ($gcs_m ? (int)$gcs_m : 0);
-                
-                $sql_vital = "INSERT INTO patient_vital_signs (
-                                regpid,
-                                pid,
-                                bp,
-                                bp_diastolik,
-                                pr,
-                                rr,
-                                temperature,
-                                spo2,
-                                gcse,
-                                gcsv,
-                                gcsm,
-                                gcs,
-                                reff_triase_ptrid,
-                                entry_by,
-                                entry_time
-                            ) VALUES (
-                                " . $val_regpid . ",
-                                " . $val_pid . ",
-                                '" . $this->get_var('dewasa_bp', '') . "',
-                                '" . $this->get_var('dewasa_bp_dias', '') . "',
-                                '" . $nadi . "',
-                                '" . $respirasi . "',
-                                '" . $suhu . "',
-                                '" . $spo2 . "',
-                                '" . $gcs_e . "',
-                                '" . $gcs_v . "',
-                                '" . $gcs_m . "',
-                                '" . $gcs . "',
-                                '" . $ptrid . "',
-                                " . $_SESSION['userdata']->pid . ",
-                                NOW()
-                            )";
-				
-				$base->dbQuery($sql_vital);
-			}
-			
-			// 4. Update patient_triase, selipkan adlid yang baru terbentuk
-			$sql_update = "UPDATE patient_triase SET
-							is_triase = TRUE,
-							adlid = '" . $adlid . "',
-							modify_id = " . $_SESSION['userdata']->pid . ",
-							modify_time = NOW()
-						WHERE ptrid = '" . $ptrid . "'";
-			
-			$base->dbQuery($sql_update);
-			
-			echo json_encode([
-				'success' => true,
-				'message' => 'Triase berhasil disimpan',
-				'ptrid' => $ptrid,
-				'adlid' => $adlid
 			]);
 			exit;
 		}
@@ -2065,7 +1905,6 @@ $findLatestSOAP->moveNext();
 
 			$tpl = $base->_get_tpl('form_triase.html');
 
-			// 3. Ambil Data Pasien
 			$sql = "SELECT 
 						pt.*,
 						COALESCE(d.name_real, '') AS nama_dokter_triase
@@ -2081,7 +1920,6 @@ $findLatestSOAP->moveNext();
 
 			$patient = $rs->fields;
 
-			// 4. Ambil Vital Signs Terbaru
 			$sql_vital = "SELECT * FROM patient_vital_signs 
 						WHERE reff_triase_ptrid = '" . $ptrid . "' 
 						ORDER BY entry_time DESC LIMIT 1";
@@ -2092,11 +1930,9 @@ $findLatestSOAP->moveNext();
 				$vital = $rs_vital->fields;
 			}
 
-			// 5. Ambil data tambahan (Contoh: Nama User dari Session)
-			$user_id = $_SESSION['userid'];
+			$user_id = $this->S['userdata']->pid;
 			$nama_petugas = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$user_id);
 
-			// 6. Mapping Data ke Template (Menggunakan Assign)
 			$tpl->assign(array(
 				'VPTRID'            => $ptrid,
 				'VNAMA_PASIEN'      => $patient['name_real'],
@@ -2112,7 +1948,6 @@ $findLatestSOAP->moveNext();
 				'VDOCTOR_ID'        => $patient['doctor_id'] ? $patient['doctor_id'] : '',
         		'VNAMA_DOKTER'      => $patient['nama_dokter_triase'] ? $patient['nama_dokter_triase'] : '(Dokter tidak dipilih)',
 				
-				// Data Vital Signs (Jika ada)
 				'VTD'               => isset($vital['sbp']) ? $vital['sbp'] : '',
 				'VNADI'             => isset($vital['hr']) ? $vital['hr'] : '',
 				'VRESPIRASI'        => isset($vital['rr']) ? $vital['rr'] : '',
@@ -2122,7 +1957,6 @@ $findLatestSOAP->moveNext();
 				'VKESADARAN'        => isset($vital['kesadaran']) ? $vital['kesadaran'] : '',
 			));
 
-			// 7. Simpan objek template ke properti class (Standar Teramedik)
 			$this->tpl = $tpl;
 		}
 
@@ -2135,7 +1969,6 @@ $findLatestSOAP->moveNext();
 				return;
 			}
 
-			// Ambil data triase + adlid
 			$sql = "SELECT pt.*, adl.data_json, adl.adlid
 					FROM patient_triase pt
 					LEFT JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
@@ -2150,7 +1983,6 @@ $findLatestSOAP->moveNext();
 
 			$data = $rs->fields;
 
-			// Decode data_json yang tersimpan
 			$form_data = [];
 			if (!empty($data['data_json'])) {
 				$decoded = json_decode($data['data_json'], true);

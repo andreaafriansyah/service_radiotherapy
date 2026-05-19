@@ -158,12 +158,11 @@
         border-bottom: 2px solid #216295fa;
     }
 
-    /* ── Tambahan Style Khusus Skrining Psikiatri ── */
+    /* ── Skrining Psikiatri ── */
     .skrining-table .col-no { width: 5%; text-align: center; font-weight: bold; background: #f8f9fa; vertical-align: middle; }
     .skrining-table .col-gejala { width: 45%; }
     .skrining-table .col-ket { width: 50%; }
     
-    /* Mempercantik Judul Kategori (Fisik, Verbal, dll) */
     .gejala-title {
         display: block;
         font-size: 12px;
@@ -174,7 +173,6 @@
         text-transform: uppercase;
     }
 
-    /* Penyesuaian Textarea agar tingginya pas dan rapi */
     .skrining-table textarea {
         width: 100%;
         height: 100%;
@@ -189,6 +187,159 @@
         outline: none;
         border-color: #216295fa;
     }
+
+    .row-readonly { 
+        background-color: #f5f5f5 !important; 
+        opacity: 0.75; 
+        cursor: not-allowed; 
+    }
+    .row-readonly input, 
+    .row-readonly label { 
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    /* ══ Signature Box ══ */
+    .sig-box {
+        float: right;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 16px 0 16px 16px;
+        min-width: 230px;
+        background: #fafbfc;
+        box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    }
+
+    .sig-preview {
+        width: 200px;
+        height: 100px;
+        border: 1.5px dashed #ced4da;
+        border-radius: 6px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color .15s;
+    }
+    .sig-preview:hover { border-color: #216295; }
+
+    .sig-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #bbb;
+        font-size: 11px;
+        pointer-events: none;
+    }
+
+    #sig_img { width: 200px; height: 100px; object-fit: contain; display: none; }
+
+    .sig-btn {
+        padding: 6px 12px;
+        font-size: 11.5px;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background: #216295;
+        color: #fff;
+        transition: background .15s;
+    }
+    .sig-btn:hover { background: #174f78; }
+    .sig-btn-danger { background: #dc3545; }
+    .sig-btn-danger:hover { background: #b02a37; }
+
+    .sig-name { font-size: 12px; font-weight: bold; color: #333; margin-top: 10px; }
+    .sig-role  { font-size: 11px; color: #888; margin-top: 2px; }
+
+    /* ══ Modal TTD ══ */
+    #ttd_overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.5);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+    #ttd_overlay.open { display: flex; }
+
+    .ttd_modal {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 12px 40px rgba(0,0,0,.25);
+        width: 560px;
+        max-width: 96vw;
+        overflow: hidden;
+        animation: ttdIn .18s ease;
+    }
+    @keyframes ttdIn {
+        from { opacity:0; transform:translateY(-20px) scale(.97); }
+        to   { opacity:1; transform:translateY(0)     scale(1); }
+    }
+
+    .ttd_modal_head {
+        background: #216295;
+        color: #fff;
+        padding: 13px 16px;
+        font-size: 13px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .ttd_x {
+        background: none; border: none; color: #fff;
+        font-size: 17px; cursor: pointer; opacity: .8; line-height: 1;
+    }
+    .ttd_x:hover { opacity: 1; }
+
+    .ttd_canvas_area {
+        position: relative;
+        margin: 16px;
+        height: 210px;
+        border: 2px solid #dee2e6;
+        border-radius: 6px;
+        background: #fff;
+        overflow: hidden;
+    }
+    #ttd_canvas {
+        display: block;
+        width: 100%; height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+    }
+    #ttd_hint {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        color: #ddd; font-size: 12px; font-style: italic;
+        pointer-events: none; user-select: none;
+    }
+
+    .ttd_modal_foot {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-top: 1px solid #f0f0f0;
+        background: #fafafa;
+    }
+    .ttd_btn {
+        padding: 7px 18px;
+        border-radius: 5px; border: none;
+        font-size: 12px; font-weight: bold;
+        cursor: pointer; transition: background .15s;
+    }
+    .ttd_btn_ghost   { background: #f0f0f0; color: #555; }
+    .ttd_btn_ghost:hover { background: #e0e0e0; }
+    .ttd_btn_primary { background: #216295; color: #fff; }
+    .ttd_btn_primary:hover { background: #174f78; }
 
 </style>
 
@@ -264,7 +415,7 @@
     </div>
 
     <div class="tab-nav">
-        <button type="button" class="tab-btn active" data-tab="dewasa" onclick="switchTab('dewasa', this)">Triase</button>
+        <button type="button" class="tab-btn active" data-tab="dewasa" onclick="switchTab('dewasa', this)">Triase Dewasa</button>
         <button type="button" class="tab-btn"        data-tab="anak"   onclick="switchTab('anak', this)">Triase Anak</button>
     </div>
 
@@ -304,7 +455,7 @@
                         <div class="chk"><input type="radio" id="d_jn_nu1" name="dats_jn_airway" value="nu_1" myid="check_cara" label="Bebas"><label for="d_jn_nu1">Bebas</label></div>
                     </td>
                     <td rowspan="5">
-                        <button type="button" class="vitals-btn" id="btn_tanda_vital_dewasa" name="btn_tanda_vital_dewasa" myid="check_cara" label="Tombol Tanda Vital Dewasa">+ Tanda Vital</button>
+                        <!--<button type="button" class="vitals-btn" id="btn_tanda_vital_dewasa" name="btn_tanda_vital_dewasa" myid="check_cara" label="Tombol Tanda Vital Dewasa">+ Tanda Vital</button>-->
                         <span class="vital-label">RR (Respiratory Rate)</span>
                         <div class="input-group"><input type="text" name="dewasa_rr" id="dewasa_rr" myid="check_cara" label="RR Dewasa"><span class="unit">X/mnt</span></div>
                         <span class="vital-label">SPO2</span>
@@ -676,32 +827,38 @@
             <thead>
                 <tr>
                     <th class="col-param">Parameter</th>
-                    <th class="col-cat">Resusitasi</th>
-                    <th class="col-cat">Emergency</th>
-                    <th class="col-cat">Urgent</th>
-                    <th class="col-cat">Less Urgent</th>
-                    <th class="col-cat">Non Urgent</th>
+                    <th class="col-cat">Kategori 1</th>
+                    <th class="col-cat">Kategori 2</th>
+                    <th class="col-cat">Kategori 3</th>
+                    <th class="col-cat">Kategori 4</th>
+                    <th class="col-cat">Kategori 5</th>
                     <th class="col-vitals">Vitals</th>
                 </tr>
             </thead>
             <tbody>
 
-                <!-- JALAN NAPAS ANAK -->
                 <tr>
                     <td>Jalan Napas<br>(Airway)</td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_jn_r1" name="ats_jn_airway" value="r_1" myid="check_cara" label="Sumbatan jalan napas total anak"><label for="a_jn_r1">Sumbatan jalan nafas total</label></div>
-                        <div class="chk"><input type="radio" id="a_jn_r2" name="ats_jn_airway_2" value="r_2" myid="check_cara" label="Sumbatan jalan napas sebagian anak"><label for="a_jn_r2">Sumbatan sebagian + distress berat</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k1_1" name="anak_aw_k1" value="obstuksi_total" myid="check_cara" label="Obstruksi jalan napas total anak"><label for="a_jn_k1_1">Obstruksi</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k1_2" name="anak_aw_k1_b" value="obstuksi_parsial_distress" myid="check_cara" label="Obstruksi parsial dengan distres pernapasan berat anak"><label for="a_jn_k1_2">Obstruksi parsial (mis. stridor, drooling) dengan distres pernapasan berat</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k1_3" name="anak_aw_k1_c" value="risiko_obstruksi" myid="check_cara" label="Risiko segera terjadinya obstruksi anak"><label for="a_jn_k1_3">Risiko segera terjadinya obstruksi</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_jn_e1" name="ats_jn_airway" value="e_1" myid="check_cara" label="Jalan napas bebas emergency anak"><label for="a_jn_e1">Bebas</label></div>
-                        <div class="chk"><input type="radio" id="a_jn_e2" name="ats_jn_airway_2" value="e_2" myid="check_cara" label="Sumbatan sebagian distress sedang anak"><label for="a_jn_e2">Sumbatan sebagian + distress sedang</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k2_1" name="anak_aw_k2" value="obstruksi_parsial_distress_sedang" myid="check_cara" label="Obstruksi parsial dengan distres pernapasan sedang anak"><label for="a_jn_k2_1">Obstruksi parsial (mis. stridor, drooling) dengan distres pernapasan sedang</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k2_2" name="anak_aw_k2_b" value="risiko_obstruksi_segera" myid="check_cara" label="Risiko obstruksi yang akan segera terjadi anak"><label for="a_jn_k2_2">Risiko obstruksi yang akan segera terjadi</label></div>
                     </td>
-                    <td><div class="chk"><input type="radio" id="a_jn_u" name="ats_jn_airway" value="u_1" myid="check_cara" label="Jalan napas bebas urgent anak"><label for="a_jn_u">Bebas</label></div></td>
-                    <td><div class="chk"><input type="radio" id="a_jn_lu" name="ats_jn_airway" value="lu_1" myid="check_cara" label="Jalan napas bebas less urgent anak"><label for="a_jn_lu">Bebas</label></div></td>
-                    <td><div class="chk"><input type="radio" id="a_jn_nu" name="ats_jn_airway" value="nu_1" myid="check_cara" label="Jalan napas bebas non urgent anak"><label for="a_jn_nu">Bebas</label></div></td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k3_1" name="anak_aw_k3" value="obstruksi_parsial_aktivitas" myid="check_cara" label="Obstruksi parsial hanya saat aktivitas anak"><label for="a_jn_k3_1">Obstruksi parsial (stridor hanya saat aktivitas, tanpa drooling) dengan distres pernapasan minimal</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k4_1" name="anak_aw_k4" value="tidak_ada_obstruksi" myid="check_cara" label="Tidak ada tanda obstruksi anak Kategori 4"><label for="a_jn_k4_1">Tidak ada tanda obstruksi</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k5_1" name="anak_aw_k5" value="tidak_ada_obstruksi" myid="check_cara" label="Tidak ada tanda obstruksi anak Kategori 5"><label for="a_jn_k5_1">Tidak ada tanda obstruksi</label></div>
+                    </td>
                     <td rowspan="4">
-                        <button type="button" class="vitals-btn" id="btn_tanda_vital_anak" name="btn_tanda_vital_anak" myid="check_cara" label="Tombol tanda vital anak">+ Tanda Vital</button>
+                        <!--<button type="button" class="vitals-btn" id="btn_tanda_vital_anak" name="btn_tanda_vital_anak" myid="check_cara" label="Tombol tanda vital anak">+ Tanda Vital</button> -->
                         <span class="vital-label">RR</span>
                         <div class="input-group"><input type="text" name="anak_rr" id="anak_rr" myid="check_cara" label="RR Anak"><span class="unit">X/mnt</span></div>
                         <span class="vital-label">SPO2</span>
@@ -715,82 +872,60 @@
                     </td>
                 </tr>
 
-                <!-- PERNAPASAN ANAK -->
                 <tr>
                     <td>Pernapasan<br>(Breathing)</td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_p_r1" name="ats_p_breathing" value="r_1" myid="check_cara" label="Henti napas anak"><label for="a_p_r1">Henti napas</label></div>
-                        <div class="chk"><input type="radio" id="a_p_r2" name="ats_p_breathing_2" value="r_2" myid="check_cara" label="Hipoventilasi anak"><label for="a_p_r2">Hipoventilasi</label></div>
-                        <div class="chk"><input type="radio" id="a_p_r3" name="ats_p_breathing_3" value="r_3" myid="check_cara" label="Distress pernapasan berat anak"><label for="a_p_r3">Distress pernapasan berat</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k1_1" name="anak_br_k1" value="henti_napas" myid="check_cara" label="Henti napas anak"><label for="a_p_k1_1">Henti napas</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k1_2" name="anak_br_k1_b" value="hipoventilasi" myid="check_cara" label="Hipoventilasi anak"><label for="a_p_k1_2">Hipoventilasi</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k1_3" name="anak_br_k1_c" value="distress_berat" myid="check_cara" label="Tanda distres pernapasan berat anak"><label for="a_p_k1_3">Tanda distres pernapasan berat: Penggunaan otot bantu napas berat, Retraksi interkostal dan subkostal berat, Sianosis akut</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_p_e1" name="ats_p_breathing" value="e_1" myid="check_cara" label="Napas spontan anak emergency"><label for="a_p_e1">Napas Spontan</label></div>
-                        <div class="chk"><input type="radio" id="a_p_e2" name="ats_p_breathing_2" value="e_2" myid="check_cara" label="Distress pernapasan sedang anak"><label for="a_p_e2">Distress pernapasan sedang</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k2_1" name="anak_br_k2" value="distress_sedang" myid="check_cara" label="Tanda distres pernapasan sedang anak"><label for="a_p_k2_1">Tanda distres pernapasan sedang: Penggunaan otot bantu napas sedang, Retraksi sedang, Takipnea, Pucat</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_p_u1" name="ats_p_breathing" value="u_1" myid="check_cara" label="Napas spontan anak urgent"><label for="a_p_u1">Napas Spontan</label></div>
-                        <div class="chk"><input type="radio" id="a_p_u2" name="ats_p_breathing_2" value="u_2" myid="check_cara" label="Distress pernapasan ringan anak"><label for="a_p_u2">Distress pernapasan ringan</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k3_1" name="anak_br_k3" value="distress_ringan" myid="check_cara" label="Tanda distres pernapasan ringan anak"><label for="a_p_k3_1">Tanda distres pernapasan ringan: Penggunaan otot bantu napas ringan, Retraksi ringan, Perfusi normal</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_p_lu1" name="ats_p_breathing" value="lu_1" myid="check_cara" label="Napas spontan anak less urgent"><label for="a_p_lu1">Napas Spontan</label></div>
-                        <div class="chk"><input type="radio" id="a_p_lu2" name="ats_p_breathing_2" value="lu_2" myid="check_cara" label="Tidak ada distress anak"><label for="a_p_lu2">Tidak ada distress pernapasan</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k4_1" name="anak_br_k4" value="tidak_ada_distress" myid="check_cara" label="Tidak ada tanda distres pernapasan anak Kategori 4"><label for="a_p_k4_1">Tidak ada tanda distres pernapasan</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_p_nu1" name="ats_p_breathing" value="nu_1" myid="check_cara" label="Napas spontan anak non urgent"><label for="a_p_nu1">Napas Spontan</label></div>
-                        <div class="chk"><input type="radio" id="a_p_nu2" name="ats_p_breathing_2" value="nu_2" myid="check_cara" label="Tidak ada distress anak non urgent"><label for="a_p_nu2">Tidak ada distress pernapasan</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k5_1" name="anak_br_k5" value="tidak_ada_distress" myid="check_cara" label="Tidak ada tanda distres pernapasan anak Kategori 5"><label for="a_p_k5_1">Tidak ada tanda distres pernapasan</label></div>
                     </td>
                 </tr>
 
-                <!-- SIRKULASI ANAK -->
                 <tr>
                     <td>Sirkulasi<br>(Circulation)</td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_s_r1" name="ats_s_circulation" value="r_1" myid="check_cara" label="Henti jantung anak"><label for="a_s_r1">Henti jantung</label></div>
-                        <div class="chk"><input type="radio" id="a_s_r2" name="ats_s_circulation_2" value="r_2" myid="check_cara" label="Bradikardi signifikan anak"><label for="a_s_r2">Bradikardi signifikan (&lt;60x/mnt) pada bayi</label></div>
-                        <div class="chk"><input type="radio" id="a_s_r3" name="ats_s_circulation_3" value="r_3" myid="check_cara" label="Gangguan hemodinamik berat anak"><label for="a_s_r3">Gangguan hemodinamik berat</label></div>
-                        <div class="chk"><input type="radio" id="a_s_r4" name="ats_s_circulation_4" value="r_4" myid="check_cara" label="Nadi perifer tidak teraba anak"><label for="a_s_r4">Nadi perifer tidak teraba</label></div>
-                        <div class="chk"><input type="radio" id="a_s_r5" name="ats_s_circulation_5" value="r_5" myid="check_cara" label="Kulit pucat akral dingin anak"><label for="a_s_r5">Kulit pucat, akral dingin, bintik ekstremitas</label></div>
-                        <div class="chk"><input type="radio" id="a_s_r6" name="ats_s_circulation_6" value="r_6" myid="check_cara" label="Takikardia berat anak"><label for="a_s_r6">Takikardia berat</label></div>
-                        <div class="chk"><input type="radio" id="a_s_r7" name="ats_s_circulation_7" value="r_7" myid="check_cara" label="CRT lebih dari 4 detik anak"><label for="a_s_r7">CRT &gt; 4 detik</label></div>
-                        <div class="chk"><input type="radio" id="a_s_r8" name="ats_s_circulation_8" value="r_8" myid="check_cara" label="Pendarahan tidak terkontrol anak"><label for="a_s_r8">Pendarahan tidak terkontrol</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k1_1" name="anak_cr_k1" value="henti_jantung" myid="check_cara" label="Henti jantung atau bradikardia berat anak"><label for="a_s_k1_1">Henti jantung atau bradikardia berat (mis. HR &lt;60 bpm pada bayi)</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k1_2" name="anak_cr_k1_b" value="syok_berat" myid="check_cara" label="Tanda syok berat anak"><label for="a_s_k1_2">Tanda syok berat: Nadi perifer tidak teraba, Pucat, dingin, lembap, mottled, Takikardia berat, Refill kapiler &gt;4 detik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k1_3" name="anak_cr_k1_c" value="perdarahan_masif" myid="check_cara" label="Perdarahan tidak terkontrol anak"><label for="a_s_k1_3">Perdarahan tidak terkontrol</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_s_e1" name="ats_s_circulation" value="e_1" myid="check_cara" label="Sirkulasi spontan anak emergency"><label for="a_s_e1">Sirkulasi spontan (+)</label></div>
-                        <div class="chk"><input type="radio" id="a_s_e2" name="ats_s_circulation_2" value="e_2" myid="check_cara" label="Gangguan hemodinamik sedang anak"><label for="a_s_e2">Gangguan hemodinamik sedang</label></div>
-                        <div class="chk"><input type="radio" id="a_s_e3" name="ats_s_circulation_3" value="e_3" myid="check_cara" label="Nadi perifer lemah anak"><label for="a_s_e3">Nadi perifer lemah</label></div>
-                        <div class="chk"><input type="radio" id="a_s_e4" name="ats_s_circulation_4" value="e_4" myid="check_cara" label="Kulit pucat akral dingin anak emergency"><label for="a_s_e4">Kulit pucat, akral dingin</label></div>
-                        <div class="chk"><input type="radio" id="a_s_e5" name="ats_s_circulation_5" value="e_5" myid="check_cara" label="Takikardia sedang anak"><label for="a_s_e5">Takikardia Sedang</label></div>
-                        <div class="chk"><input type="radio" id="a_s_e6" name="ats_s_circulation_6" value="e_6" myid="check_cara" label="CRT 2 sampai 4 detik anak"><label for="a_s_e6">CRT 2-4 detik</label></div>
-                        <div class="chk"><input type="radio" id="a_s_e7" name="ats_s_circulation_7" value="e_7" myid="check_cara" label="Lebih dari 6 tanda dehidrasi anak"><label for="a_s_e7">&gt; 6 tanda dehidrasi</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k2_1" name="anak_cr_k2" value="tanda_syok" myid="check_cara" label="Tanda syok anak Kategori 2"><label for="a_s_k2_1">Tanda syok: Nadi perifer lemah/thready, Pucat, dingin, Takikardia sedang, Refill kapiler 3-4 detik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k2_2" name="anak_cr_k2_b" value="dehidrasi_berat" myid="check_cara" label="Tanda dehidrasi berat anak"><label for="a_s_k2_2">Tanda dehidrasi berat (&gt;5 tanda)*</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k2_3" name="anak_cr_k2_c" value="kehilangan_darah_berat" myid="check_cara" label="Kehilangan darah berat anak"><label for="a_s_k2_3">Kehilangan darah berat</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_s_u1" name="ats_s_circulation" value="u_1" myid="check_cara" label="Sirkulasi spontan anak urgent"><label for="a_s_u1">Sirkulasi spontan (+)</label></div>
-                        <div class="chk"><input type="radio" id="a_s_u2" name="ats_s_circulation_2" value="u_2" myid="check_cara" label="Gangguan hemodinamik ringan anak"><label for="a_s_u2">Gangguan hemodinamik ringan</label></div>
-                        <div class="chk"><input type="radio" id="a_s_u3" name="ats_s_circulation_3" value="u_3" myid="check_cara" label="Nadi perifer teraba anak"><label for="a_s_u3">Nadi perifer teraba</label></div>
-                        <div class="chk"><input type="radio" id="a_s_u4" name="ats_s_circulation_4" value="u_4" myid="check_cara" label="Kulit pucat akral hangat anak"><label for="a_s_u4">Kulit pucat, akral hangat</label></div>
-                        <div class="chk"><input type="radio" id="a_s_u5" name="ats_s_circulation_5" value="u_5" myid="check_cara" label="Takikardia ringan anak"><label for="a_s_u5">Takikardia ringan</label></div>
-                        <div class="chk"><input type="radio" id="a_s_u6" name="ats_s_circulation_6" value="u_6" myid="check_cara" label="3 sampai 6 tanda dehidrasi anak"><label for="a_s_u6">3-6 tanda dehidrasi</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k3_1" name="anak_cr_k3" value="hemodinamik_ringan" myid="check_cara" label="Gangguan hemodinamik ringan anak"><label for="a_s_k3_1">Gangguan hemodinamik ringan: Nadi perifer teraba, Pucat, hangat, Takikardia ringan, Refill kapiler 2 detik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k3_2" name="anak_cr_k3_b" value="dehidrasi_sedang" myid="check_cara" label="Tanda dehidrasi sedang anak"><label for="a_s_k3_2">Tanda dehidrasi sedang (3-5 tanda)*</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k3_3" name="anak_cr_k3_c" value="kehilangan_darah_sedang_berat" myid="check_cara" label="Kehilangan darah sedang-berat anak"><label for="a_s_k3_3">Kehilangan darah sedang-berat</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_s_lu1" name="ats_s_circulation" value="lu_1" myid="check_cara" label="Sirkulasi spontan anak less urgent"><label for="a_s_lu1">Sirkulasi spontan (+)</label></div>
-                        <div class="chk"><input type="radio" id="a_s_lu2" name="ats_s_circulation_2" value="lu_2" myid="check_cara" label="Gangguan hemodinamik tidak ada anak"><label for="a_s_lu2">Gangguan hemodinamik (-)</label></div>
-                        <div class="chk"><input type="radio" id="a_s_lu3" name="ats_s_circulation_3" value="lu_3" myid="check_cara" label="Nadi perifer teraba anak less urgent"><label for="a_s_lu3">Nadi perifer teraba</label></div>
-                        <div class="chk"><input type="radio" id="a_s_lu4" name="ats_s_circulation_4" value="lu_4" myid="check_cara" label="Kulit kemerahan akral hangat anak"><label for="a_s_lu4">Kulit kemerahan, akral hangat</label></div>
-                        <div class="chk"><input type="radio" id="a_s_lu5" name="ats_s_circulation_5" value="lu_5" myid="check_cara" label="Kurang dari 3 tanda dehidrasi anak"><label for="a_s_lu5">&lt; 3 tanda dehidrasi</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k4_1" name="anak_cr_k4" value="tidak_ada_gangguan" myid="check_cara" label="Tidak ada tanda gangguan hemodinamik Kategori 4"><label for="a_s_k4_1">Tidak ada tanda gangguan hemodinamik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k4_2" name="anak_cr_k4_b" value="dehidrasi_ringan" myid="check_cara" label="Kurang dari 3 tanda dehidrasi anak"><label for="a_s_k4_2">Kurang dari 3 tanda dehidrasi*</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k4_3" name="anak_cr_k4_c" value="perdarahan_ringan" myid="check_cara" label="Perdarahan ringan anak"><label for="a_s_k4_3">Perdarahan ringan</label></div>
                     </td>
                     <td>
-                        <div class="chk"><input type="radio" id="a_s_nu1" name="ats_s_circulation" value="nu_1" myid="check_cara" label="Sirkulasi spontan anak non urgent"><label for="a_s_nu1">Sirkulasi spontan (+)</label></div>
-                        <div class="chk"><input type="radio" id="a_s_nu2" name="ats_s_circulation_2" value="nu_2" myid="check_cara" label="Gangguan hemodinamik tidak ada anak non urgent"><label for="a_s_nu2">Gangguan hemodinamik (-)</label></div>
-                        <div class="chk"><input type="radio" id="a_s_nu3" name="ats_s_circulation_3" value="nu_3" myid="check_cara" label="Nadi perifer teraba anak non urgent"><label for="a_s_nu3">Nadi perifer teraba</label></div>
-                        <div class="chk"><input type="radio" id="a_s_nu4" name="ats_s_circulation_4" value="nu_4" myid="check_cara" label="Kulit kemerahan akral hangat anak non urgent"><label for="a_s_nu4">Kulit kemerahan, akral hangat</label></div>
-                        <div class="chk"><input type="radio" id="a_s_nu5" name="ats_s_circulation_5" value="nu_5" myid="check_cara" label="Tidak ada tanda dehidrasi anak"><label for="a_s_nu5">Tidak ada tanda dehidrasi</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k5_1" name="anak_cr_k5" value="tidak_ada_gangguan" myid="check_cara" label="Tidak ada tanda gangguan hemodinamik Kategori 5"><label for="a_s_k5_1">Tidak ada tanda gangguan hemodinamik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k5_2" name="anak_cr_k5_b" value="tidak_dehidrasi" myid="check_cara" label="Tidak ada tanda dehidrasi anak"><label for="a_s_k5_2">Tidak ada tanda dehidrasi*</label></div>
                     </td>
                 </tr>
 
-                <!-- KEMAMPUAN ANAK (placeholder) -->
                 <tr>
-                    <td>Kemampuan &amp; Pemeriksaan Lainnya</td>
-                    <td colspan="5" style="background:#e8f4fd;font-size:11px;color:#555">Lihat kolom tabel untuk opsi detail kemampuan dan pemeriksaan lainnya anak.</td>
+                    <td>Pemeriksaan Lain<br>(Disability, dll)</td>
+                    <td colspan="5" style="background:#e8f4fd;font-size:11px;color:#555">
+                        *Catatan Tanda Dehidrasi: Penurunan turgor jaringan; waktu refill kapiler memanjang; mata cekung; tidak ada air mata; membran mukosa kering; penurunan produksi urin atau popok basah; takikardia; nadi lemah; aktivitas menurun dan tampak sakit.
+                    </td>
                 </tr>
 
                 <!-- KATEGORI ATS ANAK -->
@@ -966,13 +1101,27 @@
     
     </div><!-- tab_anak -->
 
-    <div class="signature-box">
-        <input type="hidden" name="petugas" id="petugas" myid="check_cara" label="ID Petugas">
-        <img id="image_paraf_0" src="" alt="">
-        <p class="no-sig" id="no_signature">Belum ada tanda tangan</p>
-        <label style="display:block;font-size:11px;text-align:center;margin-top:6px" id="petugas-label"></label>
-        <label style="display:block;font-size:11px;text-align:center" id="petugas-ttd-label"></label>
+   <!-- ── Signature Box ── -->
+    <div class="sig-box">
+        <input type="hidden" name="paraf_employee" id="paraf_employee" data-name="paraf" data-id="employee" value="" myid="check_cara">
+        <div class="sig-preview" onclick="document.getElementById('CreateTTD').click()">
+            <div id="back_img_employee" class="sig-empty">
+                <span style="font-style: italic; color: #888;">Klik untuk TTD</span>
+            </div>
+            <img id="image_paraf_0" src="" alt="Tanda Tangan" style="display:none; width:100%; height:100%; object-fit:contain;">
+        </div>
+
+        <div class="no-print" style="margin-top: 5px;">
+            <button type="button" id="CreateTTD" class="sig-btn" data-id="employee">
+                <i class="fa fa-edit"></i> TTD PENTABLET
+            </button>
+        </div>
+
+        <div class="sig-name">{VPETUGAS_TRIASE}</div>
+        <div class="sig-role">Petugas Triase</div>
     </div>
+
+    <input type="hidden" name="active_tab" id="active_tab" value="dewasa">
 
 </form>
 </div>
@@ -982,16 +1131,62 @@
 /* ── Fungsi Toggle DOA ── */
 function toggleDOA() {
     var jenisKasus = document.getElementById('jenis_kasus').value;
-    var wrapWaktuMeninggal = document.getElementById('waktu_meninggal_wrap');
-    
+    var wrapWaktu  = document.getElementById('waktu_meninggal_wrap');
+
     if (jenisKasus === 'DOA') {
-        wrapWaktuMeninggal.style.display = 'block';
-        document.getElementById('waktu_meninggal').setAttribute('required', 'required');
+        wrapWaktu.style.display = 'block';
+        document.getElementById('waktu_meninggal').setAttribute('required','required');
+        // Pasang listener agar saat waktu_meninggal diisi → trigger DOA
+        document.getElementById('waktu_meninggal')
+            .addEventListener('change', applyDOAIfComplete);
     } else {
-        wrapWaktuMeninggal.style.display = 'none';
+        wrapWaktu.style.display = 'none';
         document.getElementById('waktu_meninggal').removeAttribute('required');
-        document.getElementById('waktu_meninggal').value = ''; // Reset nilai
+        document.getElementById('waktu_meninggal').value = '';
+        document.getElementById('waktu_meninggal')
+            .removeEventListener('change', applyDOAIfComplete);
+        setFormDOAReadonly(false); // kembalikan form ke normal
     }
+}
+
+function applyDOAIfComplete() {
+    var waktu = document.getElementById('waktu_meninggal').value;
+    if (!waktu) return;
+
+    // Set ATS DOA (value=6) dan Label Hitam (value=6) untuk dewasa & anak
+    ['dats_kategori_ats','dats_label_dewasa'].forEach(function(name){
+        var r = document.querySelector('input[name="'+name+'"][value="6"]');
+        if (r) r.checked = true;
+    });
+    ['ats_kategori_ats','ats_label_anak'].forEach(function(name){
+        var r = document.querySelector('input[name="'+name+'"][value="6"]');
+        if (r) r.checked = true;
+    });
+
+    document.querySelectorAll('input[name="dats_kegawatan"], input[name="ats_kegawatan"]')
+            .forEach(function(r){ r.checked = false; });
+
+    // Jadikan seluruh input lain readonly
+    setFormDOAReadonly(true);
+}
+
+function setFormDOAReadonly(isReadonly) {
+    var form = document.getElementById('form_triase_main');
+    // Semua input/select/textarea kecuali jenis_kasus & waktu_meninggal
+    var keepEditable = ['jenis_kasus','waktu_meninggal'];
+
+    form.querySelectorAll('input, select, textarea').forEach(function(el) {
+        if (keepEditable.indexOf(el.name) !== -1) return;
+        // ATS & Label tetap dikelola otomatis, jangan diubah di sini
+        // if (['dats_kategori_ats','dats_label_dewasa','ats_kategori_ats','ats_label_anak']
+        //   .indexOf(el.name) !== -1) return;
+
+        if (isReadonly) {
+            el.setAttribute('disabled','disabled');
+        } else {
+            el.removeAttribute('disabled');
+        }
+    });
 }
 
 function toggleLainnya() {
@@ -1026,30 +1221,39 @@ function toggleSkriningPsikiatri() {
 
 /* ── Tab switcher ── */
 function switchTab(tabName, clickedBtn) {
-    document.querySelectorAll('.tab-pane').forEach(function(p) { p.classList.remove('active'); });
-    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
     document.getElementById('tab_' + tabName).classList.add('active');
 
     var btn = clickedBtn || document.querySelector('.tab-btn[data-tab="' + tabName + '"]');
     if (btn) btn.classList.add('active');
+
+    var hiddenTab = document.getElementById('active_tab');
+    if (hiddenTab) hiddenTab.value = tabName;
 }
 
 /* ── Auto-deteksi tab anak saat load (edit/view mode) ── */
 function detectAndSwitchTab() {
+    // Prioritas 1: cek hidden field active_tab yang ikut tersimpan di data_json
+    var hiddenTab = document.getElementById('active_tab');
+    if (hiddenTab && hiddenTab.value === 'anak') {
+        switchTab('anak');
+        return;
+    }
+
+    // Prioritas 2: deteksi dari ada-tidaknya isian di tab anak
     var tabAnak = document.getElementById('tab_anak');
     if (!tabAnak) return;
 
-    var hasRadioChecked  = tabAnak.querySelector('input[type="radio"]:checked') !== null;
-    var hasCheckboxChecked = tabAnak.querySelector('input[type="checkbox"]:checked') !== null;
-    var hasTextFilled    = Array.from(tabAnak.querySelectorAll('input[type="text"]'))
-                                .some(function(inp) { return inp.value.trim() !== ''; });
-    var hasTextareaFilled = Array.from(tabAnak.querySelectorAll('textarea'))
-                                 .some(function(ta) { return ta.value.trim() !== ''; });
+    var hasData = tabAnak.querySelector('input[type="radio"]:checked') !== null
+               || tabAnak.querySelector('input[type="checkbox"]:checked') !== null
+               || Array.from(tabAnak.querySelectorAll('input[type="text"]'))
+                       .some(function(i){ return i.value.trim() !== ''; })
+               || Array.from(tabAnak.querySelectorAll('textarea'))
+                       .some(function(t){ return t.value.trim() !== ''; });
 
-    if (hasRadioChecked || hasCheckboxChecked || hasTextFilled || hasTextareaFilled) {
+    if (hasData) {
         switchTab('anak');
-
-        // Tampilkan skrining psikiatri anak jika radio-nya "ada"
         var psikAnak = document.querySelector('input[name="anak_skrinning_psikiatri"]:checked');
         if (psikAnak && psikAnak.value === 'ada') {
             var wrap = document.getElementById('wrap_skrining_psikiatri_anak');
@@ -1093,26 +1297,247 @@ function collectFormDataAsJSON() {
     return jsonData;
 }
 
+
 function setupUncheckableRadios(form) {
     if (!form) return;
-    form.querySelectorAll('input[type="radio"]').forEach(function (radio) {
-        radio.addEventListener('click', function () {
+    var skipAtslabel = [
+        'dats_kategori_ats','dats_label_dewasa',
+        'ats_kategori_ats','ats_label_anak'
+    ];
+
+    form.querySelectorAll('input[type="radio"]').forEach(function(radio) {
+        if (skipAtslabel.indexOf(radio.name) !== -1) return; // ← Lewati ATS & Label
+
+        radio.addEventListener('click', function() {
             if (this.dataset.wasChecked === 'true') {
                 this.checked = false;
                 this.dataset.wasChecked = 'false';
-                if (typeof autoFillTriaseFields === 'function') autoFillTriaseFields();
+                // Trigger kalkulasi ulang saat radio di-uncheck
+                if (radio.name.indexOf('anak_') === 0 || radio.name.match(/_k(\d)/)) {
+                    autoCalculateATSAnak();
+                } else {
+                    autoCalculateATSDewasa();
+                }
             } else {
-                form.querySelectorAll('input[name="' + this.name + '"]').forEach(function (r) {
-                    r.dataset.wasChecked = 'false';
-                });
+                form.querySelectorAll('input[name="' + this.name + '"]')
+                    .forEach(function(r){ r.dataset.wasChecked = 'false'; });
                 this.dataset.wasChecked = 'true';
             }
         });
     });
 }
 
+
+/* ── AUTO KALKULASI ATS BERDASARKAN PILIHAN PARAMETER ── */
+function autoCalculateATSDewasa() {
+    var tabDewasa = document.getElementById('tab_dewasa');
+
+    // Nama radio yang DIKECUALIKAN dari kalkulasi (bukan parameter klinis)
+    var skipNames = ['dats_kategori_ats','dats_label_dewasa','dats_kegawatan',
+                     'skrinning_psikiatri','dats_klb'];
+
+    var minCat = null;
+
+    tabDewasa.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+
+        var val = radio.value;
+        var cat = null;
+        if      (val.indexOf('r_')  === 0) cat = 1;
+        else if (val.indexOf('e_')  === 0) cat = 2;
+        else if (val.indexOf('u_')  === 0) cat = 3;
+        else if (val.indexOf('lu_') === 0) cat = 4;
+        else if (val.indexOf('nu_') === 0) cat = 5;
+
+        if (cat !== null && (minCat === null || cat < minCat)) minCat = cat;
+    });
+
+    if (minCat === null) {
+        // Tidak ada yang dipilih → kosongkan ATS & Label
+        tabDewasa.querySelectorAll('input[name="dats_kategori_ats"], input[name="dats_label_dewasa"]')
+                 .forEach(function(r){ r.checked = false; });
+        return;
+    }
+
+    // Set ATS
+    var atsRadio = tabDewasa.querySelector('input[name="dats_kategori_ats"][value="' + minCat + '"]');
+    if (atsRadio) atsRadio.checked = true;
+
+    // Set Label = ATS (sama nomor)
+    var lblRadio = tabDewasa.querySelector('input[name="dats_label_dewasa"][value="' + minCat + '"]');
+    if (lblRadio) lblRadio.checked = true;
+
+    var kegVal = (minCat <= 2) ? 't' : 'f';
+    var kegRadio = tabDewasa.querySelector('input[name="dats_kegawatan"][value="' + kegVal + '"]');
+    if (kegRadio) kegRadio.checked = true;
+}
+
+function autoCalculateATSAnak() {
+    var tabAnak = document.getElementById('tab_anak');
+    var skipNames = ['ats_kategori_ats','ats_label_anak','ats_kegawatan',
+                     'anak_skrinning_psikiatri','ats_klb'];
+
+    var minCat = null;
+
+    tabAnak.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+
+        // nama radio anak mengandung _k1, _k2, dst
+        var m = radio.name.match(/_k(\d)/);
+        if (m) {
+            var cat = parseInt(m[1]);
+            if (minCat === null || cat < minCat) minCat = cat;
+        }
+    });
+
+    if (minCat === null) {
+        tabAnak.querySelectorAll('input[name="ats_kategori_ats"], input[name="ats_label_anak"]')
+               .forEach(function(r){ r.checked = false; });
+        return;
+    }
+
+    var atsRadio = tabAnak.querySelector('input[name="ats_kategori_ats"][value="' + minCat + '"]');
+    if (atsRadio) atsRadio.checked = true;
+
+    var lblRadio = tabAnak.querySelector('input[name="ats_label_anak"][value="' + minCat + '"]');
+    if (lblRadio) lblRadio.checked = true;
+
+    var kegVal = (minCat <= 2) ? 't' : 'f';
+    var kegRadio = tabAnak.querySelector('input[name="ats_kegawatan"][value="' + kegVal + '"]');
+    if (kegRadio) kegRadio.checked = true;
+}
+
+/* ── Pasang event listener ke semua radio parameter klinis ── */
+function setupAutoFillListeners() {
+    var skipNames = ['dats_kategori_ats','dats_label_dewasa','dats_kegawatan','skrinning_psikiatri','dats_klb',
+                     'ats_kategori_ats','ats_label_anak','ats_kegawatan','anak_skrinning_psikiatri','ats_klb'];
+
+    document.querySelectorAll('#tab_dewasa input[type="radio"]').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+        radio.addEventListener('change', autoCalculateATSDewasa);
+    });
+
+    document.querySelectorAll('#tab_anak input[type="radio"]').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+        radio.addEventListener('change', autoCalculateATSAnak);
+    });
+}
+
+/* ── Jadikan baris ATS & Label readonly secara visual ── */
+function makeATSLabelReadonly() {
+    var readonlyNames = [
+        'dats_kategori_ats', 'dats_label_dewasa', 'dats_kegawatan',
+        'ats_kategori_ats',  'ats_label_anak',    'ats_kegawatan'
+    ];
+
+    readonlyNames.forEach(function(name) {
+        document.querySelectorAll('input[name="' + name + '"]').forEach(function(r) {
+            // 1. Blokir klik manual pada radio button
+            r.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            });
+            
+            // 2. Cari baris tr terdekat dan tambahkan class readonly
+            var tr = r.closest('tr');
+            if (tr) {
+                tr.classList.add('row-readonly');
+            }
+        });
+    });
+}
+
+function determineTriaseCategoryAnak() {
+    var tabAnak = document.getElementById('tab_anak');
+    if (!tabAnak) return null;
+
+    var skipNames = ['ats_kategori_ats','ats_label_anak','ats_kegawatan',
+                     'anak_skrinning_psikiatri','ats_klb'];
+
+    // Cek DOA
+    var jenisKasus = document.getElementById('jenis_kasus');
+    var waktuMeninggal = document.getElementById('waktu_meninggal');
+    if (jenisKasus && jenisKasus.value === 'DOA' &&
+        waktuMeninggal && waktuMeninggal.value.trim() !== '') {
+        return { kategori: 6, label: 'Hitam', isDoA: true, kegawatan: '' };
+    }
+
+    var minCat = null;
+
+    tabAnak.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+
+        // Radio anak diberi nama dengan pola _k1, _k2, _k3, dst
+        var m = radio.name.match(/_k(\d)/);
+        if (m) {
+            var cat = parseInt(m[1]);
+            if (minCat === null || cat < minCat) minCat = cat;
+        }
+    });
+
+    if (minCat === null) return null;
+
+    var label = '', kegawatan = '';
+    if (minCat <= 2)      { label = 'Merah';  kegawatan = 'True Emergency'; }
+    else if (minCat <= 4) { label = 'Kuning'; kegawatan = 'False Emergency'; }
+    else                  { label = 'Hijau';  kegawatan = 'False Emergency'; }
+
+    return { kategori: minCat, label: label, kegawatan: kegawatan, isDoA: false };
+}
+
+// TTD PENTABLET
+$(document).off('click','#CreateTTD').on('click','#CreateTTD', function(){
+    ttd_paraf($(this).attr('data-id'));
+});
+
+function ttd_paraf(id) {
+    // Ambil elemen petugas jika ada, fallback ke string kosong alih-alih template tag statis
+    var elPetugas = document.getElementById('petugas');
+    var pid = elPetugas ? elPetugas.value : '';
+    
+    // Set regpid menjadi string kosong karena tidak digunakan di scope ini
+    var regpid = ''; 
+    
+    PopupCenter(
+        'index.php?mod=ttd_pentablet_2&cmd=ttd_pentablet_2&jenis=' + id
+        + '&pid=' + pid + '&regpid=' + regpid,
+        'pop', 800, 400
+    );
+}
+
+// Dipanggil oleh window popup setelah TTD selesai
+function tampil_ttd_2(x, y) {
+    if (y) {
+        $('#back_img_' + x).css('display', 'none');
+        $('#paraf_' + x).val(y);
+        $('#image_paraf_0').attr('src', y).css('display', 'block');
+    } else {
+        $('#back_img_' + x).css('display', 'flex');
+        $('#paraf_' + x).val('');
+        $('#image_paraf_0').attr('src', '').css('display', 'none');
+    }
+}
+
+function PopupCenter(url, title, w, h) {
+    var sl = window.screenLeft !== undefined ? window.screenLeft : screen.left;
+    var st = window.screenTop  !== undefined ? window.screenTop  : screen.top;
+    var sw = window.innerWidth  || document.documentElement.clientWidth  || screen.width;
+    var sh = window.innerHeight || document.documentElement.clientHeight || screen.height;
+    
+    // Sedikit penyesuaian offset agar popup lebih center
+    var left = ((sw / 2) - (w / 2)) + sl;
+    var top  = ((sh / 2) - (h / 2)) + st;
+    
+    var win  = window.open(url, title,
+        'scrollbars=yes,width=' + w + ',height=' + h + ',top=' + top + ',left=' + left);
+    if (window.focus) win.focus();
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     detectAndSwitchTab();
     setupUncheckableRadios(document.getElementById('form_triase_main'));
+    setupAutoFillListeners();
+    makeATSLabelReadonly(); 
 });
 </script>
