@@ -54,9 +54,12 @@ class Registrasi_Laboratory extends Patient
   function sub_admit_lab($base)/*{{{*/
   {
   	#print_r($_SESSION['userdata']->group);
-    #$base->db->debug = true;
+    	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
-	$from = $this->get_var('from');
+	$from = $this->get_var('from', '', 'txt');
+		$locid = $this->get_var('locid', '', 'int');
+		$peid = $this->get_var('peid', '', 'int');
+		$reload = $this->get_var('reload', '', 'txt');
   	if($this->get_var('reload')=='') 
 	{
 		unset($_SESSION['admit_lab']);
@@ -119,10 +122,12 @@ class Registrasi_Laboratory extends Patient
 
 	# s : perj_lab
 	$tpl->defineDynamicBlock('row_lab');
-	if($this->get_var('locid')!='')
+	$locid = $this->get_var('locid', '', 'int');
+	if($locid!='' || $peid != '')
 	{
+		if ($locid == '') $locid = $peid;
 		$sql_lab = "SELECT a.lpid, b.lpname FROM (";
-		$sql_lab.= "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE locid = ".$this->get_var('locid');
+		$sql_lab.= "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE locid = ". $locid;
 		$sql_lab.= ") a JOIN laboratory_param b ON b.lpid = a.lpid";
 		$rb      = $base->dbquery($sql_lab);
 

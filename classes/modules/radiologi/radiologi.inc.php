@@ -1058,9 +1058,7 @@ class radiologi extends modules
 			$ok = $base->dbQuery($sqlu);
 		}
 
-		if(is_array($arr_aui)){
-			$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
-		}
+		$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
 
 		if (is_array($mapid) && $ok)
 			$this->_insertDetailAlatPenunjang($base, 1, $rsid, $mapid);
@@ -2068,7 +2066,7 @@ class radiologi extends modules
 	    if ($this->S['userdata']->pid != '') {
 		 $sql_dok = '';
                 $is_dokter = $base->dbGetOne("SELECT true FROM list_dokter WHERE pid = {$this->S['userdata']->pid} LIMIT 1");
-                if ($is_dokter == 't' && $this->S['userdata']->pid != -63) {
+                if ($is_dokter == 't') {
                     $sql_dok= " AND a.tester_id = " . $this->S['userdata']->pid;
 
                     $stat_pacs = $this->get_var('status_pacs', 't');
@@ -8504,7 +8502,7 @@ class radiologi extends modules
  
   function sub_radiologi_list_order_edit_v2($base)/*{{{*/
   {	
-	if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
+	//if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
 
   /*
 	if($this->S['userdata']->pid==-207) {
@@ -8722,7 +8720,7 @@ class radiologi extends modules
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
 				END AS esign_status,
-				p.ihs_pasien
+				p.ihs_pasien,r.satusehat,lm.id_logsatusehat,lm.id_referensi
 
 			FROM 
 				radiologi_order_mst rom 
@@ -8742,7 +8740,13 @@ class radiologi extends modules
 				esign_document_signer ay ON ax.edid = ay.edid
 			LEFT JOIN 
 				person az ON ay.pid = az.pid 
-						WHERE rom.romid='$romid'
+			LEFT JOIN (SELECT MAX(id) as id_logsatusehat,regpid,MAX(id_referensi) as id_referensi
+			 	FROM logsatusehat_manual
+			 	WHERE regpid::INTEGER=$regpid
+			 		AND api='ServiceRequest'
+					AND status_code='200'
+			 	GROUP BY regpid) lm ON lm.regpid::INTEGER=rom.regpid
+			WHERE rom.romid='$romid'
 			GROUP BY 
 				r.pid, r.no_reg, r.reg_date, r.ifirm_id, r.firm_member, r.bagian, r.subgroup, 
 				r.nopeg, r.regpid, r.rdid, r.is_discharged, r.nama_pegawai, r.hub_pegawai, 
@@ -8751,14 +8755,15 @@ class radiologi extends modules
 				rom.diag_klinik, rom.perujuk_id, rom.jaga_id, rom.is_cito, rom.tgl_selesai, 
 				rom.no_scan, rom.is_valid, r.lahir_bebas, p.date_birth, r.nama_bebas, 
 				p.name_real, r.sex_bebas, p.sex, r.current_bed_nr, d.name_formal, 
-				konfirm_id, rom.status, rom.hasil, rom.tipe_echo, rom.tgl_waktu_ambil, ax.edid";
+				konfirm_id, rom.status, rom.hasil, rom.tipe_echo, rom.tgl_waktu_ambil, ax.edid, r.satusehat,lm.id_logsatusehat,lm.id_referensi";
 	//echo "<pre>$sqlh</pre>";
 	$rsh = $base->dbquery($sqlh);
 //echo $this->_statusDrRad($base,$rsh->fields['regpid'],$romid,$rsh->fields['tester_id']);
 //	'DOC_LIST'			=> $this->_statusDrRad($base,$rsh->fields['regpid'],$romid,$rsh->fields['tester_id']),
-//echo $rsh->fields['tester_id'];
+	//echo $rsh->fields['tester_id'];
+	$id_logsatusehat = $rsh->fields['id_logsatusehat'];
 	$hasil_echo = unserialize($rsh->fields['hasil']);
-  $rad_docs = $base->dbGetOne("SELECT array_to_json(array_agg(a.pid))
+  	$rad_docs = $base->dbGetOne("SELECT array_to_json(array_agg(a.pid))
                                FROM person a 
                                INNER JOIN emp b ON a.pid=b.pid 
                                INNER JOIN doctor_dept c ON b.empid=c.empid
@@ -8827,8 +8832,8 @@ class radiologi extends modules
 		'SATUSEHAT_CHECKED' => ($is_satusehat_feature_enabled && $should_check_satusehat) ? 'checked' : '',
 		'SATUSEHAT_NOTE' => $satusehat_note,
 		'SATUSEHAT_STATE_TEXT' => $satusehat_state_text,
-		'SATUSEHAT_DISABLED_ATTR' => $is_order_confirmed ? 'disabled="disabled"' : '',
-		'SATUSEHAT_TOGGLE_CLASS' => $is_order_confirmed ? ' satusehat-locked' : '',
+		'SATUSEHAT_DISABLED_ATTR' => $is_order_confirmed || $id_logsatusehat ? 'disabled="disabled"' : '',
+		'SATUSEHAT_TOGGLE_CLASS' => $is_order_confirmed || $id_logsatusehat ? ' satusehat-locked' : '',
 		'SATUSEHAT_ORDER_CONFIRMED' => $is_order_confirmed ? 't' : 'f'
 	));
 
@@ -9148,7 +9153,11 @@ class radiologi extends modules
 			
 			$diagnose = str_replace('\"','"',$rs->fields['diagnosa']);
 
-			$pacsActionsHtml = $this->_build_pacs_actions_html($rs->fields, $use_dicom_router_mwl, $is_order_confirmed);
+			if($rsh->fields['id_logsatusehat']==''){
+				$pacsActionsHtml = $this->_build_dicom_router_button_html($rs->fields, $is_order_confirmed);
+			}else{
+				$pacsActionsHtml = "<div>Service Request Sudah Terkirim Dengan ACSN ".$rsh->fields['id_referensi']."</div>";
+			}	
 
 			// jumlah film di masterkan
 			$sqljf = "SELECT jenis_film, mjfid FROM mst_jenis_film ORDER BY mjfid";
@@ -12879,7 +12888,7 @@ class radiologi extends modules
     $disabledAttr = $isOrderConfirmed ? '' : ' disabled="disabled" ';
     $titleAttr = $isOrderConfirmed ? '' : ' title="Order belum dikonfirmasi." ';
     $lockedAttr = $isOrderConfirmed ? '' : ' data-locked="1" ';
-    $button = '<button type="button" class="btn btn-small btn-default btn-dicom-router'.($isOrderConfirmed ? '' : ' disabled').'" data-roid="'.$roid.'" data-regpid="'.$regpid.'"'.$lockedAttr.$disabledAttr.$titleAttr.'>MWL Dicom Router</button>';
+    $button = '<button type="button" class="btn btn-small btn-default btn-dicom-router'.($isOrderConfirmed ? '' : ' disabled').'" data-roid="'.$roid.'" data-regpid="'.$regpid.'"'.$lockedAttr.$disabledAttr.$titleAttr.'>Send Service Request</button>'; 
     return $button;
   }
 

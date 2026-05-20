@@ -1229,7 +1229,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $lokasi_lantai = $this->get_var('lokasi_lantai');
     $lokasi_lokasi = $this->get_var('lokasi_lokasi');
     $kode_perusahaan = $this->get_var('kode_perusahaan');
-
+    $kode_supp = $this->get_var('kode_supp');
     ## end rezon
 
     $original_amount= $this->get_var('original_amount',0);
@@ -1262,8 +1262,8 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     if ($gfaid==0)
     {
       $sql = "INSERT into gl_fixed_asset 
-      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb, relasi_aset) values
-      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb','$relasi_aset') ";   
+      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb, relasi_aset, code_supp) values
+      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb','$relasi_aset', '$kode_supp') ";   
     }
     else
     {
@@ -1278,6 +1278,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       tipe_fixed_asset = '$tipe_fixed_asset',
       location = '$location',
       kode_spbgb = '$kode_spbgb',
+      code_supp = '$kode_supp',
 			relasi_aset = '$relasi_aset'
       where gfaid=$gfaid";
     }
@@ -1322,6 +1323,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $serial_number = $this->get_var('serial_number');
     $kode_per = $this->get_var('kode_perusahaan');
     $display_gfaid = '';
+    $code_supp = '';
     
     $age_month = ($age_month_year * 12) + $age_month_month;
     if ($gfaid==0)
@@ -1330,15 +1332,28 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     }
     else
     {
-      $sql  = "SELECT *,to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate , to_char(a.startdate,'DD-MM-YYYY') as startdate ,
-              --format_facode(a.gfaid,a.fatid,a.original_startdate) as facode
-              -- format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) as facode
-              gfacode_seq as facode
-           FROM gl_fixed_asset a
-           LEFT JOIN mst_perusahaan_fixed_asset c ON (CASE WHEN a.kode_supp_asset = '' THEN '0' ELSE COALESCE(a.kode_supp_asset,'0') END)::integer = c.mpfaid, fixed_asset_type b
-             WHERE
-                 a.fatid=b.fatid
-         and a.gfaid=$gfaid";
+      $sql  = "SELECT a.*,
+		    b.*,
+		    c.*, 
+		    d.kode_spbgb,
+		    COALESCE(a.code_supp, e.kode_supp) as kode_supp,
+		    to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate,
+		    to_char(a.startdate,'DD-MM-YYYY') as startdate,
+		    gfacode_seq as facode
+		FROM gl_fixed_asset a
+		JOIN fixed_asset_type b 
+		    ON a.fatid = b.fatid
+		LEFT JOIN mst_perusahaan_fixed_asset c 
+		    ON (
+		        CASE 
+		            WHEN a.kode_supp_asset = '' THEN '0'
+		            ELSE COALESCE(a.kode_supp_asset,'0')
+		        END
+		    )::integer = c.mpfaid
+		LEFT JOIN spb_gudang_besar d 
+		    ON REPLACE(a.kode_spbgb, 'PO#', '') = d.kode_spbgb
+		left join mst_supplier e on d.kode_supp = e.kode_supp
+		WHERE a.gfaid =$gfaid";
       $rs   = $base->dbquery($sql);
       
       $facode  = $rs->fields['facode'];
@@ -1372,14 +1387,23 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       $nama_alias  = $rs->fields['nama_alias'];
       $tipe_fixed_asset  = $rs->fields['tipe_fixed_asset'];
       $kode_spbgb = $rs->fields['kode_spbgb'];
-			$relasi_aset = $rs->fields['relasi_aset'];
+	$relasi_aset = $rs->fields['relasi_aset'];
       $gltid = $rs->fields['gltid'];
+      $code_supp = $rs->fields['kode_supp'];
       if ($gfacode_seq != '') $display_gfaid = 'none';
 
 
       //$tpl->defineDynamicBlock('row');
       //$tpl->Assign('row','');
     }
+
+    $sql_supp = "SELECT a.nama_supp,a.kode_supp
+                    FROM mst_supplier a,gl_coa b
+                    WHERE b.coaid = a.coaid_ap AND COALESCE(a.is_aktif,'f') = 't'
+                    ORDER BY nama_supp";
+    $rs_supp  = $base->dbquery($sql_supp);
+
+    $vsupp = $rs_supp->getMenu2('kode_supp', $code_supp,true,false,0,'class="textbox" id="kode_supp"');
 
     $fxStatus = "<img src='images/mark".$gfastatus.".gif' width='16' height='16' align='left'>&nbsp;&nbsp;";
     if ($gfastatus==1)
@@ -1626,6 +1650,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       'dccid' => $dccid ,
       'dccid_val' => $dccid_val ,
       'original_startdate' => $original_startdate,
+      'VSUPP'             => $vsupp, 
       'LOCATION' => $location,
       'VCOMBO_LOK'=> $lok,
       'VDISP_GFAID'=> $display_gfaid,

@@ -82,7 +82,7 @@
 
       $login_pid = $this->S['userdata']->pid;
 
-      $has_resume_access = $base->dbGetOne("
+     /* $has_resume_access = $base->dbGetOne("
           SELECT 1
           FROM doctor_dept b
           JOIN emp e ON b.empid = e.empid
@@ -90,7 +90,11 @@
           WHERE p.pid = {$login_pid}
             AND b.did = 101
           LIMIT 1
-      ");
+      ");*/
+
+      $send_resume_pids = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'send_resume_authorized_pids'");
+      $send_resume_pid_array = array_map('intval', array_map('trim', explode(',', $send_resume_pids ?: '')));
+      $has_resume_access = in_array($login_pid, $send_resume_pid_array) ? 1 : 0;
 
             $addCond = '';
 	    $arrParam = [];
@@ -159,6 +163,10 @@
             $no = 1;
             loadClass('modules.e_sign');
             $es = new e_sign($base, '_dummy');
+
+            $resume_base_path = $base->kcfg['basedir'];
+            $resume_folder = $resume_base_path . '/hasil_penunjang/resume/';
+
             while (!$rs->EOF)
             {
 								$regnum = $rs->fields['no_reg'];
@@ -195,6 +203,10 @@
 
                 $is_doc_need_access = in_array((int)$rs->fields['alid'],$doc_need_access,true) ? 't' : 'f';
 
+                $resume_filename = $no_reg."_".$adlid.".pdf";
+                $resume_filepath = $resume_folder . $resume_filename;
+                $resume_sent = file_exists($resume_filepath) ? 't' : 'f';
+
 
                 $data[] = array(
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'].'|'.$is_doc_need_access,
@@ -213,6 +225,7 @@
                     $has_resume_access ? 1 : 0,
                     $rs->fields['ifirm_id'],
                     $login_pid,
+                    $resume_sent,
                 );
 				
                 $rs->MoveNext();
@@ -1210,7 +1223,15 @@ $rsp = $base->dbquery($sqlp);
                                             a.mobile_nr1,a.kecamatan,a.kelurahan,a.kabupaten,a.job,a.addr_str1,a.kerja_ayah, a.nat_id_nr, 
                                             a.birth_place, a.addr_province, a.citizenship 
                                     FROM person a JOIN regpatient b ON a.pid = b.pid WHERE b.regpid = '".$regpid."'");
-            $s_diff = date_diff(date_create($rsi->fields['date_birth']) ,date_create(date('Y-m-d')));
+	    $s_diff = date_diff(date_create($rsi->fields['date_birth']) ,date_create(date('Y-m-d')));
+
+	    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	    $arr_ifirm_bpjs = array_map('trim', explode(",", $ifirm_bpjs));
+	    $is_bpjs = 0;
+	    if(in_array($rs_header->fields['ifirm_id'], $arr_ifirm_bpjs)){
+		$is_bpjs = 1;
+	    }
+	
 
             if($s_diff->y > 0){
                     if($s_diff->m > 0){
@@ -1314,7 +1335,52 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                      . '</option>';
 
                 $rs_antibiotik->MoveNext();
+	    }
+
+	    $is_ranap = $base->dbGetOne("select is_inpatient from regpatient where regpid=".$regpid);
+            $tgl_regisnya = $base->dbGetOne("select to_char(reg_date,'dd-mm-yyyy') from regpatient where regpid=".$regpid);
+            if($is_ranap == 't'){
+                $sql_soap = "SELECT * FROM kunjungan_dokter WHERE regpid = $regpid ORDER BY tgl_kunjungan DESC LIMIT 1";
+                $rs_soap = $base->dbQuery($sql_soap);
+            } else {
+                $sql_soap = "SELECT * FROM ops_diagnosa WHERE regpid = $regpid ORDER BY diag_date DESC LIMIT 1";
+                $rs_soap = $base->dbQuery($sql_soap);
             }
+
+            $keluhan_utamanya = "";
+            $penyakit_dahulunya = "";
+	    $terapinya = "";
+	    while(!$rs_soap->EOF){
+    		$rs_soap->fields['subjective'] = htmlentities($rs_soap->fields['subjective']);
+                $rs_soap->fields['objective'] = htmlentities($rs_soap->fields['objective']);
+            	$rs_soap->fields['assesment'] = htmlentities($rs_soap->fields['assesment']);
+            	$rs_soap->fields['planning'] = htmlentities($rs_soap->fields['planning']);
+           	$rs_soap->fields['intruksi'] = htmlentities($rs_soap->fields['intruksi']);
+
+    	        $s_cchpi= $this->getContents($rs_soap->fields['subjective'],'[CCHPI]','[/CCHPI]');
+                if ( isset($s_cchpi[0]) )
+                {
+                    $keluhan_utamanya = trim($s_cchpi[0]);
+                }
+
+                $s_pmh= $this->getContents($rs_soap->fields['subjective'],'[PMH]','[/PMH]');
+                if ( isset($s_pmh[0]) )
+                {
+                    $penyakit_dahulunya = trim($s_pmh[0]);
+                }
+
+                $p_terapi= $this->getContents($rs_soap->fields['planning'],'[ADVICE]','[/ADVICE]');
+                if ( isset($p_terapi[0]) )
+                {
+                    $terapinya = trim($p_terapi[0]);
+                }
+
+                $rs_soap->moveNext();
+            }
+
+	    if($this->S['userdata']->pid == 1)
+		    echo $keluhan_utamanya . '<br>'; echo $terapinya . '<br>';
+
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
@@ -1407,7 +1473,10 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'VJOB'     => ($rsi->fields['title'] == 'Tn.' || $rsi->fields['title'] == 'Ny.' || $rsi->fields['title'] == 'Nn.') ? $rsi->fields['job'] : $rsi->fields['kerja_ayah'] ,
                 'JOB'     => ($rsi->fields['title'] == 'Tn.' || $rsi->fields['title'] == 'Ny.' || $rsi->fields['title'] == 'Nn.') ? $rsi->fields['job'] : $rsi->fields['kerja_ayah'] ,
 
-                'NO_KTP' => $rsi->fields['nat_id_nr'],
+		'NO_KTP' => $rsi->fields['nat_id_nr'],
+		'KELUHAN_UTAMA'   => $keluhan_utamanya,
+		'PENYAKIT_DAHULU' => $penyakit_dahulunya != '' ? $penyakit_dahulunya : '',
+                'RENCANA_TERAPI' => $terapinya != '' ? $terapinya : '',
                         'AGAMA'         => $rsi->fields['religion'],
                 'SUKU'          => $rsi->fields['ethnic_orig'],
                 'NAME_REAL' => $rsi->fields['name_real'],
@@ -1463,7 +1532,8 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		'VUSER_ID' => $this->S['userdata']->pid,
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
-                'IS_DOC' => $isDoc,
+		'IS_DOC' => $isDoc,
+		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : ''
             ));
 
         //combo buat tenaga medis by rino 
@@ -1708,7 +1778,10 @@ WHERE
 		    'VDATA_KHUSUS' => $json_khusus ,
 		    'VCEK_IGD' => $cek_igd,
 		    'VIGD_ROW' => $dt_poli_man,
-		    'VCEK_PROCEDURE_PATIENT' => $sql_cek_procedure
+		    'VCEK_PROCEDURE_PATIENT' => $sql_cek_procedure,
+		    'KELUHAN_UTAMA' => $keluhan_utamanya != '' ? $keluhan_utamanya : '',
+                    'PENYAKIT_DAHULU' => $penyakit_dahulunya != '' ? $penyakit_dahulunya : '',
+                    'RENCANA_TERAPI' => $terapinya != '' ? $terapinya : '',
                 ));
             }
 
@@ -3598,13 +3671,18 @@ function sub_historyAskepForm (&$base) /*{{{*/
 
                 case 'medication':
                     $sql = "SELECT mb.kfa_poa pid,
-                                concat(mb.kfa_poa, ' - ', mb.nama_brg) nama,
-                                td.medis_type med_type
+                                        concat(mb.kfa_poa, ' - ', mb.nama_brg) nama,
+                                        td.medis_type med_type,
+                                        mb.dosis dosis, split_part(td.signa, 'DD', 1) frekuensi,
+                                        td.lama_penggunaan periode,
+                                        td.waktu_minum || ' - ' || td.waktu_minum_tambahan maksimal,
+                                        td.kode_satuan unit
                                 from transaksi t
                                 join transaksi_d td ON td.kode_trans = t.kode_trans
                                 join mst_barang mb on mb.kode_brg = td.kode_brg
                                 where t.noreg = '$regpid'
-                                group by mb.kfa_poa, mb.nama_brg, t.kode_trans, mb.route, td.medis_type
+                                group by mb.kfa_poa, mb.nama_brg, t.kode_trans, mb.route, td.medis_type,mb.dosis, td.lama_penggunaan,
+                                        td.waktu_minum, td.waktu_minum_tambahan, td.kode_satuan, td.kode_satuan, td.signa
                                 order by t.tanggal
                             ";
                     break;

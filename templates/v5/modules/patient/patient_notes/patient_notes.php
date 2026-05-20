@@ -4447,7 +4447,15 @@
           $entry_by = $r->fields['user_id'];
 
           $notes = $r->fields['notes'];
-          
+
+	  $data_notes = json_decode($notes, true);
+
+	  // ubah value
+	  $data_notes['code_alergi'] = '716186003';
+	  $data_notes['nama_alergi'] = 'No Known Allergy';
+
+	  $notes = json_encode($data_notes);
+
           $q = "DELETE FROM patient_alergi WHERE pid = ".$pid;
           $ok = $base->dbQuery($q);
 

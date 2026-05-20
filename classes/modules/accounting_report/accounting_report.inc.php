@@ -17445,9 +17445,9 @@ ORDER BY nama_dokter";
                 UNION ALL
                 SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
                 UNION ALL
-                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-                SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+                SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name");
         	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
 		$tpl->assign(array(
@@ -17503,7 +17503,7 @@ ORDER BY nama_dokter";
                                                                                           THEN 'Pribadi'
 
                                                                                         -- BPJS
-                                                                                        WHEN ft.type_name = 'BPJS' AND e.ifirm_id = 1000
+                                                                                        WHEN ft.type_name = 'BPJS' --AND e.ifirm_id = 1000
                                                                                         THEN 'BPJS Kesehatan'
 
                                                                                         -- PRIVATE INSURANCE
@@ -17520,8 +17520,8 @@ ORDER BY nama_dokter";
 
                                                                                         -- CORPORATE / GOVERNMENT
                                                                                         WHEN ft.type_name = 'Perusahaan'
-                                                                                                AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
-                                                                                                AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
+                                                                                              --  AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+                                                                                              --  AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
                                                                                         THEN 'Coorporate/Goverment'
 
                         ELSE '-'
@@ -17534,8 +17534,8 @@ ORDER BY nama_dokter";
 			LEFT JOIN regpatient e ON b.regpid = e.regpid
 			LEFT JOIN insurance_firm f ON e.ifirm_id = f.ifirm_id
 			LEFT JOIN firm_type ft ON f.ftid = ft.ftid
-			LEFT JOIN insurance_firm ftpa_if ON (e.firm_tpa = ftpa_if.ifirm_id AND e.firm_tpa_source = 'insurance_firm')
-			LEFT JOIN mst_insurance ftpa_mi ON (e.firm_tpa = ftpa_mi.mid AND e.firm_tpa_source = 'master_asuransi')
+			LEFT JOIN insurance_firm ftpa_if ON (f.insurance_coorporate = ftpa_if.ifirm_id AND f.insurance_coorporate_source = 'insurance_firm')
+			LEFT JOIN mst_insurance ftpa_mi ON (f.insurance_coorporate = ftpa_mi.mid AND f.insurance_coorporate_source = 'master_asuransi')
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
 			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
@@ -19205,7 +19205,7 @@ $tpl->assignDynamic('row', array(
 										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
 										, ft.type_name, tpa.tpa_name
                     , CASE 
-											WHEN b.firm_tpa_source = 'master_asuransi' THEN ftpa_mi.insurance_name
+											WHEN d.insurance_coorporate_source = 'master_asuransi' THEN ftpa_mi.insurance_name
 											ELSE ftpa_if.ifirm_name
 										END AS firm_tpa
 										, CASE 
@@ -19220,7 +19220,7 @@ $tpl->assignDynamic('row', array(
 											  THEN 'Pribadi'
 
 											-- BPJS
-											WHEN ft.type_name = 'BPJS' AND b.ifirm_id = 1000
+											WHEN ft.type_name = 'BPJS' --AND b.ifirm_id = 1000
 											THEN 'BPJS Kesehatan'
 
 											-- PRIVATE INSURANCE
@@ -19237,8 +19237,8 @@ $tpl->assignDynamic('row', array(
 
 											-- CORPORATE / GOVERNMENT
 											WHEN ft.type_name = 'Perusahaan'
-												AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
-												AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
+												--AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
+												--AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
 											THEN 'Coorporate/Goverment'
 
                         ELSE '-'
@@ -19258,10 +19258,8 @@ $tpl->assignDynamic('row', array(
                     LEFT JOIN referrer_dept rd ON b.rdid = rd.rdid
 
                     -- S : Asuransi TPA
-                    LEFT JOIN insurance_firm ftpa_if ON (b.firm_tpa = ftpa_if.ifirm_id 
-                        AND b.firm_tpa_source = 'insurance_firm')
-                    LEFT JOIN mst_insurance ftpa_mi ON (b.firm_tpa = ftpa_mi.mid 
-                        AND b.firm_tpa_source = 'master_asuransi')
+		    LEFT JOIN insurance_firm ftpa_if ON (d.insurance_coorporate = ftpa_if.ifirm_id AND d.insurance_coorporate_source = 'insurance_firm')
+		    LEFT JOIN mst_insurance ftpa_mi ON (d.insurance_coorporate = ftpa_mi.mid AND d.insurance_coorporate_source = 'master_asuransi')
                     -- E : Asuransi TPA
 
                     -- S : Coorporate Insurance
@@ -19482,9 +19480,9 @@ $tpl->assignDynamic('row', array(
                 UNION ALL
                 SELECT 'Private Insurance' AS id, 'Private Insurance' AS name
                 UNION ALL
-                SELECT 'Coorporate Insurance' AS id, 'Coorporate Insurance' AS name
+                SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-		SELECT 'Coorporate/Goverment' AS id, 'Coorporate/Goverment' AS name");
+		SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name");
 	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
         $tpl->assign(array(
