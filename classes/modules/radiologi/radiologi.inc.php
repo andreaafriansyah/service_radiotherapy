@@ -8523,6 +8523,8 @@ class radiologi extends modules
 	$is_satusehat_feature_enabled = in_array($status_satusehat_raw, array('t','true','1'));
 	$router_as_mwl_raw = strtolower((string)$base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_dicom_router_as_mwl'"));
 	$use_dicom_router_mwl = in_array($router_as_mwl_raw, array('t','true','1'));
+	$should_send_satusehat = false;
+        $kirim_satusehat_submitted = strtolower((string)$this->get_var('kirim_satusehat_submitted', 'f', 'txt'));
 
 	// pacs
 	$is_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_pacs'");
@@ -8840,6 +8842,48 @@ class radiologi extends modules
 	# s : myTask : konfirmasi kedatangan penunjang
 	if ( $action == 'konfirm_datang' )
 	{
+
+				if ($is_satusehat_enabled) {
+                                        $current_flag_raw = strtolower((string)$base->dbGetOne("SELECT satusehat FROM regpatient WHERE regpid = ".$regpid));
+                                        $should_send_satusehat = in_array($current_flag_raw, array('t','true','1'), true);
+                                        if (in_array($kirim_satusehat_submitted, array('1','t','true'), true)) {
+                                                $kirim_satusehat_value = strtolower((string)$this->get_var('kirim_satusehat', 't', 'txt'));
+                                                $new_flag = in_array($kirim_satusehat_value, array('t','true','1','on'), true) ? 't' : 'f';
+                                                $base->dbQuery("UPDATE regpatient SET satusehat = '".$new_flag."' WHERE regpid = ".$regpid);
+                                                $should_send_satusehat = ($new_flag === 't');
+                                        }
+				}
+
+				if ($is_satusehat_enabled && $should_send_satusehat) {
+                                        require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+                                        loadclass('modules.pacs');
+                                        $pacs = new pacs($base);
+					$logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+								        FROM logsatusehat_manual
+								        WHERE regpid = '".intval($regpid)."'
+									          AND tipe = 'Create Encounter'
+								        ORDER BY created_at DESC
+						        LIMIT 1");
+
+					if($logCheck->EOF || $logCheck->fields['status_code'] != 200){
+					            $satusehatResult = $this->_send_satusehat_radencounter($base, $regpid);
+    					}
+
+                                        if (!$satusehatResult['success']) {
+                                                if ($satusehatResult['status'] == 'error') {
+                                                        $errorMessage = !empty($satusehatResult['detail'])
+                                                                ? $satusehatResult['detail']
+                                                                : 'Terjadi kesalahan saat mengirim data encounter radiologi ke SATUSEHAT. Konfirmasi dibatalkan.';
+                                                } else {
+                                                        $errorMessage = !empty($satusehatResult['error'])
+                                                                ? $satusehatResult['error']
+                                                                : 'Pengiriman encounter SATUSEHAT gagal. Konfirmasi dibatalkan.';
+                                                }
+
+                                                $errorMessage = addslashes($errorMessage);
+                                                die('<script>alert("'.$errorMessage.'");window.history.back();</script>');
+                                        }
+                                }
 
 		if($rsh->fields['ifirm_id'] != ''){
 			if($rsh->fields['is_valid'] == 'f'){
