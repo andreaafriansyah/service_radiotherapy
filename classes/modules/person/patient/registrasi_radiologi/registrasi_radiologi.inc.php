@@ -351,9 +351,10 @@ class Registrasi_Radiologi extends Patient
 
     // looping data tindakan radiologi
     $romid = $this->get_var('romid','', 'int');
-    $peid = $this->get_var('peid', '', 'int');
+   $peid = $this->get_var('peid', '', 'int');
     if ($romid == '') $romid = $peid;
 
+   if ($romid != '' ) {
     $data_rsid = $base->dbQuery("SELECT rsid FROM radiologi_order_perj WHERE romid = ".$romid);
     $add = '';
     while (!$data_rsid->EOF) {
@@ -371,6 +372,8 @@ class Registrasi_Radiologi extends Patient
     }
     $tpl->assign('additem',$add);
     // looping data tindakan radiologi
+	
+    }
 
     $this->tpl = $tpl;
   }/*}}}*/
