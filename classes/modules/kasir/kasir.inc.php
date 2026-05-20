@@ -12988,14 +12988,56 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $tothrg = $tothrg + $tot_harga_kamar;
 
 	//S: Hide Uang muka Paket/Reguler
+	$selected_bpdids = isset($_REQUEST['selected_umpaket']) ? (array)$_REQUEST['selected_umpaket'] : array();
+	
     $uang_muka   = $base->dbquery("SELECT deposit,deposit_paket FROM person WHERE pid='$pid'");
 	$um = $uang_muka->fields['deposit'];
-	$um_paket = $uang_muka->fields['deposit_paket'];
+	$um_paket_value = $uang_muka->fields['deposit_paket'];
 
 	$display_um_reg = ($show_um_reg == '1') ? '' : 'none';
 	$display_um_paket = ($show_um_paket == '1') ? '' : 'none';
-
 	//E: Hide Uang muka Paket/Reguler
+
+	$um_paket = 0;
+
+	//S: Detail Uang Muka Paket per Nominal
+	$sql_detail = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = '$pid' AND deposit_type = 2 AND amount <= $um_paket_value";
+    $rs_detail_paket = $base->dbQuery($sql_detail);
+
+    $checkbox_umpaket_html = '';
+
+    while (!$rs_detail_paket->EOF) {
+        $desc = ($rs_detail_paket->fields['description']) ? $rs_detail_paket->fields['description'] : '';
+        $amount_raw = $rs_detail_paket->fields['amount'];
+        $bpdid = $rs_detail_paket->fields['bpdid'];
+        
+        $amount_str = $this->format_money2($base, $amount_raw);
+        $label_checkbox = ($desc != '') ? "$desc - Rp. $amount_str" : "Rp. $amount_str";
+
+        if (in_array($bpdid, $selected_bpdids)) {
+            $checked_attr = "checked";
+            $um_paket += $amount_raw; // Menjumlahkan nominal yang diceklis
+        } else {
+            $checked_attr = "";
+        }
+        
+        $checkbox_umpaket_html .= "
+								<label onmouseover=\"this.style.background='#f0f0f0'\" 
+									onmouseout=\"this.style.background='transparent'\"
+									style=\"display:block; padding:5px 12px; cursor:pointer; 
+											white-space:nowrap; font-weight:normal; margin:0;\">
+									<input type=\"checkbox\" 
+										name=\"selected_umpaket[]\" 
+										class=\"child_umpaket\" 
+										value=\"$bpdid\" 
+										$checked_attr
+										onchange=\"updateDropdownLabel()\" />
+									&nbsp;$label_checkbox
+								</label>";
+        
+        $rs_detail_paket->moveNext();
+    }
+	//E: Detail Uang Muka Paket per Nominal
 
     $sisa = $tothrg - $um;
     if ($sisa < 0) $sisa = 0;
@@ -13034,7 +13076,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     'DISP_UM_REG'    => $display_um_reg,
     'DISP_UM_PAKET'  => $display_um_paket,
 	'CHK_UM_REG'     => ($show_um_reg == '1') ? 'checked' : '',
-    'CHK_UM_PAKET'   => ($show_um_paket == '1') ? 'checked' : '',
+    'CHK_UM_PAKET'        => ($show_um_paket == '1' && !empty($selected_bpdids)) ? 'checked' : '',
+    'CHECKBOX_UM_PAKET'   => $checkbox_umpaket_html
     ));
     $tpl->assign('NKP',$this->get_kwitansi_id($no_pay));
 		
