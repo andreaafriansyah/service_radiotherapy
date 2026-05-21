@@ -21976,16 +21976,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     $regpid_asal = $rs_reg->fields['regpid_asal'];
     $is_inpatient = $rs_reg->fields['is_inpatient'];
     $tgl_keluar = $rs_reg->fields['discharge_date'];
-    // $gender = $rs_reg->fields['sex'] == 'm' ? 'L' : 'P';
-    // $ruang_rawat = $rs_reg->fields['ruang_rawat'];
-    // $tgl_lahir = $dp->dbtstamp2stringina($rs_reg->fields['tgl_lahir']);
-    // $umur = str_replace('years', 'Tahun', str_replace('mon', 'Bulan', str_replace('mons', 'Bulan', str_replace('days', 'Hari', $rs_reg->fields['umur']))));
-    // $doctor_id = $rs_reg->fields['doctor_id'];
-    // $dpjp_utma = $this->_get_doctor_name($base, $rs_reg->fields['doctor_id']);
-    // $reg_date_long = $dp->dbtstamp2stringina($rs_reg->fields['reg_date']).' '.date('H:i:s', strtotime($rs_reg->fields['reg_date']));
-    // $class_room = $rs_reg->fields['class_room'];
-    // $did = $rs_reg->fields['did'];
-
+    
     # s: KONDISI MERGE PDF
         if($is_inpatient=='t'){
         $dir_add = "RI/";
@@ -22113,7 +22104,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 		));
 
     # e: KONDISI MERGE PDF
-		$regpid_asal = $base->dbGetOne("SELECT regpid from regpatient where date(reg_date) <= date('".$rs_reg->fields['tgl_keluar']."') and regpid!='".$regpid."' AND current_dept_nr=18 and pid=".$pid." ORDER BY regpid DESC LIMIT 1");
+		$regpid_asal = $base->dbGetOne("SELECT STRING_AGG(from_regpid::text, ', ') AS from_regpid FROM (SELECT from_regpid FROM bill_patient_row WHERE regpid = $regpid AND from_regpid IS NOT null GROUP BY from_regpid) a");
     $sql = "SELECT * from merge_pdf where is_show is true order by urutan ASC";
     $rs  = $base->dbQuery($sql);
 
