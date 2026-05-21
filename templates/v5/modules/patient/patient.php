@@ -4104,7 +4104,7 @@
 						JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) AND d.jns_resep = 3
 
-					) x WHERE x.id IN (1, 2) ORDER by x.id, x.dept";
+					) x WHERE x.id IN (1, 2, 7) ORDER by x.id, x.dept";
 
        
         $rs = $base->dbQuery($sql);

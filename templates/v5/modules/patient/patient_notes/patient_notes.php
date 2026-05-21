@@ -1770,7 +1770,11 @@
           $parseSubjectiveOther = getContents($subjective,'[OTHER]','[/OTHER]');
 
           // add by man alid_11 = 613 alid_devel = 745 alid_prod = 882 
-          $this->save_askepRajal('dokter',$pid,$regpid,'882',$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+	  $alidna = 882;
+	  if($_SERVER['HTTP_HOST'] == '192.168.0.31:56'){
+	  	$alidna = 610;
+	  }
+          $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
 
         }
         else if ( $tipe_soap == 'perawat' )
