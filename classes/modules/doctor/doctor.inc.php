@@ -2705,9 +2705,12 @@ $this->tpl = $tpl;
 	          $user_edit = $base->dbQuery("SELECT a.name_real,b.modify_time from person a, doctor_tarif_visite b where a.pid=b.modify_id AND b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
 	          $tgl_edit  = $dp->dbtstamp2stringlong($user_edit->fields['modify_time']);
 	          $history_edit = $user_edit->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit.' ] </p1>';
-						$user_edit_emp = $base->dbQuery("SELECT get_name(b.modify_id) AS name_real,b.modify_time FROM emp b where b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
-						$tgl_edit_emp = $dp->dbtstamp2stringlong($user_edit_emp->fields['modify_time']);
-						$history_edit_emp = $user_edit_emp->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit_emp.' ] </p1>';
+		  $user_edit_emp = $base->dbQuery("SELECT (CASE WHEN b.modify_id < 0 THEN get_name(b.modify_id) ELSE get_name(c.pid) END) AS name_real,b.modify_time 
+							FROM emp b 
+							left join web_users c on b.modify_id = c.login_id
+							where b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
+		  $tgl_edit_emp = $dp->dbtstamp2stringlong($user_edit_emp->fields['modify_time']);
+		  $history_edit_emp = $user_edit_emp->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit_emp.' ] </p1>';
 	      }
         $tpl->AssignDynamic('row', array(
 			'VNO'     => $no+$num,
