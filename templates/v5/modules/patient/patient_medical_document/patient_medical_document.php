@@ -1381,13 +1381,15 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 	    if($this->S['userdata']->pid == 1)
 		    echo $keluhan_utamanya . '<br>'; echo $terapinya . '<br>';
 
+	    $html_form_data = $rs->fields['form_data'];
+            $html_form_data = $this->renderForeach($html_form_data, []);
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
 		'REGNUM'	    => $rs_header->fields['no_reg'],						
-                'DATA'              => $rs->fields['form_data'],
+                'DATA'              => $html_form_data,
                 'RESULTS'           => $results,
                 'MSG_ERR'           => $results_404,
                 // 'DATA'              => $dom->saveHTML(),
@@ -2881,7 +2883,9 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
           
 
 
-            $form_data = json_decode($rs->fields['data_json']);
+            $form_data = json_decode($rs->fields['data_json'], true);
+	    $html_form_data = $rs->fields['form_data'];
+	    $html_form_data = $this->renderForeach($html_form_data, $form_data);
 
             $data_form = array();
             foreach ($form_data as $k => $v)
@@ -2985,7 +2989,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
-                'DATA'              => $rs->fields['form_data'],
+                'DATA'              => $html_form_data,
                 'ADLID'             => $adlid,
                 'ALID'              => $rs->fields['alid'],
                 'PID'               => $pid,
@@ -4933,6 +4937,101 @@ function sub_historyAskepForm (&$base) /*{{{*/
         ]);
 
         die();
+    }
+
+    function sub_apiInsertIcdPatient($base){
+    	$id = $this->get_var('id', null, 'txt');
+	$regpid = $this->get_var('regpid', null, 'txt');
+
+	if($id == null || $regpid == null){
+		die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));
+	}
+
+	$icd = $base->dbQuery("SELECT icdid FROM icd10 WHERE icdid = '$id'");
+	if($icd->EOF){
+		die(json_encode(array('success'=>false,'message'=>'Kode ICD tidak ditemukan')));
+	}
+	$icdid = $icd->fields['icdid'];
+
+	$regis = $base->dbQuery("SELECT pid FROM regpatient WHERE regpid = $regpid");
+	if($regis->EOF){
+		die(json_encode(array('success'=>false,'message'=>'Registrasi tidak ditemukan')));
+	}
+	$pid = $regis->fields['pid'];
+
+	$sqp = "SELECT DATE_PART('year', AGE(a.date_birth)) as umur
+                    , DATE_PART('month', AGE(a.date_birth)) as umur_bln
+                    , DATE_PART('day', AGE(a.date_birth)) as umur_hari
+              FROM person a
+              WHERE a.pid = $pid";
+	$rp = $base->dbQuery($sqp);
+
+	$umur       = ($rp->fields['umur']) ? $rp->fields['umur'] : 0;
+      	$umur_bln   = ($rp->fields['umur_bln']) ? $rp->fields['umur_bln'] : date('m');
+      	$umur_hari  = ($rp->fields['umur_hari']) ? $rp->fields['umur_hari'] : date('d');
+
+	$rec['umur'] = $umur;
+	$rec['umur_bln'] = $umur_bln;
+	$rec['umur_hari'] = $umur_hari;
+	$rec['icdid'] = $icdid;
+	$rec['regpid'] = $regpid;
+	$rec['create_id'] = $this->S['userdata']->pid;
+	$rec['modify_id'] = $this->S['userdata']->pid;
+
+	$base->db->beginTrans();
+
+	$rs = $base->dbQuery("SELECT * FROM patient_icd WHERE 1=2");
+	$sqli = $base->db->getInsertSQL($rs, $rec);
+	$ok = $base->dbQuery($sqli);
+
+	if($base->db->debug == true){
+		$base->db->rollbackTrans();
+		die('DEBUG');
+	}
+
+	if($ok){
+		$base->db->commitTrans();
+		die(json_encode(array('success'=>true,'message'=>'Berhasil')));
+	} else {
+		$base->db->rollbackTrans();
+		die(json_encode(array('success'=>false, 'message'=>'Server internal error')));
+	}
+    }
+
+    function sub_apiHapusIcdPatient($base){
+	$id = $this->get_var('id', null, 'txt');
+        $regpid = $this->get_var('regpid', null, 'txt');
+
+        if($id == null || $regpid == null){
+                die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));
+        }
+
+        $icd = $base->dbQuery("SELECT icdid FROM icd10 WHERE icdid = '$id'");
+        if($icd->EOF){
+                die(json_encode(array('success'=>false,'message'=>'Kode ICD tidak ditemukan')));
+        }
+        $icdid = $icd->fields['icdid'];
+
+        $regis = $base->dbQuery("SELECT pid FROM regpatient WHERE regpid = $regpid");
+        if($regis->EOF){
+                die(json_encode(array('success'=>false,'message'=>'Registrasi tidak ditemukan')));
+	}
+
+	$base->db->beginTrans();
+	$ok = $base->dbQuery("DELETE FROM patient_icd WHERE icdid = $icdid AND regpid = $regpid");
+
+	if($base->db->debug == true){
+                $base->db->rollbackTrans();
+                die('DEBUG');
+        }
+
+        if($ok){
+                $base->db->commitTrans();
+                die(json_encode(array('success'=>true,'message'=>'Berhasil')));
+        } else {
+                $base->db->rollbackTrans();
+                die(json_encode(array('success'=>false, 'message'=>'Server internal error')));
+        }
     }
 
 	}
