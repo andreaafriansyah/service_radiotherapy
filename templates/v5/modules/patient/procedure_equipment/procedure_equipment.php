@@ -329,6 +329,83 @@
           die(json_encode($data));
         }/*}}}*/
 
+        function sub_editDisc($base)
+        {
+          // if($this->S['userdata']->pid == 1)$base->db->debug = true;
+
+          $pid = $this->get_var('pid');
+          $idorder     = $this->get_var('idorder');
+          $regpid   = @intval($this->get_var('regpid'));
+          $mdl      = $this->get_var('mdl');
+
+          check_login($base, $regpid, 't');
+
+          $tpl      = $base->_get_tpl('/modules/patient/edit_diskon_proc.html');
+
+          $conf_disk = $base->dbQuery("SELECT confname, data 
+                        FROM configs_rs c
+		                    WHERE confname = 'diskon_pada_input_tindakan'");
+
+          if  ($conf_disk->fields['data'] == '1')
+          {
+            $arr_disk = array("f");
+          }
+
+          $arr_type_diskon = array(
+            'f' => 'Diskon Jasa Dokter',
+            's' => 'Diskon Rumah Sakit',
+            'd' => 'Diskon Jasa Dokter & Rumah Sakit'
+          );
+
+          $CBDISK = '<select name="disc_type" id="disc_type" class="input-sm selectpicker">';
+
+          foreach ($arr_disk as $id_disc)
+          {
+            $sel_disc = $id_disc == $disc_type ? 'selected' : '';
+            $disc_name = $arr_type_diskon[$id_disc];
+
+            $CBDISK .= "<option value='$id_disc' $sel_disc>$disc_name</option>";
+          }
+
+          $CBDISK .= '</select>';
+
+          $sql = "SELECT A.ptid, A.tgl_tindakan, A.diagnosa, B.ptiid, B.tdkname, A.jumlah, A.is_tub, C.cost_dr, C.sales_rs, B.is_konsul, 
+                    z.is_confirmed, z.bpid, pc.name_real AS create_person, E.class_name, A.is_subspecialist,
+                    (CASE WHEN A.perawat_id != 0 THEN get_name(A.perawat_id) ELSE '' END) AS nursing,
+                    (CASE WHEN A.is_tub = 'f' AND C.cost_dr IS NOT NULL THEN (C.tarif_tdk - C.cost_dr) ELSE C.tarif_tdk END) AS tarif,
+                    (CASE WHEN a.doctor_id = 0 THEN '' ELSE D.name_real END) AS nama_dokter
+                    , r.pid, r.no_reg AS regnum, r.regpid, A.is_disc, A.disc_type, COALESCE(a.disc_value, 100) as disc_value, dept.name_formal as nama_dept
+                  FROM patient_tindakan A
+                  INNER JOIN poly_tdk_list B ON B.ptiid = A.ptiid
+                  LEFT JOIN poly_tdk_tarif C ON A.pttid = C.pttid
+                  INNER JOIN person D ON D.pid = A.doctor_id
+                  LEFT JOIN hotel_class E ON C.hcid = E.hcid
+                  LEFT JOIN bill_patient_row z ON a.ptid = z.bill_id AND a.regpid = z.regpid
+                  LEFT JOIN person pk ON A.doctor_id_k = pk.pid
+                  LEFT JOIN person pc ON A.create_id = pc.pid
+                  INNER JOIN regpatient r ON r.regpid = A.regpid
+                  inner join department dept on r.current_dept_nr = dept.did
+                  WHERE COALESCE(A.status, '0') <> '1' AND A.regpid = $regpid
+                      AND a.ptid = $idorder
+              ORDER BY A.tgl_tindakan";
+          $rs_tdk = $base->dbQuery($sql);
+
+          $tpl->assign(array(
+            'CBDISK'  => $CBDISK,
+            'VDEPT'   => $rs_tdk->fields['nama_dept'],
+            'VDOC'    => $rs_tdk->fields['nama_dokter'],
+            'VPROC'   => $rs_tdk->fields['tdkname'],
+            'VIS_DISC'=> ($rs_tdk->fields['is_disc'] == 't') ? 'checked' : '',
+            'VDISC'   => @intval($rs_tdk->fields['disc_value']),
+            'VPTID'  => $rs_tdk->fields['ptid']
+          ));
+
+          echo "<script>var module = '".$mdl."'; var _JWT = '".create_token()."'; var IDORDER = '".$idorder."'; REGPID = ".$regpid.";</script>";
+
+  		    $tpl->echoParsedPage();
+
+        }
+
         function sub_apiDelTreatment(&$base)/*{{{*/
         {
           # untuk function api harus validasi token dulu

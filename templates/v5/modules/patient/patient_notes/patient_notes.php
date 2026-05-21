@@ -6976,6 +6976,52 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       die(json_encode(array('success'=>true, 'msg'=>'Konsultasi Gizi berhasil disimpan')));
     }
 
+    function sub_apiUpdateDisc($base)
+    {
+      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $regpid = $this->get_var('regpid');
+      $is_disc             = $this->get_var('cdis', 'f');
+      $disc_value          = $this->get_var('discall',0);
+      $disc_type          = $this->get_var('disc_type','n');
+      $idorder  = $this->get_var('idorder');
+
+      $base->kcfg['soft_error'] = false;
+      $base->db->beginTrans();
+
+      $sql = "SELECT * FROM patient_tindakan WHERE ptid = '{$idorder}'";
+      $rs = $base->db->Execute($sql);
+     
+      $record['is_disc']          = $is_disc;
+      $record['disc_value']       = $disc_value;
+      $record['disc_type']        = $disc_type;
+      $sqli = $base->db->getUpdateSql($rs,$record);
+      $ok = $base->dbQuery($sqli);
+     
+      if( $base->db->debug == true )
+      {
+        $base->db->rollBackTrans();
+        echo"<pre>";
+        print_r($record);
+        die('DEBUG');
+      }
+          
+      if ($rs == false)
+      {
+        $this->errmsg = $base->getLang('Kesalahan Insert.' . $base->db->errormsg());
+        $base->db->rollBackTrans();
+        die(json_encode(array('success'=>false, 'msg'=>$this->errmsg)));
+      }
+      else
+      {
+        $base->db->commitTrans();       
+      }
+
+      $base->kcfg['soft_error'] = false;
+
+      # return berhasil
+      die(json_encode(array('success'=>true, 'msg'=>'Berhasil Update Diskon')));
+    }
+
     // jika ada perubahan di function ini, harus update juga di function _insertTindakan($base)
     function sub_apiSaveTindakan($base)
     {
