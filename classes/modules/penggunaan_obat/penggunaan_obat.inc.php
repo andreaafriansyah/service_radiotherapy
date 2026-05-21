@@ -2498,11 +2498,11 @@ class penggunaan_obat extends Modules
 
 				$rec['harga_satuan'] = $harga[$k];
 				$rec['kode_satuan']  = $satuan_dosis[$k];
-        		$rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
+        			$rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
 				$rec['nama_barang']  = $nama_brg[$k];
 				$rec['jumlah']       = ($harga[$k] / ($limit_reuse * $reduce_cost)) * $banyak[$k];
 				$rec['kode_trans_d'] = $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");
-        		$rec['gttid_type']   = $rec['kode_trans_d'];
+	        		$rec['gttid_type']   = $rec['kode_trans_d'];
 				$rec['kode_trans']   = $record['kode_trans'];
 				$rec['hargaratarata']= $base->dbGetOne("select get_avg_value_new('".$kd_brg."','".$satuan_dosis[$k]."')");
 				$rec['is_reuse']	= 't';
@@ -2513,7 +2513,7 @@ class penggunaan_obat extends Modules
 				
 				$sql_insert = $base->db->getInsertSQL($rss,$rec);
 				
-        		if($ok)
+        			if($ok)
 				  $ok  = $base->dbquery($sql_insert);
 
 				$rc_reuse = array();
@@ -2539,13 +2539,13 @@ class penggunaan_obat extends Modules
 				}
 
 				
-				$jml_reuse = $base->dbQuery("SELECT COUNT(kode_trans) as jumlah_reuse
+				$jml_reuse = $base->dbGetOne("SELECT COUNT(kode_trans) 
 							FROM transaksi_d
 							WHERE kode_reuse = '".$kode_reuse[$k]."'");
 
 				$limit_reuse = $base->dbGetOne("SELECT limit_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");	
 
-				$sisa = $limit_reuse - $jml_reuse;
+				$sisa = intval($limit_reuse) - intval($jml_reuse);					
 
 				if($sisa < 1){
 					$status = '4';
@@ -2573,10 +2573,10 @@ class penggunaan_obat extends Modules
 		}
 
 		if($base->db->debug)
-        {
-            $base->db->rollbackTrans();
-            die("Caution : {$this->page_msg}");
-        }
+        	{
+            		$base->db->rollbackTrans();
+		        die("Caution : {$this->page_msg}");
+        	}
 		
 		if($ok){
 			$base->db->commitTrans();
