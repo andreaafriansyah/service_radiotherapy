@@ -1395,6 +1395,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 // 'DATA'              => $dom->saveHTML(),
 		'PID_NEW'	    => $pid2,
                 'ALID'              => $alid ?: $rs->fields['alid'],
+		'IFORM'		    => $rs->fields['iform'],
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
@@ -2826,7 +2827,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $regnum = $this->get_var('regnum');
             $regpid = intval($this->get_var('regpid'));
 
-            $sql = "SELECT a.form_data, a.print_data, b.*
+            $sql = "SELECT a.form_data, a.print_data, a.iform, b.*
                         -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
                         --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
                         , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
@@ -2992,6 +2993,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'DATA'              => $html_form_data,
                 'ADLID'             => $adlid,
                 'ALID'              => $rs->fields['alid'],
+		'IFORM'		    => $rs->fields['iform'],
                 'PID'               => $pid,
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'chk_butuh_verif'   => ($rs->fields['butuh_verif'] == 't') ? 'checked="checked"' : '',
