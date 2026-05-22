@@ -22110,11 +22110,6 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
     $vno = 1;
     while(!$rs->EOF){
-
-        /*if($rs->fields['mpid']==4){ # form masuk keluar
-                $status = '<img src="images/icon/ceklist.gif">';
-                $print= '<input type="button" class="btn btn-primary" value = "PRINT VIEW" onClick="popFullScreen(\'cetak.php?mod=formulir_patient&cmd=patient_list_ops_add_r2mk&regpid='.$regpid.'&'.MYSID.'\');"  class="buttons">';
-    }else */
             if($rs->fields['alid']!='' && $rs_reg->fields['is_inpatient']=='t'){
                 if($regpid_asal > 0){
             if($rs->fields['is_inpatient']=='t'){
@@ -22163,7 +22158,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
                         }
             if($rs->fields['tipe_file']!=''){ # form resume medis
-                //              $status = $tot_resume > 0 ? '<img src="images/icon/ceklist.gif">' : '<img src="images/icon/rejected.gif">';
+
                 if($rs->fields['alid']!=''){
                         $count_form = $base->dbGetOne("SELECT count(adlid) from askep_data_list where regpid=$regpid AND alid=".$rs->fields['alid']);
                         if($count_form > 0){
@@ -22328,9 +22323,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 $status = '<img src="images/icon/rejected.gif">';
                 $print = '';
         }
-        /*if($rs->fields['mpid'] == 125){
-        $status .= '<input type="button" class="btn btn-primary" value = "Upload" onClick="popFullScreen(\'index5.php?#m/patient/patient_medical_document/?cmd=form_askep_scan&pid='.$pid.'&regnum='.$no_reg.'&alid=209&regpid='.$regpid.'&'.MYSID.'\');"  class="buttons">';
-        }         */
+
         $chk_form = '';
         if($is_inpatient=='t'){
                 if($rs->fields['is_primary']=='t'){
@@ -22392,11 +22385,14 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 		$pdf_location = $rs_askep->fields['pdf_location_final'];
 			}	
 
+			$conv = '<input type="button" class="btn '.$stat_conv.'" title="'.$title.'" value="CONVERT PDF" onClick="popFullScreen2(\''.$url_conv.'&'.MYSID.'\');">';
+
 			if($rs_askep->fields['is_scan'] === 't'){ 
 				$url_print = $rs_askep->fields['data_askep'];
 				$stat_conv = 'btn-default';
 				$is_pdf = 't';
 			}else{
+
 			   if ($rs_askep->fields['esign_status'] > 0) {	
 				$url_print = 'index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='.$regpid.'&source=form_builder&reff_id='.$rs_askep->fields['adlid'];
 				$stat_conv = 'btn-default';
@@ -22410,6 +22406,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				$is_pdf = 'f';
 				$is_pdf_alert = 'Dokumen tidak bisa dipilih, silahkan convert ke PDF sebelum dipilih!';
 			   }else{
+
 				$is_pdf = 't';
 				$conv = '';
 			   }
@@ -22423,8 +22420,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 			}
 
 			$print = '<input type="button" class="btn btn-primary" value="PRINT VIEW" onClick="popFullScreen2(\''.$url_print.'\');">';
-			$conv = '<input type="button" class="btn '.$stat_conv.'" title="'.$title.'" value="CONVERT PDF" onClick="popFullScreen2(\''.$url_conv.'&'.MYSID.'\');">';
-			$butuh_esign = count(json_decode($rs_askep->fields['data_signer'], true)) > 0
+			
+			$butuh_esign = ($rs_askep->fields['is_tte'] === 't') 
 				? '<img src="images/icon/ceklist.gif">'
 				: '<img src="images/icon/rejected.gif">';
 			$tpl->assignDynamic('row',array(
