@@ -645,6 +645,12 @@ class Doctor extends Modules
 			$rs_tenaga2=$rs_tenaga->getmenu2('id_tenaga',$this->get_var('id_tenaga',$rs->fields['tmid']),true,false,0,'class=\"textbox\" id =\"id_tenaga\"');
 			$tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
 
+			$sql_coe = "SELECT coename,coeid FROM mst_coe WHERE is_aktif IS TRUE";
+                        $rs_coe = $base->dbquery($sql_coe);
+
+                        $rs_coe2 = $rs_coe->getmenu2('coeid',$this->get_var('coeid',$rs->fields['coeid']),true,false,0,'class=\"textbox\" id =\"coeid\"');
+                        $tpl->assign('COM_COE',$rs_coe2);
+
 		$link_pass = "<input name=\"login_name\" type=\"text\" class=\"textbox\" size=\"30\" maxlength=\"30\"><BR>Password&nbsp;&nbsp;<input name=\"login_pass\" type=\"password\" class=\"textbox\" size=\"15\" maxlength=\"15\">&nbsp;&nbsp;Konfirmasi password&nbsp;&nbsp;<input name=\"login_pass1\" type=\"password\" class=\"textbox\" size=\"15\" maxlength=\"15\">";
 
 		$tpl->assign('VLOGIN_IDD',$link_pass);
