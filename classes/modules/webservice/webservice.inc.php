@@ -21926,7 +21926,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
   }
 
   function sub_kelengkapan_berkas($base){
-    //if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+    if ($this->S['userdata']->pid == 1) $base->db->debug=true;
     $regpid = $this->get_var('regpid');
 
     $tpl = $base->_get_tpl('bpjs/kelengkapan_berkas.html');
@@ -22703,7 +22703,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
   }
 
    function sub_mergepdf($base){
-        //if($this->S['userdata']->pid==1)$base->db->debug=true;
+     //  if($this->S['userdata']->pid==1)$base->db->debug=true;
     $curls = curl_init();
     $data2 = array();
     $regpid = $this->get_var('regpid');
@@ -22932,7 +22932,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                     $type = $rs->fields['tipe_file'];
                     $add_link_rad = "&romid=$romid&is_merge=t";
 		    
-		    if($rs_rad->fields['esign_status'] == '2' && $rs_lab->fields['pdf_location_final'] != ''){
+		    if($rs_rad->fields['esign_status'] == 2 && $rs_rad->fields['pdf_location_final'] != ''){
                         $link_pdf = $base->kcfg['url']. $rs_rad->fields['pdf_location_final'];
                         $type = "pdf";
 		    }else{
@@ -23076,9 +23076,6 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         $datas = stripslashes(json_encode($datas));
 	$datas = str_replace('^','&',$datas);
 	$datas = json_decode($datas, true);
-
-	if($this->S['userdata']->pid == 1)
-		$this->myprint_r($datas);
 
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
