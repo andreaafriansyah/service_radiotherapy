@@ -345,7 +345,7 @@ var AskepForm =
 				}
 
 	      if(iform == 'RESUME_RANAP_FIX'){
-		if ($('[name="icd10_icdid[]"]').length === 0) {
+		if ($('[name="icd10_icdid[]"]').length === 0 && mandatory_for_icd10 === 't') {
 			alert('ICD 10 tidak boleh kosong');
 			return false;
 		}

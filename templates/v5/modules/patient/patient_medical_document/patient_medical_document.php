@@ -1382,7 +1382,16 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		    echo $keluhan_utamanya . '<br>'; echo $terapinya . '<br>';
 
 	    $html_form_data = $rs->fields['form_data'];
-            $html_form_data = $this->renderForeach($html_form_data, []);
+	    $html_form_data = $this->renderForeach($html_form_data, []);
+
+	    $mandatory_for_icd10 = 'f';
+	    if($regpid){
+	    	$ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+	    	$ifirm_icd10 = explode(',', $ifirm_icd10);
+		if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+			$mandatory_for_icd10 = 't';
+		}
+	    }
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
@@ -1396,6 +1405,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		'PID_NEW'	    => $pid2,
                 'ALID'              => $alid ?: $rs->fields['alid'],
 		'IFORM'		    => $rs->fields['iform'],
+		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
@@ -2987,6 +2997,16 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             $rs_impresi->MoveNext();
         }
 
+	$mandatory_for_icd10 = 'f';
+            if($regpid){
+		$reg_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+                $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+                $ifirm_icd10 = explode(',', $ifirm_icd10);
+                if(in_array($reg_ifirm, $ifirm_icd10)){
+                        $mandatory_for_icd10 = 't';
+                }
+            }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -2994,6 +3014,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'ADLID'             => $adlid,
                 'ALID'              => $rs->fields['alid'],
 		'IFORM'		    => $rs->fields['iform'],
+		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
                 'PID'               => $pid,
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'chk_butuh_verif'   => ($rs->fields['butuh_verif'] == 't') ? 'checked="checked"' : '',
