@@ -4959,6 +4959,12 @@ function sub_historyAskepForm (&$base) /*{{{*/
 	}
 	$pid = $regis->fields['pid'];
 
+        $check_exist = $base->dbQuery("SELECT paid FROM patient_icd WHERE regpid = $regpid AND icdid = $icdid");
+        // kalo udah ada gak perlu insert lagi, return success true saja biar insert ke resume medis nya
+        if(!$check_exist->EOF){
+                die(json_encode(array('success'=>true,'message'=>'ICD 10 sudah ada di patient ICD')));
+        }
+
 	$sqp = "SELECT DATE_PART('year', AGE(a.date_birth)) as umur
                     , DATE_PART('month', AGE(a.date_birth)) as umur_bln
                     , DATE_PART('day', AGE(a.date_birth)) as umur_hari
