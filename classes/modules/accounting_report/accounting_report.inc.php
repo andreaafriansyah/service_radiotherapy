@@ -18784,11 +18784,11 @@ $tpl->assignDynamic('row', array(
           LEFT JOIN verifikasi_bpjs vb ON r.regpid = vb.regpid
           LEFT JOIN person dp ON dp.pid = r.doctor_id
           LEFT JOIN (
-            SELECT dd.ifirm_name, cc.regpid, ee.type_name
+            SELECT dd.ifirm_name, cc.regpid, ee.type_name, dd.ifirm_id
             FROM regpatient_insurance cc 
             JOIN insurance_firm dd ON cc.ifirm_id = dd.ifirm_id
             JOIN firm_type ee ON dd.ftid = ee.ftid
-          ) ii ON ii.regpid = r.regpid
+          ) ii ON ii.regpid = r.regpid and ii.ifirm_id <> r.ifirm_id
           LEFT JOIN vhotel_allbed bed ON r.current_bed_nr = bed.hbid
           LEFT JOIN bill_patient_header bph ON a.bphid = bph.bphid
           LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
