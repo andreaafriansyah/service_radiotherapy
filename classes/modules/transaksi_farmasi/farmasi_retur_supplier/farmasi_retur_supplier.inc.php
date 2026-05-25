@@ -1058,7 +1058,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 				$_SESSION['input_brg'][$count]['batch'] = $this->get_var("batch");
 				$_SESSION['input_brg'][$count]['harga'] = $this->get_var("harga");
 				
-				$sql_ex = "SELECT get_avg_value('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
+				$sql_ex = "SELECT get_avg_value_new('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
 				$rs_ex = $base->dbquery($sql_ex);
 								 
 				$_SESSION['input_brg'][$count]['harga_rata2'] = $rs_ex->fields["rata"] ? $rs_ex->fields["rata"] : 0;
@@ -2472,7 +2472,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 						$_SESSION['input_brg'][$count]['batch'] = $this->get_var("batch");
 						$_SESSION['input_brg'][$count]['harga'] = $this->get_var("harga");
 						
-						$sql_ex = "SELECT get_avg_value('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
+						$sql_ex = "SELECT get_avg_value_new('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
 						$rs_ex = $base->dbquery($sql_ex);
 										 										 
 						$jml_kirim = $_SESSION['input_brg'][$i]['jumlah_kirim'];
@@ -3941,7 +3941,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
     			$_SESSION['input_brg'][$count]['harga'] = $this->get_var("harga");
     			$_SESSION['input_brg'][$count]['gltdid'] = $this->get_var("gltdid");
     			$_SESSION['input_brg'][$count]['volretur'] = $this->get_var("volretur");
-    			$sql_ex = "SELECT get_avg_value('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
+    			$sql_ex = "SELECT get_avg_value_new('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
     			$rs_ex = $base->dbquery($sql_ex);
     							 
     			$_SESSION['input_brg'][$count]['harga_rata2'] = $rs_ex->fields["rata"] ? $rs_ex->fields["rata"] : 0;
