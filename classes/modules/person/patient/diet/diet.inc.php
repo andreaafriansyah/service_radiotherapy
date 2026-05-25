@@ -130,7 +130,7 @@ class Diet extends Patient
 	
 	function sub_patient_diagnosa_diet_act($base)/*{{{*/
 	{
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $base->db->BeginTrans();
 

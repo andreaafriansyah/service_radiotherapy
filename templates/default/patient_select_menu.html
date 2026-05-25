@@ -63,6 +63,53 @@ function toggleExpand(base_url, layer_id, img_id) {
 //-->
 </script>
 
+<style>
+	/* CART */
+	#cart-section {
+		background: #f0f7ff;
+		border-top: 2px solid #3a7bd5;
+		padding: 8px 10px;
+		margin-top: 6px;
+	}
+	#cart-section h4 {
+		margin: 0 0 6px 0;
+		font-size: 0.9em;
+		color: #3a7bd5;
+	}
+	#cart-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.82em;
+	}
+	#cart-table th {
+		background: #3a7bd5;
+		color: #fff;
+		padding: 4px 6px;
+		text-align: left;
+	}
+	#cart-table td {
+		border: 1px solid #ccc;
+		padding: 4px 6px;
+		vertical-align: middle;
+	}
+	#cart-table .btn-remove {
+		background: #e74c3c;
+		color: #fff;
+		border: none;
+		padding: 2px 7px;
+		cursor: pointer;
+		border-radius: 3px;
+		font-size: 0.8em;
+	}
+	#cart-empty-msg {
+		color: #aaa;
+		font-size: 0.82em;
+		font-style: italic;
+	}
+	#btn-save-all {
+	}
+</style>
+
 <div class="popwrap">
 
 	<div class="popcontent clear">
@@ -73,6 +120,24 @@ function toggleExpand(base_url, layer_id, img_id) {
 		<form class="forms clear">
 			<header>{MENU_TITLE_LIST}</header>
 			<div class="padding-10 form-bg">
+				<fieldset id="fieldset-waktu" style="{VHIDE_WAKTU_FIELD}">
+					<div>
+						<span class="float text prepend">Untuk</span>
+						<select name="waktu_pilih" id="waktu_pilih" class="form-control"
+								style="width: 90%; float: left;">
+							<option value="">-- Pilih Waktu --</option>
+							<option value="4">Snack Pagi</option>
+							<option value="5">Snack Siang</option>
+							<option value="6">Snack Malam</option>
+							<option value="3">Menu Pagi</option>
+							<option value="1">Menu Siang</option>
+							<option value="2">Menu Malam</option>
+							<option value="7">Minum Malam</option>
+							<option value="8">Makan Cair</option>
+						</select>
+					</div>
+				</fieldset>
+
 				<fieldset>
 					<div>
 						<span class="float text prepend">{JUMLAH}</span>
@@ -124,11 +189,200 @@ function toggleExpand(base_url, layer_id, img_id) {
 		  	<!-- END DYNAMIC BLOCK: grp -->
 		</table>
 
+		<!-- ===== KERANJANG ===== -->
+		<div id="cart-section">
+			<h4>🛒 Keranjang — <span id="cart-count">0</span> item dipilih</h4>
+			<table id="cart-table">
+				<thead>
+					<tr>
+						<th width="35%">Nama Menu</th>
+						<th width="25%">Waktu</th>
+						<th width="15%" align="center">Jumlah</th>
+						<th width="25%" align="center">&nbsp;</th>
+					</tr>
+				</thead>
+				<tbody id="cart-body">
+					<tr id="cart-empty-row">
+						<td colspan="4" id="cart-empty-msg">
+							Belum ada item. Pilih menu di atas lalu klik Select.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<!-- ===== END KERANJANG ===== -->
+
 	</div>
 
-	<div class="popfooter">
-		<input type="button" value=" {Tutup} " class="btn btn-primary" onClick="window.close();">
+	<div class="popfooter" style="display:flex; justify-content:space-between; align-items:center; padding: 6px 10px;">
+		<input type="button"
+			value=" {Tutup} "
+			class="btn btn-default"
+			onClick="window.close();">
+
+		<input type="button"
+			id="btn-save-all"
+			value="Simpan Semua (0)"
+			class="btn btn-primary"
+			disabled
+			onclick="submitCart();">
 	</div>
+
+<script type="text/javascript">
+
+var cart = [];      // Array keranjang: [{mid, nama, waktu, waktu_label, jml}]
+
+var waktuLabels = {
+    '1': 'Menu Siang',
+    '2': 'Menu Malam',
+    '3': 'Menu Pagi',
+    '4': 'Snack Pagi',
+    '5': 'Snack Siang',
+    '6': 'Snack Malam',
+    '7': 'Minum Malam',
+    '8': 'Makan Cair'
+};
+
+var regpid    = '{VREGPID}';
+var idmak     = '{VIDMAK}';
+var is_family = '{IS_FAMILY}';
+var SID       = '{VSID}';
+
+function addToCart(mid, nama) {
+    var wkt = document.getElementById('waktu_pilih').value;
+    var jml = document.getElementById('jml').value;
+
+    if (!wkt) {
+        alert('Harap pilih waktu terlebih dahulu (Snack Pagi, Menu Siang, dst.)');
+        return;
+    }
+
+    var jmlInt = parseInt(jml);
+    if (isNaN(jmlInt) || jmlInt < 1) {
+        alert('Jumlah harus diisi dengan angka minimal 1.');
+        return;
+    }
+
+    // Cek duplikat: mid + waktu yang sama sudah ada di keranjang?
+    for (var i = 0; i < cart.length; i++) {
+        if (cart[i].mid == mid && cart[i].waktu == wkt) {
+            if (!confirm(
+                'Menu "' + nama + '" untuk waktu "' + waktuLabels[wkt] + '" '
+                + 'sudah ada di keranjang (jumlah: ' + cart[i].jml + ').\n\n'
+                + 'Klik OK untuk mengganti jumlahnya menjadi ' + jmlInt + '.'
+            )) {
+                return;
+            }
+            // Update jumlah item yang sudah ada
+            cart[i].jml = jmlInt;
+            renderCart();
+            return;
+        }
+    }
+
+    cart.push({
+        mid:         mid,
+        nama:        nama,
+        waktu:       wkt,
+        waktu_label: waktuLabels[wkt] || wkt,
+        jml:         jmlInt
+    });
+
+    renderCart();
+}
+
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+
+function renderCart() {
+    var tbody      = document.getElementById('cart-body');
+    var emptyRow   = document.getElementById('cart-empty-row');
+    var countSpan  = document.getElementById('cart-count');
+    var btnSave    = document.getElementById('btn-save-all');
+
+    tbody.innerHTML = '';
+
+    if (cart.length === 0) {
+        var emptyTr = document.createElement('tr');
+        emptyTr.id  = 'cart-empty-row';
+        emptyTr.innerHTML = '<td colspan="4" id="cart-empty-msg">'
+                          + 'Belum ada item. Pilih menu di atas lalu klik Select.'
+                          + '</td>';
+        tbody.appendChild(emptyTr);
+
+        countSpan.textContent = '0';
+        btnSave.disabled      = true;
+        btnSave.value         = 'Simpan Semua (0)';
+        return;
+    }
+
+    for (var i = 0; i < cart.length; i++) {
+        (function(idx) {
+            var item = cart[idx];
+            var tr   = document.createElement('tr');
+            tr.innerHTML =
+                '<td>' + item.nama + '</td>'
+                + '<td>' + item.waktu_label + '</td>'
+                + '<td align="center">' + item.jml + '</td>'
+                + '<td align="center">'
+                +   '<button class="btn-remove" onclick="removeFromCart(' + idx + '); return false;">✕ Hapus</button>'
+                + '</td>';
+            tbody.appendChild(tr);
+        })(i);
+    }
+
+    countSpan.textContent = cart.length;
+    btnSave.disabled      = false;
+    btnSave.value         = 'Simpan Semua (' + cart.length + ')';
+}
+
+function submitCart() {
+    if (cart.length === 0) {
+        alert('Keranjang masih kosong. Pilih menu terlebih dahulu.');
+        return;
+    }
+
+    var btnSave   = document.getElementById('btn-save-all');
+    btnSave.disabled = true;
+    btnSave.value    = 'Menyimpan...';
+
+    var payload = {
+        cart:      cart,
+        regpid:    regpid,
+        idmak:     idmak,
+        is_family: is_family
+    };
+
+    fetch('?mod=konsul_gizi&cmd=patient_food_add_bulk&' + SID, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload)
+    })
+    .then(function(response) {
+        if (!response.ok) {
+            throw new Error('HTTP error: ' + response.status);
+        }
+        return response.json();
+    })
+    .then(function(data) {
+        if (data.success) {
+            window.opener.location.reload();
+            window.close();
+        } else {
+            alert('Gagal menyimpan: ' + (data.message || 'Terjadi kesalahan.'));
+            btnSave.disabled = false;
+            btnSave.value    = 'Simpan Semua (' + cart.length + ')';
+        }
+    })
+    .catch(function(err) {
+        alert('Terjadi kesalahan koneksi: ' + err.message);
+        btnSave.disabled = false;
+        btnSave.value    = 'Simpan Semua (' + cart.length + ')';
+    });
+}
+</script>
 
 </div>
 <!-- end patient_select_menu.html -->

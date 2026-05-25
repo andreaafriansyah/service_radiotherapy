@@ -136,81 +136,114 @@
       /* end history table */
 
 
-      // show data
-
       $idmak = $this->get_var('idmak',0);
-      $sql = "select idmak,tanggal,diagnosa,diet,keterangan from makanan where idmak = " . $idmak;
-      $rs = $base->dbQuery($sql);
+      
+      // Jika idmak = 0 (Data Baru), maka ambil 1 data histori terakhir
+      // Jika tidak (Sedang Edit), ambil spesifik idmak tersebut
+      if ($idmak == 0) {
+          $sql_form = "SELECT idmak, tanggal, diagnosa, mdid, diet, bentuk_makanan, keterangan, keterangan_perawat, alergi, status 
+                       FROM makanan 
+                       WHERE regpid = $regpid 
+                       ORDER BY tanggal DESC LIMIT 1";
+      } else {
+          $sql_form = "SELECT idmak, tanggal, diagnosa, mdid, diet, bentuk_makanan, keterangan, keterangan_perawat, alergi, status 
+                       FROM makanan 
+                       WHERE idmak = $idmak";
+      }
+      $rs_form = $base->dbQuery($sql_form);
 
- 
+      $def_diagnosa = '';
+      $def_diet = '';
+      $def_bentuk = '';
+      $def_alergi = '';
+      $def_status = 0;
+      $def_ket_perawat = '';
 
-       $sqicd10 = "SELECT b.nama, b.kode, a.is_utama
-                        FROM patient_icd a, icd10 b
-                        WHERE b.icdid = a.icdid AND a.regpid = ?";
-            $rsicd10 = $base->db->Execute($sqicd10, array($regpid));
+      if (!$rs_form->EOF) {
+          $def_diagnosa    = $rs_form->fields['diagnosa'];
+          $def_diet        = $rs_form->fields['diet'];
+          $def_mdid        = $rs_form->fields['mdid'];
+          $def_bentuk      = $rs_form->fields['bentuk_makanan'];
+          $def_alergi      = $rs_form->fields['alergi'];
+          $def_status      = $rs_form->fields['status'];
+          $def_ket_perawat = $rs_form->fields['keterangan_perawat'];
+      }
 
-            $mulai_icd = $br_icd = $diagnosa_ok = '';
-            while (!$rsicd10->EOF)
-            {
-              if ($mulai_icd) $br_icd = "\n";
+      $sqicd10 = "SELECT b.nama, b.kode, a.is_utama
+                  FROM patient_icd a, icd10 b
+                  WHERE b.icdid = a.icdid AND a.regpid = ?";
+      $rsicd10 = $base->db->Execute($sqicd10, array($regpid));
 
-              $is_utama = $rsicd10->fields['is_utama'] == 't' ? 'Utama' : 'Tambahan';
-              $diagnosa_ok .= $br_icd.$is_utama.' : '.$rsicd10->fields['kode'].' '.$rsicd10->fields['nama'];
-              $mulai_icd = true;
+      $mulai_icd = $br_icd = $diagnosa_ok = '';
+      while (!$rsicd10->EOF)
+      {
+        if ($mulai_icd) $br_icd = "\n";
+        $is_utama = $rsicd10->fields['is_utama'] == 't' ? 'Utama' : 'Tambahan';
+        $diagnosa_ok .= $br_icd.$is_utama.' : '.$rsicd10->fields['kode'].' '.$rsicd10->fields['nama'];
+        $mulai_icd = true;
+        $rsicd10->MoveNext();
+      }
 
-              $rsicd10->MoveNext();
-            }
+      $diagnosa_gabungan = $diagnosa_ok . "\n" . $def_diagnosa;
 
-
-      /*$sqldiet = "select a.tipe||' ['||a.nama||']'||' - ['||a.name||']'||' - ['||a.keterangan||']' as nama,a.mid
-      from (select a.mid,(case when a.waktu = 1 then 'Lunch' else (case when a.waktu = 2 then 'dinner' else (case when a.waktu = 3 then 'Breakfast' else '-' end) end) end) as tipe,
-      a.nama,b.name,a.keterangan
-      from mst_menu a
-      left join mst_menu_cat b on a.menu_cat_id=b.menu_cat_id
-      where a.is_del is false and a.is_tersedia is true ) a order by a.tipe,a.nama,a.name";*/
       $sqldiet = "SELECT a.nama_diet,a.mdid FROM mst_diet a WHERE a.is_aktif is true";
       $rsdiet = $base->dbQuery($sqldiet);
       $cbdiet = $rsdiet->getMenu2("mdid",'',"false:Lain Lain",true,false,'class="form-control" id="DietID"');
-      // end show data
 
-      // start bentuk makanan
-
+      $auto_add_diet_js = '';
+      if (!empty($def_mdid)) {
+          $arr_mdid = explode(':', $def_mdid);
+          $arr_diet = explode(',', $def_diet);
+          
+          foreach ($arr_mdid as $idx => $id_diet) {
+              if (trim($id_diet) != '') {
+                  $nama_diet = isset($arr_diet[$idx]) ? trim($arr_diet[$idx]) : '';
+                  $auto_add_diet_js .= "insertDiet('".addslashes($id_diet)."', '".addslashes($nama_diet)."');\n";
+              }
+          }
+      }
+      
       $sqlbentuk = "SELECT a.bentuk_makanan as nama,a.bentuk_makanan as id FROM mst_bentuk_makanan a ORDER by a.bentuk_makanan";
       $rsbentuk  = $base->dbquery($sqlbentuk);
-      $cbbentukmakanan = $rsbentuk->getMenu2('bentuk_makanan','',true,false,0,"class='form-control' id='bentuk_makanan'");
+      $cbbentukmakanan = $rsbentuk->getMenu2('bentuk_makanan', $def_bentuk, true, false, 0, "class='form-control' id='bentuk_makanan'");
 
-
-      // default alergi
-      $alergi = '';
-      $rsa = $base->dbQuery("SELECT data FROM patient_alergi WHERE pid = ".$pid);
-      while (!$rsa->EOF) {
-        $alergi .= str_replace('Other : ','',$rsa->fields['data'])."\n";
-        $rsa->MoveNext();
+      $arr_alergi = array('Susu', 'Susu dan Olahan', 'Telur', 'Telur dan Olahan', 'Ikan', 'Seafood', 'Kacang-kacangan');
+      $cbalergi = '<select id="alergi" name="alergi" class="form-control" style="width: 100%;"><option value=""></option>';
+      foreach($arr_alergi as $val) {
+          $sel = ($def_alergi == $val) ? 'selected' : '';
+          $cbalergi .= '<option value="'.$val.'" '.$sel.'>'.$val.'</option>';
       }
-      if($rs->fields['keterangan'] == ''){
-        $rs->fields['keterangan'] = $alergi;
-      }
-      // default alergi
+      $cbalergi .= '</select>';
 
-      // end bentuk makanan
+      $arr_status = array('1'=>'Pasien Baru', '2'=>'Perubahan Diet', '3'=>'Pasien Puasa', '4'=>'Buka Puasa');
+      $cbstatus = '<select id="vstatus" name="vstatus" class="form-control" style="width: 20%;"><option value="0"></option>';
+      foreach($arr_status as $key => $val) {
+          $sel = ($def_status == $key) ? 'selected' : '';
+          $cbstatus .= '<option value="'.$key.'" '.$sel.'>'.$val.'</option>';
+      }
+      $cbstatus .= '</select>';
+
+
       $tpl->assign(array(
-        'CBDIET'          => $cbdiet,
-        'CBBENTUKMAKANAN' => $cbbentukmakanan,
-        'lihatsemuaarsip'	=> $link,
-        'No.'             => $base->getlang('No.'),
-        'Date'            => $base->getlang('Tanggal'),
-        'Time'            => $base->getlang('Jam'),
-        'Diagnosa'        => $base->getlang('Diagnosa'),
-        'Diet'            => $base->getlang('Diet'),
-        'Keterangan'      => $base->getlang('Keterangan'),
-        'USERE'           => $base->getlang('User'),
-        'Status'           => $base->getlang('Status'),
-        'IDMAK'				    =>	$idmak,
-        'DIAGNOSA'			  =>	$diagnosa_ok.$rs->fields['diagnosa'],
-        'DIET'				    =>	$rs->fields['diet'],
-        'DATE'				    =>	$rs->fields['tanggal'],
-        'DESC'				    =>	$rs->fields['keterangan'],
-				'DISP_NURSE'      =>  ($_SESSION['userdata']->is_nurse == 't' )? '' : '' ,
+        'CBDIET'             => $cbdiet,
+        'CBBENTUKMAKANAN'    => $cbbentukmakanan,
+        'CBALERGI'           => $cbalergi,
+        'CBSTATUS'           => $cbstatus,
+        'lihatsemuaarsip'    => $link,
+        'No.'                => $base->getlang('No.'),
+        'Date'               => $base->getlang('Tanggal'),
+        'Time'               => $base->getlang('Jam'),
+        'Diagnosa'           => $base->getlang('Diagnosa'),
+        'Diet'               => $base->getlang('Diet'),
+        'Keterangan'         => $base->getlang('Keterangan'),
+        'USERE'              => $base->getlang('User'),
+        'Status'             => $base->getlang('Status'),
+        'IDMAK'              => $idmak,
+        'DIAGNOSA'           => trim($diagnosa_gabungan),
+        'DIET'               => $def_diet,
+        'KETERANGAN_PERAWAT' => $def_ket_perawat,
+        'AUTO_ADD_DIET'      => $auto_add_diet_js,
+        'DISP_NURSE'         => ($_SESSION['userdata']->is_nurse == 't') ? '' : '' ,
       ));
     }/*}}}*/
 
