@@ -854,7 +854,7 @@ class Registrasi_UGD extends Patient
         $base->dbQuery("
             UPDATE patient_vital_signs
             SET    regpid = {$regpid}, pid = {$pid}
-            WHERE  reff_triase_ptrid = {$ptrid_inject}
+            WHERE  reff_triase_ptrid = '{$ptrid_inject}'
               AND  (regpid IS NULL OR regpid = 0)
         ");
     }
@@ -1404,12 +1404,12 @@ class Registrasi_UGD extends Patient
     }
 
     if ($regis == 'sudah') {
-      $sqladd .= " AND a.regid IS NOT NULL AND a.regid != '' ";
+      $sqladd .= " AND a.regpid IS NOT NULL ";
     } elseif ($regis == 'belum') {
-      $sqladd .= " AND (a.regid IS NULL OR a.regid = '') ";
+      $sqladd .= " AND (a.regpid IS NULL) ";
     }
 
-    $sql = "SELECT a.*, COALESCE(c.name_real, a.name_real) AS name_real, format_rm(a.pid) as no_rm, b.name_real as dokter, c.mobile_nr1, d.no_reg as no_reg
+    $sql = "SELECT a.*, COALESCE(c.name_real, a.name_real) AS name_real, format_rm(a.pid) as no_rm, b.name_real as dokter, c.mobile_nr1, d.no_reg as no_reg, COALESCE(c.nat_id_nr, a.nik) as nik, COALESCE(EXTRACT(YEAR FROM AGE(c.date_birth))::VARCHAR, a.umur) as umur
             FROM patient_triase a 
             LEFT JOIN person b ON a.doctor_id = b.pid
             LEFT JOIN person c ON a.pid = c.pid

@@ -1853,6 +1853,8 @@ class person extends Modules
 			//END :: Fitur upload foto untuk BPJS FRISTA
 
 			'primary_pid' => $this->get_var('primary_pid', $ps->fields['primary_pid']), // konsolidasi
+
+			'ptrid'		=> $ptrid,
 		));
 		
 		if ($this->page_msg != ""){

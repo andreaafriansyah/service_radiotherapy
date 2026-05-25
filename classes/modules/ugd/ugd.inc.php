@@ -1297,13 +1297,14 @@ $findLatestSOAP->moveNext();
 				$addSQL .= " AND pt.doctor_id = '".$doctor_id."'";
 			}
 
-			$sql_cb = "SELECT name_real, pid AS doc_id FROM person WHERE is_doctor IS TRUE ORDER BY name_real";
+			$sql_cb = "SELECT name_real, pid AS doc_id FROM person WHERE is_doctor IS TRUE OR pid = 1 ORDER BY name_real";
 			$rs_cb = $base->dbQuery($sql_cb);
 
 			$cmbdoc = $rs_cb->getmenu2('doctor_id', $doctor_id, true, false, 0, 'id="doctor_id" class="textbox" style="width:100%;"');
 
+			$login = $this->S['userdata']->pid;
 			$rs_cb2      = $base->dbQuery($sql_cb);
-    		$cmbdoc_modal = $rs_cb2->getmenu2('modal_add_doctor_id', '', true, false, 0,'id="modal_add_doctor_id" class="textbox" style="width:100%;"');
+    		$cmbdoc_modal = $rs_cb2->getmenu2('modal_add_doctor_id', $login, true, false, 0,'id="modal_add_doctor_id" class="textbox" style="width:100%;"');
 
 			// Main SQL - Belum Triase
 			$sql_belum = "SELECT 
@@ -1315,7 +1316,7 @@ $findLatestSOAP->moveNext();
 							pt.name_real,
 							pt.jenis_kelamin,
 							pt.tahun_lahir,
-							pt.umur,
+							COALESCE(EXTRACT(YEAR FROM AGE(p.date_birth))::VARCHAR, pt.umur) as umur,
 							pt.waktu_kedatangan,
 							COALESCE(p.name_real, pt.name_real) as nama_lengkap,
 							COALESCE(d.name_real, '') as nama_dokter,
@@ -1344,7 +1345,7 @@ $findLatestSOAP->moveNext();
                 pt.name_real,
                 pt.jenis_kelamin,
                 pt.tahun_lahir,
-                pt.umur,
+		COALESCE(EXTRACT(YEAR FROM AGE(p.date_birth))::VARCHAR, pt.umur) as umur,
                 pt.waktu_kedatangan,
                 COALESCE(p.name_real, pt.name_real) as nama_lengkap,
                 COALESCE(d.name_real, '') as nama_dokter,

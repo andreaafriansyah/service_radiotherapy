@@ -360,7 +360,7 @@
             <input type="text" name="modal_norm" id="modal_norm" myid="check_cara" label="Nomor Rekam Medis" disabled value="{VPID}">
         </div> -->
         <div class="col-4" style="flex-grow: 1;">
-            <label class="field-label">Dokter <span class="text-danger">*</span></label>
+            <label class="field-label">Petugas yang menangani <span class="text-danger">*</span></label>
             <input type="hidden" name="modal_doctor_id" id="modal_doctor_id" myid="check_cara" label="Dokter" value="{VDOCTOR_ID}">
             <input type="text" id="modal_doctor_nama" value="{VNAMA_DOKTER}" disabled style="background:#f5f5f5; color:#555; cursor:not-allowed;">
         </div>
@@ -958,14 +958,14 @@
                 </tr>
 
                 <!-- KLB ANAK -->
-                <tr>
+                <!--<tr>
                     <td>Bila terjadi KLB</td>
                     <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb1" name="ats_klb" value="1" myid="check_cara" label="KLB merah anak"><label for="a_klb1" class="txt-white">Merah</label></div></td>
                     <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb2" name="ats_klb" value="2" myid="check_cara" label="KLB merah 2 anak"><label for="a_klb2" class="txt-white">Merah</label></div></td>
                     <td class="bg-warning cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb3" name="ats_klb" value="3" myid="check_cara" label="KLB kuning anak"><label for="a_klb3" class="txt-white">Kuning</label></div></td>
                     <td class="bg-success cell-center" colspan="2"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb4" name="ats_klb" value="4" myid="check_cara" label="KLB hijau anak"><label for="a_klb4" class="txt-white">Hijau</label></div></td>
                     <td class="bg-dark cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb5" name="ats_klb" value="5" myid="check_cara" label="KLB hitam anak"><label for="a_klb5" class="txt-white">Hitam</label></div></td>
-                </tr>
+		</tr> -->
 
                 <!-- KATEGORI KEGAWATAN ANAK -->
                 <tr>
@@ -1245,7 +1245,13 @@ function detectAndSwitchTab() {
     var tabAnak = document.getElementById('tab_anak');
     if (!tabAnak) return;
 
-    var hasData = tabAnak.querySelector('input[type="radio"]:checked') !== null
+    // Ambil semua radio yang checked, tapi abaikan radio default "Tidak Ada" pada skrining psikiatri
+    var checkedRadios = Array.from(tabAnak.querySelectorAll('input[type="radio"]:checked'))
+        .filter(function(r) {
+            return !(r.name === 'anak_skrinning_psikiatri' && r.value === 'tidak');
+        });
+
+    var hasData = checkedRadios.length > 0
                || tabAnak.querySelector('input[type="checkbox"]:checked') !== null
                || Array.from(tabAnak.querySelectorAll('input[type="text"]'))
                        .some(function(i){ return i.value.trim() !== ''; })
