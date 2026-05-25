@@ -311,7 +311,7 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
     $id =0;
     while (!$rs->EOF)
     {
-      $harga  = $base->dbGetOne("SELECT get_avg_value('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+      $harga  = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
    
 			if($from == 'list'){
 				if($rs->fields['is_aktif'] == 't'){
@@ -445,7 +445,7 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
                 break;
             }
             
-            $sql_ex  = "SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
+            $sql_ex  = "SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
             $wacost  = $base->dbGetOne($sql_ex);
             
             $list_data = array();
@@ -653,7 +653,7 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
                 break;
             }
             
-            $sql_ex  = "SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
+            $sql_ex  = "SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
             $wacost  = $base->dbGetOne($sql_ex);
             
             $list_data = array();

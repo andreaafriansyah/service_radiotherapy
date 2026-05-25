@@ -17170,7 +17170,7 @@ ORDER BY
     die ('<script> alert(\'Data dengan Kode obat : '.$data['kode_brg'][$k].' yang diinput masih ada yang nol\') ;window.location.replace("?mod=resep_pasien&cmd=farmasi_add_hutang_pasien&kode_trans='.$data['kode_trans'][0].'&'.MYSID.'");</script>');  
     }
   
-    $avg = $base->dbGetOne("select get_avg_value('".$data['kode_brg'][$k]."','".$data['kode_satuan'][$k]."')");
+    $avg = $base->dbGetOne("select get_avg_value_new('".$data['kode_brg'][$k]."','".$data['kode_satuan'][$k]."')");
     if ($ok) 
      {
      $kode_trans_d_d=($data['kode_trans_d'][$k]=='')?$data['kode_trans']:$data['kode_trans_d'][$k];

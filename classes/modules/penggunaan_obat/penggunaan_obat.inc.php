@@ -2015,7 +2015,7 @@ class penggunaan_obat extends Modules
 				$rec['jumlah']       = $jum_pesan*$harga_satuan[$k];
 				$rec['kode_trans_d'] = $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");
 				$rec['kode_trans']   = $record['kode_trans'];
-				$rec['hargaratarata']= $base->dbGetOne("select get_avg_value('".$kd_brg."','".$kode_satuan[$k]."')");
+				$rec['hargaratarata']= $base->dbGetOne("select get_avg_value_new('".$kd_brg."','".$kode_satuan[$k]."')");
 				
 				# DEFAULT DARI RUANGAN BPHID = 40
 				$rec['bphid']   = 40;
@@ -5728,7 +5728,7 @@ class penggunaan_obat extends Modules
 				$rec['kode_trans_d']  	= $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");			
 				$rec['nama_barang']   	= $nama_brg[$k];
                 $rec['id_dijamin']    	= $this->get_var('is_dijamin');
-				$rec['hargaratarata'] 	= $base->dbGetOne("select get_avg_value('".$kde_brg."','".$kode_satuan[$k]."')");
+				$rec['hargaratarata'] 	= $base->dbGetOne("select get_avg_value_new('".$kde_brg."','".$kode_satuan[$k]."')");
 				$rec['not_billed']    	= 't';
 				$sql_insert = $base->db->getInsertSQL($rss,$rec);
 				

@@ -327,7 +327,7 @@ $base->dbquery($this->_new_lock_sql_gk($base,$kode_gk));
 			{						
 				$idstock_asal=$data['id_stock'][$k];
 				// Cari Harga rata-ratanya
-				$pavg=$base->dbGetOne("SELECT get_avg_value('".$data['kode'][$k]."','".$data['satuan'][$k]."') as credit ");
+				$pavg=$base->dbGetOne("SELECT get_avg_value_new('".$data['kode'][$k]."','".$data['satuan'][$k]."') as credit ");
 				
 				/*$pavg=$base->dbGetOne("select case when sum(a.vol*f.isikecil)=0 then 0 else sum(a.debet-a.credit)/sum(a.vol*f.isikecil) 
 										end as wac from gl_transdetail a,gl_trans b,mst_barang c,mst_kel_brg d, mst_golongan e,barang_satuan f
@@ -2116,7 +2116,7 @@ $sql="
 	
     $kode_satuan = $base->dbGetOne("SELECT kode_satuan FROM mst_barang WHERE kode_brg='$kode_brg'");
     
-    $pavg=$base->dbGetOne("SELECT get_avg_value('$kode_brg','$kode_satuan') as credit ");
+    $pavg=$base->dbGetOne("SELECT get_avg_value_new('$kode_brg','$kode_satuan') as credit ");
     
     if($pavg=='' OR $pavg==0){
         
@@ -2221,7 +2221,7 @@ $sql="
 		}
 		else
 		{
-			$pavg=$base->dbGetOne("SELECT get_avg_value('$kode_brg','$kode_satuan') as credit ");
+			$pavg=$base->dbGetOne("SELECT get_avg_value_new('$kode_brg','$kode_satuan') as credit ");
 			/*$pavg=$base->dbGetOne("select 
 										case when sum(a.vol*f.isikecil)=0 then 0 else sum(a.debet-a.credit)/sum(a.vol*f.isikecil) 
 										end as wac
@@ -2534,7 +2534,7 @@ $sql="
 		}
 		else
 		{
-			$pavg=$base->dbGetOne("SELECT get_avg_value('$kode_brg','$kode_satuan') as credit ");
+			$pavg=$base->dbGetOne("SELECT get_avg_value_new('$kode_brg','$kode_satuan') as credit ");
 			/*$pavg=$base->dbGetOne("select 
 										case when sum(a.vol*f.isikecil)=0 then 0 else sum(a.debet-a.credit)/sum(a.vol*f.isikecil) 
 										end as wac
@@ -4281,7 +4281,7 @@ function sub_cek_stok_minus ($base)/*{{{*/
         if($isdraft=='f')
         {
             if($from=='one_row')
-            $wac=$base->dbGetOne("SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')");
+            $wac=$base->dbGetOne("SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')");
 	        else
             $wac=$data[$kode_brg[$id]];
             
@@ -4663,7 +4663,7 @@ function sub_cek_stok_minus ($base)/*{{{*/
         if($isdraft=='f')
         {
             if($from=='one_row')
-            $wac=$base->dbGetOne("SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')");
+            $wac=$base->dbGetOne("SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')");
 	        else
             $wac=$data[$kode_brg[$id]];
             
