@@ -25,3 +25,6 @@ CREATE INDEX idx_makanan_extra_idmak ON makanan_extra(idmak);
 ALTER TABLE makanan ADD COLUMN keterangan_perawat varchar NULL;
 
 ALTER TABLE makanan_extra OWNER TO terakorp;
+
+INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config) VALUES
+	 ('no_sertifikasi_gizi','324793824723982430','Nomor sertifikasi Gizi pada etiket Gizi',NULL,true,4,true,NULL);

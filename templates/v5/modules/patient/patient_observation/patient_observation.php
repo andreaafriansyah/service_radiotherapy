@@ -169,6 +169,29 @@
           $def_ket_perawat = $rs_form->fields['keterangan_perawat'];
       }
 
+      $sql_soap = "SELECT a.assesment 
+                   FROM kunjungan_dokter a
+                   JOIN regpatient b ON a.regpid = b.regpid
+                   WHERE a.regpid = $regpid 
+                     AND a.pid = b.doctor_id 
+                   ORDER BY a.tgl_kunjungan ASC 
+                   LIMIT 1";
+                   
+      $rs_soap = $base->dbQuery($sql_soap);
+      $soap_diagnosa = '';
+      
+      if ($rs_soap && !$rs_soap->EOF) {
+          $assesment_text = $rs_soap->fields['assesment'];
+          
+          if (preg_match('/\[DIAGNOSIS_FREETEXT\](.*?)\[\/DIAGNOSIS_FREETEXT\]/is', $assesment_text, $matches)) {
+              $soap_diagnosa = trim($matches[1]);
+          }
+      }
+      
+      if ($soap_diagnosa != '') {
+          $def_diagnosa = $soap_diagnosa;
+      }
+
       $sqicd10 = "SELECT b.nama, b.kode, a.is_utama
                   FROM patient_icd a, icd10 b
                   WHERE b.icdid = a.icdid AND a.regpid = ?";
@@ -184,7 +207,8 @@
         $rsicd10->MoveNext();
       }
 
-      $diagnosa_gabungan = $diagnosa_ok . "\n" . $def_diagnosa;
+      //$diagnosa_gabungan = $diagnosa_ok . "\n" . $def_diagnosa;
+      $diagnosa = $def_diagnosa;
 
       $sqldiet = "SELECT a.nama_diet,a.mdid FROM mst_diet a WHERE a.is_aktif is true";
       $rsdiet = $base->dbQuery($sqldiet);
@@ -239,7 +263,7 @@
         'USERE'              => $base->getlang('User'),
         'Status'             => $base->getlang('Status'),
         'IDMAK'              => $idmak,
-        'DIAGNOSA'           => trim($diagnosa_gabungan),
+        'DIAGNOSA'           => trim($diagnosa),
         'DIET'               => $def_diet,
         'KETERANGAN_PERAWAT' => $def_ket_perawat,
         'AUTO_ADD_DIET'      => $auto_add_diet_js,

@@ -1,24 +1,20 @@
-<!-- start patient_select_menu.html -->
 <script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
 <script type="text/javascript">
     var barLayout; 
     $(document).ready(function () {
 
         $('body').layout({ 
-            
                 applyDefaultStyles:     false
             ,   center__paneSelector:   ".popwrap" 
             ,   center__onresize:       "middleLayout.resizeAll" 
-
         });
 
         $('.popwrap').layout({ 
-            
                 applyDefaultStyles:     false
             ,   center__paneSelector:   ".popcontent" 
             ,   center__onresize:       "middleLayout.resizeAll" 
             ,   south__paneSelector:    ".popfooter" 
-            ,   south__size:            45
+            ,   south__size:            60
             ,   south__resizable:       false
             ,   south__closable:        false
             ,   south__spacing_open:    0
@@ -28,6 +24,7 @@
 
     });
 </script>
+
 <script language="JavaScript">
 <!--
 function refresh()
@@ -64,183 +61,378 @@ function toggleExpand(base_url, layer_id, img_id) {
 </script>
 
 <style>
-	/* CART */
-	#cart-section {
-		background: #f0f7ff;
-		border-top: 2px solid #3a7bd5;
-		padding: 8px 10px;
-		margin-top: 6px;
-	}
-	#cart-section h4 {
-		margin: 0 0 6px 0;
-		font-size: 0.9em;
-		color: #3a7bd5;
-	}
-	#cart-table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.82em;
-	}
-	#cart-table th {
-		background: #3a7bd5;
-		color: #fff;
-		padding: 4px 6px;
-		text-align: left;
-	}
-	#cart-table td {
-		border: 1px solid #ccc;
-		padding: 4px 6px;
-		vertical-align: middle;
-	}
-	#cart-table .btn-remove {
-		background: #e74c3c;
-		color: #fff;
-		border: none;
-		padding: 2px 7px;
-		cursor: pointer;
-		border-radius: 3px;
-		font-size: 0.8em;
-	}
-	#cart-empty-msg {
-		color: #aaa;
-		font-size: 0.82em;
-		font-style: italic;
-	}
-	#btn-save-all {
-	}
+    body, .popcontent {
+        background-color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    
+    /* Typography */
+    header {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    /* Modern Card Layout */
+    .modern-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    .modern-card-body {
+        padding: 16px 20px;
+    }
+
+    /* Form Inputs */
+    .form-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 0;
+    }
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        min-width: 60px;
+    }
+    .modern-input {
+        font-size: 13px;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #334155;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .modern-input:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        background-color: #ffffff;
+    }
+
+    /* Tables */
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    .modern-table th {
+        background-color: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
+        border-bottom: 2px solid #e2e8f0;
+        text-align: left;
+    }
+    .modern-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+        vertical-align: middle;
+    }
+    
+    /* Group Header (Category) */
+    .group-header {
+        background-color: #f8fafc;
+        padding: 12px 16px;
+        font-weight: 600;
+        color: #0f172a;
+        cursor: pointer;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        transition: background-color 0.2s;
+    }
+    .group-header:hover {
+        background-color: #f1f5f9;
+    }
+
+    /* Cart Section */
+    .cart-header {
+        display: flex;
+        align-items: center;
+        padding: 14px 20px;
+        background-color: #78c4f7;
+        border-bottom: 1px solid #bae6fd;
+        color: #050505;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    .cart-badge {
+        background-color: #0284c7;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        margin-left: 8px;
+        margin-right: 8px;
+    }
+
+    .btn-default {
+        background-color: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-default:hover {
+        background-color: #f1f5f9;
+        color: #0f172a;
+    }
+    
+    .btn-primary {
+        background-color: #0ea5e9;
+        color: #ffffff;
+        border: 1px solid #0284c7;
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-primary:hover {
+        background-color: #0284c7;
+    }
+    .btn-primary:disabled {
+        background-color: #94a3b8;
+        border-color: #cbd5e1;
+        cursor: not-allowed;
+    }
+
+    .btn-remove {
+        background-color: #fee2e2;
+        color: #ef4444;
+        border: 1px solid #fca5a5;
+        padding: 4px 10px;
+        cursor: pointer;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-remove:hover {
+        background-color: #fecaca;
+        color: #b91c1c;
+    }
+
+    .popfooter {
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
 </style>
 
 <div class="popwrap">
 
-	<div class="popcontent clear">
-		
-		<!-- BEGIN DYNAMIC BLOCK: legend_entry -->
+    <div class="popcontent clear" style="padding: 20px;">
+
+        <!-- BEGIN DYNAMIC BLOCK: legend_entry -->
 		<!-- END DYNAMIC BLOCK: legend_entry -->
+        
+        <header>{MENU_TITLE_LIST}</header>
 
-		<form class="forms clear">
-			<header>{MENU_TITLE_LIST}</header>
-			<div class="padding-10 form-bg">
-				<fieldset id="fieldset-waktu" style="{VHIDE_WAKTU_FIELD}">
-					<div>
-						<span class="float text prepend">Untuk</span>
-						<select name="waktu_pilih" id="waktu_pilih" class="form-control"
-								style="width: 90%; float: left;">
-							<option value="">-- Pilih Waktu --</option>
-							<option value="4">Snack Pagi</option>
-							<option value="5">Snack Siang</option>
-							<option value="6">Snack Malam</option>
-							<option value="3">Menu Pagi</option>
-							<option value="1">Menu Siang</option>
-							<option value="2">Menu Malam</option>
-							<option value="7">Minum Malam</option>
-							<option value="8">Makan Cair</option>
-						</select>
-					</div>
-				</fieldset>
+        <div class="modern-card">
+            <div class="modern-card-body" style="display: flex; gap: 20px;">
+                <div style="flex: 2; {VHIDE_WAKTU_FIELD}">
+                    <div class="form-group">
+                        <label class="form-label">Untuk</label>
+                        <select name="waktu_pilih" id="waktu_pilih" class="modern-input">
+                            <option value="">-- Pilih Waktu --</option>
+                            <option value="4">Snack Pagi</option>
+                            <option value="5">Snack Siang</option>
+                            <option value="6">Snack Malam</option>
+                            <option value="3">Menu Pagi</option>
+                            <option value="1">Menu Siang</option>
+                            <option value="2">Menu Malam</option>
+                            <option value="7">Minum Malam</option>
+                            <option value="8">Makan Cair</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="flex: 1;">
+                    <div class="form-group">
+                        <label class="form-label">{JUMLAH}</label>
+                        <input type="text" name="jml" id="jml" value="1" class="modern-input" style="text-align: center;" />
+                    </div>
+                </div>
+            </div>
+        </div>
 
-				<fieldset>
-					<div>
-						<span class="float text prepend">{JUMLAH}</span>
-						<input class="float" style="width: 90%;" type="text" name="jml" id="jml" size="3" value="1"  />
-					</div>
-				</fieldset>
-			</div>
-		</form>
-		<table width="100%"  >
-			<!-- BEGIN DYNAMIC BLOCK: grp -->
-			<tr>
-				<td>
-					<a href="#"><img id="img_{MENU_CAT_ID}" src="images/collapse.gif"  onclick="javascript:toggleExpand('{CONFIG_BASEDIR}','layer_{MENU_CAT_ID}','img_{MENU_CAT_ID}')" /></a>
-					{MENU_CAT_NAME}
-				</td>
-			</tr>
-			<tr style="display: none" id="layer_{MENU_CAT_ID}">		
-				<td style="padding:0" colspan="4">
+        <div class="modern-card" style="padding: 0;">
+            <table width="100%" style="border-collapse: collapse;">
+                <!-- BEGIN DYNAMIC BLOCK: grp -->
+                <tr>
+                    <td>
+                        <div class="group-header" onclick="javascript:toggleExpand('{CONFIG_BASEDIR}','layer_{MENU_CAT_ID}','img_{MENU_CAT_ID}')">
+                            <img id="img_{MENU_CAT_ID}" src="images/collapse.gif" style="margin-right: 10px;" />
+                            {MENU_CAT_NAME}
+                        </div>
+                    </td>
+                </tr>
+                <tr style="display: none" id="layer_{MENU_CAT_ID}">     
+                    <td style="padding:0;">
+                        <table class="modern-table typ1">
+                            <thead>
+                                <tr>
+                                    <th width="5%" style="text-align: center;">{MENU_NO}</th>
+                                    <th width="25%">{MENU_NAMA}</th>
+                                    <th width="35%">{MENU_PAKET_ITEM}</th>
+                                    <th width="10%" style="text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- BEGIN DYNAMIC BLOCK: row -->
+                                <tr data-waktu="{VWAKTU_DATA}">
+                                    <td style="text-align: center;">{VMENU_NO}</td>
+                                    <td><strong>{VMENU_NAMA}</strong></td>
+                                    <td>{VMENU_KET}</td>
+                                    <td style="text-align: center;">{SELECT}</td>
+                                </tr>
+                                <!-- END DYNAMIC BLOCK: row -->
+                                </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: grp -->
+                </table>
+        </div>
 
-					<table width="100%" class="typ1">
-						<thead>
-						<tr>
-						   		<th width="50" align="center">{MENU_NO}</th>
-					    		<th width="164" align="center">{MENU_NAMA}</th>
-					    		<!--th width="123" align="center">{MENU_HARGA}</th-->
-					    		<th width="123" align="center">{TIME}</th>
-					    		<th width="300" align="center">{MENU_PAKET_ITEM}</th>
-					    		<th width="121" align="center">{MENU_STATUS}</th>
-					    		<th colspan="2" align="center">&nbsp;</th>
-					  	</tr>
-						</thead>
-						<tbody>
-						<!-- BEGIN DYNAMIC BLOCK: row -->
-						<tr style="font-size:1.3em"> 
-						    	<td align="center">{VMENU_NO}</td>
-						    	<td align="center">{VMENU_NAMA}</td>
-						    	<!--td align="right">{VMENU_HARGA}</td-->
-						    	<td width="123" align="center">{VTIME}</th>
-						    	<td align="center">{VMENU_KET}</td>
-						    	<td align="center">{VMENU_STATUS}</td>
-						    	<td>{SELECT}
-		    					</td>
-						</tr>
-						<!-- END DYNAMIC BLOCK: row -->
-						</tbody>
-					</table>
-				</td>
-			</tr>
-		  	<!-- END DYNAMIC BLOCK: grp -->
-		</table>
+        <div class="modern-card">
+            <div class="cart-header">
+                🛒 Keranjang <span class="cart-badge" id="cart-count">0</span> item dipilih
+            </div>
+            <table class="modern-table" id="cart-table">
+                <thead>
+                    <tr>
+                        <th width="40%">Nama Menu</th>
+                        <th width="25%">Waktu</th>
+                        <th width="15%" style="text-align: center;">Jumlah</th>
+                        <th width="20%" style="text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-body">
+                    <tr id="cart-empty-row">
+                        <td colspan="4" style="text-align: center; color: #94a3b8; font-style: italic; padding: 20px;">
+                            Belum ada item. Pilih menu di atas lalu klik tombol Select.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-		<!-- ===== KERANJANG ===== -->
-		<div id="cart-section">
-			<h4>🛒 Keranjang — <span id="cart-count">0</span> item dipilih</h4>
-			<table id="cart-table">
-				<thead>
-					<tr>
-						<th width="35%">Nama Menu</th>
-						<th width="25%">Waktu</th>
-						<th width="15%" align="center">Jumlah</th>
-						<th width="25%" align="center">&nbsp;</th>
-					</tr>
-				</thead>
-				<tbody id="cart-body">
-					<tr id="cart-empty-row">
-						<td colspan="4" id="cart-empty-msg">
-							Belum ada item. Pilih menu di atas lalu klik Select.
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		<!-- ===== END KERANJANG ===== -->
+    </div>
 
-	</div>
+    <div class="popfooter" style="display:flex; justify-content:space-between; align-items:center; padding: 10px 20px;">
+        <input type="button"
+            value="Tutup"
+            class="btn btn-default"
+            onClick="window.close();">
 
-	<div class="popfooter" style="display:flex; justify-content:space-between; align-items:center; padding: 6px 10px;">
-		<input type="button"
-			value=" {Tutup} "
-			class="btn btn-default"
-			onClick="window.close();">
-
-		<input type="button"
-			id="btn-save-all"
-			value="Simpan Semua (0)"
-			class="btn btn-primary"
-			disabled
-			onclick="submitCart();">
-	</div>
+        <input type="button"
+            id="btn-save-all"
+            value="Simpan Semua (0)"
+            class="btn btn-primary"
+            disabled
+            onclick="submitCart();">
+    </div>
 
 <script type="text/javascript">
 
-var cart = [];      // Array keranjang: [{mid, nama, waktu, waktu_label, jml}]
+// START: FILTER MENU BY WAKTU
+document.getElementById('waktu_pilih').addEventListener('change', function() {
+    filterMenuByWaktu(this.value);
+});
 
+document.addEventListener("DOMContentLoaded", function() {
+    var urlParams = new URLSearchParams(window.location.search);
+    var waktuDariUrl = urlParams.get('waktu');
+    var actDariUrl = urlParams.get('act');
+
+    if (waktuDariUrl) {
+        var selectElement = document.getElementById('waktu_pilih');
+        
+        if (selectElement) {
+            selectElement.value = waktuDariUrl;
+        }
+        
+        filterMenuByWaktu(waktuDariUrl);
+    }
+});
+
+function filterMenuByWaktu(selectedWaktu) {
+    var dbWaktuMapping = {
+        '1': '1', '2': '2', '3': '3', 
+        '4': '0', '5': '0', '6': '0', 
+        '7': '0', '8': '0'
+    };
+    var categoryMapping = {
+        '4': '306', '5': '307', '6': '309', 
+        '7': '342', '8': '308'
+    };
+
+    var mappedWaktu = dbWaktuMapping[selectedWaktu] || selectedWaktu;
+    var rows = document.querySelectorAll('table.typ1 tbody tr[data-waktu]');
+    
+    rows.forEach(function(tr) {
+        var isWaktuMatch = (!selectedWaktu || tr.getAttribute('data-waktu') == mappedWaktu);
+        var isCategoryMatch = true;
+
+        if (selectedWaktu && mappedWaktu === '0') {
+            var parentLayer = tr.closest('tr[id^="layer_"]');
+            if (parentLayer) {
+                var catId = parentLayer.id.replace('layer_', '');
+                var expectedCatId = categoryMapping[selectedWaktu];
+                if (expectedCatId && catId !== expectedCatId) {
+                    isCategoryMatch = false;
+                }
+            }
+        }
+
+        if (isWaktuMatch && isCategoryMatch) {
+            tr.style.display = '';
+        } else {
+            tr.style.display = 'none';
+        }
+    });
+
+    document.querySelectorAll('tr[id^="layer_"]').forEach(function(layer) {
+        var visibleRows = layer.querySelectorAll('tr[data-waktu]:not([style*="display: none"])');
+        var parentTr = layer.previousElementSibling;
+        
+        if (visibleRows.length === 0 && selectedWaktu) {
+            layer.style.display = 'none';
+            if (parentTr) parentTr.style.display = 'none';
+        } else {
+            if (parentTr) parentTr.style.display = '';
+        }
+    });
+}
+
+// END: FILTER MENU BY WAKTU
+
+var cart = [];
 var waktuLabels = {
-    '1': 'Menu Siang',
-    '2': 'Menu Malam',
-    '3': 'Menu Pagi',
-    '4': 'Snack Pagi',
-    '5': 'Snack Siang',
-    '6': 'Snack Malam',
-    '7': 'Minum Malam',
-    '8': 'Makan Cair'
+    '1': 'Menu Siang', '2': 'Menu Malam', '3': 'Menu Pagi',
+    '4': 'Snack Pagi', '5': 'Snack Siang', '6': 'Snack Malam',
+    '7': 'Minum Malam', '8': 'Makan Cair'
 };
 
 var regpid    = '{VREGPID}';
@@ -261,23 +453,6 @@ function addToCart(mid, nama) {
     if (isNaN(jmlInt) || jmlInt < 1) {
         alert('Jumlah harus diisi dengan angka minimal 1.');
         return;
-    }
-
-    // Cek duplikat: mid + waktu yang sama sudah ada di keranjang?
-    for (var i = 0; i < cart.length; i++) {
-        if (cart[i].mid == mid && cart[i].waktu == wkt) {
-            if (!confirm(
-                'Menu "' + nama + '" untuk waktu "' + waktuLabels[wkt] + '" '
-                + 'sudah ada di keranjang (jumlah: ' + cart[i].jml + ').\n\n'
-                + 'Klik OK untuk mengganti jumlahnya menjadi ' + jmlInt + '.'
-            )) {
-                return;
-            }
-            // Update jumlah item yang sudah ada
-            cart[i].jml = jmlInt;
-            renderCart();
-            return;
-        }
     }
 
     cart.push({
@@ -307,8 +482,8 @@ function renderCart() {
     if (cart.length === 0) {
         var emptyTr = document.createElement('tr');
         emptyTr.id  = 'cart-empty-row';
-        emptyTr.innerHTML = '<td colspan="4" id="cart-empty-msg">'
-                          + 'Belum ada item. Pilih menu di atas lalu klik Select.'
+        emptyTr.innerHTML = '<td colspan="4" style="text-align: center; color: #94a3b8; font-style: italic; padding: 20px;">'
+                          + 'Belum ada item. Pilih menu di atas lalu klik tombol Select.'
                           + '</td>';
         tbody.appendChild(emptyTr);
 
@@ -323,11 +498,11 @@ function renderCart() {
             var item = cart[idx];
             var tr   = document.createElement('tr');
             tr.innerHTML =
-                '<td>' + item.nama + '</td>'
-                + '<td>' + item.waktu_label + '</td>'
-                + '<td align="center">' + item.jml + '</td>'
-                + '<td align="center">'
-                +   '<button class="btn-remove" onclick="removeFromCart(' + idx + '); return false;">✕ Hapus</button>'
+                '<td><strong>' + item.nama + '</strong></td>'
+                + '<td><span style="background: #e2e8f0; padding: 2px 8px; border-radius: 12px; font-size: 11px;">' + item.waktu_label + '</span></td>'
+                + '<td style="text-align: center;">' + item.jml + '</td>'
+                + '<td style="text-align: center;">'
+                +   '<button class="btn-remove" onclick="removeFromCart(' + idx + '); return false;"><i class="fa fa-times"></i> Hapus</button>'
                 + '</td>';
             tbody.appendChild(tr);
         })(i);
@@ -385,4 +560,3 @@ function submitCart() {
 </script>
 
 </div>
-<!-- end patient_select_menu.html -->

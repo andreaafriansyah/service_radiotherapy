@@ -57,7 +57,7 @@ function sub_controller($base)/*{{{*/
 
 		$tpl->defineDynamicBlock('lst');
 
-		// Hitung pasien yang belum punya data makanan (masih warna pink)
+		// 1. Hitung pasien yang belum punya data makanan (Pink)
 		$tot_pink = $base->dbGetOne("
 			SELECT COUNT(a.regpid)
 			FROM regpatient a
@@ -71,9 +71,50 @@ function sub_controller($base)/*{{{*/
 			)
 		");
 
-        $bell_item = '';
-        if ($tot_pink > 0) {
-            $bell_item = '
+		// 2. Hitung pasien yang orderannya berubah dari sebelumnya (Kuning)
+		$tot_kuning = $base->dbGetOne("
+            SELECT COUNT(a.regpid)
+            FROM regpatient a
+            INNER JOIN (
+                SELECT r.regpid,
+                    (r.prev_idmak IS NOT NULL AND (
+                        COALESCE(r.diagnosa,'') <> COALESCE(r.prev_diagnosa,'') OR
+                        COALESCE(r.diet,'') <> COALESCE(r.prev_diet,'') OR
+                        COALESCE(r.keterangan_perawat,'') <> COALESCE(r.prev_keterangan_perawat,'') OR
+                        COALESCE(r.bentuk_makanan,'') <> COALESCE(r.prev_bentuk_makanan,'')
+                    )) AS is_changed
+                FROM (
+                    SELECT m.regpid,
+                        m.diagnosa, m.diet, m.keterangan_perawat, m.bentuk_makanan,
+                        LAG(m.idmak) OVER(PARTITION BY m.regpid ORDER BY m.idmak ASC) as prev_idmak,
+                        LAG(m.diagnosa) OVER(PARTITION BY m.regpid ORDER BY m.idmak ASC) as prev_diagnosa,
+                        LAG(m.diet) OVER(PARTITION BY m.regpid ORDER BY m.idmak ASC) as prev_diet,
+                        LAG(m.keterangan_perawat) OVER(PARTITION BY m.regpid ORDER BY m.idmak ASC) as prev_keterangan_perawat,
+                        LAG(m.bentuk_makanan) OVER(PARTITION BY m.regpid ORDER BY m.idmak ASC) as prev_bentuk_makanan,
+                        ROW_NUMBER() OVER(PARTITION BY m.regpid ORDER BY m.idmak DESC) as rn
+                    FROM makanan m
+                    INNER JOIN regpatient rp ON m.regpid = rp.regpid
+                    WHERE rp.is_inpatient = 't' AND rp.is_discharged = 'f'
+                ) r
+                WHERE r.rn = 1
+            ) chg ON chg.regpid = a.regpid
+            WHERE a.is_inpatient = 't'
+            AND a.is_discharged = 'f'
+            AND chg.is_changed = true
+            AND NOT EXISTS (
+                SELECT 1
+                FROM makanan mk
+                JOIN makanan_d mkd ON mk.idmak = mkd.idmak
+                WHERE mk.regpid = a.regpid
+            )
+        ");
+
+		$bell_item = '';
+		$url_pink = '?mod=konsul_gizi&cmd=list_etiket_gizi_ranap&filter_warna=pink&' . MYSID;
+        $url_kuning = '?mod=konsul_gizi&cmd=list_etiket_gizi_ranap&filter_warna=kuning&' . MYSID;
+        
+        if ($tot_pink > 0 || $tot_kuning > 0) {
+            $bell_item .= '
                 <style>
                 @keyframes bell-shake {
                     0%, 100% { transform: rotate(0deg); }
@@ -82,17 +123,26 @@ function sub_controller($base)/*{{{*/
                     60%      { transform: rotate(10deg); }
                     80%      { transform: rotate(-10deg); }
                 }
+                .gizi-bell-wrapper {
+                    display: inline-flex;
+                    gap: 15px;
+                    height: 100%;
+                    align-items: center;
+                }
                 .gizi-bell-alert {
                     display: inline-flex;
                     align-items: center;
                     gap: 5px;
                     background-color: transparent; 
-                    padding: 0px 8px;
+                    padding: 0px 5px;
                     font-weight: 600;
-                    color: #ffffff;
                     font-size: 13px;
                     cursor: pointer;
-                    height: 100%;
+                    /* Tambahkan efek visual saat di-klik agar terasa seperti tombol */
+                    transition: transform 0.1s;
+                }
+                .gizi-bell-alert:active {
+                    transform: scale(0.95);
                 }
                 .gizi-bell-alert:hover .bell-icon svg {
                     animation: bell-shake 0.8s ease-in-out infinite;
@@ -102,12 +152,14 @@ function sub_controller($base)/*{{{*/
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
-                    background-color: #e74c3c;
                     border-radius: 50%;
                     width: 20px; 
                     height: 20px; 
                     box-shadow: 0 1px 3px rgba(0,0,0,0.15);
                 }
+                .bell-icon-pink { background-color: #e74c3c; }
+                .bell-icon-yellow { background-color: #f39c12; }
+                
                 .bell-icon svg {
                     fill: #ffffff;
                     width: 10px;
@@ -117,7 +169,6 @@ function sub_controller($base)/*{{{*/
                     position: absolute;
                     top: -4px;
                     right: -5px;
-                    background: #f1c40f; 
                     color: #333333;
                     border-radius: 10px;
                     font-size: 9px;
@@ -130,17 +181,41 @@ function sub_controller($base)/*{{{*/
                     border: 1px solid #ffffff;
                     box-shadow: 0 1px 2px rgba(0,0,0,0.2);
                 }
+                .badge-pink { background: #f1c40f; }
+                .badge-yellow { background: #fff; color: #f39c12; }
                 </style>
-                <span class="gizi-bell-alert" title="' . $tot_pink . ' pasien belum memiliki pesanan makanan">
-                    <span class="bell-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-                        </svg>
-                        <span class="bell-badge">' . $tot_pink . '</span>
-                    </span>
-                    <span style="color: #ffcccc; font-size: 90%;">Belum Pesan</span>
-                </span>
-            ';
+                
+                <div class="gizi-bell-wrapper">';
+
+            // UI untuk Notif Pink (Belum Pesan)
+            if ($tot_pink > 0) {
+                $bell_item .= '
+                    <span class="gizi-bell-alert" onclick="window.location.href=\'' . $url_pink . '\'; return false;" title="' . $tot_pink . ' pasien belum memiliki pesanan makanan">
+                        <span class="bell-icon bell-icon-pink">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                            </svg>
+                            <span class="bell-badge badge-pink">' . $tot_pink . '</span>
+                        </span>
+                        <span style="color: #ffcccc; font-size: 90%;">Belum Pesan</span>
+                    </span>';
+            }
+
+            // UI untuk Notif Kuning (Ada Perubahan dan belum)
+            if ($tot_kuning > 0) {
+                $bell_item .= '
+                    <span class="gizi-bell-alert" onclick="window.location.href=\'' . $url_kuning . '\'; return false;" title="' . $tot_kuning . ' pasien mengalami perubahan order gizi">
+                        <span class="bell-icon bell-icon-yellow">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                            </svg>
+                            <span class="bell-badge badge-yellow">' . $tot_kuning . '</span>
+                        </span>
+                        <span style="color: #f39c12; font-size: 90%;">Ada Perubahan</span>
+                    </span>';
+            }
+
+            $bell_item .= '</div>';
         }
 
 		$menus = array(
@@ -4834,6 +4909,7 @@ else
 	
 	function sub_makanan_list2($base)
 	{		
+		$base->db->debug=true;
 		$tpl = $base->_get_tpl('patient_select_menu.html'); 		
 		$tpl -> defineDynamicBlock('legend_entry');
 		
@@ -4939,14 +5015,14 @@ else
 								$time = "Breakfast";
 								break;
 							case 4:
-                                                                $time = "Snack Pagi";
+                                $time = "Snack Pagi";
 								break;
 							case 5:
-                                                                $time = "Snack Siang";
+                                $time = "Snack Siang";
 								break;
 							case 6:
-                                                                $time = "Snack Malam";
-                                                                break;
+                                $time = "Snack Malam";
+                                break;
 							default:
 								$time = "";
 						}
@@ -4993,10 +5069,11 @@ else
 								'VTIME'             => $time,
 								'VMENU_STATUS'      => $rs2->fields['status'],
 								'VMENU_MID'         => $rs2->fields['mid'],
-								'VREGPID'	    			=> $this->get_var('regpid'),
+								'VREGPID'	    	=> $this->get_var('regpid'),
 								'VIDMAK'            => $idmak,
 								'VMID'              => $rs2->fields['mid'],
-								'SELECT'						=> $select,
+								'SELECT'			=> $select,
+								'VWAKTU_DATA'       => intval($rs2->fields['waktu']),
 								'SID'               => MYSID
 						));										
 						
@@ -5339,7 +5416,7 @@ else
 			$base->db->commitTrans();
 		
 		$base->kcfg['soft_error'] = true;
-		die('<script language="javascript">	window.location.replace(\'?mod=makanan&cmd=patient_food_list&is_family='.$is_family.'&regpid='.$regpid.'&waktu='.$waktu.'&idmak='.$idmak.'&'.MYSID.'\');</script>');
+		die('<script language="javascript">	window.location.replace(\'?mod=konsul_gizi_noheader&cmd=edit_menu&regpid='.$regpid.'&idmak='.$idmak.'&'.MYSID.'\');</script>');
 			
 	} /*}}}*/
 
@@ -5351,7 +5428,9 @@ else
 		$dt  = new dateparse;
 		$tpl = $base->_get_tpl('list_etiket_gizi_ranap_new2.html');
 
-		$is_print = $this->get_var('is_print');
+		$is_print = $this->get_var('is_print', '', 'txt');
+		$filter_warna = $this->get_var('filter_warna', '', 'txt');
+
 		if ($is_print == 'yes')
 			$tpl = $base->_get_tpl('list_etiket_gizi_ranap_prn.html');
 
@@ -5486,6 +5565,46 @@ else
 			if ($regpid)            $addsql .= " AND a.regpid IN ($regpid)";
 			if ($this->get_var('hnsid') != '') $addsql .= " AND c.hnsid = '" . $this->get_var('hnsid') . "'";
 
+			if ($filter_warna === 'pink') {
+				// Hanya pasien yang belum punya makanan sama sekali
+				$addsql .= " AND NOT EXISTS (
+					SELECT 1 FROM makanan mk
+					JOIN makanan_d mkd ON mk.idmak = mkd.idmak
+					WHERE mk.regpid = a.regpid
+				)";
+			} elseif ($filter_warna === 'kuning') {
+				// Pasien yang ordernya berubah DAN order terbaru belum diisi menu
+				$addsql .= " AND EXISTS (
+					SELECT 1 FROM (
+						SELECT r.regpid,
+							(r.prev_idmak IS NOT NULL AND (
+								COALESCE(r.diagnosa,'') <> COALESCE(r.prev_diagnosa,'') OR
+								COALESCE(r.diet,'') <> COALESCE(r.prev_diet,'') OR
+								COALESCE(r.keterangan_perawat,'') <> COALESCE(r.prev_keterangan_perawat,'') OR
+								COALESCE(r.bentuk_makanan,'') <> COALESCE(r.prev_bentuk_makanan,'')
+							)) AS is_changed
+						FROM (
+							SELECT regpid, diagnosa, diet, keterangan_perawat, bentuk_makanan,
+								LAG(idmak) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_idmak,
+								LAG(diagnosa) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diagnosa,
+								LAG(diet) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diet,
+								LAG(keterangan_perawat) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_keterangan_perawat,
+								LAG(bentuk_makanan) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_bentuk_makanan,
+								ROW_NUMBER() OVER(PARTITION BY regpid ORDER BY idmak DESC) as rn
+							FROM makanan
+						) r
+						WHERE r.rn = 1 AND r.regpid = a.regpid
+					) chg WHERE chg.is_changed = true
+				)
+				AND NOT EXISTS (
+					SELECT 1 FROM makanan mk
+					JOIN makanan_d mkd ON mk.idmak = mkd.idmak
+					WHERE mk.regpid = a.regpid
+					AND mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid)
+				)";
+			}
+
+
 			if ($waktu_val) {
 				if ($this->get_var('menu')) {
 					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND b.waktu_d = " . $waktu_val . " AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
@@ -5502,6 +5621,84 @@ else
 			if ($bentuk_makanan != '')  $addsql2 .= " g.bentuk_makanan = '{$bentuk_makanan}' AND ";
 
 			$sql = "SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
+                        a.current_dept_nr, a.current_bed_nr, a.bill_status,
+                        b.is_temp_closed AS class_closed,
+                        (CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE b.class_name END) AS class_name,
+                        e.sex, a.is_in_dept, a.is_inpatient,
+                        c.is_temporary_closed AS room_closed,
+                        (CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE c.room_prefix END) AS room_prefix,
+                        c.hrid, c.room_nr,
+                        d.is_temporary_closed AS bed_closed, d.hbid, d.status, d.bed_nr,
+                        (CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE d.bed_prefix END) AS description,
+                        a.reg_date, d.start_booked, a.ifirm_id, f.ifirm_name,
+                        a.doctor_id, a.referrer_notes, a.reg_status,
+                        a.validator_date, a.discharge_date, a.konfirmasi_perawat,
+                        e.date_birth,
+                        get_age_tera(e.date_birth) AS age
+
+                        ,CASE WHEN EXISTS (
+                            SELECT 1
+                            FROM makanan mk
+                            JOIN makanan_d mkd ON mk.idmak = mkd.idmak
+                            WHERE mk.regpid = a.regpid
+                        ) THEN 1 ELSE 0 END AS has_food
+
+						-- Cek apakah order TERBARU sudah ada menu makanan-nya
+						,CASE WHEN EXISTS (
+							SELECT 1
+							FROM makanan mk
+							JOIN makanan_d mkd ON mk.idmak = mkd.idmak
+							WHERE mk.regpid = a.regpid
+							AND mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid)
+						) THEN 1 ELSE 0 END AS has_food_latest
+                        
+                        , COALESCE(chg.is_changed, false) AS is_changed
+
+                    FROM regpatient a
+                    LEFT JOIN hotel_bed d       ON a.current_bed_nr = d.hbid AND d.is_del <> 't'
+                    LEFT JOIN hotel_room c      ON d.hrid = c.hrid
+                    LEFT JOIN hotel_class b     ON c.hcid = b.hcid
+                    LEFT JOIN insurance_firm f  ON a.ifirm_id = f.ifirm_id
+                    INNER JOIN person e         ON a.pid = e.pid
+                    
+                    -- Pengecekan Perubahan Data Order Gizi
+                    LEFT JOIN (
+                        SELECT r.regpid,
+                               (r.prev_idmak IS NOT NULL AND (
+                                COALESCE(r.diagnosa,'') <> COALESCE(r.prev_diagnosa,'') OR
+                                COALESCE(r.diet,'') <> COALESCE(r.prev_diet,'') OR
+                                COALESCE(r.keterangan_perawat,'') <> COALESCE(r.prev_keterangan_perawat,'') OR
+                                COALESCE(r.bentuk_makanan,'') <> COALESCE(r.prev_bentuk_makanan,'')
+                               )) AS is_changed
+                        FROM (
+                            SELECT regpid,
+                                   diagnosa, diet, keterangan_perawat, bentuk_makanan,
+                                   LAG(idmak) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_idmak,
+                                   LAG(diagnosa) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diagnosa,
+                                   LAG(diet) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diet,
+                                   LAG(keterangan_perawat) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_keterangan_perawat,
+                                   LAG(bentuk_makanan) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_bentuk_makanan,
+                                   ROW_NUMBER() OVER(PARTITION BY regpid ORDER BY idmak DESC) as rn
+                            FROM makanan
+                        ) r
+                        WHERE r.rn = 1
+                    ) chg ON chg.regpid = a.regpid
+
+                    WHERE {$sql_search}
+                        (a.is_inpatient = 't') AND
+                        {$addsql2}
+                        a.is_discharged = 'f'
+                        {$addsql}
+                        
+                    -- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) -> Default
+                    ORDER BY
+                        has_food ASC,
+                        (CASE WHEN chg.is_changed THEN 0 ELSE 1 END) ASC,
+                        room_prefix ASC,
+                        room_nr ASC,
+                        a.reg_date DESC";
+
+			$sql_hide = "SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
 						a.current_dept_nr, a.current_bed_nr, a.bill_status,
 						b.is_temp_closed AS class_closed,
 						(CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE b.class_name END) AS class_name,
@@ -5724,10 +5921,30 @@ else
 				$makanan_s_siang = $get_menu_str(5);
 				$makanan_s_malam = $get_menu_str(6);
 
-				$has_food   = ($makanan_pagi || $makanan_siang || $makanan_malam
-							|| $makanan_s_pagi || $makanan_s_siang || $makanan_s_malam);
-				$bg         = $has_food ? '' : '#ffafb0';
-				$is_complete = $has_food ? 1 : 0; // 0 = belum lengkap (pink), tampil duluan
+				// Cek apakah ada makanan sama sekali (untuk pink)
+				$has_food = ($makanan_pagi || $makanan_siang || $makanan_malam
+						|| $makanan_s_pagi || $makanan_s_siang || $makanan_s_malam);
+
+				// Cek apakah ORDER TERBARU sudah ada menu makanannya
+				$has_food_for_latest = false;
+				if ($last_idmak) {
+					foreach ([1, 2, 3, 4, 5, 6] as $wkt) {
+						if (!empty($makanan_map[$regpid][$wkt][$last_idmak])) {
+							$has_food_for_latest = true;
+							break;
+						}
+					}
+				}
+
+				if (!$has_food) {
+					$bg = '#ffafb0'; // Pink : belum ada order makanan sama sekali
+				} elseif ($is_changed && !$has_food_for_latest) {
+					$bg = '#FFFF99'; // Kuning: ada perubahan, belum input menu untuk order terbaru
+				} else {
+					$bg = '';        // Putih : perubahan sudah direspon (sudah input menu)
+				}
+
+				$is_complete = $has_food ? 1 : 0;
 
 				$det      = isset($det_map[$regpid]) ? $det_map[$regpid] : [];
 				$stat_val = isset($det['status']) ? (int)$det['status'] : 0;
@@ -6765,7 +6982,7 @@ else
 						}
 
 			$pid_norm = $this->get_medical_record_id($rs->fields['pid']);
-            $nik_rm = $rs->fields['nat_id_nr'] . " / " . $pid_norm;
+            $nik_rm = $pid_norm;
             
             $jam = $data_etiket[$regpid]['jam_pemberian'];
             $bentuk_jam = $data_etiket[$regpid]['bentuk_makanan'];
@@ -6778,6 +6995,9 @@ else
             if (!empty($type)) {
                 $jp_type .= " / " . $type;
             }
+
+			$vcompanyname = $base->dbgetone("SELECT data FROM configs WHERE confname = 'company_name' ");
+            $no_sertif = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'no_sertifikasi_gizi' ");
 
             $tpl->assignDynamic('row', array(
                 'PID'           => $this->get_medical_record_id($rs->fields['pid']),
@@ -6800,6 +7020,8 @@ else
 				'VMAKANAN'	=> $foodPackage,
 				'pack_time'			=> $pack_time,
                 'exp_time'			=> $exp_time,
+				'VCOMPANY'			=> $vcompanyname,
+                'SERTIF'            => $no_sertif,
             ));
 
             $no++;
@@ -7322,6 +7544,56 @@ else
 		}
 
 		//NEW RHX GIZI
+
+		// START: History order perawat
+
+		$tpl->defineDynamicBlock('tblDiagnosDiet');
+        
+        $sql_history = "SELECT a.idmak, a.tanggal, a.diagnosa, a.diet, a.bentuk_makanan, a.keterangan_perawat as keterangan, get_name(a.modify_id) AS usere , 
+                        CASE WHEN a.status='1' THEN 'Pasien Baru' 
+                             WHEN a.status='2' THEN 'Perubahan Diet' 
+                             WHEN a.status='3' THEN 'Pasien Puasa' 
+                             ELSE '' END AS vstatus, alergi
+                        FROM makanan a, regpatient b 
+                        WHERE COALESCE(a.is_family,'f')='f' AND a.regpid = b.regpid AND b.regpid = $regpid 
+                        ORDER BY a.tanggal DESC";
+        
+        $rs_hist = $base->dbQuery($sql_history);
+        
+        if ($rs_hist->EOF) {
+            $tpl->assignDynamic('tblDiagnosDiet', array(
+                'VNO'             => '-',
+                'VDATE'           => '-',
+                'VDIAG'           => '<div align="center">Data Masih Kosong</div>',
+                'VDIET'           => '',
+                'VBENTUK_MAKANAN' => '',
+                'VALERGI'         => '',
+                'VKET'            => '',
+                'VSTATUS'         => '',
+                'VUSERE'          => ''
+            ));
+            $tpl->parseConcatDynamic('tblDiagnosDiet');
+        } else {
+            $i = 1;
+            while (!$rs_hist->EOF) {
+                $date_arr = explode(' ', $rs_hist->fields['tanggal']);
+                
+                $tpl->assignDynamic('tblDiagnosDiet', array(
+                    'VNO'             => $i++,
+                    'VDATE'           => $dp->dbtstamp2string($rs_hist->fields['tanggal']) . ' ' . (isset($date_arr[1]) ? substr($date_arr[1], 0, 5) : ''),
+                    'VDIAG'           => nl2br($rs_hist->fields['diagnosa']),
+                    'VDIET'           => nl2br($rs_hist->fields['diet']),
+                    'VBENTUK_MAKANAN' => $rs_hist->fields['bentuk_makanan'],
+                    'VALERGI'         => nl2br($rs_hist->fields['alergi']),
+                    'VKET'            => nl2br($rs_hist->fields['keterangan']),
+                    'VSTATUS'         => $rs_hist->fields['vstatus'],
+                    'VUSERE'          => $rs_hist->fields['usere']
+                ));
+                $tpl->parseConcatDynamic('tblDiagnosDiet');
+                $rs_hist->movenext();
+            }
+        }
+        // END: Proses History Order Perawat
 
 		$tpl->assign(array(
 			'VBREAKFAST' => $vbreakfast,
@@ -8423,7 +8695,7 @@ else
 
 			//  Cek apakah kombinasi idmak + waktu sudah ada di makanan_d
 			//  Jika sudah ada → UPDATE, jika belum → INSERT
-			$existing_count = $base->dbGetOne(
+			/*$existing_count = $base->dbGetOne(
 				"SELECT COUNT(*) FROM makanan_d
 				WHERE idmak = $idmak AND waktu_d = '$waktu' LIMIT 1"
 			);
@@ -8465,7 +8737,24 @@ else
 
 				$sql_ins = $base->db->GetInsertSQL($rs_ins, $rec_ins);
 				$ok      = $base->dbQuery($sql_ins);
+			}*/
+
+			$rs_ins = $base->db->Execute("SELECT * FROM makanan_d WHERE 1=2");
+
+			$rec_ins = [];
+			if ($is_family != '') {
+				$rec_ins['is_family']  = 't';
+				$rec_ins['is_billing'] = 't';
 			}
+			$rec_ins['idmak']     = $idmak;
+			$rec_ins['mid']       = $mid;
+			$rec_ins['jumlah']    = $jml;
+			$rec_ins['waktu_d']   = $waktu;
+			$rec_ins['create_id'] = $userid;
+			$rec_ins['modify_id'] = $userid;
+
+			$sql_ins = $base->db->GetInsertSQL($rs_ins, $rec_ins);
+			$ok      = $base->dbQuery($sql_ins);
 
 			if (!$ok) {
 				$all_ok = false;
@@ -8483,7 +8772,7 @@ else
 				'message' => 'Gagal menyimpan satu atau lebih item. Semua perubahan dibatalkan.'
 			];
 		}
-		
+
 		header('Content-Type: application/json');
 		echo json_encode($response);
 		die();
