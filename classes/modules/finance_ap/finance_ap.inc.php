@@ -6281,6 +6281,7 @@ $pilih		= "";
         $kode_satuan = $this->get_var('kode_satuan');
         $jumlah = $this->get_var('jumlah');
         $amount = $this->get_var('amount');
+	$amount_ori = $this->get_var('amount_ori', array());
 				$tax_rp_curr = $this->get_var('tax_rp_curr');
         $tax_type = $this->get_var('tax_type');
         //$diskon = $this->get_var('diskon');
@@ -6327,7 +6328,8 @@ $pilih		= "";
         $ok = $base->dbQuery($sql);
 
         $gltid = $base->dbGetOne("SELECT currval('gl_trans_gltid_seq')");
-        $coa_selisih_wac = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_WAC_DIFFERENCE'");
+	# $coa_selisih_wac = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_WAC_DIFFERENCE'");
+	$coa_selisih_wac = 5587; #PF-210729-TC84355
         $total = 0;
 				$tot_pph = 0;
         $tot_diskon = 0;
@@ -6369,6 +6371,19 @@ $pilih		= "";
             
             $qty_settle = $jumlah[$id];
 
+	    $gltid_selisih = $base->dbGetOne("SELECT gltid
+		FROM spb_gudang_besar a
+		JOIN spb_gudang_besar_d b ON b.po_id = a.po_id
+		WHERE a.kode_spbgb = '$kode_po' AND b.kode_brg = '".$kode_brg[$id]."'");
+
+	    $selisih_debet = 0;
+	    $selisih_credit = 0;
+	    if($gltid_selisih){
+	    	$rs_selisih = $base->dbQuery("SELECT debet, credit FROM gl_transdetail WHERE gltid = $gltid_selisih AND coaid = 5587");
+		$selisih_debet = $rs_selisih->fields['debet'];
+		$selisih_credit = $rs_selisih->fields['credit'];
+	    }
+
             while(!$rs_pasien->EOF){
 
                 if (!$ok) break;
@@ -6390,7 +6405,13 @@ $pilih		= "";
                 {
                     $vol = $rs_pasien->fields['sisa_stok'];
                 }
-                $wac = $rs_pasien->fields['amount_wac'] / $rs_pasien->fields['volumenya'];
+                #$wac = $rs_pasien->fields['amount_wac'] / $rs_pasien->fields['volumenya'];
+		$wac = $amount_ori[$id] / $rs_pasien->fields['volumenya'];
+		if($selisih_debet > 0){
+			$wac = $wac + $selisih_debet;
+		} elseif($selisih_credit > 0) {
+			$wac = $wac - $selisih_credit;
+		}
                 $nominal_wac = $wac * $vol;
 
                 $ok = $base->dbQuery("INSERT INTO gl_transdetail (gltid,gttid ,coaid ,vol ,kode_satuan , debet ,debet_curr, curr_rate, gcid, detailnote ,modify_id,create_id ,trans_date ,kode_brg ,
