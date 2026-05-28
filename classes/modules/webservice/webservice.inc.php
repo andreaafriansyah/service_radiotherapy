@@ -22311,12 +22311,56 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
             $rs_rad->moveNext();
         }
     # e: KONDISI PRINT RAD
-                        }else {
+    	} else if($rs->fields['mpid']=='2'){
+		if($regpid_asal!='' && $regpid_asal!='0'){
+                    $sql_bill = "SELECT  a.bpid, (CASE
+                                        WHEN BOOL_AND(d.signer_status = 1) THEN 2
+                                        WHEN BOOL_OR(d.signer_status = 1) THEN 1
+                                        WHEN b.edid IS NOT NULL THEN 0
+                                        ELSE -1
+                                END) AS esign_status, b.pdf_location_final, a.regpid
+                                from bill_patient a
+                                LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
+                                LEFT JOIN esign_document_signer d ON b.edid = d.edid
+                                where a.regpid IN ($regpid,$regpid_asal)
+                                GROUP BY a.bpid, pdf_location_final, b.edid";
+            	}else{
+                    $sql_bill = "SELECT a.bpid, (CASE
+                                        WHEN BOOL_AND(d.signer_status = 1) THEN 2
+                                        WHEN BOOL_OR(d.signer_status = 1) THEN 1
+                                        WHEN b.edid IS NOT NULL THEN 0
+                                        ELSE -1
+                                END) AS esign_status, b.pdf_location_final, a.regpid
+                                from bill_patient a
+                                LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
+                                LEFT JOIN esign_document_signer d ON b.edid = d.edid
+                                where a.regpid IN ($regpid)
+                                GROUP BY a.bpid, pdf_location_final, b.edid";
+            	}
+
+	    	$rs_bill  = $base->dbQuery($sql_bill);
+
+    		$print = "";
+		$status = '<img src="images/icon/rejected.gif">';
+                while(!$rs_bill->EOF){
+                	$bpid = $rs_bill->fields['bpid'];
+			$status = '<img src="images/icon/ceklist.gif">';
+
+        	   	if($rs_bill->fields['esign_status'] == '2'){
+                		$print .= '<a href="index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='.$regpid.'&source=patient_bill_kasir_c_1000&reff_id='.$bpid.'&'.MYSID.'" onClick="NewWindow(this.href);return false;" title="Hasil Rad ('.$romid.')"><img src="images/data_medis.gif"></a>';
+            		}else{
+                		$link_file = str_replace('http://localhost/','',$rs->fields['link_pdf']);
+                        	$print= '<input type="button" class="btn btn-primary" value = "PRINT VIEW" onClick="popFullScreen(\''.$link_file.'&'.$add_link.'&'.MYSID.'\');"  class="buttons">';	
+			}
+
+			$rs_bill->moveNext();
+	   	}
+	} else {
                         $status = '<img src="images/icon/ceklist.gif">';
                         $link_file = str_replace('http://localhost/','',$rs->fields['link_pdf']);
                          $print= '<input type="button" class="btn btn-primary" value = "PRINT VIEW" onClick="popFullScreen(\''.$link_file.'&'.$add_link.'&'.MYSID.'\');"  class="buttons">';
 
-                }
+          }
 
 
         }else{
@@ -22381,8 +22425,10 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 			$tmp_file = $base->kcfg['basedir']."tmp/casemix_askep_pdf/".$pid.'-'.$regpid.'-'.$rs_askep->fields['adlid'].".pdf";
 			$pdf_location = "tmp/casemix_askep_pdf/".$pid.'-'.$regpid.'-'.$rs_askep->fields['adlid'].".pdf";
 
-			if ($this->S['userdata']->esign_configs->driver == 'privy' && $rs->fields['is_tte'] === 't' && !file_exists($tmp_file)) {
-                		$pdf_location = $rs_askep->fields['pdf_location_final'];
+
+
+			if ($this->S['userdata']->esign_configs->driver == 'privy' && $rs_askep->fields['is_tte'] === 't' && !file_exists($tmp_file)) {
+				$pdf_location = $rs_askep->fields['pdf_location_final'];	
 			}	
 
 			$conv = '<input type="button" class="btn '.$stat_conv.'" title="'.$title.'" value="CONVERT PDF" onClick="popFullScreen2(\''.$url_conv.'&'.MYSID.'\');">';
@@ -22392,30 +22438,37 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				$stat_conv = 'btn-default';
 				$is_pdf = 't';
 			}else{
-
 			   if ($rs_askep->fields['esign_status'] > 0) {	
 				$url_print = 'index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='.$regpid.'&source=form_builder&reff_id='.$rs_askep->fields['adlid'];
 				$stat_conv = 'btn-default';
 				$title = 'Sudah Generate PDF';
+				$conv = '';
 				$is_pdf = $pdf_location != '' && file_exists($base->kcfg['basedir'].$pdf_location) ? 't' : 'f';
 				$is_pdf_alert = 'Dokumen tidak bisa dipilih, file PDF belum digenerate, silahkan klik Print View terlebih dahulu, lalu reload page ini!';
 			   } else if($rs_askep->fields['esign_status'] == 0 && $pdf_location != '') {
 				$url_print = "templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid={$pid}&regpid={$regpid}&adlid={$rs_askep->fields['adlid']}";
 				$stat_conv = 'btn-primary';
 				$title = 'Generate PDF';
+				$conv = '';
 				$is_pdf = 'f';
 				$is_pdf_alert = 'Dokumen tidak bisa dipilih, silahkan convert ke PDF sebelum dipilih!';
 			   }else{
-
 				$is_pdf = 't';
-				$conv = '';
+				$url_print = $rs_askep->fields['data_askep'];
+				if(file_exists($tmp_file)){
+					$stat_conv = '';
+					$conv = '<img src="images/icon/ceklist.gif">';
+				}else{
+	                                $stat_conv = 'btn-default';
+				}
 			   }
 
 			   if ($this->S['userdata']->esign_configs->driver == 'privy') {
 				if ($rs_askep->fields['esign_status'] != 2 && $rs_askep->fields['is_tte'] === 't' && $rs->fields['is_scan'] === 't') {
 					$is_pdf_alert = 'Dokumen tidak bisa dipilih, status dokumen belum ditandatangani!';
+					
 				}
-				$conv = '';
+
 			   }
 			}
 
@@ -22700,7 +22753,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
   }
 
    function sub_mergepdf($base){
-     //  if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //  if($this->S['userdata']->pid==1)$base->db->debug=true;
     $curls = curl_init();
     $data2 = array();
     $regpid = $this->get_var('regpid');
@@ -22743,7 +22796,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
          }
     }
 
-    $regpid_asal = $base->dbGetOne("SELECT regpid from regpatient where date(reg_date) <= date('".$rs_reg->fields['tgl_keluar']."') and regpid!='".$regpid."' AND current_dept_nr=18 and pid=".$pid." ORDER BY regpid DESC LIMIT 1");
+     $regpid_asal = $base->dbGetOne("SELECT STRING_AGG(from_regpid::text, ', ') AS from_regpid FROM (SELECT from_regpid FROM bill_patient_row WHERE regpid = $regpid AND from_regpid IS NOT null GROUP BY from_regpid) a"); 
     $sql = "SELECT * from merge_pdf where tipe_file is not null and link_pdf is not null $addsql ORDER BY urutan ASC";
     $rs  = $base->dbQuery($sql);
     $skip = "f";
@@ -22972,6 +23025,53 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         }
         # e: KONDISI EKG
 
+	if($rs->fields['mpid']=='2'){
+                if($regpid_asal!='' && $regpid_asal!='0'){
+                    $sql_bill = "SELECT  a.bpid, (CASE
+                                        WHEN BOOL_AND(d.signer_status = 1) THEN 2
+                                        WHEN BOOL_OR(d.signer_status = 1) THEN 1
+                                        WHEN b.edid IS NOT NULL THEN 0
+                                        ELSE -1
+                                END) AS esign_status, b.pdf_location_final, a.regpid
+                                from bill_patient a
+                                LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
+                                LEFT JOIN esign_document_signer d ON b.edid = d.edid
+                                where a.regpid IN ($regpid,$regpid_asal)
+                                GROUP BY a.bpid, pdf_location_final, b.edid";
+                }else{
+                    $sql_bill = "SELECT a.bpid, (CASE
+                                        WHEN BOOL_AND(d.signer_status = 1) THEN 2
+                                        WHEN BOOL_OR(d.signer_status = 1) THEN 1
+                                        WHEN b.edid IS NOT NULL THEN 0
+                                        ELSE -1
+                                END) AS esign_status, b.pdf_location_final, a.regpid
+                                from bill_patient a
+                                LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
+                                LEFT JOIN esign_document_signer d ON b.edid = d.edid
+                                where a.regpid IN ($regpid)
+                                GROUP BY a.bpid, pdf_location_final, b.edid";
+                }
+
+                $rs_bill  = $base->dbQuery($sql_bill);
+
+		$print = "";
+                $status = '<img src="images/icon/rejected.gif">';
+                while(!$rs_bill->EOF){
+                        $bpid = $rs_bill->fields['bpid'];
+                        $status = '<img src="images/icon/ceklist.gif">';
+
+                        if($rs_bill->fields['esign_status'] == '2'){
+                               	$link_pdf = $base->kcfg['url']. $rs_bill->fields['pdf_location_final'];
+                        	$type = "pdf"; 
+                        }else{
+                                $link_pdf = str_replace('http://localhost/','',$rs->fields['link_pdf']);
+                                $type = "html";
+                        }
+
+                        $rs_bill->moveNext();
+                }
+        }
+
         # b: KONDISI LAIN-LAIN
         if($rs->fields['mpid']=='125'){
             if($regpid_asal > 0){
@@ -23088,8 +23188,6 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                     unlink($lok);
             }
         }
-
-			//myprint_r($datas);
 
 			$is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
 			if ($is_use_esign_configs == 't' && $ok) {
