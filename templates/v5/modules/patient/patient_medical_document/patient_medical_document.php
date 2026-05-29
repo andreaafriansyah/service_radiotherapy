@@ -2100,8 +2100,9 @@ WHERE
             $rs = $base->dbQuery($sql);
             // $rs = $base->db->Execute($sql, array($adlid));
 
-            $data = json_decode($rs->fields['data_json']);
+            $data = json_decode($rs->fields['data_json'], true);
             $t = $rs->fields['form_data'];
+	    $t = $this->renderForeach($t, $data);
             $judul = $rs->fields['listname'];
 
             /*
@@ -2322,7 +2323,16 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 $rs_antibiotik->MoveNext();
             }
 
+	  $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+            $ifirm_icd10 = explode(',', $ifirm_icd10);
+            $show_icd10_admedika = 'f';
+            if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+                $show_icd10_admedika = 't';
+            }
+
         $tpl->assign(array(
+		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
+                'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PRINT'             => 't',
                 'opt_doctor'               => $opt_doctor,
                 'opt_nurse'                => $opt_nurse,
