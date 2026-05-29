@@ -9757,7 +9757,7 @@ GROUP BY a.kode_stokgk,a.kode_brg,b.kode_satuan,b.nama_brg,a.exp_date,a.tgl_stok
             $reorder  = floor((abs($rs->fields['stok_pakai'])/$periode) - abs($rs->fields['stok']) - $rs->fields['min_stok']);
             $max_stok = $rs->fields['min_stok'] + $reorder;
             
-            $avg      = $base->dbGetOne("SELECT get_avg_value('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+            $avg      = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
             $amount2  = floor($reorder*$avg);
             
             $nama_supp = $base->dbGetOne("SELECT b.nama_supp, MAX(a.trans_date) AS tgl FROM gl_transdetail a 

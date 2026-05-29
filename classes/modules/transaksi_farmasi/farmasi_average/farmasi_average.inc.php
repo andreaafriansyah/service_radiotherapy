@@ -199,14 +199,14 @@ class farmasi_average extends transaksi_farmasi
 		   }
 		if($ismin!='')
 		{
-			$addSQL .= " AND get_avg_value(a.kode_brg,a.kode_satuan) > a.harga_beli ";
+			$addSQL .= " AND get_avg_value_new(a.kode_brg,a.kode_satuan) > a.harga_beli ";
 		}
 		
 		
 		
         $sql = " select * from 
 					(
-					 SELECT a.kode_brg,a.nama_brg,a.kode_satuan,get_avg_value(a.kode_brg,a.kode_satuan) as  wac,a.harga_beli,a.hna
+					 SELECT a.kode_brg,a.nama_brg,a.kode_satuan,get_avg_value_new(a.kode_brg,a.kode_satuan) as  wac,a.harga_beli,a.hna
 					 from mst_barang a 
 					 	LEFT JOIN mst_golongan f ON a.kode_golbrg=f.kode_golongan 
 					 where a.is_aktif=true 
@@ -380,7 +380,7 @@ class farmasi_average extends transaksi_farmasi
 					$dccid=$base->dbGetOne("SELECT a.dccid FROM mst_otoritas_d a WHERE a.kode_otoritas_d=".$rs->fields['kode_gk']);
 		  			$dccid=($dccid=='')?"NULL":$dccid;
 					$kode_satuan=$rs->fields['kode_satuan'];
-		  			$pavg=$base->dbGetOne("SELECT get_avg_value('$kode_brg','$kode_satuan') as credit ");
+		  			$pavg=$base->dbGetOne("SELECT get_avg_value_new('$kode_brg','$kode_satuan') as credit ");
 					$newvol=-1*$rs->fields['volume_sisa'];
 					$credit=$pavg*$rs->fields['volume_sisa'];;
 					$debet=0;

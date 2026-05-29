@@ -8867,22 +8867,19 @@ class radiologi extends modules
 
 					if($logCheck->EOF || $logCheck->fields['status_code'] != 200){
 					            $satusehatResult = $this->_send_satusehat_radencounter($base, $regpid);
-    					}
+					}
 
-                                        if (!$satusehatResult['success']) {
-                                                if ($satusehatResult['status'] == 'error') {
-                                                        $errorMessage = !empty($satusehatResult['detail'])
-                                                                ? $satusehatResult['detail']
-                                                                : 'Terjadi kesalahan saat mengirim data encounter radiologi ke SATUSEHAT. Konfirmasi dibatalkan.';
-                                                } else {
-                                                        $errorMessage = !empty($satusehatResult['error'])
-                                                                ? $satusehatResult['error']
-                                                                : 'Pengiriman encounter SATUSEHAT gagal. Konfirmasi dibatalkan.';
-                                                }
+					$logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+								        FROM logsatusehat_manual
+								        WHERE regpid = '".intval($regpid)."'
+									          AND tipe = 'Create Radiology Service Request'
+								        ORDER BY created_at DESC
+						        LIMIT 1");
 
-                                                $errorMessage = addslashes($errorMessage);
-                                                die('<script>alert("'.$errorMessage.'");window.history.back();</script>');
-                                        }
+				    	if ($logCheck->EOF || $logCheck->fields['status_code'] != 200) {
+					        $result = $this->_send_satusehat_radorder($base, $regpid);
+					}
+
                                 }
 
 		if($rsh->fields['ifirm_id'] != ''){

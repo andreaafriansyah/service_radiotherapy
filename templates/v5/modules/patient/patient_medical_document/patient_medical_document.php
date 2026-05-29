@@ -1363,12 +1363,6 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                     $keluhan_utamanya = trim($s_cchpi[0]);
                 }
 
-                $s_pmh= $this->getContents($rs_soap->fields['subjective'],'[PMH]','[/PMH]');
-                if ( isset($s_pmh[0]) )
-                {
-                    $penyakit_dahulunya = trim($s_pmh[0]);
-                }
-
                 $p_terapi= $this->getContents($rs_soap->fields['planning'],'[ADVICE]','[/ADVICE]');
                 if ( isset($p_terapi[0]) )
                 {
@@ -1376,10 +1370,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 }
 
                 $rs_soap->moveNext();
-            }
-
-	    if($this->S['userdata']->pid == 1)
-		    echo $keluhan_utamanya . '<br>'; echo $terapinya . '<br>';
+	    }
 
 	    $html_form_data = $rs->fields['form_data'];
 	    $html_form_data = $this->renderForeach($html_form_data, []);
@@ -1391,6 +1382,33 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
 			$mandatory_for_icd10 = 't';
 		}
+        
+	    $data_px_sebelum = $base->dbQuery("SELECT regpid, is_inpatient FROM regpatient WHERE pid = $pid AND regpid < $regpid ORDER BY regpid DESC LIMIT 1");
+	    if(!$data_px_sebelum->EOF){
+		    $regpid_sebelum = $data_px_sebelum->fields['regpid'];
+		    if($data_px_sebelum == 't'){
+        	        $sql_soap = "SELECT * FROM kunjungan_dokter WHERE regpid = $regpid_sebelum ORDER BY tgl_kunjungan DESC LIMIT 1";
+                	$rs_soap = $base->dbQuery($sql_soap);
+	            } else {
+        	        $sql_soap = "SELECT * FROM ops_diagnosa WHERE regpid = $regpid_sebelum ORDER BY diag_date DESC LIMIT 1";
+                	$rs_soap = $base->dbQuery($sql_soap);
+		    }
+
+		    while(!$rs_soap->EOF){
+	                $rs_soap->fields['subjective'] = htmlentities($rs_soap->fields['subjective']);
+        	        $rs_soap->fields['objective'] = htmlentities($rs_soap->fields['objective']);
+                	$rs_soap->fields['assesment'] = htmlentities($rs_soap->fields['assesment']);
+                	$rs_soap->fields['planning'] = htmlentities($rs_soap->fields['planning']);
+                	$rs_soap->fields['intruksi'] = htmlentities($rs_soap->fields['intruksi']);
+
+			$s_cchpi= $this->getContents($rs_soap->fields['subjective'],'[CCHPI]','[/CCHPI]');
+	                if ( isset($s_cchpi[0]) )
+        	        {
+                	    $penyakit_dahulunya = trim($s_cchpi[0]);
+                	}
+
+			$rs_soap->moveNext();
+		    }
 	    }
 
             $tpl->Assign(array(
@@ -3761,11 +3779,9 @@ function sub_historyAskepForm (&$base) /*{{{*/
                     break;
 
                 case 'ucum':
-                    $sql = "SELECT code pid,
-                                code nama,
-                                description display
-                                FROM mst_satuan_ucum
-                                ORDER BY code
+                    $sql = "select kode_satuan pid, satuan nama, display_hl7 display 
+				from mst_satuan
+				order by kode_satuan asc
                             ";
                     break;
 
