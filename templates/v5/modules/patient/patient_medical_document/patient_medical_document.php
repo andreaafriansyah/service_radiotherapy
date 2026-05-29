@@ -1376,11 +1376,16 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 	    $html_form_data = $rs->fields['form_data'];
 	    $html_form_data = $this->renderForeach($html_form_data, []);
 
+	    $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+	    $ifirm_icd10 = explode(',', $ifirm_icd10);
+	    $show_icd10_admedika = 'f';
+	    if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+	    	$show_icd10_admedika = 't';
+	    }
+
 	    $mandatory_for_icd10 = 'f';
 	    if($regpid){
-	    	$ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
-	    	$ifirm_icd10 = explode(',', $ifirm_icd10);
-		if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+		if($show_icd10_admedika == 't'){
 			$mandatory_for_icd10 = 't';
 		}
 	    }
@@ -1426,6 +1431,8 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'ALID'              => $alid ?: $rs->fields['alid'],
 		'IFORM'		    => $rs->fields['iform'],
 		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
+		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
+		'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
@@ -3017,12 +3024,16 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             $rs_impresi->MoveNext();
         }
 
-	$mandatory_for_icd10 = 'f';
+	$ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+            $ifirm_icd10 = explode(',', $ifirm_icd10);
+            $show_icd10_admedika = 'f';
+            if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+                $show_icd10_admedika = 't';
+            }
+
+            $mandatory_for_icd10 = 'f';
             if($regpid){
-		$reg_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
-                $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
-                $ifirm_icd10 = explode(',', $ifirm_icd10);
-                if(in_array($reg_ifirm, $ifirm_icd10)){
+                if($show_icd10_admedika == 't'){
                         $mandatory_for_icd10 = 't';
                 }
             }
@@ -3035,6 +3046,8 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'ALID'              => $rs->fields['alid'],
 		'IFORM'		    => $rs->fields['iform'],
 		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
+		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
+                'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PID'               => $pid,
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'chk_butuh_verif'   => ($rs->fields['butuh_verif'] == 't') ? 'checked="checked"' : '',
