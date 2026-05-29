@@ -203,9 +203,10 @@
 
                 $is_doc_need_access = in_array((int)$rs->fields['alid'],$doc_need_access,true) ? 't' : 'f';
 
-                $resume_filename = $no_reg."_".$adlid.".pdf";
-                $resume_filepath = $resume_folder . $resume_filename;
-                $resume_sent = file_exists($resume_filepath) ? 't' : 'f';
+		$resume_filename = $rs->fields['no_reg'] . "_" . $rs->fields['adlid'] . ".pdf";
+		$resume_filepath = $resume_folder . $resume_filename;
+		clearstatcache();
+		$resume_sent = file_exists($resume_filepath) ? 't' : 'f';
 
 
                 $data[] = array(
@@ -4927,14 +4928,16 @@ function sub_historyAskepForm (&$base) /*{{{*/
 
         $target_full = $basedir.$target_file;
 
+	clearstatcache();
+
 	//Block jika sudah ada filenya
-	if (file_exists($target_full)) {
-		echo json_encode([
-			'success' => false,
-			'message' => 'Dokumen tersebut sudah ada di portal.'
-		]);
-		die();
-	}
+	 if (file_exists($target_full)) {
+               echo json_encode([
+                       'success' => false,
+                       'message' => 'Dokumen tersebut sudah ada di portal.'
+               ]);
+               die();
+       }
 
         if (!copy($source_file,$target_full)) {
             die(json_encode([
