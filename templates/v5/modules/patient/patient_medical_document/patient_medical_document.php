@@ -1383,6 +1383,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
 			$mandatory_for_icd10 = 't';
 		}
+	    }
         
 	    $data_px_sebelum = $base->dbQuery("SELECT regpid, is_inpatient FROM regpatient WHERE pid = $pid AND regpid < $regpid ORDER BY regpid DESC LIMIT 1");
 	    if(!$data_px_sebelum->EOF){
