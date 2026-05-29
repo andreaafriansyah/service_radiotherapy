@@ -2323,10 +2323,11 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 $rs_antibiotik->MoveNext();
             }
 
+	  $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 	  $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
             $ifirm_icd10 = explode(',', $ifirm_icd10);
             $show_icd10_admedika = 'f';
-            if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+            if(in_array($ifirm_id, $ifirm_icd10)){
                 $show_icd10_admedika = 't';
             }
 
@@ -3034,10 +3035,11 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             $rs_impresi->MoveNext();
         }
 
+	$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 	$ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
             $ifirm_icd10 = explode(',', $ifirm_icd10);
             $show_icd10_admedika = 'f';
-            if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+            if(in_array($ifirm_id, $ifirm_icd10)){
                 $show_icd10_admedika = 't';
             }
 
