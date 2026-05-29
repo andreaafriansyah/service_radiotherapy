@@ -344,6 +344,13 @@ var AskepForm =
 					return false;
 				}
 
+	      if(iform == 'RESUME_RANAP_FIX'){
+		if ($('[name="icd10_icdid[]"]').length === 0 && mandatory_for_icd10 === 't') {
+			alert('ICD 10 tidak boleh kosong');
+			return false;
+		}
+	      }
+
         if(alid == 479){
           // ===== VALIDASI IMPLAN =====
           let pakaiImplan = $("input[name=pakai_implan]:checked").val();

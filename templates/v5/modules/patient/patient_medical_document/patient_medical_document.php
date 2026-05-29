@@ -1373,6 +1373,17 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 $rs_soap->moveNext();
 	    }
 
+	    $html_form_data = $rs->fields['form_data'];
+	    $html_form_data = $this->renderForeach($html_form_data, []);
+
+	    $mandatory_for_icd10 = 'f';
+	    if($regpid){
+	    	$ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+	    	$ifirm_icd10 = explode(',', $ifirm_icd10);
+		if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+			$mandatory_for_icd10 = 't';
+		}
+        
 	    $data_px_sebelum = $base->dbQuery("SELECT regpid, is_inpatient FROM regpatient WHERE pid = $pid AND regpid < $regpid ORDER BY regpid DESC LIMIT 1");
 	    if(!$data_px_sebelum->EOF){
 		    $regpid_sebelum = $data_px_sebelum->fields['regpid'];
@@ -1406,12 +1417,14 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
 		'REGNUM'	    => $rs_header->fields['no_reg'],						
-                'DATA'              => $rs->fields['form_data'],
+                'DATA'              => $html_form_data,
                 'RESULTS'           => $results,
                 'MSG_ERR'           => $results_404,
                 // 'DATA'              => $dom->saveHTML(),
 		'PID_NEW'	    => $pid2,
                 'ALID'              => $alid ?: $rs->fields['alid'],
+		'IFORM'		    => $rs->fields['iform'],
+		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
@@ -2843,7 +2856,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $regnum = $this->get_var('regnum');
             $regpid = intval($this->get_var('regpid'));
 
-            $sql = "SELECT a.form_data, a.print_data, b.*
+            $sql = "SELECT a.form_data, a.print_data, a.iform, b.*
                         -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
                         --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
                         , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
@@ -2900,7 +2913,9 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
           
 
 
-            $form_data = json_decode($rs->fields['data_json']);
+            $form_data = json_decode($rs->fields['data_json'], true);
+	    $html_form_data = $rs->fields['form_data'];
+	    $html_form_data = $this->renderForeach($html_form_data, $form_data);
 
             $data_form = array();
             foreach ($form_data as $k => $v)
@@ -3001,12 +3016,24 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             $rs_impresi->MoveNext();
         }
 
+	$mandatory_for_icd10 = 'f';
+            if($regpid){
+		$reg_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+                $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+                $ifirm_icd10 = explode(',', $ifirm_icd10);
+                if(in_array($reg_ifirm, $ifirm_icd10)){
+                        $mandatory_for_icd10 = 't';
+                }
+            }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
-                'DATA'              => $rs->fields['form_data'],
+                'DATA'              => $html_form_data,
                 'ADLID'             => $adlid,
                 'ALID'              => $rs->fields['alid'],
+		'IFORM'		    => $rs->fields['iform'],
+		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
                 'PID'               => $pid,
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'chk_butuh_verif'   => ($rs->fields['butuh_verif'] == 't') ? 'checked="checked"' : '',
@@ -4952,6 +4979,107 @@ function sub_historyAskepForm (&$base) /*{{{*/
         ]);
 
         die();
+    }
+
+    function sub_apiInsertIcdPatient($base){
+    	$id = $this->get_var('id', null, 'txt');
+	$regpid = $this->get_var('regpid', null, 'txt');
+
+	if($id == null || $regpid == null){
+		die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));
+	}
+
+	$icd = $base->dbQuery("SELECT icdid FROM icd10 WHERE icdid = '$id'");
+	if($icd->EOF){
+		die(json_encode(array('success'=>false,'message'=>'Kode ICD tidak ditemukan')));
+	}
+	$icdid = $icd->fields['icdid'];
+
+	$regis = $base->dbQuery("SELECT pid FROM regpatient WHERE regpid = $regpid");
+	if($regis->EOF){
+		die(json_encode(array('success'=>false,'message'=>'Registrasi tidak ditemukan')));
+	}
+	$pid = $regis->fields['pid'];
+
+        $check_exist = $base->dbQuery("SELECT paid FROM patient_icd WHERE regpid = $regpid AND icdid = $icdid");
+        // kalo udah ada gak perlu insert lagi, return success true saja biar insert ke resume medis nya
+        if(!$check_exist->EOF){
+                die(json_encode(array('success'=>true,'message'=>'ICD 10 sudah ada di patient ICD')));
+        }
+
+	$sqp = "SELECT DATE_PART('year', AGE(a.date_birth)) as umur
+                    , DATE_PART('month', AGE(a.date_birth)) as umur_bln
+                    , DATE_PART('day', AGE(a.date_birth)) as umur_hari
+              FROM person a
+              WHERE a.pid = $pid";
+	$rp = $base->dbQuery($sqp);
+
+	$umur       = ($rp->fields['umur']) ? $rp->fields['umur'] : 0;
+      	$umur_bln   = ($rp->fields['umur_bln']) ? $rp->fields['umur_bln'] : date('m');
+      	$umur_hari  = ($rp->fields['umur_hari']) ? $rp->fields['umur_hari'] : date('d');
+
+	$rec['umur'] = $umur;
+	$rec['umur_bln'] = $umur_bln;
+	$rec['umur_hari'] = $umur_hari;
+	$rec['icdid'] = $icdid;
+	$rec['regpid'] = $regpid;
+	$rec['create_id'] = $this->S['userdata']->pid;
+	$rec['modify_id'] = $this->S['userdata']->pid;
+
+	$base->db->beginTrans();
+
+	$rs = $base->dbQuery("SELECT * FROM patient_icd WHERE 1=2");
+	$sqli = $base->db->getInsertSQL($rs, $rec);
+	$ok = $base->dbQuery($sqli);
+
+	if($base->db->debug == true){
+		$base->db->rollbackTrans();
+		die('DEBUG');
+	}
+
+	if($ok){
+		$base->db->commitTrans();
+		die(json_encode(array('success'=>true,'message'=>'Berhasil')));
+	} else {
+		$base->db->rollbackTrans();
+		die(json_encode(array('success'=>false, 'message'=>'Server internal error')));
+	}
+    }
+
+    function sub_apiHapusIcdPatient($base){
+	$id = $this->get_var('id', null, 'txt');
+        $regpid = $this->get_var('regpid', null, 'txt');
+
+        if($id == null || $regpid == null){
+                die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));
+        }
+
+        $icd = $base->dbQuery("SELECT icdid FROM icd10 WHERE icdid = '$id'");
+        if($icd->EOF){
+                die(json_encode(array('success'=>false,'message'=>'Kode ICD tidak ditemukan')));
+        }
+        $icdid = $icd->fields['icdid'];
+
+        $regis = $base->dbQuery("SELECT pid FROM regpatient WHERE regpid = $regpid");
+        if($regis->EOF){
+                die(json_encode(array('success'=>false,'message'=>'Registrasi tidak ditemukan')));
+	}
+
+	$base->db->beginTrans();
+	$ok = $base->dbQuery("DELETE FROM patient_icd WHERE icdid = $icdid AND regpid = $regpid");
+
+	if($base->db->debug == true){
+                $base->db->rollbackTrans();
+                die('DEBUG');
+        }
+
+        if($ok){
+                $base->db->commitTrans();
+                die(json_encode(array('success'=>true,'message'=>'Berhasil')));
+        } else {
+                $base->db->rollbackTrans();
+                die(json_encode(array('success'=>false, 'message'=>'Server internal error')));
+        }
     }
 
 	}
