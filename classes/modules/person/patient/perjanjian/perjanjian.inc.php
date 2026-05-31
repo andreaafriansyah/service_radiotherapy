@@ -232,7 +232,7 @@ class perjanjian extends Patient
   // Last edited by Antio (16-12-08)
   function sub_perjanjian_list($base)/*{{{*/
   {
-        #if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
         $is_inpatient = $this->get_var('is_inpatient');
         # $is_mobile = $this->get_var('is_mobile');
         $asal_booking = $this->get_var('asal_booking');
