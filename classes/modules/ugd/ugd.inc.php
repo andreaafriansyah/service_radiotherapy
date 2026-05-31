@@ -1337,49 +1337,22 @@ $findLatestSOAP->moveNext();
 			// Main SQL - Sudah Triase
 
 			$sql_sudah = "SELECT 
-                pt.ptrid, 
-                pt.pid, 
-                pt.regpid, 
-                pt.triase_id,
-                COALESCE(p.nat_id_nr, pt.nik) as nik,
-                pt.name_real,
-                pt.jenis_kelamin,
-                pt.tahun_lahir,
-		COALESCE(EXTRACT(YEAR FROM AGE(p.date_birth))::VARCHAR, pt.umur) as umur,
-                pt.waktu_kedatangan,
-                COALESCE(p.name_real, pt.name_real) as nama_lengkap,
-                COALESCE(d.name_real, '') as nama_dokter,
-                pt.is_triase,
-                pt.create_time,
-                pt.triase_label,
-                pt.kategori_ats,
-                r.no_reg,
-                r.status as status_regpid
-            FROM patient_triase pt
-            LEFT JOIN person p ON pt.pid = p.pid
-            LEFT JOIN person d ON pt.doctor_id = d.pid
-            LEFT JOIN regpatient r ON pt.regpid = r.regpid
-            WHERE pt.is_triase IS TRUE
-            AND pt.tahun_lahir IS NOT NULL
-            $w_date
-            $addSQL
-            ORDER BY pt.waktu_kedatangan DESC";
-
-			$sql_sudah_old = "SELECT 
 							pt.ptrid, 
 							pt.pid, 
 							pt.regpid, 
 							pt.triase_id,
-							pt.nik,
+							COALESCE(p.nat_id_nr, pt.nik) as nik,
 							pt.name_real,
 							pt.jenis_kelamin,
 							pt.tahun_lahir,
-							pt.umur,
+							COALESCE(EXTRACT(YEAR FROM AGE(p.date_birth))::VARCHAR, pt.umur) as umur,
 							pt.waktu_kedatangan,
 							COALESCE(p.name_real, pt.name_real) as nama_lengkap,
 							COALESCE(d.name_real, '') as nama_dokter,
 							pt.is_triase,
 							pt.create_time,
+							pt.triase_label,
+							pt.kategori_ats,
 							r.no_reg,
 							r.status as status_regpid
 						FROM patient_triase pt
@@ -1453,7 +1426,8 @@ $findLatestSOAP->moveNext();
 				$tpl->assign('row_belum_triase', '<tr><td colspan="6" class="text-center">Tidak ada data</td></tr>');
 			} else {
 				while (!$rs_belum->EOF) {
-					$umur = !empty($rs_belum->fields['umur']) ? $rs_belum->fields['umur'] : '-';
+					$umur_raw = $rs_sudah->fields['umur'];
+					$umur = (!empty($umur_raw) && intval($umur_raw) < 150) ? $umur_raw : '-';
 					$label_color = 'secondary'; // Default
 					$triase_text = $rs_sudah->fields['triase_label'] ? strtoupper($rs_sudah->fields['triase_label']) : '-';
 
@@ -1491,7 +1465,8 @@ $findLatestSOAP->moveNext();
 				$tpl->assign('row_sudah_triase', '<tr><td colspan="7" class="text-center">Tidak ada data</td></tr>');
 			} else {
 				while (!$rs_sudah->EOF) {
-					$umur        = !empty($rs_sudah->fields['umur']) ? $rs_sudah->fields['umur'] : '-';
+					$umur_raw = $rs_sudah->fields['umur'];
+					$umur = (!empty($umur_raw) && intval($umur_raw) < 150) ? $umur_raw : '-';
 					$label_color = 'secondary';
 					$triase_text = $rs_sudah->fields['triase_label']
 						? strtoupper($rs_sudah->fields['triase_label']) : '-';
@@ -1506,11 +1481,18 @@ $findLatestSOAP->moveNext();
 					// BUG 6: Pasien DOA (hitam) → tombol edit dikunci
 					$is_doa = (strtolower($rs_sudah->fields['triase_label']) === 'hitam');
 
-					if ($is_doa) {
-						$edit_btn = '<button class="btn-icon btn-edit" title="DOA — tidak dapat diedit"
+					if ($is_doa || !empty($rs_sudah->fields['regpid'])) {
+						if ($is_doa ){
+							$edit_btn = '<button class="btn-icon btn-edit" title="DOA — tidak dapat diedit"
 										style="opacity:0.4;cursor:not-allowed;" disabled>
 										<i class="fas fa-edit"></i>
 									</button>';
+						} else {
+							$edit_btn = '<button class="btn-icon btn-edit" title="Data tidak dapat diubah karena pasien telah teregistrasi"
+										style="opacity:0.4;cursor:not-allowed;" disabled>
+										<i class="fas fa-edit"></i>
+									</button>';	
+						}
 					} else {
 						$edit_btn = '<button class="btn-icon btn-edit" title="Edit"
 										onclick="openModalTriase(' . $rs_sudah->fields['ptrid'] . ', null, null)">

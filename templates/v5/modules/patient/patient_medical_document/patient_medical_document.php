@@ -2000,7 +2000,12 @@ WHERE
             $rs = $base->dbQuery($sql);
             // $rs = $base->db->Execute($sql, array($adlid));
 
-            $data = json_decode($rs->fields['data_json']);
+            $data_raw = json_decode($rs->fields['data_json'], true);
+            // Flatten nested format triase: {"key": {"value": "...", "label": "...", "type": "..."}} → {"key": "..."}
+            $data_raw = is_array($data_raw) ? array_map(function($val) {
+                return (is_array($val) && isset($val['value'])) ? $val['value'] : $val;
+            }, $data_raw) : array();
+            $data = (object) $data_raw;
             $t = $rs->fields['form_data'];
             $judul = $rs->fields['listname'];
 
@@ -2042,10 +2047,48 @@ WHERE
                         if($k=='paraf_pasien')
                         $t = str_replace('<img id="image_paraf_pasien" src="">', '<img id="image_paraf_pasien" src="../../../../../'.$v.'" style="margin-left: 50px; width: 100px; height: 100px;">', $t);
                     }
+
+                    // Gambar TTD petugas triase (base64 data URL)
+                    if ($k == 'paraf_employee' && !empty($v)) {
+                        $t = str_replace('id="image_paraf_0" src=""', 'id="image_paraf_0" src="'.$v.'"', $t);
+                        $t = str_replace('"display:none; width:100%; height:100%; object-fit:contain;"', '"display:block; width:100%; height:100%; object-fit:contain;"', $t);
+                        continue;
+                    }
+                    // Tanggal & waktu TTD
+                    if ($k == 'tanggal_ttd' && !empty($v)) {
+                        $t = str_replace('name="tanggal_ttd" id="tanggal_ttd"', 'name="tanggal_ttd" id="tanggal_ttd" value="'.$v.'"', $t);
+                        continue;
+                    }
+                    if ($k == 'waktu_ttd' && !empty($v)) {
+                        $t = str_replace('name="waktu_ttd" id="waktu_ttd"', 'name="waktu_ttd" id="waktu_ttd" value="'.$v.'"', $t);
+                        continue;
+                    }
+
                     $data_txt = nl2br($v);
 
                     $t = str_replace('{'.strtolower($k).'}', $data_txt, $t);
                     $t = str_replace('{'.strtoupper($k).'}', $data_txt, $t);
+                }
+            }
+
+            // Replace variabel template triase yang tidak ada di data_json
+            $alid_triase_cfg = (int)($base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase' LIMIT 1") ?: 629);
+            if ((int)$rs->fields['alid'] == $alid_triase_cfg) {
+                $base->dbsetMode(ADODB_FETCH_ASSOC);
+                $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
+                                      pt.name_real AS nama_pasien,
+                                      TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
+                                      FROM patient_triase pt
+                                      JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
+                                      WHERE adl.adlid = $adlid LIMIT 1");
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$rs->fields['create_id']);
+                if (!$pt->EOF) {
+                    $t = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $t);
+                    $t = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $t);
+                    $t = str_replace('{VPETUGAS_TRIASE}',$petugas_triase,              $t);
+                    $t = str_replace('{VNAMA_PASIEN}',   $pt->fields['nama_pasien'],  $t);
+                    $t = str_replace('{VWAKTU_DATANG}',  $pt->fields['waktu_datang'], $t);
+                    $t = str_replace('{VDOCTOR_ID}',     '',                          $t);
                 }
             }
 
@@ -2093,7 +2136,15 @@ WHERE
 
             // echo $this->myprint_r($t);
 
-            $form_data = json_decode($rs->fields['data_json']);
+            $form_data = json_decode($rs->fields['data_json'], true);
+            // Flatten nested format triase sebelum sanitize dan encode ke MYJSON
+            if (is_array($form_data)) {
+                $form_data = array_map(function($val) {
+                    return (is_array($val) && isset($val['value'])) ? $val['value'] : $val;
+                }, $form_data);
+            } else {
+                $form_data = array();
+            }
 
 						handleAskepValues($form_data); // diganti biar recursive - ihsan
             $data_json = json_encode($form_data);
@@ -2819,18 +2870,30 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                           value="Print" />';
             }
           
+            $form_data = json_decode($rs->fields['data_json'], true);
 
+            if (is_array($form_data)) {
 
-            $form_data = json_decode($rs->fields['data_json']);
+                // Flatten nested format: {"key": {"value": "...", "label": "...", "type": "..."}} → {"key": "..."}
+                $form_data = array_map(function($val) {
+                    if (is_array($val) && isset($val['value'])) {
+                        return $val['value'];
+                    }
+                    return $val;
+                }, $form_data);
 
-            $data_form = array();
-            foreach ($form_data as $k => $v)
-            {
-                $data_form[$k] = str_replace(array("'", '"'), '', $v);
-                $data_form[$k] = str_replace('\\', '/', $data_form[$k]);
+                array_walk_recursive($form_data, function(&$item, $key) {
+                    if (is_string($item)) {
+                        $item = str_replace(array("'", '"'), '', $item);
+                        $item = str_replace('\\', '/', $item);
+                    }
+                });
+
+            } else {
+                $form_data = array();
             }
 
-            $data_json = json_encode($data_form);
+            $data_json = json_encode($form_data);
 
             $sqld = "SELECT a.nama,a.pid FROM list_dokter a";
             $rsd = $base->dbquery($sqld);
@@ -2922,10 +2985,43 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
             $rs_impresi->MoveNext();
         }
 
+            // Pre-replace variabel template triase yang tidak ada di data_json
+            $form_data_html = $rs->fields['form_data'];
+            $alid_triase_cfg = (int)($base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase' LIMIT 1") ?: 629);
+            if ((int)$rs->fields['alid'] == $alid_triase_cfg) {
+                $base->dbsetMode(ADODB_FETCH_ASSOC);
+                $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
+                                      pt.name_real AS nama_pasien,
+                                      TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
+                                      FROM patient_triase pt
+                                      JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
+                                      WHERE adl.adlid = $adlid LIMIT 1");
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$rs->fields['create_id']);
+                if (!$pt->EOF) {
+                    $form_data_html = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $form_data_html);
+                    $form_data_html = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $form_data_html);
+                    $form_data_html = str_replace('{VPETUGAS_TRIASE}',$petugas_triase,              $form_data_html);
+                    $form_data_html = str_replace('{VNAMA_PASIEN}',   $pt->fields['nama_pasien'],  $form_data_html);
+                    $form_data_html = str_replace('{VWAKTU_DATANG}',  $pt->fields['waktu_datang'], $form_data_html);
+                    $form_data_html = str_replace('{VDOCTOR_ID}',     '',                          $form_data_html);
+                }
+                // Scope switchTab agar tidak mempengaruhi .tab-pane di outer template (mencegah blank page)
+                $form_data_html = str_replace(
+                    "document.querySelectorAll('.tab-pane').forEach",
+                    "(document.getElementById('form_triase_main') || document).querySelectorAll('.tab-pane').forEach",
+                    $form_data_html
+                );
+                $form_data_html = str_replace(
+                    "document.querySelectorAll('.tab-btn').forEach",
+                    "(document.getElementById('form_triase_main') || document).querySelectorAll('.tab-btn').forEach",
+                    $form_data_html
+                );
+            }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
-                'DATA'              => $rs->fields['form_data'],
+                'DATA'              => $form_data_html,
                 'ADLID'             => $adlid,
                 'ALID'              => $rs->fields['alid'],
                 'PID'               => $pid,

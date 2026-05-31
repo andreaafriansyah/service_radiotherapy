@@ -1409,8 +1409,31 @@ class Registrasi_UGD extends Patient
       $sqladd .= " AND (a.regpid IS NULL) ";
     }
 
+    // Query dashboard stats (mengikuti filter aktif)
+    $sql_stats = "SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN a.regpid IS NOT NULL THEN 1 ELSE 0 END) AS sudah_regis,
+        SUM(CASE WHEN a.regpid IS NULL     THEN 1 ELSE 0 END) AS belum_regis,
+        SUM(CASE WHEN LOWER(a.triase_label) = 'merah'  THEN 1 ELSE 0 END) AS label_merah,
+        SUM(CASE WHEN LOWER(a.triase_label) = 'kuning' THEN 1 ELSE 0 END) AS label_kuning,
+        SUM(CASE WHEN LOWER(a.triase_label) = 'hijau'  THEN 1 ELSE 0 END) AS label_hijau,
+        SUM(CASE WHEN LOWER(a.triase_label) = 'hitam'  THEN 1 ELSE 0 END) AS label_hitam
+      FROM patient_triase a
+      WHERE a.is_triase = 't' ".$sqladd;
+    $base->dbsetMode(ADODB_FETCH_ASSOC);
+    $rs_stats = $base->dbQuery($sql_stats);
+    $tpl->assign(array(
+      'DASH_TOTAL'       => intval($rs_stats->fields['total']),
+      'DASH_SUDAH_REGIS' => intval($rs_stats->fields['sudah_regis']),
+      'DASH_BELUM_REGIS' => intval($rs_stats->fields['belum_regis']),
+      'DASH_MERAH'       => intval($rs_stats->fields['label_merah']),
+      'DASH_KUNING'      => intval($rs_stats->fields['label_kuning']),
+      'DASH_HIJAU'       => intval($rs_stats->fields['label_hijau']),
+      'DASH_HITAM'       => intval($rs_stats->fields['label_hitam']),
+    ));
+
     $sql = "SELECT a.*, COALESCE(c.name_real, a.name_real) AS name_real, format_rm(a.pid) as no_rm, b.name_real as dokter, c.mobile_nr1, d.no_reg as no_reg, COALESCE(c.nat_id_nr, a.nik) as nik, COALESCE(EXTRACT(YEAR FROM AGE(c.date_birth))::VARCHAR, a.umur) as umur
-            FROM patient_triase a 
+            FROM patient_triase a
             LEFT JOIN person b ON a.doctor_id = b.pid
             LEFT JOIN person c ON a.pid = c.pid
             LEFT JOIN regpatient d ON a.regpid = d.regpid AND a.regpid IS NOT NULL
@@ -1479,10 +1502,19 @@ class Registrasi_UGD extends Patient
 						case 'hitam':  $label_color = 'dark';    break;
 					}
 
+      // Nama pasien: jadi link jika sudah registrasi
+      $nama_pasien = ucwords($rs->fields['name_real']);
+      if (!empty($rs->fields['regpid']) && !empty($rs->fields['pid'])) {
+        $url_modul_pasien = "index5.php#m/patient/registration_detail/?pid=".$rs->fields['pid']."&regpid=".$rs->fields['regpid']."&regnum=".$rs->fields['no_reg']."&".MYSID;
+        $nama_display = '<a href="" onclick="window.top.location.replace(\''.str_replace("'", "\\'", $url_modul_pasien).'\');return false;" title="Buka Modul Pasien" style="color:#216295;font-weight:bold;">'.$nama_pasien.'</a>';
+      } else {
+        $nama_display = $nama_pasien;
+      }
+
       $tpl->assignDynamic('row',array(
           'VNO'       => ($row*$rowperpage) + ++$no,
           'VWAKTU_KEDATANGAN' => $dp->dbtstamp2stringlong($rs->fields['waktu_kedatangan']),
-          'VNAME_REAL'    => ucwords($rs->fields['name_real']),
+          'VNAME_REAL'    => $nama_display,
           'VNORM'   => $rs->fields['no_rm'] ? $rs->fields['no_rm'] : 'Belum memiliki No.RM',
           'VNIK'   => $rs->fields['nik'] ? $rs->fields['nik'] : '-',
           'VUMUR'   => $rs->fields['umur'] ? $rs->fields['umur'].' Tahun' : '-',

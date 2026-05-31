@@ -40,21 +40,115 @@
     #wing-panel .wing .wing-wrap { margin: 2px; background: #DFE8F6; border: 1px solid #99BBE8; box-shadow: 0 0 2px rgba(0,0,0,.2); }  
     #wing-panel .wing .wing-wrap .wing-content { border-top: 1px solid rgba(255,255,255,.5); color: #0D213C; padding: 10px 15px; line-height: 1.2em; font-size: 12px; }
 
+    /* ─── Modern Badge Styles ─── */
     .badge-triase {
-        border-radius: 0 !important;
-        padding: 4px 10px !important;
+        border-radius: 3px !important;
+        padding: 5px 12px !important;
         font-weight: bold;
         text-transform: uppercase;
         display: inline-block;
         line-height: 1.2;
-        width: 20px;
-        height: 20px;
+        min-width: 25px;
+        text-align: center;
+        letter-spacing: 0.5px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .badge-triase.badge-danger { background-color: #e74c3c !important; color: white !important; border: 1px solid #c0392b; }
+    .badge-triase.badge-warning { background-color: #f1c40f !important; color: #333 !important; border: 1px solid #f39c12; }
+    .badge-triase.badge-success { background-color: #2ecc71 !important; color: white !important; border: 1px solid #27ae60; }
+    .badge-triase.badge-dark { background-color: #34495e !important; color: white !important; border: 1px solid #2c3e50; }
+
+    /* ─── Dashboard Stats Modernization ─── */
+    .triase-dash { padding: 15px 0 20px; }
+    .triase-dash-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+    
+    .triase-dash-card {
+        flex: 1;
+        min-width: 150px;
+        border-radius: 8px;
+        padding: 15px 20px;
+        background: #ffffff;
+        border: 1px solid #eaeaea;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s ease-in-out;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .triase-dash-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.08);
     }
 
-    .badge-triase.badge-danger { background-color: #d9534f !important; color: white !important; }
-    .badge-triase.badge-warning { background-color: #ffc107 !important; color: black !important; }
-    .badge-triase.badge-success { background-color: #28a745 !important; color: white !important; }
-    .badge-triase.badge-dark { background-color: #343a40 !important; color: white !important; }
+    .triase-dash-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        z-index: 2;
+    }
+
+    .triase-dash-num {
+        font-size: 28px;
+        font-weight: 900;
+        font-family: 'Montserrat', Arial, sans-serif;
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .triase-dash-lbl {
+        font-size: 11px;
+        color: #7f8c8d;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .triase-dash-icon {
+        font-size: 38px;
+        opacity: 0.15;
+        position: absolute;
+        right: 15px;
+        bottom: 10px;
+        z-index: 1;
+        transition: transform 0.3s ease;
+    }
+    
+    .triase-dash-card:hover .triase-dash-icon {
+        transform: scale(1.15);
+    }
+
+    /* Spesifik Warna Tiap Card */
+    .card-total { border-left: 5px solid #3498db; }
+    .card-total .triase-dash-num { color: #2c3e50; }
+    .card-total .triase-dash-icon { color: #3498db; }
+
+    .card-regis { border-left: 5px solid #2ecc71; }
+    .card-regis .triase-dash-num { color: #2c3e50; }
+    .card-regis .triase-dash-icon { color: #2ecc71; }
+
+    .card-noreg { border-left: 5px solid #e67e22; }
+    .card-noreg .triase-dash-num { color: #2c3e50; }
+    .card-noreg .triase-dash-icon { color: #e67e22; }
+
+    .card-merah { border-left: 5px solid #e74c3c; background: #fdf5f4; }
+    .card-merah .triase-dash-num { color: #c0392b; }
+    .card-merah .triase-dash-icon { color: #e74c3c; }
+
+    .card-kuning { border-left: 5px solid #f1c40f; background: #fffcf4; }
+    .card-kuning .triase-dash-num { color: #b7950b; }
+    .card-kuning .triase-dash-icon { color: #f1c40f; }
+
+    .card-hijau { border-left: 5px solid #2ecc71; background: #f4fbf7; }
+    .card-hijau .triase-dash-num { color: #27ae60; }
+    .card-hijau .triase-dash-icon { color: #2ecc71; }
+
+    .card-hitam { border-left: 5px solid #34495e; background: #f5f6f7; }
+    .card-hitam .triase-dash-num { color: #2c3e50; }
+    .card-hitam .triase-dash-icon { color: #34495e; }
+
 </style>
 
 <style type="text/css">
@@ -184,6 +278,66 @@ function bukaHalamanCariPasien(ptrid, nama, nik) {
             {{Daftar Pasien Triase}}
         </header>
 
+        <!-- Dashboard Statistik Triase -->
+        <div class="triase-dash">
+            <!-- Baris 1: Registrasi -->
+            <div class="triase-dash-row">
+                <div class="triase-dash-card card-total">
+                    <div class="triase-dash-info">
+                        <div class="triase-dash-num">{DASH_TOTAL}</div>
+                        <div class="triase-dash-lbl">Total Triase</div>
+                    </div>
+                    <i class="fas fa-users triase-dash-icon"></i>
+                </div>
+                <div class="triase-dash-card card-regis">
+                    <div class="triase-dash-info">
+                        <div class="triase-dash-num">{DASH_SUDAH_REGIS}</div>
+                        <div class="triase-dash-lbl">Sudah Registrasi</div>
+                    </div>
+                    <i class="fas fa-user-check triase-dash-icon"></i>
+                </div>
+                <div class="triase-dash-card card-noreg">
+                    <div class="triase-dash-info">
+                        <div class="triase-dash-num">{DASH_BELUM_REGIS}</div>
+                        <div class="triase-dash-lbl">Belum Registrasi</div>
+                    </div>
+                    <i class="fas fa-user-clock triase-dash-icon"></i>
+                </div>
+            </div>
+            <!-- Baris 2: Label -->
+            <div class="triase-dash-row">
+                <div class="triase-dash-card card-merah">
+                    <div class="triase-dash-info">
+                        <div class="triase-dash-num">{DASH_MERAH}</div>
+                        <div class="triase-dash-lbl">Label Merah</div>
+                    </div>
+                    <i class="fas fa-heartbeat triase-dash-icon"></i>
+                </div>
+                <div class="triase-dash-card card-kuning">
+                    <div class="triase-dash-info">
+                        <div class="triase-dash-num">{DASH_KUNING}</div>
+                        <div class="triase-dash-lbl">Label Kuning</div>
+                    </div>
+                    <i class="fas fa-exclamation-triangle triase-dash-icon"></i>
+                </div>
+                <div class="triase-dash-card card-hijau">
+                    <div class="triase-dash-info">
+                        <div class="triase-dash-num">{DASH_HIJAU}</div>
+                        <div class="triase-dash-lbl">Label Hijau</div>
+                    </div>
+                    <i class="fas fa-walking triase-dash-icon"></i>
+                </div>
+                <div class="triase-dash-card card-hitam">
+                    <div class="triase-dash-info">
+                        <div class="triase-dash-num">{DASH_HITAM}</div>
+                        <div class="triase-dash-lbl">Label Hitam</div>
+                    </div>
+                    <i class="fas fa-skull triase-dash-icon"></i>
+                </div>
+            </div>
+        </div>
+        <!-- End Dashboard -->
+
         <div class="form-bg padding-10">
             <fieldset  class="fth">
                 <div>
@@ -234,7 +388,7 @@ function bukaHalamanCariPasien(ptrid, nama, nik) {
             <input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
         </footer>
     </form>
-    <!-- END DYNAMIC BLOCK: myform --> 
+    <!-- END DYNAMIC BLOCK: myform -->
 
     <table width="100%" class="typ1 strp">
         <thead>
