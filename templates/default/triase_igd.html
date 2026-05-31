@@ -731,6 +731,9 @@ function loadTriaseForm(ptrid, callback) {
             if (typeof setupUncheckableRadios  === 'function') setupUncheckableRadios(
                 document.getElementById('form_triase_main')
             );
+	
+	    if (typeof makeATSLabelReadonly    === 'function') makeATSLabelReadonly();
+            if (typeof autoFillDateTime        === 'function') autoFillDateTime();
 
             // Jalankan callback setelah form siap
             if (typeof callback === 'function') {

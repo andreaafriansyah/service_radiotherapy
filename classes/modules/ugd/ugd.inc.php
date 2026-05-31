@@ -1297,7 +1297,7 @@ $findLatestSOAP->moveNext();
 				$addSQL .= " AND pt.doctor_id = '".$doctor_id."'";
 			}
 
-			$sql_cb = "SELECT name_real, pid AS doc_id FROM person WHERE is_doctor IS TRUE OR pid = 1 ORDER BY name_real";
+			$sql_cb = "SELECT name_real, pid AS doc_id FROM person WHERE is_doctor IS TRUE OR pid = 1 OR is_nurse IS TRUE ORDER BY name_real";
 			$rs_cb = $base->dbQuery($sql_cb);
 
 			$cmbdoc = $rs_cb->getmenu2('doctor_id', $doctor_id, true, false, 0, 'id="doctor_id" class="textbox" style="width:100%;"');
@@ -1619,7 +1619,7 @@ $findLatestSOAP->moveNext();
 			}
 
 			if (!empty($nik)) {
-				$check_pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' LIMIT 1");
+				$check_pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' AND pid > 1 LIMIT 1");
 			}
 			
 			$current_prefix = 'TRIASE-' . date('Ym') . '-';
@@ -1720,7 +1720,7 @@ $findLatestSOAP->moveNext();
 			
 			$alid_triase = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase' LIMIT 1");
 			if (!$alid_triase) {
-				$alid_triase = 478;
+				$alid_triase = 908;
 			}
 			
 			// Validasi
@@ -1755,7 +1755,7 @@ $findLatestSOAP->moveNext();
 				'data_json' => $data_json,
 				'tanggal'   => 'NOW()',
 				'create_id' => $_SESSION['userdata']->pid,
-				'is_final'  => 'f'
+				'is_final'  => 't'
 			);
 		
 			$sql_askep = $base->db->GetInsertSQL($rs_askep, $rec_askep);

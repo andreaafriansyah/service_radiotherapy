@@ -1118,7 +1118,12 @@
         </div>
 
         <div class="sig-name">{VPETUGAS_TRIASE}</div>
-        <div class="sig-role">Petugas Triase</div>
+        <div class="sig-role" style="margin-bottom: 10px;">Petugas Triase</div>
+
+	<div class="sig-datetime" style="display: flex; gap: 5px; justify-content: center; align-items: center; font-size: 12px;">
+		<input type="date" name="tanggal_ttd" id="tanggal_ttd" myid="check_cara" class="form-control" style="padding: 4px; border: 1px solid #ccc; border-radius: 4px;">
+		<input type="time" name="waktu_ttd" id="waktu_ttd" myid="check_cara" class="form-control" style="padding: 4px; border: 1px solid #ccc; border-radius: 4px;">
+	</div>
     </div>
 
     <input type="hidden" name="active_tab" id="active_tab" value="dewasa">
@@ -1540,10 +1545,17 @@ function PopupCenter(url, title, w, h) {
     if (window.focus) win.focus();
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-    detectAndSwitchTab();
-    setupUncheckableRadios(document.getElementById('form_triase_main'));
-    setupAutoFillListeners();
-    makeATSLabelReadonly(); 
-});
+function autoFillDateTime() {
+    const now = new Date();
+    const elDate = document.getElementById("tanggal_ttd");
+    const elTime = document.getElementById("waktu_ttd");
+
+    if (elDate && !elDate.value) {
+        elDate.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    }
+    if (elTime && !elTime.value) {
+        elTime.value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+}
+
 </script>
