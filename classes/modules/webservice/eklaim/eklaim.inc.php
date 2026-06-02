@@ -24435,7 +24435,7 @@ function sub_patient_icd9($base){
       $cost_weight          = $rs->fields['cost_weight'];
       $sub_acute_weight     = $rs->fields['sub_acute_weight'];
       $chronic_weight       = $rs->fields['chronic_weight'];
-      $total_cost_weight    = $rs->fields['total_cost_weight']
+      $total_cost_weight    = $rs->fields['total_cost_weight'];
       $nbr                  = $rs->fields['nbr'];
 
       $datetimeString = $rs->fields['modify_time'];
