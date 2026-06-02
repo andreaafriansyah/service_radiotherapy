@@ -7261,8 +7261,8 @@ print_r($response);
             die("<script>var x = screen.width/2 - 450/2; var y = screen.height/2 - 500/2; window.open('{$base->kcfg['url']}login.php?mod=mainlogin&submod=" . $submod . "&subcmd=" . $subcmd . "&" . MYSID . "', 'blew', 'width=450, height=400,left='+x+',top='+y);</script>");
         }
 
-        // $tpl = $base->_get_tpl("eklaim/detail_eclaim_popup.html"); // eklaim_separation
-        $tpl = $base->_get_tpl("eklaim/detail_eclaim_popup_new.html");
+        $tpl = $base->_get_tpl("eklaim/detail_eclaim_popup.html"); // eklaim_separation
+        // $tpl = $base->_get_tpl("eklaim/detail_eclaim_popup_new.html");
         $tpl->defineDynamicBlock(array('row_icd9', 'row_icd10', 'row_diagina', 'row_proina')); // update_ina_grouper
         $regpid            = $this->get_var('regpid');
         $kelas_rs        = 'KELAS ' . $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='kelas_rs'");
