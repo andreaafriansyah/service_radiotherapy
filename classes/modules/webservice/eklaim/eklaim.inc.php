@@ -23662,7 +23662,11 @@ function sub_patient_icd9($base){
     $mdc_description = $response_log['response_idrg']['mdc_description'];
     $drg_code        = $response_log['response_idrg']['drg_code'];
     $drg_description = $response_log['response_idrg']['drg_description'];
-    $nbr             = $response_log['response_idrg']['nbr'];
+    $cost_weight        = $response_log['response_idrg']['cost_weight'];
+    $sub_acute_weight   = $response_log['response_idrg']['sub_acute_weight'];
+    $chronic_weight     = $response_log['response_idrg']['chronic_weight'];
+    $total_cost_weight  = $response_log['response_idrg']['total_cost_weight'];
+    $nbr                = $response_log['response_idrg']['nbr'];
 
     $topup_options_raw = isset($response_log['response_idrg']['topup_options']) ? $response_log['response_idrg']['topup_options'] : array();
     $topup_options     = array();
@@ -23704,6 +23708,10 @@ function sub_patient_icd9($base){
       $record['modify_id']        = $this->S['userdata']->pid;
       $record['modify_time']      = 'now()';
       $record['user_idrg']	  = $this->S['userdata']->pid;
+      $record['cost_weight']      = $cost_weight;
+      $record['sub_acute_weight'] = $sub_acute_weight;
+      $record['chronic_weight']   = $chronic_weight;
+      $record['total_cost_weight']= $total_cost_weight;
       $record['nbr']              = $nbr;
 
       $record['topup_codes']      = null;
@@ -23739,6 +23747,11 @@ function sub_patient_icd9($base){
       'header'          => 'Hasil Grouping iDRG',
       'bg_color_header' => '#fff',
       'bg_color_body'   => '#fff',
+      'cost_weight'       => $cost_weight,
+      'sub_acute_weight'  => $sub_acute_weight,
+      'chronic_weight'    => $chronic_weight,
+      'total_cost_weight' => $total_cost_weight,
+      'nbr'               => $nbr,
       'topup_options'     => $topup_options,
       'topup_codes'       => '',
       'total_klaim'       => floatval($total_cost_weight) * floatval($nbr),
@@ -24419,6 +24432,10 @@ function sub_patient_icd9($base){
       $mdc_description      = $rs->fields['mdc_description'];
       $drg_code             = $rs->fields['drg_code'];
       $drg_description      = $rs->fields['drg_description'];
+      $cost_weight          = $rs->fields['cost_weight'];
+      $sub_acute_weight     = $rs->fields['sub_acute_weight'];
+      $chronic_weight       = $rs->fields['chronic_weight'];
+      $total_cost_weight    = $rs->fields['total_cost_weight']
       $nbr                  = $rs->fields['nbr'];
 
       $datetimeString = $rs->fields['modify_time'];
@@ -24442,6 +24459,10 @@ function sub_patient_icd9($base){
         'bg_color_body'   => $bg_color_body,
         'pointer_events'  => $pointer_events,
         'is_final_idrg'   => $rs->fields['is_final_idrg'],
+        'cost_weight'       => $cost_weight,
+        'sub_acute_weight'  => $sub_acute_weight,
+        'chronic_weight'    => $chronic_weight,
+        'total_cost_weight' => $total_cost_weight,
         'nbr'               => $nbr,
         
         'topup_codes'       => $rs->fields['topup_codes'],
