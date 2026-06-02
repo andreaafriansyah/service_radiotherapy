@@ -405,7 +405,7 @@ class report_penjualan_obat extends modules
 						$subtotal = 0;
 						$total = 0;					
 					}*/
-				    $wacc   = $base->dbGetOne("SELECT get_avg_value('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+				    $wacc   = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
                     $amount = $wacc * $rs->fields['banyak'];
                     $profit = floatval($rs->fields['amount']) - $amount;
 					

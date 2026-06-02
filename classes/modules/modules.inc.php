@@ -786,7 +786,27 @@ class Modules
 	
 		return $diag;
   }/*}}}*/
-  
+
+	function getContents($str, $startDelimiter, $endDelimiter)
+	{
+		$contents = array();
+		$startDelimiterLength = strlen($startDelimiter);
+		$endDelimiterLength = strlen($endDelimiter);
+		$startFrom = $contentStart = $contentEnd = 0;
+
+		while (false !== ($contentStart = strpos($str, $startDelimiter, $startFrom))) {
+		$contentStart += $startDelimiterLength;
+		$contentEnd = strpos($str, $endDelimiter, $contentStart);
+		if (false === $contentEnd) {
+			break;
+		}
+		$contents[] = substr($str, $contentStart, $contentEnd - $contentStart);
+		$startFrom = $contentEnd + $endDelimiterLength;
+		}
+		
+		return $contents;
+	}  
+
     /** Function untuk crop image.**/
   #
   function cropImage($nw, $nh, $source, $stype, $dest)/*{{{*/
@@ -3937,7 +3957,13 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 	{
 		$userid = $_SESSION['userdata']->pid;
   		$oldmapid = 0;
-  		$ok = false;
+		$ok = false;
+
+		# delete dulu semua
+		$sql = "DELETE FROM icd9_for_mst WHERE bphid = $bphid AND reff_id = $reff_id";
+		$ok = $base->dbQuery($sql);
+
+		# baru insert ulang
 		foreach ($arr_aui as $k => $aui){
 			$data['code']	= $code[$aui];
 			$data['bphid']  = $bphid;
@@ -3962,15 +3988,12 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
   				$sql = $base->db->GetUpdateSQL($rs, $data);
   			}
 
-			$oldauiArr[] = "'".trim($aui)."'";
+			$oldcodeArr[] = "'".trim($code[$aui])."'";
 
   			$ok = $base->dbQuery($sql);
 		}
 
-		$oldaui = implode(',', $oldauiArr);
-
-		$sql = "DELETE FROM icd9_for_mst WHERE bphid = $bphid AND reff_id = $reff_id AND code NOT IN ($oldaui)";
-  		$ok = $base->dbQuery($sql);
+		$oldcode = implode(',', $oldcodeArr);
 	}
 
 	function _showDetailIcd9_Mst ($base, $tpl, $reff_id = 0, $bphid = 0) /*{{{*/
@@ -3980,7 +4003,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
   		$sqld = "SELECT b.aui, b.cui, a.code, b.str,
 				(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, b.snomedct_procedure_code
   				FROM icd9_for_mst a
-  				INNER JOIN icd9_rel b ON b.aui = a.code
+  				INNER JOIN icd9_rel b ON b.code = a.code
 				LEFT JOIN icd9 c ON (c.aui = b.aui)
   				WHERE a.reff_id = $reff_id AND a.bphid = $bphid
   				ORDER BY a.code";
@@ -5011,6 +5034,57 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 				
 				return $rs_name;
 		}
+
+	function renderForeach($text, $form_data) {
+    // Tangkap pola foreach dengan atau tanpa index
+    $pattern = '/@foreach\(\s*\$(\w+)\s+as\s*(?:\$(\w+)\s*=>\s*)?\$(\w+)\s*\)(.*?)@endforeach/s';
+
+    return preg_replace_callback($pattern, function($matches) use ($form_data) {
+        $arrayName = $matches[1];     // nama array di $form_data
+        $indexVar  = ($matches[2]) ? $matches[2] : null; // nama index (bisa null)
+        $itemVar   = $matches[3];     // nama item
+        $innerHtml = $matches[4];     // isi loop
+
+        if (!isset($form_data[$arrayName]) || !is_array($form_data[$arrayName])) {
+            return '';
+        }
+
+        $result = '';
+        $array = $form_data[$arrayName];
+
+        foreach ($array as $i => $value) {
+            $temp = $innerHtml;
+
+            // Ganti {{ $item }} -> nilai
+            $temp = preg_replace_callback('/\{\{\s*\$' . $itemVar . '\s*\}\}/', function() use ($value) {
+                return htmlspecialchars($value, ENT_QUOTES);
+            }, $temp);
+
+            // Ganti {{ $indexVar }} jika ada
+            if ($indexVar) {
+                $temp = preg_replace_callback('/\{\{\s*\$' . $indexVar . '\s*\}\}/', function() use ($i) {
+                    return $i;
+                }, $temp);
+            }
+
+            // Ganti ekspresi seperti {{ $persiapan_kamar_bedah[$i] }}
+            $temp = preg_replace_callback('/\{\{\s*\$(\w+)\s*\[\s*\$?(\w+)\s*\]\s*\}\}/', function($m) use ($form_data, $i, $indexVar) {
+                $key = $m[1];
+                $indexName = $m[2];
+                $indexValue = ($indexName === $indexVar) ? $i : null;
+
+                if ($indexValue !== null && isset($form_data[$key][$indexValue])) {
+                    return htmlspecialchars($form_data[$key][$indexValue], ENT_QUOTES);
+                }
+                return '';
+            }, $temp);
+
+            $result .= $temp;
+        }
+
+        return $result;
+    }, $text);
+  }
 
 
 

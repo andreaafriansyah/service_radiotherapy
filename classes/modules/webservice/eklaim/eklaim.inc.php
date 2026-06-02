@@ -7251,7 +7251,7 @@ print_r($response);
     //  e : edit icd
     function sub_detail_eclaim_popup($base)
     {
-        if($this->S['userdata']->pid == 1) $base->db->debug =true;
+        // if($this->S['userdata']->pid == 1) $base->db->debug =true;
 
         //kalo session login'a habis
         //login ulang dulu, biar ga error nyari NIK'a
@@ -7262,6 +7262,7 @@ print_r($response);
         }
 
         $tpl = $base->_get_tpl("eklaim/detail_eclaim_popup.html"); // eklaim_separation
+        // $tpl = $base->_get_tpl("eklaim/detail_eclaim_popup_new.html");
         $tpl->defineDynamicBlock(array('row_icd9', 'row_icd10', 'row_diagina', 'row_proina')); // update_ina_grouper
         $regpid            = $this->get_var('regpid');
         $kelas_rs        = 'KELAS ' . $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='kelas_rs'");
@@ -23661,6 +23662,25 @@ function sub_patient_icd9($base){
     $mdc_description = $response_log['response_idrg']['mdc_description'];
     $drg_code        = $response_log['response_idrg']['drg_code'];
     $drg_description = $response_log['response_idrg']['drg_description'];
+    $nbr             = $response_log['response_idrg']['nbr'];
+
+    $topup_options_raw = isset($response_log['response_idrg']['topup_options']) ? $response_log['response_idrg']['topup_options'] : array();
+    $topup_options     = array();
+    if (is_array($topup_options_raw))
+    {
+      foreach ($topup_options_raw as $opt)
+      {
+        if (!is_array($opt)) continue;
+        $code = isset($opt['code']) ? $opt['code'] : '';
+        if ($code == '') continue;
+        $topup_options[] = array(
+          'code'        => $code,
+          'description' => isset($opt['description']) ? $opt['description'] : '',
+          'type'        => isset($opt['type']) ? $opt['type'] : '',
+          'cost_weight' => isset($opt['cost_weight']) ? $opt['cost_weight'] : '0',
+        );
+      }
+    }
 
     $mdc_color       = (strpos($mdc_description, 'Unrelated') !== false) ? 'red' : 'black';
     $drg_color       = $mdc_color == 'red' ? 'red' : 'black';
@@ -23684,6 +23704,10 @@ function sub_patient_icd9($base){
       $record['modify_id']        = $this->S['userdata']->pid;
       $record['modify_time']      = 'now()';
       $record['user_idrg']	  = $this->S['userdata']->pid;
+      $record['nbr']              = $nbr;
+
+      $record['topup_codes']      = null;
+      $record['topup_options']    = !empty($topup_options) ? json_encode($topup_options) : null;
 
       $sql    = $base->db->getUpdateSQL($rs,$record);
       $res    = $base->dbQuery($sql);
@@ -23714,10 +23738,138 @@ function sub_patient_icd9($base){
       'status'          => 'normal',
       'header'          => 'Hasil Grouping iDRG',
       'bg_color_header' => '#fff',
-      'bg_color_body'   => '#fff'
+      'bg_color_body'   => '#fff',
+      'topup_options'     => $topup_options,
+      'topup_codes'       => '',
+      'total_klaim'       => floatval($total_cost_weight) * floatval($nbr),
     );
 
     die(json_encode($arr));       
+  }
+
+   function sub_idrg_grouping_stage2($base){
+    $regpid      = $this->get_var('regpid', '', 'int');
+    $no_sep      = $this->get_var('no_sep', '', 'string');
+    $topup_codes = $this->get_var('topup_codes', '', 'string');
+
+    $url                  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim  = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata" => array(
+        "method"  => "grouper",
+        "stage"   => "2",
+        "grouper" => "idrg"
+      ),
+      "data" => array(
+        "nomor_sep"   => $no_sep,
+        "topup_codes" => $topup_codes
+      )
+    );
+
+    $json_request = json_encode($request);
+
+    if ($encript_data_eclaim == 't')
+    {
+      $encrypted    = $this->_mc_encrypt($base, $json_request);
+      $ok           = $this->_eclaim_send_services($url, $encrypted);
+      $response     = $this->_mc_decrypt($base, $ok);
+      $response_log = json_decode($response, true);
+    }
+    else if ($encript_data_eclaim == 'f')
+    {
+      $ok           = $this->_eclaim_send_services($url, $json_request);
+      $response_log = json_decode($ok, true);
+    }
+
+    $codestatus = $response_log['metadata']['code'];
+    $message    = $response_log['metadata']['message'];
+
+    $cost_weight        = isset($response_log['response_idrg']['cost_weight']) ? $response_log['response_idrg']['cost_weight'] : '';
+    $sub_acute_weight   = isset($response_log['response_idrg']['sub_acute_weight']) ? $response_log['response_idrg']['sub_acute_weight'] : '';
+    $chronic_weight     = isset($response_log['response_idrg']['chronic_weight']) ? $response_log['response_idrg']['chronic_weight'] : '';
+    $total_cost_weight  = isset($response_log['response_idrg']['total_cost_weight']) ? $response_log['response_idrg']['total_cost_weight'] : '';
+    $nbr                = isset($response_log['response_idrg']['nbr']) ? $response_log['response_idrg']['nbr'] : '';
+
+    // Hitung total_cost_weight dari penjumlahan komponen + topup terpilih bila API tidak mengirim nilai yang sudah ditambah topup.
+    // Sample dokumentasi 5.10.7 menunjukkan total_cost_weight stage 2 masih sama dengan stage 1, jadi fallback hitung manual.
+    $topup_cost_weight_sum = 0;
+    if (isset($response_log['response_idrg']['topup']) && is_array($response_log['response_idrg']['topup']))
+    {
+      foreach ($response_log['response_idrg']['topup'] as $t)
+      {
+        if (is_array($t) && isset($t['cost_weight'])) $topup_cost_weight_sum += floatval($t['cost_weight']);
+      }
+    }
+    $combined_total = floatval($cost_weight) + floatval($sub_acute_weight) + floatval($chronic_weight) + $topup_cost_weight_sum;
+    if ($combined_total > floatval($total_cost_weight)) $total_cost_weight = number_format($combined_total, 2, '.', '');
+
+    $total_klaim = floatval($total_cost_weight) * floatval($nbr);
+
+    // Parse ulang topup_options dari stage 2 response untuk disimpan ke DB (struktur sama dgn stage 1).
+    $topup_options_resp = isset($response_log['response_idrg']['topup_options']) ? $response_log['response_idrg']['topup_options'] : array();
+    $topup_options      = array();
+    if (is_array($topup_options_resp))
+    {
+      foreach ($topup_options_resp as $opt)
+      {
+        if (!is_array($opt) || empty($opt['code'])) continue;
+        $topup_options[] = array(
+          'code'        => $opt['code'],
+          'description' => isset($opt['description']) ? $opt['description'] : '',
+          'type'        => isset($opt['type']) ? $opt['type'] : '',
+          'cost_weight' => isset($opt['cost_weight']) ? $opt['cost_weight'] : '0',
+        );
+      }
+    }
+
+    if ($codestatus == '200')
+    {
+      $base->db->beginTrans();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs  = $base->dbquery($sql);
+
+      $record = array();
+      $record['topup_codes']      = $topup_codes;
+      $record['cost_weight']      = $cost_weight;
+      $record['sub_acute_weight'] = $sub_acute_weight;
+      $record['chronic_weight']   = $chronic_weight;
+      $record['total_cost_weight']= $total_cost_weight;
+      $record['nbr']              = $nbr;
+      $record['modify_id']        = $this->S['userdata']->pid;
+      $record['modify_time']      = 'now()';
+      // Refresh topup_options hanya jika stage 2 mengirim list-nya kembali (defensif: jangan timpa data DB dgn array kosong).
+      if (!empty($topup_options)) $record['topup_options'] = json_encode($topup_options);
+
+      $sql_up = $base->db->getUpdateSQL($rs, $record);
+      $res    = $base->dbQuery($sql_up);
+
+      $type_sync = $this->get_var('cmd', 'idrg_grouping_stage2', 'string');
+      $this->_insert_history_cbg_sync($base, $rs->fields['hcbgid'], $json_request, json_encode($response_log), $this->S['userdata']->pid, $type_sync, $regpid);
+
+      if ($base->db->debug == true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res) $base->db->commitTrans();
+      else      $base->db->rollBackTrans();
+    }
+
+    $arr = array(
+      'response_code'         => $codestatus,
+      'response_msg'          => $message,
+      'topup_codes'           => $topup_codes,
+      'cost_weight'           => $cost_weight,
+      'total_cost_weight'     => $total_cost_weight,
+      'topup_cost_weight_sum' => $topup_cost_weight_sum,
+      'nbr'                   => $nbr,
+      'total_klaim'           => $total_klaim,
+    );
+
+    die(json_encode($arr));
   }
 
   function sub_idrg_final($base){
@@ -23766,6 +23918,7 @@ function sub_patient_icd9($base){
       $record['is_final_idrg'] = 't';
       $record['modify_id']     = $this->S['userdata']->pid;
       $record['modify_time']   = 'now()';
+      
 
       $sql    = $base->db->getUpdateSQL($rs,$record);
       $res    = $base->dbQuery($sql);
@@ -24266,6 +24419,7 @@ function sub_patient_icd9($base){
       $mdc_description      = $rs->fields['mdc_description'];
       $drg_code             = $rs->fields['drg_code'];
       $drg_description      = $rs->fields['drg_description'];
+      $nbr                  = $rs->fields['nbr'];
 
       $datetimeString = $rs->fields['modify_time'];
       $cleanDatetime = substr($datetimeString, 0, 19);
@@ -24287,7 +24441,12 @@ function sub_patient_icd9($base){
         'bg_color_header' => $bg_color_header,
         'bg_color_body'   => $bg_color_body,
         'pointer_events'  => $pointer_events,
-        'is_final_idrg'   => $rs->fields['is_final_idrg']
+        'is_final_idrg'   => $rs->fields['is_final_idrg'],
+        'nbr'               => $nbr,
+        
+        'topup_codes'       => $rs->fields['topup_codes'],
+        'topup_options'     => !empty($rs->fields['topup_options']) ? json_decode($rs->fields['topup_options'], true) : array(),
+        'total_klaim'       => floatval($total_cost_weight) * floatval($nbr),
       );
     }
     die(json_encode($arr));

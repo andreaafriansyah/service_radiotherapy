@@ -125,6 +125,8 @@ class Radiotherapy extends Patient
 		$m = $this->get_var('m', date('m'));
 		$y = $this->get_var('y', date('Y'));
 
+		$pppid = $this->get_var('pppid', '');
+
 		if ($d && $m && $y)
 			$tstamp = mktime(date('G'), 0, 0, $m, $d, $y);
 		else
@@ -351,9 +353,11 @@ class Radiotherapy extends Patient
 		$tpl->assign('additem', $add);
 		// looping data tindakan radiologi
 
+		if($pppid != '')
+			$sql_notin .= " AND a.pppid = $pppid"; 
 
 		$tpl->defineDynamicBlock('rowpaketkunjungan');
-		$sql = "SELECT MAX(CASE WHEN ppk.ppkid IS NULL THEN a.pppid ELSE ppk.ppkid END) AS ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+		$sql = "SELECT (CASE WHEN ppk.ppkid IS NULL THEN a.pppid ELSE ppk.ppkid END) AS ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
 				FROM 
 					paket_pasien_perjanjian a
 					JOIN paket_rawat b on a.prid = b.prid and a.prid = b.prid and b.is_paket_radiotherapy = 't'
@@ -1525,19 +1529,20 @@ class Radiotherapy extends Patient
 		}
 
 		if($ok){
-			$sendHL7 = false;
+			$sendHL7 = 0;
                         if (in_array($this->P['ifirm_id'], $arr_ifirm_bpjs)) {
-                                $sendHL7 = true; 
-                        }else if(!in_array($this->P['ifirm_id'], $arr_ifirm_bpjs) && $cek_order == '') {
-                                $sendHL7 = true; 
+                                $sendHL7 = 1; 
+                        }else {
+                                $sendHL7 = 1; 
 			}
 
-			$is_send_adt = $base->dbQuery("select regpid from regpatient where pid = $pid and is_send_adt is true");
+			$is_send_adt = $base->dbQuery("SELECT 1 FROM regpatient WHERE pid = $pid AND is_send_adt IS TRUE LIMIT 1");
 
-			if($is_send_adt)
-				$sendHL7 = false;
+			if (!$is_send_adt->EOF) {
+			    $sendHL7 = 0;
+			}		
 
-			if ($sendHL7) {
+			if ($sendHL7 == 1) {
      			 	$adtResult = $this->_send_adt($base, $regpid);
 				$msg = $adtResult['message'];
 				if (!$adtResult['status']) {
@@ -2113,16 +2118,22 @@ class Radiotherapy extends Patient
 		switch ($rs_px->fields['status']) {
 			case 'Tidak Menikah':
 				$status_nikah = 'S';		
+				break;
 	 	       	case 'Belum Nikah':
-            			$status_nikah = 'S'; // Single
+				$status_nikah = 'S'; // Single
+				break;
 		        case 'Menikah':
-		            	$status_nikah = 'M'; // Married
+				$status_nikah = 'M'; // Married
+				break;
 		        case 'Janda':
-            			$status_nikah = 'W'; // Widowe
+				$status_nikah = 'W'; // Widowe
+				break;
         		case 'Duda':
-            			$status_nikah = 'D'; // Divorced
+				$status_nikah = 'D'; // Divorced
+				break;
         		default:
-			        $status_nikah = 'U'; // Unknown / kosong
+				$status_nikah = 'U'; // Unknown / kosong
+				break;
     		}
 
                 // Isi HL7 message

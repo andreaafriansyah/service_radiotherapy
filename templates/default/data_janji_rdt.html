@@ -19,6 +19,7 @@
 	if(schedule_number != 0 || schedule_number != '0'){
 		alert('Gagal Hapus Perjanjian! Silahkan Hapus lewat Mosaiq.');
                 window.location.reload();
+		return false;
 	}
 
         if(confirm("Anda yakin akan membatalkan perjanjian ini ?"))

@@ -4629,8 +4629,8 @@ class webservice_jknv2 extends Modules
 
 		if($kode_update == 3 || $kode_update == 6 || $kode_update == 7){
 			//Jika taskid 6 atau 7, Cek taskid 3 s/d 5 nya
-			if($kode_update == 6) $ls_status = " AND a.status IN ('3', '4', '5', '-5') ";
-			elseif($kode_update == 7) $ls_status = " AND a.status IN ('6') ";
+			if($kode_update == 6) $ls_status = " AND a.status IN ('3', '4') ";
+			elseif($kode_update == 7) $ls_status = " AND a.status IN ('5','-5','6') ";
 			elseif($kode_update == 3) $ls_status = " AND a.status IN ('1','2') AND a.kode_booking_asal IS NOT NULL ";
 			$cek_data_lama = $base->dbQuery("SELECT a.* FROM log_waktu_jkn a 
 								WHERE a.kode_booking = '".$kode_booking."' 
@@ -4653,13 +4653,16 @@ class webservice_jknv2 extends Modules
 							} else if ($kode_update == 7 && $cek_data_lama->fields['status'] == 6) {
 								$send = $this->sub_send_log_jkn($base, $kode_booking, $cek_data_lama->fields['status'], $regpid);
 								if (!in_array($send['status_code'], array(200, 208))) $sent_prev = 'f';
-							}
+							} else if ($kode_update == 7 && in_array($cek_data_lama->fields['status'], array(5, -5))) {
+                                                                $send = $this->sub_send_log_jkn($base, $kode_booking, $cek_data_lama->fields['status'], $regpid);
+                                                                if (!in_array($send['status_code'], array(200, 208))) $sent_prev = 'f';
+                                                        }
 
 							if($sent_prev == 'f' || strtolower(trim($arr[@intval($cek_data_lama->fields['status'])-1])) == 't'){ // tambahan kalo memang dari config nya di false
 								$response['metadata']['code'] = -998;
 								$response['metadata']['message'] = 'Terdapat data taskid '.$cek_data_lama->fields['status'].' pada kode booking '.$kode_booking.' belum selesai terkirim';
 								$resp = serialize($this->_replace_karakter($response, "'", "`"));
-								$skip = 't';
+								if($kode_update != 7) $skip = 't';
 							}
 						}
 					}else{
@@ -4941,6 +4944,7 @@ class webservice_jknv2 extends Modules
         $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
         $kode_booking = $this->get_var('kode_booking','');
         $tipe = $this->get_var('tipe','');
+	$bypass = $this->get_var('bypass','','txt');
 
         if($tipe == 'hapus_data'){
                 $bulan_hapus = @intval(preg_replace("/[^0-9]/", "", $this->get_var('bulan_hapus')));
@@ -4998,7 +5002,7 @@ class webservice_jknv2 extends Modules
                                 $rs->moveNext();
                         }
                         if($ls_lwjid != ''){
-                                $this->sub_act_send_back_jkn_mobile($base,$ls_lwjid);
+                                $this->sub_act_send_back_jkn_mobile($base,$ls_lwjid,$bypass);
                         }else{
 				die('Tidak ada data yang perlu dikirim ulang');
                         }
@@ -5929,7 +5933,7 @@ ORDER BY MAX(x.create_time) DESC";
                 return $req;
   } /*}}}*/
 
-  function sub_act_send_back_jkn_mobile($base, $data_cron='') /*{{{*/
+  function sub_act_send_back_jkn_mobile($base, $data_cron='', $bybass='') /*{{{*/
   {
 	$data_kirim_ulang = $this->get_var('data_kirim_ulang',$data_cron);
 	$petugas_id = ($data_cron != '') ? -9999 : $this->S['userdata']->pid;
@@ -5965,7 +5969,7 @@ ORDER BY MAX(x.create_time) DESC";
 					   elseif($rs->fields['status'] == -4) $id_kirim = 10;
              elseif($rs->fields['status'] == -5) $id_kirim = 11; // antfarm_jkn
 
-					   if($this->sub_get_config_send_jkn($base,$id_kirim)){ // Cek config pengiriman
+					   if($this->sub_get_config_send_jkn($base,$id_kirim) || $bypass == 'yes'){ // Cek config pengiriman
 						   $ok_send = $this->sub_send_log_jkn($base, $rs->fields['kode_booking'], $rs->fields['status'], $rs->fields['regpid']);
 						   $msg .= "[".$rs->fields['kode_booking']." ".$ket."] => (".$ok_send['status_code'].") ".$ok_send['msg']."\n";
 					   }else{

@@ -203,9 +203,10 @@
 
                 $is_doc_need_access = in_array((int)$rs->fields['alid'],$doc_need_access,true) ? 't' : 'f';
 
-                $resume_filename = $no_reg."_".$adlid.".pdf";
-                $resume_filepath = $resume_folder . $resume_filename;
-                $resume_sent = file_exists($resume_filepath) ? 't' : 'f';
+		$resume_filename = $rs->fields['no_reg'] . "_" . $rs->fields['adlid'] . ".pdf";
+		$resume_filepath = $resume_folder . $resume_filename;
+		clearstatcache();
+		$resume_sent = file_exists($resume_filepath) ? 't' : 'f';
 
 
                 $data[] = array(
@@ -1223,7 +1224,15 @@ $rsp = $base->dbquery($sqlp);
                                             a.mobile_nr1,a.kecamatan,a.kelurahan,a.kabupaten,a.job,a.addr_str1,a.kerja_ayah, a.nat_id_nr, 
                                             a.birth_place, a.addr_province, a.citizenship 
                                     FROM person a JOIN regpatient b ON a.pid = b.pid WHERE b.regpid = '".$regpid."'");
-            $s_diff = date_diff(date_create($rsi->fields['date_birth']) ,date_create(date('Y-m-d')));
+	    $s_diff = date_diff(date_create($rsi->fields['date_birth']) ,date_create(date('Y-m-d')));
+
+	    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	    $arr_ifirm_bpjs = array_map('trim', explode(",", $ifirm_bpjs));
+	    $is_bpjs = 0;
+	    if(in_array($rs_header->fields['ifirm_id'], $arr_ifirm_bpjs)){
+		$is_bpjs = 1;
+	    }
+	
 
             if($s_diff->y > 0){
                     if($s_diff->m > 0){
@@ -1327,19 +1336,103 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                      . '</option>';
 
                 $rs_antibiotik->MoveNext();
+	    }
+
+	    $is_ranap = $base->dbGetOne("select is_inpatient from regpatient where regpid=".$regpid);
+            $tgl_regisnya = $base->dbGetOne("select to_char(reg_date,'dd-mm-yyyy') from regpatient where regpid=".$regpid);
+            if($is_ranap == 't'){
+                $sql_soap = "SELECT * FROM kunjungan_dokter WHERE regpid = $regpid ORDER BY tgl_kunjungan DESC LIMIT 1";
+                $rs_soap = $base->dbQuery($sql_soap);
+            } else {
+                $sql_soap = "SELECT * FROM ops_diagnosa WHERE regpid = $regpid ORDER BY diag_date DESC LIMIT 1";
+                $rs_soap = $base->dbQuery($sql_soap);
             }
+
+            $keluhan_utamanya = "";
+            $penyakit_dahulunya = "";
+	    $terapinya = "";
+	    while(!$rs_soap->EOF){
+    		$rs_soap->fields['subjective'] = htmlentities($rs_soap->fields['subjective']);
+                $rs_soap->fields['objective'] = htmlentities($rs_soap->fields['objective']);
+            	$rs_soap->fields['assesment'] = htmlentities($rs_soap->fields['assesment']);
+            	$rs_soap->fields['planning'] = htmlentities($rs_soap->fields['planning']);
+           	$rs_soap->fields['intruksi'] = htmlentities($rs_soap->fields['intruksi']);
+
+    	        $s_cchpi= $this->getContents($rs_soap->fields['subjective'],'[CCHPI]','[/CCHPI]');
+                if ( isset($s_cchpi[0]) )
+                {
+                    $keluhan_utamanya = trim($s_cchpi[0]);
+                }
+
+                $p_terapi= $this->getContents($rs_soap->fields['planning'],'[ADVICE]','[/ADVICE]');
+                if ( isset($p_terapi[0]) )
+                {
+                    $terapinya = trim($p_terapi[0]);
+                }
+
+                $rs_soap->moveNext();
+	    }
+
+	    $html_form_data = $rs->fields['form_data'];
+	    $html_form_data = $this->renderForeach($html_form_data, []);
+
+	    $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+	    $ifirm_icd10 = explode(',', $ifirm_icd10);
+	    $show_icd10_admedika = 'f';
+	    if(in_array($regData->fields['ifirm_id'], $ifirm_icd10)){
+	    	$show_icd10_admedika = 't';
+	    }
+
+	    $mandatory_for_icd10 = 'f';
+	    if($regpid){
+		if($show_icd10_admedika == 't'){
+			$mandatory_for_icd10 = 't';
+		}
+	    }
+        
+	    $data_px_sebelum = $base->dbQuery("SELECT regpid, is_inpatient FROM regpatient WHERE pid = $pid AND regpid < $regpid ORDER BY regpid DESC LIMIT 1");
+	    if(!$data_px_sebelum->EOF){
+		    $regpid_sebelum = $data_px_sebelum->fields['regpid'];
+		    if($data_px_sebelum == 't'){
+        	        $sql_soap = "SELECT * FROM kunjungan_dokter WHERE regpid = $regpid_sebelum ORDER BY tgl_kunjungan DESC LIMIT 1";
+                	$rs_soap = $base->dbQuery($sql_soap);
+	            } else {
+        	        $sql_soap = "SELECT * FROM ops_diagnosa WHERE regpid = $regpid_sebelum ORDER BY diag_date DESC LIMIT 1";
+                	$rs_soap = $base->dbQuery($sql_soap);
+		    }
+
+		    while(!$rs_soap->EOF){
+	                $rs_soap->fields['subjective'] = htmlentities($rs_soap->fields['subjective']);
+        	        $rs_soap->fields['objective'] = htmlentities($rs_soap->fields['objective']);
+                	$rs_soap->fields['assesment'] = htmlentities($rs_soap->fields['assesment']);
+                	$rs_soap->fields['planning'] = htmlentities($rs_soap->fields['planning']);
+                	$rs_soap->fields['intruksi'] = htmlentities($rs_soap->fields['intruksi']);
+
+			$s_cchpi= $this->getContents($rs_soap->fields['subjective'],'[CCHPI]','[/CCHPI]');
+	                if ( isset($s_cchpi[0]) )
+        	        {
+                	    $penyakit_dahulunya = trim($s_cchpi[0]);
+                	}
+
+			$rs_soap->moveNext();
+		    }
+	    }
 
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
 		'REGNUM'	    => $rs_header->fields['no_reg'],						
-                'DATA'              => $rs->fields['form_data'],
+                'DATA'              => $html_form_data,
                 'RESULTS'           => $results,
                 'MSG_ERR'           => $results_404,
                 // 'DATA'              => $dom->saveHTML(),
 		'PID_NEW'	    => $pid2,
                 'ALID'              => $alid ?: $rs->fields['alid'],
+		'IFORM'		    => $rs->fields['iform'],
+		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
+		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
+		'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
@@ -1420,7 +1513,10 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
                 'VJOB'     => ($rsi->fields['title'] == 'Tn.' || $rsi->fields['title'] == 'Ny.' || $rsi->fields['title'] == 'Nn.') ? $rsi->fields['job'] : $rsi->fields['kerja_ayah'] ,
                 'JOB'     => ($rsi->fields['title'] == 'Tn.' || $rsi->fields['title'] == 'Ny.' || $rsi->fields['title'] == 'Nn.') ? $rsi->fields['job'] : $rsi->fields['kerja_ayah'] ,
 
-                'NO_KTP' => $rsi->fields['nat_id_nr'],
+		'NO_KTP' => $rsi->fields['nat_id_nr'],
+		'KELUHAN_UTAMA'   => $keluhan_utamanya,
+		'PENYAKIT_DAHULU' => $penyakit_dahulunya != '' ? $penyakit_dahulunya : '',
+                'RENCANA_TERAPI' => $terapinya != '' ? $terapinya : '',
                         'AGAMA'         => $rsi->fields['religion'],
                 'SUKU'          => $rsi->fields['ethnic_orig'],
                 'NAME_REAL' => $rsi->fields['name_real'],
@@ -1476,7 +1572,8 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		'VUSER_ID' => $this->S['userdata']->pid,
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
-                'IS_DOC' => $isDoc,
+		'IS_DOC' => $isDoc,
+		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : ''
             ));
 
         //combo buat tenaga medis by rino 
@@ -1721,7 +1818,10 @@ WHERE
 		    'VDATA_KHUSUS' => $json_khusus ,
 		    'VCEK_IGD' => $cek_igd,
 		    'VIGD_ROW' => $dt_poli_man,
-		    'VCEK_PROCEDURE_PATIENT' => $sql_cek_procedure
+		    'VCEK_PROCEDURE_PATIENT' => $sql_cek_procedure,
+		    'KELUHAN_UTAMA' => $keluhan_utamanya != '' ? $keluhan_utamanya : '',
+                    'PENYAKIT_DAHULU' => $penyakit_dahulunya != '' ? $penyakit_dahulunya : '',
+                    'RENCANA_TERAPI' => $terapinya != '' ? $terapinya : '',
                 ));
             }
 
@@ -2007,6 +2107,7 @@ WHERE
             }, $data_raw) : array();
             $data = (object) $data_raw;
             $t = $rs->fields['form_data'];
+	    $t = $this->renderForeach($t, $data);
             $judul = $rs->fields['listname'];
 
             /*
@@ -2273,7 +2374,17 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 $rs_antibiotik->MoveNext();
             }
 
+	  $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+	  $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+            $ifirm_icd10 = explode(',', $ifirm_icd10);
+            $show_icd10_admedika = 'f';
+            if(in_array($ifirm_id, $ifirm_icd10)){
+                $show_icd10_admedika = 't';
+            }
+
         $tpl->assign(array(
+		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
+                'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PRINT'             => 't',
                 'opt_doctor'               => $opt_doctor,
                 'opt_nurse'                => $opt_nurse,
@@ -2815,7 +2926,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $regnum = $this->get_var('regnum');
             $regpid = intval($this->get_var('regpid'));
 
-            $sql = "SELECT a.form_data, a.print_data, b.*
+            $sql = "SELECT a.form_data, a.print_data, a.iform, b.*
                         -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
                         --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
                         , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
@@ -3016,6 +3127,19 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                     "(document.getElementById('form_triase_main') || document).querySelectorAll('.tab-btn').forEach",
                     $form_data_html
                 );
+	$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+	$ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+            $ifirm_icd10 = explode(',', $ifirm_icd10);
+            $show_icd10_admedika = 'f';
+            if(in_array($ifirm_id, $ifirm_icd10)){
+                $show_icd10_admedika = 't';
+            }
+
+            $mandatory_for_icd10 = 'f';
+            if($regpid){
+                if($show_icd10_admedika == 't'){
+                        $mandatory_for_icd10 = 't';
+                }
             }
 
             $tpl->Assign(array(
@@ -3024,6 +3148,10 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'DATA'              => $form_data_html,
                 'ADLID'             => $adlid,
                 'ALID'              => $rs->fields['alid'],
+		'IFORM'		    => $rs->fields['iform'],
+		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
+		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
+                'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PID'               => $pid,
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'chk_butuh_verif'   => ($rs->fields['butuh_verif'] == 't') ? 'checked="checked"' : '',
@@ -3707,13 +3835,18 @@ function sub_historyAskepForm (&$base) /*{{{*/
 
                 case 'medication':
                     $sql = "SELECT mb.kfa_poa pid,
-                                concat(mb.kfa_poa, ' - ', mb.nama_brg) nama,
-                                td.medis_type med_type
+                                        concat(mb.kfa_poa, ' - ', mb.nama_brg) nama,
+                                        td.medis_type med_type,
+                                        mb.dosis dosis, split_part(td.signa, 'DD', 1) frekuensi,
+                                        td.lama_penggunaan periode,
+                                        td.waktu_minum || ' - ' || td.waktu_minum_tambahan maksimal,
+                                        td.kode_satuan unit
                                 from transaksi t
                                 join transaksi_d td ON td.kode_trans = t.kode_trans
                                 join mst_barang mb on mb.kode_brg = td.kode_brg
                                 where t.noreg = '$regpid'
-                                group by mb.kfa_poa, mb.nama_brg, t.kode_trans, mb.route, td.medis_type
+                                group by mb.kfa_poa, mb.nama_brg, t.kode_trans, mb.route, td.medis_type,mb.dosis, td.lama_penggunaan,
+                                        td.waktu_minum, td.waktu_minum_tambahan, td.kode_satuan, td.kode_satuan, td.signa
                                 order by t.tanggal
                             ";
                     break;
@@ -3765,11 +3898,9 @@ function sub_historyAskepForm (&$base) /*{{{*/
                     break;
 
                 case 'ucum':
-                    $sql = "SELECT code pid,
-                                code nama,
-                                description display
-                                FROM mst_satuan_ucum
-                                ORDER BY code
+                    $sql = "select kode_satuan pid, satuan nama, display_hl7 display 
+				from mst_satuan
+				order by kode_satuan asc
                             ";
                     break;
 
@@ -4942,14 +5073,16 @@ function sub_historyAskepForm (&$base) /*{{{*/
 
         $target_full = $basedir.$target_file;
 
+	clearstatcache();
+
 	//Block jika sudah ada filenya
-	if (file_exists($target_full)) {
-		echo json_encode([
-			'success' => false,
-			'message' => 'Dokumen tersebut sudah ada di portal.'
-		]);
-		die();
-	}
+	 if (file_exists($target_full)) {
+               echo json_encode([
+                       'success' => false,
+                       'message' => 'Dokumen tersebut sudah ada di portal.'
+               ]);
+               die();
+       }
 
         if (!copy($source_file,$target_full)) {
             die(json_encode([
@@ -4964,6 +5097,107 @@ function sub_historyAskepForm (&$base) /*{{{*/
         ]);
 
         die();
+    }
+
+    function sub_apiInsertIcdPatient($base){
+    	$id = $this->get_var('id', null, 'txt');
+	$regpid = $this->get_var('regpid', null, 'txt');
+
+	if($id == null || $regpid == null){
+		die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));
+	}
+
+	$icd = $base->dbQuery("SELECT icdid FROM icd10 WHERE icdid = '$id'");
+	if($icd->EOF){
+		die(json_encode(array('success'=>false,'message'=>'Kode ICD tidak ditemukan')));
+	}
+	$icdid = $icd->fields['icdid'];
+
+	$regis = $base->dbQuery("SELECT pid FROM regpatient WHERE regpid = $regpid");
+	if($regis->EOF){
+		die(json_encode(array('success'=>false,'message'=>'Registrasi tidak ditemukan')));
+	}
+	$pid = $regis->fields['pid'];
+
+        $check_exist = $base->dbQuery("SELECT paid FROM patient_icd WHERE regpid = $regpid AND icdid = $icdid");
+        // kalo udah ada gak perlu insert lagi, return success true saja biar insert ke resume medis nya
+        if(!$check_exist->EOF){
+                die(json_encode(array('success'=>true,'message'=>'ICD 10 sudah ada di patient ICD')));
+        }
+
+	$sqp = "SELECT DATE_PART('year', AGE(a.date_birth)) as umur
+                    , DATE_PART('month', AGE(a.date_birth)) as umur_bln
+                    , DATE_PART('day', AGE(a.date_birth)) as umur_hari
+              FROM person a
+              WHERE a.pid = $pid";
+	$rp = $base->dbQuery($sqp);
+
+	$umur       = ($rp->fields['umur']) ? $rp->fields['umur'] : 0;
+      	$umur_bln   = ($rp->fields['umur_bln']) ? $rp->fields['umur_bln'] : date('m');
+      	$umur_hari  = ($rp->fields['umur_hari']) ? $rp->fields['umur_hari'] : date('d');
+
+	$rec['umur'] = $umur;
+	$rec['umur_bln'] = $umur_bln;
+	$rec['umur_hari'] = $umur_hari;
+	$rec['icdid'] = $icdid;
+	$rec['regpid'] = $regpid;
+	$rec['create_id'] = $this->S['userdata']->pid;
+	$rec['modify_id'] = $this->S['userdata']->pid;
+
+	$base->db->beginTrans();
+
+	$rs = $base->dbQuery("SELECT * FROM patient_icd WHERE 1=2");
+	$sqli = $base->db->getInsertSQL($rs, $rec);
+	$ok = $base->dbQuery($sqli);
+
+	if($base->db->debug == true){
+		$base->db->rollbackTrans();
+		die('DEBUG');
+	}
+
+	if($ok){
+		$base->db->commitTrans();
+		die(json_encode(array('success'=>true,'message'=>'Berhasil')));
+	} else {
+		$base->db->rollbackTrans();
+		die(json_encode(array('success'=>false, 'message'=>'Server internal error')));
+	}
+    }
+
+    function sub_apiHapusIcdPatient($base){
+	$id = $this->get_var('id', null, 'txt');
+        $regpid = $this->get_var('regpid', null, 'txt');
+
+        if($id == null || $regpid == null){
+                die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));
+        }
+
+        $icd = $base->dbQuery("SELECT icdid FROM icd10 WHERE icdid = '$id'");
+        if($icd->EOF){
+                die(json_encode(array('success'=>false,'message'=>'Kode ICD tidak ditemukan')));
+        }
+        $icdid = $icd->fields['icdid'];
+
+        $regis = $base->dbQuery("SELECT pid FROM regpatient WHERE regpid = $regpid");
+        if($regis->EOF){
+                die(json_encode(array('success'=>false,'message'=>'Registrasi tidak ditemukan')));
+	}
+
+	$base->db->beginTrans();
+	$ok = $base->dbQuery("DELETE FROM patient_icd WHERE icdid = $icdid AND regpid = $regpid");
+
+	if($base->db->debug == true){
+                $base->db->rollbackTrans();
+                die('DEBUG');
+        }
+
+        if($ok){
+                $base->db->commitTrans();
+                die(json_encode(array('success'=>true,'message'=>'Berhasil')));
+        } else {
+                $base->db->rollbackTrans();
+                die(json_encode(array('success'=>false, 'message'=>'Server internal error')));
+        }
     }
 
 	}

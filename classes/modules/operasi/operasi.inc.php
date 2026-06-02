@@ -1536,9 +1536,7 @@ class operasi extends Modules
 
     }
 
-    if(is_array($arr_aui)){
 			$this->_insertIcd9_Mst($base, $code, $otdkid, $arr_aui, 9);
-		}
     
     if($base->db->debug==true)
     {

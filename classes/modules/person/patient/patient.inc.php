@@ -23215,7 +23215,8 @@ WHERE A.did=0";
 		$on_ch_pasien_tipe .= '&reload=yes&'.MYSID;
 		// echo $on_ch_pasien_tipe;
 		$ifirm_id_v=$this->get_var('ifirm_id',$firm_id_upid);
-		$pasien_tipe = $this->get_var('pasien_tipe', 'umum', 'txt');
+		$peid = $this->get_var('peid', '', 'int');
+		$pasien_tipe = $this->get_var('pasien_tipe', '', 'txt');
 		$direct_change = $this->get_var('direct_change', '', 'txt');
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
@@ -23238,7 +23239,10 @@ WHERE A.did=0";
 					}else{
 						$pasien_tipe = 'perusahaan';
 					}
+				} else {
+                                        $pasien_tipe = 'umum';
 				}
+
 				$data_lain = json_decode($data_perjanjian->fields['data_lain']);
 			}
 		}
@@ -23252,7 +23256,6 @@ WHERE A.did=0";
 
 		$no_ktp = $rs->fields['no_ktp'];
 		// ------------------------------------------------
-		$peid = $this->get_var('peid', '', 'int');
 		
 		$id_perujuk_luar = $this->get_var('id_perujuk_luar', '', 'txt');			
 		

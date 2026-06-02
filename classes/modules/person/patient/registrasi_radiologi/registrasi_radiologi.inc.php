@@ -350,12 +350,16 @@ class Registrasi_Radiologi extends Patient
 		}
 
     // looping data tindakan radiologi
-    $romid = $this->get_var('romid',-1);
+    $romid = $this->get_var('romid','', 'int');
+   $peid = $this->get_var('peid', '', 'int');
+    if ($romid == '') $romid = $peid;
+
+   if ($romid != '' ) {
     $data_rsid = $base->dbQuery("SELECT rsid FROM radiologi_order_perj WHERE romid = ".$romid);
     $add = '';
     while (!$data_rsid->EOF) {
       $rsid = $data_rsid->fields['rsid'];
-      $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM radiologi_order_mst_perj WHERE romid = ".$this->get_var('romid'));
+      $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM radiologi_order_mst_perj WHERE romid = ". $romid );
       $fgid = $ifirm_id == '0' || $ifirm_id == null  ? '1' : $base->dbgetone("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_id);
       $sql ="SELECT a.rsid,a.jenis_periksa ,b.tarif_khusus
               FROM radiologi_setup a 
@@ -368,6 +372,8 @@ class Registrasi_Radiologi extends Patient
     }
     $tpl->assign('additem',$add);
     // looping data tindakan radiologi
+	
+    }
 
     $this->tpl = $tpl;
   }/*}}}*/

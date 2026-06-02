@@ -699,18 +699,18 @@ function sendDicomRouterRequest($btn) {
     var originalText = $btn.text();
     $btn.prop('disabled', true).addClass('disabled').text('Mengirim...');
     $.ajax({
-        url: '?mod=pacs_popup&cmd=send_dicom_router_mwl',
+        url: '?mod=pacs_popup&cmd=retry_satusehat_radorder',
         data: { regpid: regpid, roid: roid },
         dataType: 'json'
     }).done(function(resp) {
         if (resp && resp.success) {
-            alert(resp.message || 'Berhasil mengirim ke MWL Dicom Router.');
+            alert(resp.message || 'Berhasil mengirim ke Dicom Router.');
             var $statusLabel = $('.pacs-status-text[data-roid="'+roid+'"]');
             if ($statusLabel.length) {
                 $statusLabel.text(resp.pacs_status || 'SCHEDULED');
             }
         } else {
-            alert((resp && (resp.error || resp.message)) || 'Pengiriman MWL gagal.');
+            alert((resp && (resp.error || resp.message)) || 'Pengiriman gagal.');
             $btn.prop('disabled', false).removeClass('disabled');
         }
     }).fail(function() {
@@ -1236,8 +1236,6 @@ function sendDicomRouterRequest($btn) {
                                     <a href="#" onclick="submitPacsPost(); return false;" title="PACS : View Image">
                                     <img src="images/mark5.gif" alt="View Gambar" />
                                 </a>
-
-                                <a href="?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Remove Worklist" onClick="if(confirm('Apakah anda yakin hapus worklist PACS?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/mark1.gif"></a>
 			    </td>
                         </tr>
                         <tr class="pacs-action-row">

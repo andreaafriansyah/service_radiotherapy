@@ -645,6 +645,12 @@ class Doctor extends Modules
 			$rs_tenaga2=$rs_tenaga->getmenu2('id_tenaga',$this->get_var('id_tenaga',$rs->fields['tmid']),true,false,0,'class=\"textbox\" id =\"id_tenaga\"');
 			$tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
 
+			$sql_coe = "SELECT coename,coeid FROM mst_coe WHERE is_aktif IS TRUE";
+                        $rs_coe = $base->dbquery($sql_coe);
+
+                        $rs_coe2 = $rs_coe->getmenu2('coeid',$this->get_var('coeid',$rs->fields['coeid']),true,false,0,'class=\"textbox\" id =\"coeid\"');
+                        $tpl->assign('COM_COE',$rs_coe2);
+
 		$link_pass = "<input name=\"login_name\" type=\"text\" class=\"textbox\" size=\"30\" maxlength=\"30\"><BR>Password&nbsp;&nbsp;<input name=\"login_pass\" type=\"password\" class=\"textbox\" size=\"15\" maxlength=\"15\">&nbsp;&nbsp;Konfirmasi password&nbsp;&nbsp;<input name=\"login_pass1\" type=\"password\" class=\"textbox\" size=\"15\" maxlength=\"15\">";
 
 		$tpl->assign('VLOGIN_IDD',$link_pass);
@@ -2705,9 +2711,12 @@ $this->tpl = $tpl;
 	          $user_edit = $base->dbQuery("SELECT a.name_real,b.modify_time from person a, doctor_tarif_visite b where a.pid=b.modify_id AND b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
 	          $tgl_edit  = $dp->dbtstamp2stringlong($user_edit->fields['modify_time']);
 	          $history_edit = $user_edit->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit.' ] </p1>';
-						$user_edit_emp = $base->dbQuery("SELECT get_name(b.modify_id) AS name_real,b.modify_time FROM emp b where b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
-						$tgl_edit_emp = $dp->dbtstamp2stringlong($user_edit_emp->fields['modify_time']);
-						$history_edit_emp = $user_edit_emp->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit_emp.' ] </p1>';
+		  $user_edit_emp = $base->dbQuery("SELECT (CASE WHEN b.modify_id < 0 THEN get_name(b.modify_id) ELSE get_name(c.pid) END) AS name_real,b.modify_time 
+							FROM emp b 
+							left join web_users c on b.modify_id = c.login_id
+							where b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
+		  $tgl_edit_emp = $dp->dbtstamp2stringlong($user_edit_emp->fields['modify_time']);
+		  $history_edit_emp = $user_edit_emp->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit_emp.' ] </p1>';
 	      }
         $tpl->AssignDynamic('row', array(
 			'VNO'     => $no+$num,
