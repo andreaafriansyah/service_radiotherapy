@@ -339,7 +339,7 @@
 
     <footer>
         <input type="button" class="btn-primary" value="+ Tambah Menu / Snack"
-            onclick="NewWindow('?mod=konsul_gizi_noheader&cmd=makanan_list2&act=add&is_family={IS_FAMILY}&regpid={VREGPID}&idmak={VIDMAK}&{SID}', 'addmenu','820','650','yes'); return false;">
+            onclick="openAddMenuWithAutoSave(); return false;">
         <input type="button" class="btn-success" value="Simpan" onclick="saveExtraSnack()">
         <input type="button" class="btn-default" name="close" id="close" value="Tutup" 
             onclick="window.opener.location.reload(); window.close();" />
@@ -347,6 +347,19 @@
 </form>
 
 <script>
+function openAddMenuWithAutoSave() {
+    var form = document.getElementById('frm');
+    var formData = new FormData(form);
+    fetch('?mod=konsul_gizi&cmd=save_extra_snack&{SID}', {
+        method: 'POST',
+        body: formData
+    }).catch(function() {
+        // abaikan error, tetap buka popup
+    }).finally(function() {
+        NewWindow('?mod=konsul_gizi_noheader&cmd=makanan_list2&act=add&is_family={IS_FAMILY}&regpid={VREGPID}&idmak={VIDMAK}&{SID}', 'addmenu','820','650','yes');
+    });
+}
+
 function saveExtraSnack() {
     var form = document.getElementById('frm');
     var formData = new FormData(form);

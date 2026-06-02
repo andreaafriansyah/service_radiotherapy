@@ -102,11 +102,12 @@ function sub_controller($base)/*{{{*/
             AND a.is_discharged = 'f'
             AND chg.is_changed = true
             AND NOT EXISTS (
-                SELECT 1
-                FROM makanan mk
-                JOIN makanan_d mkd ON mk.idmak = mkd.idmak
-                WHERE mk.regpid = a.regpid
-            )
+				SELECT 1
+				FROM makanan mk
+				JOIN makanan_d mkd ON mk.idmak = mkd.idmak
+				WHERE mk.regpid = a.regpid
+				AND mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid)
+			)
         ");
 
 		$bell_item = '';
@@ -5620,28 +5621,29 @@ else
 			if ($diet != '')            $addsql2 .= " g.mdid LIKE '%{$diet}%' AND ";
 			if ($bentuk_makanan != '')  $addsql2 .= " g.bentuk_makanan = '{$bentuk_makanan}' AND ";
 
-			$sql = "SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
-                        a.current_dept_nr, a.current_bed_nr, a.bill_status,
-                        b.is_temp_closed AS class_closed,
-                        (CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE b.class_name END) AS class_name,
-                        e.sex, a.is_in_dept, a.is_inpatient,
-                        c.is_temporary_closed AS room_closed,
-                        (CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE c.room_prefix END) AS room_prefix,
-                        c.hrid, c.room_nr,
-                        d.is_temporary_closed AS bed_closed, d.hbid, d.status, d.bed_nr,
-                        (CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE d.bed_prefix END) AS description,
-                        a.reg_date, d.start_booked, a.ifirm_id, f.ifirm_name,
-                        a.doctor_id, a.referrer_notes, a.reg_status,
-                        a.validator_date, a.discharge_date, a.konfirmasi_perawat,
-                        e.date_birth,
-                        get_age_tera(e.date_birth) AS age
+			$sql = "SELECT * FROM (
+					SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
+						a.current_dept_nr, a.current_bed_nr, a.bill_status,
+						b.is_temp_closed AS class_closed,
+						(CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE b.class_name END) AS class_name,
+						e.sex, a.is_in_dept, a.is_inpatient,
+						c.is_temporary_closed AS room_closed,
+						(CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE c.room_prefix END) AS room_prefix,
+						c.hrid, c.room_nr,
+						d.is_temporary_closed AS bed_closed, d.hbid, d.status, d.bed_nr,
+						(CASE WHEN a.current_dept_nr = 26 THEN 'ODC' ELSE d.bed_prefix END) AS description,
+						a.reg_date, d.start_booked, a.ifirm_id, f.ifirm_name,
+						a.doctor_id, a.referrer_notes, a.reg_status,
+						a.validator_date, a.discharge_date, a.konfirmasi_perawat,
+						e.date_birth,
+						get_age_tera(e.date_birth) AS age
 
-                        ,CASE WHEN EXISTS (
-                            SELECT 1
-                            FROM makanan mk
-                            JOIN makanan_d mkd ON mk.idmak = mkd.idmak
-                            WHERE mk.regpid = a.regpid
-                        ) THEN 1 ELSE 0 END AS has_food
+						,CASE WHEN EXISTS (
+							SELECT 1
+							FROM makanan mk
+							JOIN makanan_d mkd ON mk.idmak = mkd.idmak
+							WHERE mk.regpid = a.regpid
+						) THEN 1 ELSE 0 END AS has_food
 
 						-- Cek apakah order TERBARU sudah ada menu makanan-nya
 						,CASE WHEN EXISTS (
@@ -5651,52 +5653,54 @@ else
 							WHERE mk.regpid = a.regpid
 							AND mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid)
 						) THEN 1 ELSE 0 END AS has_food_latest
-                        
-                        , COALESCE(chg.is_changed, false) AS is_changed
+						
+						, COALESCE(chg.is_changed, false) AS is_changed
 
-                    FROM regpatient a
-                    LEFT JOIN hotel_bed d       ON a.current_bed_nr = d.hbid AND d.is_del <> 't'
-                    LEFT JOIN hotel_room c      ON d.hrid = c.hrid
-                    LEFT JOIN hotel_class b     ON c.hcid = b.hcid
-                    LEFT JOIN insurance_firm f  ON a.ifirm_id = f.ifirm_id
-                    INNER JOIN person e         ON a.pid = e.pid
-                    
-                    -- Pengecekan Perubahan Data Order Gizi
-                    LEFT JOIN (
-                        SELECT r.regpid,
-                               (r.prev_idmak IS NOT NULL AND (
-                                COALESCE(r.diagnosa,'') <> COALESCE(r.prev_diagnosa,'') OR
-                                COALESCE(r.diet,'') <> COALESCE(r.prev_diet,'') OR
-                                COALESCE(r.keterangan_perawat,'') <> COALESCE(r.prev_keterangan_perawat,'') OR
-                                COALESCE(r.bentuk_makanan,'') <> COALESCE(r.prev_bentuk_makanan,'')
-                               )) AS is_changed
-                        FROM (
-                            SELECT regpid,
-                                   diagnosa, diet, keterangan_perawat, bentuk_makanan,
-                                   LAG(idmak) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_idmak,
-                                   LAG(diagnosa) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diagnosa,
-                                   LAG(diet) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diet,
-                                   LAG(keterangan_perawat) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_keterangan_perawat,
-                                   LAG(bentuk_makanan) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_bentuk_makanan,
-                                   ROW_NUMBER() OVER(PARTITION BY regpid ORDER BY idmak DESC) as rn
-                            FROM makanan
-                        ) r
-                        WHERE r.rn = 1
-                    ) chg ON chg.regpid = a.regpid
+					FROM regpatient a
+					LEFT JOIN hotel_bed d       ON a.current_bed_nr = d.hbid AND d.is_del <> 't'
+					LEFT JOIN hotel_room c      ON d.hrid = c.hrid
+					LEFT JOIN hotel_class b     ON c.hcid = b.hcid
+					LEFT JOIN insurance_firm f  ON a.ifirm_id = f.ifirm_id
+					INNER JOIN person e         ON a.pid = e.pid
+					
+					-- Pengecekan Perubahan Data Order Gizi
+					LEFT JOIN (
+						SELECT r.regpid,
+							(r.prev_idmak IS NOT NULL AND (
+								COALESCE(r.diagnosa,'') <> COALESCE(r.prev_diagnosa,'') OR
+								COALESCE(r.diet,'') <> COALESCE(r.prev_diet,'') OR
+								COALESCE(r.keterangan_perawat,'') <> COALESCE(r.prev_keterangan_perawat,'') OR
+								COALESCE(r.bentuk_makanan,'') <> COALESCE(r.prev_bentuk_makanan,'')
+							)) AS is_changed
+						FROM (
+							SELECT regpid,
+								diagnosa, diet, keterangan_perawat, bentuk_makanan,
+								LAG(idmak) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_idmak,
+								LAG(diagnosa) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diagnosa,
+								LAG(diet) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diet,
+								LAG(keterangan_perawat) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_keterangan_perawat,
+								LAG(bentuk_makanan) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_bentuk_makanan,
+								ROW_NUMBER() OVER(PARTITION BY regpid ORDER BY idmak DESC) as rn
+							FROM makanan
+						) r
+						WHERE r.rn = 1
+					) chg ON chg.regpid = a.regpid
 
-                    WHERE {$sql_search}
-                        (a.is_inpatient = 't') AND
-                        {$addsql2}
-                        a.is_discharged = 'f'
-                        {$addsql}
-                        
-                    -- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) -> Default
-                    ORDER BY
-                        has_food ASC,
-                        (CASE WHEN chg.is_changed THEN 0 ELSE 1 END) ASC,
-                        room_prefix ASC,
-                        room_nr ASC,
-                        a.reg_date DESC";
+					WHERE {$sql_search}
+						(a.is_inpatient = 't') AND
+						{$addsql2}
+						a.is_discharged = 'f'
+						{$addsql}
+				) AS subquery
+				
+				-- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) -> Default
+				ORDER BY
+				CASE
+					WHEN has_food = 0 THEN 0
+					WHEN is_changed = true AND has_food_latest = 0 THEN 1
+					ELSE 2
+				END ASC,
+				room_prefix ASC, room_nr ASC, reg_date DESC";
 
 			$sql_hide = "SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
 						a.current_dept_nr, a.current_bed_nr, a.bill_status,
@@ -5765,8 +5769,7 @@ else
 				$rs->moveNext();
 			}
 
-			if (count($rows_data) > 15) $tpl->assign('PREVNEXT', $l);
-			else                         $tpl->assign('PREVNEXT', '');
+			$tpl->assign('PREVNEXT', $l);
 
 			if (empty($rows_data)) {
 				$tpl->assign('row', '<tr><td colspan="9" align="center" style="color:red;">Data tidak ada.</td></tr>');
@@ -5784,6 +5787,7 @@ else
 				"SELECT regpid, MAX(idmak) AS last_idmak
 				FROM makanan
 				WHERE regpid IN ($regpid_list)
+				AND (is_family IS NULL OR is_family = 'f')
 				GROUP BY regpid"
 			);
 			while (!$rs_lm->EOF) {
@@ -5803,7 +5807,8 @@ else
 				FROM makanan a
 				JOIN makanan_d b ON a.idmak = b.idmak
 				JOIN mst_menu c ON b.mid = c.mid
-				WHERE a.regpid IN ($regpid_list)"
+				WHERE a.regpid IN ($regpid_list)
+				AND (a.is_family IS NULL OR a.is_family = 'f')"
 			);
 			while (!$rs_mk->EOF) {
 				$r     = (int)$rs_mk->fields['regpid'];
@@ -5826,13 +5831,14 @@ else
 				$rs_pr->moveNext();
 			}
 
-			// detail makanan terakhir per regpid
+			// detail makanan terakhir per regpid (non-family)
 			$det_map = [];
 			$rs_det = $base->dbQuery(
 				"SELECT DISTINCT ON (regpid) regpid, idmak, diet, status,
 						bentuk_makanan, diagnosa, keterangan, alergi
 				FROM makanan
 				WHERE regpid IN ($regpid_list)
+				AND (is_family IS NULL OR is_family = 'f')
 				ORDER BY regpid, idmak DESC"
 			);
 			while (!$rs_det->EOF) {
@@ -5890,40 +5896,45 @@ else
 				$regpid    = (int)$row['regpid'];
 				$pid       = (int)$row['pid'];
 				$last_idmak = isset($last_idmak_map[$regpid]) ? $last_idmak_map[$regpid] : null;
+				$is_changed = ($row['is_changed'] == 't'); 
 
-				// ambil nama menu berdasarkan last_idmak, fallback ke semua idmak
+				// Tampilkan dari last_idmak; jika belum ada, fallback ke order sebelumnya (terbaru)
 				$get_menu_str = function($waktu_d) use ($makanan_map, $regpid, $last_idmak) {
-					$str = '';
-					if (!isset($makanan_map[$regpid][$waktu_d])) return $str;
+					if (!isset($makanan_map[$regpid][$waktu_d])) return '';
 					$waktu_data = $makanan_map[$regpid][$waktu_d];
 
-					// Prioritas: gunakan last_idmak jika ada datanya
+					// Prioritas: gunakan last_idmak jika sudah ada makanannya
 					if ($last_idmak && isset($waktu_data[$last_idmak])) {
+						$str = '';
 						foreach ($waktu_data[$last_idmak] as $nama) {
 							$str .= '- ' . $nama . '<br>';
 						}
-					} else {
-						// Fallback: ambil dari semua idmak yang tersedia
-						foreach ($waktu_data as $names_arr) {
-							foreach ($names_arr as $nama) {
-								$str .= '- ' . $nama . '<br>';
-							}
-							break; // ambil dari idmak terbaru saja
-						}
+						return $str;
 					}
-					return $str;
+
+					// Fallback: tampilkan order sebelumnya yang paling baru (idmak tertinggi)
+					$keys = array_keys($waktu_data);
+					rsort($keys);
+					foreach ($keys as $idmak_key) {
+						if ($idmak_key == $last_idmak) continue;
+						$str = '';
+						foreach ($waktu_data[$idmak_key] as $nama) {
+							$str .= '- ' . $nama . '<br>';
+						}
+						return $str;
+					}
+					return '';
 				};
 
-				$makanan_pagi   = $get_menu_str(3);
-				$makanan_siang  = $get_menu_str(1);
-				$makanan_malam  = $get_menu_str(2);
+				$makanan_pagi    = $get_menu_str(3);
+				$makanan_siang   = $get_menu_str(1);
+				$makanan_malam   = $get_menu_str(2);
 				$makanan_s_pagi  = $get_menu_str(4);
 				$makanan_s_siang = $get_menu_str(5);
 				$makanan_s_malam = $get_menu_str(6);
 
-				// Cek apakah ada makanan sama sekali (untuk pink)
-				$has_food = ($makanan_pagi || $makanan_siang || $makanan_malam
-						|| $makanan_s_pagi || $makanan_s_siang || $makanan_s_malam);
+				// Cek apakah ada makanan sama sekali (untuk pink) — dari kolom SQL
+				$has_food = (bool)(int)$row['has_food'];
 
 				// Cek apakah ORDER TERBARU sudah ada menu makanannya
 				$has_food_for_latest = false;
