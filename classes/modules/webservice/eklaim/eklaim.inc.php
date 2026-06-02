@@ -24657,4 +24657,23 @@ function sub_patient_icd9($base){
   }
       //E: FT-191314-
 
+    function _insert_history_cbg_sync($base, $hcbgid, $json_request, $json_response, $petugas_id, $type_sync, $regpid)
+    {
+            $rec_h = array();
+            $rec_h['hcbgid'] = $hcbgid;
+            $rec_h['history_request'] = $json_request;
+            $rec_h['history_response'] = $json_response;
+            $rec_h['create_id'] = $petugas_id;
+            $rec_h['modify_id'] = $petugas_id;
+        $rec_h['type'] = $type_sync;
+        $rec_h['regpid'] = $regpid;
+
+            $rs_h = $base->dbQuery("SELECT * FROM history_cbg_sync WHERE 1 = 2");
+            $sqli_h = $base->db->GetInsertSQL($rs_h, $rec_h);
+        $ok_h = $base->dbQuery($sqli_h);
+
+        return $ok_h;
+    }
+    //E: PF-192104-TC74454
+
 }
