@@ -884,6 +884,12 @@
         $disp_bpjs = 'none';
       }
 
+      if($ifirm != $ifirm_bpjs){
+        $disp_rk = '';
+      }else{
+        $disp_rk = 'none';
+      }
+
       //B: icare_jkn
       if($this->S['userdata']->pid == 1) // Info dari tim adhoc, katanya untuk admin pid 1 tetep boleh
         $kode_dokter = $base->dbGetOne("SELECT a.kd_dpjp FROM emp a, regpatient b WHERE a.pid = b.doctor_id AND b.regpid = ".$regpid);
@@ -894,7 +900,9 @@
         'VDIS_ICARE'    => (trim($kode_dokter) != '' || !$is_inpatient) ? '' : 'none',
         'VKODE_DOKTER'  => trim($kode_dokter),
       	'VDIS_BPJS'     => $disp_bpjs,
-        'SEP'           => $sep
+        'VDIS_RK'       => $disp_rk,
+        'SEP'           => $sep,
+        'REGPID'        => $regpid,
       ));
       //E: icare_jkn
 

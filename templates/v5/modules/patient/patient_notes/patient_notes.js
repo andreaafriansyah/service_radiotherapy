@@ -742,6 +742,14 @@ var PatientNotes = {
     });
     // E: rencana_kontrol
 
+    // B: rencana_kontrol_non_jkn
+    $(document).off('click','#rencana_kontrol_non_jkn').on('click','#rencana_kontrol_non_jkn',function(){
+      	var regpid = $(this).data('regpid');
+      	NewWindow("index.php?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_add&regpid="+regpid+"&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+	      return false;
+    });
+    // E: rencana_kontrol_non_jkn
+
     /* tampilkan semua data SOAP / all data soap */
     $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
 
