@@ -4198,7 +4198,7 @@ class report_per_day extends modules
 
   function sub_rekap_verifikasi_pasien($base) /*{{{*/
 	{
-//		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$is_print = $this->get_var('is_print');
@@ -4590,7 +4590,7 @@ class report_per_day extends modules
 
 	function sub_laporan_merge_bill($base) /*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = new dateparse;
     $is_print = $this->get_var('is_print');
