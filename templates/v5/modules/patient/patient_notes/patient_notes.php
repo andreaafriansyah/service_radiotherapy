@@ -4453,6 +4453,9 @@
 	  // ubah value
 	  $data_notes['code_alergi'] = '716186003';
 	  $data_notes['nama_alergi'] = 'No Known Allergy';
+	  $data_notes['category'] = 'Environment';
+	  $data_notes['clinical']    = 'active';
+	  $data_notes['verif_stat']  = 'confirmed';
 
 	  $notes = json_encode($data_notes);
 
