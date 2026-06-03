@@ -4308,6 +4308,13 @@ if($penjamin=='1'){ //JKN / BPJS
 					$dt = $this->_get_date_param();
 					$tpl->defineDynamicBlock('row');
 
+					$header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($is_excel != 1) ? $header_print : '',
+      'header_excel' => ($is_excel == 1) ? $header_excel : ''
+    ));
+
 					$d = $this->get_var('d');
 			$m = $this->get_var('m');
 			$y = $this->get_var('y');
