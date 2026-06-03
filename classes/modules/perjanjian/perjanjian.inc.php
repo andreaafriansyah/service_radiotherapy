@@ -5056,6 +5056,48 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				$slot_info = "Jam {$jam_mulai} | Sisa slot: {$sisa}";
 			}
 
+			$list_perjanjian = $base->dbQuery("
+				SELECT 
+					p.peid,
+					DATE(p.tgl_janji) AS tgl,
+					TO_CHAR(p.tgl_janji, 'DD-MM-YYYY') AS tgl_fmt,
+					LPAD(ds.start_hour::text,2,'0') || ':' || LPAD(ds.start_minute::text,2,'0') AS jam,
+					dp.name_formal AS dept_name,
+					dr.name_real AS doctor_name,
+					p.kode_booking
+				FROM perjanjian p
+				LEFT JOIN doctor_schedule ds ON p.dsid = ds.dsid
+				LEFT JOIN department dp ON p.did = dp.did
+				LEFT JOIN person dr ON p.doctor_id = dr.pid
+				WHERE p.pid = {$pid}
+				AND DATE(p.tgl_janji) >= CURRENT_DATE
+				ORDER BY p.tgl_janji ASC
+			");
+
+			$html_list_perjanjian = '';
+			if (!$list_perjanjian->EOF) {
+				$html_list_perjanjian .= '<table width="100%" class="typ1 strp" style="font-size:12px;">
+					<thead>
+					<tr style="background:#f5a623; color:#fff;">
+						<th>Tanggal</th><th>Jam</th><th>Poli</th><th>Dokter</th><th>Kode Booking</th>
+					</tr>
+					</thead><tbody>';
+				while (!$list_perjanjian->EOF) {
+					$html_list_perjanjian .= '<tr>
+						<td>' . $list_perjanjian->fields['tgl_fmt'] . '</td>
+						<td>' . $list_perjanjian->fields['jam'] . '</td>
+						<td>' . htmlspecialchars($list_perjanjian->fields['dept_name']) . '</td>
+						<td>' . htmlspecialchars($list_perjanjian->fields['doctor_name']) . '</td>
+						<td><b>' . htmlspecialchars($list_perjanjian->fields['kode_booking']) . '</b></td>
+					</tr>';
+					$list_perjanjian->MoveNext();
+				}
+				$html_list_perjanjian .= '</tbody></table>';
+			} else {
+				$html_list_perjanjian = '<i style="color:#888;">Tidak ada perjanjian aktif.</i>';
+			}
+
+
 			$tpl = $base->_get_tpl("rencana_kontrol_non_jkn_add.html");
 			$tpl->assign(array(
 				'REGPID'       => $regpid,
@@ -5071,9 +5113,11 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				'VTGL_MIN'     => $tgl_min_fmt,
 				'VMIN_DAYS'    => $min_days,
 				'VDSID'        => $dsid,
+				'VSLOT_INFO'   => '',
 				'VSLOT_INFO'   => $dsid ? $slot_info : '<span style="color:red;">Tidak ada jadwal tersedia di tanggal ini. Silakan pilih tanggal lain.</span>',
 				'VDIS_SUBMIT'  => $dsid ? '' : 'none',
 				'VDSID_SELECTED' => '',
+				'VLIST_PERJANJIAN'    => $html_list_perjanjian,
 				'SID'          => MYSID,
 			));
 
@@ -5086,6 +5130,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
             $did         = intval($this->get_var('did'));
             $tgl_kontrol = $this->get_var('tgl_kontrol', '', 'txt');
             $regpid      = intval($this->get_var('regpid'));
+			$pid         = intval($this->get_var('pid'));
 
             $arr     = explode('-', $tgl_kontrol);
             $tgl_ymd = $arr[2] . '-' . $arr[1] . '-' . $arr[0];
@@ -5096,6 +5141,16 @@ function _list_tanggal_merah($tahun, &$tpl) {
             if ($min_days < 1) $min_days = 5;
             $tgl_min = date('Y-m-d', strtotime("+{$min_days} days", strtotime($reg_date)));
 
+			$today = date('Y-m-d');
+			if ($tgl_ymd == $today) {
+				echo json_encode(array(
+					'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
+					'slot_info'    => '<span style="color:red;">Perjanjian tidak dapat dibuat untuk hari ini. Minimal H+' . $min_days . ' dari tanggal registrasi.</span>',
+					'ok'           => false,
+				));
+				die();
+			}
+
             if ($tgl_ymd < $tgl_min) {
                 echo json_encode(array(
                     'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
@@ -5104,6 +5159,41 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 ));
                 die();
             }
+
+			if ($pid) {
+				$cek_duplikat = $base->dbGetOne("
+					SELECT COUNT(peid) FROM perjanjian
+					WHERE pid = $pid
+					AND DATE(tgl_janji) = '$tgl_ymd'
+				");
+				if (intval($cek_duplikat) > 0) {
+					echo json_encode(array(
+						'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
+						'slot_info'    => '<span style="color:orange;"><b>Perhatian:</b> Pasien ini sudah memiliki perjanjian pada tanggal <b>' . $tgl_dmy . '</b>. Silakan cek daftar perjanjian di bawah.</span>',
+						'ok'           => false,
+					));
+					die();
+				}
+			}
+
+			$ada_jadwal = $base->dbGetOne("
+				SELECT COUNT(dsid) FROM doctor_schedule
+				WHERE pid = {$doctor_id}
+				AND did = {$did}
+				AND is_active IS TRUE
+				AND is_vip IS TRUE
+				AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = weekday
+			");
+
+			if (intval($ada_jadwal) == 0) {
+				// Jadwal memang tidak ada sama sekali
+				echo json_encode(array(
+					'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
+					'slot_info'    => '<span style="color:red;">Jadwal Ekskutif Tidak Tersedia Pada Tanggal ' . $tgl_dmy . '.</span>',
+					'ok'           => false,
+				));
+				die();
+			}
 
             // AMBIL DATA WAKTU DAN HITUNG TERPAKAI KHUSUS PERJANJIAN
             $jadwal = $base->dbQuery("
@@ -5185,14 +5275,13 @@ function _list_tanggal_merah($tahun, &$tpl) {
                     'ok'           => true,
                 ));
                 die();
-            } else {
-                echo json_encode(array(
-                    'options_html' => '<option value=""> -- Jadwal Penuh / Tidak Tersedia --</option>',
-                    'slot_info'    => '<span style="color:red;">Jadwal Ekskutif Tidak Tersedia Pada Tanggal ' . $tgl_dmy . '</span>',
-                    'ok'           => false,
-                ));
-                die();
-            }
+            }  else {
+				echo json_encode(array(
+					'options_html' => '<option value=""> -- Slot Penuh --</option>',
+					'slot_info'    => '<span style="color:red;">Jadwal Ekskutif ada pada tanggal ' . $tgl_dmy . ', namun <b>semua slot sudah penuh</b>. Silakan pilih tanggal lain.</span>',
+					'ok'           => false,
+				));
+			}
         } /*}}}*/
 
 		function sub_rencana_kontrol_non_jkn_act($base) /*{{{*/
@@ -5223,6 +5312,20 @@ function _list_tanggal_merah($tahun, &$tpl) {
 
 			if ($tgl_ymd < $tgl_min) {
 				die("<script>alert('Tanggal kontrol minimal " . date('d-m-Y', strtotime($tgl_min)) . "');history.back();</script>");
+			}
+
+			$today = date('Y-m-d');
+			if ($tgl_ymd == $today) {
+				die("<script>alert('Perjanjian tidak dapat dibuat untuk hari ini. Minimal " . $min_days . " hari dari tanggal registrasi.');history.back();</script>");
+			}
+
+			$cek_duplikat = $base->dbGetOne("
+				SELECT COUNT(peid) FROM perjanjian
+				WHERE pid = $pid
+				AND DATE(tgl_janji) = '$tgl_ymd'
+			");
+			if (intval($cek_duplikat) > 0) {
+				die("<script>alert('Pasien sudah memiliki perjanjian pada tanggal $tgl_kontrol. Tidak dapat membuat perjanjian ganda di tanggal yang sama.');history.back();</script>");
 			}
 
 			// Cek hari libur (tanggal merah)

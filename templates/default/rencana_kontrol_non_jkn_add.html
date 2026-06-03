@@ -10,6 +10,23 @@
   form fieldset div span.txt { padding: 5.1px 0; margin: 3px 0; }
   .select2-container--default .select2-selection--single { padding-left: 5px !important; }
   .select2-results { font-size: 80%; }
+
+  .perjanjian-list-box {
+    margin-top: 12px;
+    border: 1px solid #f5a623;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .perjanjian-list-box .list-header {
+    background: #f5a623;
+    color: #fff;
+    font-weight: bold;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .perjanjian-list-box .list-body {
+    padding: 8px 10px;
+  }
 </style>
 
 <div class="general-container">
@@ -45,6 +62,14 @@
               </td>
             </tr>
           </table>
+
+          <div class="perjanjian-list-box" style="margin-top:15px;">
+            <div class="list-header">📋 Perjanjian Aktif Pasien</div>
+            <div class="list-body" style="font-size:12px;">
+              {VLIST_PERJANJIAN}
+            </div>
+          </div>
+
         </td>
 
         <td width="70%" valign="top">
@@ -115,17 +140,15 @@
 <script type="text/javascript">
   var tgl_min_rk = '{VTGL_MIN}'; // Format: d-m-Y
   var regpid_rk  = '{REGPID}';
+  var pid_rk     = '{VPID}';
 
   $(document).ready(function() {
-    // Inisialisasi Select2 agar UI sama dengan JKN
     $('#did').select2({ width: 'resolve' });
     $('#doctor_id').select2({ width: 'resolve' });
     $('#dsid').select2({ width: 'resolve' });
 
-    // Trigger cek slot pertama kali load jika param lengkap
     if($('#tgl_kontrol').val() != '' && $('#did').val() != '' && $('#doctor_id').val() != '') {
-       // Opsional: jalankan cekSlotNonJkn() saat awal load jika ingin memastikan data valid
-        //cekSlotNonJkn(); 
+      cekSlotNonJkn(); 
     }
   });
 
@@ -149,6 +172,7 @@
     if (dTgl < dMin) {
       alert('Tanggal kontrol minimal ' + tgl_min_rk);
       $('#tgl_kontrol').val(tgl_min_rk);
+      cekSlotNonJkn();
       return;
     }
 
@@ -164,7 +188,8 @@
         doctor_id   : doctor_id,
         did         : did,
         tgl_kontrol : tgl,
-        regpid      : regpid_rk
+        regpid      : regpid_rk,
+        pid         : pid_rk
       },
       dataType: 'json', // <--- TAMBAHKAN INI, Minta jQuery parse JSON secara otomatis
       success: function (hasil) {
