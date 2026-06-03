@@ -20497,7 +20497,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $acc_no = $this->get_var('acc_no');
     $trans_from = $this->get_var('trans_from');
     $tipe = $this->get_var('tipe',0);
-    
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 't') ? $header_excel : ''
+    ));    
+
     $dates = $this->getDateRange(); 
     $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
           "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
