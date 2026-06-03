@@ -376,9 +376,12 @@
       }
 
       if($filename == 'modal_icd9'){
+	$type = $this->get_var('type', null, 'txt');
         $tpl->assign(array(
           'MYIDX' => $this->get_var('idx'),
 	  'MYINPUT_NAME' => $this->get_var('inputname'),
+	  'JUDUL' => $type == 'icd10' ? 'Pilih ICD 10' : 'Pilih ICD 9',
+	  'TYPE_ICD' => $type,
         ));
       }
 
@@ -3825,21 +3828,36 @@
 
 		function sub_getICD9($base){
 
+			#$base->db->debug = 1;
 			$fsearch = $this->get_var('fsearch', null, 'txt');
+			$type = $this->get_var('type', 'icd9', 'txt');
 
 			if($fsearch){
-				$addSql = "AND (LOWER(str) LIKE LOWER('%$fsearch%') OR code = '$fsearch')";
+				if($type == 'icd10'){
+					$addSql = "AND (LOWER(nama) LIKE LOWER('%$fsearch%') OR kode = '$fsearch')";
+				} else {
+					$addSql = "AND (LOWER(str) LIKE LOWER('%$fsearch%') OR code = '$fsearch')";
+				}
 			}
 
-			$rs = $base->dbQuery("SELECT code as code, str as name
-			FROM icd9_rel
-			WHERE is_aktif IS TRUE $addSql");
+			if($type == 'icd10'){
+				$sql = "SELECT kode as code, nama as name, icdid as id
+                        	FROM icd10
+                        	WHERE is_aktif IS TRUE $addSql";
+			} else {
+				$sql = "SELECT code as code, str as name, code as id
+                                FROM icd9_rel
+                                WHERE is_aktif IS TRUE $addSql";
+			}
+
+			$rs = $base->dbQuery($sql);
 
 			$result = array();
 			while(!$rs->EOF){
 				$res = array(
 					'code' => $rs->fields['code'],
 					'str' => $rs->fields['name'],
+					'id' => $rs->fields['id'],
 				);
 				$result[] = $res;
 				$rs->moveNext();

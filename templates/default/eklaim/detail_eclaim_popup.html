@@ -3,7 +3,6 @@
 <script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
-
 <script language="javascript">
         jQuery(function($){
                 $("#jam_pulang").mask("99:99:99");
@@ -25,6 +24,43 @@ function copyIcd ()
 <!-- E: custom_tgl_plg -->
 
 <style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+    form fieldset {
+        min-height: 57px;
+    }
+
+    .select2-results__option:not([id]) {
+        min-height: 12.8px;
+    }
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+
+	.select2-selection__arrow b:before {
+		content: "\f107";
+		width: 100%;
+		height: 100%;
+		text-align: center;
+		display: none;
+	}
+
+	.select2-container {
+		width: 95% !important;
+	}
+
+	.select2-container--default .select2-selection--single .select2-selection__placeholder {
+		color: #999;
+		margin-top: 6px;
+	}
     fieldset {
         min-height: 55px;
     }
@@ -1220,8 +1256,58 @@ function copyIcd ()
                           <tr>
                             <td style="border-left: 0;">DRG</td>
                             <td style="border-right: 0;"><input style="padding-left: 0; border: none; width: 100%;" type="text" id="gi_drg_desc" name="gi_drg_desc" value="" readonly></td>
-                            <td style="border-left: 0; border-right: 0;"><input style="border-left: 0; padding-left: 0; border: none; width: 100%;" type="text" id="gi_drg_code" name="gi_drg_num" value="" readonly></td>
+                            <td style="border-left: 0; border-right: 0; padding: 0;">
+                                <table style="width: 100%; border: 0; margin: 0;">
+                                    <tr style="border: 0;">
+                                        <td style="width: 40%; border: 0; padding: 4px 6px;">
+                                            <input style="border: none; width: 100%; padding-left: 0;" type="text" id="gi_drg_code" name="gi_drg_num" value="" readonly>
+                                        </td>
+                                        <td style="width: 60%; border: 0; padding: 4px 6px; text-align: right; white-space: nowrap;">
+                                            DRG Cost Weight: <b style="color:blue;">** <span id="gi_drg_cost_weight">0.00</span></b>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
                           </tr>
+                            <tr style="display: none;">
+                                <td style="border-left: 0;width:120px;">Cost Weight <b style="color:blue;">** )</b></td>
+                                <td style="border-right: 0;"><input style="padding-left: 0; border: none; width: 100%;" type="text" id="gi_cost_weight" name="gi_cost_weight" value="" readonly></td>
+                                <td style="border-left: 0; border-right: 0;"></td>
+                            </tr>
+                            <tr id="row_idrg_topup" style="display: none;">
+                                <td class="label_info_klaim">Top-up Drug</td>
+                                <td colspan="2" style="border-right: 0; padding: 0;">
+                                    <table style="width: 100%; border: 0; margin: 0;">
+                                        <tr style="border: 0;">
+                                            <td style="width: 50%; border: 0; padding: 4px 6px;">
+                                                <select id="idrg_topup_options" name="idrg_topup_options" style="width: 100%;" onchange="idrg_grouping_stage2();">
+                                                    <option value="">-- Tidak dipilih --</option>
+                                                </select>
+                                                <input type="hidden" id="idrg_topup_selected" value="">
+                                            </td>
+                                            <td style="width: 15%; border: 0; padding: 4px 6px;">
+                                                <span id="idrg_topup_code"></span>
+                                            </td>
+                                            <td style="width: 35%; border: 0; padding: 4px 6px; text-align: right; white-space: nowrap;">
+                                                Top Up Cost Weight: <b style="color:blue;">** <span id="idrg_topup_cost_weight">0.00</span></b>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">NBR <b style="color:blue;">** )</b></td>
+                                <td style="border-right: 0;"><input style="padding-left: 0; border: none; width: 100%;" type="text" id="gi_nbr" name="gi_nbr" value="" readonly></td>
+                                <td style="border-left: 0; border-right: 0; padding: 4px 6px; text-align: right; white-space: nowrap;">
+                                    Total Cost Weight: <b style="color:blue;">** <span id="gi_total_cost_weight">0.00</span></b>
+                                </td>
+                            </tr>
+                            <tr id="row_idrg_total_klaim" style="display: none;">
+                                <td class="label_info_klaim">Total Klaim</td>
+                                <td colspan="2" style="border-right: 0; text-align: right; padding: 4px 10px; white-space: nowrap;">
+                                    <b>Rp</b>&nbsp;&nbsp;<b style="color:blue;">** <span id="idrg_total_klaim">0</span></b>
+                                </td>
+                            </tr>
                           <tr>
                             <td style="border-left: 0;">Status</td>
                             <td style="border-right: 0;" colspan="2"><input style="border-left: 0; padding-left: 0; border: none; width: 100%;" type="text" id="gi_status" name="gi_status" value="" readonly></td>
@@ -2955,7 +3041,7 @@ function copyIcd ()
 			do_groupingstage2_then_final(false);
 		    }else{
 			alert(data.response_msg);
-			window.location.reload();
+			// window.location.reload();
 		    }
 		    //E: FT-191314-
                 }
@@ -3423,6 +3509,13 @@ function cariData() {
     $('#gi_jenis_rawat').val('{JENISRAWAT}');
     $('#gi_status').val(hasil['status']);
     $('#gi_header').val(hasil['header']);
+    $('#gi_cost_weight').val(duit_format(hasil['cost_weight']));
+    $('#gi_nbr').val(duit_format(hasil['nbr']));
+
+    set_idrg_inline_values(hasil['cost_weight'], hasil['total_cost_weight'], hasil['total_klaim']);
+    // Rebuild dropdown topup dari list yang tersimpan di DB (history_cbg.topup_options).
+    // Saat reload popup, tampilan harus persis sama dengan setelah user pilih topup terakhir.
+    populate_idrg_topup_options(hasil['topup_options'], hasil['topup_codes']);
 
     $('#gi_mdc_desc').css('color', hasil['mdc_color']);
     $('#gi_drg_desc').css('color', hasil['drg_color']);
@@ -3465,6 +3558,7 @@ function cariData() {
        , #naik_kelas2, #naik_kelas1, #naik_kelasvip, #naik_kelasvvip
        , #los_naikkelas, #pct, #btn_sitb_ubah
        `).css('pointer-events', 'none');
+       $('#idrg_topup_options').attr('disabled', 'disabled');
     } else {
       $('#btn_idrg_final').show();
       $('#btn_idrg_edit').hide();
@@ -3998,12 +4092,17 @@ function idrg_grouping(){
       $('#gi_jenis_rawat').val('{JENISRAWAT}');
       $('#gi_status').val(hasil['status']);
       $('#gi_header').val(hasil['header']);
+      $('#gi_cost_weight').val(duit_format(hasil['cost_weight']));
+      $('#gi_nbr').val(duit_format(hasil['nbr']));
 
       $('#gi_mdc_desc').css('color', hasil['mdc_color']);
       $('#gi_drg_desc').css('color', hasil['drg_color']);
 
       $('#btn_idrg_final').show();
       $('#btn_idrg_edit').hide();
+
+      set_idrg_inline_values(hasil['cost_weight'], hasil['total_cost_weight'], hasil['total_klaim']);
+      populate_idrg_topup_options(hasil['topup_options'], hasil['topup_codes']);
 
       // menghilangkan button final pada saat error grouping
       if (hasil['mdc_color'] == 'red' || hasil['drg_color'] == 'red'){
@@ -4016,6 +4115,123 @@ function idrg_grouping(){
   });
 
 }
+
+var idrg_topup_options_cache = {};
+
+function format_rupiah_idrg(value){
+  const num = Math.round(parseFloat(value) || 0);
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function set_idrg_inline_values(cost_weight, total_cost_weight, total_klaim){
+  $('#gi_drg_cost_weight').text(parseFloat(cost_weight || 0).toFixed(2));
+  $('#gi_total_cost_weight').text(parseFloat(total_cost_weight || 0).toFixed(2));
+  $('#idrg_total_klaim').text(format_rupiah_idrg(total_klaim));
+  $('#row_idrg_total_klaim').show();
+}
+
+function set_idrg_topup_display(code, cost_weight){
+  $('#idrg_topup_code').text(code || '');
+  $('#idrg_topup_cost_weight').text(parseFloat(cost_weight || 0).toFixed(2));
+}
+
+function populate_idrg_topup_options(options, selected){
+  const $select = $('#idrg_topup_options');
+  // Destroy SELECT2 sebelumnya kalau ada, supaya rebuild bersih.
+  if ($select.data('select2')) $select.select2('destroy');
+  $select.empty();
+  $select.append('<option value="">-- Pilih --</option>');
+  idrg_topup_options_cache = {};
+
+  const has_options = options && options.length;
+
+  if (!has_options){
+    // Fallback data lama: kolom topup_options di DB kosong tapi topup_codes tersimpan.
+    // Tampilkan code saja sebagai option tunggal supaya tidak hilang dari UI.
+    if (selected){
+      $select.append('<option value="' + selected + '">' + selected + '</option>');
+      $select.val(selected);
+      $('#idrg_topup_selected').val(selected);
+      $('#idrg_topup_code').text(selected);
+      $('#idrg_topup_cost_weight').text('0.00');
+      $select.select2();
+      $('#row_idrg_topup').show();
+      return;
+    }
+    $('#row_idrg_topup').hide();
+    $('#idrg_topup_selected').val('');
+    set_idrg_topup_display('', 0);
+    return;
+  }
+
+  for (let i = 0; i < options.length; i++){
+    const opt = options[i];
+    const code = (opt && opt.code) ? opt.code : '';
+    if (code === '') continue;
+    const desc = (opt && opt.description) ? opt.description : code;
+    const cw   = (opt && opt.cost_weight) ? opt.cost_weight : '0';
+    idrg_topup_options_cache[code] = { code: code, description: desc, cost_weight: cw };
+    const label = (desc && desc !== code) ? (desc + ' (' + code + ')') : code;
+    $select.append('<option value="' + code + '">' + label + '</option>');
+  }
+
+  if (selected && idrg_topup_options_cache[selected]){
+    $select.val(selected);
+    $('#idrg_topup_selected').val(selected);
+    set_idrg_topup_display(selected, idrg_topup_options_cache[selected].cost_weight);
+  } else {
+    $('#idrg_topup_selected').val('');
+    set_idrg_topup_display('', 0);
+  }
+  $select.select2();
+  $('#row_idrg_topup').show();
+}
+
+function idrg_grouping_stage2(){
+  const topup_codes = $('#idrg_topup_options').val();
+
+  // jika user pilih "-- Pilih --", reset topup tapi tidak kirim API
+  if (topup_codes === '' || topup_codes === null){
+    $('#idrg_topup_selected').val('');
+    set_idrg_topup_display('', 0);
+    return;
+  }
+
+  // tampilkan immediate UX dari data lokal sebelum API selesai
+  const local = idrg_topup_options_cache[topup_codes];
+  if (local) set_idrg_topup_display(local.code, local.cost_weight);
+
+  $('#idrg_topup_options').attr('disabled', 'disabled');
+
+  $.post('?mod=eklaim&cmd=idrg_grouping_stage2', {
+    regpid:      '{REGPID}',
+    no_sep:      '{SEP}',
+    topup_codes: topup_codes
+  }, function(data){
+    $('#idrg_topup_options').removeAttr('disabled');
+
+    if (data == '') return;
+    const hasil = $.evalJSON(data);
+
+    if (hasil['response_code'] == 400){
+      alert('Gagal grouping IDRG stage 2!\n\nError Code: ' + hasil['response_code'] + '\nError Message: ' + hasil['response_msg']);
+      // rollback dropdown ke pilihan sebelumnya
+      const prev = $('#idrg_topup_selected').val();
+      $('#idrg_topup_options').val(prev).trigger('change.select2');
+      const prev_opt = prev ? idrg_topup_options_cache[prev] : null;
+      set_idrg_topup_display(prev_opt ? prev_opt.code : '', prev_opt ? prev_opt.cost_weight : 0);
+      return;
+    }
+
+    if (hasil['response_code'] == 200){
+      $('#idrg_topup_selected').val(hasil['topup_codes']);
+      // update nilai final dari API (cost_weight/DRG bisa berubah, total_cost_weight = DRG + topup)
+      set_idrg_inline_values(hasil['cost_weight'], hasil['total_cost_weight'], hasil['total_klaim']);
+      $('#gi_cost_weight').val(duit_format(hasil['cost_weight']));
+    }
+  });
+}
+
 
 function grouping_idrg_final(){
   $.post('?mod=eklaim&cmd=idrg_final', {regpid:'{REGPID}', no_sep: '{SEP}'}, function(data){
@@ -4065,6 +4281,8 @@ function grouping_idrg_final(){
 
       $('#inacbg').show();
       $('#inacbg_header').show();
+
+      $('#idrg_topup_options').attr('disabled', 'disabled');
 
     }
   });
@@ -4148,6 +4366,8 @@ function grouping_idrg_edit(){
        , #naik_kelas2, #naik_kelas1, #naik_kelasvip, #naik_kelasvvip
        , #los_naikkelas, #pct, #btn_sitb_ubah
        `).css('pointer-events', 'auto');
+
+        $('#idrg_topup_options').removeAttr('disabled');
     }
   });
   });// end ajax stop
