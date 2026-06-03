@@ -184,8 +184,8 @@
 
 		$('#SelectJadwal').off('click').on('click', function () {
 			let d = new Date();
-
-			popFullScreen(`index.php?mod=lihat_jadwal_dokter&pid={PID}&regpid={REGPID}&numday=${d.getDay()}&currYear=${d.getFullYear()}&currMonth=${d.getMonth()+1}&currDay=${d.getDate()}&from=janji&bill_stat=0&mode=pascaranap&{SID}`);
+			NewWindow("index.php?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_add&regpid={REGPID}&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+			return false;
 		});
 
 		$('#buttonCancel').off('click').on('click', function () {
