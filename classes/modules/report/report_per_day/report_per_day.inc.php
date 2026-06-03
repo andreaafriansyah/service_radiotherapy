@@ -4623,6 +4623,13 @@ class report_per_day extends modules
     }
     $tpl->defineDynamicBlock('row');
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($is_excel != 't') ? $header_print : '',
+      'header_excel' => ($is_excel == 't') ? $header_excel : ''
+    ));
+
 		$this->info_rs($base, $tpl);
 
     $start        = $this->get_var('tgl1',date('d-m-Y'));
