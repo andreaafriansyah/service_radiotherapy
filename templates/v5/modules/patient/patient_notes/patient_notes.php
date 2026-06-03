@@ -1857,7 +1857,7 @@
           die(json_encode(array('success'=>false, 'msg'=>'deleted_temp_data', 'source'=>'ALL')));
         }
 
-	$locid  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
+	      $locid  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
        	$order_lab    = $base->dbGetOne("SELECT count(*) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user");
 
       	$locid_pa  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
@@ -1951,7 +1951,7 @@
          die(json_encode(array('success'=>false, 'msg'=>'gagal insert ICD')));
         }
 
-  # insert Konsul
+        # insert Konsul
         $ok = $this->_insertKonsul($base, $regpid, $ifirm_id);
         if ( !$ok ){
           $base->db->rollBackTrans();
@@ -2194,6 +2194,8 @@
       $q = "SELECT * FROM temp_soap_data WHERE LOWER(tipe) = 'konsul' AND user_id = $user AND regpid = $regpid";
       $r = $base->dbQuery($q);
 
+      $is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient where regpid = $regpid");
+
       if ( $r->EOF )
         return true;
 
@@ -2206,6 +2208,7 @@
         $dsid       = $r->fields['data_id'];
         $d_perujuk  = $r->fields['other_notes'];
         $catatan    = $r->fields['notes'];
+        $is_rujuk   = $r->fields['other_data'];
 
         if ( $dsid < 0 )
         {
@@ -2220,7 +2223,7 @@
         }
         else
         {
-          $ok = $this->sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan);
+          $ok = $this->sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan, $is_rujuk);
 
           if ( !$ok )
           {

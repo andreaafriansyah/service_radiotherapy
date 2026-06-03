@@ -1813,24 +1813,49 @@ $('#tabResume .resume-content').load(
 
     //if( is_jamin == 0 ) {
       var ctn = undefined;
-      if ( INP == 't' || DEPT == 18 ) {
+      if ( INP == 't' ) {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_ranap&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
                 } 
+
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
+
+              });
+      } else if(DEPT == 18){
+        ctn = $('<div class="modal-body">')
+              .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_igd&from=soap&regpid='+REGPID, function(res, stat, xhr){
+                var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
+
+                if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
+                  $('#diagnosa_perujuk').text(icd);
+                } 
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       } else {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
-                } 
+                }
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       }
@@ -1851,7 +1876,9 @@ $('#tabResume .resume-content').load(
       var tipe = $('#jenis-konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
+      
 
       if(tipe == 'alih_rawat'){
         if ( tipe == '' || tgl == '' || dsid == '' || diag == '' || cttn == '') {
@@ -1875,22 +1902,24 @@ $('#tabResume .resume-content').load(
         }
       }
 
-
       var data = {
         cmd: 'apiSaveKonsulTemp',
         regpid: REGPID,
         tipe_regis: tipe,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
+        diagnosa_ft: diag_ft,
         catatan: cttn,
         inp: 't'
       };
     } else {
-      var tipe = $('#tipe_regis:checked').val();
+      var tipe = $('#jenis_pelayanan:checked').val();
       var tgl  = $('#tgl_konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
+      var is_rujuk = $('#tipe_konsul').is(':checked');
 
       if ( tipe == '' || tgl == '' || dsid == '' || diag == '' ) {
         $.bigBox({
@@ -1909,7 +1938,9 @@ $('#tabResume .resume-content').load(
         tgl_konsul: tgl,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
-        catatan: cttn
+        diagnosa_ft: diag_ft,
+        catatan: cttn,
+        is_rujuk: is_rujuk
       };
     }
 
@@ -6375,8 +6406,8 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                         txt_order += z;
 
                           console.log('txt_order', txt_order);
-                      console.log('txt_konsul',   x );  
-                      console.log('w', z);  
+                          console.log('txt_konsul',   x );  
+                          console.log('w', z);  
 
                       if( w == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);

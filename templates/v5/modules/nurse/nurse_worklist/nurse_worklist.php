@@ -240,7 +240,7 @@
 				END) AS guarantor
 				, g.name_real as doc_ref, i.name_formal as dept_ref,a.dsid
 				, a.reg_date
-				, a.single_antrian
+				, a.single_antrian, j.is_rujuk, k.name_real as nama_perujuk
               FROM regpatient a
               INNER JOIN person b ON b.pid = a.pid
               LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
@@ -250,10 +250,12 @@
 							LEFT JOIN person g ON (a.referrer_internal_dr = g.pid AND a.referrer_dr = 'Dalam R.S.')
 							LEFT JOIN regpatient h ON (h.regpid = a.referral_registration)
 							LEFT JOIN department i ON (h.current_dept_nr = i.did)
+              LEFT JOIN perjanjian_for_backup j ON j.peid = a.peid
+              LEFT JOIN person k ON k.pid = (CASE WHEN a.peid IS NOT NULL THEN j.create_id ELSE a.create_id END)
               WHERE date(a.reg_date) = date(now()) AND a.doctor_id = $doctor_id AND a.dsid = $dsid AND a.is_inpatient IS NOT TRUE
               $addsql
               GROUP BY a.regpid, b.sex, b.date_birth,d.plid,e.suara_plasma,e.is_spesialis,e.name_short
-                   , g.name_real, i.name_formal, f.ifirm_name";
+                   , g.name_real, i.name_formal, f.ifirm_name, j.is_rujuk, k.name_real";
 
       $sql .= " UNION ALL ";
 
@@ -270,15 +272,16 @@
 		    , '' as doc_ref
 		    , '' as dept_ref	,a.dsid
 				, a.tgl_janji AS reg_date
-				, NULL AS single_antrian
+				, NULL AS single_antrian, a.is_rujuk, h.name_real as nama_perujuk
               FROM perjanjian a
-                  LEFT JOIN person b ON b.pid = a.pid
-                  left join doctor_schedule c on c.dsid = a.dsid
-                  left join department d on d.did = c.did
-		  LEFT JOIN insurance_firm f ON (a.ifirm_id = f.ifirm_id)
+              LEFT JOIN person b ON b.pid = a.pid
+              left join doctor_schedule c on c.dsid = a.dsid
+              left join department d on d.did = c.did
+              LEFT JOIN insurance_firm f ON (a.ifirm_id = f.ifirm_id)
+              LEFT JOIN person h ON a.create_id = h.pid
               WHERE date(a.tgl_janji) = date(now()) AND a.doctor_id = $doctor_id AND a.dsid = $dsid AND COALESCE(a.tipe_janji,0) = 0
               GROUP BY a.peid, b.sex, b.date_birth,d.name_short
-                   , (CASE WHEN f.ifirm_id IS NULL THEN 'UMUM' ELSE f.ifirm_name END)";
+                   , (CASE WHEN f.ifirm_id IS NULL THEN 'UMUM' ELSE f.ifirm_name END), a.is_rujuk, h.name_real";
 
       $sql .= " ) x 
                   INNER JOIN regpatient_sequence y ON (CASE WHEN x.is_appoinment='f' THEN y.regpid ELSE y.peid END)=x.sid AND x.dsid = y.dsid
@@ -305,10 +308,10 @@
           $rs->fields['urutan_orig'],
           $rs->fields['num'],
           $rs->fields['single_antrian'],
-	  $no++,
-	  // date('Y-m-d H:i', strtotime($rs->fields['reg_date'])),
-	  ($rs->fields['is_appoinment'] == 't' ? '' : date('Y-m-d H:i', strtotime($rs->fields['reg_date']))),
-	  $rs->fields['no_rm'],
+	        $no++,
+	        // date('Y-m-d H:i', strtotime($rs->fields['reg_date'])),
+          ($rs->fields['is_appoinment'] == 't' ? '' : date('Y-m-d H:i', strtotime($rs->fields['reg_date']))),
+          $rs->fields['no_rm'],
           $rs->fields['nama'] . $is_waiting_list,
 	  			$rs->fields['guarantor'], // $rs->fields['nama_penjamin'],
           $rs->fields['sex'] .', '. $rs->fields['umur'],
@@ -317,12 +320,13 @@
           $rs->fields['status'],
 					($rs->fields['doc_ref'] != '') ? $rs->fields['dept_ref']." | ".$rs->fields['doc_ref'] : '',
           $rs->fields['reg_status'],
-          //$rs->fields['col8'],
           $rs->fields['col9'],
           '',
           $rs->fields['plid'],
           $rs->fields['suara_plasma'],
           $rs->fields['is_spesialis'],
+          $rs->fields['is_rujuk'],
+          $rs->fields['nama_perujuk'],
         );
 
         $rs->moveNext();

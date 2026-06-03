@@ -358,13 +358,13 @@
  
     function _outpatientData($base,$stat='',$id_jadwal='')
     {
-//      if($this->S['userdata']->pid==1)$base->db->debug = true;
+      // if($this->S['userdata']->pid==1) $base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
       if ($this->S['userdata']->pid == 1) $doctor_id = -18;
       $now_lama = date('d-m-Y');
       $now = ($this->get_var('tanggal') != '')?date('d-m-Y',strtotime($this->get_var('tanggal'))):date('d-m-Y');
       $kondisi = $now_lama < $now;
-//$base->db->debug = true;
+
       if ($stat!='-1') {
         if ($stat == '0') {
            $addsql = "AND (a.patient_status = '0' OR a.patient_status is null)";
@@ -428,26 +428,30 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
                             WHEN a.patient_status = '2' AND a.is_discharged IS TRUE THEN 'Discharged' END) as status
                     , a.regpid, a.pid, a.no_reg, a.no_urut as num
                     ,(SELECT COALESCE((SELECT w.pvsid FROM patient_vital_signs w WHERE w.regpid = a.regpid ORDER BY w.pvsid LIMIT 1),-1)) as data_sign
-		    , a.is_waiting_list,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short as dept
-				, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, COALESCE(a.is_prioritas, 'f') AS is_prioritas
-				, a.reg_date
-				, f.ifirm_name||(CASE WHEN a.ifirm_id IS NOT NULL 
+            , a.is_waiting_list,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short as dept
+            , c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, COALESCE(a.is_prioritas, 'f') AS is_prioritas
+            , a.reg_date
+            , f.ifirm_name||(CASE WHEN a.ifirm_id IS NOT NULL 
 					THEN '<br>'||COALESCE((SELECT string_agg('- '||fb.ifirm_name, '<br>') 
 							FROM regpatient_insurance fa, insurance_firm fb WHERE fa.regpid = a.regpid AND fa.ifirm_id = fb.ifirm_id), '')
 					ELSE ''
 				END) AS guarantor
-				, a.single_antrian
+				, a.single_antrian, (CASE WHEN a.peid IS NOT NULL THEN g.is_rujuk 
+                              WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.is_rujuk END) as is_rujuk,
+                h.name_real as nama_perujuk
               FROM regpatient a
                   INNER JOIN person b ON b.pid = a.pid
                   LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
               LEFT JOIN list_dokter_loket d ON c.dsid = d.dsid
               LEFT JOIN department e ON e.did = c.did
               LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
+              LEFT JOIN perjanjian_for_backup g ON g.peid = a.peid
+              LEFT JOIN person h ON h.pid = (CASE WHEN a.peid IS NOT NULL THEN g.create_id WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.referrer_internal_dr END)
               WHERE date(a.reg_date) = date('{$now}') AND a.doctor_id = $doctor_id AND a.is_inpatient IS NOT TRUE --AND a.is_discharged IS NOT TRUE
               $addsql
               $addsql2
               GROUP BY a.regpid, b.sex, b.date_birth,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short
-							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name";
+							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name, g.is_rujuk, h.name_real";
 
       $sql .= " UNION ALL ";
 
@@ -464,16 +468,17 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, 'f' AS is_prioritas
 				, a.tgl_janji AS reg_date
 				, f.ifirm_name AS guarantor
-				, NULL AS single_antrian
+				, NULL AS single_antrian, a.is_rujuk, h.name_real as nama_perujuk
               FROM perjanjian a
 							LEFT JOIN person b ON b.pid = a.pid
 							LEFT JOIN doctor_schedule c on c.dsid = a.dsid
 							LEFT JOIN department d on d.did = c.did
               LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
+              LEFT JOIN person h ON a.create_id = h.pid
               WHERE date(a.tgl_janji) = date('{$now}') AND a.doctor_id = $doctor_id AND COALESCE(a.tipe_janji,0) = 0
               $addsql2
               GROUP BY a.peid, b.sex, b.date_birth,a.dsid,d.name_short
-							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name";
+							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name, a.is_rujuk, h.name_real";
 
       $sql .= " ) x 
                   INNER JOIN regpatient_sequence y ON (CASE WHEN x.is_appoinment='f' THEN y.regpid ELSE y.peid END) = x.sid AND y.doc_id = $doctor_id AND date(y.reg_date) = date('{$now}')
@@ -520,6 +525,8 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
           $rs->fields['suara_plasma'],
           $rs->fields['dsid'],
           $rs->fields['is_spesialis'],
+          $rs->fields['is_rujuk'],
+          $rs->fields['nama_perujuk'],
         );
 
         $rs->moveNext();

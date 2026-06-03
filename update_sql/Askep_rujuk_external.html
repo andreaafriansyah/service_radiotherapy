@@ -1,0 +1,581 @@
+INSERT INTO askep_list (akid,apid,listcode,listname,is_scan,link_askep,link_askep_new,link_scan,link_print,is_inpatient,is_old_templates,tblname,urutan,is_active,create_id,create_time,modify_id,modify_time,is_form_builder,form_data,print_data,iform,link_upload,is_upload,file_template,bahasa) VALUES
+	 (1,0,'surat_rujukan_external','Surat Rujukan External',false,'#m/patient/patient_medical_document/?cmd=askep_form',NULL,'',NULL,NULL,false,NULL,NULL,true,1,'2026-04-09 13:52:43.567166',1,'2026-04-09 13:52:43.567166',true,'<style type="text/css">
+  .label {
+    color: black !important;
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 10px;
+    border-collapse: collapse;
+
+  }
+
+  .table2 td {
+    padding: 5px;
+
+  }
+
+
+  .table2 th {
+    text-align: center;
+    font-weight: bold;
+
+  }
+
+  .table2 input:not(.btn),
+  .table input:not(.btn) {
+    border: 0;
+    border-bottom: 1px dotted #333;
+    text-align: center;
+
+  }
+
+  table th {
+    text-align: center;
+    vertical-align: middle;
+    padding: 5px;
+
+  }
+
+  label.checkbox {
+    margin-right: 12px;
+  }
+
+  .c-inline-block>* {
+    display: inline-block !important;
+  }
+
+  .c-inline>* {
+    display: inline !important;
+  }
+
+  .left {
+    float: left !important;
+  }
+
+  .right {
+    float: right !important;
+  }
+
+  .w-100 {
+    width: 100% !important;
+  }
+
+  .w-95 {
+    width: 95% !important;
+  }
+
+  .w-90 {
+    width: 90% !important;
+  }
+
+  .w-85 {
+    width: 85% !important;
+  }
+
+  .w-80 {
+    width: 80% !important;
+  }
+
+  .w-75 {
+    width: 75% !important;
+  }
+
+  .w-70 {
+    width: 70% !important;
+  }
+
+  .w-65 {
+    width: 65% !important;
+  }
+
+  .w-60 {
+    width: 60% !important;
+  }
+
+  .w-55 {
+    width: 55% !important;
+  }
+
+  .w-50 {
+    width: 50% !important;
+  }
+
+  .w-45 {
+    width: 45% !important;
+  }
+
+  .w-40 {
+    width: 40% !important;
+  }
+
+  .w-35 {
+    width: 35% !important;
+  }
+
+  .w-30 {
+    width: 30% !important;
+  }
+
+  .w-25 {
+    width: 25% !important;
+  }
+
+  .w-20 {
+    width: 20% !important;
+  }
+
+  .w-15 {
+    width: 15% !important;
+  }
+
+  .w-10 {
+    width: 10% !important;
+  }
+
+  .w-5 {
+    width: 5% !important;
+  }
+
+  .w-0 {
+    width: 0px !important;
+  }
+
+  .d-flex {
+    display: flex !important;
+  }
+
+  .flex-row-between {
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ttv_inputs input {
+    width: 50%;
+  }
+
+  input.text-left {
+    text-align: left;
+  }
+
+  .pemeriksaan-fisik>tbody>tr>td>table {
+    margin-left: 24px;
+  }
+
+
+  /* B: LC CSS */
+  #div_img_status_lokalis .lc-picker {
+    width: 96px;
+  }
+
+  #div_img_status_lokalis .lc-options,
+  #div_img_status_lokalis .lc-drawing {
+    left: 96px;
+  }
+
+  #div_img_status_lokalis_rule_9 .lc-picker {
+    width: 96px;
+  }
+
+  #div_img_status_lokalis_rule_9 .lc-options,
+  #div_img_status_lokalis_rule_9 .lc-drawing {
+    left: 96px;
+  }
+
+  td {
+    padding: 1px 8px;
+    /* atas-bawah 4px, kiri-kanan 8px */
+  }
+
+  .titik {
+    float: right;
+  }
+
+  .left-khusus {
+    text-align: left !important;
+
+  }
+
+
+
+
+
+
+
+  table.identity td:first-child {
+    width: 10px;
+    /* Ubah sesuai kebutuhan */
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 10px;
+
+    }
+
+
+    /*.hide-on-print {
+      display: none !important;
+    }*/
+
+  }
+</style>
+
+<form class="smart-form" data-ttd="yes" style="margin:10px;width:95%;padding-right:6.5px;">
+  <table id="table-mother" class="table2" width="100%" border="1">
+    <thead>
+      <tr>
+        <th>
+          <h2 style="font-weight: bold;"><u>FORMULIR RUJUKAN EKSTERNAL RAWAT JALAN SMHG</u></h2>
+          <i>Medical Certificate</i>
+          <span style="font-weight: normal;"></span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th></th>
+      </tr>
+      <tr>
+        <td>
+          Kepada Yth<br>
+          Rekan Sejawat<br>
+          Di Tempat <br> <br> <br>
+
+          Dengan Hormat, <br> <br> <br>
+
+          Mohon kiranya Rekan Sejawat memeriksa/mengobati/merawat pasien:
+          <table>
+            <tbody>
+              <tr></tr>
+
+              <!-- bagian khusus -->
+              <tr>
+                <td style="padding: 1px;width:30%">Nama Lengkap <span class="titik">:</span></td>
+                <td style="padding: 1px;width: 70%;text-align: left;">
+                  <input type="text" style="text-align: left;" name="nama_pasien" class="w-80" myid="check_cara"
+                    value="{PATIENT_NAME}">
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Usia <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <input type="text" style="text-align: left;" name="tgl_lahir1" class="w-80 datepicker check-empty"
+                    data-dateformat="dd-mm-yy" myid="check_cara" value="{TGL_LAHIR}">
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Tanggal Lahir <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <input type="text" style="text-align: left;" name="tgl_lahir1" class="w-80 datepicker check-empty"
+                    data-dateformat="dd-mm-yy" myid="check_cara" value="{TGL_LAHIR}">
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Jenis Kelamin <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <label>
+                    <input type="radio" name="jenis_kelamin" value="laki_laki">
+                    Laki-laki
+                  </label>
+                  <label>
+                    <input type="radio" name="jenis_kelamin" value="perempuan">
+                    Perempuan
+                  </label>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Keluhan Utama <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <textarea class="editableform" oninput="autosize();" name="keluhan_utama" data-kt-autosize="true"
+                    rows="1"
+                    style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Riwayat Penyakit <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <textarea class="editableform" oninput="autosize();" name="riwayat_penyakit" data-kt-autosize="true"
+                    rows="1"
+                    style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Diagnosa <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <textarea class="editableform" oninput="autosize();" name="diagnosa" data-kt-autosize="true" rows="1"
+                    style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Hasil Pemeriksaan Fisik <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <textarea class="editableform" oninput="autosize();" name="hasil_fisik" data-kt-autosize="true"
+                    rows="1"
+                    style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">Terapi/Tindakan yang telah diberikan <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <textarea class="editableform" oninput="autosize();" name="terapi_tindakan" data-kt-autosize="true"
+                    rows="1"
+                    style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px; vertical-align: top;">Alasan Dirujuk <span class="titik">:</span></td>
+                <td style="padding: 1px;">
+                  <span>
+                    <input type="checkbox" name="alasan_dirujuk1" value="fasilitas_tidak_ada"> Fasilitas tidak
+                    tersedia
+                  </span>
+                  <br>
+                  <span>
+                    <input type="checkbox" name="alasan_dirujuk2" value="permintaan_pasien"> Permintaan Pasien
+                  </span>
+                  <br>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                      <input type="checkbox" name="alasan_dirujuk3" value="lain_lain_alasan_dirujuk">
+                      Lain-lain :
+                    </label>
+                    <textarea class="editableform" oninput="autosize();" name="terapi_tindakan_pasien" rows="1"
+                      style="flex: 1; overflow: hidden; resize: none; border: none;"></textarea>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">
+                  &nbsp;
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">
+                  &nbsp;
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;">
+                  <div class="section">
+                    Terima kasih atas kerjasama dan bantuannya.
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1px;"><i></i></td>
+                <td style="padding: 1px;"></td>
+                <td style="padding: 1px;"><i></i></td>
+                <td style="padding: 1px;"></td>
+              </tr>
+
+            </tbody>
+          </table>
+
+          <table border="0">
+            <tbody>
+              <tr>
+                <td colspan="2">
+                  Cibinong, Tanggal:
+                  <input type="text" name="tgl_input" class="w-50 datepicker" data-dateformat="dd-mm-yy"
+                    myid="check_cara" value="{VDATE_NOW}">
+                </td>
+                <td colspan="2">
+                  Waktu:
+                  <input type="text" name="jam_input" class="w-50 timepicker" myid="check_cara" value="{VTIME_NOW}">
+                </td>
+                <td class="w-20"></td>
+                <td class="w-20"></td>
+              </tr>
+              <tr>
+                <td colspan="8" align="center">
+                  <table width="100%">
+                    <tbody>
+                      <tr>
+                        <td width="50%" align="center">
+                          Yang merujuk <br>
+                          RS SENTRA MEDIKA HOSPITAL
+                        </td>
+                        <td width="50%" align="center">Yang menerima <br> 
+                          RS <input type="text" name="rs penerima" class="w-20" myid="check_cara">
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="center">
+                          <label class="label" id="back_img_doctor" style="width: 100px; height: 100px">paraf</label>
+                          <img id="image_paraf_doctor" src="" style="display: none; width: 100px; height: 100px">
+                          <input myid="check_cara" type="hidden" name="paraf_doctor" id="paraf_doctor" data-name="paraf"
+                            data-id="doctor">
+                        </td>
+                        <td align="center">
+                          <label class="label" id="back_img_menyatakan" style="width: 100px; height: 100px"></label>
+                          <img id="image_paraf_menyatakan" src="" style="display: none; width: 100px; height: 100px">
+                          <input myid="check_cara" type="hidden" name="paraf_menyatakan" id="paraf_menyatakan"
+                            data-name="paraf" data-id="menyatakan">
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="center">
+                          <label class="select">
+                            <select myid="check_cara" type="select" name="doctor_ttd" id="doctor_ttd"
+                              data-var="set_name_sel" data-img="ttd" data-id="doctor">
+                              <option></option>
+                              {opt_doctor}
+                            </select>
+
+                            <i></i>
+
+                            <input myid="check_cara" type="hidden" name="doctor_ttd_txt" id="doctor_ttd_txt" value="">
+                          </label>
+                        </td>
+                        <td align="center">
+                          <label class="input">
+                            <input type="text" name="menyatakan" class="w-50" myid="check_cara"
+                              placeholder="Full Name and Signature">
+                          </label>
+                          <i></i>
+                          <input myid="check_cara" type="hidden" name="menyatakan_ttd_txt" id="menyatakan_ttd_txt"
+                            value="">
+                          <b><i>Petugas Penerima</i></b>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="center">
+                          <div class="no-print">
+                            <a id="CreateTTD" class="btn btn-default btn-sm ml-40" data-id="doctor">
+                              <i class="fa fa-edit"></i>
+                              TTD PENTABLET
+                            </a>
+                          </div>
+                        </td>
+                        <td align="center">
+                          <div class="no-print">
+                            <a id="CreateTTD" class="btn btn-default btn-sm ml-40" data-id="menyatakan">
+                              <i class="fa fa-edit"></i>
+                              TTD PENTABLET
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+
+
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content padding-15">
+      <div class="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+
+  $(document).ready(function () {
+
+    const table = document.querySelector(''#previews > .page > div table'');
+
+    if (table) {
+      table.style.margin = ''0'';
+
+    }
+
+
+    // Ambil elemen tr pertama di dalam struktur yang ditentukan
+    const tr = document.querySelector(''#previews > .page > div > table > tbody > tr'');
+
+    if (tr) {
+      const ths = tr.querySelectorAll(''th'');
+      if (ths.length >= 2) {
+
+        ths[0].style.borderTop = ''1px solid black'';
+        ths[0].style.borderLeft = ''1px solid black'';
+        ths[0].style.borderRight = ''none'';
+
+
+        ths[1].style.borderTop = ''1px solid black'';
+        ths[1].style.borderLeft = ''none'';
+        ths[1].style.background = ''unset'';
+        ths[1].style.verticalAlign = ''top'';
+      }
+    }
+
+
+
+    const targetDiv = document.querySelector(''#previews > .page > div'');
+    if (targetDiv) {
+      targetDiv.style.marginLeft = ''10px'';
+      targetDiv.style.marginRight = ''20px'';
+      targetDiv.style.width = ''95%'';
+      targetDiv.style.marginTop = ''12px'';
+      targetDiv.style.paddingRight = ''6px'';
+
+
+    }
+
+    $(document).off(''click'', ''#CreateTTD'').on(''click'', ''#CreateTTD'', function () {
+      var id = $(this).attr(''data-id'');
+
+      ttd_paraf(id);
+    });
+  });
+
+  function ttd_paraf(id) {
+    var pid = ''{PID}'';
+    var regpid = ''{REGPID}'';
+
+    PopupCenter(''index.php?mod=ttd_pentablet_2&cmd=ttd_pentablet_2&jenis='' + id + ''&pid='' + pid + ''&regpid='' + regpid, ''pop'', 800, 400);
+  }
+
+  function tampil_ttd_2(x, y) {
+    $(''#back_img_'' + x).text('''');
+    $(''#back_img_'' + x).css(''display'', (y ? ''none'' : ''''));
+    $("#paraf_" + x).val(y);
+    $("#image_paraf_" + x).css("display", (y ? '''' : ''none''));
+    $("#image_paraf_" + x).attr("src", "" + y + "");
+  }
+
+  function SetTTD() {
+    $(''input[data-name="paraf"]'').each(function () {
+      var id = $(this).attr(''data-id'');
+      var ttd = $(this).val();
+      var def = ''paraf'';
+      if (ttd == '''') {
+        $(''#back_img_'' + id).text(def);
+        $(''#back_img_'' + id).css({ "display": "", "font-style": "italic", "width": 200, "height": 100, "text-align": "center" });
+        $(''#image_paraf_'' + id).css(''display'', ''none'');
+      }
+      else {
+        $(''#back_img_'' + id).text('''');
+        $(''#back_img_'' + id).css(''display'', ''none'');
+        $(''#image_paraf_'' + id).css(''display'', '''');
+        $(''#image_paraf_'' + id).attr("src", "" + ttd + "");
+      }
+    });
+  }
+
+  function PopupCenter(url, title, w, h) {
+    var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+    var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+    var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+    var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+    var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+    var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+    var newWindow = window.open(url, title, ''scrollbars=yes, width='' + w + '', height='' + h + '', top='' + top + '', left='' + left);
+
+    if (window.focus) newWindow.focus();
+  }
+</script>',NULL,'RUJUK_EXTERNAL',NULL,NULL,NULL,NULL);

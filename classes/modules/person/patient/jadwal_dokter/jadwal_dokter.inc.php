@@ -1377,7 +1377,7 @@ class jadwal_dokter extends patient
 
 	function sub_lihat_jadwal_dokter_poly($base)/*{{{*/
 	{	
-        #if ($_SESSION['userdata']->pid ==1) $base->db->debug = true;
+        if ($_SESSION['userdata']->pid ==1) $base->db->debug = true;
 				
 		$d = new dateparse;
 		$kal = new calendar_jl;
