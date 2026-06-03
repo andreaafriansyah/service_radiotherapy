@@ -20035,7 +20035,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		}
  	  else
       $tpl = $base->_get_tpl('kasir_laporan_diskon.html');
-    
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 1) ? $header_excel : ''
+    ));    
+
     $tpl->defineDynamicBlock('row');
     $disc_type = $this->get_var('disc_type');
     $doctor_id = $this->get_var('doctor_id');
@@ -20258,14 +20263,21 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
   function sub_laporan_diskon_payment($base)/*{{{*/
   {
     $tpl = $base->_get_tpl('kasir_laporan_diskon_payment.html');
-	$tpl->defineDynamicBlock(array('row','search'));
+	$tpl->defineDynamicBlock(array('row','search','only_excel'));
 
     if($this->get_var('is_excel') == 1)	{
 		  	header('content-type: application/vnd.ms-excel');
 		  	header('Content-Disposition: attachment; filename=laporan_diskon.xls');
 			$tpl->assign('search','');
-	}
+	} else {
+	$tpl->assign('only_excel','');
+}
     //$tpl->defineDynamicBlock('row');
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 1) ? $header_excel : ''
+    ));
 
     $disc_type = $this->get_var('disc_type');
     $doctor_id = $this->get_var('doctor_id');
