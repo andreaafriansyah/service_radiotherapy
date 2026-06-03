@@ -3925,7 +3925,7 @@ if($penjamin=='1'){ //JKN / BPJS
 		else
 		{
 			die('<script language="javascript">
-					window.location.replace(\'?mod=kasir_controller&cmd=kasir_modal_act&name='.$user.'&pass='.$pass.'&kmid='.$kmid.'&'.MYSID.'\');
+					window.location.replace(\'?mod=kasir_controller&cmd=kasir_modal_act&name='.urlencode($user).'&pass='.urlencode($pass).'&kmid='.$kmid.'&'.MYSID.'\');
 				</script>');	
 		}		
 	}/*}}}*/
@@ -4277,7 +4277,7 @@ if($penjamin=='1'){ //JKN / BPJS
 
 		function sub_list_transaksi_kasir_new ($base) /*{{{*/
 		{
-			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			$type = $this->get_var('type');
 			$is_excel = $this->get_var('is_excel');
