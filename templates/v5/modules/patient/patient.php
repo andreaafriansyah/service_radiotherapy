@@ -2367,7 +2367,7 @@
 
       $ok = true;
 
-      if ( $tgl_konsul_date = $today )
+      if ( $tgl_konsul_date == $today )
       {
         $sql_info = "SELECT * FROM regpatient WHERE regpid = $regpid";
         $rs_info  = $base->dbquery($sql_info);
