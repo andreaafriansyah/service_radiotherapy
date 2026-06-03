@@ -21336,6 +21336,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
      	else
           $tpl = $base->_get_tpl('kasir_laporan_edit_penjamin.html');
         $tpl->defineDynamicBlock('row');  
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 1) ? $header_excel : ''
+    ));
+
         $dp = new dateparse();
         $start      = $this->get_var('tgl1',date('d-m-Y'));
         $end        = $this->get_var('tgl2',date('d-m-Y'));
