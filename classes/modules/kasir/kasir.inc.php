@@ -19956,12 +19956,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			
 			if($jumlah_item == 0 && $rs->fields['is_discharged'] == 't')
 			{
-				$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/invoice.png"/ alt="Lihat Tagihan"></a>';
+				$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/invoice.png"/ alt="Lihat Tagihan"></a>';
 			}
 			else
 			{
 				if($cek_diluarbill > 0) {
-					$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan" /></a>';
+					$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan" /></a>';
 				}
 				else
 				{
@@ -19973,9 +19973,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					}
 					
 					if($cek_close=='t')
-						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/invoice.png" alt="Lihat Tagihan"/></a>';
+						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/invoice.png" alt="Lihat Tagihan"/></a>';
 					else
-						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan"/></a>';
+						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan"/></a>';
 				}
 			}
 		
