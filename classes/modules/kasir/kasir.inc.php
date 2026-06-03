@@ -1740,11 +1740,11 @@ class kasir extends modules
         
         if ($rs->fields['ada_hutang'] == '') //tambah biaya oleh kasir pd bill yg sudah lunas
         {
-            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/invoice.png" alt="'.$base->getLang('Tambah Bill Pasien').'" class="large"></a>';
+            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/invoice.png" alt="'.$base->getLang('Tambah Bill Pasien').'" class="large" onclick="return openBill(this)"></a>';
         }
         elseif (($rs->fields['is_inpatient']!='t')) //rawat jalan, belum lunas
         {
-            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/payment.png" alt="'.$base->getLang('Lihat Bill Pasien').'" class="large"></a>';
+            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/payment.png" alt="'.$base->getLang('Lihat Bill Pasien').'" class="large" onclick="return openBill(this)"></a>';
         }
         elseif ($rs->fields['is_inpatient']=='t') //rawat inap
         {
@@ -12298,7 +12298,7 @@ loadclass('modules.person.patient');
 				}
 
 				// SHARE SARANA
-				$amount_sarana = floatval($rs->fields['sales_rs']) + floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']);
+				$amount_sarana = floatval($rs->fields['sales_rs']) - floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']) + floatval($rs->fields['cost_jp']);	
 
 				$discount_sarana = floatval($rs->fields['sales_rs_orig']) - floatval($rs->fields['sales_rs']);
 
