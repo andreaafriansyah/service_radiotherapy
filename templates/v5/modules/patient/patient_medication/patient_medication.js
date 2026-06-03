@@ -123,14 +123,6 @@ var Medication = {
 				Medication.delResep(Value, typetab, pid, regpid, regnum, idorder);
 			});
     });
-
-    // reload page in tab
-    /*if ( _MDL && ( _MDL != 'DD' || _MDL != 'NDD') ) {
-    	if ( _interval ) {
-    		clearInterval(_interval);
-    	}
-    	_interval = setInterval(function() { Medication.updateDatatable(_MDL, 'reload'); }, 60000);
-    }*/
 	},
 
 	getList: function (type, param = '') {
@@ -902,6 +894,13 @@ var Medication = {
 									content = 'Resep '+data.no_resep+' Tidak bisa dihapus karena pemotongan otomatis item dari module radiologi ! Harap konfirmasi dengan bagian radiologi';
 									color = "#3276B1";
 									icon = "fa fa-bell swing animated";
+								}
+								else if ( data.status == 'requestedCssd' )
+								{
+									title = 'Hapus Gagal!';
+									content = 'Item sudah dilakukan pengajuan ke CSSD. Harap batalkan pengajuan terlebih dahulu.';
+									color = "#C46A69";
+                                                                        icon = "fa fa-warning shake animated";
 								}
 								else if ( data.status == 'failed' )
 								{

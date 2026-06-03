@@ -3572,7 +3572,7 @@ echo '</pre>';
 	
 	function sub_printout_bill_printable_new(&$base)/*{{{*/
 	{	
-		// if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
+		//if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
 
 		$with_head		= $this->get_var('with_head','t');
 		$regpid 		= $this->get_var('regpid');
@@ -3580,7 +3580,9 @@ echo '</pre>';
         $pid            = $this->get_var('pid',0);
 		$ok 			= $this->get_var('ok');
 		$is_rekap 		= $this->get_var('is_rekap');
-		$is_inpatient 	= $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid=".$regpid);
+		$data_px 	= $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid=".$regpid);
+		$is_inpatient 	= $data_px->fields['is_inpatient'];
+		$current_did    = $data_px->fields['current_dept_nr'];	
 		$vg_tipe 		= $this->get_var('tipe', 'a');
 		//$vins_pay_type	= $this->get_var('ins_pay_type');
 		$vins_pay_type	= $this->get_ins_pay_type($base, $regpid);
@@ -3602,8 +3604,11 @@ echo '</pre>';
 		$firm_id_reg = $this->get_firm_id_by_reg($base, $regpid);
 		$keterangan_cetak 	= $this->get_var('keterangan_cetak');
 		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+		$detail_bill = $this->get_var('detail_bill', 'yes');
+
+
 		if (in_array($ifirm_id_tambahan,$arr_ifirm_bpjs))
-    {
+    	{
 			$is_print_bpjs = true;
 		}else{
 			$is_print_bpjs = false;
@@ -3638,7 +3643,7 @@ echo '</pre>';
 	
 		if ($this->get_var('xls')=='t')
 		{
-      $this->no_format_money = true;
+      		$this->no_format_money = true;
 			// if ($this->S['userdata']->pid != 1) {
 				header('content-type: application/vnd.ms-excel');
 				header('Content-Disposition: attachment; '.'filename=list_client.xls');
@@ -4171,6 +4176,52 @@ echo '</pre>';
 			}
 		}
 
+		// Pemisahan Share Dokter Dan Share Sarana (RS, JP, and Other)
+		$conf_bphid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'bphid_split_bill'");
+		$sql_billing_split = "SELECT a.bprid, b.hdrname, b.no_urut,
+			a.bphid,
+			a.from_regpid,
+			a.bill_id,
+			a.description AS description,
+			a.input_date,
+			(CASE WHEN a.amount > 0 THEN a.cost_dr ELSE a.amount END) AS amount,
+			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
+			a.numcount,
+			--(a.cost_dr_orig - a.cost_dr) AS discount
+			a.discount
+			FROM bill_patient_row a
+			JOIN bill_patient_header b ON
+			(CASE
+				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
+				THEN a.bphid_assign ELSE a.bphid
+			END) = b.bphid
+			WHERE a.bphid IN ($conf_bphid)
+			AND a.bpid IN ($bpid_all)
+
+			UNION ALL
+
+			SELECT a.bprid, b.hdrname, b.no_urut,
+			a.bphid,
+			a.from_regpid,
+			a.bill_id,
+			trim(split_part(a.description, '[', 1)) || ' - Sarana' AS description,
+			a.input_date,
+			(CASE WHEN a.amount > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.amount END) AS amount,
+			(CASE WHEN a.potongan > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.potongan END) as potongan,
+			a.numcount,
+			--(a.sales_rs_orig - a.sales_rs) AS discount
+			a.discount
+			FROM bill_patient_row a
+			JOIN bill_patient_header b ON
+			(CASE
+				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
+				THEN a.bphid_assign ELSE a.bphid
+			END) = b.bphid
+			WHERE a.bphid  IN ($conf_bphid)
+			AND a.bpid IN ($bpid_all)
+			AND (a.sales_rs + a.cost_jp + COALESCE(a.cost_other,0)) > 0";
+
+
 		//B: ihsan update rekap billing kamar jadi satu
 		$add_sql_bphid = " AND a.bphid <> 7";
 
@@ -4209,19 +4260,77 @@ echo '</pre>';
 		        $add_w_bphid = " AND a.bphid IN (".substr($add_bphid, 0,-1).")"; 
       		}	
 
-		$sql = "{$sql1}
-				SELECT a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid,
-						a.bill_id, a.description, a.input_date, 
-						a.amount, a.potongan, a.numcount, a.discount
-				FROM bill_patient_row a, bill_patient_header b 
-				WHERE LOWER(COALESCE(a.title,'')) <> 'rounding' AND a.regpid={$regpid} AND (CASE WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0 THEN a.bphid_assign ELSE a.bphid END)=b.bphid AND a.bpid IN ($bpid_all)
-					 AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
-					$add_w_bphid
-					{$add_sql_bphid}{$add_sql}
-					{$union_obat}
-					{$union_rekap_kamar} -- ihsan update rekap billing kamar jadi satu
+		$dpp_obat = 0;
+		$total_obat = 0;
+
+		$sql_body = "SELECT a.bprid, b. hdrname,
+			b.bphid,
+			b.no_urut,
+			a.from_regpid,
+			a.bill_id,
+			a.description,
+			a.input_date,
+			a.amount,
+			a.potongan,
+			a.numcount,
+			a.discount
+			FROM bill_patient_row a
+			JOIN bill_patient_header b ON
+			(CASE
+				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
+				THEN a.bphid_assign ELSE a.bphid
+			END) = b.bphid
+			WHERE LOWER(COALESCE(a.title,'')) <> 'rounding'
+			AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
+			AND a.regpid = {$regpid}
+			AND a.bpid IN ($bpid_all)
+			AND a.bphid NOT IN ($conf_bphid)
+			{$add_w_bphid}{$add_sql}
+		";
+
+		if ($detail_bill == 'yes') {
+			$sql = "
+				{$sql1}
+				(
+					{$sql_body}
+					UNION ALL
+					SELECT
+						bprid,
+						hdrname,
+						bphid,
+						no_urut,
+						from_regpid,
+						bill_id,
+						description,
+						input_date,
+						amount,
+						potongan,
+						numcount,
+						discount
+					FROM (
+						{$sql_billing_split}
+					) rad
+				)
 				ORDER BY no_urut, input_date, description
-				{$sql2}";
+				{$sql2}
+			";
+		} else {
+			// MODE LAMA (tanpa split)
+			$sql = "{$sql1}
+					SELECT a.bprid,b.hdrname,b.bphid, b.no_urut, a.from_regpid,
+									a.bill_id, a.description, a.input_date,
+									a.amount, a.potongan, a.numcount, a.discount
+					FROM bill_patient_row a, bill_patient_header b
+					WHERE LOWER(COALESCE(a.title,'')) <> 'rounding' AND a.regpid={$regpid} AND (CASE WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0 THEN a.bphid_assign ELSE a.bphid END)=b.bphid AND a.bpid IN ($bpid_all)
+							AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
+							$add_w_bphid
+							{$add_sql_bphid}{$add_sql}
+							{$union_obat}
+							{$union_rekap_kamar} -- ihsan update rekap billing kamar jadi satu
+					ORDER BY no_urut, input_date, description
+					{$sql2}";
+		}
+
 
 		if ($new_format == 1)
 		{
@@ -4555,15 +4664,28 @@ echo '</pre>';
 				}
 
 				$get_detail = '';
+				$merge_did = '';
 
 				if ($rs->fields['from_regpid'] != '')
 				{
+
+					$merge_did = $base->dbQuery("SELECT get_department_name(current_dept_nr) as nama_dept, current_dept_nr FROM regpatient WHERE regpid = ".$rs->fields['from_regpid']);
 					$get_detail = ' <i style="color: red;">
 										<b>
-											('.$base->dbGetOne("SELECT get_department_name(current_dept_nr) FROM regpatient WHERE regpid = ".$rs->fields['from_regpid']).')
+											('.$merge_did->fields['nama_dept'].')
 										</b>
 									</i>';
 				}
+
+				
+				$isBphidValid = in_array($rs->fields['bphid'], [16, 29, 30, 40]);
+
+				$isValidInpatient = ($is_inpatient == 't' && !empty($merge_did) && $merge_did->fields['current_dept_nr'] != 18) || ($is_inpatient != 't' && $current_did != 18);
+
+				if ($isBphidValid && $isValidInpatient) {
+					$dpp_obat += ($rs->fields['amount'] + $rs->fields['potongan']) / 1.11;
+					$total_obat += ($rs->fields['amount'] + $rs->fields['potongan']);
+				}	
 
 				if ($rs->fields['discount'] > 0)
 				{
@@ -4785,6 +4907,9 @@ echo '</pre>';
 						break;
 					case 5 : //uang muka
 						$title_bayar = $base->getLang('Uang Muka');
+						break;
+					case 12 : //uang muka paket
+						$title_bayar = $base->getLang('Uang Muka Paket');
 						break;
 					case 6 : //discount all
 						$title_bayar = $base->getLang('Diskon Semua');
@@ -5059,7 +5184,15 @@ echo '</pre>';
 			$tpl->defineDynamicBlock(array('R_DISP2NEW'));
 			$tpl->assign('R_DISP2NEW', '');
 		}
+
+		$ppn_obat = $total_obat - $dpp_obat;	
+		$dpp_nilai = $dpp_obat * (11 / 12);	
+
 		$tpl->assign(array(
+			'VDPP_OBAT'		=> $this->_get_format_money_new(round($dpp_obat)),
+			'VPPN_OBAT'		=> $this->_get_format_money_new(round($ppn_obat)),
+			'VDPP_LAIN'		=> $this->_get_format_money_new(round($dpp_nilai)),
+			'VDISP_DPP'		=> ($dpp_obat > 0) ? '' : 'display: none;',	
       'DISP_RANAP' => $in_patient == 't' ? '' : 'none',
       'DISP_RJL_GRT' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : '',
       'DISP2NEW' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : 'none',
@@ -5141,7 +5274,7 @@ echo '</pre>';
 			'VPEMBULATAN'			=> $this->_get_format_money_new($pembulatan),
 			'VDISKON'			=> $this->_get_format_money_new($tot_diskon),
 			// 'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $pembulatan),
-			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
+			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
 			'VDISKON_BAYAR'	=> $this->_get_format_money_new($disc_bayar),
 			'VTOTALADMIN'	=> $this->_get_format_money_new($total_admin),
 
@@ -5274,7 +5407,7 @@ echo '</pre>';
 			'CHKVIEWFIRMNO'									=>  ($view_firm=='0') ? 'checked="checked"' : '',
 
 			'CHKVIEWANTFARYES'                =>  ($view_antfar=='1') ? 'checked="checked"' : '',
-      'CHKVIEWANTFARNO'                 =>  ($view_antfar=='0') ? 'checked="checked"' : '',
+      		'CHKVIEWANTFARNO'                 =>  ($view_antfar=='0') ? 'checked="checked"' : '',
 			
 			'CHKVIEWDIJAMINYES'								=>  ($view_kelasdijamin=='1') ? 'checked="checked"' : '',
 			'CHKVIEWDIJAMINNO'								=>  ($view_kelasdijamin=='0') ? 'checked="checked"' : '',
@@ -5288,9 +5421,11 @@ echo '</pre>';
 			'CHKFORMATYES'									=>  $new_format == 1 ? 'checked="checked"' : '',
 			'CHKFORMATNO'									=>  $new_format == 0 ? 'checked="checked"' : '',
 
-      'CHKVIEWNORESEP'                =>  ($view_noresep=='1') ? 'checked="checked"' : '',
-      'CHKVIEWNORESEPNO'                =>  ($view_noresep=='0') ? 'checked="checked"' : '',
+      		'CHKVIEWNORESEP'             =>  ($view_noresep=='1') ? 'checked="checked"' : '',
+      		'CHKVIEWNORESEPNO'                =>  ($view_noresep=='0') ? 'checked="checked"' : '',
 			'VDISP_MERGE'      => ($this->get_var('is_merge') == 't') ? 'none' : '',
+			'CHKBILLYES'        =>  $detail_bill == 'yes' ? 'checked="checked"' : '',
+            'CHKBILLNO'         =>  $detail_bill == 'no' ? 'checked="checked"' : '',
 		));
 
     // B: E-Sign

@@ -54,9 +54,12 @@ class Registrasi_Laboratory extends Patient
   function sub_admit_lab($base)/*{{{*/
   {
   	#print_r($_SESSION['userdata']->group);
-    #$base->db->debug = true;
+    	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
-	$from = $this->get_var('from');
+	$from = $this->get_var('from', '', 'txt');
+		$locid = $this->get_var('locid', '', 'int');
+		$peid = $this->get_var('peid', '', 'int');
+		$reload = $this->get_var('reload', '', 'txt');
   	if($this->get_var('reload')=='') 
 	{
 		unset($_SESSION['admit_lab']);
@@ -119,10 +122,12 @@ class Registrasi_Laboratory extends Patient
 
 	# s : perj_lab
 	$tpl->defineDynamicBlock('row_lab');
-	if($this->get_var('locid')!='')
+	$locid = $this->get_var('locid', '', 'int');
+	if($locid!='' || $peid != '')
 	{
+		if ($locid == '') $locid = $peid;
 		$sql_lab = "SELECT a.lpid, b.lpname FROM (";
-		$sql_lab.= "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE locid = ".$this->get_var('locid');
+		$sql_lab.= "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE locid = ". $locid;
 		$sql_lab.= ") a JOIN laboratory_param b ON b.lpid = a.lpid";
 		$rb      = $base->dbquery($sql_lab);
 
@@ -406,6 +411,9 @@ class Registrasi_Laboratory extends Patient
 		$pasien_tipe = $this->get_var('pasien_tipe');
 		$tester_id = @intval($this->get_var('tester_id'));
 		$is_prioritas = $this->get_var('is_prioritas', 'f');
+		$tpa_id = $this->get_var('tpa_id', '', 'txt');
+		$firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+		$coorporate = $this->get_var('coorporate', '', 'txt');
 		//echo "$tester_id";
 		//die ('stop');
 		
@@ -413,6 +421,8 @@ class Registrasi_Laboratory extends Patient
 		$date = date('Y-m-d', $format_date);
 		$date_now = date('Y-m-d');
 		// cek input tanggal 
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		if ($date < $date_now && $this->get_var('d') !='')
 		{ 
@@ -440,6 +450,7 @@ class Registrasi_Laboratory extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = $this->get_var('doc_id');
+			$ref_spesialis = "";
 		}elseif($rujukan == '2'){  //dr dari luar
 			$ref_dr = "".$base->getLang('Dari Luar')."";
 			$ref_name = $this->get_var('nama_luar');
@@ -447,6 +458,7 @@ class Registrasi_Laboratory extends Patient
 			$ref_addr = $this->get_var('alm_luar');
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = "";
+			$ref_spesialis = $this->get_var('specialist_id');
 		}elseif($rujukan == '3'){	//keinginan sendiri
 			$ref_dr = "".$base->getLang('Keinginan Sendiri')."";
 			$ref_name = "";
@@ -454,6 +466,7 @@ class Registrasi_Laboratory extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+			$ref_spesialis = "";
 		}elseif($rujukan == '4'){   //bpjs
 			$ref_dr = "Faskes BPJS";
 			$ref_name = "";
@@ -462,6 +475,7 @@ class Registrasi_Laboratory extends Patient
 			$rdid = NULL;
 			$ref_int_dr = "";
 			$diterima_kembali = null;
+			$ref_spesialis = "";
 		}
 		
 			//$reg_pro = $this->get_var('pros_msk');
@@ -503,14 +517,23 @@ class Registrasi_Laboratory extends Patient
 			{
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
-							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+
+				if ($is_config_tpa == 't') {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                            values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				} else {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+				}
 				$ok = $base->dbQuery($sql_rujuk);
 			} else {
 				$plid = $rs_cek_perujuk->fields['plid'];
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+					$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+				}
 			}
 		}
 		
@@ -558,6 +581,24 @@ class Registrasi_Laboratory extends Patient
 		$record_reg['firm_txt'] 	= $this->get_var('firm_txt');
 		$record_reg['is_prioritas'] = $is_prioritas;
 		$record_reg['no_antrian_pendaftaran'] = $this->get_var('no_antrian_pendaftaran', '', 'txt');
+		$record_reg['tpa_id'] =$tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record_reg['firm_tpa']        = '';
+			$record_reg['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record_reg['coorperate_id'] =$coorporate;
 		
 		// promo
 		$record_reg['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : 'NULL';
@@ -713,7 +754,7 @@ class Registrasi_Laboratory extends Patient
 					$no_urut_lab++;
 				}
 			}	
-			
+				
 		//	$cek_ada_konfirmasi = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'laboratori_confirm'");
 			// if($cek_ada_konfirmasi == 'f') {
 			// 	$recConfirm['is_valid'] = 't';

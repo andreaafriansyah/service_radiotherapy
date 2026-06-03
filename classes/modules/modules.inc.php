@@ -786,7 +786,27 @@ class Modules
 	
 		return $diag;
   }/*}}}*/
-  
+
+	function getContents($str, $startDelimiter, $endDelimiter)
+	{
+		$contents = array();
+		$startDelimiterLength = strlen($startDelimiter);
+		$endDelimiterLength = strlen($endDelimiter);
+		$startFrom = $contentStart = $contentEnd = 0;
+
+		while (false !== ($contentStart = strpos($str, $startDelimiter, $startFrom))) {
+		$contentStart += $startDelimiterLength;
+		$contentEnd = strpos($str, $endDelimiter, $contentStart);
+		if (false === $contentEnd) {
+			break;
+		}
+		$contents[] = substr($str, $contentStart, $contentEnd - $contentStart);
+		$startFrom = $contentEnd + $endDelimiterLength;
+		}
+		
+		return $contents;
+	}  
+
     /** Function untuk crop image.**/
   #
   function cropImage($nw, $nh, $source, $stype, $dest)/*{{{*/
@@ -3954,6 +3974,81 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		return $cb_alat_penunjang;
   	} /*}}}*/
 
+	function _insertIcd9_Mst ($base, $code = '', $reff_id = 0, $arr_aui = array(), $bphid) /*{{{*/
+	{
+		$userid = $_SESSION['userdata']->pid;
+  		$oldmapid = 0;
+		$ok = false;
+
+		# delete dulu semua
+		$sql = "DELETE FROM icd9_for_mst WHERE bphid = $bphid AND reff_id = $reff_id";
+		$ok = $base->dbQuery($sql);
+
+		# baru insert ulang
+		foreach ($arr_aui as $k => $aui){
+			$data['code']	= $code[$aui];
+			$data['bphid']  = $bphid;
+			$data['reff_id'] = $reff_id;
+
+  			$sql = "SELECT * FROM icd9_for_mst WHERE reff_id = $reff_id 
+					AND code = '".$code[$aui]."' AND bphid = $bphid";
+  			$rs = $base->dbQuery($sql);
+
+			if ($rs->EOF)
+  			{
+  				$data['create_id']	= $userid;
+  				$data['modify_id']	= $userid;
+
+  				$sql = $base->db->GetInsertSQL($rs, $data);
+  			}
+  			else
+  			{
+  				$data['modify_id']		= $userid;
+  				$data['modify_time']	= 'NOW()';
+
+  				$sql = $base->db->GetUpdateSQL($rs, $data);
+  			}
+
+			$oldcodeArr[] = "'".trim($code[$aui])."'";
+
+  			$ok = $base->dbQuery($sql);
+		}
+
+		$oldcode = implode(',', $oldcodeArr);
+	}
+
+	function _showDetailIcd9_Mst ($base, $tpl, $reff_id = 0, $bphid = 0) /*{{{*/
+  	{
+  		$tpl->defineDynamicBlock('icd9_list');
+
+  		$sqld = "SELECT b.aui, b.cui, a.code, b.str,
+				(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, b.snomedct_procedure_code
+  				FROM icd9_for_mst a
+  				INNER JOIN icd9_rel b ON b.code = a.code
+				LEFT JOIN icd9 c ON (c.aui = b.aui)
+  				WHERE a.reff_id = $reff_id AND a.bphid = $bphid
+  				ORDER BY a.code";
+    	$rsd = $base->dbQuery($sqld);
+
+    	if ($rsd->EOF)
+    		$tpl->assign('icd9_list', '');
+
+    	while (!$rsd->EOF)
+		{
+			$tpl->assignDynamic('icd9_list', array(
+				'VAUI'			=> $rsd->fields['aui'],
+				'VCUI'			=> $rsd->fields['cui'],
+				'VCODE'			=> $rsd->fields['code'],
+				'VSTR'			=> $rsd->fields['str'],
+				'VID'			=> $rsd->fields['id'],
+				'VPCODE'		=> $rsd->fields['snomedct_procedure_code']
+			));
+
+			$tpl->parseConcatDynamic('icd9_list');
+			$rsd->MoveNext();
+		}
+  	}
+
   	function _insertDetailAlatPenunjang ($base, $maptid = 0, $penunjang_id = 0, $arr_mapid = array()) /*{{{*/
   	{
   		$userid = $_SESSION['userdata']->pid;
@@ -4960,6 +5055,57 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 				
 				return $rs_name;
 		}
+
+	function renderForeach($text, $form_data) {
+    // Tangkap pola foreach dengan atau tanpa index
+    $pattern = '/@foreach\(\s*\$(\w+)\s+as\s*(?:\$(\w+)\s*=>\s*)?\$(\w+)\s*\)(.*?)@endforeach/s';
+
+    return preg_replace_callback($pattern, function($matches) use ($form_data) {
+        $arrayName = $matches[1];     // nama array di $form_data
+        $indexVar  = ($matches[2]) ? $matches[2] : null; // nama index (bisa null)
+        $itemVar   = $matches[3];     // nama item
+        $innerHtml = $matches[4];     // isi loop
+
+        if (!isset($form_data[$arrayName]) || !is_array($form_data[$arrayName])) {
+            return '';
+        }
+
+        $result = '';
+        $array = $form_data[$arrayName];
+
+        foreach ($array as $i => $value) {
+            $temp = $innerHtml;
+
+            // Ganti {{ $item }} -> nilai
+            $temp = preg_replace_callback('/\{\{\s*\$' . $itemVar . '\s*\}\}/', function() use ($value) {
+                return htmlspecialchars($value, ENT_QUOTES);
+            }, $temp);
+
+            // Ganti {{ $indexVar }} jika ada
+            if ($indexVar) {
+                $temp = preg_replace_callback('/\{\{\s*\$' . $indexVar . '\s*\}\}/', function() use ($i) {
+                    return $i;
+                }, $temp);
+            }
+
+            // Ganti ekspresi seperti {{ $persiapan_kamar_bedah[$i] }}
+            $temp = preg_replace_callback('/\{\{\s*\$(\w+)\s*\[\s*\$?(\w+)\s*\]\s*\}\}/', function($m) use ($form_data, $i, $indexVar) {
+                $key = $m[1];
+                $indexName = $m[2];
+                $indexValue = ($indexName === $indexVar) ? $i : null;
+
+                if ($indexValue !== null && isset($form_data[$key][$indexValue])) {
+                    return htmlspecialchars($form_data[$key][$indexValue], ENT_QUOTES);
+                }
+                return '';
+            }, $temp);
+
+            $result .= $temp;
+        }
+
+        return $result;
+    }, $text);
+  }
 
 
 

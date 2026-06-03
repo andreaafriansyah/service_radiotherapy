@@ -3492,7 +3492,7 @@ class resep_pasienv2 extends transaksi_farmasi
 						
 						if($stat==1) // coa inventory
 						{	
-							$avg = $base->dbGetOne("select get_avg_value('".$kode_brg."','".$value['kode_satuan']."')");
+							$avg = $base->dbGetOne("select get_avg_value_new('".$kode_brg."','".$value['kode_satuan']."')");
 							#echo $avg;
 							$rec4['vol'] = -($kirim);				
 							$rec4['coaid'] = $value['coa_inv'];
@@ -4552,7 +4552,7 @@ class resep_pasienv2 extends transaksi_farmasi
 							
 							if($stat==2) // insert u/ coa cogs
 							{							
-								$avg2 = $base->dbGetOne("select get_avg_value('".$v['kode_brg']."','".$v['kode_satuan']."') as harga");
+								$avg2 = $base->dbGetOne("select get_avg_value_new('".$v['kode_brg']."','".$v['kode_satuan']."') as harga");
 								$fields_change = ($rawat_inap=='t')?'coa_cogs_inpatient':'coa_cogs';
 								$rec4['vol'] = ($kirim);
 								
@@ -4672,7 +4672,7 @@ class resep_pasienv2 extends transaksi_farmasi
 		    																
 									if($stat==1) // coa inventory
 									{								
-										$avg = $base->dbGetOne("select get_avg_value('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
+										$avg = $base->dbGetOne("select get_avg_value_new('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
 										$isikecil = $base->dbGetOne("select get_isikecil('".$vv['kode_brg']."','".$vv['kode_satuan']."') as isikecil");
 										
 										$rec5['vol'] = -($kirim);				
@@ -4692,7 +4692,7 @@ class resep_pasienv2 extends transaksi_farmasi
 									
 									if($stat==2) // insert u/ coa cogs
 									{
-										$avg2 = $base->dbGetOne("select get_avg_value('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
+										$avg2 = $base->dbGetOne("select get_avg_value_new('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
 										$fields_change = ($rawat_inap=='t')?'coa_cogs_inpatient':'coa_cogs';
 										$rec5['vol'] = ($kirim);
 										$scogs = "SELECT b.".$fields_change." FROM mst_barang a, mst_kel_brg b WHERE b.kel_brg=a.kel_brg AND a.kode_brg='".$vv['kode_brg']."'";
@@ -5263,7 +5263,7 @@ class resep_pasienv2 extends transaksi_farmasi
 							
 							if($stat==1) // coa inventory
 							{	
-								$avg = $base->dbGetOne("select get_avg_value('".$v['kode_brg']."','".$v['kode_satuan']."') as harga");								
+								$avg = $base->dbGetOne("select get_avg_value_new('".$v['kode_brg']."','".$v['kode_satuan']."') as harga");								
 								
 								$rec4['vol'] = -($kirim);				
 								$rec4['coaid'] = $value['coa_inv'];
@@ -5283,7 +5283,7 @@ class resep_pasienv2 extends transaksi_farmasi
 							
 							if($stat==2) // insert u/ coa cogs
 							{							
-								$avg2 = $base->dbGetOne("select get_avg_value('".$v['kode_brg']."','".$v['kode_satuan']."') as harga");
+								$avg2 = $base->dbGetOne("select get_avg_value_new('".$v['kode_brg']."','".$v['kode_satuan']."') as harga");
 								$fields_change = ($rawat_inap=='t')?'coa_cogs_inpatient':'coa_cogs';
 								$rec4['vol'] = ($kirim);
 								
@@ -5403,7 +5403,7 @@ class resep_pasienv2 extends transaksi_farmasi
 		    																
 									if($stat==1) // coa inventory
 									{								
-										$avg = $base->dbGetOne("select get_avg_value('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
+										$avg = $base->dbGetOne("select get_avg_value_new('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
 										$isikecil = $base->dbGetOne("select get_isikecil('".$vv['kode_brg']."','".$vv['kode_satuan']."') as isikecil");
 										
 										$rec5['vol'] = -($kirim);				
@@ -5423,7 +5423,7 @@ class resep_pasienv2 extends transaksi_farmasi
 									
 									if($stat==2) // insert u/ coa cogs
 									{
-										$avg2 = $base->dbGetOne("select get_avg_value('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
+										$avg2 = $base->dbGetOne("select get_avg_value_new('".$vv['kode_brg']."','".$vv['kode_satuan']."') as harga");
 										$fields_change = ($rawat_inap=='t')?'coa_cogs_inpatient':'coa_cogs';
 										$rec5['vol'] = ($kirim);
 										$scogs = "SELECT b.".$fields_change." FROM mst_barang a, mst_kel_brg b WHERE b.kel_brg=a.kel_brg AND a.kode_brg='".$vv['kode_brg']."'";

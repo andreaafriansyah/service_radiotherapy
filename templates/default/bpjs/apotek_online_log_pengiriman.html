@@ -4,44 +4,44 @@
 <link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
 <script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
 <style type="text/css">
-    .select2-container--default .select2-selection--single {
-        padding-left: 5px !important;
-    }
+        .select2-container--default .select2-selection--single {
+                padding-left: 5px !important;
+        }
 
-    .select2-results {
-        font-size: 80%;
-    }
+        .select2-results {
+                font-size: 80%;
+        }
 
-    .select2-container {
-        width: 100% !important;
-    }
+        .select2-container {
+                width: 100% !important;
+        }
 
-    form fieldset div span {
-        padding: 0px 0;
-        margin: 0px 0;
-    }
+        form fieldset div span {
+                padding: 0px 0;
+                margin: 0px 0;
+        }
 
-    .select2-container--default .select2-selection--single {
-        padding-left: 5px !important;
-    }
+        .select2-container--default .select2-selection--single {
+                padding-left: 5px !important;
+        }
 
-    .select2-results {
-        font-size: 80%;
-    }
+        .select2-results {
+                font-size: 80%;
+        }
 
-    .tableLegend {
-        background: #F3F6FB;
-        border: 1px solid #CCCCCC;
-        padding: 5px;
-        margin: 0 5px;
-        color: #000;
-        font: .7em Arial, Helvetica, sans-serif;
-        font-weight: normal;
-        font-weight: bold;
-        text-shadow: 1px 1px 0 #EDF3FB;
-        text-align: left;
-        text-transform: capitalize;
-    }
+        .tableLegend {
+                background: #F3F6FB;
+                border: 1px solid #CCCCCC;
+                padding: 5px;
+                margin: 0 5px;
+                color: #000;
+                font: .7em Arial, Helvetica, sans-serif;
+                font-weight: normal;
+                font-weight: bold;
+                text-shadow: 1px 1px 0 #EDF3FB;
+                text-align: left;
+                text-transform: capitalize;
+        }
 </style>
 <div class="general-container">
     <form class="forms" method="GET" action="?" style="margin:auto;width:70%;">
@@ -52,15 +52,11 @@
             <fieldset class="fth">
                 <div>
                     <label>{{Periode}}</label>
-                    <input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" size="20" maxlength="10"
-                        readonly="readonly" value="{TGL1}">
-                    <span class="float fas fa-calendar-alt append"
-                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{TGL1}">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
                     <span class="float" style="margin: 5px;">S/D</span>
-                    <input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" size="20" maxlength="10"
-                        readonly="readonly" value="{TGL1}">
-                    <span class="float fas fa-calendar-alt append"
-                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <input type="text" class="float" style="width: 30%" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{TGL2}">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
             <fieldset class="fth">
@@ -114,7 +110,7 @@
     <br>
     <div class="tableLegend">
         <span class="green"
-            style="border: 1px solid #ccc; margin-left: 10px;background-color:#ffd1d1;">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                style="border: 1px solid #ccc; margin-left: 10px;background-color:#ffd1d1;">&nbsp;&nbsp;&nbsp;&nbsp;</span>
         : Belum Melakukan Pengiriman
     </div>
     <div class="listing">
@@ -153,8 +149,7 @@
                     <td>{VNO_SEP}</td>
                     <td>{VSTATUS_CODE}</td>
                     <td>{VMETHOD}</td>
-                    <td align="center"><a href="#" onClick="detail_data('{VLAODID}');"
-                            style="color:blue;cursor:pointer;">[Detail]</a></td>
+                    <td align="center"><a href="#" onClick="detail_data('{VLAODID}'); return false;" style="color:blue;cursor:pointer;">[Detail]</a></td>
                 </tr>
                 <tr>
                     <input type="hidden" id="status_show_{VLAODID}" value="f" />
@@ -191,13 +186,13 @@
         $("select[name=code]").select2();
     });
 
-    function detail_data(laodid) {
-        if ($("#status_show_" + laodid).val() == 'f') {
-            $("#td_" + laodid).css("display", "");
-            $("#status_show_" + laodid).val('t');
-        } else {
-            $("#td_" + laodid).css("display", "none");
-            $("#status_show_" + laodid).val('f');
+	function detail_data(laodid){
+        if($("#status_show_"+laodid).val() == 'f'){
+            $("#td_"+laodid).css("display","");
+            $("#status_show_"+laodid).val('t');
+        }else{
+            $("#td_"+laodid).css("display","none");
+            $("#status_show_"+laodid).val('f');
         }
 
         return false;

@@ -1820,7 +1820,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
         $sqll=array();
         while(!$rs->EOF){
 
-            $sql_ex  = "SELECT get_avg_value('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')";
+            $sql_ex  = "SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')";
             $wacost  = $base->dbGetOne($sql_ex);
 
             $vol = abs($rs->fields['vol']);
@@ -2502,7 +2502,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                 $_SESSION['input_brg'][$count]['kode_spbgk'] = "" ;
                 $_SESSION['input_brg'][$count]['stok_brg'] = $this->get_var("stok");
                 
-                $sql_ex = "SELECT get_avg_value('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
+                $sql_ex = "SELECT get_avg_value_new('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
                 $rs_ex = $base->dbquery($sql_ex);
                          
                 $_SESSION['input_brg'][$count]['harga_rata2'] = $rs_ex->fields["rata"] ? $rs_ex->fields["rata"] : 0;
@@ -2567,7 +2567,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                   $_SESSION['input_brg'][$i]['jumlah_kirim'] = 0;
                   $_SESSION['input_brg'][$i]['kode_spbgk'] = $kode_spbgk ;
                   
-                  $sql_ex = "SELECT get_avg_value('".$rs->fields["kode_brg"]."','".$rs->fields["kode_satuan"]."') as rata";
+                  $sql_ex = "SELECT get_avg_value_new('".$rs->fields["kode_brg"]."','".$rs->fields["kode_satuan"]."') as rata";
                   $rs_ex = $base->dbquery($sql_ex);
                      
                   $_SESSION['input_brg'][$i]['harga_rata2'] = $rs_ex->fields["rata"];
@@ -2762,7 +2762,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                     $is_done = false;
                 }
                 
-                $sql_ex  = "SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
+                $sql_ex  = "SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
                 $wacost  = $base->dbGetOne($sql_ex);
                 
                 $list_data = array();
@@ -3266,7 +3266,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                     $is_done = false;
                 }
                 
-                $sql_ex  = "SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
+                $sql_ex  = "SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
                 $wacost  = $base->dbGetOne($sql_ex);
                 
                 $list_data = array();
@@ -3965,7 +3965,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                     $is_done = false;
                 }
                 
-                $sql_ex  = "SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
+                $sql_ex  = "SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
                 $wacost  = $base->dbGetOne($sql_ex);
                 
                 $list_data = array();
@@ -4397,7 +4397,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
      //ganti///        
                 $expire = $rs_stok->fields['reff_date'];
         //ganti///  */       
-                $sql_ex = "SELECT get_avg_value('".$val["kode_brg"]."','".$val["kode_satuan"]."') as rata";
+                $sql_ex = "SELECT get_avg_value_new('".$val["kode_brg"]."','".$val["kode_satuan"]."') as rata";
                 $rs_ex = $base->dbquery($sql_ex);
       /*//ganti///  
                 $coaid = $base->dbGetOne("SELECT a.coa_inv 
@@ -7654,7 +7654,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                 
                 if (trim($rs->fields['kode_brg'])!="jojo" && $kode_brgs!="jojo")
                 {
-                    $cost = $base->dbGetOne("SELECT get_avg_value('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+                    $cost = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
                     $in = 0;$out = 0;
                     if ($rs->fields['vol']<0)
                     {                        

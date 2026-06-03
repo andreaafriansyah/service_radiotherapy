@@ -3437,7 +3437,7 @@ cek.count_final,
 		    ELSE g.reff_id END) as reff_id, g.is_posted, h.detailnote, glc.coacode, glc.coaname, 
 		    g.create_id AS dibekukan_oleh, dis.debet AS debet
                 FROM v_gl_trans g 
-		INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3) 
+		LEFT JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3) 
       LEFT JOIN (
 
         			SELECT ds.gltid, SUM(ds.debet) AS debet
@@ -3539,7 +3539,7 @@ WHERE NOT (
       glc.coacode, glc.coaname,  g.create_id AS dibekukan_oleh,
       h.detailnote, g.is_posted			 
 	      FROM v_gl_trans g 
-	      INNER JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3)
+	      LEFT JOIN gl_transdetail h ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3)
 
       LEFT JOIN (
 

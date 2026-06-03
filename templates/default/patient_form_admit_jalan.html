@@ -500,6 +500,22 @@ function _reload(){
  var pasienTipe = $("#pasien_tipe:checked").val();
     var rujukan = $("#rujukan").val();
 
+var corporateVal = $('select[name="coorporate"]').val(); 
+
+if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
+    
+    if (!corporateVal || corporateVal == '0' || corporateVal == '') {
+        alert('Data Corporate/Perusahaan harus dipilih!');
+        
+        $('select[name="coorporate"]').next('.select2-container').find('.select2-selection').css({
+            'border': '2px solid red',
+            'background-color': 'wheat'
+        });
+        
+        return false;
+    }
+}
+
     /*if (pasienTipe == 'asuransi') {
       if ($('#firm_txt').val().trim() == '') {
         alert('Nama Perusahaan harus diisi!');
@@ -1397,9 +1413,9 @@ function bpjs_sep_manual(is_checked) {
 
 				<fieldset id="jamin" class="hlf"> 
 					<div>
-						<label>{PENJAMIN_A}</label>
+						<!--<label>{PENJAMIN_A}</label>-->
 						<!-- {VPENJAMIN_A} -->
-						<input type="text" name="firm_txt" id="firm_txt" />
+						<!--<input type="text" name="firm_txt" id="firm_txt" />-->
 					</div>
 				</fieldset>
 

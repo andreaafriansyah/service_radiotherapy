@@ -738,13 +738,13 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
   function opjamin() {
     var str;
     var lay = $("input[name=lay]:checked").val();
+    var ppkid = '{PPKID}';
 
     if (lay == 6)
       str = '?mod=patient_laboratory_select_param&pid={PID}&tipe=3&{SID}';
     if (lay == 7)
       str = '?mod=radiologi_setradbebas&regpid=&pid={PID}&from=radbebas&{SID}';
     if(lay== 8){
-
 	if(ppkid != '' ) {
 		alert('tidak bisa tambah paket, masih ada paket berjalan');
 		return false;
@@ -840,7 +840,7 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
       <input type="hidden" name="arr_bill_id" id="arr_bill_id" value="{arr_bill_id}" />
       <input type="hidden" name="alasan_perjanjian" id="alasan_perjanjian" value="{alasan_perjanjian}" />
       <input type="hidden" name="site_sid" id="site_sid" value="{SITE_SID}" />
-      <input type="hidden" name="tgl_order_awal" id="tgl_order_awal" value={tgl_order} /> 
+      <input type="hidden" name="tgl_order_awal" id="tgl_order_awal" value="{tgl_order}" /> 
       <input type="hidden" name="notes_awal" id="notes_awal" value="{notes_awal}" />
       <input type="hidden" name="notes_diagnosis_awal" id="notes_diagnosis_awal" value="{notes_diag}" />
       <div class="padding-10 form-bg">

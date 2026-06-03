@@ -74,7 +74,7 @@
 
         function sub_daftar_cssd($base) /*{{{*/
         {
-            // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('cssd/daftar_cssd.html');
             $tpl ->defineDynamicBlock('row');
             $regpid = $this->get_var('regpid');  
@@ -172,7 +172,8 @@
 
                         c.no_reg,
                         b.banyak,
-                        d.limit_reuse,
+			d.limit_reuse,
+			gs.n as qty_ke,
                         CASE 
                             WHEN NULLIF(TRIM(b.kode_reuse), '') IS NULL THEN 0
                             ELSE COUNT(*) OVER (
@@ -309,7 +310,8 @@
                     'VJUMLAH_REUSE' => $rs->fields['jumlah_reuse'],
                     'DISP_0'        => ($rs->fields['status_request'] == 1) ? 'none' : '',
                     'DISP_1'        => ($rs->fields['status_request'] == 1) ? '' : 'none',
-                    'VRREID'         => $rs->fields['rreid']
+		    'VRREID'        => $rs->fields['rreid'],
+		    'QTY_KE'	    => $rs->fields['qty_ke']
                 ));
                 
                 $tpl->parseConcatDynamic('row');
@@ -372,12 +374,13 @@
             $kode_brg = $this->get_var('kode_brg', '', 'txt');
             $kode_reuse = $this->get_var('kode_reuse', '', 'txt');
             $status = $this->get_var('status', '0', 'txt');
-            $keterangan = $this->get_var('keterangan', '', 'txt');
+	    $keterangan = $this->get_var('keterangan', '', 'txt');
+	    $qty_ke	= $this->get_var('qty_ke', 1, 'int');
 
             $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
 
 	    # check dulu udah ada belum
-	    $check = $base->dbQuery("SELECT * FROM request_reuse WHERE kode_trans_d = $kode_trans_d");
+	    $check = $base->dbQuery("SELECT * FROM request_reuse WHERE kode_trans_d = $kode_trans_d AND qty_ke = $qty_ke");
 	    if(!$check->EOF){
 		$dtJSON[] = array(
                 	'status'    => 'gagal',
@@ -417,17 +420,22 @@
             }
             /*-----------------DEBUG-----------------*/
 
+	    if($status == 0)
+		    $msg = 'Diajukan';
+	    else
+		    $msg = 'Ditolak';
+
             if($ok)
             {
                 $base->db->CommitTrans();
                 $result['status'] = 'success';
-                $result['result'] = 'Barang berhasil diajukan';
+                $result['result'] = 'Barang berhasil ' . $msg;
             }
             else
             {
                 $base->db->rollBackTrans();
                 $result['status'] = 'gagal';
-                $result['result'] = 'Barang Gagal diajukan';
+                $result['result'] = 'Barang Gagal ' . $msg;
             }
 
             $dtJSON[] = array(

@@ -601,8 +601,13 @@ class SatuSehat extends Modules
   {
     $tpl = $base->_get_tpl('satusehat_radiologi_loinc_edit.html');
     $rsid = $this->get_var('rsid', 0, 'int');
+    $from = $this->get_var('from', '', 'txt');
 
-    $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+		if ($from == 'tindakan') {
+       $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM poly_tdk_list WHERE ptiid = {$rsid}");
+    } else {
+      $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+    }
 
     $tpl->assign(array(
       'Kode Satusehat' => $base->getLang('Kode Satusehat'),
@@ -616,6 +621,7 @@ class SatuSehat extends Modules
       'nama_rad_loinc' => $radiologiSetup->fields['nama_rad_loinc'],
       'group_rad_loinc' => $radiologiSetup->fields['group_rad_loinc'],
       'display_rad_loinc' => $radiologiSetup->fields['display_rad_loinc'],
+      'from' => $from,
     ));
 
     $this->tpl = &$tpl;
@@ -623,15 +629,21 @@ class SatuSehat extends Modules
 
   public function sub_update_satusehat_radiologi_loinc($base)
   {
-    // $base->db->debug = true;
+    //$base->db->debug = true;
 
     $rsid = $this->get_var('rsid');
     $kode_rad_loinc = $this->get_var('kode_rad_loinc');
     $nama_rad_loinc = $this->get_var('nama_rad_loinc');
     $group_rad_loinc = $this->get_var('group_rad_loinc');
     $display_rad_loinc = $this->get_var('display_rad_loinc');
+    $from = $this->get_var('from', '', 'txt');
 
-    $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+		if ($from == 'tindakan') {
+       $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM poly_tdk_list WHERE ptiid = {$rsid}");
+    } else {
+      $radiologiSetup = $base->dbQuery("SELECT kode_rad_loinc, nama_rad_loinc, group_rad_loinc, display_rad_loinc FROM radiologi_setup WHERE rsid = {$rsid}");
+    }
+
     $loincUpdateQuery = $base->db->getUpdateSQL($radiologiSetup, array(
       'kode_rad_loinc' => $kode_rad_loinc,
       'nama_rad_loinc' => $nama_rad_loinc,
@@ -697,22 +709,21 @@ class SatuSehat extends Modules
     // simpan static kode kfa-poa, nama barang, & exp-date langsung
     // dari sisi satusehat console tinggal mapping ulang
     $kode_vaksin = $base->dbQuery("
-        SELECT DISTINCT ON (gt.kode_brg)
-           	mb.kfa_poa      AS value,
-           	mb.nama_brg     AS label,
-            gt.reff_date    AS expire
-        FROM gl_transdetail gt
-           	LEFT JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg
-           	INNER JOIN mst_barang mb ON mb.kode_brg = gt.kode_brg
-                AND mb.kel_brg = 'VAKSIN'
-                AND NULLIF(mb.kfa_poa, '') IS NOT NULL
-                --AND mb.kfa_poa LIKE '93%'
-        WHERE gt.reff_date >= (now() + '1 day'::interval)
-        -- GROUP BY gt.kode_brg, gt.gltdid, mb.nama_brg, gt.vol, bs.isikecil
-        GROUP BY mb.kfa_poa, mb.nama_brg, gt.reff_date, gt.kode_brg
-        HAVING round(sum(gt.vol * bs.isikecil)::numeric, 4) > 0
-        ORDER BY gt.kode_brg, gt.reff_date asc
-    ");
+			SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
+                		cc.nama_brg     AS label,
+ 		           	aa.reff_date    AS expire
+			FROM inventory_daily aa
+				INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
+				INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
+               		 WHERE cc.kode_benbrg = 'M017'
+                		AND NULLIF(cc.kfa_poa, '') IS NOT NULL
+				AND date(aa.trans_date) <= date('now()')
+                    		AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
+                    		AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
+                    		AND aa.gttid IS NOT NULL
+                	GROUP BY aa.kode_brg, cc.kfa_poa, cc.nama_brg, aa.reff_date  
+                	--HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
+			ORDER BY aa.kode_brg, aa.reff_date asc");
 
     $kode_dosis = $base->dbQuery("SELECT
       msh.mshl7id     as value,
@@ -770,10 +781,6 @@ class SatuSehat extends Modules
     }
 
     $tpl = $base->_get_tpl("satusehat_imunisasi_form.html");
-
-/*    echo "<pre>";
-print_r($options);
-echo "</pre>";*/
 
     $tpl->assign([
       "FIELD_NAMESPACE" => $var_namespace,

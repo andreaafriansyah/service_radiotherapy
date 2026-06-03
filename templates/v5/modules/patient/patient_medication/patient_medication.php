@@ -1045,7 +1045,7 @@ ORDER BY a.tgl_resep DESC;";
 
         function _ReuseDel (&$base) /*{{{*/
         {
-             #$base->db->debug = true; # DEBUG
+             //if($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 
             $type = $this->get_var('type');
             $pid = $this->get_var('pid');
@@ -1064,7 +1064,7 @@ ORDER BY a.tgl_resep DESC;";
             if($jml_request > 0){
 
                 $data['msg']    = 'Barang sudah diajukan ke CSSD. Harap cancel pengajuan terlebih dahulu.';
-                $data['status'] = 'failed';
+                $data['status'] = 'requestedCssd';
 
                 header('Content-Type: application/json');
                 die(json_encode($data));                

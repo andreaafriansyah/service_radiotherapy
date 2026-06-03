@@ -467,7 +467,7 @@ var PatientNotes = {
         dataType: 'JSON',
         cache: true,
         success: function(data) {
-          
+
           if ( data.success ) {
             var arr_alergi = [];
             $.each(data.data, function(k,v){
@@ -742,6 +742,14 @@ var PatientNotes = {
     });
     // E: rencana_kontrol
 
+    // B: rencana_kontrol_non_jkn
+    $(document).off('click','#rencana_kontrol_non_jkn').on('click','#rencana_kontrol_non_jkn',function(){
+      	var regpid = $(this).data('regpid');
+      	NewWindow("index.php?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_add&regpid="+regpid+"&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+	      return false;
+    });
+    // E: rencana_kontrol_non_jkn
+
     /* tampilkan semua data SOAP / all data soap */
     $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
 
@@ -778,7 +786,7 @@ var PatientNotes = {
               var allDataNotes = $(tpl).find('#allDataNotes');
 
               //var nhtml = html.allReplace({'&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-              var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+              var nhtml = html.allReplace({'&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
 
               $(allDataNotes).html(nhtml);
               $(allDataNotes).find('.more').each(function ()
@@ -786,7 +794,7 @@ var PatientNotes = {
                 var v = $(this).html();
 
                 //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
+                var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
                 //var x = v.replace(/\r|\n/g, '<br />');
 
@@ -989,13 +997,14 @@ var PatientNotes = {
         var det_param = document.getElementById('det_param').value;
       }
       for(var i = 0; i < divsToHide.length; i++){
+	console.log($('#'+divsToHide[i].value).val(), document.getElementsByName(divsToHide[i].value)[0].value);
         if ($('#'+divsToHide[i].value).val() == '' && document.getElementsByName(divsToHide[i].value)[0].value == '') {
           if ($(divsToHide[i]).data('id') == 'Riwayat Alergi') {
             var checkedValue = document.querySelector('.no-alergic:checked');
             if (!checkedValue) {
               $.bigBox({
                 title : "Konten Mandatory Belum di isi!",
-                content : "Silahkan untuk melengkapi isian dari : \n "+$(divsToHide[i]).data('id')+' Terlebih dahulu',
+                content : "Silahkan untuk melengkapi isian dari : \n "+$(divsToHide[i]).data('id')+" Terlebih dahulu.<br>Apabila pasien tidak memiliki riwayat alergi, harap melakukan centang pada checkbox 'Tidak Ada Alergi'.",
                 color : "#E43C3A",
                 icon : "fa fa-warning shake animated"
               });
@@ -1511,9 +1520,14 @@ $('#tabResume .resume-content').load(
           type    : 'GET', // typena bisana GET uy ga bisa POST
           dataType: 'JSON',
           success : function(d) {
+	    console.log(d,'wkwkwk');
             if (d.count > 0) {
               openModal('tplWarningTempData');
-            }
+            } else {
+	      if(TIDAK_ADA_ALERGI == 't'){
+           	$('.no-alergic').trigger('click');
+              }
+	    }
           }
         });
 
@@ -3774,6 +3788,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
         var no = 1;
 
+	var block = false;
+
         $(listAlergi).each(function(){
           var name      = $(this).find('td:first').text().trim();
           var nor       = $(this).find('input[id=nature_of_reaction]').val();
@@ -3790,6 +3806,19 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
           var clinical    = $(this).find('select[id=clinical]').val();
           var verif_stat    = $(this).find('select[id=verif_stat]').val();
           var tsdid       = $(this).find('#tsdid').val();
+
+	  if(!reaction) {
+		  alert('Inputan Reaction Manifestation wajib di isi!'); block=true; return false;
+	  }
+	  if(!severity) {
+		  alert('Inputan Severity wajib di isi!'); block=true; return false;
+	  }
+	  if(!clinical) {
+		  alert('Inputan Clinical Status wajib di isi!'); block=true; return false;
+	  }
+	  if(!verif_stat) {
+		  alert('Inputan Verification Status wajib di isi!'); block=true; return false;
+	  }
 
           let idsev = 3
           if(severity == 'mild'){
@@ -3813,6 +3842,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
           no++;
         });
+
+	if(block==true) return false;
 
         /* save ke temp table */
         var data = {
@@ -3853,7 +3884,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
             $('#ALERGI').editable('setValue', '');
             var et = $('#ALERGI').attr('data-emptytext');
-            $('textarea[name=ALERGI]').text(et);
+            $('textarea[name=ALERGI]').text('');
 
             //PatientNotes.saveSessionSOAP(REGPID, group, 'ALERGI', '');
             closeModal();
@@ -4399,7 +4430,7 @@ $(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #Btn
 
       var html = Mustache.render(tpl, data);
       //var nhtml = html.allReplace({'&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-      var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+      var nhtml = html.allReplace({'&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
 // ✅ replace disini (global)
 nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
       $('#outputPatientNotes').html(nhtml);
@@ -4408,7 +4439,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
         var v = $(this).html();
         //var x = v.replace(/\r|\n/g, '<br />');
         //var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>','&amp;lt;': '<', '&amp;':'&'});
-        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
+        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&', 'HR =':'PR ='});
 
         $(this).html(x);
       });
@@ -5175,6 +5206,45 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
           "targets": [6]
             },
 
+            {
+          "render": function( data, type, row, meta ) {
+            var originalStatus = row[7]; // Menangkap nilai asli (draft/final) dari PHP
+            
+            var allowSendResume = row[12];
+            var ifirm_id = row[13];
+            var login_id = row[14];
+            var resume_sent = row[15];  
+            var arr = row[0].split('|');
+            var is_doc_need_access = arr[13];
+
+            console.log(resume_sent);
+            
+            var allowedFirm = [1000];
+            var ALLOW_SEND_RESUME_WITHOUT_ESIGN = true;  
+            
+            var canShowSendResumeButton = ALLOW_SEND_RESUME_WITHOUT_ESIGN ? true : (row[9] == 2);
+            
+            var statusKirimHtml = '';
+
+            // Jika tombol kirim muncul, baru kita tampilkan status kirimnya
+            if (canShowSendResumeButton) {
+                if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access === 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+                    
+                    // Cek angka 1 (jika dari is_sent PHP) atau 't' (jika tipe text)
+                    if (resume_sent == 1 || resume_sent == 't') {
+                        statusKirimHtml = ' <br> <span class="label label-success" style="font-size: 90%; margin-top:4px; display:inline-block;"><i class="fa fa-check"></i> Terkirim</span>';
+                    } else if (resume_sent == 'f') {
+                        statusKirimHtml = ' <br> <span class="label label-warning" style="font-size: 90%; margin-top:4px; display:inline-block;"><i class="fa fa-clock-o"></i> Belum Terkirim</span>';
+                    }
+                }
+            }
+
+            // Menggabungkan status dokumen (draft/final) dengan status kirim dengan format vertikal atau dipisah pemisah vertikal
+            return originalStatus + statusKirimHtml;
+          },
+          "targets": [7]
+        },
+
         {
           "render": function( data, type, row, meta ) {
             var arr = row[0].split('|');
@@ -5196,6 +5266,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             var allowSendResume = row[12];
             var ifirm_id = row[13];
             var login_id = row[14];
+            var resume_sent = row[15];
 
             var allowDelete = (is_doc_need_access !== 't');
 
@@ -5238,17 +5309,31 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 
             tpl = '';
             // if (row[9] != -1) {
-            if (row[9] == 2) {
-              tpl += tpl7[0].outerHTML;
 
-              if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access !== 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
-                  tpl += tpl8[0].outerHTML;
+            var ALLOW_SEND_RESUME_WITHOUT_ESIGN = false;  // Untuk testing saja
+            
+            var canShowSendResumeButton = false;
+            
+            if (ALLOW_SEND_RESUME_WITHOUT_ESIGN) {
+                // Tampilkan tombol meski belum e-sign
+                canShowSendResumeButton = true;
+            } else {
+                // Hanya tampilkan jika sudah e-sign final
+                canShowSendResumeButton = (row[9] == 2);
+            }
+            
+            if (canShowSendResumeButton) {
+              tpl += tpl7[0].outerHTML;  // Tombol E-Sign
+ 
+              // ====== TAMPILKAN TOMBOL SEND RESUME JIKA AUTHORIZED ======
+              if ( (allowSendResume == 1 || login_id == 1) && is_doc_need_access === 't' && allowedFirm.includes(parseInt(ifirm_id)) ) {
+                  tpl += tpl8[0].outerHTML;  // Tombol Send Resume
               } else {
                   tpl8 = $(tpl8).prop('disabled', true)
-                                .attr('title','Hanya UPJ yang dapat mengirim dokumen resume');
+                                .attr('title','Anda tidak memiliki otorisasi untuk mengirim dokumen resume');
                   tpl += tpl8[0].outerHTML;
               }
-
+ 
               tpl2.hide();
             }
 
@@ -6266,8 +6351,10 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
             }
             else
             {
+		    var ada_sess_alergi = false;
+		    var ada_sess = false;
               $.each(v, function(x, y) {
-                
+		      ada_sess = true; 
                 console.log('setSoapValue', x, y, v);
                 if ( x.startsWith('ORDERLIST') )
                 {
@@ -6362,11 +6449,17 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
                   }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
+		    ada_sess_alergi = true;
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
-                  } else {
+                  } else if(x == 'alg'){
+		    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
+			$('.no-alergic').trigger('click');
+		    }
+		    ada_sess_alergi = true;
+		  } else {
 
                       if(x == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
@@ -6380,6 +6473,11 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                 }
 
               });
+	      if(ada_sess_alergi == false && ada_sess == false){
+		if(TIDAK_ADA_ALERGI == 't'){
+                        $('.no-alergic').trigger('click');
+                }
+	      }
             }
             
           });
@@ -6644,7 +6742,7 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
 
       html.find('.more:not(.not-nl2br)').each(function () {
         var v = $(this).html().trim();
-        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+        var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
         $(this).html(x);
       });
 
@@ -7355,12 +7453,12 @@ function getDataCppt(all='f',currentPage=1,limit=5)
           var tpl   = $("#tplPatientNotes").html().trim();
           var datas = dataSoap
           var html = Mustache.render(tpl, datas);
-          var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+          var nhtml = html.allReplace({'&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&'});
           $('#outputPatientNotes').html(nhtml);
           $('#outputPatientNotes').find('.more').each(function ()
           {
             var v = $(this).html();
-            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&','HR =':'PR ='});
+            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '&gt;', '&amp;amp;gt;': '&gt;', '&amp;lt;': '&lt;', '&amp;amp;lt;': '&lt;', '&amp;':'&', '&amp;amp;':'&','HR =':'PR ='});
   
             $(this).html(x);
           });
@@ -7427,7 +7525,7 @@ function LihatResep()
 }
 
 function chk_alergi(x){
-  if(x === true){
+  if(x === 't'){
     alert('Pasien sudah memiliki riwayat alergi pada kunjungan sebelumnya, apabila anda menyatakan Pasien tidak memiliki alergi, data alergi sebelumnya akan otomatis terhapus ketika anda menyimpan SOAP.')
   }
 }

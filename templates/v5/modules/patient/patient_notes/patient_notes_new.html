@@ -133,6 +133,57 @@ function autosize(){
         $text.css('height', $text[0].scrollHeight+'px');
     }
 }
+
+function setupTidakAdaAlergi(el){
+        if($(el).is(":checked")) {
+
+                      /* save ke temp table */
+                      var alg_ids       = [1];
+                      var alg_namas     = {};
+                      var alg_severitys = {};
+                      var alg_nor       = {};
+
+                      alg_namas[1] = 'Other : Tidak Ada Alergi';
+                      alg_severitys[1] = 3;
+                      alg_nor[1] = null;
+                      var data = {
+                        cmd: 'saveTempDataSoapArray',
+                        regpid: REGPID,
+                        tipe: 'alg',
+                        id: alg_ids,
+                        qty: alg_severitys,
+                        diag: alg_nor,
+                        text: alg_namas,
+                      };
+                      $.get(_PATH + '/modules/patient/patient_notes', data, function(d){}, 'json');
+
+                      $('.alergic-area').hide("slide", {direction: "left"}, 500);
+                      $('.real-alergic').html('Tidak Ada Alergi');
+                    } else {
+                      var checksum = $('#checksum').val();
+                      var data = {
+                        cmd: 'deleteTempDataSoap',
+                        regpid: REGPID,
+                        tipe: 'alg',
+                        checksum: checksum,
+                        JWT: _JWT
+                      };
+                      $.get(_PATH + '/modules/patient/patient_notes', data, function(d){
+                        if ( d.success ) {
+                          $('#checksum').text(d.checksum);
+                        }
+                        console.log(d.msg);
+                      }, 'json');
+
+                      $('#ALERGI').editable('setValue', '');
+                      var et = $('#ALERGI').attr('data-emptytext');
+                      $('textarea[name=ALERGI]').text(et);
+
+                      $('.alergic-area').show("slide", {direction: "right"}, 500);
+                      $('.real-alergic').html(backup_alergic);
+        }
+    }
+
   $(document).ready(function() {
   var backup_alergic = $('.real-alergic').html();
 
@@ -154,56 +205,10 @@ function autosize(){
     if('{SHOW_SOAP}' == "1") {
        $('#soap-tab').click();
     }
- 
+
   /* [TID: 59221]> Ingin Ada Checklist Buat 'Tidak Ada Alergi' */
     $(document).on('click', '.no-alergic', function() {
-                    if($(this).is(":checked")) {
-
-                      /* save ke temp table */
-                      var alg_ids       = [1];
-                      var alg_namas     = {};
-                      var alg_severitys = {};
-                      var alg_nor       = {};
-
-                      alg_namas[1] = 'Other : Tidak Ada Alergi';
-                      alg_severitys[1] = 3;
-                      alg_nor[1] = null;
-                      var data = {
-                        cmd: 'saveTempDataSoapArray', 
-                        regpid: REGPID, 
-                        tipe: 'alg', 
-                        id: alg_ids,
-                        qty: alg_severitys,
-                        diag: alg_nor,
-                        text: alg_namas,
-                      };
-                      $.get(_PATH + '/modules/patient/patient_notes', data, function(d){}, 'json');
-
-                      $('.alergic-area').hide("slide", {direction: "left"}, 500);
-                      $('.real-alergic').html('Tidak Ada Alergi');
-                    } else {
-                      var checksum = $('#checksum').val();
-                      var data = {
-                        cmd: 'deleteTempDataSoap', 
-                        regpid: REGPID, 
-                        tipe: 'alg',
-                        checksum: checksum,
-                        JWT: _JWT
-                      };
-                      $.get(_PATH + '/modules/patient/patient_notes', data, function(d){ 
-                        if ( d.success ) {
-                          $('#checksum').text(d.checksum);
-                        }
-                        console.log(d.msg); 
-                      }, 'json');
-
-                      $('#ALERGI').editable('setValue', '');
-                      var et = $('#ALERGI').attr('data-emptytext');
-                      $('textarea[name=ALERGI]').text(et);
-
-                      $('.alergic-area').show("slide", {direction: "right"}, 500);
-                      $('.real-alergic').html(backup_alergic);
-                    }
+		    setupTidakAdaAlergi(this);
    });
 /* [TID: 59221]< Ingin Ada Checklist Buat 'Tidak Ada Alergi' */
   
@@ -534,6 +539,10 @@ function autosize(){
                       <input type="button" name="rencana_kontrol" id="rencana_kontrol" value="{{Rencana Kontrol}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_BPJS};" data-sep="{SEP}">
 
                       <!-- E: icare_jkn -->
+
+                      <!-- Rencana kontrol Non JKN-->
+                      <input type="button" name="rencana_kontrol_non_jkn" id="rencana_kontrol_non_jkn" value="{{Rencana Kontrol}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_RK};" data-regpid="{REGPID}">
+
                       <div class="margin-top-10" style="margin-left: 7px">
                         <select class="input-sm" name="tipe_user" id="tipe_user" style="background-color: white;font-size: 13px;">
                           <option value="0">SEMUA TIPE USER</option>
@@ -1437,7 +1446,7 @@ function autosize(){
 
                 <textarea name="ALERGI" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
               </td>
-              <td style="border-bottom: 1px solid #dddddd;padding-left: 7px;"><input type="checkbox" class="no-alergic" value="1" onclick="chk_alergi(this.checked)"> Tidak Ada Alergi</td>
+	      <td style="border-bottom: 1px solid #dddddd;padding-left: 7px;"><input type="checkbox" class="no-alergic" value="1" onclick="chk_alergi('{ADA_ALERGI}')"> Tidak Ada Alergi</td>
             </tr>
             <tr>
               <td style="{mandslainnya}" class="padding-5" valign="top" bgcolor="#B1D6F9"><b> Lainnya </b></td>

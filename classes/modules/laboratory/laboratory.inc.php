@@ -4080,7 +4080,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
     		//print($jml_col ." ". $jml_row);
             
         $lpgid = $this->get_var('lpgid');        
-         #$base->db->debug =true; 
+         $base->db->debug =true; 
 		$tpl->assign(array(
               'LABGRUP' => $base->getLang("Lab Grup"),
               'HIDE'    => 'style="float:left; display: none;"',
@@ -4213,6 +4213,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		//= ========================================================
 
 		$rsd = $this->_showDetailAlatPenunjang ($base, $tpl, 2, $lpid);
+		$icd9 = $this->_showDetailIcd9_Mst ($base, $tpl, $lpid, 4);
 
 		if ($jml_row == ''){
 			$xjml_col = $vjml_col;
@@ -4841,9 +4842,11 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$service_code = $this->get_var('service_code');
 		$ssid = $this->get_var('ssid');
 		$scmid = $this->get_var('scmid');
+		$arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
 
         //echo $is_test;
-        //$base->db->debug =true;
+        if($this->S['userdata']->pid == 1) $base->db->debug =true;
 		($this->P['action'] != '')? $action = $this->P['action'] : $action = $this->Q['action'];
 		($this->P['lpid'] != '') ? $lpid	= $this->P['lpid'] : $lpid = $this->Q['lpid'];
 		
@@ -4987,10 +4990,6 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 			{
 				//$record['data'] = @serialize(null);
 			}
-			//echo"<pre>";
-			//print_r($record);			
-			//echo"</pre>";
-            //echo $rsid[0];
 			
     			//$base->db->debug = true;
     			$sql = "SELECT * FROM laboratory_param where lpid='$lpid'";
@@ -5017,6 +5016,8 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
     			//die();
             }
 		}
+
+		$this->_insertIcd9_Mst($base, $code, $lpid, $arr_aui, 4);
 
 		// if (is_array($mapid))
 		if ($mapid[0]!='{VMAPID}')

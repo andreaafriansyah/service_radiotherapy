@@ -2,9 +2,30 @@
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <script language="javascript">
+
+  	function toggleTypeCob() {
+      var is_cob = $('#is_cob').val();
+      var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+
+      if (tipe_pasien_sentra !== 'asuransi' && tipe_pasien_sentra !== 'perusahaan') {
+        $('#tcob').hide();
+        return;
+      }
+
+      if (parseInt(is_cob) === 2) {
+        $('#tcob').hide();
+        $('#type_cob').val('');
+      } else {
+        $('#tcob').show();
+      }
+    }
+
+
 	$( document ).ready(function() {
 		$("select[name='ifirm_id']").select2();
 		$("select[name='doctor_id']").select2();
+    $("select[name='coorporate']").select2();
+		toggleTypeCob();
 	});
 </script>
 <style type="text/css">
@@ -281,6 +302,24 @@ function cek_data(frm)
 
     }
     //end validasi tambahan sentra
+
+    var pasienTipe = $("#pasien_tipe:checked").val();
+var corporateVal = $('select[name="coorporate"]').val(); 
+
+if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
+    
+    if (!corporateVal || corporateVal == '0' || corporateVal == '') {
+        alert('Data Corporate/Perusahaan harus dipilih!');
+        
+        $('select[name="coorporate"]').next('.select2-container').find('.select2-selection').css({
+            'border': '2px solid red',
+            'background-color': 'wheat'
+        });
+        
+        return false;
+    }
+}
+
     // cek promo
     var promo_plid = $("#promo_plid").val();
     
@@ -607,13 +646,49 @@ function removeItem(id,objek) {
     <div id="jamin">
       <header>Informasi Penjamin</header>
       <div class="padding-10 form-bg">
-        <fieldset id="jamin" class="thd">
+        <!--  <fieldset id="jamin" class="thd">
           <div class="perusahaan-sentra">
             <label>{PENJAMIN_A}</label>
-						<!-- {VPENJAMIN_A} -->
+						{VPENJAMIN_A} 
 						<input type="text" name="firm_txt" id="firm_txt" />
           </div>
-        </fieldset>
+        </fieldset> -->
+
+        <fieldset id="asuransi_tpa" class="thd">
+					<div>
+						<label>{{Asuransi}}</label>
+						{VFIRM_TPA}
+					</div>
+				</fieldset>
+
+				<fieldset id="tpa" class="thd">
+					<div>
+						<label>{{TPA}}</label>
+						{VMST_TPA}
+					</div>
+				</fieldset>
+
+				<fieldset id="coorporate" class="thd">
+					<div>
+						<label>{CORP_RED}</label>
+						{VCOORPORATE}
+					</div>
+				</fieldset>
+
+				<fieldset id="icob" class="thd">
+					<div>
+						<label>{{COB}}</label>
+						{CB_ISCOB}
+					</div>
+				</fieldset>
+
+				<fieldset id="tcob" class="thd">
+					<div>
+						<label>{{Tipe COB}}</label>
+						{CB_TYPECOB}
+					</div>
+				</fieldset>
+
         <fieldset id="jamin3" class="thd">
           <div>
             <label>{NOPEG} / {No.Polis}</label>
@@ -950,9 +1025,18 @@ custom_sentra();
 function custom_sentra(){
   var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val(); 
   var bpjs_penjamin = $('#combobox option[value="1000"]').val(); // VALUE BPJS
+
+  $('#asuransi_tpa').hide();
+  $('#tpa').hide();
+  $('#coorporate').hide();
+  $('#icob').hide();
+  $('#tcob').hide();
+
   if(tipe_pasien_sentra == 'perusahaan'){
-    $('.perusahaan-sentra').hide();
 	  $('#sentra-fasker-bpjs').hide();
+    $('#coorporate').show();
+    $('#icob').show();
+	  toggleTypeCob();
   }else if(tipe_pasien_sentra == 'bpjs'){
 	  $('#sentra-penjamin').hide();
 	  $('#sentra-fasker-bpjs').show();
@@ -967,6 +1051,12 @@ function custom_sentra(){
   }else if(tipe_pasien_sentra == 'asuransi'){
     $('#sentra-penjamin').show();
     $('#sentra-fasker-bpjs').hide();
+    $('#asuransi_tpa').show();
+    $('#tpa').show();
+    $('#coorporate').show();
+    $('#icob').show();
+	  toggleTypeCob();
+    
   }else{
     $('#sentra-penjamin').hide();
     $('#sentra-fasker-bpjs').hide();

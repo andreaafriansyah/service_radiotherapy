@@ -33,7 +33,7 @@
 </script>
 <script type="text/javascript">
     function do_printxls (type) {
-        $link = "cetak.php?mod=report_pop&cmd=report_pendapatan";
+        $link = "cetak.php?mod=accounting_report_noheader&cmd=report_pendapatan_sales";
         $link += "&tgl1="+frm.tgl1.value;
         $link += "&tgl2="+frm.tgl2.value;
 				$link += "&is_inpatient="+frm.is_inpatient.value;
@@ -80,6 +80,31 @@
                 <div>
                     <label>Tipe Jaminan</label>
                     {CB_GRUP}
+                </div>
+            </fieldset>
+	    <div class="clear-fix"></div>
+	    <fieldset class="fth">
+                <div>
+                        <label>Nama RM</label>
+                        <input type="text" name="norm" value="{NORM}" />
+                </div>
+            </fieldset>
+	    <fieldset class="fth">
+		<div>
+			<label>Nama Pasien</label>
+			<input type="text" name="nama_pasien" value="{NAMA_PASIEN}" />
+		</div>
+	    </fieldset>
+	    <fieldset class="fth">
+                <div>
+                        <label>No. Registrasi</label>
+                        <input type="text" name="noreg" value="{NOREG}" />
+                </div>
+            </fieldset>
+	    <fieldset class="fth">
+                <div>
+                        <label>Tipe Sales</label>
+			{CB_TIPE_SALES}
                 </div>
             </fieldset>
         </div>

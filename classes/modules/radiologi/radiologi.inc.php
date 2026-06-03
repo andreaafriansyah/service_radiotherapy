@@ -544,7 +544,9 @@ class radiologi extends modules
 	// iwenk:
 	function sub_act_new_radiologi($base)/*{{{*/
 	{
-	//	$base->db->debug = false; # DEBUG
+		$base->db->debug = true; # DEBUG
+		$arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
 		$action = $this->get_var('action');
 		//echo"ACTION = " . $this->get_var('action');
 		$rec['jenis_periksa'] = $this->get_var('jenis');
@@ -620,6 +622,13 @@ class radiologi extends modules
 			//sql insert
 			$sqli = $base->db->getInsertSql($rs, $rec);			
 			$ok = $base->dbQuery($sqli);
+
+			$rsId = $base->dbQuery("SELECT currval('radiologi_setup_rsid_seq') as rsid");
+			$rsid = $rsId->fields['rsid'];
+		}
+
+		if(is_array($arr_aui)){
+			$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
 		}
 		
 		unset($_SESSION['input_brg']);
@@ -965,6 +974,7 @@ class radiologi extends modules
     } // if ($this->get_var('pesan') == '')
 
     	$rsd = $this->_showDetailAlatPenunjang ($base, $tpl, 1, $rsid);
+		$icd9 = $this->_showDetailIcd9_Mst ($base, $tpl, $rsid, 5);
 
 		$this->tpl = $tpl;
 	} /*}}}*/
@@ -972,13 +982,15 @@ class radiologi extends modules
 	// iwenk:
 	function sub_act_edit_radiologi ($base) /*{{{*/
 	{
-//		 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$base->db->BeginTrans();
 
 		$action = $this->get_var('action');
 		$rsid = $this->get_var('rsid');
 		$mapid = $this->get_var('mapid');
+		$arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
 
 		// SET COA ambil dari DEPARTMENT
 		$coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");
@@ -1045,6 +1057,8 @@ class radiologi extends modules
 			$sqlu = $base->db->GetUpdateSQL($rs, $rec);
 			$ok = $base->dbQuery($sqlu);
 		}
+
+		$this->_insertIcd9_Mst($base, $code, $rsid, $arr_aui, 5);
 
 		if (is_array($mapid) && $ok)
 			$this->_insertDetailAlatPenunjang($base, 1, $rsid, $mapid);
@@ -1589,7 +1603,7 @@ class radiologi extends modules
 	function sub_radiologi_order_cancel($base)/*{{{*/
 	{
 		
-// if($_SESSION['userdata']->pid==1) $base->db->debug=true;
+ if($_SESSION['userdata']->pid==1) $base->db->debug=true;
 		
     	$act_ref = $this->get_var('act_ref');
     	$regpid=@intval($this->get_var('regpid'));
@@ -1667,12 +1681,6 @@ class radiologi extends modules
 		$rsc = $base->dbquery($sqlchk);
 		while (!$rsc->EOF)
 		{
-			if ($rsc->fields['pacs_status'] != '')
-            {
-                $this->tpl = $base->getMessagePage('<b><font color="red">PERHATIAN<br> Hapus Tindakan Tidak bisa di lakukan<br>Harap Hapus worklist dahulu!</font></b><br><input type="button" class="buttons" value="Tutup" onClick="window.close();" />');
-                return;
-            }
-
 		    $sql1 = "SELECT bpid FROM bill_patient_row WHERE bphid=5 AND regpid=$regpid AND bill_id={$rsc->fields['roid']}";
         	$cek_bpid = $base->dbgetOne($sql1);
         	
@@ -1968,7 +1976,7 @@ class radiologi extends modules
 	
         function sub_radiologi_list_order($base) /*{{{*/
         {
-            //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+            # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('radiologi_list_order.html');
 
@@ -2058,7 +2066,7 @@ class radiologi extends modules
 	    if ($this->S['userdata']->pid != '') {
 		 $sql_dok = '';
                 $is_dokter = $base->dbGetOne("SELECT true FROM list_dokter WHERE pid = {$this->S['userdata']->pid} LIMIT 1");
-                if ($is_dokter == 't' && $this->S['userdata']->pid != -63) {
+                if ($is_dokter == 't') {
                     $sql_dok= " AND a.tester_id = " . $this->S['userdata']->pid;
 
                     $stat_pacs = $this->get_var('status_pacs', 't');
@@ -2130,32 +2138,32 @@ class radiologi extends modules
                 'SID'                                                   => MYSID
             ));
 
-            $sql = "SELECT a.*, b.name_real, b.pid, b.name_marga, c.nama_bebas, c.current_dept_nr, c.is_inpatient,
+            $sql = "SELECT a.romid, a.regpid, a.status, a.is_valid, a.tgl_order, ro.roid, a.konfirm_id, b.name_real, b.pid, b.name_marga, c.nama_bebas, c.current_dept_nr, c.is_inpatient,
                                                 DATE_PART('hour', a.tgl_order) || ':' || DATE_PART('minute', a.tgl_order) AS waktu, b.ifirm_id,
-                                                c.ifirm_id AS penjamin, d.name_real AS confirm_by, bb.status_bill, bb.is_closed,bb.is_cito
-                                                ,a.notes,a.tgl_sampling, x.is_closed as acknowledge_kasir, aa.rgrid, aa.rad_group_name,aa.no_scan as no_foto, aa.pacs_status, aa.pacs_time,fg.fgname
-                                                ,(COALESCE(e.room_prefix, '') || ' ' || COALESCE(e.room_nr, '')) as nama_ruangan,e.class_name AS nama_kelas,g.name_formal
-                                        FROM radiologi_order_mst a
+                                                c.ifirm_id AS penjamin, d.name_real AS confirm_by
+                                                ,a.notes,a.tgl_sampling, x.is_closed as acknowledge_kasir,fg.fgname
+						,(COALESCE(hr.room_prefix, '') || ' ' || COALESCE(hr.room_nr, '')) as nama_ruangan,hc.class_name AS nama_kelas,g.name_formal
+						, (CASE WHEN COALESCE(bp.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
+    						, bp.is_closed, ro.is_cito as is_cito_1
+						, rs.rgrid, rg.rad_group_name, ro.no_scan as no_foto, ro.pacs_status, ro.pacs_time
+					FROM radiologi_order_mst a
+					LEFT JOIN radiologi_order ro ON ro.romid = a.romid
                                         LEFT JOIN regpatient f ON (a.regpid = f.regpid)
                                         LEFT JOIN department g ON (f.current_dept_nr = g.did)
                                         LEFT JOIN note_patient x ON a.romid = x.romid AND a.regpid = x.regpid
-                                        LEFT JOIN (SELECT d.no_scan, e.rgrid, d.romid, f.rad_group_name, d.pacs_status, d.pacs_time
-                            FROM radiologi_order d, radiologi_setup e, radiologi_group f
-                            WHERE e.rsid=d.rsid AND f.rgrid=e.rgrid
-                            GROUP BY d.no_scan, e.rgrid, d.romid, f.rad_group_name, d.pacs_status, d.pacs_time) aa ON a.romid=aa.romid
-                                        LEFT JOIN (SELECT a.romid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,a.is_cito,c.modify_time
-                                                                                        FROM radiologi_order a
-                                                                                        JOIN bill_patient_row b ON a.roid = b.bill_id AND b.bphid = 5
-                                                                                        LEFT JOIN bill_patient c ON b.bpid = c.bpid
-                                                                                        WHERE DATE(b.input_date) >= DATE('" . $stgl_order . "')
-                                                                                        GROUP BY a.romid, c.is_closed, status_bill,a.is_cito,c.modify_time) bb ON a.romid = bb.romid
+					LEFT JOIN radiologi_setup rs ON rs.rsid = ro.rsid
+      					LEFT JOIN radiologi_group rg ON rg.rgrid = rs.rgrid
+					LEFT JOIN bill_patient_row bpr ON bpr.bill_id = ro.roid AND bpr.bphid = 5
+					LEFT JOIN bill_patient bp ON bp.bpid = bpr.bpid
                                         LEFT JOIN person d ON a.confirmed_id = d.pid, person b, regpatient c
                                         LEFT JOIN insurance_firm ins ON ins.ifirm_id = c.ifirm_id
                                         LEFT JOIN firm_group fg ON ins.fgid = fg.fgid
-                                        LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid
+					LEFT JOIN hotel_bed hb ON hb.hbid = c.current_bed_nr
+      					LEFT JOIN hotel_room hr ON hr.hrid = hb.hrid
+      					LEFT JOIN hotel_class hc ON hc.hcid = hr.hcid
                                 WHERE a.regpid = c.regpid AND b.pid = c.pid
                                 --AND c.is_perjanjian = 'f'
-                                AND a.status = 'f'";
+                                AND a.status = 'f' AND a.source IS NULL";
 
             if ($stgl_order == "") $stgl_order = "01-01-1970";
 
@@ -2178,16 +2186,20 @@ class radiologi extends modules
             }
 
             if ($room_id) $sql .= " AND TRIM(e.room_prefix) = '$room_id'";
-            if ($status_bill != 'x') $sql .= " AND COALESCE(bb.is_closed, 'f') = '$status_bill'";
+            if ($status_bill != 'x') $sql .= " AND COALESCE(bp.is_closed, 'f') = '$status_bill'";
             if ($is_valid != 'x') $sql .= " AND a.is_valid = '$is_valid'";
             if ($fgid == 0 && $fgid != '')
                 $sql .= " AND (c.ifirm_id IS NULL OR c.ifirm_id = 0)";
             elseif ($fgid != '' && $fgid != 0)
                 $sql .= " AND ins.fgid = " . $fgid; 
 
-			if ($group_rad != '') $sql .= " AND aa.rgrid = $group_rad";
+			if ($group_rad != '') $sql .= " AND rg.rgrid = $group_rad";
 
-            $sql .= " ORDER BY a.romid ASC,bb.is_cito  DESC,bb.modify_time ASC";
+	    $sql .= " GROUP BY a.romid, a.regpid, a.status, a.is_valid, a.tgl_order, ro.roid, a.konfirm_id
+	, b.name_real, b.pid, b.name_marga, c.nama_bebas, c.current_dept_nr, c.is_inpatient, waktu, b.ifirm_id
+    , c.ifirm_id, d.name_real,a.notes,a.tgl_sampling,acknowledge_kasir, rs.rgrid, rg.rad_group_name, ro.no_scan, ro.pacs_status, ro.pacs_time,fg.fgname
+    , nama_ruangan,hc.class_name,g.name_formal, status_bill, bp.is_closed, is_cito_1, bp.modify_time";
+            $sql .= " ORDER BY a.romid ASC,ro.is_cito  DESC,bp.modify_time ASC";
 
             $rss = $base->db->Execute($sql);
             $data_all = [];
@@ -5762,7 +5774,7 @@ class radiologi extends modules
 	// function sub_radiologi_ifram
 	function sub_radiologi_result ($base) /*{{{*/
     {
-    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 	$thisFileName = substr(strtolower(basename($_SERVER['PHP_SELF'])),0,strlen(basename($_SERVER['PHP_SELF']))-4);
 			$current_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 			if($thisFileName != "print") {
@@ -5878,13 +5890,14 @@ class radiologi extends modules
 							TO_CHAR(a.tgl_order, 'DD-MM-YYYY HH24:MI:SS') AS tgl_transaksi
 							,TO_CHAR(a.tgl_konfirm, 'DD-MM-YYYY HH24:MI:SS') AS tgl_kedatangan
 							, (CASE WHEN doc.pdf_location_final IS NOT NULL THEN TO_CHAR(doc.latest_upload_time, 'DD-MM-YYYY HH24:MI:SS') ELSE NULL END) AS tgl_esign
+							, a.source
 						FROM radiologi_order_mst a
 						--, regpatient c
 						--LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid, person d,emp
 						--LEFT JOIN esign_document doc ON 
 						JOIN regpatient c ON c.regpid = a.regpid
-						JOIN person d ON d.pid = c.pid
-						JOIN emp ON emp.pid = a.tester_id
+						LEFT JOIN person d ON d.pid = c.pid
+						LEFT JOIN emp ON emp.pid = a.tester_id
 						LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid
 						LEFT JOIN esign_document doc ON a.romid = doc.reff_id AND doc.source = 'radiologi'
 						WHERE 
@@ -5960,11 +5973,21 @@ class radiologi extends modules
 
       	// Cari Jenis pemeriksaan radiologi
 				#tid=111530, tabah field , a.is_kritis
-      	$sql_rad = "SELECT (d.rad_group_name || ' - ' || b.jenis_periksa) AS jenis_periksa, a.diagnosa, a.no_scan,
+
+		if ($rs->fields['source'] == 'tindakan') {
+
+			$sql_rad = "SELECT r.notes AS jenis_periksa, r.diag_klinik AS diagnosa, '' AS no_scan,
+      					'' AS roid, pt.regpid, '' AS is_kritis
+      				FROM patient_tindakan pt
+					LEFT JOIN radiologi_order_mst r ON pt.ptid = r.no_photo AND r.source = 'tindakan'
+      				WHERE r.romid = $romid";
+		} else {
+      		$sql_rad = "SELECT (d.rad_group_name || ' - ' || b.jenis_periksa) AS jenis_periksa, a.diagnosa, a.no_scan,
       					a.roid, a.regpid, a.is_kritis
       				FROM radiologi_order a, radiologi_setup b, radiologi_order_mst c, radiologi_group d
       				WHERE a.rsid = b.rsid AND a.romid = c.romid AND c.romid = $romid AND d.rgrid = b.rgrid $addSQL
       				ORDER BY a.rsid DESC";
+		}
       	$rs_rad = $base->dbQuery($sql_rad);
 
       	$addSQL2 = "";
@@ -8500,6 +8523,8 @@ class radiologi extends modules
 	$is_satusehat_feature_enabled = in_array($status_satusehat_raw, array('t','true','1'));
 	$router_as_mwl_raw = strtolower((string)$base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_dicom_router_as_mwl'"));
 	$use_dicom_router_mwl = in_array($router_as_mwl_raw, array('t','true','1'));
+	$should_send_satusehat = false;
+        $kirim_satusehat_submitted = strtolower((string)$this->get_var('kirim_satusehat_submitted', 'f', 'txt'));
 
 	// pacs
 	$is_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_pacs'");
@@ -8697,7 +8722,7 @@ class radiologi extends modules
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
 				END AS esign_status,
-				p.ihs_pasien
+				p.ihs_pasien,r.satusehat,lm.id_logsatusehat,lm.id_referensi
 
 			FROM 
 				radiologi_order_mst rom 
@@ -8717,7 +8742,13 @@ class radiologi extends modules
 				esign_document_signer ay ON ax.edid = ay.edid
 			LEFT JOIN 
 				person az ON ay.pid = az.pid 
-						WHERE rom.romid='$romid'
+			LEFT JOIN (SELECT MAX(id) as id_logsatusehat,regpid,MAX(id_referensi) as id_referensi
+			 	FROM logsatusehat_manual
+			 	WHERE regpid::INTEGER=$regpid
+			 		AND api='ServiceRequest'
+					AND status_code='200'
+			 	GROUP BY regpid) lm ON lm.regpid::INTEGER=rom.regpid
+			WHERE rom.romid='$romid'
 			GROUP BY 
 				r.pid, r.no_reg, r.reg_date, r.ifirm_id, r.firm_member, r.bagian, r.subgroup, 
 				r.nopeg, r.regpid, r.rdid, r.is_discharged, r.nama_pegawai, r.hub_pegawai, 
@@ -8726,14 +8757,15 @@ class radiologi extends modules
 				rom.diag_klinik, rom.perujuk_id, rom.jaga_id, rom.is_cito, rom.tgl_selesai, 
 				rom.no_scan, rom.is_valid, r.lahir_bebas, p.date_birth, r.nama_bebas, 
 				p.name_real, r.sex_bebas, p.sex, r.current_bed_nr, d.name_formal, 
-				konfirm_id, rom.status, rom.hasil, rom.tipe_echo, rom.tgl_waktu_ambil, ax.edid";
+				konfirm_id, rom.status, rom.hasil, rom.tipe_echo, rom.tgl_waktu_ambil, ax.edid, r.satusehat,lm.id_logsatusehat,lm.id_referensi";
 	//echo "<pre>$sqlh</pre>";
 	$rsh = $base->dbquery($sqlh);
 //echo $this->_statusDrRad($base,$rsh->fields['regpid'],$romid,$rsh->fields['tester_id']);
 //	'DOC_LIST'			=> $this->_statusDrRad($base,$rsh->fields['regpid'],$romid,$rsh->fields['tester_id']),
-//echo $rsh->fields['tester_id'];
+	//echo $rsh->fields['tester_id'];
+	$id_logsatusehat = $rsh->fields['id_logsatusehat'];
 	$hasil_echo = unserialize($rsh->fields['hasil']);
-  $rad_docs = $base->dbGetOne("SELECT array_to_json(array_agg(a.pid))
+  	$rad_docs = $base->dbGetOne("SELECT array_to_json(array_agg(a.pid))
                                FROM person a 
                                INNER JOIN emp b ON a.pid=b.pid 
                                INNER JOIN doctor_dept c ON b.empid=c.empid
@@ -8765,8 +8797,10 @@ class radiologi extends modules
 		));
 	}
 	
-		$tpl->assign(array(
+	
+	$tpl->assign(array(
 			'tinyMCEDisabled' => '0',
+			 '_IS_ALLOW_EXPERTISE' => 't',
 			'_IS_ADMIN' => 't',
 		));
 
@@ -8800,14 +8834,53 @@ class radiologi extends modules
 		'SATUSEHAT_CHECKED' => ($is_satusehat_feature_enabled && $should_check_satusehat) ? 'checked' : '',
 		'SATUSEHAT_NOTE' => $satusehat_note,
 		'SATUSEHAT_STATE_TEXT' => $satusehat_state_text,
-		'SATUSEHAT_DISABLED_ATTR' => $is_order_confirmed ? 'disabled="disabled"' : '',
-		'SATUSEHAT_TOGGLE_CLASS' => $is_order_confirmed ? ' satusehat-locked' : '',
+		'SATUSEHAT_DISABLED_ATTR' => $is_order_confirmed || $id_logsatusehat ? 'disabled="disabled"' : '',
+		'SATUSEHAT_TOGGLE_CLASS' => $is_order_confirmed || $id_logsatusehat ? ' satusehat-locked' : '',
 		'SATUSEHAT_ORDER_CONFIRMED' => $is_order_confirmed ? 't' : 'f'
 	));
 
 	# s : myTask : konfirmasi kedatangan penunjang
 	if ( $action == 'konfirm_datang' )
 	{
+
+				if ($is_satusehat_enabled) {
+                                        $current_flag_raw = strtolower((string)$base->dbGetOne("SELECT satusehat FROM regpatient WHERE regpid = ".$regpid));
+                                        $should_send_satusehat = in_array($current_flag_raw, array('t','true','1'), true);
+                                        if (in_array($kirim_satusehat_submitted, array('1','t','true'), true)) {
+                                                $kirim_satusehat_value = strtolower((string)$this->get_var('kirim_satusehat', 't', 'txt'));
+                                                $new_flag = in_array($kirim_satusehat_value, array('t','true','1','on'), true) ? 't' : 'f';
+                                                $base->dbQuery("UPDATE regpatient SET satusehat = '".$new_flag."' WHERE regpid = ".$regpid);
+                                                $should_send_satusehat = ($new_flag === 't');
+                                        }
+				}
+
+				if ($is_satusehat_enabled && $should_send_satusehat) {
+                                        require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+                                        loadclass('modules.pacs');
+                                        $pacs = new pacs($base);
+					$logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+								        FROM logsatusehat_manual
+								        WHERE regpid = '".intval($regpid)."'
+									          AND tipe = 'Create Encounter'
+								        ORDER BY created_at DESC
+						        LIMIT 1");
+
+					if($logCheck->EOF || $logCheck->fields['status_code'] != 200){
+					            $satusehatResult = $this->_send_satusehat_radencounter($base, $regpid);
+					}
+
+					$logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+								        FROM logsatusehat_manual
+								        WHERE regpid = '".intval($regpid)."'
+									          AND tipe = 'Create Radiology Service Request'
+								        ORDER BY created_at DESC
+						        LIMIT 1");
+
+				    	if ($logCheck->EOF || $logCheck->fields['status_code'] != 200) {
+					        $result = $this->_send_satusehat_radorder($base, $regpid);
+					}
+
+                                }
 
 		if($rsh->fields['ifirm_id'] != ''){
 			if($rsh->fields['is_valid'] == 'f'){
@@ -9121,7 +9194,11 @@ class radiologi extends modules
 			
 			$diagnose = str_replace('\"','"',$rs->fields['diagnosa']);
 
-			$pacsActionsHtml = $this->_build_pacs_actions_html($rs->fields, $use_dicom_router_mwl, $is_order_confirmed);
+			if($rsh->fields['id_logsatusehat']==''){
+				$pacsActionsHtml = $this->_build_dicom_router_button_html($rs->fields, $is_order_confirmed);
+			}else{
+				$pacsActionsHtml = "<div>Service Request Sudah Terkirim Dengan ACSN ".$rsh->fields['id_referensi']."</div>";
+			}	
 
 			// jumlah film di masterkan
 			$sqljf = "SELECT jenis_film, mjfid FROM mst_jenis_film ORDER BY mjfid";
@@ -12852,7 +12929,7 @@ class radiologi extends modules
     $disabledAttr = $isOrderConfirmed ? '' : ' disabled="disabled" ';
     $titleAttr = $isOrderConfirmed ? '' : ' title="Order belum dikonfirmasi." ';
     $lockedAttr = $isOrderConfirmed ? '' : ' data-locked="1" ';
-    $button = '<button type="button" class="btn btn-small btn-default btn-dicom-router'.($isOrderConfirmed ? '' : ' disabled').'" data-roid="'.$roid.'" data-regpid="'.$regpid.'"'.$lockedAttr.$disabledAttr.$titleAttr.'>MWL Dicom Router</button>';
+    $button = '<button type="button" class="btn btn-small btn-default btn-dicom-router'.($isOrderConfirmed ? '' : ' disabled').'" data-roid="'.$roid.'" data-regpid="'.$regpid.'"'.$lockedAttr.$disabledAttr.$titleAttr.'>Send Service Request</button>'; 
     return $button;
   }
 
@@ -12954,6 +13031,84 @@ class radiologi extends modules
         }
     return '';
   }
+
+	function sub_radiologi_list_order_edit_tindakan($base) {
+		$tpl = $base->_get_tpl('radiologi_list_order_edit_tindakan.html');
+		$romid = $this->get_var('romid');
+		$regpid = @intval($this->get_var('regpid'));
+
+		// Ambil Header Utama
+		$sql_header = "SELECT a.romid, a.diag_klinik, d.name_real, d.pid , a.notes as jenis_periksa, b.kode_rad_loinc, ad.mapid, pt.ptiid
+					FROM radiologi_order_mst a
+					LEFT JOIN patient_tindakan pt ON a.no_photo = pt.ptid AND a.source = 'tindakan'
+					LEFT JOIN poly_tdk_list b ON pt.ptiid = b.ptiid
+					LEFT JOIN regpatient c ON a.regpid=c.regpid
+					LEFT JOIN person d ON c.pid=d.pid
+					LEFT JOIN mst_penunjang_alat_detail ad ON pt.ptiid = ad.penunjang_id AND ad.maptid =1
+					WHERE a.romid='$romid'";
+		$rs_h = $base->dbquery($sql_header);
+
+		$data_mapid = $rs_h->fields['mapid'];
+
+		$tpl->assign(array(
+			'TITLE' => $base->getLang('PENCATATAN HASIL PEMERIKSAAN RADIOLOGI'),
+			'VNAMA' => $rs_h->fields['name_real'],
+			'VNO_PID' => $this->get_medical_record_id($rs_h->fields['pid']),
+			'V_ROMID' => $this->get_admit_key($romid),
+			'VREGPID' => $regpid,
+			'VRESULT_MST' => $rs_h->fields['diag_klinik'], // Hasil expertise disimpan di sini
+			'VNM_RADIO' => $rs_h->fields['jenis_periksa'],
+			'CODE_LOINC' => $rs_h->fields['kode_rad_loinc'],
+			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, false, 2, $rs->fields['ptiid']),
+			'SATUSEHAT_STATUS'		=> $this->_get_satusehat_radorder_status($base, $rs->fields['regpid']),
+			'SATUSEHAT_RETRY_BTN'	=> $this->_get_satusehat_retry_button($base, $rs->fields['regpid'], $rs->fields['roid']),
+			'SID'   => MYSID
+		));
+
+		// Ambil List Item Pemeriksaan
+		$sql_radio = "SELECT pt.ptid, r.romid, r.notes as jenis_periksa FROM patient_tindakan pt
+					LEFT JOIN radiologi_order_mst r ON pt.ptid = r.no_photo AND r.source = 'tindakan'
+					WHERE pt.regpid ='$regpid'";
+		$rs = $base->dbquery($sql_radio);
+
+		/*$tpl->defineDynamicBlock('row');
+		while(!$rs->EOF) {
+			$tpl->assignDynamic('row', array(
+				'VPTID' => $rs->fields['ptid'],
+				'VNM_RADIO' => $rs->fields['jenis_periksa']
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}*/
+		$this->tpl = $tpl;
+	}
+
+	function sub_radiologi_list_order_act_tindakan($base) {
+		$romid = $this->get_var('romid');
+		$regpid = $this->get_var('regpid');
+		$hasil_expertise = $this->get_var('result_expertise_master'); // Dari textarea
+
+		$base->db->BeginTrans();
+
+		$sql_update = "UPDATE radiologi_order_mst 
+					SET diag_klinik = " . $base->db->qstr($hasil_expertise) . ", 
+						tgl_selesai = NOW(),
+						status = 't' 
+					WHERE romid = " . $base->db->qstr($romid);
+		
+		$ok = $base->dbQuery($sql_update);
+
+		if ($ok) {
+			$base->db->CommitTrans();
+			echo "<script>
+					alert('Hasil Expertise Berhasil Disimpan!');
+					location.replace('?mod=radiologi_list_order_edit_tindakan&regpid=$regpid&romid=$romid&" . MYSID . "');
+				</script>";
+		} else {
+			$base->db->RollbackTrans();
+			echo "Gagal menyimpan data: " . $base->db->ErrorMsg();
+		}
+	}
 
 }
 ?>

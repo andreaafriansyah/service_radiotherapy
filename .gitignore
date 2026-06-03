@@ -41,5 +41,6 @@ esign/signed/*
 medical_documents/#recycle/
 create_ar_bpjs_file/*
 audio/*
+tte_po/*
 hasil_penunjang/*
 logs_hl7/*
