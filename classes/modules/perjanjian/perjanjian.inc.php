@@ -5078,7 +5078,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 			if (!$list_perjanjian->EOF) {
 				$html_list_perjanjian .= '<table width="100%" class="typ1 strp" style="font-size:12px;">
 					<thead>
-					<tr style="background:#f5a623; color:#fff;">
+					<tr style="background:#3276B1; color:#fff;">
 						<th>Tanggal</th><th>Jam</th><th>Poli</th><th>Dokter</th><th>Kode Booking</th>
 					</tr>
 					</thead><tbody>';
@@ -5169,7 +5169,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				if (intval($cek_duplikat) > 0) {
 					echo json_encode(array(
 						'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
-						'slot_info'    => '<span style="color:orange;"><b>Perhatian:</b> Pasien ini sudah memiliki perjanjian pada tanggal <b>' . $tgl_dmy . '</b>. Silakan cek daftar perjanjian di bawah.</span>',
+						'slot_info'    => '<span style="color:red;"><b>Perhatian:</b> Pasien ini sudah memiliki perjanjian pada tanggal <b>' . $tgl_dmy . '</b>. Silakan cek daftar perjanjian di bawah.</span>',
 						'ok'           => false,
 					));
 					die();
