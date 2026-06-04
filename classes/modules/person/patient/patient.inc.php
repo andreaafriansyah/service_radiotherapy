@@ -1941,6 +1941,19 @@ function sub_print_SOAP($base)/*{{{*/
                                         $hrefx  = "?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."&is_janji=".$is_janji."";
                                 }
 
+								$from_triase = $this->get_var('from_triase', '', 'txt');
+								$ptrid_ref   = $this->get_var('ptrid', '', 'int');
+
+								if ($from_triase == 't') {
+									$pilih_btn = "<a href='?mod=patient_admit_ugd&cmd=admit_ugd&is_perj=false&pid={$rs->fields['pid']}&tipe=1&ptrid={$ptrid_ref}' 
+													class='btn btn-primary btn-sm'
+													onClick=\"NewWindow(this.href,'register_igd','1000','650','yes');window.close();return false;\">
+													Gunakan Data Ini
+												</a>";
+								} else {
+									$pilih_btn = "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>";
+								}
+
                                 $tpl->assignDynamic('row', array(
                                 'VPID'  => $rs->fields['pid'],
                                 'VNORM' => $this->get_medical_record_id($rs->fields['pid']),
@@ -1956,7 +1969,8 @@ function sub_print_SOAP($base)/*{{{*/
                                 'BPLACE' => "&nbsp;". $rs->fields['birth_place'],
                                 'BIRTH' => "&nbsp;". $d->isodate2date($rs->fields['date_birth']),
                                         'PENJAMIN' => $this->get_firm_name($base,$rs->fields['ifirm_id']),
-                                'PILIH' => "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>",
+                                //'PILIH' => "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>",
+								'PILIH' => $pilih_btn,
                                         'NIK' => $rs->fields['nat_id_nr'],
                                 'NOTELP' => $rs->fields['mobile_nr1'],
                                 ));
@@ -2067,6 +2081,10 @@ function sub_print_SOAP($base)/*{{{*/
                                                                 $sourceRows .= '</tr>';
                                                         }
                                                 }
+
+												$from_triase = $this->get_var('from_triase', '', 'txt');
+												$ptrid_ref   = $this->get_var('ptrid', '', 'int');
+												
                                                if(count($dataPatient) == 1 && $hasThisSite)
                                                 {
                                                         $sd = $ed = date("Y-m-d");
@@ -2142,14 +2160,36 @@ function sub_print_SOAP($base)/*{{{*/
 
                                                         $is_janji = ($this->get_var('is_janji','','txt')!='')?$this->get_var('is_janji','','txt'):'f';
 
-                                                        die('<script language="javascript">
-                                                                window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$rm_site.'\');
-                                                        </script>');
+														if ($from_triase != 't') {
+															die('<script language="javascript">
+																	window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$rm_site.'\');
+															</script>');
+														}
 
                                                         $this->Q['pid'] = $rm_site;
                                                         $this->Q['cmd'] = 'view_detail';
                                                         return $this->sub_patient_detail($base);
                                                 }
+
+												if ($from_triase == 't') {
+													if ($hasThisSite) {
+														// Pasien sudah punya RM di site ini → langsung ke admit_ugd
+														$btn_gunakan = "<a href='?mod=patient_admit_ugd&cmd=admit_ugd&is_perj=false&pid={$rm_site}&tipe=1&ptrid={$ptrid_ref}'
+																		class='btn btn-primary btn-sm'
+																		onClick=\"NewWindow(this.href,'register_igd','1000','650','yes');window.close();return false;\">
+																		Gunakan Data Ini
+																		</a>";
+													} else {
+														// Pasien hanya ada di site lain → arahkan ke person_add dengan prefill
+														$btn_gunakan = "<a href='?mod=person_add&ptrid={$ptrid_ref}&from_konsol=t&pid_pusat={$rm_pusat}'
+																		class='btn btn-warning btn-sm'
+																		onClick=\"NewWindow(this.href,'register_igd','1000','650','yes');window.close();return false;\">
+																		Daftarkan dengan Data Ini
+																		</a>";
+													}
+												} else {
+													$btn_gunakan = ''; // tampilan normal, tidak ada tombol tambahan
+												}
 
                                                 $tpl->assignDynamic('row_konsol', array(
                                                         'num'   => $nom++,
@@ -2174,6 +2214,7 @@ function sub_print_SOAP($base)/*{{{*/
                                                         'con_kecamatan_ktp' => $row['kecamatan_ktp'],
                                                         'con_kabupaten_ktp' => $row['kabupaten_ktp'],
                                                         'con_province_ktp' => $row['province_ktp'],
+														'con_btn_gunakan' => $btn_gunakan,
                                                 ));
                                                 $tpl->parseConcatDynamic('row_konsol');
                                         }
@@ -2555,6 +2596,7 @@ WHERE A.did=0";
 	          	$base->getLang('Pasien Luar') => '?mod=patient_select&pid=0&cmd=view_detail&'. MYSID,
 	          	$base->getLang('Pendaftaran Bayi').'' => '?mod=daftar_bayi&'. MYSID,
 	          	$base->getLang('Verifikasi Pasien Baru') => '?mod=verifikasi_pasien_baru&'. MYSID,
+				$base->getLang('Pendaftaran IGD dari Triase') => '?mod=daftar_igd&cmd=list_pasien_triase&'. MYSID,
 	        )),
 	        $base->getLang('Pasien yg Sudah Daftar') => array('pasien_terdaftar.png','?mod=patient_inside&search=yes&status=1&'. MYSID),
 			$base->getLang('Perjanjian') => array('perjanjian.png', array(
@@ -2584,6 +2626,7 @@ WHERE A.did=0";
 	          	$base->getLang('Pasien Luar') => '?mod=patient_select&pid=0&cmd=view_detail&'. MYSID,
 	          	$base->getLang('Pendaftaran Bayi').'' => '?mod=daftar_bayi&'. MYSID,
 	          	$base->getLang('Verifikasi Pasien Baru') => '?mod=verifikasi_pasien_baru&'. MYSID,
+				$base->getLang('Pendaftaran IGD dari Triase') => '?mod=daftar_igd&cmd=list_pasien_triase&'. MYSID,
 		  	 	#$base->getLang('Backup Data Identitas') => '?mod=backup_rm_adm&cmd=list_rm_tobackup&'. MYSID,//cv
 	          	#$base->getLang('Restore Data Identitas') => '?mod=backup_rm_adm&cmd=backup_rm_list&'. MYSID,//cv
 	        )),

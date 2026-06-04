@@ -1,0 +1,144 @@
+<!-- begin:registrasi_igd_aktif.html -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<style type="text/css">
+    .ttl_span {
+        color: #1C3F80;
+        background: #E2EAF7;
+        padding: 10px 0;
+        display: block;
+        font-weight: bold;
+        font-size: 12pt;
+        text-transform: uppercase;
+        border-bottom: 1px solid #E6E6E6;
+    }
+    .num_span{
+        display: block; 
+        padding: 20px 0; 
+        background-color: #fffeee; 
+        color:#216295fa; 
+        font-weight: bold;
+        font-size: 28px; 
+        font-family: Circular Std Black;
+    }
+    .det_span{
+        color: #1C3F80; 
+        background: #F6F8FD; 
+        padding: 10px 0; 
+        display: block; 
+        font-weight: normal; 
+        font-size: 10px; 
+        text-transform: uppercase; 
+        border-top: 1px solid #E6E6E6;
+    }
+    #wing-panel { margin: 2px; font-family: 'Montserrat'; }
+    #wing-panel .wing { float: left; width: 25%; }  
+    #wing-panel .wing .wing-wrap { margin: 2px; background: #DFE8F6; border: 1px solid #99BBE8; box-shadow: 0 0 2px rgba(0,0,0,.2); }  
+    #wing-panel .wing .wing-wrap .wing-content { border-top: 1px solid rgba(255,255,255,.5); color: #0D213C; padding: 10px 15px; line-height: 1.2em; font-size: 12px; }
+</style>
+
+<style type="text/css">
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+    form fieldset {
+        min-height: 57px;
+    }
+</style>
+
+<script>
+    function pilih(ptrid, pid, name_real,regpid) {
+        if (pid) {
+            Swal.fire({
+                title: 'Konfirmasi Integrasi Data Triase',
+                text: `Integrasikan data triase pasien ${name_real} ke registrasi yang dipilih?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Integrasikan!',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '?mod=patient_admit_ugd&cmd=insert_keregis_aktif',
+                        type: 'POST',
+                        data: {
+                            pid: pid,
+                            ptrid: ptrid,
+                            regpid: regpid
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Berhasil!',
+                                    text: 'Data Triase Berhasil Diintegrasikan!',
+                                    timer: 1000,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    window.close();
+                                    window.opener.location.reload();
+                                });
+                            } else {
+                                Swal.fire('Error!', response.message, 'error');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error(xhr.responseText);
+                            Swal.fire('Error!', 'Terjadi kesalahan saat update nomor HP', 'error');
+                        }
+                    });
+                }
+            });
+        } else {
+            Swal.fire('Error!', 'No.RM Tidak Ditemukan!', 'error');
+        }
+    }
+</script>
+
+
+<div class="general-container">
+    <form name="myform" method="post" action="#" class="forms">
+        <header>
+            {{Daftar Regitrasi Aktif IGD}}
+        </header>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{No RM}}</th>
+                <th>{{Tgl. Registrasi}}</th>
+                <th>{{Nama}}</th>
+                <th>{{DPJP}}</th>
+                <th>{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->      
+            <tr>
+                <td>{VNO}</td>
+                <td>{VNORM}</td>
+                <td>{VREGDATE}</td>
+                <td>
+                    {VNAME_REAL}
+                    <span style="color: red;">{VNOREG}</span>
+                </td>
+                <td>{VDOKTER}</td>
+                <td width="10%" style="white-space: nowrap;">
+                    {VBTNPILIH}
+                </td>
+            </tr>        
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>  
+    </table>
+</div>
+<!-- end:registrasi_igd_aktif.html -->

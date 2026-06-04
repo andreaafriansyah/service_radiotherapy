@@ -1615,6 +1615,12 @@ class person extends Modules
 			'disp_rmv2' => ($ps->fields['ktp_capture']=='') ? 'none' : '',
 		));		
 
+		$ptrid = $this->get_var('ptrid', '', 'int');
+		if ($ptrid) {
+			$sql_triase = "SELECT * FROM patient_triase WHERE ptrid = ".$ptrid;
+			$rs_triase = $base->dbquery($sql_triase);
+		}
+
 		$tpl->assign(array(
 			'ACTIVEWEBCAM' => strtolower($confwebcam),
 			'dis_btn_bpjs'	=> $disp_btn_bpjs,
@@ -1647,7 +1653,7 @@ class person extends Modules
             
 			'VDISB' => $disb,
 			'VNAME_FAMILY' => $this->get_var('name_family', $ps->fields['name_family']),
-			'VNAME_REAL' => $this->get_var('name_real', $ps->fields['name_real']),
+			'VNAME_REAL' => $ptrid ? $rs_triase->fields['name_real'] : $this->get_var('name_real', $ps->fields['name_real']),
 			'VNAME_MARGA'  => $this->get_var('name_marga', $ps->fields['name_marga']),
 			'VWORKPLACE' => $this->get_var('workplace', $ps->fields['workplace']),
 			'VSATUSEHAT_NAMA' => $this->get_var('satusehat_nama', $ps->fields['satusehat_nama']),
@@ -1749,7 +1755,7 @@ class person extends Modules
 			'VETHNIC' => $this->get_var('ethnic'),
 			'VOTHER_ID' => $this->get_var('other_id'),
 			'VOTHER_IDNR' => $this->get_var('other_idnr'),
-			'VNAT_IDNR' => $this->get_var('nat_idnr', $ps->fields['nat_id_nr']),
+			'VNAT_IDNR' => $ptrid ? $rs_triase->fields['nik'] : $this->get_var('nat_idnr', $ps->fields['nat_id_nr']),
 			'VRELIGION' => $this->get_var('religion'),
 			'VGUARANTOR' => $this->get_var('guarantor'),
 			'VBLOOD_GROUP' => $this->get_var('blood_group', $ps->fields['blood_group']),
@@ -1847,6 +1853,8 @@ class person extends Modules
 			//END :: Fitur upload foto untuk BPJS FRISTA
 
 			'primary_pid' => $this->get_var('primary_pid', $ps->fields['primary_pid']), // konsolidasi
+
+			'ptrid'		=> $ptrid,
 		));
 		
 		if ($this->page_msg != ""){
@@ -2417,6 +2425,15 @@ class person extends Modules
 			//$sql = "select currval('person_pid_seq')";
 			$newpid = $seqpid; //$base->dbGetOne($sql);
 			$this->Q['pid'] = $newpid;
+
+			// ★ Jika berasal dari triase, langsung ke registrasi IGD
+			$ptrid = intval($this->get_var('ptrid', 0, 'int'));
+			if ($ptrid) {
+				die("<script language='JavaScript'>
+						window.location.replace('?mod=patient_admit_ugd&cmd=admit_ugd&is_perj=false&pid={$newpid}&tipe=1&ptrid={$ptrid}');
+					</script>");
+			}
+
 			$go_poli=$this->get_var('goto_poli','','text');
 			if ($go_poli=='yes'){
 				 die("<SCRIPT LANGUAGE=\"JavaScript\">window.location.replace('?mod=patient_select_admit&tipe=1&pid=".$newpid."&pop_jadwal=yes&".MYSID."');</SCRIPT>");

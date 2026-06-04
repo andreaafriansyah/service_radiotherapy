@@ -1,0 +1,1600 @@
+<!-- Triase IGD Template -->
+<div class="general-container">
+<div class="header-wrapper">
+        <div class="title-section">
+            <h1 class="page-title">{MSG}</h1>
+            <p class="page-subtitle">Monitoring status triase pasien IGD secara real-time</p>
+        </div>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-box box-total">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-data">
+                <span class="stat-label">TOTAL PASIEN</span>
+                <span class="stat-number">{TOTAL_COUNT}</span>
+            </div>
+        </div>
+        
+        <div class="stat-box box-pending">
+            <div class="stat-icon"><i class="fas fa-user-clock"></i></div>
+            <div class="stat-data">
+                <span class="stat-label">BELUM TRIASE</span>
+                <span class="stat-number">{TOTAL_BELUM_TRIASE}</span>
+            </div>
+            <div class="stat-indicator pulse-yellow"></div>
+        </div>
+
+        <div class="stat-box box-success">
+            <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+            <div class="stat-data">
+                <span class="stat-label">SUDAH TRIASE</span>
+                <span class="stat-number">{TOTAL_SUDAH_TRIASE}</span>
+            </div>
+            <div class="stat-indicator-static"></div>
+        </div>
+    </div>
+
+    <!-- FORM FILTER -->
+    <form name="frm" id="frm" action="{VACT}" method="post" class="filter-form">
+        <input type="hidden" name="mode" id="mode" value="" />
+
+        <header class="form-header">
+            <i class="fas fa-search"></i> Parameter Pencarian
+        </header>
+
+        <div class="form-body">
+            <div class="filter-grid">
+                <!-- Periode -->
+                <div class="form-group">
+                    <label>{PERIODE}</label>
+                    <div class="input-range">
+                        <input class="float textbox" type="text" name="tgl1" id="tgl1" 
+                            value="{tgl1}" size="11" maxlength="10" readonly>
+                        <span class="float fas fa-calendar-alt append mr-10" 
+                            onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+                        
+                        <span>s/d</span>
+                        
+                        <input class="float textbox" type="text" name="tgl2" id="tgl2" 
+                            value="{tgl2}" size="11" maxlength="10" readonly>
+                        <span class="float fas fa-calendar-alt append" 
+                            onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+                    </div>
+                </div>
+
+                <!-- Nama -->
+                <div class="form-group">
+                    <label>{NAMA}</label>
+                    <input type="text" name="srcnama" id="srcnama" value="{srcnama}" placeholder="Cari Nama...">
+                </div>
+
+                <!-- NIK -->
+                <div class="form-group">
+                    <label>{NIK}</label>
+                    <input type="text" name="cari_nik" id="cari_nik" value="{cari_nik}" placeholder="Masukkan NIK...">
+                </div>
+
+                <!-- Rekam Medis -->
+                <!-- <div class="form-group">
+                    <label>{RM}</label>
+                    <input type="text" name="srcrm" id="srcrm" value="{srcrm}" placeholder="No. RM">
+                </div> -->
+
+                <!-- Dokter -->
+                <div class="form-group full-width">
+                    <label>{DOKTER}</label>
+                    {CMBDOC}
+                </div>
+            </div>
+        </div>
+
+        <footer class="form-footer-action">
+            <div class="action-left">
+                <!-- <button type="button" class="btn btn-outline" onclick="submitHandler('is_excel')">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </button>
+                <button type="button" class="btn btn-outline" onclick="submitHandler('is_print')">
+                    <i class="fas fa-print"></i> Cetak
+                </button> -->
+            </div>
+            <button type="submit" class="btn btn-primary" onclick="frm.submit();">
+                <i class="fas fa-search"></i> {CARI}
+            </button>
+        </footer>
+    </form>
+
+    <!-- TABS NAVIGATION -->
+    <div class="tab-navigation">
+        <button class="tab-link active" onclick="switchMainTab(event, 'tab-belum-triase')">
+            <i class="fas fa-user-clock"></i> Belum Triase <span class="badge">{TOTAL_BELUM_TRIASE}</span>
+        </button>
+        <button class="tab-link" onclick="switchMainTab(event, 'tab-sudah-triase')">
+            <i class="fas fa-user-check"></i> Sudah Triase <span class="badge">{TOTAL_SUDAH_TRIASE}</span>
+        </button>
+    </div>
+
+    <!-- TAB 1: BELUM TRIASE -->
+    <div id="tab-belum-triase" class="tab-content active">
+        <div class="table-action-header">
+            <button type="button" class="btn btn-success" onclick="openModalAddPatient()">
+                <i class="fas fa-plus-circle"></i> PASIEN / TRIASE BARU
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="main-table">
+                <thead>
+                    <tr>
+                        <th width="50">No.</th>
+                        <th>Waktu Kedatangan</th>
+                        <th>Nama Pasien</th>
+                        <th>Triase ID</th>
+                        <th>Identitas (NIK/Usia)</th>
+                        <th>{DOKTER}</th>
+                        <th width="150">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row_belum_triase -->
+                    <tr>
+                        <td class="text-center">{NO}</td>
+                        <td>{WAKTU_KEDATANGAN}</td>
+                        <td><strong>{NAMA}</strong></td>
+                        <td>{TRIASE_ID}</td>
+                        <td>{NIK} <br><small>{UMUR} thn ({TAHUN_LAHIR})</small></td>
+                        <td>{DOKTER}</td>
+                        <td class="text-center action-btns">
+                            <button class="btn-icon btn-triase" title="Buat Triase" onclick="openModalTriase({PTRID})">
+                                <i class="fas fa-stethoscope"></i>
+                            </button>
+                            <button class="btn-icon btn-delete" title="Hapus" onclick="deletePatient({PTRID})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row_belum_triase -->
+                </tbody>
+            </table>
+        </div>
+        <!--<div class="pagination-container">{PREVNEXT}</div> -->
+    </div>
+
+    <!-- TAB 2: SUDAH TRIASE -->
+    <div id="tab-sudah-triase" class="tab-content">
+        <div class="table-responsive">
+            <table class="main-table">
+                <thead>
+                    <tr>
+                        <th width="50">No.</th>
+                        <th>Waktu Kedatangan</th>
+                        <th>Nama Pasien</th>
+                        <th>Triase ID</th>
+                        <th>Identitas (NIK/Usia)</th>
+                        <th>{DOKTER}</th>
+                        <th>Label</th>
+                        <th width="150">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row_sudah_triase -->
+                    <tr>
+                        <td class="text-center">{NO}</td>
+                        <td>{WAKTU_KEDATANGAN}</td>
+                        <td><strong>{NAMA}</strong></td>
+                        <td>{TRIASE_ID}</td>
+                        <td>{NIK} <br><small>{UMUR} thn ({TAHUN_LAHIR})</small></td>
+                        <td>{DOKTER}</td>
+                        <td>{TRIASE_BADGE}</td>
+                        <td class="text-center action-btns">
+                            <button class="btn-icon btn-view" title="Lihat" onclick="viewTriase({PTRID})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                           {EDIT_BTN}
+                        </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row_sudah_triase -->
+                </tbody>
+            </table>
+        </div>
+        <!-- <div class="pagination-container">{PREVNEXT}</div> -->
+    </div>
+    <!-- MODAL: Add Patient -->
+    <div id="modalAddPatient" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Tambah Pasien Baru</h2>
+                <button class="close-btn" onclick="closeModal('modalAddPatient')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="formAddPatient">
+                    <div class="form-group-modal">
+                        <label>Nama Pasien <span style="color: red;">*</span></label>
+                        <input type="text" name="nama_pasien" id="nama_pasien" required>
+                        <span class="error" id="err-nama_pasien"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label>NIK / No. Identitas </label>
+                        <input type="text" name="nik" id="nik" required>
+                        <span class="error" id="err-nik"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label>Jenis Kelamin </label>
+                        <select name="jenis_kelamin" id="jenis_kelamin" required>
+                            <option value="">-- Pilih --</option>
+                            <option value="L">Laki-Laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label>Tahun Lahir</label>
+                        <input type="number" name="tahun_lahir" id="tahun_lahir" min="1900" max="2026" required>
+                        <span class="error" id="err-tahun_lahir"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label>Petugas yang Menangani <span style="color: red;">*</span></label>
+                        {CMBDOC_MODAL}
+                        <span class="error" id="err-doctor"></span>
+                    </div>
+
+                    <div class="form-group-modal">
+                        <label>Catatan / Keterangan</label>
+                        <textarea name="keterangan" id="keterangan" rows="3" style="width:100%; border:1px solid #ccc; border-radius:4px;"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('modalAddPatient')">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="savePatient()">Simpan & Lanjut Triase</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Triase Form -->
+    <div id="modalTriase" class="modal-overlay">
+        <div class="modal-box" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h2>Form Triase Pasien</h2>
+                <button class="close-btn" onclick="closeModal('modalTriase')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="triaseFormContainer">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('modalTriase')">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="submitTriaseWithLabel()">Simpan Triase</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary: #216295fa;
+        --success: #198754;
+        --danger: #dc3545;
+        --warning: #ffc107;
+        --gray: #6c757d;
+        --border: #dee2e6;
+        --light: #f8f9fa;
+        --dark-text: #2c3e50;
+    }
+
+    @media (max-width: 1024px) {
+        .filter-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Update Warna Komponen Lain */
+    .general-container { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f4f7f9; }
+    
+    .tab-link.active { 
+        color: var(--primary); 
+        border-bottom-color: var(--primary); 
+    }
+    
+    .active .badge { background: var(--primary); }
+
+    .btn-primary { background: var(--primary) !important; color: white; border: none; }
+    
+    .box-total .stat-icon { background: rgba(33, 98, 149, 0.1); color: var(--primary); }
+    .box-total { border-left: 4px solid var(--primary); }
+
+    /* Button Styling */
+    .btn-triase { background: var(--primary); }
+    .btn-success { background-color: var(--success) !important; }
+    .btn-edit { background: var(--warning) !important; color: #000; }
+    .btn-delete { background: var(--danger) !important; }
+
+    .general-container { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; color: #333; }
+    .page-title { font-size: 1.5rem; margin-bottom: 20px; color: #2c3e50; }
+
+    /* Reset & Container */
+    .general-container { padding: 16px; max-width: 1400px; margin: 0 auto; background: #fcfcfc; }
+
+    /* Header Wrapper */
+    .header-wrapper { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: flex-end; 
+        margin-bottom: 20px; 
+        border-bottom: 1px solid #edf2f7;
+        padding-bottom: 12px;
+    }
+    .page-title { font-size: 1.5rem; font-weight: 800; color: #1a202c; margin: 0; letter-spacing: -0.025em; }
+    .page-subtitle { font-size: 0.85rem; color: #718096; margin: 4px 0 0 0; }
+
+    /* Stats Container */
+    .stats-container { 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr); 
+        gap: 16px; 
+        margin-bottom: 24px; 
+    }
+
+    .stat-box {
+        display: flex;
+        align-items: center;
+        padding: 16px 20px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .stat-box:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 1.25rem;
+        margin-right: 16px;
+    }
+
+    .stat-data { display: flex; flex-direction: column; }
+    .stat-label { font-size: 0.75rem; font-weight: 700; color: #718096; letter-spacing: 0.05em; }
+    .stat-number { font-size: 1.75rem; font-weight: 800; color: #2d3748; line-height: 1.2; }
+
+    /* Warna Spesifik */
+    .box-total .stat-icon { background: #ebf8ff; color: #3182ce; }
+    
+    .box-pending { border-left: 4px solid #ecc94b; }
+    .box-pending .stat-icon { background: #fffff0; color: #b7791f; }
+    .box-pending .stat-number { color: #b7791f; }
+
+    .box-success { border-left: 4px solid #48bb78; }
+    .box-success .stat-icon { background: #f0fff4; color: #38a169; }
+    .box-success .stat-number { color: #38a169; }
+
+    /* Indikator Status */
+    .stat-indicator {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+    
+    .pulse-yellow {
+        background: #ecc94b;
+        box-shadow: 0 0 0 rgba(236, 201, 75, 0.4);
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(236, 201, 75, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(236, 201, 75, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(236, 201, 75, 0); }
+    }
+
+    .btn-success {
+        background-color: #38a169;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+    }
+
+    /* Stats Cards */
+    .stats-grid { display: flex; gap: 0; margin-bottom: 25px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .stats-card { flex: 1; text-align: center; border: 1px solid var(--border); }
+    .ttl_span { display: block; padding: 10px; background: #ebf2ff; font-weight: bold; font-size: 0.8rem; border-bottom: 1px solid var(--border); }
+    .num_span { display: block; padding: 15px; font-size: 1.8rem; font-weight: 800; background: #fff; }
+    .status-pending { color: #856404; background: #fff3cd; }
+    .status-success { color: #155724; background: #d4edda; }
+
+    /* Filter Form */
+    .filter-form { background: #fff; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 25px; }
+    .form-header { padding: 12px 20px; background: #f1f4f9; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .form-body { padding: 20px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+    .full-width { grid-column: span 1; }
+
+    .form-group label { display: block; margin-bottom: 5px; font-size: 0.85rem; font-weight: 600; }
+    .form-group input, .form-group select { width: 100%; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    .input-range { display: flex; align-items: center; gap: 5px; }
+    
+    .form-footer-action { padding: 15px 20px; background: #f8f9fa; display: flex; justify-content: space-between; border-top: 1px solid var(--border); }
+
+    /* Tabs */
+    .tab-navigation { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+    .tab-link { padding: 12px 24px; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-weight: 600; color: var(--gray); transition: 0.3s; }
+    .tab-link.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .badge { background: #eee; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; margin-left: 5px; }
+    .active .badge { background: var(--primary); color: white; }
+
+    /* Table */
+    .table-responsive { overflow-x: auto; background: white; border-radius: 8px; border: 1px solid var(--border); }
+    .main-table { width: 100%; border-collapse: collapse; }
+    .main-table th { background: #f1f4f9; padding: 12px; text-align: left; font-size: 0.9rem; border-bottom: 2px solid var(--border); }
+    .main-table td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .main-table tr:hover { background: #f9fbff; }
+    .text-center { text-align: center; }
+
+    /* Buttons */
+    .btn { padding: 8px 16px; border-radius: 4px; border: none; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; margin-bottom: 15px; }
+    .btn-outline { background: white; border: 1px solid #ccc; color: #333; }
+    
+    .btn-icon { width: 32px; height: 32px; border-radius: 4px; border: none; color: white; cursor: pointer; margin: 0 2px; }
+    .btn-triase { background: var(--primary); }
+    .btn-delete { background: var(--danger); }
+    .btn-view { background: var(--gray); }
+    .btn-edit { background: var(--warning); color: #333; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* CSS untuk Modal */
+    .modal-overlay {
+        display: none; /* Sembunyi secara default */
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-box {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h2 { margin: 0; font-size: 1.25rem; }
+
+    .modal-body { padding: 20px; }
+
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #eee;
+        text-align: right;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .form-group-modal { margin-bottom: 15px; }
+    .form-group-modal label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+    .form-group-modal input, .form-group-modal select { 
+        width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;
+    }
+
+    .close-btn {
+        background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999;
+    }
+
+    .error { color: var(--danger); font-size: 0.75rem; margin-top: 4px; display: block; }
+
+    /* ── Pagination Container ── */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        margin-top: 5px;
+        padding: 10px 0;
+    }
+
+    .pagination-container a,
+    .pagination-container span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 12px;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        background-color: #fff;
+        color: #216295fa; /* Warna teks biru */
+        transition: all 0.2s ease-in-out;
+    }
+
+    .pagination-container a:hover {
+        background-color: #f8f9fa;
+        border-color: #b6effb;
+        color: #216295fa;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .pagination-container span {
+        background-color: #216295fa;
+        color: #fff;
+        border-color: #216295fa;
+        cursor: default;
+        font-weight: bold;
+    }
+
+    .badge-triase {
+        border-radius: 0 !important;
+        padding: 4px 10px !important;
+        font-weight: bold;
+        text-transform: uppercase;
+        display: inline-block;
+        line-height: 1.2;
+        width: 20px;
+        height: 20px;
+    }
+
+    .badge-triase.badge-danger { background-color: #d9534f !important; color: white !important; }
+    .badge-triase.badge-warning { background-color: #ffc107 !important; color: black !important; }
+    .badge-triase.badge-success { background-color: #28a745 !important; color: white !important; }
+    .badge-triase.badge-dark { background-color: #343a40 !important; color: white !important; }
+
+
+</style>
+
+<!-- JAVASCRIPT -->
+<script language="javascript">
+
+function switchMainTab(event, tabId) {
+    event.preventDefault();
+    
+    // Hide all tabs
+    var tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(function(tab) {
+        tab.classList.remove('active');
+    });
+    
+    // Remove active from all links
+    var links = document.querySelectorAll('.tab-link');
+    links.forEach(function(link) {
+        link.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabId).classList.add('active');
+    event.target.closest('.tab-link').classList.add('active');
+}
+
+function openModal(modalId) {
+    document.getElementById(modalId).classList.add('active');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove('active');
+}
+
+function openModalAddPatient() {
+    closeModal('modalTriase');
+    openModal('modalAddPatient');
+    resetFormAddPatient();
+}
+
+function openModalTriase(ptrid, pid, regpid) {
+    closeModal('modalAddPatient');
+    
+    // Store current patient data
+    var modal = document.getElementById('modalTriase');
+    modal.setAttribute('data-ptrid', ptrid);
+    modal.setAttribute('data-pid', pid || '');
+    modal.setAttribute('data-regpid', regpid || '');
+    modal.setAttribute('data-mode', 'edit');
+
+    loadTriaseForm(ptrid, function() {
+        // Jika pasien sudah pernah di-triase, isi data lama
+        fetchAndFillTriaseData(ptrid, 'edit');
+    });
+    
+    // Load triase form
+    //loadTriaseForm(ptrid);
+    openModal('modalTriase');
+}
+
+function resetFormAddPatient() {
+    document.getElementById('formAddPatient').reset();
+    document.getElementById('err-nama_pasien').textContent = '';
+    //document.getElementById('err-nik').textContent = '';
+    //document.getElementById('err-tahun_lahir').textContent = '';
+    document.getElementById('err-doctor').textContent = '';
+}
+
+function savePatient() {
+    var form = document.getElementById('formAddPatient');
+    var nama = document.getElementById('nama_pasien').value.trim();
+    var nik = document.getElementById('nik').value.trim();
+    var jenis_kelamin = document.getElementById('jenis_kelamin').value;
+    var tahun_lahir = document.getElementById('tahun_lahir').value;
+    //var doctor_id = $('#doctor_id').val();
+    var doctor_id    = document.getElementById('modal_add_doctor_id') ? document.getElementById('modal_add_doctor_id').value : '';
+    var keterangan = document.getElementById('keterangan').value;
+    
+    // Validasi
+    var isValid = true;
+    
+    if (nama === '') {
+        document.getElementById('err-nama_pasien').textContent = 'Nama pasien tidak boleh kosong';
+        isValid = false;
+    }
+    
+    if (doctor_id === '') {
+        document.getElementById('err-doctor').textContent = 'Petugas yang menangani tidak boleh kosong';
+        isValid = false;
+    }
+    
+    /*if (tahun_lahir === '') {
+        document.getElementById('err-tahun_lahir').textContent = 'Tahun lahir tidak boleh kosong';
+        isValid = false;
+    }*/
+    
+    if (!isValid) return;
+    
+    // Submit via AJAX
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '?mod=ugd_new&cmd=handle_triase_actions&action=add_patient&{SID}', true);
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            console.log("Respon:", xhr.responseText);
+            var response = JSON.parse(xhr.responseText);
+            if (response.success) {
+                closeModal('modalAddPatient');
+                // Open triase modal dengan data pasien baru
+                //openModalTriase(response.ptrid, response.pid, response.regpid);
+                location.reload();
+            } else {
+                alert('Error: ' + response.message);
+            }
+        }
+    };
+    
+    var params = 'nama_pasien=' + encodeURIComponent(nama) +
+                 '&nik=' + encodeURIComponent(nik) +
+                 '&jenis_kelamin=' + encodeURIComponent(jenis_kelamin) +
+                 '&tahun_lahir=' + encodeURIComponent(tahun_lahir) +
+                 '&doctor_id=' + encodeURIComponent(doctor_id) +
+                 '&keterangan=' + encodeURIComponent(keterangan);
+    
+    xhr.send(params);
+}
+
+function loadTriaseForm(ptrid, callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '?mod=ugd_new&cmd=handle_triase_actions&action=get_form&ptrid=' + ptrid + '&{SID}', true);
+
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            var container = document.getElementById('triaseFormContainer');
+            container.innerHTML = xhr.responseText;
+
+            // Eksekusi script di dalam fragment
+            var scripts = container.querySelectorAll('script');
+            scripts.forEach(function(oldScript) {
+                var newScript = document.createElement('script');
+                newScript.textContent = oldScript.textContent;
+                document.body.appendChild(newScript);
+                document.body.removeChild(newScript);
+            });
+
+            if (typeof setupAutoFillListeners === 'function') setupAutoFillListeners();
+            if (typeof setupUncheckableRadios  === 'function') setupUncheckableRadios(
+                document.getElementById('form_triase_main')
+            );
+	
+	    if (typeof makeATSLabelReadonly    === 'function') makeATSLabelReadonly();
+            if (typeof autoFillDateTime        === 'function') autoFillDateTime();
+
+            // Jalankan callback setelah form siap
+            if (typeof callback === 'function') {
+                callback();
+            }
+        }
+    };
+
+    xhr.send();
+}
+
+// ═══════════════════════════════════════
+// AMBIL DATA DARI SERVER & ISI KE FORM
+// ═══════════════════════════════════════
+function fetchAndFillTriaseData(ptrid, mode) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '?mod=ugd_new&cmd=handle_triase_actions&action=get_data&ptrid=' + ptrid + '&{SID}', true);
+
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            var res = JSON.parse(xhr.responseText);
+
+            if (res.success && res.form_data && Object.keys(res.form_data).length > 0) {
+                fillFormFromJSON(res.form_data);
+
+                if (typeof detectAndSwitchTab === 'function') detectAndSwitchTab();
+
+                if (typeof toggleSkriningPsikiatri === 'function') toggleSkriningPsikiatri();
+                if (typeof toggleDOA               === 'function') toggleDOA();
+                if (typeof toggleLainnya           === 'function') toggleLainnya();
+                if (typeof autoFillTriaseFields    === 'function') autoFillTriaseFields();
+                if (typeof autoCalculateATSDewasa  === 'function') autoCalculateATSDewasa();
+                if (typeof autoCalculateATSAnak    === 'function') autoCalculateATSAnak();
+
+                if (res.adlid) {
+                    var infoEl = document.getElementById('last_edit_info');
+                    if (infoEl) infoEl.style.display = 'inline';
+                }
+            }
+
+            setFormMode(mode);
+        }
+    };
+
+    xhr.send();
+}
+
+function setupUncheckableRadios(form) {
+    if (!form) return;
+    form.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+        // Simpan state terakhir
+        radio.addEventListener('click', function () {
+            if (this.dataset.wasChecked === 'true') {
+                // Klik kedua pada radio yang sama → uncheck
+                this.checked = false;
+                this.dataset.wasChecked = 'false';
+                // Trigger recalculate label otomatis
+                if (typeof autoFillTriaseFields === 'function') autoFillTriaseFields();
+            } else {
+                // Tandai semua radio dalam grup ini sebagai "tidak dicek sebelumnya"
+                form.querySelectorAll('input[name="' + this.name + '"]').forEach(function (r) {
+                    r.dataset.wasChecked = 'false';
+                });
+                this.dataset.wasChecked = 'true';
+            }
+        });
+    });
+}
+
+// ═══════════════════════════════════════
+// ISI FORM DARI JSON
+// ═══════════════════════════════════════
+function fillFormFromJSON(jsonData) {
+    var form = document.getElementById('form_triase_main');
+    if (!form) return;
+
+    Object.keys(jsonData).forEach(function(fieldName) {
+        var fieldData = jsonData[fieldName];
+
+        // Ambil value: support format object {value:...} (Data 1) atau flat string (Data 2)
+        var val = (typeof fieldData === 'object' && fieldData !== null)
+                  ? fieldData.value
+                  : fieldData;
+
+        // Skip jika value kosong
+        if (val === null || val === '') return;
+
+        // Cari elemen berdasarkan name di HTML
+        var elements = form.querySelectorAll('[name="' + fieldName + '"]');
+        if (elements.length === 0) return;
+
+        // Deteksi tipe elemen langsung dari DOM HTML (bukan dari JSON)
+        var elType = elements[0].type.toLowerCase();
+
+        if (elType === 'radio' || elType === 'checkbox') {
+            // Cari radio/checkbox dengan name + value yang cocok lalu centang
+            var targetEl = form.querySelector('[name="' + fieldName + '"][value="' + val + '"]');
+            if (targetEl) targetEl.checked = true;
+
+        } else {
+            // Input text, select, hidden, textarea
+            elements[0].value = val;
+
+            if (fieldName === 'paraf_employee') {
+                var backImg = document.getElementById('back_img_employee');
+                var sigImg = document.getElementById('image_paraf_0');
+                
+                if (backImg) backImg.style.display = 'none';
+                
+                // Tampilkan gambar TTD
+                if (sigImg) {
+                    sigImg.src = val;
+                    sigImg.style.display = 'block';
+                }
+            }
+        }
+    });
+}
+
+// ═══════════════════════════════════════
+// SET MODE: view (disable) atau edit (enable)
+// ═══════════════════════════════════════
+function setFormMode(mode) {
+    var form = document.getElementById('form_triase_main');
+    if (!form) return;
+
+    var isView = (mode === 'view');
+
+    // Field yang selalu disabled (info pasien)
+    var alwaysDisabled = ['modal_name', 'modal_year_of_birth', 'modal_norm', 'modal_arrival_time'];
+    // Field yang auto-calculated, TIDAK boleh diubah manual
+    var autoCalcFields = ['dats_kategori_ats', 'dats_label_dewasa', 'ats_kategori_ats', 'ats_label_anak'];
+
+    var inputs = form.querySelectorAll('input:not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    inputs.forEach(function(el) {
+        if (alwaysDisabled.indexOf(el.id) !== -1) return;
+        if (autoCalcFields.indexOf(el.name) !== -1) return;
+        el.disabled = isView;
+    });
+
+    // Tombol Simpan & Edit
+    var btnSave = document.getElementById('modal_save_triase');
+    var btnEdit = document.getElementById('modal_edit_triase');
+
+    if (isView) {
+        if (btnSave) btnSave.style.display = 'none';
+        if (btnEdit) btnEdit.style.display = 'inline-block';
+
+        // Tombol Edit bisa mengaktifkan mode edit
+        if (btnEdit) {
+            btnEdit.onclick = function() {
+                setFormMode('edit');
+            };
+        }
+    } else {
+        if (btnSave) btnSave.style.display = 'inline-block';
+        if (btnEdit) btnEdit.style.display = 'none';
+    }
+}
+
+function collectFormDataAsJSON() {
+    var form = document.getElementById('form_triase_main');
+    var jsonData = {};
+    
+    if (!form) {
+        console.error("Form form_triase_main tidak ditemukan!");
+        return jsonData;
+    }
+
+    var elements = form.querySelectorAll('[myid="check_cara"]');
+
+    elements.forEach(function(el) {
+        var name = el.getAttribute('name');
+        var type = el.getAttribute('type') || el.tagName.toLowerCase();
+        
+        if (!name) return;
+
+        if (type === 'radio' || type === 'checkbox') {
+            if (el.checked) {
+                // Untuk checkbox/radio, ambil value-nya jika dicentang
+                jsonData[name] = el.value;
+            }
+        } else {
+            // Untuk input text, select, hidden, dll
+            jsonData[name] = el.value;
+        }
+    });
+    
+    return jsonData;
+}
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * SISTEM AUTO-DETERMINE LABEL, KATEGORI & KEGAWATAN (NEW VERSION)
+ * Untuk Form Triase IGD Terbaru dengan Struktur Update
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 
+ * FITUR:
+ * 1. Auto-fill Kategori ATS (dats_kategori_ats) berdasarkan checkbox
+ * 2. Auto-fill Label/Prioritas (dats_label_dewasa) berdasarkan kategori
+ * 3. Auto-fill Kategori Kegawatan (dats_kegawatan) - True/False Emergency
+ * 4. Deteksi DOA dari field jenis_kasus + waktu_meninggal
+ * 5. Semua bisa di-override manual oleh user
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+ 
+const CHECKBOX_KATEGORI_MAP = {
+    // Jalan Napas (Airway) - Radio buttons
+    'dats_jn_airway': {
+        'r_1': 1,    // Sumbatan Total → Kategori 1
+        'e_1': 2,    // Bebas → Kategori 2
+        'e_2': 2,    // Sumbatan napas sebagian → Kategori 2
+        'e_3': 2,    // Stridor/Gurgling/Snoring → Kategori 2
+        'u_1': 3,    // Bebas → Kategori 3
+        'lu_1': 4,   // Bebas → Kategori 4
+        'nu_1': 5    // Bebas → Kategori 5
+    },
+    'dats_jn_airway_2': {
+        'e_2': 2,    // Sumbatan napas sebagian → Kategori 2
+        'u_1': 3,    // Bebas → Kategori 3
+        'lu_1': 4,   // Bebas → Kategori 4
+        'nu_1': 5    // Bebas → Kategori 5
+    },
+    'dats_jn_airway_3': {
+        'e_3': 2,    // Stridor → Kategori 2
+        'u_3': 3,    // Distres ringan → Kategori 3
+        'lu_3': 4,   // Trauma ringan → Kategori 4
+        'nu_3': 5    // Gejala ringan → Kategori 5
+    },
+ 
+    // Pernafasan (Breathing)
+    'dats_p_breathing': {
+        'r_1': 1,    // Napas spontan (-) → Kategori 1
+        'e_1': 2,    // Frekuensi napas > 30x/m → Kategori 2
+        'u_1': 3,    // Napas spontan (+) → Kategori 3
+        'lu_1': 4,   // Napas spontan (+) → Kategori 4
+        'nu_1': 5    // RR 12-20 x/mnt → Kategori 5
+    },
+    'dats_p_breathing_2': {
+        'r_2': 1,    // Frekuensi napas < 10x/m → Kategori 1
+        'e_2': 2,    // Distres pernapasan berat → Kategori 2
+        'u_2': 3,    // Frekuensi napas 24-30x/m → Kategori 3
+        'lu_2': 4,   // Frekuensi napas 20-24x/m → Kategori 4
+        'nu_2': 5    // Sat O2 ≥ 95% → Kategori 5
+    },
+    'dats_p_breathing_3': {
+        'r_3': 1,    // Sianosis → Kategori 1
+        'e_3': 2,    // Mengi → Kategori 2
+        'u_3': 3,    // Distres pernapasan ringan → Kategori 3
+        'lu_3': 4,   // Distres ringan → Kategori 4
+        'nu_3': 5    // Gejala ringan → Kategori 5
+    },
+    'dats_p_breathing_4': {
+        'r_4': 1,    // Distress pernapasan berat → Kategori 1
+        'e_3': 2,    // Mengi → Kategori 2
+        'u_4': 3,    // Mengi → Kategori 3
+        'lu_4': 4,   // Trauma ringan → Kategori 4
+        'nu_4': 5    // Nyeri ringan → Kategori 5
+    },
+ 
+    // Sirkulasi (Circulation)
+    'dats_s_circulation': {
+        'r_1': 1,    // Nadi tidak teraba → Kategori 1
+        'e_1': 2,    // Nadi teraba lemah → Kategori 2
+        'u_1': 3,    // Frekuensi nadi 120-150x/m → Kategori 3
+        'lu_1': 4,   // Frekuensi nadi 100-120x/m → Kategori 4
+        'nu_1': 5    // Nadi 80-100x/m → Kategori 5
+    },
+    'dats_s_circulation_2': {
+        'r_2': 1,    // Pucat → Kategori 1
+        'e_2': 2,    // Frekuensi Nadi < 50 atau > 150 → Kategori 2
+        'u_2': 3,    // TD Sistolik > 160 → Kategori 3
+        'lu_2': 4,   // TD sistolik 120-160 → Kategori 4
+        'nu_2': 5    // TD sistolik 120 → Kategori 5
+    },
+    'dats_s_circulation_3': {
+        'r_3': 1,    // Akral dingin → Kategori 1
+        'e_3': 2,    // Pucat → Kategori 2
+        'u_3': 3,    // TD diastolik > 100 → Kategori 3
+        'lu_3': 4,   // TD diastolik 80-100 → Kategori 4
+        'nu_3': 5    // Benda asing → Kategori 5
+    },
+    'dats_s_circulation_4': {
+        'r_4': 1,    // Pengisian kapiler > 4 detik → Kategori 1
+        'e_4': 2,    // Akral dingin → Kategori 2
+        'u_4': 3,    // Perdarahan sedang-berat → Kategori 3
+        'lu_4': 4,   // Benda asing → Kategori 4
+        'nu_4': 5    // Nyeri ringan → Kategori 5
+    },
+    'dats_s_circulation_5': {
+        'r_5': 1,    // TD sistolik < 80 mmHg → Kategori 1
+        'e_5': 2,    // Pengisian kapiler 2-4 detik → Kategori 2
+        'u_5': 3,    // Dehidrasi → Kategori 3
+        'lu_5': 4,   // Trauma ringan → Kategori 4
+        'nu_5': 5    // Sakit gejala ringan → Kategori 5
+    },
+    'dats_s_circulation_6': {
+        'e_6': 2,    // Perdarahan hebat → Kategori 2
+        'u_6': 3,    // Muntah terus menerus → Kategori 3
+        'lu_6': 4,   // Muntah/diare tanpa dehidrasi → Kategori 4
+        'nu_6': 5    // Kontrol luka → Kategori 5
+    },
+    'dats_s_circulation_7': {
+        'e_7': 2,    // Nyeri dada kardiak → Kategori 2
+        'lu_7': 4,   // Inflamasi mata → Kategori 4
+        'nu_7': 5    // Lebam pasca trauma ringan → Kategori 5
+    },
+    'dats_s_circulation_8': {
+        'lu_8': 4,   // Inflamasi → Kategori 4
+        'nu_8': 5    // Kontrol luka → Kategori 5
+    },
+ 
+    // Kemampuan (Disability)
+    'dats_k_disability': {
+        'r_1': 1,    // Tidak ada respon → Kategori 1
+        'e_1': 2,    // Delirium atau gelisah → Kategori 2
+        'u_1': 3,    // Nyeri Sedang → Kategori 3
+        'lu_1': 4,   // Nyeri Ringan → Kategori 4
+        'nu_1': 5    // Tidak nyeri → Kategori 5
+    },
+    'dats_k_disability_2': {
+        'r_2': 1,    // Kejang Berkelanjutan → Kategori 1
+        'e_2': 2,    // Defisit neurologis akut → Kategori 2
+        'u_2': 3,    // Paska Kejang → Kategori 3
+        'lu_2': 4,   // GCS 15 → Kategori 4
+        'nu_2': 5    // GCS 15 → Kategori 5
+    },
+    'dats_k_disability_3': {
+        'r_3': 1,    // GCS < 9 → Kategori 1
+        'e_3': 2,    // Nyeri Berat → Kategori 2
+        'u_3': 3,    // Nyeri kepala hebat → Kategori 3
+        'lu_3': 4,   // Cedera kepala ringan → Kategori 4
+        'nu_3': 5    // Gejala ringan → Kategori 5
+    },
+    'dats_k_disability_4': {
+        'e_4': 2,    // Hemiparese / disfagia akut → Kategori 2
+        'u_4': 3,    // GCS > 12 - < 15 → Kategori 3
+        'lu_4': 4,   // Benda asing → Kategori 4
+        'nu_4': 5    // Sakit gejala ringan → Kategori 5
+    },
+    'dats_k_disability_5': {
+        'e_5': 2,    // GCS 9-12 → Kategori 2
+        'u_5': 3,    // Cedera kepala / kehilangan kesadaran singkat → Kategori 3
+        'lu_5': 4,   // Cedera kepala ringan → Kategori 4
+        'nu_5': 5    // Nyeri ringan → Kategori 5
+    },
+ 
+    // Kesadaran
+    'dats_ks_kesadaran': {
+        'r_1': 1,    // GCS ≤ 9 → Kategori 1
+        'e_1': 2,    // GCS 9-12 → Kategori 2
+        'u_1': 3,    // GCS ≥ 12 → Kategori 3
+        'lu_1': 4,   // GCS 15 → Kategori 4
+        'nu_1': 5    // GCS 15 → Kategori 5
+    },
+ 
+    // Tanda Lain (Disability)
+    'dats_p_lainnya': {
+        'r_1': 1,    // Kejang sedang berlangsung → Kategori 1
+        'e_1': 2,    // Gelisah → Kategori 2
+        'u_1': 3,    // Apatis → Kategori 3
+        'lu_1': 4,   // Trauma kepala tanpa penurunan kesadaran → Kategori 4
+        'nu_1': 5    // Gejala klinis (-) → Kategori 5
+    },
+    'dats_p_lainnya_2': {
+        'e_2': 2,    // Somnolen → Kategori 2
+        'u_2': 3,    // Nyeri sedang-berat → Kategori 3
+        'lu_2': 4,   // Nyeri perut ringan → Kategori 4
+        'nu_2': 5    // Luka ringan → Kategori 5
+    },
+    'dats_p_lainnya_3': {
+        'e_3': 2,    // Demam dengan letargia → Kategori 2
+        'u_3': 3,    // Muntah terus menerus → Kategori 3
+        'lu_3': 4,   // Nyeri ringan-sedang → Kategori 4
+        'nu_3': 5    // Rencana imunisasi → Kategori 5
+    },
+    'dats_p_lainnya_4': {
+        'e_4': 2,    // Nyeri hebat → Kategori 2
+        'u_4': 3,    // Riwayat kejang (sadar) → Kategori 3
+        'lu_4': 4,   // Trauma ringan ekstremitas → Kategori 4
+        'nu_4': 5    // Nyeri ringan → Kategori 5
+    },
+    'dats_p_lainnya_5': {
+        'e_5': 2,    // Kaku kuduk → Kategori 2
+        'u_5': 3,    // Trauma kepala + kehilangan kesadaran singkat → Kategori 3
+        'lu_5': 4,   // Inflamasi mata → Kategori 4
+        'nu_5': 5    // Sakit gejala ringan → Kategori 5
+    },
+    'dats_p_lainnya_6': {
+        'e_6': 2,    // Hemiparese/disfagia → Kategori 2
+        'u_6': 3,    // Nyeri perut sedang-berat → Kategori 3
+        'lu_6': 4,   // Muntah/diare tanpa dehidrasi → Kategori 4
+        'nu_6': 5    // Kontrol luka → Kategori 5
+    },
+    'dats_p_lainnya_7': {
+        'e_7': 2,    // Trauma kepala berat → Kategori 2
+        'lu_7': 4,   // Trauma ringan ekstremitas → Kategori 4
+        'nu_7': 5    // Lebam pasca trauma → Kategori 5
+    },
+    'dats_p_lainnya_8': {
+        'e_8': 2,    // Multipel trauma / patah tulang → Kategori 2
+        'lu_8': 4,   // Benda asing → Kategori 4
+        'nu_8': 5    // Nyeri ringan → Kategori 5
+    },
+    'dats_p_lainnya_9': {
+        'e_9': 2,    // Trauma kimia mata → Kategori 2
+        'nu_9': 5    // Gejala ringan → Kategori 5
+    }
+};
+ 
+// ═══════════════════════════════════════════════════════════════
+// FUNGSI MENENTUKAN LABEL TRIASE
+// ═══════════════════════════════════════════════════════════════
+ 
+/**
+ * Tentukan kategori ATS tertinggi (terendah angka = paling gawat)
+ * Juga cek DOA dari jenis_kasus + waktu_meninggal
+ */
+function determineTriaseCategory() {
+    const form = document.getElementById('form_triase_main');
+    if (!form) return null;
+ 
+    // 1. CEK DOA DULU
+    const jenisKasus = form.querySelector('select[name="jenis_kasus"]');
+    const waktuMeninggal = form.querySelector('input[name="waktu_meninggal"]');
+    
+    if (jenisKasus && jenisKasus.value === 'DOA') {
+        if (waktuMeninggal && waktuMeninggal.value.trim() !== '') {
+            console.log("DOA detected!");
+            return { kategori: 6, label: 'Hitam', isDoA: true };
+        }
+    }
+ 
+    // 2. CEK KATEGORI DARI RADIO BUTTONS
+    let kategoriTertinggi = null;
+    let totalChecked = 0;
+ 
+    // Iterasi setiap field radio
+    Object.keys(CHECKBOX_KATEGORI_MAP).forEach(fieldName => {
+        const radioButtons = form.querySelectorAll(`input[name="${fieldName}"]:checked`);
+        
+        radioButtons.forEach(radio => {
+            const value = radio.value;
+            const kategori = CHECKBOX_KATEGORI_MAP[fieldName][value];
+            
+            if (kategori !== undefined) {
+                totalChecked++;
+                
+                // Update kategori tertinggi (angka terkecil = paling gawat)
+                if (kategoriTertinggi === null || kategori < kategoriTertinggi) {
+                    kategoriTertinggi = kategori;
+                }
+            }
+        });
+    });
+ 
+    if (totalChecked === 0) {
+        return null; // Belum ada pilihan
+    }
+ 
+    console.log(`Total checked: ${totalChecked}, Kategori tertinggi: ${kategoriTertinggi}`);
+ 
+    // 3. TENTUKAN LABEL BERDASARKAN KATEGORI
+    let label = '';
+    let warna = '';
+    let kegawatan = '';
+ 
+    switch(kategoriTertinggi) {
+        case 1:
+        case 2:
+            label = 'Merah';
+            kegawatan = 'True Emergency';
+            break;
+        case 3:
+        case 4:
+            label = 'Kuning';
+            kegawatan = 'False Emergency';
+            break;
+        case 5:
+            label = 'Hijau';
+            kegawatan = 'False Emergency';
+            break;
+    }
+ 
+    return {
+        kategori: kategoriTertinggi,
+        label: label,
+        kegawatan: kegawatan,
+        isDoA: false
+    };
+}
+ 
+/**
+ * Auto-fill fields kategori, label, dan kegawatan
+ */
+function autoFillTriaseFields() {
+    const form = document.getElementById('form_triase_main');
+    if (!form) return;
+ 
+    const result = determineTriaseCategory();
+    if (!result) return;
+ 
+    console.log('Auto-fill result:', result);
+ 
+    // Auto-fill dats_kategori_ats (radio buttons 1-6)
+    const atsRadio = form.querySelector(`input[name="dats_kategori_ats"][value="${result.kategori}"]`);
+    if (atsRadio) {
+        atsRadio.checked = true;
+        console.log(`Set dats_kategori_ats to ${result.kategori}`);
+    }
+ 
+    // Auto-fill dats_label_dewasa (radio buttons dengan value 1-6)
+    let labelValue = '';
+    if (result.label === 'Merah') {
+        labelValue = '1'; // atau '2' tergantung kategori 1 atau 2
+    } else if (result.label === 'Kuning') {
+        labelValue = result.kategori === 3 ? '3' : '4';
+    } else if (result.label === 'Hijau') {
+        labelValue = '5';
+    } else if (result.label === 'Hitam') {
+        labelValue = '6';
+    }
+ 
+    if (labelValue) {
+        const labelRadio = form.querySelector(`input[name="dats_label_dewasa"][value="${labelValue}"]`);
+        if (labelRadio) {
+            labelRadio.checked = true;
+            console.log(`Set dats_label_dewasa to ${labelValue}`);
+        }
+    }
+ 
+    // Auto-fill dats_kegawatan
+    const kegawatanValue = result.kegawatan === 'True Emergency' ? 't' : 'f';
+    const kegawatanRadio = form.querySelector(`input[name="dats_kegawatan"][value="${kegawatanValue}"]`);
+    if (kegawatanRadio) {
+        kegawatanRadio.checked = true;
+        console.log(`Set dats_kegawatan to ${kegawatanValue}`);
+    }
+ 
+    // Jika DOA, jangan set kegawatan
+    if (result.isDoA) {
+        // Clear kegawatan checkbox/radio jika DOA
+        const allKegawatan = form.querySelectorAll('input[name="dats_kegawatan"]');
+        allKegawatan.forEach(el => el.checked = false);
+        console.log('DOA: Kegawatan cleared');
+    }
+}
+ 
+/**
+ * Setup event listeners untuk auto-fill saat ada perubahan
+ */
+function setupAutoFillListeners() {
+    const form = document.getElementById('form_triase_main');
+    if (!form) return;
+ 
+    // Listen untuk semua radio buttons kategori
+    const allRadios = form.querySelectorAll(
+        'input[type="radio"][name^="dats_jn_"], ' +
+        'input[type="radio"][name^="dats_p_breathing"], ' +
+        'input[type="radio"][name^="dats_s_circulation"], ' +
+        'input[type="radio"][name^="dats_k_disability"], ' +
+        'input[type="radio"][name^="dats_ks_kesadaran"], ' +
+        'input[type="radio"][name^="dats_p_lainnya"]'
+    );
+ 
+    allRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            console.log('Radio changed:', this.name, this.value);
+            autoFillTriaseFields();
+        });
+    });
+ 
+    // Listen untuk jenis_kasus dan waktu_meninggal (DOA detection)
+    const jenisKasus = form.querySelector('select[name="jenis_kasus"]');
+    const waktuMeninggal = form.querySelector('input[name="waktu_meninggal"]');
+ 
+    if (jenisKasus) {
+        jenisKasus.addEventListener('change', function() {
+            console.log('Jenis kasus changed:', this.value);
+            autoFillTriaseFields();
+        });
+    }
+ 
+    if (waktuMeninggal) {
+        waktuMeninggal.addEventListener('change', function() {
+            console.log('Waktu meninggal changed:', this.value);
+            autoFillTriaseFields();
+        });
+    }
+ 
+    console.log('Auto-fill listeners setup complete');
+}
+ 
+/**
+ * Debug function
+ */
+function debugTriaseCategory() {
+    const result = determineTriaseCategory();
+    console.log('=== DEBUG TRIASE CATEGORY ===');
+    console.log('Result:', result);
+    console.log('==========================');
+}
+ 
+/**
+ * Initialize on document ready
+ */
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Initializing auto-fill system...');
+    setupAutoFillListeners();
+    
+    // Initial auto-fill jika ada data sebelumnya
+    autoFillTriaseFields();
+});
+ 
+// ═══════════════════════════════════════════════════════════════
+// INTEGRASI KE TOMBOL SIMPAN
+// ═══════════════════════════════════════════════════════════════
+ 
+/**
+ * Override fungsi submitTriase yang sudah ada
+ * Tambahkan penentuan label sebelum submit
+ */
+function submitTriaseWithLabel() {
+    const form = document.getElementById('form_triase_main');
+    const modalTriase = document.getElementById('modalTriase');
+    const ptrid   = modalTriase.getAttribute('data-ptrid');
+    const regpid  = modalTriase.getAttribute('data-regpid') || '';
+    const pid     = modalTriase.getAttribute('data-pid') || '';
+
+    autoCalculateATSDewasa();
+    autoCalculateATSAnak();
+
+    // Deteksi tab aktif
+    var activeTab = document.getElementById('active_tab') 
+                    ? document.getElementById('active_tab').value 
+                    : 'dewasa';
+
+    // Pilih fungsi kalkulasi sesuai tab
+    var result = (activeTab === 'anak')
+                 ? determineTriaseCategoryAnak()
+                 : determineTriaseCategory();
+
+    var jsonData = collectFormDataAsJSON();
+    var formData = new FormData(form);
+
+    formData.append('ptrid',       ptrid);
+    formData.append('regpid',      regpid);
+    formData.append('pid',         pid);
+    formData.append('action',      'save_triase');
+    formData.append('active_tab',  activeTab);
+    formData.append('data_json',   JSON.stringify(jsonData));
+
+    if (result) {
+        formData.append('triase_label',    result.label.toLowerCase());
+        formData.append('triase_kategori', result.kategori);
+    }
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '?mod=ugd_new&cmd=handle_triase_actions&{SID}', true);
+
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            const response = JSON.parse(xhr.responseText);
+            if (response.success) {
+                alert('Triase berhasil disimpan! (Label: ' + (result ? result.label.toUpperCase() : 'UNKNOWN') + ')');
+                closeModal('modalTriase');
+                location.reload();
+            } else {
+                alert('Error: ' + response.message);
+            }
+        }
+    };
+
+    xhr.send(formData);
+}
+ 
+// ═══════════════════════════════════════════════════════════════
+// UPDATE EVENT LISTENER
+// ═══════════════════════════════════════════════════════════════
+ 
+/**
+ * Replace tombol Simpan untuk gunakan fungsi baru
+ */
+function setupTriaseLabelSystem() {
+    const btnSave = document.getElementById('modal_save_triase');
+    if (btnSave) {
+        btnSave.onclick = function() {
+            submitTriaseWithLabel();
+        };
+    }
+ 
+    // Setup event listener untuk auto-update label saat checkbox berubah
+    const form = document.getElementById('form_triase_main');
+    if (form) {
+        form.addEventListener('change', function(e) {
+            if (e.target.name.startsWith('triase_chk_') || e.target.name === 'kasus_doa_txt') {
+                // Update label preview saat ada perubahan
+                displayTriaseLabel();
+            }
+        });
+    }
+}
+ 
+// ═══════════════════════════════════════════════════════════════
+// HELPER FUNCTION UNTUK CEK KATEGORI
+// ═══════════════════════════════════════════════════════════════
+ 
+/**
+ * Debug function - tampilkan detail kategori yang dicentang
+ */
+function debugTriaseCategories() {
+    const form = document.getElementById('form_triase_main');
+    const checkedBoxes = form.querySelectorAll('input[name^="triase_chk_"]:checked');
+    
+    const byCategory = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    
+    checkedBoxes.forEach(box => {
+        const kategori = CHECKBOX_KATEGORI_MAP[box.name];
+        if (kategori) {
+            byCategory[kategori].push(box.name);
+        }
+    });
+ 
+    console.log("=== DETAIL KATEGORI YANG DICENTANG ===");
+    Object.keys(byCategory).forEach(kat => {
+        if (byCategory[kat].length > 0) {
+            console.log(`Kategori ${kat}: ${byCategory[kat].length} item`);
+            console.log(byCategory[kat]);
+        }
+    });
+    
+    return byCategory;
+}
+ 
+// ═══════════════════════════════════════════════════════════════
+// Initialize saat form dimuat
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+    // Setup sistem label triase
+    setupTriaseLabelSystem();
+});
+
+function submitTriase() {
+    var modalTriase = document.getElementById('modalTriase');
+    var ptrid = modalTriase.getAttribute('data-ptrid');
+    
+    // Asumsi: Anda juga menyimpan regpid dan pid di atribut modal (bisa disesuaikan)
+    var regpid = modalTriase.getAttribute('data-regpid') || ''; 
+    var pid = modalTriase.getAttribute('data-pid') || ''; 
+
+    // 1. Ambil data JSON menggunakan fungsi yang sudah Anda buat
+    var jsonData = collectFormDataAsJSON();
+    
+    // 2. Pastikan ID form benar ('form_triase_main', bukan 'formTriase')
+    var formData = new FormData(document.getElementById('form_triase_main'));
+    
+    // 3. Append parameter yang dibutuhkan backend
+    formData.append('ptrid', ptrid);
+    formData.append('regpid', regpid);
+    formData.append('pid', pid);
+    formData.append('action', 'save_triase');
+    
+    // 4. Append stringified JSON agar bisa ditangkap oleh PHP
+    formData.append('data_json', JSON.stringify(jsonData));
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '?mod=ugd_new&cmd=handle_triase_actions&{SID}', true);
+    
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            var response = JSON.parse(xhr.responseText);
+            if (response.success) {
+                alert('Triase berhasil disimpan!');
+                closeModal('modalTriase');
+                location.reload();
+            } else {
+                alert('Error: ' + response.message);
+            }
+        }
+    };
+    
+    xhr.send(formData);
+}
+
+function viewTriase(ptrid) {
+    var modal = document.getElementById('modalTriase');
+    modal.setAttribute('data-ptrid', ptrid);
+    modal.setAttribute('data-mode', 'view');
+
+    // Load form dulu, baru isi data
+    loadTriaseForm(ptrid, function() {
+        fetchAndFillTriaseData(ptrid, 'view');
+    });
+
+    openModal('modalTriase');
+}
+
+function deletePatient(ptrid) {
+    if (confirm('Apakah Anda yakin ingin menghapus pasien ini?')) {
+        var xhr = new XMLHttpRequest();
+        // Tambahkan timestamp agar tidak terkena cache browser
+        xhr.open('POST', '?mod=ugd_new&cmd=handle_triase_actions&action=delete_patient&ptrid=' + ptrid + '&t=' + Date.now() + '&{SID}', true);
+        
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                try {
+                    // Gunakan .trim() untuk membuang spasi kosong yang mungkin keluar dari PHP
+                    var response = JSON.parse(xhr.responseText.trim()); 
+                    
+                    if (response.success) {
+                        alert(response.message);
+                        // Paksa reload dari server (true) agar data terbaru muncul
+                        window.location.reload(true); 
+                    } else {
+                        alert('Gagal: ' + response.message);
+                    }
+                } catch (e) {
+                    console.error("JSON Parsing Error:", e);
+                    console.log("Raw Response:", xhr.responseText);
+                    alert('Terjadi kesalahan format data dari server.');
+                }
+            } else {
+                alert('Server Error: ' + xhr.status);
+            }
+        };
+        
+        xhr.onerror = function() {
+            alert('Koneksi gagal atau terputus.');
+        };
+        
+        xhr.send();
+    }
+}
+
+function submitHandler(type) {
+    document.getElementById('mode').value = type;
+    var form = document.getElementById('frm');
+    
+    if (type == 'is_excel') {
+        window.open(form.action + '&mode=is_excel');
+    } else if (type == 'is_print') {
+        var formData = new FormData(form);
+        formData.append('mode', 'is_print');
+        // Buka popup untuk print
+        var params = new URLSearchParams(formData).toString();
+        window.open(form.action + '&' + params);
+    }
+    
+    document.getElementById('mode').value = '';
+}
+
+function do_submit_form(frm) {
+    var pid = document.getElementById('srcrm').value;
+    if (pid > 2147483647) {
+        alert('Invalid RM!');
+        document.getElementById('srcrm').focus();
+        document.getElementById('srcrm').style.backgroundColor = 'wheat';
+        return false;
+    } else {
+        document.getElementById('srcrm').style.backgroundColor = '';
+    }
+    frm.submit();
+}
+</script>

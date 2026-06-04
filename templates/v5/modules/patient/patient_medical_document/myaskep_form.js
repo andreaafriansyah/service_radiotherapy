@@ -117,17 +117,28 @@ var AskepForm =
             // console.log(idx + ' = ' + obj.attr('type'));
             // console.log(idx + ' = ' + val);
             if (obj.length) {
-              if (obj.attr('type').toLowerCase() == 'radio' || obj.attr('type').toLowerCase() == 'checkbox')
+              var fieldType = (obj.attr('type') || obj.prop('tagName') || '').toLowerCase();
+              if (fieldType == 'radio' || fieldType == 'checkbox')
                 $('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
-              else if (obj.attr('type').toLowerCase() == 'text')
+              else if (fieldType == 'text')
                 $('[name="'+idx+'"]').attr('value', val).trigger('change');
-              else if (obj.attr('type').toLowerCase() == 'hidden')
+              else if (fieldType == 'hidden') {
                 $('[name="'+idx+'"]').attr('value', val);
-              else if (obj.attr('type').toLowerCase() == 'textarea')
+                // Tampilkan gambar TTD jika field adalah paraf_employee
+                if (idx === 'paraf_employee' && val) {
+                  var $backImg = $('#back_img_employee');
+                  var $sigImg  = $('#image_paraf_0');
+                  if ($backImg.length) $backImg.hide();
+                  if ($sigImg.length)  { $sigImg.attr('src', val).show(); }
+                }
+              }
+              else if (fieldType == 'textarea')
                 $('[name="'+idx+'"]').val(val);
-              else if (obj.attr('type').toLowerCase() == 'select')
+              else if (fieldType == 'date' || fieldType == 'time')
+                $('[name="'+idx+'"]').val(val);
+              else if (fieldType == 'select' || fieldType == 'select-one' || fieldType == 'select-multiple')
               {
-                $('[name="' + idx + '"]').attr("selected", "selected").val(val);
+                $('[name="' + idx + '"]').val(val).trigger('change');
 
                 arr_select.push({
                   obj: idx,
@@ -154,6 +165,18 @@ var AskepForm =
 
         // console.log('idx:'+idx+' '+'val:'+val);
       });
+
+      // Panggil fungsi triase setelah semua field terisi (deteksi tab anak, toggle visibility, dll)
+      setTimeout(function() {
+        if (typeof detectAndSwitchTab      === 'function') detectAndSwitchTab();
+        if (typeof toggleDOA               === 'function') toggleDOA();
+        if (typeof toggleLainnya           === 'function') toggleLainnya();
+        if (typeof toggleSkriningPsikiatri === 'function') toggleSkriningPsikiatri();
+        if (typeof makeATSLabelReadonly    === 'function') makeATSLabelReadonly();
+        if (typeof setupAutoFillListeners  === 'function') setupAutoFillListeners();
+        var formTriase = document.getElementById('form_triase_main');
+        if (formTriase && typeof setupUncheckableRadios === 'function') setupUncheckableRadios(formTriase);
+      }, 100);
     }
     else
     {
