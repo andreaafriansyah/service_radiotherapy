@@ -700,7 +700,7 @@ var NurseWorklist = {
 
 						if (is_rujuk == 't'){
 							data += `<br><font color="red">Rujuk Internal dari : ${nama_perujuk}</font>`;
-						}else if(is_rujuk == 'f'){
+						}else if(is_rujuk == 'f' && nama_perujuk != ''){
 							data += `<br><font color="red">Konsul Internal dari : ${nama_perujuk}</font>`;
 						}
 

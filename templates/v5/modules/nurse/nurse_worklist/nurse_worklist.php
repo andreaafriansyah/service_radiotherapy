@@ -240,7 +240,7 @@
 				END) AS guarantor
 				, g.name_real as doc_ref, i.name_formal as dept_ref,a.dsid
 				, a.reg_date
-				, a.single_antrian, j.is_rujuk, k.name_real as nama_perujuk
+				, a.single_antrian, j.is_rujuk,(CASE WHEN k.pid = 0 THEN '' ELSE k.name_real END) as nama_perujuk
               FROM regpatient a
               INNER JOIN person b ON b.pid = a.pid
               LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
@@ -251,10 +251,10 @@
 							LEFT JOIN regpatient h ON (h.regpid = a.referral_registration)
 							LEFT JOIN department i ON (h.current_dept_nr = i.did)
               LEFT JOIN perjanjian_for_backup j ON j.peid = a.peid
-              LEFT JOIN person k ON k.pid = (CASE WHEN a.peid IS NOT NULL THEN j.create_id ELSE a.create_id END)
+              LEFT JOIN person k ON k.pid = (CASE WHEN a.peid IS NOT NULL AND j.is_rujuk is true THEN j.create_id WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.referrer_internal_dr END)
               WHERE date(a.reg_date) = date(now()) AND a.doctor_id = $doctor_id AND a.dsid = $dsid AND a.is_inpatient IS NOT TRUE
               $addsql
-              GROUP BY a.regpid, b.sex, b.date_birth,d.plid,e.suara_plasma,e.is_spesialis,e.name_short
+              GROUP BY a.regpid, b.sex, b.date_birth,d.plid,e.suara_plasma,e.is_spesialis,e.name_short, k.pid
                    , g.name_real, i.name_formal, f.ifirm_name, j.is_rujuk, k.name_real";
 
       $sql .= " UNION ALL ";
