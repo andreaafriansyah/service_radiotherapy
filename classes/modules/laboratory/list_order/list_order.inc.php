@@ -687,7 +687,7 @@ class list_order extends laboratory
 		function sub_laboratorium_list_order_delete($base)/*{{{*/
 		{
 		
-			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			$locid = $this->get_var('locid'); 
 			$regpid = $this->get_var('regpid');

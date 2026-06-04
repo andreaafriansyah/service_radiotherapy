@@ -374,19 +374,6 @@ $(document).ready(function()
             let mapid = form.getAll('mapid[]')
             let valid = true
 
-            /*mapid.every( (value, index) => {
-                if (!value) {
-                    valid = false
-                    const ele_mapid = $("[name='mapid[]']").get(index)
-                    ele_mapid.style.backgroundColor="wheat";
-                    ele_mapid.focus();
-                    alert('Alat belum dipilih')
-                    return false
-                } else {
-                    return true
-                }
-            })*/
-
             if (!valid) return false
 
             $.ajax({

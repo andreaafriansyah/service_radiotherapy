@@ -3347,7 +3347,7 @@ class accounting extends modules
 							gttid IN ({$sqlgttid})";
       $ok = $base->dbquery($sql);
       //smoga lebih cepet
-      $sql = "SELECT fast_update_gl_summary(DATE('".dateparse::iddate2isodate($startdate)."'),DATE('".dateparse::iddate2isodate($enddate)."'),'$sqlgttid','".strtolower($description)."')";
+      $sql = "SELECT fast_update_gl_summary_cron2_new(DATE('".dateparse::iddate2isodate($startdate)."'),DATE('".dateparse::iddate2isodate($enddate)."'),'$sqlgttid','".strtolower($description)."')";
       if ($ok) $ok = $base->dbquery($sql);
       if ($ok == FALSE)
       {

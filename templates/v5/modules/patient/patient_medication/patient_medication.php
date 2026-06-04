@@ -734,6 +734,13 @@ LEFT JOIN (
 ) td 
     ON td.kode_trans = a.kode_trans
 LEFT JOIN (
+    SELECT
+       kode_trans,
+       MAX(kode_reuse) AS kode_reuse
+    FROM transaksi_d
+    GROUP BY kode_trans
+) l ON a.kode_trans = l.kode_trans
+LEFT JOIN (
     SELECT 
         g.kode_trans,
         't' AS is_confirmed
@@ -747,6 +754,7 @@ LEFT JOIN (
     ON h.kode_trans = a.kode_trans
 WHERE 
     a.not_billed = '$not_billed'
+    AND l.kode_reuse IS NULL
     AND b.regpid = ?
     AND a.kode_gk NOT IN ({$kode_gk}, {$kode_gk_gudang})
 ORDER BY a.tgl_resep DESC;

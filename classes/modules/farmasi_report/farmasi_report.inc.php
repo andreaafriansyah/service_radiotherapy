@@ -4388,7 +4388,7 @@ class farmasi_report extends modules
 
   function sub_lap_cancel_resep($base)/*{{{*/
   {
-  //  $base->db->debug = true;
+    if($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl=$base->_get_tpl('lap_cancel_resep.html');
         $is_excel = $this->get_var('is_excel');
         $du = $this->get_var('du');

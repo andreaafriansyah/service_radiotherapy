@@ -1795,7 +1795,7 @@ JOIN (
 
   function sub_report ($base)/*{{{*/
   {
-//    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $print = $this->get_var('print');
     $xls = $this->get_var('xls');
@@ -1822,6 +1822,9 @@ JOIN (
     $base->dbQuery("set work_mem to '1GB'"); // set work memory
     }
     //E: use_db_mirror
+
+    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+
 
     //XLS ATAU HTML ?
     if ($xls == 'yes')

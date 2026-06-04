@@ -1520,7 +1520,8 @@ if (window.opener) {
 		JOIN person b ON a.pid = b.pid
 		JOIN auth_group c ON a.autgid = c.autgid
 	WHERE c.autgid = 98");
-	$rs_akses = $base->dbQuery($sql);
+	//$rs_akses = $base->dbQuery($sql);
+
 
 	$cb = $rs_akses->getMenu2('pid_sel',$wgid,true,false,0,"class='textbox' id='pid_sel'");
 

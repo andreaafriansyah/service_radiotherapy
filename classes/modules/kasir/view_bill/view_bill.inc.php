@@ -1327,7 +1327,7 @@ class view_bill extends kasir
 	
 	function sub_view_bill($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid==1) $base->db->debug =true;
+		if($_SESSION['userdata']->pid==1) $base->db->debug =true;
 		$tpl = $base->_get_tpl('view_bill.html');
 		$tpl->defineDynamicBlock(array('list_paket','pdetail','block_jaminan_kelas','hide_penjamin'));
 	

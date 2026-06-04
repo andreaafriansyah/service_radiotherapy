@@ -71,7 +71,7 @@
 
         function sub_apiGetPatientDocs (&$base) /*{{{*/
 	{
-		// if($this->S['userdata']->pid==1) $base->db->debug=true;
+	//	if($this->S['userdata']->pid==1) $base->db->debug=true;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
             $regnum = $this->get_var('regnum');
@@ -3221,6 +3221,8 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                     "(document.getElementById('form_triase_main') || document).querySelectorAll('.tab-btn').forEach",
                     $form_data_html
                 );
+
+	}
 	$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 	$ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
             $ifirm_icd10 = explode(',', $ifirm_icd10);

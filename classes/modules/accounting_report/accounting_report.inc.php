@@ -17396,6 +17396,8 @@ ORDER BY nama_dokter";
                 }
                 //E: use_db_mirror
 
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
 		$is_excel = $this->get_var('mode') == 'is_excel';
 		$is_print = $this->get_var('mode') == 'is_print';
 		$dp = new DateParse;

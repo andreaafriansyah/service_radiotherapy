@@ -402,7 +402,7 @@ class Registrasi_Laboratory extends Patient
 
 	function sub_act_admit_lab($base)/*{{{*/
 	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	# DEBUG 		
+	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	# DEBUG 		
 
 		$from = $this->get_var('from');
 		$is_perj = $this->get_var('is_perj');		

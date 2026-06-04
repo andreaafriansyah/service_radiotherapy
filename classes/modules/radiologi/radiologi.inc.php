@@ -1976,7 +1976,7 @@ class radiologi extends modules
 	
         function sub_radiologi_list_order($base) /*{{{*/
         {
-            # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+            //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('radiologi_list_order.html');
 
@@ -2244,7 +2244,7 @@ class radiologi extends modules
                     }
 
                     $data_all[] = $rss->fields; // simpan baris
-                } else {
+		} else {
                     $data_all[] = $rss->fields;
                 }
                 $rss->MoveNext();
@@ -5614,7 +5614,8 @@ class radiologi extends modules
 				$no_order = $romid;
 
 				// Ambil waktu selesai dari PACS Sentra
-				$waktu_selesai_pacs = $this->getWaktuSelesai($mrn, $no_order);
+				//$waktu_selesai_pacs = $this->getWaktuSelesai($mrn, $no_order);
+				$waktu_selesai_pacs = '';
 
 				// Update hanya jika masih NULL
 				if (!empty($waktu_selesai_pacs)) {
@@ -6064,7 +6065,8 @@ class radiologi extends modules
 		$no_order = $this->get_admit_key($rs->fields['romid']);
 		$id_cabang = 4;
 
-		$waktu_selesai_api = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
+		//	$waktu_selesai_api = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
+		$waktu_selesai_api = '';
 
 
       	$tpl->assign(array(

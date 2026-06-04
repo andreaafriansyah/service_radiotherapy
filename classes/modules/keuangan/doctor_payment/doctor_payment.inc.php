@@ -7454,7 +7454,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
     function sub_act_update_doctor ($base) /*{{{*/
     {
-      // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $base->db->BeginTrans();
 		 
@@ -7517,6 +7517,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 					$add .= "catatan_ar = '".$catatan_ar."',";
 				}
 
+				$description_baru = str_replace("'","''",$description_baru);
         $sql = "UPDATE bill_patient_row
                 SET description = '$description_baru',
                   doctor_id = $doctor_id,

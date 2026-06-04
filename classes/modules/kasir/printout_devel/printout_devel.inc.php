@@ -5274,7 +5274,7 @@ echo '</pre>';
 			'VPEMBULATAN'			=> $this->_get_format_money_new($pembulatan),
 			'VDISKON'			=> $this->_get_format_money_new($tot_diskon),
 			// 'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $pembulatan),
-			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
+			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
 			'VDISKON_BAYAR'	=> $this->_get_format_money_new($disc_bayar),
 			'VTOTALADMIN'	=> $this->_get_format_money_new($total_admin),
 
