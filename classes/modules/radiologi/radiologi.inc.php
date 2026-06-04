@@ -12109,7 +12109,7 @@ class radiologi extends modules
 		LEFT JOIN regpatient b ON (a.regpid = b.regpid)
 		LEFT JOIN insurance_firm c ON (c.ifirm_id = b.ifirm_id)
 		LEFT JOIN esign_document e ON (a.romid = e.reff_id AND e.source = 'radiologi')
-		WHERE 1=1 AND DATE(b.reg_date) BETWEEN date('".$tgl1."') AND date('".$tgl2."') $addsql
+		WHERE 1=1 AND DATE(b.reg_date) BETWEEN date('".$tgl1."') AND date('".$tgl2."') AND a.source IS NULL $addsql
 		GROUP BY b.reg_date,a.regpid,a.romid,a.confirmation_time,a.tgl_selesai, a.tgl_konfirm -- myTask : response time
 		, b.ifirm_id, c.ifirm_name, e.pdf_location_final, e.latest_upload_time, e.pdf_location_original
 		ORDER BY romid DESC
