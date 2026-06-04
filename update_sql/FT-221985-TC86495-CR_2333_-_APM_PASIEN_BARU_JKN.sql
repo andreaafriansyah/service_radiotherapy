@@ -1,0 +1,2 @@
+ALTER TABLE person
+ADD COLUMN is_mjkn BOOLEAN DEFAULT(false);
