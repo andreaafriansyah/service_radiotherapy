@@ -2196,10 +2196,30 @@ WHERE
 
             $data_raw = json_decode($rs->fields['data_json'], true);
             // Flatten nested format triase: {"key": {"value": "...", "label": "...", "type": "..."}} → {"key": "..."}
-            $data_raw = is_array($data_raw) ? array_map(function($val) {
-                return (is_array($val) && isset($val['value'])) ? $val['value'] : $val;
-            }, $data_raw) : array();
-            $data = (object) $data_raw;
+
+	    if (is_array($data_raw)) {
+
+                // Flatten nested format: {"key": {"value": "...", "label": "...", "type": "..."}} → {"key": "..."}
+                $data_raw = array_map(function($val) {
+                    if (is_array($val) && isset($val['value'])) {
+                        return $val['value'];
+                    }
+                    return $val;
+                }, $data_raw);
+
+                array_walk_recursive($data_raw, function(&$item, $key) {
+                    if (is_string($item)) {
+                        $item = str_replace(array("'", '"'), '', $item);
+                        $item = str_replace('\\', '/', $item);
+                    }
+                });
+
+            } else {
+                $data_raw = array();
+            }
+
+            $data = json_encode($data_raw);
+
             $t = $rs->fields['form_data'];
 	    $t = $this->renderForeach($t, $data);
             $judul = $rs->fields['listname'];
