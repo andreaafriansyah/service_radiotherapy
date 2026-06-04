@@ -23209,6 +23209,7 @@ WHERE A.did=0";
 		$on_ch.="&phone_call=".$this->get_var('phone_call', '', 'txt');
 		$on_ch.='&catatan='.$this->get_var('catatan', '', 'txt');
 		$on_ch.='&peid='.$this->get_var('peid', '', 'int');
+		$on_ch.='&ptrid='.$this->get_var('ptrid', '', 'int');
 
 		if($upid==0)
 		{
