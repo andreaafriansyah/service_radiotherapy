@@ -4988,7 +4988,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 			if (!$regpid) die("<script>alert('Parameter regpid tidak valid.');window.close();</script>");
 
 			$data_reg = $base->dbQuery("
-				SELECT a.doctor_id, a.ifirm_id, a.reg_date, a.pid,
+				SELECT a.doctor_id, a.ifirm_id, a.reg_date, a.pid, a.is_inpatient,
 					b.name_real AS doctor_name,
 					format_rm(a.pid) AS no_rm,
 					c.name_real AS nama_pasien,
@@ -5011,6 +5011,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 			$nama_pasien = $data_reg->fields['nama_pasien'];
 			$did         = $data_reg->fields['did'];
 			$dept_name   = $data_reg->fields['dept_name'];
+			$is_inpatient = ($data_reg->fields['is_inpatient'] === 't');
 
 			$min_days = intval($base->dbGetOne("SELECT COALESCE(data,'5') FROM configs_rs WHERE confname = 'rk_non_jkn_min_days'"));
 			if ($min_days < 1) $min_days = 5;
@@ -5022,38 +5023,72 @@ function _list_tanggal_merah($tahun, &$tpl) {
 			// weekday: 1=Senin s/d 7=Minggu → cocok dengan EXTRACT(ISODOW FROM date)
 			// maks_pasien_perjanjian = 0 artinya unlimited (tidak ada batasan)
 			// jam dibangun dari start_hour + start_minute
-			$jadwal = $base->dbQuery("
-				SELECT a.dsid,
-					LPAD(a.start_hour::text, 2, '0') || ':' || LPAD(a.start_minute::text, 2, '0') AS jam_mulai,
-					COALESCE(a.maks_pasien_perjanjian, 0) AS slot_max,
-					COUNT(b.peid) AS terpakai
-				FROM doctor_schedule a
-				LEFT JOIN perjanjian b
-					ON b.dsid = a.dsid
-					AND DATE(b.tgl_janji) = '{$tgl_min}'
-				WHERE a.pid       = {$doctor_id}
-				AND a.did       = {$did}
-				AND a.is_active IS TRUE
-				AND a.is_vip IS TRUE
-				AND EXTRACT(ISODOW FROM '{$tgl_min}'::date) = a.weekday
-				GROUP BY a.dsid, a.start_hour, a.start_minute, a.maks_pasien_perjanjian
-				HAVING
-					COALESCE(a.maks_pasien_perjanjian, 0) = 0  -- 0 = unlimited
-					OR (COALESCE(a.maks_pasien_perjanjian, 0) - COUNT(b.peid)) > 0
-				ORDER BY a.start_hour ASC, a.start_minute ASC
-				LIMIT 1
-			");
 
-			$dsid      = '';
-			$jam_mulai = '';
-			$slot_info = '';
-			if (!$jadwal->EOF) {
-				$dsid      = $jadwal->fields['dsid'];
-				$jam_mulai = $jadwal->fields['jam_mulai'];
-				$slot_max  = intval($jadwal->fields['slot_max']);
-				$terpakai  = intval($jadwal->fields['terpakai']);
-				$sisa      = $slot_max == 0 ? 'Unlimited' : ($slot_max - $terpakai);
-				$slot_info = "Jam {$jam_mulai} | Sisa slot: {$sisa}";
+			if ($is_inpatient) {
+				// Pasien rawat inap: departemen dipilih dari master data (yang punya jadwal VIP)
+				$dept_rs = $base->dbQuery("
+					SELECT DISTINCT d.did, d.name_formal
+					FROM department d
+					JOIN doctor_schedule ds ON ds.did = d.did
+					WHERE ds.is_active IS TRUE AND ds.is_vip IS TRUE
+					ORDER BY d.name_formal
+				");
+				$dept_options = '<option value=""> -- Pilih Poli / Departemen --</option>';
+				while (!$dept_rs->EOF) {
+					$dept_options .= '<option value="' . $dept_rs->fields['did'] . '">' . htmlspecialchars($dept_rs->fields['name_formal']) . '</option>';
+					$dept_rs->MoveNext();
+				}
+				$doctor_options  = '<option value=""> -- Pilih Dokter (pilih dept dulu) --</option>';
+				$vonchange_dept  = 'loadDoctorsByDept();';
+				$vis_inpatient_js = 'true';
+				$dsid            = '';
+				$slot_info       = '<span style="color:#888;">Silakan pilih Poli / Departemen dan Dokter terlebih dahulu.</span>';
+				$dis_submit      = 'none';
+			} else {
+				// Pasien rawat jalan: departemen dan dokter sudah fix dari registrasi
+				$dept_options = '<option value=""> -- Pilih Poli / Departemen --</option>';
+				$dept_options .= '<option value="' . $did . '" selected>' . htmlspecialchars($dept_name) . '</option>';
+				$doctor_options = '<option value=""> -- Pilih Dokter --</option>';
+				$doctor_options .= '<option value="' . $doctor_id . '" selected>' . htmlspecialchars($doctor_name) . '</option>';
+				$vonchange_dept  = 'cekSlotNonJkn();';
+				$vis_inpatient_js = 'false';
+
+				// Cari jadwal awal untuk tanggal minimum
+				$jadwal = $base->dbQuery("
+					SELECT a.dsid,
+						LPAD(a.start_hour::text, 2, '0') || ':' || LPAD(a.start_minute::text, 2, '0') AS jam_mulai,
+						COALESCE(a.maks_pasien_perjanjian, 0) AS slot_max,
+						COUNT(b.peid) AS terpakai
+					FROM doctor_schedule a
+					LEFT JOIN perjanjian b
+						ON b.dsid = a.dsid
+						AND DATE(b.tgl_janji) = '{$tgl_min}'
+					WHERE a.pid       = {$doctor_id}
+					AND a.did       = {$did}
+					AND a.is_active IS TRUE
+					AND a.is_vip IS TRUE
+					AND EXTRACT(ISODOW FROM '{$tgl_min}'::date) = a.weekday
+					GROUP BY a.dsid, a.start_hour, a.start_minute, a.maks_pasien_perjanjian
+					HAVING
+						COALESCE(a.maks_pasien_perjanjian, 0) = 0
+						OR (COALESCE(a.maks_pasien_perjanjian, 0) - COUNT(b.peid)) > 0
+					ORDER BY a.start_hour ASC, a.start_minute ASC
+					LIMIT 1
+				");
+
+				$dsid      = '';
+				$jam_mulai = '';
+				$slot_info = '';
+				if (!$jadwal->EOF) {
+					$dsid      = $jadwal->fields['dsid'];
+					$jam_mulai = $jadwal->fields['jam_mulai'];
+					$slot_max  = intval($jadwal->fields['slot_max']);
+					$terpakai  = intval($jadwal->fields['terpakai']);
+					$sisa      = $slot_max == 0 ? 'Unlimited' : ($slot_max - $terpakai);
+					$slot_info = "Jam {$jam_mulai} | Sisa slot: {$sisa}";
+				}
+				$dis_submit = $dsid ? '' : 'none';
+				$slot_info  = $dsid ? $slot_info : '<span style="color:red;">Tidak ada jadwal tersedia di tanggal ini. Silakan pilih tanggal lain.</span>';
 			}
 
 			$list_perjanjian = $base->dbQuery("
@@ -5100,25 +5135,28 @@ function _list_tanggal_merah($tahun, &$tpl) {
 
 			$tpl = $base->_get_tpl("rencana_kontrol_non_jkn_add.html");
 			$tpl->assign(array(
-				'REGPID'       => $regpid,
-				'VPID'         => $pid,
-				'VNORM'        => $no_rm,
-				'VNAMA'        => $nama_pasien,
-				'VDOCTOR_ID'   => $doctor_id,
-				'VDOCTOR_NAME' => $doctor_name,
-				'VDID'         => $did,
-				'VDEPT_NAME'   => $dept_name,
-				'VIFIRM_ID'    => $ifirm_id,
-				'VTGL_KONTROL' => $tgl_min_fmt,
-				'VTGL_MIN'     => $tgl_min_fmt,
-				'VMIN_DAYS'    => $min_days,
-				'VDSID'        => $dsid,
-				'VSLOT_INFO'   => '',
-				'VSLOT_INFO'   => $dsid ? $slot_info : '<span style="color:red;">Tidak ada jadwal tersedia di tanggal ini. Silakan pilih tanggal lain.</span>',
-				'VDIS_SUBMIT'  => $dsid ? '' : 'none',
-				'VDSID_SELECTED' => '',
-				'VLIST_PERJANJIAN'    => $html_list_perjanjian,
-				'SID'          => MYSID,
+				'REGPID'           => $regpid,
+				'VPID'             => $pid,
+				'VNORM'            => $no_rm,
+				'VNAMA'            => $nama_pasien,
+				'VDOCTOR_ID'       => $doctor_id,
+				'VDOCTOR_NAME'     => $doctor_name,
+				'VDID'             => $did,
+				'VDEPT_NAME'       => $dept_name,
+				'VIFIRM_ID'        => $ifirm_id,
+				'VTGL_KONTROL'     => $tgl_min_fmt,
+				'VTGL_MIN'         => $tgl_min_fmt,
+				'VMIN_DAYS'        => $min_days,
+				'VDSID'            => $dsid,
+				'VSLOT_INFO'       => $slot_info,
+				'VDIS_SUBMIT'      => $dis_submit,
+				'VDSID_SELECTED'   => '',
+				'VDEPT_OPTIONS'    => $dept_options,
+				'VDOCTOR_OPTIONS'  => $doctor_options,
+				'VONCHANGE_DEPT'   => $vonchange_dept,
+				'VIS_INPATIENT_JS' => $vis_inpatient_js,
+				'VLIST_PERJANJIAN' => $html_list_perjanjian,
+				'SID'              => MYSID,
 			));
 
 			$this->tpl =& $tpl;
@@ -5283,6 +5321,40 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				));
 			}
         } /*}}}*/
+
+		function sub_rencana_kontrol_non_jkn_get_doctors($base) /*{{{*/
+		{
+			$did = intval($this->get_var('did'));
+			if (!$did) {
+				echo json_encode(array('options_html' => '<option value=""> -- Departemen tidak valid --</option>'));
+				die();
+			}
+
+			$rs = $base->dbQuery("
+				SELECT DISTINCT p.pid, p.name_real
+				FROM person p
+				JOIN doctor_schedule ds ON ds.pid = p.pid
+				WHERE ds.did = $did
+				AND ds.is_active IS TRUE
+				AND ds.is_vip IS TRUE
+				ORDER BY p.name_real
+			");
+
+			$count = 0;
+			$options = '<option value=""> -- Pilih Dokter --</option>';
+			while (!$rs->EOF) {
+				$options .= '<option value="' . $rs->fields['pid'] . '">' . htmlspecialchars($rs->fields['name_real']) . '</option>';
+				$rs->MoveNext();
+				$count++;
+			}
+
+			if ($count === 0) {
+				$options = '<option value=""> -- Tidak ada dokter tersedia --</option>';
+			}
+
+			echo json_encode(array('options_html' => $options));
+			die();
+		} /*}}}*/
 
 		function sub_rencana_kontrol_non_jkn_act($base) /*{{{*/
 		{
