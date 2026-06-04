@@ -1386,10 +1386,10 @@ function submitTriaseWithLabel() {
     formData.append('active_tab',  activeTab);
     formData.append('data_json',   JSON.stringify(jsonData));
 
-    if (result) {
+    /*if (result) {
         formData.append('triase_label',    result.label.toLowerCase());
         formData.append('triase_kategori', result.kategori);
-    }
+    }*/
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '?mod=ugd_new&cmd=handle_triase_actions&{SID}', true);
