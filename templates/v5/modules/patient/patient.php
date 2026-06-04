@@ -1259,7 +1259,7 @@
 
       $addSql = '';
       if($did != '' && $did > 0){
-        $addSql = ' AND a.did = $did';
+        $addSql = " AND a.did = $did";
       }
 
       $s_dok_av = "SELECT COALESCE(c.pid_change, a.pid) AS doc_id,
@@ -1276,8 +1276,7 @@
                         AND CURRENT_DATE BETWEEN DATE(c.mulai) AND DATE(c.akhir)
                         AND EXTRACT(HOUR FROM c.mulai) <= a.start_hour
                         AND EXTRACT(HOUR FROM c.akhir) >= a.start_hour
-                    WHERE a.weekday = $weekday
-                      AND ( ((a.end_hour + 24) = $n_hour AND a.end_minute >= $n_minute) OR (a.end_hour + 24) > $n_hour )
+                    WHERE 1=1 
                       $addSql 
                     GROUP BY COALESCE(c.pid_change, a.pid), b.name_formal
                     ORDER BY b.name_formal, get_name(COALESCE(c.pid_change, a.pid));";
