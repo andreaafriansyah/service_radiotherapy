@@ -1,0 +1,1561 @@
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; font-size: 13px; }
+
+    .triase-wrap { padding: 20px; }
+
+    /* ── Grid row ── */
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .col-2  { flex: 0 0 calc(16.66% - 10px); }
+    .col-3  { flex: 0 0 calc(25% - 10px); }
+    .col-4  { flex: 0 0 calc(33.33% - 10px); }
+    .col-5  { flex: 0 0 calc(41.66% - 10px); }
+    .col-6  { flex: 0 0 calc(50% - 10px); }
+    .col-12 { flex: 0 0 100%; }
+
+    /* ── Form elements ── */
+    label.field-label {
+        display: block;
+        font-size: 11px;
+        font-weight: bold;
+        color: #216295fa;
+        margin-bottom: 3px;
+    }
+    input[type="text"],
+    input[type="datetime-local"],
+    input[type="hidden"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 4px 6px;
+        font-size: 12px;
+        border: 1px solid #ced4da;
+        border-radius: 3px;
+        background: #fff;
+    }
+    textarea { resize: vertical; }
+    input[disabled], select[disabled] {
+        background: #f0f0f0;
+        color: #555;
+    }
+    .text-danger { color: #dc3545; }
+
+    /* ── Tab navigation ── */
+    .tab-nav {
+        display: flex;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+    .tab-btn {
+        flex: 1;
+        padding: 9px 12px;
+        font-size: 13px;
+        font-weight: bold;
+        background: #fff;
+        border: none;
+        border-right: 1px solid #ced4da;
+        cursor: pointer;
+        color: #333;
+        transition: background .15s;
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active {
+        background: #216295fa;
+        color: #fff;
+    }
+    .tab-btn:hover:not(.active) { background: #e9ecef; }
+
+    /* ── Tab pane ── */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ── Table ── */
+    .tbl-wrap { overflow-x: auto; border: 1px solid #dee2e6; padding: 8px; margin-bottom: 14px; }
+    table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+    th, td {
+        border: 1px solid #dee2e6;
+        padding: 6px 7px;
+        vertical-align: top;
+    }
+    thead th {
+        background: #f8f9fa;
+        text-align: center;
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+    .col-param  { width: 14%; }
+    .col-cat    { width: 13%; }
+    .col-vitals { width: 15%; }
+
+    /* ── Radio & Checkboxes ── */
+    .chk { display: flex; align-items: flex-start; gap: 5px; margin-bottom: 6px; }
+    .chk:last-child { margin-bottom: 0; }
+    .chk input[type="radio"],
+    .chk input[type="checkbox"] { margin-top: 2px; flex-shrink: 0; width: 14px; height: 14px; }
+    .chk label { font-size: 11.5px; line-height: 1.4; cursor: pointer; }
+
+    /* ── Vitals column inputs ── */
+    .vitals-btn {
+        display: block;
+        width: 100%;
+        padding: 5px;
+        margin-bottom: 8px;
+        background: #216295fa;
+        color: #fff;
+        border: none;
+        border-radius: 3px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .vitals-btn:hover { background: #0b5ed7; }
+    .vital-label { display: block; font-size: 11px; font-weight: bold; color: #216295fa; margin-bottom: 2px; }
+    .input-group { display: flex; margin-bottom: 8px; }
+    .input-group input { border-radius: 3px 0 0 3px; flex: 1; text-align: right; }
+    .input-group .unit {
+        padding: 4px 6px;
+        background: #e9ecef;
+        border: 1px solid #ced4da;
+        border-left: none;
+        border-radius: 0 3px 3px 0;
+        font-size: 11px;
+        white-space: nowrap;
+        color: #555;
+    }
+    .input-group-2 input:first-child { border-radius: 3px 0 0 3px; border-right: none; }
+    .input-group-2 input:nth-child(2) { border-radius: 0; }
+
+    /* ── Colored category cells ── */
+    .bg-danger  { background: #dc3545 !important; }
+    .bg-warning { background: #ffc107 !important; }
+    .bg-success { background: #198754 !important; }
+    .bg-dark    { background: #212529 !important; }
+    .txt-white  { color: #fff !important; }
+    .cell-center { text-align: center; vertical-align: middle; }
+
+    /* ── Signature ── */
+    .signature-box {
+        float: right;
+        text-align: center;
+        border: 1px solid #ced4da;
+        padding: 12px;
+        border-radius: 4px;
+        margin: 16px 0;
+        min-width: 240px;
+    }
+    .signature-box img { width: 240px; height: 120px; display: none; }
+    .signature-box .no-sig { color: #888; font-size: 12px; }
+
+    /* ── Title Skrining ── */
+    .skrining-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: #216295fa;
+        margin: 20px 0 10px 0;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #216295fa;
+    }
+
+    /* ── Skrining Psikiatri ── */
+    .skrining-table .col-no { width: 5%; text-align: center; font-weight: bold; background: #f8f9fa; vertical-align: middle; }
+    .skrining-table .col-gejala { width: 45%; }
+    .skrining-table .col-ket { width: 50%; }
+    
+    .gejala-title {
+        display: block;
+        font-size: 12px;
+        color: #216295fa;
+        border-bottom: 1px dashed #ced4da;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    .skrining-table textarea {
+        width: 100%;
+        height: 100%;
+        min-height: 135px;
+        resize: vertical;
+        background-color: #fafafa;
+        border: 1px solid #ced4da;
+        padding: 8px;
+    }
+    .skrining-table textarea:focus {
+        background-color: #fff;
+        outline: none;
+        border-color: #216295fa;
+    }
+
+    .row-readonly { 
+        background-color: #f5f5f5 !important; 
+        opacity: 0.75; 
+        cursor: not-allowed; 
+    }
+    .row-readonly input, 
+    .row-readonly label { 
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    /* ══ Signature Box ══ */
+    .sig-box {
+        float: right;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 16px 0 16px 16px;
+        min-width: 230px;
+        background: #fafbfc;
+        box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    }
+
+    .sig-preview {
+        width: 200px;
+        height: 100px;
+        border: 1.5px dashed #ced4da;
+        border-radius: 6px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color .15s;
+    }
+    .sig-preview:hover { border-color: #216295; }
+
+    .sig-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #bbb;
+        font-size: 11px;
+        pointer-events: none;
+    }
+
+    #sig_img { width: 200px; height: 100px; object-fit: contain; display: none; }
+
+    .sig-btn {
+        padding: 6px 12px;
+        font-size: 11.5px;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background: #216295;
+        color: #fff;
+        transition: background .15s;
+    }
+    .sig-btn:hover { background: #174f78; }
+    .sig-btn-danger { background: #dc3545; }
+    .sig-btn-danger:hover { background: #b02a37; }
+
+    .sig-name { font-size: 12px; font-weight: bold; color: #333; margin-top: 10px; }
+    .sig-role  { font-size: 11px; color: #888; margin-top: 2px; }
+
+    /* ══ Modal TTD ══ */
+    #ttd_overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.5);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+    #ttd_overlay.open { display: flex; }
+
+    .ttd_modal {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 12px 40px rgba(0,0,0,.25);
+        width: 560px;
+        max-width: 96vw;
+        overflow: hidden;
+        animation: ttdIn .18s ease;
+    }
+    @keyframes ttdIn {
+        from { opacity:0; transform:translateY(-20px) scale(.97); }
+        to   { opacity:1; transform:translateY(0)     scale(1); }
+    }
+
+    .ttd_modal_head {
+        background: #216295;
+        color: #fff;
+        padding: 13px 16px;
+        font-size: 13px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .ttd_x {
+        background: none; border: none; color: #fff;
+        font-size: 17px; cursor: pointer; opacity: .8; line-height: 1;
+    }
+    .ttd_x:hover { opacity: 1; }
+
+    .ttd_canvas_area {
+        position: relative;
+        margin: 16px;
+        height: 210px;
+        border: 2px solid #dee2e6;
+        border-radius: 6px;
+        background: #fff;
+        overflow: hidden;
+    }
+    #ttd_canvas {
+        display: block;
+        width: 100%; height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+    }
+    #ttd_hint {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        color: #ddd; font-size: 12px; font-style: italic;
+        pointer-events: none; user-select: none;
+    }
+
+    .ttd_modal_foot {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-top: 1px solid #f0f0f0;
+        background: #fafafa;
+    }
+    .ttd_btn {
+        padding: 7px 18px;
+        border-radius: 5px; border: none;
+        font-size: 12px; font-weight: bold;
+        cursor: pointer; transition: background .15s;
+    }
+    .ttd_btn_ghost   { background: #f0f0f0; color: #555; }
+    .ttd_btn_ghost:hover { background: #e0e0e0; }
+    .ttd_btn_primary { background: #216295; color: #fff; }
+    .ttd_btn_primary:hover { background: #174f78; }
+
+</style>
+
+<div class="triase-wrap">
+<form id="form_triase_main">
+
+    <div class="row">
+        <div class="col-4" style="flex-grow: 1;">
+            <label class="field-label">Nama Pasien</label>
+            <input type="text" name="modal_name" id="modal_name" myid="check_cara" label="Nama Pasien" value="{VNAMA_PASIEN}" disabled >
+        </div>
+        <div class="col-2">
+            <label class="field-label">Tahun Lahir</label>
+            <input type="text" name="modal_year_of_birth" id="modal_year_of_birth" myid="check_cara" label="Tahun Lahir" value="{VTAHUN_LAHIR}" disabled>
+        </div>
+        <!--<div class="col-2">
+            <label class="field-label">Nomor Rekam Medis</label>
+            <input type="text" name="modal_norm" id="modal_norm" myid="check_cara" label="Nomor Rekam Medis" disabled value="{VPID}">
+        </div> -->
+        <div class="col-4" style="flex-grow: 1;">
+            <label class="field-label">Petugas yang menangani <span class="text-danger">*</span></label>
+            <input type="hidden" name="modal_doctor_id" id="modal_doctor_id" myid="check_cara" label="Dokter" value="{VDOCTOR_ID}">
+            <input type="text" id="modal_doctor_nama" value="{VNAMA_DOKTER}" disabled style="background:#f5f5f5; color:#555; cursor:not-allowed;">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-2">
+            <label class="field-label">Waktu Kedatangan</label>
+            <input type="text" name="modal_arrival_time" id="modal_arrival_time" myid="check_cara" label="Waktu Kedatangan" value="{VWAKTU_DATANG}" disabled>
+            <input type="hidden" name="tanggal_datang" id="tanggal_datang" myid="check_cara" label="Tanggal Datang">
+            <input type="hidden" name="jam_datang" id="jam_datang" myid="check_cara" label="Jam Datang">
+        </div>
+        <div class="col-2">
+            <label class="field-label">Cara Datang <span class="text-danger">*</span></label>
+            <select name="cara_datang" id="cara_datang" myid="check_cara" label="Cara Datang" onchange="toggleLainnya()">
+                <option value="">-- Pilih --</option>
+                <option value="Sendiri">Sendiri</option>
+                <option value="Ambulance">Ambulance</option>
+                <option value="Diantarpolisi">Diantar Polisi</option>
+                <!--<option value="Mobil">Mobil</option>
+                <option value="Motor">Motor</option> -->
+                <option value="Lainnya">Lainnya</option>
+
+            </select>
+        </div>
+
+        <div class="col-2" id="cara_datang_lainnya_wrap" style="display: none;">
+            <label class="field-label"><span class="text-danger">*</span></label>
+            <input type="text" name="cara_datang_lainnya" id="cara_datang_lainnya" myid="cara_datang_lainnya" label="Waktu Meninggal">
+        </div>
+
+        <div class="col-2">
+            <label class="field-label">Jenis Kasus <span class="text-danger">*</span></label>
+            <select name="jenis_kasus" id="jenis_kasus" myid="check_cara" label="Jenis Kasus" onchange="toggleDOA()">
+                <option value="">-- Pilih --</option>
+                <option value="Trauma">Trauma</option>
+                <option value="Non-Trauma">Non-Trauma</option>
+                <option value="Maternity">Maternity</option>
+                <option value="DOA">DOA</option>
+            </select>
+        </div>
+        
+        <div class="col-2" id="waktu_meninggal_wrap" style="display: none;">
+            <label class="field-label">Waktu Meninggal <span class="text-danger">*</span></label>
+            <input type="datetime-local" name="waktu_meninggal" id="waktu_meninggal" myid="check_cara" label="Waktu Meninggal">
+        </div>
+
+        <div class="col-4" id="keluhan_utama_wrap" style="flex-grow: 1;">
+            <label class="field-label">Keluhan Utama <span class="text-danger">*</span></label>
+            <input type="text" name="keluhan_utama" id="keluhan_utama" myid="check_cara" label="Keluhan Utama">
+        </div>
+    </div>
+
+    <div class="tab-nav">
+        <button type="button" class="tab-btn active" data-tab="dewasa" onclick="switchTab('dewasa', this)">Triase Dewasa</button>
+        <button type="button" class="tab-btn"        data-tab="anak"   onclick="switchTab('anak', this)">Triase Anak</button>
+    </div>
+
+    <div class="tab-pane active" id="tab_dewasa">
+        <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-param">Pemeriksaan</th>
+                    <th class="col-cat">Kategori 1</th>
+                    <th class="col-cat">Kategori 2</th>
+                    <th class="col-cat">Kategori 3</th>
+                    <th class="col-cat">Kategori 4</th>
+                    <th class="col-cat">Kategori 5</th>
+                    <th class="col-vitals">Vitals</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td>Jalan Napas<br>(Airway)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_jn_r1" name="dats_jn_airway" value="r_1" myid="check_cara" label="Sumbatan Total"><label for="d_jn_r1">Sumbatan Total</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_jn_e1" name="dats_jn_airway" value="e_1" myid="check_cara" label="Bebas"><label for="d_jn_e1">Bebas</label></div>
+                        <div class="chk"><input type="radio" id="d_jn_e2" name="dats_jn_airway_2" value="e_2" myid="check_cara" label="Sumbatan Napas Sebagian"><label for="d_jn_e2">Sumbatan Napas Sebagian</label></div>
+                        <div class="chk"><input type="radio" id="d_jn_e3" name="dats_jn_airway_3" value="e_3" myid="check_cara" label="Stridor/Gurgling/Snoring"><label for="d_jn_e3">Stridor/Gurgling/Snoring</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_jn_u1" name="dats_jn_airway" value="u_1" myid="check_cara" label="Bebas"><label for="d_jn_u1">Bebas</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_jn_lu1" name="dats_jn_airway" value="lu_1" myid="check_cara" label="Bebas"><label for="d_jn_lu1">Bebas</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_jn_nu1" name="dats_jn_airway" value="nu_1" myid="check_cara" label="Bebas"><label for="d_jn_nu1">Bebas</label></div>
+                    </td>
+                    <td rowspan="5">
+                        <!--<button type="button" class="vitals-btn" id="btn_tanda_vital_dewasa" name="btn_tanda_vital_dewasa" myid="check_cara" label="Tombol Tanda Vital Dewasa">+ Tanda Vital</button>-->
+                        <span class="vital-label">RR (Respiratory Rate)</span>
+                        <div class="input-group"><input type="text" name="dewasa_rr" id="dewasa_rr" myid="check_cara" label="RR Dewasa"><span class="unit">X/mnt</span></div>
+                        <span class="vital-label">SPO2</span>
+                        <div class="input-group"><input type="text" name="dewasa_spo2" id="dewasa_spo2" myid="check_cara" label="SPO2 Dewasa"><span class="unit">%</span></div>
+                        <span class="vital-label">TD (Tekanan Darah)</span>
+                        <div class="input-group input-group-2"><input type="text" name="dewasa_bp" id="dewasa_bp" myid="check_cara" label="TD Systole Dewasa"><input type="text" name="dewasa_bp_dias" id="dewasa_bp_dias" myid="check_cara" label="TD Diastole Dewasa"><span class="unit">mmHg</span></div>
+                        <span class="vital-label">Nadi (Heart Rate)</span>
+                        <div class="input-group"><input type="text" name="dewasa_pr" id="dewasa_pr" myid="check_cara" label="Nadi Dewasa"><span class="unit">bpm</span></div>
+                        <span class="vital-label">Suhu (Temperature)</span>
+                        <div class="input-group"><input type="text" name="dewasa_suhu" id="dewasa_suhu" myid="check_cara" label="Suhu Dewasa"><span class="unit">°C</span></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pernapasan<br>(Breathing)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_p_r1" name="dats_p_breathing" value="r_1" myid="check_cara" label="Napas Spontan (-)"><label for="d_p_r1">Napas Spontan (-)</label></div>
+                        <div class="chk"><input type="radio" id="d_p_r2" name="dats_p_breathing_2" value="r_2" myid="check_cara" label="Frekuensi napas < 10 X/m"><label for="d_p_r2">Frekuensi napas &lt; 10 X/m</label></div>
+                        <div class="chk"><input type="radio" id="d_p_r3" name="dats_p_breathing_3" value="r_3" myid="check_cara" label="Sianosis"><label for="d_p_r3">Sianosis</label></div>
+                        <div class="chk"><input type="radio" id="d_p_r4" name="dats_p_breathing_4" value="r_4" myid="check_cara" label="Distress pernapasan berat"><label for="d_p_r4">Distress pernapasan berat</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_p_e1" name="dats_p_breathing" value="e_1" myid="check_cara" label="Frekuensi napas > 30x/m"><label for="d_p_e1">Frekuensi napas &gt; 30x/m</label></div>
+                        <div class="chk"><input type="radio" id="d_p_e2" name="dats_p_breathing_2" value="e_2" myid="check_cara" label="Distres pernapasan berat"><label for="d_p_e2">Distres pernapasan berat (otot diafragma, retraksi sedang, kulit pucat)</label></div>
+                        <div class="chk"><input type="radio" id="d_p_e3" name="dats_p_breathing_3" value="e_3" myid="check_cara" label="Mengi"><label for="d_p_e3">Mengi</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_p_u1" name="dats_p_breathing" value="u_1" myid="check_cara" label="Napas spontan (+)"><label for="d_p_u1">Napas spontan (+)</label></div>
+                        <div class="chk"><input type="radio" id="d_p_u2" name="dats_p_breathing_2" value="u_2" myid="check_cara" label="Frekuensi napas 24-30x/m"><label for="d_p_u2">Frekuensi napas 24-30x/m</label></div>
+                        <div class="chk"><input type="radio" id="d_p_u3" name="dats_p_breathing_3" value="u_3" myid="check_cara" label="Distres pernapasan ringan"><label for="d_p_u3">Distres pernapasan ringan</label></div>
+                        <div class="chk"><input type="radio" id="d_p_u4" name="dats_p_breathing_4" value="u_4" myid="check_cara" label="Mengi"><label for="d_p_u4">Mengi</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_p_lu1" name="dats_p_breathing" value="lu_1" myid="check_cara" label="Napas spontan (+)"><label for="d_p_lu1">Napas spontan (+)</label></div>
+                        <div class="chk"><input type="radio" id="d_p_lu2" name="dats_p_breathing_2" value="lu_2" myid="check_cara" label="Frekuensi napas 20-24x/m"><label for="d_p_lu2"> Frekuensi napas 20-24x/m</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_p_nu1" name="dats_p_breathing" value="nu_1" myid="check_cara" label="RR 12-20 x/mnt"><label for="d_p_nu1">RR 12-20 x/mnt</label></div>
+                        <div class="chk"><input type="radio" id="d_p_nu2" name="dats_p_breathing_2" value="nu_2" myid="check_cara" label="Sat O2 ≥ 95%"><label for="d_p_nu2">Sat O2 ≥ 95%</label></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Sirkulasi<br>(Circulation)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_s_r1" name="dats_s_circulation" value="r_1" myid="check_cara" label="Nadi tidak teraba"><label for="d_s_r1">Nadi tidak teraba</label></div>
+                        <div class="chk"><input type="radio" id="d_s_r2" name="dats_s_circulation_2" value="r_2" myid="check_cara" label="Pucat"><label for="d_s_r2">Pucat</label></div>
+                        <div class="chk"><input type="radio" id="d_s_r3" name="dats_s_circulation_3" value="r_3" myid="check_cara" label="Akral dingin"><label for="d_s_r3">Akral dingin</label></div>
+                        <div class="chk"><input type="radio" id="d_s_r4" name="dats_s_circulation_4" value="r_4" myid="check_cara" label="Pengisian kapiler > 4 detik"><label for="d_s_r4">Pengisian kapiler &gt; 4 detik</label></div>
+                        <div class="chk"><input type="radio" id="d_s_r5" name="dats_s_circulation_5" value="r_5" myid="check_cara" label="Tekanan darah sistolik < 80 mmHg"><label for="d_s_r5">Tekanan darah sistolik, 80 mmHg atau tanda syok</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_s_e1" name="dats_s_circulation" value="e_1" myid="check_cara" label="Nadi teraba lemah"><label for="d_s_e1">Nadi teraba lemah</label></div>
+                        <div class="chk"><input type="radio" id="d_s_e2" name="dats_s_circulation_2" value="e_2" myid="check_cara" label="Frekuensi Nadi < 50x/m atau > 150x/m"><label for="d_s_e2">Frekuensi Nadi &lt; 50x/m atau &gt; 150x/m</label></div>
+                        <div class="chk"><input type="radio" id="d_s_e3" name="dats_s_circulation_3" value="e_3" myid="check_cara" label="Pucat"><label for="d_s_e3">Pucat</label></div>
+                        <div class="chk"><input type="radio" id="d_s_e4" name="dats_s_circulation_4" value="e_4" myid="check_cara" label="Akral dingin"><label for="d_s_e4">Akral dingin</label></div>
+                        <div class="chk"><input type="radio" id="d_s_e5" name="dats_s_circulation_5" value="e_5" myid="check_cara" label="Pengisian kapiler 2-4 detik"><label for="d_s_e5">Pengisian kapiler 2-4 detik</label></div>
+                        <div class="chk"><input type="radio" id="d_s_e6" name="dats_s_circulation_6" value="e_6" myid="check_cara" label="Perdarahan hebat"><label for="d_s_e6">Perdarahan hebat</label></div>
+                        <div class="chk"><input type="radio" id="d_s_e7" name="dats_s_circulation_7" value="e_7" myid="check_cara" label="Nyeri dada kardiak"><label for="d_s_e7">Nyeri dada kardiak</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_s_u1" name="dats_s_circulation" value="u_1" myid="check_cara" label="Frekuensi nadi 120-150x/m"><label for="d_s_u1">Frekuensi nadi 120-150x/m</label></div>
+                        <div class="chk"><input type="radio" id="d_s_u2" name="dats_s_circulation_2" value="u_2" myid="check_cara" label="Tekanan darah Sistolik < 160 mmHg"><label for="d_s_u2">Tekanan darah Sistolik &lt; 160 mmHg</label></div>
+                        <div class="chk"><input type="radio" id="d_s_u3" name="dats_s_circulation_3" value="u_3" myid="check_cara" label="Tekanan darah diastolik < 100 mmHg"><label for="d_s_u3">Tekanan darah diastolik &lt; 100 mmHg</label></div>
+                        <div class="chk"><input type="radio" id="d_s_u4" name="dats_s_circulation_4" value="u_4" myid="check_cara" label="Perdarahan sedang – berat"><label for="d_s_u4">Perdarahan sedang – berat</label></div>
+                        <div class="chk"><input type="radio" id="d_s_u5" name="dats_s_circulation_5" value="u_5" myid="check_cara" label="Dehidrasi"><label for="d_s_u5">Dehidrasi</label></div>
+                        <div class="chk"><input type="radio" id="d_s_u6" name="dats_s_circulation_6" value="u_6" myid="check_cara" label="Muntah terus menerus"><label for="d_s_u6">Muntah terus menerus</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_s_lu1" name="dats_s_circulation" value="lu_1" myid="check_cara" label="Frekuensi nadi 100-120x/m"><label for="d_s_lu1">Frekuensi nadi 100-120x/m</label></div>
+                        <div class="chk"><input type="radio" id="d_s_lu2" name="dats_s_circulation_2" value="lu_2" myid="check_cara" label="Tekanan darah sistolik 120-160 mmHg"><label for="d_s_lu2">Tekanan darah sistolik 120-160 mmHg</label></div>
+                        <div class="chk"><input type="radio" id="d_s_lu3" name="dats_s_circulation_3" value="lu_3" myid="check_cara" label="Tekanan darah diastolik 80-100 mmHg"><label for="d_s_lu3">Tekanan darah diastolik 80-100 mmHg</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_s_nu1" name="dats_s_circulation" value="nu_1" myid="check_cara" label="Nadi 80-100x/m TD sistolik 120 mmHg"><label for="d_s_nu1">Frekuensi nadi 80 - 100x/m Tekanan darah sistolik 120 mmHg</label></div>
+                        <div class="chk"><input type="radio" id="d_s_nu2" name="dats_s_circulation_2" value="nu_2" myid="check_cara" label="Tekanan darah diastolik 80 mmHg"><label for="d_s_nu2">Tekanan darah diastolik 80 mmHg</label></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Kemampuan<br>(Disability)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_k_r1" name="dats_k_disability" value="r_1" myid="check_cara" label="Tidak ada respon"><label for="d_k_r1">Tidak ada respon / hanya respon nyeri</label></div>
+                        <div class="chk"><input type="radio" id="d_k_r2" name="dats_k_disability_2" value="r_2" myid="check_cara" label="Kejang Berkelanjutan"><label for="d_k_r2">Kejang Berkelanjutan</label></div>
+                        <div class="chk"><input type="radio" id="d_k_r3" name="dats_k_disability_3" value="r_3" myid="check_cara" label="GCS kurang dari 9"><label for="d_k_r3">GCS &lt; 9</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_k_e1" name="dats_k_disability" value="e_1" myid="check_cara" label="Delirium atau gelisah"><label for="d_k_e1">Delirium atau gelisah</label></div>
+                        <div class="chk"><input type="radio" id="d_k_e2" name="dats_k_disability_2" value="e_2" myid="check_cara" label="Defisit neurologis akut"><label for="d_k_e2">Defisit neurologis akut</label></div>
+                        <div class="chk"><input type="radio" id="d_k_e3" name="dats_k_disability_3" value="e_3" myid="check_cara" label="Nyeri Berat (skala 7-10)"><label for="d_k_e3">Nyeri Berat (skala 7-10)</label></div>
+                        <div class="chk"><input type="radio" id="d_k_e4" name="dats_k_disability_4" value="e_4" myid="check_cara" label="Hemiparese / disfagia akut"><label for="d_k_e4">Hemiparese / disfagia akut</label></div>
+                        <div class="chk"><input type="radio" id="d_k_e5" name="dats_k_disability_5" value="e_5" myid="check_cara" label="GCS 9-12"><label for="d_k_e5">GCS 9-12</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_k_u1" name="dats_k_disability" value="u_1" myid="check_cara" label="Nyeri Sedang (Skala 4-6)"><label for="d_k_u1">Nyeri Sedang (Skala 4-6)</label></div>
+                        <div class="chk"><input type="radio" id="d_k_u2" name="dats_k_disability_2" value="u_2" myid="check_cara" label="Paska Kejang"><label for="d_k_u2">Paska Kejang</label></div>
+                        <div class="chk"><input type="radio" id="d_k_u3" name="dats_k_disability_3" value="u_3" myid="check_cara" label="Nyeri kepala hebat"><label for="d_k_u3">Nyeri kepala hebat, riwayat pingsan, sadar</label></div>
+                        <div class="chk"><input type="radio" id="d_k_u4" name="dats_k_disability_4" value="u_4" myid="check_cara" label="GCS > 12 - < 15"><label for="d_k_u4">GCS &gt; 12 - &lt; 15</label></div>
+                        <div class="chk"><input type="radio" id="d_k_u5" name="dats_k_disability_5" value="u_5" myid="check_cara" label="Cedera kepala"><label for="d_k_u5">Cedera kepala, kehilangan kesadaran singkat</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_k_lu1" name="dats_k_disability" value="lu_1" myid="check_cara" label="Nyeri Ringan (Skala 1-3)"><label for="d_k_lu1">Nyeri Ringan (Skala 1-3)</label></div>
+                        <div class="chk"><input type="radio" id="d_k_lu2" name="dats_k_disability_2" value="lu_2" myid="check_cara" label="GCS 15"><label for="d_k_lu2">GCS 15</label></div>
+                        <div class="chk"><input type="radio" id="d_k_lu3" name="dats_k_disability_3" value="lu_3" myid="check_cara" label="Cedera kepala ringan"><label for="d_k_lu3">Cedera kepala ringan tanpa kehilangan kesadaran</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_k_nu1" name="dats_k_disability" value="nu_1" myid="check_cara" label="Tidak nyeri, Skala 0"><label for="d_k_nu1">Tidak nyeri, Skala 0</label></div>
+                        <div class="chk"><input type="radio" id="d_k_nu2" name="dats_k_disability_2" value="nu_2" myid="check_cara" label="GCS 15"><label for="d_k_nu2">GCS 15</label></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Kesadaran</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_ks_r1" name="dats_ks_kesadaran" value="r_1" myid="check_cara" label="GCS ≤ 9"><label for="d_ks_r1">GCS ≤ 9 </label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_ks_e1" name="dats_ks_kesadaran" value="e_1" myid="check_cara" label="GCS 9 - 12"><label for="d_ks_e1"> GCS 9 - 12 </label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_ks_u1" name="dats_ks_kesadaran" value="u_1" myid="check_cara" label="GCS ≥ 12"><label for="d_ks_u1">GCS ≥ 12 </label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_ks_lu1" name="dats_ks_kesadaran" value="lu_1" myid="check_cara" label="GCS 15"><label for="d_ks_lu1">GCS 15</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_ks_nu1" name="dats_ks_kesadaran" value="nu_1" myid="check_cara" label="GCS 15"><label for="d_ks_nu1">GCS 15</label></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Tanda Lain (Disability)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_pl_r1" name="dats_p_lainnya" value="r_1" myid="check_cara" label="Kejang sedang berlangsung"><label for="d_pl_r1">Kejang sedang berlangsung</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_pl_e1" name="dats_p_lainnya" value="e_1" myid="check_cara" label="Gelisah"><label for="d_pl_e1">Gelisah</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e2" name="dats_p_lainnya_2" value="e_2" myid="check_cara" label="Somnolen"><label for="d_pl_e2">Somnolen</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e3" name="dats_p_lainnya_3" value="e_3" myid="check_cara" label="Demam dengan tanda letargia"><label for="d_pl_e3">Demam dengan tanda-tanda letargia</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e4" name="dats_p_lainnya_4" value="e_4" myid="check_cara" label="Nyeri hebat"><label for="d_pl_e4">Nyeri hebat karena sebab apapun</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e5" name="dats_p_lainnya_5" value="e_5" myid="check_cara" label="Kaku kuduk"><label for="d_pl_e5">Kaku kuduk pada bayi usia &lt; 28 hari</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e6" name="dats_p_lainnya_6" value="e_6" myid="check_cara" label="Hemiparese"><label for="d_pl_e6">Hemiparese/disfagia pada semua umur</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e7" name="dats_p_lainnya_7" value="e_7" myid="check_cara" label="Trauma kepala berat"><label for="d_pl_e7">Trauma kepala berat</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e8" name="dats_p_lainnya_8" value="e_8" myid="check_cara" label="Multipel trauma"><label for="d_pl_e8">Multipel trauma atau patah tulang mayor</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_e9" name="dats_p_lainnya_9" value="e_9" myid="check_cara" label="Trauma kimia mata"><label for="d_pl_e9">Trauma kimia pada mata</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_pl_u1" name="dats_p_lainnya" value="u_1" myid="check_cara" label="Apatis"><label for="d_pl_u1">Apatis</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_u2" name="dats_p_lainnya_2" value="u_2" myid="check_cara" label="Nyeri sedang - berat"><label for="d_pl_u2">Nyeri sedang - berat apapun penyebabnya</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_u3" name="dats_p_lainnya_3" value="u_3" myid="check_cara" label="Muntah terus menerus"><label for="d_pl_u3">Muntah terus menerus</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_u4" name="dats_p_lainnya_4" value="u_4" myid="check_cara" label="Riwayat kejang"><label for="d_pl_u4">Riwayat kejang (saat ini sadar)</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_u5" name="dats_p_lainnya_5" value="u_5" myid="check_cara" label="Trauma kepala"><label for="d_pl_u5">Trauma kepala dengan kehilangan kesadaran singkat (saat ini sadar)</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_u6" name="dats_p_lainnya_6" value="u_6" myid="check_cara" label="Nyeri perut sedang - berat"><label for="d_pl_u6">Nyeri perut sedang - berat</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_pl_lu1" name="dats_p_lainnya" value="lu_1" myid="check_cara" label="Trauma kepala tanpa penurunan kesadaran"><label for="d_pl_lu1">Trauma kepala tanpa penurunan kesadaran</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_lu2" name="dats_p_lainnya_2" value="lu_2" myid="check_cara" label="Nyeri perut ringan"><label for="d_pl_lu2">Nyeri perut ringan</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_lu3" name="dats_p_lainnya_3" value="lu_3" myid="check_cara" label="Nyeri ringan - sedang"><label for="d_pl_lu3">Nyeri ringan - sedang apapun penyebabnya</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_lu4" name="dats_p_lainnya_4" value="lu_4" myid="check_cara" label="Trauma ringan ekstremitas"><label for="d_pl_lu4">Trauma ringan pada ekstremitas</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_lu5" name="dats_p_lainnya_5" value="lu_5" myid="check_cara" label="Inflamasi mata"><label for="d_pl_lu5">Inflamasi pada mata atau adanya benda asing</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_lu6" name="dats_p_lainnya_6" value="lu_6" myid="check_cara" label="Muntah/diare tanpa dehidrasi"><label for="d_pl_lu6">Muntah/diare tanpa tanda dehidrasi</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="d_pl_nu1" name="dats_p_lainnya" value="nu_1" myid="check_cara" label="Gejala klinis (-)"><label for="d_pl_nu1">Gejala klinis (-)</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_nu2" name="dats_p_lainnya_2" value="nu_2" myid="check_cara" label="Luka ringan"><label for="d_pl_nu2">Luka ringan</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_nu3" name="dats_p_lainnya_3" value="nu_3" myid="check_cara" label="Rencana imunisasi"><label for="d_pl_nu3">Rencana imunisasi</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_nu4" name="dats_p_lainnya_4" value="nu_4" myid="check_cara" label="Nyeri ringan"><label for="d_pl_nu4">Nyeri ringan</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_nu5" name="dats_p_lainnya_5" value="nu_5" myid="check_cara" label="Sakit gejala ringan"><label for="d_pl_nu5">Sakit dengan gejala ringan</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_nu6" name="dats_p_lainnya_6" value="nu_6" myid="check_cara" label="Kontrol luka"><label for="d_pl_nu6">Kontrol luka</label></div>
+                        <div class="chk"><input type="radio" id="d_pl_nu7" name="dats_p_lainnya_7" value="nu_7" myid="check_cara" label="Lebam pasca trauma"><label for="d_pl_nu7">Lebam pasca trauma ringan</label></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Kategori ATS</td>
+                    <td><div class="chk"><input type="radio" id="d_ats1" name="dats_kategori_ats" value="1" myid="check_cara" label="Kategori resusitasi"><label for="d_ats1">Resusitasi</label></div></td>
+                    <td><div class="chk"><input type="radio" id="d_ats2" name="dats_kategori_ats" value="2" myid="check_cara" label="Kategori emergency"><label for="d_ats2">Emergency</label></div></td>
+                    <td><div class="chk"><input type="radio" id="d_ats3" name="dats_kategori_ats" value="3" myid="check_cara" label="Kategori urgent"><label for="d_ats3">Urgent</label></div></td>
+                    <td><div class="chk"><input type="radio" id="d_ats4" name="dats_kategori_ats" value="4" myid="check_cara" label="Kategori less urgent"><label for="d_ats4">Less Urgent</label></div></td>
+                    <td><div class="chk"><input type="radio" id="d_ats5" name="dats_kategori_ats" value="5" myid="check_cara" label="Kategori non urgent"><label for="d_ats5">Non Urgent</label></div></td>
+                    <td class="bg-dark cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_ats6" name="dats_kategori_ats" value="6" myid="check_cara" label="Kategori DOA"><label for="d_ats6" class="txt-white">DOA</label></div></td>
+                </tr>
+
+                <tr style="text-align:center">
+                    <td style="text-align:left">Response Time</td>
+                    <td>0 Menit</td>
+                    <td>≤ 10 Menit</td>
+                    <td>≤ 30 Menit</td>
+                    <td>≤ 60 Menit</td>
+                    <td>≤ 120 Menit</td>
+                    <td class="bg-dark txt-white">60 Menit</td>
+                </tr>
+
+                <tr>
+                    <td>Label / Prioritas</td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_lb1" name="dats_label_dewasa" value="1" myid="check_cara" label="Label merah resusitasi"><label for="d_lb1" class="txt-white">Merah</label></div></td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_lb2" name="dats_label_dewasa" value="2" myid="check_cara" label="Label merah emergency"><label for="d_lb2" class="txt-white">Merah</label></div></td>
+                    <td class="bg-warning cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_lb3" name="dats_label_dewasa" value="3" myid="check_cara" label="Label kuning urgent"><label for="d_lb3" class="txt-white">Kuning</label></div></td>
+                    <td class="bg-warning cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_lb4" name="dats_label_dewasa" value="4" myid="check_cara" label="Label kuning less urgent"><label for="d_lb4" class="txt-white">Kuning</label></div></td>
+                    <td class="bg-success cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_lb5" name="dats_label_dewasa" value="5" myid="check_cara" label="Label hijau non urgent"><label for="d_lb5" class="txt-white">Hijau</label></div></td>
+                    <td class="bg-dark cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_lb6" name="dats_label_dewasa" value="6" myid="check_cara" label="Label hitam DOA"><label for="d_lb6" class="txt-white">Hitam</label></div></td>
+                </tr>
+
+                <!--<tr>
+                    <td>Bila terjadi KLB</td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_klb1" name="dats_klb" value="1" myid="check_cara" label="KLB Merah resusitasi"><label for="d_klb1" class="txt-white">Merah</label></div></td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_klb2" name="dats_klb" value="2" myid="check_cara" label="KLB Merah emergency"><label for="d_klb2" class="txt-white">Merah</label></div></td>
+                    <td class="bg-warning cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_klb3" name="dats_klb" value="3" myid="check_cara" label="KLB Kuning urgent"><label for="d_klb3" class="txt-white">Kuning</label></div></td>
+                    <td class="bg-success cell-center" colspan="2"><div class="chk" style="justify-content:center"><input type="radio" id="d_klb4" name="dats_klb" value="4" myid="check_cara" label="KLB Hijau non urgent"><label for="d_klb4" class="txt-white">Hijau</label></div></td>
+                    <td class="bg-dark cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_klb5" name="dats_klb" value="5" myid="check_cara" label="KLB Hitam DOA"><label for="d_klb5" class="txt-white">Hitam</label></div></td>
+                </tr> -->
+
+                <tr>
+                    <td>Kategori Kegawatan</td>
+                    <td colspan="2" class="cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_keg_t" name="dats_kegawatan" value="t" myid="check_cara" label="True emergency"><label for="d_keg_t">True Emergency</label></div></td>
+                    <td colspan="4" class="cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="d_keg_f" name="dats_kegawatan" value="f" myid="check_cara" label="False emergency"><label for="d_keg_f">False Emergency</label></div></td>
+                </tr>
+
+                <tr>
+                    <td>Skrining Gawat Darurat Psikiatri</td>
+                    <td colspan="6">
+                        <div style="display:flex; gap: 20px;">
+                            <div class="chk">
+                                <input type="radio" id="psikiatri_ada" name="skrinning_psikiatri" value="ada" myid="check_cara" onchange="toggleSkriningPsikiatri()">
+                                <label for="psikiatri_ada">Ada</label>
+                            </div>
+                            <div class="chk">
+                                <input type="radio" id="psikiatri_tidak" name="skrinning_psikiatri" value="tidak" myid="check_cara" onchange="toggleSkriningPsikiatri()" checked>
+                                <label for="psikiatri_tidak">Tidak Ada</label>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Catatan</td>
+                    <td colspan="6">
+                        <textarea name="catatan_kegawatan" id="catatan_kegawatan" myid="check_cara" rows="2" placeholder="Isi catatan tambahan di sini..."></textarea>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+        <div id="wrap_skrining_psikiatri" style="display: none; margin-top: 25px;">
+          <div class="skrining-title">Triase Skrining Kegawatdaruratan Psikiatri</div>
+            <div class="tbl-wrap">
+                <table class="skrining-table">
+                    <thead>
+                        <tr>
+                            <th class="col-no">No.</th>
+                            <th class="col-gejala">Tanda dan Gejala<br><span style="font-size:10px; font-weight:normal; text-transform:none;">(Beri tanda "✓" sesuai pilihan)</span></th>
+                            <th class="col-ket">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="col-no">1.</td>
+                            <td>
+                                <b class="gejala-title">Fisik</b>
+                                <div>
+                                    <div class="chk"><input type="checkbox" id="sc_1" name="skrining_chk_1" myid="check_cara" value="t"><label for="sc_1">Muka merah dan tegang</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_2" name="skrining_chk_2" myid="check_cara" value="t"><label for="sc_2">Mata melotot/pandangan tajam</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_3" name="skrining_chk_3" myid="check_cara" value="t"><label for="sc_3">Tangan mengepal</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_4" name="skrining_chk_4" myid="check_cara" value="t"><label for="sc_4">Rahang mengatup</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_5" name="skrining_chk_5" myid="check_cara" value="t"><label for="sc_5">Postur tubuh kaku</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_6" name="skrining_chk_6" myid="check_cara" value="t"><label for="sc_6">Jalan mondar-mandir</label></div>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea name="skrining_txt_1" id="skrining_txt_1" myid="check_cara" placeholder="Tulis keterangan fisik di sini..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">2.</td>
+                            <td>
+                                <b class="gejala-title">Verbal</b>
+                                <div>
+                                    <div class="chk"><input type="checkbox" id="sc_7" name="skrining_chk_7" myid="check_cara" value="t"><label for="sc_7">Bicara kasar</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_8" name="skrining_chk_8" myid="check_cara" value="t"><label for="sc_8">Suara tinggi, membentak atau berteriak</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_9" name="skrining_chk_9" myid="check_cara" value="t"><label for="sc_9">Mengancam secara verbal atau fisik</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_10" name="skrining_chk_10" myid="check_cara" value="t"><label for="sc_10">Mengumpat dengan kata-kata kotor</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_11" name="skrining_chk_11" myid="check_cara" value="t"><label for="sc_11">Suara keras</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_12" name="skrining_chk_12" myid="check_cara" value="t"><label for="sc_12">Ketus</label></div>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea name="skrining_txt_2" id="skrining_txt_2" myid="check_cara" placeholder="Tulis keterangan verbal di sini..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">3.</td>
+                            <td>
+                                <b class="gejala-title">Perilaku</b>
+                                <div>
+                                    <div class="chk"><input type="checkbox" id="sc_13" name="skrining_chk_13" myid="check_cara" value="t"><label for="sc_13">Melempar atau memukul benda/orang lain</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_14" name="skrining_chk_14" myid="check_cara" value="t"><label for="sc_14">Menyerang orang lain</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_15" name="skrining_chk_15" myid="check_cara" value="t"><label for="sc_15">Melukai diri sendiri/orang lain</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_16" name="skrining_chk_16" myid="check_cara" value="t"><label for="sc_16">Merusak lingkungan</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_17" name="skrining_chk_17" myid="check_cara" value="t"><label for="sc_17">Amuk/agresif</label></div>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea name="skrining_txt_3" id="skrining_txt_3" myid="check_cara" placeholder="Tulis keterangan perilaku di sini..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">4.</td>
+                            <td>
+                                <b class="gejala-title">Emosi Tidak Adekuat</b>
+                                <div>
+                                    <div class="chk"><input type="checkbox" id="sc_18" name="skrining_chk_18" myid="check_cara" value="t"><label for="sc_18">Merasa tidak aman dan nyaman rasa terganggu</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_19" name="skrining_chk_19" myid="check_cara" value="t"><label for="sc_19">Dendam dan jengkel</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_20" name="skrining_chk_20" myid="check_cara" value="t"><label for="sc_20">Tidak berdaya</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_21" name="skrining_chk_21" myid="check_cara" value="t"><label for="sc_21">Bermusuhan</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_22" name="skrining_chk_22" myid="check_cara" value="t"><label for="sc_22">Mengamuk</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_23" name="skrining_chk_23" myid="check_cara" value="t"><label for="sc_23">Ingin berkelahi</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_24" name="skrining_chk_24" myid="check_cara" value="t"><label for="sc_24">Menyalahkan dan Menuntut</label></div>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea name="skrining_txt_4" id="skrining_txt_4" myid="check_cara" placeholder="Tulis keterangan emosi di sini..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">5.</td>
+                            <td>
+                                <b class="gejala-title">Intelektual</b>
+                                <div>
+                                    <div class="chk"><input type="checkbox" id="sc_25" name="skrining_chk_25" myid="check_cara" value="t"><label for="sc_25">Mendominasi</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_26" name="skrining_chk_26" myid="check_cara" value="t"><label for="sc_26">Cerewet</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_27" name="skrining_chk_27" myid="check_cara" value="t"><label for="sc_27">Kasar</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_28" name="skrining_chk_28" myid="check_cara" value="t"><label for="sc_28">Berdebat</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_29" name="skrining_chk_29" myid="check_cara" value="t"><label for="sc_29">Meremehkan</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_30" name="skrining_chk_30" myid="check_cara" value="t"><label for="sc_30">Sarkasme</label></div>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea name="skrining_txt_5" id="skrining_txt_5" myid="check_cara" placeholder="Tulis keterangan intelektual di sini..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">6.</td>
+                            <td>
+                                <b class="gejala-title">Spiritual</b>
+                                <div>
+                                    <div class="chk"><input type="checkbox" id="sc_31" name="skrining_chk_31" myid="check_cara" value="t"><label for="sc_31">Merasa diri berkuasa</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_32" name="skrining_chk_32" myid="check_cara" value="t"><label for="sc_32">Merasa diri benar</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_33" name="skrining_chk_33" myid="check_cara" value="t"><label for="sc_33">Mengkritik pendapat orang lain</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_34" name="skrining_chk_34" myid="check_cara" value="t"><label for="sc_34">Menyinggung perasaan orang lain</label></div>
+                                    <div class="chk"><input type="checkbox" id="sc_35" name="skrining_chk_35" myid="check_cara" value="t"><label for="sc_35">Tidak perduli dan kasar</label></div>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea name="skrining_txt_6" id="skrining_txt_6" myid="check_cara" placeholder="Tulis keterangan spiritual di sini..."></textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- ══════════════════════════════════════════
+         TAB ANAK
+    ══════════════════════════════════════════ -->
+    <div class="tab-pane" id="tab_anak">
+        <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-param">Parameter</th>
+                    <th class="col-cat">Kategori 1</th>
+                    <th class="col-cat">Kategori 2</th>
+                    <th class="col-cat">Kategori 3</th>
+                    <th class="col-cat">Kategori 4</th>
+                    <th class="col-cat">Kategori 5</th>
+                    <th class="col-vitals">Vitals</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td>Jalan Napas<br>(Airway)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k1_1" name="anak_aw_k1" value="obstuksi_total" myid="check_cara" label="Obstruksi jalan napas total anak"><label for="a_jn_k1_1">Obstruksi</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k1_2" name="anak_aw_k1_b" value="obstuksi_parsial_distress" myid="check_cara" label="Obstruksi parsial dengan distres pernapasan berat anak"><label for="a_jn_k1_2">Obstruksi parsial (mis. stridor, drooling) dengan distres pernapasan berat</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k1_3" name="anak_aw_k1_c" value="risiko_obstruksi" myid="check_cara" label="Risiko segera terjadinya obstruksi anak"><label for="a_jn_k1_3">Risiko segera terjadinya obstruksi</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k2_1" name="anak_aw_k2" value="obstruksi_parsial_distress_sedang" myid="check_cara" label="Obstruksi parsial dengan distres pernapasan sedang anak"><label for="a_jn_k2_1">Obstruksi parsial (mis. stridor, drooling) dengan distres pernapasan sedang</label></div>
+                        <div class="chk"><input type="radio" id="a_jn_k2_2" name="anak_aw_k2_b" value="risiko_obstruksi_segera" myid="check_cara" label="Risiko obstruksi yang akan segera terjadi anak"><label for="a_jn_k2_2">Risiko obstruksi yang akan segera terjadi</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k3_1" name="anak_aw_k3" value="obstruksi_parsial_aktivitas" myid="check_cara" label="Obstruksi parsial hanya saat aktivitas anak"><label for="a_jn_k3_1">Obstruksi parsial (stridor hanya saat aktivitas, tanpa drooling) dengan distres pernapasan minimal</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k4_1" name="anak_aw_k4" value="tidak_ada_obstruksi" myid="check_cara" label="Tidak ada tanda obstruksi anak Kategori 4"><label for="a_jn_k4_1">Tidak ada tanda obstruksi</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_jn_k5_1" name="anak_aw_k5" value="tidak_ada_obstruksi" myid="check_cara" label="Tidak ada tanda obstruksi anak Kategori 5"><label for="a_jn_k5_1">Tidak ada tanda obstruksi</label></div>
+                    </td>
+                    <td rowspan="4">
+                        <!--<button type="button" class="vitals-btn" id="btn_tanda_vital_anak" name="btn_tanda_vital_anak" myid="check_cara" label="Tombol tanda vital anak">+ Tanda Vital</button> -->
+                        <span class="vital-label">RR</span>
+                        <div class="input-group"><input type="text" name="anak_rr" id="anak_rr" myid="check_cara" label="RR Anak"><span class="unit">X/mnt</span></div>
+                        <span class="vital-label">SPO2</span>
+                        <div class="input-group"><input type="text" name="anak_spo2" id="anak_spo2" myid="check_cara" label="SPO2 Anak"><span class="unit">%</span></div>
+                        <span class="vital-label">TD</span>
+                        <div class="input-group input-group-2"><input type="text" name="anak_bp" id="anak_bp" myid="check_cara" label="TD Systole Anak"><input type="text" name="anak_bp_dias" id="anak_bp_dias" myid="check_cara" label="TD Diastole Anak"><span class="unit">mmHg</span></div>
+                        <span class="vital-label">Nadi</span>
+                        <div class="input-group"><input type="text" name="anak_pr" id="anak_pr" myid="check_cara" label="Nadi Anak"><span class="unit">bpm</span></div>
+                        <span class="vital-label">Suhu</span>
+                        <div class="input-group"><input type="text" name="anak_suhu" id="anak_suhu" myid="check_cara" label="Suhu Anak"><span class="unit">°C</span></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pernapasan<br>(Breathing)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_p_k1_1" name="anak_br_k1" value="henti_napas" myid="check_cara" label="Henti napas anak"><label for="a_p_k1_1">Henti napas</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k1_2" name="anak_br_k1_b" value="hipoventilasi" myid="check_cara" label="Hipoventilasi anak"><label for="a_p_k1_2">Hipoventilasi</label></div>
+                        <div class="chk"><input type="radio" id="a_p_k1_3" name="anak_br_k1_c" value="distress_berat" myid="check_cara" label="Tanda distres pernapasan berat anak"><label for="a_p_k1_3">Tanda distres pernapasan berat: Penggunaan otot bantu napas berat, Retraksi interkostal dan subkostal berat, Sianosis akut</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_p_k2_1" name="anak_br_k2" value="distress_sedang" myid="check_cara" label="Tanda distres pernapasan sedang anak"><label for="a_p_k2_1">Tanda distres pernapasan sedang: Penggunaan otot bantu napas sedang, Retraksi sedang, Takipnea, Pucat</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_p_k3_1" name="anak_br_k3" value="distress_ringan" myid="check_cara" label="Tanda distres pernapasan ringan anak"><label for="a_p_k3_1">Tanda distres pernapasan ringan: Penggunaan otot bantu napas ringan, Retraksi ringan, Perfusi normal</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_p_k4_1" name="anak_br_k4" value="tidak_ada_distress" myid="check_cara" label="Tidak ada tanda distres pernapasan anak Kategori 4"><label for="a_p_k4_1">Tidak ada tanda distres pernapasan</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_p_k5_1" name="anak_br_k5" value="tidak_ada_distress" myid="check_cara" label="Tidak ada tanda distres pernapasan anak Kategori 5"><label for="a_p_k5_1">Tidak ada tanda distres pernapasan</label></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Sirkulasi<br>(Circulation)</td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_s_k1_1" name="anak_cr_k1" value="henti_jantung" myid="check_cara" label="Henti jantung atau bradikardia berat anak"><label for="a_s_k1_1">Henti jantung atau bradikardia berat (mis. HR &lt;60 bpm pada bayi)</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k1_2" name="anak_cr_k1_b" value="syok_berat" myid="check_cara" label="Tanda syok berat anak"><label for="a_s_k1_2">Tanda syok berat: Nadi perifer tidak teraba, Pucat, dingin, lembap, mottled, Takikardia berat, Refill kapiler &gt;4 detik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k1_3" name="anak_cr_k1_c" value="perdarahan_masif" myid="check_cara" label="Perdarahan tidak terkontrol anak"><label for="a_s_k1_3">Perdarahan tidak terkontrol</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_s_k2_1" name="anak_cr_k2" value="tanda_syok" myid="check_cara" label="Tanda syok anak Kategori 2"><label for="a_s_k2_1">Tanda syok: Nadi perifer lemah/thready, Pucat, dingin, Takikardia sedang, Refill kapiler 3-4 detik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k2_2" name="anak_cr_k2_b" value="dehidrasi_berat" myid="check_cara" label="Tanda dehidrasi berat anak"><label for="a_s_k2_2">Tanda dehidrasi berat (&gt;5 tanda)*</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k2_3" name="anak_cr_k2_c" value="kehilangan_darah_berat" myid="check_cara" label="Kehilangan darah berat anak"><label for="a_s_k2_3">Kehilangan darah berat</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_s_k3_1" name="anak_cr_k3" value="hemodinamik_ringan" myid="check_cara" label="Gangguan hemodinamik ringan anak"><label for="a_s_k3_1">Gangguan hemodinamik ringan: Nadi perifer teraba, Pucat, hangat, Takikardia ringan, Refill kapiler 2 detik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k3_2" name="anak_cr_k3_b" value="dehidrasi_sedang" myid="check_cara" label="Tanda dehidrasi sedang anak"><label for="a_s_k3_2">Tanda dehidrasi sedang (3-5 tanda)*</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k3_3" name="anak_cr_k3_c" value="kehilangan_darah_sedang_berat" myid="check_cara" label="Kehilangan darah sedang-berat anak"><label for="a_s_k3_3">Kehilangan darah sedang-berat</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_s_k4_1" name="anak_cr_k4" value="tidak_ada_gangguan" myid="check_cara" label="Tidak ada tanda gangguan hemodinamik Kategori 4"><label for="a_s_k4_1">Tidak ada tanda gangguan hemodinamik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k4_2" name="anak_cr_k4_b" value="dehidrasi_ringan" myid="check_cara" label="Kurang dari 3 tanda dehidrasi anak"><label for="a_s_k4_2">Kurang dari 3 tanda dehidrasi*</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k4_3" name="anak_cr_k4_c" value="perdarahan_ringan" myid="check_cara" label="Perdarahan ringan anak"><label for="a_s_k4_3">Perdarahan ringan</label></div>
+                    </td>
+                    <td>
+                        <div class="chk"><input type="radio" id="a_s_k5_1" name="anak_cr_k5" value="tidak_ada_gangguan" myid="check_cara" label="Tidak ada tanda gangguan hemodinamik Kategori 5"><label for="a_s_k5_1">Tidak ada tanda gangguan hemodinamik</label></div>
+                        <div class="chk"><input type="radio" id="a_s_k5_2" name="anak_cr_k5_b" value="tidak_dehidrasi" myid="check_cara" label="Tidak ada tanda dehidrasi anak"><label for="a_s_k5_2">Tidak ada tanda dehidrasi*</label></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pemeriksaan Lain<br>(Disability, dll)</td>
+                    <td colspan="5" style="background:#e8f4fd;font-size:11px;color:#555">
+                        *Catatan Tanda Dehidrasi: Penurunan turgor jaringan; waktu refill kapiler memanjang; mata cekung; tidak ada air mata; membran mukosa kering; penurunan produksi urin atau popok basah; takikardia; nadi lemah; aktivitas menurun dan tampak sakit.
+                    </td>
+                </tr>
+
+                <!-- KATEGORI ATS ANAK -->
+                <tr>
+                    <td>Kategori ATS</td>
+                    <td><div class="chk"><input type="radio" id="a_ats1" name="ats_kategori_ats" value="1" myid="check_cara" label="Kategori resusitasi anak"><label for="a_ats1">Resusitasi</label></div></td>
+                    <td><div class="chk"><input type="radio" id="a_ats2" name="ats_kategori_ats" value="2" myid="check_cara" label="Kategori emergency anak"><label for="a_ats2">Emergency</label></div></td>
+                    <td><div class="chk"><input type="radio" id="a_ats3" name="ats_kategori_ats" value="3" myid="check_cara" label="Kategori urgent anak"><label for="a_ats3">Urgent</label></div></td>
+                    <td><div class="chk"><input type="radio" id="a_ats4" name="ats_kategori_ats" value="4" myid="check_cara" label="Kategori less urgent anak"><label for="a_ats4">Less Urgent</label></div></td>
+                    <td><div class="chk"><input type="radio" id="a_ats5" name="ats_kategori_ats" value="5" myid="check_cara" label="Kategori non urgent anak"><label for="a_ats5">Non Urgent</label></div></td>
+                    <td class="bg-dark cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_ats6" name="ats_kategori_ats" value="6" myid="check_cara" label="Kategori DOA anak"><label for="a_ats6" class="txt-white">DOA</label></div></td>
+                </tr>
+
+                <!-- RESPONSE TIME ANAK -->
+                <tr style="text-align:center">
+                    <td style="text-align:left">Response Time</td>
+                    <td>0 Menit</td><td>≤ 10 Menit</td><td>≤ 30 Menit</td><td>≤ 60 Menit</td><td>≤ 120 Menit</td>
+                    <td class="bg-dark txt-white">60 Menit</td>
+                </tr>
+
+                <!-- LABEL ANAK -->
+                <tr>
+                    <td>Label / Prioritas</td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_lb1" name="ats_label_anak" value="1" myid="check_cara" label="Label merah resusitasi anak"><label for="a_lb1" class="txt-white">Merah</label></div></td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_lb2" name="ats_label_anak" value="2" myid="check_cara" label="Label merah emergency anak"><label for="a_lb2" class="txt-white">Merah</label></div></td>
+                    <td class="bg-warning cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_lb3" name="ats_label_anak" value="3" myid="check_cara" label="Label kuning urgent anak"><label for="a_lb3" class="txt-white">Kuning</label></div></td>
+                    <td class="bg-warning cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_lb4" name="ats_label_anak" value="4" myid="check_cara" label="Label kuning less urgent anak"><label for="a_lb4" class="txt-white">Kuning</label></div></td>
+                    <td class="bg-success cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_lb5" name="ats_label_anak" value="5" myid="check_cara" label="Label hijau non urgent anak"><label for="a_lb5" class="txt-white">Hijau</label></div></td>
+                    <td class="bg-dark cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_lb6" name="ats_label_anak" value="6" myid="check_cara" label="Label hitam DOA anak"><label for="a_lb6" class="txt-white">Hitam</label></div></td>
+                </tr>
+
+                <!-- KLB ANAK -->
+                <!--<tr>
+                    <td>Bila terjadi KLB</td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb1" name="ats_klb" value="1" myid="check_cara" label="KLB merah anak"><label for="a_klb1" class="txt-white">Merah</label></div></td>
+                    <td class="bg-danger cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb2" name="ats_klb" value="2" myid="check_cara" label="KLB merah 2 anak"><label for="a_klb2" class="txt-white">Merah</label></div></td>
+                    <td class="bg-warning cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb3" name="ats_klb" value="3" myid="check_cara" label="KLB kuning anak"><label for="a_klb3" class="txt-white">Kuning</label></div></td>
+                    <td class="bg-success cell-center" colspan="2"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb4" name="ats_klb" value="4" myid="check_cara" label="KLB hijau anak"><label for="a_klb4" class="txt-white">Hijau</label></div></td>
+                    <td class="bg-dark cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_klb5" name="ats_klb" value="5" myid="check_cara" label="KLB hitam anak"><label for="a_klb5" class="txt-white">Hitam</label></div></td>
+		</tr> -->
+
+                <!-- KATEGORI KEGAWATAN ANAK -->
+                <tr>
+                    <td>Kategori Kegawatan</td>
+                    <td colspan="2" class="cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_keg_t" name="ats_kegawatan" value="t" myid="check_cara" label="True emergency anak"><label for="a_keg_t">True Emergency</label></div></td>
+                    <td colspan="4" class="cell-center"><div class="chk" style="justify-content:center"><input type="radio" id="a_keg_f" name="ats_kegawatan" value="f" myid="check_cara" label="False emergency anak"><label for="a_keg_f">False Emergency</label></div></td>
+                </tr>
+
+                <!-- SKRINING PSIKIATRI ANAK -->
+                <tr>
+                    <td>Skrining Gawat Darurat Psikiatri</td>
+                    <td colspan="6">
+                        <div style="display:flex; gap: 20px;">
+                            <div class="chk">
+                                <input type="radio" id="anak_psikiatri_ada" name="anak_skrinning_psikiatri"
+                                    value="ada" myid="check_cara" onchange="toggleSkriningPsikiatriAnak()">
+                                <label for="anak_psikiatri_ada">Ada</label>
+                            </div>
+                            <div class="chk">
+                                <input type="radio" id="anak_psikiatri_tidak" name="anak_skrinning_psikiatri"
+                                    value="tidak" myid="check_cara" onchange="toggleSkriningPsikiatriAnak()" checked>
+                                <label for="anak_psikiatri_tidak">Tidak Ada</label>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Catatan</td>
+                    <td colspan="6">
+                        <textarea name="anak_catatan_kegawatan" id="anak_catatan_kegawatan"
+                                myid="check_cara" rows="2" placeholder="Isi catatan tambahan di sini..."></textarea>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+        </div><!-- tbl-wrap -->
+
+        <!-- DETAIL SKRINING PSIKIATRI ANAK -->
+        <div id="wrap_skrining_psikiatri_anak" style="display: none; margin-top: 25px;">
+            <div class="skrining-title">Triase Skrining Kegawatdaruratan Psikiatri (Anak)</div>
+            <div class="tbl-wrap">
+                <table class="skrining-table">
+                    <thead>
+                        <tr>
+                            <th class="col-no">No.</th>
+                            <th class="col-gejala">Tanda dan Gejala</th>
+                            <th class="col-ket">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="col-no">1.</td>
+                            <td>
+                                <b class="gejala-title">Fisik</b>
+                                <div class="chk"><input type="checkbox" id="a_sc_1" name="anak_skrining_chk_1" myid="check_cara" value="t"><label for="a_sc_1">Muka merah dan tegang</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_2" name="anak_skrining_chk_2" myid="check_cara" value="t"><label for="a_sc_2">Mata melotot/pandangan tajam</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_3" name="anak_skrining_chk_3" myid="check_cara" value="t"><label for="a_sc_3">Tangan mengepal</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_4" name="anak_skrining_chk_4" myid="check_cara" value="t"><label for="a_sc_4">Rahang mengatup</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_5" name="anak_skrining_chk_5" myid="check_cara" value="t"><label for="a_sc_5">Postur tubuh kaku</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_6" name="anak_skrining_chk_6" myid="check_cara" value="t"><label for="a_sc_6">Jalan mondar-mandir</label></div>
+                            </td>
+                            <td><textarea name="anak_skrining_txt_1" id="anak_skrining_txt_1" myid="check_cara" placeholder="Tulis keterangan fisik di sini..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">2.</td>
+                            <td>
+                                <b class="gejala-title">Verbal</b>
+                                <div class="chk"><input type="checkbox" id="a_sc_7"  name="anak_skrining_chk_7"  myid="check_cara" value="t"><label for="a_sc_7">Bicara kasar</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_8"  name="anak_skrining_chk_8"  myid="check_cara" value="t"><label for="a_sc_8">Suara tinggi, membentak atau berteriak</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_9"  name="anak_skrining_chk_9"  myid="check_cara" value="t"><label for="a_sc_9">Mengancam secara verbal atau fisik</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_10" name="anak_skrining_chk_10" myid="check_cara" value="t"><label for="a_sc_10">Mengumpat dengan kata-kata kotor</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_11" name="anak_skrining_chk_11" myid="check_cara" value="t"><label for="a_sc_11">Suara keras</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_12" name="anak_skrining_chk_12" myid="check_cara" value="t"><label for="a_sc_12">Ketus</label></div>
+                            </td>
+                            <td><textarea name="anak_skrining_txt_2" id="anak_skrining_txt_2" myid="check_cara" placeholder="Tulis keterangan verbal di sini..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">3.</td>
+                            <td>
+                                <b class="gejala-title">Perilaku</b>
+                                <div class="chk"><input type="checkbox" id="a_sc_13" name="anak_skrining_chk_13" myid="check_cara" value="t"><label for="a_sc_13">Melempar atau memukul benda/orang lain</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_14" name="anak_skrining_chk_14" myid="check_cara" value="t"><label for="a_sc_14">Menyerang orang lain</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_15" name="anak_skrining_chk_15" myid="check_cara" value="t"><label for="a_sc_15">Melukai diri sendiri/orang lain</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_16" name="anak_skrining_chk_16" myid="check_cara" value="t"><label for="a_sc_16">Merusak lingkungan</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_17" name="anak_skrining_chk_17" myid="check_cara" value="t"><label for="a_sc_17">Amuk/agresif</label></div>
+                            </td>
+                            <td><textarea name="anak_skrining_txt_3" id="anak_skrining_txt_3" myid="check_cara" placeholder="Tulis keterangan perilaku di sini..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">4.</td>
+                            <td>
+                                <b class="gejala-title">Emosi Tidak Adekuat</b>
+                                <div class="chk"><input type="checkbox" id="a_sc_18" name="anak_skrining_chk_18" myid="check_cara" value="t"><label for="a_sc_18">Merasa tidak aman dan nyaman</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_19" name="anak_skrining_chk_19" myid="check_cara" value="t"><label for="a_sc_19">Dendam dan jengkel</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_20" name="anak_skrining_chk_20" myid="check_cara" value="t"><label for="a_sc_20">Tidak berdaya</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_21" name="anak_skrining_chk_21" myid="check_cara" value="t"><label for="a_sc_21">Bermusuhan</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_22" name="anak_skrining_chk_22" myid="check_cara" value="t"><label for="a_sc_22">Mengamuk</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_23" name="anak_skrining_chk_23" myid="check_cara" value="t"><label for="a_sc_23">Ingin berkelahi</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_24" name="anak_skrining_chk_24" myid="check_cara" value="t"><label for="a_sc_24">Menyalahkan dan Menuntut</label></div>
+                            </td>
+                            <td><textarea name="anak_skrining_txt_4" id="anak_skrining_txt_4" myid="check_cara" placeholder="Tulis keterangan emosi di sini..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">5.</td>
+                            <td>
+                                <b class="gejala-title">Intelektual</b>
+                                <div class="chk"><input type="checkbox" id="a_sc_25" name="anak_skrining_chk_25" myid="check_cara" value="t"><label for="a_sc_25">Mendominasi</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_26" name="anak_skrining_chk_26" myid="check_cara" value="t"><label for="a_sc_26">Cerewet</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_27" name="anak_skrining_chk_27" myid="check_cara" value="t"><label for="a_sc_27">Kasar</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_28" name="anak_skrining_chk_28" myid="check_cara" value="t"><label for="a_sc_28">Berdebat</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_29" name="anak_skrining_chk_29" myid="check_cara" value="t"><label for="a_sc_29">Meremehkan</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_30" name="anak_skrining_chk_30" myid="check_cara" value="t"><label for="a_sc_30">Sarkasme</label></div>
+                            </td>
+                            <td><textarea name="anak_skrining_txt_5" id="anak_skrining_txt_5" myid="check_cara" placeholder="Tulis keterangan intelektual di sini..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="col-no">6.</td>
+                            <td>
+                                <b class="gejala-title">Spiritual</b>
+                                <div class="chk"><input type="checkbox" id="a_sc_31" name="anak_skrining_chk_31" myid="check_cara" value="t"><label for="a_sc_31">Merasa diri berkuasa</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_32" name="anak_skrining_chk_32" myid="check_cara" value="t"><label for="a_sc_32">Merasa diri benar</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_33" name="anak_skrining_chk_33" myid="check_cara" value="t"><label for="a_sc_33">Mengkritik pendapat orang lain</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_34" name="anak_skrining_chk_34" myid="check_cara" value="t"><label for="a_sc_34">Menyinggung perasaan orang lain</label></div>
+                                <div class="chk"><input type="checkbox" id="a_sc_35" name="anak_skrining_chk_35" myid="check_cara" value="t"><label for="a_sc_35">Tidak perduli dan kasar</label></div>
+                            </td>
+                            <td><textarea name="anak_skrining_txt_6" id="anak_skrining_txt_6" myid="check_cara" placeholder="Tulis keterangan spiritual di sini..."></textarea></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    
+    </div><!-- tab_anak -->
+
+   <!-- ── Signature Box ── -->
+    <div class="sig-box">
+        <input type="hidden" name="paraf_employee" id="paraf_employee" data-name="paraf" data-id="employee" value="" myid="check_cara">
+        <div class="sig-preview" onclick="document.getElementById('CreateTTD').click()">
+            <div id="back_img_employee" class="sig-empty">
+                <span style="font-style: italic; color: #888;">Klik untuk TTD</span>
+            </div>
+            <img id="image_paraf_0" src="" alt="Tanda Tangan" style="display:none; width:100%; height:100%; object-fit:contain;">
+        </div>
+
+        <div class="no-print" style="margin-top: 5px;">
+            <button type="button" id="CreateTTD" class="sig-btn" data-id="employee">
+                <i class="fa fa-edit"></i> TTD PENTABLET
+            </button>
+        </div>
+
+        <div class="sig-name">{VPETUGAS_TRIASE}</div>
+        <div class="sig-role" style="margin-bottom: 10px;">Petugas Triase</div>
+
+	<div class="sig-datetime" style="display: flex; gap: 5px; justify-content: center; align-items: center; font-size: 12px;">
+		<input type="date" name="tanggal_ttd" id="tanggal_ttd" myid="check_cara" class="form-control" style="padding: 4px; border: 1px solid #ccc; border-radius: 4px;">
+		<input type="time" name="waktu_ttd" id="waktu_ttd" myid="check_cara" class="form-control" style="padding: 4px; border: 1px solid #ccc; border-radius: 4px;">
+	</div>
+    </div>
+
+    <input type="hidden" name="active_tab" id="active_tab" value="dewasa">
+
+</form>
+</div>
+
+<script>
+
+/* ── Fungsi Toggle DOA ── */
+function toggleDOA() {
+    var jenisKasus = document.getElementById('jenis_kasus').value;
+    var wrapWaktu  = document.getElementById('waktu_meninggal_wrap');
+
+    if (jenisKasus === 'DOA') {
+        wrapWaktu.style.display = 'block';
+        document.getElementById('waktu_meninggal').setAttribute('required','required');
+        // Pasang listener agar saat waktu_meninggal diisi → trigger DOA
+        document.getElementById('waktu_meninggal')
+            .addEventListener('change', applyDOAIfComplete);
+    } else {
+        wrapWaktu.style.display = 'none';
+        document.getElementById('waktu_meninggal').removeAttribute('required');
+        document.getElementById('waktu_meninggal').value = '';
+        document.getElementById('waktu_meninggal')
+            .removeEventListener('change', applyDOAIfComplete);
+        setFormDOAReadonly(false); // kembalikan form ke normal
+    }
+}
+
+function applyDOAIfComplete() {
+    var waktu = document.getElementById('waktu_meninggal').value;
+    if (!waktu) return;
+
+    // Set ATS DOA (value=6) dan Label Hitam (value=6) untuk dewasa & anak
+    ['dats_kategori_ats','dats_label_dewasa'].forEach(function(name){
+        var r = document.querySelector('input[name="'+name+'"][value="6"]');
+        if (r) r.checked = true;
+    });
+    ['ats_kategori_ats','ats_label_anak'].forEach(function(name){
+        var r = document.querySelector('input[name="'+name+'"][value="6"]');
+        if (r) r.checked = true;
+    });
+
+    document.querySelectorAll('input[name="dats_kegawatan"], input[name="ats_kegawatan"]')
+            .forEach(function(r){ r.checked = false; });
+
+    // Jadikan seluruh input lain readonly
+    setFormDOAReadonly(true);
+}
+
+function setFormDOAReadonly(isReadonly) {
+    var form = document.getElementById('form_triase_main');
+    // Semua input/select/textarea kecuali jenis_kasus & waktu_meninggal
+    var keepEditable = ['jenis_kasus','waktu_meninggal'];
+
+    form.querySelectorAll('input, select, textarea').forEach(function(el) {
+        if (keepEditable.indexOf(el.name) !== -1) return;
+        // ATS & Label tetap dikelola otomatis, jangan diubah di sini
+        // if (['dats_kategori_ats','dats_label_dewasa','ats_kategori_ats','ats_label_anak']
+        //   .indexOf(el.name) !== -1) return;
+
+        if (isReadonly) {
+            el.setAttribute('disabled','disabled');
+        } else {
+            el.removeAttribute('disabled');
+        }
+    });
+}
+
+function toggleLainnya() {
+    var caradatang = document.getElementById('cara_datang').value;
+    var wrapWaktuMeninggal = document.getElementById('cara_datang_lainnya_wrap');
+    
+    if (caradatang === 'Lainnya') {
+        wrapWaktuMeninggal.style.display = 'block';
+        document.getElementById('cara_datang_lainnya').setAttribute('required', 'required');
+    } else {
+        wrapWaktuMeninggal.style.display = 'none';
+        document.getElementById('cara_datang_lainnya').removeAttribute('required');
+        document.getElementById('cara_datang_lainnya').value = ''; // Reset nilai
+    }
+}
+
+/* ── Fungsi Toggle Skrining Psikiatri ── */
+function toggleSkriningPsikiatri() {
+    var radioVal = document.querySelector('input[name="skrinning_psikiatri"]:checked').value;
+    var wrapSkrining = document.getElementById('wrap_skrining_psikiatri');
+    
+    if (radioVal === 'ada') {
+        wrapSkrining.style.display = 'block';
+        // Memberikan attr wajib isi jika diperlukan (opsional tergantung flow UI Anda)
+        // document.querySelector('textarea[name="skrining_txt_1"]').setAttribute('required', 'required');
+    } else {
+        wrapSkrining.style.display = 'none';
+        // Hapus attr wajib isi jika di hide
+        // document.querySelector('textarea[name="skrining_txt_1"]').removeAttribute('required');
+    }
+}
+
+/* ── Tab switcher ── */
+function switchTab(tabName, clickedBtn) {
+    document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.getElementById('tab_' + tabName).classList.add('active');
+
+    var btn = clickedBtn || document.querySelector('.tab-btn[data-tab="' + tabName + '"]');
+    if (btn) btn.classList.add('active');
+
+    var hiddenTab = document.getElementById('active_tab');
+    if (hiddenTab) hiddenTab.value = tabName;
+}
+
+/* ── Auto-deteksi tab anak saat load (edit/view mode) ── */
+function detectAndSwitchTab() {
+    // Prioritas 1: cek hidden field active_tab yang ikut tersimpan di data_json
+    var hiddenTab = document.getElementById('active_tab');
+    if (hiddenTab && hiddenTab.value === 'anak') {
+        switchTab('anak');
+        return;
+    }
+
+    // Prioritas 2: deteksi dari ada-tidaknya isian di tab anak
+    var tabAnak = document.getElementById('tab_anak');
+    if (!tabAnak) return;
+
+    // Ambil semua radio yang checked, tapi abaikan radio default "Tidak Ada" pada skrining psikiatri
+    var checkedRadios = Array.from(tabAnak.querySelectorAll('input[type="radio"]:checked'))
+        .filter(function(r) {
+            return !(r.name === 'anak_skrinning_psikiatri' && r.value === 'tidak');
+        });
+
+    var hasData = checkedRadios.length > 0
+               || tabAnak.querySelector('input[type="checkbox"]:checked') !== null
+               || Array.from(tabAnak.querySelectorAll('input[type="text"]'))
+                       .some(function(i){ return i.value.trim() !== ''; })
+               || Array.from(tabAnak.querySelectorAll('textarea'))
+                       .some(function(t){ return t.value.trim() !== ''; });
+
+    if (hasData) {
+        switchTab('anak');
+        var psikAnak = document.querySelector('input[name="anak_skrinning_psikiatri"]:checked');
+        if (psikAnak && psikAnak.value === 'ada') {
+            var wrap = document.getElementById('wrap_skrining_psikiatri_anak');
+            if (wrap) wrap.style.display = 'block';
+        }
+    }
+}
+
+/* ── Toggle skrining psikiatri TAB ANAK ── */
+function toggleSkriningPsikiatriAnak() {
+    var radioVal = document.querySelector('input[name="anak_skrinning_psikiatri"]:checked');
+    if (!radioVal) return;
+    var wrap = document.getElementById('wrap_skrining_psikiatri_anak');
+    wrap.style.display = (radioVal.value === 'ada') ? 'block' : 'none';
+}
+
+/* ── Kumpulkan data form sebagai JSON ── */
+function collectFormDataAsJSON() {
+    var form = document.getElementById('form_triase_main');
+    var jsonData = {};
+    var elements = form.querySelectorAll('[myid="check_cara"]');
+
+    elements.forEach(function(el) {
+        var name  = el.getAttribute('name');
+        var type  = el.getAttribute('type');
+        var label = el.getAttribute('label') || '';
+        if (!name) return;
+
+        if (type === 'radio' || type === 'checkbox') {
+            if (el.checked) {
+                jsonData[name] = { value: el.value, label: label, type: type };
+            }
+        } else {
+            jsonData[name] = {
+                value: el.value,
+                label: label,
+                type: type || el.tagName.toLowerCase()
+            };
+        }
+    });
+    return jsonData;
+}
+
+
+function setupUncheckableRadios(form) {
+    if (!form) return;
+    var skipAtslabel = [
+        'dats_kategori_ats','dats_label_dewasa',
+        'ats_kategori_ats','ats_label_anak'
+    ];
+
+    form.querySelectorAll('input[type="radio"]').forEach(function(radio) {
+        if (skipAtslabel.indexOf(radio.name) !== -1) return; // ← Lewati ATS & Label
+
+        radio.addEventListener('click', function() {
+            if (this.dataset.wasChecked === 'true') {
+                this.checked = false;
+                this.dataset.wasChecked = 'false';
+                // Trigger kalkulasi ulang saat radio di-uncheck
+                if (radio.name.indexOf('anak_') === 0 || radio.name.match(/_k(\d)/)) {
+                    autoCalculateATSAnak();
+                } else {
+                    autoCalculateATSDewasa();
+                }
+            } else {
+                form.querySelectorAll('input[name="' + this.name + '"]')
+                    .forEach(function(r){ r.dataset.wasChecked = 'false'; });
+                this.dataset.wasChecked = 'true';
+            }
+        });
+    });
+}
+
+
+/* ── AUTO KALKULASI ATS BERDASARKAN PILIHAN PARAMETER ── */
+function autoCalculateATSDewasa() {
+    var tabDewasa = document.getElementById('tab_dewasa');
+
+    // Nama radio yang DIKECUALIKAN dari kalkulasi (bukan parameter klinis)
+    var skipNames = ['dats_kategori_ats','dats_label_dewasa','dats_kegawatan',
+                     'skrinning_psikiatri','dats_klb'];
+
+    var minCat = null;
+
+    tabDewasa.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+
+        var val = radio.value;
+        var cat = null;
+        if      (val.indexOf('r_')  === 0) cat = 1;
+        else if (val.indexOf('e_')  === 0) cat = 2;
+        else if (val.indexOf('u_')  === 0) cat = 3;
+        else if (val.indexOf('lu_') === 0) cat = 4;
+        else if (val.indexOf('nu_') === 0) cat = 5;
+
+        if (cat !== null && (minCat === null || cat < minCat)) minCat = cat;
+    });
+
+    if (minCat === null) {
+        // Tidak ada yang dipilih → kosongkan ATS & Label
+        tabDewasa.querySelectorAll('input[name="dats_kategori_ats"], input[name="dats_label_dewasa"]')
+                 .forEach(function(r){ r.checked = false; });
+        return;
+    }
+
+    // Set ATS
+    var atsRadio = tabDewasa.querySelector('input[name="dats_kategori_ats"][value="' + minCat + '"]');
+    if (atsRadio) atsRadio.checked = true;
+
+    // Set Label = ATS (sama nomor)
+    var lblRadio = tabDewasa.querySelector('input[name="dats_label_dewasa"][value="' + minCat + '"]');
+    if (lblRadio) lblRadio.checked = true;
+
+    var kegVal = (minCat <= 2) ? 't' : 'f';
+    var kegRadio = tabDewasa.querySelector('input[name="dats_kegawatan"][value="' + kegVal + '"]');
+    if (kegRadio) kegRadio.checked = true;
+}
+
+function autoCalculateATSAnak() {
+    var tabAnak = document.getElementById('tab_anak');
+    var skipNames = ['ats_kategori_ats','ats_label_anak','ats_kegawatan',
+                     'anak_skrinning_psikiatri','ats_klb'];
+
+    var minCat = null;
+
+    tabAnak.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+
+        // nama radio anak mengandung _k1, _k2, dst
+        var m = radio.name.match(/_k(\d)/);
+        if (m) {
+            var cat = parseInt(m[1]);
+            if (minCat === null || cat < minCat) minCat = cat;
+        }
+    });
+
+    if (minCat === null) {
+        tabAnak.querySelectorAll('input[name="ats_kategori_ats"], input[name="ats_label_anak"]')
+               .forEach(function(r){ r.checked = false; });
+        return;
+    }
+
+    var atsRadio = tabAnak.querySelector('input[name="ats_kategori_ats"][value="' + minCat + '"]');
+    if (atsRadio) atsRadio.checked = true;
+
+    var lblRadio = tabAnak.querySelector('input[name="ats_label_anak"][value="' + minCat + '"]');
+    if (lblRadio) lblRadio.checked = true;
+
+    var kegVal = (minCat <= 2) ? 't' : 'f';
+    var kegRadio = tabAnak.querySelector('input[name="ats_kegawatan"][value="' + kegVal + '"]');
+    if (kegRadio) kegRadio.checked = true;
+}
+
+/* ── Pasang event listener ke semua radio parameter klinis ── */
+function setupAutoFillListeners() {
+    var skipNames = ['dats_kategori_ats','dats_label_dewasa','dats_kegawatan','skrinning_psikiatri','dats_klb',
+                     'ats_kategori_ats','ats_label_anak','ats_kegawatan','anak_skrinning_psikiatri','ats_klb'];
+
+    document.querySelectorAll('#tab_dewasa input[type="radio"]').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+        radio.addEventListener('change', autoCalculateATSDewasa);
+    });
+
+    document.querySelectorAll('#tab_anak input[type="radio"]').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+        radio.addEventListener('change', autoCalculateATSAnak);
+    });
+}
+
+/* ── Jadikan baris ATS & Label readonly secara visual ── */
+function makeATSLabelReadonly() {
+    var readonlyNames = [
+        'dats_kategori_ats', 'dats_label_dewasa', 'dats_kegawatan',
+        'ats_kategori_ats',  'ats_label_anak',    'ats_kegawatan'
+    ];
+
+    readonlyNames.forEach(function(name) {
+        document.querySelectorAll('input[name="' + name + '"]').forEach(function(r) {
+            // 1. Blokir klik manual pada radio button
+            r.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            });
+            
+            // 2. Cari baris tr terdekat dan tambahkan class readonly
+            var tr = r.closest('tr');
+            if (tr) {
+                tr.classList.add('row-readonly');
+            }
+        });
+    });
+}
+
+function determineTriaseCategoryAnak() {
+    var tabAnak = document.getElementById('tab_anak');
+    if (!tabAnak) return null;
+
+    var skipNames = ['ats_kategori_ats','ats_label_anak','ats_kegawatan',
+                     'anak_skrinning_psikiatri','ats_klb'];
+
+    // Cek DOA
+    var jenisKasus = document.getElementById('jenis_kasus');
+    var waktuMeninggal = document.getElementById('waktu_meninggal');
+    if (jenisKasus && jenisKasus.value === 'DOA' &&
+        waktuMeninggal && waktuMeninggal.value.trim() !== '') {
+        return { kategori: 6, label: 'Hitam', isDoA: true, kegawatan: '' };
+    }
+
+    var minCat = null;
+
+    tabAnak.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
+        if (skipNames.indexOf(radio.name) !== -1) return;
+
+        // Radio anak diberi nama dengan pola _k1, _k2, _k3, dst
+        var m = radio.name.match(/_k(\d)/);
+        if (m) {
+            var cat = parseInt(m[1]);
+            if (minCat === null || cat < minCat) minCat = cat;
+        }
+    });
+
+    if (minCat === null) return null;
+
+    var label = '', kegawatan = '';
+    if (minCat <= 2)      { label = 'Merah';  kegawatan = 'True Emergency'; }
+    else if (minCat <= 4) { label = 'Kuning'; kegawatan = 'False Emergency'; }
+    else                  { label = 'Hijau';  kegawatan = 'False Emergency'; }
+
+    return { kategori: minCat, label: label, kegawatan: kegawatan, isDoA: false };
+}
+
+// TTD PENTABLET
+$(document).off('click','#CreateTTD').on('click','#CreateTTD', function(){
+    ttd_paraf($(this).attr('data-id'));
+});
+
+function ttd_paraf(id) {
+    // Ambil elemen petugas jika ada, fallback ke string kosong alih-alih template tag statis
+    var elPetugas = document.getElementById('petugas');
+    var pid = elPetugas ? elPetugas.value : '';
+    
+    // Set regpid menjadi string kosong karena tidak digunakan di scope ini
+    var regpid = ''; 
+    
+    PopupCenter(
+        'index.php?mod=ttd_pentablet_2&cmd=ttd_pentablet_2&jenis=' + id
+        + '&pid=' + pid + '&regpid=' + regpid,
+        'pop', 800, 400
+    );
+}
+
+// Dipanggil oleh window popup setelah TTD selesai
+function tampil_ttd_2(x, y) {
+    if (y) {
+        $('#back_img_' + x).css('display', 'none');
+        $('#paraf_' + x).val(y);
+        $('#image_paraf_0').attr('src', y).css('display', 'block');
+    } else {
+        $('#back_img_' + x).css('display', 'flex');
+        $('#paraf_' + x).val('');
+        $('#image_paraf_0').attr('src', '').css('display', 'none');
+    }
+}
+
+function PopupCenter(url, title, w, h) {
+    var sl = window.screenLeft !== undefined ? window.screenLeft : screen.left;
+    var st = window.screenTop  !== undefined ? window.screenTop  : screen.top;
+    var sw = window.innerWidth  || document.documentElement.clientWidth  || screen.width;
+    var sh = window.innerHeight || document.documentElement.clientHeight || screen.height;
+    
+    // Sedikit penyesuaian offset agar popup lebih center
+    var left = ((sw / 2) - (w / 2)) + sl;
+    var top  = ((sh / 2) - (h / 2)) + st;
+    
+    var win  = window.open(url, title,
+        'scrollbars=yes,width=' + w + ',height=' + h + ',top=' + top + ',left=' + left);
+    if (window.focus) win.focus();
+}
+
+function autoFillDateTime() {
+    const now = new Date();
+    const elDate = document.getElementById("tanggal_ttd");
+    const elTime = document.getElementById("waktu_ttd");
+
+    if (elDate && !elDate.value) {
+        elDate.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    }
+    if (elTime && !elTime.value) {
+        elTime.value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+}
+
+</script>
