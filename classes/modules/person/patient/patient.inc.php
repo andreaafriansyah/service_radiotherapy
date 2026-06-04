@@ -13810,7 +13810,7 @@ WHERE A.did=0";
 
     function sub_patient_inside($base)/*{{{*/
     {		
-		$base->db->debug=true;
+		//if($this->S['userdata']->pid == 1) $base->db->debug=true;
 		if(($this->get_var('mod') == 'bloodbank_order') || ($this->get_var('mod') == 'hemodialisa_order')) {
 			$tpl = $base->_get_tpl('patient_list_rawat2.html');
 			$vsearch = $this->get_var('search');
@@ -13930,11 +13930,11 @@ WHERE A.did=0";
 					b.surat_jamin_masuk,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.no_reg as regnum 
 					, b.firm_txt,  (CASE WHEN b.peid IS NOT NULL THEN b.is_rujuk 
                               WHEN b.peid is null AND b.referrer_internal_dr IS NOT NULL THEN b.is_rujuk END) as is_rujuk, 
-					d.name_real as nama_perujuk
+					(case when d.pid = 0 then '' else d.name_real end) as nama_perujuk	
                	FROM regpatient b
-			   	LEFT JOIN person a ON a.pid = b.pid
-			   	LEFT JOIN perjanjian_for_backup c ON c.peid = b.peid
-              	LEFT JOIN person d ON d.pid = (CASE WHEN b.peid IS NOT NULL THEN c.create_id WHEN b.peid is null AND b.referrer_internal_dr IS NOT NULL THEN b.referrer_internal_dr END)
+		LEFT JOIN person a ON a.pid = b.pid
+		LEFT JOIN perjanjian_for_backup c ON c.peid = b.peid
+              	LEFT JOIN person d ON d.pid = (CASE WHEN b.peid IS NOT null and c.is_rujuk is true THEN c.create_id WHEN b.peid is null AND b.referrer_internal_dr IS NOT NULL THEN b.referrer_internal_dr END)	
 				LEFT JOIN department e ON e.did = b.current_dept_nr
                	WHERE  b.is_perjanjian='f' $addsql 
 		";		
@@ -14394,7 +14394,7 @@ WHERE A.did=0";
 				$rujukan_txt = '';
 				if ($rs->fields['is_rujuk'] == 't'){
 					$rujukan_txt = "<br><font color='red'>Rujuk Internal dari : ".$rs->fields['nama_perujuk']." </font>";
-				}else if($rs->fields['is_rujuk'] == 'f'){
+				}else if($rs->fields['is_rujuk'] == 'f' && $rs->fields['nama_perujuk'] != ''){
 					$rujukan_txt = "<br><font color='red'>Konsul Internal dari : ".$rs->fields['nama_perujuk']." </font>";
 				}
 
