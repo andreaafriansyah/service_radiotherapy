@@ -1659,7 +1659,7 @@ class Registrasi_UGD extends Patient
     $sql_triase = "SELECT * FROM patient_triase WHERE ptrid = '".$ptrid."'";
     $rs_triase = $base->dbquery($sql_triase);
 
-    $alid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triage'");
+    $alid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase'");
     if ($rs_triase->fields['pid'] || $pid !='') {
         $record_patient_triase = ['regpid' => $regpid, 'pid' => $pid];
         $record_askep = ['alid' => $alid, 'regpid' => $regpid, 'pid' => $pid];

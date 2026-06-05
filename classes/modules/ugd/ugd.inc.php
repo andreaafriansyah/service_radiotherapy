@@ -1830,7 +1830,7 @@ $findLatestSOAP->moveNext();
 				'adlid' => $adlid,
 				'label' => $triase_label,
 				'label_display' => $label_display,
-				'kategori_ats' => $kategori_ats
+				'kategori_ats' => $kategori_ats_text
 			]);
 			exit;
 		}
