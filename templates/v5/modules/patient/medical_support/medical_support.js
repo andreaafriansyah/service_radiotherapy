@@ -820,6 +820,18 @@ var MedicalSupport = {
                                                 var nk_lab = $('#lab_pa_catatan_klinik').val();
                                                 var tgl_sampling = $('#tgl_perj_lab_pa').val();
                                                 var lab_tester = $('#lab_pa_tester_id').val();
+						var lab_pa_bahan_berasal = $('input[name="lab_pa_bahan_berasal[]"]:checked').map(function(){
+							return $(this).val();
+						}).get();
+						var lab_pa_bahan_berasal_lain = $('#lab_pa_bahan_berasal_lain').val();
+						var lab_pa_lokasi_sakit = $('#lab_pa_lokasi_sakit').val();
+						var lab_pa_mulai_fiksasi = $('input[name="lab_pa_mulai_fiksasi[]"]:checked').map(function(){
+							return $(this).val();
+						}).get();
+						var lab_pa_reagen_fiksasi = $('input[name="lab_pa_reagen_fiksasi[]"]:checked').map(function(){
+							return $(this).val();
+						}).get();
+						var lab_pa_reagen_fiksasi_lain = $('#lab_pa_reagen_fiksasi_lain').val();
 
                                                 var lab_ids             = [];
                                                 var lab_citos   = {};
@@ -874,6 +886,12 @@ var MedicalSupport = {
                                                         citos: lab_citos,
                                                         tgl_sampling: tgl_sampling,
                                                         ext_locid: ext_locid,
+							lab_pa_bahan_berasal: lab_pa_bahan_berasal,
+							lab_pa_bahan_berasal_lain: lab_pa_bahan_berasal_lain,
+							lab_pa_lokasi_sakit: lab_pa_lokasi_sakit,
+							lab_pa_mulai_fiksasi: lab_pa_mulai_fiksasi,
+							lab_pa_reagen_fiksasi: lab_pa_reagen_fiksasi,
+							lab_pa_reagen_fiksasi_lain: lab_pa_reagen_fiksasi_lain,
                                             klinotes: nk_lab,
                                             is_pa: 't',
                                                 };

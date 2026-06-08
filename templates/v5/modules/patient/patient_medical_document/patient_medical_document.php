@@ -1135,7 +1135,13 @@
                 $results_404 = '';
             }
 
-            $regData = $regpid ? $base->dbQuery("SELECT *, get_name(doctor_id) as dpjp FROM regpatient WHERE regpid = $regpid") : '';
+	    $regData = $regpid ? $base->dbQuery("SELECT r.ifirm_id, r.doctor_id, get_name(r.doctor_id) as dpjp, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
+		FROM regpatient r 
+		LEFT JOIN insurance_firm if ON if.ifirm_id = r.ifirm_id 
+		LEFT JOIN regpatient_insurance ri ON ri.regpid = r.regpid
+		LEFT JOIN insurance_firm if2 ON if2.ifirm_id = ri.ifirm_id
+		WHERE r.regpid = $regpid
+		GROUP BY r.ifirm_id, r.doctor_id, if.ifirm_name") : '';
 
             $religion = trim($base->dbGetOne("SELECT (CASE WHEN religion IN ('kepercayaan', 'konghucu', 'lain2') THEN 'lainnya' ELSE religion END) FROM person WHERE pid = ".$pid));
             $last_education = trim($base->dbGetOne("SELECT last_education FROM person WHERE pid = ".$pid));
@@ -1649,6 +1655,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 
                 'R_RAWAT'       => $rs_header->fields['class_name'],
                 'NAMA_DOKTER'   => $drDPJP->fields['nm_dpjp'], 
+		'ALL_FIRM'	=> $regData->fields['ifirm_name'] ? $regData->fields['ifirm_name'] . " " . $regData->fields['penjamin_kedua'] : '-',
 		'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
 		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
 		'DPJP' => $drDPJP->fields['nm_dpjp'],

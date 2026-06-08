@@ -4704,7 +4704,7 @@ if (!$rs || $rs->EOF) {
     // jika ada perubahan di function ini, harus update juga di function _insertOrderLab($base)
     function sub_apiSaveOrderLab($base)
     {
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+		 #if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
       # validate_token();
     
       $regpid                 = @intval($this->get_var('regpid'));
@@ -5212,6 +5212,71 @@ if (!$rs || $rs->EOF) {
 				}
 */
 
+	# isnert form builder FORMULIR PEMERIKSAAN PATOLOGI ANATOMI
+	$alid = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'LAB-FPPA-01'");
+	if($alid){
+	$bahan_berasal = $this->get_var('lab_pa_bahan_berasal');
+	$mulai_fiksasi = $this->get_var('lab_pa_mulai_fiksasi');
+	$lokasi_jaringan = $this->get_var('lab_pa_lokasi_jaringan');
+	$bahan_berasal_lain = $this->get_var('lab_pa_bahan_berasal_lain');
+	$reagen_fiksasi_lain = $this->get_var('lab_pa_reagen_fiksasi_lain');
+
+	$tindakan_pemeriksaan = $base->dbGetOne("SELECT string_agg(lpname::text, '\n') FROM laboratory_param WHERE lpid IN (".implode(',',$lpid_arr).")");
+	if(!$tindakan_pemeriksaan) $tindakan_pemeriksaan = "";
+
+	$reg = $base->dbQuery("SELECT format_rm(p1.pid) as formatted_rm, p1.name_real as nama_pasien, p2.name_real as dpjp_name, r.no_reg, p2.pid as dpjp_id, p1.date_birth, p1.sex, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
+		FROM regpatient r
+		JOIN person p1 ON p1.pid = r.pid
+		JOIN person p2 ON p2.pid = r.doctor_id
+		LEFT JOIN insurance_firm if ON if.ifirm_id = r.ifirm_id
+                LEFT JOIN regpatient_insurance ri ON ri.regpid = r.regpid
+                LEFT JOIN insurance_firm if2 ON if2.ifirm_id = ri.ifirm_id
+		WHERE r.regpid = $regpid
+		GROUP BY p1.pid, p1.name_real, p2.name_real, r.no_reg, p2.pid, p1.date_birth, p1.sex, if.ifirm_name");
+	$user_login = $base->dbQuery("SELECT name_real, pid FROM person WHERE pid = $create_id");
+	$data_json = array(
+		'pid' => $pid,
+		'alid' => $alid,
+		'dpjp' => $reg->fields['dpjp_name'],
+		'final' => '',
+		'no_rm' => $reg->fields['formatted_rm'],
+		'regnum' => $reg->fields['no_reg'],
+		'regpid' => $regpid,
+		'dpjp_id' => $reg->fields['dpjp_id'],
+		'user_id' => $create_id,
+		'tgl_lahir' => date('d-m-Y',strtotime($reg->fields['date_birth'])),
+		'butuh_verif' => 'f',
+		'nama_pasien' => $reg->fields['nama_pasien'],
+		'bahan_berasal' => $bahan_berasal,
+		'jenis_jaminan' => $reg->fields['ifirm_name'] ? $reg->fields['ifirm_name'] . ", " . $reg->fields['penjamin_kedua'] : '-',
+		'jenis_kelamim' => $reg->fields['sex'] == 'm' ? 'Laki-laki' : 'Perempuan',
+		'mulai_fiksasi' => $mulai_fiksasi,
+		'diagnosa_klinik' => $diag_klinik,
+		'keterangan_lain' => $order_note,
+		'dokter_pengirim' => $user_login->fields['name_real'],
+		'lokasi_jaringan' => $lokasi_jaringan,
+		'jenis_pemeriksaan' => '',
+		'bahan_berasal_lain' => $bahan_berasal_lain,
+		'reagen_fiksasi_lain' => $reagen_fiksasi_lain,
+		'tindakan_pemeriksaan' => $tindakan_pemeriksaan,
+	);
+	$data_json = json_encode($data_json,JSON_UNESCAPED_UNICODE);
+	$rec_askep = array(
+		'alid' => $alid,
+		'tanggal' => 'now()',
+		'regpid' => $regpid,
+		'pid' => $pid,
+		'create_id' => $create_id,
+		'modify_id' => $create_id,
+		'data_json' => $data_json,
+		'is_final' => 'f',
+		'create_time' => 'now()',
+		'modify_time' => 'now()',
+	);
+	$rs_askep = $base->dbQuery("SELECT * FROM askep_data_list WHERE 1=2");
+	$sqli[] = $base->db->getInsertSql($rs_askep, $rec_askep);
+	}
+
         $base->db->beginTrans();
 
         # loop setiap query dan execute
@@ -5226,7 +5291,7 @@ if (!$rs || $rs->EOF) {
         if($base->db->debug == true)
         {
           $base->db->rollBackTrans();
-       //   die('D.E.B.U.G.');
+          //die('D.E.B.U.G.');
         }
       
         if( !$ok )
