@@ -1208,10 +1208,10 @@ function determineTriaseCategory() {
             kegawatan = 'True Emergency';
             break;
         case 3:
-        case 4:
             label = 'Kuning';
             kegawatan = 'False Emergency';
             break;
+	case 4:
         case 5:
             label = 'Hijau';
             kegawatan = 'False Emergency';
@@ -1239,7 +1239,7 @@ function autoFillTriaseFields() {
     console.log('Auto-fill result:', result);
  
     // Auto-fill dats_kategori_ats (radio buttons 1-6)
-    const atsRadio = form.querySelector(`input[name="dats_kategori_ats"][value="${result.kategori}"]`);
+    /*const atsRadio = form.querySelector(`input[name="dats_kategori_ats"][value="${result.kategori}"]`);
     if (atsRadio) {
         atsRadio.checked = true;
         console.log(`Set dats_kategori_ats to ${result.kategori}`);
@@ -1271,7 +1271,7 @@ function autoFillTriaseFields() {
     if (kegawatanRadio) {
         kegawatanRadio.checked = true;
         console.log(`Set dats_kegawatan to ${kegawatanValue}`);
-    }
+    }*/
  
     // Jika DOA, jangan set kegawatan
     if (result.isDoA) {

@@ -1600,7 +1600,7 @@ $findLatestSOAP->moveNext();
 				$alid_triase = 561; // default
 			}
 
-			if (!empty($nik)) {
+			if (!empty($nik) && preg_match('/^\d{16}$/', $nik)) {
 				$check_pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' AND pid > 1 LIMIT 1");
 			}
 			
@@ -1830,7 +1830,7 @@ $findLatestSOAP->moveNext();
 				'adlid' => $adlid,
 				'label' => $triase_label,
 				'label_display' => $label_display,
-				'kategori_ats' => $kategori_ats
+				'kategori_ats' => $kategori_ats_text
 			]);
 			exit;
 		}
@@ -1889,10 +1889,11 @@ $findLatestSOAP->moveNext();
 			$tpl = $base->_get_tpl('form_triase.html');
 
 			$sql = "SELECT 
-						pt.*,
+						COALESCE(pat.name_real, pt.name_real) as name_real, pt.*,
 						COALESCE(d.name_real, '') AS nama_dokter_triase
 					FROM patient_triase pt
 					LEFT JOIN person d ON pt.doctor_id = d.pid
+					LEFT JOIN person pat ON pt.pid = pat.pid
 					WHERE pt.ptrid = '" . $ptrid . "'";
 			$rs = $base->dbQuery($sql);
 

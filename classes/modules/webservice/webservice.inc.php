@@ -25451,7 +25451,7 @@ function sub_dokumen_kelengkapan($base)
                 FROM askep_data_list a, askep_list b, regpatient c, person d
                 WHERE b.alid = a.alid AND c.regpid = a.regpid AND d.pid = c.pid AND a.adlid = $adlid";
         $rs = $base->dbQuery($sql);
-        $data = json_decode($rs->fields['data_json']);
+        $data = json_decode($rs->fields['data_json'], true);
         $t = $rs->fields['form_data'];
 	$t = $this->renderForeach($t, $data);
         $judul = $rs->fields['listname'];

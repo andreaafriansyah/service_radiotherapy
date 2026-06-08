@@ -5143,7 +5143,7 @@ class view_bill extends kasir
 											".$sql_ifirm."
 											periode_start <= '".$periode_date."' AND is_active ='t' AND 
 											persentasi > 0 
-									ORDER BY periode_start DESC 
+									ORDER BY periode_start DESC , a.persentasi
 									LIMIT 1");
                     	$value_dijamin = $base->dbGetOne("SELECT 
                                     CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN {$dijamin_persen}*harga_min

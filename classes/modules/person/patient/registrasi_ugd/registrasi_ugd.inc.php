@@ -577,6 +577,42 @@ class Registrasi_UGD extends Patient
 		$add_reg = $base->dbquery($sql_reg);
                             
 		$regpid = $base->dbgetOne("SELECT CURRVAL('regpatient_regpid_seq')");
+
+		// ★ Inject regpid & pid ke tabel-tabel triase jika berasal dari proses triase
+		$ptrid_inject = intval($this->get_var('ptrid', 0, 'int'));
+		if ($ptrid_inject && $regpid) {
+
+			// Ambil adlid dari patient_triase
+			$adlid_inject = $base->dbGetOne(
+				"SELECT adlid FROM patient_triase WHERE ptrid = " . $ptrid_inject
+			);
+
+			// A. Update askep_data_list
+			if ($adlid_inject) {
+				$base->dbQuery("
+		UPDATE askep_data_list
+		SET    regpid = {$regpid}, pid = {$pid}
+		WHERE  adlid  = {$adlid_inject}
+		  AND  (regpid IS NULL OR regpid = 0)
+	    ");
+	}
+
+	// B. Update patient_triase
+	$base->dbQuery("
+	    UPDATE patient_triase
+	    SET    regpid = {$regpid}, pid = {$pid}
+	    WHERE  ptrid  = {$ptrid_inject}
+	      AND  (regpid IS NULL OR regpid = 0)
+	");
+
+	// C. Update patient_vital_signs
+	$base->dbQuery("
+	    UPDATE patient_vital_signs
+	    SET    regpid = {$regpid}, pid = {$pid}
+	    WHERE  reff_triase_ptrid = '{$ptrid_inject}'
+	      AND  (regpid IS NULL OR regpid = 0)
+	");
+    }
     
 		 if($add_reg)
 		 {
@@ -1623,7 +1659,7 @@ class Registrasi_UGD extends Patient
     $sql_triase = "SELECT * FROM patient_triase WHERE ptrid = '".$ptrid."'";
     $rs_triase = $base->dbquery($sql_triase);
 
-    $alid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triage'");
+    $alid = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase'");
     if ($rs_triase->fields['pid'] || $pid !='') {
         $record_patient_triase = ['regpid' => $regpid, 'pid' => $pid];
         $record_askep = ['alid' => $alid, 'regpid' => $regpid, 'pid' => $pid];

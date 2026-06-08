@@ -6048,6 +6048,16 @@ if ($this->S['userdata']->pid == 1) {
     {
       $base->db->CommitTrans();
 
+	  // S: Pengiriman Survey kepuasan
+
+	   $ifirm_id_pat = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid=".$regpid);
+
+		if ($ifirm_id_pat != 1000 && $is_inpatient == 'f') {
+			$this->sub_send_survey_kepuasan($base, $pid, $regpid);
+		}
+
+	  // E: Pengiriman Survey kepuasan
+
         // SERVICE SEND NOTIF WA KHUSUS RANAP
         //LoadClass('modules.wablas');
         //$wa = new wablas($base, 'do_nothing');
@@ -28324,6 +28334,100 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 	}
 	//FT-141131-TC50335
 
+
+  function sub_send_survey_kepuasan($base, $pid, $regpid)
+	{
+		// Cek Sudah pernah terkirim dan sukses?
+		$sudah_terkirim = $base->dbGetOne("
+			SELECT COUNT(1) FROM survey_log
+			WHERE regpid = $regpid
+			AND status = 'sukses'
+		");
+
+		if ($sudah_terkirim > 0) return; // Skip, agar tidak terkirim lagi
+
+		$sql = "
+			SELECT 
+				p.name_real AS nama_pasien,
+				COALESCE(p.mobile_nr1, p.mobile_nr) AS phone
+			FROM person p
+			WHERE p.pid = $pid
+			LIMIT 1
+		";
+		$rs = $base->dbQuery($sql);
+
+		if (!$rs || $rs->EOF) return;
+
+		$nama_pasien = $rs->fields['nama_pasien'];
+		$phone       = $this->normalizePhone($rs->fields['phone']);
+
+		if (empty($phone)) return;
+
+		// Config
+		$access_key  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_key_vendor'");
+		$link_survey = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_survey_kepuasan'");
+		$api_url     = "https://sentramedika-api.diginect.id/teramedik/survey-kepuasan";
+		$rsid        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+		$hospital_name = $base->dbGetOne("SELECT data FROM configs where confname='company_name'");
+
+		$payload = [
+			"to"          => $phone,
+			"nama_pasien" => $nama_pasien,
+			"rumah_sakit" => $hospital_name,
+			"link_survey" => $link_survey ?: "https://forms.gle/abc123xyz",
+			"rsid"        => $rsid
+		];
+
+		$ch = curl_init();
+		curl_setopt_array($ch, [
+			CURLOPT_URL            => $api_url,
+			CURLOPT_POST           => true,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_HTTPHEADER     => [
+				"Content-Type: application/json",
+				"x-access-key: $access_key"
+			],
+			CURLOPT_POSTFIELDS     => json_encode($payload),
+			CURLOPT_TIMEOUT        => 10
+		]);
+
+		$resp = curl_exec($ch);
+		$http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		$status    = ($http == 200) ? 'sukses' : 'gagal';
+		$safe_resp = pg_escape_string($resp ?: '{}');
+		$safe_pay  = pg_escape_string(json_encode($payload));
+
+		$base->dbQuery("
+			INSERT INTO survey_log (pid, regpid, request_payload, response_data, status, created_at)
+			VALUES ($pid, $regpid, '$safe_pay'::jsonb, '$safe_resp'::jsonb, '$status', NOW())
+		");
+	}
+
+	function normalizePhone($phone) {
+			// Hilangkan spasi, strip, titik, dsb.
+			$phone = preg_replace('/[^0-9\+]/', '', $phone);
+
+			// Jika ada prefix +62
+			if (substr($phone, 0, 3) === '+62') {
+				$phone = '62' . substr($phone, 3);
+			}
+			// Jika mulai dengan 0
+			elseif (substr($phone, 0, 1) === '0') {
+				$phone = '62' . substr($phone, 1);
+			}
+			// Jika sudah mulai dengan 62 (biarkan saja)
+			elseif (substr($phone, 0, 2) === '62') {
+				$phone = $phone;
+			}
+			// Jika tidak sesuai format apapun → fallback (opsional)
+			else {
+				$phone = '62' . $phone;
+			}
+
+			return $phone;
+		}
 	
 }
 ?>

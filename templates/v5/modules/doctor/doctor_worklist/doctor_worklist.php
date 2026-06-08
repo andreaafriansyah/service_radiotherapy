@@ -438,7 +438,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				END) AS guarantor
 				, a.single_antrian, (CASE WHEN a.peid IS NOT NULL THEN g.is_rujuk 
                               WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.is_rujuk END) as is_rujuk,
-                h.name_real as nama_perujuk
+                (CASE WHEN h.pid = 0 THEN '' ELSE h.name_real END) as nama_perujuk
               FROM regpatient a
                   INNER JOIN person b ON b.pid = a.pid
                   LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
@@ -446,11 +446,11 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
               LEFT JOIN department e ON e.did = c.did
               LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
               LEFT JOIN perjanjian_for_backup g ON g.peid = a.peid
-              LEFT JOIN person h ON h.pid = (CASE WHEN a.peid IS NOT NULL THEN g.create_id WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.referrer_internal_dr END)
+              LEFT JOIN person h ON h.pid = (CASE WHEN a.peid IS NOT NULL and g.is_rujuk is true THEN g.create_id WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.referrer_internal_dr END)
               WHERE date(a.reg_date) = date('{$now}') AND a.doctor_id = $doctor_id AND a.is_inpatient IS NOT TRUE --AND a.is_discharged IS NOT TRUE
               $addsql
               $addsql2
-              GROUP BY a.regpid, b.sex, b.date_birth,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short
+              GROUP BY a.regpid, h.pid, b.sex, b.date_birth,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short
 							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name, g.is_rujuk, h.name_real";
 
       $sql .= " UNION ALL ";
