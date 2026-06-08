@@ -2723,7 +2723,7 @@
                 'nama_pasien' => $reg->fields['nama_pasien'],
                 'bahan_berasal' => $bahan_berasal,
                 'jenis_jaminan' => $reg->fields['ifirm_name'] ? $reg->fields['ifirm_name'] . ", " . $reg->fields['penjamin_kedua'] : '-',
-                'jenis_kelamim' => $reg->fields['sex'] == 'm' ? 'Laki-laki' : 'Perempuan',
+                'jenis_kelamin' => $reg->fields['sex'] == 'm' ? 'Laki-laki' : 'Perempuan',
                 'mulai_fiksasi' => $mulai_fiksasi,
                 'diagnosa_klinik' => $diag_klinik,
                 'keterangan_lain' => $order_note,

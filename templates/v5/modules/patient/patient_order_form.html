@@ -212,30 +212,30 @@
 												<label class="font-xs txt-color-blueLight"><strong>{{Bahan Berasal dari}}</strong></label>
 												<div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:1rem; align-items:center;">
 												<label>
-                                                                                                        <input type="checkbox" id="lab_pa_bbd_operasi" name="lab_pa_bahan_berasal[]" value="operasi" class="checkbox style-3">
-                                                                                                        <span>Operasi</span>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_bbd_operasi" name="lab_pa_bahan_berasal" value="operasi" class="checkbox style-3">
+                                                                                                        Operasi
                                                                                                 </label>
                                                                                                 <label>
-                                                                                                        <input type="checkbox" id="lab_pa_bbd_biopsi" name="lab_pa_bahan_berasal[]" value="biopsi" class="checkbox style-3">
-                                                                                                        <span>Biopsi</span>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_bbd_biopsi" name="lab_pa_bahan_berasal" value="biopsi" class="checkbox style-3">
+                                                                                                        Biopsi
                                                                                                 </label>
                                                                                                 <label>
-                                                                                                        <input type="checkbox" id="lab_pa_bbd_kerokan" name="lab_pa_bahan_berasal[]" value="kerokan" class="checkbox style-3">
-                                                                                                        <span>Kerokan</span>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_bbd_kerokan" name="lab_pa_bahan_berasal" value="kerokan" class="checkbox style-3">
+                                                                                                        Kerokan
                                                                                                 </label>
                                                                                                 <label>
-                                                                                                        <input type="checkbox" id="lab_pa_bbd_aspirasi" name="lab_pa_bahan_berasal[]" value="aspirasi" class="checkbox style-3">
-                                                                                                        <span>Aspirasi</span>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_bbd_aspirasi" name="lab_pa_bahan_berasal" value="aspirasi" class="checkbox style-3">
+                                                                                                        Aspirasi
                                                                                                 </label>
 
                                                                                                 <label>
-                                                                                                        <input type="checkbox" id="lab_pa_bbd_core_biopsi" name="lab_pa_bahan_berasal[]" value="core biopsi" class="checkbox style-3">
-                                                                                                        <span>Core biopsi</span>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_bbd_core_biopsi" name="lab_pa_bahan_berasal" value="core biopsi" class="checkbox style-3">
+                                                                                                        Core biopsi
                                                                                                 </label>
-                                                                                                <div style="display:flex; align-items:center;grid-column:span 3 / span 3;grid-column-start:2;grid-row-start:2;">
+                                                                                                <div style="display:flex; align-items:center;grid-column:span 3 / span 3;grid-column-start:2;grid-row-start:2;gap:8px;">
                                                                                                 <label>
-                                                                                                        <input type="checkbox" id="lab_pa_bbd_lain_lain" name="lab_pa_bahan_berasal[]" value="lain-lain" class="checkbox style-3">
-                                                                                                        <span>Lain - lain</span>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_bbd_lain_lain" name="lab_pa_bahan_berasal" value="lain-lain" class="checkbox style-3">
+                                                                                                        Lain - lain
                                                                                                 </label>
                                                                                                 <label class="input">
                                                                                                         <input type="text" id="lab_pa_bahan_berasal_lain" name="lab_pa_bahan_berasal_lain" />
@@ -250,12 +250,12 @@
 												
 												<label class="font-xs txt-color-blueLight"><strong>{{Mulai Fiksasi}}</strong></label>
 												<div style="margin-bottom: 6px;">
-												<label>
-                                                                                                        <input type="checkbox" id="lab_pa_mk_lt30" name="lab_pa_mulai_fiksasi[]" value="kurang dari 30" class="checkbox style-3">
+												<label style="margin-right:8px;">
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_mk_lt30" name="lab_pa_mulai_fiksasi" value="kurang dari 30" class="checkbox style-3">
                                                                                                         <span>&lt; 30 menit setelah sampel di ambil</span>
                                                                                                 </label>
-												<label>
-                                                                                                        <input type="checkbox" id="lab_pa_mk_gt30" name="lab_pa_mulai_fiksasi[]" value="lebih dari 30" class="checkbox style-3">
+                                                                                                <label>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_mk_gt30" name="lab_pa_mulai_fiksasi" value="lebih dari 30" class="checkbox style-3">
                                                                                                         <span>&gt; 30 menit setelah sampel di ambil</span>
                                                                                                 </label>
 												</div>
@@ -263,19 +263,19 @@
 												<label class="font-xs txt-color-blueLight"><strong>{{Reagen Fiksasi}}</strong></label>
 												<div style="display:flex; align-items:center; gap:8px;">
 												<label>
-                                                                                                        <input type="checkbox" id="lab_pa_rg_1" name="lab_pa_reagen_fiksasi[]" value="neutral buffred formalin 10%" class="checkbox style-3">
+                                                                                                        <input type="radio" style="display:inline-block; margin-right:8px;" id="lab_pa_rg_1" name="lab_pa_reagen_fiksasi" value="neutral buffred formalin 10%" class="checkbox style-3">
                                                                                                         <span>Neutral Buffred Formail 10%</span>
                                                                                                 </label>
-												<label>
-                                                                                                        <input type="checkbox" id="lab_pa_rg_2" name="lab_pa_reagen_fiksasi[]" value="alkohol 96%" class="checkbox style-3">
+                                                                                                <label>
+                                                                                                        <input type="radio" style="display:inline-block; margin-right:8px;" id="lab_pa_rg_2" name="lab_pa_reagen_fiksasi" value="alkohol 96%" class="checkbox style-3">
                                                                                                         <span>Alkohol 96%</span>
                                                                                                 </label>
-												<div style="display:flex; align-items:center; gap:6px;">
-												<label>
-                                                                                                        <input type="checkbox" id="lab_pa_rg_3" name="lab_pa_reagen_fiksasi[]" value="lain-lain" class="checkbox style-3">
+                                                                                                <div style="display:flex; align-items:center; gap:6px;">
+                                                                                                <label>
+                                                                                                        <input type="radio" style="display:inline-block;" id="lab_pa_rg_3" name="lab_pa_reagen_fiksasi" value="lain-lain" class="checkbox style-3">
                                                                                                         <span>Lain-lain</span>
                                                                                                 </label>
-												<label class="input">
+                                                                                                <label class="input">
                                                                                                         <input type="text" id="lab_pa_reagen_fiksasi_lain" name="lab_pa_reagen_fiksasi_lain" />
                                                                                                 </label>
 												</div>

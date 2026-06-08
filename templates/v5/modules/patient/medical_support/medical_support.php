@@ -3071,6 +3071,17 @@ while(!$rs->EOF)
     }
     /* e : coding_darah */
 
+    function sub_checkRequiredLpid($base){
+    	$lpids = $this->get_var('lpids', array(), 'txt');
+
+	$rs = $base->dbQuery("select * from laboratory_param where lpgid in (203,190,200) and lpid in (".implode(",",$lpids).")");
+
+	if($rs->EOF) $ada = false;
+	else $ada = true;
+
+	header('Content-Type: application/json');
+	die(json_encode(array('success'=>true,'ada'=>$ada)));
+    }
 
   }
 

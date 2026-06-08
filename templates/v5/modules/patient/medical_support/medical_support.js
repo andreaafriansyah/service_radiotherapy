@@ -827,17 +827,11 @@ var MedicalSupport = {
                                                 var nk_lab = $('#lab_pa_catatan_klinik').val();
                                                 var tgl_sampling = $('#tgl_perj_lab_pa').val();
                                                 var lab_tester = $('#lab_pa_tester_id').val();
-						var lab_pa_bahan_berasal = $('input[name="lab_pa_bahan_berasal[]"]:checked').map(function(){
-							return $(this).val();
-						}).get();
+						var lab_pa_bahan_berasal = $('input[name="lab_pa_bahan_berasal"]:checked').val();
 						var lab_pa_bahan_berasal_lain = $('#lab_pa_bahan_berasal_lain').val();
 						var lab_pa_lokasi_sakit = $('#lab_pa_lokasi_sakit').val();
-						var lab_pa_mulai_fiksasi = $('input[name="lab_pa_mulai_fiksasi[]"]:checked').map(function(){
-							return $(this).val();
-						}).get();
-						var lab_pa_reagen_fiksasi = $('input[name="lab_pa_reagen_fiksasi[]"]:checked').map(function(){
-							return $(this).val();
-						}).get();
+						var lab_pa_mulai_fiksasi = $('input[name="lab_pa_mulai_fiksasi"]:checked').val();
+						var lab_pa_reagen_fiksasi = $('input[name="lab_pa_reagen_fiksasi"]:checked').val();
 						var lab_pa_reagen_fiksasi_lain = $('#lab_pa_reagen_fiksasi_lain').val();
 
                                                 var lab_ids             = [];
@@ -878,6 +872,42 @@ var MedicalSupport = {
                                                         lab_qtys[id]            = qty;
                                                         lab_lgdids[id]  = lgdid;
                                                         lab_citos[id]   = cito;
+                                                });
+
+                                                $.ajax({
+                                                        url : _PATH + '/modules/patient/medical_support',
+                                                        data : {cmd: 'checkRequiredLpid', lpids: lab_ids},
+                                                        type : 'get',
+                                                        dataType: 'JSON',
+                                                        async: false,
+                                                        success : function(dt) {
+                                                                if(dt.success==false) {
+                                                                        $.bigBox({
+                                                                                title : "Error",
+                                                                                content : dt.msg,
+                                                                                color : "#C46A69",
+                                                                                icon : "fa fa-warning shake animated",
+                                                                                timeout : 8000
+                                                                        });
+                                                                        return false;
+                                                                } else {
+                                                                        if(dt.ada == true){
+                                                                                if(lab_pa_bahan_berasal == '' || lab_pa_lokasi_sakit == '' || lab_pa_mulai_fiksasi == '' || lab_pa_reagen_fiksasi == ''){
+                                                                                        $.bigBox({
+                                                                                                title : "Inputan belum lengkap",
+                                                                                                content : "Silahkan lengkapi terlebih dahulu inputan nya.",
+                                                                                                color : "#C46A69",
+                                                                                                icon : "fa fa-warning shake animated",
+                                                                                                timeout : 8000
+                                                                                        });
+                                                                                        return false;
+                                                                                }
+                                                                        }
+                                                                }
+                                                        },
+                                                        error: function() {
+                                                                alert('Failed!');
+                                                        }
                                                 });
 
                                                 var data = {
