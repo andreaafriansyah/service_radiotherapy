@@ -5013,7 +5013,7 @@ class view_bill extends kasir
     
     function sub_get_adm_ranap($base)/*{{{*/
     {   
-		//if($this->S['userdata']->pid==1)$base->db->debug = true;
+		#if($this->S['userdata']->pid==1)$base->db->debug = true;
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
         
@@ -5143,7 +5143,7 @@ class view_bill extends kasir
 											".$sql_ifirm."
 											periode_start <= '".$periode_date."' AND is_active ='t' AND 
 											persentasi > 0 
-									ORDER BY periode_start DESC , a.persentasi
+									ORDER BY periode_start DESC , persentasi
 									LIMIT 1");
                     	$value_dijamin = $base->dbGetOne("SELECT 
                                     CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN {$dijamin_persen}*harga_min
