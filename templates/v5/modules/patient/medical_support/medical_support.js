@@ -133,6 +133,13 @@ var MedicalSupport = {
 				window.close();
 			}
     });
+	$(document).off('click', 'a#callViewDocLab').on('click', 'a#callViewDocLab', function(){
+		var pid = $(this).attr('data-pid'),
+          		regpid = $(this).attr('data-regpid'),
+          		regnum = $(this).attr('data-regnum'),
+			adlid = $(this).attr('data-adlid');
+		NewWindow('index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&adlid='+adlid+'&darimana=info_regis');
+	});
     // end modal delete lab - isal (31 maret 2020)
 
     // start modal delete rad - isal (31 maret 2020)
@@ -1790,6 +1797,9 @@ var MedicalSupport = {
 						tpl_del = $.parseHTML(tplBtnLabDel.innerHTML.trim());
 						tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
 
+						var tpl_view_doc = $.parseHTML(tplBtnLabViewDoc.innerHTML.trim());
+						tpl_view_doc = $(tpl_view_doc).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab, 'data-adlid': arr[9] });
+
             tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
             tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'laboratorium', 'data-esign-regpid': arr[3] });
 						// alert(arr[6]);
@@ -1815,6 +1825,9 @@ var MedicalSupport = {
                 tplRender =  tpl_del[0].outerHTML;
               }
             }
+		if(arr[9]){
+			tplRender += tpl_view_doc[0].outerHTML;
+		}
 						return '<div class="flex-center">'+tplRender+'</div>';
 
 					},

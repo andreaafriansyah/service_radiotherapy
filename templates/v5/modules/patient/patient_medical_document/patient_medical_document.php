@@ -3286,6 +3286,13 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 }
             }
 
+	    $darimana = $this->get_var('darimana');
+
+            $close_after_save = $print_after_save = "";
+            if($darimana == 'info_regis'){
+              $close_after_save = "yes";
+            }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -3345,6 +3352,10 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
                 'opt_antibiotik' => $opt_antibiotik,
+
+		'DARIMANA' => $darimana,
+		'close_after_save' => $close_after_save,
+                'print_after_save' => $print_after_save,
     ));
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
