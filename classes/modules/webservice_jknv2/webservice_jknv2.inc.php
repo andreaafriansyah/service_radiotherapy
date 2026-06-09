@@ -1472,17 +1472,17 @@ class webservice_jknv2 extends Modules
         $data_meta['code'] = 201;
 	$data_meta['message'] = "Data peserta sudah pernah di entrikan ";
 	       */
-	$data_ret['norm'] = $nik_ada;
-	$data_meta['code'] = 200;
-	$data_meta['message'] = "Pasien dengan NIK ".$nik." sudah mempunyai Nomer RM";
-	$data['response'] = $data_ret;
+        $data_ret['norm'] = $nik_ada;
+        $data_meta['code'] = 200;
+        $data_meta['message'] = "Pasien dengan NIK ".$nik." sudah mempunyai Nomer RM";
+        $data['response'] = $data_ret;
         $data['metadata'] = $data_meta;
         die(json_encode($data));
       }else{
-	$data_meta['code'] = 201;
-	$data_meta['message'] = "Data tidak ditemukan, Harap datang ke admisi untuk melengkapi data rekam medis";
-	$data['metadata'] = $data_meta;
-	die(json_encode($data));
+        // $data_meta['code'] = 201;
+        // $data_meta['message'] = "Data tidak ditemukan, Harap datang ke admisi untuk melengkapi data rekam medis";
+        // $data['metadata'] = $data_meta;
+        // die(json_encode($data));
       } 
       //E: Permintaan custom padang
       //E: mobile_jknv2_new
@@ -1497,17 +1497,18 @@ class webservice_jknv2 extends Modules
 			//$new_pid = 		$base->dbgetone("select nextval('person_pid_seq'::regclass)") +10000;
       //$new_pid = @intval($base->dbgetone('SELECT MAX(pid) FROM person')) + 1;
       		    //B: Disamakan dgn kondisi di bunda
-      		    $is_konsol = $this->is_konsolidasi_mr($base);
-                    if($is_konsol=='t')
-                    {
-                            $new_pid = $this->get_pid_bunda_medik($base,$is_konsol); // Pengkondisian tambahan untuk pasien morula
-                    }
-                    else
-                    {
-                            $new_pid = $this->get_pid_bunda_medik($base,'f'); // Pengkondisian tambahan untuk pasien morula
-		    }
+      	// 	    $is_konsol = $this->is_konsolidasi_mr($base);
+        //             if($is_konsol=='t')
+        //             {
+        //                     $new_pid = $this->get_pid_bunda_medik($base,$is_konsol); // Pengkondisian tambahan untuk pasien morula
+        //             }
+        //             else
+        //             {
+        //                     $new_pid = $this->get_pid_bunda_medik($base,'f'); // Pengkondisian tambahan untuk pasien morula
+		    // }
 		    //E: Disamakan dgn kondisi di bunda
 
+      $new_pid                = @intval($base->dbgetone('SELECT MAX(pid) FROM person')) + 1;
 			$record['pid']  	        = $new_pid;                		
 			$record['nopeg']   	      = $nomorkartu;
       $record['ifirm_id']	      = $base->dbgetone("select ifirm_id from insurance_firm if2 where ifirm_code = 'BPJS' limit 1") == '' ? 7287 :   $base->dbgetone("select ifirm_id from insurance_firm if2 where ifirm_code = 'BPJS' limit 1");
@@ -1528,6 +1529,7 @@ class webservice_jknv2 extends Modules
 			$record['kelurahan']	    = $namakel;
 			$record['rw']		          = $rw;
 			$record['rt']		          = $rt;
+      $record['is_mjkn']		= 't';
       
 			$sql = "SELECT * FROM person WHERE 1=2";
       $rs  = $base->dbquery($sql);
@@ -3456,7 +3458,7 @@ class webservice_jknv2 extends Modules
 				//$code 	= 202;
 				$pasien_baru    = 1;
 				//B: Permintaan padang di Bloking dan dirubah ke 201
-				$code           = 201;
+				$code           = 202;
 				$data_meta['message'] = $message;
 				$data_meta['code'] = $code;
 				$data['metadata'] = $data_meta;
@@ -3858,7 +3860,7 @@ class webservice_jknv2 extends Modules
 			$data['asal_booking']	  = 'jkn_mobile';
 
 			//B: finger_jkn
-			$ket_jkn = "Peserta harap 30 menit lebih awal guna pencatatan administrasi.";
+			$ket_jkn = "Peserta harap 30 menit lebih awal guna pencatatan administrasi. Silakan ke Bagian Pendaftaran untuk Validasi Data";
 			if($rs_pasien->fields['tahun_usia'] >= 17 && $rs_pasien->fields['tahun_usia'] != ''){ // Hanya yang usia 17 tahun keatas
 				$is_poli_finger = 'f';
 				$uid 			= $this->jkn_data_conf($base,'user_jkn_bpjs'); //$base->dbgetOne("select data from configs_rs where confname='user_jkn_bpjs'"); // new_config_file

@@ -411,7 +411,7 @@ class perjanjian extends Patient
                 ,d.nat_id_nr,to_char(e.start_hour,'00')||':'|| to_char(e.start_minute,'00') ||' - '||to_char(e.end_hour,'00') ||':'|| to_char(e.end_minute,'00') AS jam_praktik,f.name_short,d.mobile_nr1,d.email,g.name_real as verif_by
 								, d.name_real AS nama_asli
 								, e.is_vip, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.mobile_nr ELSE d.mobile_nr1 END) as janji_hp, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.email ELSE d.email END)  as janji_email, 
-(CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.nat_id_nr ELSE d.nat_id_nr END) as janji_nik, ins.ftid
+ (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.nat_id_nr ELSE d.nat_id_nr END) as janji_nik, ins.ftid, d.is_mjkn
 					FROM 	perjanjian a
 							LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
 							LEFT JOIN person c ON (a.doctor_id=c.pid)
@@ -623,6 +623,11 @@ class perjanjian extends Patient
 				$url_pasien = 'onclick="alert(\'Pasien belum memiliki RM, Silahkan verifikasi pasien terlebih dahulu.\')"';
 			}
 
+			if($rs->fields['is_mjkn'] == 't'){
+				$pid = $rs->fields['pid'];
+				$url_pasien = 'onclick="window.top.location.replace(\'index.php?mod=person_add&pid='.$pid.'&'.MYSID.'\');return false;"';
+			}
+
 			
 			$odcrow = "";
 			if($rs->fields['tipe_janji']==2)
@@ -821,6 +826,14 @@ class perjanjian extends Patient
 			$addUserSite = ($rs->fields['name_user_site']) ? "[ <b>".$rs->fields['name_user_site']."</b> ]" : "";
 			$vsite_info = "<div>".$rs->fields['from_site']." $addUserSite</div>";
 
+			if($rs->fields['is_mjkn']=='t') {
+				$jml_p = $base->dbgetone("SELECT count(x.peid) from (
+							select peid from perjanjian_for_backup where pid = ".$rs->fields['pid']."
+							UNION ALL
+							select peid from perjanjian where pid = ".$rs->fields['pid']." ) x
+						");
+			}
+
 			$tpl->assignDynamic('row', array(
 			//edit perjanjian
 			'asal_booking'  => $asal_booking,
@@ -829,6 +842,7 @@ class perjanjian extends Patient
 			'data_asal_booking'  => $data_asal_booking,
 			'data_checkin'  => $data_checkin,
 			'data_penj'  => $data_penj,
+			'dispi'	=> $rs->fields['is_mjkn']=='t' && $jml_p <= 1 ? '' : 'none',
 			'kode_booking'    	  => ($rs->fields['kode_booking_jkn'] != '') ? $rs->fields['kode_booking_jkn'] : ($rs->fields['kode_booking'] == '' ? ($xls == 'yes' ? '-' : '-<br>') : $rs->fields['kode_booking']."<br>"), // mobile_jknv2_new (tambah kondisi kode_booking_jkn)
 			'stat_verif_penjamin' => $stat_verif_penjamin,
 			'penjamin' => strtoupper($rs->fields['penjamin']),
