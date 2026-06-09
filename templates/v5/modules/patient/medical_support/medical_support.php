@@ -3074,7 +3074,8 @@ while(!$rs->EOF)
     function sub_checkRequiredLpid($base){
     	$lpids = $this->get_var('lpids', array(), 'txt');
 
-	$rs = $base->dbQuery("select * from laboratory_param where lpgid in (203,190,200) and lpid in (".implode(",",$lpids).")");
+	$lpgids = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'lpgids_mandatory_order_lab_pa'");
+	$rs = $base->dbQuery("select * from laboratory_param where lpgid in ($lpgids) and lpid in (".implode(",",$lpids).")");
 
 	if($rs->EOF) $ada = false;
 	else $ada = true;

@@ -2690,7 +2690,7 @@
         if($alid){
         $bahan_berasal = $this->get_var('lab_pa_bahan_berasal');
         $mulai_fiksasi = $this->get_var('lab_pa_mulai_fiksasi');
-        $lokasi_jaringan = $this->get_var('lab_pa_lokasi_jaringan');
+        $lokasi_jaringan = $this->get_var('lab_pa_lokasi_sakit');
         $reagen_fiksasi = $this->get_var('lab_pa_reagen_fiksasi');
         $bahan_berasal_lain = $this->get_var('lab_pa_bahan_berasal_lain');
         $reagen_fiksasi_lain = $this->get_var('lab_pa_reagen_fiksasi_lain');
@@ -5287,7 +5287,7 @@ if (!$rs || $rs->EOF) {
 	if($alid){
 	$bahan_berasal = $this->get_var('lab_pa_bahan_berasal');
 	$mulai_fiksasi = $this->get_var('lab_pa_mulai_fiksasi');
-	$lokasi_jaringan = $this->get_var('lab_pa_lokasi_jaringan');
+	$lokasi_jaringan = $this->get_var('lab_pa_lokasi_sakit');
 	$reagen_fiksasi = $this->get_var('lab_pa_reagen_fiksasi');
 	$bahan_berasal_lain = $this->get_var('lab_pa_bahan_berasal_lain');
 	$reagen_fiksasi_lain = $this->get_var('lab_pa_reagen_fiksasi_lain');
