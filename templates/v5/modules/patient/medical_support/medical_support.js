@@ -138,7 +138,7 @@ var MedicalSupport = {
           		regpid = $(this).attr('data-regpid'),
           		regnum = $(this).attr('data-regnum'),
 			adlid = $(this).attr('data-adlid');
-		NewWindow('index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&adlid='+adlid+'&darimana=info_regis');
+		NewWindow(_PATH + '/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&adlid='+adlid+'&darimana=info_regis');
 	});
     // end modal delete lab - isal (31 maret 2020)
 
@@ -874,6 +874,7 @@ var MedicalSupport = {
                                                         lab_citos[id]   = cito;
                                                 });
 
+						var lolos = true;
                                                 $.ajax({
                                                         url : _PATH + '/modules/patient/medical_support',
                                                         data : {cmd: 'checkRequiredLpid', lpids: lab_ids},
@@ -900,7 +901,7 @@ var MedicalSupport = {
                                                                                                 icon : "fa fa-warning shake animated",
                                                                                                 timeout : 8000
                                                                                         });
-                                                                                        return false;
+											lolos = false;
                                                                                 }
                                                                         }
                                                                 }
@@ -909,6 +910,10 @@ var MedicalSupport = {
                                                                 alert('Failed!');
                                                         }
                                                 });
+
+						if(lolos == false){
+							return false;
+						}
 
                                                 var data = {
                                                         cmd: 'apiSaveOrderLab',
@@ -949,7 +954,7 @@ var MedicalSupport = {
                       icon : "fa fa-warning shake animated",
                       timeout : 8000
                   });
-                                              } else MedicalSupport.updateDatatable('Lab', 'reload');
+                                              } else MedicalSupport.updateDatatable('LabPa', 'reload');
                                             },
                                             error: function() {
                                               alert('Failed!');

@@ -309,6 +309,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	'PILIH'			=> $base->getLang('Pilih'),	
 	'SUBMIT'		=> $base->getLang('Bandingkan Hasil'),	
 	'SID'			=> MYSID,									
+	'RELPATH'	=> $base->kcfg['relpath'] . 'templates',
 	));
 		
     $pid = preg_replace("/\D/","",$this->get_var('nm_rm'));
@@ -428,7 +429,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
        WHEN h.total_terisi < h.total_dipesan THEN 1
        WHEN h.total_terisi = h.total_dipesan THEN 2
        ELSE -1
-     END) AS status_progress
+     END) AS status_progress, adl.adlid
                         FROM laboratory_order_chem b
       	LEFT JOIN (
           SELECT
@@ -464,8 +465,9 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       LEFT JOIN esign_document ax ON b.locid = ax.reff_id AND ax.source = 'laboratorium'
       LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
       LEFT JOIN person az ON ay.pid = az.pid
+	LEFT JOIN askep_data_list adl ON adl.locid = b.locid
                         WHERE 1=1 AND b.is_finished = 't' {$addSQL}
-                        GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, h.total_dipesan, h.total_terisi
+                        GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, h.total_dipesan, h.total_terisi, adl.adlid
                         {$addORDER}";
 
 	$sql_hide = "SELECT  b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
@@ -712,6 +714,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		'VNO' => $no+$num,
 		'VNO_RM'		=>($rs->fields['pid'] == 0)?'Px Bebas':$this->get_medical_record_id($rs->fields['pid']),
 		'VREGPID' =>$rs->fields['regpid'],
+		'VADLID' => $rs->fields['adlid'],
+		'VSHOW_DOC' => $rs->fields['adlid'] ? '' : 'display:none;',
 		'LOCID'		=> $rs->fields['locid'],
 		'VNO_REGISTRASI'		=>$this->get_admit_key($rs->fields['locid']),
 		'VNAMA_PASIEN'		=>$vnama,
