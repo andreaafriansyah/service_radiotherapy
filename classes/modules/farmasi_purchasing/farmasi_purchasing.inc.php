@@ -5835,7 +5835,7 @@ if ($config_tte != '') {
                 $ok = $base->dbQuery($sqli_gld);
 
 		# update hna
-		$ok = $base->dbQuery("UPDATE mst_barang SET harga_beli = ".$harga_satuan[$id]." WHERE kode_brg = '".$kode_brg[$id]."'");
+		$ok = $base->dbQuery("UPDATE mst_barang SET harga_beli = ".$harga_satuan[$id].", hna = ".$harga_satuan[$id]." WHERE kode_brg = '".$kode_brg[$id]."'");
 
 		# update harga jual [semua kelas, semua group tarif] periode terakhir
 		$update_harga_jual = $this->_update_harga_jual_all($base, $kode_brg[$id], $harga_satuan[$id]);
@@ -10934,11 +10934,13 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 
 		# update harga ke harga baru
 		if($ok){
-			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_type = now(), hna = $harga_baru, selling = $harga_baru, margin_persen = 0, margin_rp = 0 
+			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_time = now(), hna = $harga_baru, selling = $harga_baru, margin_persen = 0, margin_rp = 0 
 				WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
 		}
 	}
-	return array('ok' => $ok, 'message' => '');
+	if(!$ok) $message = 'GAGAL! Server internal error.';
+	else $message = 'Update harga jual berhasil!';
+	return array('ok' => $ok, 'message' => $message);
     }
 }
 
