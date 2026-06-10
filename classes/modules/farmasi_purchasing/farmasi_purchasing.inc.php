@@ -5835,7 +5835,8 @@ if ($config_tte != '') {
                 $ok = $base->dbQuery($sqli_gld);
 
 		# update hna
-		$ok = $base->dbQuery("UPDATE mst_barang SET harga_beli = ".$harga_satuan[$id].", hna = ".$harga_satuan[$id]." WHERE kode_brg = '".$kode_brg[$id]."'");
+		$ppn_hna = $harga_satuan[$id] * 0.11;
+		$ok = $base->dbQuery("UPDATE mst_barang SET harga_beli = ".$harga_satuan[$id].", hna = ".$harga_satuan[$id] + $ppn_hna." WHERE kode_brg = '".$kode_brg[$id]."'");
 
 		# update harga jual [semua kelas, semua group tarif] periode terakhir
 		$update_harga_jual = $this->_update_harga_jual_all($base, $kode_brg[$id], $harga_satuan[$id]);
