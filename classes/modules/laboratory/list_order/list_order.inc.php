@@ -293,9 +293,9 @@ class list_order extends laboratory
 			$order_by .= ($sortby=='norm')?" ,b.pid":'';
 
 			if($jpid == 1){
-				$filter_sql .= " AND a.is_pa = 't'";
+				$filter_sql .= " AND a.is_pa IS TRUE";
 			}else{
-				$filter_sql .= " AND a.is_pa != 't'";
+				$filter_sql .= " AND a.is_pa IS NOT TRUE";
 			}
 
 			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor,

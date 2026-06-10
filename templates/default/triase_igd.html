@@ -1398,7 +1398,7 @@ function submitTriaseWithLabel() {
         if (xhr.status === 200) {
             const response = JSON.parse(xhr.responseText);
             if (response.success) {
-                alert('Triase berhasil disimpan! (Label: ' + (result ? result.label.toUpperCase() : 'UNKNOWN') + ')');
+                alert('Triase berhasil disimpan!');
                 closeModal('modalTriase');
                 location.reload();
             } else {
