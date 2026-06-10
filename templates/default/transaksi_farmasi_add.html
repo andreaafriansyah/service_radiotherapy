@@ -1557,12 +1557,12 @@
         return false;
       }
      
-	 if (!idPasien || idPasien == '' || parseInt(idPasien) <= 1) {
+	 /*if (!idPasien || idPasien == '' || parseInt(idPasien) <= 1) {
        		 alert('Pasien belum dipilih dengan benar. Silakan pilih pasien dari daftar.');
         	document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
        		 document.getElementById('bSave').disabled = false;
         	return false;
-    	}
+    	}*/
     }
 
     var xx = window.location.href;
@@ -2597,6 +2597,16 @@
   $(function(){
     $("#nama_pasien").autocomplete("?mod=resep_pasien&cmd=autoComplete&{SID}");
 
+   $("#nama_pasien").on("keyup", function(){
+    if (mrSelected) {
+      mrSelected = false;
+      return;
+    }
+    $('#id_no_mr_otc').val('');
+    $('#no_mr_otc').val('');
+    $('#tgl_lahir_otc').val('');
+  });
+
     $("#nama_pasien").result(function(event, data, formatted) {
       if ( data ) {
         if ( data[1] ) {
@@ -2607,6 +2617,28 @@
         }
       }
     });
+
+    $("#nama_pasien").on("blur", function(){
+    setTimeout(function(){
+      if (mrMouseDown || mrSelected) {
+        mrSelected  = false;
+        mrMouseDown = false;
+        return;
+      }
+
+      var nama = $('#nama_pasien').val().trim();
+      var idMr = $('#id_no_mr_otc').val();
+
+      if (nama !== '' && (idMr === '' || parseInt(idMr) <= 1)) {
+        $('#nama_pasien').val('');
+        $('#id_no_mr_otc').val('');
+        $('#no_mr_otc').val('');
+        $('#tgl_lahir_otc').val('');
+        alert('Nama pasien tidak valid, silakan pilih dari daftar.');
+      }
+    }, 200);
+  });
+
   });
 
 </script>
