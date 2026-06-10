@@ -5214,7 +5214,7 @@ class view_bill extends kasir
 		    } else if($akumulasi_adm > $ambil_max){
 			# jika akumulasi adm (adm sekarang + sum adm yang sudah di simpan) melebihi max
 			# maka adm sekarang adalah sisa nya
-                        $value = $akumulasi_adm - $ambil_max;
+                        $value = $ambil_max - $saved_adm;
                     }
             }
             
