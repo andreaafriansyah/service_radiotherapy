@@ -5206,8 +5206,8 @@ class view_bill extends kasir
 		    $akumulasi_adm = $value + $saved_adm;
 
                     if(($ifirm_id && in_array($ifirm_id, $ifirm_bpjs_new)) || $check_cob != 0){
-			# kalo penjamin bpjs / COB maka muncul, cuman sekali
-                        # $value = 0;
+			# kalo penjamin bpjs / COB maka muncul cuman sekali
+                        $value = 0;
 		    } else if($saved_adm >= $ambil_max){
 			# kalo adm yang sudah di simpan sudah mencapai max maka gak perlu munculin lagi adm nya
 		    	$value = 0;
