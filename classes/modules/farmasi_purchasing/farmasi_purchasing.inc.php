@@ -5576,7 +5576,7 @@ if ($config_tte != '') {
   
   function sub_act_pesanPO($base)/*{{{*/
   { 
-     #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   $u = new User($base,'auth');
   $u->Q['cmd'] = 'pesan';
@@ -5806,7 +5806,7 @@ if ($config_tte != '') {
 		$rec_gld2 = $rec_gld;
 		$rec_gld2['coaid'] = 5587;
 
-		$selisih = abs($harga_satuan[$id] - $harga_awal[$id]);
+		$selisih = abs($harga_satuan[$id] - $harga_awal[$id]) * $jumlah[$id];
 
 		# kalo kenaikan
 		if($harga_satuan[$id] > $harga_awal[$id]){
@@ -5833,6 +5833,19 @@ if ($config_tte != '') {
 
 		$sqli_gld = $base->db->getInsertSQL($rs_gld, $rec_gld2);
                 $ok = $base->dbQuery($sqli_gld);
+
+		# update hna
+		$ok = $base->dbQuery("UPDATE mst_barang SET harga_beli = ".$harga_satuan[$id]." WHERE kode_brg = '".$kode_brg[$id]."'");
+
+		# update harga jual [semua kelas, semua group tarif] periode terakhir
+		$update_harga_jual = $this->_update_harga_jual_all($base, $kode_brg[$id], $harga_satuan[$id]);
+		$ok = $update_harga_jual['ok'];
+		if(!$ok){
+			die("<script language='javascript'>
+                                                window.alert('".$update_harga_jual['message']."');
+						history.back();
+                                        </script>");
+		}
 	  }
 				
 	//				if($harga_awal[$id] != $harga_satuan[$id]){
@@ -10903,6 +10916,30 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			));
 			die();
 		} /*}}}*/
+
+    function _update_harga_jual_all($base, $kode_brg, $harga_baru){
+    	$periode_id = $base->dbGetOne("SELECT periode_id FROM periode_tarif WHERE is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
+	# handling kalo incase gak ada periode tarif yang aktif
+	if(!$periode_id){
+		return array('ok' => false, 'message' => 'Periode tarif belum di setting!');
+	}
+	$pid = $this->S['userdata']->pid;
+
+	$rs = $base->dbQuery("SELECT * FROM mst_harga_perusahaan WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
+	$ok = true;
+	# kalo ada update, kalo gak ada gausah
+	if(!$rs->EOF){
+		# insert history perubahaan nya
+		$ok = $base->dbQuery("INSERT INTO mst_harga_perusahaan_history SELECT *, $harga_baru, $pid, now(), $harga_baru, 0, 0 FROM mst_harga_perusahaan WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
+
+		# update harga ke harga baru
+		if($ok){
+			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_type = now(), hna = $harga_baru, selling = $harga_baru, margin_persen = 0, margin_rp = 0 
+				WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
+		}
+	}
+	return array('ok' => $ok, 'message' => '');
+    }
 }
 
 ?>

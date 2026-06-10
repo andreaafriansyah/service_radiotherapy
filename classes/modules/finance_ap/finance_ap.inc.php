@@ -6406,13 +6406,15 @@ $pilih		= "";
                     $vol = $rs_pasien->fields['sisa_stok'];
                 }
                 #$wac = $rs_pasien->fields['amount_wac'] / $rs_pasien->fields['volumenya'];
-		$wac = $amount_ori[$id] / $rs_pasien->fields['volumenya'];
+		$wac = $amount_ori[$id];// * $rs_pasien->fields['volumenya'];
+		
+		$nominal_wac = $wac * $vol;
+
 		if($selisih_debet > 0){
-			$wac = $wac + $selisih_debet;
-		} elseif($selisih_credit > 0) {
-			$wac = $wac - $selisih_credit;
+                        $nominal_wac = $nominal_wac + (($selisih_debet / $jumlah[$id]) * $vol);
+                } elseif($selisih_credit > 0) {
+                        $nominal_wac = $nominal_wac - (($selisih_credit / $jumlah[$id]) * $vol);
 		}
-                $nominal_wac = $wac * $vol;
 
                 $ok = $base->dbQuery("INSERT INTO gl_transdetail (gltid,gttid ,coaid ,vol ,kode_satuan , debet ,debet_curr, curr_rate, gcid, detailnote ,modify_id,create_id ,trans_date ,kode_brg ,
                                         coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code, other_value, subid) 
@@ -6444,7 +6446,7 @@ $pilih		= "";
                 if($selisih_wac <> 0){
                     if($selisih_wac > 0){
 
-                        $sql = "INSERT INTO gl_transdetail 
+			    $sql = "/*ini selisih*/INSERT INTO gl_transdetail 
                                 (gltid,gttid ,coaid ,vol ,kode_satuan , debet ,debet_curr, curr_rate, gcid, detailnote ,modify_id,create_id ,trans_date ,kode_brg ,
                                 coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code) 
                             VALUES 
