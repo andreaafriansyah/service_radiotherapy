@@ -291,7 +291,6 @@
         });
 
         const { data } = response;
-
         if (data.entry[0].resource.id !== '') {
             Swal.fire({
                 text: "IHS PASIEN TERDAFTAR DI SATUSEHAT !",
@@ -301,13 +300,24 @@
             $('#ihs_pasien').val(data.entry[0].resource.id);
         }
     } catch (error) {
-        Swal.fire({
-            text: "IHS PASIEN TIDAK TERDAFTAR DI SATUSEHAT !",
-            icon: "error",
-        });
+        const pid = $('#pid').val();
+        await Swal.fire({ text: "IHS PASIEN TIDAK TERDAFTAR DI SATUSEHAT !", icon: "error" });
+        if (pid && pid > 0) {
+            const konfirmasi = await Swal.fire({
+                text: "Apakah anda ingin create IHS nya?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Ya, Create IHS",
+                cancelButtonText: "Tidak",
+            });
+            if (konfirmasi.isConfirmed) {
+                NewWindow('?mod=person_cmd&cmd=create_ihs_pasien&pid=' + pid, 'create_ihs', 780, 620, 'yes');
+            }
+        }
+        return;
     }
     }
-    // E: FUNGSI CEK IHS PASIEN			
+    // E: FUNGSI CEK IHS PASIEN
 </script>   
 <!-- end scanner ektp -->
 
