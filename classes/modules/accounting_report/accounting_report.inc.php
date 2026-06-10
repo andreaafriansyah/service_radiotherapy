@@ -17513,7 +17513,8 @@ ORDER BY nama_dokter";
                                                                                         -- PRIVATE INSURANCE
                                                                                         WHEN ft.type_name = 'Asuransi'
                                                                                                 AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
-                                                                                                AND (e.coorperate_id IS NULL OR e.coorperate_id = 0)
+												--AND (e.coorperate_id IS NULL OR e.coorperate_id = 0)
+												AND e.coorperate_id = 2086
                                                                                         THEN 'Private Insurance'
 
                                                                                         -- CORPORATE INSURANCE
