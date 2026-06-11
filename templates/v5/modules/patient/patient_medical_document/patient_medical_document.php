@@ -971,6 +971,7 @@
 
         function sub_apiCopyDocument(&$base) /*{{{*/
         {
+	    //if($this->S['userdata']->pid==1) $base->db->debug=true;
             $adlid = intval($this->get_var('adlid'));
             $isCancel = $this->get_var('isCancel', '', 'txt') === 'true';
         
@@ -1926,7 +1927,7 @@ WHERE
             $adlid = intval($this->get_var('adlid'));
             $final = $this->get_var('final') == 'yes' ? 't' : 'f';
             $butuh_verif = $this->get_var('butuh_verif','f');
-            // $base->db->debug = true;
+            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
             if ($adlid != 0)
                 $sql = "SELECT * FROM askep_data_list WHERE adlid = ".$adlid;
             else
@@ -2293,10 +2294,11 @@ WHERE
                 $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
                                       pt.name_real AS nama_pasien,
                                       TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
+				      , pt.create_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
-                                      WHERE adl.adlid = $adlid LIMIT 1");
-                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$rs->fields['create_id']);
+                                      WHERE adl.regpid = $regpid LIMIT 1");
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
                 if (!$pt->EOF) {
                     $t = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $t);
                     $t = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $t);
@@ -3046,6 +3048,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                         , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
                             THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
 												, age(now(), b.tanggal) as umur, c.doctor_id as dpjp
+			, c.pid as pid_pat
                     FROM askep_list a, askep_data_list b, regpatient c
                     WHERE a.alid = b.alid AND b.regpid = c.regpid AND b.adlid = $adlid";
             $rs = $base->dbQuery($sql);
@@ -3237,10 +3240,11 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
                                       pt.name_real AS nama_pasien,
                                       TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
+				      , pt.create_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
-                                      WHERE adl.adlid = $adlid LIMIT 1");
-                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$rs->fields['create_id']);
+                                      WHERE adl.regpid = $regpid LIMIT 1");
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
                 if (!$pt->EOF) {
                     $form_data_html = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $form_data_html);
                     $form_data_html = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $form_data_html);
@@ -3290,7 +3294,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
 		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
 		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
                 'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
-                'PID'               => $pid,
+                'PID'               => $rs->fields['pid_pat'],
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'chk_butuh_verif'   => ($rs->fields['butuh_verif'] == 't') ? 'checked="checked"' : '',
                 'disable_verif'     => ($rs->fields['is_verif'] == 't') ? 'style="pointer-events:none"' : '',
