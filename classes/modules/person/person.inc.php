@@ -1819,6 +1819,8 @@ class person extends Modules
 			'kabupaten_ktp' => $this->get_var('kabupaten_ktp', $ps->fields['kabupaten_ktp']),
 			'province_ktp' => $this->get_var('province_ktp', ( $ps->fields['province_ktp'] ? $ps->fields['province_ktp'] : strtoupper($base->dbgetone("SELECT data FROM configs WHERE confname='provinsi'")))),
 			'zip_code_ktp' => $this->get_var('zip_code_ktp', $ps->fields['zip_code_ktp']),
+			'rt_ktp' => $this->get_var('rt_ktp', $ps->fields['rt_ktp']),
+			'rw_ktp' => $this->get_var('rw_ktp', $ps->fields['rw_ktp']),
 			'ph_code_ktp' => $this->get_var('ph_code_ktp', $ps->fields['ph_code_ktp']),
 			'ph_nr_ktp' => $this->get_var('ph_nr_ktp', $ps->fields['ph_nr_ktp']),
 			'ket_blacklist' => $this->get_var('ket_blacklist', $ps->fields['ket_blacklist']),
@@ -1898,7 +1900,7 @@ class person extends Modules
 		if($this->S['userdata']->pid == 1){
 			//var_dump($_POST);exit;
 		}
-	//if($this->S['userdata']->pid==1)$base->db->debug=true;
+		//if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$base->db->beginTrans();
 		$base->dbquery("SELECT confname from configs_rs where confname='pid_baru' FOR UPDATE");
 		//$base->dbquery("SELECT pid FROM person FOR UPDATE");
@@ -2003,6 +2005,7 @@ class person extends Modules
 			$record['file_ktp'] = $this->get_var('ktp_capture','','text');
 			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
+			
             // untuk upload
 			$files_photo = $_FILES['file_photo'];
 		    if (count($files_photo) > 0 && $files_photo['error'] == 0)
@@ -2142,6 +2145,8 @@ class person extends Modules
 					$record['contact_zip'] = $real_contact_zip;
 				}
 			}
+			$record['rt_ktp'] = $this->get_var('rt_ktp','','text');
+			$record['rw_ktp'] = $this->get_var('rw_ktp','','text');
 			// KONSOLIDASI
 
 			$sql = "SELECT * FROM person WHERE pid = -1";
@@ -2158,10 +2163,11 @@ class person extends Modules
 			$id_edit = $base->dbGetone("SELECT nextval('person_edit_history_id_edit_seq')");
 			$sql_up = "INSERT INTO person_edit_history SELECT pid,name_real,name_family,workplace,date_birth,blood_group,addr_str1,addr_zip,addr_city,kecamatan,kelurahan,kabupaten,addr_province,citizenship,ph_code,ph_nr1,office_ph_code,office_ph_nr,mobile_nr1,office_addr,fax_code,fax_nr,email,civil_status,sex,title,birth_place,last_education,ethnic_orig,other_id,other_id_nr,nat_id_nr,religion,guarantor,alergy,mother_pid,contact_person,contact_pid,contact_relation,contact_addr,contact_zip,contact_city,contact_kecamatan,contact_kelurahan,contact_kabupaten,contact_province,contact_ph_code,contact_ph_nr,contact_mobile_nr,death_date,death_encounter_nr,death_cause,death_cause_code,is_dead,is_emp,is_doctor,is_nurse,status,history,modify_id,modify_time,create_id,create_time,is_del,pin_code,job,name_marga,is_born_here,deposit,ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,vip_position,kd_kerjaan,no_ktp,ayah,kerja_ayah,ibu,kerja_ibu,sutri,kerja_sutri,rt,rw,kampung,addr_str,ph_nr,mobile_nr,file_status,is_doc_tamu,name_nick,is_break,photo,ttid,is_person_listed,modify_id_listed,modify_time_listed,member_id,member_date,merge_pid,merge_by,status_id,lastvisit_date,merge_note,ph_code2,ph_nr2,ph_code3,ph_nr3,ph_code4,ph_nr4,ph_code5,ph_nr5,time_birth,old_rm,tmid,sutri_nat_id_nr,is_backup,status_backup,pbid,fgid,vip,kd_last_education,suku,karyawan_rumah_sakit,is_pemutihan,user_putih,time_putih,addr_ktp,kelurahan_ktp,kecamatan_ktp,kabupaten_ktp,province_ktp,zip_code_ktp,ph_code_ktp,ph_nr_ktp,get_information_this_hospital,file_ktp,queuing_rules,ptvid,contact_email,'".$this->S['userdata']->pid."','now()', {$id_edit},is_blacklist,bsid FROM person WHERE pid ='".$pid."'";
 			$rsp    = $base->dbQuery($sql_up);
+			$kd_kerjaan = $this->get_var('kd_kerjaan','','text');
 			## e : insert ke table history
 			//update		
 			$is_edit = true;
-			
+			$pekerjaan = $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$kd_kerjaan." ");
 			$record['contact_person'] = $this->get_var('contact_person','','text');
 			$record['contact_addr'] = $this->get_var('contact_addr','','text');
 			$record['contact_zip'] = $this->get_var('contact_zip','','text');
@@ -2175,8 +2181,11 @@ class person extends Modules
 			$record['kerja_ibu'] = $this->get_var('kerja_ibu','','text');
 			$record['sutri'] = $this->get_var('sutri','','text');
 			$record['kerja_sutri'] = $this->get_var('kerja_sutri','','text');
-			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
+			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ?  : $pekerjaan;		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
+			$record['rt_ktp'] = $this->get_var('rt_ktp','','text');
+			$record['rw_ktp'] = $this->get_var('rw_ktp','','text');
+
 			#$base->db->debug = true;
 
 			// BEGIN :: Fitur upload foto untuk BPJS FRISTA
@@ -2293,6 +2302,9 @@ class person extends Modules
 				$record['contact_zip'] = $real_contact_zip;
 			}
 			// KONSOLIDASI
+
+			$record['rt_ktp'] = $this->get_var('rt_ktp','','text');
+			$record['rw_ktp'] = $this->get_var('rw_ktp','','text');
 
 			$sql = "SELECT * FROM person WHERE pid = $pid";
 			$rs = $base->db->Execute($sql);
@@ -9683,8 +9695,8 @@ $sql .= " ORDER BY a.bphid, a.description";
 						COALESCE(p.province_ktp, '') AS province_ktp,
 						COALESCE(p.kecamatan_ktp, '') AS kecamatan_ktp,
 						COALESCE(p.kelurahan_ktp, '') AS kelurahan_ktp,
-						COALESCE(p.rt, 0) AS rt,
-						COALESCE(p.rw, 0) AS rw,
+						COALESCE(p.rt_ktp, 0) AS rt,
+						COALESCE(p.rw_ktp, 0) AS rw,
 						COALESCE(p.status, '') AS civil_status,
 						COALESCE(p.contact_person, '') AS contact_person,
 						COALESCE(p.contact_mobile_nr, '') AS contact_mobile_nr,
@@ -9733,13 +9745,13 @@ $sql .= " ORDER BY a.bphid, a.description";
 				$kab = str_replace("'", '', $d['kabupaten_ktp']);
 
 				$sql_wil = "SELECT
-								prov.prov_id      AS kode_provinsi,
+								prov.kode_wil      AS kode_provinsi,
 								prov.provinsi     AS nama_provinsi,
-								kab.kab_id        AS kode_kabkota,
+								kab.kode_wil        AS kode_kabkota,
 								kab.kabupaten     AS nama_kabkota,
-								kec.kec_id        AS kode_kecamatan,
+								kec.kode_wil        AS kode_kecamatan,
 								kec.kecamatan     AS nama_kecamatan,
-								kel.kel_id        AS kode_desa,
+								kel.kode_wil        AS kode_desa,
 								kel.kelurahan     AS nama_kelurahan
 							FROM kelurahan kel
 								LEFT JOIN kecamatan kec ON kec.kec_id = kel.kec_id AND kec.kab_id = kel.kab_id AND kec.prov_id = kel.prov_id AND COALESCE(kec.is_del, false) = false
