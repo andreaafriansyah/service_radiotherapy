@@ -1630,8 +1630,147 @@
       // Eksekusi
       $rs = $base->dbQuery($sql);
 
-          
+
     }
+
+    // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] START
+    /*
+     * Auto-generate "Formulir Rujukan / Konsul Internal Rawat Jalan" sebagai instance askep (askep_data_list)
+     * saat dokter menyimpan SOAP rawat jalan. Hanya dibuat jika pasien memiliki data konsul / rujuk internal
+     * (form patient_konsul_form) yang masih tersimpan di temp_soap_data (tipe = 'konsul').
+     *
+     * Catatan urutan eksekusi (sub_apiSaveSOAP):
+     *   1. save_askepRajal()              -> resume rajal
+     *   2. save_rujukanInternalRajal()    <- fungsi ini, data konsul masih ada di temp_soap_data
+     *   3. _insertKonsul()                -> pindah ke order_konsul
+     *   4. DELETE temp_soap_data          -> temp dibersihkan
+     *
+     * alid template di-resolve via listcode 'RUJUKAN_INTERNAL_RAJAL' (dibuat lewat menu Form Builder),
+     * sehingga konsisten antar environment tanpa hardcode angka alid.
+     */
+    function save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $subjective, $objectiveVital, $alergi, $subjectiveOther)
+    {
+      // template form harus sudah dibuat di Form Builder dengan listcode di bawah
+      $alid_rujukan = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'RUJUKAN_INTERNAL_RAJAL' AND is_active = 't' ORDER BY alid ASC");
+      if ( !$alid_rujukan ) return; // template belum tersedia -> lewati
+
+      $user_id = $this->S['userdata']->pid;
+
+      // ambil data konsul / rujuk internal (masih tersedia di temp_soap_data saat SOAP disimpan)
+      // sekaligus join ke jadwal dokter -> dokter & departemen tujuan (hindari query di dalam loop)
+      $rs_konsul = $base->dbQuery("SELECT t.tipe_konsul, t.tgl_konsul, t.data_id, t.other_notes, t.notes,
+                                     get_name(ds.pid) AS dokter_tujuan, dp.name_formal AS dept_tujuan
+                                   FROM temp_soap_data t
+                                   LEFT JOIN doctor_schedule ds ON t.data_id = ds.dsid
+                                   LEFT JOIN department dp ON ds.did = dp.did
+                                   WHERE LOWER(t.tipe) = 'konsul' AND t.user_id = $user_id AND t.regpid = $regpid");
+      if ( $rs_konsul->EOF ) return; // tidak ada konsul/rujuk internal -> tidak membuat form
+
+      // data pasien + dokter perujuk (dokter pembuat SOAP) + no reg + departemen pasien
+      $rs_h = $base->dbQuery("SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
+                                format_rm(b.pid) AS no_rm,
+                                TO_CHAR((CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END), 'DD-MM-YYYY') AS tgl_lahir,
+                                a.no_reg, c.name_formal AS dept_perujuk, get_name($dokter) AS dokter_perujuk
+                              FROM regpatient a
+                              LEFT JOIN person b ON a.pid = b.pid
+                              LEFT JOIN department c ON a.current_dept_nr = c.did
+                              WHERE a.regpid = $regpid");
+
+      $nama_pasien    = $rs_h->fields['nama_pasien'];
+      $no_rm          = $rs_h->fields['no_rm'];
+      $tgl_lahir      = $rs_h->fields['tgl_lahir'];
+      $no_reg         = $rs_h->fields['no_reg'];
+      $dept_perujuk   = $rs_h->fields['dept_perujuk'];
+      $dokter_perujuk = $rs_h->fields['dokter_perujuk'];
+
+      $lokasi_rujuk = $dept_perujuk;   // lokasi rujuk = poli/unit asal pembuatan SOAP
+      $tgl_rujuk    = date('d-m-Y');
+
+      // kondisi klinis saat ini = subjective (keluhan/alergi) + tanda vital dari SOAP dokter
+      $kondisi_klinis = '';
+      if ( trim($subjective[0]) != '' ) $kondisi_klinis .= 'Keluhan Utama : ' . trim($subjective[0]) . "\n";
+      $riwayat_alergi = trim($alergi[0] . ' ' . $subjectiveOther[0]);
+      if ( $riwayat_alergi != '' ) $kondisi_klinis .= 'Riwayat Alergi : ' . $riwayat_alergi . "\n";
+      $ttv = $this->_formatTTVRujukan($objectiveVital[0]);
+      if ( $ttv != '' ) $kondisi_klinis .= 'Tanda Vital : ' . $ttv;
+      $kondisi_klinis = trim($kondisi_klinis);
+
+      // satu lembar per dokter tujuan
+      while ( !$rs_konsul->EOF )
+      {
+        $tipe_konsul = $rs_konsul->fields['tipe_konsul'];
+        $dsid        = intval($rs_konsul->fields['data_id']);
+        $tgl_konsul  = $rs_konsul->fields['tgl_konsul'];
+        $diagnosis   = $rs_konsul->fields['other_notes']; // diagnosa perujuk
+        $alasan      = $rs_konsul->fields['notes'];        // catatan / alasan konsultasi
+
+        if ( $dsid <= 0 ) { $rs_konsul->moveNext(); continue; } // lewati konsul ranap (dsid negatif)
+
+        $jenis_lembar  = ($tipe_konsul == 'rujuk_internal') ? 'Lembar Rujukan Internal' : 'Lembar Konsultasi';
+        $dokter_tujuan = $rs_konsul->fields['dokter_tujuan'];
+        $dept_tujuan   = $rs_konsul->fields['dept_tujuan'];
+        $tgl_kunjungan = $tgl_konsul ? date('d-m-Y', strtotime($tgl_konsul)) : '';
+
+        $data = array(
+          'jenis_lembar'      => $jenis_lembar,
+          'nama_pasien'       => $nama_pasien,
+          'no_rm'             => $no_rm,
+          'tgl_lahir'         => $tgl_lahir,
+          'dokter_perujuk'    => $dokter_perujuk,
+          'dept_perujuk'      => $dept_perujuk,
+          'no_reg'            => $no_reg,
+          'dokter_tujuan'     => $dokter_tujuan,
+          'dept_tujuan'       => $dept_tujuan,
+          'tgl_kunjungan'     => $tgl_kunjungan,
+          'diagnosis'         => $diagnosis,
+          'kondisi_klinis'    => $kondisi_klinis,
+          'alasan_konsultasi' => $alasan,
+          'lokasi_rujuk'      => $lokasi_rujuk,
+          'tgl_rujuk'         => $tgl_rujuk,
+          'nama_dokter_soap'  => $dokter_perujuk,
+          'alid'              => $alid_rujukan,
+          'regpid'            => $regpid,
+          'pid'               => $pid,
+        );
+
+        $json_safe = pg_escape_string(json_encode($data, JSON_UNESCAPED_UNICODE));
+
+        $base->dbQuery("INSERT INTO askep_data_list
+                          (alid, tanggal, regpid, pid, create_id, modify_id, data_json, is_final, create_time, modify_time)
+                        VALUES
+                          ($alid_rujukan, 'now()', $regpid, $pid, $user_id, $user_id, '$json_safe', 'false', 'now()', 'now()')");
+
+        $rs_konsul->moveNext();
+      }
+    }
+
+    /*
+     * Format string [VITAL] SOAP (contoh: "BP Systolic=120, BP Diastolic=80, HR=88, RR=20, Temp=36.5, SpO2=98")
+     * menjadi teks tanda vital yang ringkas dan mudah dibaca pada lembar rujukan.
+     */
+    function _formatTTVRujukan($vitalString)
+    {
+      $temp = array();
+      foreach ( explode(',', (string)$vitalString) as $pair )
+      {
+        $pair = trim($pair);
+        if ( $pair === '' ) continue;
+        $parts = explode('=', $pair);
+        if ( count($parts) === 2 ) $temp[trim($parts[0])] = trim($parts[1]);
+      }
+
+      $out = array();
+      $sys = isset($temp['BP Systolic'])  ? $temp['BP Systolic']  : '';
+      $dia = isset($temp['BP Diastolic']) ? $temp['BP Diastolic'] : '';
+      if ( $sys !== '' || $dia !== '' ) $out[] = 'TD ' . $sys . '/' . $dia . ' mmHg';
+      if ( isset($temp['HR'])   && $temp['HR']   !== '' ) $out[] = 'Nadi ' . $temp['HR'] . ' x/mnt';
+      if ( isset($temp['RR'])   && $temp['RR']   !== '' ) $out[] = 'RR ' . $temp['RR'] . ' x/mnt';
+      if ( isset($temp['Temp']) && $temp['Temp'] !== '' ) $out[] = 'Suhu ' . $temp['Temp'] . ' C';
+      if ( isset($temp['SpO2']) && $temp['SpO2'] !== '' ) $out[] = 'SpO2 ' . $temp['SpO2'] . ' %';
+
+      return implode(', ', $out);
+    }
+    // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] END
 
     function sub_apiSaveSOAP($base)
     {
@@ -1783,6 +1922,11 @@
 	  	$alidna = 610;
 	  }
           $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+
+          // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] START
+          // Auto-generate Formulir Rujukan/Konsul Internal Rawat Jalan (hanya jika ada data konsul/rujuk internal di temp_soap_data)
+          $this->save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $parseSubjective, $parseObjective, $parseAlergi, $parseSubjectiveOther);
+          // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] END
 
         }
         else if ( $tipe_soap == 'perawat' )
