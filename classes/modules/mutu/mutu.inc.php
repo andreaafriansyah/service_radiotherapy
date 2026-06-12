@@ -1956,7 +1956,7 @@
 
         function sub_mutu_list_ppi_sh ($base) /*{{{*/
         {
-           // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+            #if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_list_ppi_sh.html');
 
@@ -2147,7 +2147,7 @@
                 $tgl = $y.'-'.$m.'-'.$d;
                 $tgl = ($is_excel=='yes' || $is_print=='yes') ? $dp->dbtstamp2stringina($tgl) : '<a href="#" onclick="viewData(\''.$room_id.'\', \''.$tgl.'\')" title="Lihat Data">'.$dp->dbtstamp2stringina($tgl).'</a>';
 
-                $tr_tgl = '<tr><td colspan="22"><b style="margin-left: 30px;">'.$tgl.'</b></td></tr>';
+                $tr_tgl = '<tr><td colspan="22" style="mso-number-format:\'\@\';"><b style="margin-left: 30px;">'.$tgl.'</b></td></tr>';
                 if ($record[$i])
                     $tr_tgl .= $record[$i];
 
