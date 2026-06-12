@@ -1900,7 +1900,7 @@ class person extends Modules
 		if($this->S['userdata']->pid == 1){
 			//var_dump($_POST);exit;
 		}
-		//if($this->S['userdata']->pid==1)$base->db->debug=true;
+		if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$base->db->beginTrans();
 		$base->dbquery("SELECT confname from configs_rs where confname='pid_baru' FOR UPDATE");
 		//$base->dbquery("SELECT pid FROM person FOR UPDATE");
@@ -2003,7 +2003,7 @@ class person extends Modules
 			//$record['photo']  = $_FILES['photo']['name'];
 			$record['photo'] = $this->get_var('photo_capture','','text');
 			$record['file_ktp'] = $this->get_var('ktp_capture','','text');
-			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
+			// $record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
 			
             // untuk upload
@@ -2179,7 +2179,7 @@ class person extends Modules
 			$record['kerja_ayah'] = $this->get_var('kerja_ayah','','text');
 			$record['ibu'] = $this->get_var('ibu','','text');
 			$record['kerja_ibu'] = $this->get_var('kerja_ibu','','text');
-			$record['sutri'] = $this->get_var('sutri','','text');
+			$record['sutri'] = $this->get_var('sutri','','text');		
 			$record['kerja_sutri'] = $this->get_var('kerja_sutri','','text');
 			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ?  : $pekerjaan;		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
@@ -9877,7 +9877,7 @@ $sql .= " ORDER BY a.bphid, a.description";
 				'maritalStatus_display' => $this->get_var('maritalStatus_display', '', 'txt'),
 				'contact_name'          => $this->get_var('contact_name', '', 'txt'),
 				'contact_phone'         => $this->get_var('contact_phone', '', 'txt'),
-				'contact_relationship'  => $this->get_var('contact_relationship', '', 'txt'),
+				'contact_relationship'  => 'C',
 			];
 
 			$base_url = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'satusehat_service_url'");
@@ -9891,52 +9891,45 @@ $sql .= " ORDER BY a.bphid, a.description";
 				$base_url .= '/';
 			}
 
-			$url   = $base_url . 'patientcreateihs';
+			$endpoint   = 'api/patientcreateihs';
 			$token = Satusehat::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
 
-			$ch = curl_init($url);
-			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-			curl_setopt($ch, CURLOPT_POST, true);
-			curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-			curl_setopt($ch, CURLOPT_HTTPHEADER, [
-				'x-token: ' . $token,
-				'Accept: application/json',
-				'Content-Type: application/json',
-			]);
-			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
-			curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+			$apiResponse = SatuSehat::sent_request($base, $endpoint, $payload, 'POST', $base_url, false, $token);
 
-			$response = curl_exec($ch);
-			$curl_err  = curl_error($ch);
-			curl_close($ch);
-
-			if ($response === false) {
-				$ret = ['code' => 500, 'msg' => 'Curl error: ' . $curl_err];
+			if (!is_object($apiResponse)) {
+				$ret = ['code' => 500, 'msg' => 'Respons API tidak valid'];
 				die(json_encode($ret));
 			}
 
-			$decoded = json_decode($response, true);
+			// Sukses: response memiliki field 'id'
+			if (!empty($apiResponse->id)) {
+				$ihs_id  = $apiResponse->id;
+				$pid_upd = (int)$payload['pid'];
 
-			$is_success = false;
-			if (is_array($decoded)) {
-				if (!empty($decoded['metadata']['code']) && $decoded['metadata']['code'] == 200) {
-					$is_success = true;
-				} elseif (!empty($decoded['success']) && $decoded['success'] === true) {
-					$is_success = true;
-				}
+				$rs_upd     = $base->dbquery("SELECT ihs_pasien FROM person WHERE pid = $pid_upd");
+				$sql_update = $base->db->getUpdateSql($rs_upd, ['ihs_pasien' => $ihs_id]);
+				$base->dbquery($sql_update);
+
+				$ret = ['code' => 200, 'msg' => 'IHS berhasil dibuat', 'ihs_id' => $ihs_id];
+				die(json_encode($ret));
 			}
 
-			if ($is_success) {
-				$ret = ['code' => 200, 'msg' => 'IHS berhasil dibuat'];
-			} else {
+			// Error: OperationOutcome
+			if (isset($apiResponse->resourceType) && $apiResponse->resourceType === 'OperationOutcome') {
 				$msg = 'Gagal membuat IHS';
-				if (is_array($decoded)) {
-					if (!empty($decoded['metadata']['message'])) $msg = $decoded['metadata']['message'];
-					elseif (!empty($decoded['message'])) $msg = $decoded['message'];
+				if (!empty($apiResponse->issue) && is_array($apiResponse->issue)) {
+					$issue = $apiResponse->issue[0];
+					if (!empty($issue->details->text)) {
+						$msg = $issue->details->text;
+					} elseif (!empty($issue->diagnostics)) {
+						$msg = $issue->diagnostics;
+					}
 				}
 				$ret = ['code' => 500, 'msg' => $msg];
+				die(json_encode($ret));
 			}
 
+			$ret = ['code' => 500, 'msg' => 'Respons tidak dikenali dari server SatuSehat'];
 			die(json_encode($ret));
 		}
 		// FT-221882-TC90184-Penyesuaian_create_IHS[AI] END
