@@ -5764,8 +5764,13 @@ if ($config_tte != '') {
             $noregnya = $base->dbGetOne("SELECT d.kode_reg||'-'||d.no_reg FROM spb_gudang_kecil_d a JOIN spb_gudang_kecil b ON (a.kode_po = b.kode_po) JOIN transaksi c ON (b.kode_trans = c.kode_trans) JOIN regpatient d ON (c.noreg = d.regpid) WHERE a.kode_spbgk_d = '".$nopr_d[$id]."'");
           }
 
+	  # mengambil ke harga PR nya
+          # karna ada kemgunkinan perubahan harga di validasi
+          # jika harga pr nya 4000 dan ketika validasi dirubah jadi 5000 maka akan tetap mengambil ke 4000
+          $harga_pr = $base->dbGetOne("SELECT harga_dasar FROM spb_gudang_kecil_d WHERE kode_spbgk_d = '".$nopr_d[$id]."'");
+
 	  $gltid_new = "null";
-	  if($kel_brgs[$kode_brg[$id]] === 'KONSINYASI' && $harga_awal[$id] != $harga_satuan[$id]){
+	  if($kel_brgs[$kode_brg[$id]] === 'KONSINYASI' && $harga_pr != $harga_satuan[$id]){
 	  	$gltid_new  = $base->dbgetone("SELECT nextval('gl_trans_gltid_seq')");
 	  }
 
@@ -5780,12 +5785,6 @@ if ($config_tte != '') {
 
 	  # PF-210729-TC84355
 	  # kalo barang konsinyasi dan ada perubahan harga maka buat jurnal selisih
-
-	  # mengambil ke harga PR nya
-	  # karna ada kemgunkinan perubahan harga di validasi
-	  # jika harga pr nya 4000 dan ketika validasi dirubah jadi 5000 maka akan tetap mengambil ke 4000
-	  $harga_pr = $base->dbGetOne("SELECT harga_dasar FROM spb_gudang_kecil_d WHERE kode_spbgk_d = '".$nopr_d[$id]."'");
-
 	  if($ok && $gltid_new != "null" && $kel_brgs[$kode_brg[$id]] === 'KONSINYASI' && $harga_pr != $harga_satuan[$id]){
 		$rec_gl['gltid'] = $gltid_new;
 		$rec_gl['gttid'] = 90;
