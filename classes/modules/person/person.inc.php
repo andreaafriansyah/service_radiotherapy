@@ -5,6 +5,9 @@
  * Edited by: Firman Wandayandi <firman@php.net>, 2005/02/17 14:18:17
  * Edited by: antio <antio_7@yahoo.com>, 2008/02/27 11:47:17
 */
+// FT-221882-TC90184-Penyesuaian_create_IHS[AI] START
+require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+// FT-221882-TC90184-Penyesuaian_create_IHS[AI] END
 loadClass('navbar.teranavbar');
 loadClass('dateparse');
 class person extends Modules
@@ -1816,6 +1819,8 @@ class person extends Modules
 			'kabupaten_ktp' => $this->get_var('kabupaten_ktp', $ps->fields['kabupaten_ktp']),
 			'province_ktp' => $this->get_var('province_ktp', ( $ps->fields['province_ktp'] ? $ps->fields['province_ktp'] : strtoupper($base->dbgetone("SELECT data FROM configs WHERE confname='provinsi'")))),
 			'zip_code_ktp' => $this->get_var('zip_code_ktp', $ps->fields['zip_code_ktp']),
+			'rt_ktp' => $this->get_var('rt_ktp', $ps->fields['rt_ktp']),
+			'rw_ktp' => $this->get_var('rw_ktp', $ps->fields['rw_ktp']),
 			'ph_code_ktp' => $this->get_var('ph_code_ktp', $ps->fields['ph_code_ktp']),
 			'ph_nr_ktp' => $this->get_var('ph_nr_ktp', $ps->fields['ph_nr_ktp']),
 			'ket_blacklist' => $this->get_var('ket_blacklist', $ps->fields['ket_blacklist']),
@@ -1895,7 +1900,7 @@ class person extends Modules
 		if($this->S['userdata']->pid == 1){
 			//var_dump($_POST);exit;
 		}
-	//if($this->S['userdata']->pid==1)$base->db->debug=true;
+		//if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$base->db->beginTrans();
 		$base->dbquery("SELECT confname from configs_rs where confname='pid_baru' FOR UPDATE");
 		//$base->dbquery("SELECT pid FROM person FOR UPDATE");
@@ -2000,6 +2005,7 @@ class person extends Modules
 			$record['file_ktp'] = $this->get_var('ktp_capture','','text');
 			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
+			
             // untuk upload
 			$files_photo = $_FILES['file_photo'];
 		    if (count($files_photo) > 0 && $files_photo['error'] == 0)
@@ -2139,6 +2145,8 @@ class person extends Modules
 					$record['contact_zip'] = $real_contact_zip;
 				}
 			}
+			$record['rt_ktp'] = $this->get_var('rt_ktp','','text');
+			$record['rw_ktp'] = $this->get_var('rw_ktp','','text');
 			// KONSOLIDASI
 
 			$sql = "SELECT * FROM person WHERE pid = -1";
@@ -2155,10 +2163,11 @@ class person extends Modules
 			$id_edit = $base->dbGetone("SELECT nextval('person_edit_history_id_edit_seq')");
 			$sql_up = "INSERT INTO person_edit_history SELECT pid,name_real,name_family,workplace,date_birth,blood_group,addr_str1,addr_zip,addr_city,kecamatan,kelurahan,kabupaten,addr_province,citizenship,ph_code,ph_nr1,office_ph_code,office_ph_nr,mobile_nr1,office_addr,fax_code,fax_nr,email,civil_status,sex,title,birth_place,last_education,ethnic_orig,other_id,other_id_nr,nat_id_nr,religion,guarantor,alergy,mother_pid,contact_person,contact_pid,contact_relation,contact_addr,contact_zip,contact_city,contact_kecamatan,contact_kelurahan,contact_kabupaten,contact_province,contact_ph_code,contact_ph_nr,contact_mobile_nr,death_date,death_encounter_nr,death_cause,death_cause_code,is_dead,is_emp,is_doctor,is_nurse,status,history,modify_id,modify_time,create_id,create_time,is_del,pin_code,job,name_marga,is_born_here,deposit,ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,vip_position,kd_kerjaan,no_ktp,ayah,kerja_ayah,ibu,kerja_ibu,sutri,kerja_sutri,rt,rw,kampung,addr_str,ph_nr,mobile_nr,file_status,is_doc_tamu,name_nick,is_break,photo,ttid,is_person_listed,modify_id_listed,modify_time_listed,member_id,member_date,merge_pid,merge_by,status_id,lastvisit_date,merge_note,ph_code2,ph_nr2,ph_code3,ph_nr3,ph_code4,ph_nr4,ph_code5,ph_nr5,time_birth,old_rm,tmid,sutri_nat_id_nr,is_backup,status_backup,pbid,fgid,vip,kd_last_education,suku,karyawan_rumah_sakit,is_pemutihan,user_putih,time_putih,addr_ktp,kelurahan_ktp,kecamatan_ktp,kabupaten_ktp,province_ktp,zip_code_ktp,ph_code_ktp,ph_nr_ktp,get_information_this_hospital,file_ktp,queuing_rules,ptvid,contact_email,'".$this->S['userdata']->pid."','now()', {$id_edit},is_blacklist,bsid FROM person WHERE pid ='".$pid."'";
 			$rsp    = $base->dbQuery($sql_up);
+			$kd_kerjaan = $this->get_var('kd_kerjaan','','text');
 			## e : insert ke table history
 			//update		
 			$is_edit = true;
-			
+			$pekerjaan = $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$kd_kerjaan." ");
 			$record['contact_person'] = $this->get_var('contact_person','','text');
 			$record['contact_addr'] = $this->get_var('contact_addr','','text');
 			$record['contact_zip'] = $this->get_var('contact_zip','','text');
@@ -2172,8 +2181,11 @@ class person extends Modules
 			$record['kerja_ibu'] = $this->get_var('kerja_ibu','','text');
 			$record['sutri'] = $this->get_var('sutri','','text');
 			$record['kerja_sutri'] = $this->get_var('kerja_sutri','','text');
-			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
+			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ?  : $pekerjaan;		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
+			$record['rt_ktp'] = $this->get_var('rt_ktp','','text');
+			$record['rw_ktp'] = $this->get_var('rw_ktp','','text');
+
 			#$base->db->debug = true;
 
 			// BEGIN :: Fitur upload foto untuk BPJS FRISTA
@@ -2290,6 +2302,9 @@ class person extends Modules
 				$record['contact_zip'] = $real_contact_zip;
 			}
 			// KONSOLIDASI
+
+			$record['rt_ktp'] = $this->get_var('rt_ktp','','text');
+			$record['rw_ktp'] = $this->get_var('rw_ktp','','text');
 
 			$sql = "SELECT * FROM person WHERE pid = $pid";
 			$rs = $base->db->Execute($sql);
@@ -9657,6 +9672,274 @@ $sql .= " ORDER BY a.bphid, a.description";
 			}
 			die(json_encode($ret));
 		}
+
+		// FT-221882-TC90184-Penyesuaian_create_IHS[AI] START
+		function sub_create_ihs_pasien($base)
+		{
+			$tpl = $base->_get_tpl('create_ihs_pasien.html');
+			$pid = $this->get_var('pid', '', 'int');
+
+			if (!$pid) {
+				die('PID tidak valid');
+			}
+
+			$sql = "SELECT
+						p.pid, p.nat_id_nr, p.name_real, p.sex,
+						TO_CHAR(p.date_birth, 'YYYY-MM-DD') AS date_birth,
+						COALESCE(p.is_dead, false) AS is_dead,
+						COALESCE(p.mobile_nr1, '') AS mobile_nr1,
+						COALESCE(p.email, '') AS email,
+						COALESCE(p.addr_ktp, '') AS addr_ktp,
+						COALESCE(p.kabupaten_ktp, '') AS kabupaten_ktp,
+						COALESCE(p.zip_code_ktp, '') AS zip_code_ktp,
+						COALESCE(p.province_ktp, '') AS province_ktp,
+						COALESCE(p.kecamatan_ktp, '') AS kecamatan_ktp,
+						COALESCE(p.kelurahan_ktp, '') AS kelurahan_ktp,
+						COALESCE(p.rt_ktp, 0) AS rt,
+						COALESCE(p.rw_ktp, 0) AS rw,
+						COALESCE(p.status, '') AS civil_status,
+						COALESCE(p.contact_person, '') AS contact_person,
+						COALESCE(p.contact_mobile_nr, '') AS contact_mobile_nr,
+						COALESCE(p.contact_relation, '') AS contact_relation,
+						mc.mompid, mc.labor_que, mc.jml_kembar
+					FROM person p
+					LEFT JOIN mom_child mc ON mc.childpid = p.pid
+					WHERE p.pid = '$pid'";
+
+			$rs = $base->dbquery($sql);
+
+			if ($rs->EOF) {
+				die('Data pasien tidak ditemukan');
+			}
+
+			$d = $rs->fields;
+
+			$jenis     = 'nik';
+			$nik_value = $d['nat_id_nr'];
+
+			if (!empty($d['mompid'])) {
+				$jenis  = 'ibu';
+				$rs_ibu = $base->dbquery("SELECT nat_id_nr FROM person WHERE pid = '{$d['mompid']}'");
+				if (!$rs_ibu->EOF) {
+					$nik_value = $rs_ibu->fields['nat_id_nr'];
+				}
+			}
+
+			$multiple_birth = 0;
+			if (!empty($d['jml_kembar']) && (int)$d['jml_kembar'] > 1 && !empty($d['labor_que'])) {
+				$multiple_birth = (int)$d['labor_que'];
+			}
+
+			$kode_provinsi  = '';
+			$kode_kabkota   = '';
+			$kode_kecamatan = '';
+			$kode_desa      = '';
+			$nama_provinsi  = '';
+			$nama_kabkota   = $d['kabupaten_ktp'];
+			$nama_kecamatan = '';
+			$nama_kelurahan = '';
+
+			if (!empty($d['kelurahan_ktp']) && !empty($d['kecamatan_ktp'])) {
+				$kel = str_replace("'", '', $d['kelurahan_ktp']);
+				$kec = str_replace("'", '', $d['kecamatan_ktp']);
+				$kab = str_replace("'", '', $d['kabupaten_ktp']);
+
+				$sql_wil = "SELECT
+								prov.kode_wil      AS kode_provinsi,
+								prov.provinsi     AS nama_provinsi,
+								kab.kode_wil        AS kode_kabkota,
+								kab.kabupaten     AS nama_kabkota,
+								kec.kode_wil        AS kode_kecamatan,
+								kec.kecamatan     AS nama_kecamatan,
+								kel.kode_wil        AS kode_desa,
+								kel.kelurahan     AS nama_kelurahan
+							FROM kelurahan kel
+								LEFT JOIN kecamatan kec ON kec.kec_id = kel.kec_id AND kec.kab_id = kel.kab_id AND kec.prov_id = kel.prov_id AND COALESCE(kec.is_del, false) = false
+								LEFT JOIN kabupaten kab ON kab.kab_id = kel.kab_id AND kab.prov_id = kel.prov_id AND COALESCE(kab.is_del, false) = false
+								LEFT JOIN provinsi prov ON prov.prov_id = kel.prov_id AND COALESCE(prov.is_del, false) = false
+							WHERE LOWER(kel.kelurahan) = LOWER('$kel')
+								AND LOWER(kec.kecamatan) = LOWER('$kec')
+								AND LOWER(kab.kabupaten) = LOWER('$kab')
+								AND COALESCE(kel.is_del, false) = false";
+
+				$rs_wil = $base->dbquery($sql_wil);
+				if (!$rs_wil->EOF) {
+					$kode_provinsi  = $rs_wil->fields['kode_provinsi'];
+					$nama_provinsi  = $rs_wil->fields['nama_provinsi'];
+					$kode_kabkota   = $rs_wil->fields['kode_kabkota'];
+					$nama_kabkota   = $rs_wil->fields['nama_kabkota'];
+					$kode_kecamatan = $rs_wil->fields['kode_kecamatan'];
+					$nama_kecamatan = $rs_wil->fields['nama_kecamatan'];
+					$kode_desa      = $rs_wil->fields['kode_desa'];
+					$nama_kelurahan = $rs_wil->fields['nama_kelurahan'];
+				}
+			}
+
+			$fmt = function($kode, $nama) {
+				if (empty($kode)) return '';
+				return $kode . (empty($nama) ? '' : ' - ' . $nama);
+			};
+
+			$civil = strtolower(trim($d['civil_status']));
+			if (strpos($civil, 'janda') !== false) {
+				$marital_raw     = 'Janda';
+				$marital_code    = 'W';
+				$marital_display = 'Widowed';
+			} elseif (strpos($civil, 'duda') !== false) {
+				$marital_raw     = 'Duda';
+				$marital_code    = 'W';
+				$marital_display = 'Widowed';
+			} elseif (strpos($civil, 'belum nikah') !== false) {
+				$marital_raw     = 'Belum Nikah';
+				$marital_code    = 'S';
+				$marital_display = 'Never Married';
+			} elseif (strpos($civil, 'tidak menikah') !== false) {
+				$marital_raw     = 'Tidak Menikah';
+				$marital_code    = 'S';
+				$marital_display = 'Never Married';
+			} elseif (strpos($civil, 'menikah') !== false) {
+				$marital_raw     = 'Menikah';
+				$marital_code    = 'M';
+				$marital_display = 'Married';
+			} else {
+				$marital_raw     = '';
+				$marital_code    = '';
+				$marital_display = '';
+			}
+
+			$gender  = ($d['sex'] === 'm') ? 'male' : 'female';
+			$is_dead = ($d['is_dead'] === 't' || $d['is_dead'] === 'true' || $d['is_dead'] === true) ? 'true' : 'false';
+
+			$tpl->assign(array(
+				'VPID'             => $pid,
+				'VJENIS_NIK'       => $jenis === 'nik' ? 'selected' : '',
+				'VJENIS_IBU'       => $jenis === 'ibu' ? 'selected' : '',
+				'VNIK'             => htmlspecialchars($nik_value),
+				'VNAME'            => htmlspecialchars($d['name_real']),
+				'VGENDER_MALE'     => $gender === 'male' ? 'selected' : '',
+				'VGENDER_FEMALE'   => $gender === 'female' ? 'selected' : '',
+				'VBIRTHDATE'       => $d['date_birth'],
+				'VDECEASED'        => $is_dead,
+				'VMULTIPLEBIRTH'   => $multiple_birth,
+				'VPHONE'           => htmlspecialchars($d['mobile_nr1']),
+				'VEMAIL'           => htmlspecialchars($d['email']),
+				'VADDRESS'         => htmlspecialchars($d['addr_ktp']),
+				'VADDRESS_CITY'    => htmlspecialchars($nama_kabkota),
+				'VPOSTAL'          => htmlspecialchars($d['zip_code_ktp']),
+				'VPROV'            => htmlspecialchars($kode_provinsi),
+				'VPROV_DISPLAY'    => htmlspecialchars($fmt($kode_provinsi, $nama_provinsi)),
+				'VCITY_CODE'       => htmlspecialchars($kode_kabkota),
+				'VCITY_DISPLAY'    => htmlspecialchars($fmt($kode_kabkota, $nama_kabkota)),
+				'VDISTRICT'        => htmlspecialchars($kode_kecamatan),
+				'VDISTRICT_DISPLAY'=> htmlspecialchars($fmt($kode_kecamatan, $nama_kecamatan)),
+				'VVILLAGE'         => htmlspecialchars($kode_desa),
+				'VVILLAGE_DISPLAY' => htmlspecialchars($fmt($kode_desa, $nama_kelurahan)),
+				'VRT'              => $d['rt'],
+				'VRW'              => $d['rw'],
+				'VMARITAL_TDK'     => $marital_raw === 'Tidak Menikah' ? 'selected' : '',
+				'VMARITAL_BLM'     => $marital_raw === 'Belum Nikah'   ? 'selected' : '',
+				'VMARITAL_NKH'     => $marital_raw === 'Menikah'       ? 'selected' : '',
+				'VMARITAL_JND'     => $marital_raw === 'Janda'         ? 'selected' : '',
+				'VMARITAL_DDA'     => $marital_raw === 'Duda'          ? 'selected' : '',
+				'VMARITAL_CODE'    => $marital_code,
+				'VMARITAL_DISPLAY' => $marital_display,
+				'VCONTACT_NAME'    => htmlspecialchars($d['contact_person']),
+				'VCONTACT_PHONE'   => htmlspecialchars($d['contact_mobile_nr']),
+				'VCONTACT_REL'     => htmlspecialchars($d['contact_relation']),
+			));
+
+			$this->tpl = &$tpl;
+		}
+
+		function sub_act_create_ihs_pasien($base)
+		{
+			$payload = [
+				'pid'                   => (int)$this->get_var('pid', '', 'int'),
+				'jenis'                 => $this->get_var('jenis', '', 'txt'),
+				'value'                 => $this->get_var('value', '', 'txt'),
+				'name'                  => $this->get_var('name', '', 'txt'),
+				'gender'                => $this->get_var('gender', '', 'txt'),
+				'birthDate'             => $this->get_var('birthDate', '', 'txt'),
+				'deceasedBoolean'       => $this->get_var('deceasedBoolean', 'false', 'txt') === 'true',
+				'multipleBirthInteger'  => (int)$this->get_var('multipleBirthInteger', '0', 'int'),
+				'phone_mobile'          => $this->get_var('phone_mobile', '', 'txt'),
+				'email'                 => $this->get_var('email', '', 'txt'),
+				'address'               => $this->get_var('address', '', 'txt'),
+				'address_city'          => $this->get_var('address_city', '', 'txt'),
+				'address_postal_code'   => $this->get_var('address_postal_code', '', 'txt'),
+				'address_province'      => $this->get_var('address_province', '', 'txt'),
+				'address_city_code'     => $this->get_var('address_city_code', '', 'txt'),
+				'address_district'      => $this->get_var('address_district', '', 'txt'),
+				'address_village'       => $this->get_var('address_village', '', 'txt'),
+				'address_rw'            => $this->get_var('address_rw', '', 'txt'),
+				'address_rt'            => $this->get_var('address_rt', '', 'txt'),
+				'maritalStatus'         => $this->get_var('maritalStatus', '', 'txt'),
+				'maritalStatus_display' => $this->get_var('maritalStatus_display', '', 'txt'),
+				'contact_name'          => $this->get_var('contact_name', '', 'txt'),
+				'contact_phone'         => $this->get_var('contact_phone', '', 'txt'),
+				'contact_relationship'  => $this->get_var('contact_relationship', '', 'txt'),
+			];
+
+			$base_url = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'satusehat_service_url'");
+
+			if (empty($base_url)) {
+				$ret = ['code' => 500, 'msg' => 'URL layanan SatuSehat tidak dikonfigurasi'];
+				die(json_encode($ret));
+			}
+
+			if (substr($base_url, -1) !== '/') {
+				$base_url .= '/';
+			}
+
+			$url   = $base_url . 'patientcreateihs';
+			$token = Satusehat::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
+
+			$ch = curl_init($url);
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+			curl_setopt($ch, CURLOPT_POST, true);
+			curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+			curl_setopt($ch, CURLOPT_HTTPHEADER, [
+				'x-token: ' . $token,
+				'Accept: application/json',
+				'Content-Type: application/json',
+			]);
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+
+			$response = curl_exec($ch);
+			$curl_err  = curl_error($ch);
+			curl_close($ch);
+
+			if ($response === false) {
+				$ret = ['code' => 500, 'msg' => 'Curl error: ' . $curl_err];
+				die(json_encode($ret));
+			}
+
+			$decoded = json_decode($response, true);
+
+			$is_success = false;
+			if (is_array($decoded)) {
+				if (!empty($decoded['metadata']['code']) && $decoded['metadata']['code'] == 200) {
+					$is_success = true;
+				} elseif (!empty($decoded['success']) && $decoded['success'] === true) {
+					$is_success = true;
+				}
+			}
+
+			if ($is_success) {
+				$ret = ['code' => 200, 'msg' => 'IHS berhasil dibuat'];
+			} else {
+				$msg = 'Gagal membuat IHS';
+				if (is_array($decoded)) {
+					if (!empty($decoded['metadata']['message'])) $msg = $decoded['metadata']['message'];
+					elseif (!empty($decoded['message'])) $msg = $decoded['message'];
+				}
+				$ret = ['code' => 500, 'msg' => $msg];
+			}
+
+			die(json_encode($ret));
+		}
+		// FT-221882-TC90184-Penyesuaian_create_IHS[AI] END
 }
 
 ?>
