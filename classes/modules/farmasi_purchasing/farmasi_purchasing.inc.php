@@ -5780,7 +5780,13 @@ if ($config_tte != '') {
 
 	  # PF-210729-TC84355
 	  # kalo barang konsinyasi dan ada perubahan harga maka buat jurnal selisih
-	  if($ok && $gltid_new != "null" && $kel_brgs[$kode_brg[$id]] === 'KONSINYASI' && $harga_awal[$id] != $harga_satuan[$id]){
+
+	  # mengambil ke harga PR nya
+	  # karna ada kemgunkinan perubahan harga di validasi
+	  # jika harga pr nya 4000 dan ketika validasi dirubah jadi 5000 maka akan tetap mengambil ke 4000
+	  $harga_pr = $base->dbGetOne("SELECT harga_dasar FROM spb_gudang_kecil_d WHERE kode_spbgk_d = '".$nopr_d[$id]."'");
+
+	  if($ok && $gltid_new != "null" && $kel_brgs[$kode_brg[$id]] === 'KONSINYASI' && $harga_pr != $harga_satuan[$id]){
 		$rec_gl['gltid'] = $gltid_new;
 		$rec_gl['gttid'] = 90;
 		$rec_gl['create_id'] = $user->fields['pid'];
@@ -5806,16 +5812,16 @@ if ($config_tte != '') {
 		$rec_gld2 = $rec_gld;
 		$rec_gld2['coaid'] = 5587;
 
-		$selisih = abs($harga_satuan[$id] - $harga_awal[$id]) * $jumlah[$id];
+		$selisih = abs($harga_satuan[$id] - $harga_pr) * $jumlah[$id];
 
 		# kalo kenaikan
-		if($harga_satuan[$id] > $harga_awal[$id]){
+		if($harga_satuan[$id] > $harga_pr){
 			$rec_gld['debet'] = $selisih;
 			$rec_gld['credit'] = 0;
 
 			$rec_gld2['debet'] = 0;
 			$rec_gld2['credit'] = $selisih;
-		} else if($harga_satuan[$id] < $harga_awal[$id]){
+		} else if($harga_satuan[$id] < $harga_pr){
 			$rec_gld['debet'] = 0;
                         $rec_gld['credit'] = $selisih;
 
