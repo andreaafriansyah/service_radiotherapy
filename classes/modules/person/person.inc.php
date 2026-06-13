@@ -2167,7 +2167,12 @@ class person extends Modules
 			## e : insert ke table history
 			//update		
 			$is_edit = true;
-			$pekerjaan = $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$kd_kerjaan." ");
+			if($kd_kerjaan){
+				$pekerjaan = $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$kd_kerjaan." ");
+			}else{
+				$pekerjaan = '';
+			}
+
 			$record['contact_person'] = $this->get_var('contact_person','','text');
 			$record['contact_addr'] = $this->get_var('contact_addr','','text');
 			$record['contact_zip'] = $this->get_var('contact_zip','','text');
@@ -2181,7 +2186,7 @@ class person extends Modules
 			$record['kerja_ibu'] = $this->get_var('kerja_ibu','','text');
 			$record['sutri'] = $this->get_var('sutri','','text');		
 			$record['kerja_sutri'] = $this->get_var('kerja_sutri','','text');
-			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ?  : $pekerjaan;		
+			$record['job'] = $pekerjaan;		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
 			$record['rt_ktp'] = $this->get_var('rt_ktp','','text');
 			$record['rw_ktp'] = $this->get_var('rw_ktp','','text');
