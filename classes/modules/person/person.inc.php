@@ -1900,7 +1900,7 @@ class person extends Modules
 		if($this->S['userdata']->pid == 1){
 			//var_dump($_POST);exit;
 		}
-		if($this->S['userdata']->pid==1)$base->db->debug=true;
+		//if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$base->db->beginTrans();
 		$base->dbquery("SELECT confname from configs_rs where confname='pid_baru' FOR UPDATE");
 		//$base->dbquery("SELECT pid FROM person FOR UPDATE");
@@ -2003,7 +2003,7 @@ class person extends Modules
 			//$record['photo']  = $_FILES['photo']['name'];
 			$record['photo'] = $this->get_var('photo_capture','','text');
 			$record['file_ktp'] = $this->get_var('ktp_capture','','text');
-			// $record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
+			$record['job'] = $this->get_var('kd_kerjaan','','text') != '' ? $base->dbGetOne("SELECT pekerjaan from pekerjaan where id_job = ".$this->get_var('kd_kerjaan','','text')." ") : "";		
 			$record['last_education'] = $this->get_var('kd_last_edu','','text') != '' ?  $base->dbGetOne("SELECT pendidikan from pendidikan where id_pendidikan = ".$this->get_var('kd_last_edu','','text')." ") : "";		
 			
             // untuk upload
