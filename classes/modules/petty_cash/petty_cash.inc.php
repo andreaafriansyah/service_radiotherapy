@@ -2400,7 +2400,7 @@ JOIN (
   {
     $tpl = $base->_get_tpl('cash_book_add.html');
 
-    $sql_coa = "SELECT coacode || ' ' || coaname AS coa, coaid FROM gl_coa WHERE coacode < '200000' AND allow_post = 't' ORDER BY coacode";
+    $sql_coa = "SELECT coacode || ' ' || coaname AS coa, coaid FROM gl_coa WHERE coacode < '200000' OR coacode IN ('201050104') AND allow_post = 't' ORDER BY coacode";
     $rs_coa = $base->dbQuery($sql_coa);
 
     $tpl->Assign(array(
