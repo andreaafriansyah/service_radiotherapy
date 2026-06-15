@@ -309,7 +309,7 @@ var AskepForm =
     var tplAllDataSoapFromDocument, tplPatientNotesFromDocument, tplPatientNotes, tplSelectSigner, tplSelectSignerRow, tplModalLoading;
   },
 
-  saveAskep: function (tipe)
+  saveAskep: function (tipe,caller,closeAfterSave="no",printAfterSave="no")
   {
 		if(alid == 5){
 					var diag = document.getElementById("diagnosa_utama").value;
@@ -412,7 +412,7 @@ var AskepForm =
           AskepForm.SelectSigner();
           return false;
         } else {
-          AskepForm.SaveAskepRequest(formData, true);
+          AskepForm.SaveAskepRequest(formData, true, closeAfterSave, printAfterSave);
           return false;
         }
       }
@@ -473,7 +473,7 @@ var AskepForm =
           }
        }
 
-        AskepForm.SaveAskepRequest(formData, false);
+        AskepForm.SaveAskepRequest(formData, false, closeAfterSave, printAfterSave);
         return false;
       }
     }
@@ -665,7 +665,7 @@ var AskepForm =
 		}
 	},
 
-  SaveAskepRequest: function (formData, is_final) {
+  SaveAskepRequest: function (formData, is_final, closeAfterSave="no",printAfterSave="no") {
     $('#myModal').modal('hide');
     formData.set('final', (is_final) ? 'yes' : '');
     let ss = formData.toString();
@@ -682,8 +682,16 @@ var AskepForm =
             $('#save_draft').attr('style', 'display: none;');
 
             alert('Data Tersimpan !');
-            window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
-            window.location.reload();
+	
+	    if(closeAfterSave == 'yes'){
+        	window.close();
+            } else if(printAfterSave == 'yes'){
+             	window.href = 'index5.php#m/patient/patient_medical_document/?cmd=printAskepForm&pid='+$('[name="pid"]').val()+'&regpid='+$('[name="regpid"]').val()+'&adlid='+data.adlid+'&darimana=info_regis';
+               	return;
+            } else {
+            	window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
+            	window.location.reload();
+	    }
             break;
 
           default:
