@@ -2432,6 +2432,10 @@
       $type_con = is_object($conclucion) ? $conclucion->conclucion->type : $conclucion;
       $finish_note = is_object($conclucion) ? $conclucion->conclucion->text : $conclucion;
 
+      // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+      $lab_pa_temp_data_json = !empty($r->fields['data_json']) ? json_decode($r->fields['data_json'], true) : array();
+      // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
+
       if ($doc_id == '') $doc_id = NULL;
             
       $data = array();
@@ -2491,6 +2495,10 @@
       $data['status']       = $cito;
       $data['diag_klinik']  = $r->fields['other_notes'];
       $data['order_note']   = $r->fields['notes'];
+      // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+      $diag_klinik = $r->fields['other_notes'];
+      $order_note  = $r->fields['notes'];
+      // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
       $data['type_conclusion'] = $type_con;
       $data['finish_note'] = $finish_note;
 			$data['is_pa']        = $is_pa;
@@ -2503,8 +2511,10 @@
       $sudah_update = false;
 	
       $sum_tarif = 0;
+      $lpid_arr = array();
       while(!$r->EOF){
         $lpids = $r->fields['data_id'];
+	$lpid_arr[] = $lpids;
         $check_tarif = "SELECT d.tarif
                                 FROM laboratory_tarif d
                                 WHERE d.hcid = $hcid and d.lpid = $lpids and d.fgid = $fgid
@@ -2834,15 +2844,19 @@
       # isnert form builder FORMULIR PEMERIKSAAN PATOLOGI ANATOMI
         $alid = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'LAB-FPPA-01'");
         if($alid){
-        $bahan_berasal = $this->get_var('lab_pa_bahan_berasal');
-        $mulai_fiksasi = $this->get_var('lab_pa_mulai_fiksasi');
-        $lokasi_jaringan = $this->get_var('lab_pa_lokasi_sakit');
-        $reagen_fiksasi = $this->get_var('lab_pa_reagen_fiksasi');
-        $bahan_berasal_lain = $this->get_var('lab_pa_bahan_berasal_lain');
-        $reagen_fiksasi_lain = $this->get_var('lab_pa_reagen_fiksasi_lain');
+        // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+        $bahan_berasal      = !empty($lab_pa_temp_data_json['bahan_berasal'])      ? $lab_pa_temp_data_json['bahan_berasal']      : '';
+        $mulai_fiksasi      = !empty($lab_pa_temp_data_json['mulai_fiksasi'])      ? $lab_pa_temp_data_json['mulai_fiksasi']      : '';
+        $lokasi_jaringan    = !empty($lab_pa_temp_data_json['lokasi_sakit'])       ? $lab_pa_temp_data_json['lokasi_sakit']       : '';
+        $reagen_fiksasi     = !empty($lab_pa_temp_data_json['reagen_fiksasi'])     ? $lab_pa_temp_data_json['reagen_fiksasi']     : '';
+        $bahan_berasal_lain = !empty($lab_pa_temp_data_json['bahan_berasal_lain']) ? $lab_pa_temp_data_json['bahan_berasal_lain'] : '';
+        $reagen_fiksasi_lain= !empty($lab_pa_temp_data_json['reagen_fiksasi_lain'])? $lab_pa_temp_data_json['reagen_fiksasi_lain']: '';
+        // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
 
-        $tindakan_pemeriksaan = $base->dbGetOne("SELECT string_agg(lpname::text, '\n') FROM laboratory_param WHERE lpid IN (".implode(',',$lpid_arr).")");
-        if(!$tindakan_pemeriksaan) $tindakan_pemeriksaan = "";
+	if(count($lpid_arr) > 0){
+        	$tindakan_pemeriksaan = $base->dbGetOne("SELECT string_agg(lpname::text, '\n') FROM laboratory_param WHERE lpid IN (".implode(',',$lpid_arr).")");
+		if(!$tindakan_pemeriksaan) $tindakan_pemeriksaan = "";
+	} else $tindakan_pemeriksaan = '';
 
         $reg = $base->dbQuery("SELECT format_rm(p1.pid) as formatted_rm, p1.name_real as nama_pasien, p2.name_real as dpjp_name, r.no_reg, p2.pid as dpjp_id, p1.date_birth, p1.sex, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
                 FROM regpatient r
@@ -7596,6 +7610,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $is_disc      = $this->get_var('cdis','f');
       $disc_value   = $this->get_var('discall',0);
       $disc_type   = $this->get_var('disc_type','n');
+      // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+      $data_json    = html_entity_decode($this->get_var('data_json', '', 'txt'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+      // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
       if($is_disc=='f')
       {
         $disc_value = 0;
@@ -7756,6 +7773,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 		$add_field = ", perawat_id";
 		$add_value = ", ".(($perawat_id)?$perawat_id:"null")." ";
 	  }
+
+          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+          if ($tipe == 'lab_pa' && !empty($data_json)) {
+            $safe_json = str_replace("'", "''", $data_json);
+            $add_field .= ', data_json';
+            $add_value .= ", '$safe_json'::jsonb";
+          }
+          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
 
     if($tipe == 'alg'){
       $q = "INSERT INTO temp_soap_data(regpid, tipe, data_id, data_text, qty, cito, did, other_notes, doc_id, user_id, entry_time, notes, ppid, is_disc, disc_value, disc_type {$add_field}) 
