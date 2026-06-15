@@ -1717,14 +1717,18 @@ $rsp = $base->dbquery($sqlp);
 		}
 		$tpl->assign('opt_khusus_new', $slt_tegmed);           
 
-            if (in_array($alid, array(5, 745, 880, 883, 903, 904)))
+		$alids_resume_str = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'alids_resume'");
+		$alids_resume_arr = explode(',', $alids_resume_str);
+		$alids_resume_arr = array_map('trim', $alids_resume_arr);
+
+	   if (in_array($alid, $alids_resume_arr) ) 
             {
                 $reg_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(COALESCE(b.reg_date, a.reg_date), 'DD-MM-YYYY') AS tgl_masuk
                                                         FROM regpatient a
                                                         LEFT JOIN regpatient b ON a.referral_registration = b.regpid
 							WHERE a.regpid = ".$regpid) : '';
 
-		if (in_array($alid, array(880, 883, 903, 904)) && $rs_header->fields['ifirm_id'] == 1000) {
+		if (in_array($alid, $alids_resume_arr) && $rs_header->fields['ifirm_id'] == 1000) {
 			$reg_date_new = $base->dbGetOne("SELECT TO_CHAR(tgl_sep, 'DD-MM-YYYY') FROM regpatient WHERE regpid = " . $regpid);
 		} else {
 			$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
