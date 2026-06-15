@@ -1262,24 +1262,24 @@
         $addSql = " AND a.did = $did";
       }
 
-      $s_dok_av = "SELECT COALESCE(c.pid_change, a.pid) AS doc_id,
-                        get_name(COALESCE(c.pid_change, a.pid)) AS doc,
+      $s_dok_av = "SELECT COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid) AS doc_id,
+                        get_name(COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid)) AS doc,
                         b.name_formal AS dept
                     FROM doctor_schedule a
-                    INNER JOIN emp y 
-                        ON y.pid = a.pid 
+                    INNER JOIN emp y
+                        ON y.pid = a.pid
                         AND y.is_discharged IS NOT TRUE
-                    INNER JOIN department b 
+                    INNER JOIN department b
                         ON b.did = a.did
-                    LEFT JOIN doctor_unschedule c 
+                    LEFT JOIN doctor_unschedule c
                         ON c.pid = a.pid
                         AND CURRENT_DATE BETWEEN DATE(c.mulai) AND DATE(c.akhir)
                         AND EXTRACT(HOUR FROM c.mulai) <= a.start_hour
                         AND EXTRACT(HOUR FROM c.akhir) >= a.start_hour
-                    WHERE 1=1 
-                      $addSql 
-                    GROUP BY COALESCE(c.pid_change, a.pid), b.name_formal
-                    ORDER BY b.name_formal, get_name(COALESCE(c.pid_change, a.pid));";
+                    WHERE 1=1
+                      $addSql
+                    GROUP BY COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid), b.name_formal
+                    ORDER BY b.name_formal, get_name(COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid));";
       $r_dok_av = $base->dbQuery($s_dok_av);
       
       $p_dept   = '';
@@ -4226,7 +4226,7 @@
 						JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) AND d.jns_resep = 3
 
-					) x WHERE x.id IN (1, 2) ORDER by x.id, x.dept";
+					) x WHERE x.id IN (1, 2, 7) ORDER by x.id, x.dept";
 
        
         $rs = $base->dbQuery($sql);

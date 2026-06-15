@@ -20481,6 +20481,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'DISC'     => $base->getLang('Diskon'),
       'DIBAYAR'  => $base->getLang('Dibayar'),
       'TITLE'     => strtoupper($base->getLang('Laporan Diskon Payment')),
+      'PERIODE'	=> 'Periode: '.date('d F Y', strtotime($dates['start'])) . ' - ' . date('d F Y', strtotime($dates['end'])),
       'NAMA_DR' => $base->getLang('Nama Dokter'),
       'BILL_DATE' => $base->getLang('Tgl. Tagihan'),
 			'KASIR' => $base->getLang('Nama Kasir'),
@@ -20663,6 +20664,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'VACC_NO' => $acc_no,
       'VTRANS_FROM' => $trans_from,
       'VSUBTOTAL'  => $this->format_money($base, $subtotal),
+      'PERIODE' => 'Periode: '.date('d F Y', strtotime($dates['start'])).' - '.date('d F Y', strtotime($dates['end'])),
     ));
     
     $this->tpl = $tpl;
@@ -21544,6 +21546,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               'CBO_PENJAMIN'    => $cbo_firm,
               'CBO_PENJAMIN_A'	=> $cbo_firm1,
               'DISP'            => ($this->get_var('ifirm_id')!='')?'' : 'none',
+	      'PERIODE'	=> 'Periode: ' . date('d F Y', strtotime($start)).' - '.date('d F Y', strtotime($end)),
         ));
         $this->tpl = $tpl;
   }/*}}}*/	

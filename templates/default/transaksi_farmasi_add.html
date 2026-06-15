@@ -1548,6 +1548,7 @@
 
     if ( document.getElementById('tipe_rawat').value == 'otc' ) {
       var tgl_lahir = document.getElementById('tgl_lahir_otc').value;
+       var idPasien = $('#id_no_mr_otc').val();
 
       if ( !tgl_lahir ) {
         document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
@@ -1555,6 +1556,13 @@
         alert('Tanggal lahir belum diisi');
         return false;
       }
+     
+	 /*if (!idPasien || idPasien == '' || parseInt(idPasien) <= 1) {
+       		 alert('Pasien belum dipilih dengan benar. Silakan pilih pasien dari daftar.');
+        	document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
+       		 document.getElementById('bSave').disabled = false;
+        	return false;
+    	}*/
     }
 
     var xx = window.location.href;
@@ -2589,14 +2597,48 @@
   $(function(){
     $("#nama_pasien").autocomplete("?mod=resep_pasien&cmd=autoComplete&{SID}");
 
+   $("#nama_pasien").on("keyup", function(){
+    if (mrSelected) {
+      mrSelected = false;
+      return;
+    }
+    $('#id_no_mr_otc').val('');
+    $('#no_mr_otc').val('');
+    $('#tgl_lahir_otc').val('');
+  });
+
     $("#nama_pasien").result(function(event, data, formatted) {
       if ( data ) {
         if ( data[1] ) {
+	 mrSelected = true;
           $('#tgl_lahir_otc').val(data[1]);
           $('#no_mr_otc').val(data[2]);
+	  $('#id_no_mr_otc').val(data[2]);
         }
       }
     });
+
+    $("#nama_pasien").on("blur", function(){
+    setTimeout(function(){
+      if (mrMouseDown || mrSelected) {
+        mrSelected  = false;
+        mrMouseDown = false;
+        return;
+      }
+
+      var nama = $('#nama_pasien').val().trim();
+      var idMr = $('#id_no_mr_otc').val();
+
+      if (nama !== '' && (idMr === '' || parseInt(idMr) <= 1)) {
+        $('#nama_pasien').val('');
+        $('#id_no_mr_otc').val('');
+        $('#no_mr_otc').val('');
+        $('#tgl_lahir_otc').val('');
+        alert('Nama pasien tidak valid, silakan pilih dari daftar.');
+      }
+    }, 200);
+  });
+
   });
 
 </script>
@@ -5903,11 +5945,20 @@ function domo2()
        selected: "#tab-1"
     });
 
+    var mrSelected = false;
+    var mrMouseDown = false; 
+
     //sfii B
     $("#no_mr_otc").autocomplete("?mod=resep_pasien&cmd=searchByMR&{SID}");
+    $(document).on("mousedown", ".autocomplete-suggestions, ul.autocomplete, .ac_results", function(){
+  mrMouseDown = true;
+});
+
 
     $("#no_mr_otc").result(function(event, data, formatted){
+       mrMouseDown = false;
       if ( data ) {
+	mrSelected = true; 
         var nama = data[0];
         var pid = data[1];
         var tgl_lahir = data[2];
@@ -5924,6 +5975,36 @@ function domo2()
       }
 
     }); 
+
+
+   $("#no_mr_otc").on("keyup", function(){
+  if (mrSelected) {
+    mrSelected = false;
+    return;
+  }
+  $('#id_no_mr_otc').val('');
+  $('#nama_pasien').val('');
+  $('#tgl_lahir_otc').val('');
+});
+
+$("#no_mr_otc").on("blur", function(){
+
+if (mrMouseDown || mrSelected) {
+    mrSelected = false;
+    return;
+  }
+
+  var val  = $(this).val().replace(/-/g, '').trim();
+  var idMr = $('#id_no_mr_otc').val();
+
+  if (val !== '' && (idMr === '' || parseInt(idMr) <= 1)) {
+    $(this).val('');
+    $('#id_no_mr_otc').val('');
+    $('#nama_pasien').val('');
+    $('#tgl_lahir_otc').val('');
+    alert('No. Rekam Medis tidak ditemukan, silakan cari ulang.');
+  }
+});
     
     $(function() {
       setAutoRefreshResepIP();

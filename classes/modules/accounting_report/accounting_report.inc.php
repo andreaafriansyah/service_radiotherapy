@@ -17396,7 +17396,7 @@ ORDER BY nama_dokter";
                 }
                 //E: use_db_mirror
 
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$is_excel = $this->get_var('mode') == 'is_excel';
 		$is_print = $this->get_var('mode') == 'is_print';
@@ -17449,7 +17449,9 @@ ORDER BY nama_dokter";
                 UNION ALL
                 SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-                SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name");
+		SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name
+		UNION ALL
+                SELECT 'Other' AS id, 'Other' AS name");
         	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
 		$tpl->assign(array(
@@ -17511,7 +17513,8 @@ ORDER BY nama_dokter";
                                                                                         -- PRIVATE INSURANCE
                                                                                         WHEN ft.type_name = 'Asuransi'
                                                                                                 AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
-                                                                                                AND (e.coorperate_id IS NULL OR e.coorperate_id = 0)
+												--AND (e.coorperate_id IS NULL OR e.coorperate_id = 0)
+												AND e.coorperate_id = 2086
                                                                                         THEN 'Private Insurance'
 
                                                                                         -- CORPORATE INSURANCE
@@ -17640,7 +17643,9 @@ ORDER BY nama_dokter";
                                 '' AS patientname, '' AS description_header,
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
                                 '' AS guarantor_type,
-                                '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat, '' as sales_type
+				'' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+				,CASE WHEN c.coacode IN ('499010104', '499010105', '499020104', '499020105') THEN 'BPJS Kesehatan'
+                                	ELSE 'Other' END as sales_type
                         FROM gl_trans a
                         INNER JOIN gl_transdetail b ON a.gltid = b.gltid
                         INNER JOIN gl_coa c ON b.coaid = c.coaid

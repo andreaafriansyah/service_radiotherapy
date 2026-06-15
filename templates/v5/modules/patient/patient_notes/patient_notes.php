@@ -1630,7 +1630,146 @@
       // Eksekusi
       $rs = $base->dbQuery($sql);
 
-          
+
+    }
+
+    /*
+     * Auto-generate "Formulir Rujukan / Konsul Internal Rawat Jalan" sebagai instance askep (askep_data_list)
+     * saat dokter menyimpan SOAP rawat jalan. Hanya dibuat jika pasien memiliki data konsul / rujuk internal
+     * (form patient_konsul_form) yang masih tersimpan di temp_soap_data (tipe = 'konsul').
+     *
+     * Catatan urutan eksekusi (sub_apiSaveSOAP):
+     *   1. save_askepRajal()              -> resume rajal
+     *   2. save_rujukanInternalRajal()    <- fungsi ini, data konsul masih ada di temp_soap_data
+     *   3. _insertKonsul()                -> pindah ke order_konsul
+     *   4. DELETE temp_soap_data          -> temp dibersihkan
+     *
+     * alid template di-resolve via listcode 'RUJUKAN_INTERNAL_RAJAL' (dibuat lewat menu Form Builder),
+     * sehingga konsisten antar environment tanpa hardcode angka alid.
+     */
+    function save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $subjective, $objectiveVital, $alergi, $subjectiveOther)
+    {
+      // template form harus sudah dibuat di Form Builder dengan listcode di bawah
+      $alid_rujukan = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'RUJUKAN_INTERNAL_RAJAL' AND is_active = 't' ORDER BY alid ASC");
+      if ( !$alid_rujukan ) return; // template belum tersedia -> lewati
+
+      $user_id = $this->S['userdata']->pid;
+
+      // ambil data konsul / rujuk internal (masih tersedia di temp_soap_data saat SOAP disimpan)
+      // sekaligus join ke jadwal dokter -> dokter & departemen tujuan (hindari query di dalam loop)
+      $rs_konsul = $base->dbQuery("SELECT t.tipe_konsul, t.tgl_konsul, t.data_id, t.other_notes, t.notes, t.notes_freetext,
+                                     get_name(ds.pid) AS dokter_tujuan, dp.name_formal AS dept_tujuan
+                                   FROM temp_soap_data t
+                                   LEFT JOIN doctor_schedule ds ON t.data_id = ds.dsid
+                                   LEFT JOIN department dp ON ds.did = dp.did
+                                   WHERE LOWER(t.tipe) = 'konsul' AND t.user_id = $user_id AND t.regpid = $regpid");
+      if ( $rs_konsul->EOF ) return; // tidak ada konsul/rujuk internal -> tidak membuat form
+
+      // data pasien + dokter perujuk (dokter pembuat SOAP) + no reg + departemen pasien
+      $rs_h = $base->dbQuery("SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
+                                format_rm(b.pid) AS no_rm,
+                                TO_CHAR((CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END), 'DD-MM-YYYY') AS tgl_lahir,
+                                a.no_reg, c.name_formal AS dept_perujuk, get_name($dokter) AS dokter_perujuk
+                              FROM regpatient a
+                              LEFT JOIN person b ON a.pid = b.pid
+                              LEFT JOIN department c ON a.current_dept_nr = c.did
+                              WHERE a.regpid = $regpid");
+
+      $nama_pasien    = $rs_h->fields['nama_pasien'];
+      $no_rm          = $rs_h->fields['no_rm'];
+      $tgl_lahir      = $rs_h->fields['tgl_lahir'];
+      $no_reg         = $rs_h->fields['no_reg'];
+      $dept_perujuk   = $rs_h->fields['dept_perujuk'];
+      $dokter_perujuk = $rs_h->fields['dokter_perujuk'];
+
+      $lokasi_rujuk = 'Cibinong';
+      $tgl_rujuk    = date('d-m-Y');
+
+      // kondisi klinis saat ini = subjective (keluhan/alergi) + tanda vital dari SOAP dokter
+      $kondisi_klinis = '';
+      if ( trim($subjective[0]) != '' ) $kondisi_klinis .= 'Keluhan Utama : ' . trim($subjective[0]) . "\n";
+      $riwayat_alergi = trim($alergi[0] . ' ' . $subjectiveOther[0]);
+      if ( $riwayat_alergi != '' ) $kondisi_klinis .= 'Riwayat Alergi : ' . $riwayat_alergi . "\n";
+      $ttv = $this->_formatTTVRujukan($objectiveVital[0]);
+      if ( $ttv != '' ) $kondisi_klinis .= 'Tanda Vital : ' . $ttv;
+      $kondisi_klinis = trim($kondisi_klinis);
+
+      // satu lembar per dokter tujuan
+      while ( !$rs_konsul->EOF )
+      {
+        $tipe_konsul = $rs_konsul->fields['tipe_konsul'];
+        $dsid        = intval($rs_konsul->fields['data_id']);
+        $tgl_konsul  = $rs_konsul->fields['tgl_konsul'];
+        $diagnosis   = $rs_konsul->fields['other_notes']; // diagnosa perujuk
+        $diagnosis_freetext   = $rs_konsul->fields['notes_freetext']; // diagnosa freetext perujuk
+        $alasan      = $rs_konsul->fields['notes'];        // catatan / alasan konsultasi
+
+        if ( $dsid <= 0 ) { $rs_konsul->moveNext(); continue; } // lewati konsul ranap (dsid negatif)
+
+        $jenis_lembar  = ($tipe_konsul == 'rujuk_internal') ? 'Lembar Rujukan Internal' : 'Lembar Konsultasi';
+        $dokter_tujuan = $rs_konsul->fields['dokter_tujuan'];
+        $dept_tujuan   = $rs_konsul->fields['dept_tujuan'];
+        $tgl_kunjungan = $tgl_konsul ? date('d-m-Y', strtotime($tgl_konsul)) : '';
+
+        $data = array(
+          'jenis_lembar'      => $jenis_lembar,
+          'nama_pasien'       => $nama_pasien,
+          'no_rm'             => $no_rm,
+          'tgl_lahir'         => $tgl_lahir,
+          'dokter_perujuk'    => $dokter_perujuk,
+          'dept_perujuk'      => $dept_perujuk,
+          'no_reg'            => $no_reg,
+          'dokter_tujuan'     => $dokter_tujuan,
+          'dept_tujuan'       => $dept_tujuan,
+          'tgl_kunjungan'     => $tgl_kunjungan,
+          'diagnosis'         => $diagnosis,
+          'diagnosis_freetext'=> $diagnosis_freetext,
+          'kondisi_klinis'    => $kondisi_klinis,
+          'alasan_konsultasi' => $alasan,
+          'lokasi_rujuk'      => $lokasi_rujuk,
+          'tgl_rujuk'         => $tgl_rujuk,
+          'nama_dokter_soap'  => $dokter_perujuk,
+          'alid'              => $alid_rujukan,
+          'regpid'            => $regpid,
+          'pid'               => $pid,
+        );
+
+        $json_safe = pg_escape_string(json_encode($data, JSON_UNESCAPED_UNICODE));
+
+        $base->dbQuery("INSERT INTO askep_data_list
+                          (alid, tanggal, regpid, pid, create_id, modify_id, data_json, is_final, create_time, modify_time)
+                        VALUES
+                          ($alid_rujukan, 'now()', $regpid, $pid, $user_id, $user_id, '$json_safe', 'false', 'now()', 'now()')");
+
+        $rs_konsul->moveNext();
+      }
+    }
+
+    /*
+     * Format string [VITAL] SOAP (contoh: "BP Systolic=120, BP Diastolic=80, HR=88, RR=20, Temp=36.5, SpO2=98")
+     * menjadi teks tanda vital yang ringkas dan mudah dibaca pada lembar rujukan.
+     */
+    function _formatTTVRujukan($vitalString)
+    {
+      $temp = array();
+      foreach ( explode(',', (string)$vitalString) as $pair )
+      {
+        $pair = trim($pair);
+        if ( $pair === '' ) continue;
+        $parts = explode('=', $pair);
+        if ( count($parts) === 2 ) $temp[trim($parts[0])] = trim($parts[1]);
+      }
+
+      $out = array();
+      $sys = isset($temp['BP Systolic'])  ? $temp['BP Systolic']  : '';
+      $dia = isset($temp['BP Diastolic']) ? $temp['BP Diastolic'] : '';
+      if ( $sys !== '' || $dia !== '' ) $out[] = 'TD ' . $sys . '/' . $dia . ' mmHg';
+      if ( isset($temp['HR'])   && $temp['HR']   !== '' ) $out[] = 'Nadi ' . $temp['HR'] . ' x/mnt';
+      if ( isset($temp['RR'])   && $temp['RR']   !== '' ) $out[] = 'RR ' . $temp['RR'] . ' x/mnt';
+      if ( isset($temp['Temp']) && $temp['Temp'] !== '' ) $out[] = 'Suhu ' . $temp['Temp'] . ' C';
+      if ( isset($temp['SpO2']) && $temp['SpO2'] !== '' ) $out[] = 'SpO2 ' . $temp['SpO2'] . ' %';
+
+      return implode(', ', $out);
     }
 
     function sub_apiSaveSOAP($base)
@@ -1778,7 +1917,14 @@
           $parseSubjectiveOther = getContents($subjective,'[OTHER]','[/OTHER]');
 
           // add by man alid_11 = 613 alid_devel = 745 alid_prod = 882 
-          $this->save_askepRajal('dokter',$pid,$regpid,'882',$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+	  $alidna = 882;
+	  if($_SERVER['HTTP_HOST'] == '192.168.0.31:56'){
+	  	$alidna = 610;
+	  }
+          $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+
+          // Auto-generate Formulir Rujukan/Konsul Internal Rawat Jalan (hanya jika ada data konsul/rujuk internal di temp_soap_data)
+          $this->save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $parseSubjective, $parseObjective, $parseAlergi, $parseSubjectiveOther);
 
         }
         else if ( $tipe_soap == 'perawat' )
@@ -2684,6 +2830,76 @@
 
         }
 */
+
+      # isnert form builder FORMULIR PEMERIKSAAN PATOLOGI ANATOMI
+        $alid = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'LAB-FPPA-01'");
+        if($alid){
+        $bahan_berasal = $this->get_var('lab_pa_bahan_berasal');
+        $mulai_fiksasi = $this->get_var('lab_pa_mulai_fiksasi');
+        $lokasi_jaringan = $this->get_var('lab_pa_lokasi_sakit');
+        $reagen_fiksasi = $this->get_var('lab_pa_reagen_fiksasi');
+        $bahan_berasal_lain = $this->get_var('lab_pa_bahan_berasal_lain');
+        $reagen_fiksasi_lain = $this->get_var('lab_pa_reagen_fiksasi_lain');
+
+        $tindakan_pemeriksaan = $base->dbGetOne("SELECT string_agg(lpname::text, '\n') FROM laboratory_param WHERE lpid IN (".implode(',',$lpid_arr).")");
+        if(!$tindakan_pemeriksaan) $tindakan_pemeriksaan = "";
+
+        $reg = $base->dbQuery("SELECT format_rm(p1.pid) as formatted_rm, p1.name_real as nama_pasien, p2.name_real as dpjp_name, r.no_reg, p2.pid as dpjp_id, p1.date_birth, p1.sex, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
+                FROM regpatient r
+                JOIN person p1 ON p1.pid = r.pid
+                JOIN person p2 ON p2.pid = r.doctor_id
+                LEFT JOIN insurance_firm if ON if.ifirm_id = r.ifirm_id
+                LEFT JOIN regpatient_insurance ri ON ri.regpid = r.regpid
+                LEFT JOIN insurance_firm if2 ON if2.ifirm_id = ri.ifirm_id
+                WHERE r.regpid = $regpid
+                GROUP BY p1.pid, p1.name_real, p2.name_real, r.no_reg, p2.pid, p1.date_birth, p1.sex, if.ifirm_name");
+        $user_login = $base->dbQuery("SELECT name_real, pid FROM person WHERE pid = $create_id");
+        $data_json = array(
+                'pid' => $pid,
+                'alid' => $alid,
+                'dpjp' => $reg->fields['dpjp_name'],
+                'final' => '',
+                'no_rm' => $reg->fields['formatted_rm'],
+                'regnum' => $reg->fields['no_reg'],
+                'regpid' => $regpid,
+                'dpjp_id' => $reg->fields['dpjp_id'],
+                'user_id' => $create_id,
+                'tgl_lahir' => date('d-m-Y',strtotime($reg->fields['date_birth'])),
+                'butuh_verif' => 'f',
+                'nama_pasien' => $reg->fields['nama_pasien'],
+                'bahan_berasal' => $bahan_berasal,
+                'jenis_jaminan' => $reg->fields['ifirm_name'] ? $reg->fields['ifirm_name'] . ", " . $reg->fields['penjamin_kedua'] : '-',
+                'jenis_kelamin' => $reg->fields['sex'] == 'm' ? 'Laki-laki' : 'Perempuan',
+                'mulai_fiksasi' => $mulai_fiksasi,
+                'diagnosa_klinik' => $diag_klinik,
+                'keterangan_lain' => $order_note,
+                'dokter_pengirim' => $user_login->fields['name_real'],
+                'lokasi_jaringan' => $lokasi_jaringan,
+                'reagen_fiksasi' => $reagen_fiksasi,
+                'jenis_pemeriksaan' => '',
+                'bahan_berasal_lain' => $bahan_berasal_lain,
+                'reagen_fiksasi_lain' => $reagen_fiksasi_lain,
+                'tindakan_pemeriksaan' => $tindakan_pemeriksaan,
+                'tanggal_form' => date('d-m-Y'),
+        );
+        $data_json = json_encode($data_json,JSON_UNESCAPED_UNICODE);
+        $rec_askep = array(
+                'alid' => $alid,
+                'locid' => $locid,
+                'tanggal' => 'now()',
+                'regpid' => $regpid,
+                'pid' => $pid,
+                'create_id' => $create_id,
+                'modify_id' => $create_id,
+                'data_json' => $data_json,
+                'is_final' => 'f',
+                'create_time' => 'now()',
+                'modify_time' => 'now()',
+        );
+        $rs_askep = $base->dbQuery("SELECT * FROM askep_data_list WHERE 1=2");
+        $sqli[] = $base->db->getInsertSql($rs_askep, $rec_askep);
+        }
+
       # loop setiap query dan execute
       foreach($sqli as $k => $v)
       {
@@ -4704,7 +4920,7 @@ if (!$rs || $rs->EOF) {
     // jika ada perubahan di function ini, harus update juga di function _insertOrderLab($base)
     function sub_apiSaveOrderLab($base)
     {
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+		 #if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
       # validate_token();
     
       $regpid                 = @intval($this->get_var('regpid'));
@@ -5212,6 +5428,77 @@ if (!$rs || $rs->EOF) {
 				}
 */
 
+	# isnert form builder FORMULIR PEMERIKSAAN PATOLOGI ANATOMI
+	$alid = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'LAB-FPPA-01'");
+	if($alid){
+	$bahan_berasal = $this->get_var('lab_pa_bahan_berasal');
+	$mulai_fiksasi = $this->get_var('lab_pa_mulai_fiksasi');
+	$lokasi_jaringan = $this->get_var('lab_pa_lokasi_sakit');
+	$reagen_fiksasi = $this->get_var('lab_pa_reagen_fiksasi');
+	$bahan_berasal_lain = $this->get_var('lab_pa_bahan_berasal_lain');
+	$reagen_fiksasi_lain = $this->get_var('lab_pa_reagen_fiksasi_lain');
+
+	$tindakan_pemeriksaan = $base->dbGetOne("SELECT string_agg(lpname::text, '\n') FROM laboratory_param WHERE lpid IN (".implode(',',$lpid_arr).")");
+	if(!$tindakan_pemeriksaan) $tindakan_pemeriksaan = "";
+
+	$reg = $base->dbQuery("SELECT format_rm(p1.pid) as formatted_rm, p1.name_real as nama_pasien, p2.name_real as dpjp_name, r.no_reg, p2.pid as dpjp_id, p1.date_birth, p1.sex, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
+		FROM regpatient r
+		JOIN person p1 ON p1.pid = r.pid
+		JOIN person p2 ON p2.pid = r.doctor_id
+		LEFT JOIN insurance_firm if ON if.ifirm_id = r.ifirm_id
+                LEFT JOIN regpatient_insurance ri ON ri.regpid = r.regpid
+                LEFT JOIN insurance_firm if2 ON if2.ifirm_id = ri.ifirm_id
+		WHERE r.regpid = $regpid
+		GROUP BY p1.pid, p1.name_real, p2.name_real, r.no_reg, p2.pid, p1.date_birth, p1.sex, if.ifirm_name");
+	$user_login = $base->dbQuery("SELECT name_real, pid FROM person WHERE pid = $create_id");
+	$data_json = array(
+		'pid' => $pid,
+		'alid' => $alid,
+		'dpjp' => $reg->fields['dpjp_name'],
+		'final' => '',
+		'no_rm' => $reg->fields['formatted_rm'],
+		'regnum' => $reg->fields['no_reg'],
+		'regpid' => $regpid,
+		'dpjp_id' => $reg->fields['dpjp_id'],
+		'user_id' => $create_id,
+		'tgl_lahir' => date('d-m-Y',strtotime($reg->fields['date_birth'])),
+		'butuh_verif' => 'f',
+		'nama_pasien' => $reg->fields['nama_pasien'],
+		'bahan_berasal' => $bahan_berasal,
+		'jenis_jaminan' => $reg->fields['ifirm_name'] ? $reg->fields['ifirm_name'] . ", " . $reg->fields['penjamin_kedua'] : '-',
+		'jenis_kelamin' => $reg->fields['sex'] == 'm' ? 'Laki-laki' : 'Perempuan',
+		'mulai_fiksasi' => $mulai_fiksasi,
+		'diagnosa_klinik' => $diag_klinik,
+		'keterangan_lain' => $order_note,
+		'dokter_pengirim' => $user_login->fields['name_real'],
+		'lokasi_jaringan' => $lokasi_jaringan,
+		'reagen_fiksasi' => $reagen_fiksasi,
+		'jenis_pemeriksaan' => '',
+		'bahan_berasal_lain' => $bahan_berasal_lain,
+		'reagen_fiksasi_lain' => $reagen_fiksasi_lain,
+		'tindakan_pemeriksaan' => $tindakan_pemeriksaan,
+		'tanggal_form' => date('d-m-Y'),
+	);
+	$data_json = json_encode($data_json,JSON_UNESCAPED_UNICODE);
+	$rec_askep = array(
+		'alid' => $alid,
+		'locid' => $locid,
+		'tanggal' => 'now()',
+		'regpid' => $regpid,
+		'pid' => $pid,
+		'create_id' => $create_id,
+		'modify_id' => $create_id,
+		'data_json' => $data_json,
+		'is_final' => 't',
+		'final_id' => $create_id,
+		'final_time' => 'now()',
+		'create_time' => 'now()',
+		'modify_time' => 'now()',
+	);
+	$rs_askep = $base->dbQuery("SELECT * FROM askep_data_list WHERE 1=2");
+	$sqli[] = $base->db->getInsertSql($rs_askep, $rec_askep);
+	}
+
         $base->db->beginTrans();
 
         # loop setiap query dan execute
@@ -5226,7 +5513,7 @@ if (!$rs || $rs->EOF) {
         if($base->db->debug == true)
         {
           $base->db->rollBackTrans();
-       //   die('D.E.B.U.G.');
+          //die('D.E.B.U.G.');
         }
       
         if( !$ok )

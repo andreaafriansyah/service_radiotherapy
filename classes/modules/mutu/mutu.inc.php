@@ -1956,7 +1956,7 @@
 
         function sub_mutu_list_ppi_sh ($base) /*{{{*/
         {
-           // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+            #if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_list_ppi_sh.html');
 
@@ -2043,6 +2043,19 @@
             while (!$rs->EOF) {
                 $data_rec = unserialize($rs->fields['data']);
                 $data = $data_rec['ppi_sh'];
+
+                if (!empty($data['hasil_kultur_locid'])) {
+                    $kuman_text = htmlspecialchars($data['hasil_kultur_kuman']);
+                    if ($is_excel == 'yes' || $is_print == 'yes') {
+                        $kultur_display = $kuman_text;
+                    } else {
+                        $locids_js = addslashes($data['hasil_kultur_locid']);
+                        $kultur_display = $kuman_text
+                            .' <button class="btn btn-default btn-xs" onclick="lihatHasilKultur(\''.$locids_js.'\');return false;">Lihat Hasil</button>';
+                    }
+                } else {
+                    $kultur_display = htmlspecialchars($data['hasil_kultur']);
+                }
 
                 if ($is_excel == 'yes') {
                     $ivl  = ($rs->fields['ivl'] == '4') ? '1' : '0';
@@ -2133,7 +2146,7 @@
                                         <td align="center">'.$hap.'</td>                                         <!-- HAP -->
                                         <td align="center">'.$dekub.'</td>                                       <!-- Dekub -->
                                         <td>'.$data['Keterangan_ab'].'</td>                                      <!-- AB -->
-                                        <td>'.$data['hasil_kultur'].'</td>                                       <!-- Hasil Kultur -->
+                                        <td>'.$kultur_display.'</td>                                       <!-- Hasil Kultur -->
                                         <td>'.$data['diagnosa'].'</td>                                           <!-- ICD10 -->
                                         <td>'.$data['diagnosa_freetext'].'</td>                                  <!-- ICD10 Freetext -->
                                     </tr>';
@@ -2147,7 +2160,7 @@
                 $tgl = $y.'-'.$m.'-'.$d;
                 $tgl = ($is_excel=='yes' || $is_print=='yes') ? $dp->dbtstamp2stringina($tgl) : '<a href="#" onclick="viewData(\''.$room_id.'\', \''.$tgl.'\')" title="Lihat Data">'.$dp->dbtstamp2stringina($tgl).'</a>';
 
-                $tr_tgl = '<tr><td colspan="22"><b style="margin-left: 30px;">'.$tgl.'</b></td></tr>';
+                $tr_tgl = '<tr><td colspan="22" style="mso-number-format:\'\@\';"><b style="margin-left: 30px;">'.$tgl.'</b></td></tr>';
                 if ($record[$i])
                     $tr_tgl .= $record[$i];
 
@@ -2309,7 +2322,8 @@
             $ki_hap = $this->get_var('ki_hap',array());
             $ki_dekub = $this->get_var('ki_dekub',array());
             $ket_ab = $this->get_var('ket_ab',array());
-            $hasil_kultur = $this->get_var('hasil_kultur',array());
+            $hasil_kultur_locid = $this->get_var('hasil_kultur_locid', array());
+            $hasil_kultur_kuman = $this->get_var('hasil_kultur_kuman', array());
             $diagnosa = $this->get_var('diagnosa',array());
             $tibar = $this->get_var('tibar',array());
             $mlpid_hapus = $this->get_var('mlpid_hapus');
@@ -2320,6 +2334,10 @@
             $diagnosa_freetext = $this->get_var('diagnosa_freetext',array());
             $regpid = $this->get_var('regpid'); 
 
+            $hasil_kultur_locid = $this->get_var('hasil_kultur_locid', array());
+            $hasil_kultur_kuman = $this->get_var('hasil_kultur_kuman', array());
+
+
             // Start - Penambahan R_2166
            $jak_op = $this->get_var('jak_op',array());
            $ki_ido = $this->get_var('ki_ido',array());
@@ -2328,10 +2346,23 @@
             if ($act) {
                 $base->db->BeginTrans();
                                 
-        if ($mlpid_hapus != '0') {
-          $sqli[] = "UPDATE mutu_list_ppi SET is_show = 'f', modify_time = NOW(), modify_id = $userid WHERE mlpid IN ($mlpid_hapus)";
-                  $sqli[] = "UPDATE mutu_list_ppi_d SET is_show = 'f' WHERE mlpid IN ($mlpid_hapus)";
-        }
+           /* if ($mlpid_hapus != '0') {
+            $sqli[] = "UPDATE mutu_list_ppi SET is_show = 'f', modify_time = NOW(), modify_id = $userid WHERE mlpid IN ($mlpid_hapus)";
+                    $sqli[] = "UPDATE mutu_list_ppi_d SET is_show = 'f' WHERE mlpid IN ($mlpid_hapus)";
+            }*/
+
+            if ($mlpid_hapus != '0') {
+                $sqli[] = "UPDATE mutu_list_ppi SET is_show = 'f', modify_time = NOW(), modify_id = $userid 
+                        WHERE mlpid IN ($mlpid_hapus) 
+                        AND DATE(tanggal) = '$tanggal'
+                        AND room_id = '$room_id'";
+                $sqli[] = "UPDATE mutu_list_ppi_d SET is_show = 'f' 
+                        WHERE mlpid IN ($mlpid_hapus)
+                        AND mlpid IN (
+                            SELECT mlpid FROM mutu_list_ppi 
+                            WHERE DATE(tanggal) = '$tanggal' AND room_id = '$room_id'
+                        )";
+            }
 
                 if ($status == '') {
           if(is_array($pid)) {
@@ -2340,7 +2371,8 @@
                             'pid'           => $v,
                             'nama_pasien'   => $nama_pasien[$k],
                             'Keterangan_ab' => $ket_ab[$k],
-                            'hasil_kultur'  => $hasil_kultur[$k],
+                            'hasil_kultur_locid'  => $hasil_kultur_locid[$k],
+                            'hasil_kultur_kuman'  => $hasil_kultur_kuman[$k],
                             'diagnosa'      => $diagnosa[$k],
                             'diagnosa_freetext'      => $diagnosa_freetext[$k],
                             'regpid' => $regpid[$k]
@@ -2349,9 +2381,18 @@
                         $data_rec['ppi_sh'] = $colom;
                         $data = serialize($data_rec);
 
-                        if ($mlpid[$k] <> 0) {
+                        /*if ($mlpid[$k] <> 0) {
                            $sqli[] = "UPDATE mutu_list_ppi SET is_show = 'f', modify_time = NOW(), modify_id = $userid WHERE mlpid = ".$mlpid[$k];
                            $sqli[] = "UPDATE mutu_list_ppi_d SET is_show = 'f' WHERE mlpid = ".$mlpid[$k];
+                        }*/
+
+                        if ($mlpid[$k] <> 0) {
+                            $sqli[] = "UPDATE mutu_list_ppi SET is_show = 'f', modify_time = NOW(), modify_id = $userid 
+                                    WHERE mlpid = ".$mlpid[$k]."
+                                    AND DATE(tanggal) = '$tanggal'
+                                    AND room_id = '$room_id'"; 
+                            $sqli[] = "UPDATE mutu_list_ppi_d SET is_show = 'f' 
+                                    WHERE mlpid = ".$mlpid[$k];
                         }
 
                         $sqli[] = "INSERT INTO mutu_list_ppi (type, room_id, tanggal, data, mlpid_old, create_id, modify_id)
@@ -2500,14 +2541,18 @@
                     'VKID_PLEB'     => $rs->fields['pleb'] ,
                     'VKID_HAP'      => $rs->fields['hap'] ,
                     'VKID_DEKUB'    => $rs->fields['dekub'] ,
-                    'VKET_AB'       => implode('<br>', array_map('trim', explode(',', $data['Keterangan_ab']))),
-                    'VHAS_KULTUR'   => $data['hasil_kultur'],
-                    'VDIAG'         => implode('<br>', array_map('trim', explode(',', $data['diagnosa']))),
+                    'VKET_AB'            => implode('<br>', array_map('trim', explode(',', $data['Keterangan_ab']))),
+                    'VHAS_KULTUR_LOCID'  => $data['hasil_kultur_locid'],
+                    'VHAS_KULTUR_KUMAN'  => $data['hasil_kultur_kuman'],
+                    'VDIAG'              => implode('<br>', array_map('trim', explode(',', $data['diagnosa']))),
                     'VTIBAR'        => $rs->fields['iber'],
                     'VJAK_OP'        => $rs->fields['op'],
                     'VKID_IDO'        => $rs->fields['ido'],
                     'VDIAG_FREE'         => implode('<br>', array_map('trim', explode(',', $data['diagnosa_freetext']))),
                     'VREGPID'          => $data['regpid'],
+                    'VHAS_KULTUR_LOCID' => $data['hasil_kultur_locid'],
+                    'VHAS_KULTUR_KUMAN' => $data['hasil_kultur_kuman'],
+
                 ));
 
                 $tpl->parseConcatDynamic('row');
@@ -2515,7 +2560,7 @@
             }
 
             $tpl->assign(array(
-                'VMLPID'    => $mlpid,
+                'VMLPID_LAST'    => $mlpid,
                 'TITLE'     => $base->getLang('LIHAT SURVEILANS HARIAN '.$room_id),
                 'ROOM'      => $base->getLang('Ruangan'),
                 'VROOM'     => $this->_get_room_name($base, $room_id),
@@ -4579,17 +4624,25 @@
             $dokter = $this->get_var('dokter');
             $tanggal = $this->get_var('tanggal');
 	    //$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
-            $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
-	    if ($room == 'ICU' || $room == 'NICU' || $room == 'PICU') {
-                    $tgl1 = date('d-m-Y', strtotime('-1 month', strtotime($tgl2)));
+            $tgl1_raw = $this->get_var('tgl1', '');
+            $tgl2_raw = $this->get_var('tgl2', '');
+
+            $tgl2 = ($tgl2_raw != '') ? $tgl2_raw : date('d-m-Y');
+
+            if ($room == 'ICU' || $room == 'NICU' || $room == 'PICU' || $from == 'harian') {
+                $tgl1 = ($tgl1_raw != '') 
+                    ? $tgl1_raw 
+                    : date('d-m-Y', strtotime('-1 month', strtotime($tgl2)));
             } else {
-                    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+                $tgl1 = ($tgl1_raw != '') ? $tgl1_raw : date('d-m-Y');
             }
+
             $klinik = $this->get_var('klinik', '', 'txt');
             $norm	        = trim($this->get_var('norm', '', 'txt'));
             $pid		= str_replace("-","",$norm);
 		    $noreg	      = trim($this->get_var('noreg', '', 'txt'));	
 		    $nama_pasien	= $this->get_var('nama_pasien', '', 'txt');	
+            $status_pasien = $this->get_var('status_pasien');
            
              
             $rs_klinik = $base->dbQuery("select name_formal,did 
@@ -4619,6 +4672,13 @@
             $tanggalbulantahun = $tanggalfix."-".$bulanakhir."-".$tahunakhir;
             $rs_tanggal = $base->dbQuery($sqltanggal);
             $cb_tanggal = $rs_tanggal->getMenu2('tanggal',$tanggal,true,false,0,"class='textbox'");
+
+            $cb_status = '<select name="status_pasien" class="textbox">
+                            <option value="">-- Semua --</option>
+                            <option value="aktif" '.($status_pasien=='aktif'?'selected':'').'>Aktif</option>
+                            <option value="nonaktif" '.($status_pasien=='nonaktif'?'selected':'').'>Non Aktif</option>
+                        </select>';
+
              
             $tpl->assign(array(
                 'CMBKLINIK' =>$cb_klinik,
@@ -4629,6 +4689,7 @@
                 'NORM'    		=> $norm,
 			    'NOREG'    		=> $noreg,
 			    'NAMAPASIEN'  => $nama_pasien,
+                'CMBSTATUS' => $cb_status,
             ));
             $addSQL = '';
             if ($key)
@@ -4660,6 +4721,22 @@
               }
             }
 
+            if ($status_pasien == 'aktif') {
+                if ($room == 'ICU' || $room == 'NICU' || $room == 'PICU') {
+                    $addSQL .= " AND a.is_discharged IS FALSE";
+                } else {
+                    $addSQL .= " AND b.is_discharged IS FALSE";
+                }
+            }
+            else if ($status_pasien == 'nonaktif') {
+                $addSQL .= " AND a.is_discharged IS TRUE";
+                if ($room == 'ICU' || $room == 'NICU' || $room == 'PICU') {
+                    $addSQL .= " AND a.is_discharged IS TRUE";
+                } else {
+                    $addSQL .= " AND b.is_discharged IS TRUE";
+                }
+            }
+
             // echo $bulan;
 
         if ($from == 'ido')
@@ -4672,7 +4749,7 @@
                         FROM regpatient a
                         INNER JOIN vhotel_allbed d ON d.hbid = a.current_bed_nr
                         INNER JOIN person c ON c.pid = a.pid
-                        WHERE a.is_inpatient IS TRUE AND a.is_discharged IS FALSE 
+                        WHERE a.is_inpatient IS TRUE 
                         AND DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2'
                         $addSQL
                         ORDER BY DATE(a.reg_date) DESC";
@@ -4692,8 +4769,7 @@
                                             INNER JOIN person c ON (c.pid = b.pid)
                                             LEFT JOIN vhotel_allbed d ON (b.current_bed_nr = d.hbid)
                                             LEFT JOIN or_room e ON (a.orrid=e.orrid)
-                                            WHERE 1 = 1 AND b.is_discharged IS FALSE 
-                                            AND DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2'
+                                            WHERE 1 = 1 DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2'
                                             $addSQL $addSQLx
                                             ORDER BY DATE(b.reg_date) DESC, DATE(a.tgl_operasi) DESC 
                             ";
@@ -4887,6 +4963,7 @@
                 'PILIH'     => $base->getLang('Pilih'),
                 'SID'       => MYSID,
                 'VFROM'     => $from,
+                'PERIODE'   => $base->getLang('Periode'),
             ));
 
             $this->tpl = $tpl;
@@ -15630,6 +15707,87 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             $this->tpl = $tpl;
         }
 
+        function sub_getKulturLisByRegpid($base)
+        {
+            $regpid = intval($this->get_var('regpid', 0, 'int'));
+
+            $sql = "SELECT b.locid,
+                           CASE WHEN l.result_ft != '' THEN l.result_ft ELSE l.test_nm END AS nama_kuman
+                    FROM laboratory_order_chem b
+                    LEFT JOIN laboratory_bridging_order_chem_detail l ON b.locid::text = l.ono
+                    INNER JOIN regpatient c ON b.regpid = c.regpid
+                    WHERE c.regpid = $regpid
+                      AND b.is_finished = 't'
+                      AND l.test_group = 'MIKROBIOLOGI'
+                      AND lower(l.test_nm) LIKE '%kuman%'
+                      AND COALESCE(NULLIF(l.authorize_dt, ''), NULL) IS NOT NULL
+                    ORDER BY b.order_date DESC";
+
+            $rs = $base->dbQuery($sql);
+
+            $locids = array();
+            $kumans = array();
+            while (!$rs->EOF) {
+                $locids[] = $rs->fields['locid'];
+                $kumans[]  = $rs->fields['nama_kuman'];
+                $rs->MoveNext();
+            }
+
+            echo json_encode(array(
+                'locid' => implode(',', $locids),
+                'kuman' => implode(', ', $kumans),
+            ));
+            die();
+        }
+
+        function sub_popup_kultur_lis($base)
+        {
+            $tpl = $base->_get_tpl('popup_kultur_lis.html');
+            $tpl->defineDynamicBlock('row');
+
+            $regpid = intval($this->get_var('regpid', 0, 'int'));
+            $dp = New Dateparse;
+
+            $sql = "SELECT b.locid,
+                           b.order_date,
+                           CASE WHEN l.result_ft != '' THEN l.result_ft ELSE l.test_nm END AS nama_kuman
+                    FROM laboratory_order_chem b
+                    LEFT JOIN laboratory_bridging_order_chem_detail l ON b.locid::text = l.ono
+                    INNER JOIN regpatient c ON b.regpid = c.regpid
+                    WHERE c.regpid = $regpid
+                      AND b.is_finished = 't'
+                      AND l.test_group = 'MIKROBIOLOGI'
+                      AND lower(l.test_nm) LIKE '%kuman%'
+                      AND COALESCE(NULLIF(l.authorize_dt, ''), NULL) IS NOT NULL
+                    ORDER BY b.order_date DESC";
+
+            $rs = $base->dbQuery($sql);
+
+            $no = 1;
+            while (!$rs->EOF) {
+                $tpl->assignDynamic('row', array(
+                    'NO'    => $no++,
+                    'TGL'   => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($rs->fields['order_date']))),
+                    'KUMAN' => htmlspecialchars($rs->fields['nama_kuman']),
+                    'LOCID' => $rs->fields['locid'],
+                ));
+                $tpl->parseConcatDynamic('row');
+                $rs->MoveNext();
+            }
+
+            if ($no == 1) {
+                $tpl->assign('row', '<tr><td colspan="4" align="center"><i>Tidak ada hasil kultur dari LIS untuk pasien ini.</i></td></tr>');
+            }
+
+            $tpl->assign(array(
+                'REGPID' => $regpid,
+                'TITLE'  => $base->getLang('Pilih Hasil Kultur'),
+                'MYSID'  => SID,
+            ));
+
+            $this->tpl = $tpl;
+        }
+
         function sub_printAskepForm ($base) /*{{{*/
       {
         $tpl = $base->_get_tpl('bpjs/printAskepForm.html');
@@ -15817,6 +15975,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
         $this->tpl = $tpl;
       }
+
 
 
 }

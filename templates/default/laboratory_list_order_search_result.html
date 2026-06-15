@@ -524,6 +524,7 @@ $(document).ready(function ()
 		    <!-- <a style="display:{DISP_PRINTPA}" href="print.php?mod=laboratory_list_order_search_detail&is_pa=true&locid={LOCID}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik (Lab PA)"><img src="images/print.gif"></a> -->
                     <a href="?mod=laboratory_list_order_edit_1&locid={VNO_REGISTRASI}&action=edit&{SID}" {ONCLICK} title="Detail Order"><img src="images/icon/note.gif"></a>
                     <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;" title="Print Label"><img src="images/data_medis.gif"></a>
+		    <a href="" onClick="NewWindow('{RELPATH}/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid={VPID}&regpid={VREGPID}&adlid={VADLID}');return false;" style="{VSHOW_DOC}" title="Print Label"><img src="images/data_medis.gif"></a>
 
 		    <a {DISPSENTTO_PATIENT} href='#' onclick="send_to_patient('{LOCID}', '{VREGPID}');" title="{{Berikan Hasil Ke Pasien}}"><img src="images/icon/paper-plane2.png" alt="Berikan Hasil Ke Pasien" width="16" align="absmiddle"></a>
                 </td>

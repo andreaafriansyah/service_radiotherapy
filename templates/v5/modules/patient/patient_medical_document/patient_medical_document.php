@@ -971,6 +971,7 @@
 
         function sub_apiCopyDocument(&$base) /*{{{*/
         {
+	    //if($this->S['userdata']->pid==1) $base->db->debug=true;
             $adlid = intval($this->get_var('adlid'));
             $isCancel = $this->get_var('isCancel', '', 'txt') === 'true';
         
@@ -1135,7 +1136,13 @@
                 $results_404 = '';
             }
 
-            $regData = $regpid ? $base->dbQuery("SELECT *, get_name(doctor_id) as dpjp FROM regpatient WHERE regpid = $regpid") : '';
+	    $regData = $regpid ? $base->dbQuery("SELECT r.ifirm_id, r.doctor_id, get_name(r.doctor_id) as dpjp, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
+		FROM regpatient r 
+		LEFT JOIN insurance_firm if ON if.ifirm_id = r.ifirm_id 
+		LEFT JOIN regpatient_insurance ri ON ri.regpid = r.regpid
+		LEFT JOIN insurance_firm if2 ON if2.ifirm_id = ri.ifirm_id
+		WHERE r.regpid = $regpid
+		GROUP BY r.ifirm_id, r.doctor_id, if.ifirm_name") : '';
 
             $religion = trim($base->dbGetOne("SELECT (CASE WHEN religion IN ('kepercayaan', 'konghucu', 'lain2') THEN 'lainnya' ELSE religion END) FROM person WHERE pid = ".$pid));
             $last_education = trim($base->dbGetOne("SELECT last_education FROM person WHERE pid = ".$pid));
@@ -1267,7 +1274,9 @@ $rsp = $base->dbquery($sqlp);
                     elseif ($last_education == 'SLA') $last_education2 = 'SMA';
                     elseif ($last_education2 == 'SLP') $last_education2 = 'SMP';
 			   
-            else $last_education2 = strtoupper($last_education2);
+		    else $last_education2 = strtoupper($last_education2);
+
+	    $ns_ttv = $base->dbGetOne("SELECT entry_by FROM patient_vital_signs where regpid = $regpid ORDER BY pvsid DESC");
 	    $opt_nurse2 = "";
             $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
             $sql_emp = $this->_comboDoctorNurse($base);
@@ -1276,25 +1285,29 @@ $rsp = $base->dbquery($sqlp);
             {
                 if ($rs_emp->fields['is_doctor'] == 't'){
                     $opt_doctor .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
-										$selected = ($rs_emp->fields['pid'] == $rs_header->fields['doctor_id']) ? "selected" : "";
+		    $selected = ($rs_emp->fields['pid'] == $rs_header->fields['dpjp']) ? "selected" : "";
                     $opt_doctor_dpjp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
-							  }
+		}
 
                 if ($rs_emp->fields['is_nurse'] == 't') {
-                    $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
-										$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
-                    $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+			if($ns_ttv && ($rs_emp->fields['pid'] == $ns_ttv))
+				$selected_ns = 'selected';
+			else
+				$selected_ns = '';
+		    $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected_ns.'>'.$rs_emp->fields['nama'].'</option>';
+		    $selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
+		    $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+
                     // Escape backtick dan karakter HTML
-$nama = htmlspecialchars($rs_emp->fields['nama'], ENT_QUOTES);
+		    $nama = htmlspecialchars($rs_emp->fields['nama'], ENT_QUOTES);
 
-// Ganti backtick agar aman untuk JS template literal
-$nama = str_replace('`', '&#96;', $nama);
+		    // Ganti backtick agar aman untuk JS template literal
+		    $nama = str_replace('`', '&#96;', $nama);
 
-$ttd  = htmlspecialchars($rs_emp->fields['ttd_master'], ENT_QUOTES);
-$pid_emp  = htmlspecialchars($rs_emp->fields['pid'], ENT_QUOTES);
+		    $ttd  = htmlspecialchars($rs_emp->fields['ttd_master'], ENT_QUOTES);
+		    $pid_emp  = htmlspecialchars($rs_emp->fields['pid'], ENT_QUOTES);
 
-$opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</option>';
-
+		    $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</option>';
 		}
 
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
@@ -1649,6 +1662,7 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 
                 'R_RAWAT'       => $rs_header->fields['class_name'],
                 'NAMA_DOKTER'   => $drDPJP->fields['nm_dpjp'], 
+		'ALL_FIRM'	=> $regData->fields['ifirm_name'] ? $regData->fields['ifirm_name'] . " " . $regData->fields['penjamin_kedua'] : '-',
 		'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
 		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
 		'DPJP' => $drDPJP->fields['nm_dpjp'],
@@ -1703,14 +1717,18 @@ $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</opti
 		}
 		$tpl->assign('opt_khusus_new', $slt_tegmed);           
 
-            if (in_array($alid, array(5, 745, 880, 883, 903, 904)))
+		$alids_resume_str = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'alids_resume'");
+		$alids_resume_arr = explode(',', $alids_resume_str);
+		$alids_resume_arr = array_map('trim', $alids_resume_arr);
+
+	   if (in_array($alid, $alids_resume_arr) ) 
             {
                 $reg_date = $regpid ? $base->dbGetOne("SELECT TO_CHAR(COALESCE(b.reg_date, a.reg_date), 'DD-MM-YYYY') AS tgl_masuk
                                                         FROM regpatient a
                                                         LEFT JOIN regpatient b ON a.referral_registration = b.regpid
 							WHERE a.regpid = ".$regpid) : '';
 
-		if (in_array($alid, array(880, 883, 903, 904)) && $rs_header->fields['ifirm_id'] == 1000) {
+		if (in_array($alid, $alids_resume_arr) && $rs_header->fields['ifirm_id'] == 1000) {
 			$reg_date_new = $base->dbGetOne("SELECT TO_CHAR(tgl_sep, 'DD-MM-YYYY') FROM regpatient WHERE regpid = " . $regpid);
 		} else {
 			$reg_date_new = $base->dbGetOne("select TO_CHAR(a.reg_date, 'DD-MM-YYYY') from regpatient a where a.regpid = " . $regpid);
@@ -1926,7 +1944,7 @@ WHERE
             $adlid = intval($this->get_var('adlid'));
             $final = $this->get_var('final') == 'yes' ? 't' : 'f';
             $butuh_verif = $this->get_var('butuh_verif','f');
-            // $base->db->debug = true;
+            //if($this->S['userdata']->pid == 1) $base->db->debug = true;
             if ($adlid != 0)
                 $sql = "SELECT * FROM askep_data_list WHERE adlid = ".$adlid;
             else
@@ -1952,7 +1970,7 @@ WHERE
                 }
             }
 
-            if($id_askep == '628' && $final == 't') //hardcode karena id askep surat rujukan external
+            if($id_askep == '922' && $final == 't') //hardcode karena id askep surat rujukan external
             {
                 $dok_id = $data_askep['doctor_ttd'];
                 $tujuan_pelayanan = '';
@@ -2293,10 +2311,11 @@ WHERE
                 $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
                                       pt.name_real AS nama_pasien,
                                       TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
+				      , pt.create_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
-                                      WHERE adl.adlid = $adlid LIMIT 1");
-                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$rs->fields['create_id']);
+                                      WHERE adl.regpid = $regpid LIMIT 1");
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
                 if (!$pt->EOF) {
                     $t = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $t);
                     $t = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $t);
@@ -3046,6 +3065,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                         , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
                             THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
 												, age(now(), b.tanggal) as umur, c.doctor_id as dpjp
+			, c.pid as pid_pat
                     FROM askep_list a, askep_data_list b, regpatient c
                     WHERE a.alid = b.alid AND b.regpid = c.regpid AND b.adlid = $adlid";
             $rs = $base->dbQuery($sql);
@@ -3237,10 +3257,11 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
                                       pt.name_real AS nama_pasien,
                                       TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
+				      , pt.create_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
-                                      WHERE adl.adlid = $adlid LIMIT 1");
-                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$rs->fields['create_id']);
+                                      WHERE adl.regpid = $regpid LIMIT 1");
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
                 if (!$pt->EOF) {
                     $form_data_html = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $form_data_html);
                     $form_data_html = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $form_data_html);
@@ -3279,6 +3300,13 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 }
             }
 
+	    $darimana = $this->get_var('darimana');
+
+            $close_after_save = $print_after_save = "";
+            if($darimana == 'info_regis'){
+              $close_after_save = "yes";
+            }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -3290,7 +3318,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
 		'MANDATORY_FOR_ICD10' => $mandatory_for_icd10,
 		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
                 'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
-                'PID'               => $pid,
+                'PID'               => $rs->fields['pid_pat'],
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'chk_butuh_verif'   => ($rs->fields['butuh_verif'] == 't') ? 'checked="checked"' : '',
                 'disable_verif'     => ($rs->fields['is_verif'] == 't') ? 'style="pointer-events:none"' : '',
@@ -3338,6 +3366,10 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
                 'opt_antibiotik' => $opt_antibiotik,
+
+		'DARIMANA' => $darimana,
+		'close_after_save' => $close_after_save,
+                'print_after_save' => $print_after_save,
     ));
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
@@ -5784,6 +5816,13 @@ function sub_historyAskepForm (&$base) /*{{{*/
     function sub_apiHapusIcdPatient($base){
 	$id = $this->get_var('id', null, 'txt');
         $regpid = $this->get_var('regpid', null, 'txt');
+	$bycode = $this->get_var('bycode');
+
+	# sebenernya kondisi ini dibuat untuk data sebelumnya yang pas fitur nya masih ngebugs
+	# dimana icdid nya tidak tersimpan karena tidak ada myid="check_cara" nya
+	if($bycode == true){
+		$id = $base->dbGetOne("SELECT icdid FROM icd10 WHERE kode = '$id' AND is_aktif IS TRUE");
+	}
 
         if($id == null || $regpid == null){
                 die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));

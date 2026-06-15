@@ -1224,6 +1224,7 @@ $findLatestSOAP->moveNext();
 
 		function sub_triase_igd($base)
 		{
+			#if($this->S['userdata']->pid == 1) $base->db->debug = 1;
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			
@@ -1684,7 +1685,7 @@ $findLatestSOAP->moveNext();
 		 */
 		function handle_save_triase($base)
 		{
-			//$base->db->debug=true;
+			#if($this->S['userdata']->pid == 1) $base->db->debug=true;
 			$ptrid = $this->get_var('ptrid', '');
 			$regpid = $this->get_var('regpid', '');
 			$pid = $this->get_var('pid', '');
@@ -1790,11 +1791,45 @@ $findLatestSOAP->moveNext();
 				
 				$base->dbQuery($sql_vital);
 			}
+
+			$arr_data_json = json_decode($data_json, true);
+			$triage_value = null;
+
+			if (isset($arr_data_json['ats_label_anak']['value']) && $arr_data_json['ats_label_anak']['value'] !== '') {
+				$triage_value = $arr_data_json['ats_label_anak']['value'];
+			} elseif (isset($arr_data_json['dats_label_dewasa']['value']) && $arr_data_json['dats_label_dewasa']['value'] !== '') {
+				$triage_value = $arr_data_json['dats_label_dewasa']['value'];
+			}
+
+			switch($triage_value){
+			case '1':
+			case '2':
+				$triase_label = 'merah';
+				break;
+			case '3':
+				$triase_label = 'kuning';
+				break;
+			case '4':
+			case '5':
+				$triase_label = 'hijau';
+				break;
+			case '6':
+				$triase_label = 'hitam';
+				break;
+			default:
+				$triase_label = 'unknown';
+			}
 			
 			$valid_labels = array('merah', 'kuning', 'hijau', 'hitam');
 			if (!in_array($triase_label, $valid_labels)) {
 				$triase_label = 'unknown';
 			}
+
+			/*if($this->S['userdata']->pid == 1){
+				myprint_r($arr_data_json['dats_label_dewasa']);
+				myprint_r($triase_label);
+				die('wkwkw');
+			}*/
 
 			$kategori_ats_text = '';
 			switch($triase_label) {

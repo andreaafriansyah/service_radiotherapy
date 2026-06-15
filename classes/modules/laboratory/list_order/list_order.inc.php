@@ -293,16 +293,17 @@ class list_order extends laboratory
 			$order_by .= ($sortby=='norm')?" ,b.pid":'';
 
 			if($jpid == 1){
-				$filter_sql .= " AND a.is_pa = 't'";
+				$filter_sql .= " AND a.is_pa IS TRUE";
 			}else{
-				$filter_sql .= " AND a.is_pa != 't'";
+				$filter_sql .= " AND a.is_pa IS NOT TRUE";
 			}
 
-			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor,
+			$sql = "SELECT format_rm(c.pid) as no_rm, c.pid, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor,
                  f.ifirm_name, a.is_finished, b.no_reg,
                  (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,b.regpid,a.konfirm_id, a.tgl_konfirm
                  , STRING_AGG('&bull; ' || gg.lpname, '<br />') AS param
      , (CASE WHEN b.pid = 0 THEN b.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, vh.bed_prefix AS no_bed
+		,adl.adlid
             FROM laboratory_order_chem a
                  LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid AND g.lpid_parent IS NULL
                  LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid
@@ -313,10 +314,11 @@ class list_order extends laboratory
                  JOIN department d ON b.current_dept_nr = d.did
                  LEFT JOIN person e ON b.doctor_id = e.pid
                  LEFT JOIN insurance_firm f ON b.ifirm_id = f.ifirm_id
-                 LEFT JOIN vhotel_allbed vh ON b.current_bed_nr = vh.hbid
+		 LEFT JOIN vhotel_allbed vh ON b.current_bed_nr = vh.hbid
+		LEFT JOIN askep_data_list adl ON adl.locid = a.locid
             WHERE COALESCE(DATE(a.sampling_date),DATE(a.order_date)) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')
                  AND a.is_finished = 'f' {$filter_sql}
-            GROUP BY no_rm, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,b.regpid,a.konfirm_id, tgl_lahir, no_bed
+            GROUP BY no_rm, c.pid, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,b.regpid,a.konfirm_id, tgl_lahir, no_bed, adl.adlid
             {$order_by}";	
 
 			//echo $sql;
@@ -545,6 +547,11 @@ class list_order extends laboratory
         }
 
         $fungsi2 .= '<li><a title="Print Label" href="" onclick="NewWindow(\'?row='.$this->get_var('row').'&mod=print_label_lab&cmd=print_label_lab&regpid='.$rs->fields['regpid'].'&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Print Label</a></li>';
+
+	if($rs->fields['adlid']){
+		$fungsi2 .= '<li><a title="Formulir Patologi" href="" onclick="NewWindow(\'index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid='.$rs->fields['pid'].'&regnum='.$rs->fields['no_reg'].'&regpid='.$rs->fields['regpid'].'&adlid='.$rs->fields['adlid'].'&darimana=info_regis\');return false;">Formulir Patologi</a></li>';
+	}
+
         if($rs->fields['is_finished']!='t'){
         
                 if(($rs->fields['is_valid']=='f' || $rs->fields['is_valid']=='') && $rs->fields['finish_date']==''){

@@ -4718,6 +4718,7 @@ class report_per_day extends modules
       'TGL2'        => $end,
       'VMOD'        => $this->get_var('mod'),
       'TITLE'       => $base->getLang('Laporan Merge Bill'),
+      'PERIODE' => 'Periode: '.date('d F Y', strtotime($start)).' - '.date('d F Y', strtotime($end)),
       'SID'         => MYSID,
       'NORM'        => $norm,
       'NOREG'       => $noreg,

@@ -510,9 +510,9 @@ var DoctorWorklist = {
 						var nama_perujuk = row[20]
 					
 						if (is_prioritas == 't') data = `<font color="red">[Prioritas]</font><br>${data}`;
-						if (is_rujuk == 't'){
+						if (is_rujuk == 't' && nama_perujuk != ''){
 							data += `<br><font color="red">Rujuk Internal dari : ${nama_perujuk}</font>`;
-						}else if(is_rujuk == 'f' && nama_perujuk != ''){
+						}else if(is_rujuk == 'f' && nama_perujuk != '' && nama_perujuk){
 							data += `<br><font color="red">Konsul Internal dari : ${nama_perujuk}</font>`;
 						}
 							
