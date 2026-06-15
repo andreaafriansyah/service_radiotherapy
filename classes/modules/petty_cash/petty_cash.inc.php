@@ -2947,7 +2947,30 @@ JOIN (
     else
     {
       //if ($rs->fields['is_out'] == 't' || intval($rs->fields['nominal']) < 0)
-      if (intval($rs->fields['nominal']) < 0)
+      if(in_array($rs->fields['gttid'], [28,64,88])) {
+                    $type = "KELUAR";
+                    $judul_ttd1 = "Yg Menerima";
+                    $judul_ttd2 = "Yg Membayarkan";
+                    $nominal = abs($rs->fields['nominal']);
+                    if ($from_ceklist == 't' ) {
+                            $vnominal = "(" . number_format($nominal,2,',','.') . ")";
+                    } else {
+                            $vnominal = number_format($nominal,2,',','.');
+                    }
+                    $tpl->assignDynamic('list',array(
+                            //           'VKETERANGAN'  => $rs->fields['detailnote'],
+                            'VKETERANGAN'  => $rs->fields['description'] =='Petty Cash Transaction' ? $rs->fields['detailnote'] : $rs->fields['description'],
+                            'VNOMINAL'     => $vnominal,
+                            'VTYPE_TRANSAKSI'  => $rs->fields['tipe']
+                    ));
+
+                    if ($from_ceklist == 't' ) {
+                            $total += $rs->fields['nominal'];
+                    } else {
+                            $total += $nominal;
+                    }
+                    $tpl->parseConcatDynamic('list');
+      } else if (intval($rs->fields['nominal']) < 0)
       {
         #$type = "PENGELUARAN";
         $type = "KELUAR";
