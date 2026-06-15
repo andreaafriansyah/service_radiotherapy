@@ -1268,7 +1268,9 @@ $rsp = $base->dbquery($sqlp);
                     elseif ($last_education == 'SLA') $last_education2 = 'SMA';
                     elseif ($last_education2 == 'SLP') $last_education2 = 'SMP';
 			   
-            else $last_education2 = strtoupper($last_education2);
+		    else $last_education2 = strtoupper($last_education2);
+
+	    $ns_ttv = $base->dbGetOne("SELECT entry_by FROM patient_vital_signs where regpid = $regpid ORDER BY pvsid DESC");
 	    $opt_nurse2 = "";
             $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
             $sql_emp = $this->_comboDoctorNurse($base);
@@ -1277,25 +1279,29 @@ $rsp = $base->dbquery($sqlp);
             {
                 if ($rs_emp->fields['is_doctor'] == 't'){
                     $opt_doctor .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
-										$selected = ($rs_emp->fields['pid'] == $rs_header->fields['doctor_id']) ? "selected" : "";
+		    $selected = ($rs_emp->fields['pid'] == $rs_header->fields['dpjp']) ? "selected" : "";
                     $opt_doctor_dpjp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
-							  }
+		}
 
                 if ($rs_emp->fields['is_nurse'] == 't') {
-                    $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
-										$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
-                    $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+			if($ns_ttv && ($rs_emp->fields['pid'] == $ns_ttv))
+				$selected_ns = 'selected';
+			else
+				$selected_ns = '';
+		    $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected_ns.'>'.$rs_emp->fields['nama'].'</option>';
+		    $selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
+		    $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+
                     // Escape backtick dan karakter HTML
-$nama = htmlspecialchars($rs_emp->fields['nama'], ENT_QUOTES);
+		    $nama = htmlspecialchars($rs_emp->fields['nama'], ENT_QUOTES);
 
-// Ganti backtick agar aman untuk JS template literal
-$nama = str_replace('`', '&#96;', $nama);
+		    // Ganti backtick agar aman untuk JS template literal
+		    $nama = str_replace('`', '&#96;', $nama);
 
-$ttd  = htmlspecialchars($rs_emp->fields['ttd_master'], ENT_QUOTES);
-$pid_emp  = htmlspecialchars($rs_emp->fields['pid'], ENT_QUOTES);
+		    $ttd  = htmlspecialchars($rs_emp->fields['ttd_master'], ENT_QUOTES);
+		    $pid_emp  = htmlspecialchars($rs_emp->fields['pid'], ENT_QUOTES);
 
-$opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</option>';
-
+		    $opt_nurse2 .= '<option value="'.$pid_emp.'" data-ttd="'.$ttd.'">'.$nama.'</option>';
 		}
 
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
@@ -1953,7 +1959,7 @@ WHERE
                 }
             }
 
-            if($id_askep == '628' && $final == 't') //hardcode karena id askep surat rujukan external
+            if($id_askep == '922' && $final == 't') //hardcode karena id askep surat rujukan external
             {
                 $dok_id = $data_askep['doctor_ttd'];
                 $tujuan_pelayanan = '';
@@ -5788,6 +5794,13 @@ function sub_historyAskepForm (&$base) /*{{{*/
     function sub_apiHapusIcdPatient($base){
 	$id = $this->get_var('id', null, 'txt');
         $regpid = $this->get_var('regpid', null, 'txt');
+	$bycode = $this->get_var('bycode');
+
+	# sebenernya kondisi ini dibuat untuk data sebelumnya yang pas fitur nya masih ngebugs
+	# dimana icdid nya tidak tersimpan karena tidak ada myid="check_cara" nya
+	if($bycode == true){
+		$id = $base->dbGetOne("SELECT icdid FROM icd10 WHERE kode = '$id' AND is_aktif IS TRUE");
+	}
 
         if($id == null || $regpid == null){
                 die(json_encode(array('success'=>false,'message'=>'Missing required paramter')));

@@ -71,6 +71,7 @@ function prosesPasien(id) {
             '',       
             '',             
             '',   // hasil_kultur
+            '',    // Hasil kultur
             '',             // diagnosa
             '',             // diagnosa_freetext
             regpid          // regpid
@@ -129,7 +130,14 @@ function prosesPasien(id) {
                     <label>{KEY}</label>
                     <input type="text" name="key" id="key" value="{VKEY}" />
                 </div>
-            </fieldset>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label>Status Pasien</label>
+                {CMBSTATUS}
+            </div>
+        </fieldset>
         </div>
         <!-- <table width="100%">
             <tr>
