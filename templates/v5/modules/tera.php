@@ -529,7 +529,7 @@
       'prioritas_color' => $rs->fields['is_prioritas'] == 't' ? 'orange' : 'black',
       'VIHS_PASIEN'	=> $rs->fields['ihs_pasien'] == '' ? 'BELUM TERISI' : $rs->fields['ihs_pasien'],
       'VTEXT_IHS'	=> $rs->fields['ihs_pasien'] == '' ? 'text-danger' : 'text-success',
-      'KET_PRB'       => ($rs->fields['prolanis_prb'] != '' && strtoupper($rs->fields['prolanis_prb']) != 'NULL' ) ? "PASIEN POTENSI PRB" : "BUKAN PASIEN POTENSI PRB",
+      'KET_PRB'       => ($rs->fields['prolanis_prb'] != '' && strtoupper($rs->fields['prolanis_prb']) != 'NULL' ) ? "PASIEN POTENSI PRB" : "",
       'VDISP_PRB'=> $display_prb,
     ));
 
