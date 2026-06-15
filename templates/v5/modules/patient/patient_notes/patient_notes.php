@@ -1633,7 +1633,6 @@
 
     }
 
-    // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] START
     /*
      * Auto-generate "Formulir Rujukan / Konsul Internal Rawat Jalan" sebagai instance askep (askep_data_list)
      * saat dokter menyimpan SOAP rawat jalan. Hanya dibuat jika pasien memiliki data konsul / rujuk internal
@@ -1658,7 +1657,7 @@
 
       // ambil data konsul / rujuk internal (masih tersedia di temp_soap_data saat SOAP disimpan)
       // sekaligus join ke jadwal dokter -> dokter & departemen tujuan (hindari query di dalam loop)
-      $rs_konsul = $base->dbQuery("SELECT t.tipe_konsul, t.tgl_konsul, t.data_id, t.other_notes, t.notes,
+      $rs_konsul = $base->dbQuery("SELECT t.tipe_konsul, t.tgl_konsul, t.data_id, t.other_notes, t.notes, t.notes_freetext,
                                      get_name(ds.pid) AS dokter_tujuan, dp.name_formal AS dept_tujuan
                                    FROM temp_soap_data t
                                    LEFT JOIN doctor_schedule ds ON t.data_id = ds.dsid
@@ -1683,7 +1682,7 @@
       $dept_perujuk   = $rs_h->fields['dept_perujuk'];
       $dokter_perujuk = $rs_h->fields['dokter_perujuk'];
 
-      $lokasi_rujuk = $dept_perujuk;   // lokasi rujuk = poli/unit asal pembuatan SOAP
+      $lokasi_rujuk = 'Cibinong';
       $tgl_rujuk    = date('d-m-Y');
 
       // kondisi klinis saat ini = subjective (keluhan/alergi) + tanda vital dari SOAP dokter
@@ -1702,6 +1701,7 @@
         $dsid        = intval($rs_konsul->fields['data_id']);
         $tgl_konsul  = $rs_konsul->fields['tgl_konsul'];
         $diagnosis   = $rs_konsul->fields['other_notes']; // diagnosa perujuk
+        $diagnosis_freetext   = $rs_konsul->fields['notes_freetext']; // diagnosa freetext perujuk
         $alasan      = $rs_konsul->fields['notes'];        // catatan / alasan konsultasi
 
         if ( $dsid <= 0 ) { $rs_konsul->moveNext(); continue; } // lewati konsul ranap (dsid negatif)
@@ -1723,6 +1723,7 @@
           'dept_tujuan'       => $dept_tujuan,
           'tgl_kunjungan'     => $tgl_kunjungan,
           'diagnosis'         => $diagnosis,
+          'diagnosis_freetext'=> $diagnosis_freetext,
           'kondisi_klinis'    => $kondisi_klinis,
           'alasan_konsultasi' => $alasan,
           'lokasi_rujuk'      => $lokasi_rujuk,
@@ -1770,7 +1771,6 @@
 
       return implode(', ', $out);
     }
-    // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] END
 
     function sub_apiSaveSOAP($base)
     {
@@ -1923,10 +1923,8 @@
 	  }
           $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
 
-          // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] START
           // Auto-generate Formulir Rujukan/Konsul Internal Rawat Jalan (hanya jika ada data konsul/rujuk internal di temp_soap_data)
           $this->save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $parseSubjective, $parseObjective, $parseAlergi, $parseSubjectiveOther);
-          // FT-223370-TC90807-CR_2397_-_Cetak_PDF_Konsul/Rujuk_Internal[AI] END
 
         }
         else if ( $tipe_soap == 'perawat' )
