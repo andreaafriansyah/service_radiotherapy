@@ -97,6 +97,13 @@ var AskepForm =
 
       $.each(mydata, function (idx, val)
       {
+
+	    if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+        if (val.hasOwnProperty('value')) {
+            val = val.value; // ambil hanya value-nya
+        }
+    }
+
         if (jQuery.isArray(val))
         {
           $.each(val, function (idx2, val2)
