@@ -2978,6 +2978,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
             /* save ke temp table */
             var checksum = $('#checksum').val();
+            // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
             var data = {
               cmd: 'saveTempDataSoapArray',
               regpid: REGPID,
@@ -2992,8 +2993,17 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               notes: nk_lab,
               doc_id: lab_tester,
               checksum: checksum,
-              is_pa: 't'
+              is_pa: 't',
+              data_json: JSON.stringify({
+                bahan_berasal: lab_pa_bahan_berasal || '',
+                bahan_berasal_lain: lab_pa_bahan_berasal_lain || '',
+                lokasi_sakit: lab_pa_lokasi_sakit || '',
+                mulai_fiksasi: lab_pa_mulai_fiksasi || '',
+                reagen_fiksasi: lab_pa_reagen_fiksasi || '',
+                reagen_fiksasi_lain: lab_pa_reagen_fiksasi_lain || ''
+              })
             };
+            // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
             $.get(_PATH + '/modules/patient/patient_notes', data, function(d){
               if ( d.success ) {
                 $('#checksum').text(d.checksum);
@@ -4606,6 +4616,26 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
                             $('#cek_perj_lab_pa').prop('checked', true);
                             $('#tgl_perj_lab_pa').val(vv.perj);
                           }
+
+                          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+                          /* set field spesifik lab PA dari data_json */
+                          if ( vv[0].data_json ) {
+                            var labPaJson = typeof vv[0].data_json === 'string' ? JSON.parse(vv[0].data_json) : vv[0].data_json;
+
+                            if ( labPaJson.bahan_berasal )
+                              $('input[name="lab_pa_bahan_berasal"][value="' + labPaJson.bahan_berasal + '"]').prop('checked', true);
+                            if ( labPaJson.bahan_berasal_lain )
+                              $('#lab_pa_bahan_berasal_lain').val(labPaJson.bahan_berasal_lain);
+                            if ( labPaJson.lokasi_sakit )
+                              $('#lab_pa_lokasi_sakit').val(labPaJson.lokasi_sakit);
+                            if ( labPaJson.mulai_fiksasi )
+                              $('input[name="lab_pa_mulai_fiksasi"][value="' + labPaJson.mulai_fiksasi + '"]').prop('checked', true);
+                            if ( labPaJson.reagen_fiksasi )
+                              $('input[name="lab_pa_reagen_fiksasi"][value="' + labPaJson.reagen_fiksasi + '"]').prop('checked', true);
+                            if ( labPaJson.reagen_fiksasi_lain )
+                              $('#lab_pa_reagen_fiksasi_lain').val(labPaJson.reagen_fiksasi_lain);
+                          }
+                          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
                         }
                         else if ( kk == 'rad' )
                         {
