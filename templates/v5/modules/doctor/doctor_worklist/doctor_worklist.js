@@ -1716,35 +1716,37 @@ var DoctorWorklist = {
 		$('[rel=tooltip]').tooltip();
   },
 
-	getNotification: function (type) {
-		let payload = {
-			cmd 	: 'apiGetNotification',
-			type 	: type,
-			JWT 	: _JWT,
-		};
-  	$.ajax({
-			url 			: _PATH + '/modules/doctor/doctor_worklist',
-			data 			: payload,
-			type 			: 'GET',
-			dataType	: 'JSON',
-			success 	: function (res) {
-				let target = $(`[data-toggle="tab"][data-id="${type}"]`);
-				if (res.status) {
-					let notifString = `<b class="notification">*</b>`;
-					if (target.find('.notification').length === 0) target.append(notifString);
-				} else {
-					target.find('.notification').remove();
+	// LL-223647-optimalisasi_request_get_notification_wl_dokter_setiap_tab[AI] START
+	getNotification: function (types) {
+		$.ajax({
+			url      : _PATH + '/modules/doctor/doctor_worklist',
+			data     : { cmd: 'apiGetNotification', types: types, JWT: _JWT },
+			type     : 'GET',
+			dataType : 'JSON',
+			success  : function (res) {
+				if (!res.error && res.data) {
+					$.each(res.data, function (type, status) {
+						let target = $(`[data-toggle="tab"][data-id="${type}"]`);
+						if (status) {
+							if (target.find('.notification').length === 0)
+								target.append(`<b class="notification">*</b>`);
+						} else {
+							target.find('.notification').remove();
+						}
+					});
 				}
 			},
-  	});
-  },
-
-	initGetNotification: function () {
-		$(`[data-toggle="tab"][data-id]`).each(function () {
-			let type = $(this).attr('data-id');
-			DoctorWorklist.getNotification(type);
 		});
 	},
+
+	initGetNotification: function () {
+		let types = [];
+		$(`[data-toggle="tab"][data-id]`).each(function () {
+			types.push($(this).attr('data-id'));
+		});
+		if (types.length > 0) DoctorWorklist.getNotification(types);
+	},
+	// LL-223647-optimalisasi_request_get_notification_wl_dokter_setiap_tab[AI] END
 
 	handleGetVerifSoapList: function () {
 		let url = "index.php?mod=patient_soap&cmd=list_verif_soap";

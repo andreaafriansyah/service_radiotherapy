@@ -1494,147 +1494,153 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
   	die(json_encode($data));
   }
 
+    // LL-223647-optimalisasi_request_get_notification_wl_dokter_setiap_tab[AI] START
     function sub_apiGetNotification($base) /*{{{*/
     {
-      // $base->db->debug = true;
-      $type = $this->get_var('type');
       $doctor_id = $this->S['userdata']->pid;
 
-      switch ($type) {
-        case 'out':
-          $sql = "SELECT TRUE
-            FROM perjanjian a
-            INNER JOIN regpatient_sequence y ON y.peid = a.peid
-            INNER JOIN person b ON b.pid = a.pid
-              AND a.doctor_id = $doctor_id
-              AND a.tgl_janji::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM regpatient a
-            INNER JOIN regpatient_sequence y ON y.regpid = a.regpid
-            WHERE COALESCE(patient_status, '0') <> '2'
-              AND a.is_inpatient IS NOT TRUE
-              AND a.is_discharged IS NOT TRUE
-              AND a.doctor_id = $doctor_id
-              AND a.reg_date::date = now()::date
-            LIMIT 1";
-          break;
-        case 'inp':
-          $sql = "SELECT TRUE FROM regpatient r
-            WHERE is_discharged IS NOT TRUE
-              AND is_inpatient IS TRUE
-              AND doctor_id = $doctor_id
-            LIMIT 1";
-          break;
-        case 'igd':
-          $sql = "SELECT TRUE FROM regpatient r
-            WHERE is_discharged IS NOT TRUE
-              AND current_dept_nr = 18
-              AND doctor_id = $doctor_id
-              AND reg_date::date = now()::date
-            LIMIT 1";
-          break;
-        case 'sur':
-          $sql = "SELECT TRUE
-            FROM ob_order_vk a,regpatient b
-            WHERE a.regpid = b.regpid AND b.is_inpatient = 't' AND a.tgl_selesai ISNULL
-              AND a.tanggal_order::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM perjanjian_ok_vk x,perjanjian y
-            WHERE x.peid = y.peid AND tipe_operasi IN (1, 2) AND x.is_valid='f'
-              AND x.tgl_operasi::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM or_order a, regpatient b
-            WHERE a.regpid = b.regpid AND a.status_approve = 1 AND a.tgl_selesai IS NULL
-              AND a.tgl_operasi::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM perjanjian_operasi x
-            WHERE x.regpid IS NOT NULL AND (SELECT z.regpid from or_order z where z.regpid = x.regpid) IS NULL 
-              AND x.tgl_operasi::date = now()::date
-            LIMIT 1";
-          break;
-        case 'ref':
-          $sql = "SELECT TRUE
-            FROM konsul_dokter a
-            INNER JOIN regpatient b ON b.regpid = a.regpid
-            INNER JOIN person c ON c.pid = b.pid
-            WHERE b.is_discharged IS NOT TRUE 
-              AND a.doctor_id = $doctor_id AND a.finish_by IS NULL
-              AND DATE(b.reg_date) <= now()::date
-              AND (b.is_inpatient IS TRUE OR b.current_dept_nr = 18)
-            LIMIT 1";
-          break;
-        case 'onc':
-          $sql = "SELECT TRUE
-            FROM regpatient a
-            INNER JOIN person b ON b.pid = a.pid
-            WHERE date(a.reg_date) = now()::date
-              AND a.doctor_id = $doctor_id
-              AND a.is_inpatient IS NOT TRUE
-              AND (a.urutan = 1 AND a.dsid is null)
-            LIMIT 1";
-          break;
-        case 'odc':
-          $sql = "SELECT TRUE
-            FROM regpatient a
-            INNER JOIN person b ON b.pid = a.pid
-            WHERE date(a.reg_date) = now()::date
-              AND a.doctor_id = $doctor_id
-              AND a.current_dept_nr = 26
-              AND a.is_discharged IS NOT TRUE
-            LIMIT 1";
-          break;
-        case 'rop':
-          $sql = "SELECT TRUE
-            FROM perjanjian_operasi a
-            INNER JOIN person b ON b.pid = a.pid
-            LEFT JOIN use_type c ON c.utid = a.use_type
-            WHERE (a.dr_operator = $doctor_id OR a.dr_anas = $doctor_id) 
-              AND a.regpid ISNULL
-            LIMIT 1";
-          break;
-        case 'mcu':
-          $sql = "SELECT TRUE
-            FROM mcu_dokter a
-            JOIN regpatient y ON y.regpid = a.regpid 
-              AND y.is_discharged IS NOT TRUE
-              AND y.current_dept_nr = 27
-            JOIN person z ON z.pid = y.pid
-            JOIN mcu_paket_d c ON c.mpdid = a.mpdid
-            JOIN mcu_module d ON d.mmid = c.mmid
-            LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
-            WHERE a.doctor_id = $doctor_id AND a.is_cancel IS NOT TRUE
-            UNION ALL
-            SELECT TRUE
-            FROM mcu_pasien a
-            LEFT JOIN mcu_dokter b ON b.mpaid = a.mpaid
-            JOIN regpatient y ON y.regpid = a.regpid
-              AND y.is_discharged IS NOT TRUE
-              AND y.current_dept_nr = 27
-            JOIN person z ON z.pid = y.pid
-            JOIN mcu_paket_d c ON c.mpid = a.mpid
-            JOIN mcu_module d ON d.mmid = c.mmid
-            LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
-            WHERE a.doc_id = $doctor_id
-            LIMIT 1";
-          break;
-        default:
-          $sql = "SELECT FALSE";
-          break;
+      $allowed = ['out','inp','igd','sur','ref','onc','odc','rop','mcu','inp_all','pengganti'];
+      $raw     = isset($_GET['types']) ? (array)$_GET['types'] : [];
+      $types   = array_values(array_filter(array_map('trim', $raw), function($t) use ($allowed) {
+        return in_array($t, $allowed);
+      }));
+
+      $data = [];
+      foreach ($types as $type) {
+        switch ($type) {
+          case 'out':
+            $sql = "SELECT TRUE
+              FROM perjanjian a
+              INNER JOIN regpatient_sequence y ON y.peid = a.peid
+              INNER JOIN person b ON b.pid = a.pid
+                AND a.doctor_id = $doctor_id
+                AND a.tgl_janji::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM regpatient a
+              INNER JOIN regpatient_sequence y ON y.regpid = a.regpid
+              WHERE COALESCE(patient_status, '0') <> '2'
+                AND a.is_inpatient IS NOT TRUE
+                AND a.is_discharged IS NOT TRUE
+                AND a.doctor_id = $doctor_id
+                AND a.reg_date::date = now()::date
+              LIMIT 1";
+            break;
+          case 'inp':
+            $sql = "SELECT TRUE FROM regpatient r
+              WHERE is_discharged IS NOT TRUE
+                AND is_inpatient IS TRUE
+                AND doctor_id = $doctor_id
+              LIMIT 1";
+            break;
+          case 'igd':
+            $sql = "SELECT TRUE FROM regpatient r
+              WHERE is_discharged IS NOT TRUE
+                AND current_dept_nr = 18
+                AND doctor_id = $doctor_id
+                AND reg_date::date = now()::date
+              LIMIT 1";
+            break;
+          case 'sur':
+            $sql = "SELECT TRUE
+              FROM ob_order_vk a,regpatient b
+              WHERE a.regpid = b.regpid AND b.is_inpatient = 't' AND a.tgl_selesai ISNULL
+                AND a.tanggal_order::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM perjanjian_ok_vk x,perjanjian y
+              WHERE x.peid = y.peid AND tipe_operasi IN (1, 2) AND x.is_valid='f'
+                AND x.tgl_operasi::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM or_order a, regpatient b
+              WHERE a.regpid = b.regpid AND a.status_approve = 1 AND a.tgl_selesai IS NULL
+                AND a.tgl_operasi::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM perjanjian_operasi x
+              WHERE x.regpid IS NOT NULL AND (SELECT z.regpid from or_order z where z.regpid = x.regpid) IS NULL
+                AND x.tgl_operasi::date = now()::date
+              LIMIT 1";
+            break;
+          case 'ref':
+            $sql = "SELECT TRUE
+              FROM konsul_dokter a
+              INNER JOIN regpatient b ON b.regpid = a.regpid
+              INNER JOIN person c ON c.pid = b.pid
+              WHERE b.is_discharged IS NOT TRUE
+                AND a.doctor_id = $doctor_id AND a.finish_by IS NULL
+                AND DATE(b.reg_date) <= now()::date
+                AND (b.is_inpatient IS TRUE OR b.current_dept_nr = 18)
+              LIMIT 1";
+            break;
+          case 'onc':
+            $sql = "SELECT TRUE
+              FROM regpatient a
+              INNER JOIN person b ON b.pid = a.pid
+              WHERE date(a.reg_date) = now()::date
+                AND a.doctor_id = $doctor_id
+                AND a.is_inpatient IS NOT TRUE
+                AND (a.urutan = 1 AND a.dsid is null)
+              LIMIT 1";
+            break;
+          case 'odc':
+            $sql = "SELECT TRUE
+              FROM regpatient a
+              INNER JOIN person b ON b.pid = a.pid
+              WHERE date(a.reg_date) = now()::date
+                AND a.doctor_id = $doctor_id
+                AND a.current_dept_nr = 26
+                AND a.is_discharged IS NOT TRUE
+              LIMIT 1";
+            break;
+          case 'rop':
+            $sql = "SELECT TRUE
+              FROM perjanjian_operasi a
+              INNER JOIN person b ON b.pid = a.pid
+              LEFT JOIN use_type c ON c.utid = a.use_type
+              WHERE (a.dr_operator = $doctor_id OR a.dr_anas = $doctor_id)
+                AND a.regpid ISNULL
+              LIMIT 1";
+            break;
+          case 'mcu':
+            $sql = "SELECT TRUE
+              FROM mcu_dokter a
+              JOIN regpatient y ON y.regpid = a.regpid
+                AND y.is_discharged IS NOT TRUE
+                AND y.current_dept_nr = 27
+              JOIN person z ON z.pid = y.pid
+              JOIN mcu_paket_d c ON c.mpdid = a.mpdid
+              JOIN mcu_module d ON d.mmid = c.mmid
+              LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
+              WHERE a.doctor_id = $doctor_id AND a.is_cancel IS NOT TRUE
+              UNION ALL
+              SELECT TRUE
+              FROM mcu_pasien a
+              LEFT JOIN mcu_dokter b ON b.mpaid = a.mpaid
+              JOIN regpatient y ON y.regpid = a.regpid
+                AND y.is_discharged IS NOT TRUE
+                AND y.current_dept_nr = 27
+              JOIN person z ON z.pid = y.pid
+              JOIN mcu_paket_d c ON c.mpid = a.mpid
+              JOIN mcu_module d ON d.mmid = c.mmid
+              LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
+              WHERE a.doc_id = $doctor_id
+              LIMIT 1";
+            break;
+          default:
+            $sql = "SELECT FALSE";
+            break;
+        }
+
+        $status      = $base->dbGetOne($sql);
+        $data[$type] = ($status == 't');
       }
 
-      $status = $base->dbGetOne($sql);
-
       if (!$base->db->debug) header('Content-type: application/json; charset=utf-8');
-      $res = array(
-        'error' => false,
-        'status' => $status == 't' ? true : false,
-      );
-      die(json_encode($res));
+      die(json_encode(['error' => false, 'data' => $data]));
     } /*}}}*/
+    // LL-223647-optimalisasi_request_get_notification_wl_dokter_setiap_tab[AI] END
 
   }
 
