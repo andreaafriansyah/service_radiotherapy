@@ -101,6 +101,9 @@
 				<th align="center" >{COA_ACCU}</th>
 				<th align="center" >{COA_DEPRE}</th>
 				<th align="center" >{LOCATION}</th>
+				<th align="center" >{NAMA_SUPPLIER}</th>
+				<th align="center" >{KODE_PO}</th>
+				<th align="center" >{RELASI_ASSET}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -131,8 +134,11 @@
 					Lokasi: {VNAMALOKASI} <br />
 					Gedung: {VGEDUNG} <br />
 					Lantai: {VLANTAI}
-					
+
 				</td>
+				<td align="center" >{VNAMA_SUPPLIER}</td>
+				<td align="center" >{VKODE_PO}</td>
+				<td align="center" >{VRELASI_ASSET}</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 			<tr style="display:{ASKATNO}">
@@ -142,6 +148,9 @@
 				<td class="label"><strong><i>{VTOT3}</i></strong></td>
 				<td class="label"><strong><i>{VTOT4}</i></strong></td>
 				<td class="label"><strong><i>{VTOT5}</i></strong></td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
+				<td class="label">&nbsp;  </td>
 				<td class="label">&nbsp;  </td>
 				<td class="label">&nbsp;  </td>
 				<td class="label">&nbsp;  </td>
@@ -166,11 +175,14 @@
                 <td class="label">&nbsp;  </td>
                 <td class="label">&nbsp;  </td>
                 <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
   </tr>
 		</tbody>
 		<tfoot>
 			<tr>
-				<td colspan="21" class="paging">{PREVNEXT}</td>
+				<td colspan="25" class="paging">{PREVNEXT}</td>
 			</tr>
 		</tfoot>
 	</table>
