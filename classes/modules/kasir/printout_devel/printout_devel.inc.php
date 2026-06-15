@@ -4030,9 +4030,11 @@ echo '</pre>';
 								p.name_marga, r.reg_date, r.discharge_date, DATE(r.discharge_date) tgl_pulang,
 								i.ifirm_name, r.ifirm_id, (SELECT jkid FROM bill_patient_row WHERE bpid IN ($bpid_all) LIMIT 1) AS jkid
 								, (CASE WHEN r.pid = 0 THEN r.alamat_bebas ELSE (CASE WHEN p.addr_str1 = '' THEN p.addr_ktp ELSE p.addr_str1 END) END) AS alamat
+								, vb.sep
                         	FROM regpatient r
                         	LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
                         	JOIN person p ON p.pid = r.pid
+							LEFT JOIN verifikasi_bpjs vb ON r.regpid = vb.regpid
                         	WHERE r.regpid = ".$regpid;
 		} 		
         $rs_person = $base->dbQuery($sql_person);
@@ -5188,6 +5190,14 @@ echo '</pre>';
 		$ppn_obat = $total_obat - $dpp_obat;	
 		$dpp_nilai = $dpp_obat * (11 / 12);	
 
+		$ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+		if($rs_person->fields['ifirm_id'] == $ifirm_bpjs) {
+				$display_sep = 'inline';
+		} else {
+				$display_sep = 'none';
+		}
+
 		$tpl->assign(array(
 			'VDPP_OBAT'		=> $this->_get_format_money_new(round($dpp_obat)),
 			'VPPN_OBAT'		=> $this->_get_format_money_new(round($ppn_obat)),
@@ -5426,6 +5436,8 @@ echo '</pre>';
 			'VDISP_MERGE'      => ($this->get_var('is_merge') == 't') ? 'none' : '',
 			'CHKBILLYES'        =>  $detail_bill == 'yes' ? 'checked="checked"' : '',
             'CHKBILLNO'         =>  $detail_bill == 'no' ? 'checked="checked"' : '',
+			'VNOSEP' => $rs_person->fields['sep'],
+			'VDISP_SEP' => $display_sep,
 		));
 
     // B: E-Sign

@@ -1129,33 +1129,49 @@ $(document).ready(function(){
         {PLAFONLEBIH}
 
         <header>
-            <div class="search-toggle text-danger">
-                <strong>REG#{VNOREG}</strong>
-            </div>
-            <style>
-            .btnx {
-              background-color: #d54848;
-              border: none;
-              color: white;
-              padding: 8px 7px;
-              font-size: 11px;
-              font-weight: bold;
-              cursor: pointer;
-              margin-left: -10px;
-              border-top-right-radius: 10px;
-              border-bottom-right-radius: 10px;
-            }
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding-bottom: 5px;">
+                
 
-            /* Darker background on mouse-over */
-            .btnx:hover {
-              background-color: #8e3535;
-              color: white;
-            }
-            </style>
-            <a class="btnx" id="detail_pasien"><i class="fas fa-info-circle"></i> LIHAT / SEMBUNYIKAN DETAIL PEMBAYARAN</a>
-            <!-- <a class="far fa-address-book"  style="cursor: pointer;"></a> --> 
-            Tagihan Pasien : <span style="font-weight: normal;" class="text-danger">{VNORM} - <strong>{VNAMA}</strong></span>
-	    {KET_PLAFON}
+            <div style="display: flex; align-items: center;">
+                <style>
+                .btnx {
+                background-color: #d54848;
+                border: none;
+                color: white;
+                padding: 8px 7px;
+                font-size: 11px;
+                font-weight: bold;
+                cursor: pointer;
+                margin-left: -10px;
+                border-top-right-radius: 10px;
+                border-bottom-right-radius: 10px;
+                margin-right: 10px;
+                }
+
+                /* Darker background on mouse-over */
+                .btnx:hover {
+                background-color: #8e3535;
+                color: white;
+                }
+                </style>
+                <a class="btnx" id="detail_pasien"><i class="fas fa-info-circle"></i> LIHAT / SEMBUNYIKAN DETAIL PEMBAYARAN</a>
+                <!-- <a class="far fa-address-book"  style="cursor: pointer;"></a> --> 
+                Tagihan Pasien : <span style="font-weight: normal;" class="text-danger">{VNORM} - <strong>{VNAMA}</strong></span>
+                {KET_PLAFON}
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="display: {VDISP_SEP}; margin: 0;">
+                        <button type="button" class="btn btn-default btn-sm" style="cursor:pointer; border: 1px solid #2F70A8; color: #2F70A8; background: white; padding: 4px 10px; font-size: 13px; border-radius: 4px;" onclick="NewWindow('cetak.php?mod=print_sep&cmd=print_bpjs&pid=996&regpid=253020', 'cetak_sep', '800', '600', 'yes');" title="Cetak SEP">
+                            SEP#{VSEP}
+                        </button>
+                    </div>
+
+                    <div class="search-toggle text-danger" style="margin: 0; font-size: 14px;">
+                        <strong>REG#{VNOREG}</strong>
+                    </div>
+                </div>
+            </div>
         </header>
         <div class="padding-10 form-bg" id="pinfo" style="display: none;">
             <!-- <div class="messages danger"><span>PERHATIAN</span>{TITLE}</div> -->

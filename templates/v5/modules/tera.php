@@ -328,7 +328,7 @@
                   b.pid, a.regpid, (CASE WHEN a.pid=0 THEN a.lahir_bebas ELSE b.date_birth END) as date_of_birth,
                   a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
                   a.kode_provider, a.nama_provider, a.alamat_provider,a.ifirm_id,b.vip_position, b.is_blacklist, bs.bsname, bs.bscolor, f.map -- [TID: 57187]
-		  , a.is_prioritas, b.ihs_pasien
+		              , a.is_prioritas, b.ihs_pasien, vb.prolanis_prb
             FROM person b
                 LEFT JOIN regpatient a ON b.pid=a.pid
                 LEFT JOIN department c ON c.did=a.current_dept_nr
@@ -338,6 +338,7 @@
                 -- LEFT JOIN general f ON f.regpid=a.regpid
                 LEFT JOIN (SELECT aa.* FROM patient_vital_signs aa WHERE aa.pid = ? ORDER BY aa.entry_time DESC LIMIT 1) f ON b.pid = f.pid
                 LEFT JOIN blacklist_status bs ON bs.bsid = b.bsid
+                LEFT JOIN verifikasi_bpjs vb ON vb.regpid = a.regpid
             WHERE {$where}=?";
     $base->dbsetMode(ADODB_FETCH_ASSOC);
     if($regpid > 0)
@@ -360,6 +361,12 @@
     ## s : show data plafon bpjs 
 
     $ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+    if($rs->fields['ifirm_id'] == $ifirm_bpjs) {
+            $display_prb = '';
+    } else {
+            $display_prb = 'none';
+    }
 
     $display_bpjs = 'none';
 
@@ -522,6 +529,8 @@
       'prioritas_color' => $rs->fields['is_prioritas'] == 't' ? 'orange' : 'black',
       'VIHS_PASIEN'	=> $rs->fields['ihs_pasien'] == '' ? 'BELUM TERISI' : $rs->fields['ihs_pasien'],
       'VTEXT_IHS'	=> $rs->fields['ihs_pasien'] == '' ? 'text-danger' : 'text-success',
+      'KET_PRB'       => ($rs->fields['prolanis_prb'] != '' && strtoupper($rs->fields['prolanis_prb']) != 'NULL' ) ? "PASIEN POTENSI PRB" : "",
+      'VDISP_PRB'=> $display_prb,
     ));
 
     $tpl->assign(array(

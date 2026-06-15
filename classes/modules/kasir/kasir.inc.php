@@ -17757,8 +17757,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		$totum_paket = $this->format_money($base,$totum_paket);
 
 		//sql select identitas
-		$sql = "SELECT a.name_real,a.name_marga,a.title,a.addr_str1,b.* FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid AND b.regpid=$regpid)
-						WHERE (a.pid=$pid)";
+		$sql = "SELECT a.name_real,a.name_marga,a.title,a.addr_str1,b.* , vb.sep
+				FROM person a 
+				LEFT JOIN regpatient b ON (a.pid=b.pid AND b.regpid=$regpid)
+				LEFT JOIN verifikasi_bpjs vb ON b.regpid = vb.regpid
+				WHERE (a.pid=$pid)";
 		$rs = $base->dbquery($sql);
 		if ($rs->EOF)
     {
@@ -17984,6 +17987,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			$addper3 = '';
 			$disp_bpjs = "display:none;";
 		}
+
+		if($ifirm_id == $ifirm_bpjs) {
+				$display_sep = '';
+		} else {
+				$display_sep = 'none;';
+		}
 				
     $tpl->assign(array(
        /*'CONFIRMMSG'   => $confirmmsg,*/
@@ -18019,6 +18028,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'V_BILLTYPE_DSB'  => $cmb_billtype_dsb,
 				#'DISP_DRAFT'		=> ($ifirm_id!=0)?'none':'',
 				'DISP_DRAFT_ADMIN'=> (($_SESSION['userdata']->is_admin=='t')?'':'none'),
+				'VSEP' => ($rs->fields['sep']) ? $rs->fields['sep'] : '',
+				'VDISP_SEP' => $display_sep,
     ));
 
 		  $id_doc = $rs->fields['doctor_id'];
