@@ -81,6 +81,7 @@
 			<tr>
 				<th align="center" >{NO}</th>
 				<th align="center" >{ASSET_NO}</th>
+				<th align="center" >{RELASI_ASSET}</th>
 				<th align="center" >{OR_CODE}</th>
 				<th align="center" >{OR_AC_DATE}</th>
 				<th align="center" >{AC_DATE}</th>
@@ -97,13 +98,12 @@
 				<th align="center" >Selisih Ledger</th>
 				<th align="center" >Alasan Revaluate</th>
 				<th align="center" >Sudah Revaluate</th>
+				<th align="center" >{KODE_PO}</th>
+				<th align="center" >{NAMA_SUPPLIER}</th>
 				<th align="center" >{COA_ASSET}</th>
 				<th align="center" >{COA_ACCU}</th>
 				<th align="center" >{COA_DEPRE}</th>
 				<th align="center" >{LOCATION}</th>
-				<th align="center" >{NAMA_SUPPLIER}</th>
-				<th align="center" >{KODE_PO}</th>
-				<th align="center" >{RELASI_ASSET}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -111,6 +111,7 @@
 			<tr>
 				<td align="center" >{VNO}</td>
 				<td align="center" >{VASSET_NO}</td>
+				<td align="center" >{VRELASI_ASSET}</td>
 				<td align="center" >{VOR_CODE}</td>
 				<td align="center" >{VOR_AC_DATE}</td>
 				<td align="center" >{VAC_DATE}</td>
@@ -127,6 +128,8 @@
 				<td align="center" >{VGL_ACCUM_SELISIH}</td>
 				<td align="center" >{VREASON}</td>
 				<td align="center" >{VREVALUATE}</td>
+				<td align="center" >{VKODE_PO}</td>
+				<td align="center" >{VNAMA_SUPPLIER}</td>
 				<td align="center" >{VCOA_ASSET}</td>
 				<td align="center" >{VCOA_ACCU}</td>
 				<td align="center" >{VCOA_DEPRE}</td>
@@ -136,13 +139,10 @@
 					Lantai: {VLANTAI}
 
 				</td>
-				<td align="center" >{VNAMA_SUPPLIER}</td>
-				<td align="center" >{VKODE_PO}</td>
-				<td align="center" >{VRELASI_ASSET}</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 			<tr style="display:{ASKATNO}">
-				<td colspan="9" align="right" class="label"> <strong><i>{TOTAL}</i></strong></td>
+				<td colspan="10" align="right" class="label"> <strong><i>{TOTAL}</i></strong></td>
 				<td class="label"><strong><i>{VTOT1}</i></strong></td>
 				<td class="label"><strong><i>{VTOT2}</i></strong></td>
 				<td class="label"><strong><i>{VTOT3}</i></strong></td>
@@ -158,16 +158,14 @@
 				<td class="label">&nbsp;  </td>
 				<td class="label">&nbsp;  </td>
 				<td class="label">&nbsp;  </td>
-				<td class="label">&nbsp;  </td>
 			</tr>
 			<tr style="display:{ASKATNO}">
-                <td colspan="9" align="right" class="label"> <strong><i>Total All Page</i></strong></td>
+                <td colspan="10" align="right" class="label"> <strong><i>Total All Page</i></strong></td>
                 <td class="label"><strong><i>{VTOTALL1}</i></strong></td>
                 <td class="label"><strong><i>{VTOTALL2}</i></strong></td>
                 <td class="label"><strong><i>{VTOTALL3}</i></strong></td>
                 <td class="label"><strong><i>{VTOTALL4}</i></strong></td>
                 <td class="label"><strong><i>{VTOTALL5}</i></strong></td>
-                <td class="label">&nbsp;  </td>
                 <td class="label">&nbsp;  </td>
                 <td class="label">&nbsp;  </td>
                 <td class="label">&nbsp;  </td>
