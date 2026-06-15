@@ -598,11 +598,11 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 
 		if($rs->fields['is_finished'] == 't')
 		{
-			$sql_wa = "SELECT COALESCE(MAX(is_send_wa),0) AS is_send_wa
+			/*$sql_wa = "SELECT COALESCE(MAX(is_send_wa),0) AS is_send_wa
 					FROM (
 						SELECT is_send_wa FROM laboratory_order_chem WHERE regpid = ".$rs->fields['regpid']."
 					) x";
-			$i_send_wa = $base->dbGetOne($sql_wa);
+			$i_send_wa = $base->dbGetOne($sql_wa);*/
 
 			$checkbox = '';
 
@@ -610,7 +610,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			$datauser = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_resend_wa_blast'");
                         $userpids = array_map('intval', explode(',', $datauser));
 			// tampilkan checkbox hanya jika belum pernah dikirim, atau jika user tertentu
-			if ($is_send_wa == 0 || in_array($this->S['userdata']->pid, $userpids)) {
+			if ($rs->fields['is_send_wa'] == 0 || in_array($this->S['userdata']->pid, $userpids)) {
 				$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['regpid']."]'/>";
 			}
 
