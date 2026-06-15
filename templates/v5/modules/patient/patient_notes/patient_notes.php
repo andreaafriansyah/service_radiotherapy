@@ -2843,7 +2843,7 @@
 
       # isnert form builder FORMULIR PEMERIKSAAN PATOLOGI ANATOMI
         $alid = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'LAB-FPPA-01'");
-        if($alid){
+        if($alid && $is_pa == 't'){
         // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
         $bahan_berasal      = !empty($lab_pa_temp_data_json['bahan_berasal'])      ? $lab_pa_temp_data_json['bahan_berasal']      : '';
         $mulai_fiksasi      = !empty($lab_pa_temp_data_json['mulai_fiksasi'])      ? $lab_pa_temp_data_json['mulai_fiksasi']      : '';
