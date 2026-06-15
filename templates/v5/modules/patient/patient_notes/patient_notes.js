@@ -2928,6 +2928,54 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               lab_ppids[id]  = ppid;
             });
 
+	    var lab_pa_bahan_berasal = $('input[name="lab_pa_bahan_berasal"]:checked').val();
+            var lab_pa_bahan_berasal_lain = $('#lab_pa_bahan_berasal_lain').val();
+            var lab_pa_lokasi_sakit = $('#lab_pa_lokasi_sakit').val();
+            var lab_pa_mulai_fiksasi = $('input[name="lab_pa_mulai_fiksasi"]:checked').val();
+            var lab_pa_reagen_fiksasi = $('input[name="lab_pa_reagen_fiksasi"]:checked').val();
+            var lab_pa_reagen_fiksasi_lain = $('#lab_pa_reagen_fiksasi_lain').val();
+
+	    var lolos = true;
+            $.ajax({
+                    url : _PATH + '/modules/patient/medical_support',
+                    data : {cmd: 'checkRequiredLpid', lpids: lab_ids},
+                    type : 'get',
+                    dataType: 'JSON',
+                    async: false,
+                    success : function(dt) {
+                            if(dt.success==false) {
+                                    $.bigBox({
+                                            title : "Error",
+                                            content : dt.msg,
+                                            color : "#C46A69",
+                                            icon : "fa fa-warning shake animated",
+                                            timeout : 8000
+                                    });
+                                    return false;
+                            } else {
+                                    if(dt.ada == true){
+                                            if(lab_pa_bahan_berasal == '' || lab_pa_lokasi_sakit == '' || lab_pa_mulai_fiksasi == '' || lab_pa_reagen_fiksasi == ''){
+                                                    $.bigBox({
+                                                            title : "Inputan belum lengkap",
+                                                            content : "Silahkan lengkapi terlebih dahulu inputan nya.",
+                                                            color : "#C46A69",
+                                                            icon : "fa fa-warning shake animated",
+                                                            timeout : 8000
+                                                    });
+                                                    lolos = false;
+                                            }
+                                    }
+                            }
+                    },
+                    error: function() {
+                            alert('Failed!');
+                    }
+            });
+
+            if(lolos == false){
+                    return false;
+            }
+
             /* save ke temp table */
             var checksum = $('#checksum').val();
             var data = {
