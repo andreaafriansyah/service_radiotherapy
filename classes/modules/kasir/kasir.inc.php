@@ -18451,7 +18451,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					$eqid = $this->get_var('eqid');	
 					if($eqid!='') 
 					{
-						$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' ORDER BY hcid";
+						$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' OR hcid IN (21,0,1) ORDER BY hcid";
 						$rss = $base->dbquery($sql);
                 		$AUTOSEL = $rss->getMenu2('newk_hcid',$req_hcid,false,false,0,'class="textbox"');
 					}
@@ -18464,13 +18464,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					
 				}
 				elseif($newk==4) {					
-					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' ORDER BY hcid";
+					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' OR hcid IN (21,0,1) ORDER BY hcid";
 					$rss = $base->dbquery($sql);
 					$AUTOSEL = $rss->getMenu2('newk_hcid',$req_hcid,false,false,0,'class="textbox"');
 				} 
 				else
                 {
-					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' ORDER BY hcid";
+					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' OR hcid IN (21,0,1) ORDER BY hcid";
             		$rss = $base->dbquery($sql);
             		$AUTOSEL = $rss->getMenu2('newk_hcid',$req_hcid,false,false,0,'class="textbox" id="newk_hcid"');
 				}
