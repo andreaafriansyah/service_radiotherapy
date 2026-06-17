@@ -5444,7 +5444,7 @@ if (!$rs || $rs->EOF) {
 
 	# isnert form builder FORMULIR PEMERIKSAAN PATOLOGI ANATOMI
 	$alid = $base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'LAB-FPPA-01'");
-	if($alid){
+	if($alid && $is_pa == 't'){
 	$bahan_berasal = $this->get_var('lab_pa_bahan_berasal');
 	$mulai_fiksasi = $this->get_var('lab_pa_mulai_fiksasi');
 	$lokasi_jaringan = $this->get_var('lab_pa_lokasi_sakit');
