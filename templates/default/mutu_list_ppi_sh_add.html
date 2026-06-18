@@ -205,7 +205,7 @@
 			+ '<input type="text" name="hasil_kultur_kuman[]" id="hasil_kultur_kuman_' + regpid + '" value="' + (hasil_kultur_kuman || '') + '" style="flex-grow:1; margin-right:5px;" readonly />'
 			+ '<input type="hidden" name="hasil_kultur_locid[]" id="hasil_kultur_locid_' + regpid + '" value="' + (hasil_kultur_locid || '') + '" />'
 			+ '<input type="button" class="btn btn-secondary" value="Pilih" onclick="showKulturLisPopup(\'' + regpid + '\');return false;" style="margin-right:3px;" />'
-			+ '<input type="button" class="btn btn-default" value="Lihat Hasil" onclick="lihatHasilKulturById(\'' + regpid + '\');return false;" />'
+			+ '<input style="display:none;" type="button" class="btn btn-default" value="Lihat Hasil" onclick="lihatHasilKulturById(\'' + regpid + '\');return false;" />'
 			+ '</div>';
 
 		var newCell			= row.insertCell(17);

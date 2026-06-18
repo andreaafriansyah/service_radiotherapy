@@ -20718,8 +20718,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 		function sub_edit_cc($base)/*{{{*/
 		{
-			//$base->db->debug = true;
-            $tpl = $base->_get_tpl('edit_cc.html');
+			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	            	$tpl = $base->_get_tpl('edit_cc.html');
 			$tpl->defineDynamicBlock('row');			
 			$regpid = $this->get_var('regpid');
 			$bpid = $this->get_var('bpid');

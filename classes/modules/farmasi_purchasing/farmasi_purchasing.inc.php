@@ -5576,7 +5576,7 @@ if ($config_tte != '') {
   
   function sub_act_pesanPO($base)/*{{{*/
   { 
-     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   $u = new User($base,'auth');
   $u->Q['cmd'] = 'pesan';

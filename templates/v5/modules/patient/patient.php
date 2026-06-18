@@ -4086,6 +4086,7 @@
 
 	function sub_apiGetDataPenunjangByRegpid($base) {
 
+		if($this->S['userdata']->pid == 1) $base->db->debug = 1;
         $in_regpid = $this->get_var('regpid'); // bisa array atau string yang dipisahkan koma
 
 	$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");	

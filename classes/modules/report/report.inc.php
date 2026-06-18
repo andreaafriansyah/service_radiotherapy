@@ -39341,7 +39341,7 @@ function sub_log_satu_sehat($base)/*{{{*/
     $tpl->assign(array(
       'tgl1' => $start,
       'tgl2' => $end,
-      'JUDUL' => $base->getLang('Laporan Utilitas Poliklinik'),
+      'JUDUL' => $base->getLang('Laporan Rujuk External'),
       'PERIODA'		=>	$base->getLang('Periode'),
       'Tutup'			=>	$base->getLang('Tutup'),
 	  'SAVE_TO_EXCEL'	=>	$save_to_excel,

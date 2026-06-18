@@ -884,7 +884,8 @@ class apotek_online extends webservice
                 'JnsTgl'    => 'TGLRSP',
                 'TglMulai'  => date('Y-m-d H:i:s', strtotime($tgl1)),
                 'TglAkhir'  => date('Y-m-d H:i:s', strtotime($tgl2)),
-            );
+	    );
+
 
             $uid        = $this->uid;
             $uri        = $this->url;
