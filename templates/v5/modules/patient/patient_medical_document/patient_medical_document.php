@@ -1102,6 +1102,11 @@
 
 	     $isDoc = $base->dbGetOne("SELECT is_doctor FROM person WHERE pid =". $this->S['userdata']->pid);
 
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            $my_alid = (int)$base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'RESUME_RAJAL_FIX'");
+            $is_superadmin = $this->S['userdata']->pid == 1;
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
             $dom = new DomDocument();
             @$dom->loadHTML($rs->fields['form_data']);
             $xpath = new DOMXpath($dom);
@@ -1679,7 +1684,11 @@ $rsp = $base->dbquery($sqlp);
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
 		'IS_DOC' => $isDoc,
-		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : ''
+		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : '',
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+                'MY_ALID'       => $my_alid,
+                'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
             ));
 
         //combo buat tenaga medis by rino 
@@ -2100,7 +2109,9 @@ WHERE
             }
 
             if ($ok)
-                $ret = array('result'   => 'ok');
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+                $ret = array('result' => 'ok', 'adlid' => isset($data_adlid) ? $data_adlid : 0);
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
             else
                 $ret = array('result'   => 'DB error');
 
@@ -3090,6 +3101,11 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 
             $isDoc = $base->dbGetOne("SELECT is_doctor FROM person WHERE pid =". $this->S['userdata']->pid);
 
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            $my_alid = (int)$base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'RESUME_RAJAL_FIX'");
+            $is_superadmin = $this->S['userdata']->pid == 1;
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
             if ($is_doc_need_access) {
               if ($has_rm_access) { 
                       $button_print = '<input class="btn" type="button"
@@ -3307,6 +3323,15 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
               $close_after_save = "yes";
             }
 
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            if ($alid === $my_alid) {
+                $disp_request_esign = $rs->fields['is_final'] == 't' && $is_use_esign_configs == 't'
+                    && ($isDoc == 't' || $is_superadmin) ? '' : 'hidden';
+            } else {
+                $disp_request_esign = $rs->fields['is_final'] == 't' && $is_use_esign_configs == 't' ? '' : 'hidden';
+            }
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -3354,7 +3379,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
 								'VPEMFISIK'     => '&nbsp;',
 								'VDIAG_AWAL'    => '&nbsp;',
 
-                'DISP_REQUEST_ESIGN' => $rs->fields['is_final'] == 't' && $is_use_esign_configs == 't' ? '' : 'hidden',
+                'DISP_REQUEST_ESIGN' => $disp_request_esign,
                 'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs,
                 'ESIGN_DRIVER' => $this->S['userdata']->esign_configs->driver,
                 'IS_REQUEST_ESIGN' => $base->dbGetOne("SELECT 't' FROM esign_document WHERE source = 'form_builder' AND reff_id = {$adlid}"),
@@ -3370,6 +3395,10 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
 		'DARIMANA' => $darimana,
 		'close_after_save' => $close_after_save,
                 'print_after_save' => $print_after_save,
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+                'MY_ALID'       => $my_alid,
+                'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
     ));
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";

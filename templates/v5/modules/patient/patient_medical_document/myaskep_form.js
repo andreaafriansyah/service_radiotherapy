@@ -339,8 +339,12 @@ var AskepForm =
        var dpjp_id = $("#dpjp_id").val();
        var login_pid = $("#user_id").val();
 	var isDoc = $("#is_doc").val() === 't';
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+      var isResumeRajalFix = alid == my_alid;
+      var isSuperadmin = is_superadmin === 't';
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
 
-       if (isDocNeedAccess && !isDoc) {
+       if (isDocNeedAccess && !isDoc && !(isResumeRajalFix && isSuperadmin)) {
         $.bigBox({
           title   : "Akses Ditolak",
           content : "Hanya Dokter yang dapat melakukan Save Final.",
@@ -696,7 +700,14 @@ var AskepForm =
              	window.href = 'index5.php#m/patient/patient_medical_document/?cmd=printAskepForm&pid='+$('[name="pid"]').val()+'&regpid='+$('[name="regpid"]').val()+'&adlid='+data.adlid+'&darimana=info_regis';
                	return;
             } else {
-            	window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
+            	// PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            	if (is_final && alid == my_alid) {
+            		var adlid = data.adlid || $('[name="adlid"]').val();
+            		window.location.assign('index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val()+'&adlid='+adlid+'&scroll=bottom');
+            	} else {
+            		window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
+            	}
+            	// PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
             	window.location.reload();
 	    }
             break;
@@ -988,8 +999,14 @@ var AskepForm =
       if (Object.keys(data_signer).length == 0) {
           $('#row-signer-container').hide();
       } else {
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        let isResumeRajalFix = alid == my_alid;
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
         Object.keys(data_signer).forEach(function (v, i) {
           let disp_esign = data_signer[v]['edid'] ? '' : 'hidden';
+          // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+          let dispOtpBtn = isResumeRajalFix ? 'hidden' : disp_esign;
+          // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
           $('#row-signer').append(`
             <tr>
               <td align="center">${i+1}.</td>
@@ -1006,14 +1023,23 @@ var AskepForm =
                 <label class="btn btn-primary badge disp-privy btn-esign-sign-this-document ${disp_esign}" title="Tanda Tangani Dokumen Ini">
                   Tanda Tangani
                 </label>
-                <label class="btn btn-primary badge btn-esign-input-otp-today ${disp_esign}" title="Input OTP Hari Ini">
+                <label class="btn btn-primary badge btn-esign-input-otp-today ${dispOtpBtn}" title="Input OTP Hari Ini">
                   Input OTP
                 </label>
               </td>
             </tr>
           `);
         });
-        $('.btn-esign-sign-this-document').off('click').on('click', EsignModule.esignSignThisDoc);
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        if (isResumeRajalFix) {
+          $('.btn-esign-sign-this-document').off('click').on('click', function() {
+            let sign_url = $(this).siblings('#sign_url').val();
+            NewWindow(sign_url, 'sign-this-document', 800, 700);
+          });
+        } else {
+          $('.btn-esign-sign-this-document').off('click').on('click', EsignModule.esignSignThisDoc);
+        }
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
         $('.btn-esign-input-otp-today').off('click').on('click', EsignModule.esignInputOTPToday);
         $('.btn-esign-check-status').off('click').on('click', EsignModule.checkStatusDocument);
         $('.disp-privy').toggle($('#esign_driver').val() == 'privy');
@@ -1029,6 +1055,20 @@ var AskepForm =
 $(document).ready(function()
 {
   AskepForm.init();
+
+  // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+  (function() {
+    var hash = window.location.hash;
+    var queryStart = hash.indexOf('?');
+    if (queryStart === -1) return;
+    var params = new URLSearchParams(hash.substring(queryStart + 1));
+    if (params.get('scroll') === 'bottom') {
+      setTimeout(function() {
+        $('html, body').animate({ scrollTop: $(document).height() }, 600);
+      }, 800);
+    }
+  })();
+  // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
   var alid_v = $('input[name="alid"]').val();
   var is_ttd = $('form[class="smart-form"]').attr('data-ttd');
 
