@@ -2365,12 +2365,12 @@
       $tgl_konsul_date = date('d-m-Y', strtotime($tgl_konsul));
 
       $ok = true;
+      
+      $sql_info = "SELECT * FROM regpatient WHERE regpid = $regpid";
+      $rs_info  = $base->dbquery($sql_info);
 
       if ( $tgl_konsul_date == $today )
-      {
-        $sql_info = "SELECT * FROM regpatient WHERE regpid = $regpid";
-        $rs_info  = $base->dbquery($sql_info);
-
+      {      
         $record['regpid']                     = $newregpid;
         $record['doctor_id']                  = $doctor_id;
         $record['pid']                        = $pid;
@@ -2587,7 +2587,7 @@
         $record['tgl_janji']        = $tgl_konsul;
         $record['catatan_tambahan'] = $catatan;
         $record['is_rujuk'] = $is_rujuk;
-
+        $record['ifirm_id']         = $rs_info->fields['ifirm_id'];
         $base->kcfg['soft_error'] = true;
         
         $sql  = "SELECT * FROM perjanjian WHERE 1 = 2";
