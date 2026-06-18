@@ -1149,6 +1149,23 @@ class Radiotherapy extends Patient
 				$rs_romid = $base->dbquery($sql_romid);
 				$romid = $rs_romid->fields['maks_romid'];
 
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+				// Pre-load flag PACS/Ekspertise untuk semua parameter yg diorder (hindari query di dalam loop)
+				$rtsFlagMap = array();
+				$in_rtsid = implode(',', array_map('intval', $rsid_arr));
+				if ($in_rtsid != '') {
+					$rsFlag = $base->dbquery("SELECT rtsid, is_pacs, is_ekspertise, jenis_periksa FROM radio_therapy_setup WHERE rtsid IN ($in_rtsid)");
+					while (!$rsFlag->EOF) {
+						$rtsFlagMap[$rsFlag->fields['rtsid']] = array(
+							'is_pacs'       => $rsFlag->fields['is_pacs'],
+							'is_ekspertise' => $rsFlag->fields['is_ekspertise'],
+							'jenis_periksa' => $rsFlag->fields['jenis_periksa'],
+						);
+						$rsFlag->moveNext();
+					}
+				}
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+
 				foreach ($rsid_arr as $k => $v) {
 					$is_notread = 'f';
 
@@ -1156,6 +1173,26 @@ class Radiotherapy extends Patient
 						break;
 					$sql = "INSERT INTO radio_therapy_order(regpid,tgl_order,rtsid,modify_id,create_id,rtomid,is_cito,tester_id,is_notread,doc_op,hcid) VALUES($regpid,'{$reg_date}',$v,$create_id,$create_id,$romid,'{$cito}','$doctor_id','$is_notread',$doc_op, get_effective_hcid(0, $regpid))";
 					$ok = $base->dbquery($sql);
+
+					// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+					// Bridging ke radiologi_order_mst (source='radiotheraphy') jika parameter ber-flag PACS/Ekspertise
+					$rtsFlag = isset($rtsFlagMap[$v]) ? $rtsFlagMap[$v] : null;
+					if ($ok && $rtsFlag && ($rtsFlag['is_pacs'] == 't' || $rtsFlag['is_ekspertise'] == 't')) {
+						$roidnya = $base->dbGetOne("SELECT currval('radio_therapy_order_rtoid_seq')");
+						$recRad = array();
+						$recRad['regpid']      = $regpid;
+						$recRad['tgl_order']   = $reg_date;
+						$recRad['diag_klinik'] = $ref_notes;
+						$recRad['tester_id']   = ($doctor_id == '' || $doctor_id == 'NULL') ? null : $doctor_id;
+						$recRad['perujuk_id']  = ($doctor_id == '' || $doctor_id == 'NULL') ? null : $doctor_id;
+						$recRad['no_photo']    = $roidnya; // tautan ke radio_therapy_order (per parameter)
+						$recRad['notes']       = $rtsFlag['jenis_periksa'];
+						$recRad['source']      = 'radiotheraphy';
+						$rsRad  = $base->dbquery("SELECT * FROM radiologi_order_mst WHERE 1=2");
+						$sqlRad = $base->db->getInsertSql($rsRad, $recRad);
+						$ok = $base->dbquery($sqlRad);
+					}
+					// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 				}
 
 				if ($ok) {

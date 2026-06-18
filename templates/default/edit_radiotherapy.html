@@ -290,7 +290,23 @@ function updateIndex ()
             <input type="radio" name="is_use_equip" id="is_use_equip_t" value="t" {CHK_USE_EQUIP_T} /> Ya&nbsp;
             <input type="radio" name="is_use_equip" id="is_use_equip_f" value="f" {CHK_USE_EQUIP_F} /> Tidak
         </div>
-    </fieldset> 
+    </fieldset>
+    <!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START -->
+    <fieldset class="thd">
+        <div>
+            <label>PACS (Gambar) ?</label>
+            <input type="radio" name="is_pacs" value="t" {CHK_PACS_T} />{Ya}
+            <input type="radio" name="is_pacs" value="f" {CHK_PACS_F} />{Tidak}
+        </div>
+    </fieldset>
+    <fieldset class="thd">
+        <div>
+            <label>Ekspertise (Hasil) ?</label>
+            <input type="radio" name="is_ekspertise" value="t" {CHK_EKSP_T} />{Ya}
+            <input type="radio" name="is_ekspertise" value="f" {CHK_EKSP_F} />{Tidak}
+        </div>
+    </fieldset>
+    <!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
     <div class="clear-fix"></div>
     <table width="100%" class="typ1 strp">
       <tr>

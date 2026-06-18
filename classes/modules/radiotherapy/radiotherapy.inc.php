@@ -459,6 +459,10 @@ class radiotherapy extends modules
 	    	$rec['doctor_share']=$this->get_var('doctor_share');
 		$rec['doctor_share_m']=$this->get_var('doctor_share_m');
 		$rec['rtgrid']=$this->get_var('rtgrid');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		$rec['is_pacs'] = $this->get_var('is_pacs', 'f', 'string');
+		$rec['is_ekspertise'] = $this->get_var('is_ekspertise', 'f', 'string');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		$rec['modify_id'] = $rec['create_id'] = $_SESSION['userdata']->pid;
 		
 		// SET COA ambil dari DEPARTMENT
@@ -645,6 +649,12 @@ class radiotherapy extends modules
 			'VSTUDYIUID'		=>	$rs->fields['pacs_studyiuid'],
 			'CHK_USE_EQUIP_T'	=> $rs->fields['is_use_equip'] == 't' ? 'checked' : '',
 			'CHK_USE_EQUIP_F'	=> $rs->fields['is_use_equip'] != 't' ? 'checked' : '',
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+			'CHK_PACS_T'	=> $rs->fields['is_pacs'] == 't' ? 'checked' : '',
+			'CHK_PACS_F'	=> $rs->fields['is_pacs'] != 't' ? 'checked' : '',
+			'CHK_EKSP_T'	=> $rs->fields['is_ekspertise'] == 't' ? 'checked' : '',
+			'CHK_EKSP_F'	=> $rs->fields['is_ekspertise'] != 't' ? 'checked' : '',
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		));
 		
 		// Item			
@@ -870,6 +880,10 @@ class radiotherapy extends modules
 		$rec['pacs_modality'] 			= $this->get_var('pacs_modality');
 		$rec['pacs_studyiuid'] 			= $this->get_var('pacs_studyiuid');
 		$rec['is_use_equip'] 			= $this->get_var('is_use_equip', 'f');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		$rec['is_pacs'] 				= $this->get_var('is_pacs', 'f', 'string');
+		$rec['is_ekspertise'] 			= $this->get_var('is_ekspertise', 'f', 'string');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		$rec['coaid'] 					= $coaid;
 		$rec['coaid_cost'] 				= $coaid_cost;
 		$rec['coaid_inpatient'] 		= $coaid_in;
@@ -2072,6 +2086,11 @@ class radiotherapy extends modules
 		$no = 1;
 		$regpid = '';
 		$no_order = '';
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		// Config penonaktif tombol view (antisipasi server vendor bermasalah). Tombol tampil kecuali di-set 'f'.
+		$cfg_view_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_pacs'");
+		$cfg_view_eksp = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_ekspertise'");
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		while (!$rs->EOF)
 		{
 			$tgl_selesai = $rs->fields['tgl_selesai'];
@@ -2176,13 +2195,29 @@ class radiotherapy extends modules
         		if($rs->fields['status_bill']=='' && $rs->fields['acknowledge_kasir']=='t')
         			$rs->fields['status_bill'] = '<font color=red><b>Acknowledge Kasir</b></font>';
 
-      $param_rs = $base->dbQuery("SELECT a.rtsid, a.jenis_periksa FROM radio_therapy_setup a, radio_therapy_order b 
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+      $param_rs = $base->dbQuery("SELECT a.rtsid, a.jenis_periksa, a.is_pacs, a.is_ekspertise FROM radio_therapy_setup a, radio_therapy_order b
       	WHERE b.rtomid = {$rs->fields['rtomid']} AND a.rtsid = b.rtsid");
       $param = '<span>Pemeriksaan: </span>';
+      $has_pacs = false;
+      $has_eksp = false;
       while (!$param_rs->EOF) {
       	$param .= "<span>&emsp; - ".$param_rs->fields['jenis_periksa']."</span>";
+      	if ($param_rs->fields['is_pacs'] == 't')       $has_pacs = true;
+      	if ($param_rs->fields['is_ekspertise'] == 't') $has_eksp = true;
       	$param_rs->MoveNext();
       }
+
+      // Tombol View PACS & View Ekspertise (muncul jika flag true & config tidak di-set 'f')
+      $btn_pacs = '';
+      $btn_eksp = '';
+      if ($has_pacs && $cfg_view_pacs != 'f') {
+      	$btn_pacs = '<li><a title="View PACS" target="_blank" href="?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.$rs->fields['rtomid'].'&'.MYSID.'">View PACS</a></li>';
+      }
+      if ($has_eksp && $cfg_view_eksp != 'f') {
+      	$btn_eksp = '<li><a title="View Ekspertise" target="_blank" href="?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.$rs->fields['rtomid'].'&'.MYSID.'">View Ekspertise</a></li>';
+      }
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 			$tpl->assignDynamic('row', array(
 				'VPEN'  			=> $rs->fields['penjamin'] == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
@@ -2208,6 +2243,10 @@ class radiotherapy extends modules
 				//'PRT'				=> $print,
 				'IMG2'				=> ($img_cancel!='') ? '<li>'.$img_cancel.'</li>' : '',
 				'IMG'				=> ($img!='') ? '<li>'.$img.'</li>' : '',
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+				'BTN_PACS'			=> $btn_pacs,
+				'BTN_EKSP'			=> $btn_eksp,
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 				'VKATEGORI'			=> $rs->fields['rad_group_name'],
 				'VSTAT_BILL'		=> $rs->fields['status_bill'],
 				'ISCITO'			=>($rs->fields['is_cito']=='t') ? '<font style="color:red">Cito</font>' : '',
@@ -4876,7 +4915,87 @@ class radiotherapy extends modules
   	
       $this->tpl = $tpl;
     }/*}}}*/
-	
+
+	// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+	/**
+	 * Endpoint tombol "View Ekspertise" pada daftar pesanan & tab pasien radioterapi.
+	 * URL: ?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid=<rtomid>
+	 *
+	 * Dokumentasi API vendor belum tersedia (menyusul). Untuk sementara endpoint ini
+	 * memanggil helper _getEkspertiseRadiotherapy() yang strukturnya sudah siap; nanti
+	 * tinggal mengganti URL & token pada config 'radiotherapy_ekspertise_api_url' dan
+	 * 'radiotherapy_ekspertise_api_token'.
+	 */
+	function sub_view_ekspertise_radiotherapy($base)/*{{{*/
+	{
+		$romid = $this->get_var('romid', '', 'int');
+
+		$result = $this->_getEkspertiseRadiotherapy($base, $romid);
+
+		if (!$result['success']) {
+			die("<script>alert('".addslashes($result['msg'])."');window.close();</script>");
+		}
+
+		// Dua kemungkinan output dari vendor (akan dipastikan saat dokumentasi tersedia):
+		// 1. API mengembalikan link  -> redirect ke link tersebut
+		// 2. API mengembalikan dokumen yang sudah disimpan ke server -> redirect ke path file
+		if ($result['url'] != '') {
+			header("Location: ".$result['url']);
+			exit();
+		}
+
+		die("<script>alert('Hasil ekspertise belum tersedia.');window.close();</script>");
+	}/*}}}*/
+
+	/**
+	 * Helper pemanggil API ekspertise radioterapi (STUB).
+	 * NOTE: Dokumentasi API belum ada. Struktur cURL disiapkan agar nanti tinggal:
+	 *   - set config 'radiotherapy_ekspertise_api_url'   (URL endpoint vendor)
+	 *   - set config 'radiotherapy_ekspertise_api_token' (token autentikasi vendor)
+	 * dan menyesuaikan parsing response sesuai format vendor (link / dokumen).
+	 *
+	 * @return array array('success'=>bool, 'url'=>string, 'msg'=>string)
+	 */
+	function _getEkspertiseRadiotherapy($base, $romid)/*{{{*/
+	{
+		$api_url   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_ekspertise_api_url'");
+		$api_token = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_ekspertise_api_token'");
+
+		if ($api_url == '') {
+			return array('success' => false, 'url' => '', 'msg' => 'URL API ekspertise belum dikonfigurasi (config: radiotherapy_ekspertise_api_url).');
+		}
+
+		// TODO: sesuaikan parameter request & parsing response saat dokumentasi API tersedia.
+		$curl = curl_init();
+		curl_setopt_array($curl, array(
+			CURLOPT_URL            => $api_url."?romid=".$romid,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_MAXREDIRS      => 10,
+			CURLOPT_TIMEOUT        => 30,
+			CURLOPT_CUSTOMREQUEST  => "GET",
+			CURLOPT_HTTPHEADER     => array(
+				"Content-Type: application/json",
+				"Authorization: Bearer ".$api_token,
+			),
+		));
+
+		$response = curl_exec($curl);
+		$err      = curl_error($curl);
+		curl_close($curl);
+
+		if ($err) {
+			return array('success' => false, 'url' => '', 'msg' => 'Gagal menghubungi server ekspertise: '.$err);
+		}
+
+		// TODO: parsing response sesuai format vendor.
+		// Contoh sementara: API mengembalikan JSON { "url": "https://..." }
+		$data = json_decode($response, true);
+		$url  = (is_array($data) && isset($data['url'])) ? $data['url'] : '';
+
+		return array('success' => true, 'url' => $url, 'msg' => '');
+	}/*}}}*/
+	// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+
 	function sub_cek_radiotherapy_result($base)/*{{{*/
 	{
   //if ($_SESSION['userdata']->pid == 1) $base->db->debug=true;
@@ -12040,6 +12159,8 @@ $pid = preg_replace("/\D/","",$rm_pas);
 						rto.radiotherapy_ke ,
 						iff.ifirm_name,
 						b.is_send_adt
+						,rts.is_pacs
+						,rts.is_ekspertise
 						FROM 	
 						radio_therapy_order_mst a --on a.rtomid = a.rtomid
 						join radio_therapy_order rto on a.rtomid = rto.rtomid
@@ -12071,6 +12192,8 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		null as radiotherapy_ke ,
 		iff.ifirm_name,
 	b.is_send_adt
+	, false AS is_pacs
+	,false AS is_ekspertise
 	FROM 
 		regpatient b 
 		INNER JOIN person c ON b.pid=c.pid 
@@ -12140,6 +12263,11 @@ $pid = preg_replace("/\D/","",$rm_pas);
 			$no=1;
 			$regpid='';
 			$no_order='';
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+			// Config penonaktif tombol view (antisipasi server vendor bermasalah). Tombol tampil kecuali di-set 'f'.
+			$cfg_view_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_pacs'");
+			$cfg_view_eksp = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_ekspertise'");
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 			while(!$rs->EOF)
 			{
 
@@ -12173,7 +12301,33 @@ $pid = preg_replace("/\D/","",$rm_pas);
 				$tdk_diag = $rs_diag->fields['tdkname'];
 				$order_treat = $rs->fields['jenis_periksa'];
 					//$hemoke = $rs_diag->fields['radiotherapy_ke'];
-					//echo $rs_diag->fields['radiotherapy_ke'];			
+					//echo $rs_diag->fields['radiotherapy_ke'];		
+					
+				$has_pacs = false;
+     	 		$has_eksp = false;
+
+				if ($rs->fields['is_pacs'] == 't')       $has_pacs = true;
+      			if ($rs->fields['is_ekspertise'] == 't') $has_eksp = true;
+
+				// Tombol View PACS & View Ekspertise (muncul jika flag true & config tidak di-set 'f')
+				$btn_pacs = '';
+				$btn_eksp = '';
+				if ($has_pacs && $cfg_view_pacs != 'f') {
+                    // Diubah menjadi icon, tooltip, dan popup window
+                    $url_pacs = '?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.$rs->fields['rtomid'].'&'.MYSID;
+                    $btn_pacs = '<a href="'.$url_pacs.'" onClick="NewWindow(this.href,\'pacsWindow\',800,600,\'yes\'); return false;">
+                                    <img src="images/icon/view.gif" title="View PACS" alt="View PACS" width="16" height="16" border="0" align="absmiddle">
+                                 </a>&nbsp;';
+                }
+                
+                if ($has_eksp && $cfg_view_eksp != 'f') {
+                    // Diubah menjadi icon, tooltip, dan popup window
+                    $url_eksp = '?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.$rs->fields['rtomid'].'&'.MYSID;
+                    $btn_eksp = '<a href="'.$url_eksp.'" onClick="NewWindow(this.href,\'ekspWindow\',800,600,\'yes\'); return false;">
+                                    <img src="images/icon/notes.gif" title="View Ekspertise" alt="View Ekspertise" width="16" height="16" border="0" align="absmiddle">
+                                 </a>&nbsp;';
+                }
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 				$status_bill = $base->dbGetOne("SELECT (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Sudah Bayar' ELSE 'Belum Bayar' END) AS status_bill
 												FROM radio_therapy_order a
@@ -12210,6 +12364,10 @@ $pid = preg_replace("/\D/","",$rm_pas);
                             'VSTATUS_BILL'		=> $rs->fields['status_bill'],
 			    'CAT_KLINIS'		=> $rs->fields['notes'],
 			    				'vpenjamin'	=> $rs->fields['ifirm_name'],
+								      			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+				'BTN_PACS'			=> $btn_pacs,
+				'BTN_EKSP'			=> $btn_eksp,
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 						));
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();

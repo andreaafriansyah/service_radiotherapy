@@ -407,6 +407,11 @@ function _RadiotherapyData($base)
       $no = 1;
       loadClass('modules.e_sign');
       $e_s = new e_sign($base, '_dummy');
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+      // Config penonaktif tombol view (tombol tampil kecuali di-set 'f')
+      $cfg_view_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_pacs'");
+      $cfg_view_eksp = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_ekspertise'");
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
       while( !$rs->EOF )
       {
         $no_order = $rs->fields['type_rawat'].'-RAD#' . $this->get_admit_key($rs->fields['rtomid']);
@@ -414,29 +419,43 @@ function _RadiotherapyData($base)
         $status_valid = "f";
 	if($rs->fields['is_valid']!='f') $status_valid = "t";
 
-	$sql_tes="select c.jenis_periksa, a.rtsid, a.tgl_order, a.hcid, SUM(x.amount + x.potongan) as tarif
+	$sql_tes="select c.jenis_periksa, a.rtsid, a.tgl_order, a.hcid, c.is_pacs, c.is_ekspertise, SUM(x.amount + x.potongan) as tarif
           FROM radio_therapy_order a
             LEFT JOIN bill_patient_row x ON a.rtoid = x.bill_id AND x.bphid = 53,
             regpatient b,person d ,radio_therapy_setup c,radio_therapy_order_mst e
           WHERE   a.regpid=b.regpid AND b.pid=d.pid AND a.rtomid=e.rtomid
               and e.tester_id = a.tester_id
               AND a.rtomid='".$rs->fields['rtomid']."' AND c.rtsid=a.rtsid
-          group by c.jenis_periksa, a.rtsid, a.tgl_order, a.hcid ";
+          group by c.jenis_periksa, a.rtsid, a.tgl_order, a.hcid, c.is_pacs, c.is_ekspertise ";
       $rs4 = $base->dbquery($sql_tes);
       $list_test = '';
       $a = 0;
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+      $has_pacs = false;
+      $has_eksp = false;
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
       LoadClass('dateparse');
       $d = new dateparse;
       while (!$rs4->EOF)
       {
 
         $list_test .= '&nbsp; - '.$rs4->fields['jenis_periksa'].'<br>';
+        // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+        if ($rs4->fields['is_pacs'] == 't')       $has_pacs = true;
+        if ($rs4->fields['is_ekspertise'] == 't') $has_eksp = true;
+        // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
         $a++;
         $rs4->moveNext();
       }
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+      // Penanda tampil/tidak tombol view (1 = tampil) untuk dibaca oleh JS render
+      $show_pacs = ($has_pacs && $cfg_view_pacs != 'f') ? '1' : '0';
+      $show_eksp = ($has_eksp && $cfg_view_eksp != 'f') ? '1' : '0';
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
         $data[] = array(
-          $rs->fields['rtomid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Radiotherapy|'.$status_valid,
+          // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] : tambah arr[6]=show_pacs, arr[7]=show_eksp
+          $rs->fields['rtomid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Radiotherapy|'.$status_valid.'|'.$show_pacs.'|'.$show_eksp,
           '',
           $no_order,
           // date('F d, Y',strtotime($rs->fields['tgl_order'])),
