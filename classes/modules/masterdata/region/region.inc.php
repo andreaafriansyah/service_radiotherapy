@@ -75,7 +75,8 @@ class region extends masterdata
 		if($is_del) $add_sql .= " AND COALESCE(kelurahan.is_del,'f') = '{$is_del}'";
 		
 		$sql = "select kelurahan.kel_id, kelurahan.kode_pos, provinsi.provinsi, kabupaten.kabupaten,
-						kecamatan.kecamatan, kelurahan.kelurahan, coalesce(kelurahan.is_del, 'f') as is_del
+						kecamatan.kecamatan, kelurahan.kelurahan, coalesce(kelurahan.is_del, 'f') as is_del,
+						kelurahan.kode_wil
 				from kelurahan
 					left join kecamatan on kecamatan.kec_id=kelurahan.kec_id and kelurahan.kab_id=kecamatan.kab_id and kelurahan.prov_id=kecamatan.prov_id
 					left join kabupaten on kabupaten.kab_id=kelurahan.kab_id and kelurahan.prov_id=kabupaten.prov_id
@@ -117,6 +118,7 @@ class region extends masterdata
 				'kabupaten'		=> $rs->fields['kabupaten'],
 				'kecamatan'		=> $rs->fields['kecamatan'],
 				'kelurahan'		=> $rs->fields['kelurahan'] . ' (Kode Pos: ' . $rs->fields['kode_pos'] . ')',
+				'kode_wil'		=> $rs->fields['kode_wil'],
 				'title_del'		=> $rs->fields['is_del']=='t' ? $base->getLang('AKTIFKAN') : $base->getLang('NON-AKTIFKAN'),
 			));
 			
@@ -162,7 +164,7 @@ class region extends masterdata
 		$tpl = $base->_get_tpl("form_kelurahan.html");
 		$id = $this->get_var('id',-1);
 
-    $sql = "SELECT * from kelurahan where kel_id = $id";
+    	$sql = "SELECT * from kelurahan where kel_id = $id";
 		$rs = $base->dbquery($sql);
 
 		$prov_id = $this->get_var('prov_id', $rs->fields['prov_id']);
@@ -170,14 +172,15 @@ class region extends masterdata
 		$kec_id = $this->get_var('kec_id', $rs->fields['kec_id']);
 		$kelurahan = $this->get_var('kelurahan', $rs->fields['kelurahan']);
 		$kode_pos = $this->get_var('kode_pos', $rs->fields['kode_pos']);
+		$kode_wil = $this->get_var('kode_wil', $rs->fields['kode_wil']);
 		
 		// mulai di insert
 		if($this->get_var('Submit'))
 		{
 			//if($_SESSION['userdata']->pid == 1) $base->db->debug = 1;
 			//transaction
-	    $base->kcfg['soft_error'] = true;
-	    $base->db->beginTrans();
+			$base->kcfg['soft_error'] = true;
+			$base->db->beginTrans();
 
 			$rec = array();
 			$rec['prov_id'] = $prov_id;
@@ -185,17 +188,23 @@ class region extends masterdata
 			$rec['kec_id'] = $kec_id;
 			$rec['kelurahan'] = $kelurahan;
 			$rec['kode_pos'] = $kode_pos;
+			$rec['kode_wil'] = $kode_wil;
 
 			if($rs->EOF) $sqlu = $base->db->getInsertSQL($rs, $rec);
 			else $sqlu = $base->db->GetUpdateSQL($rs, $rec);
-      $ok = $base->dbquery($sqlu); 
+     	 	$ok = $base->dbquery($sqlu); 
 
-      if($base->db->debug)
+      		if($base->db->debug)
 			{
-	      $base->db->RollbackTrans();
-	      $base->kcfg['soft_error'] = false;
+				$base->db->RollbackTrans();
+				$base->kcfg['soft_error'] = false;
 				die('DEBUG');
 			}
+
+			if($rs->EOF)
+				$msg = "Tambah";
+			else
+				$msg = "Update";
         
       if ($ok)
       {
@@ -203,7 +212,7 @@ class region extends masterdata
         $base->kcfg['soft_error'] = false;
 
         echo "<script language='javascript'>
-                  window.alert('Kelurahan Berhasil Ditambah');
+                  window.alert('$msg Kelurahan Berhasil');
                   window.opener.location.replace('?mod=region&cmd=daftar_kelurahan&".MYSID."');
                   window.close();
              </script>";
@@ -214,7 +223,7 @@ class region extends masterdata
         $base->kcfg['soft_error'] = false;
 
         echo "<script language='javascript'>
-                  window.alert('Gagal Menambah Kelurahan !');
+                  window.alert('Gagal $msg Kelurahan !');
                   window.opener.location.replace('?mod=region&cmd=daftar_kelurahan&".MYSID."');
                   window.close();      
               </script>";
@@ -247,6 +256,7 @@ class region extends masterdata
 			'combo_kecamatan' => $rs_kecamatan->getMenu2('kec_id', $rs->fields['kec_id'], true, false, 0, 'id="kec_id"' . ($id>0?'disabled=""':'')),
 			'kelurahan'		=> $rs->fields['kelurahan'],
 			'kode_pos'		=> $rs->fields['kode_pos'],
+			'kode_wil'		=> $rs->fields['kode_wil'],
 		));
 		
 		$this->tpl = $tpl;		
@@ -285,7 +295,8 @@ class region extends masterdata
 		if($kecamatan) $add_sql .= " AND UPPER(kecamatan.kecamatan) LIKE UPPER('%".$kecamatan."%')";
 		if($is_del) $add_sql .= " AND COALESCE(kecamatan.is_del,'f') = '{$is_del}'";
 		
-		$sql = "select kecamatan.kec_id, kecamatan.kecamatan, kabupaten.kabupaten, provinsi.provinsi, coalesce(kecamatan.is_del, 'f') as is_del
+		$sql = "select kecamatan.kec_id, kecamatan.kecamatan, kabupaten.kabupaten, provinsi.provinsi, coalesce(kecamatan.is_del, 'f') as is_del,
+				kecamatan.kode_wil
 				from kecamatan					
 					left join kabupaten on kabupaten.kab_id=kecamatan.kab_id and kabupaten.prov_id=kecamatan.prov_id
 					left join provinsi on provinsi.prov_id=kecamatan.prov_id
@@ -325,6 +336,7 @@ class region extends masterdata
 				'provinsi'		=> $rs->fields['provinsi'],
 				'kabupaten'		=> $rs->fields['kabupaten'],
 				'kecamatan'		=> $rs->fields['kecamatan'],
+				'kode_wil'		=> $rs->fields['kode_wil'],
 				'title_del'		=> $rs->fields['is_del']=='t' ? $base->getLang('AKTIFKAN') : $base->getLang('NON-AKTIFKAN'),
 			));
 			
@@ -360,36 +372,43 @@ class region extends masterdata
 		$tpl = $base->_get_tpl("form_kecamatan.html");
 		$id = $this->get_var('id',-1);
 
-    $sql = "SELECT * from kecamatan where kec_id = $id";
+    	$sql = "SELECT * from kecamatan where kec_id = $id";
 		$rs = $base->dbquery($sql);
 
 		$prov_id = $this->get_var('prov_id', $rs->fields['prov_id']);
 		$kab_id = $this->get_var('kab_id', $rs->fields['kab_id']);
 		$kecamatan = $this->get_var('kecamatan', $rs->fields['kecamatan']);
+		$kode_wil = $this->get_var('kode_wil', $rs->fields['kode_wil']);
 		
 		// mulai di insert
 		if($this->get_var('Submit'))
 		{
 			//if($_SESSION['userdata']->pid == 1) $base->db->debug = 1;
 			//transaction
-	    $base->kcfg['soft_error'] = true;
-	    $base->db->beginTrans();
+			$base->kcfg['soft_error'] = true;
+			$base->db->beginTrans();
 
 			$rec = array();
 			$rec['prov_id'] = $prov_id;
 			$rec['kab_id'] = $kab_id;
 			$rec['kecamatan'] = $kecamatan;
+			$rec['kode_wil'] = $kode_wil;
 
 			if($rs->EOF) $sqlu = $base->db->getInsertSQL($rs, $rec);
 			else $sqlu = $base->db->GetUpdateSQL($rs, $rec);
-      $ok = $base->dbquery($sqlu); 
+      		$ok = $base->dbquery($sqlu); 
 
-      if($base->db->debug)
+      		if($base->db->debug)
 			{
-	      $base->db->RollbackTrans();
-	      $base->kcfg['soft_error'] = false;
+				$base->db->RollbackTrans();
+				$base->kcfg['soft_error'] = false;
 				die('DEBUG');
 			}
+
+			if($rs->EOF)
+				$msg = "Tambah";
+			else
+				$msg = "Update";
         
       if ($ok)
       {
@@ -397,7 +416,7 @@ class region extends masterdata
         $base->kcfg['soft_error'] = false;
 
         echo "<script language='javascript'>
-                  window.alert('Kecamatan Berhasil Ditambah');
+                  window.alert('$msg Kecamatan Berhasil');
                   window.opener.location.replace('?mod=region&cmd=daftar_kecamatan&".MYSID."');
                   window.close();
              </script>";
@@ -408,7 +427,7 @@ class region extends masterdata
         $base->kcfg['soft_error'] = false;
 
         echo "<script language='javascript'>
-                  window.alert('Gagal Menambah Kecamatan !');
+                  window.alert('Gagal $msg Kecamatan !');
                   window.opener.location.replace('?mod=region&cmd=daftar_kecamatan&".MYSID."');
                   window.close();      
               </script>";
@@ -430,6 +449,7 @@ class region extends masterdata
 			'combo_propinsi' => $rs_propinsi->getMenu2('prov_id', $prov_id, true, false, 0, 'id="prov_id" onchange="window.location.replace(\'?mod=region_nh&cmd=form_kecamatan&prov_id=\'+this.value+\'&'.MYSID.'\');"' . ($id>0?'disabled=""':'')),
 			'combo_kabupaten' => $rs_kabupaten->getMenu2('kab_id', $kab_id, true, false, 0, 'id="kab_id" onchange="window.location.replace(\'?mod=region_nh&cmd=form_kecamatan&prov_id=\'+document.getElementById(\'prov_id\').value+\'&kab_id=\'+this.value+\'&'.MYSID.'\');"' . ($id>0?'disabled=""':'')),
 			'kecamatan'		=> $rs->fields['kecamatan'],
+			'kode_wil'		=> $rs->fields['kode_wil']
 		));
 		
 		$this->tpl = $tpl;		
@@ -466,7 +486,9 @@ class region extends masterdata
 		if($kabupaten) $add_sql .= " AND UPPER(kabupaten.kabupaten) LIKE UPPER('%".$kabupaten."%')";
 		if($is_del) $add_sql .= " AND COALESCE(kabupaten.is_del,'f') = '{$is_del}'";
 		
-		$sql = "select kabupaten.kab_id, kabupaten.kabupaten, provinsi.provinsi, coalesce(kabupaten.is_del, 'f') as is_del
+		$sql = "select kabupaten.kab_id, kabupaten.kabupaten, 
+					provinsi.provinsi, coalesce(kabupaten.is_del, 'f') as is_del,
+					kabupaten.kode_wil
 				from kabupaten
 					left join provinsi on provinsi.prov_id=kabupaten.prov_id
 				where 1=1 $add_sql
@@ -504,6 +526,7 @@ class region extends masterdata
 				'id'					=> $rs->fields['kab_id'],
 				'provinsi'		=> $rs->fields['provinsi'],
 				'kabupaten'		=> $rs->fields['kabupaten'],
+				'kode_wil'		=> $rs->fields['kode_wil'],
 				'title_del'		=> $rs->fields['is_del']=='t' ? $base->getLang('AKTIFKAN') : $base->getLang('NON-AKTIFKAN'),
 			));
 			
@@ -538,6 +561,7 @@ class region extends masterdata
 
 		$prov_id = $this->get_var('prov_id', $rs->fields['prov_id']);
 		$kabupaten = $this->get_var('kabupaten', $rs->fields['kabupaten']);
+		$kode_wil = $this->get_var('kode_wil', $rs->fields['kode_wil']);
 		
 		// mulai di insert
 		if($this->get_var('Submit'))
@@ -550,17 +574,23 @@ class region extends masterdata
 			$rec = array();
 			$rec['prov_id'] = $prov_id;
 			$rec['kabupaten'] = $kabupaten;
+			$rec['kode_wil'] = $kode_wil;
 
 			if($rs->EOF) $sqlu = $base->db->getInsertSQL($rs, $rec);
 			else $sqlu = $base->db->GetUpdateSQL($rs, $rec);
-      $ok = $base->dbquery($sqlu); 
+      		$ok = $base->dbquery($sqlu); 
 
-      if($base->db->debug)
-			{
-	      $base->db->RollbackTrans();
-	      $base->kcfg['soft_error'] = false;
-				die('DEBUG');
-			}
+      	if($base->db->debug)
+		{
+	      	$base->db->RollbackTrans();
+	      	$base->kcfg['soft_error'] = false;
+			die('DEBUG');
+		}
+
+		if($rs->EOF)
+			$msg = " Tambah";
+		else
+			$msg = " Update";
         
       if ($ok)
       {
@@ -568,7 +598,7 @@ class region extends masterdata
         $base->kcfg['soft_error'] = false;
 
         echo "<script language='javascript'>
-                  window.alert('Kabupaten Berhasil Ditambah');
+                  window.alert('$msg Kabupaten Berhasil');
                   window.opener.location.replace('?mod=region&cmd=daftar_kabupaten&".MYSID."');
                   window.close();
              </script>";
@@ -579,7 +609,7 @@ class region extends masterdata
         $base->kcfg['soft_error'] = false;
 
         echo "<script language='javascript'>
-                  window.alert('Gagal Menambah Kabupaten !');
+                  window.alert('Gagal $msg Kabupaten !');
                   window.opener.location.replace('?mod=region&cmd=daftar_kabupaten&".MYSID."');
                   window.close();      
               </script>";
@@ -595,6 +625,7 @@ class region extends masterdata
 			'id'							=> $this->get_var('id'),
 			'combo_propinsi' => $rs_propinsi->getMenu2('prov_id', $prov_id, true, false, 0, 'id="prov_id"' . ($id>0?'disabled=""':'')),
 			'kabupaten'		=> $rs->fields['kabupaten'],
+			'kode_wil'		=> $rs->fields['kode_wil'],
 		));
 		
 		$this->tpl = $tpl;		
@@ -629,7 +660,7 @@ class region extends masterdata
 		if($propinsi) $add_sql .= " AND UPPER(provinsi.provinsi) LIKE UPPER('%".$propinsi."%')";
 		if($is_del) $add_sql .= " AND COALESCE(provinsi.is_del,'f') = '{$is_del}'";
 		
-		$sql = "select provinsi.prov_id, provinsi.provinsi, coalesce(provinsi.is_del, 'f') as is_del
+		$sql = "select provinsi.prov_id, provinsi.provinsi, coalesce(provinsi.is_del, 'f') as is_del, kode_wil
 				from provinsi
 				where 1=1 $add_sql
 				order by provinsi.prov_id";
@@ -665,6 +696,7 @@ class region extends masterdata
 				'vno' 				=> $no++,
 				'id'					=> $rs->fields['prov_id'],
 				'provinsi'		=> $rs->fields['provinsi'],
+				'kode_wil'		=> $rs->fields['kode_wil'],
 				'title_del'		=> $rs->fields['is_del']=='t' ? $base->getLang('AKTIFKAN') : $base->getLang('NON-AKTIFKAN'),
 			));
 			
@@ -690,25 +722,27 @@ class region extends masterdata
 		$tpl = $base->_get_tpl("form_propinsi.html");
 		$id = $this->get_var('id',-1);
 
-    $sql = "SELECT * from provinsi where prov_id = $id";
+    	$sql = "SELECT * from provinsi where prov_id = $id";
 		$rs = $base->dbquery($sql);
 
 		$propinsi = $this->get_var('propinsi', $rs->fields['provinsi']);
+		$kode_wil = $this->get_var('kode_wil', $rs->fields['kode_wil']);
 		
 		// mulai di insert
 		if($this->get_var('Submit'))
 		{
 			//if($_SESSION['userdata']->pid == 1) $base->db->debug = 1;
 			//transaction
-	    $base->kcfg['soft_error'] = true;
-	    $base->db->beginTrans();
+			$base->kcfg['soft_error'] = true;
+			$base->db->beginTrans();
 
 			$rec = array();
 			$rec['provinsi'] = $propinsi;
+			$rec['kode_wil'] = $kode_wil;
 
 			if($rs->EOF) $sqlu = $base->db->getInsertSQL($rs, $rec);
 			else $sqlu = $base->db->GetUpdateSQL($rs, $rec);
-      $ok = $base->dbquery($sqlu); 
+      		$ok = $base->dbquery($sqlu); 
 
       if($base->db->debug)
 			{
@@ -717,13 +751,20 @@ class region extends masterdata
 				die('DEBUG');
 			}
         
+		if($rs->EOF)
+			$msg = "Tambah";
+		else
+			$msg = "Update";
+
       if ($ok)
       {
         $base->db->commitTrans();
         $base->kcfg['soft_error'] = false;
 
+		
+
         echo "<script language='javascript'>
-                  window.alert('Propinsi Berhasil Ditambah');
+                  window.alert('$msg Provinsi berhasil!');
                   window.opener.location.replace('?mod=region&cmd=daftar_propinsi&".MYSID."');
                   window.close();
              </script>";
@@ -734,7 +775,7 @@ class region extends masterdata
         $base->kcfg['soft_error'] = false;
 
         echo "<script language='javascript'>
-                  window.alert('Gagal Menambah Propinsi !');
+                  window.alert('Gagal $msg Propinsi !');
                   window.opener.location.replace('?mod=region&cmd=daftar_propinsi&".MYSID."');
                   window.close();      
               </script>";
@@ -743,9 +784,10 @@ class region extends masterdata
 
 		// static
 		$tpl->assign(array(
-			'SID'							=> MYSID,
-			'id'							=> $this->get_var('id'),
+			'SID'					=> MYSID,
+			'id'					=> $this->get_var('id'),
 			'propinsi'				=> $rs->fields['provinsi'],
+			'kode_wil'				=> $rs->fields['kode_wil'],
 		));
 		
 		$this->tpl = $tpl;		
