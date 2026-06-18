@@ -433,8 +433,12 @@ var AskepForm =
 
        var isDocNeedAccess = $('#is_doc_need_access').val() === 't';
        var isDoc = $("#is_doc").val() === 't';
+       // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+       var isResumeRajalFixDraft = alid == my_alid;
+       var isSuperadminDraft = is_superadmin === 't';
+       // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
 
-       if (isDocNeedAccess && !isDoc) {
+       if (isDocNeedAccess && !isDoc && !(isResumeRajalFixDraft && isSuperadminDraft)) {
         $.bigBox({
           title   : "Akses Ditolak",
           content : "Dokumen ini hanya dapat dibuat oleh Dokter.",
