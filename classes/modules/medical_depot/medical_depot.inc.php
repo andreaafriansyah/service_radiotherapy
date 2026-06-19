@@ -13017,7 +13017,7 @@ function  sub_print_po($base)
 	{
 		$dp = new dateparse;		
 		
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 				
 		$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));
@@ -13077,7 +13077,7 @@ function  sub_print_po($base)
 				LEFT JOIN spb_gudang_kecil_d id ON ia.kode_po = id.kode_po AND id.kode_brg = b.kode_brg
 				LEFT JOIN spb_gudang_besar_d ib ON ib.nomorpr_d = id.kode_spbgk_d
 				LEFT JOIN spb_gudang_besar ic ON ib.po_id = ic.po_id AND ic.is_reject IS NOT TRUE AND ic.is_approve = 3
-			WHERE 1=1
+			WHERE 1=1 AND b.kode_reuse IS NULL
 				".$addsql."
 			ORDER BY a.tanggal";
 				
@@ -15759,7 +15759,6 @@ ORDER BY
                     LEFT JOIN person f ON c.pid = f.pid
                     LEFT JOIN department g ON c.current_dept_nr = g.did
                     LEFT JOIN vhotel_allbed h ON c.current_bed_nr = h.hbid
-                    LEFT JOIN reuse_brg i ON b.kode_reuse = i.kode_reuse
                     LEFT JOIN insurance_firm j ON c.ifirm_id = j.ifirm_id
                     WHERE DATE(a.tanggal) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."')
                     $addsql

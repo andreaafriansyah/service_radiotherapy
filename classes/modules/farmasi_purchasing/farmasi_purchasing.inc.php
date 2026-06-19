@@ -5576,7 +5576,7 @@ if ($config_tte != '') {
   
   function sub_act_pesanPO($base)/*{{{*/
   { 
-     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   $u = new User($base,'auth');
   $u->Q['cmd'] = 'pesan';
@@ -7503,7 +7503,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
           $subtot = $rs->fields['subtot']/$rs->fields['curr_rate'];
 
           if ($rs->fields['is_fixed_asset'] == 't' && $is_breakdown == 't' && $rs->fields['ppnrp'] == 0) {
-              $ppn_asset = $subtot * 0.11;
+              $ppn_asset = $subtot / 1.11;
               $total_ppn_breakdown += $ppn_asset; // Masukkan ke penampung PPN
           }
 
@@ -7665,7 +7665,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
           $subtot = $rs_pre->fields['subtot']/$rs_pre->fields['curr_rate'];
 
           if ($rs->fields['is_fixed_asset'] == 't' && $is_breakdown == 't' && $rs->fields['ppnrp'] == 0) {
-              $ppn_asset = $subtot * 0.11;
+              $ppn_asset = $subtot / 1.11;
               $subtot = $subtot - $ppn_asset; // Kurangi subtotal 11%
           }
 

@@ -6806,7 +6806,7 @@ print_r($response);
             'RMEXCEL'           => $rs->fields['pid'],
             // 'RM'     => ($rs->fields['old_rm'] != '') ? $rs->fields['old_rm'] : str_replace('-', '', $this->get_medical_record_id_eclaim($rs->fields['pid'])),
 						'RM'    => ($rs->fields['old_rm'] != '') ? $rs->fields['old_rm'] : $rs->fields['pid'],
-            'RM_SEND'=> ($rs->fields['old_rm']!='')?$rs->fields['old_rm']:str_replace('-','',$this->get_medical_record_id($rs->fields['pid'])), 
+            'RM_SEND'=> ($rs->fields['old_rm']!='')?$rs->fields['old_rm']:$rs->fields['pid'], 
             'VCBG'  => $rs->fields['cbg_code'],
                     //          'RM'                        => $this->get_medical_record_id($rs->fields['pid']),
                     'NAMA'                      => $rs->fields['nama_pasien'],

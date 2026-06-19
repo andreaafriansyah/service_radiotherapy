@@ -1136,13 +1136,7 @@
                 $results_404 = '';
             }
 
-	    $regData = $regpid ? $base->dbQuery("SELECT r.ifirm_id, r.doctor_id, get_name(r.doctor_id) as dpjp, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
-		FROM regpatient r 
-		LEFT JOIN insurance_firm if ON if.ifirm_id = r.ifirm_id 
-		LEFT JOIN regpatient_insurance ri ON ri.regpid = r.regpid
-		LEFT JOIN insurance_firm if2 ON if2.ifirm_id = ri.ifirm_id
-		WHERE r.regpid = $regpid
-		GROUP BY r.ifirm_id, r.doctor_id, if.ifirm_name") : '';
+            $regData = $regpid ? $base->dbQuery("SELECT *, get_name(doctor_id) as dpjp FROM regpatient WHERE regpid = $regpid") : '';
 
             $religion = trim($base->dbGetOne("SELECT (CASE WHEN religion IN ('kepercayaan', 'konghucu', 'lain2') THEN 'lainnya' ELSE religion END) FROM person WHERE pid = ".$pid));
             $last_education = trim($base->dbGetOne("SELECT last_education FROM person WHERE pid = ".$pid));
@@ -1662,7 +1656,6 @@ $rsp = $base->dbquery($sqlp);
 
                 'R_RAWAT'       => $rs_header->fields['class_name'],
                 'NAMA_DOKTER'   => $drDPJP->fields['nm_dpjp'], 
-		'ALL_FIRM'	=> $regData->fields['ifirm_name'] ? $regData->fields['ifirm_name'] . " " . $regData->fields['penjamin_kedua'] : '-',
 		'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
 		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
 		'DPJP' => $drDPJP->fields['nm_dpjp'],
@@ -3300,13 +3293,6 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 }
             }
 
-	    $darimana = $this->get_var('darimana');
-
-            $close_after_save = $print_after_save = "";
-            if($darimana == 'info_regis'){
-              $close_after_save = "yes";
-            }
-
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -3366,10 +3352,6 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
                 'opt_antibiotik' => $opt_antibiotik,
-
-		'DARIMANA' => $darimana,
-		'close_after_save' => $close_after_save,
-                'print_after_save' => $print_after_save,
     ));
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";

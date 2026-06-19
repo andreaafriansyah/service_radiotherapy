@@ -112,7 +112,7 @@ class pacs extends Modules
     if (!$sendCheck['should_send']) {
       $result['message'] = $sendCheck['reason'];
       return $result;
-    }
+    } 
 
     $baseUrl = $base->dbGetOne("select data from configs_rs where confname like 'satusehat_service_url'");
     if (empty($baseUrl)) {

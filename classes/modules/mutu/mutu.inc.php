@@ -4642,7 +4642,7 @@
             $pid		= str_replace("-","",$norm);
 		    $noreg	      = trim($this->get_var('noreg', '', 'txt'));	
 		    $nama_pasien	= $this->get_var('nama_pasien', '', 'txt');	
-            $status_pasien = $this->get_var('status_pasien');
+            $status_pasien = $this->get_var('status_pasien', 'aktif', 'txt');
            
              
             $rs_klinik = $base->dbQuery("select name_formal,did 
