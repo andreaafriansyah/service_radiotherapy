@@ -129,6 +129,9 @@
 													<th>{{Tgl. Dilaksanakan}}</th>
 													<th>{{Konfirmasi UPJ}}</th>
                           <th>{{E-Sign}}</th>
+													<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START -->
+													<th>{{View PACS}}</th>
+													<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
 													<th>&nbsp;</th>
 												</tr>
 											</thead>
@@ -259,9 +262,11 @@
 </template>
 
 <template id="tplBtnRadDel">
-	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDelRad" title="Hapus Order">
+	<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START -->
+	<a class="btn btn-default btn-sm" id="callDelRad" title="Hapus Order">
 		<i class="fa fa-trash"></i>
 	</a>
+	<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
 </template>
 
 <template id="tplBtnRadPrint">
@@ -292,6 +297,12 @@
 <template id="tplBtnRadEksp">
 	<a id="idBtnRadEksp" class="btn btn-default btn-sm" title="View Ekspertise">
 	  <i class="fa fa-file-text-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnRadLabelPacs">
+	<a id="idBtnRadLabelPacs" class="btn btn-default btn-sm" title="Cetak Label PACS">
+	  <i class="fa fa-tag"></i>
 	</a>
 </template>
 <!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->

@@ -2208,14 +2208,19 @@ class radiotherapy extends modules
       	$param_rs->MoveNext();
       }
 
-      // Tombol View PACS & View Ekspertise (muncul jika flag true & config tidak di-set 'f')
+      // Tombol View PACS, View Ekspertise & Cetak Label PACS (fa icon biar rapih)
       $btn_pacs = '';
       $btn_eksp = '';
+      $btn_label_pacs = '';
       if ($has_pacs && $cfg_view_pacs != 'f') {
-      	$btn_pacs = '<li><a title="View PACS" target="_blank" href="?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.$rs->fields['rtomid'].'&'.MYSID.'">View PACS</a></li>';
+      	$btn_pacs = '<li><a title="View PACS" target="_blank" href="?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.$rs->fields['rtomid'].'&'.MYSID.'"><i class="fa fa-eye"></i> View PACS</a></li>';
       }
       if ($has_eksp && $cfg_view_eksp != 'f') {
-      	$btn_eksp = '<li><a title="View Ekspertise" target="_blank" href="?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.$rs->fields['rtomid'].'&'.MYSID.'">View Ekspertise</a></li>';
+      	$btn_eksp = '<li><a title="View Ekspertise" target="_blank" href="?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.$rs->fields['rtomid'].'&'.MYSID.'"><i class="fa fa-file-text-o"></i> View Ekspertise</a></li>';
+      }
+      // Cetak Label PACS: berisi No. Order (romid) utk input ke mesin PACS, muncul jika is_pacs true (tanpa config, krn cetak lokal)
+      if ($has_pacs) {
+      	$btn_label_pacs = '<li><a title="Cetak Label PACS" href="" onclick="NewWindow(\'cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='.$rs->fields['regpid'].'&romid='.$rs->fields['rtomid'].'&'.MYSID.'\',\'\', 600, 400,\'yes\');return false;"><i class="fa fa-tag"></i> Cetak Label PACS</a></li>';
       }
       // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
@@ -2246,6 +2251,7 @@ class radiotherapy extends modules
 				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
 				'BTN_PACS'			=> $btn_pacs,
 				'BTN_EKSP'			=> $btn_eksp,
+				'BTN_LABEL_PACS'	=> $btn_label_pacs,
 				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 				'VKATEGORI'			=> $rs->fields['rad_group_name'],
 				'VSTAT_BILL'		=> $rs->fields['status_bill'],
@@ -11941,7 +11947,7 @@ class radiotherapy extends modules
 
 function sub_list_order_radiotherapy($base)/*{{{*/
 	{
-		if($this->S['userdata']->pid == 1)$base->db->debug = true;
+	//if($this->S['userdata']->pid == 1)$base->db->debug = true;
     		$is_print = $this->get_var('is_print');
 		$tpl = $base->_get_tpl('radiotherapy_list_order2.html');
     		if($is_print=='yes') {
@@ -12312,21 +12318,22 @@ $pid = preg_replace("/\D/","",$rm_pas);
 				// Tombol View PACS & View Ekspertise (muncul jika flag true & config tidak di-set 'f')
 				$btn_pacs = '';
 				$btn_eksp = '';
+				$btn_label_pacs = '';
 				if ($has_pacs && $cfg_view_pacs != 'f') {
-                    // Diubah menjadi icon, tooltip, dan popup window
                     $url_pacs = '?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.$rs->fields['rtomid'].'&'.MYSID;
-                    $btn_pacs = '<a href="'.$url_pacs.'" onClick="NewWindow(this.href,\'pacsWindow\',800,600,\'yes\'); return false;">
-                                    <img src="images/icon/view.gif" title="View PACS" alt="View PACS" width="16" height="16" border="0" align="absmiddle">
-                                 </a>&nbsp;';
+                    $btn_pacs = '<a title="View PACS" href="'.$url_pacs.'" onClick="NewWindow(this.href,\'pacsWindow\',800,600,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-eye fa-lg"></i></a>';
                 }
                 
                 if ($has_eksp && $cfg_view_eksp != 'f') {
-                    // Diubah menjadi icon, tooltip, dan popup window
                     $url_eksp = '?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.$rs->fields['rtomid'].'&'.MYSID;
-                    $btn_eksp = '<a href="'.$url_eksp.'" onClick="NewWindow(this.href,\'ekspWindow\',800,600,\'yes\'); return false;">
-                                    <img src="images/icon/notes.gif" title="View Ekspertise" alt="View Ekspertise" width="16" height="16" border="0" align="absmiddle">
-                                 </a>&nbsp;';
+					$btn_eksp = '<a title="View Ekspertise" href="'.$url_eksp.'" onClick="NewWindow(this.href,\'ekspWindow\',800,600,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-file fa-lg fa-lg"></i></a>';
                 }
+
+                if ($has_pacs) {
+                   $url_label = 'cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='.$rs->fields['regpid'].'&romid='.$rs->fields['rtomid'].'&'.MYSID;
+                   $btn_label_pacs = '<a title="Cetak Label PACS" href="'.$url_label.'" onClick="NewWindow(this.href,\'labelWindow\', 600, 400,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-tag fa-lg"></i></a>';
+                }
+
 				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 				$status_bill = $base->dbGetOne("SELECT (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Sudah Bayar' ELSE 'Belum Bayar' END) AS status_bill
@@ -12367,6 +12374,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 								      			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
 				'BTN_PACS'			=> $btn_pacs,
 				'BTN_EKSP'			=> $btn_eksp,
+				'BTN_LABEL_PACS'        => $btn_label_pacs,
 				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 						));
 				$tpl->parseConcatDynamic('row');

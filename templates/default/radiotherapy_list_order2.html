@@ -140,27 +140,30 @@ function do_printxls (type) {
                 <td align="center">&nbsp;{VNO_RM}</td>
                 <td > {VSEX} {VNM_PASIEN}</td>
                 <td align="left">&nbsp;{VJNS_PASIEN}</td>    
-		<td>{vpenjamin}</td>
+		        <td>{vpenjamin}</td>
                 <td align="left" >{vtindak}&nbsp;</td>
                 <td align="left" >{CAT_KLINIS}&nbsp;</td>
                 <td align="left" >{V HEMO}&nbsp;</td>
                 <td align="left" >{VTREAT}&nbsp;</td>
-		<td>{VSTATUS_BRD}</td>
+		        <td>{VSTATUS_BRD}</td>
                 <td align="center" >{VSTATUS_BILL}</td>
                 <td align="center" >{VSTATUS}</td>
-                <td align="center" ><!--{IMGNOTIFY}-->
-                <!--{IMG2}&nbsp;-->
-                {IMG} 
-                {IMG_CONS} {IMG_DEL}
-                {IMG_RESEND}<br>
-                {BTN_PACS}
-                {BTN_EKSP}
-            </td>
+                <td align="center" style="white-space: nowrap;">
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 6px;">
+                        {IMG} 
+                        {IMG_CONS} 
+                        {IMG_DEL}
+                        {IMG_RESEND}
+                        {BTN_PACS}
+                        {BTN_EKSP}
+                        {BTN_LABEL_PACS}
+                    </div>
+                </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>
         <tfoot>
-            <td colspan="13" align="right" valign="middle" class="paging">{PREVNEXT}</td>
+            <td colspan="16" align="right" valign="middle" class="paging">{PREVNEXT}</td>
         </tfoot>
     </table>
 

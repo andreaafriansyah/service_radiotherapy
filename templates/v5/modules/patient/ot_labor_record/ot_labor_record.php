@@ -451,11 +451,13 @@ function _RadiotherapyData($base)
       // Penanda tampil/tidak tombol view (1 = tampil) untuk dibaca oleh JS render
       $show_pacs = ($has_pacs && $cfg_view_pacs != 'f') ? '1' : '0';
       $show_eksp = ($has_eksp && $cfg_view_eksp != 'f') ? '1' : '0';
+      // Flag is_pacs mentah (tanpa config) utk tombol Cetak Label PACS
+      $has_pacs_label = $has_pacs ? '1' : '0';
       // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
         $data[] = array(
-          // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] : tambah arr[6]=show_pacs, arr[7]=show_eksp
-          $rs->fields['rtomid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Radiotherapy|'.$status_valid.'|'.$show_pacs.'|'.$show_eksp,
+          // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] : tambah arr[6]=show_pacs, arr[7]=show_eksp, arr[8]=is_pacs(label)
+          $rs->fields['rtomid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Radiotherapy|'.$status_valid.'|'.$show_pacs.'|'.$show_eksp.'|'.$has_pacs_label,
           '',
           $no_order,
           // date('F d, Y',strtotime($rs->fields['tgl_order'])),
