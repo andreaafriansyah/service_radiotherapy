@@ -1,30 +1,42 @@
 <div class="row">
 	<div class="col col-md-12 smart-form">
-		<header class="form-header mp3">{{Form Konsul Pasien}}</header>
+		<header class="form-header mp3">{{Form Konsul Pasien / Rujuk Internal}}</header>
 
 		<form class="smart-form">
 			<fieldset>
 				<section>
 					<div class="row">
-						<label class="label col col-2"> {{Untuk Registrasi}} </label>
+						<label class="label col col-2"> {{Jenis Pelayanan}} </label>
 						<div class="col col-10">
 							<div class="inline-group">
 								<label class="radio">
-									<input type="radio" name="tipe_regis" id="tipe_regis" value="now"> <i></i> {{Sekarang}} </label>
-								<label class="radio" style="display:none">
-									<input style="display:none" type="radio" name="tipe_regis" id="tipe_regis" value="next"> <i></i> {{Selanjutnya}} </label>
+									<input type="radio" name="jenis_pelayanan" id="jenis_pelayanan" value="konsul_internal"> <i></i>
+									{{Konsul Internal}} 
+								</label>
+								<label class="radio" title="Rujuk Internal apabila diagnosis/kondisi rujukan berbeda dengan diagnosis pasien saat ini.">
+									<input type="radio" name="jenis_pelayanan" id="jenis_pelayanan" value="rujuk_internal"> <i></i>
+									{{Rujuk Internal}} 
+								</label>
 							</div>
 						</div>
 					</div>
 				</section>
 
-				<section class="sec-tgl-konsul hidden">
+				<section class="sec-tgl-konsul">
 					<div class="row">
 						<label class="label col col-2"> {{Tgl. Konsul}} </label>
-						<div class="col col-3">
-							<label class="input"> <i class="icon-append fa fa-calendar"></i>
-								<input type="text" name="tgl_konsul" id="tgl_konsul" class="datepicker text-center input-sm" data-dateformat='dd-mm-yy'>
-							</label>
+						<div class="col col-10">
+							<div class="inline-group">
+								<label class="input" style="width: 30%; display: inline-flex"> <i
+										class="icon-append fa fa-calendar"></i>
+									<input type="text" name="tgl_konsul" id="tgl_konsul"
+										class="datepicker text-center input-sm" data-dateformat='dd-mm-yy'>
+								</label>
+								<label style="margin-left: 20px;">
+									<input type="checkbox" name="konsul_now" id="konsul_now"> <i></i>
+									{{Sekarang}}
+								</label>
+							</div>
 						</div>
 					</div>
 				</section>
@@ -47,6 +59,18 @@
 						<div class="col col-6">
 							<label class="textarea">
 								<textarea name="diagnosa_perujuk" id="diagnosa_perujuk"></textarea>
+								<i></i>
+							</label>
+						</div>
+					</div>
+				</section>
+
+				<section class="sec-diagnosa-ft">
+					<div class="row">
+						<label class="label col col-2"> {{Diagnosa Free Text}} </label>
+						<div class="col col-6">
+							<label class="textarea">
+								<textarea name="diagnosa_ft" id="diagnosa_ft"></textarea>
 								<i></i>
 							</label>
 						</div>
@@ -76,113 +100,129 @@
 
 <script type="text/javascript">
 	if ($.fn.datepicker) {
-		$('.datepicker').each(function() {
+		$('.datepicker').each(function () {
 
 			var $this = $(this),
 				dataDateFormat = $this.attr('data-dateformat') || 'dd.mm.yy';
 
 			$this.datepicker({
-				dateFormat : dataDateFormat,
-				prevText : '<i class="fa fa-chevron-left"></i>',
-				nextText : '<i class="fa fa-chevron-right"></i>',
+				dateFormat: dataDateFormat,
+				prevText: '<i class="fa fa-chevron-left"></i>',
+				nextText: '<i class="fa fa-chevron-right"></i>',
 			});
-			
+
 			//clear memory reference
 			$this = null;
 		});
 	}
 
 	/* ketika memilih tipe regis jalankan beberapa kondisi */
-	$(document).off('click','#tipe_regis').on('click', '#tipe_regis', function(){
+	$(document).off('click', '#jenis_pelayanan').on('click', '#jenis_pelayanan', function () {
 		var val = $(this).val();
 		var e_tgl = $('.sec-tgl-konsul');
-		var e_dok = $('.sec-dok-perujuk');
-		if ( val == 'now' ) {
-			$(e_tgl).addClass('hidden');
-			$(e_dok).removeClass('hidden');
+		var is_bpjs = '{IS_BPJS}'
 
+		var today = new Date();
+		if(val == 'konsul_internal'){
+			today.setDate(today.getDate() + 1);
+		}else{
+			if(is_bpjs == 1){
+				today.setDate(today.getDate() + 7);
+			}else{
+				today.setDate(today.getDate() + 1);
+			}
+		}
+		var dd = today.getDate();
+		var mm = today.getMonth() + 1;
+
+		var yyyy = today.getFullYear();
+		if (dd < 10)
+			dd = '0' + dd;
+
+		if (mm < 10)
+			mm = '0' + mm;
+
+		var today = dd + '-' + mm + '-' + yyyy;
+
+		$('#tgl_konsul').val(today);
+		$('#tgl_konsul').trigger('change');
+	});
+
+	$(document).off('click', '#konsul_now').on('click', '#konsul_now', function () {
+		if ($(this).is(':checked')) {
 			var today = new Date();
 			var dd = today.getDate();
-			var mm = today.getMonth()+1;
+			var mm = today.getMonth() + 1;
 
 			var yyyy = today.getFullYear();
-			if( dd < 10 )
-			    dd = '0' + dd;
+			if (dd < 10)
+				dd = '0' + dd;
 
-			if( mm < 10 )
-			    mm = '0' + mm;
+			if (mm < 10)
+				mm = '0' + mm;
 
-			var today = dd+'-'+mm+'-'+yyyy;
+			var today = dd + '-' + mm + '-' + yyyy;
 
 			$('#tgl_konsul').val(today);
 			$('#tgl_konsul').trigger('change');
-		} else if ( val == 'next' ) {
-			$(e_tgl).removeClass('hidden');
-			$(e_dok).addClass('hidden');
 		}
 	});
 
 	/* ketika tanggal konsul berubah maka ambil jadwal dokter sesuai tanggal yg dipilih */
-	$(document).off('change', '#tgl_konsul').on('change', '#tgl_konsul', function(){
+	$(document).off('change', '#tgl_konsul').on('change', '#tgl_konsul', function () {
 		var tgl = $(this).val();
-		var el 	= $('#combo-dokter');
+		var el = $('#combo-dokter');
 		var e_dok = $('.sec-dok-perujuk');
 		$.ajax({
 			url: '{RELPATH}/modules/patient',
-			data: {cmd:'getJadwalDokterByTgl', tgl:tgl, ajax:true},
+			data: { cmd: 'getJadwalDokterByTgl', tgl: tgl, ajax: true },
 			dataType: 'JSON',
-			success: function(data) {
+			success: function (data) {
 				$(el).html(data.data);
 				$(e_dok).removeClass('hidden');
-        $('#konsul_dsid').select2({
-          dropdownParent: $('#myModal')
-        });
+				$('#konsul_dsid').select2({
+					dropdownParent: $('#myModal')
+				});
 
-        /* myTask : multi konsul dokter */
+				/* myTask : multi konsul dokter */
 				// ini kenapa ga dihapus, karena buat contekan >>>> $("#konsul_dsid").on("select2:select select2:unselect", function (e) {
 				$("#konsul_dsid").on("select2:selecting", function (e) {
-			    var lastVal 		= e.params.args.data.text.trim(),
-			    		jam 				= lastVal.match(/\((.*)\)/).pop(),
-			    		spl_jam 		= jam.split(' - '),
-			    		raw_start 	= spl_jam[0],
-			    		start_hour 	= raw_start.split('.')[0],
-			    		start_min 	= raw_start.split('.')[1],
-			    		raw_end 		= spl_jam[1],
-			    		end_hour 		= raw_end.split('.')[0],
-			    		end_min 		= raw_end.split('.')[1];
+					var lastVal = e.params.args.data.text.trim(),
+						jam = lastVal.match(/\((.*)\)/).pop(),
+						spl_jam = jam.split(' - '),
+						raw_start = spl_jam[0],
+						start_hour = raw_start.split('.')[0],
+						start_min = raw_start.split('.')[1],
+						raw_end = spl_jam[1],
+						end_hour = raw_end.split('.')[0],
+						end_min = raw_end.split('.')[1];
 
-			    var now = new Date();
+					var now = new Date();
 
-	    		var start = new Date();
-	    				start.setHours(start_hour-'{tol_start_hour}');
-	    				start.setMinutes(start_min-'{tol_start_min}');
+					var start = new Date();
+					start.setHours(start_hour - '{tol_start_hour}');
+					start.setMinutes(start_min - '{tol_start_min}');
 
-  				var end = new Date();
-	    				end.setHours(end_hour+'{tol_end_hour}');
-	    				end.setMinutes(end_min+'{tol_end_min}');
+					var end = new Date();
+					end.setHours(end_hour + '{tol_end_hour}');
+					end.setMinutes(end_min + '{tol_end_min}');
 					//end.setHours(end_hour);
-                                        //end.setMinutes(end_min);
-			//alert(end);
-	    		if ( now < start ) {
-	    			alert('Praktek dokter belum dimulai');
-			    	return false;
-	    		} else if ( now > end ) {
-	    			alert('Praktek dokter telah selesai');
-			    	return false;
-	    		}
+					//end.setMinutes(end_min);
+					//alert(end);
+					
 				});
 			}
 		});
 	});
 
 	/* cek jika user langsung mengisi diagnosa perujuk tapi belum memilih tipe regis */
-	$(document).on('focus', '#diagnosa_perujuk', function(){
-		if ( !$("input[name=tipe_regis]").is(":checked") ) {
+	$(document).on('focus', '#diagnosa_perujuk', function () {
+		if (!$("input[name=jenis_pelayanan]").is(":checked")) {
 			$.bigBox({
-				title : "Waktu registrasi belum dipilih",
-				content : "Silakan memlih waktu registrasi terlebih dahulu pada isian <br /> 'Untuk Registrasi'",
-				color : "#E43C3A",
-				icon : "fa fa-warning shake animated"
+				title: "Waktu registrasi belum dipilih",
+				content: "Silakan memlih waktu registrasi terlebih dahulu pada isian <br /> 'Untuk Registrasi'",
+				color: "#E43C3A",
+				icon: "fa fa-warning shake animated"
 			});
 
 			$(this).blur();
@@ -197,71 +237,67 @@
 									<input type="text" name="tgl_konsul[]" id="tgl_konsul" class="datepicker text-center input-sm" data-dateformat="dd-mm-yy"> \
 								</label>';
 	}
-	
-	function insertToRegistration(el, insert=false){
-		
-		/*if ( $(el).length == 0 ) {
-			alert('Element ' +el+ ' tidak ada, pastikan initialize element sudah benar');
-			return false;
-		}*/
 
+	function insertToRegistration(el, insert = false) {
 		/* cek dulu value2 nya jangan ada yg kosong */
-		var tipe = $('#tipe_regis:checked').val();
-		var tgl  = $('#tgl_konsul').val();
+		var tipe = $('#jenis_pelayanan:checked').val();
+		var tgl = $('#tgl_konsul').val();
 		var dsid = $('#konsul_dsid').val();
 		var diag = $('#diagnosa_perujuk').val();
 		var cttn = $('#catatan').val();
+		var konsul_now = $('#konsul_now:checked').val();
 
-		if ( tipe == '' || tgl == '' || dsid == '' || diag == '' ) {
+		if (tipe == '' || tgl == '' || dsid == '' || diag == '') {
 			$.bigBox({
-				title : "Isian belum lengkap",
-				content : "Isian belum terisi semua, silakan lengkapi semua inputan yg tersedia untuk melanjutkan proses",
-				color : "#E43C3A",
-				icon : "fa fa-warning shake animated"
+				title: "Isian belum lengkap",
+				content: "Isian belum terisi semua, silakan lengkapi semua inputan yg tersedia untuk melanjutkan proses",
+				color: "#E43C3A",
+				icon: "fa fa-warning shake animated"
 			});
 			return false;
 		}
 
 		var text_selected = '';
-		
-		$.each(dsid, function(){
-			text_selected += $('#konsul_dsid option[value='+this+']').text() + '\n';
+
+		$.each(dsid, function () {
+			text_selected += $('#konsul_dsid option[value=' + this + ']').text() + '\n';
 		});
 		var txt = text_selected + 'Tgl: ' + tgl + '\n';
 
-		if ( cttn.trim() )
+		if (cttn.trim())
 			txt += 'Catatan : ' + cttn;
 
-		if ( insert ) {
+		if (insert) {
 
 			var data = {
 				cmd: 'apiSaveKonsulNew',
-				regpid: {REGPID},
+				regpid: { REGPID },
 				tipe_regis: tipe,
 				tgl_konsul: tgl,
 				konsul_dsid: dsid,
 				diagnosa_perujuk: diag,
-				catatan: cttn
+				catatan: cttn,
+				konsul_now: konsul_now
 			};
 
 			$.ajax({
 				url: '{RELPATH}/modules/patient',
 				data: data,
 				dataType: 'JSON',
-				success: function(d) {
-					if ( d.success ) {
+				success: function (d) {
+					if (d.success) {
 
 						/* set value to el */
 						$(el).html(txt);
 						$(el).text(txt);
 						$(el).val(txt);
 
-						if ( typeof PatientNotes != "undefined" ) {
+						if (typeof PatientNotes != "undefined") {
 							$.bigBox({
-								title : 'Konsul berhasil di proses',
-								content : 'Pasien telah dikonsulkan, dan dokter konsul sudah bisa mengakses data pasien',
-								color : "#65B065",
-								icon : "fa fa-check",
+								title: 'Konsul berhasil di proses',
+								content: 'Pasien telah dikonsulkan, dan dokter konsul sudah bisa mengakses data pasien',
+								color: "#65B065",
+								icon: "fa fa-check",
 								timeout: 3000
 							});
 						}
@@ -275,12 +311,12 @@
 						console.log(d.msg);
 					}
 				},
-				error: function(xhr, stat, err) {
+				error: function (xhr, stat, err) {
 					$.bigBox({
-						title : "Terdapat kesalahan saat proses konsul",
-						content : xhr.responseText,
-						color : "#E43C3A",
-						icon : "fa fa-warning shake animated"
+						title: "Terdapat kesalahan saat proses konsul",
+						content: xhr.responseText,
+						color: "#E43C3A",
+						icon: "fa fa-warning shake animated"
 					});
 					return false;
 				}

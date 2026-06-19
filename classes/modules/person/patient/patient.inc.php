@@ -1941,6 +1941,19 @@ function sub_print_SOAP($base)/*{{{*/
                                         $hrefx  = "?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."&is_janji=".$is_janji."";
                                 }
 
+								$from_triase = $this->get_var('from_triase', '', 'txt');
+								$ptrid_ref   = $this->get_var('ptrid', '', 'int');
+
+								if ($from_triase == 't') {
+									$pilih_btn = "<a href='?mod=patient_admit_ugd&cmd=admit_ugd&is_perj=false&pid={$rs->fields['pid']}&tipe=1&ptrid={$ptrid_ref}' 
+													class='btn btn-primary btn-sm'
+													onClick=\"NewWindow(this.href,'register_igd','1000','650','yes');window.close();return false;\">
+													Gunakan Data Ini
+												</a>";
+								} else {
+									$pilih_btn = "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>";
+								}
+
                                 $tpl->assignDynamic('row', array(
                                 'VPID'  => $rs->fields['pid'],
                                 'VNORM' => $this->get_medical_record_id($rs->fields['pid']),
@@ -1956,7 +1969,8 @@ function sub_print_SOAP($base)/*{{{*/
                                 'BPLACE' => "&nbsp;". $rs->fields['birth_place'],
                                 'BIRTH' => "&nbsp;". $d->isodate2date($rs->fields['date_birth']),
                                         'PENJAMIN' => $this->get_firm_name($base,$rs->fields['ifirm_id']),
-                                'PILIH' => "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>",
+                                //'PILIH' => "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>",
+								'PILIH' => $pilih_btn,
                                         'NIK' => $rs->fields['nat_id_nr'],
                                 'NOTELP' => $rs->fields['mobile_nr1'],
                                 ));
@@ -2067,6 +2081,10 @@ function sub_print_SOAP($base)/*{{{*/
                                                                 $sourceRows .= '</tr>';
                                                         }
                                                 }
+
+												$from_triase = $this->get_var('from_triase', '', 'txt');
+												$ptrid_ref   = $this->get_var('ptrid', '', 'int');
+												
                                                if(count($dataPatient) == 1 && $hasThisSite)
                                                 {
                                                         $sd = $ed = date("Y-m-d");
@@ -2142,14 +2160,36 @@ function sub_print_SOAP($base)/*{{{*/
 
                                                         $is_janji = ($this->get_var('is_janji','','txt')!='')?$this->get_var('is_janji','','txt'):'f';
 
-                                                        die('<script language="javascript">
-                                                                window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$rm_site.'\');
-                                                        </script>');
+														if ($from_triase != 't') {
+															die('<script language="javascript">
+																	window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$rm_site.'\');
+															</script>');
+														}
 
                                                         $this->Q['pid'] = $rm_site;
                                                         $this->Q['cmd'] = 'view_detail';
                                                         return $this->sub_patient_detail($base);
                                                 }
+
+												if ($from_triase == 't') {
+													if ($hasThisSite) {
+														// Pasien sudah punya RM di site ini → langsung ke admit_ugd
+														$btn_gunakan = "<a href='?mod=patient_admit_ugd&cmd=admit_ugd&is_perj=false&pid={$rm_site}&tipe=1&ptrid={$ptrid_ref}'
+																		class='btn btn-primary btn-sm'
+																		onClick=\"NewWindow(this.href,'register_igd','1000','650','yes');window.close();return false;\">
+																		Gunakan Data Ini
+																		</a>";
+													} else {
+														// Pasien hanya ada di site lain → arahkan ke person_add dengan prefill
+														$btn_gunakan = "<a href='?mod=person_add&ptrid={$ptrid_ref}&from_konsol=t&pid_pusat={$rm_pusat}'
+																		class='btn btn-warning btn-sm'
+																		onClick=\"NewWindow(this.href,'register_igd','1000','650','yes');window.close();return false;\">
+																		Daftarkan dengan Data Ini
+																		</a>";
+													}
+												} else {
+													$btn_gunakan = ''; // tampilan normal, tidak ada tombol tambahan
+												}
 
                                                 $tpl->assignDynamic('row_konsol', array(
                                                         'num'   => $nom++,
@@ -2174,6 +2214,7 @@ function sub_print_SOAP($base)/*{{{*/
                                                         'con_kecamatan_ktp' => $row['kecamatan_ktp'],
                                                         'con_kabupaten_ktp' => $row['kabupaten_ktp'],
                                                         'con_province_ktp' => $row['province_ktp'],
+														'con_btn_gunakan' => $btn_gunakan,
                                                 ));
                                                 $tpl->parseConcatDynamic('row_konsol');
                                         }
@@ -2555,6 +2596,7 @@ WHERE A.did=0";
 	          	$base->getLang('Pasien Luar') => '?mod=patient_select&pid=0&cmd=view_detail&'. MYSID,
 	          	$base->getLang('Pendaftaran Bayi').'' => '?mod=daftar_bayi&'. MYSID,
 	          	$base->getLang('Verifikasi Pasien Baru') => '?mod=verifikasi_pasien_baru&'. MYSID,
+				$base->getLang('Pendaftaran IGD dari Triase') => '?mod=daftar_igd&cmd=list_pasien_triase&'. MYSID,
 	        )),
 	        $base->getLang('Pasien yg Sudah Daftar') => array('pasien_terdaftar.png','?mod=patient_inside&search=yes&status=1&'. MYSID),
 			$base->getLang('Perjanjian') => array('perjanjian.png', array(
@@ -2584,6 +2626,7 @@ WHERE A.did=0";
 	          	$base->getLang('Pasien Luar') => '?mod=patient_select&pid=0&cmd=view_detail&'. MYSID,
 	          	$base->getLang('Pendaftaran Bayi').'' => '?mod=daftar_bayi&'. MYSID,
 	          	$base->getLang('Verifikasi Pasien Baru') => '?mod=verifikasi_pasien_baru&'. MYSID,
+				$base->getLang('Pendaftaran IGD dari Triase') => '?mod=daftar_igd&cmd=list_pasien_triase&'. MYSID,
 		  	 	#$base->getLang('Backup Data Identitas') => '?mod=backup_rm_adm&cmd=list_rm_tobackup&'. MYSID,//cv
 	          	#$base->getLang('Restore Data Identitas') => '?mod=backup_rm_adm&cmd=backup_rm_list&'. MYSID,//cv
 	        )),
@@ -13810,7 +13853,7 @@ WHERE A.did=0";
 
     function sub_patient_inside($base)/*{{{*/
     {		
-		//$base->db->debug=true;
+		//if($this->S['userdata']->pid == 1) $base->db->debug=true;
 		if(($this->get_var('mod') == 'bloodbank_order') || ($this->get_var('mod') == 'hemodialisa_order')) {
 			$tpl = $base->_get_tpl('patient_list_rawat2.html');
 			$vsearch = $this->get_var('search');
@@ -13906,17 +13949,15 @@ WHERE A.did=0";
 	
 	if($vsearch == '') {
 		$sql = 'SELECT		b.doctor_id,a.pid
-							--,x.name_real AS nama_dokter
 							,a.name_real,
                             a.name_family,a.name_marga,a.pid,a.addr_str,a.addr_str1,a.sex,b.ifirm_id,
                             b.regpid,b.reg_date,b.current_dept_nr,b.is_inpatient,b.is_icu,
                             (SELECT c.name_short FROM department c WHERE c.did=b.current_dept_nr) as dept,                            
                             b.nama_bebas,b.alamat_bebas,b.sex_bebas,b.current_bed_nr,
-														b.surat_jamin_masuk
-														,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.reg_date
-														, b.firm_txt
+							b.surat_jamin_masuk
+							,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.reg_date
+							, b.firm_txt
                         FROM person a,regpatient b
-							--,person x
                         WHERE 1=2';
 		$rs = $base->dbQuery($sql);
 		$tpl->assign('PREVNEXT','');
@@ -13924,20 +13965,21 @@ WHERE A.did=0";
     } 
 	else 
 	{
-	   $sql = "SELECT	b.doctor_id,a.pid,a.name_real
-	   					--,x.name_real AS nama_dokter
-						, a.name_family,a.name_marga,a.pid,a.addr_str,addr_str1,a.sex,b.ifirm_id,
-                        b.regpid,b.reg_date,b.current_dept_nr,b.is_inpatient,b.is_icu,
-                        (SELECT c.name_short FROM department c WHERE c.did=b.current_dept_nr) as dept,                            
-												b.nama_bebas,b.alamat_bebas,b.sex_bebas,b.current_bed_nr,b.is_discharged,
-												b.surat_jamin_masuk,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.no_reg as regnum 
-												, b.firm_txt
-               FROM 	person a,regpatient b
-			   			--,person x
-               WHERE   	
-			   			--x.pid = b.doctor_id AND
-                        a.pid=b.pid $addsql 
-						AND b.is_perjanjian='f'
+	   $sql = "SELECT b.doctor_id,a.pid,a.name_real
+					, a.name_family,a.name_marga,a.pid,a.addr_str,a.addr_str1,a.sex,b.ifirm_id,
+					b.regpid,b.reg_date,b.current_dept_nr,b.is_inpatient,b.is_icu,
+					e.name_short as dept,                            
+					b.nama_bebas,b.alamat_bebas,b.sex_bebas,b.current_bed_nr,b.is_discharged,
+					b.surat_jamin_masuk,b.surat_jamin_nomor,b.urutan,a_counter,v_counter, a.old_rm, b.no_reg as regnum 
+					, b.firm_txt,  (CASE WHEN b.peid IS NOT NULL THEN b.is_rujuk 
+                              WHEN b.peid is null AND b.referrer_internal_dr IS NOT NULL THEN b.is_rujuk END) as is_rujuk, 
+					(case when d.pid = 0 then '' else d.name_real end) as nama_perujuk	
+               	FROM regpatient b
+		LEFT JOIN person a ON a.pid = b.pid
+		LEFT JOIN perjanjian_for_backup c ON c.peid = b.peid
+              	LEFT JOIN person d ON d.pid = (CASE WHEN b.peid IS NOT null and c.is_rujuk is true THEN c.create_id WHEN b.peid is null AND b.referrer_internal_dr IS NOT NULL THEN b.referrer_internal_dr END)	
+				LEFT JOIN department e ON e.did = b.current_dept_nr
+               	WHERE  b.is_perjanjian='f' $addsql 
 		";		
 		// searching pasien
 		$no_rm = str_replace("-","",$this->get_var('no_rm'));
@@ -14193,170 +14235,8 @@ WHERE A.did=0";
 				}
 
                 $img = ($rs->fields['pid']==0)?$this->get_sex_image($rs->fields['sex_bebas']):$this->get_sex_image($rs->fields['sex']);
-/* 08102020 Perbaikan
-                $assesment_perawat_color = '#fff';
-                if ($rs->fields['is_inpatient'] == 't') $assesment_perawat_code = 'kode_assesmen_ranap'; // RANAP
-                elseif ($id_igd == $rs->fields['current_dept_nr']) $assesment_perawat_code = 'kode_assesmen_igd'; // UGD
-                else $assesment_perawat_code = 'kode_assesmen_rajal'; // RAJAL
 
-                $sqla = "SELECT a.adlid
-                		FROM askep_data_list a, askep_list b, configs_rs c
-                		WHERE b.alid = a.alid AND c.data = b.listcode
-                			AND c.confname = '$assesment_perawat_code'";
-                $assesment_perawat_data = $base->dbGetone($sqla);
-
-                if ($assesment_perawat_data) $assesment_perawat_color = '#2ECC71';
-
-                $cek_registrasi=$base->dbQuery("SELECT count(a.regpid),max(to_char(a.reg_date,'DD Month YYYY HH24:MI:SS')) as reg_date, b.name_real,a.is_discharged FROM regpatient a, person b WHERE a.regpid=".$rs->fields['regpid']." AND a.create_id=b.pid AND a.current_dept_nr<>57 GROUP BY b.name_real,a.is_discharged");
-                if($cek_registrasi->recordCount()==0  || $rs->fields['pid']==0) {
-                        $sysmbol_mon_registrasi = "<a href=\"#\" class=\"hint--bottom\" data-hint=\"Tidak Ada Data.\">
-                                              <div style='border:1px solid #000;width:20px;height:20px;
-                                               border-radius:100px;background:#FFFFFF'>
-                                               </div>
-                                           </a>";
-                } else {
-                        $cek_warna_mon_registrasi = $base->dbGetOne("SELECT warna FROM master_monitoring_rawat_jalan WHERE mmrjid = 1");
-                        $sysmbol_mon_registrasi = "<a href=\"#\" data-regpid='".$rs->fields['regpid']."' data-pid='".$rs->fields['pid']."' class=\"hint--bottom reg-detail\" data-hint=\"Input By : ".$cek_registrasi->fields['name_real']." [ ".$cek_registrasi->fields['reg_date']." ]\">
-                                                     <div style='border:1px solid #000;width:20px;height:20px;
-                                                     border-radius:100px;background:".$cek_warna_mon_registrasi."'>
-
-                                                     </div>
-                                                  </a>";
-                }
-
-
-            $cek_info=$base->dbQuery("SELECT count(a.regpid),max(to_char(a.create_time,'DD Month YYYY HH24:MI:SS')) as info_date, b.name_real FROM general a, person b WHERE a.regpid=".$rs->fields['regpid']." AND a.create_id::int=b.pid GROUP BY b.name_real");
-                if($cek_info->recordCount() == 0) {
-                        $sysmbol_mon_info = "<a href=\"#\" class=\"hint--bottom\" data-hint=\"Tidak Ada Data.\">
-                                              <div style='border:1px solid #000;width:20px;height:20px;
-                                               border-radius:100px;background:#FFFFFF'>
-                                               </div>
-                                           </a>";
-                } else {
-                        $cek_warna_mon_info = $base->dbGetOne("SELECT warna FROM master_monitoring_rawat_jalan WHERE mmrjid = 3");
-                        $sysmbol_mon_info = "<a href=\"#\" class=\"hint--bottom\" data-hint=\"Input By : ".$cek_info->fields['name_real']." [ ".$cek_info->fields['info_date']." ]\">
-                                                     <div style='border:1px solid #000;width:20px;height:20px;
-                                                     border-radius:100px;background:".$cek_warna_mon_info."'>
-                                                     </div>
-                                                  </a>";
-                }
-
-                $cek_soap=$base->dbQuery("SELECT count(a.regpid),max(to_char(a.diag_date,'DD Month YYYY HH24:MI:SS')) as diag_date, b.name_real FROM ops_diagnosa a, person b WHERE a.regpid=".$rs->fields['regpid']." AND a.create_id=b.pid GROUP BY b.name_real");
-                if($cek_soap->recordCount() == 0) {
-                        $sysmbol_mon_soap = "<a href=\"#\" class=\"hint--bottom\" data-hint=\"Tidak Ada Data.\">
-                                              <div style='border:1px solid #000;width:20px;height:20px;
-                                               border-radius:100px;background:#FFFFFF'>
-                                               </div>
-                                           </a>";
-                } else {
-                        $cek_warna_mon_soap = $base->dbGetOne("SELECT warna FROM master_monitoring_rawat_jalan WHERE mmrjid = 3");
-                        $sysmbol_mon_soap = "<a href=\"#\" class=\"hint--bottom\" data-hint=\"Input By : ".$cek_soap->fields['name_real']." [ ".$cek_soap->fields['diag_date']." ]\">
-                                                     <div style='border:1px solid #000;width:20px;height:20px;
-                                                     border-radius:100px;background:".$cek_warna_mon_soap."'>
-                                                     </div>
-                                                  </a>";
-                }
-
-                $sql_tdk = "SELECT count(hasil.regpid) as row,max(hasil.regpid),max(hasil.tgl_tindakan) as tgl_tindakan,max(hasil.name_real) as name_real
-                                                        FROM (
-                                                            (
-                                                                    SELECT a.regpid,max(to_char(a.tgl_tindakan,'DD Month YYYY HH24:MI:SS')) as tgl_tindakan
-                                                                        ,b.name_real
-                                                                    FROM patient_tindakan a
-                                                                        , person b
-                                                                    WHERE a.regpid=".$rs->fields['regpid']."
-                                                                        AND a.create_id=b.pid
-                                                                    GROUP BY b.name_real,a.regpid
-                                                            )
-                                                            UNION ALL
-                                                            (
-                                                                    SELECT a.regpid,max(to_char(a.order_date,'DD Month YYYY HH24:MI:SS')) as tgl_tindakan
-                                                                        ,b.name_real
-                                                                    FROM laboratory_order_chem a
-                                                                        ,person b
-                                                                    WHERE a.regpid=".$rs->fields['regpid']."
-                                                                        AND a.create_id=b.pid
-                                                                    GROUP BY b.name_real,a.regpid
-                                                            )
-                                                            UNION ALL
-                                                            (
-                                                                    SELECT a.regpid,max(to_char(a.tgl_order,'DD Month YYYY HH24:MI:SS')) as tgl_tindakan
-                                                                        ,b.name_real
-                                                                    FROM radiologi_order a
-                                                                        ,person b
-                                                                    WHERE a.regpid=".$rs->fields['regpid']."
-                                                                        AND a.create_id=b.pid
-                                                                    GROUP BY b.name_real,a.regpid
-                                                            )
-                                                        ) hasil";
-                // $cek_tindakan = $base->dbQuery("SELECT count(a.regpid),max(to_char(a.tgl_tindakan,'DD Month YYYY HH24:MI:SS')) as tgl_tindakan, b.name_real FROM patient_tindakan a, person b WHERE a.regpid=".$rs->fields['regpid']." AND a.create_id=b.pid GROUP BY b.name_real");
-                $cek_tindakan = $base->dbQuery($sql_tdk);
-                if($cek_tindakan->recordCount() == 0 || $cek_tindakan->fields['row'] == 0) {
-                        $sysmbol_mon_tindakan = "<a href=\"#\" class=\"hint--bottom\" data-hint=\"Tidak Ada Data.\">
-                                              <div style='border:1px solid #000;width:20px;height:20px;
-                                               border-radius:100px;background:#FFFFFF'>
-                                               </div>
-                                           </a>";
-                } else {
-                        $cek_warna_mon_tindakan = $base->dbGetOne("SELECT warna FROM master_monitoring_rawat_jalan WHERE mmrjid = 7");
-                        $sysmbol_mon_tindakan = "<a href=\"#\" class=\"hint--left\" data-hint=\"Input By : ".$cek_tindakan->fields['name_real']." [ ".$cek_tindakan->fields['tgl_tindakan']." ]\">
-                                                     <div style='border:1px solid #000;width:20px;height:20px;
-                                                     border-radius:100px;background:".$cek_warna_mon_tindakan."'>
-                                                     </div>
-                                                  </a>";
-                }
-
-                 $cek_apotek = $base->dbQuery("SELECT count(a.noreg),max(to_char(a.tanggal,'DD Month YYYY HH24:MI:SS')) as tanggal, b.name_real FROM transaksi a, person b WHERE a.noreg=".$rs->fields['regpid']." AND a.create_id=b.pid GROUP BY b.name_real");
-                if($cek_apotek->recordCount() == 0) {
-                        $sysmbol_mon_apotek = "<a href=\"#\" class=\"hint--bottom\" data-hint=\"Tidak Ada Data.\">
-                                              <div style='border:1px solid #000;width:20px;height:20px;
-                                               border-radius:100px;background:#FFFFFF'>
-                                               </div>
-                                           </a>";
-                } else {
-                        $cek_warna_mon_apotek = $base->dbGetOne("SELECT warna FROM master_monitoring_rawat_jalan WHERE mmrjid = 4");
-                        $sysmbol_mon_apotek = "<a href=\"#\" class=\"hint--left\" data-hint=\"Input By : ".$cek_apotek->fields['name_real']." [ ".$cek_apotek->fields['tanggal']." ]\">
-                                                     <div style='border:1px solid #000;width:20px;height:20px;
-                                                     border-radius:100px;background:".$cek_warna_mon_apotek."'>
-                                                     </div>
-                                                  </a>";
-                }
-
-                $cek_bill = $base->dbQuery("SELECT count(a.regpid),max(to_char(a.bill_date,'DD Month YYYY HH24:MI:SS')) as bill_date, b.name_real FROM bill_patient a, person b WHERE a.regpid=".$rs->fields['regpid']." AND a.create_id=b.pid GROUP BY b.name_real");
-                if($cek_bill->recordCount() == 0) {
-                        $sysmbol_mon_bill = "<a href=\"#\" class=\"hint--left\" data-hint=\"Tidak Ada Data.\">
-                                              <div style='border:1px solid #000;width:20px;height:20px;
-                                               border-radius:100px;background:#FFFFFF'>
-                                               </div>
-                                           </a>";
-                } else {
-                        $cek_warna_mon_bill = $base->dbGetOne("SELECT warna FROM master_monitoring_rawat_jalan WHERE mmrjid = 5");
-                        $sysmbol_mon_bill = "<a href=\"#\" class=\"hint--left\" data-hint=\"Input By : ".$cek_bill->fields['name_real']." [ ".$cek_bill->fields['bill_date']." ]\">
-                                                     <div style='border:1px solid #000;width:20px;height:20px;
-                                                     border-radius:100px;background:".$cek_warna_mon_bill."'>
-                                                     </div>
-                                                  </a>";
-                }
-
-
-                $cek_payment = $base->dbQuery("SELECT count(a.regpid),max(to_char(a.bill_date,'DD Month YYYY HH24:MI:SS')) as bill_date, b.name_real FROM bill_patient a, person b WHERE a.regpid=".$rs->fields['regpid']." AND a.is_closed='t' AND a.create_id=b.pid GROUP BY b.name_real");
-                if($cek_payment->recordCount() == 0) {
-                        $sysmbol_mon_payment = "<a href=\"#\" class=\"hint--left\" data-hint=\"Tidak Ada Data.\">
-                                              <div style='border:1px solid #000;width:20px;height:20px;
-                                               border-radius:100px;background:#FFFFFF'>
-                                               </div>
-                                           </a>";
-                } else {
-                        $cek_warna_mon_payment = $base->dbGetOne("SELECT warna FROM master_monitoring_rawat_jalan WHERE mmrjid = 6");
-                        $sysmbol_mon_payment = "<a href=\"#\" class=\"hint--left\" data-hint=\"Input By : ".$cek_payment->fields['name_real']." [ ".$cek_payment->fields['bill_date']." ]\">
-                                                     <div style='border:1px solid #000;width:20px;height:20px;
-                                                     border-radius:100px;background:".$cek_warna_mon_payment."'> 
-                                                     
-                                                     </div>
-                                                  </a>";
-                }
-	 */
-    $assesment_perawat_color = '#fff';
+			    $assesment_perawat_color = '#fff';
                 if ($rs->fields['is_inpatient'] == 't') $assesment_perawat_code = 'kode_assesmen_ranap'; // RANAP
                 elseif ($id_igd == $rs->fields['current_dept_nr']) $assesment_perawat_code = 'kode_assesmen_igd'; // UGD
                 else $assesment_perawat_code = 'kode_assesmen_rajal'; // RAJAL
@@ -14554,6 +14434,13 @@ WHERE A.did=0";
                 }
                 //NEW TASK :: FT3 - Tambahkan kolom LAB dan Radiologi pada monitoring pasien yang sudah daftar
 
+				$rujukan_txt = '';
+				if ($rs->fields['is_rujuk'] == 't'){
+					$rujukan_txt = "<br><font color='red'>Rujuk Internal dari : ".$rs->fields['nama_perujuk']." </font>";
+				}else if($rs->fields['is_rujuk'] == 'f' && $rs->fields['nama_perujuk'] != ''){
+					$rujukan_txt = "<br><font color='red'>Konsul Internal dari : ".$rs->fields['nama_perujuk']." </font>";
+				}
+
             $tpl->assignDynamic('row', array(
 				'VNORM'   		=> $this->get_medical_record_id($rs->fields['pid']),
 				'VOLDRM'   		=> ($rs->fields['old_rm']!='') ? '<br><font color="red">['.$rs->fields['old_rm']."]</font>" : "",
@@ -14596,6 +14483,7 @@ WHERE A.did=0";
 				'HREF'    		=> ($rs->fields['pid']==0)?$href2:$href1,
 				'HREFOLD'			=> $hrefold,
 				'VNAMA'   		=> ($rs->fields['pid']==0)?$nama2:$nama1,
+				'VRUJUK_TXT'		=> $rujukan_txt,
         'VICON'         => ($this->get_var('cetak')=='yes')?"":'<img src="images/icon/'.$img.'" title="'.$this->get_sex($rs->fields['sex']).'" />',
 				'VPRSHN'  		=>  $vprshn,
 				'VSRT_JAMIN'	=> $sjm,
@@ -23172,7 +23060,8 @@ WHERE A.did=0";
 		$on_ch_pasien_tipe .= '&reload=yes&'.MYSID;
 		// echo $on_ch_pasien_tipe;
 		$ifirm_id_v=$this->get_var('ifirm_id',$firm_id_upid);
-		$pasien_tipe = $this->get_var('pasien_tipe', 'umum', 'txt');
+		$peid = $this->get_var('peid', '', 'int');
+		$pasien_tipe = $this->get_var('pasien_tipe', '', 'txt');
 		$direct_change = $this->get_var('direct_change', '', 'txt');
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
@@ -23195,7 +23084,10 @@ WHERE A.did=0";
 					}else{
 						$pasien_tipe = 'perusahaan';
 					}
+				} else {
+                                        $pasien_tipe = 'umum';
 				}
+
 				$data_lain = json_decode($data_perjanjian->fields['data_lain']);
 			}
 		}
@@ -23209,7 +23101,6 @@ WHERE A.did=0";
 
 		$no_ktp = $rs->fields['no_ktp'];
 		// ------------------------------------------------
-		$peid = $this->get_var('peid', '', 'int');
 		
 		$id_perujuk_luar = $this->get_var('id_perujuk_luar', '', 'txt');			
 		
@@ -23318,6 +23209,7 @@ WHERE A.did=0";
 		$on_ch.="&phone_call=".$this->get_var('phone_call', '', 'txt');
 		$on_ch.='&catatan='.$this->get_var('catatan', '', 'txt');
 		$on_ch.='&peid='.$this->get_var('peid', '', 'int');
+		$on_ch.='&ptrid='.$this->get_var('ptrid', '', 'int');
 
 		if($upid==0)
 		{
@@ -41630,7 +41522,7 @@ $tpl->assign(array(
 		}
 	}/*}}}*/
 
-   function sub_his_alergi_pasien($base)
+ 	function sub_his_alergi_pasien($base)
     {
 		$tpl = $base->_get_tpl('his_alergi_pasien.html');
 
@@ -41667,6 +41559,49 @@ $tpl->assign(array(
 				'VSEV' => $dataSnomed ? $dataSnomed['severity'] : $sev,
 				'VCLINICAL' => $dataSnomed ? $dataSnomed['clinical'] : '',
 				'VSTAT' => $dataSnomed ? $dataSnomed['verif_stat'] : '',
+        	));
+      		$tpl->parseConcatDynamic('row');
+	      	$rsa->MoveNext();
+	    }
+
+    	$this->tpl = $tpl;
+    }
+
+	function sub_history_alih($base)
+    {
+		$tpl = $base->_get_tpl('riwayat_alih_rawat.html');
+
+		$tpl->defineDynamicBlock('row');
+		$pid = $this->get_var('pid');
+		$regpid = $this->get_var('regpid');
+
+		if(!$regpid){
+			die("<script languange='javascript'>alert('Harap Pilih Registrasi Terlebih Dahulu.');window.opener.location.reload();window.close();</script>");
+		}
+
+		$tpl->Assign(array('NAMA' => $base->dbGetone("SELECT name_real FROM person where pid = ".$pid)));
+
+		$rsa = $base->dbQuery("SELECT a.regpid, b.name_real as dpjp_asal,  c.name_real as dpjp_baru, 
+								a.alasan, TO_CHAR(a.create_time, 'DD Month YYYY') AS tgl_alih
+						FROM history_edit_dpjp a
+						JOIN person b ON a.dpjp_from = b.pid
+						JOIN person c ON a.dpjp_to = c.pid
+						JOIN regpatient d ON a.regpid = d.regpid
+						WHERE a.regpid = $regpid ORDER BY a.create_time DESC");
+
+		if ($rsa->EOF) {
+			$tpl->Assign(array('row' => '<tr><td colspan="2" align="center">Tidak Ada History</td></tr>'));
+		}
+
+		$no = 1;
+	    while (!$rsa->EOF)
+	    {
+	      	$tpl->assignDynamic('row',array(
+        		'VNO' => $no++,
+        		'VDPJP_FROM' => $rsa->fields['dpjp_asal'],
+        		'VDPJP_TO' => $rsa->fields['dpjp_baru'],
+        		'VALASAN' => $rsa->fields['alasan'],
+				'VTGL' => $rsa->fields['tgl_alih'],
         	));
       		$tpl->parseConcatDynamic('row');
 	      	$rsa->MoveNext();

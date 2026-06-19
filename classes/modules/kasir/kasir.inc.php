@@ -1740,11 +1740,11 @@ class kasir extends modules
         
         if ($rs->fields['ada_hutang'] == '') //tambah biaya oleh kasir pd bill yg sudah lunas
         {
-            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/invoice.png" alt="'.$base->getLang('Tambah Bill Pasien').'" class="large"></a>';
+            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/invoice.png" alt="'.$base->getLang('Tambah Bill Pasien').'" class="large" onclick="return openBill(this)"></a>';
         }
         elseif (($rs->fields['is_inpatient']!='t')) //rawat jalan, belum lunas
         {
-            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/payment.png" alt="'.$base->getLang('Lihat Bill Pasien').'" class="large"></a>';
+            $fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&'.MYSID.'"><img src="img/system/icons/payment.png" alt="'.$base->getLang('Lihat Bill Pasien').'" class="large" onclick="return openBill(this)"></a>';
         }
         elseif ($rs->fields['is_inpatient']=='t') //rawat inap
         {
@@ -6047,6 +6047,16 @@ if ($this->S['userdata']->pid == 1) {
     if ($ok)
     {
       $base->db->CommitTrans();
+
+	  // S: Pengiriman Survey kepuasan
+
+	   $ifirm_id_pat = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid=".$regpid);
+
+		if ($ifirm_id_pat != 1000 && $is_inpatient == 'f') {
+			$this->sub_send_survey_kepuasan($base, $pid, $regpid);
+		}
+
+	  // E: Pengiriman Survey kepuasan
 
         // SERVICE SEND NOTIF WA KHUSUS RANAP
         //LoadClass('modules.wablas');
@@ -12300,7 +12310,7 @@ loadclass('modules.person.patient');
 				}
 
 				// SHARE SARANA
-				$amount_sarana = floatval($rs->fields['sales_rs']) + floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']);
+				$amount_sarana = floatval($rs->fields['sales_rs']) - floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']) + floatval($rs->fields['cost_jp']);	
 
 				$discount_sarana = floatval($rs->fields['sales_rs_orig']) - floatval($rs->fields['sales_rs']);
 
@@ -17807,8 +17817,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		$totum_paket = $this->format_money($base,$totum_paket);
 
 		//sql select identitas
-		$sql = "SELECT a.name_real,a.name_marga,a.title,a.addr_str1,b.* FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid AND b.regpid=$regpid)
-						WHERE (a.pid=$pid)";
+		$sql = "SELECT a.name_real,a.name_marga,a.title,a.addr_str1,b.* , vb.sep
+				FROM person a 
+				LEFT JOIN regpatient b ON (a.pid=b.pid AND b.regpid=$regpid)
+				LEFT JOIN verifikasi_bpjs vb ON b.regpid = vb.regpid
+				WHERE (a.pid=$pid)";
 		$rs = $base->dbquery($sql);
 		if ($rs->EOF)
     {
@@ -18034,6 +18047,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			$addper3 = '';
 			$disp_bpjs = "display:none;";
 		}
+
+		if($ifirm_id == $ifirm_bpjs) {
+				$display_sep = '';
+		} else {
+				$display_sep = 'none;';
+		}
 				
     $tpl->assign(array(
        /*'CONFIRMMSG'   => $confirmmsg,*/
@@ -18069,6 +18088,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'V_BILLTYPE_DSB'  => $cmb_billtype_dsb,
 				#'DISP_DRAFT'		=> ($ifirm_id!=0)?'none':'',
 				'DISP_DRAFT_ADMIN'=> (($_SESSION['userdata']->is_admin=='t')?'':'none'),
+				'VSEP' => ($rs->fields['sep']) ? $rs->fields['sep'] : '',
+				'VDISP_SEP' => $display_sep,
     ));
 
 		  $id_doc = $rs->fields['doctor_id'];
@@ -18501,7 +18522,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					$eqid = $this->get_var('eqid');	
 					if($eqid!='') 
 					{
-						$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' ORDER BY hcid";
+						$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' OR hcid IN (21,0,1) ORDER BY hcid";
 						$rss = $base->dbquery($sql);
                 		$AUTOSEL = $rss->getMenu2('newk_hcid',$req_hcid,false,false,0,'class="textbox"');
 					}
@@ -18514,13 +18535,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					
 				}
 				elseif($newk==4) {					
-					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' ORDER BY hcid";
+					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' OR hcid IN (21,0,1) ORDER BY hcid";
 					$rss = $base->dbquery($sql);
 					$AUTOSEL = $rss->getMenu2('newk_hcid',$req_hcid,false,false,0,'class="textbox"');
 				} 
 				else
                 {
-					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' ORDER BY hcid";
+					$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE AND COALESCE(is_aktif, 'f') = 't' OR hcid IN (21,0,1) ORDER BY hcid";
             		$rss = $base->dbquery($sql);
             		$AUTOSEL = $rss->getMenu2('newk_hcid',$req_hcid,false,false,0,'class="textbox" id="newk_hcid"');
 				}
@@ -20016,12 +20037,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			
 			if($jumlah_item == 0 && $rs->fields['is_discharged'] == 't')
 			{
-				$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/invoice.png"/ alt="Lihat Tagihan"></a>';
+				$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/invoice.png"/ alt="Lihat Tagihan"></a>';
 			}
 			else
 			{
 				if($cek_diluarbill > 0) {
-					$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan" /></a>';
+					$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan" /></a>';
 				}
 				else
 				{
@@ -20033,9 +20054,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					}
 					
 					if($cek_close=='t')
-						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/invoice.png" alt="Lihat Tagihan"/></a>';
+						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/invoice.png" alt="Lihat Tagihan"/></a>';
 					else
-						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan"/></a>';
+						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'" onclick="return openBill(this)"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan"/></a>';
 				}
 			}
 		
@@ -20095,7 +20116,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		}
  	  else
       $tpl = $base->_get_tpl('kasir_laporan_diskon.html');
-    
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 1) ? $header_excel : ''
+    ));    
+
     $tpl->defineDynamicBlock('row');
     $disc_type = $this->get_var('disc_type');
     $doctor_id = $this->get_var('doctor_id');
@@ -20318,14 +20344,21 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
   function sub_laporan_diskon_payment($base)/*{{{*/
   {
     $tpl = $base->_get_tpl('kasir_laporan_diskon_payment.html');
-	$tpl->defineDynamicBlock(array('row','search'));
+	$tpl->defineDynamicBlock(array('row','search','only_excel'));
 
     if($this->get_var('is_excel') == 1)	{
 		  	header('content-type: application/vnd.ms-excel');
 		  	header('Content-Disposition: attachment; filename=laporan_diskon.xls');
 			$tpl->assign('search','');
-	}
+	} else {
+	$tpl->assign('only_excel','');
+}
     //$tpl->defineDynamicBlock('row');
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 1) ? $header_excel : ''
+    ));
 
     $disc_type = $this->get_var('disc_type');
     $doctor_id = $this->get_var('doctor_id');
@@ -20508,6 +20541,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'DISC'     => $base->getLang('Diskon'),
       'DIBAYAR'  => $base->getLang('Dibayar'),
       'TITLE'     => strtoupper($base->getLang('Laporan Diskon Payment')),
+      'PERIODE'	=> 'Periode: '.date('d F Y', strtotime($dates['start'])) . ' - ' . date('d F Y', strtotime($dates['end'])),
       'NAMA_DR' => $base->getLang('Nama Dokter'),
       'BILL_DATE' => $base->getLang('Tgl. Tagihan'),
 			'KASIR' => $base->getLang('Nama Kasir'),
@@ -20545,7 +20579,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $acc_no = $this->get_var('acc_no');
     $trans_from = $this->get_var('trans_from');
     $tipe = $this->get_var('tipe',0);
-    
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 't') ? $header_excel : ''
+    ));    
+
     $dates = $this->getDateRange(); 
     $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
           "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
@@ -20685,6 +20724,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'VACC_NO' => $acc_no,
       'VTRANS_FROM' => $trans_from,
       'VSUBTOTAL'  => $this->format_money($base, $subtotal),
+      'PERIODE' => 'Periode: '.date('d F Y', strtotime($dates['start'])).' - '.date('d F Y', strtotime($dates['end'])),
     ));
     
     $this->tpl = $tpl;
@@ -20738,8 +20778,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 		function sub_edit_cc($base)/*{{{*/
 		{
-			//$base->db->debug = true;
-            $tpl = $base->_get_tpl('edit_cc.html');
+			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	            	$tpl = $base->_get_tpl('edit_cc.html');
 			$tpl->defineDynamicBlock('row');			
 			$regpid = $this->get_var('regpid');
 			$bpid = $this->get_var('bpid');
@@ -21379,6 +21419,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
      	else
           $tpl = $base->_get_tpl('kasir_laporan_edit_penjamin.html');
         $tpl->defineDynamicBlock('row');  
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_excel' => ($this->get_var('is_excel') == 1) ? $header_excel : ''
+    ));
+
         $dp = new dateparse();
         $start      = $this->get_var('tgl1',date('d-m-Y'));
         $end        = $this->get_var('tgl2',date('d-m-Y'));
@@ -21560,6 +21606,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               'CBO_PENJAMIN'    => $cbo_firm,
               'CBO_PENJAMIN_A'	=> $cbo_firm1,
               'DISP'            => ($this->get_var('ifirm_id')!='')?'' : 'none',
+	      'PERIODE'	=> 'Periode: ' . date('d F Y', strtotime($start)).' - '.date('d F Y', strtotime($end)),
         ));
         $this->tpl = $tpl;
   }/*}}}*/	
@@ -28361,6 +28408,100 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 	}
 	//FT-141131-TC50335
 
+
+  function sub_send_survey_kepuasan($base, $pid, $regpid)
+	{
+		// Cek Sudah pernah terkirim dan sukses?
+		$sudah_terkirim = $base->dbGetOne("
+			SELECT COUNT(1) FROM survey_log
+			WHERE regpid = $regpid
+			AND status = 'sukses'
+		");
+
+		if ($sudah_terkirim > 0) return; // Skip, agar tidak terkirim lagi
+
+		$sql = "
+			SELECT 
+				p.name_real AS nama_pasien,
+				COALESCE(p.mobile_nr1, p.mobile_nr) AS phone
+			FROM person p
+			WHERE p.pid = $pid
+			LIMIT 1
+		";
+		$rs = $base->dbQuery($sql);
+
+		if (!$rs || $rs->EOF) return;
+
+		$nama_pasien = $rs->fields['nama_pasien'];
+		$phone       = $this->normalizePhone($rs->fields['phone']);
+
+		if (empty($phone)) return;
+
+		// Config
+		$access_key  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_key_vendor'");
+		$link_survey = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_survey_kepuasan'");
+		$api_url     = "https://sentramedika-api.diginect.id/teramedik/survey-kepuasan";
+		$rsid        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+		$hospital_name = $base->dbGetOne("SELECT data FROM configs where confname='company_name'");
+
+		$payload = [
+			"to"          => $phone,
+			"nama_pasien" => $nama_pasien,
+			"rumah_sakit" => $hospital_name,
+			"link_survey" => $link_survey ?: "https://forms.gle/abc123xyz",
+			"rsid"        => $rsid
+		];
+
+		$ch = curl_init();
+		curl_setopt_array($ch, [
+			CURLOPT_URL            => $api_url,
+			CURLOPT_POST           => true,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_HTTPHEADER     => [
+				"Content-Type: application/json",
+				"x-access-key: $access_key"
+			],
+			CURLOPT_POSTFIELDS     => json_encode($payload),
+			CURLOPT_TIMEOUT        => 10
+		]);
+
+		$resp = curl_exec($ch);
+		$http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		$status    = ($http == 200) ? 'sukses' : 'gagal';
+		$safe_resp = pg_escape_string($resp ?: '{}');
+		$safe_pay  = pg_escape_string(json_encode($payload));
+
+		$base->dbQuery("
+			INSERT INTO survey_log (pid, regpid, request_payload, response_data, status, created_at)
+			VALUES ($pid, $regpid, '$safe_pay'::jsonb, '$safe_resp'::jsonb, '$status', NOW())
+		");
+	}
+
+	function normalizePhone($phone) {
+			// Hilangkan spasi, strip, titik, dsb.
+			$phone = preg_replace('/[^0-9\+]/', '', $phone);
+
+			// Jika ada prefix +62
+			if (substr($phone, 0, 3) === '+62') {
+				$phone = '62' . substr($phone, 3);
+			}
+			// Jika mulai dengan 0
+			elseif (substr($phone, 0, 1) === '0') {
+				$phone = '62' . substr($phone, 1);
+			}
+			// Jika sudah mulai dengan 62 (biarkan saja)
+			elseif (substr($phone, 0, 2) === '62') {
+				$phone = $phone;
+			}
+			// Jika tidak sesuai format apapun → fallback (opsional)
+			else {
+				$phone = '62' . $phone;
+			}
+
+			return $phone;
+		}
 	
 }
 ?>

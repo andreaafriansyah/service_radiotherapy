@@ -1,35 +1,43 @@
 <!-- start daftar_cssd.html -->
 <script language="javascript">
-	function ajukanBarang (ele, kode_trans_d, kode_reuse, kode_brg, status){
+	function ajukanBarang(el, kode_trans_d, kode_reuse, kode_brg, status, qty_ke) {
+            if (el.dataset.loading === '1') return false;
 
-	  	var keterangan = $(ele).closest("tr").find("textarea").val().trim();
-		$('#approve').val('Please wait..');
-		$('#approve').attr('disabled','disabled');
+            // tandai sedang proses + matikan klik berikutnya
+            el.dataset.loading = '1';
+            el.style.pointerEvents = 'none';
+            el.style.opacity = '0.4';
+            el.style.cursor = 'default';
 
-		$.ajax({
-			url: '?mod=cssd_noheader&cmd=ajukan_cssd',
-			data: { kode_trans_d, kode_reuse, kode_brg, status, keterangan },
-			dataType: 'json',
-			header: { 'X-Requested-With': 'json' },
-			success: function (data) {
-				if (data[0].status == 'success') {
-					alert(data[0].result);
-					window.location.reload();
-				} else{
-					alert(data[0].result);
-					window.location.reload();
-				}
-				$('#approve').val('Ajukan');
-				$('#approve').removeAttr('disabled');
-				return false;
-			},
-			error: function(err){
-				alert('Server internal error.');
-				$('#approve').val('Ajukan');
-                                $('#approve').removeAttr('disabled');
-			}
-		});
-	}
+            $.ajax({
+                url: '?mod=cssd_noheader&cmd=ajukan_cssd',
+                data: { kode_trans_d, kode_reuse, kode_brg, status, qty_ke },
+                dataType: 'json',
+                headers: { 'X-Requested-With': 'json' },   // "headers", bukan "header"
+                success: function (data) {
+                    if (data[0].status == 'success') {
+                        alert(data[0].result);
+                        window.location.reload();
+                    } else {
+                        alert(data[0].result);
+                        resetApprove(el);   // gagal -> aktifkan lagi, JANGAN reload
+                    }
+                },
+                error: function (err) {
+                    alert('Server internal error.');
+                    resetApprove(el);
+                }
+            });
+
+            return false;
+        }
+
+        function resetApprove(el) {
+            el.dataset.loading = '';
+            el.style.pointerEvents = '';
+            el.style.opacity = '';
+            el.style.cursor = '';
+        }	
 	
 	function batalkanBarang (kode_trans_d, kode_reuse, rreid){
 
@@ -176,9 +184,9 @@
 				<td align="center">
 					<div style="display: {DISP_0};">
 						<input type="button" class="btn btn-primary" name="approve" id="approve" value="{{Ajukan}}"
-							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0);"/>
+							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 0, {QTY_KE});"/>
 						<input type="button" class="btn btn-danger" name="danger" id="danger" value="{{Reject}}"
-							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2);"/>	
+							onclick="ajukanBarang(this, {VKODE_TD}, '{VKODE_REUSE}', '{VKODE_BRG}', 2, {QTY_KE});"/>	
 					</div>
 					<div style="display: {DISP_1};">
 						<input type="button" class="btn btn-update" name="danger" id="danger" value="{{Batalkan}}"

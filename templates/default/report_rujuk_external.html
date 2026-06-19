@@ -1,0 +1,116 @@
+<!-- B: report_list_utilitas_poliklinik -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#lantai').select2({
+			dropdownPosition: 'below',
+		});
+        $('#ruang').select2({
+			dropdownPosition: 'below',
+		});
+        
+	});
+    
+</script>
+<div class="general-container">
+
+<form method="get" action="" name="frm2" class="forms">
+  <header>{JUDUL}</header>
+  <input type="hidden" name="mod" value="report_rujuk_external" />
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{PERIODA}</label>
+        <input type="text" class="float" style="width: 25%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+        <span class="float text append" style="border-right: none;">sampai</span> 
+        <input type="text" class="float" style="width: 25%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+      </div>
+    </fieldset>
+    <fieldset class="fot">
+        <div>
+            <label>No. RM</label>
+            <input type="text" name="no_rm" value="{vno_rm}" />
+        </div>
+    </fieldset>
+    <fieldset class="fot">
+        <div>
+            <label>Nama Pasien</label>
+            <input type="text" name="nama_pasien" value="{vnama_pasien}" />
+        </div>
+    </fieldset>
+    <fieldset class="fth">
+         <div>
+            <label>Poliklinik</label>
+            {CB_DEPT}
+         </div>
+    </fieldset>
+  </div>
+  <footer>
+    <div class="left">
+        <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
+        <input type="button" class="btn btn-default" value="{Excel}" onclick="$('#is_excel').val('t'); frm2.submit();" />
+    </div>
+    <input name="login_button" class="btn btn-primary" type="button" value=" {Tampil} " onclick="$('#is_excel').val('f'); frm2.submit();" />
+    <input type="hidden" name="is_excel" id="is_excel" />
+  </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th>NO</th>
+    <th>{{No. RM}}</th>
+    <th>{{ Nama Pasien }}</th>
+    <th>{{ Dokter Perujuk }}</th>
+    <th>{{ Tujuan Pelayanan }}</th>
+    <th>{{ Dx Perujuk }}</th>
+    <th>{{ Alasan Rujukan }}</th>
+    <th>{{ Unit Asal Rujukan}}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VNO_RM}</td>
+    <td>{VNAMA}</td>
+    <td>{VNAMA_DOKTER}</td>
+    <td>{VTUJUAN}</td>
+    <td>{VDIAG}</td>
+    <td>{VALASAN}</td>
+    <td>{VDEPT}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="14" class="paging">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+
+</div>
+<!-- E: report_list_utilitas_klinik -->

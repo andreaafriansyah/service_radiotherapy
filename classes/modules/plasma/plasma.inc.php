@@ -1093,8 +1093,8 @@ class plasma extends Modules
     }
 
     function sub_show_plasma($base)
-    {
-        $tpl = $base->_get_tpl("vplasma_socket.html");
+    {	 
+	 $tpl = $base->_get_tpl("vplasma_socket.html");
         $plid = $this->get_var('plid');
 
         $rs = $base->dbQuery("SELECT * FROM plasma_lokasi_socket WHERE plid = ".$plid);
@@ -1117,9 +1117,9 @@ class plasma extends Modules
             $weekday = 6;
         }
 
-				$local_addr = explode(' ', exec('hostname -I'))[0];
-				$ipnodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
-				$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
+	$local_addr = explode(' ', exec('hostname -I'))[0];
+	$ipnodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
+	$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
 
         $this->info_rs($base,$tpl);
 	
@@ -1143,7 +1143,7 @@ class plasma extends Modules
             'ipnodejs'   =>$ipnodejs,
             'DISP_USE_VIDEO' => $rs->fields['is_use_video'] == 't' ? '' : 'hidden',
             'HIDE_USE_VIDEO' => $rs->fields['is_use_video'] == 't' ? 'hidden' : '',
-	    'VIDEO_NEW' => $name_file_video
+	    'VIDEO_NEW' => '' 
         ));
 
         $this->tpl =& $tpl;
@@ -1820,7 +1820,7 @@ class plasma extends Modules
 				'RSNAME' => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'"),
 				'IPNODEJS' => $ip_nodejs,
 				'SOCKET_GROUP' => 'plasma.'.$psaid,
-				'NAME_FILE_VIDEO' => $nama_file_video
+				'NAME_FILE_VIDEO' => '', 
 			));
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);

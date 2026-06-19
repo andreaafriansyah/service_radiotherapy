@@ -92,10 +92,20 @@
                 $('#ihs').val(data.entry[0].resource.id);
             }
         } catch (error) {
-            Swal.fire({
-                text: "IHS TIDAK TERDAFTAR DI SATUSEHAT !",
-                icon: "error",
-            });
+            if ('{API_CMD}' === 'check_ihs_patient') {
+                await Swal.fire({ text: "IHS PASIEN TIDAK TERDAFTAR DI SATUSEHAT !", icon: "error" });
+                const konfirmasi = await Swal.fire({
+                    text: "Apakah anda ingin create IHS nya?",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Create IHS",
+                    cancelButtonText: "Tidak",
+                });
+                if (konfirmasi.isConfirmed) {
+                    const pid = $('#pid').val();
+                    NewWindow('?mod=person_cmd&cmd=create_ihs_pasien&pid=' + pid, 'create_ihs', 780, 620, 'yes');
+                }
+            }
         }
     }
 

@@ -39231,6 +39231,130 @@ function sub_log_satu_sehat($base)/*{{{*/
     $this->tpl = $tpl;
   }
 
+  function sub_report_rujuk_external($base)
+  {
+    	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$is_excel = $this->get_var('is_excel', '', 'txt');
+		if ($is_excel == 't') 
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=report_rujuk_external'.$row.'.xls');
+			$tpl=$base->_get_tpl('report_rujuk_external_print.html');
+			
+			$filename 	= $base->kcfg['basedir']."/images/style.css";
+			$fd 		= fopen ($filename, "r");
+			$css 		= fread ($fd, filesize ($filename));
+			fclose ($fd);
+			
+			$tpl->assign('STYLE.CSS'	, $css);
+		}
+		else
+		{
+			$tpl=$base->_get_tpl('report_rujuk_external.html');
+		}
+		
+		$tpl->defineDynamicBlock('row');
+		$dp = new dateparse;
+		//$dt = $this->fill_date_options($base,$tpl);		
+    	$start	= $this->get_var('tgl1',date('d-m-Y'));		
+    	$end	= $this->get_var('tgl2',date('d-m-Y'));	
+    	$no_rm = preg_replace("/\D/", "", $this->get_var('no_rm'));
+	$nama = $this->get_var('nama_pasien', '', 'txt');
+	$dept = $this->get_var('did');
+
+	$addsql = '';
+
+	if($no_rm)
+		$addsql = " AND b.pid = $no_mr";
+
+	if($nama)
+		$addsql = " AND (LOWER(e.name_real) LIKE LOWER('%$nama%') OR LOWER(b.nama_bebas) LIKE LOWER('%$nama%'))";
+
+	if ($dept)
+                $addsql .= " AND b.current_dept_nr = ".$dept;
+    
+
+    	$sql = "SELECT b.pid, COALESCE(e.name_real, b.nama_bebas) as nama_pasien, d.name_real as nama_dokter,
+	    	a.tujuan_pelayanan, a.diag_perujuk, alasan_perujuk, c.name_short as dept
+	    FROM history_re a
+	    JOIN regpatient b ON a.regpid = b.regpid
+	    JOIN department c ON b.current_dept_nr = c.did
+	    JOIN person d ON a.doctor_id = d.pid
+	    LEFT JOIN person e ON b.pid = e.pid
+	    WHERE DATE(a.create_time) BETWEEN DATE('{$start}') AND DATE('{$end}') 
+		$addsql";
+
+	    if($is_excel == 't')
+		{
+			$rs = $base->dbQuery($sql);
+		}
+		else
+		{
+			$rss= $base->db->Execute($sql);
+   			$count_row= $rss->RecordCount();
+			
+			$p = new TeraNavbar($base);
+			$rs = $p->Execute($sql,50,50);
+			$l= "";
+			$links = $p->getlinks("all","on");
+	
+			if($count_row > $base->kcfg['maxnum'])
+			{
+				for ($y = 0; $y < count($links); $y++)
+					{
+						$l .= $links[$y] ."&nbsp;&nbsp;";
+					}
+					$tpl->assign('PREVNEXT',$l);
+			}else{
+				$tpl->assign('PREVNEXT','');
+			}
+		}
+		
+		$i = ($this->get_var('row') * $base->kcfg['maxnum']);
+		if($rs->EOF) $tpl->assign('row', '<tr><td colspan=7 align=center>Tidak ada data</td></tr>');   
+	   	else while(!$rs->EOF)
+   		{
+	  
+	   	 	$tpl->assignDynamic('row', array(
+				'VNO' => ++$i,
+				'VNO_RM' => $this->get_medical_record_id($rs->fields['pid']),
+				'VNAMA'  => $rs->fields['nama_pasien'],
+				'VNAMA_DOKTER' => $rs->fields['nama_dokter'],
+				'VTUJUAN' => $rs->fields['tujuan_pelayanan'],
+				'VDIAG' => $rs->fields['diag_perujuk'],
+				'VALASAN' => $rs->fields['alasan_perujuk'],
+				'VDEPT' => $rs->fields['dept'],
+	    		));
+
+    	  		$tpl->parseConcatDynamic('row');
+	    		$rs->moveNext();
+		}
+
+		$sqd = "SELECT name_formal, did
+                                FROM department
+                                WHERE is_del <> 't' AND dept_type = '0'
+                                ORDER BY name_formal";
+                $rd = $base->dbQuery($sqd);
+                $vdept = $rd->getMenu2('did', $dept, true, false, 0, 'class="textbox"');
+    
+    $tpl->assign(array(
+      'tgl1' => $start,
+      'tgl2' => $end,
+      'JUDUL' => $base->getLang('Laporan Rujuk External'),
+      'PERIODA'		=>	$base->getLang('Periode'),
+      'Tutup'			=>	$base->getLang('Tutup'),
+	  'SAVE_TO_EXCEL'	=>	$save_to_excel,
+      'Tampil'  => $base->getLang('Tampil'),
+      'Excel'   => $base->getLang('Excel'),
+      'vno_rm'  => $no_rm,
+      'vnama_pasien' => $nama,
+      'CB_DEPT' => $vdept,
+    ));
+    
+    $this->tpl = $tpl;
+  }
+
   function sub_lap_utilitas_poliklinik($base)
   {
     if ($this->S['userdata']->pid == 1) $base->db->debug = true;

@@ -50,19 +50,44 @@ class api_hamster extends Modules
     function sub_create_assets($base, $gfaid){
 		$url = $this->base_url.'/api/assets';
 
-		$sql_fa = "SELECT a.*, b.fatname,to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate , to_char(a.startdate,'DD-MM-YYYY') as startdate ,
-                        gfacode_seq as facode,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode, h.fascname, gt.kode_satuan,
-                        LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode
-                FROM gl_fixed_asset a
-                LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
-                LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
-                LEFT JOIN lokasi_fixed_asset f ON (f.id_lokasi = split_part(location, '-', 3))
-                LEFT JOIN dept_cost_center g ON (g.dccid = a.dccid)
-                LEFT JOIN fixed_asset_sub_category h ON a.tipe_fixed_asset::int = h.fascid
-                LEFT JOIN gl_transdetail gt ON a.kode_spbgb = gt.other_reff_code AND gt.detailnote LIKE '%' || a.gfaname || '%'   AND gttid = 5
-                LEFT JOIN mst_perusahaan_fixed_asset c ON (CASE WHEN a.kode_supp_asset = '' THEN '0' ELSE COALESCE(a.kode_supp_asset,'0') END)::integer = c.mpfaid, fixed_asset_type b
-                WHERE a.fatid=b.fatid
-                        and a.gfaid=$gfaid";
+		$sql_fa = "SELECT a.*,
+    				b.fatname,
+			    	to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate,
+    				to_char(a.startdate,'DD-MM-YYYY') as startdate,
+    				gfacode_seq as facode,
+    				d.nama_gedung,
+			    	e.nama_lantai,
+    				f.nama_lokasi,
+    				g.dcccode,
+    				h.fascname,
+	    			gt.kode_satuan,
+    				LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode,
+    				coalesce(i.kode_supp, a.code_supp) as code_supp	
+			FROM gl_fixed_asset a
+			JOIN fixed_asset_type b
+			    ON a.fatid = b.fatid
+			LEFT JOIN gedung_fixed_asset d
+			    ON d.id_gedung = split_part(location, '-', 1)
+			LEFT JOIN lantai_fixed_asset e
+			    ON e.id_lantai = split_part(location, '-', 2)
+			LEFT JOIN lokasi_fixed_asset f
+			    ON f.id_lokasi = split_part(location, '-', 3)
+			LEFT JOIN dept_cost_center g
+			    ON g.dccid = a.dccid
+			LEFT JOIN fixed_asset_sub_category h
+			    ON a.tipe_fixed_asset::int = h.fascid
+			LEFT JOIN gl_transdetail gt
+			    ON a.kode_spbgb = gt.other_reff_code
+			    AND gt.detailnote LIKE '%' || a.gfaname || '%'
+			    AND gt.gttid = 5
+			LEFT JOIN mst_perusahaan_fixed_asset c
+    			    ON (CASE
+	            		WHEN a.kode_supp_asset = '' THEN '0'
+            			ELSE COALESCE(a.kode_supp_asset,'0')
+        		    END)::integer = c.mpfaid
+			LEFT JOIN spb_gudang_besar i
+    			    ON REPLACE(a.kode_spbgb, 'PO#', '') = i.kode_spbgb
+			WHERE a.gfaid =$gfaid";
         $rs_fa = $base->dbQuery($sql_fa);
 
         $arrheader =  array(
@@ -93,7 +118,8 @@ class api_hamster extends Modules
             'aliasNameTeramedik' => $rs_fa->fields['nama_alias'],
             'assetCategoryTera' => $rs_fa->fields['fatname'],
             'assetSubcategoryTera' => $rs_fa->fields['fascname'],
-            'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
+	    'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
+	    'vendorCode'	=> $rs_fa->fields['code_supp'],
         ]);
 
         $options = [

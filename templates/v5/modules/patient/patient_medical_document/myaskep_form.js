@@ -97,6 +97,13 @@ var AskepForm =
 
       $.each(mydata, function (idx, val)
       {
+
+	    if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+        if (val.hasOwnProperty('value')) {
+            val = val.value; // ambil hanya value-nya
+        }
+    }
+
         if (jQuery.isArray(val))
         {
           $.each(val, function (idx2, val2)
@@ -117,17 +124,28 @@ var AskepForm =
             // console.log(idx + ' = ' + obj.attr('type'));
             // console.log(idx + ' = ' + val);
             if (obj.length) {
-              if (obj.attr('type').toLowerCase() == 'radio' || obj.attr('type').toLowerCase() == 'checkbox')
+              var fieldType = (obj.attr('type') || obj.prop('tagName') || '').toLowerCase();
+              if (fieldType == 'radio' || fieldType == 'checkbox')
                 $('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
-              else if (obj.attr('type').toLowerCase() == 'text')
+              else if (fieldType == 'text')
                 $('[name="'+idx+'"]').attr('value', val).trigger('change');
-              else if (obj.attr('type').toLowerCase() == 'hidden')
+              else if (fieldType == 'hidden') {
                 $('[name="'+idx+'"]').attr('value', val);
-              else if (obj.attr('type').toLowerCase() == 'textarea')
+                // Tampilkan gambar TTD jika field adalah paraf_employee
+                if (idx === 'paraf_employee' && val) {
+                  var $backImg = $('#back_img_employee');
+                  var $sigImg  = $('#image_paraf_0');
+                  if ($backImg.length) $backImg.hide();
+                  if ($sigImg.length)  { $sigImg.attr('src', val).show(); }
+                }
+              }
+              else if (fieldType == 'textarea')
                 $('[name="'+idx+'"]').val(val);
-              else if (obj.attr('type').toLowerCase() == 'select')
+              else if (fieldType == 'date' || fieldType == 'time')
+                $('[name="'+idx+'"]').val(val);
+              else if (fieldType == 'select' || fieldType == 'select-one' || fieldType == 'select-multiple')
               {
-                $('[name="' + idx + '"]').attr("selected", "selected").val(val);
+                $('[name="' + idx + '"]').val(val).trigger('change');
 
                 arr_select.push({
                   obj: idx,
@@ -154,6 +172,18 @@ var AskepForm =
 
         // console.log('idx:'+idx+' '+'val:'+val);
       });
+
+      // Panggil fungsi triase setelah semua field terisi (deteksi tab anak, toggle visibility, dll)
+      setTimeout(function() {
+        if (typeof detectAndSwitchTab      === 'function') detectAndSwitchTab();
+        if (typeof toggleDOA               === 'function') toggleDOA();
+        if (typeof toggleLainnya           === 'function') toggleLainnya();
+        if (typeof toggleSkriningPsikiatri === 'function') toggleSkriningPsikiatri();
+        if (typeof makeATSLabelReadonly    === 'function') makeATSLabelReadonly();
+        if (typeof setupAutoFillListeners  === 'function') setupAutoFillListeners();
+        var formTriase = document.getElementById('form_triase_main');
+        if (formTriase && typeof setupUncheckableRadios === 'function') setupUncheckableRadios(formTriase);
+      }, 100);
     }
     else
     {
@@ -286,7 +316,7 @@ var AskepForm =
     var tplAllDataSoapFromDocument, tplPatientNotesFromDocument, tplPatientNotes, tplSelectSigner, tplSelectSignerRow, tplModalLoading;
   },
 
-  saveAskep: function (tipe)
+  saveAskep: function (tipe,caller,closeAfterSave="no",printAfterSave="no")
   {
 		if(alid == 5){
 					var diag = document.getElementById("diagnosa_utama").value;
@@ -344,6 +374,13 @@ var AskepForm =
 					return false;
 				}
 
+	      if(iform == 'RESUME_RANAP_FIX'){
+		if ($('[name="icd10_icdid[]"]').length === 0 && mandatory_for_icd10 === 't') {
+			alert('ICD 10 tidak boleh kosong');
+			return false;
+		}
+	      }
+
         if(alid == 479){
           // ===== VALIDASI IMPLAN =====
           let pakaiImplan = $("input[name=pakai_implan]:checked").val();
@@ -382,7 +419,7 @@ var AskepForm =
           AskepForm.SelectSigner();
           return false;
         } else {
-          AskepForm.SaveAskepRequest(formData, true);
+          AskepForm.SaveAskepRequest(formData, true, closeAfterSave, printAfterSave);
           return false;
         }
       }
@@ -443,7 +480,7 @@ var AskepForm =
           }
        }
 
-        AskepForm.SaveAskepRequest(formData, false);
+        AskepForm.SaveAskepRequest(formData, false, closeAfterSave, printAfterSave);
         return false;
       }
     }
@@ -635,7 +672,7 @@ var AskepForm =
 		}
 	},
 
-  SaveAskepRequest: function (formData, is_final) {
+  SaveAskepRequest: function (formData, is_final, closeAfterSave="no",printAfterSave="no") {
     $('#myModal').modal('hide');
     formData.set('final', (is_final) ? 'yes' : '');
     let ss = formData.toString();
@@ -652,8 +689,16 @@ var AskepForm =
             $('#save_draft').attr('style', 'display: none;');
 
             alert('Data Tersimpan !');
-            window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
-            window.location.reload();
+	
+	    if(closeAfterSave == 'yes'){
+        	window.close();
+            } else if(printAfterSave == 'yes'){
+             	window.href = 'index5.php#m/patient/patient_medical_document/?cmd=printAskepForm&pid='+$('[name="pid"]').val()+'&regpid='+$('[name="regpid"]').val()+'&adlid='+data.adlid+'&darimana=info_regis';
+               	return;
+            } else {
+            	window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
+            	window.location.reload();
+	    }
             break;
 
           default:

@@ -1,0 +1,244 @@
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
+<style type="text/css">
+  .select2-container {
+    width: 100% !important;
+  }
+  form fieldset { padding: 5px 0; }
+  form fieldset div span { padding: 0px 0; margin: 0px 0; }
+  form fieldset div span.txt { padding: 5.1px 0; margin: 3px 0; }
+  .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+  .select2-results { font-size: 80%; }
+
+  .perjanjian-list-box {
+    margin-top: 12px;
+    border: 1px solid #3276B1;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .perjanjian-list-box .list-header {
+    background: #3276B1;
+    color: #fff;
+    font-weight: bold;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .perjanjian-list-box .list-body {
+    padding: 8px 10px;
+  }
+</style>
+
+<div class="general-container">
+  <div class="header">Tambah Rencana Kontrol Non JKN</div>
+  
+  <table width="100%" class="typ1 strp">
+    <tbody>
+      <tr>
+        <td width="30%" valign="top">
+          <table width="100%">
+            <tr>
+              <td>
+                Nama Pasien<br>
+                <b>{VNAMA}</b>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                No. RM<br>
+                <b>{VNORM}</b>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Poli / Departemen Asal<br>
+                <b>{VDEPT_NAME}</b>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Dokter Asal<br>
+                <b>{VDOCTOR_NAME}</b>
+              </td>
+            </tr>
+          </table>
+
+          <div class="perjanjian-list-box" style="margin-top:15px;">
+            <div class="list-header">📋 Perjanjian Aktif Pasien</div>
+            <div class="list-body" style="font-size:12px;">
+              {VLIST_PERJANJIAN}
+            </div>
+          </div>
+
+        </td>
+
+        <td width="70%" valign="top">
+          <form name="frm_rk_non_jkn" class="forms" id="frm_rk_non_jkn" method="POST" action="?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_act&{SID}" style="margin:0px;">
+            
+            <input type="hidden" name="regpid" value="{REGPID}">
+            <input type="hidden" name="pid" value="{VPID}">
+            <input type="hidden" name="ifirm_id" value="{VIFIRM_ID}">
+
+            <div class="form-bg padding-10">
+              
+              <fieldset>
+                <div>
+                  <label class="float-fix">Tgl. Rencana Kontrol</label>
+                  <input type="text" name="tgl_kontrol" id="tgl_kontrol" class="float" value="{VTGL_KONTROL}" readonly="readonly" onChange="cekSlotNonJkn();" style="padding: 5px; width:100px;" maxlength="10" size="10" />
+                  <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_kontrol', 'dd-mm-y')" style="padding:6.5px 10px; cursor: pointer;"></span>
+                  <small style="display:inline-block; margin-left:10px; color:#888; margin-top:8px;">
+                    (Minimal {VMIN_DAYS} hari dari registrasi, min: {VTGL_MIN})
+                  </small>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <div>
+                  <label class="float-fix">Poli / Departemen</label>
+		  <select id="did" name="did" style="width:80%;" onChange="{VONCHANGE_DEPT}">
+                    {VDEPT_OPTIONS}
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <div>
+                  <label class="float-fix">Dokter DPJP</label>
+		  <select id="doctor_id" name="doctor_id" style="width:80%;" onChange="cekSlotNonJkn();">
+                    {VDOCTOR_OPTIONS}
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <div>
+                  <label class="float-fix">Jadwal & Ketersediaan Slot</label>
+                  <select id="dsid" name="dsid" style="width:80%;">
+                    <option value=""> -- Pilih Jadwal --</option>
+                    <option value="{VDSID}" {VDSID_SELECTED} style="display:none;"></option>
+                  </select>
+                  <span id="slot_info" style="display:block; color:red; font-weight:bold; margin-top:5px;">{VSLOT_INFO}</span>
+                </div>
+              </fieldset>
+
+            </div>
+
+            <footer>
+              <input type="button" class="btn btn-default" name="btn_cancel" id="btn_cancel" value="Batal" onClick="window.close();">
+              <input type="submit" class="btn btn-primary" name="btn_submit" id="btn_submit" value="Buat Perjanjian" style="display:{VDIS_SUBMIT};" onclick="return confirm('Konfirmasi buat rencana kontrol tanggal '+$('#tgl_kontrol').val()+'?');">
+            </footer>
+
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script type="text/javascript">
+  var tgl_min_rk = '{VTGL_MIN}'; // Format: d-m-Y
+  var regpid_rk  = '{REGPID}';
+  var pid_rk     = '{VPID}';
+  var is_inpatient_rk = {VIS_INPATIENT_JS};
+
+  $(document).ready(function() {
+    $('#did').select2({ width: 'resolve' });
+    $('#doctor_id').select2({ width: 'resolve' });
+    $('#dsid').select2({ width: 'resolve' });
+
+    if($('#tgl_kontrol').val() != '' && $('#did').val() != '' && $('#doctor_id').val() != '') {
+      cekSlotNonJkn(); 
+    }
+  });
+
+  function loadDoctorsByDept() {
+    var did = $('#did').val();
+
+    $('#dsid').html('<option value=""> -- Pilih Jadwal --</option>').trigger('change');
+    $('#slot_info').html('');
+    $('#btn_submit').hide();
+
+    if (!did) {
+      $('#doctor_id').html('<option value=""> -- Pilih Dept Dulu --</option>').trigger('change');
+      return;
+    }
+
+    $('#doctor_id').html('<option value=""> -- Memuat Dokter... --</option>').trigger('change');
+
+    $.ajax({
+      type: 'POST',
+      url: '?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_get_doctors&{SID}',
+      data: { did: did },
+      dataType: 'json',
+      success: function(hasil) {
+        $('#doctor_id').html(hasil.options_html).trigger('change');
+      },
+      error: function() {
+        $('#doctor_id').html('<option value=""> -- Gagal memuat --</option>').trigger('change');
+      }
+    });
+  }
+
+
+  function cekSlotNonJkn() {
+    var tgl = $('#tgl_kontrol').val();
+    var did = $('#did').val();
+    var doctor_id = $('#doctor_id').val();
+
+    if(!did || !doctor_id) {
+        $('#slot_info').html('<span style="color:#888;">Silakan pilih Departemen dan Dokter terlebih dahulu.</span>');
+        $('#dsid').html('<option value=""> -- Pilih Jadwal --</option>').trigger('change');
+        $('#btn_submit').hide();
+        return;
+    }
+
+    var arrMin = tgl_min_rk.split('-');
+    var arrTgl = tgl.split('-');
+    var dMin = new Date(arrMin[2], arrMin[1]-1, arrMin[0]);
+    var dTgl = new Date(arrTgl[2], arrTgl[1]-1, arrTgl[0]);
+    
+    if (dTgl < dMin) {
+      alert('Tanggal kontrol minimal ' + tgl_min_rk);
+      $('#tgl_kontrol').val(tgl_min_rk);
+      cekSlotNonJkn();
+      return;
+    }
+
+    $('#slot_info').html('<i>Mengecek ketersediaan slot... <img src="images/loading16x16.gif" style="vertical-align:middle;"></i>');
+    $('#btn_submit').hide();
+    
+    $('#dsid').html('<option value=""> -- Menunggu Data --</option>').trigger('change');
+
+    $.ajax({
+      type: 'POST',
+      url: '?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_cek_slot&{SID}',
+      data: {
+        doctor_id   : doctor_id,
+        did         : did,
+        tgl_kontrol : tgl,
+        regpid      : regpid_rk,
+        pid         : pid_rk
+      },
+      dataType: 'json', // <--- TAMBAHKAN INI, Minta jQuery parse JSON secara otomatis
+      success: function (hasil) {
+        // Objek 'hasil' sudah di-parse, tidak perlu try-catch parseJSON lagi
+        $('#slot_info').html(hasil.slot_info);
+        
+        // Render options jadwal ke dropdown Select2
+        $('#dsid').html(hasil.options_html).trigger('change');
+        
+        if (hasil.ok) {
+          $('#btn_submit').show();
+        } else {
+          $('#btn_submit').hide();
+        }
+      },
+      error: function (xhr, status, error) {
+        console.log("Error Response:", xhr.responseText); // Tampilkan di console untuk debug
+        $('#slot_info').html('<span style="color:red;">Gagal mengecek slot. Pastikan JSON bersih dan valid (cek console log).</span>');
+        $('#dsid').html('<option value=""> -- Error --</option>').trigger('change');
+        $('#btn_submit').hide();
+      }
+    });
+  }
+</script>

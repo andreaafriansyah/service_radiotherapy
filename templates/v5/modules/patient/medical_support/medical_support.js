@@ -133,6 +133,13 @@ var MedicalSupport = {
 				window.close();
 			}
     });
+	$(document).off('click', 'a#callViewDocLab').on('click', 'a#callViewDocLab', function(){
+		var pid = $(this).attr('data-pid'),
+          		regpid = $(this).attr('data-regpid'),
+          		regnum = $(this).attr('data-regnum'),
+			adlid = $(this).attr('data-adlid');
+		NewWindow(_PATH + '/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&adlid='+adlid+'&darimana=info_regis');
+	});
     // end modal delete lab - isal (31 maret 2020)
 
     // start modal delete rad - isal (31 maret 2020)
@@ -820,6 +827,12 @@ var MedicalSupport = {
                                                 var nk_lab = $('#lab_pa_catatan_klinik').val();
                                                 var tgl_sampling = $('#tgl_perj_lab_pa').val();
                                                 var lab_tester = $('#lab_pa_tester_id').val();
+						var lab_pa_bahan_berasal = $('input[name="lab_pa_bahan_berasal"]:checked').val();
+						var lab_pa_bahan_berasal_lain = $('#lab_pa_bahan_berasal_lain').val();
+						var lab_pa_lokasi_sakit = $('#lab_pa_lokasi_sakit').val();
+						var lab_pa_mulai_fiksasi = $('input[name="lab_pa_mulai_fiksasi"]:checked').val();
+						var lab_pa_reagen_fiksasi = $('input[name="lab_pa_reagen_fiksasi"]:checked').val();
+						var lab_pa_reagen_fiksasi_lain = $('#lab_pa_reagen_fiksasi_lain').val();
 
                                                 var lab_ids             = [];
                                                 var lab_citos   = {};
@@ -861,6 +874,47 @@ var MedicalSupport = {
                                                         lab_citos[id]   = cito;
                                                 });
 
+						var lolos = true;
+                                                $.ajax({
+                                                        url : _PATH + '/modules/patient/medical_support',
+                                                        data : {cmd: 'checkRequiredLpid', lpids: lab_ids},
+                                                        type : 'get',
+                                                        dataType: 'JSON',
+                                                        async: false,
+                                                        success : function(dt) {
+                                                                if(dt.success==false) {
+                                                                        $.bigBox({
+                                                                                title : "Error",
+                                                                                content : dt.msg,
+                                                                                color : "#C46A69",
+                                                                                icon : "fa fa-warning shake animated",
+                                                                                timeout : 8000
+                                                                        });
+                                                                        return false;
+                                                                } else {
+                                                                        if(dt.ada == true){
+                                                                                if(lab_pa_bahan_berasal == '' || lab_pa_lokasi_sakit == '' || lab_pa_mulai_fiksasi == '' || lab_pa_reagen_fiksasi == ''){
+                                                                                        $.bigBox({
+                                                                                                title : "Inputan belum lengkap",
+                                                                                                content : "Silahkan lengkapi terlebih dahulu inputan nya.",
+                                                                                                color : "#C46A69",
+                                                                                                icon : "fa fa-warning shake animated",
+                                                                                                timeout : 8000
+                                                                                        });
+											lolos = false;
+                                                                                }
+                                                                        }
+                                                                }
+                                                        },
+                                                        error: function() {
+                                                                alert('Failed!');
+                                                        }
+                                                });
+
+						if(lolos == false){
+							return false;
+						}
+
                                                 var data = {
                                                         cmd: 'apiSaveOrderLab',
                                                         regpid: REGPID,
@@ -874,6 +928,12 @@ var MedicalSupport = {
                                                         citos: lab_citos,
                                                         tgl_sampling: tgl_sampling,
                                                         ext_locid: ext_locid,
+							lab_pa_bahan_berasal: lab_pa_bahan_berasal,
+							lab_pa_bahan_berasal_lain: lab_pa_bahan_berasal_lain,
+							lab_pa_lokasi_sakit: lab_pa_lokasi_sakit,
+							lab_pa_mulai_fiksasi: lab_pa_mulai_fiksasi,
+							lab_pa_reagen_fiksasi: lab_pa_reagen_fiksasi,
+							lab_pa_reagen_fiksasi_lain: lab_pa_reagen_fiksasi_lain,
                                             klinotes: nk_lab,
                                             is_pa: 't',
                                                 };
@@ -894,7 +954,7 @@ var MedicalSupport = {
                       icon : "fa fa-warning shake animated",
                       timeout : 8000
                   });
-                                              } else MedicalSupport.updateDatatable('Lab', 'reload');
+                                              } else MedicalSupport.updateDatatable('LabPa', 'reload');
                                             },
                                             error: function() {
                                               alert('Failed!');
@@ -1772,6 +1832,9 @@ var MedicalSupport = {
 						tpl_del = $.parseHTML(tplBtnLabDel.innerHTML.trim());
 						tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
 
+						var tpl_view_doc = $.parseHTML(tplBtnLabViewDoc.innerHTML.trim());
+						tpl_view_doc = $(tpl_view_doc).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab, 'data-adlid': arr[9] });
+
             tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
             tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'laboratorium', 'data-esign-regpid': arr[3] });
 						// alert(arr[6]);
@@ -1797,6 +1860,9 @@ var MedicalSupport = {
                 tplRender =  tpl_del[0].outerHTML;
               }
             }
+		if(arr[9]){
+			tplRender += tpl_view_doc[0].outerHTML;
+		}
 						return '<div class="flex-center">'+tplRender+'</div>';
 
 					},

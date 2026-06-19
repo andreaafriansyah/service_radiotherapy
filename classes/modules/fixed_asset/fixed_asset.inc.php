@@ -2448,7 +2448,8 @@ END AS jml_approvall_write_off_1,
                 g.coacode||' - '||g.coaname as coa_accumulated,
                 h.coacode||' - '||h.coaname as coa_depreciation, a.location,
 		a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate,
-		d.nama_gedung, e.nama_lantai, o.nama_lokasi, gl.trans_date
+		d.nama_gedung, e.nama_lantai, o.nama_lokasi, gl.trans_date,
+		a.kode_spbgb, a.relasi_aset, supp.nama_supp
             FROM gl_fixed_asset a
                 left join dept_cost_center b on a.dccid=b.dccid
                 left join (
@@ -2483,6 +2484,8 @@ END AS jml_approvall_write_off_1,
 					    WHERE gt.gttid = 36
 					    ORDER BY gt.reff_id, gt.trans_date DESC
 					) gl ON gl.reff_id = a.gfaid
+		LEFT JOIN spb_gudang_besar spbgb ON REPLACE(a.kode_spbgb, 'PO#', '') = spbgb.kode_spbgb
+		LEFT JOIN mst_supplier supp ON spbgb.kode_supp = supp.kode_supp
             WHERE
              -- DATE(a.startdate) <='$awal' AND CASE WHEN a.date_of_wr ISNULL THEN TRUE ELSE DATE(a.date_of_wr) >='$awal' END
 	     DATE(a.startdate) <= ('$awal'::date + INTERVAL '1 day') AND (a.date_of_wr IS NULL OR DATE(gl.trans_date) >= ('$awal'::date + INTERVAL '1 day'))
@@ -2549,7 +2552,10 @@ END AS jml_approvall_write_off_1,
       'VTipe_Fixed_Asset'=> '',
        'VGEDUNG'=> '',
       'VLANTAI'=> '',
-      'VNAMALOKASI' => ''
+      'VNAMALOKASI' => '',
+      'VNAMA_SUPPLIER' => '',
+      'VKODE_PO' => '',
+      'VRELASI_ASSET' => ''
     ));
     $tpl->parseConcatDynamic('row');
   }
@@ -2583,7 +2589,10 @@ END AS jml_approvall_write_off_1,
       'VREASON'=> $rs->fields['reason_revaluate'],
       'VGEDUNG'=> $rs->fields['nama_gedung'],
       'VLANTAI'=> $rs->fields['nama_lantai'],
-      'VNAMALOKASI' => $rs->fields['nama_lokasi']
+      'VNAMALOKASI' => $rs->fields['nama_lokasi'],
+      'VNAMA_SUPPLIER' => $rs->fields['nama_supp'],
+      'VKODE_PO' => $rs->fields['kode_spbgb'],
+      'VRELASI_ASSET' => $rs->fields['relasi_aset']
     ));
     $tpl->parseConcatDynamic('row');
     $tot1+=$rs->fields['orig_value'];
@@ -2641,6 +2650,9 @@ END AS jml_approvall_write_off_1,
     'VTOT3'=>$tot3,
     'VTOT4'=>$tot4,
     'VTOT5'=>$tot5,
+    'NAMA_SUPPLIER' => $base->getLang('Nama Supplier'),
+    'KODE_PO' => $base->getLang('No. PO'),
+    'RELASI_ASSET' => $base->getLang('Relasi Aktiva'),
     'VCOMBO_LOK'=> $lok,
     'VTOTALL1'  => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total1'])) :$this->format_money($base,$rsto->fields['total1']),
     'VTOTALL2'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total2'])) :$this->format_money($base,$rsto->fields['total2']),

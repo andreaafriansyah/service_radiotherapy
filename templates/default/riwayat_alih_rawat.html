@@ -1,0 +1,32 @@
+<div class="general-container">
+	<form class="forms" name="frm_update" id="frm_update" action="" method="POST" >
+		<header>Riwayat Alih Rawat Pasien : {NAMA}</header>
+		<div class="messages info" style="vertical-align: middle; display: none; cursor: pointer;" id="info_segmen" onclick="$('#info_segmen').hide();">
+		</div>
+		<table width="100%" style="margin:5px 0 " class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="5%">No</th>
+					<th>DPJP ASAL</th>
+					<th>DPJP TUJUAN</th>
+					<th>Alasan</th>
+					<th>Tanggal</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{VNO}</td>
+					<td>{VDPJP_FROM}</td>
+					<td>{VDPJP_TO}</td>
+					<td>{VALASAN}</td>
+					<td>{VTGL}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+		<footer>
+			<input type="button" class="btn btn-primary" name="btn_update" id="btn_update" value="TUTUP" onclick="window.close();">
+		</footer>
+	</form>
+</div>

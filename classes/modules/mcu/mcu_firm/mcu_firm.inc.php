@@ -1805,7 +1805,7 @@ class mcu_firm extends mcu
 
 		$mpid = $this->get_var('mpid',$rs->fields['mpid']);
 
-		$sql = "SELECT a.mmid,b.doctor_id FROM mcu_paket_d a LEFT JOIN mcu_pasien_perusahaan_detail b ON (a.mpdid = b.mpdid)  WHERE a.mpid=$mpid GROUP BY a.mmid,b.doctor_id ORDER BY (SELECT x.urutan FROM mcu_module x WHERE x.mmid=a.mmid)";
+		$sql = "SELECT a.mmid,b.doctor_id FROM mcu_paket_d a LEFT JOIN mcu_pasien_perusahaan_detail b ON (a.mpdid = b.mpdid)  WHERE a.mpid=$mpid AND b.mpapid = $mpapid GROUP BY a.mmid,b.doctor_id ORDER BY (SELECT x.urutan FROM mcu_module x WHERE x.mmid=a.mmid)";
     $rs = $base->dbQuery($sql);
 
     if ($rs->EOF) {

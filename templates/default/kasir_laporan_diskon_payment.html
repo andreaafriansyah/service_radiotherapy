@@ -43,6 +43,16 @@
 
 <div class="general-container">
   
+    <!-- BEGIN DYNAMIC BLOCK: only_excel -->
+    <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] START -->
+    <style type="text/css">
+        table td, table th { font-family: 'Tw Cen MT', sans-serif; font-size: 11pt; }
+    </style>
+    <h1>{header_excel}<br><span style="font-family:'Tw Cen MT',sans-serif;font-size:15pt;">LAPORAN DISKON PAYMENT</span></h1>
+    <br>
+    <span style="font-family:'Tw Cen MT',sans-serif;">{PERIODE}</span>
+    <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] END -->
+    <!-- END DYNAMIC BLOCK: only_excel -->
     <!-- BEGIN DYNAMIC BLOCK: search -->
     <form method="POST" name="frm" class="forms">
         <header>{TITLE}</header>

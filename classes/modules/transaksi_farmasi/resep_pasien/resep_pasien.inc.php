@@ -12369,12 +12369,12 @@ class resep_pasien extends transaksi_farmasi
             , aa.dsid
             , aa.waktu_selesai_jkn 
             -- E: mobile_jknv2_new
-						, aa.ifirm_id, aa.status_obat,aa.noreg,aa.vip_position
+	    , aa.ifirm_id, aa.status_obat,aa.noreg,aa.vip_position
         FROM (".$sql.") aa
            JOIN transaksi_d bb ON aa.kode_trans = bb.kode_trans
            JOIN bill_patient_row cc ON cc.bill_id= bb.kode_trans_d and bb.bphid=cc.bphid AND lower(cc.title)<>'retur'
            LEFT JOIN bill_patient dd ON cc.bpid = dd.bpid
-        WHERE 1=1 $addsql_level2
+        WHERE 1=1 AND bb.kode_reuse IS NULL $addsql_level2
         GROUP BY aa.kode_trans_daily, aa.no_resep, aa.kode_trans, aa.nama_pasien,aa.tanggal,aa.gltid,aa.no_reg,aa.pid,aa.doctor_id, aa.doctor_name, 
             aa.ifirm_name,aa.is_inpatient ,aa.name_real,aa.gudang ,aa.kode_gk, aa.current_dept_nr, dd.bpid,aa.asal_pasien
             -- B: mobile_jknv2_new
@@ -17170,7 +17170,7 @@ ORDER BY
     die ('<script> alert(\'Data dengan Kode obat : '.$data['kode_brg'][$k].' yang diinput masih ada yang nol\') ;window.location.replace("?mod=resep_pasien&cmd=farmasi_add_hutang_pasien&kode_trans='.$data['kode_trans'][0].'&'.MYSID.'");</script>');  
     }
   
-    $avg = $base->dbGetOne("select get_avg_value('".$data['kode_brg'][$k]."','".$data['kode_satuan'][$k]."')");
+    $avg = $base->dbGetOne("select get_avg_value_new('".$data['kode_brg'][$k]."','".$data['kode_satuan'][$k]."')");
     if ($ok) 
      {
      $kode_trans_d_d=($data['kode_trans_d'][$k]=='')?$data['kode_trans']:$data['kode_trans_d'][$k];

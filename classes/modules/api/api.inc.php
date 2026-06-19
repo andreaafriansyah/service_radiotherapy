@@ -7334,7 +7334,13 @@ WHERE is_doctor is TRUE {$w_id}";
 	{
 		//$base->db->debug = true;
 		$return_type = $this->get_var('return_type', 'json');
-        $check_auth = $this->check_authorization($base, $return_type);
+		$from = $this->get_var('from');
+
+	if ($from == 'tera') {
+		$check_auth = false;
+	} else {
+		$check_auth = $this->check_authorization($base, $return_type);
+	}
 
 		$name_dept = strtolower($this->get_var('departemen','','txt'));
 
@@ -7361,7 +7367,7 @@ WHERE is_doctor is TRUE {$w_id}";
                             'department'    => $rs->fields['department']
                     ];
                     $rs->MoveNext();
-            }
+	    }
 
             if (empty($data)) {
                     $response = [

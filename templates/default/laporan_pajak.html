@@ -1,6 +1,6 @@
 <!-- start laporan pajak -->
 <script language="javascript">
-function fungsiTampil(){
+function fungsiTampil(isExcel){
 	var regpid = frm.regpid.value;
 	var noreg = frm.no_reg.value;
 	var doctor_id = frm.doc_id.value;
@@ -14,7 +14,9 @@ function fungsiTampil(){
 
 	var r_type = frm.r_type.value;
 
-	var urlnya = 'print.php?mod=accounting_noheader&cmd=popup_laporan_pajak&tipe_regis='+tiperegis+'&startdate='+startdate+'&enddate='+enddate+'&account='+account;
+	var toexcel = '';
+	if(isExcel == 't') toexcel = '&is_excel=csv';
+	var urlnya = 'print.php?mod=accounting_noheader&cmd=popup_laporan_pajak&tipe_regis='+tiperegis+'&startdate='+startdate+'&enddate='+enddate+'&account='+account+toexcel;
 
 	if(account == 'MY_PPH21_CONSULTANT'){
 		
@@ -305,7 +307,8 @@ var pilih = document.getElementById('account').value;
 			</fieldset>
 		</div>
 		<footer>
-			<input class="btn btn-primary" type="button" name="brnhtml" value="Lihat" onClick="fungsiTampil()" />
+			<input class="btn" type="button" name="brnhtml" value="To CSV" onClick="fungsiTampil('t')" />
+			<input class="btn btn-primary" type="button" name="brnhtml" value="Lihat" onClick="fungsiTampil('f')" />
 		</footer>
 	</form>
 

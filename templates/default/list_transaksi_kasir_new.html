@@ -4,6 +4,11 @@
     table tr th { vertical-align: middle; text-transform: uppercase; }
     td { font-size: .75em;}
 </style>
+<!-- PF-221815-TC90153-nama_rs_di_laporan[AI] START -->
+<style type="text/css">
+    table td, table th { font-family: 'Tw Cen MT', sans-serif; font-size: 11pt; }
+</style>
+<!-- PF-221815-TC90153-nama_rs_di_laporan[AI] END -->
 
 <script type="text/javascript">
     function otorisasi (id)
@@ -29,10 +34,14 @@
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
 <div id="previews">
+	{header_print}
     <h2 class="bdr" style="text-transform: uppercase;">
+	    {header_excel}<br>
         <span class="rgt" ><span class="cas">{RSCITY}, {MYDATE}</span><span class="slp">{SUBTITLE}</span></span>
-        {TITLE}
-        <span>{PERIODE} : {VTGL1} S/D {VTGL2}</span>
+        <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] START -->
+        <span style="font-family:'Tw Cen MT',sans-serif;font-size:15pt;display:block;">{TITLE}</span>
+        <span style="font-family:'Tw Cen MT',sans-serif;">{PERIODE} : {VTGL1} S/D {VTGL2}</span>
+        <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] END -->
         <span>{SHIFT} : {VSHIFT}</span>
     </h2>
 

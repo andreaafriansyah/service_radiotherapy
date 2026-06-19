@@ -68,6 +68,12 @@
         $is_mcu = 'f';
       }
 
+    $ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+    $rs_reg_bpjs    = $base->dbQuery("SELECT ifirm_id, no_sep FROM regpatient WHERE regpid = " . intval($regpid));
+    $arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
+    $is_bpjs        = in_array($rs_reg_bpjs->fields['ifirm_id'], $arr_ifirm_bpjs) ? 'true' : 'false';
+    $no_sep         = $rs_reg_bpjs->fields['no_sep'] ? addslashes($rs_reg_bpjs->fields['no_sep']) : '';
+
       # set javascript variable
       echo "<script>
               var _PATH = '".$base->kcfg['relpath'] . 'templates/' . $_SESSION['template']."';
@@ -86,6 +92,8 @@
               var _USERID = '".$this->S['userdata']->pid."';
 							var _ISMCU = '".$is_mcu."';
               var _HCID = '".intval($hcid)."';
+              var _IS_BPJS = {$is_bpjs}; 
+              var _SEP     = '{$no_sep}';  
 	    </script>";
 
       $tpl->echoParsedPage();      

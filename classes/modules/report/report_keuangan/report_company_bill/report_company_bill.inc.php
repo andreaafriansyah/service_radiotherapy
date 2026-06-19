@@ -29406,6 +29406,7 @@ if($val['gcid']<>0)
 
 	function sub_cancel_ar_receive_payment_bpjs($base)/*{{{*/
 	{
+		#$base->db->debug = 1;
 		$gaaid = $this->get_var('gaaid');
 
 		$total_deb = $sqlu = $posted_gltid = array();
@@ -29477,7 +29478,7 @@ if($val['gcid']<>0)
 			}      
 		}
 			
-		$ret = $base->array_trans_execute($sqlu,false);
+		$ret = $base->array_trans_execute($sqlu,$base->db->debug);
 		if ($ret != '')
 		{
 			die($ret);

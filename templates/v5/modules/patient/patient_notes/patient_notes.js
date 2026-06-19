@@ -742,6 +742,14 @@ var PatientNotes = {
     });
     // E: rencana_kontrol
 
+    // B: rencana_kontrol_non_jkn
+    $(document).off('click','#rencana_kontrol_non_jkn').on('click','#rencana_kontrol_non_jkn',function(){
+      	var regpid = $(this).data('regpid');
+      	NewWindow("index.php?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_add&regpid="+regpid+"&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+	      return false;
+    });
+    // E: rencana_kontrol_non_jkn
+
     /* tampilkan semua data SOAP / all data soap */
     $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
 
@@ -1805,24 +1813,49 @@ $('#tabResume .resume-content').load(
 
     //if( is_jamin == 0 ) {
       var ctn = undefined;
-      if ( INP == 't' || DEPT == 18 ) {
+      if ( INP == 't' ) {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_ranap&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
                 } 
+
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
+
+              });
+      } else if(DEPT == 18){
+        ctn = $('<div class="modal-body">')
+              .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_igd&from=soap&regpid='+REGPID, function(res, stat, xhr){
+                var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
+
+                if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
+                  $('#diagnosa_perujuk').text(icd);
+                } 
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       } else {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
-                } 
+                }
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       }
@@ -1843,7 +1876,9 @@ $('#tabResume .resume-content').load(
       var tipe = $('#jenis-konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
+      
 
       if(tipe == 'alih_rawat'){
         if ( tipe == '' || tgl == '' || dsid == '' || diag == '' || cttn == '') {
@@ -1867,22 +1902,24 @@ $('#tabResume .resume-content').load(
         }
       }
 
-
       var data = {
         cmd: 'apiSaveKonsulTemp',
         regpid: REGPID,
         tipe_regis: tipe,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
+        diagnosa_ft: diag_ft,
         catatan: cttn,
         inp: 't'
       };
     } else {
-      var tipe = $('#tipe_regis:checked').val();
+      var tipe = $('#jenis_pelayanan:checked').val();
       var tgl  = $('#tgl_konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
+      var is_rujuk = $('#tipe_konsul').is(':checked');
 
       if ( tipe == '' || tgl == '' || dsid == '' || diag == '' ) {
         $.bigBox({
@@ -1901,7 +1938,9 @@ $('#tabResume .resume-content').load(
         tgl_konsul: tgl,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
-        catatan: cttn
+        diagnosa_ft: diag_ft,
+        catatan: cttn,
+        is_rujuk: is_rujuk
       };
     }
 
@@ -2889,8 +2928,57 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               lab_ppids[id]  = ppid;
             });
 
+	    var lab_pa_bahan_berasal = $('input[name="lab_pa_bahan_berasal"]:checked').val();
+            var lab_pa_bahan_berasal_lain = $('#lab_pa_bahan_berasal_lain').val();
+            var lab_pa_lokasi_sakit = $('#lab_pa_lokasi_sakit').val();
+            var lab_pa_mulai_fiksasi = $('input[name="lab_pa_mulai_fiksasi"]:checked').val();
+            var lab_pa_reagen_fiksasi = $('input[name="lab_pa_reagen_fiksasi"]:checked').val();
+            var lab_pa_reagen_fiksasi_lain = $('#lab_pa_reagen_fiksasi_lain').val();
+
+	    var lolos = true;
+            $.ajax({
+                    url : _PATH + '/modules/patient/medical_support',
+                    data : {cmd: 'checkRequiredLpid', lpids: lab_ids},
+                    type : 'get',
+                    dataType: 'JSON',
+                    async: false,
+                    success : function(dt) {
+                            if(dt.success==false) {
+                                    $.bigBox({
+                                            title : "Error",
+                                            content : dt.msg,
+                                            color : "#C46A69",
+                                            icon : "fa fa-warning shake animated",
+                                            timeout : 8000
+                                    });
+                                    return false;
+                            } else {
+                                    if(dt.ada == true){
+                                            if(lab_pa_bahan_berasal == '' || lab_pa_lokasi_sakit == '' || lab_pa_mulai_fiksasi == '' || lab_pa_reagen_fiksasi == ''){
+                                                    $.bigBox({
+                                                            title : "Inputan belum lengkap",
+                                                            content : "Silahkan lengkapi terlebih dahulu inputan nya.",
+                                                            color : "#C46A69",
+                                                            icon : "fa fa-warning shake animated",
+                                                            timeout : 8000
+                                                    });
+                                                    lolos = false;
+                                            }
+                                    }
+                            }
+                    },
+                    error: function() {
+                            alert('Failed!');
+                    }
+            });
+
+            if(lolos == false){
+                    return false;
+            }
+
             /* save ke temp table */
             var checksum = $('#checksum').val();
+            // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
             var data = {
               cmd: 'saveTempDataSoapArray',
               regpid: REGPID,
@@ -2905,8 +2993,17 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               notes: nk_lab,
               doc_id: lab_tester,
               checksum: checksum,
-              is_pa: 't'
+              is_pa: 't',
+              data_json: JSON.stringify({
+                bahan_berasal: lab_pa_bahan_berasal || '',
+                bahan_berasal_lain: lab_pa_bahan_berasal_lain || '',
+                lokasi_sakit: lab_pa_lokasi_sakit || '',
+                mulai_fiksasi: lab_pa_mulai_fiksasi || '',
+                reagen_fiksasi: lab_pa_reagen_fiksasi || '',
+                reagen_fiksasi_lain: lab_pa_reagen_fiksasi_lain || ''
+              })
             };
+            // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
             $.get(_PATH + '/modules/patient/patient_notes', data, function(d){
               if ( d.success ) {
                 $('#checksum').text(d.checksum);
@@ -4519,6 +4616,26 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
                             $('#cek_perj_lab_pa').prop('checked', true);
                             $('#tgl_perj_lab_pa').val(vv.perj);
                           }
+
+                          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+                          /* set field spesifik lab PA dari data_json */
+                          if ( vv[0].data_json ) {
+                            var labPaJson = typeof vv[0].data_json === 'string' ? JSON.parse(vv[0].data_json) : vv[0].data_json;
+
+                            if ( labPaJson.bahan_berasal )
+                              $('input[name="lab_pa_bahan_berasal"][value="' + labPaJson.bahan_berasal + '"]').prop('checked', true);
+                            if ( labPaJson.bahan_berasal_lain )
+                              $('#lab_pa_bahan_berasal_lain').val(labPaJson.bahan_berasal_lain);
+                            if ( labPaJson.lokasi_sakit )
+                              $('#lab_pa_lokasi_sakit').val(labPaJson.lokasi_sakit);
+                            if ( labPaJson.mulai_fiksasi )
+                              $('input[name="lab_pa_mulai_fiksasi"][value="' + labPaJson.mulai_fiksasi + '"]').prop('checked', true);
+                            if ( labPaJson.reagen_fiksasi )
+                              $('input[name="lab_pa_reagen_fiksasi"][value="' + labPaJson.reagen_fiksasi + '"]').prop('checked', true);
+                            if ( labPaJson.reagen_fiksasi_lain )
+                              $('#lab_pa_reagen_fiksasi_lain').val(labPaJson.reagen_fiksasi_lain);
+                          }
+                          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
                         }
                         else if ( kk == 'rad' )
                         {
@@ -6367,8 +6484,8 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                         txt_order += z;
 
                           console.log('txt_order', txt_order);
-                      console.log('txt_konsul',   x );  
-                      console.log('w', z);  
+                          console.log('txt_konsul',   x );  
+                          console.log('w', z);  
 
                       if( w == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);

@@ -682,7 +682,7 @@ var NurseWorklist = {
 				},
 				{
 					targets: [4],
-	      	className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+	      			className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 				},
 				{
 					targets: [9],
@@ -692,12 +692,20 @@ var NurseWorklist = {
 					targets: [6],
 					render: function( data, type, row, meta ) {
 						var spl 		= row[14].split('|');
-	      		var regnum 	= spl[0];
-	      		var regpid 	= spl[1];
-	      		var pid 		= spl[2];
-	      		if(regpid=='NULL') return data;
-	      		//else return '<a href="index5.php#m/patient/patient_dashboard/?pid='+pid+'&regpid='+regpid+'&regnum='+regnum+'" title="View Profile" rel="tooltip">' +data+ '</a>';
-	      		else return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+regnum+'&tab=tabSOAP" title="Input SOAP" rel="tooltip">' +data+ '</a>';
+						var regnum 	= spl[0];
+						var regpid 	= spl[1];
+						var pid 		= spl[2];
+						var is_rujuk = row[19]
+						var nama_perujuk = row[20]
+
+						if (is_rujuk == 't'){
+							data += `<br><font color="red">Rujuk Internal dari : ${nama_perujuk}</font>`;
+						}else if(is_rujuk == 'f' && nama_perujuk != '' && nama_perujuk){
+							data += `<br><font color="red">Konsul Internal dari : ${nama_perujuk}</font>`;
+						}
+
+						if(regpid=='NULL') return data;
+	      				else return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+regnum+'&tab=tabSOAP" title="Input SOAP" rel="tooltip">' +data+ '</a>';
 					} /*end render*/
 				},
 	      {

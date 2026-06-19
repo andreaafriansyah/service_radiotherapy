@@ -1472,17 +1472,17 @@ class webservice_jknv2 extends Modules
         $data_meta['code'] = 201;
 	$data_meta['message'] = "Data peserta sudah pernah di entrikan ";
 	       */
-	$data_ret['norm'] = $nik_ada;
-	$data_meta['code'] = 200;
-	$data_meta['message'] = "Pasien dengan NIK ".$nik." sudah mempunyai Nomer RM";
-	$data['response'] = $data_ret;
+        $data_ret['norm'] = $nik_ada;
+        $data_meta['code'] = 200;
+        $data_meta['message'] = "Pasien dengan NIK ".$nik." sudah mempunyai Nomer RM";
+        $data['response'] = $data_ret;
         $data['metadata'] = $data_meta;
         die(json_encode($data));
       }else{
-	$data_meta['code'] = 201;
-	$data_meta['message'] = "Data tidak ditemukan, Harap datang ke admisi untuk melengkapi data rekam medis";
-	$data['metadata'] = $data_meta;
-	die(json_encode($data));
+        // $data_meta['code'] = 201;
+        // $data_meta['message'] = "Data tidak ditemukan, Harap datang ke admisi untuk melengkapi data rekam medis";
+        // $data['metadata'] = $data_meta;
+        // die(json_encode($data));
       } 
       //E: Permintaan custom padang
       //E: mobile_jknv2_new
@@ -1497,17 +1497,18 @@ class webservice_jknv2 extends Modules
 			//$new_pid = 		$base->dbgetone("select nextval('person_pid_seq'::regclass)") +10000;
       //$new_pid = @intval($base->dbgetone('SELECT MAX(pid) FROM person')) + 1;
       		    //B: Disamakan dgn kondisi di bunda
-      		    $is_konsol = $this->is_konsolidasi_mr($base);
-                    if($is_konsol=='t')
-                    {
-                            $new_pid = $this->get_pid_bunda_medik($base,$is_konsol); // Pengkondisian tambahan untuk pasien morula
-                    }
-                    else
-                    {
-                            $new_pid = $this->get_pid_bunda_medik($base,'f'); // Pengkondisian tambahan untuk pasien morula
-		    }
+      	// 	    $is_konsol = $this->is_konsolidasi_mr($base);
+        //             if($is_konsol=='t')
+        //             {
+        //                     $new_pid = $this->get_pid_bunda_medik($base,$is_konsol); // Pengkondisian tambahan untuk pasien morula
+        //             }
+        //             else
+        //             {
+        //                     $new_pid = $this->get_pid_bunda_medik($base,'f'); // Pengkondisian tambahan untuk pasien morula
+		    // }
 		    //E: Disamakan dgn kondisi di bunda
 
+      $new_pid                = @intval($base->dbgetone('SELECT MAX(pid) FROM person')) + 1;
 			$record['pid']  	        = $new_pid;                		
 			$record['nopeg']   	      = $nomorkartu;
       $record['ifirm_id']	      = $base->dbgetone("select ifirm_id from insurance_firm if2 where ifirm_code = 'BPJS' limit 1") == '' ? 7287 :   $base->dbgetone("select ifirm_id from insurance_firm if2 where ifirm_code = 'BPJS' limit 1");
@@ -1528,6 +1529,7 @@ class webservice_jknv2 extends Modules
 			$record['kelurahan']	    = $namakel;
 			$record['rw']		          = $rw;
 			$record['rt']		          = $rt;
+      $record['is_mjkn']		= 't';
       
 			$sql = "SELECT * FROM person WHERE 1=2";
       $rs  = $base->dbquery($sql);
@@ -3456,7 +3458,7 @@ class webservice_jknv2 extends Modules
 				//$code 	= 202;
 				$pasien_baru    = 1;
 				//B: Permintaan padang di Bloking dan dirubah ke 201
-				$code           = 201;
+				$code           = 202;
 				$data_meta['message'] = $message;
 				$data_meta['code'] = $code;
 				$data['metadata'] = $data_meta;
@@ -3858,7 +3860,7 @@ class webservice_jknv2 extends Modules
 			$data['asal_booking']	  = 'jkn_mobile';
 
 			//B: finger_jkn
-			$ket_jkn = "Peserta harap 30 menit lebih awal guna pencatatan administrasi.";
+			$ket_jkn = "Peserta harap 30 menit lebih awal guna pencatatan administrasi. Silakan ke Bagian Pendaftaran untuk Validasi Data";
 			if($rs_pasien->fields['tahun_usia'] >= 17 && $rs_pasien->fields['tahun_usia'] != ''){ // Hanya yang usia 17 tahun keatas
 				$is_poli_finger = 'f';
 				$uid 			= $this->jkn_data_conf($base,'user_jkn_bpjs'); //$base->dbgetOne("select data from configs_rs where confname='user_jkn_bpjs'"); // new_config_file
@@ -4629,8 +4631,8 @@ class webservice_jknv2 extends Modules
 
 		if($kode_update == 3 || $kode_update == 6 || $kode_update == 7){
 			//Jika taskid 6 atau 7, Cek taskid 3 s/d 5 nya
-			if($kode_update == 6) $ls_status = " AND a.status IN ('3', '4', '5', '-5') ";
-			elseif($kode_update == 7) $ls_status = " AND a.status IN ('6') ";
+			if($kode_update == 6) $ls_status = " AND a.status IN ('3', '4') ";
+			elseif($kode_update == 7) $ls_status = " AND a.status IN ('5','-5','6') ";
 			elseif($kode_update == 3) $ls_status = " AND a.status IN ('1','2') AND a.kode_booking_asal IS NOT NULL ";
 			$cek_data_lama = $base->dbQuery("SELECT a.* FROM log_waktu_jkn a 
 								WHERE a.kode_booking = '".$kode_booking."' 
@@ -4653,13 +4655,16 @@ class webservice_jknv2 extends Modules
 							} else if ($kode_update == 7 && $cek_data_lama->fields['status'] == 6) {
 								$send = $this->sub_send_log_jkn($base, $kode_booking, $cek_data_lama->fields['status'], $regpid);
 								if (!in_array($send['status_code'], array(200, 208))) $sent_prev = 'f';
-							}
+							} else if ($kode_update == 7 && in_array($cek_data_lama->fields['status'], array(5, -5))) {
+                                                                $send = $this->sub_send_log_jkn($base, $kode_booking, $cek_data_lama->fields['status'], $regpid);
+                                                                if (!in_array($send['status_code'], array(200, 208))) $sent_prev = 'f';
+                                                        }
 
 							if($sent_prev == 'f' || strtolower(trim($arr[@intval($cek_data_lama->fields['status'])-1])) == 't'){ // tambahan kalo memang dari config nya di false
 								$response['metadata']['code'] = -998;
 								$response['metadata']['message'] = 'Terdapat data taskid '.$cek_data_lama->fields['status'].' pada kode booking '.$kode_booking.' belum selesai terkirim';
 								$resp = serialize($this->_replace_karakter($response, "'", "`"));
-								$skip = 't';
+								if($kode_update != 7) $skip = 't';
 							}
 						}
 					}else{
@@ -4941,6 +4946,7 @@ class webservice_jknv2 extends Modules
         $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
         $kode_booking = $this->get_var('kode_booking','');
         $tipe = $this->get_var('tipe','');
+	$bypass = $this->get_var('bypass','','txt');
 
         if($tipe == 'hapus_data'){
                 $bulan_hapus = @intval(preg_replace("/[^0-9]/", "", $this->get_var('bulan_hapus')));
@@ -4998,7 +5004,7 @@ class webservice_jknv2 extends Modules
                                 $rs->moveNext();
                         }
                         if($ls_lwjid != ''){
-                                $this->sub_act_send_back_jkn_mobile($base,$ls_lwjid);
+                                $this->sub_act_send_back_jkn_mobile($base,$ls_lwjid,$bypass);
                         }else{
 				die('Tidak ada data yang perlu dikirim ulang');
                         }
@@ -5929,7 +5935,7 @@ ORDER BY MAX(x.create_time) DESC";
                 return $req;
   } /*}}}*/
 
-  function sub_act_send_back_jkn_mobile($base, $data_cron='') /*{{{*/
+  function sub_act_send_back_jkn_mobile($base, $data_cron='', $bybass='') /*{{{*/
   {
 	$data_kirim_ulang = $this->get_var('data_kirim_ulang',$data_cron);
 	$petugas_id = ($data_cron != '') ? -9999 : $this->S['userdata']->pid;
@@ -5965,7 +5971,7 @@ ORDER BY MAX(x.create_time) DESC";
 					   elseif($rs->fields['status'] == -4) $id_kirim = 10;
              elseif($rs->fields['status'] == -5) $id_kirim = 11; // antfarm_jkn
 
-					   if($this->sub_get_config_send_jkn($base,$id_kirim)){ // Cek config pengiriman
+					   if($this->sub_get_config_send_jkn($base,$id_kirim) || $bypass == 'yes'){ // Cek config pengiriman
 						   $ok_send = $this->sub_send_log_jkn($base, $rs->fields['kode_booking'], $rs->fields['status'], $rs->fields['regpid']);
 						   $msg .= "[".$rs->fields['kode_booking']." ".$ket."] => (".$ok_send['status_code'].") ".$ok_send['msg']."\n";
 					   }else{

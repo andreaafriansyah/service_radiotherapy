@@ -11822,7 +11822,7 @@ class radiotherapy extends modules
 
 function sub_list_order_radiotherapy($base)/*{{{*/
 	{
-		//if($this->S['userdata']->pid == 1)$base->db->debug = true;
+		if($this->S['userdata']->pid == 1)$base->db->debug = true;
     		$is_print = $this->get_var('is_print');
 		$tpl = $base->_get_tpl('radiotherapy_list_order2.html');
     		if($is_print=='yes') {
@@ -11980,12 +11980,12 @@ $pid = preg_replace("/\D/","",$rm_pas);
 			{
 				//$addsqlfilter = " AND a.is_finished IS NOT TRUE ";
                 //$addsqlfilter2 = " ";
-                $addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' ";
+     			        $addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' AND a.is_finished = 'f'";
 				$addsqlfilter2 = "";
 			}
 			if($stator == "tutup")
 			{
-				$addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' ";
+				$addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' AND a.is_finished != 'f'";
 				$addsqlfilter2 = " ";
 			}
 			if($stator == "all")
@@ -12040,7 +12040,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 						rto.radiotherapy_ke ,
 						iff.ifirm_name,
 						b.is_send_adt
-					FROM 	
+						FROM 	
 						radio_therapy_order_mst a --on a.rtomid = a.rtomid
 						join radio_therapy_order rto on a.rtomid = rto.rtomid
 						inner join radio_therapy_setup rts on rts.rtsid = rto.rtsid 
@@ -12054,8 +12054,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 						left join insurance_firm iff on iff.ifirm_id = b.ifirm_id
 									WHERE TRUE $addsql
 												$addsqlfilter AND 
-												a.status='f' AND
-							a.is_finished = 'f'
+												a.status='f' 
 				union all
 	SELECT 
 		b.regpid,
@@ -12729,7 +12728,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		// Isi HL7 message
 	 	$hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|20250728120600||ADT^A04|MSG00004|D|2.5\r";
 		$hl7_message .= "EVN|A04|20250728120800\r";
-		$hl7_message .= "PID|MR-MOS1240||MR-H1240^^^HOSPITAL^MR||PERSIB^1933||19840126|M|||Jl. Baranang Siang 273 ^^Bogor^Jawa Barat^40132^ID||(021)876857657|||D||ABC-8768768|876587687678\r";
+		$hl7_message .= "PID|MR-MOS1240||MR-H1241^^^HOSPITAL^MR||PERSIBJUARADEUI^1933||19840126|M|||Jl. Baranang Siang 273 ^^Bogor^Jawa Barat^40132^ID||(021)876857657|||D||ABC-8768768|876587687678\r";
 		$hl7_message .= "PV1|1|I|||||1133^Giselvania, Dr^Angela|||MED||||||||||||||||||||||||||||||||";
 
 		echo "<pre>" . $hl7_message . "</pre>";
@@ -12844,26 +12843,42 @@ function sub_acceptScheduling($base) {
         } elseif ($schedule_type == 'S14') {
 		// UPDATE by schedule_number 
 	    $regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE schedule_number = '$schedule_number'");	
-	
-            $rs = $base->dbQuery("SELECT * FROM radio_therapy_order_mst WHERE regpid = '$regpid'");
+
+	    if($regpid && $status == 'Complete'){
+            	$rs = $base->dbQuery("SELECT * FROM radio_therapy_order_mst WHERE regpid = '$regpid'");
 	    
-            $record_update = array(
-		'is_finished' => true,
-		'status' => true,
-            );
+	        $record_update = array(
+			'is_finished' => true,
+            	);
 
-            $update = $base->db->getUpdateSQL($rs, $record_update);
-            $this->log_to_file($base, "Update paket_pasien_perjanjian: $update");
+	    	$update = $base->db->getUpdateSQL($rs, $record_update);
+	    }
+	    $this->log_to_file($base, "Update Order Radiotherapy: $update");
 
-	    if ($update) {
-		if($status == 'Complete')
+	    if ($update) {	
 	                $ok = $base->dbQuery($update);
             } else {
                 $ok = false;
                 $this->log_to_file($base, "Update failed: no record for schedule_number=$schedule_number");
             }
 
-        } elseif ($schedule_type == 'S15') {
+	}elseif ($schedule_type == 'S13'){
+		$rs = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
+
+                $record_update = array(
+                       'tgl_register_paket' => $tgl_janji_pg,
+                );
+
+                $update = $base->db->getUpdateSQL($rs, $record_update);
+		$this->log_to_file($base, "Reschedule Order Radiotherapy: $update");
+
+	     	if ($update) {
+                        $ok = $base->dbQuery($update);
+            	} else {
+                	$ok = false;
+                	$this->log_to_file($base, "Update failed: no record for schedule_number=$schedule_number");
+            	}
+	}elseif ($schedule_type == 'S15') {
             // DELETE by schedule_number 
             $cek = $base->dbGetOne("SELECT pppid FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
 

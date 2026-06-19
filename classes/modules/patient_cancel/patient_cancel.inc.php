@@ -62,12 +62,25 @@ class patient_cancel extends modules
       $this->tpl = $base->getMessagePage($base->getLang('Data pasien tidak ditemukan'));
       return;
     }
-    
+
+ 
+
   # ID DEPARTMENT
-  $sql_reg = "SELECT current_dept_nr, doctor_id FROM regpatient WHERE regpid = $regpid";
-	$rs_reg = $base->dbQuery($sql_reg);
+  $sql_reg = "SELECT current_dept_nr, doctor_id, is_send_adt, schedule_number FROM regpatient WHERE regpid = $regpid";
+  $rs_reg = $base->dbQuery($sql_reg);
   $current_dept_nr = $rs_reg->fields['current_dept_nr'];
   $doctor_id = $rs_reg->fields['doctor_id'];
+
+  if($rs_reg->fields['is_send_adt'] === 't' || $rs_reg->fields['schedule_number'] != ''){
+	  $tpl = $base->_get_tpl('message_action.html');
+	  $tpl->assign(array(
+      		'ALERTMSG'  => $base->getLang('Registrasi tidak bisa dibatalkan karena sudah ada pengiriman ke Mosaiq Elekta.'),
+      		'CLOSE'   => $base->getLang('Tutup'),
+	  ));
+
+	  return $this->tpl = $tpl;
+  }
+
   
   $sql = "SELECT 't' FROM radiologi_order_mst WHERE regpid='".$regpid."'";
   if($base->dbGetOne($sql)=='t' && $current_dept_nr <> 27)
@@ -346,6 +359,7 @@ class patient_cancel extends modules
     $record['no_reg']   = $rs->fields['no_reg'];
     $record['no_rm']   = $this->get_medical_record_id($pid); //die($this->get_medical_record_id($pid));
     $record['nama_pasien']   = ($pid==0 OR $pid == NULL)?'':$base->dbGetOne("SELECT name_real FROM person WHERE pid=".$pid);
+    $record['is_send_adt'] = $rs->fields['is_send_adt'];
     //end
     $sql = "SELECT * FROM regcancel WHERE 1=2";
     $rs = $base->dbquery($sql);

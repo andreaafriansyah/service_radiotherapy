@@ -805,7 +805,7 @@ class apotek_online extends webservice
 
 	function sub_klaim_obat($base)
 	{
-	     // if($this->S['userdata']->pid == 1) $base->db->debug = true;	
+	     if($this->S['userdata']->pid == 1) $base->db->debug = true;	
 	    $tpl = $base->_get_tpl('bpjs/apotek_online_klaim_obat.html');
             $tpl->defineDynamicBlock('row');
 
@@ -884,7 +884,8 @@ class apotek_online extends webservice
                 'JnsTgl'    => 'TGLRSP',
                 'TglMulai'  => date('Y-m-d H:i:s', strtotime($tgl1)),
                 'TglAkhir'  => date('Y-m-d H:i:s', strtotime($tgl2)),
-            );
+	    );
+
 
             $uid        = $this->uid;
             $uri        = $this->url;
@@ -2065,7 +2066,7 @@ class apotek_online extends webservice
                                         if(@intval($pos_dd) >= 1){
                                                 $arr_signa = explode("dd", strtolower(trim($rs->fields['signa'])));
                                                 $signa1 = (@floatval($arr_signa[0]) > 3) ? @floatval(3) : @floatval($arr_signa[0]) ;
-                                                $signa2 = (@floatval($arr_signa[1]) > 1) ? @floatval(1) : @floatval($arr_signa[1]);
+                                                $signa2 = @floatval($arr_signa[1]);
 	
                                                 $durasi = @floatval($rs->fields['qty']) / ($signa1 * $signa2);
                                         }else{
@@ -2074,7 +2075,7 @@ class apotek_online extends webservice
                                                 if(@intval($pos_dd) >= 1){
                                                         $arr_signa = explode("dd", strtolower(trim($scode)));
                                                         $signa1 = (@floatval($arr_signa[0]) > 3) ? @floatval(3) : @floatval($arr_signa[0]) ;
-                                                	$signa2 = (@floatval($arr_signa[1]) > 1) ? @floatval(1) : @floatval($arr_signa[1]);	
+                                                	$signa2 = @floatval($arr_signa[1]);	
  	
                                                         $durasi = @floatval($rs->fields['qty']) / ($signa1 * $signa2);
                                                 }else{
@@ -2108,11 +2109,7 @@ class apotek_online extends webservice
 				}
 
                                 if(@floatval($rs->fields['duration']) > 0) $durasi = $rs->fields['duration'];
-				$tgl_mapping = date('d-m-Y H:i:s', strtotime($rs->fields['tgl_mapping']));
-				
-				if($rs->fields['status_obat'] == 1){
-                                         $durasi = 30;
-                                }
+				$tgl_mapping = date('d-m-Y H:i:s', strtotime($rs->fields['tgl_mapping']));	
 
                                 if($rs->fields['sudah_kirim'] == 't'){
                                         $fungsi = '';
@@ -2197,7 +2194,7 @@ class apotek_online extends webservice
             }
 
      function sub_log_pengiriman($base){
-        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $tpl = $base->_get_tpl("bpjs/apotek_online_log_pengiriman.html");
         $tpl->defineDynamicBlock('row');
 

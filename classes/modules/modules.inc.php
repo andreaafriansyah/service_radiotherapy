@@ -1296,6 +1296,7 @@ class Modules
       return $base->dbGetOne($sql);
 	}/*}}}*/
 
+
   /** format tampilan COA */
   function format_coa($coaid)/*{{{*/
   {
@@ -5032,8 +5033,61 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
                 $rs_prov = $base->dbGetOne("SELECT data FROM configs WHERE confname='provinsi'");	
 				
-				return $rs_name;
+				// PF-221815-TC90153-nama_rs_di_laporan[AI] START
+				return '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:18pt;font-weight:bold;">' . $rs_name . '</span>';
+				// PF-221815-TC90153-nama_rs_di_laporan[AI] END
 		}
+
+	function renderForeach($text, $form_data) {
+    // Tangkap pola foreach dengan atau tanpa index
+    $pattern = '/@foreach\(\s*\$(\w+)\s+as\s*(?:\$(\w+)\s*=>\s*)?\$(\w+)\s*\)(.*?)@endforeach/s';
+
+    return preg_replace_callback($pattern, function($matches) use ($form_data) {
+        $arrayName = $matches[1];     // nama array di $form_data
+        $indexVar  = ($matches[2]) ? $matches[2] : null; // nama index (bisa null)
+        $itemVar   = $matches[3];     // nama item
+        $innerHtml = $matches[4];     // isi loop
+
+        if (!isset($form_data[$arrayName]) || !is_array($form_data[$arrayName])) {
+            return '';
+        }
+
+        $result = '';
+        $array = $form_data[$arrayName];
+
+        foreach ($array as $i => $value) {
+            $temp = $innerHtml;
+
+            // Ganti {{ $item }} -> nilai
+            $temp = preg_replace_callback('/\{\{\s*\$' . $itemVar . '\s*\}\}/', function() use ($value) {
+                return htmlspecialchars($value, ENT_QUOTES);
+            }, $temp);
+
+            // Ganti {{ $indexVar }} jika ada
+            if ($indexVar) {
+                $temp = preg_replace_callback('/\{\{\s*\$' . $indexVar . '\s*\}\}/', function() use ($i) {
+                    return $i;
+                }, $temp);
+            }
+
+            // Ganti ekspresi seperti {{ $persiapan_kamar_bedah[$i] }}
+            $temp = preg_replace_callback('/\{\{\s*\$(\w+)\s*\[\s*\$?(\w+)\s*\]\s*\}\}/', function($m) use ($form_data, $i, $indexVar) {
+                $key = $m[1];
+                $indexName = $m[2];
+                $indexValue = ($indexName === $indexVar) ? $i : null;
+
+                if ($indexValue !== null && isset($form_data[$key][$indexValue])) {
+                    return htmlspecialchars($form_data[$key][$indexValue], ENT_QUOTES);
+                }
+                return '';
+            }, $temp);
+
+            $result .= $temp;
+        }
+
+        return $result;
+    }, $text);
+  }
 
 
 
