@@ -949,23 +949,15 @@ if ($paypas == 'lunas') {
                        SUM(invoiced_value)          AS total_ar,
                        SUM(t.max_dp + t.max_diskon) AS ar
                 FROM (
-                    -- BG-224410-TC91735-filter_lunas_pada_hutang_dokter[AI] START
                     SELECT xa.gajid,
                            xa.bpid,
-                           xb.coid,
                            MAX(xa.dp_reversed)    AS max_dp,
                            MAX(xa.invoice_value)  AS invoiced_value,
                            MAX(xa.diskon_amount)  AS max_diskon
                     FROM gl_ar_ap_jo xa
 		    JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
-		    LEFT JOIN gl_transdetail xc ON xa.gajid = xc.reff_id
-		    LEFT JOIN gl_trans xd
-		        ON xd.gltid = xc.gltid
-		       AND xd.is_posted IS TRUE
-		       AND xd.gttid = 21
 		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/
-                    GROUP BY xa.gajid, xa.bpid, xb.coid
-                    -- BG-224410-TC91735-filter_lunas_pada_hutang_dokter[AI] END
+                    GROUP BY xa.gajid, xa.bpid
                 ) t
                 GROUP BY t.bpid
             ) ap ON a.bpid = ap.bpid
@@ -993,8 +985,8 @@ if ($paypas == 'lunas') {
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                        WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
+                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
                        WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0
                            THEN 100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                        ELSE 0
@@ -1081,8 +1073,8 @@ if ($paypas == 'lunas') {
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                        WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
+                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
                        WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
                            THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
                        ELSE 0
