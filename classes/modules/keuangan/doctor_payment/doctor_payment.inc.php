@@ -956,7 +956,7 @@ if ($paypas == 'lunas') {
                            MAX(xa.diskon_amount)  AS max_diskon
                     FROM gl_ar_ap_jo xa
 		    JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
-		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/	
+		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/
                     GROUP BY xa.gajid, xa.bpid
                 ) t
                 GROUP BY t.bpid
@@ -985,8 +985,8 @@ if ($paypas == 'lunas') {
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                        WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
+                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
                        WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0
                            THEN 100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                        ELSE 0
@@ -1045,7 +1045,7 @@ if ($paypas == 'lunas') {
                         ON xd.gltid = xc.gltid
                        AND xd.is_posted IS TRUE
 		       AND xd.gttid = 21
-		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/  
+		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/
                     GROUP BY xa.gajid, xa.bpid, xb.coid
                 ) t
                 GROUP BY t.bpid
@@ -1073,8 +1073,8 @@ if ($paypas == 'lunas') {
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                        WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
+                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
                        WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
                            THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
                        ELSE 0

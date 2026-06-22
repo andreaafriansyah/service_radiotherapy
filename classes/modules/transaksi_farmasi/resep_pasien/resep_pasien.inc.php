@@ -13435,6 +13435,7 @@ class resep_pasien extends transaksi_farmasi
     $parentId = $this->get_var('parentid');
     $racik = $this->get_var('racik');
     $formId = $this->get_var('formId');
+    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     // echo $this->get_var('mode');
     // jika klik dari menu clear all session
@@ -13467,12 +13468,13 @@ class resep_pasien extends transaksi_farmasi
             DATE(b.tanggal) ='$tanggal' AND b.kode_trans=$kode AND b.kode_gk=$kode_gk";*/
       $sql = "SELECT a.banyak,ltrim(get_satuan_custom(a.kode_brg)) AS allsatuan,a.*,b.*,d.name_short
           ,c.doctor_id AS kode_dr,c.pid,c.is_inpatient
-          ,c.ifirm_id,c.current_bed_nr as hbid,d.did,e.resep, b.no_resep 
+          ,c.ifirm_id,c.current_bed_nr as hbid,d.did,e.resep, b.no_resep, td.resep_manual as resep
           FROM transaksi_d a
             LEFT JOIN transaksi b ON (b.kode_trans=a.kode_trans)
             LEFT JOIN regpatient c ON (b.noreg=c.regpid)
             LEFT JOIN department d ON (d.did=c.current_dept_nr)
-            LEFT JOIN ops_diagnosa e ON (b.odid=e.odid)
+	    LEFT JOIN ops_diagnosa e ON (b.odid=e.odid)
+	    LEFT JOIN transaksi_daily td on b.kode_trans_daily = td.kode_trans
           WHERE 
             DATE(b.tanggal) ='$tanggal' AND b.kode_trans=$kode AND b.kode_gk=$kode_gk";
       #echo $sql;

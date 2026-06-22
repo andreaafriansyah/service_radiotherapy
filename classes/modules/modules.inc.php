@@ -5033,7 +5033,9 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
                 $rs_prov = $base->dbGetOne("SELECT data FROM configs WHERE confname='provinsi'");	
 				
-				return $rs_name;
+				// PF-221815-TC90153-nama_rs_di_laporan[AI] START
+				return '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:18pt;font-weight:bold;">' . $rs_name . '</span>';
+				// PF-221815-TC90153-nama_rs_di_laporan[AI] END
 		}
 
 	function renderForeach($text, $form_data) {
