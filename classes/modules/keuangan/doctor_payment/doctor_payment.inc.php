@@ -909,7 +909,6 @@ $newgroup_by = '';
 $newhaving   = '';
 $addnewwhere = '';
 
-// BG-224410-TC91735-filter_lunas_pada_hutang_dokter[AI] START
 if ($paypas == 'lunas') {
     $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
 
@@ -942,7 +941,7 @@ if ($paypas == 'lunas') {
                            END
                        ) AS bill
                 FROM bill_patient_payment
-                WHERE pay_type NOT IN (3, 10)
+                WHERE pay_type NOT IN (3, 10) and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/
                 GROUP BY bpid
             ) bp ON a.bpid = bp.bpid
             LEFT JOIN (
@@ -950,14 +949,23 @@ if ($paypas == 'lunas') {
                        SUM(invoiced_value)          AS total_ar,
                        SUM(t.max_dp + t.max_diskon) AS ar
                 FROM (
+                    -- BG-224410-TC91735-filter_lunas_pada_hutang_dokter[AI] START
                     SELECT xa.gajid,
                            xa.bpid,
+                           xb.coid,
                            MAX(xa.dp_reversed)    AS max_dp,
                            MAX(xa.invoice_value)  AS invoiced_value,
                            MAX(xa.diskon_amount)  AS max_diskon
                     FROM gl_ar_ap_jo xa
 		    JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
-                    GROUP BY xa.gajid, xa.bpid
+		    LEFT JOIN gl_transdetail xc ON xa.gajid = xc.reff_id
+		    LEFT JOIN gl_trans xd
+		        ON xd.gltid = xc.gltid
+		       AND xd.is_posted IS TRUE
+		       AND xd.gttid = 21
+		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/
+                    GROUP BY xa.gajid, xa.bpid, xb.coid
+                    -- BG-224410-TC91735-filter_lunas_pada_hutang_dokter[AI] END
                 ) t
                 GROUP BY t.bpid
             ) ap ON a.bpid = ap.bpid
@@ -974,9 +982,11 @@ if ($paypas == 'lunas') {
             FROM bill_patient a
             JOIN bill_patient_payment b
 	      ON a.bpid = b.bpid AND b.pay_type = 10
+	    where DATE(a.bill_date) >= date('".$start."') /*Optimalisasi 23052026*/
             GROUP BY a.bpid, a.is_final, a.is_closed
         ) x
 	JOIN bill_patient xa ON x.bpid = xa.bpid
+	where DATE(xa.bill_date) >= date('".$start."') /*Optimalisasi 23052026*/
         GROUP BY x.bpid, xa.total_amount, xa.total_discount, x.is_final, x.is_closed
     ),";
 
@@ -1022,6 +1032,7 @@ if ($paypas == 'lunas') {
                        ) AS bill
                 FROM bill_patient_payment
                 WHERE pay_type NOT IN (3, 10)
+		and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/
 		GROUP BY bpid
             ) bp ON a.bpid = bp.bpid
             LEFT JOIN (
@@ -1042,6 +1053,7 @@ if ($paypas == 'lunas') {
                         ON xd.gltid = xc.gltid
                        AND xd.is_posted IS TRUE
 		       AND xd.gttid = 21
+		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/
                     GROUP BY xa.gajid, xa.bpid, xb.coid
                 ) t
                 GROUP BY t.bpid
@@ -1058,9 +1070,11 @@ if ($paypas == 'lunas') {
             FROM bill_patient a
             JOIN bill_patient_payment b
 	      ON a.bpid = b.bpid AND b.pay_type = 10
+	    where DATE(a.bill_date) >= date('".$start."') /*Optimalisasi 23052026*/
             GROUP BY a.bpid, a.is_final, a.is_closed
         ) x
 	JOIN bill_patient xa ON x.bpid = xa.bpid
+	where DATE(xa.bill_date) >= date('".$start."') /*Optimalisasi 23052026*/
         GROUP BY x.bpid, xa.total_amount, xa.total_discount, x.is_final, x.is_closed
     ),";
 
@@ -1074,7 +1088,6 @@ if ($paypas == 'lunas') {
                        ELSE 0
                    END) < 100";
 }
-// BG-224410-TC91735-filter_lunas_pada_hutang_dokter[AI] END
 
 // ─── Bangun SQL utama dengan CTE ───────────────────────────────────────────
 $sql = "
