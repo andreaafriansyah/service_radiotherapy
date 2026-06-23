@@ -760,6 +760,17 @@ var AskepForm =
         option.find(`option[value="${data_signer[src.signatureName]['signer_id']}"]`).attr('selected', true);
       }
 
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+      var alreadySelected = (optionVal != '') || (data_signer && data_signer[src.signatureName] && data_signer[src.signatureName]['signer_id']);
+      if (!alreadySelected && src.signatureName && src.signatureName.toUpperCase() === 'DPJP') {
+        var dpjp_id = $('[name="dpjp_id"]').val();
+        if (dpjp_id) {
+          option.find('option').attr('selected', false);
+          option.find(`option[value="${dpjp_id}"]`).attr('selected', true);
+        }
+      }
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
       row.find('.signer-label').html(src.name);
       row.find('.signer-option').prepend(option);
 
