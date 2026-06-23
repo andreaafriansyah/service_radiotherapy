@@ -186,15 +186,15 @@ var RegistrationDetail = {
 		});
 
 		$(document).off('click','#edit_perujuk').on('click','#edit_perujuk',function(){
-      /*
-			var winl = (screen.width - 800) / 2;
-			var wint = (screen.height - 600) / 2;
-			NewWindow('index.php?mod=patient_edit_perujuk&regpid='+_REGPID+'&'+_SID,'','width=800,height=600,top='+wint+',left='+winl+',menubar=no,resizable=yes,scrollbars=yes');
-      */
-
       var id = _REGPID+'_'+_PID;
 
       NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=21&id="+id+"&description=editrujukan_regpid"+_REGPID+"_pid"+_PID, "ganti_status", 600, 500, "no");
+		})
+
+    $(document).off('click','#edit_perusahaan').on('click','#edit_perusahaan',function(){
+      var id = _REGPID+'_'+_PID;
+
+      NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=100&id="+id+"&description=editperusahaan_regpid"+_REGPID+"_pid"+_PID, "ganti_perusahaan", 600, 500, "no");
 		})
 
 		$(document).off('click','#edit_mom_child').on('click','#edit_mom_child',function(){
@@ -498,4 +498,13 @@ function set_val (id)
   var wint = (screen.height - 600) / 2;
 
   NewWindow('index.php?mod=patient_edit_perujuk&regpid='+_REGPID+'&'+_SID,'','width=800,height=600,top='+wint+',left='+winl+',menubar=no,resizable=yes,scrollbars=yes');
+}
+
+
+function set_val_perusahaan (id)
+{
+  var winl = (screen.width - 800) / 2;
+  var wint = (screen.height - 600) / 2;
+
+  NewWindow('index.php?mod=patient_edit_perusahaan&regpid='+_REGPID+'&'+_SID,'','width=800,height=600,top='+wint+',left='+winl+',menubar=no,resizable=yes,scrollbars=yes');
 }

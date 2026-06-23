@@ -43,12 +43,19 @@
 
       $get_title = $base->dbGetone("SELECT title FROM person where pid = ".$pid);
       $is_inpatient = $base->dbGetone("SELECT is_inpatient FROM regpatient where regpid = ".$regpid);
-      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient FROM regpatient a, department b WHERE a.current_dept_nr=b.did AND a.regpid=?";      
+      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr FROM regpatient a, department b WHERE a.current_dept_nr=b.did AND a.regpid=?";      
       $base->dbsetMode(ADODB_FETCH_ASSOC);
       $rs_reg = $base->db->Execute($sql,array($regpid));
       $dept = $rs_reg->fields['name_formal'];
       $dept_code = $rs_reg->fields['dept_code'];
 			$hcid = ($rs_reg->fields['is_prioritas'] == 't') ? 0 : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_prioritas'");
+
+      $ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+      $arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
+      $is_bpjs        = in_array($rs_reg->fields['ifirm_id'], $arr_ifirm_bpjs) ? 'true' : 'false';
+      $no_sep         = $rs_reg->fields['no_sep'] ? addslashes($rs_reg->fields['no_sep']) : '';
+
+      var_dump($is_bpjs);
 
       $tpl->assign(array(
         'edit_dokter_status' => $edit_dokter_status,
@@ -57,22 +64,19 @@
         'PROFILE_HEADER'  => _getProfilePasientHeader ($base, $pid, $regnum, $jwt, $regpid),
         'randomId'  => uniqid('', true),
         'hiddenranap' => $is_inpatient=='t' ? '' : 'style="display:none;"',
+        'button_edit_perusahaan' => $rs_reg->fields['ifirm_id'] != '' && $is_bpjs == 'false' ? '<i class="fa fa-edit pointer" title="{{Edit Perusahaan}}" id="edit_perusahaan"></i>'  : '',
         'button_edit_otc' => $pid > 0 ? '' : '<button type="button" class="btn btn-success font-xs" id="edit_info_otc">EDIT PASIEN OTC</button>',
         'button_cover_mcu' => $dept_code == 'mcu' ? '<button type="button" class="btn btn-warning font-xs" id="cover_mcu">COVER MCU</button>' : '',
       ));
 	
-	$patient_did = $base->dbGetone("SELECT current_dept_nr FROM regpatient WHERE regpid = '{$regpid}'");
+	    $patient_did = $rs_reg->fields['current_dept_nr'];
       if($patient_did == 27) {
         $is_mcu = 't';
       } else {
         $is_mcu = 'f';
       }
 
-    $ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
-    $rs_reg_bpjs    = $base->dbQuery("SELECT ifirm_id, no_sep FROM regpatient WHERE regpid = " . intval($regpid));
-    $arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
-    $is_bpjs        = in_array($rs_reg_bpjs->fields['ifirm_id'], $arr_ifirm_bpjs) ? 'true' : 'false';
-    $no_sep         = $rs_reg_bpjs->fields['no_sep'] ? addslashes($rs_reg_bpjs->fields['no_sep']) : '';
+    
 
       # set javascript variable
       echo "<script>
