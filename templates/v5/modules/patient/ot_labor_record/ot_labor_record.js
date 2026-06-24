@@ -100,15 +100,22 @@ var OTLabor = {
     });
 
     // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+
+     function _padNoOrder(id) {
+      id = '' + id;
+      while (id.length < 6) id = '0' + id;
+      return id;
+    }
+
     // View PACS (gambar) -> reuse service get-image via sub_cek_radiotherapy_result
     $(document).off('click', 'a#idBtnRadPacs').on('click', 'a#idBtnRadPacs', function(){
-      var idorder = $(this).attr('data-idorder');
+      var idorder = _padNoOrder($(this).attr('data-idorder'));
       NewWindow('?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='+idorder+'&{sid}', 'p_pacs_rdt', 1024, 768, 'yes'); return false;
     });
 
     // View Ekspertise (hasil) -> endpoint API (stub, url & token dari config)
     $(document).off('click', 'a#idBtnRadEksp').on('click', 'a#idBtnRadEksp', function(){
-      var idorder = $(this).attr('data-idorder');
+      var idorder = _padNoOrder($(this).attr('data-idorder'));
       NewWindow('?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='+idorder+'&{sid}', 'p_eksp_rdt', 1024, 768, 'yes'); return false;
     });
 

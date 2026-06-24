@@ -4927,78 +4927,262 @@ class radiotherapy extends modules
 	 * Endpoint tombol "View Ekspertise" pada daftar pesanan & tab pasien radioterapi.
 	 * URL: ?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid=<rtomid>
 	 *
-	 * Dokumentasi API vendor belum tersedia (menyusul). Untuk sementara endpoint ini
-	 * memanggil helper _getEkspertiseRadiotherapy() yang strukturnya sudah siap; nanti
-	 * tinggal mengganti URL & token pada config 'radiotherapy_ekspertise_api_url' dan
-	 * 'radiotherapy_ekspertise_api_token'.
+	 * Mengambil dokumen ekspertise (pdf/dokumen) dari viewer Sentra (mosaiq) berdasarkan
+	 * No. Order radioterapi (6 digit) lalu menampilkan semua file yang relevan tergabung
+	 * dalam satu halaman.
 	 */
 	function sub_view_ekspertise_radiotherapy($base)/*{{{*/
 	{
-		$romid = $this->get_var('romid', '', 'int');
+		$romid   = $this->get_var('romid', '', 'int');
+		// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
+		$noOrder = $this->get_admit_key($romid);
+		$title   = 'Hasil Ekspertise Radioterapi';
 
-		$result = $this->_getEkspertiseRadiotherapy($base, $romid);
-
-		if (!$result['success']) {
-			die("<script>alert('".addslashes($result['msg'])."');window.close();</script>");
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			$this->_mosaiqErrorPage($title, 'Gagal mendapatkan token akses viewer. Silakan coba lagi atau hubungi admin.');
+			return;
 		}
 
-		// Dua kemungkinan output dari vendor (akan dipastikan saat dokumentasi tersedia):
-		// 1. API mengembalikan link  -> redirect ke link tersebut
-		// 2. API mengembalikan dokumen yang sudah disimpan ke server -> redirect ke path file
-		if ($result['url'] != '') {
-			header("Location: ".$result['url']);
-			exit();
+		$files = $this->_getMosaiqFiles($noOrder, $token);
+		if ($files === null) {
+			$this->_mosaiqErrorPage($title, 'Gagal menghubungi server viewer ekspertise.');
+			return;
 		}
 
-		die("<script>alert('Hasil ekspertise belum tersedia.');window.close();</script>");
+		// Ekspertise: hanya file non-gambar (pdf / dokumen)
+		$docs = array();
+		foreach ($files as $f) {
+			if (!$this->_isMosaiqImage($f)) $docs[] = $f;
+		}
+
+		if (count($docs) == 0) {
+			$this->_mosaiqErrorPage($title, 'Belum ada dokumen ekspertise untuk No. Order '.$noOrder.'.');
+			return;
+		}
+
+		$this->_renderMosaiqViewer($noOrder, $docs, $title);
+	}/*}}}*/
+
+	// ===== Integrasi viewer Sentra (mosaiq): hasil PACS (gambar) & Ekspertise (pdf/dokumen) =====
+
+	/**
+	 * Ambil token akses API Sentra.
+	 * Direplikasi dari radiologi::getSentraToken (sebagai referensi).
+	 */
+	private function getSentraToken()/*{{{*/
+	{
+		$url = "https://viewer.sentramedikahospitals.com/auth/login";
+		$payload = json_encode(array(
+			"username"  => "teramedik",
+			"password"  => "mlr0fidf",
+			"validator" => "sentra-api"
+		));
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array("Content-Type: application/json"));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+
+		$result = curl_exec($ch);
+		curl_close($ch);
+		if ($result === false) return null;
+
+		$data = json_decode($result, true);
+		return isset($data['data']['access_token']) ? $data['data']['access_token'] : null;
 	}/*}}}*/
 
 	/**
-	 * Helper pemanggil API ekspertise radioterapi (STUB).
-	 * NOTE: Dokumentasi API belum ada. Struktur cURL disiapkan agar nanti tinggal:
-	 *   - set config 'radiotherapy_ekspertise_api_url'   (URL endpoint vendor)
-	 *   - set config 'radiotherapy_ekspertise_api_token' (token autentikasi vendor)
-	 * dan menyesuaikan parsing response sesuai format vendor (link / dokumen).
-	 *
-	 * @return array array('success'=>bool, 'url'=>string, 'msg'=>string)
+	 * Ambil daftar file dari viewer Sentra berdasarkan No. Order (6 digit).
+	 * GET /mosaiq/files?noOrder=000830
+	 * @return array list file [{name,type,size}, ...], array() jika kosong, null jika gagal koneksi.
 	 */
-	function _getEkspertiseRadiotherapy($base, $romid)/*{{{*/
+	private function _getMosaiqFiles($noOrder, $token)/*{{{*/
 	{
-		$api_url   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_ekspertise_api_url'");
-		$api_token = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_ekspertise_api_token'");
+		$url = "https://viewer.sentramedikahospitals.com/mosaiq/files?noOrder=".urlencode($noOrder);
 
-		if ($api_url == '') {
-			return array('success' => false, 'url' => '', 'msg' => 'URL API ekspertise belum dikonfigurasi (config: radiotherapy_ekspertise_api_url).');
-		}
-
-		// TODO: sesuaikan parameter request & parsing response saat dokumentasi API tersedia.
-		$curl = curl_init();
-		curl_setopt_array($curl, array(
-			CURLOPT_URL            => $api_url."?romid=".$romid,
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_MAXREDIRS      => 10,
-			CURLOPT_TIMEOUT        => 30,
-			CURLOPT_CUSTOMREQUEST  => "GET",
-			CURLOPT_HTTPHEADER     => array(
-				"Content-Type: application/json",
-				"Authorization: Bearer ".$api_token,
-			),
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+			"Accept: application/json",
+			"Authorization: Bearer ".$token
 		));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 
-		$response = curl_exec($curl);
-		$err      = curl_error($curl);
-		curl_close($curl);
+		$result = curl_exec($ch);
+		curl_close($ch);
+		if ($result === false) return null;
 
-		if ($err) {
-			return array('success' => false, 'url' => '', 'msg' => 'Gagal menghubungi server ekspertise: '.$err);
+		$data = json_decode($result, true);
+		if (is_array($data) && !empty($data['success']) && isset($data['data']) && is_array($data['data'])) {
+			return $data['data'];
+		}
+		return array();
+	}/*}}}*/
+
+	/**
+	 * Ambil isi 1 file (binary) dari viewer Sentra.
+	 * GET /mosaiq/stream?noOrder=000830&fileName=000830.JPG  -> langsung gambar / pdf
+	 * @return array array('body'=>..., 'mime'=>...) atau null jika gagal.
+	 */
+	private function _streamMosaiqFile($noOrder, $fileName, $token)/*{{{*/
+	{
+		$url = "https://viewer.sentramedikahospitals.com/mosaiq/stream?noOrder=".urlencode($noOrder)."&fileName=".urlencode($fileName);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array("Authorization: Bearer ".$token));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+		$body = curl_exec($ch);
+		$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+		$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		if ($body === false || $body === '' || $code >= 400) return null;
+
+		if ($mime == '') $mime = $this->_guessMimeByName($fileName);
+		// Buang charset bila ada (contoh: "image/jpeg; charset=binary")
+		$mime_parts = explode(';', $mime);
+		$mime = trim($mime_parts[0]);
+		if ($mime == '') $mime = $this->_guessMimeByName($fileName);
+		return array('body' => $body, 'mime' => $mime);
+	}/*}}}*/
+
+	private function _guessMimeByName($fileName)/*{{{*/
+	{
+		$ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+		switch ($ext) {
+			case 'jpg':
+			case 'jpeg': return 'image/jpeg';
+			case 'png':  return 'image/png';
+			case 'gif':  return 'image/gif';
+			case 'bmp':  return 'image/bmp';
+			case 'pdf':  return 'application/pdf';
+			default:     return 'application/octet-stream';
+		}
+	}/*}}}*/
+
+	/** Apakah item file termasuk gambar (berdasarkan type dari API atau ekstensi nama). */
+	private function _isMosaiqImage($file)/*{{{*/
+	{
+		$type = isset($file['type']) ? strtolower($file['type']) : '';
+		if ($type == 'image') return true;
+		if ($type == 'pdf' || $type == 'document' || $type == 'doc') return false;
+		$mime = $this->_guessMimeByName(isset($file['name']) ? $file['name'] : '');
+		return (strpos($mime, 'image/') === 0);
+	}/*}}}*/
+
+	/**
+	 * Render halaman penggabungan hasil (gambar/pdf) menjadi satu halaman, lalu exit.
+	 * File diambil di server (pakai token) lalu di-embed sebagai data URI.
+	 */
+	private function _renderMosaiqViewer($noOrder, $files, $title)/*{{{*/
+	{
+		$sid    = MYSID;
+		$blocks = '';
+		$shown  = 0;
+		foreach ($files as $file) {
+			$name = isset($file['name']) ? $file['name'] : '';
+			if ($name == '') continue;
+
+			// File diambil via proxy server (token ditangani server) -> rendering andal utk gambar & pdf
+			$proxy   = '?mod=radiotherapy_no_header&cmd=stream_radiotherapy_file&noOrder='.urlencode($noOrder).'&fileName='.urlencode($name).'&'.$sid;
+			$nameEsc = htmlspecialchars($name, ENT_QUOTES);
+
+			if ($this->_isMosaiqImage($file)) {
+				$blocks .= '<div class="card"><div class="cap">'.$nameEsc.'</div>'
+						 . '<a href="'.$proxy.'" target="_blank"><img src="'.$proxy.'" alt="'.$nameEsc.'" /></a></div>';
+			} else {
+				$blocks .= '<div class="card"><div class="cap">'.$nameEsc
+						 . ' <a class="dl" href="'.$proxy.'" target="_blank">Buka di tab baru</a></div>'
+						 . '<iframe src="'.$proxy.'"></iframe></div>';
+			}
+			$shown++;
 		}
 
-		// TODO: parsing response sesuai format vendor.
-		// Contoh sementara: API mengembalikan JSON { "url": "https://..." }
-		$data = json_decode($response, true);
-		$url  = (is_array($data) && isset($data['url'])) ? $data['url'] : '';
+		if ($shown == 0) {
+			$this->_mosaiqErrorPage($title, 'Tidak ada file yang dapat ditampilkan untuk No. Order '.$noOrder.'.');
+			return;
+		}
 
-		return array('success' => true, 'url' => $url, 'msg' => '');
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>'
+			.'body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f3f4f6;color:#222;}'
+			.'header{background:#2b3a55;color:#fff;padding:10px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center;}'
+			.'header .ord{font-weight:bold;}'
+			.'header button{background:#fff;color:#2b3a55;border:0;border-radius:4px;padding:6px 12px;cursor:pointer;}'
+			.'.wrap{padding:16px;display:flex;flex-direction:column;gap:16px;}'
+			.'.card{background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;}'
+			.'.card .cap{padding:8px 12px;font-size:13px;background:#f7f7f7;border-bottom:1px solid #eee;}'
+			.'.card img{display:block;max-width:100%;height:auto;margin:0 auto;}'
+			.'.card iframe{display:block;width:100%;height:80vh;border:0;}'
+			.'.card .err{padding:12px;color:#b00;font-size:13px;}'
+			.'.card .dl{font-size:12px;}'
+			.'</style></head><body>'
+			.'<header><span class="ord">'.htmlspecialchars($title).' &mdash; No. Order '.htmlspecialchars($noOrder).'</span>'
+			.'<button onclick="window.close()">Tutup</button></header>'
+			.'<div class="wrap">'.$blocks.'</div>'
+			.'</body></html>';
+		exit();
+	}/*}}}*/
+
+	/** Halaman pesan error sederhana + tombol tutup, lalu exit. */
+	private function _mosaiqErrorPage($title, $msg)/*{{{*/
+	{
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>body{font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;color:#222;display:flex;'
+			.'min-height:100vh;align-items:center;justify-content:center;margin:0;}'
+			.'.box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:28px 32px;text-align:center;max-width:420px;}'
+			.'.box h3{margin:0 0 10px;color:#b00;font-size:16px;}.box p{margin:0 0 18px;font-size:14px;}'
+			.'.box button{background:#2b3a55;color:#fff;border:0;border-radius:4px;padding:8px 18px;cursor:pointer;}'
+			.'</style></head><body><div class="box"><h3>'.htmlspecialchars($title).'</h3>'
+			.'<p>'.htmlspecialchars($msg).'</p><button onclick="window.close()">Tutup</button></div></body></html>';
+		exit();
+	}/*}}}*/
+
+	/**
+	 * Proxy streaming 1 file dari viewer Sentra (dipanggil oleh tag <img>/<iframe> di viewer).
+	 * URL: ?mod=radiotherapy_no_header&cmd=stream_radiotherapy_file&noOrder=000830&fileName=000830.JPG
+	 * Output: binary gambar / pdf langsung (token ditangani di server).
+	 */
+	function sub_stream_radiotherapy_file($base)/*{{{*/
+	{
+		$noOrder  = $this->get_var('noOrder', '', 'txt');
+		$fileName = basename($this->get_var('fileName', '', 'txt')); // cegah path traversal
+
+		if ($noOrder == '' || $fileName == '') {
+			header("HTTP/1.1 400 Bad Request");
+			die('Parameter tidak lengkap.');
+		}
+
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			header("HTTP/1.1 502 Bad Gateway");
+			die('Gagal mendapatkan token akses viewer.');
+		}
+
+		$stream = $this->_streamMosaiqFile($noOrder, $fileName, $token);
+		if ($stream === null) {
+			header("HTTP/1.1 404 Not Found");
+			die('File tidak ditemukan.');
+		}
+
+		header('Content-Type: '.$stream['mime']);
+		header('Content-Length: '.strlen($stream['body']));
+		header('Content-Disposition: inline; filename="'.$fileName.'"');
+		echo $stream['body'];
+		exit();
 	}/*}}}*/
 	// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
@@ -5013,47 +5197,41 @@ class radiotherapy extends modules
 		$print = $this->get_var('print', '', 'txt');
 
 		$view_gambar = $this->get_var('view_gambar', '', 'txt');
-		$baseurl_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'base_url_pacs'");
-		$servername_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'server_name_pacs'");
 
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		// Hasil gambar PACS via viewer Sentra (mosaiq): ambil daftar file lalu gabung gambar dalam satu halaman.
 		if ($view_gambar == 'yes') {
-			// Mengeksekusi cURL untuk mendapatkan URL gambar dari PACS
-			$curl = curl_init();
-			curl_setopt_array($curl, [
-				CURLOPT_PORT => "3101",
-				CURLOPT_URL => "http://localhost:3101/get-image-id?id=" . $romid,
-				CURLOPT_RETURNTRANSFER => true,
-				CURLOPT_MAXREDIRS => 10,
-				CURLOPT_TIMEOUT => 30,
-				CURLOPT_CUSTOMREQUEST => "GET",
-				CURLOPT_POSTFIELDS => "",
-				CURLOPT_HTTPHEADER => [
-					"Content-Type: application/json"
-				],
-			]);
-	
-			$response = curl_exec($curl);
-			$err = curl_error($curl);
-			curl_close($curl);
-	
-			if ($err) {
-				die("cURL Error #:" . $err);
-			} else {
-				$data = json_decode($response, true); // decode JSON ke array PHP
-				if (!empty($data) && isset($data[0])) {
-					$patientID = $data[0]['patient_id'];
-					$studyUID = $data[0]['study_iuid'];
-					$seriesUID = $data[0]['series_iuid'];
-					$serverName = $servername_pacs;
+			// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
+			$noOrder = $this->get_admit_key($romid);
+			$title   = 'Hasil Gambar PACS Radioterapi';
 
-					$oviyamUrl = "$baseurl_pacs?patientID=$patientID&studyUID=$studyUID&seriesUID=$seriesUID&serverName=$serverName";
-						header("Location: " . $oviyamUrl);
-					exit();
-				} else {
-					die("Data tidak valid atau kosong.");
-				}
+			$token = $this->getSentraToken();
+			if (empty($token)) {
+				$this->_mosaiqErrorPage($title, 'Gagal mendapatkan token akses viewer. Silakan coba lagi atau hubungi admin.');
+				return;
 			}
+
+			$files = $this->_getMosaiqFiles($noOrder, $token);
+			if ($files === null) {
+				$this->_mosaiqErrorPage($title, 'Gagal menghubungi server viewer PACS.');
+				return;
+			}
+
+			// PACS: hanya file gambar
+			$images = array();
+			foreach ($files as $f) {
+				if ($this->_isMosaiqImage($f)) $images[] = $f;
+			}
+
+			if (count($images) == 0) {
+				$this->_mosaiqErrorPage($title, 'Belum ada gambar untuk No. Order '.$noOrder.'.');
+				return;
+			}
+
+			$this->_renderMosaiqViewer($noOrder, $images, $title);
+			return;
 		}
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 		if($print=='yes') 
 		{			
@@ -11947,7 +12125,7 @@ class radiotherapy extends modules
 
 function sub_list_order_radiotherapy($base)/*{{{*/
 	{
-	//if($this->S['userdata']->pid == 1)$base->db->debug = true;
+	if($this->S['userdata']->pid == 1)$base->db->debug = true;
     		$is_print = $this->get_var('is_print');
 		$tpl = $base->_get_tpl('radiotherapy_list_order2.html');
     		if($is_print=='yes') {
@@ -12320,17 +12498,17 @@ $pid = preg_replace("/\D/","",$rm_pas);
 				$btn_eksp = '';
 				$btn_label_pacs = '';
 				if ($has_pacs && $cfg_view_pacs != 'f') {
-                    $url_pacs = '?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.$rs->fields['rtomid'].'&'.MYSID;
+                    $url_pacs = '?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT).'&'.MYSID;
                     $btn_pacs = '<a title="View PACS" href="'.$url_pacs.'" onClick="NewWindow(this.href,\'pacsWindow\',800,600,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-eye fa-lg"></i></a>';
                 }
                 
                 if ($has_eksp && $cfg_view_eksp != 'f') {
-                    $url_eksp = '?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.$rs->fields['rtomid'].'&'.MYSID;
+                    $url_eksp = '?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT).'&'.MYSID;
 					$btn_eksp = '<a title="View Ekspertise" href="'.$url_eksp.'" onClick="NewWindow(this.href,\'ekspWindow\',800,600,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-file fa-lg fa-lg"></i></a>';
                 }
 
                 if ($has_pacs) {
-                   $url_label = 'cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='.$rs->fields['regpid'].'&romid='.$rs->fields['rtomid'].'&'.MYSID;
+                   $url_label = 'cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='.$rs->fields['regpid'].'&romid='.str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT).'&'.MYSID;
                    $btn_label_pacs = '<a title="Cetak Label PACS" href="'.$url_label.'" onClick="NewWindow(this.href,\'labelWindow\', 600, 400,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-tag fa-lg"></i></a>';
                 }
 
