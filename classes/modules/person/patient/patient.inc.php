@@ -6886,6 +6886,12 @@ WHERE A.did=0";
             FROM insurance_firm a,firm_type b 
             WHERE a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='t'  AND a.ftid=b.ftid AND a.status_aktif = 't' $addsql
             AND a.end_date >= now() 
+	    -- Mengecualikan penjamin yang sudah ditambahkan sebagai penjamin tambahan
+	   AND a.ifirm_id NOT IN (
+	  	SELECT COALESCE(ifirm_id, 0) 
+	  	FROM regpatient_insurance 
+	  	WHERE regpid = {$regpid}
+      	    )
 			ORDER BY LOWER(a.ifirm_name)
 			");
         $cbo_firm = $res_firm->getMenu2('ifirm_id', $this->get_var('ifirm_id'),
