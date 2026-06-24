@@ -118,6 +118,13 @@
 			return false;
 		}
     if (!checkBlank(frm.bentuk_makanan)) return false;
+
+	if (!checkBlank(frm.vstatus) || frm.vstatus.value === "0") {
+        alert('Status harus diisi!');
+        frm.vstatus.focus();
+        return false; 
+    }
+
     return true;
   }
 </script>
@@ -308,7 +315,7 @@
 																	</td>
 																</tr>
 																<tr>
-																	<td >{{Status}}</td>
+																	<td class="required">{{Status}}</td>
 																	<td>
 																		{CBSTATUS}
 																	</td>

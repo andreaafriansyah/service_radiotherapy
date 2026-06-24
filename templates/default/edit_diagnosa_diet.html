@@ -314,9 +314,13 @@
         </fieldset>
          <fieldset >
             <div>
-                <label>{KET}</label> 
-                <!--<label>Alergi</label>-->
-                <textarea name="keterangan" id="keterangan">{VKET}</textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 10px;">
+                    <label style="margin: 0; font-weight: bold; color: #333;">{KET}</label> 
+                    <button type="button" class="btn-history" onclick="bukaModalHistory()">
+                        <i class="fa fa-history"></i> LIHAT HISTORY
+                    </button>
+                </div>
+                <textarea name="keterangan" id="keterangan" style="width: 100%; box-sizing: border-box; margin-top: 0;">{VKET}</textarea>
             </div>
         </fieldset>
     </div>
@@ -344,7 +348,8 @@
                             <th width="15%">Diet</th>
                             <th width="15%">Bentuk Makanan</th>
                             <th width="10%">Alergi</th>
-                            <th width="12%">Keterangan</th>
+                            <th width="12%">Keterangan Perawat</th>
+                            <th width="12%">Keterangan Ahli Gizi</th>
                             <th width="10%" style="text-align: center;">Status</th>
                             <th width="6%">User</th>
                         </tr>
@@ -358,7 +363,8 @@
                             <td>{VDIET}</td>
                             <td>{VBENTUK_MAKANAN}</td>
                             <td>{VALERGI}</td>
-                            <td>{VKET}</td>
+                            <td>{VKET_PERAWAT}</td>
+                            <td>{VKET_GIZI}</td>
                             <td style="text-align: center;">{VSTATUS}</td>
                             <td>{VUSERE}</td>
                         </tr>

@@ -287,6 +287,24 @@
             });
             var minumCombo = document.querySelector('#col-8 select');
             if(minumCombo) minumCombo.classList.add('modern-select');
+
+            var comboMinum = document.getElementById('jenis_minuman');
+            var inputMinumLainnya = document.getElementById('jenis_minuman_lainnya');
+
+            function toggleMinumLainnya() {
+                if (comboMinum && comboMinum.value === 'Lainnya') {
+                    inputMinumLainnya.style.display = 'block';
+                } else {
+                    inputMinumLainnya.style.display = 'none';
+                    // Kosongkan nilai jika user mengganti pilihan ke opsi standar
+                    // inputMinumLainnya.value = ''; 
+                }
+            }
+
+            if(comboMinum) {
+                comboMinum.addEventListener('change', toggleMinumLainnya);
+                toggleMinumLainnya(); 
+            }
         });
     </script>
 
@@ -313,7 +331,10 @@
                     <td id="col-5">{VLIST_5}</td>
                     <td id="col-2">{VLIST_2}</td>
                     <td id="col-6">{VLIST_6}</td>
-                    <td id="col-7">{COMBO_MINUMAN}</td>
+                    <td id="col-7">
+                        {COMBO_MINUMAN}
+                        <input type="text" name="jenis_minuman_lainnya" id="jenis_minuman_lainnya" class="form-control" value="{MINUMAN_LAINNYA}" placeholder="Sebutkan minuman..." style="display:none; margin-top:5px;">
+                    </td>
                     <!--<td id="col-8">
                         {COMBO_MINUMAN}
                     </td>-->

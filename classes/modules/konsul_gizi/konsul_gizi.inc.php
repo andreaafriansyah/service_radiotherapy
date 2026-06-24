@@ -7560,7 +7560,7 @@ else
 
 		$tpl->defineDynamicBlock('tblDiagnosDiet');
         
-        $sql_history = "SELECT a.idmak, a.tanggal, a.diagnosa, a.diet, a.bentuk_makanan, a.keterangan_perawat as keterangan, get_name(a.modify_id) AS usere , 
+        $sql_history = "SELECT a.idmak, a.tanggal, a.diagnosa, a.diet, a.bentuk_makanan, a.keterangan_perawat as keterangan, a.keterangan as keterangan_gizi, get_name(a.modify_id) AS usere , 
                         CASE WHEN a.status='1' THEN 'Pasien Baru' 
                              WHEN a.status='2' THEN 'Perubahan Diet' 
                              WHEN a.status='3' THEN 'Pasien Puasa' 
@@ -7579,7 +7579,8 @@ else
                 'VDIET'           => '',
                 'VBENTUK_MAKANAN' => '',
                 'VALERGI'         => '',
-                'VKET'            => '',
+                'VKET_PERAWAT'    => '',
+				'VKET_GIZI'       => '',
                 'VSTATUS'         => '',
                 'VUSERE'          => ''
             ));
@@ -7596,7 +7597,8 @@ else
                     'VDIET'           => nl2br($rs_hist->fields['diet']),
                     'VBENTUK_MAKANAN' => $rs_hist->fields['bentuk_makanan'],
                     'VALERGI'         => nl2br($rs_hist->fields['alergi']),
-                    'VKET'            => nl2br($rs_hist->fields['keterangan']),
+                    'VKET_PERAWAT'    => nl2br($rs_hist->fields['keterangan']),
+					'VKET_GIZI'    => nl2br($rs_hist->fields['keterangan_gizi']),
                     'VSTATUS'         => $rs_hist->fields['vstatus'],
                     'VUSERE'          => $rs_hist->fields['usere']
                 ));
@@ -7788,10 +7790,12 @@ else
 					SELECT 'Skim SDM' AS name, 'Skim SDM' AS id, 5 AS urut UNION 
 					SELECT 'LLM' AS name, 'LLM' AS id, 6 AS urut UNION 
 					SELECT 'Teh DM' AS name, 'Teh DM' AS id, 7 AS urut UNION 
-					SELECT 'Jus Buah' AS name, 'Jus Buah' AS id, 8 AS urut ORDER BY urut";
+					SELECT 'Lainnya' AS name, 'Lainnya' AS id, 9 AS urut ORDER BY urut";
 		$rs_minum = $base->dbQuery($sql_minum);
 		$val_minum = isset($rs_extra['jenis_minuman']) ? $rs_extra['jenis_minuman'] : '';
-		$combo_minuman = $rs_minum ? $rs_minum->getMenu2('jenis_minuman', $val_minum, true, false, 0, 'class="form-control"') : '<select name="jenis_minuman" class="form-control"></select>';
+		$val_minum_lainnya = isset($rs_extra['jenis_minuman_lainnya']) ? $rs_extra['jenis_minuman_lainnya'] : '';
+
+		$combo_minuman = $rs_minum ? $rs_minum->getMenu2('jenis_minuman', $val_minum, true, false, 0, 'class="form-control" id="jenis_minuman"') : '<select name="jenis_minuman" id="jenis_minuman" class="form-control"></select>';
 
 		$sql_jam = "SELECT '6 Kali (06,09,12,15,18,21)' AS name, '6 Kali (06,09,12,15,18,21)' AS id, 1 AS urut UNION 
 					SELECT '6 Kali (08,12,16,20,24,04)' AS name, '6 Kali (08,12,16,20,24,04)' AS id, 2 AS urut UNION 
@@ -7868,6 +7872,7 @@ else
 			'COMBO_TYPE'           => $combo_type,
 			'COMBO_MINUMAN'        => $combo_minuman,
 			'COMBO_JAM'            => $combo_jam,
+			'MINUMAN_LAINNYA'      => htmlspecialchars($val_minum_lainnya),
 
 			'EXTRA_SNACK_4' => htmlspecialchars($rs_extra['extra_snack_4']),
 			'EXTRA_SNACK_5' => htmlspecialchars($rs_extra['extra_snack_5']),
@@ -8640,6 +8645,7 @@ else
 			'type_diet'          => $this->get_var('type_diet'),
 			'jenis_minuman'      => $this->get_var('jenis_minuman'),
 			'jam_pemberian_cair' => $this->get_var('jam_pemberian_cair'),
+			'jenis_minuman_lainnya' => $this->get_var('jenis_minuman_lainnya'),
 			'modify_id'          => $_SESSION['userdata']->pid,
 			'modify_time'        => date('Y-m-d H:i:s'),
 		];
