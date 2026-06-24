@@ -7419,7 +7419,7 @@ WHERE A.did=0";
 	
 	function sub_act_edit_penjamin($base)/*{{{*/
 	{
-		 //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 
 		$regpid = $this->get_var('regpid');
 		$sql = "SELECT b.pid, b.is_inpatient, b.ifirm_id, b.ins_pay_type, b.current_dept_nr,
@@ -7648,9 +7648,10 @@ WHERE A.did=0";
 			$record['ins_pay_type'] = 0;			
 			$record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
             $record['tgl_sep'] = $this->get_var('tgl_sep');			
+			$record['coorperate_id'] = 'null';
 			
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep ,tgl_sep
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep ,tgl_sep, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 
