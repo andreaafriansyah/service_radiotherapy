@@ -20289,7 +20289,10 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-              END AS disc_type, bb.type_name, d.disc_notes, COALESCE(NULLIF(SPLIT_PART(ahd.description, '|', 2), ''),NULLIF(SPLIT_PART(ah.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
+	      END AS disc_type, bb.type_name,  
+			  case when a.bill_type = 'f' then 'DISCOUNT FOC'
+                 	  else d.disc_notes end as disc_notes,
+			  COALESCE(NULLIF(SPLIT_PART(ahd.description, '|', 2), ''),NULLIF(SPLIT_PART(ah.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
 			  ,COALESCE(k2.name_real, k1.name_real) as user_diskon, up.name_real as user_bill
 		,(CASE WHEN b.ifirm_id IS NOT NULL THEN ba.ifirm_name ELSE 'Umum' END) penjamin_utama,
 		(CASE WHEN g.ifirm_id IS NOT NULL THEN h.ifirm_name ELSE '-' END) penjamin_tambahan
