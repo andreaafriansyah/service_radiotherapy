@@ -419,6 +419,12 @@ var AskepForm =
         let formData = new URLSearchParams(s.serialize());
         formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
 
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        if (isResumeRajalFix) {
+          AskepForm.SaveAskepRequest(formData, true);
+          return false;
+        }
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
         if ($('[class^="teraesign-placeholder"]').length > 0 && $('#is_use_esign_configs').val() == 't') {
           AskepForm.SelectSigner();
           return false;
@@ -761,7 +767,7 @@ var AskepForm =
       }
 
       // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
-      var alreadySelected = (optionVal != '') || (data_signer && data_signer[src.signatureName] && data_signer[src.signatureName]['signer_id']);
+      var alreadySelected = (optionVal && optionVal != '') || (data_signer && data_signer[src.signatureName] && data_signer[src.signatureName]['signer_id']);
       if (!alreadySelected && src.signatureName && src.signatureName.toUpperCase() === 'DPJP') {
         var dpjp_id = $('[name="dpjp_id"]').val();
         if (dpjp_id) {
@@ -879,6 +885,14 @@ var AskepForm =
       allowEscapeKey: true,
       timer: 2000,
     }).then(function () {
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+      if (success && alid == my_alid) {
+        var currentHash = window.location.hash;
+        if (currentHash.indexOf('auto_sign=1') === -1) {
+          window.location.hash = currentHash + (currentHash.indexOf('?') !== -1 ? '&' : '?') + 'auto_sign=1';
+        }
+      }
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
       window.location.reload();
     });
 
@@ -1058,6 +1072,28 @@ var AskepForm =
         $('.btn-esign-input-otp-today').off('click').on('click', EsignModule.esignInputOTPToday);
         $('.btn-esign-check-status').off('click').on('click', EsignModule.checkStatusDocument);
         $('.disp-privy').toggle($('#esign_driver').val() == 'privy');
+
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        if (isResumeRajalFix) {
+          (function() {
+            var hash = window.location.hash;
+            var queryStart = hash.indexOf('?');
+            if (queryStart === -1) return;
+            var params = new URLSearchParams(hash.substring(queryStart + 1));
+            if (params.get('auto_sign') === '1') {
+              setTimeout(function() {
+                var firstSignBtn = $('.btn-esign-sign-this-document').first();
+                if (firstSignBtn.length) {
+                  var sign_url = firstSignBtn.siblings('#sign_url').val();
+                  if (sign_url) {
+                    NewWindow(sign_url, 'sign-this-document', 800, 700);
+                  }
+                }
+              }, 800);
+            }
+          })();
+        }
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
       }
     } catch (e) {
       $('#row-signer-container').hide();
