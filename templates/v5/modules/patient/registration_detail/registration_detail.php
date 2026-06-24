@@ -43,19 +43,25 @@
 
       $get_title = $base->dbGetone("SELECT title FROM person where pid = ".$pid);
       $is_inpatient = $base->dbGetone("SELECT is_inpatient FROM regpatient where regpid = ".$regpid);
-      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr FROM regpatient a, department b WHERE a.current_dept_nr=b.did AND a.regpid=?";      
+      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr, c.fgid
+                FROM regpatient a
+                JOIN department b ON a.current_dept_nr = b.did
+                LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+                WHERE a.regpid=?";
       $base->dbsetMode(ADODB_FETCH_ASSOC);
       $rs_reg = $base->db->Execute($sql,array($regpid));
       $dept = $rs_reg->fields['name_formal'];
       $dept_code = $rs_reg->fields['dept_code'];
-			$hcid = ($rs_reg->fields['is_prioritas'] == 't') ? 0 : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_prioritas'");
+                        $hcid = ($rs_reg->fields['is_prioritas'] == 't') ? 0 : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_prioritas'");
 
       $ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
       $arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
       $is_bpjs        = in_array($rs_reg->fields['ifirm_id'], $arr_ifirm_bpjs) ? 'true' : 'false';
-      $no_sep         = $rs_reg->fields['no_sep'] ? addslashes($rs_reg->fields['no_sep']) : '';
+      $fgid = $rs_reg->fields['fgid'];
 
-      var_dump($is_bpjs);
+      if($is_bpjs === 'true' && $fgid == 5){
+              $is_bpjs = 'false';
+      } 
 
       $tpl->assign(array(
         'edit_dokter_status' => $edit_dokter_status,
