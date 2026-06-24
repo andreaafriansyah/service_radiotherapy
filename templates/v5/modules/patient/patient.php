@@ -1116,10 +1116,10 @@
 			$cek_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 			if($cek_ifirm == $ifirm_bpjs){
 				$disp_bpjs = 'none;';
-        $is_bpjs = '1';
+        			$is_bpjs = '1';
 			}else{
 				$disp_bpjs = '';
-        $is_bpjs = '0';
+			        $is_bpjs = '0';
 			}
       
       $rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
@@ -2413,7 +2413,7 @@
         $record['bebas_biaya_reg']            = 't';
         $record['surat_rujukan']              = 'f';
         $record['catatan_tambahan']           = $catatan;
-	      $record['referral_registration']      = $regpid;
+	$record['referral_registration']      = $regpid;
         $record['is_rujuk'] = $is_rujuk;
 
         $lock_sql = "SELECT * FROM regpatient_sequence WHERE doc_id = $doctor_id AND dsid = $dsid AND is_perjanjian IN ('f','t') AND DATE(reg_date_orig) = DATE(NOW()) FOR UPDATE";
@@ -2585,7 +2585,8 @@
         $record['urutan']           = $urutan;
         $record['tipe_janji']       = 0;
         $record['tgl_janji']        = $tgl_konsul;
-        $record['catatan_tambahan'] = $catatan;
+	$record['catatan_tambahan'] = $catatan;
+	$record['regpid']	    = $regpid;
         $record['is_rujuk'] = $is_rujuk;
 
         $base->kcfg['soft_error'] = true;
