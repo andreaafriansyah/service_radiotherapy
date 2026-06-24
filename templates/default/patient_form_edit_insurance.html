@@ -95,11 +95,13 @@ function plwait()
         $('#firm_txt').focus().css({'background-color': 'wheat'});
         return false;
       }*/
-/*	  if($('#coorporate').val() == '' || $('#coorporate').val() == null) {
+	if (ifirmId != '' && ifirmId != 1000 && ifirmId != 1001) {
+	  if($('#coorporate').val() == '' || $('#coorporate').val() == null) {
 			alert('Corporate Insurance harus diisi!');
 			$('#coorporate').focus();
 			return false;
-	   }*/
+	   }
+	}
   //  }
 	}
 
