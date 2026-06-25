@@ -22475,6 +22475,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				if(file_exists($tmp_file)){
 					$stat_conv = '';
 					$conv = '<img src="images/icon/ceklist.gif">';
+					$url_print = "tmp/casemix_askep_pdf/" . $pid . '-' . $regpid . '-' . $rs_askep->fields['adlid'] . ".pdf";
 				}else{
 	                                $stat_conv = 'btn-default';
 				}
@@ -22792,7 +22793,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     $tot_claim = $base->dbGetOne('SELECT count(regpid) from history_cbg where finalisasi is true and regpid='.$regpid);
 
     $pid = $rs_reg->fields['pid'];
-    $bpid = $base->dbGetOne("SELECT bpid from bill_patient_row where regpid=".$regpid);
+    $bpid = $base->dbGetOne("SELECT bpid from bill_patient_row where regpid=$regpid AND status_obat is null");
 
     if($rs_reg->fields['is_inpatient']=='t'){
             $namafile = date('ymdHis').'_'.date('dmy',strtotime($tgl_keluar)).'_RI_'.$no_sep.'.pdf';
@@ -22996,7 +22997,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 while(!$rs_rad->EOF){
                     $romid = $rs_rad->fields['romid'];
                     $id = $rs_rad->fields['romid'];
-                    $type = $rs->fields['tipe_file'];
+                    $type = $rs_rad->fields['tipe_file'];
                     $add_link_rad = "&romid=$romid&is_merge=t";
 		    
 		    if($rs_rad->fields['esign_status'] == 2 && $rs_rad->fields['pdf_location_final'] != ''){
@@ -23081,8 +23082,9 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                                	$link_pdf = $base->kcfg['url']. $rs_bill->fields['pdf_location_final'];
                         	$type = "pdf"; 
                         }else{
-                                $link_pdf = str_replace('http://localhost/','',$rs->fields['link_pdf']);
-                                $type = "html";
+         	                $link_pdf = str_replace('http://localhost/', $base->kcfg['url'], $rs->fields['link_pdf']).$add_link;
+	                        $type = "html";
+ 
                         }
 
                         $rs_bill->moveNext();
@@ -23170,6 +23172,12 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 		 	$file1 = $base->kcfg['basedir']."esign/signed/{$pid}-{$regpid}-{$adlid}.pdf"; 
 
     			$complete_url = $base->kcfg['url']."tmp/casemix_askep_pdf/{$pid}-{$regpid}-{$adlid}.pdf";
+
+			$data_askep = $base->dbGetOne("SELECT data_askep FROM askep_data_list where adlid = $adlid");
+
+			if($data_askep != ''){
+				$complete_url = $base->kcfg['url'] . $data_askep;
+			}
 
     			if (file_exists($file1) && $this->S['userdata']->esign_configs->driver == 'privy') {
         			$complete_url = $base->kcfg['url']."esign/signed/{$pid}-{$regpid}-{$adlid}.pdf";
