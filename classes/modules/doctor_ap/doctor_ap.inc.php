@@ -5933,10 +5933,11 @@ class doctor_ap extends modules
 									AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
                   GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.cost_dr, a.description, hcidna
-                  ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                  ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
+                LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
+                , cashbank_inoutdetail b, bill_patient f, regpatient g
                 LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
                 LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
-                LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
 								LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
                 WHERE a.amsid = b.ref_id AND a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f
                     WHERE e.cbiid=f.cbiid AND f.cbitype=4 AND e.cbid_type IS NULL) AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
@@ -5989,10 +5990,11 @@ AND a.doctor_id = $doc_id
 AND a.doctor_id = $doc_id
 								--AND a.cost_dr <> 0
                 GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.description, hcidna
-                ORDER BY a.bpid, a.input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
+              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
+              , cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
-              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
 							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
               WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
               ORDER BY g.is_inpatient,COALESCE(i.fgid,1), f.bpid, a.amount
@@ -6044,10 +6046,11 @@ AND a.doctor_id = $doc_id
 								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
                 GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.description, hcidna
-                ORDER BY a.bpid, a.input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
+              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
+              , cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
-              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
 							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
               WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
               ORDER BY  COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
