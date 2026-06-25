@@ -5899,13 +5899,13 @@ class doctor_ap extends modules
                   bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                   ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
                 FROM ap_medical_service a
-                JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
-                    DATE(input_date) AS tanggal_input, a.description,
+                JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
+                    DATE(a.input_date) AS tanggal_input, a.description,
                       SUM(CASE WHEN a.is_gross_net = 't' THEN
                         a.cost_dr
                       ELSE
                         (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
-                      END) AS jkp, cost_dr
+                      END) AS jkp, a.cost_dr
                       /* pengambilan kelas / hcid berdasarkan header billing */
                       , (CASE WHEN a.bphid = 10 THEN oo.hcid
                           WHEN a.bphid = 3 THEN ptt.hcid
@@ -5932,7 +5932,7 @@ class doctor_ap extends modules
 									--AND a.cost_dr <> 0
 									AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
-                  GROUP BY doctor_id, bpid, input_date, cost_dr, a.description, hcidna
+                  GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.cost_dr, a.description, hcidna
                   ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
                 LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
                 LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
@@ -5953,8 +5953,8 @@ AND a.doctor_id = $doc_id
                 bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
               FROM ap_medical_service a
-              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
-                  DATE(input_date) AS tanggal_input, a.description,
+              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
+                  DATE(a.input_date) AS tanggal_input, a.description,
                     SUM(CASE WHEN a.is_gross_net = 't' THEN
                       (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                     WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN
@@ -5988,8 +5988,8 @@ AND a.doctor_id = $doc_id
 								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
 								--AND a.cost_dr <> 0
-                GROUP BY doctor_id, bpid, input_date, a.description, hcidna
-                ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.description, hcidna
+                ORDER BY a.bpid, a.input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
               LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
@@ -6008,8 +6008,8 @@ AND a.doctor_id = $doc_id
                 bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
               FROM ap_medical_service a
-              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
-                  DATE(input_date) AS tanggal_input, a.description,
+              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
+                  DATE(a.input_date) AS tanggal_input, a.description,
                     SUM(CASE WHEN a.is_gross_net = 't' THEN
                       (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                     WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN
@@ -6043,8 +6043,8 @@ AND a.doctor_id = $doc_id
 								--AND a.cost_dr <> 0
 								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
-                GROUP BY doctor_id, bpid, input_date , a.description, hcidna
-                ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.description, hcidna
+                ORDER BY a.bpid, a.input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
               LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
