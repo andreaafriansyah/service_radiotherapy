@@ -5898,7 +5898,13 @@ class doctor_ap extends modules
                   (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
                   bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                   ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
-                FROM ap_medical_service a
+		FROM ap_medical_service a
+
+		JOIN cashbank_inoutdetail b ON a.amsid = b.ref_id AND b.cbiid = $cbiid AND b.cbid_type IS NULL
+		JOIN bill_patient f ON a.bpid = f.bpid 
+		JOIN regpatient g ON f.regpid = g.regpid
+		JOIN person h ON g.pid = h.pid
+
                 JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
                     DATE(a.input_date) AS tanggal_input, a.description,
                       SUM(CASE WHEN a.is_gross_net = 't' THEN
@@ -5935,12 +5941,11 @@ AND a.doctor_id = $doc_id
                   GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.cost_dr, a.description, hcidna
                   ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
                 LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
-                , cashbank_inoutdetail b, bill_patient f, regpatient g
                 LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
                 LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
-								LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
-                WHERE a.amsid = b.ref_id AND a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f
-                    WHERE e.cbiid=f.cbiid AND f.cbitype=4 AND e.cbid_type IS NULL) AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
+								LEFT JOIN firm_group k ON (i.fgid = k.fgid)
+                WHERE a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e JOIN cashbank_inout f ON e.cbiid=f.cbiid AND f.cbitype=4 
+                    WHERE e.cbid_type IS NULL)
                 ORDER BY COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
         // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
 
@@ -6010,6 +6015,12 @@ AND a.doctor_id = $doc_id
                 bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
               FROM ap_medical_service a
+
+		JOIN cashbank_inoutdetail b ON a.amsid = b.ref_id AND b.cbiid = $cbiid AND b.cbid_type IS NULL
+		JOIN bill_patient f ON a.bpid = f.bpid 
+		JOIN regpatient g ON f.regpid = g.regpid
+		JOIN person h ON g.pid = h.pid
+
               JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
                   DATE(a.input_date) AS tanggal_input, a.description,
                     SUM(CASE WHEN a.is_gross_net = 't' THEN
@@ -6048,15 +6059,19 @@ AND a.doctor_id = $doc_id
                 GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.description, hcidna
                 ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
               LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
-              , cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
-							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
-              WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
+							LEFT JOIN firm_group k ON (i.fgid = k.fgid)
+	      WHERE 1=1
               ORDER BY  COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
         // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
       }
       
+    }
+    if($this->S['userdata']->pid == 1){
+    	//myprint_r($sql_not_pay);
+	//myprint_r($sql);
+	//die('wkwkwk');
     }
     //START : BELUM Bayar
     $rs_not_pay  = $base->dbQuery($sql_not_pay);
