@@ -632,7 +632,9 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
 		var ph_code_bebas ='';//document.getElementById('ph_code_bebas').value;
 		var ph_nr_bebas = '';//document.getElementById('ph_nr_bebas').value;
 		var sex_bebas	=document.getElementById('sex_bbs').value;
-    document.frm.action = "?mod=patient_admit_mcu&pid={PID}&{SID}&mobile_nr_bebas="+mobile_nr_bebas+"&ph_code_bebas="+ph_code_bebas+"&ph_nr_bebas="+ph_nr_bebas+"&sex_bebas="+sex_bebas;
+		var ifirm_id  = $('select[name=ifirm_id]').val();
+		var coorporate = $('select[name=coorporate]').val();
+    document.frm.action = "?mod=patient_admit_mcu&pid={PID}&{SID}&mobile_nr_bebas="+mobile_nr_bebas+"&ph_code_bebas="+ph_code_bebas+"&ph_nr_bebas="+ph_nr_bebas+"&sex_bebas="+sex_bebas+"&ifirm_id="+ifirm_id+"&coorporate="+coorporate;
     document.frm.submit();
 		disable1();
     return true;
