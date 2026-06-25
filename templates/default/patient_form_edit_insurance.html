@@ -95,13 +95,19 @@ function plwait()
         $('#firm_txt').focus().css({'background-color': 'wheat'});
         return false;
       }*/
-	if (ifirmId != '' && ifirmId != 1000 && ifirmId != 1001) {
-	  if($('#coorporate').val() == '' || $('#coorporate').val() == null) {
-			alert('Corporate Insurance harus diisi!');
-			$('#coorporate').focus();
-			return false;
-	   }
-	}
+			console.log({EXCLUDED_IDS});
+			 const excludedIds = {EXCLUDED_IDS};
+
+                        if (!excludedIds.includes(String(ifirmId))) {
+
+                                        const corporateVal = $('#coorporate').val();
+
+                                        if (!corporateVal) {
+                                                        alert('Corporate Insurance harus diisi!');
+                                                        $('#coorporate').focus();
+                                                        return false;
+                                                }
+                                }
   //  }
 	}
 

@@ -6815,7 +6815,7 @@ WHERE A.did=0";
 	
 	function sub_edit_penjamin($base)/*{{{*/
 	{
-		if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+		//if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
         #$base->db->debug = true;
 		/* NANYAIN password setiap membuka halaman edit penjamin */
 		if($_SESSION['auth_ep'] != true)
@@ -7008,6 +7008,19 @@ WHERE A.did=0";
 			$label_penjamin = "Perusahaan";
 			$isi_penjamin   = '<input type="text" name="firm_txt" id="firm_txt" value="'.$this->P['firm_txt'].'" />';
 		}
+
+		$sql_excluded = "SELECT ifirm_id FROM insurance_firm WHERE ftid = 3";
+                $res_excluded = $base->dbquery($sql_excluded);
+
+		$excluded_arr = array('');
+
+		if ($res_excluded) {
+			while ($row = $res_excluded->FetchRow()) {
+				$excluded_arr[] = (string)$row['ifirm_id'];
+			}
+		}
+
+		$json_excluded_ids = json_encode($excluded_arr);
         
 		$tpl->assign(array(
             'VERIFBPJS'      => $verifikasi_bpjs,
@@ -7063,6 +7076,7 @@ WHERE A.did=0";
 				'VCBO_COORPORATE' => $cbo_coorporate,
 				'LABEL_PERUSAHAAN' => $label_penjamin,
     			'VPERUSAHAAN'    => $isi_penjamin,
+			'EXCLUDED_IDS' => $json_excluded_ids
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/
