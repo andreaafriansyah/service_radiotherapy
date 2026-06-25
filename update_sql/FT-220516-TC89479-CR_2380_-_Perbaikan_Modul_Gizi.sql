@@ -13,7 +13,8 @@ CREATE TABLE makanan_extra (
     jam_pemberian_cair    VARCHAR(100),     -- Hanya untuk kolom Makan Cair (format HH)
     kelompok_diet 		  VARCHAR(50),
 	rute_pemberian 		  VARCHAR(50),
-	type_diet 			  VARCHAR(50);
+	type_diet 			  VARCHAR(50),
+    jenis_minuman_lainnya VARCHAR(255),
     modify_id             INTEGER,
     modify_time           TIMESTAMP       DEFAULT NOW(),
 
@@ -23,6 +24,8 @@ CREATE TABLE makanan_extra (
 CREATE INDEX idx_makanan_extra_idmak ON makanan_extra(idmak);
 
 ALTER TABLE makanan ADD COLUMN keterangan_perawat varchar NULL;
+
+ALTER TABLE makanan_extra ADD COLUMN jenis_minuman_lainnya VARCHAR(255);
 
 ALTER TABLE makanan_extra OWNER TO terakorp;
 

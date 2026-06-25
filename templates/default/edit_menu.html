@@ -303,8 +303,46 @@
 
             if(comboMinum) {
                 comboMinum.addEventListener('change', toggleMinumLainnya);
-                toggleMinumLainnya(); 
+                toggleMinumLainnya();
             }
+
+            // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+            // Non Diet => otomatis isi semua menu (Pagi, Snack Pagi, Siang, Snack Sore, Malam) dengan menu NON DIET
+            var comboKelDiet = document.querySelector('select[name="kelompok_diet"]');
+            if (comboKelDiet) {
+                var prevKelDiet = comboKelDiet.value;
+                comboKelDiet.addEventListener('focus', function() { prevKelDiet = this.value; });
+                comboKelDiet.addEventListener('change', function() {
+                    if (this.value !== 'Non Diet') {
+                        prevKelDiet = this.value;
+                        return;
+                    }
+                    if (!confirm('Pilihan "Non Diet" akan otomatis mengisi menu Pagi, Snack Pagi, Siang, Snack Sore, dan Malam dengan menu NON DIET, serta mengganti menu yang sudah dipilih pada slot tersebut. Lanjutkan?')) {
+                        comboKelDiet.value = prevKelDiet;
+                        return;
+                    }
+                    var form     = document.getElementById('frm');
+                    var formData = new FormData(form);
+                    // 1. Simpan extra (termasuk kelompok_diet = Non Diet)
+                    fetch('?mod=konsul_gizi&cmd=save_extra_snack&{SID}', { method: 'POST', body: formData })
+                        .then(function() {
+                            // 2. Auto isi menu NON DIET
+                            return fetch('?mod=konsul_gizi&cmd=apply_non_diet_menu&idmak={VIDMAK}&regpid={VREGPID}&is_family={IS_FAMILY}&{SID}', { method: 'POST' });
+                        })
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) {
+                            if (data && data.success) {
+                                window.location.reload();
+                            } else {
+                                alert('Gagal mengisi menu Non Diet otomatis.');
+                            }
+                        })
+                        .catch(function() {
+                            alert('Terjadi kesalahan saat mengisi menu Non Diet otomatis.');
+                        });
+                });
+            }
+            // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
         });
     </script>
 

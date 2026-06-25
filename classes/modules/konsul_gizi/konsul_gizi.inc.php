@@ -5465,7 +5465,11 @@ else
 			UNION ALL SELECT 'MALAM',2
 			UNION ALL SELECT 'SNACK PAGI',4
 			UNION ALL SELECT 'SNACK SIANG',5
-			UNION ALL SELECT 'SNACK MALAM',6");
+			UNION ALL SELECT 'SNACK MALAM',6
+			-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+			UNION ALL SELECT 'MINUM MALAM',7
+			-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
+			");
 		$cbwaktu = $rs_waktu->getMenu2('waktu', $this->get_var('waktu'), true, 0, true, 'class="textbox" id="waktu"');
 
 		$rs_menu = $base->dbQuery("SELECT nama, mid FROM mst_menu WHERE is_del IS FALSE ORDER BY nama");
@@ -5489,10 +5493,12 @@ else
 		$cb_firm  = $rs_firm->getMenu2('penjamin', $penjamin, true, 0, true, 'class="textbox" id="penjamin"');
 
 		$waktu_val = $this->get_var('waktu');
+		// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
 		$vis = ['pagi' => 'none', 'siang' => 'none', 'malam' => 'none',
-				's_pagi' => 'none', 's_siang' => 'none', 's_malam' => 'none'];
+				's_pagi' => 'none', 's_siang' => 'none', 's_malam' => 'none', 'minum' => 'none'];
 		$waktu_key_map = [3 => 'pagi', 1 => 'siang', 2 => 'malam',
-						4 => 's_pagi', 5 => 's_siang', 6 => 's_malam'];
+						4 => 's_pagi', 5 => 's_siang', 6 => 's_malam', 7 => 'minum'];
+		// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
 		if ($waktu_val && isset($waktu_key_map[$waktu_val])) {
 			$vis[$waktu_key_map[$waktu_val]] = '';
 		} else {
@@ -5507,13 +5513,14 @@ else
 			'CB_DIET'           => $cb_diet,
 			'CB_BENTUK_MAKANAN' => $cb_bm,
 			'CB_FIRM'           => $cb_firm,
-			'COL'               => $waktu_val ? '0' : '6',
+			'COL'               => $waktu_val ? '0' : '7', // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI]
 			'pagi'              => $vis['pagi'],
 			'siang'             => $vis['siang'],
 			'malam'             => $vis['malam'],
 			'snack_pagi'        => $vis['s_pagi'],
 			'snack_siang'       => $vis['s_siang'],
 			'snack_malam'       => $vis['s_malam'],
+			'minum_malam'       => $vis['minum'], // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI]
 			'TITLE'             => $base->getLang('LIST PESANAN GIZI PASIEN'),
 			'KELAS'             => $base->getLang('Kelas'),
 			'RUANG_/_KAMAR'     => $base->getLang('Ruang'),
@@ -5606,7 +5613,12 @@ else
 			}
 
 
-			if ($waktu_val) {
+			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+			if ($waktu_val == 7) {
+				// Minum Malam bersumber dari makanan_extra.jenis_minuman (bukan makanan_d)
+				$addsql2 = "a.regpid IN(SELECT mk.regpid FROM makanan mk JOIN makanan_extra me ON mk.idmak = me.idmak WHERE COALESCE(me.jenis_minuman, '') <> '' GROUP BY mk.regpid) AND ";
+			} elseif ($waktu_val) {
+			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
 				if ($this->get_var('menu')) {
 					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND b.waktu_d = " . $waktu_val . " AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
 				} else {
@@ -5846,6 +5858,25 @@ else
 				$rs_det->moveNext();
 			}
 
+			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+			// Minum Malam per last_idmak (dari makanan_extra.jenis_minuman)
+			$minum_map = [];
+			$rs_minum = $base->dbQuery(
+				"SELECT idmak, jenis_minuman, jenis_minuman_lainnya
+				FROM makanan_extra
+				WHERE idmak IN ($idmak_list)"
+			);
+			while (!$rs_minum->EOF) {
+				$im = (int)$rs_minum->fields['idmak'];
+				$jm = $rs_minum->fields['jenis_minuman'];
+				if ($jm == 'Lainnya' && $rs_minum->fields['jenis_minuman_lainnya'] != '') {
+					$jm = $rs_minum->fields['jenis_minuman_lainnya'];
+				}
+				$minum_map[$im] = $jm;
+				$rs_minum->moveNext();
+			}
+			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
+
 			// skor gizi per regpid
 			$skor_map = [];
 			$rs_sk = $base->dbQuery(
@@ -5932,6 +5963,9 @@ else
 				$makanan_s_pagi  = $get_menu_str(4);
 				$makanan_s_siang = $get_menu_str(5);
 				$makanan_s_malam = $get_menu_str(6);
+				// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+				$minum_malam = ($last_idmak && isset($minum_map[$last_idmak])) ? $minum_map[$last_idmak] : '';
+				// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
 
 				// Cek apakah ada makanan sama sekali (untuk pink) — dari kolom SQL
 				$has_food = (bool)(int)$row['has_food'];
@@ -6003,9 +6037,11 @@ else
 						'VSPAGI'          => $makanan_s_pagi,
 						'VSSIANG'         => $makanan_s_siang,
 						'VSMALAM'         => $makanan_s_malam,
+						'VMINUM'          => $minum_malam, // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI]
 						'pagi'            => $vis['pagi'],
 						'siang'           => $vis['siang'],
 						'malam'           => $vis['malam'],
+						'minum_malam'     => $vis['minum'], // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI]
 						'bg'              => $bg,
 						'idmak'           => isset($det['idmak']) ? $det['idmak'] : '',
 						'VDIET'           => isset($det['diet']) ? $det['diet'] : '',
@@ -6742,6 +6778,21 @@ else
       $submit = $this->get_var('submit');
       $waktu=$this->get_var('waktu');
 
+      // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+      // Waktu pengemasan di dapur & jam kadaluarsa per waktu makan
+      $pack_exp_map = array(
+          3 => array('pack' => '05.15-06.45', 'exp' => '09.00'), // Sarapan Pagi
+          4 => array('pack' => '08.00-08.55', 'exp' => '12.00'), // Snack Pagi
+          1 => array('pack' => '10.00-11.25', 'exp' => '15.00'), // Makan Siang
+          5 => array('pack' => '13.30-14.30', 'exp' => '18.00'), // Snack Sore
+          2 => array('pack' => '15.00-16.45', 'exp' => '20.00'), // Makan Malam
+          6 => array('pack' => '18.30-19.00', 'exp' => '21.00'), // Snack Malam
+          7 => array('pack' => '18.30-19.00', 'exp' => '21.00'), // Minum Malam
+      );
+      $pack_time = isset($pack_exp_map[$waktu]) ? $pack_exp_map[$waktu]['pack'] : '';
+      $exp_time  = isset($pack_exp_map[$waktu]) ? $pack_exp_map[$waktu]['exp'] : '';
+      // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
+
 			$rs_name_long = $base->dbGetOne("select data from configs where confname='company_name'");
 			$rs_name_long = str_replace('Rumah Sakit', 'RS', $rs_name_long);
 			$tpl->assign(array(
@@ -6853,7 +6904,9 @@ else
 						m.keterangan, 
 						m.alergi,
 						me.jam_pemberian_cair AS jam_pemberian,
-						me.type_diet
+						me.type_diet,
+						me.jenis_minuman, /* FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] */
+						me.jenis_minuman_lainnya /* FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] */
 					FROM makanan m
 					INNER JOIN makanan_d md ON m.idmak = md.idmak
 					LEFT JOIN makanan_extra me ON m.idmak = me.idmak
@@ -6941,17 +6994,7 @@ else
 					    		}
 					    	}
 
-					    	// $pack_time = date('H:i',strtotime($rsq->fields['modify_time']));
-					    	if ($rsq->fields['waktu_d']=='3') {
-					    		$exp_time = '08:30';
-					    		$pack_time = '07:00';
-					    	}elseif ($rsq->fields['waktu_d']=='1') {
-					    		$exp_time = '13:00';
-					    		$pack_time = '11:30';
-					    	}elseif ($rsq->fields['waktu_d']=='2') {
-					    		$exp_time = '18:30';
-					    		$pack_time = '17:00';
-					    	}
+					    	// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] pack_time & exp_time dihitung dari $waktu ($pack_exp_map di atas)
 				$foodPackage = $rsq->fields['nama'];
                           $rsq->MoveNext();
                       }
@@ -6969,6 +7012,8 @@ else
                         'makanan'         => $makanan,
 						'jam_pemberian'   => $row['jam_pemberian'],
                         'type_diet'       => $row['type_diet'],
+						'jenis_minuman'         => $row['jenis_minuman'],         // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI]
+						'jenis_minuman_lainnya' => $row['jenis_minuman_lainnya'], // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI]
                       );
             }
                 }
@@ -7010,6 +7055,18 @@ else
 			$vcompanyname = $base->dbgetone("SELECT data FROM configs WHERE confname = 'company_name' ");
             $no_sertif = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'no_sertifikasi_gizi' ");
 
+            // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+            // Minum Malam: makanan diambil dari jenis minuman (makanan_extra), bukan makanan_d
+            $vmakanan = $foodPackage;
+            if ($waktu == 7) {
+                $jm = $data_etiket[$regpid]['jenis_minuman'];
+                if ($jm == 'Lainnya' && $data_etiket[$regpid]['jenis_minuman_lainnya'] != '') {
+                    $jm = $data_etiket[$regpid]['jenis_minuman_lainnya'];
+                }
+                $vmakanan = 'Minum Malam - ' . $jm;
+            }
+            // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
+
             $tpl->assignDynamic('row', array(
                 'PID'           => $this->get_medical_record_id($rs->fields['pid']),
                 'REG_DATE'        => $dp->dbtstamp2string($rs->fields['reg_date']),
@@ -7028,7 +7085,7 @@ else
                 'DIV_PAGE_BREAK'    => $page_break,
                 // 'VMAKANAN'        => $data_etiket[$regpid]['makanan'],
                 //'VMAKANAN'        => $str_paket,
-				'VMAKANAN'	=> $foodPackage,
+				'VMAKANAN'	=> $vmakanan, // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI]
 				'pack_time'			=> $pack_time,
                 'exp_time'			=> $exp_time,
 				'VCOMPANY'			=> $vcompanyname,
@@ -8667,6 +8724,91 @@ else
 		echo json_encode(['success' => (bool)$ok]);
 		die();
 	}
+
+	// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+	// Auto-isi menu NON DIET ketika kelompok diet dipilih "Non Diet".
+	// Tiap slot makanan yang memiliki menu "NON DIET" akan ditimpa dengan menu tersebut.
+	function sub_apply_non_diet_menu($base)
+	{
+		$idmak     = $this->get_var('idmak', '', 'int');
+		$regpid    = $this->get_var('regpid', '', 'int');
+		$is_family = $this->get_var('is_family', '', 'string');
+		$userid    = $_SESSION['userdata']->pid;
+
+		if (!$idmak) {
+			header('Content-Type: application/json');
+			echo json_encode(['success' => false, 'message' => 'idmak tidak valid.']);
+			die();
+		}
+
+		// Pemetaan nama kategori menu -> waktu_d (slot pada halaman edit_menu)
+		$cat_waktu_map = [
+			'MAKAN PAGI'  => 3,
+			'MAKAN SIANG' => 1,
+			'MAKAN MALAM' => 2,
+			'SNACK PAGI'  => 4,
+			'SNACK SORE'  => 5,
+		];
+
+		// Ambil semua menu "NON DIET" beserta kategorinya (1 query, mid tidak di-hardcode)
+		$rs_nd = $base->dbQuery(
+			"SELECT a.mid, TRIM(c.name) AS cat_name
+			FROM mst_menu a
+			JOIN mst_menu_cat c ON a.menu_cat_id = c.menu_cat_id
+			WHERE a.is_del = 'f' AND c.is_del = 'f'
+				AND UPPER(TRIM(a.nama)) = 'NON DIET'"
+		);
+
+		$items = [];
+		while (!$rs_nd->EOF) {
+			$cat = $rs_nd->fields['cat_name'];
+			if (isset($cat_waktu_map[$cat])) {
+				$items[] = ['mid' => (int)$rs_nd->fields['mid'], 'waktu_d' => $cat_waktu_map[$cat]];
+			}
+			$rs_nd->moveNext();
+		}
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+		$ok = true;
+
+		$rs_struct = $base->dbQuery("SELECT * FROM makanan_d WHERE 1 = 2");
+
+		foreach ($items as $it) {
+			// REPLACE: hapus menu pada slot waktu ini lalu isi dengan menu NON DIET
+			$del = "DELETE FROM makanan_d WHERE idmak = $idmak AND waktu_d = " . $it['waktu_d'];
+			$del .= ($is_family != '') ? " AND is_family = 't'" : " AND (is_family IS NULL OR is_family = 'f')";
+			$ok = $base->dbQuery($del);
+			if (!$ok) break;
+
+			$rec = [];
+			$rec['idmak']     = $idmak;
+			$rec['mid']       = $it['mid'];
+			$rec['jumlah']    = 1;
+			$rec['waktu_d']   = $it['waktu_d'];
+			$rec['create_id'] = $userid;
+			$rec['modify_id'] = $userid;
+			if ($is_family != '') {
+				$rec['is_family']  = 't';
+				$rec['is_billing'] = 't';
+			}
+			$sqli = $base->db->GetInsertSQL($rs_struct, $rec);
+			$ok   = $base->dbQuery($sqli);
+			if (!$ok) break;
+		}
+
+		if (!$ok) {
+			$base->db->rollBackTrans();
+		} else {
+			$base->db->commitTrans();
+		}
+		$base->kcfg['soft_error'] = false;
+
+		header('Content-Type: application/json');
+		echo json_encode(['success' => (bool)$ok]);
+		die();
+	}
+	// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
 
 	function sub_patient_food_add_bulk($base)
 	{
