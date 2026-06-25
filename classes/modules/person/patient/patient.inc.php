@@ -6886,6 +6886,12 @@ WHERE A.did=0";
             FROM insurance_firm a,firm_type b 
             WHERE a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='t'  AND a.ftid=b.ftid AND a.status_aktif = 't' $addsql
             AND a.end_date >= now() 
+	    -- Mengecualikan penjamin yang sudah ditambahkan sebagai penjamin tambahan
+	   AND a.ifirm_id NOT IN (
+	  	SELECT COALESCE(ifirm_id, 0) 
+	  	FROM regpatient_insurance 
+	  	WHERE regpid = {$regpid}
+      	    )
 			ORDER BY LOWER(a.ifirm_name)
 			");
         $cbo_firm = $res_firm->getMenu2('ifirm_id', $this->get_var('ifirm_id'),
@@ -7419,7 +7425,7 @@ WHERE A.did=0";
 	
 	function sub_act_edit_penjamin($base)/*{{{*/
 	{
-		 //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 
 		$regpid = $this->get_var('regpid');
 		$sql = "SELECT b.pid, b.is_inpatient, b.ifirm_id, b.ins_pay_type, b.current_dept_nr,
@@ -7648,9 +7654,10 @@ WHERE A.did=0";
 			$record['ins_pay_type'] = 0;			
 			$record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
             $record['tgl_sep'] = $this->get_var('tgl_sep');			
+			$record['coorperate_id'] = 'null';
 			
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep ,tgl_sep
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep ,tgl_sep, coorperate_id
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 
@@ -26084,6 +26091,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
 		$this->tpl = $tpl;
 	}/*}}}*/
 	
+	
   function sub_act_edit_perujuk($base)/*{{{*/
   {
     $regpid = $this->get_var('regpid');
@@ -26147,6 +26155,46 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
     die("<script language='javascript'>window.opener.location.reload();window.close();</script>");
 
   }/*}}}*/
+
+  function sub_edit_perusahaan($base)/*{{{*/	
+	{
+		$tpl = $base->_get_tpl('edit_perusahaan.html');
+		$regpid = $this->get_var('regpid');
+        $id_luar = $this->get_var('id_luar');
+		
+		$coorperate_id = $base->dbGetOne("select coorperate_id from regpatient where regpid={$regpid}");
+		
+        $sql = "SELECT coorporate_name, mcid FROM mst_coorporate_insurance WHERE is_status is true ORDER BY mcid";
+		$rs_luar = $base->dbquery($sql);
+		$luar_rs = $rs_luar->getmenu2('coorporate_id',$coorperate_id,false,false,0,'class="textbox" id="coorporate_id"');		
+				
+		$tpl->assign(array(
+			'REGPID'	=> $regpid,
+			'Simpan'=>$base->getLang('Simpan'),
+            'CBCORP'  => $luar_rs,//add icep --> nampilin list jenis rujukan dari luar
+            'Batal'=>$base->getLang('Batal'),
+		));
+		
+		$this->tpl = $tpl;
+	}/*}}}*/
+
+	function sub_act_edit_perusahaan($base)/*{{{*/
+	{
+		$regpid = $this->get_var('regpid');
+		$coorperate_id = $this->get_var('coorporate_id');
+
+		$record['coorperate_id'] = $coorperate_id;
+
+		$sql = "SELECT * FROM regpatient WHERE regpid=".$regpid;
+		$rs  = $base->dbQuery($sql);
+		$sqlu= $base->db->getUpdateSql($rs, $record);
+		//if($this->S['userdata']->pid==1) die($sqlu);
+
+		$ok  = $base->dbQuery($sqlu);
+
+		die("<script language='javascript'>window.opener.location.reload();window.close();</script>");
+
+	}/*}}}*/
 	
 	function check_slot_time($base,$doc_id,$did,$next_time,$until_time,$dsid)/*{{{*/
 	{

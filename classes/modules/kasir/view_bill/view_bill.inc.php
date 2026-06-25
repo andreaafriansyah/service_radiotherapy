@@ -5052,7 +5052,7 @@ class view_bill extends kasir
         $cek1 = $base->dbGetOne("SELECT 1 FROM regpatient WHERE regpid={$regpid} AND is_discharged='t' AND is_inpatient='t' ");
         $cek2 = $base->dbGetOne("SELECT 0 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
 	$cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
-	$cek4 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
+	$cek4 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0 AND bpid IS NOT NULL");
 		        
         $tpl->assign(array(
             'COL_HIDE'  => ($ifirm_id == 0) ? 'hidden="true"' : '', 

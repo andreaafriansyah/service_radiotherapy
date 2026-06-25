@@ -23191,13 +23191,26 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 	$datas = str_replace('^','&',$datas);
 	$datas = json_decode($datas, true);
 
-	/*if($this->S['userdata']->pid == 1)
-		$this->myprint_r($datas);die();*/
-
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
 				$res = $pdf_utility->mergeToPDF($base, $datas);
 				$ok = $res['response']['status'] == 'success';	
+
+	if (!$ok) {
+            $detail = isset($res['response']['data']) ? $res['response']['data'] : '';
+
+            $msg  = "Merge PDF Gagal !\n\n";
+            $msg .= "Masih ada orderan yang belum keluar hasilnya / file PDF belum tersedia.";
+            if ($detail) {
+                $msg .= "\n\nDetail: " . $detail;
+            }
+
+            // json_encode = aman utk quote, newline, backslash, dll. Hasilnya sudah termasuk tanda kutip.
+            $msg_js = json_encode($msg);
+
+            die("<script>alert({$msg_js});history.back();</script>");
+        }
+
 
 	      if ( is_array($folder_unlink) AND count($folder_unlink) > 0 ){
 

@@ -9752,9 +9752,20 @@ if ($this->S['userdata']->pid == 1) {
                 
               		if($act=='akses'){
                     		die("<script language='javascript'>
-					window.opener.document.frm_print.vasli[0].checked=\"checked\";
-                        		window.opener.document.getElementById('vprint').value = 'ASLI';
-                        		window.opener.document.getElementById('otorisasi_id').value = '".$autid."';							
+					// BG-225003-TC92084-kuitansi_copy_asli[AI] START
+					(function(){
+						var op = window.opener;
+						var vasliOpts = op.document.querySelectorAll('input[name=\"vasli\"]');
+						for(var i=0;i<vasliOpts.length;i++){
+							vasliOpts[i].checked = (vasliOpts[i].value === 't');
+						}
+						if(op.document.getElementById('vprint')) op.document.getElementById('vprint').value = 'ASLI';
+						if(op.document.getElementById('otorisasi_id')) op.document.getElementById('otorisasi_id').value = '".$autid."';
+						if(op.document.getElementById('txtprint')){
+							op.document.getElementById('txtprint').textContent = 'ASLI';
+						}
+					})();
+					// BG-225003-TC92084-kuitansi_copy_asli[AI] END
 					window.close();
                     		</script>");
               		}
@@ -10176,7 +10187,11 @@ if ($this->S['userdata']->pid == 1) {
             $hasil_counter=$base->dbGetone("SELECT count(A.id_kwi_print) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");    
         }
 				if ($esign_print == 't') $hasil_counter = 0; // ESIGN
-	
+
+        // BG-225003-TC92084-kuitansi_copy_asli[AI] START
+        $counter_copy = ($hasil_counter > 0) ? 'COPY KE- ' . $hasil_counter : 'COPY';
+        // BG-225003-TC92084-kuitansi_copy_asli[AI] END
+
       	$print = '';
         $display='';
         if($hasil_counter == 1 && $is_otorisasi =='f'){
@@ -10318,7 +10333,10 @@ if ($this->S['userdata']->pid == 1) {
 			'VPEMBAYAR'			=> $this->get_var('pembayar',$nama),
 			'NAMA'        		=> $nama,
 			'BAYAR'       		=> $bayar,
-            'DISPLAY'		    => $display,	
+            'DISPLAY'		    => $display,
+            // BG-225003-TC92084-kuitansi_copy_asli[AI] START
+            'COUNTER_COPY'      => $counter_copy,
+            // BG-225003-TC92084-kuitansi_copy_asli[AI] END
             'VJUMLAHBAYAR'		=> $tot,
 			'VTERBILANG'  		=> "<i>".$terbilang." RUPIAH </i>",
 			'REGPID'			=> $regpid,
