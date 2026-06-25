@@ -5892,10 +5892,11 @@ class doctor_ap extends modules
               WHERE a.pid = $doc_id AND a.status = 0 AND a.amount_paid < a.amount AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
               ORDER BY COALESCE(i.fgid,1),f.bpid, a.amount";
     } else {
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] START
         $sql_not_pay = "SELECT COALESCE(k.fgname,'UMUM') as fgname,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                   (a.amount_gross) AS myamount_gross, i.ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi, g.is_inpatient,
                   (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
-                  bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
+                  bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                   ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
                 FROM ap_medical_service a
                 JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
@@ -5905,27 +5906,51 @@ class doctor_ap extends modules
                       ELSE
                         (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                       END) AS jkp, cost_dr
+                      /* pengambilan kelas / hcid berdasarkan header billing */
+                      , (CASE WHEN a.bphid = 10 THEN oo.hcid
+                          WHEN a.bphid = 3 THEN ptt.hcid
+                          WHEN a.bphid = 8 THEN kd.hcid
+                          WHEN a.bphid = 4 THEN loc.hcid
+                          WHEN a.bphid = 5 THEN ro.hcid
+                      ELSE NULL END) as hcidna
                   FROM bill_patient_row a
-                  WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+                  JOIN regpatient c ON c.regpid = a.regpid
+                  /* pengambilan kelas order */
+                  LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid = 10
+                  LEFT JOIN or_order oo ON oo.ooid = ood.ooid AND oo.regpid = c.regpid
+                  /* pengambilan kelas tindakan */
+                  LEFT JOIN patient_tindakan pt ON pt.ptid = a.bill_id AND pt.regpid = c.regpid AND a.bphid = 3
+                  LEFT JOIN poly_tdk_tarif ptt ON ptt.pttid = pt.pttid
+                  /* pengambilan kelas visite dokter */
+                  LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND kd.regpid = c.regpid AND a.bphid = 8
+                  /* pengambilan kelas lab */
+                  LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid = 4
+                  LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid AND loc.regpid = c.regpid
+                  /* pengambilan kelas rad */
+                  LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND ro.regpid = c.regpid AND a.bphid = 5
+                  WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL
 									--AND a.cost_dr <> 0
 									AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
-                  GROUP BY doctor_id, bpid, input_date, cost_dr, a.description
+                  GROUP BY doctor_id, bpid, input_date, cost_dr, a.description, hcidna
                   ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
                 LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
                 LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
+                LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
 								LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
-                WHERE a.amsid = b.ref_id AND a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f 
+                WHERE a.amsid = b.ref_id AND a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f
                     WHERE e.cbiid=f.cbiid AND f.cbitype=4 AND e.cbid_type IS NULL) AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
                 ORDER BY COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
 
       if($is_rekap == 'yes'){
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] START
         $sql = "SELECT x.fgname,x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno,COUNT(x.description) as qty ,SUM(x.jkp) as jkp, SUM(x.cost_dr) as cost_dr
                 FROM(
                 SELECT COALESCE(k.fgname,'UMUM') as fgname,g.is_inpatient,COALESCE(i.fgid,1) as fgid,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                 (a.amount_gross) AS myamount_gross, COALESCE(i.ifirm_name,'PRIBADI') as ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi,
                 (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
-                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
+                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
               FROM ap_medical_service a
               JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
@@ -5937,26 +5962,50 @@ AND a.doctor_id = $doc_id
                     ELSE
                       (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                     END) AS jkp, SUM((COALESCE(a.cost_dr,0)- COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))) as cost_dr
+                    /* pengambilan kelas / hcid berdasarkan header billing */
+                    , (CASE WHEN a.bphid = 10 THEN oo.hcid
+                        WHEN a.bphid = 3 THEN ptt.hcid
+                        WHEN a.bphid = 8 THEN kd.hcid
+                        WHEN a.bphid = 4 THEN loc.hcid
+                        WHEN a.bphid = 5 THEN ro.hcid
+                    ELSE NULL END) as hcidna
                 FROM bill_patient_row a
-                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+                JOIN regpatient c ON c.regpid = a.regpid
+                /* pengambilan kelas order */
+                LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid = 10
+                LEFT JOIN or_order oo ON oo.ooid = ood.ooid AND oo.regpid = c.regpid
+                /* pengambilan kelas tindakan */
+                LEFT JOIN patient_tindakan pt ON pt.ptid = a.bill_id AND pt.regpid = c.regpid AND a.bphid = 3
+                LEFT JOIN poly_tdk_tarif ptt ON ptt.pttid = pt.pttid
+                /* pengambilan kelas visite dokter */
+                LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND kd.regpid = c.regpid AND a.bphid = 8
+                /* pengambilan kelas lab */
+                LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid = 4
+                LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid AND loc.regpid = c.regpid
+                /* pengambilan kelas rad */
+                LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND ro.regpid = c.regpid AND a.bphid = 5
+                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL
 								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
 								--AND a.cost_dr <> 0
-                GROUP BY doctor_id, bpid, input_date, a.description
+                GROUP BY doctor_id, bpid, input_date, a.description, hcidna
                 ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
+              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
 							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
               WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
               ORDER BY g.is_inpatient,COALESCE(i.fgid,1), f.bpid, a.amount
-              ) x 
+              ) x
               GROUP BY x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno,x.is_inpatient,x.fgid,x.fgname
-							ORDER BY x.fgid,x.is_inpatient ";  
+							ORDER BY x.fgid,x.is_inpatient ";
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
       }else{
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] START
         $sql = "SELECT COALESCE(k.fgname,'UMUM') as fgname,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                 (a.amount_gross) AS myamount_gross, COALESCE(i.ifirm_name,'PRIBADI') as ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi, g.is_inpatient,
                 (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
-                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
+                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
               FROM ap_medical_service a
               JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
@@ -5968,18 +6017,41 @@ AND a.doctor_id = $doc_id
                     ELSE
                       (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                     END) AS jkp, SUM((COALESCE(a.cost_dr,0)- COALESCE(a.selisih_dr,0)) + COALESCE(a.selisih_dr_plus,0))as cost_dr
+                    /* pengambilan kelas / hcid berdasarkan header billing */
+                    , (CASE WHEN a.bphid = 10 THEN oo.hcid
+                        WHEN a.bphid = 3 THEN ptt.hcid
+                        WHEN a.bphid = 8 THEN kd.hcid
+                        WHEN a.bphid = 4 THEN loc.hcid
+                        WHEN a.bphid = 5 THEN ro.hcid
+                    ELSE NULL END) as hcidna
                 FROM bill_patient_row a
-                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+                JOIN regpatient c ON c.regpid = a.regpid
+                /* pengambilan kelas order */
+                LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid = 10
+                LEFT JOIN or_order oo ON oo.ooid = ood.ooid AND oo.regpid = c.regpid
+                /* pengambilan kelas tindakan */
+                LEFT JOIN patient_tindakan pt ON pt.ptid = a.bill_id AND pt.regpid = c.regpid AND a.bphid = 3
+                LEFT JOIN poly_tdk_tarif ptt ON ptt.pttid = pt.pttid
+                /* pengambilan kelas visite dokter */
+                LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND kd.regpid = c.regpid AND a.bphid = 8
+                /* pengambilan kelas lab */
+                LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid = 4
+                LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid AND loc.regpid = c.regpid
+                /* pengambilan kelas rad */
+                LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND ro.regpid = c.regpid AND a.bphid = 5
+                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL
 								--AND a.cost_dr <> 0
 								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
-                GROUP BY doctor_id, bpid, input_date , a.description
+                GROUP BY doctor_id, bpid, input_date , a.description, hcidna
                 ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
+              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
 							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
               WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
-              ORDER BY  COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";  
+              ORDER BY  COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
       }
       
     }
