@@ -23197,12 +23197,12 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
         $datas = stripslashes(json_encode($datas));
 	$datas = str_replace('^','&',$datas);
-	$datas = json_decode($datas, true);
+	$datas = json_decode($datas, true);	
 
-				loadClass('pdf_utility');
-				$pdf_utility = new pdf_utility;
-				$res = $pdf_utility->mergeToPDF($base, $datas);
-				$ok = $res['response']['status'] == 'success';	
+	loadClass('pdf_utility');
+	$pdf_utility = new pdf_utility;
+	$res = $pdf_utility->mergeToPDF($base, $datas);
+	$ok = $res['response']['status'] == 'success';	
 
 	if (!$ok) {
             $detail = isset($res['response']['data']) ? $res['response']['data'] : '';

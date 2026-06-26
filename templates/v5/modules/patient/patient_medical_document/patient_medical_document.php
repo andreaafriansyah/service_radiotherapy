@@ -2450,24 +2450,6 @@ WHERE
                     WHERE a.regpid = ".$rs->fields['regpid'];
             $rs_header = $base->dbQuery($sql);
 
-            // assign yg std dulu
-            /**
-            $arr = array();
-            $ada = preg_match_all('/{(.*)}/', $t, $arr);
-            if ($ada > 0)
-            {
-                foreach ($arr[1] as $k => $v)
-                {
-                    if (strstr($v, "\n") == '' && $udah[$v] == '')
-                    {
-                        $t = str_replace('{'.$v.'}', '', $t);
-                    }
-                }
-            }
-            **/
-
-            // echo $this->myprint_r($t);
-
             $form_data = json_decode($rs->fields['data_json'], true);
             // Flatten nested format triase sebelum sanitize dan encode ke MYJSON
             if (is_array($form_data)) {
@@ -2478,25 +2460,9 @@ WHERE
                 $form_data = array();
             }
 
-						handleAskepValues($form_data); // diganti biar recursive - ihsan
+	    handleAskepValues($form_data); // diganti biar recursive - ihsan
             $data_json = json_encode($form_data);
-						/*
-            $data_form = array();
-            foreach ($form_data as $k => $v)
-            {
-                $data_form[$k] = str_replace(array("'", '"'), '', $v);
-                $data_form[$k] = str_replace('\\', '/', $data_form[$k]);
-								if(strpos($data_form[$k], 'askep_image/') !== FALSE){
-										//$v = KCFG_BASEDIR.$v;
-										$data_form[$k] = "../../../../../".$data_form[$k];
-								}
-            }
 
-            // $data_json = json_encode($data_form);
-            // myprint_r($data_json);
-						*/
-
-            #echo $this->myprint_r($t);
             $tpl->assign('DATA_BODY', $t);
         
         $sqld = "SELECT a.nama,a.pid FROM list_dokter a";
