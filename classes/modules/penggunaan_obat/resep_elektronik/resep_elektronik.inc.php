@@ -3343,6 +3343,7 @@ class resep_elektronik extends penggunaan_obat
 
       function sub_searchLim($base) /*{{{*/
       {
+	     // if($this->S['userdata']->pid == 1) $base->db->debug = 1;
         $q   = $this->get_var('q');
         $regpid = $this->get_var('regpid');
         $kode_gk = $this->get_var('kode_gk');

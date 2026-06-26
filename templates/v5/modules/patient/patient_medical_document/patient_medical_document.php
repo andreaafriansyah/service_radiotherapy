@@ -1061,7 +1061,7 @@
         {
 		//if($this->S['userdata']->pid==1) $base->db->debug=true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
-	  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
             $dp = New DateParse;
 	    $alid = intval($this->get_var('alid'));
@@ -1141,13 +1141,7 @@
                 $results_404 = '';
             }
 
-	    $regData = $regpid ? $base->dbQuery("SELECT r.ifirm_id, r.doctor_id, get_name(r.doctor_id) as dpjp, if.ifirm_name, STRING_AGG(if2.ifirm_name, ', ') as penjamin_kedua
-		FROM regpatient r 
-		LEFT JOIN insurance_firm if ON if.ifirm_id = r.ifirm_id 
-		LEFT JOIN regpatient_insurance ri ON ri.regpid = r.regpid
-		LEFT JOIN insurance_firm if2 ON if2.ifirm_id = ri.ifirm_id
-		WHERE r.regpid = $regpid
-		GROUP BY r.ifirm_id, r.doctor_id, if.ifirm_name") : '';
+            $regData = $regpid ? $base->dbQuery("SELECT *, get_name(doctor_id) as dpjp FROM regpatient WHERE regpid = $regpid") : '';
 
             $religion = trim($base->dbGetOne("SELECT (CASE WHEN religion IN ('kepercayaan', 'konghucu', 'lain2') THEN 'lainnya' ELSE religion END) FROM person WHERE pid = ".$pid));
             $last_education = trim($base->dbGetOne("SELECT last_education FROM person WHERE pid = ".$pid));
@@ -1166,43 +1160,44 @@
             }
 
         $sqld = "SELECT a.nama,a.pid FROM list_dokter a";
-            $rsd = $base->dbquery($sqld);
-$sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
-$rsp = $base->dbquery($sqlp);
+        $rsd = $base->dbquery($sqld);
+	$sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
+	$rsp = $base->dbquery($sqlp);
         
-    $m = array(
-    1 => 'Januari',
-    2 => 'Februari',
-    3 => 'Maret',
-    4 => 'April',
-    5 => 'Mei',
-    6 => 'Juni',
-    7 => 'Juli',
-    8 => 'Agustus',
-    9 => 'September',
-    10 => 'Oktober',
-    11 => 'November',
-    12 => 'Desember'
-    );
+	$m = array(
+	    1 => 'Januari',
+	    2 => 'Februari',
+	    3 => 'Maret',
+	    4 => 'April',
+	    5 => 'Mei',
+	    6 => 'Juni',
+	    7 => 'Juli',
+	    8 => 'Agustus',
+	    9 => 'September',
+	    10 => 'Oktober',
+	    11 => 'November',
+	    12 => 'Desember'
+    	);
 
-    $h = array(
-    0 => 'Minggu',
-    1 => 'Senin',
-    2 => 'Selasa',
-    3 => 'Rabu',
-    4 => 'Kamis',
-    5 => 'Jum`at',
-    6 => 'Sabtu',
-    );
+    	$h = array(
+	    0 => 'Minggu',
+	    1 => 'Senin',
+	    2 => 'Selasa',
+	    3 => 'Rabu',
+	    4 => 'Kamis',
+	    5 => 'Jum`at',
+	    6 => 'Sabtu',
+    	);
 
-            $birth = $base->dbGetOne("SELECT date_birth FROM person WHERE pid = ".$pid);
-            $roomname = $base->dbGetOne("SELECT (CASE WHEN r.current_bed_nr IS NOT NULL THEN (SELECT (
+        $birth = $base->dbGetOne("SELECT date_birth FROM person WHERE pid = ".$pid);
+        $roomname = $base->dbGetOne("SELECT (CASE WHEN r.current_bed_nr IS NOT NULL THEN (SELECT (
                                             SELECT hr.room_prefix
                                                 FROM hotel_room hr WHERE hb.hrid = hr.hrid
                                             ) FROM hotel_bed hb WHERE hbid = r.current_bed_nr ) ELSE 'Poliklinik' END) as roomname
                                         from regpatient r
-                                        where regpid = $regpid");
-            $sql = "SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS name_real, b.addr_str1,
+					where regpid = $regpid");
+
+        $sql = "SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS name_real, b.addr_str1,
                         (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE b.sex END) AS sex, a.no_reg, a.reg_date,
                         AGE(DATE(a.reg_date), DATE(CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END)) AS age,
                         (CASE WHEN a.is_inpatient = 'f' THEN 'OP' ELSE 'IP' END) as code_inpatient, c.name_formal,d.room_prefix,
@@ -1229,8 +1224,8 @@ $rsp = $base->dbquery($sqlp);
                 WHERE r.regpid = $regpid";
             $drDPJP = $base->dbQuery($sql_drDPJP); 
 
-	        $rsi = $base->dbQuery("SELECT b.reg_date,a.name_real,b.reg_date,a.date_birth,a.ethnic_orig,a.religion,a.last_education,a.title,
-		    			                    b.no_reg, b.is_inpatient,
+	    $rsi = $base->dbQuery("SELECT b.reg_date,a.name_real,b.reg_date,a.date_birth,a.ethnic_orig,a.religion,a.last_education,a.title,
+		    			                    b.no_reg, b.is_inpatient, a.ihs_pasien,
                                             a.mobile_nr1,a.kecamatan,a.kelurahan,a.kabupaten,a.job,a.addr_str1,a.kerja_ayah, a.nat_id_nr, 
                                             a.birth_place, a.addr_province, a.citizenship 
                                     FROM person a JOIN regpatient b ON a.pid = b.pid WHERE b.regpid = '".$regpid."'");
@@ -1241,8 +1236,7 @@ $rsp = $base->dbquery($sqlp);
 	    $is_bpjs = 0;
 	    if(in_array($rs_header->fields['ifirm_id'], $arr_ifirm_bpjs)){
 		$is_bpjs = 1;
-	    }
-	
+	    }	
 
             if($s_diff->y > 0){
                     if($s_diff->m > 0){
@@ -1295,10 +1289,11 @@ $rsp = $base->dbquery($sqlp);
 		}
 
                 if ($rs_emp->fields['is_nurse'] == 't') {
-			if($ns_ttv && ($rs_emp->fields['pid'] == $ns_ttv))
+			if($ns_ttv && $rs->fields['kode_askep_satusehat'] != '' && ($rs_emp->fields['pid'] == $ns_ttv))	
 				$selected_ns = 'selected';
 			else
 				$selected_ns = '';
+
 		    $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected_ns.'>'.$rs_emp->fields['nama'].'</option>';
 		    $selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
 		    $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
@@ -1519,7 +1514,7 @@ $rsp = $base->dbquery($sqlp);
 		    }
 	    }
 
-            $tpl->Assign(array(
+	    $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'ASLINA'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999, 999999),
@@ -1637,8 +1632,7 @@ $rsp = $base->dbquery($sqlp);
                 'KONS_DR_DARI'      => ($dr_dari !='')? $dr_dari : '-',
                 'KONS_KONSUL'       => ($dk_konsul !='')? $dk_konsul : '-',
                 'KONS_DIAG'         => ($dk_diag !='')? $dk_diag : '-',
-                'KONS_RENCANA'      => ($dk_rencana !='')? $dk_rencana : '-',
-
+                'KONS_RENCANA'      => ($dk_rencana !='')? $dk_rencana : '-',	
                 #checkbox
                 'KONS_LAB'          => ($dk_lab !='')? $dk_lab : '',
                 'KONS_USG'          => ($dk_usg !='')? $dk_usg : '',
@@ -1667,7 +1661,6 @@ $rsp = $base->dbquery($sqlp);
 
                 'R_RAWAT'       => $rs_header->fields['class_name'],
                 'NAMA_DOKTER'   => $drDPJP->fields['nm_dpjp'], 
-		'ALL_FIRM'	=> $regData->fields['ifirm_name'] ? $regData->fields['ifirm_name'] . " " . $regData->fields['penjamin_kedua'] : '-',
 		'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
 		'PATIENT_NAME_SATUSEHAT'      => $base->dbGetOne("SELECT satusehat_nama FROM person WHERE pid = $pid"),
 		'DPJP' => $drDPJP->fields['nm_dpjp'],
@@ -1684,12 +1677,117 @@ $rsp = $base->dbquery($sqlp);
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
 		'IS_DOC' => $isDoc,
+
 		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : '',
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
                 'MY_ALID'       => $my_alid,
                 'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
             ));
+
+	      if ($kode_askep_satusehat == 'FSMIX00028') {
+
+                        // default output
+                        $tgl_masuk_ss = '';
+                        $doc_ss       = 0;
+                        $ltl          = '';
+                        $ltl_text     = '';
+
+                        $regpid = (int) $regpid;
+
+                        // tentukan registrasi mana yang dibaca SPRI-nya
+                        if ($is_ranap == 't') {
+                                $pid = (int) $pid;
+                                $regpid_spri = (int) $base->dbGetOne(
+                                        "SELECT regpid FROM regpatient
+                                        WHERE pid = $pid AND regpid < $regpid AND current_dept_nr <> 5
+                                        ORDER BY regpid DESC LIMIT 1"
+                                );
+                        } else {
+                                $regpid_spri = $regpid;
+                        }
+
+                        // baca SPRI (alid 481)
+                        $data_raw = null;
+                        if ($regpid_spri > 0) {
+                                $rs_spri = $base->dbQuery("SELECT adlid, data_json FROM askep_data_list WHERE regpid = $regpid_spri AND alid = 481");
+                                if ($rs_spri && !$rs_spri->EOF) {
+                                        $decoded = json_decode($rs_spri->fields['data_json'], true);
+                                        if (is_array($decoded)) {
+                                                $data_raw = $decoded;
+                                        }
+                                }
+                        }
+
+                        if ($data_raw !== null) {
+                                // --- ada SPRI: Rujukan Internal Rawat Inap ---
+                                $tgl_masuk_ss = isset($data_raw['tanggalmasuk']) ? $data_raw['tanggalmasuk'] : '';
+                                $dokter       = isset($data_raw['dokter_rawat']) ? (int) $data_raw['dokter_rawat'] : 0;
+                                $doc_ss       = $dokter ? $base->dbGetOne("SELECT ihs_nakes FROM person WHERE pid = $dokter") : 0;
+                                $ltl          = '737481003';
+                                $ltl_text     = 'Rujukan Internal Rawat Inap';
+                        } elseif ($is_ranap != 't') {
+                                // --- non-ranap & tidak ada SPRI: cari rujukan konsultasi ---
+                                $rs_kontrol = $base->dbQuery(
+                                        "SELECT a.* FROM (
+                                                SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') AS tgl_kontrol, b.ihs_nakes AS doctor_id
+                                                FROM regpatient a
+                                                JOIN person b ON a.doctor_id = b.pid
+                                                WHERE referral_registration = $regpid AND current_dept_nr <> 5
+                                                UNION ALL
+                                                SELECT TO_CHAR(tgl_janji, 'DD-MM-YYYY') AS tgl_kontrol, b.ihs_nakes AS doctor_id
+                                                FROM perjanjian a
+                                                JOIN person b ON a.doctor_id = b.pid
+                                                WHERE regpid = $regpid
+                                        ) a"
+                                );
+
+                                if ($rs_kontrol && !$rs_kontrol->EOF) {
+                                        $tgl_masuk_ss = $rs_kontrol->fields['tgl_kontrol'];
+                                        $doc_ss       = $rs_kontrol->fields['doctor_id'];
+                                        $ltl          = '11429006';
+                                        $ltl_text     = 'Rujukan Internal Konsultasi';
+                                } else {
+                                        // --- kontrol ulang: BPJS vs non-BPJS ---
+                                        if ($is_bpjs == 1) {
+                                                $rs_kontrol = $base->dbQuery(
+                                                        "SELECT TO_CHAR(tgl_kontrol, 'DD-MM-YYYY') AS tgl_kontrol, d.ihs_nakes AS doctor_id
+                                                FROM regpatient a
+                                                JOIN vclaim_rencana_kontrol_inap b ON a.no_sep = b.sep
+                                                JOIN emp c ON b.kode_dpjp::integer = c.kd_dpjp
+                                                JOIN person d ON c.pid = d.pid
+                                                WHERE a.regpid = $regpid"
+                                                );
+                                        } else {
+                                                $rs_kontrol = $base->dbQuery(
+                                                        "SELECT TO_CHAR(tgl_janji, 'DD-MM-YYYY') AS tgl_kontrol, b.ihs_nakes AS doctor_id
+                                                FROM perjanjian a
+                                                JOIN person b ON a.doctor_id = b.pid
+                                                WHERE a.notes LIKE '% dari regpid $regpid%'"
+                                                );
+                                        }
+
+                                        if ($rs_kontrol && !$rs_kontrol->EOF) {
+                                                $tgl_masuk_ss = $rs_kontrol->fields['tgl_kontrol'];
+                                                $doc_ss       = $rs_kontrol->fields['doctor_id'];
+                                                $ltl          = '185389009';
+                                                $ltl_text     = 'Rujukan Internal Kontrol Ulang';
+                                        }
+                                }
+                        }
+
+                        $tpl->Assign(array(
+                                'TGL_MASUK_SS' => $tgl_masuk_ss,
+                                'DOC_SS'       => $doc_ss ? $doc_ss : 0,
+                                'NS_TTV'       => (isset($ns_ttv) && $ns_ttv) ? $ns_ttv : 0,
+                                'LTL_TEXT'     => $ltl_text,
+                                'LTL1'         => ($ltl == '737481003') ? 'selected' : '',
+                                'LTL2'         => ($ltl == '185389009') ? 'selected' : '',
+                                'LTL3'         => ($ltl == '11429006')  ? 'selected' : '',
+                                'LTL4'         => ($ltl == '737481004') ? 'selected' : '',
+                                'LTL5'         => ($ltl == '737492002') ? 'selected' : '',
+                        ));
+                }
 
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
@@ -2344,7 +2442,7 @@ WHERE
             */
 
             //std values
-            $sql = "SELECT COALESCE(a.title_bebas, b.title)||' '||(CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS name_real,
+	    $sql = "SELECT (CASE WHEN COALESCE(a.title_bebas, b.title) IS NULL THEN '' ELSE COALESCE(a.title_bebas, b.title) END)||' '||(CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS name_real,
                         (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE b.sex END) AS sex, a.no_reg, a.reg_date,
                         AGE(DATE(a.reg_date), DATE(CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END)) AS age,
                         (CASE WHEN a.is_inpatient = 'f' THEN 'OP' ELSE 'IP' END) as code_inpatient, c.name_formal,

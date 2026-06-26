@@ -292,9 +292,14 @@ a.badge:hover {
     <div style="float:right; margin-right: 128px; display: flex; justify-content: center; align-items: center; height: 45.5px; font-size: 14px; gap: 6px;">
       <input name="vasli" id="vasli" type="radio" value="t" onclick="NewWindow('index.php?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;" />
       <label>Asli</label>
-      <input name="vasli" id="vasli" type="radio" value="f" onclick="document.getElementById('vprint').value = document.getElementById('vprint_ori').value" checked="checked" />
+      <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] START -->
+      <input name="vasli" id="vasli" type="radio" value="f" onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value; document.getElementById('txtprint').style.display='';}" checked="checked" />
+      <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] END -->
       <label>Copy</label>
     </div>
+    <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] START -->
+    <input type="hidden" id="copy_label" value="{COUNTER_COPY}">
+    <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] END -->
 </div>
 
 <div style="display: none;position: absolute;background: #EDEDED;border: 1px solid #000000;margin: 65px 2px;box-shadow: 0 0 4px #EEEEEE;" id="dsetting" style="display: none;"> 
@@ -369,7 +374,9 @@ a.badge:hover {
 		<span class="rgt">
 			<span style="background-color: white; color: black; border-right: 1px solid black;">REG</span>
 			<span>{COUNTER}</span>
-			<span id="txtprint" class="bd-left">{COUNTER_PRINT}</span>
+			<!-- BG-225003-TC92084-kuitansi_copy_asli[AI] START -->
+			<span id="txtprint" class="bd-left">{COUNTER_COPY}</span>
+			<!-- BG-225003-TC92084-kuitansi_copy_asli[AI] END -->
 		</span>
 		{{KUITANSI}}
 		<span style="text-transform: uppercase; display: none;">

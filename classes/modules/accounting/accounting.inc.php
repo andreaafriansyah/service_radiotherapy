@@ -23258,7 +23258,7 @@ function ubah(tipe)
                 }
                 //E: use_db_mirror
 
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23479,17 +23479,17 @@ function ubah(tipe)
                         LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
 			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.") AND a.gltid NOT IN (16655493, 16655458, 16654962, 10459305)
 				AND CASE 
-        			WHEN b.coaid IN (6283, 6284) THEN 
-            CASE 
-              WHEN a.gttid NOT IN (1, 51) THEN true 
-              ELSE false 
-            END
-        ELSE true
+        			   	WHEN b.coaid IN (6283, 6284) THEN 
+            			   CASE 
+			              	WHEN a.gttid NOT IN (1, 51) THEN true 
+              			   ELSE false 
+            			END
+       		 	    ELSE true
       END	
 	   AND (CASE
 	        WHEN b.coaid IN (5632) THEN
             CASE
-              WHEN b.regpid NOT IN (741787, 743910, 277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536, 316685, 391464, 405416, 414184, 427452, 443365, 511442, 540932, 543279, 572215, 587738, 610054) THEN true
+              WHEN b.regpid NOT IN (741787, 743910, 277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536, 316685, 391464, 405416, 414184, 427452, 443365, 511442, 540932, 543279, 572215, 587738, 610054, 752127,702043,710312,711428,722919,726952,729263) THEN true
               ELSE false
             END
         ELSE true
@@ -25225,7 +25225,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 //E: use_db_mirror
 
 
-//if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
+    if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
 	
     $r_type    = $this->get_var('r_type'); // jenis laporan untuk ppn masukan
 	

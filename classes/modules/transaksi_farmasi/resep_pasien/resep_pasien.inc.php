@@ -12369,12 +12369,12 @@ class resep_pasien extends transaksi_farmasi
             , aa.dsid
             , aa.waktu_selesai_jkn 
             -- E: mobile_jknv2_new
-						, aa.ifirm_id, aa.status_obat,aa.noreg,aa.vip_position
+	    , aa.ifirm_id, aa.status_obat,aa.noreg,aa.vip_position
         FROM (".$sql.") aa
            JOIN transaksi_d bb ON aa.kode_trans = bb.kode_trans
            JOIN bill_patient_row cc ON cc.bill_id= bb.kode_trans_d and bb.bphid=cc.bphid AND lower(cc.title)<>'retur'
            LEFT JOIN bill_patient dd ON cc.bpid = dd.bpid
-        WHERE 1=1 $addsql_level2
+        WHERE 1=1 AND bb.kode_reuse IS NULL $addsql_level2
         GROUP BY aa.kode_trans_daily, aa.no_resep, aa.kode_trans, aa.nama_pasien,aa.tanggal,aa.gltid,aa.no_reg,aa.pid,aa.doctor_id, aa.doctor_name, 
             aa.ifirm_name,aa.is_inpatient ,aa.name_real,aa.gudang ,aa.kode_gk, aa.current_dept_nr, dd.bpid,aa.asal_pasien
             -- B: mobile_jknv2_new
@@ -13435,6 +13435,7 @@ class resep_pasien extends transaksi_farmasi
     $parentId = $this->get_var('parentid');
     $racik = $this->get_var('racik');
     $formId = $this->get_var('formId');
+    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     // echo $this->get_var('mode');
     // jika klik dari menu clear all session
@@ -13467,12 +13468,13 @@ class resep_pasien extends transaksi_farmasi
             DATE(b.tanggal) ='$tanggal' AND b.kode_trans=$kode AND b.kode_gk=$kode_gk";*/
       $sql = "SELECT a.banyak,ltrim(get_satuan_custom(a.kode_brg)) AS allsatuan,a.*,b.*,d.name_short
           ,c.doctor_id AS kode_dr,c.pid,c.is_inpatient
-          ,c.ifirm_id,c.current_bed_nr as hbid,d.did,e.resep, b.no_resep 
+          ,c.ifirm_id,c.current_bed_nr as hbid,d.did,e.resep, b.no_resep, td.resep_manual as resep
           FROM transaksi_d a
             LEFT JOIN transaksi b ON (b.kode_trans=a.kode_trans)
             LEFT JOIN regpatient c ON (b.noreg=c.regpid)
             LEFT JOIN department d ON (d.did=c.current_dept_nr)
-            LEFT JOIN ops_diagnosa e ON (b.odid=e.odid)
+	    LEFT JOIN ops_diagnosa e ON (b.odid=e.odid)
+	    LEFT JOIN transaksi_daily td on b.kode_trans_daily = td.kode_trans
           WHERE 
             DATE(b.tanggal) ='$tanggal' AND b.kode_trans=$kode AND b.kode_gk=$kode_gk";
       #echo $sql;

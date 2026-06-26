@@ -8843,47 +8843,7 @@ class radiologi extends modules
 
 	# s : myTask : konfirmasi kedatangan penunjang
 	if ( $action == 'konfirm_datang' )
-	{
-
-				if ($is_satusehat_enabled) {
-                                        $current_flag_raw = strtolower((string)$base->dbGetOne("SELECT satusehat FROM regpatient WHERE regpid = ".$regpid));
-                                        $should_send_satusehat = in_array($current_flag_raw, array('t','true','1'), true);
-                                        if (in_array($kirim_satusehat_submitted, array('1','t','true'), true)) {
-                                                $kirim_satusehat_value = strtolower((string)$this->get_var('kirim_satusehat', 't', 'txt'));
-                                                $new_flag = in_array($kirim_satusehat_value, array('t','true','1','on'), true) ? 't' : 'f';
-                                                $base->dbQuery("UPDATE regpatient SET satusehat = '".$new_flag."' WHERE regpid = ".$regpid);
-                                                $should_send_satusehat = ($new_flag === 't');
-                                        }
-				}
-
-				if ($is_satusehat_enabled && $should_send_satusehat) {
-                                        require_once __DIR__ . '/../satusehat/satusehat.inc.php';
-                                        loadclass('modules.pacs');
-                                        $pacs = new pacs($base);
-					$logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
-								        FROM logsatusehat_manual
-								        WHERE regpid = '".intval($regpid)."'
-									          AND tipe = 'Create Encounter'
-								        ORDER BY created_at DESC
-						        LIMIT 1");
-
-					if($logCheck->EOF || $logCheck->fields['status_code'] != 200){
-					            $satusehatResult = $this->_send_satusehat_radencounter($base, $regpid);
-					}
-
-					$logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
-								        FROM logsatusehat_manual
-								        WHERE regpid = '".intval($regpid)."'
-									          AND tipe = 'Create Radiology Service Request'
-								        ORDER BY created_at DESC
-						        LIMIT 1");
-
-				    	if ($logCheck->EOF || $logCheck->fields['status_code'] != 200) {
-					        $result = $this->_send_satusehat_radorder($base, $regpid);
-					}
-
-                                }
-
+	{	
 		if($rsh->fields['ifirm_id'] != ''){
 			if($rsh->fields['is_valid'] == 'f'){
 				die('3');	
@@ -10265,92 +10225,7 @@ class radiologi extends modules
 
 			$sqi = "DELETE FROM log_lab_rad WHERE romid = ".$romid;
 			$ok = $base->dbQuery($sqi);
-		}
-
-		/*
-		if ($this->P['chk'] != '')
-		{
-			if (is_array($this->P['chk']))
-			{
-				foreach ($this->P['chk'] as $k => $v) // $k => id = roid (radiologi_order)
-				{
-					foreach ($v as $y => $z)
-					{
-						$sqs = "SELECT SUM(jumlah)
-								FROM stok_gudang_kecil
-								WHERE kode_gk = 16 AND jumlah > 0 AND kode_brg = '$y' AND stok_gudang_kecil.isold = 'f' AND DATE(exp_date) > DATE(NOW())";
-						$tot = $base->dbGetOne($sqs);
-
-						$sqc = "SELECT id_stok, kode_brg, jumlah
-								FROM stok_gudang_kecil
-								WHERE kode_gk = 16 AND jumlah > 0 AND kode_brg = '$y' AND stok_gudang_kecil.isold = 'f' AND DATE(exp_date) > DATE(NOW())
-								ORDER BY id_stok LIMIT 1";
-						$rc = $base->dbQuery($sqc);
-
-						while (!$rc->EOF)
-						{
-							$rec2['llrid']     = $base->dbGetOne("SELECT NEXTVAL('log_lab_rad_llrid_seq')");
-							$rec2['rsid'] 	   = $k;
-							$rec2['create_id'] = $userid;
-							$rec2['kode_gk']   = 16;
-							$rec2['kode_brg']  = $rc->fields['kode_brg'];
-							$rec2['id_stok']   = $rc->fields['id_stok'];
-							$rec2['romid'] 	   = @intval($this->P['romid']);
-							$selisih  	       = $rc->fields['jumlah'] - $this->P['jumlah'][$k][$y];
-
-							if ($selisih < 0)
-							{
-								if (!$ok) break;
-
-								$rec2['log_jumlah'] = $rc->fields['jumlah'];
-
-								$sq2 = "SELECT * FROM log_lab_rad WHERE 1 = 2";
-								$r2 = $base->dbQuery($sq2);
-								$sqli = $base->db->GetInsertSQL($r2, $rec2);
-								$ok = $base->dbQuery($sqli);
-
-								$b = abs($selisih);
-								$rec['jumlah'] = 0;
-
-								$sqi = "SELECT * FROM stok_gudang_kecil WHERE id_stok = ".$rc->fields['id_stok'];
-								$ri = $base->dbQuery($sqi);
-
-								if (!$ok) break;
-
-								$sqli = $base->db->GetUpdateSQL($ri, $rec);
-								$ok = $base->dbQuery($sqli);
-							}
-							else
-							{
-								if (!$ok) break;
-
-								$rec2['log_jumlah'] = $this->P['jumlah'][$k][$y];
-
-								$sq2 = "SELECT * FROM log_lab_rad WHERE 1 = 2";
-								$r2 = $base->dbQuery($sq2);
-								$sqli = $base->db->GetInsertSQL($r2, $rec2);
-								$ok = $base->dbQuery($sqli);
-
-								$rec['jumlah'] = $selisih;
-
-								$sqi = "SELECT * FROM stok_gudang_kecil WHERE id_stok=".$rc->fields['id_stok'];
-								$ri = $base->dbQuery($sqi);
-
-								if (!$ok) break;
-
-								$sqli = $base->db->GetUpdateSQL($ri, $rec);
-								$ok = $base->dbQuery($sqli);
-								$b = 0;
-							}
-
-							$rc->MoveNext();
-						}
-						// ============================================= //
-					}
-				}
-			}
-		}
-		*/
+	        }
 
 		if ($ok)
 		{
@@ -10375,7 +10250,7 @@ class radiologi extends modules
 			foreach ($roid as $k=>$v)
 			{
 				$roid = $v;
-        $is_notread_db = $base->dbGetone("SELECT is_notread FROM radiologi_order WHERE roid = ".$roid);
+        			$is_notread_db = $base->dbGetone("SELECT is_notread FROM radiologi_order WHERE roid = ".$roid);
 				
 				$is_kritis = ($cis_kritis[$v] == 't') ? 't' : 'f'; #tid=111530
 
@@ -10483,7 +10358,51 @@ class radiologi extends modules
 					}
 				}
 			} // end perulangan
-	    } // jika ga mepti roid
+		} // jika ga mepti roid
+		//
+
+		$is_satusehat_enabled = 't';
+                $kirim_satusehat_submitted = 't';
+                $should_send_satusehat = false;
+
+                if ($is_satusehat_enabled) {
+                        $current_flag_raw = strtolower((string)$base->dbGetOne("SELECT satusehat FROM regpatient WHERE regpid = ".$regpid));
+                        $should_send_satusehat = in_array($current_flag_raw, array('t','true','1'), true);
+                        if (in_array($kirim_satusehat_submitted, array('1','t','true'), true)) {
+                                $kirim_satusehat_value = 't'; 
+                                $new_flag = in_array($kirim_satusehat_value, array('t','true','1','on'), true) ? 't' : 'f';
+                                $base->dbQuery("UPDATE regpatient SET satusehat = '".$new_flag."' WHERE regpid = ".$regpid);
+                                $should_send_satusehat = ($new_flag === 't');
+                        }
+                }
+
+                if ($is_satusehat_enabled && $should_send_satusehat) {
+                        require_once __DIR__ . '/../satusehat/satusehat.inc.php';
+                        loadclass('modules.pacs');
+                        $pacs = new pacs($base);
+                        $logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+                                                        FROM logsatusehat_manual
+                                                        WHERE regpid = '".intval($regpid)."'
+                                                                AND tipe = 'Create Encounter'
+                                                        ORDER BY created_at DESC
+                                        LIMIT 1");
+
+                        if($logCheck->EOF || $logCheck->fields['status_code'] != 200){
+                                    $satusehatResult = $pacs->_send_satusehat_radencounter($base, $regpid);
+                        }
+
+                        $logCheck = $base->dbQuery("SELECT status_kirim, status_code, resp_error, created_at
+                                                        FROM logsatusehat_manual
+                                                        WHERE regpid = '".intval($regpid)."'
+                                                                AND tipe = 'Create Radiology Service Request'
+                                                        ORDER BY created_at DESC
+                                        LIMIT 1");
+
+                        if ($logCheck->EOF || $logCheck->fields['status_code'] != 200) {
+                                $result = $pacs->_send_satusehat_radorder($base, $regpid);
+                        }
+
+                }
 
 	  // s: data item
 		$ret['err'] = 1;

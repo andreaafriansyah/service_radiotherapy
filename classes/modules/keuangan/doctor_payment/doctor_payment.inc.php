@@ -956,7 +956,7 @@ if ($paypas == 'lunas') {
                            MAX(xa.diskon_amount)  AS max_diskon
                     FROM gl_ar_ap_jo xa
 		    JOIN gl_ap_ar xb ON xa.gaaid = xb.gaaid
-		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/	
+		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/
                     GROUP BY xa.gajid, xa.bpid
                 ) t
                 GROUP BY t.bpid
@@ -985,8 +985,8 @@ if ($paypas == 'lunas') {
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                        WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
+                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
                        WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0
                            THEN 100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                        ELSE 0
@@ -1045,7 +1045,7 @@ if ($paypas == 'lunas') {
                         ON xd.gltid = xc.gltid
                        AND xd.is_posted IS TRUE
 		       AND xd.gttid = 21
-		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/  
+		    where DATE(xa.create_time) >= date('".$start."') /*Optimalisasi 23052026*/
                     GROUP BY xa.gajid, xa.bpid, xb.coid
                 ) t
                 GROUP BY t.bpid
@@ -1073,8 +1073,8 @@ if ($paypas == 'lunas') {
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                        WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
+                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
                        WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
                            THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
                        ELSE 0
@@ -4636,17 +4636,18 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
             }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN 2024 Rawat Inap'){
               $nett_jaminan2024_ranap = $total2;
               $gross_jaminan2024_ranap = $total_gross2;
-            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Inap'){
               $nett_jaminan25_ranap = $total2;
               $gross_jaminan25_ranap = $total_gross2;
-            }else if($title_kunjungan == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
               $nett_jaminan25_rajal = $total2;
               $gross_jaminan25_rajal = $total_gross2;
             }
-          }
-          $nx++;
-          $total2=$total_gross2=0;
-          $vno = 1;
+	}
+
+	$nx++;
+        $total2=$total_gross2=0;
+        $vno = 1;
       }else{
        $subtot_pyb = $subtot_pybx ='';
       }
@@ -4680,7 +4681,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
                else
               {
                 $vreal_fee_dokter = '';
-            $get_jml_cost = 0;
+            	$get_jml_cost = 0;
                }
 
         $tot_payble += $rs->fields['cost_dr'];
@@ -4745,8 +4746,9 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
                 else
             {
                    $vreal_fee_dokter3 = 0;
-               }
-        $tot_not_payble+=$rs->fields['cost_dr'];
+		}
+
+	$tot_not_payble+=$rs->fields['cost_dr'];
         $atot_not_payble+= $rs->fields['subtot'];
         $tot_discount +=$rs->fields['discount'];
         $tpl->assignDynamic('riw', array(
@@ -4803,7 +4805,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
       $tpl->assign('row','');
     if($npybl=="")
       $tpl->assign('riw','');
-          //$tpl->assign('row','<tr><td align="center" colspan="12" class="bgborder">'.$base->getLang('Data Tidak ditemukan').' !!!</td></tr>');    
+          //$tpl->assign('row','<tr><td align="center" colspan="12" class="bgborder">'.$base->getLang('Data Tidak ditemukan').' !!!</td></tr>');     
 
 	 if($title_kunjungan == 'Total Pasien UMUM Rawat Jalan'){
               $nett_umum_rajal = $total2;
@@ -4854,8 +4856,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               $nett_jaminan25_rajal = $total2;
               $gross_jaminan25_rajal = $total_gross2;
             }
-
-
+ 
             $total2 = 0;
             $total_gross2 = 0;
 
@@ -4864,8 +4865,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
         'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal + $gross_jaminan25_rajal),
         'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal + $nett_jaminan25_rajal),
         'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap + $gross_jaminan25_ranap),
-        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_inhealth_ranap + $nett_bpjstk_ranap),
-        'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal + $nett_jaminan25_ranap),
+        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_inhealth_ranap + $nett_bpjstk_ranap + $nett_jaminan25_ranap),
+        'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
         'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
         'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
         'nett_umum_ranap'=> $this->format_money($base, $nett_umum_ranap),

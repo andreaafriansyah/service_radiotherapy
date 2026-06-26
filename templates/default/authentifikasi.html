@@ -81,6 +81,9 @@ function run_opener(){
 		window.opener.frm1.keterangan.value = document.getElementById('keterangan').value;
 		window.opener.frm1.submit(); window.close();
 	}
+	else if(autgid == '100'){
+		window.opener.set_val_perusahaan('{id}'); window.close();	
+	}
 	else
 	{
 		if(description == 'selesai_all_lab')

@@ -62,7 +62,7 @@ class api_hamster extends Modules
     				h.fascname,
 	    			gt.kode_satuan,
     				LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode,
-    				i.kode_supp as code_supp
+    				coalesce(i.kode_supp, a.code_supp) as code_supp	
 			FROM gl_fixed_asset a
 			JOIN fixed_asset_type b
 			    ON a.fatid = b.fatid
@@ -118,7 +118,8 @@ class api_hamster extends Modules
             'aliasNameTeramedik' => $rs_fa->fields['nama_alias'],
             'assetCategoryTera' => $rs_fa->fields['fatname'],
             'assetSubcategoryTera' => $rs_fa->fields['fascname'],
-            'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
+	    'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
+	    'vendorCode'	=> $rs_fa->fields['code_supp'],
         ]);
 
         $options = [

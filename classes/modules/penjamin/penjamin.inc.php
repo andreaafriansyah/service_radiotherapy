@@ -777,6 +777,64 @@ class penjamin extends Modules
 		$this->tpl = $tpl;
 		}/*}}}*/
 
+		function sub_check_corporate_used($base)
+{
+    header('Content-Type: application/json');
+
+    $corporate_id = isset($_POST['corporate_id']) ? trim($_POST['corporate_id']) : '';
+
+    if ($corporate_id === '') {
+        echo json_encode(['used' => false, 'count' => 0, 'corp_name' => '']);
+        exit;
+    }
+
+    if (strpos($corporate_id, 'MC_') === 0) {
+        $raw_id = (int) substr($corporate_id, 3);
+
+        $rsName = $base->dbQuery("
+            SELECT coorporate_name
+            FROM mst_coorporate_insurance
+            WHERE mcid = {$raw_id}
+        ");
+        $corp_name = !$rsName->EOF ? $rsName->fields['coorporate_name'] : '';
+
+        $rsCheck = $base->dbQuery("
+            SELECT COUNT(*) AS total
+            FROM regpatient
+            WHERE coorperate_id = {$raw_id}
+        ");
+
+    } elseif (strpos($corporate_id, 'IF_') === 0) {
+        $raw_id = (int) substr($corporate_id, 3);
+
+        $rsName = $base->dbQuery("
+            SELECT ifirm_name
+            FROM insurance_firm
+            WHERE ifirm_id = {$raw_id}
+        ");
+        $corp_name = !$rsName->EOF ? $rsName->fields['ifirm_name'] : '';
+
+        $rsCheck = $base->dbQuery("
+            SELECT COUNT(*) AS total
+            FROM regpatient
+            WHERE coorperate_id = {$raw_id}
+        ");
+
+    } else {
+        echo json_encode(['used' => false, 'count' => 0, 'corp_name' => '']);
+        exit;
+    }
+
+    $count = (int) $rsCheck->fields['total'];
+
+    echo json_encode([
+        'used'      => $count > 0,
+        'count'     => $count,
+        'corp_name' => $corp_name,
+    ]);
+    exit;
+}
+
 	function sub_penjamin_act($base)/*{{{*/
 	{
 		//$base->db->debug = true;

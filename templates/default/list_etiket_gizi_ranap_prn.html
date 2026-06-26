@@ -53,7 +53,6 @@
         <th rowspan="2">Rencana Pasien Pulang </th>
         <th rowspan="2">Status Pasien Pulang </th>
         <!-- <th>{PENJAMIN} </th> -->
-        <th rowspan="2" width="10%">{FUNGSI}</th>
       </tr>
       <tr>
         <th style="display: {pagi}">Pagi</th>
@@ -101,14 +100,6 @@
         <td align="center">{VDISCHARCE_PLAN}</td>
         <td align="center">{VDISCHARCE_STAT}</td>
         <!-- <td align="center">{VPENJAMIN}</td> -->
-        <td style="text-align: center;">
-          <!-- <input class="btn btn-default" type="button" id="print_etiket" name="print_etiket" value="PRINT ETIKET" onClick="do_print_etiket(0, {REGPID});" />
-          <input class="btn btn-default" type="button" id="edit_diet" name="edit_diet" value="Edit Diagnosa Diet" onClick="editDiet({REGPID});" /> -->
-          <a onclick="do_print_etiket(0, {REGPID});"><img src="images/printer.png" alt="Print Etiket" title="Print Etiket"></a>
-          <a onclick="editDiet({REGPID});"><img src="images/edit.png" alt="Edit" title="Edit"></a>
-          <a onclick="editMenu({REGPID},{idmak});"><img src="images/menu.png"  alt="Menu" title="Menu"></a>
-          <a onclick="history_diet({REGPID});"><img src="images/time.png" alt="History" title="History"></a>
-        </td>
       </tr>
       <!-- END DYNAMIC BLOCK: row -->
     </tbody>

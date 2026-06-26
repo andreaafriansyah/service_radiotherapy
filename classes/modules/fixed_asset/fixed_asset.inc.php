@@ -2606,7 +2606,13 @@ END AS jml_approvall_write_off_1,
 
 
   $lok = $this->_get_combo_lokasi($base,$lokasi,'lokasi');
-  
+
+  // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] START
+  $rs_name_raw  = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+  $header_excel = '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:15pt;font-weight:bold;">' . $rs_name_raw . '</span>';
+  $bulan_nama   = date('F', mktime(0, 0, 0, $me, 1, $ye));
+  // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] END
+
   $tpl-> assign(array(
     'NO'  => $base->getLang('NO'),
     'ASSET_NO' => $base->getLang('No. Aktiva'),
@@ -2659,6 +2665,10 @@ END AS jml_approvall_write_off_1,
     'VTOTALL3'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total3'])) :$this->format_money($base,$rsto->fields['total3']),
     'VTOTALL4'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total4'])) :$this->format_money($base,$rsto->fields['total4']),
     'VTOTALL5'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total5'])) :$this->format_money($base,$rsto->fields['total5']),
+    // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] START
+    'header_excel'    => ($this->get_var('xls') == 'yes') ? $header_excel : '',
+    'VPERIODE_LABEL'  => ($this->get_var('xls') == 'yes') ? "Periode : " . $bulan_nama . " " . $ye : '',
+    // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] END
     ));
   $this->tpl=$tpl;
   }/*}}}*/
