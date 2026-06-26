@@ -1386,6 +1386,42 @@ $('#tabResume .resume-content').load(
       }
     });
 
+    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+    /* View Imunisasi — buka popup viewAskepForm */
+    $(document).off('click', '#btnViewDocImunisasi').on('click', '#btnViewDocImunisasi', function(){
+      var url = $(this).attr('data-url');
+      var w = window.parent.screen.width, h = window.parent.screen.height;
+      var jendela = window.open(url, 'viewImunisasi', 'menubar=no,resizable=yes,scrollbars=yes,width='+(w-15)+',height='+(h-60));
+      jendela.moveTo(0, 0);
+      if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+    });
+
+    /* Print Imunisasi — buka popup printAskepForm */
+    $(document).off('click', '#btnPrnDocImunisasi').on('click', '#btnPrnDocImunisasi', function(){
+      var url = $(this).attr('data-url');
+      var w = window.parent.screen.width, h = window.parent.screen.height;
+      var jendela = window.open('', 'prnImunisasi', 'menubar=no,resizable=yes,scrollbars=yes,width='+(w-15)+',height='+(h-60));
+      jendela.location.replace(url);
+      jendela.moveTo(0, 0);
+      if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+    });
+
+    /* tab Imunisasi */
+    $('#soap-content #imunisasi-tab').off('click').on('click', function(){
+      t.setImunisasiTab();
+
+      if (_interval) {
+        clearInterval(_interval);
+      }
+      _interval = setInterval(function(){ t.setImunisasiTab(); }, 30000);
+
+      $('#tabImunisasi .imunisasi-content').load(
+        _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid=890&only_form_askep=1&caller=resume',
+        {}, function(res, stat, xhr) {}
+      );
+    });
+    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+
     /* hapus catatan perawat */
     $(document).off('click', '#delCatper').on('click', '#delCatper', function(){
       var id = $(this).attr('data-id');
@@ -4086,7 +4122,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=20&id="+id+"&description=editstatusdokumen_regpid"+regpid+"_pid"+pid+"_alid"+alid+"_adlid"+adlid, "ganti_status", 600, 500, "no");
     });
 
-    $(document).off('click', '#btnDelDoc, #btnDelDocResume').on('click', '#btnDelDoc, #btnDelDocResume', function(){
+    $(document).off('click', '#btnDelDoc, #btnDelDocResume, #btnDelDocImunisasi').on('click', '#btnDelDoc, #btnDelDocResume, #btnDelDocImunisasi', function(){
       var pid = $(this).attr('data-pid'),
         regpid = $(this).attr('data-regpid'),
         regnum = $(this).attr('data-regnum'),
@@ -5877,6 +5913,116 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
       ]
     });
   },
+
+  // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+  setImunisasiTab: function(){
+    var t = this;
+    $.ajax({
+      url     : _PATH+'/modules/patient/patient_medical_document',
+      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, alid: 890, tipe: 'pid'},
+      type    : 'GET',
+      dataType: 'JSON',
+      error   : function(req, stat, err){
+        alert('Something wrong while retrieving data');
+        return false;
+      },
+      success : function(data, text){
+        if (data.status == 'expired') {
+          getToken(_JWT, 'PatientNotes', 'setImunisasiTab', {});
+          return false;
+        } else {
+          if (!$.fn.DataTable.isDataTable('#tblListImunisasi')) {
+            t.setDatatableImunisasi(data);
+          } else {
+            $('#tblListImunisasi').DataTable().clear().draw();
+            $('#tblListImunisasi').DataTable().rows.add(data);
+            $('#tblListImunisasi').DataTable().draw();
+          }
+        }
+      },
+      async : false,
+      cache : false
+    });
+  },
+
+  setDatatableImunisasi: function(data){
+    var breakpointDefinition = {
+      tablet: 1024,
+      phone: 480
+    };
+    var datatableHelper = undefined;
+    $('#tblListImunisasi').dataTable({
+      "sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f>>"+
+            "t"+
+            "<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6 hidden'p>>",
+      "autoWidth": true,
+      "oLanguage": {
+        "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+      },
+      "preDrawCallback": function(){
+        if (!datatableHelper) {
+          datatableHelper = new ResponsiveDatatablesHelper($('#tblListImunisasi'), breakpointDefinition);
+        }
+      },
+      "rowCallback": function(nRow){
+        datatableHelper.createExpandIcon(nRow);
+      },
+      "drawCallback": function(oSettings){
+        datatableHelper.respond();
+      },
+      "data": data,
+      "columnDefs": [
+        { "targets": [0], "visible": false },
+        {
+          "render": function(data, type, row, meta){
+            return row[11]; // no_reg
+          },
+          "targets": [2]
+        },
+        {
+          "render": function(data, type, row, meta){
+            return row[2]; // listname (nama dokumen)
+          },
+          "targets": [3]
+        },
+        {
+          "render": function(data, type, row, meta){
+            return row[5]; // input_by
+          },
+          "targets": [4]
+        },
+        {
+          "render": function(data, type, row, meta){
+            var arr    = row[0].split('|');
+            var adlid  = arr[0];
+            var alid   = arr[1];
+            var pid    = arr[2];
+            var regnum = arr[3];
+            var regpid = arr[4];
+            var is_scan         = arr[5];  // arr[6]=is_upload (dilewati)
+            var is_old_templates = arr[11];
+
+            var url     = _PATH + '/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+            var url_prn = _PATH + '/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+
+            tpl1 = $.parseHTML(tplBtnViewDoc.innerHTML.trim());
+            tpl1 = $(tpl1).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-scan': is_scan, 'data-url': url, 'data-old_templates': is_old_templates, 'id': 'btnViewDocImunisasi'});
+
+            tpl2 = $.parseHTML(tplBtnPrnDoc.innerHTML.trim());
+            tpl2 = $(tpl2).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-url': url_prn, 'id': 'btnPrnDocImunisasi'});
+
+            tpl3 = $.parseHTML(tplBtnDelDoc.innerHTML.trim());
+            tpl3 = $(tpl3).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'id': 'btnDelDocImunisasi'});
+
+            return tpl1[0].outerHTML + tpl2[0].outerHTML + tpl3[0].outerHTML;
+          },
+          "targets": [5]
+        },
+        { className: "text-center", "targets": [1, 5] }
+      ]
+    });
+  },
+  // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
 
 
   setResumeTab: function(){

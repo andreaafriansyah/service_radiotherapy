@@ -1470,6 +1470,17 @@
 	    }
 
 	    $html_form_data = $rs->fields['form_data'];
+	    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+	    $myjson = 'null';
+	    if ($alid == 890) {
+	        $html_form_data = file_get_contents(dirname(dirname(dirname(dirname(dirname(__FILE__))))) . '/default/imunisasi.html');
+	        $rs_imunisasi = $base->dbQuery("SELECT data_json FROM imunisasi_pasien WHERE pid = $pid");
+	        if (!$rs_imunisasi->EOF && $rs_imunisasi->fields['data_json']) {
+	            // json_encode wraps as JSON string so JS can JSON.parse() it
+	            $myjson = json_encode($rs_imunisasi->fields['data_json']);
+	        }
+	    }
+	    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
 	    $html_form_data = $this->renderForeach($html_form_data, []);
 
 	    $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
@@ -1683,6 +1694,9 @@
                 'MY_ALID'       => $my_alid,
                 'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+                // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+                'MYJSON'        => $myjson,
+                // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
             ));
 
 	      if ($kode_askep_satusehat == 'FSMIX00028') {
@@ -2212,6 +2226,21 @@ WHERE
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
             else
                 $ret = array('result'   => 'DB error');
+
+            // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+            if ($ok && $id_askep == 890 && $final == 't') {
+                $pid_save = intval($this->get_var('pid'));
+                $uid      = $this->S['userdata']->pid;
+                $q_upsert = "INSERT INTO imunisasi_pasien (pid, regpid, data_json, create_id, create_time, modify_id, modify_time)
+                    VALUES ($pid_save, $data_regpid, " . $base->db->qstr($data_json) . ", $uid, NOW(), $uid, NOW())
+                    ON CONFLICT (pid) DO UPDATE SET
+                        regpid      = EXCLUDED.regpid,
+                        data_json   = EXCLUDED.data_json,
+                        modify_id   = EXCLUDED.modify_id,
+                        modify_time = EXCLUDED.modify_time";
+                $base->dbQuery($q_upsert);
+            }
+            // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
 
             echo json_encode($ret);
         } /*}}}*/
