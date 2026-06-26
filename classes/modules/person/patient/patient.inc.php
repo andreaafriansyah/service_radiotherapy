@@ -23087,7 +23087,9 @@ WHERE A.did=0";
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
 		$pid = $this->get_var('pid', '', 'int');
-		
+		$ifirm_inc_bpjs = array(2521,2574,2699,2733);
+	
+
 		if(empty($pasien_tipe) && $direct_change!='t'){
 
 			if ($this->get_var('peid', '', 'int')) {
@@ -23111,7 +23113,7 @@ WHERE A.did=0";
 				if ($ifirm_id_v) {
 					if (in_array($ifirm_id_v, $arr_ifirm_bpjs)) {
 						$pasien_tipe = 'bpjs';
-					}else if(strpos($data_perjanjian->fields['type_name'], 'Asuransi') === 0){
+					}else if(strpos($data_perjanjian->fields['type_name'], 'Asuransi') === 0 OR in_array($ifirm_id_v, $ifirm_inc_bpjs)){
 						$pasien_tipe = 'asuransi';
 					}else{
 						$pasien_tipe = 'perusahaan';
@@ -23119,6 +23121,7 @@ WHERE A.did=0";
 				} else {
 					$pasien_tipe = 'umum';
 				}
+	
 
 				$data_lain = json_decode($data_perjanjian->fields['data_lain']);
 			}
