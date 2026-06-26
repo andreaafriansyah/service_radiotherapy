@@ -23086,15 +23086,26 @@ WHERE A.did=0";
 		$direct_change = $this->get_var('direct_change', '', 'txt');
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
+		$pid = $this->get_var('pid', '', 'int');
+		
 		if(empty($pasien_tipe) && $direct_change!='t'){
+
 			if ($this->get_var('peid', '', 'int')) {
-				$data_perjanjian = $base->dbQuery("SELECT a.*, c.ftid, c.type_name FROM perjanjian a 
+				$data_perjanjian = $base->dbQuery("SELECT a.*, c.ftid, c.type_name 
+									FROM perjanjian a 
 									LEFT JOIN insurance_firm b on a.ifirm_id = b.ifirm_id
 									LEFT JOIN firm_type c on b.ftid = c.ftid
-									WHERE peid = ".$this->get_var('peid', '', 'int'));
+									WHERE peid = $peid AND a.pid = $upid");
 				$ifirm_id_v = $data_perjanjian->fields['ifirm_id'];
 				if (empty($ifirm_id_v)) {
-          				$ifirm_id_v = $base->dbgetone("SELECT ifirm_id FROM laboratory_order_chem_perj WHERE pid_pasien = $upid ORDER BY order_date DESC LIMIT 1");
+          				$data_perjanjian = $base->dbQuery("SELECT a.ifirm_id, c.ftid, c.type_name 
+							FROM laboratory_order_chem_perj a
+							LEFT JOIN insurance_firm b on a.ifirm_id = b.ifirm_id
+							LEFT JOIN firm_type c on b.ftid = c.ftid
+							WHERE pid_pasien = $upid AND locid = $peid 
+							ORDER BY order_date DESC");
+
+							$ifirm_id_v = $data_perjanjian->fields['ifirm_id'];
 				}
 
 				if ($ifirm_id_v) {
@@ -23106,7 +23117,7 @@ WHERE A.did=0";
 						$pasien_tipe = 'perusahaan';
 					}
 				} else {
-                                        $pasien_tipe = 'umum';
+					$pasien_tipe = 'umum';
 				}
 
 				$data_lain = json_decode($data_perjanjian->fields['data_lain']);
