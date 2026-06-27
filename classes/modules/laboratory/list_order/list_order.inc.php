@@ -723,7 +723,8 @@ class list_order extends laboratory
 			
 			// HERE is start checking is this guy has a valid admin password or not
 			$pass = md5($this->get_var('pass'));
-			$sql = "SELECT login_pass FROM web_users WHERE is_admin IS TRUE AND login_id=".$_SESSION['userdata']->login_id."";
+			//$sql = "SELECT login_pass FROM web_users WHERE is_admin IS TRUE AND login_id=".$_SESSION['userdata']->login_id."";
+			$sql = "SELECT login_pass FROM web_users WHERE login_id=".$_SESSION['userdata']->login_id."";
 			$rs  = $base->dbQuery($sql);
 			$passed = false;
 
