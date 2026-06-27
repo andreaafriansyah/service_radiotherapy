@@ -694,7 +694,7 @@ class list_order extends laboratory
 		function sub_laboratorium_list_order_delete($base)/*{{{*/
 		{
 		
-			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			$locid = $this->get_var('locid'); 
 			$regpid = $this->get_var('regpid');
@@ -705,6 +705,7 @@ class list_order extends laboratory
             $deldesc = $this->get_var('deldesc');
 	        $date = date("Y-n-d H:m:s");
 			//$base->db->debug = true;
+
 
 			// cek apakah mcu 
 			$mpaid = $base->dbGetOne("SELECT mpaid FROM laboratory_order_chem WHERE locid=".$locid." ");
@@ -718,12 +719,15 @@ class list_order extends laboratory
 					</script>');
 				}
 			}
+
 			
 			// HERE is start checking is this guy has a valid admin password or not
 			$pass = md5($this->get_var('pass'));
-			$sql = "SELECT login_pass FROM web_users WHERE is_admin='t' OR login_id=".$_SESSION['userdata']->login_id."";
+			$sql = "SELECT login_pass FROM web_users WHERE is_admin IS TRUE AND login_id=".$_SESSION['userdata']->login_id."";
 			$rs  = $base->dbQuery($sql);
 			$passed = false;
+
+
 			while(!$rs->EOF)
 			{
 				$admin_pass = $rs->fields['login_pass'];
@@ -733,7 +737,10 @@ class list_order extends laboratory
 					break;
 				}
 				$rs->movenext();
+			
 			}
+
+
 			if($passed === false)
 			{
 				return $this->auth_delete_lab_order($base, 'Please enter authorized password');
@@ -748,10 +755,12 @@ class list_order extends laboratory
 						   AND a.bill_id IN(SELECT x.lodid FROM laboratory_order_chem_detail x WHERE x.locid=".$locid.")
 					";
 			$the_bpid = $base->dbGetOne($sql);
+			$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid"); 
 			if($the_bpid != '') // jika bill sudah dibuat
 			{
 				return $this->delete_lab_order_chem_detail($base, $the_bpid);
 			}
+
             
             //editan icep 180412 membuat backupan data ketika data yang asli di hapus, 
 			$sql = "INSERT INTO laboratory_order_chem_detail_for_backup SELECT *,{$pid},'now()', '$deldesc' FROM laboratory_order_chem_detail where locid=".$locid;
@@ -767,7 +776,7 @@ class list_order extends laboratory
 			if($ok)
 			{
 				$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-				if($sysmex_mode == 't')
+				if($sysmex_mode == 't' && $is_pa == 'f')
 				{
 					$wsf = $this->_write_sysmax_file($base, $locid, 'CA');
         }
