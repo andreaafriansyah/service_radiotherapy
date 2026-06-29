@@ -2236,8 +2236,13 @@ WHERE
             if ($ok && $id_askep == 890 && $final == 't') {
                 $pid_save = intval($this->get_var('pid'));
                 $uid      = $this->S['userdata']->pid;
+                $imu_data = json_decode($data_json, true);
+                foreach (array('regpid','pid','regnum','alid','adlid','final','butuh_verif') as $_sf) {
+                    unset($imu_data[$_sf]);
+                }
+                $imu_json = json_encode($imu_data, JSON_UNESCAPED_UNICODE);
                 $q_upsert = "INSERT INTO imunisasi_pasien (pid, regpid, data_json, create_id, create_time, modify_id, modify_time)
-                    VALUES ($pid_save, $data_regpid, " . $base->db->qstr($data_json) . ", $uid, NOW(), $uid, NOW())
+                    VALUES ($pid_save, $data_regpid, " . $base->db->qstr($imu_json) . ", $uid, NOW(), $uid, NOW())
                     ON CONFLICT (pid) DO UPDATE SET
                         regpid      = EXCLUDED.regpid,
                         data_json   = EXCLUDED.data_json,
