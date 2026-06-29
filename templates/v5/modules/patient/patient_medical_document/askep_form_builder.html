@@ -386,9 +386,12 @@
     
     var _RELIGION = '{RELIGION}';
     var _LAST_EDUCATION = '{LAST_EDUCATION}';
-		// FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
-		var myjson = {MYJSON};
-		// FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+    var myjson = {MYJSON};
+    if (alid == '890' && myjson !== null && typeof prefillImunisasi === 'function') {
+	prefillImunisasi(myjson);
+    }		
+    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
     
     var arr_select = [];
 </script>
