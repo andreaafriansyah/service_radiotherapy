@@ -708,13 +708,16 @@
                     ORDER BY a.tgl_resep DESC";
 
 	    $sql = "SELECT 
-    a.*,
+    a.kode_trans,
+    a.tgl_resep,
+    a.no_resep,
+    a.not_billed,
     c.otoritas_d AS nm_ru,
     get_name(a.create_id) AS user,
     get_doctor_name(a.kode_dr) AS nm_dok,
     get_department_name(b.current_dept_nr) AS nm_dept,
-    td.total_jumlah,
-    h.is_confirmed,
+    COALESCE(SUM(d.jumlah), 0) AS total_jumlah,
+    -- h.is_confirmed,
     b.pid,
     b.no_reg AS regnum,
     b.regpid
@@ -725,22 +728,9 @@ LEFT JOIN mst_otoritas_d c
     ON c.kode_otoritas_d = a.kode_gk
     AND c.kode_otoritas = '2'
     AND c.is_apotek IN ('0','1')
-LEFT JOIN (
-    SELECT 
-        e.kode_trans,
-        SUM(e.jumlah) AS total_jumlah
-    FROM transaksi_d e
-    GROUP BY e.kode_trans
-) td 
-    ON td.kode_trans = a.kode_trans
-LEFT JOIN (
-    SELECT
-       kode_trans,
-       MAX(kode_reuse) AS kode_reuse
-    FROM transaksi_d
-    GROUP BY kode_trans
-) l ON a.kode_trans = l.kode_trans
-LEFT JOIN (
+LEFT JOIN transaksi_d d ON d.kode_trans = a.kode_trans
+/* saya cek JOIN ke h ini tidak berpengaruh kemana mana, hanya memperlambat query saja [Statement Confidence: Tinggi] */
+/* LEFT JOIN (
     SELECT 
         g.kode_trans,
         't' AS is_confirmed
@@ -751,12 +741,15 @@ LEFT JOIN (
       AND f.bphid IN (16,40)
     GROUP BY g.kode_trans
 ) h 
-    ON h.kode_trans = a.kode_trans
+    ON h.kode_trans = a.kode_trans */
 WHERE 
     a.not_billed = '$not_billed'
-    AND l.kode_reuse IS NULL
     AND b.regpid = ?
     AND a.kode_gk NOT IN ({$kode_gk}, {$kode_gk_gudang})
+GROUP BY 
+    a.kode_trans, a.tgl_resep, a.no_resep, a.not_billed,
+    c.otoritas_d, b.current_dept_nr, b.pid, b.no_reg, b.regpid
+HAVING MAX(d.kode_reuse) IS NULL
 ORDER BY a.tgl_resep DESC;
 ";
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
