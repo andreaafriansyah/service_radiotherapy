@@ -955,6 +955,12 @@
 
                     $base->db->CommitTrans();
 
+                    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+                    if (intval($alid) == 890) {
+                        $base->dbQuery("DELETE FROM imunisasi_pasien WHERE regpid = " . intval($regpid));
+                    }
+                    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+
                     $dataJson['title']      = 'Informasi';
                     $dataJson['success']    = true;
                     $dataJson['msg']        = 'Dokumen Berhasil Dihapus';

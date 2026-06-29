@@ -4122,7 +4122,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=20&id="+id+"&description=editstatusdokumen_regpid"+regpid+"_pid"+pid+"_alid"+alid+"_adlid"+adlid, "ganti_status", 600, 500, "no");
     });
 
-    $(document).off('click', '#btnDelDoc, #btnDelDocResume, #btnDelDocImunisasi').on('click', '#btnDelDoc, #btnDelDocResume, #btnDelDocImunisasi', function(){
+    $(document).off('click', '#btnDelDoc, #btnDelDocResume').on('click', '#btnDelDoc, #btnDelDocResume', function(){
       var pid = $(this).attr('data-pid'),
         regpid = $(this).attr('data-regpid'),
         regnum = $(this).attr('data-regnum'),
@@ -6011,10 +6011,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             tpl2 = $.parseHTML(tplBtnPrnDoc.innerHTML.trim());
             tpl2 = $(tpl2).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-url': url_prn, 'id': 'btnPrnDocImunisasi'});
 
-            tpl3 = $.parseHTML(tplBtnDelDoc.innerHTML.trim());
-            tpl3 = $(tpl3).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'id': 'btnDelDocImunisasi'});
-
-            return tpl1[0].outerHTML + tpl2[0].outerHTML + tpl3[0].outerHTML;
+            return tpl1[0].outerHTML + tpl2[0].outerHTML;
           },
           "targets": [5]
         },
