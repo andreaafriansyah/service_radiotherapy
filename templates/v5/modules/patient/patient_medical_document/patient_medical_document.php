@@ -1473,10 +1473,9 @@
 	    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
 	    $myjson = 'null';
 	    if ($alid == 890) {
-	        $html_form_data = file_get_contents(dirname(dirname(dirname(dirname(dirname(__FILE__))))) . '/default/imunisasi.html');
 	        $rs_imunisasi = $base->dbQuery("SELECT data_json FROM imunisasi_pasien WHERE pid = $pid");
 	        if (!$rs_imunisasi->EOF && $rs_imunisasi->fields['data_json']) {
-	            // json_encode wraps as JSON string so JS can JSON.parse() it
+	            // json_encode wraps as JSON string so JS dapat JSON.parse() di sisi klien
 	            $myjson = json_encode($rs_imunisasi->fields['data_json']);
 	        }
 	    }
