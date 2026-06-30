@@ -800,6 +800,13 @@ function _createRandomKode($base) /*{{{*/
 				if ($rs) {
 					$res['status']	= 'ok';
 					$res['message']	= 'Data Berhasil Disimpan';
+
+					//Pengiriman data supplier ke hamster
+					$apiResult = $this->_sendVendorToExternalAPI($create_new_kode,$this->get_var('nama'),$base);
+
+					if (!$apiResult['success']) {
+						$res['api_warning'] = 'Supplier tersimpan, namun gagal sinkronisasi ke vendor eksternal.';
+					}
 				}
 				else
 				{
@@ -2109,5 +2116,63 @@ die();*/
     	$find_max['code'] = "S".str_pad($base->dbGetone("SELECT MAX(REPLACE(kode_supp, 'S',''))::INT+1 FROM mst_supplier WHERE kode_supp LIKE 'S%' AND kode_supp <> 'SCMM'"), 3, '0', STR_PAD_LEFT);
     	die(json_encode($find_max));
     }
+
+	// Helper untuk kirim data supplier ke Hamster
+	function _sendVendorToExternalAPI($kode_supp, $nama_supp, $base)
+	{
+		$base_url = $base->dbGetOne("SELECT data FROM configs_rs where confname = 'url_api_hamster'");
+		$url = $base_url . "/api/external/vendors"; 
+		$token = "token";       
+
+		$payload = [
+			"hospitalCode" => "04",
+			"vendorCode"   => $kode_supp,
+			"vendorName"   => $nama_supp,
+		];
+
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_POST           => true,
+			CURLOPT_POSTFIELDS     => json_encode($payload),
+			CURLOPT_HTTPHEADER     => [
+				"Content-Type: application/json",
+				"x_token: " . $token,
+			],
+			CURLOPT_TIMEOUT => 10,
+		]);
+
+		$response = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$curlErr  = curl_error($ch);
+		curl_close($ch);
+
+		$isSuccess = ($httpCode == 200 && $curlErr == '') ? 1 : 0;
+
+		$logResponse = [
+			"http_code"  => $httpCode,
+			"curl_error" => $curlErr,
+			"body"       => $response,
+		];
+
+		$safeUrl      = addslashes($url);
+		$safePayload  = addslashes(json_encode($payload));
+		$safeResponse = addslashes(json_encode($logResponse));
+		$createdBy    = isset($_SESSION['userdata']->pid) ? (int)$_SESSION['userdata']->pid : 0;
+
+		$sql_log = "INSERT INTO api_hamster_log 
+						(endpoint, data, log_response, status, created_by, created_at)
+					VALUES
+						('{$safeUrl}', '{$safePayload}', '{$safeResponse}', {$isSuccess}, {$createdBy}, NOW())";
+		$base->dbQuery($sql_log);
+
+		return [
+			"http_code"  => $httpCode,
+			"response"   => $response,
+			"curl_error" => $curlErr,
+			"success"    => $isSuccess,
+		];
+	}
+
 }
 ?>
