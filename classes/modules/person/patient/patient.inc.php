@@ -7659,6 +7659,18 @@ WHERE A.did=0";
 		else
 		{
 			# PASIEN UMUM
+
+			$penjamin_tambahan = $base->dbGetOne("SELECT COUNT(riid) FROM regpatient_insurance WHERE regpid = $regpid");
+
+			// Jika pasien memiliki penjamin tambahan, harus menghapus terlebih dulu jika ingin menjadi pasien UMUM
+			if ($penjamin_tambahan > 0) {
+				echo '<script>
+					alert("Mohon maaf, status pasien tidak dapat diubah menjadi Umum karena masih memiliki data penjamin tambahan. Silakan hapus penjamin tambahan terlebih dahulu.");
+				window.location.replace("?mod=edit_penjamin&regpid=' . $regpid . '&{SID}");
+				</script>';
+				die();
+			}
+
 			$record['ifirm_id'] 	= 'null';
 			$record['firm_member'] 	= 'null';
 			$record['bagian'] 		= 'null';
