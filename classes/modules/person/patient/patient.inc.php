@@ -4269,7 +4269,7 @@ WHERE A.did=0";
     /** act admit pasien inap */
     function act_admit_inap($base,$upid)/*{{{*/
     {
-		// if($this->S['userdata']->pid == 1) $base->db->debug=true;	
+		//if($this->S['userdata']->pid == 1) $base->db->debug=true;	
 
 		#$base->db->beginTrans();
 		// 13 AGUSTUS 2007				
@@ -4284,9 +4284,10 @@ WHERE A.did=0";
 		$date_now=date("Y-m-d H:i:s");		
 		$pid = $this->get_var('pid');
 		$tpa_id = $this->get_var('tpa_id');
-        $firm_tpa = $this->get_var('firm_tpa');
-        $coorporate = $this->get_var('coorporate');
-
+        	$firm_tpa = $this->get_var('firm_tpa');
+        	$coorporate = $this->get_var('coorporate');
+		$req_hcid = $this->get_var('req_hcid', '');
+	        $hcid = $this->get_var('hcid');	
 		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		//variabel id paket
@@ -4609,8 +4610,10 @@ WHERE A.did=0";
 					$coaid_doctor_out	= $rs_paket->fields['coaid_doctor_out'];
 					$is_paket_kunjungan = $rs_paket->fields['is_paket_kunjungan'];
 					$jumlah_kunjungan 	= $rs_paket->fields['jumlah_paket_kunjungan'];
-					
-					$rs_pt = $base->dbquery('SELECT tarif,skb FROM paket_tarif WHERE prid = '.$kela.' AND hcid = '.$this->get_var('hcid').' AND fgid = '.$record['fgid'].' LIMIT 1');
+
+					$hcid_paket = ($req_hcid != '') ? $req_hcid : $hcid;
+
+					$rs_pt = $base->dbquery('SELECT tarif,skb FROM paket_tarif WHERE prid = '.$kela.' AND hcid = '.$hcid_paket.' AND fgid = '.$record['fgid'].' LIMIT 1');
 					$tarif = $rs_pt->fields['tarif'];
 
 			        if($tarif =='' || $tarif == 0 )
@@ -4655,7 +4658,7 @@ WHERE A.did=0";
 					$rec_pkt['modify_id']		= $_SESSION['userdata']->pid;
 					$rec_pkt['text_for_bill']	= $text_for_bill;
 					$rec_pkt['qty']				= 1;
-					$rec_pkt['hcid']			= $this->get_var('hcid');					
+					$rec_pkt['hcid']			= $hcid_paket;					
 					$rec_pkt['amount'] 			= $tarif;
 					$rec_pkt['ppkid'] 			= $ppkid;
 					$sqli_pkt[] = $base->db->getInsertSql($rs_pkt, $rec_pkt);
@@ -43160,8 +43163,8 @@ $tpl->assign(array(
                         $this->tpl = $tpl;
         }/*}}}*/
 
-				function sub_catatan_penting($base){
-            //$base->db->debug=true;
+	function sub_catatan_penting($base){
+            // if($this->S['userdata']->pid==1)$base->db->debug=true;
 
             $pid = $this->get_var('pid');
 						$regpid = $this->get_var('regpid');
