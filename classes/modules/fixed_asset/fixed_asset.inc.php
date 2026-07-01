@@ -1191,16 +1191,23 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
       if($use_hamster == 't'){
         LoadClass('modules.api.api_hamster');
-				$hamster = new api_hamster($base);
-				$create_assets = $hamster->sub_create_assets($base,$gfaid);
-				$returnHamster = json_decode($create_assets, true);
-			
-				if($returnHamster['metadata']['code'] != 200) {
-					die('<script language="javascript">
-						alert("Gagal Kirim Data Ke Hamster!!");
-						window.opener.location.reload();
-					</script>');
-				}
+	$hamster = new api_hamster($base);
+	$create_assets = $hamster->sub_create_assets($base, $gfaid);
+	$returnHamster = json_decode($create_assets, true);
+
+	$status = isset($returnHamster['status']) ? $returnHamster['status'] : '';
+
+	if (empty($returnHamster) || $status !== 'ok') {
+	    $errMsg   = isset($returnHamster['msg']) ? $returnHamster['msg'] : 'Response tidak valid';
+	    $errMsgJs = addslashes($errMsg); // hindari string JS rusak / injeksi
+	    die('<script language="javascript">
+        	alert("Gagal Kirim Data Ke Hamster!! ' . $errMsgJs . '");
+	        window.opener.location.reload();
+	    </script>');
+	}
+
+	// lanjut proses sukses di sini, mis. ambil id:
+	$assetId = isset($returnHamster['data']['id']) ? $returnHamster['data']['id'] : null; 
       }
     }
     else //reject aprove
