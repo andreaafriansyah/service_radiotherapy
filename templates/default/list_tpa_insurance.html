@@ -1,24 +1,7 @@
 <!-- B:list_tpa_insurance.html -->
 <div class="general-container">
 
-	<form name="frm" id="frm" method="POST" action="" class="forms">
-		<input type="hidden" name="aksi" id="aksi" value="" />
-		<header>{LIST TITLE}</header>
-		<div class="padding-10 form-bg">
-			<fieldset>
-				<div>
-					<label>Master Insurance</label>
-					<input type="text" name="insurance_name">
-				</div>
-			</fieldset>
-		</div>
-		<footer>
-			<div class="left">
-				<input class="btn btn-default" type="button" name="Button"  value="Tambah" onClick="window.location.replace('?mod=penjamin&cmd=add_tpa_insurance')" />
-			</div>
-			<input class="btn btn-primary" type="submit" name="Submit" value="Cari"  />
-		</footer>
-	</form>
+	{SEARCH_FORM}
 
 	<table width="100%" class="typ1 strp">
 		<thead>
