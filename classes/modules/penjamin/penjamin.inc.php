@@ -2757,6 +2757,7 @@ class penjamin extends Modules
 
 		$exc       = $this->get_var('exc');
 		$tpa_name  = $this->get_var('tpa_name');
+		$xls       = $this->get_var('xls', '');
 
 		// =========================
 		// TEMPLATE
@@ -2778,6 +2779,14 @@ class penjamin extends Modules
 		} else {
 
 			$tpl = $base->_get_tpl("list_tpa.html");
+
+			if ($xls == 't') {
+				$export_title = 'Master Data TPA';
+				$export_time  = date('Y-m-d H.i.s');
+				$xls_filename = $export_title . ' - ' . $export_time . '.xls';
+				header('content-type: application/vnd.ms-excel');
+				header('Content-Disposition: attachment; filename="' . $xls_filename . '"');
+			}
 		}
 
 		$tpl->defineDynamicBlock('row');
@@ -2825,7 +2834,7 @@ class penjamin extends Modules
 				$tpl->assignDynamic('row', array(
 					'vno'    => $no++,
 					'VK'     => $rs->fields['tpa_name'],
-					'FUNGSI' => $btn
+					'FUNGSI' => ($xls == 't') ? ($status == 't' ? 'Aktif' : 'Non-Aktif') : $btn
 				));
 
 				$tpl->parseConcatDynamic('row');
@@ -2836,11 +2845,40 @@ class penjamin extends Modules
 		// =========================
 		// STATIC
 		// =========================
+		if ($xls == 't') {
+			$search_form = '';
+		} else {
+			$search_form = '
+			<form name="frm" id="frm" method="POST" action="" class="forms">
+				<input type="hidden" name="aksi" id="aksi" value="" />
+				<header>' . $base->getLang('Master Data TPA') . '</header>
+				<div class="padding-10 form-bg">
+					<fieldset>
+						<div>
+							<label>TPA (Third Party Administrator)</label>
+							<input type="text" name="tpa_name" id="tpa_name" value="' . htmlspecialchars($tpa_name) . '"/>
+						</div>
+					</fieldset>
+				</div>
+				<footer>
+					<div class="left">
+						<input class="btn btn-default" type="button" name="Button" value="Tambah" onClick="window.location.replace(\'?mod=penjamin&cmd=add_tpa\')" />
+					</div>
+					<input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
+					&nbsp;
+					<a href="?mod=penjamin_noheader&cmd=list_tpa&xls=t&tpa_name=' . urlencode($tpa_name) . '" target="_blank">
+						<input class="btn btn-success" type="button" value="Export Excel" />
+					</a>
+				</footer>
+			</form>';
+		}
+
 		$tpl->assign(array(
-			'pekerjaan'  => $base->getLang('TPA'),
-			'LIST TITLE' => $base->getLang('Master Data TPA'),
-			'no'         => $base->getLang('No'),
-			'aksi'       => $base->getLang('Aksi'),
+			'pekerjaan'   => $base->getLang('TPA'),
+			'LIST TITLE'  => $base->getLang('Master Data TPA'),
+			'no'          => $base->getLang('No'),
+			'aksi'        => $base->getLang('Aksi'),
+			'SEARCH_FORM' => $search_form,
 		));
 
 		$this->tpl = $tpl;
@@ -3010,10 +3048,19 @@ class penjamin extends Modules
 
 	function sub_list_corporate_insurance($base)
 	{
+		$corp_name = $this->get_var('corp_name');
+		$xls       = $this->get_var('xls', '');
+
 		$tpl = $base->_get_tpl("list_corporate_insurance.html");
 		$tpl->defineDynamicBlock('row');
 
-		$corp_name = $this->get_var('corp_name');
+		if ($xls == 't') {
+			$export_title = 'Master Corporate Insurance';
+			$export_time  = date('Y-m-d H.i.s');
+			$xls_filename = $export_title . ' - ' . $export_time . '.xls';
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename="' . $xls_filename . '"');
+		}
 
 		// SEARCH
 		if ($corp_name != "") {
@@ -3036,7 +3083,7 @@ class penjamin extends Modules
 		if ($rs->EOF) {
 
 			$tpl->assign('row',
-				'<tr><td colspan=\"3\">Tidak ada data</td></tr>');
+				'<tr><td colspan="3">Tidak ada data</td></tr>');
 
 		} else {
 
@@ -3067,9 +3114,9 @@ class penjamin extends Modules
 				}
 
 				$tpl->assignDynamic('row', array(
-					'vno' => $no++,
-					'VNAME' => $rs->fields['coorporate_name'],
-					'FUNGSI' => $btn
+					'vno'    => $no++,
+					'VNAME'  => $rs->fields['coorporate_name'],
+					'FUNGSI' => ($xls == 't') ? ($status == 't' ? 'Aktif' : 'Non-Aktif') : $btn
 				));
 
 				$tpl->parseConcatDynamic('row');
@@ -3077,9 +3124,38 @@ class penjamin extends Modules
 			}
 		}
 
+		if ($xls == 't') {
+			$search_form = '';
+		} else {
+			$search_form = '
+			<form name="frm" id="frm" method="POST" action="" class="forms">
+				<input type="hidden" name="aksi" id="aksi" value="" />
+				<header>Master Corporate Insurance</header>
+				<div class="padding-10 form-bg">
+					<fieldset>
+						<div>
+							<label>Master Corporate Insurance</label>
+							<input type="text" name="corp_name" value="' . htmlspecialchars($corp_name) . '">
+						</div>
+					</fieldset>
+				</div>
+				<footer>
+					<div class="left">
+						<input class="btn btn-default" type="button" name="Button" value="Tambah" onClick="window.location.replace(\'?mod=penjamin&cmd=add_corporate_insurance\')" />
+					</div>
+					<input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
+					&nbsp;
+					<a href="?mod=penjamin_noheader&cmd=list_corporate_insurance&xls=t&corp_name=' . urlencode($corp_name) . '" target="_blank">
+						<input class="btn btn-success" type="button" value="Export Excel" />
+					</a>
+				</footer>
+			</form>';
+		}
+
 		$tpl->assign(array(
-			'LIST TITLE' => 'Master Corporate Insurance',
-			'TAMBAH_URL' => '?mod=penjamin&cmd=add_corporate_insurance'
+			'LIST TITLE'  => 'Master Corporate Insurance',
+			'TAMBAH_URL'  => '?mod=penjamin&cmd=add_corporate_insurance',
+			'SEARCH_FORM' => $search_form,
 		));
 
 		$this->tpl = $tpl;
@@ -3186,13 +3262,22 @@ class penjamin extends Modules
 
 		function sub_list_tpa_insurance($base)
 	{
+		$ins_name = $this->get_var('insurance_name');
+		$xls      = $this->get_var('xls', '');
+
 		$tpl = $base->_get_tpl("list_tpa_insurance.html");
 		$tpl->defineDynamicBlock('row');
 
-		$ins_name = $this->get_var('insurance_name');
+		if ($xls == 't') {
+			$export_title = 'Master Insurance';
+			$export_time  = date('Y-m-d H.i.s');
+			$xls_filename = $export_title . ' - ' . $export_time . '.xls';
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename="' . $xls_filename . '"');
+		}
 
 		// SEARCH
-		if ($corp_name != "") {
+		if ($ins_name != "") {
 			$add_sql = "WHERE LOWER(insurance_name)
 						LIKE LOWER('%$ins_name%')";
 		} else {
@@ -3212,13 +3297,13 @@ class penjamin extends Modules
 		if ($rs->EOF) {
 
 			$tpl->assign('row',
-				'<tr><td colspan=\"3\">Tidak ada data</td></tr>');
+				'<tr><td colspan="3">Tidak ada data</td></tr>');
 
 		} else {
 
 			while (!$rs->EOF) {
 
-				$mid   = $rs->fields['mid'];
+				$mid    = $rs->fields['mid'];
 				$status = $rs->fields['is_status'];
 
 				// tombol status
@@ -3243,9 +3328,9 @@ class penjamin extends Modules
 				}
 
 				$tpl->assignDynamic('row', array(
-					'vno' => $no++,
-					'VNAME' => $rs->fields['insurance_name'],
-					'FUNGSI' => $btn
+					'vno'    => $no++,
+					'VNAME'  => $rs->fields['insurance_name'],
+					'FUNGSI' => ($xls == 't') ? ($status == 't' ? 'Aktif' : 'Non-Aktif') : $btn
 				));
 
 				$tpl->parseConcatDynamic('row');
@@ -3253,9 +3338,38 @@ class penjamin extends Modules
 			}
 		}
 
+		if ($xls == 't') {
+			$search_form = '';
+		} else {
+			$search_form = '
+			<form name="frm" id="frm" method="POST" action="" class="forms">
+				<input type="hidden" name="aksi" id="aksi" value="" />
+				<header>Master Insurance</header>
+				<div class="padding-10 form-bg">
+					<fieldset>
+						<div>
+							<label>Master Insurance</label>
+							<input type="text" name="insurance_name" value="' . htmlspecialchars($ins_name) . '">
+						</div>
+					</fieldset>
+				</div>
+				<footer>
+					<div class="left">
+						<input class="btn btn-default" type="button" name="Button" value="Tambah" onClick="window.location.replace(\'?mod=penjamin&cmd=add_tpa_insurance\')" />
+					</div>
+					<input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
+					&nbsp;
+					<a href="?mod=penjamin_noheader&cmd=list_tpa_insurance&xls=t&insurance_name=' . urlencode($ins_name) . '" target="_blank">
+						<input class="btn btn-success" type="button" value="Export Excel" />
+					</a>
+				</footer>
+			</form>';
+		}
+
 		$tpl->assign(array(
-			'LIST TITLE' => 'Master Insurance',
-			'TAMBAH_URL' => '?mod=penjamin&cmd=add_tpa_insurance'
+			'LIST TITLE'  => 'Master Insurance',
+			'TAMBAH_URL'  => '?mod=penjamin&cmd=add_tpa_insurance',
+			'SEARCH_FORM' => $search_form,
 		));
 
 		$this->tpl = $tpl;
