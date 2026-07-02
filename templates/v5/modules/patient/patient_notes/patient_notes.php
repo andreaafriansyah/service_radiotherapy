@@ -3740,6 +3740,7 @@
       $sqli = array();
 			$catper = ""; // tambah ke Catatan Perawat
       $sqli_radiologi = array();
+      $tindakan_pos = 0;
 
       while ( !$r->EOF )
       {
@@ -3840,11 +3841,13 @@
             'ppid' => $r->fields['ppid'],
             'doctor_id' => ($doc_id == '')? 0 : $doc_id,
             'notes' => $r->fields['notes'],
-            'did' => $r->fields['did']
+            'did' => $r->fields['did'],
+	    'ptid_pos'  => $tindakan_pos
           );
           $sqli_radiologi[] = $rad_data;
         }
 
+	$tindakan_pos++;
         $r->moveNext();
       }
 				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
@@ -3904,7 +3907,7 @@
       {
         foreach($sqli_radiologi as $idx => $rad_item)
         {
-          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+	  $ptid = isset($ptid_arr[$rad_item['ptid_pos']]) ? $ptid_arr[$rad_item['ptid_pos']] : null;
           
           if( $ptid )
           {
@@ -7110,6 +7113,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         $sqli = array();
         $catper = ""; // tambah ke Catatan Perawat
         $sqli_radiologi = array(); 
+	$tindakan_pos = 0;
 
         foreach( $ptiid as $k => $v )
         {
@@ -7198,10 +7202,13 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
               'qty' => $qtys[$v],
               'ppid' => $ppid[$v],
               'doctor_id' => ($doc_id == '')? 0 : $doc_id,
-              'notes' => $this->get_var('notes', '')
+              'notes' => $this->get_var('notes', ''),
+	      'ptid_pos'  => $tindakan_pos
             );
             $sqli_radiologi[] = $rad_data;
           }
+
+	  $tindakan_pos++;
 
           // s: khusus untuk penunjang medis, jika memerlukan dr anastesi
           if($dr_anastesi[$v] != '' && $dr_anastesi[$v] < 0) {
@@ -7304,7 +7311,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       {
         foreach($sqli_radiologi as $idx => $rad_item)
         {
-          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+	  $ptid = isset($ptid_arr[$rad_item['ptid_pos']]) ? $ptid_arr[$rad_item['ptid_pos']] : null;
           
           if( $ptid )
           {
