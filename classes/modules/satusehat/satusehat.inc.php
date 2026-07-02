@@ -726,10 +726,11 @@ class SatuSehat extends Modules
 			ORDER BY aa.kode_brg, aa.reff_date asc");
 
     $kode_dosis = $base->dbQuery("SELECT
-      msh.mshl7id     as value,
-      msh.display_hl7 as label
-    FROM mst_satuan_hl7 msh
-    WHERE NULLIF(msh.not_selectable, false) IS NULL");
+        msu.msuid AS value,
+        msu.code  AS label,
+        msu.description AS description
+    FROM mst_satuan_ucum msu
+    WHERE msu.description like 'per%liter%'");
 
     $kode_program = $base->dbQuery("SELECT
       hl7g.mshid        as value,
@@ -786,9 +787,57 @@ class SatuSehat extends Modules
       "FIELD_NAMESPACE" => $var_namespace,
       "OPTIONS" => json_encode($options),
       "ICD10" => $icd_10,
+      "REGPID" => $var_regpid,
+      "HISTORY_URL" => $base->kcfg["url"]."?mod=satusehat_form&cmd=imunisasi_history&regpid=".$var_regpid."&".MYSID,
     ]);
 
     $this->tpl = &$tpl;
+  }
+
+  public function sub_imunisasi_history($base)
+  {
+    $regpid = $this->get_var('regpid', '', 'int');
+
+    $pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
+    $rs = $base->dbQuery("SELECT
+        adl.create_time as create_time,
+        adl.data_json   as data
+      FROM askep_data_list adl
+          INNER JOIN askep_list al ON al.alid = adl.alid AND al.listcode = '9808-958747'
+         	INNER JOIN regpatient rp ON adl.regpid = rp.regpid
+          INNER JOIN person p ON rp.pid = p.pid
+      WHERE p.pid = $pid
+        AND adl.create_time between (now() - '1 years'::interval) AND now()
+      ORDER BY adl.create_time DESC")->GetArray();
+
+    $result = [];
+    for ($i = 0; $i < count($rs); $i++) {
+      $rec = $rs[$i];
+
+      foreach($rec as $k => $v) {
+        if (is_numeric($k)){
+          unset($rec[$k]);
+          continue;
+        }
+      }
+
+      $suffix = "_filled";
+      $data = json_decode($rec["data"], true);
+      foreach($data as $key => $value) {
+        if ($value === "" || (substr($key, -strlen($suffix)) === $suffix && $value === "f")) {
+          unset($data[$key]);
+          continue;
+        }
+      }
+
+      $data["create_time"] = $rec["create_time"];
+      $rs[$i] = $data;
+    }
+
+    header("Content-Type: application/json");
+    exit(json_encode([
+      "data" => $rs
+    ]));
   }
 
   public function sub_imunisasi_detail_form_hide($base) 
@@ -1064,6 +1113,7 @@ function collect_resultset($rs) {
 
 	return $arr;
 }
+
 
 function each_resultset($rs, closure $callback) {
   if ($rs->EOF) return;
