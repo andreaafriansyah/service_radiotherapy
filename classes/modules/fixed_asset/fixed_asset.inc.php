@@ -2456,7 +2456,7 @@ END AS jml_approvall_write_off_1,
                 h.coacode||' - '||h.coaname as coa_depreciation, a.location,
 		a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate,
 		d.nama_gedung, e.nama_lantai, o.nama_lokasi, gl.trans_date,
-		a.kode_spbgb, a.relasi_aset, supp.nama_supp
+		a.kode_spbgb, a.relasi_aset, supp.nama_supp, b.dcccode||'-'||b.dccname as cost_center
             FROM gl_fixed_asset a
                 left join dept_cost_center b on a.dccid=b.dccid
                 left join (
@@ -2599,7 +2599,8 @@ END AS jml_approvall_write_off_1,
       'VNAMALOKASI' => $rs->fields['nama_lokasi'],
       'VNAMA_SUPPLIER' => $rs->fields['nama_supp'],
       'VKODE_PO' => $rs->fields['kode_spbgb'],
-      'VRELASI_ASSET' => $rs->fields['relasi_aset']
+      'VRELASI_ASSET' => $rs->fields['relasi_aset'],
+      'VCOST_CENTER' => $rs->fields['cost_center'],
     ));
     $tpl->parseConcatDynamic('row');
     $tot1+=$rs->fields['orig_value'];
