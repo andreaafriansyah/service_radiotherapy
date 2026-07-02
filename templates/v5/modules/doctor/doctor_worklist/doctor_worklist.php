@@ -1294,6 +1294,14 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				}
 			}
 
+	$check = $base->dbQuery("SELECT regpid FROM regpatient WHERE regpid = $regpid AND doctor_id = $pid_login");
+	if($check->EOF){
+		die(json_encode(array(
+			'success' => false,
+			'message' => 'Anda tidak memiliki akses untuk melakukan aksi ini. Pastikan akun yang sedang login saat ini sudah sesuai.',
+		)));
+	}
+
       if ( isset($regpid) && isset($status) )
       {
         
