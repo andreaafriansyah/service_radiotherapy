@@ -5158,6 +5158,8 @@ class radiotherapy extends modules
 	 */
 	function sub_stream_radiotherapy_file($base)/*{{{*/
 	{
+		if (ob_get_level()) ob_end_clean();
+
 		$noOrder  = $this->get_var('noOrder', '', 'txt');
 		$fileName = basename($this->get_var('fileName', '', 'txt')); // cegah path traversal
 
