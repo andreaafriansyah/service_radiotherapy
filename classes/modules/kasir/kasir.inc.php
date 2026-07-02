@@ -12307,6 +12307,7 @@ loadclass('modules.person.patient');
 				$amount_sarana = floatval($rs->fields['sales_rs']) - floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']) + floatval($rs->fields['cost_jp']);
 
 				# ada case ketika ada diskon, hasil cost_dr dan sales_rs nya ber-koma lalu masuk ke database nya dibulatkan
+				# task: PF-226414
 				# misalnya:
 				# cost_dr setelah diskon nya = 68242.5 => masuk ke databasenya dibulatkan jadi = 68243
 				# sales_rs setelah diskon nya = 235057.5 => masuk ke databasenya dibulatkan jadi = 235058
