@@ -22417,7 +22417,13 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				AND a.is_final IS TRUE
 			GROUP BY a.adlid, b.alid, c.edid";
 		}else{
-			$sql_askep = "SELECT a.regpid, a.adlid, b.listcode, b.listname, a.data_signer, (CASE
+			$sql_askep = "SELECT a.regpid, a.adlid, b.listcode,
+				CASE 
+					WHEN b.is_scan IS TRUE 
+					AND COALESCE(a.data_json->>'file_title', '') <> '' 
+					THEN b.listname || ' - ' || (a.data_json->>'file_title')
+					ELSE b.listname
+				END AS listname,a.data_signer, (CASE
                                 WHEN BOOL_AND(d.signer_status = 1) THEN 2
                                 WHEN BOOL_OR(d.signer_status = 1) THEN 1
                                 WHEN c.edid IS NOT NULL THEN 0
