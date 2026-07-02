@@ -6144,7 +6144,7 @@ if (!$rs || $rs->EOF) {
 
     function sub_apiSaveOrderRdt($base)
     {
-		 //if($this->S['userdata']->pid==1)$base->db->debug = true;
+ 	//if($this->S['userdata']->pid==1)$base->db->debug = true;
       # validate_token();
 
       $rs_reg = $base->dbquery("SELECT * 
@@ -6209,11 +6209,12 @@ if (!$rs || $rs->EOF) {
 					$base->db->beginTrans();
 					$ins_failed = 0;
 
-          if($tgl_perj_rad != '') {
-            $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_perj_rtompid_seq')");
-          } else {
+          			   if($tgl_perj_rad != '') {
+				            $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_perj_rtompid_seq')");
+          			    } else {
 					    $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_rtomid_seq')");
-          }
+          			    }
+
 					if( $tester_id == '' ){
 						$sql_inst = "INSERT INTO $table_ins(rtomid,tgl_order,regpid,diag_klinik,perujuk_id,no_photo,notes $fields)
 													VALUES ($vrom,'{$tgl_o}',$regpid_parent,'{$ref_notes}',".$doc_id.",$vrom,'$klinotes' $values)";
