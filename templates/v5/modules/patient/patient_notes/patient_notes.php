@@ -6201,6 +6201,23 @@ if (!$rs || $rs->EOF) {
       }
       else
       {
+        // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+        // Pre-load flag PACS/Ekspertise untuk semua parameter yg diorder (hindari query di dalam loop)
+        $rtsFlagMap = array();
+        $in_rtsid = implode(',', array_map('intval', $rsid_arr));
+        if ($in_rtsid != '')
+        {
+          $rsFlag = $base->dbQuery("SELECT rtsid, is_pacs, is_ekspertise FROM radio_therapy_setup WHERE rtsid IN ($in_rtsid)");
+          while (!$rsFlag->EOF)
+          {
+            $rtsFlagMap[$rsFlag->fields['rtsid']] = array(
+              'is_pacs'       => $rsFlag->fields['is_pacs'],
+              'is_ekspertise' => $rsFlag->fields['is_ekspertise'],
+            );
+            $rsFlag->moveNext();
+          }
+        }
+        // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
         foreach($rsid_arr as $k=>$v)
         {
 
@@ -6393,6 +6410,25 @@ if (!$rs || $rs->EOF) {
 						$rs  = $base->db->Execute($sql);
 						$sql = $base->db->getInsertSql($rs, $data);
 						if($ok) $ok = $base->dbQuery($sql);
+						// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+						// Bridging ke radiologi_order_mst (source='radiotheraphy') jika parameter ber-flag PACS/Ekspertise
+						$rtsFlag = isset($rtsFlagMap[$v]) ? $rtsFlagMap[$v] : null;
+						if ($ok && $rtsFlag && ($rtsFlag['is_pacs'] == 't' || $rtsFlag['is_ekspertise'] == 't'))
+						{
+							$recRad = array();
+							$recRad['regpid']      = $regpid_parent;
+							$recRad['tgl_order']   = $tgl_o;
+							$recRad['diag_klinik'] = $ref_notes;
+							$recRad['tester_id']   = ($tester_id == '' || $tester_id === null) ? null : $tester_id;
+							$recRad['perujuk_id']  = ($doc_id == 'NULL' || $doc_id == '') ? null : $doc_id;
+							$recRad['no_photo']    = $roidnya; // tautan ke radio_therapy_order (per parameter)
+							$recRad['notes']       = $janis_periksa;
+							$recRad['source']      = 'radiotheraphy';
+							$rsRad  = $base->dbQuery("SELECT * FROM radiologi_order_mst WHERE 1=2");
+							$sqlRad = $base->db->getInsertSql($rsRad, $recRad);
+							if ($ok) $ok = $base->dbQuery($sqlRad);
+						}
+						// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 					}
 
 
