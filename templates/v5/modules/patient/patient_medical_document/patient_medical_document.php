@@ -955,11 +955,11 @@
 
                     $base->db->CommitTrans();
 
-                    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
-                    if (intval($alid) == 890) {
+                    // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] START
+                    if ($rs->fields['listcode'] === '9808-958747') {
                         $base->dbQuery("DELETE FROM imunisasi_pasien WHERE regpid = " . intval($regpid));
                     }
-                    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+                    // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] END
 
                     $dataJson['title']      = 'Informasi';
                     $dataJson['success']    = true;
@@ -1476,16 +1476,6 @@
 	    }
 
 	    $html_form_data = $rs->fields['form_data'];
-	    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
-	    $myjson = 'null';
-	    if ($alid == 890) {
-	        $rs_imunisasi = $base->dbQuery("SELECT data_json FROM imunisasi_pasien WHERE pid = $pid");
-	        if (!$rs_imunisasi->EOF && $rs_imunisasi->fields['data_json']) {
-	            // json_encode wraps as JSON string so JS dapat JSON.parse() di sisi klien
-	            $myjson = json_encode($rs_imunisasi->fields['data_json']);
-	        }
-	    }
-	    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
 	    $html_form_data = $this->renderForeach($html_form_data, []);
 
 	    $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
@@ -1699,9 +1689,6 @@
                 'MY_ALID'       => $my_alid,
                 'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
-                // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
-                'MYJSON'        => $myjson,
-                // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
             ));
 
 	      if ($kode_askep_satusehat == 'FSMIX00028') {
@@ -2062,6 +2049,16 @@ WHERE
             }
 
             $tpl->echoParsedPage();
+
+            // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] START
+            if ($rs->fields['listcode'] === '9808-958747') {
+                $rs_imu = $base->dbQuery("SELECT data_json FROM imunisasi_pasien WHERE pid = $pid");
+                if (!$rs_imu->EOF && $rs_imu->fields['data_json']) {
+                    echo '<script>(function(){var _d=' . $rs_imu->fields['data_json'] . ';if(!_d)return;$("td[data-namespace]").each(function(){var ns=this.dataset.namespace.replace(/\./g,"_"),$c=$(this);$c.find("input[data-namespace-field]").each(function(){var key=ns+"_"+this.dataset.namespaceField;if(!_d.hasOwnProperty(key)||_d[key]==null)return;var v=_d[key];$(this).val(v);if(this.dataset.namespaceField==="filled"){$c.find("button.btn.trigger").attr("data-filled",String(v==="t"));}});});})();</script>';
+                }
+            }
+            // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] END
+
         } /*}}}*/
 
         function sub_apiSaveAskepForm (&$base) /*{{{*/
@@ -2088,6 +2085,9 @@ WHERE
 	    $data_regpid = $this->get_var('regpid', '', 'int');
 
 	   $kode_askep_satusehat = $base->dbGetOne("SELECT kode_askep_satusehat FROM askep_list where alid = $id_askep");
+           // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] START
+           $listcode_imu = $base->dbGetOne("SELECT listcode FROM askep_list WHERE alid = $id_askep");
+           // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] END
 
             if($kode_askep_satusehat == 'FSMIX00028') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
             { 
@@ -2232,8 +2232,8 @@ WHERE
             else
                 $ret = array('result'   => 'DB error');
 
-            // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
-            if ($ok && $id_askep == 890 && $final == 't') {
+            // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] START
+            if ($ok && $listcode_imu === '9808-958747' && $final == 't') {
                 $pid_save = intval($this->get_var('pid'));
                 $uid      = $this->S['userdata']->pid;
                 $imu_data = json_decode($data_json, true);
@@ -2250,7 +2250,7 @@ WHERE
                         modify_time = EXCLUDED.modify_time";
                 $base->dbQuery($q_upsert);
             }
-            // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+            // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] END
 
             echo json_encode($ret);
         } /*}}}*/
