@@ -11876,7 +11876,7 @@ loadclass('modules.person.patient');
   $pat = new patient($base,'_dummy');
 
   $pat->sub_patient_room_charge($base, $regpid, date('d-m-Y'));
-	//if($this->S['userdata']->pid==1)$base->db->debug=true;
+	// if($this->S['userdata']->pid==1)$base->db->debug=true;
     $cek_pulang = $base->dbGetOne("SELECT is_discharged FROM regpatient WHERE regpid = ".$regpid);
     $cek_bill = $base->dbGetOne("SELECT count(bpid) FROM bill_patient WHERE regpid = ".$regpid);
     if ($cek_bill > 0) {
@@ -12304,6 +12304,23 @@ loadclass('modules.person.patient');
 				$amount_dokter = floatval($rs->fields['cost_dr']);
 				$discount_dokter = floatval($rs->fields['cost_dr_orig']) - floatval($rs->fields['cost_dr']);
 
+				$amount_sarana = floatval($rs->fields['sales_rs']) - floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']) + floatval($rs->fields['cost_jp']);
+
+				# ada case ketika ada diskon, hasil cost_dr dan sales_rs nya ber-koma lalu masuk ke database nya dibulatkan
+				# misalnya:
+				# cost_dr setelah diskon nya = 68242.5 => masuk ke databasenya dibulatkan jadi = 68243
+				# sales_rs setelah diskon nya = 235057.5 => masuk ke databasenya dibulatkan jadi = 235058
+				# alhasil jika nilai tersebut digunakan di sini untuk menentukan amount billing: 68243 + 235058 = 303301
+				# padahal billing aslinya adalah = 303300 (dari 68242.5 + 235057.5)
+				#
+				# solusinya:
+				# jika terdapat selisih seperti itu, sesuai ingpo kang vigan untuk di kurangkan di SHARE DOKTER nya
+
+				$hitung_selisihnya = ($amount_dokter + $amount_sarana) - $amount;
+				if($hitung_selisihnya > 0){
+					$amount_dokter = $amount_dokter - $hitung_selisihnya;
+				}
+
 				if ($amount_dokter > 0) {
 
 					$tpl->assignDynamic('row',array(
@@ -12326,8 +12343,6 @@ loadclass('modules.person.patient');
 				}
 
 				// SHARE SARANA
-				$amount_sarana = floatval($rs->fields['sales_rs']) - floatval($rs->fields['cost_jp']) + floatval($rs->fields['cost_other']) + floatval($rs->fields['cost_jp']);	
-
 				$discount_sarana = floatval($rs->fields['sales_rs_orig']) - floatval($rs->fields['sales_rs']);
 
 				if ($amount_sarana > 0) {
