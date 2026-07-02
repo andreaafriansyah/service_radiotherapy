@@ -4981,6 +4981,7 @@ if (!$rs || $rs->EOF) {
           $data['pid_pasien']           = $pid;
           $data['sampling_date']        = $sampling_date.' '.$jam_sampling; # perj_lab
           $data['order_date']           = $tgl_perjanjian; # perj_lab
+          $data['ifirm_id']             = $ifirm_id;
       }
       else
       {

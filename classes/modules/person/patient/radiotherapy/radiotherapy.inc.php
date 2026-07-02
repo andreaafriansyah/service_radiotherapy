@@ -1140,17 +1140,19 @@ class Radiotherapy extends Patient
 
 		if (!empty($rsid_arr)) {
 			if ($ok) {
-				
-				$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid,tgl_order,diag_klinik,tester_id) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}')";
-				$ok = $base->dbquery($sql_inst);
 
-				// Ambil romid yang baru di input
-				$sql_romid = "SELECT currval('radio_therapy_order_mst_rtomid_seq') as maks_romid";
-				$rs_romid = $base->dbquery($sql_romid);
-				$romid = $rs_romid->fields['maks_romid'];
+				// Status validasi tidak tergantung tindakan (ifirm_id konstan utk 1 request)
+				if (intval($record['ifirm_id']) > 0) {
+					$is_valid       = 'f';
+					$note_is_closed = 'f';
+				} else {
+					$is_valid       = 't';
+					$note_is_closed = 't';
+				}
+				$confirm_col = ($is_valid === 't') ? ", confirmation_time" : "";
+				$confirm_val = ($is_valid === 't') ? ", NOW()"            : "";
 
-				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
-				// Pre-load flag PACS/Ekspertise untuk semua parameter yg diorder (hindari query di dalam loop)
+				// Pre-load flag PACS/Ekspertise untuk semua parameter yg diorder
 				$rtsFlagMap = array();
 				$in_rtsid = implode(',', array_map('intval', $rsid_arr));
 				if ($in_rtsid != '') {
@@ -1164,17 +1166,27 @@ class Radiotherapy extends Patient
 						$rsFlag->moveNext();
 					}
 				}
-				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 				foreach ($rsid_arr as $k => $v) {
+					if (!$ok) break;
 					$is_notread = 'f';
 
-					if (!$ok)
-						break;
-					$sql = "INSERT INTO radio_therapy_order(regpid,tgl_order,rtsid,modify_id,create_id,rtomid,is_cito,tester_id,is_notread,doc_op,hcid) VALUES($regpid,'{$reg_date}',$v,$create_id,$create_id,$romid,'{$cito}','$doctor_id','$is_notread',$doc_op, get_effective_hcid(0, $regpid))";
-					$ok = $base->dbquery($sql);
+					// 1 tindakan => 1 master
+					$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid, tgl_order, diag_klinik, tester_id, is_valid{$confirm_col})
+								VALUES ($regpid, '{$reg_date}', '{$ref_notes}', '{$doctor_id}', '{$is_valid}'{$confirm_val})";
+					$ok = $base->dbquery($sql_inst);
+					if (!$ok) break;
 
-					// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+					// Ambil romid master yang baru saja diinsert
+					$rs_romid = $base->dbquery("SELECT currval('radio_therapy_order_mst_rtomid_seq') as maks_romid");
+					$romid = $rs_romid->fields['maks_romid'];
+
+					// Detail utk master ini
+					$sql = "INSERT INTO radio_therapy_order(regpid, tgl_order, rtsid, modify_id, create_id, rtomid, is_cito, tester_id, is_notread, doc_op, hcid)
+							VALUES($regpid, '{$reg_date}', $v, $create_id, $create_id, $romid, '{$cito}', '$doctor_id', '$is_notread', $doc_op, get_effective_hcid(0, $regpid))";
+					$ok = $base->dbquery($sql);
+					if (!$ok) break;
+
 					// Bridging ke radiologi_order_mst (source='radiotheraphy') jika parameter ber-flag PACS/Ekspertise
 					$rtsFlag = isset($rtsFlagMap[$v]) ? $rtsFlagMap[$v] : null;
 					if ($ok && $rtsFlag && ($rtsFlag['is_pacs'] == 't' || $rtsFlag['is_ekspertise'] == 't')) {
@@ -1191,72 +1203,50 @@ class Radiotherapy extends Patient
 						$rsRad  = $base->dbquery("SELECT * FROM radiologi_order_mst WHERE 1=2");
 						$sqlRad = $base->db->getInsertSql($rsRad, $recRad);
 						$ok = $base->dbquery($sqlRad);
+						if (!$ok) break;
 					}
-					// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+
+					// note_patient PER ORDER 
+					$note = array();
+					$note['romid']       = $romid;
+					$note['regpid']      = $regpid;
+					$note['pid']         = $pid;
+					$note['src']         = 'radiologi';
+					$note['description'] = 'Order ' . $base->getLang('Radiotherapy');
+					$note['is_closed']   = $note_is_closed;
+					$note['create_id']   = $note['modify_id'] = $create_id;
+					$rs_note = $base->dbQuery("select * from note_patient where 1=2");
+					$sqli    = $base->db->getInsertSql($rs_note, $note);
+					$ok      = $base->dbQuery($sqli);
+					if (!$ok) break;
 				}
 
-				if ($ok) {
-					if ($this->get_var('kartu_pasien') == 't') {
-						$tsid_kartu = $base->dbGetOne("SELECT data::integer FROM configs_rs WHERE confname='tsid_kartu'");
-
-						$periode_date = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
-
-						$sql_biaya_adm = "SELECT a.tarif, a.periode_id, b.coaid
-                            FROM tarif_statis_group a 
-                              JOIN tarif_statis b ON b.tsid = a.tsid
-                            WHERE a.tsid = $tsid_kartu AND a.fgid = 1 AND a.periode_start <= '$periode_date' 
-                              AND a.is_active IS TRUE 
-                              AND a.tarif > 0
-                            ORDER BY a.periode_start LIMIT 1";
-						$rs_biaya_adm = $base->dbQuery($sql_biaya_adm);
-						if ($rs_biaya_adm->EOF) {
-							die("<script language='javascript'>alert('Tarif Kartu Pasien Belum diset , silahkan hubungi bagian keuangan !');window.history.back();</script>");
-						}
-						$is_dijamin = (!empty($this->P['ifirm_id'])) ? 't' : 'f';
-
-						$sql_insert = "INSERT INTO bill_patient_row (coaid, regpid, bphid, bill_id, amount, skb_amount, numcount, discount, description, modify_id, create_id, input_date, sales_rs, 
-                  sales_rs_orig, is_dijamin, periode_id, base_id)
-                VALUES (" . $rs_biaya_adm->fields['coaid'] . ", '" . $regpid . "', '1', '14', '" . $rs_biaya_adm->fields['tarif'] . "', '0', '1', '0', 'Kartu Pasien', $create_id, $create_id, 'NOW()',
-                  '" . $rs_biaya_adm->fields['tarif'] . "', '" . $rs_biaya_adm->fields['tarif'] . "', '" . $is_dijamin . "', " . $rs_biaya_adm->fields['periode_id'] . ", $tsid_kartu)";
-						$ok = $base->dbQuery($sql_insert);
+				// ===== BIAYA KARTU PASIEN: TETAP 1x PER KUNJUNGAN (di luar loop) =====
+				// >>> Kalau keuangan minta N kali, pindahkan blok ini ke DALAM loop di atas 
+				if ($ok && $this->get_var('kartu_pasien') == 't') {
+					$tsid_kartu   = $base->dbGetOne("SELECT data::integer FROM configs_rs WHERE confname='tsid_kartu'");
+					$periode_date = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
+					$sql_biaya_adm = "SELECT a.tarif, a.periode_id, b.coaid
+						FROM tarif_statis_group a
+						JOIN tarif_statis b ON b.tsid = a.tsid
+						WHERE a.tsid = $tsid_kartu AND a.fgid = 1 AND a.periode_start <= '$periode_date'
+						AND a.is_active IS TRUE AND a.tarif > 0
+						ORDER BY a.periode_start LIMIT 1";
+					$rs_biaya_adm = $base->dbQuery($sql_biaya_adm);
+					if ($rs_biaya_adm->EOF) {
+						die("<script language='javascript'>alert('Tarif Kartu Pasien Belum diset , silahkan hubungi bagian keuangan !');window.history.back();</script>");
 					}
-				}	
-				
-				if (intval($record['ifirm_id']) > 0) {
-					// $recConfirm['is_valid'] = 'f';
-					$sqli = "UPDATE radio_therapy_order_mst SET is_valid = 'f' WHERE rtomid = " . $romid;
-					$note['is_closed'] = 'f';
-				} else {
-					$sqli = "UPDATE radio_therapy_order_mst SET is_valid = 't', confirmation_time = 'NOW()' WHERE rtomid = " . $romid;
-					$note['is_closed'] = 't';
+					$is_dijamin  = (!empty($this->P['ifirm_id'])) ? 't' : 'f';
+					$sql_insert  = "INSERT INTO bill_patient_row (coaid, regpid, bphid, bill_id, amount, skb_amount, numcount, discount, description, modify_id, create_id, input_date, sales_rs,
+						sales_rs_orig, is_dijamin, periode_id, base_id)
+						VALUES (" . $rs_biaya_adm->fields['coaid'] . ", '" . $regpid . "', '1', '14', '" . $rs_biaya_adm->fields['tarif'] . "', '0', '1', '0', 'Kartu Pasien', $create_id, $create_id, 'NOW()',
+						'" . $rs_biaya_adm->fields['tarif'] . "', '" . $rs_biaya_adm->fields['tarif'] . "', '" . $is_dijamin . "', " . $rs_biaya_adm->fields['periode_id'] . ", $tsid_kartu)";
+					$ok = $base->dbQuery($sql_insert);
 				}
-
-
-				if ($ok)
-					$ok = $base->dbQuery($sqli);
-
-
-				// insert into note_pasien
-				$note['romid'] = $romid;
-				$note['regpid'] = $regpid;
-				$note['pid'] = $pid;
-				$note['src'] = 'radiologi';
-				$note['description'] = 'Order ' . $base->getLang('Radiotherapy') . '';
-				$note['create_id'] = $note['modify_id'] = $create_id;
-
-				$sql = "select * from note_patient where 1=2";
-				$rs_note = $base->dbQuery($sql);
-				$sqli = $base->db->getInsertSql($rs_note, $note);
-				if ($ok)
-					$ok = $base->dbQuery($sqli);
-
-
-
 			}
-
 		}
 
-			$ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+		$ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
 		if (in_array($this->P['ifirm_id'],$arr_ifirm_bpjs)) {
 			//UPDATE VCLAIM 2.0 (03.12.2021)

@@ -590,8 +590,8 @@ class perjanjian extends Patient
 
 			$mod .= "&nopeg=".$no_kartu."&ifirm_id=".$rs->fields['ifirm_id']."";
 				
-				$nottoday = (date('Y-m-d') == $rs->fields['hari'])?" ":" onClick=\"return bukan();\"";
-				$mod .="&hcid=".$rs->fields['hcid']."&hrid=".$rs->fields['hrid']."&hbid=".$rs->fields['hbid']."&vip_position=".$rs->fields['notes']."";            
+			$nottoday = (date('Y-m-d') == $rs->fields['hari'])?" ":" onClick=\"return bukan();\"";
+			$mod .="&hcid=".$rs->fields['hcid']."&hrid=".$rs->fields['hrid']."&hbid=".$rs->fields['hbid']."&vip_position=".$rs->fields['notes']."";            
 			$tgl_janji = explode(" ",$rs->fields['tgl_janji']);			
 			if(date('Y-m-d') >= $rs->fields['tgl_janji'])
 			{

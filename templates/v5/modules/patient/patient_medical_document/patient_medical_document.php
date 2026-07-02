@@ -955,6 +955,12 @@
 
                     $base->db->CommitTrans();
 
+                    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+                    if (intval($alid) == 890) {
+                        $base->dbQuery("DELETE FROM imunisasi_pasien WHERE regpid = " . intval($regpid));
+                    }
+                    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+
                     $dataJson['title']      = 'Informasi';
                     $dataJson['success']    = true;
                     $dataJson['msg']        = 'Dokumen Berhasil Dihapus';
@@ -1101,6 +1107,11 @@
             $is_doc_need_access = in_array($alid, $doc_need_access, true);
 
 	     $isDoc = $base->dbGetOne("SELECT is_doctor FROM person WHERE pid =". $this->S['userdata']->pid);
+
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            $my_alid = (int)$base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'RESUME_RAJAL_FIX'");
+            $is_superadmin = $this->S['userdata']->pid == 1;
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
 
             $dom = new DomDocument();
             @$dom->loadHTML($rs->fields['form_data']);
@@ -1465,6 +1476,16 @@
 	    }
 
 	    $html_form_data = $rs->fields['form_data'];
+	    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+	    $myjson = 'null';
+	    if ($alid == 890) {
+	        $rs_imunisasi = $base->dbQuery("SELECT data_json FROM imunisasi_pasien WHERE pid = $pid");
+	        if (!$rs_imunisasi->EOF && $rs_imunisasi->fields['data_json']) {
+	            // json_encode wraps as JSON string so JS dapat JSON.parse() di sisi klien
+	            $myjson = json_encode($rs_imunisasi->fields['data_json']);
+	        }
+	    }
+	    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
 	    $html_form_data = $this->renderForeach($html_form_data, []);
 
 	    $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
@@ -1672,8 +1693,16 @@
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
 		'IS_DOC' => $isDoc,
-		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : '',	
-	    ));
+
+		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : '',
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+                'MY_ALID'       => $my_alid,
+                'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+                // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+                'MYJSON'        => $myjson,
+                // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+            ));
 
 	      if ($kode_askep_satusehat == 'FSMIX00028') {
 
@@ -1778,7 +1807,6 @@
                                 'LTL5'         => ($ltl == '737492002') ? 'selected' : '',
                         ));
                 }
- 
 
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
@@ -2198,9 +2226,31 @@ WHERE
             }
 
             if ($ok)
-                $ret = array('result'   => 'ok');
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+                $ret = array('result' => 'ok', 'adlid' => isset($data_adlid) ? $data_adlid : 0);
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
             else
                 $ret = array('result'   => 'DB error');
+
+            // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+            if ($ok && $id_askep == 890 && $final == 't') {
+                $pid_save = intval($this->get_var('pid'));
+                $uid      = $this->S['userdata']->pid;
+                $imu_data = json_decode($data_json, true);
+                foreach (array('regpid','pid','regnum','alid','adlid','final','butuh_verif') as $_sf) {
+                    unset($imu_data[$_sf]);
+                }
+                $imu_json = json_encode($imu_data, JSON_UNESCAPED_UNICODE);
+                $q_upsert = "INSERT INTO imunisasi_pasien (pid, regpid, data_json, create_id, create_time, modify_id, modify_time)
+                    VALUES ($pid_save, $data_regpid, " . $base->db->qstr($imu_json) . ", $uid, NOW(), $uid, NOW())
+                    ON CONFLICT (pid) DO UPDATE SET
+                        regpid      = EXCLUDED.regpid,
+                        data_json   = EXCLUDED.data_json,
+                        modify_id   = EXCLUDED.modify_id,
+                        modify_time = EXCLUDED.modify_time";
+                $base->dbQuery($q_upsert);
+            }
+            // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
 
             echo json_encode($ret);
         } /*}}}*/
@@ -2450,24 +2500,6 @@ WHERE
                     WHERE a.regpid = ".$rs->fields['regpid'];
             $rs_header = $base->dbQuery($sql);
 
-            // assign yg std dulu
-            /**
-            $arr = array();
-            $ada = preg_match_all('/{(.*)}/', $t, $arr);
-            if ($ada > 0)
-            {
-                foreach ($arr[1] as $k => $v)
-                {
-                    if (strstr($v, "\n") == '' && $udah[$v] == '')
-                    {
-                        $t = str_replace('{'.$v.'}', '', $t);
-                    }
-                }
-            }
-            **/
-
-            // echo $this->myprint_r($t);
-
             $form_data = json_decode($rs->fields['data_json'], true);
             // Flatten nested format triase sebelum sanitize dan encode ke MYJSON
             if (is_array($form_data)) {
@@ -2478,25 +2510,9 @@ WHERE
                 $form_data = array();
             }
 
-						handleAskepValues($form_data); // diganti biar recursive - ihsan
+	    handleAskepValues($form_data); // diganti biar recursive - ihsan
             $data_json = json_encode($form_data);
-						/*
-            $data_form = array();
-            foreach ($form_data as $k => $v)
-            {
-                $data_form[$k] = str_replace(array("'", '"'), '', $v);
-                $data_form[$k] = str_replace('\\', '/', $data_form[$k]);
-								if(strpos($data_form[$k], 'askep_image/') !== FALSE){
-										//$v = KCFG_BASEDIR.$v;
-										$data_form[$k] = "../../../../../".$data_form[$k];
-								}
-            }
 
-            // $data_json = json_encode($data_form);
-            // myprint_r($data_json);
-						*/
-
-            #echo $this->myprint_r($t);
             $tpl->assign('DATA_BODY', $t);
         
         $sqld = "SELECT a.nama,a.pid FROM list_dokter a";
@@ -3188,6 +3204,11 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 
             $isDoc = $base->dbGetOne("SELECT is_doctor FROM person WHERE pid =". $this->S['userdata']->pid);
 
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            $my_alid = (int)$base->dbGetOne("SELECT alid FROM askep_list WHERE listcode = 'RESUME_RAJAL_FIX'");
+            $is_superadmin = $this->S['userdata']->pid == 1;
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
             if ($is_doc_need_access) {
               if ($has_rm_access) { 
                       $button_print = '<input class="btn" type="button"
@@ -3398,6 +3419,22 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 }
             }
 
+	    $darimana = $this->get_var('darimana');
+
+            $close_after_save = $print_after_save = "";
+            if($darimana == 'info_regis'){
+              $close_after_save = "yes";
+            }
+
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            if ($alid === $my_alid) {
+                $disp_request_esign = $rs->fields['is_final'] == 't' && $is_use_esign_configs == 't'
+                    && ($isDoc == 't' || $is_superadmin) ? '' : 'hidden';
+            } else {
+                $disp_request_esign = $rs->fields['is_final'] == 't' && $is_use_esign_configs == 't' ? '' : 'hidden';
+            }
+            // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -3445,7 +3482,7 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
 								'VPEMFISIK'     => '&nbsp;',
 								'VDIAG_AWAL'    => '&nbsp;',
 
-                'DISP_REQUEST_ESIGN' => $rs->fields['is_final'] == 't' && $is_use_esign_configs == 't' ? '' : 'hidden',
+                'DISP_REQUEST_ESIGN' => $disp_request_esign,
                 'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs,
                 'ESIGN_DRIVER' => $this->S['userdata']->esign_configs->driver,
                 'IS_REQUEST_ESIGN' => $base->dbGetOne("SELECT 't' FROM esign_document WHERE source = 'form_builder' AND reff_id = {$adlid}"),
@@ -3457,6 +3494,14 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_DOC' => $isDoc,
 		'BASEURL' => $base->kcfg['url'],
                 'opt_antibiotik' => $opt_antibiotik,
+
+		'DARIMANA' => $darimana,
+		'close_after_save' => $close_after_save,
+                'print_after_save' => $print_after_save,
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+                'MY_ALID'       => $my_alid,
+                'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
+                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
     ));
         //combo buat tenaga medis by rino 
         $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
