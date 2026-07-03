@@ -26475,7 +26475,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     while (!$rspo->EOF) {
       $sjsdid = $rspo->fields['sjsdid'];
 
-      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint = 102030101 ) AND allow_post=TRUE ORDER BY coacode";
+      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint in (102030101, 102020202) ) AND allow_post=TRUE ORDER BY coacode";
       $rs_coa = $base->dbQuery($sql_coa);
       #$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item['.++$n2.']"');
 			if($gaaid <> 0)
