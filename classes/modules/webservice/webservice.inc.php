@@ -21934,10 +21934,10 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     $tpl->defineDynamicBlock('row');
     $dp = new dateparse;
 
-		$bpid = $base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid = ".$regpid."");
+	$bpid = $base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid = ".$regpid." AND status_obat IS NULL");
         if($regpid !='' AND $bpid=='')
         {
-            $bpid_all = $base->dbGetOne("SELECT array(select bpid from bill_patient_row where regpid=$regpid group by bpid)");
+            $bpid_all = $base->dbGetOne("SELECT array(select bpid from bill_patient_row where regpid=$regpid and status_obat is null group by bpid)");
             $bpid_all = trim($bpid_all,'{}');
             $bpid_arr = explode(',',$bpid_all);
         }
