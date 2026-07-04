@@ -123,7 +123,7 @@
       } else {
         $user_id = $_SESSION['userdata']->pid;
 				if($_SESSION['userdata']->pid == 1) $user_id = -11;
-        $sql_verif = "SELECT SUM(id) FROM (
+        /*$sql_verif = "SELECT SUM(id) FROM (
             SELECT count(odid) AS id FROM ops_diagnosa a
 						INNER JOIN regpatient b ON a.regpid = b.regpid
 						WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
@@ -154,7 +154,7 @@
           if ($count_verif > 0) {
             // $notif_verif = 'alert(\'Ada '.$count_verif.' '.$note_askep.' SOAP yang perlu verifikasi anda\');';
 						$notif_verif = "var notif_verif = 'Ada {$count_verif} {$note_askep} SOAP yang perlu verifikasi anda';";
-          }
+	  }*/
       }
 
 			if (!$notif_verif) $notif_verif = "var notif_verif;";
