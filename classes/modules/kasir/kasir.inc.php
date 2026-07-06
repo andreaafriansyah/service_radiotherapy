@@ -9783,10 +9783,66 @@ if ($this->S['userdata']->pid == 1) {
     			));	
             }
 			$this->tpl = $tpl;
-    
+
     }
     //===============================================================================================================
-    
+
+    // [AI] START
+    /**
+     * AJAX: dipanggil sebelum tombol Cetak di halaman kasir_preview_kwitansi benar-benar mencetak.
+     * Kalau flag configs_rs 'otorisasi_cetak_ulang_kwitansi' aktif dan kwitansi ini sudah pernah
+     * dicetak sebelumnya tanpa otorisasi baru, balas 'NEED_AUTH' supaya frontend membuka popup otorisasi.
+     */
+    function sub_log_cetak_kwitansi($base)
+    {
+        $otorisasi_aktif = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'otorisasi_cetak_ulang_kwitansi'");
+        if ($otorisasi_aktif != 't')
+        {
+            die('OK');
+        }
+
+        $bpid         = $this->get_var('bpid', '', 'int');
+        $regpid       = $this->get_var('regpid', '', 'int');
+        $pid          = $this->get_var('pid', '', 'int');
+        $otorisasi_id = $this->get_var('otorisasi_id', '', 'int');
+
+        $jml_print = $base->dbGetOne("SELECT count(id_kwi_print) FROM histori_print_kwitansi WHERE bpid = '$bpid'");
+
+        if ($jml_print >= 1 && !$otorisasi_id)
+        {
+            die('NEED_AUTH');
+        }
+
+        $base->kcfg['soft_error'] = true;
+        $base->db->beginTrans();
+
+        $record = array();
+        $record['bpid']         = $bpid;
+        $record['regpid']       = $regpid;
+        $record['pid']          = $pid;
+        $record['print_no']     = $jml_print + 1;
+        $record['create_id']    = $_SESSION['userdata']->pid;
+        $record['is_otorisasi'] = $otorisasi_id ? 't' : 'f';
+        $record['otorisasi_id'] = $otorisasi_id ? $otorisasi_id : null;
+
+        $sql  = "SELECT * FROM histori_print_kwitansi WHERE 1 = 2";
+        $rs   = $base->dbQuery($sql);
+        $sqli = $base->db->GetInsertSQL($rs, $record);
+        $ok   = $base->dbQuery($sqli);
+
+        if (!$ok)
+        {
+            $base->db->rollBackTrans();
+        }
+        else
+        {
+            $base->db->commitTrans();
+        }
+        $base->kcfg['soft_error'] = false;
+
+        die($ok ? 'OK' : 'ERROR');
+    }
+    // [AI] END
 
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
@@ -9843,6 +9899,7 @@ if ($this->S['userdata']->pid == 1) {
 						
 			$counter="SELECT count(A.bpid) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'";	
 			$hasil_counter=$base->dbGetOne($counter);
+
 			$hasil_counter+=1;	
 			
 			// $ppn =
@@ -10181,21 +10238,26 @@ if ($this->S['userdata']->pid == 1) {
         // $terbilang = $base->money2string($tot,$_SESSION['language']);
 		$terbilang = $base->money2string($tot,$language);
 
-				if ($all=='t') {
+	if ($all=='t') {
             $hasil_counter=$base->dbGetone("SELECT count(A.id_kwi_print) FROM histori_print_kwitansi A WHERE A.regpid='$regpid'");        
         }else{
             $hasil_counter=$base->dbGetone("SELECT count(A.id_kwi_print) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");    
         }
-				if ($esign_print == 't') $hasil_counter = 0; // ESIGN
+		
+	if ($esign_print == 't') $hasil_counter = 0; // ESIGN
 
         // BG-225003-TC92084-kuitansi_copy_asli[AI] START
-        $counter_copy = ($hasil_counter > 0) ? 'COPY KE- ' . $hasil_counter : 'COPY';
+        $counter_copy = ($hasil_counter > 0) ? 'COPY KE- ' . $hasil_counter : 'ASLI';
         // BG-225003-TC92084-kuitansi_copy_asli[AI] END
 
       	$print = '';
         $display='';
         if($hasil_counter == 1 && $is_otorisasi =='f'){
-          $print = 'ASLI';  
+		if($language == 'id'){
+          		$print = 'ASLI';  
+		}else{
+			$print = 'REAL';
+		}
         }
         
         if($hasil_counter > 1 && $is_otorisasi =='t'){
@@ -10306,8 +10368,18 @@ if ($this->S['userdata']->pid == 1) {
             $all_no_bill = implode(", ", $arr_no_bill);
         }
 
+        // [AI] START
+        $otorisasi_cetak_ulang_aktif = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'otorisasi_cetak_ulang_kwitansi'");
+        $autgid_cetak_ulang = ($otorisasi_cetak_ulang_aktif == 't')
+            ? $base->dbGetOne("SELECT autgid FROM auth_group WHERE description = 'Otorisasi Cetak Ulang Kuitansi'")
+            : '';
+        // [AI] END
 
     $tpl->Assign(array(
+            // [AI] START
+            'OTORISASI_CETAK_ULANG_AKTIF' => ($otorisasi_cetak_ulang_aktif == 't') ? 't' : 'f',
+            'AUTGID_CETAK_ULANG'          => $autgid_cetak_ulang,
+            // [AI] END
             'NAMA_PENJAMIN'     => $nama_penjamin,
             'NAMA_INSTANSI'     => $nama_instansi,
             'NO_RM'             => $base->dbGetOne("SELECT format_rm($pid)"),
@@ -10335,7 +10407,9 @@ if ($this->S['userdata']->pid == 1) {
 			'BAYAR'       		=> $bayar,
             'DISPLAY'		    => $display,
             // BG-225003-TC92084-kuitansi_copy_asli[AI] START
-            'COUNTER_COPY'      => $counter_copy,
+	    'COUNTER_COPY'      => $counter_copy,
+	    'HC1' => ($hasil_counter == 0) ? 'checked' : '',
+	    'HC2' => ($hasil_counter > 0) ? 'checked' : '',	
             // BG-225003-TC92084-kuitansi_copy_asli[AI] END
             'VJUMLAHBAYAR'		=> $tot,
 			'VTERBILANG'  		=> "<i>".$terbilang." RUPIAH </i>",

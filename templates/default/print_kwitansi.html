@@ -31,8 +31,47 @@
 <script src="templates/v5/js/sweetalert2.all.min.js"></script>
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
+
+<!-- otorisasi_cetak_ulang_kwitansi[AI] START -->
 <script language="javascript">
-function show_setting() 
+function cetakKwitansi(otorisasi_id)
+{
+	if (document.getElementById('otorisasi_cetak_ulang_aktif').value != 't')
+	{
+		window.print();
+		return;
+	}
+
+	$.post('?mod=kasir_controller_popup&cmd=log_cetak_kwitansi', {
+		bpid: '{vbpid}',
+		regpid: '{vregpid}',
+		pid: '{vpid}',
+		otorisasi_id: otorisasi_id || ''
+	}, function(resp) {
+		resp = $.trim(resp);
+		if (resp == 'NEED_AUTH')
+		{
+			var autgid = document.getElementById('autgid_cetak_ulang').value;
+			NewWindow('?mod=authentifikasi&autgid=' + autgid + '&id={vbpid}&description=cetak_ulang_kwitansi&mode=admin&{SID}', 'otorisasi_cetak_ulang_kwitansi', 600, 400, 'no');
+		}
+		else
+		{
+			window.print();
+		}
+	});
+}
+
+function lanjutkanCetakKwitansiSetelahOtorisasi(autid)
+{
+	cetakKwitansi(autid);
+}
+</script>
+<input type="hidden" id="otorisasi_cetak_ulang_aktif" value="{OTORISASI_CETAK_ULANG_AKTIF}" />
+<input type="hidden" id="autgid_cetak_ulang" value="{AUTGID_CETAK_ULANG}" />
+<!-- otorisasi_cetak_ulang_kwitansi[AI] END -->
+
+<script language="javascript">
+function show_setting()
 {
 	if(document.getElementById('id_show').value == 'n')
 	{
@@ -277,7 +316,9 @@ a.badge:hover {
 
 <div id="functions">
     <ul style="display: inline-block;">
-        <li><a href="#" onClick="window.print();">{Cetak}</a></li>
+        <!-- otorisasi_cetak_ulang_kwitansi[AI] START -->
+        <li><a href="#" onClick="cetakKwitansi();return false;">{Cetak}</a></li>
+        <!-- otorisasi_cetak_ulang_kwitansi[AI] END -->
         <li><a href="#" onClick="window.close();">{Tutup}</a></li>
         <li><a href="#" id="bsetting" onclick="show_setting();">Show/Hide Settings</a></li>
         <li {DISP_NO_ALL}><a href="#" class="esign-handler" onClick="EsignHandler();">E-Sign : {VSTATUS_ESIGN}</a></li>
@@ -290,10 +331,10 @@ a.badge:hover {
     </ul>
     <input name="id_show" id="id_show" type="hidden" value="n" />
     <div style="float:right; margin-right: 128px; display: flex; justify-content: center; align-items: center; height: 45.5px; font-size: 14px; gap: 6px;">
-      <input name="vasli" id="vasli" type="radio" value="t" onclick="NewWindow('index.php?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;" />
+	    <input name="vasli" id="vasli" type="radio" value="t" onclick="NewWindow('index.php?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;" {HC1}/>
       <label>Asli</label>
       <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] START -->
-      <input name="vasli" id="vasli" type="radio" value="f" onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value; document.getElementById('txtprint').style.display='';}" checked="checked" />
+      <input name="vasli" id="vasli" type="radio" value="f" onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value; document.getElementById('txtprint').style.display='';}" {HC2} />
       <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] END -->
       <label>Copy</label>
     </div>
@@ -395,9 +436,9 @@ a.badge:hover {
                 	<tr>
                         <td width="25%" class="label">{{Sudah terima dari}}</td>
                         <td>
-												<input type="text" name="pembayar" class="hide-print" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').innerHTML = document.getElementById('pembayar2').value;" />
-												<div id="pembayar" class="show-print">{NAMA}</div>
-												</td>
+				<input type="text" name="pembayar" class="hide-print" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').innerHTML = document.getElementById('pembayar2').value;" />
+				<div id="pembayar" class="show-print">{NAMA}</div>
+			</td>
                     </tr>
                 	<tr>
                 	  <td class="label">{{Pasien}}</td>
