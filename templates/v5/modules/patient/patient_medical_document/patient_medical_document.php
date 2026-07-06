@@ -2459,11 +2459,11 @@ WHERE
                 $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
                                       pt.name_real AS nama_pasien,
                                       TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
-				      , pt.create_id
+				      , pt.create_id, pt.doctor_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
                                       WHERE adl.regpid = $regpid LIMIT 1");
-                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['doctor_id']);
                 if (!$pt->EOF) {
                     $t = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $t);
                     $t = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $t);
@@ -3376,11 +3376,11 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
                                       pt.name_real AS nama_pasien,
                                       TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
-				      , pt.create_id
+				      , pt.create_id, pt.doctor_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
                                       WHERE adl.regpid = $regpid LIMIT 1");
-                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
+                $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['doctor_id']);
                 if (!$pt->EOF) {
                     $form_data_html = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $form_data_html);
                     $form_data_html = str_replace('{VNAMA_DOKTER}',   $pt->fields['nama_dokter'],  $form_data_html);
