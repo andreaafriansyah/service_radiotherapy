@@ -1187,9 +1187,11 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
        ,coaid_cashbank= $coaid_cashbank,coaid_accumulated= $coaid_accumulated,coaid_depreciation= $coaid_depreciation 
        where gfaid=$gfaid";
       
-      $use_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='use_hamster'");
+      	$use_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='use_hamster'");
+ 	$start_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='start_hamster'");
 
-      if($use_hamster == 't'){
+
+      if($use_hamster == 't' && strtotime($startdate) > strtotime($start_hamster)){
         LoadClass('modules.api.api_hamster');
 	$hamster = new api_hamster($base);
 	$create_assets = $hamster->sub_create_assets($base, $gfaid);

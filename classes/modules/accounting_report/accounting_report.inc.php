@@ -18793,7 +18793,8 @@ $tpl->assignDynamic('row', array(
 	    (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) AS gm_rp,
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
-            ib.type_name, ii.type_name as type_name_2
+	    ib.type_name, ii.type_name as type_name_2,
+	    (CASE WHEN amp.amsid is not null THEN a.cost_dr ELSE 0 END) AS cost_dr_payment
           FROM bill_patient_row a
           LEFT JOIN regpatient r ON r.regpid = a.regpid
           LEFT JOIN person p ON p.pid = r.pid
@@ -18834,7 +18835,8 @@ $tpl->assignDynamic('row', array(
             SELECT DISTINCT ON(regpid) regpid, inacbg
             FROM monitoring_biaya
             ORDER BY regpid, mbid DESC
-          ) mb ON mb.regpid = r.regpid
+	  ) mb ON mb.regpid = r.regpid
+	  LEFT JOIN ap_medical_service amp ON amp.bpid = a.bpid AND amp.pid = a.doctor_id
           WHERE DATE(r.reg_date) BETWEEN '$tgl1' AND '$tgl2'
           $addSQL
           ORDER BY r.reg_date ASC, r.pid, a.bprid";
