@@ -9899,6 +9899,7 @@ if ($this->S['userdata']->pid == 1) {
 						
 			$counter="SELECT count(A.bpid) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'";	
 			$hasil_counter=$base->dbGetOne($counter);
+
 			$hasil_counter+=1;	
 			
 			// $ppn =
@@ -10237,21 +10238,26 @@ if ($this->S['userdata']->pid == 1) {
         // $terbilang = $base->money2string($tot,$_SESSION['language']);
 		$terbilang = $base->money2string($tot,$language);
 
-				if ($all=='t') {
+	if ($all=='t') {
             $hasil_counter=$base->dbGetone("SELECT count(A.id_kwi_print) FROM histori_print_kwitansi A WHERE A.regpid='$regpid'");        
         }else{
             $hasil_counter=$base->dbGetone("SELECT count(A.id_kwi_print) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");    
         }
-				if ($esign_print == 't') $hasil_counter = 0; // ESIGN
+		
+	if ($esign_print == 't') $hasil_counter = 0; // ESIGN
 
         // BG-225003-TC92084-kuitansi_copy_asli[AI] START
-        $counter_copy = ($hasil_counter > 0) ? 'COPY KE- ' . $hasil_counter : 'COPY';
+        $counter_copy = ($hasil_counter > 0) ? 'COPY KE- ' . $hasil_counter : 'ASLI';
         // BG-225003-TC92084-kuitansi_copy_asli[AI] END
 
       	$print = '';
         $display='';
         if($hasil_counter == 1 && $is_otorisasi =='f'){
-          $print = 'ASLI';  
+		if($language == 'id'){
+          		$print = 'ASLI';  
+		}else{
+			$print = 'REAL';
+		}
         }
         
         if($hasil_counter > 1 && $is_otorisasi =='t'){
@@ -10401,7 +10407,9 @@ if ($this->S['userdata']->pid == 1) {
 			'BAYAR'       		=> $bayar,
             'DISPLAY'		    => $display,
             // BG-225003-TC92084-kuitansi_copy_asli[AI] START
-            'COUNTER_COPY'      => $counter_copy,
+	    'COUNTER_COPY'      => $counter_copy,
+	    'HC1' => ($hasil_counter == 0) ? 'checked' : '',
+	    'HC2' => ($hasil_counter > 0) ? 'checked' : '',	
             // BG-225003-TC92084-kuitansi_copy_asli[AI] END
             'VJUMLAHBAYAR'		=> $tot,
 			'VTERBILANG'  		=> "<i>".$terbilang." RUPIAH </i>",

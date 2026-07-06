@@ -331,10 +331,10 @@ a.badge:hover {
     </ul>
     <input name="id_show" id="id_show" type="hidden" value="n" />
     <div style="float:right; margin-right: 128px; display: flex; justify-content: center; align-items: center; height: 45.5px; font-size: 14px; gap: 6px;">
-      <input name="vasli" id="vasli" type="radio" value="t" onclick="NewWindow('index.php?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;" />
+	    <input name="vasli" id="vasli" type="radio" value="t" onclick="NewWindow('index.php?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={vregpid}&pid={vpid}&bpid={vbpid}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;" {HC1}/>
       <label>Asli</label>
       <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] START -->
-      <input name="vasli" id="vasli" type="radio" value="f" onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value; document.getElementById('txtprint').style.display='';}" checked="checked" />
+      <input name="vasli" id="vasli" type="radio" value="f" onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value; document.getElementById('txtprint').style.display='';}" {HC2} />
       <!-- BG-225003-TC92084-kuitansi_copy_asli[AI] END -->
       <label>Copy</label>
     </div>
@@ -436,9 +436,9 @@ a.badge:hover {
                 	<tr>
                         <td width="25%" class="label">{{Sudah terima dari}}</td>
                         <td>
-												<input type="text" name="pembayar" class="hide-print" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').innerHTML = document.getElementById('pembayar2').value;" />
-												<div id="pembayar" class="show-print">{NAMA}</div>
-												</td>
+				<input type="text" name="pembayar" class="hide-print" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').innerHTML = document.getElementById('pembayar2').value;" />
+				<div id="pembayar" class="show-print">{NAMA}</div>
+			</td>
                     </tr>
                 	<tr>
                 	  <td class="label">{{Pasien}}</td>
