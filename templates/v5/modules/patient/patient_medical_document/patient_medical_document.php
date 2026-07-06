@@ -1677,7 +1677,7 @@
 								'PATH_ASSETS'               => '',
 								'IS_USE_ESIGN_CONFIGS' => (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f',
                 'VKETPAS' => $rs_header->fields['name_formal'],
-
+		'VDIAG_ICD10' => $diagnosis_icd10,
 		'opt_antibiotik' => $opt_antibiotik,
 		'VUSER_ID' => $this->S['userdata']->pid,
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
@@ -1688,7 +1688,8 @@
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
                 'MY_ALID'       => $my_alid,
                 'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
-                // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+		// PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+		'MYJSON' => 'null',
             ));
 
 	      if ($kode_askep_satusehat == 'FSMIX00028') {
@@ -2462,7 +2463,9 @@ WHERE
 				      , pt.create_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
-                                      WHERE adl.regpid = $regpid LIMIT 1");
+				      WHERE adl.regpid = $regpid
+				      ORDER BY adl.create_time DESC
+				      LIMIT 1");
                 $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
                 if (!$pt->EOF) {
                     $t = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $t);
@@ -3376,10 +3379,12 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 $pt = $base->dbQuery("SELECT pt.tahun_lahir, get_name(pt.doctor_id) AS nama_dokter,
                                       pt.name_real AS nama_pasien,
                                       TO_CHAR(pt.waktu_kedatangan, 'DD-MM-YYYY HH24:MI') AS waktu_datang
-				      , pt.create_id
+				      , adl.create_id
                                       FROM patient_triase pt
                                       JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
-                                      WHERE adl.regpid = $regpid LIMIT 1");
+				      WHERE adl.regpid = $regpid
+				      ORDER BY adl.create_time DESC
+				      LIMIT 1");
                 $petugas_triase = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$pt->fields['create_id']);
                 if (!$pt->EOF) {
                     $form_data_html = str_replace('{VTAHUN_LAHIR}',   $pt->fields['tahun_lahir'],  $form_data_html);
