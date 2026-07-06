@@ -509,7 +509,27 @@ class merge_bill extends kasir
 							
 		$rs->moveNext();
 	}
-		
+
+	// FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] START
+	// Pastikan coorperate_id (TPA) dari registrasi sumber (Rajal/Penunjang Medis) tidak hilang
+	// setelah di-merge ke registrasi target (Ranap), jika target belum punya coorperate_id sendiri
+	$cek_coorperate_target = $base->dbGetOne("SELECT coorperate_id FROM regpatient WHERE regpid=".$idDept);
+	if (empty($cek_coorperate_target))
+	{
+		$coorperate_sumber = $base->dbGetOne("SELECT coorperate_id
+				FROM regpatient
+				WHERE regpid IN (SELECT z.regpid FROM regpatient z WHERE z.no_reg IN ($vidMerge))
+					AND regpid NOT IN ($idDept)
+					AND coorperate_id IS NOT NULL
+				LIMIT 1");
+		if (!empty($coorperate_sumber))
+		{
+			$sqlu = "UPDATE regpatient SET coorperate_id=".$coorperate_sumber." WHERE regpid=".$idDept;
+			if($ok) $ok = $base->dbQuery($sqlu);
+		}
+	}
+	// FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] END
+
 	# update merge tagihan
 	$sql = "SELECT a.regpid
 			FROM regpatient a
