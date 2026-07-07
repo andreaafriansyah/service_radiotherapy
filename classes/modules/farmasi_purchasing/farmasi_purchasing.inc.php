@@ -5576,7 +5576,7 @@ if ($config_tte != '') {
   
   function sub_act_pesanPO($base)/*{{{*/
   { 
-     if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   $u = new User($base,'auth');
   $u->Q['cmd'] = 'pesan';
@@ -5586,6 +5586,7 @@ if ($config_tte != '') {
     $apidd        = $this->get_var('apidd');
     $nopr_d       = $this->get_var('nopr_d');
     $kode_brg     = $this->get_var('kode_brg');
+    $nama_brg	  = $this->get_var('nama_brg');
     $kode_satuan  = $this->get_var('kode_satuan');
     $is_po_turunan = ($this->get_var('is_po_turunan')=='yes') ? 't':'';
     $jumlah       = $this->get_var('jumlah');
@@ -5653,6 +5654,7 @@ if ($config_tte != '') {
     		$record['kode_spbgb']       = ($is_log != 't') 
           ? $base->dbGetOne("select get_next_kodespbgb('{$jnspo}','".date('Y-m-d H:i:s',strtotime($this->get_var('tgl1')))."', '$is_inpatient')")
           : $base->dbGetOne("select get_next_kodespbgb('{$jnspo}','".date('Y-m-d H:i:s',strtotime($this->get_var('tgl1')))."')");
+       		$kode_spbgb_new = $record['kode_spbgb'];
     		$record['po_id']            = $base->dbGetOne("select nextval('spb_gudang_besar_po_id_seq')");
     		$record['keterangan']       = $this->get_var('keterangan');
     		$record['kode_supp']        = $this->get_var('kode_supp');
@@ -5709,7 +5711,17 @@ if ($config_tte != '') {
             $coa_lab = $base->dbGetOne("SELECT coa_inv FROM mst_kel_brg WHERE kel_brg='PEMERIKSAAN LAB KE LUAR'");
             $tot_credit = 0;
         }
-		
+
+	$kel_brgs = array();
+	$kode_brg_str = "'" . implode("', '", $kode_brg) . "'";
+	$barangs = $base->dbQuery("SELECT kel_brg, kode_brg FROM mst_barang WHERE kode_brg IN ($kode_brg_str)");
+	while(!$barangs->EOF){
+		$kel_brgs[$barangs->fields['kode_brg']] = $barangs->fields['kel_brg'];
+		$barangs->moveNext();
+	}
+
+	$user = $base->dbQuery("SELECT pid, name_real FROM person WHERE pid = ".$this->S['userdata']->pid);
+
         foreach($kode_brg as $id=>$value)
         {
           if (!$ok) break;
@@ -5751,14 +5763,96 @@ if ($config_tte != '') {
 					if($nopr_d[$id]){
             $noregnya = $base->dbGetOne("SELECT d.kode_reg||'-'||d.no_reg FROM spb_gudang_kecil_d a JOIN spb_gudang_kecil b ON (a.kode_po = b.kode_po) JOIN transaksi c ON (b.kode_trans = c.kode_trans) JOIN regpatient d ON (c.noreg = d.regpid) WHERE a.kode_spbgk_d = '".$nopr_d[$id]."'");
           }
+
+	  # mengambil ke harga PR nya
+          # karna ada kemgunkinan perubahan harga di validasi
+          # jika harga pr nya 4000 dan ketika validasi dirubah jadi 5000 maka akan tetap mengambil ke 4000
+          $harga_pr = $base->dbGetOne("SELECT harga_dasar FROM spb_gudang_kecil_d WHERE kode_spbgk_d = '".$nopr_d[$id]."'");
+
+	  $gltid_new = "null";
+	  if($kel_brgs[$kode_brg[$id]] === 'KONSINYASI' && $harga_pr != $harga_satuan[$id]){
+	  	$gltid_new  = $base->dbgetone("SELECT nextval('gl_trans_gltid_seq')");
+	  }
+
           $sql = "INSERT INTO spb_gudang_besar_d 
                         (kode_spbgb_d, po_id, apidd, nomorpr_d, kode_brg, kode_satuan, 
                          banyak, harga_awal, harga_satuan, harga_satuan_curr, 
-                         discount, discount_rp, subtot, ppn, ppnrp, ongkir, gcid, curr_rate,lodid,tipe_barang,kode_pabrik,no_reg)
+                         discount, discount_rp, subtot, ppn, ppnrp, ongkir, gcid, curr_rate,lodid,tipe_barang,kode_pabrik,no_reg, gltid)
                   VALUES(".$kode_spbgb_d.",".$po_id.",".$apidd[$id].",'".$nopr_d[$id]."','".$kode_brg[$id]."','".$kode_satuan[$id]."',
                          ".$jumlah[$id].",".$harga_awal[$id].",".$harga_satuan[$id].",".$harga_curr[$id].",
-                         ".$disc.",".$diskon_rp.",".$subtot_rp[$id].",".$ppn.",".$ppn_rp.",".$ongkir.",".$gcid.",".$curr_rate.",".$lodid_lab.",".$tipe_barang[$id].",'".$kode_pabrik."','".$noregnya."')";
+                         ".$disc.",".$diskon_rp.",".$subtot_rp[$id].",".$ppn.",".$ppn_rp.",".$ongkir.",".$gcid.",".$curr_rate.",".$lodid_lab.",".$tipe_barang[$id].",'".$kode_pabrik."','".$noregnya."',$gltid_new)";
           $ok  = $base->dbquery($sql);
+
+	  # PF-210729-TC84355
+	  # kalo barang konsinyasi dan ada perubahan harga maka buat jurnal selisih
+	  if($ok && $gltid_new != "null" && $kel_brgs[$kode_brg[$id]] === 'KONSINYASI' && $harga_pr != $harga_satuan[$id]){
+		$rec_gl['gltid'] = $gltid_new;
+		$rec_gl['gttid'] = 90;
+		$rec_gl['create_id'] = $user->fields['pid'];
+		$rec_gl['modify_id'] = $user->fields['pid'];
+		$rec_gl['is_posted'] = 't';
+		$rec_gl['description'] = 'Koreksi Jurnal Konsinyasi, '.$kode_spbgb_new.', '.$nama_brg[$id].' PS: '.$user->fields['name_real'];
+
+		$rs_gl = $base->dbQuery("SELECT * FROM gl_trans WHERE gltid = $gltid_new");
+		$sql_gl = $base->db->getInsertSQL($rs_gl,$rec_gl);
+	  	$ok = $base->dbQuery($sql_gl);
+
+		$rs_gld = $base->dbQuery("SELECT * FROM gl_transdetail WHERE 1=2");
+		$rec_gld['gltid'] = $gltid_new;
+		$rec_gld['gttid'] = 90;
+		$rec_gld['coaid'] = 6129;
+		$rec_gld['create_id'] = $user->fields['pid'];
+		$rec_gld['modify_id'] = $user->fields['pid'];
+		$rec_gld['kode_brg'] = $kode_brg[$id];
+		$rec_gld['vol'] = $jumlah[$id];
+		$rec_gld['kode_gk'] = ($is_log == 't') ? 2 : (($is_inpatient == 't') ? 1 : 93);
+		$rec_gld['detailnote'] = 'Koreksi Jurnal Konsinyasi, '.$kode_spbgb_new.', '.$nama_brg[$id].' BRG#'.$kode_brg[$id];
+
+		$rec_gld2 = $rec_gld;
+		$rec_gld2['coaid'] = 5587;
+
+		$selisih = abs($harga_satuan[$id] - $harga_pr) * $jumlah[$id];
+
+		# kalo kenaikan
+		if($harga_satuan[$id] > $harga_pr){
+			$rec_gld['debet'] = $selisih;
+			$rec_gld['credit'] = 0;
+
+			$rec_gld2['debet'] = 0;
+			$rec_gld2['credit'] = $selisih;
+		} else if($harga_satuan[$id] < $harga_pr){
+			$rec_gld['debet'] = 0;
+                        $rec_gld['credit'] = $selisih;
+
+                        $rec_gld2['debet'] = $selisih;
+                        $rec_gld2['credit'] = 0;
+		}
+
+		$rec_gld['debet_curr'] = $rec_gld['debet'];
+		$rec_gld['credit_curr'] = $rec_gld['credit'];
+		$rec_gld2['debet_curr'] = $rec_gld2['debet'];
+                $rec_gld2['credit_curr'] = $rec_gld2['credit'];
+
+		$sqli_gld = $base->db->getInsertSQL($rs_gld, $rec_gld);
+		$ok = $base->dbQuery($sqli_gld);
+
+		$sqli_gld = $base->db->getInsertSQL($rs_gld, $rec_gld2);
+                $ok = $base->dbQuery($sqli_gld);
+
+		# update hna
+		$ppn_hna = $harga_satuan[$id] * 0.11;
+		$ok = $base->dbQuery("UPDATE mst_barang SET harga_beli = ".$harga_satuan[$id].", hna = ".($harga_satuan[$id] + $ppn_hna)." WHERE kode_brg = '".$kode_brg[$id]."'");
+
+		# update harga jual [semua kelas, semua group tarif] periode terakhir
+		$update_harga_jual = $this->_update_harga_jual_all($base, $kode_brg[$id], $harga_satuan[$id] + $ppn_hna);
+		$ok = $update_harga_jual['ok'];
+		if(!$ok){
+			die("<script language='javascript'>
+                                                window.alert('".$update_harga_jual['message']."');
+						history.back();
+                                        </script>");
+		}
+	  }
 				
 	//				if($harga_awal[$id] != $harga_satuan[$id]){
 						$get_satuan_kecil = $base->dbGetOne("SELECT kode_satuan FROM mst_barang WHERE kode_brg = '".$kode_brg[$id]."'");
@@ -6147,7 +6241,7 @@ if ($config_tte != '') {
   
   function sub_act_deletePO($base)/*{{{*/
   {
-    // if($_SESSION['userdata']->pid == 1)$base->db->debug = true; 
+     #if($_SESSION['userdata']->pid == 1)$base->db->debug = true; 
 
   	$po_id   = $this->get_var('po_id');
 	$pid     = $_SESSION['userdata']->pid;
@@ -6206,7 +6300,7 @@ if ($config_tte != '') {
         $revno_old   = $base->dbGetOne("SELECT revno FROM spb_gudang_besar WHERE po_id={$po_id}");
         $kode_po     = $base->dbGetOne("SELECT SUBSTRING(kode_spbgb,1,20) FROM spb_gudang_besar WHERE po_id={$po_id}"); //jika fungsi get_next_spbgb() diubah, yang ini jgn lupa diubah jg
         $revno       = $revno_old+1;
-        
+
         $kode_po = $kode_po.'-CNL'.$revno;
         $ok = $base->dbQuery("INSERT INTO spb_gudang_besar_backup SELECT * FROM spb_gudang_besar WHERE po_id=$po_id");
     
@@ -6216,6 +6310,26 @@ if ($config_tte != '') {
         if($ok)
             $ok = $base->dbQuery("UPDATE spb_gudang_besar_backup SET kode_spbgb='{$kode_po}', note_revisi='{$note_revisi}', petugas_peminta='$petugas', modify_time=now(), create_time=now(), create_id=$pid, modify_id=$pid WHERE po_id=$po_id AND revno=$revno_old");
         
+	if($ok){
+		# delete jurnal selisih
+        	# PF-210729-TC84355
+        	$rs = $base->dbQuery("SELECT gltid FROM spb_gudang_besar_d WHERE po_id=$po_id");
+		while(!$rs->EOF){
+			if($ok){}
+			else{
+				$base->db->rollbackTrans();
+				die("<script language='javascript'>
+                        	window.alert('Proses Hapus Data PO Gagal...!!!');
+                        	window.close();
+                        	window.opener.location.replace('?mod=farmasi_purchasing&cmd=pesanPO&act=acteditPO&po_id={$po_id}&aksi=edit&is_log={$is_log}&is_inpatient={$is_inpatient}&is_lab=$is_lab');
+                		</script>");
+			}
+			if($rs->fields['gltid']){
+				$ok = $base->dbQuery("select reverse_journal_by_gltid(".$rs->fields['gltid'].")");
+			}
+			$rs->moveNext();
+		}
+	}
 
         if($ok)
             $ok = $base->dbQuery("DELETE FROM spb_gudang_besar_d WHERE po_id=$po_id");
@@ -10810,6 +10924,32 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			));
 			die();
 		} /*}}}*/
+
+    function _update_harga_jual_all($base, $kode_brg, $harga_baru){
+    	$periode_id = $base->dbGetOne("SELECT periode_id FROM periode_tarif WHERE is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
+	# handling kalo incase gak ada periode tarif yang aktif
+	if(!$periode_id){
+		return array('ok' => false, 'message' => 'Periode tarif belum di setting!');
+	}
+	$pid = $this->S['userdata']->pid;
+
+	$rs = $base->dbQuery("SELECT * FROM mst_harga_perusahaan WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
+	$ok = true;
+	# kalo ada update, kalo gak ada gausah
+	if(!$rs->EOF){
+		# insert history perubahaan nya
+		$ok = $base->dbQuery("INSERT INTO mst_harga_perusahaan_history SELECT *, $harga_baru, $pid, now(), $harga_baru, 0, 0 FROM mst_harga_perusahaan WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
+
+		# update harga ke harga baru
+		if($ok){
+			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_time = now(), hna = $harga_baru, selling = $harga_baru, margin_persen = 0, margin_rp = 0 
+				WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
+		}
+	}
+	if(!$ok) $message = 'GAGAL! Server internal error.';
+	else $message = 'Update harga jual berhasil!';
+	return array('ok' => $ok, 'message' => $message);
+    }
 }
 
 ?>

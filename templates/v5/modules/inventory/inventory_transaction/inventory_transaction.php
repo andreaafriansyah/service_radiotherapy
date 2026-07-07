@@ -181,6 +181,7 @@ class inventory_transaction extends inventory
     $rs_gl_d_ins = $base->dbquery("SELECT * FROM gl_transdetail WHERE 1=2");
     $fields_change = ($rawat_inap=='t' || $mydept == 18)?'coa_cogs_inpatient':'coa_cogs';
     $ok = true;
+
     foreach ($data['items'] as $k=>$v)
     {
       $kd_brg = $v['kode_brg'];
@@ -191,12 +192,12 @@ class inventory_transaction extends inventory
       $filter_exp = ($data['gttid']=='59')?"":" AND a.reff_date > DATE(NOW())";
 
       $sql = "SELECT a.kode_brg,c.coa_inv,c.{$fields_change},a.kode_satuan, a.reff_date,SUM(a.vol) AS volume_sisa
-            ,b.nama_brg
+            ,b.nama_brg, c.kel_brg
           FROM inventory_daily a ,mst_kel_brg c, mst_barang b 
           WHERE a.kode_brg=b.kode_brg  {$filter_exp} AND b.kel_brg = c.kel_brg
             AND a.kode_brg = '{$kd_brg}' AND a.kode_gk={$v['kode_gk']}
             AND date(a.trans_date) <= date(now()) 
-          GROUP BY a.kode_brg,c.coa_inv,c.{$fields_change},a.kode_satuan, a.reff_date,b.nama_brg
+          GROUP BY a.kode_brg,c.coa_inv,c.{$fields_change},a.kode_satuan, a.reff_date,b.nama_brg, c.kel_brg
           HAVING SUM(a.vol) > 0
           ORDER BY a.kode_brg, a.reff_date";
       $rs_gl_d = $base->dbquery($sql);
@@ -231,6 +232,19 @@ class inventory_transaction extends inventory
           }
           else
               $pKurangi = $pIsi;
+
+	  # PF-210729-TC84355
+	  # kalo konsinyasi ambil ke PO terakhir
+	  if($rs_gl_d->fields['kel_brg'] === 'KONSINYASI'){
+	  	$harga_last_po = $base->dbGetOne("SELECT b.harga_satuan
+			FROM spb_gudang_besar a
+			JOIN spb_gudang_besar_d b ON b.po_id = a.po_id
+			WHERE b.kode_brg = '$kd_brg' AND b.kode_satuan = '".$rs_gl_d->fields['kode_satuan']."'
+			ORDER BY a.create_time DESC LIMIT 1");
+		if($harga_last_po && $harga_last_po > 0){
+			$hargaratarata = $harga_last_po;
+		}
+	  }
 
           //inv         
           $rec_gl_d                    = array();
