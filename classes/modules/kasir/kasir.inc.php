@@ -9844,6 +9844,76 @@ if ($this->S['userdata']->pid == 1) {
     }
     // [AI] END
 
+    // otorisasi_cetak_ulang_kwitansi_dp[AI] START
+    /**
+     * AJAX: versi sub_log_cetak_kwitansi() di atas, untuk kuitansi DP/PU
+     * (mod=kasir_preview_kwitansi_dp). Histori disimpan di tabel terpisah
+     * histori_print_kwitansi_dp karena histori_print_kwitansi.bpid dipakai
+     * di tempat lain sebagai literal numerik (lihat laporan_print_kwitansi),
+     * sehingga tidak aman diisi identitas DP/PU (bpdid/bppid).
+     */
+    function sub_log_cetak_kwitansi_dp($base)
+    {
+        $otorisasi_aktif = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'otorisasi_cetak_ulang_kwitansi'");
+        if ($otorisasi_aktif != 't')
+        {
+            die('OK');
+        }
+
+        $tipe         = $this->get_var('tipe', 'DP', 'txt');
+        $bpdid        = $this->get_var('bpdid', '', 'int');
+        $bppid        = $this->get_var('bppid', '', 'int');
+        $regpid       = $this->get_var('regpid', '', 'int');
+        $pid          = $this->get_var('pid', '', 'int');
+        $otorisasi_id = $this->get_var('otorisasi_id', '', 'int');
+
+        if ($tipe == 'PU')
+        {
+            $jml_print = $base->dbGetOne("SELECT count(id_kwi_print) FROM histori_print_kwitansi_dp WHERE tipe = 'PU' AND bppid = '$bppid'");
+        }
+        else
+        {
+            $jml_print = $base->dbGetOne("SELECT count(id_kwi_print) FROM histori_print_kwitansi_dp WHERE tipe = 'DP' AND bpdid = '$bpdid'");
+        }
+
+        if ($jml_print >= 1 && !$otorisasi_id)
+        {
+            die('NEED_AUTH');
+        }
+
+        $base->kcfg['soft_error'] = true;
+        $base->db->beginTrans();
+
+        $record = array();
+        $record['tipe']         = $tipe;
+        $record['bpdid']        = $bpdid ? $bpdid : null;
+        $record['bppid']        = $bppid ? $bppid : null;
+        $record['regpid']       = $regpid;
+        $record['pid']          = $pid;
+        $record['print_no']     = $jml_print + 1;
+        $record['create_id']    = $_SESSION['userdata']->pid;
+        $record['is_otorisasi'] = $otorisasi_id ? 't' : 'f';
+        $record['otorisasi_id'] = $otorisasi_id ? $otorisasi_id : null;
+
+        $sql  = "SELECT * FROM histori_print_kwitansi_dp WHERE 1 = 2";
+        $rs   = $base->dbQuery($sql);
+        $sqli = $base->db->GetInsertSQL($rs, $record);
+        $ok   = $base->dbQuery($sqli);
+
+        if (!$ok)
+        {
+            $base->db->rollBackTrans();
+        }
+        else
+        {
+            $base->db->commitTrans();
+        }
+        $base->kcfg['soft_error'] = false;
+
+        die($ok ? 'OK' : 'ERROR');
+    }
+    // otorisasi_cetak_ulang_kwitansi_dp[AI] END
+
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
 	{
