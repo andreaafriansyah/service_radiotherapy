@@ -18794,7 +18794,7 @@ $tpl->assignDynamic('row', array(
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
 	    ib.type_name, ii.type_name as type_name_2,
-	    (CASE WHEN amp.amsid is not null THEN a.cost_dr ELSE 0 END) AS cost_dr_payment
+	    (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END) AS cost_dr_payment
           FROM bill_patient_row a
           LEFT JOIN regpatient r ON r.regpid = a.regpid
           LEFT JOIN person p ON p.pid = r.pid
