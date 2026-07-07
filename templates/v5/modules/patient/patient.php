@@ -2408,6 +2408,9 @@
         $record['kode_provider']              = $rs_info->fields['kode_provider'];
         $record['nama_provider']              = $rs_info->fields['nama_provider'];
         $record['alamat_provider']            = $rs_info->fields['alamat_provider'];
+        // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] START
+        $record['coorperate_id']              = $rs_info->fields['coorperate_id'];
+        // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] END
         $record['reg_date']                   = "now()";
         $record['kartu_pasien']               = 'f';
         $record['bebas_biaya_reg']            = 't';
@@ -2687,6 +2690,9 @@
           $record['kode_provider']              = $rs_info->fields['kode_provider'];
           $record['nama_provider']              = $rs_info->fields['nama_provider'];
           $record['alamat_provider']            = $rs_info->fields['alamat_provider'];
+          // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] START
+          $record['coorperate_id']              = $rs_info->fields['coorperate_id'];
+          // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] END
           $record['reg_date']                   = "now()";
           $record['kartu_pasien']               = 'f';
           $record['bebas_biaya_reg']            = 't';
