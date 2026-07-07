@@ -2273,7 +2273,12 @@ class kasir extends modules
 		$is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid=".$regpid);
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
-		
+
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		$fgid_penjamin_reg = $base->dbGetOne("SELECT b.fgid FROM regpatient a JOIN insurance_firm b ON a.ifirm_id = b.ifirm_id WHERE a.regpid = ".$regpid);
+		$is_penjamin_inhealt = ($fgid_penjamin_reg == 3);
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
 		/*--- Condition below is to assign autoprint ---*/
 		/*--- Dadan : untuk brawijaya ga kpake --- */
 		if($this->get_var('bpidprint')!='' && $is_inp=='f' && 1==2) // 1==2 biar ga masuk kondisi tsb
@@ -2559,9 +2564,12 @@ class kasir extends modules
 			}
 	
 			$paybillfirm = '';
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			$paybillfirm_inhealt = '';
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			//print_r($rs->fields);
 			//var_dump($rs->fields['ifirm']);
-			if ($rs->fields['ifirm']) 
+			if ($rs->fields['ifirm'])
 			{
 				$dijamin='true';
 				$showBtnFirm = true;
@@ -2592,8 +2600,16 @@ class kasir extends modules
 							</td>
                        </tr>-->'."\n";
 					   
-					$paybillfirm2 ='<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&' . MYSID .'\');return false;" 
+					$paybillfirm2 ='<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&' . MYSID .'\');return false;"
 					   		name="button" type="button" id="buttonsRed"  value="Print Detail Penjamin" style="display:{DISP_BUTTON};">';
+
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+					if ($is_penjamin_inhealt)
+					{
+						$paybillfirm_inhealt = '<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&is_inhealt=t&' . MYSID .'\');return false;"
+							name="button" type="button" id="buttonsRed"  value="PRINT DETAIL INHEALT" style="display:{DISP_BUTTON};">';
+					}
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 /*					$paybillfirm = '<tr> 
                        <td align="center">
 					   <a href="print.php?mod=kasir_preview_bill_rekap&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&is_rekap=1&tipe='.$tipe.'&' . MYSID .'" 
@@ -2703,6 +2719,9 @@ if ($this->S['userdata']->pid == 1) {
 					'PAYBILLALL'		=> $paybillall,	
 					'PAYBILLFIRM_2'   	=> $paybillfirm2,
 					'PAYBILLALL_2'		=> $paybillall2,
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+					'PRINT_INHEALT'		=> $paybillfirm_inhealt,
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
                     'DIJAMIN'           => $dijamin,
                     'VDISP_STAT'        => $display_status,
 					'BILL_FIRM'         => $print_bill_firm,
