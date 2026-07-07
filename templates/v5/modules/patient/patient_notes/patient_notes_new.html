@@ -351,6 +351,11 @@ function setupTidakAdaAlergi(el){
                       <a href="#tabResumeMpp" data-toggle="tab" id="resumempp-tab">{{Resume MPP}}</a>
                         </form>
                     </li>
+                    <!-- FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START -->
+                    <li>
+                      <a href="#tabImunisasi" data-toggle="tab" id="imunisasi-tab">{{Imunisasi}}</a>
+                    </li>
+                    <!-- FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END -->
                     <!-- <div style="float: right; display: {disp_next}">
                       <a href="index5.php#m/doctor/doctor_worklist/" class="btn btn-primary btn-md" rel="tooltip" data-placement="top" data-original-title="Next Patient" id="callPatient"><i class="fa fa-location-arrow"></i> Next Patient</a>
                     </div> -->
@@ -539,6 +544,10 @@ function setupTidakAdaAlergi(el){
                       <input type="button" name="rencana_kontrol" id="rencana_kontrol" value="{{Rencana Kontrol}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_BPJS};" data-sep="{SEP}">
 
                       <!-- E: icare_jkn -->
+
+                      <!-- Rencana kontrol Non JKN-->
+                      <input type="button" name="rencana_kontrol_non_jkn" id="rencana_kontrol_non_jkn" value="{{Rencana Kontrol}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_RK};" data-regpid="{REGPID}">
+
                       <div class="margin-top-10" style="margin-left: 7px">
                         <select class="input-sm" name="tipe_user" id="tipe_user" style="background-color: white;font-size: 13px;">
                           <option value="0">SEMUA TIPE USER</option>
@@ -749,6 +758,26 @@ function setupTidakAdaAlergi(el){
                         <ul class="neutral-list font-xs col-xs-12 col-sm-12 col-lg-12" id="listResumeMPP"></ul>
                       </div>
                     </div>
+
+                    <!-- FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START -->
+                    <div class="tab-pane" id="tabImunisasi">
+                      <table id="tblListImunisasi" class="table table-striped table-hover font-xs" width="100%">
+                        <thead>
+                          <tr>
+                            <th></th>
+                            <th align="center">{{Tanggal}}</th>
+                            <th align="center">{{No Registrasi}}</th>
+                            <th align="center">{{Dokumen}}</th>
+                            <th align="center">{{User Input}}</th>
+                            <th align="center"></th>
+                          </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot></tfoot>
+                      </table>
+                      <div class="margin-10v imunisasi-content"></div>
+                    </div>
+                    <!-- FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END -->
 
                     <div class="tab-pane" id="tabTipeMpp">
                     </div>

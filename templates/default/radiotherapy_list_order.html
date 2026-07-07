@@ -317,6 +317,11 @@ function get_neworder()
                         <li><a title="Cetak Label" href="" onclick="NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid={REGPID}&romid={V_ROMID}&roid={V_ROID}&{SID}','yes');return false;">Cetak Label</a></li>
                         <li><a title="Cetak Gelang" href="" onclick="NewWindow('cetak.php?mod=wirstband2&pid={VPID}&regpid={VREGPID}&{SID','', 600, 400,'yes');return false;">Cetak Gelang</a></li>
 												<li><a href='#' onclick="peminjam('{V_ROMID}', '{VREGPID}');" title="Print Pengantar">Pinjaman Hasil</a></li>
+                        <!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START -->
+                        {BTN_PACS}
+                        {BTN_EKSP}
+                        {BTN_LABEL_PACS}
+                        <!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
                         {IMG}
                         {IMG2}
                       </ul>

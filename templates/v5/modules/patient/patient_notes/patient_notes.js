@@ -742,6 +742,14 @@ var PatientNotes = {
     });
     // E: rencana_kontrol
 
+    // B: rencana_kontrol_non_jkn
+    $(document).off('click','#rencana_kontrol_non_jkn').on('click','#rencana_kontrol_non_jkn',function(){
+      	var regpid = $(this).data('regpid');
+      	NewWindow("index.php?mod=perjanjian_noauth&cmd=rencana_kontrol_non_jkn_add&regpid="+regpid+"&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+	      return false;
+    });
+    // E: rencana_kontrol_non_jkn
+
     /* tampilkan semua data SOAP / all data soap */
     $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
 
@@ -1378,6 +1386,42 @@ $('#tabResume .resume-content').load(
       }
     });
 
+    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+    /* View Imunisasi — buka popup viewAskepForm */
+    $(document).off('click', '#btnViewDocImunisasi').on('click', '#btnViewDocImunisasi', function(){
+      var url = $(this).attr('data-url');
+      var w = window.parent.screen.width, h = window.parent.screen.height;
+      var jendela = window.open(url, 'viewImunisasi', 'menubar=no,resizable=yes,scrollbars=yes,width='+(w-15)+',height='+(h-60));
+      jendela.moveTo(0, 0);
+      if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+    });
+
+    /* Print Imunisasi — buka popup printAskepForm */
+    $(document).off('click', '#btnPrnDocImunisasi').on('click', '#btnPrnDocImunisasi', function(){
+      var url = $(this).attr('data-url');
+      var w = window.parent.screen.width, h = window.parent.screen.height;
+      var jendela = window.open('', 'prnImunisasi', 'menubar=no,resizable=yes,scrollbars=yes,width='+(w-15)+',height='+(h-60));
+      jendela.location.replace(url);
+      jendela.moveTo(0, 0);
+      if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+    });
+
+    /* tab Imunisasi */
+    $('#soap-content #imunisasi-tab').off('click').on('click', function(){
+      t.setImunisasiTab();
+
+      if (_interval) {
+        clearInterval(_interval);
+      }
+      _interval = setInterval(function(){ t.setImunisasiTab(); }, 30000);
+
+      $('#tabImunisasi .imunisasi-content').load(
+        _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid=890&only_form_askep=1&caller=resume',
+        {}, function(res, stat, xhr) {}
+      );
+    });
+    // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+
     /* hapus catatan perawat */
     $(document).off('click', '#delCatper').on('click', '#delCatper', function(){
       var id = $(this).attr('data-id');
@@ -1805,24 +1849,49 @@ $('#tabResume .resume-content').load(
 
     //if( is_jamin == 0 ) {
       var ctn = undefined;
-      if ( INP == 't' || DEPT == 18 ) {
+      if ( INP == 't' ) {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_ranap&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
                 } 
+
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
+
+              });
+      } else if(DEPT == 18){
+        ctn = $('<div class="modal-body">')
+              .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form_igd&from=soap&regpid='+REGPID, function(res, stat, xhr){
+                var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
+
+                if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
+                  $('#diagnosa_perujuk').text(icd);
+                } 
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       } else {
         ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_konsul_form&from=soap&regpid='+REGPID, function(res, stat, xhr){
                 var icd = $('textarea[name=DIAGNOSIS]').val().trim();
+                var icd_ft = $('textarea[name=DIAGNOSIS_FREETEXT]').val().trim();
 
                 if( icd.trim() != 'No Diagnosis' && icd.trim() != '' ) {
                   $('#diagnosa_perujuk').text(icd);
-                } 
+                }
+                
+                if(icd_ft.trim() != '' ) {
+                  $('#diagnosa_ft').text(icd_ft);
+                }
 
               });
       }
@@ -1843,7 +1912,9 @@ $('#tabResume .resume-content').load(
       var tipe = $('#jenis-konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
+      
 
       if(tipe == 'alih_rawat'){
         if ( tipe == '' || tgl == '' || dsid == '' || diag == '' || cttn == '') {
@@ -1867,22 +1938,24 @@ $('#tabResume .resume-content').load(
         }
       }
 
-
       var data = {
         cmd: 'apiSaveKonsulTemp',
         regpid: REGPID,
         tipe_regis: tipe,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
+        diagnosa_ft: diag_ft,
         catatan: cttn,
         inp: 't'
       };
     } else {
-      var tipe = $('#tipe_regis:checked').val();
+      var tipe = $('#jenis_pelayanan:checked').val();
       var tgl  = $('#tgl_konsul').val();
       var dsid = $('#konsul_dsid').val();
       var diag = $('#diagnosa_perujuk').val();
+      var diag_ft = $('#diagnosa_ft').val();
       var cttn = $('#catatan').val();
+      var is_rujuk = $('#tipe_konsul').is(':checked');
 
       if ( tipe == '' || tgl == '' || dsid == '' || diag == '' ) {
         $.bigBox({
@@ -1901,7 +1974,9 @@ $('#tabResume .resume-content').load(
         tgl_konsul: tgl,
         konsul_dsid: dsid,
         diagnosa_perujuk: diag,
-        catatan: cttn
+        diagnosa_ft: diag_ft,
+        catatan: cttn,
+        is_rujuk: is_rujuk
       };
     }
 
@@ -2889,8 +2964,57 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               lab_ppids[id]  = ppid;
             });
 
+	    var lab_pa_bahan_berasal = $('input[name="lab_pa_bahan_berasal"]:checked').val();
+            var lab_pa_bahan_berasal_lain = $('#lab_pa_bahan_berasal_lain').val();
+            var lab_pa_lokasi_sakit = $('#lab_pa_lokasi_sakit').val();
+            var lab_pa_mulai_fiksasi = $('input[name="lab_pa_mulai_fiksasi"]:checked').val();
+            var lab_pa_reagen_fiksasi = $('input[name="lab_pa_reagen_fiksasi"]:checked').val();
+            var lab_pa_reagen_fiksasi_lain = $('#lab_pa_reagen_fiksasi_lain').val();
+
+	    var lolos = true;
+            $.ajax({
+                    url : _PATH + '/modules/patient/medical_support',
+                    data : {cmd: 'checkRequiredLpid', lpids: lab_ids},
+                    type : 'get',
+                    dataType: 'JSON',
+                    async: false,
+                    success : function(dt) {
+                            if(dt.success==false) {
+                                    $.bigBox({
+                                            title : "Error",
+                                            content : dt.msg,
+                                            color : "#C46A69",
+                                            icon : "fa fa-warning shake animated",
+                                            timeout : 8000
+                                    });
+                                    return false;
+                            } else {
+                                    if(dt.ada == true){
+                                            if(lab_pa_bahan_berasal == '' || lab_pa_lokasi_sakit == '' || lab_pa_mulai_fiksasi == '' || lab_pa_reagen_fiksasi == ''){
+                                                    $.bigBox({
+                                                            title : "Inputan belum lengkap",
+                                                            content : "Silahkan lengkapi terlebih dahulu inputan nya.",
+                                                            color : "#C46A69",
+                                                            icon : "fa fa-warning shake animated",
+                                                            timeout : 8000
+                                                    });
+                                                    lolos = false;
+                                            }
+                                    }
+                            }
+                    },
+                    error: function() {
+                            alert('Failed!');
+                    }
+            });
+
+            if(lolos == false){
+                    return false;
+            }
+
             /* save ke temp table */
             var checksum = $('#checksum').val();
+            // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
             var data = {
               cmd: 'saveTempDataSoapArray',
               regpid: REGPID,
@@ -2905,8 +3029,17 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               notes: nk_lab,
               doc_id: lab_tester,
               checksum: checksum,
-              is_pa: 't'
+              is_pa: 't',
+              data_json: JSON.stringify({
+                bahan_berasal: lab_pa_bahan_berasal || '',
+                bahan_berasal_lain: lab_pa_bahan_berasal_lain || '',
+                lokasi_sakit: lab_pa_lokasi_sakit || '',
+                mulai_fiksasi: lab_pa_mulai_fiksasi || '',
+                reagen_fiksasi: lab_pa_reagen_fiksasi || '',
+                reagen_fiksasi_lain: lab_pa_reagen_fiksasi_lain || ''
+              })
             };
+            // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
             $.get(_PATH + '/modules/patient/patient_notes', data, function(d){
               if ( d.success ) {
                 $('#checksum').text(d.checksum);
@@ -4519,6 +4652,26 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
                             $('#cek_perj_lab_pa').prop('checked', true);
                             $('#tgl_perj_lab_pa').val(vv.perj);
                           }
+
+                          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] START
+                          /* set field spesifik lab PA dari data_json */
+                          if ( vv[0].data_json ) {
+                            var labPaJson = typeof vv[0].data_json === 'string' ? JSON.parse(vv[0].data_json) : vv[0].data_json;
+
+                            if ( labPaJson.bahan_berasal )
+                              $('input[name="lab_pa_bahan_berasal"][value="' + labPaJson.bahan_berasal + '"]').prop('checked', true);
+                            if ( labPaJson.bahan_berasal_lain )
+                              $('#lab_pa_bahan_berasal_lain').val(labPaJson.bahan_berasal_lain);
+                            if ( labPaJson.lokasi_sakit )
+                              $('#lab_pa_lokasi_sakit').val(labPaJson.lokasi_sakit);
+                            if ( labPaJson.mulai_fiksasi )
+                              $('input[name="lab_pa_mulai_fiksasi"][value="' + labPaJson.mulai_fiksasi + '"]').prop('checked', true);
+                            if ( labPaJson.reagen_fiksasi )
+                              $('input[name="lab_pa_reagen_fiksasi"][value="' + labPaJson.reagen_fiksasi + '"]').prop('checked', true);
+                            if ( labPaJson.reagen_fiksasi_lain )
+                              $('#lab_pa_reagen_fiksasi_lain').val(labPaJson.reagen_fiksasi_lain);
+                          }
+                          // FT-222002-TC86154-CR_2360_-_Penyesuaian_Order_Lab_PA[AI] END
                         }
                         else if ( kk == 'rad' )
                         {
@@ -5761,6 +5914,113 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
     });
   },
 
+  // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
+  setImunisasiTab: function(){
+    var t = this;
+    $.ajax({
+      url     : _PATH+'/modules/patient/patient_medical_document',
+      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, alid: 890, tipe: 'pid'},
+      type    : 'GET',
+      dataType: 'JSON',
+      error   : function(req, stat, err){
+        alert('Something wrong while retrieving data');
+        return false;
+      },
+      success : function(data, text){
+        if (data.status == 'expired') {
+          getToken(_JWT, 'PatientNotes', 'setImunisasiTab', {});
+          return false;
+        } else {
+          if (!$.fn.DataTable.isDataTable('#tblListImunisasi')) {
+            t.setDatatableImunisasi(data);
+          } else {
+            $('#tblListImunisasi').DataTable().clear().draw();
+            $('#tblListImunisasi').DataTable().rows.add(data);
+            $('#tblListImunisasi').DataTable().draw();
+          }
+        }
+      },
+      async : false,
+      cache : false
+    });
+  },
+
+  setDatatableImunisasi: function(data){
+    var breakpointDefinition = {
+      tablet: 1024,
+      phone: 480
+    };
+    var datatableHelper = undefined;
+    $('#tblListImunisasi').dataTable({
+      "sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f>>"+
+            "t"+
+            "<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6 hidden'p>>",
+      "autoWidth": true,
+      "oLanguage": {
+        "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+      },
+      "preDrawCallback": function(){
+        if (!datatableHelper) {
+          datatableHelper = new ResponsiveDatatablesHelper($('#tblListImunisasi'), breakpointDefinition);
+        }
+      },
+      "rowCallback": function(nRow){
+        datatableHelper.createExpandIcon(nRow);
+      },
+      "drawCallback": function(oSettings){
+        datatableHelper.respond();
+      },
+      "data": data,
+      "columnDefs": [
+        { "targets": [0], "visible": false },
+        {
+          "render": function(data, type, row, meta){
+            return row[11]; // no_reg
+          },
+          "targets": [2]
+        },
+        {
+          "render": function(data, type, row, meta){
+            return row[2]; // listname (nama dokumen)
+          },
+          "targets": [3]
+        },
+        {
+          "render": function(data, type, row, meta){
+            return row[5]; // input_by
+          },
+          "targets": [4]
+        },
+        {
+          "render": function(data, type, row, meta){
+            var arr    = row[0].split('|');
+            var adlid  = arr[0];
+            var alid   = arr[1];
+            var pid    = arr[2];
+            var regnum = arr[3];
+            var regpid = arr[4];
+            var is_scan         = arr[5];  // arr[6]=is_upload (dilewati)
+            var is_old_templates = arr[11];
+
+            var url     = _PATH + '/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+            var url_prn = _PATH + '/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+
+            tpl1 = $.parseHTML(tplBtnViewDoc.innerHTML.trim());
+            tpl1 = $(tpl1).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-scan': is_scan, 'data-url': url, 'data-old_templates': is_old_templates, 'id': 'btnViewDocImunisasi'});
+
+            tpl2 = $.parseHTML(tplBtnPrnDoc.innerHTML.trim());
+            tpl2 = $(tpl2).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-url': url_prn, 'id': 'btnPrnDocImunisasi'});
+
+            return tpl1[0].outerHTML + tpl2[0].outerHTML;
+          },
+          "targets": [5]
+        },
+        { className: "text-center", "targets": [1, 5] }
+      ]
+    });
+  },
+  // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
+
 
   setResumeTab: function(){
     $.ajax({
@@ -6367,8 +6627,8 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                         txt_order += z;
 
                           console.log('txt_order', txt_order);
-                      console.log('txt_konsul',   x );  
-                      console.log('w', z);  
+                          console.log('txt_konsul',   x );  
+                          console.log('w', z);  
 
                       if( w == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);

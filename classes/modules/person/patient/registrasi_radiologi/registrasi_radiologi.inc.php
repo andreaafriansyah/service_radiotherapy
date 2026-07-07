@@ -373,6 +373,8 @@ class Registrasi_Radiologi extends Patient
     $tpl->assign('additem',$add);
     // looping data tindakan radiologi
 	
+    } else {
+            $tpl->assign('additem',$add);
     }
 
     $this->tpl = $tpl;

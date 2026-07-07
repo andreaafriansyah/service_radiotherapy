@@ -115,6 +115,7 @@ class ugd extends Modules
 								$base->getLang('Data kunjungan Per Dokter') => '?mod=report_igd2&'.MYSID,
 								$base->getLang('Data kunjungan Per Pasien') => '?mod=rekap_per_pasien_igd&'.MYSID,
 							)),
+							$base->getLang('Triase') => array('daftar_tunggu_pasien_igd.png','?mod=triase_igd&' . MYSID),
 							//$base->getLang('Pemakaian Ambulan dan Pemulasaraan Jenazah')     => array('ambulan.png','?is_inp=f&is_bebas=f&is_lab=t&mod=ambulance_j_order&'.MYSID),
 	 				 );
 	$mod = $this->get_var('mod');
@@ -1220,6 +1221,814 @@ $findLatestSOAP->moveNext();
 
 			$this->tpl = $tpl;
 		} /*}}}*/
+
+		function sub_triase_igd($base)
+		{
+			#if($this->S['userdata']->pid == 1) $base->db->debug = 1;
+			$is_excel = $this->get_var('mode') == 'is_excel';
+			$is_print = $this->get_var('mode') == 'is_print';
+			
+			if ($is_excel) {
+				header('content-type: application/vnd.ms-excel');
+				header('Content-Disposition: attachment; filename=triase_list.xls');
+				$tpl = $base->_get_tpl('triase_igd_prn.html');
+				
+				$filename = $base->kcfg['basedir']."/images/style.css";
+				$fd = fopen($filename, "r");
+				$css = fread($fd, filesize($filename));
+				fclose($fd);
+				
+				$tpl->assign('STYLE.CSS', $css);
+				$this->no_format_money = true;
+				$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+				$tpl->assign('XLSHIDE', '');
+				$tpl->assign('XLSHIDE_2', '');
+			} elseif ($is_print) {
+				$tpl = $base->_get_tpl('triase_igd_prn.html');
+				$this->info_rs($base, $tpl);
+			} else {
+				$tpl = $base->_get_tpl('triase_igd.html');
+			}
+
+			$tpl->defineDynamicBlock(array('row_belum_triase', 'row_sudah_triase'));
+			
+			$dp = new dateparse;
+			
+			$nama = trim($this->get_var('srcnama', ''));
+			$pid = trim($this->get_var('srcrm', ''));
+			$nik = trim($this->get_var('cari_nik', ''));
+			$start = $this->get_var('tgl1', date('01-m-Y'));
+			$end = $this->get_var('tgl2', date('d-m-Y'));
+			$status_triase = $this->get_var('status_triase', ''); // belum, sudah, all
+			$doctor_id = $this->get_var('doctor_id', '');
+			
+			$mypid = str_replace("9000-", "", $pid);
+			$pid2 = preg_replace("/\D/", "", $mypid);
+			
+			if ($pid2 > 2147483647) {
+				die('<script language="javascript">
+					alert("'.$base->getLang('Masukkan No. RM dengan benar !').'");
+					window.location.replace("?mod=triase_igd&'.MYSID.'");
+				</script>');
+			}
+
+			$addSQL = "";
+			
+			if ($nama != '') {
+				$addSQL .= " AND LOWER(p.name_real) LIKE LOWER('%".$nama."%') ";
+			}
+			
+			if ($pid != '') {
+				$addSQL .= " AND r.pid = '".$pid2."'";
+			}
+			
+			if ($nik != '') {
+				$addSQL .= " AND pt.nik LIKE '%".$nik."%'";
+			}
+			
+			if ($start != '') {
+				$w_date = " AND DATE(pt.waktu_kedatangan) BETWEEN 
+							TO_DATE('".$start."', 'DD-MM-YYYY') AND 
+							TO_DATE('".$end."', 'DD-MM-YYYY')";
+			} else {
+				$w_date = " AND DATE(pt.waktu_kedatangan) <= TO_DATE('".$end."', 'DD-MM-YYYY')";
+			}
+			
+			if ($doctor_id != '') {
+				$addSQL .= " AND pt.doctor_id = '".$doctor_id."'";
+			}
+
+			$sql_cb = "SELECT name_real, pid AS doc_id FROM person WHERE is_doctor IS TRUE OR pid = 1 OR is_nurse IS TRUE ORDER BY name_real";
+			$rs_cb = $base->dbQuery($sql_cb);
+
+			$cmbdoc = $rs_cb->getmenu2('doctor_id', $doctor_id, true, false, 0, 'id="doctor_id" class="textbox" style="width:100%;"');
+
+			$login = $this->S['userdata']->pid;
+			$rs_cb2      = $base->dbQuery($sql_cb);
+    		$cmbdoc_modal = $rs_cb2->getmenu2('modal_add_doctor_id', $login, true, false, 0,'id="modal_add_doctor_id" class="textbox" style="width:100%;"');
+
+			// Main SQL - Belum Triase
+			$sql_belum = "SELECT 
+							pt.ptrid, 
+							pt.pid, 
+							pt.regpid, 
+							pt.triase_id,
+							COALESCE(p.nat_id_nr,pt.nik) as nik,
+							pt.name_real,
+							pt.jenis_kelamin,
+							pt.tahun_lahir,
+							COALESCE(EXTRACT(YEAR FROM AGE(p.date_birth))::VARCHAR, pt.umur) as umur,
+							pt.waktu_kedatangan,
+							COALESCE(p.name_real, pt.name_real) as nama_lengkap,
+							COALESCE(d.name_real, '') as nama_dokter,
+							pt.is_triase,
+							pt.create_time,
+							r.no_reg,
+							r.status as status_regpid
+						FROM patient_triase pt
+						LEFT JOIN person p ON pt.pid = p.pid
+						LEFT JOIN person d ON pt.doctor_id = d.pid
+						LEFT JOIN regpatient r ON pt.regpid = r.regpid
+						WHERE pt.is_triase = FALSE
+						AND pt.tahun_lahir IS NOT NULL
+						$w_date
+						$addSQL
+						ORDER BY pt.waktu_kedatangan DESC";
+
+			// Main SQL - Sudah Triase
+
+			$sql_sudah = "SELECT 
+							pt.ptrid, 
+							pt.pid, 
+							pt.regpid, 
+							pt.triase_id,
+							COALESCE(p.nat_id_nr, pt.nik) as nik,
+							pt.name_real,
+							pt.jenis_kelamin,
+							pt.tahun_lahir,
+							COALESCE(EXTRACT(YEAR FROM AGE(p.date_birth))::VARCHAR, pt.umur) as umur,
+							pt.waktu_kedatangan,
+							COALESCE(p.name_real, pt.name_real) as nama_lengkap,
+							COALESCE(d.name_real, '') as nama_dokter,
+							pt.is_triase,
+							pt.create_time,
+							pt.triase_label,
+							pt.kategori_ats,
+							r.no_reg,
+							r.status as status_regpid
+						FROM patient_triase pt
+						LEFT JOIN person p ON pt.pid = p.pid
+						LEFT JOIN person d ON pt.doctor_id = d.pid
+						LEFT JOIN regpatient r ON pt.regpid = r.regpid
+						WHERE pt.is_triase IS TRUE
+						AND pt.tahun_lahir IS NOT NULL
+						$w_date
+						$addSQL
+						ORDER BY pt.waktu_kedatangan DESC";
+
+			// Execute queries
+			//if ($is_excel || $is_print) {
+				$rs_belum = $base->dbQuery($sql_belum);
+				$rs_sudah = $base->dbQuery($sql_sudah);
+			/*} else {
+				// With pagination
+				$p = new TeraNavbar($base, 'row');
+				$maxnum = 20;
+				$rs_belum = $p->Execute($sql_belum, $maxnum, $maxnum);
+				$rs_sudah = $p->Execute($sql_sudah, $maxnum, $maxnum);
+				
+				$links = $p->getlinks("all", "on");
+				$l = "";
+				for ($y = 0; $y < count($links); $y++) {
+					$l .= $links[$y];
+				}
+				$tpl->assign('PREVNEXT', $l);
+			} */
+
+			// Count totals
+			$sql_count_all = "SELECT COUNT(*) as total FROM patient_triase pt WHERE pt.tahun_lahir IS NOT NULL";
+			$sql_count_belum = "SELECT COUNT(*) as total FROM patient_triase pt WHERE pt.is_triase = FALSE AND pt.tahun_lahir IS NOT NULL";
+			$sql_count_sudah = "SELECT COUNT(*) as total FROM patient_triase pt WHERE pt.is_triase = TRUE AND pt.tahun_lahir IS NOT NULL";
+			
+			$count_all = $base->dbGetOne($sql_count_all);
+			$count_belum = $base->dbGetOne($sql_count_belum);
+			$count_sudah = $base->dbGetOne($sql_count_sudah);
+
+			// Assign template variables
+			$tpl->assign(array(
+				'MSG' => $base->getLang("Triase IGD"),
+				'TOTAL_COUNT' => $count_all,
+				'TOTAL_BELUM_TRIASE' => $count_belum,
+				'TOTAL_SUDAH_TRIASE' => $count_sudah,
+				'PERIODE' => $base->getLang('Periode'),
+				'NAMA' => $base->getLang('Nama'),
+				'NIK' => $base->getLang('NIK'),
+				'RM' => $base->getLang('No RM'),
+				'DOKTER' => $base->getLang('Petugas yang Menangani'),
+				'CARI' => $base->getLang('Cari'),
+				'RESET' => $base->getLang('Reset'),
+				'BUAT_TRIASE' => $base->getLang('Buat Triase'),
+				'EDIT' => $base->getLang('Edit'),
+				'HAPUS' => $base->getLang('Hapus'),
+				'VACT' => '?mod=triase_igd&'.MYSID,
+				'srcnama' => $nama,
+				'srcrm' => $pid,
+				'cari_nik' => $nik,
+				'tgl1' => $start,
+				'tgl2' => $end,
+    			'CMBDOC' => $cmbdoc,
+				'CMBDOC_MODAL' => $cmbdoc_modal,
+				//'DOCTOR_LIST' => json_encode($doctor_list),
+			));
+
+			// Process Belum Triase rows
+			$no = 1;
+			if ($rs_belum->EOF) {
+				$tpl->assign('row_belum_triase', '<tr><td colspan="6" class="text-center">Tidak ada data</td></tr>');
+			} else {
+				while (!$rs_belum->EOF) {
+					$umur_raw = $rs_sudah->fields['umur'];
+					$umur = (!empty($umur_raw) && intval($umur_raw) < 150) ? $umur_raw : '-';
+					$label_color = 'secondary'; // Default
+					$triase_text = $rs_sudah->fields['triase_label'] ? strtoupper($rs_sudah->fields['triase_label']) : '-';
+
+					switch(strtolower($rs_sudah->fields['triase_label'])) {
+						case 'merah':  $label_color = 'danger';  break;
+						case 'kuning': $label_color = 'warning'; break;
+						case 'hijau':  $label_color = 'success'; break;
+						case 'hitam':  $label_color = 'dark';    break;
+					}
+					
+					$tpl->assignDynamic('row_belum_triase', array(
+						'NO' => $no,
+						'WAKTU_KEDATANGAN' => date('d-m-Y H:i', strtotime($rs_belum->fields['waktu_kedatangan'])),
+						'NAMA' => $rs_belum->fields['nama_lengkap'],
+						'NIK' => $rs_belum->fields['nik'] ? $rs_belum->fields['nik'] : '-',
+						'UMUR' => $umur,
+						'TAHUN_LAHIR' => $rs_belum->fields['tahun_lahir'] ? $rs_belum->fields['tahun_lahir'] : '-',
+						'DOKTER' => $rs_belum->fields['nama_dokter'] ? $rs_belum->fields['nama_dokter'] : '-',
+						'PTRID' => $rs_belum->fields['ptrid'],
+						'PID' => $rs_belum->fields['pid'] ? $rs_belum->fields['pid'] : '',
+						'REGPID' => $rs_belum->fields['regpid'] ? $rs_belum->fields['regpid'] : '',
+						'TRIASE_ID' => $rs_belum->fields['triase_id'],
+						'SID' => MYSID,
+					));
+					
+					$tpl->parseConcatDynamic('row_belum_triase');
+					$rs_belum->movenext();
+					$no++;
+				}
+			}
+
+			// Process Sudah Triase rows
+			$no = 1;
+			if ($rs_sudah->EOF) {
+				$tpl->assign('row_sudah_triase', '<tr><td colspan="7" class="text-center">Tidak ada data</td></tr>');
+			} else {
+				while (!$rs_sudah->EOF) {
+					$umur_raw = $rs_sudah->fields['umur'];
+					$umur = (!empty($umur_raw) && intval($umur_raw) < 150) ? $umur_raw : '-';
+					$label_color = 'secondary';
+					$triase_text = $rs_sudah->fields['triase_label']
+						? strtoupper($rs_sudah->fields['triase_label']) : '-';
+
+					switch (strtolower($rs_sudah->fields['triase_label'])) {
+						case 'merah':  $label_color = 'danger';  break;
+						case 'kuning': $label_color = 'warning'; break;
+						case 'hijau':  $label_color = 'success'; break;
+						case 'hitam':  $label_color = 'dark';    break;
+					}
+
+					// BUG 6: Pasien DOA (hitam) → tombol edit dikunci
+					$is_doa = (strtolower($rs_sudah->fields['triase_label']) === 'hitam');
+
+					if ($is_doa || !empty($rs_sudah->fields['regpid'])) {
+						if ($is_doa ){
+							$edit_btn = '<button class="btn-icon btn-edit" title="DOA — tidak dapat diedit"
+										style="opacity:0.4;cursor:not-allowed;" disabled>
+										<i class="fas fa-edit"></i>
+									</button>';
+						} else {
+							$edit_btn = '<button class="btn-icon btn-edit" title="Data tidak dapat diubah karena pasien telah teregistrasi"
+										style="opacity:0.4;cursor:not-allowed;" disabled>
+										<i class="fas fa-edit"></i>
+									</button>';	
+						}
+					} else {
+						$edit_btn = '<button class="btn-icon btn-edit" title="Edit"
+										onclick="openModalTriase(' . $rs_sudah->fields['ptrid'] . ', null, null)">
+										<i class="fas fa-edit"></i>
+									</button>';
+					}
+
+					
+					$tpl->assignDynamic('row_sudah_triase', array(
+						'NO' => $no,
+						'WAKTU_KEDATANGAN' => date('d-m-Y H:i', strtotime($rs_sudah->fields['waktu_kedatangan'])),
+						'NAMA' => $rs_sudah->fields['nama_lengkap'],
+						'NIK' => $rs_sudah->fields['nik'] ? $rs_sudah->fields['nik'] : '-',
+						'UMUR' => $umur,
+						'TAHUN_LAHIR' => $rs_sudah->fields['tahun_lahir'] ? $rs_sudah->fields['tahun_lahir'] : '-',
+						'DOKTER' => $rs_sudah->fields['nama_dokter'] ? $rs_sudah->fields['nama_dokter'] : '-',
+						'PTRID' => $rs_sudah->fields['ptrid'],
+						'PID' => $rs_sudah->fields['pid'] ? $rs_sudah->fields['pid'] : '',
+						'REGPID' => $rs_sudah->fields['regpid'] ? $rs_sudah->fields['regpid'] : '',
+						'TRIASE_ID' => $rs_sudah->fields['triase_id'],
+						'TRIASE_LABEL' => $rs_sudah->fields['triase_label'] ? strtoupper($rs_sudah->fields['triase_label']) : '-',
+    					'KATEGORI_ATS' => $rs_sudah->fields['kategori_ats'] ? $rs_sudah->fields['kategori_ats'] : '-',
+						'TRIASE_BADGE' => '<span class="badge-triase badge-'.$label_color.'"> </span>',
+						'EDIT_BTN'        => $edit_btn,
+						'SID' => MYSID,
+					));
+					
+					$tpl->parseConcatDynamic('row_sudah_triase');
+					$rs_sudah->movenext();
+					$no++;
+				}
+			}
+
+			$this->tpl = $tpl;
+		}
+
+		function sub_handle_triase_actions($base)
+		{
+			$action = $this->get_var('action', '');
+			
+			header('Content-Type: application/json');
+			
+			switch ($action) {
+				case 'add_patient':
+					return $this->handle_add_patient($base);
+					break;
+					
+				case 'save_triase':
+					return $this->handle_save_triase($base);
+					break;
+					
+				case 'delete_patient':
+					return $this->handle_delete_patient($base);
+					break;
+					
+				case 'get_form':
+					return $this->handle_get_form($base);
+					break;
+				
+				case 'get_data':
+					return $this->handle_get_data($base);
+					break;
+					
+				default:
+					echo json_encode(['success' => false, 'message' => 'Action tidak dikenali']);
+					break;
+			}
+		}
+
+		/**
+		 * Handle Tambah Pasien Baru
+		 */
+		function handle_add_patient($base)
+		{
+			//$base->db->debug=true;
+			$nama_pasien = $this->get_var('nama_pasien', '');
+			$nik = $this->get_var('nik', '');
+			$jenis_kelamin = $this->get_var('jenis_kelamin', '');
+			$tahun_lahir = $this->get_var('tahun_lahir', '');
+			$doctor_id = (int)$this->get_var('doctor_id', 0);
+			$keterangan = $this->get_var('keterangan', '');
+			
+			if (empty($nama_pasien)) {
+				echo json_encode(['success' => false, 'message' => 'Nama pasien tidak boleh kosong']);
+				return;
+			}
+			
+			/*if (empty($nik)) {
+				echo json_encode(['success' => false, 'message' => 'NIK tidak boleh kosong']);
+				return;
+			}
+			
+			if (empty($tahun_lahir)) {
+				echo json_encode(['success' => false, 'message' => 'Tahun lahir tidak boleh kosong']);
+				return;
+			}*/
+
+			if (empty($doctor_id)) {
+				echo json_encode(['success' => false, 'message' => 'Petugas yang menangani tidak boleh kosong']);
+				return;
+			}
+			
+			$alid_triase = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase' LIMIT 1");
+			if (!$alid_triase) {
+				$alid_triase = 561; // default
+			}
+
+			if (!empty($nik) && preg_match('/^\d{16}$/', $nik)) {
+				$check_pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' AND pid > 1 LIMIT 1");
+			}
+			
+			$current_prefix = 'TRIASE-' . date('Ym') . '-';
+			$sql_check = "SELECT MAX(triase_id) FROM patient_triase WHERE triase_id LIKE '$current_prefix%'";
+			$last_id = $base->dbGetOne($sql_check);
+
+			if ($last_id) {
+				// Ambil 4 digit terakhir, ubah ke integer, lalu tambah 1
+				$last_number = (int)substr($last_id, -4);
+				$next_number = $last_number + 1;
+			} else {
+				$next_number = 1;
+			}
+
+			$triase_id = $current_prefix . str_pad($next_number, 4, '0', STR_PAD_LEFT);
+			
+			// Hitung umur
+			$tahun_sekarang = date('Y');
+			$umur = $tahun_sekarang - $tahun_lahir;
+
+			if(empty($check_pid)) {
+				$check_pid = "null";
+			}
+			
+			// Insert ke patient_triase
+			$sql = "INSERT INTO patient_triase (
+						nik,
+						pid,
+						name_real,
+						jenis_kelamin,
+						tahun_lahir,
+						umur,
+						triase_id,
+						doctor_id,
+						waktu_kedatangan,
+						is_triase,
+						create_id,
+						create_time
+					) VALUES (
+						'" . $nik . "',
+						" . $check_pid . ",
+						'" . $nama_pasien . "',
+						'" . $jenis_kelamin . "',
+						'" . $tahun_lahir . "',
+						'" . $umur . "',
+						'" . $triase_id . "',
+						" . ($doctor_id ? $doctor_id : 0) . ",
+						NOW(),
+						FALSE,
+						" . $_SESSION['userdata']->pid . ",
+						NOW()
+					)
+					RETURNING ptrid";
+			/*if ($base->db->debug=true) {
+				myprint_r($doctor_id);
+				die($sql);
+			}*/
+			
+			$rs = $base->dbQuery($sql);
+			
+			if (!$rs->EOF) {
+				$ptrid = $rs->fields['ptrid'];
+				
+				echo json_encode([
+					'success' => true,
+					'message' => 'Pasien berhasil ditambahkan',
+					'ptrid' => $ptrid,
+					'triase_id' => $triase_id,
+					'pid' => $check_pid,
+					'regpid' => null
+				]);
+			} else {
+				echo json_encode(['success' => false, 'message' => 'Gagal menambahkan pasien']);
+			}
+			exit;
+		}
+
+		/**
+		 * Handle Simpan Triase
+		 */
+		function handle_save_triase($base)
+		{
+			#if($this->S['userdata']->pid == 1) $base->db->debug=true;
+			$ptrid = $this->get_var('ptrid', '');
+			$regpid = $this->get_var('regpid', '');
+			$pid = $this->get_var('pid', '');
+			
+			$triase_kategori = (int)$this->get_var('triase_kategori', 0);
+			$triase_label = $this->get_var('triase_label', 'unknown');
+		
+			$raw_regpid = $this->get_var('regpid', '');
+			$raw_pid = $this->get_var('pid', '');
+			
+			$regpid = ($raw_regpid === 'undefined' || $raw_regpid === '') ? 'NULL' : (int)$raw_regpid;
+			$pid = ($raw_pid === 'undefined' || $raw_pid === '') ? 'NULL' : (int)$raw_pid;
+			
+			$data_json = isset($_POST['data_json']) ? $_POST['data_json'] : '';
+			
+			$alid_triase = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='alid_triase' LIMIT 1");
+			if (!$alid_triase) {
+				$alid_triase = 908;
+			}
+			
+			// Validasi
+			if (empty($ptrid) || empty($data_json)) {
+				echo json_encode(['success' => false, 'message' => 'PTRID atau Data Form tidak boleh kosong']);
+				return;
+			}
+			
+			// Ambil vital signs dari form
+			$bp_sistol  = $this->get_var('dewasa_bp',      '');  // TD Sistol
+			$bp_diastol = $this->get_var('dewasa_bp_dias', '');  // TD Diastol
+			$nadi       = $this->get_var('dewasa_pr',      '');  // Heart Rate / Nadi
+			$respirasi  = $this->get_var('dewasa_rr',      '');  // Respiratory Rate
+			$suhu       = $this->get_var('dewasa_suhu',    '');  // Temperature
+			$spo2       = $this->get_var('dewasa_spo2',    '');  // SpO2
+			
+			// GCS (jika ada di form)
+			$gcs_e = $this->get_var('gcs_e', '0');
+			$gcs_v = $this->get_var('gcs_v', '0');
+			$gcs_m = $this->get_var('gcs_m', '0');
+			$gcs_total = (int)$gcs_e + (int)$gcs_v + (int)$gcs_m;
+			
+			$adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
+			
+			$rs_askep = $base->dbQuery("SELECT * FROM askep_data_list WHERE 1 = 2");
+			
+			$rec_askep = array(
+				'adlid'     => $adlid,
+				'alid'      => $alid_triase,
+				'regpid'    => $regpid === 'NULL' ? null : $regpid,
+				'pid'       => $pid === 'NULL' ? null : $pid,
+				'data_json' => $data_json,
+				'tanggal'   => 'NOW()',
+				'create_id' => $_SESSION['userdata']->pid,
+				'is_final'  => 't'
+			);
+		
+			$sql_askep = $base->db->GetInsertSQL($rs_askep, $rec_askep);
+			$base->dbQuery($sql_askep);
+			
+			$sql_check_vital = "SELECT pvsid FROM patient_vital_signs 
+								WHERE reff_triase_ptrid::int = '" . $ptrid . "'
+								ORDER BY entry_time DESC LIMIT 1";
+			$pvsid = $base->dbGetOne($sql_check_vital);
+			
+			if (!$pvsid) {
+				$val_regpid = ($regpid === 'NULL' || empty($regpid)) ? 'NULL' : (int)$regpid;
+				$val_pid = ($pid === 'NULL' || empty($pid)) ? 'NULL' : (int)$pid;
+				
+				$gcs = ($gcs_e ? (int)$gcs_e : 0) + ($gcs_v ? (int)$gcs_v : 0) + ($gcs_m ? (int)$gcs_m : 0);
+                
+                $sql_vital = "INSERT INTO patient_vital_signs (
+								regpid,
+								pid,
+								bp,
+								bp_diastolik,
+								pr,
+								rr,
+								temperature,
+								spo2,
+								gcse,
+								gcsv,
+								gcsm,
+								gcs,
+								reff_triase_ptrid,
+								entry_by,
+								entry_time
+							) VALUES (
+								" . $val_regpid . ",
+								" . $val_pid    . ",
+								'" . $bp_sistol  . "',
+								'" . $bp_diastol . "',
+								'" . $nadi       . "',
+								'" . $respirasi  . "',
+								'" . $suhu       . "',
+								'" . $spo2       . "',
+								'" . $gcs_e      . "',
+								'" . $gcs_v      . "',
+								'" . $gcs_m      . "',
+								'" . $gcs        . "',
+								'" . $ptrid      . "',
+								"  . $_SESSION['userdata']->pid . ",
+								NOW()
+							)";
+				
+				$base->dbQuery($sql_vital);
+			}
+
+			$arr_data_json = json_decode($data_json, true);
+			$triage_value = null;
+
+			if (isset($arr_data_json['ats_label_anak']['value']) && $arr_data_json['ats_label_anak']['value'] !== '') {
+				$triage_value = $arr_data_json['ats_label_anak']['value'];
+			} elseif (isset($arr_data_json['dats_label_dewasa']['value']) && $arr_data_json['dats_label_dewasa']['value'] !== '') {
+				$triage_value = $arr_data_json['dats_label_dewasa']['value'];
+			}
+
+			switch($triage_value){
+			case '1':
+			case '2':
+				$triase_label = 'merah';
+				break;
+			case '3':
+				$triase_label = 'kuning';
+				break;
+			case '4':
+			case '5':
+				$triase_label = 'hijau';
+				break;
+			case '6':
+				$triase_label = 'hitam';
+				break;
+			default:
+				$triase_label = 'unknown';
+			}
+			
+			$valid_labels = array('merah', 'kuning', 'hijau', 'hitam');
+			if (!in_array($triase_label, $valid_labels)) {
+				$triase_label = 'unknown';
+			}
+
+			/*if($this->S['userdata']->pid == 1){
+				myprint_r($arr_data_json['dats_label_dewasa']);
+				myprint_r($triase_label);
+				die('wkwkw');
+			}*/
+
+			$kategori_ats_text = '';
+			switch($triase_label) {
+				case 'merah':
+					$kategori_ats_text = 'RESUSITASI / EMERGENCY';
+					break;
+				case 'kuning':
+					$kategori_ats_text = 'URGENT';
+					break;
+				case 'hijau':
+					$kategori_ats_text = 'NON-URGENT';
+					break;
+				case 'hitam':
+					$kategori_ats_text = 'DOA';
+					break;
+			}
+			
+			$sql_update = "UPDATE patient_triase SET
+							is_triase = TRUE,
+							adlid = '" . $adlid . "',
+							triase_label = '" . $triase_label . "',
+							kategori_ats = '" . $kategori_ats_text . "',
+							modify_id = " . $_SESSION['userdata']->pid . ",
+							modify_time = NOW()
+						WHERE ptrid = '" . $ptrid . "'";
+			
+			$base->dbQuery($sql_update);
+			
+			echo json_encode([
+				'success' => true,
+				'message' => 'Triase berhasil disimpan',
+				'ptrid' => $ptrid,
+				'adlid' => $adlid,
+				'label' => $triase_label,
+				'label_display' => $label_display,
+				'kategori_ats' => $kategori_ats_text
+			]);
+			exit;
+		}
+
+		/**
+		 * Handle Hapus Patient
+		 */
+		function handle_delete_patient($base)
+		{
+			//$base->db->debug=true;
+			$ptrid = $this->get_var('ptrid', '');
+			
+			if (empty($ptrid)) {
+				echo json_encode(['success' => false, 'message' => 'PTRID tidak boleh kosong']);
+				return;
+			}
+			
+			// Check apakah pasien sudah triase
+			$is_triase = $base->dbGetOne("SELECT is_triase FROM patient_triase WHERE ptrid = '" . $ptrid . "' AND is_triase IS TRUE LIMIT 1");
+			
+			if ($is_triase) {
+				echo json_encode(['success' => false, 'message' => 'Tidak dapat menghapus pasien yang sudah triase']);
+				return;
+			}
+			
+			// Delete vital signs yang terkait
+			$base->dbQuery("DELETE FROM patient_vital_signs WHERE reff_triase_ptrid = '" . $ptrid . "'");
+			
+			// Delete patient_triase
+			$sql = "DELETE FROM patient_triase WHERE ptrid = '" . $ptrid . "'";
+			$result = $base->dbQuery($sql);
+			
+			if($result) {
+				echo json_encode([
+					'success' => true,
+					'message' => 'Pasien berhasil dihapus'
+				]);
+			} else {
+				echo json_encode(['success' => false, 'message' => 'Gagal menghapus dari database']);
+			}
+			exit;
+		}
+
+		/**
+		 * Handle Get Form Triase
+		 */
+		function handle_get_form($base)
+		{
+			$ptrid = $this->get_var('ptrid', '');
+
+			if (empty($ptrid)) {
+				echo json_encode(['success' => false, 'message' => 'PTRID tidak boleh kosong']);
+				return;
+			}
+
+			$tpl = $base->_get_tpl('form_triase.html');
+
+			$sql = "SELECT 
+						COALESCE(pat.name_real, pt.name_real) as name_real, pt.*,
+						COALESCE(d.name_real, '') AS nama_dokter_triase
+					FROM patient_triase pt
+					LEFT JOIN person d ON pt.doctor_id = d.pid
+					LEFT JOIN person pat ON pt.pid = pat.pid
+					WHERE pt.ptrid = '" . $ptrid . "'";
+			$rs = $base->dbQuery($sql);
+
+			if ($rs->EOF) {
+				echo '<p style="color: red;">Data pasien tidak ditemukan</p>';
+				return;
+			}
+
+			$patient = $rs->fields;
+
+			$sql_vital = "SELECT * FROM patient_vital_signs 
+						WHERE reff_triase_ptrid = '" . $ptrid . "' 
+						ORDER BY entry_time DESC LIMIT 1";
+			$rs_vital = $base->dbQuery($sql_vital);
+			
+			$vital = array();
+			if (!$rs_vital->EOF) {
+				$vital = $rs_vital->fields;
+			}
+
+			$user_id = $this->S['userdata']->pid;
+			$nama_petugas = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . $patient['doctor_id']);
+
+			$tpl->assign(array(
+				'VPTRID'            => $ptrid,
+				'VNAMA_PASIEN'      => $patient['name_real'],
+				'VNIK'              => $patient['nik'],
+				'VJK'               => ($patient['jenis_kelamin'] == 'L' ? 'Laki-Laki' : 'Perempuan'),
+				'VTAHUN_LAHIR'      => $patient['tahun_lahir'],
+				'VWAKTU_DATANG'     => date('d-m-Y H:i', strtotime($patient['waktu_kedatangan'])),
+				'VUMUR'             => $patient['umur'],
+				'VPETUGAS_TRIASE'   => $nama_petugas,
+				'VWAKTU_TRIASE'     => date('d-m-Y H:i'),
+				'VPID'              => $patient['pid'],
+
+				'VDOCTOR_ID'        => $patient['doctor_id'] ? $patient['doctor_id'] : '',
+        		'VNAMA_DOKTER'      => $patient['nama_dokter_triase'] ? $patient['nama_dokter_triase'] : '(Dokter tidak dipilih)',
+				
+				'VTD'               => isset($vital['sbp']) ? $vital['sbp'] : '',
+				'VNADI'             => isset($vital['hr']) ? $vital['hr'] : '',
+				'VRESPIRASI'        => isset($vital['rr']) ? $vital['rr'] : '',
+				'VSUHU'             => isset($vital['temperature']) ? $vital['temperature'] : '',
+				'VSPO2'             => isset($vital['spo2']) ? $vital['spo2'] : '',
+				'VBB'               => isset($vital['berat_badan']) ? $vital['berat_badan'] : '',
+				'VKESADARAN'        => isset($vital['kesadaran']) ? $vital['kesadaran'] : '',
+			));
+
+			$this->tpl = $tpl;
+		}
+
+		function handle_get_data($base)
+		{
+			$ptrid = $this->get_var('ptrid', '');
+
+			if (empty($ptrid)) {
+				echo json_encode(['success' => false, 'message' => 'PTRID tidak boleh kosong']);
+				return;
+			}
+
+			$sql = "SELECT pt.*, adl.data_json, adl.adlid
+					FROM patient_triase pt
+					LEFT JOIN askep_data_list adl ON adl.adlid = pt.adlid::int
+					WHERE pt.ptrid = '" . $ptrid . "'
+					LIMIT 1";
+			$rs = $base->dbQuery($sql);
+
+			if ($rs->EOF) {
+				echo json_encode(['success' => false, 'message' => 'Data tidak ditemukan']);
+				return;
+			}
+
+			$data = $rs->fields;
+
+			$form_data = [];
+			if (!empty($data['data_json'])) {
+				$decoded = json_decode($data['data_json'], true);
+				if (is_array($decoded)) {
+					$form_data = $decoded;
+				}
+			}
+
+			echo json_encode([
+				'success'   => true,
+				'ptrid'     => $data['ptrid'],
+				'adlid'     => $data['adlid'],
+				'is_triase' => $data['is_triase'],
+				'form_data' => $form_data
+			]);
+			exit;
+}
+
+		/**
+		 * Get User Name by ID
+		 */
+		function get_user_name($base, $user_id)
+		{
+			$sql = "SELECT name_real FROM person WHERE pid = '" . $user_id . "' LIMIT 1";
+			$name = $base->dbGetOne($sql);
+			echo $name ? $name : 'Unknown';
+		}
 }
 
 function getContents($str, $startDelimiter, $endDelimiter)

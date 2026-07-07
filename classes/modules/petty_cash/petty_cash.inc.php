@@ -1795,7 +1795,7 @@ JOIN (
 
   function sub_report ($base)/*{{{*/
   {
-//    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $print = $this->get_var('print');
     $xls = $this->get_var('xls');
@@ -1822,6 +1822,9 @@ JOIN (
     $base->dbQuery("set work_mem to '1GB'"); // set work memory
     }
     //E: use_db_mirror
+
+    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+
 
     //XLS ATAU HTML ?
     if ($xls == 'yes')
@@ -2397,7 +2400,7 @@ JOIN (
   {
     $tpl = $base->_get_tpl('cash_book_add.html');
 
-    $sql_coa = "SELECT coacode || ' ' || coaname AS coa, coaid FROM gl_coa WHERE coacode < '200000' AND allow_post = 't' ORDER BY coacode";
+    $sql_coa = "SELECT coacode || ' ' || coaname AS coa, coaid FROM gl_coa WHERE coacode < '200000' OR coacode IN ('201050104') AND allow_post = 't' ORDER BY coacode";
     $rs_coa = $base->dbQuery($sql_coa);
 
     $tpl->Assign(array(
@@ -2944,7 +2947,30 @@ JOIN (
     else
     {
       //if ($rs->fields['is_out'] == 't' || intval($rs->fields['nominal']) < 0)
-      if (intval($rs->fields['nominal']) < 0)
+      if(in_array($rs->fields['gttid'], [28,64,88])) {
+                    $type = "KELUAR";
+                    $judul_ttd1 = "Yg Menerima";
+                    $judul_ttd2 = "Yg Membayarkan";
+                    $nominal = abs($rs->fields['nominal']);
+                    if ($from_ceklist == 't' ) {
+                            $vnominal = "(" . number_format($nominal,2,',','.') . ")";
+                    } else {
+                            $vnominal = number_format($nominal,2,',','.');
+                    }
+                    $tpl->assignDynamic('list',array(
+                            //           'VKETERANGAN'  => $rs->fields['detailnote'],
+                            'VKETERANGAN'  => $rs->fields['description'] =='Petty Cash Transaction' ? $rs->fields['detailnote'] : $rs->fields['description'],
+                            'VNOMINAL'     => $vnominal,
+                            'VTYPE_TRANSAKSI'  => $rs->fields['tipe']
+                    ));
+
+                    if ($from_ceklist == 't' ) {
+                            $total += $rs->fields['nominal'];
+                    } else {
+                            $total += $nominal;
+                    }
+                    $tpl->parseConcatDynamic('list');
+      } else if (intval($rs->fields['nominal']) < 0)
       {
         #$type = "PENGELUARAN";
         $type = "KELUAR";

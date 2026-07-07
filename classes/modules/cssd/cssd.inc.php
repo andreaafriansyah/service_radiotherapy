@@ -755,10 +755,27 @@
 
             $base->db->commitTrans();
 
-            if($kode_reuse == '' || $kode_reuse == '-'){
+	    if($kode_reuse == '' || $kode_reuse == '-'){
+                $sudah_ada = $base->dbGetOne(
+                    "SELECT COALESCE(count(rbid), 0) FROM reuse_brg
+                    WHERE kode_trans_d = $kode_trans_d
+                    AND kode_brg = '$kode_brg'
+                    AND status = '1'"
+		);
+
+                if ($sudah_ada > 0) {
+                    // sudah pernah di-approve, jangan insert lagi
+                    $dtJson = json_encode(array(array(
+                        'status' => 'error',
+                        'result' => 'Data sudah pernah di-approve.'
+		    )));
+
+                    die($dtJson);
+		}
+
                 $barang_d = $base->dbQuery("SELECT banyak, harga_satuan, kode_satuan, nama_barang FROM transaksi_d WHERE kode_trans_d = $kode_trans_d AND kode_brg = '$kode_brg'");
     
-                $idx_reuse = $base->dbGetOne("SELECT COALESCE(count(rbid), 0) FROM reuse_brg WHERE kode_brg = '".$kode_brg."' AND DATE_PART('year', create_time) = $y2");
+                $idx_reuse = $base->dbGetOne("SELECT COALESCE(count(rbid), 0) FROM reuse_brg WHERE kode_brg = '".$kode_brg."' AND create_time >= DATE '".$y2."-01-01' AND create_time < DATE '".($y2 + 1)."-01-01'"); 
                 $idx_reuse = $idx_reuse + 1;
                 $gk_reuse = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'gudang_reuse'");
 

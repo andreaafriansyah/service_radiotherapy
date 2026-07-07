@@ -43,12 +43,25 @@
 
       $get_title = $base->dbGetone("SELECT title FROM person where pid = ".$pid);
       $is_inpatient = $base->dbGetone("SELECT is_inpatient FROM regpatient where regpid = ".$regpid);
-      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient FROM regpatient a, department b WHERE a.current_dept_nr=b.did AND a.regpid=?";      
+      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr, c.fgid
+                FROM regpatient a
+                JOIN department b ON a.current_dept_nr = b.did
+                LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+                WHERE a.regpid=?";
       $base->dbsetMode(ADODB_FETCH_ASSOC);
       $rs_reg = $base->db->Execute($sql,array($regpid));
       $dept = $rs_reg->fields['name_formal'];
       $dept_code = $rs_reg->fields['dept_code'];
-			$hcid = ($rs_reg->fields['is_prioritas'] == 't') ? 0 : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_prioritas'");
+                        $hcid = ($rs_reg->fields['is_prioritas'] == 't') ? 0 : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_prioritas'");
+
+      $ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+      $arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
+      $is_bpjs        = in_array($rs_reg->fields['ifirm_id'], $arr_ifirm_bpjs) ? 'true' : 'false';
+      $fgid = $rs_reg->fields['fgid'];
+
+      if($is_bpjs === 'true' && $fgid == 5){
+              $is_bpjs = 'false';
+      } 
 
       $tpl->assign(array(
         'edit_dokter_status' => $edit_dokter_status,
@@ -57,16 +70,19 @@
         'PROFILE_HEADER'  => _getProfilePasientHeader ($base, $pid, $regnum, $jwt, $regpid),
         'randomId'  => uniqid('', true),
         'hiddenranap' => $is_inpatient=='t' ? '' : 'style="display:none;"',
+        'button_edit_perusahaan' => $rs_reg->fields['ifirm_id'] != '' && $is_bpjs == 'false' ? '<i class="fa fa-edit pointer" title="{{Edit Perusahaan}}" id="edit_perusahaan"></i>'  : '',
         'button_edit_otc' => $pid > 0 ? '' : '<button type="button" class="btn btn-success font-xs" id="edit_info_otc">EDIT PASIEN OTC</button>',
         'button_cover_mcu' => $dept_code == 'mcu' ? '<button type="button" class="btn btn-warning font-xs" id="cover_mcu">COVER MCU</button>' : '',
       ));
 	
-	$patient_did = $base->dbGetone("SELECT current_dept_nr FROM regpatient WHERE regpid = '{$regpid}'");
+	    $patient_did = $rs_reg->fields['current_dept_nr'];
       if($patient_did == 27) {
         $is_mcu = 't';
       } else {
         $is_mcu = 'f';
       }
+
+    
 
       # set javascript variable
       echo "<script>
@@ -86,6 +102,8 @@
               var _USERID = '".$this->S['userdata']->pid."';
 							var _ISMCU = '".$is_mcu."';
               var _HCID = '".intval($hcid)."';
+              var _IS_BPJS = {$is_bpjs}; 
+              var _SEP     = '{$no_sep}';  
 	    </script>";
 
       $tpl->echoParsedPage();      

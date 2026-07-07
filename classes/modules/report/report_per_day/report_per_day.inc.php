@@ -4198,7 +4198,7 @@ class report_per_day extends modules
 
   function sub_rekap_verifikasi_pasien($base) /*{{{*/
 	{
-//		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$is_print = $this->get_var('is_print');
@@ -4590,7 +4590,7 @@ class report_per_day extends modules
 
 	function sub_laporan_merge_bill($base) /*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = new dateparse;
     $is_print = $this->get_var('is_print');
@@ -4622,6 +4622,13 @@ class report_per_day extends modules
       $tpl = $base->_get_tpl('laporan_merge_bill.html');
     }
     $tpl->defineDynamicBlock('row');
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($is_excel != 't') ? $header_print : '',
+      'header_excel' => ($is_excel == 't') ? $header_excel : ''
+    ));
 
 		$this->info_rs($base, $tpl);
 
@@ -4711,6 +4718,7 @@ class report_per_day extends modules
       'TGL2'        => $end,
       'VMOD'        => $this->get_var('mod'),
       'TITLE'       => $base->getLang('Laporan Merge Bill'),
+      'PERIODE' => 'Periode: '.date('d F Y', strtotime($start)).' - '.date('d F Y', strtotime($end)),
       'SID'         => MYSID,
       'NORM'        => $norm,
       'NOREG'       => $noreg,

@@ -854,6 +854,23 @@ class vclaim_spri extends vclaim
 		$pid_pasien = $this->get_var('pid_pasien');
 		if($sel_jadwal){
           $docs = $base->dbGetOne("SELECT pid FROM doctor_schedule WHERE dsid = $sel_jadwal");
+
+	  // START: Blocking Libur Nasional
+	  if ($is_inpatient != 't') {
+		  $jkn_blocking_libur_nasional = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'jkn_blocking_libur_nasional'");
+		  if ($jkn_blocking_libur_nasional == 't') {
+			  $tgl_cek_libur = date('Y-m-d', strtotime($tanggalperiksa));
+			  $check_libur = $base->db->Execute("SELECT event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = ? LIMIT 1", array($tgl_cek_libur));
+
+			  if ($check_libur && !empty($check_libur->fields['event'])) {
+				  $nama_libur = $check_libur->fields['event'];
+				  $pesan = "Mohon maaf, tidak dapat membuat perjanjian pada tanggal tersebut karena hari libur nasional ({$nama_libur}). Silakan pilih tanggal lain.";
+
+				  die("<script language='javascript'>alert('{$pesan}');window.location.replace('?mod=vclaim_spri_nh&cmd=rencana_kontrol_add');</script>");
+			  }
+		  }
+	  }
+	  // END: Blocking Libur Nasional
         
           $cek_double  = $base->dbQuery("SELECT xx.peid FROM (
               -- B: Cek yg masih data perjanjian

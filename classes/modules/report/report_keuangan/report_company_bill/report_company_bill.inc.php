@@ -23008,7 +23008,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
             (a.parent_coaid = 4341 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 4341 ))
             ORDER BY a.coacode";
             */
-    $sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a WHERE a.is_del='f' AND a.allow_post='t' AND a.coaid IN (5236,4427,6172,4397,5221,5137,5223,5463) ORDER BY a.coacode";        
+    $sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a WHERE a.is_del='f' AND a.allow_post='t' AND a.coaid IN (5236,4427,6172,4397,5221,5137,5223,5463,4348) ORDER BY a.coacode";        
     $rst = $base->dbQuery($sql);
     $cbcap = $rst->getMenu2('coaid_aptax',$coaid_aptax,true,0,true,' id="coaid_aptax" style="width:300px" ');
 
@@ -29406,6 +29406,7 @@ if($val['gcid']<>0)
 
 	function sub_cancel_ar_receive_payment_bpjs($base)/*{{{*/
 	{
+		#$base->db->debug = 1;
 		$gaaid = $this->get_var('gaaid');
 
 		$total_deb = $sqlu = $posted_gltid = array();
@@ -29477,7 +29478,7 @@ if($val['gcid']<>0)
 			}      
 		}
 			
-		$ret = $base->array_trans_execute($sqlu,false);
+		$ret = $base->array_trans_execute($sqlu,$base->db->debug);
 		if ($ret != '')
 		{
 			die($ret);

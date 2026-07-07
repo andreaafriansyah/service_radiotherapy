@@ -1,22 +1,45 @@
 <!-- start daftar_cssd.html -->
 <script language="javascript">
-	function doApprove(kode_reuse, kode_brg, kode_trans_d, rreid) {
-		$.ajax({
-			url: '?mod=cssd_noheader&cmd=approve_reuse',
-			data: { kode_reuse, kode_brg, kode_trans_d, rreid },
-			dataType: 'json',
-			header: { 'X-Requested-With': 'json' },
-			success: function (data) {
-				if (data[0].status == 'success') {
-					alert(data[0].result);
-					window.location.reload();
-				} else
-					alert(data[0].result);
+        function doApprove(el, kode_reuse, kode_brg, kode_trans_d, rreid) {
+            // sudah diklik / sedang proses -> abaikan
+            if (el.dataset.loading === '1') return false;
 
-				return false;
-			},
-		});
-	}
+            // tandai sedang proses + matikan klik berikutnya
+            el.dataset.loading = '1';
+            el.style.pointerEvents = 'none';   // klik tidak akan jalan lagi
+            el.style.opacity = '0.4';          // efek "redup" seperti disabled
+            el.style.cursor = 'default';
+
+            $.ajax({
+                url: '?mod=cssd_noheader&cmd=approve_reuse',
+                data: { kode_reuse, kode_brg, kode_trans_d, rreid },
+                dataType: 'json',
+                headers: { 'X-Requested-With': 'json' },
+                success: function (data) {
+                    if (data[0].status == 'success') {
+                        alert(data[0].result);
+                        window.location.reload();   // halaman reload, link biarkan tetap mati
+                    } else {
+                        alert(data[0].result);
+                        // gagal -> aktifkan lagi supaya bisa dicoba ulang
+                        resetApprove(el);
+                    }
+                },
+                error: function () {
+                    alert('Terjadi kesalahan koneksi.');
+                    resetApprove(el);
+                }
+            });
+
+            return false;
+        }
+
+        function resetApprove(el) {
+            el.dataset.loading = '';
+            el.style.pointerEvents = '';
+            el.style.opacity = '';
+            el.style.cursor = '';
+        }
 
 	function doDestroy(kode_reuse, kode_brg, kode_trans_d, rreid) {
 		$.ajax({
@@ -182,7 +205,7 @@
 					{VKET}
 				</td>
 				<td align="center">
-					<a href="" onclick="doApprove('{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;"
+					<a href="" onclick="doApprove(this,'{VKODE_REUSE}', '{VKODE_BRG}', {VKODE_TD}, {VRREID});return false;"
 						style="{DISP1}">
 						<img src="images/icon/confirmed.gif" title="Approve CSSD" width="16" height="16" border="0">
 					</a>

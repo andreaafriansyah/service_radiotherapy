@@ -649,7 +649,8 @@ var PatientProfile = {
         });
       }
 
-      function registerPrivyUser() {
+      function registerPrivyUser(email, phone) {
+	      console.log('email:', email, 'phone:', phone);
         return $.ajax({
           type: 'POST',
           url: 'index.php?mod=e_sign&cmd=register_user',
@@ -711,7 +712,7 @@ var PatientProfile = {
 
             showLoadingAlert();
 
-            registerPrivyUser()
+            registerPrivyUser(email, phone)
               .then(response => {
                 if (response.status === 'ok') {
                   showAlert('success', 'Berhasil', 'Registrasi user e-Sign berhasil').then(() => {

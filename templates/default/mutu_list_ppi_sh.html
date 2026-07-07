@@ -25,6 +25,14 @@
 		const popup = window.open(url, "popupDokumen", "width=800,height=600,scrollbars=yes");
 		popup.focus();
 	}
+
+	function lihatHasilKultur(locids) {
+		var ids = locids.split(',');
+		for (var i = 0; i < ids.length; i++) {
+			var id = ids[i].trim();
+			if (id) NewWindow('sysmex/pdf/' + id + '.pdf', 'kultur_' + i, 1024, 800, 'yes');
+		}
+	}
 </script>
 
 <!-- <style type="text/css">

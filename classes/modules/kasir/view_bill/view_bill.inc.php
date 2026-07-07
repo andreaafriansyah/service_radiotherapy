@@ -1327,7 +1327,7 @@ class view_bill extends kasir
 	
 	function sub_view_bill($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid==1) $base->db->debug =true;
+		//if($_SESSION['userdata']->pid==1) $base->db->debug =true;
 		$tpl = $base->_get_tpl('view_bill.html');
 		$tpl->defineDynamicBlock(array('list_paket','pdetail','block_jaminan_kelas','hide_penjamin'));
 	
@@ -5013,7 +5013,7 @@ class view_bill extends kasir
     
     function sub_get_adm_ranap($base)/*{{{*/
     {   
-		//if($this->S['userdata']->pid==1)$base->db->debug = true;
+		#if($this->S['userdata']->pid==1)$base->db->debug = true;
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
         
@@ -5050,8 +5050,9 @@ class view_bill extends kasir
 		$hcid 		= $base->dbgetone("SELECT get_effective_hcid(".$hcid.", ".$regpid.")");	
 					
         $cek1 = $base->dbGetOne("SELECT 1 FROM regpatient WHERE regpid={$regpid} AND is_discharged='t' AND is_inpatient='t' ");
-        $cek2 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
-    $cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
+        $cek2 = $base->dbGetOne("SELECT 0 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
+	$cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
+	$cek4 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0 AND bpid IS NOT NULL");
 		        
         $tpl->assign(array(
             'COL_HIDE'  => ($ifirm_id == 0) ? 'hidden="true"' : '', 
@@ -5134,6 +5135,20 @@ class view_bill extends kasir
                     //untuk ODC disamain aja dengan rawat inap
                     //if($cek3!=1){ 
                     //echo $subtotal;
+			# kalo bill kedua
+			if($cek4 == 1){
+				$value = $base->dbGetOne("SELECT
+                                    CASE WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
+                                        ELSE persentasi*{$subtotal}/100 END
+                                    FROM adm_firm_group_inap
+                                                                        WHERE fgid={$fgid_admin} AND
+                                                                                        ".$sql_ifirm."
+                                                                                        periode_start <= '".$periode_date."' AND is_active ='t' AND
+                                                                                        persentasi > 0
+                                                                        ORDER BY periode_start DESC
+                                                                        LIMIT 1");
+			}
+			else {
                     	$value = $base->dbGetOne("SELECT 
                                     CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
@@ -5143,8 +5158,9 @@ class view_bill extends kasir
 											".$sql_ifirm."
 											periode_start <= '".$periode_date."' AND is_active ='t' AND 
 											persentasi > 0 
-									ORDER BY periode_start DESC 
+									ORDER BY periode_start DESC , persentasi
 									LIMIT 1");
+			}
                     	$value_dijamin = $base->dbGetOne("SELECT 
                                     CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN {$dijamin_persen}*harga_min
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN {$dijamin_persen}*harga_max
@@ -5173,6 +5189,33 @@ class view_bill extends kasir
                 default: 
                     $value = 0;
                     break;
+            }
+
+	    # kalo masih ada adm dan merupakan bill kedua
+            if($value > 0 && $cek4 == 1){
+                    $ambil_max = $base->dbGetOne("SELECT harga_max FROM adm_firm_group_inap WHERE fgid = {$fgid_admin} AND ".$sql_ifirm." periode_start <= '".$periode_date."' AND is_active ='t' ORDER BY periode_start DESC LIMIT 1");
+                    $ifirm_bpjs_new = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+		    $ifirm_bpjs_new = explode(',',$ifirm_bpjs_new);
+
+		    $check_cob = $base->dbGetOne("SELECT count(riid) FROM regpatient_insurance WHERE regpid = $regpid");
+
+		    $saved_adm = $base->dbGetOne("SELECT sum(b.amount+b.potongan) 
+			    FROM bill_patient a
+			    INNER JOIN bill_patient_row b ON b.bpid = a.bpid
+			    WHERE a.regpid = $regpid AND b.bphid = 24 AND b.bill_id = 0");
+		    $akumulasi_adm = $value + $saved_adm;
+
+                    if(($ifirm_id && in_array($ifirm_id, $ifirm_bpjs_new)) || $check_cob != 0){
+			# kalo penjamin bpjs / COB maka muncul cuman sekali
+                        $value = 0;
+		    } else if($saved_adm >= $ambil_max){
+			# kalo adm yang sudah di simpan sudah mencapai max maka gak perlu munculin lagi adm nya
+		    	$value = 0;
+		    } else if($akumulasi_adm > $ambil_max){
+			# jika akumulasi adm (adm sekarang + sum adm yang sudah di simpan) melebihi max
+			# maka adm sekarang adalah sisa nya
+                        $value = $ambil_max - $saved_adm;
+                    }
             }
             
             if($value == 0)

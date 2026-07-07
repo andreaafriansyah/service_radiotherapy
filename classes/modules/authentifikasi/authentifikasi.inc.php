@@ -42,7 +42,7 @@ class authentifikasi extends Modules
 	
 	function sub_authentifikasi($base)/*{{{*/
 	{
-	//	if($this->S['userdata']->pid==1)$base->db->debug = 1;
+		// if($this->S['userdata']->pid==1)$base->db->debug = 1;
 		$tpl =& $base->_get_tpl('authentifikasi.html');
 		$autgid = $this->get_var("autgid");
 		if($autgid=='') die("this mode need autgid parameter parsing");

@@ -4030,9 +4030,11 @@ echo '</pre>';
 								p.name_marga, r.reg_date, r.discharge_date, DATE(r.discharge_date) tgl_pulang,
 								i.ifirm_name, r.ifirm_id, (SELECT jkid FROM bill_patient_row WHERE bpid IN ($bpid_all) LIMIT 1) AS jkid
 								, (CASE WHEN r.pid = 0 THEN r.alamat_bebas ELSE (CASE WHEN p.addr_str1 = '' THEN p.addr_ktp ELSE p.addr_str1 END) END) AS alamat
+								, vb.sep
                         	FROM regpatient r
                         	LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
                         	JOIN person p ON p.pid = r.pid
+							LEFT JOIN verifikasi_bpjs vb ON r.regpid = vb.regpid
                         	WHERE r.regpid = ".$regpid;
 		} 		
         $rs_person = $base->dbQuery($sql_person);
@@ -4184,7 +4186,16 @@ echo '</pre>';
 			a.bill_id,
 			a.description AS description,
 			a.input_date,
-			(CASE WHEN a.amount > 0 THEN a.cost_dr ELSE a.amount END) AS amount,
+
+			-- tujuan penambahan - ( CASE WHEN (a.cost_dr + a.sales_rs) - a.amount > 0 THEN (a.cost_dr + a.sales_rs) - a.amount ELSE 0 END ) 
+ 			-- task: PF-226414
+			-- ada case ketika ada diskon, hasil cost_dr dan sales_rs nya ber-koma lalu masuk ke database nya dibulatkan
+			-- cost_dr setelah diskon nya = 68242.5 => masuk ke databasenya dibulatkan jadi = 68243
+			-- sales_rs setelah diskon nya = 235057.5 => masuk ke databasenya dibulatkan jadi = 235058
+			-- alhasil jika nilai tersebut digunakan di sini untuk menentukan amount billing: 68243 + 235058 = 303301
+			-- padahal billing aslinya adalah = 303300 (dari 68242.5 + 235057.5)
+			-- solusinya: jika terdapat selisih seperti itu, sesuai ingpo kang vigan untuk di kurangkan di SHARE DOKTER nya
+			(CASE WHEN a.amount > 0 THEN a.cost_dr - ( CASE WHEN (a.cost_dr + a.sales_rs) - a.amount > 0 THEN (a.cost_dr + a.sales_rs) - a.amount ELSE 0 END ) ELSE a.amount END) AS amount,
 			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
 			a.numcount,
 			--(a.cost_dr_orig - a.cost_dr) AS discount
@@ -5188,6 +5199,14 @@ echo '</pre>';
 		$ppn_obat = $total_obat - $dpp_obat;	
 		$dpp_nilai = $dpp_obat * (11 / 12);	
 
+		$ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+		if($rs_person->fields['ifirm_id'] == $ifirm_bpjs) {
+				$display_sep = 'inline';
+		} else {
+				$display_sep = 'none';
+		}
+
 		$tpl->assign(array(
 			'VDPP_OBAT'		=> $this->_get_format_money_new(round($dpp_obat)),
 			'VPPN_OBAT'		=> $this->_get_format_money_new(round($ppn_obat)),
@@ -5274,7 +5293,7 @@ echo '</pre>';
 			'VPEMBULATAN'			=> $this->_get_format_money_new($pembulatan),
 			'VDISKON'			=> $this->_get_format_money_new($tot_diskon),
 			// 'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $pembulatan),
-			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
+			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
 			'VDISKON_BAYAR'	=> $this->_get_format_money_new($disc_bayar),
 			'VTOTALADMIN'	=> $this->_get_format_money_new($total_admin),
 
@@ -5426,6 +5445,8 @@ echo '</pre>';
 			'VDISP_MERGE'      => ($this->get_var('is_merge') == 't') ? 'none' : '',
 			'CHKBILLYES'        =>  $detail_bill == 'yes' ? 'checked="checked"' : '',
             'CHKBILLNO'         =>  $detail_bill == 'no' ? 'checked="checked"' : '',
+			'VNOSEP' => $rs_person->fields['sep'],
+			'VDISP_SEP' => $display_sep,
 		));
 
     // B: E-Sign

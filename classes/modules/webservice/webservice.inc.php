@@ -21934,10 +21934,10 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     $tpl->defineDynamicBlock('row');
     $dp = new dateparse;
 
-		$bpid = $base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid = ".$regpid."");
+	$bpid = $base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid = ".$regpid." AND status_obat IS NULL");
         if($regpid !='' AND $bpid=='')
         {
-            $bpid_all = $base->dbGetOne("SELECT array(select bpid from bill_patient_row where regpid=$regpid group by bpid)");
+            $bpid_all = $base->dbGetOne("SELECT array(select bpid from bill_patient_row where regpid=$regpid and status_obat is null group by bpid)");
             $bpid_all = trim($bpid_all,'{}');
             $bpid_arr = explode(',',$bpid_all);
         }
@@ -22339,10 +22339,11 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
             	}
 
 	    	$rs_bill  = $base->dbQuery($sql_bill);
-
+		
     		$print = "";
 		$status = '<img src="images/icon/rejected.gif">';
-                while(!$rs_bill->EOF){
+		while(!$rs_bill->EOF){
+			$add_link = '&is_merge=t';
                 	$bpid = $rs_bill->fields['bpid'];
 			$status = '<img src="images/icon/ceklist.gif">';
 
@@ -22400,6 +22401,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         $rs->movenext();
     }
 
+    		if($regpid_asal > 0){
 		$sql_askep = "SELECT a.adlid, b.listcode, b.listname, a.data_signer, (CASE
 				WHEN BOOL_AND(d.signer_status = 1) THEN 2
 				WHEN BOOL_OR(d.signer_status = 1) THEN 1
@@ -22411,9 +22413,31 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 			LEFT JOIN esign_document c ON a.adlid = c.reff_id AND c.source = 'form_builder'
 			LEFT JOIN esign_document_signer d ON c.edid = d.edid
 			WHERE 1=1
-				AND a.regpid = {$rs_reg->fields['regpid']}
+				AND a.regpid IN ($regpid,$regpid_asal) 
 				AND a.is_final IS TRUE
 			GROUP BY a.adlid, b.alid, c.edid";
+		}else{
+			$sql_askep = "SELECT a.regpid, a.adlid, b.listcode,
+				CASE 
+					WHEN b.is_scan IS TRUE 
+					AND COALESCE(a.data_json->>'file_title', '') <> '' 
+					THEN b.listname || ' - ' || (a.data_json->>'file_title')
+					ELSE b.listname
+				END AS listname,a.data_signer, (CASE
+                                WHEN BOOL_AND(d.signer_status = 1) THEN 2
+                                WHEN BOOL_OR(d.signer_status = 1) THEN 1
+                                WHEN c.edid IS NOT NULL THEN 0
+                                ELSE -1
+                        END) AS esign_status, c.pdf_location_final, b.is_tte, b.is_scan, a.data_askep
+                        FROM askep_data_list a
+                        INNER JOIN askep_list b ON a.alid = b.alid
+                        LEFT JOIN esign_document c ON a.adlid = c.reff_id AND c.source = 'form_builder'
+                        LEFT JOIN esign_document_signer d ON c.edid = d.edid
+                        WHERE 1=1
+                                AND a.regpid IN ($regpid)
+                                AND a.is_final IS TRUE
+                        GROUP BY a.adlid, b.alid, c.edid";
+		}
 		$rs_askep = $base->dbQuery($sql_askep);
 
 		LoadClass('modules.e_sign');
@@ -22425,12 +22449,10 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 			$tmp_file = $base->kcfg['basedir']."tmp/casemix_askep_pdf/".$pid.'-'.$regpid.'-'.$rs_askep->fields['adlid'].".pdf";
 			$pdf_location = "tmp/casemix_askep_pdf/".$pid.'-'.$regpid.'-'.$rs_askep->fields['adlid'].".pdf";
 
-
-
 			if ($this->S['userdata']->esign_configs->driver == 'privy' && $rs_askep->fields['is_tte'] === 't' && !file_exists($tmp_file)) {
 				$pdf_location = $rs_askep->fields['pdf_location_final'];	
 			}	
-
+			$regpid_askep = $rs_askep->fields['regpid'];
 			$conv = '<input type="button" class="btn '.$stat_conv.'" title="'.$title.'" value="CONVERT PDF" onClick="popFullScreen2(\''.$url_conv.'&'.MYSID.'\');">';
 
 			if($rs_askep->fields['is_scan'] === 't'){ 
@@ -22439,25 +22461,27 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				$is_pdf = 't';
 			}else{
 			   if ($rs_askep->fields['esign_status'] > 0) {	
-				$url_print = 'index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='.$regpid.'&source=form_builder&reff_id='.$rs_askep->fields['adlid'];
+				$url_print = 'index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='.$regpid_askep.'&source=form_builder&reff_id='.$rs_askep->fields['adlid'];
 				$stat_conv = 'btn-default';
 				$title = 'Sudah Generate PDF';
 				$conv = '';
 				$is_pdf = $pdf_location != '' && file_exists($base->kcfg['basedir'].$pdf_location) ? 't' : 'f';
 				$is_pdf_alert = 'Dokumen tidak bisa dipilih, file PDF belum digenerate, silahkan klik Print View terlebih dahulu, lalu reload page ini!';
 			   } else if($rs_askep->fields['esign_status'] == 0 && $pdf_location != '') {
-				$url_print = "templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid={$pid}&regpid={$regpid}&adlid={$rs_askep->fields['adlid']}";
+
+				$url_print = "templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid={$pid}&regpid={$regpid_askep}&adlid={$rs_askep->fields['adlid']}";
 				$stat_conv = 'btn-primary';
 				$title = 'Generate PDF';
 				$conv = '';
 				$is_pdf = 'f';
-				$is_pdf_alert = 'Dokumen tidak bisa dipilih, silahkan convert ke PDF sebelum dipilih!';
+				$is_pdf_alert = 'Dokumen tidak bisa dipilih, silahkan convert ke PDF sebelum dipilih!';	
 			   }else{
 				$is_pdf = 't';
-				$url_print = $rs_askep->fields['data_askep'];
+				$url_print = "templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid={$pid}&regpid={$regpid_askep}&adlid={$rs_askep->fields['adlid']}";	
 				if(file_exists($tmp_file)){
 					$stat_conv = '';
 					$conv = '<img src="images/icon/ceklist.gif">';
+					$url_print = "tmp/casemix_askep_pdf/" . $pid . '-' . $regpid . '-' . $rs_askep->fields['adlid'] . ".pdf";
 				}else{
 	                                $stat_conv = 'btn-default';
 				}
@@ -22753,7 +22777,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
   }
 
    function sub_mergepdf($base){
-    //  if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //if($this->S['userdata']->pid==1)$base->db->debug=true;
     $curls = curl_init();
     $data2 = array();
     $regpid = $this->get_var('regpid');
@@ -22775,7 +22799,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     $tot_claim = $base->dbGetOne('SELECT count(regpid) from history_cbg where finalisasi is true and regpid='.$regpid);
 
     $pid = $rs_reg->fields['pid'];
-    $bpid = $base->dbGetOne("SELECT bpid from bill_patient_row where regpid=".$regpid);
+    $bpid = $base->dbGetOne("SELECT bpid from bill_patient_row where regpid=$regpid AND status_obat is null");
 
     if($rs_reg->fields['is_inpatient']=='t'){
             $namafile = date('ymdHis').'_'.date('dmy',strtotime($tgl_keluar)).'_RI_'.$no_sep.'.pdf';
@@ -22817,7 +22841,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 $skip = "t";
             }
         }else{
-            $adlid  = $base->dbGetOne("SELECT adlid from askep_data_list where /*is_final is true and*/ regpid IN ($regpid) and alid=".$rs->fields['alid']." ORDER BY adlid desc");
+            $adlid  = $base->dbGetOne("SELECT adlid from askep_data_list where regpid IN ($regpid) and alid=".$rs->fields['alid']." ORDER BY adlid desc");
             if($adlid > 0){
                 $add_link = "&regpid=$regpid&pid=$pid&adlid=$adlid&is_merge=t";
                 $skip = "f";
@@ -22828,7 +22852,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         }
     }else{
          if($rs->fields['alid']!=''){
-                $adlid  = $base->dbGetOne("SELECT adlid from askep_data_list where /*is_final is true and*/ regpid=$regpid and alid=".$rs->fields['alid']." ORDER BY adlid desc");
+                $adlid  = $base->dbGetOne("SELECT adlid from askep_data_list where regpid IN ($regpid,$regpid_asal) and alid=".$rs->fields['alid']." ORDER BY adlid desc");
                 if($adlid!=''){
                         $add_link = "&regpid=$regpid&pid=$pid&adlid=$adlid";
                         $skip = "f";
@@ -22979,7 +23003,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 while(!$rs_rad->EOF){
                     $romid = $rs_rad->fields['romid'];
                     $id = $rs_rad->fields['romid'];
-                    $type = $rs->fields['tipe_file'];
+                    $type = $rs_rad->fields['tipe_file'];
                     $add_link_rad = "&romid=$romid&is_merge=t";
 		    
 		    if($rs_rad->fields['esign_status'] == 2 && $rs_rad->fields['pdf_location_final'] != ''){
@@ -23064,8 +23088,9 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                                	$link_pdf = $base->kcfg['url']. $rs_bill->fields['pdf_location_final'];
                         	$type = "pdf"; 
                         }else{
-                                $link_pdf = str_replace('http://localhost/','',$rs->fields['link_pdf']);
-                                $type = "html";
+         	                $link_pdf = str_replace('http://localhost/', $base->kcfg['url'], $rs->fields['link_pdf']).$add_link;
+	                        $type = "html";
+ 
                         }
 
                         $rs_bill->moveNext();
@@ -23154,6 +23179,12 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
     			$complete_url = $base->kcfg['url']."tmp/casemix_askep_pdf/{$pid}-{$regpid}-{$adlid}.pdf";
 
+			$data_askep = $base->dbGetOne("SELECT data_askep FROM askep_data_list where adlid = $adlid");
+
+			if($data_askep != ''){
+				$complete_url = $base->kcfg['url'] . $data_askep;
+			}
+
     			if (file_exists($file1) && $this->S['userdata']->esign_configs->driver == 'privy') {
         			$complete_url = $base->kcfg['url']."esign/signed/{$pid}-{$regpid}-{$adlid}.pdf";
 			}					
@@ -23163,7 +23194,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				"url"   => $complete_url,
 			);
 		}
-	}
+	}	
 
         $datas = array(
            'files' => $data2,
@@ -23172,12 +23203,28 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
         $datas = stripslashes(json_encode($datas));
 	$datas = str_replace('^','&',$datas);
-	$datas = json_decode($datas, true);
+	$datas = json_decode($datas, true);	
 
-				loadClass('pdf_utility');
-				$pdf_utility = new pdf_utility;
-				$res = $pdf_utility->mergeToPDF($base, $datas);
-				$ok = $res['response']['status'] == 'success';	
+	loadClass('pdf_utility');
+	$pdf_utility = new pdf_utility;
+	$res = $pdf_utility->mergeToPDF($base, $datas);
+	$ok = $res['response']['status'] == 'success';	
+
+	if (!$ok) {
+            $detail = isset($res['response']['data']) ? $res['response']['data'] : '';
+
+            $msg  = "Merge PDF Gagal !\n\n";
+            $msg .= "Masih ada orderan yang belum keluar hasilnya / file PDF belum tersedia.";
+            if ($detail) {
+                $msg .= "\n\nDetail: " . $detail;
+            }
+
+            // json_encode = aman utk quote, newline, backslash, dll. Hasilnya sudah termasuk tanda kutip.
+            $msg_js = json_encode($msg);
+
+            die("<script>alert({$msg_js});history.back();</script>");
+        }
+
 
 	      if ( is_array($folder_unlink) AND count($folder_unlink) > 0 ){
 
@@ -25431,8 +25478,9 @@ function sub_dokumen_kelengkapan($base)
                 FROM askep_data_list a, askep_list b, regpatient c, person d
                 WHERE b.alid = a.alid AND c.regpid = a.regpid AND d.pid = c.pid AND a.adlid = $adlid";
         $rs = $base->dbQuery($sql);
-        $data = json_decode($rs->fields['data_json']);
+        $data = json_decode($rs->fields['data_json'], true);
         $t = $rs->fields['form_data'];
+	$t = $this->renderForeach($t, $data);
         $judul = $rs->fields['listname'];
 
         /*
@@ -25594,7 +25642,18 @@ function sub_dokumen_kelengkapan($base)
             'JUDUL_ASKEP'   => $rs->fields['listname']
         );
 
+	$regpid = $rs->fields['regpid'];
+          $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+          $ifirm_icd10 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'insurance_mandatory_for_icd10'");
+            $ifirm_icd10 = explode(',', $ifirm_icd10);
+            $show_icd10_admedika = 'f';
+            if(in_array($ifirm_id, $ifirm_icd10)){
+                $show_icd10_admedika = 't';
+            }
+
         $tpl->assign(array(
+	    'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
+                'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
             'PID'               => $pid,
             'IS_FINAL'          => $rs->fields['is_final'],
             'REGPID'            => $regpid,
