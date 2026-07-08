@@ -40123,7 +40123,7 @@ ORDER BY nama_dokter
 
 	function sub_report_tpa ($base) /*{{{*/
     {
-        #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('report_tpa.html');
 
@@ -40253,6 +40253,10 @@ ORDER BY nama_dokter
 												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
 												AND b.coorperate_id = 2086
 											THEN 'Private Insurance'
+
+											-- CORPORATE INSURANCE
+											WHEN d.fgid IN (3,5,6,7) AND b.coorperate_id != 2086 
+											THEN 'Corporate Insurance'
 
 											-- CORPORATE INSURANCE
 											WHEN ft.type_name = 'Asuransi'
