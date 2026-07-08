@@ -318,16 +318,16 @@ var AskepForm =
 
   saveAskep: function (tipe,caller,closeAfterSave="no",printAfterSave="no")
   {
-		if(alid == 5){
-					var diag = document.getElementById("diagnosa_utama").value;
-					diag = diag.trim();
+	if(alid == 5){
+		var diag = document.getElementById("diagnosa_utama").value;
+		diag = diag.trim();
       if (diag == '') {
           $.bigBox({
           title : "Konten Mandatory Belum di isi!",
           content : "Silahkan Isi Diagnosa Utama Terlebih dahulu",
           color : "#E43C3A",
           icon : "fa fa-warning shake animated",
-					timeout : 3000,
+	timeout : 3000,
         });
         return false;
       }
@@ -355,8 +355,8 @@ var AskepForm =
         return false;
       }
 
-      if (confirm('Save Final ?'))
-      {
+      //if (confirm('Save Final ?'))
+      //{
         var s = $("[myid='check_cara']");
         var butuh_verif = $("#butuh_verif").is(":checked");
        
@@ -432,7 +432,7 @@ var AskepForm =
           AskepForm.SaveAskepRequest(formData, true, closeAfterSave, printAfterSave);
           return false;
         }
-      }
+      //}
     } 
     else
     {
@@ -455,8 +455,8 @@ var AskepForm =
         return false;
       }
 
-      if (confirm('Save Draft ?'))
-      {
+      //if (confirm('Save Draft ?'))
+      //{
         var s = $("[myid='check_cara']");
         var butuh_verif = $("#butuh_verif").is(":checked");
 
@@ -496,7 +496,7 @@ var AskepForm =
 
         AskepForm.SaveAskepRequest(formData, false, closeAfterSave, printAfterSave);
         return false;
-      }
+      //}
     }
 
     return false;
