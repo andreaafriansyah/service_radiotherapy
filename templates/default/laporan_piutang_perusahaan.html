@@ -83,7 +83,9 @@
           </tr>
         <tr>
               <td class="label">{Perusahaan}</td>
-              <td colspan="5">{CMBPERUSHAAN}</td>
+              <td>{CMBPERUSHAAN}</td>
+              <td class='label'>Tipe Pasien</td>
+              <td colspan="3">{VCOMBO_PAS}</td>
           </tr>
           <!--tr>
             <td class='label'>Tipe Perusahaan</td>
@@ -96,10 +98,10 @@
               <label><input type="radio" name="inv_sudah" value="sudah" {CHK_INV_SUDAH} /> {{Sudah}}</label>&nbsp;
               <label><input type="radio" name="inv_sudah" value="belum" {CHK_INV_BELUM} /> {{Belum}}</label>
             </td>
-            <td class='label'>Tipe Laporan</Td>
+            <td class='label'>Tipe Laporan</td>
             <td>{VCOMBO_LAP}</td>
-            <Td class='label'>Tipe Pasien</Td>
-            <td colspan="3">{VCOMBO_PAS}</td>
+            <td class="label">Sumber Data</td>
+            <td colspan="2">{SELECT_CACHE}</td>
           </tr>
       </table><br>
       <!--<input name="login_button" class="btn btn-primary" type="submit"  value=" {{Cari}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.btncari.value='1';document.login_form.submit();" /> &nbsp;-->
