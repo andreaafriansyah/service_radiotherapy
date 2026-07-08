@@ -2719,6 +2719,16 @@ END AS jml_approvall_write_off_1,
     }
     else
     {
+      // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+      // Sesuai deskripsi task: Tanggal Approved Teramedik = saat approved pertama (MIN),
+      // Tanggal Terima Hamster = saat berhasil (kalau retry berhasil, ikut update ke tanggal itu).
+      // Jadi laporannya 1 baris per aset (diagregasi), bukan 1 baris per log.
+      if ($mytgl1 != '' && $mytgl2 != '')
+      {
+        $addsql .= " AND DATE(h.tgl_approved_teramedik) BETWEEN '$mytgl1' AND '$mytgl2'";
+      }
+      // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
+
       if ($ass_no != '')
       {
         $addsql .= " AND LOWER(a.gfacode_seq) LIKE LOWER('%".strtolower($ass_no)."%')";
@@ -2739,15 +2749,15 @@ END AS jml_approvall_write_off_1,
                    g.dcccode||'-'||g.dccname AS cost_center,
                    supp.nama_supp,
                    coalesce(reg.total_penyusutan,0) AS total_penyusutan,
-                   to_char(h.created_at,'DD-MM-YYYY HH24:MI') AS tgl_approved_teramedik,
-                   CASE WHEN h.status = '1' THEN to_char(h.created_at,'DD-MM-YYYY HH24:MI') ELSE '' END AS tgl_terima_hamster,
+                   to_char(h.tgl_approved_teramedik,'DD-MM-YYYY HH24:MI') AS tgl_approved_teramedik,
+                   to_char(h.tgl_terima_hamster,'DD-MM-YYYY HH24:MI') AS tgl_terima_hamster,
                    CASE
-                     WHEN h.status = '1' THEN '".$base->getLang('Berhasil')."'
-                     WHEN h.status = '0' THEN '".$base->getLang('Tidak Berhasil')."'
+                     WHEN h.status_terakhir = '1' THEN '".$base->getLang('Berhasil')."'
+                     WHEN h.status_terakhir = '0' THEN '".$base->getLang('Tidak Berhasil')."'
                      ELSE ''
                    END AS status_hamster,
                    CASE
-                     WHEN h.status = '0' THEN (h.log_response::jsonb->>'message')
+                     WHEN h.status_terakhir = '0' THEN (h.log_response_terakhir::jsonb->>'message')
                      ELSE ''
                    END AS alasan_hamster
             FROM gl_fixed_asset a
@@ -2764,12 +2774,22 @@ END AS jml_approvall_write_off_1,
               GROUP BY gfaid
             ) reg ON reg.gfaid = a.gfaid
             -- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
-            -- 1 gfaid bisa punya lebih dari 1 baris log (tiap percobaan approve/retry) — tampilkan semua, jangan diagregasi
-            LEFT JOIN api_hamster_log h ON h.gfaid = a.gfaid
+            -- Approved pertama = MIN(created_at); Terima Hamster = tanggal percobaan terakhir yang berhasil (retry meng-update tanggal ini)
+            LEFT JOIN (
+              SELECT
+                x.gfaid,
+                MIN(x.created_at) AS tgl_approved_teramedik,
+                MAX(CASE WHEN x.status = '1' THEN x.created_at END) AS tgl_terima_hamster,
+                (array_agg(x.status ORDER BY x.created_at DESC))[1] AS status_terakhir,
+                (array_agg(x.log_response ORDER BY x.created_at DESC))[1] AS log_response_terakhir
+              FROM api_hamster_log x
+              WHERE x.gfaid IS NOT NULL
+              GROUP BY x.gfaid
+            ) h ON h.gfaid = a.gfaid
             -- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
-            WHERE DATE(h.created_at) BETWEEN '$mytgl1' AND '$mytgl2'
+            WHERE a.gfastatus IN (4,5)
             $addsql
-            ORDER BY a.gfaid, h.created_at";
+            ORDER BY h.tgl_approved_teramedik, a.gfaid";
 
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
