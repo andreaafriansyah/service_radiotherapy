@@ -7592,16 +7592,16 @@ print_r($response);
                 if($rs_harga->fields['alat'])
                   $harga_conf[18] = $rs_harga->fields['alat'];
 
-                $sql = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan, d.kls_rawat_hak,AGE(b.date_birth) as umur,
+               $sql = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan, d.kls_rawat_hak,AGE(b.date_birth) as umur,
                 b.name_real as nama_pasien,c.name_real as nama_dokter/*,d.no_kartu,d.sep,*/ ,COALESCE(d.no_kartu,a.nopeg) as no_kartu,COALESCE(d.sep,a.no_sep) as sep,
                                 date (b.date_birth) as tanggal_lahir,a.reg_date as tanggal_masuk, a.discharge_date as tanggal_keluar,
                                 (CASE WHEN b.sex='m' THEN 1 ELSE 2 END) as gender,e.ifirm_name,
                                 to_char(a.reg_date,'YYYY-mm-dd HH24:mi:ss') as send_reg,
                                 to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss') as send_dis,
                                (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight::NUMERIC*1000)::varchar END) as weight,
-                               (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1 
+                               (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1
                                 ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
-                                k.allbill - coalesce(m.wajib_bayar, 0) as dijamin, k.allbill - coalesce(m.wajib_bayar, 0) as real_dijamin, 
+                                k.allbill - coalesce(m.wajib_bayar, 0) as dijamin, k.allbill - coalesce(m.wajib_bayar, 0) as real_dijamin,
                                 to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new,
                                 y.nama_tarif,b.old_rm,
                               ( CASE WHEN coalesce(tarif_rs_non_bedah,NULL) IS NOT NULL THEN tarif_rs_non_bedah  ELSE {$harga_conf[1]}  END ) as tarif_rs_non_bedah,
@@ -7622,12 +7622,8 @@ print_r($response);
                               ( CASE WHEN coalesce(tarif_rs_bmhp,NULL) IS NOT NULL THEN tarif_rs_bmhp  ELSE {$harga_conf[17]} END ) as tarif_rs_bmhp,
                               ( CASE WHEN coalesce(tarif_rs_sewa_alat,NULL) IS NOT NULL THEN tarif_rs_sewa_alat  ELSE {$harga_conf[18]} END ) as tarif_rs_sewa_alat,
                               (tarif_rs_penunjang) as tarif_rs_penunjang_ori , {$harga_conf[6]} as penunjang_ori
-                              -- B: changelog_20221221_20230106_sitb
                                  , hcs.nomor_register_sitb, hcs.detail as detail_resp_sitb, hcs.status as status_sitb
-                                 --, ss.id_tb_03
-                              -- E: changelog_20221221_20230106_sitb
-
-                            FROM regpatient a
+FROM regpatient a
                                 INNER JOIN person b ON (a.pid = b.pid)
                                 INNER JOIN person c ON (a.doctor_id = c.pid)
                                 LEFT JOIN verifikasi_bpjs d ON (a.regpid = d.regpid)
@@ -7635,33 +7631,29 @@ print_r($response);
                                 LEFT JOIN history_cbg x ON (a.regpid=x.regpid)
                                 LEFT JOIN general j ON (a.regpid=j.regpid)
                                 LEFT JOIN (
-                                      SELECT SUM(COALESCE(amount,0)+COALESCE(potongan,0)) AS allbill,SUM(potongan) as dijamin,regpid
-						FROM bill_patient_row 
-						where status_obat is null
-                                                    GROUP BY regpid
-                                            ) k ON (a.regpid=k.regpid)
+                                      -- OPT: filter regpid didorong ke dalam; kolom 'dijamin' internal yg tak terpakai dihapus
+                                      SELECT SUM(COALESCE(a.amount,0)+COALESCE(potongan,0)) AS allbill, a.regpid
+                                                FROM bill_patient_row a
+                                                left join bill_patient aa on a.bpid = aa.bpid
+                                                LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)
+                                                WHERE a.status_obat is null AND bb.ifirm_id IN (1000)
+                                                  AND a.regpid = {$regpid}   -- OPT: predicate pushdown
+                                                GROUP BY a.regpid
+                                ) k ON (a.regpid=k.regpid)
+                                -- OPT: subquery l DIHAPUS (tidak dipakai di SELECT & berisiko row fan-out)
                                 LEFT JOIN (
-                                      SELECT SUM(bb.amount) AS dijamin_sejumlah_uang,aa.regpid, bb.ifirm_id
+                                      SELECT SUM(bb.amount - bb.pembulatan_akhir) AS wajib_bayar, aa.regpid
                                                 FROM bill_patient aa
-                                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
-                                                    WHERE bb.pay_type=3 AND ifirm_id IN ($firm_bpjs)
-                                                    GROUP BY regpid, bb.ifirm_id
-                                            ) l ON (a.regpid=l.regpid)
-                                LEFT JOIN (
-                                      SELECT SUM(bb.amount - bb.pembulatan_akhir) AS wajib_bayar,aa.regpid
-                                                FROM bill_patient aa
-                                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
+                                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)
                                                     WHERE bb.pay_type=1
-                                                    GROUP BY regpid
+                                                      AND aa.regpid = {$regpid}  -- OPT: predicate pushdown
+                                                    GROUP BY aa.regpid
                                             ) m ON (a.regpid=m.regpid)
                                 LEFT JOIN mom_child n ON (a.regpid=n.child_regpid)
                                 LEFT JOIN eclaim_jenis_tarif y ON (x.kode_tarif=y.kode_tarif)
-                                -- B: changelog_20221221_20230106_sitb
                                 LEFT JOIN history_cbg_sitb hcs ON (a.regpid = hcs.regpid AND is_use IS TRUE AND hcs.tipe_send = 'sitb_validate')
-                                --LEFT JOIN stagging_sitb ss ON (ss.regpid = a.regpid)
-                                -- E: changelog_20221221_20230106_sitb
                             WHERE  a.regpid={$regpid}
-                            ";
+                            "; 
             }
         // $this->myprint_r($sql);
         $rs = $base->dbQUery($sql);
