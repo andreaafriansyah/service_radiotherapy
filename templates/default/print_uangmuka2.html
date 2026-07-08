@@ -138,9 +138,24 @@
     border: none !important;
   }
 </style>
-<style media="print">
+
+<style media="screen">
+  /* Desain ini HANYA berlaku di layar komputer, tidak terbawa saat print */
   #functions {
-    display: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #f4f4f4;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+  }
+</style>
+
+<style media="print">
+  /* Aturan ini memastikan elemen disembunyikan saat masuk mode print */
+  #functions {
+    display: none !important;
   }
 </style>
 
@@ -323,8 +338,7 @@
   }
 </script>
 
-<div id="functions"
-  style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background-color: #f4f4f4; border-bottom: 1px solid #ddd; margin-bottom: 20px;">
+<div id="functions">
   <input name="id_show" id="id_show" type="hidden" value="n" />
 
   <ul style="display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; align-items: center;">
