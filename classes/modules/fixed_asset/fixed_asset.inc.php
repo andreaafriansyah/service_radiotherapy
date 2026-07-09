@@ -1605,7 +1605,9 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $combo_lokasi = $rd->getMenu2('lokasi_lokasi',$location[2],true,false,0,"class='textboxt' id='lokasi_lokasi' data-list='$rd_json' onchange='changeLokasiHandler(this);'");
 
     $sql_tipe_fixed_asset = "SELECT 'Logistik' as name, 'logistik' as id UNION ALL SELECT 'Farmasi' as name , 'farmasi' as id order by id asc";
-		$sql_tipe_fixed_asset = "SELECT fascname as name, fascid as id FROM fixed_asset_sub_category ORDER BY fascid";
+		// PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
+		$sql_tipe_fixed_asset = "SELECT fascname as name, fascid as id FROM fixed_asset_sub_category WHERE is_active = 't' ORDER BY fascid";
+		// PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
     $rd         = $base->dbquery($sql_tipe_fixed_asset);
     $combo_tipe_fixed_asset = $rd->getMenu2('tipe_fixed_asset',$tipe_fixed_asset,true,false,0,"class='textboxt' id='tipe_fixed_asset'");
 
@@ -4257,7 +4259,9 @@ $coaid_list = implode(',', $coaid_array);
         $fatid = $this->get_var('fatid');
         $addSQL = "";
 
-        $sql = "SELECT fascname,fascid FROM fixed_asset_sub_category WHERE fatid = $fatid UNION ALL SELECT ' ' as fascname ,-1 as fascid";
+        // PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
+        $sql = "SELECT fascname,fascid FROM fixed_asset_sub_category WHERE fatid = $fatid AND is_active = 't' UNION ALL SELECT ' ' as fascname ,-1 as fascid";
+        // PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
         $rs = $base->dbQuery($sql);
 
         $dtJSON = "";
