@@ -2675,7 +2675,7 @@ END AS jml_approvall_write_off_1,
     'VTOTALL5'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total5'])) :$this->format_money($base,$rsto->fields['total5']),
     // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] START
     'header_excel'    => ($this->get_var('xls') == 'yes') ? $header_excel : '',
-    'VPERIODE_LABEL'  => ($this->get_var('xls') == 'yes') ? "Periode : " . $bulan_nama . " " . $ye : '',
+    'VPERIODE_LABEL'  => ($this->get_var('xls') == 'yes') ? "Periode : sampai dengan " . $bulan_nama . " " . $ye : '',
     // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] END
     ));
   $this->tpl=$tpl;
