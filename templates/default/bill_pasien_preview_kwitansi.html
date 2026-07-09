@@ -65,9 +65,6 @@ function printPage () {
 <input type="button" name="Excel" value="Save To Excel"  onclick="window.location.replace('print.php?mod={VMOD}&regpid={REGPID}&pid={PID}&is_rekap={REKAP}&merge_vo={GABUNG_OPR}&is_excel=1&{SID}');" />
 <input type="button" name="Button" value="Close"  onClick="window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
 <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onClick="show_setting();">
-<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
-<input type="button" name="ToggleInhealt" value="{LABEL_TOGGLE_INHEALT}" style="display:{DISP_TOGGLE_INHEALT}" onclick="window.location.replace('print.php?mod={VMOD}&regpid={REGPID}&pid={PID}&is_rekap={REKAP}&merge_vo={GABUNG_OPR}&is_inhealt={NEXT_INHEALT}&{SID}');" />
-<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END -->
 </div>
 
  <div class="setfloat" id="dsetting" style="display: none;">
@@ -247,21 +244,7 @@ function printPage () {
 		  <td align="right" nowrap>{RINAPMATERAI}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row_materai -->
-
-		<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
-		<tr style="display:{DISPLAY_HRG}">
-			<td align="right">&nbsp;			</td>
-			<td colspan="2">
-				&nbsp;&nbsp;&nbsp;{{Nilai Pengurang}}			</td>
-			<td align="right" nowrap>&nbsp;
-							</td>
-			<td align="right" nowrap>&nbsp;</td>
-			<td align="right" nowrap>
-				Rp.			</td>
-			<td align="right" nowrap>{VNILAI_PENGURANG}</td>
-		</tr>
-		<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END -->
-
+        
 		<tr style="display:{DISPLAY_HRG}">
 			<td align="right">&nbsp;			</td>
 			<td colspan="2">
