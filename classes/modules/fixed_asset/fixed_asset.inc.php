@@ -1188,10 +1188,8 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
        where gfaid=$gfaid";
       
       	$use_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='use_hamster'");
- 	$start_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='start_hamster'");
 
-
-      if($use_hamster == 't' && strtotime($startdate) > strtotime($start_hamster)){
+      if($use_hamster == 't'){
         LoadClass('modules.api.api_hamster');
 	$hamster = new api_hamster($base);
 	$create_assets = $hamster->sub_create_assets($base, $gfaid);
