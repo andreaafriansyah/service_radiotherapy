@@ -1633,10 +1633,15 @@ class view_bill extends kasir
 					$cb_resep = $rs_resep->getMenu2('kode_trans','',true,false,0,'onChange="changeBiayaPelayanan(bill.cb_bphid.value,this);" id="kode_trans" style="display:none;"');
 			
 		$inap = $base->dbGetOne("select is_inpatient FROM regpatient WHERE regpid='".$regpid."'");
-			
+
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		$is_penjamin_inhealt = ($this->get_patient_fgid($base, $regpid) == 3);
+		$param_is_inhealt = $is_penjamin_inhealt ? '&is_inhealt=t' : '';
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
 		// if($inap=='t')
-			$bill_patient = '<input type="button" name="Button" value="'.$base->getLang('Tagihan Sementara').'" class="btn btn-small btn-default" 
-			onClick="NewWindow(\'print.php?mod=kasir_lihat_tagihan&regpid='.$regpid.'&pid='.$pid.'&'.MYSID.'\',\'edit_tanggal\',800,600,\'yes\');">';
+			$bill_patient = '<input type="button" name="Button" value="'.$base->getLang('Tagihan Sementara').'" class="btn btn-small btn-default"
+			onClick="NewWindow(\'print.php?mod=kasir_lihat_tagihan&regpid='.$regpid.'&pid='.$pid.$param_is_inhealt.'&'.MYSID.'\',\'edit_tanggal\',800,600,\'yes\');">';
 			
 		$cek_merge = $base->dbgetone("SELECT COALESCE(from_regpid,0) FROM bill_patient_row WHERE regpid = ".$regpid." AND COALESCE(from_regpid,0)<>0 LIMIT 1");
 		if($cek_merge > 0)

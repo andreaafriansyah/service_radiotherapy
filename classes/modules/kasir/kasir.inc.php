@@ -2273,7 +2273,11 @@ class kasir extends modules
 		$is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid=".$regpid);
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
-		
+
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		$is_penjamin_inhealt = ($this->get_patient_fgid($base, $regpid) == 3);
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
 		/*--- Condition below is to assign autoprint ---*/
 		/*--- Dadan : untuk brawijaya ga kpake --- */
 		if($this->get_var('bpidprint')!='' && $is_inp=='f' && 1==2) // 1==2 biar ga masuk kondisi tsb
@@ -2559,9 +2563,12 @@ class kasir extends modules
 			}
 	
 			$paybillfirm = '';
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			$paybillfirm_inhealt = '';
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			//print_r($rs->fields);
 			//var_dump($rs->fields['ifirm']);
-			if ($rs->fields['ifirm']) 
+			if ($rs->fields['ifirm'])
 			{
 				$dijamin='true';
 				$showBtnFirm = true;
@@ -2592,8 +2599,16 @@ class kasir extends modules
 							</td>
                        </tr>-->'."\n";
 					   
-					$paybillfirm2 ='<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&' . MYSID .'\');return false;" 
+					$paybillfirm2 ='<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&' . MYSID .'\');return false;"
 					   		name="button" type="button" id="buttonsRed"  value="Print Detail Penjamin" style="display:{DISP_BUTTON};">';
+
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+					if ($is_penjamin_inhealt)
+					{
+						$paybillfirm_inhealt = '<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&is_inhealt=t&' . MYSID .'\');return false;"
+							name="button" type="button" id="buttonsRed"  value="PRINT DETAIL INHEALT" style="display:{DISP_BUTTON};">';
+					}
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 /*					$paybillfirm = '<tr> 
                        <td align="center">
 					   <a href="print.php?mod=kasir_preview_bill_rekap&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&is_rekap=1&tipe='.$tipe.'&' . MYSID .'" 
@@ -2703,6 +2718,9 @@ if ($this->S['userdata']->pid == 1) {
 					'PAYBILLALL'		=> $paybillall,	
 					'PAYBILLFIRM_2'   	=> $paybillfirm2,
 					'PAYBILLALL_2'		=> $paybillall2,
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+					'PRINT_INHEALT'		=> $paybillfirm_inhealt,
+					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
                     'DIJAMIN'           => $dijamin,
                     'VDISP_STAT'        => $display_status,
 					'BILL_FIRM'         => $print_bill_firm,
@@ -12016,6 +12034,12 @@ function sub_preview_tagihan_old($base)/*{{{*/
 	$fgid = $this->get_patient_fgid($base,$regpid);
 	$bpid = $this->get_var('bpid', -1);
 
+	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+	$is_penjamin_inhealt = ($fgid == 3);
+	$is_inhealt = $this->get_var('is_inhealt', ($is_penjamin_inhealt ? 't' : ''), 'string');
+	$ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
+	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
 loadclass('modules.person.patient');
   $pat = new patient($base,'_dummy');
 
@@ -12186,8 +12210,11 @@ loadclass('modules.person.patient');
     				,(select f.is_malam from regpatient f where f.regpid=a.regpid) as is_malam
     				, e.doctor_share, e.doctor_share_m, e.ptiid, a.paket_id, d.is_tub,
     				a.is_confirmed, a.confirm_date 
-    				,a.confirm_pid, a.skb_amount, a.is_paket,a.ppid 
+    				,a.confirm_pid, a.skb_amount, a.is_paket,a.ppid
 					, a.is_fix, a.plid, COALESCE(a.base_id,0) as base_id
+					-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+					, a.periode_id, a.hcid
+					-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
     			FROM bill_patient_row a
     				LEFT JOIN emp c ON (a.doctor_id=c.pid)
     				LEFT JOIN patient_tindakan d ON (a.bill_id=d.ptid AND a.bphid=3)
@@ -12213,8 +12240,11 @@ loadclass('modules.person.patient');
                           ,NULL as is_malam
                           , NULL as doctor_share, NULL as doctor_share_m, NULL as ptiid, a.paket_id, NULL as is_tub,
                           a.is_confirmed, a.confirm_date 
-                          ,a.confirm_pid, SUM(a.skb_amount) as skb_amount, a.is_paket,a.ppid 
+                          ,a.confirm_pid, SUM(a.skb_amount) as skb_amount, a.is_paket,a.ppid
 							, a.is_fix, a.plid, COALESCE(a.base_id,0) as base_id
+							-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+							, NULL::bigint as periode_id, NULL::integer as hcid
+							-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
                       FROM bill_patient_row a
                           LEFT JOIN transaksi_d x ON (a.bill_id=x.kode_trans_d AND a.bphid=16)
                           LEFT JOIN transaksi y ON (x.kode_trans=y.kode_trans)
@@ -12256,8 +12286,11 @@ loadclass('modules.person.patient');
     				, e.doctor_share, e.doctor_share_m, e.ptiid, a.paket_id, d.is_tub,
     				a.is_confirmed, a.confirm_date 
     				,a.confirm_pid, a.skb_amount, a.is_paket,a.ppid
-					, to_char(input_date,'YYYY-MM-DD HH24:MI:SS') as input_date 
+					, to_char(input_date,'YYYY-MM-DD HH24:MI:SS') as input_date
 					, a.is_fix, a.plid, COALESCE(a.base_id,0) as base_id
+					-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+					, a.periode_id, a.hcid
+					-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
     			FROM bill_patient_row a
     				LEFT JOIN emp c ON (a.doctor_id=c.pid)
     				LEFT JOIN patient_tindakan d ON (a.bill_id=d.ptid AND a.bphid=3)
@@ -12288,6 +12321,9 @@ loadclass('modules.person.patient');
     $total_harga_kamar = 0;
     $totsrv = 0;
     $osub = "";
+    // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+    $nilai_pengurang = 0;
+    // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
     $i = 0;
 	if ($isRekap){ $rekap_hide = 'none'; }else{ $rekap_hide = ''; }
 
@@ -12309,6 +12345,37 @@ loadclass('modules.person.patient');
 			$rs->fields['amount'] = $rs->fields['amount'] + $rs->fields['potongan'];
 			$rs->fields['discount'] = $rs->fields['discount'];
 		// }
+
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		// Harga = tarif Inhealth - discount asli baris, untuk BPHID 1 (rawat jalan saja)/3/4/5
+		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
+		{
+			$tarif_inhealt = null;
+			if ($rs->fields['bphid'] == 1 && !$is_inpatient)
+			{
+				$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=4 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
+			}
+			elseif ($rs->fields['bphid'] == 3)
+			{
+				$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid'])." AND ttid=".intval($ttid_dokter_reg));
+			}
+			elseif ($rs->fields['bphid'] == 4)
+			{
+				$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM laboratory_tarif WHERE fgid=4 AND lpid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
+			}
+			elseif ($rs->fields['bphid'] == 5)
+			{
+				$tarif_inhealt = $base->dbGetOne("SELECT tarif_khusus FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
+			}
+
+			if ($tarif_inhealt !== null && $tarif_inhealt !== false)
+			{
+				$harga_baru = $tarif_inhealt - $rs->fields['discount'];
+				$nilai_pengurang += ($harga_baru - $rs->fields['amount']);
+				$rs->fields['amount'] = $harga_baru;
+			}
+		}
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 					
       if ($osub != $rs->fields['bphid'])
       {
@@ -13172,6 +13239,10 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	
     //uangmuka
     $tothrg = $tothrg + $tot_harga_kamar;
+    // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+    // Total Tagihan dikembalikan ke nilai asli (sebelum tarif Inhealth) dengan mengurangi Nilai Pengurang
+    $tothrg = $tothrg - $nilai_pengurang;
+    // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
     $um   = $base->dbgetOne("SELECT deposit FROM person WHERE pid='$pid'");
     $sisa = $tothrg - $um;
     if ($sisa < 0) $sisa = 0;
@@ -13181,10 +13252,26 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		$rekap_button = '<input type="button" name="Desk" value="Print Detail"  onClick="cetakRekapDetail();">';
 	}
 	$save_to_excel = '<input type="button" name="Excel" value="Excel" onClick="cetakExcel();">';
-	
+
     //$ketua_keuangan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'staff_ketua_keuangan' LIMIT 1");
 	$ketua_keuangan = $base->dbGetOne("SELECT name_real from person where pid={$_SESSION['userdata']->pid}");
-	
+
+	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+	$disp_toggle_inhealt = $is_penjamin_inhealt ? '' : 'none';
+	if ($is_inhealt == 't')
+	{
+		// pakai 'f' (bukan string kosong) karena get_var() menganggap value kosong = tidak dikirim,
+		// jadi akan jatuh balik ke default 't' dan toggle tidak akan pernah mati
+		$next_inhealt = 'f';
+		$label_toggle_inhealt = $base->getLang('Lihat Versi Normal');
+	}
+	else
+	{
+		$next_inhealt = 't';
+		$label_toggle_inhealt = $base->getLang('Lihat Versi Inhealth');
+	}
+	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
     $tpl->Assign(array(
 	'SISA'            => ($is_excel == 1)? trim($sisa) : $this->format_money2($base,$sisa),
 	'SUBTOT'          => "#",
@@ -13198,6 +13285,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	'SID'			  => MYSID,
 	'rekap_button'	  => $rekap_button,
 	'excel_button'	  => $save_to_excel,
+	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+	'VNILAI_PENGURANG'	=> ($is_excel == 1)? trim($nilai_pengurang) : $this->format_money2($base,$nilai_pengurang),
+	'DISP_TOGGLE_INHEALT'	=> $disp_toggle_inhealt,
+	'LABEL_TOGGLE_INHEALT'	=> $label_toggle_inhealt,
+	'NEXT_INHEALT'		=> $next_inhealt,
+	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 	'CHKVRYES' => ($is_rekap=='1') ? 'checked="checked"' : '',
 	'CHKVRNO'  => ($is_rekap=='') ? 'checked="checked"' : '',
 	'CHKVOYES' => ($merge_vo=='yes') ? 'checked="checked"' : '',

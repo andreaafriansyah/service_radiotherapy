@@ -3582,7 +3582,11 @@ echo '</pre>';
 		$is_rekap 		= $this->get_var('is_rekap');
 		$data_px 	= $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid=".$regpid);
 		$is_inpatient 	= $data_px->fields['is_inpatient'];
-		$current_did    = $data_px->fields['current_dept_nr'];	
+		$current_did    = $data_px->fields['current_dept_nr'];
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		$is_inhealt 	= $this->get_var('is_inhealt', '', 'string');
+		$ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 		$vg_tipe 		= $this->get_var('tipe', 'a');
 		//$vins_pay_type	= $this->get_var('ins_pay_type');
 		$vins_pay_type	= $this->get_ins_pay_type($base, $regpid);
@@ -4199,7 +4203,10 @@ echo '</pre>';
 			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
 			a.numcount,
 			--(a.cost_dr_orig - a.cost_dr) AS discount
-			a.discount
+			a.discount,
+			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			a.base_id, a.periode_id, a.hcid
+			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4221,7 +4228,10 @@ echo '</pre>';
 			(CASE WHEN a.potongan > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.potongan END) as potongan,
 			a.numcount,
 			--(a.sales_rs_orig - a.sales_rs) AS discount
-			a.discount
+			a.discount,
+			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			a.base_id, a.periode_id, a.hcid
+			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4284,7 +4294,10 @@ echo '</pre>';
 			a.amount,
 			a.potongan,
 			a.numcount,
-			a.discount
+			a.discount,
+			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			a.base_id, a.periode_id, a.hcid
+			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4317,7 +4330,10 @@ echo '</pre>';
 						amount,
 						potongan,
 						numcount,
-						discount
+						discount,
+						-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+						base_id, periode_id, hcid
+						-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 					FROM (
 						{$sql_billing_split}
 					) rad
@@ -4430,6 +4446,9 @@ echo '</pre>';
 		$no = 0;
 		$tot_per_bphid = 0;
 		$tot_diskon = 0;
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		$tot_nilai_ori = 0;
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 		if($rs->EOF) 
 		{
 			$tpl->assign("row","<tr><td>tidak ada data</td></tr>");
@@ -4514,7 +4533,48 @@ echo '</pre>';
 					$sub_tot = '';
 				}
 
-				if ($vg_tipe=='a') { //bill patient 
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+				// simpan amount/potongan ASLI (sebelum override) untuk hitung SUBTOTAL (ORI) -> dipakai NILAI PENGURANG
+				if ($vg_tipe=='a') $tot_nilai_ori += $rs->fields['amount'];
+				elseif ($vg_tipe=='b') $tot_nilai_ori += $vins_pay_type == 1 ? $rs->fields['amount'] : $rs->fields['potongan'];
+				elseif ($vg_tipe=='c') $tot_nilai_ori += $rs->fields['amount'] + $rs->fields['potongan'];
+
+				// lookup tarif inhealth SEBELUM blok vg_tipe, supaya Total/Subtotal/Total Tagihan
+				// (yang dihitung dari $rs->fields['amount']/['potongan']) ikut menyesuaikan juga
+				$is_biaya_inhealt_override = false;
+				$tarif_inhealt = null;
+				if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5)))
+				{
+					if ($rs->fields['bphid'] == 1 && $is_inpatient == 'f')
+					{
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=4 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
+					}
+					elseif ($rs->fields['bphid'] == 3)
+					{
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid'])." AND ttid=".intval($ttid_dokter_reg));
+					}
+					elseif ($rs->fields['bphid'] == 4)
+					{
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM laboratory_tarif WHERE fgid=4 AND lpid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
+					}
+					elseif ($rs->fields['bphid'] == 5)
+					{
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif_khusus FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
+					}
+
+					if ($tarif_inhealt !== null && $tarif_inhealt !== false)
+					{
+						$is_biaya_inhealt_override = true;
+						// Total = tarif inhealth (Biaya) - discount asli baris
+						// override amount & potongan supaya Total/Subtotal/Total Tagihan (semua turunan
+						// dari kedua field ini) ikut menyesuaikan juga
+						$rs->fields['potongan'] = $tarif_inhealt - $rs->fields['discount'];
+						$rs->fields['amount'] = $tarif_inhealt - $rs->fields['discount'];
+					}
+				}
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
+				if ($vg_tipe=='a') { //bill patient
 					$nilai = $rs->fields['amount'];
 					$nilai_disc = $rs->fields['amount'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? $rs->fields['amount']+$rs->fields['discount'] : '';
 					$tot_nilai += $rs->fields['amount'];
@@ -4569,19 +4629,34 @@ echo '</pre>';
 					}
 				}
 
-				//tampilkan detaill diskon jika ada diskon 
-				if($rs->fields['discount'] > 0) 
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+				// $is_biaya_inhealt_override & $tarif_inhealt sudah dihitung sebelum blok vg_tipe di atas
+				if ($is_biaya_inhealt_override)
+				{
+					$nilai_disc = $tarif_inhealt;
+				}
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
+				//tampilkan detaill diskon jika ada diskon
+				if($rs->fields['discount'] > 0)
 				{
 					// $disc = "disc [".$this->format_money($base, $rs->fields['discount'], false, 2, true)."]";
 					$disc = "";
-				} 
-				else 
+				}
+				else
 				{
 					$disc="";
-				}	
-				
+				}
+
 				$nilai = $this->_get_format_money_new($nilai);
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+				if (!$is_biaya_inhealt_override)
+				{
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 				$nilai_disc = $nilai_disc / round((float) $rs->fields['numcount'], 1);
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+				}
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 				$nilai_disc = $this->_get_format_money_new($nilai_disc);
 				$disc_rp = $this->_get_format_money_new($rs->fields['discount']);
 				$tot_diskon += $rs->fields['discount'];
@@ -4814,6 +4889,11 @@ echo '</pre>';
 			$tpl->assign("VLAMPIRAN",'');
 			
 			$money = $this->_numround($base, $tot_nilai);
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			// NILAI PENGURANG = SUBTOTAL (penyesuaian is_inhealt=t) - SUBTOTAL (ORI, sebelum tarif inhealth)
+			$money_ori = $this->_numround($base, $tot_nilai_ori);
+			$nilai_pengurang = ($is_inhealt == 't') ? ($money - $money_ori) : 0;
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			$tot_nilai = $this->_get_format_money_new($tot_nilai);
 		}
 		#============== END LIST TAGIHAN=============#
@@ -5149,7 +5229,9 @@ echo '</pre>';
     } else if ( $vg_tipe == 'c' ) { # print all bill
       $moneyTxt = str_replace('.00', '', number_format(($pembulatan + $money),0,'',''));
     }
-		$moneyTxt = str_replace('.00', '', number_format(($money + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),0,'',''));
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		$moneyTxt = str_replace('.00', '', number_format((($money - $nilai_pengurang) + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),0,'',''));
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 
     if ($vg_tipe == 'a') {
     	$tot_ranap = $base->dbGetOne("SELECT  
@@ -5291,9 +5373,14 @@ echo '</pre>';
 			'VTOT_ADMRANAP'			=> $this->_get_format_money_new($tot_ranap),
 			'VTOTTANPA_ADMRANAP'		=> $this->_get_format_money_new($tot_sblmadmranap),
 			'VPEMBULATAN'			=> $this->_get_format_money_new($pembulatan),
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			'VNILAI_PENGURANG'		=> $this->_get_format_money_new($nilai_pengurang),
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			'VDISKON'			=> $this->_get_format_money_new($tot_diskon),
 			// 'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $pembulatan),
-			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new($money + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			'VTOTALLTAGIHANAKHIR'	=> $this->_get_format_money_new(($money - $nilai_pengurang) + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			'VDISKON_BAYAR'	=> $this->_get_format_money_new($disc_bayar),
 			'VTOTALADMIN'	=> $this->_get_format_money_new($total_admin),
 
