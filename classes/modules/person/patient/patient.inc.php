@@ -29769,6 +29769,38 @@ function sub_person_edit_name($base)/*{{{*/
 
 				$sqli[] = "UPDATE regpatient SET ifirm_id = ".$ifirm_id_new.", fgid = ".$fgid.", firm_member = ".$firm_member." WHERE regpid = ".$regpid."";
 		        $sqli[] = "UPDATE bill_patient_row SET ifirm_id = ".$ifirm_id_new." WHERE regpid = ".$regpid."";
+
+				// FT-227527-TC92142-Discount_Bertingkat[AI] START
+				// penjamin (ifirm_id) berubah -> cek ulang eligibility promo yang sudah di-assign ke regis ini,
+				// karena eligibility promo (pl_jaminan/promo_list_firm) bergantung pada ifirm_id
+				$old_plid = $base->dbGetOne("SELECT plid FROM regpatient WHERE regpid = ".$regpid);
+				loadclass('modules.kasir.view_bill');
+				$vb = new view_bill($base, '_dummy');
+				$eligible_plids = $vb->sub_get_eligible_promo_plids($base, $regpid, $ifirm_id_new);
+
+				$new_plid = $old_plid;
+				if ($old_plid != '' && !in_array($old_plid, $eligible_plids))
+					$new_plid = null; // promo lama sudah tidak berlaku utk penjamin baru
+				else if ($old_plid == '' && count($eligible_plids) > 0)
+					$new_plid = $eligible_plids[0]; // auto-assign kandidat pertama, urutan sama seperti dropdown Edit Promo
+
+				if ($new_plid != $old_plid)
+				{
+					$sqli[] = "UPDATE regpatient SET plid = ".($new_plid===null ? 'NULL' : intval($new_plid))." WHERE regpid = ".$regpid;
+					// touch patient_tindakan supaya trigger ftaiu_patient_tindakan recompute ulang diskon promo+dr
+					$sqli[] = "UPDATE patient_tindakan SET modify_id = modify_id WHERE regpid = ".$regpid." AND is_disc = 't'";
+
+					$rec_hep = array();
+					$rec_hep['regpid'] = $regpid;
+					$rec_hep['plid_from'] = ($old_plid == '') ? null : $old_plid;
+					$rec_hep['plid_to'] = $new_plid;
+					$rec_hep['modify_id'] = $_SESSION['userdata']->pid;
+					$rec_hep['modify_time'] = 'now()';
+
+					$rs_hep = $base->dbQuery("SELECT * FROM history_edit_promo WHERE 1=2");
+					$sqli[] = $base->db->getInsertSql($rs_hep, $rec_hep);
+				}
+				// FT-227527-TC92142-Discount_Bertingkat[AI] END
 	        } else { // Penjamin Tambahan
 	        	$create_time = $base->dbGetOne("SELECT create_time FROM regpatient_insurance WHERE regpid = ".$regpid." AND ifirm_id = ".$ifirm_id);
 	        	$create_id = $base->dbGetOne("SELECT create_id FROM regpatient_insurance WHERE regpid = ".$regpid." AND ifirm_id = ".$ifirm_id);

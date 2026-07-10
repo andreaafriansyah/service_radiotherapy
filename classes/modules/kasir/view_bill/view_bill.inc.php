@@ -6283,6 +6283,113 @@ class view_bill extends kasir
 		die("<script>alert('".$error_msg."');window.opener.location.reload();window.close();</script>");
     }/*}}}*/
 
+    // FT-227527-TC92142-Discount_Bertingkat[AI] START
+    // list plid promo yang eligible utk regpid+ifirm_id tertentu, urutan sama seperti
+    // dropdown "Edit Promo Pasien" (sub_edit_reg_promo) -- dipakai utk cek ulang eligibility
+    // promo saat penjamin (ifirm_id) berubah
+    function sub_get_eligible_promo_plids($base, $regpid, $ifirm_id) /*{{{*/
+    {
+        $sql_reg = "SELECT a.pid, a.reg_date, extract(dow from a.reg_date) as dow_reg, a.current_dept_nr
+                    FROM regpatient a
+                    WHERE a.regpid = ".intval($regpid);
+        $rs_reg = $base->dbquery($sql_reg);
+
+        $pid = $rs_reg->fields['pid'];
+        $reg_date = $rs_reg->fields['reg_date'];
+        $dow_reg = $rs_reg->fields['dow_reg'];
+        $current_dept_nr = $rs_reg->fields['current_dept_nr'];
+
+        $sql_filter = "";
+
+        $cek_pegawai = $base->dbgetone("SELECT count(a.erid)
+                                        FROM emp_relation a, emp b, person c
+                                        WHERE a.empid = b.empid AND a.pid = c.pid AND
+                                                b.is_discharged IS NOT TRUE AND
+                                                a.pid = ".$pid);
+        if($cek_pegawai == 0 || $cek_pegawai == '')
+            $sql_filter .= " AND pgid <> 3 ";
+        else
+        {
+            $plid_peg = $base->dbgetone("SELECT b.plid
+                                        FROM emp_relation a, emp b, person c
+                                        WHERE a.empid = b.empid AND a.pid = c.pid AND
+                                                b.is_discharged IS NOT TRUE AND
+                                                a.pid = ".$pid);
+            if($plid_peg=='') $plid_peg = 0;
+            $sql_filter .= " AND (CASE WHEN pgid = 3 THEN plid = ".$plid_peg." ELSE TRUE END)";
+        }
+
+        if($ifirm_id == '' || $ifirm_id == 0)
+            $sql_filter .= " AND (CASE WHEN pgid = 2 THEN FALSE ELSE TRUE END)";
+        else
+        {
+            $sql_filter .= " AND COALESCE(pl_jaminan,2) <> 1  ";
+
+            if($cek_pegawai > 0)
+                $sql_filter .= " AND ((CASE WHEN pgid = 2 THEN
+                                            ".$ifirm_id." IN (SELECT ifirm_id FROM promo_list_firm WHERE plid = a.plid)
+                                        ELSE
+                                            TRUE
+                                        END) OR pgid = 3)";
+            else
+                $sql_filter .= " AND (CASE WHEN pgid = 2 THEN
+                                            ".$ifirm_id." IN (SELECT ifirm_id FROM promo_list_firm WHERE plid = a.plid)
+                                        ELSE
+                                            TRUE
+                                        END)";
+        }
+
+        $did_ranap 	= 5;
+        $did_igd 	= $base->dbGetOne("SELECT did FROM department WHERE dept_code='ugd'");
+        $did_odc 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'odc'");
+        $did_lab 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'lab'");
+        $did_rad 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rad'");
+        $did_rehab	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rehab'");
+        $did_mcu 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'mcu'");
+        $did_hemo 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'hemodialisa'");
+        $did_apotik	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'apotik'");
+
+        if($current_dept_nr==$did_ranap)
+            $sql_filter .= " AND pl_layanan LIKE '%RI%' ";
+        elseif($current_dept_nr==$did_igd)
+            $sql_filter .= " AND pl_layanan LIKE '%IGD%' ";
+        elseif($current_dept_nr==$did_odc)
+            $sql_filter .= " AND pl_layanan LIKE '%ODC%' ";
+        elseif($current_dept_nr==$did_lab)
+            $sql_filter .= " AND pl_layanan LIKE '%LAB%' ";
+        elseif($current_dept_nr==$did_rad)
+            $sql_filter .= " AND pl_layanan LIKE '%RAD%' ";
+        elseif($current_dept_nr==$did_rehab)
+            $sql_filter .= " AND pl_layanan LIKE '%REHAB%' ";
+        elseif($current_dept_nr==$did_mcu)
+            $sql_filter .= " AND pl_layanan LIKE '%MCU%' ";
+        elseif($current_dept_nr==$did_hemo)
+            $sql_filter .= " AND pl_layanan LIKE '%HEMO%' ";
+        elseif($current_dept_nr==$did_apotik)
+            $sql_filter .= " AND pl_layanan LIKE '%OTC_APOTIK%' ";
+        else
+            $sql_filter .= " AND pl_layanan LIKE '%RJ%' ";
+
+        $sql_cb = "SELECT plid
+                    FROM promo_list a
+                    WHERE is_valid IS TRUE AND DATE('".$reg_date."') BETWEEN period_from AND period_to
+                            AND pl_day LIKE '%".$dow_reg."%'
+                            ".$sql_filter."
+                    ORDER BY pgid, plname";
+
+        $rs_cb = $base->dbquery($sql_cb);
+
+        $plids = array();
+        while (!$rs_cb->EOF)
+        {
+            $plids[] = $rs_cb->fields['plid'];
+            $rs_cb->movenext();
+        }
+
+        return $plids;
+    } /*}}}*/
+    // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
     function sub_popup_cari_promo($base) /*{{{*/
     {
 		//$base->db->debug= true; 
