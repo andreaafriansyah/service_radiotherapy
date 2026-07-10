@@ -12147,9 +12147,9 @@ loadclass('modules.person.patient');
 		'Apabila_ada_tagihan_yang_belum_tercantum,akan_ditagihkan_kemudian,antara_lain:Biaya_Rawat_jalan(poli/lab/radiologi/apotik)'	=>$base->getLang('apabila ada tagihan yang belum tercantum, akan ditagihkan kemudian, antara lain: Biaya rawat jalan (poli/lab/radiologi/apotik)'),
 		'Rekap'						=>$base->getLang('Rekap'),
 		'Tutup'						=>$base->getLang('Tutup'),
-		'TOTAL_TAGIHAN'				=>$base->getLang('Total tagihan'),
-		'UANG_MUKA'					=>$base->getLang('Uang muka'),
-		'SISA_TAGIHAN'				=>$base->getLang('Sisa tagihan'),
+		'TOTAL_TAGIHAN'				=>$base->getLang('Total Tagihan'),
+		'UANG_MUKA'					=>$base->getLang('Uang Muka'),
+		'SISA_TAGIHAN'				=>$base->getLang('Sisa Tagihan'),
         'QTY'                       => $base->getLang('Jumlah'),
 		'ROOM'						=> $base->getLang('Ruangan'),
 		'note'						=> $base->getLang('Harap meminta bill asli/kuitansi bila telah melakukan pembayaran'),
@@ -13189,7 +13189,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	$um_paket = 0;
 
 	//S: Detail Uang Muka Paket per Nominal
-	$sql_detail = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = '$pid' AND deposit_type = 2 AND amount <= $um_paket_value";
+	// FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] START
+	$sql_detail = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = '$pid' AND deposit_type = 2 AND is_taken = 'f' AND amount <= $um_paket_value";
+	// FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] END
     $rs_detail_paket = $base->dbQuery($sql_detail);
 
     $checkbox_umpaket_html = '';
@@ -13227,7 +13229,10 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     }
 	//E: Detail Uang Muka Paket per Nominal
 
-    $sisa = $tothrg - $um;
+    // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] START
+    $um_terpakai = ($show_um_reg == '1') ? $um : 0;
+    $sisa = $tothrg - $um_terpakai - $um_paket;
+    // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] END
     if ($sisa < 0) $sisa = 0;
 	if (!$isRekap){
 		$rekap_button = '<input type="button" name="Button" value="Print Rekap"  onClick="cetakRekap();">';
