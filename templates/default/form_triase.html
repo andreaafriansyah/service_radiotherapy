@@ -1484,7 +1484,7 @@ function determineTriaseCategoryAnak() {
         return { kategori: 6, label: 'Hitam', isDoA: true, kegawatan: '' };
     }
 
-		var manualHitam = form.querySelector('input[name="dats_label_dewasa"][value="6"]:checked');
+		var manualHitam = tabAnak.querySelector('input[name="ats_label_anak"][value="6"]:checked');
 		if (manualHitam) {
 				return { kategori: 6, label: 'Hitam', isDoA: false };
 			}
