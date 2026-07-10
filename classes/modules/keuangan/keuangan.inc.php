@@ -184,6 +184,9 @@ class Keuangan extends Modules
 						$base->getLang('Tambah Aktiva Tetap (Manual)') => '?mod=fixed_asset&cmd=add_fa&'. MYSID,
 						$base->getLang('Penyusutan Aktiva Tetap Per Bulan') => '?mod=fixed_asset&cmd=update_fa&'. MYSID,
 						$base->getLang('Laporan Aktiva Tetap') => '?mod=fixed_asset&cmd=report_fa&'. MYSID,
+						// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+						$base->getLang('Laporan Bridging Aktiva Tetap Teramedik Vs Hamster') => '?mod=fixed_asset&cmd=report_bridging_hamster&'. MYSID,
+						// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 						$base->getLang('Kategori Aktiva Tetap') => '?mod=fixed_asset&cmd=fa_category_list&'. MYSID,
 						$base->getLang('Settings Aktiva Tetap')   => array('kartu_kredit.png',array(
 							$base->getLang('Master Perusahaan') => '?mod=fixed_asset&cmd=fa_settings_perusahaan&' . MYSID,

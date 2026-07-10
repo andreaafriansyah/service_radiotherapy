@@ -128,7 +128,9 @@ class api_hamster extends Modules
         ];
 
         $response_data = $this->sendRequest($url, $arrheader, $options);
-	$this->logData($base, $url, $options, $response_data);
+	// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+	$this->logData($base, $url, $options, $response_data, $gfaid);
+	// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 
     // Sesuaikan baris ini dengan bentuk return sendRequest() Anda.
     	$body = $response_data;
@@ -191,19 +193,22 @@ class api_hamster extends Modules
         return json_decode($response, true);
     }
 
-    private function logData($base,$url, $data = [], $response = []) {
+    // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+    private function logData($base,$url, $data = [], $response = [], $gfaid = null) {
         $dataJson  = str_replace("'", "''", json_encode($data));
 	$respJson  = str_replace("'", "''", json_encode($response));
 	$endpoint  = str_replace("'", "''", $url);
 	$createdBy = (int) $_SESSION['userdata']->pid;
+	$gfaidSql  = ($gfaid === null || $gfaid === '') ? 'NULL' : (int) $gfaid;
 
 	$isSuccess = isset($response['success']) && $response['success'] === true;
 	$logStatus = $isSuccess ? 1 : 0;
 
-	$sql_api = "INSERT INTO api_hamster_log (endpoint, data, log_response, status, created_by, created_at)
-        	    VALUES ('$endpoint', '$dataJson', '$respJson', $logStatus, $createdBy, NOW())";
-	$ok = $base->dbquery($sql_api); 
+	$sql_api = "INSERT INTO api_hamster_log (endpoint, data, log_response, status, created_by, created_at, gfaid)
+        	    VALUES ('$endpoint', '$dataJson', '$respJson', $logStatus, $createdBy, NOW(), $gfaidSql)";
+	$ok = $base->dbquery($sql_api);
         return $ok;
     }
+    // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 
 }
