@@ -2841,7 +2841,8 @@ class paket extends kasir
 				if($bphid[$row]==24)
 				{
 					$coaid_biaya_adm_ranap = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_ADM_INCOME_IP'");
-						
+					$ada_insert = false;
+
 					if($item_id[$row]==1) // administrasi rawat inap
 					{						
 						$rec['regpid']			= $regpid;
@@ -2867,8 +2868,14 @@ class paket extends kasir
 						$rec['ifirm_id']		= $ifirm_id;
 						
 						$sqli = $base->db->getInsertSQL($rs_bpr,$rec); 
-						
-						$ok = $base->dbquery($sqli);
+
+						$check_ada = $base->dbgetone("SELECT COUNT(regpid) FROM bill_patient_row WHERE bphid = 24 and regpid = $regpid
+                                                     		AND bill_id = 0");
+
+						if($check_ada == 0){
+							$ok = $base->dbquery($sqli);
+							$ada_insert = true;
+						}
 					}
 					
 					if($item_id[$row]==2) // materai
@@ -2896,14 +2903,21 @@ class paket extends kasir
 						$rec['ifirm_id']		= $ifirm_id;
 						
 						$sqli = $base->db->getInsertSQL($rs_bpr,$rec); 
-						
-						$ok = $base->dbquery($sqli);
+
+						$check_ada = $base->dbgetone("SELECT COUNT(regpid) FROM bill_patient_row WHERE bphid = 24 and regpid = $regpid
+                                                                AND bill_id = -1");
+						if($check_ada == 0) {
+							$ok = $base->dbquery($sqli);
+							$ada_insert = true;
+						}
 					}
 					
 					// update bill_patient_row menjadi paket
-					$bill_id = $rec['bill_id'];
-					$update_bpr_paket = true;
-					$bprid[$row] = $base->dbgetone("SELECT currval('bill_patient_row_bprid_seq')");
+					if($ada_insert){
+						$bill_id = $rec['bill_id'];
+						$update_bpr_paket = true;
+						$bprid[$row] = $base->dbgetone("SELECT currval('bill_patient_row_bprid_seq')");
+					}
 				}
 				// end - administrasi rawat inap
 			

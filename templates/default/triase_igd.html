@@ -1166,6 +1166,11 @@ function determineTriaseCategory() {
             return { kategori: 6, label: 'Hitam', isDoA: true };
         }
     }
+
+		var manualHitam = form.querySelector('input[name="dats_label_dewasa"][value="6"]:checked');
+		if (manualHitam) {
+				return { kategori: 6, label: 'Hitam', isDoA: false };
+			}
  
     // 2. CEK KATEGORI DARI RADIO BUTTONS
     let kategoriTertinggi = null;

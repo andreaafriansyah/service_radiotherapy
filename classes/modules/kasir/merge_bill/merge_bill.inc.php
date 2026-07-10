@@ -125,7 +125,8 @@ class merge_bill extends kasir
 	$vidMerge = trim($idMerge, ',');
 	$vidMerge = explode(',', $vidMerge);
 	$vidMerge = "'".implode("','", $vidMerge)."'";
-	
+
+
 	// cek apakah sudah ada bill yang di merge sebelumnya, kalo udah ada tidak boleh melakukan merge bill, karena tidak akan bisa di balikkan ke semula
 	$cek_merge = $base->dbquery("SELECT e.name_short||' ke '||d.name_short as oldmerge
 								 FROM bill_patient_row a, regpatient b, regpatient c, department d, department e
@@ -214,6 +215,36 @@ class merge_bill extends kasir
 				window.location.replace(\'?mod=merge_bill&cmd=mergeDepartmentBillConfirm&idMerge='.$idMerge.'&'.MYSID.'\');
 			</script>');
 	}
+
+	// START : Pengecekan notes patient
+        // cek apakah ada catatan penting (note_patient) yang masih aktif pada registrasi yang mau di-merge
+        $cek_notes = $base->dbquery("SELECT b.no_reg, a.description
+                                                                 FROM note_patient a, regpatient b
+                                                                 WHERE a.regpid = b.regpid
+                                                                           AND a.is_closed IS NOT TRUE
+                                                                           AND b.no_reg IN ($vidMerge) AND b.regpid NOT IN ($cekDept)
+                                                                 ORDER BY a.note_date DESC");
+        if ($cek_notes->RecordCount() > 0)
+        {
+                $alert_message = "Tidak dapat melakukan Merge Bill karena ditemukan catatan penting yang belum diselesaikan:\\n\\n";
+
+                while (!$cek_notes->EOF) {
+                        $no_reg = $cek_notes->fields['no_reg'];
+                        // Bersihkan teks description dari karakter yang merusak JavaScript
+                        $notes_desc = str_replace(array("\r","\n","'"), array(' ',' ',"\\'"), $cek_notes->fields['description']);
+
+                        // Format per baris: [No. Reg] - Isi Catatan
+                        $alert_message .= "- [No. Reg ".$no_reg."]: ".$notes_desc."\\n";
+
+                        $cek_notes->MoveNext();
+                }
+
+                $alert_message .= "\\nSelesaikan atau tutup catatan tersebut terlebih dahulu sebelum melakukan merge bill.";
+
+                die("<script> alert('".$alert_message."'); window.close(); </script>");
+        }
+
+        // END : Pengecekan notes patient
 	
 	# Cek apakah ada bill yang sudah dibuat	
 	$this->_cekMerge($base, $vidMerge, $cekDept, $idMerge);
@@ -478,7 +509,27 @@ class merge_bill extends kasir
 							
 		$rs->moveNext();
 	}
-		
+
+	// FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] START
+	// Pastikan coorperate_id (TPA) dari registrasi sumber (Rajal/Penunjang Medis) tidak hilang
+	// setelah di-merge ke registrasi target (Ranap), jika target belum punya coorperate_id sendiri
+	$cek_coorperate_target = $base->dbGetOne("SELECT coorperate_id FROM regpatient WHERE regpid=".$idDept);
+	if (empty($cek_coorperate_target))
+	{
+		$coorperate_sumber = $base->dbGetOne("SELECT coorperate_id
+				FROM regpatient
+				WHERE regpid IN (SELECT z.regpid FROM regpatient z WHERE z.no_reg IN ($vidMerge))
+					AND regpid NOT IN ($idDept)
+					AND coorperate_id IS NOT NULL
+				LIMIT 1");
+		if (!empty($coorperate_sumber))
+		{
+			$sqlu = "UPDATE regpatient SET coorperate_id=".$coorperate_sumber." WHERE regpid=".$idDept;
+			if($ok) $ok = $base->dbQuery($sqlu);
+		}
+	}
+	// FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] END
+
 	# update merge tagihan
 	$sql = "SELECT a.regpid
 			FROM regpatient a

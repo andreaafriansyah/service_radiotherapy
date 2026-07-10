@@ -2783,7 +2783,7 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                 FROM laboratory_order_chem_detail a, laboratory_param_detail b, laboratory_param c
                 WHERE a.locid = $locid AND a.lpid_parent = b.lpid_parent AND a.lpid = b.lpid AND c.lpid = a.lpid
                   AND b.lpid_parent = ".$rs->fields['lpid']." AND a.lpid_parent = ".$rs->fields['lpid']."
-                  AND a.id_parent = 2
+                  AND a.id_parent = 2 AND a.no_urut = ".$rs->fields['no_urut']."	
                 ORDER BY b.lpid_urut";
           $rs_child = $base->dbquery($sql_child);
  //echo "CHILD: ".$sql_child."<br>";

@@ -159,7 +159,7 @@
                         />
                     </fieldset>
                     <fieldset class="form-group col-span-6">
-                        <label for="vaksin-dosis-unit"> Satuan Dosis </label>
+                        <label for="vaksin-dosis-unit"> Unit </label>
                         <select
                             id="vaksin-dosis-unit"
                             name="vaksin-dosis-unit"
@@ -250,6 +250,43 @@
             Simpan
         </button>
     </div>
+
+    <div class="modal-body">
+        <div class="tw:flex tw:flex-col tw:px-4!">
+            <h4 class="tw:text-xl tw:font-extrabold! tw:tracking-wide! tw:uppercase">
+                Riwayat Imunisasi
+            </h4>
+
+            <table id="imunisasi-history" class="table tw:flex-1">
+                <thead class="tw:bg-primary-700! tw:text-primary-foreground!">
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal Imunisasi</th>
+                        <th>Keterangan</th>
+                        <th>Vaksin Digunakan</th>
+                        <th>Dosis</th>
+                        <!--<th>Satuan Dosis</th>-->
+                        <th>Tipe Program</th>
+                        <th>Status KIPI</th>
+                    </tr>
+                </thead>
+                <tbody class="tw:*:odd:transition-colors tw:*:odd:bg-primary-100/30! tw:*:hover:bg-primary-100/75!">
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <!--<tr>
+                        <td>{NO}</td>
+                        <td>{TANGGAL}</td>
+                        <td>{KETERANGAN}</td>
+                        <td>{VAKSIN}</td>
+                        <td>{DOSIS_VAKSIN}</td>
+                        <td>{SATUAN_VAKSIN}</td>
+                        <td>{PROGRAM}</td>
+                        <td>{KIPI}</td>
+                    </tr>-->
+                    <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -258,7 +295,8 @@
 
     /** @type {Record<string, {value: string; label: string}[]>} */
    // const search_options = JSON.parse(`{OPTIONS}`);
-      const search_options = {OPTIONS};
+    const search_options = {OPTIONS};
+    const history_url = `{HISTORY_URL}`;
 
     const ns = "{FIELD_NAMESPACE}";
     const ce = document.createElement;
@@ -296,7 +334,10 @@ console.log(search_options);
                 .select2({
                     data: [
                         { id: "" },
-                        ...options.map((e) => ({ id: e.value, text: e.label })),
+                        ...options.map((e) => ({ 
+                            id: e.value, 
+                            text: [e.label, e.description].filter(e => !!e).join(" - ")
+                        })),
                     ],
                     placeholder: "pilih / cari...",
                     allowClear: true,
@@ -381,6 +422,102 @@ console.log(search_options);
         .prop("disabled", !values.filled)
         .on("click", function () {
             window.opener?.postMessage(createMessage("delete"));
-        });
+    });
+
+    /**
+ * @type {Record<string, Record<string, {value: string; label: string}>>}
+ */
+const search_options_map = Object.fromEntries(Object.keys(search_options).map(e => {
+    const records = search_options[e].map(v => [v.value, v]);
+    return [e, Object.fromEntries(records)];
+}))
+
+console.log(search_options_map);
+function get_immunization_history() {
+    const table = eid("imunisasi-history");
+    const url = new URL(history_url);
+    // url.searchParams.set("page", page);
+    // url.searchParams.set("size", size);
+
+    const find = (value, arr) => {
+        return arr[value]?.label ?? "";
+        // return arr.find(e => e.value === value)?.label ?? "";
+    }
+
+    $(table).find("tbody").html(`<tr><td>Mengambil Data...</td></tr>`);
+    fetch(url)
+        .then(res => res.json())
+        .then(res => {
+            const { data = [] } = res;
+            console.log(search_options);
+
+            let no = 0;
+            let view = [];
+            for (let i = 0; i < data.length; i++) {
+                const rec = data[i];
+
+                const namespaces = [];
+                for (const key in rec) {
+                    if (key.endsWith("_filled")) {
+                        namespaces.push(key.replace("_filled", ""));
+                    }
+                }
+
+                for (const ns of namespaces) {
+                    const deskripsi = rec[ns + "_deskripsi"] ?? "";
+                    const vaksin = find(rec[ns + "_vaksin"], search_options_map.vaksin);
+                    // const vaksin = rec[ns + "_vaksin"];
+                    const vaksinDosis = rec[ns + "_vaksin-dosis"] ?? "";
+                    const vaksinDosisUnit = (() => {
+                      let unit = find(rec[ns + "_vaksin-dosis-unit"], search_options_map.dosis)
+                      if (unit && !unit.startsWith("/"))
+                        unit = `/ ${unit}`;
+                      return unit || "";
+                    })();
+                    
+                    
+                    const praktikWaktu = rec[ns + "_praktik-waktu"] ?? "";
+                    const praktikTanggal = rec[ns + "_praktik-tanggal"] ?? "";
+                    const program = find(rec[ns + "_program"], search_options_map.program);
+                    const kipiCheck = rec[ns + "_kipi-check"] === "t";
+                    const kipiKode = !kipiCheck ? "-" : find(rec[ns + "_kipi-kode"], search_options_map.kipi);
+
+                    view.push(`
+                        <tr>
+                            <td>${no + 1}</td>
+                            <td>${praktikTanggal} ${praktikWaktu}</td>
+                            <td class="tw:max-w-[300px]">${deskripsi}</td>
+                            <td>${vaksin}</td>
+                            <td>${vaksinDosis} ${vaksinDosisUnit}</td>
+                            <!-- <td>${vaksinDosisUnit}</td> -->
+                            <td>${program}</td>
+                            <td>${kipiKode}</td>
+                        </tr>
+                    `);
+                    no++;
+                }
+            }
+
+            $(table).find("tbody").html(view.join("\n"));
+        })
+        .catch(err => console.error("error on fetch", err));
+}
+
+
+get_immunization_history();
+
+
+/** @type {HTMLInputElement} */
+const praktikDatePicker = eid("tanggal");
+/** @type {HTMLInputElement} */
+const praktikTimePicker = eid("waktu");
+
+const d = new Date();
+if (!praktikDatePicker.valueAsDate)
+    praktikDatePicker.valueAsDate = d;
+if (!praktikTimePicker.valueAsDate) {
+    d.setHours(d.getHours() + 7);
+    praktikTimePicker.valueAsDate = d;
+}
 
 </script>

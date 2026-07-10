@@ -1187,20 +1187,27 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
        ,coaid_cashbank= $coaid_cashbank,coaid_accumulated= $coaid_accumulated,coaid_depreciation= $coaid_depreciation 
        where gfaid=$gfaid";
       
-      $use_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='use_hamster'");
+      	$use_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='use_hamster'");
 
       if($use_hamster == 't'){
         LoadClass('modules.api.api_hamster');
-				$hamster = new api_hamster($base);
-				$create_assets = $hamster->sub_create_assets($base,$gfaid);
-				$returnHamster = json_decode($create_assets, true);
-			
-				if($returnHamster['metadata']['code'] != 200) {
-					die('<script language="javascript">
-						alert("Gagal Kirim Data Ke Hamster!!");
-						window.opener.location.reload();
-					</script>');
-				}
+	$hamster = new api_hamster($base);
+	$create_assets = $hamster->sub_create_assets($base, $gfaid);
+	$returnHamster = json_decode($create_assets, true);
+
+	$status = isset($returnHamster['status']) ? $returnHamster['status'] : '';
+
+	if (empty($returnHamster) || $status !== 'ok') {
+	    $errMsg   = isset($returnHamster['msg']) ? $returnHamster['msg'] : 'Response tidak valid';
+	    $errMsgJs = addslashes($errMsg); // hindari string JS rusak / injeksi
+	    die('<script language="javascript">
+        	alert("Gagal Kirim Data Ke Hamster!! ' . $errMsgJs . '");
+	        window.opener.location.reload();
+	    </script>');
+	}
+
+	// lanjut proses sukses di sini, mis. ambil id:
+	$assetId = isset($returnHamster['data']['id']) ? $returnHamster['data']['id'] : null; 
       }
     }
     else //reject aprove
@@ -2449,7 +2456,7 @@ END AS jml_approvall_write_off_1,
                 h.coacode||' - '||h.coaname as coa_depreciation, a.location,
 		a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate,
 		d.nama_gedung, e.nama_lantai, o.nama_lokasi, gl.trans_date,
-		a.kode_spbgb, a.relasi_aset, supp.nama_supp
+		a.kode_spbgb, a.relasi_aset, supp.nama_supp, b.dcccode||'-'||b.dccname as cost_center
             FROM gl_fixed_asset a
                 left join dept_cost_center b on a.dccid=b.dccid
                 left join (
@@ -2592,7 +2599,8 @@ END AS jml_approvall_write_off_1,
       'VNAMALOKASI' => $rs->fields['nama_lokasi'],
       'VNAMA_SUPPLIER' => $rs->fields['nama_supp'],
       'VKODE_PO' => $rs->fields['kode_spbgb'],
-      'VRELASI_ASSET' => $rs->fields['relasi_aset']
+      'VRELASI_ASSET' => $rs->fields['relasi_aset'],
+      'VCOST_CENTER' => $rs->fields['cost_center'],
     ));
     $tpl->parseConcatDynamic('row');
     $tot1+=$rs->fields['orig_value'];
@@ -2606,7 +2614,13 @@ END AS jml_approvall_write_off_1,
 
 
   $lok = $this->_get_combo_lokasi($base,$lokasi,'lokasi');
-  
+
+  // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] START
+  $rs_name_raw  = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+  $header_excel = '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:15pt;font-weight:bold;">' . $rs_name_raw . '</span>';
+  $bulan_nama   = date('F', mktime(0, 0, 0, $me, 1, $ye));
+  // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] END
+
   $tpl-> assign(array(
     'NO'  => $base->getLang('NO'),
     'ASSET_NO' => $base->getLang('No. Aktiva'),
@@ -2659,6 +2673,10 @@ END AS jml_approvall_write_off_1,
     'VTOTALL3'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total3'])) :$this->format_money($base,$rsto->fields['total3']),
     'VTOTALL4'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total4'])) :$this->format_money($base,$rsto->fields['total4']),
     'VTOTALL5'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total5'])) :$this->format_money($base,$rsto->fields['total5']),
+    // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] START
+    'header_excel'    => ($this->get_var('xls') == 'yes') ? $header_excel : '',
+    'VPERIODE_LABEL'  => ($this->get_var('xls') == 'yes') ? "Periode : sampai dengan " . $bulan_nama . " " . $ye : '',
+    // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] END
     ));
   $this->tpl=$tpl;
   }/*}}}*/

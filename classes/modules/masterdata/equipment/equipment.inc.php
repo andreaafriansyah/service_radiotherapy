@@ -1381,7 +1381,7 @@ class Equipment extends MasterData
 		/*-- upload : to database --*/
 		elseif ($mode == 'upload')
 		{
-			//$base->db->debug = true;
+			//if($this->S['userdata']->pid==1) $base->db->debug = true;
 			
 			$periode_id = $this->get_var('periode_id_upload');
 			$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
@@ -1469,26 +1469,35 @@ class Equipment extends MasterData
 				}
 				elseif($csv[0][0]!='')
 				{
-					//cek tdknamena hapus bukan
-					if(trim(strtolower($csv[0][2]))=='hapus'){ 					
-						// cek bisa di hapus atau ngga
-						$cekeqid = $base->dbgetone("SELECT COUNT(paid) FROM patient_alat WHERE eqid = ".$csv[0][0]);						
-						if($cekeqid ==0 || $cekeqid == '')
-						{
-							$sqltdk = "DELETE FROM equitment WHERE eqid = ".$csv[0][0];
+					$eqid = intval($csv[0][0]);
+
+					if(trim(strtolower($csv[0][2]))=='hapus'){
+						$cekeqid = $base->dbgetone(
+							"SELECT COUNT(paid) FROM patient_alat WHERE eqid = ".$eqid
+						);
+						if($cekeqid == 0 || $cekeqid == '') {
+							$sqltdk = "DELETE FROM equipment WHERE eqid = ".$eqid;
 							$ok = $base->dbquery($sqltdk);
 							if(!$ok) return $this->rollback_and_error_page($base,"HAPUS ERROR $sqltdk");
-						}else{
-                                                $sql_update_desc = "UPDATE equipment
-                                                                        SET     id_konsol = ". $csv[0][1].",
-                                                                                shortname = ". $csv[0][2].",
-                                                                                longname = ". $csv[0][3]."
-                                                                                WHERE eqid = ".$csv[0][0];
+						}
+					}
+					else {
+						// UPDATE nama untuk record yang sudah ada
+						$id_konsol  = ($csv[0][1] !== '' && $csv[0][1] !== null)
+							? "'". pg_escape_string(trim($csv[0][1]))."'"
+							: "NULL";
 
-                                                if($sql_update_desc) $ok = $base->dbquery($sql_update_desc);
+						$shortname  = "'". pg_escape_string(trim($csv[0][2]))."'";
+						$longname   = "'". pg_escape_string(trim($csv[0][3]))."'";
 
-                                        }
+						$sql_update_desc = "UPDATE equipment
+							SET  id_konsol = ".$id_konsol.",
+							shortname = ".$shortname.",
+							longname  = ".$longname."
+							WHERE eqid = ".intval($csv[0][0]);
 
+						$ok = $base->dbquery($sql_update_desc);
+						if(!$ok) return $this->rollback_and_error_page($base, "UPDATE ERROR $sql_update_desc");
 					}
 				}
 				else

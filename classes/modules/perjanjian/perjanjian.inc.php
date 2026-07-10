@@ -5030,7 +5030,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 					SELECT DISTINCT d.did, d.name_formal
 					FROM department d
 					JOIN doctor_schedule ds ON ds.did = d.did
-					WHERE ds.is_active IS TRUE AND ds.is_vip IS TRUE
+					WHERE ds.is_vip IS TRUE
 					ORDER BY d.name_formal
 				");
 				$dept_options = '<option value=""> -- Pilih Poli / Departemen --</option>';
@@ -5065,7 +5065,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 						AND DATE(b.tgl_janji) = '{$tgl_min}'
 					WHERE a.pid       = {$doctor_id}
 					AND a.did       = {$did}
-					AND a.is_active IS TRUE
+					--AND a.is_active IS TRUE
 					AND a.is_vip IS TRUE
 					AND EXTRACT(ISODOW FROM '{$tgl_min}'::date) = a.weekday
 					GROUP BY a.dsid, a.start_hour, a.start_minute, a.maks_pasien_perjanjian
@@ -5218,7 +5218,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				SELECT COUNT(dsid) FROM doctor_schedule
 				WHERE pid = {$doctor_id}
 				AND did = {$did}
-				AND is_active IS TRUE
+				--AND is_active IS TRUE
 				AND is_vip IS TRUE
 				AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = weekday
 			");
@@ -5244,7 +5244,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 FROM doctor_schedule a
                 WHERE a.pid = {$doctor_id}
                 AND a.did = {$did}
-                AND a.is_active IS TRUE
+                --AND a.is_active IS TRUE
 				AND a.is_vip IS TRUE
                 AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = a.weekday
                 ORDER BY a.start_hour ASC, a.start_minute ASC
@@ -5335,7 +5335,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				FROM person p
 				JOIN doctor_schedule ds ON ds.pid = p.pid
 				WHERE ds.did = $did
-				AND ds.is_active IS TRUE
+				--AND ds.is_active IS TRUE
 				AND ds.is_vip IS TRUE
 				ORDER BY p.name_real
 			");

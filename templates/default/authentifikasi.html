@@ -1,141 +1,298 @@
 <!-- start authentifikasi.html -->
-<script language="JavaScript">
-function check_valid()
-{   
-	var autid = {autid};
-    var autgid = {VAUTGID};
-    var keterangan = document.getElementById('keterangan').value;
-    var description = '{description}';
-    var id_param = '{base_id}';
+<style>
+	/* Reset & Base Styles */
+	:root {
+		--primary-color: #21629D;
+		--primary-hover: #1E578C;
+		--border-color: #dee2e6;
+		--bg-light: #f8f9fa;
+		--text-dark: #212529;
+		--text-muted: #6c757d;
+	}
 
-	// Wajib isi keterangan untuk diskon
-    if (autgid == '18') {
-        if (keterangan.trim() === '') {
-            alert('Keterangan wajib diisi !');
-            document.getElementById('keterangan').focus();
-            return false;
-        }
-        if (keterangan.trim().length < 5) {
-            alert('Keterangan minimal 5 karakter !');
-            document.getElementById('keterangan').focus();
-            return false;
-        }
-    }
-    
-    if((autgid=='2' || autgid=='31' || description == 'cancelbillmcuperusahaan') && (keterangan=='')) {
-        alert('Keterangan wajib diisi !');
-        return false;
-    }
-        
-	if(autid==''){
-		alert('{autid_isi}');
-		$('#autid').focus();
-		return false;
+	body {
+		font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+		background-color: #e9ecef;
+		color: var(--text-dark);
+		margin: 0;
+		padding: 20px;
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		min-height: 100vh;
 	}
-	
-	var pass = $('#pass').val();
-	if(pass==''){
-		alert('{pass_isi}');
-		$('#pass').focus();
-		return false;
+
+	/* Container Styling */
+	.general-container {
+		background: #ffffff;
+		width: 100%;
+		max-width: 450px;
+		border-radius: 8px;
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+		overflow: hidden;
+		border: 1px solid rgba(0, 0, 0, 0.125);
 	}
-    var description = '{description}'+ ' '+ keterangan; 
-   
-	$.post('?mod=authentifikasi&cmd=cek_password',{ pass:pass,mode:'{mode}',pid:{pid},autid:autid, description:description, base_id: id_param },
-    	function(data){
-			if(data==1){
-				run_opener();
-			}else{
-				alert('{pass_salah}');
+
+	/* Header */
+	.general-container header {
+		background-color: var(--bg-light);
+		padding: 15px 20px;
+		font-size: 16px;
+		font-weight: 600;
+		border-bottom: 1px solid var(--border-color);
+		color: var(--text-dark);
+	}
+
+	/* Form Body */
+	.padding-10.form-bg {
+		padding: 20px;
+	}
+
+	.forms fieldset {
+		border: none;
+		padding: 0;
+		margin: 0 0 15px 0;
+	}
+
+	.forms label {
+		display: block;
+		font-weight: 500;
+		margin-bottom: 8px;
+		font-size: 14px;
+		color: var(--text-dark);
+	}
+
+	/* Input Fields */
+	.forms input[type="text"],
+	.forms input[type="password"],
+	.forms select,
+	.forms textarea {
+		width: 100%;
+		padding: 10px 12px;
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--text-dark);
+		background-color: #fff;
+		border: 1px solid #ced4da;
+		border-radius: 6px;
+		transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+		box-sizing: border-box;
+	}
+
+	.forms input:focus,
+	.forms select:focus,
+	.forms textarea:focus {
+		border-color: #86b7fe;
+		outline: 0;
+		box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+	}
+
+	.forms textarea {
+		resize: vertical;
+		min-height: 80px;
+	}
+
+	/* Display User Info */
+	.hlf div {
+		margin-bottom: 5px;
+	}
+
+	.hlf select {
+		/* Jika {VUSER} merender tag <select> */
+		width: 100%;
+	}
+
+	/* Footer & Buttons */
+	.forms footer {
+		padding: 15px 20px;
+		background-color: var(--bg-light);
+		border-top: 1px solid var(--border-color);
+		display: flex;
+		justify-content: flex-end;
+		gap: 10px;
+	}
+
+	.btn {
+		display: inline-block;
+		font-weight: 500;
+		line-height: 1.5;
+		text-align: center;
+		text-decoration: none;
+		vertical-align: middle;
+		cursor: pointer;
+		user-select: none;
+		padding: 8px 16px;
+		font-size: 14px;
+		border-radius: 6px;
+		transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+		border: 1px solid transparent;
+	}
+
+	.btn-default {
+		color: var(--text-dark);
+		background-color: #fff;
+		border-color: #ccc;
+	}
+
+	.btn-default:hover {
+		background-color: #f8f9fa;
+		border-color: #b3b3b3;
+	}
+
+	.btn-primary {
+		color: #fff;
+		background-color: var(--primary-color);
+		border-color: var(--primary-color);
+	}
+
+	.btn-primary:hover {
+		background-color: var(--primary-hover);
+		border-color: #0a58ca;
+	}
+</style>
+
+<script language="JavaScript">
+	function check_valid() {
+		var autid = {autid};
+		var autgid = {VAUTGID};
+		var keterangan = document.getElementById('keterangan').value;
+		var description = '{description}';
+		var id_param = '{base_id}';
+
+		// Wajib isi keterangan untuk diskon
+		if (autgid == '18') {
+			if (keterangan.trim() === '') {
+				alert('Keterangan wajib diisi !');
+				document.getElementById('keterangan').focus();
+				return false;
+			}
+			if (keterangan.trim().length < 5) {
+				alert('Keterangan minimal 5 karakter !');
+				document.getElementById('keterangan').focus();
+				return false;
 			}
 		}
-	);
-}
 
-function run_opener(){
-	//window.close();
-	
-	var autgid = {VAUTGID};
-    var description = '{description}';
-	
-	if(autgid=='17' || autgid=='23'){
-		
-		window.opener.set_val2('{id}'); window.close();
-		
-	}
-	else if (autgid=='18'){
-		window.opener.set_val3('{id}'); window.close();
-	}
-    else if (autgid == '88'){
-            window.opener.open_add_komponen(); window.close();
-    }
-	else if (autgid == '20' || autgid == '22' || autgid == '5')
-	{
-		window.opener.set_val('{id}', document.getElementById('keterangan').value);
-		window.close();
-	}
-	else if(autgid == '24') {
-		window.opener.reload();
-	}
-	else if(autgid == '31') { // lock unlock COA
-		window.opener.frm1.keterangan.value = document.getElementById('keterangan').value;
-		window.opener.frm1.submit(); window.close();
-	}
-	else
-	{
-		if(description == 'selesai_all_lab')
-		{
-			window.opener.do_all_finish(); window.close();
+		if ((autgid == '2' || autgid == '31' || description == 'cancelbillmcuperusahaan') && (keterangan == '')) {
+			alert('Keterangan wajib diisi !');
+			return false;
 		}
-		else if(description == 'batal_selesai_all_lab')
-		{
-			window.opener.do_all_unfinish(); window.close();
+
+		if (autid == '') {
+			alert('{autid_isi}');
+			$('#autid').focus();
+			return false;
 		}
-		else if(description == 'cancelbillmcuperusahaan')
-		{
-			window.opener.frmproses.keterangan_cancel.value = document.getElementById('keterangan').value;
-			window.opener.do_submit(); window.close();
+
+		var pass = $('#pass').val();
+		if (pass == '') {
+			alert('{pass_isi}');
+			$('#pass').focus();
+			return false;
 		}
-		else
-		{
-			window.opener.set_val('{id}'); window.close();
-		}	
-	}	
-}
+		var description = '{description}' + ' ' + keterangan;
+
+		$.post('?mod=authentifikasi&cmd=cek_password', { pass: pass, mode: '{mode}', pid: {pid}, autid: autid, description: description, base_id: id_param },
+			function (data) {
+				if (data == 1) {
+					run_opener();
+				} else {
+					alert('{pass_salah}');
+				}
+			}
+		);
+	}
+
+	function run_opener() {
+		//window.close();
+
+		var autgid = {VAUTGID};
+		var description = '{description}';
+
+		if (autgid == '17' || autgid == '23') {
+
+			window.opener.set_val2('{id}'); window.close();
+
+		}
+		else if (autgid == '18') {
+			window.opener.set_val3('{id}'); window.close();
+		}
+		else if (autgid == '88') {
+			window.opener.open_add_komponen(); window.close();
+		}
+		else if (autgid == '20' || autgid == '22' || autgid == '5') {
+			window.opener.set_val('{id}', document.getElementById('keterangan').value);
+			window.close();
+		}
+		else if (autgid == '24') {
+			window.opener.reload();
+		}
+		else if (autgid == '31') { // lock unlock COA
+			window.opener.frm1.keterangan.value = document.getElementById('keterangan').value;
+			window.opener.frm1.submit(); window.close();
+		}
+		else if (autgid == '100') {
+			window.opener.set_val_perusahaan('{id}'); window.close();
+		}
+		else if (autgid == '101' || description == 'cetak_ulang_kwitansi') {
+			var selected_autid = $('#autid').val();
+			window.opener.lanjutkanCetakKwitansiSetelahOtorisasi(selected_autid);
+			window.close();
+		}
+		else {
+			if (description == 'selesai_all_lab') {
+				window.opener.do_all_finish(); window.close();
+			}
+			else if (description == 'batal_selesai_all_lab') {
+				window.opener.do_all_unfinish(); window.close();
+			}
+			else if (description == 'cancelbillmcuperusahaan') {
+				window.opener.frmproses.keterangan_cancel.value = document.getElementById('keterangan').value;
+				window.opener.do_submit(); window.close();
+			}
+			else {
+				window.opener.set_val('{id}'); window.close();
+			}
+		}
+	}
 
 </script>
 
 <body onLoad="document.frm.pass.focus();">
 
-<div class="general-container">
-	<form name="frm" id="frm" class="forms">
-		<header>{TITLE} {SUBTITLE}</header>
-		<div class="padding-10 form-bg">
-			<fieldset class="hlf">
-				<div>
-					<label>{USER}</label>
-					{VUSER}
-				</div>
-			</fieldset>
-			<fieldset class="hlf">
-				<div>
-					<label>{PASSWD}</label>
-					<input type="password" name="pass" id="pass" placeholder="Masukkan password anda" onKeyPress="if(event.keyCode == 13){ check_valid();return false; }">
-				</div>
-			</fieldset>
-			<fieldset>
-				<div>
-					<label>Keterangan</label>
-					<textarea name="keterangan" id="keterangan" cols="45" placeholder="Isikan keterangan, untuk memudahkan saat pencarian riwayat."></textarea>
-				</div>
-			</fieldset>
-		</div>
-		<footer>
-			<input class="btn btn-default" type="button"  name="doclose" value="{CLOSE}" onClick="window.close();return false;"/>
-			<input class="btn btn-primary" name="doAuth" type="button"  id="doAuth" value="{SUBMIT}" onClick="check_valid();" />
-		</footer>
-	</form>
-</div>
+	<div class="general-container">
+		<form name="frm" id="frm" class="forms">
+			<header>{TITLE} {SUBTITLE}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="hlf">
+					<div>
+						<label>{USER}</label>
+						{VUSER}
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
+					<div>
+						<label>{PASSWD}</label>
+						<input type="password" name="pass" id="pass" placeholder="Masukkan password anda"
+							onKeyPress="if(event.keyCode == 13){check_valid();return false;}">
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>Keterangan</label>
+						<textarea name="keterangan" id="keterangan" cols="45"
+							placeholder="Isikan keterangan, untuk memudahkan saat pencarian riwayat."></textarea>
+					</div>
+				</fieldset>
+			</div>
+			<footer>
+				<input class="btn btn-default" type="button" name="doclose" value="{CLOSE}"
+					onClick="window.close();return false;" />
+				<input class="btn btn-primary" name="doAuth" type="button" id="doAuth" value="{SUBMIT}"
+					onClick="check_valid();" />
+			</footer>
+		</form>
+	</div>
 
 </body>
 

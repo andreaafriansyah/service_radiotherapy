@@ -6,7 +6,7 @@
 </style>
 <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] START -->
 <style type="text/css">
-    table td, table th { font-family: 'Tw Cen MT', sans-serif; font-size: 11pt; }
+    table td, table th { font-family: 'Tw Cen MT', sans-serif;}
 </style>
 <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] END -->
 
@@ -33,23 +33,23 @@
 </div>
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
-<div id="previews">
+<div id="previews" style="font-family:'Tw Cen MT',sans-serif;">
 	{header_print}
-    <h2 class="bdr" style="text-transform: uppercase;">
-	    {header_excel}<br>
-        <span class="rgt" ><span class="cas">{RSCITY}, {MYDATE}</span><span class="slp">{SUBTITLE}</span></span>
-        <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] START -->
-        <span style="font-family:'Tw Cen MT',sans-serif;font-size:15pt;display:block;">{TITLE}</span>
-        <span style="font-family:'Tw Cen MT',sans-serif;">{PERIODE} : {VTGL1} S/D {VTGL2}</span>
-        <!-- PF-221815-TC90153-nama_rs_di_laporan[AI] END -->
-        <span>{SHIFT} : {VSHIFT}</span>
-    </h2>
+	{header_excel}
+    <div class="bdr" style="font-weight:normal;font-size:10pt;">
+	<div style="font-size:13pt;font-weight:bold;">{TITLE}</div>
+	<div>{PERIODE} : {VTGL1} S/D {VTGL2}</div>
+	<div>Tanggal Cetak : {MYDATE}</div>
+	<div>{SUBTITLE} {SHIFT} : {VSHIFT}</div>
+    </div>
 
-    <h1>
-        <span style="font-weight: bold; color: #333;">{PETUGAS_KASIR} : {VPETUGAS_KASIR}</span>
-    </h1>
+    <br>
 
-    <table class="bdr2 pad" width="100%">
+    <div style="font-size:10pt;">{PETUGAS_KASIR} : {VPETUGAS_KASIR}</div>
+
+    <br>
+
+    <table class="bdr2 pad" width="100%" style="font-size:8pt;">
     	<thead>
     		<tr>
     			<th rowspan="3" width="3%">No</th>

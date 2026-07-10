@@ -3740,6 +3740,7 @@
       $sqli = array();
 			$catper = ""; // tambah ke Catatan Perawat
       $sqli_radiologi = array();
+      $tindakan_pos = 0;
 
       while ( !$r->EOF )
       {
@@ -3840,11 +3841,13 @@
             'ppid' => $r->fields['ppid'],
             'doctor_id' => ($doc_id == '')? 0 : $doc_id,
             'notes' => $r->fields['notes'],
-            'did' => $r->fields['did']
+            'did' => $r->fields['did'],
+	    'ptid_pos'  => $tindakan_pos
           );
           $sqli_radiologi[] = $rad_data;
         }
 
+	$tindakan_pos++;
         $r->moveNext();
       }
 				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
@@ -3904,7 +3907,7 @@
       {
         foreach($sqli_radiologi as $idx => $rad_item)
         {
-          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+	  $ptid = isset($ptid_arr[$rad_item['ptid_pos']]) ? $ptid_arr[$rad_item['ptid_pos']] : null;
           
           if( $ptid )
           {
@@ -4981,6 +4984,7 @@ if (!$rs || $rs->EOF) {
           $data['pid_pasien']           = $pid;
           $data['sampling_date']        = $sampling_date.' '.$jam_sampling; # perj_lab
           $data['order_date']           = $tgl_perjanjian; # perj_lab
+          $data['ifirm_id']             = $ifirm_id;
       }
       else
       {
@@ -6143,7 +6147,7 @@ if (!$rs || $rs->EOF) {
 
     function sub_apiSaveOrderRdt($base)
     {
-		 //if($this->S['userdata']->pid==1)$base->db->debug = true;
+ 	//if($this->S['userdata']->pid==1)$base->db->debug = true;
       # validate_token();
 
       $rs_reg = $base->dbquery("SELECT * 
@@ -6200,6 +6204,23 @@ if (!$rs || $rs->EOF) {
       }
       else
       {
+        // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+        // Pre-load flag PACS/Ekspertise untuk semua parameter yg diorder (hindari query di dalam loop)
+        $rtsFlagMap = array();
+        $in_rtsid = implode(',', array_map('intval', $rsid_arr));
+        if ($in_rtsid != '')
+        {
+          $rsFlag = $base->dbQuery("SELECT rtsid, is_pacs, is_ekspertise FROM radio_therapy_setup WHERE rtsid IN ($in_rtsid)");
+          while (!$rsFlag->EOF)
+          {
+            $rtsFlagMap[$rsFlag->fields['rtsid']] = array(
+              'is_pacs'       => $rsFlag->fields['is_pacs'],
+              'is_ekspertise' => $rsFlag->fields['is_ekspertise'],
+            );
+            $rsFlag->moveNext();
+          }
+        }
+        // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
         foreach($rsid_arr as $k=>$v)
         {
 
@@ -6208,11 +6229,12 @@ if (!$rs || $rs->EOF) {
 					$base->db->beginTrans();
 					$ins_failed = 0;
 
-          if($tgl_perj_rad != '') {
-            $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_perj_rtompid_seq')");
-          } else {
+          			   if($tgl_perj_rad != '') {
+				            $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_perj_rtompid_seq')");
+          			    } else {
 					    $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_rtomid_seq')");
-          }
+          			    }
+
 					if( $tester_id == '' ){
 						$sql_inst = "INSERT INTO $table_ins(rtomid,tgl_order,regpid,diag_klinik,perujuk_id,no_photo,notes $fields)
 													VALUES ($vrom,'{$tgl_o}',$regpid_parent,'{$ref_notes}',".$doc_id.",$vrom,'$klinotes' $values)";
@@ -6392,6 +6414,25 @@ if (!$rs || $rs->EOF) {
 						$rs  = $base->db->Execute($sql);
 						$sql = $base->db->getInsertSql($rs, $data);
 						if($ok) $ok = $base->dbQuery($sql);
+						// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+						// Bridging ke radiologi_order_mst (source='radiotheraphy') jika parameter ber-flag PACS/Ekspertise
+						$rtsFlag = isset($rtsFlagMap[$v]) ? $rtsFlagMap[$v] : null;
+						if ($ok && $rtsFlag && ($rtsFlag['is_pacs'] == 't' || $rtsFlag['is_ekspertise'] == 't'))
+						{
+							$recRad = array();
+							$recRad['regpid']      = $regpid_parent;
+							$recRad['tgl_order']   = $tgl_o;
+							$recRad['diag_klinik'] = $ref_notes;
+							$recRad['tester_id']   = ($tester_id == '' || $tester_id === null) ? null : $tester_id;
+							$recRad['perujuk_id']  = ($doc_id == 'NULL' || $doc_id == '') ? null : $doc_id;
+							$recRad['no_photo']    = $roidnya; // tautan ke radio_therapy_order (per parameter)
+							$recRad['notes']       = $janis_periksa;
+							$recRad['source']      = 'radiotheraphy';
+							$rsRad  = $base->dbQuery("SELECT * FROM radiologi_order_mst WHERE 1=2");
+							$sqlRad = $base->db->getInsertSql($rsRad, $recRad);
+							if ($ok) $ok = $base->dbQuery($sqlRad);
+						}
+						// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 					}
 
 
@@ -7072,6 +7113,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         $sqli = array();
         $catper = ""; // tambah ke Catatan Perawat
         $sqli_radiologi = array(); 
+	$tindakan_pos = 0;
 
         foreach( $ptiid as $k => $v )
         {
@@ -7160,10 +7202,13 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
               'qty' => $qtys[$v],
               'ppid' => $ppid[$v],
               'doctor_id' => ($doc_id == '')? 0 : $doc_id,
-              'notes' => $this->get_var('notes', '')
+              'notes' => $this->get_var('notes', ''),
+	      'ptid_pos'  => $tindakan_pos
             );
             $sqli_radiologi[] = $rad_data;
           }
+
+	  $tindakan_pos++;
 
           // s: khusus untuk penunjang medis, jika memerlukan dr anastesi
           if($dr_anastesi[$v] != '' && $dr_anastesi[$v] < 0) {
@@ -7266,7 +7311,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       {
         foreach($sqli_radiologi as $idx => $rad_item)
         {
-          $ptid = isset($ptid_arr[$idx]) ? $ptid_arr[$idx] : null;
+	  $ptid = isset($ptid_arr[$rad_item['ptid_pos']]) ? $ptid_arr[$rad_item['ptid_pos']] : null;
           
           if( $ptid )
           {

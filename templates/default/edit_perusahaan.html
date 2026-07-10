@@ -1,0 +1,23 @@
+<!-- start edit_perusahaan.html -->
+
+<form name="frm" id="frm" method="POST" action="?mod=patient_noheader&cmd=act_edit_perusahaan&regpid={REGPID}" class="forms">
+    <header>{{Edit Corporate Insurance}}</header>
+
+    <table width="100%" class="typ2">
+        <tr>
+            <td rowspan="3" align="left" class="label" width="30%">Corporate Insurance</td>
+        </tr>
+        <tr>
+            <td colspan="3" align="left">
+                <span>{CBCORP}</span>
+            </td>
+        </tr>
+    </table>
+
+    <footer>
+        <input class="btn btn-primary" type="submit" name="Submit" value="{Simpan}" />
+        <input class="btn btn-default" type="button" name="cancel" value="{Batal}" onclick="window.close();" />
+    </footer>
+</form>
+
+<!-- end edit_perusahaan.html -->

@@ -48,7 +48,7 @@ class api_hamster extends Modules
 	}
 
     function sub_create_assets($base, $gfaid){
-		$url = $this->base_url.'/api/assets';
+		$url = $this->base_url;
 
 		$sql_fa = "SELECT a.*,
     				b.fatname,
@@ -91,7 +91,7 @@ class api_hamster extends Modules
         $rs_fa = $base->dbQuery($sql_fa);
 
         $arrheader =  array(
-            'x-token: eyJhbGciOxJIUzI1NiIsInR3zCI6IkpXVCJ9.eyJzdWIiOiIxMjM0ZTY3ODkwIiwibmFtZSI0Ikpva',
+            'x-token: smhhamsterteratoken',
             'Accept: application/json',
             'Content-Type: application/json',
         );
@@ -128,24 +128,33 @@ class api_hamster extends Modules
         ];
 
         $response_data = $this->sendRequest($url, $arrheader, $options);
+	$this->logData($base, $url, $options, $response_data);
 
-        $this->logData($base,$url,$options,$response_data);
+    // Sesuaikan baris ini dengan bentuk return sendRequest() Anda.
+    	$body = $response_data;
+    	if (isset($response_data['response']) && is_array($response_data['response'])) {
+        	$body = $response_data['response'];
+    	}
 
-        $record = $response_data['response']['data'][0];
+    	$isSuccess = isset($body['success']) && $body['success'] === true;
 
-        if($ok){
-            $stat = 'ok';
-            $msg = 'success';
-        }else{
-            $stat = 'error';
-            $msg = 'failed';
-        }
+    	if ($isSuccess) {
+        	$ret = array(
+            		'status' => 'ok',
+            		'code'   => 200,
+            		'msg'    => isset($body['message']) ? $body['message'] : 'success',
+            		'data'   => isset($body['data']) ? $body['data'] : null,
+        	);
+    	} else {
+        	$ret = array(
+            		'status' => 'error',
+            		'code'   => isset($body['statusCode']) ? (int)$body['statusCode'] : 500,
+            		'msg'    => isset($body['message']) ? $body['message'] : 'failed',
+            		'data'   => null,
+        	);
+    	}
 
-        $ret = array(
-            'status' => $stat,
-            'msg'    => $msg,
-        );
-        echo json_encode($ret);
+    	return json_encode($ret); // JANGAN echo 
     }
 
 	private function sendRequest($url, $headers = [], $options = []) {
@@ -183,9 +192,17 @@ class api_hamster extends Modules
     }
 
     private function logData($base,$url, $data = [], $response = []) {
-        $sql_api = "INSERT INTO api_hamster_log (endpoint, data, log_response, status, created_by, created_at) 
-                        VALUES('$url', '".json_encode($data)."', '".json_encode($response)."',1, ".$_SESSION['userdata']->pid.", 'NOW()')";
-        $ok    = $base->dbquery($sql_api);
+        $dataJson  = str_replace("'", "''", json_encode($data));
+	$respJson  = str_replace("'", "''", json_encode($response));
+	$endpoint  = str_replace("'", "''", $url);
+	$createdBy = (int) $_SESSION['userdata']->pid;
+
+	$isSuccess = isset($response['success']) && $response['success'] === true;
+	$logStatus = $isSuccess ? 1 : 0;
+
+	$sql_api = "INSERT INTO api_hamster_log (endpoint, data, log_response, status, created_by, created_at)
+        	    VALUES ('$endpoint', '$dataJson', '$respJson', $logStatus, $createdBy, NOW())";
+	$ok = $base->dbquery($sql_api); 
         return $ok;
     }
 

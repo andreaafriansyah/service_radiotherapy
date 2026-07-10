@@ -4270,8 +4270,8 @@ class farmasi_retur_supplier extends transaksi_farmasi
     } /*}}}*/
 
   	function sub_act_retur_potong_utang($base) /*{{{*/
-    {
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    	{
+    	//if($this->S['userdata']->pid==1) $base->db->debug = true;
       	loadclass('dateparse');
 								
 		$vmod = 'farmasi_retur_supplier';
@@ -4408,11 +4408,17 @@ class farmasi_retur_supplier extends transaksi_farmasi
                     return $this->sub_add_retur_potong_utang($base);
                 }
 																
-								$ket = $base->dbgetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$val["kode_brg"]."'"); 
+		$rs_brg = $base->dbQuery("SELECT nama_brg, kel_brg FROM mst_barang WHERE kode_brg = '".$val["kode_brg"]."'");
+                $ket = $rs_brg->fields['nama_brg'];
+                $kel_brg = $rs_brg->fields['kel_brg'];	
 								
-                $coaid = $arr_stok[$val["kode_brg"]][0]["coa_inv"];         
-								$coaid_2 = $base->dbgetone("Select coaid FROM gl_coa WHERE default_account='MY_INVENTORY_RETURN'");
-                
+		$coaid = $arr_stok[$val["kode_brg"]][0]["coa_inv"];         
+
+		if($kel_brg == 'KONSINYASI' || $kel_brg == 'SEWA ALAT MEDIS'){
+		 	$coaid_2 = $base->dbgetone("Select coaid FROM gl_coa WHERE default_account='MY_KONSINYASI'");	
+		}else{
+			$coaid_2 = $base->dbgetone("Select coaid FROM gl_coa WHERE default_account='MY_INVENTORY_RETURN'");
+		}
            			$cek_rajal = $base->dbGetOne("SELECT other_text FROM gl_trans WHERE reff_code = '".$kodegrn[$key]."' ");
 
 								if($cek_rajal == 'inpatient'){

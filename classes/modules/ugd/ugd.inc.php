@@ -1950,7 +1950,7 @@ $findLatestSOAP->moveNext();
 			}
 
 			$user_id = $this->S['userdata']->pid;
-			$nama_petugas = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . (int)$user_id);
+			$nama_petugas = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . $patient['doctor_id']);
 
 			$tpl->assign(array(
 				'VPTRID'            => $ptrid,
