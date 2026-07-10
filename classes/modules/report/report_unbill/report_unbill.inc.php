@@ -675,7 +675,7 @@ class report_unbill extends report
 
 	function sub_report_unbill($base)/*{{{*/
 	{
-		if($this->S['userdata']->pid=='1')$base->db->debug = true;
+		// if($this->S['userdata']->pid=='1')$base->db->debug = true;
 
 		set_time_limit(600);
 		$sql = "set statement_timeout=0";
