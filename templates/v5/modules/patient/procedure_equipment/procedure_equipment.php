@@ -104,6 +104,7 @@
                             'f' => 'Diskon Jasa Dokter',
                             's' => 'Diskon Rumah Sakit',
                             'd' => 'Diskon Jasa Dokter & Rumah Sakit',
+                            'c' => 'Diskon Campuran'
                         );
 
             $sql = "SELECT A.ptid, A.tgl_tindakan, A.diagnosa, B.ptiid, B.tdkname, A.jumlah, A.is_tub, C.cost_dr, C.sales_rs, B.is_konsul,

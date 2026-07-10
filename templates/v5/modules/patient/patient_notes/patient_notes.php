@@ -6978,12 +6978,18 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
     function sub_apiUpdateDisc($base)
     {
-      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
       $regpid = $this->get_var('regpid');
-      $is_disc             = $this->get_var('cdis', 'f');
       $disc_value          = $this->get_var('discall',0);
       $disc_type          = $this->get_var('disc_type','n');
       $idorder  = $this->get_var('idorder');
+
+      // FT-227527-TC92142-Discount_Bertingkat[AI] START
+      // cek dulu apakah regis ini ada promo dan tindakan yang diedit masuk rules promo-nya;
+      // kalau iya baru kirim disc_type 'c' supaya trigger patient_tindakan menggabungkan diskon promo + diskon dr
+      if ($disc_type == 'f' && $this->_isPromoEligibleForDisc($base, $regpid, $idorder))
+        $disc_type = 'c';
+      // FT-227527-TC92142-Discount_Bertingkat[AI] END
 
       $base->kcfg['soft_error'] = false;
       $base->db->beginTrans();
@@ -6991,7 +6997,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $sql = "SELECT * FROM patient_tindakan WHERE ptid = '{$idorder}'";
       $rs = $base->db->Execute($sql);
      
-      $record['is_disc']          = $is_disc;
+      $record['is_disc']          = 't';
       $record['disc_value']       = $disc_value;
       $record['disc_type']        = $disc_type;
       $sqli = $base->db->getUpdateSql($rs,$record);
@@ -7021,6 +7027,30 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       # return berhasil
       die(json_encode(array('success'=>true, 'msg'=>'Berhasil Update Diskon')));
     }
+
+    // FT-227527-TC92142-Discount_Bertingkat[AI] START
+    // cek apakah regis punya promo aktif dan tindakan ini masuk rules promo-nya (bukan untuk hitung nilai, cuma cek ada/tidak)
+    function _isPromoEligibleForDisc($base, $regpid, $idorder)
+    {
+      $sqlb = "SELECT a.amount, a.potongan, a.discount, a.numcount, a.base_id, t.did, r.plid
+                FROM bill_patient_row a
+                    INNER JOIN patient_tindakan t ON t.ptid = a.bill_id
+                    INNER JOIN regpatient r ON r.regpid = a.regpid
+                WHERE a.bphid = 3 AND a.bill_id = ".intval($idorder)." AND a.regpid = ".intval($regpid);
+      $rsb = $base->dbQuery($sqlb);
+
+      if ($rsb->EOF || $rsb->fields['plid'] == '')
+        return false;
+
+      $myprice = ($rsb->fields['amount'] + $rsb->fields['potongan'] + $rsb->fields['discount']) / $rsb->fields['numcount'];
+
+      loadclass('modules.kasir.view_bill');
+      $vb = new view_bill($base, '_dummy');
+      $mypromodiscount = $vb->sub_get_diskon_promo($base, $rsb->fields['plid'], 3, $rsb->fields['did'], $rsb->fields['base_id'], $myprice);
+
+      return ($mypromodiscount['disc_type'] != '');
+    }
+    // FT-227527-TC92142-Discount_Bertingkat[AI] END
 
     // jika ada perubahan di function ini, harus update juga di function _insertTindakan($base)
     function sub_apiSaveTindakan($base)

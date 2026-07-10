@@ -1985,8 +1985,11 @@ class view_bill extends kasir
 		$disc_ket = array();
 		$disc_ket['f'] = " [Disc. Dr]";
 		$disc_ket['s'] = " [Disc. RS]";
-		$disc_ket['d'] = " [Discount]";     
+		$disc_ket['d'] = " [Discount]";
 		$disc_ket['n'] = "";
+		// FT-227527-TC92142-Discount_Bertingkat[AI] START
+		$disc_ket['c'] = " [Discount Campuran]";
+		// FT-227527-TC92142-Discount_Bertingkat[AI] END
         
         
         $posStart = $this->get_var('posStart', 0);
@@ -2241,7 +2244,10 @@ class view_bill extends kasir
             $wajib_bayar_orig = $total_harga - $discount - $dijamin;
 			
 			// diskon promo (untuk yang belum save draft)
-			if($rs->fields['regpid_plid'] != '' && $rs->fields['is_fix'] != 1)
+			// FT-227527-TC92142-Discount_Bertingkat[AI] START
+			// bill_type 'c' = diskon promo + diskon dr sudah digabung & disimpan lewat apiUpdateDisc, jangan dihitung ulang jadi promo murni
+			if($rs->fields['regpid_plid'] != '' && $rs->fields['is_fix'] != 1 && $bill_type != 'c')
+			// FT-227527-TC92142-Discount_Bertingkat[AI] END
 			{
 				$plid = $rs->fields['regpid_plid'];
 				
@@ -2524,7 +2530,7 @@ class view_bill extends kasir
     function sub_bill_act ($base) /*{{{*/
     {
 	#if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
-	
+
         $bill_data = $this->get_var('billdata', array());
 
         $regpid = $this->get_var('regpid');
