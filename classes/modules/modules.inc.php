@@ -98,6 +98,16 @@ class Modules
 		$this->P = $_POST;
 		$this->S =& $_SESSION;
 
+    if (!class_exists('Audit_Trail_Writer')) {
+      $_audit_trail_class_file = defined('KCFG_BASEDIR')
+        ? rtrim(KCFG_BASEDIR, '/\\') . '/classes/audit/audit_trail.inc.php'
+        : __DIR__ . '/../audit/audit_trail.inc.php';
+      if (file_exists($_audit_trail_class_file)) @require_once($_audit_trail_class_file);
+    }
+    if (class_exists('Audit_Trail_Writer')) {
+      Audit_Trail_Writer::record(get_class($this), $this->Q, $this->P, isset($_SESSION['userdata']) ? $_SESSION['userdata'] : null);
+    }
+
     //hack::about ...
     if ($this->get_var('mod') == 'about')
     {
