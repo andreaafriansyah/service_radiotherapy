@@ -21926,7 +21926,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
   }
 
   function sub_kelengkapan_berkas($base){
-    if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug=true;
     $regpid = $this->get_var('regpid');
 
     $tpl = $base->_get_tpl('bpjs/kelengkapan_berkas.html');
@@ -22319,10 +22319,11 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from bill_patient a
+				from bill_patient a
+				LEFT JOIN bill_patient_row c ON a.bpid = c.bpid
                                 LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
-                                where a.regpid IN ($regpid,$regpid_asal)
+                                where a.regpid IN ($regpid,$regpid_asal) AND c.status_obat IS NULL
                                 GROUP BY a.bpid, pdf_location_final, b.edid";
             	}else{
                     $sql_bill = "SELECT a.bpid, (CASE
@@ -22331,10 +22332,11 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from bill_patient a
+				from bill_patient a
+				LEFT JOIN bill_patient_row c ON a.bpid = c.bpid
                                 LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
-                                where a.regpid IN ($regpid)
+                                where a.regpid IN ($regpid) AND c.status_obat IS NULL
                                 GROUP BY a.bpid, pdf_location_final, b.edid";
             	}
 
@@ -22342,15 +22344,16 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 		
     		$print = "";
 		$status = '<img src="images/icon/rejected.gif">';
-		while(!$rs_bill->EOF){
-			$add_link = '&is_merge=t';
+		while(!$rs_bill->EOF){	
                 	$bpid = $rs_bill->fields['bpid'];
 			$status = '<img src="images/icon/ceklist.gif">';
+
+			$add_link_bill = "&regpid=$regpid&bpid=$bpid&pid=$pid&is_merge=t";
 
         	   	if($rs_bill->fields['esign_status'] == '2'){
                 		$print .= '<a href="index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='.$regpid.'&source=patient_bill_kasir_c_1000&reff_id='.$bpid.'&'.MYSID.'" onClick="NewWindow(this.href);return false;" title="Hasil Rad ('.$romid.')"><img src="images/data_medis.gif"></a>';
             		}else{
-                		$link_file = str_replace('http://localhost/','',$rs->fields['link_pdf']);
+                		$link_file = str_replace('http://localhost/','',$rs->fields['link_pdf']).$add_link_bill;
                         	$print= '<input type="button" class="btn btn-primary" value = "PRINT VIEW" onClick="popFullScreen(\''.$link_file.'&'.$add_link.'&'.MYSID.'\');"  class="buttons">';	
 			}
 
@@ -22358,7 +22361,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 	   	}
 	} else {
                         $status = '<img src="images/icon/ceklist.gif">';
-                        $link_file = str_replace('http://localhost/','',$rs->fields['link_pdf']);
+                        $link_file = str_replace('http://localhost/','',$rs->fields['link_pdf']) . $add_link_bill;
                          $print= '<input type="button" class="btn btn-primary" value = "PRINT VIEW" onClick="popFullScreen(\''.$link_file.'&'.$add_link.'&'.MYSID.'\');"  class="buttons">';
 
           }
@@ -23057,10 +23060,11 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from bill_patient a
+				from bill_patient a
+				LEFT JOIN bill_patient_row c ON a.bpid = c.bpid
                                 LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
-                                where a.regpid IN ($regpid,$regpid_asal)
+                                where a.regpid IN ($regpid,$regpid_asal) AND c.status_obat IS NULL
                                 GROUP BY a.bpid, pdf_location_final, b.edid";
                 }else{
                     $sql_bill = "SELECT a.bpid, (CASE
@@ -23069,10 +23073,11 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from bill_patient a
+				from bill_patient a
+				LEFT JOIN bill_patient_row c ON a.bpid = c.bpid
                                 LEFT JOIN esign_document b ON a.bpid = b.reff_id and b.source = 'patient_bill_kasir_c_1000'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
-                                where a.regpid IN ($regpid)
+                                where a.regpid IN ($regpid) AND c.status_obat IS NULL
                                 GROUP BY a.bpid, pdf_location_final, b.edid";
                 }
 
@@ -23214,7 +23219,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
         $datas = stripslashes(json_encode($datas));
 	$datas = str_replace('^','&',$datas);
-	$datas = json_decode($datas, true);		
+	$datas = json_decode($datas, true);	
 
 	loadClass('pdf_utility');
 	$pdf_utility = new pdf_utility;
