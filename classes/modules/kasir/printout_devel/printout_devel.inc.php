@@ -4565,11 +4565,11 @@ echo '</pre>';
 					if ($tarif_inhealt !== null && $tarif_inhealt !== false)
 					{
 						$is_biaya_inhealt_override = true;
-						// Total = tarif inhealth (Biaya) - discount asli baris
+						// Total = tarif inhealth apa adanya (tanpa diskon) - Nilai Pengurang tetap berlaku
 						// override amount & potongan supaya Total/Subtotal/Total Tagihan (semua turunan
 						// dari kedua field ini) ikut menyesuaikan juga
-						$rs->fields['potongan'] = $tarif_inhealt - $rs->fields['discount'];
-						$rs->fields['amount'] = $tarif_inhealt - $rs->fields['discount'];
+						$rs->fields['potongan'] = $tarif_inhealt;
+						$rs->fields['amount'] = $tarif_inhealt;
 					}
 				}
 				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
@@ -4658,8 +4658,12 @@ echo '</pre>';
 				}
 				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 				$nilai_disc = $this->_get_format_money_new($nilai_disc);
-				$disc_rp = $this->_get_format_money_new($rs->fields['discount']);
-				$tot_diskon += $rs->fields['discount'];
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+				// versi tanpa diskon: kolom Disc(Rp) & total diskon ditampilkan 0 untuk baris yang di-override
+				$discount_for_display = $is_biaya_inhealt_override ? 0 : $rs->fields['discount'];
+				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+				$disc_rp = $this->_get_format_money_new($discount_for_display);
+				$tot_diskon += $discount_for_display;
 				#$date =  ($is_inpatient=='t') ? ( ($dijamin=='true') ? $dp->dbtstamp2europedate($rs->fields['input_date']) : $dp->dbtstamp2europedatelong($rs->fields['input_date']) ): "" ;
 				// $date =  ($is_inpatient=='t') ? ( ($dijamin=='true') ? $dp->dbtstamp2europedate($rs->fields['input_date']) : $dp->dbtstamp2europedate($rs->fields['input_date']) ): "" ;
 				// $date =  ($is_inpatient=='t') ? ( ($dijamin=='true') ? date('d-m-Y',strtotime(($rs->fields['input_date']))) : date('d-m-Y',strtotime(($rs->fields['input_date']))) ): "" ;

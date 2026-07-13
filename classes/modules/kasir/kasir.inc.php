@@ -12347,7 +12347,8 @@ loadclass('modules.person.patient');
 		// }
 
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-		// Harga = tarif Inhealth - discount asli baris, untuk BPHID 1 (rawat jalan saja)/3/4/5
+		// Harga = tarif Inhealth apa adanya (tanpa diskon), untuk BPHID 1 (rawat jalan saja)/3/4/5
+		$is_biaya_inhealt_override_row = false;
 		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
 		{
 			$tarif_inhealt = null;
@@ -12370,7 +12371,9 @@ loadclass('modules.person.patient');
 
 			if ($tarif_inhealt !== null && $tarif_inhealt !== false)
 			{
-				$harga_baru = $tarif_inhealt - $rs->fields['discount'];
+				$is_biaya_inhealt_override_row = true;
+				// Total = tarif inhealth apa adanya (tanpa diskon) - Nilai Pengurang tetap berlaku
+				$harga_baru = $tarif_inhealt;
 				$nilai_pengurang += ($harga_baru - $rs->fields['amount']);
 				$rs->fields['amount'] = $harga_baru;
 			}
@@ -12500,7 +12503,10 @@ loadclass('modules.person.patient');
 		{
 			//if($rs->fields['discount'] > 0)
 			//	$addtitle .= "[ Disc. ".$this->format_money2($base,$rs->fields['discount'])." ]";
-			$discount = $rs->fields['discount'];
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+			// versi tanpa diskon: kolom discount ditampilkan 0 untuk baris yang di-override
+			$discount = $is_biaya_inhealt_override_row ? 0 : $rs->fields['discount'];
+			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			$amount = $rs->fields['amount'];
 
 			$desc = $rs->fields['description'];
