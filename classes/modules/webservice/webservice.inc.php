@@ -22777,7 +22777,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
   }
 
    function sub_mergepdf($base){
-    //if($this->S['userdata']->pid==1)$base->db->debug=true;
+    // if($this->S['userdata']->pid==1)$base->db->debug=true;
     $curls = curl_init();
     $data2 = array();
     $regpid = $this->get_var('regpid');
@@ -23081,17 +23081,28 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 		$print = "";
                 $status = '<img src="images/icon/rejected.gif">';
                 while(!$rs_bill->EOF){
-                        $bpid = $rs_bill->fields['bpid'];
+			$bpid_bill = $rs_bill->fields['bpid'];
+			$id = $rs_bill->fields['bpid'];
                         $status = '<img src="images/icon/ceklist.gif">';
 
-                        if($rs_bill->fields['esign_status'] == '2'){
+			$add_link_bill = "&regpid=$regpid&bpid=$bpid_bill&pid=$pid&is_merge=t";
+
+                        if($rs_bill->fields['esign_status'] == '2' && $rs_bill->fields['pdf_location_final'] != ''){
                                	$link_pdf = $base->kcfg['url']. $rs_bill->fields['pdf_location_final'];
                         	$type = "pdf"; 
                         }else{
-         	                $link_pdf = str_replace('http://localhost/', $base->kcfg['url'], $rs->fields['link_pdf']).$add_link;
-	                        $type = "html";
- 
-                        }
+         	                $link_pdf = str_replace('http://localhost/', $base->kcfg['url'], $rs->fields['link_pdf']).$add_link_bill;
+	                        $type = "html"; 
+			}
+			$skip = "f";
+
+			if($type!='' && $link_pdf!=''){
+                        	$data2 ['x'.$id] = array(
+                            		"type"  => $type,
+                            		"url"   => $link_pdf,
+        	                );
+	               }
+
 
                         $rs_bill->moveNext();
                 }
@@ -23203,7 +23214,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
         $datas = stripslashes(json_encode($datas));
 	$datas = str_replace('^','&',$datas);
-	$datas = json_decode($datas, true);	
+	$datas = json_decode($datas, true);		
 
 	loadClass('pdf_utility');
 	$pdf_utility = new pdf_utility;
