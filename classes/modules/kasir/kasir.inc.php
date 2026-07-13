@@ -3088,7 +3088,12 @@ if ($this->S['userdata']->pid == 1) {
          $rsu = $base->dbquery($sql);
          $data = array();
          if ($ubahreg == 'yes') $data['reg_date'] = $tgl1;
-         if($ubahpulang == 'yes') $data['discharge_date'] = $tgl_pulang;
+         if($ubahpulang == 'yes') {
+           if ($old_discharge_date != '' && strtotime($tgl_pulang) > strtotime($old_discharge_date)) {
+             die("Tanggal Keluar baru tidak boleh lebih besar dari tanggal keluar saat ini (".$old_discharge_date.")");
+           }
+           $data['discharge_date'] = $tgl_pulang;
+         }
          $sqlu[] = $base->db->getUpdateSQL($rsu,$data);
          //
  
@@ -3147,6 +3152,9 @@ if ($this->S['userdata']->pid == 1) {
  
          $sql = "SELECT bill_date FROM bill_patient WHERE regpid=$regpid";
          $rsu = $base->dbquery($sql);
+         if ($rsu->fields['bill_date'] != '' && strtotime($tgl_bill) > strtotime($rsu->fields['bill_date'])) {
+           die("Tanggal Bill baru tidak boleh lebih besar dari tanggal bill saat ini (".$rsu->fields['bill_date'].")");
+         }
          $data = array();
          $data['bill_date'] = $tgl_bill;
          $sqlu[] = $base->db->getUpdateSQL($rsu,$data);
@@ -3217,6 +3225,9 @@ if ($this->S['userdata']->pid == 1) {
 
          foreach ($bpayids as $bpyid) {
 		 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (9,8) AND bpid =$bpid AND bpayid IN ($bpyid)");
+		 if ($rsu->fields['pay_date'] != '' && strtotime($tgl_pay) > strtotime($rsu->fields['pay_date'])) {
+			 die("Tanggal Payment baru tidak boleh lebih besar dari tanggal payment saat ini (".$rsu->fields['pay_date'].") untuk bpayid=$bpyid");
+		 }
 		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',3,'".$notes."')");
         }
         //}
