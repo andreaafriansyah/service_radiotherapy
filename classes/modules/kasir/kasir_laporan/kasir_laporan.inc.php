@@ -2848,9 +2848,15 @@ class kasir_laporan extends kasir
 
 		$this->info_rs($base, $tpl);
 
+		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+      			'header_excel' => ($is_excel) ? $header_excel : ''
+    		));
+
 		$tpl->assign(array(
 			'TITLE' => $base->getLang('Rekap Pendapatan Harian Kasir'),
 			'tgl1' => $tgl1,
+			'PERIODE' => 'Periode : '.date('d-m-Y', strtotime($tgl1)),
 		));
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
