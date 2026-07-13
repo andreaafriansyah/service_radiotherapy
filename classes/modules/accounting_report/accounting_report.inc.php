@@ -18701,7 +18701,7 @@ $tpl->assignDynamic('row', array(
 		}
 		//E: use_db_mirror
 
-    		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    		if($this->S['userdata']->pid == 1) $base->db->debug = true;
   	  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
@@ -18794,7 +18794,10 @@ $tpl->assignDynamic('row', array(
             when a.bphid in (3, 42) then ptl.tdkcode
             else '-' end ) as itemcode, 
 	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - Doctor Fee - JP Amount - Unit Cost */
-	    (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) AS gm_rp,
+	    (case when a.amount + a.potongan < 0 then 
+		 (a.amount + a.potongan) + COALESCE(a.cost_dr,0) + COALESCE(a.cost_jp,0) + COALESCE(a.unit_cost,0) ELSE
+		 (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) end) 
+	    AS gm_rp, 
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
 	    ib.type_name, ii.type_name as type_name_2,
