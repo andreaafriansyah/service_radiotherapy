@@ -26345,7 +26345,10 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
         }elseif ($rs->fields['gttid_type'] == 3){
           $gaa['ppn_val'] = $rs->fields['debet'] - $rs->fields['credit'];
         }elseif ($rs->fields['gttid_type'] == 4){
+          // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
           $gaa['biaya_transport'] = $rs->fields['debet'] - $rs->fields['credit'];
+          $gaa['coaid_biaya_transport'] = $rs->fields['coaid'];
+          // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
         }elseif ($rs->fields['gttid_type'] == 5){
           $gaa['odp'] = $rs->fields['credit'] - $rs->fields['debet'];
           $mysubtot -= $gaa['odp'];
@@ -26619,6 +26622,12 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     }
 
     $gaa['biaya_transport'] = $this->get_var('biaya_transport',$gaa['biaya_transport']);
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+    $gaa['coaid_biaya_transport'] = $this->get_var('coaid_biaya_transport',$gaa['coaid_biaya_transport'],'int');
+    $gaa['coaid_biaya_transport_text'] = (intval($gaa['coaid_biaya_transport']) > 0)
+      ? $base->dbGetOne("SELECT coacode || ' - ' || coaname FROM gl_coa WHERE coaid=".intval($gaa['coaid_biaya_transport']))
+      : '';
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
     $gaa['odp'] = $this->get_var('odpamount',$gaa['odp']);
     $gaa['ppn'] = $this->get_var('ppn',$gaa['ppn']);
     $gaa['ppn_val'] = $this->get_var('ppn_val',$gaa['ppn_val']);
@@ -27172,9 +27181,14 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     //Other Cost
     if ($this->get_var('biaya_transport') <> 0){
-      $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PURCHASE_TRANS_EXP' AND allow_post='t'";
-      $coaid_ppn = $base->dbGetOne($sql);
-      $rec['coaid'] = $coaid_ppn;
+      // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+      $coaid_biaya_transport = $this->get_var('coaid_biaya_transport', 0, 'int');
+      if ($coaid_biaya_transport == 0){
+        $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PURCHASE_TRANS_EXP' AND allow_post='t'";
+        $coaid_biaya_transport = $base->dbGetOne($sql);
+      }
+      $rec['coaid'] = $coaid_biaya_transport;
+      // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
       $rec['gttid_type'] = 4; //harus 4
       $rec['gttid_sub_type'] = 'SPK';
       $rec['debet'] = $this->get_var('biaya_transport') * $gcrid; //di atas blom dikali
@@ -30686,6 +30700,39 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $this->tpl = $tpl;
     }/*}}}*/
+
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+    public function sub_pilih_coa_other_spk($base)/*{{{*/
+    {
+        $tpl = $base->_get_tpl('pilih_coa_other.html');
+        $tpl->defineDynamicBlock('row');
+
+        $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+              FROM gl_coa
+              WHERE coacode IN ('601110102','601110101') AND allow_post IS TRUE
+              ORDER BY coa";
+        $rs_oc = $base->dbQuery($sql_oc);
+
+        if ( $rs_oc->EOF ) {
+            $tpl->assign('row','<tr><td colspan="2">Tidak ada data</td></tr>');
+        } else {
+            while ( !$rs_oc->EOF ) {
+
+               $tpl->assignDynamic('row',array(
+                  'VCOAID' => $rs_oc->fields['coaid'],
+                  'VCOANAME' => $rs_oc->fields['coa'],
+                  'VKODE_PO' => '',
+               ));
+
+               $tpl->parseConcatDynamic('row');
+
+               $rs_oc->movenext();
+            }
+        }
+
+        $this->tpl = $tpl;
+    }/*}}}*/
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
 
   function sub_outstanding_dp($base){
 
