@@ -2605,7 +2605,7 @@ class kasir extends modules
 					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 					if ($is_penjamin_inhealt)
 					{
-						$paybillfirm_inhealt = '<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&is_inhealt=t&' . MYSID .'\');return false;"
+						$paybillfirm_inhealt = '<input class="btn btn-small btn-primary" onClick="popFullScreen(\'cetak.php?mod=kasir_preview_bill_printable_new&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&printable=yes&detail=yes&tipe='.$tipe.'&dijamin='.$dijamin.'&is_inhealt=t&tanpa_diskon=t&' . MYSID .'\');return false;"
 							name="button" type="button" id="buttonsRed"  value="PRINT DETAIL INHEALT" style="display:{DISP_BUTTON};">';
 					}
 					// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
@@ -12037,6 +12037,7 @@ function sub_preview_tagihan_old($base)/*{{{*/
 	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 	$is_penjamin_inhealt = ($fgid == 3);
 	$is_inhealt = $this->get_var('is_inhealt', ($is_penjamin_inhealt ? 't' : ''), 'string');
+	$tanpa_diskon = $this->get_var('tanpa_diskon', ($is_penjamin_inhealt ? 't' : ''), 'string');
 	$ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
 	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 
@@ -12372,8 +12373,9 @@ loadclass('modules.person.patient');
 			if ($tarif_inhealt !== null && $tarif_inhealt !== false)
 			{
 				$is_biaya_inhealt_override_row = true;
-				// Total = tarif inhealth apa adanya (tanpa diskon) - Nilai Pengurang tetap berlaku
-				$harga_baru = $tarif_inhealt;
+				$harga_baru = $tarif_inhealt - $rs->fields['discount'];
+				// versi tanpa diskon: Total = tarif inhealth apa adanya, Nilai Pengurang tetap berlaku
+				if ($tanpa_diskon == 't') $harga_baru = $tarif_inhealt;
 				$nilai_pengurang += ($harga_baru - $rs->fields['amount']);
 				$rs->fields['amount'] = $harga_baru;
 			}
@@ -12505,7 +12507,7 @@ loadclass('modules.person.patient');
 			//	$addtitle .= "[ Disc. ".$this->format_money2($base,$rs->fields['discount'])." ]";
 			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 			// versi tanpa diskon: kolom discount ditampilkan 0 untuk baris yang di-override
-			$discount = $is_biaya_inhealt_override_row ? 0 : $rs->fields['discount'];
+			$discount = ($is_biaya_inhealt_override_row && $tanpa_diskon == 't') ? 0 : $rs->fields['discount'];
 			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			$amount = $rs->fields['amount'];
 

@@ -3585,6 +3585,7 @@ echo '</pre>';
 		$current_did    = $data_px->fields['current_dept_nr'];
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 		$is_inhealt 	= $this->get_var('is_inhealt', '', 'string');
+		$tanpa_diskon 	= $this->get_var('tanpa_diskon', '', 'string');
 		$ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 		$vg_tipe 		= $this->get_var('tipe', 'a');
@@ -4565,11 +4566,18 @@ echo '</pre>';
 					if ($tarif_inhealt !== null && $tarif_inhealt !== false)
 					{
 						$is_biaya_inhealt_override = true;
-						// Total = tarif inhealth apa adanya (tanpa diskon) - Nilai Pengurang tetap berlaku
+						// Total = tarif inhealth (Biaya) - discount asli baris
 						// override amount & potongan supaya Total/Subtotal/Total Tagihan (semua turunan
 						// dari kedua field ini) ikut menyesuaikan juga
-						$rs->fields['potongan'] = $tarif_inhealt;
-						$rs->fields['amount'] = $tarif_inhealt;
+						$rs->fields['potongan'] = $tarif_inhealt - $rs->fields['discount'];
+						$rs->fields['amount'] = $tarif_inhealt - $rs->fields['discount'];
+
+						// versi tanpa diskon: Total = tarif inhealth apa adanya, Nilai Pengurang tetap berlaku
+						if ($tanpa_diskon == 't')
+						{
+							$rs->fields['potongan'] = $tarif_inhealt;
+							$rs->fields['amount'] = $tarif_inhealt;
+						}
 					}
 				}
 				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
@@ -4660,7 +4668,7 @@ echo '</pre>';
 				$nilai_disc = $this->_get_format_money_new($nilai_disc);
 				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 				// versi tanpa diskon: kolom Disc(Rp) & total diskon ditampilkan 0 untuk baris yang di-override
-				$discount_for_display = $is_biaya_inhealt_override ? 0 : $rs->fields['discount'];
+				$discount_for_display = ($is_biaya_inhealt_override && $tanpa_diskon == 't') ? 0 : $rs->fields['discount'];
 				// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 				$disc_rp = $this->_get_format_money_new($discount_for_display);
 				$tot_diskon += $discount_for_display;
