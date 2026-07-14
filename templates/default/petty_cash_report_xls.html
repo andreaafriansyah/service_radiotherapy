@@ -1,15 +1,18 @@
 <!-- START: petty_cash_report_xls.html-->
 
-<div class="print">
+<div class="print" style="font-family: 'Tw Cen MT', sans-serif;">
     <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
     <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
 
-    <h1>
-        Laporan Kas & Bank
-        <span> CASH BOOK: {cbname} <br> Tanggal Laporan : {from} - {to}</span>
-    </h1>
+    {header_excel}
+    <div style="font-weight:bold;">
+            <div style="font-size:13pt;">Laporan Kas & Bank</div>
 
-    <table width="100%">
+            <div style="font-size:10pt;"> BUKU KAS : {cbname} </div>
+            <div style="font-size:10pt;"> Tanggal Laporan : {from} - {to}</div>
+    </div>
+
+    <table width="100%" style="font-family: 'Tw Cen MT', sans-serif;font-size:8pt;">
         <thead>
             <tr>
                 <th>DATE</th>
@@ -35,7 +38,7 @@
     </table>
 
     <br />
- 		 <table width="100%">
+ 		 <table width="100%" style="font-family: 'Tw Cen MT', sans-serif;font-size:8pt;">
     <tr>
       <td width="35%" align="center">{RSCITY}, {VDATE}</td>
     </tr>
