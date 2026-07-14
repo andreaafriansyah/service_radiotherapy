@@ -6979,10 +6979,10 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
     function sub_apiUpdateDisc($base)
     {
       // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-      $regpid = $this->get_var('regpid');
-      $disc_value          = $this->get_var('discall',0);
-      $disc_type          = $this->get_var('disc_type','n');
-      $idorder  = $this->get_var('idorder');
+      $regpid = $this->get_var('regpid', '', 'int');
+      $disc_value          = $this->get_var('discall',0, 'int');
+      $disc_type          = $this->get_var('disc_type','n', 'text');
+      $idorder  = $this->get_var('idorder', '', 'int');
 
       // FT-227527-TC92142-Discount_Bertingkat[AI] START
       // cek dulu apakah regis ini ada promo dan tindakan yang diedit masuk rules promo-nya;

@@ -334,40 +334,23 @@
         {
           // if($this->S['userdata']->pid == 1)$base->db->debug = true;
 
-          $pid = $this->get_var('pid');
-          $idorder     = $this->get_var('idorder');
-          $regpid   = @intval($this->get_var('regpid'));
-          $mdl      = $this->get_var('mdl');
+          $regpid = $this->get_var('regpid','','int');
+          $pid    = $this->get_var('pid','','int');
+          $idorder     = $this->get_var('idorder', '', 'int');
+          $mdl      = $this->get_var('mdl', '', 'text');
 
           check_login($base, $regpid, 't');
 
           $tpl      = $base->_get_tpl('/modules/patient/edit_diskon_proc.html');
-
-          $conf_disk = $base->dbQuery("SELECT confname, data 
-                        FROM configs_rs c
-		                    WHERE confname = 'diskon_pada_input_tindakan'");
-
-          if  ($conf_disk->fields['data'] == '1')
-          {
-            $arr_disk = array("f");
-          }
-
+          
           $arr_type_diskon = array(
             'f' => 'Diskon Jasa Dokter',
             's' => 'Diskon Rumah Sakit',
             'd' => 'Diskon Jasa Dokter & Rumah Sakit'
           );
 
-          $CBDISK = '<select name="disc_type" id="disc_type" class="input-sm selectpicker">';
-
-          foreach ($arr_disk as $id_disc)
-          {
-            $sel_disc = $id_disc == $disc_type ? 'selected' : '';
-            $disc_name = $arr_type_diskon[$id_disc];
-
-            $CBDISK .= "<option value='$id_disc' $sel_disc>$disc_name</option>";
-          }
-
+          $CBDISK  = '<select name="disc_type" id="disc_type" class="input-sm selectpicker">';
+          $CBDISK .= "<option value='f' selected>{$arr_type_diskon['f']}</option>";
           $CBDISK .= '</select>';
 
           $sql = "SELECT A.ptid, A.tgl_tindakan, A.diagnosa, B.ptiid, B.tdkname, A.jumlah, A.is_tub, C.cost_dr, C.sales_rs, B.is_konsul, 

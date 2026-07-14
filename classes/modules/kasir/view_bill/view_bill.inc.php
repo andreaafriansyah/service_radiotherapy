@@ -5825,14 +5825,27 @@ class view_bill extends kasir
 		}
 
 		$did_ranap 	= 5;
-		$did_igd 	= $base->dbGetOne("SELECT did FROM department WHERE dept_code='ugd'");
-		$did_odc 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'odc'");
-		$did_lab 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'lab'");
-		$did_rad 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rad'");
-		$did_rehab	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rehab'");
-		$did_mcu 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'mcu'");
-		$did_hemo 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'hemodialisa'");
-		$did_apotik	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'apotik'");		
+		$map_dept = array(
+			'ugd'          => 'did_igd',
+			'odc'          => 'did_odc',
+			'lab'          => 'did_lab',
+			'rad'          => 'did_rad',
+			'rehab'        => 'did_rehab',
+			'mcu'          => 'did_mcu',
+			'hemodialisa'  => 'did_hemo',
+			'apotik'       => 'did_apotik'
+		);
+
+		$rs = $base->dbExecute("
+			SELECT dept_code, did
+			FROM department
+			WHERE dept_code IN ('ugd','odc','lab','rad','rehab','mcu','hemodialisa','apotik')
+		");
+
+		while (!$rs->EOF) {
+			${$map_dept[$rs->fields['dept_code']]} = $rs->fields['did'];
+			$rs->MoveNext();
+		}
 
 		// cek tipe layanan
 		if($current_dept_nr==$did_ranap) // rawat inap
