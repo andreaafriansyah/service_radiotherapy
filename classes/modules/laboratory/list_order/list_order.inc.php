@@ -1064,6 +1064,11 @@ class list_order extends laboratory
 				if($sysmex_mode == 't')
 				{
 					$wsf = $this->_write_sysmax_file($base, $locid, 'NW');
+                                        if ($wsf == 'Success, write sysmax file')
+                                        {
+                                                $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
+                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert) VALUES ({$locid}, '{$no_reg}',now());");
+                                        }
 				}
 			}
 			$base->kfgc['soft_error'] = false;
@@ -1186,6 +1191,11 @@ class list_order extends laboratory
 						$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
 						if($sysmex_mode == 't'){
             						$wsf = $this->_write_sysmax_file($base, $locid, 'NW','');
+							if ($wsf == 'Success, write sysmax file')
+                                                        {
+                                                                $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
+                                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert) VALUES ({$locid}, '{$no_reg}',now());");
+                                                        }
           					}
 					}
 					// end pengecekkan apa pk atau pa kalo pa ngga generate si sysmaxnya 					
@@ -4916,7 +4926,7 @@ class list_order extends laboratory
 		  $cek_lis = $base->dbgetone("SELECT no_order FROM bridging_lis where no_order=".$locid.""); 
 		  $cek_chem = $base->dbgetone("SELECT ono FROM laboratory_bridging_order_chem WHERE ono='".$locid."'");
 
-                  if($cek_lis && $cek_chem){
+                  if($cek_lis){
                     $stat = 'RP';
                   }else{
                     $stat = 'NW';
