@@ -13371,16 +13371,19 @@ $sql    = "SELECT * FROM (
           $tpl->assign('search', '');
       }
 
+      	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
       	// add by man
      	$header_print = $this->temp_kop_surat($base);
      	$header_excel = $this->temp_kop_excel($base);
      	$tpl->assign(array(
         	'header_print' => ($xls != 'yes') ?  $header_print : '',
-        	'header_excel' => ($xls == 'yes') ? $header_excel : ''
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+		'TITLE' => ($xls == 'yes') ? 'Aging AP Dokter' : '',
+		'PERIODE' => ($xls == 'yes') ? 'Periode: '.date('d-m-Y',strtotime($tgl1)) : '',
+		'TABLE_STYLE_EXCEL' => ($xls == 'yes') ? "font-family: 'Tw Cen MT', sans-serif;font-size:8pt;" : '',
      	));
 	// end by man
 
-    	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('pid_dokter');
     	$show = $this->get_var('show');
 
@@ -13411,7 +13414,7 @@ $sql    = "SELECT * FROM (
 	    {
 	    	$tpl->assignDynamic('row', array(
 	    		'vno' 			=> $no++,
-	    		'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
+	    		'nama_dokter'	=> ($xls != 'yes') ? '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>' : $rs->fields['nama_dokter'],
 	    		'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
           'VPID' => $rs->fields['pid']
 	      	));
