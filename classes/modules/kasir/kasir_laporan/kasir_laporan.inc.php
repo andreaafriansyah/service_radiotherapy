@@ -3235,6 +3235,8 @@ class kasir_laporan extends kasir
 	$sql_p = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
     $cbpenjamin = $base->dbQuery($sql_p);
 
+	$header_excel = $this->temp_kop_excel($base);
+
     $tpl->assign(array(
         'tgl1' => $tgl1,
         'tgl2' => $tgl2,
@@ -3243,6 +3245,9 @@ class kasir_laporan extends kasir
 		'no_reg'	=> $no_reg,
 		'no_bill'	=> $no_bill,
 		'CPENJAMIN'         => $cbpenjamin->getMenu2('penjamin', $penjamin, true, false, 0, 'class="textbox" id="cek_jamin"'),
+	'TITLE' => 'Laporan Backdate',
+	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+	'PERIODE' => 'Periode : '.date('d-m-Y', strtotime($tgl1)).' s/d '.date('d-m-Y', strtotime($tgl1)),
     )); 
 
 	$tpl->defineDynamicBlock(array('row', 'search'));
