@@ -239,7 +239,8 @@ class farmasi_data_pbf extends Farmasi
 								mst_supplier.limitamount,     
 								mst_supplier.npwp,
 								mst_supplier.is_aktif,
-								mst_supplier.is_medis
+								mst_supplier.is_medis,
+								CONCAT_WS(' - ', NULLIF(bank, ''), no_rekening) AS info_bank 
 						from mst_supplier 
 						left join gl_coa on (gl_coa.coaid = mst_supplier.coaid_ap)
 						where coid is not null 
@@ -350,6 +351,7 @@ class farmasi_data_pbf extends Farmasi
 				'VTIPE'		=> ($rs->fields['is_medis'] == "t") ? 'Medis' : 'Umum/Logistik',
 				'VCOA'			=> $rs->fields['coa'],
 				'VSTATUS'		=> ($rs->fields['is_aktif'] == "t") ? 'Aktif' : 'Nonaktif',
+				'VNOREK'		=> $rs->fields['info_bank'] ? $rs->fields['info_bank'] : '-',
 							
 			));
 			$tpl->parseConcatDynamic('row');
