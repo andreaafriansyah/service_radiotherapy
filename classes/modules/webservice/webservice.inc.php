@@ -22265,29 +22265,29 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                          # b: KONDISI PRINT RAD
 
 	if($regpid_asal!='' && $regpid_asal!='0'){
-                    $sql_rad = "SELECT romid,roid, (CASE
+                    $sql_rad = "SELECT romid, (CASE
                                         WHEN BOOL_AND(d.signer_status = 1) THEN 2
                                         WHEN BOOL_OR(d.signer_status = 1) THEN 1
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from radiologi_order a
+                                from radiologi_order_mst a
                                 LEFT JOIN esign_document b ON a.romid = b.reff_id and b.source = 'radiologi'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
                                 where a.regpid IN ($regpid,$regpid_asal)
-                                GROUP BY romid, roid, pdf_location_final, b.edid";
+                                GROUP BY romid, pdf_location_final, b.edid";
             }else{
-                    $sql_rad = "SELECT romid,roid, (CASE
+                    $sql_rad = "SELECT romid, (CASE
                                         WHEN BOOL_AND(d.signer_status = 1) THEN 2
                                         WHEN BOOL_OR(d.signer_status = 1) THEN 1
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from radiologi_order a
+                                from radiologi_order_mst a
                                 LEFT JOIN esign_document b ON a.romid = b.reff_id and b.source = 'radiologi'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
                                 where a.regpid IN ($regpid)
-                                GROUP BY romid, roid, pdf_location_final, b.edid";
+                                GROUP BY romid, pdf_location_final, b.edid";
             }
 	
         $rs_rad  = $base->dbQuery($sql_rad);
@@ -22545,29 +22545,29 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
     # b: KONDISI PRINT RAD
    	if($regpid_asal!='' && $regpid_asal!='0'){
-                    $sql_rad = "SELECT romid,roid, (CASE
+                    $sql_rad = "SELECT romid, (CASE
                                         WHEN BOOL_AND(d.signer_status = 1) THEN 2
                                         WHEN BOOL_OR(d.signer_status = 1) THEN 1
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from radiologi_order a
+                                from radiologi_order_mst a
                                 LEFT JOIN esign_document b ON a.romid = b.reff_id and b.source = 'radiologi'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
                                 where a.regpid IN ($regpid,$regpid_asal)
-                                GROUP BY romid, roid, pdf_location_final, b.edid";
+                                GROUP BY romid, pdf_location_final, b.edid";
             }else{
-                    $sql_rad = "SELECT romid,roid, (CASE
+                    $sql_rad = "SELECT romid, (CASE
                                         WHEN BOOL_AND(d.signer_status = 1) THEN 2
                                         WHEN BOOL_OR(d.signer_status = 1) THEN 1
                                         WHEN b.edid IS NOT NULL THEN 0
                                         ELSE -1
                                 END) AS esign_status, b.pdf_location_final, a.regpid
-                                from radiologi_order a
+                                from radiologi_order_mst a
                                 LEFT JOIN esign_document b ON a.romid = b.reff_id and b.source = 'radiologi'
                                 LEFT JOIN esign_document_signer d ON b.edid = d.edid
                                 where a.regpid IN ($regpid)
-                                GROUP BY romid, roid, pdf_location_final, b.edid";
+                                GROUP BY romid, pdf_location_final, b.edid";
             }
  
         $rs_rad  = $base->dbQuery($sql_rad);
