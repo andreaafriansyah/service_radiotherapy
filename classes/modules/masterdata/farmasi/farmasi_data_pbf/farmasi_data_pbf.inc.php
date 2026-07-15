@@ -2157,9 +2157,9 @@ die();*/
 			"body"       => $response,
 		];
 
-		$safeUrl      = addslashes($url);
-		$safePayload  = addslashes(json_encode($payload));
-		$safeResponse = addslashes(json_encode($logResponse));
+		$safeUrl      = str_replace("'", "''", $url);
+		$safePayload  = str_replace("'", "''", json_encode($payload));
+		$safeResponse = str_replace("'", "''", json_encode($logResponse));
 		$createdBy    = isset($_SESSION['userdata']->pid) ? (int)$_SESSION['userdata']->pid : 0;
 
 		$sql_log = "INSERT INTO api_hamster_log 
