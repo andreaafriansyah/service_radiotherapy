@@ -7,135 +7,275 @@
 <script src="templates/v5/js/sweetalert2.all.min.js"></script>
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
-<style type="text/css">
-	.print table td.hinfo {padding:4px;}
-	.print table.cleared td { padding:0 8px;}
-	.print table td.group.label {padding:4px ;}
+<!-- otorisasi_cetak_ulang_kwitansi_dp[AI] START -->
+<script language="javascript">
+  function cetakKwitansi(otorisasi_id) {
+    if (document.getElementById('otorisasi_cetak_ulang_aktif').value != 't') {
+      window.print();
+      return;
+    }
 
-  .print .kop { overflow: hidden; line-height: 1em;border-bottom: 1.5px solid #000;padding-bottom:5px;}
-  .print .kop .hif {font-family: Arial; padding: 0;}
-  .print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
-  .print .kop img { max-width: 100px; float: left; margin-right: 10px;}
-  .print .kop span { display: block; }
-  .print .kop span.tit { font-size: .7em; letter-spacing: 1px; }
-  .print .kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
-  .print .kop span.addr { font-size: .6em; line-height: 1.3em; }
-  .print .kop .hif2 { float:right; border:1px solid #ccc;width:180px; padding:3px;margin-top: 20px;}
-  .print .kop .hif2 table.cleared td { padding:0; }
-  table td { vertical-align: top !important; }
+    $.post('?mod=kasir_controller_popup&cmd=log_cetak_kwitansi_dp', {
+      tipe: '{TIPE}',
+      bpdid: '{BPDID}',
+      bppid: '{BPPID}',
+      regpid: '{REGPID}',
+      pid: '{PID}',
+      otorisasi_id: otorisasi_id || ''
+    }, function (resp) {
+      resp = $.trim(resp);
+      if (resp == 'NEED_AUTH') {
+        var autgid = document.getElementById('autgid_cetak_ulang').value;
+        NewWindow('?mod=authentifikasi&autgid=' + autgid + '&id={NKP}&description=cetak_ulang_kwitansi&mode=admin&{SID}', 'otorisasi_cetak_ulang_kwitansi', 600, 400, 'no');
+      }
+      else {
+        window.print();
+      }
+    });
+  }
+
+  function lanjutkanCetakKwitansiSetelahOtorisasi(autid) {
+    cetakKwitansi(autid);
+  }
+</script>
+<input type="hidden" id="otorisasi_cetak_ulang_aktif" value="{OTORISASI_CETAK_ULANG_AKTIF}" />
+<input type="hidden" id="autgid_cetak_ulang" value="{AUTGID_CETAK_ULANG}" />
+<!-- otorisasi_cetak_ulang_kwitansi_dp[AI] END -->
+
+<style type="text/css">
+  .print table td.hinfo {
+    padding: 4px;
+  }
+
+  .print table.cleared td {
+    padding: 0 8px;
+  }
+
+  .print table td.group.label {
+    padding: 4px;
+  }
+
+  .print .kop {
+    overflow: hidden;
+    line-height: 1em;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 5px;
+  }
+
+  .print .kop .hif {
+    font-family: Arial;
+    padding: 0;
+  }
+
+  .print .kop .lbr {
+    float: right;
+    font-family: Arial;
+    font-size: .8em;
+    margin: 5px 0;
+  }
+
+  .print .kop img {
+    max-width: 100px;
+    float: left;
+    margin-right: 10px;
+  }
+
+  .print .kop span {
+    display: block;
+  }
+
+  .print .kop span.tit {
+    font-size: .7em;
+    letter-spacing: 1px;
+  }
+
+  .print .kop span.hnm {
+    font-family: Cambria;
+    font-size: 1.3em;
+    letter-spacing: 1.5px;
+    margin-bottom: 2px;
+    font-weight: bold;
+  }
+
+  .print .kop span.addr {
+    font-size: .6em;
+    line-height: 1.3em;
+  }
+
+  .print .kop .hif2 {
+    float: right;
+    border: 1px solid #ccc;
+    width: 180px;
+    padding: 3px;
+    margin-top: 20px;
+  }
+
+  .print .kop .hif2 table.cleared td {
+    padding: 0;
+  }
+
+  table td {
+    vertical-align: top !important;
+  }
+
+  #lhd .hif {
+    float: right;
+    margin: 10px;
+  }
 </style>
 
 <style type="text/css" media="print">
-    @page { margin-top: 1cm; }
-    #previews { margin-top: 0cm !important; }
-    textarea, input { border: none !important; }
+  @page {
+    margin-top: 1cm;
+  }
+
+  #previews {
+    margin-top: 0cm !important;
+  }
+
+  textarea,
+  input {
+    border: none !important;
+  }
 </style>
-<style media="print">
+
+<style media="screen">
+  /* Desain ini HANYA berlaku di layar komputer, tidak terbawa saat print */
   #functions {
-    display: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #f4f4f4;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+  }
+</style>
+
+<style media="print">
+  /* Aturan ini memastikan elemen disembunyikan saat masuk mode print */
+  #functions {
+    display: none !important;
   }
 </style>
 
 <style>
-.padding-10 {
-  padding: 10px;
-}
-#esign-handler > div {
-  display: inline-block;
-}
-/* Buttons */
-.btn {
-  background: #FFF;
-  border: none;
-  box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
-  box-sizing: border-box;
-  border: 1px solid #CCCCCC;
-  border-radius: 3px;
-  color: #333333;
-  cursor: pointer;
-  display: inline-block;
-  font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
-  font-weight: 300;
-  font-size: 10px;
-  letter-spacing: 1px;
-  min-width: 75px;
-  margin-left: 1px;
-  margin-bottom: 1px;
-  padding: 8px 10px;
-  text-align: center;
-  text-shadow: none;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: all .2s ease;
-}
-.btn:hover {
-  background: #FFFFFF;
-  border: 1px solid #E5E5E5;
-  box-shadow: 0 0 2px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
-}
-.btn.btn-primary {
-  background: #3276B1;
-  border: 1px solid #2F70A8;
-  box-shadow: 0 -3px 1px #2f70a8 inset, 0 0 2px rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-}
-.btn.btn-primary:hover {
-  background: #2C699D;
-}
-.btn.btn-primary:active {
-  background: #265C89;
-  box-shadow: 0 -1px 1px #265c89 inset, 0 0 5px rgba(0, 0, 0, 0.08);
-}
-.esign-action {
-  font-size: 1.25em;
-  width: 100%;
-  text-transform: none;
-}
-.modal-swal {
-  width: 80vw;
-  margin-top: 4em;
-}
-.select2-selection__rendered {
-  font-size: 14px;
-}
-#list-signer, #list-signer-urls {
-  border-collapse: separate;
-  border-spacing: 12px;
-}
-[class^="teraesign-placeholder"] {
-  color: white !important;
-  -webkit-print-color-adjust: exact;
-}
-.list-signer-urls td {
-  vertical-align: middle !important;
-}
-.badge {
-  display:inline-block;
-  min-width:10px;
-  padding:3px 7px;
-  font-size:12px;
-  font-weight:700;
-  color:#fff;
-  line-height:1;
-  vertical-align:middle;
-  white-space:nowrap;
-  text-align:center;
-  background-color:#999;
-  border-radius:3px;
-}
-.badge:empty {
-  display:none
-}
-.btn .badge {
-  position:relative;
-  top:-1px
-}
-a.badge:focus,
-a.badge:hover {
-  color:#fff;
-  text-decoration:none;
-  cursor:pointer
-}
+  .padding-10 {
+    padding: 10px;
+  }
+
+  #esign-handler>div {
+    display: inline-block;
+  }
+
+  /* Buttons */
+  .btn {
+    background: #FFF;
+    border: none;
+    box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+    border: 1px solid #CCCCCC;
+    border-radius: 3px;
+    color: #333333;
+    cursor: pointer;
+    display: inline-block;
+    font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 1px;
+    min-width: 75px;
+    margin-left: 1px;
+    margin-bottom: 1px;
+    padding: 8px 10px;
+    text-align: center;
+    text-shadow: none;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all .2s ease;
+  }
+
+  .btn:hover {
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    box-shadow: 0 0 2px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .btn.btn-primary {
+    background: #3276B1;
+    border: 1px solid #2F70A8;
+    box-shadow: 0 -3px 1px #2f70a8 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+  }
+
+  .btn.btn-primary:hover {
+    background: #2C699D;
+  }
+
+  .btn.btn-primary:active {
+    background: #265C89;
+    box-shadow: 0 -1px 1px #265c89 inset, 0 0 5px rgba(0, 0, 0, 0.08);
+  }
+
+  .esign-action {
+    font-size: 1.25em;
+    width: 100%;
+    text-transform: none;
+  }
+
+  .modal-swal {
+    width: 80vw;
+    margin-top: 4em;
+  }
+
+  .select2-selection__rendered {
+    font-size: 14px;
+  }
+
+  #list-signer,
+  #list-signer-urls {
+    border-collapse: separate;
+    border-spacing: 12px;
+  }
+
+  [class^="teraesign-placeholder"] {
+    color: white !important;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .list-signer-urls td {
+    vertical-align: middle !important;
+  }
+
+  .badge {
+    display: inline-block;
+    min-width: 10px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+    text-align: center;
+    background-color: #999;
+    border-radius: 3px;
+  }
+
+  .badge:empty {
+    display: none
+  }
+
+  .btn .badge {
+    position: relative;
+    top: -1px
+  }
+
+  a.badge:focus,
+  a.badge:hover {
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer
+  }
 </style>
 
 <script>
@@ -153,7 +293,7 @@ a.badge:hover {
 
     let dataEsign = $('.data-esign').html().split('|');
 
-    let tpl  = $($('#tplEsignActions')[0].innerHTML.trim());
+    let tpl = $($('#tplEsignActions')[0].innerHTML.trim());
 
     Swal.fire({
       title: 'E-Sign',
@@ -199,115 +339,145 @@ a.badge:hover {
 </script>
 
 <div id="functions">
-    <input name="id_show" id="id_show" type="hidden" value="n" />
-    <ul>
-        <li><a href="#" onClick="window.print();">{Cetak}</a></li>
-        <li><a href="#" onClick="window.close();">{Tutup}</a></li>
-        <li><a href="#" id="esign-handler" onClick="EsignHandler();">E-Sign : {VSTATUS_ESIGN}</a></li>
-    </ul>
+  <input name="id_show" id="id_show" type="hidden" value="n" />
+
+  <ul style="display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; align-items: center;">
+    <li><a href="#" onClick="cetakKwitansi();return false;"
+        style="display: inline-block; padding: 6px 12px; background: #fff; border: 1px solid #ccc; text-decoration: none; color: #333; font-size: 12px;">{Cetak}</a>
+    </li>
+    <li><a href="#" onClick="window.close();"
+        style="display: inline-block; padding: 6px 12px; background: #fff; border: 1px solid #ccc; text-decoration: none; color: #333; font-size: 12px;">{Tutup}</a>
+    </li>
+    <li><a href="#" id="esign-handler" onClick="EsignHandler();"
+        style="display: inline-block; padding: 6px 12px; background: #fff; border: 1px solid #ccc; text-decoration: none; color: #333; font-size: 12px;">E-Sign
+        : {VSTATUS_ESIGN}</a></li>
+  </ul>
+
+  <div
+    style="display: flex; justify-content: center; align-items: center; font-size: 14px; gap: 8px; margin-right: 80px;">
+    <input name="vasli" id="vasli_asli" type="radio" value="t"
+      onclick="NewWindow('index.php?mod=kasir_controller_popup&cmd=print_kwitansi_authentifikasi&act=akses&autgid=8&regpid={REGPID}&pid={PID}&bpid={NKP}&prin=yes&CIPDEV=b49909f4da950d51aec771359172a9c0','popup_auth_laboratory',600,300,'yes');return false;"
+      {HC1} style="margin: 0;" />
+    <label for="vasli_asli" style="margin: 0; cursor: pointer;">Asli</label>
+
+    <input name="vasli" id="vasli_copy" type="radio" value="f"
+      onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value;}"
+      {HC2} style="margin: 0 0 0 10px;" />
+    <label for="vasli_copy" style="margin: 0; cursor: pointer;">Copy</label>
+  </div>
+  <input type="hidden" id="copy_label" value="{COUNTER_COPY}">
 </div>
 
 <div id="previews">
 
-    <div id="lhd">
-        <div class="lgo" style="visibility: visible; font-size: .85em;"><img src="{RS_LOGO_PRINT}" class="omni" style="height: 50px;"></div>
-        <div class="ttl" style="visibility: visible; font-size: .85em;">
-            <span class="nme">{RS NAME}</span>
-            <span>{RS ADDRESS}</span>
-            <span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
-            <span>{RS CITY} {RS_ZIP} - {RS PROVINSI}</span>
-        </div>
-        <div class="hif" style="font-size: .85em;">
-            <ul>
-                <li><span>Receipt Number</span>: {COUNTER}</li>
-                <li><span>{TANGGAL_CETAK}</span>: {VNOW}</li>
-            </ul>
-        </div>
+  <div id="lhd">
+    <div class="lgo" style="visibility: visible; font-size: .85em;"><img src="{RS_LOGO_PRINT}" class="omni"
+        style="height: 50px;"></div>
+    <div class="ttl" style="visibility: visible; font-size: .85em;">
+      <span class="nme">{RS NAME}</span>
+      <span>{RS ADDRESS}</span>
+      <span>Phone : {RS PHONE}, Fax : {RS_FAX}</span>
+      <span>{RS CITY} {RS_ZIP} - {RS PROVINSI}</span>
     </div>
+    <div class="hif" style="font-size: 12px;">
+      <ul>
+        <!-- otorisasi_asli_copy_kwitansi_dp[AI] START -->
+        <li><span>Receipt Number</span>: {COUNTER} <span id="txtprint">| {COUNTER_COPY}</span></li>
+        <!-- otorisasi_asli_copy_kwitansi_dp[AI] END -->
+        <li><span>{TANGGAL_CETAK}</span>: {VNOW}</li>
+      </ul>
+    </div>
+  </div>
 
-    <h3 class="ctr">{TITLE}</h3>
-	
-	<table width="100%" class="bdr pad">
+  <h3 class="ctr">{TITLE}</h3>
 
-    	<tr>
-        	<td>
-            	<!-- B: Content -->
-                <table width="100%">
-                	<tr>
-                        <td width="20%" class="label" valign="top">{Sudah terima dari}</td>
-                        <td>
-                          <p {DISP_PRINT}>{NAMA_PENERIMA}</p>
-                          <input  {DISP_NO_PRINT} type="text" name="pembayar" id="pembayar2" value="{NAMA_PENERIMA}" style="width:100%" />
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="label" valign="top">Pasien</td>
-                        <td>{NAMA}</td>
-                    </tr>
-										<tr>
-												<td class="label" valign="top">No. Registrasi</td>
-                        <td>{NOREG}</td>
-										</tr>	
-                    <tr>
-                        <td class="label" valign="top">{Jumlah}</td>
-                        <td>Rp. {BAYAR}.00</td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
-                    </tr>
-                	<tr>
-                        <td class="label" valign="top">{Banyaknya uang}</td>
-                        <td><i>{VTERBILANG}</i></td>
-                    </tr>
-                    <tr>
-                        <td class="label" valign="top">{Untuk pembayaran}</td>
-                        <td id="mypayfor">
-                          <p {DISP_PRINT}>{TEXT_BAYAR}</p>
-                          <textarea {DISP_NO_PRINT} name="ket" id="ket2" cols="45" rows="5" style="width:100%;" onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea>
-                        </td>
-                    </tr>
-                </table>
-            	<!-- E: Content -->
+  <table width="100%" class="bdr pad">
+
+    <tr>
+      <td>
+        <!-- B: Content -->
+        <table width="100%">
+          <tr>
+            <td width="20%" class="label" valign="top">{Sudah terima dari}</td>
+            <td>
+              <p {DISP_PRINT}>{NAMA_PENERIMA}</p>
+              <input {DISP_NO_PRINT} type="text" name="pembayar" id="pembayar2" value="{NAMA_PENERIMA}"
+                style="width:100%" />
             </td>
-        </tr>
+          </tr>
+          <tr>
+            <td class="label" valign="top">Pasien</td>
+            <td>{NAMA}</td>
+          </tr>
+          <tr>
+            <td class="label" valign="top">No. Registrasi</td>
+            <td>{NOREG}</td>
+          </tr>
+          <tr>
+            <td class="label" valign="top">{Jumlah}</td>
+            <td>Rp. {BAYAR}.00</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="label" valign="top">{Banyaknya uang}</td>
+            <td><i>{VTERBILANG}</i></td>
+          </tr>
+          <tr>
+            <td class="label" valign="top">{Untuk pembayaran}</td>
+            <td id="mypayfor">
+              <p {DISP_PRINT}>{TEXT_BAYAR}</p>
+              <textarea {DISP_NO_PRINT} name="ket" id="ket2" cols="45" rows="5" style="width:100%;"
+                onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea>
+            </td>
+          </tr>
+        </table>
+        <!-- E: Content -->
+      </td>
+    </tr>
 
-    </table>
+  </table>
 
-    <div style="font-family: Arial; white-space: nowrap!important; margin-top: 10px;">
-        <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; float:left; width:200px; display: {dpnone};">
-            <span style="white-space: nowrap!important">
-                <br />Diterima
-            </span>
-            <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
-              <div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PENERIMA]]</div>
-            </div>
-            <span class="esign-signer" {DISP_PRINT} style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span>
-            <span class="esign-signer" {DISP_NO_PRINT} style="white-space: nowrap!important">________________________________</span>
-        </div>
-
-        <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; float:right; width:200px;">
-            <span style="white-space: nowrap!important">
-                {RS CITY}, {VDATE} <br>
-                Petugas Kasir
-            </span>
-            <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
-              <div class="teraesign-placeholder-1">[[TTD:{VREFF_ID}:PETUGAS-KASIR]]</div>
-            </div>
-            <span class="esign-signer" {DISP_PRINT} style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span>
-            <span class="esign-signer" {DISP_NO_PRINT} style="white-space: nowrap!important">{VLOGIN}</span>
-        </div>
-
-        <span style="display: block; clear: both;"></span>      
+  <div style="font-family: Arial; white-space: nowrap!important; margin-top: 10px;">
+    <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; float:left; width:200px; display: {dpnone};">
+      <span style="white-space: nowrap!important">
+        <br />Diterima
+      </span>
+      <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+        <div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PENERIMA]]</div>
+      </div>
+      <span class="esign-signer" {DISP_PRINT} style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span>
+      <span class="esign-signer" {DISP_NO_PRINT}
+        style="white-space: nowrap!important">________________________________</span>
     </div>
+
+    <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; float:right; width:200px;">
+      <span style="white-space: nowrap!important">
+        {RS CITY}, {VDATE} <br>
+        Petugas Kasir
+      </span>
+      <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+        <div class="teraesign-placeholder-1">[[TTD:{VREFF_ID}:PETUGAS-KASIR]]</div>
+      </div>
+      <span class="esign-signer" {DISP_PRINT} style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span>
+      <span class="esign-signer" {DISP_NO_PRINT} style="white-space: nowrap!important">{VLOGIN}</span>
+    </div>
+
+    <span style="display: block; clear: both;"></span>
+  </div>
 </div>
 
 <div hidden class="data-esign">{VDATA_ESIGN}</div>
 
 <template id="tplEsignActions">
   <div>
-    <div class="padding-10" style="display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
+    <div class="padding-10"
+      style="display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
       <button class="esign-action btn btn-primary" id="btnEsignRequest" title="Request E-Sign">Request E-Sign</button>
-      <button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</button>
-      <button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign Check Status</button>
+      <button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This
+        Document</button>
+      <button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign Check
+        Status</button>
       <button class="esign-action btn btn-primary" id="btnEsignDoc" title="Dokumen E-Sign">Dokumen E-Sign</button>
     </div>
   </div>
@@ -348,7 +518,8 @@ a.badge:hover {
 <template id="tplSignDocument">
   <div class="modal-body">
     <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
-      <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+      <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan
+        Dokumen</header>
       <div class="padding-10">
         <table width="100%" id="list-signer-urls" class="typ1 strp">
           <tbody></tbody>

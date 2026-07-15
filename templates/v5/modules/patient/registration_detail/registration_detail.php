@@ -43,19 +43,25 @@
 
       $get_title = $base->dbGetone("SELECT title FROM person where pid = ".$pid);
       $is_inpatient = $base->dbGetone("SELECT is_inpatient FROM regpatient where regpid = ".$regpid);
-      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr FROM regpatient a, department b WHERE a.current_dept_nr=b.did AND a.regpid=?";      
+      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr, c.fgid
+                FROM regpatient a
+                JOIN department b ON a.current_dept_nr = b.did
+                LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+                WHERE a.regpid=?";
       $base->dbsetMode(ADODB_FETCH_ASSOC);
       $rs_reg = $base->db->Execute($sql,array($regpid));
       $dept = $rs_reg->fields['name_formal'];
       $dept_code = $rs_reg->fields['dept_code'];
-			$hcid = ($rs_reg->fields['is_prioritas'] == 't') ? 0 : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_prioritas'");
+                        $hcid = ($rs_reg->fields['is_prioritas'] == 't') ? 0 : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_prioritas'");
 
       $ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
       $arr_ifirm_bpjs = explode(",", $ifirm_bpjs);
       $is_bpjs        = in_array($rs_reg->fields['ifirm_id'], $arr_ifirm_bpjs) ? 'true' : 'false';
-      $no_sep         = $rs_reg->fields['no_sep'] ? addslashes($rs_reg->fields['no_sep']) : '';
+      $fgid = $rs_reg->fields['fgid'];
 
-      var_dump($is_bpjs);
+      if($is_bpjs === 'true' && $fgid == 5){
+              $is_bpjs = 'false';
+      } 
 
       $tpl->assign(array(
         'edit_dokter_status' => $edit_dokter_status,
@@ -128,6 +134,7 @@
 					, j.plname, k.pmcode,(CASE WHEN a.referrer_dr ='Keinginan Sendiri' THEN 'Keinginan Sendiri'
                                      WHEN a.referrer_dr = 'Dalam R.S.' THEN get_doctor_name(a.referrer_internal_dr) --(SELECT name_real FROM person where pid = a.referrer_internal_dr)
                                      WHEN a.referrer_dr = 'Dari Luar' THEN a.referrer_name
+				     WHEN a.ifirm_id IN (1000) THEN vb.nmprovider
                                      ELSE a.referrer_dr END) as detail_rujuk,
                                      (CASE WHEN b.title = 'By.' THEN (SELECT mompid FROM mom_child WHERE childpid = b.pid AND child_regpid = a.regpid) END) as detail_mom_child
                                      , a.doctor_id as dpjp_id, a.reg_procedure as prosedur_masuk, COALESCE('OP#'||l.no_reg||'<br>'||m.name_formal||'<br>'||n.name_real,'-') as prosedur_reg
@@ -150,6 +157,7 @@
 		LEFT JOIN mst_coorporate_insurance corp_m ON (a.coorperate_id = corp_m.mcid AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
 		LEFT JOIN insurance_firm corp_f ON (a.coorperate_id = corp_f.ifirm_id AND icr.corporate_source = 'insurance_firm')
 		-- E: Coorporate Insurance
+		LEFT JOIN verifikasi_bpjs vb ON (a.regpid=vb.regpid) 
               WHERE a.regpid=?";
       $base->dbsetMode(ADODB_FETCH_ASSOC);
       $rs = $base->db->Execute($sql,array($regpid));

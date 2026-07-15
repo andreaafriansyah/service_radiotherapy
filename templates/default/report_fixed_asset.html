@@ -103,6 +103,7 @@
 				<th align="center" >{COA_ASSET}</th>
 				<th align="center" >{COA_ACCU}</th>
 				<th align="center" >{COA_DEPRE}</th>
+				<th align="cetner" >Cost Center</th>
 				<th align="center" >{LOCATION}</th>
 			</tr>
 		</thead>
@@ -110,30 +111,31 @@
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			<tr>
 				<td align="center" >{VNO}</td>
-				<td align="center" >{VASSET_NO}</td>
-				<td align="center" >{VRELASI_ASSET}</td>
-				<td align="center" >{VOR_CODE}</td>
-				<td align="center" >{VOR_AC_DATE}</td>
-				<td align="center" >{VAC_DATE}</td>
-				<td align="center" >{VASSET_NAME}</td>
-				<td align="center" >{VTipe_Fixed_Asset}</td>
-				<td align="center" >{VAGE}</td>
-				<td align="center" >{VDPR_COUNT}</td>
-				<td align="center" >{VPUR_VAL}</td>
-				<td align="center" >{VACC_DEP}</td>
-				<td align="center" >{VDEP_YEAR}</td>
-				<td align="center" >{VDEP_MOUNT}</td>
-				<td align="center" >{VBOOK_VAL}</td>
-				<td align="center" >{VGL_ACCUM}</td>
-				<td align="center" >{VGL_ACCUM_SELISIH}</td>
-				<td align="center" >{VREASON}</td>
-				<td align="center" >{VREVALUATE}</td>
-				<td align="center" >{VKODE_PO}</td>
-				<td align="center" >{VNAMA_SUPPLIER}</td>
-				<td align="center" >{VCOA_ASSET}</td>
-				<td align="center" >{VCOA_ACCU}</td>
-				<td align="center" >{VCOA_DEPRE}</td>
-				<td align="center" >
+				<td >{VASSET_NO}</td>
+				<td >{VRELASI_ASSET}</td>
+				<td >{VOR_CODE}</td>
+				<td >{VOR_AC_DATE}</td>
+				<td >{VAC_DATE}</td>
+				<td >{VASSET_NAME}</td>
+				<td >{VTipe_Fixed_Asset}</td>
+				<td >{VAGE}</td>
+				<td >{VDPR_COUNT}</td>
+				<td align="right" >{VPUR_VAL}</td>
+				<td align="right" >{VACC_DEP}</td>
+				<td align="right" >{VDEP_YEAR}</td>
+				<td align="right" >{VDEP_MOUNT}</td>
+				<td align="right" >{VBOOK_VAL}</td>
+				<td align="right" >{VGL_ACCUM}</td>
+				<td align="right" >{VGL_ACCUM_SELISIH}</td>
+				<td >{VREASON}</td>
+				<td >{VREVALUATE}</td>
+				<td >{VKODE_PO}</td>
+				<td >{VNAMA_SUPPLIER}</td>
+				<td >{VCOA_ASSET}</td>
+				<td >{VCOA_ACCU}</td>
+				<td >{VCOA_DEPRE}</td>
+				<td >{VCOST_CENTER}</td>
+				<td >
 					Lokasi: {VNAMALOKASI} <br />
 					Gedung: {VGEDUNG} <br />
 					Lantai: {VLANTAI}
@@ -158,6 +160,7 @@
 				<td class="label">&nbsp;  </td>
 				<td class="label">&nbsp;  </td>
 				<td class="label">&nbsp;  </td>
+                                <td class="label">&nbsp;  </td>
 			</tr>
 			<tr style="display:{ASKATNO}">
                 <td colspan="10" align="right" class="label"> <strong><i>Total All Page</i></strong></td>
@@ -176,11 +179,12 @@
                 <td class="label">&nbsp;  </td>
                 <td class="label">&nbsp;  </td>
                 <td class="label">&nbsp;  </td>
+                <td class="label">&nbsp;  </td>
   </tr>
 		</tbody>
 		<tfoot>
 			<tr>
-				<td colspan="25" class="paging">{PREVNEXT}</td>
+				<td colspan="26" class="paging">{PREVNEXT}</td>
 			</tr>
 		</tfoot>
 	</table>

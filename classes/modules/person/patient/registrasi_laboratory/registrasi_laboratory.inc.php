@@ -54,7 +54,7 @@ class Registrasi_Laboratory extends Patient
   function sub_admit_lab($base)/*{{{*/
   {
   	#print_r($_SESSION['userdata']->group);
-    	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	// if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
 	$from = $this->get_var('from', '', 'txt');
 		$locid = $this->get_var('locid', '', 'int');

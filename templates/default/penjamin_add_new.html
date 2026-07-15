@@ -332,10 +332,35 @@ function addCorporate(ifirm_id, ifirm_name)
 
 function removeCorporate(el)
 {
-    var row = el.parentNode.parentNode;
-    row.parentNode.removeChild(row);
-}
+    var row      = el.parentNode.parentNode;
+    var hidden   = row.querySelector("input[name='corporate_ifirm_id[]']");
+    var ifirm_id = hidden ? hidden.value : null;
 
+    if (!ifirm_id) {
+        row.parentNode.removeChild(row);
+        return;
+    }
+
+    $.ajax({
+        url     : '?mod=penjamin_noheader&cmd=check_corporate_used',
+        type    : 'POST',
+        data    : { corporate_id: ifirm_id },
+        dataType: 'json',
+        success : function(resp) {
+            if (resp.used) {
+                alert(
+                    'Corporate "' + resp.corp_name + '" tidak dapat dihapus.\n' +
+                    'Sudah digunakan pada data pasien.'
+                );
+            } else {
+                row.parentNode.removeChild(row);
+            }
+        },
+        error: function() {
+            alert('Gagal melakukan pengecekan. Silakan coba lagi.');
+        }
+    });
+}
 
 </script>
 <div class="popwrap">

@@ -99,6 +99,34 @@ var OTLabor = {
            NewWindow('print.php?mod=radiotherapy_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
     });
 
+    // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+
+     function _padNoOrder(id) {
+      id = '' + id;
+      while (id.length < 6) id = '0' + id;
+      return id;
+    }
+
+    // View PACS (gambar) -> reuse service get-image via sub_cek_radiotherapy_result
+    $(document).off('click', 'a#idBtnRadPacs').on('click', 'a#idBtnRadPacs', function(){
+      var idorder = _padNoOrder($(this).attr('data-idorder'));
+      NewWindow('?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='+idorder+'&{sid}', 'p_pacs_rdt', 1024, 768, 'yes'); return false;
+    });
+
+    // View Ekspertise (hasil) -> endpoint API (stub, url & token dari config)
+    $(document).off('click', 'a#idBtnRadEksp').on('click', 'a#idBtnRadEksp', function(){
+      var idorder = _padNoOrder($(this).attr('data-idorder'));
+      NewWindow('?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='+idorder+'&{sid}', 'p_eksp_rdt', 1024, 768, 'yes'); return false;
+    });
+
+    // Cetak Label PACS -> label berisi No. Order (romid) utk input ke mesin PACS
+    $(document).off('click', 'a#idBtnRadLabelPacs').on('click', 'a#idBtnRadLabelPacs', function(){
+      var idorder = $(this).attr('data-idorder');
+      var regpid  = $(this).attr('data-regpid');
+      NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='+regpid+'&romid='+idorder+'&{sid}', '', 600, 400, 'yes'); return false;
+    });
+    // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+
     	/* ORDER MODAL */
 		$(document).off('click', '#ORDER_OR_LABOR').on('click', '#ORDER_OR_LABOR', function ()
 		{
@@ -661,7 +689,7 @@ var OTLabor = {
 
 			"columnDefs": [
         {
-          "targets": [ 11, 12 ],
+          "targets": [ 11, 12, 13 ], // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] : +13 kolom View PACS
           "className": 'text-center',
         },
 				{
@@ -712,6 +740,8 @@ var OTLabor = {
             tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
             tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
 
+            // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+            // Kolom aksi (print/status/hapus) -> tombol View dipindah ke kolom terpisah (target 12)
 	      		if (arr[5]=='t') {
               tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML;
 
@@ -725,15 +755,43 @@ var OTLabor = {
               }
             }else{
               if(arr[5] == 't'){
-                tplRender = 'Belum Ada Hasil';
+                tplRender = '<span class="text-muted">Belum Ada Hasil</span>';
               }else{
-                tplRender = 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
+                tplRender = '<span class="text-muted">Belum Dikonfirmasi</span> ' + tpl_del[0].outerHTML;
               }
             }
 
-            return '<div class="flex-center">'+tplRender+'</div>';
-	      	}, 
-	      	"targets": [12] 
+            return '<div class="flex-center" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;">'+tplRender+'</div>';
+            // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+	      	},
+	      	"targets": [13]
+	      },
+	      {
+	      	// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+	      	// Kolom baru "View PACS": tombol View PACS / View Ekspertise / Cetak Label PACS (terpisah dari kolom aksi)
+	      	"render": function( data, type, row, meta ) {
+	      		var arr = row[0].split('|');
+	      		var btnViewExtra = '';
+	      		if (arr[6] == '1') {
+	      			var tplPacs = $.parseHTML(tplBtnRadPacs.innerHTML.trim());
+	      			tplPacs = $(tplPacs).attr({ 'data-idorder': arr[0], 'data-regpid': arr[3] });
+	      			btnViewExtra += tplPacs[0].outerHTML;
+	      		}
+	      		if (arr[7] == '1') {
+	      			var tplEksp = $.parseHTML(tplBtnRadEksp.innerHTML.trim());
+	      			tplEksp = $(tplEksp).attr({ 'data-idorder': arr[0], 'data-regpid': arr[3] });
+	      			btnViewExtra += tplEksp[0].outerHTML;
+	      		}
+	      		if (arr[8] == '1') {
+	      			var tplLabelPacs = $.parseHTML(tplBtnRadLabelPacs.innerHTML.trim());
+	      			tplLabelPacs = $(tplLabelPacs).attr({ 'data-idorder': arr[0], 'data-regpid': arr[3] });
+	      			btnViewExtra += tplLabelPacs[0].outerHTML;
+	      		}
+	      		if (btnViewExtra == '') btnViewExtra = '<span class="text-muted">-</span>';
+	      		return '<div class="flex-center" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;">'+btnViewExtra+'</div>';
+	      	},
+	      	"targets": [12]
+	      	// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 	      }
 	    ],
 

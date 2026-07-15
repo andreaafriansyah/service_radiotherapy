@@ -4186,7 +4186,16 @@ echo '</pre>';
 			a.bill_id,
 			a.description AS description,
 			a.input_date,
-			(CASE WHEN a.amount > 0 THEN a.cost_dr ELSE a.amount END) AS amount,
+
+			-- tujuan penambahan - ( CASE WHEN (a.cost_dr + a.sales_rs) - a.amount > 0 THEN (a.cost_dr + a.sales_rs) - a.amount ELSE 0 END ) 
+ 			-- task: PF-226414
+			-- ada case ketika ada diskon, hasil cost_dr dan sales_rs nya ber-koma lalu masuk ke database nya dibulatkan
+			-- cost_dr setelah diskon nya = 68242.5 => masuk ke databasenya dibulatkan jadi = 68243
+			-- sales_rs setelah diskon nya = 235057.5 => masuk ke databasenya dibulatkan jadi = 235058
+			-- alhasil jika nilai tersebut digunakan di sini untuk menentukan amount billing: 68243 + 235058 = 303301
+			-- padahal billing aslinya adalah = 303300 (dari 68242.5 + 235057.5)
+			-- solusinya: jika terdapat selisih seperti itu, sesuai ingpo kang vigan untuk di kurangkan di SHARE DOKTER nya
+			(CASE WHEN a.amount > 0 THEN a.cost_dr - ( CASE WHEN (a.cost_dr + a.sales_rs) - a.amount > 0 THEN (a.cost_dr + a.sales_rs) - a.amount ELSE 0 END ) ELSE a.amount END) AS amount,
 			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
 			a.numcount,
 			--(a.cost_dr_orig - a.cost_dr) AS discount

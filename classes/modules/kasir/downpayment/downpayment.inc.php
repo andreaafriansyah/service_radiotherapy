@@ -862,7 +862,31 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
     } elseif ($rs->fields['pay_type'] == 3)
       $addtxt = " (via Transfer Account No. {$rs->fields['account_no']})";
 
+    // otorisasi_cetak_ulang_kwitansi_dp[AI] START
+    $otorisasi_cetak_ulang_aktif = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'otorisasi_cetak_ulang_kwitansi'");
+    $autgid_cetak_ulang = ($otorisasi_cetak_ulang_aktif == 't')
+        ? $base->dbGetOne("SELECT autgid FROM auth_group WHERE description = 'Otorisasi Cetak Ulang Kuitansi'")
+        : '';
+
+    if ($bppid <= 0)
+    {
+        $hasil_counter = $base->dbGetOne("SELECT count(id_kwi_print) FROM histori_print_kwitansi_dp WHERE tipe = 'DP' AND bpdid = '".intval($bpdid)."'");
+    }
+    else
+    {
+        $hasil_counter = $base->dbGetOne("SELECT count(id_kwi_print) FROM histori_print_kwitansi_dp WHERE tipe = 'PU' AND bppid = '".intval($bppid)."'");
+    }
+    $counter_copy = ($hasil_counter > 0) ? 'COPY KE- ' . $hasil_counter : 'ASLI';
+    // otorisasi_cetak_ulang_kwitansi_dp[AI] END
+
     $tpl->Assign(array(
+      // otorisasi_cetak_ulang_kwitansi_dp[AI] START
+      'OTORISASI_CETAK_ULANG_AKTIF' => ($otorisasi_cetak_ulang_aktif == 't') ? 't' : 'f',
+      'AUTGID_CETAK_ULANG'          => $autgid_cetak_ulang,
+      'COUNTER_COPY'                => $counter_copy,
+      'HC1'                         => ($hasil_counter == 0) ? 'checked' : '',
+      'HC2'                         => ($hasil_counter > 0)  ? 'checked' : '',
+      // otorisasi_cetak_ulang_kwitansi_dp[AI] END
       'COMNAME'     => $company,
       'COMADDR'     => $comaddr,
       'COMPHONE'    => $comphone,

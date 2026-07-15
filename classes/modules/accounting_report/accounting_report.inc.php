@@ -13371,16 +13371,19 @@ $sql    = "SELECT * FROM (
           $tpl->assign('search', '');
       }
 
+      	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
       	// add by man
      	$header_print = $this->temp_kop_surat($base);
      	$header_excel = $this->temp_kop_excel($base);
      	$tpl->assign(array(
         	'header_print' => ($xls != 'yes') ?  $header_print : '',
-        	'header_excel' => ($xls == 'yes') ? $header_excel : ''
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+		'TITLE' => ($xls == 'yes') ? 'Aging AP Dokter' : '',
+		'PERIODE' => ($xls == 'yes') ? 'Periode: '.date('d-m-Y',strtotime($tgl1)) : '',
+		'TABLE_STYLE_EXCEL' => ($xls == 'yes') ? "font-family: 'Tw Cen MT', sans-serif;font-size:8pt;" : '',
      	));
 	// end by man
 
-    	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('pid_dokter');
     	$show = $this->get_var('show');
 
@@ -13411,7 +13414,7 @@ $sql    = "SELECT * FROM (
 	    {
 	    	$tpl->assignDynamic('row', array(
 	    		'vno' 			=> $no++,
-	    		'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
+	    		'nama_dokter'	=> ($xls != 'yes') ? '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>' : $rs->fields['nama_dokter'],
 	    		'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
           'VPID' => $rs->fields['pid']
 	      	));
@@ -17457,7 +17460,7 @@ ORDER BY nama_dokter";
                 UNION ALL
 		SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name
 		UNION ALL
-                SELECT 'Other' AS id, 'Other' AS name");
+                SELECT 'Others' AS id, 'Others' AS name");
         	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
 		$tpl->assign(array(
@@ -17526,6 +17529,10 @@ ORDER BY nama_dokter";
 												--AND (e.coorperate_id IS NULL OR e.coorperate_id = 0)
 												AND e.coorperate_id = 2086
                                                                                         THEN 'Private Insurance'
+
+											-- CORPORATE INSURANCE
+											WHEN f.fgid IN (3,5,6,7) AND e.coorperate_id != 2086 
+											THEN 'Corporate Insurance'
 
                                                                                         -- CORPORATE INSURANCE
                                                                                         WHEN ft.type_name = 'Asuransi'
@@ -18697,7 +18704,7 @@ $tpl->assignDynamic('row', array(
 		}
 		//E: use_db_mirror
 
-    		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    		if($this->S['userdata']->pid == 1) $base->db->debug = true;
   	  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
@@ -18790,10 +18797,14 @@ $tpl->assignDynamic('row', array(
             when a.bphid in (3, 42) then ptl.tdkcode
             else '-' end ) as itemcode, 
 	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - Doctor Fee - JP Amount - Unit Cost */
-	    (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) AS gm_rp,
+	    (case when a.amount + a.potongan < 0 then 
+		 (a.amount + a.potongan) + COALESCE(a.cost_dr,0) + COALESCE(a.cost_jp,0) + COALESCE(a.unit_cost,0) ELSE
+		 (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) end) 
+	    AS gm_rp, 
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
-            ib.type_name, ii.type_name as type_name_2
+	    ib.type_name, ii.type_name as type_name_2,
+	    (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END) AS cost_dr_payment
           FROM bill_patient_row a
           LEFT JOIN regpatient r ON r.regpid = a.regpid
           LEFT JOIN person p ON p.pid = r.pid
@@ -18834,7 +18845,8 @@ $tpl->assignDynamic('row', array(
             SELECT DISTINCT ON(regpid) regpid, inacbg
             FROM monitoring_biaya
             ORDER BY regpid, mbid DESC
-          ) mb ON mb.regpid = r.regpid
+	  ) mb ON mb.regpid = r.regpid
+	  LEFT JOIN ap_medical_service amp ON amp.bpid = a.bpid AND amp.pid = a.doctor_id
           WHERE DATE(r.reg_date) BETWEEN '$tgl1' AND '$tgl2'
           $addSQL
           ORDER BY r.reg_date ASC, r.pid, a.bprid";
@@ -19245,6 +19257,10 @@ $tpl->assignDynamic('row', array(
 												AND (ftpa_if.ifirm_name IS NOT NULL OR ftpa_mi.insurance_name IS NOT NULL)
 												AND (b.coorperate_id IS NULL OR b.coorperate_id = 0)
 											THEN 'Private Insurance'
+
+											-- CORPORATE INSURANCE
+											WHEN d.fgid IN (3,5,6,7) AND b.coorperate_id != 2086 
+											THEN 'Corporate Insurance'
 
 											-- CORPORATE INSURANCE
 											WHEN ft.type_name = 'Asuransi'

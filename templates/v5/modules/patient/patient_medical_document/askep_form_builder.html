@@ -377,12 +377,22 @@
     var tgl_masuk='{VTGL_MASUK}';
     // isal - flagging askep laporan operasi
     var alid='{ALID}';
+    // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+    var my_alid='{MY_ALID}';
+    var is_superadmin='{IS_SUPERADMIN}';
+    // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
     var iform = '{IFORM}';
 	var mandatory_for_icd10 = '{MANDATORY_FOR_ICD10}';
     
     var _RELIGION = '{RELIGION}';
     var _LAST_EDUCATION = '{LAST_EDUCATION}';
-		var myjson = null;
+    // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] START
+    var myjson = {MYJSON};
+    var formcode = '{FORMCODE}';
+    if (formcode == '9808-958747' && myjson !== null && typeof prefillImunisasi === 'function') {
+	    prefillImunisasi(myjson);
+    }
+    // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] END
     
     var arr_select = [];
 </script>

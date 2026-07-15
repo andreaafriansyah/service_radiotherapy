@@ -1961,12 +1961,15 @@ function update_list_pat(dsid)
 {
 	$("#id_jadwal").val(dsid)
 	DoctorWorklist.init();
+	$("#title-worklist #reload-window").hide();
+        $("#title-worklist #verif-soap-worklist").hide();
 	// DoctorWorklist.updateDatatable('out');
 }
 
 $(document).ready(function(){
 	DoctorWorklist.init();
-
+	$("#title-worklist #reload-window").hide();
+        $("#title-worklist #verif-soap-worklist").hide();
 	//NOTIF NEW PATIENT -CANCEL PATIENT
 	const NODE_URL = $("#ipnodejs").val();
 	const initSocket = () => {

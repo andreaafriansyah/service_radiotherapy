@@ -1,0 +1,1 @@
+ALTER TABLE api_hamster_log ADD COLUMN IF NOT EXISTS gfaid integer NULL;

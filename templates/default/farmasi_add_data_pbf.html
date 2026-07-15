@@ -44,6 +44,13 @@
             return false;
         }
 
+	if ($.trim($('input[name="rek_pbf"]').val()) == '') {
+		alert('Harap mengisi No Rekening!');
+		$('input[name="rek_pbf"]').focus();
+		return false;
+	}
+
+
         $.ajax({
             type: "POST",
             url: "?mod=farmasi_add_data_pbf&cmd=farmasi_add_data_pbf&act={ACT}&main=t&{MYSID}",
@@ -326,7 +333,7 @@
             </fieldset>
             <fieldset class="sxt">
                 <div>
-                    <label>No Rekening</label>
+		    <label>No Rekening <a class="fas fa-asterisk"></a> </label>
                     <input type='text' name='rek_pbf' value='{rek_pbf}'/>
                 </div>
             </fieldset>

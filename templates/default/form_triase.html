@@ -389,7 +389,7 @@
 
         <div class="col-2" id="cara_datang_lainnya_wrap" style="display: none;">
             <label class="field-label"><span class="text-danger">*</span></label>
-            <input type="text" name="cara_datang_lainnya" id="cara_datang_lainnya" myid="cara_datang_lainnya" label="Waktu Meninggal">
+            <input type="text" name="cara_datang_lainnya" id="cara_datang_lainnya" myid="check_cara" label="Waktu Meninggal">
         </div>
 
         <div class="col-2">
@@ -1152,6 +1152,11 @@ function toggleDOA() {
         document.getElementById('waktu_meninggal')
             .removeEventListener('change', applyDOAIfComplete);
         setFormDOAReadonly(false); // kembalikan form ke normal
+
+	['dats_kategori_ats','dats_label_dewasa','ats_kategori_ats','ats_label_anak'].forEach(function(name){
+		var checked = document.querySelector('input[name="'+name+'"][value="6"]:checked');
+			if (checked) checked.checked = false;
+	 });
     }
 }
 
@@ -1367,7 +1372,9 @@ function autoCalculateATSDewasa() {
     if (minCat === null) {
         // Tidak ada yang dipilih → kosongkan ATS & Label
         tabDewasa.querySelectorAll('input[name="dats_kategori_ats"], input[name="dats_label_dewasa"]')
-                 .forEach(function(r){ r.checked = false; });
+		    .forEach(function(r){
+				    if (r.value !== '6') r.checked = false; // biarkan Hitam manual tetap ada
+			    });
         return;
     }
 
@@ -1404,7 +1411,9 @@ function autoCalculateATSAnak() {
 
     if (minCat === null) {
         tabAnak.querySelectorAll('input[name="ats_kategori_ats"], input[name="ats_label_anak"]')
-               .forEach(function(r){ r.checked = false; });
+		    .forEach(function(r){
+				    if (r.value !== '6') r.checked = false; // biarkan Hitam manual tetap ada
+			    });
         return;
     }
 
@@ -1474,6 +1483,11 @@ function determineTriaseCategoryAnak() {
         waktuMeninggal && waktuMeninggal.value.trim() !== '') {
         return { kategori: 6, label: 'Hitam', isDoA: true, kegawatan: '' };
     }
+
+		var manualHitam = tabAnak.querySelector('input[name="ats_label_anak"][value="6"]:checked');
+		if (manualHitam) {
+				return { kategori: 6, label: 'Hitam', isDoA: false };
+			}
 
     var minCat = null;
 

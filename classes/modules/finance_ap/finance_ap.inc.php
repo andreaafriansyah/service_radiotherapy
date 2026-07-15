@@ -6281,6 +6281,7 @@ $pilih		= "";
         $kode_satuan = $this->get_var('kode_satuan');
         $jumlah = $this->get_var('jumlah');
         $amount = $this->get_var('amount');
+	$amount_ori = $this->get_var('amount_ori', array());
 				$tax_rp_curr = $this->get_var('tax_rp_curr');
         $tax_type = $this->get_var('tax_type');
         //$diskon = $this->get_var('diskon');
@@ -6327,7 +6328,8 @@ $pilih		= "";
         $ok = $base->dbQuery($sql);
 
         $gltid = $base->dbGetOne("SELECT currval('gl_trans_gltid_seq')");
-        $coa_selisih_wac = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_WAC_DIFFERENCE'");
+	# $coa_selisih_wac = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_WAC_DIFFERENCE'");
+	$coa_selisih_wac = 5587; #PF-210729-TC84355
         $total = 0;
 				$tot_pph = 0;
         $tot_diskon = 0;
@@ -6369,6 +6371,19 @@ $pilih		= "";
             
             $qty_settle = $jumlah[$id];
 
+	    $gltid_selisih = $base->dbGetOne("SELECT gltid
+		FROM spb_gudang_besar a
+		JOIN spb_gudang_besar_d b ON b.po_id = a.po_id
+		WHERE a.kode_spbgb = '$kode_po' AND b.kode_brg = '".$kode_brg[$id]."'");
+
+	    $selisih_debet = 0;
+	    $selisih_credit = 0;
+	    if($gltid_selisih){
+	    	$rs_selisih = $base->dbQuery("SELECT debet, credit FROM gl_transdetail WHERE gltid = $gltid_selisih AND coaid = 5587");
+		$selisih_debet = $rs_selisih->fields['debet'];
+		$selisih_credit = $rs_selisih->fields['credit'];
+	    }
+
             while(!$rs_pasien->EOF){
 
                 if (!$ok) break;
@@ -6390,8 +6405,16 @@ $pilih		= "";
                 {
                     $vol = $rs_pasien->fields['sisa_stok'];
                 }
-                $wac = $rs_pasien->fields['amount_wac'] / $rs_pasien->fields['volumenya'];
-                $nominal_wac = $wac * $vol;
+                #$wac = $rs_pasien->fields['amount_wac'] / $rs_pasien->fields['volumenya'];
+		$wac = $amount_ori[$id];// * $rs_pasien->fields['volumenya'];
+		
+		$nominal_wac = $wac * $vol;
+
+		if($selisih_debet > 0){
+                        $nominal_wac = $nominal_wac + (($selisih_debet / $jumlah[$id]) * $vol);
+                } elseif($selisih_credit > 0) {
+                        $nominal_wac = $nominal_wac - (($selisih_credit / $jumlah[$id]) * $vol);
+		}
 
                 $ok = $base->dbQuery("INSERT INTO gl_transdetail (gltid,gttid ,coaid ,vol ,kode_satuan , debet ,debet_curr, curr_rate, gcid, detailnote ,modify_id,create_id ,trans_date ,kode_brg ,
                                         coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code, other_value, subid) 
@@ -6423,7 +6446,7 @@ $pilih		= "";
                 if($selisih_wac <> 0){
                     if($selisih_wac > 0){
 
-                        $sql = "INSERT INTO gl_transdetail 
+			    $sql = "/*ini selisih*/INSERT INTO gl_transdetail 
                                 (gltid,gttid ,coaid ,vol ,kode_satuan , debet ,debet_curr, curr_rate, gcid, detailnote ,modify_id,create_id ,trans_date ,kode_brg ,
                                 coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code) 
                             VALUES 
@@ -26475,7 +26498,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     while (!$rspo->EOF) {
       $sjsdid = $rspo->fields['sjsdid'];
 
-      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint = 102030101 ) AND allow_post=TRUE ORDER BY coacode";
+      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint in (102030101, 102020202) ) AND allow_post=TRUE ORDER BY coacode";
       $rs_coa = $base->dbQuery($sql_coa);
       #$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item['.++$n2.']"');
 			if($gaaid <> 0)
