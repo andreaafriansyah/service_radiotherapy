@@ -2684,7 +2684,7 @@ END AS jml_approvall_write_off_1,
   // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
   function sub_report_bridging_hamster($base)/*{{{*/
   {
-    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
     $is_excel = $this->get_var('xls', '', 'string');
 
     if ($is_excel == 'yes')
@@ -2785,7 +2785,7 @@ END AS jml_approvall_write_off_1,
               GROUP BY x.gfaid
             ) h ON h.gfaid = a.gfaid
             -- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
-            WHERE a.gfastatus IN (4,5)
+            WHERE a.gfastatus IN (2, 3, 4,5)
             $addsql
             ORDER BY h.tgl_approved_teramedik, a.gfaid";
 
@@ -2815,6 +2815,10 @@ END AS jml_approvall_write_off_1,
       $tpl->assign('PREVNEXT','');
     }
 
+    if ($cari == '' && $is_excel != 'yes')
+    {
+      $tpl->assign('row',"<tr align='center'><td colspan='21' bgcolor=\"#EEEEEE\">Silahkan klik Cari terlebih dahulu</td></tr>"); 
+    }else{
     $no = 1 + ($this->get_var('row',0,'int')*$base->kcfg['maxnum']);
     if($rs->EOF){
       $tpl->assign('row',"<tr align='center'><td colspan='21' bgcolor=\"#EEEEEE\">".$base->getLAng('Tidak ada data')."</td></tr>");
@@ -2850,7 +2854,7 @@ END AS jml_approvall_write_off_1,
         $no++;
       }
     } 
-    
+    }
 
     $rs_name_raw  = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
     $header_excel = '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:15pt;font-weight:bold;">' . $rs_name_raw . '</span>';
