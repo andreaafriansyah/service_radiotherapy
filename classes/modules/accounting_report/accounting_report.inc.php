@@ -17531,7 +17531,7 @@ ORDER BY nama_dokter";
                                                                                         THEN 'Private Insurance'
 
 											-- CORPORATE INSURANCE
-											WHEN f.fgid IN (3,5,6,7) AND e.coorperate_id != 2086 
+											WHEN f.fgid IN (3,5,6,7) AND COALESCE(e.coorperate_id,0) != 2086 
 											THEN 'Corporate Insurance'
 
                                                                                         -- CORPORATE INSURANCE
@@ -19259,7 +19259,7 @@ $tpl->assignDynamic('row', array(
 											THEN 'Private Insurance'
 
 											-- CORPORATE INSURANCE
-											WHEN d.fgid IN (3,5,6,7) AND b.coorperate_id != 2086 
+											WHEN d.fgid IN (3,5,6,7) AND COALESCE(b.coorperate_id,0) != 2086 
 											THEN 'Corporate Insurance'
 
 											-- CORPORATE INSURANCE
