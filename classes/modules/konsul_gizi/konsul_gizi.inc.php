@@ -8726,18 +8726,24 @@ else
 	}
 
 	// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
-	// Auto-isi menu NON DIET ketika kelompok diet dipilih "Non Diet".
-	// Tiap slot makanan yang memiliki menu "NON DIET" akan ditimpa dengan menu tersebut.
-	function sub_apply_non_diet_menu($base)
+	// Auto-isi menu sesuai kelompok diet ("Diet" / "Non Diet") yang dipilih.
+	// Tiap slot makanan yang memiliki menu bernama sama ("DIET" / "NON DIET") akan ditimpa dengan menu tersebut.
+	function sub_apply_kelompok_diet_menu($base)
 	{
-		$idmak     = $this->get_var('idmak', '', 'int');
-		$regpid    = $this->get_var('regpid', '', 'int');
-		$is_family = $this->get_var('is_family', '', 'string');
-		$userid    = $_SESSION['userdata']->pid;
+		$idmak         = $this->get_var('idmak', '', 'int');
+		$regpid        = $this->get_var('regpid', '', 'int');
+		$is_family     = $this->get_var('is_family', '', 'string');
+		$kelompok_diet = $this->get_var('kelompok_diet', '', 'string');
+		$userid        = $_SESSION['userdata']->pid;
 
-		if (!$idmak) {
+		// Nama menu target berdasarkan kelompok diet yang dipilih
+		$target_menu = '';
+		if (strtoupper(trim($kelompok_diet)) == 'DIET')          $target_menu = 'DIET';
+		elseif (strtoupper(trim($kelompok_diet)) == 'NON DIET')  $target_menu = 'NON DIET';
+
+		if (!$idmak || $target_menu == '') {
 			header('Content-Type: application/json');
-			echo json_encode(['success' => false, 'message' => 'idmak tidak valid.']);
+			echo json_encode(['success' => false, 'message' => 'Parameter tidak valid.']);
 			die();
 		}
 
@@ -8750,13 +8756,13 @@ else
 			'SNACK SORE'  => 5,
 		];
 
-		// Ambil semua menu "NON DIET" beserta kategorinya (1 query, mid tidak di-hardcode)
+		// Ambil semua menu bernama "$target_menu" beserta kategorinya (1 query, mid tidak di-hardcode)
 		$rs_nd = $base->dbQuery(
 			"SELECT a.mid, TRIM(c.name) AS cat_name
 			FROM mst_menu a
 			JOIN mst_menu_cat c ON a.menu_cat_id = c.menu_cat_id
 			WHERE a.is_del = 'f' AND c.is_del = 'f'
-				AND UPPER(TRIM(a.nama)) = 'NON DIET'"
+				AND UPPER(TRIM(a.nama)) = '$target_menu'"
 		);
 
 		$items = [];

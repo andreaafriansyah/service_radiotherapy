@@ -94,9 +94,24 @@
         updateIndex();
     }
 
-    function bukaModalHistory() {
+    // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+    // mode: 'perawat' => hanya kolom Keterangan Perawat, 'gizi' => hanya kolom Keterangan Ahli Gizi
+    function bukaModalHistory(mode) {
+        var showPerawat = (mode !== 'gizi');
+
+        var titleEl = document.getElementById('historyModalTitle');
+        if (titleEl) {
+            titleEl.textContent = showPerawat ? 'History Keterangan Perawat' : 'History Keterangan Ahli Gizi';
+        }
+
+        var perawatCells = document.querySelectorAll('.col-ket-perawat');
+        var giziCells    = document.querySelectorAll('.col-ket-gizi');
+        for (var i = 0; i < perawatCells.length; i++) perawatCells[i].style.display = showPerawat ? '' : 'none';
+        for (var j = 0; j < giziCells.length; j++)    giziCells[j].style.display    = showPerawat ? 'none' : '';
+
         document.getElementById('modalHistoryPerawat').style.display = 'block';
     }
+    // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
 
     function tutupModalHistory() {
         document.getElementById('modalHistoryPerawat').style.display = 'none';
@@ -304,8 +319,8 @@
         <fieldset>
             <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 10px;">
-                    <label style="margin: 0; font-weight: bold; color: #333;">{KET_P}</label> 
-                    <button type="button" class="btn-history" onclick="bukaModalHistory()">
+                    <label style="margin: 0; font-weight: bold; color: #333;">{KET_P}</label>
+                    <button type="button" class="btn-history" onclick="bukaModalHistory('perawat')"><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
                         <i class="fa fa-history"></i> LIHAT HISTORY
                     </button>
                 </div>
@@ -315,8 +330,8 @@
          <fieldset >
             <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 10px;">
-                    <label style="margin: 0; font-weight: bold; color: #333;">{KET}</label> 
-                    <button type="button" class="btn-history" onclick="bukaModalHistory()">
+                    <label style="margin: 0; font-weight: bold; color: #333;">{KET}</label>
+                    <button type="button" class="btn-history" onclick="bukaModalHistory('gizi')"><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
                         <i class="fa fa-history"></i> LIHAT HISTORY
                     </button>
                 </div>
@@ -334,7 +349,7 @@
         <div class="modern-modal-content">
             
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #e2e8f0; background: #fff;">
-                <h3 style="margin:0; font-size:16px; font-weight: 600; color:#0f172a;">History Order Perawat</h3>
+                <h3 id="historyModalTitle" style="margin:0; font-size:16px; font-weight: 600; color:#0f172a;">History Order Perawat</h3><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
                 <span onclick="tutupModalHistory()" style="cursor:pointer; font-size:24px; color:#94a3b8; line-height: 1; transition: color 0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#94a3b8'">&times;</span>
             </div>
 
@@ -348,8 +363,8 @@
                             <th width="15%">Diet</th>
                             <th width="15%">Bentuk Makanan</th>
                             <th width="10%">Alergi</th>
-                            <th width="12%">Keterangan Perawat</th>
-                            <th width="12%">Keterangan Ahli Gizi</th>
+                            <th width="12%" class="col-ket-perawat">Keterangan Perawat</th><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                            <th width="12%" class="col-ket-gizi">Keterangan Ahli Gizi</th><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
                             <th width="10%" style="text-align: center;">Status</th>
                             <th width="6%">User</th>
                         </tr>
@@ -363,8 +378,8 @@
                             <td>{VDIET}</td>
                             <td>{VBENTUK_MAKANAN}</td>
                             <td>{VALERGI}</td>
-                            <td>{VKET_PERAWAT}</td>
-                            <td>{VKET_GIZI}</td>
+                            <td class="col-ket-perawat">{VKET_PERAWAT}</td><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                            <td class="col-ket-gizi">{VKET_GIZI}</td><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
                             <td style="text-align: center;">{VSTATUS}</td>
                             <td>{VUSERE}</td>
                         </tr>
