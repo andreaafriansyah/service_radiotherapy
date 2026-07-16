@@ -160,7 +160,15 @@
             </tr>
             <tr>
                 <td align="right"><b>Other Cost :</b></td>
-                <td align="right"><input type="text" id="other_cost" name="other_cost" style="text-align: right;" onkeypress="return cek_angka(event);" onkeyup="hitungTotal('other');" value="{VOTHER_COST}" {READ} />&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                <!-- FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START -->
+                <td align="right">
+                    <div onclick="pilih_coa_other(document.getElementById('kode_po').value);" style="text-decoration: underline; cursor: pointer;float:left;padding:6.7px;border-top:1px solid #ccc;border-bottom:1px solid #ccc;border-left:1px solid #ccc;background:#F3F6FB"><i class="fa fa-plus-circle"></i></div>
+                    <input type="text" id="other_cost" name="other_cost" style="width:60%;float:left;text-align: right;" onkeypress="return cek_angka(event);" onkeyup="cekCoaOther(this);hitungTotal('other');" value="{VOTHER_COST}" {READ} />
+                    <input type="hidden" name="other_cost_coaid" id="coaid_other_cost" value="{VOTHER_COST_COAID}" />
+                    <span id="coaid_other_cost_text">{VOTHER_COST_COA_TEXT}</span>
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                </td>
+                <!-- FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END -->
             </tr>
             <tr>
                 <td align="right"><b>Total :</b></td>
@@ -374,7 +382,26 @@ function hitungTotal(from) {
     document.getElementById('grand_total').value = grand_total.toFixed(2);
 }
 
+// FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+function pilih_coa_other(kode_po){
+    NewWindow('?mod=finance_ap_noheader&cmd=pilih_coa_other&kode_po='+kode_po,'pilih_coa_other',700,400,'yes');
+}
 
+function setcoaOther(kode_po,coaid,coaname) {
+    document.getElementById('coaid_other_cost_text').innerHTML = coaname;
+    document.getElementById('coaid_other_cost').value = coaid;
+}
+
+function cekCoaOther(obj){
+    var coaid = document.getElementById('coaid_other_cost').value;
+    if ( obj.value > 0 && coaid == '' ) {
+        alert('Silahkan Pilih Coa Other Cost Terlebih Dahulu');
+        obj.value = 0;
+        pilih_coa_other(document.getElementById('kode_po').value);
+        return false;
+    }
+}
+// FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
 
 
 function cek_jum_ap(id,el) {
