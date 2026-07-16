@@ -401,16 +401,27 @@
   var EsignMoreData = {};
   var EsignSignerVisual = 1;
   function EsignHandler() {
+    OpenEsignActionModal('E-Sign', '.data-esign', '{VSOURCE_ESIGN}', 0);
+    return;
+  }
+
+  // FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+  function MeteraiHandler() {
+    OpenEsignActionModal('Privy e-Meterai', '.data-esign-meterai', '{VSOURCE_ESIGN}_meterai', 3);
+    return;
+  }
+
+  function OpenEsignActionModal(title, dataSelector, source, docProcess) {
     let url = new URLSearchParams(window.location.href.split('?')[1]);
     url.set('esign_print', 't');
     EsignMoreData['completeUrl'] = 'cetak.php?' + url.toString();
 
-    let dataEsign = $('.data-esign').html().split('|');
+    let dataEsign = $(dataSelector).html().split('|');
 
     let tpl = $($('#tplEsignActions')[0].innerHTML.trim());
 
     Swal.fire({
-      title: 'E-Sign',
+      title: title,
       html: tpl[0].outerHTML,
       showCloseButton: true,
       showCancelButton: false,
@@ -430,8 +441,9 @@
         $(`.esign-action`).each(function () {
           if (show.includes($(this).attr('id'))) {
             $(this)
-              .data('esign', $('.data-esign').html())
-              .data('esign-source', '{VSOURCE_ESIGN}')
+              .data('esign', $(dataSelector).html())
+              .data('esign-source', source)
+              .data('doc-process', docProcess)
               .data('esign-module', 'kasir')
               .data('esign-reff-id', '{VREFF_ID}')
               .data('esign-regpid', '{REGPID}')
@@ -451,6 +463,7 @@
 
     return;
   }
+  // FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 </script>
 
 <body onKeyPress="return disableCtrlKeyCombination(event);" leftmargin="0" topmargin="0" rightmargin="0"
@@ -473,6 +486,9 @@
           <li><a href="#" onClick="window.close();">Tutup</a></li>
           <li><a href="#" id="bsetting" onclick="show_setting();">Show/Hide Settings</a></li>
           <li><a href="#" class="esign-handler" onClick="EsignHandler();">E-Sign : {VSTATUS_ESIGN}</a></li>
+          <!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+          <li><a href="#" class="esign-handler" onClick="MeteraiHandler();">e-Meterai : {VSTATUS_ESIGN_METERAI}</a></li>
+          <!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
         </ul>
         <input name="id_show" id="id_show" type="hidden" value="n" />
         <input name="otorisasi_id" id="otorisasi_id" type="hidden" value="{OTORISASI_ID}" />
@@ -951,6 +967,9 @@
             <td align="center">
               <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
                 <div class="teraesign-placeholder-1">[[TTD:{VREFF_ID}:PETUGAS-KASIR]]</div>
+                <!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+                <div class="teraesign-placeholder-3">[[METERAI:{VREFF_ID}]]</div>
+                <!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
               </div>
               <label {DISP_PRINT}><span class="esign-signer"
                   style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span></label>
@@ -968,6 +987,9 @@
         <br>
 
         <div hidden class="data-esign">{VDATA_ESIGN}</div>
+        <!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+        <div hidden class="data-esign-meterai">{VDATA_ESIGN_METERAI}</div>
+        <!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
         <div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
 
         <template id="tplEsignActions" style="display: {disp_ext} {VDISP_MERGE};">

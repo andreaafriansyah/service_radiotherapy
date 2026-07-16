@@ -2796,8 +2796,12 @@
 		$reff_id = $this->get_var('reff_id', '', 'int');
 		$regpid = $this->get_var('regpid', '', 'int');
 		$pid = $this->get_var('pid', '', 'int');
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$doc_process = $this->get_var('doc_process', 0, 'int');
+		$source_meterai = $doc_process == 3 ? $source.'_meterai' : $source;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		$ok = true;
-		
+
 		if (empty($reff_id)) {
 			die('Error: empty reff_id!');
 		}
@@ -2836,7 +2840,9 @@
 			'title' => $filename,
 			'filename' => $filename,
 			'pdf_location_original' => $dir.$filename,
-			'source' => $source,
+			// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+			'source' => $source_meterai,
+			// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 			'status' => 1,
 			'create_id' => $this->S['userdata']->pid,
 			'create_time' => 'now()',
@@ -2848,7 +2854,9 @@
 			$autosign = 0;
 		}
 
-		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source}' AND reff_id = {$reff_id}");
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source_meterai}' AND reff_id = {$reff_id}");
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
 		if (!$rs->EOF) {
 			die('Dokumen Sudah Pernah Dilakukan Request E-Sign dan Tidak Bisa Dilakukan Request E-Sign Ulang!');
@@ -2919,15 +2927,40 @@
 
 		}
 
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$e_meterai = null;
+		if ($doc_process == 3 && $ok) {
+			$ok = $pdf_utility->findCoordinate($base, $base->kcfg['url'].$dir.$filename, $reff_id, $this->S['userdata']->esign_configs->driver, 'METERAI');
+			$mxy['x'] = floatval($ok['response']['coordinate'][0]['x']);
+			$mxy['y'] = floatval($ok['response']['coordinate'][0]['y']);
+			$mxy['page'] = intval($ok['response']['coordinate'][0]['page']);
+			if (!$mxy['x'] && !$mxy['y'] && !$mxy['page']) {
+				die('E-Meterai : PDF Coordinate Not Found!');
+			}
+
+			$e_meterai = array(
+				'doc_category' => 'Bukti Pembayaran',
+				'stamp_position' => array(array(
+					'pos_x' => $mxy['x'],
+					'pos_y' => $mxy['y'],
+					'page' => $mxy['page'],
+					'dimension' => 79.43023251,
+				)),
+			);
+		}
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+
 			if ($ok) {
 				loadClass('esign');
-				
-				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
-				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);	
 
-				if ($upload_result['status'] != 'ok') {	
+				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
+				// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data, $doc_process, $e_meterai);
+				// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+
+				if ($upload_result['status'] != 'ok') {
 					die('Gagal Mengirim Dokumen ke Provider!');
-				}	
+				}
 			}
 
 			$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");

@@ -34,6 +34,11 @@ var EsignModule = {
 		'purchasing': [
 			{ signatureName: 'PETUGAS', name: 'Petugas', personType: 'user' },
 		],
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		'bukti_pembayaran_instansi': [
+			{ signatureName: 'PETUGAS', name: 'Petugas', personType: 'user' },
+		],
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 	},
 	SwalModule: [ 'laboratorium', 'radiologi', 'kasir', 'general_consent', 'purchasing'],
 
@@ -343,6 +348,9 @@ var EsignModule = {
 		let module = $(this).data('esign-module');
 		let regpid = $(this).data('esign-regpid') || REGPID;
 		let pid = $(this).data('esign-pid') || PID;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		let docProcess = $(this).data('doc-process') || 0;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		let esign_data = $(this).data('esign').split('|');
 		debugger;
 
@@ -363,6 +371,9 @@ var EsignModule = {
 		else if (source.includes('patient_bill')) sourceMst = 'patient_bill';
 		else if (source.includes('general_consent_patient')) sourceMst = 'general_consent_patient';
 		else if (source.includes('purchasing')) sourceMst = 'purchasing';
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		else if (source.includes('bukti_pembayaran_instansi')) sourceMst = 'bukti_pembayaran_instansi';
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		EsignModule.mstEsign[sourceMst].forEach(function (src, i) {
 			let row = $(tplRow);
 			let option = signerOption.clone();
@@ -389,6 +400,9 @@ var EsignModule = {
 		tpl.find('#module').val(module);
 		tpl.find('#regpid').val(regpid);
 		tpl.find('#pid').val(pid);
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		tpl.find('#doc_process').val(docProcess);
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
 		console.log('module attr:', $(this).attr('data-esign-module'));
 		console.log('module data:', $(this).data('esign-module'));
@@ -447,6 +461,9 @@ var EsignModule = {
 		formData['reff_id'] = reff_id;
 		formData['regpid'] = regpid;
 		formData['pid'] = pid;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		formData['doc_process'] = $('#form-select-signer #doc_process').val() || 0;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		formData['signature'] = [];
 
 		let signerVisual;
