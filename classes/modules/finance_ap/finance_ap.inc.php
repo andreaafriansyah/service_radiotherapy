@@ -26213,7 +26213,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 
   function sub_input_ap_spk ($base)/*{{{*/
   {
-   if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+   //if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_input_ap_spk.html');
 
