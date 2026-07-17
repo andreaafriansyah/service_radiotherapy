@@ -8701,6 +8701,23 @@ $sql .= " ORDER BY a.bphid, a.description";
                         ON p.specialist_id = m.msid
                         where p.is_del<>'t' and p.plid={$id_perujuk_luar}";
 		$rs = $base->dbQuery($sql);
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+		// Nama Perujuk (orang) yang sudah dimapping ke institusi ini, utk dropdown Nama Perujuk saat registrasi
+		$rs_nama_perujuk = $base->dbQuery("SELECT r.plnprid, m.nama_perujuk
+			FROM perujuk_luar_nama_perujuk_ref r
+			JOIN mst_nama_perujuk m ON m.mnpid = r.mnpid
+			WHERE r.plid = ".intval($id_perujuk_luar)."
+			ORDER BY LOWER(m.nama_perujuk)");
+		$nama_perujuk_list = array();
+		while (!$rs_nama_perujuk->EOF)
+		{
+			$nama_perujuk_list[] = array(
+				'plnprid' => $rs_nama_perujuk->fields['plnprid'],
+				'nama'    => $rs_nama_perujuk->fields['nama_perujuk'],
+			);
+			$rs_nama_perujuk->movenext();
+		}
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 		
 		$dtJSON[] = array(
 						'plid'=>$rs->fields['plid'],
@@ -8710,6 +8727,10 @@ $sql .= " ORDER BY a.bphid, a.description";
 						'individu_perujuk'=>$rs->fields['individu_perujuk'],
 						'spesialis'=>$rs->fields['specialist_name'],
                         'specialist_id' => $rs->fields['specialist_id'],
+						// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+						'tipe_rs' => $rs->fields['tipe_rs'],
+						'nama_perujuk_list' => $nama_perujuk_list,
+						// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 					);
 		die(json_encode($dtJSON));
 	}
