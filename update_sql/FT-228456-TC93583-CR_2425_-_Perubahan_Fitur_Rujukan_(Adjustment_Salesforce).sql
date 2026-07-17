@@ -78,6 +78,8 @@ CREATE TABLE mst_nama_perujuk (
     create_time TIMESTAMP DEFAULT now(),
     modify_time TIMESTAMP
 );
+ALTER TABLE public.mst_nama_perujuk
+  OWNER TO terakorp;
 
 -- Relasi Nama Perujuk <-> Institusi (perujuk_luar). 1 institusi tidak boleh mapping nama yang sama 2x.
 CREATE TABLE perujuk_luar_nama_perujuk_ref (
@@ -86,6 +88,8 @@ CREATE TABLE perujuk_luar_nama_perujuk_ref (
     mnpid INTEGER NOT NULL REFERENCES mst_nama_perujuk(mnpid) ON DELETE RESTRICT,
     UNIQUE (plid, mnpid)
 );
+ALTER TABLE public.perujuk_luar_nama_perujuk_ref
+  OWNER TO terakorp;
 
 -- Relasi registrasi (regpatient) <-> Asal Rujukan yang dipakai saat registrasi.
 -- rdid = Asal Rujukan / Sub Asal Rujukan (leaf) - selalu terisi.
@@ -97,6 +101,8 @@ CREATE TABLE perujuk_luar_registrasi_ref (
     rdid INTEGER NOT NULL REFERENCES referrer_dept(rdid) ON DELETE RESTRICT,
     regpid INTEGER NOT NULL REFERENCES regpatient(regpid) ON DELETE CASCADE
 );
+ALTER TABLE public.perujuk_luar_registrasi_ref
+  OWNER TO terakorp;
 
 END;
 -- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END (bagian 3)
