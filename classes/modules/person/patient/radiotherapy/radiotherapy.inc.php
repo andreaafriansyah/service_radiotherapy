@@ -369,12 +369,13 @@ class Radiotherapy extends Patient
 		//$this->myprint_r($sql);
 		$rspaket = $base->dbquery($sql);
 
-		if($rspaket->EOF)
-			$tpl->assign('rowpaketkunjungan','');
+		$shown_ppkid = array();
+                $ada_paket = false;
 
 		while(!$rspaket->EOF)
 		{
-		
+			$ada_paket = true;
+                        $shown_ppkid[] = $rspaket->fields['ppkid'];
 			$kunjunganke = $rspaket->fields['kunjunganke'] + 1;
 			$tpl->assignDynamic('rowpaketkunjungan',array(
 				'VPPKID' 		=> $rspaket->fields['ppkid'],
@@ -386,6 +387,37 @@ class Radiotherapy extends Patient
 			
 			$rspaket->movenext();
 		}
+
+		// START - paket lanjutan yang sudah terdaftar langsung di paket_pasien_kunjungan (tanpa perjanjian terjadwal)
+                $sql_ppk = "SELECT a.ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+                                FROM paket_pasien_kunjungan a
+                                                JOIN paket_rawat b ON a.prid = b.prid AND b.is_paket_radiotherapy = 't'
+                                                LEFT JOIN paket_pasien c ON a.ppkid = c.ppkid
+                                WHERE a.status = 0 AND a.pid = ".$pid."
+                                GROUP BY a.ppkid, a.prid, b.paket_nama
+                                ORDER BY a.ppkid";
+                $rsppk = $base->dbquery($sql_ppk);
+
+                while(!$rsppk->EOF)
+                {
+                        if(!in_array($rsppk->fields['ppkid'], $shown_ppkid))
+                        {
+                                $ada_paket = true;
+                                $kunjunganke = $rsppk->fields['kunjunganke'] + 1;
+                                $tpl->assignDynamic('rowpaketkunjungan',array(
+                                        'VPPKID'                => $rsppk->fields['ppkid'],
+                                        'VPAKET'                => $rsppk->fields['paket_nama'],
+                                        'VKUNJUNGAN'    => $kunjunganke,
+                                ));
+                                $tpl->parseConcatDynamic('rowpaketkunjungan');
+                        }
+                        $rsppk->movenext();
+                }
+                // END - paket lanjutan yang sudah terdaftar langsung di paket_pasien_kunjungan (tanpa perjanjian terjadwal)
+
+                if(!$ada_paket)
+                        $tpl->assign('rowpaketkunjungan','');
+
 		// END - paket kunjungan
 
 		$this->tpl = $tpl;

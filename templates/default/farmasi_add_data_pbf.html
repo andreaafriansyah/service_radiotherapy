@@ -36,6 +36,7 @@
     function add_data () {
         var post = $('#myForm').serialize();
         var dataString = post;
+	var btnSimpan = $('input[name="submit"]');
 
         // if (!cek_coa('form')) return false;
 
@@ -50,6 +51,7 @@
 		return false;
 	}
 
+	btnSimpan.attr('disabled', true).val('Menyimpan...');
 
         $.ajax({
             type: "POST",
@@ -71,9 +73,14 @@
                 else
                 {
                     alert(res.message);
+		    btnSimpan.attr('disabled', false).val('{Simpan}');
                     return false;
                 }
-            }
+            },
+		error: function() {
+			alert('Terjadi kesalahan pada server.');
+			btnSimpan.attr('disabled', false).val('{Simpan}');
+		}
         });
 
         return false;

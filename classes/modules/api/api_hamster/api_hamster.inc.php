@@ -104,7 +104,7 @@ class api_hamster extends Modules
             'code'    => $rs_fa->fields['facode'],
             'name' => $rs_fa->fields['gfaname'],
             'serialNumber' => $rs_fa->fields['serial_number'],
-            'ownership' => 'OWNED',
+            'ownership' => 'Owned',
             'total' => 1,
             'description' => $rs_fa->fields['gfadesc'],
             'hospitalCode' => $rs_fa->fields['hospitalcode'],

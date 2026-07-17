@@ -67,6 +67,7 @@ class farmasi_data_pbf extends Farmasi
 			$from_lab = 't';
 		//echo 'order:'.$orderby;
 		//echo 'kode:'.$kode.'- btn_search: '.$cari.'- name: '.$name.'- alamat: '.$alamat.'- xls: '.$this->get_var('xls') ;
+		$xls = $this->get_var('xls');
         if ($this->get_var('xls') == 'yes')
         {
 	      // $tpl->defineDynamicBlock(array('row','xlshide'));
@@ -98,6 +99,13 @@ class farmasi_data_pbf extends Farmasi
 		  $tpl->defineDynamicBlock(array('row'));
 		// }		
 		
+	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($xls != 'yes') ?  $header_print : '',
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+		'TITLE' => ($xls == 'yes') ? 'Data Supplier' : '',
+     	));
 		
 		if($lab=='t')
 		{
@@ -239,7 +247,8 @@ class farmasi_data_pbf extends Farmasi
 								mst_supplier.limitamount,     
 								mst_supplier.npwp,
 								mst_supplier.is_aktif,
-								mst_supplier.is_medis
+								mst_supplier.is_medis,
+								CONCAT_WS(' - ', NULLIF(bank, ''), no_rekening) AS info_bank 
 						from mst_supplier 
 						left join gl_coa on (gl_coa.coaid = mst_supplier.coaid_ap)
 						where coid is not null 
@@ -350,6 +359,7 @@ class farmasi_data_pbf extends Farmasi
 				'VTIPE'		=> ($rs->fields['is_medis'] == "t") ? 'Medis' : 'Umum/Logistik',
 				'VCOA'			=> $rs->fields['coa'],
 				'VSTATUS'		=> ($rs->fields['is_aktif'] == "t") ? 'Aktif' : 'Nonaktif',
+				'VNOREK'		=> $rs->fields['info_bank'] ? $rs->fields['info_bank'] : '-',
 							
 			));
 			$tpl->parseConcatDynamic('row');
@@ -2155,9 +2165,9 @@ die();*/
 			"body"       => $response,
 		];
 
-		$safeUrl      = addslashes($url);
-		$safePayload  = addslashes(json_encode($payload));
-		$safeResponse = addslashes(json_encode($logResponse));
+		$safeUrl      = str_replace("'", "''", $url);
+		$safePayload  = str_replace("'", "''", json_encode($payload));
+		$safeResponse = str_replace("'", "''", json_encode($logResponse));
 		$createdBy    = isset($_SESSION['userdata']->pid) ? (int)$_SESSION['userdata']->pid : 0;
 
 		$sql_log = "INSERT INTO api_hamster_log 
