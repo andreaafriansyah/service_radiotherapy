@@ -38,6 +38,9 @@ var EsignModule = {
 		'bukti_pembayaran_instansi': [
 			{ signatureName: 'PETUGAS', name: 'Petugas', personType: 'user' },
 		],
+		'print_invoice_kwitansi': [
+			{ signatureName: 'DIREKTUR', name: 'Direktur', personType: 'user' },
+		],
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 	},
 	SwalModule: [ 'laboratorium', 'radiologi', 'kasir', 'general_consent', 'purchasing'],
@@ -373,6 +376,7 @@ var EsignModule = {
 		else if (source.includes('purchasing')) sourceMst = 'purchasing';
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
 		else if (source.includes('bukti_pembayaran_instansi')) sourceMst = 'bukti_pembayaran_instansi';
+		else if (source.includes('print_invoice_kwitansi')) sourceMst = 'print_invoice_kwitansi';
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		EsignModule.mstEsign[sourceMst].forEach(function (src, i) {
 			let row = $(tplRow);
