@@ -3889,7 +3889,7 @@ if ($this->S['userdata']->pid == 1) {
     //edited nirwan 24 des 2008
   function sub_bayar_pasien($base)/*{{{*/
   {
-    if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    #if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bill_pembayaran_pasien_detail.html');
     $tpl_dep = $tpl->defineDynamicBlock('dep');
 		
