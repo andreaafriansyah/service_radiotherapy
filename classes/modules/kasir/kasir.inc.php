@@ -3889,7 +3889,7 @@ if ($this->S['userdata']->pid == 1) {
     //edited nirwan 24 des 2008
   function sub_bayar_pasien($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bill_pembayaran_pasien_detail.html');
     $tpl_dep = $tpl->defineDynamicBlock('dep');
 		
@@ -4067,7 +4067,10 @@ if ($this->S['userdata']->pid == 1) {
 	$deposit_paket = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid");
 	$bayar_deposit_paket = $hutang - $deposit;
 	$tpl_dep->defineDynamicBlock('row_deposit_paket');
-	$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
+	#$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
+	$sql = "select dpnya.bpdid, (dpnya.amount - dpnya.amount_pengembalian) as amount, dpnya.description
+		  from (SELECT bpdid, amount, (select SUM(amount) from bill_patient_payback WHERE pid = $pid and deposit_type = 'paket') as amount_pengembalian, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2) as dpnya
+		 where (dpnya.amount - dpnya.amount_pengembalian) <= $deposit_paket";
 	$rs_dp_paket = $base->dbQuery($sql);
 
 	if($rs_dp_paket->EOF){
