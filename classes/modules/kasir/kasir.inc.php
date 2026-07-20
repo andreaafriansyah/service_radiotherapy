@@ -4069,7 +4069,7 @@ if ($this->S['userdata']->pid == 1) {
 	$tpl_dep->defineDynamicBlock('row_deposit_paket');
 	#$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
 	$sql = "select dpnya.bpdid, (dpnya.amount - dpnya.amount_pengembalian) as amount, dpnya.description
-		  from (SELECT bpdid, amount, (select SUM(amount) from bill_patient_payback WHERE pid = $pid and deposit_type = 'paket') as amount_pengembalian, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2) as dpnya
+		  from (SELECT bpdid, amount, coalesce((select SUM(amount) from bill_patient_payback WHERE pid = $pid and deposit_type = 'paket'),0) as amount_pengembalian, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2) as dpnya
 		 where (dpnya.amount - dpnya.amount_pengembalian) <= $deposit_paket";
 	$rs_dp_paket = $base->dbQuery($sql);
 
