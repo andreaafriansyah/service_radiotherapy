@@ -23301,7 +23301,7 @@ WHERE A.did=0";
 	
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		// hanya kategori Asal Rujukan tingkat atas (bukan sub tipe di bawah FASKES/KOMUNITAS) yang boleh tampil di sini
-		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL order by rdid");
+		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL order by urutan, rdid");
 		// peta rdid => deptname, dipakai JS untuk tahu Tipe apa yang sedang dipilih (FASKES/KOMUNITAS/PERUSAHAAN/dst)
 		$tipe_label_map = array();
 		while (!$sql_rujuk->EOF)
@@ -23315,7 +23315,7 @@ WHERE A.did=0";
 
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		// peta sub tipe per parent (FASKES, KOMUNITAS, dst), dikirim ke JS untuk combo Sub Tipe cascading
-		$sql_sub_rujuk = $base->dbquery("SELECT rdid, deptname, parent_id FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NOT NULL ORDER BY parent_id, deptname");
+		$sql_sub_rujuk = $base->dbquery("SELECT rdid, deptname, parent_id FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NOT NULL ORDER BY parent_id, urutan, rdid");
 		$sub_rujuk_map = array();
 		while (!$sql_sub_rujuk->EOF)
 		{
@@ -26218,7 +26218,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
 		$dlist = $rs->getMenu2('rujuk_id', $rujuk_id, true, false, 0, 'class="textbox" id="rujuk_id"');
 
 		// Tipe (Asal Rujukan) - hanya kategori tingkat atas yang aktif, sama seperti patient_admit
-		$sql_rujuk = $base->dbquery("select deptname, rdid FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL order by rdid");
+		$sql_rujuk = $base->dbquery("select deptname, rdid FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL order by urutan, rdid");
 		$tipe_label_map = array();
 		while (!$sql_rujuk->EOF)
 		{
@@ -26229,7 +26229,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
 		$slc = $sql_rujuk->getMenu2('id_luar', $default_tipe, false, false, 0, 'class="textbox" id="id_luar"');
 
 		// peta Sub Tipe per parent (FASKES, KOMUNITAS, dst)
-		$sql_sub_rujuk = $base->dbquery("SELECT rdid, deptname, parent_id FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NOT NULL ORDER BY parent_id, deptname");
+		$sql_sub_rujuk = $base->dbquery("SELECT rdid, deptname, parent_id FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NOT NULL ORDER BY parent_id, urutan, rdid");
 		$sub_rujuk_map = array();
 		while (!$sql_sub_rujuk->EOF)
 		{

@@ -275,9 +275,16 @@ class facility extends patient
 		elseif($rujukan == '2')  //dr dari luar
 		{
 			$ref_dr = "Dari Luar";
-			$ref_name = $this->get_var('nama_luar');
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			// nama_luar_alm adalah field Nama Institusi yang sebenarnya dipakai di template (bukan nama_luar,
+			// yang merupakan field lain milik section Faskes BPJS - beda konteks)
+			$ref_name = $this->get_var('nama_luar_alm');
 			$ref_addr = $this->get_var('alm_luar');
-			$rdid = $this->get_var('id_luar');
+			// rdid yang disimpan harus leaf (Sub Asal Rujukan kalau ada), bukan Asal Rujukan mentah -
+			// sesuai aturan parent (FASKES/KOMUNITAS) tidak boleh punya data perujuk langsung
+			$sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
+			$rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
 			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
 			$ref_spesialis = $this->get_var('specialist_id');
@@ -382,6 +389,25 @@ class facility extends patient
 		if($ok)
         {
 			$base->db->commitTrans();
+
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			// catat Asal Rujukan (rdid) - dan Nama Perujuk (plnprid) kalau ada institusinya - ke perujuk_luar_registrasi_ref
+			if ($rujukan == 2 && $rdid)
+			{
+				$plnprid = $this->get_var('plnprid', '', 'int');
+				$sudah_ada = $base->dbGetOne("SELECT COUNT(plrrid) FROM perujuk_luar_registrasi_ref WHERE regpid = {$newregpid}");
+				if ($sudah_ada < 1)
+				{
+					$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
+					$rec_plrr = array();
+					$rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+					$rec_plrr['rdid']    = $rdid;
+					$rec_plrr['regpid']  = $newregpid;
+					$base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));
+				}
+			}
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+
 			die("<script language='javascript'>window.parent.location.replace('?mod=patient_ops_select_diagnosa&pid=0&regpid=".$newregpid."&".MYSID."');</script>");
 		}
         else

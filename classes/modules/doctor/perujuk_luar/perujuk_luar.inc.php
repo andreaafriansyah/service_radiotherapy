@@ -77,7 +77,7 @@ class perujuk_luar extends Doctor
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		// satu query untuk combo Tipe (parent, is_del diabaikan agar histori lama tetap bisa difilter)
 		// dan sekaligus membangun peta sub tipe per parent untuk filter cascading di JS
-		$sqlTipe = "select deptname, rdid, parent_id FROM referrer_dept ORDER BY parent_id NULLS FIRST, deptname";
+		$sqlTipe = "select deptname, rdid, parent_id FROM referrer_dept ORDER BY parent_id NULLS FIRST, urutan, deptname";
 		$rsTipe = $base->dbQuery($sqlTipe);
 		$subTipeMap = array();
 		while (!$rsTipe->EOF)
@@ -241,7 +241,7 @@ class perujuk_luar extends Doctor
 			}
 		}
 
-		$sqlTipe = "select deptname, rdid FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL ORDER BY rdid";
+		$sqlTipe = "select deptname, rdid FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL ORDER BY urutan, rdid";
 		$rsTipe = $base->dbQuery($sqlTipe);
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		// peta rdid => deptname (DOKTER/FASKES/KOMUNITAS/dst), dipakai JS untuk aturan show/hide/label per Tipe
@@ -257,7 +257,7 @@ class perujuk_luar extends Doctor
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 
 		// peta sub tipe per parent (FASKES, KOMUNITAS, dst), dikirim ke JS untuk combo Sub Tipe cascading
-		$sqlSubTipe = "SELECT rdid, deptname, parent_id FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NOT NULL ORDER BY parent_id, deptname";
+		$sqlSubTipe = "SELECT rdid, deptname, parent_id FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NOT NULL ORDER BY parent_id, urutan, rdid";
 		$rsSubTipe = $base->dbQuery($sqlSubTipe);
 		$subTipeMap = array();
 		while (!$rsSubTipe->EOF)

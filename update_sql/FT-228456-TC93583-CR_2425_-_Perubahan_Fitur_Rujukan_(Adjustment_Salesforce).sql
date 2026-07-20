@@ -106,3 +106,14 @@ ALTER TABLE public.perujuk_luar_registrasi_ref
 
 END;
 -- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END (bagian 3)
+
+-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START (bagian 4 - urutan tampil Asal Rujukan/Sub Asal Rujukan)
+BEGIN;
+
+ALTER TABLE public.referrer_dept ADD COLUMN urutan INTEGER NOT NULL DEFAULT 0;
+
+COMMENT ON COLUMN public.referrer_dept.urutan
+IS 'urutan tampil combo Asal Rujukan / Sub Asal Rujukan, diurutkan dari kecil ke besar';
+
+END;
+-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END (bagian 4)

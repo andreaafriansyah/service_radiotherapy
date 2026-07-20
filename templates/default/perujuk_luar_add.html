@@ -42,9 +42,7 @@ function renderTipeRules()
   $('#label_nama').text('Nama');
   $('#label_nama_dokter').text('Nama Perujuk');
 
-  if (tipeLabel == 'FASKES') {
-      $('#c_type').show();
-  } else if (tipeLabel == 'KOMUNITAS') {
+  if (tipeLabel == 'KOMUNITAS') {
       $('#label_nama').text('Nama Komunitas');
   } else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
       $('#fieldset_nama').hide();
@@ -56,6 +54,14 @@ function renderTipeRules()
       $('#label_nama').text('Nama Agency');
       $('#label_nama_dokter').text('Nama Agen Asuransi');
       $('#id_spesialis').hide();
+  }
+
+  // Tipe RS (c_type) hanya muncul kalau Sub Tipe yang dipilih persis "RUMAH SAKIT"
+  var subTipeLabel = $('#sub_tipe_perujuk option:selected').text();
+  if (subTipeLabel == 'RUMAH SAKIT') {
+      $('#c_type').show();
+  } else {
+      $('#c_type').hide();
   }
 }
 

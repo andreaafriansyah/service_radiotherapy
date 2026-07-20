@@ -45,13 +45,10 @@
 		$('#fieldset_telp_luar').show();
 		$('#fieldset_spesialis_luar').show();
 		$('#fieldset_alamat_luar').show();
-		$('#fieldset_tipe_rs_luar').hide();
 		$('#cs-sentra1').text('Nama Institusi');
 		$('#cs-sentra2').text('Nama Perujuk');
 
-		if (tipeLabel == 'FASKES') {
-			$('#fieldset_tipe_rs_luar').show();
-		} else if (tipeLabel == 'KOMUNITAS') {
+		if (tipeLabel == 'KOMUNITAS') {
 			$('#cs-sentra1').text('Nama Komunitas');
 		} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
 			$('#fieldset_nama_institusi').hide();
@@ -63,6 +60,14 @@
 			$('#cs-sentra1').text('Nama Agency');
 			$('#cs-sentra2').text('Nama Agen Asuransi');
 			$('#fieldset_spesialis_luar').hide();
+		}
+
+		// Tipe RS hanya muncul kalau Sub Asal Rujukan yang dipilih persis "RUMAH SAKIT"
+		var subTipeLabel = $('#sub_tipe_luar option:selected').text();
+		if (subTipeLabel == 'RUMAH SAKIT') {
+			$('#fieldset_tipe_rs_luar').show();
+		} else {
+			$('#fieldset_tipe_rs_luar').hide();
 		}
 	}
 
@@ -1298,7 +1303,7 @@ $(document).ready(function() {
         <fieldset class="fth" id="fieldset_sub_tipe_luar" style="display:none;">
           <div>
             <label>{SUBTIPELABEL}</label>
-            <select name="sub_tipe_luar" id="sub_tipe_luar" class="textbox" onchange="fetchPerujukLuar();"></select>
+            <select name="sub_tipe_luar" id="sub_tipe_luar" class="textbox" onchange="fetchPerujukLuar(); renderTipeFields();"></select>
           </div>
         </fieldset>
         <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
@@ -1434,7 +1439,7 @@ function get_perujuk(id)
       $('#textarea').val(data[0].alm_luar);
       // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
       $('#tipe_rs_luar').val(data[0].tipe_rs);
-      $('#specialist').val(data[0].specialist_id);
+      $('#specialist_id').val(data[0].specialist_id);
 
       var $plnprid = $('#plnprid');
       $plnprid.empty().append('<option value=""></option>');
