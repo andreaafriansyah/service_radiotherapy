@@ -159,19 +159,16 @@
 		var description = '{description}';
 		var id_param = '{base_id}';
 
-		// Wajib isi keterangan untuk diskon
+		// FT-229176-TC91882-Mapping_Discount[AI] START
+		// autgid 18 = otorisasi diskon, keterangan sekarang berupa pilihan dari master alasan diskon
 		if (autgid == '18') {
 			if (keterangan.trim() === '') {
-				alert('Keterangan wajib diisi !');
-				document.getElementById('keterangan').focus();
-				return false;
-			}
-			if (keterangan.trim().length < 5) {
-				alert('Keterangan minimal 5 karakter !');
+				alert('Alasan diskon wajib dipilih !');
 				document.getElementById('keterangan').focus();
 				return false;
 			}
 		}
+		// FT-229176-TC91882-Mapping_Discount[AI] END
 
 		if ((autgid == '2' || autgid == '31' || description == 'cancelbillmcuperusahaan') && (keterangan == '')) {
 			alert('Keterangan wajib diisi !');
@@ -256,6 +253,14 @@
 		}
 	}
 
+	// FT-229176-TC91882-Mapping_Discount[AI] START
+	$(document).ready(function () {
+		if ($('#keterangan').is('select')) {
+			$('#keterangan').select2({ width: '100%' });
+		}
+	});
+	// FT-229176-TC91882-Mapping_Discount[AI] END
+
 </script>
 
 <body onLoad="document.frm.pass.focus();">
@@ -277,13 +282,14 @@
 							onKeyPress="if(event.keyCode == 13){check_valid();return false;}">
 					</div>
 				</fieldset>
+				<!-- FT-229176-TC91882-Mapping_Discount[AI] START -->
 				<fieldset>
 					<div>
 						<label>Keterangan</label>
-						<textarea name="keterangan" id="keterangan" cols="45"
-							placeholder="Isikan keterangan, untuk memudahkan saat pencarian riwayat."></textarea>
+						{KETERANGAN_FIELD}
 					</div>
 				</fieldset>
+				<!-- FT-229176-TC91882-Mapping_Discount[AI] END -->
 			</div>
 			<footer>
 				<input class="btn btn-default" type="button" name="doclose" value="{CLOSE}"

@@ -125,6 +125,20 @@ class authentifikasi extends Modules
 		}
 
 		$subtitle = $base->dbGetOne("SELECT subtitle FROM auth_group where autgid=$autgid");
+
+		// FT-229176-TC91882-Mapping_Discount[AI] START
+		// autgid 18 = otorisasi diskon (billing & payment) - alasan wajib dari master alasan_diskon
+		if ($autgid == 18)
+		{
+			$rs_alasan_diskon = $base->dbQuery("SELECT alasan AS nama, alasan AS id FROM alasan_diskon WHERE is_active = true ORDER BY alasan");
+			$keterangan_field = $rs_alasan_diskon->getMenu2('keterangan', '', true, false, 0, 'class="textbox" id="keterangan"');
+		}
+		else
+		{
+			$keterangan_field = '<textarea name="keterangan" id="keterangan" cols="45" placeholder="Isikan keterangan, untuk memudahkan saat pencarian riwayat."></textarea>';
+		}
+		// FT-229176-TC91882-Mapping_Discount[AI] END
+
 		$tpl->assign(array(
 		"TITLE"  	=> $base->getLang("Otorisasi Akses"),
 		"SUBTITLE"  => $base->getLang($subtitle),
@@ -143,6 +157,9 @@ class authentifikasi extends Modules
 		"description" => $this->get_var("description"),
         'VAUTGID'   => $autgid,
 		"base_id" => $base_id,
+		// FT-229176-TC91882-Mapping_Discount[AI] START
+		"KETERANGAN_FIELD" => $keterangan_field,
+		// FT-229176-TC91882-Mapping_Discount[AI] END
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/

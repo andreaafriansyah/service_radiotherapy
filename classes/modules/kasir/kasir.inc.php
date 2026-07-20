@@ -291,6 +291,9 @@ class kasir extends modules
                 )),   
                 $base->getLang('Setup') => array('ap.png', array(
                     $base->getLang('Alasan Biaya Lain-lain') => array('setup.png','?mod=setup_biaya_lainlain&'.MYSID),
+                    // FT-229176-TC91882-Mapping_Discount[AI] START
+                    $base->getLang('Alasan Diskon') => array('setup.png','?mod=alasan_diskon&'.MYSID),
+                    // FT-229176-TC91882-Mapping_Discount[AI] END
                 )),
 
                 '<p1 style="background:#B9EDDD;font-weight:bold;padding:7px;border:2px dashed #577D86;color:#000">'.$base->getLang('Siap Pulang').' : '.$tot_verif.'</p1>'   => array('custom_report.png','?mod=kasir_controller&cmd=verif_pulang&' . MYSID),                
@@ -374,6 +377,9 @@ class kasir extends modules
                 )),
                 $base->getLang('Setup') => array('ap.png', array(
                     $base->getLang('Alasan Biaya Lain-lain') => '?mod=keterangan_biaya_lainlain&'.MYSID,
+                    // FT-229176-TC91882-Mapping_Discount[AI] START
+                    $base->getLang('Alasan Diskon') => '?mod=alasan_diskon&'.MYSID,
+                    // FT-229176-TC91882-Mapping_Discount[AI] END
                 )),
 
                 '<p1 style="background:#B9EDDD;font-weight:bold;padding:7px;border:2px dashed #577D86;color:#000">'.$base->getLang('Siap Pulang').' : '.$tot_verif.'</p1>'   => array('custom_report.png','?mod=kasir_controller&cmd=verif_pulang&' . MYSID),         
