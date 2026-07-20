@@ -2932,10 +2932,12 @@ WHERE A.did=0";
     $rs = $base->dbquery($sql);
     $tpl->assign('DLIST',$rs->getMenu2('rujuk_id','',true,false,0,'class="textbox" id="rujuk_id" style="width:98%; margin-left: 5px;"'));
 
-	// HERE FOR RANAP
-    $sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept where rdid NOT IN (3,5,8,9,7,10) order by rdid");
-	$slc = $sql_rujuk->getMenu2('id_luar',$this->get_var('id_luar'),false,false,0,'class="textbox" id="id_luar" style="width: 98%; margin-left:5px;"');
-	$tpl->assign('VRJK_LUAR',$slc);
+	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+	// query lama ini menampilkan SEMUA referrer_dept (termasuk sub tipe/leaf seperti RUMAH SAKIT/PUSKESMAS/KLINIK/BIDAN
+	// dan seluruh sub KOMUNITAS) karena tidak difilter parent_id/is_active - hanya exclude beberapa rdid lama secara manual.
+	// VRJK_LUAR yang benar (hanya kategori tingkat atas) sudah di-assign oleh _fill_dynamic_patient_admit() di atas,
+	// jadi override di sini dihapus supaya combo Asal Rujukan konsisten dengan halaman registrasi lainnya.
+	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 
     $sql = "SELECT a.pid,a.name_real,b.short_id,b.ir_code FROM person a,emp b
             WHERE a.pid=b.pid AND a.is_doctor='t' AND a.is_dead='f' AND b.is_discharged='f' ORDER BY a.name_real";
@@ -4317,8 +4319,9 @@ WHERE A.did=0";
             // kalau Asal Rujukan adalah parent (FASKES/KOMUNITAS), rdid yang dipakai harus sub tipe-nya (leaf)
             $sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
             $rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
+            // individu_perujuk (freetext) sudah tidak dipakai - Nama Perujuk sekarang dari mapping masterdata (plnprid)
+            $ref_ind_per = "";
             // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
-            $ref_ind_per = $this->P['individu_perujuk'];
             $ref_int_dr = "";
 			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
 			$ref_spesialis = $this->get_var('specialist_id');
