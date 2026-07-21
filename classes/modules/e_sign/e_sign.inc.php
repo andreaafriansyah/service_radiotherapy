@@ -2798,7 +2798,7 @@
 		$pid = $this->get_var('pid', '', 'int');
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
 		$doc_process = $this->get_var('doc_process', 0, 'int');
-		$source_meterai = $doc_process == 3 ? $source.'_meterai' : $source;
+		$source_meterai = $source;
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		$ok = true;
 

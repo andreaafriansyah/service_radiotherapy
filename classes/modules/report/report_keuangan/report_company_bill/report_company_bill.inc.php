@@ -17564,7 +17564,9 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$inifax = $base->dbGetOne($sql);
 		$sql = "SELECT data FROM configs_rs WHERE confname='ar_jabatan_finance'";
 		$jabfin = $base->dbGetOne($sql);
-		
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ass_staff_ketua_keuangan'";
+		$kadiv_keuangan = $base->dbGetOne($sql);
 				
 		$tpl->assign(array(
 			'STAF' => $staf,
@@ -17572,6 +17574,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 			'COMPANY_PHONE' => $iniphone,
 			'COMPANY_FAX' => $inifax,
 			'JABFIN' => $jabfin,
+			'VKADIV' => $kadiv_keuangan,
 		));
 		
 		$is_excel = $this->get_var('is_excel');
@@ -17599,6 +17602,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$fax   =  $base->dbGetOne("select data from configs where confname='company_fax'");
 		$city    =  $base->dbGetOne("select data from configs where confname='city'");
 		$provinsi=  $base->dbGetOne("select data from configs where confname='provinsi'");
+		$direktur=  $base->dbGetOne("select data from configs where confname='nama_direktur'");
 	
         if($isinp=='t'){
             $tnama      = 'Pasien';
@@ -17617,7 +17621,8 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		  'VFAX'    => $fax,
 		  'VCITY'     => $city,
           'NAMAT'     => $tnama,
-		  'VPROV'     => $base->getLang($provinsi)
+		  'VPROV'     => $base->getLang($provinsi),
+		  'VDIREKTUR' => $direktur
 		));
 
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
