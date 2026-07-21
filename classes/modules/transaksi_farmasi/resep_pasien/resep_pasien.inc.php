@@ -33,6 +33,104 @@ class resep_pasien extends transaksi_farmasi
     else $this->sub_transaksi_apotek($base);
   }/*}}}*/
 
+  function sub_transaksi_apotek_update_keterangan($base) {
+    $dont_skip_insert_ke_transd = true;
+    // $base->db->debug = true;
+    $ok = true;
+    $base->kcfg['soft_error'] = false;
+    try {
+        $base->db->begintrans();
+        $zz = 1;
+        foreach ($this->get_var('lists') as $k => $v) {
+
+            // jika bukan racikan
+            if (is_numeric($v[0]) && $v[0] != '' && $v[13] != '') {
+                $signa_val = $v[9];
+
+                if (strpos($v[9], '(')) {
+                    $_idx = strpos($v[9], '(');
+                    $signa_val = substr($v[9], 0, $_idx - 1);
+                }
+
+                $sql = "UPDATE transaksi_d
+                        SET
+                            signa = '" . $signa_val . "',
+                            waktu_minum = '" . $v[10] . "',
+                            waktu_minum_tambahan = '" . $v[11] . "',
+                            peringatan = '" . $v[12] . "'
+                        WHERE
+                            kode_trans = '" . $this->get_var('kode_trans') . "'
+                            AND kode_brg = '" . $v[13] . "'";
+
+                if ($ok) $ok = $base->dbQuery($sql);
+            }
+        }
+
+        if ($base->db->debug == true) {
+            $base->db->rollbacktrans();
+            die('debug');
+        }
+
+        if ($ok) {
+           $base->db->committrans();
+	   $redirect = $_REQUEST['linknya'];
+ 
+
+    	   header("Location: $redirect");
+    	   exit;		 
+        } else {
+            throw new Exception("Proses tidak berhasil, rollback dilakukan.");
+        }
+    } catch (Exception $e) {
+        $base->db->rollbacktrans();
+
+        if ($_SESSION['userdata']->pid == 1) {
+            $base->db->debug = true;
+            echo "<pre>Debug Error: " . $e->getMessage() . "</pre>";
+        } else {
+            die("Terjadi kesalahan saat menyimpan data. Silakan hubungi administrator.");
+        }
+    }
+  }
+
+  function sub_getOldResep($base) {
+        header("Content-Type: application/json");
+
+        // Ambil parameter dari request jika ada
+      $kode_trans = $this->get_var("kode_trans", "", "txt");
+
+      // Validasi input
+      if (empty($kode_trans)) {
+          echo json_encode(["status" => false, "message" => "Kode transaksi kosong"]);
+          return;
+      }
+
+      // Query untuk ambil data resep lama
+      $sql = "SELECT * FROM transaksi_d a WHERE a.kode_trans = '$kode_trans'";
+      $rs = $base->dbQuery($sql);
+
+      // Cek apakah ada hasil
+      if ($rs->EOF) {
+          echo json_encode(["status" => false, "message" => "Data tidak ditemukan"]);
+          return;
+      }
+
+      // Ambil hasil dan buat array
+      $data = [];
+      while (!$rs->EOF) {
+          $data[] = $rs->fields['kode_brg'];
+          $rs->movenext();
+      }
+
+      // Return dalam format JSON
+      echo json_encode([
+          "status" => true,
+          "message" => "Data ditemukan",
+          "data" => $data
+      ]);
+      die();
+  }
+
   function sub_transaksi_apotek($base)/*{{{*/
   {
    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
