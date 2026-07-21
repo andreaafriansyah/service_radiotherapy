@@ -16,3 +16,7 @@ CREATE TABLE alasan_diskon
 
 ALTER SEQUENCE alasan_diskon_adid_seq OWNED BY alasan_diskon.adid;
 -- FT-229176-TC91882-Mapping_Discount[AI] END
+
+
+INSERT INTO appsubmodule (amid,modname,varname,description,varvalue,is_all,is_strict) VALUES
+ (12,'alasan_diskon','','Setup > Alasan Diskon','',false,NULL);
