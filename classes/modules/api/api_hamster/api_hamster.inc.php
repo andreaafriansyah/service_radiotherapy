@@ -58,7 +58,8 @@ class api_hamster extends Modules
     				d.nama_gedung,
 			    	e.nama_lantai,
     				f.nama_lokasi,
-    				g.dcccode,
+				g.dcccode,
+				g.dccname,
     				h.fascname,
 	    			gt.kode_satuan,
     				LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode,
@@ -110,7 +111,7 @@ class api_hamster extends Modules
             'hospitalCode' => $rs_fa->fields['hospitalcode'],
             'buildingCode' => $rs_fa->fields['hospitalcode'] . '-' .$location[0],
             'location' => $rs_fa->fields['nama_lokasi'],
-            'costCenter' => $rs_fa->fields['dcccode'],
+	    'costCenter' => $rs_fa->fields['dcccode'] . '-' . $rs_fa->fields['dccname'],
             'procurementDate' => $rs_fa->fields['original_startdate'],
             'purchasePrice' => $rs_fa->fields['original_amount'],
             'poNumber' => $rs_fa->fields['kode_spbgb'],
@@ -120,11 +121,9 @@ class api_hamster extends Modules
             'assetSubcategoryTera' => $rs_fa->fields['fascname'],
 	    'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
 	    'vendorCode'	=> $rs_fa->fields['code_supp'],
-            // [AI] START
             'depreciationStartDate' => $rs_fa->fields['startdate'],
             'depreciationDurationMonth' => $rs_fa->fields['age_month'],
             'depreciationValue' => $deprePerMonth,
-            // [AI] END
         ]);
 
         $options = [
