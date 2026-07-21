@@ -7251,7 +7251,7 @@ print_r($response);
     //  e : edit icd
     function sub_detail_eclaim_popup($base)
     {
-        // if($this->S['userdata']->pid == 1) $base->db->debug =true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug =true;
 
         //kalo session login'a habis
         //login ulang dulu, biar ga error nyari NIK'a
@@ -7601,7 +7601,7 @@ print_r($response);
                                (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight::NUMERIC*1000)::varchar END) as weight,
                                (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1
                                 ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
-                                k.allbill - coalesce(m.wajib_bayar, 0) as dijamin, k.allbill - coalesce(m.wajib_bayar, 0) as real_dijamin,
+                                k.allbill as dijamin, k.allbill as real_dijamin,
                                 to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new,
                                 y.nama_tarif,b.old_rm,
                               ( CASE WHEN coalesce(tarif_rs_non_bedah,NULL) IS NOT NULL THEN tarif_rs_non_bedah  ELSE {$harga_conf[1]}  END ) as tarif_rs_non_bedah,

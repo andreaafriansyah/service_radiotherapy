@@ -45,13 +45,15 @@ class pdf_utility
 		return $request;
 	} /*}}}*/
 
-	function findCoordinate ($base, $pdf_location, $string, $driver) /*{{{*/
+	function findCoordinate ($base, $pdf_location, $string, $driver, $tag = 'TTD') /*{{{*/
 	{
+    // FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
     $data = array(
       'file_path' => $pdf_location,
-      'string' => "[[TTD:$string]]",
+      'string' => "[[$tag:$string]]",
       'driver' => $driver,
     );
+    // FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
 		$url = $base->dbGetOne("SELECT data::jsonb->>'esign_teratools_base_url' FROM configs_rs WHERE confname = 'esign_configs'");
 		if (empty($url)) $url = $this->default_url($_SERVER['SERVER_ADDR']);
