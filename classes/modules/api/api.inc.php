@@ -8354,6 +8354,381 @@ WHERE is_doctor is TRUE {$w_id}";
 		}
 	}
 
+	function sub_sf_add_referrer_and_firm($base){
+		# $base->db->debug = 1;
+		$data_json = json_decode(file_get_contents("php://input"), true);
+		if (!is_array($data_json) || empty($data_json)) {
+			$data_json = $_POST;
+		}
+		foreach($data_json as $key => $data){
+			$this->Q[$key] = $data;
+		}
+
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = false;//$this->check_authorization($base, $return_type);
+
+		if($check_auth != false) {
+			return;
+		}
+
+		# parameter yang memang required antara keduanya (firm dan referrer)
+		$validate = $this->_validasi_mandatory_request(array(
+			'name' => 'required|string',
+			'segment' => 'required|number',
+			'phone_number' => 'required|string',
+
+			'referral' => 'boolean',
+			'guarantor' => 'boolean',
+
+			# required if referral true
+			'specialist_id' => 'required_if:referral,true|integer',
+
+			# required if guarantor true
+			'start_date' => 'required_if:guarantor,true|date',
+			'end_date' => 'required_if:guarantor,true|date',
+			'gl' => 'required_if:guarantor,true|boolean',
+        		'ba' => 'required_if:guarantor,true|boolean',
+			'pks' => 'required_if:guarantor,true|boolean',
+
+                    	'is_cob' => 'required_if:guarantor,true|boolean',
+			'type_cob' => 'required_if:is_cob,true|number',
+
+                    	'type_tpa' => 'required_if:guarantor,true|number',
+                       	'tpa_id' => 'required_if:type_tpa,1,2|number',
+		));
+
+		if($validate['error'] == true){
+			header('Content-Type: application/json');
+			die(json_encode(['response'=>'failed', 'message'=>$validate['message']]));
+		}
+
+		# di kita ini adalah rdid
+		$referral = $this->get_var('referral', false, 'txt');
+		$guarantor = $this->get_var('guarantor', false, 'txt');
+
+		# ini wajib karena yang menentukan bakal insert kemana
+		if($referral != true && $guarantor != true){
+			header('Content-Type: application/json');
+			die(json_encode(['response'=>'failed', 'message'=>"Harap mengisi salah satu antara Referral / Guarantor."]));
+		}
+
+		if($referral == true){
+			$get_faskes_komunitas = $base->dbGetOne("SELECT STRING_AGG(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('FASKES', 'KOMUNITAS')");
+			$arr_faskes_komunitas = explode(',', $get_faskes_komunitas);
+			$segment_has_sub = in_array($segment, $arr_faskes_komunitas);
+			$valid = array(
+                                'tipe_perujuk' => 'required_if:segment,'.$get_faskes_komunitas.'integer',
+                        );
+			$validate = $this->_validasi_mandatory_request($valid);
+
+			if($validate['error'] == true){
+                                header('Content-Type: application/json');
+                                die(json_encode(['response'=>'failed', 'message'=>$validate['message']]));
+                        }
+		}
+
+		$segment = $this->get_var('segment', null, 'int');
+		$name = $this->get_var('name', null, 'txt');
+                $phone_number = $this->get_var('phone_number', null, 'txt');
+		$start_date = $this->get_var('start_date', null, 'txt');
+		$end_date = $this->get_var('end_date', null, 'txt');
+		$gl = $this->get_var('gl', null, 'txt');
+		$ba = $this->get_var('ba', null, 'txt');
+		$pks = $this->get_var('pks', null, 'txt');
+		$is_cob = $this->get_var('is_cob', null, 'txt');
+		$type_cob = $this->get_var('type_cob', null, 'int');
+		$type_tpa = $this->get_var('type_tpa', null, 'int');
+		$tpa_id = $this->get_var('tpa_id', null, 'int');
+		$tipe_perujuk = $this->get_var('tipe_perujuk', null, 'int');
+		$specialist_id = $this->get_var('specialist_id', null, 'int');
+
+		if($segment_has_sub){
+			$rdid = $tipe_perujuk;
+			$err_message = "Tipe Perujuk";
+			$addSqlSegment = "AND parent_id = $segment";
+		} else {
+			$rdid = $segment;
+			$err_message = "Segment";
+			$addSqlSegment = "AND parent_id IS NULL";
+		}
+
+		# check yang dimasukan tersedia di tera
+		$check_segment = $base->dbQuery("SELECT * FROM referrer_dept WHERE rdid = $rdid AND is_active IS TRUE $addSqlSegment");
+		if($check_segment->EOF){
+			header('Content-Type: application/json');
+                        die(json_encode(['response'=>'failed', 'message'=>"$err_message '$rdid' tidak tersedia di masterda Teramedik."]));
+		}
+
+		/* VALIDASI type_cob
+		 * harcode, acuan dari tambah/edit penjamin. jika tidak ada perubahan di tambah/edit penjamin, maka:
+		 * 1: COB Full Cover
+		 * 2: COB Partial
+		 * */
+		$mst_type_cob = array(1,2);
+		if(!in_array($type_cob, $mst_type_cob)){
+			header('Content-Type: application/json');
+			die(json_encode(['response'=>'failed', 'message'=>"Tipe COB '$type_cob' tidak tersedia di masterda Teramedik."]));
+		}
+
+		/* VALIDASI type_tpa
+		 * harcode, acuan dari tambah/edit penjamin. jika tidak ada perubahan di tambah/edit penjamin, maka:
+		 * 1: TPA
+		 * 2: ASO
+		 * 3: Non TPA/ASO
+		 * */
+		$mst_type_tpa = array(1,2,3);
+		if(!in_array($type_tpa, $mst_type_tpa)){
+                        header('Content-Type: application/json');
+                        die(json_encode(['response'=>'failed', 'message'=>"Tipe TPA '$type_tpa' tidak tersedia di masterda Teramedik."]));
+                }
+
+		/* VALIDASI tpa_id
+		 * mengambil dari database, setiap site beda beda.
+		 * */
+		$rs_tpa = $base->dbQuery("SELECT mtid FROM mst_tpa WHERE mtid = $tpa_id");
+		if($rs_tpa->EOF){
+			header('Content-Type: application/json');
+                        die(json_encode(['response'=>'failed', 'message'=>"TPA ID '$tpa_id' tidak tersedia di masterda Teramedik."]));
+		}
+
+		/* VALIDASI specialist_id
+		 * mengambil dari database, setiap site beda beda.
+		 * */
+		$rs_specialist = $base->dbQuery("SELECT msid FROM mst_specialist WHERE msid = $specialist_id");
+		if($rs_specialist->EOF){
+			header('Content-Type: application/json');
+                        die(json_encode(['response'=>'failed', 'message'=>"Specialist ID '$specialist_id' tidak tersedia di masterda Teramedik."]));
+		}
+
+		/*
+		 * FTID (check kembali masing masing site):
+		 * 2: Perusahaan
+		 * 1: Asuransi
+		 * */
+		# penentuan ftid berdasarkan referrer_dept
+		$map_ref_dept_ftid = array();
+		$get_parent_ref_dept = $base->dbQuery("SELECT rdid, code FROM referrer_dept WHERE code IN ('FASKES', 'PERUSAHAAN', 'CORPORATE_INSURANCE', 'PRIVATE_INSURANCE')");
+		while(!$get_parent_ref_dept->EOF){
+			if(in_array($get_parent_ref_dept->fields['code'],['FASKES','PERUSAHAAN'])) $ftidna = 2;
+			else if(in_array($get_parent_ref_dept->fields['code'],['CORPORATE_INSURANCE', 'PRIVATE_INSURANCE'])) $ftidna = 1;
+
+			$map_ref_dept_ftid[$get_parent_ref_dept->fields['rdid']] = $ftidna;
+
+			$get_parent_ref_dept->moveNext();
+		}
+
+		$ftid = null;
+		if(isset($map_ref_dept_ftid[$segment])){
+			$ftid = $map_ref_dept_ftid[$segment];
+		} else {
+			# sesuai diskusi dengan kang pandi defaultin aja ke 2
+			$ftid = 2;
+		}
+
+		$base->db->beginTrans();
+		$all_success = true;
+
+		if($guarantor == true){
+			$rec = array();
+			$ifirm_id = $base->dbGetOne("SELECT nextval('insurance_firm_ifirm_id_seq')");
+			$rec['ifirm_id'] = $ifirm_id;
+			$rec['ifirm_name'] = $name;
+			$rec['ftid'] = $ftid;
+			$rec['addr_email'] = '';
+			$rec['phone_main'] = $phone_number;
+			$rec['start_date'] = $start_date;
+			$rec['end_date'] = $end_date;
+			$rec['gl'] = $gl;
+			$rec['ba'] = $ba;
+			$rec['pks'] = $pks;
+			$rec['is_cob'] = $is_cob;
+			$rec['type_cob'] = $type_cob;
+			$rec['type_tpa'] = $type_tpa;
+			$rec['tpa_id'] = $tpa_id;
+
+			$rs = $base->dbQuery("SELECT * FROM insurance_firm_verification WHERE 1=2");
+			$sqli = $base->db->getInsertSQL($rs, $rec);
+			$ok = $base->dbQuery($sqli);
+			$guarantor_res['record'] = $rec;
+			if($ok){
+				$guarantor_res['status'] = 'Success';
+			} else {
+				$guarantor_res['status'] = 'Failed';
+				$all_success = false;
+			}
+		} else $ok = true;
+
+		if($ok && $referral == true){
+			$rec = array();
+			$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
+			$rec['plid'] = $plid;
+			$rec['nama'] = $name;
+			$rec['telp'] = $phone_number;
+			$rec['specialist_id'] = $specialist_id;
+			$rec['tipe_perujuk'] = $rdid;
+
+			$rs = $base->dbQuery("SELECT * FROM perujuk_luar WHERE 1=2");
+			$sqli = $base->db->getInsertSQL($rs,$rec);
+			$ok = $base->dbQuery($sqli);
+			$referral_res['record'] = $rec;
+			if($ok){
+				$referral_res['status'] = 'Success';
+			} else {
+				$referral_res['status'] = 'Failed';
+				$all_success = false;
+			}
+		}
+
+		if($base->db->debug == true || $all_success == false){
+			$base->db->rollbackTrans();
+			$response = array('response' => 'failed', 'message' => 'Proccess Failed.');
+		} else {
+			$base->db->commitTrans();
+			$response = array(
+				'response' => 'success',
+				'message' => 'Referral atau guarantor berhasil di buat.',
+				'data' => array(
+					'referral' => $referral_res,
+					'guarantor' => $guarantor_res,
+				),
+			);
+		}
+
+		//header('Content-Type: application/json');
+                die(json_encode($response));
+	}
+
+	function _validasi_mandatory_request($fields, $messages = array(), $custom_array = null){
+        	foreach($fields as $key => $field){
+                	$return_message = "The '$key' field is required.";
+
+                	if($messages[$key]) $return_message = $messages[$key];
+
+			$rules = explode('|',$field);
+			if($custom_array && is_array($custom_array)){
+				$value = $custom_array[$key];
+			} else {
+                		$value = $this->get_var($key);
+			}
+                	if(in_array('required',$rules)){
+                        	if($value == null || $value == ''){
+                                	return array('error'=>true, 'message'=>$return_message);
+                        	}
+                	}
+
+                	if(in_array('number',$rules)){
+                        	if($value && !is_numeric($value)){
+                                	return array('error'=>true, 'message'=>"The '$key' must be a number.");
+                        	}
+			}
+
+			if(in_array('string',$rules)){
+				if($value !== null && $value !== '' && !is_string($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be a string.");
+				}
+			}
+
+			if(in_array('array',$rules)){
+				if($value && !is_array($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be an array.");
+				}
+			}
+
+			if(in_array('date',$rules)){
+				if($value && strtotime($value) === false){
+					return array('error'=>true, 'message'=>"The '$key' is not a valid date.");
+				}
+                        }
+
+			// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+			if(in_array('boolean',$rules)){
+				if($value !== null && $value !== '' && !is_bool($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be a boolean.");
+				}
+			}
+			// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
+			/*if(in_array('in',$rules)){
+				$allowed = explode(',', $param);
+				if($value && !in_array($value, $allowed)){
+					return array('error'=>true, 'message'=>"Field $key harus salah satu dari: ".implode(', ', $allowed));
+				}
+			}*/
+
+			foreach($rules as $r){
+				if(strpos($r, 'in:') === 0){
+					$param = substr($r, 3);
+					$allowed = explode(',', $param);
+					if($value && !in_array($value, $allowed)){
+						return array('error'=>true, 'message'=>"Field $key harus salah satu dari: ".implode(', ', $allowed));
+					}
+				}
+
+				// MIN
+				if(strpos($r, 'min:') === 0){
+					$param = (int) substr($r, 4);
+
+					if($value){
+						if(is_numeric($value)){
+							if($value < $param){
+								return array('error'=>true, 'message'=>"The '$key' must be at least $param.");
+							}
+						} else {
+							if(strlen($value) < $param){
+								return array('error'=>true, 'message'=>"The '$key' must be at least $param characters.");
+							}
+						}
+					}
+				}
+
+				// MAX
+				if(strpos($r, 'max:') === 0){
+					$param = (int) substr($r, 4);
+
+					if($value){
+						if(is_numeric($value)){
+							if($value > $param){
+								return array('error'=>true, 'message'=>"The '$key' must not be greater than $param.");
+							}
+						} else {
+							if(strlen($value) > $param){
+								return array('error'=>true, 'message'=>"The '$key' must not exceed $param characters.");
+							}
+						}
+					}
+				}
+
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				// REQUIRED_IF, format: required_if:other_field,value1,value2,...
+				if(strpos($r, 'required_if:') === 0){
+					$param = substr($r, strlen('required_if:'));
+					$other_params = explode(',', $param);
+					$other_field = $other_params[0];
+					$other_values = array_slice($other_params, 1);
+
+					if($custom_array && is_array($custom_array)){
+						$other_value = isset($custom_array[$other_field]) ? $custom_array[$other_field] : null;
+					} else {
+						$other_value = $this->get_var($other_field);
+					}
+
+					if($other_value === true) $other_value = 'true';
+					elseif($other_value === false) $other_value = 'false';
+					elseif($other_value !== null && !is_array($other_value)) $other_value = (string) $other_value;
+
+					if(in_array($other_value, $other_values, true)){
+						if($value === null || $value === ''){
+							$req_if_message = isset($messages[$key]) ? $messages[$key] : "The '$key' field is required when '$other_field' is '$other_value'.";
+							return array('error'=>true, 'message'=>$req_if_message);
+						}
+					}
+				}
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+			}
+        	}
+        	return array('status'=>false,'message'=>null);
+	}
+
 
 
 }
