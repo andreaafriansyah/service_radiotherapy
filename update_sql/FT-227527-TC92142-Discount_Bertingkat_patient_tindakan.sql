@@ -1,17 +1,12 @@
 -- FT-227527-TC92142-Discount_Bertingkat
--- Tambah handling disc_type='c' (diskon dr + promo digabung) di trigger ftaiu_patient_tindakan.
+-- Trigger patient_tindakan: tambah handling disc_type='c' (diskon dr + promo digabung) di ftaiu_patient_tindakan.
 -- Kalau tindakan diedit lewat modul pasien > procedure_equipment (callEditDisc) dan disc_type dikirim 'c':
 --   1. cek promo aktif di regis (regpatient.plid) dan apakah tindakan ini masuk promo_rules
 --   2. kalau match: diskon promo diterapkan dulu ke cost_dr/sales_rs master, baru diskon dr dari sisa cost_dr
 --   3. kalau tidak match: otomatis jadi persis skema 'f' (diskon dr murni), disc_type dikembalikan ke 'f'
---
--- check_bpr_bill_type di bill_patient_row cuma izinkan value n/f/d/t/s -- 'c' wajib ditambahkan
--- ke constraint ini, kalau tidak trigger di atas akan gagal (violates check constraint) saat menyimpan bill_type='c'.
+-- Tidak ada perubahan struktur tabel.
 
 BEGIN;
-
-ALTER TABLE bill_patient_row DROP CONSTRAINT check_bpr_bill_type;
-ALTER TABLE bill_patient_row ADD CONSTRAINT check_bpr_bill_type CHECK (bill_type IN ('n','f','d','t','s','c'));
 
 CREATE OR REPLACE FUNCTION public.ftaiu_patient_tindakan()
  RETURNS trigger
