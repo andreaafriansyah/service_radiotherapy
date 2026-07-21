@@ -120,6 +120,11 @@ class api_hamster extends Modules
             'assetSubcategoryTera' => $rs_fa->fields['fascname'],
 	    'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
 	    'vendorCode'	=> $rs_fa->fields['code_supp'],
+            // [AI] START
+            'depreciationStartDate' => $rs_fa->fields['startdate'],
+            'depreciationDurationMonth' => $rs_fa->fields['age_month'],
+            'depreciationValue' => $deprePerMonth,
+            // [AI] END
         ]);
 
         $options = [
