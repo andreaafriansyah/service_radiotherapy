@@ -26,15 +26,19 @@
             <fieldset class="sxt">
                 <div>
                     <label>P.O Number</label>
-                    <input type="text" name="kode_po" id="kode_po" readonly="readonly" value="{VKODE_PO}" style="width: 80%" />
-                    <img src="images/search.gif" border="0" onclick="popupPO();" style="cursor: pointer; margin-top: -25px; margin-left: 170px; {HIDE3}"/>
+                    <input type="text" name="kode_po" id="kode_po" readonly="readonly" value="{VKODE_PO}"
+                        style="width: 80%" />
+                    <img src="images/search.gif" border="0" onclick="popupPO();"
+                        style="cursor: pointer; margin-top: -25px; margin-left: 170px; {HIDE3}" />
                 </div>
             </fieldset>
             <fieldset class="sxt">
                 <div>
                     <label>Tanggal AP</label>
-                    <input type="text"  readonly="readonly" class="float" style="width: 80%;" name="tgl_ap" value="{VTGL_AP}" size="11" maxlength="10" />
-                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_ap', 'dd-mm-y')"></span>
+                    <input type="text" readonly="readonly" class="float" style="width: 80%;" name="tgl_ap"
+                        value="{VTGL_AP}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl_ap', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -46,8 +50,10 @@
             <fieldset class="sxt">
                 <div>
                     <label>Tanggal Faktur</label>
-                    <input type="text"  readonly="readonly" class="float" style="width: 80%;" name="tgl_faktur" id="tgl_faktur" value="{VTGL_FAKTUR}" size="11" maxlength="10" />
-                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_faktur', 'dd-mm-y')"></span>
+                    <input type="text" readonly="readonly" class="float" style="width: 80%;" name="tgl_faktur"
+                        id="tgl_faktur" value="{VTGL_FAKTUR}" size="11" maxlength="10" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl_faktur', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -61,7 +67,7 @@
                         <option value="30" {DUE30}>30</option>
                         <option value="45" {DUE45}>45</option>
                         <option value="60" {DUE60}>60</option>
-			<option value="90" {DUE60}>90</option>
+                        <option value="90" {DUE60}>90</option>
                     </select>
                     <span id="vtgl_due" style="font-style: italic;">{VDUE_DATE}</span>
                 </div>
@@ -69,14 +75,16 @@
             <fieldset class="sxt">
                 <div>
                     <label>Supplier's Invoice</label>
-                    <div id="list_invoice"><input type="text" name="supplier_invoice" id="supplier_invoice" value=""> {VSUPP_INVOICE}</div>
+                    <div id="list_invoice"><input type="text" name="supplier_invoice" id="supplier_invoice" value="">
+                        {VSUPP_INVOICE}</div>
                 </div>
                 <span>&nbsp;</span>
             </fieldset>
             <fieldset class="hlf">
                 <div>
                     <label>Description PO</label>
-                    <textarea name="ket_po" id="ket_po" rows="3" style="width:100%" readonly="readonly">{VKET_PO}</textarea>
+                    <textarea name="ket_po" id="ket_po" rows="3" style="width:100%"
+                        readonly="readonly">{VKET_PO}</textarea>
                 </div>
             </fieldset>
             <fieldset class="hlf">
@@ -124,47 +132,62 @@
         </div>
         <table width="100%" class="typ1 strp">
             <thead>
-                <tr> 
+                <tr>
                     <th width="5%">Action</th>
                     <th width="15%">Item Name</th>
                     <th width="15%" align="center">UOM</th>
                     <th width="5%">Jum PO</th>
                     <th width="5%">Jum telah dibuat AP</th>
-                    <th width="5%" >QTY</th>
+                    <th width="5%">QTY</th>
                     <th width="12%" align="center">Orig. Price @ <span id="fmt_curr1"></span></th>
                     <th width="12%" align="center">Diskon</th>
                     <th width="7%" align="center">Tax Type</th>
                     <th width="7%" align="center">Tax(Rp)</th>
                     <th width="15%" align="center">Amount <span id="fmt_curr2"></span></th>
-								</tr>
+                </tr>
             </thead>
             <tbody id="detail_list">
             </tbody>
         </table>
         <table width="100%" class="typ1 strp">
-            <tr> 
-                <td align="right"><b>Sub Total :</b></td>                  
-                <td width="16%" align="right"><input type="text" id="total" name="total" readonly="readonly" style="text-align: right;" onkeypress=" return cek_angka(event);" />&nbsp;&nbsp;&nbsp;&nbsp;</td>
+            <tr>
+                <td align="right"><b>Sub Total :</b></td>
+                <td width="16%" align="right"><input type="text" id="total" name="total" readonly="readonly"
+                        style="text-align: right;" onkeypress=" return cek_angka(event);" />&nbsp;&nbsp;&nbsp;&nbsp;
+                </td>
             </tr>
             <tr style="display: none;">
                 <td align="right"><b>Discount :</b></td>
-                <td align="right"><input type="text" id="diskon" name="diskon" style="text-align: right;" onkeypress="return cek_angka(event);" onkeyup="hitungTotal('diskon');" value="{VDISKON}" {READ} />&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                <td align="right"><input type="text" id="diskon" name="diskon" style="text-align: right;"
+                        onkeypress="return cek_angka(event);" onkeyup="hitungTotal('diskon');" value="{VDISKON}"
+                        {READ} />&nbsp;&nbsp;&nbsp;&nbsp;</td>
             </tr>
-            <tr> 
+            <tr>
                 <td align="right"><b>PPN (%) :</b></td>
-                <td align="right"><input type="hidden" id="ppn_rp" name="ppn_rp" value="{VPPN_RP}" /><input type="text" id="ppn_persen" name="ppn_persen" size="1" style="text-align: right;" onkeypress="return cek_angka(event);" onkeyup="hitungTotal('ppn');" value="{VPPN_PERSEN}" {READ} /><input type="hidden" value="0" name="ppn_rps" id="ppn_rps"/>&nbsp;&nbsp;&nbsp;&nbsp;</td>
-            </tr> 
-						<tr>
+                <td align="right"><input type="hidden" id="ppn_rp" name="ppn_rp" value="{VPPN_RP}" /><input type="text"
+                        id="ppn_persen" name="ppn_persen" size="1" style="text-align: right;"
+                        onkeypress="return cek_angka(event);" onkeyup="hitungTotal('ppn');" value="{VPPN_PERSEN}"
+                        {READ} /><input type="hidden" value="0" name="ppn_rps" id="ppn_rps" />&nbsp;&nbsp;&nbsp;&nbsp;
+                </td>
+            </tr>
+            <tr>
                 <td align="right"><b>PPH :</b></td>
-                <td align="right"><input type="text" id="pph_rp" name="pph_rp" value="{VPPH_RP}" style="pointer-events:none;text-align:right"/>&nbsp;&nbsp;&nbsp;&nbsp;
+                <td align="right"><input type="text" id="pph_rp" name="pph_rp" value="{VPPH_RP}"
+                        style="pointer-events:none;text-align:right" />&nbsp;&nbsp;&nbsp;&nbsp;
             </tr>
             <tr>
                 <td align="right"><b>Other Cost :</b></td>
                 <!-- FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START -->
                 <td align="right">
-                    <div onclick="pilih_coa_other(document.getElementById('kode_po').value);" style="text-decoration: underline; cursor: pointer;float:left;padding:6.7px;border-top:1px solid #ccc;border-bottom:1px solid #ccc;border-left:1px solid #ccc;background:#F3F6FB"><i class="fa fa-plus-circle"></i></div>
-                    <input type="text" id="other_cost" name="other_cost" style="width:60%;float:left;text-align: right;" onkeypress="return cek_angka(event);" onkeyup="cekCoaOther(this);hitungTotal('other');" value="{VOTHER_COST}" {READ} />
+                    <div onclick="pilih_coa_other(document.getElementById('kode_po').value);"
+                        style="text-decoration: underline; cursor: pointer;float:left;padding:6.7px;border-top:1px solid #ccc;border-bottom:1px solid #ccc;border-left:1px solid #ccc;background:#F3F6FB">
+                        <i class="fa fa-plus-circle"></i>
+                    </div>
+                    <input type="text" id="other_cost" name="other_cost" style="width:85%;float:left;text-align: right;"
+                        onkeypress="return cek_angka(event);" onkeyup="cekCoaOther(this);hitungTotal('other');"
+                        value="{VOTHER_COST}" {READ} />
                     <input type="hidden" name="other_cost_coaid" id="coaid_other_cost" value="{VOTHER_COST_COAID}" />
+                    <div style="clear: both;"></div>
                     <span id="coaid_other_cost_text">{VOTHER_COST_COA_TEXT}</span>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                 </td>
@@ -172,353 +195,362 @@
             </tr>
             <tr>
                 <td align="right"><b>Total :</b></td>
-                <td align="right"><input type="text" id="grand_total" name="grand_total" readonly="readonly" style="text-align: right;" value="{VGRAND_TOTAL}" />&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                <td align="right"><input type="text" id="grand_total" name="grand_total" readonly="readonly"
+                        style="text-align: right;" value="{VGRAND_TOTAL}" />&nbsp;&nbsp;&nbsp;&nbsp;</td>
             </tr>
         </table>
         <footer>
-            <input type="button" name="btn_final" class="btn btn-primary" value=" Save Final " onclick="proses_ap('final');" {HIDE} />
-            <input type="button" name="btn_cancel" class="btn btn-default" value=" Cancel Invoice " onclick="hapus_ap();" {HIDE5}/>           
-            <input type="button" name="tbn_back" class="btn btn-default" value=" Back " onclick="window.location.replace('?mod=finance_ap&cmd=list_ap_consignee&{SID}');" />
+            <input type="button" name="btn_final" class="btn btn-primary" value=" Save Final "
+                onclick="proses_ap('final');" {HIDE} />
+            <input type="button" name="btn_cancel" class="btn btn-default" value=" Cancel Invoice "
+                onclick="hapus_ap();" {HIDE5} />
+            <input type="button" name="tbn_back" class="btn btn-default" value=" Back "
+                onclick="window.location.replace('?mod=finance_ap&cmd=list_ap_consignee&{SID}');" />
         </footer>
     </form>
-    <div id="div"> 
-<!-- BEGIN DYNAMIC BLOCK: approval_form -->
-      <form method="post" name="form3" id="form3" action="?mod=finance_ap&__submenu=5&cmd=approve_input_ap_act&gaaid={VGLTID}&{SID}" >
-        <table width="100%" >
-          <tr> 
-            <td width="12%" scope="col">Approval Note 
-              : </td>
-            <td width="88%" scope="col"> <textarea name="alnote" cols="55"></textarea></td>
-          </tr>
-          <tr> 
-            <td colspan="2">
-        
-                <input type="hidden" name="alstatus" id="alstatus" />
-                <input type="hidden" name="from" id="from" />
-                <input type="hidden" name="kode_po_app" id="kode_po_app" />
-                <input name="button3" type="button" class="button" onclick="if (confirm('Approve Now?')) {document.getElementById('alstatus').value=1;form3.from.value='konsinyasi';form3.kode_po_app.value=document.getElementById('kode_po').value;document.getElementById('form3').submit();}" value="Approve" />
-                <input name="Input" type="button" class="button" value="Reject" onclick="if (confirm('Reject ?')) {form3.alstatus.value=0;form3.from.value='konsinyasi';form3.submit();}" />
-        
-            </td>
-          </tr>
-        </table>
-      </form>
-<!-- END DYNAMIC BLOCK: approval_form -->
-      <br />
-      <div id="tableIn"> 
-        <form class="forms">
-        <header>Approval History </header>
-       <table width="100%" class="typ1 strp">
-          <tr> 
-            <td width="18%" align="center" class="title">Date</td>
-            <td width="64%" align="center" class="title">Notes</td>
-            <td width="18%" align="center" class="title">By</td>
-            <td align="center" class="title">Approval</td>
-          </tr>
-<!-- BEGIN DYNAMIC BLOCK: log -->
-          <tr> 
-            <td align="center">{log_date}</td>
-            <td align="left">{log_note}</td>
-            <td align="left">{log_by}</td>
-            <td align="left">{log_app}</td>
-          </tr>
-<!-- END DYNAMIC BLOCK: log -->
-        </table>
-    </form>
-      </div>
+    <div id="div">
+        <!-- BEGIN DYNAMIC BLOCK: approval_form -->
+        <form method="post" name="form3" id="form3"
+            action="?mod=finance_ap&__submenu=5&cmd=approve_input_ap_act&gaaid={VGLTID}&{SID}">
+            <table width="100%">
+                <tr>
+                    <td width="12%" scope="col">Approval Note
+                        : </td>
+                    <td width="88%" scope="col"> <textarea name="alnote" cols="55"></textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+
+                        <input type="hidden" name="alstatus" id="alstatus" />
+                        <input type="hidden" name="from" id="from" />
+                        <input type="hidden" name="kode_po_app" id="kode_po_app" />
+                        <input name="button3" type="button" class="button"
+                            onclick="if (confirm('Approve Now?')) {document.getElementById('alstatus').value=1;form3.from.value='konsinyasi';form3.kode_po_app.value=document.getElementById('kode_po').value;document.getElementById('form3').submit();}"
+                            value="Approve" />
+                        <input name="Input" type="button" class="button" value="Reject"
+                            onclick="if (confirm('Reject ?')) {form3.alstatus.value=0;form3.from.value='konsinyasi';form3.submit();}" />
+
+                    </td>
+                </tr>
+            </table>
+        </form>
+        <!-- END DYNAMIC BLOCK: approval_form -->
+        <br />
+        <div id="tableIn">
+            <form class="forms">
+                <header>Approval History </header>
+                <table width="100%" class="typ1 strp">
+                    <tr>
+                        <td width="18%" align="center" class="title">Date</td>
+                        <td width="64%" align="center" class="title">Notes</td>
+                        <td width="18%" align="center" class="title">By</td>
+                        <td align="center" class="title">Approval</td>
+                    </tr>
+                    <!-- BEGIN DYNAMIC BLOCK: log -->
+                    <tr>
+                        <td align="center">{log_date}</td>
+                        <td align="left">{log_note}</td>
+                        <td align="left">{log_by}</td>
+                        <td align="left">{log_app}</td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: log -->
+                </table>
+            </form>
+        </div>
     </div>
 </div>
 
 <script type="text/javascript">
 
-Number.prototype.formatMoney = function(c, d, t){
-     var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
+    Number.prototype.formatMoney = function (c, d, t) {
+        var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
         return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
-};
+    };
 
 
-function cek_angka(e){
-    var ank=e.charCode? e.charCode : e.keyCode;
-    
-    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
-        if (ank<48||ank>57){ 
-            return false;
+    function cek_angka(e) {
+        var ank = e.charCode ? e.charCode : e.keyCode;
+
+        if ((ank != 8) && (ank != 46) && (!(ank >= 37) || !(ank <= 40))) {
+            if (ank < 48 || ank > 57) {
+                return false;
+            }
         }
     }
-}
 
-function getTanggal(jangka_waktu) {
-    var jum    = parseInt(jangka_waktu);
-    var act    = document.getElementById('act').value;
-    
-    if(act=='2')
-        var tgl_ap = new Date(document.getElementById('tgl_ap_format').value);
-    else 
-        var tgl_ap = new Date();
+    function getTanggal(jangka_waktu) {
+        var jum = parseInt(jangka_waktu);
+        var act = document.getElementById('act').value;
 
-    tgl_ap.setDate(tgl_ap.getDate()+jum);
-    var tgl = tgl_ap.getDate();
-    var bln = tgl_ap.getMonth()+1;
-    var thn = tgl_ap.getFullYear();
-    var months=new Array(13);
-        months[1]  = "Januari";
-        months[2]  = "Februari";
-        months[3]  = "Maret";
-        months[4]  = "April";
-        months[5]  = "Mei";
-        months[6]  = "Juni";
-        months[7]  = "Juli";
-        months[8]  = "Augustus";
-        months[9]  = "September";
+        if (act == '2')
+            var tgl_ap = new Date(document.getElementById('tgl_ap_format').value);
+        else
+            var tgl_ap = new Date();
+
+        tgl_ap.setDate(tgl_ap.getDate() + jum);
+        var tgl = tgl_ap.getDate();
+        var bln = tgl_ap.getMonth() + 1;
+        var thn = tgl_ap.getFullYear();
+        var months = new Array(13);
+        months[1] = "Januari";
+        months[2] = "Februari";
+        months[3] = "Maret";
+        months[4] = "April";
+        months[5] = "Mei";
+        months[6] = "Juni";
+        months[7] = "Juli";
+        months[8] = "Augustus";
+        months[9] = "September";
         months[10] = "Oktober";
         months[11] = "November";
         months[12] = "Desember";
-    var bulan = months[bln];
-    
-    if(jangka_waktu==0) {
-        document.getElementById('tgl_due').value = '';
-        document.getElementById('vtgl_due').innerHTML = '';
-    } else
-    {
-        document.getElementById('tgl_due').value = thn+'-'+bln+'-'+tgl;
-        document.getElementById('vtgl_due').innerHTML = tgl+' '+bulan+' '+ thn;
-    }   
-    
-}
-function popupPO() {
-   NewWindow('?mod=popup_ap_po_consignee&cmd=popup_select_po_consignee&belum_ap=yes&{SID}','searchSJ', 700, 600, 'yes');
-}
+        var bulan = months[bln];
 
-/*function hitungTotal(from) {
-    var amount = document.getElementsByName('amount[]');
-		var tax_rp = document.getElementsByName('tax_rp_curr[]');
-    var jumlah = document.getElementsByName('jumlah[]');
-		var ppn_rps = document.getElementById('ppn_rps').value;
-		if(ppn_rps != 0){
-				var ppn = {PPN_CONFIG};
-		}else{
-			var ppn = 0;
-		}
-    //var ppn    = 11;//parseFloat(document.getElementById('ppn_persen').value);
-    var diskon = isNaN(parseFloat(document.getElementById('diskon').value))?0:parseFloat(document.getElementById('diskon').value);
-    var diskon_persen = document.getElementsByName('diskon_persen[]');
-		var diskon_rp = document.getElementsByName('diskon_rp[]');
-    var total  = mydiskon = mytax = mytax2 = 0;
-		var tot_diskon = 0;
-    for(var i=0; i<amount.length; i++) {
-        total = total + parseFloat(amount[i].value);
-				mytax = mytax + (parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value) );
-//        mytax2 = mytax2 + (parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value) );
-				//tot_diskon = parseInt(tot_diskon) + parseInt(diskon_rp[i].value);
+        if (jangka_waktu == 0) {
+            document.getElementById('tgl_due').value = '';
+            document.getElementById('vtgl_due').innerHTML = '';
+        } else {
+            document.getElementById('tgl_due').value = thn + '-' + bln + '-' + tgl;
+            document.getElementById('vtgl_due').innerHTML = tgl + ' ' + bulan + ' ' + thn;
+        }
+
+    }
+    function popupPO() {
+        NewWindow('?mod=popup_ap_po_consignee&cmd=popup_select_po_consignee&belum_ap=yes&{SID}', 'searchSJ', 700, 600, 'yes');
+    }
+
+    /*function hitungTotal(from) {
+        var amount = document.getElementsByName('amount[]');
+            var tax_rp = document.getElementsByName('tax_rp_curr[]');
+        var jumlah = document.getElementsByName('jumlah[]');
+            var ppn_rps = document.getElementById('ppn_rps').value;
+            if(ppn_rps != 0){
+                    var ppn = {PPN_CONFIG};
+            }else{
+                var ppn = 0;
+            }
+        //var ppn    = 11;//parseFloat(document.getElementById('ppn_persen').value);
+        var diskon = isNaN(parseFloat(document.getElementById('diskon').value))?0:parseFloat(document.getElementById('diskon').value);
+        var diskon_persen = document.getElementsByName('diskon_persen[]');
+            var diskon_rp = document.getElementsByName('diskon_rp[]');
+        var total  = mydiskon = mytax = mytax2 = 0;
+            var tot_diskon = 0;
+        for(var i=0; i<amount.length; i++) {
+            total = total + parseFloat(amount[i].value);
+                    mytax = mytax + (parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value) );
+    //        mytax2 = mytax2 + (parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value) );
+                    //tot_diskon = parseInt(tot_diskon) + parseInt(diskon_rp[i].value);
+            if(from==''){
+                //mydiskon += parseFloat(amount[i].value) * parseFloat(diskon_persen[i].value ? parseFloat(diskon_persen[i].value) : 0)/100;
+            }
+        }
+    
+            if(mytax > 0){
+    //      alert(mytax);
+        }
+        
+        document.getElementById('total').value = Math.round(total);//parseFloat(total.formatMoney(2,',',''));
+    
         if(from==''){
-            //mydiskon += parseFloat(amount[i].value) * parseFloat(diskon_persen[i].value ? parseFloat(diskon_persen[i].value) : 0)/100;
+            diskon = Math.round(mydiskon);
+        }
+    
+        total = total - diskon;
+        var ppnRp       = (parseFloat(ppn.formatMoney(2,'.',''))/100) * parseFloat(total);
+    
+            if(ppn_rps != 0 && from == ''){
+            //	ppnRp = Math.round(ppn_rps);
+    
+          document.getElementById('ppn_persen').value = {PPN_CONFIG};//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
+        }
+    
+        var other_cost  = parseFloat(document.getElementById('other_cost').value);
+            other_cost  = parseFloat(other_cost.formatMoney(2,'.',''));     
+        var grand_total = parseFloat(total) + parseFloat(ppnRp) + other_cost - mytax;
+                   
+        if(from=='') document.getElementById('diskon').value      = diskon;
+        document.getElementById('ppn_rp').value      = parseFloat(ppnRp);
+            document.getElementById('pph_rp').value      = parseFloat(mytax);
+        document.getElementById('grand_total').value = parseFloat(grand_total).toFixed(2);//Math.round(grand_total);//parseFloat(grand_total.formatMoney(2,',',''));
+            if(ppn_rps != 0 && from == ''){
+                document.getElementById('ppn_persen').value = {PPN_CONFIG};//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
+            }
+    
+    }*/
+
+    function hitungTotal(from) {
+        var amount = document.getElementsByName('amount[]');
+        var tax_rp = document.getElementsByName('tax_rp_curr[]');
+        var jumlah = document.getElementsByName('jumlah[]');
+        var diskon = isNaN(parseFloat(document.getElementById('diskon').value)) ? 0 : parseFloat(document.getElementById('diskon').value);
+        var diskon_persen = document.getElementsByName('diskon_persen[]');
+        var diskon_rp = document.getElementsByName('diskon_rp[]');
+
+        var total = 0, mydiskon = 0, mytax = 0;
+        for (var i = 0; i < amount.length; i++) {
+            total += parseFloat(amount[i].value);
+            mytax += parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value);
+        }
+
+        if (from == '') {
+            diskon = Math.round(mydiskon);
+        }
+
+        total -= diskon;
+
+        var ppn = parseFloat(document.getElementById('ppn_persen').value) || 0;
+        var ppnRp = (ppn / 100) * total;
+
+        var other_cost = parseFloat(document.getElementById('other_cost').value) || 0;
+
+        var grand_total = total + ppnRp + other_cost - mytax;
+
+        // Set nilai ke form
+        if (from == '') document.getElementById('diskon').value = diskon;
+        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+        document.getElementById('total').value = total.toFixed(2);
+        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
+        document.getElementById('ppn_rp').value = ppnRp.toFixed(2);
+        document.getElementById('pph_rp').value = mytax.toFixed(2);
+        document.getElementById('grand_total').value = grand_total.toFixed(2);
+    }
+
+    // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+    function pilih_coa_other(kode_po) {
+        NewWindow('?mod=finance_ap_noheader&cmd=pilih_coa_other&kode_po=' + kode_po, 'pilih_coa_other', 700, 400, 'yes');
+    }
+
+    function setcoaOther(kode_po, coaid, coaname) {
+        document.getElementById('coaid_other_cost_text').innerHTML = coaname;
+        document.getElementById('coaid_other_cost').value = coaid;
+    }
+
+    function cekCoaOther(obj) {
+        var coaid = document.getElementById('coaid_other_cost').value;
+        if (obj.value > 0 && coaid == '') {
+            alert('Silahkan Pilih Coa Other Cost Terlebih Dahulu');
+            obj.value = 0;
+            pilih_coa_other(document.getElementById('kode_po').value);
+            return false;
         }
     }
+    // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
 
-		if(mytax > 0){
-//      alert(mytax);
-    }
-    
-    document.getElementById('total').value = Math.round(total);//parseFloat(total.formatMoney(2,',',''));
 
-    if(from==''){
-        diskon = Math.round(mydiskon);
-    }
+    function cek_jum_ap(id, el) {
 
-    total = total - diskon;
-    var ppnRp       = (parseFloat(ppn.formatMoney(2,'.',''))/100) * parseFloat(total);
+        var jum_max_ap = parseInt(document.getElementsByName('jum_max_ap[]')[id].value);
+        var harga = parseFloat(document.getElementsByName('amount_ori[]')[id].value);
+        if (el.value > jum_max_ap) {
+            alert('Jumlah AP tidak boleh melebihi jumlah PO yang belum di AP dan jumlah item terjual');
+            document.getElementsByName('jumlah[]')[id].value = jum_max_ap;
+            document.getElementsByName('amount[]')[id].value = harga * jum_max_ap;
+        }
+        else {
+            document.getElementsByName('amount[]')[id].value = harga * el.value;
+        }
 
-		if(ppn_rps != 0 && from == ''){
-		//	ppnRp = Math.round(ppn_rps);
-
-      document.getElementById('ppn_persen').value = {PPN_CONFIG};//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
-    }
-
-    var other_cost  = parseFloat(document.getElementById('other_cost').value);
-        other_cost  = parseFloat(other_cost.formatMoney(2,'.',''));     
-    var grand_total = parseFloat(total) + parseFloat(ppnRp) + other_cost - mytax;
- 		   
-    if(from=='') document.getElementById('diskon').value      = diskon;
-    document.getElementById('ppn_rp').value      = parseFloat(ppnRp);
-		document.getElementById('pph_rp').value      = parseFloat(mytax);
-    document.getElementById('grand_total').value = parseFloat(grand_total).toFixed(2);//Math.round(grand_total);//parseFloat(grand_total.formatMoney(2,',',''));
-		if(ppn_rps != 0 && from == ''){
-			document.getElementById('ppn_persen').value = {PPN_CONFIG};//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
-		}
-
-}*/
-
-function hitungTotal(from) {
-    var amount = document.getElementsByName('amount[]');
-    var tax_rp = document.getElementsByName('tax_rp_curr[]');
-    var jumlah = document.getElementsByName('jumlah[]');
-    var diskon = isNaN(parseFloat(document.getElementById('diskon').value)) ? 0 : parseFloat(document.getElementById('diskon').value);
-    var diskon_persen = document.getElementsByName('diskon_persen[]');
-    var diskon_rp = document.getElementsByName('diskon_rp[]');
-
-    var total = 0, mydiskon = 0, mytax = 0;
-    for (var i = 0; i < amount.length; i++) {
-        total += parseFloat(amount[i].value);
-        mytax += parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value);
+        hitungTotal('');
     }
 
-    if (from == '') {
-        diskon = Math.round(mydiskon);
-    }
+    function addItem(gltdid, coaid, kode_brg, nama_brg, kode_satuan, jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen, diskon = 0, ppn = 0, no_reg = '', tax_rp = 0, tax_rp_curr = 0, tax_type = 0, tax = 0, ptax = '2') {
+        //alert(amount);
+        //    var tblList     = document.getElementById("list_barang");
+        //  var tblBody     = tblList.tBodies[0];
+        var tblBody = document.getElementById("detail_list");
+        var lastRow = tblBody.rows.length;
+        var row = tblBody.insertRow(lastRow);
+        amount = parseFloat(amount);
+        jumlah = Math.abs(jumlah);
 
-    total -= diskon;
+        row.setAttribute("class", "odd");
 
-    var ppn = parseFloat(document.getElementById('ppn_persen').value) || 0;
-    var ppnRp = (ppn / 100) * total;
+        var newCell = row.insertCell(0);
+        newCell.align = "center";
+        newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeItem(" + lastRow + ");\" border=\"0\" title=\"Remove item\" style='cursor: pointer; {HIDE2}' />";
 
-    var other_cost = parseFloat(document.getElementById('other_cost').value) || 0;
+        var newCell = row.insertCell(1);
+        newCell.innerHTML = nama_brg + "<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='" + kode_brg + "' >";
+        newCell.innerHTML += "<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='" + nama_brg + "' >";
+        newCell.innerHTML += "<input type='hidden' name='no_reg[]' id='no_reg[]' value='" + no_reg + "' >";
+        newCell.innerHTML += "<input type='hidden' name='coaid[]' id='coaid[]' value='" + coaid + "' />";
+        newCell.innerHTML += "<input type='hidden' name='gltdid[]' id='gltdid[]' value='" + gltdid + "' />";
 
-    var grand_total = total + ppnRp + other_cost - mytax;
-
-    // Set nilai ke form
-    if (from == '') document.getElementById('diskon').value = diskon;
-    document.getElementById('ppn_rp').value = ppnRp.toFixed(2);
-    document.getElementById('pph_rp').value = mytax.toFixed(2);
-    document.getElementById('grand_total').value = grand_total.toFixed(2);
-}
-
-// FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
-function pilih_coa_other(kode_po){
-    NewWindow('?mod=finance_ap_noheader&cmd=pilih_coa_other&kode_po='+kode_po,'pilih_coa_other',700,400,'yes');
-}
-
-function setcoaOther(kode_po,coaid,coaname) {
-    document.getElementById('coaid_other_cost_text').innerHTML = coaname;
-    document.getElementById('coaid_other_cost').value = coaid;
-}
-
-function cekCoaOther(obj){
-    var coaid = document.getElementById('coaid_other_cost').value;
-    if ( obj.value > 0 && coaid == '' ) {
-        alert('Silahkan Pilih Coa Other Cost Terlebih Dahulu');
-        obj.value = 0;
-        pilih_coa_other(document.getElementById('kode_po').value);
-        return false;
-    }
-}
-// FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
+        var newCell = row.insertCell(2);
+        newCell.innerHTML = kode_satuan + "<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='" + kode_satuan + "' />";
 
 
-function cek_jum_ap(id,el) {
-    
-    var jum_max_ap = parseInt(document.getElementsByName('jum_max_ap[]')[id].value);
-    var harga      = parseFloat(document.getElementsByName('amount_ori[]')[id].value);
-    if(el.value > jum_max_ap) {
-        alert('Jumlah AP tidak boleh melebihi jumlah PO yang belum di AP dan jumlah item terjual');
-        document.getElementsByName('jumlah[]')[id].value=jum_max_ap;
-        document.getElementsByName('amount[]')[id].value = harga * jum_max_ap;
-    }
-    else {
-        document.getElementsByName('amount[]')[id].value = harga * el.value;
-    }
+        var newCell = row.insertCell(3);
+        newCell.innerHTML = jumpo + "<input type='hidden' name='jumpo[]' id='jumpo[]' value='" + jumpo + "' />";
+        newCell.align = "right";
 
-    hitungTotal('');
-}
 
-function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen,diskon=0,ppn=0,no_reg='',tax_rp=0,tax_rp_curr=0,tax_type=0, tax=0,ptax='2')
-{
-//alert(amount);
-//    var tblList     = document.getElementById("list_barang");
-  //  var tblBody     = tblList.tBodies[0];
-	var tblBody = document.getElementById("detail_list");
-    var lastRow     = tblBody.rows.length;
-    var row         = tblBody.insertRow(lastRow);
-        amount      = parseFloat(amount);
-        jumlah      = Math.abs(jumlah);
-    
-    row.setAttribute("class", "odd");
+        var newCell = row.insertCell(4);
+        newCell.innerHTML = jum_telah_ap + "<input type='hidden' name='jum_telah_ap[]' id='jum_telah_ap[]' value='" + jum_telah_ap + "' /><input type='hidden' name='jum_max_ap[]' id='jum_max_ap[]' value='" + jumlah + "' />";
+        newCell.align = "right";
 
-    var newCell = row.insertCell(0);
-    newCell.align ="center";
-    newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeItem(" + lastRow + ");\" border=\"0\" title=\"Remove item\" style='cursor: pointer; {HIDE2}' />";
-    
-    var newCell = row.insertCell(1);
-    newCell.innerHTML = nama_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' >";
-    newCell.innerHTML+= "<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' >";
-		newCell.innerHTML+= "<input type='hidden' name='no_reg[]' id='no_reg[]' value='"+no_reg+"' >";
-    newCell.innerHTML+= "<input type='hidden' name='coaid[]' id='coaid[]' value='"+coaid+"' />";
-    newCell.innerHTML+= "<input type='hidden' name='gltdid[]' id='gltdid[]' value='"+gltdid+"' />";
-        
-    var newCell = row.insertCell(2);
-    newCell.innerHTML = kode_satuan+"<input type='hidden' name='kode_satuan[]' id='kode_satuan[]' value='"+kode_satuan+"' />";
-    
-    
-    var newCell = row.insertCell(3);
-    newCell.innerHTML = jumpo+"<input type='hidden' name='jumpo[]' id='jumpo[]' value='"+jumpo+"' />";
-    newCell.align ="right";
-    
-    
-    var newCell = row.insertCell(4);
-    newCell.innerHTML = jum_telah_ap+"<input type='hidden' name='jum_telah_ap[]' id='jum_telah_ap[]' value='"+jum_telah_ap+"' /><input type='hidden' name='jum_max_ap[]' id='jum_max_ap[]' value='"+jumlah+"' />";
-    newCell.align ="right";
-    
-    var newCell = row.insertCell(5);
-    newCell.innerHTML = "<input type='text' name='jumlah[]' id='jumlah[]' value='"+jumlah+"' onkeypress='return cek_angka(event);' onkeyup=\"cek_jum_ap('"+lastRow+"',this);\" size='10' style='text-align:right' {READ} />";
-    newCell.align ="right";
-    
-     var newCell = row.insertCell(6);
-    newCell.innerHTML = "<input type='text' readonly='readonly' size='8' name='amount_ori[]' id='amount_ori[]' value='"+harga_satuan+"' size='19' style='text-align:right' /><input type='hidden' name='diskon_persen[]' id='diskon_persen[]' value='"+diskon_persen+"'/>";
-    newCell.align ="right";
-   
-    var newCell = row.insertCell(7);
-    newCell.innerHTML = "<input type='text' readonly='readonly' size='8' name='diskon_rp[]' id='diskon_rp[]' value='"+diskon+"' size='19' style='text-align:right' />";
-    newCell.align ="right";
+        var newCell = row.insertCell(5);
+        newCell.innerHTML = "<input type='text' name='jumlah[]' id='jumlah[]' value='" + jumlah + "' onkeypress='return cek_angka(event);' onkeyup=\"cek_jum_ap('" + lastRow + "',this);\" size='10' style='text-align:right' {READ} />";
+        newCell.align = "right";
 
-    var newCell = row.insertCell(8);
-        newCell.align ='center';
-        newCell.id = 'taxt_type_'+lastRow;
+        var newCell = row.insertCell(6);
+        newCell.innerHTML = "<input type='text' readonly='readonly' size='8' name='amount_ori[]' id='amount_ori[]' value='" + harga_satuan + "' size='19' style='text-align:right' /><input type='hidden' name='diskon_persen[]' id='diskon_persen[]' value='" + diskon_persen + "'/>";
+        newCell.align = "right";
 
-        $.post('?mod=farmasi_purchasing_nh&cmd=get_tax_type', {tax_type:tax_type},
-            function(data) {
-                $('#taxt_type_'+lastRow).html(data[0].combo);
-                $('#taxt_type_'+lastRow+' select').attr('onchange','chTax('+lastRow+');');
-                setTimeout(function(){
-                    chTax(lastRow,0);
-                },500);
+        var newCell = row.insertCell(7);
+        newCell.innerHTML = "<input type='text' readonly='readonly' size='8' name='diskon_rp[]' id='diskon_rp[]' value='" + diskon + "' size='19' style='text-align:right' />";
+        newCell.align = "right";
+
+        var newCell = row.insertCell(8);
+        newCell.align = 'center';
+        newCell.id = 'taxt_type_' + lastRow;
+
+        $.post('?mod=farmasi_purchasing_nh&cmd=get_tax_type', { tax_type: tax_type },
+            function (data) {
+                $('#taxt_type_' + lastRow).html(data[0].combo);
+                $('#taxt_type_' + lastRow + ' select').attr('onchange', 'chTax(' + lastRow + ');');
+                setTimeout(function () {
+                    chTax(lastRow, 0);
+                }, 500);
 
             }, 'json'
         );
 
         var per_pph;
-        if(tax_rp){
-          per_pph = parseInt(tax_rp) / parseInt(harga_satuan) * 100;
-          if(per_pph == 2){
-            ptax = 2;
-          }else{
-            ptax = 4;
-          }
+        if (tax_rp) {
+            per_pph = parseInt(tax_rp) / parseInt(harga_satuan) * 100;
+            if (per_pph == 2) {
+                ptax = 2;
+            } else {
+                ptax = 4;
+            }
         }
 
         var chk2 = chk4 = '';
-        if(ptax == '4') chk4 = 'selected';
+        if (ptax == '4') chk4 = 'selected';
         else chk2 = 'selected';
 
         var newCell = row.insertCell(9);
-        newCell.innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_tax("+lastRow+");' style='display:none;'><option value='2' "+chk2+">2%</option><option value='4' "+chk4+">4%</option></select>";
-        newCell.innerHTML += "<input readonly='' type='hidden' name='tax[]' id='tax[]' value='"+tax+"' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='"+tax_rp+"' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='"+tax_rp_curr+"' onkeypress='return cek_angka(event);' onchange='hitung_tax("+lastRow+");' style='text-align:right;' />";
+        newCell.innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_tax(" + lastRow + ");' style='display:none;'><option value='2' " + chk2 + ">2%</option><option value='4' " + chk4 + ">4%</option></select>";
+        newCell.innerHTML += "<input readonly='' type='hidden' name='tax[]' id='tax[]' value='" + tax + "' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='" + tax_rp + "' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='" + tax_rp_curr + "' onkeypress='return cek_angka(event);' onchange='hitung_tax(" + lastRow + ");' style='text-align:right;' />";
 
-//    amount = parseInt(harga_satuan) - parseInt(diskon);
-		var newCell = row.insertCell(10);
-    newCell.innerHTML = "<input type='text' name='amount[]' id='amount[]' value='"+amount+"' size='19' onkeypress=\"cek_angka(event);\" onkeyup=\"hitungTotal('"+lastRow+"');\" style='text-align:right;' readonly='readonly'/>";
-    newCell.align ="right";
-    
-		if(ppn != 0){
-      document.getElementById('ppn_rps').value = ppn;
+        //    amount = parseInt(harga_satuan) - parseInt(diskon);
+        var newCell = row.insertCell(10);
+        newCell.innerHTML = "<input type='text' name='amount[]' id='amount[]' value='" + amount + "' size='19' onkeypress=\"cek_angka(event);\" onkeyup=\"hitungTotal('" + lastRow + "');\" style='text-align:right;' readonly='readonly'/>";
+        newCell.align = "right";
+
+        if (ppn != 0) {
+            document.getElementById('ppn_rps').value = ppn;
+        }
+
+        hitungTotal('');
+
     }
 
-    hitungTotal('');
-
-}
-
-function hitung_tax (id) {
-        var harga      = parseFloat(document.getElementsByName('amount_ori[]')[id].value);
-        var diskon      = parseFloat(document.getElementsByName('diskon_rp[]')[id].value);
-        var jml      = parseFloat(document.getElementsByName('jumlah[]')[id].value);
+    function hitung_tax(id) {
+        var harga = parseFloat(document.getElementsByName('amount_ori[]')[id].value);
+        var diskon = parseFloat(document.getElementsByName('diskon_rp[]')[id].value);
+        var jml = parseFloat(document.getElementsByName('jumlah[]')[id].value);
         var curr_rate = document.getElementById('curr_rate');
         var tax = document.getElementsByName('tax[]');
         var tax_rp = document.getElementsByName('tax_rp[]');
@@ -530,7 +562,7 @@ function hitung_tax (id) {
 
         harga = parseInt(harga) - parseInt(diskon);
 
-        if(tax_type[id].value == '4397') // khusus PPh23
+        if (tax_type[id].value == '4397') // khusus PPh23
         {
             var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
             var tax = document.getElementsByName('tax[]');
@@ -539,162 +571,162 @@ function hitung_tax (id) {
             tax[id].value = parseInt(persen_tax[id].value);
             tax_rp[id].value = tot_tax;
             tax_rp_curr[id].value = tot_tax;
-        }else{
-          var taxCurr = parseFloat(tax_rp_curr[id].value) * parseFloat(curr_rate.value);
-          tax_rp[id].value = 0;//parseInt(taxCurr);
-          tax[id].value = 0;//(parseFloat(tax_rp_curr[id].value) / parseFloat(harga)) * 100;
+        } else {
+            var taxCurr = parseFloat(tax_rp_curr[id].value) * parseFloat(curr_rate.value);
+            tax_rp[id].value = 0;//parseInt(taxCurr);
+            tax[id].value = 0;//(parseFloat(tax_rp_curr[id].value) / parseFloat(harga)) * 100;
         }
         //document.getElementsByName('amount[]')[id].value = (parseInt(harga) * parseInt(jml)) - parseInt(tax_rp[id].value);
 
         hitungTotal('');
     }
 
-function chTax(id, seq=1) {
+    function chTax(id, seq = 1) {
         var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
         var persen_tax = document.getElementsByName('persen_tax[]');
         var tax_type = document.getElementsByName('tax_type[]');
         var total_curr = document.getElementsByName('total_curr[]');
 
-        if(tax_type[id].value == '4397') // khusus PPh23
+        if (tax_type[id].value == '4397') // khusus PPh23
         {
             tax_rp_curr[id].setAttribute("readonly", "readonly");
             persen_tax[id].style.display = "";
 
-        }else{
+        } else {
             tax_rp_curr[id].removeAttribute("readonly");
-            if(!tax_rp_curr[id].value){
-							tax_rp_curr[id].value=0;
-							}
+            if (!tax_rp_curr[id].value) {
+                tax_rp_curr[id].value = 0;
+            }
             persen_tax[id].style.display = "none";
         }
 
         hitung_tax(id);
 
-        if(seq == 1)
+        if (seq == 1)
             hitungTotal('');
     }
 
-function updateIndex() {
-//    var tblList = document.getElementById("list_barang");
-  //  var tblBody = tblList.tBodies[0];
-	var tblBody = document.getElementById("detail_list");
-    var amount  = document.getElementsByName('amount[]');
-    var jumlah  = document.getElementsByName('jumlah[]');
-    
-    for (var i = 0; i < tblBody.rows.length; i++) {
-        tblBody.rows[i].cells[0].innerHTML  ="<img src=\"images/mark1.gif\" onclick=\"removeItem(" +i+ ");\" border=\"0\" title=\"Remove item\" style='cursor: pointer;' />";
-        tblBody.rows[i].cells[5].innerHTML  ="<input type='text' name='jumlah[]' id='jumlah[]' value='"+jumlah[i].value+"' size='19' onkeypress='return cek_angka(event);' onkeyup=\"cek_jum_ap('"+i+"',this);\" style='text-align:right' />";
-        tblBody.rows[i].cells[10].innerHTML  ="<input type='text' name='amount[]' id='amount[]' value='"+amount[i].value+"' size='19' onkeypress=\"cek_angka(event);\" onkeyup=\"hitungTotal('"+i+"');\" style='text-align:right' />";      
-    }
-    hitungTotal('');
-}
+    function updateIndex() {
+        //    var tblList = document.getElementById("list_barang");
+        //  var tblBody = tblList.tBodies[0];
+        var tblBody = document.getElementById("detail_list");
+        var amount = document.getElementsByName('amount[]');
+        var jumlah = document.getElementsByName('jumlah[]');
 
-function removeItem(id) {
-//    var tblList = document.getElementById("list_barang");
-  //  var tblBody = tblList.tBodies[0];
-	var tblBody = document.getElementById("detail_list");
-  
-    tblBody.deleteRow(id);
-    updateIndex();
-} 
-
-function clearList() {
-//    var tblList     = document.getElementById("list_barang");
-  //  var tblBody     = tblList.tBodies[0];
-	var tblBody = document.getElementById("detail_list");
-    var lastRow     = tblBody.rows.length;
-    
-    for(var i=lastRow-1;i>=0;i--) {
-        removeItem(i);
-    }
-}
-
-function hapus_ap() {
-    
-    if(confirm('Data A/P akan dihapus ?'))
-        window.location.replace('?mod=finance_ap&cmd=act_delete_ap_consignee&gltid={VGLTID}&status={VSTATUS}&supplier_invoice={VSUPP_INVOICE}&coid={VCOID}&{SID}');
-}
-
-function proses_ap(proses) {
-//    var tblList       = document.getElementById("list_barang");
- //   var tblBody       = tblList.tBodies[0];
-	var tblBody = document.getElementById("detail_list");
-    var lastRow       = tblBody.rows.length;
-    var kode_brg      = document.getElementsByName('kode_brg[]');
-    var nama_brg      = document.getElementsByName('nama_brg[]');
-    var amount        = document.getElementsByName('amount[]');
-    var ppn_persen    = document.getElementById('ppn_persen').value;
-     
-    if(document.getElementById('kode_po').value=='') {
-        alert('Kode PO belum dipilih');
-        return false;
-    } 
-    
-    if(ppn_persen!=''){
-        
-        if(document.getElementById('faktur_pajak').value=='') {
-            alert('Faktur Pajak belum diisi');
-            document.getElementById('faktur_pajak').focus();
-            return false;
+        for (var i = 0; i < tblBody.rows.length; i++) {
+            tblBody.rows[i].cells[0].innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeItem(" + i + ");\" border=\"0\" title=\"Remove item\" style='cursor: pointer;' />";
+            tblBody.rows[i].cells[5].innerHTML = "<input type='text' name='jumlah[]' id='jumlah[]' value='" + jumlah[i].value + "' size='19' onkeypress='return cek_angka(event);' onkeyup=\"cek_jum_ap('" + i + "',this);\" style='text-align:right' />";
+            tblBody.rows[i].cells[10].innerHTML = "<input type='text' name='amount[]' id='amount[]' value='" + amount[i].value + "' size='19' onkeypress=\"cek_angka(event);\" onkeyup=\"hitungTotal('" + i + "');\" style='text-align:right' />";
         }
-        
-        if(document.getElementById('tgl_faktur').value=='') {
-            alert('Tanggal Faktur belum diisi');
-            document.getElementById('tgl_faktur').focus();
-            return false;
-        }    
+        hitungTotal('');
     }
-    
-    if(document.getElementById('tgl_due').value=='') {
-        alert('Due date belum diisi');
-        return false;
-    }
-    
-    if(document.getElementById('supplier_invoice').value=='') {
-        alert('Supplier Invoice belum diisi !');
-        document.getElementById('supplier_invoice').focus();
-        return false;
-    }
-    
-    if(tblBody.rows.length<1) {
-        alert('List item kosong !');
-        return false;
-    } 
 
-    for(var i=0;i<lastRow;i++) {
- 
-        if((amount[i].value=='') || (parseFloat(amount[i].value)<=0)) {
-            alert('Amount '+nama_brg[i].value+' belum diisi !');
-            amount[i].focus();
-            return false;
+    function removeItem(id) {
+        //    var tblList = document.getElementById("list_barang");
+        //  var tblBody = tblList.tBodies[0];
+        var tblBody = document.getElementById("detail_list");
+
+        tblBody.deleteRow(id);
+        updateIndex();
+    }
+
+    function clearList() {
+        //    var tblList     = document.getElementById("list_barang");
+        //  var tblBody     = tblList.tBodies[0];
+        var tblBody = document.getElementById("detail_list");
+        var lastRow = tblBody.rows.length;
+
+        for (var i = lastRow - 1; i >= 0; i--) {
+            removeItem(i);
         }
     }
-    
-    if((document.getElementById('grand_total').value=='') || (document.getElementById('grand_total').value=='0')) {
-        alert('Inputan tidak lengkap Grand Total=0');
-        return false;
+
+    function hapus_ap() {
+
+        if (confirm('Data A/P akan dihapus ?'))
+            window.location.replace('?mod=finance_ap&cmd=act_delete_ap_consignee&gltid={VGLTID}&status={VSTATUS}&supplier_invoice={VSUPP_INVOICE}&coid={VCOID}&{SID}');
     }
-    
-    if(proses=='final')
-        document.getElementById('proses').value = '3';
-    else
-        document.getElementById('proses').value = '2';
-       
-    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
-        document.getElementById('frm1').submit();
-}
 
-function get_combo_invoice(){
-    return true;
-    var coid = document.getElementById('coid').value;
-    $.post('?mod=finance_ap&cmd=get_combo_invoice&coid='+coid,function(data){
-        $('#list_invoice').html(data);
-    });
-}
+    function proses_ap(proses) {
+        //    var tblList       = document.getElementById("list_barang");
+        //   var tblBody       = tblList.tBodies[0];
+        var tblBody = document.getElementById("detail_list");
+        var lastRow = tblBody.rows.length;
+        var kode_brg = document.getElementsByName('kode_brg[]');
+        var nama_brg = document.getElementsByName('nama_brg[]');
+        var amount = document.getElementsByName('amount[]');
+        var ppn_persen = document.getElementById('ppn_persen').value;
 
-<!-- BEGIN DYNAMIC BLOCK: row -->
-	addItem('{vgltdid}','{vcoaid}','{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vjumlah}','{vamount}','{vharga_satuan}','{vjumpo}','{vjum_telah_ap}','0','{vdiskon}','{vppn}','{vno_reg}','{vpph}','{vpph}','{vtax_type}');
-<!-- END DYNAMIC BLOCK: row -->
+        if (document.getElementById('kode_po').value == '') {
+            alert('Kode PO belum dipilih');
+            return false;
+        }
+
+        if (ppn_persen != '') {
+
+            if (document.getElementById('faktur_pajak').value == '') {
+                alert('Faktur Pajak belum diisi');
+                document.getElementById('faktur_pajak').focus();
+                return false;
+            }
+
+            if (document.getElementById('tgl_faktur').value == '') {
+                alert('Tanggal Faktur belum diisi');
+                document.getElementById('tgl_faktur').focus();
+                return false;
+            }
+        }
+
+        if (document.getElementById('tgl_due').value == '') {
+            alert('Due date belum diisi');
+            return false;
+        }
+
+        if (document.getElementById('supplier_invoice').value == '') {
+            alert('Supplier Invoice belum diisi !');
+            document.getElementById('supplier_invoice').focus();
+            return false;
+        }
+
+        if (tblBody.rows.length < 1) {
+            alert('List item kosong !');
+            return false;
+        }
+
+        for (var i = 0; i < lastRow; i++) {
+
+            if ((amount[i].value == '') || (parseFloat(amount[i].value) <= 0)) {
+                alert('Amount ' + nama_brg[i].value + ' belum diisi !');
+                amount[i].focus();
+                return false;
+            }
+        }
+
+        if ((document.getElementById('grand_total').value == '') || (document.getElementById('grand_total').value == '0')) {
+            alert('Inputan tidak lengkap Grand Total=0');
+            return false;
+        }
+
+        if (proses == 'final')
+            document.getElementById('proses').value = '3';
+        else
+            document.getElementById('proses').value = '2';
+
+        if (confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+            document.getElementById('frm1').submit();
+    }
+
+    function get_combo_invoice() {
+        return true;
+        var coid = document.getElementById('coid').value;
+        $.post('?mod=finance_ap&cmd=get_combo_invoice&coid=' + coid, function (data) {
+            $('#list_invoice').html(data);
+        });
+    }
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    addItem('{vgltdid}', '{vcoaid}', '{vkode_brg}', '{vnama_brg}', '{vkode_satuan}', '{vjumlah}', '{vamount}', '{vharga_satuan}', '{vjumpo}', '{vjum_telah_ap}', '0', '{vdiskon}', '{vppn}', '{vno_reg}', '{vpph}', '{vpph}', '{vtax_type}');
+< !--END DYNAMIC BLOCK: row-- >
 </script>
 
 
@@ -820,9 +852,9 @@ function get_combo_invoice(){
             <td width="16%" align="right"><input type="text" id="total" name="total" readonly="readonly" style="text-align: right;" onkeypress=" return cek_angka(event);" />&nbsp;&nbsp;&nbsp;&nbsp;</td>
         </tr> -->
 
-        <!-- EEMANG KOMEN -->
+<!-- EEMANG KOMEN -->
 
-        <!--
+<!--
         <tr> 
             <td align="right"><b>Retur (-) :</b></td>
             <td align="right"><input type="text" id="retur" name="retur" readonly="readonly" style="text-align: right;" />&nbsp;&nbsp;&nbsp;&nbsp;</td>
@@ -832,7 +864,7 @@ function get_combo_invoice(){
             <td align="right"><input type="hidden" id="odp_amount_rp" name="odp_amount_rp"  /><input type="text" id="odp_amount_curr" name="odp_amount_curr" onkeypress="return cek_angka(event);" style="text-align:right" onkeyup="hitungTotal();" />&nbsp;&nbsp;&nbsp;&nbsp;</td>
         </tr>
         -->
-        <!-- EEMANG KOMEN -->
+<!-- EEMANG KOMEN -->
 
 <!--         <tr>
             <td align="right"><b>Discount :</b></td>
@@ -855,7 +887,7 @@ function get_combo_invoice(){
 </tr>
 <tr>
 <td colspan="4"> -->
-<!--<input type="button" name="btn_draft" value=" Save Draft" onclick="proses_ap('draft');" {HIDE} />  EMANG KOMEN --> 
+<!--<input type="button" name="btn_draft" value=" Save Draft" onclick="proses_ap('draft');" {HIDE} />  EMANG KOMEN -->
 <!-- <input type="button" name="btn_final" value=" Save Final " onclick="proses_ap('final');" {HIDE} />
 <input type="button" name="btn_cancel" value=" Cancel Invoice " onclick="hapus_ap();" {HIDE5}/>           
 <input type="button" name="tbn_back" value=" Back " onclick="window.location.replace('?mod=finance_ap&cmd=list_ap_consignee&{SID}');" />
@@ -887,7 +919,7 @@ function get_combo_invoice(){
         </table>
       </form> -->
 <!-- END DYNAMIC BLOCK: approval_form -->
-      <!-- <br />
+<!-- <br />
       <h4><b>Approval History </b></h4>
       <div id="tableIn"> 
         <table width="100%"   >
@@ -898,14 +930,14 @@ function get_combo_invoice(){
             <td align="center" class="title">Approval</td>
           </tr> -->
 <!-- BEGIN DYNAMIC BLOCK: log -->
-          <!-- <tr> 
+<!-- <tr> 
             <td align="center">{log_date}</td>
             <td align="left">{log_note}</td>
             <td align="left">{log_by}</td>
             <td align="left">{log_app}</td>
           </tr> -->
 <!-- END DYNAMIC BLOCK: log -->
-        <!-- </table>
+<!-- </table>
       </div>
     </div>
 </td>
@@ -1184,6 +1216,6 @@ function get_combo_invoice(){
 }-->
 
 <!-- BEGIN DYNAMIC BLOCK: row -->
-    <!-- addItem('{vgltdid}','{vcoaid}','{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vjumlah}','{vamount}','{vharga_satuan}','{vjumpo}','{vjum_telah_ap}'); -->
-    <!-- END DYNAMIC BLOCK: row -->
+<!-- addItem('{vgltdid}','{vcoaid}','{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vjumlah}','{vamount}','{vharga_satuan}','{vjumpo}','{vjum_telah_ap}'); -->
+<!-- END DYNAMIC BLOCK: row -->
 <!-- </script> -->
