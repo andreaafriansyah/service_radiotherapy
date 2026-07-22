@@ -6290,18 +6290,22 @@ function on_off_autocomplete() {
 // =====================
 //  FUNCTION TERPISAH
 // =====================
-// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah START
 function getKodeBrg(row) {
-    const kode = row.find('td').eq(13).text().trim();
+    return row.find('td').eq(13).text().trim();
+}
+
+// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
+// Baris header racikan sengaja dikirim kode_brg='' oleh server (lihat resep_pasien.inc.php),
+// pakai row id internal dhtmlxGrid (.idd) sebagai identifier fallback supaya baris ini
+// tetap ikut dibandingkan di captureInitialRows()/checkIfResepChanged()
+function getRowKey(row) {
+    const kode = getKodeBrg(row);
     if (kode) return kode;
 
-    // Baris header racikan sengaja dikirim kode_brg='' oleh server (lihat resep_pasien.inc.php),
-    // pakai row id internal dhtmlxGrid (.idd) sebagai identifier fallback supaya baris ini
-    // tetap ikut dibandingkan di captureInitialRows()/checkIfResepChanged()
     const rowEl = row.get(0);
     return (rowEl && rowEl.idd) ? rowEl.idd : '';
 }
-// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah END
+// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
 
 function getQty(row) {
     return row.find('td').eq(4).find('input').val() 
@@ -6336,15 +6340,19 @@ function captureInitialRows() {
 
     $('table.obj tbody tr').each(function () {
         const row = $(this);
-        const kode_brg = getKodeBrg(row);
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
+        const isRacikanHeader = getKodeBrg(row) === '';
+        const kode_brg = getRowKey(row);
 
         if (kode_brg) {
             initialRows.push({
                 kode_brg: kode_brg,
+                isRacikanHeader: isRacikanHeader,
                 qty: getQty(row),
                 aturan: getAturan(row)
             });
         }
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
     });
 
     initialRows.sort((a, b) => a.kode_brg.localeCompare(b.kode_brg));
@@ -6360,15 +6368,19 @@ function checkIfResepChanged() {
 
     $('table.obj tbody tr').each(function () {
         const row = $(this);
-        const kode_brg = getKodeBrg(row);
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
+        const isRacikanHeader = getKodeBrg(row) === '';
+        const kode_brg = getRowKey(row);
 
         if (kode_brg) {
             currentRows.push({
                 kode_brg: kode_brg,
+                isRacikanHeader: isRacikanHeader,
                 qty: getQty(row),
                 aturan: getAturan(row)
             });
         }
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
     });
 
     currentRows.sort((a, b) => a.kode_brg.localeCompare(b.kode_brg));
@@ -6417,15 +6429,28 @@ $(document).ready(function () {
 
     if (md === "edit_resep") {
 
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
+        // Pastikan bSave selalu disabled dulu saat halaman edit resep baru dibuka (semua transaksi,
+        // bukan cuma yang ada racikannya) - baru di-enable oleh checkIfResepChanged() kalau memang
+        // ada perubahan
+        $('#bSave').prop('disabled', true).addClass('btn-disabled');
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
+
         // PANGGIL FUNCTION HANYA JIKA md = edit_resep
         captureInitialRows();
         observeGridCells();
         checkIfResepChanged();
-	      getOldResep();
 
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
+        // getOldResep() tidak lagi dipakai untuk mengontrol bSave: perbandingannya (data server vs DOM)
+        // sering false-positive di luar edit sungguhan, dan sifatnya cuma bisa enable (tidak pernah
+        // disable balik) - jadi begitu qty diubah lalu dikembalikan ke semula, bSave nyangkut enabled.
+        // checkIfResepChanged() sendiri sudah cukup akurat (recompute penuh tiap kali) untuk qty,
+        // aturan, maupun item ditambah/dihapus - jadi cukup dipakai sendirian.
         $(document).on('input change', 'table.obj tbody tr td input, table.obj tbody tr td select', function () {
             checkIfResepChanged();
         });
+        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
 
         console.log(initialRows);
     }
@@ -6491,8 +6516,10 @@ function observeGridCells() {
                   // 🔥 Kembalikan action (atau kosongkan)
                   $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
               }
-
-		getOldResep();
+              // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
+              // getOldResep() dilepas dari sini juga - alasan sama seperti di listener input/change:
+              // bisa override balik status disabled yang baru saja di-set di atas.
+              // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
             }
 
         });
@@ -6512,7 +6539,11 @@ function observeGridCells() {
             console.log('start old resep')
             console.log(`res`, res.data);
             const newData = res.data; // data terbaru dari server
-            const initialSet = new Set(initialRows.map(r => r.kode_brg));
+            // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
+            // exclude baris header racikan (kode_brg fallback ke row id) - server hanya kirim kode_brg asli,
+            // jadi header racikan tidak pernah bisa match dan selalu dianggap "kode hilang/baru" secara keliru
+            const initialSet = new Set(initialRows.filter(r => !r.isRacikanHeader).map(r => r.kode_brg));
+            // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
             const newSet = new Set(newData);
 
             console.log('initialSet', initialSet);
