@@ -6290,9 +6290,18 @@ function on_off_autocomplete() {
 // =====================
 //  FUNCTION TERPISAH
 // =====================
+// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah START
 function getKodeBrg(row) {
-    return row.find('td').eq(13).text().trim();
+    const kode = row.find('td').eq(13).text().trim();
+    if (kode) return kode;
+
+    // Baris header racikan sengaja dikirim kode_brg='' oleh server (lihat resep_pasien.inc.php),
+    // pakai row id internal dhtmlxGrid (.idd) sebagai identifier fallback supaya baris ini
+    // tetap ikut dibandingkan di captureInitialRows()/checkIfResepChanged()
+    const rowEl = row.get(0);
+    return (rowEl && rowEl.idd) ? rowEl.idd : '';
 }
+// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah END
 
 function getQty(row) {
     return row.find('td').eq(4).find('input').val() 
@@ -6412,7 +6421,7 @@ $(document).ready(function () {
         captureInitialRows();
         observeGridCells();
         checkIfResepChanged();
-	getOldResep();
+	      getOldResep();
 
         $(document).on('input change', 'table.obj tbody tr td input, table.obj tbody tr td select', function () {
             checkIfResepChanged();
@@ -6500,9 +6509,9 @@ function observeGridCells() {
     fetch(`?mod=resep_pasien_noheader&cmd=getOldResep&kode_trans={vkode_trans}`)
         .then(res => res.json())
         .then(res => {
-		console.log('start old resep')
-		console.log(`res`, res.data);
-            	const newData = res.data; // data terbaru dari server
+            console.log('start old resep')
+            console.log(`res`, res.data);
+            const newData = res.data; // data terbaru dari server
             const initialSet = new Set(initialRows.map(r => r.kode_brg));
             const newSet = new Set(newData);
 
@@ -6518,11 +6527,11 @@ function observeGridCells() {
             const adaPerubahan = adaKodeBaru || adaKodeHilang;
 
             console.log('adaPerubahan:', adaPerubahan);	
-		if(adaPerubahan){
-			$('#bSave').prop('disabled', false).removeClass('btn-disabled');
-			$('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
-		}
-		console.log('end old resep')
+            if(adaPerubahan){
+              $('#bSave').prop('disabled', false).removeClass('btn-disabled');
+              $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
+            }
+		        console.log('end old resep')
 	})
         .catch(err => console.error(err));
 }
