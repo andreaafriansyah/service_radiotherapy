@@ -24,3 +24,13 @@ WITH (oids = false);
 ALTER TABLE public.insurance_firm_verification
   OWNER TO terakorp;
 END;
+
+-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+-- Tambah field penanda GL/BA/PKS di insurance_firm (integrasi Salesforce - teraMedik)
+BEGIN;
+ALTER TABLE insurance_firm
+	ADD COLUMN IF NOT EXISTS is_gl boolean DEFAULT false,
+	ADD COLUMN IF NOT EXISTS is_ba boolean DEFAULT false,
+	ADD COLUMN IF NOT EXISTS is_pks boolean DEFAULT false;
+END;
+-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END

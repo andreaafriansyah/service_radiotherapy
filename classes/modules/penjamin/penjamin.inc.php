@@ -583,6 +583,15 @@ class penjamin extends Modules
 		$type_cob = $this->get_var('type_cob', (!empty($ifv) ? $ifv['type_cob'] : $rs->fields['type_cob']), 'txt');
 		$sales_type = $this->get_var('sales_type', $rs->fields['stid'], 'txt');
 
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		$is_gl  = $this->get_var('is_gl',  (!empty($ifv) ? $ifv['gl']  : $rs->fields['is_gl']),  'txt');
+		$is_ba  = $this->get_var('is_ba',  (!empty($ifv) ? $ifv['ba']  : $rs->fields['is_ba']),  'txt');
+		$is_pks = $this->get_var('is_pks', (!empty($ifv) ? $ifv['pks'] : $rs->fields['is_pks']), 'txt');
+		$is_gl_checked  = ($is_gl == 't')  ? 'checked' : '';
+		$is_ba_checked  = ($is_ba == 't')  ? 'checked' : '';
+		$is_pks_checked = ($is_pks == 't') ? 'checked' : '';
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
 		// S: Asuransi TPA
 		$insurance_coorporate_raw    = $rs->fields['insurance_coorporate'];
 		$insurance_coorporate_source = $rs->fields['insurance_coorporate_source'];
@@ -820,6 +829,9 @@ class penjamin extends Modules
 		'VPARENT_FIRM'=>$rs_parent->getmenu2('parent_firm',$my_parent_firm,true,true,0,'class="textbox" id="parent_id"'.$jmn), //edit by icep
 		'VIFIRM_ID'=>$id,
 		'VIFVID'=>$ifvid,
+		'IS_GL_CHECKED'=>$is_gl_checked,
+		'IS_BA_CHECKED'=>$is_ba_checked,
+		'IS_PKS_CHECKED'=>$is_pks_checked,
 		'VEDIT' =>$vedit,
 		//'VKODE_TRANS'=>$kode_trans->getmenu2('gmtid_payment',$gmtid,true,false,0,'class=textbox'),
 		//'VKODE_TRANS2'=>$kode_trans2->getmenu2('gmtid_um',$gmtid2,true,false,0,'class=textbox'),
@@ -977,6 +989,12 @@ class penjamin extends Modules
 		$record['blacklist_description']        =$this->get_var('blacklist_description');
 		$record['is_mou']        =$this->get_var('is_mou', 'f');
 				//end coding icep
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				// checkbox tidak terkirim saat unchecked, jadi harus di-set eksplisit 't'/'f'
+				$record['is_gl']  = ($this->get_var('is_gl')  == 't') ? 't' : 'f';
+				$record['is_ba']  = ($this->get_var('is_ba')  == 't') ? 't' : 'f';
+				$record['is_pks'] = ($this->get_var('is_pks') == 't') ? 't' : 'f';
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 		$record['due_date'] 		= $due_date;
 		$record['ifirms_id']				=$this->get_var('ifirms_id');
 		$record['ifirmg_id']				=$this->get_var('ifirmg_id');
@@ -1804,6 +1822,12 @@ class penjamin extends Modules
 				'CONTACT_BAGIAN'	=> $base->getLang('Bagian'),
 				'Tutup'	=> $base->getLang('Tutup'),
 				'BLACK LIST' => $base->getLang('Black list'),
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				'LABEL_PENANDA_PENJAMIN' => $base->getLang('Penanda Penjamin'),
+				'LABEL_IS_GL' => $base->getLang('GL'),
+				'LABEL_IS_BA' => $base->getLang('BA'),
+				'LABEL_IS_PKS' => $base->getLang('PKS'),
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 				'SID'	=>SID
 				));
 	}/*}}}*/
