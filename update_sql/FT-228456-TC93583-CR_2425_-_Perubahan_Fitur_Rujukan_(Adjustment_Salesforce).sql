@@ -44,24 +44,43 @@ ALTER TABLE public.referrer_dept
     ON UPDATE NO ACTION
     NOT DEFERRABLE;
 
--- Sub Tipe FASKES: pakai ulang row lama supaya data histori (RUMAH SAKIT 645, KLINIK 545, PUSKESMAS 192) tetap konsisten
-UPDATE referrer_dept SET parent_id = 20, is_active = true WHERE rdid IN (1, 2, 4); -- RUMAH SAKIT, PUSKESMAS, KLINIK
+-- Kode unik universal per kategori Asal Rujukan tingkat atas (parent aktif) - rdid bisa berbeda-beda
+-- antar environment (dev/prod/RS lain), jadi lookup parent_id di bawah ini pakai code, bukan rdid hardcode.
+ALTER TABLE public.referrer_dept ADD COLUMN code VARCHAR(100);
+ALTER TABLE public.referrer_dept ADD CONSTRAINT referrer_dept_code_unique UNIQUE (code);
+
+COMMENT ON COLUMN public.referrer_dept.code
+IS 'kode unik universal per kategori Asal Rujukan (khusus parent aktif: parent_id kosong & is_active true) - dipakai untuk lookup yang tidak bergantung pada rdid, karena rdid bisa berbeda antar environment';
+
+-- isi code untuk parent yang aktif saja: deptname, spasi diganti "_"
+UPDATE referrer_dept
+SET code = REPLACE(deptname, ' ', '_')
+WHERE parent_id IS NULL AND is_active IS TRUE;
+
+-- Sub Tipe FASKES: pakai ulang row lama supaya data histori (RUMAH SAKIT, KLINIK, PUSKESMAS) tetap konsisten.
+-- Dicocokkan lewat deptname (bukan rdid), karena rdid baris lama ini juga bisa berbeda antar environment.
+UPDATE referrer_dept
+SET parent_id = (SELECT rdid FROM referrer_dept WHERE code = 'FASKES'), is_active = true
+WHERE deptname IN ('RUMAH SAKIT', 'PUSKESMAS', 'KLINIK');
 
 -- Sub Tipe FASKES baru
 INSERT INTO referrer_dept (deptname, is_active, parent_id) VALUES
-    ('BIDAN', true, 20);
+    ('BIDAN', true, (SELECT rdid FROM referrer_dept WHERE code = 'FASKES'));
 
 -- Sub Tipe KOMUNITAS baru
-INSERT INTO referrer_dept (deptname, is_active, parent_id) VALUES
-    ('SEKOLAH/LEMBAGA PENDIDIKAN', true, 6),
-    ('OLAHRAGA', true, 6),
-    ('TEMPAT IBADAH', true, 6),
-    ('KESEHATAN', true, 6),
-    ('NASABAH PRIORITAS BANK', true, 6),
-    ('HOBBY', true, 6),
-    ('PENSIUNAN', true, 6),
-    ('PROFESI', true, 6),
-    ('LAINNYA', true, 6);
+INSERT INTO referrer_dept (deptname, is_active, parent_id)
+SELECT t.deptname, true, (SELECT rdid FROM referrer_dept WHERE code = 'KOMUNITAS')
+FROM (VALUES
+    ('SEKOLAH/LEMBAGA PENDIDIKAN'),
+    ('OLAHRAGA'),
+    ('TEMPAT IBADAH'),
+    ('KESEHATAN'),
+    ('NASABAH PRIORITAS BANK'),
+    ('HOBBY'),
+    ('PENSIUNAN'),
+    ('PROFESI'),
+    ('LAINNYA')
+) AS t(deptname);
 
 END;
 -- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END (bagian 2)
@@ -117,3 +136,21 @@ IS 'urutan tampil combo Asal Rujukan / Sub Asal Rujukan, diurutkan dari kecil ke
 
 END;
 -- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END (bagian 4)
+
+-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START (bagian 5 - kolom code, KHUSUS database yang bagian 2 di atas sudah pernah dijalankan versi LAMA tanpa kolom code)
+-- Kalau baru migrasi dari kosong (mis. prod), JANGAN jalankan bagian ini - bagian 2 di atas (versi baru) sudah
+-- menangani penambahan & pengisian kolom code sendiri, di urutan yang benar sebelum dipakai untuk lookup parent_id.
+BEGIN;
+
+ALTER TABLE public.referrer_dept ADD COLUMN code VARCHAR(100);
+ALTER TABLE public.referrer_dept ADD CONSTRAINT referrer_dept_code_unique UNIQUE (code);
+
+COMMENT ON COLUMN public.referrer_dept.code
+IS 'kode unik universal per kategori Asal Rujukan (khusus parent aktif: parent_id kosong & is_active true) - dipakai untuk lookup yang tidak bergantung pada rdid, karena rdid bisa berbeda antar environment';
+
+UPDATE referrer_dept
+SET code = REPLACE(deptname, ' ', '_')
+WHERE parent_id IS NULL AND is_active IS TRUE;
+
+END;
+-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END (bagian 5)
