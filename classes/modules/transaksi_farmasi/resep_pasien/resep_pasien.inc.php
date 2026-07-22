@@ -117,14 +117,9 @@ class resep_pasien extends transaksi_farmasi
 
       // Ambil hasil dan buat array
       $data = [];
-      while (!$rs->EOF) {
-          // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-          // 'OBT00000' adalah placeholder header racikan, bukan kode_brg asli - dikecualikan
-          // supaya tidak dianggap "kode baru/hilang" oleh pengecekan perubahan resep di frontend
-          if ($rs->fields['kode_brg'] != 'OBT00000') {
-              $data[] = $rs->fields['kode_brg'];
-          }
-          // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
+      while (!$rs->EOF) {        
+          $data[] = $rs->fields['kode_brg'];
+   
           $rs->movenext();
       }
 

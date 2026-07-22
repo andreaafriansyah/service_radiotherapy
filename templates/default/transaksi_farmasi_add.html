@@ -90,7 +90,7 @@
 
 <script type="text/javascript">
 
- $(function () {
+   $(function () {
     var $mr = $('#no_mr_otc');
 
     if ($mr.length) {
@@ -1044,8 +1044,11 @@
     var pid = document.getElementById('norm').value;
     var regpid = document.getElementById('regpid').value;
 
-    var no_sep = document.getElementById('no_sep').value;
-   
+		// ihsan: task pre golive hapus confirm ini
+    /* if (pid != '' && tipe_rawat == 'ip') {
+      if (!window.confirm('APAKAH GUDANG / DEPO SUDAH DIPILIH DENGAN BENAR ?'))
+        return false;
+    } */
     
     modes = document.getElementById('md').value;
     var kode_trans_daily = (args.kode_trans_daily)?args.kode_trans_daily:'';
@@ -1095,10 +1098,6 @@
       addurl += "&hcid=0";
       if(id_edit_penjamin != ''){
         addurl += "&firm_id="+id_edit_penjamin;
-      }
-
-       if(no_sep != ''){
-	addurl += "&sep="+no_sep;
       }
     }
     
@@ -1561,13 +1560,14 @@
         alert('Tanggal lahir belum diisi');
         return false;
       }
-     
-	 /*if (!idPasien || idPasien == '' || parseInt(idPasien) <= 1) {
+
+       /*if (!idPasien || idPasien == '' || parseInt(idPasien) <= 1) {
        		 alert('Pasien belum dipilih dengan benar. Silakan pilih pasien dari daftar.');
         	document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
        		 document.getElementById('bSave').disabled = false;
         	return false;
     	}*/
+
     }
 
     var xx = window.location.href;
@@ -2602,7 +2602,7 @@
   $(function(){
     $("#nama_pasien").autocomplete("?mod=resep_pasien&cmd=autoComplete&{SID}");
 
-   $("#nama_pasien").on("keyup", function(){
+    $("#nama_pasien").on("keyup", function(){
     if (mrSelected) {
       mrSelected = false;
       return;
@@ -2615,7 +2615,7 @@
     $("#nama_pasien").result(function(event, data, formatted) {
       if ( data ) {
         if ( data[1] ) {
-	 mrSelected = true;
+	  mrSelected = true;
           $('#tgl_lahir_otc').val(data[1]);
           $('#no_mr_otc').val(data[2]);
 	  $('#id_no_mr_otc').val(data[2]);
@@ -2820,26 +2820,21 @@
 
             </div>
           </fieldset>
-          <fieldset class="sxt">
+          <fieldset class="hlf">
             <div>
               <label>{Penjamin}</label>
               <span id="innerFirm" style="display: inline;">{vpenjamin}</span>
               <input type="hidden" name="penjamin" id="penjamin" value="{vpenjamin}">
               <input type="hidden" name="flag_obt" id="flag_obt" value="">
               <!--sfii -->
-              <input type="text" id="edit_penjamin" name="edit_penjamin" value="{vedit_penjamin}" placeholder="Edit Penjamin" {rdnly} style="display:{noneKaryawan} {disp_edit_penj}; width: 100%; display: inline;">
+              <input type="text" id="edit_penjamin" name="edit_penjamin" value="{vedit_penjamin}" placeholder="Edit Penjamin" {rdnly} style="display:{noneKaryawan} {disp_edit_penj}; width: 50%; display: inline;">
               <input type="hidden" id="id_edit_penjamin" name="id_edit_penjamin" value="{vid_edit_penjamin}" style="display:{noneKaryawan}">
 							<br>
               <span id="innerFirmCob" style="display: inline;">{vpenjamin_cob}</span> <!-- TID 130555 penjamin_cob -->
               <input type="hidden" name="penjamin_cob" id="penjamin_cob" value="{vpenjamin_cob}"> <!-- TID 130555 penjamin_cob -->
             </div>
           </fieldset>
-	  <fieldset class="sxt" id="fld_sep" style="{DISP_SEP}">
-            <div>
-              <label>No SEP</label>
-	      <input type="text" id="no_sep" name="no_sep" value="{vsep}" placeholder="No. SEP"> 
-	    </div>
-          </fieldset>
+
         </div>
         <div class="padding-10 form-bg" style="margin: 0 20px; border: 1px solid #ccc; border-top: none; display: none;" id="patient-details">
 
@@ -5955,15 +5950,15 @@ function domo2()
 
     //sfii B
     $("#no_mr_otc").autocomplete("?mod=resep_pasien&cmd=searchByMR&{SID}");
+
     $(document).on("mousedown", ".autocomplete-suggestions, ul.autocomplete, .ac_results", function(){
   mrMouseDown = true;
 });
 
-
     $("#no_mr_otc").result(function(event, data, formatted){
-       mrMouseDown = false;
+        mrMouseDown = false;
       if ( data ) {
-	mrSelected = true; 
+      mrSelected = true;
         var nama = data[0];
         var pid = data[1];
         var tgl_lahir = data[2];
@@ -5981,8 +5976,7 @@ function domo2()
 
     }); 
 
-
-   $("#no_mr_otc").on("keyup", function(){
+    $("#no_mr_otc").on("keyup", function(){
   if (mrSelected) {
     mrSelected = false;
     return;
@@ -6010,6 +6004,7 @@ if (mrMouseDown || mrSelected) {
     alert('No. Rekam Medis tidak ditemukan, silakan cari ulang.');
   }
 });
+
     
     $(function() {
       setAutoRefreshResepIP();
@@ -6061,19 +6056,18 @@ if (mrMouseDown || mrSelected) {
     // var row_obat= mygrid.getRowsNum();
     var curr_penj = $("#edit_penjamin").val();
     $("#edit_penjamin").autocomplete("?mod=resep_pasien&cmd=searchByPenjaminOTC");
-    $("#edit_penjamin").result(function(event,data,formatted){     
+    $("#edit_penjamin").result(function(event,data,formatted){
+      // alert(rCount);
+      // if (parseInt(rCount) > 0) {
+      //   alert('Tidak bisa mengganti penjamin, karena obat telah terinput!');
+      //   $("#edit_penjamin").val(curr_penj);
+      // }else{
         if(data){
+          console.log(data);
           $('#id_edit_penjamin').val(data[1]);
-   	   
-	  var ifirm_bpjs_obat = '{ifirm_bpjs_obat}'
-
-	  if (ifirm_bpjs_obat.includes(data[1])) {
- 	   	$('#fld_sep').show();   // tampilkan
-	  } else {
-	    	$('#fld_sep').hide();   // sembunyikan lagi kalau bukan
-	  }
+          // $('#edit_penjamin').attr('readonly', true);
         }
-     
+      // }
     });
      
     for(var i=0; i < rCount; i++)
@@ -6294,19 +6288,6 @@ function getKodeBrg(row) {
     return row.find('td').eq(13).text().trim();
 }
 
-// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-// Baris header racikan sengaja dikirim kode_brg='' oleh server (lihat resep_pasien.inc.php),
-// pakai row id internal dhtmlxGrid (.idd) sebagai identifier fallback supaya baris ini
-// tetap ikut dibandingkan di captureInitialRows()/checkIfResepChanged()
-function getRowKey(row) {
-    const kode = getKodeBrg(row);
-    if (kode) return kode;
-
-    const rowEl = row.get(0);
-    return (rowEl && rowEl.idd) ? rowEl.idd : '';
-}
-// FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
-
 function getQty(row) {
     return row.find('td').eq(4).find('input').val() 
         || row.find('td').eq(4).text().trim();
@@ -6340,19 +6321,15 @@ function captureInitialRows() {
 
     $('table.obj tbody tr').each(function () {
         const row = $(this);
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-        const isRacikanHeader = getKodeBrg(row) === '';
-        const kode_brg = getRowKey(row);
+        const kode_brg = getKodeBrg(row);
 
         if (kode_brg) {
             initialRows.push({
                 kode_brg: kode_brg,
-                isRacikanHeader: isRacikanHeader,
                 qty: getQty(row),
                 aturan: getAturan(row)
             });
         }
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
     });
 
     initialRows.sort((a, b) => a.kode_brg.localeCompare(b.kode_brg));
@@ -6368,19 +6345,15 @@ function checkIfResepChanged() {
 
     $('table.obj tbody tr').each(function () {
         const row = $(this);
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-        const isRacikanHeader = getKodeBrg(row) === '';
-        const kode_brg = getRowKey(row);
+        const kode_brg = getKodeBrg(row);
 
         if (kode_brg) {
             currentRows.push({
                 kode_brg: kode_brg,
-                isRacikanHeader: isRacikanHeader,
                 qty: getQty(row),
                 aturan: getAturan(row)
             });
         }
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
     });
 
     currentRows.sort((a, b) => a.kode_brg.localeCompare(b.kode_brg));
@@ -6429,28 +6402,15 @@ $(document).ready(function () {
 
     if (md === "edit_resep") {
 
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-        // Pastikan bSave selalu disabled dulu saat halaman edit resep baru dibuka (semua transaksi,
-        // bukan cuma yang ada racikannya) - baru di-enable oleh checkIfResepChanged() kalau memang
-        // ada perubahan
-        $('#bSave').prop('disabled', true).addClass('btn-disabled');
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
-
         // PANGGIL FUNCTION HANYA JIKA md = edit_resep
         captureInitialRows();
         observeGridCells();
         checkIfResepChanged();
+	getOldResep();
 
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-        // getOldResep() tidak lagi dipakai untuk mengontrol bSave: perbandingannya (data server vs DOM)
-        // sering false-positive di luar edit sungguhan, dan sifatnya cuma bisa enable (tidak pernah
-        // disable balik) - jadi begitu qty diubah lalu dikembalikan ke semula, bSave nyangkut enabled.
-        // checkIfResepChanged() sendiri sudah cukup akurat (recompute penuh tiap kali) untuk qty,
-        // aturan, maupun item ditambah/dihapus - jadi cukup dipakai sendirian.
         $(document).on('input change', 'table.obj tbody tr td input, table.obj tbody tr td select', function () {
             checkIfResepChanged();
         });
-        // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
 
         console.log(initialRows);
     }
@@ -6516,10 +6476,8 @@ function observeGridCells() {
                   // 🔥 Kembalikan action (atau kosongkan)
                   $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
               }
-              // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-              // getOldResep() dilepas dari sini juga - alasan sama seperti di listener input/change:
-              // bisa override balik status disabled yang baru saja di-set di atas.
-              // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
+
+		getOldResep();
             }
 
         });
@@ -6536,14 +6494,10 @@ function observeGridCells() {
     fetch(`?mod=resep_pasien_noheader&cmd=getOldResep&kode_trans={vkode_trans}`)
         .then(res => res.json())
         .then(res => {
-            console.log('start old resep')
-            console.log(`res`, res.data);
-            const newData = res.data; // data terbaru dari server
-            // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] START
-            // exclude baris header racikan (kode_brg fallback ke row id) - server hanya kirim kode_brg asli,
-            // jadi header racikan tidak pernah bisa match dan selalu dianggap "kode hilang/baru" secara keliru
-            const initialSet = new Set(initialRows.filter(r => !r.isRacikanHeader).map(r => r.kode_brg));
-            // FT-192603-TC74700-penambahan_blocking_di_edit_farmasi_jika_tidak_ada_item,qty,intruksi_dll_yang_dirubah[AI] END
+		console.log('start old resep')
+		console.log(`res`, res.data);
+            	const newData = res.data; // data terbaru dari server
+            const initialSet = new Set(initialRows.map(r => r.kode_brg));
             const newSet = new Set(newData);
 
             console.log('initialSet', initialSet);
@@ -6558,11 +6512,11 @@ function observeGridCells() {
             const adaPerubahan = adaKodeBaru || adaKodeHilang;
 
             console.log('adaPerubahan:', adaPerubahan);	
-            if(adaPerubahan){
-              $('#bSave').prop('disabled', false).removeClass('btn-disabled');
-              $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
-            }
-		        console.log('end old resep')
+		if(adaPerubahan){
+			$('#bSave').prop('disabled', false).removeClass('btn-disabled');
+			$('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
+		}
+		console.log('end old resep')
 	})
         .catch(err => console.error(err));
 }
