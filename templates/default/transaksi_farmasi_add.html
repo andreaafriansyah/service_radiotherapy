@@ -6478,6 +6478,16 @@ function observeGridCells() {
               }
 
 		getOldResep();
+            }else{
+              const row = $(td).closest("tr");
+
+              const kode = getKodeBrg(row);
+              const qty = getQty(row);
+              const aturan = getAturan(row);
+
+              if(kode == ''){
+                $('#bSave').prop('disabled', false).removeClass('btn-disabled');
+              }
             }
 
         });
