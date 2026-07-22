@@ -467,6 +467,84 @@ class penjamin extends Modules
 		}/*}}}*/
 
 
+	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+	//-- List data hasil integrasi Salesforce yang perlu diverifikasi jadi Penjamin --//
+	function sub_penjamin_verifikasi_list($base)/*{{{*/
+	{
+		$tpl = $base->_get_tpl('penjamin_verifikasi_list.html');
+		$this->_static_vars_penjamin($tpl,$base);
+
+		$mod                = $this->get_var('mod');
+		$key                = trim($this->get_var('key', '', 'txt'));
+		$status_verifikasi  = $this->get_var('status_verifikasi', '', 'txt');
+		$tgl1               = $this->get_var('tgl1', date('d-m-Y'), 'txt');
+		$tgl2               = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+
+		$rs_status = $base->dbquery("
+			SELECT 'Semua' AS nama, '' AS id
+			UNION ALL SELECT 'Sudah Dibuat', 't'
+			UNION ALL SELECT 'Belum Dibuat', 'f'
+		");
+		$cb_status_verifikasi = $rs_status->getMenu2('status_verifikasi', $status_verifikasi, false, false, 0, 'class="textbox"');
+
+		// "Sudah Dibuat" ditentukan dari kecocokan ke insurance_firm (c), bukan sekadar a.ifirm_id terisi
+		// karena a.ifirm_id bisa berisi id yang sudah tidak ada lagi di insurance_firm
+		$where = "WHERE 1=1";
+		if($key != '') $where .= " AND lower(a.ifirm_name) LIKE '%" . strtolower($key) . "%'";
+		if($status_verifikasi == 't') $where .= " AND c.ifirm_id IS NOT NULL";
+		elseif($status_verifikasi == 'f') $where .= " AND c.ifirm_id IS NULL";
+		if($tgl1 != '' && $tgl2 != '') $where .= " AND date(a.create_time) BETWEEN date('$tgl1') AND date('$tgl2')";
+
+		$sql = "SELECT a.*, b.type_name AS firm_type, c.ifirm_id AS linked_ifirm_id
+				FROM insurance_firm_verification a
+				LEFT JOIN firm_type b ON b.ftid = a.ftid
+				LEFT JOIN insurance_firm c ON c.ifirm_id = a.ifirm_id
+				{$where}
+				ORDER BY a.create_time DESC";
+		$rs = $base->dbquery($sql);
+
+		$tpl->defineDynamicBlock('row');
+
+		if($rs->EOF) $tpl->assign('row', '');
+
+		$no = 1;
+		while(!$rs->EOF)
+		{
+			if($rs->fields['linked_ifirm_id'] > 0){
+				$vaction = '<span class="btn btn-default" disabled style="cursor:default;">' . $base->getLang('Sudah Dibuat') . '</span>';
+			} else {
+				$vaction = '<a onclick="popFullScreen2(this.href);return false;" href="?mod=penjamin_add&action=add&ifvid=' . $rs->fields['ifvid'] . '&' . MYSID . '">'
+					. '<input type="button" name="" value="CREATE" class="btn btn-primary"></a>';
+			}
+
+			$tpl->assignDynamic('row', array(
+				'VNO'          => $no++,
+				'VFIRM_NAME'   => $rs->fields['ifirm_name'],
+				'VFIRM_TYPE'   => $rs->fields['firm_type'],
+				'VADDR_EMAIL'  => $rs->fields['addr_email'],
+				'VPHONE_MAIN'  => $rs->fields['phone_main'],
+				'VCREATE_TIME' => $rs->fields['create_time'],
+				'VACTION'      => $vaction,
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->MoveNext();
+		}
+
+		$tpl->assign(array(
+			'mod'                            => $mod,
+			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('List Verifikasi Penjamin (Salesforce)'),
+			'LABEL_TANGGAL_INPUT'            => $base->getLang('Tanggal Input'),
+			'LABEL_STATUS_VERIFIKASI'        => $base->getLang('Status'),
+			'CBSTATUS_VERIFIKASI'            => $cb_status_verifikasi,
+			'key'                            => $key,
+			'tgl1'                           => $tgl1,
+			'tgl2'                           => $tgl2,
+		));
+
+		$this->tpl = $tpl;
+	}/*}}}*/
+	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
 	//-- List penjamin add/edit form --//
 	function sub_penjamin_add($base)/*{{{*/
 	{
@@ -486,11 +564,23 @@ class penjamin extends Modules
 		$gmtid2 = $this->get_var('gmtid_um');
 		$sql = "select * from insurance_firm a,firm_type b where a.ftid=b.ftid AND a.ifirm_id='$ifirm_id' order by a.ifirm_name";
 		$rs  = $base->dbquery($sql);
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		// prefill data dari insurance_firm_verification saat create baru dari hasil verifikasi Salesforce
+		$ifvid = @intval($this->get_var('ifvid'));
+		$ifv = array();
+		if($ifvid > 0 && $ifirm_id == 0){
+			$rs_ifv = $base->dbquery("SELECT * FROM insurance_firm_verification WHERE ifvid = $ifvid");
+			if(!$rs_ifv->EOF) $ifv = $rs_ifv->fields;
+		}
+		if(!empty($ifv) && $ftid == 0) $ftid = @intval($ifv['ftid']);
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
 		$coaid_bank = $this->get_var('coaid_bank',$rs->fields['coaid_bank']);
-		$tpa_id   = $this->get_var('tpa_id',   $rs->fields['tpa_id'],   'int');
-		$type_tpa = $this->get_var('type_tpa', $rs->fields['type_tpa'], 'txt');
-		$is_cob   = $this->get_var('is_cob',   ($rs->fields['is_cob'] == 't' ? 1 : 2),   'txt');
-		$type_cob = $this->get_var('type_cob', $rs->fields['type_cob'], 'txt');
+		$tpa_id   = $this->get_var('tpa_id',   (!empty($ifv) ? $ifv['tpa_id'] : $rs->fields['tpa_id']),   'int');
+		$type_tpa = $this->get_var('type_tpa', (!empty($ifv) ? $ifv['type_tpa'] : $rs->fields['type_tpa']), 'txt');
+		$is_cob   = $this->get_var('is_cob',   (!empty($ifv) ? ($ifv['is_cob'] == 't' ? 1 : 2) : ($rs->fields['is_cob'] == 't' ? 1 : 2)),   'txt');
+		$type_cob = $this->get_var('type_cob', (!empty($ifv) ? $ifv['type_cob'] : $rs->fields['type_cob']), 'txt');
 		$sales_type = $this->get_var('sales_type', $rs->fields['stid'], 'txt');
 
 		// S: Asuransi TPA
@@ -581,8 +671,18 @@ class penjamin extends Modules
 		$is_otc0 = '';
 		}
 		$this->_static_vars_penjamin($tpl,$base);
-		
+
 		$this->_dynamic_vars_penjamin($tpl,$base,$rs);
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		if(!empty($ifv)){
+			$tpl->assign(array(
+				'VFIRM_NAME'  => $ifv['ifirm_name'],
+				'VADDR_EMAIL' => $ifv['addr_email'],
+				'VPHONE_MAIN' => $ifv['phone_main'],
+			));
+		}
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 		$tpl->defineDynamicBlock('row');
 
@@ -719,6 +819,7 @@ class penjamin extends Modules
 		//'VPARENT_FIRM'=>$rs_parent->getmenu2('parent_firm',$rs->fields['parent_firm'],true,true,0,'class="textbox" id="parent_id"'.$jmn), //edit by icep
 		'VPARENT_FIRM'=>$rs_parent->getmenu2('parent_firm',$my_parent_firm,true,true,0,'class="textbox" id="parent_id"'.$jmn), //edit by icep
 		'VIFIRM_ID'=>$id,
+		'VIFVID'=>$ifvid,
 		'VEDIT' =>$vedit,
 		//'VKODE_TRANS'=>$kode_trans->getmenu2('gmtid_payment',$gmtid,true,false,0,'class=textbox'),
 		//'VKODE_TRANS2'=>$kode_trans2->getmenu2('gmtid_um',$gmtid2,true,false,0,'class=textbox'),
@@ -919,19 +1020,43 @@ class penjamin extends Modules
 				$record['is_penjamin']='f';
 			}
 			if($act == 'add')
-			{	
+			{
 				$record['ifirm_id']='';
 				$record['kode_gk'] = 225; # case di omni, di hardcode dulu ke GDG INSTALASI FARMASI
 				unset($record['ifirm_id']);
 				$record['create_id'] = $_SESSION['userdata']->pid;
-				
+
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				// jika create berasal dari verifikasi Salesforce, pakai ifirm_id yang sudah ditentukan di insurance_firm_verification
+				$ifvid = @intval($this->get_var('ifvid'));
+				$ifirm_id_from_verification = 0;
+				if($ifvid > 0){
+					$ifirm_id_from_verification = @intval($base->dbGetOne("SELECT ifirm_id FROM insurance_firm_verification WHERE ifvid = $ifvid"));
+				}
+				if($ifirm_id_from_verification > 0){
+					$sudah_ada = @intval($base->dbGetOne("SELECT ifirm_id FROM insurance_firm WHERE ifirm_id = $ifirm_id_from_verification"));
+					if($sudah_ada > 0){
+						die("<script language=\"javascript\">alert('Data penjamin untuk verifikasi ini sudah pernah dibuat sebelumnya.');history.back();</script>");
+					}
+					$record['ifirm_id'] = $ifirm_id_from_verification;
+				}
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
 				$rs  = $base->dbquery("select * from insurance_firm where ifirm_id = -1");
 				$sql_add = $base->db->getInsertSql($rs,$record);
 				#die('<pre>'.$sql_add.'</pre>');
 				//$base->kcfg['soft_error'] = true;
 				$rs = $base->dbquery($sql_add);
 
-				$ifirm_id = $base->dbGetOne("SELECT CURRVAL('insurance_firm_ifirm_id_seq')");
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				if($ifirm_id_from_verification > 0){
+					$ifirm_id = $ifirm_id_from_verification;
+					// resync sequence supaya insert normal berikutnya tidak collide dengan id yang baru saja dipaksa manual
+					$base->dbquery("SELECT setval('insurance_firm_ifirm_id_seq', (SELECT MAX(ifirm_id) FROM insurance_firm))");
+				} else {
+					$ifirm_id = $base->dbGetOne("SELECT CURRVAL('insurance_firm_ifirm_id_seq')");
+				}
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 				if($rs && $record['is_penjamin']!='t' && is_array($this->P['parent_firm']) && count($this->P['parent_firm']) > 0) 
 				{

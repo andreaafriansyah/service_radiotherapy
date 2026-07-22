@@ -8365,10 +8365,10 @@ WHERE is_doctor is TRUE {$w_id}";
 		}
 
 		$return_type = $this->get_var('return_type', 'json');
-		$check_auth = false;//$this->check_authorization($base, $return_type);
+		$check_auth = $this->check_authorization($base, $return_type);
 
 		if($check_auth != false) {
-			return;
+			return;die();
 		}
 
 		# parameter yang memang required antara keduanya (firm dan referrer)
@@ -8642,6 +8642,8 @@ WHERE is_doctor is TRUE {$w_id}";
 
 			// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
 			if(in_array('boolean',$rules)){
+				if($value == 1) $value = true;
+                                else if($value == 0) $value = false;
 				if($value !== null && $value !== '' && !is_bool($value)){
 					return array('error'=>true, 'message'=>"The '$key' must be a boolean.");
 				}

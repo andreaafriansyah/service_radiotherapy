@@ -21,6 +21,6 @@ CREATE TABLE public.insurance_firm_verification (
 ) 
 WITH (oids = false);
 
-ALTER TABLE public.insurance_firm
+ALTER TABLE public.insurance_firm_verification
   OWNER TO terakorp;
 END;
