@@ -2678,7 +2678,9 @@
 			}
 		}*/
 
-
+		if ($source == 'print_invoice_kwitansi') {
+			$data_ar = $base->dbquery("SELECT coid,invoice_num FROM gl_ap_ar WHERE gaaid = $reff_id");
+		}
 
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
@@ -2760,11 +2762,14 @@
 				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
                 		} else if ($source == 'purchasing') {
                     			$complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev_noauth&cmd=print_po&from=esign&po_id='.$reff_id;
-                		}
+                		} else if ($source == 'print_invoice_kwitansi') {
+					$complete_url = $base->kcfg['url'].'cetak.php?mod=report_company_bill_noauth&cmd=print_invoice_kwitansi&gaaid='.$reff_id.'&inv_num='.$data_ar->fields['invoice_num'].'&firm_id='.$data_ar->fields['coid'].'&is_print=t&esign_print=t';
+				}
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
 				}
+
 				$data_pdf = array(
 					'filename'  => $dir.$filename,
 					'url'  => $complete_url,
@@ -2942,7 +2947,7 @@
 				'doc_category' => 'Bukti Pembayaran',
 				'stamp_position' => array(array(
 					'pos_x' => $mxy['x'],
-					'pos_y' => $mxy['y'],
+					'pos_y' => $mxy['y'] + 70,
 					'page' => $mxy['page'],
 					'dimension' => 79.43023251,
 				)),
@@ -2959,7 +2964,7 @@
 				// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
 				if ($upload_result['status'] != 'ok') {
-					die('Gagal Mengirim Dokumen ke Provider!');
+					die('Gagal Mengirim Dokumen ke Provider! ["'.$upload_result['msg'].'"]');
 				}
 			}
 

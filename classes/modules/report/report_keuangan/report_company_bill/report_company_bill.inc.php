@@ -17669,7 +17669,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
 		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
 		  LEFT JOIN person az ON ay.pid = az.pid
-		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}_meterai'
+		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}'
 		  LEFT JOIN esign_document_signer aym ON axm.edid = aym.edid
 		  LEFT JOIN person azm ON aym.pid = azm.pid
 		  GROUP BY ax.edid, axm.edid";
