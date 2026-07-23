@@ -17458,7 +17458,7 @@ ORDER BY nama_dokter";
                 UNION ALL
                 SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-		SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name
+		SELECT 'Corporate/Government' AS id, 'Corporate/Government' AS name
 		UNION ALL
                 SELECT 'Others' AS id, 'Others' AS name");
         	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
@@ -17544,7 +17544,7 @@ ORDER BY nama_dokter";
                                                                                         WHEN ft.type_name = 'Perusahaan'
                                                                                               --  AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
                                                                                               --  AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
-                                                                                        THEN 'Corporate/Goverment'
+                                                                                        THEN 'Corporate/Government'
 
                         ELSE '-'
                       END AS sales_type
@@ -19272,7 +19272,7 @@ $tpl->assignDynamic('row', array(
 											WHEN ft.type_name = 'Perusahaan'
 												--AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
 												--AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
-											THEN 'Coorporate/Goverment'
+											THEN 'Coorporate/Government'
 
                         ELSE '-'
                       END AS tipe_sales
@@ -19515,7 +19515,7 @@ $tpl->assignDynamic('row', array(
                 UNION ALL
                 SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-		SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name");
+		SELECT 'Corporate/Government' AS id, 'Corporate/Government' AS name");
 	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
         $tpl->assign(array(
