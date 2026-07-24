@@ -32677,7 +32677,7 @@ function sub_person_edit_name($base)/*{{{*/
   	}/*}}}*/
 
   	function sub_patient_edit_reqclass($base)/*{{{*/
-  	{
+	{	
   		$tpl = $base->_get_tpl("registration_change_request_class.html");
   		$tpl->defineDynamicBlock('row');
   		$regpid = $this->get_var('regpid');
@@ -32716,8 +32716,8 @@ function sub_person_edit_name($base)/*{{{*/
   					');
   		}
 
-  		$sql_kls = "SELECT class_name,hcid FROM hotel_class WHERE is_temp_closed='f' ORDER BY hcid";
-    	$rs_kls = $base->dbquery($sql_kls);
+  		$sql_kls = "SELECT class_name,hcid FROM hotel_class WHERE is_temp_closed='f' AND is_aktif IS TRUE ORDER BY hcid";
+    		$rs_kls = $base->dbquery($sql_kls);
   		$cbReqHCID = $rs_kls->getMenu2('req_hcid', '',true,false,0,'class="textbox" id="req_hcid" onchange="if(confirm(\''.$base->getLang('Apakah termasuk pasien titipann ?').'\')) return true; else this.value = \'\';"');
 
   		$tpl->assign(array(

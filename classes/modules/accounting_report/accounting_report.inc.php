@@ -13536,7 +13536,7 @@ $sql    = "SELECT * FROM (
     $tpl = $base->_get_tpl('utang_dokter_belum_proses.html');
 
     //$tpl->defineDynamicBlock('row');
-        $tpl->defineDynamicBlock(array('row','search'));
+        $tpl->defineDynamicBlock(array('row','search','excelonly'));
 
     $xls = $this->get_var('xls');
     if ($xls == 'yes')
@@ -13544,6 +13544,8 @@ $sql    = "SELECT * FROM (
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=utang_supplier_belum_proses_farmasi.xls');
         $tpl->assign('search','');
+    } else {
+    	$tpl->assign('excelonly','');
     }
 
     $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
@@ -13551,6 +13553,15 @@ $sql    = "SELECT * FROM (
     $pid_dokter = $this->get_var('pid_dokter');
 
     $show = $this->get_var('show');
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($xls != 'yes') ? $header_print : '',
+      'header_excel' => ($xls == 'yes') ? $header_excel : '',
+      'TITLE' => 'Aging AP Dokter Belum Diverifikasi',
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+    ));
 
     $rs_dokter = $base->dbquery("SELECT 'LAIN-LAIN' AS name_real, 0 AS pid
 				UNION ALL
@@ -13616,12 +13627,13 @@ $sql    = "SELECT * FROM (
       $tpl->assignDynamic('row',array(
         'vno' => $no++,
 	'pid_dokter' => $rs->fields['pid'],
-	      'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
+	      'nama_dokter'	=> $xls == 'yes' ? $rs->fields['nama_dokter'] : '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
         'nominal' => ($xls=='yes')?$rs->fields['nominal']*1:number_format($rs->fields['nominal'],2,',','.'),
-        'registered' => '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'registered\')">'.
+        'registered' => $xls == 'yes' ? $rs->fields['sum_registered']*1 : '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'registered\')">'.
                      (($xls=='yes')?$rs->fields['sum_registered']*1:number_format($rs->fields['sum_registered'],2,',','.')).'</a>',
-        'unregistered' => '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'unregistered\')">'.
-                     (($xls=='yes')?$rs->fields['sum_unregistered']*1:number_format($rs->fields['sum_unregistered'],2,',','.')).'</a>'
+        'unregistered' => $xls == 'yes' ? $rs->fields['sum_unregistered']*1 : '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'unregistered\')">'.
+                     (($xls=='yes')?$rs->fields['sum_unregistered']*1:number_format($rs->fields['sum_unregistered'],2,',','.')).'</a>',
+	'cb_dokter' => $xls == 'yes' ? '' : '<input type="checkbox" name="dokter_export[]" class="check_dokter" value="'.$rs->fields['pid'].'">',
       ));
     
       $total += $rs->fields['nominal'];
@@ -13670,6 +13682,16 @@ $sql    = "SELECT * FROM (
 			
       $tpl->defineDynamicBlock('row');
       $addsql = '';
+
+      $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tipe_text = $jenis == 'unregistered' ? 'Detail Unregistered' : 'Detail Registered';
+    $tpl->assign(array(
+      'header_print' => ($is_excel != 't') ? $header_print : '',
+      'header_excel' => ($is_excel == 't') ? $header_excel : '',
+      'TITLE' => 'Aging AP Dokter Belum Diverifikasi '.$tipe_text,
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+    ));
 
       if($is_excel == 't'){
 	      header('content-type: application/vnd.ms-excel');
