@@ -8485,19 +8485,23 @@ WHERE is_doctor is TRUE {$w_id}";
 		/* VALIDASI tpa_id
 		 * mengambil dari database, setiap site beda beda.
 		 * */
-		$rs_tpa = $base->dbQuery("SELECT mtid FROM mst_tpa WHERE mtid = $tpa_id");
-		if($rs_tpa->EOF){
-			header('Content-Type: application/json');
-                        die(json_encode(['response'=>'failed', 'message'=>"TPA ID '$tpa_id' tidak tersedia di masterda Teramedik."]));
+		if($tpa_id){
+			$rs_tpa = $base->dbQuery("SELECT mtid FROM mst_tpa WHERE mtid = $tpa_id");
+			if($rs_tpa->EOF){
+				header('Content-Type: application/json');
+                        	die(json_encode(['response'=>'failed', 'message'=>"TPA ID '$tpa_id' tidak tersedia di masterda Teramedik."]));
+			}
 		}
 
 		/* VALIDASI specialist_id
 		 * mengambil dari database, setiap site beda beda.
 		 * */
-		$rs_specialist = $base->dbQuery("SELECT msid FROM mst_specialist WHERE msid = $specialist_id");
-		if($rs_specialist->EOF){
-			header('Content-Type: application/json');
-                        die(json_encode(['response'=>'failed', 'message'=>"Specialist ID '$specialist_id' tidak tersedia di masterda Teramedik."]));
+		if($specialist_id){
+			$rs_specialist = $base->dbQuery("SELECT msid FROM mst_specialist WHERE msid = $specialist_id");
+			if($rs_specialist->EOF){
+				header('Content-Type: application/json');
+                        	die(json_encode(['response'=>'failed', 'message'=>"Specialist ID '$specialist_id' tidak tersedia di masterda Teramedik."]));
+			}
 		}
 
 		/*
