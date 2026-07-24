@@ -3113,7 +3113,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
     fclose($handle);
 
-    if($from == 'modul_pasien'){
+    /*if($from == 'modul_pasien'){
       $path1 = '/var/www/teramedikv5/sysmex/';
     }else{
     	$path1 = $base->kcfg['basedir'].'sysmex/';
@@ -3151,7 +3151,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     else
       $msg = "Success, write sysmax file";
 
-    fclose($handle1);
+    fclose($handle1);*/
     //die(); 
 	return $msg;
     
