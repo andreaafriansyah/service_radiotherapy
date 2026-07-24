@@ -6065,6 +6065,11 @@ if (mrMouseDown || mrSelected) {
         if(data){
           console.log(data);
           $('#id_edit_penjamin').val(data[1]);
+	  $('#bSave').prop('disabled', false).removeClass('btn-disabled'); 
+
+          // 🔥 Kembalikan action (atau kosongkan)
+          $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
+	  
           // $('#edit_penjamin').attr('readonly', true);
         }
       // }
