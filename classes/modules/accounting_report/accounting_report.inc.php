@@ -13995,7 +13995,7 @@ ORDER BY nama_dokter";
        $tpl = $base->_get_tpl('utang_supplier_belum_proses_rekap.html');
     }
 //    if($this->S['userdata']->pid=='1')$base->db->debug  = true;
-    $tpl->defineDynamicBlock(array('row','search'));
+    $tpl->defineDynamicBlock(array('row','search','excelonly'));
 
     $xls = $this->get_var('xls');
     if ($xls == 'yes')
@@ -14003,7 +14003,10 @@ ORDER BY nama_dokter";
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=utang_supplier_belum_diakui.xls');
         $tpl->assign('search','');
+    } else {
+    	$tpl->assign('excelonly','');
     }
+
     $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
 
     $coid = $this->get_var('coid');
@@ -14017,6 +14020,16 @@ ORDER BY nama_dokter";
     $rs_supplier = $base->dbquery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
 
     $add_filter = ($coid!='')?" AND b.coid=$coid":"";
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tipe_text = $tipe == 1 ? 'Detail' : 'Rekap';
+    $tpl->assign(array(
+      'header_print' => ($xls != 'yes') ? $header_print : '',
+      'header_excel' => ($xls == 'yes') ? $header_excel : '',
+      'TITLE' => 'Utang Belum Proses AP Purchasing '.$tipe_text,
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+    ));
 
     if($show=='')
     $rs = $base->dbquery("SELECT 1 WHERE 1=2");
