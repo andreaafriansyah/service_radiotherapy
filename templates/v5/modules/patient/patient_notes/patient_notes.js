@@ -4122,27 +4122,6 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=20&id="+id+"&description=editstatusdokumen_regpid"+regpid+"_pid"+pid+"_alid"+alid+"_adlid"+adlid, "ganti_status", 600, 500, "no");
     });
 
-    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
-    $(document).off('click', '#btnBatalFinalDoc').on('click', '#btnBatalFinalDoc', function(){
-      var pid = $(this).attr('data-pid'),
-        regpid = $(this).attr('data-regpid'),
-        regnum = $(this).attr('data-regnum'),
-        alid = $(this).attr('data-alid'),
-        adlid = $(this).attr('data-adlid');
-
-      $.SmartMessageBox({
-        title     : "Batal Final Dokumen?",
-        content   : "Dokumen ini akan dikembalikan menjadi draft dan dapat diedit kembali. Lanjutkan?",
-        buttons   : "[Tidak][Ya]"
-      }, function (ButtonPress)
-      {
-        if (ButtonPress == "Ya") {
-          t.batalFinalDocument(pid, regpid, regnum, alid, adlid);
-        }
-      });
-    });
-    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
-
     $(document).off('click', '#btnDelDoc, #btnDelDocResume').on('click', '#btnDelDoc, #btnDelDocResume', function(){
       var pid = $(this).attr('data-pid'),
         regpid = $(this).attr('data-regpid'),
@@ -5438,13 +5417,6 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             tpl8 = $.parseHTML(tplBtnSendResume.innerHTML.trim());
             tpl8 = $(tpl8).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
 
-            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
-            tpl9 = $.parseHTML(tplBtnBatalFinal.innerHTML.trim());
-            tpl9 = $(tpl9).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
-            var esign_status = row[9];
-            var batalFinalBtn = (is_final == 't' && CAN_BATAL_FINAL == 't' && esign_status == -1) ? tpl9[0].outerHTML : '';
-            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
-
             //console.log(arr[6] + ' => ' + url);
 
             var allowedFirm = [1000];
@@ -5482,7 +5454,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
            if (is_upload == 't') 
 						{
 							if (is_final == 't') {
-								tpl +=  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
+								tpl +=  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
               } else {
 								tpl += tpl5[0].outerHTML + tpl6[0].outerHTML; 
               }
@@ -5494,9 +5466,9 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 						else if (is_scan == 'f' && is_form_builder == 'f')
             {
               if (is_final == 't') {
-                tpl += tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
+                tpl += tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
               } else {
-                tpl += tpl1[0].outerHTML + tpl6[0].outerHTML;
+                tpl += tpl1[0].outerHTML + tpl6[0].outerHTML; 
               }
 
               if (allowDelete) {
@@ -5506,9 +5478,9 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             else if (is_scan == 't' || is_form_builder == 't')
             {
               if (is_final == 't') {
-                tpl += tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
+                tpl += tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
               }else {
-                tpl += tpl2[0].outerHTML + tpl6[0].outerHTML;
+                tpl += tpl2[0].outerHTML + tpl6[0].outerHTML; 
               }
 
               if (allowDelete) {
@@ -5518,9 +5490,9 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             else
             {
               if (is_final == 't') {
-                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
               } else {
-                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML;
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML; 
               }
 
               if (allowDelete) {
@@ -6432,59 +6404,6 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 		window.location.reload();
   },
 
-
-  // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
-  batalFinalDocument: function (pid, regpid, regnum, alid, adlid) {
-    $.ajax({
-      url     : _PATH+'/modules/patient/patient_medical_document',
-      data    : { cmd: 'apiCancelFinalDocument', JWT: _JWT, pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid },
-      type    : 'GET',
-      dataType  : 'JSON',
-
-      error   : function (req, stat, err) {
-              return false;
-            },
-
-      success   : function (data, text) {
-              if ( data.status == 'expired' )
-              {
-                getToken(_JWT, 'PatientNotes', 'batalFinalDocument', { pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid });
-                return false;
-              }
-              else
-              {
-                title = data.title;
-                content = data.msg;
-
-                if (data.success)
-                {
-                  PatientNotes.getData('reload');
-
-                  color = "#739E73";
-                  icon = "fa fa-check";
-                }
-                else
-                {
-                  color = "#C46A69";
-                  icon = "fa fa-warning shake animated";
-                }
-
-                $.bigBox({
-                  title : title,
-                  content : content,
-                  color : color,
-                  icon : icon,
-                  timeout : 3000
-                });
-              }
-            },
-
-      async   : false,
-      cache   : false
-    });
-    window.location.reload();
-  },
-  // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
 
   copyDocument: function (pid, regpid, regnum, alid, adlid, resume = false, isCancel = false) {
     $.ajax({
