@@ -826,6 +826,20 @@
 
       $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
 
+      // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+      $rs_cfg_batal_final = $base->dbQuery("SELECT confname, data FROM configs_rs WHERE confname IN ('enable_batal_final_document', 'pid_batal_final_document')");
+      $enable_batal_final_document = 'f';
+      $pid_batal_final_document = '';
+      while (!$rs_cfg_batal_final->EOF)
+      {
+        if ($rs_cfg_batal_final->fields['confname'] == 'enable_batal_final_document') $enable_batal_final_document = $rs_cfg_batal_final->fields['data'];
+        if ($rs_cfg_batal_final->fields['confname'] == 'pid_batal_final_document') $pid_batal_final_document = $rs_cfg_batal_final->fields['data'];
+        $rs_cfg_batal_final->moveNext();
+      }
+      $pid_batal_final_document_array = array_map('intval', array_map('trim', explode(',', $pid_batal_final_document)));
+      $can_batal_final_document = ($enable_batal_final_document == 't' && in_array($this->S['userdata']->pid, $pid_batal_final_document_array)) ? 't' : 'f';
+      // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
+
       $tpl->assign(array(
 				'CBMEDIS' => $cbMedis,
 				'def_provider' => $def_provider,
@@ -974,6 +988,7 @@
 							var RM_PUSAT = '".$pid_primary."';
 	     var stp_st = '".$stp."';
 	     var TIDAK_ADA_ALERGI = '".$tidak_ada_alergi."';
+	     var CAN_BATAL_FINAL = '".$can_batal_final_document."';
             </script>";
 
       $tpl->echoParsedPage();
