@@ -5954,6 +5954,8 @@ function sub_historyAskepForm (&$base) /*{{{*/
 	$id = $this->get_var('id', null, 'txt');
         $regpid = $this->get_var('regpid', null, 'txt');
 	$bycode = $this->get_var('bycode');
+	if($bycode == 'false') $bycode = false;
+        else if($bycode == 'trye') $bycode = true;
 
 	# sebenernya kondisi ini dibuat untuk data sebelumnya yang pas fitur nya masih ngebugs
 	# dimana icdid nya tidak tersimpan karena tidak ada myid="check_cara" nya

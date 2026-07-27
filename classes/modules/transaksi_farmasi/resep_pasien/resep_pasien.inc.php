@@ -117,8 +117,9 @@ class resep_pasien extends transaksi_farmasi
 
       // Ambil hasil dan buat array
       $data = [];
-      while (!$rs->EOF) {
+      while (!$rs->EOF) {        
           $data[] = $rs->fields['kode_brg'];
+   
           $rs->movenext();
       }
 

@@ -4519,7 +4519,7 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
      	$tpl->assign(array(
         	'header_print' => ($is_excel != 1) ? $header_print : '',
         	'header_excel' => ($is_excel == 1) ? $header_excel : '',
-		'PERIODE' => 'Periode: '.$tgl_jam,
+		'PERIODE' => 'Periode: sampai dengan '.$tgl_jam,
 	));
 
 	//saveexcel
@@ -4721,7 +4721,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     $tpl->assign(array(
 	'VMOD'            => $vmod,
 	'VFROM'           => $from,
-	'LIST'            => $base->getLang('Stok Barang Di Ruangan'),
+	'LIST'            => ($is_breakdown) ? $base->getLang('Stok Barang Di Ruangan (Detail Gudang)') : $base->getLang('Stok Barang Di Ruangan'),
 	'MODE'            => $mode,
 	'VKODE_BRG'       => $kode_brg,
 	'VNAMA_BRG'       => $nama_brg,

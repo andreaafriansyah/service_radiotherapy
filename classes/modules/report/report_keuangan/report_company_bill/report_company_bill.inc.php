@@ -17603,6 +17603,29 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$city    =  $base->dbGetOne("select data from configs where confname='city'");
 		$provinsi=  $base->dbGetOne("select data from configs where confname='provinsi'");
 		$direktur=  $base->dbGetOne("select data from configs where confname='nama_direktur'");
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ifirm_kadiv_ttd_ar'";
+		$ifirm_kadiv_ttd_ar = $base->dbGetOne($sql);
+		$arr_kadiv_ttd_ar = explode(',', $ifirm_kadiv_ttd_ar);
+
+		$is_kadiv_format = ($ifirm_kadiv_ttd_ar == '0') || in_array($coid, $arr_kadiv_ttd_ar);
+
+		if ($is_kadiv_format) {
+			$vttd_block = '
+				<u><b>'.$kadiv_keuangan.'</b></u><br>
+				KaDiv Keuangan<br>
+				<i style="font-size: 0.9em;">'.$direktur.' (Direktur RS)</i>
+			';
+		} else {
+			$vttd_block = '
+				<u><b>'.$direktur.'</b></u><br>
+				Direktur RS<br>
+			';
+		}
+
+		$tpl->assign(array(
+			'VTTD_BLOCK' => $vttd_block,
+		));
 	
         if($isinp=='t'){
             $tnama      = 'Pasien';
@@ -17646,7 +17669,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
 		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
 		  LEFT JOIN person az ON ay.pid = az.pid
-		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}_meterai'
+		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}'
 		  LEFT JOIN esign_document_signer aym ON axm.edid = aym.edid
 		  LEFT JOIN person azm ON aym.pid = azm.pid
 		  GROUP BY ax.edid, axm.edid";

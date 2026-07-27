@@ -13460,9 +13460,17 @@ $pilih		= "";
     else
       $tpl  = $base->_get_tpl('finance_aging_ap_new.html');
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($xls != 'yes') ? $header_print : '',
+      'header_excel' => ($xls == 'yes') ? $header_excel : '',
+      'TITLE' => 'Aging A/P ( COA sesuai pilihan )',
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$sdate,
+    ));
+
     $tpl->assign(array(
 	    'sdate' => $sdate,
-	    'header_excel' => ($xls)?$this->temp_kop_excel($base):''
       #'edate' => $edate
     ));
     //coaid_ap

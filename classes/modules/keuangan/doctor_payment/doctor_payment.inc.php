@@ -750,8 +750,7 @@ var $errormsg = "";
 
     function sub_list_unbilled_one ($base) /*{{{*/
   {
-
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $base->dbQuery("set statement_timeout=0"); // no timeout
     $base->dbQuery("set work_mem to '1GB'"); // set work memory
 
@@ -984,13 +983,15 @@ if ($paypas == 'lunas') {
 
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
-                       WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
-                       WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0
-                           THEN 100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
-                       ELSE 0
-                   END) >= 100";
+                        WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
+                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0            THEN 100
+                        WHEN c.ifirm_id IN (1000) AND MAX(ri.regpid) IS NULL
+                            AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0            THEN 100
+                        WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
+                            AND MIN(mybill.sisa_ar) < 100                                   -- << penjaga baru di cabang 3
+                        THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
+                        ELSE 0
+                   END) >= 100"; 
 
 } elseif ($paypas == 'belum_lunas') {
     $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
@@ -1023,7 +1024,7 @@ if ($paypas == 'lunas') {
                            END
                        ) AS bill
                 FROM bill_patient_payment
-                WHERE pay_type NOT IN (3, 10)
+                WHERE pay_type NOT IN (10)
 		and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/
 		GROUP BY bpid
             ) bp ON a.bpid = bp.bpid
@@ -1072,13 +1073,15 @@ if ($paypas == 'lunas') {
 
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
-                       WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0                                                       THEN 100
-                       --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
-                            --AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                                               THEN 100
-                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
-                           THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
-                       ELSE 0
-                   END) < 100";
+    			WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
+			    AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0            THEN 100
+		    	WHEN c.ifirm_id IN (1000) AND MAX(ri.regpid) IS NULL
+		     	    AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0            THEN 100
+		    	WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
+			    AND MIN(mybill.sisa_ar) < 100                                   -- << penjaga baru di cabang 3
+		        THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
+			ELSE 0
+		   END) < 100";
 }
 
 // ─── Bangun SQL utama dengan CTE ───────────────────────────────────────────
@@ -1920,13 +1923,14 @@ if ($paypas == 'lunas') {
     $newjoin = "JOIN temp_mybill mybill ON a.bpid = mybill.bpid";
 
     $newhaving = "HAVING (CASE
-                      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100 
-		      WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0 THEN 100
-                      --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NOT NULL AND (MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0) THEN 100 
-		      WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
-                           100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
-                      ELSE 0
-		  END) >= 100";
+		    WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
+		         AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                THEN 100   -- << cabang 1 diperketat
+		    WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+		         AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0               THEN 100
+		    WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
+		         THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
+		    ELSE 0
+		END) >= 100";
 
 } elseif ($paypas == 'belum_lunas') {
     $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
@@ -1979,14 +1983,15 @@ if ($paypas == 'lunas') {
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed';
 
     $newjoin = "JOIN temp_mybill mybill ON a.bpid = mybill.bpid";
-    $newhaving = "HAVING (CASE 
-		      WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0 THEN 100
-		      WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0 THEN 100
-		      --WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NOT NULL AND (MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0) THEN 100  
-                      WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
-                           100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
-                      ELSE 0 
-		  END) < 100";
+    $newhaving = "HAVING (CASE
+		    WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
+		         AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0                THEN 100   -- << cabang 1 diperketat
+		    WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+		         AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0               THEN 100
+		    WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
+		         THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
+		    ELSE 0
+		END) < 100";
 }
 
 $sql = "$newselect
@@ -3187,7 +3192,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 
   function sub_list_payment_detail($base)/*{{{*/
   {
-    	//$base->db->debug = true;
+       // if($this->S['userdata']->pid == 1) $base->db->debug = true;
       $nrs = $this->_get_nurse($base);	
     	if($nrs['nurse']=='no')
       {
