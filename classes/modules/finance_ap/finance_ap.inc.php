@@ -30743,9 +30743,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
         $tpl = $base->_get_tpl('pilih_coa_other.html');
         $tpl->defineDynamicBlock('row');
 
+	$conf_coa_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_others_cost_konsinyasi' ");
+
         $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode IN ('601110102','601110101') AND allow_post IS TRUE
+              WHERE coaid IN ($conf_coa_spk) AND allow_post IS TRUE
               ORDER BY coa";
         $rs_oc = $base->dbQuery($sql_oc);
 
