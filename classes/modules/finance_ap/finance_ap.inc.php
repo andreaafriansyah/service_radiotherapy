@@ -30743,7 +30743,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
         $tpl = $base->_get_tpl('pilih_coa_other.html');
         $tpl->defineDynamicBlock('row');
 
-	$conf_coa_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_others_cost_konsinyasi' ");
+	$conf_coa_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_others_cost_spk' ");
 
         $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
