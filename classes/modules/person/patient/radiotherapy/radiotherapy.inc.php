@@ -2163,15 +2163,26 @@ class Radiotherapy extends Patient
                 $timestamp = date("YmdHis");
 
 		$nama = $rs_px->fields['nama_pasien']; // contoh: "NI NYOMAN SUARTARI"
-                $parts = explode(' ', trim($nama));
-                $prefix = array_shift($parts); // "NI"
-                $nama_utama = implode(' ', $parts); // "NYOMAN SUARTARI"
+                $parts = explode(' ', $nama);
+		if (count($parts) === 1) {
+		    // hanya 1 kata -> duplikasi, contoh "MAMAN" jadi "MAMAN^MAMAN"
+		    $prefix = $parts[0];
+		    $nama_utama = $parts[0];
+		} else {
+		    $prefix = array_shift($parts);
+		    $nama_utama = implode(' ', $parts);
+		} 
                 $nama_hl7 = $nama_utama . '^' . $prefix;
 
 		$nama_dokter = $rs_px->fields['nama_dokter'];
 		$parts_dr = explode(' ', trim($nama_dokter));
-                $prefix_dr = array_shift($parts_dr); // "NI"
-                $nama_utama_dr = implode(' ', $parts_dr); // "NYOMAN SUARTARI"
+                if (count($parts_dr) === 1) {
+ 		    $prefix_dr = $parts_dr[0];
+		    $nama_utama_dr = $parts_dr[0];
+		} else {
+		    $prefix_dr = array_shift($parts_dr);
+		    $nama_utama_dr = implode(' ', $parts_dr);
+		} 
                 $nama_hl7_dr = $nama_utama_dr . '^' . $prefix_dr;
 
 		switch ($rs_px->fields['status']) {
