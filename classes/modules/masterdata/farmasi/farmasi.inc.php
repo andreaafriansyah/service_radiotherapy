@@ -151,6 +151,13 @@ class Farmasi extends MasterData
 			$tpl->defineDynamicBlock('row');
 			$tpl->defineDynamicBlock('row2');
 		 }
+
+	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($xls != 'yes') ?  $header_print : '',
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+     	));
 		 
 		 $btn_search = $this->get_var('btn_search');
 		
@@ -4487,8 +4494,10 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			ORDER BY a.kode_brg, b.isikecil";
 		$rs = $base->dbQuery($sql);
 
+     		$header_excel = $this->temp_kop_excel($base);
 		$tpl->assign(array(
 			'TITLE' => 'Masterdata Barang Satuan',
+			'header_excel' => $header_excel,
 		));
 
 		$tpl->defineDynamicBlock(array('row'));

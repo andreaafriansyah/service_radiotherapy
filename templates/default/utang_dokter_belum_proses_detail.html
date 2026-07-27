@@ -39,19 +39,15 @@ form fieldset div span{
   <input type="button" value="Excel"  onclick="to_excel();">
 </div> -->
 
-<div id="lhd" class="excel-only" style="display:none; margin-top:0px;">
-    <div id="lhd" style="margin-top: 0px;">
-        <div class="ttl" style="margin-left: 10px ; margin-top: -5px; float: right;">
-                <span class="nme">Aging AP Dokter Belum Diverifikasi Registered</span><br>
-		<span class="nme">{RS NAME}</span><br>
-                <span>Periode : {VTGL1}</span>
-        </div>
-    </div>
-</div>
-
 <div class="general-container">
-  <!-- BEGIN DYNAMIC BLOCK: search -->
-<table style="width: 100%;" class="typ1 strp">
+  <!-- BEGIN DYNAMIC BLOCK: excelonly -->
+  <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+	{header_excel}
+	<div style="font-size:13pt;">{TITLE}</div>
+	<div style="font-size:11pt;">{PERIODE}</div>
+  </div>
+  <!-- END DYNAMIC BLOCK: excelonly -->
+<table style="width: 100%;" class="typ1 strp" style="font-size: 8pt; font-family: 'Tw Cen MT', sans-serif;">
     <thead>
     	<tr>
     		<th width="2%">No</th>

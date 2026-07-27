@@ -17564,7 +17564,9 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$inifax = $base->dbGetOne($sql);
 		$sql = "SELECT data FROM configs_rs WHERE confname='ar_jabatan_finance'";
 		$jabfin = $base->dbGetOne($sql);
-		
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ass_staff_ketua_keuangan'";
+		$kadiv_keuangan = $base->dbGetOne($sql);
 				
 		$tpl->assign(array(
 			'STAF' => $staf,
@@ -17572,6 +17574,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 			'COMPANY_PHONE' => $iniphone,
 			'COMPANY_FAX' => $inifax,
 			'JABFIN' => $jabfin,
+			'VKADIV' => $kadiv_keuangan,
 		));
 		
 		$is_excel = $this->get_var('is_excel');
@@ -17599,6 +17602,30 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$fax   =  $base->dbGetOne("select data from configs where confname='company_fax'");
 		$city    =  $base->dbGetOne("select data from configs where confname='city'");
 		$provinsi=  $base->dbGetOne("select data from configs where confname='provinsi'");
+		$direktur=  $base->dbGetOne("select data from configs where confname='nama_direktur'");
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ifirm_kadiv_ttd_ar'";
+		$ifirm_kadiv_ttd_ar = $base->dbGetOne($sql);
+		$arr_kadiv_ttd_ar = explode(',', $ifirm_kadiv_ttd_ar);
+
+		$is_kadiv_format = ($ifirm_kadiv_ttd_ar == '0') || in_array($coid, $arr_kadiv_ttd_ar);
+
+		if ($is_kadiv_format) {
+			$vttd_block = '
+				<u><b>'.$kadiv_keuangan.'</b></u><br>
+				KaDiv Keuangan<br>
+				<i style="font-size: 0.9em;">'.$direktur.' (Direktur RS)</i>
+			';
+		} else {
+			$vttd_block = '
+				<u><b>'.$direktur.'</b></u><br>
+				Direktur RS<br>
+			';
+		}
+
+		$tpl->assign(array(
+			'VTTD_BLOCK' => $vttd_block,
+		));
 	
         if($isinp=='t'){
             $tnama      = 'Pasien';
@@ -17617,13 +17644,55 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		  'VFAX'    => $fax,
 		  'VCITY'     => $city,
           'NAMAT'     => $tnama,
-		  'VPROV'     => $base->getLang($provinsi)
+		  'VPROV'     => $base->getLang($provinsi),
+		  'VDIREKTUR' => $direktur
 		));
-		
+
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$source_esign = 'print_invoice_kwitansi';
+		$sql_esign = "SELECT
+		    json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+		  , (CASE
+		      WHEN bool_and(ay.signer_status = 1) THEN 2
+		      WHEN bool_or(ay.signer_status = 1) THEN 1
+		      WHEN ax.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status
+		  , json_agg(DISTINCT jsonb_build_object('signer_id', aym.pid, 'signer_name_real', azm.name_real, 'sign_url', aym.sign_url)) AS data_signer_meterai
+		  , (CASE
+		      WHEN bool_and(aym.signer_status = 1) THEN 2
+		      WHEN bool_or(aym.signer_status = 1) THEN 1
+		      WHEN axm.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status_meterai
+		  FROM (SELECT {$gaaid}::int AS gaaid) base
+		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
+		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+		  LEFT JOIN person az ON ay.pid = az.pid
+		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}'
+		  LEFT JOIN esign_document_signer aym ON axm.edid = aym.edid
+		  LEFT JOIN person azm ON aym.pid = azm.pid
+		  GROUP BY ax.edid, axm.edid";
+		$rs_esign = $base->dbQuery($sql_esign);
+		loadClass('modules.e_sign');
+		$e_s = new e_sign($base, '_dummy');
+		$esign_print = $this->get_var('esign_print', 'f', 'txt');
+		$tpl->assign(array(
+		  'VUSERID_ESIGN' => $this->S['userdata']->pid,
+		  'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs_esign->fields['esign_status']] ?: '-',
+		  'VDATA_ESIGN' => $rs_esign->fields['esign_status'].'||'.$rs_esign->fields['data_signer'],
+		  'VSTATUS_ESIGN_METERAI' => $e_s->status_req_disp[$rs_esign->fields['esign_status_meterai']] ?: '-',
+		  'VDATA_ESIGN_METERAI' => $rs_esign->fields['esign_status_meterai'].'||'.$rs_esign->fields['data_signer_meterai'],
+		  'VREFF_ID' => $gaaid,
+		  'VSOURCE_ESIGN' => $source_esign,
+		  'RANDOM_ID' => uniqid('',true),
+		));
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+
 		$this->tpl =& $tpl;
-	}/*}}}*/  	
+	}/*}}}*/
 	//---------------------------------------------------------------------------ss
-	
+
 		function sub_ajax_update_bank($base) {
 				$base->db->debug =true;
 				$glid   = $this->get_var("glid", "", "int");

@@ -454,7 +454,7 @@
 
             $cek_req = $base->dbGetOne("SELECT status FROM request_reuse WHERE rreid = $rreid");
 
-            if($cek_req != '0'){
+            if($cek_req != '0' && $cek_req != '2'){
                 $dtJSON[] = array(
                     'status'    => 'failed',
                     'result'    => 'Request sudah di-approve, tidak bisa melakukan pembatalan request',

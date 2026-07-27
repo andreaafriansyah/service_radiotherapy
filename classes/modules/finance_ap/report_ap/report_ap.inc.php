@@ -840,6 +840,13 @@ class report_ap extends finance_ap
 				$tpl = $base->_get_tpl('laporan_pengajuan_pembayaran_pbf_prn_2.html');
 		}
 
+		$header_print = $this->temp_kop_surat($base);
+    		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+      			'header_print' => ($exc != 't') ? $header_print : '',
+      			'header_excel' => ($exc == 't') ? $header_excel : '',
+    		));
+
 		$tpl->defineDynamicBlock('row');
 		$arr_tgl_awal = explode('-', $sdate);
 		$tgl_awal = $arr_tgl_awal[2].'-'.$arr_tgl_awal[1].'-'.$arr_tgl_awal[0];
