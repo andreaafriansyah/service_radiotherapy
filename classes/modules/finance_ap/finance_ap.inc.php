@@ -13460,12 +13460,20 @@ $pilih		= "";
     else
       $tpl  = $base->_get_tpl('finance_aging_ap_new.html');
 
+    //coaid_ap
+    $coaid_ap = $this->get_var('coaid_ap', null, 'int');
+    if($coaid_ap && $coaid_ap != -2){
+    	$addTitle = $base->dbGetOne("SELECT coacode||' '||coaname FROM gl_coa WHERE coaid = $coaid_ap");
+    } else {
+    	$addTitle = 'COA: All';
+    }
+
     $header_print = $this->temp_kop_surat($base);
     $header_excel = $this->temp_kop_excel($base);
     $tpl->assign(array(
       'header_print' => ($xls != 'yes') ? $header_print : '',
       'header_excel' => ($xls == 'yes') ? $header_excel : '',
-      'TITLE' => 'Aging A/P ( COA sesuai pilihan )',
+      'TITLE' => 'Aging A/P ( '.$addTitle.' )',
       'PERIODE' => 'Periode: sampai dengan tanggal: '.$sdate,
     ));
 
@@ -13473,8 +13481,6 @@ $pilih		= "";
 	    'sdate' => $sdate,
       #'edate' => $edate
     ));
-    //coaid_ap
-    $coaid_ap = $this->get_var('coaid_ap');
 
 
     if($this->get_var('from')=='terima')
