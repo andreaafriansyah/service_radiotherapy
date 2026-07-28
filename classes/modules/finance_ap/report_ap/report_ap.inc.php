@@ -251,6 +251,14 @@ class report_ap extends finance_ap
 		$sdate = $this->get_var('sdate',Date('d-m-Y'));
 		$edate = $this->get_var('edate',Date('d-m-Y'));
 		$vkode_supp = $this->get_var('kode_supp','');
+
+		$header_print = $this->temp_kop_surat($base);
+    		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+      			'header_print' => ($exc != 't') ? $header_print : '',
+      			'header_excel' => ($exc == 't') ? $header_excel : '',
+			'PERIODE' => 'Periode : '.$sdate.' s/d '.$edate,
+    		));
 		
 		$rs_supp = $base->dbQuery("SELECT nama_supp, kode_supp FROM mst_supplier");
 		$cb_supp = $rs_supp->getMenu2('kode_supp',$vkode_supp,true,false,1,'id="kode_supp"');
