@@ -1063,11 +1063,12 @@ class list_order extends laboratory
 				$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
 				if($sysmex_mode == 't')
 				{
-					$wsf = $this->_write_sysmax_file($base, $locid, 'NW');
+					$stat = 'NW';
+					$wsf = $this->_write_sysmax_file($base, $locid, $stat);
                                         if ($wsf == 'Success, write sysmax file')
                                         {
                                                 $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
-                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert) VALUES ({$locid}, '{$no_reg}',now());");
+                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');");
                                         }
 				}
 			}
@@ -1190,11 +1191,12 @@ class list_order extends laboratory
 					if($cek_kategori_order != 't'){
 						$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
 						if($sysmex_mode == 't'){
-            						$wsf = $this->_write_sysmax_file($base, $locid, 'NW','');
+							$stat = 'NW';
+            						$wsf = $this->_write_sysmax_file($base, $locid, $stat,'');
 							if ($wsf == 'Success, write sysmax file')
                                                         {
                                                                 $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
-                                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert) VALUES ({$locid}, '{$no_reg}',now());");
+                                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');");
                                                         }
           					}
 					}
@@ -4932,18 +4934,32 @@ class list_order extends laboratory
                     $stat = 'NW';
                   }
 
+		  /*if($this->S['userdata']->pid == 1 && in_array($locid, [1403408,1403371,1396032])){
+		  	$stat = 'NW';
+		  }*/
+
 
             	$wsf = $this->_write_sysmax_file($base, $locid, $stat);
-                if ($wsf){
-    			die("<script language='javascript'>
+                if ($wsf == "Success, write sysmax file"){
+			$no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
+			$sqlu = "INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');";
+            		$ok = $base->dbquery($sqlu);
+			die("<script language='javascript'>
+			alert('$wsf');
                         window.location.replace('?row=$row&mod=laboratory_list_order_edit&locid=$locid&action=edit&".MYSID."');
                         window.close();
                     </script>");
-                }
+		} else {
+			die("<script language='javascript'>
+			alert('$wsf')
+                        window.location.replace('?row=$row&mod=laboratory_list_order_edit&locid=$locid&action=edit&".MYSID."');
+                        window.close();
+                    </script>");
+		}
             }
             
             $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
-            $sqlu = "INSERT INTO bridging_lis(no_order,no_reg,waktu_insert) VALUES ({$locid}, '{$no_reg}',now());";
+            $sqlu = "INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');";
             $wsf = $base->dbquery($sqlu);
 
             if ($wsf)
