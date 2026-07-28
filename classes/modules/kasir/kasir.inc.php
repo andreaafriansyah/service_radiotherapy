@@ -28300,7 +28300,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
 							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
 							when bpr.bphid = 8 then tft.service_code
-							when bpr.bphid = 2 then 'ALT '||bpr.base_id -- FT-144265-TC51421
+							when bpr.bphid = 2 then eq.shortname 
 							when bpr.bphid = 10 AND bpr.title LIKE '%kepala%' then ot.service_code
 							when bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code_resu
 							when bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code_ass_dr
@@ -28310,6 +28310,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when bpr.bphid IN (12, 13) then ot.service_code_alat
 							when bpr.bphid = 1 AND bpr.description LIKE '%Administrasi%' then ts.service_code
 							when bpr.bphid = 7 then hc.service_code
+							WHEN bpr.bphid = 53 then rts.service_code
 							else bpr.base_id::varchar end ) as servicecode
 							, bpr.bphid
 							{$jns_detail_select_desc}
@@ -28421,6 +28422,8 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							left join tarif_statis ts ON bpr.base_id = ts.tsid
 							left join tariff_type tft ON pd.ttid = tft.ttid
 							left join hotel_class hc ON bpr.base_id = hc.hcid
+							left join equipment eq ON bpr.base_id = eq.eqid
+							left join radio_therapy_setup rts ON bpr.base_id = rts.rtsid
 							left join (
 								select 
 									bprid,
@@ -28434,7 +28437,6 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 						where
 							1=1 and
 							bpr.regpid = " . $regpid . "
-							and bpr.bphid NOT IN (7)
 							--and numcount > 0
 							{$jns_detail_where}
 						order by
