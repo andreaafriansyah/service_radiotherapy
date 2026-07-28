@@ -154,11 +154,11 @@ class report_bill_uncheck extends report
 		}
 		
 	
-		$save_to_excel = '<input type="button" value = "Excel" onClick="window.location.replace(\'?mod=report_bill_uncheck&tgl1='.$start.'&tgl2='.$end.'&is_excel=1&'.MYSID.'\');"  class="buttons">';
+		$save_to_excel = '<input class="btn btn-default" type="button" value = "Excel" onClick="window.location.replace(\'?mod=report_bill_uncheck&tgl1='.$start.'&tgl2='.$end.'&is_excel=1&'.MYSID.'\');"  class="buttons">';
 				
 		$tpl->assign(array(
 		'JUDUL'		    =>	$base->getLang('Laporan Uncheck Bill'),
-		'PERIODA'		=>	$base->getLang('Perioda'),
+		'PERIODA'		=>	$base->getLang('Periode'),
 		'norm'			=>	$base->getLang('No. RM'),
 		'nama'			=>	$base->getLang('Nama Pasien'),
 		'noreg'			=>	$base->getLang('No. Registrasi'),
