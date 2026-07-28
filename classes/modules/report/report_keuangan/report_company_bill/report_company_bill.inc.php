@@ -18300,7 +18300,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         $rs->moveNext();
     }
 
-		$tot_all = 'Rp.'.$this->format_money($base,$tot_amount+($rs_ppn->fields['credit'] - $rs_pph->fields['debet']));
+	    $tot_all = 'Rp.'.$this->format_money($base, ceil($tot_amount + ($rs_ppn->fields['credit'] - $rs_pph->fields['debet'])));	
 
 	    $sql_rs="select data from configs where confname='company_name'";
 	    $rs_name=$base->dbGetOne($sql_rs);
@@ -18310,8 +18310,8 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			'VTOT_AMOUNT' => 'Rp.'.$this->format_money($base,$tot_amount),
 			'VPELANGGAN' => $pelanggan,
 			'VINV' => $invoice,
-			'VPPN' => 'Rp. '.$this->format_money($base,$rs_ppn->fields['credit']),
-			'VPPH' => 'Rp. '.$this->format_money($base,$rs_pph->fields['debet']),
+			'VPPN' => 'Rp. '.$this->format_money($base, ceil($rs_ppn->fields['credit'])),
+			'VPPH' => 'Rp. '.$this->format_money($base, ceil($rs_pph->fields['debet'])),
 			'VTOT_ALL' => $tot_all,
 
 			'VGAAID' 	=> $gaaid,
