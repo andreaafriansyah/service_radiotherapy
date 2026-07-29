@@ -3626,6 +3626,12 @@ UNION SELECT 'Direktur RS', '4'";
       $tpl->assign(array('xls' => ''));
     }
     
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+        'header_print' => ($exc != 't') ? $header_print : '',
+        'header_excel' => ($exc == 't') ? $header_excel : '',
+    ));
      
     // sek kosong pada variable yang tidak dipakai
     if($jenis_laporan == 'obat' || $jenis_laporan == 'obat_new') 
@@ -3857,7 +3863,12 @@ UNION SELECT 'Direktur RS', '4'";
       'VIEWPASIENKONSI'=> $jenis_laporan == 'pasien_konsi' ? 'style="display:none"' : '',
       'SID'=> MYSID,
     ));
-    
+
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] START
+    $tgl1_periode = $tgl1;
+    $tgl2_periode = $tgl2;
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] END
+
     $tgl1 = explode("-",$tgl1);
     $tgl2 = explode("-",$tgl2);
     
@@ -4569,6 +4580,14 @@ WHERE a.bphid IN (16,29,30,40,43)
     header('Content-Disposition: attachment; filename=Laporan_Penjualan_Obat_dan_Alkes.csv');
 
     $out = fopen('php://output', 'w');
+
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] START
+    fputcsv($out, [strip_tags($this->temp_kop_excel($base))]);
+    fputcsv($out, [$title]);
+    fputcsv($out, [$base->getLang('Periode').' : '.$tgl1_periode.' s.d. '.$tgl2_periode]);
+    fputcsv($out, [$kodeKat]);
+    fputcsv($out, []);
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] END
 
     // header kolom
     fputcsv($out, [

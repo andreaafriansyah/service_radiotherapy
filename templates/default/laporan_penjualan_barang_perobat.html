@@ -30,13 +30,14 @@ function show_detail(noreg, no_resep)
 <!-- END DYNAMIC BLOCK: xls -->
 
 <div id="previews">
-<h2>
-    {TITLE} <br />
-    
-    <span>{Periode Tanggal} : {VTGL1} s.d. {VTGL2}</span><span>{kategori_barang}</span>
-</h2>
+<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_print}
+        <div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{TITLE}</div>
+        <div style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">{Periode Tanggal} : {VTGL1} s.d. {VTGL2}</div>
+        <div style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">{kategori_barang}</div>
+</div>
 
-<table width="100%" class="bdr1 pad" border="1">
+<table width="100%" class="bdr1 pad" border="1" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
     <thead>
     <tr>
 	<th rowspan="2">No</th>
@@ -99,7 +100,7 @@ function show_detail(noreg, no_resep)
     </tbody>
 </table>
 <br>
-<table width="100%" class="cleared">
+<table width="100%" class="cleared" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
   <tr>
 		<td width="40%"></td>
 		<td width="30%" align="center" style="vertical-align: bottom;">
