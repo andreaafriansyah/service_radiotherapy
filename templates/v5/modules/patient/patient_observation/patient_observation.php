@@ -231,11 +231,16 @@
       $rsbentuk  = $base->dbquery($sqlbentuk);
       $cbbentukmakanan = $rsbentuk->getMenu2('bentuk_makanan', $def_bentuk, true, false, 0, "class='form-control' id='bentuk_makanan'");
 
-      $arr_alergi = array('Susu', 'Susu dan Olahan', 'Telur', 'Telur dan Olahan', 'Ikan', 'Seafood', 'Kacang-kacangan');
-      $cbalergi = '<select id="alergi" name="alergi" class="form-control" style="width: 100%;"><option value=""></option>';
+      $arr_alergi = array('Tidak ada', 'Susu', 'Susu dan Olahan', 'Telur', 'Telur dan Olahan', 'Ikan', 'Seafood', 'Kacang-kacangan');
+
+      $cbalergi = '<select id="alergi" name="alergi" class="form-control" style="width: 100%;">';
+      if (empty($def_alergi)) {
+	      $def_alergi = 'Tidak ada';
+      }
+
       foreach($arr_alergi as $val) {
-          $sel = ($def_alergi == $val) ? 'selected' : '';
-          $cbalergi .= '<option value="'.$val.'" '.$sel.'>'.$val.'</option>';
+	      $sel = ($def_alergi == $val) ? 'selected' : '';
+	      $cbalergi .= '<option value="'.$val.'" '.$sel.'>'.$val.'</option>';
       }
       $cbalergi .= '</select>';
 
