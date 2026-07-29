@@ -4693,16 +4693,16 @@
             ));
             $addSQL = '';
             if ($key)
-                $addSQL = "AND (LOWER(b.pid) LIKE lower('%".$key."%') OR LOWER(c.name_real) LIKE LOWER('%".$key."%'))";
+                $addSQL = " AND (LOWER(b.pid) LIKE lower('%".$key."%') OR LOWER(c.name_real) LIKE LOWER('%".$key."%'))";
 
             if ($room)
-                $addSQL .= "AND d.room_prefix = '$room'";
+                $addSQL .= " AND d.room_prefix = '$room'";
 
             if ($dokter)
-                $addSQL .= "AND b.doctor_id = '$dokter'";
+                $addSQL .= " AND b.doctor_id = '$dokter'";
 
             if ($klinik)
-                $addSQL .= "AND b.current_dept_nr = '$klinik'";
+                $addSQL .= " AND b.current_dept_nr = '$klinik'";
 
             if($pid) 
                 $addSQL .= " AND b.pid='$pid'";
@@ -4712,10 +4712,10 @@
                 $addSQL  .= " AND (upper(c.name_real) like upper('%$nama_pasien%') OR  upper(b.nama_bebas) like upper('%$nama_pasien%'))  ";
 
             if ($tanggal != '' && $bulan != ''){
-                $addSQLx = "AND date(b.reg_date) = date('$tanggalbulantahun')";
+                $addSQLx = " AND date(b.reg_date) = date('$tanggalbulantahun')";
             }else{
               if ($bulan != ''){
-                $addSQLx = "AND date_part('month',date(b.reg_date)) = ".$bulan."AND date_part('year',date(b.reg_date)) = ".$tahun;
+                $addSQLx = " AND date_part('month',date(b.reg_date)) = ".$bulan." AND date_part('year',date(b.reg_date)) = ".$tahun;
               }else{
                 $addSQLx = '';
               }
@@ -4740,7 +4740,7 @@
             // echo $bulan;
 
         if ($from == 'ido')
-                $addSQL .= "AND b.current_dept_nr IN (5,9, 18, 250, 261, 299, 300, 304, 307, 309, 310)";
+                $addSQL .= " AND b.current_dept_nr IN (5,9, 18, 250, 261, 299, 300, 304, 307, 309, 310)";
 
             if ($room == 'ICU' || $room == 'NICU' || $room == 'PICU')
                 $sql = "SELECT a.pid, c.name_real, a.no_reg, a.reg_date, a.discharge_date, (CASE WHEN a.is_inpatient IS TRUE THEN 'IP' ELSE 'OP' END) AS type_kunjungan,
