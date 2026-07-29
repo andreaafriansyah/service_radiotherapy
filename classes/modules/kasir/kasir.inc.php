@@ -3889,7 +3889,7 @@ if ($this->S['userdata']->pid == 1) {
     //edited nirwan 24 des 2008
   function sub_bayar_pasien($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    #if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bill_pembayaran_pasien_detail.html');
     $tpl_dep = $tpl->defineDynamicBlock('dep');
 		
@@ -4067,7 +4067,10 @@ if ($this->S['userdata']->pid == 1) {
 	$deposit_paket = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid");
 	$bayar_deposit_paket = $hutang - $deposit;
 	$tpl_dep->defineDynamicBlock('row_deposit_paket');
-	$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
+	#$sql = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2 AND amount <= $deposit_paket";
+	$sql = "select dpnya.bpdid, (dpnya.amount - dpnya.amount_pengembalian) as amount, dpnya.description
+		  from (SELECT bpdid, amount, coalesce((select SUM(amount) from bill_patient_payback WHERE pid = $pid and deposit_type = 'paket'),0) as amount_pengembalian, description FROM bill_patient_deposit WHERE pid = $pid AND deposit_type = 2) as dpnya
+		 where (dpnya.amount - dpnya.amount_pengembalian) <= $deposit_paket";
 	$rs_dp_paket = $base->dbQuery($sql);
 
 	if($rs_dp_paket->EOF){
@@ -28297,7 +28300,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
 							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
 							when bpr.bphid = 8 then tft.service_code
-							when bpr.bphid = 2 then 'ALT '||bpr.base_id -- FT-144265-TC51421
+							when bpr.bphid = 2 then eq.shortname 
 							when bpr.bphid = 10 AND bpr.title LIKE '%kepala%' then ot.service_code
 							when bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code_resu
 							when bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code_ass_dr
@@ -28307,6 +28310,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when bpr.bphid IN (12, 13) then ot.service_code_alat
 							when bpr.bphid = 1 AND bpr.description LIKE '%Administrasi%' then ts.service_code
 							when bpr.bphid = 7 then hc.service_code
+							WHEN bpr.bphid = 53 then rts.service_code
 							else bpr.base_id::varchar end ) as servicecode
 							, bpr.bphid
 							{$jns_detail_select_desc}
@@ -28418,6 +28422,8 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							left join tarif_statis ts ON bpr.base_id = ts.tsid
 							left join tariff_type tft ON pd.ttid = tft.ttid
 							left join hotel_class hc ON bpr.base_id = hc.hcid
+							left join equipment eq ON bpr.base_id = eq.eqid
+							left join radio_therapy_setup rts ON bpr.base_id = rts.rtsid
 							left join (
 								select 
 									bprid,
@@ -28431,7 +28437,6 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 						where
 							1=1 and
 							bpr.regpid = " . $regpid . "
-							and bpr.bphid NOT IN (7)
 							--and numcount > 0
 							{$jns_detail_where}
 						order by

@@ -5803,7 +5803,8 @@ $pilih		= "";
             'VNAMA_SUPP' => "", 'VDUE_DATE' => "", 'VPO_AMOUNT' => "", 'VSUPP_INVOICE' => "",
             'VCURR_PO' => "", 'VCURR_RATE' => "", 'DUE7' => "", 'DUE14' => "", 'DUE21' => "",
             'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'DUE90' => "" ,'VKET_PO' => "", 'VKET_AP' => "",
-            'VPPN_RP' => "", 'VPPH_RP'=> "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
+            'VPPN_RP' => "", 'VPPH_RP'=> "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "",
+            /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START */ 'VOTHER_COST_COAID' => "", 'VOTHER_COST_COA_TEXT' => "", /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END */ 'VGRAND_TOTAL' => "",
             'HIDE3' => ($act == '2') ? "display:none;" : "", 'HIDE5' =>
             "style='display:none;'", 'VCMD' => ($act == '2') ? "act_update_ap_consignee" :
             "input_ap_consignee_act", 'VACT' => $act, 'VSTATUS' => $status, 'SID' => MYSID));
@@ -5952,6 +5953,10 @@ $pilih		= "";
 
             $ppn_rp = $base->dbGetOne("SELECT debet FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=3") *1;
             $other_cost = $base->dbGetOne("SELECT debet FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=4") *1;
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+            $other_cost_coaid = $base->dbGetOne("SELECT coaid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=4") * 1;
+            $other_cost_coa_text = ($other_cost_coaid > 0) ? $base->dbGetOne("SELECT (coacode || ' - ' || coaname) FROM gl_coa WHERE coaid=" . $other_cost_coaid) : "";
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
             $diskonnya = $base->dbGetOne("SELECT SUM(credit)  FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=2")*1;
             $grand_total = $subtotal + $ppn_rp + $other_cost;
             $ppn_persen = round(($ppn_rp / ($subtotal-$diskonnya)) * 100);
@@ -5964,7 +5969,11 @@ $pilih		= "";
                 $gcode . '</a> A/P#' . $apcode;
 
             $tpl->assign(array('VPPN_RP' => $ppn_rp, 'VPPN_PERSEN' => $ppn_persen,
-                'VOTHER_COST' => $other_cost, 'VGRAND_TOTAL' => $grand_total, 'VGLTDID_PPN' => $base->
+                'VOTHER_COST' => $other_cost,
+                /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START */
+                'VOTHER_COST_COAID' => $other_cost_coaid, 'VOTHER_COST_COA_TEXT' => $other_cost_coa_text,
+                /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END */
+                'VGRAND_TOTAL' => $grand_total, 'VGLTDID_PPN' => $base->
                 dbGetOne("SELECT gltdid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=3"),
                 'VGLTDID_OTHER' => $base->dbGetOne("SELECT gltdid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=4"),
                 'VGLTDID_TOTAL' => $base->dbGetOne("SELECT gltdid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=6"),
@@ -6302,6 +6311,9 @@ $pilih		= "";
         $note = $this->get_var('ket_ap');
         $ppn_rp = $this->get_var('ppn_rp');
         $other_cost = $this->get_var('other_cost', '0');
+        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+        $other_cost_coaid = $this->get_var('other_cost_coaid', '0', 'int');
+        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
 				$diskon_rp = $this->get_var('diskon_rp');
 
 				$grand_total = $this->get_var('grand_total', '0');
@@ -6570,12 +6582,14 @@ $pilih		= "";
         {
             if ($ok)
             {
-                $coaid = $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
+                // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+                $coaid = ($other_cost_coaid > 0) ? $other_cost_coaid : $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
+                // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
 
-                $sql = "INSERT INTO gl_transdetail 
+                $sql = "INSERT INTO gl_transdetail
                         (gltid,gttid ,coaid ,debet ,debet_curr, curr_rate, detailnote ,modify_id,create_id ,trans_date ,gcid ,
-                        coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code) 
-                        VALUES 
+                        coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code)
+                        VALUES
                         (" . $gltid . ",6," . $coaid . "," . $other_cost . "," . $other_cost .
                     "," . $curr_rate . ",
                         'A/P Purchasing Consignee PO#" . $kode_po . " FAKTUR#" .
@@ -6852,6 +6866,9 @@ $pilih		= "";
     $note           = $this->get_var('ket_ap');
     $ppn_rp         = $this->get_var('ppn_rp');
     $other_cost     = ($this->get_var('other_cost')=='')?'0':$this->get_var('other_cost');
+    // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+    $other_cost_coaid = $this->get_var('other_cost_coaid', '0', 'int');
+    // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
     $grand_total    = ($this->get_var('grand_total')=='')?'0':$this->get_var('grand_total');
     
     //var_dump("<pre>",$kode_detail,$gltdid_ppn,$gltdid_other,$gltdid_total,$status,"</pre>");
@@ -6940,10 +6957,15 @@ $pilih		= "";
     {
         if($ok)
         {
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+            $coaid_other_cost = ($other_cost_coaid > 0) ? $other_cost_coaid : $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
+
             if($gltdid_other!='')
             {
-                $sql="UPDATE gl_transdetail 
-                      SET debet=".$other_cost.",
+                $sql="UPDATE gl_transdetail
+                      SET coaid=".$coaid_other_cost.",
+                          debet=".$other_cost.",
                           debet_curr=".$other_cost.",
                           detailnote='A/P Purchasing Consignee PO#".$kode_po." FAKTUR#".$faktur_pajak." OTHER COST',
                           modify_id=".$pid.",
@@ -6957,17 +6979,15 @@ $pilih		= "";
             }
             else
             {
-                $coaid=$base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
-            
-                $sql="INSERT INTO gl_transdetail 
+                $sql="INSERT INTO gl_transdetail
         					(gltid,gttid ,coaid ,debet ,debet_curr, curr_rate, detailnote ,modify_id,create_id ,trans_date ,gcid ,
-        					coid ,gttid_type ,other_date ,other_code ,other_text, reff_date, other_reff_code) 
-        					VALUES 
-        					(".$gltid.",6,".$coaid.",".$other_cost.",".$other_cost.",".$curr_rate.",
+        					coid ,gttid_type ,other_date ,other_code ,other_text, reff_date, other_reff_code)
+        					VALUES
+        					(".$gltid.",6,".$coaid_other_cost.",".$other_cost.",".$other_cost.",".$curr_rate.",
                             'A/P Purchasing Consignee PO#".$kode_po." FAKTUR#".$faktur_pajak." OTHER COST',".$pid.",".$pid.",'".$tgl_ap."',".$gcid.",
         					".$coid.",4,'".$tgl_faktur."','".$supp_invoice."','".$faktur_pajak."','".$tgl_due."','".$kode_po."')";
             }
-            
+
             $ok=$base->dbQuery($sql);
         }
     }
@@ -13440,13 +13460,27 @@ $pilih		= "";
     else
       $tpl  = $base->_get_tpl('finance_aging_ap_new.html');
 
+    //coaid_ap
+    $coaid_ap = $this->get_var('coaid_ap', null, 'int');
+    if($coaid_ap && $coaid_ap != -2){
+    	$addTitle = $base->dbGetOne("SELECT coacode||' '||coaname FROM gl_coa WHERE coaid = $coaid_ap");
+    } else {
+    	$addTitle = 'COA: All';
+    }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($xls != 'yes') ? $header_print : '',
+      'header_excel' => ($xls == 'yes') ? $header_excel : '',
+      'TITLE' => 'Aging A/P ( '.$addTitle.' )',
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$sdate,
+    ));
+
     $tpl->assign(array(
 	    'sdate' => $sdate,
-	    'header_excel' => ($xls)?$this->temp_kop_excel($base):''
       #'edate' => $edate
     ));
-    //coaid_ap
-    $coaid_ap = $this->get_var('coaid_ap');
 
 
     if($this->get_var('from')=='terima')
@@ -26213,7 +26247,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 
   function sub_input_ap_spk ($base)/*{{{*/
   {
-   if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+   //if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_input_ap_spk.html');
 
@@ -26345,7 +26379,10 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
         }elseif ($rs->fields['gttid_type'] == 3){
           $gaa['ppn_val'] = $rs->fields['debet'] - $rs->fields['credit'];
         }elseif ($rs->fields['gttid_type'] == 4){
+          // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
           $gaa['biaya_transport'] = $rs->fields['debet'] - $rs->fields['credit'];
+          $gaa['coaid_biaya_transport'] = $rs->fields['coaid'];
+          // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
         }elseif ($rs->fields['gttid_type'] == 5){
           $gaa['odp'] = $rs->fields['credit'] - $rs->fields['debet'];
           $mysubtot -= $gaa['odp'];
@@ -26619,6 +26656,12 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     }
 
     $gaa['biaya_transport'] = $this->get_var('biaya_transport',$gaa['biaya_transport']);
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+    $gaa['coaid_biaya_transport'] = $this->get_var('coaid_biaya_transport',$gaa['coaid_biaya_transport'],'int');
+    $gaa['coaid_biaya_transport_text'] = (intval($gaa['coaid_biaya_transport']) > 0)
+      ? $base->dbGetOne("SELECT coacode || ' - ' || coaname FROM gl_coa WHERE coaid=".intval($gaa['coaid_biaya_transport']))
+      : '';
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
     $gaa['odp'] = $this->get_var('odpamount',$gaa['odp']);
     $gaa['ppn'] = $this->get_var('ppn',$gaa['ppn']);
     $gaa['ppn_val'] = $this->get_var('ppn_val',$gaa['ppn_val']);
@@ -27172,9 +27215,14 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     //Other Cost
     if ($this->get_var('biaya_transport') <> 0){
-      $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PURCHASE_TRANS_EXP' AND allow_post='t'";
-      $coaid_ppn = $base->dbGetOne($sql);
-      $rec['coaid'] = $coaid_ppn;
+      // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+      $coaid_biaya_transport = $this->get_var('coaid_biaya_transport', 0, 'int');
+      if ($coaid_biaya_transport == 0){
+        $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PURCHASE_TRANS_EXP' AND allow_post='t'";
+        $coaid_biaya_transport = $base->dbGetOne($sql);
+      }
+      $rec['coaid'] = $coaid_biaya_transport;
+      // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
       $rec['gttid_type'] = 4; //harus 4
       $rec['gttid_sub_type'] = 'SPK';
       $rec['debet'] = $this->get_var('biaya_transport') * $gcrid; //di atas blom dikali
@@ -30661,9 +30709,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
         $kode_po = $this->get_var('kode_po');
         $tpl->defineDynamicBlock('row');
 
+        $conf_coa = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_others_cost_konsinyasi' ");
+
         $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode::integer > 600000000 AND allow_post IS TRUE--coacode IN (SELECT TRIM(UNNEST(STRING_TO_ARRAY(data, ',')::VARCHAR[])) FROM configs_rs WHERE confname = 'coacode_other_cost_ap')
+              WHERE coaid IN ($conf_coa) AND allow_post IS TRUE
               ORDER BY coa";
         $rs_oc = $base->dbQuery($sql_oc);
 
@@ -30686,6 +30736,41 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $this->tpl = $tpl;
     }/*}}}*/
+
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+    public function sub_pilih_coa_other_spk($base)/*{{{*/
+    {
+        $tpl = $base->_get_tpl('pilih_coa_other.html');
+        $tpl->defineDynamicBlock('row');
+
+	$conf_coa_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_others_cost_spk' ");
+
+        $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+              FROM gl_coa
+              WHERE coaid IN ($conf_coa_spk) AND allow_post IS TRUE
+              ORDER BY coa";
+        $rs_oc = $base->dbQuery($sql_oc);
+
+        if ( $rs_oc->EOF ) {
+            $tpl->assign('row','<tr><td colspan="2">Tidak ada data</td></tr>');
+        } else {
+            while ( !$rs_oc->EOF ) {
+
+               $tpl->assignDynamic('row',array(
+                  'VCOAID' => $rs_oc->fields['coaid'],
+                  'VCOANAME' => $rs_oc->fields['coa'],
+                  'VKODE_PO' => '',
+               ));
+
+               $tpl->parseConcatDynamic('row');
+
+               $rs_oc->movenext();
+            }
+        }
+
+        $this->tpl = $tpl;
+    }/*}}}*/
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
 
   function sub_outstanding_dp($base){
 

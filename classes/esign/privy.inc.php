@@ -299,12 +299,15 @@ class privy
 		);
 	}
 
-	public function upload_and_set($file_name, $file_location, $user_data=array())
+	// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+	public function upload_and_set($file_name, $file_location, $user_data=array(), $doc_process = 0, $e_meterai = null)
 	{
 		$data = array();
 		$data['reference_number'] = $this->reference_number;
 		$data['channel_id'] = $this->cfg->esign_channel_id;
-		$data['doc_process'] = 0;
+		$data['doc_process'] = $doc_process;
+		if ($e_meterai) $data['e_meterai'] = $e_meterai;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		$data['doc_owner'] = array(
 			'privyId' => $this->cfg->esign_uploader_name,
 			'enterpriseToken' => $this->cfg->esign_uploader_token,

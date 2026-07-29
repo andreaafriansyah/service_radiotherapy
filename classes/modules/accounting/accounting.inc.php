@@ -23258,7 +23258,7 @@ function ubah(tipe)
                 }
                 //E: use_db_mirror
 
-    if($this->S['userdata']->pid==1) $base->db->debug = true;
+    //if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23439,7 +23439,7 @@ function ubah(tipe)
 
 
       	$sqlUtama =  "SELECT (CASE WHEN aa.gttid=4 OR (aa.gttid=15 AND aa.credit > 0) THEN v.ifirm_id
-                            WHEN (aa.gttid=15 AND aa.debet > 0) THEN COALESCE(x.ifirm_id, x.assurance_id)
+                            WHEN (aa.gttid=15 AND aa.debet > 0) OR aa.gttid = 16 THEN COALESCE(x.ifirm_id, x.assurance_id)
                             ELSE aa.ifirm_id END) AS myifirm_id,
                         z.regpid as myregpid,
                         date(COALESCE(z.bill_date,aa.tgl_manual)) as mybill_date,
@@ -23463,6 +23463,7 @@ function ubah(tipe)
                             (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE
                             CASE WHEN a.gttid = 63 OR(a.gttid=21 and b.gttid_sub_type='105') THEN b.reff_id 
 			    WHEN a.gttid = 65 THEN COALESCE((SELECT coid FROM mst_costumer WHERE kode_costumer = b.other_code),b.other_id)
+				WHEN a.gttid = 16 THEN b.reff_id
 				ELSE a.reff_id END END) as myreff_id,
                             a.gttid, b.debet, b.credit ,a.trans_date, 
                             (CASE WHEN a.gttid IN (4,15,21) THEN b.other_id
@@ -23496,10 +23497,11 @@ function ubah(tipe)
       END)	
                             $addSqlAr
                     ) aa
-                        LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid = 15
+                        LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid IN (15,16)
                         LEFT JOIN gl_ar_ap_jo y ON y.gajid = aa.myreff_id AND (aa.gttid = 21 OR aa.gttid = 75)
                         LEFT JOIN bill_patient z ON z.bpid = (CASE WHEN aa.gttid = 4 THEN aa.myreff_id
                                                              WHEN aa.gttid = 15 THEN x.bpid
+                                                             WHEN aa.gttid = 16 THEN x.bpid
                                                              WHEN aa.gttid = 21  AND aa.gttid_sub_type='105' THEN -1
                                                              WHEN (aa.gttid = 21 OR aa.gttid=75) THEN y.bpid END)
                         LEFT JOIN regpatient v ON (v.regpid = aa.regpid) 
@@ -23510,7 +23512,7 @@ function ubah(tipe)
                         $add_sq
                     GROUP BY myregpid, mybill_date,myifirm_id, mybill_type, mybill_no,z.bpid
                     ,v.is_inpatient ,norm, name_real, COALESCE(z.bill_date,aa.tgl_manual), aa.invoice_num, aa.tgl_manual, aa.manual_duedate,v.kode_reg,v.no_reg, v.no_sep
-                    ORDER BY myifirm_id,mybill_date";
+                    ORDER BY myifirm_id,mybill_date";	
 
       if($tipe_laporan==2) //REKAP
       {

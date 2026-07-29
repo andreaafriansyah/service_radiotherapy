@@ -1,5 +1,16 @@
 <!-- start fixed_asset_history_lokasi.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <script>
+$(document).ready(function ()
+{
+        $("#lokasi_lokasi").select2();
+        $("#lokasi_gedung").select2();
+        $("#lokasi_lantai").select2();
+});
+
+
 function check_frm(myfrm)
 {
 	//if (!checkBlank(myfrm.new_lokasi)) return false;
@@ -50,7 +61,9 @@ function changeLokasiHandler(e) {
 	<tr>
     	<td class="label">Lokasi</td>
     	<td>
-    		{VCOMBO_LOK}<input name='new_lokasi_1' type='text' id='new_lokasi_1' style='display:none;'/><!--input name="new_lokasi" type="text" id="new_lokasi" value="{FALOKASI}" /--></td>
+    		{VCOMBO_LOK}
+		<input name='new_lokasi_1' type='text' id='new_lokasi_1' style='display:none;'/><!--input name="new_lokasi" type="text" id="new_lokasi" value="{FALOKASI}" /-->
+	</td>
     </tr>
     <tr>
     	<td class="label">Gedung</td>

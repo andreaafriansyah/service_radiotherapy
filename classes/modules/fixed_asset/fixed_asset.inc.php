@@ -1902,15 +1902,15 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
     //$lok = $this->_get_combo_lokasi($base,strtolower($rs->fields['location']),'new_lokasi',true);
     $location = explode("-",$rs->fields['location']);
-    $sql_gedung = "SELECT nama_gedung,id_gedung FROM gedung_fixed_asset order by id_gedung asc";
+    $sql_gedung = "SELECT nama_gedung,id_gedung FROM gedung_fixed_asset order by nama_gedung asc";
     $rd         = $base->dbquery($sql_gedung);
     $combo_gedung = $rd->getMenu2('lokasi_gedung',$location[0],true,false,0, 'class="textbox" id="lokasi_gedung"');
 
-    $sql_lantai = "SELECT nama_lantai,id_lantai FROM lantai_fixed_asset order by id_lantai asc";
+    $sql_lantai = "SELECT nama_lantai,id_lantai FROM lantai_fixed_asset order by nama_lantai asc";
     $rl         = $base->dbquery($sql_lantai);
     $combo_lantai = $rl->getMenu2('lokasi_lantai',$location[1],true,false,0, 'class="textbox" id="lokasi_lantai"');
 
-    $sql_lokasi = "SELECT nama_lokasi, id_lokasi, dccid FROM lokasi_fixed_asset order by id_lokasi asc";
+    $sql_lokasi = "SELECT nama_lokasi, id_lokasi, dccid FROM lokasi_fixed_asset order by nama_lokasi asc";
     $rd         = $base->dbquery($sql_lokasi);
     $rd_json    = base64_encode(json_encode($rd->GetAssoc()));
     $rd->moveFirst();
@@ -2012,7 +2012,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $startdate = $this->get_var('startdate',$base->dbGetOne($sql));
     $enddate = $this->get_var('enddate',date('d-m-Y'));
     if ($startdate == '') $startdate = $enddate;
-		// if($_SESSION['userdata']->pid == '1') $base->db->debug = true;
+     //if($_SESSION['userdata']->pid == '1') $base->db->debug = true;
 
     $kode     = trim($this->get_var('kode'));
     $nfa      = $this->get_var('nfa', '', 'txt');
@@ -2684,7 +2684,7 @@ END AS jml_approvall_write_off_1,
   // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
   function sub_report_bridging_hamster($base)/*{{{*/
   {
-    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
     $is_excel = $this->get_var('xls', '', 'string');
 
     if ($is_excel == 'yes')
@@ -2785,7 +2785,7 @@ END AS jml_approvall_write_off_1,
               GROUP BY x.gfaid
             ) h ON h.gfaid = a.gfaid
             -- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
-            WHERE a.gfastatus IN (4,5)
+            WHERE a.gfastatus IN (2, 3, 4,5)
             $addsql
             ORDER BY h.tgl_approved_teramedik, a.gfaid";
 
@@ -2815,6 +2815,10 @@ END AS jml_approvall_write_off_1,
       $tpl->assign('PREVNEXT','');
     }
 
+    if ($cari == '' && $is_excel != 'yes')
+    {
+      $tpl->assign('row',"<tr align='center'><td colspan='21' bgcolor=\"#EEEEEE\">Silahkan klik Cari terlebih dahulu</td></tr>"); 
+    }else{
     $no = 1 + ($this->get_var('row',0,'int')*$base->kcfg['maxnum']);
     if($rs->EOF){
       $tpl->assign('row',"<tr align='center'><td colspan='21' bgcolor=\"#EEEEEE\">".$base->getLAng('Tidak ada data')."</td></tr>");
@@ -2850,7 +2854,7 @@ END AS jml_approvall_write_off_1,
         $no++;
       }
     } 
-    
+    }
 
     $rs_name_raw  = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
     $header_excel = '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:15pt;font-weight:bold;">' . $rs_name_raw . '</span>';

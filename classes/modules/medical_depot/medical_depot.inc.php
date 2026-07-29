@@ -4509,6 +4509,19 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
     //}
     $tpl = $base->_get_tpl('pharmacy_depot_stok_item_accounting_excel.html');
   }
+
+  	$jm = $this->get_var('h',date('H'));
+      	$mt = $this->get_var('i',date('i'));
+	$det = $this->get_var('i2',date('s'));
+	$tgl_jam = $tgl_trans." $jm:$mt:$det";
+  	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($is_excel != 1) ? $header_print : '',
+        	'header_excel' => ($is_excel == 1) ? $header_excel : '',
+		'PERIODE' => 'Periode: sampai dengan '.$tgl_jam,
+	));
+
 	//saveexcel
 	$add_link = '';
 	$arr = $this->P;
@@ -4708,7 +4721,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     $tpl->assign(array(
 	'VMOD'            => $vmod,
 	'VFROM'           => $from,
-	'LIST'            => $base->getLang('Stok Barang Di Ruangan'),
+	'LIST'            => ($is_breakdown) ? $base->getLang('Stok Barang Di Ruangan (Detail Gudang)') : $base->getLang('Stok Barang Di Ruangan'),
 	'MODE'            => $mode,
 	'VKODE_BRG'       => $kode_brg,
 	'VNAMA_BRG'       => $nama_brg,

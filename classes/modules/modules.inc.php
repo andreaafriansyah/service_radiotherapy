@@ -3089,7 +3089,15 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     $filename = $path.$lab_order.'.txt';
     $now = date("YmdHis");
 
-
+    # kalo masih ada file NW jangan update jadi RP, NW aja biar diambil dulu sama LIS nya
+    if(file_exists($filename)){
+	$existing = file_get_contents($filename);
+	if (preg_match('/order_control=(\w+)/', $existing, $m)) {
+		if ($m[1] === 'NW') {
+			$status = 'NW';
+		}
+	}
+    }
 
     //$msg_id = 'O'.str_pad($msg_id,2,'0', STR_PAD_LEFT);
     $msg_id = 'O01';
@@ -3113,7 +3121,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
     fclose($handle);
 
-    if($from == 'modul_pasien'){
+    /*if($from == 'modul_pasien'){
       $path1 = '/var/www/teramedikv5/sysmex/';
     }else{
     	$path1 = $base->kcfg['basedir'].'sysmex/';
@@ -3151,7 +3159,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     else
       $msg = "Success, write sysmax file";
 
-    fclose($handle1);
+    fclose($handle1);*/
     //die(); 
 	return $msg;
     

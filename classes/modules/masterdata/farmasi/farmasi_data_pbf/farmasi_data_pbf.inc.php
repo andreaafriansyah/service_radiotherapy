@@ -67,6 +67,7 @@ class farmasi_data_pbf extends Farmasi
 			$from_lab = 't';
 		//echo 'order:'.$orderby;
 		//echo 'kode:'.$kode.'- btn_search: '.$cari.'- name: '.$name.'- alamat: '.$alamat.'- xls: '.$this->get_var('xls') ;
+		$xls = $this->get_var('xls');
         if ($this->get_var('xls') == 'yes')
         {
 	      // $tpl->defineDynamicBlock(array('row','xlshide'));
@@ -98,6 +99,13 @@ class farmasi_data_pbf extends Farmasi
 		  $tpl->defineDynamicBlock(array('row'));
 		// }		
 		
+	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($xls != 'yes') ?  $header_print : '',
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+		'TITLE' => ($xls == 'yes') ? 'Data Supplier' : '',
+     	));
 		
 		if($lab=='t')
 		{
@@ -2157,9 +2165,9 @@ die();*/
 			"body"       => $response,
 		];
 
-		$safeUrl      = addslashes($url);
-		$safePayload  = addslashes(json_encode($payload));
-		$safeResponse = addslashes(json_encode($logResponse));
+		$safeUrl      = str_replace("'", "''", $url);
+		$safePayload  = str_replace("'", "''", json_encode($payload));
+		$safeResponse = str_replace("'", "''", json_encode($logResponse));
 		$createdBy    = isset($_SESSION['userdata']->pid) ? (int)$_SESSION['userdata']->pid : 0;
 
 		$sql_log = "INSERT INTO api_hamster_log 
