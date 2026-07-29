@@ -2410,7 +2410,7 @@
                             $penunjang_filename = "hasil_penunjang/RAD_" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
                         } elseif ($source == 'laboratorium') {
                             $penunjang_filename = "hasil_penunjang/lab/".$reff_id.".pdf";
-			}elseif ($source == 'form_builder' && $reg->fields['ifirm_id'] != 1000 && stripos($title, 'resume medis') !== false && $reg->fields['is_inpatient'] == 't') {
+			}elseif ($source == 'form_builder' && $reg->fields['ifirm_id'] != 1000 && stripos($title, 'resume medis') !== false) {
 			    $penunjang_filename = "hasil_penunjang/resume/" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
 			}else if ($source == 'purchasing'){
 			   // penambahan copy ke tte_po
