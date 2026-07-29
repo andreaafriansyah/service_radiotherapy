@@ -7473,7 +7473,7 @@ else
 
 	function sub_edit_diagnosa_diet ($base) /*{{{*/
 	{
-		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl("edit_diagnosa_diet.html");
 
@@ -7509,6 +7509,7 @@ else
 			$record['doc_id']		= $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = ".$regpid);
 			$record['hbid']			= $base->dbGetOne("SELECT current_bed_nr FROM regpatient WHERE regpid = ".$regpid);
 			$record['create_id']	= $record['modify_id'] = $userid;
+			unset($record['keterangan_perawat']);
 
             if ($from == 'makanan')
       {
@@ -7578,7 +7579,7 @@ else
 				ORDER BY id";
 		$rss = $base->dbQuery($sqls);
 
-			$sqlal = "SELECT '' AS name, '' AS id, 0 as no UNION
+			$sqlal = "SELECT 'Tidak ada' AS name, 'Tidak ada' AS id, 0 as no UNION
         SELECT 'Susu' AS name, 'Susu' AS id, 1 as no UNION
         SELECT 'Susu dan Olahan' AS name, 'Susu dan Olahan' AS id, 2 as no UNION
         SELECT 'Telur' AS name, 'Telur' AS id, 3 as no UNION
