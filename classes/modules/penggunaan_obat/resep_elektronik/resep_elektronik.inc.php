@@ -4593,6 +4593,7 @@ class resep_elektronik extends penggunaan_obat
 
   function sub_getItemResepLama($base)/*{{{*/
   {
+	  # if($this->S['userdata']->pid == 1) $base->db->debug = 1;
     $kode_trans = $this->get_var('kode_trans',0);
     $regpid = $this->get_var('regpid',0);
     $is_template = $this->get_var('is_template','f');
@@ -4618,21 +4619,23 @@ class resep_elektronik extends penggunaan_obat
                 COALESCE(tdd.satuan_dosis) as satuan_dosis, COALESCE(tdd.waktu_minum_tambahan) as waktu_minum_tambahan
 	              FROM template_paket_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
-                  LEFT JOIN (
+		  LEFT JOIN mst_harga_perusahaan hrg ON tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid AND hrg.periode_start < '".$periode_date."' AND hrg.periode_id=$curr_periode_id
+                  /*LEFT JOIN (
                       SELECT * 
                       FROM mst_harga_perusahaan 
                       WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
                       ORDER BY periode_start DESC
-                  ) hrg ON(tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid)
+		  ) hrg ON(tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid)*/
                   LEFT JOIN signa sg ON (tdd.signa=sg.scode AND sg.type=1)
                   LEFT JOIN template_paket_puyer_d puy ON (tdd.tpdid=puy.tpdid)
                   LEFT JOIN mst_barang brg_puy ON (puy.kode_brg=brg_puy.kode_brg)
-                  LEFT JOIN (
+		  LEFT JOIN mst_harga_perusahaan hrg_puy ON puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid AND hrg_puy.periode_start < '".$periode_date."' AND hrg_puy.periode_id=$curr_periode_id
+                  /*LEFT JOIN (
                       SELECT * 
                       FROM mst_harga_perusahaan 
                       WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
                       ORDER BY periode_start DESC
-                  ) hrg_puy ON(puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid)
+		  ) hrg_puy ON(puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid)*/
                   LEFT JOIN signa sg_puy ON(sg_puy.scode=brg_puy.komposisi AND sg_puy.type=5)
               WHERE 1=1 AND tdd.tpid = $kode_trans
               ORDER BY tdd.tpdid,puy.tppdid";
@@ -4650,21 +4653,23 @@ class resep_elektronik extends penggunaan_obat
 									,tdd.peringatan, tdd.duration, tdd.waktu_minum, tdd.satuan_dosis, tdd.waktu_minum_tambahan
               FROM transaksi_daily_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
-                  LEFT JOIN (
+		  LEFT JOIN mst_harga_perusahaan hrg ON tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid AND hrg.periode_start < '".$periode_date."' AND hrg.periode_id=$curr_periode_id
+                  /*LEFT JOIN (
                       SELECT * 
                       FROM mst_harga_perusahaan 
                       WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
                       ORDER BY periode_start DESC
-                  ) hrg ON(tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid)
+		  ) hrg ON(tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid)*/
                   LEFT JOIN signa sg ON (tdd.signa=sg.scode AND sg.type=1)
                   LEFT JOIN transaksi_daily_puyer_d puy ON (tdd.kode_trans_d=puy.kode_trans_d)
-                  LEFT JOIN mst_barang brg_puy ON (puy.kode_brg=brg_puy.kode_brg)
-                  LEFT JOIN (
+		  LEFT JOIN mst_barang brg_puy ON (puy.kode_brg=brg_puy.kode_brg)
+		  LEFT JOIN mst_harga_perusahaan hrg_puy ON puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid AND hrg_puy.periode_start < '".$periode_date."' AND hrg_puy.periode_id=$curr_periode_id
+                  /*LEFT JOIN (
                       SELECT * 
                       FROM mst_harga_perusahaan 
                       WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
                       ORDER BY periode_start DESC
-                  ) hrg_puy ON(puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid)
+		  ) hrg_puy ON(puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid)*/
                   LEFT JOIN signa sg_puy ON(sg_puy.scode=brg_puy.komposisi AND sg_puy.type=5)
               WHERE 1=1 AND tdd.kode_trans = $kode_trans
               ORDER BY tdd.kode_trans_d,puy.kode_trans_d_pd";
