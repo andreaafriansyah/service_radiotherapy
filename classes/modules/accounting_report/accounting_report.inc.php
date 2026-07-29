@@ -18739,8 +18739,8 @@ $tpl->assignDynamic('row', array(
 		}
 		//E: use_db_mirror
 
-    		if($this->S['userdata']->pid == 1) $base->db->debug = true;
-  	  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
 		$pid = intval(preg_replace('/\D/', '', $norm));
@@ -18820,23 +18820,30 @@ $tpl->assignDynamic('row', array(
 		if($act!='cari') $addSQL = " AND 1=2 ";
 
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-    $inacbgs_rajal = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='nilai_plafon_rajal'");
 
-
+    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
     $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
             dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
-            a.unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
-	    a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) as inacbg, 
+            (CASE WHEN a.amount + a.potongan < 0 THEN -1 ELSE 1 END) * COALESCE(a.unit_cost,0) as unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
+	          a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(kp.piutang, 0) ELSE 0 END) as inacbg,
+	          COALESCE(kp.piutang_tambahan, 0) + COALESCE(kp.piutang_karyawan, 0) as piutang_tambahan_all,
+	          COALESCE(kp.transfer,0) + COALESCE(kp.cash,0) + COALESCE(kp.dp,0) + COALESCE(kp.multipayment,0)
+	      + COALESCE(kp.credit_bca,0) + COALESCE(kp.credit_bri,0) + COALESCE(kp.credit_cimb,0) + COALESCE(kp.credit_mandiri,0)
+	      + COALESCE(kp.debet_bca,0) + COALESCE(kp.debet_bri,0) + COALESCE(kp.debet_cimb,0) + COALESCE(kp.debet_mandiri,0) as topup,
 	    (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
             (case when a.bphid in (16,30,29,40) then td.kode_brg
             when a.bphid in (3, 42) then ptl.tdkcode
-            else '-' end ) as itemcode, 
-	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - Doctor Fee - JP Amount - Unit Cost */
-	    (case when a.amount + a.potongan < 0 then 
-		 (a.amount + a.potongan) + COALESCE(a.cost_dr,0) + COALESCE(a.cost_jp,0) + COALESCE(a.unit_cost,0) ELSE
-		 (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) end) 
-	    AS gm_rp, 
-            (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
+            else '-' end ) as itemcode,
+	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - (Doctor Fee, atau Doctor Fee Payment bila terisi) - JP Amount - Unit Cost
+	       nett off otomatis saat Transaction Amount minus (retur): dikalikan sign yang sama dgn Transaction Amount */
+	    ((a.amount + a.potongan) - (CASE WHEN a.amount + a.potongan < 0 THEN -1 ELSE 1 END) * (
+	      (CASE WHEN (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END) <> 0
+	            THEN (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END)
+	            ELSE COALESCE(a.cost_dr,0) END)
+	      + COALESCE(a.cost_jp,0) + COALESCE(a.unit_cost,0)
+	    ))
+	    AS gm_rp,
+            (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin,
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
 	    ib.type_name, ii.type_name as type_name_2,
 	    (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END) AS cost_dr_payment
@@ -18877,14 +18884,33 @@ $tpl->assignDynamic('row', array(
 		ELSE a.hcid 
 	  END)
           LEFT JOIN (
-            SELECT DISTINCT ON(regpid) regpid, inacbg
-            FROM monitoring_biaya
-            ORDER BY regpid, mbid DESC
-	  ) mb ON mb.regpid = r.regpid
+            SELECT bp.regpid,
+              SUM(CASE WHEN bpp.pay_type = 3 AND bpp.assurance_id = r2.ifirm_id THEN COALESCE(bpp.amount,0)
+                       WHEN bp.total_discount > 0 AND bpp.assurance_id = r2.ifirm_id THEN bp.total_discount END) AS piutang,
+              SUM(CASE WHEN bpp.pay_type = 3 AND bpp.assurance_id <> r2.ifirm_id THEN COALESCE(bpp.amount,0) END) AS piutang_tambahan,
+              SUM(CASE WHEN bpp.pay_type = 10 THEN COALESCE(bpp.amount,0) END) AS piutang_karyawan,
+              SUM(CASE WHEN bpp.pay_type = 7 THEN COALESCE(bpp.amount,0) END) AS transfer,
+              SUM(CASE WHEN bpp.pay_type = 1 THEN COALESCE(bpp.amount,0) END) AS cash,
+              SUM(CASE WHEN bpp.pay_type = 5 THEN COALESCE(bpp.amount,0) END) AS dp,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '3' THEN COALESCE(bpp.amount,0) END) AS multipayment,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id IN (2284,3329) THEN COALESCE(bpp.amount,0) END) AS credit_bca,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id IN (2285,3331) THEN COALESCE(bpp.amount,0) END) AS credit_bri,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id = 2286 THEN COALESCE(bpp.amount,0) END) AS credit_cimb,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id IN (2287,3330) THEN COALESCE(bpp.amount,0) END) AS credit_mandiri,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id IN (2284,3329) THEN COALESCE(bpp.amount,0) END) AS debet_bca,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id IN (2285,3331) THEN COALESCE(bpp.amount,0) END) AS debet_bri,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id = 2286 THEN COALESCE(bpp.amount,0) END) AS debet_cimb,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id IN (2287,3330) THEN COALESCE(bpp.amount,0) END) AS debet_mandiri
+            FROM bill_patient bp
+            JOIN regpatient r2 ON r2.regpid = bp.regpid
+            LEFT JOIN bill_patient_payment bpp ON bpp.bpid = bp.bpid
+            GROUP BY bp.regpid, r2.ifirm_id
+	  ) kp ON kp.regpid = r.regpid
 	  LEFT JOIN ap_medical_service amp ON amp.bpid = a.bpid AND amp.pid = a.doctor_id
           WHERE DATE(r.reg_date) BETWEEN '$tgl1' AND '$tgl2'
           $addSQL
           ORDER BY r.reg_date ASC, r.pid, a.bprid";
+    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
 
     if ($mode) {
@@ -18947,40 +18973,30 @@ $tpl->assignDynamic('row', array(
       }
     }else{
 
-      $sqlc = "SELECT x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan,x.inacbg,
+      // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
+      $sqlc = "SELECT x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg, x.piutang_tambahan_all, x.topup,
             SUM(x.cost_dr) AS total_cost_dr,
             SUM(x.cost_jp) AS total_cost_jp,
             SUM(x.unit_cost) AS total_unit_cost_only,
-            (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost)) AS total_unit_cost,
+            (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost)) AS total_unit_cost,
             SUM(x.amount + x.potongan + x.discount) AS total_billing,
             CASE
-                WHEN x.ifirm_id = 1000 THEN
-                (
-                  CASE
-                    WHEN x.penjamin_tambahan IS NULL THEN
-                      x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                    ELSE
-                      SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                  END
-                )
+                WHEN x.inacbg <> 0 THEN
+                  (x.inacbg + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost))
                 ELSE
-                  SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
+                  (SUM(x.amount + x.potongan + x.discount) + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost))
             END AS gm_rp_total,
             CASE
-                WHEN x.ifirm_id = 1000 THEN
-                (
-                  CASE
-                    WHEN x.penjamin_tambahan IS NULL THEN
-                      x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                    ELSE
-                      SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                  END
-                ) / NULLIF(x.inacbg,0) * 100
+                WHEN x.inacbg <> 0 THEN
+                  ((x.inacbg + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost)))
+                  / NULLIF(x.inacbg + x.piutang_tambahan_all + x.topup, 0) * 100
                 ELSE
-                  (SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))) / NULLIF(SUM(x.amount + x.potongan + x.discount),0) * 100
+                  ((SUM(x.amount + x.potongan + x.discount) + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost)))
+                  / NULLIF(SUM(x.amount + x.potongan + x.discount) + x.piutang_tambahan_all + x.topup, 0) * 100
             END AS gm_pct_total
             FROM ( $sql ) x
-            GROUP BY  x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg";
+            GROUP BY  x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg, x.piutang_tambahan_all, x.topup";
+      // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
 			$rsx = $base->dbquery($sqlc);
 
@@ -19003,18 +19019,19 @@ $tpl->assignDynamic('row', array(
         $ifirm_id = intval($rs->fields['ifirm_id']);
         $potongan = floatval($rs->fields['potongan']);
 
+        // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
         if($ifirm_id != ''){
           $cost_dr_pct = $real_amount > 0 ? round($cost_dr / $real_amount * 100, 2) : 0;
 	  $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
-	  /* tid: 210538 
-	   * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
-	   * */
-	  $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
         }else{
           $cost_dr_pct = $amount > 0 ? round($cost_dr / $amount * 100, 2) : 0;
           $cost_jp_pct = $amount > 0 ? round($cost_jp / $amount * 100, 2) : 0;
-          $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
         }
+	/* tid: 210538
+	 * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
+	 * */
+	$gm_pct = $amount != 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
+        // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
         $tot = $mapTotal[$rs->fields['regpid']] ? $mapTotal[$rs->fields['regpid']] : [];
 
@@ -19058,11 +19075,15 @@ $tpl->assignDynamic('row', array(
             'GM_RP' => $this->_fmt($rs->fields['gm_rp'], $mode),
             'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan, $mode),
             'VINACBGS' => $is_first_regpid_row ? $this->_fmt($rs->fields['inacbg'], $mode) : '',
+            // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
+            'PIUTANG_TAMBAHAN' => $is_first_regpid_row ? $this->_fmt($rs->fields['piutang_tambahan_all'], $mode) : '',
+            'TOP_UP' => $is_first_regpid_row ? $this->_fmt($rs->fields['topup'], $mode) : '',
+            // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
             'GM_PCT' => $mode == 'is_excel' ? number_format((float)$gm_pct, 2, '.', ''): $this->_fmt($gm_pct, $mode),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->_fmt($tot['total_unit_cost'], $mode) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->_fmt($tot['total_billing'], $mode) : '',
             'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->_fmt($tot['gm_rp_total'], $mode) : '',
-            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', ''): $this->_fmt($tot['gm_pct_total'], $mode)) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', '') .'%': $this->_fmt($tot['gm_pct_total'], $mode)) .'%' : '',
             'VNM_PAKET'      => $rs->fields['nama_paket'],
           ]);
 
@@ -19099,6 +19120,10 @@ $tpl->assignDynamic('row', array(
             'GM_RP' => $this->format_money($base, $rs->fields['gm_rp'], false, 2),
             'PRICE' => ($real_amount <> 0) ? $this->format_money($base, $real_amount, false, 2) : $this->format_money($base, $real_amount + $potongan, false, 2),
 	    'VINACBGS' => $is_first_regpid_row ? $this->format_money($base, $inacbg, false, 2) : '',
+	    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
+	    'PIUTANG_TAMBAHAN' => $is_first_regpid_row ? $this->format_money($base, $rs->fields['piutang_tambahan_all'], false, 2) : '',
+	    'TOP_UP' => $is_first_regpid_row ? $this->format_money($base, $rs->fields['topup'], false, 2) : '',
+	    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
             'GM_PCT' => $this->format_money($base, $gm_pct, false, 2),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->format_money($base, $tot['total_unit_cost'], false,2) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->format_money($base, $tot['total_billing'], false,2) : '',
