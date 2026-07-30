@@ -58,6 +58,14 @@ class report_bill_uncheck extends report
 		
 		$vnoreg_pasien 	= $this->get_var('noreg_pasien');
 		if($vnoreg_pasien!='') $addsql .= " AND b.no_reg = '".$vnoreg_pasien."' ";
+
+		$header_print = $this->temp_kop_surat($base);
+                $header_excel = $this->temp_kop_excel($base);
+                $tpl->assign(array(
+                        'header_print' => ($is_excel != 1) ? $header_print : '',
+			'header_excel' => ($is_excel == 1) ? $header_excel : '',
+			'PERIODE' => 'Periode : '.$start.' s/d '.$end,
+                ));
 		
         $tpl->assign(array(
 		'tgl1' => $start,
