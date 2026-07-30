@@ -30821,19 +30821,34 @@ if ($gaaid <> 0 && $mystatus =='4'){
   }
 
   function sub_report_konsinyasi($base) /*{{{*/
-    {
-        $tpl = $base->_get_tpl('report_konsinyasi.html');
-        $tpl->defineDynamicBlock('row');
-        #$base->db->debug = true;
+    { 
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $nomor_po = $this->get_var('nomor_po');
         $nama_brg = $this->get_var('nama_brg');
-        $coid = $this->get_var('coid');
+	$coid = $this->get_var('coid');
+	$mode = $this->get_var('mode', '', 'string');
 
-        $rs_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
+	if ($mode == 'is_excel')
+        {
+              	$tpl = $base->_get_tpl('report_konsinyasi_prn.html');
 
-        $tpl->assign(array('TITLE' => $base->getLang('Report Konsinyasi'), 'VCB_SUPP' =>
-            $rs_supp->getMenu2('coid', $coid, true, false, 1, 'id="coid"'), 'VNOMOR_PO' => $nomor_po,
-            'VNAMA_BRG' => $nama_brg));
+              	$filename   = $base->kcfg['basedir']."/images/style.css";
+              	$fd         = fopen ($filename, "r");
+              	$css        = fread ($fd, filesize ($filename));
+              	fclose ($fd);
+
+	      	$tpl->assign('STYLE.CSS', $css);
+              	$this->no_format_money = true;
+
+              	$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+              	$tpl->assign('XLSHIDE', '');
+		header('content-type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment; filename=report_konsinyasi.xls');
+	}else{
+	 	$tpl = $base->_get_tpl('report_konsinyasi.html');
+	}
+
+        $tpl->defineDynamicBlock('row');
 
         if ($this->get_var('search') == 'yes')
         {
@@ -30847,35 +30862,53 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
             if ($nama_brg != '')
                 $add_sql2 = " AND lower(a.nama_brg) LIKE '%" . trim(strtolower($nama_brg)) .
-                    "%'";
-            $sql = "SELECT * FROM
-                    (
-                      SELECT a.kode_brg, a.nama_brg, a.kode_satuan
-                      FROM mst_barang a, mst_kel_brg b 
-                      WHERE a.kel_brg=b.kel_brg AND b.is_consignee='t' $add_sql2
-                    ) a
-                    INNER JOIN
-                    (
-                    SELECT a.kode_brg, 
-                    		SUM(CASE WHEN a.gttid=5 THEN a.vol*b.isikecil ELSE 0 END) AS vol_terima,
-                    		SUM(CASE WHEN a.gttid=10 THEN a.vol*b.isikecil ELSE 0 END) AS vol_jual,
-                            SUM(CASE WHEN a.gttid=55 THEN a.vol*b.isikecil ELSE 0 END) AS vol_retur_ps,
-                            SUM(CASE WHEN a.gttid=52 THEN a.vol*b.isikecil ELSE 0 END) AS vol_retur_supp,
-                            SUM(CASE WHEN a.gttid=6 THEN a.vol*b.isikecil ELSE 0 END) AS vol_ap
-                    FROM gl_transdetail a, barang_satuan b
-                    WHERE a.kode_brg NOTNULL AND  a.kode_satuan NOTNULL AND a.vol NOTNULL AND 
-                    	  a.gttid IN(5,10,6, 55, 52) AND CASE WHEN gttid IN(5,10, 55, 52) AND reff_date NOTNULL THEN true WHEN a.gttid=6 AND a.gttid_type=1 THEN TRUE ELSE FALSE END AND
-                          CASE WHEN gttid=52 AND kode_gk=-2 THEN true WHEN gttid IN(5,6,10,55) THEN true ELSE false END AND
-                    	  a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan
-                    GROUP BY a.kode_brg
-                    ) b ON (a.kode_brg=b.kode_brg)
-                    INNER JOIN
-                    (
-                    SELECT kode_brg, SUM(vol) AS vol_grn
-                    FROM gl_transdetail 
-                    WHERE gttid=5 AND reff_date NOTNULL AND  vol NOTNULL $add_sql
-                    GROUP BY kode_brg
-                    ) c ON(c.kode_brg=a.kode_brg)";
+		"%'";
+
+            $sql = "WITH consignee_item AS (
+                SELECT a.kode_brg, a.nama_brg, a.kode_satuan
+                FROM mst_barang a
+                JOIN mst_kel_brg b ON a.kel_brg = b.kel_brg
+                WHERE b.is_consignee = 't' $add_sql2
+                -- AND lower(a.nama_brg) LIKE :nama_brg
+            ),
+            grn AS (                       -- dipakai 2x, materialize
+                SELECT kode_brg, SUM(vol) AS vol_grn
+                FROM gl_transdetail
+                WHERE gttid = 5
+                AND reff_date IS NOT NULL
+		AND vol IS NOT NULL
+		$add_sql
+                -- AND coid = :coid
+                -- AND other_reff_code LIKE :nomor_po
+                AND kode_brg IN (SELECT kode_brg FROM consignee_item)
+                GROUP BY kode_brg
+            ),
+            agg AS (
+                SELECT a.kode_brg,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 5)  AS vol_terima,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 10) AS vol_jual,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 55) AS vol_retur_ps,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 52) AS vol_retur_supp,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 6)  AS vol_ap
+                FROM gl_transdetail a
+                JOIN barang_satuan b
+                ON a.kode_brg = b.kode_brg AND a.kode_satuan = b.kode_satuan
+                WHERE a.vol IS NOT NULL
+                AND (
+                        (a.gttid IN (5,10,55) AND a.reff_date IS NOT NULL)
+                    OR (a.gttid = 52 AND a.reff_date IS NOT NULL AND a.kode_gk = -2)
+                    OR (a.gttid = 6  AND a.gttid_type = 1)
+                    )
+                AND a.kode_brg IN (SELECT kode_brg FROM grn)   -- kunci: batasi ke set final
+                GROUP BY a.kode_brg
+            )
+            SELECT ci.kode_brg, ci.nama_brg, ci.kode_satuan,
+                agg.vol_terima, agg.vol_jual, coalesce(agg.vol_retur_ps, 0) as vol_retur_ps, 
+                coalesce(agg.vol_retur_supp, 0) as vol_retur_supp, coalesce(agg.vol_ap, 0) as vol_ap,
+                coalesce(grn.vol_grn, 0) as vol_grn
+            FROM consignee_item ci
+            JOIN agg ON agg.kode_brg = ci.kode_brg
+            JOIN grn ON grn.kode_brg = ci.kode_brg"; 
 
             if (!empty($this->P))
                 $arr = $this->P;
@@ -30883,31 +30916,36 @@ if ($gaaid <> 0 && $mystatus =='4'){
                 if (!empty($this->Q))
                     $arr = $this->Q;
 
-            // add---------------
-            $p = new TeraNavbar($base, 'row');
-            $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-            if ($this->get_var('xls') == 'yes')
-            {
-                $rs = $base->dbquery($sql); //ngga ada paging
-            } else
-            {
-                $rs = $p->Execute($sql, ($base->kcfg['maxnum']), ($base->kcfg['maxnum']));
-            }
+	    // add---------------
+	    if($mode == 'is_excel'){
+		$rs = $base->dbQuery($sql);
+	        $no = 1;
+	    }else{
+	         $p = new TeraNavbar($base, 'row');
+        	 $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+	         if ($this->get_var('xls') == 'yes')
+        	 {
+                	$rs = $base->dbquery($sql); //ngga ada paging
+	         } else {
+                	$rs = $p->Execute($sql, ($base->kcfg['maxnum']), ($base->kcfg['maxnum']));
+            	 }
 
-            $l = "";
-            $links = $p->getlinks("all", "on");
-            if (count($links) > 0)
-            {
-                for ($y = 0; $y < count($links); $y++)
-                {
-                    $l .= $links[$y] . "&nbsp;&nbsp;";
-                }
-                $tpl->assign('PREVNEXT', $l);
-            } else
-            {
-                $tpl->assign('PREVNEXT', '');
-            }
+            	$l = "";
+            	$links = $p->getlinks("all", "on");
+            	if (count($links) > 0)
+            	{
+                	for ($y = 0; $y < count($links); $y++)
+                	{
+                    		$l .= $links[$y] . "&nbsp;&nbsp;";
+			}
 
+                	$tpl->assign('PREVNEXT', $l);
+            	} else {
+                	$tpl->assign('PREVNEXT', '');
+		}
+	    }
+
+	    $this->info_rs($base, $tpl);
 
             if ($rs->EOF)
                 $tpl->assign('row', "<tr><td colspan='5'>" . $base->getLang('Data tidak ditemukan') .
@@ -30915,11 +30953,15 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
             while (!$rs->EOF)
             {
-                $tpl->assignDynamic('row', array('VKODE_BRG' => $rs->fields['kode_brg'],
-                    'VNAMA_BARANG' => $rs->fields['nama_brg'], 'VTOTAL_TERIMA' => $rs->fields['vol_terima'],
-                    'VTOTAL_JUAL' => $rs->fields['vol_jual'], 'VTOTAL_AP' => $rs->fields['vol_ap'],
-                    'VTOTAL_RETUR_SUPP' => $rs->fields['vol_retur_supp'], 'VTOTAL_RETUR_PS' => $rs->
-                    fields['vol_retur_ps'], ));
+		    $tpl->assignDynamic('row', array(
+			    	'VKODE_BRG' => $rs->fields['kode_brg'],
+				'VNAMA_BARANG' => $rs->fields['nama_brg'], 
+				'VTOTAL_TERIMA' => $rs->fields['vol_terima'],
+				'VTOTAL_JUAL' => $rs->fields['vol_jual'], 
+				'VTOTAL_AP' => $rs->fields['vol_ap'],
+                    		'VTOTAL_RETUR_SUPP' => $rs->fields['vol_retur_supp'], 
+				'VTOTAL_RETUR_PS' => $rs->fields['vol_retur_ps']
+		    ));
 
                 $tpl->parseconcatDynamic('row');
                 $rs->movenext();
@@ -30927,7 +30969,18 @@ if ($gaaid <> 0 && $mystatus =='4'){
         } else
         {
             $tpl->assign('row', '');
-        }
+	}
+
+	$rs_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
+
+	$tpl->assign(array(
+		'NAMA_SUPP' => $base->dbGetOne("SELECT nama_supp FROM mst_supplier WHERE coid = $coid"),
+		'TITLE' => $base->getLang('Report Konsinyasi'), 
+		'VCB_SUPP' => $rs_supp->getMenu2('coid', $coid, true, false, 1, 'id="coid"'), 
+		'VNOMOR_PO' => $nomor_po,
+            	'VNAMA_BRG' => $nama_brg
+	));
+
         $this->tpl = $tpl;
     }
     /*}}}*/
