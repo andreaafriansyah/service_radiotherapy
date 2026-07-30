@@ -1042,10 +1042,9 @@ class finance_ap extends modules
   
   function sub_list_c_ap($base)/*{{{*/
   {
-	$tpl    = $base->_get_tpl('list_cancel_ap_invoice.html');
-    $tpl->defineDynamicBlock(array('row'));    
 	$startdate = $this->get_var('startdate',date('d-m-Y'));
 	$enddate = $this->get_var('enddate',date('d-m-Y'));
+	$mode = $this->get_var('mode', '', 'string');
     
 	$noap		= $this->get_var('noap');	
 	$nopo		= $this->get_var('nopo');	
@@ -1055,6 +1054,27 @@ class finance_ap extends modules
 	$start		= $this->get_var('startdate');	
 	$end		= $this->get_var('enddate');	
 	$filt		= $this->get_var('filter');	
+
+	if ($mode == 'is_excel')
+        {
+		$tpl = $base->_get_tpl('list_cancel_ap_invoice_prn.html');
+		$filename   = $base->kcfg['basedir']."/images/style.css";
+              	$fd         = fopen ($filename, "r");
+              	$css        = fread ($fd, filesize ($filename));
+              	fclose ($fd);
+
+	      	$tpl->assign('STYLE.CSS', $css);
+              	$this->no_format_money = true;
+
+              	$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+              	$tpl->assign('XLSHIDE', '');
+		header('content-type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment; filename=pembatalan_hutang_pembelian.xls');
+	}else{
+	 	$tpl = $base->_get_tpl('list_cancel_ap_invoice.html');
+	}
+
+        $tpl->defineDynamicBlock('row');
 
 
 	if ($filt == 1){
@@ -1099,6 +1119,7 @@ class finance_ap extends modules
 				,aa.gcode
 				,DATE(a.trans_date) AS trans_date
 				,get_list_status('list_ap',aa.glstatus,'') as mystat
+				, aa.glstatus as newstat
 			FROM 
 				(SELECT * FROM gl_trans_backup a WHERE a.gttid=6) aa
 				JOIN (SELECT * FROM gl_transdetail_backup a WHERE a.gttid=6) a ON (aa.gltid=a.gltid)
@@ -1111,38 +1132,57 @@ class finance_ap extends modules
 				,a.reff_code, a.other_reff_code, c.nama_supp 
 				,aa.gcode, pe.name_real||' , '||format_id_date(a.modify_time)
 				,get_list_status('list_ap',aa.glstatus,'')
+				, aa.glstatus
 				,aa.recurring_note";
 	//echo "<pre>".$sql."</pre>";	
-	
-   if(!empty($this->P))	$arr=$this->P;
-	else if(!empty($this->Q))	$arr=$this->Q;
-	foreach($arr as $k => $v){
-		if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
-	}  
+
+	$this->info_rs($base, $tpl);
+
+	if(!empty($this->P))	$arr=$this->P;
+   	else if(!empty($this->Q))	$arr=$this->Q;
+
+	if($mode == 'is_excel'){
+		$rs = $base->dbQuery($sql);
+	        $no = 1;
+	}else{
+		foreach($arr as $k => $v){
+			if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
+		}  
 		
-	$link .= $add_link;
-	global $QUERY_STRING;
-	$QUERY_STRING = $link; 
+		$link .= $add_link;
+		global $QUERY_STRING;
+		$QUERY_STRING = $link; 
 		
-	$p = new TeraNavbar($base,'row');
-	$maxnum = 20;
-	$rs = $p->Execute($sql,$maxnum,10);
-	$l = "";
-	$links = $p->getlinks("all", "on");
-	for ($y = 0; $y < count($links); $y++)
-	{
-		$l .= $links[$y] . "&nbsp;&nbsp;";
+		$p = new TeraNavbar($base,'row');
+		$maxnum = 20;
+		$rs = $p->Execute($sql,$maxnum,10);
+		$l = "";
+		$links = $p->getlinks("all", "on");
+		for ($y = 0; $y < count($links); $y++)
+		{
+			$l .= $links[$y] . "&nbsp;&nbsp;";
+		}
+		$tpl->assign('PREVNEXT',$l);
+		if($rs->EOF)
+		{
+			$tpl->assign('row','<tr><td colspan="9">tidak ada data</td></tr>');
+		}
+		$no = 1+$arr['row']*$maxnum;
 	}
-	$tpl->assign('PREVNEXT',$l);
-	if($rs->EOF)
-	{
-		$tpl->assign('row','<tr><td colspan="9">tidak ada data</td></tr>');
-	}
-	$no = 1+$arr['row']*$maxnum;
 
 
+   $status = '';
    while (!$rs->EOF)
-    {
+   {
+
+	if($rs->fields['newstat'] == 4){
+		$status = '<span style="color: green"> [Approved] </span>';
+	}else if($rs->fields['newstat'] == 1){
+		$status = '<span style="color: red"> [Rejected] </span>';
+	}else{
+		$status = 'Processed';
+	}
+
         $tpl->assignDynamic('row',array(
               'VNO'         			=> $no,
               'VAPDATE'         		=> date('d-m-Y',strtotime($rs->fields['trans_date'])),
@@ -1155,6 +1195,7 @@ class finance_ap extends modules
 			  'VCANCELBY'					=> $rs->fields['cancelby'],
 			  'VGL'					=> $rs->fields['gcode'],
 			  'VSTATUS'					=> $rs->fields['mystat'],
+			  'VNEWSTATUS'				=> $status,
 			  'VJUMLAH'					=> $rs->fields['jumlah'],
         ));
         $no++;
