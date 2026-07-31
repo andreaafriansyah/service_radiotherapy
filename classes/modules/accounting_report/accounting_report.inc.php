@@ -18739,8 +18739,8 @@ $tpl->assignDynamic('row', array(
 		}
 		//E: use_db_mirror
 
-    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
-  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+    		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+  		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
 		$pid = intval(preg_replace('/\D/', '', $norm));
@@ -18822,7 +18822,7 @@ $tpl->assignDynamic('row', array(
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 
     // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
-    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
+      $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
             dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
             (CASE WHEN a.amount + a.potongan < 0 THEN -1 ELSE 1 END) * COALESCE(a.unit_cost,0) as unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
 	          a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(kp.piutang, 0) ELSE 0 END) as inacbg,
@@ -18833,14 +18833,12 @@ $tpl->assignDynamic('row', array(
 	    (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
             (case when a.bphid in (16,30,29,40) then td.kode_brg
             when a.bphid in (3, 42) then ptl.tdkcode
-            else '-' end ) as itemcode,
-	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - (Doctor Fee, atau Doctor Fee Payment bila terisi) - JP Amount - Unit Cost
-	       nett off otomatis saat Transaction Amount minus (retur): dikalikan sign yang sama dgn Transaction Amount */
+            else '-' end ) as itemcode, 
 	    ((a.amount + a.potongan) - (CASE WHEN a.amount + a.potongan < 0 THEN -1 ELSE 1 END) * (
 	      (CASE WHEN (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END) <> 0
 	            THEN (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END)
 	            ELSE COALESCE(a.cost_dr,0) END)
-	      + COALESCE(a.cost_jp,0) + COALESCE(a.unit_cost,0)
+	      + COALESCE(a.cost_jp,0) 
 	    ))
 	    AS gm_rp,
             (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin,
@@ -18909,7 +18907,7 @@ $tpl->assignDynamic('row', array(
 	  LEFT JOIN ap_medical_service amp ON amp.bpid = a.bpid AND amp.pid = a.doctor_id
           WHERE DATE(r.reg_date) BETWEEN '$tgl1' AND '$tgl2'
           $addSQL
-          ORDER BY r.reg_date ASC, r.pid, a.bprid";
+          ORDER BY r.reg_date ASC, r.pid, a.bprid"; 
     // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
 
@@ -19030,7 +19028,13 @@ $tpl->assignDynamic('row', array(
 	/* tid: 210538
 	 * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
 	 * */
-	$gm_pct = $amount != 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
+    	if($rs->fields['gm_rp'] < 0){
+		$n_x = -1;
+	}else{
+		$n_x = 1;
+	}
+		
+	$gm_pct = $amount != 0 ? $n_x * (round($rs->fields['gm_rp'] / $amount * 100, 2)) : 0;
         // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
         $tot = $mapTotal[$rs->fields['regpid']] ? $mapTotal[$rs->fields['regpid']] : [];
