@@ -21318,6 +21318,14 @@ function sub_ar_pegawai_report($base)/*{{{*/
 	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
   $dates = $this->getDateRange();
+
+	$header_print = $this->temp_kop_surat($base);
+      	$header_excel = $this->temp_kop_excel($base);
+    	$tpl->assign(array(
+    		'header_print' => ($is_excel != 1) ? $header_print : '',
+		'header_excel' => ($is_excel == 1) ? $header_excel : '',
+		'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($dates['start'])).' s/d '.date('d-m-Y',strtotime($dates['end'])),
+   	));
         
   $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
         "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-01'));
