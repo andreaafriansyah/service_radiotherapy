@@ -3303,6 +3303,13 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
 
+				// BG-231255-TC95656-template_resep_dokter[AI] START
+				// sync nama barang yang sudah tersimpan (denormalized) di template resep dokter
+				if($ok){
+					$this->sync_nama_barang_template_resep($base, $id, $nm_brg);
+				}
+				// BG-231255-TC95656-template_resep_dokter[AI] END
+
 				// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 				$prev_kfa_bza = $_POST['previous_kfa_bza'];
 				$prev_kfa_pov = $_POST['previous_kfa_pov'];
@@ -3819,6 +3826,66 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$this->tpl = $tpl;
 	} /*}}}*/
 	
+	// BG-231255-TC95656-template_resep_dokter[AI] START
+	private function sync_nama_barang_template_resep($base, $id, $nm_brg)/*{{{*/
+	{
+		// sinkronkan nama barang (denormalized) yang tersimpan di template resep dokter
+		// supaya perubahan nama di master barang langsung kepakai tanpa perlu edit ulang template
+		$base->dbQuery("UPDATE template_paket_d SET nama_barang='".$nm_brg."' WHERE kode_brg='".$id."'");
+		$base->dbQuery("UPDATE template_paket_puyer_d SET nama_barang='".$nm_brg."' WHERE kode_brg='".$id."'");
+
+		// kumpulkan tpid yang datanya berubah, baik sebagai item biasa maupun detail racikan
+		$tpid_list = array();
+		$rs = $base->dbQuery("SELECT DISTINCT tpid FROM template_paket_d WHERE kode_brg='".$id."'
+								UNION
+								SELECT DISTINCT tpid FROM template_paket_puyer_d WHERE kode_brg='".$id."'");
+		while(!$rs->EOF)
+		{
+			$tpid_list[] = $rs->fields['tpid'];
+			$rs->moveNext();
+		}
+
+		// regenerate kolom 'isi' (preview teks resep di List Template Resep) supaya nama barang ikut ter-update
+		foreach($tpid_list as $tpid)
+		{
+			$isi = $this->build_isi_template_resep($base, $tpid);
+			$base->dbQuery("UPDATE template_paket SET isi='".$base->db->escape($isi)."' WHERE tpid=".$tpid);
+		}
+	}/*}}}*/
+
+	private function build_isi_template_resep($base, $tpid)/*{{{*/
+	{
+		// susun ulang teks 'isi' persis format yang dipakai saat resep disimpan (doctor_resep.inc.php::sub_formula_resep_op_act)
+		$isi = "Isi Resep :<br>";
+		$isi .= "-----------------------------";
+
+		$rs = $base->dbQuery("SELECT tpdid, kode_brg, nama_barang, vol, kode_satuan, signa, signa_tambahan
+								FROM template_paket_d WHERE tpid=".$tpid." ORDER BY tpdid");
+		while(!$rs->EOF)
+		{
+			$isi .= "<br>R/ ".htmlspecialchars($rs->fields['nama_barang']);
+			$isi .= "&nbsp;&nbsp;&nbsp;".$rs->fields['vol']." ".$rs->fields['kode_satuan'];
+			$isi .= "&nbsp;&nbsp;&nbsp;".$rs->fields['signa']."  ".$rs->fields['signa_tambahan'];
+
+			if($rs->fields['kode_brg'] == 'OBT00000') //racikan, tampilkan juga detail komposisinya
+			{
+				$rs_puyer = $base->dbQuery("SELECT nama_barang, vol, kode_satuan
+									FROM template_paket_puyer_d WHERE tpdid=".$rs->fields['tpdid']." ORDER BY tppdid");
+				while(!$rs_puyer->EOF)
+				{
+					$isi .= "<br>&nbsp;&nbsp;&nbsp;&nbsp;".htmlspecialchars($rs_puyer->fields['nama_barang']);
+					$isi .= "&nbsp;&nbsp;&nbsp;".$rs_puyer->fields['vol']." ".$rs_puyer->fields['kode_satuan'];
+					$rs_puyer->moveNext();
+				}
+			}
+
+			$rs->moveNext();
+		}
+
+		return $isi;
+	}/*}}}*/
+	// BG-231255-TC95656-template_resep_dokter[AI] END
+
 	function sub_farmasi_list_satuan($base) /*{{{*/
 	{
 		$tpl = $base->_get_tpl('farmasi_list_satuan.html'); 
