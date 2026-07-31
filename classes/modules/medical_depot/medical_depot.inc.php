@@ -16966,6 +16966,11 @@ ORDER BY
 		$t_count = array();
 		while (!$rs->EOF) {
 			$cols = array_keys($rs->fields);
+
+			$open_wacc = $rs->fields['open_wacc'];
+			$rs->fields['open_amo'] = $open_wacc * $rs->fields['open_qty'];
+			$rs->fields['close_amo'] = $rs->fields['open_amo'] - abs($rs->fields['patient_out_amo']);
+
 			foreach($cols AS $key) {
 				if (!in_array($key, array('otoritas_d', 'kode_brg', 'nama_brg', 'golongan', 'kel_brg', 'kode_satuan'))) {
 					$t_count[$key] += $rs->fields[$key];
