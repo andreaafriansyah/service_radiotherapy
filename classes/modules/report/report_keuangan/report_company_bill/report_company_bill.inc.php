@@ -29752,6 +29752,14 @@ if($val['gcid']<>0)
 			$tpl			= $base->_get_tpl('ar_pegawai_report_new.html');
 		}
 
+		$header_print = $this->temp_kop_surat($base);
+                $header_excel = $this->temp_kop_excel($base);
+                $tpl->assign(array(
+                        'header_print' => ($is_excel != 1) ? $header_print : '',
+			'header_excel' => ($is_excel == 1) ? $header_excel : '',
+			'PERIODE' => 'Periode : '.$tgl1.' s/d '.$tgl2,
+                ));
+
 		$tpl->defineDynamicBlock('row');
 
 		if($tipe_piutang==1){
