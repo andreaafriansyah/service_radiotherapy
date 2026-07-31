@@ -2589,9 +2589,13 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		if($conf_relocate_after_safe==1) {
 			$url_relocate = "?mod=tarif_perusahaan&cmd=list_tarif_perusahaan&is_log=".$is_log."&kode_obat=".$kd_brg;
 		} elseif($conf_relocate_after_safe==2) {
-			// $url_relocate = "?mod=tarif_perusahaan&cmd=list_margin_jual";
-			$periode_id = $base->dbGetOne("select periode_id FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1"); 
-			$url_relocate = "?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&periode_id=$periode_id&fgid=1&hcid=-1&key=$kd_brg";
+			if($this->get_var('act')=='1'){
+				$url_relocate = "?mod=farmasi_list_obat_barang&is_log=".$is_log;
+			} else {
+				// $url_relocate = "?mod=tarif_perusahaan&cmd=list_margin_jual";
+				$periode_id = $base->dbGetOne("select periode_id FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
+				$url_relocate = "?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&periode_id=$periode_id&fgid=1&hcid=-1&key=$kd_brg";
+			}
 		} else {
 			$url_relocate = "?mod=farmasi_list_obat_barang&is_log=".$is_log;
 		}
