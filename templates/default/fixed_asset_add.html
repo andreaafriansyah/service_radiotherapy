@@ -138,7 +138,7 @@ function approve(f, app)
 
         //alert(f.minimum_value.value);
 		document.getElementById('alstatus').value = app ? 1 : 2;
-        stat = app ? 1:2;
+        	stat = app ? 1:2;
 		f.action = "?mod={MOD}&cmd=approval_fa&__submenu=3&alstatus="+stat+"&{SID}";
 		f.submit();
 	}
