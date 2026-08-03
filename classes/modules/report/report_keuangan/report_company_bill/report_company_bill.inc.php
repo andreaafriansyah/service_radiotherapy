@@ -29765,7 +29765,7 @@ if($val['gcid']<>0)
                 $tpl->assign(array(
                         'header_print' => ($is_excel != 1) ? $header_print : '',
 			'header_excel' => ($is_excel == 1) ? $header_excel : '',
-			'PERIODE' => 'Periode : '.$tgl1.' s/d '.$tgl2,
+			'PERIODE' => 'Periode : sampai dengan '.$tgl1,
                 ));
 
 		$tpl->defineDynamicBlock('row');
