@@ -1171,7 +1171,13 @@
         $record['modify_time']  = 'NOW()';
 
         $sqli = $base->db->GetUpdateSQL($rs, $record);
-        if ($ok) $ok = $base->db->Execute($sqli, array($mtdid));
+	if ($ok) {
+		//$ok = $base->db->Execute($sqli, array($mtdid));
+		// JSON data bisa mengandung '?' yang salah dianggap placeholder oleh ADOdb.
+    		// Inline mtdid (integer) alih-alih binding positional.
+    		$sqli = preg_replace('/mtdid\s*=\s*\?/i', 'mtdid = ' . intval($mtdid), $sqli, 1);
+    		$ok = $base->db->Execute($sqli);   // tanpa array bind
+	}
       }
 
       $newmtdid = $mtdid == 0 ? $base->dbGetOne("SELECT CURRVAL('monitoring_transfusi_darah_mtdid_seq')") : $mtdid;
