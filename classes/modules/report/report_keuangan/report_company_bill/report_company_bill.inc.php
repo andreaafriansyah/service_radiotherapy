@@ -17746,7 +17746,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 	function get_esign_kadiv_data($base) /*{{{*/
 	{
 		$kadiv_pid = (int) $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ass_staff_ketua_keuangan_pid'");
-		$is_kadiv_keuangan = ($kadiv_pid && $this->S['userdata']->pid == $kadiv_pid || $this->S['userdata']->pid=1);
+		$is_kadiv_keuangan = ($kadiv_pid && $this->S['userdata']->pid == $kadiv_pid || $this->S['userdata']->pid==1);
 
 		$kadiv_esign_name = '';
 		if ($kadiv_pid) {
