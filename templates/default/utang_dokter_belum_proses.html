@@ -116,7 +116,7 @@ function show_data(myxls){
         $('#myform').attr('action','?mod=accounting_report_noheader&cmd=utang_dokter_belum_proses');
    }
 	 else if(myxls == 'detail'){
-		let selectedDoctors = $('#pid_dokter').val();//getSelectedDoctors();
+		let selectedDoctors = getSelectedDoctors();
 
 		  if (selectedDoctors === '') {
    			 alert('Pilih minimal satu dokter untuk export!');
@@ -134,7 +134,7 @@ function show_data(myxls){
 
     		window.open(url, '_blank', `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`);
 	 } else if(myxls == 'unregistered'){
-		let selectedDoctors = $('#pid_dokter').val();//getSelectedDoctors();
+		let selectedDoctors = getSelectedDoctors();
                   if (selectedDoctors === '') {
                          alert('Pilih minimal satu dokter untuk export!');
                         return;
