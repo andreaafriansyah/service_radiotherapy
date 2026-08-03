@@ -15766,6 +15766,14 @@ ORDER BY nama_dokter";
     }
     $tpl->defineDynamicBlock('row');
 
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+    	'header_print' => ($is_excel != 1) ? $header_print : '',
+	'header_excel' => ($is_excel == 1) ? $header_excel : '',
+	'PERIODE' => 'Periode : sampai dengan '.date('d-m-Y',strtotime($tgl1)),
+    ));
+
     $coaid = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'DEPOSIT_PATIENT'");
 
     if ( !$coaid )
@@ -19087,7 +19095,7 @@ $tpl->assignDynamic('row', array(
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->_fmt($tot['total_unit_cost'], $mode) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->_fmt($tot['total_billing'], $mode) : '',
             'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->_fmt($tot['gm_rp_total'], $mode) : '',
-            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', '') .'%': $this->_fmt($tot['gm_pct_total'], $mode)) .'%' : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', '') .'%' : $this->_fmt($tot['gm_pct_total'], $mode) . '%') : '',
             'VNM_PAKET'      => $rs->fields['nama_paket'],
           ]);
 
@@ -19132,7 +19140,7 @@ $tpl->assignDynamic('row', array(
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->format_money($base, $tot['total_unit_cost'], false,2) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->format_money($base, $tot['total_billing'], false,2) : '',
             'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->format_money($base, $tot['gm_rp_total'], false,2) : '',
-            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->format_money($base, $tot['gm_pct_total'], false,2) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->format_money($base, $tot['gm_pct_total'], false,2) . '%' : '',
             'VNM_PAKET'      => $rs->fields['nama_paket'],
           ));
           
