@@ -189,18 +189,13 @@ function generate_code(){
         alert('Lokasi Tidak Boleh Kosong');
         return false;
     }
-		
-		if(document.getElementById('tipe_fixed_asset').value==-1)
-    {
-        alert('Sub Kategori Aset Tidak Boleh Kosong');
-        return false;
-    }
 
-
+    // PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
     var startdate = document.getElementById('startdate').value;
     var kode_perusahaan = document.getElementById('kode_perusahaan').value;
     var fatid = document.getElementById('fatid').value;
     var fascid = document.getElementById('tipe_fixed_asset').value;
+    // PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
 
     $.post("?mod=fixed_asset_noheader&cmd=get_facode",{startdate:startdate,kode_perusahaan:kode_perusahaan,fatid:fatid,fascid:fascid},function(data){
 
