@@ -2591,11 +2591,11 @@
                 $privy_id = $check_register['data']->data->privy_id;
                 if ($pid) { // Ini untuk kondisi ambil pid dari master data dokter
                     if($check_register['data']->data->status == 'registered' || $check_register['data']->data->matched) {
-												if ($check_register['data']->data->matched) $privy_id = $rs->fields['esign_name'];
+                     if ($check_register['data']->data->matched) $privy_id = $rs->fields['esign_name'];
                         $sql = "UPDATE person SET esign_certified = 't', esign_name = '".$privy_id."' WHERE pid = ".$pid;
-                    } else {
+                     } else {
                         $sql = "UPDATE person SET esign_certified = 'f' WHERE pid = ".$pid;
-                    }
+                     }
                 } else { // Ini untuk kondisi ambil pid dari session userdata yang sedang login
                     if($check_register['data']->data->status == 'registered') {
                         $sql = "UPDATE person SET esign_certified = 't', esign_name = '".$privy_id."' WHERE pid = ".$this->S['userdata']->pid;
@@ -2604,13 +2604,21 @@
                     }
                 }
 
-                $base->dbquery($sql);
+                $res = $base->dbquery($sql);
 
-                $ret = array(
-                    'status' => 'ok',
-                    'msg'    => 'Berhasil cek status',
-                    'data'   => $check_register['data']
-                );
+                if($res){
+                        $ret = array(
+                                'status' => 'ok',
+                                'msg'    => 'Berhasil cek status',
+                                'data'   => $check_register['data']
+                        );
+                }else{
+                        $ret = array(
+                            'status' => 'error',
+                            'data'   => $check_register,
+                            'msg'    => $check_register['msg']
+                        );
+                }
             } else {
                 $ret = array(
                     'status' => 'error',
@@ -2618,6 +2626,7 @@
                     'msg'    => $check_register['msg']
                 );
             }
+ 
 
             echo json_encode($ret);
             exit;
@@ -2662,22 +2671,6 @@
 		}
 
 		$penunjang_filename = "";
-
-		// Menyimpan ke hasil_penunjang untuk kebutuhan bridging WA Blast
-	/*	if ($source == 'radiologi') {
-			$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
-		} elseif ($source == 'laboratorium') {
-			$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
-		}
-
-		// Memastikan folder hasil_penunjang ada
-		if ($penunjang_filename) {
-			$folder_penunjang = dirname($dir . $penunjang_filename);
-			if (!is_dir($folder_penunjang)) {
-				mkdir($folder_penunjang, 0777, true);
-			}
-		}*/
-
 		if ($source == 'print_invoice_kwitansi') {
 			$data_ar = $base->dbquery("SELECT coid,invoice_num FROM gl_ap_ar WHERE gaaid = $reff_id");
 		}
