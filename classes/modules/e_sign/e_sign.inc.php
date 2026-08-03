@@ -2678,9 +2678,11 @@
 			}
 		}*/
 
-		if ($source == 'print_invoice_kwitansi') {
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		if ($source == 'print_invoice_kwitansi' || $source == 'print_invoice_cover_letter') {
 			$data_ar = $base->dbquery("SELECT coid,invoice_num FROM gl_ap_ar WHERE gaaid = $reff_id");
 		}
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
@@ -2765,6 +2767,11 @@
                 		} else if ($source == 'print_invoice_kwitansi') {
 					$complete_url = $base->kcfg['url'].'cetak.php?mod=report_company_bill_noauth&cmd=print_invoice_kwitansi&gaaid='.$reff_id.'&inv_num='.$data_ar->fields['invoice_num'].'&firm_id='.$data_ar->fields['coid'].'&is_print=t&esign_print=t';
 				}
+				// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+				else if ($source == 'print_invoice_cover_letter') {
+					$complete_url = $base->kcfg['url'].'cetak.php?mod=report_company_bill_noauth&cmd=print_invoice_cover_letter&gaaid='.$reff_id.'&inv_num='.$data_ar->fields['invoice_num'].'&firm_id='.$data_ar->fields['coid'].'&is_print=t&esign_print=t';
+				}
+				// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
@@ -2805,6 +2812,11 @@
 		$doc_process = $this->get_var('doc_process', 0, 'int');
 		$source_meterai = $source;
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		if ($doc_process == 2) {
+			$source_meterai = $source . '_meterai';
+		}
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 		$ok = true;
 
 		if (empty($reff_id)) {
@@ -2934,7 +2946,9 @@
 
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
 		$e_meterai = null;
-		if ($doc_process == 3 && $ok) {
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		if (($doc_process == 3 || $doc_process == 2) && $ok) {
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 			$ok = $pdf_utility->findCoordinate($base, $base->kcfg['url'].$dir.$filename, $reff_id, $this->S['userdata']->esign_configs->driver, 'METERAI');
 			$mxy['x'] = floatval($ok['response']['coordinate'][0]['x']);
 			$mxy['y'] = floatval($ok['response']['coordinate'][0]['y']);

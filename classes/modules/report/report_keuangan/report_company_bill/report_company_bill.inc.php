@@ -2594,8 +2594,38 @@ class report_company_bill extends report_keuangan
 		$no_head = 1;
 		$gaaid_lama = '';
 		$idx =0;
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$arr_gaaid_esign = array();
+		while (!$rs->EOF) {
+			$arr_gaaid_esign[] = $rs->fields['gaaid'];
+			$rs->moveNext();
+		}
+		$rs->moveFirst();
+
+		$esign_by_gaaid = array();
+		if (!empty($arr_gaaid_esign)) {
+			$sql_esign_list = "SELECT
+					ax.reff_id AS gaaid
+				  , (CASE
+					  WHEN bool_and(ay.signer_status = 1) THEN 2
+					  WHEN bool_or(ay.signer_status = 1) THEN 1
+					  ELSE 0
+					END) AS esign_status
+				FROM esign_document ax
+				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				WHERE ax.source = 'print_invoice_kwitansi' AND ax.reff_id IN (".implode(',', $arr_gaaid_esign).")
+				GROUP BY ax.reff_id";
+			$rs_esign_list = $base->dbQuery($sql_esign_list);
+			while (!$rs_esign_list->EOF) {
+				$esign_by_gaaid[$rs_esign_list->fields['gaaid']] = $rs_esign_list->fields['esign_status'];
+				$rs_esign_list->moveNext();
+			}
+		}
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		while(!$rs->EOF)
-		{	
+		{
 			//echo"<pre>";
 			//print_r($rs->fields);			
 			//echo"</pre>";
@@ -2955,6 +2985,10 @@ class report_company_bill extends report_keuangan
                 'idx'			=> $idx++,
                 'gaaida'		=> $rs->fields['gaaid'],
 		'VDISP_KPS'		=> (!in_array($rs->fields['coid'], $arr_ifirm_jaspel_bpjs)) ? 'style="display:none;"' : '',
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		'VDISP_ESIGN_CHECK'	=> (isset($esign_by_gaaid[$rs->fields['gaaid']])) ? '' : 'style="display:none;"',
+		'VDISP_ESIGN_DOC'	=> (isset($esign_by_gaaid[$rs->fields['gaaid']]) && $esign_by_gaaid[$rs->fields['gaaid']] == 2) ? '' : 'style="display:none;"',
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
                 //'bpid'			=> $base->dbGetOne('SELECT bpid from bill_patient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['bpid'],
                 //'noreg'			=> $base->dbGetOne('SELECT no_reg from regpatient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['no_reg'],
 				'VKETERANGAN_AR' => ($invoice_num != '') ? $rs->fields['keterangan_ar'] : '',
@@ -17669,7 +17703,8 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
 		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
 		  LEFT JOIN person az ON ay.pid = az.pid
-		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}'
+		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}_meterai'
+		  -- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] source e-meterai dipisah pakai suffix _meterai agar status esign & e-meterai tidak tercampur
 		  LEFT JOIN esign_document_signer aym ON axm.edid = aym.edid
 		  LEFT JOIN person azm ON aym.pid = azm.pid
 		  GROUP BY ax.edid, axm.edid";
@@ -17689,9 +17724,33 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		));
 		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$tpl->assign($this->get_esign_kadiv_data($base));
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		$this->tpl =& $tpl;
 	}/*}}}*/
 	//---------------------------------------------------------------------------ss
+
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+	function get_esign_kadiv_data($base) /*{{{*/
+	{
+		$kadiv_pid = (int) $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ass_staff_ketua_keuangan_pid'");
+		$is_kadiv_keuangan = ($kadiv_pid && $this->S['userdata']->pid == $kadiv_pid || $this->S['userdata']->pid=1);
+
+		$kadiv_esign_name = '';
+		if ($kadiv_pid) {
+			$rs_kadiv = $base->dbQuery("SELECT name_real, esign_name FROM person WHERE pid = $kadiv_pid");
+			$kadiv_esign_name = $rs_kadiv->fields['esign_name'] ?: $rs_kadiv->fields['name_real'];
+		}
+
+		return array(
+			'VKADIV_PID' => $kadiv_pid,
+			'VKADIV_ESIGN_NAME' => $kadiv_esign_name,
+			'VESIGN_DISABLED_ATTR' => $is_kadiv_keuangan ? '' : 'style="pointer-events:none;opacity:0.5;cursor:not-allowed;" title="Khusus Kadiv Keuangan"',
+		);
+	} /*}}}*/
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 
 		function sub_ajax_update_bank($base) {
 				$base->db->debug =true;
@@ -18196,10 +18255,39 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		  'VCITY'     => ucfirst(strtolower($city)),
 		  'VPROV'     => $base->getLang($provinsi)
 		));
-		
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$source_esign = 'print_invoice_cover_letter';
+		$sql_esign = "SELECT
+		    json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+		  , (CASE
+		      WHEN bool_and(ay.signer_status = 1) THEN 2
+		      WHEN bool_or(ay.signer_status = 1) THEN 1
+		      WHEN ax.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status
+		  FROM (SELECT {$gaaid}::int AS gaaid) base
+		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
+		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+		  LEFT JOIN person az ON ay.pid = az.pid
+		  GROUP BY ax.edid";
+		$rs_esign = $base->dbQuery($sql_esign);
+		loadClass('modules.e_sign');
+		$e_s = new e_sign($base, '_dummy');
+		$tpl->assign(array(
+		  'VUSERID_ESIGN' => $this->S['userdata']->pid,
+		  'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs_esign->fields['esign_status']] ?: '-',
+		  'VDATA_ESIGN' => $rs_esign->fields['esign_status'].'||'.$rs_esign->fields['data_signer'],
+		  'VREFF_ID' => $gaaid,
+		  'VSOURCE_ESIGN' => $source_esign,
+		  'RANDOM_ID' => uniqid('',true),
+		));
+		$tpl->assign($this->get_esign_kadiv_data($base));
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		$this->tpl =& $tpl;
-	}/*}}}*/  	
-	
+	}/*}}}*/
+
 	//---------------------------------------------------------------------------
 
 	function sub_print_invoice_cover_letter_manual_ar($base) //////*{{{*/

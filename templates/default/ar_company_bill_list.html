@@ -2,6 +2,10 @@
 
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+<script src="assets/esign/js/esign.module.js"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 <script language="javascript">
 
 	$( document ).ready(function() {
@@ -1157,6 +1161,7 @@ function set_restore_obj(type,p,ret=''){
 
 				</td>
 				<td align="right">&nbsp;</td>
+				<td>&nbsp;</td>
 				<td width="3%" >
 				<input type='checkbox' onclick="cek_payment(this,'{GAAID}',{INV_AMT_REKAP});" name='is_rekap_gaaid[{GAAID}]' class="chk_rekap" value='{GAAID}' style="float:left;{DISP_REKAP2}" data-amount="{INV_AMT_REKAP}"/>
 				<input id="checkAllPerpenjamin[{GAAID}]" type="checkbox" value="{GAAID}" class="chk_gaaid" onClick="chk_all_inv(this.value,this.checked);" style="float:left;{DISP_REKAP1}"/>
@@ -1172,8 +1177,12 @@ function set_restore_obj(type,p,ret=''){
 				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',600,800,'yes');return false;"><img src="images/icons/payment/invoice.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="invoice" /></a>
 				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&gaaid={GAAID}&firm_id={FIRM_ID}&inv_num={INV_NUM}&is_printed=t','Print_Invoice_Company_Bill',800,550,'yes');return false;"><img src="images/icons/payment/tandaterima.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="tanda terima" /></a>
 				<a href="#" Onclick="popFullScreen('cetak.php?mod=report_company_bill_noheader&cmd=rekapan_tagihan_kps_bpjs&gaaid={GAAID}&ifirm_id={FIRM_ID}');" {VDISP_KPS}><img src="images/icon/documents.gif" alt="Print Rekapan" width="16" align="absmiddle" title="Print Rekapan" /></a>
-				</td>    		     		    		
-				<td colspan="8" >&nbsp;</td>
+				<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+				<a href="#" {VDISP_ESIGN_CHECK} data-esign-source="print_invoice_kwitansi" data-esign-reff-id="{GAAID}" onclick="EsignModule.checkStatusDocument.call($(this)[0]);return false;"><img src="images/icon/bubble-jet-printer-icon.png" width="16" align="absmiddle" title="E-Sign Check Status" /></a>
+				<a href="#" {VDISP_ESIGN_DOC} onclick="popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&source=print_invoice_kwitansi&reff_id={GAAID}');return false;"><img src="images/icon/documents.gif" alt="Dokumen E-Sign" width="16" align="absmiddle" title="Dokumen E-Sign" /></a>
+				<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
+				</td>
+				<td colspan="7" >&nbsp;</td>
 				<td align="center">
 				<input type="checkbox" class="cancel_ar" name="cancel_inv[{GAAID}]" id="cancel_inv_{idx}"  data-gaaida="{gaaida}" style="display: {DISP_CANCEL};" />
 				</td>
