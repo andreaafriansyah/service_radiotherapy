@@ -1809,7 +1809,9 @@
 				WHERE edid = {$rs->fields['edid']}");
 			// B: Tambahan simpan ke folder hasil_penunjang
 			if ($ok) {
-				$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+				if ($regpid != '') {
+					$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+				}
 				$penunjang_filename = '';
 
 				if ($source == 'radiologi') {
@@ -1839,7 +1841,9 @@
 		}
 
 		//if ($pdf_location_final) {
-			$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+			if ($regpid != '') {
+				$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+			}
 			$penunjang_filename = '';
 
 			if ($source == 'radiologi') {
