@@ -1568,7 +1568,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $sql    = " SELECT fatname,fatid FROM fixed_asset_type WHERE kode is not null 
                 ";
     $rs     = $base->dbquery($sql);
-    $fatid  = $rs->getMenu2('fatid',$fatid,false,false,0,"class='box' id='fatid' onchange='changeCoa();'");
+    $cb_fatid  = $rs->getMenu2('fatid',$fatid,false,false,0,"class='box' id='fatid' onchange='changeCoa();'");
     
     $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center ORDER BY dccname";
     $rs     = $base->dbquery($sql);
@@ -1603,7 +1603,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $combo_lokasi = $rd->getMenu2('lokasi_lokasi',$location[2],true,false,0,"class='textboxt' id='lokasi_lokasi' data-list='$rd_json' onchange='changeLokasiHandler(this);'");
 
     $sql_tipe_fixed_asset = "SELECT 'Logistik' as name, 'logistik' as id UNION ALL SELECT 'Farmasi' as name , 'farmasi' as id order by id asc";
-		$sql_tipe_fixed_asset = "SELECT fascname as name, fascid as id FROM fixed_asset_sub_category ORDER BY fascid";
+		// PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
+    		$add_fatid = ($fatid) ? " AND fatid = $fatid" : '';
+		$sql_tipe_fixed_asset = "SELECT fascname as name, fascid as id FROM fixed_asset_sub_category WHERE is_active = 't' $add_fatid ORDER BY fascid";
+		// PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
     $rd         = $base->dbquery($sql_tipe_fixed_asset);
     $combo_tipe_fixed_asset = $rd->getMenu2('tipe_fixed_asset',$tipe_fixed_asset,true,false,0,"class='textboxt' id='tipe_fixed_asset'");
 
@@ -1653,7 +1656,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       'coaid_cashbank'      =>$coaid_cashbank,
       'coaid_accumulated'   => $coaid_accumulated,
       'coaid_depreciation'  => $coaid_depreciation,
-      'FATID' => $fatid ,
+      'FATID' => $cb_fatid ,
       'dccid' => $dccid ,
       'dccid_val' => $dccid_val ,
       'original_startdate' => $original_startdate,
@@ -4468,7 +4471,9 @@ $coaid_list = implode(',', $coaid_array);
         $fatid = $this->get_var('fatid');
         $addSQL = "";
 
-        $sql = "SELECT fascname,fascid FROM fixed_asset_sub_category WHERE fatid = $fatid UNION ALL SELECT ' ' as fascname ,-1 as fascid";
+        // PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
+        $sql = "SELECT fascname,fascid FROM fixed_asset_sub_category WHERE fatid = $fatid AND is_active = 't' UNION ALL SELECT ' ' as fascname ,-1 as fascid";
+        // PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
         $rs = $base->dbQuery($sql);
 
         $dtJSON = "";
