@@ -1523,12 +1523,22 @@ class kelahiran extends patient
 	$blnbayi = (int) date('m', strtotime($record['date_birth']));
         $thnbayi = date('Y', strtotime($record['date_birth']));
 
-        // Hitung jumlah SKL di tahun yang sama
-        $sql = "
-            SELECT COUNT(*)
-            FROM mom_child
-            WHERE EXTRACT(YEAR FROM child_reg_date) = $thnbayi
-        ";
+	if ($thnbayi == 2026) {
+		// Jika tahun 2026, ambil spesifik bulan Juli (Bulan ke-7)
+		$sql = "
+	SELECT COUNT(*)
+	FROM mom_child
+	WHERE EXTRACT(YEAR FROM child_reg_date) = $thnbayi
+	AND EXTRACT(MONTH FROM child_reg_date) >= 7
+    ";
+	} else {
+		// Jika selain 2026, ambil satu tahun full
+		$sql = "
+	SELECT COUNT(*)
+	FROM mom_child
+	WHERE EXTRACT(YEAR FROM child_reg_date) = $thnbayi
+    ";
+	}
 
         $newsklseq = (int) $base->dbGetone($sql) + 1;
 
