@@ -5818,7 +5818,7 @@ $pilih		= "";
   
   function sub_input_ap_consignee($base) /*{{{*/
     {
-        // if($this->S['userdata']->pid=='1')$base->db->debug = true;
+         if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_input_ap_consignee.html');
         $tpl->defineDynamicBlock(array('row', 'approval_form', 'log'));
 
@@ -29040,15 +29040,15 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total_ori += $nominal[$key];
 
-				$cek_grn = $base->dbGetOne("SELECT gltid FROM gl_transdetail WHERE gttid = 6 AND gttid_type = 1 AND log_data = '".$kode_grn[$key]."' ");
+	$cek_grn = $base->dbGetOne("SELECT gltid FROM gl_transdetail WHERE gttid = 6 AND gttid_type = 1 AND log_data = '".$kode_grn[$key]."' ");
 
-				if($cek_grn){
-					  $base->db->rollbacktrans();
-						die("<script>
+	if($cek_grn){
+		$base->db->rollbacktrans();
+		die("<script>
             alert('Proses simpan AP Purchasing GAGAL, Kode GRN ".$kode_grn[$key]." Sudah Diproses  !');
             window.location.replace('?mod=finance_ap&cmd=input_ap_new');
            </script>");
-				}
+	}
 
         $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, reff_id, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , other_subtotal, curr_rate, log_data, reff_date, subid) VALUES 
            ('".$kode_po[$key]."',currval('gl_trans_gltid_seq'), $coaid_unbill, ".$nominal[$key].", $nilai_curr, 'A/P Purchasing PO#".$kode_po[$key]." GRN#".$kode_grn[$key]." SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]."',$user_id, $user_id, '$tgl_ap', ".$id_grn[$key].", $coid, 6, 1, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]' ,".$nominal[$key].",$curr_rate,'".$kode_grn[$key]."','".$tgl_grn[$key]."', $gaaid)");
@@ -29067,21 +29067,6 @@ if ($gaaid <> 0 && $mystatus =='4'){
               $ok = $base->dbquery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES 
                ( '', currval('gl_trans_gltid_seq'), $coaid_diskon, $diskon[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." DISCOUNT', $user_id, $user_id, '$tgl_ap', $coid, 6, 2, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
           }
-
-          // if($ppn_rp[$key]>0){
-
-          //     $coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
-
-          //     $nilai_curr = ($gcid==1)?0:$ppn_rp[$key];
-
-          //     $ppn_rp[$key] = ($gcid==1)?$ppn_rp[$key]:$ppn_rp[$key] * $curr_rate;
-
-          //     $total_ori += $ppn_rp[$key];
-
-          //     if($ok)
-          //       $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-          //        ( '', currval('gl_trans_gltid_seq'), $coaid_ppn, $ppn_rp[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." PPN', $user_id, $user_id, '$tgl_ap', $coid, 6, 3, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
-          //   }
 
             if ($materai[$key] > 0)
               {
@@ -29865,12 +29850,12 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_list_finance_dp($base)
   {
-    if($this->S['userdata']->pid == 1)$base->db->debug = true;
+    #if($this->S['userdata']->pid == 1)$base->db->debug = true;
     
     $tpl = $base->_get_tpl('list_finance_dp.html');
 
    // $tpl->defineDynamicBlock('row');
-   $tpl->defineDynamicBlock(array('row','search'));
+   $tpl->defineDynamicBlock(array('row','search','only_xls'));
 
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
@@ -29885,7 +29870,19 @@ if ($gaaid <> 0 && $mystatus =='4'){
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=laporan_down_payment.xls');
         $tpl->assign('search','');
+	$tpl->assign('style_table', "font-size:8pt;font-family: 'Tw Cen MT', sans-serif;");
+    } else {
+    	$tpl->assign('only_xls','');
+	$tpl->assign('style_table','');
     }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+    	'header_print' => ($xls != 'yes') ? $header_print : '',
+	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+	'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+    ));
 
     $res_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
 
@@ -29953,6 +29950,12 @@ if ($gaaid <> 0 && $mystatus =='4'){
     
     while (!$rs->EOF) 
     {
+	    $btn_edit = '<img src="images/edit.gif" onclick="window.location.replace(\'?mod=finance_ap&cmd=proses_dp_purchasing&gltid='.$rs->fields['gltid'].'\');" style="cursor: pointer;">';
+	    $btn_print = '<img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="NewWindow(\'cetak.php?mod=finance_ap_noheader&cmd=print_dp_supplier&gltid='.$rs->fields['gltid'].'\',\'print dp payment ap\',800,500,\'yes\');">';
+	    if ($xls == 'yes') {
+	    	$btn_edit = '';
+		$btn_print = '';
+	    }
       $tpl->AssignDynamic('row',array(
         'vtgl_dp' => date('d-m-Y',strtotime($rs->fields['trans_date'])),
         'vkode_dp' => $rs->fields['reff_code'],
@@ -29963,7 +29966,9 @@ if ($gaaid <> 0 && $mystatus =='4'){
         'vkode_po' => $rs->fields['kode_po'],
         'vketerangan' => $rs->fields['keterangan'],
         'vnominal' => number_format($rs->fields['nominal'],0,',','.'),
-        'gltid' => $rs->fields['gltid'],
+	'gltid' => $rs->fields['gltid'],
+	'vbtn_edit' => $btn_edit,
+	'vbtn_print' => $btn_print,
       ));
 
       $tpl->parseConcatDynamic('row');
