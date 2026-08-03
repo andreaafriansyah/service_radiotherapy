@@ -3504,7 +3504,7 @@ die();*/
 	    $kode_gk = $rs->fields['kode_gk'];
 	    $kode_brg = $rs->fields['kode_brg'];
   	    $no_kantong = $rs->fields['no_kantong'];
-	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ($kode_brg) AND no_kantong IN ($no_kantong) AND kode_gk = $kode_gk");
+	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ('$kode_brg') AND no_kantong IN ('$no_kantong') AND kode_gk = $kode_gk");
 
 	    if($check_stock <= 0){
 		$base->db->rollbackTrans();
@@ -4157,7 +4157,7 @@ die();*/
 	    $kode_gk = $rs->fields['kode_gk'];
 	    $kode_brg = $rs->fields['kode_brg'];
   	    $no_kantong = $rs->fields['no_kantong'];
-	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ($kode_brg) AND no_kantong IN ($no_kantong) AND kode_gk = $kode_gk");
+	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ('$kode_brg') AND no_kantong IN ('$no_kantong') AND kode_gk = $kode_gk");
 
 	    if($check_stock <= 0){
 		$base->db->rollbackTrans();
