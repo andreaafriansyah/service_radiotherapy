@@ -31015,7 +31015,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 	$rs_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
 
 	$tpl->assign(array(
-		'NAMA_SUPP' => $base->dbGetOne("SELECT nama_supp FROM mst_supplier WHERE coid = $coid"),
+		'NAMA_SUPP' => $coaid != '' ? $base->dbGetOne("SELECT nama_supp FROM mst_supplier WHERE coid = $coid") : '',
 		'TITLE' => $base->getLang('Report Konsinyasi'), 
 		'VCB_SUPP' => $rs_supp->getMenu2('coid', $coid, true, false, 1, 'id="coid"'), 
 		'VNOMOR_PO' => $nomor_po,
