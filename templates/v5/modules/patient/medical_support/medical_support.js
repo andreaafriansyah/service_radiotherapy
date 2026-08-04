@@ -281,8 +281,28 @@ var MedicalSupport = {
 		$(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
 		$(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
 		$(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
-		$(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
 		//E: ESIGN
+		//
+	$(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', function(e){
+		var pid = $(this).attr('data-pid'),
+                regpid = $(this).attr('data-regpid'),
+                regnum = $(this).attr('data-regnum'),
+                idorder = $(this).attr('data-esign-reff-id'),
+                tipe_rad = $(this).attr('data-tiperad'),
+                dir_rad = $(this).attr('data-dirrad'),
+                site = $(this).attr('data-site');
+		source = $(this).attr('data-esign-source')
+
+		if(site == '1'){ // Jika site lain
+                        if(tipe_rad == 'local' || tipe_rad == 'db'){
+				EsignModule.OpenEsignDocument.call(this, e);
+			}else{
+				NewWindow(dir_rad+'/index5.php?mod=e_sign_noauth&cmd=open_signed_document&source='+source+'&reff_id='+idorder+'&view_gambar=yes&{SID}', 'p_esign_rad', 1024, 768, 'yes'); return false;
+			}
+		}else{
+			EsignModule.OpenEsignDocument.call(this, e);
+		}
+	});
 
 		//B: View gambar PACS
 	$(document).off('click', 'a#idModalRad3').on('click', 'a#idModalRad3', function(){
@@ -2546,7 +2566,7 @@ var MedicalSupport = {
             tplEsignCheckStatus = $(tplEsignCheckStatus).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi' });
 
             tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
-            tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
+            tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1] });
 
             tplEsignDel = $.parseHTML(tplBtnEsignDel.innerHTML.trim());
             tplEsignDel = $(tplEsignDel).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });

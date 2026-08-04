@@ -1772,13 +1772,13 @@
 
 	function sub_open_signed_document ($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		 
 		$source = $this->get_var('source', '', 'txt');
 		$reff_id = $this->get_var('reff_id', '', 'int');
 		$regpid = $this->get_var('regpid', '', 'int');
 
-		$rs = $base->dbQuery("SELECT a.edid, /*a.upload_id,*/ MAX(b.order_id) AS upload_id, a.filename, a.pdf_location_final, a.pdf_location_original,
+		$rs = $base->dbQuery("SELECT a.edid, /*a.upload_id,*/ MAX(b.order_id) AS upload_id, a.filename, a.pdf_location_final, a.pdf_location_original, a.regpid,
 			COALESCE(a.latest_download_time > max(b.signed_time), FALSE) AS is_latest, (CASE WHEN BOOL_AND(b.signer_status = 1) THEN 3 ELSE -1 END) AS signer_status
 			FROM esign_document a
 			LEFT JOIN esign_document_signer b ON a.edid = b.edid
@@ -1787,6 +1787,8 @@
 		$file_id = $rs->fields['upload_id'];
 		$is_latest = $rs->fields['is_latest'] == 't';
 		$pdf_location_final = $rs->fields['pdf_location_final'];
+		if($regpid == '')
+                        $regpid = $rs->fields['regpid'];
 
 		$also_check_file_exists = $this->cfg->driver == 'privy' && $rs->fields['signer_status'] == 3 && ($pdf_location_final == '' || !file_exists($base->kcfg['basedir'].$pdf_location_final));
 		
