@@ -18800,6 +18800,15 @@ $tpl->assignDynamic('row', array(
 
     $this->info_rs($base, $tpl);
 
+		$header_print = $this->temp_kop_surat($base);
+    		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+    			'header_print' => ($mode == 'is_print') ? $header_print : '',
+			'header_excel' => ($mode == 'is_excel') ? $header_excel : '',
+			'header_csv' => ($mode == 'is_csv') ? strip_tags($header_excel) : '',
+			'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+    		));
+
     $sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm UNION ALL SELECT 'UMUM' as ifirm_name , -1 as ifirm_id ORDER BY ifirm_name";
 		$rspenjamin = $base->dbQuery($sql);
 		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
