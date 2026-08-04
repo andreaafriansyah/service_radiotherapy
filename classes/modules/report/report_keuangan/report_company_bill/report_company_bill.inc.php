@@ -17749,13 +17749,16 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$is_kadiv_keuangan = ($kadiv_pid && $this->S['userdata']->pid == $kadiv_pid || $this->S['userdata']->pid==1);
 
 		$kadiv_esign_name = '';
+		$kadiv_name_real = '';
 		if ($kadiv_pid) {
 			$rs_kadiv = $base->dbQuery("SELECT name_real, esign_name FROM person WHERE pid = $kadiv_pid");
+			$kadiv_name_real = $rs_kadiv->fields['name_real'];
 			$kadiv_esign_name = $rs_kadiv->fields['esign_name'] ?: $rs_kadiv->fields['name_real'];
 		}
 
 		return array(
 			'VKADIV_PID' => $kadiv_pid,
+			'VKADIV_NAME_REAL' => $kadiv_name_real,
 			'VKADIV_ESIGN_NAME' => $kadiv_esign_name,
 			'VESIGN_DISABLED_ATTR' => $is_kadiv_keuangan ? '' : 'style="pointer-events:none;opacity:0.5;cursor:not-allowed;" title="Khusus Kadiv Keuangan"',
 		);

@@ -175,6 +175,7 @@
 	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
 	var KADIV_PID = {VKADIV_PID};
 	var KADIV_ESIGN_NAME = '{VKADIV_ESIGN_NAME}';
+	var KADIV_NAME_REAL = '{VKADIV_NAME_REAL}';
 	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 	function EsignHandler() {
 		OpenEsignActionModal('E-Sign', '.data-esign', '{VSOURCE_ESIGN}', 0);
@@ -230,6 +231,7 @@
 							// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
 							.data('kadiv-pid', KADIV_PID)
 							.data('kadiv-esign-name', KADIV_ESIGN_NAME)
+							.data('kadiv-name', KADIV_NAME_REAL)
 							// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 							.data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
 					} else {

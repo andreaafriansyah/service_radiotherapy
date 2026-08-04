@@ -393,8 +393,9 @@ var EsignModule = {
 		// Popup pilih penanda tangan tetap tampil, tapi pilihannya otomatis dibatasi hanya Kadiv Keuangan
 		let kadivPid = $(this).data('kadiv-pid');
 		let kadivEsignName = $(this).data('kadiv-esign-name');
+		let kadivNameReal = $(this).data('kadiv-name');
 		let signerList = EsignModule.autoSignerSources.includes(source)
-			? (kadivPid ? [{ pid: kadivPid, nama: kadivEsignName, esign_name: kadivEsignName, person_type: 'user' }] : [])
+			? (kadivPid ? [{ pid: kadivPid, nama: kadivNameReal, esign_name: kadivEsignName, person_type: 'user' }] : [])
 			: EsignModule.GetSignerList(pid);
 		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 		let signerOption = $('<select>').addClass('input-sm signer-list');

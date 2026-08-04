@@ -64,8 +64,28 @@
 	var PID = 0;
 	var REGPID = 0;
 	var EsignMoreData = {};
+	var EsignSignerVisual = 1;
 	var KADIV_PID = {VKADIV_PID};
 	var KADIV_ESIGN_NAME = '{VKADIV_ESIGN_NAME}';
+	var KADIV_NAME_REAL = '{VKADIV_NAME_REAL}';
+
+	function NewWindow(url, windowName, w, h) {
+		let left = (screen.width/2) - (w/2);
+		let top = (screen.height/2) - (h/2);
+		let settings = `width=${w},height=${h},top=${top},left=${left},scrollbars=yes,resizable=yes`;
+
+		return window.open(url, windowName, settings);
+	}
+
+	function popFullScreen2(url, windowName) {
+		let w = screen.width - 50;
+		let h = screen.height - 50;
+		let left = (screen.width / 2) - (w / 2);
+		let top = (screen.height / 2) - (h / 2);
+		let settings = `width=${w},height=${h},top=${top},left=${left},scrollbars=yes,resizable=yes`;
+
+		return window.open(url, windowName || 'Dokumen', settings);
+	}
 
 	function EsignHandler() {
 		OpenEsignActionModal('E-Sign', '.data-esign', '{VSOURCE_ESIGN}', 0);
@@ -111,6 +131,7 @@
 							.data('esign-pid', PID)
 							.data('kadiv-pid', KADIV_PID)
 							.data('kadiv-esign-name', KADIV_ESIGN_NAME)
+							.data('kadiv-name', KADIV_NAME_REAL)
 							.data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
 					} else {
 						$(this).hide();
