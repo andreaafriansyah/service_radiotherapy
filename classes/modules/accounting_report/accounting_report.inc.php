@@ -19215,15 +19215,6 @@ $tpl->assignDynamic('row', array(
         } elseif ($is_print == 'yes')
             $tpl = $base->_get_tpl('report_pendapatan_xls.html');
 
-	// add by man
-	$header_print = $this->temp_kop_surat($base);
-	$header_excel = $this->temp_kop_excel($base);
-	$tpl->assign(array(
-  	  'header_print' => ($is_print == 'yes') ?  $header_print : '',
-  	  'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
-	));
-
-	// end by man
         $dp = New DateParse;
         $tpl->defineDynamicBlock('row');
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -19232,6 +19223,14 @@ $tpl->assignDynamic('row', array(
 	$nama_pasien = $this->get_var('nama_pasien', null, 'txt');
 	$noreg = $this->get_var('noreg', null, 'txt');
 	$tipe_sales = $this->get_var('tipe_sales', null, 'txt');
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+	  'header_excel' => ($is_excel == 'yes') ? $header_excel : '',
+	  'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+        ));
 
 				$add_sql = "";
 				if($is_inpatient){
