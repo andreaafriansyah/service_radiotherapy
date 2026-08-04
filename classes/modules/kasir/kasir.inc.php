@@ -23633,7 +23633,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
-                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer, xx.tipe_sales
+                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer, xx.tipe_sales,SUM(xx.rounding_akhir) as rounding_akhir
 				  FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
@@ -23652,6 +23652,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                   ,SUM(CASE WHEN bb.pay_type = 5 THEN COALESCE(bb.amount,0) END)as dp
                   ,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
                   ,SUM(CASE WHEN bb.pay_type = 7 THEN COALESCE(bb.amount,0) END)as transfer
+		  ,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.pembulatan_akhir, 0) ELSE 0 END) as rounding_akhir
                     FROM(
                     SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) as tgl_keluar
                     ,SUM(CASE WHEN a.bphid IN (1,24) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as adm
@@ -23796,6 +23797,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		$tot_debet_cimb = 0;
 		$tot_debet_mandiri = 0;
 		$tot_multipayment = 0;
+		$tot_rounding_akhir = 0;
         while (!$rs->EOF) {
 
 					$tgl_keluar =  $rs->fields['tgl_keluar'];
@@ -23858,9 +23860,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 'debet_bri'            	=> $this->format_money($base, $rs->fields['debet_bri']),
                 'debet_cimb'            => $this->format_money($base, $rs->fields['debet_cimb']),
                 'debet_mandiri'         => $this->format_money($base, $rs->fields['debet_mandiri']),
-				'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
-				'VSALES_TYPE'                 => $rs->fields['tipe_sales'],
-                'VSALES_TYPE_TAMBAHAN'        => $rs->fields['sales_type_tambahan'],
+		'multipayment'         => $this->format_money($base, $rs->fields['multipayment']),
+		'VSALES_TYPE'                 => $rs->fields['tipe_sales'],
+		'VSALES_TYPE_TAMBAHAN'        => $rs->fields['sales_type_tambahan'],
+		'rounding_akhir'         => $this->format_money($base, $rs->fields['rounding_akhir']),
+
             ));
 
             $tot_adm += $rs->fields['adm'];
@@ -23901,6 +23905,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			$tot_debet_cimb += $rs->fields['debet_cimb'];
 			$tot_debet_mandiri += $rs->fields['debet_mandiri'];
 			$tot_multipayment += $rs->fields['multipayment'];
+			$tot_rounding_akhir += $rs->fields['rounding_akhir'];
 
             $tpl->parseConcatDynamic('row');
             $rs->MoveNext();
@@ -23969,7 +23974,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'tot_debet_bri'         => $this->format_money($base, $tot_debet_bri),
             'tot_debet_cimb'        => $this->format_money($base, $tot_debet_cimb),
             'tot_debet_mandiri'     => $this->format_money($base, $tot_debet_mandiri),
-						'tot_multipayment'      => $this->format_money($base, $tot_multipayment),
+	    'tot_multipayment'      => $this->format_money($base, $tot_multipayment),
+	    'tot_rounding_akhir'      => $this->format_money($base, $tot_rounding_akhir),
             'SID'                   => MYSID,
 						'VTGL1'                 => $tgl1,
             'VTG1'                  => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
