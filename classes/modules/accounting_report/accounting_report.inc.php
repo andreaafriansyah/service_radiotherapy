@@ -13587,7 +13587,7 @@ $sql    = "SELECT * FROM (
     if($pid_dokter=='0') {
     	$addsql = "AND (d.pid=0 OR d.pid IS NULL OR b.gttid = 1)";
     } else if ($pid_dokter!='') {
-    	$addsql = "AND d.pid=$pid_dokter AND b.gttid <> 1";
+    	$addsql = "AND d.pid=$pid_dokter /*AND b.gttid <> 1*/";
     } else {
     	//$addsql .= " AND b.gttid <> 1";
     }
@@ -13702,12 +13702,12 @@ $sql    = "SELECT * FROM (
 		      $addsql .= " and (d.pid is null OR d.pid =0 OR b.gttid <> 1)";
 	      } elseif ($pid_dokter == 'all') {
 		      // Semua dokter (check all)
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 	      } else {
 		      // Jika ada beberapa dokter dipilih
 		      $pid_dokter_list = array_map('intval', explode(',', $pid_dokter));
 
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 
 		      // Kalau 0 termasuk dalam pilihan, handle khusus
 		      if (in_array(0, $pid_dokter_list)) {
@@ -13732,12 +13732,12 @@ $sql    = "SELECT * FROM (
 		      $addsql .= " and (d.pid is null OR d.pid =0 OR b.gttid <> 1)";
 	      } elseif ($pid_dokter == 'all') {
 		      // Semua dokter (check all)
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 	      } else {
 		      // Jika ada beberapa dokter dipilih
 		      $pid_dokter_list = array_map('intval', explode(',', $pid_dokter));
 
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 
 		      // Kalau 0 termasuk dalam pilihan, handle khusus
 		      if (in_array(0, $pid_dokter_list)) {
