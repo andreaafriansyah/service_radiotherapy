@@ -165,7 +165,8 @@ class penjamin extends Modules
 			$tpl->assign(array('TIPE'	=>	$tipe,'key'	=> $key));
 			$tpl->DefineDynamicBlock('penjamin');
 			
-			
+			$this->info_rs($base, $tpl);
+
 			$mod = $this->get_var('mod');
 			if(strtolower($mod)=='crm_penjamin'){
 				$tpl->Assign(array(

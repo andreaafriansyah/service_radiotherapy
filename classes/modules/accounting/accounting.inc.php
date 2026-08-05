@@ -20776,7 +20776,7 @@ function ubah(tipe)
 
   function sub_list_journal_detail($base)/*{{{*/
   {
-    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
     loadclass('dateparse');
@@ -29810,6 +29810,11 @@ WHERE a.pplid = b.pplid AND a.is_valid IS TRUE $addsql";
 		header('content-type: application/vnd.ms-excel');
 		header('Content-Disposition: attachment; filename=export_excel_coa_with_group.xls');
 		$tpl = $base->_get_tpl('export_excel_coa_group.html');
+
+        	$header_excel = $this->temp_kop_excel($base);
+        	$tpl->assign(array(
+	  		'header_excel' => $header_excel,
+        	));
 
 		$filename   = $base->kcfg['basedir']."/images/style.css";
 		$fd         = fopen ($filename, "r");
