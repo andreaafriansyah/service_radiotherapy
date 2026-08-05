@@ -323,10 +323,10 @@ class farmasi_data_pbf extends Farmasi
 			$history = "%s<br><b class=\"text-danger\">[ %s ]</b>";
 			if ($rs->fields['modify_id']){
 				$nama_ubah = $rs->fields['modify_name'];
-				$waktu_ubah = $dp->dbtstamp2stringlong($rs->fields['modify_time']);
+				$waktu_ubah = date('d/m/Y H:i:s',strtotime($rs->fields['modify_time']));//$dp->dbtstamp2stringlong($rs->fields['modify_time']);
 			}else if ($rs->fields['create_id']) {
 				$nama_ubah = $rs->fields['create_name'];
-                                $waktu_ubah = $dp->dbtstamp2stringlong($rs->fields['create_time']);
+				$waktu_ubah = date('d/m/Y H:i:s',strtotime($rs->fields['create_time']));//$dp->dbtstamp2stringlong($rs->fields['create_time']);
 			}else{
 				$nama_ubah = '';
 				$waktu_ubah = '';
