@@ -27,11 +27,16 @@ function edit_cfgroup(BARIS,DESC){
 	<tr><td  align="center" valign="middle" class="title">No. </td>
   <td align="center" size="5%" valign="middle" class="title">Posting Date</td>
   <td align="center" size="5%" valign="middle" class="title">Create Date</td>
-  <td align="center" valign="middle" class="title">GL Code | Voucher Code</td>
+  <!-- <td align="center" valign="middle" class="title">GL Code | Voucher Code</td> -->
+  <td align="center" valign="center" class="title">No. Doc</td>
+  <td align="center" valign="center" class="title">Voucher Code</td>
   <td align="center" valign="middle" class="title">COA</td>
   <td align="center" valign="middle" class="title">Debet</td>
   <td align="center" valign="middle" class="title">Credit</td>
   <td align="center" size="20%" valign="middle" class="title">Description</td>
+  <td align="center" valign="center" class="title">Keterangan Header</td>
+  <td align="center" valign="center" class="title">No. Reg</td>
+  <td align="center" valign="center" class="title">Nama Supplier</td>
   <td align="center" valign="middle" class="title">Cost Center</td>
   <td align="center" valign="middle" class="title">Trans.Type</td>
   </tr>
@@ -40,11 +45,16 @@ function edit_cfgroup(BARIS,DESC){
 		<td align="center" valign="middle" class="{VRC}">{VNO} &nbsp;</td>
     <td class="{VRC}" align="center" width="85" NOWRAP valign=top> {VTRANS_DATE}</td>
     <td class="{VRC}" align="center" width="85" NOWRAP valign=top> {VCREATE_DATE}</td>
-    <td class="{VRC}" >{VGL}</td>
+    <!-- <td class="{VRC}" >{VGL}</td> -->
+    <td class="{VRC}" >{VNODOC}</td>
+    <td class="{VRC}" >{VVOUCHER}</td>
 		<td class="{VRC}" >{VCOA}</td>
 		<td class="{VRC}" align="right"> {VDEB}</td>
 		<td class="{VRC}" align="right"> {VCRE}</td>
 		<td class="{VRC}"> {VDESC}</td>
+		<td class="{VRC}" >{VDESC2}</td>
+		<td class="{VRC}" >{VNOREG}</td>
+		<td class="{VRC}">{VSUPP}</td>
 		<td class="{VRC}"> {VCC}</td>
 		<td class="{VRC}"> {VTT}</td>
  </tr>
