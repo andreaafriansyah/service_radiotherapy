@@ -10933,16 +10933,29 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 	}
 	$pid = $this->S['userdata']->pid;
 
+	$brg = $base->dbQuery("SELECT skid,persenop FROM mst_barang WHERE kode_brg = '$kode_brg'");
+	$skid = $brg->fields['skid'];
+	$ppn_rj = $brg->fields['persenop'];
+
 	$rs = $base->dbQuery("SELECT * FROM mst_harga_perusahaan WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
 	$ok = true;
 	# kalo ada update, kalo gak ada gausah
 	if(!$rs->EOF){
+		$margin_persen = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid={$rs->fields['hcid']} AND a.fgid={$rs->fields['fgid']} AND a.skid = $skid AND a.rhid=b.rhid AND a.periode_id = {$periode_id} AND $harga_baru BETWEEN b.batas_bawah AND b.batas_atas");
+		$cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
+
+		$margin_rpp = $harga_baru * ($margin_persen)/100;
+		$selling_new =  $harga_baru * ($margin_persen+100) / 100;
+             	if($cek_ppn_op == 't'){
+           		$selling_new = ($ppn_rj/100 * $selling_new) + $selling_new;
+              	}
+
 		# insert history perubahaan nya
 		$ok = $base->dbQuery("INSERT INTO mst_harga_perusahaan_history SELECT *, $harga_baru, $pid, now(), $harga_baru, 0, 0 FROM mst_harga_perusahaan WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
 
 		# update harga ke harga baru
 		if($ok){
-			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_time = now(), hna = $harga_baru, selling = $harga_baru, margin_persen = 0, margin_rp = 0 
+			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_time = now(), hna = $harga_baru, selling = $harga_baru, margin_persen = $margin_persen, margin_rp = $margin_rpp 
 				WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
 		}
 	}
