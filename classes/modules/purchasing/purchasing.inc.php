@@ -1770,6 +1770,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
       	'SID'     				=> MYSID,
 				'Kode_Item'   		=> $base->getlang('Kode Item'),
 				'Nama_Item'   		=> $base->getlang('Nama Item'),
+				// FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+				'Kategori_Barang'	=> $base->getlang('Kategori Barang'),
+				// FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
 				'Kode_Satuan'			=> $base->getlang('Kode Satuan'),
 				'jml'     				=> $base->getlang('Jumlah'),
 				'Requested_items'	=> $base->getlang('Requested Items'),
@@ -1786,7 +1789,10 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 	$app_type_sub = ($aptype == '-1') ? '2' : '1';
 
 	$sql ="SELECT a.kode_spbgk_d, MAX(CASE a.status_item WHEN 1 THEN 'Urgent' ELSE 'Reguler' END) AS status,
-             a.kode_brg, /* f.nama_brg */ (CASE WHEN f.nama_brg IS NULL THEN a.nama_barang ELSE f.nama_brg END) AS nama_brg, 
+             a.kode_brg, /* f.nama_brg */ (CASE WHEN f.nama_brg IS NULL THEN a.nama_barang ELSE f.nama_brg END) AS nama_brg,
+             /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+             MAX(f.kel_brg) AS kel_brg,
+             /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
              a.kode_satuan, a.banyak, MAX(bb.nama_supp) AS nama_supp,
              -- MAX(aa.jumlah_app) AS jumlah_app, MAX(aa.harga_app) AS harga_app, MAX(aa.discount_app) AS discount_app,
              MAX(b.jumlah_app) AS jumlah_app, MAX(b.harga_app) AS harga_app, MAX(b.discount_app) AS discount_app,
@@ -1890,6 +1896,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 						'VKODE'   => $rs->fields['kode_brg'],
 						'VSTATUS' => $rs->fields['status'],
 						'VITEM'   => $rs->fields['nama_brg'],
+						// FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+						'VKATEGORI' => $rs->fields['kel_brg'],
+						// FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
 						'VJMLR'   => $rs->fields['banyak'],
 						'VSATR'   => $rs->fields['kode_satuan'],
 						'VITEMA'  => $rs->fields['nama_brg'],
@@ -2054,6 +2063,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
       'SID'     =>MYSID,
       'Kode_Item'   =>$base->getlang('Kode Item'),
       'Nama_Item'   =>$base->getlang('Nama Item'),
+      // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+      'Kategori_Barang' =>$base->getlang('Kategori Barang'),
+      // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
       'Kode_Satuan' =>$base->getlang('Kode Satuan'),
       'jml'     =>$base->getlang('Jumlah'),
       'STOK_SEL'    =>$base->getlang('Stok Seluruh'),
@@ -2117,9 +2129,12 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     if($this->get_var('pr')=='yes')
     {
       //last edit icep 240414, tambah INNER JOIN barang_satuan e ON (a.kode_brg=e.kode_brg AND a.kode_satuan=e.kode_satuan) dan ,e.isikecil
-      $sql = "SELECT a.kode_brg AS kode_brg_app, d.kode_supp AS kode_supp_app, a.discount AS discount_app, 
+      $sql = "SELECT a.kode_brg AS kode_brg_app, d.kode_supp AS kode_supp_app, a.discount AS discount_app,
                     /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN a.nama_barang ELSE b.nama_brg END) AS nama_brg,
-                    c.kode_spbgk AS nomorpr,c.total AS total_pr, a.status_item, 
+                    /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+                    b.kel_brg,
+                    /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
+                    c.kode_spbgk AS nomorpr,c.total AS total_pr, a.status_item,
                     a.kode_gk_ruangan, a.banyak AS jumlah_app, a.kode_satuan AS satuan_app, a.sub_total AS subtotal_app, 
                     a.harga_dasar AS harga_app, a.keterangan_detail_pr AS app_desc, a.kode_spbgk_d AS nomorpr_d, c.modify_time
                     ,e.isikecil, c.is_obat, a.alasan_pembelian
@@ -2134,6 +2149,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     {//last edit icep 240414 isikecil
       $sql = "SELECT a.*,
                   /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+                  b.kel_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
                   c.nomorpr,c.total_pr, c.pid_te, c.keterangan, d.modify_time ,
                   e.isikecil, d.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
               FROM approval_proses_d a
@@ -2149,6 +2167,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     {
       $sql = "SELECT a.*,
                   /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+                  b.kel_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
                   c.nomorpr,c.total_pr, c.pid_te, c.keterangan, d.modify_time ,
                   e.isikecil, d.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
               FROM approval_proses_d a
@@ -2164,16 +2185,19 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     { //last edit icep 240414 isikecil
       $sql = "SELECT a.*,
                   /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+                  b.kel_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
                   c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
                   d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
               FROM approval_proses_d a
               LEFT JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
               LEFT JOIN mst_barang b ON a.kode_brg=b.kode_brg
               INNER JOIN approval_proses c ON a.apid=c.apid
-              LEFT JOIN spb_gudang_kecil e ON(c.nomorpr=e.kode_spbgk) 
+              LEFT JOIN spb_gudang_kecil e ON(c.nomorpr=e.kode_spbgk)
               LEFT JOIN barang_satuan d ON d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
-              WHERE a.apid='{$apid}' 
-                  AND a.apidd_app_type<>'2c' 
+              WHERE a.apid='{$apid}'
+                  AND a.apidd_app_type<>'2c'
                   AND d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
               ORDER BY a.apidd  ";        
     }
@@ -2182,6 +2206,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     {
       $sql = "SELECT a.*,
                   /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+                  b.kel_brg,
+                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
                   c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
                   d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
               FROM approval_proses_d a
@@ -2199,6 +2226,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     {
       $sql = "SELECT DISTINCT a.*,
 					/* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
+					/* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+					b.kel_brg,
+					/* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
 					c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
 					d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian,
 					COALESCE(NULLIF(a.kode_supp_app, ''), g.kode_supp) AS kode_supp_app,g.disc_persen
@@ -2214,8 +2244,8 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 				ORDER BY a.apidd";
     }
     $rs=$base->dbquery($sql);
-        
-    if ($rs->EOF) {$tpl->assign('row',"<tr><td colspan='16'>".$base->getLang('Data tidak ditemukan')."</td></tr>");}
+
+    if ($rs->EOF) {$tpl->assign('row',"<tr><td colspan='17'>".$base->getLang('Data tidak ditemukan')."</td></tr>");}
     // echo "<pre>$sql</pre>";
     $tgl = explode(' ',$rs->fields['approval_date']);
     $tgl = explode('-',$tgl[0]);
@@ -2400,6 +2430,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
         'VKODE'=>$rs->fields['kode_brg'],
         'VKODEBRGASLI'=>$rs->fields['kode_brg'],
         'VITEM'=>($this->get_var('pr')=='yes')?$base->dbGetOne("select nama_brg from mst_barang where kode_brg='{$rs->fields['kode_brg_app']}'"):$rs->fields['nama_brg'],
+        // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+        'VKATEGORI'=>$rs->fields['kel_brg'],
+        // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
         'VJMLR'=>($this->get_var('pr')=='yes')?$rs->fields['jumlah_app']:$rs->fields['jumlah'],
         'VSATR'=>($this->get_var('pr')=='yes')?$rs->fields['satuan_app']:$rs->fields['satuan'],
         'VHRGR'=>($this->get_var('pr')=='yes')?number_format($rs->fields['harga_app'],0,'',''):number_format($rs->fields['harga'],0,'',''),
@@ -4661,6 +4694,9 @@ function sub_popup_item_approval_info($base)/*{{{*/
               'VROOM'     => '',
               'VALASAN_PR'=> '',
               'VITEM'     => '',
+              // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+              'VKATEGORI' => '',
+              // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
               'VQTY'      => '',
               'VDISKON'   => '',
               'VPPN'      => $this->format_money($base, $ppnnya),
@@ -4695,6 +4731,9 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VROOM'     => $room,
           'VALASAN_PR'=> $row['alasan_pembelian'],
           'VITEM'     => $row['item'],
+          // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+          'VKATEGORI' => $row['kategori_barang'],
+          // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
           'VQTY'      => $row['qty'],
           'VDISKON'   => $row['discount'],
           'VPPN' 			=> '',
@@ -4727,6 +4766,9 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VROOM'     => '',
           'VALASAN_PR'     => '',
           'VITEM'     => '',
+          // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+          'VKATEGORI' => '',
+          // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
           'VQTY'      => '',
           'VDISKON'      => '',
 	   'VPPN'      => $this->format_money($base, $ppnnya),
@@ -4799,6 +4841,9 @@ function sub_popup_item_approval_info($base)/*{{{*/
       'DELIVPO'   => $base->getLang('Delivery Date'),
       'ROOM'      => $base->getLang('Ruangan'),
       'ITEM'      => $base->getLang('Item'),
+      // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
+      'KATEGORI_BARANG' => $base->getLang('Kategori Barang'),
+      // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
       'QTY'       => $base->getLang('QTY'),
       'TOTAL'     => $base->getLang('Total'),
       'PBF'       => $base->getLang('PBF'),
@@ -5012,7 +5057,11 @@ function sub_popup_item_approval_info($base)/*{{{*/
 				3 => '_t3',
 			);
 
-      $sql = "SELECT gg.otoritas_d AS gudangnya, a.po_id, c.nama_brg AS item, TO_CHAR(a.tgl_spbgb, 'dd-mm-YYYY') AS tgl,
+      $sql = "SELECT gg.otoritas_d AS gudangnya, a.po_id, c.nama_brg AS item,
+          /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
+          c.kel_brg AS kategori_barang,
+          /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
+          TO_CHAR(a.tgl_spbgb, 'dd-mm-YYYY') AS tgl,
           TO_CHAR(a.request_ddate, 'dd-mm-YYYY') AS tgl_kirim, b.banyak ||' '|| b.kode_satuan AS qty, a.ppn,
           e.otoritas_d AS room, b.subtot AS total, d.nama_supp AS pbf, a.keterangan, a.petugas_peminta AS user,
           a.kode_spbgb AS kode, a.project_code AS kode_rev, CASE WHEN z.setup_value IS NOT NULL THEN z.setup_desc ELSE a.term END AS setup_desc,
