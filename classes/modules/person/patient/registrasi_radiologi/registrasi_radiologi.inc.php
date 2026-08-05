@@ -354,6 +354,10 @@ class Registrasi_Radiologi extends Patient
    $peid = $this->get_var('peid', '', 'int');
     if ($romid == '') $romid = $peid;
 
+    // BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+    $tpl->assign('VPERJ_ROMID', ($romid != '') ? $romid : '');
+    // BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
+
    if ($romid != '' ) {
     $data_rsid = $base->dbQuery("SELECT rsid FROM radiologi_order_perj WHERE romid = ".$romid);
     $add = '';
@@ -681,6 +685,9 @@ class Registrasi_Radiologi extends Patient
 		$date_now = date('Y-m-d');
 		$cito = $this->get_var('cito');
 		$is_perj = $this->get_var('is_perj');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$perj_romid = @intval($this->get_var('perj_romid', '', 'int'));
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
         $doctor_id = $this->get_var('doctor_id');//icep
 		$doc_op = $this->get_var('doctor_op','NULL');
 		$tpa_id = $this->get_var('tpa_id', '', 'txt');
@@ -1083,6 +1090,30 @@ if(!empty($rsid_arr))
 
     if ($ok)
     {
+      // BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+      if ($perj_romid > 0)
+      {
+        $ok_backup = $base->dbquery("INSERT INTO radiologi_order_mst_perj_for_backup
+          (romid,regpid,tgl_order,tgl_selesai,tester_id,diag_klinik,status,is_cito,is_valid,perujuk_id,no_photo,jaga_id,confirmed_id,temp_nomor,temp_diagnosa_klinis,mpaid,no_scan,petugas_pid,petugas_nama,confirmation_time,notes,konfirm_id,tgl_konfirm,to_regpid,nama_pasien,tgl_lahir_pasien,tempat_lahir_pasien,alamat_pasien,jk_pasien,kantor_pasien,telp_pasien,hp_pasien,pid_pasien,delete_id,delete_time,delete_desc)
+          SELECT romid,regpid,tgl_order,tgl_selesai,tester_id,diag_klinik,status,is_cito,is_valid,perujuk_id,no_photo,jaga_id,confirmed_id,temp_nomor,temp_diagnosa_klinis,mpaid,no_scan,petugas_pid,petugas_nama,confirmation_time,notes,konfirm_id,tgl_konfirm,to_regpid,nama_pasien,tgl_lahir_pasien,tempat_lahir_pasien,alamat_pasien,jk_pasien,kantor_pasien,telp_pasien,hp_pasien,pid_pasien,{$create_id},now(),'Registrasi berhasil dari perjanjian'
+          FROM radiologi_order_mst_perj WHERE romid = {$perj_romid}");
+
+        $ok_backup_detail = $base->dbquery("INSERT INTO radiologi_order_perj_for_backup
+          (roid,regpid,tgl_order,tgl_selesai,rsid,hcid,tester_id,diagnosa,is_billed,status,history,modify_id,modify_time,create_id,create_time,romid,is_mcu,tarif,jml_film,mpaid,persentase_pengurang_tarif,is_cito,no_scan,is_notread,doc_op,jenis_film,mapid,pacs_status,pacs_study_link,jml_cd,ppid,delete_id,delete_time,delete_desc)
+          SELECT roid,regpid,tgl_order,tgl_selesai,rsid,hcid,tester_id,diagnosa,is_billed,status,history,modify_id,modify_time,create_id,create_time,romid,is_mcu,tarif,jml_film,mpaid,persentase_pengurang_tarif,is_cito,no_scan,is_notread,doc_op,jenis_film,mapid,pacs_status,pacs_study_link,jml_cd,ppid,{$create_id},now(),'Registrasi berhasil dari perjanjian'
+          FROM radiologi_order_perj WHERE romid = {$perj_romid}");
+
+        if (!$ok_backup || !$ok_backup_detail)
+        {
+          $base->db->rollBackTrans();
+          die("<script language=javascript>window.alert('".$base->getLang('Backup data perjanjian radiologi gagal')." !');window.location.replace('?mod=patient_admit_radiologi&cmd=admit_radiologi&pid=".$pid."');</script>");
+        }
+
+        $base->dbquery("DELETE FROM radiologi_order_perj WHERE romid = {$perj_romid}");
+        $base->dbquery("DELETE FROM radiologi_order_mst_perj WHERE romid = {$perj_romid}");
+      }
+      // BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
+
       $base->db->commitTrans();
     }
     else
