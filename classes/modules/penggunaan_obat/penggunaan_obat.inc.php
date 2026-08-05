@@ -2591,7 +2591,7 @@ class penggunaan_obat extends Modules
 
 	function sub_act_resep_baru ($base) /*{{{*/
     {
-        // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         # cek apakah pasien sudah discharge
         if ( intval($this->get_var('regpid')) )
@@ -2788,10 +2788,15 @@ class penggunaan_obat extends Modules
 			$gltid_curr  = $base->dbgetone("SELECT currval('gl_trans_gltid_seq')");
 			$rs_gl_d_ins = $base->dbquery("SELECT * FROM gl_transdetail WHERE 1=2");
 			
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+			$cost_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs'");
+			$cost_non_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_non_bpjs_sc'");
+			$cost_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs_sc'");
+			
             $sudah_pr = false;
             $zz = 1;
 			//foreach($_SESSION['input_res'] as $k=>$v)
-      $data = array();
+			$data = array();
 			foreach($kode_brg as $k=>$kd_brg)
 			{
 				$rec = array();
@@ -2828,6 +2833,25 @@ class penggunaan_obat extends Modules
                     #die("<script language='JavaScript'>alert(".$base->getLang('Belum Ada Harga Untuk item : '.$nama_brg[$k].'').");window.close();</script>");
 					die("<script language='JavaScript'>alert('Belum Ada Harga Untuk item ".$nama_brg[$k]."');window.close();</script>");
 				}
+
+				$dt_brg = $base->dbQuery("SELECT limit_reuse, special_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");
+
+				$limit_reuse = $dt_brg->fields['limit_reuse'];
+				$special_reuse = $dt_brg->fields['special_reuse'];
+
+				if($special_reuse == 't'){
+					if($limit_reuse == 1)
+						$limit_reuse = 2;
+
+					if($px->fields['ifirm_id'] == $ifirm_bpjs){
+						$reduce_cost = $cost_bpjs_sc / 100;
+					}else{
+						$reduce_cost = $cost_non_bpjs_sc / 100;
+					}
+
+					$harga_satuan[$k] = ($harga_satuan[$k] / ($limit_reuse * $reduce_cost));
+				}
+
 				$rec['harga_satuan'] = $harga_satuan[$k];
 				$rec['kode_satuan']  = $kode_satuan[$k];
 				#$rec['id_dijamin']   = $this->get_var('is_dijamin');

@@ -134,7 +134,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_transaksi_apotek($base)/*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_add.html');
     $tpl1 =& $tpl->defineDynamicBlock('row');
@@ -5147,7 +5147,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_actTransaction ($base) /*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     //if($this->S['userdata']->pid==1 && $_SERVER['REMOTE_ADDR'] == '10.100.4.51')  $base->db->debug = true;
 
     /**
@@ -5543,6 +5543,11 @@ class resep_pasien extends transaksi_farmasi
 
 		$count_jumlah_obat = 0; // ttid_129202
 
+    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $cost_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs'");
+    $cost_non_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_non_bpjs_sc'");
+    $cost_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs_sc'");
+
 		$zz = 1;
     foreach($this->get_var('lists') as $k => $v)
     {
@@ -5669,8 +5674,26 @@ class resep_pasien extends transaksi_farmasi
 
         # jika input diizinkan pakai decimal dan jika obat paten maka qty bulatkan
         $rec2["banyak"]                 = ($v[4]);
-        $rec2["jumlah"]                 = (($v[4]) * $v[6]) + $v[7];
 
+        $dt_brg = $base->dbQuery("SELECT limit_reuse, special_reuse FROM mst_barang WHERE kode_brg = '".$kode_brg."'");
+
+				$limit_reuse = $dt_brg->fields['limit_reuse'];
+				$special_reuse = $dt_brg->fields['special_reuse'];
+
+				if($special_reuse == 't'){
+					if($limit_reuse == 1)
+						$limit_reuse = 2;
+
+					if($px->fields['ifirm_id'] == $ifirm_bpjs){
+						$reduce_cost = $cost_bpjs_sc / 100;
+					}else{
+						$reduce_cost = $cost_non_bpjs_sc / 100;
+					}
+
+					$v[6] = ($v[6] / ($limit_reuse * $reduce_cost));
+				}
+        
+        $rec2["jumlah"]                 = (($v[4]) * $v[6]) + $v[7];
         $rec2["harga_satuan"]           = $v[6];
         $rec2["embalase"]               = $v[7];
         $rec2["kode_trans"]             = $kode_trans;
