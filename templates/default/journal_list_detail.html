@@ -35,9 +35,8 @@ function edit_cfgroup(BARIS,DESC){
 		<th size="5%">
 			Tgl. Posting
 		</th>
-		<th>
-			GL Code | Voucher Code
-		</th>
+		<th align="center" valign="center" class="title">No. Doc</th>
+  		<th align="center" valign="center" class="title">Voucher Code</th>
 		<th>
 			COA
 		</th>
@@ -53,6 +52,8 @@ function edit_cfgroup(BARIS,DESC){
 		<th size="20%">
       Keterangan Header
     </th>
+    		<th align="center" valign="center" class="title">No. Reg</th>
+  		<th align="center" valign="center" class="title">Nama Supplier</th>
 		<th>
 			Cost Center
 		</th>
@@ -70,9 +71,8 @@ function edit_cfgroup(BARIS,DESC){
 		<td class="{VRC}" width="85" nowrap valign='top'>
 			 {VDATE}
 		</td>
-		<td class="{VRC}">
-			{VGL}
-		</td>
+		<td class="{VRC}" >{VNODOC}</td>
+    		<td class="{VRC}" >{VVOUCHER}</td>
 		<td class="{VRC}">
 			{VCOA}
 		</td>
@@ -88,6 +88,8 @@ function edit_cfgroup(BARIS,DESC){
 		<td class="{VRC}">
        {VDESC2}
     </td>
+                <td class="{VRC}" >{VNOREG}</td>
+                <td class="{VRC}">{VSUPP}</td>
 		<td class="{VRC}">
 			 {VCC}
 		</td>
@@ -99,7 +101,7 @@ function edit_cfgroup(BARIS,DESC){
 	</tbody>
 	<tfoot>
 	<tr>
-		<td colspan="4" align="right">
+		<td colspan="5" align="right">
 			TOTAL
 		</td>
 		<td align="right">
@@ -108,10 +110,10 @@ function edit_cfgroup(BARIS,DESC){
 		<td align="right">
 			{VCREDIT}
 		</td>
-		<td colspan ="2" align="right">
+		<td colspan ="3" align="right">
 			{VSELISIH}
 		</td>
-		<td colspan ="2" align="right">
+		<td colspan ="3" align="right">
 		</td>
 	</tr>
     </tfoot>
