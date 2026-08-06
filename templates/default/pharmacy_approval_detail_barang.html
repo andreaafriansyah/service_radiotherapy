@@ -5,14 +5,14 @@
       <tr>
         <th rowspan="2">No.</th>
         <th rowspan="2">NO.PR</th>
-        <th colspan="6">{Requested_items}</th>
+        <th colspan="{REQ_COLSPAN}">{Requested_items}</th>
         <th colspan="9" class="alt2">Status Approval {APP} </th>
       </tr>
       <tr>
         <th>{Kode_Item}</th>
         <th>{Nama_Item}</th>
         <!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START -->
-        <th>{Kategori_Barang}</th>
+        <th {HIDE_KATEGORI}>{Kategori_Barang}</th>
         <!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END -->
         <th>{Kode_Satuan}</th>
         <th>{jml}</th>
@@ -34,7 +34,7 @@
       <td>{VKODE}</td>
       <td>{VITEM}</td>
       <!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START -->
-      <td>{VKATEGORI}</td>
+      <td {HIDE_KATEGORI}>{VKATEGORI}</td>
       <!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END -->
       <td>{VSATR}</td>
       <td align="right">{VJMLR}</td>

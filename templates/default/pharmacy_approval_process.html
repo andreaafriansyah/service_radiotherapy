@@ -564,12 +564,12 @@ function changeSatuanHandler(el, no) {
 					<th rowspan="2" {HIDE_PURCHASING}>PND</th>
 					<th rowspan="2">CNL</th>
 					<th rowspan="2">NO.PR</th>
-					<th colspan="12">{Approved_items}</th>
+					<th colspan="{APPROVED_ITEMS_COLSPAN}">{Approved_items}</th>
 				</tr>
 				<tr>
 					<th width="20%">{Nama_Item}</th>
 					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START -->
-					<th>{Kategori_Barang}</th>
+					<th {HIDE_KATEGORI}>{Kategori_Barang}</th>
 					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END -->
 					<th style="white-space: nowrap;">
 						<!-- {Kode_Satuan} -->
@@ -631,7 +631,7 @@ function changeSatuanHandler(el, no) {
             			<span class="float fa fa-book text-primary" style="cursor: pointer; margin: 5px 5px 0; font-size: 15px; display: none;" onclick=" NewWindow('?mod=farmasi_get_barang&cmd=popup_select_item_pr&keyw={VITEMA}&submit=Search&is_log=d2&type_pr=1&kel_brg=&kode=&', 'select_supp', 1000, 530, 'yes');" title="Devecta"></span>
 					</td>
 					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START -->
-					<td>{VKATEGORI}</td>
+					<td {HIDE_KATEGORI}>{VKATEGORI}</td>
 					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END -->
 					<td align="center">
 						<input name="satuan_app[{VNO}]" id="satuan_app[{VNO}]" type="text" value="{VSATA}" size="10"  readonly="true" {HIDE_PURCHASING} />

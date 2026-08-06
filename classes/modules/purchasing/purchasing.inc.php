@@ -1772,6 +1772,8 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 				'Nama_Item'   		=> $base->getlang('Nama Item'),
 				// FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
 				'Kategori_Barang'	=> $base->getlang('Kategori Barang'),
+				'HIDE_KATEGORI'		=> ($is_log == 't') ? '' : 'hidden',
+				'REQ_COLSPAN'			=> ($is_log == 't') ? '6' : '5',
 				// FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
 				'Kode_Satuan'			=> $base->getlang('Kode Satuan'),
 				'jml'     				=> $base->getlang('Jumlah'),
@@ -2065,6 +2067,8 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
       'Nama_Item'   =>$base->getlang('Nama Item'),
       // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
       'Kategori_Barang' =>$base->getlang('Kategori Barang'),
+      'HIDE_KATEGORI' => ($is_log == 't') ? '' : 'hidden',
+      'APPROVED_ITEMS_COLSPAN' => ($is_log == 't') ? '12' : '11',
       // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
       'Kode_Satuan' =>$base->getlang('Kode Satuan'),
       'jml'     =>$base->getlang('Jumlah'),
@@ -2245,7 +2249,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     }
     $rs=$base->dbquery($sql);
 
-    if ($rs->EOF) {$tpl->assign('row',"<tr><td colspan='17'>".$base->getLang('Data tidak ditemukan')."</td></tr>");}
+    if ($rs->EOF) {$tpl->assign('row',"<tr><td colspan='".(($is_log == 't') ? '17' : '16')."'>".$base->getLang('Data tidak ditemukan')."</td></tr>");}
     // echo "<pre>$sql</pre>";
     $tgl = explode(' ',$rs->fields['approval_date']);
     $tgl = explode('-',$tgl[0]);
@@ -4843,6 +4847,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
       'ITEM'      => $base->getLang('Item'),
       // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
       'KATEGORI_BARANG' => $base->getLang('Kategori Barang'),
+      'HIDE_KATEGORI' => ($is_log == 't') ? '' : 'hidden',
       // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
       'QTY'       => $base->getLang('QTY'),
       'TOTAL'     => $base->getLang('Total'),
