@@ -127,6 +127,10 @@ class Radiotherapy extends Patient
 
 		$pppid = $this->get_var('pppid', '');
 
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$tpl->assign('VPERJ_PPPID', $pppid);
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
+
 		if ($d && $m && $y)
 			$tstamp = mktime(date('G'), 0, 0, $m, $d, $y);
 		else
@@ -913,6 +917,9 @@ class Radiotherapy extends Patient
 		$date_now = date('Y-m-d');
 		$cito = $this->get_var('cito');
 		$is_perj = $this->get_var('is_perj');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$perj_pppid = @intval($this->get_var('perj_pppid', '', 'int'));
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		$doctor_id = $this->get_var('doctor_id');//icep
 		$doc_op = $this->get_var('doctor_op', 'NULL');
 
@@ -1572,6 +1579,14 @@ class Radiotherapy extends Patient
 			if($schedule_number != '')
 				$update_reg = $base->dbQuery("UPDATE regpatient SET schedule_number = '$schedule_number' WHERE regpid = $regpid");
 		}
+
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		// hapus baris perjanjian radiotherapy asal (mod=janji_rdt) meski registrasi dilakukan tanpa memilih paket (non-paket)
+		if ($perj_pppid > 0)
+		{
+			$base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = {$perj_pppid}");
+		}
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 
 		if ($base->db->debug) {
 			$base->db->rollBackTrans();
