@@ -2118,8 +2118,7 @@ $sql="
     
     $pavg=$base->dbGetOne("SELECT get_avg_value_new('$kode_brg','$kode_satuan') as credit ");
     
-    if($pavg=='' OR $pavg==0){
-        
+    if($pavg=='' OR $pavg < 0.49){  
         $pavg=$base->dbGetOne("SELECT CASE WHEN (a.vol*f.isikecil)=0 THEN 0 ELSE (a.debet)/(a.vol*f.isikecil) END AS wac 
                                FROM gl_transdetail a, barang_satuan f
                                WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL AND a.reff_date IS NOT NULL AND 
