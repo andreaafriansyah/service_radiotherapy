@@ -647,7 +647,7 @@ class Nurse extends Modules
       // B: e-Sign
       $record['esign_name'] = $esign_name;
       $record['esign_other'] = json_encode(array('data' => $esign_other));
-      $record['esign_certified'] = $esign_certified;
+      //$record['esign_certified'] = $esign_certified;
 
 			// Cek dlu apakah perlu update uuid_data
 			$email_changed = ($rs->fields['email'] != $record['email']); // Cek apakah email berubah
