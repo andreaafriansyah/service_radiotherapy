@@ -4465,7 +4465,14 @@ class Keuangan extends Modules
 		$page=$this->get_var('page',0);
         $tpl->defineDynamicBlock('row');
         #$base->db->debug = true;
-        
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+	  'header_excel' => ($is_excel == 'yes') ? $header_excel : '',
+        ));
+
         $dcccode = trim($this->get_var('dcccode'));
         
         $dccname = trim($this->get_var('dccname'));
