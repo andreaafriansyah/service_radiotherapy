@@ -8971,12 +8971,12 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 
     $nopo = "";
     $no = $this->get_var('no', 0);
-    $is_final = false;
+
     $det = 0;
     $real_no = $no;
     while (!$rs->EOF) {
       $fungsi = "";
-      
+      $is_final = false; 
       $approve_label = $mst_label_approval[$rs->fields['level']];
       $approval_txt = (!empty($rs->fields['status']))
               ? '<div class="approved">[Approve '.$approve_label.']</div>'.$rs->fields['status_changed_by']
@@ -9012,9 +9012,9 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       if($date_po >= $date_spk){  
       	if(($rs->fields['grand_total_curr'] > 0 && $rs->fields['grand_total_curr'] <= 4999999) && $rs->fields['level'] == 2 && $rs->fields['status'] == 1){
         	$is_final = true;
-      	}else if(($rs->fields['grand_total_curr'] > 5000000 && $rs->fields['grand_total_curr'] <= 14999999) && $rs->fields['level'] == 3 && $rs->fields['status'] == 1){
+      	}else if(($rs->fields['grand_total_curr'] > 5000000 && $rs->fields['grand_total_curr'] <= 15000000) && $rs->fields['level'] == 3 && $rs->fields['status'] == 1){
         	$is_final = true;
-      	}else if(($rs->fields['grand_total_curr'] >= 15000000) && $rs->fields['level'] == 4 && $rs->fields['status'] == 1){
+      	}else if(($rs->fields['grand_total_curr'] >= 15000001) && $rs->fields['level'] == 4 && $rs->fields['status'] == 1){
        		$is_final = true;
       	}
       }else{
