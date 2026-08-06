@@ -7326,6 +7326,12 @@ WHERE A.did=0";
 		$rs  = $base->dbQuery($sql);
 		while(!$rs->EOF)
 		{
+			$ifirm_bpjs_obat = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_obat'");
+                        if($ifirm_bpjs_obat && $rs->fields['status_obat'] == 1){
+                                $sqlu = "UPDATE regpatient_insurance SET regpid = ".$rs->fields['from_regpid']." WHERE regpid=$regpid AND ifirm_id = $ifirm_bpjs_obat";
+                                if($ok) $ok = $base->dbQuery($sqlu);
+                        }
+
 			if($bayi=='yes')
 			{
 				$sqlu = "UPDATE bill_patient_row 
