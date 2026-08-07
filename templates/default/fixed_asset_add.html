@@ -67,6 +67,11 @@ function mycheck_input(frm,tipe)
   }
   // if(!checkBlank(frm.gfacode) && !checkBlank(frm.gfacode_seq)) return false;
 
+  if($("#tipe_fixed_asset").val() == '-1'){
+    alert('Sub Kategori Asset harus di isi!');
+    return false;
+  }
+
   if (!checkBlank(frm.gfaname)) return false;
   if (!checkBlank(frm.startdate)) return false;
   // if (!checkBlank(frm.gfacode)) return false;
