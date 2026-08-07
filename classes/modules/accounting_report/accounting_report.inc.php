@@ -17565,6 +17565,9 @@ ORDER BY nama_dokter";
 				-- BPJS KESEHATAN (Berdasarkan COA)
 						WHEN ba.coacode IN ('499010104', '499010105', '499020104', '499020105') 
 						THEN 'BPJS Kesehatan'
+				-- Others
+						WHEN e.no_reg IS NULL
+						THEN 'Others'
 
                        								      -- PRIBADI
                                                                                           WHEN ft.type_name IS NULL AND e.ifirm_id IS NULL
