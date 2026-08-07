@@ -20798,6 +20798,7 @@ function ubah(tipe)
     $gltid     = $this->get_var('gltid');
     $glcode     = $this->get_var('glcode');
     $glstatus  = $this->get_var('glstatus');
+    $output = $this->get_var('output');
 
 
     $tpl->assign(array(
@@ -20836,6 +20837,12 @@ function ubah(tipe)
       $tpl2->assignDynamic('addh','ADDHIDDEN','<input type="hidden" name="__submenu" value="'.$this->get_var('__submenu').'">');
       $tpl2->parseConcatDynamic('addh');
     }
+
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+	'header_excel' => ($output == 'xls') ? $header_excel : '',
+	'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($startdate)).' s/d '.date('d-m-Y',strtotime($enddate)),
+    ));
 
     if(( ($this->get_var('startdate') != '') &&
     ($this->get_var('enddate') != '')) ||
@@ -20945,22 +20952,25 @@ function ubah(tipe)
       }
 
       //query inti display detail jurnal
-      $sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
-      					 				d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
-                        ,a.create_time,a.description, a.reff_code
-      					 FROM gl_trans a
-      					 JOIN gl_transdetail b ON (a.gltid = b.gltid)
-      					 JOIN gl_coa d ON (b.coaid=d.coaid)
-      					 JOIN gl_transtype h on (h.gttid = a.gttid)
-      					 LEFT JOIN dept_cost_center c ON (b.dccid=c.dccid)
-      					 LEFT JOIN cashflow_group cfg ON (cfg.cf_group_id = b.cf_group_id)
-      					 LEFT JOIN gl_transtype e ON (e.gttid=a.gttid)
-      					 LEFT JOIN cashflow_type f ON (f.cf_type_id = cfg.cf_type_id)
-      					 WHERE  {ADDSQL}
-              				DATE(a.trans_date)>='".$dp->iddate2isodate($startdate)."' AND
-              				DATE(a.trans_date)<='".$dp->iddate2isodate($enddate)."' 
+      	$sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
+                                                                        d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
+                        ,a.create_time,a.description, a.reff_code,k.no_reg,xx.nama_supp,z.name_real as petugas
+                                         FROM gl_trans a
+                                         JOIN gl_transdetail b ON (a.gltid = b.gltid)
+                                         JOIN gl_coa d ON (b.coaid=d.coaid)
+                                         JOIN gl_transtype h on (h.gttid = a.gttid)
+                                         LEFT JOIN dept_cost_center c ON (b.dccid=c.dccid)
+                                         LEFT JOIN cashflow_group cfg ON (cfg.cf_group_id = b.cf_group_id)
+                                         LEFT JOIN gl_transtype e ON (e.gttid=a.gttid)
+                                         LEFT JOIN cashflow_type f ON (f.cf_type_id = cfg.cf_type_id)
+					 LEFT JOIN regpatient k ON (b.regpid=k.regpid)
+					 LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+					 LEFT JOIN person z ON a.create_id=z.pid
+                                         WHERE  {ADDSQL}
+                                        DATE(a.trans_date)>='".$dp->iddate2isodate($startdate)."' AND
+                                        DATE(a.trans_date)<='".$dp->iddate2isodate($enddate)."'
                 AND a.gttid<>52
-              				 order by a.gltid";
+                                         order by a.gltid";
 
        
       $sql_real = str_replace("{ADDSQL}",$addsql,$sql_real);
@@ -21001,6 +21011,12 @@ function ubah(tipe)
 						'VTT'    		=> $rs->fields['typename'],
 						'VCC2'    	=> trim($rs->fields['cc']) .' - ['. $rs->fields['typename'] . ']',
 						'VGROUP_ID' => $rs->fields['cf_group_id'],
+						'VNODOC' => $rs->fields['kodegl'],
+						'VVOUCHER' => $rs->fields['gcode'] . ($rs->fields['reff_code']=='' ? '': " / {$rs->fields['reff_code']}"),
+						'VNOREG' => $rs->fields['no_reg'],
+						'VSUPP' => $rs->fields['nama_supp'],
+						'VPOSTED' => $rs->fields['is_posted'] == 't' ? 'POSTED' : 'NOT POSTED',
+						'VPETUGAS' => $rs->fields['petugas'],
         );
         	
         $tpl->assignDynamic('row',$val);
