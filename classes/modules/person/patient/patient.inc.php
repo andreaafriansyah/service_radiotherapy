@@ -31654,7 +31654,7 @@ function sub_person_edit_name($base)/*{{{*/
 		$on_ch = "_reload();";
 		$res_firm = $base->dbQuery("SELECT a.ifirm_name, a.ifirm_id 
             						FROM insurance_firm a, firm_type b 
-            						WHERE a.is_valid = 't' AND b.is_cc = 'f' AND a.is_penjamin = 't' AND a.ftid = b.ftid
+            						WHERE a.is_valid = 't' AND b.is_cc = 'f' AND a.is_penjamin = 't' AND a.ftid = b.ftid AND a.status_aktif = 't'
             							AND a.end_date >= NOW() AND ifirm_id <> ".$ifirm_id_utama."
             							AND ifirm_id NOT IN (SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid.")
 									ORDER BY LOWER(a.ifirm_name)");
