@@ -2591,7 +2591,7 @@ class penggunaan_obat extends Modules
 
 	function sub_act_resep_baru ($base) /*{{{*/
     {
-    	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         # cek apakah pasien sudah discharge
         if ( intval($this->get_var('regpid')) )
@@ -2793,6 +2793,25 @@ class penggunaan_obat extends Modules
 			$cost_non_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_non_bpjs_sc'");
 			$cost_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs_sc'");
 			
+			$map_reuse = array();
+			if (count($kode_brg) > 0)
+			{
+				$kode_brg_in = array();
+				foreach ($kode_brg as $kd) $kode_brg_in[] = "'".$this->safe_sql($kd, 'txt')."'";
+
+				$rs_brg = $base->dbQuery("SELECT kode_brg, limit_reuse, special_reuse
+															FROM mst_barang
+															WHERE kode_brg IN (".implode(',', $kode_brg_in).")");
+				while (!$rs_brg->EOF)
+				{
+					$map_reuse[$rs_brg->fields['kode_brg']] = array(
+						'limit_reuse'   => $rs_brg->fields['limit_reuse'],
+						'special_reuse' => $rs_brg->fields['special_reuse'],
+					);
+					$rs_brg->MoveNext();
+				}
+			}
+
             $sudah_pr = false;
             $zz = 1;
 			//foreach($_SESSION['input_res'] as $k=>$v)
@@ -2834,22 +2853,17 @@ class penggunaan_obat extends Modules
 					die("<script language='JavaScript'>alert('Belum Ada Harga Untuk item ".$nama_brg[$k]."');window.close();</script>");
 				}
 
-				$dt_brg = $base->dbQuery("SELECT limit_reuse, special_reuse FROM mst_barang WHERE kode_brg = '".$kd_brg."'");
+				if (isset($map_reuse[$kd_brg]) && $map_reuse[$kd_brg]['special_reuse'] == 't')
+				{
+					$limit_reuse = $map_reuse[$kd_brg]['limit_reuse'];
+					if ($limit_reuse == 1) $limit_reuse = 2;
 
-				$limit_reuse = $dt_brg->fields['limit_reuse'];
-				$special_reuse = $dt_brg->fields['special_reuse'];
+					$reduce_cost = ($px->fields['ifirm_id'] == $ifirm_bpjs)
+									? $cost_bpjs_sc / 100
+									: $cost_non_bpjs_sc / 100;
 
-				if($special_reuse == 't'){
-					if($limit_reuse == 1)
-						$limit_reuse = 2;
-
-					if($px->fields['ifirm_id'] == $ifirm_bpjs){
-						$reduce_cost = $cost_bpjs_sc / 100;
-					}else{
-						$reduce_cost = $cost_non_bpjs_sc / 100;
-					}
-
-					$harga_satuan[$k] = ($harga_satuan[$k] / ($limit_reuse * $reduce_cost));
+					if ($limit_reuse > 0 && $reduce_cost > 0)
+						$harga_satuan[$k] = $harga_satuan[$k] / ($limit_reuse * $reduce_cost);
 				}
 
 				$rec['harga_satuan'] = $harga_satuan[$k];
