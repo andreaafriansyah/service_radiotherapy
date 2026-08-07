@@ -5147,7 +5147,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_actTransaction ($base) /*{{{*/
   {
-   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     //if($this->S['userdata']->pid==1 && $_SERVER['REMOTE_ADDR'] == '10.100.4.51')  $base->db->debug = true;
 
     /**
