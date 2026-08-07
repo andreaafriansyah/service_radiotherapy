@@ -37,6 +37,7 @@ function edit_cfgroup(BARIS,DESC){
 		</th>
 		<th align="center" valign="center" class="title">No. Doc</th>
   		<th align="center" valign="center" class="title">Voucher Code</th>
+		<th align="center" valign="center" class="title">Status</th>
 		<th>
 			COA
 		</th>
@@ -60,6 +61,7 @@ function edit_cfgroup(BARIS,DESC){
 		<th>
 			Trans.Type
 		</th>
+		<th>Petugas</th>
 	</tr>
 	</thead>
 	<tbody>
@@ -73,6 +75,7 @@ function edit_cfgroup(BARIS,DESC){
 		</td>
 		<td class="{VRC}" >{VNODOC}</td>
     		<td class="{VRC}" >{VVOUCHER}</td>
+		<td class="{VRC}" >{VPOSTED}</td>
 		<td class="{VRC}">
 			{VCOA}
 		</td>
@@ -96,6 +99,7 @@ function edit_cfgroup(BARIS,DESC){
 		<td class="{VRC}">
 			 {VTT}
 		</td>
+		<td class="{VRC}">{VPETUGAS}</td>
 	</tr>
 	<!-- END DYNAMIC BLOCK: row -->
 	</tbody>
