@@ -1728,7 +1728,7 @@ class accounting extends modules
 
   function sub_list_manual_journal($base)/*{{{*/
   {
-    if($this->S['userdata']->pid==1)$base->db->debug = true;
+    //if($this->S['userdata']->pid==1)$base->db->debug = true;
     set_time_limit(0);
     loadclass('dateparse');
     $dp = new dateparse;
@@ -2069,41 +2069,51 @@ class accounting extends modules
       	
       //==================PAGER
       //$base->db->debug = 2;
-      $pager = new ADODB_Pager($base->db,$sql_limit,'glj',true);
-      $pager->showPageLinks = true;
-      $pager->rows = 40;
-      $rs = $base->db->PageExecute($sql_limit,$pager->rows,$pager->curr_page);
-      	
-      if ($rs === FALSE) die('list_manual_journal: '.$base->db->errormsg());
 
-      $pager->rs =& $rs;
-      if (!$rs->EOF && (!$rs->AtFirstPage() || !$rs->AtLastPage()))
-      {
-       // $GLOBALS['PHP_SELF'] = $base->kcfg['url']."?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')."&startdate=".$this->get_var('startdate')."&enddate={$this->Q['enddate']}&gttid={$gttid}&description={$description}&__submenu=1&no_reg={$no_reg}&".MYSID;
-			 $GLOBALS['PHP_SELF'] = $base->kcfg['url']."?mod=".$this->get_var('mod')
-				 ."&cmd=".$this->get_var('cmd')
-				 ."&startdate=".$this->get_var('startdate')
-				 ."&enddate=".$this->get_var('enddate')
-				 ."&gttid=".$gttid
-				 ."&description=".$description
-				 ."&__submenu=1"
-				 ."&no_reg=".$no_reg
-				 ."&glstatus=".$glstatus
-				 ."&is_posted=".$is_posted
-				 ."&voucher=".$voucher
-				 ."&reff_code=".$reff_code
-				 ."&glcode=".$glcode
-				 ."&gltid=".$gltid
-				 ."&regpid=".$regpid
-				 ."&dccid=".$dccid
-				 ."&jurnal_tipe=".$jurnal_tipe
-				 ."&".MYSID;
-        $tpl->assign('PREVNEXT',str_replace('?glj_','&glj_',$pager->RenderNav()));
+      if ($this->get_var('output') == 'xls') {
+	      $rs = $base->dbquery($sql_limit);
+	      if ($rs === FALSE) die('list_manual_journal: '.$base->db->errormsg());
 
+	      $tpl->assign('PREVNEXT','');
       }
       else
       {
-        $tpl->assign('PREVNEXT','');
+	      $pager = new ADODB_Pager($base->db,$sql_limit,'glj',true);
+	      $pager->showPageLinks = true;
+	      $pager->rows = 40;
+	      $rs = $base->db->PageExecute($sql_limit,$pager->rows,$pager->curr_page);
+
+	      if ($rs === FALSE) die('list_manual_journal: '.$base->db->errormsg());
+
+	      $pager->rs =& $rs;
+	      if (!$rs->EOF && (!$rs->AtFirstPage() || !$rs->AtLastPage()))
+	      {
+		      // $GLOBALS['PHP_SELF'] = $base->kcfg['url']."?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')."&startdate=".$this->get_var('startdate')."&enddate={$this->Q['enddate']}&gttid={$gttid}&description={$description}&__submenu=1&no_reg={$no_reg}&".MYSID;
+		      $GLOBALS['PHP_SELF'] = $base->kcfg['url']."?mod=".$this->get_var('mod')
+			      ."&cmd=".$this->get_var('cmd')
+			      ."&startdate=".$this->get_var('startdate')
+			      ."&enddate=".$this->get_var('enddate')
+			      ."&gttid=".$gttid
+			      ."&description=".$description
+			      ."&__submenu=1"
+			      ."&no_reg=".$no_reg
+			      ."&glstatus=".$glstatus
+			      ."&is_posted=".$is_posted
+			      ."&voucher=".$voucher
+			      ."&reff_code=".$reff_code
+			      ."&glcode=".$glcode
+			      ."&gltid=".$gltid
+			      ."&regpid=".$regpid
+			      ."&dccid=".$dccid
+			      ."&jurnal_tipe=".$jurnal_tipe
+			      ."&".MYSID;
+		      $tpl->assign('PREVNEXT',str_replace('?glj_','&glj_',$pager->RenderNav()));
+
+	      }
+	      else
+	      {
+		      $tpl->assign('PREVNEXT','');
+	      }
       }
       //==================PAGER
 
