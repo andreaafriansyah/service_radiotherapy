@@ -20954,7 +20954,7 @@ function ubah(tipe)
       //query inti display detail jurnal
       	$sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
                                                                         d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
-                        ,a.create_time,a.description, a.reff_code,k.no_reg,xx.nama_supp,z.name_real as petugas
+                        ,a.create_time,a.description, a.reff_code,k.no_reg,xx.nama_supp,z.name_real as petugas, a.is_posted
                                          FROM gl_trans a
                                          JOIN gl_transdetail b ON (a.gltid = b.gltid)
                                          JOIN gl_coa d ON (b.coaid=d.coaid)
