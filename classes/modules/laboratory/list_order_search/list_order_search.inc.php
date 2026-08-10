@@ -4216,5 +4216,107 @@ else{
 		
 		die("<script>window.close();</script>");
 	}
+
+	function sub_laboratory_sysmex_pdf_view($base) /*{{{*/
+	{
+		global $kcfg;
+
+		$locid = $this->get_var('locid');
+
+		$path = $kcfg['basedir'].'sysmex/pdf/';
+		$filename = $locid.'.PDF';
+		$fullpath = $path . $filename;
+
+		if(file_exists($fullpath))
+		{
+			header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+			header('Cache-Control: post-check=0, pre-check=0', false);
+			header('Pragma: no-cache');
+
+			header('Content-Type: application/pdf');
+			header('Content-Disposition: inline; filename="' . $filename . '"');
+			header('Content-Length: ' . filesize($fullpath));
+
+			readfile($fullpath);
+
+			exit;
+		}
+		else
+		{
+			// Tampilkan pesan error jika file belum ada
+			$html = '<!DOCTYPE html>
+				<html lang="id">
+				<head>
+				<meta charset="UTF-8">
+				<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<title>Hasil LIS Belum Tersedia</title>
+				<style>
+				body {
+				font-family: "Segoe UI", Arial, sans-serif;
+				background-color: #f4f6f9;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				height: 100vh;
+				margin: 0;
+		}
+		.alert-card {
+		background-color: #ffffff;
+		border-radius: 8px;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		padding: 30px;
+		max-width: 400px;
+		text-align: center;
+		border-top: 4px solid #21629dfa;;
+		}
+		.icon {
+		font-size: 48px;
+		margin-bottom: 15px;
+		}
+		.title {
+		font-size: 18px;
+		font-weight: bold;
+		color: #333333;
+		margin-bottom: 10px;
+		}
+		.message {
+		font-size: 14px;
+		color: #666666;
+		line-height: 1.5;
+		margin-bottom: 25px;
+		}
+		.btn-close {
+		background-color: #21629dfa;
+		color: #ffffff;
+		border: none;
+		padding: 10px 20px;
+		font-size: 14px;
+		border-radius: 4px;
+		cursor: pointer;
+		font-weight: bold;
+		transition: background-color 0.2s;
+		}
+		.btn-close:hover {
+		background-color: #1377d1fa;
+		}
+		</style>
+			</head>
+			<body>
+			<div class="alert-card">
+			<div class="icon">⚠️</div>
+			<div class="title">File Belum Tersedia</div>
+			<div class="message">
+			Dokumen PDF hasil dari mesin Sysmex untuk No Order <strong>' . htmlspecialchars($locid) . '</strong> belum dikirim ke server SIMRS.<br><br>
+			Silakan tunggu beberapa saat lagi atau pastikan LIS sudah melakukan proses pengiriman data.
+			</div>
+			<button class="btn-close" onclick="window.close();">Tutup Jendela</button>
+			</div>
+			</body>
+			</html>';
+
+			echo $html;
+			exit;
+		}
+	} /*}}}*/
 }
 ?>
