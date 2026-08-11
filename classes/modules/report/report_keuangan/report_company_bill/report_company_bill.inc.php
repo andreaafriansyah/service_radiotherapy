@@ -24619,6 +24619,36 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         ,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),1,1)";
 
                 }
+		
+
+		if($total_deb == 0 && $total_denda > 0){
+			if ( $this->get_var('is_pribadi') == 't' ) { // REPLACE COA BANK JADI COA PIUTANG PASIEN PRIBADI
+                                $coaid_bank = $base->dbgetone("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT'");
+                        }else{
+                                $sql = "SELECT reffid FROM company0 WHERE coid={$bank_id}";
+                                $coaid_bank = $base->dbGetOne($sql);
+
+                                if(!$coaid_bank){
+                                        $coaid_bank = $bank_id;
+                                }
+                        }
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via DISKON# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+                        $sql_input[] = "INSERT INTO gl_transdetail (gltid,coaid,credit,debet,credit_curr,debet_curr,detailnote,modify_id,create_id, curr_rate)
+                        VALUES(CURRVAL('gl_trans_gltid_seq'),{$coaid_bank},0,{$total_deb},0,".$total_deb.",'{$desc} ".$cek."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",1)";
+
+                        $paytype = 3;
+                        $form_id = $base->dbGetOne("SELECT coalesce(count(a.form_id),0)+1 from cashbank_inout a where a.cbitype=2 and (to_char(a.cbidate,'YY')=to_char(CURRENT_DATE,'YY'))");
+
+                        $sql_input[0] = "INSERT INTO cashbank_inout (form_id,coid,payket,paycode,paydate,paytype,cbitype,cbistatus,cbinote,cbidate,is_valid,modify_id,create_id,bank_id,gcid,pph,pot, curr_rate, gcrid)
+                        VALUES ($form_id,{$coid},'".$description."','".$cek."','".$trans_date."',$paytype,2,4,'Pembayaran AR Costumer: {$costumer_name} ".$description."','".$trans_date."','t',".
+                        $_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",{$bank_id},1,$total_pph,$total_denda,1,89)";
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via DISKON# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+
+                        $sql_input[1] = "INSERT INTO gl_trans(gttid,description,trans_date,modify_id,create_id,cbiid, gcid, curr_rate)  VALUES(65,'{$desc}','$trans_date'
+                        ,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),1,1)";
+		}
 
                 $sqqq     = "select a.setup_value from global_setup a
                 where a.setup_group='accounting' and a.setup_name='auto_posting'";
@@ -24638,6 +24668,10 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         die('DEBUG ZONS');
 
                 } else {
+
+			if($sql_input[1] == "SEMENTARA"){
+	                        die('<script language="javascript">alert(\''.$base->getLang('Gagal Save!!').'\');window.history.back(-1);</script>');
+        	        }
 
                         $base->db->commitTrans();
 
