@@ -4361,6 +4361,7 @@ if ($config_tte != '') {
 								'cek_penerimaan'  => $cek_penerimaan,
 								'DISP_ADMIN' => $this->S['userdata']->pid == 1 ? '' : 'hidden',
 								'VDISP_TERIMA' => 'none',
+		'SUPERADMIN' => $this->S['userdata']->pid == 1 ? 't' : 'f',
           ));
 
     if($act=='acteditPO') 
@@ -10940,7 +10941,7 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 	$rs = $base->dbQuery("SELECT * FROM mst_harga_perusahaan WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
 	$ok = true;
 	# kalo ada update, kalo gak ada gausah
-	if(!$rs->EOF){
+	while(!$rs->EOF){
 		$margin_persen = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid={$rs->fields['hcid']} AND a.fgid={$rs->fields['fgid']} AND a.skid = $skid AND a.rhid=b.rhid AND a.periode_id = {$periode_id} AND $harga_baru BETWEEN b.batas_bawah AND b.batas_atas");
 		$cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
 
@@ -10955,9 +10956,10 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 
 		# update harga ke harga baru
 		if($ok){
-			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_time = now(), hna = $harga_baru, selling = $harga_baru, margin_persen = $margin_persen, margin_rp = $margin_rpp 
-				WHERE periode_id = $periode_id AND kode_brg = '$kode_brg'");
+			$ok = $base->dbQuery("UPDATE mst_harga_perusahaan SET modify_id = $pid, modify_time = now(), hna = $harga_baru, selling = $selling_new, margin_persen = $margin_persen, margin_rp = $margin_rpp 
+				WHERE periode_id = $periode_id AND kode_brg = '$kode_brg' AND mhpid = ".$rs->fields['mhpid']);
 		}
+		$rs->moveNext();
 	}
 	if(!$ok) $message = 'GAGAL! Server internal error.';
 	else $message = 'Update harga jual berhasil!';
