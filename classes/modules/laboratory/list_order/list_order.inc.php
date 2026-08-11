@@ -1061,7 +1061,10 @@ class list_order extends laboratory
 			{
 				$base->db->CommitTrans();
 				$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
-				if($sysmex_mode == 't')
+				// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] START
+				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid");
+				if($sysmex_mode == 't' && $is_pa != 't')
+				// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] END
 				{
 					$stat = 'NW';
 					$wsf = $this->_write_sysmax_file($base, $locid, $stat);
@@ -3766,7 +3769,10 @@ class list_order extends laboratory
 				{
 					$base->db->commitTrans();
 					$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-					if($sysmex_mode == 't')
+					// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] START
+					$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid");
+					if($sysmex_mode == 't' && $is_pa != 't')
+					// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] END
 					{
 						$wsf = $this->_write_sysmax_file($base, $locid, 'RP');
 					}
@@ -4585,7 +4591,10 @@ class list_order extends laboratory
 //		if($cek_ada_konfirmasi == 'f')
 //		{
 			$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-			if($sysmex_mode == 't')
+			// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] START
+			$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid");
+			if($sysmex_mode == 't' && $is_pa != 't')
+			// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] END
 			{
 				if ($is_valid == 't')
 					$this->_write_sysmax_file($base, $locid, 'RP');
