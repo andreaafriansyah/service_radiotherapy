@@ -72,6 +72,25 @@ function mycheck_input(frm,tipe)
     return false;
   }
 
+   if(document.getElementById('lokasi_gedung').value=='')
+   {
+        alert('Gedung Tidak Boleh Kosong');
+        return false;
+   }
+
+   if(document.getElementById('lokasi_lantai').value=='')
+   {
+        alert('Lantai Tidak Boleh Kosong');
+        return false;
+   }
+
+   if(document.getElementById('lokasi_lokasi').value=='')
+   {
+        alert('Lokasi Tidak Boleh Kosong');
+        return false;
+   }
+
+
   if (!checkBlank(frm.gfaname)) return false;
   if (!checkBlank(frm.startdate)) return false;
   // if (!checkBlank(frm.gfacode)) return false;
@@ -439,10 +458,10 @@ form fieldset div span{
                 {dccid}
                 <input type="hidden" name="dccid" id="dccid" value="{dccid_val}">
             </div>
-						<div>
-								<label>Lokasi</label>
-								{VCOMBO_LOKASI}
-						</div>
+	    <div>
+		<label>Lokasi <font style="color: red;">*</font></label>
+		{VCOMBO_LOKASI}
+	    </div>
         </fieldset>
         <fieldset class="hlf">
             <div>
@@ -477,14 +496,14 @@ form fieldset div span{
         </fieldset>
          <fieldset class="fth">
             <div>
-                <label>Gedung</label>
+                <label>Gedung<font style="color: red;">*</font></label>
                 {VCOMBO_GEDUNG}
                 
             </div>
         </fieldset>
          <fieldset class="fth">
             <div>
-                <label>Lantai</label>
+                <label>Lantai<font style="color: red;">*</font></label>
                 {VCOMBO_LANTAI}
                 
             </div>
