@@ -1443,6 +1443,176 @@ $('#tabResume .resume-content').load(
       });
     });
 
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    /* klik simpan SBAR -> buka popup Review SBAR dulu, belum simpan ke DB */
+    $('#saveSBAR').off('click').on('click', function(){
+      var situation = $('#sbar_situation').val();
+      var background = $('#sbar_background').val();
+      var assesment = $('#sbar_assesment').val();
+      var recommendation = $('#sbar_recommendation').val();
+
+      if ( situation == '' || background == '' || assesment == '' || recommendation == '' ) {
+        $.bigBox({title: 'Warning', content: 'Situation, Background, Assesment, dan Recommendation wajib diisi', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+        return false;
+      }
+
+      openModal('tplReviewSBAR');
+
+      $('#ringkasan_situation').text(situation);
+      $('#ringkasan_background').text(background);
+      $('#ringkasan_assesment').text(assesment);
+      $('#ringkasan_recommendation').text(recommendation);
+
+      $('input[name=need_verif][value=t]').prop('checked', true);
+      $('input[name=sudah_baca_ulang][value=f]').prop('checked', true);
+
+      $('#verifikator_id').select2({ dropdownParent: $('#myModal') });
+      $('#verifikator_id').val(DOC_DPJP_ID).trigger('change');
+    });
+
+    /* tombol di dalam tplReviewSBAR baru ada di DOM setelah openModal() dipanggil -> wajib delegated binding */
+    $(document).off('click', '#batalReviewSBAR').on('click', '#batalReviewSBAR', function(){
+      $('#myModal').modal('hide');
+    });
+
+    $(document).off('click', '#simpanReviewSBAR').on('click', '#simpanReviewSBAR', function(){
+      var data = {
+        cmd: 'apiSaveSBAR',
+        regpid: REGPID,
+        JWT: _JWT,
+        situation: $('#sbar_situation').val(),
+        background: $('#sbar_background').val(),
+        assesment: $('#sbar_assesment').val(),
+        recommendation: $('#sbar_recommendation').val(),
+        need_verif: $('input[name=need_verif]:checked').val(),
+        verifikator_id: $('#verifikator_id').val(),
+        cara_pemberian_instruksi: $('#cara_pemberian_instruksi').val(),
+        sudah_baca_ulang: $('input[name=sudah_baca_ulang]:checked').val()
+      };
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes',
+        data: data,
+        type: 'POST',
+        dataType: 'JSON',
+        success: function(d){
+          if ( d.success ) {
+            $('#myModal').modal('hide');
+            $('#formSBAR')[0].reset();
+            t.setSbarInCaterTab();
+            $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+          } else {
+            $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+          }
+        }
+      });
+    });
+
+    /* hapus SBAR (dari card di Catatan Terintegrasi) */
+    $(document).off('click', '.delete-sbar').on('click', '.delete-sbar', function(){
+      var id = $(this).attr('data-id');
+      popConfirm('Data SBAR Ini Akan Dihapus, Data Yang Dihapus Tidak Dapat Dikembalikan. Lanjutkan?', function(c){
+        if ( c == 'Yes' ) {
+          $.ajax({
+            url: _PATH + '/modules/patient/patient_notes',
+            data: {cmd: 'apiDeleteSBAR', id: id, JWT: _JWT},
+            dataType: 'JSON',
+            success: function(d){
+              if ( d.success ) {
+                t.setSbarInCaterTab();
+                $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+              } else {
+                $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+              }
+            }
+          });
+        }
+      });
+    });
+
+    /* centang manual TBAK "Baca Ulang" di Catatan Terintegrasi */
+    $(document).off('click', '.tbak-baca-ulang').on('click', '.tbak-baca-ulang', function(){
+      var $cb = $(this);
+      var id = $cb.attr('data-id');
+      if ( !$cb.is(':checked') ) return false;
+
+      $cb.prop('checked', false);
+      $.SmartMessageBox({
+        title: 'Anda akan melakukan TBAK baca?',
+        content: 'Lanjutkan Proses?',
+        buttons: '[Batal][Lanjutkan]'
+      }, function(ButtonPress){
+        if ( ButtonPress == 'Lanjutkan' ) {
+          $.ajax({
+            url: _PATH + '/modules/patient/patient_notes',
+            data: {cmd: 'apiTbakBacaUlangSBAR', id: id, JWT: _JWT},
+            dataType: 'JSON',
+            success: function(d){
+              if ( d.success ) {
+                t.setSbarInCaterTab();
+              } else {
+                $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+              }
+            }
+          });
+        }
+      });
+    });
+
+    /* centang TBAK "Konfirmasi / Verifikasi" -> hanya dokter Verifikator */
+    $(document).off('click', '.tbak-konfirmasi').on('click', '.tbak-konfirmasi', function(){
+      var $cb = $(this);
+      var id = $cb.attr('data-id');
+      if ( !$cb.is(':checked') ) return false;
+
+      $cb.prop('checked', false);
+      $.SmartMessageBox({
+        title: 'Konfirmasi / Verifikasi SBAR',
+        content: 'Pilih aksi yang akan dilakukan',
+        buttons: '[Tutup][Revisi][Verifikasi]'
+      }, function(ButtonPress){
+        if ( ButtonPress == 'Verifikasi' ) {
+          $.ajax({
+            url: _PATH + '/modules/patient/patient_notes',
+            data: {cmd: 'apiVerifikasiSBAR', id: id, JWT: _JWT},
+            dataType: 'JSON',
+            success: function(d){
+              if ( d.success ) {
+                t.setSbarInCaterTab();
+                $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+              } else {
+                $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+              }
+            }
+          });
+        } else if ( ButtonPress == 'Revisi' ) {
+          openModal('tplRevisiSBAR');
+          $('#simpanRevisiSBAR').off('click').on('click', function(){
+            var catatan = $('#revisi_catatan').val();
+            if ( catatan == '' ) {
+              $.bigBox({title: 'Warning', content: 'Catatan revisi tidak boleh kosong', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+              return false;
+            }
+            $.ajax({
+              url: _PATH + '/modules/patient/patient_notes',
+              data: {cmd: 'apiRevisiSBAR', id: id, catatan: catatan, JWT: _JWT},
+              type: 'POST',
+              dataType: 'JSON',
+              success: function(d){
+                if ( d.success ) {
+                  $('#myModal').modal('hide');
+                  t.setSbarInCaterTab();
+                  $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+                } else {
+                  $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+                }
+              }
+            });
+          });
+        }
+      });
+    });
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
 		//B: revisi dan log revisi catatan perawat
 		$(document).off('click', '#revCatper').on('click', '#revCatper', function () {
       var id = $(this).attr('data-id');
@@ -1653,7 +1823,16 @@ $('#tabResume .resume-content').load(
       }else{
         t.loadData();
       }
+      t.setSbarInCaterTab(); // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
     });
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    /* event saat tab SBAR click - tab ini murni form input, riwayat SBAR tampil di Catatan Terintegrasi */
+    $('#soap-content #sbar-tab').off('click').on('click', function(){
+      $('#addDocument').hide();
+      $('#addCatper').hide();
+    });
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
     /* event ketika tab assesment click */
     $('#soap-content #assesment-tab').off('click').on('click', function(){
@@ -6237,6 +6416,24 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
     });
 
   },
+
+  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+  setSbarInCaterTab: function(){
+    $.ajax({
+      url: _PATH + '/modules/patient/patient_notes',
+      data: {cmd: 'apiGetSBAR', regpid: REGPID, JWT: _JWT},
+      dataType: 'JSON',
+      success: function(d) {
+        if ( d.success ) {
+          var tpl = tplPatientNotesSBAR.innerHTML.trim();
+          var html = Mustache.render(tpl, {DataSBAR: d.data}, null, ['{|', '|}']);
+          $('#outputPatientNotes-SBAR').html(html);
+          $('[rel=tooltip]').tooltip();
+        }
+      }
+    });
+  },
+  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
   setvaluePrescription: function(data, kode_trans) {
     PatientNotes.setCheksum('RESEP');

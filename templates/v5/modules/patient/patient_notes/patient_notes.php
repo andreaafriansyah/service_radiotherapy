@@ -742,6 +742,14 @@
 
       $cbdok = $rd->getMenu2('soap_doc_id', $doc_id, true, false, 0, 'id="soap_doc_id" class="input-sm '.$dispdokter.'"');
 
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+      $rd->movefirst();
+      $cb_verifikator_sbar = $rd->getMenu2('verifikator_id', $doc_dpjp, true, false, 0, 'id="verifikator_id" class="input-sm"');
+
+      $rs_cara_instruksi_sbar = $base->dbQuery("SELECT 'Lisan' AS nama, 'Lisan' AS id UNION ALL SELECT 'Telepon', 'Telepon'");
+      $cb_cara_instruksi_sbar = $rs_cara_instruksi_sbar->getMenu2('cara_pemberian_instruksi', 'Telepon', false, false, 0, 'id="cara_pemberian_instruksi" class="textbox"');
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
       if ( $konsul_id > 0 )
       {
 	$data_konsul = $base->dbQuery("SELECT b.name_real, konsul_note FROM konsul_dokter a JOIN person b ON a.doctor_reg = b.pid WHERE kdid = $konsul_id");
@@ -852,6 +860,8 @@
         'perawat_konten'  => $is_perawat || $is_admin ? '' : '',
         'dokter_konten'   => $is_dokter || $is_admin ? '' : 'hidden',
         'CBDOK'           => $cbdok,
+        'CBVERIFIKATORSBAR'   => $cb_verifikator_sbar,   // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+        'CBCARAINSTRUKSISBAR' => $cb_cara_instruksi_sbar, // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
         'randomId'        => uniqid('',true),
         'KDID'            => $konsul_id,
         'dokter_ref'      => $dokter_ref,
@@ -974,6 +984,8 @@
 							var RM_PUSAT = '".$pid_primary."';
 	     var stp_st = '".$stp."';
 	     var TIDAK_ADA_ALERGI = '".$tidak_ada_alergi."';
+	     var DOC_DPJP_ID = ".intval($doc_dpjp).";
+	     var DOC_DPJP_NAME = '".addslashes($base->dbGetOne("SELECT name_real FROM person WHERE pid = ".intval($doc_dpjp)))."'; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
             </script>";
 
       $tpl->echoParsedPage();
@@ -8405,7 +8417,262 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         $base->db->commitTrans();
         die(json_encode(array('success'=>true, 'msg'=>'catatan perawat berhasil disimpan')));
       }
-    }    
+    }
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    public function sub_apiGetSBAR($base)
+    {
+      $regpid = $this->get_var('regpid', '', 'int');
+      $user   = $_SESSION['userdata']->pid;
+
+      if ( !$regpid )
+        die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
+
+      $sql = "SELECT a.sbarid, a.need_verif, a.verifikator_id, a.cara_pemberian_instruksi
+                , a.tbak_baca_ulang, a.tbak_konfirmasi
+                , a.situation, a.background, a.assesment, a.recommendation
+                , to_char(a.create_time,'DD Month YYYY') as tgl_input
+                , to_char(a.create_time,'HH24:MI') as jam_input
+                , get_name(a.create_id) as petugas
+                , get_name(a.verifikator_id) as verifikator_nama
+              FROM sbar a
+              WHERE a.regpid = $regpid
+              ORDER BY a.create_time DESC";
+      $rs = $base->dbQuery($sql);
+
+      $is_admin = $this->S['userdata']->is_admin == 't';
+      $data = array();
+      while ( !$rs->EOF )
+      {
+        $sql_log = "SELECT tipe, catatan, get_name(create_id) as petugas
+                      , to_char(create_time,'DD Month YYYY HH24:MI') as tgl
+                    FROM sbar_log
+                    WHERE sbarid = ".$rs->fields['sbarid']."
+                    ORDER BY create_time ASC";
+        $rs_log  = $base->dbQuery($sql_log);
+        $log     = array();
+        while ( !$rs_log->EOF )
+        {
+          $log[] = array(
+            'tipe'        => $rs_log->fields['tipe'],
+            'tipeLabel'   => $rs_log->fields['tipe'] == 'verifikasi' ? 'Verifikasi' : 'Revisi',
+            'isVerifikasi'=> $rs_log->fields['tipe'] == 'verifikasi',
+            'catatan'     => $rs_log->fields['catatan'],
+            'petugas'     => $rs_log->fields['petugas'],
+            'tgl'         => $rs_log->fields['tgl'],
+          );
+          $rs_log->moveNext();
+        }
+
+        $data[] = array(
+          'sbarid'            => $rs->fields['sbarid'],
+          'tgl_input'         => $rs->fields['tgl_input'],
+          'jam_input'         => $rs->fields['jam_input'],
+          'petugas'           => $rs->fields['petugas'],
+          'situation'         => nl2br($rs->fields['situation']),
+          'background'        => nl2br($rs->fields['background']),
+          'assesment'         => nl2br($rs->fields['assesment']),
+          'recommendation'    => nl2br($rs->fields['recommendation']),
+          'need_verif'        => $rs->fields['need_verif'] == 't',
+          'verifikator_id'    => $rs->fields['verifikator_id'],
+          'verifikator_nama'  => $rs->fields['verifikator_nama'],
+          'cara_pemberian_instruksi' => $rs->fields['cara_pemberian_instruksi'],
+          'tbak_baca_ulang'   => $rs->fields['tbak_baca_ulang'] == 't',
+          'tbak_konfirmasi'   => $rs->fields['tbak_konfirmasi'] == 't',
+          'is_verifikator'    => $rs->fields['verifikator_id'] == $user,
+          'boleh_hapus'       => $is_admin,
+          'log'               => $log,
+        );
+        $rs->moveNext();
+      }
+
+      die(json_encode(array('success'=>true, 'data'=>$data, 'length'=>count($data))));
+    }
+
+    public function sub_apiSaveSBAR($base)
+    {
+      $regpid                   = $this->get_var('regpid', '', 'int');
+      $situation                = $this->get_var('situation', '', 'string');
+      $background               = $this->get_var('background', '', 'string');
+      $assesment                = $this->get_var('assesment', '', 'string');
+      $recommendation           = $this->get_var('recommendation', '', 'string');
+      $need_verif               = $this->get_var('need_verif', '', 'string') == 't' ? 't' : 'f';
+      $verifikator_id           = $this->get_var('verifikator_id', '', 'int');
+      $cara_pemberian_instruksi = $this->get_var('cara_pemberian_instruksi', 'Telepon', 'string');
+      $sudah_baca_ulang         = $this->get_var('sudah_baca_ulang', '', 'string') == 't' ? 't' : 'f';
+      $user                     = $_SESSION['userdata']->pid;
+
+      if ( !$regpid )
+        die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
+
+      if ( !$verifikator_id )
+        $verifikator_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $record = array();
+      $record['regpid']                   = $regpid;
+      $record['situation']                = $situation;
+      $record['background']               = $background;
+      $record['assesment']                = $assesment;
+      $record['recommendation']           = $recommendation;
+      $record['need_verif']               = $need_verif;
+      $record['verifikator_id']           = $verifikator_id;
+      $record['cara_pemberian_instruksi'] = $cara_pemberian_instruksi;
+      $record['tbak_baca_ulang']          = $sudah_baca_ulang;
+      $record['create_id']                = $user;
+      $record['create_time']              = date('Y-m-d H:i:s');
+
+      $sql  = "SELECT * FROM sbar WHERE 1 = 2";
+      $rs   = $base->dbQuery($sql);
+      $sqli = $base->db->GetInsertSQL($rs, $record);
+      $ok   = $base->dbQuery($sqli);
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'SBAR berhasil disimpan')));
+    }
+
+    public function sub_apiDeleteSBAR($base)
+    {
+      $id   = $this->get_var('id', '', 'int');
+      $user = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+
+      if ( $this->S['userdata']->is_admin != 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'Anda tidak memiliki akses untuk menghapus SBAR')));
+
+      $base->db->beginTrans();
+
+      $ok = $base->dbQuery("INSERT INTO sbar_backup SELECT nextval('sbar_backup_sbbid_seq'::regclass), *, $user AS delete_id, 'NOW()' AS delete_time FROM sbar WHERE sbarid = $id");
+      if ( $ok ) $ok = $base->dbQuery("DELETE FROM sbar WHERE sbarid = $id");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR gagal dihapus')));
+      }
+
+      $base->db->commitTrans();
+      die(json_encode(array('success'=>true, 'msg'=>'SBAR berhasil dihapus')));
+    }
+
+    public function sub_apiTbakBacaUlangSBAR($base)
+    {
+      $id   = $this->get_var('id', '', 'int');
+      $user = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $sql = "SELECT * FROM sbar WHERE sbarid = $id";
+      $rs  = $base->dbQuery($sql);
+
+      $record = array();
+      $record['tbak_baca_ulang'] = 't';
+      $record['modify_id']       = $user;
+      $record['modify_time']     = date('Y-m-d H:i:s');
+
+      $sqlu = $base->db->GetUpdateSQL($rs, $record);
+      $ok   = $base->dbQuery($sqlu);
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK Baca Ulang gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'TBAK Baca Ulang berhasil disimpan')));
+    }
+
+    public function sub_apiVerifikasiSBAR($base)
+    {
+      $id   = $this->get_var('id', '', 'int');
+      $user = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+
+      $verifikator_id = $base->dbGetOne("SELECT verifikator_id FROM sbar WHERE sbarid = $id");
+      if ( $verifikator_id != $user )
+        die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator yang bisa melakukan Konfirmasi/Verifikasi')));
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $sql = "SELECT * FROM sbar WHERE sbarid = $id";
+      $rs  = $base->dbQuery($sql);
+
+      $record = array();
+      $record['tbak_konfirmasi'] = 't';
+      $record['modify_id']       = $user;
+      $record['modify_time']     = date('Y-m-d H:i:s');
+
+      $sqlu = $base->db->GetUpdateSQL($rs, $record);
+      $ok   = $base->dbQuery($sqlu);
+
+      if ( $ok ) $ok = $base->dbQuery("INSERT INTO sbar_log(sbarid, tipe, create_id, create_time) VALUES ($id, 'verifikasi', $user, 'NOW()')");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'Verifikasi SBAR gagal')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'SBAR berhasil diverifikasi')));
+    }
+
+    public function sub_apiRevisiSBAR($base)
+    {
+      $id      = $this->get_var('id', '', 'int');
+      $catatan = $this->get_var('catatan', '', 'string');
+      $user    = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+      if ( trim($catatan) == '' )
+        die(json_encode(array('success'=>false, 'msg'=>'Catatan revisi tidak boleh kosong')));
+
+      $verifikator_id = $base->dbGetOne("SELECT verifikator_id FROM sbar WHERE sbarid = $id");
+      if ( $verifikator_id != $user )
+        die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator yang bisa melakukan Revisi')));
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $ok = $base->dbQuery("INSERT INTO sbar_log(sbarid, tipe, catatan, create_id, create_time) VALUES ($id, 'revisi', '".addslashes($catatan)."', $user, 'NOW()')");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'Revisi SBAR gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'Revisi SBAR berhasil disimpan')));
+    }
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
     # readback
     function sub_apiVerifSOAP ($base)
