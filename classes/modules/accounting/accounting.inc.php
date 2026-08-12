@@ -23359,7 +23359,10 @@ function ubah(tipe)
      $header_excel = $this->temp_kop_excel($base);
      $tpl->assign(array(
         'header_print' => ($prn == 't') ?  $header_print : '',
-        'header_excel' => ($excel  == 't') ? $header_excel : ''
+        'header_excel' => ($excel  == 't') ? $header_excel : '',
+	'PERIODE' => ($prn == 't' || $excel == 't') ? 'Periode : sampai dengan '.date('d-m-Y',strtotime($mydate1)) : '',
+	'STYLE_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important"  : '',
+	'CLASS_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? 'class_table_print_excel' : '',
      ));
     // end by man    
 
@@ -23384,7 +23387,7 @@ function ubah(tipe)
     $combcoaid=$rs_coaid->getMenu2('coaid',$coaid,true,0,true,'id="coaid" class="textbox" onclick="cek_coa();"');
 
     $tpl->assign(array(
-      'TITLE'           => $base->getLang('OUTSTANDING BILL AR'),
+      'TITLE'           => ($prn == 't' || $excel == 't') ? $base->getLang('OUTSTANDING BILL AR') : '',
       'VCOMBO_PAS'      => $combo_pas,
       'VCOMBO_LAP'      => $combo_tipe,
       'Periode'         => $base->getLang('Periode'),
