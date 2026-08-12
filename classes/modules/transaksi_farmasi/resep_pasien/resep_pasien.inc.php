@@ -134,7 +134,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_transaksi_apotek($base)/*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_add.html');
     $tpl1 =& $tpl->defineDynamicBlock('row');
@@ -5147,7 +5147,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_actTransaction ($base) /*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     //if($this->S['userdata']->pid==1 && $_SERVER['REMOTE_ADDR'] == '10.100.4.51')  $base->db->debug = true;
 
     /**
@@ -5499,8 +5499,14 @@ class resep_pasien extends transaksi_farmasi
     if($ok) $ok = $base->dbQuery($sqlp);
     
     # rawat inap atau rawat jalan ? untuk membedakan masuk ke coa_cogs atau ke coa_cogs_inpatient
-    if($this->get_var('no_reg') != '')
-      $rawat_inap = $base->dbGetOne("SELECT is_inpatient from regpatient where regpid='".$regpid."'");
+    if($this->get_var('no_reg') != ''){
+      $px = $base->dbQuery("SELECT is_inpatient, ifirm_id from regpatient where regpid='".$regpid."'");
+      $rawat_inap = $px->fields['is_inpatient'];
+      $ifirm_id = $px->fields['ifirm_id'];
+    }
+
+    if($id_edit_penjamin != '')
+      $ifirm_id = $id_edit_penjamin;
         
     $i = 1;
     $key_stok = 0;
@@ -5542,6 +5548,30 @@ class resep_pasien extends transaksi_farmasi
     $list_obat_23 = array();
 
 		$count_jumlah_obat = 0; // ttid_129202
+
+    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $cost_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs'");
+    $cost_non_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_non_bpjs_sc'");
+    $cost_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs_sc'");
+
+    $map_reuse = array();
+    if (count($list_barang) > 0)
+    {
+      $kode_brg_in = array();
+      foreach ($list_barang as $kd) $kode_brg_in[] = "'".$this->safe_sql($kd, 'txt')."'";
+
+      $rs_brg = $base->dbQuery("SELECT kode_brg, limit_reuse, special_reuse
+                            FROM mst_barang
+                            WHERE kode_brg IN (".implode(',', $kode_brg_in).")");
+      while (!$rs_brg->EOF)
+      {
+        $map_reuse[$rs_brg->fields['kode_brg']] = array(
+          'limit_reuse'   => $rs_brg->fields['limit_reuse'],
+          'special_reuse' => $rs_brg->fields['special_reuse'],
+        );
+        $rs_brg->MoveNext();
+      }
+    }
 
 		$zz = 1;
     foreach($this->get_var('lists') as $k => $v)
@@ -5669,8 +5699,19 @@ class resep_pasien extends transaksi_farmasi
 
         # jika input diizinkan pakai decimal dan jika obat paten maka qty bulatkan
         $rec2["banyak"]                 = ($v[4]);
-        $rec2["jumlah"]                 = (($v[4]) * $v[6]) + $v[7];
 
+        if (isset($map_reuse[$kode_brg]) && $map_reuse[$kode_brg]['special_reuse'] == 't')
+				{
+					$limit_reuse = $map_reuse[$kode_brg]['limit_reuse'];
+					if ($limit_reuse == 1) $limit_reuse = 2;
+
+					$reduce_cost = ($ifirm_id == $ifirm_bpjs) ? $cost_bpjs_sc / 100 : $cost_non_bpjs_sc / 100;
+
+					if ($limit_reuse > 0 && $reduce_cost > 0)
+						$v[6] = ($v[6] / ($limit_reuse * $reduce_cost));
+				}
+        
+        $rec2["jumlah"]                 = (($v[4]) * $v[6]) + $v[7];
         $rec2["harga_satuan"]           = $v[6];
         $rec2["embalase"]               = $v[7];
         $rec2["kode_trans"]             = $kode_trans;
