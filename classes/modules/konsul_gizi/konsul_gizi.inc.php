@@ -6908,7 +6908,7 @@ else
 						me.jenis_minuman, /* FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] */
 						me.jenis_minuman_lainnya /* FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] */
 					FROM makanan m
-					INNER JOIN makanan_d md ON m.idmak = md.idmak
+					LEFT JOIN makanan_d md ON m.idmak = md.idmak
 					LEFT JOIN makanan_extra me ON m.idmak = me.idmak
 					WHERE m.regpid = $regpid
 					ORDER BY m.tanggal DESC $add_limit";
