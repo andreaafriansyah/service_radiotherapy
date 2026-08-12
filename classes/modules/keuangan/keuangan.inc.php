@@ -189,7 +189,7 @@ class Keuangan extends Modules
 						// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 						$base->getLang('Kategori Aktiva Tetap') => '?mod=fixed_asset&cmd=fa_category_list&'. MYSID,
 						$base->getLang('Settings Aktiva Tetap')   => array('kartu_kredit.png',array(
-							$base->getLang('Master Perusahaan') => '?mod=fixed_asset&cmd=fa_settings_perusahaan&' . MYSID,
+							$base->getLang('Master Rumah Sakit') => '?mod=fixed_asset&cmd=fa_settings_perusahaan&' . MYSID,
 							$base->getLang('Master Gedung') => '?mod=fixed_asset&cmd=fa_settings&' . MYSID,
 							$base->getLang('Master Lantai') => '?mod=fixed_asset&cmd=fa_settings_lantai&' . MYSID,
 							$base->getLang('Master Lokasi') => '?mod=fixed_asset&cmd=fa_settings_lokasi&' . MYSID,

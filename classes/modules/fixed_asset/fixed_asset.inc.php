@@ -4823,7 +4823,7 @@ $coaid_list = implode(',', $coaid_array);
     $tpl->defineDynamicBlock('row');
 
     $tpl->assign(array(
-          'TITLE' => $base->getLang('Master Perusahaan'),
+          'TITLE' => $base->getLang('Master Rumah Sakit'),
           'VPERUSAHAAN'  => $this->get_var('nama_perusahaan')
     ));
 
