@@ -1144,7 +1144,7 @@ class list_order extends laboratory
 			$tpl1 =& $tpl->defineDynamicBlock('row');
 			$tpl2 	=& $tpl1->defineDynamicBlock('row1');
 			
-			$rs_lab =	$base->dbQuery("SELECT a.is_valid, a.finish_date, a.no_lab, a.konfirm_id, a.is_pa, b.ifirm_id FROM laboratory_order_chem a
+			$rs_lab =	$base->dbQuery("SELECT a.is_valid, a.finish_date, a.no_lab, a.konfirm_id, a.is_pa, b.ifirm_id, b.is_inpatient FROM laboratory_order_chem a
 										JOIN regpatient b ON a.regpid = b.regpid WHERE locid='$locid'");
 			$is_valid = $rs_lab->fields['is_valid'];
 			$finish = $rs_lab->fields['finish_date'];
@@ -1169,7 +1169,7 @@ class list_order extends laboratory
 					if($is_valid == 'f'){
 						die('3');	
 					}
-				}else{
+				}else if ($rs_lab->fields['is_inpatient'] == 'f') {
 					$konfirm_bill = $base->dbGetOne("SELECT COUNT(c.bpid) FROM laboratory_order_chem_detail b
 												INNER JOIN bill_patient_row c ON c.bill_id = b.lodid
 												INNER JOIN bill_patient d ON c.bpid = d.bpid
