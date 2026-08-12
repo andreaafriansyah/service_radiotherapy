@@ -50,10 +50,14 @@ class farmasi_revaluation extends transaksi_farmasi
 		));
 		
 		$sql = "SELECT b.otoritas_d AS nama_ruang,b.kode_otoritas_d AS kode_ruang, c.is_freeze
-			, COALESCE(
-				(SELECT TRUE FROM inventory_daily WHERE kode_gk = b.kode_otoritas_d AND reff_date >= now()::date AND vol > 0 LIMIT 1), 
-				FALSE
-			) AS is_have_stock
+			, (CASE WHEN (SELECT SUM(aa.vol/cc.isikecil)
+				FROM inventory_daily aa
+				JOIN mst_barang bb ON bb.kode_brg = aa.kode_brg
+				JOIN barang_satuan cc ON cc.kode_brg = bb.kode_brg
+				JOIN mst_kel_brg dd ON dd.kel_brg = bb.kel_brg
+				WHERE aa.kode_gk=b.kode_otoritas_d
+				AND aa.reff_date > now()::date AND aa.trans_date <= now()::date
+				AND dd.is_fixed_asset IS NOT TRUE) > 0 THEN TRUE ELSE FALSE END) AS is_have_stock
     FROM mst_otoritas_d b LEFT JOIN stock_take c ON b.kode_otoritas_d = c.kode_gk AND c.is_freeze = true
 		WHERE b.is_show = true AND b.kode_otoritas_d > 0
 		ORDER BY CASE 
