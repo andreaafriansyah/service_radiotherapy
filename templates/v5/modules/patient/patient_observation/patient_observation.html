@@ -92,6 +92,10 @@
 		}
 	}
 
+	$(document).ready(function() {
+        {AUTO_ADD_DIET}
+    });
+
 	$(document).off('click',"#btn_diet").on('click',"#btn_diet",function(){
 
 		var id = $(this).attr('data-id');
@@ -114,6 +118,13 @@
 			return false;
 		}
     if (!checkBlank(frm.bentuk_makanan)) return false;
+
+	if (!checkBlank(frm.vstatus) || frm.vstatus.value === "0") {
+        alert('Status harus diisi!');
+        frm.vstatus.focus();
+        return false; 
+    }
+
     return true;
   }
 </script>
@@ -226,8 +237,8 @@
 															<th width="10%" align="center">{Date}</th>
 															<th width="20%" align="center">{Diagnosa}</th>
 															<th width="20%" align="center">{Diet}</th>
-                              <th width="20%" align="center">{{Bentuk Makanan}}</th>
-															<th width="12%" align="center">{{Alergi}}</th>
+                              								<th width="20%" align="center">{{Bentuk Makanan}}</th>
+															<th width="12%" align="center">{{Alergi Makanan}}</th>
 															<th width="12%" align="center">{Keterangan}</th>
 															<th width="12%" align="center">{Status}</th>
 															<th width="10%" align="center">{USERE}</th>
@@ -239,7 +250,7 @@
 															<td align="center">{VDATE}</td>
 															<td>{VDIAG}</td>
 															<td>{VDIET}</td>
-                              <td>{VBENTUK_MAKANAN}</td>
+                              								<td>{VBENTUK_MAKANAN}</td>
 															<td>{VALERGI}</td>
 															<td>{VKET}</td>
 															<td>{VSTATUS}</td>
@@ -257,88 +268,71 @@
 													<br/>
 													<!-- START FORM DIAGNOSA DIET -->
 													<form name="frm" id="frm" action="index.php?mod=patient_diagnosa_diet&cmd=patient_diagnosa_diet_act&idmak={IDMAK}&pid={PID}&regpid={REGPID}&regnum={VREGNUM}&{SID}&page=ranap&fnew=t"
-													 method="post" onsubmit="return chkfrm(this);" enctype="multipart/form-data">
-														<table class="table table-bordered table-stripped">
-															<tr>
-																<td width="10%" class="required">{{Diagnosa}}</td>
-																<td>
-																	<textarea name="diagnosa" rows="5" id="diagnosa" class="form-control" >{DIAGNOSA}</textarea>
-																</td>
-															</tr>
-															<tr>
-																<td class="required">{{Diet}}</td>
-																<td>
-																	<div id="div_diet">
-																		<label class="input">
-																			<input type="text" name="search_diet" id="search_diet" class="form-control" placeholder="Cari Diet ..." />
-																		</label>
+														method="post" onsubmit="return chkfrm(this);" enctype="multipart/form-data">
+															<table class="table table-bordered table-stripped">
+																<tr>
+																	<td width="10%" class="required">{{Diagnosa}}</td>
+																	<td>
+																		<textarea name="diagnosa" rows="5" id="diagnosa" class="form-control" >{DIAGNOSA}</textarea>
+																	</td>
+																</tr>
+																<tr>
+																	<td class="required">{{Diet}}</td>
+																	<td>
+																		<div id="div_diet">
+																			<label class="input">
+																				<input type="text" name="search_diet" id="search_diet" class="form-control" placeholder="Cari Diet ..." />
+																			</label>
 
-																		<br/>
-																		<table width="100%" class="table table-bordered table-stripped" id="table_diet">
-																			<thead>
-																				<tr>
-																					<th colspan='3'>{{List Diet}}</th>
-																				</tr>
-																				<tr>
-																					<th width='5%'>No</th>
-																					<th>{{Jenis Diet}}</th>
-																					<th width='5%'>&nbsp;</th>
-																				</tr>
-																			</thead>
-																			<tbody></tbody>
-																		</table>
+																			<br/>
+																			<table width="100%" class="table table-bordered table-stripped" id="table_diet">
+																				<thead>
+																					<tr>
+																						<th colspan='3'>{{List Diet}}</th>
+																					</tr>
+																					<tr>
+																						<th width='5%'>No</th>
+																						<th>{{Jenis Diet}}</th>
+																						<th width='5%'>&nbsp;</th>
+																					</tr>
+																				</thead>
+																				<tbody></tbody>
+																			</table>
 
-																		<br/> 
-																		<textarea placeholder="Isi Jika Pilihan Lain lain" name="diet" id="DietFreeText" rows="5" class="form-control hidden">{DIET}</textarea>
-																	</div>
-																</td>
-															</tr>
-															<tr>
-																<td class="required">{{Bentuk Makanan}}</td>
-																<td>{CBBENTUKMAKANAN}</td>
-															</tr>
-															<tr>
-																<!-- <td>{{Keterangan}}</td> -->
-																<td>{{Alergi}}</td>
-																<td>
-																	<!--<textarea name="alergi" rows="5" id="alergi" class="form-control">{DESC}</textarea>-->
-																	<select id="alergi" name="alergi" class="form-control" style="width: 100%;">
-																		<option value=""></option>
-																		<option value="Susu">Susu</option>
-																		<option value="Susu dan Olahan">Susu dan Olahan</option>
-																		<option value="Telur">Telur</option>
-																		<option value="Telur dan Olahan">Telur dan Olahan</option>
-																		<option value="Ikan">Ikan</option>
-																		<option value="Seafood">Seafood</option>
-																		<option value="Kacang-kacangan">Kacang-kacangan</option>
-																	</select>
-																</td>
-															</tr>
-															<tr>
-																<td >{{Status}}</td>
-																<td>
-																	<select id="vstatus" name="vstatus" class="form-control" style="width: 20%;">
-																		<option value="0"></option>
-																		<option value="1">{{Pasien Baru}}</option>
-																		<option value="2">{{Perubahan Diet}}</option>
-																		<option value="3">{{Pasien Puasa}}</option>
-																		<option value="4">{{Buka Puasa}}</option>
-																	</select>
-																</td>
-															</tr>
-															<tr>
-																<td>{{Keterangan}}</td>
-																<td>
-																	<textarea name="keterangan" rows="5" id="keterangan" class="form-control" {DISP_NURSE}></textarea>
-																</td>
-															</tr>
-															<tr>
-																<td colspan="2" class="required-info">Wajib Diisi</td>
-															</tr>
-														</table>
-														<br/>
-														<button class="btn btn-primary btn-md" id="FormDDSubmit">{{Submit}}</button>
-														<button class="btn btn-default btn-md" type="button" data-regpid="{REGPID}" data-pid="{PID}" id="print_diagnosa_diet">{{Print Preview}}</button>
+																			<br/> 
+																			<textarea placeholder="Isi Jika Pilihan Lain lain" name="diet" id="DietFreeText" rows="5" class="form-control hidden">{DIET}</textarea>
+																		</div>
+																	</td>
+																</tr>
+																<tr>
+																	<td class="required">{{Bentuk Makanan}}</td>
+																	<td>{CBBENTUKMAKANAN}</td>
+																</tr>
+																<tr>
+																	<td>{{Alergi Makanan}}</td>
+																	<td>
+																		{CBALERGI}
+																	</td>
+																</tr>
+																<tr>
+																	<td class="required">{{Status}}</td>
+																	<td>
+																		{CBSTATUS}
+																	</td>
+																</tr>
+																<tr>
+																	<td>{{Keterangan}}</td>
+																	<td>
+																		<textarea name="keterangan_perawat" rows="5" id="keterangan_perawat" class="form-control" {DISP_NURSE}>{KETERANGAN_PERAWAT}</textarea>
+																	</td>
+																</tr>
+																<tr>
+																	<td colspan="2" class="required-info">Wajib Diisi</td>
+																</tr>
+															</table>
+															<br/>
+															<button class="btn btn-primary btn-md" id="FormDDSubmit">{{Submit}}</button>
+															<button class="btn btn-default btn-md" type="button" data-regpid="{REGPID}" data-pid="{PID}" id="print_diagnosa_diet">{{Print Preview}}</button>
 													</form>
 													<!-- END FORM DIAGNOSA DIET-->
 												</div>
