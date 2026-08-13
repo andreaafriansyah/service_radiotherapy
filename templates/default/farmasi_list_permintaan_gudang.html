@@ -18,8 +18,47 @@ Number.prototype.formatMoney = function(c, d, t){
             return false;
         }*/
 
+	const checkDate = validateDateRange();
+	if(!checkDate) return false;
+
                 form.submit();
     }
+
+function parseDate(dateString) {
+    const [day, month, year] = dateString.split('-').map(Number);
+
+    return new Date(year, month - 1, day);
+}
+
+function validateDateRange() {
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+
+    if (!startDateInput.value || !endDateInput.value) {
+        return true;
+    }
+
+    const startDate = parseDate(startDateInput.value);
+    const endDate = parseDate(endDateInput.value);
+
+    // Jika end date lebih kecil dari start date
+    if (endDate < startDate) {
+        alert('End date tidak boleh lebih kecil dari start date.');
+        return false;
+    }
+
+    // Hitung selisih hari
+    const diffTime = endDate.getTime() - startDate.getTime();
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+    // Lebih dari 31 hari
+    if (diffDays > 31) {
+        alert('Jarak antara start date dan end date tidak boleh lebih dari 31 hari.');
+        return false;
+    }
+
+    return true;
+}
 
 </script>
 <div class='general-container'>

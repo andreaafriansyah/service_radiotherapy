@@ -4544,8 +4544,14 @@ ORDER BY a.trans_date DESC, b.nama_brg";
        $ord_type = $this->get_var('ord_type','amprah_all');
        $is_cost = $this->get_var('is_cost');
        $act = $this->get_var('act');
-       $start_date = $this->get_var('start_date', date('Y-m-d', strtotime('-1 month')), 'txt');
+       $start_date = $this->get_var('start_date', date('Y-m-d', strtotime('-1 week')), 'txt');
        $end_date = $this->get_var('end_date', date('Y-m-d'), 'txt');
+       $startDate = new DateTime($start_date);
+       $endDate = new DateTime($end_date);
+       $difference = $startDate->diff($endDate);
+       if($this->S['userdata']->pid == 1 && $difference->days > 31){
+	       die('<script>alert("Filter tanggal tidak boleh lebih dari 31 hari!");window.history.back();</script>');
+       }
        // $ord_type = $this->get_var('ord_type','');
 
      if($from=='apotek') // modul apotek
@@ -4655,8 +4661,8 @@ ORDER BY a.trans_date DESC, b.nama_brg";
       'CHK_LOG'       => ($ord_type =='amprah_log') ? "checked='checked'" : "",
       'VIS_COST'      => $is_cost,
 	//	'CBGDK' => $CBGDK,
-      	'START_DATE' => $start_date,
-	'END_DATE' => $end_date,
+      	'START_DATE' => date('d-m-Y', strtotime($start_date)),
+	'END_DATE' => date('d-m-Y', strtotime($end_date)),
        ));
 
       if ($ord_type == 'amprah_all') {
@@ -4731,7 +4737,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
  	b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan  , COALESCE
  	(SUM(f.banyak*fa.isikecil), 0) AS jum_banyak, 
  	COALESCE(SUM(d.jum_belum_konfirmasi_item), 0) AS jum_belum_konfirmasi ,
- 	a.create_time ,a.keterangan  ,a.kode_po  , MAX(app.approval_by) AS approval_by  , MAX(app.approval_time) AS approval_time
+ 	a.create_time ,a.keterangan  ,a.kode_po  , MAX(app.approval_by) AS approval_by  , MAX(app.approval_time) AS approval_time, MAX(app.approval_name) as approval_name
  FROM 
  	spb_gudang_kecil a 
  	INNER JOIN spb_gudang_kecil_d f ON (f.kode_spbgk=a.kode_spbgk) 
@@ -4739,9 +4745,11 @@ ORDER BY a.trans_date DESC, b.nama_brg";
  	INNER JOIN mst_otoritas_d b ON (a.kode_gk=b.kode_otoritas_d) 
  	INNER JOIN mst_otoritas_d c ON (a.kode_gk_tujuan=c.kode_otoritas_d) 
  	LEFT JOIN ( SELECT 
- 					DISTINCT ON (g.kode_po_d) g.kode_po_d, g.approval_by, g.approval_time 
+ 					DISTINCT ON (g.kode_po_d) g.kode_po_d, g.approval_by, g.approval_time, pp.name_real as approval_name
  				FROM
- 					history_approval_amprah_new g 
+					history_approval_amprah_new g 
+				LEFT JOIN person pp ON pp.pid = g.approval_by
+				WHERE date(g.approval_time) >= date('$start_date')
  				ORDER BY g.kode_po_d, g.approval_time DESC ) app ON app.kode_po_d = f.kode_po_d 
  	LEFT JOIN ( SELECT 
  					ag.other_reff_code, ag.kode_brg, ag.kode_satuan, 
@@ -4754,6 +4762,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
  					ag.gttid IN (52, 59) AND ag.kode_brg NOTNULL AND
  					ag.kode_gk NOTNULL AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND
  					ag.vol NOTNULL AND (CASE WHEN ag.gttid = 52 THEN ag.vol > 0 ELSE TRUE END)
+					AND date(ag.trans_date) >= date('$start_date')
  				GROUP BY 
  					ag.other_reff_code, ag.kode_brg, ag.kode_satuan ) d ON (d.other_reff_code = a.kode_spbgk AND f.kode_brg = d.kode_brg)
  WHERE  	
@@ -4789,7 +4798,9 @@ ORDER BY a.trans_date DESC, b.nama_brg";
        }
        else
        {
-         $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+         # $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+	 # dipaksa gak ada paging
+	 $rs = $base->dbquery($sql); //ngga ada paging
        }
     
        $l= "";
@@ -4829,11 +4840,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
 				'VKETERANGAN' => $rs->fields['keterangan'],
         ));
       }else{
-					if($rs->fields['approval_by']){
-						$user = $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$rs->fields['approval_by']);
-					}else{
-						$user = '';
-					}
+	      $user = $rs->fields['approval_name'];
          $tpl->assignDynamic('row',array(
            'VSPBGK'   => $rs->fields['kode_spbgk'],
 					 'VKODE_PO'    => $rs->fields['kode_po'],
