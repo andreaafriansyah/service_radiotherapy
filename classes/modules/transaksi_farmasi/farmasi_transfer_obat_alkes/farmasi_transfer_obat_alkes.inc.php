@@ -528,7 +528,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
   function sub_farmasi_list_transfer_obat_alkes($base) /*{{{*/
   {
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;  
+    # if($this->S['userdata']->pid==1) $base->db->debug = true;  
 
     $tpl = $base->_get_tpl('farmasi_list_transfer_obat_alkes.html');
     $tpl->defineDynamicBlock('row');
@@ -882,8 +882,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         a.kode_satuan,
         a.reff_code,
         a.trans_date,
-        gg.trans_date AS verif_date,
-        age(gg.trans_date,a.trans_date) AS selisih_date,
+        --gg.trans_date AS verif_date,
+        --age(gg.trans_date,a.trans_date) AS selisih_date,
         b.nama_brg,
         b.kel_brg,
         (CASE 
@@ -899,14 +899,14 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         e.name_real AS login_name,
         a.other_reff_code AS kode_spbgk,
         a.other_value,
-        xy.name_real AS petugas_penerima,
+        -- xy.name_real AS petugas_penerima,
         SUM(a.vol) AS vol,
         SUM(a.credit) AS nominal,
         h.banyak,
         h.kode_satuan AS satuan_pesan
 FROM gl_transdetail a
 
-LEFT JOIN (
+/*LEFT JOIN (
     SELECT DISTINCT ON (g.other_code, g.kode_brg)
            g.other_code,
            g.kode_brg,
@@ -920,7 +920,7 @@ LEFT JOIN (
     ORDER BY g.other_code, g.kode_brg, g.trans_date DESC
 ) gg 
 ON gg.other_code = a.gltid::text 
-AND gg.kode_brg = a.kode_brg
+AND gg.kode_brg = a.kode_brg*/
 
 LEFT JOIN mst_otoritas_d c 
     ON a.kode_gk = c.kode_otoritas_d
@@ -931,8 +931,8 @@ LEFT JOIN mst_otoritas_d d
 LEFT JOIN mst_otoritas_d od_sub
     ON a.subid = od_sub.kode_otoritas_d
 
-LEFT JOIN person xy 
-    ON xy.pid = gg.create_id
+/*LEFT JOIN person xy 
+    ON xy.pid = gg.create_id*/
 
 LEFT JOIN spb_gudang_kecil_d h 
     ON (h.kode_spbgk = a.other_reff_code AND h.kode_brg = a.kode_brg)
@@ -955,7 +955,7 @@ GROUP BY f.description,
          a.kode_satuan,
          a.reff_code,
          a.trans_date,
-         verif_date,
+         --verif_date,
          b.nama_brg,
          pengirim,
          penerima,
@@ -964,7 +964,7 @@ GROUP BY f.description,
          a.reff_kode_gk,
          b.kel_brg,
          a.other_value,
-         petugas_penerima,
+         --petugas_penerima,
          h.banyak,
          h.kode_satuan
 
