@@ -80,6 +80,16 @@ Number.prototype.formatMoney = function(c, d, t){
 					</span>
 				</div>
 			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Periode</label>
+					<input class="float" style="width: 105px; text-align: center;" type="text" id="start_date" name="start_date" value="{START_DATE}" readonly="">
+                                        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('start_date', 'dd-mm-y')"></span>
+                                        <span class="float" style="margin: 0 5px;">S/D</span>
+                                        <input class="float" style="width: 105px; text-align: center;" type="text" id="end_date" name="end_date" value="{END_DATE}" readonly="">
+                                        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('end_date', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
 		</div>
 
 		<footer>

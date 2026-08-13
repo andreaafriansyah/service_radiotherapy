@@ -4531,7 +4531,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
   
   function sub_popup_select_gudang_rev($base) /*{{{*/
   {
-     if($this->S['userdata']->pid==1)$base->db->debug=true;
+     # if($this->S['userdata']->pid==1)$base->db->debug=true;
      $tpl = $base->_get_tpl('farmasi_list_permintaan_gudang.html');
        $tpl->defineDynamicBlock('row');
        $key     = $this->get_var('key');
@@ -4544,6 +4544,8 @@ ORDER BY a.trans_date DESC, b.nama_brg";
        $ord_type = $this->get_var('ord_type','amprah_all');
        $is_cost = $this->get_var('is_cost');
        $act = $this->get_var('act');
+       $start_date = $this->get_var('start_date', date('Y-m-d', strtotime('-1 month')), 'txt');
+       $end_date = $this->get_var('end_date', date('Y-m-d'), 'txt');
        // $ord_type = $this->get_var('ord_type','');
 
      if($from=='apotek') // modul apotek
@@ -4653,6 +4655,8 @@ ORDER BY a.trans_date DESC, b.nama_brg";
       'CHK_LOG'       => ($ord_type =='amprah_log') ? "checked='checked'" : "",
       'VIS_COST'      => $is_cost,
 	//	'CBGDK' => $CBGDK,
+      	'START_DATE' => $start_date,
+	'END_DATE' => $end_date,
        ));
 
       if ($ord_type == 'amprah_all') {
@@ -4758,6 +4762,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
  	f.is_approve!='t' 
  	$addSQL AND
   	f.status_approval_amprah= 1 
+	AND date(a.tgl_spbgk) BETWEEN date('$start_date') AND date('$end_date')
  GROUP BY 
  	/* g.approval_by,g.approval_time,  -- tid=129951, ganti pake subquery*/
   	    a.kode_po,a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta,
