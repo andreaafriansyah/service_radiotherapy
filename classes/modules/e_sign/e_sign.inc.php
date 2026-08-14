@@ -1891,7 +1891,9 @@
 	function sub_apiGetSignerList ($base) /*{{{*/
 	{
 		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-		$pid = @intval($this->get_var('pid', '', 'int'));
+		//$pid = @intval($this->get_var('pid', '', 'int'));
+		$pid_raw = $this->get_var('pid', null, 'txt'); 
+		$pid = ($pid_raw === null || $pid_raw === '') ? null : intval($pid_raw);
 		$person_type = $this->get_var('person_type', '', 'txt');
 		$current_user_pid = $this->S['userdata']->pid;
 
@@ -1907,7 +1909,7 @@
 		END)";
 		$paramSQL = array();
 		$addSQL = $addSQLRelations = "";
-		if (!empty($pid)) {
+		if ($pid !== null) {
 			$addSQL .= " AND (pid < 0 OR pid = ?)";
 			$addSQLRelations .= " AND (pid < 0 OR pid = ?)";
 			$paramSQL[] = $pid;
