@@ -9975,7 +9975,7 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			, SUM((ka.debet * (ja.ppn / 100))) AS ppn_rp_grn
 			, SUM(ka.debet + (ka.debet * (ja.ppn / 100))) AS grand_total_grn
 			-- , CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
-			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, jb.create_time::TIMESTAMP)), 0), 1) as durasi_po_grn
+			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, ed.latest_upload_time::TIMESTAMP)), 0), 1) as durasi_po_grn
 			-- DATA GRN
 			-- ESIGN
 			, TO_CHAR(ed.latest_upload_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') as esign_time
