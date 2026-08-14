@@ -5929,32 +5929,15 @@ else
 				$last_idmak = isset($last_idmak_map[$regpid]) ? $last_idmak_map[$regpid] : null;
 				$is_changed = ($row['is_changed'] == 't'); 
 
-				// Tampilkan dari last_idmak; jika belum ada, fallback ke order sebelumnya (terbaru)
+				// Strict ke last_idmak saja (idmak sebelumnya dianggap order yang sudah digantikan) —
+                               	// konsisten dengan has_food_latest dan sub_edit_menu yang juga strict per-idmak
 				$get_menu_str = function($waktu_d) use ($makanan_map, $regpid, $last_idmak) {
-					if (!isset($makanan_map[$regpid][$waktu_d])) return '';
-					$waktu_data = $makanan_map[$regpid][$waktu_d];
-
-					// Prioritas: gunakan last_idmak jika sudah ada makanannya
-					if ($last_idmak && isset($waktu_data[$last_idmak])) {
-						$str = '';
-						foreach ($waktu_data[$last_idmak] as $nama) {
-							$str .= '- ' . $nama . '<br>';
-						}
-						return $str;
-					}
-
-					// Fallback: tampilkan order sebelumnya yang paling baru (idmak tertinggi)
-					$keys = array_keys($waktu_data);
-					rsort($keys);
-					foreach ($keys as $idmak_key) {
-						if ($idmak_key == $last_idmak) continue;
-						$str = '';
-						foreach ($waktu_data[$idmak_key] as $nama) {
-							$str .= '- ' . $nama . '<br>';
-						}
-						return $str;
-					}
-					return '';
+					if (!$last_idmak || !isset($makanan_map[$regpid][$waktu_d][$last_idmak])) return '';
+                                        $str = '';
+                                        foreach ($makanan_map[$regpid][$waktu_d][$last_idmak] as $nama) {
+                                                $str .= '- ' . $nama . '<br>';
+                                        }
+                                        return $str;
 				};
 
 				$makanan_pagi    = $get_menu_str(3);
@@ -7520,11 +7503,31 @@ else
 
         $record['tanggal'] = $tgl_diet.' '.$jam_diet.':'.$menit_diet.':'.$detik_diet;
       }
+	    $prev_idmak = $base->dbGetOne("SELECT MAX(idmak) FROM makanan WHERE regpid = $regpid AND COALESCE(is_family,'f') = 'f'");
 
             $sql = "SELECT * FROM makanan WHERE 1 = 2";
             $rs = $base->dbQuery($sql);
             $newsql = $base->db->GetInsertSQL($rs, $record);
-            $ok = $base->dbQuery($newsql);
+	    $ok = $base->dbQuery($newsql);
+
+	     // Copy menu & extra dari idmak sebelumnya supaya user tidak perlu input ulang dari nol.
+            if ($ok && $prev_idmak) {
+                $new_idmak = $base->dbGetOne("SELECT currval('makanan_idmak_seq')");
+
+                $sql_copy_d = "INSERT INTO makanan_d
+                        (idmak, mid, jumlah, create_id, create_time, modify_id, modify_time, is_billing, is_employee, is_family, waktu_d)
+                    SELECT $new_idmak, mid, jumlah, $userid, now(), $userid, now(), is_billing, is_employee, is_family, waktu_d
+                    FROM makanan_d WHERE idmak = $prev_idmak";
+                $ok = $ok && $base->dbQuery($sql_copy_d);
+
+                $sql_copy_extra = "INSERT INTO makanan_extra
+                        (idmak, extra_snack_1, extra_snack_2, extra_snack_3, extra_snack_4, extra_snack_5, extra_snack_6, extra_snack_7, extra_snack_8,
+                        jenis_minuman, jenis_minuman_lainnya, jam_pemberian_cair, kelompok_diet, rute_pemberian, type_diet, modify_id, modify_time)
+                    SELECT $new_idmak, extra_snack_1, extra_snack_2, extra_snack_3, extra_snack_4, extra_snack_5, extra_snack_6, extra_snack_7, extra_snack_8,
+                        jenis_minuman, jenis_minuman_lainnya, jam_pemberian_cair, kelompok_diet, rute_pemberian, type_diet, $userid, now()
+                    FROM makanan_extra WHERE idmak = $prev_idmak";
+                $ok = $ok && $base->dbQuery($sql_copy_extra);
+            }
 
             if ($base->db->debug) {
                 $base->db->RollBackTrans();
@@ -7845,7 +7848,7 @@ else
 					SELECT 'Susu Coklat' AS name, 'susu coklat' AS id, 2 AS urut UNION 
 					SELECT 'Teh Manis' AS name, 'teh manis' AS id, 3 AS urut UNION 
 					SELECT 'Skim' AS name, 'skim' AS id, 4 AS urut UNION 
-					SELECT 'Skim SDM' AS name, 'Skim SDM' AS id, 5 AS urut UNION 
+					SELECT 'Skim DM' AS name, 'Skim DM' AS id, 5 AS urut UNION 
 					SELECT 'LLM' AS name, 'LLM' AS id, 6 AS urut UNION 
 					SELECT 'Teh DM' AS name, 'Teh DM' AS id, 7 AS urut UNION 
 					SELECT 'Lainnya' AS name, 'Lainnya' AS id, 9 AS urut ORDER BY urut";
