@@ -15870,7 +15870,7 @@ ORDER BY
 
 	function sub_report_stok_reuse ($base) /*{{{*/
 	{
-		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$dp = new dateparse;
 		$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));
@@ -16923,7 +16923,8 @@ ORDER BY
 				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid = 59) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS ciu_out_amo
 				, get_avg_value_by_date_new(aa.kode_brg, date('$tgl2'))::NUMERIC AS close_wacc
 				, SUM(aa.vol*bb.isikecil) AS close_qty
-				, SUM(aa.debet - aa.credit) AS close_amo
+				--, SUM(aa.debet - aa.credit) AS close_amo
+				, (get_avg_value_by_date_new(aa.kode_brg, date('$tgl2'))::NUMERIC * SUM(aa.vol * bb.isikecil)) AS close_amo
 			FROM gl_transdetail aa
 			INNER JOIN barang_satuan bb ON (aa.kode_brg = bb.kode_brg AND aa.kode_satuan = bb.kode_satuan)
 			INNER JOIN mst_barang cc ON (aa.kode_brg = cc.kode_brg)
@@ -16969,7 +16970,7 @@ ORDER BY
 
 			$open_wacc = $rs->fields['open_wacc'];
 			$rs->fields['open_amo'] = $open_wacc * $rs->fields['open_qty'];
-			$rs->fields['close_amo'] = $rs->fields['open_amo'] - abs($rs->fields['patient_out_amo']);
+			//$rs->fields['close_amo'] = $rs->fields['open_amo'] - abs($rs->fields['patient_out_amo']);
 
 			foreach($cols AS $key) {
 				if (!in_array($key, array('otoritas_d', 'kode_brg', 'nama_brg', 'golongan', 'kel_brg', 'kode_satuan'))) {
