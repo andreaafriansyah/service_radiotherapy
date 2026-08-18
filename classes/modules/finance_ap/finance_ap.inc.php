@@ -91,7 +91,7 @@ class finance_ap extends modules
   // v3 ok
     function sub_list_ap ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$mode = $this->get_var('mode');
 		$is_excel = $mode == 'xls';
@@ -211,6 +211,42 @@ class finance_ap extends modules
               get_list_status('list_ap', aa.glstatus, '?mod=finance_ap&cmd=input_ap_new&__submenu=5&mystatus='||aa.glstatus||'&gaaid='||aa.gltid||'&gltid='||aa.gltid||'&".MYSID."'),
               aa.recurring_note, zz.name_real, aa.gltid, aa.other_data2
             $havingap
+	    ORDER BY DATE(aa.trans_date) DESC";
+
+	$sql_inv = "SELECT a.gaaid, b.no_invoice, b.hiid FROM gl_trans aa 
+	    	JOIN header_invoice b ON b.hiid = aa.other_data2
+		JOIN gl_ap_ar a ON a.id_group = b.hiid
+		WHERE DATE($filter_date) BETWEEN date('$startdate') AND date('$enddate') AND aa.other_id IS NULL AND aa.other_data2 IS NOT NULL AND a.mytype = 2";
+	$rs_inv = $base->dbQuery($sql_inv);
+	$invoices = array();
+    while(!$rs_inv->EOF){
+	    $invoices[$rs_inv->fields['hiid']] = $rs_inv->fields['no_invoice'];
+    	$rs_inv->moveNext();
+    }
+
+	$sql = "SELECT SUM(CASE WHEN a.gttid_type = 6 THEN a.credit END) AS credit, SUM(COALESCE(b.debet, 0)) AS payment, DATE(aa.trans_date) AS trans_date, DATE(aa.reff_date) AS duedate, aa.gltid,
+              a.reff_code AS apcode, array_agg(DISTINCT d.other_reff_code) AS pocode, a.other_code AS ref_text, c.nama_supp, '<div align=''right''>'|| format_money(SUM(-1 * get_deb_cre_value(a.debet, a.credit))) ||'</div>',
+              aa.recurring_note AS mynote, zz.name_real, aa.other_data2,
+	      get_list_status('list_ap', aa.glstatus, '?mod=finance_ap&cmd=input_ap_new&__submenu=5&mystatus='||aa.glstatus||'&gaaid='||aa.gltid||'&gltid='||aa.gltid||'&".MYSID."') AS mystat
+            FROM gl_trans aa
+            JOIN gl_transdetail a ON aa.gltid = a.gltid AND a.gttid = 6
+	    LEFT JOIN gl_transdetail b ON a.reff_code = b.other_code AND a.coid = b.coid AND a.coaid = b.coaid AND a.gttid <> b.gttid AND b.gttid = 28 AND b.debet > 0
+	    LEFT JOIN gl_transdetail d ON d.gltid = aa.gltid AND d.gttid = 6 AND d.gttid_type = 1
+
+            JOIN mst_supplier c ON c.coid = a.coid AND a.coid IS NOT NULL -- AND c.coaid_ap = a.coaid
+            JOIN person zz ON zz.pid = aa.create_id
+
+            WHERE DATE($filter_date) BETWEEN date('$startdate') AND date('$enddate')
+	    AND aa.other_id IS NULL
+		$apcode
+              	$supin
+              	$suppx
+              	$filt
+
+            GROUP BY DATE(aa.trans_date), DATE(aa.reff_date), a.reff_code, c.nama_supp, a.other_code, -- a.other_reff_code
+              mystat,
+              aa.recurring_note, zz.name_real, aa.gltid, aa.other_data2
+	    $havingap
             ORDER BY DATE(aa.trans_date) DESC";
 
       if (!empty($this->P)) $arr = $this->P;
@@ -263,6 +299,7 @@ class finance_ap extends modules
         // 'VPO'      => $rs->fields['pocode'],
         'VPO'     => $no_po,
         'VNO_TAGIHAN' => $rs->fields['no_tagihan'],
+	'VNO_TAGIHAN' => $invoices[$rs->fields['other_data2']],
         'VSUPPINVO'   => $rs->fields['ref_text'],
         'VSUPP'     => $rs->fields['nama_supp'],
         'VNOTE'     => $rs->fields['mynote'],
