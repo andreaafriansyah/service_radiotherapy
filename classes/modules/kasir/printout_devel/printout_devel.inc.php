@@ -4198,8 +4198,8 @@ echo '</pre>';
 			(CASE WHEN a.amount > 0 THEN a.cost_dr - ( CASE WHEN (a.cost_dr + a.sales_rs) - a.amount > 0 THEN (a.cost_dr + a.sales_rs) - a.amount ELSE 0 END ) ELSE a.amount END) AS amount,
 			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
 			a.numcount,
-			--(a.cost_dr_orig - a.cost_dr) AS discount
-			a.discount
+			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.cost_dr_orig - a.cost_dr) END AS discount
+			--a.discount
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4220,8 +4220,8 @@ echo '</pre>';
 			(CASE WHEN a.amount > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.amount END) AS amount,
 			(CASE WHEN a.potongan > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.potongan END) as potongan,
 			a.numcount,
-			--(a.sales_rs_orig - a.sales_rs) AS discount
-			a.discount
+			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.sales_rs_orig - a.sales_rs) END AS discount
+			--a.discount
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
