@@ -10198,7 +10198,7 @@ if ($this->S['userdata']->pid == 1) {
 
 		$dpjp = $rs->fields['dokter'];
 		$jenis_registrasi = $rs->fields['is_inpatient'] == 't' ? $base->getLang('Rawat Inap') : $base->getLang('Rawat Jalan');
-		
+		$bill_date = $rs->fields['bill_date'];	
 		if ($rs->EOF)
 		{
 			$this->tpl = $base->getMessagePage($base->getLang(''));
@@ -10508,7 +10508,7 @@ if ($this->S['userdata']->pid == 1) {
 			'BPID'				=> $bpid,
 			'DEP' 	        	=> $rs->fields['name_formal'],
 			'RAWAT'				=> $this->get_var('ket',$rawat),
-			'DATE'				=> $dp->dbtstamp2string(date('Y-m-d')),
+			'DATE'				=> $dp->dbtstamp2string($bill_date),
 			'VLOGIN'			=> $rs->fields['namap'],
 			'TEXT_BAYAR'		=> $new_text,
 			'SID'				=> MYSID,
