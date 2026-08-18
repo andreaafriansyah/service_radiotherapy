@@ -29023,10 +29023,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $coaid_unbill = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='NOTINVOICEDRECEIPTS_ACCT'");
 
-        $ok = $base->dbQuery("INSERT INTO gl_trans ( DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2) VALUES ( 'A/P Purchasing SUPP.INV#{$invoice[$key]} F.PAJAK#{$faktur_pajak[$key]}', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp[$key], $diskon[$key], '$tgl_faktur_pajak[$key]', '$duedate', '$invoice[$key]', '$faktur_pajak[$key]', $hiid)");
-
         // optimalisasi_save_ap[AI] START
-        $gltid = $base->dbGetOne("SELECT currval('gl_trans_gltid_seq')");
+        $gltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
+
+        $ok = $base->dbQuery("INSERT INTO gl_trans ( GLTID, DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2) VALUES ( $gltid, 'A/P Purchasing SUPP.INV#{$invoice[$key]} F.PAJAK#{$faktur_pajak[$key]}', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp[$key], $diskon[$key], '$tgl_faktur_pajak[$key]', '$duedate', '$invoice[$key]', '$faktur_pajak[$key]', $hiid)");
         // optimalisasi_save_ap[AI] END
 
         $total_ori = 0;
