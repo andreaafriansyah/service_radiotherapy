@@ -1,5 +1,11 @@
 <!-- start laporan_piutang_perusahaan_rekap.html -->
 
+<style>
+.class_table_print_excel th, .class_table_print_excel td{
+        font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif !important;
+}
+</style>
+
 <!-- add cv 020318, ini untuk autocomplete combobox nya, ambil dari YAP, biar rada mantes -->
 <!--<script src="assets/scripts/jquery-2.1.0.js"></script> BENTROK UY SAMA JQUERY DI MENU-->
 <script src="assets/jquery_select2/select2.full.min.js"></script>
@@ -106,8 +112,16 @@
 
   <!-- END DYNAMIC BLOCK: search -->
 
+  <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_print}
+        {header_excel}
+        <div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{TITLE}</div>
+        <div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{COANAME}</div>
+        <div style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">{PERIODE}</div>
+  </div>
+
   <div class="{listing}">
-    <table width="100%" class="typ1 strp">
+    <table width="100%" class="typ1 strp {CLASS_TABLE_PRINT_EXCEL}" style="{STYLE_TABLE_PRINT_EXCEL}">
       <tr>
   	<th colspan="2">By CUSTOMER'S</th>
   	<th rowspan="2">CUST CODE</th>

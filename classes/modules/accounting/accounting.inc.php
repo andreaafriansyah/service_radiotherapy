@@ -23354,6 +23354,14 @@ function ubah(tipe)
     $tipe = $rt->getMenu2('ftid', $ftid, true, false, 0, 'class="textbox"');
     $tpl->assign(array('TIPE' =>  $tipe));
 
+    $coa_ar = $base->dbgetone("SELECT coaid, coaname FROM gl_coa WHERE default_account='C_RECEIVABLE_ACCT_COMPANY'");
+    $coaid = $this->get_var('coaid',$coa_ar);
+    $coaname = 'Akun COA: All';
+    if($coaid){
+	    $getcoa = $base->dbQuery("SELECT coaname, coacode FROM gl_coa WHERE coaid = $coaid");
+	    $coaname = "Akun COA: ".$getcoa->fields['coacode']." ".$getcoa->fields['coaname'];
+    }
+
      // add by man
      $header_print = $this->temp_kop_surat($base);
      $header_excel = $this->temp_kop_excel($base);
@@ -23363,6 +23371,7 @@ function ubah(tipe)
 	'PERIODE' => ($prn == 't' || $excel == 't') ? 'Periode : sampai dengan '.date('d-m-Y',strtotime($mydate1)) : '',
 	'STYLE_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important"  : '',
 	'CLASS_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? 'class_table_print_excel' : '',
+	'COANAME' => ($prn == 't' || $excel == 't') ? $coaname : '',
      ));
     // end by man    
 
@@ -23376,8 +23385,6 @@ function ubah(tipe)
     $rs_pas   = $base->dbQuery($sql_pas);
     $combo_pas = $rs_pas->getMenu2('tipe_pasien',$this->get_var('tipe_pasien'),true,false,0,"class='textbox' id='tipe_pasien'");
     
-    $coa_ar = $base->dbgetone("SELECT coaid, coaname FROM gl_coa WHERE default_account='C_RECEIVABLE_ACCT_COMPANY'");
-    $coaid = $this->get_var('coaid',$coa_ar);
     $sql_coaid = "select myconcats(a.coacode,myconcats(' :: ',a.coaname)),a.coaid 
                   from gl_coa a 
 		  JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
