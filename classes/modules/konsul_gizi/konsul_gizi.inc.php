@@ -124,37 +124,60 @@ function sub_controller($base)/*{{{*/
                     60%      { transform: rotate(10deg); }
                     80%      { transform: rotate(-10deg); }
                 }
+                
+                /* UNTUK HANDLING CSS GLOBAL */
+                ul.menu li.main-item.gizi-parent-override > a:hover,
+                #menu li.main-item.hover.gizi-parent-override > a,
+                .menu li.main-item.gizi-parent-override > a:hover,
+                .menu li.main-item.gizi-parent-override > a:focus,
+                a.gizi-parent-override:hover {
+                    background: transparent !important;
+                    color: inherit !important;
+                }
+
                 .gizi-bell-wrapper {
                     display: inline-flex;
-                    gap: 15px;
-                    height: 100%;
+                    gap: 12px;
                     align-items: center;
+                    
+                    margin-top: -8px; 
+                    margin-bottom: -8px;
+                    transform: translateY(-2px);
                 }
+                
                 .gizi-bell-alert {
                     display: inline-flex;
                     align-items: center;
-                    gap: 5px;
-                    background-color: transparent; 
-                    padding: 0px 5px;
-                    font-weight: 600;
-                    font-size: 13px;
+                    gap: 8px;
+                    /* Padding dikecilkan sedikit agar tombol tidak terlalu bengkak */
+                    padding: 4px 12px; 
+                    border-radius: 30px;
                     cursor: pointer;
-                    /* Tambahkan efek visual saat di-klik agar terasa seperti tombol */
-                    transition: transform 0.1s;
+                    transition: all 0.2s ease-in-out;
+                    text-decoration: none;
+                    background-color: rgba(255, 255, 255, 0.1); 
+                }
+                
+                .gizi-bell-alert:hover {
+                    background-color: #ffffff !important;
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+                    transform: translateY(-1px);
                 }
                 .gizi-bell-alert:active {
-                    transform: scale(0.95);
+                    transform: translateY(1px);
                 }
                 .gizi-bell-alert:hover .bell-icon svg {
                     animation: bell-shake 0.8s ease-in-out infinite;
                 }
+                
+                /* ICON DAN BADGE */
                 .bell-icon {
                     position: relative;
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
                     border-radius: 50%;
-                    width: 20px; 
+                    width: 20px; /* Disesuaikan */
                     height: 20px; 
                     box-shadow: 0 1px 3px rgba(0,0,0,0.15);
                 }
@@ -163,60 +186,81 @@ function sub_controller($base)/*{{{*/
                 
                 .bell-icon svg {
                     fill: #ffffff;
-                    width: 10px;
-                    height: 10px;
+                    width: 11px;
+                    height: 11px;
                 }
                 .bell-badge {
                     position: absolute;
-                    top: -4px;
-                    right: -5px;
+                    top: -5px;
+                    right: -6px;
                     color: #333333;
                     border-radius: 10px;
-                    font-size: 9px;
+                    font-size: 10px;
                     font-weight: bold;
-                    min-width: 10px;
-                    height: 10px;
-                    line-height: 10px;
+                    min-width: 12px;
+                    height: 12px;
+                    line-height: 12px;
                     text-align: center;
-                    padding: 0 3px;
+                    padding: 0 4px;
                     border: 1px solid #ffffff;
                     box-shadow: 0 1px 2px rgba(0,0,0,0.2);
                 }
                 .badge-pink { background: #f1c40f; }
                 .badge-yellow { background: #fff; color: #f39c12; }
+                
+                /* WARNA TEKS */
+                .txt-pink { color: #ffcccc; font-weight: bold; font-size: 13px; font-family: "Helvetica Lt", Helvetica, sans-serif;}
+                .txt-yellow { color: #f39c12; font-weight: bold; font-size: 13px; font-family: "Helvetica Lt", Helvetica, sans-serif;}
+                
+                .gizi-bell-alert:hover .txt-pink { color: #e74c3c; }
+                .gizi-bell-alert:hover .txt-yellow { color: #d68910; }
                 </style>
                 
-                <div class="gizi-bell-wrapper">';
+                <div class="gizi-bell-wrapper" id="gizi-bell-wrapper-nav">';
 
             // UI untuk Notif Pink (Belum Pesan)
             if ($tot_pink > 0) {
-                $bell_item .= '
-                    <span class="gizi-bell-alert" onclick="window.location.href=\'' . $url_pink . '\'; return false;" title="' . $tot_pink . ' pasien belum memiliki pesanan makanan">
+               	$bell_item .= '
+                    <span class="gizi-bell-alert" onclick="event.stopPropagation(); window.location.href=\'' . $url_pink . '\'; return false;" title="' . $tot_pink . ' pasien belum memiliki pesanan makanan">
                         <span class="bell-icon bell-icon-pink">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-                            </svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
                             <span class="bell-badge badge-pink">' . $tot_pink . '</span>
                         </span>
-                        <span style="color: #ffcccc; font-size: 90%;">Belum Pesan</span>
+                        <span class="txt-pink">Belum Pesan</span>
                     </span>';
             }
 
             // UI untuk Notif Kuning (Ada Perubahan dan belum)
             if ($tot_kuning > 0) {
-                $bell_item .= '
-                    <span class="gizi-bell-alert" onclick="window.location.href=\'' . $url_kuning . '\'; return false;" title="' . $tot_kuning . ' pasien mengalami perubahan order gizi">
+               	$bell_item .= '
+                    <span class="gizi-bell-alert" onclick="event.stopPropagation(); window.location.href=\'' . $url_kuning . '\'; return false;" title="' . $tot_kuning . ' pasien mengalami perubahan order gizi">
                         <span class="bell-icon bell-icon-yellow">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-                            </svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
                             <span class="bell-badge badge-yellow">' . $tot_kuning . '</span>
                         </span>
-                        <span style="color: #f39c12; font-size: 90%;">Ada Perubahan</span>
+                        <span class="txt-yellow">Ada Perubahan</span>
                     </span>';
             }
 
-            $bell_item .= '</div>';
+            $bell_item .= '</div>
+            
+            <script>
+            var giziInterval = setInterval(function() {
+                var wrapper = document.getElementById("gizi-bell-wrapper-nav");
+                if (wrapper) {
+                    var parentLi = wrapper.closest("li");
+                    var parentA = wrapper.closest("a");
+                    
+                    if (parentLi) {
+                        parentLi.classList.add("gizi-parent-override");
+                    }
+                    if (parentA) {
+                        parentA.classList.add("gizi-parent-override");
+                    }
+                    clearInterval(giziInterval);
+                }
+            }, 100);
+            </script>';
         }
 
 		$menus = array(
@@ -5705,14 +5749,22 @@ else
 						{$addsql}
 				) AS subquery
 				
-				-- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) -> Default
+				-- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) & putih (sesui urutan ruangan namun kuning didahulukan)
 				ORDER BY
-				CASE
-					WHEN has_food = 0 THEN 0
-					WHEN is_changed = true AND has_food_latest = 0 THEN 1
-					ELSE 2
-				END ASC,
-				room_prefix ASC, room_nr ASC, reg_date DESC";
+					CASE
+						WHEN has_food = 0 THEN 0  -- Prioritas 0: Merah
+						ELSE 1                    -- Prioritas 1: Kuning dan Putih digabung
+					END ASC,
+
+					CASE WHEN has_food = 0 THEN reg_date END DESC,
+
+					CASE WHEN has_food != 0 THEN room_prefix END ASC,
+					CASE WHEN has_food != 0 THEN room_nr END ASC,
+					CASE 
+						WHEN has_food != 0 AND is_changed = true AND has_food_latest = 0 THEN 1 
+						ELSE 2 
+					END ASC,
+					reg_date DESC";
 
 			$sql_hide = "SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
 						a.current_dept_nr, a.current_bed_nr, a.bill_status,
