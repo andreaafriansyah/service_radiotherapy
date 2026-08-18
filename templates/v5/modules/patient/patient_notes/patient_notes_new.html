@@ -1,3 +1,119 @@
+<!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<style type="text/css">
+  .sbar-form-card {
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #e4e7ea;
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 1px 4px 0 rgba(32,33,36,0.08);
+  }
+  .sbar-field {
+    box-sizing: border-box;
+    background: #fafbfc;
+    border-left: 4px solid #ccc;
+    border-radius: 4px;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+  }
+  .sbar-field-situation { border-left-color: #27ae60; }
+  .sbar-field-background { border-left-color: #f39c12; }
+  .sbar-field-assesment { border-left-color: #2980b9; }
+  .sbar-field-recommendation { border-left-color: #c0392b; }
+  .sbar-field label.textarea { margin-top: 8px; }
+  .sbar-field textarea { border: 1px solid #dde2e6; background: #fff; }
+  .sbar-form-card footer { border-top: 1px solid #eee; margin-top: 5px; padding-top: 15px; text-align: right; }
+
+  .sbar-review-question {
+    box-sizing: border-box;
+    background: #f5f7fa;
+    border-radius: 4px;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+  }
+  .sbar-review-summary {
+    margin-top: 5px;
+  }
+  .sbar-review-summary-item {
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #e4e7ea;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    background: #fafbfc;
+  }
+  .sbar-review-summary-item b {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+
+  .sbar-tbak-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .sbar-tbak-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid #dde2e6;
+    border-radius: 20px;
+    background: #f7f8f9;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+  }
+  .sbar-tbak-chip input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .sbar-tbak-chip-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7f8c8d;
+    white-space: nowrap;
+  }
+  .sbar-tbak-chip-label i {
+    margin-right: 3px;
+  }
+  .sbar-tbak-chip:has(input:checked) {
+    background: #eafaf0;
+    border-color: #27ae60;
+  }
+  .sbar-tbak-chip:has(input:checked) .sbar-tbak-chip-label {
+    color: #1e8449;
+  }
+  .sbar-tbak-chip:has(input:disabled) {
+    cursor: default;
+  }
+  .sbar-tbak-chip:has(input:disabled):not(:has(input:checked)) {
+    opacity: .6;
+  }
+
+  .sbar-revisi-textarea, .sbar-revisi-textarea textarea {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .sbar-notasi {
+    box-sizing: border-box;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-left: 3px dashed #c0392b;
+    background: #fff8f7;
+    font-size: 12px;
+  }
+  .sbar-notasi .label { margin-right: 6px; font-size: 11px; }
+  .sbar-notasi .more { font-size: 12px; }
+</style>
+<!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
 <style type="text/css">
   .floating-patient-info {
         background: white;
@@ -586,10 +702,6 @@ function setupTidakAdaAlergi(el){
                         <ul class="neutral-list font-xs" id="outputPatientNotes-Perawat" style="width: 50%; padding-left: 8px;"></ul>
                       </div>
                       <div id="divLoadMore" style="width: 100%;display: ;margin-top: 10px;"></div>
-
-                      <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
-                      <ul class="neutral-list font-xs" id="outputPatientNotes-SBAR" style="width: 100%;"></ul>
-                      <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
                     </div>
                     <div class="tab-pane" id="tabCatper">
                       <div class="margin-10v">
@@ -615,38 +727,38 @@ function setupTidakAdaAlergi(el){
 
                     <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
                     <div class="tab-pane" id="tabSBAR">
-                      <div class="margin-10v">
+                      <div class="margin-10v sbar-form-card">
                         <form id="formSBAR" class="smart-form">
-                          <div class="col-xs-12">
-                            <h5 class="text-success no-margin font-sm"><strong>{{SITUATION}}</strong></h5>
+                          <div class="col-xs-12 sbar-field sbar-field-situation">
+                            <h5 class="text-success no-margin font-sm"><i class="fa fa-comment-o"></i> <strong>{{SITUATION}}</strong></h5>
                             <label class="textarea textarea-resizable">
-                              <textarea name="situation" id="sbar_situation" class="comp_sbar" rows="5"></textarea>
+                              <textarea name="situation" id="sbar_situation" class="comp_sbar" rows="4"></textarea>
                             </label>
                           </div>
 
-                          <div class="col-xs-12">
-                            <h5 class="text-warning no-margin font-sm"><strong>{{BACKGROUND}}</strong></h5>
+                          <div class="col-xs-12 sbar-field sbar-field-background">
+                            <h5 class="text-warning no-margin font-sm"><i class="fa fa-history"></i> <strong>{{BACKGROUND}}</strong></h5>
                             <label class="textarea textarea-resizable">
-                              <textarea name="background" id="sbar_background" class="comp_sbar" rows="5"></textarea>
+                              <textarea name="background" id="sbar_background" class="comp_sbar" rows="4"></textarea>
                             </label>
                           </div>
 
-                          <div class="col-xs-12">
-                            <h5 class="text-primary no-margin font-sm"><strong>{{ASSESMENT}}</strong></h5>
+                          <div class="col-xs-12 sbar-field sbar-field-assesment">
+                            <h5 class="text-primary no-margin font-sm"><i class="fa fa-stethoscope"></i> <strong>{{ASSESMENT}}</strong></h5>
                             <label class="textarea textarea-resizable">
-                              <textarea name="assesment" id="sbar_assesment" class="comp_sbar" rows="5"></textarea>
+                              <textarea name="assesment" id="sbar_assesment" class="comp_sbar" rows="4"></textarea>
                             </label>
                           </div>
 
-                          <div class="col-xs-12">
-                            <h5 class="text-danger no-margin font-sm"><strong>{{RECOMMENDATION}}</strong></h5>
+                          <div class="col-xs-12 sbar-field sbar-field-recommendation">
+                            <h5 class="text-danger no-margin font-sm"><i class="fa fa-flag-checkered"></i> <strong>{{RECOMMENDATION}}</strong></h5>
                             <label class="textarea textarea-resizable">
-                              <textarea name="recommendation" id="sbar_recommendation" class="comp_sbar" rows="5"></textarea>
+                              <textarea name="recommendation" id="sbar_recommendation" class="comp_sbar" rows="4"></textarea>
                             </label>
                           </div>
 
                           <footer>
-                            <button type="button" class="btn btn-primary font-xs" id="saveSBAR">{{Simpan}}</button>
+                            <button type="button" class="btn btn-primary font-xs" id="saveSBAR"><i class="fa fa-save"></i> {{Simpan}}</button>
                           </footer>
                         </form>
                       </div>
@@ -954,6 +1066,12 @@ function setupTidakAdaAlergi(el){
       {|#disp_hapus|}
       <a class="delete-ward-soap" style='text-decoration: italic;cursor: pointer;color:red;' href="javascript:void(0);" data-href="index.php?mod=patient_noheader&cmd=hapus_soap_perawat&odpid={|id|}&is_inp={|is_inp|}&source={|source|}" ><button class="btn btn-sm btn-default" rel="tooltip" title="Hapus SOAP Perawat"><i class="fa fa-recycle"></i></button></a>
       {|/disp_hapus|}
+
+      <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
+      <!-- {|#disp_hapus_sbar|}
+      <a class="delete-sbar" style='text-decoration: italic;cursor: pointer;color:red;margin-left: 6px;' href="javascript:void(0);" data-id="{|id|}"><button class="btn btn-sm btn-default" rel="tooltip" title="Hapus SBAR"><i class="fa fa-recycle"></i></button></a>
+      {|/disp_hapus_sbar|} -->
+      <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
       &nbsp;
       <button class="btn btn-sm btn-default" id="toggle-note-{|id|}" data-id={|id|} data-source={|source|} rel="tooltip" title="{{Show / Hide Detail}}" data-placement="top">
         <i class="fa fa-angle-double-down"></i>
@@ -961,7 +1079,9 @@ function setupTidakAdaAlergi(el){
     </div>
     <strong class="txt-color-red font-md">{|doctor|}</strong> <br>
 
-    <strong class="txt-color-red font-sm">{{SOAP}} {|source|}</strong>
+    <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] -->
+    {|^is_sbar|}<strong class="txt-color-red font-sm">{{SOAP}} {|source|}</strong>{|/is_sbar|}
+    {|#is_sbar|}<strong class="txt-color-red font-sm">SBAR</strong>{|/is_sbar|}
 
     {|#showLogRev|}
       <span class="badge margin-10h">
@@ -991,6 +1111,7 @@ function setupTidakAdaAlergi(el){
     {|#Data_Rev|}<span class="revision-text"><span class="text-muted txt-color-red"><i class="fa fa-history"></i> Last Edited on <span class="text-primary">{|rev_date|}</span> at <span class="text-primary">{|rev_time|}</span> <strong>{{by}}</strong> <span class="text-primary">{|rev_by|}</span></span></span>{|/Data_Rev|}
 
 
+    {|^is_sbar|}
     {|#BlockVerifPerawat|}
       {|#ctn_verif_true|}
         <br />
@@ -1008,6 +1129,26 @@ function setupTidakAdaAlergi(el){
         </a>
       {|/ctn_verif_false|}
     {|/BlockVerifPerawat|}
+    {|/is_sbar|}
+
+    <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
+    {|#is_sbar|}
+    <div class="margin-top-10 sbar-tbak-row">
+      <label class="sbar-tbak-chip">
+        <input type="checkbox" checked disabled>
+        <span class="sbar-tbak-chip-label"><i class="fa fa-pencil"></i>{{Tulis}}</span>
+      </label>
+      <label class="sbar-tbak-chip">
+        <input type="checkbox" class="tbak-baca-ulang" data-id="{|id|}" {|tbak_baca_ulang_attr|}>
+        <span class="sbar-tbak-chip-label"><i class="fa fa-refresh"></i>{{Baca Ulang}}</span>
+      </label>
+      <label class="sbar-tbak-chip">
+        <input type="checkbox" class="tbak-konfirmasi" data-id="{|id|}" {|tbak_konfirmasi_attr|}>
+        <span class="sbar-tbak-chip-label"><i class="fa fa-check-circle"></i>{{Konfirmasi / Verifikasi}}</span>
+      </label>
+    </div>
+    {|/is_sbar|}
+    <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
 
     <div class="soap-wrapper" id="med-note-{|id|}" data-source={|source|}>
       <div class="row">
@@ -1161,6 +1302,16 @@ function setupTidakAdaAlergi(el){
             <h5 class="text-success no-margin font-md"><strong>{|pla_text|}</strong></h5>
             <div class="more">{|data_planning|}</div>
 
+            <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
+            {|#sbar_log|}
+            <div class="sbar-notasi">
+              <span class="label label-warning">{{Notasi}}</span>
+              <span class="text-muted">{|tgl|} - {|petugas|}</span>
+              {|#catatan|}<div class="more">{|catatan|}</div>{|/catatan|}
+            </div>
+            {|/sbar_log|}
+            <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
+
             {|#order|}
               <strong class="font-sm text-primary">{{Instruksi}} :</strong>
               <div class="more">{|data_order|}</div>
@@ -1227,78 +1378,13 @@ function setupTidakAdaAlergi(el){
 </template>
 
 <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
-<template id="tplPatientNotesSBAR">
-  {|#DataSBAR|}
-  <li class="soap well well-light margin-10v" sbar-id="{|sbarid|}">
-    <div class="pull-right">
-      {|#boleh_hapus|}
-      <a class="delete-sbar" style="text-decoration:italic;cursor:pointer;color:red;margin-left:6px;" href="javascript:void(0);" data-id="{|sbarid|}">
-        <button class="btn btn-sm btn-default" rel="tooltip" title="{{Hapus SBAR}}"><i class="fa fa-recycle"></i></button>
-      </a>
-      {|/boleh_hapus|}
-    </div>
-
-    <strong class="txt-color-red font-md">{|petugas|}</strong> <br>
-    <strong class="txt-color-red font-sm">SBAR</strong>
-    <br>
-    <span class="text-muted">
-      <i class="fa fa-plus-circle"></i>
-      {{Added on}} <span class="text-primary">{|tgl_input|}</span> at <span class="text-primary">{|jam_input|}</span>
-    </span>
-
-    <div class="margin-top-10">
-      <label class="checkbox">
-        <input type="checkbox" checked disabled> <span>{{Tulis}}</span>
-      </label>
-      &nbsp;&nbsp;
-      <label class="checkbox">
-        <input type="checkbox" class="tbak-baca-ulang" data-id="{|sbarid|}" {|#tbak_baca_ulang|}checked disabled{|/tbak_baca_ulang|}> <span>{{Baca Ulang}}</span>
-      </label>
-      &nbsp;&nbsp;
-      <label class="checkbox">
-        <input type="checkbox" class="tbak-konfirmasi" data-id="{|sbarid|}" {|#tbak_konfirmasi|}checked disabled{|/tbak_konfirmasi|}{|^is_verifikator|}disabled{|/is_verifikator|}> <span>{{Konfirmasi / Verifikasi}}</span>
-      </label>
-    </div>
-
-    <div class="soap-wrapper">
-      <div class="row">
-        <div class="col-xs-12 col-sm-12 col-lg-3">
-          <h5 class="text-success no-margin font-md"><strong>SITUATION</strong></h5>
-          <div class="more">{|situation|}</div>
-        </div>
-        <div class="col-xs-12 col-sm-12 col-lg-3">
-          <h5 class="text-warning no-margin font-md"><strong>BACKGROUND</strong></h5>
-          <div class="more">{|background|}</div>
-        </div>
-        <div class="col-xs-12 col-sm-12 col-lg-3">
-          <h5 class="text-primary no-margin font-md"><strong>ASSESMENT</strong></h5>
-          <div class="more">{|assesment|}</div>
-        </div>
-        <div class="col-xs-12 col-sm-12 col-lg-3">
-          <h5 class="text-danger no-margin font-md"><strong>RECOMMENDATION</strong></h5>
-          <div class="more">{|recommendation|}</div>
-        </div>
-      </div>
-    </div>
-
-    {|#log|}
-    <div class="margin-top-10 padding-5" style="border-top: 1px dashed #ccc;">
-      <span class="label {|#isVerifikasi|}label-success{|/isVerifikasi|}{|^isVerifikasi|}label-warning{|/isVerifikasi|}">{|tipeLabel|}</span>
-      <span class="text-muted">{|tgl|} - {|petugas|}</span>
-      {|#catatan|}<div class="more">{|catatan|}</div>{|/catatan|}
-    </div>
-    {|/log|}
-  </li>
-  {|/DataSBAR|}
-</template>
-
 <template id="tplReviewSBAR">
   <div class="modal-header">
     <h5 class="modal-title pull-left">{{Review SBAR}}</h5>
   </div>
   <div class="modal-body">
     <form id="formReviewSBAR" class="smart-form">
-      <div class="col-xs-12">
+      <div class="col-xs-12 sbar-review-question">
         <label class="font-xs txt-color-blueLight"><b>{{Apakah S B A R Membutuhkan Dokter Verifikator ?}}</b></label>
         <label class="radio">
           <input type="radio" name="need_verif" value="t" checked> <i></i> {{Ya}}
@@ -1308,20 +1394,20 @@ function setupTidakAdaAlergi(el){
         </label>
       </div>
 
-      <div class="col-xs-12 col-sm-6">
+      <div class="col-xs-12 col-sm-8">
         <label class="font-xs txt-color-blueLight"><b>{{Verifikator}}</b></label>
-        <label class="select">
-          {CBVERIFIKATORSBAR} <i></i>
+        <label>
+          {CBVERIFIKATORSBAR}
         </label>
       </div>
-      <div class="col-xs-12 col-sm-6">
+      <div class="col-xs-12 col-sm-4">
         <label class="font-xs txt-color-blueLight"><b>{{Cara Pemberian Instruksi}}</b></label>
         <label class="select">
           {CBCARAINSTRUKSISBAR} <i></i>
         </label>
       </div>
 
-      <div class="col-xs-12">
+      <div class="col-xs-12 sbar-review-question">
         <label class="font-xs txt-color-blueLight"><b>{{Apakah Anda sudah membacakan ulang informasi ini kepada pemberi intruksi/penerima pesan?}}</b></label>
         <label class="radio">
           <input type="radio" name="sudah_baca_ulang" value="t"> <i></i> {{Ya}}
@@ -1333,24 +1419,24 @@ function setupTidakAdaAlergi(el){
 
       <div class="col-xs-12 margin-top-10">
         <label class="font-xs txt-color-blueLight"><b>{{Ringkasan SBAR}}</b></label>
-        <table class="table table-striped table-hover font-xs" width="100%">
-          <thead>
-            <tr>
-              <th align="center">SITUATION</th>
-              <th align="center">BACKGROUND</th>
-              <th align="center">ASSESMENT</th>
-              <th align="center">RECOMMENDATION</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td id="ringkasan_situation"></td>
-              <td id="ringkasan_background"></td>
-              <td id="ringkasan_assesment"></td>
-              <td id="ringkasan_recommendation"></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="sbar-review-summary">
+          <div class="sbar-review-summary-item">
+            <b class="text-success">SITUATION</b>
+            <div id="ringkasan_situation"></div>
+          </div>
+          <div class="sbar-review-summary-item">
+            <b class="text-warning">BACKGROUND</b>
+            <div id="ringkasan_background"></div>
+          </div>
+          <div class="sbar-review-summary-item">
+            <b class="text-primary">ASSESMENT</b>
+            <div id="ringkasan_assesment"></div>
+          </div>
+          <div class="sbar-review-summary-item">
+            <b class="text-danger">RECOMMENDATION</b>
+            <div id="ringkasan_recommendation"></div>
+          </div>
+        </div>
       </div>
     </form>
   </div>
@@ -1365,7 +1451,8 @@ function setupTidakAdaAlergi(el){
     <h5 class="modal-title pull-left">{{Catatan Revisi SBAR}}</h5>
   </div>
   <div class="modal-body">
-    <label class="textarea textarea-resizable">
+    <input type="hidden" id="revisi_sbarid">
+    <label class="textarea textarea-resizable sbar-revisi-textarea">
       <textarea id="revisi_catatan" rows="4"></textarea>
     </label>
   </div>

@@ -1466,8 +1466,11 @@ $('#tabResume .resume-content').load(
       $('input[name=need_verif][value=t]').prop('checked', true);
       $('input[name=sudah_baca_ulang][value=f]').prop('checked', true);
 
-      $('#verifikator_id').select2({ dropdownParent: $('#myModal') });
-      $('#verifikator_id').val(DOC_DPJP_ID).trigger('change');
+      /* select2 wajib di-init setelah modal selesai animasi/tampil penuh, kalau tidak lebar containernya kehitung 0 */
+      $('#myModal').one('shown.bs.modal', function(){
+        $('#verifikator_id').select2({ dropdownParent: $('#myModal') });
+        $('#verifikator_id').val(DOC_DPJP_ID).trigger('change');
+      });
     });
 
     /* tombol di dalam tplReviewSBAR baru ada di DOM setelah openModal() dipanggil -> wajib delegated binding */
@@ -1476,36 +1479,57 @@ $('#tabResume .resume-content').load(
     });
 
     $(document).off('click', '#simpanReviewSBAR').on('click', '#simpanReviewSBAR', function(){
+      var situation = $('#sbar_situation').val()
+      var background = $('#sbar_background').val()
+      var assesment = $('#sbar_assesment').val()
+      var recommendation = $('#sbar_recommendation').val()
+      var need_verif = $('input[name=need_verif]:checked').val()
+      var verifikator_id = $('#verifikator_id').val()
+      var cara_pemberian_instruksi = $('#cara_pemberian_instruksi').val()
+      var sudah_baca_ulang = $('input[name=sudah_baca_ulang]:checked').val()
+
       var data = {
         cmd: 'apiSaveSBAR',
         regpid: REGPID,
-        JWT: _JWT,
-        situation: $('#sbar_situation').val(),
-        background: $('#sbar_background').val(),
-        assesment: $('#sbar_assesment').val(),
-        recommendation: $('#sbar_recommendation').val(),
-        need_verif: $('input[name=need_verif]:checked').val(),
-        verifikator_id: $('#verifikator_id').val(),
-        cara_pemberian_instruksi: $('#cara_pemberian_instruksi').val(),
-        sudah_baca_ulang: $('input[name=sudah_baca_ulang]:checked').val()
+        situation: situation,
+        background: background,
+        assesment: assesment,
+        recommendation: recommendation,
+        need_verif: need_verif,
+        verifikator_id: verifikator_id,
+        cara_pemberian_instruksi: cara_pemberian_instruksi,
+        sudah_baca_ulang: sudah_baca_ulang
       };
+
       $.ajax({
         url: _PATH + '/modules/patient/patient_notes',
         data: data,
-        type: 'POST',
         dataType: 'JSON',
-        success: function(d){
+        success: function(d) {
           if ( d.success ) {
             $('#myModal').modal('hide');
-            $('#formSBAR')[0].reset();
-            t.setSbarInCaterTab();
             $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+            setTimeout(reloadToTabCater, 3000);
           } else {
-            $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+            $.bigBox({
+              title : "Terdapat kesalahan",
+              content : d.msg,
+              color : "#E43C3A",
+              icon : "fa fa-warning shake animated"
+            });
+            return false;
           }
         }
       });
     });
+
+    /* reload halaman ke tab Catatan Terintegrasi, pola sama seperti simpan SOAP */
+    function reloadToTabCater(){
+      var _url = window.location.href;
+      var _xurl = _url.replace('&tab=tabCater','');
+      window.location.replace(_xurl + '&tab=tabCater');
+      window.location.reload();
+    }
 
     /* hapus SBAR (dari card di Catatan Terintegrasi) */
     $(document).off('click', '.delete-sbar').on('click', '.delete-sbar', function(){
@@ -1518,8 +1542,8 @@ $('#tabResume .resume-content').load(
             dataType: 'JSON',
             success: function(d){
               if ( d.success ) {
-                t.setSbarInCaterTab();
                 $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+                setTimeout(reloadToTabCater, 3000);
               } else {
                 $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
               }
@@ -1548,7 +1572,7 @@ $('#tabResume .resume-content').load(
             dataType: 'JSON',
             success: function(d){
               if ( d.success ) {
-                t.setSbarInCaterTab();
+                reloadToTabCater();
               } else {
                 $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
               }
@@ -1577,37 +1601,52 @@ $('#tabResume .resume-content').load(
             dataType: 'JSON',
             success: function(d){
               if ( d.success ) {
-                t.setSbarInCaterTab();
                 $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+                setTimeout(reloadToTabCater, 3000);
               } else {
                 $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
               }
             }
           });
         } else if ( ButtonPress == 'Revisi' ) {
-          openModal('tplRevisiSBAR');
-          $('#simpanRevisiSBAR').off('click').on('click', function(){
-            var catatan = $('#revisi_catatan').val();
-            if ( catatan == '' ) {
-              $.bigBox({title: 'Warning', content: 'Catatan revisi tidak boleh kosong', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
-              return false;
-            }
-            $.ajax({
-              url: _PATH + '/modules/patient/patient_notes',
-              data: {cmd: 'apiRevisiSBAR', id: id, catatan: catatan, JWT: _JWT},
-              type: 'POST',
-              dataType: 'JSON',
-              success: function(d){
-                if ( d.success ) {
-                  $('#myModal').modal('hide');
-                  t.setSbarInCaterTab();
-                  $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
-                } else {
-                  $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
-                }
-              }
-            });
-          });
+          /* SmartMessageBox belum full ketutup di frame yg sama -> tunda dikit biar modal baru tidak ketiban backdrop lama */
+          setTimeout(function(){
+            openModal('tplRevisiSBAR');
+            $('#revisi_sbarid').val(id);
+            $('#revisi_catatan').val('');
+          }, 400);
+        }
+      });
+    });
+
+    /* tombol Simpan di popup Revisi SBAR -> pola ajax disamakan dengan apiSaveSBAR */
+    $(document).off('click', '#simpanRevisiSBAR').on('click', '#simpanRevisiSBAR', function(){
+      var id = $('#revisi_sbarid').val();
+      var catatan = $('#revisi_catatan').val();
+
+      if ( catatan == '' ) {
+        $.bigBox({title: 'Warning', content: 'Catatan revisi tidak boleh kosong', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+        return false;
+      }
+
+      var data = {
+        cmd: 'apiRevisiSBAR',
+        id: id,
+        catatan: catatan
+      };
+
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes',
+        data: data,
+        dataType: 'JSON',
+        success: function(d) {
+          if ( d.success ) {
+            $('#myModal').modal('hide');
+            $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+            setTimeout(reloadToTabCater, 3000);
+          } else {
+            $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+          }
         }
       });
     });
@@ -1823,7 +1862,6 @@ $('#tabResume .resume-content').load(
       }else{
         t.loadData();
       }
-      t.setSbarInCaterTab(); // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
     });
 
     // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
@@ -6417,24 +6455,6 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 
   },
 
-  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
-  setSbarInCaterTab: function(){
-    $.ajax({
-      url: _PATH + '/modules/patient/patient_notes',
-      data: {cmd: 'apiGetSBAR', regpid: REGPID, JWT: _JWT},
-      dataType: 'JSON',
-      success: function(d) {
-        if ( d.success ) {
-          var tpl = tplPatientNotesSBAR.innerHTML.trim();
-          var html = Mustache.render(tpl, {DataSBAR: d.data}, null, ['{|', '|}']);
-          $('#outputPatientNotes-SBAR').html(html);
-          $('[rel=tooltip]').tooltip();
-        }
-      }
-    });
-  },
-  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
-
   setvaluePrescription: function(data, kode_trans) {
     PatientNotes.setCheksum('RESEP');
     PatientNotes.setSoapValue();
@@ -6769,10 +6789,10 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
             }
             else
             {
-		    var ada_sess_alergi = false;
-		    var ada_sess = false;
+              var ada_sess_alergi = false;
+              var ada_sess = false;
               $.each(v, function(x, y) {
-		      ada_sess = true; 
+		            ada_sess = true; 
                 console.log('setSoapValue', x, y, v);
                 if ( x.startsWith('ORDERLIST') )
                 {
@@ -6816,26 +6836,23 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                       if ( w == 'KONSUL' ) {
                         txt_konsul += z
                       } else {
-                        w = w == 'tdk' ? 'Procedures' : w
-                        if ( p_tipe != w ) {
-                          txt_order += '# ' + w.toUpperCase() + " : \n";
+                          w = w == 'tdk' ? 'Procedures' : w
+                          if ( p_tipe != w ) {
+                            txt_order += '# ' + w.toUpperCase() + " : \n";
+                          }
+
+                          txt_order += z;
+
+                            console.log('txt_order', txt_order);
+                            console.log('txt_konsul',   x );  
+                            console.log('w', z);  
+
+                        if( w == 'RDT_PERJ'){
+                          console.log('RDT_PERJ', y);
+                          $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+z[0]);
                         }
-
-                        txt_order += z;
-
-                          console.log('txt_order', txt_order);
-                          console.log('txt_konsul',   x );  
-                          console.log('w', z);  
-
-                      if( w == 'RDT_PERJ'){
-                        console.log('RDT_PERJ', y);
-                        $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+z[0]);
-                      }
                       
-                      }
-                      
-                    
-                      
+                      }          
                     }
 
                     p_tipe = w;
@@ -6867,18 +6884,17 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
                   }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
-		    ada_sess_alergi = true;
+		                ada_sess_alergi = true;
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
                   } else if(x == 'alg'){
-		    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
-			$('.no-alergic').trigger('click');
-		    }
-		    ada_sess_alergi = true;
-		  } else {
-
+                    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
+                      $('.no-alergic').trigger('click');
+                    }
+                    ada_sess_alergi = true;
+		              } else {
                       if(x == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
                         $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+y);
