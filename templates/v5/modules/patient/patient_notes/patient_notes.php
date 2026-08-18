@@ -308,7 +308,7 @@
         // ambil semua log verifikasi/revisi SBAR sekaligus (bukan query di dalam loop)
         $sbar_logs_by_id = array();
         $rs_sbar_log = $base->dbQuery("SELECT l.sbarid, l.tipe, l.catatan, get_name(l.create_id) as petugas
-                                          , to_char(l.create_time,'DD Month YYYY HH24:MI') as tgl
+                                          , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
                                         FROM sbar_log l
                                         INNER JOIN sbar s ON s.sbarid = l.sbarid
                                         WHERE s.regpid = $regpid
@@ -776,7 +776,7 @@
                                       'is_sbar'          => $is_sbar,
                                       'tbak_baca_ulang_attr'  => $r->fields['tbak_baca_ulang'] == 't' ? 'checked disabled' : '',
                                       'tbak_konfirmasi_attr'  => ($r->fields['tbak_konfirmasi'] == 't' || $sbar_ada_revisi) ? 'checked disabled' : ( !($is_sbar && ($r->fields['verifikator_id'] == $user || $user == 1)) ? 'disabled' : '' ),
-                                      'disp_hapus_sbar'  => $is_sbar && $is_admin,
+                                      'disp_hapus_sbar'  => $is_sbar && $user == 1,
                                       'sbar_log'         => $sbar_log_row,
                                       // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
                                     ),
@@ -8571,7 +8571,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( !$id )
         die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
 
-      if ( $this->S['userdata']->is_admin != 't' )
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: Hapus SBAR hanya untuk admin pid 1
+      if ( $user != 1 )
         die(json_encode(array('success'=>false, 'msg'=>'Anda tidak memiliki akses untuk menghapus SBAR')));
 
       $base->db->beginTrans();
@@ -9841,7 +9842,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
       $sbar_logs_by_id = array();
       $rs_sbar_log = $base->dbQuery("SELECT l.sbarid, l.tipe, l.catatan, get_name(l.create_id) as petugas
-                                        , to_char(l.create_time,'DD Month YYYY HH24:MI') as tgl
+                                        , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
                                       FROM sbar_log l
                                       INNER JOIN sbar s ON s.sbarid = l.sbarid
                                       INNER JOIN regpatient rp ON rp.regpid = s.regpid

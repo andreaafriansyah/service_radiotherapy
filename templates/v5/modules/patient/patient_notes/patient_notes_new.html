@@ -1036,6 +1036,8 @@ function setupTidakAdaAlergi(el){
 		color: #fff !important;text-align: center !important;white-space: nowrap !important;vertical-align: baseline !important;border-radius: .25em !important;">{|sitename|}</label>
       {|/konsol|}
 
+      <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: menu aksi Revisi/Log Revisi SOAP tidak berlaku untuk data SBAR -->
+      {|^is_sbar|}
       <div class="btn-group dropleft button-actions-soap">
         <button type="button" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
           ...
@@ -1058,6 +1060,7 @@ function setupTidakAdaAlergi(el){
           {|/showLogRev|}
         </div>
       </div>
+      {|/is_sbar|}
 
       {|#disp_hapus_dok|}
       <a class="delete-ward-soap" tipe-soap="Dokter" style='text-decoration: italic;cursor: pointer;color:red;margin-left: 6px;' href="javascript:void(0);" data-href="index.php?mod=patient_noheader&cmd=hapus_soap_dokter&id={|id|}&is_inp={|is_inp|}&source={|source|}&regpid_from={|regpid_from|}&regpid={REGPID}" ><button class="btn btn-sm btn-default" rel="tooltip" title="Hapus SOAP Dokter"><i class="fa fa-recycle"></i></button></a>
@@ -1068,9 +1071,9 @@ function setupTidakAdaAlergi(el){
       {|/disp_hapus|}
 
       <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
-      <!-- {|#disp_hapus_sbar|}
+      {|#disp_hapus_sbar|}
       <a class="delete-sbar" style='text-decoration: italic;cursor: pointer;color:red;margin-left: 6px;' href="javascript:void(0);" data-id="{|id|}"><button class="btn btn-sm btn-default" rel="tooltip" title="Hapus SBAR"><i class="fa fa-recycle"></i></button></a>
-      {|/disp_hapus_sbar|} -->
+      {|/disp_hapus_sbar|}
       <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
       &nbsp;
       <button class="btn btn-sm btn-default" id="toggle-note-{|id|}" data-id={|id|} data-source={|source|} rel="tooltip" title="{{Show / Hide Detail}}" data-placement="top">

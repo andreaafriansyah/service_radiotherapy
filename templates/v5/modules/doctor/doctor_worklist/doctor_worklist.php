@@ -635,7 +635,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
       $doctor_id = $this->S['userdata']->pid;
 
       $sql = "SELECT sbarid, situation, background, assesment, recommendation
-                    , to_char(create_time,'DD Month YYYY HH24:MI') as tgl_input
+                    , to_char(create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl_input
                     , get_name(create_id) as petugas
               FROM sbar
               WHERE regpid = $regpid AND verifikator_id = $doctor_id AND tbak_konfirmasi IS NOT TRUE
@@ -648,7 +648,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
       // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: ambil semua Notasi (revisi) sekaligus, bukan query di dalam loop
       $logs_by_id = array();
       $rs_log = $base->db->Execute("SELECT l.sbarid, l.catatan, get_name(l.create_id) as petugas
-                                       , to_char(l.create_time,'DD Month YYYY HH24:MI') as tgl
+                                       , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
                                      FROM sbar_log l
                                      INNER JOIN sbar s ON s.sbarid = l.sbarid
                                      WHERE s.regpid = $regpid AND l.tipe = 'revisi'
