@@ -12034,6 +12034,7 @@ loadclass('modules.person.patient');
   $pat = new patient($base,'_dummy');
 
   $pat->sub_patient_room_charge($base, $regpid, date('d-m-Y'));
+
 	// if($this->S['userdata']->pid==1)$base->db->debug=true;
     $cek_pulang = $base->dbGetOne("SELECT is_discharged FROM regpatient WHERE regpid = ".$regpid);
     $cek_bill = $base->dbGetOne("SELECT count(bpid) FROM bill_patient WHERE regpid = ".$regpid);
@@ -13091,7 +13092,7 @@ for($hr=1;$hr<=$hari;$hr++) {
                   WHERE b.regpid = {$regpid} AND
                       periode_start <= '".$periode_date."' AND is_active ='t' AND 
                       persentasi > 0 
-                  ORDER BY periode_start DESC, (CASE WHEN a.ifirm_id IS NOT NULL THEN 1 ELSE 2 END)
+                  ORDER BY periode_start DESC, persentasi, (CASE WHEN a.ifirm_id IS NOT NULL THEN 1 ELSE 2 END)
                   LIMIT 1");			
                 }
 				break;
