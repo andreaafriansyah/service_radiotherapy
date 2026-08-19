@@ -17562,6 +17562,12 @@ ORDER BY nama_dokter";
 				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,	
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 				,CASE
+
+				-- SELISIH PERHITUNGAN KLAIM (Berdasarkan COA)
+                                        WHEN ba.coacode IN ('499010101', '499020101') THEN 'Corporate/Government'
+                                        WHEN ba.coacode IN ('499010102', '499020102') THEN 'Corporate Insurance'
+                                        WHEN ba.coacode IN ('499010103', '499020103') THEN 'Pribadi'
+				
 				-- BPJS KESEHATAN (Berdasarkan COA)
 						WHEN ba.coacode IN ('499010104', '499010105', '499020104', '499020105') 
 						THEN 'BPJS Kesehatan'
@@ -17715,7 +17721,11 @@ ORDER BY nama_dokter";
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
                                 '' AS guarantor_type,
 				'' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
-				,CASE WHEN c.coacode IN ('499010104', '499010105', '499020104', '499020105') THEN 'BPJS Kesehatan'
+				,CASE 
+					WHEN c.coacode IN ('499010101', '499020101') THEN 'Corporate/Government'
+                                        WHEN c.coacode IN ('499010102', '499020102') THEN 'Corporate Insurance'
+                                        WHEN c.coacode IN ('499010103', '499020103') THEN 'Pribadi'
+					WHEN c.coacode IN ('499010104', '499010105', '499020104', '499020105') THEN 'BPJS Kesehatan'
                                 	ELSE 'Others' END as sales_type
                         FROM gl_trans a
                         INNER JOIN gl_transdetail b ON a.gltid = b.gltid
