@@ -156,7 +156,7 @@ class view_bill extends kasir
 
     function sub_edit_kelas($base)/*{{{*/
     {
-        //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+        #if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
         /* NANYAIN password setiap membuka halaman edit penjamin */
         if($_SESSION['auth_ek'] != true)
@@ -5207,7 +5207,8 @@ class view_bill extends kasir
 
                     if(($ifirm_id && in_array($ifirm_id, $ifirm_bpjs_new)) || $check_cob != 0){
 			# kalo penjamin bpjs / COB maka muncul cuman sekali
-                        $value = 0;
+			# ralat: katanya untuk penjamin bpjs / COB maka biaya admin nya muncul terus [21 JUL 2026]
+                        # $value = 0;
 		    } else if($saved_adm >= $ambil_max){
 			# kalo adm yang sudah di simpan sudah mencapai max maka gak perlu munculin lagi adm nya
 		    	$value = 0;
