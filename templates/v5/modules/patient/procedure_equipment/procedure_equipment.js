@@ -55,6 +55,21 @@ var MedicalSupport = {
 			}
 		});
 
+		$(document).off('click', '#callEditDisc').on('click', '#callEditDisc', function () {
+			var typetab = $(this).attr('data-typetab'),
+				pid = $(this).attr('data-pid'),
+				regpid = $(this).attr('data-regpid'),
+				regnum = $(this).attr('data-regnum'),
+				idorder = $(this).attr('data-idorder');
+				var mdl = 'procedure';
+
+			$("#myModal").modal({
+				remote: _PATH + '/modules/patient/procedure_equipment/?cmd=editDisc&mdl=' + mdl + '&pid=' + pid + '&regpid=' + regpid + '&idorder=' + idorder,
+				backdrop: 'static', keyboard: false
+			});
+
+		});
+
 		// delete treatment
 		$(document).off('click', '#callDel').on('click', '#callDel', function () {
 			var typetab = $(this).attr('data-typetab'),
@@ -106,6 +121,45 @@ var MedicalSupport = {
 				backdrop: 'static', keyboard: false
 			});
 		});
+
+		$(document).off('click', '#updateDisc').on('click', '#updateDisc', function () {
+			popConfirm('Update Diskon akan diproses, pastikan nilai diskon sudah sesuai. Lanjutkan?', function (confirm) {
+				if (confirm == 'Yes') {
+					var idorder = $('#idorder').val();
+					var cdis = $('input[name="cdis"]:checked').length;
+					if (cdis > 0) var vdis = 't';
+					else var vdis = 'f';
+					var discall = $('#discall').val();
+					var disc_type = $('#disc_type').val();
+
+					var data = {
+						cmd: 'apiUpdateDisc',
+						regpid: _REGPID,
+						idorder: idorder,
+						cdis: vdis,
+						discall: discall,
+						disc_type: disc_type,
+					};
+
+					$.ajax({
+						url: _PATH + '/modules/patient/patient_notes',
+						data: data,
+						type: 'get',
+						dataType: 'JSON',
+						async: false,
+						success: function (dt) {
+							MedicalSupport.updateDatatable('Pro', 'reload');
+						},
+						error: function (xhr) {
+							const { msg = null } = JSON.parse(xhr.responseText);
+							alert(msg || 'Failed!');
+							return false;
+						}
+					});
+					closeModal();
+				}
+			})
+		})
 
 		/* INPUT ORDER TO SOAP */
 		$(document).off('click', '#inputOrder').on('click', '#inputOrder', function () {
@@ -506,11 +560,16 @@ var MedicalSupport = {
 						var arrAttr = row[0];
 						var arr = arrAttr.split('|');
 
-						tpl = $.parseHTML(tplDel.innerHTML.trim());
-						tpl = $(tpl).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+						tpl1 = $.parseHTML(tplDel.innerHTML.trim());
+						tpl1 = $(tpl1).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+
+						tpl2 = $.parseHTML(tplEditDisc.innerHTML.trim());
+						tpl2 = $(tpl2).attr({'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab});
 						//tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
-						return tpl[0].outerHTML;
+						tpl = tpl2[0].outerHTML + tpl1[0].outerHTML;
+
+						return tpl;
 					},
 					"targets": [11]
 				}

@@ -20273,19 +20273,22 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
     
     $d = new dateparse();
+    // FT-227527-TC92142-Discount_Bertingkat[AI] START
     $disc_type_str = $base->dbGetOne("SELECT CASE WHEN '".$disc_type."'='d' THEN 'Discount'
                   WHEN '".$disc_type."'='f' THEN 'Disc. Dr'
                   WHEN '".$disc_type."'='s' THEN 'Disc. RS'
+                  WHEN '".$disc_type."'='c' THEN 'Discount Campuran'
                   ELSE ''
               END AS disc_type");
-    
+    // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
     $addsql = "";
-    
+
 	if($disc_type == 'd'){
 		$addsql .= " AND a.bill_type = '" . $disc_type . "' AND bb.type_name IS NOT NULL";
     }else if($disc_type == 'x'){
 		$addsql .= " AND a.bill_type = 'd' AND bb.type_name IS NULL";
-    }else if($disc_type == 'f' || $disc_type == 's'){
+    }else if($disc_type == 'f' || $disc_type == 's' || $disc_type == 'c'){
 		$addsql .=  " AND a.bill_type = '" . $disc_type . "'";
     }
 
@@ -20306,7 +20309,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-              END AS disc_type, bb.type_name, d.disc_notes, COALESCE(NULLIF(SPLIT_PART(ahd.description, '|', 2), ''),NULLIF(SPLIT_PART(ah.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
+                  WHEN a.bill_type='c' THEN 'Discount Campuran'
+	      END AS disc_type, bb.type_name,
+			  case when a.bill_type = 'f' then 'DISCOUNT FOC'
+                 	  else d.disc_notes end as disc_notes,
+			  COALESCE(NULLIF(SPLIT_PART(ahd.description, '|', 2), ''),NULLIF(SPLIT_PART(ah.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
 			  ,COALESCE(k2.name_real, k1.name_real) as user_diskon, up.name_real as user_bill
 		,(CASE WHEN b.ifirm_id IS NOT NULL THEN ba.ifirm_name ELSE 'Umum' END) penjamin_utama,
 		(CASE WHEN g.ifirm_id IS NOT NULL THEN h.ifirm_name ELSE '-' END) penjamin_tambahan
@@ -20403,16 +20410,18 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					UNION ALL
 				   SELECT 'Discount RS' as name, 's' as disc_id
 					UNION ALL
-				   SELECT 'Discount Dr.' as name, 'f' as disc_id");
+				   SELECT 'Discount Dr.' as name, 'f' as disc_id
+					UNION ALL
+				   SELECT 'Discount Campuran' as name, 'c' as disc_id"); // FT-227527-TC92142-Discount_Bertingkat[AI]
     $cb_disc_type = $rs_disc_type->getMenu2('disc_type', $disc_type, true, false);
-    	
+
  	  $rs_doc = $base->dbquery("SELECT  a.nama,a.pid,lower(a.nama) FROM  list_dokter a order by a.nama");
 		$cb_doc = $rs_doc->getMenu2('doctor_id', $doctor_id,true,false);
 
 		$rs_ft = $base->dbquery("SELECT 'Pribadi', -1 UNION ALL
 			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
 		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
-    
+
     $tpl->assign(array(
       'sdate' => $sdate,
       'edate' => $edate,
@@ -20422,7 +20431,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'DESC'  => $base->getLang('Deskripsi'),
 			'RM'  => $base->getLang('Nomor RM'),
       'CBO_DOCTOR'  => $cb_doc,
-      'ERRMSG'          => $this->errormsg,            		
+      'ERRMSG'          => $this->errormsg,
       'SID'             => MYSID,
       'PERIODA_TGL'     => $base->getLang('Periode'),
       'CBO_DAYS_S'      => DateParse::get_combo_option_date($dates['d_s']),

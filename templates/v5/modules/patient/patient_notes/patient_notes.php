@@ -3686,14 +3686,15 @@
       $foc    = $this->get_var('foc', 'n');
       $foc    = ($kebtid == '2') ? 'n' : 'n';
 
-      $regsql = "SELECT current_dept_nr, to_char(reg_date,'dd-mm-yyyy hh:mi') as regdet, reg_date, is_phone_call 
-                 FROM regpatient 
+      $regsql = "SELECT current_dept_nr, to_char(reg_date,'dd-mm-yyyy hh:mi') as regdet, reg_date, is_phone_call, plid
+                 FROM regpatient
                  WHERE regpid = $regpid";
       $regres = $base->dbQuery($regsql);
       $mydid      = $regres->fields['current_dept_nr'];
       $reg_date   = $regres->fields['regdet'];
       $tgl_reg_db = $regres->fields['reg_date'];
       $oncall     = $regres->fields['is_phone_call'];
+      $myplid     = $regres->fields['plid']; // FT-227527-TC92142-Discount_Bertingkat[AI]
 
       # setup fgid
       if( !$ifirm_id )
@@ -3828,10 +3829,16 @@
             }
           }
         }
-        
+
+        // FT-227527-TC92142-Discount_Bertingkat[AI] START
+        // cek promo utk tindakan baru ini sebelum insert, pakai tarif per-unit ($tarifnya) sbg acuan price
+        if ($record['disc_type'] == 'f' && $record['is_disc'] == 't' && $this->_isPromoEligible($base, $myplid, $r->fields['did'], $r->fields['data_id'], $tarifnya))
+          $record['disc_type'] = 'c';
+        // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
         $sqli[] = $base->db->getInsertSQL($rs,$record);
 
-        if($is_rad == 't') 
+        if($is_rad == 't')
         {
           // Simpan data radiologi untuk diproses setelah insert patient_tindakan
           $rad_data = array(
@@ -6976,6 +6983,92 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       die(json_encode(array('success'=>true, 'msg'=>'Konsultasi Gizi berhasil disimpan')));
     }
 
+    function sub_apiUpdateDisc($base)
+    {
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $regpid = $this->get_var('regpid', '', 'int');
+      $disc_value          = $this->get_var('discall',0, 'int');
+      $disc_type          = $this->get_var('disc_type','n', 'text');
+      $idorder  = $this->get_var('idorder', '', 'int');
+
+      // FT-227527-TC92142-Discount_Bertingkat[AI] START
+      // cek dulu apakah regis ini ada promo dan tindakan yang diedit masuk rules promo-nya;
+      // kalau iya baru kirim disc_type 'c' supaya trigger patient_tindakan menggabungkan diskon promo + diskon dr
+      if ($disc_type == 'f' && $this->_isPromoEligibleForDisc($base, $regpid, $idorder))
+        $disc_type = 'c';
+      // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
+      $base->kcfg['soft_error'] = false;
+      $base->db->beginTrans();
+
+      $sql = "SELECT * FROM patient_tindakan WHERE ptid = '{$idorder}'";
+      $rs = $base->db->Execute($sql);
+     
+      $record['is_disc']          = 't';
+      $record['disc_value']       = $disc_value;
+      $record['disc_type']        = $disc_type;
+      $sqli = $base->db->getUpdateSql($rs,$record);
+      $ok = $base->dbQuery($sqli);
+     
+      if( $base->db->debug == true )
+      {
+        $base->db->rollBackTrans();
+        echo"<pre>";
+        print_r($record);
+        die('DEBUG');
+      }
+          
+      if ($rs == false)
+      {
+        $this->errmsg = $base->getLang('Kesalahan Insert.' . $base->db->errormsg());
+        $base->db->rollBackTrans();
+        die(json_encode(array('success'=>false, 'msg'=>$this->errmsg)));
+      }
+      else
+      {
+        $base->db->commitTrans();       
+      }
+
+      $base->kcfg['soft_error'] = false;
+
+      # return berhasil
+      die(json_encode(array('success'=>true, 'msg'=>'Berhasil Update Diskon')));
+    }
+
+    // FT-227527-TC92142-Discount_Bertingkat[AI] START
+    // cek apakah regis punya promo aktif dan tindakan ini masuk rules promo-nya (bukan untuk hitung nilai, cuma cek ada/tidak)
+    function _isPromoEligibleForDisc($base, $regpid, $idorder)
+    {
+      $sqlb = "SELECT a.amount, a.potongan, a.discount, a.numcount, a.base_id, t.did, r.plid
+                FROM bill_patient_row a
+                    INNER JOIN patient_tindakan t ON t.ptid = a.bill_id
+                    INNER JOIN regpatient r ON r.regpid = a.regpid
+                WHERE a.bphid = 3 AND a.bill_id = ".intval($idorder)." AND a.regpid = ".intval($regpid);
+      $rsb = $base->dbQuery($sqlb);
+
+      if ($rsb->EOF || $rsb->fields['plid'] == '')
+        return false;
+
+      $myprice = ($rsb->fields['amount'] + $rsb->fields['potongan'] + $rsb->fields['discount']) / $rsb->fields['numcount'];
+
+      return $this->_isPromoEligible($base, $rsb->fields['plid'], $rsb->fields['did'], $rsb->fields['base_id'], $myprice);
+    }
+
+    // cek promo utk tindakan yang BELUM punya bill_patient_row (tambah tindakan baru / save soap),
+    // dipanggil dgn plid/did/base_id/price yg dihitung langsung dari tarif master (poly_tdk_tarif)
+    function _isPromoEligible($base, $plid, $did, $base_id, $price)
+    {
+      if ($plid == '')
+        return false;
+
+      loadclass('modules.kasir.view_bill');
+      $vb = new view_bill($base, '_dummy');
+      $mypromodiscount = $vb->sub_get_diskon_promo($base, $plid, 3, $did, $base_id, $price);
+
+      return ($mypromodiscount['disc_type'] != '');
+    }
+    // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
     // jika ada perubahan di function ini, harus update juga di function _insertTindakan($base)
     function sub_apiSaveTindakan($base)
     {
@@ -7009,8 +7102,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         $disc_type = 'n';
       }
 
-      $regsql = "SELECT current_dept_nr, ifirm_id, to_char(reg_date,'dd-mm-yyyy hh:mi') as regdet, reg_date, is_phone_call 
-                 FROM regpatient 
+      $regsql = "SELECT current_dept_nr, ifirm_id, to_char(reg_date,'dd-mm-yyyy hh:mi') as regdet, reg_date, is_phone_call, plid
+                 FROM regpatient
                  WHERE regpid = $regpid";
       $regres = $base->dbQuery($regsql);
       $mydid      = $regres->fields['current_dept_nr'];
@@ -7018,6 +7111,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $reg_date   = $regres->fields['regdet'];
       $tgl_reg_db = $regres->fields['reg_date'];
       $oncall     = $regres->fields['is_phone_call'];
+      $myplid     = $regres->fields['plid']; // FT-227527-TC92142-Discount_Bertingkat[AI]
 
       $user       = $this->S['userdata']->pid;
       
@@ -7191,7 +7285,12 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
               }
             }
           }
-          
+
+          // FT-227527-TC92142-Discount_Bertingkat[AI] START
+          // cek promo utk tindakan baru ini sebelum insert, pakai tarif per-unit ($tarifnya) sbg acuan price
+          $record['disc_type'] = ($disc_type == 'f' && $is_disc == 't' && $this->_isPromoEligible($base, $myplid, $tdkdid, $v, $tarifnya)) ? 'c' : $disc_type;
+          // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
           $sqli[] = $base->db->getInsertSQL($rs,$record);
 
           if($is_rad == 't') 
@@ -7254,6 +7353,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
               $record['ptiid']      = $ptiid_anastesi;
               $record['pttid']      = $pttid_anastesi;
               $record['doctor_id']  = $dr_anastesi[$v];
+              // FT-227527-TC92142-Discount_Bertingkat[AI] START
+              $record['disc_type'] = ($disc_type == 'f' && $is_disc == 't' && $this->_isPromoEligible($base, $myplid, $tdkdid, $ptiid_anastesi, $tarif_pttid_anastesi)) ? 'c' : $disc_type;
+              // FT-227527-TC92142-Discount_Bertingkat[AI] END
               $sqli[] = $base->db->getInsertSQL($rs,$record);
 
               $record['doctor_id']        = ($doc_id == '')? 0 :$doc_id;
