@@ -13,6 +13,8 @@ class konsul_gizi extends modules
 	var $tpl = "";
 	var $modname = "Konsultasi Gizi";
 	var $pesan = "";
+
+	var $_paket_items_cache = null;
 	
 	//parameter 'base' is a caller class that extends base class
     function konsul_gizi(&$base,$submenu="")/*{{{*/
@@ -294,6 +296,9 @@ function sub_controller($base)/*{{{*/
 			$base->getLang('Setup')	=> array('setup.png', array( 
             	$base->getLang('Setup Diet')    				=> '?mod=konsul_gizi&cmd=setup_diet&' . MYSID,
             	$base->getLang('Setup Bentuk Makanan')    		=> '?mod=konsul_gizi&cmd=setup_bentuk_makanan&' . MYSID,
+				$base->getLang('Master Item Paket')				=> '?mod=konsul_gizi&cmd=setup_paket_item&' . MYSID,
+            	$base->getLang('Migrasi Paket Item Menu')		=> '?mod=konsul_gizi&cmd=migrate_paket_item&' . MYSID,
+            	$base->getLang('Mapping SNOWMED Gizi (Satu Sehat)')	=> '?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi&tab=food&' . MYSID,
 			)),
 
 			$bell_item => array('', '?mod=konsul_gizi&cmd=list_etiket_gizi_ranap&' . MYSID),
@@ -2947,17 +2952,12 @@ function sub_list_hasil($base)/*{{{*/
 					
 						*/
 						
-						$str_paket="";
-						if($rs2->fields['paket_item']!=""){		      				
-						$data = unserialize($rs2->fields['paket_item']);			
-						$no=1;
-				    		foreach($data AS $k => $v){				    			
-				    			foreach($v AS $a => $b){	    								    				
-				    				$str_paket .= $b;					    			
-					    			$str_paket .= "<br>";			
-					    		}
-				    		}
-				    	}
+					$str_paket="";
+					$items_paket = $this->_load_paket_items($base, $rs2->fields['mid']);
+					foreach ($items_paket as $b) {
+						$str_paket .= $b . "<br>";
+					}
+
 					if ($crm != 'yes'){
 						//$editt = "<a href=\"#\" onClick=\"NewWindow('?mod=act_konsul_gizi_winpopup&cmd=manage_menu_act_show_edit&mid=".$rs2->fields['mid']."&".MYSID."','','700','515','yes');return false;\">EDIT</a>";
 						$editt = "<input type = button name='edit' class='btn btn-default' value = 'EDIT' onClick=\"NewWindow('?mod=act_konsul_gizi_winpopup&cmd=manage_menu_act_show_edit&mid=".$rs2->fields['mid']."&".MYSID."','','700','515','yes');return false;\">";
@@ -3060,29 +3060,22 @@ function sub_list_hasil($base)/*{{{*/
     			'PAKET_ITEM' => $base->getLang('Paket Item'),    			
     			'Kembali' => $base->getLang('Kembali'),    			
 		));
-		if($rs->fields['paket_item']!=""){
-			$data = unserialize($rs->fields['paket_item']);			
-			//echo $rs->fields['paket_item'];
-			//echo"<pre>";
-	    		//print_r($data);    			
-			//echo"</pre>";
-			$no=1;
-	    		foreach($data AS $k => $v){
-	    			foreach($v AS $a => $b){	    				
-		    			$tpl->assignDynamic('row',array(
-		    			'VNO' => $no,
-		    			'VPAKET_ITEM' => $b,
-		    			));
-		    			$tpl->parseconcatDynamic('row');		    			
-		    			$no++;	    			
-		    		}
-	    		}
-	    	}
-	    	else{
-	    		$tpl->assign('row',"");
-	    	}
+		$items_detail = $this->_load_paket_items($base, $rs->fields['mid']);
+		if (!empty($items_detail)) {
+			$no = 1;
+			foreach ($items_detail as $b) {
+				$tpl->assignDynamic('row', array(
+					'VNO'         => $no,
+					'VPAKET_ITEM' => $b,
+				));
+				$tpl->parseconcatDynamic('row');
+				$no++;
+			}
+		} else {
+			$tpl->assign('row', "");
+		}
     		
-    		$this->tpl = &$tpl;
+		$this->tpl = &$tpl;
 	}
 	
 	function sub_tambah_kategori($base)
@@ -3306,24 +3299,31 @@ function sub_list_hasil($base)/*{{{*/
         if ($this->get_var('act') == 1) 
 		{        	
 		if($this->get_var('name')!=""){
-	        	foreach($this->get_var('name') as $row => $data)
-				{
-	        		$paket_item = serialize($this->get_var('name'));        		        		
-					//$paket_test = 
-					
-				}		
+	        $name_in = $this->get_var('name');
+			$items_input = isset($name_in) ? $name_in : array();
+			$serialized = $this->_save_paket_items(
+				$base,
+				0,
+				$items_input,
+				$_SESSION['userdata']->pid
+			);
 			
 								
 			$sql = 'INSERT INTO mst_menu('.
-	                      	'menu_cat_id, nama,waktu, harga, harga_p, unit_cost, paket_item, keterangan, status, is_tersedia, create_id, modify_id'.')'.
+	                      	'menu_cat_id, nama,waktu, harga, harga_p, unit_cost, keterangan, status, is_tersedia, paket_item, create_id, modify_id'.')'.
 	                   	'VALUES('.
 	                        sprintf("%d,'%s','%d', '%s', '%s', '%s', '%s', '%s', '%s', %d, %d",
-	                                $this->get_var('menu_cat_id'),pg_escape_string($nama),$this->get_var('time',''), $harga, $harga_p, $unit_cost, $paket_item,
+	                                $this->get_var('menu_cat_id'),pg_escape_string($nama),$this->get_var('time',''), $harga, $harga_p, $unit_cost, 
 	                                pg_escape_string($ket), pg_escape_string($status),
-	                                $tersedia, $_SESSION['userdata']->pid,
+	                                $tersedia, $serialized, $_SESSION['userdata']->pid,
 	                                $_SESSION['userdata']->pid).
-	                   ')';
-	            $base->dbQuery($sql);
+					')';
+			$sql .= ' RETURNING mid';
+			$rs_ins = $base->dbquery($sql);
+			$new_mid = ($rs_ins && !$rs_ins->EOF) ? (int)$rs_ins->fields['mid'] : 0;
+			if ($new_mid > 0) {
+				$this->_save_paket_items($base, $new_mid, $items_input, $_SESSION['userdata']->pid);
+			}
 		}
             
             $url = 'http://'. $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'].'?mod=konsul_gizi_menu&cmd=manage_menu_list&'. MYSID;
@@ -3396,43 +3396,33 @@ function sub_list_hasil($base)/*{{{*/
 		
 			
 				
-				$str_paket="";
-				if($res->fields['paket_item']!="")
-				{		      				
-					$data = unserialize($res->fields['paket_item']);
-								
-					$no=1;
-					foreach($data AS $k => $v)
-					{	
-						foreach($v AS $a => $b)
-						{	    								    				
-							$str_paket .= $b;					    			
-							$str_paket .= "<br>";	
-							
-							$tpl->assignDynamic('row_food',array(
-								'ROW_MAKANAN' => "&nbsp;<input size='30' type='text' id='temp[$no]' name='temp[$no]' value='$b' class='textbox' />&nbsp;&nbsp;&nbsp;<input name=\"buah\" type=\"checkbox\" id=\"buah\" value=\"t\" 
-onClick=\"if(this.checked) 
-{ 
-	document.getElementById('temp[$no]').disabled=true; 
-} 
-else 
-{ 
-	document.getElementById('temp[$no]').disabled=false; 
-}\">&nbsp;&nbsp;&nbsp;".$base->getLang('Batal')."
-
-
-",
-							));
-								
-							$tpl->parseConcatDynamic('row_food');
-							$no+=1;	
-					   	}
-					}
-		    	}
-				else
-					$tpl->assign('row_food',array('ROW_MAKANAN'=>''));
-			
-			// ====================== PAKET ITEM
+		$str_paket   = "";
+		$items_edit  = $this->_load_paket_items_with_id($base, $mid);
+		if (!empty($items_edit)) {
+			$no = 1;
+			foreach ($items_edit as $row) {
+				$mpiid_v = (int)$row['mpiid'];
+				$nama_v  = $row['nama_item'];
+				$str_paket .= htmlspecialchars($nama_v) . "<br>";
+				$nama_html = htmlspecialchars($nama_v, ENT_QUOTES);
+				$tpl->assignDynamic('row_food', array(
+					'ROW_MAKANAN' =>
+						"&nbsp;<select class='kfa-item-select2' name='temp[$no]' id='temp$no' style='width:280px'>"
+						. "<option value=\"$mpiid_v\" selected>$nama_html</option>"
+						. "</select>"
+						. "&nbsp;&nbsp;&nbsp;<input name=\"buah[$no]\" type=\"checkbox\" value=\"t\""
+						. " onClick=\"var s = jQuery('select[name=\\'temp[$no]\\']');"
+						. " s.prop('disabled', this.checked);"
+						. " if (s.data('select2')) s.trigger('change.select2');\""
+						. ">&nbsp;&nbsp;&nbsp;" . $base->getLang('Batal')
+				));
+				$tpl->parseConcatDynamic('row_food');
+				$no += 1;
+			}
+		}
+		else {
+			$tpl->assign('row_food', array('ROW_MAKANAN' => ''));
+		}
 		
 				
 		$sq = "SELECT name,menu_cat_id FROM mst_menu_cat";
@@ -3528,50 +3518,25 @@ else
         $modify_id = $_SESSION['userdata']->pid;
 		
 		
-		$temp=$this->get_var('temp');
-		
-		$no=0;
-		if($temp!='')
-		{	
-			while(list($key,$val)=each($temp))
-			{
-				$paket_item2[$no]=$val;
-				$no+=1;	
+		// Refactor: kumpulkan flat array nama item dari $_POST['temp'] (item lama yang
+		// dipertahankan) + $_POST['name'] (item baru/edit dari form).
+		$items_input = array();
+		// use get_var instead of direct access to $_POST
+		$temp_items = $this->get_var('temp', array(), 'array');
+		if (is_array($temp_items)) {
+			foreach ($temp_items as $v) {
+				$items_input[] = $v;
 			}
 		}
-		
-		
-		$name_u=$this->get_var('name');
-		if($name_u!='')
-		{		
-			$nor=0;
-			foreach($this->get_var('name') as $row => $data)
-			{
-			  foreach($data as $row2 => $data2)
-			  {
-				$paket_item2[$no] = $data2;   
-				$nor+=1;
-				$no+=1;
-			  }
+		$new_items = $this->get_var('name', array(), 'array');
+		if (is_array($new_items)) {
+			foreach ($new_items as $v) {
+				$items_input[] = $v;
 			}
-		}		
-		
-		
-		if($no!=0)
-		{		
-			for($temp_=0;$temp_<$no;$temp_+=1)
-			{
-				$array[$temp_][0]=$paket_item2[$temp_];
-			}
-			$item_paket=serialize($array);
 		}
-		else
-			$item_paket='';			
-		
-		
-	
+
         $tersediaYa = $tersediaTidak = '';
-        if ($this->get_var('menuIsTersedia', 't') == 't') {
+        if ($this->get_var('menuIsTersedia', 't', 'txt') == 't') {
             $tersediaYa = ' checked';
             $tersedia = 't';
         } else {
@@ -3580,11 +3545,19 @@ else
         }
 
         if ($mid != '') {
+            // Simpan relasi sekaligus ambil nilai serialized untuk paket_item.
+            $serialized = $this->_save_paket_items(
+                $base,
+                (int)$mid,
+                $items_input,
+                $modify_id
+            );
+
             $sql = 'UPDATE mst_menu ' .
                    'SET ' .
-                      "nama='$nama', harga=$harga, unit_cost=$unit_cost,  keterangan='$ket', " .
-                      "status='$status', is_tersedia='$tersedia',paket_item='$item_paket', waktu=$time, menu_cat_id='$menu_cat_id', ".
-                      "modify_id=$modify_id, modify_time=now()" .
+                      "nama='$nama', harga=$harga,  keterangan='$ket', " .
+                      "status='$status', is_tersedia='$tersedia', waktu=$time, menu_cat_id='$menu_cat_id', ".
+                      "paket_item='$serialized', modify_id=$modify_id, modify_time=now()" .
                    "WHERE mid=$mid";
 
             $base->dbQuery($sql);
@@ -4763,17 +4736,11 @@ else
 					}
 					
 					
-					$paket="";
-					if($rs2->fields['paket_item']!=""){		      				
-						$data = unserialize($rs2->fields['paket_item']);			
-						$no=1;
-				    		foreach($data AS $k => $v){				    			
-				    			foreach($v AS $a => $b){	    								    				
-				    				$paket .= $b;					    			
-					    			$paket .= "<br>";			
-					    		}
-				    		}
-				    	}
+					$paket = "";
+					$items_pkt = $this->_load_paket_items($base, $rs2->fields['mid']);
+					foreach ($items_pkt as $b) {
+						$paket .= $b . "<br>";
+					}
 								                
 							
 					$tpl1->assignDynamic('row', array(
@@ -4900,17 +4867,11 @@ else
 					else
 						$time = "Dinner";
 					
-					$paket="";
-					if($rs2->fields['paket_item']!=""){		      				
-						$data = unserialize($rs2->fields['paket_item']);			
-						$no=1;
-				    		foreach($data AS $k => $v){				    			
-				    			foreach($v AS $a => $b){	    								    				
-				    				$paket .= $b;					    			
-					    			$paket .= "<br>";			
-					    		}
-				    		}
-				    	}
+					$paket = "";
+					$items_pkt = $this->_load_paket_items($base, $rs2->fields['mid']);
+					foreach ($items_pkt as $b) {
+						$paket .= $b . "<br>";
+					}
 				    	
 				    	
 					$tpl1->assignDynamic('row', array(
@@ -5072,15 +5033,10 @@ else
 								$time = "";
 						}
 						
-						$paket="";
-						if($rs2->fields['paket_item']!=""){		      				
-							$data = unserialize($rs2->fields['paket_item']);			
-									foreach($data AS $k => $v){				    			
-										foreach($v AS $a => $b){	    								    				
-											$paket .= $b;					    			
-											$paket .= "<br>";			
-										}
-									}
+						$paket = "";
+						$items_pkt = $this->_load_paket_items($base, $rs2->fields['mid']);
+						foreach ($items_pkt as $b) {
+							$paket .= $b . "<br>";
 						}
 
 						$all = $this->get_var('all');
@@ -8997,6 +8953,784 @@ else
 		header('Content-Type: application/json');
 		echo json_encode($response);
 		die();
+	}
+
+	function _preload_paket_items(&$base)
+	{
+		if ($this->_paket_items_cache !== null) return;
+
+		$this->_paket_items_cache = array();
+		$rs = $base->dbquery("SELECT mmi.mid, mmi.mpiid, pi.nama_item
+		                        FROM mst_menu_item mmi
+		                        JOIN mst_paket_item pi ON pi.mpiid = mmi.mpiid
+		                       ORDER BY mmi.mid, mmi.item_idx");
+		while ($rs && !$rs->EOF) {
+			$m = (int)$rs->fields['mid'];
+			if (!isset($this->_paket_items_cache[$m])) {
+				$this->_paket_items_cache[$m] = array();
+			}
+			$this->_paket_items_cache[$m][] = array(
+				'mpiid'     => (int)$rs->fields['mpiid'],
+				'nama_item' => $rs->fields['nama_item'],
+			);
+			$rs->moveNext();
+		}
+	}
+
+	/** Buang cache — wajib dipanggil setelah mst_menu_item ditulis ulang. */
+	function _reset_paket_items_cache()
+	{
+		$this->_paket_items_cache = null;
+	}
+
+	/**
+	 * Ambil daftar nama item paket untuk satu menu.
+	 * Lookup dari cache hasil _preload_paket_items() — tidak query per pemanggilan.
+	 * @return string[]  array flat berisi nama item, urut sesuai item_idx.
+	 */
+	function _load_paket_items(&$base, $mid)
+	{
+		$items = array();
+		foreach ($this->_load_paket_items_with_id($base, $mid) as $row) {
+			$items[] = $row['nama_item'];
+		}
+		return $items;
+	}
+
+	/**
+	 * Versi yang return [mpiid, nama_item] — untuk form edit yang butuh value=mpiid.
+	 * @return array[]  array of ['mpiid' => int, 'nama_item' => string]
+	 */
+	function _load_paket_items_with_id(&$base, $mid)
+	{
+		$mid = (int)$mid;
+		if ($mid <= 0) return array();
+
+		$this->_preload_paket_items($base);
+
+		return isset($this->_paket_items_cache[$mid])
+		     ? $this->_paket_items_cache[$mid]
+		     : array();
+	}
+
+	/**
+	 * Replace-all daftar item untuk satu menu di mst_menu_item.
+	 * Input bisa berupa mpiid (integer) atau nama (string). Helper auto-resolve
+	 * via mst_paket_item: kalau nama belum ada di master, di-INSERT baru.
+	 *
+	 * @param array  $items  flat array; tiap elemen string nama / integer mpiid.
+	 */
+	function _save_paket_items(&$base, $mid, $items, $userId)
+	{
+		$mid    = (int)$mid;
+		$userId = (int)$userId;
+		if (!is_array($items)) $items = array();
+
+		// Resolve tiap elemen jadi [mpiid, nama_item]. Dedup berurutan.
+		$resolved = array();
+		$seen_id  = array();
+		foreach ($items as $it) {
+			if (is_array($it)) $it = isset($it[0]) ? $it[0] : '';
+			$it = trim((string)$it);
+			if ($it === '') continue;
+
+			$mpiid = 0;
+			$nama  = '';
+
+			// Kalau pure integer → langsung sebagai mpiid
+			if (ctype_digit($it)) {
+				$mpiid = (int)$it;
+				if ($mpiid > 0) {
+					$nama = $base->dbGetOne("SELECT nama_item FROM mst_paket_item WHERE mpiid = $mpiid");
+				}
+				if ($mpiid <= 0 || $nama === false || $nama === null || $nama === '') {
+					// mpiid invalid — skip
+					continue;
+				}
+			}
+			// Kalau string nama → lookup mpiid di master, insert kalau belum ada
+			else {
+				$nama     = $it;
+				$nama_sql = pg_escape_string($nama);
+				$mpiid    = (int)$base->dbGetOne("SELECT mpiid FROM mst_paket_item WHERE LOWER(nama_item) = LOWER('$nama_sql')");
+				if ($mpiid <= 0) {
+					$ok = $base->dbquery("INSERT INTO mst_paket_item (nama_item, create_id, modify_id)
+					                      VALUES ('$nama_sql', $userId, $userId)
+					                      ON CONFLICT (nama_item) DO NOTHING");
+					$mpiid = (int)$base->dbGetOne("SELECT mpiid FROM mst_paket_item WHERE LOWER(nama_item) = LOWER('$nama_sql')");
+					if ($mpiid <= 0) continue; // fallback safety
+				}
+			}
+
+			if (isset($seen_id[$mpiid])) continue;
+			$seen_id[$mpiid] = true;
+			$resolved[]      = array('mpiid' => $mpiid, 'nama' => $nama);
+		}
+
+		if ($mid > 0) {
+			$base->db->beginTrans();
+			$base->dbquery("DELETE FROM mst_menu_item WHERE mid = $mid");
+			foreach ($resolved as $idx => $r) {
+				$base->dbquery("INSERT INTO mst_menu_item (mid, item_idx, mpiid, create_id)
+				                VALUES ($mid, $idx, " . (int)$r['mpiid'] . ", $userId)");
+			}
+			$base->db->commitTrans();
+			$this->_reset_paket_items_cache();
+		}
+
+		// Pertahankan format legacy: [[nama], [nama], ...].
+		$legacy = array();
+		foreach ($resolved as $idx => $r) {
+			$legacy[$idx] = array(0 => $r['nama']);
+		}
+		$serialized = pg_escape_string(serialize($legacy));
+
+		return $serialized;
+	}
+
+	/**
+	 * UI migrasi paket_item -> mst_menu_item.
+	 * URL: ?mod=konsul_gizi&cmd=migrate_paket_item
+	 */
+	function sub_migrate_paket_item(&$base)
+	{
+		$tpl = $base->_get_tpl('konsul_gizi_migrate_paket.html');
+
+		$total_menu      = (int)$base->dbGetOne("SELECT COUNT(*) FROM mst_menu WHERE is_del = FALSE");
+		$menu_with_paket = (int)$base->dbGetOne("SELECT COUNT(*) FROM mst_menu WHERE is_del = FALSE AND paket_item IS NOT NULL AND paket_item <> ''");
+		$menu_migrated   = (int)$base->dbGetOne("SELECT COUNT(DISTINCT mid) FROM mst_menu_item");
+		$total_items     = (int)$base->dbGetOne("SELECT COUNT(*) FROM mst_menu_item");
+		// kolom mst_menu_item.nama_item sudah diganti ke mpiid — pakai DISTINCT mpiid
+		$distinct_items  = (int)$base->dbGetOne("SELECT COUNT(DISTINCT mpiid) FROM mst_menu_item");
+
+		$last_msg = $this->get_var('msg', '', 'string');
+
+		$tpl->assign(array(
+			'TOTAL_MENU'      => $total_menu,
+			'MENU_WITH_PAKET' => $menu_with_paket,
+			'MENU_MIGRATED'   => $menu_migrated,
+			'TOTAL_ITEMS'     => $total_items,
+			'DISTINCT_ITEMS'  => $distinct_items,
+			'MSG'             => htmlspecialchars($last_msg),
+			'SID'             => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}
+
+	/**
+	 * Handler migrasi: unserialize paket_item lalu UPSERT ke mst_menu_item.
+	 * URL: ?mod=konsul_gizi&cmd=act_migrate_paket_item (POST)
+	 */
+	function sub_act_migrate_paket_item(&$base)
+	{
+		$userid    = (int)$_SESSION['userdata']->pid;
+		$processed = 0;
+		$inserted  = 0;
+		$updated   = 0;
+		$deleted   = 0;
+		$skipped   = 0;
+		$errors    = array();
+
+		$rs = $base->dbquery("SELECT mid, paket_item
+		                        FROM mst_menu
+		                       WHERE is_del = FALSE
+		                       ORDER BY mid");
+
+		$base->db->beginTrans();
+
+		while ($rs && !$rs->EOF) {
+			$mid     = (int)$rs->fields['mid'];
+			$serial  = $rs->fields['paket_item'];
+			$processed++;
+
+			if ($serial === '' || $serial === null) {
+				// Tidak ada item: bersihkan mst_menu_item untuk mid ini
+				$d = $base->dbquery("DELETE FROM mst_menu_item WHERE mid = $mid");
+				$rs->moveNext();
+				continue;
+			}
+
+			$data = @unserialize($serial);
+			if ($data === false || !is_array($data)) {
+				$errors[] = "mid=$mid: paket_item tidak bisa di-unserialize";
+				$skipped++;
+				$rs->moveNext();
+				continue;
+			}
+
+			// Flatten format legacy [[nama], [nama], ...] -> [nama, nama, ...]
+			$flat = array();
+			foreach ($data as $v) {
+				if (is_array($v)) {
+					foreach ($v as $val) {
+						$val = trim((string)$val);
+						if ($val !== '') $flat[] = $val;
+					}
+				} else {
+					$val = trim((string)$v);
+					if ($val !== '') $flat[] = $val;
+				}
+			}
+
+			// Full-sync mode: DELETE old + INSERT new (idempotent).
+			// Tiap nama_item: lookup mpiid di mst_paket_item, INSERT kalau belum ada.
+			$base->dbquery("DELETE FROM mst_menu_item WHERE mid = $mid");
+			foreach ($flat as $idx => $nama) {
+				$nama_sql = pg_escape_string($nama);
+				$mpiid    = (int)$base->dbGetOne("SELECT mpiid FROM mst_paket_item WHERE LOWER(nama_item) = LOWER('$nama_sql')");
+				if ($mpiid <= 0) {
+					$base->dbquery("INSERT INTO mst_paket_item (nama_item, create_id, modify_id)
+					                VALUES ('$nama_sql', $userid, $userid)
+					                ON CONFLICT (nama_item) DO NOTHING");
+					$mpiid = (int)$base->dbGetOne("SELECT mpiid FROM mst_paket_item WHERE LOWER(nama_item) = LOWER('$nama_sql')");
+				}
+				if ($mpiid <= 0) {
+					$errors[] = "mid=$mid item=$nama: gagal create mst_paket_item";
+					continue;
+				}
+
+				$ok = $base->dbquery("INSERT INTO mst_menu_item (mid, item_idx, mpiid, create_id)
+				                      VALUES ($mid, $idx, $mpiid, $userid)");
+				if ($ok) {
+					$inserted++;
+				} else {
+					$errors[] = "mid=$mid item=$nama: insert mst_menu_item gagal — " . $base->db->errormsg();
+				}
+			}
+
+			$rs->moveNext();
+		}
+
+		$base->db->commitTrans();
+		$this->_reset_paket_items_cache();
+
+		$msg = "Migrasi selesai. Menu diproses: $processed. Item disimpan: $inserted.";
+		if (!empty($errors)) {
+			$msg .= " Error: " . implode(' | ', array_slice($errors, 0, 5));
+			if (count($errors) > 5) $msg .= " (+" . (count($errors) - 5) . " lainnya)";
+		}
+
+		die("<script>
+		        alert('" . addslashes($msg) . "');
+		        window.location.replace('?mod=konsul_gizi&cmd=migrate_paket_item&" . MYSID . "');
+		     </script>");
+	}
+
+	// =====================================================================
+	// Mapping SNOWMED Gizi Satu Sehat — UI list 2 tab (Makanan & Diet) + popup edit
+	// =====================================================================
+
+	/**
+	 * List page: 2 tab — Mapping makanan (nama_item) & Mapping diet (mst_diet).
+	 * URL: ?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi
+	 */
+	function sub_mapping_snowmed_gizi(&$base)
+	{
+		$tab      = $this->get_var('tab',      'food',  'string');
+		$f_status = $this->get_var('f_status', '',      'string');
+		$f_search = $this->get_var('f_search', '',      'string');
+
+		$tpl = $base->_get_tpl('konsul_gizi_mapping_snowmed.html');
+		$tpl->defineDynamicBlock(array('row_food', 'row_diet'));
+
+		$no_food = 0;
+		$no_diet = 0;
+
+		if ($tab === 'food') {
+			$where_parts = array("pi.is_aktif = TRUE");
+			if ($f_search !== '') {
+				$where_parts[] = "pi.nama_item ILIKE '%" . pg_escape_string($f_search) . "%'";
+			}
+			if ($f_status === 'mapped') {
+				$where_parts[] = "(m.id IS NOT NULL AND (m.food_type_id IS NOT NULL OR m.nutrient_code_id IS NOT NULL))";
+			} elseif ($f_status === 'unmapped') {
+				$where_parts[] = "(m.id IS NULL OR (m.food_type_id IS NULL AND m.nutrient_code_id IS NULL))";
+			}
+			$where = "WHERE " . implode(' AND ', $where_parts);
+
+			$sql = "SELECT pi.nama_item,
+			               m.food_type_id,     ft.display AS food_type_display, ft.code AS food_type_code,
+			               m.nutrient_code_id, nu.display AS nutrient_display,  nu.code AS nutrient_code
+			          FROM mst_paket_item pi
+			          LEFT JOIN satusehat_paket_item_map m
+			                 ON LOWER(m.nama_item) = LOWER(pi.nama_item)
+			          LEFT JOIN satusehat_food_type_mapping     ft ON ft.id = m.food_type_id
+			          LEFT JOIN satusehat_nutrient_code_mapping nu ON nu.id = m.nutrient_code_id
+			          $where
+			          ORDER BY pi.kategori NULLS LAST, pi.nama_item
+			          LIMIT 1000";
+
+			$rs = $base->dbquery($sql);
+			while ($rs && !$rs->EOF) {
+				$no_food++;
+				$nama   = $rs->fields['nama_item'];
+				$isMap  = ($rs->fields['food_type_id'] !== null && $rs->fields['food_type_id'] !== '')
+				       || ($rs->fields['nutrient_code_id'] !== null && $rs->fields['nutrient_code_id'] !== '');
+
+				$edit_url = "?mod=konsul_gizi_mapping_snowmed_edit"
+				          . "&cmd=mapping_snowmed_edit_food"
+				          . "&nama_item=" . urlencode($nama)
+				          . "&" . MYSID;
+
+				$tpl->assignDynamic('row_food', array(
+					'NO'             => $no_food,
+					'NAMA_ITEM'      => htmlspecialchars($nama),
+					'FOOD_TYPE'      => htmlspecialchars(($rs->fields['food_type_code'] ? $rs->fields['food_type_code'] . ' — ' . $rs->fields['food_type_display'] : '—')),
+					'NUTRIENT_CODE'  => htmlspecialchars(($rs->fields['nutrient_code'] ? $rs->fields['nutrient_code'] . ' — ' . $rs->fields['nutrient_display'] : '—')),
+					'STATUS_LABEL'   => $isMap ? 'Mapped' : '—',
+					'STATUS_CLASS'   => $isMap ? 'mapped' : 'unmapped',
+					'EDIT_URL'       => $edit_url,
+				));
+				$tpl->parseConcatDynamic('row_food');
+				$rs->moveNext();
+			}
+		}
+
+		if ($tab === 'diet') {
+			$where_parts = array("d.is_aktif = 't'");
+			if ($f_search !== '') {
+				$where_parts[] = "d.nama_diet ILIKE '%" . pg_escape_string($f_search) . "%'";
+			}
+			if ($f_status === 'mapped') {
+				$where_parts[] = "(dm.id IS NOT NULL AND dm.diet_type_id IS NOT NULL)";
+			} elseif ($f_status === 'unmapped') {
+				$where_parts[] = "(dm.id IS NULL OR dm.diet_type_id IS NULL)";
+			}
+			$where = "WHERE " . implode(' AND ', $where_parts);
+
+			$sql = "SELECT d.mdid, d.nama_diet,
+			               dm.diet_type_id,
+			               dt.code AS diet_code, dt.display AS diet_display
+			          FROM mst_diet d
+			          LEFT JOIN satusehat_diet_map           dm ON dm.mdid = d.mdid
+			          LEFT JOIN satusehat_diet_type_mapping  dt ON dt.id   = dm.diet_type_id
+			          $where
+			          ORDER BY d.nama_diet
+			          LIMIT 1000";
+
+			$rs = $base->dbquery($sql);
+			while ($rs && !$rs->EOF) {
+				$no_diet++;
+				$isMap = ($rs->fields['diet_type_id'] !== null && $rs->fields['diet_type_id'] !== '');
+				$edit_url = "?mod=konsul_gizi_mapping_snowmed_edit"
+				          . "&cmd=mapping_snowmed_edit_diet"
+				          . "&mdid="     . urlencode($rs->fields['mdid'])
+				          . "&" . MYSID;
+
+				$tpl->assignDynamic('row_diet', array(
+					'NO'           => $no_diet,
+					'MDID'         => $rs->fields['mdid'],
+					'NAMA_DIET'    => htmlspecialchars($rs->fields['nama_diet']),
+					'DIET_TYPE'    => htmlspecialchars(($rs->fields['diet_code'] ? $rs->fields['diet_code'] . ' — ' . $rs->fields['diet_display'] : '—')),
+					'STATUS_LABEL' => $isMap ? 'Mapped' : '—',
+					'STATUS_CLASS' => $isMap ? 'mapped' : 'unmapped',
+					'EDIT_URL'     => $edit_url,
+				));
+				$tpl->parseConcatDynamic('row_diet');
+				$rs->moveNext();
+			}
+		}
+
+		$tpl->assign(array(
+			'TAB'         => $tab,
+			'TAB_FOOD_ACT'=> $tab === 'food' ? 'snowmed-tab-active' : '',
+			'TAB_DIET_ACT'=> $tab === 'diet' ? 'snowmed-tab-active' : '',
+			'TAB_FOOD_DISP'=> $tab === 'food' ? '' : 'display:none',
+			'TAB_DIET_DISP'=> $tab === 'diet' ? '' : 'display:none',
+			'V_F_STATUS'  => htmlspecialchars($f_status, ENT_QUOTES),
+			'V_F_SEARCH'  => htmlspecialchars($f_search, ENT_QUOTES),
+			'STAT_SEL_A'  => $f_status === ''         ? 'selected' : '',
+			'STAT_SEL_M'  => $f_status === 'mapped'   ? 'selected' : '',
+			'STAT_SEL_U'  => $f_status === 'unmapped' ? 'selected' : '',
+			'TOTAL_FOOD'  => $no_food,
+			'TOTAL_DIET'  => $no_diet,
+			'SID'         => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}
+
+	/**
+	 * Popup edit mapping makanan (food_type + nutrient_code) untuk satu nama_item.
+	 * URL: ?mod=konsul_gizi_mapping_snowmed_edit&cmd=mapping_snowmed_edit_food&nama_item=<X>
+	 */
+	function sub_mapping_snowmed_edit_food(&$base)
+	{
+		$nama = $this->get_var('nama_item', '', 'string');
+		if ($nama === '') {
+			die("<script>alert('Nama item kosong.');window.close();</script>");
+		}
+
+		// Fetch current mapping
+		$nama_sql = pg_escape_string($nama);
+		$rs = $base->dbquery("SELECT food_type_id, nutrient_code_id
+		                        FROM satusehat_paket_item_map
+		                       WHERE LOWER(nama_item) = LOWER('$nama_sql')");
+		$cur_food = '';
+		$cur_nutr = '';
+		if ($rs && !$rs->EOF) {
+			$cur_food = $rs->fields['food_type_id'];
+			$cur_nutr = $rs->fields['nutrient_code_id'];
+		}
+
+		// Options for Select2 (full list from reference tables)
+		$opt_food = $this->_build_food_type_options($base, $cur_food);
+		$opt_nutr = $this->_build_nutrient_options($base, $cur_nutr);
+
+		$tpl = $base->_get_tpl('konsul_gizi_mapping_snowmed_edit_food.html');
+		$tpl->assign(array(
+			'NAMA_ITEM' => htmlspecialchars($nama),
+			'OPT_FOOD'  => $opt_food,
+			'OPT_NUTR'  => $opt_nutr,
+			'SID'       => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}
+
+	/**
+	 * Popup edit mapping diet (diet_type) untuk satu mdid.
+	 * URL: ?mod=konsul_gizi_mapping_snowmed_edit&cmd=mapping_snowmed_edit_diet&mdid=X
+	 */
+	function sub_mapping_snowmed_edit_diet(&$base)
+	{
+		$mdid = (int)$this->get_var('mdid', 0, 'int');
+		if ($mdid <= 0) {
+			die("<script>alert('Diet ID tidak valid.');window.close();</script>");
+		}
+
+		$rs_d = $base->dbquery("SELECT nama_diet FROM mst_diet WHERE mdid = $mdid");
+		if (!$rs_d || $rs_d->EOF) {
+			die("<script>alert('Diet tidak ditemukan.');window.close();</script>");
+		}
+		$nama_diet = $rs_d->fields['nama_diet'];
+
+		$rs = $base->dbquery("SELECT diet_type_id FROM satusehat_diet_map WHERE mdid = $mdid");
+		$cur_diet = '';
+		if ($rs && !$rs->EOF) {
+			$cur_diet = $rs->fields['diet_type_id'];
+		}
+
+		$opt_diet = $this->_build_diet_type_options($base, $cur_diet);
+
+		$tpl = $base->_get_tpl('konsul_gizi_mapping_snowmed_edit_diet.html');
+		$tpl->assign(array(
+			'MDID'      => $mdid,
+			'NAMA_DIET' => htmlspecialchars($nama_diet),
+			'OPT_DIET'  => $opt_diet,
+			'SID'       => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}
+
+	/** Save mapping makanan — UPSERT satusehat_paket_item_map. */
+	function sub_act_save_food_snowmed(&$base)
+	{
+		$nama    = $this->get_var('nama_item',         '', 'string');
+		$food_id = (int)$this->get_var('food_type_id', 0,  'int');
+		$nutr_id = (int)$this->get_var('nutrient_code_id', 0, 'int');
+		$uid     = (int)$_SESSION['userdata']->pid;
+
+		if ($nama === '') {
+			die("<script>alert('Nama item kosong.');history.back();</script>");
+		}
+		$nama_sql = pg_escape_string($nama);
+		$food_sql = $food_id > 0 ? $food_id : 'NULL';
+		$nutr_sql = $nutr_id > 0 ? $nutr_id : 'NULL';
+
+		$exists = (int)$base->dbGetOne("SELECT id FROM satusehat_paket_item_map WHERE LOWER(nama_item) = LOWER('$nama_sql')");
+		if ($exists > 0) {
+			$base->dbquery("UPDATE satusehat_paket_item_map
+			                   SET food_type_id = $food_sql,
+			                       nutrient_code_id = $nutr_sql,
+			                       modify_id = $uid,
+			                       modify_time = NOW()
+			                 WHERE id = $exists");
+		} else {
+			$base->dbquery("INSERT INTO satusehat_paket_item_map
+			                      (nama_item, food_type_id, nutrient_code_id, create_id, modify_id)
+			                VALUES ('$nama_sql', $food_sql, $nutr_sql, $uid, $uid)");
+		}
+
+		die("<script>
+		        if (window.opener && !window.opener.closed) window.opener.location.reload();
+		        window.close();
+		     </script>");
+	}
+
+	/** Save mapping diet — UPSERT satusehat_diet_map. */
+	function sub_act_save_diet_snowmed(&$base)
+	{
+		$mdid    = (int)$this->get_var('mdid',         0, 'int');
+		$diet_id = (int)$this->get_var('diet_type_id', 0, 'int');
+		$uid     = (int)$_SESSION['userdata']->pid;
+
+		if ($mdid <= 0) {
+			die("<script>alert('Diet ID tidak valid.');history.back();</script>");
+		}
+		$diet_sql = $diet_id > 0 ? $diet_id : 'NULL';
+
+		$exists = (int)$base->dbGetOne("SELECT id FROM satusehat_diet_map WHERE mdid = $mdid");
+		if ($exists > 0) {
+			$base->dbquery("UPDATE satusehat_diet_map
+			                   SET diet_type_id = $diet_sql,
+			                       modify_id = $uid,
+			                       modify_time = NOW()
+			                 WHERE id = $exists");
+		} else {
+			$base->dbquery("INSERT INTO satusehat_diet_map
+			                      (mdid, diet_type_id, create_id, modify_id)
+			                VALUES ($mdid, $diet_sql, $uid, $uid)");
+		}
+
+		die("<script>
+		        if (window.opener && !window.opener.closed) window.opener.location.reload();
+		        window.close();
+		     </script>");
+	}
+
+	/** Build <option> list dari satusehat_food_type_mapping. */
+	function _build_food_type_options(&$base, $selected_id)
+	{
+		$selected_id = (int)$selected_id;
+		$opt = '<option value="">— Pilih Food Type —</option>';
+		$rs  = $base->dbquery("SELECT id, code, display, local_name, local_category
+		                         FROM satusehat_food_type_mapping
+		                        WHERE is_active = TRUE
+		                        ORDER BY local_category NULLS LAST, display");
+		while ($rs && !$rs->EOF) {
+			$id  = (int)$rs->fields['id'];
+			$sel = $id === $selected_id ? 'selected' : '';
+			$lbl = htmlspecialchars($rs->fields['code'] . ' — ' . $rs->fields['display']
+			       . ($rs->fields['local_name'] ? ' (' . $rs->fields['local_name'] . ')' : ''));
+			$opt .= "<option value=\"$id\" $sel>$lbl</option>";
+			$rs->moveNext();
+		}
+		return $opt;
+	}
+
+	/** Build <option> list dari satusehat_nutrient_code_mapping. */
+	function _build_nutrient_options(&$base, $selected_id)
+	{
+		$selected_id = (int)$selected_id;
+		$opt = '<option value="">— Pilih Nutrient Code —</option>';
+		$rs  = $base->dbquery("SELECT id, code, display, local_name, local_category
+		                         FROM satusehat_nutrient_code_mapping
+		                        WHERE is_active = TRUE
+		                        ORDER BY local_category NULLS LAST, display");
+		while ($rs && !$rs->EOF) {
+			$id  = (int)$rs->fields['id'];
+			$sel = $id === $selected_id ? 'selected' : '';
+			$lbl = htmlspecialchars($rs->fields['code'] . ' — ' . $rs->fields['display']
+			       . ($rs->fields['local_name'] ? ' (' . $rs->fields['local_name'] . ')' : ''));
+			$opt .= "<option value=\"$id\" $sel>$lbl</option>";
+			$rs->moveNext();
+		}
+		return $opt;
+	}
+
+	/** Build <option> list dari satusehat_diet_type_mapping. */
+	function _build_diet_type_options(&$base, $selected_id)
+	{
+		$selected_id = (int)$selected_id;
+		$opt = '<option value="">— Pilih Diet Type —</option>';
+		$rs  = $base->dbquery("SELECT id, code, display, local_name, local_category
+		                         FROM satusehat_diet_type_mapping
+		                        WHERE is_active = TRUE
+		                        ORDER BY local_category NULLS LAST, display");
+		while ($rs && !$rs->EOF) {
+			$id  = (int)$rs->fields['id'];
+			$sel = $id === $selected_id ? 'selected' : '';
+			$lbl = htmlspecialchars($rs->fields['code'] . ' — ' . $rs->fields['display']
+			       . ($rs->fields['local_name'] ? ' (' . $rs->fields['local_name'] . ')' : ''));
+			$opt .= "<option value=\"$id\" $sel>$lbl</option>";
+			$rs->moveNext();
+		}
+		return $opt;
+	}
+
+	/**
+	 * AJAX: search master mst_paket_item untuk Select2.
+	 * URL: ?mod=konsul_gizi&cmd=act_search_paket_item&q=<kata>
+	 * Return JSON Select2 format — id = mpiid, text = nama_item (+ kategori).
+	 */
+	function sub_act_search_paket_item(&$base)
+	{
+		$q = trim($this->get_var('q', '', 'string'));
+		$q_sql = pg_escape_string($q);
+
+		$where = "WHERE is_aktif = TRUE";
+		if ($q !== '') {
+			$where .= " AND nama_item ILIKE '%$q_sql%'";
+		}
+
+		$rs = $base->dbquery("SELECT mpiid, nama_item, kategori
+		                        FROM mst_paket_item
+		                        $where
+		                        ORDER BY kategori NULLS LAST, nama_item
+		                        LIMIT 200");
+
+		$results = array();
+		while ($rs && !$rs->EOF) {
+			$mpi = (int)$rs->fields['mpiid'];
+			$n   = $rs->fields['nama_item'];
+			$kat = $rs->fields['kategori'];
+			$txt = $kat ? ($n . ' (' . $kat . ')') : $n;
+			$results[] = array('id' => $mpi, 'text' => $txt);
+			$rs->moveNext();
+		}
+
+		header('Content-Type: application/json');
+		exit(json_encode(array(
+			'results'    => $results,
+			'pagination' => array('more' => false),
+		)));
+	}
+
+	// =====================================================================
+	// CRUD Master mst_paket_item
+	// =====================================================================
+
+	/**
+	 * List master paket item + filter + add link.
+	 * URL: ?mod=konsul_gizi&cmd=setup_paket_item
+	 */
+	function sub_setup_paket_item(&$base)
+	{
+		$tpl = $base->_get_tpl('setup_paket_item.html');
+		$tpl->defineDynamicBlock('row');
+
+		$f_search = $this->get_var('f_search', '', 'string');
+		$f_aktif  = $this->get_var('f_aktif',  '',  'string');
+
+		$where = "WHERE 1=1";
+		if ($f_search !== '') {
+			$where .= " AND nama_item ILIKE '%" . pg_escape_string($f_search) . "%'";
+		}
+		if ($f_aktif === 't') $where .= " AND is_aktif = TRUE";
+		if ($f_aktif === 'f') $where .= " AND is_aktif = FALSE";
+
+		$rs = $base->dbquery("SELECT mpiid, nama_item, kategori, is_aktif
+		                        FROM mst_paket_item
+		                        $where
+		                        ORDER BY kategori NULLS LAST, nama_item
+		                        LIMIT 1000");
+
+		$no = 0;
+		while ($rs && !$rs->EOF) {
+			$no++;
+			$mpiid = (int)$rs->fields['mpiid'];
+			$tpl->assignDynamic('row', array(
+				'NO'         => $no,
+				'MPIID'      => $mpiid,
+				'NAMA_ITEM'  => htmlspecialchars($rs->fields['nama_item']),
+				'KATEGORI'   => htmlspecialchars($rs->fields['kategori']),
+				'IS_AKTIF'   => $rs->fields['is_aktif'] === 't' ? 'Aktif' : 'Non Aktif',
+				'STAT_CLASS' => $rs->fields['is_aktif'] === 't' ? 'pi-aktif' : 'pi-nonaktif',
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$tpl->assign(array(
+			'V_F_SEARCH'  => htmlspecialchars($f_search, ENT_QUOTES),
+			'AKTIF_SEL_A' => $f_aktif === ''  ? 'selected' : '',
+			'AKTIF_SEL_T' => $f_aktif === 't' ? 'selected' : '',
+			'AKTIF_SEL_F' => $f_aktif === 'f' ? 'selected' : '',
+			'TOTAL_ROW'   => $no,
+			'SID'         => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}
+
+	/** Form add/edit master paket item (popup). */
+	function sub_paket_item_add(&$base)
+	{
+		$mpiid = (int)$this->get_var('mpiid', 0, 'int');
+		$nama  = '';
+		$kat   = '';
+		$aktif = 't';
+		$act   = '1'; // 1 = add, 2 = edit
+		if ($mpiid > 0) {
+			$rs = $base->dbquery("SELECT nama_item, kategori, is_aktif FROM mst_paket_item WHERE mpiid = $mpiid");
+			if ($rs && !$rs->EOF) {
+				$nama  = $rs->fields['nama_item'];
+				$kat   = $rs->fields['kategori'];
+				$aktif = $rs->fields['is_aktif'] === 't' ? 't' : 'f';
+				$act   = '2';
+			}
+		}
+
+		$tpl = $base->_get_tpl('setup_paket_item_add.html');
+		$tpl->assign(array(
+			'MPIID'      => $mpiid,
+			'VNAMA'      => htmlspecialchars($nama, ENT_QUOTES),
+			'VKATEGORI'  => htmlspecialchars($kat,  ENT_QUOTES),
+			'CHK_AKTIF_T'=> $aktif === 't' ? 'checked' : '',
+			'CHK_AKTIF_F'=> $aktif === 'f' ? 'checked' : '',
+			'ACT'        => $act,
+			'TITLE'      => $act === '2' ? 'Edit Item Paket' : 'Tambah Item Paket',
+			'SID'        => MYSID,
+		));
+		$this->tpl = $tpl;
+	}
+
+	/** Save handler add/edit/delete master paket item. */
+	function sub_paket_item_act(&$base)
+	{
+		$mpiid = (int)$this->get_var('mpiid',     0, 'int');
+		$nama  = trim($this->get_var('nama_item', '', 'string'));
+		$kat   = trim($this->get_var('kategori',  '', 'string'));
+		$aktif = $this->get_var('is_aktif', 't', 'string') === 'f' ? 'f' : 't';
+		$act   = $this->get_var('act', '', 'string');
+		$uid   = (int)$_SESSION['userdata']->pid;
+
+		$nama_sql = pg_escape_string($nama);
+		$kat_sql  = pg_escape_string($kat);
+		$kat_val  = $kat === '' ? 'NULL' : "'$kat_sql'";
+
+		$msg = '';
+		$close = "if(window.opener && !window.opener.closed) window.opener.location.reload(); window.close();";
+
+		if ($act === '1') {
+			if ($nama === '') {
+				die("<script>alert('Nama item wajib diisi.');history.back();</script>");
+			}
+			$ok = $base->dbquery("INSERT INTO mst_paket_item (nama_item, kategori, is_aktif, create_id, modify_id)
+			                      VALUES ('$nama_sql', $kat_val, " . ($aktif==='t'?'TRUE':'FALSE') . ", $uid, $uid)
+			                      ON CONFLICT (nama_item) DO NOTHING");
+			$msg = $ok ? 'Tambah Berhasil' : 'Tambah Gagal (mungkin nama_item sudah ada)';
+		}
+		elseif ($act === '2') {
+			if ($mpiid <= 0 || $nama === '') {
+				die("<script>alert('Data tidak valid.');history.back();</script>");
+			}
+			$ok = $base->dbquery("UPDATE mst_paket_item
+			                         SET nama_item = '$nama_sql',
+			                             kategori  = $kat_val,
+			                             is_aktif  = " . ($aktif==='t'?'TRUE':'FALSE') . ",
+			                             modify_id = $uid,
+			                             modify_time = NOW()
+			                       WHERE mpiid = $mpiid");
+			$msg = $ok ? 'Edit Berhasil' : 'Edit Gagal';
+		}
+		elseif ($act === '3') {
+			if ($mpiid <= 0) {
+				die("<script>alert('ID tidak valid.');history.back();</script>");
+			}
+			$ok = $base->dbquery("UPDATE mst_paket_item
+			                         SET is_aktif = FALSE,
+			                             modify_id = $uid,
+			                             modify_time = NOW()
+			                       WHERE mpiid = $mpiid");
+			$msg = $ok ? 'Non-aktifkan Berhasil' : 'Non-aktifkan Gagal';
+			$close = "window.location.replace('?mod=konsul_gizi&cmd=setup_paket_item&" . MYSID . "');";
+		}
+
+		die("<script>alert('" . addslashes($msg) . "'); $close</script>");
 	}
 
 

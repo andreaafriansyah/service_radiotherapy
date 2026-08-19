@@ -1,0 +1,151 @@
+<!-- start konsul_gizi_mapping_snowmed -->
+<style>
+    .snowmed-tab-bar {
+        border-bottom: 2px solid #1565C0;
+        margin-top: 10px;
+        padding-left: 6px;
+    }
+
+    .snowmed-tab {
+        display: inline-block;
+        padding: 8px 18px;
+        cursor: pointer;
+        background: #eee;
+        border: 1px solid #ccc;
+        border-bottom: none;
+        margin-right: 4px;
+        font-size: 13px;
+        text-decoration: none;
+        color: #333;
+    }
+
+    .snowmed-tab-active {
+        background: #1565C0;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .snowmed-stat-mapped {
+        color: #2E7D32;
+        font-weight: bold;
+    }
+
+    .snowmed-stat-unmapped {
+        color: #C62828;
+        font-weight: bold;
+    }
+</style>
+
+<div class="general-container">
+    <form name="frm_filter" method="GET" action="?" class="forms">
+        <input type="hidden" name="mod" value="konsul_gizi_mapping_snowmed">
+        <input type="hidden" name="cmd" value="mapping_snowmed_gizi">
+        <input type="hidden" name="tab" value="{TAB}">
+        <input type="hidden" name="DEVNASRUL" value="{SID}">
+
+        <header>Mapping Snowmed (Satu Sehat)</header>
+
+        <div class="snowmed-tab-bar">
+            <a class="snowmed-tab {TAB_FOOD_ACT}"
+                href="?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi&tab=food&{SID}">Makanan (Paket Item)</a>
+            <a class="snowmed-tab {TAB_DIET_ACT}"
+                href="?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi&tab=diet&{SID}">Diet</a>
+        </div>
+
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>Status</label>
+                    <select name="f_status" class="textbox">
+                        <option value="" {STAT_SEL_A}>-- Semua --</option>
+                        <option value="mapped" {STAT_SEL_M}>Sudah Dimapping</option>
+                        <option value="unmapped" {STAT_SEL_U}>Belum Dimapping</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Cari Nama</label>
+                    <input type="text" name="f_search" value="{V_F_SEARCH}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" class="btn btn-primary" value="Cari">
+        </footer>
+    </form>
+</div>
+
+<!-- TAB Makanan -->
+<div class="general-container" style="{TAB_FOOD_DISP}">
+    <table width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="5%">No.</th>
+                <th>Nama Item</th>
+                <th width="22%">Food Type</th>
+                <th width="22%">Nutrient Code</th>
+                <th width="10%">Status</th>
+                <th width="10%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_food -->
+            <tr>
+                <td align="center">{NO}</td>
+                <td>{NAMA_ITEM}</td>
+                <td>{FOOD_TYPE}</td>
+                <td>{NUTRIENT_CODE}</td>
+                <td align="center" class="snowmed-stat-{STATUS_CLASS}">{STATUS_LABEL}</td>
+                <td align="center">
+                    <input type="button" class="btn btn-default" value="Edit"
+                        onclick="NewWindow('{EDIT_URL}','kfa_food',720,440,'yes');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_food -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" class="paging">Total: <b>{TOTAL_FOOD}</b> nama item unik (maksimal 1000 &mdash; pakai
+                    filter Cari Nama jika perlu).</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- TAB Diet -->
+<div class="general-container" style="{TAB_DIET_DISP}">
+    <table width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="5%">No.</th>
+                <th width="8%">ID</th>
+                <th>Nama Diet</th>
+                <th width="30%">Diet Type</th>
+                <th width="10%">Status</th>
+                <th width="10%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_diet -->
+            <tr>
+                <td align="center">{NO}</td>
+                <td align="center">{MDID}</td>
+                <td>{NAMA_DIET}</td>
+                <td>{DIET_TYPE}</td>
+                <td align="center" class="snowmed-stat-{STATUS_CLASS}">{STATUS_LABEL}</td>
+                <td align="center">
+                    <input type="button" class="btn btn-default" value="Edit"
+                        onclick="NewWindow('{EDIT_URL}','kfa_diet',720,400,'yes');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_diet -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" class="paging">Total: <b>{TOTAL_DIET}</b> diet aktif (maksimal 1000).</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<!-- end konsul_gizi_mapping_snowmed -->

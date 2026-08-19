@@ -1,0 +1,40 @@
+<!-- start setup_paket_item_add -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=paket_item_act"
+          class="forms" onsubmit="if(!this.nama_item.value){alert('Nama item wajib diisi');return false;}">
+        <input type="hidden" name="mpiid" value="{MPIID}">
+        <input type="hidden" name="act"   value="{ACT}">
+
+        <header>{TITLE}</header>
+
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>Nama Item</label>
+                    <input type="text" name="nama_item" id="nama_item" value="{VNAMA}" maxlength="255" size="40" required>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Kategori (opsional)</label>
+                    <input type="text" name="kategori" id="kategori" value="{VKATEGORI}" maxlength="100" placeholder="nasi / sayur / lauk / dst">
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Status</label>
+                    <span>
+                        <input type="radio" name="is_aktif" value="t" {CHK_AKTIF_T}> Aktif &nbsp;
+                        <input type="radio" name="is_aktif" value="f" {CHK_AKTIF_F}> Non Aktif
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input type="submit" value="Simpan" class="btn btn-primary" name="btnSimpan"/>
+            <input type="button" value="Batal"  class="btn btn-default" name="btnBatal" onclick="window.close();"/>
+        </footer>
+    </form>
+</div>
+<!-- end setup_paket_item_add -->

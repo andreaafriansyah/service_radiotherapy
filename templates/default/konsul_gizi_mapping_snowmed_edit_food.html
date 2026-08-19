@@ -1,0 +1,64 @@
+<!-- start konsul_gizi_mapping_snowmed_edit_food -->
+<style>
+    .select2-container {
+        width: 100% !important;
+    }
+
+    form fieldset div span {
+        padding: 0;
+        margin: 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+<link rel="stylesheet" type="text/css" href="{RELPATH}/v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}/v5/js/plugin/select2/js/select2.min.js"></script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST"
+        action="?mod=konsul_gizi_mapping_snowmed_edit&cmd=act_save_food_snowmed&{SID}" class="forms">
+        <input type="hidden" name="nama_item" value="{NAMA_ITEM}">
+
+        <header>Mapping Makanan</header>
+
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>Nama Item</label>
+                    <input type="text" value="{NAMA_ITEM}" readonly>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Food Type (SNOMED)</label>
+                    <select name="food_type_id" id="food_type_select">{OPT_FOOD}</select>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Nutrient Code (SNOMED)</label>
+                    <select name="nutrient_code_id" id="nutrient_select">{OPT_NUTR}</select>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input type="submit" value="Simpan" class="btn btn-primary" name="btnSimpan" />
+            <input type="button" value="Batal" class="btn btn-default" name="btnBatal" onclick="window.close();" />
+        </footer>
+    </form>
+</div>
+
+<script>
+    jQuery(document).ready(function () {
+        jQuery('#food_type_select').select2({ width: '100%', allowClear: true, placeholder: 'Pilih Food Type' });
+        jQuery('#nutrient_select').select2({ width: '100%', allowClear: true, placeholder: 'Pilih Nutrient Code' });
+    });
+</script>
+<!-- end konsul_gizi_mapping_snowmed_edit_food -->
