@@ -81,12 +81,8 @@
 
 function mapping_act(hrid) {
   var kode_kelas_mapping = document.getElementById(hrid).value;
-  var covid = document.getElementById("covid_"+hrid).value;
+  var covid = document.getElementById("covid_"+hrid).value; 
 
-        if(kode_kelas_mapping==''){
-                alert("Kelas Mapping Kemenkes Belum di Pilih!!!");
-                return false;
-        }
   popFullScreen('?mod=bridging_kemenkes_nonh&cmd=mapping_act_kemenkes&hrid='+hrid+'&covid_kemenkes='+covid+'&kode_kelas_mapping='+kode_kelas_mapping);
 }
 function updatekekemnkes(){
