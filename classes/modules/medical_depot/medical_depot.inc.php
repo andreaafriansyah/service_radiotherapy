@@ -14100,7 +14100,7 @@ function  sub_print_po($base)
 
 	function sub_laporan_resep_farmasi_new($base)/*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		# if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('laporan_resep_farmasi_new.html');
 
@@ -14157,8 +14157,15 @@ function  sub_print_po($base)
 		$tgl_key2 = date('Y-m-d', $tstamp2);
 		$type_report = $this->get_var('type_report','daily');
 		//Dibuat setahuneun, biar sekalian bisa YTD
-		$tgl_key = '01-01-'.$y2;
-		$tgl_key2 = '31-12-'.$y2;
+		if($type_report == 'monthly'){
+			$tgl_key = '01-01-'.$y2;
+			$lastdate = date('t',strtotime($tgl_key));
+                        $tgl_key2 = $lastdate.'-'.$m2.'-'.$y2;
+		} else {
+			$tgl_key = '01-'.$m2.'-'.$y2;
+			$lastdate = date('t',strtotime($tgl_key));
+			$tgl_key2 = $lastdate.'-'.$m2.'-'.$y2;
+		}
 		
 
 		// echo $tgl_reg2."test - ".$tgl_key."";
@@ -14297,8 +14304,8 @@ function  sub_print_po($base)
 			        SUM(CASE WHEN a.asal_pasien = 'OTC' THEN 1 ELSE 0 END) as jum_langsung , 'lembar_resep' as ket 
 			        FROM transaksi a
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			    ) 
 			    --E: Ngitung Jumlah Resep
@@ -14321,8 +14328,8 @@ function  sub_print_po($base)
 			        FROM transaksi a
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        ) 
 			    UNION ALL
@@ -14336,8 +14343,8 @@ function  sub_print_po($base)
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        INNER JOIN transaksi_puyer_d d ON (d.kode_trans = c.kode_trans AND c.kode_trans_d = d.kode_trans_d)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        )
 			    ) aa
@@ -14362,8 +14369,8 @@ function  sub_print_po($base)
 			        FROM transaksi a
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        ) 
 			    UNION ALL
@@ -14377,8 +14384,8 @@ function  sub_print_po($base)
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        INNER JOIN transaksi_puyer_d d ON (d.kode_trans = c.kode_trans AND c.kode_trans_d = d.kode_trans_d)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        )
 			    ) aa
@@ -15933,17 +15940,21 @@ ORDER BY
 			$addsql .= " AND a.status = '$status_reuse'";
 
 		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, 
-				COUNT(td2.kode_trans) AS jumlah_reuse, d.name_formal, i.otoritas_d as gudang
+				COALESCE(td2_agg.jumlah_reuse, 0) AS jumlah_reuse, d.name_formal, i.otoritas_d as gudang
 			FROM reuse_brg a
 			JOIN mst_barang b ON a.kode_brg = b.kode_brg
 			LEFT JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans_d
 			LEFT JOIN transaksi t ON t.kode_trans = td.kode_trans
 			LEFT JOIN regpatient rp ON t.noreg = rp.regpid
 			LEFT JOIN department d ON rp.current_dept_nr = d.did
-			LEFT JOIN transaksi_d td2 ON td2.kode_reuse = a.kode_reuse
+			LEFT JOIN LATERAL (
+			    SELECT COUNT(kode_trans) AS jumlah_reuse
+			    FROM transaksi_d td2
+			    WHERE td2.kode_reuse = a.kode_reuse
+			) td2_agg ON true	
 			left join mst_otoritas_d i on t.kode_gk = i.kode_otoritas_d
 			WHERE 1=1 $addsql
-			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal, i.otoritas_d";			
+			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal, i.otoritas_d, td2_agg.jumlah_reuse";			
 
 		if ($this->get_var('xls') == "yes") {
 			$rsn = $rs = $base->dbQuery($sql);
