@@ -856,12 +856,14 @@ class kasir extends modules
 			$service_code 		= $rsts->fields('service_code');
             $display_kode       = "";
         }
-
+		
         $sql = "SELECT '".$base->getLang('pasien baru/lama')."' as tipe, '1' as tipe
                 UNION ALL
                 SELECT '".$base->getLang('Pasien Baru')."' as tipe, '2' as tipe
                 UNION ALL
-                SELECT '".$base->getLang('Pasien Lama')."' as tipe, '3' as tipe ";
+		SELECT '".$base->getLang('Pasien Lama')."' as tipe, '3' as tipe 
+		UNION ALL
+		SELECT 'Pasien OTC' as tipe, '4' as tipe";
         $rsst = $base->dbquery($sql);
         $cmbtipe = $rsst->getMenu2('tipe',$tipe,true,false,0,'class="textbox"');
 
@@ -9931,7 +9933,7 @@ if ($this->S['userdata']->pid == 1) {
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
 	{
-		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$prin   	 = $this->get_var('prin','no');
