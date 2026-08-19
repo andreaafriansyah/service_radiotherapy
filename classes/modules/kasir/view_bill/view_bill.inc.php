@@ -6400,15 +6400,14 @@ class view_bill extends kasir
     }/*}}}*/
 
     function sub_get_diskon_promo($base, $myplid, $mybphid, $mydid, $mybase_id, $myprice) /*{{{*/
-    {	
-		$obat_list = array(16,40);
-	
+    {
     //if( $mydid == '')  $mydid = 'NULL';
 
 		if($myplid=='') $myplid = 'NULL';
-		
-		if(in_array($mybphid,$obat_list)) $mybphid = 16;
-				
+
+		// FT-233654-TC93303-CR_2422_-_Perbaikan_Settingan_Setup_Diskon_dan_Promo_All_teraMedik_SMHG[AI] START
+		// bphid 40 (Biaya Pemakaian Obat Ruangan) tidak lagi di-remap ke bphid 16 (Biaya Obat-Obatan) — dipisah total sesuai rule masing-masing bphid
+		// FT-233654-TC93303-CR_2422_-_Perbaikan_Settingan_Setup_Diskon_dan_Promo_All_teraMedik_SMHG[AI] END
 		if($mybphid!=3) $mydid = 'NULL';
 		
 		if($mybase_id=='') $mybase_id = 'NULL';
