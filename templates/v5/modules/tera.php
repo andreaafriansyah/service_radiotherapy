@@ -486,7 +486,8 @@
     $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 
     // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
-    $jml_sbar_belum_verif = $regpid > 0 ? $base->dbGetOne("SELECT COUNT(*) FROM sbar WHERE regpid = $regpid AND tbak_konfirmasi IS NOT TRUE") : 0;
+    $jml_sbar_belum_verif = $regpid > 0 ? $base->dbGetOne("SELECT COUNT(*) FROM sbar WHERE regpid = $regpid AND tbak_konfirmasi IS NOT TRUE
+                                                              AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = sbar.sbarid AND l.tipe = 'revisi')") : 0;
     // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
     $tpl->assign(array(

@@ -174,6 +174,7 @@
                     , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                     , regpid AS regpid_from -- hapus_soap_dokter
                     , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM kunjungan_dokter
@@ -201,6 +202,7 @@
                     , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                     , regpid AS regpid_from -- hapus_soap_dokter
                     , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM ops_catper
@@ -225,6 +227,7 @@
                   , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                   , regpid AS regpid_from -- hapus_soap_dokter
                   , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM ops_diagnosa
@@ -257,6 +260,7 @@
                     , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                     , regpid AS regpid_from -- hapus_soap_dokter
                     , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM ops_diagnosa_perawat
@@ -284,6 +288,7 @@
                     , (CASE WHEN modify_id IS NOT NULL THEN get_name(modify_id) ELSE '' END) as modified_by
                     , regpid AS regpid_from
                     , verifikator_id
+                    , get_name(verifikator_id) as verifikator_name
                     , tbak_baca_ulang
                     , tbak_konfirmasi
               FROM sbar
@@ -337,14 +342,13 @@
           $is_sbar = $r->fields['source'] == 'SBAR'; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
           // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: SBAR dianggap selesai jika sudah Verifikasi ATAU Revisi (bisa pilih salah satu, bukan revisi = otomatis verifikasi)
           $sbar_log_row    = isset($sbar_logs_by_id[$r->fields['id']]) ? $sbar_logs_by_id[$r->fields['id']] : array();
-          $sbar_ada_revisi = false;
+          $sbar_ada_revisi     = false;
+          $sbar_tgl_verifikasi = '';
           foreach ( $sbar_log_row as $sbar_log_item )
           {
             if ( $sbar_log_item['tipe'] == 'revisi' )
-            {
               $sbar_ada_revisi = true;
-              break;
-            }
+            $sbar_tgl_verifikasi = $sbar_log_item['tgl']; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: log terakhir (urut ASC) = tanggal jam Verifikasi/Revisi terbaru
           }
 
           ### PARSING SUBJECTIVE
@@ -778,6 +782,8 @@
                                       'tbak_konfirmasi_attr'  => ($r->fields['tbak_konfirmasi'] == 't' || $sbar_ada_revisi) ? 'checked disabled' : ( !($is_sbar && ($r->fields['verifikator_id'] == $user || $user == 1)) ? 'disabled' : '' ),
                                       'disp_hapus_sbar'  => $is_sbar && $user == 1,
                                       'sbar_log'         => $sbar_log_row,
+                                      'sbar_verifikator_name' => $r->fields['verifikator_name'],
+                                      'sbar_tgl_verifikasi'   => $sbar_tgl_verifikasi,
                                       // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
                                     ),
 
@@ -9700,6 +9706,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
                   , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
 	    FROM kunjungan_dokter a
@@ -9734,6 +9741,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
                   , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
 	    FROM ops_catper a
@@ -9763,6 +9771,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                 , b.regpid AS regpid_from -- hapus_soap_dokter
                 , rev
                 , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                 , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                 , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
 	    FROM ops_diagnosa a
@@ -9798,6 +9807,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
                   , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                   , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
 	    FROM ops_diagnosa_perawat a
@@ -9829,6 +9839,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , b.regpid AS regpid_from
                   , 0 as rev
                   , a.verifikator_id
+                  , get_name(a.verifikator_id) as verifikator_name
                   , a.tbak_baca_ulang
                   , a.tbak_konfirmasi
 	    FROM sbar a
@@ -9876,14 +9887,13 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $is_sbar = $r->fields['source'] == 'SBAR'; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
           // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: SBAR dianggap selesai jika sudah Verifikasi ATAU Revisi (bisa pilih salah satu, bukan revisi = otomatis verifikasi)
           $sbar_log_row    = isset($sbar_logs_by_id[$r->fields['id']]) ? $sbar_logs_by_id[$r->fields['id']] : array();
-          $sbar_ada_revisi = false;
+          $sbar_ada_revisi     = false;
+          $sbar_tgl_verifikasi = '';
           foreach ( $sbar_log_row as $sbar_log_item )
           {
             if ( $sbar_log_item['tipe'] == 'revisi' )
-            {
               $sbar_ada_revisi = true;
-              break;
-            }
+            $sbar_tgl_verifikasi = $sbar_log_item['tgl']; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: log terakhir (urut ASC) = tanggal jam Verifikasi/Revisi terbaru
           }
 
           ### PARSING SUBJECTIVE
@@ -10217,6 +10227,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                                       'tbak_konfirmasi_attr'  => ($r->fields['tbak_konfirmasi'] == 't' || $sbar_ada_revisi) ? 'checked disabled' : ( !($is_sbar && ($r->fields['verifikator_id'] == $user || $user == 1)) ? 'disabled' : '' ),
                                       'disp_hapus_sbar'  => false, // popup semua data SOAP bersifat read-only
                                       'sbar_log'         => $sbar_log_row,
+                                      'sbar_verifikator_name' => $r->fields['verifikator_name'],
+                                      'sbar_tgl_verifikasi'   => $sbar_tgl_verifikasi,
                                       // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
                                     ),
 
