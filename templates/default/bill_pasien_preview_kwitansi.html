@@ -57,6 +57,74 @@ function printPage () {
         }
     });
 }
+
+function toggleCheckboxesUMPaket() {
+    var chkMain      = document.getElementById('chk_umpaket');
+    var wrapper      = document.getElementById('dropdown_umpaket_wrapper');
+    var panel        = document.getElementById('dropdown_umpaket_panel');
+    var childBoxes   = document.getElementsByClassName('child_umpaket');
+
+    if (chkMain.checked) {
+        wrapper.style.opacity       = '1';
+        wrapper.style.pointerEvents = 'auto';
+        for (var i = 0; i < childBoxes.length; i++) {
+            childBoxes[i].disabled = false;
+        }
+    } else {
+        panel.style.display         = 'none';
+        wrapper.style.opacity       = '0.5';
+        wrapper.style.pointerEvents = 'none';
+        for (var i = 0; i < childBoxes.length; i++) {
+            childBoxes[i].disabled = true;
+            childBoxes[i].checked  = false;
+        }
+        updateDropdownLabel();
+    }
+}
+
+function toggleDropdownUMPaket() {
+    var panel  = document.getElementById('dropdown_umpaket_panel');
+    var arrow  = document.getElementById('dropdown_umpaket_arrow');
+    var isOpen = panel.style.display === 'block';
+
+    panel.style.display = isOpen ? 'none' : 'block';
+    arrow.innerHTML     = isOpen ? '&#9660;' : '&#9650;';
+}
+
+function updateDropdownLabel() {
+    var checked = document.querySelectorAll('.child_umpaket:checked');
+    var label   = document.getElementById('dropdown_umpaket_label');
+
+    if (checked.length === 0) {
+        label.textContent = '-- Pilih Paket --';
+        label.style.color = '#999';
+    } else {
+        label.textContent = checked.length + ' paket dipilih';
+        label.style.color = '#333';
+    }
+}
+
+document.addEventListener('click', function (e) {
+    var wrapper = document.getElementById('dropdown_umpaket_wrapper');
+    var panel   = document.getElementById('dropdown_umpaket_panel');
+    var arrow   = document.getElementById('dropdown_umpaket_arrow');
+    if (wrapper && !wrapper.contains(e.target)) {
+        panel.style.display = 'none';
+        arrow.innerHTML     = '&#9660;';
+    }
+});
+
+window.addEventListener('load', function () {
+    updateDropdownLabel();
+
+    var chkMain = document.getElementById('chk_umpaket');
+    var wrapper = document.getElementById('dropdown_umpaket_wrapper');
+    if (chkMain && !chkMain.checked) {
+        wrapper.style.opacity       = '0.5';
+        wrapper.style.pointerEvents = 'none';
+    }
+});
+
 </script>
 
 <div class="print_function">
@@ -107,6 +175,35 @@ function printPage () {
           	<input name="detail_bill" type="radio" value="no" {CHKDETBILLN} /> {No}
           </td>
         </tr>
+		<tr>
+			<td class="label" style="vertical-align: middle;">Tampilkan Uang Muka</td>
+			<td style="white-space: nowrap;">
+				<label style="cursor:pointer; margin-right: 10px;">
+					<input name="show_umreguler" type="checkbox" value="1" {CHK_UM_REG} /> Reguler
+				</label>
+				<label style="cursor:pointer;">
+					<input name="show_umpaket" id="chk_umpaket" type="checkbox" value="1" {CHK_UM_PAKET} 
+						onchange="toggleCheckboxesUMPaket()" /> Paket
+				</label>
+
+				<div id="dropdown_umpaket_wrapper" style="display:inline-block; position:relative; margin-left:10px; vertical-align:middle;">
+					<div id="dropdown_umpaket_btn" onclick="toggleDropdownUMPaket()"
+						style="min-width:180px; padding:3px 8px; border:1px solid #aaa; border-radius:3px;
+								background:#fff; cursor:pointer; display:inline-flex; align-items:center;
+								justify-content:space-between; gap:6px; user-select:none; box-sizing:border-box;">
+						<span id="dropdown_umpaket_label" style="font-size:12px; color:#333;">-- Pilih Paket --</span>
+						<span id="dropdown_umpaket_arrow" style="font-size:10px; color:#666;">&#9660;</span>
+					</div>
+					<div id="dropdown_umpaket_panel"
+						style="display:none; position:absolute; top:calc(100% + 2px); left:0; z-index:9999;
+								background:#fff; border:1px solid #aaa; border-radius:3px;
+								box-shadow:0 3px 8px rgba(0,0,0,0.15); min-width:220px;
+								max-height:180px; overflow-y:auto; padding:4px 0;">
+						{CHECKBOX_UM_PAKET}
+					</div>
+				</div>
+			</td>
+		</tr>
       </table>
       <input name="submit" type="submit" value="Reload" />
    </form>
@@ -271,7 +368,7 @@ function printPage () {
 			<td align="right" nowrap >{SUBBAYAR}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: pay -->
-		<tr style="display:{DISPLAY_HRG}">
+		<tr style="display:{DISP_UM_REG}">
 			<td align="right">&nbsp;			</td>
 			<td colspan="2">
 				&nbsp;&nbsp;&nbsp;{UANG_MUKA}			</td>
@@ -281,6 +378,14 @@ function printPage () {
 			<td align="right" nowrap>
 				Rp.			</td>
 			<td align="right" nowrap>{UM}</td>
+		</tr>
+		<tr style="display:{DISP_UM_PAKET}">
+			<td align="right">&nbsp;</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;Uang Muka Paket</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{UM_PAKET}</td>
 		</tr>
 		<tr style="display:{DISPLAY_HRG}">
 			<td align="right">&nbsp;			</td>
