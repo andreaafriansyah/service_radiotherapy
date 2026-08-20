@@ -12012,6 +12012,8 @@ function sub_preview_tagihan_old($base)/*{{{*/
 	$vharga = $this->get_var('vharga','no');
 	$merge_vo = $this->get_var('merge_vo','yes');
 	$detail_bill = $this->get_var('detail_bill','no'); // default tampil detail
+	$show_um_reg = $this->get_var('show_umreguler', '');
+	$show_um_paket = $this->get_var('show_umpaket', '');
 	
 	$is_excel = $this->get_var('is_excel');
     $mod = $this->get_var('mod');
@@ -12168,9 +12170,9 @@ loadclass('modules.person.patient');
 		'Apabila_ada_tagihan_yang_belum_tercantum,akan_ditagihkan_kemudian,antara_lain:Biaya_Rawat_jalan(poli/lab/radiologi/apotik)'	=>$base->getLang('apabila ada tagihan yang belum tercantum, akan ditagihkan kemudian, antara lain: Biaya rawat jalan (poli/lab/radiologi/apotik)'),
 		'Rekap'						=>$base->getLang('Rekap'),
 		'Tutup'						=>$base->getLang('Tutup'),
-		'TOTAL_TAGIHAN'				=>$base->getLang('Total tagihan'),
-		'UANG_MUKA'					=>$base->getLang('Uang muka'),
-		'SISA_TAGIHAN'				=>$base->getLang('Sisa tagihan'),
+		'TOTAL_TAGIHAN'				=>$base->getLang('Total Tagihan'),
+		'UANG_MUKA'					=>$base->getLang('Uang Muka'),
+		'SISA_TAGIHAN'				=>$base->getLang('Sisa Tagihan'),
         'QTY'                       => $base->getLang('Jumlah'),
 		'ROOM'						=> $base->getLang('Ruangan'),
 		'note'						=> $base->getLang('Harap meminta bill asli/kuitansi bila telah melakukan pembayaran'),
@@ -13195,8 +13197,65 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	
     //uangmuka
     $tothrg = $tothrg + $tot_harga_kamar;
-    $um   = $base->dbgetOne("SELECT deposit FROM person WHERE pid='$pid'");
-    $sisa = $tothrg - $um;
+
+	//S: Hide Uang muka Paket/Reguler
+	$selected_bpdids = isset($_REQUEST['selected_umpaket']) ? (array)$_REQUEST['selected_umpaket'] : array();
+	
+    $uang_muka   = $base->dbquery("SELECT deposit,deposit_paket FROM person WHERE pid='$pid'");
+	$um = $uang_muka->fields['deposit'];
+	$um_paket_value = $uang_muka->fields['deposit_paket'];
+
+	$display_um_reg = ($show_um_reg == '1') ? '' : 'none';
+	$display_um_paket = ($show_um_paket == '1') ? '' : 'none';
+	//E: Hide Uang muka Paket/Reguler
+
+	$um_paket = 0;
+
+	//S: Detail Uang Muka Paket per Nominal
+	// FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] START
+	$sql_detail = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = '$pid' AND deposit_type = 2 AND is_taken = 'f' AND amount <= $um_paket_value";
+	// FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] END
+    $rs_detail_paket = $base->dbQuery($sql_detail);
+
+    $checkbox_umpaket_html = '';
+
+    while (!$rs_detail_paket->EOF) {
+        $desc = ($rs_detail_paket->fields['description']) ? $rs_detail_paket->fields['description'] : '';
+        $amount_raw = $rs_detail_paket->fields['amount'];
+        $bpdid = $rs_detail_paket->fields['bpdid'];
+        
+        $amount_str = $this->format_money2($base, $amount_raw);
+        $label_checkbox = ($desc != '') ? "$desc - Rp. $amount_str" : "Rp. $amount_str";
+
+        if (in_array($bpdid, $selected_bpdids)) {
+            $checked_attr = "checked";
+            $um_paket += $amount_raw; // Menjumlahkan nominal yang diceklis
+        } else {
+            $checked_attr = "";
+        }
+        
+        $checkbox_umpaket_html .= "
+								<label onmouseover=\"this.style.background='#f0f0f0'\" 
+									onmouseout=\"this.style.background='transparent'\"
+									style=\"display:block; padding:5px 12px; cursor:pointer; 
+											white-space:nowrap; font-weight:normal; margin:0;\">
+									<input type=\"checkbox\" 
+										name=\"selected_umpaket[]\" 
+										class=\"child_umpaket\" 
+										value=\"$bpdid\" 
+										$checked_attr
+										onchange=\"updateDropdownLabel()\" />
+									&nbsp;$label_checkbox
+								</label>";
+        
+        $rs_detail_paket->moveNext();
+    }
+	//E: Detail Uang Muka Paket per Nominal
+
+    // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] START
+    $um_terpakai = ($show_um_reg == '1') ? $um : 0;
+    $sisa = $tothrg - $um_terpakai - $um_paket;
+    // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] END
     if ($sisa < 0) $sisa = 0;
 	if (!$isRekap){
 		$rekap_button = '<input type="button" name="Button" value="Print Rekap"  onClick="cetakRekap();">';
@@ -13229,6 +13288,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'CHKHRGN'                  =>  ($vharga=='no') ? 'checked="checked"' : '',
 	
 	'REKAP'			  => $isRekap,
+    'UM_PAKET'   => $this->format_money2($base, $um_paket),
+    'DISP_UM_REG'    => $display_um_reg,
+    'DISP_UM_PAKET'  => $display_um_paket,
+	'CHK_UM_REG'     => ($show_um_reg == '1') ? 'checked' : '',
+    'CHK_UM_PAKET'        => ($show_um_paket == '1' && !empty($selected_bpdids)) ? 'checked' : '',
+    'CHECKBOX_UM_PAKET'   => $checkbox_umpaket_html
     ));
     $tpl->assign('NKP',$this->get_kwitansi_id($no_pay));
 		
