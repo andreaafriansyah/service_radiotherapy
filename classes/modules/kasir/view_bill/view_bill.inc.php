@@ -3749,7 +3749,11 @@ class view_bill extends kasir
           $ok = $base->dbQuery("INSERT INTO bill_patient_row_history SELECT (select nextval('bill_patient_row_history_bprhid_seq')) as bprhid,*,'".$this->P['ifirm_id']."' as ifirm_id_acuan, 't' as is_current , 'now()' as delete_time,'".$this->S['userdata']->pid."' as delete_id FROM bill_patient_row WHERE bprid=".$rs->fields['bprid']."");
 
           
-          $sqlu = $patient->_updatePerubahanTarif($base, $rs, $rs_info); 
+          // FT-227527-TC92142-Discount_Bertingkat[AI] START
+          // utk bphid=3, jangan pakai _updatePerubahanTarif langsung (reset bill_type ke 'n' & discount ke 0,
+          // menghilangkan diskon campuran) -- _repriceRowKeepDiscount yg urus lewat patient_tindakan/trigger
+          $sqlu = $patient->_repriceRowKeepDiscount($base, $rs, $rs_info);
+          // FT-227527-TC92142-Discount_Bertingkat[AI] END
 
           if($sqlu) { 
             $ok = $base->dbQuery($sqlu);
