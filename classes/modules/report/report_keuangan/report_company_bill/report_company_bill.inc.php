@@ -20887,6 +20887,13 @@ function sub_ar_company_report($base)/*{{{*/
 	  $tpl->assign(array('TIPE' =>  $tipe));
 	// end hendri 10-05-2018
 
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 1) ?  $header_print : '',
+	  'header_excel' => ($is_excel == 1) ? $header_excel : '',
+        ));
+
   $tpl->assign(array(
     'sdate' => $sdate,
     'edate' => $edate,
