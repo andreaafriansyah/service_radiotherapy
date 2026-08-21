@@ -5841,7 +5841,7 @@ class view_bill extends kasir
 			'apotik'       => 'did_apotik'
 		);
 
-		$rs = $base->dbExecute("
+		$rs = $base->dbQuery("
 			SELECT dept_code, did
 			FROM department
 			WHERE dept_code IN ('ugd','odc','lab','rad','rehab','mcu','hemodialisa','apotik')
