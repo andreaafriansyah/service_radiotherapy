@@ -64,7 +64,9 @@ $( document ).ready(function() {
 
 <div class="general-container">
 
-    <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
+    <FORM METHOD="GET" action="{ACTION}" name="login_form" class="forms">
+	<input type="hidden" name="mod" value="fixed_asset" />
+	<input type="hidden" name="cmd" value="list_fa" />
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">
             <fieldset class="fth">
