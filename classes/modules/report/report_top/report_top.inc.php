@@ -3249,7 +3249,7 @@ class report_top extends report
 
     		#S: take out penunjang medis [PF-235464]
                 $bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang'");
-    		if($bpjs_penunjang) $addSQL .= " AND b.ifirm_id NOT IN ($bpjs_penunjang)";
+    		if($bpjs_penunjang) $addSQL .= " AND (CASE WHEN b.ifirm_id IS NOT NULL THEN b.ifirm_id NOT IN ($bpjs_penunjang) ELSE TRUE END)";
                 if(($key = array_search($bpjs_penunjang, $arr_ifirm_bpjs)) !== false){
                         unset($arr_ifirm_bpjs[$key]);
                 }
