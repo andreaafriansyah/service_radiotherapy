@@ -5469,7 +5469,7 @@ else
 
 	function sub_list_etiket_gizi_ranap($base)
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$dt  = new dateparse;
 		$tpl = $base->_get_tpl('list_etiket_gizi_ranap_new2.html');
 
@@ -5550,6 +5550,10 @@ else
 			unset($v);
 		}
 
+		#Ridwan - Optimalisasi 25 Agustus 2026
+		$stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-2 month')));
+                $etgl_order = $this->get_var('etanggal_order',date('d-m-Y'));
+
 		$this->_infors($base, $tpl);
 		$tpl->assign([
 			'CBWAKTU'           => $cbwaktu,
@@ -5580,6 +5584,12 @@ else
 			'RUANGAN'           => $base->getLang('Ruangan'),
 			'VKELAS'            => $kelas->getMenu2('kelas', $this->get_var('kelas'), true, 0, true, 'class="textbox" id="kelas"'),
 			'COMBORUANGAN'      => $ruangan->getMenu2('ruangan', $this->get_var('ruangan'), true, 0, true, 'class="textbox" id="ruangan"'),
+			#Ridwan - Optimalisasi 25 Agustus 2026
+			'SCARI_TANGGAL'     => $base->getLang('Periode Tanggal Registrasi'),
+			'VSCARI_TANGGAL'                => $stgl_order,
+			'VECARI_TANGGAL'                => $etgl_order,
+			'ECARI_TANGGAL'         => $base->getLang('s/d'),
+
 			'VPID'              => $this->get_var('pid'),
 			'VNAMA'             => $this->get_var('nama'),
 			'SID'               => MYSID,
@@ -5729,15 +5739,17 @@ else
 								COALESCE(r.bentuk_makanan,'') <> COALESCE(r.prev_bentuk_makanan,'')
 							)) AS is_changed
 						FROM (
-							SELECT regpid,
-								diagnosa, diet, keterangan_perawat, bentuk_makanan,
-								LAG(idmak) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_idmak,
-								LAG(diagnosa) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diagnosa,
-								LAG(diet) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diet,
-								LAG(keterangan_perawat) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_keterangan_perawat,
-								LAG(bentuk_makanan) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_bentuk_makanan,
-								ROW_NUMBER() OVER(PARTITION BY regpid ORDER BY idmak DESC) as rn
-							FROM makanan
+							SELECT x.regpid,
+								x.diagnosa, x.diet, x.keterangan_perawat, x.bentuk_makanan,
+								LAG(x.idmak) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_idmak,
+								LAG(x.diagnosa) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_diagnosa,
+								LAG(x.diet) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_diet,
+								LAG(x.keterangan_perawat) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_keterangan_perawat,
+								LAG(x.bentuk_makanan) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_bentuk_makanan,
+								ROW_NUMBER() OVER(PARTITION BY x.regpid ORDER BY x.idmak DESC) as rn
+							/*Ridwan - Optimalisasi 25 Agustus 2026*/
+							FROM makanan x JOIN regpatient rp ON (x.regpid = rp.regpid)
+							WHERE DATE(rp.reg_date) BETWEEN DATE('".$stgl_order."') AND date('".$etgl_order."')
 						) r
 						WHERE r.rn = 1
 					) chg ON chg.regpid = a.regpid
@@ -5747,6 +5759,8 @@ else
 						{$addsql2}
 						a.is_discharged = 'f'
 						{$addsql}
+						/*Ridwan - Optimalisasi 25 Agustus 2026*/
+						AND DATE(a.reg_date) BETWEEN DATE('".$stgl_order."') AND date('".$etgl_order."')
 				) AS subquery
 				
 				-- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) & putih (sesui urutan ruangan namun kuning didahulukan)
