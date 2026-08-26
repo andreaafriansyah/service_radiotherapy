@@ -91,7 +91,7 @@ class finance_ap extends modules
   // v3 ok
     function sub_list_ap ($base) /*{{{*/
   {
-    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$mode = $this->get_var('mode');
 		$is_excel = $mode == 'xls';
@@ -124,10 +124,11 @@ class finance_ap extends modules
     elseif ($filt == 4) $filt = "AND aa.glstatus = '4'";
     else $filt = "";
 
+
     if ($noap != "") $apcode = "AND a.reff_code = '$noap'";
 
     // if ($nopo != "") $pocode = "AND a.other_reff_code = '$nopo'";
-    if ($nopo != "") $pocode = "AND LOWER(a.other_reff_code) LIKE LOWER('%$nopo%')";
+    if ($nopo != "") $pocode = "AND LOWER(d.other_reff_code) LIKE LOWER('%$nopo%')";
 
     if ($supinv != "") $supin = "AND a.other_code = '$supinv'";
 
@@ -242,6 +243,7 @@ class finance_ap extends modules
               	$supin
               	$suppx
               	$filt
+		$pocode
 
             GROUP BY DATE(aa.trans_date), DATE(aa.reff_date), a.reff_code, c.nama_supp, a.other_code, -- a.other_reff_code
               mystat,
