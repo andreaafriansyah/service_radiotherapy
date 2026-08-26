@@ -427,8 +427,10 @@
             <td class="label" valign="top">{Untuk pembayaran}</td>
             <td id="mypayfor">
               <p {DISP_PRINT}>{TEXT_BAYAR}</p>
-              <textarea {DISP_NO_PRINT} name="ket" id="ket2" cols="45" rows="5" style="width:100%;"
+              <!-- PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] START -->
+              <textarea {DISP_NO_PRINT} {DISABLED_KET} name="ket" id="ket2" cols="45" rows="5" style="width:100%;"
                 onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea>
+              <!-- PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] END -->
             </td>
           </tr>
         </table>
