@@ -9786,6 +9786,12 @@ if ($this->S['userdata']->pid == 1) {
 						if(op.document.getElementById('txtprint')){
 							op.document.getElementById('txtprint').textContent = 'ASLI';
 						}
+						// PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] START
+						if(op.document.getElementById('ket2')){
+							op.document.getElementById('ket2').removeAttribute('disabled');
+							op.document.getElementById('ket2').removeAttribute('readonly');
+						}
+						// PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] END
 					})();
 					// BG-225003-TC92084-kuitansi_copy_asli[AI] END
 					window.close();
