@@ -77,7 +77,7 @@ form fieldset div span{
 		console.log('wkwkw');
 		const bulanKoreksi2 = $('select[name=bulan_koreksi2]').val();
 		const tahunKoreksi2 = $('select[name=tahun_koreksi2]').val();
-		var autoKeterangan = "Reklasifikasi Persediaan berdasarkan stock ledger bulan "+getMonthName(bulanKoreksi2-1)+" tahun "+tahunKoreksi2+" – Auto Journal System.";
+		var autoKeterangan = "Reklasifikasi Persediaan berdasarkan stock RI RJ Bulan "+getMonthName(bulanKoreksi2-1)+" "+tahunKoreksi2+" – Auto Journal System";
 		$('#keterangan').val(autoKeterangan);
 	}
 	const getMonthName = (monthIndex) => {
