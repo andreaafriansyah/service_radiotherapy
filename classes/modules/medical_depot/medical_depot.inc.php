@@ -16466,7 +16466,7 @@ ORDER BY
 		$mnow2 = date('m');
     $y2 = $this->get_var('y2',date("Y"));
 
-    $rmonth2 = "<select name='bulan_koreksi2'>";
+    $rmonth2 = "<select name='bulan_koreksi2' onchange='perubahanKoreksi2()'>";
     for ($i=1; $i<=12;$i++)
     {
       $sel2 = '';
@@ -16490,7 +16490,7 @@ ORDER BY
           'CB_BULAN' => $rmonth,
 					'CB_TAHUN' => "<select name=\"tahun_koreksi\" class=\"textbox\">\r\n".dateparse::get_combo_option_year($y,date('Y')-1,date('Y')+3)."</select>\r\n",
 					'CB_BULAN2' => $rmonth2,
-          'CB_TAHUN2' => "<select name=\"tahun_koreksi2\" class=\"textbox\">\r\n".dateparse::get_combo_option_year($y2,date('Y')-1,date('Y')+3)."</select>\r\n",
+          'CB_TAHUN2' => "<select name=\"tahun_koreksi2\" class=\"textbox\" onchange='perubahanKoreksi2()'>\r\n".dateparse::get_combo_option_year($y2,date('Y')-1,date('Y')+3)."</select>\r\n",
           'NILAI' => number_format($nilai,2,',','.'),
           'NILAI_REAL' => $nilai,
           'COA_ASAL' => $cb_coa_asal,
