@@ -77,7 +77,7 @@ form fieldset div span{
 		console.log('wkwkw');
 		const bulanKoreksi2 = $('select[name=bulan_koreksi2]').val();
 		const tahunKoreksi2 = $('select[name=tahun_koreksi2]').val();
-		var autoKeterangan = "Reklasifikasi Persediaan berdasarkan stock ledger bulan "+getMonthName(bulanKoreksi2-1)+" tahun "+tahunKoreksi2+" – Auto Journal System ->ini untuk description transaksi jurnal otomatis persediaan RI dan RJ.";
+		var autoKeterangan = "Reklasifikasi Persediaan berdasarkan stock ledger bulan "+getMonthName(bulanKoreksi2-1)+" tahun "+tahunKoreksi2+" – Auto Journal System.";
 		$('#keterangan').val(autoKeterangan);
 	}
 	const getMonthName = (monthIndex) => {
@@ -130,7 +130,7 @@ form fieldset div span{
     </tr>
     <tr>
       <td class="label"></td>
-      <td colspan="3"><textarea name="keterangan" id="keterangan"></textarea></td>
+      <td colspan="3"><textarea name="keterangan" id="keterangan" readonly></textarea></td>
     </tr>
   </table>
   <br>
