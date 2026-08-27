@@ -8504,7 +8504,7 @@ class radiologi extends modules
  
   function sub_radiologi_list_order_edit_v2($base)/*{{{*/
   {	
-	//if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
+	# if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
 
   /*
 	if($this->S['userdata']->pid==-207) {
@@ -9053,7 +9053,7 @@ class radiologi extends modules
 	// kalau ngambil tarif itu, kalau udah di konfirmasi cari ke bill patient_row , kalau belum cari ke master data, jangan lupa cek periode_tarif
 	$sql = "SELECT ro.no_scan,ro.rsid,r.regpid, ro.roid, ro.romid, ro.jml_film as rojml_film, ro.is_cito, ro.tgl_order, ro.tgl_selesai, ro.diagnosa, ro.mpaid, 
 				   rs.jenis_periksa, rs.jml_film as rsjml_film, rs.group_kode_brg, ro.diagnosa,
-				   rg.rad_group_name, bpr.totbil as tarif_bill, bpr.bpid, hc.class_name,
+				   rg.rad_group_name, SUM(bpr.amount+bpr.potongan+bpr.discount) as tarif_bill, bpr.bpid, hc.class_name,
 					ro.is_notread,ro.doc_op, rg.rgrid, COALESCE(sla.is_second_lock, 'f') AS is_second_lock,
 					ro.hcid, r.fgid, ro.jenis_film, ro.mapid,
 					ro.pacs_status,ro.pacs_study_link, ro.jml_cd
@@ -9062,15 +9062,22 @@ class radiologi extends modules
 					rs.kode_rad_loinc, ro.kesimpulan
 			FROM radiologi_order ro 
 				INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
-				INNER JOIN (SELECT regpid,fgid,is_inpatient FROM regpatient) r ON ro.regpid = r.regpid 
-				INNER JOIN (SELECT rgrid, rad_group_name 
-							FROM radiologi_group) rg ON rg.rgrid = rs.rgrid
-				LEFT JOIN (SELECT bill_id, regpid, bphid, bpid, SUM(amount+potongan+discount) as totbil
-						   FROM bill_patient_row
-						   GROUP BY bill_id, regpid, bphid, bpid) bpr ON (bpr.bill_id=ro.roid AND bpr.regpid=ro.regpid AND bpr.bphid=5)
-				LEFT JOIN (SELECT hcid, class_name FROM hotel_class) hc ON hc.hcid = COALESCE(ro.hcid,0) 
-				LEFT JOIN (SELECT roid, is_second_lock FROM second_lock_abvs) sla ON sla.roid=ro.roid
+				INNER JOIN regpatient r ON ro.regpid = r.regpid 
+				INNER JOIN radiologi_group rg ON rg.rgrid = rs.rgrid
+				LEFT JOIN bill_patient_row bpr ON (bpr.bill_id=ro.roid AND bpr.regpid=ro.regpid AND bpr.bphid=5)
+				LEFT JOIN hotel_class hc ON hc.hcid = COALESCE(ro.hcid,0) 
+				LEFT JOIN second_lock_abvs sla ON sla.roid=ro.roid
 			WHERE ro.romid = '$romid'
+			GROUP BY
+				ro.no_scan,ro.rsid,r.regpid, ro.roid, ro.romid, ro.jml_film, ro.is_cito, ro.tgl_order, ro.tgl_selesai, ro.diagnosa, ro.mpaid, 
+       				rs.jenis_periksa, rs.jml_film, rs.group_kode_brg, ro.diagnosa,
+       				rg.rad_group_name, bpr.bpid, hc.class_name,
+        			ro.is_notread,ro.doc_op, rg.rgrid, COALESCE(sla.is_second_lock, 'f'),
+        			ro.hcid, r.fgid, ro.jenis_film, ro.mapid,
+        			ro.pacs_status,ro.pacs_study_link, ro.jml_cd
+        			, ro.is_kritis
+        			,ro.pacs_status,ro.pacs_study_link, ro.jml_cd,
+        			rs.kode_rad_loinc, ro.kesimpulan
 			ORDER BY ro.roid";
 	//echo "<pre>$sql</pre>";
 	$rs = $base->dbquery($sql);	
