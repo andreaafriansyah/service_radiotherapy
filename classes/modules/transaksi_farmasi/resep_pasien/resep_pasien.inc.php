@@ -8670,6 +8670,8 @@ class resep_pasien extends transaksi_farmasi
     'cmd'       =>  $this->get_var('cmd'),
     'act'       =>  $this->get_var('act'),
     'vtipe_rawat'   =>  $tipe_rawat,
+    'V_BTN_ERESEP'                  => ($tipe_rawat == 'op') ? '' : 'none', //tid : 136227
+    'V_BTN_ERESEPIP'                  => ($tipe_rawat == 'op') ? 'none' : '', //tid : 136717
     'c1'        =>  $c1,
     'c2'        =>  $c2,
     'c3'        =>  $c3,
@@ -8870,6 +8872,8 @@ class resep_pasien extends transaksi_farmasi
         'Jenis Kelamin' => $base->getLang('Jenis Kelamin'),
         'Tanggal Lahir / Usia' => $base->getLang('Tanggal Lahir / Usia'),
         'JEN_PAS' => $base->getLang('Jenis Pasien'),
+	'IS_NOTIF_OP' => $base->dbGetOne("select data from configs_rs cr where confname ='notifikasi_farmasi_op'"),//tid : 136227
+        'IS_NOTIF_IP' => $base->dbGetOne("select data from configs_rs cr where confname ='notifikasi_farmasi_ip'"),//tid : 136717
   ));
   
   return $tpl;
@@ -15940,7 +15944,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_print_penjualan_resep ($base) /*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $from = $this->get_var('from');
     if ($from == 'telaah'){
@@ -15956,7 +15960,15 @@ class resep_pasien extends transaksi_farmasi
     $tpl->defineDynamicBlock($dynamic_block);
     $kode_trans = $this->get_var('kode_trans');
 
-    $cek_otc = $base->dbgetone("SELECT asal_pasien FROM transaksi WHERE kode_trans = $kode_trans");
+    #Ridwan - Optimalisasi 25 Agustus 2026
+    $sql_header_resep = "SELECT * FROM transaksi WHERE kode_trans = $kode_trans";
+    $rs_header_resep = $base->dbQuery($sql_header_resep);
+
+    #Ridwan - Optimalisasi 25 Agustus 2026
+    #$cek_otc = $base->dbgetone("SELECT asal_pasien FROM transaksi WHERE kode_trans = $kode_trans");
+    $cek_otc   = $rs_header_resep->fields['asal_pasien'];
+    $regpidnya = $rs_header_resep->fields['noreg']; 	
+
     //echo $cek_otc;
     $tpl->assign(array(
       'TITLE'         => $from == 'copy' ? $base->getLang('Copy Resep'): $base->getLang('Penjualan Resep'),
@@ -15991,7 +16003,9 @@ class resep_pasien extends transaksi_farmasi
             WHERE a.kode_trans={$kode_trans}";
     */
 
-    $cek_kode_trans_daily = $base->dbGetOne("SELECT COALESCE(kode_trans_daily, 0) FROM transaksi WHERE kode_trans = $kode_trans");
+    #Ridwan - Optimalisasi 25 Agustus 2026	
+    #$cek_kode_trans_daily = $base->dbGetOne("SELECT COALESCE(kode_trans_daily, 0) FROM transaksi WHERE kode_trans = $kode_trans");
+    $cek_kode_trans_daily  = intval($rs_header_resep->fields['kode_trans_daily']);	
 
     if ( $cek_kode_trans_daily > 0 && $from == 'copy' )
     {
@@ -16335,6 +16349,7 @@ LEFT JOIN (
         regpid,
         data
     FROM patient_alergi
+    WHERE regpid = ".$regpidnya."	
     ORDER BY regpid, palid DESC
 ) alergi
   ON alergi.regpid = d.regpid
@@ -16345,6 +16360,7 @@ LEFT JOIN (
         weight,
         height
     FROM patient_vital_signs
+    WHERE regpid = ".$regpidnya."	
     ORDER BY regpid, pvsid DESC
 ) vital
   ON vital.regpid = d.regpid
@@ -18324,7 +18340,7 @@ ORDER BY
 
     function sub_print_copy_resep_baru ($base) /*{{{*/
   {
-    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('print_penjualan_resep.html');
 
@@ -18354,6 +18370,11 @@ ORDER BY
 
     $this->info_rs($base, $tpl);
 
+    #Ridwan - Optimalisasi 25 Agustus 2026
+    $sql_header_resep = "SELECT * FROM transaksi_daily WHERE kode_trans = $kode_trans";
+    $rs_header_resep = $base->dbQuery($sql_header_resep);	
+    $regpidnya = $rs_header_resep->fields['noreg'];
+
     $sql = "SELECT (CASE WHEN d.current_dept_nr = 57 THEN
             'INSTALASI FARMASI'
           ELSE
@@ -18381,17 +18402,19 @@ ORDER BY
 	LEFT JOIN vhotel_allbed xx ON xx.hbid = d.current_bed_nr
 	LEFT JOIN insurance_firm if ON if.ifirm_id = d.ifirm_id
 	LEFT JOIN person cd ON a.kode_dr = cd.pid
-	LEFT JOIN department dp ON d.current_dept_nr = dp.did
+	INNER JOIN department dp ON d.current_dept_nr = dp.did
 	-- ambil alergi terakhir
 	LEFT JOIN (
     		SELECT DISTINCT ON (regpid) regpid, data
     		FROM patient_alergi
-	    	ORDER BY regpid, palid DESC
+		WHERE regpid = '".$regpidnya."'
+		ORDER BY regpid, palid DESC
 	) pa ON pa.regpid = d.regpid
 	-- ambil vital sign terakhir (bb & tb)
 	LEFT JOIN (
 	    	SELECT DISTINCT ON (regpid) regpid, weight, height
-	    	FROM patient_vital_signs
+		FROM patient_vital_signs
+		WHERE regpid = '".$regpidnya."'
     		ORDER BY regpid, pvsid DESC
 	) pvs ON pvs.regpid = d.regpid
         WHERE a.kode_trans = $kode_trans
