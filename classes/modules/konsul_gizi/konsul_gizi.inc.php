@@ -5469,7 +5469,7 @@ else
 
 	function sub_list_etiket_gizi_ranap($base)
 	{
-		#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$dt  = new dateparse;
 		$tpl = $base->_get_tpl('list_etiket_gizi_ranap_new2.html');
 
@@ -5684,8 +5684,8 @@ else
 				}
 			}
 
-			if ($diet != '')            $addsql2 .= " g.mdid LIKE '%{$diet}%' AND ";
-			if ($bentuk_makanan != '')  $addsql2 .= " g.bentuk_makanan = '{$bentuk_makanan}' AND ";
+			if ($diet != '')            $addsql2 .= " a.regpid IN (SELECT m.regpid FROM makanan m WHERE m.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = m.regpid) AND m.mdid LIKE '%{$diet}%') AND ";
+                        if ($bentuk_makanan != '')  $addsql2 .= " a.regpid IN (SELECT m.regpid FROM makanan m WHERE m.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = m.regpid) AND m.bentuk_makanan = '{$bentuk_makanan}') AND ";
 
 			$sql = "SELECT * FROM (
 					SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
@@ -6032,7 +6032,7 @@ else
 
 				if (!$has_food) {
 					$bg = '#ffafb0'; // Pink : belum ada order makanan sama sekali
-				} elseif ($is_changed && !$has_food_for_latest) {
+				} elseif ($is_changed) {
 					$bg = '#FFFF99'; // Kuning: ada perubahan, belum input menu untuk order terbaru
 				} else {
 					$bg = '';        // Putih : perubahan sudah direspon (sudah input menu)
