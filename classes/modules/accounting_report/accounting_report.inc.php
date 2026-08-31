@@ -17563,11 +17563,6 @@ ORDER BY nama_dokter";
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 				,CASE
 
-				-- SELISIH PERHITUNGAN KLAIM (Berdasarkan COA)
-                                        WHEN ba.coacode IN ('499010101', '499020101') THEN 'Corporate/Government'
-                                        WHEN ba.coacode IN ('499010102', '499020102') THEN 'Corporate Insurance'
-                                        WHEN ba.coacode IN ('499010103', '499020103') THEN 'Pribadi'
-				
 				-- BPJS KESEHATAN (Berdasarkan COA)
 						WHEN ba.coacode IN ('499010104', '499010105', '499020104', '499020105') 
 						THEN 'BPJS Kesehatan'
