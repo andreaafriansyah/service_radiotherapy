@@ -418,8 +418,10 @@ class patient_cancel extends modules
 
      $sqlx[8] = "DELETE FROM plasma_single_antrian_checkin WHERE regpid = '$regpid'";
 
+     $sqlx[9] = "DELETE FROM makanan_extra WHERE idmak IN (SELECT idmak FROM makanan WHERE regpid = '$regpid')";
+
     //delete regpatient
-     $sqlx[9] = "DELETE FROM regpatient WHERE regpid='$regpid'";
+     $sqlx[10] = "DELETE FROM regpatient WHERE regpid='$regpid'";
     //set deposit to 0 ==== do not do this ... [Tue May 11 10:10:16 WIT 2004]
     ////$sqlx[2] = "UPDATE person SET deposit=0 WHERE pid='$pid'";
     //insert to regcancel
@@ -430,7 +432,7 @@ class patient_cancel extends modules
       $record['repaid_by']   =  $_SESSION['userdata']->pid;
       $record['repaid_date'] = $record['cancel_date'];
     }
-     $sqlx[10] = $base->db->getInsertSQL($rs,$record);
+     $sqlx[11] = $base->db->getInsertSQL($rs,$record);
 /* // done in kasir.inc.php
     //update deposit is_taken
     $sqlx[4] = "UPDATE bill_patient_deposit SET is_taken='t',modify_id='{$_SESSION['userdata']->pid}',modify_time=NOW() WHERE pid='$pid'";
