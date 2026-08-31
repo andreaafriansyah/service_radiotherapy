@@ -12869,7 +12869,7 @@ $pilih		= "";
 
             $addsql = $addsql . ' ' . $addsql1 . ' ' . $addsql3;
             $sql = "SELECT a.po_id, a.kode_spbgb AS kode_po, c.nama_supp, a.totalall, b.gcid, 
-                       b.curr_rate, g.isocode, g.fmtcode, a.tgl_spbgb AS tgl_po, c.coid, a.keterangan, a.term
+                       b.curr_rate, g.isocode, g.fmtcode, a.tgl_spbgb AS tgl_po, c.coid, a.keterangan, a.term, a.ongkir
                 FROM spb_gudang_besar a
                 INNER JOIN spb_gudang_besar_d b ON (a.po_id=b.po_id)
                 INNER JOIN mst_supplier c ON (a.kode_supp=c.kode_supp {$addsql1})
@@ -12945,14 +12945,22 @@ $pilih		= "";
                     }
                 }
 
-                $tpl->AssignDynamic('row', array('VNO' => ++$no, 'VKODEPO' => $rs->fields['kode_po'],
-                    'VPO_ID' => $rs->fields['po_id'], 'VTGL' => date('d-m-Y', strtotime($rs->fields['tgl_po'])),
-                    'VCOID' => $rs->fields['coid'], 'VGCID' => $rs->fields['gcid'], 'VCURR_RATE' =>
-                    $rs->fields['curr_rate'], 'VCURR' => $rs->fields['isocode'], 'VFMT_CURR' => $rs->
-                    fields['fmtcode'], 'VSUPP' => $rs->fields['nama_supp'], 'VKET' => $rs->fields['keterangan'],
-                    'VTOTAL' => $rs->fields['totalall'], 
-										'VTOTAL2' => $this->format_money($base,$rs->fields['totalall']),
-                    'VNAMAOBAT' => $nama_obat,
+		$tpl->AssignDynamic('row', array(
+			'VNO' => ++$no,
+			'VKODEPO' => $rs->fields['kode_po'],
+                    	'VPO_ID' => $rs->fields['po_id'],
+			'VTGL' => date('d-m-Y', strtotime($rs->fields['tgl_po'])),
+                    	'VCOID' => $rs->fields['coid'],
+			'VGCID' => $rs->fields['gcid'],
+			'VCURR_RATE' => $rs->fields['curr_rate'],
+			'VCURR' => $rs->fields['isocode'],
+			'VFMT_CURR' => $rs->fields['fmtcode'],
+			'VSUPP' => $rs->fields['nama_supp'],
+			'VKET' => $rs->fields['keterangan'],
+                    	'VTOTAL' => $rs->fields['totalall'],
+			'VTOTAL2' => $this->format_money($base,$rs->fields['totalall']),
+			'VNAMAOBAT' => $nama_obat,
+			'VONGKIR' => $rs->fields['ongkir']
                 ));
 
                 $tpl->parseConcatDynamic('row');
