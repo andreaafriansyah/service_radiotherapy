@@ -5659,21 +5659,34 @@ else
 				)";
 			}
 
+			$sql_last_idmak = "(SELECT regpid, MAX(idmak) AS max_idmak FROM makanan GROUP BY regpid)";
 
 			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
 			if ($waktu_val == 7) {
 				// Minum Malam bersumber dari makanan_extra.jenis_minuman (bukan makanan_d)
-				$addsql2 = "a.regpid IN(SELECT mk.regpid FROM makanan mk JOIN makanan_extra me ON mk.idmak = me.idmak WHERE mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = mk.regpid) AND COALESCE(me.jenis_minuman, '') <> '' GROUP BY mk.regpid) AND ";
+				$addsql2 = "a.regpid IN(SELECT mk.regpid FROM makanan mk
+                                        JOIN makanan_extra me ON mk.idmak = me.idmak
+                                        JOIN $sql_last_idmak lm ON lm.regpid = mk.regpid AND lm.max_idmak = mk.idmak
+                                        WHERE COALESCE(me.jenis_minuman, '') <> '' GROUP BY mk.regpid) AND ";
 			} elseif ($waktu_val) {
 			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
 				if ($this->get_var('menu')) {
-					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND a.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid) AND b.waktu_d = " . $waktu_val . " AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
+					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a
+                                                JOIN makanan_d b ON a.idmak = b.idmak
+                                                JOIN $sql_last_idmak lm ON lm.regpid = a.regpid AND lm.max_idmak = a.idmak
+                                                WHERE b.waktu_d = " . $waktu_val . " AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
 				} else {
-					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND a.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid) AND b.waktu_d = " . $waktu_val . " GROUP BY a.regpid) AND ";
+					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a
+                                                JOIN makanan_d b ON a.idmak = b.idmak
+                                                JOIN $sql_last_idmak lm ON lm.regpid = a.regpid AND lm.max_idmak = a.idmak
+                                                WHERE b.waktu_d = " . $waktu_val . " GROUP BY a.regpid) AND ";
 				}
 			} else {
 				if ($this->get_var('menu')) {
-					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND a.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid) AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
+					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a
+                                                JOIN makanan_d b ON a.idmak = b.idmak
+                                                JOIN $sql_last_idmak lm ON lm.regpid = a.regpid AND lm.max_idmak = a.idmak
+                                                WHERE b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
 				}
 			}
 
