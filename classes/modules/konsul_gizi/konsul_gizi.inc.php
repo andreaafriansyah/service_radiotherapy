@@ -3296,38 +3296,39 @@ function sub_list_hasil($base)/*{{{*/
 		 	
 	  
         //if ($this->get_var('isSubmitted', null) !== null) {
-        if ($this->get_var('act') == 1) 
-		{        	
-		if($this->get_var('name')!=""){
-	        	foreach($this->get_var('name') as $row => $data)
-				{
-	        		$paket_item = serialize($this->get_var('name'));        		        		
-					//$paket_test = 
-					
-				}		
-			
-								
-			$sql = 'INSERT INTO mst_menu('.
-	                      	'menu_cat_id, nama,waktu, harga, harga_p, unit_cost, paket_item, keterangan, status, is_tersedia, create_id, modify_id'.')'.
-	                   	'VALUES('.
-	                        sprintf("%d,'%s','%d', '%s', '%s', '%s', '%s', '%s', '%s', %d, %d",
-	                                $this->get_var('menu_cat_id'),pg_escape_string($nama),$this->get_var('time',''), $harga, $harga_p, $unit_cost, $paket_item,
-	                                pg_escape_string($ket), pg_escape_string($status),
-	                                $tersedia, $_SESSION['userdata']->pid,
-	                                $_SESSION['userdata']->pid).
-	                   ')';
-	            $base->dbQuery($sql);
-		}
-            
-            $url = 'http://'. $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'].'?mod=konsul_gizi_menu&cmd=manage_menu_list&'. MYSID;
-            if (!headers_sent()) 
-			{
-            	//die();
-                @header('Location: ' . $url);
-            }
-     
-	 
-	    }
+
+	if ($this->get_var('act') == 1)
+                {
+                        $paket_item = ($this->get_var('name') != "")
+                                ? serialize($this->get_var('name'))
+                                : '';
+
+                        $sql = 'INSERT INTO mst_menu('.
+                                'menu_cat_id, nama, waktu, harga, harga_p, unit_cost, paket_item, keterangan, status, is_tersedia, create_id, modify_id'.')'.
+                                'VALUES('.
+                                sprintf("%d,'%s','%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', %d, %d",
+                                        $this->get_var('menu_cat_id'), pg_escape_string($nama), $this->get_var('time',''), $harga, $harga_p, $unit_cost, $paket_item,
+                                        pg_escape_string($ket), pg_escape_string($status),
+                                        $tersedia, $_SESSION['userdata']->pid,
+                                        $_SESSION['userdata']->pid).
+                                        ')';
+
+                        $base->dbQuery($sql);
+
+                        if (!empty($base->db->debug)) {
+                                die('SQL: ' . $sql . '<br>Error: ' . $base->db->ErrorMsg());
+                        }
+
+                        $url = 'http://'. $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'].'?mod=konsul_gizi_menu&cmd=manage_menu_list&'. MYSID;
+
+                        if (!headers_sent()) {
+                                echo '<script language="JavaScript">alert("Data menu berhasil disimpan"); window.location.href="' . $url . '";</script>';
+                                exit;
+                        } else {
+                                echo '<meta http-equiv="refresh" content="0;url=' . $url . '">Data berhasil disimpan, mengalihkan...';
+                                exit;
+                        }
+	}
 
         $this->tpl = &$tpl;
     }
@@ -8830,6 +8831,7 @@ else
 			'MAKAN MALAM' => 2,
 			'SNACK PAGI'  => 4,
 			'SNACK SORE'  => 5,
+			'SNACK MALAM' => 6,
 		];
 
 		// Ambil semua menu bernama "$target_menu" beserta kategorinya (1 query, mid tidak di-hardcode)
