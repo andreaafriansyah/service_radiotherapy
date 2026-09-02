@@ -1118,22 +1118,23 @@ function set_restore_obj(type,p,ret=''){
 				</div>
 			</fieldset>
 		</div>
-		<table width="100%" class="typ1 strp">
+		<div style="overflow-x: auto; width: 100%;">
+		<table width="100%" class="typ1 strp" style="table-layout: auto; min-width: 1200px;">
 			<thead class="multi-header">
 				<tr>
-					<th width="5%"  rowspan="2" />{NO}</td>
-					<th width="20%" align="center"  rowspan="2">{NAMA_PASIEN}</th>
+					<th width="3%"  rowspan="2" />{NO}</td>
+					<th width="15%" align="center"  rowspan="2">{NAMA_PASIEN}</th>
 					<th width="10%" align="center"  rowspan="2">{{No Registrasi}}</th>
 					<th width="7%" align="center"  rowspan="2">{{No SEP}}</th>
 					<th width="7%" align="center"  rowspan="2">{PAYMENT_DATE}</th>
-					<th width="9%" align="center"  rowspan="2">{DUE_DATE}</th>
-					<th width="10%" align="center"  rowspan="2">{TOTAL_HUTANG}</th>
+					<th width="7%" align="center"  rowspan="2">{DUE_DATE}</th>
+					<th width="9%" align="center"  rowspan="2">{TOTAL_HUTANG}</th>
 					<th align="center"  rowspan="2" width="35%">{FUNGSI}<div><input id="checkAll" type="checkbox" onClick="chk_all_row(this.checked);"></div></th>
 					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
-					<th align="center" rowspan="2" width="12%">Status E-Sign</th>
+					<th align="center" rowspan="2" width="10%">Status E-Sign</th>
 					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
-					<th width="10%" align="center"  rowspan="2">Diskon Pasien</th>
-					<th width="10%" align="center"  rowspan="2">Total</th>
+					<th width="11%" align="center"  rowspan="2">Diskon Pasien</th>
+					<th width="11%" align="center"  rowspan="2">Total</th>
 					<th colspan="5" align="center"  >Due Date Period (in days)</th>
 					<th rowspan="2">Cancel ?</th>
 				</tr>
@@ -1213,7 +1214,7 @@ function set_restore_obj(type,p,ret=''){
 				<td align="right" nowrap style="{DISP_REKAP1}">
 					
 				<input type="checkbox" class="paid[{GAAID}]" name="paid[{GAJID}]" data-gajid="{GAJID}" data-gaaid="{GAAID}" value="t" onClick="update_total('paid_amount[{GAJID}]','paid[{GAJID}]',true)" id="paid[{GAJID}]" />
-				<input type=text size="9" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" class="real_paid_amount[{GAAID}]" value="0" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return cek_angka(event);" style="width:85%" onchange="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+				<input type=text style="width: 100%; min-width: 100px; box-sizing: border-box; text-align: right;" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" class="real_paid_amount[{GAAID}]" value="0" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return cek_angka(event);" style="width:85%" onchange="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
 				<input type=hidden name="tmp_paid_amount[{GAJID}]" value="0" id="tmp_paid_amount[{GAJID}]" class="tmp_paid_amount[{GAAID}]">
 				<input type=hidden name="paid_amount[{GAJID}]" id="paid_amount[{GAJID}]" value="{VAMOUNT}" class="paid_amount[{GAAID}]">
 				<input type=hidden name="gajidna[]" value="{GAJID}" class="gajidna[{GAAID}]">
@@ -1226,10 +1227,10 @@ function set_restore_obj(type,p,ret=''){
 				<td>&nbsp;</td>
 				<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 				<td align="right" nowrap style="{DISP_REKAP1}">
-					<input type=text size="9" name="discount_paid_amount[{GAJID}]" id="discount_paid_amount[{GAJID}]" class="diskondong_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+					<input type=text style="width: 100%; min-width: 100px; box-sizing: border-box; text-align: right;" name="discount_paid_amount[{GAJID}]" id="discount_paid_amount[{GAJID}]" class="diskondong_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
 				</td>
 				<td align="right" nowrap style="{DISP_REKAP1}">
-					<input type=text size="9" name="total_amount[{GAJID}]" id="total_amount[{GAJID}]" class="totamount_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+					<input type=text style="width: 100%; min-width: 100px; box-sizing: border-box; text-align: right;" name="total_amount[{GAJID}]" id="total_amount[{GAJID}]" class="totamount_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
 				</td>
 				<td align="right" nowrap>{up0}</td>
 				<td height="25" align="right" nowrap>{up1}</td>
@@ -1345,6 +1346,7 @@ function set_restore_obj(type,p,ret=''){
 				</tr>
 			</tfoot>
 		</table>
+		</div>
 		<footer>
 			<div class="left">
 				<input class="btn btn-default" type="button" name="doCancel" value="Pembatalan Tagihan" onclick="cancel_invoice(frmx);" />
