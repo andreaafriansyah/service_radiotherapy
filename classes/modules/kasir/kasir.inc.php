@@ -23647,7 +23647,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-        // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
@@ -23793,9 +23793,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                                                                                         ELSE '-'
                                                                                 END AS tipe_sales
 										
-                    FROM bill_patient_row a
+		    FROM bill_patient bp
+                    JOIN bill_patient_row a ON a.bpid = bp.bpid
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
+		    LEFT JOIN bill_patient_payment bpp ON bpp.bpid = bp.bpid
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
                     LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
@@ -23817,9 +23819,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                                                         AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
                                         LEFT JOIN insurance_firm corp_f ON (b.coorperate_id = corp_f.ifirm_id
                                                         AND icr.corporate_source = 'insurance_firm')
-                                        -- E: Coorporate Insurance	
+					-- E: Coorporate Insurance	
                     WHERE 1=1--b.is_inpatient IS TRUE
-                    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
+                    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE coalesce(bpp.pay_date, bp.bill_date) END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
                     GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), ft.type_name , ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source
