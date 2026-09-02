@@ -4975,6 +4975,134 @@ WHERE A.did=0";
     //$this->sub_patient_admit_detail($base);
     }/*}}}*/
 
+		// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+		/**
+		 * Auto-link item auto charge (Administrasi & Konsultasi Dokter) hasil registrasi
+		 * ke paket perawatan yang baru dipilih saat regis, tanpa membuat baris baru.
+		 * Hanya dihubungkan kalau master tindakan/administrasi persis sama dengan yang
+		 * ada di detail paket (paket_rawat_detail) - kalau beda, dibiarkan di luar paket.
+		 */
+		private function _auto_confirm_paket_autocharge($base, $regpid, $paket_list, $is_inpatient)/*{{{*/
+		{
+			if (empty($paket_list) || !is_array($paket_list)) return;
+
+			foreach ($paket_list as $pkt)
+			{
+				$ppid = $pkt['ppid'];
+				$prid = $pkt['prid'];
+				$hcid = intval($pkt['hcid']);
+				$fgid = intval($pkt['fgid']);
+
+				// administrasi (bphid = 1)
+				$sql = "SELECT bprid, base_id, numcount, coaid, coaid_cost
+						FROM bill_patient_row
+						WHERE regpid = ".$regpid." AND bphid = 1 AND COALESCE(is_paket,false) IS NOT TRUE";
+				$rs_admin = $base->dbquery($sql);
+
+				while (!$rs_admin->EOF)
+				{
+					$bprid_admin = $rs_admin->fields['bprid'];
+					$base_id     = $rs_admin->fields['base_id'];
+					$numcount    = $rs_admin->fields['numcount'];
+
+					$sql_detail = "SELECT * FROM paket_rawat_detail
+									WHERE prid = ".$prid." AND bphid = 1 AND item_id = ".$base_id." AND
+											COALESCE(hcid,0) = ".$hcid." AND COALESCE(fgid,1) = ".$fgid;
+					$rs_detail = $base->dbquery($sql_detail);
+
+					if ($rs_detail->fields['prdid'] > 0)
+					{
+						$recbpr = array();
+						$recbpr['is_paket']				= 't';
+						$recbpr['ppid']					= $ppid;
+						$recbpr['item_type']			= 1;
+						$recbpr['bill_type']			= 'n';
+						$recbpr['sales_rs']				= 0;
+						$recbpr['amount']				= 0;
+						$recbpr['potongan']				= 0;
+						$recbpr['discount']				= 0;
+						$recbpr['sales_paket']			= $rs_detail->fields['sales_rs'] * $numcount;
+						$recbpr['cost_dr']				= $rs_detail->fields['cost_dr'] * $numcount;
+						$recbpr['cost_jp']				= $rs_detail->fields['cost_jp'] * $numcount;
+						$recbpr['cost_other']			= $rs_detail->fields['cost_other'] * $numcount;
+						$recbpr['sales_bahp']			= $rs_detail->fields['sales_bahp'] * $numcount;
+						$recbpr['coaid_paket_sales']	= $rs_admin->fields['coaid'];
+						$recbpr['coaid_paket_cost']		= $rs_admin->fields['coaid_cost'];
+
+						$sql_upd = "SELECT * FROM bill_patient_row WHERE bprid = ".$bprid_admin;
+						$rs_upd  = $base->dbQuery($sql_upd);
+						$sqlu    = $base->db->getUpdateSql($rs_upd, $recbpr);
+						$base->dbquery($sqlu);
+					}
+
+					$rs_admin->movenext();
+				}
+
+				// konsultasi / tindakan (bphid = 3)
+				$sql = "SELECT t.ptid, t.ptiid, t.did, t.jumlah, b.bprid, b.coaid, b.coaid_cost
+						FROM patient_tindakan t
+							JOIN bill_patient_row b ON b.bphid = 3 AND b.bill_id = t.ptid
+						WHERE t.regpid = ".$regpid." AND COALESCE(t.is_tambahan_kasir,false) IS NOT TRUE AND
+								COALESCE(b.is_paket,false) IS NOT TRUE";
+				$rs_konsul = $base->dbquery($sql);
+
+				while (!$rs_konsul->EOF)
+				{
+					$ptid   = $rs_konsul->fields['ptid'];
+					$ptiid  = $rs_konsul->fields['ptiid'];
+					$did    = $rs_konsul->fields['did'];
+					$jumlah = $rs_konsul->fields['jumlah'];
+					$bprid_konsul = $rs_konsul->fields['bprid'];
+
+					$ptsid = $base->dbGetOne("SELECT k.ptsid
+												FROM poly_tdk_list_sub k JOIN poly_tdk_sub l ON k.ptsid = l.ptsid
+												WHERE k.ptiid = ".$ptiid." AND l.did = ".$did);
+
+					$sql_detail = "SELECT * FROM paket_rawat_detail
+									WHERE prid = ".$prid." AND bphid = 3 AND item_id = ".$ptiid." AND
+											COALESCE(ptsid,0) = ".intval($ptsid)." AND
+											COALESCE(hcid,0) = ".$hcid." AND COALESCE(fgid,1) = ".$fgid;
+					$rs_detail = $base->dbquery($sql_detail);
+
+					if ($rs_detail->fields['prdid'] > 0)
+					{
+						$mytype    = ($is_inpatient=='t') ? 'paket_tindakan_ranap' : 'paket_tindakan_rajal';
+						$coa_paket = $base->dbquery("SELECT coaid, coaid_cost FROM department_coa WHERE did = ".$did." AND mytype = '".$mytype."'");
+
+						$recbpr = array();
+						$recbpr['is_paket']				= 't';
+						$recbpr['ppid']					= $ppid;
+						$recbpr['item_type']			= 1;
+						$recbpr['bill_type']			= 'n';
+						$recbpr['sales_rs']				= 0;
+						$recbpr['amount']				= 0;
+						$recbpr['potongan']				= 0;
+						$recbpr['discount']				= 0;
+						$recbpr['sales_paket']			= $rs_detail->fields['sales_rs'] * $jumlah;
+						$recbpr['cost_dr']				= $rs_detail->fields['cost_dr'] * $jumlah;
+						$recbpr['cost_jp']				= $rs_detail->fields['cost_jp'] * $jumlah;
+						$recbpr['cost_other']			= $rs_detail->fields['cost_other'] * $jumlah;
+						$recbpr['sales_bahp']			= $rs_detail->fields['sales_bahp'] * $jumlah;
+						$recbpr['coaid_paket_sales']	= ($coa_paket->fields['coaid'] != '') ? $coa_paket->fields['coaid'] : $rs_konsul->fields['coaid'];
+						$recbpr['coaid_paket_cost']		= ($coa_paket->fields['coaid_cost'] != '') ? $coa_paket->fields['coaid_cost'] : $rs_konsul->fields['coaid_cost'];
+
+						$sql_upd = "SELECT * FROM bill_patient_row WHERE bprid = ".$bprid_konsul;
+						$rs_upd  = $base->dbQuery($sql_upd);
+						$sqlu    = $base->db->getUpdateSql($rs_upd, $recbpr);
+						$base->dbquery($sqlu);
+
+						$sql_pt = "SELECT * FROM patient_tindakan WHERE ptid = ".$ptid;
+						$rs_pt  = $base->dbQuery($sql_pt);
+						$sqlupt = $base->db->getUpdateSql($rs_pt, array('ppid' => $ppid));
+						$base->dbquery($sqlupt);
+					}
+
+					$rs_konsul->movenext();
+				}
+			}
+		}/*}}}*/
+		// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
+
     /** act admit pasien jalan */
 		function act_admit_jalan($base,$upid)/*{{{*/
 		{
@@ -5750,7 +5878,16 @@ WHERE A.did=0";
 					$rec_pkt['amount'] 			= $tarif;
 					$rec_pkt['ppkid']			= $ppkid;
 					$sqli_pkt[] = $base->db->getInsertSql($rs_pkt, $rec_pkt);
-					
+
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+					$paket_pasien_created[] = array(
+						'ppid' => $new_ppid,
+						'prid' => $kela,
+						'hcid' => $rec_pkt['hcid'],
+						'fgid' => $record['fgid'],
+					);
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
+
 					// bill_patient_row
 					$rec_p = array();
 					$rec_p['regpid'] 				= $newregpid;
@@ -6026,6 +6163,13 @@ WHERE A.did=0";
 				}
 			}
 			// End PCARE
+
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+			if ($ok && !empty($paket_pasien_created))
+			{
+				$this->_auto_confirm_paket_autocharge($base, $newregpid, $paket_pasien_created, $is_inpatient);
+			}
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 
 	      	if ($bridging_status != '')
 	      	{
