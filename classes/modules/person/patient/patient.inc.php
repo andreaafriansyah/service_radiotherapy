@@ -4986,11 +4986,18 @@ WHERE A.did=0";
 		{
 			if (empty($paket_list) || !is_array($paket_list)) return;
 
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+			// hcid utk cocokkan ke paket_rawat_detail HARUS pakai hcid efektif yang sama
+			// dengan yang dipakai layar List Konfirmasi Paket (paket.inc.php::sub_patient_package,
+			// $this->get_patient_default_hcid()) - bukan hcid mentah dari form registrasi,
+			// supaya predikat pencocokan konsisten dgn yang sudah ada.
+			$hcid = $this->get_patient_default_hcid($base, $regpid);
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
+
 			foreach ($paket_list as $pkt)
 			{
 				$ppid = $pkt['ppid'];
 				$prid = $pkt['prid'];
-				$hcid = intval($pkt['hcid']);
 				$fgid = intval($pkt['fgid']);
 
 				// administrasi (bphid = 1)
@@ -5883,7 +5890,6 @@ WHERE A.did=0";
 					$paket_pasien_created[] = array(
 						'ppid' => $new_ppid,
 						'prid' => $kela,
-						'hcid' => $rec_pkt['hcid'],
 						'fgid' => $record['fgid'],
 					);
 					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
