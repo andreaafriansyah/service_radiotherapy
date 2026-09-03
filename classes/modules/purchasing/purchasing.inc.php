@@ -1905,8 +1905,10 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 						'VSATR'   => $rs->fields['kode_satuan'],
 						'VITEMA'  => $rs->fields['nama_brg'],
 						'VJMLA'   => $rs->fields['jumlah_app'],
-						'VHRGA'   => $rs->fields['harga_app'],
-						'VDISC'   => $rs->fields['discount_app'],  
+						// PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+						'VHRGA'   => $this->format_money($base, $rs->fields['harga_app']),
+						'VDISC'   => $this->format_money($base, $rs->fields['discount_app']),
+						// PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
 						'VSUPA'   => $rs->fields['nama_supp'],
 						'VPM'   => $status_pm,
 						'VFM'   => $status_fm,
