@@ -7370,6 +7370,7 @@ class hotelservice extends modules
           $gender_id  = ($rs->fields['sex'] == 'm') ? '1' : '0';
           $titip_id = ($rs->fields['is_differ'] == 't' && $rs->fields['req_hcid'] > 0) ? '0' : '1';
           $is_in_id = ($rs->fields['is_in_dept'] == 't') ? '1' : '0';
+	  $color_gender = ($rs->fields['sex'] == 'm') ? '#4a90d9' : '#d54848';
 
           // 0=msh dirawat; 1=siap pulang/bill_created; 2=bill confirmaed;
           $icon = '';
@@ -7466,6 +7467,7 @@ class hotelservice extends modules
 		  'doctor' => $info == 'info' ? $doctor : '',
 		  'disp' => $info == 'info' ? '' : 'none',
 		  'onc' => $info == 'info' ? 'onclick="NewWindow(\'?mod=hotelservice_ajax&cmd=info_patient_bed&regpid='.$rs->fields['regpid'].'\', \'p_info\', 525, 450, \'no\');"' : '',
+		  'VCOLOR' => $color_gender,
         ));
 
         $hcid_new = $rs->fields['hcid'];
