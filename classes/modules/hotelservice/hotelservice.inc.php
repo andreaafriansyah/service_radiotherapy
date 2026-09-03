@@ -7382,7 +7382,11 @@ class hotelservice extends modules
 
                   if ($rs->fields['status'] == '2') $icon .= '<img src="images/icon/plus.gif" width="15px">';
           $img  = '"images/icon/psn'.$gender_id.'_'.$titip_id.'_'.$is_in_id.'.gif"';
-          $bed_img  = "bed_isi.png";
+		  if ($rs->fields['sex'] == 'm')  {
+			$bed_img  = "bed_isi.png";
+		  } else {
+			$bed_img = "bed_for_female.png";
+		  }
           $info  = "info";
           //$icon  = '<img src="images/star.gif" style="display:'.$display.'"><br><br>'.
 	//           $icon   .= "<div id='toolTipBox'></div> <img src=".$img." onClick=\"viewDetail('".$rs->fields['pid']."', '".$rs->fields['regpid']."','".$rs->fields['no_reg']."');\" onMouseOver=\"toolTip('$alt', '{$rs->fields['pid']}.{$rs->fields['photo']}', '{$rs->fields['pid']}.{$rs->fields['file_ktp']}', this);\" onMouseOut=\"toolTip();\">";
