@@ -9604,7 +9604,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 	    LEFT JOIN person d ON a.verif_by = d.pid
 	    LEFT JOIN person e ON a.modify_id = e.pid
             LEFT JOIN person doc ON a.create_id::integer = doc.pid
-            WHERE 1 = 1 $condition ORDER BY diagnosa_date DESC";
+            WHERE 1 = 1 $condition ORDER BY diagnosa_date DESC LIMIT 200";
       $r = $base->dbQuery($q);
 
       $data = array();
