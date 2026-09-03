@@ -5061,13 +5061,14 @@ WHERE A.did=0";
 					$jumlah = $rs_konsul->fields['jumlah'];
 					$bprid_konsul = $rs_konsul->fields['bprid'];
 
-					$ptsid = $base->dbGetOne("SELECT k.ptsid
-												FROM poly_tdk_list_sub k JOIN poly_tdk_sub l ON k.ptsid = l.ptsid
-												WHERE k.ptiid = ".$ptiid." AND l.did = ".$did);
-
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+					// cocokkan berdasarkan master tindakan (ptiid) - bukan ptsid, karena satu ptiid
+					// bisa punya beberapa ptsid (matrix per poli) yang berbeda dgn ptsid detail paket
+					// walau tindakannya sama persis (catatan task: yang menentukan cocok/tidak adalah
+					// master data tindakannya, bukan ptsid-nya)
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 					$sql_detail = "SELECT * FROM paket_rawat_detail
 									WHERE prid = ".$prid." AND bphid = 3 AND item_id = ".$ptiid." AND
-											COALESCE(ptsid,0) = ".intval($ptsid)." AND
 											COALESCE(hcid,0) = ".$hcid." AND COALESCE(fgid,1) = ".$fgid;
 					$rs_detail = $base->dbquery($sql_detail);
 
