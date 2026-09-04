@@ -52,6 +52,14 @@ function getEffectiveIdLuar()
 	return $('#fieldset_sub_tipe_luar').is(':visible') ? $('#sub_tipe_luar').val() : $('#id_luar').val();
 }
 
+// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+// individu_perujuk (hidden) selalu ikut teks Nama Perujuk yang sedang terpilih di #plnprid
+function syncIndividuPerujuk()
+{
+	$('#individu_perujuk').val($('#plnprid option:selected').text());
+}
+// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
 function renderSubTipeLuar()
 {
 	var tipeId = $('#id_luar').val();
@@ -97,6 +105,9 @@ function fetchPerujukLuar()
 				$('#telp_luar').val('');
 				$('#textarea').val('');
 				$('#plnprid').empty().append('<option value=""></option>');
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				syncIndividuPerujuk();
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			}
 		}, 'json'
 	);
@@ -120,6 +131,9 @@ function get_perujuk(id)
 				$plnprid.append('<option value="' + namaPerujukList[i].plnprid + '">' + namaPerujukList[i].nama + '</option>');
 			}
 			if (currentPlnprid) { $plnprid.val(currentPlnprid); currentPlnprid = ''; }
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			syncIndividuPerujuk();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
 			return false;
 		}, 'json'
@@ -234,7 +248,10 @@ $(document).ready(function() {
 					<fieldset class="hlf" id="dokter_luar_rujuk">
 						<div>
 							<label id="cs-sentra2">Nama Dokter</label>
-							<select name="plnprid" id="plnprid" class="textbox"><option value=""></option></select>
+							<select name="plnprid" id="plnprid" class="textbox" onchange="syncIndividuPerujuk();"><option value=""></option></select>
+							<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+							<input type="hidden" name="individu_perujuk" id="individu_perujuk" value="">
+							<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 						</div>
 					</fieldset>
 					<fieldset class="hlf" id="fieldset_tipe_rs_luar" style="display:none;">

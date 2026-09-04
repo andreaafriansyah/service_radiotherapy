@@ -122,6 +122,15 @@ form fieldset div span{
 		return $('#fieldset_sub_tipe_luar').is(':visible') ? $('#sub_tipe_luar').val() : $('#id_luar').val();
 	}
 
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	// individu_perujuk_luar (hidden) selalu ikut teks Nama Perujuk yang sedang terpilih di #plnprid.
+	// Dinamai beda dari "individu_perujuk" karena nama itu sudah dipakai field lain di section Faskes BPJS (beda konteks).
+	function syncIndividuPerujuk()
+	{
+		$('#individu_perujuk_luar').val($('#plnprid option:selected').text());
+	}
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
 	function renderSubTipeLuar()
 	{
 		var tipeId = $('#id_luar').val();
@@ -157,6 +166,9 @@ form fieldset div span{
 				$('#telp_luar').val('');
 				$('#textarea').val('');
 				$('#plnprid').empty().append('<option value=""></option>');
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				syncIndividuPerujuk();
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			}, 'json'
 		);
 	}
@@ -1475,7 +1487,11 @@ function bpjs_sep_manual(is_checked) {
 					<fieldset class="hlf" id="dokter_luar_rujuk">
 						<div>
 							<label id="cs-sentra2">Nama Perujuk</label>
-							<select name="plnprid" id="plnprid" class="textbox"><option value=""></option></select>
+							<select name="plnprid" id="plnprid" class="textbox" onchange="syncIndividuPerujuk();"><option value=""></option></select>
+							<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+							<!-- nama "individu_perujuk_luar" (bukan "individu_perujuk") supaya tidak bentrok sama field Nama Perujuk milik section Faskes BPJS -->
+							<input type="hidden" name="individu_perujuk_luar" id="individu_perujuk_luar" value="{VIND_PERJ}">
+							<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 						</div>
 					</fieldset>
 					<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
@@ -1666,6 +1682,9 @@ function get_perujuk(id)
 				$plnprid.append('<option value="' + namaPerujukList[i].plnprid + '">' + namaPerujukList[i].nama + '</option>');
 			}
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			syncIndividuPerujuk();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
 			return false;
 		}, 'json'

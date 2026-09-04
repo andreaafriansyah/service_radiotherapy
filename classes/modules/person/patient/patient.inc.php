@@ -4319,9 +4319,13 @@ WHERE A.did=0";
             // kalau Asal Rujukan adalah parent (FASKES/KOMUNITAS), rdid yang dipakai harus sub tipe-nya (leaf)
             $sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
             $rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
-            // individu_perujuk (freetext) sudah tidak dipakai - Nama Perujuk sekarang dari mapping masterdata (plnprid)
-            $ref_ind_per = "";
             // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+            // individu_perujuk diisi otomatis dari teks Nama Perujuk yang dipilih di dropdown mapping (plnprid), bukan freetext manual lagi.
+            // Field-nya "individu_perujuk_luar" (bukan "individu_perujuk") karena nama itu sudah dipakai field lain
+            // di section Faskes BPJS pada template ini (beda konteks).
+            $ref_ind_per = $this->get_var('individu_perujuk_luar');
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
             $ref_int_dr = "";
 			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
 			$ref_spesialis = $this->get_var('specialist_id');
@@ -26293,6 +26297,9 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
             $ref_addr = "";
             $rdid = null;
             $ref_int_dr = $this->get_var('rujuk_id');
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+            $ref_ind_per = "";
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
         }elseif($rujukan == '2'){  //dr dari luar
             $ref_dr = "Dari Luar";
             $ref_name = $this->get_var('nama_luar');
@@ -26303,6 +26310,10 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
             $sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
             $rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
             // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+            // individu_perujuk diisi otomatis dari teks Nama Perujuk yang dipilih di dropdown mapping (plnprid), bukan freetext manual lagi
+            $ref_ind_per = $this->get_var('individu_perujuk');
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
             $ref_int_dr = "";
 
             // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
@@ -26336,11 +26347,17 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
             $ref_addr = "";
             $rdid = null;
             $ref_int_dr = "";
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+            $ref_ind_per = "";
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
         }
 
     $record['id_perujuk_luar'] = $this->get_var('plid', $plid);
 
     $record['referrer_name'] = $ref_name;
+        // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+        $record['referrer_individu_perujuk'] = $ref_ind_per;
+        // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
         $record['referrer_address'] = $ref_addr;
         if($ref_int_dr != '')$record['referrer_internal_dr'] = $ref_int_dr;
         $record['referrer_dr'] = $ref_dr;

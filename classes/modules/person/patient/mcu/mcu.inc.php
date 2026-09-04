@@ -1184,8 +1184,6 @@ class mcu extends patient
                 // nama_luar_alm adalah field Nama Institusi yang sebenarnya dipakai di template (bukan nama_luar,
                 // yang merupakan field lain milik section Faskes BPJS - beda konteks)
                 $ref_name = $this->get_var('nama_luar_alm');
-                // individu_perujuk (freetext) sudah tidak dipakai - Nama Perujuk sekarang dari mapping masterdata (plnprid)
-                $ref_ind_per = "";
                 $id_perujuk_luar = $this->get_var('id_perujuk_luar');
                 $ref_addr = $this->get_var('alm_luar');
                 // rdid yang disimpan harus leaf (Sub Asal Rujukan kalau ada), bukan Asal Rujukan mentah -
@@ -1193,6 +1191,10 @@ class mcu extends patient
                 $sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
                 $rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
                 // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+                // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+                // individu_perujuk diisi otomatis dari teks Nama Perujuk yang dipilih di dropdown mapping (plnprid), bukan freetext manual lagi
+                $ref_ind_per = $this->get_var('individu_perujuk');
+                // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
                 $ref_int_dr = "";
 		$ref_spesialis = $this->get_var('specialist_id');
                 break;
@@ -1252,7 +1254,10 @@ class mcu extends patient
         $rec_regpatient['is_perjanjian'] = ($is_perj != '') ? $is_perj : 'f';
         /*-----------------------------------------------------------*/
         $rec_regpatient['referrer_name'] = $ref_name;
-        $record['referrer_individu_perujuk'] = $ref_ind_per;
+        // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+        // perbaikan typo lama: sebelumnya nyasar ke $record (array lain yang tidak pernah dipakai), jadi tidak pernah tersimpan
+        $rec_regpatient['referrer_individu_perujuk'] = $ref_ind_per;
+        // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
         $rec_regpatient['referrer_address'] = $ref_addr;
         $rec_regpatient['referrer_dr'] = $ref_dr;
         $rec_regpatient['referrer_internal_dr'] = $ref_int_dr;

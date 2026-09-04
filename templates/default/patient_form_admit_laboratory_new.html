@@ -94,6 +94,14 @@
 		return $('#fieldset_sub_tipe_luar').is(':visible') ? $('#sub_tipe_luar').val() : $('#id_luar').val();
 	}
 
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	// individu_perujuk (hidden) selalu ikut teks Nama Perujuk yang sedang terpilih di #plnprid
+	function syncIndividuPerujuk()
+	{
+		$('#individu_perujuk').val($('#plnprid option:selected').text());
+	}
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
 	function renderSubTipeLuar()
 	{
 		var tipeId = $('#id_luar').val();
@@ -129,6 +137,9 @@
 				$('#telp_luar').val('');
 				$('#textarea').val('');
 				$('#plnprid').empty().append('<option value=""></option>');
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				syncIndividuPerujuk();
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			}, 'json'
 		);
 	}
@@ -1258,7 +1269,10 @@ $("#cari_param").result(function(event, data, formatted) {
         <fieldset class="fth" id="dokter_luar_rujuk">
           <div>
             <label id="cs-sentra2">Nama Perujuk</label>
-            <select name="plnprid" id="plnprid" class="textbox"><option value=""></option></select>
+            <select name="plnprid" id="plnprid" class="textbox" onchange="syncIndividuPerujuk();"><option value=""></option></select>
+            <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+            <input type="hidden" name="individu_perujuk" id="individu_perujuk" value="{VIND_PERJ}">
+            <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
           </div>
         </fieldset>
         <fieldset class="fth" id="fieldset_tipe_rs_luar" style="display:none;">
@@ -1426,6 +1440,9 @@ function get_perujuk(id)
         $plnprid.append('<option value="' + namaPerujukList[i].plnprid + '">' + namaPerujukList[i].nama + '</option>');
       }
       // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+      syncIndividuPerujuk();
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
       return false;
     }, 'json'
