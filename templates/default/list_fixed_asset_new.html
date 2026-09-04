@@ -131,7 +131,7 @@ $( document ).ready(function() {
         <footer>
 	    <input type="hidden" name="is_excel" value="" />
 	    <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.is_excel.value='';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.action='{ACTION}';document.login_form.submit();">
-	    <input class="btn btn-default" name="excel_button" type="button"  value=" {{Ekspor Ke Excel}} " onClick="document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.is_excel.value='t';document.login_form.action='{ACTIONEXCEL}';document.login_form.submit();">
+	    <input class="btn btn-default" name="excel_button" type="button"  value=" {{Ekspor Ke Excel}} " onClick="document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.is_excel.value='t';document.login_form.mod.value='{ACTIONEXCEL}';document.login_form.submit();">
         <input type="button" name="cetak_label" id="cetak_label" value="Print Label" class="btn btn-primary" onclick="NewWindow('cetak.php?mod=fixed_asset_noheader&cmd=print_label_fa&gfaid='+document.getElementById('isi_gfaid').value)">
             <!--input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.is_excel.value='';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();"-->
         </footer>
