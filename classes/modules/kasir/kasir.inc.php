@@ -23653,7 +23653,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
@@ -23722,7 +23722,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
-                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer, xx.tipe_sales,SUM(xx.rounding_akhir) as rounding_akhir, max(xx.tgl_pembayaran)
+                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer, xx.tipe_sales,SUM(xx.rounding_akhir) as rounding_akhir, max(xx.tgl_pembayaran) as tgl_pembayaran
 				  FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
