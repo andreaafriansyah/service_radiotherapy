@@ -683,15 +683,15 @@ if (rujukan === '2') {
 			$('#cs-sentra1').text('Nama Agency');
 			$('#cs-sentra2').text('Nama Agen Asuransi');
 			$('#fieldset_spesialis_luar').hide();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			$('#fieldset_alamat_luar').hide();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 		}
 
-		// Tipe RS hanya muncul kalau Sub Asal Rujukan yang dipilih persis "RUMAH SAKIT"
-		var subTipeLabel = $('#sub_tipe_luar option:selected').text();
-		if (subTipeLabel == 'RUMAH SAKIT') {
-			$('#fieldset_tipe_rs_luar').show();
-		} else {
-			$('#fieldset_tipe_rs_luar').hide();
-		}
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// Tipe RS dihilangkan dari form (dulu hanya muncul utk FASKES > RUMAH SAKIT, sekarang selalu hidden)
+		$('#fieldset_tipe_rs_luar').hide();
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 	}
 
 	function getEffectiveIdLuar()

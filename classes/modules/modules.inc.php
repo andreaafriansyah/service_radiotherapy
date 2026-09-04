@@ -1184,7 +1184,63 @@ class Modules
 
   }/*}}}*/
 
-  function exp2int($exp) 
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  /**
+   * Generic sender ke Sales Force - reusable oleh module manapun (Paket MCU, Paket Perawatan, dst).
+   * Endpoint URL disimpan di configs_rs (belum diisi karena URL resmi dari pihak Sales Force belum
+   * tersedia) - kalau kosong, langsung balas gagal tanpa mencoba curl, supaya modul pemanggil tetap
+   * bisa dites/dipakai sekarang dan tinggal jalan begitu endpoint-nya sudah dikonfigurasi.
+   *
+   * @param $service_code kode layanan (masih hardcode di modul pemanggil, blm ada dari Sales Force)
+   * @param $unit         kode unit (masih hardcode di modul pemanggil)
+   * @param $data         array of assoc array, isi sesuai kontrak field "data" yang diminta Sales Force
+   * @param $confname     nama baris di configs_rs yang menyimpan endpoint URL Sales Force
+   */
+  function send_to_salesforce($base, $service_code, $unit, $data, $confname = 'salesforce_api_endpoint')/*{{{*/
+  {
+    $endpoint = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '".pg_escape_string($confname)."'");
+    if (empty($endpoint))
+    {
+      return array(
+        'ok'  => false,
+        'msg' => 'Endpoint Sales Force belum dikonfigurasi (configs_rs.confname = '.$confname.').',
+      );
+    }
+
+    $body = array(
+      'serviceCode' => $service_code,
+      'unit'        => $unit,
+      'data'        => $data,
+    );
+
+    $session = curl_init($endpoint);
+    curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($session, CURLOPT_POST, true);
+    curl_setopt($session, CURLOPT_POSTFIELDS, json_encode($body));
+    curl_setopt($session, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+    curl_setopt($session, CURLOPT_TIMEOUT, 15);
+    $response  = curl_exec($session);
+    $http_code = curl_getinfo($session, CURLINFO_HTTP_CODE);
+    $curl_err  = curl_error($session);
+    curl_close($session);
+
+    if ($curl_err)
+    {
+      return array(
+        'ok'  => false,
+        'msg' => 'Gagal menghubungi Sales Force: '.$curl_err,
+      );
+    }
+
+    return array(
+      'ok'       => ($http_code >= 200 && $http_code < 300),
+      'msg'      => 'HTTP '.$http_code,
+      'response' => $response,
+    );
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+  function exp2int($exp)
   {
     list($mantissa, $exponent) = spliti("e", $exp);
     list($int, $dec) = split("\.", $mantissa);

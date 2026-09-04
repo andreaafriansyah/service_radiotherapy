@@ -54,15 +54,15 @@ function renderTipeRules()
       $('#label_nama').text('Nama Agency');
       $('#label_nama_dokter').text('Nama Agen Asuransi');
       $('#id_spesialis').hide();
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+      $('#fieldset_alamat').hide();
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
   }
 
-  // Tipe RS (c_type) hanya muncul kalau Sub Tipe yang dipilih persis "RUMAH SAKIT"
-  var subTipeLabel = $('#sub_tipe_perujuk option:selected').text();
-  if (subTipeLabel == 'RUMAH SAKIT') {
-      $('#c_type').show();
-  } else {
-      $('#c_type').hide();
-  }
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  // Tipe RS (c_type) dihilangkan dari form (dulu hanya muncul utk Sub Tipe RUMAH SAKIT, sekarang selalu hidden)
+  $('#c_type').hide();
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 }
 
 function renderTipe()

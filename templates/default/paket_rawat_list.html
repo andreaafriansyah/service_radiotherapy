@@ -7,6 +7,89 @@
         });
     });
 </script>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+<style>
+.loading-modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    z-index:999999;
+    justify-content:center;
+    align-items:center;
+}
+
+.loading-box{
+    background:#fff;
+    padding:25px 35px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+.spinner{
+    width:50px;
+    height:50px;
+    border:5px solid #e5e5e5;
+    border-top:5px solid #3498db;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:0 auto 15px;
+}
+
+.loading-text{
+    font-size:16px;
+    color:#333;
+    font-weight:bold;
+}
+
+@keyframes spin{
+    0%{
+        transform:rotate(0deg);
+    }
+    100%{
+        transform:rotate(360deg);
+    }
+}
+</style>
+<script>
+function showLoading(message){
+    document.querySelector('#loadingModal .loading-text').innerHTML =
+        message || 'Please wait...';
+
+    document.getElementById('loadingModal').style.display = 'flex';
+}
+
+function hideLoading(){
+    document.getElementById('loadingModal').style.display = 'none';
+}
+
+function sendPaketRawatToSalesforce(prids){
+    if (!prids || prids.length === 0) {
+        alert('Pilih dulu paket yang mau dikirim.');
+        return;
+    }
+
+    showLoading('Mengirim data ke Sales Force...');
+
+    $.post('?mod=paket_rawat_no_menu&cmd=send_paket_rawat_salesforce&{SID}', {prid: prids}, function(data){
+        hideLoading();
+        alert(data.msg || (data.ok ? 'Berhasil dikirim.' : 'Gagal dikirim.'));
+    }, 'json').fail(function(){
+        hideLoading();
+        alert('Gagal menghubungi server.');
+    });
+}
+
+function sendSelectedPaketRawatToSalesforce(){
+    var prids = $('.chk-sales-force:checked').map(function(){ return this.value; }).get();
+    sendPaketRawatToSalesforce(prids);
+}
+</script>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 <div class="general-container">
 
     <form name="fSearch" id="fSearch" method="post" class="forms">
@@ -30,12 +113,16 @@
         </footer>
     </form>
 
-
+    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+    <div class="padding-10" style="text-align:right;">
+        <input class="btn btn-default" name="" type="button" value="Kirim Terpilih ke Sales Force" onclick="sendSelectedPaketRawatToSalesforce();">
+    </div>
+    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 
 <table width="100%" class="typ1 strp">
 	<thead>
         <tr>
-            <th colspan="7">
+            <th colspan="8">
                 <img src="images/icon/rp.gif" width="16" height="16" border="0" align="absmiddle"> : Tarif Paket
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <img src="images/icon/data_medis.gif"  border="0"/> : Detail Paket
@@ -46,12 +133,15 @@
             </th>
         </tr>
         <tr align="center">
+          <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+          <th width="25" rowspan="2"><input type="checkbox" onclick="$('.chk-sales-force').prop('checked', this.checked);"></th>
+          <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
           <th width="25" rowspan="2">No</th>
           <th rowspan="2">Nama Paket</th>
           <th width="75" rowspan="2">{{Jumlah Kunjungan}}</th>
           <th colspan="2">{{Masa Berlaku}}</th>
           <th width="75" rowspan="2">Tarif</th>
-          <th width="100" rowspan="2">Fungsi</th>
+          <th width="130" rowspan="2">Fungsi</th>
         </tr>
         <tr align="center">
             <th width="125">{{Dari}}</th>
@@ -60,6 +150,9 @@
 	</thead>
   <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
+        <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+        <td align="center"><input type="checkbox" class="chk-sales-force" value="{VPRID}"></td>
+        <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
         <td align="right">{VNO}</td>
         <td >{VPAKET}</td>
         <td align="center">{VKUNJUNGAN}</td>
@@ -70,17 +163,28 @@
             <a href="?mod=paket_rawat&cmd=paket_detail&prid={VPRID}&umum={VUMUM}&{SID}"><img src="images/icon/data_medis.gif"  border="0"/></a>
             <a href="?mod=paket_rawat_add&cmd=paket_add&edit=1&prid={VPRID}&umum={VUMUM}&{SID}" onclick="NewWindow(this.href,'paket','800','430','yes');return false;"><img src="images/icon/note.gif"  border="0"/></a>
             <a href="?mod=paket_rawat&cmd=paket_act_add&act=delete&prid={VPRID}&umum={VUMUM}&sub_paket={SUBPAKET}&{SID}" onclick="return confirm('Hapus paket : {VPAKET} ?');"><img src="images/icon/cancel_admission.gif" border="0" /></a>
+            <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+            <input type="button" name="btn" value="Send ke Sales Force" class="btn btn-default btn-small" onclick="sendPaketRawatToSalesforce(['{VPRID}']);">
+            <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
         </td>
     </tr>
   <!-- END DYNAMIC BLOCK: row -->
-  
+
     <tfoot>
     <tr>
-        <td colspan="7" class="paging"> {PREVNEXT} </td>
+        <td colspan="8" class="paging"> {PREVNEXT} </td>
     </tr>
     </tfoot>
 </table>
 </div>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+<div id="loadingModal" class="loading-modal">
+    <div class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Please wait...</div>
+    </div>
+</div>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 
 <div id="legend">
     <div class="legend-container">

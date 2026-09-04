@@ -122,11 +122,60 @@ class paket_rawat extends masterdata
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->MoveNext();
-		}				
-		$this->tpl = $tpl;	
+		}
+		$this->tpl = $tpl;
 	}/*}}}*/
 
-	
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	/** kirim data paket rawat (satu atau beberapa, dari checkbox terpilih) ke Sales Force, dipanggil via AJAX */
+	function sub_send_paket_rawat_salesforce($base)/*{{{*/
+	{
+		header('Content-Type: application/json');
+
+		$prid_raw = $this->get_var('prid');
+		$prids = is_array($prid_raw) ? $prid_raw : array($prid_raw);
+		$prids = array_unique(array_filter(array_map('intval', $prids)));
+
+		if (empty($prids))
+		{
+			echo json_encode(array('ok' => false, 'msg' => 'Tidak ada paket yang dipilih.'));
+			return;
+		}
+
+		$data = array();
+		foreach ($prids as $prid)
+		{
+			// tarif = grup perusahaan UMUM (fgid 1) & kelas RAWAT JALAN (hcid 0)
+			$sql = "SELECT a.prid, a.paket_nama, b.tarif
+					FROM paket_rawat a
+					LEFT JOIN paket_tarif b ON (b.prid = a.prid AND b.fgid = 1 AND b.hcid = 0)
+					WHERE a.prid = ".$prid;
+			$rs = $base->dbQuery($sql);
+			if ($rs->EOF) continue;
+
+			$data[] = array(
+				'paketId'      => (string) $rs->fields['prid'],
+				'paketName'    => $rs->fields['paket_nama'],
+				'totalTarif'   => (string) intval($rs->fields['tarif']),
+				// paket_rawat tidak punya flag aktif/nonaktif - "Hapus" langsung menghapus row-nya,
+				// jadi selama row-nya masih ada berarti aktif
+				'isActive'     => true,
+				'salesforceId' => null,
+			);
+		}
+
+		if (empty($data))
+		{
+			echo json_encode(array('ok' => false, 'msg' => 'Data paket tidak ditemukan.'));
+			return;
+		}
+
+		$result = $this->send_to_salesforce($base, 'SMHG_SF_002', '216', $data);
+		echo json_encode($result);
+	}/*}}}*/
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+
 	// form menambah paket
 	function sub_paket_add($base)/*{{{*/
 	{		

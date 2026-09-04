@@ -396,7 +396,54 @@ class mcu extends modules
 		
     $this->tpl =& $tpl;
   }/*}}}*/
-  
+
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  /** kirim data paket MCU (satu atau beberapa, dari checkbox terpilih) ke Sales Force, dipanggil via AJAX */
+  function sub_send_paket_mcu_salesforce($base)/*{{{*/
+  {
+    header('Content-Type: application/json');
+
+    $mpid_raw = $this->get_var('mpid');
+    $mpids = is_array($mpid_raw) ? $mpid_raw : array($mpid_raw);
+    $mpids = array_unique(array_filter(array_map('intval', $mpids)));
+
+    if (empty($mpids))
+    {
+      echo json_encode(array('ok' => false, 'msg' => 'Tidak ada paket yang dipilih.'));
+      return;
+    }
+
+    $data = array();
+    foreach ($mpids as $mpid)
+    {
+      // tarif umum = tarif di fgid 1 (UMUM) pada mcu_paket_tarif
+      $sql = "SELECT a.mpid, a.paket_name, a.is_active, b.tarif
+              FROM mcu_paket a
+              LEFT JOIN mcu_paket_tarif b ON (b.mpid = a.mpid AND b.fgid = 1)
+              WHERE a.mpid = ".$mpid;
+      $rs = $base->dbQuery($sql);
+      if ($rs->EOF) continue;
+
+      $data[] = array(
+        'paketId'      => (string) $rs->fields['mpid'],
+        'paketName'    => $rs->fields['paket_name'],
+        'totalTarif'   => (string) intval($rs->fields['tarif']),
+        'isActive'     => ($rs->fields['is_active'] == 't'),
+        'salesforceId' => null,
+      );
+    }
+
+    if (empty($data))
+    {
+      echo json_encode(array('ok' => false, 'msg' => 'Data paket tidak ditemukan.'));
+      return;
+    }
+
+    $result = $this->send_to_salesforce($base, 'SMHG_SF_002', '216', $data);
+    echo json_encode($result);
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
   function sub_mcu_setup_module($base)/*{{{*/
   {
     $tpl = $base->_get_tpl("mcu_module_view.html");
