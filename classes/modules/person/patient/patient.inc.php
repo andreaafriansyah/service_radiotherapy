@@ -32753,13 +32753,26 @@ function sub_person_edit_name($base)/*{{{*/
   		if($pros_msk=='Unit darurat') $whereSql = " AND a.current_dept_nr=18";
   		else $whereSql = " AND a.current_dept_nr<>18";
 
+  		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  		// tambahan kolom referral (referrer_dr dkk) supaya kalau registrasi sumbernya "Dari Luar",
+  		// detail Asal Rujukan/Sub Asal Rujukan/institusi/dst bisa ikut di-auto-isi di form ranap
   		$sql = "SELECT a.regpid as rujukan_regpid, TO_CHAR(a.reg_date, 'DD-MM-YYYY HH24:MI:SS') as rujukan_reg_date, a.no_reg as rujukan_no_reg,
-  									b.name_formal as rujukan_departemen, a.doctor_id as rujukan_doctor_id, c.name_real as rujukan_dokter
+  									b.name_formal as rujukan_departemen, a.doctor_id as rujukan_doctor_id, c.name_real as rujukan_dokter,
+  									a.referrer_dr as rujukan_referrer_dr,
+  									CASE WHEN rd.parent_id IS NOT NULL THEN rd.parent_id ELSE a.rdid END as rujukan_id_luar,
+  									CASE WHEN rd.parent_id IS NOT NULL THEN a.rdid ELSE NULL END as rujukan_sub_tipe_luar,
+  									a.referrer_name as rujukan_nama_luar,
+  									a.referrer_address as rujukan_alm_luar,
+  									a.referrer_individu_perujuk as rujukan_individu_perujuk,
+  									a.id_perujuk_luar as rujukan_id_perujuk_luar,
+  									(SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1) as rujukan_plnprid
   						FROM regpatient a
   								INNER JOIN department b ON b.did=a.current_dept_nr
   								INNER JOIN person c ON c.pid=a.doctor_id
+  								LEFT JOIN referrer_dept rd ON rd.rdid = a.rdid
   						WHERE a.pid={$pid} AND a.is_inpatient='f' AND DATE_PART('Day', now() - a.reg_date::timestamptz) < 100 {$whereSql}
   						ORDER BY a.reg_date DESC LIMIT 1";
+  		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
   		$base->dbsetMode(ADODB_FETCH_ASSOC);
   		$rs = $base->dbquery($sql);
 
@@ -32826,13 +32839,26 @@ function sub_person_edit_name($base)/*{{{*/
   		if($pros_msk=='Unit darurat') $whereSql = " AND a.current_dept_nr=18";
   		else $whereSql = " AND a.current_dept_nr<>18";
 
+  		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  		// tambahan kolom referral (referrer_dr dkk) supaya "Ganti Rujukan" ke registrasi yang "Dari Luar"
+  		// ikut membawa detail Asal Rujukan/Sub Asal Rujukan/institusi/dst ke form ranap
   		$sql = "SELECT a.regpid as rujukan_regpid, TO_CHAR(a.reg_date, 'DD-MM-YYYY HH24:MI:SS') as rujukan_reg_date, a.no_reg as rujukan_no_reg,
-  									b.name_formal as rujukan_departemen, a.doctor_id as rujukan_doctor_id, c.name_real as rujukan_dokter
+  									b.name_formal as rujukan_departemen, a.doctor_id as rujukan_doctor_id, c.name_real as rujukan_dokter,
+  									a.referrer_dr as rujukan_referrer_dr,
+  									CASE WHEN rd.parent_id IS NOT NULL THEN rd.parent_id ELSE a.rdid END as rujukan_id_luar,
+  									CASE WHEN rd.parent_id IS NOT NULL THEN a.rdid ELSE NULL END as rujukan_sub_tipe_luar,
+  									a.referrer_name as rujukan_nama_luar,
+  									a.referrer_address as rujukan_alm_luar,
+  									a.referrer_individu_perujuk as rujukan_individu_perujuk,
+  									a.id_perujuk_luar as rujukan_id_perujuk_luar,
+  									(SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1) as rujukan_plnprid
   						FROM regpatient a
   								INNER JOIN department b ON b.did=a.current_dept_nr
   								INNER JOIN person c ON c.pid=a.doctor_id
+  								LEFT JOIN referrer_dept rd ON rd.rdid = a.rdid
   						WHERE a.pid={$pid} AND a.is_inpatient='f' {$whereSql}
   						ORDER BY a.reg_date DESC";
+  		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
   		$base->dbsetMode(ADODB_FETCH_ASSOC);
   		$rs = $base->dbquery($sql);
 
@@ -32845,6 +32871,18 @@ function sub_person_edit_name($base)/*{{{*/
   				'rujukan_doctor_id' => $rs->fields['rujukan_doctor_id'],
   				'rujukan_dokter' => $rs->fields['rujukan_dokter'],
   				'rujukan_regpid' => $rs->fields['rujukan_regpid'],
+  				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  				// di-escape (dipakai di dalam string literal JS pada onclick) supaya kutip/petik pada
+  				// nama institusi/alamat tidak merusak markup
+  				'rujukan_referrer_dr' => htmlspecialchars(addslashes($rs->fields['rujukan_referrer_dr'])),
+  				'rujukan_id_luar' => (int) $rs->fields['rujukan_id_luar'],
+  				'rujukan_sub_tipe_luar' => (int) $rs->fields['rujukan_sub_tipe_luar'],
+  				'rujukan_nama_luar' => htmlspecialchars(addslashes($rs->fields['rujukan_nama_luar'])),
+  				'rujukan_alm_luar' => htmlspecialchars(addslashes($rs->fields['rujukan_alm_luar'])),
+  				'rujukan_individu_perujuk' => htmlspecialchars(addslashes($rs->fields['rujukan_individu_perujuk'])),
+  				'rujukan_id_perujuk_luar' => (int) $rs->fields['rujukan_id_perujuk_luar'],
+  				'rujukan_plnprid' => (int) $rs->fields['rujukan_plnprid'],
+  				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
   			));
 
   			$tpl->parseConcatDynamic('row');

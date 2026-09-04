@@ -78,6 +78,9 @@ form fieldset div span{
 	var tipeLabelMap = {TIPELABELMAP};
 	var subTipeMap = {SUBTIPEMAP};
 	var defaultSubTipe = '{VSUBTIPE}';
+	// dipakai sekali saat auto-isi dari "Rujukan dari Registrasi" / "Ganti Rujukan" (lihat applyLuarRsFromRegistration)
+	var pendingIdPerujukLuar = '';
+	var pendingPlnprid = '';
 
 	function renderTipeFields()
 	{
@@ -93,7 +96,12 @@ form fieldset div span{
 		$('#cs-sentra1').text('Nama Institusi');
 		$('#cs-sentra2').text('Nama Perujuk');
 
-		if (tipeLabel == 'KOMUNITAS') {
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		if (tipeLabel == 'DOKTER') {
+			$('#cs-sentra1').text('Nama Dokter');
+			$('#cs-sentra2').text('Nama Institusi');
+		} else if (tipeLabel == 'KOMUNITAS') {
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			$('#cs-sentra1').text('Nama Komunitas');
 		} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
 			$('#fieldset_nama_institusi').hide();
@@ -129,6 +137,21 @@ form fieldset div span{
 	{
 		$('#individu_perujuk_luar').val($('#plnprid option:selected').text());
 	}
+
+	// dipanggil dari reference_from_registration()/_choose() - auto-isi Asal Rujukan/institusi/dst
+	// KHUSUS kalau registrasi sumbernya "Dari Luar". Dalam RS/Keinginan Sendiri tidak diotomatisasi.
+	function applyLuarRsFromRegistration(data)
+	{
+		if (!data || data.rujukan_referrer_dr !== 'Dari Luar') return;
+
+		$('#id_luar').val(data.rujukan_id_luar || '');
+		if (data.rujukan_sub_tipe_luar && data.rujukan_sub_tipe_luar != '0') { defaultSubTipe = String(data.rujukan_sub_tipe_luar); }
+		if (data.rujukan_id_perujuk_luar && data.rujukan_id_perujuk_luar != '0') { pendingIdPerujukLuar = String(data.rujukan_id_perujuk_luar); }
+		if (data.rujukan_plnprid && data.rujukan_plnprid != '0') { pendingPlnprid = String(data.rujukan_plnprid); }
+
+		$('#rujukan').val('2');
+		disable1();
+	}
 	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
 	function renderSubTipeLuar()
@@ -157,18 +180,29 @@ form fieldset div span{
 			$('#perujuk_luar').html('');
 			return;
 		}
-		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar: effId},
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// preselectId dipakai saat auto-isi dari "Rujukan dari Registrasi"/"Ganti Rujukan" (lihat applyLuarRsFromRegistration)
+		var postData = { id_luar: effId };
+		var preselectId = pendingIdPerujukLuar;
+		if (preselectId) postData.id_perujuk_luar = preselectId;
+		pendingIdPerujukLuar = '';
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		$.post('?mod=person_cmd&cmd=get_perujuk', postData,
 			function(data) {
 				$('#perujuk_luar').html(data[0].combo);
 				$("select[name='id_perujuk_luar']").select2();
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				if (preselectId) {
+					get_perujuk(preselectId);
+					return;
+				}
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 				$('#plid').val('');
 				$('#nama_luar').val('');
 				$('#telp_luar').val('');
 				$('#textarea').val('');
 				$('#plnprid').empty().append('<option value=""></option>');
-				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
 				syncIndividuPerujuk();
-				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			}, 'json'
 		);
 	}
@@ -1683,6 +1717,7 @@ function get_perujuk(id)
 			}
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			if (pendingPlnprid) { $plnprid.val(pendingPlnprid); pendingPlnprid = ''; }
 			syncIndividuPerujuk();
 			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
@@ -1713,7 +1748,7 @@ function reference_from_registration(pros_msk) {
     		$('#rujukan_regpid').val('');
     		$('#rujukan_doctor_id').val('');
 
-    	} else 
+    	} else {
 	    	$.each(data.registration, function (k,v) {
 	        $('.'+k).html(v);
 	        if(k=='rujukan_regpid' || k=='rujukan_doctor_id') {
@@ -1729,6 +1764,11 @@ function reference_from_registration(pros_msk) {
 	        	}
 	        }
 	      });
+	      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	      // kalau registrasi sumbernya "Dari Luar", auto-isi Asal Rujukan/institusi/dst di form ranap
+	      applyLuarRsFromRegistration(data.registration);
+	      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+    	}
 
     	//$('.')
       $('.creg_rujukan').css('display','');
@@ -1772,7 +1812,7 @@ function get_diagnosa(regpid)
   });
 }
 
-function _choose(rujukan_regpid,rujukan_reg_date,rujukan_no_reg,rujukan_departemen,rujukan_dokter,rujukan_doctor_id) {
+function _choose(rujukan_regpid,rujukan_reg_date,rujukan_no_reg,rujukan_departemen,rujukan_dokter,rujukan_doctor_id,rujukan_referrer_dr,rujukan_id_luar,rujukan_sub_tipe_luar,rujukan_nama_luar,rujukan_alm_luar,rujukan_individu_perujuk,rujukan_id_perujuk_luar,rujukan_plnprid) {
 	$('.rujukan_reg_date').html(rujukan_reg_date);
 	$('.rujukan_no_reg').html(rujukan_no_reg);
 	$('.rujukan_departemen').html(rujukan_departemen);
@@ -1782,8 +1822,22 @@ function _choose(rujukan_regpid,rujukan_reg_date,rujukan_no_reg,rujukan_departem
 
 	$('#rujukan1').prop('checked', true);
 	$("select[name=rujuk_id]").val(rujukan_doctor_id);
-	
+
 	get_diagnosa(rujukan_regpid);
+
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	// kalau registrasi yang dipilih dari "Ganti Rujukan" itu "Dari Luar", auto-isi Asal Rujukan/institusi/dst
+	applyLuarRsFromRegistration({
+		rujukan_referrer_dr: rujukan_referrer_dr,
+		rujukan_id_luar: rujukan_id_luar,
+		rujukan_sub_tipe_luar: rujukan_sub_tipe_luar,
+		rujukan_nama_luar: rujukan_nama_luar,
+		rujukan_alm_luar: rujukan_alm_luar,
+		rujukan_individu_perujuk: rujukan_individu_perujuk,
+		rujukan_id_perujuk_luar: rujukan_id_perujuk_luar,
+		rujukan_plnprid: rujukan_plnprid
+	});
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 }
 
 {SCRIPTLOAD}

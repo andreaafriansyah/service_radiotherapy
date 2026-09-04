@@ -42,7 +42,12 @@ function renderTipeRules()
   $('#label_nama').text('Nama');
   $('#label_nama_dokter').text('Nama Perujuk');
 
-  if (tipeLabel == 'KOMUNITAS') {
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  if (tipeLabel == 'DOKTER') {
+      $('#label_nama').text('Nama Dokter');
+      $('#label_nama_dokter').text('Nama Institusi');
+  } else if (tipeLabel == 'KOMUNITAS') {
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
       $('#label_nama').text('Nama Komunitas');
   } else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
       $('#fieldset_nama').hide();

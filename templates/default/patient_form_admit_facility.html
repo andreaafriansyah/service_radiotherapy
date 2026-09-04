@@ -39,7 +39,12 @@ function renderTipeFields()
 	$('#cs-sentra1').text('Nama Institusi');
 	$('#cs-sentra2').text('Nama Perujuk');
 
-	if (tipeLabel == 'KOMUNITAS') {
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	if (tipeLabel == 'DOKTER') {
+		$('#cs-sentra1').text('Nama Dokter');
+		$('#cs-sentra2').text('Nama Institusi');
+	} else if (tipeLabel == 'KOMUNITAS') {
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 		$('#cs-sentra1').text('Nama Komunitas');
 	} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
 		$('#fieldset_nama_institusi').hide();
