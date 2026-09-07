@@ -3013,7 +3013,26 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
   function sub_approval_process_act($base) /*{{{*/
   {
     $data=$this->P;
-           
+
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+    // Field nominal di form ditampilkan dengan separator ribuan (moneyval) di sisi JS;
+    // lepas lagi separatornya di sini supaya yang tersimpan ke DB tetap angka murni,
+    // meski JS restore gagal jalan (misal submit lewat enter/cara lain).
+    foreach (array('total_pr', 'total_app', 'total_reject', 'total_pending') as $money_key)
+    {
+        if (isset($data[$money_key]))
+            $data[$money_key] = str_replace(array('.', ','), '', $data[$money_key]);
+    }
+    foreach (array('harga_app', 'discount_app', 'subtotal_app') as $money_key)
+    {
+        if (isset($data[$money_key]) && is_array($data[$money_key]))
+        {
+            foreach ($data[$money_key] as $money_idx => $money_val)
+                $data[$money_key][$money_idx] = str_replace(array('.', ','), '', $money_val);
+        }
+    }
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
+
 //    if($this->S['userdata']->pid==1)$base->db->debug = true;
 
     $apptipe=$this->get_var(aptype);
