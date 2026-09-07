@@ -70,14 +70,14 @@ form fieldset div span{
 
  $( document ).ready(function() {
                 $(".combobox").select2();
-		 perubahanKoreksi2();
+		 perubahanKoreksi();
  });
 
-	function perubahanKoreksi2(){
+	function perubahanKoreksi(){
 		console.log('wkwkw');
-		const bulanKoreksi2 = $('select[name=bulan_koreksi2]').val();
-		const tahunKoreksi2 = $('select[name=tahun_koreksi2]').val();
-		var autoKeterangan = "Reklasifikasi Persediaan berdasarkan stock RI RJ Bulan "+getMonthName(bulanKoreksi2-1)+" "+tahunKoreksi2+" – Auto Journal System";
+		const bulanKoreksi = $('select[name=bulan_koreksi]').val();
+		const tahunKoreksi = $('select[name=tahun_koreksi]').val();
+		var autoKeterangan = "Reklasifikasi Persediaan berdasarkan stock RI RJ Bulan "+getMonthName(bulanKoreksi-1)+" "+tahunKoreksi+" – Auto Journal System";
 		$('#keterangan').val(autoKeterangan);
 	}
 	const getMonthName = (monthIndex) => {

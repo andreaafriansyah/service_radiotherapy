@@ -2446,6 +2446,8 @@ var MedicalSupport = {
 
 		MedicalSupport.dtRad = $(idname).dataTable({
 
+			"order": [],
+
 			// custom tampilan datatable toolbar dengan menggunan class bootstrap
 			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
 							"t"+
