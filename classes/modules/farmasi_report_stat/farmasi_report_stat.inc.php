@@ -3181,7 +3181,7 @@ UNION SELECT 'Direktur RS', '4'";
                 'VKODE'      => $rs->fields['reff_code'],
                 'VSPBGK'     => $rs->fields['kode_spbgk'],
                 'VPETUGAS'   => $rs->fields['login_name'],
-				'VTGL'       => date('d-m-Y',strtotime($rs->fields['trans_date'])),
+				'VTGL'       => date('d/m/Y',strtotime($rs->fields['trans_date'])),
                 'VITEM'      => $rs->fields['kode_brg']." :: ".$rs->fields['nama_brg'],
                 'VGD_TUJUAN' => $rs->fields['penerima'],
                 'VGD_KIRIM'  => $rs->fields['pengirim'],

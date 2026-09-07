@@ -1720,7 +1720,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                 'VKODE'     => $rs->fields['reff_code'],
                 'VSPBGK'    => $rs->fields['kode_spbgk'],
                 'VPETUGAS'  => $rs->fields['login_name'],
-        'VTANGGAL'  => $d->dbtstamp2string($rs->fields['trans_date']),
+        'VTANGGAL'  => date('d/m/Y',strtotime($rs->fields['trans_date'])),
                 'VKODE_BRG' => $rs->fields['kode_brg'],
                 'VNAMA_BRG' => $rs->fields['nama_brg'],
                 'VSPB'      => $rs->fields['kode_brg']." :: ".$rs->fields['nama_brg'],
