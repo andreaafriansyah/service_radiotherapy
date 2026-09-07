@@ -2462,7 +2462,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
         'VNOPR'=>$rs->fields['nomorpr_d'],
         'VNOMORPROLD'=>$rs->fields['nomorpr_d_old'],
         'VSTATUSITEM'=>$rs->fields['status_item'],
-        'VSTOK_SEL' =>($sql_stok=='')?0:$sql_stok,
+        'VSTOK_SEL' =>($sql_stok=='')?0 : number_format($sql_stok, 0, '', ''),
         'VDISCOUNT'=>(is_null($rs->fields['discount']))? 0:$rs->fields['discount'],
         //'VCLASS'=>($rs->fields['status_item']==1)?'bgcolor="#FFCC00"':'',
         'VCLASS'=>($rs->fields['status_item']==1)?'class="urgent"':'',
