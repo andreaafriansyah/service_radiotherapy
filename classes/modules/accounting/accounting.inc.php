@@ -23655,7 +23655,26 @@ function ubah(tipe)
         $up0 = $up1 = $up2 = $up3 = $up4 = '';
         $up  = ($rs->fields['up']=='00:00:00' )? 0 : trim($rs->fields['up'], 'days'); 
 
-        if($tipe_laporan == 2) {
+	/* S: PF-238124-TC98829 */
+	if($rs->fields['duedate']){
+		$startUmur = strtotime($rs->fields['duedate']);
+	} else {
+		$startUmur = strtotime($rs->fields['mybill_date']);
+	}
+	$endUmur = strtotime($mydate2);
+
+	$selisihDetik = abs($endUmur - $startUmur);
+	$selisihHari = floor($selisihDetik / 86400);
+	$up = $selisihHari;
+
+	if($up <= 30) $up0 = $sisa;
+        elseif($up > 30 && $up <= 60) $up1 = $sisa;
+        elseif($up > 60 && $up <= 90) $up2 = $sisa;
+        elseif($up > 90 && $up <= 120) $up3 = $sisa;
+	else $up4 = $sisa;
+	/* E: PF-238124-TC98829 */
+
+        /*if($tipe_laporan == 2) {
           $up0 = $rs->fields['up0'];
           $up1 = $rs->fields['up1'];
           $up2 = $rs->fields['up2'];
@@ -23667,7 +23686,7 @@ function ubah(tipe)
           elseif($up > 60 && $up <= 90) $up2 = $sisa;
           elseif($up > 90 && $up <= 120) $up3 = $sisa;
           else $up4 = $sisa;
-        }
+	}*/
         
        /* $jml[0] += $sisa;
         $jml[1] += $up1;
@@ -23747,7 +23766,7 @@ function ubah(tipe)
         $tpl->assignDynamic('row',array(
           'VNO'               => $i++,
           'VTGL_BILL'         => $tgl_bill,
-          'VAGE'              => $up,
+          'VAGE'              => $up.' Days',
           'VNOBILL'           => $rs->fields['mybill_type'].'-'.$rs->fields['mybill_no'],
           'VRM'               => $this->get_medical_record_id($rs->fields['norm'],$rm_code),
           'VNAMA_PASIEN'      => $rs->fields['name_real'],
