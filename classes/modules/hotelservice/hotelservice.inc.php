@@ -7384,8 +7384,10 @@ class hotelservice extends modules
           $img  = '"images/icon/psn'.$gender_id.'_'.$titip_id.'_'.$is_in_id.'.gif"';
 		  if ($rs->fields['sex'] == 'm')  {
 			$bed_img  = "bed_isi.png";
+			$ket = ' - (L)';
 		  } else {
-			$bed_img = "bed_for_female.png";
+			  $bed_img = "bed_for_female.png";
+			  $ket = ' - (P)';
 		  }
           $info  = "info";
           //$icon  = '<img src="images/star.gif" style="display:'.$display.'"><br><br>'.
@@ -7461,7 +7463,7 @@ class hotelservice extends modules
           'icon3' => $icon3,
           'regpid' =>$rs->fields['regpid'],
           'bed_img' => $bed_img,
-          'name_real' => $info == 'info' ? $rs->fields['name_real']."".$title: '',
+          'name_real' => $info == 'info' ? $rs->fields['name_real']."".$title.$ket : '',
           'pid' =>$info == 'info' ?  $this->get_medical_record_id($rs->fields['pid']): '',
           'nomrn' => $info == 'info' ? $nomrn : '',
 		  'nama' => $info == 'info' ? $nama : '',
