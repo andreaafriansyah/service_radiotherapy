@@ -346,6 +346,10 @@ function restore_moneyval()
 function set_moneyval()
 {
   $('.moneyval').each(function(){
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+    // Skip field yang lagi diketik biar tidak reformat di tengah input (bikin kursor lompat & digit hilang)
+    if (this === document.activeElement) return;
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
     nilai = $(this).val();
     $(this).val(float2FormatMoney2(nilai));
     //$(this).val(nilai.formatMoney(5,'.',','));
@@ -360,10 +364,13 @@ function restoreMoneyValue2(obj)
     obj.value = restoreMoneyValue(obj);
   }
 	else if (obj)
-  { 
+  {
     for (var i=0; i<obj.length; i++)
-  	{			
-      obj[i].value = obj[i].value.replace(/[\,]/g, '');
+  	{
+      // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+      // sebelumnya cuma strip koma, titik ribuan (format id: 1.000) kebawa -> parseFloat("1.000") jadi 1
+      obj[i].value = obj[i].value.replace(/[\.,]/g, '');
+      // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
   	}
   }
   return true;
@@ -646,13 +653,13 @@ function changeSatuanHandler(el, no) {
 					</td>
 					<td>
 						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
-						<input name="harga_app[{VNO}]" id="harga_app[{VNO}]" type="{text}" value="{VHRGA}" size="10" class="moneyval" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO});" style="text-align: right;" />
+						<input name="harga_app[{VNO}]" id="harga_app[{VNO}]" type="{text}" value="{VHRGA}" size="10" class="moneyval" onkeypress="return cek_angka(event);" onfocus="this.value=restoreMoneyValue(this);" onkeyup="hitung_subtotal({VNO});" onblur="this.value=float2FormatMoney2(this.value);" style="text-align: right;" />
 						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 						<input type="hidden" name="harga_app_orig[{VNO}]" id="harga_app_orig[{VNO}]" value="{VHRGA}" />
 					</td>
 					<td align="center"><input name="discount_persen[{VNO}]" id="discount_persen[{VNO}]" type="{text}" value="{VDISCPERSEN}" size="1" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO},1,'persen');" style="text-align: right;" /></td>
 					<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
-					<td><input name="discount_app[{VNO}]" id="discount_app[{VNO}]" type="{text}" value="{VDISC}" size="10" class="moneyval" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO},1,'amount');" style="text-align: right;" /></td>
+					<td><input name="discount_app[{VNO}]" id="discount_app[{VNO}]" type="{text}" value="{VDISC}" size="10" class="moneyval" onkeypress="return cek_angka(event);" onfocus="this.value=restoreMoneyValue(this);" onkeyup="hitung_subtotal({VNO},1,'amount');" onblur="this.value=float2FormatMoney2(this.value);" style="text-align: right;" /></td>
 					<td><input name="subtotal_app[{VNO}]" id="subtotal_app[{VNO}]" type="{text}" value="{VTOTA}" size="14" class="moneyval" readonly="true" style="text-align: right;" /></td>
 					<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 					<td style="white-space: nowrap;">
@@ -769,3 +776,4 @@ $("document").ready(function() {
 	set_moneyval();
 });
 </script>
+
