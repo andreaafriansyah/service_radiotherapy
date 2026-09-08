@@ -23368,7 +23368,7 @@ function ubah(tipe)
      $tpl->assign(array(
         'header_print' => ($prn == 't') ?  $header_print : '',
         'header_excel' => ($excel  == 't') ? $header_excel : '',
-	'PERIODE' => ($prn == 't' || $excel == 't') ? 'Periode : sampai dengan '.date('d-m-Y',strtotime($mydate1)) : '',
+	'PERIODE' => ($prn == 't' || $excel == 't') ? 'Periode : sampai dengan '.date('d-m-Y',strtotime($mydate2)) : '',
 	'STYLE_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important"  : '',
 	'CLASS_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? 'class_table_print_excel' : '',
 	'COANAME' => ($prn == 't' || $excel == 't') ? $coaname : '',
