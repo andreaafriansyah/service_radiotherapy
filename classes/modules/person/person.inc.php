@@ -8703,20 +8703,48 @@ $sql .= " ORDER BY a.bphid, a.description";
 		$rs = $base->dbQuery($sql);
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		// Nama Perujuk (orang) yang sudah dimapping ke institusi ini, utk dropdown Nama Perujuk saat registrasi
-		$rs_nama_perujuk = $base->dbQuery("SELECT r.plnprid, m.nama_perujuk
-			FROM perujuk_luar_nama_perujuk_ref r
-			JOIN mst_nama_perujuk m ON m.mnpid = r.mnpid
-			WHERE r.plid = ".intval($id_perujuk_luar)."
-			ORDER BY LOWER(m.nama_perujuk)");
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// Khusus tipe DOKTER/PRIVATE_INSURANCE: field kedua (Nama Institusi/Nama Agen Asuransi) sekarang
+		// bersumber dari perujuk_luar lain yang menjadi child (perujuk_luar_relasi), bukan lagi mst_nama_perujuk.
+		// Value yang dikirim tetap memakai key 'plnprid' (sebenarnya berisi plrid) supaya form/JS existing
+		// di semua halaman registrasi tidak perlu diubah.
+		$rdid_code = $this->get_referrer_dept_code($base, $rs->fields['tipe_perujuk']);
 		$nama_perujuk_list = array();
-		while (!$rs_nama_perujuk->EOF)
+		if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE')
 		{
-			$nama_perujuk_list[] = array(
-				'plnprid' => $rs_nama_perujuk->fields['plnprid'],
-				'nama'    => $rs_nama_perujuk->fields['nama_perujuk'],
-			);
-			$rs_nama_perujuk->movenext();
+			$rs_nama_perujuk = $base->dbQuery("SELECT rel.plrid, c.nama
+				FROM perujuk_luar_relasi rel
+				JOIN perujuk_luar c ON c.plid = rel.plid_child
+				WHERE rel.plid_parent = ".intval($id_perujuk_luar)." AND rel.is_del IS NOT TRUE
+				ORDER BY LOWER(c.nama)");
+			while (!$rs_nama_perujuk->EOF)
+			{
+				$nama_perujuk_list[] = array(
+					'plnprid' => $rs_nama_perujuk->fields['plrid'],
+					'nama'    => $rs_nama_perujuk->fields['nama'],
+				);
+				$rs_nama_perujuk->movenext();
+			}
 		}
+		else
+		{
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+			$rs_nama_perujuk = $base->dbQuery("SELECT r.plnprid, m.nama_perujuk
+				FROM perujuk_luar_nama_perujuk_ref r
+				JOIN mst_nama_perujuk m ON m.mnpid = r.mnpid
+				WHERE r.plid = ".intval($id_perujuk_luar)."
+				ORDER BY LOWER(m.nama_perujuk)");
+			while (!$rs_nama_perujuk->EOF)
+			{
+				$nama_perujuk_list[] = array(
+					'plnprid' => $rs_nama_perujuk->fields['plnprid'],
+					'nama'    => $rs_nama_perujuk->fields['nama_perujuk'],
+				);
+				$rs_nama_perujuk->movenext();
+			}
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		}
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 		
 		$dtJSON[] = array(

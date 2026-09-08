@@ -4952,7 +4952,12 @@ WHERE A.did=0";
 			{
 				$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
 				$rec_plrr = array();
-				$rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				// tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
+				$rdid_code = $this->get_referrer_dept_code($base, $rdid);
+				if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
+				else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 				$rec_plrr['rdid']    = $rdid;
 				$rec_plrr['regpid']  = $final_regpid;
 				$base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));
@@ -6107,7 +6112,12 @@ WHERE A.did=0";
 	      		{
 	      			$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
 	      			$rec_plrr = array();
-	      			$rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+	      			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	      			// tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
+	      			$rdid_code = $this->get_referrer_dept_code($base, $rdid);
+	      			if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
+	      			else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+	      			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 	      			$rec_plrr['rdid']    = $rdid;
 	      			$rec_plrr['regpid']  = $final_regpid;
 	      			$base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));
@@ -26253,7 +26263,14 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
 		$cb_specialist = $rs_specialist->getMenu2('specialist', '', true, false, 0, 'id="specialist"');
 
 		// plnprid (mapping Nama Perujuk) terakhir yang tercatat utk registrasi ini, kalau ada
-		$current_plnprid = $base->dbGetOne("SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// tipe DOKTER/PRIVATE_INSURANCE: field kedua tersimpan di plrid (perujuk_luar_relasi), bukan plnprid (mst_nama_perujuk)
+		$current_rdid_code = $this->get_referrer_dept_code($base, $current_rdid);
+		if ($current_rdid_code == 'DOKTER' || $current_rdid_code == 'PRIVATE_INSURANCE')
+			$current_plnprid = $base->dbGetOne("SELECT plrid FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
+		else
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+			$current_plnprid = $base->dbGetOne("SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
 
 		$tpl->assign(array(
 			'REGPID'	=> $regpid,
@@ -26375,12 +26392,19 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
     if ($ok && $rujukan == 2 && $rdid)
     {
         $plnprid = $this->get_var('plnprid', '', 'int');
+        // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+        // tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
+        $rdid_code = $this->get_referrer_dept_code($base, $rdid);
+        // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
         $sudah_ada = $base->dbGetOne("SELECT COUNT(plrrid) FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid}");
         if ($sudah_ada < 1)
         {
             $rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
             $rec_plrr = array();
-            $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+            if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
+            else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
             $rec_plrr['rdid']    = $rdid;
             $rec_plrr['regpid']  = $regpid;
             $base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));
@@ -26389,7 +26413,10 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
         {
             $rs_upd = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
             $rec_upd = array();
-            $rec_upd['plnprid'] = $plnprid ? $plnprid : null;
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+            if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_upd['plrid'] = $plnprid ? $plnprid : null;
+            else $rec_upd['plnprid'] = $plnprid ? $plnprid : null;
+            // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
             $rec_upd['rdid']    = $rdid;
             $base->dbQuery($base->db->getUpdateSQL($rs_upd, $rec_upd));
         }
@@ -32765,7 +32792,10 @@ function sub_person_edit_name($base)/*{{{*/
   									a.referrer_address as rujukan_alm_luar,
   									a.referrer_individu_perujuk as rujukan_individu_perujuk,
   									a.id_perujuk_luar as rujukan_id_perujuk_luar,
-  									(SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1) as rujukan_plnprid
+  									CASE WHEN rd.code IN ('DOKTER','PRIVATE_INSURANCE')
+  										THEN (SELECT plrid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  										ELSE (SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  									END as rujukan_plnprid
   						FROM regpatient a
   								INNER JOIN department b ON b.did=a.current_dept_nr
   								INNER JOIN person c ON c.pid=a.doctor_id
@@ -32851,7 +32881,10 @@ function sub_person_edit_name($base)/*{{{*/
   									a.referrer_address as rujukan_alm_luar,
   									a.referrer_individu_perujuk as rujukan_individu_perujuk,
   									a.id_perujuk_luar as rujukan_id_perujuk_luar,
-  									(SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1) as rujukan_plnprid
+  									CASE WHEN rd.code IN ('DOKTER','PRIVATE_INSURANCE')
+  										THEN (SELECT plrid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  										ELSE (SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  									END as rujukan_plnprid
   						FROM regpatient a
   								INNER JOIN department b ON b.did=a.current_dept_nr
   								INNER JOIN person c ON c.pid=a.doctor_id

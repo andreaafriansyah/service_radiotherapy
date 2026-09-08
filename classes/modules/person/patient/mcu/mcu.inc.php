@@ -2056,7 +2056,12 @@ class mcu extends patient
                 {
                     $rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
                     $rec_plrr = array();
-                    $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+                    // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+                    // tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
+                    $rdid_code = $this->get_referrer_dept_code($base, $rdid);
+                    if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
+                    else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+                    // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
                     $rec_plrr['rdid']    = $rdid;
                     $rec_plrr['regpid']  = $newregpid;
                     $base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));

@@ -1240,6 +1240,14 @@ class Modules
   }/*}}}*/
   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  function get_referrer_dept_code($base, $rdid)/*{{{*/
+  {
+    if (!$rdid) return null;
+    return $base->dbGetOne("SELECT code FROM referrer_dept WHERE rdid = ".intval($rdid));
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
   function exp2int($exp)
   {
     list($mantissa, $exponent) = spliti("e", $exp);
