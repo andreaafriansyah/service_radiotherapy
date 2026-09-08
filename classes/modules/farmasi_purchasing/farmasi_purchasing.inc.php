@@ -7501,7 +7501,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
                   , a.tipe_barang AS tipenya, d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
 									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
 									, b.approve_name AS sign_name
-                  , b.po_id
+                  , b.po_id, c.kfa_form_display
                 FROM spb_gudang_besar_d_backup a
                    INNER JOIN spb_gudang_besar_backup b ON (b.po_id=a.po_id AND b.revno={$revno})
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7524,7 +7524,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
                   , a.tipe_barang AS tipenya,  d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
 									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
 									, b.approve_name AS sign_name
-                  , b.po_id
+                  , b.po_id, c.kfa_form_display
                 FROM spb_gudang_besar_d a
                    INNER JOIN spb_gudang_besar b ON (b.po_id=a.po_id)
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7569,11 +7569,13 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 					     , MAX(data_po.kode_spbgb) AS kode_spbgb
 								, MAX(COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time)) AS sign_time
 								, MAX(b.approve_name) AS sign_name
+						, data_po.kfa_form_display
 
       				FROM (".$sql.") AS data_po
       				GROUP BY data_po.kode_brg
 						   , data_po.nama_brg
 					       , data_po.harga_satuan_curr
+						, data_po.kfa_form_display
               ORDER BY data_po.nama_brg";
 
       }
@@ -7853,7 +7855,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
                 'VNAMA_SUPPL'   => $rs_pre->fields['nama_supp'],
                 'VSAT_BESAR'    => $sb,
                 'VKOMPOSISI'    => $rs_pre->fields['komposisi'],
-                'VBENTUK_KEKU'  => $rs_pre->fields['ketbrg'],
+		'VBENTUK_KEKU'  => $rs_pre->fields['kfa_form_display'].', '.$rs_pre->fields['ketbrg'],
                 'VJML_TXT'      => $base->money2string($rs_pre->fields['banyak'], $_SESSION['language']),
           ));
           
@@ -7881,7 +7883,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'VSATUAN'       => $rs_psi->fields['kode_satuan'],
             'VSAT_SM'       => $rs_psi->fields['sat_kecil'],
             'VKOMPOSISI'    => $rs_psi->fields['komposisi'],
-            'VBENTUK_KEKU'  => $rs_psi->fields['ketbrg'],
+            'VBENTUK_KEKU'  => $rs_psi->fields['kfa_form_display'].', '.$rs_psi->fields['ketbrg'],
             'VJML_TXT'      => $base->money2string($rs_psi->fields['banyak'], $_SESSION['language']),
           ));
           
@@ -7940,7 +7942,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'VSATUAN'       => $rs_oot->fields['kode_satuan'],
             'VSAT_SM'       => $rs_oot->fields['sat_kecil'],
             'VKOMPOSISI'    => $rs_oot->fields['komposisi'],
-            'VBENTUK_KEKU'  => $rs_oot->fields['ketbrg'],
+            'VBENTUK_KEKU'  => $rs_oot->fields['kfa_form_display'].', '.$rs_oot->fields['ketbrg'],
             'VJML_TXT'      => $base->money2string($rs_oot->fields['banyak'], $_SESSION['language']),
           ));
           
