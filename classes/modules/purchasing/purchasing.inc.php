@@ -3018,17 +3018,27 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
     // Field nominal di form ditampilkan dengan separator ribuan (moneyval) di sisi JS;
     // lepas lagi separatornya di sini supaya yang tersimpan ke DB tetap angka murni,
     // meski JS restore gagal jalan (misal submit lewat enter/cara lain).
+    $strip_money_sep = function($v)
+    {
+        if (strpos($v, ',') !== false)
+        {
+            $v = str_replace('.', '', $v);
+            $v = str_replace(',', '.', $v);
+        }
+        return $v;
+    };
+
     foreach (array('total_pr', 'total_app', 'total_reject', 'total_pending') as $money_key)
     {
         if (isset($data[$money_key]))
-            $data[$money_key] = str_replace(array('.', ','), '', $data[$money_key]);
-    }
+            $data[$money_key] = $strip_money_sep($data[$money_key]); 
+    	}
     foreach (array('harga_app', 'discount_app', 'subtotal_app') as $money_key)
     {
         if (isset($data[$money_key]) && is_array($data[$money_key]))
         {
             foreach ($data[$money_key] as $money_idx => $money_val)
-                $data[$money_key][$money_idx] = str_replace(array('.', ','), '', $money_val);
+               $data[$money_key][$money_idx] = $strip_money_sep($money_val); 
         }
     }
     // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
