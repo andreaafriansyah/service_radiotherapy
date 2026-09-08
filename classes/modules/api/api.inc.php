@@ -8649,7 +8649,10 @@ WHERE is_doctor is TRUE {$w_id}";
 					$sqli = $base->db->getInsertSQL($rs, $rec);
 				}
 
-				$ok = $base->dbQuery($sqli);
+				# supaya dbQuery tidak perlu running string kosong
+				if($sqli) $ok = $base->dbQuery($sqli);
+				else $ok = true;
+
 				$guarantor_res['record'] = $rec;
 				if($ok){
 					$guarantor_res['status'] = 'Success';
@@ -8666,11 +8669,6 @@ WHERE is_doctor is TRUE {$w_id}";
 				$rec['telp'] = $phone_number;
 				$rec['specialist_id'] = $specialist_id;
 				$rec['tipe_perujuk'] = $rdid;
-
-				# kalo segment pada contact merupakan DOKTER, maka institutions yang merupakan referral adalah child dari referral contact
-				if($item['source'] == 'institutions' && in_array($segment_contact, $referral_has_child)){
-					$rec['parent_id'] = $contact_dokter_plid;
-				}
 
 				if($referral_id){
 					# referral_id = plid. pastikan datanya memang ada sebelum diupdate
@@ -8690,12 +8688,57 @@ WHERE is_doctor is TRUE {$w_id}";
 					$sqli = $base->db->getInsertSQL($rs,$rec);
 				}
 
-				$ok = $base->dbQuery($sqli);
+				# supaya dbQuery tidak perlu running string kosong
+                                if($sqli) $ok = $base->dbQuery($sqli);
+                                else $ok = true;
+
 				$referral_res['record'] = $rec;
 				if($ok){
 					$referral_res['status'] = 'Success';
 					if($item['source'] == 'contact'){
 						$contact_dokter_plid = $rec['plid'];
+					}
+
+					# kalo segment pada contact merupakan DOKTER/PRIVATE_INSURANCE, institutions yang merupakan referral di-mapping many-to-many ke contact lewat perujuk_luar_relasi
+					if($item['source'] == 'institutions' && in_array($segment_contact, $referral_has_child) && $contact_dokter_plid){
+						$plid_parent = $contact_dokter_plid;
+						$plid_child = $rec['plid'];
+
+						if($plid_parent == $plid_child){
+							$base->db->rollbackTrans();
+							header('Content-Type: application/json');
+							die(json_encode(['response'=>'failed', 'message'=>"$item_label Data institutions dan contact tidak boleh merujuk ke perujuk_luar yang sama."]));
+						}
+
+						$check_pair = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = $plid_parent AND plid_child = $plid_child");
+						if($check_pair->EOF){
+							# child tidak boleh sudah jadi parent di tempat lain, parent tidak boleh sudah jadi child di tempat lain (jaga relasi tetap 2 level)
+							$check_child_as_parent = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = $plid_child AND is_del IS NOT TRUE");
+							if(!$check_child_as_parent->EOF){
+								$base->db->rollbackTrans();
+								header('Content-Type: application/json');
+								die(json_encode(['response'=>'failed', 'message'=>"$item_label Data institutions ini sudah menjadi parent di mapping lain, tidak bisa dijadikan child."]));
+							}
+
+							$check_parent_as_child = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_child = $plid_parent AND is_del IS NOT TRUE");
+							if(!$check_parent_as_child->EOF){
+								$base->db->rollbackTrans();
+								header('Content-Type: application/json');
+								die(json_encode(['response'=>'failed', 'message'=>"$item_label Data contact ini sudah menjadi child di mapping lain, tidak bisa dijadikan parent."]));
+							}
+
+							$rec_relasi = array();
+							$rec_relasi['plrid'] = $base->dbGetOne("select nextval('perujuk_luar_relasi_plrid_seq')");
+							$rec_relasi['plid_parent'] = $plid_parent;
+							$rec_relasi['plid_child'] = $plid_child;
+
+							$rs_relasi = $base->dbQuery("SELECT * FROM perujuk_luar_relasi WHERE 1=2");
+							$sqli_relasi = $base->db->getInsertSQL($rs_relasi, $rec_relasi);
+							$ok_relasi = $base->dbQuery($sqli_relasi);
+							if(!$ok_relasi){
+								$all_success = false;
+							}
+						}
 					}
 				} else {
 					$referral_res['status'] = 'Failed';
