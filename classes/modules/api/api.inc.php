@@ -8371,216 +8371,344 @@ WHERE is_doctor is TRUE {$w_id}";
 			return;die();
 		}
 
-		# parameter yang memang required antara keduanya (firm dan referrer)
-		$validate = $this->_validasi_mandatory_request(array(
-			'name' => 'required|string',
-			'segment' => 'required|number',
-			'phone_number' => 'required|string',
-
-			'referral' => 'boolean',
-			'guarantor' => 'boolean',
-
-			# required if referral true
-			'specialist_id' => 'required_if:referral,true|integer',
-
-			# required if guarantor true
-			'start_date' => 'required_if:guarantor,true|date',
-			'end_date' => 'required_if:guarantor,true|date',
-			'gl' => 'required_if:guarantor,true|boolean',
-        		'ba' => 'required_if:guarantor,true|boolean',
-			'pks' => 'required_if:guarantor,true|boolean',
-
-                    	'is_cob' => 'required_if:guarantor,true|boolean',
-			'type_cob' => 'required_if:is_cob,true|number',
-
-                    	'type_tpa' => 'required_if:guarantor,true|number',
-                       	'tpa_id' => 'required_if:type_tpa,1,2|number',
-		));
-
-		if($validate['error'] == true){
-			header('Content-Type: application/json');
-			die(json_encode(['response'=>'failed', 'message'=>$validate['message']]));
+		# payload wajib array: institutions[] dan/atau contact[], masing-masing item divalidasi & diproses dengan aturan yang sama seperti sebelumnya
+		# contact diproses lebih dulu supaya plid-nya sudah tersedia saat institutions bersegment DOKTER butuh parent_id
+		$items = array();
+		if(isset($data_json['contact']) && is_array($data_json['contact'])){
+			foreach($data_json['contact'] as $idx => $item){
+				$items[] = array('source' => 'contact', 'index' => $idx, 'data' => $item);
+			}
 		}
-
-		# di kita ini adalah rdid
-		$referral = $this->get_var('referral', false, 'txt');
-		$guarantor = $this->get_var('guarantor', false, 'txt');
-
-		# ini wajib karena yang menentukan bakal insert kemana
-		if($referral != true && $guarantor != true){
-			header('Content-Type: application/json');
-			die(json_encode(['response'=>'failed', 'message'=>"Harap mengisi salah satu antara Referral / Guarantor."]));
-		}
-
-		if($referral == true){
-			$get_faskes_komunitas = $base->dbGetOne("SELECT STRING_AGG(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('FASKES', 'KOMUNITAS')");
-			$arr_faskes_komunitas = explode(',', $get_faskes_komunitas);
-			$segment_has_sub = in_array($segment, $arr_faskes_komunitas);
-			$valid = array(
-                                'tipe_perujuk' => 'required_if:segment,'.$get_faskes_komunitas.'integer',
-                        );
-			$validate = $this->_validasi_mandatory_request($valid);
-
-			if($validate['error'] == true){
-                                header('Content-Type: application/json');
-                                die(json_encode(['response'=>'failed', 'message'=>$validate['message']]));
-                        }
-		}
-
-		$segment = $this->get_var('segment', null, 'int');
-		$name = $this->get_var('name', null, 'txt');
-                $phone_number = $this->get_var('phone_number', null, 'txt');
-		$start_date = $this->get_var('start_date', null, 'txt');
-		$end_date = $this->get_var('end_date', null, 'txt');
-		$gl = $this->get_var('gl', null, 'txt');
-		$ba = $this->get_var('ba', null, 'txt');
-		$pks = $this->get_var('pks', null, 'txt');
-		$is_cob = $this->get_var('is_cob', null, 'txt');
-		$type_cob = $this->get_var('type_cob', null, 'int');
-		$type_tpa = $this->get_var('type_tpa', null, 'int');
-		$tpa_id = $this->get_var('tpa_id', null, 'int');
-		$tipe_perujuk = $this->get_var('tipe_perujuk', null, 'int');
-		$specialist_id = $this->get_var('specialist_id', null, 'int');
-
-		if($segment_has_sub){
-			$rdid = $tipe_perujuk;
-			$err_message = "Tipe Perujuk";
-			$addSqlSegment = "AND parent_id = $segment";
-		} else {
-			$rdid = $segment;
-			$err_message = "Segment";
-			$addSqlSegment = "AND parent_id IS NULL";
-		}
-
-		# check yang dimasukan tersedia di tera
-		$check_segment = $base->dbQuery("SELECT * FROM referrer_dept WHERE rdid = $rdid AND is_active IS TRUE $addSqlSegment");
-		if($check_segment->EOF){
-			header('Content-Type: application/json');
-                        die(json_encode(['response'=>'failed', 'message'=>"$err_message '$rdid' tidak tersedia di masterda Teramedik."]));
-		}
-
-		/* VALIDASI type_cob
-		 * harcode, acuan dari tambah/edit penjamin. jika tidak ada perubahan di tambah/edit penjamin, maka:
-		 * 1: COB Full Cover
-		 * 2: COB Partial
-		 * */
-		$mst_type_cob = array(1,2);
-		if(!in_array($type_cob, $mst_type_cob)){
-			header('Content-Type: application/json');
-			die(json_encode(['response'=>'failed', 'message'=>"Tipe COB '$type_cob' tidak tersedia di masterda Teramedik."]));
-		}
-
-		/* VALIDASI type_tpa
-		 * harcode, acuan dari tambah/edit penjamin. jika tidak ada perubahan di tambah/edit penjamin, maka:
-		 * 1: TPA
-		 * 2: ASO
-		 * 3: Non TPA/ASO
-		 * */
-		$mst_type_tpa = array(1,2,3);
-		if(!in_array($type_tpa, $mst_type_tpa)){
-                        header('Content-Type: application/json');
-                        die(json_encode(['response'=>'failed', 'message'=>"Tipe TPA '$type_tpa' tidak tersedia di masterda Teramedik."]));
-                }
-
-		/* VALIDASI tpa_id
-		 * mengambil dari database, setiap site beda beda.
-		 * */
-		if($tpa_id){
-			$rs_tpa = $base->dbQuery("SELECT mtid FROM mst_tpa WHERE mtid = $tpa_id");
-			if($rs_tpa->EOF){
-				header('Content-Type: application/json');
-                        	die(json_encode(['response'=>'failed', 'message'=>"TPA ID '$tpa_id' tidak tersedia di masterda Teramedik."]));
+		if(isset($data_json['institutions']) && is_array($data_json['institutions'])){
+			foreach($data_json['institutions'] as $idx => $item){
+				$items[] = array('source' => 'institutions', 'index' => $idx, 'data' => $item);
 			}
 		}
 
-		/* VALIDASI specialist_id
-		 * mengambil dari database, setiap site beda beda.
-		 * */
-		if($specialist_id){
-			$rs_specialist = $base->dbQuery("SELECT msid FROM mst_specialist WHERE msid = $specialist_id");
-			if($rs_specialist->EOF){
-				header('Content-Type: application/json');
-                        	die(json_encode(['response'=>'failed', 'message'=>"Specialist ID '$specialist_id' tidak tersedia di masterda Teramedik."]));
+		if(empty($items)){
+			header('Content-Type: application/json');
+			die(json_encode(['response'=>'failed', 'message'=>"Harap mengisi minimal salah satu dari 'institutions' atau 'contact'."]));
+		}
+
+		# data perujuk tertentu yang bisa memiliki child
+		$referral_has_child = $base->dbGetOne("SELECT string_agg(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('DOKTER','PRIVATE_INSURANCE')");
+		if($referral_has_child) $referral_has_child = explode(',', $referral_has_child);
+		else $referral_has_child = array();
+
+		$institutions_has_parent = false;
+		# check apakah data contact merupakan DOKTER / PRIVATE_INSURANCE
+		# jika iya maka data instructions merupakan ada dari data contact
+		foreach($items as $item){
+			$item_segment = isset($item['data']['segment']) ? $item['data']['segment'] : null;
+			if($item['source'] == 'contact' && $item_segment !== null && in_array($item_segment, $referral_has_child)){
+				$institutions_has_parent = true;
 			}
 		}
 
-		/*
-		 * FTID (check kembali masing masing site):
-		 * 2: Perusahaan
-		 * 1: Asuransi
-		 * */
-		# penentuan ftid berdasarkan referrer_dept
-		$map_ref_dept_ftid = array();
-		$get_parent_ref_dept = $base->dbQuery("SELECT rdid, code FROM referrer_dept WHERE code IN ('FASKES', 'PERUSAHAAN', 'CORPORATE_INSURANCE', 'PRIVATE_INSURANCE')");
-		while(!$get_parent_ref_dept->EOF){
-			if(in_array($get_parent_ref_dept->fields['code'],['FASKES','PERUSAHAAN'])) $ftidna = 2;
-			else if(in_array($get_parent_ref_dept->fields['code'],['CORPORATE_INSURANCE', 'PRIVATE_INSURANCE'])) $ftidna = 1;
-
-			$map_ref_dept_ftid[$get_parent_ref_dept->fields['rdid']] = $ftidna;
-
-			$get_parent_ref_dept->moveNext();
-		}
-
-		$ftid = null;
-		if(isset($map_ref_dept_ftid[$segment])){
-			$ftid = $map_ref_dept_ftid[$segment];
-		} else {
-			# sesuai diskusi dengan kang pandi defaultin aja ke 2
-			$ftid = 2;
+		if($institutions_has_parent){
+			$contact_count = 0;
+			$contact_item = null;
+			foreach($items as $item){
+				if($item['source'] == 'contact'){
+					$contact_count++;
+					$contact_item = $item;
+				}
+			}
+			if($contact_count != 1){
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"Data 'contact' tidak boleh lebih atau kurang dari 1."]));
+			}
+			$contact_referral = isset($contact_item['data']['referral']) ? $contact_item['data']['referral'] : null;
+			if($contact_referral != true){
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"Item 'contact' harus memiliki referral=true agar bisa dijadikan parent untuk institutions bersegment DOKTER."]));
+			}
 		}
 
 		$base->db->beginTrans();
 		$all_success = true;
+		$results = array();
+		$contact_dokter_plid = null;
 
-		if($guarantor == true){
-			$rec = array();
-			$ifirm_id = $base->dbGetOne("SELECT nextval('insurance_firm_ifirm_id_seq')");
-			$rec['ifirm_id'] = $ifirm_id;
-			$rec['ifirm_name'] = $name;
-			$rec['ftid'] = $ftid;
-			$rec['addr_email'] = '';
-			$rec['phone_main'] = $phone_number;
-			$rec['start_date'] = $start_date;
-			$rec['end_date'] = $end_date;
-			$rec['gl'] = $gl;
-			$rec['ba'] = $ba;
-			$rec['pks'] = $pks;
-			$rec['is_cob'] = $is_cob;
-			$rec['type_cob'] = $type_cob;
-			$rec['type_tpa'] = $type_tpa;
-			$rec['tpa_id'] = $tpa_id;
+		$segment_contact = null;
+		foreach($items as $item){
+			$item_label = "[{$item['source']}:{$item['index']}]";
+			$this->Q = is_array($item['data']) ? $item['data'] : array();
 
-			$rs = $base->dbQuery("SELECT * FROM insurance_firm_verification WHERE 1=2");
-			$sqli = $base->db->getInsertSQL($rs, $rec);
-			$ok = $base->dbQuery($sqli);
-			$guarantor_res['record'] = $rec;
-			if($ok){
-				$guarantor_res['status'] = 'Success';
-			} else {
-				$guarantor_res['status'] = 'Failed';
-				$all_success = false;
+			# parameter yang memang required antara keduanya (firm dan referrer)
+			$validate = $this->_validasi_mandatory_request(array(
+				'name' => 'required|string',
+				'segment' => 'required|number',
+				'phone_number' => 'required|string',
+
+				'referral' => 'boolean',
+				'guarantor' => 'boolean',
+
+				# required if referral true
+				'specialist_id' => 'required_if:referral,true|integer',
+
+				# required if guarantor true
+				'start_date' => 'required_if:guarantor,true|date',
+				'end_date' => 'required_if:guarantor,true|date',
+				'gl' => 'required_if:guarantor,true|boolean',
+	        		'ba' => 'required_if:guarantor,true|boolean',
+				'pks' => 'required_if:guarantor,true|boolean',
+
+	                    	'is_cob' => 'required_if:guarantor,true|boolean',
+				'type_cob' => 'required_if:is_cob,true|number',
+
+	                    	'type_tpa' => 'required_if:guarantor,true|number',
+	                       	'tpa_id' => 'required_if:type_tpa,1,2|number',
+			));
+
+			if($validate['error'] == true){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"$item_label ".$validate['message']]));
 			}
-		} else $ok = true;
 
-		if($ok && $referral == true){
-			$rec = array();
-			$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
-			$rec['plid'] = $plid;
-			$rec['nama'] = $name;
-			$rec['telp'] = $phone_number;
-			$rec['specialist_id'] = $specialist_id;
-			$rec['tipe_perujuk'] = $rdid;
+			# di kita ini adalah rdid
+			$referral = $this->get_var('referral', false, 'txt');
+			$guarantor = $this->get_var('guarantor', false, 'txt');
 
-			$rs = $base->dbQuery("SELECT * FROM perujuk_luar WHERE 1=2");
-			$sqli = $base->db->getInsertSQL($rs,$rec);
-			$ok = $base->dbQuery($sqli);
-			$referral_res['record'] = $rec;
-			if($ok){
-				$referral_res['status'] = 'Success';
-			} else {
-				$referral_res['status'] = 'Failed';
-				$all_success = false;
+			# ini wajib karena yang menentukan bakal insert kemana
+			if($referral != true && $guarantor != true){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"$item_label Harap mengisi salah satu antara Referral / Guarantor."]));
 			}
+
+			$segment = $this->get_var('segment', null, 'int');
+			$segment_has_sub = false;
+			if($referral == true){
+				$get_faskes_komunitas = $base->dbGetOne("SELECT STRING_AGG(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('FASKES', 'KOMUNITAS')");
+				$arr_faskes_komunitas = explode(',', $get_faskes_komunitas);
+				$segment_has_sub = in_array($segment, $arr_faskes_komunitas);
+				$valid = array(
+	                                'tipe_perujuk' => 'required_if:segment,'.$get_faskes_komunitas.'integer',
+	                        );
+				$validate = $this->_validasi_mandatory_request($valid);
+
+				if($validate['error'] == true){
+					$base->db->rollbackTrans();
+	                                header('Content-Type: application/json');
+	                                die(json_encode(['response'=>'failed', 'message'=>"$item_label ".$validate['message']]));
+	                        }
+			}
+
+			if($item['source'] == 'contact' && $segment_contact == null) $segment_contact = $this->get_var('segment', null, 'int');
+			$name = $this->get_var('name', null, 'txt');
+	                $phone_number = $this->get_var('phone_number', null, 'txt');
+			$start_date = $this->get_var('start_date', null, 'txt');
+			$end_date = $this->get_var('end_date', null, 'txt');
+			$gl = $this->get_var('gl', null, 'txt');
+			$ba = $this->get_var('ba', null, 'txt');
+			$pks = $this->get_var('pks', null, 'txt');
+			$is_cob = $this->get_var('is_cob', null, 'txt');
+			$type_cob = $this->get_var('type_cob', null, 'int');
+			$type_tpa = $this->get_var('type_tpa', null, 'int');
+			$tpa_id = $this->get_var('tpa_id', null, 'int');
+			$tipe_perujuk = $this->get_var('tipe_perujuk', null, 'int');
+			$specialist_id = $this->get_var('specialist_id', null, 'int');
+			$referral_id = $this->get_var('referral_id', null, 'int');
+			$guarantor_id = $this->get_var('guarantor_id', null, 'int');
+
+			if($segment_has_sub){
+				$rdid = $tipe_perujuk;
+				$err_message = "Tipe Perujuk";
+				$addSqlSegment = "AND parent_id = $segment";
+			} else {
+				$rdid = $segment;
+				$err_message = "Segment";
+				$addSqlSegment = "AND parent_id IS NULL";
+			}
+
+			# check yang dimasukan tersedia di tera
+			$check_segment = $base->dbQuery("SELECT * FROM referrer_dept WHERE rdid = $rdid AND is_active IS TRUE $addSqlSegment");
+			if($check_segment->EOF){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+	                        die(json_encode(['response'=>'failed', 'message'=>"$item_label $err_message '$rdid' tidak tersedia di masterda Teramedik."]));
+			}
+
+			/* VALIDASI type_cob
+			 * harcode, acuan dari tambah/edit penjamin. jika tidak ada perubahan di tambah/edit penjamin, maka:
+			 * 1: COB Full Cover
+			 * 2: COB Partial
+			 * */
+			$mst_type_cob = array(1,2);
+			if($type_cob && !in_array($type_cob, $mst_type_cob)){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"$item_label Tipe COB '$type_cob' tidak tersedia di masterda Teramedik."]));
+			}
+
+			/* VALIDASI type_tpa
+			 * harcode, acuan dari tambah/edit penjamin. jika tidak ada perubahan di tambah/edit penjamin, maka:
+			 * 1: TPA
+			 * 2: ASO
+			 * 3: Non TPA/ASO
+			 * */
+			$mst_type_tpa = array(1,2,3);
+			if($type_tpa && !in_array($type_tpa, $mst_type_tpa)){
+	                        $base->db->rollbackTrans();
+	                        header('Content-Type: application/json');
+	                        die(json_encode(['response'=>'failed', 'message'=>"$item_label Tipe TPA '$type_tpa' tidak tersedia di masterda Teramedik."]));
+	                }
+
+			/* VALIDASI tpa_id
+			 * mengambil dari database, setiap site beda beda.
+			 * */
+			if($tpa_id){
+				$rs_tpa = $base->dbQuery("SELECT mtid FROM mst_tpa WHERE mtid = $tpa_id");
+				if($rs_tpa->EOF){
+					$base->db->rollbackTrans();
+					header('Content-Type: application/json');
+	                        	die(json_encode(['response'=>'failed', 'message'=>"$item_label TPA ID '$tpa_id' tidak tersedia di masterda Teramedik."]));
+				}
+			}
+
+			/* VALIDASI specialist_id
+			 * mengambil dari database, setiap site beda beda.
+			 * */
+			if($specialist_id){
+				$rs_specialist = $base->dbQuery("SELECT msid FROM mst_specialist WHERE msid = $specialist_id");
+				if($rs_specialist->EOF){
+					$base->db->rollbackTrans();
+					header('Content-Type: application/json');
+	                        	die(json_encode(['response'=>'failed', 'message'=>"$item_label Specialist ID '$specialist_id' tidak tersedia di masterda Teramedik."]));
+				}
+			}
+
+			/*
+			 * FTID (check kembali masing masing site):
+			 * 2: Perusahaan
+			 * 1: Asuransi
+			 * */
+			# penentuan ftid berdasarkan referrer_dept
+			$map_ref_dept_ftid = array();
+			$get_parent_ref_dept = $base->dbQuery("SELECT rdid, code FROM referrer_dept WHERE code IN ('FASKES', 'PERUSAHAAN', 'CORPORATE_INSURANCE', 'PRIVATE_INSURANCE')");
+			while(!$get_parent_ref_dept->EOF){
+				if(in_array($get_parent_ref_dept->fields['code'],['FASKES','PERUSAHAAN'])) $ftidna = 2;
+				else if(in_array($get_parent_ref_dept->fields['code'],['CORPORATE_INSURANCE', 'PRIVATE_INSURANCE'])) $ftidna = 1;
+
+				$map_ref_dept_ftid[$get_parent_ref_dept->fields['rdid']] = $ftidna;
+
+				$get_parent_ref_dept->moveNext();
+			}
+
+			$ftid = null;
+			if(isset($map_ref_dept_ftid[$segment])){
+				$ftid = $map_ref_dept_ftid[$segment];
+			} else {
+				# sesuai diskusi dengan kang pandi defaultin aja ke 2
+				$ftid = 2;
+			}
+
+			$referral_res = null;
+			$guarantor_res = null;
+
+			if($guarantor == true){
+				$rec = array();
+				$rec['ifirm_name'] = $name;
+				$rec['ftid'] = $ftid;
+				$rec['addr_email'] = '';
+				$rec['phone_main'] = $phone_number;
+				$rec['start_date'] = $start_date;
+				$rec['end_date'] = $end_date;
+				$rec['gl'] = $gl;
+				$rec['ba'] = $ba;
+				$rec['pks'] = $pks;
+				$rec['is_cob'] = $is_cob;
+				$rec['type_cob'] = $type_cob;
+				$rec['type_tpa'] = $type_tpa;
+				$rec['tpa_id'] = $tpa_id;
+
+				if($guarantor_id){
+					# guarantor_id = ifirm_id. kalau sudah tercatat di insurance_firm berarti sudah lolos verifikasi, tidak boleh diupdate lagi lewat sini
+					$check_verified = $base->dbQuery("SELECT ifirm_id FROM insurance_firm WHERE ifirm_id = $guarantor_id");
+					if(!$check_verified->EOF){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Guarantor ID '$guarantor_id' sudah terverifikasi, tidak bisa diupdate."]));
+					}
+
+					$rs_guarantor = $base->dbQuery("SELECT * FROM insurance_firm_verification WHERE ifirm_id = $guarantor_id");
+					if($rs_guarantor->EOF){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Guarantor ID '$guarantor_id' tidak ditemukan."]));
+					}
+
+					$rec['ifirm_id'] = $guarantor_id;
+					$sqli = $base->db->getUpdateSQL($rs_guarantor, $rec);
+				} else {
+					$rec['ifirm_id'] = $base->dbGetOne("SELECT nextval('insurance_firm_ifirm_id_seq')");
+
+					$rs = $base->dbQuery("SELECT * FROM insurance_firm_verification WHERE 1=2");
+					$sqli = $base->db->getInsertSQL($rs, $rec);
+				}
+
+				$ok = $base->dbQuery($sqli);
+				$guarantor_res['record'] = $rec;
+				if($ok){
+					$guarantor_res['status'] = 'Success';
+				} else {
+					$guarantor_res['status'] = 'Failed';
+					$all_success = false;
+				}
+			}
+
+			# insert referral independen dari hasil insert guarantor di atas
+			if($referral == true){
+				$rec = array();
+				$rec['nama'] = $name;
+				$rec['telp'] = $phone_number;
+				$rec['specialist_id'] = $specialist_id;
+				$rec['tipe_perujuk'] = $rdid;
+
+				# kalo segment pada contact merupakan DOKTER, maka institutions yang merupakan referral adalah child dari referral contact
+				if($item['source'] == 'institutions' && in_array($segment_contact, $referral_has_child)){
+					$rec['parent_id'] = $contact_dokter_plid;
+				}
+
+				if($referral_id){
+					# referral_id = plid. pastikan datanya memang ada sebelum diupdate
+					$rs_referral = $base->dbQuery("SELECT * FROM perujuk_luar WHERE plid = $referral_id");
+					if($rs_referral->EOF){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Referral ID '$referral_id' tidak ditemukan."]));
+					}
+
+					$rec['plid'] = $referral_id;
+					$sqli = $base->db->getUpdateSQL($rs_referral, $rec);
+				} else {
+					$rec['plid'] = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
+
+					$rs = $base->dbQuery("SELECT * FROM perujuk_luar WHERE 1=2");
+					$sqli = $base->db->getInsertSQL($rs,$rec);
+				}
+
+				$ok = $base->dbQuery($sqli);
+				$referral_res['record'] = $rec;
+				if($ok){
+					$referral_res['status'] = 'Success';
+					if($item['source'] == 'contact'){
+						$contact_dokter_plid = $rec['plid'];
+					}
+				} else {
+					$referral_res['status'] = 'Failed';
+					$all_success = false;
+				}
+			}
+
+			$results[] = array(
+				'source' => $item['source'],
+				'name' => $name,
+				'referral' => $referral_res,
+				'guarantor' => $guarantor_res,
+			);
 		}
 
 		if($base->db->debug == true || $all_success == false){
@@ -8591,10 +8719,7 @@ WHERE is_doctor is TRUE {$w_id}";
 			$response = array(
 				'response' => 'success',
 				'message' => 'Referral atau guarantor berhasil di buat.',
-				'data' => array(
-					'referral' => $referral_res,
-					'guarantor' => $guarantor_res,
-				),
+				'data' => $results,
 			);
 		}
 

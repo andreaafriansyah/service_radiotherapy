@@ -33,4 +33,10 @@ ALTER TABLE insurance_firm
 	ADD COLUMN IF NOT EXISTS is_ba boolean DEFAULT false,
 	ADD COLUMN IF NOT EXISTS is_pks boolean DEFAULT false;
 END;
+
+-- Tambah relasi parent_id di perujuk_luar, untuk kebutuhan link institutions bersegment DOKTER ke contact (perujuk_luar) induknya
+BEGIN;
+ALTER TABLE perujuk_luar
+	ADD COLUMN IF NOT EXISTS parent_id bigint;
+END;
 -- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
