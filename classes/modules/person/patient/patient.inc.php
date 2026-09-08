@@ -5494,8 +5494,19 @@ WHERE A.did=0";
 			{
 				// $urutan = $base->dbGetone("SELECT urutan FROM perjanjian WHERE peid = ".$vpeid." AND date(tgl_janji) = DATE(NOW())");
 				$data_janji = $base->dbQuery("SELECT * FROM perjanjian where peid = ".$vpeid);
-				$urutan = $data_janji->fields['urutan'];
+				$urutan_perjanjian = $data_janji->fields['urutan'];
 				$asal_booking = $data_janji->fields['asal_booking'];
+
+				// Karena perjanjian dari website itu urutannya 0
+				if ($urutan_perjanjian <= 0) {
+					// Jangan timpa variabel $urutan.
+					// Biarkan menggunakan variabel $urutan hasil perhitungan reguler (walk-in) di atasnya.
+					$base->dbQuery("UPDATE perjanjian SET urutan = {$urutan} WHERE peid = ".$vpeid);
+				} else {
+					// Jika urutan dari janji valid (> 0), gunakan urutan dari perjanjian
+					$urutan = $urutan_perjanjian;
+				}
+
 				$record['peid']   = $vpeid;
                                 $record['asal_booking']   = $asal_booking;
 
