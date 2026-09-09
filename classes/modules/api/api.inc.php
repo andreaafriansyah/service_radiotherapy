@@ -8373,14 +8373,16 @@ WHERE is_doctor is TRUE {$w_id}";
 
 		# payload wajib array: institutions[] dan/atau contact[], masing-masing item divalidasi & diproses dengan aturan yang sama seperti sebelumnya
 		# contact diproses lebih dulu supaya plid-nya sudah tersedia saat institutions bersegment DOKTER butuh parent_id
+		# NB: ambil dari $this->Q (bukan $data_json) karena di production payload sudah otomatis masuk ke $this->Q duluan,
+		# sedangkan $data_json hasil parse php://input bisa kosong di production (baru kepakai di local)
 		$items = array();
-		if(isset($data_json['contact']) && is_array($data_json['contact'])){
-			foreach($data_json['contact'] as $idx => $item){
+		if(isset($this->Q['contact']) && is_array($this->Q['contact'])){
+			foreach($this->Q['contact'] as $idx => $item){
 				$items[] = array('source' => 'contact', 'index' => $idx, 'data' => $item);
 			}
 		}
-		if(isset($data_json['institutions']) && is_array($data_json['institutions'])){
-			foreach($data_json['institutions'] as $idx => $item){
+		if(isset($this->Q['institutions']) && is_array($this->Q['institutions'])){
+			foreach($this->Q['institutions'] as $idx => $item){
 				$items[] = array('source' => 'institutions', 'index' => $idx, 'data' => $item);
 			}
 		}
