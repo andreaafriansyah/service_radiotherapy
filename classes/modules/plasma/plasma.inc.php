@@ -1801,10 +1801,11 @@ class plasma extends Modules
 			$local_addr = explode(' ', exec('hostname -I'))[0];
 			
 			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
-			if($local_addr != $_SERVER['SERVER_ADDR']){
+			# di komen karena udah pake domain https
+			/*if($local_addr != $_SERVER['SERVER_ADDR']){
 				$ip_nodejs = '192.168.115.6:3000';
 
-			}
+			}*/
 			if($psaid == 1){
 			  $nama_file_video = 'iklan4.mp4';
 			}else if($psaid == 2){

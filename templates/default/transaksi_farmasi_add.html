@@ -26,6 +26,11 @@
 <script type="text/javascript" src="assets/scripts/tabs.js" language="javascript"></script>
 
 <style type="text/css">
+  .btn-disabled {
+      opacity: 0.5;
+      pointer-events: none;
+  }
+
   #autoRefresh
   {
     float: right;
@@ -85,7 +90,7 @@
 
 <script type="text/javascript">
 
- $(function () {
+   $(function () {
     var $mr = $('#no_mr_otc');
 
     if ($mr.length) {
@@ -446,7 +451,9 @@
 
       if(!is_loaded_ip) {
         is_loaded_op = false;
-        setAutoRefreshResepIP();
+	if('{IS_NOTIF_IP}' == 't'){//tid : 136717
+        	setAutoRefreshResepIP();
+      	}//tid : 136717
       }
     } 
     else if(val=='op') /* rawat jalan */
@@ -528,7 +535,9 @@
       /* document.getElementById('resep').value = 'Resep pasien OP ['+getShortCut()+'+3], Resep pasien IP ['+getShortCut()+'+9]'; */
       if(!is_loaded_op) {
         is_loaded_ip = false;
-        setAutoRefreshResepOP();
+	if('{IS_NOTIF_OP}' == 't'){//tid : 136227
+       		setAutoRefreshResepOP();
+      	}//tid : 136227
       }
     } 
     else if(val=='otc') /* OTC */
@@ -1039,8 +1048,11 @@
     var pid = document.getElementById('norm').value;
     var regpid = document.getElementById('regpid').value;
 
-    var no_sep = document.getElementById('no_sep').value;
-   
+		// ihsan: task pre golive hapus confirm ini
+    /* if (pid != '' && tipe_rawat == 'ip') {
+      if (!window.confirm('APAKAH GUDANG / DEPO SUDAH DIPILIH DENGAN BENAR ?'))
+        return false;
+    } */
     
     modes = document.getElementById('md').value;
     var kode_trans_daily = (args.kode_trans_daily)?args.kode_trans_daily:'';
@@ -1090,10 +1102,6 @@
       addurl += "&hcid=0";
       if(id_edit_penjamin != ''){
         addurl += "&firm_id="+id_edit_penjamin;
-      }
-
-       if(no_sep != ''){
-	addurl += "&sep="+no_sep;
       }
     }
     
@@ -1556,13 +1564,14 @@
         alert('Tanggal lahir belum diisi');
         return false;
       }
-     
-	 /*if (!idPasien || idPasien == '' || parseInt(idPasien) <= 1) {
+
+       /*if (!idPasien || idPasien == '' || parseInt(idPasien) <= 1) {
        		 alert('Pasien belum dipilih dengan benar. Silakan pilih pasien dari daftar.');
         	document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
        		 document.getElementById('bSave').disabled = false;
         	return false;
     	}*/
+
     }
 
     var xx = window.location.href;
@@ -2597,7 +2606,7 @@
   $(function(){
     $("#nama_pasien").autocomplete("?mod=resep_pasien&cmd=autoComplete&{SID}");
 
-   $("#nama_pasien").on("keyup", function(){
+    $("#nama_pasien").on("keyup", function(){
     if (mrSelected) {
       mrSelected = false;
       return;
@@ -2610,7 +2619,7 @@
     $("#nama_pasien").result(function(event, data, formatted) {
       if ( data ) {
         if ( data[1] ) {
-	 mrSelected = true;
+	  mrSelected = true;
           $('#tgl_lahir_otc').val(data[1]);
           $('#no_mr_otc').val(data[2]);
 	  $('#id_no_mr_otc').val(data[2]);
@@ -2652,11 +2661,19 @@
     
       <ul class="pages-tab three" style="margin: 0;">
         <li>
-          <div id="autoRefresh"><span id="autoRefreshResepIP"></span></div> 
+          <div id="autoRefresh">
+		  <span id="autoRefreshResepIP">
+			&nbsp;&nbsp;&nbsp;<img id="img_resepIP" src="images/icons/resep_ip.png" style="cursor: pointer;display:{V_BTN_ERESEPIP}" title="Ada Resep pasien rawat inap (IP), tekan [CTRL+8]"></img>
+		  </span>
+	  </div> 
           <a href="#tab-1" id="href_ip" onClick="cegat('ip');" class="current">Penjualan Resep Rawat Inap [F8]</a>    
         </li>
         <li>
-          <div id="autoRefresh"><span id="autoRefreshResepOP"></span></div>
+          <div id="autoRefresh">
+		  <span id="autoRefreshResepOP">
+			&nbsp;&nbsp;&nbsp;<img id="img_resepOP" src="images/icons/resep_op.png" style="cursor: pointer;display:{V_BTN_ERESEP}" title="Ada Resep pasien rawat jalan (OP), tekan (CTRL+3)"></img>
+		  </span>
+	  </div>
           <a href="#tab-2" id="href_op" onClick="cegat('op');">Penjualan Resep Rawat Jalan [F9]</a>
         </li>
         <li>
@@ -2815,26 +2832,21 @@
 
             </div>
           </fieldset>
-          <fieldset class="sxt">
+          <fieldset class="hlf">
             <div>
               <label>{Penjamin}</label>
               <span id="innerFirm" style="display: inline;">{vpenjamin}</span>
               <input type="hidden" name="penjamin" id="penjamin" value="{vpenjamin}">
               <input type="hidden" name="flag_obt" id="flag_obt" value="">
               <!--sfii -->
-              <input type="text" id="edit_penjamin" name="edit_penjamin" value="{vedit_penjamin}" placeholder="Edit Penjamin" {rdnly} style="display:{noneKaryawan} {disp_edit_penj}; width: 100%; display: inline;">
+              <input type="text" id="edit_penjamin" name="edit_penjamin" value="{vedit_penjamin}" placeholder="Edit Penjamin" {rdnly} style="display:{noneKaryawan} {disp_edit_penj}; width: 50%; display: inline;">
               <input type="hidden" id="id_edit_penjamin" name="id_edit_penjamin" value="{vid_edit_penjamin}" style="display:{noneKaryawan}">
 							<br>
               <span id="innerFirmCob" style="display: inline;">{vpenjamin_cob}</span> <!-- TID 130555 penjamin_cob -->
               <input type="hidden" name="penjamin_cob" id="penjamin_cob" value="{vpenjamin_cob}"> <!-- TID 130555 penjamin_cob -->
             </div>
           </fieldset>
-	  <fieldset class="sxt" id="fld_sep" style="{DISP_SEP}">
-            <div>
-              <label>No SEP</label>
-	      <input type="text" id="no_sep" name="no_sep" value="{vsep}" placeholder="No. SEP"> 
-	    </div>
-          </fieldset>
+
         </div>
         <div class="padding-10 form-bg" style="margin: 0 20px; border: 1px solid #ccc; border-top: none; display: none;" id="patient-details">
 
@@ -5950,15 +5962,15 @@ function domo2()
 
     //sfii B
     $("#no_mr_otc").autocomplete("?mod=resep_pasien&cmd=searchByMR&{SID}");
+
     $(document).on("mousedown", ".autocomplete-suggestions, ul.autocomplete, .ac_results", function(){
   mrMouseDown = true;
 });
 
-
     $("#no_mr_otc").result(function(event, data, formatted){
-       mrMouseDown = false;
+        mrMouseDown = false;
       if ( data ) {
-	mrSelected = true; 
+      mrSelected = true;
         var nama = data[0];
         var pid = data[1];
         var tgl_lahir = data[2];
@@ -5976,8 +5988,7 @@ function domo2()
 
     }); 
 
-
-   $("#no_mr_otc").on("keyup", function(){
+    $("#no_mr_otc").on("keyup", function(){
   if (mrSelected) {
     mrSelected = false;
     return;
@@ -6005,10 +6016,15 @@ if (mrMouseDown || mrSelected) {
     alert('No. Rekam Medis tidak ditemukan, silakan cari ulang.');
   }
 });
+
     
     $(function() {
-      setAutoRefreshResepIP();
-      setAutoRefreshResepOP();
+      if('{IS_NOTIF_IP}' == 't'){//tid : 136717
+     	setAutoRefreshResepIP();
+      }//tid : 136717
+      if('{IS_NOTIF_OP}' == 't'){//tid : 136227
+      	setAutoRefreshResepOP();
+      }//tid : 136227
       blink('img_resepIP',900000, 15000);
       blink('img_resepOP',900000, 15000);
     });
@@ -6056,19 +6072,23 @@ if (mrMouseDown || mrSelected) {
     // var row_obat= mygrid.getRowsNum();
     var curr_penj = $("#edit_penjamin").val();
     $("#edit_penjamin").autocomplete("?mod=resep_pasien&cmd=searchByPenjaminOTC");
-    $("#edit_penjamin").result(function(event,data,formatted){     
+    $("#edit_penjamin").result(function(event,data,formatted){
+      // alert(rCount);
+      // if (parseInt(rCount) > 0) {
+      //   alert('Tidak bisa mengganti penjamin, karena obat telah terinput!');
+      //   $("#edit_penjamin").val(curr_penj);
+      // }else{
         if(data){
+          console.log(data);
           $('#id_edit_penjamin').val(data[1]);
-   	   
-	  var ifirm_bpjs_obat = '{ifirm_bpjs_obat}'
+	  $('#bSave').prop('disabled', false).removeClass('btn-disabled'); 
 
-	  if (ifirm_bpjs_obat.includes(data[1])) {
- 	   	$('#fld_sep').show();   // tampilkan
-	  } else {
-	    	$('#fld_sep').hide();   // sembunyikan lagi kalau bukan
-	  }
+          // 🔥 Kembalikan action (atau kosongkan)
+          $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
+	  
+          // $('#edit_penjamin').attr('readonly', true);
         }
-     
+      // }
     });
      
     for(var i=0; i < rCount; i++)
@@ -6279,5 +6299,271 @@ function on_off_autocomplete() {
         document.getElementById('formId').value = data;
       });
   }
+
+  let initialRows = [];
+
+// =====================
+//  FUNCTION TERPISAH
+// =====================
+function getKodeBrg(row) {
+    return row.find('td').eq(13).text().trim();
+}
+
+function getQty(row) {
+    return row.find('td').eq(4).find('input').val() 
+        || row.find('td').eq(4).text().trim();
+}
+
+function getAturan(row) {
+    const td = row.find('td').eq(9);
+
+    // 1. Kalau ada title → itu yang kita pakai
+    const title = td.attr("title");
+    if (title) {
+        return title.trim();
+    }
+
+    // 2. Kalau ternyata isinya SELECT → ambil val() atau title-nya
+    const sel = td.find('select');
+    if (sel.length) {
+        return sel.attr("title")?.trim() || sel.val() || "";
+    }
+
+    // 3. Konsep awal → ambil text
+    return td.text().trim();
+}
+
+
+// =====================
+//  CAPTURE ROW AWAL
+// =====================
+function captureInitialRows() {
+    initialRows = [];
+
+    $('table.obj tbody tr').each(function () {
+        const row = $(this);
+        const kode_brg = getKodeBrg(row);
+
+        if (kode_brg) {
+            initialRows.push({
+                kode_brg: kode_brg,
+                qty: getQty(row),
+                aturan: getAturan(row)
+            });
+        }
+    });
+
+    initialRows.sort((a, b) => a.kode_brg.localeCompare(b.kode_brg));
+
+   console.log(`initial rows`, initialRows)
+}
+
+// =====================
+//  CEK PERUBAHAN
+// =====================
+function checkIfResepChanged() {
+    const currentRows = [];
+
+    $('table.obj tbody tr').each(function () {
+        const row = $(this);
+        const kode_brg = getKodeBrg(row);
+
+        if (kode_brg) {
+            currentRows.push({
+                kode_brg: kode_brg,
+                qty: getQty(row),
+                aturan: getAturan(row)
+            });
+        }
+    });
+
+    currentRows.sort((a, b) => a.kode_brg.localeCompare(b.kode_brg));
+
+    const changed = JSON.stringify(currentRows) !== JSON.stringify(initialRows);
+
+    $('#bSave').prop('disabled', !changed)
+               .toggleClass('btn-disabled', !changed);
+
+    if (!changed) return;
+
+    console.log("📦 Perubahan terdeteksi:");
+
+    const mapOld = Object.fromEntries(initialRows.map(i => [i.kode_brg, i]));
+    const mapNew = Object.fromEntries(currentRows.map(i => [i.kode_brg, i]));
+
+    for (let kode in mapOld) {
+        if (!mapNew.hasOwnProperty(kode)) {
+            console.log(`❌ Item dihapus: ${kode}`);
+            continue;
+        }
+
+        if (mapOld[kode].qty !== mapNew[kode].qty) {
+            console.log(`🔄 Qty berubah: ${kode} → dari ${mapOld[kode].qty} ke ${mapNew[kode].qty}`);
+        }
+        if (mapOld[kode].aturan !== mapNew[kode].aturan) {
+            console.log(`🔄 Aturan berubah: ${kode} → dari "${mapOld[kode].aturan}" ke "${mapNew[kode].aturan}"`);
+        }
+    }
+
+    for (let kode in mapNew) {
+        if (!mapOld.hasOwnProperty(kode)) {
+            console.log(`➕ Item baru: ${kode} (qty ${mapNew[kode].qty}, aturan "${mapNew[kode].aturan}")`);
+        }
+    }
+}
+
+let resepChanged = false;
+
+// =====================
+//  DOCUMENT READY
+// =====================
+$(document).ready(function () {
+    const params = new URLSearchParams(window.location.search);
+    const md = params.get("md");
+
+    if (md === "edit_resep") {
+
+        // PANGGIL FUNCTION HANYA JIKA md = edit_resep
+        captureInitialRows();
+        observeGridCells();
+        checkIfResepChanged();
+	getOldResep();
+
+        $(document).on('input change', 'table.obj tbody tr td input, table.obj tbody tr td select', function () {
+            checkIfResepChanged();
+        });
+
+        console.log(initialRows);
+    }
+});
+
+function observeGridCells() {
+    $('table.obj tbody tr td').each(function () {
+        let td = this;
+
+        let observer = new MutationObserver(function () {
+
+            let colIndex = $(td).index();
+
+	    console.log(`Row current → testing: ${colIndex}:`); 
+
+            // Pantau hanya kolom 9 / 10 / 11
+            if (colIndex === 9 || colIndex === 10 || colIndex === 11 || colIndex === 12) {
+
+                const row = $(td).closest("tr");
+
+                const kode = getKodeBrg(row);
+                const qty = getQty(row);
+                const aturan = getAturan(row);
+
+                const old = initialRows.find(x => x.kode_brg === kode);
+
+                const newVal = $(td).text().trim();
+
+                let changed = false;
+
+                // Jika kosong → tidak dianggap perubahan
+                if (newVal !== "" && newVal !== null && newVal !== undefined) {
+
+                    if (!old) {
+                        changed = true;
+			resepChanged = true;
+                    } else {
+                        // Jika berubah dari nilai awal → changed = true
+                        if (old.qty !== newVal || old.aturan !== newVal) {
+                            changed = true;
+			    resepChanged = true;
+                        }
+
+                        // 🔥 Jika kembali sama dengan nilai awal → changed = false
+                        if (old.qty === newVal || old.aturan === newVal) {
+                            changed = false;
+			    resepChanged = false;
+                        }
+                    }
+                }
+
+                console.log(`Row changed → kode: ${kode}, changed?:`, changed);
+
+              if (changed) {
+                  $('#bSave').prop('disabled', false).removeClass('btn-disabled');
+
+                  // 🔥 Set action form ketika ada perubahan
+                  $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek_update_keterangan');
+
+              } else {
+                  $('#bSave').prop('disabled', true).addClass('btn-disabled');
+
+                  // 🔥 Kembalikan action (atau kosongkan)
+                  $('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
+              }
+
+		getOldResep();
+            }else{
+              const row = $(td).closest("tr");
+
+              const kode = getKodeBrg(row);
+              const qty = getQty(row);
+              const aturan = getAturan(row);
+
+              if(kode == ''){
+                $('#bSave').prop('disabled', false).removeClass('btn-disabled');
+              }
+            }
+
+        });
+
+        observer.observe(td, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+    });
+}
+
+  function getOldResep() {
+    fetch(`?mod=resep_pasien_noheader&cmd=getOldResep&kode_trans={vkode_trans}`)
+        .then(res => res.json())
+        .then(res => {
+		console.log('start old resep')
+		console.log(`res`, res.data);
+            	const newData = res.data; // data terbaru dari server
+            const initialSet = new Set(initialRows.map(r => r.kode_brg));
+            const newSet = new Set(newData);
+
+            console.log('initialSet', initialSet);
+            console.log('newSet', newSet);
+
+            // cek ada kode baru
+            const adaKodeBaru = newData.some(kode => !initialSet.has(kode));
+
+            // cek ada kode yang hilang
+            const adaKodeHilang = [...initialSet].some(kode => !newSet.has(kode));
+
+            const adaPerubahan = adaKodeBaru || adaKodeHilang;
+
+            console.log('adaPerubahan:', adaPerubahan);	
+		if(adaPerubahan){
+			$('#bSave').prop('disabled', false).removeClass('btn-disabled');
+			$('#frm_main').attr('action', '?mod=resep_pasien&cmd=transaksi_apotek');
+		}
+		console.log('end old resep')
+	})
+        .catch(err => console.error(err));
+}
+
+  // jQuery(document).bind('keyup', 'Ctrl+y',function (evt){ //ctrl+y
+  $(window).unbind('keydown').bind('keyup', 'Ctrl+y',function (evt){ //ctrl+y
+    // 🔴 PENGECEKAN DI SINI
+    console.log(resepChanged);
+    if (!resepChanged) {
+        evt.preventDefault();
+        alert('Tidak ada perubahan resep');
+        return false;
+    }
+    document.getElementById('bSave').value = 'Please wait...';
+    document.getElementById('bSave').disabled = true; 
+    chkFrom(MWJ_findObj('frm_main'));
+  });
 </script>
 <!-- end transaksi_farmasi_add -->

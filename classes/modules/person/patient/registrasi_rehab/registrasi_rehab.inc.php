@@ -998,14 +998,22 @@ class Registrasi_Rehab extends Patient
 			}
 		}
 
-			if ($is_perj != '')
+			// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+			if ($is_perj != '' && @intval($vpeid) > 0)
 			{
-				$sql = "DELETE FROM perjanjian_fisioterapi WHERE peid = ".$vpeid;
-				if ($rs) $rs = $base->dbQuery($sql);
+				$ok_backup_fisio = $base->dbquery("INSERT INTO perjanjian_fisioterapi_for_backup SELECT {$_SESSION['userdata']->pid},'now()','Registrasi berhasil dari perjanjian',* FROM perjanjian_fisioterapi WHERE peid='$vpeid'");
+				$ok_backup_perj  = $base->dbquery("INSERT INTO perjanjian_for_backup SELECT {$_SESSION['userdata']->pid},'now()','Registrasi berhasil dari perjanjian',* FROM perjanjian WHERE peid='$vpeid'");
 
-				$sql = "DELETE FROM perjanjian WHERE peid = ".$vpeid;
-				if ($rs) $rs = $base->dbQuery($sql);
+				if (!$ok_backup_fisio || !$ok_backup_perj)
+				{
+					$base->db->rollBackTrans();
+					die("<script language=javascript>window.alert(\"Backup data perjanjian fisioterapi gagal !\");window.location.replace(\"?mod=patient_admit_rehab&cmd=admit_rehab_dev&is_perj=".$is_perj."&pid=".$pid."&".MYSID."\");</script>");
+				}
+
+				$base->dbquery("DELETE FROM perjanjian_fisioterapi WHERE peid = ".$vpeid);
+				$base->dbquery("DELETE FROM perjanjian WHERE peid = ".$vpeid);
 			}
+			// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		
 			$base->kcfg['soft_error'] = false;
 			

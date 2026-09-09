@@ -13371,16 +13371,19 @@ $sql    = "SELECT * FROM (
           $tpl->assign('search', '');
       }
 
+      	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
       	// add by man
      	$header_print = $this->temp_kop_surat($base);
      	$header_excel = $this->temp_kop_excel($base);
      	$tpl->assign(array(
         	'header_print' => ($xls != 'yes') ?  $header_print : '',
-        	'header_excel' => ($xls == 'yes') ? $header_excel : ''
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+		'TITLE' => ($xls == 'yes') ? 'Aging AP Dokter' : '',
+		'PERIODE' => ($xls == 'yes') ? 'Periode: '.date('d-m-Y',strtotime($tgl1)) : '',
+		'TABLE_STYLE_EXCEL' => ($xls == 'yes') ? "font-family: 'Tw Cen MT', sans-serif;font-size:8pt;" : '',
      	));
 	// end by man
 
-    	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('pid_dokter');
     	$show = $this->get_var('show');
 
@@ -13411,7 +13414,7 @@ $sql    = "SELECT * FROM (
 	    {
 	    	$tpl->assignDynamic('row', array(
 	    		'vno' 			=> $no++,
-	    		'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
+	    		'nama_dokter'	=> ($xls != 'yes') ? '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>' : $rs->fields['nama_dokter'],
 	    		'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
           'VPID' => $rs->fields['pid']
 	      	));
@@ -13533,7 +13536,7 @@ $sql    = "SELECT * FROM (
     $tpl = $base->_get_tpl('utang_dokter_belum_proses.html');
 
     //$tpl->defineDynamicBlock('row');
-        $tpl->defineDynamicBlock(array('row','search'));
+        $tpl->defineDynamicBlock(array('row','search','excelonly'));
 
     $xls = $this->get_var('xls');
     if ($xls == 'yes')
@@ -13541,6 +13544,8 @@ $sql    = "SELECT * FROM (
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=utang_supplier_belum_proses_farmasi.xls');
         $tpl->assign('search','');
+    } else {
+    	$tpl->assign('excelonly','');
     }
 
     $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
@@ -13548,6 +13553,15 @@ $sql    = "SELECT * FROM (
     $pid_dokter = $this->get_var('pid_dokter');
 
     $show = $this->get_var('show');
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($xls != 'yes') ? $header_print : '',
+      'header_excel' => ($xls == 'yes') ? $header_excel : '',
+      'TITLE' => 'Aging AP Dokter Belum Diverifikasi',
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+    ));
 
     $rs_dokter = $base->dbquery("SELECT 'LAIN-LAIN' AS name_real, 0 AS pid
 				UNION ALL
@@ -13573,7 +13587,7 @@ $sql    = "SELECT * FROM (
     if($pid_dokter=='0') {
     	$addsql = "AND (d.pid=0 OR d.pid IS NULL OR b.gttid = 1)";
     } else if ($pid_dokter!='') {
-    	$addsql = "AND d.pid=$pid_dokter AND b.gttid <> 1";
+    	$addsql = "AND d.pid=$pid_dokter /*AND b.gttid <> 1*/";
     } else {
     	//$addsql .= " AND b.gttid <> 1";
     }
@@ -13613,12 +13627,13 @@ $sql    = "SELECT * FROM (
       $tpl->assignDynamic('row',array(
         'vno' => $no++,
 	'pid_dokter' => $rs->fields['pid'],
-	      'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
+	      'nama_dokter'	=> $xls == 'yes' ? $rs->fields['nama_dokter'] : '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
         'nominal' => ($xls=='yes')?$rs->fields['nominal']*1:number_format($rs->fields['nominal'],2,',','.'),
-        'registered' => '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'registered\')">'.
+        'registered' => $xls == 'yes' ? $rs->fields['sum_registered']*1 : '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'registered\')">'.
                      (($xls=='yes')?$rs->fields['sum_registered']*1:number_format($rs->fields['sum_registered'],2,',','.')).'</a>',
-        'unregistered' => '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'unregistered\')">'.
-                     (($xls=='yes')?$rs->fields['sum_unregistered']*1:number_format($rs->fields['sum_unregistered'],2,',','.')).'</a>'
+        'unregistered' => $xls == 'yes' ? $rs->fields['sum_unregistered']*1 : '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'unregistered\')">'.
+                     (($xls=='yes')?$rs->fields['sum_unregistered']*1:number_format($rs->fields['sum_unregistered'],2,',','.')).'</a>',
+	'cb_dokter' => $xls == 'yes' ? '' : '<input type="checkbox" name="dokter_export[]" class="check_dokter" value="'.$rs->fields['pid'].'">',
       ));
     
       $total += $rs->fields['nominal'];
@@ -13668,6 +13683,16 @@ $sql    = "SELECT * FROM (
       $tpl->defineDynamicBlock('row');
       $addsql = '';
 
+      $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tipe_text = $jenis == 'unregistered' ? 'Detail Unregistered' : 'Detail Registered';
+    $tpl->assign(array(
+      'header_print' => ($is_excel != 't') ? $header_print : '',
+      'header_excel' => ($is_excel == 't') ? $header_excel : '',
+      'TITLE' => 'Aging AP Dokter Belum Diverifikasi '.$tipe_text,
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+    ));
+
       if($is_excel == 't'){
 	      header('content-type: application/vnd.ms-excel');
 	      header('Content-Disposition: attachment; filename=utang_dokter_belum_proses_detail.xls');
@@ -13677,12 +13702,12 @@ $sql    = "SELECT * FROM (
 		      $addsql .= " and (d.pid is null OR d.pid =0 OR b.gttid <> 1)";
 	      } elseif ($pid_dokter == 'all') {
 		      // Semua dokter (check all)
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 	      } else {
 		      // Jika ada beberapa dokter dipilih
 		      $pid_dokter_list = array_map('intval', explode(',', $pid_dokter));
 
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 
 		      // Kalau 0 termasuk dalam pilihan, handle khusus
 		      if (in_array(0, $pid_dokter_list)) {
@@ -13707,12 +13732,12 @@ $sql    = "SELECT * FROM (
 		      $addsql .= " and (d.pid is null OR d.pid =0 OR b.gttid <> 1)";
 	      } elseif ($pid_dokter == 'all') {
 		      // Semua dokter (check all)
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 	      } else {
 		      // Jika ada beberapa dokter dipilih
 		      $pid_dokter_list = array_map('intval', explode(',', $pid_dokter));
 
-		      $addsql .= " AND b.gttid <> 1";
+		      //$addsql .= " AND b.gttid <> 1";
 
 		      // Kalau 0 termasuk dalam pilihan, handle khusus
 		      if (in_array(0, $pid_dokter_list)) {
@@ -13992,7 +14017,7 @@ ORDER BY nama_dokter";
        $tpl = $base->_get_tpl('utang_supplier_belum_proses_rekap.html');
     }
 //    if($this->S['userdata']->pid=='1')$base->db->debug  = true;
-    $tpl->defineDynamicBlock(array('row','search'));
+    $tpl->defineDynamicBlock(array('row','search','excelonly'));
 
     $xls = $this->get_var('xls');
     if ($xls == 'yes')
@@ -14000,7 +14025,10 @@ ORDER BY nama_dokter";
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=utang_supplier_belum_diakui.xls');
         $tpl->assign('search','');
+    } else {
+    	$tpl->assign('excelonly','');
     }
+
     $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
 
     $coid = $this->get_var('coid');
@@ -14014,6 +14042,16 @@ ORDER BY nama_dokter";
     $rs_supplier = $base->dbquery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
 
     $add_filter = ($coid!='')?" AND b.coid=$coid":"";
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tipe_text = $tipe == 1 ? 'Detail' : 'Rekap';
+    $tpl->assign(array(
+      'header_print' => ($xls != 'yes') ? $header_print : '',
+      'header_excel' => ($xls == 'yes') ? $header_excel : '',
+      'TITLE' => 'Utang Belum Proses AP Purchasing '.$tipe_text,
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+    ));
 
     if($show=='')
     $rs = $base->dbquery("SELECT 1 WHERE 1=2");
@@ -15727,6 +15765,14 @@ ORDER BY nama_dokter";
       $tpl=$base->_get_tpl('ar_deposit_new.html');
     }
     $tpl->defineDynamicBlock('row');
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+    	'header_print' => ($is_excel != 1) ? $header_print : '',
+	'header_excel' => ($is_excel == 1) ? $header_excel : '',
+	'PERIODE' => 'Periode : sampai dengan '.date('d-m-Y',strtotime($tgl1)),
+    ));
 
     $coaid = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'DEPOSIT_PATIENT'");
 
@@ -17442,6 +17488,14 @@ ORDER BY nama_dokter";
 
 		$this->info_rs($base, $tpl);
 
+		$header_print = $this->temp_kop_surat($base);
+    		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+    			'header_print' => ($is_print) ? $header_print : '',
+			'header_excel' => ($is_excel) ? $header_excel : '',
+			'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+    		));
+
 		$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm UNION ALL SELECT 'UMUM' as ifirm_name , -1 as ifirm_id ORDER BY ifirm_name";
 		$rspenjamin = $base->dbQuery($sql);
 		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
@@ -17455,7 +17509,7 @@ ORDER BY nama_dokter";
                 UNION ALL
                 SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-		SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name
+		SELECT 'Corporate/Government' AS id, 'Corporate/Government' AS name
 		UNION ALL
                 SELECT 'Others' AS id, 'Others' AS name");
         	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
@@ -17508,9 +17562,13 @@ ORDER BY nama_dokter";
 				(CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,	
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 				,CASE
+
 				-- BPJS KESEHATAN (Berdasarkan COA)
 						WHEN ba.coacode IN ('499010104', '499010105', '499020104', '499020105') 
 						THEN 'BPJS Kesehatan'
+				-- Others
+						WHEN e.no_reg IS NULL
+						THEN 'Others'
 
                        								      -- PRIBADI
                                                                                           WHEN ft.type_name IS NULL AND e.ifirm_id IS NULL
@@ -17528,7 +17586,7 @@ ORDER BY nama_dokter";
                                                                                         THEN 'Private Insurance'
 
 											-- CORPORATE INSURANCE
-											WHEN f.fgid IN (3,5,6,7) AND e.coorperate_id != 2086 
+											WHEN f.fgid IN (3,5,7) AND COALESCE(e.coorperate_id,0) != 2086 
 											THEN 'Corporate Insurance'
 
                                                                                         -- CORPORATE INSURANCE
@@ -17541,7 +17599,7 @@ ORDER BY nama_dokter";
                                                                                         WHEN ft.type_name = 'Perusahaan'
                                                                                               --  AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
                                                                                               --  AND (e.coorperate_id IS NOT NULL AND e.coorperate_id <> 0)
-                                                                                        THEN 'Corporate/Goverment'
+                                                                                        THEN 'Corporate/Government'
 
                         ELSE '-'
                       END AS sales_type
@@ -17658,7 +17716,11 @@ ORDER BY nama_dokter";
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type,
                                 '' AS guarantor_type,
 				'' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
-				,CASE WHEN c.coacode IN ('499010104', '499010105', '499020104', '499020105') THEN 'BPJS Kesehatan'
+				,CASE 
+					WHEN c.coacode IN ('499010101', '499020101') THEN 'Corporate/Government'
+                                        WHEN c.coacode IN ('499010102', '499020102') THEN 'Corporate Insurance'
+                                        WHEN c.coacode IN ('499010103', '499020103') THEN 'Pribadi'
+					WHEN c.coacode IN ('499010104', '499010105', '499020104', '499020105') THEN 'BPJS Kesehatan'
                                 	ELSE 'Others' END as sales_type
                         FROM gl_trans a
                         INNER JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -18702,7 +18764,7 @@ $tpl->assignDynamic('row', array(
 		//E: use_db_mirror
 
     		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
-  	  	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+  		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 		$norm = trim($this->get_var('norm'));
 		$pid = intval(preg_replace('/\D/', '', $norm));
@@ -18746,6 +18808,15 @@ $tpl->assignDynamic('row', array(
 
     $this->info_rs($base, $tpl);
 
+		$header_print = $this->temp_kop_surat($base);
+    		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+    			'header_print' => ($mode == 'is_print') ? $header_print : '',
+			'header_excel' => ($mode == 'is_excel') ? $header_excel : '',
+			'header_csv' => ($mode == 'is_csv') ? strip_tags($header_excel) : '',
+			'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+    		));
+
     $sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm UNION ALL SELECT 'UMUM' as ifirm_name , -1 as ifirm_id ORDER BY ifirm_name";
 		$rspenjamin = $base->dbQuery($sql);
 		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
@@ -18782,20 +18853,28 @@ $tpl->assignDynamic('row', array(
 		if($act!='cari') $addSQL = " AND 1=2 ";
 
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-    $inacbgs_rajal = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='nilai_plafon_rajal'");
 
-
-    $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
+    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
+      $sql = "SELECT a.input_date, r.reg_date, r.no_reg, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS nama_pasien, d.name_short AS unit,
             dp.name_real AS nama_dokter, a.real_amount, a.potongan, a.amount, a.discount, a.cost_dr, a.cost_jp, vb.sep,
-            a.unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
-	    a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(mb.inacbg, $inacbgs_rajal) ELSE 0 END) as inacbg, 
+            (CASE WHEN a.amount + a.potongan < 0 THEN -1 ELSE 1 END) * COALESCE(a.unit_cost,0) as unit_cost, hc.class_name, r.pid, a.description, a.numcount, bph.hdrname, r.regpid, r.ifirm_id,
+	          a.cost_dr_orig,  (CASE WHEN r.ifirm_id = $ifirm_bpjs THEN COALESCE(kp.piutang, 0) ELSE 0 END) as inacbg,
+	          COALESCE(kp.piutang_tambahan, 0) + COALESCE(kp.piutang_karyawan, 0) as piutang_tambahan_all,
+	          COALESCE(kp.transfer,0) + COALESCE(kp.cash,0) + COALESCE(kp.dp,0) + COALESCE(kp.multipayment,0)
+	      + COALESCE(kp.credit_bca,0) + COALESCE(kp.credit_bri,0) + COALESCE(kp.credit_cimb,0) + COALESCE(kp.credit_mandiri,0)
+	      + COALESCE(kp.debet_bca,0) + COALESCE(kp.debet_bri,0) + COALESCE(kp.debet_cimb,0) + COALESCE(kp.debet_mandiri,0) as topup,
 	    (CASE WHEN a.title='Paket Rawat' THEN a.description ELSE '' END) as nama_paket,
             (case when a.bphid in (16,30,29,40) then td.kode_brg
             when a.bphid in (3, 42) then ptl.tdkcode
             else '-' end ) as itemcode, 
-	    /* tid: 210538 Gross Margin (Rp) = Transaction Amount - Doctor Fee - JP Amount - Unit Cost */
-	    (a.amount + a.potongan) - COALESCE(a.cost_dr,0) - COALESCE(a.cost_jp,0) - COALESCE(a.unit_cost,0) AS gm_rp,
-            (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin, 
+	    ((a.amount + a.potongan) - (CASE WHEN a.amount + a.potongan < 0 THEN -1 ELSE 1 END) * (
+	      (CASE WHEN (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END) <> 0
+	            THEN (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END)
+	            ELSE COALESCE(a.cost_dr,0) END)
+	      + COALESCE(a.cost_jp,0) 
+	    ))
+	    AS gm_rp,
+            (CASE WHEN r.ifirm_id IS NULL THEN 'Umum' ELSE i.ifirm_name END) as penjamin,
             (CASE WHEN ii.ifirm_name IS NULL THEN '' ELSE ii.ifirm_name END) as penjamin_tambahan,
 	    ib.type_name, ii.type_name as type_name_2,
 	    (CASE WHEN amp.amsid is not null THEN (a.cost_dr - coalesce(a.selisih_dr, 0) - coalesce(a.selisih_dr_plus,0)) ELSE 0 END) AS cost_dr_payment
@@ -18836,14 +18915,33 @@ $tpl->assignDynamic('row', array(
 		ELSE a.hcid 
 	  END)
           LEFT JOIN (
-            SELECT DISTINCT ON(regpid) regpid, inacbg
-            FROM monitoring_biaya
-            ORDER BY regpid, mbid DESC
-	  ) mb ON mb.regpid = r.regpid
+            SELECT bp.regpid,
+              SUM(CASE WHEN bpp.pay_type = 3 AND bpp.assurance_id = r2.ifirm_id THEN COALESCE(bpp.amount,0)
+                       WHEN bp.total_discount > 0 AND bpp.assurance_id = r2.ifirm_id THEN bp.total_discount END) AS piutang,
+              SUM(CASE WHEN bpp.pay_type = 3 AND bpp.assurance_id <> r2.ifirm_id THEN COALESCE(bpp.amount,0) END) AS piutang_tambahan,
+              SUM(CASE WHEN bpp.pay_type = 10 THEN COALESCE(bpp.amount,0) END) AS piutang_karyawan,
+              SUM(CASE WHEN bpp.pay_type = 7 THEN COALESCE(bpp.amount,0) END) AS transfer,
+              SUM(CASE WHEN bpp.pay_type = 1 THEN COALESCE(bpp.amount,0) END) AS cash,
+              SUM(CASE WHEN bpp.pay_type = 5 THEN COALESCE(bpp.amount,0) END) AS dp,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '3' THEN COALESCE(bpp.amount,0) END) AS multipayment,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id IN (2284,3329) THEN COALESCE(bpp.amount,0) END) AS credit_bca,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id IN (2285,3331) THEN COALESCE(bpp.amount,0) END) AS credit_bri,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id = 2286 THEN COALESCE(bpp.amount,0) END) AS credit_cimb,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '1' AND bpp.assurance_id IN (2287,3330) THEN COALESCE(bpp.amount,0) END) AS credit_mandiri,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id IN (2284,3329) THEN COALESCE(bpp.amount,0) END) AS debet_bca,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id IN (2285,3331) THEN COALESCE(bpp.amount,0) END) AS debet_bri,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id = 2286 THEN COALESCE(bpp.amount,0) END) AS debet_cimb,
+              SUM(CASE WHEN bpp.pay_type = 2 AND bpp.cc_status_done = '2' AND bpp.assurance_id IN (2287,3330) THEN COALESCE(bpp.amount,0) END) AS debet_mandiri
+            FROM bill_patient bp
+            JOIN regpatient r2 ON r2.regpid = bp.regpid
+            LEFT JOIN bill_patient_payment bpp ON bpp.bpid = bp.bpid
+            GROUP BY bp.regpid, r2.ifirm_id
+	  ) kp ON kp.regpid = r.regpid
 	  LEFT JOIN ap_medical_service amp ON amp.bpid = a.bpid AND amp.pid = a.doctor_id
           WHERE DATE(r.reg_date) BETWEEN '$tgl1' AND '$tgl2'
           $addSQL
-          ORDER BY r.reg_date ASC, r.pid, a.bprid";
+          ORDER BY r.reg_date ASC, r.pid, a.bprid"; 
+    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
 
     if ($mode) {
@@ -18906,40 +19004,30 @@ $tpl->assignDynamic('row', array(
       }
     }else{
 
-      $sqlc = "SELECT x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan,x.inacbg,
+      // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
+      $sqlc = "SELECT x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg, x.piutang_tambahan_all, x.topup,
             SUM(x.cost_dr) AS total_cost_dr,
             SUM(x.cost_jp) AS total_cost_jp,
             SUM(x.unit_cost) AS total_unit_cost_only,
-            (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost)) AS total_unit_cost,
+            (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost)) AS total_unit_cost,
             SUM(x.amount + x.potongan + x.discount) AS total_billing,
             CASE
-                WHEN x.ifirm_id = 1000 THEN
-                (
-                  CASE
-                    WHEN x.penjamin_tambahan IS NULL THEN
-                      x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                    ELSE
-                      SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                  END
-                )
+                WHEN x.inacbg <> 0 THEN
+                  (x.inacbg + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost))
                 ELSE
-                  SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
+                  (SUM(x.amount + x.potongan + x.discount) + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost))
             END AS gm_rp_total,
             CASE
-                WHEN x.ifirm_id = 1000 THEN
-                (
-                  CASE
-                    WHEN x.penjamin_tambahan IS NULL THEN
-                      x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                    ELSE
-                      SUM(x.potongan) + x.inacbg - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))
-                  END
-                ) / NULLIF(x.inacbg,0) * 100
+                WHEN x.inacbg <> 0 THEN
+                  ((x.inacbg + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost)))
+                  / NULLIF(x.inacbg + x.piutang_tambahan_all + x.topup, 0) * 100
                 ELSE
-                  (SUM(x.amount + x.potongan + x.discount) - (SUM(x.cost_dr) + SUM(x.cost_jp) + SUM(x.unit_cost))) / NULLIF(SUM(x.amount + x.potongan + x.discount),0) * 100
+                  ((SUM(x.amount + x.potongan + x.discount) + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost)))
+                  / NULLIF(SUM(x.amount + x.potongan + x.discount) + x.piutang_tambahan_all + x.topup, 0) * 100
             END AS gm_pct_total
             FROM ( $sql ) x
-            GROUP BY  x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg";
+            GROUP BY  x.regpid, x.no_reg, x.ifirm_id, x.penjamin_tambahan, x.inacbg, x.piutang_tambahan_all, x.topup";
+      // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
 			$rsx = $base->dbquery($sqlc);
 
@@ -18962,18 +19050,25 @@ $tpl->assignDynamic('row', array(
         $ifirm_id = intval($rs->fields['ifirm_id']);
         $potongan = floatval($rs->fields['potongan']);
 
+        // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
         if($ifirm_id != ''){
           $cost_dr_pct = $real_amount > 0 ? round($cost_dr / $real_amount * 100, 2) : 0;
 	  $cost_jp_pct = $real_amount > 0 ? round($cost_jp / $real_amount * 100, 2) : 0;
-	  /* tid: 210538 
-	   * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
-	   * */
-	  $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
         }else{
           $cost_dr_pct = $amount > 0 ? round($cost_dr / $amount * 100, 2) : 0;
           $cost_jp_pct = $amount > 0 ? round($cost_jp / $amount * 100, 2) : 0;
-          $gm_pct = $amount > 0 ? round($rs->fields['gm_rp'] / $amount * 100, 2) : 0;
         }
+	/* tid: 210538
+	 * pengen perhitungan nya: Gross Margin (%) = Gross Margin (Rp) / Transaction Amount
+	 * */
+    	if($rs->fields['gm_rp'] < 0){
+		$n_x = -1;
+	}else{
+		$n_x = 1;
+	}
+		
+	$gm_pct = $amount != 0 ? $n_x * (round($rs->fields['gm_rp'] / $amount * 100, 2)) : 0;
+        // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
 
         $tot = $mapTotal[$rs->fields['regpid']] ? $mapTotal[$rs->fields['regpid']] : [];
 
@@ -19017,11 +19112,15 @@ $tpl->assignDynamic('row', array(
             'GM_RP' => $this->_fmt($rs->fields['gm_rp'], $mode),
             'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan, $mode),
             'VINACBGS' => $is_first_regpid_row ? $this->_fmt($rs->fields['inacbg'], $mode) : '',
+            // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
+            'PIUTANG_TAMBAHAN' => $is_first_regpid_row ? $this->_fmt($rs->fields['piutang_tambahan_all'], $mode) : '',
+            'TOP_UP' => $is_first_regpid_row ? $this->_fmt($rs->fields['topup'], $mode) : '',
+            // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
             'GM_PCT' => $mode == 'is_excel' ? number_format((float)$gm_pct, 2, '.', ''): $this->_fmt($gm_pct, $mode),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->_fmt($tot['total_unit_cost'], $mode) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->_fmt($tot['total_billing'], $mode) : '',
             'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->_fmt($tot['gm_rp_total'], $mode) : '',
-            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', ''): $this->_fmt($tot['gm_pct_total'], $mode)) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? ($mode == 'is_excel' ? number_format((float)$tot['gm_pct_total'], 2, '.', '') .'%' : $this->_fmt($tot['gm_pct_total'], $mode) . '%') : '',
             'VNM_PAKET'      => $rs->fields['nama_paket'],
           ]);
 
@@ -19037,8 +19136,8 @@ $tpl->assignDynamic('row', array(
             'NAMAPASIEN' => $rs->fields['nama_pasien'],
             'VKELAS' => $rs->fields['class_name'],
             'UNIT' => $rs->fields['unit'],
-            'DOKTER' => $rs->fields['nama_dokter'],
-            'VDESC'  => $rs->fields['description'],
+            'DOKTER' => str_replace(',', '', $rs->fields['nama_dokter']), 
+            'VDESC'  => str_replace(',', '', $rs->fields['description']),
 	    'VCODE'   => $rs->fields['itemcode'],
             'VREG_DATE' => date('d-m-Y', strtotime($rs->fields['reg_date'])),
             'VQTY'   => (int)$rs->fields['numcount'],
@@ -19058,11 +19157,15 @@ $tpl->assignDynamic('row', array(
             'GM_RP' => $this->format_money($base, $rs->fields['gm_rp'], false, 2),
             'PRICE' => ($real_amount <> 0) ? $this->format_money($base, $real_amount, false, 2) : $this->format_money($base, $real_amount + $potongan, false, 2),
 	    'VINACBGS' => $is_first_regpid_row ? $this->format_money($base, $inacbg, false, 2) : '',
+	    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
+	    'PIUTANG_TAMBAHAN' => $is_first_regpid_row ? $this->format_money($base, $rs->fields['piutang_tambahan_all'], false, 2) : '',
+	    'TOP_UP' => $is_first_regpid_row ? $this->format_money($base, $rs->fields['topup'], false, 2) : '',
+	    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END
             'GM_PCT' => $this->format_money($base, $gm_pct, false, 2),
             'TOTAL_UNIT_COST' => $is_first_regpid_row ? $this->format_money($base, $tot['total_unit_cost'], false,2) : '',
             'TOTAL_BILLING'   => $is_first_regpid_row ? $this->format_money($base, $tot['total_billing'], false,2) : '',
             'GM_RP_TOTAL'     => $is_first_regpid_row ? $this->format_money($base, $tot['gm_rp_total'], false,2) : '',
-            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->format_money($base, $tot['gm_pct_total'], false,2) : '',
+            'GM_PCT_TOTAL'    => $is_first_regpid_row ? $this->format_money($base, $tot['gm_pct_total'], false,2) . '%' : '',
             'VNM_PAKET'      => $rs->fields['nama_paket'],
           ));
           
@@ -19120,15 +19223,6 @@ $tpl->assignDynamic('row', array(
         } elseif ($is_print == 'yes')
             $tpl = $base->_get_tpl('report_pendapatan_xls.html');
 
-	// add by man
-	$header_print = $this->temp_kop_surat($base);
-	$header_excel = $this->temp_kop_excel($base);
-	$tpl->assign(array(
-  	  'header_print' => ($is_print == 'yes') ?  $header_print : '',
-  	  'header_excel' => ($is_excel == 'yes') ? $header_excel : ''
-	));
-
-	// end by man
         $dp = New DateParse;
         $tpl->defineDynamicBlock('row');
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -19137,6 +19231,14 @@ $tpl->assignDynamic('row', array(
 	$nama_pasien = $this->get_var('nama_pasien', null, 'txt');
 	$noreg = $this->get_var('noreg', null, 'txt');
 	$tipe_sales = $this->get_var('tipe_sales', null, 'txt');
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+	  'header_excel' => ($is_excel == 'yes') ? $header_excel : '',
+	  'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+        ));
 
 				$add_sql = "";
 				if($is_inpatient){
@@ -19253,7 +19355,7 @@ $tpl->assignDynamic('row', array(
 											THEN 'Private Insurance'
 
 											-- CORPORATE INSURANCE
-											WHEN d.fgid IN (3,5,6,7) AND b.coorperate_id != 2086 
+											WHEN d.fgid IN (3,5,7) AND COALESCE(b.coorperate_id,0) != 2086 
 											THEN 'Corporate Insurance'
 
 											-- CORPORATE INSURANCE
@@ -19266,7 +19368,7 @@ $tpl->assignDynamic('row', array(
 											WHEN ft.type_name = 'Perusahaan'
 												--AND ftpa_if.ifirm_name IS NULL AND ftpa_mi.insurance_name IS NULL
 												--AND (b.coorperate_id IS NOT NULL AND b.coorperate_id <> 0)
-											THEN 'Coorporate/Goverment'
+											THEN 'Coorporate/Government'
 
                         ELSE '-'
                       END AS tipe_sales
@@ -19509,7 +19611,7 @@ $tpl->assignDynamic('row', array(
                 UNION ALL
                 SELECT 'Corporate Insurance' AS id, 'Corporate Insurance' AS name
                 UNION ALL
-		SELECT 'Corporate/Goverment' AS id, 'Corporate/Goverment' AS name");
+		SELECT 'Corporate/Government' AS id, 'Corporate/Government' AS name");
 	$cb_tipe_sales = $rs_tipe_sales->getMenu2('tipe_sales', $tipe_sales, true, false, 0, 'class="textbox"');
 
         $tpl->assign(array(

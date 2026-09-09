@@ -1,4 +1,154 @@
 <!-- start print_invoice_cover_letter_new.html -->
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style>
+	[hidden] { display: none !important; }
+
+	.padding-10 { padding: 10px; }
+
+	.esign-handler > div { display: inline-block; }
+
+	.modal-swal { width: 80vw; margin-top: 4em; }
+
+	.select2-selection__rendered { font-size: 14px; }
+
+	#list-signer { border-collapse: separate; border-spacing: 12px; }
+
+	.btn {
+		background: #FFF;
+		border: 1px solid #CCCCCC;
+		box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+		box-sizing: border-box;
+		border-radius: 3px;
+		color: #333333;
+		cursor: pointer;
+		display: inline-block;
+		font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+		font-weight: 300;
+		font-size: 12px;
+		letter-spacing: 1px;
+		min-width: 75px;
+		margin-left: 1px;
+		margin-bottom: 1px;
+		padding: 8px 10px;
+		text-align: center;
+		text-shadow: none;
+		text-transform: uppercase;
+		text-decoration: none;
+		transition: all .2s ease;
+	}
+
+	.btn.btn-primary {
+		background: #3276B1;
+		border: 1px solid #2F70A8;
+		box-shadow: 0 -3px 1px #2f70a8 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+
+	.esign-action {
+		font-size: 1.25em;
+		width: 100%;
+		text-transform: none;
+	}
+
+	[class^="teraesign-placeholder"] {
+		color: white !important;
+		-webkit-print-color-adjust: exact;
+	}
+</style>
+<script>
+	var PID = 0;
+	var REGPID = 0;
+	var EsignMoreData = {};
+	var EsignSignerVisual = 1;
+	var KADIV_PID = {VKADIV_PID};
+	var KADIV_ESIGN_NAME = '{VKADIV_ESIGN_NAME}';
+	var KADIV_NAME_REAL = '{VKADIV_NAME_REAL}';
+
+	function NewWindow(url, windowName, w, h) {
+		let left = (screen.width/2) - (w/2);
+		let top = (screen.height/2) - (h/2);
+		let settings = `width=${w},height=${h},top=${top},left=${left},scrollbars=yes,resizable=yes`;
+
+		return window.open(url, windowName, settings);
+	}
+
+	function popFullScreen2(url, windowName) {
+		let w = screen.width - 50;
+		let h = screen.height - 50;
+		let left = (screen.width / 2) - (w / 2);
+		let top = (screen.height / 2) - (h / 2);
+		let settings = `width=${w},height=${h},top=${top},left=${left},scrollbars=yes,resizable=yes`;
+
+		return window.open(url, windowName || 'Dokumen', settings);
+	}
+
+	function EsignHandler() {
+		OpenEsignActionModal('E-Sign', '.data-esign', '{VSOURCE_ESIGN}', 0);
+		return;
+	}
+
+	function OpenEsignActionModal(title, dataSelector, source, docProcess) {
+		let url = new URLSearchParams(window.location.href.split('?')[1]);
+		url.set('esign_print', 't');
+		EsignMoreData['completeUrl'] = 'cetak.php?' + url.toString();
+
+		let dataEsign = $(dataSelector).html().split('|');
+
+		let tpl = $($('#tplEsignActions')[0].innerHTML.trim());
+
+		Swal.fire({
+			title: title,
+			html: tpl[0].outerHTML,
+			showCloseButton: true,
+			showCancelButton: false,
+			showConfirmButton: false,
+			didOpen: function () {
+				let esignStatus = dataEsign[0];
+				let show = [];
+
+				if (esignStatus < 0) {
+					show = ['btnEsignRequest'];
+				} else if (esignStatus < 2) {
+					show = ['btnEsignSign', 'btnEsignCheckStatus', 'btnEsignDel'];
+				} else {
+					show = ['btnEsignDoc', 'btnEsignDel'];
+				}
+
+				$(`.esign-action`).each(function () {
+					if (show.includes($(this).attr('id'))) {
+						$(this)
+							.data('esign', $(dataSelector).html())
+							.data('esign-source', source)
+							.data('doc-process', docProcess)
+							.data('esign-module', 'kasir')
+							.data('esign-reff-id', '{VREFF_ID}')
+							.data('esign-regpid', REGPID)
+							.data('esign-pid', PID)
+							.data('kadiv-pid', KADIV_PID)
+							.data('kadiv-esign-name', KADIV_ESIGN_NAME)
+							.data('kadiv-name', KADIV_NAME_REAL)
+							.data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+					} else {
+						$(this).hide();
+					}
+				});
+				$(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+				$(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+				$(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+				$(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+				$(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
+			},
+		})
+
+		return;
+	}
+</script>
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 <style type="text/css">
 body {
     font-family: "Tw Cen MT";
@@ -48,6 +198,9 @@ body {
 	<ul>
 		<li><a href="#" onClick="do_print();">Print</a></li>
 		<li><a href="#" onClick="window.close();">Close</a></li>
+		<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+		<li><a href="#" class="esign-handler" {VESIGN_DISABLED_ATTR} onClick="EsignHandler();">E-Sign : {VSTATUS_ESIGN}</a></li>
+		<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 	</ul>
 </div>
 <div id="previews">
@@ -158,20 +311,23 @@ body {
 	</div>
 	<div id="ftr" class="tp4">
 		<div class="wpr">
-			<div class="npm" style='width:200px;'>
+			<div class="npm" style='width:200px; text-align: center;'>
 				<p align="center">
 				{VCITY}, {VDATE}<br>
         Hormat kami,
         <br>
         <br>
+        <!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+        <div style="display: flex; height: 60px; justify-content: center; align-items: center;">
+        	<div class="teraesign-placeholder-1">[[TTD:{VREFF_ID}:DIREKTUR]]</div>
+        </div>
+        <!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
         <br>
-        <br>
-	<br>
 	<br>
         <u>{NEW_JABFIN2}</u><br>
         <!-- <u>{STAF}</u> -->
         {VPRINT2}
-        </p>	
+        </p>
 			</div>
 		</div>
 	</div>
@@ -198,4 +354,59 @@ function updateBank(bankid) {
 	  });
 }
 </script>
+
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+<div hidden class="data-esign">{VDATA_ESIGN}</div>
+<div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
+
+<template id="tplEsignActions">
+	<div>
+		<div class="padding-10"
+			style="display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
+			<button class="esign-action btn btn-primary" id="btnEsignRequest" title="Request E-Sign">Request
+				E-Sign</button>
+			<button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This
+				Document</button>
+			<button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign
+				Check Status</button>
+			<button class="esign-action btn btn-primary" id="btnEsignDoc" title="Dokumen E-Sign">Dokumen
+				E-Sign</button>
+			<button class="esign-action btn btn-primary" id="btnEsignDel" title="Delete E-Sign">Delete E-Sign</button>
+		</div>
+	</div>
+</template>
+
+<template id="tplSelectSigner">
+	<div class="modal-body">
+		<div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+			<div class="padding-10">
+				<table width="100%" id="list-signer" class="typ1 strp">
+					<tbody></tbody>
+				</table>
+			</div>
+			<footer>
+				<input type="hidden" id="act" value="request-esign" />
+				<input type="hidden" id="source" />
+				<input type="hidden" id="reff_id" />
+				<input type="hidden" id="module" />
+				<input type="hidden" id="regpid" />
+				<input type="hidden" id="pid" />
+				<input type="hidden" id="doc_process" />
+				<button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+				<button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+			</footer>
+		</div>
+	</div>
+</template>
+
+<template id="tplSelectSignerRow">
+	<tr>
+		<td width="33%" align="left" class="signer-name"></td>
+		<td width="1%">:</td>
+		<td width="66%" align="left">
+			<label class="select signer-option"><i></i></label>
+		</td>
+	</tr>
+</template>
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 <!-- END print_invoice_cover_letter.html -->

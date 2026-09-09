@@ -115,19 +115,23 @@ class Doctor extends Modules
 		} else {
 			$addTitle = $base->getLang('Edit');
 			
+			// BG-231255-TC95656-template_resep_dokter[AI] START
+			// nama_barang di template_paket_d adalah salinan (denormalized) saat resep dibuat,
+			// jadi tampilkan nama barang terkini dari mst_barang, fallback ke salinan lama untuk
+			// kode_brg yang tidak ada di mst_barang (misal header racikan 'OBT00000')
 			$sql = "SELECT a.*, b.*,
 									--c.tppdid --, c.kode_brg AS kode_brg_puy, c.nama_barang AS nama_barang_puy,
 									--c.vol AS vol_puy, c.kode_satuan AS kode_satuan_puy
 									--, c.dosis,
-									--c.satuan_dosis, 
-									db.kode_satuan AS satuan--, dc.kode_satuan AS satuan_puy
+									--c.satuan_dosis,
+									db.kode_satuan AS satuan,--, dc.kode_satuan AS satuan_puy
+									COALESCE(db.nama_brg, b.nama_barang) AS nama_brg_current
 							FROM template_paket a
 									INNER JOIN template_paket_d b ON (a.tpid=b.tpid)
 									LEFT JOIN mst_barang db ON (db.kode_brg=b.kode_brg)
-									--LEFT JOIN template_paket_puyer_d c ON (b.tpdid=c.tpdid)
-									--LEFT JOIN mst_barang dc ON (dc.kode_brg=c.kode_brg)
 							WHERE a.tpid = $cek_tpid
 							ORDER BY a.tpid,b.tpdid --,c.tppdid";
+			// BG-231255-TC95656-template_resep_dokter[AI] END
 			// $this->myprint_r($sql);
 			$rs = $base->dbQuery($sql);
 			
@@ -141,7 +145,7 @@ class Doctor extends Modules
 				add_detail_racikan(parentRow,kode_brg,nama_brg,kode_satuan,dosis,sat_dosis,list_satuan,signa,signa_add,jumlah) >> RACIKAN DETAIL
 				*/
 				$kode_brg = $rs->fields['kode_brg'];
-				$nama_brg = $rs->fields['nama_barang'];
+				$nama_brg = $rs->fields['nama_brg_current']; // BG-231255-TC95656-template_resep_dokter[AI]
 				$jumlah = str_replace(".00","",$rs->fields['vol']);
 				$kode_satuan = $rs->fields['kode_satuan'];
 				$signa = $rs->fields['signa'];
@@ -167,12 +171,15 @@ class Doctor extends Modules
 					$vadd_item = "addItem_racikan('$kode_brg','$nama_brg','$kode_satuan','$jumlah','','$signa','$signa_add','$iter','$durasi','$waktu_minum','$waktu_minum_tambahan','$instruksi_tambahan','$satuan_dosis','".$parent_row."_".$myrnd."');";
                                         //$vadd_item .= "add_detail_racikan($parentRow,'$kode_brg_puy','$nama_brg_puy','$kode_satuan_puy','$dosis','$sat_dosis','$list_satuan_puy','','','$jumlah_puy');";
 
-                                        $sql_puyer = "SELECT a.*, c.kode_satuan AS kode_satuan_default
+                                        // BG-231255-TC95656-template_resep_dokter[AI] START
+                                        // nama_barang di template_paket_puyer_d juga salinan lama, tampilkan nama terkini dari mst_barang
+                                        $sql_puyer = "SELECT a.*, c.kode_satuan AS kode_satuan_default, c.nama_brg AS nama_brg_current
                                                     FROM template_paket_puyer_d a
                                                       JOIN template_paket_d b ON (b.tpdid=a.tpdid)
                                                       JOIN mst_barang c ON(a.kode_brg=c.kode_brg)
                                                       LEFT JOIN signa d ON(d.scode=c.komposisi AND d.type=5)
                                                     WHERE b.tpdid=".$rs->fields['tpdid'];
+                                        // BG-231255-TC95656-template_resep_dokter[AI] END
 
                                         $rs_puyer = $base->dbQuery($sql_puyer);
 
@@ -180,7 +187,7 @@ class Doctor extends Modules
                                         {
                                                 $child_row = 1;
                                                 while(!$rs_puyer->EOF) {
-                                                  $vadd_item .= "add_detail_racikan('".$parent_row."_".$myrnd."','{$rs_puyer->fields['kode_brg']}','{$rs_puyer->fields['nama_barang']}','{$rs_puyer->fields['kode_satuan']}','{$rs_puyer->fields['dosis']}','{$rs_puyer->fields['satuan_dosis']}','{$rs_puyer->fields['kode_satuan_default']}','','','".@intval($rs_puyer->fields['vol'])."');";
+                                                  $vadd_item .= "add_detail_racikan('".$parent_row."_".$myrnd."','{$rs_puyer->fields['kode_brg']}','{$rs_puyer->fields['nama_brg_current']}','{$rs_puyer->fields['kode_satuan']}','{$rs_puyer->fields['dosis']}','{$rs_puyer->fields['satuan_dosis']}','{$rs_puyer->fields['kode_satuan_default']}','','','".@intval($rs_puyer->fields['vol'])."');"; // BG-231255-TC95656-template_resep_dokter[AI]
                                                   $rs_puyer->moveNext();
                                                   $child_row++;
                                                 }
@@ -3463,7 +3470,7 @@ $this->tpl = $tpl;
       // B: e-Sign
       $record['esign_name'] = $esign_name;
       $record['esign_other'] = json_encode(array('data' => $esign_other));
-      $record['esign_certified'] = $esign_certified;
+      			//$record['esign_certified'] = $esign_certified;
 
 			// Cek dlu apakah perlu update uuid_data
 			$email_changed = ($rs->fields['email'] != $record['email']); // Cek apakah email berubah
@@ -3537,7 +3544,7 @@ $this->tpl = $tpl;
       // B: e-Sign
       $record['esign_name'] = $esign_name;
       $record['esign_other'] = json_encode(array('data' => $esign_other));
-      $record['esign_certified'] = $esign_certified;
+      			//$record['esign_certified'] = $esign_certified;
 
 			// Cek dlu apakah perlu update uuid_data
 			$email_changed = ($rs->fields['email'] != $record['email']); // Cek apakah email berubah

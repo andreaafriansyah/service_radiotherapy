@@ -1512,11 +1512,47 @@ class kelahiran extends patient
         }
     
         // B: Generate Nomor SKL
-        $blnbayi = @intval(date('m', strtotime($record['date_birth'])));
+	// Hide Kode lama
+	
+        /*$blnbayi = @intval(date('m', strtotime($record['date_birth'])));
         $thnbayi = date('Y', strtotime($record['date_birth']));
         $newsklseq = @intval($base->dbGetone("SELECT COUNT(*) FROM mom_child WHERE DATE_PART('MONTH', child_reg_date) = $blnbayi AND DATE_PART('YEAR', child_reg_date) = ".$thnbayi)) + 1;
         $bln_romawi = $this->format_romawi($blnbayi);
-        $record3['nomor_skl'] = str_pad($newsklseq, 3, "0", STR_PAD_LEFT).'/SKL-RSIAHP/KB/'.$bln_romawi.'/'.$thnbayi;
+	$record3['nomor_skl'] = str_pad($newsklseq, 3, "0", STR_PAD_LEFT).'/SKL-RSIAHP/KB/'.$bln_romawi.'/'.$thnbayi;*/
+
+	$blnbayi = (int) date('m', strtotime($record['date_birth']));
+        $thnbayi = date('Y', strtotime($record['date_birth']));
+
+	if ($thnbayi == 2026) {
+		// Jika tahun 2026, ambil spesifik bulan Juli (Bulan ke-7)
+		$sql = "
+	SELECT COUNT(*)
+	FROM mom_child
+	WHERE EXTRACT(YEAR FROM child_reg_date) = $thnbayi
+	AND EXTRACT(MONTH FROM child_reg_date) >= 7
+    ";
+	} else {
+		// Jika selain 2026, ambil satu tahun full
+		$sql = "
+	SELECT COUNT(*)
+	FROM mom_child
+	WHERE EXTRACT(YEAR FROM child_reg_date) = $thnbayi
+    ";
+	}
+
+        $newsklseq = (int) $base->dbGetone($sql) + 1;
+
+        // Format bulan Romawi
+        $bln_romawi = $this->format_romawi($blnbayi);
+
+        // Generate nomor SKL
+        $record3['nomor_skl'] =
+            str_pad($newsklseq, 3, '0', STR_PAD_LEFT)
+            . '/SKL-RSIAHP/KB/'
+            . $bln_romawi
+            . '/'
+            . $thnbayi;
+
         // E: Generate Nomor SKL
     
         $sql    = "SELECT * FROM mom_child WHERE mcid=-1";

@@ -91,7 +91,7 @@ class finance_ap extends modules
   // v3 ok
     function sub_list_ap ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$mode = $this->get_var('mode');
 		$is_excel = $mode == 'xls';
@@ -124,10 +124,11 @@ class finance_ap extends modules
     elseif ($filt == 4) $filt = "AND aa.glstatus = '4'";
     else $filt = "";
 
+
     if ($noap != "") $apcode = "AND a.reff_code = '$noap'";
 
     // if ($nopo != "") $pocode = "AND a.other_reff_code = '$nopo'";
-    if ($nopo != "") $pocode = "AND LOWER(a.other_reff_code) LIKE LOWER('%$nopo%')";
+    if ($nopo != "") $pocode = "AND LOWER(d.other_reff_code) LIKE LOWER('%$nopo%')";
 
     if ($supinv != "") $supin = "AND a.other_code = '$supinv'";
 
@@ -211,6 +212,43 @@ class finance_ap extends modules
               get_list_status('list_ap', aa.glstatus, '?mod=finance_ap&cmd=input_ap_new&__submenu=5&mystatus='||aa.glstatus||'&gaaid='||aa.gltid||'&gltid='||aa.gltid||'&".MYSID."'),
               aa.recurring_note, zz.name_real, aa.gltid, aa.other_data2
             $havingap
+	    ORDER BY DATE(aa.trans_date) DESC";
+
+	$sql_inv = "SELECT a.gaaid, b.no_invoice, b.hiid FROM gl_trans aa 
+	    	JOIN header_invoice b ON b.hiid = aa.other_data2
+		JOIN gl_ap_ar a ON a.id_group = b.hiid
+		WHERE DATE($filter_date) BETWEEN date('$startdate') AND date('$enddate') AND aa.other_id IS NULL AND aa.other_data2 IS NOT NULL AND a.mytype = 2";
+	$rs_inv = $base->dbQuery($sql_inv);
+	$invoices = array();
+    while(!$rs_inv->EOF){
+	    $invoices[$rs_inv->fields['hiid']] = $rs_inv->fields['no_invoice'];
+    	$rs_inv->moveNext();
+    }
+
+	$sql = "SELECT SUM(CASE WHEN a.gttid_type = 6 THEN a.credit END) AS credit, SUM(COALESCE(b.debet, 0)) AS payment, DATE(aa.trans_date) AS trans_date, DATE(aa.reff_date) AS duedate, aa.gltid,
+              a.reff_code AS apcode, array_agg(DISTINCT d.other_reff_code) AS pocode, a.other_code AS ref_text, c.nama_supp, '<div align=''right''>'|| format_money(SUM(-1 * get_deb_cre_value(a.debet, a.credit))) ||'</div>',
+              aa.recurring_note AS mynote, zz.name_real, aa.other_data2,
+	      get_list_status('list_ap', aa.glstatus, '?mod=finance_ap&cmd=input_ap_new&__submenu=5&mystatus='||aa.glstatus||'&gaaid='||aa.gltid||'&gltid='||aa.gltid||'&".MYSID."') AS mystat
+            FROM gl_trans aa
+            JOIN gl_transdetail a ON aa.gltid = a.gltid AND a.gttid = 6
+	    LEFT JOIN gl_transdetail b ON a.reff_code = b.other_code AND a.coid = b.coid AND a.coaid = b.coaid AND a.gttid <> b.gttid AND b.gttid = 28 AND b.debet > 0
+	    LEFT JOIN gl_transdetail d ON d.gltid = aa.gltid AND d.gttid = 6 AND d.gttid_type = 1
+
+            JOIN mst_supplier c ON c.coid = a.coid AND a.coid IS NOT NULL -- AND c.coaid_ap = a.coaid
+            JOIN person zz ON zz.pid = aa.create_id
+
+            WHERE DATE($filter_date) BETWEEN date('$startdate') AND date('$enddate')
+	    AND aa.other_id IS NULL
+		$apcode
+              	$supin
+              	$suppx
+              	$filt
+		$pocode
+
+            GROUP BY DATE(aa.trans_date), DATE(aa.reff_date), a.reff_code, c.nama_supp, a.other_code, -- a.other_reff_code
+              mystat,
+              aa.recurring_note, zz.name_real, aa.gltid, aa.other_data2
+	    $havingap
             ORDER BY DATE(aa.trans_date) DESC";
 
       if (!empty($this->P)) $arr = $this->P;
@@ -263,6 +301,7 @@ class finance_ap extends modules
         // 'VPO'      => $rs->fields['pocode'],
         'VPO'     => $no_po,
         'VNO_TAGIHAN' => $rs->fields['no_tagihan'],
+	'VNO_TAGIHAN' => $invoices[$rs->fields['other_data2']],
         'VSUPPINVO'   => $rs->fields['ref_text'],
         'VSUPP'     => $rs->fields['nama_supp'],
         'VNOTE'     => $rs->fields['mynote'],
@@ -1042,10 +1081,9 @@ class finance_ap extends modules
   
   function sub_list_c_ap($base)/*{{{*/
   {
-	$tpl    = $base->_get_tpl('list_cancel_ap_invoice.html');
-    $tpl->defineDynamicBlock(array('row'));    
 	$startdate = $this->get_var('startdate',date('d-m-Y'));
 	$enddate = $this->get_var('enddate',date('d-m-Y'));
+	$mode = $this->get_var('mode', '', 'string');
     
 	$noap		= $this->get_var('noap');	
 	$nopo		= $this->get_var('nopo');	
@@ -1055,6 +1093,27 @@ class finance_ap extends modules
 	$start		= $this->get_var('startdate');	
 	$end		= $this->get_var('enddate');	
 	$filt		= $this->get_var('filter');	
+
+	if ($mode == 'is_excel')
+        {
+		$tpl = $base->_get_tpl('list_cancel_ap_invoice_prn.html');
+		$filename   = $base->kcfg['basedir']."/images/style.css";
+              	$fd         = fopen ($filename, "r");
+              	$css        = fread ($fd, filesize ($filename));
+              	fclose ($fd);
+
+	      	$tpl->assign('STYLE.CSS', $css);
+              	$this->no_format_money = true;
+
+              	$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+              	$tpl->assign('XLSHIDE', '');
+		header('content-type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment; filename=pembatalan_hutang_pembelian.xls');
+	}else{
+	 	$tpl = $base->_get_tpl('list_cancel_ap_invoice.html');
+	}
+
+        $tpl->defineDynamicBlock('row');
 
 
 	if ($filt == 1){
@@ -1099,6 +1158,7 @@ class finance_ap extends modules
 				,aa.gcode
 				,DATE(a.trans_date) AS trans_date
 				,get_list_status('list_ap',aa.glstatus,'') as mystat
+				, aa.glstatus as newstat
 			FROM 
 				(SELECT * FROM gl_trans_backup a WHERE a.gttid=6) aa
 				JOIN (SELECT * FROM gl_transdetail_backup a WHERE a.gttid=6) a ON (aa.gltid=a.gltid)
@@ -1111,38 +1171,57 @@ class finance_ap extends modules
 				,a.reff_code, a.other_reff_code, c.nama_supp 
 				,aa.gcode, pe.name_real||' , '||format_id_date(a.modify_time)
 				,get_list_status('list_ap',aa.glstatus,'')
+				, aa.glstatus
 				,aa.recurring_note";
 	//echo "<pre>".$sql."</pre>";	
-	
-   if(!empty($this->P))	$arr=$this->P;
-	else if(!empty($this->Q))	$arr=$this->Q;
-	foreach($arr as $k => $v){
-		if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
-	}  
+
+	$this->info_rs($base, $tpl);
+
+	if(!empty($this->P))	$arr=$this->P;
+   	else if(!empty($this->Q))	$arr=$this->Q;
+
+	if($mode == 'is_excel'){
+		$rs = $base->dbQuery($sql);
+	        $no = 1;
+	}else{
+		foreach($arr as $k => $v){
+			if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
+		}  
 		
-	$link .= $add_link;
-	global $QUERY_STRING;
-	$QUERY_STRING = $link; 
+		$link .= $add_link;
+		global $QUERY_STRING;
+		$QUERY_STRING = $link; 
 		
-	$p = new TeraNavbar($base,'row');
-	$maxnum = 20;
-	$rs = $p->Execute($sql,$maxnum,10);
-	$l = "";
-	$links = $p->getlinks("all", "on");
-	for ($y = 0; $y < count($links); $y++)
-	{
-		$l .= $links[$y] . "&nbsp;&nbsp;";
+		$p = new TeraNavbar($base,'row');
+		$maxnum = 20;
+		$rs = $p->Execute($sql,$maxnum,10);
+		$l = "";
+		$links = $p->getlinks("all", "on");
+		for ($y = 0; $y < count($links); $y++)
+		{
+			$l .= $links[$y] . "&nbsp;&nbsp;";
+		}
+		$tpl->assign('PREVNEXT',$l);
+		if($rs->EOF)
+		{
+			$tpl->assign('row','<tr><td colspan="9">tidak ada data</td></tr>');
+		}
+		$no = 1+$arr['row']*$maxnum;
 	}
-	$tpl->assign('PREVNEXT',$l);
-	if($rs->EOF)
-	{
-		$tpl->assign('row','<tr><td colspan="9">tidak ada data</td></tr>');
-	}
-	$no = 1+$arr['row']*$maxnum;
 
 
+   $status = '';
    while (!$rs->EOF)
-    {
+   {
+
+	if($rs->fields['newstat'] == 4){
+		$status = '<span style="color: green"> [Approved] </span>';
+	}else if($rs->fields['newstat'] == 1){
+		$status = '<span style="color: red"> [Rejected] </span>';
+	}else{
+		$status = 'Processed';
+	}
+
         $tpl->assignDynamic('row',array(
               'VNO'         			=> $no,
               'VAPDATE'         		=> date('d-m-Y',strtotime($rs->fields['trans_date'])),
@@ -1155,6 +1234,7 @@ class finance_ap extends modules
 			  'VCANCELBY'					=> $rs->fields['cancelby'],
 			  'VGL'					=> $rs->fields['gcode'],
 			  'VSTATUS'					=> $rs->fields['mystat'],
+			  'VNEWSTATUS'				=> $status,
 			  'VJUMLAH'					=> $rs->fields['jumlah'],
         ));
         $no++;
@@ -5777,7 +5857,7 @@ $pilih		= "";
   
   function sub_input_ap_consignee($base) /*{{{*/
     {
-        // if($this->S['userdata']->pid=='1')$base->db->debug = true;
+         if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_input_ap_consignee.html');
         $tpl->defineDynamicBlock(array('row', 'approval_form', 'log'));
 
@@ -5803,7 +5883,8 @@ $pilih		= "";
             'VNAMA_SUPP' => "", 'VDUE_DATE' => "", 'VPO_AMOUNT' => "", 'VSUPP_INVOICE' => "",
             'VCURR_PO' => "", 'VCURR_RATE' => "", 'DUE7' => "", 'DUE14' => "", 'DUE21' => "",
             'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'DUE90' => "" ,'VKET_PO' => "", 'VKET_AP' => "",
-            'VPPN_RP' => "", 'VPPH_RP'=> "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
+            'VPPN_RP' => "", 'VPPH_RP'=> "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "",
+            /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START */ 'VOTHER_COST_COAID' => "", 'VOTHER_COST_COA_TEXT' => "", /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END */ 'VGRAND_TOTAL' => "",
             'HIDE3' => ($act == '2') ? "display:none;" : "", 'HIDE5' =>
             "style='display:none;'", 'VCMD' => ($act == '2') ? "act_update_ap_consignee" :
             "input_ap_consignee_act", 'VACT' => $act, 'VSTATUS' => $status, 'SID' => MYSID));
@@ -5952,6 +6033,10 @@ $pilih		= "";
 
             $ppn_rp = $base->dbGetOne("SELECT debet FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=3") *1;
             $other_cost = $base->dbGetOne("SELECT debet FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=4") *1;
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+            $other_cost_coaid = $base->dbGetOne("SELECT coaid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=4") * 1;
+            $other_cost_coa_text = ($other_cost_coaid > 0) ? $base->dbGetOne("SELECT (coacode || ' - ' || coaname) FROM gl_coa WHERE coaid=" . $other_cost_coaid) : "";
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
             $diskonnya = $base->dbGetOne("SELECT SUM(credit)  FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=2")*1;
             $grand_total = $subtotal + $ppn_rp + $other_cost;
             $ppn_persen = round(($ppn_rp / ($subtotal-$diskonnya)) * 100);
@@ -5964,7 +6049,11 @@ $pilih		= "";
                 $gcode . '</a> A/P#' . $apcode;
 
             $tpl->assign(array('VPPN_RP' => $ppn_rp, 'VPPN_PERSEN' => $ppn_persen,
-                'VOTHER_COST' => $other_cost, 'VGRAND_TOTAL' => $grand_total, 'VGLTDID_PPN' => $base->
+                'VOTHER_COST' => $other_cost,
+                /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START */
+                'VOTHER_COST_COAID' => $other_cost_coaid, 'VOTHER_COST_COA_TEXT' => $other_cost_coa_text,
+                /* FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END */
+                'VGRAND_TOTAL' => $grand_total, 'VGLTDID_PPN' => $base->
                 dbGetOne("SELECT gltdid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=3"),
                 'VGLTDID_OTHER' => $base->dbGetOne("SELECT gltdid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=4"),
                 'VGLTDID_TOTAL' => $base->dbGetOne("SELECT gltdid FROM gl_transdetail WHERE gltid={$gltid} AND gttid_type=6"),
@@ -6302,6 +6391,9 @@ $pilih		= "";
         $note = $this->get_var('ket_ap');
         $ppn_rp = $this->get_var('ppn_rp');
         $other_cost = $this->get_var('other_cost', '0');
+        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+        $other_cost_coaid = $this->get_var('other_cost_coaid', '0', 'int');
+        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
 				$diskon_rp = $this->get_var('diskon_rp');
 
 				$grand_total = $this->get_var('grand_total', '0');
@@ -6570,12 +6662,14 @@ $pilih		= "";
         {
             if ($ok)
             {
-                $coaid = $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
+                // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+                $coaid = ($other_cost_coaid > 0) ? $other_cost_coaid : $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
+                // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
 
-                $sql = "INSERT INTO gl_transdetail 
+                $sql = "INSERT INTO gl_transdetail
                         (gltid,gttid ,coaid ,debet ,debet_curr, curr_rate, detailnote ,modify_id,create_id ,trans_date ,gcid ,
-                        coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code) 
-                        VALUES 
+                        coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code)
+                        VALUES
                         (" . $gltid . ",6," . $coaid . "," . $other_cost . "," . $other_cost .
                     "," . $curr_rate . ",
                         'A/P Purchasing Consignee PO#" . $kode_po . " FAKTUR#" .
@@ -6852,6 +6946,9 @@ $pilih		= "";
     $note           = $this->get_var('ket_ap');
     $ppn_rp         = $this->get_var('ppn_rp');
     $other_cost     = ($this->get_var('other_cost')=='')?'0':$this->get_var('other_cost');
+    // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+    $other_cost_coaid = $this->get_var('other_cost_coaid', '0', 'int');
+    // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
     $grand_total    = ($this->get_var('grand_total')=='')?'0':$this->get_var('grand_total');
     
     //var_dump("<pre>",$kode_detail,$gltdid_ppn,$gltdid_other,$gltdid_total,$status,"</pre>");
@@ -6940,10 +7037,15 @@ $pilih		= "";
     {
         if($ok)
         {
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+            $coaid_other_cost = ($other_cost_coaid > 0) ? $other_cost_coaid : $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
+            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
+
             if($gltdid_other!='')
             {
-                $sql="UPDATE gl_transdetail 
-                      SET debet=".$other_cost.",
+                $sql="UPDATE gl_transdetail
+                      SET coaid=".$coaid_other_cost.",
+                          debet=".$other_cost.",
                           debet_curr=".$other_cost.",
                           detailnote='A/P Purchasing Consignee PO#".$kode_po." FAKTUR#".$faktur_pajak." OTHER COST',
                           modify_id=".$pid.",
@@ -6957,17 +7059,15 @@ $pilih		= "";
             }
             else
             {
-                $coaid=$base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PURCHASE_TRANS_EXP'");
-            
-                $sql="INSERT INTO gl_transdetail 
+                $sql="INSERT INTO gl_transdetail
         					(gltid,gttid ,coaid ,debet ,debet_curr, curr_rate, detailnote ,modify_id,create_id ,trans_date ,gcid ,
-        					coid ,gttid_type ,other_date ,other_code ,other_text, reff_date, other_reff_code) 
-        					VALUES 
-        					(".$gltid.",6,".$coaid.",".$other_cost.",".$other_cost.",".$curr_rate.",
+        					coid ,gttid_type ,other_date ,other_code ,other_text, reff_date, other_reff_code)
+        					VALUES
+        					(".$gltid.",6,".$coaid_other_cost.",".$other_cost.",".$other_cost.",".$curr_rate.",
                             'A/P Purchasing Consignee PO#".$kode_po." FAKTUR#".$faktur_pajak." OTHER COST',".$pid.",".$pid.",'".$tgl_ap."',".$gcid.",
         					".$coid.",4,'".$tgl_faktur."','".$supp_invoice."','".$faktur_pajak."','".$tgl_due."','".$kode_po."')";
             }
-            
+
             $ok=$base->dbQuery($sql);
         }
     }
@@ -12769,7 +12869,7 @@ $pilih		= "";
 
             $addsql = $addsql . ' ' . $addsql1 . ' ' . $addsql3;
             $sql = "SELECT a.po_id, a.kode_spbgb AS kode_po, c.nama_supp, a.totalall, b.gcid, 
-                       b.curr_rate, g.isocode, g.fmtcode, a.tgl_spbgb AS tgl_po, c.coid, a.keterangan, a.term
+                       b.curr_rate, g.isocode, g.fmtcode, a.tgl_spbgb AS tgl_po, c.coid, a.keterangan, a.term, a.ongkir
                 FROM spb_gudang_besar a
                 INNER JOIN spb_gudang_besar_d b ON (a.po_id=b.po_id)
                 INNER JOIN mst_supplier c ON (a.kode_supp=c.kode_supp {$addsql1})
@@ -12845,14 +12945,22 @@ $pilih		= "";
                     }
                 }
 
-                $tpl->AssignDynamic('row', array('VNO' => ++$no, 'VKODEPO' => $rs->fields['kode_po'],
-                    'VPO_ID' => $rs->fields['po_id'], 'VTGL' => date('d-m-Y', strtotime($rs->fields['tgl_po'])),
-                    'VCOID' => $rs->fields['coid'], 'VGCID' => $rs->fields['gcid'], 'VCURR_RATE' =>
-                    $rs->fields['curr_rate'], 'VCURR' => $rs->fields['isocode'], 'VFMT_CURR' => $rs->
-                    fields['fmtcode'], 'VSUPP' => $rs->fields['nama_supp'], 'VKET' => $rs->fields['keterangan'],
-                    'VTOTAL' => $rs->fields['totalall'], 
-										'VTOTAL2' => $this->format_money($base,$rs->fields['totalall']),
-                    'VNAMAOBAT' => $nama_obat,
+		$tpl->AssignDynamic('row', array(
+			'VNO' => ++$no,
+			'VKODEPO' => $rs->fields['kode_po'],
+                    	'VPO_ID' => $rs->fields['po_id'],
+			'VTGL' => date('d-m-Y', strtotime($rs->fields['tgl_po'])),
+                    	'VCOID' => $rs->fields['coid'],
+			'VGCID' => $rs->fields['gcid'],
+			'VCURR_RATE' => $rs->fields['curr_rate'],
+			'VCURR' => $rs->fields['isocode'],
+			'VFMT_CURR' => $rs->fields['fmtcode'],
+			'VSUPP' => $rs->fields['nama_supp'],
+			'VKET' => $rs->fields['keterangan'],
+                    	'VTOTAL' => $rs->fields['totalall'],
+			'VTOTAL2' => $this->format_money($base,$rs->fields['totalall']),
+			'VNAMAOBAT' => $nama_obat,
+			'VONGKIR' => $rs->fields['ongkir']
                 ));
 
                 $tpl->parseConcatDynamic('row');
@@ -13458,6 +13566,23 @@ $pilih		= "";
     else
       $tpl  = $base->_get_tpl('finance_aging_ap_new.html');
 
+    //coaid_ap
+    $coaid_ap = $this->get_var('coaid_ap', null, 'int');
+    if($coaid_ap && $coaid_ap != -2){
+    	$addTitle = $base->dbGetOne("SELECT coacode||' '||coaname FROM gl_coa WHERE coaid = $coaid_ap");
+    } else {
+    	$addTitle = 'COA: All';
+    }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+      'header_print' => ($xls != 'yes') ? $header_print : '',
+      'header_excel' => ($xls == 'yes') ? $header_excel : '',
+      'TITLE' => 'Aging A/P ( '.$addTitle.' )',
+      'PERIODE' => 'Periode: sampai dengan tanggal: '.$sdate,
+    ));
+
     $tpl->assign(array(
 	    'sdate' => $sdate,
 	    'header_excel' => ($xls)?$this->temp_kop_excel($base):'',
@@ -13465,8 +13590,6 @@ $pilih		= "";
       'JENIS_SELECTED' => $jenis_report == 'fast' ? '' : 'selected',
       'SELECT_OPTION_CACHE' => $cache_ada == 't' ? '<option value="fast">Cache ('.$tglcache.')</option>' : '', 
     ));
-    //coaid_ap
-    $coaid_ap = $this->get_var('coaid_ap');
 
 
     if($this->get_var('from')=='terima')
@@ -26256,7 +26379,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 
   function sub_input_ap_spk ($base)/*{{{*/
   {
-   if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+   //if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_input_ap_spk.html');
 
@@ -26388,7 +26511,10 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
         }elseif ($rs->fields['gttid_type'] == 3){
           $gaa['ppn_val'] = $rs->fields['debet'] - $rs->fields['credit'];
         }elseif ($rs->fields['gttid_type'] == 4){
+          // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
           $gaa['biaya_transport'] = $rs->fields['debet'] - $rs->fields['credit'];
+          $gaa['coaid_biaya_transport'] = $rs->fields['coaid'];
+          // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
         }elseif ($rs->fields['gttid_type'] == 5){
           $gaa['odp'] = $rs->fields['credit'] - $rs->fields['debet'];
           $mysubtot -= $gaa['odp'];
@@ -26662,6 +26788,12 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     }
 
     $gaa['biaya_transport'] = $this->get_var('biaya_transport',$gaa['biaya_transport']);
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+    $gaa['coaid_biaya_transport'] = $this->get_var('coaid_biaya_transport',$gaa['coaid_biaya_transport'],'int');
+    $gaa['coaid_biaya_transport_text'] = (intval($gaa['coaid_biaya_transport']) > 0)
+      ? $base->dbGetOne("SELECT coacode || ' - ' || coaname FROM gl_coa WHERE coaid=".intval($gaa['coaid_biaya_transport']))
+      : '';
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
     $gaa['odp'] = $this->get_var('odpamount',$gaa['odp']);
     $gaa['ppn'] = $this->get_var('ppn',$gaa['ppn']);
     $gaa['ppn_val'] = $this->get_var('ppn_val',$gaa['ppn_val']);
@@ -27215,9 +27347,14 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     //Other Cost
     if ($this->get_var('biaya_transport') <> 0){
-      $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PURCHASE_TRANS_EXP' AND allow_post='t'";
-      $coaid_ppn = $base->dbGetOne($sql);
-      $rec['coaid'] = $coaid_ppn;
+      // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+      $coaid_biaya_transport = $this->get_var('coaid_biaya_transport', 0, 'int');
+      if ($coaid_biaya_transport == 0){
+        $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PURCHASE_TRANS_EXP' AND allow_post='t'";
+        $coaid_biaya_transport = $base->dbGetOne($sql);
+      }
+      $rec['coaid'] = $coaid_biaya_transport;
+      // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
       $rec['gttid_type'] = 4; //harus 4
       $rec['gttid_sub_type'] = 'SPK';
       $rec['debet'] = $this->get_var('biaya_transport') * $gcrid; //di atas blom dikali
@@ -28977,7 +29114,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $coaid_unbill = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='NOTINVOICEDRECEIPTS_ACCT'");
 
-        $ok = $base->dbQuery("INSERT INTO gl_trans ( DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2) VALUES ( 'A/P Purchasing SUPP.INV#{$invoice[$key]} F.PAJAK#{$faktur_pajak[$key]}', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp[$key], $diskon[$key], '$tgl_faktur_pajak[$key]', '$duedate', '$invoice[$key]', '$faktur_pajak[$key]', $hiid)");
+        // optimalisasi_save_ap[AI] START
+        $gltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
+
+        $ok = $base->dbQuery("INSERT INTO gl_trans ( GLTID, DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2) VALUES ( $gltid, 'A/P Purchasing SUPP.INV#{$invoice[$key]} F.PAJAK#{$faktur_pajak[$key]}', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp[$key], $diskon[$key], '$tgl_faktur_pajak[$key]', '$duedate', '$invoice[$key]', '$faktur_pajak[$key]', $hiid)");
+        // optimalisasi_save_ap[AI] END
 
         $total_ori = 0;
 
@@ -28994,18 +29135,20 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total_ori += $nominal[$key];
 
-				$cek_grn = $base->dbGetOne("SELECT gltid FROM gl_transdetail WHERE gttid = 6 AND gttid_type = 1 AND log_data = '".$kode_grn[$key]."' ");
+	$cek_grn = $base->dbGetOne("SELECT gltid FROM gl_transdetail WHERE gttid = 6 AND gttid_type = 1 AND log_data = '".$kode_grn[$key]."' ");
 
-				if($cek_grn){
-					  $base->db->rollbacktrans();
-						die("<script>
+	if($cek_grn){
+		$base->db->rollbacktrans();
+		die("<script>
             alert('Proses simpan AP Purchasing GAGAL, Kode GRN ".$kode_grn[$key]." Sudah Diproses  !');
             window.location.replace('?mod=finance_ap&cmd=input_ap_new');
            </script>");
-				}
+	}
 
-        $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, reff_id, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , other_subtotal, curr_rate, log_data, reff_date, subid) VALUES 
-           ('".$kode_po[$key]."',currval('gl_trans_gltid_seq'), $coaid_unbill, ".$nominal[$key].", $nilai_curr, 'A/P Purchasing PO#".$kode_po[$key]." GRN#".$kode_grn[$key]." SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]."',$user_id, $user_id, '$tgl_ap', ".$id_grn[$key].", $coid, 6, 1, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]' ,".$nominal[$key].",$curr_rate,'".$kode_grn[$key]."','".$tgl_grn[$key]."', $gaaid)");
+        // optimalisasi_save_ap[AI] START
+        $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, reff_id, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , other_subtotal, curr_rate, log_data, reff_date, subid) VALUES
+           ('".$kode_po[$key]."',$gltid, $coaid_unbill, ".$nominal[$key].", $nilai_curr, 'A/P Purchasing PO#".$kode_po[$key]." GRN#".$kode_grn[$key]." SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]."',$user_id, $user_id, '$tgl_ap', ".$id_grn[$key].", $coid, 6, 1, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]' ,".$nominal[$key].",$curr_rate,'".$kode_grn[$key]."','".$tgl_grn[$key]."', $gaaid)");
+        // optimalisasi_save_ap[AI] END
 
           if($diskon[$key]>0){
 
@@ -29017,25 +29160,12 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
             $total_ori += $diskon[$key];
 
+            // optimalisasi_save_ap[AI] START
             if($ok)
-              $ok = $base->dbquery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES 
-               ( '', currval('gl_trans_gltid_seq'), $coaid_diskon, $diskon[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." DISCOUNT', $user_id, $user_id, '$tgl_ap', $coid, 6, 2, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
+              $ok = $base->dbquery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES
+               ( '', $gltid, $coaid_diskon, $diskon[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." DISCOUNT', $user_id, $user_id, '$tgl_ap', $coid, 6, 2, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
+            // optimalisasi_save_ap[AI] END
           }
-
-          // if($ppn_rp[$key]>0){
-
-          //     $coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
-
-          //     $nilai_curr = ($gcid==1)?0:$ppn_rp[$key];
-
-          //     $ppn_rp[$key] = ($gcid==1)?$ppn_rp[$key]:$ppn_rp[$key] * $curr_rate;
-
-          //     $total_ori += $ppn_rp[$key];
-
-          //     if($ok)
-          //       $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-          //        ( '', currval('gl_trans_gltid_seq'), $coaid_ppn, $ppn_rp[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." PPN', $user_id, $user_id, '$tgl_ap', $coid, 6, 3, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
-          //   }
 
             if ($materai[$key] > 0)
               {
@@ -29052,9 +29182,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
                 $total_ori += $materai[$key];
 
+                // optimalisasi_save_ap[AI] START
                 if ($ok)
-                  $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-                    (currval('gl_trans_gltid_seq'), $coaid_materai, $materai[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." MATERAI', $user_id, $user_id, '$tgl_ap', $coid, 6, 5, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)"); 
+                  $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES
+                    ($gltid, $coaid_materai, $materai[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." MATERAI', $user_id, $user_id, '$tgl_ap', $coid, 6, 5, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
+                // optimalisasi_save_ap[AI] END
               }
 
 
@@ -29074,9 +29206,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
               $total_ori += $pph_rp[$key];
 
+              // optimalisasi_save_ap[AI] START
               if($ok)
-              $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES 
-                 (currval('gl_trans_gltid_seq'), $coaid_pph, $pph_rp[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." PPH 23', $user_id, $user_id, '$tgl_ap', $coid, 6, 7, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
+              $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES
+                 ($gltid, $coaid_pph, $pph_rp[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." PPH 23', $user_id, $user_id, '$tgl_ap', $coid, 6, 7, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
+              // optimalisasi_save_ap[AI] END
             }
 
             if($retur[$key] >0){
@@ -29104,8 +29238,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
                    
                    if(!$ok) break;
 
-                   $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, VOL, KODE_BRG, COID, GTTID, GTTID_TYPE, KODE_SATUAN, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , curr_rate, REFF_ID) VALUES 
-                     (currval('gl_trans_gltid_seq'), $coaid_retur, ".$rsr->fields['dc_cur'].", 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." RETUR - ".$rsr->fields['reff_code']."',$user_id, $user_id, '$tgl_ap', ".$rsr->fields['vol'].", '".$rsr->fields['kode_brg']."', $coid, 6, 20, '".$rsr->fields['kode_satuan']."', '$duedate', '$invoice[$key]', '', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]' ,$curr_rate, ".$rsr->fields['retid'].")");
+                   // optimalisasi_save_ap[AI] START
+                   $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, VOL, KODE_BRG, COID, GTTID, GTTID_TYPE, KODE_SATUAN, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , curr_rate, REFF_ID) VALUES
+                     ($gltid, $coaid_retur, ".$rsr->fields['dc_cur'].", 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." RETUR - ".$rsr->fields['reff_code']."',$user_id, $user_id, '$tgl_ap', ".$rsr->fields['vol'].", '".$rsr->fields['kode_brg']."', $coid, 6, 20, '".$rsr->fields['kode_satuan']."', '$duedate', '$invoice[$key]', '', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]' ,$curr_rate, ".$rsr->fields['retid'].")");
+                   // optimalisasi_save_ap[AI] END
 
                    $total_ori += $rsr->fields['dc'];
 
@@ -29134,8 +29270,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
                    $total_ori += $rsdp->fields['nominal'];
 
-                   $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id) VALUES 
-                    (currval('gl_trans_gltid_seq'), $coaid_dp, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." DP', $user_id, $user_id, '$tgl_ap', $coid, 6, 8, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate,".$rsdp->fields['reff_id'].")");
+                   // optimalisasi_save_ap[AI] START
+                   $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id) VALUES
+                    ($gltid, $coaid_dp, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." DP', $user_id, $user_id, '$tgl_ap', $coid, 6, 8, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate,".$rsdp->fields['reff_id'].")");
+                   // optimalisasi_save_ap[AI] END
 
                    $rsdp->moveNext();
                  }
@@ -29171,8 +29309,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
                      $total_ori += $rsdp->fields['nominal'];
 
-                     $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id, other_reff_code) VALUES 
-                      (currval('gl_trans_gltid_seq'), $coaid_cicilan, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." CICILAN ".$rsdp->fields['log_data']."', $user_id, $user_id, '$tgl_ap', $coid, 6, 9, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate,".$rsdp->fields['reff_id'].",'".$rsdp->fields['other_reff_code']."')");
+                     // optimalisasi_save_ap[AI] START
+                     $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id, other_reff_code) VALUES
+                      ($gltid, $coaid_cicilan, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." CICILAN ".$rsdp->fields['log_data']."', $user_id, $user_id, '$tgl_ap', $coid, 6, 9, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate,".$rsdp->fields['reff_id'].",'".$rsdp->fields['other_reff_code']."')");
+                     // optimalisasi_save_ap[AI] END
 
                      $rsdp->moveNext();
                    }
@@ -29192,9 +29332,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
                   $total_ori += $other_cost[$key];
 
+                  // optimalisasi_save_ap[AI] START
                   if($ok)
-                    $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-                      (currval('gl_trans_gltid_seq'), $coaid_cost, $other_cost[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." OTHER COST', $user_id, $user_id, '$tgl_ap', $coid, 6, 4, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)"); 
+                    $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES
+                      ($gltid, $coaid_cost, $other_cost[$key], $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." OTHER COST', $user_id, $user_id, '$tgl_ap', $coid, 6, 4, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate)");
+                  // optimalisasi_save_ap[AI] END
                 }
 
 
@@ -29206,17 +29348,21 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
                 $total = ($gcid==1)? $subtotal_new[$key]:$total_ori;
 
+                // optimalisasi_save_ap[AI] START
                 if($ok)
-                  $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate,subid) VALUES 
-                   ( '',currval('gl_trans_gltid_seq'), $coaid_utang, $total, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." UTANG', $user_id, $user_id, '$tgl_ap', $coid, 6, 6, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate,$hiid)");
+                  $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate,subid) VALUES
+                   ( '',$gltid, $coaid_utang, $total, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." UTANG', $user_id, $user_id, '$tgl_ap', $coid, 6, 6, '$tgl_faktur_pajak[$key]', '$invoice[$key]', '', '$duedate', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]',$curr_rate,$hiid)");
+                // optimalisasi_save_ap[AI] END
               }
 
 
+              // optimalisasi_save_ap[AI] START
               if($ok)
-              $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=currval('gl_trans_gltid_seq')");
+              $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=$gltid");
 
             if($ok)
-              $ok = $base->dbQuery("INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby) VALUES (18,currval('gl_trans_gltid_seq'),4,'Auto Approved',$user_id)");
+              $ok = $base->dbQuery("INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby) VALUES (18,$gltid,4,'Auto Approved',$user_id)");
+              // optimalisasi_save_ap[AI] END
 
       }
 
@@ -29377,11 +29523,15 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
       $coaid_unbill = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='NOTINVOICEDRECEIPTS_ACCT'");
 
-      $ok = $base->dbQuery("INSERT INTO gl_trans ( DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2) VALUES ( 'A/P Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak}', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp, $diskon, '$tgl_faktur_pajak', '$duedate', '$invoice', '$faktur_pajak', $hiid)");
+      // optimalisasi_save_ap[AI] START
+      $gltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
+
+      $ok = $base->dbQuery("INSERT INTO gl_trans ( GLTID, DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2) VALUES ( $gltid, 'A/P Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak}', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp, $diskon, '$tgl_faktur_pajak', '$duedate', '$invoice', '$faktur_pajak', $hiid)");
+      // optimalisasi_save_ap[AI] END
 
       $total_ori = 0;
       foreach ($kode_grn as $key => $value) {
-        
+
         if (!$ok) break;
 
         $nilai_curr = ($gcid==1)?0:$nominal[$key];
@@ -29390,8 +29540,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
 		$total_ori += $nominal[$key];
 
-        $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, reff_id, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , other_subtotal, curr_rate, log_data, reff_date, subid) VALUES 
-           ('".$kode_po[$key]."',currval('gl_trans_gltid_seq'), $coaid_unbill, ".$nominal[$key].", $nilai_curr, 'A/P Purchasing PO#".$kode_po[$key]." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak."',$user_id, $user_id, '$tgl_ap', ".$id_grn[$key].", $coid, 6, 1, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak' ,".$nominal[$key].",$curr_rate,'".$kode_grn[$key]."','".$tgl_grn[$key]."', $gaaid)");
+        // optimalisasi_save_ap[AI] START
+        $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, reff_id, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , other_subtotal, curr_rate, log_data, reff_date, subid) VALUES
+           ('".$kode_po[$key]."',$gltid, $coaid_unbill, ".$nominal[$key].", $nilai_curr, 'A/P Purchasing PO#".$kode_po[$key]." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak."',$user_id, $user_id, '$tgl_ap', ".$id_grn[$key].", $coid, 6, 1, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak' ,".$nominal[$key].",$curr_rate,'".$kode_grn[$key]."','".$tgl_grn[$key]."', $gaaid)");
+        // optimalisasi_save_ap[AI] END
       }
 
       if($diskon>0){
@@ -29404,9 +29556,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total_ori += $diskon;
 
+        // optimalisasi_save_ap[AI] START
         if($ok)
-          $ok = $base->dbquery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES 
-           ( '', currval('gl_trans_gltid_seq'), $coaid_diskon, $diskon, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." DISCOUNT', $user_id, $user_id, '$tgl_ap', $coid, 6, 2, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+          $ok = $base->dbquery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES
+           ( '', $gltid, $coaid_diskon, $diskon, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." DISCOUNT', $user_id, $user_id, '$tgl_ap', $coid, 6, 2, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+        // optimalisasi_save_ap[AI] END
       }
 
       if($ppn_rp>0){
@@ -29419,9 +29573,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total_ori += $ppn_rp;
 
+        // optimalisasi_save_ap[AI] START
         if($ok)
-          $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-           ( '', currval('gl_trans_gltid_seq'), $coaid_ppn, $ppn_rp, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN', $user_id, $user_id, '$tgl_ap', $coid, 6, 3, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+          $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES
+           ( '', $gltid, $coaid_ppn, $ppn_rp, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN', $user_id, $user_id, '$tgl_ap', $coid, 6, 3, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+        // optimalisasi_save_ap[AI] END
       }
 
       if ($materai > 0)
@@ -29436,9 +29592,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total_ori += $materai;
 
+        // optimalisasi_save_ap[AI] START
         if ($ok)
-          $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-            (currval('gl_trans_gltid_seq'), $coaid_materai, $materai, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." MATERAI', $user_id, $user_id, '$tgl_ap', $coid, 6, 5, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)"); 
+          $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES
+            ($gltid, $coaid_materai, $materai, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." MATERAI', $user_id, $user_id, '$tgl_ap', $coid, 6, 5, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+        // optimalisasi_save_ap[AI] END
       }
 
       if($other_cost>0){
@@ -29453,9 +29611,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total_ori += $other_cost;
 
+        // optimalisasi_save_ap[AI] START
         if($ok)
-          $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-            (currval('gl_trans_gltid_seq'), $coaid_cost, $other_cost, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." OTHER COST', $user_id, $user_id, '$tgl_ap', $coid, 6, 4, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)"); 
+          $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES
+            ($gltid, $coaid_cost, $other_cost, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." OTHER COST', $user_id, $user_id, '$tgl_ap', $coid, 6, 4, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+        // optimalisasi_save_ap[AI] END
       }
 
       if($pph_rp>0){
@@ -29474,9 +29634,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total_ori += $pph_rp;
 
+        // optimalisasi_save_ap[AI] START
         if($ok)
-        $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES 
-           (currval('gl_trans_gltid_seq'), $coaid_pph, $pph_rp, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPH 23', $user_id, $user_id, '$tgl_ap', $coid, 6, 7, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+        $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES
+           ($gltid, $coaid_pph, $pph_rp, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPH 23', $user_id, $user_id, '$tgl_ap', $coid, 6, 7, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+        // optimalisasi_save_ap[AI] END
       }
 
       if($retur >0){
@@ -29504,8 +29666,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
            
            if(!$ok) break;
 
-           $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, VOL, KODE_BRG, COID, GTTID, GTTID_TYPE, KODE_SATUAN, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , curr_rate, REFF_ID) VALUES 
-             (currval('gl_trans_gltid_seq'), $coaid_retur, ".$rsr->fields['dc_cur'].", 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." RETUR',$user_id, $user_id, '$tgl_ap', ".$rsr->fields['vol'].", '".$rsr->fields['kode_brg']."', $coid, 6, 20, '".$rsr->fields['kode_satuan']."', '$duedate', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak' ,$curr_rate, ".$rsr->fields['retid'].")");
+           // optimalisasi_save_ap[AI] START
+           $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, VOL, KODE_BRG, COID, GTTID, GTTID_TYPE, KODE_SATUAN, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , curr_rate, REFF_ID) VALUES
+             ($gltid, $coaid_retur, ".$rsr->fields['dc_cur'].", 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." RETUR',$user_id, $user_id, '$tgl_ap', ".$rsr->fields['vol'].", '".$rsr->fields['kode_brg']."', $coid, 6, 20, '".$rsr->fields['kode_satuan']."', '$duedate', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak' ,$curr_rate, ".$rsr->fields['retid'].")");
+           // optimalisasi_save_ap[AI] END
 
            $total_ori += $rsr->fields['dc'];
 
@@ -29533,8 +29697,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
            $total_ori += $rsdp->fields['nominal'];
 
-           $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id) VALUES 
-         		(currval('gl_trans_gltid_seq'), $coaid_dp, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." DP', $user_id, $user_id, '$tgl_ap', $coid, 6, 8, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate,".$rsdp->fields['reff_id'].")");
+           // optimalisasi_save_ap[AI] START
+           $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id) VALUES
+         		($gltid, $coaid_dp, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." DP', $user_id, $user_id, '$tgl_ap', $coid, 6, 8, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate,".$rsdp->fields['reff_id'].")");
+           // optimalisasi_save_ap[AI] END
 
            $rsdp->moveNext();
          }
@@ -29570,8 +29736,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
            $total_ori += $rsdp->fields['nominal'];
 
-           $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id, other_reff_code) VALUES 
-         		(currval('gl_trans_gltid_seq'), $coaid_cicilan, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." CICILAN ".$rsdp->fields['log_data']."', $user_id, $user_id, '$tgl_ap', $coid, 6, 9, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate,".$rsdp->fields['reff_id'].",'".$rsdp->fields['other_reff_code']."')");
+           // optimalisasi_save_ap[AI] START
+           $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, credit, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, reff_id, other_reff_code) VALUES
+         		($gltid, $coaid_cicilan, ".$rsdp->fields['nominal'].", $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." CICILAN ".$rsdp->fields['log_data']."', $user_id, $user_id, '$tgl_ap', $coid, 6, 9, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate,".$rsdp->fields['reff_id'].",'".$rsdp->fields['other_reff_code']."')");
+           // optimalisasi_save_ap[AI] END
 
            $rsdp->moveNext();
          }
@@ -29585,16 +29753,20 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $total = ($gcid==1)? $total:$total_ori;
 
+        // optimalisasi_save_ap[AI] START
         if($ok)
-          $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate,subid) VALUES 
-           ( '',currval('gl_trans_gltid_seq'), $coaid_utang, $total, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." UTANG', $user_id, $user_id, '$tgl_ap', $coid, 6, 6, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate,$hiid)");
+          $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate,subid) VALUES
+           ( '',$gltid, $coaid_utang, $total, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." UTANG', $user_id, $user_id, '$tgl_ap', $coid, 6, 6, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate,$hiid)");
+        // optimalisasi_save_ap[AI] END
       }
 
+      // optimalisasi_save_ap[AI] START
       if($ok)
-        $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=currval('gl_trans_gltid_seq')");
+        $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=$gltid");
 
       if($ok)
-        $ok = $base->dbQuery("INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby) VALUES (18,currval('gl_trans_gltid_seq'),4,'Auto Approved',$user_id)");
+        $ok = $base->dbQuery("INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby) VALUES (18,$gltid,4,'Auto Approved',$user_id)");
+      // optimalisasi_save_ap[AI] END
 
 
       if($base->db->debug){
@@ -29692,22 +29864,28 @@ if ($gaaid <> 0 && $mystatus =='4'){
 	// gl_trans 	
 	$coaid_unbill = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='NOTINVOICEDRECEIPTS_ACCT'");
 
-	$ok = $base->dbQuery("INSERT INTO gl_trans ( DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, 
-												OTHER_ID, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2) 
-						VALUES ( 'A/P Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak} CICILAN ".$cicilan_ke."', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan', 
+	// optimalisasi_save_ap[AI] START
+	$gltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
+
+	$ok = $base->dbQuery("INSERT INTO gl_trans ( GLTID, DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE,
+												OTHER_ID, COID, REFF_NAME, OTHER_VALUE, OTHER_DATA, OTHER_DATE, REFF_DATE, OTHER_CODE, OTHER_TEXT , OTHER_DATA2)
+						VALUES ( $gltid, 'A/P Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak} CICILAN ".$cicilan_ke."', '$tgl_ap', $user_id, $user_id, 'f', 6, $curr_rate, $gcid, 3, '$keterangan',
 								3, $coid, '', $ppn_rp, 0, '$tgl_faktur_pajak', '$duedate', '$invoice', '$faktur_pajak', $hiid)");
+	// optimalisasi_save_ap[AI] END
 
 	// gl_transdetail (cicilan) unbill
     $cicilan_curr = ($gcid==1)?0:$nominal;
     $cicilan = ($gcid==1)?$cicilan:$cicilan*$curr_rate;
 	$total_ori += $cicilan;
 
-    $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, 
-    								MODIFY_ID, CREATE_ID, TRANS_DATE, reff_id, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, 
-    								OTHER_TEXT , other_subtotal, curr_rate, log_data, subid) 
-    					VALUES ('".$kode_po."',currval('gl_trans_gltid_seq'), $coaid_unbill, ".$cicilan.", $cicilan_curr, 'A/P Purchasing PO#".$kode_po." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." CICILAN ".$cicilan_ke."',
-    							$user_id, $user_id, '$tgl_ap', ".$gaaid.", $coid, 6, 21, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', 
+    // optimalisasi_save_ap[AI] START
+    $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE,
+    								MODIFY_ID, CREATE_ID, TRANS_DATE, reff_id, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED,
+    								OTHER_TEXT , other_subtotal, curr_rate, log_data, subid)
+    					VALUES ('".$kode_po."',$gltid, $coaid_unbill, ".$cicilan.", $cicilan_curr, 'A/P Purchasing PO#".$kode_po." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." CICILAN ".$cicilan_ke."',
+    							$user_id, $user_id, '$tgl_ap', ".$gaaid.", $coid, 6, 21, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f',
     							'$faktur_pajak' ,".$cicilan.",$curr_rate,'".$cicilan_ke."', $gaaid)");
+    // optimalisasi_save_ap[AI] END
 
 	// gl_transdetail (ppn)
 	if($ppn_rp>0){
@@ -29720,9 +29898,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
 		$total_ori += $ppn_rp;
 
+		// optimalisasi_save_ap[AI] START
 		if($ok)
-		  $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-		   ( '', currval('gl_trans_gltid_seq'), $coaid_ppn, $ppn_rp, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN', $user_id, $user_id, '$tgl_ap', $coid, 6, 3, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+		  $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES
+		   ( '', $gltid, $coaid_ppn, $ppn_rp, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN', $user_id, $user_id, '$tgl_ap', $coid, 6, 3, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+		// optimalisasi_save_ap[AI] END
 	}
 
 	if($total>0){
@@ -29733,16 +29913,20 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
 		$total = ($gcid==1)? $total:$total_ori;
 
+		// optimalisasi_save_ap[AI] START
 		if($ok)
-		  $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,log_data, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES 
-		   ( '".$kode_po."','".$cicilan_ke."',currval('gl_trans_gltid_seq'), $coaid_utang, $total, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." UTANG', $user_id, $user_id, '$tgl_ap', $coid, 6, 6, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+		  $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,log_data, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate) VALUES
+		   ( '".$kode_po."','".$cicilan_ke."',$gltid, $coaid_utang, $total, $nilai_curr, 'A/P Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." UTANG', $user_id, $user_id, '$tgl_ap', $coid, 6, 6, '$tgl_faktur_pajak', '$invoice', '', '$duedate', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+		// optimalisasi_save_ap[AI] END
 	}
 
+	// optimalisasi_save_ap[AI] START
 	if($ok)
-		$ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=currval('gl_trans_gltid_seq')");
+		$ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=$gltid");
 
 	if($ok)
-		$ok = $base->dbQuery("INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby) VALUES (18,currval('gl_trans_gltid_seq'),4,'Auto Approved',$user_id)");
+		$ok = $base->dbQuery("INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby) VALUES (18,$gltid,4,'Auto Approved',$user_id)");
+	// optimalisasi_save_ap[AI] END
 
 
 	if($base->db->debug){
@@ -29819,12 +30003,12 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_list_finance_dp($base)
   {
-    if($this->S['userdata']->pid == 1)$base->db->debug = true;
+    #if($this->S['userdata']->pid == 1)$base->db->debug = true;
     
     $tpl = $base->_get_tpl('list_finance_dp.html');
 
    // $tpl->defineDynamicBlock('row');
-   $tpl->defineDynamicBlock(array('row','search'));
+   $tpl->defineDynamicBlock(array('row','search','only_xls'));
 
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
@@ -29839,7 +30023,19 @@ if ($gaaid <> 0 && $mystatus =='4'){
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=laporan_down_payment.xls');
         $tpl->assign('search','');
+	$tpl->assign('style_table', "font-size:8pt;font-family: 'Tw Cen MT', sans-serif;");
+    } else {
+    	$tpl->assign('only_xls','');
+	$tpl->assign('style_table','');
     }
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+    	'header_print' => ($xls != 'yes') ? $header_print : '',
+	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+	'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+    ));
 
     $res_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
 
@@ -29907,6 +30103,12 @@ if ($gaaid <> 0 && $mystatus =='4'){
     
     while (!$rs->EOF) 
     {
+	    $btn_edit = '<img src="images/edit.gif" onclick="window.location.replace(\'?mod=finance_ap&cmd=proses_dp_purchasing&gltid='.$rs->fields['gltid'].'\');" style="cursor: pointer;">';
+	    $btn_print = '<img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="NewWindow(\'cetak.php?mod=finance_ap_noheader&cmd=print_dp_supplier&gltid='.$rs->fields['gltid'].'\',\'print dp payment ap\',800,500,\'yes\');">';
+	    if ($xls == 'yes') {
+	    	$btn_edit = '';
+		$btn_print = '';
+	    }
       $tpl->AssignDynamic('row',array(
         'vtgl_dp' => date('d-m-Y',strtotime($rs->fields['trans_date'])),
         'vkode_dp' => $rs->fields['reff_code'],
@@ -29917,7 +30119,9 @@ if ($gaaid <> 0 && $mystatus =='4'){
         'vkode_po' => $rs->fields['kode_po'],
         'vketerangan' => $rs->fields['keterangan'],
         'vnominal' => number_format($rs->fields['nominal'],0,',','.'),
-        'gltid' => $rs->fields['gltid'],
+	'gltid' => $rs->fields['gltid'],
+	'vbtn_edit' => $btn_edit,
+	'vbtn_print' => $btn_print,
       ));
 
       $tpl->parseConcatDynamic('row');
@@ -30267,13 +30471,19 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     $base->db->beginTrans();
 
-    $ok = $base->dbQuery("INSERT INTO gl_trans ( DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATE, OTHER_CODE, OTHER_TEXT ) VALUES ( 'DP Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak} {$keterangan}', '$tgl_dp', $user_id, $user_id, 'f', 88, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp, '$tgl_faktur_pajak', '$invoice', '$faktur_pajak')");
+    // optimalisasi_save_ap[AI] START
+    $gltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
+
+    $ok = $base->dbQuery("INSERT INTO gl_trans ( GLTID, DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATE, OTHER_CODE, OTHER_TEXT ) VALUES ( $gltid, 'DP Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak} {$keterangan}', '$tgl_dp', $user_id, $user_id, 'f', 88, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp, '$tgl_faktur_pajak', '$invoice', '$faktur_pajak')");
+    // optimalisasi_save_ap[AI] END
 
     $nominal_curr = ($gcid==1)?0:$nominal;
     $nominal = ($gcid==1)?$nominal:$nominal*$curr_rate;
+    // optimalisasi_save_ap[AI] START
     if($ok)
-      $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate) VALUES 
-           ('".$kode_po."',currval('gl_trans_gltid_seq'), $coaid_dp, ".$nominal.",".$nominal_curr.",'DP Purchasing PO#".$kode_po." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." ".$keterangan."',$user_id, $user_id, '$tgl_dp',  $coid, 88, 1, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+      $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate) VALUES
+           ('".$kode_po."',$gltid, $coaid_dp, ".$nominal.",".$nominal_curr.",'DP Purchasing PO#".$kode_po." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." ".$keterangan."',$user_id, $user_id, '$tgl_dp',  $coid, 88, 1, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+    // optimalisasi_save_ap[AI] END
 
     
     if($ppn_rp>0){
@@ -30284,9 +30494,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $ppn_rp = ($gcid==1)?$ppn_rp:$ppn_rp*$curr_rate;
 
+        // optimalisasi_save_ap[AI] START
         if($ok)
-          $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-           ( '$kode_po', currval('gl_trans_gltid_seq'), $coaid_ppn, $ppn_rp, $ppn_rp_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN ".$keterangan."', $user_id, $user_id, '$tgl_dp', $coid, 88, 2, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+          $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES
+           ( '$kode_po', $gltid, $coaid_ppn, $ppn_rp, $ppn_rp_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN ".$keterangan."', $user_id, $user_id, '$tgl_dp', $coid, 88, 2, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+        // optimalisasi_save_ap[AI] END
     }
 
     
@@ -30311,9 +30523,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
     }
     $coaid_credit = $coaid_temp;
 
+    // optimalisasi_save_ap[AI] START
     if($ok)
-      $ok = $base->dbQuery("INSERT INTO gl_giro ( giro_code, giro_due_date, bank_coid, supplier_coid, giro_date, giro_desc, create_id, modify_id, giro_value, giro_status, gcid, curr_rate, cbiid ) 
-        VALUES ( '$nomor', '$tgl_dp', $id_bank, $coid, '$tgl_dp', '$keterangan', $user_id, $user_id, $nominal, 2, $gcid, $curr_rate,currval('gl_trans_gltid_seq'))");
+      $ok = $base->dbQuery("INSERT INTO gl_giro ( giro_code, giro_due_date, bank_coid, supplier_coid, giro_date, giro_desc, create_id, modify_id, giro_value, giro_status, gcid, curr_rate, cbiid )
+        VALUES ( '$nomor', '$tgl_dp', $id_bank, $coid, '$tgl_dp', '$keterangan', $user_id, $user_id, $nominal, 2, $gcid, $curr_rate,$gltid)");
+    // optimalisasi_save_ap[AI] END
   }
   else
   {
@@ -30324,13 +30538,15 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   $total = ($gcid==1)?$total:$total*$curr_rate;
 
+    // optimalisasi_save_ap[AI] START
     if($ok)
-      $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate, log_data, subid, other_id) VALUES 
-       ('$kode_po',currval('gl_trans_gltid_seq'), $coaid_credit, $total, $total_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." KAS/BANK ".$keterangan."', $user_id, $user_id, '$tgl_dp', $coid, 88, 3, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate, '$nomor',$id_bank, $paytype)");
+      $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate, log_data, subid, other_id) VALUES
+       ('$kode_po',$gltid, $coaid_credit, $total, $total_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." KAS/BANK ".$keterangan."', $user_id, $user_id, '$tgl_dp', $coid, 88, 3, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate, '$nomor',$id_bank, $paytype)");
 
 
     if($ok)
-        $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=currval('gl_trans_gltid_seq')");
+        $ok = $base->dbQuery("UPDATE gl_trans SET is_posted='t', glstatus=4 WHERE gltid=$gltid");
+    // optimalisasi_save_ap[AI] END
 
     if($base->db->debug){
       $base->db->rollbacktrans();
@@ -30704,9 +30920,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
         $kode_po = $this->get_var('kode_po');
         $tpl->defineDynamicBlock('row');
 
+        $conf_coa = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_others_cost_konsinyasi' ");
+
         $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode::integer > 600000000 AND allow_post IS TRUE--coacode IN (SELECT TRIM(UNNEST(STRING_TO_ARRAY(data, ',')::VARCHAR[])) FROM configs_rs WHERE confname = 'coacode_other_cost_ap')
+              WHERE coaid IN ($conf_coa) AND allow_post IS TRUE
               ORDER BY coa";
         $rs_oc = $base->dbQuery($sql_oc);
 
@@ -30729,6 +30947,41 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $this->tpl = $tpl;
     }/*}}}*/
+
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+    public function sub_pilih_coa_other_spk($base)/*{{{*/
+    {
+        $tpl = $base->_get_tpl('pilih_coa_other.html');
+        $tpl->defineDynamicBlock('row');
+
+	$conf_coa_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_others_cost_spk' ");
+
+        $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+              FROM gl_coa
+              WHERE coaid IN ($conf_coa_spk) AND allow_post IS TRUE
+              ORDER BY coa";
+        $rs_oc = $base->dbQuery($sql_oc);
+
+        if ( $rs_oc->EOF ) {
+            $tpl->assign('row','<tr><td colspan="2">Tidak ada data</td></tr>');
+        } else {
+            while ( !$rs_oc->EOF ) {
+
+               $tpl->assignDynamic('row',array(
+                  'VCOAID' => $rs_oc->fields['coaid'],
+                  'VCOANAME' => $rs_oc->fields['coa'],
+                  'VKODE_PO' => '',
+               ));
+
+               $tpl->parseConcatDynamic('row');
+
+               $rs_oc->movenext();
+            }
+        }
+
+        $this->tpl = $tpl;
+    }/*}}}*/
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
 
   function sub_outstanding_dp($base){
 
@@ -30779,19 +31032,34 @@ if ($gaaid <> 0 && $mystatus =='4'){
   }
 
   function sub_report_konsinyasi($base) /*{{{*/
-    {
-        $tpl = $base->_get_tpl('report_konsinyasi.html');
-        $tpl->defineDynamicBlock('row');
-        #$base->db->debug = true;
+    { 
+        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $nomor_po = $this->get_var('nomor_po');
         $nama_brg = $this->get_var('nama_brg');
-        $coid = $this->get_var('coid');
+	$coid = $this->get_var('coid');
+	$mode = $this->get_var('mode', '', 'string');
 
-        $rs_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
+	if ($mode == 'is_excel')
+        {
+              	$tpl = $base->_get_tpl('report_konsinyasi_prn.html');
 
-        $tpl->assign(array('TITLE' => $base->getLang('Report Konsinyasi'), 'VCB_SUPP' =>
-            $rs_supp->getMenu2('coid', $coid, true, false, 1, 'id="coid"'), 'VNOMOR_PO' => $nomor_po,
-            'VNAMA_BRG' => $nama_brg));
+              	$filename   = $base->kcfg['basedir']."/images/style.css";
+              	$fd         = fopen ($filename, "r");
+              	$css        = fread ($fd, filesize ($filename));
+              	fclose ($fd);
+
+	      	$tpl->assign('STYLE.CSS', $css);
+              	$this->no_format_money = true;
+
+              	$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+              	$tpl->assign('XLSHIDE', '');
+		header('content-type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment; filename=report_konsinyasi.xls');
+	}else{
+	 	$tpl = $base->_get_tpl('report_konsinyasi.html');
+	}
+
+        $tpl->defineDynamicBlock('row');
 
         if ($this->get_var('search') == 'yes')
         {
@@ -30805,35 +31073,53 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
             if ($nama_brg != '')
                 $add_sql2 = " AND lower(a.nama_brg) LIKE '%" . trim(strtolower($nama_brg)) .
-                    "%'";
-            $sql = "SELECT * FROM
-                    (
-                      SELECT a.kode_brg, a.nama_brg, a.kode_satuan
-                      FROM mst_barang a, mst_kel_brg b 
-                      WHERE a.kel_brg=b.kel_brg AND b.is_consignee='t' $add_sql2
-                    ) a
-                    INNER JOIN
-                    (
-                    SELECT a.kode_brg, 
-                    		SUM(CASE WHEN a.gttid=5 THEN a.vol*b.isikecil ELSE 0 END) AS vol_terima,
-                    		SUM(CASE WHEN a.gttid=10 THEN a.vol*b.isikecil ELSE 0 END) AS vol_jual,
-                            SUM(CASE WHEN a.gttid=55 THEN a.vol*b.isikecil ELSE 0 END) AS vol_retur_ps,
-                            SUM(CASE WHEN a.gttid=52 THEN a.vol*b.isikecil ELSE 0 END) AS vol_retur_supp,
-                            SUM(CASE WHEN a.gttid=6 THEN a.vol*b.isikecil ELSE 0 END) AS vol_ap
-                    FROM gl_transdetail a, barang_satuan b
-                    WHERE a.kode_brg NOTNULL AND  a.kode_satuan NOTNULL AND a.vol NOTNULL AND 
-                    	  a.gttid IN(5,10,6, 55, 52) AND CASE WHEN gttid IN(5,10, 55, 52) AND reff_date NOTNULL THEN true WHEN a.gttid=6 AND a.gttid_type=1 THEN TRUE ELSE FALSE END AND
-                          CASE WHEN gttid=52 AND kode_gk=-2 THEN true WHEN gttid IN(5,6,10,55) THEN true ELSE false END AND
-                    	  a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan
-                    GROUP BY a.kode_brg
-                    ) b ON (a.kode_brg=b.kode_brg)
-                    INNER JOIN
-                    (
-                    SELECT kode_brg, SUM(vol) AS vol_grn
-                    FROM gl_transdetail 
-                    WHERE gttid=5 AND reff_date NOTNULL AND  vol NOTNULL $add_sql
-                    GROUP BY kode_brg
-                    ) c ON(c.kode_brg=a.kode_brg)";
+		"%'";
+
+            $sql = "WITH consignee_item AS (
+                SELECT a.kode_brg, a.nama_brg, a.kode_satuan
+                FROM mst_barang a
+                JOIN mst_kel_brg b ON a.kel_brg = b.kel_brg
+                WHERE b.is_consignee = 't' $add_sql2
+                -- AND lower(a.nama_brg) LIKE :nama_brg
+            ),
+            grn AS (                       -- dipakai 2x, materialize
+                SELECT kode_brg, SUM(vol) AS vol_grn
+                FROM gl_transdetail
+                WHERE gttid = 5
+                AND reff_date IS NOT NULL
+		AND vol IS NOT NULL
+		$add_sql
+                -- AND coid = :coid
+                -- AND other_reff_code LIKE :nomor_po
+                AND kode_brg IN (SELECT kode_brg FROM consignee_item)
+                GROUP BY kode_brg
+            ),
+            agg AS (
+                SELECT a.kode_brg,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 5)  AS vol_terima,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 10) AS vol_jual,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 55) AS vol_retur_ps,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 52) AS vol_retur_supp,
+                    SUM(a.vol * b.isikecil) FILTER (WHERE a.gttid = 6)  AS vol_ap
+                FROM gl_transdetail a
+                JOIN barang_satuan b
+                ON a.kode_brg = b.kode_brg AND a.kode_satuan = b.kode_satuan
+                WHERE a.vol IS NOT NULL
+                AND (
+                        (a.gttid IN (5,10,55) AND a.reff_date IS NOT NULL)
+                    OR (a.gttid = 52 AND a.reff_date IS NOT NULL AND a.kode_gk = -2)
+                    OR (a.gttid = 6  AND a.gttid_type = 1)
+                    )
+                AND a.kode_brg IN (SELECT kode_brg FROM grn)   -- kunci: batasi ke set final
+                GROUP BY a.kode_brg
+            )
+            SELECT ci.kode_brg, ci.nama_brg, ci.kode_satuan,
+                agg.vol_terima, agg.vol_jual, coalesce(agg.vol_retur_ps, 0) as vol_retur_ps, 
+                coalesce(agg.vol_retur_supp, 0) as vol_retur_supp, coalesce(agg.vol_ap, 0) as vol_ap,
+                coalesce(grn.vol_grn, 0) as vol_grn
+            FROM consignee_item ci
+            JOIN agg ON agg.kode_brg = ci.kode_brg
+            JOIN grn ON grn.kode_brg = ci.kode_brg"; 
 
             if (!empty($this->P))
                 $arr = $this->P;
@@ -30841,31 +31127,36 @@ if ($gaaid <> 0 && $mystatus =='4'){
                 if (!empty($this->Q))
                     $arr = $this->Q;
 
-            // add---------------
-            $p = new TeraNavbar($base, 'row');
-            $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-            if ($this->get_var('xls') == 'yes')
-            {
-                $rs = $base->dbquery($sql); //ngga ada paging
-            } else
-            {
-                $rs = $p->Execute($sql, ($base->kcfg['maxnum']), ($base->kcfg['maxnum']));
-            }
+	    // add---------------
+	    if($mode == 'is_excel'){
+		$rs = $base->dbQuery($sql);
+	        $no = 1;
+	    }else{
+	         $p = new TeraNavbar($base, 'row');
+        	 $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+	         if ($this->get_var('xls') == 'yes')
+        	 {
+                	$rs = $base->dbquery($sql); //ngga ada paging
+	         } else {
+                	$rs = $p->Execute($sql, ($base->kcfg['maxnum']), ($base->kcfg['maxnum']));
+            	 }
 
-            $l = "";
-            $links = $p->getlinks("all", "on");
-            if (count($links) > 0)
-            {
-                for ($y = 0; $y < count($links); $y++)
-                {
-                    $l .= $links[$y] . "&nbsp;&nbsp;";
-                }
-                $tpl->assign('PREVNEXT', $l);
-            } else
-            {
-                $tpl->assign('PREVNEXT', '');
-            }
+            	$l = "";
+            	$links = $p->getlinks("all", "on");
+            	if (count($links) > 0)
+            	{
+                	for ($y = 0; $y < count($links); $y++)
+                	{
+                    		$l .= $links[$y] . "&nbsp;&nbsp;";
+			}
 
+                	$tpl->assign('PREVNEXT', $l);
+            	} else {
+                	$tpl->assign('PREVNEXT', '');
+		}
+	    }
+
+	    $this->info_rs($base, $tpl);
 
             if ($rs->EOF)
                 $tpl->assign('row', "<tr><td colspan='5'>" . $base->getLang('Data tidak ditemukan') .
@@ -30873,11 +31164,15 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
             while (!$rs->EOF)
             {
-                $tpl->assignDynamic('row', array('VKODE_BRG' => $rs->fields['kode_brg'],
-                    'VNAMA_BARANG' => $rs->fields['nama_brg'], 'VTOTAL_TERIMA' => $rs->fields['vol_terima'],
-                    'VTOTAL_JUAL' => $rs->fields['vol_jual'], 'VTOTAL_AP' => $rs->fields['vol_ap'],
-                    'VTOTAL_RETUR_SUPP' => $rs->fields['vol_retur_supp'], 'VTOTAL_RETUR_PS' => $rs->
-                    fields['vol_retur_ps'], ));
+		    $tpl->assignDynamic('row', array(
+			    	'VKODE_BRG' => $rs->fields['kode_brg'],
+				'VNAMA_BARANG' => $rs->fields['nama_brg'], 
+				'VTOTAL_TERIMA' => $rs->fields['vol_terima'],
+				'VTOTAL_JUAL' => $rs->fields['vol_jual'], 
+				'VTOTAL_AP' => $rs->fields['vol_ap'],
+                    		'VTOTAL_RETUR_SUPP' => $rs->fields['vol_retur_supp'], 
+				'VTOTAL_RETUR_PS' => $rs->fields['vol_retur_ps']
+		    ));
 
                 $tpl->parseconcatDynamic('row');
                 $rs->movenext();
@@ -30885,7 +31180,18 @@ if ($gaaid <> 0 && $mystatus =='4'){
         } else
         {
             $tpl->assign('row', '');
-        }
+	}
+
+	$rs_supp = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
+
+	$tpl->assign(array(
+		'NAMA_SUPP' => $coaid != '' ? $base->dbGetOne("SELECT nama_supp FROM mst_supplier WHERE coid = $coid") : '',
+		'TITLE' => $base->getLang('Report Konsinyasi'), 
+		'VCB_SUPP' => $rs_supp->getMenu2('coid', $coid, true, false, 1, 'id="coid"'), 
+		'VNOMOR_PO' => $nomor_po,
+            	'VNAMA_BRG' => $nama_brg
+	));
+
         $this->tpl = $tpl;
     }
     /*}}}*/

@@ -4,7 +4,7 @@
     <header>{TITLE}</header>
     <div class="padding-10 form-bg">
         <fieldset>
-            <div><label for="">perusahaan</label><input type="text" name="nama_perusahaan" value="{VPERUSAHAAN}"/></div>
+            <div><label for="">Rumah Sakit</label><input type="text" name="nama_perusahaan" value="{VPERUSAHAAN}"/></div>
         </fieldset>
     </div>
     <footer>
@@ -18,7 +18,7 @@
 <thead class="multi-header">
 <tr> 
     <th rowspan="1" style="text-align: center;" width="5%;">No</th> 
-    <th rowspan="1" style="text-align: center;">Perusahaan</th>
+    <th rowspan="1" style="text-align: center;">Rumah Sakit</th>
     <th rowspan="1" style="text-align: center;" width="25%">Fungsi</th>
 </tr>
 </thead>
@@ -28,7 +28,7 @@
 <tr>
     <td style="text-align: center;">{VNO}</td>
     <td style="text-align: center;">{NAMA_PERUSAHAAN}</td>
-    <td style="text-align: center;"><input type="button" class="btn btn-primary" name="edit" id="edit" value="Edit" onclick="window.location.replace('?mod=fixed_asset&cmd=fa_settings_perusahaan_add&mpfaid={MPFAID}');"></td>
+    <td style="text-align: center;"><input type="button" class="btn btn-primary" name="edit" id="edit" value="Edit" onclick="window.location.replace('?mod=fixed_asset_edit_perusahaan&mpfaid={MPFAID}');"></td>
 </tr>
 <!-- END DYNAMIC BLOCK: row -->
 

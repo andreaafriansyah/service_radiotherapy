@@ -1,5 +1,11 @@
 <!-- start laporan_piutang_perusahaan.html -->
 
+<style>
+.class_table_print_excel th, .class_table_print_excel td{
+	font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif !important;
+}
+</style>
+
 <!-- add cv 020318, ini untuk autocomplete combobox nya, ambil dari YAP, biar rada mantes -->
 <!--<script src="assets/scripts/jquery-2.1.0.js"></script> BENTROK UY SAMA JQUERY DI MENU-->
 <script src="assets/jquery_select2/select2.full.min.js"></script>
@@ -53,7 +59,6 @@
   <input type="button" value="Print"  onclick="printPage();" />
   <input type="button" value="Close" onclick="JavaScript:window.close();" />
 </div>
-{header_print}
 <!-- END DYNAMIC BLOCK: print -->
 <div class="general-container">
 
@@ -111,9 +116,15 @@
   </form><br>
 
   <!-- END DYNAMIC BLOCK: search -->
-  <h1>{header_excel}</h1>
+  <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+	{header_print}
+        {header_excel}
+	<div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{TITLE}</div>
+	<div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{COANAME}</div>
+	<div style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">{PERIODE}</div>
+  </div>
   <div class="{listing}">
-    <table width="100%" class="typ1 strp">
+    <table width="100%" class="typ1 strp {CLASS_TABLE_PRINT_EXCEL}" style="{STYLE_TABLE_PRINT_EXCEL}">
       <thead>
       <tr>
         <th width="10" rowspan="2">No</th>
@@ -141,11 +152,11 @@
         <th style="width: 15mm;">{{NO INVOICE}}</th>
         <th style="width: 15mm;">{{Tgl. Invoice}}</th>
         <th style="width: 15mm;">{{Tgl. Jatuh Tempo}}</th>
-        <th align="center" >1 - 30</th>
-        <th align="center" >31 - 60</th>
-        <th align="center" >61 - 90</th>
-        <th align="center" >91 - 120</th>
-        <th align="center" >&gt; 120</th>
+        <th align="center" >1 - 30 Days</th>
+        <th align="center" >31 - 60 Days</th>
+        <th align="center" >61 - 90 Days</th>
+        <th align="center" >91 - 120 Days</th>
+        <th align="center" >&gt; 120 Days</th>
       </tr>
       </thead>
       <tbody>

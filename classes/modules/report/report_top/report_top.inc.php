@@ -2977,12 +2977,30 @@ class report_top extends report
 
 		// $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+		$arr_ifirm_bpjs = explode(',', $ifirm_bpjs);
+
+		#S: take out penunjang medis [PF-235464]
+		$bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang'");
+		if($bpjs_penunjang) $addSQL .= " AND (CASE WHEN b.ifirm_id IS NOT NULL THEN b.ifirm_id NOT IN ($bpjs_penunjang) ELSE TRUE END)";
+		if(($key = array_search($bpjs_penunjang, $arr_ifirm_bpjs)) !== false){
+			unset($arr_ifirm_bpjs[$key]);
+		}
+		#E: take out penunjang medis [PF-235464]
+
+		#S: bpjstk masuk ke bpjs [PF-235464]
+		$bpjs_tk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+		$arr_bpjs_tk = explode(',',$bpjs_tk);
+		$arr_ifirm_bpjs = array_merge($arr_ifirm_bpjs, $arr_bpjs_tk);
+		#E: bpjstk masuk ke bpjs [PF-235464]
+		
+		$ifirm_bpjs = implode(',', $arr_ifirm_bpjs);
+
 		$did_facility = intval($base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'"));
 
 		$sql = "SELECT aa.name_formal, aa.class_name, aa.is_inpatient, aa.urutan, aa.jaminan, SUM(aa.jml) AS jml
 			FROM (
 				SELECT c.name_formal, 'RAWAT JALAN' AS class_name, b.is_inpatient, 0 AS urutan,
-					(CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 1 ELSE 2 /*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
+					(CASE WHEN (b.ifirm_id IN ($ifirm_bpjs) OR b.fgid = 2) THEN 1 ELSE 2 /*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
 					COUNT(DISTINCT b.regpid) AS jml
 				FROM regpatient b
 				INNER JOIN person a ON a.pid = b.pid
@@ -2999,7 +3017,7 @@ class report_top extends report
 				UNION ALL
 				SELECT
 					c.name_formal, f.class_name, b.is_inpatient, f.urutan,
-					(CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 1 ELSE 2/*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
+					(CASE WHEN (b.ifirm_id IN ($ifirm_bpjs) OR b.fgid = 2) THEN 1 ELSE 2/*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
 					SUM(e.numcount) AS jml
 				FROM regpatient b
 				INNER JOIN person a ON a.pid = b.pid
@@ -3227,6 +3245,24 @@ class report_top extends report
     $addSQL = "";
     // $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+    $arr_ifirm_bpjs = explode(',', $ifirm_bpjs);
+
+    		#S: take out penunjang medis [PF-235464]
+                $bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang'");
+    		if($bpjs_penunjang) $addSQL .= " AND (CASE WHEN b.ifirm_id IS NOT NULL THEN b.ifirm_id NOT IN ($bpjs_penunjang) ELSE TRUE END)";
+                if(($key = array_search($bpjs_penunjang, $arr_ifirm_bpjs)) !== false){
+                        unset($arr_ifirm_bpjs[$key]);
+                }
+                #E: take out penunjang medis [PF-235464]
+
+                #S: bpjstk masuk ke bpjs [PF-235464]
+                $bpjs_tk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+                $arr_bpjs_tk = explode(',',$bpjs_tk);
+                $arr_ifirm_bpjs = array_merge($arr_ifirm_bpjs, $arr_bpjs_tk);
+		#E: bpjstk masuk ke bpjs [PF-235464]
+		
+		$ifirm_bpjs = implode(',', $arr_ifirm_bpjs);
+
 		switch($tipe_filter) {
 			case 'per-hari':
 				$addSQL .= " AND b.reg_date::date = '{$hari}'::date";
@@ -3273,7 +3309,7 @@ class report_top extends report
                                         , b.no_reg, b.reg_date, b.discharge_date, c.name_formal, NULL AS class_name, NULL AS room_prefix
                                         , NULL AS room_nr, NULL::int AS bed_nr
                                         , (CASE WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'PASIEN PRIBADI' ELSE d.ifirm_name END) AS penjamin,b.regpid,e.name_real as nama_dokter
-																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) THEN 'JAMINAN' WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
+																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) AND b.fgid <> 2 THEN 'JAMINAN' WHEN (b.ifirm_id IN ($ifirm_bpjs) OR b.fgid = 2) THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
 																				, 0 as lama_rawat
                                             FROM regpatient b
                                             INNER JOIN person a ON a.pid = b.pid
@@ -3293,7 +3329,7 @@ class report_top extends report
                                         , b.no_reg, b.reg_date, b.discharge_date, c.name_formal, f.class_name, f.room_prefix
                                         , f.room_nr, f.bed_nr
                                         , (CASE WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'PASIEN PRIBADI' ELSE d.ifirm_name END) AS penjamin,b.regpid,g.name_real as nama_dokter
-																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) THEN 'JAMINAN' WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
+																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) AND b.fgid <> 2 THEN 'JAMINAN' WHEN (b.ifirm_id IN ($ifirm_bpjs) OR b.fgid = 2) THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
 																				, x.lama_rawat
                                             FROM regpatient b
                                             INNER JOIN person a ON a.pid = b.pid

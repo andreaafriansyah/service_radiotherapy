@@ -108,6 +108,7 @@
 								<th>Jml Visit</th>
 								<th>Tgl Masuk</th>
 								<th>Tgl Keluar</th>
+								<!--th>Tgl Pembayaran</th-->
                 <th>adm</th>
                 <th>alat</th>
                 <th>tdk</th>
@@ -137,7 +138,8 @@
                 <th>transfer</th>
                 <th>cash</th>
                 <th>dp</th>
-								<th>multipayment</th>
+		<th>multipayment</th>
+		<th>payment rounding</th>
                 <th>credit_bca</th>
                 <th>credit_bri</th>
                 <th>credit_cimb</th>
@@ -166,6 +168,7 @@
 				<td>{VTOT_VISIT}</td>
 				<td>{VTGL_MASUK}</td>
 				<td>{VTGL_KELUAR}</td>
+				<!--td>{VTGL_PEMBAYARAN}</td-->
 				<td>{adm}</td>
 				<td>{alat}</td>
 				<td>{tdk}</td>
@@ -196,6 +199,7 @@
 				<td>{cash}</td>
 				<td>{dp}</td>
 				<td>{multipayment}</td>
+				<td>{rounding_akhir}</td>
 				<td>{credit_bca}</td>
 				<td>{credit_bri}</td>
 				<td>{credit_cimb}</td>
@@ -209,7 +213,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="label" colspan="14" align="right"><b>Total</b></td>
+                <td class="label" colspan="15" align="right"><b>Total</b></td>
                 <td class="label"><b>{tot_adm}</b></td>
                 <td class="label"><b>{tot_alat}</b></td>
                 <td class="label"><b>{tot_tdk}</b></td>
@@ -239,7 +243,8 @@
                 <td class="label"><b>{tot_transfer}</b></td>
                 <td class="label"><b>{tot_cash}</b></td>
                 <td class="label"><b>{tot_dp}</b></td>
-								<td class="label"><b>{tot_multipayment}</b></td>
+		<td class="label"><b>{tot_multipayment}</b></td>
+		<td class="label"><b>{tot_rounding_akhir}</b></td>
                 <td class="label"><b>{tot_credit_bca}</b></td>
                 <td class="label"><b>{tot_credit_bri}</b></td>
                 <td class="label"><b>{tot_credit_cimb}</b></td>

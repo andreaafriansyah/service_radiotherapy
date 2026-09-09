@@ -1,33 +1,267 @@
 <!-- start print_invoice_kwitansi.html -->
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
 <style media="print">
-    @page {
-        margin-top: 2rem; 
-        padding: 0;
-    }
-    body {
-        margin: 0;
-        margin-top: -2cm; 
-    }
-    .textinput { border: none; }
+	@page {
+		margin-top: 2rem;
+		padding: 0;
+	}
+
+	body {
+		margin: 0;
+		margin-top: -2cm;
+	}
+
+	.textinput {
+		border: none;
+	}
 </style>
+
+<style>
+	[hidden] {
+		display: none !important;
+	}
+
+	.padding-10 {
+		padding: 10px;
+	}
+
+	.esign-handler>div {
+		display: inline-block;
+	}
+
+	/* Buttons */
+	.btn {
+		background: #FFF;
+		border: none;
+		box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+		box-sizing: border-box;
+		border: 1px solid #CCCCCC;
+		border-radius: 3px;
+		color: #333333;
+		cursor: pointer;
+		display: inline-block;
+		font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+		font-weight: 300;
+		font-size: 12px;
+		letter-spacing: 1px;
+		min-width: 75px;
+		margin-left: 1px;
+		margin-bottom: 1px;
+		padding: 8px 10px;
+		text-align: center;
+		text-shadow: none;
+		text-transform: uppercase;
+		text-decoration: none;
+		transition: all .2s ease;
+	}
+
+	.btn:hover {
+		background: #FFFFFF;
+		border: 1px solid #E5E5E5;
+		box-shadow: 0 0 2px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+	}
+
+	.btn.btn-primary {
+		background: #3276B1;
+		border: 1px solid #2F70A8;
+		box-shadow: 0 -3px 1px #2f70a8 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+		color: #FFFFFF;
+	}
+
+	.btn.btn-primary:hover {
+		background: #2C699D;
+	}
+
+	.btn.btn-primary:active {
+		background: #265C89;
+		box-shadow: 0 -1px 1px #265c89 inset, 0 0 5px rgba(0, 0, 0, 0.08);
+	}
+
+	.esign-action {
+		font-size: 1.25em;
+		width: 100%;
+		text-transform: none;
+	}
+
+	.modal-swal {
+		width: 80vw;
+		margin-top: 4em;
+	}
+
+	.select2-selection__rendered {
+		font-size: 14px;
+	}
+
+	#list-signer,
+	#list-signer-urls {
+		border-collapse: separate;
+		border-spacing: 12px;
+	}
+
+	[class^="teraesign-placeholder"] {
+		color: white !important;
+		-webkit-print-color-adjust: exact;
+	}
+
+	.list-signer-urls td {
+		vertical-align: middle !important;
+	}
+
+	.badge {
+		display: inline-block;
+		min-width: 10px;
+		padding: 3px 7px;
+		font-size: 12px;
+		font-weight: 700;
+		color: #fff;
+		line-height: 1;
+		vertical-align: middle;
+		white-space: nowrap;
+		text-align: center;
+		background-color: #999;
+		border-radius: 3px;
+	}
+
+	.badge:empty {
+		display: none
+	}
+
+	.btn .badge {
+		position: relative;
+		top: -1px
+	}
+
+	a.badge:focus,
+	a.badge:hover {
+		color: #fff;
+		text-decoration: none;
+		cursor: pointer
+	}
+</style>
+
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+<style>
+	[class^="teraesign-placeholder"] {
+		color: white !important;
+		-webkit-print-color-adjust: exact;
+	}
+</style>
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
 <script type="text/javascript">
 	function do_print() {
 		var no_kwitansi = document.getElementById('no_kwitansi').value;
-		var firm_name = document.getElementById('firm_name').value;		
-		
-		document.getElementById('no_kwitansi_li').innerHTML = ": <b>" + no_kwitansi+"</b>";
+		var firm_name = document.getElementById('firm_name').value;
+
+		document.getElementById('no_kwitansi_li').innerHTML = ": <b>" + no_kwitansi + "</b>";
 		document.getElementById('firm_no_li').innerHTML = ": " + firm_name;
 		window.print();
-		document.getElementById('no_kwitansi_li').innerHTML = ": <input type='text' name='no_kwitansi' id='no_kwitansi' value='"+no_kwitansi+"' size='35px'>";
-		document.getElementById('firm_no_li').innerHTML = ': <input type="text" name="firm_name" id="firm_name" value="'+ firm_name + '" style="width: 25%;" />';
-		
+		document.getElementById('no_kwitansi_li').innerHTML = ": <input type='text' name='no_kwitansi' id='no_kwitansi' value='" + no_kwitansi + "' size='35px'>";
+		document.getElementById('firm_no_li').innerHTML = ': <input type="text" name="firm_name" id="firm_name" value="' + firm_name + '" style="width: 25%;" />';
+
 	}
 </script>
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+<script>
+	var PID = 0;
+	var REGPID = 0;
+	var EsignMoreData = {};
+	var EsignSignerVisual = 1;
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+	var KADIV_PID = {VKADIV_PID};
+	var KADIV_ESIGN_NAME = '{VKADIV_ESIGN_NAME}';
+	var KADIV_NAME_REAL = '{VKADIV_NAME_REAL}';
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+	function EsignHandler() {
+		OpenEsignActionModal('E-Sign', '.data-esign', '{VSOURCE_ESIGN}', 0);
+		return;
+	}
+
+	function MeteraiHandler() {
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		// doc_process 2 = esign+e-meterai khusus kwitansi AR, dibedakan dari doc_process 3 (dipakai modul lain)
+		// supaya source di esign_document bisa disuffix _meterai tanpa mempengaruhi modul lain.
+		OpenEsignActionModal('e-Meterai', '.data-esign-meterai', '{VSOURCE_ESIGN}', 2);
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+		return;
+	}
+
+	function OpenEsignActionModal(title, dataSelector, source, docProcess) {
+		let url = new URLSearchParams(window.location.href.split('?')[1]);
+		url.set('esign_print', 't');
+		EsignMoreData['completeUrl'] = 'cetak.php?' + url.toString();
+
+		let dataEsign = $(dataSelector).html().split('|');
+
+		let tpl = $($('#tplEsignActions')[0].innerHTML.trim());
+
+		Swal.fire({
+			title: title,
+			html: tpl[0].outerHTML,
+			showCloseButton: true,
+			showCancelButton: false,
+			showConfirmButton: false,
+			didOpen: function () {
+				let esignStatus = dataEsign[0];
+				let show = [];
+
+				if (esignStatus < 0) {
+					show = ['btnEsignRequest'];
+				} else if (esignStatus < 2) {
+					show = ['btnEsignSign', 'btnEsignCheckStatus', 'btnEsignDel'];
+				} else {
+					show = ['btnEsignDoc', 'btnEsignDel'];
+				}
+
+				$(`.esign-action`).each(function () {
+					if (show.includes($(this).attr('id'))) {
+						$(this)
+							.data('esign', $(dataSelector).html())
+							.data('esign-source', source)
+							.data('doc-process', docProcess)
+							.data('esign-module', 'kasir')
+							.data('esign-reff-id', '{VREFF_ID}')
+							.data('esign-regpid', REGPID)
+							.data('esign-pid', PID)
+							// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+							.data('kadiv-pid', KADIV_PID)
+							.data('kadiv-esign-name', KADIV_ESIGN_NAME)
+							.data('kadiv-name', KADIV_NAME_REAL)
+							// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+							.data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+					} else {
+						$(this).hide();
+					}
+				});
+				$(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+				$(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+				$(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+				$(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+				$(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
+			},
+		})
+
+		return;
+	}
+</script>
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
 
 <div id="functions">
 	<ul>
 		<li><a href="#" onClick="do_print();">Print</a></li>
 		<li><a href="#" onClick="window.close();">Close</a></li>
+		<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+		<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+		<li><a href="#" class="esign-handler" {VESIGN_DISABLED_ATTR} onClick="EsignHandler();">E-Sign : {VSTATUS_ESIGN}</a></li>
+		<li><a href="#" class="esign-handler" {VESIGN_DISABLED_ATTR} onClick="MeteraiHandler();">e-Meterai : {VSTATUS_ESIGN_METERAI}</a>
+		</li>
+		<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
+		<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
 	</ul>
 </div>
 
@@ -41,7 +275,7 @@
 					<div style="display: flex; justify-content: left; height: 80px;">
 						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 65px; padding-top: 5px;" />
 						<span style="margin-left: 20px;">
-						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
 							{RS ADDRESS} {RS CITY}<br>
 							Telp. {RS PHONE} Fax. {RS_FAX}<br>
 							NPWP: {RS_NPWP}<br>
@@ -51,9 +285,9 @@
 			</tr>
 		</thead>
 	</table>
-	
+
 	<h2 class="bdr" style="text-align:center;">KUITANSI</h2>
-	
+
 	<div id="hhr" class="ful pad1">
 		<table width="98%" class="pad">
 			<tr>
@@ -61,15 +295,17 @@
 					<b>No. Invoice</b>
 				</td>
 				<td class="isi" id="no_kwitansi_li">
-					: <input type="text" name="no_kwitansi" id="no_kwitansi" value="{VKWITANSI}" style="width: 80%;" class="textinput">
-				</td>				
+					: <input type="text" name="no_kwitansi" id="no_kwitansi" value="{VKWITANSI}" style="width: 80%;"
+						class="textinput">
+				</td>
 			</tr>
 			<tr>
 				<td>
 					<u>Sudah diterima dari</u><br><i>Received from</i>
 				</td>
 				<td class="isi" id="firm_no_li">
-					: <input type="text" name="firm_name" id="firm_name" value="{VBILL_TO}" style="width: 80%;" class="textinput"/>
+					: <input type="text" name="firm_name" id="firm_name" value="{VBILL_TO}" style="width: 80%;"
+						class="textinput" />
 				</td>
 			</tr>
 			<tr>
@@ -95,57 +331,163 @@
 				<td class="isi">: <b>{VTOTAL}</b></td>
 			</tr>
 		</table>
-		
+
 	</div>
-	<div id="ftr" class="tp4">
-		<div class="wpr rl">
-			<div class="npm">
-				<p align="center">
+
+	<div id="ftr" class="tp4"
+		style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; padding: 0 10px;">
+
+		<div style="text-align: center; width: 35%;">
+			<div style="margin-bottom: 10px;">
 				{VCITY}, {VDATE}
-				<br>
-				<br>
-				<br>
-				<br>
-				<br>
-				<br>
-				<br>
-				 <!-- <u>{STAF}</u> -->
-				 <u>dr.P.Lanjar Sugiyanto,MARS</u>
-				<br>
-				 Direktur RS
-				<br>
-				
-				</p>
+			</div>
+
+			<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+			<div
+				style="display: flex; height: 80px; justify-content: center; align-items: center; margin-bottom: 10px;">
+				<div class="teraesign-placeholder-1" style="margin-right: 10px;">[[TTD:{VREFF_ID}:DIREKTUR]]</div>
+				<div class="teraesign-placeholder-2">[[METERAI:{VREFF_ID}]]</div>
+			</div>
+			<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
+
+			<div>
+				<!-- <u>{STAF}</u> -->
+				{VTTD_BLOCK}
 			</div>
 		</div>
-		<div style="display: flex; flex-direction: column; justify-content: flex-end; height: 140px;">
-			<span style="margin-bottom: 4px;">Kwitansi ini dianggap lunas bila dilampirkan bukti transfer ke rekening kami.</span>
+
+		<div style="display: flex; flex-direction: column; justify-content: flex-end; width: 60%;">
+			<span style="margin-bottom: 4px;">Kwitansi ini dianggap lunas bila dilampirkan bukti transfer ke rekening
+				kami.</span>
 			<span style="margin-bottom: 4px;">{VBANKNAMA}. {VBANKCABANG} {VBANKNOREK} an {VBANKAN}.</span>
 			<span style="margin-bottom: 4px;">Pembayaran paling lambat sesuai dengan perjanjian.</span>
 		</div>
+
 	</div>
 
 	<div style="margin-bottom: 10px;display:none;">
-		<table width="95%"   >
+		<table width="95%">
 			<tr style="display:{DISPLAYJ}">
-				<td align="left"><font size="2.5"><i>Nama {NAMAT} </i></td>
-				<td align="left" ><font size="2.5">: </font>  </td>       
-				<td align="left"> <font size="2.5">{VCONTACT_NAME}   </font></td>
-				<td align="left"><font size="2.5">Bagian</font></td>
-				<td align="left" ><font size="2.5">: </font>  </td>     
-				<td align="left"> <font size="2.5">{VDIVISION}   </font></td>  
+				<td align="left">
+					<font size="2.5"><i>Nama {NAMAT} </i>
+				</td>
+				<td align="left">
+					<font size="2.5">: </font>
+				</td>
+				<td align="left">
+					<font size="2.5">{VCONTACT_NAME} </font>
+				</td>
+				<td align="left">
+					<font size="2.5">Bagian</font>
+				</td>
+				<td align="left">
+					<font size="2.5">: </font>
+				</td>
+				<td align="left">
+					<font size="2.5">{VDIVISION} </font>
+				</td>
 			</tr>
 		</table>
 	</div>
 </div>
 
 <div style="display:none; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
-<form method="post" name="xls" id="xls" style=" display:{TAMPIL}">
-<input type="hidden" name="xls" value="t" />
+	<form method="post" name="xls" id="xls" style=" display:{TAMPIL}">
+		<input type="hidden" name="xls" value="t" />
 
-<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Kwitansi"  style="border-width: 3px; border-style: double;">
-{EXP}
-</form>
-<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
+		<input type="button" name=""
+			OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;"
+			value="Print Kwitansi" style="border-width: 3px; border-style: double;">
+		{EXP}
+	</form>
+	<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
 </div>
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START -->
+<div hidden class="data-esign">{VDATA_ESIGN}</div>
+<div hidden class="data-esign-meterai">{VDATA_ESIGN_METERAI}</div>
+<div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
+
+<template id="tplEsignActions">
+	<div>
+		<div class="padding-10"
+			style="display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
+			<button class="esign-action btn btn-primary" id="btnEsignRequest" title="Request E-Sign">Request
+				E-Sign</button>
+			<button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This
+				Document</button>
+			<button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign
+				Check Status</button>
+			<button class="esign-action btn btn-primary" id="btnEsignDoc" title="Dokumen E-Sign">Dokumen
+				E-Sign</button>
+			<button class="esign-action btn btn-primary" id="btnEsignDel" title="Delete E-Sign">Delete E-Sign</button>
+		</div>
+	</div>
+</template>
+
+<template id="tplSelectSigner">
+	<div class="modal-body">
+		<div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+			<div class="padding-10">
+				<table width="100%" id="list-signer" class="typ1 strp">
+					<tbody></tbody>
+				</table>
+			</div>
+			<footer>
+				<input type="hidden" id="act" value="request-esign" />
+				<input type="hidden" id="source" />
+				<input type="hidden" id="reff_id" />
+				<input type="hidden" id="module" />
+				<input type="hidden" id="regpid" />
+				<input type="hidden" id="pid" />
+				<input type="hidden" id="doc_process" />
+				<button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+				<button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+			</footer>
+		</div>
+	</div>
+</template>
+
+<template id="tplSelectSignerRow">
+	<tr>
+		<td width="33%" align="left" class="signer-name"></td>
+		<td width="1%">:</td>
+		<td width="66%" align="left">
+			<label class="select signer-option"><i></i></label>
+		</td>
+	</tr>
+</template>
+
+<template id="tplSignDocument">
+	<div class="modal-body">
+		<div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
+			<header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda
+				Tangan Dokumen</header>
+			<div class="padding-10">
+				<table width="100%" id="list-signer-urls" class="typ1 strp">
+					<tbody></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</template>
+
+<template id="tplSignDocumentRow">
+	<tr>
+		<td width="40%" align="left" class="signer-name"></td>
+		<td width="1%">:</td>
+		<td width="59%" align="left" class="signer-url">
+			<input type="hidden" id="signer_name_real" />
+			<input type="hidden" id="signer_id" />
+			<input type="hidden" id="sign_url" />
+			<label class="btn btn-primary badge btn-esign-sign-this-document" title="Tanda Tangani Dokumen Ini">
+				Tanda Tangani
+			</label>
+			<label class="btn btn-primary badge btn-esign-input-otp-today" title="Input OTP Hari Ini">
+				Input OTP
+			</label>
+		</td>
+	</tr>
+</template>
+<!-- FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END -->
+
 <!-- END print_invoice_kwitansi.html -->

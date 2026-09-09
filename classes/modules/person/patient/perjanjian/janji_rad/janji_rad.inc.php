@@ -35,7 +35,7 @@ class janji_rad extends patient
 
 	function sub_data_janji_rad ($base)
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_rad.html');
 		$xls = $this->get_var('xls');

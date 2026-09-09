@@ -360,9 +360,11 @@
       {HC1} style="margin: 0;" />
     <label for="vasli_asli" style="margin: 0; cursor: pointer;">Asli</label>
 
+    <!-- PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] START -->
     <input name="vasli" id="vasli_copy" type="radio" value="f"
-      onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value;}"
+      onclick="if(document.getElementById('vprint')&&document.getElementById('vprint_ori')){document.getElementById('vprint').value=document.getElementById('vprint_ori').value;} var lbl=document.getElementById('copy_label'); if(lbl){document.getElementById('txtprint').textContent=lbl.value;} var ket2=document.getElementById('ket2'); if(ket2){ket2.setAttribute('disabled','disabled');ket2.setAttribute('readonly','readonly');}"
       {HC2} style="margin: 0 0 0 10px;" />
+    <!-- PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] END -->
     <label for="vasli_copy" style="margin: 0; cursor: pointer;">Copy</label>
   </div>
   <input type="hidden" id="copy_label" value="{COUNTER_COPY}">
@@ -427,8 +429,10 @@
             <td class="label" valign="top">{Untuk pembayaran}</td>
             <td id="mypayfor">
               <p {DISP_PRINT}>{TEXT_BAYAR}</p>
-              <textarea {DISP_NO_PRINT} name="ket" id="ket2" cols="45" rows="5" style="width:100%;"
+              <!-- PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] START -->
+              <textarea {DISP_NO_PRINT} {DISABLED_KET} name="ket" id="ket2" cols="45" rows="5" style="width:100%;"
                 onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea>
+              <!-- PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] END -->
             </td>
           </tr>
         </table>

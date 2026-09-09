@@ -840,7 +840,7 @@
     function _LabData($base)
     {
       //validate_token();
-    //  if($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if($this->S['userdata']->pid == 1) $base->db->debug = true;
       $pid = $this->get_var('pid');
       $regpid = $this->get_var('regpid');
       $regnum = $this->get_var('regnum');
@@ -905,14 +905,26 @@
       loadClass('modules.e_sign');
       $e_s = new e_sign($base, '_dummy');
       $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+      $print_lis =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
+
 	  while( !$rs->EOF )
       {
+	$is_file_exist = 'f';
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
+
+	  $locid       = $rs->fields['locid'];
+	  $sysmex_dir  = $base->kcfg['basedir'] . 'sysmex/pdf/';
+	  $sysmex_file = $sysmex_dir . $locid . '.pdf';
+
+	  clearstatcache();
+	  $file_pdf = file_exists($sysmex_file) ? $sysmex_file : '';
+	  $is_file_exist = ($file_pdf != '') ? 't' : 'f';
         }
 
-//        echo $pdf_href;
+//        echo $pdf_href;/
+
 
         // echo "<pre>";
         //   print_r($pdf_href);
@@ -920,8 +932,7 @@
 
         // $status_valid = "f";
         // if($rs->fields['is_valid']!='f') $status_valid = "t";
-        $print_lis =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
-        if ($rs->fields['is_finished']=='t' && $print_lis =='t') {
+        if ($rs->fields['is_finished']=='t' && $print_lis =='t' && $is_file_exist == 't') {
           $finish = 't';
         }else{
           $finish = 'f';

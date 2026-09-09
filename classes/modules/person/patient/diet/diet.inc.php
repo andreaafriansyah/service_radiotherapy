@@ -130,7 +130,7 @@ class Diet extends Patient
 	
 	function sub_patient_diagnosa_diet_act($base)/*{{{*/
 	{
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $base->db->BeginTrans();
 
@@ -194,12 +194,25 @@ class Diet extends Patient
 		$rec['create_id'] = $rec['modify_id'] = $_SESSION['userdata']->pid;
 		
 		if($idmak==0) {
+
+			$prev_idmak = $base->dbGetOne("SELECT MAX(idmak) FROM makanan WHERE regpid = $regpid AND COALESCE(is_family,'f') = 'f'");
+
 			$rec['idmak'] = $base->dbGetOne("select nextval('makanan_idmak_seq')");
 			$sql = "select * from makanan where 1=2";
 			$rs = $base->dbQuery($sql);
 			
 			$sqli = $base->db->getInsertSql($rs, $rec);
 			$ok = $base->dbQuery($sqli);
+
+			// Copy makanan_d dari order sebelumnya ke order baru, untuk menjadi perbandingan menu buat user gizi
+                        if ($ok && $prev_idmak) {
+                                $sql_copy_d = "INSERT INTO makanan_d
+                                                (idmak, mid, jumlah, create_id, create_time, modify_id, modify_time, is_billing, is_employee, is_family, waktu_d)
+                                        SELECT {$rec['idmak']}, mid, jumlah, {$rec['create_id']}, now(), {$rec['modify_id']}, now(), is_billing, is_employee, is_family, waktu_d
+                                        FROM makanan_d WHERE idmak = $prev_idmak";
+                                $ok = $ok && $base->dbQuery($sql_copy_d);
+                        }
+
 		} else {
 			
 			$sql = "select * from makanan where idmak=".$idmak;

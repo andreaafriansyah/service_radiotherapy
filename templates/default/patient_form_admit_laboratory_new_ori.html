@@ -738,6 +738,9 @@ $("#cari_param").result(function(event, data, formatted) {
       <input type="hidden" name="pid" value="{PID}">
       <input type="hidden" name="regpid" value="{REGPID}">
     <input type="hidden" name="is_perj" value="{IS_PERJ}">
+    <!-- BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START -->
+    <input type="hidden" name="perj_locid" value="{VPERJ_LOCID}">
+    <!-- BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END -->
     <header>
 			<div class="search-toggle">
         <a href="?mod=patient_select&cmd=view_detail&pid={PID}" title="Klik Untuk Melihat Riwayat Kunjungan Pasien">{NOREKMED}</a>

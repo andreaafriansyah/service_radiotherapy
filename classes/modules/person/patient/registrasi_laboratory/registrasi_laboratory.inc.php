@@ -126,6 +126,9 @@ class Registrasi_Laboratory extends Patient
 	if($locid!='' || $peid != '')
 	{
 		if ($locid == '') $locid = $peid;
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$tpl->assign('VPERJ_LOCID', $locid);
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		$sql_lab = "SELECT a.lpid, b.lpname FROM (";
 		$sql_lab.= "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE locid = ". $locid;
 		$sql_lab.= ") a JOIN laboratory_param b ON b.lpid = a.lpid";
@@ -148,6 +151,9 @@ class Registrasi_Laboratory extends Patient
 	else
 	{
 		$tpl->assign('row_lab','');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$tpl->assign('VPERJ_LOCID', '');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 	}
 	# e : perj_lab
 
@@ -402,10 +408,13 @@ class Registrasi_Laboratory extends Patient
 
 	function sub_act_admit_lab($base)/*{{{*/
 	{
-		 //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	# DEBUG 		
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	# DEBUG 		
 
 		$from = $this->get_var('from');
-		$is_perj = $this->get_var('is_perj');		
+		$is_perj = $this->get_var('is_perj');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$perj_locid = @intval($this->get_var('perj_locid', '', 'int'));
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		$pid = $this->get_var('pid');
 		$cito = $this->get_var('cito');
 		$pasien_tipe = $this->get_var('pasien_tipe');
@@ -949,6 +958,32 @@ class Registrasi_Laboratory extends Patient
 		}
 		else
 		{
+			// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+			if ($perj_locid > 0)
+			{
+				$ok_backup = $base->dbquery("INSERT INTO laboratory_order_chem_perj_backup
+					(locid,regpid,doctor_id,tester_id,order_date,order_note,finish_date,finish_note,status,history,modify_id,modify_time,create_id,create_time,hcid,is_billed,is_finished,is_valid,diag_klinik,lprov,blood_no,urine_no,stool_no,bodyfluid_no,specimen_time,specimen_id,specimen_date,verify_time,verify_id,valid_by,valid_date,mpaid,sampling_date,perawat_id,no_lab,confirmation_time,to_regpid,nama_pasien,tgl_lahir_pasien,tempat_lahir_pasien,alamat_pasien,jk_pasien,kantor_pasien,telp_pasien,hp_pasien,pid_pasien,delete_by,delete_date)
+					SELECT locid,regpid,doctor_id,tester_id,order_date,order_note,finish_date,finish_note,status,history,modify_id,modify_time,create_id,create_time,hcid,is_billed,is_finished,is_valid,diag_klinik,lprov,blood_no,urine_no,stool_no,bodyfluid_no,specimen_time,specimen_id,specimen_date,verify_time,verify_id,valid_by,valid_date,mpaid,sampling_date,perawat_id,no_lab,confirmation_time,to_regpid,nama_pasien,tgl_lahir_pasien,tempat_lahir_pasien,alamat_pasien,jk_pasien,kantor_pasien,telp_pasien,hp_pasien,pid_pasien,{$create_id},now()
+					FROM laboratory_order_chem_perj WHERE locid = {$perj_locid}");
+
+				$locpbid = $base->dbGetOne("SELECT currval('laboratory_order_chem_perj_backup_locpbid_seq')");
+
+				$ok_backup_detail = $base->dbquery("INSERT INTO laboratory_order_chem_detail_perj_backup
+					(lodid,locid,lpid,result,result_note,status,history,modify_id,modify_time,create_id,create_time,subdata,harga_rujukan,is_billed,is_mcu,is_printable,lab_prov,nnormal_sub,nnormal,is_cito,group_deases,is_result,is_bill,lpid_parent,is_draft,mpaid,kode_supp,persentase_pengurang_tarif,no_urut,subkode_supp,lgdid,metode,id_parent,is_deplo,note_nnormal,use_equip,jenis_parasit,mapid,locpbid)
+					SELECT lodid,locid,lpid,result,result_note,status,history,modify_id,modify_time,create_id,create_time,subdata,harga_rujukan,is_billed,is_mcu,is_printable,lab_prov,nnormal_sub,nnormal,is_cito,group_deases,is_result,is_bill,lpid_parent,is_draft,mpaid,kode_supp,persentase_pengurang_tarif,no_urut,subkode_supp,lgdid,metode,id_parent,is_deplo,note_nnormal,use_equip,jenis_parasit,mapid,{$locpbid}
+					FROM laboratory_order_chem_detail_perj WHERE locid = {$perj_locid}");
+
+				if (!$ok_backup || !$ok_backup_detail)
+				{
+					$base->db->rollBackTrans();
+					die("<script language=javascript>window.alert('".$base->getLang('Backup data perjanjian laboratorium gagal')." !');window.location.replace('?mod=patient_admit_laboratory&type=3&cmd=admit_lab&pid=".$pid."');</script>");
+				}
+
+				$base->dbquery("DELETE FROM laboratory_order_chem_detail_perj WHERE locid = {$perj_locid}");
+				$base->dbquery("DELETE FROM laboratory_order_chem_perj WHERE locid = {$perj_locid}");
+			}
+			// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
+
 			$base->db->commitTrans();
 			// if($cek_ada_konfirmasi == 'f')
 			// {

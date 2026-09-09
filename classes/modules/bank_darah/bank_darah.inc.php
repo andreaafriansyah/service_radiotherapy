@@ -2805,6 +2805,13 @@ die();*/
 	$volume          = $this->get_var('volume');
 	$rs_reg = $base->dbQuery("SELECT a.pid, a.regpid,a.current_dept_nr as did,a.fgid from regpatient a,bank_darah_order b where a.regpid=b.regpid and b.bdid=".$bdid);
 
+	$no_kantong_trimmed = array_map('trim', $no_kantong);
+	$kode_brg_filter = "'" . implode("', '", $kode_brg) . "'";
+	$no_kantong_filter = "'" . implode("', '", $no_kantong_trimmed) . "'";
+	$check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ($kode_brg_filter) AND no_kantong IN ($no_kantong_filter) AND kode_gk = $kode_gk");
+	if($check_stock <= 0){
+		die('<script language="JavaScript">alert(\'Stok dengan kode '.$kode.', no kantong '.$no_kantong.' tidak mencukup.\');history.back(-1);</script>');
+	}
 
         $base->db->beginTrans();
 
@@ -3494,6 +3501,15 @@ die();*/
         $rs  = $base->dbQuery($sql);
 
         while(!$rs->EOF){
+	    $kode_gk = $rs->fields['kode_gk'];
+	    $kode_brg = $rs->fields['kode_brg'];
+  	    $no_kantong = $rs->fields['no_kantong'];
+	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ('$kode_brg') AND no_kantong IN ('$no_kantong') AND kode_gk = $kode_gk");
+
+	    if($check_stock <= 0){
+		$base->db->rollbackTrans();
+		die('<script language="JavaScript">alert(\'Stok dengan kode '.$kode.', no kantong '.$no_kantong.' tidak mencukup.\');window.close();</script>');
+	    }
             $ok = $base->dbQuery("UPDATE bank_darah_terima_detail SET is_retur='f' where kode_terima='".$rs->fields['kode_terima']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
 
             $rs->movenext();
@@ -4138,6 +4154,15 @@ die();*/
         $rs  = $base->dbQuery($sql);
 
         while(!$rs->EOF){
+	    $kode_gk = $rs->fields['kode_gk'];
+	    $kode_brg = $rs->fields['kode_brg'];
+  	    $no_kantong = $rs->fields['no_kantong'];
+	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ('$kode_brg') AND no_kantong IN ('$no_kantong') AND kode_gk = $kode_gk");
+
+	    if($check_stock <= 0){
+		$base->db->rollbackTrans();
+		die('<script language="JavaScript">alert(\'Stok dengan kode '.$kode.', no kantong '.$no_kantong.' tidak mencukup.\');window.close();</script>');
+	    }
             $ok = $base->dbQuery("UPDATE bank_darah_pemberian SET is_retur='f' where kode_pemberian='".$rs->fields['kode_pemberian']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
             $hasil = $base->dbGetOne("SELECT hasil from bank_darah_pemberian where kode_pemberian='".$rs->fields['kode_pemberian']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
 

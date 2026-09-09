@@ -5,16 +5,31 @@ $(document).ready(function(){
         $("#legend").slideToggle();
     });
 });
+
+function submitHandler(type) {
+        $('#mode').val(type);
+        let mod = $('#mod').val(); 
+	let search = $('#search').val('yes')
+	$('#mod').val('finance_ap_noheader');	
+        let form = $('#frm').serialize();
+	
+
+        if (type == 'is_excel') window.open('cetak.php?' + form);
+        else if (type == 'is_print') popFullScreen('cetak.php?' + form);
+        else if(type == 'is_csv') window.open('index.php?' + form)
+        $('#mod').val(mod);
+ }
 </script>
 <div class="general-container">
 
-    <form method="GET" action="?mod=finance_ap&cmd=list_c_ap&{SID}" class="forms">
+    <form id="frm" method="GET" action="?mod=finance_ap&cmd=list_c_ap&{SID}" class="forms">
+	<input type="hidden" name="mod" id="mod" value="finance_ap" />
+	<input type="hidden" name="cmd" value="list_c_ap" />
+    	<input type="hidden" id="mode" name="mode" value="" />
         <header>
             <div class="search-toggle"><a class="fas fa-question-circle"></a></div>
             {TITLE}
-        </header>
-        <input type="hidden" name="mod" value="finance_ap">
-        <input type="hidden" name="cmd" value="list_c_ap">
+        </header> 
         <div class="padding-10 form-bg">
             <fieldset class="fth">
                 <div>
@@ -56,7 +71,12 @@ $(document).ready(function(){
                 </div>
             </fieldset>
         </div>
-        <footer><input class="btn btn-primary" type="submit" name="Submit" value="  Cari  "></footer>
+        <footer>
+		<div class="left">
+                	<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');">
+		</div>
+		<input class="btn btn-primary" type="submit" name="Submit" value="  Cari  ">
+	</footer>
     </form>  
 
 

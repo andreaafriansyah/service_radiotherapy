@@ -93,10 +93,110 @@
         tblBody.deleteRow(id);
         updateIndex();
     }
+
+    // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+    // mode: 'perawat' => hanya kolom Keterangan Perawat, 'gizi' => hanya kolom Keterangan Ahli Gizi
+    function bukaModalHistory(mode) {
+        var showPerawat = (mode !== 'gizi');
+
+        var titleEl = document.getElementById('historyModalTitle');
+        if (titleEl) {
+            titleEl.textContent = showPerawat ? 'History Keterangan Perawat' : 'History Keterangan Ahli Gizi';
+        }
+
+        var perawatCells = document.querySelectorAll('.col-ket-perawat');
+        var giziCells    = document.querySelectorAll('.col-ket-gizi');
+        for (var i = 0; i < perawatCells.length; i++) perawatCells[i].style.display = showPerawat ? '' : 'none';
+        for (var j = 0; j < giziCells.length; j++)    giziCells[j].style.display    = showPerawat ? 'none' : '';
+
+        document.getElementById('modalHistoryPerawat').style.display = 'block';
+    }
+    // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
+
+    function tutupModalHistory() {
+        document.getElementById('modalHistoryPerawat').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        var modal = document.getElementById('modalHistoryPerawat');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
 </script>
 
 <style type="text/css">
     #datesel select { float: left; width: 25%; }
+
+    .btn-history {
+        background-color: #e0f2fe;
+        color: #0284c7;
+        border: 1px solid #bae6fd;
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .btn-history:hover {
+        background-color: #bae6fd;
+        color: #0369a1;
+    }
+
+    .modern-modal-content {
+        background-color: #ffffff;
+        margin: 4% auto;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 1050px; /* Lebar maksimal agar tidak terlalu melar di layar besar */
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: modalFadeIn 0.3s ease-out forwards;
+    }
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .table-modern {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .table-modern th {
+        background-color: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        padding: 14px 16px;
+        border-bottom: 2px solid #e2e8f0;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        text-align: left;
+    }
+    .table-modern td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+    .table-modern tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-modern tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+    
 </style>
 
 <form name="frm" id="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=edit_diagnosa_diet&regpid={VREGPID}&act=yes&{SID}" class="forms">
@@ -211,16 +311,31 @@
         </fieldset> -->
 				 <fieldset >
             <div>
-                <label>Alergi</label>
+                <label>Alergi Makanan</label>
                 <!--<textarea name="alergi" id="alergi">{VALERGI}</textarea>-->
 								{CBALERGI}
             </div>
         </fieldset>
+        <fieldset>
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 10px;">
+                    <label style="margin: 0; font-weight: bold; color: #333;">{KET_P}</label>
+                    <button type="button" class="btn-history" onclick="bukaModalHistory('perawat')"><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                        <i class="fa fa-history"></i> LIHAT HISTORY
+                    </button>
+                </div>
+                <textarea name="keterangan_perawat" id="keterangan_perawat" style="width: 100%; box-sizing: border-box; margin-top: 0;" disabled>{VKETP}</textarea>
+            </div>
+        </fieldset>
          <fieldset >
             <div>
-                <label>{KET}</label> 
-                <!--<label>Alergi</label>-->
-                <textarea name="keterangan" id="keterangan">{VKET}</textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 10px;">
+                    <label style="margin: 0; font-weight: bold; color: #333;">{KET}</label>
+                    <button type="button" class="btn-history" onclick="bukaModalHistory('gizi')"><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                        <i class="fa fa-history"></i> LIHAT HISTORY
+                    </button>
+                </div>
+                <textarea name="keterangan" id="keterangan" style="width: 100%; box-sizing: border-box; margin-top: 0;">{VKET}</textarea>
             </div>
         </fieldset>
     </div>
@@ -229,6 +344,57 @@
 		<input class="btn btn-primary" type="button" name="save" id="save" value="SIMPAN" onclick="doAdmit();" />
 		<input class="btn btn-default" type="button" name="close" id="close" value="TUTUP" onclick="window.close();" />
 	</footer>
+
+    <div id="modalHistoryPerawat" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(15, 23, 42, 0.6); backdrop-filter: blur(3px);">
+        <div class="modern-modal-content">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #e2e8f0; background: #fff;">
+                <h3 id="historyModalTitle" style="margin:0; font-size:16px; font-weight: 600; color:#0f172a;">History Order Perawat</h3><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                <span onclick="tutupModalHistory()" style="cursor:pointer; font-size:24px; color:#94a3b8; line-height: 1; transition: color 0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#94a3b8'">&times;</span>
+            </div>
+
+            <div style="max-height: 60vh; overflow-y: auto; background: #fff; padding: 0;">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th width="5%" style="text-align: center;">No.</th>
+                            <th width="12%">Tanggal</th>
+                            <th width="15%">Diagnosa</th>
+                            <th width="15%">Diet</th>
+                            <th width="15%">Bentuk Makanan</th>
+                            <th width="10%">Alergi</th>
+                            <th width="12%" class="col-ket-perawat">Keterangan Perawat</th><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                            <th width="12%" class="col-ket-gizi">Keterangan Ahli Gizi</th><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                            <th width="10%" style="text-align: center;">Status</th>
+                            <th width="6%">User</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: tblDiagnosDiet -->
+                        <tr>
+                            <td style="text-align: center; color: #94a3b8;">{VNO}</td>
+                            <td>{VDATE}</td>
+                            <td>{VDIAG}</td>
+                            <td>{VDIET}</td>
+                            <td>{VBENTUK_MAKANAN}</td>
+                            <td>{VALERGI}</td>
+                            <td class="col-ket-perawat">{VKET_PERAWAT}</td><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                            <td class="col-ket-gizi">{VKET_GIZI}</td><!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] -->
+                            <td style="text-align: center;">{VSTATUS}</td>
+                            <td>{VUSERE}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: tblDiagnosDiet -->
+                        </tbody>
+                </table>
+            </div>
+            
+            <div style="padding: 16px 24px; border-top: 1px solid #e2e8f0; background: #f8fafc; text-align: right;">
+                <button type="button" style="background: #fff; border: 1px solid #cbd5e1; color: #475569; padding: 6px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'" onclick="tutupModalHistory()">Tutup</button>
+            </div>
+            
+        </div>
+    </div>
+
 </form>
 
 <!-- END: edit_diagnosa_diet.html -->

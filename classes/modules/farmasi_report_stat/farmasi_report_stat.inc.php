@@ -3181,7 +3181,7 @@ UNION SELECT 'Direktur RS', '4'";
                 'VKODE'      => $rs->fields['reff_code'],
                 'VSPBGK'     => $rs->fields['kode_spbgk'],
                 'VPETUGAS'   => $rs->fields['login_name'],
-				'VTGL'       => date('d-m-Y',strtotime($rs->fields['trans_date'])),
+				'VTGL'       => date('d/m/Y',strtotime($rs->fields['trans_date'])),
                 'VITEM'      => $rs->fields['kode_brg']." :: ".$rs->fields['nama_brg'],
                 'VGD_TUJUAN' => $rs->fields['penerima'],
                 'VGD_KIRIM'  => $rs->fields['pengirim'],
@@ -3626,6 +3626,12 @@ UNION SELECT 'Direktur RS', '4'";
       $tpl->assign(array('xls' => ''));
     }
     
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+        'header_print' => ($exc != 't') ? $header_print : '',
+        'header_excel' => ($exc == 't') ? $header_excel : '',
+    ));
      
     // sek kosong pada variable yang tidak dipakai
     if($jenis_laporan == 'obat' || $jenis_laporan == 'obat_new') 
@@ -3857,7 +3863,12 @@ UNION SELECT 'Direktur RS', '4'";
       'VIEWPASIENKONSI'=> $jenis_laporan == 'pasien_konsi' ? 'style="display:none"' : '',
       'SID'=> MYSID,
     ));
-    
+
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] START
+    $tgl1_periode = $tgl1;
+    $tgl2_periode = $tgl2;
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] END
+
     $tgl1 = explode("-",$tgl1);
     $tgl2 = explode("-",$tgl2);
     
@@ -4569,6 +4580,14 @@ WHERE a.bphid IN (16,29,30,40,43)
     header('Content-Disposition: attachment; filename=Laporan_Penjualan_Obat_dan_Alkes.csv');
 
     $out = fopen('php://output', 'w');
+
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] START
+    fputcsv($out, [strip_tags($this->temp_kop_excel($base))]);
+    fputcsv($out, [$title]);
+    fputcsv($out, [$base->getLang('Periode').' : '.$tgl1_periode.' s.d. '.$tgl2_periode]);
+    fputcsv($out, [$kodeKat]);
+    fputcsv($out, []);
+    // PF-230627-TC95257-laporan_penjualan_obat_excel[AI] END
 
     // header kolom
     fputcsv($out, [
@@ -6625,80 +6644,77 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 		$this->tpl =$tpl;
 	} /*}}}*/
 
-  function sub_tebusan_resep_elektronik($base) /*{{{*/
+   function sub_tebusan_resep_elektronik($base) /*{{{*/
   {
-    //if($this->S['userdata']->pid==1)$base->db->debug=true;
-    //$base->db->debug = 1;
-    $tpl = $base->_get_tpl('apotek.report.tebusan_resep_elektronik.html');
-
     $xls = $this->get_var('xls');
-    if ($xls == 't')
-    {
-      $tpl->defineDynamicBlock('xlshide');
-      $tpl->Assign('xlshide', '');
+    $is_csv = ($this->get_var('csv') == 't');
 
+    if ($is_csv) {
       header('content-type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment; filename=tebusan_resep_elektronik.xls');
+      header('Content-Disposition: attachment; filename=tebusan_resep_elektronik.csv');
+      $tpl  = $base->_get_tpl('apotek.report.tebusan_resep_elektronik_csv1.html');
+      $tpl2 = $base->_get_tpl('apotek.report.tebusan_resep_elektronik_csv2.html');
+    } else {
+      $tpl = $base->_get_tpl('apotek.report.tebusan_resep_elektronik.html');
 
-      $filename = $base->kcfg['basedir']."/images/style.css";
-      $fd       = fopen ($filename, "r");
-      $css      = fread ($fd, filesize ($filename));
-      fclose ($fd);
+      if ($xls == 't')
+      {
+        $tpl->defineDynamicBlock('xlshide');
+        $tpl->Assign('xlshide', '');
 
-      $filename = $base->kcfg['basedir']."assets/styles/reset.css";
-      $fd       = fopen ($filename, "r");
-      $css     .= fread ($fd, filesize ($filename));
-      fclose ($fd);
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=tebusan_resep_elektronik.xls');
 
-      $filename = $base->kcfg['basedir']."assets/styles/frame.css";
-      $fd       = fopen ($filename, "r");
-      $css     .= fread ($fd, filesize ($filename));
-      fclose ($fd);
+        $css = '';
+        $css_files = array(
+          $base->kcfg['basedir'] . "/images/style.css",
+          $base->kcfg['basedir'] . "assets/styles/reset.css",
+          $base->kcfg['basedir'] . "assets/styles/frame.css",
+        );
+        foreach ($css_files as $css_file) {
+          if (is_readable($css_file)) {
+            $css .= file_get_contents($css_file);
+          }
+        }
 
-      $newtpl   = $base->_get_tpl('one_var.html');
-      $newtpl->assign('ONE', '<html><head><style>'.$css.'</style></head><body>');
-      $newtpl->parseConcat();
+        $newtpl = $base->_get_tpl('one_var.html');
+        $newtpl->assign('ONE', '<html><head><style>' . $css . '</style></head><body>');
+        $newtpl->parseConcat();
+      }
+
+      $tpl1 =& $tpl->defineDynamicBlock('list');
+      $tpl2var =& $tpl1->defineDynamicBlock('list_detail'); // nama beda dg $tpl2 csv, hindari collision
     }
 
-    $tpl1 =& $tpl->defineDynamicBlock('list');
-    $tpl2 =& $tpl1->defineDynamicBlock('list_detail');
-    $dp = new dateparse;
-    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
-    $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+    $tgl1  = $this->get_var('tgl1', date('d-m-Y'));
+    $tgl2  = $this->get_var('tgl2', date('d-m-Y'));
     $fnorm = @intval(preg_replace('/\D/', '', $this->get_var('fnorm')));
     $fnama = $this->get_var('fnama');
     $fnoreg = @intval(preg_replace('/\D/', '', $this->get_var('fnoreg')));
-    $doctor_id = $this->get_var('doctor_id');
-		$ftid = @intval($this->get_var('ftid'));
-		$kode_gk = @intval($this->get_var('kode_gk'));
+    $doctor_id = @intval($this->get_var('doctor_id'));
+    $ftid = @intval($this->get_var('ftid'));
+    $kode_gk = @intval($this->get_var('kode_gk'));
     $status_ditebus = $this->get_var('status_ditebus');
 
     $addsql = "";
-    if($fnama) $addsql .= " AND UPPER(zb.name_real) LIKE UPPER('%{$fnama}%')";
-    if($doctor_id) $addsql .= " AND a.kode_dr={$doctor_id}";
+    if ($fnama)     $addsql .= " AND UPPER(zb.name_real) LIKE UPPER(" . $base->db->qstr('%' . $fnama . '%') . ")";
+    if ($doctor_id) $addsql .= " AND a.kode_dr={$doctor_id}";
+    if ($fnorm)     $addsql .= " AND zb.pid = {$fnorm}";
+    if ($fnoreg)    $addsql .= " AND za.no_reg = '{$fnoreg}'";
+    if ($ftid) {
+      $addsql .= ($ftid == -1) ? " AND za.ifirm_id IS NULL " : " AND h.ftid = {$ftid} ";
+    }
+    if ($kode_gk)   $addsql .= " AND c.kode_gk = {$kode_gk}";
 
-    if($status_ditebus == 'ditebus'){
-      $addstatus = " AND xx.status is null ";
-    }else if($status_ditebus == 'dihapus'){
-      $addstatus = " AND xx.status = 'Dihapus' ";
-    }else if($status_ditebus == 'diganti'){
-      $addstatus = " AND xx.status = 'Diganti' ";
-    }else if($status_ditebus == 'manual'){
-      $addstatus = " AND xx.status = 'Diluar Resep Dokter' ";
+    $addstatus = "";
+    switch ($status_ditebus) {
+      case 'ditebus': $addstatus = " AND xx.status is null "; break;
+      case 'dihapus': $addstatus = " AND xx.status = 'Dihapus' "; break;
+      case 'diganti': $addstatus = " AND xx.status = 'Diganti' "; break;
+      case 'manual':  $addstatus = " AND xx.status = 'Diluar Resep Dokter' "; break;
     }
 
-    if($fnorm) $addsql .= " AND zb.pid = {$fnorm}";
-    if($fnoreg) $addsql .= " AND za.no_reg = '{$fnoreg}'";
-		if ($ftid) {
-			if ($ftid == -1) {
-				$addsql .=" AND za.ifirm_id IS NULL ";
-			} else {
-				$addsql .=" AND h.ftid = {$ftid} ";
-			}
-		}
-    if($kode_gk) $addsql .= " AND c.kode_gk = {$kode_gk}";
-
-		 $sql = "SELECT y.regpid, y.no_reg, x.no_resep, x.tgl_eresep, x.tanggal::timestamp(0), COALESCE(ab.type_name, 'Pribadi') AS type_name,
+    $sql = "SELECT y.regpid, y.no_reg, x.no_resep, x.tgl_eresep, x.tanggal::timestamp(0), COALESCE(ab.type_name, 'Pribadi') AS type_name,
                                 x.otoritas_d, format_rm(y.pid) AS norm, z.name_real AS nama_pasien, zz.name_real AS nama_dokter, y.is_inpatient,
                                 y.ifirm_id, COALESCE(aa.fgid, 1) AS fgid, y.current_bed_nr, json_agg(row_to_json(x)) AS detail_resep
                         FROM (
@@ -6761,67 +6777,98 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
                                 y.pid, z.name_real, zz.name_real, y.is_inpatient, y.ifirm_id, aa.fgid, y.current_bed_nr
                         ORDER BY x.tanggal DESC";
 
-    if(!empty($this->P))  $arr=$this->P;
-    else if(!empty($this->Q)) $arr=$this->Q;
-    foreach($arr as $k => $v)
-    {
-      if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
+    $arr = array();
+    if (!empty($this->P))      $arr = $this->P;
+    else if (!empty($this->Q)) $arr = $this->Q;
+
+    $add_link = "";
+    foreach ($arr as $k => $v) {
+      if ($k != 'row' && $k != 'mod') $add_link .= "&" . $k . "=" . $v;
     }
-    $link .= $add_link;
+    $link = $add_link;
 
     global $QUERY_STRING;
     $QUERY_STRING = $link;
 
-    $p = new TeraNavbar($base,'row');
-    $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-    if ($xls == 't')
-    {
-      $rs = $base->dbquery($sql); //ngga ada paging
-    }
-    else
-    {
-      $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
-    }
-    $l= "";
-    $links = $p->getlinks("all","on");
-    if(count($links) > 0)
-    {
-      for ($y = 0; $y < count($links); $y++)
-      {
-        $l .= $links[$y] ."&nbsp;&nbsp;";
-      }
-      $tpl->assign('PREVNEXT',$l);
-    }
-    else
-    {
-      $tpl->assign('PREVNEXT','');
+    $p = new TeraNavbar($base, 'row');
+    $p->show_page_num = false;
+
+    if ($xls == 't' || $is_csv) {
+      $rs = $base->dbquery($sql);
+    } else {
+      $rs = $p->Execute($sql, ($base->kcfg['maxnum']), ($base->kcfg['maxnum']));
     }
 
-    $no = ($base->kcfg['maxnum'] * $this->get_var('row',0)) + 1;
-    if($rs->EOF) $tpl->assign('list','<tr><td colspan="11">Tidak ada data</td></tr>');
-    while(!$rs->EOF) {
-      $tpl->assignDynamic('list', array(
+    if (!$is_csv) {
+      $l = "";
+      $links = $p->getlinks("all", "on");
+      if (count($links) > 0) {
+        for ($y = 0; $y < count($links); $y++) {
+          $l .= $links[$y] . "&nbsp;&nbsp;";
+        }
+        $tpl->assign('PREVNEXT', $l);
+      } else {
+        $tpl->assign('PREVNEXT', '');
+      }
+    }
+
+    if ($is_csv) {
+      // Header CSV: judul + periode + baris kolom. Sesuai pola report_pendapatan_gross.
+      $tpl->assign(array(
+        'TITLE'   => 'Laporan Status Tebus/ Tidak Tebus Resep',
+        'PERIODE' => "Periode Tgl. Resep (Elektronik): {$tgl1} s/d {$tgl2}",
+      ));
+      echo $tpl->parsedPage();
+      echo "\r\n";
+    }
+
+    $no = ($base->kcfg['maxnum'] * $this->get_var('row', 0)) + 1;
+    if ($rs->EOF && !$is_csv) $tpl->assign('list', '<tr><td colspan="11">Tidak ada data</td></tr>');
+
+    while (!$rs->EOF) {
+
+      $header_fields = array(
         'no'    => $no++,
         'norm'  => $rs->fields['norm'],
-				'no_reg' => $rs->fields['no_reg'],
-				'no_resep' => $rs->fields['no_resep'],
-				'tanggal_elektronik' => $rs->fields['tgl_eresep'],
-				'tanggal' => $rs->fields['tanggal'],
-				'cara_bayar' => $rs->fields['type_name'],
-				'depo_farmasi' => $rs->fields['otoritas_d'],
-				'name_real' => $rs->fields['nama_pasien'],
-				'docname' => $rs->fields['nama_dokter'],
-      ));
+        'no_reg' => $rs->fields['no_reg'],
+        'no_resep' => $rs->fields['no_resep'],
+        'tanggal_elektronik' => $rs->fields['tgl_eresep'],
+        'tanggal' => $rs->fields['tanggal'],
+        'cara_bayar' => $rs->fields['type_name'],
+        'depo_farmasi' => $rs->fields['otoritas_d'],
+        'name_real' => $rs->fields['nama_pasien'],
+        'docname' => $rs->fields['nama_dokter'],
+      );
 
-			$rd = json_decode($rs->fields['detail_resep'], true);
+      if (!$is_csv) {
+        $tpl->assignDynamic('list', $header_fields);
+      }
 
-      if(count($rd) < 1) $tpl1->assignDynamic('list_detail', array(
-        'nama_brg' => $base->getLang('Tidak ditebus'),
-        'jml_obat_elektronik' => '',
-        'ditebus' => '',
-        'selisih' => '',
-        'statuscolor' => 'bg-color-orangeDark',
-      ));
+      $rd = json_decode($rs->fields['detail_resep'], true);
+
+      if (count($rd) < 1) {
+        if ($is_csv) {
+          $this->_echo_csv_row($tpl2, $header_fields, array(
+            'nama_brg' => $base->getLang('Tidak ditebus'),
+            'jml_obat_elektronik' => '', 'ditebus' => '', 'selisih' => '',
+            'status' => '', 'obat_diganti' => '', 'notes' => '', 'vharga' => '', 'vselisih' => '',
+          ));
+        } else {
+          $tpl1->assignDynamic('list_detail', array(
+            'nama_brg' => $base->getLang('Tidak ditebus'),
+            'jml_obat_elektronik' => '',
+            'ditebus' => '',
+            'selisih' => '',
+            'statuscolor' => 'bg-color-orangeDark',
+          ));
+        }
+      }
+
+      $row_ctx_ready    = false;
+      $periode_date     = null;
+      $hcid             = null;
+      $fgid             = null;
+      $harga_prsh_cache = array();
 
       foreach ($rd as $item) {
         $harga_ganti = 0;
@@ -6832,61 +6879,80 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 
         $status = $item['status'];
 
-        if($status == 'Diganti' || $status == 'Dihapus') { //make sure hanya ambil obat yang tidak di terbus atau di ganti 
-          $periode_date = $this->_get_tanggal_periode_tarif($base,$rs->fields['regpid'],'now()');
+        if ($status == 'Diganti' || $status == 'Dihapus') {
 
-          if($rs->fields['is_inpatient']=='t'){
-            $hcid = $base->dbGetOne("SELECT hcid FROM vhotel_bed WHERE hbid=".$rs->fields['current_bed_nr']);
-            $hcid = $base->dbGetOne("SELECT get_effective_hcid(".$hcid.", ".$rs->fields['regpid'].")");
+          if (!$row_ctx_ready) {
+            $periode_date = $this->_get_tanggal_periode_tarif($base, $rs->fields['regpid'], 'now()');
+
+            if ($rs->fields['is_inpatient'] == 't') {
+              $hcid = $base->dbGetOne("SELECT hcid FROM vhotel_bed WHERE hbid=" . $rs->fields['current_bed_nr']);
+              $hcid = $base->dbGetOne("SELECT get_effective_hcid(" . $hcid . ", " . $rs->fields['regpid'] . ")");
+            } else {
+              $hcid = 0;
+            }
+
+            $fgid = $rs->fields['fgid'];
+            $row_ctx_ready = true;
           }
-          else{
-            $hcid = 0;
-          }
 
-          $fgid = $rs->fields['fgid'];
-
-          $harga_prsh = $base->dbGetOne("SELECT selling 
-                                             FROM mst_harga_perusahaan dd 
-                                             WHERE (rtrim(dd.kode_brg)=rtrim('".$item['kode_brg_eresep']."') AND dd.fgid=$fgid AND dd.hcid=$hcid) 
-                                              AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
+          $kbe = $item['kode_brg_eresep'];
+          if (!array_key_exists($kbe, $harga_prsh_cache)) {
+            $harga_prsh_cache[$kbe] = $base->dbGetOne("SELECT selling
+                                             FROM mst_harga_perusahaan dd
+                                             WHERE (rtrim(dd.kode_brg)=rtrim('" . $kbe . "') AND dd.fgid=$fgid AND dd.hcid=$hcid)
+                                              AND periode_start <= '" . $periode_date . "' AND is_active = 't' AND selling > 0
                                              ORDER BY periode_start DESC
                                              LIMIT 1");
-
-          if($status == 'Diganti'){
-						$harga_ganti = $item['harga_tebus'] * $item['qty_tebus'];
           }
-        }else {
+          $harga_prsh = $harga_prsh_cache[$kbe];
+
+          if ($status == 'Diganti') {
+            $harga_ganti = $item['harga_tebus'] * $item['qty_tebus'];
+          }
+        } else {
           $harga_prsh = $item['harga_tebus'];
         }
 
         $selisih = ($item['qty_eresep'] - $item['qty_tebus']);
         $vharga = $item['qty_eresep'] * $harga_prsh;
 
-        if($status == 'Diganti'){
+        if ($status == 'Diganti') {
           $vselisih = $vharga - $harga_ganti;
-        }else {
+        } else {
           $vselisih = $selisih * $harga_prsh;
         }
 
-        $tpl1->assignDynamic('list_detail', array(
+        $detail_row = array(
           'nama_brg' => $item['nama_barang_eresep'] ?: $item['nama_barang_tebus'],
-          'jml_obat_elektronik' => number_format($item['qty_eresep'],0,'',''),
-          'ditebus' => number_format($item['qty_tebus'],0,'',''),
+          'jml_obat_elektronik' => number_format($item['qty_eresep'], 0, '', ''),
+          'ditebus' => number_format($item['qty_tebus'], 0, '', ''),
           'selisih' => $selisih,
-          'statuscolor' => $item['sumber'] == 2 ? 'bg-color-red' : '',
           'status' => ($status == '') ? 'Ditebus' : $status,
           'obat_diganti' => $status == 'Diganti' ? $item['nama_barang_tebus'] : '',
           'notes' => $item['notes'],
           'vharga' => $vharga,
           'vselisih' => $vselisih,
-        ));
-        $tpl1->parseConcatDynamic('list_detail');
+        );
+
+        if ($is_csv) {
+          $this->_echo_csv_row($tpl2, $header_fields, $detail_row);
+        } else {
+          $detail_row['statuscolor'] = $item['sumber'] == 2 ? 'bg-color-red' : '';
+          $tpl1->assignDynamic('list_detail', $detail_row);
+          $tpl1->parseConcatDynamic('list_detail');
+        }
       }
 
-      $tpl->parseConcatDynamic('list');
-      $tpl2->emptyParsedPage();
+      if (!$is_csv) {
+        $tpl->parseConcatDynamic('list');
+        $tpl2var->emptyParsedPage();
+      }
+
       $rs->moveNext();
+      flush();
     }
+
+    if ($is_csv) exit;
 
     $sql = "SELECT name_real,pid FROM person WHERE is_doctor=TRUE ORDER BY name_real";
     $rs = $base->dbquery($sql);
@@ -6894,12 +6960,12 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     $sql = "SELECT 'Ditebus', 'ditebus' UNION ALL SELECT 'Tidak ditebus', 'dihapus' UNION ALL SELECT 'Obat Diganti', 'diganti' UNION ALL SELECT 'Ditambah Manual', 'manual'";
     $rsstatusditebus = $base->dbquery($sql);
 
-		$rs_ft = $base->dbquery("SELECT 'Pribadi' AS type_name, -1 UNION ALL
+    $rs_ft = $base->dbquery("SELECT 'Pribadi' AS type_name, -1 UNION ALL
 			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3) ORDER BY type_name");
-		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+    $cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
 
-		$rs_gk = $base->dbquery("SELECT otoritas_d, kode_otoritas_d FROM mst_otoritas_d WHERE is_apotek = '1' ORDER BY otoritas_d");
-		$cb_gk = $rs_gk->getMenu2('kode_gk', $kode_gk, true, false, 0, 'id="kode_gk" class="textbox"');
+    $rs_gk = $base->dbquery("SELECT otoritas_d, kode_otoritas_d FROM mst_otoritas_d WHERE is_apotek = '1' ORDER BY otoritas_d");
+    $cb_gk = $rs_gk->getMenu2('kode_gk', $kode_gk, true, false, 0, 'id="kode_gk" class="textbox"');
 
     $tpl->assign(array(
       'tgl1'  => $tgl1,
@@ -6907,26 +6973,54 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
       'fnorm' => trim($this->get_var('fnorm')),
       'fnama' => $fnama,
       'fnoreg' => trim($this->get_var('fnoreg')),
-      'cbdoc' => $rs->GetMenu2('doctor_id',$this->get_var('doctor_id'),true,false,0,'class="textbox" id="doctor_id"'),
-      'cbstatusditebus' => $rsstatusditebus->GetMenu2('status_ditebus',$this->get_var('status_ditebus'),true,false,0,'class="textbox" id="status_ditebus"'),
-			'CB_FT' => $cb_ft,
-			'CB_GK' => $cb_gk,
+      'cbdoc' => $rs->GetMenu2('doctor_id', $this->get_var('doctor_id'), true, false, 0, 'class="textbox" id="doctor_id"'),
+      'cbstatusditebus' => $rsstatusditebus->GetMenu2('status_ditebus', $this->get_var('status_ditebus'), true, false, 0, 'class="textbox" id="status_ditebus"'),
+      'CB_FT' => $cb_ft,
+      'CB_GK' => $cb_gk,
     ));
 
-    if ($xls == 't')
-    {
-      $tpl->assign("PREVNEXT"," ");
-      $newtpl->assign("PREVNEXT"," ");
-      $newtpl->assign('ONE',$tpl,'template');
+    if ($xls == 't') {
+      $tpl->assign("PREVNEXT", " ");
+      $newtpl->assign("PREVNEXT", " ");
+      $newtpl->assign('ONE', $tpl, 'template');
       $newtpl->parseConcat();
-      $newtpl->assign('ONE','</body></html>');
+      $newtpl->assign('ONE', '</body></html>');
       $newtpl->parseConcat();
       $newtpl->echoParsedPage();
       exit;
     }
 
-    $this->tpl =$tpl;
+    $this->tpl = $tpl;
   } /*}}}*/
+
+  // Helper: isi $tpl2 (baris csv2) lalu langsung echo, sesuai pola report_pendapatan_gross.
+  private function _echo_csv_row($tpl2, $header_fields, $detail_row) /*{{{*/
+  {
+    $tpl2->emptyParsedPage();
+    $tpl2->assign(array(
+      'NO'        => $header_fields['no'],
+      'NO_REG'    => $header_fields['no_reg'],
+      'NO_RESEP'  => $header_fields['no_resep'],
+      'TGL_ERESEP' => $header_fields['tanggal_elektronik'],
+      'TGL'       => $header_fields['tanggal'],
+      'CARA_BAYAR' => $header_fields['cara_bayar'],
+      'DEPO_FARMASI' => $header_fields['depo_farmasi'],
+      'NORM'      => $header_fields['norm'],
+      'NAMAPASIEN' => str_replace(',', '', $header_fields['name_real']),
+      'DOKTER'    => str_replace(',', '', $header_fields['docname']),
+      'OBAT'      => str_replace(';', '', $detail_row['nama_brg']),
+      'JML_ERESEP' => $detail_row['jml_obat_elektronik'],
+      'DITEBUS'   => $detail_row['ditebus'],
+      'SELISIH'   => $detail_row['selisih'],
+      'STATUS'    => $detail_row['status'],
+      'OBAT_DIGANTI' => str_replace(';', '', $detail_row['obat_diganti']),
+      'NOTES'     => str_replace(';', '', $detail_row['notes']),
+      'VHARGA'    => $detail_row['vharga'],
+      'VSELISIH'  => $detail_row['vselisih'],
+    ));
+    echo $tpl2->parsedPage();
+    echo "\r\n";
+  } /*}}}*/ 
 
    function sub_detail_konsinyasi($base)/*{{{*/
   {

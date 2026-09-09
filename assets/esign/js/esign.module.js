@@ -34,16 +34,42 @@ var EsignModule = {
 		'purchasing': [
 			{ signatureName: 'PETUGAS', name: 'Petugas', personType: 'user' },
 		],
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		'bukti_pembayaran_instansi': [
+			{ signatureName: 'PETUGAS', name: 'Petugas', personType: 'user' },
+		],
+		'print_invoice_kwitansi': [
+			{ signatureName: 'DIREKTUR', name: 'Direktur', personType: 'user' },
+		],
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		'print_invoice_cover_letter': [
+			{ signatureName: 'DIREKTUR', name: 'Direktur', personType: 'user' },
+		],
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 	},
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+	autoSignerSources: ['print_invoice_kwitansi', 'print_invoice_cover_letter'],
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 	SwalModule: [ 'laboratorium', 'radiologi', 'kasir', 'general_consent', 'purchasing'],
 
 	OpenEsignDocument: function () {
 		let regpid = $(this).data('esign-regpid');
-		let source = $(this).data('esign-source');
+		let source = EsignModule.getEffectiveSource(this);
 		let reffId = $(this).data('esign-reff-id');
 
 		popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='+regpid+'&source='+source+'&reff_id='+reffId);
 	},
+
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+	// Dokumen esign+e-meterai (doc_process 2) disimpan dengan source berakhiran _meterai supaya
+	// tidak tercampur dengan dokumen esign biasa - dipakai saat check status / buka dokumen / hapus dokumen.
+	getEffectiveSource: function (el) {
+		let source = $(el).data('esign-source');
+		if ($(el).data('doc-process') == 2) source = source + '_meterai';
+		return source;
+	},
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 
 	esignSignThisDoc: async function () {
 		let signer_id = $(this).siblings('#signer_id').val();
@@ -188,7 +214,7 @@ var EsignModule = {
 			await $.ajax({
 				method: 'get',
 				url: 'index.php',
-				data: { mod: 'e_sign_nh', cmd: 'apiCheckStatusDocument', source: thisBtn.data('esign-source'), reff_id: thisBtn.data('esign-reff-id') },
+				data: { mod: 'e_sign_nh', cmd: 'apiCheckStatusDocument', source: EsignModule.getEffectiveSource(thisBtn), reff_id: thisBtn.data('esign-reff-id') },
 				dataType: 'json',
 				success: function (data) {
 					success = data.success;
@@ -242,10 +268,24 @@ var EsignModule = {
 
 	// medical support
 	SignThisDocument: function () {
+		let dataSigner = $(this).data('signer');
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		// Kadiv Keuangan adalah satu-satunya signer & yang mengklik langsung -> tidak ada lagi delegasi/OTP,
+		// jadi lewati popup pemilihan penanda tangan dan langsung buka landing page Privy.
+		let source = $(this).data('esign-source');
+		if (EsignModule.autoSignerSources.includes(source)) {
+			if (!dataSigner || !dataSigner.length || !dataSigner[0].sign_url) {
+				Swal.fire({ icon: 'error', title: 'Data penanda tangan tidak ditemukan!' });
+				return false;
+			}
+			NewWindow(dataSigner[0].sign_url, 'sign-this-document', 800, 700);
+			return;
+		}
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		let tpl  = $($('#tplSignDocument')[0].innerHTML.trim());
 		let tplRow  = $('#tplSignDocumentRow')[0].innerHTML.trim();
-
-		let dataSigner = $(this).data('signer');
 		dataSigner.forEach(function (_, key) {
 			let row = $(tplRow);
 
@@ -335,18 +375,29 @@ var EsignModule = {
 	 * @param {string} data-esign - splitable with |, [0] is signer_status, [1] is default value, [2] is data_signer
 	 */
 	SelectSigner: function () {
+		let source = $(this).data('esign-source');
+
 		let tpl  = $(tplSelectSigner.innerHTML.trim());
 		let tplRow  = tplSelectSignerRow.innerHTML.trim();
-
-		let source = $(this).data('esign-source');
 		let reffId = $(this).data('esign-reff-id');
 		let module = $(this).data('esign-module');
 		let regpid = $(this).data('esign-regpid') || REGPID;
 		let pid = $(this).data('esign-pid') || PID;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		let docProcess = $(this).data('doc-process') || 0;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		let esign_data = $(this).data('esign').split('|');
 		debugger;
 
-		let signerList = EsignModule.GetSignerList(pid);
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		// Popup pilih penanda tangan tetap tampil, tapi pilihannya otomatis dibatasi hanya Kadiv Keuangan
+		let kadivPid = $(this).data('kadiv-pid');
+		let kadivEsignName = $(this).data('kadiv-esign-name');
+		let kadivNameReal = $(this).data('kadiv-name');
+		let signerList = EsignModule.autoSignerSources.includes(source)
+			? (kadivPid ? [{ pid: kadivPid, nama: kadivNameReal, esign_name: kadivEsignName, person_type: 'user' }] : [])
+			: EsignModule.GetSignerList(pid);
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 		let signerOption = $('<select>').addClass('input-sm signer-list');
 
 		signerOption.append($('<option></option>').val('').text(''));
@@ -363,6 +414,10 @@ var EsignModule = {
 		else if (source.includes('patient_bill')) sourceMst = 'patient_bill';
 		else if (source.includes('general_consent_patient')) sourceMst = 'general_consent_patient';
 		else if (source.includes('purchasing')) sourceMst = 'purchasing';
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		else if (source.includes('bukti_pembayaran_instansi')) sourceMst = 'bukti_pembayaran_instansi';
+		else if (source.includes('print_invoice_kwitansi')) sourceMst = 'print_invoice_kwitansi';
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		EsignModule.mstEsign[sourceMst].forEach(function (src, i) {
 			let row = $(tplRow);
 			let option = signerOption.clone();
@@ -379,6 +434,13 @@ var EsignModule = {
 				option.find(`option[value="${optionVal}"]`).attr('selected', true);
 			}
 
+			// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+			if (EsignModule.autoSignerSources.includes(source) && kadivPid) {
+				option.find('option[value=""]').remove();
+				option.find(`option[value="${kadivPid}"]`).attr('selected', true);
+			}
+			// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 			row.find('.signer-name').html(src.name);
 			row.find('.signer-option').prepend(option);
 
@@ -389,6 +451,9 @@ var EsignModule = {
 		tpl.find('#module').val(module);
 		tpl.find('#regpid').val(regpid);
 		tpl.find('#pid').val(pid);
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		tpl.find('#doc_process').val(docProcess);
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
 		console.log('module attr:', $(this).attr('data-esign-module'));
 		console.log('module data:', $(this).data('esign-module'));
@@ -447,6 +512,9 @@ var EsignModule = {
 		formData['reff_id'] = reff_id;
 		formData['regpid'] = regpid;
 		formData['pid'] = pid;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		formData['doc_process'] = $('#form-select-signer #doc_process').val() || 0;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 		formData['signature'] = [];
 
 		let signerVisual;
@@ -570,7 +638,7 @@ var EsignModule = {
 			return false;
 		}
 
-		let { success, message } = await EsignModule.DeleteEsignDocumentAct(data.esignSource, data.esignReffId);
+		let { success, message } = await EsignModule.DeleteEsignDocumentAct(EsignModule.getEffectiveSource(this), data.esignReffId);
 		debugger;
 
 		Swal.close();

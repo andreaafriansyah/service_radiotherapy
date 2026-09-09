@@ -1061,9 +1061,18 @@ class list_order extends laboratory
 			{
 				$base->db->CommitTrans();
 				$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
-				if($sysmex_mode == 't')
+				// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] START
+				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid");
+				if($sysmex_mode == 't' && $is_pa != 't')
+				// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] END
 				{
-					$wsf = $this->_write_sysmax_file($base, $locid, 'NW');
+					$stat = 'NW';
+					$wsf = $this->_write_sysmax_file($base, $locid, $stat);
+                                        if ($wsf == 'Success, write sysmax file')
+                                        {
+                                                $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
+                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');");
+                                        }
 				}
 			}
 			$base->kfgc['soft_error'] = false;
@@ -1135,7 +1144,7 @@ class list_order extends laboratory
 			$tpl1 =& $tpl->defineDynamicBlock('row');
 			$tpl2 	=& $tpl1->defineDynamicBlock('row1');
 			
-			$rs_lab =	$base->dbQuery("SELECT a.is_valid, a.finish_date, a.no_lab, a.konfirm_id, a.is_pa, b.ifirm_id FROM laboratory_order_chem a
+			$rs_lab =	$base->dbQuery("SELECT a.is_valid, a.finish_date, a.no_lab, a.konfirm_id, a.is_pa, b.ifirm_id, b.is_inpatient FROM laboratory_order_chem a
 										JOIN regpatient b ON a.regpid = b.regpid WHERE locid='$locid'");
 			$is_valid = $rs_lab->fields['is_valid'];
 			$finish = $rs_lab->fields['finish_date'];
@@ -1160,7 +1169,7 @@ class list_order extends laboratory
 					if($is_valid == 'f'){
 						die('3');	
 					}
-				}else{
+				}else if ($rs_lab->fields['is_inpatient'] == 'f') {
 					$konfirm_bill = $base->dbGetOne("SELECT COUNT(c.bpid) FROM laboratory_order_chem_detail b
 												INNER JOIN bill_patient_row c ON c.bill_id = b.lodid
 												INNER JOIN bill_patient d ON c.bpid = d.bpid
@@ -1185,7 +1194,13 @@ class list_order extends laboratory
 					if($cek_kategori_order != 't'){
 						$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
 						if($sysmex_mode == 't'){
-            						$wsf = $this->_write_sysmax_file($base, $locid, 'NW','');
+							$stat = 'NW';
+            						$wsf = $this->_write_sysmax_file($base, $locid, $stat,'');
+							if ($wsf == 'Success, write sysmax file')
+                                                        {
+                                                                $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
+                                                                $base->dbQuery("INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');");
+                                                        }
           					}
 					}
 					// end pengecekkan apa pk atau pa kalo pa ngga generate si sysmaxnya 					
@@ -3754,7 +3769,10 @@ class list_order extends laboratory
 				{
 					$base->db->commitTrans();
 					$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-					if($sysmex_mode == 't')
+					// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] START
+					$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid");
+					if($sysmex_mode == 't' && $is_pa != 't')
+					// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] END
 					{
 						$wsf = $this->_write_sysmax_file($base, $locid, 'RP');
 					}
@@ -4573,7 +4591,10 @@ class list_order extends laboratory
 //		if($cek_ada_konfirmasi == 'f')
 //		{
 			$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-			if($sysmex_mode == 't')
+			// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] START
+			$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid");
+			if($sysmex_mode == 't' && $is_pa != 't')
+			// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] END
 			{
 				if ($is_valid == 't')
 					$this->_write_sysmax_file($base, $locid, 'RP');
@@ -4913,27 +4934,41 @@ class list_order extends laboratory
             $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
             if($sysmex_mode == 't')
 	    {
-		  $cek_lis = $base->dbgetone("SELECT no_order FROM bridging_lis where no_order=".$locid.""); 
+		  $cek_lis = $base->dbgetone("SELECT no_order FROM bridging_lis where no_order=".$locid." and status = 'NW'"); 
 		  $cek_chem = $base->dbgetone("SELECT ono FROM laboratory_bridging_order_chem WHERE ono='".$locid."'");
 
-                  if($cek_lis && $cek_chem){
+                  if($cek_lis){
                     $stat = 'RP';
                   }else{
                     $stat = 'NW';
                   }
 
+		  /*if($this->S['userdata']->pid == 1 && in_array($locid, [1403408,1403371,1396032])){
+		  	$stat = 'NW';
+		  }*/
+
 
             	$wsf = $this->_write_sysmax_file($base, $locid, $stat);
-                if ($wsf){
-    			die("<script language='javascript'>
+                if ($wsf == "Success, write sysmax file"){
+			$no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
+			$sqlu = "INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');";
+            		$ok = $base->dbquery($sqlu);
+			die("<script language='javascript'>
+			alert('$wsf');
                         window.location.replace('?row=$row&mod=laboratory_list_order_edit&locid=$locid&action=edit&".MYSID."');
                         window.close();
                     </script>");
-                }
+		} else {
+			die("<script language='javascript'>
+			alert('$wsf')
+                        window.location.replace('?row=$row&mod=laboratory_list_order_edit&locid=$locid&action=edit&".MYSID."');
+                        window.close();
+                    </script>");
+		}
             }
             
             $no_reg = $base->dbGetOne("SELECT b.no_reg FROM laboratory_order_chem a, regpatient b WHERE a.regpid = b.regpid AND a.locid = {$locid}");
-            $sqlu = "INSERT INTO bridging_lis(no_order,no_reg,waktu_insert) VALUES ({$locid}, '{$no_reg}',now());";
+            $sqlu = "INSERT INTO bridging_lis(no_order,no_reg,waktu_insert,status) VALUES ({$locid}, '{$no_reg}',now(),'$stat');";
             $wsf = $base->dbquery($sqlu);
 
             if ($wsf)

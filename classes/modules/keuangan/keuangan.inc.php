@@ -184,9 +184,12 @@ class Keuangan extends Modules
 						$base->getLang('Tambah Aktiva Tetap (Manual)') => '?mod=fixed_asset&cmd=add_fa&'. MYSID,
 						$base->getLang('Penyusutan Aktiva Tetap Per Bulan') => '?mod=fixed_asset&cmd=update_fa&'. MYSID,
 						$base->getLang('Laporan Aktiva Tetap') => '?mod=fixed_asset&cmd=report_fa&'. MYSID,
+						// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+						$base->getLang('Laporan Bridging Aktiva Tetap Teramedik Vs Hamster') => '?mod=fixed_asset&cmd=report_bridging_hamster&'. MYSID,
+						// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 						$base->getLang('Kategori Aktiva Tetap') => '?mod=fixed_asset&cmd=fa_category_list&'. MYSID,
 						$base->getLang('Settings Aktiva Tetap')   => array('kartu_kredit.png',array(
-							$base->getLang('Master Perusahaan') => '?mod=fixed_asset&cmd=fa_settings_perusahaan&' . MYSID,
+							$base->getLang('Master Rumah Sakit') => '?mod=fixed_asset&cmd=fa_settings_perusahaan&' . MYSID,
 							$base->getLang('Master Gedung') => '?mod=fixed_asset&cmd=fa_settings&' . MYSID,
 							$base->getLang('Master Lantai') => '?mod=fixed_asset&cmd=fa_settings_lantai&' . MYSID,
 							$base->getLang('Master Lokasi') => '?mod=fixed_asset&cmd=fa_settings_lokasi&' . MYSID,
@@ -4462,7 +4465,14 @@ class Keuangan extends Modules
 		$page=$this->get_var('page',0);
         $tpl->defineDynamicBlock('row');
         #$base->db->debug = true;
-        
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 'yes') ?  $header_print : '',
+	  'header_excel' => ($is_excel == 'yes') ? $header_excel : '',
+        ));
+
         $dcccode = trim($this->get_var('dcccode'));
         
         $dccname = trim($this->get_var('dccname'));

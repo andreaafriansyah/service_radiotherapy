@@ -209,6 +209,7 @@ $(function() {
         <input type="hidden" name="curr_rate" id="curr_rate" value="{VCURR_RATE}" />
         <input type="hidden" name="curr" id="curr" value="{VCURR}" />
         <input type="hidden" name="fmt_curr" id="fmt_curr" value="{VFMT_CURR}" />
+	<input type="hidden" name="ongkir" id="ongkir_curr" value="{VONGKIR}" />
     </td>
   </tr>
   <!-- END DYNAMIC BLOCK: row -->
@@ -233,7 +234,8 @@ $(document).ready(function() {
         var vcurr     = $(this).siblings("#curr").val();
         var fmt_curr  = $(this).siblings("#fmt_curr").val();
         var po_id     = $(this).siblings("#po_id").val();
-		var is_konsinyasi = 'yes';
+	var is_konsinyasi = 'yes';
+	var ongkir    = $(this).siblings("#ongkir_curr").val();
         
         this.value ='Please Wait';
         this.setAttribute('disabled', 'disabled');
@@ -256,12 +258,25 @@ $(document).ready(function() {
                         window.opener.document.getElementById('curr').value           = fmt_curr;
                         window.opener.document.getElementById('fmt_curr1').innerHTML  = '('+fmt_curr+')';
                         window.opener.document.getElementById('fmt_curr2').innerHTML  = '('+fmt_curr+')';
+			window.opener.document.getElementById('other_cost').value  = ongkir;
                                
+                        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+                        var ppn_nominal_po = 0;
+                        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
                         for(var i=1;i<hasil.length;i++) {
-                            var amount = Math.abs(hasil[i].vol_sisa) * (hasil[i].harga_satuan - hasil[i].discount_rp); 
+                            var amount = Math.abs(hasil[i].vol_sisa) * (hasil[i].harga_satuan - hasil[i].discount_rp);
                             window.opener.addItem('-1',hasil[i].coaid,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].kode_satuan,hasil[i].vol_sisa,amount,hasil[i].harga_satuan,hasil[i].jumpo,hasil[i].vol_telah_ap, hasil[i].discount,hasil[i].discount_rp,hasil[i].ppn,hasil[i].no_reg);
+                            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+                            ppn_nominal_po = parseFloat(hasil[i].ppn) || 0;
+                            // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
                         }
     					//return false;
+                        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] START
+                        var subtotal_po = parseFloat(window.opener.document.getElementById('total').value) || 0;
+                        var ppn_persen_po = (subtotal_po > 0) ? (ppn_nominal_po / subtotal_po) * 100 : 0;
+                        window.opener.document.getElementById('ppn_persen').value = ppn_persen_po.toFixed(2);
+                        window.opener.hitungTotal('');
+                        // FT-228736-Other_Cost_pada_menu_AP_Konsinyasi[AI] END
                         window.opener.get_combo_invoice();
                         window.close();
 

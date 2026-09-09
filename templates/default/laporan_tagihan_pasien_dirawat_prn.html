@@ -11,6 +11,9 @@
 	.text-blue {
 		color: #0000B3;
 	}
+	*{
+		font-family: 'Tw Cen MT', sans-serif;
+	}
 </style>
 
 <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
@@ -44,13 +47,14 @@
 	</table>
 	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
 
-	<h2 class="bdr">
-		{TITLE}
-		<br>
-		<span>Tanggal Registrasi {tgl1} s/d {tgl2}</span>
-	</h2>
+	<div class="bdr" style="font-weight:bold;margin-bottom:1rem;font-family: 'Tw Cen MT', sans-serif;">
+		{header_excel}
+		<div style="font-size:13pt;">{TITLE}</div>
+		<div>Tanggal Registrasi {tgl1} s/d {tgl2}</div>
+	</div>
 
-	<table width="100%" class="bdr1 pad">
+	<br>
+	<table width="100%" class="bdr1 pad" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
 		<thead>
 			<tr align="center">
 				<th width="5px">No.</th>

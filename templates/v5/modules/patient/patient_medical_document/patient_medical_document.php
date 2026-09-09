@@ -160,6 +160,7 @@
             $doc_need_access = array_map('intval', array_map('trim', explode(',', $doc_need_access_raw)));
 
             $data = array();
+	    $resume_medis_indices = array();
             $no = 1;
             loadClass('modules.e_sign');
             $es = new e_sign($base, '_dummy');
@@ -228,6 +229,10 @@
                     $login_pid,
                     $resume_sent,
                 );
+
+		if ($is_doc_need_access == 't') {
+                    $resume_medis_indices[] = count($data) - 1;
+                }
 				
                 $rs->MoveNext();
             }
@@ -238,6 +243,16 @@
 					}
 					die();	
 				}*/
+
+	     if ($login_pid != 1 && count($resume_medis_indices) > 1) {
+                $keep_index = end($resume_medis_indices);
+                foreach ($resume_medis_indices as $idx) {
+                    if ($idx !== $keep_index) {
+                        unset($data[$idx]);
+                    }
+                }
+                $data = array_values($data);
+            }
 			
             header('Content-Type: application/json');
             die(json_encode($data));
@@ -5954,6 +5969,8 @@ function sub_historyAskepForm (&$base) /*{{{*/
 	$id = $this->get_var('id', null, 'txt');
         $regpid = $this->get_var('regpid', null, 'txt');
 	$bycode = $this->get_var('bycode');
+	if($bycode == 'false') $bycode = false;
+        else if($bycode == 'trye') $bycode = true;
 
 	# sebenernya kondisi ini dibuat untuk data sebelumnya yang pas fitur nya masih ngebugs
 	# dimana icdid nya tidak tersimpan karena tidak ada myid="check_cara" nya

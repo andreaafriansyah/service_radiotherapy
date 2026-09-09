@@ -127,6 +127,10 @@ class Radiotherapy extends Patient
 
 		$pppid = $this->get_var('pppid', '');
 
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$tpl->assign('VPERJ_PPPID', $pppid);
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
+
 		if ($d && $m && $y)
 			$tstamp = mktime(date('G'), 0, 0, $m, $d, $y);
 		else
@@ -369,12 +373,13 @@ class Radiotherapy extends Patient
 		//$this->myprint_r($sql);
 		$rspaket = $base->dbquery($sql);
 
-		if($rspaket->EOF)
-			$tpl->assign('rowpaketkunjungan','');
+		$shown_ppkid = array();
+                $ada_paket = false;
 
 		while(!$rspaket->EOF)
 		{
-		
+			$ada_paket = true;
+                        $shown_ppkid[] = $rspaket->fields['ppkid'];
 			$kunjunganke = $rspaket->fields['kunjunganke'] + 1;
 			$tpl->assignDynamic('rowpaketkunjungan',array(
 				'VPPKID' 		=> $rspaket->fields['ppkid'],
@@ -386,6 +391,37 @@ class Radiotherapy extends Patient
 			
 			$rspaket->movenext();
 		}
+
+		// START - paket lanjutan yang sudah terdaftar langsung di paket_pasien_kunjungan (tanpa perjanjian terjadwal)
+                $sql_ppk = "SELECT a.ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+                                FROM paket_pasien_kunjungan a
+                                                JOIN paket_rawat b ON a.prid = b.prid AND b.is_paket_radiotherapy = 't'
+                                                LEFT JOIN paket_pasien c ON a.ppkid = c.ppkid
+                                WHERE a.status = 0 AND a.pid = ".$pid."
+                                GROUP BY a.ppkid, a.prid, b.paket_nama
+                                ORDER BY a.ppkid";
+                $rsppk = $base->dbquery($sql_ppk);
+
+                while(!$rsppk->EOF)
+                {
+                        if(!in_array($rsppk->fields['ppkid'], $shown_ppkid))
+                        {
+                                $ada_paket = true;
+                                $kunjunganke = $rsppk->fields['kunjunganke'] + 1;
+                                $tpl->assignDynamic('rowpaketkunjungan',array(
+                                        'VPPKID'                => $rsppk->fields['ppkid'],
+                                        'VPAKET'                => $rsppk->fields['paket_nama'],
+                                        'VKUNJUNGAN'    => $kunjunganke,
+                                ));
+                                $tpl->parseConcatDynamic('rowpaketkunjungan');
+                        }
+                        $rsppk->movenext();
+                }
+                // END - paket lanjutan yang sudah terdaftar langsung di paket_pasien_kunjungan (tanpa perjanjian terjadwal)
+
+                if(!$ada_paket)
+                        $tpl->assign('rowpaketkunjungan','');
+
 		// END - paket kunjungan
 
 		$this->tpl = $tpl;
@@ -881,6 +917,9 @@ class Radiotherapy extends Patient
 		$date_now = date('Y-m-d');
 		$cito = $this->get_var('cito');
 		$is_perj = $this->get_var('is_perj');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$perj_pppid = @intval($this->get_var('perj_pppid', '', 'int'));
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		$doctor_id = $this->get_var('doctor_id');//icep
 		$doc_op = $this->get_var('doctor_op', 'NULL');
 
@@ -1541,6 +1580,14 @@ class Radiotherapy extends Patient
 				$update_reg = $base->dbQuery("UPDATE regpatient SET schedule_number = '$schedule_number' WHERE regpid = $regpid");
 		}
 
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		// hapus baris perjanjian radiotherapy asal (mod=janji_rdt) meski registrasi dilakukan tanpa memilih paket (non-paket)
+		if ($perj_pppid > 0)
+		{
+			$base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = {$perj_pppid}");
+		}
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
+
 		if ($base->db->debug) {
 			$base->db->rollBackTrans();
 			die('END OF DEBUG');
@@ -2131,15 +2178,26 @@ class Radiotherapy extends Patient
                 $timestamp = date("YmdHis");
 
 		$nama = $rs_px->fields['nama_pasien']; // contoh: "NI NYOMAN SUARTARI"
-                $parts = explode(' ', trim($nama));
-                $prefix = array_shift($parts); // "NI"
-                $nama_utama = implode(' ', $parts); // "NYOMAN SUARTARI"
+                $parts = explode(' ', $nama);
+		if (count($parts) === 1) {
+		    // hanya 1 kata -> duplikasi, contoh "MAMAN" jadi "MAMAN^MAMAN"
+		    $prefix = $parts[0];
+		    $nama_utama = $parts[0];
+		} else {
+		    $prefix = array_shift($parts);
+		    $nama_utama = implode(' ', $parts);
+		} 
                 $nama_hl7 = $nama_utama . '^' . $prefix;
 
 		$nama_dokter = $rs_px->fields['nama_dokter'];
 		$parts_dr = explode(' ', trim($nama_dokter));
-                $prefix_dr = array_shift($parts_dr); // "NI"
-                $nama_utama_dr = implode(' ', $parts_dr); // "NYOMAN SUARTARI"
+                if (count($parts_dr) === 1) {
+ 		    $prefix_dr = $parts_dr[0];
+		    $nama_utama_dr = $parts_dr[0];
+		} else {
+		    $prefix_dr = array_shift($parts_dr);
+		    $nama_utama_dr = implode(' ', $parts_dr);
+		} 
                 $nama_hl7_dr = $nama_utama_dr . '^' . $prefix_dr;
 
 		switch ($rs_px->fields['status']) {

@@ -287,7 +287,7 @@ function  sub_laboratorium_list_order_search_result_yahya($base)/*{{{*/
 /** Search  Result Laboratorium order list **/
 function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 {
- //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$tpl = $base->_get_tpl('laboratory_list_order_search_result.html');
 	$d = new DateParse ;
@@ -323,28 +323,6 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$is_inp = $this->get_var('is_inp');
 	$ifirm_id = $this->get_var('ifirm_id');
 	$jpid = $this->get_var('jpid', '0', 'txt');
-
-	/*$sql	= "SELECT a.regpid,a.locid,a.order_date,
-				date_part('hour',a.order_date)||':'||date_part('minute',a.order_date) as waktu,
-				a.finish_date as status, a.is_finished,b.nama_bebas,b.pid,c.name_real,
-				a.status, d.name_real as user_order,(SELECT d.name_formal FROM department d WHERE d.did = b.current_dept_nr) as unit
-			   FROM laboratory_order_chem a LEFT JOIN person d ON a.create_id = d.pid,regpatient b,person c
-			   WHERE a.regpid=b.regpid AND b.pid=c.pid
-			   --AND a.finish_date is not null
-			    ";*/
-	/*$sql = "
-			SELECT	d.lpname,
-			b.regpid,b.locid,b.order_date,
-			date_part('hour',b.order_date)||':'||date_part('minute',b.order_date) as waktu,
-			b.finish_date as status, b.is_finished,f.nama_bebas,f.pid,g.name_real,
-			b.status, g.name_real as user_order,(SELECT d.name_formal FROM department d WHERE d.did = f.current_dept_nr) as unit
-			FROM laboratory_order_chem_detail a
-			LEFT JOIN bill_patient_row x ON (x.bill_id=a.lodid AND x.bphid=4)
-			,laboratory_param d,lab_paramgroup e, laboratory_order_chem b, regpatient f, person g
-			WHERE a.locid=b.locid AND a.lpid=d.lpid AND d.lpgid=e.lpgid AND a.is_bill is true
-			and b.regpid=f.regpid AND f.pid=g.pid 
-		  
-	";*/
 	
 	if($no_reg!='') $addSQL .= " AND f.no_reg = '{$no_reg}'";
 	if ($pid != '')$addSQL .= " AND g.pid = {$pid}";
@@ -369,35 +347,6 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 
 	if($ifirm_id!='')
 		$addSQL .= " AND f.ifirm_id = '".$ifirm_id."' ";
-	
-	/*
-	$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-	if($sysmex_mode == 't')
-	{
-		//sql search data yang dibandingkan dengan sysmex
-		$sqlnotin = $sql;
-		$rsnotin = $base->DbQuery($sqlnotin);
-		$addnotin = '';
-		if(!$rsnotin->EOF)
-		{
-			$addnotin = " AND b.locid IN (";
-			$ketemunotin = 0;
-			while(!$rsnotin->EOF)
-			{
-				$pdf_hrefnotin = $this->_get_sysmex_file($rsnotin->fields['pid'], $rsnotin->fields['locid']);
-					$ketemunotin++;
-					$addnotin .= $rsnotin->fields['locid'];
-					$addnotin .= ",";
-					$rsnotin->moveNext();
-			}
-			$addnotin = rtrim($addnotin, ",");
-			$addnotin .= ") ";
-			if($ketemunotin==0) $addnotin='';
-			//if($_SESSION['userdata']->pid==2) var_dump($addnotin);
-			$sql .= $addnotin;
-		}
-	}
-	*/
 	
 	$sortby = $this->get_var('sortby');
 	$addORDER .= ($sortby=='date' || $sortby=='')?" ORDER BY b.order_date desc":' ';
@@ -429,8 +378,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
        WHEN h.total_terisi < h.total_dipesan THEN 1
        WHEN h.total_terisi = h.total_dipesan THEN 2
        ELSE -1
-     END) AS status_progress, adl.adlid
-                        FROM laboratory_order_chem b
+     END) AS status_progress, adl.adlid, g.name_real,g.name_family,g.name_marga, f.no_reg
+      FROM laboratory_order_chem b
       	LEFT JOIN (
           SELECT
               ocd.locid,c.is_closed,
@@ -460,7 +409,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
           GROUP BY ocd.locid, c.is_closed
       ) h ON b.locid = h.locid
       INNER JOIN regpatient f ON b.regpid = f.regpid
-      INNER JOIN person g ON f.pid = g.pid
+      LEFT JOIN person g ON f.pid = g.pid
       INNER JOIN person orr ON b.create_id = orr.pid
       LEFT JOIN esign_document ax ON b.locid = ax.reff_id AND ax.source = 'laboratorium'
       LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
@@ -469,64 +418,6 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
                         WHERE 1=1 AND b.is_finished = 't' {$addSQL}
                         GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, h.total_dipesan, h.total_terisi, adl.adlid
                         {$addORDER}";
-
-	$sql_hide = "SELECT  b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
-				b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
-				get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
-				,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien 
-        , b.tester_id
-        , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
-        , (CASE
-          WHEN bool_and(ay.signer_status = 1) THEN 2
-          WHEN bool_or(ay.signer_status = 1) THEN 1
-          WHEN ax.edid IS NOT NULL THEN 0
-          ELSE -1
-	END) AS esign_status
-	            ,(CASE
-       WHEN xx.total_dipesan IS NULL THEN -1
-       WHEN xx.total_terisi = 0 THEN 0
-       WHEN xx.total_terisi < xx.total_dipesan THEN 1
-       WHEN xx.total_terisi = xx.total_dipesan THEN 2
-       ELSE -1
-     END) AS status_progress,
-	 h.authorize_dt
-			FROM laboratory_order_chem b
-			LEFT JOIN (SELECT a.locid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
-				FROM laboratory_order_chem_detail a
-				JOIN bill_patient_row b ON a.lodid = b.bill_id AND b.bphid = 4
-				LEFT JOIN bill_patient c ON b.bpid = c.bpid
-				GROUP BY a.locid, c.is_closed, status_bill) h ON b.locid = h.locid
-      INNER JOIN regpatient f ON b.regpid = f.regpid
-      INNER JOIN person g ON f.pid = g.pid
-      INNER JOIN person orr ON b.create_id = orr.pid
-      LEFT JOIN esign_document ax ON b.locid = ax.reff_id AND ax.source = 'laboratorium'
-      LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
-      LEFT JOIN person az ON ay.pid = az.pid
-	-- LEFT JOIN  (
-      --	SELECT a.ono FROM laboratory_bridging_order_chem_detail a WHERE a.authorize_dt != '' AND (result_value IS NULL OR result_value  = '') 
-      	--GROUP BY ono
-     -- ) xx ON b.locid = xx.ono::int
-          LEFT JOIN (
-    SELECT ocd.locid,
-           COUNT(DISTINCT lp.kode_lis) AS total_dipesan,
-	  -- COUNT(DISTINCT bcd.order_testid_lis) AS total_terisi
-	  COUNT(DISTINCT CASE 
-                            WHEN bcd.authorize_dt IS NOT NULL 
-                                 AND bcd.result_value IS NOT NULL 
-                                 AND bcd.result_value <> '' 
-                            THEN bcd.order_testid_lis 
-                          END) AS total_terisi,
-						  MAX(bcd.authorize_dt) AS authorize_dt 
-    FROM laboratory_order_chem_detail ocd
-    JOIN laboratory_param lp ON lp.lpid = ocd.lpid
-    LEFT JOIN laboratory_bridging_order_chem_detail bcd 
-           ON bcd.ono = ocd.locid::text
-          AND bcd.order_testid_lis = lp.kode_lis
-    GROUP BY ocd.locid
-) xx ON b.locid = xx.locid
-			WHERE 1=1 AND b.is_finished = 't' {$addSQL}
-			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, xx.total_dipesan, xx.total_terisi,h.authorize_dt
-			{$addORDER}";
 
 	if($pid == '0') $pid = '';
 	if($locid == '0') $locid = '';
@@ -537,13 +428,11 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$link .= ($name_real!='')?"&name_real=$name_real":'';
 	$link .= "&sortby=";	
 	$tpl->assign(array(
-	'ACT_BYNAMA'	=> $link."nama&".MYSID,
-	'ACT_BYDATE'	=> $link."date&".MYSID,
+		'ACT_BYNAMA'	=> $link."nama&".MYSID,
+		'ACT_BYDATE'	=> $link."date&".MYSID,
 	));
-	#echo $sql;
-	//$base->db->debug=true;
-	$rs = $base->DbQuery($sql);
-	//$base->db->debug=false;
+
+	//$rs = $base->DbQuery($sql);
 	
 	$rss= $base->db->Execute($sql);
 	$count_row= $rss->RecordCount();
@@ -581,12 +470,15 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$regpid = $rs->fields['regpid'];
 	$noo = 1; 
 				
-  loadClass('modules.e_sign');
-  $e_s = new e_sign($base, '_dummy');
+  	loadClass('modules.e_sign');
+  	$e_s = new e_sign($base, '_dummy');
+	$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+	$datauser = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_resend_wa_blast'");
+	$userpids = array_map('intval', explode(',', $datauser));
+
 	while(!$rs->EOF)
 	{
 		//get sysmex pdf result file when config_rs sysmex_mode='t'
-		$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
 		if($sysmex_mode == 't')
 		{
 			$pdf_href = $this->_get_sysmex_file($rs->fields['pid'], $rs->fields['locid']);
@@ -600,31 +492,20 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 
 		if($rs->fields['is_finished'] == 't')
 		{
-			/*$sql_wa = "SELECT COALESCE(MAX(is_send_wa),0) AS is_send_wa
-					FROM (
-						SELECT is_send_wa FROM laboratory_order_chem WHERE regpid = ".$rs->fields['regpid']."
-					) x";
-			$i_send_wa = $base->dbGetOne($sql_wa);*/
-
 			$checkbox = '';
-
-			//$adminPids = [1];
-			$datauser = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_resend_wa_blast'");
-                        $userpids = array_map('intval', explode(',', $datauser));
+       
 			// tampilkan checkbox hanya jika belum pernah dikirim, atau jika user tertentu
 			if ($rs->fields['is_send_wa'] == 0 || in_array($this->S['userdata']->pid, $userpids)) {
 				$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['regpid']."]'/>";
 			}
 
-			//$img = "<img src=\"images/icon/note.gif\" alt=\"Lihat Hasil Lab\" width=\"15\" height=\"15\" border=\"0\" align=\"absmiddle\">";
+
 			$img='<span>PRINT</span>';
 			$none='';
-			//$sqlstat="SELECT count(A.lodid) AS jml FROM laboratory_order_chem_detail A WHERE  A.locid = " .$rs->fields['locid'] ."  AND A.is_result='f'";
-			//$jmlresult=$base->dbGetOne($sqlstat);
+
 			if($rs->fields['status_progress'] == 2 )
 			{
 				 $status = "Sudah Diisi" ;
-				 //$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['locid']."_".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['locid']."]'/>";
 			}
 			else
 			{
@@ -677,7 +558,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       $is_send_wa = '<img src="images/ceklist.gif" style="margin-left:25px">';
     }
 
-		$vnama = (@intval($rs->fields['pid'])==0) ? $rs->fields['nama_bebas'] : $this->_get_patient_name($base,@intval($rs->fields['pid']));
+		$vnama = (@intval($rs->fields['pid'])==0) ? $rs->fields['nama_bebas'] : $rs->fields['name_real'];
 
 		$jam_kirim_pasien = $rs->fields['jam_kirim_pasien'];
                 $user_kirim_pasien= $rs->fields['user_kirim_pasien'];
@@ -697,47 +578,40 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		   $dispEsign2 = '';
 		}
 
-		/*if ($this->S['userdata']->pid==1) {
-			myprint_r($rs->fields['is_pa']);
-			myprint_r($rs->fields['status_progress']);
-			myprint_r($dispEsign2);
-			//die();
-		}*/
-
 		$tpl->assignDynamic('row',array(
 			'VNOO'	=> $noo++,
 			'DISPCHK' => $rs->fields['current_dept_nr'] == '27' ? '' : 'none',
-		'VCLASS' => $vclass,
-		'VCHECKBOX'             => $checkbox_real,
-    'VCOLORREAL'    => $color_real,
-    'SUDAHSENDWA' => ($rs->fields['is_send_wa'] != 1) ? '' : $is_send_wa,
-		'VNO' => $no+$num,
-		'VNO_RM'		=>($rs->fields['pid'] == 0)?'Px Bebas':$this->get_medical_record_id($rs->fields['pid']),
-		'VREGPID' =>$rs->fields['regpid'],
-		'VADLID' => $rs->fields['adlid'],
-		'VSHOW_DOC' => $rs->fields['adlid'] ? '' : 'display:none;',
-		'LOCID'		=> $rs->fields['locid'],
-		'VNO_REGISTRASI'		=>$this->get_admit_key($rs->fields['locid']),
-		'VNAMA_PASIEN'		=>$vnama,
-		'VTGL_ORDER'		=>$d->dbtstamp2string($rs->fields['order_date'])." ".$rs->fields['waktu'],
-		'VORDER' 	 => $rs->fields['user_order'],
-		'VNO_ORDER'	 => $this->get_admit_id($rs->fields['regpid']),
-		'IMG_DETAIL' => $img,
-		'none'			=>	$none,
-		'BGCOLOR' => $bgcolor,
-		'VSTATUS'		=>$status,		
-		'PDF' => $pdf,		
-		'VUNIT'	=> $rs->fields['unit'],	
-		'VBILL_STATUS'	=> $rs->fields['status_bill'],
-		'ONCLICK'	 =>	$rs->fields['is_finished'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['locid'].'\');return false;"' : '',
-                'DISPSENTTO_PATIENT'    => ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',
-                'VSTATUS_SENT'          => ($rs->fields['is_sent_to_patient']=='t')?"Hasil Sudah Di Berikan Ke Pasien Pada $jam_kirim_pasien Oleh $user_kirim_pasien":'Hasil Belum Di Berikan Ke Pasien',
-      		'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
-      		'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
-      		'VPID' => $rs->fields['pid'],
-		'VDISPESIGN'	=> $dispEsign,
-		'VLOGIN_ID' => $this->S['userdata']->pid,
-		'VDISP_ESIGN' => $dispEsign2,
+			'VCLASS' => $vclass,
+			'VCHECKBOX'             => $checkbox_real,
+	    		'VCOLORREAL'    => $color_real,
+			'SUDAHSENDWA' => ($rs->fields['is_send_wa'] != 1) ? '' : $is_send_wa,
+			'VNO' => $no+$num,
+			'VNO_RM'		=>($rs->fields['pid'] == 0)?'Px Bebas':$this->get_medical_record_id($rs->fields['pid']),
+			'VREGPID' =>$rs->fields['regpid'],
+			'VADLID' => $rs->fields['adlid'],
+			'VSHOW_DOC' => $rs->fields['adlid'] ? '' : 'display:none;',
+			'LOCID'		=> $rs->fields['locid'],
+			'VNO_REGISTRASI'  => $this->get_admit_key($rs->fields['locid']),
+			'VNAMA_PASIEN'	  => $vnama,
+			'VTGL_ORDER'		=>$d->dbtstamp2string($rs->fields['order_date'])." ".$rs->fields['waktu'],
+			'VORDER' 	 => $rs->fields['user_order'],
+			'VNO_ORDER'	 => $rs->fields['no_reg'],
+			'IMG_DETAIL' => $img,
+			'none'			=>	$none,
+			'BGCOLOR' => $bgcolor,
+			'VSTATUS'		=>$status,		
+			'PDF' => $pdf,		
+			'VUNIT'	=> $rs->fields['unit'],	
+			'VBILL_STATUS'	=> $rs->fields['status_bill'],
+			'ONCLICK'	 =>	$rs->fields['is_finished'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['locid'].'\');return false;"' : '',
+                	'DISPSENTTO_PATIENT'    => ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',
+                	'VSTATUS_SENT'          => ($rs->fields['is_sent_to_patient']=='t')?"Hasil Sudah Di Berikan Ke Pasien Pada $jam_kirim_pasien Oleh $user_kirim_pasien":'Hasil Belum Di Berikan Ke Pasien',
+	      		'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+      			'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
+      			'VPID' => $rs->fields['pid'],
+			'VDISPESIGN'	=> $dispEsign,
+			'VLOGIN_ID' => $this->S['userdata']->pid,
+			'VDISP_ESIGN' => $dispEsign2,
 		));
 		$tpl->parseConcatDynamic('row');
 		if($pid != $rs->fields['pid'])
@@ -750,13 +624,13 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	}
 
 	$tpl->assign(array(
-	'VJML'  => $noo,
-	'PID' => $pid,
-	'DISP_PRINTPA' => $disp_printpa,
-	'REGPID' => $regpid,
-	'DISPPIL'	=> $disppil,
-  'RANDOM_ID' => uniqid('',true),
-	'VUSERID_ESIGN' => $this->S['userdata']->pid,
+		'VJML'  => $noo,
+		'PID' => $pid,
+		'DISP_PRINTPA' => $disp_printpa,
+		'REGPID' => $regpid,
+		'DISPPIL'	=> $disppil,
+	  	'RANDOM_ID' => uniqid('',true),
+		'VUSERID_ESIGN' => $this->S['userdata']->pid,
 	));
 
 	$this->tpl = $tpl;
@@ -4342,5 +4216,107 @@ else{
 		
 		die("<script>window.close();</script>");
 	}
+
+	function sub_laboratory_sysmex_pdf_view($base) /*{{{*/
+	{
+		global $kcfg;
+
+		$locid = $this->get_var('locid');
+
+		$path = $kcfg['basedir'].'sysmex/pdf/';
+		$filename = $locid.'.PDF';
+		$fullpath = $path . $filename;
+
+		if(file_exists($fullpath))
+		{
+			header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+			header('Cache-Control: post-check=0, pre-check=0', false);
+			header('Pragma: no-cache');
+
+			header('Content-Type: application/pdf');
+			header('Content-Disposition: inline; filename="' . $filename . '"');
+			header('Content-Length: ' . filesize($fullpath));
+
+			readfile($fullpath);
+
+			exit;
+		}
+		else
+		{
+			// Tampilkan pesan error jika file belum ada
+			$html = '<!DOCTYPE html>
+				<html lang="id">
+				<head>
+				<meta charset="UTF-8">
+				<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<title>Hasil LIS Belum Tersedia</title>
+				<style>
+				body {
+				font-family: "Segoe UI", Arial, sans-serif;
+				background-color: #f4f6f9;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				height: 100vh;
+				margin: 0;
+		}
+		.alert-card {
+		background-color: #ffffff;
+		border-radius: 8px;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		padding: 30px;
+		max-width: 400px;
+		text-align: center;
+		border-top: 4px solid #21629dfa;;
+		}
+		.icon {
+		font-size: 48px;
+		margin-bottom: 15px;
+		}
+		.title {
+		font-size: 18px;
+		font-weight: bold;
+		color: #333333;
+		margin-bottom: 10px;
+		}
+		.message {
+		font-size: 14px;
+		color: #666666;
+		line-height: 1.5;
+		margin-bottom: 25px;
+		}
+		.btn-close {
+		background-color: #21629dfa;
+		color: #ffffff;
+		border: none;
+		padding: 10px 20px;
+		font-size: 14px;
+		border-radius: 4px;
+		cursor: pointer;
+		font-weight: bold;
+		transition: background-color 0.2s;
+		}
+		.btn-close:hover {
+		background-color: #1377d1fa;
+		}
+		</style>
+			</head>
+			<body>
+			<div class="alert-card">
+			<div class="icon">⚠️</div>
+			<div class="title">File Belum Tersedia</div>
+			<div class="message">
+			Dokumen PDF hasil dari mesin Sysmex untuk No Order <strong>' . htmlspecialchars($locid) . '</strong> belum dikirim ke server SIMRS.<br><br>
+			Silakan tunggu beberapa saat lagi atau pastikan LIS sudah melakukan proses pengiriman data.
+			</div>
+			<button class="btn-close" onclick="window.close();">Tutup Jendela</button>
+			</div>
+			</body>
+			</html>';
+
+			echo $html;
+			exit;
+		}
+	} /*}}}*/
 }
 ?>

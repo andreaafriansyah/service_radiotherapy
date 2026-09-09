@@ -690,6 +690,19 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       return;
     }
 
+    // PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] START
+    $tgl_bayar_raw = ($tipe == 'DP') ? $rs->fields['deposit_date'] : $rs->fields['payback_date'];
+    if (!empty($tgl_bayar_raw))
+    {
+      $now      = date('d-m-Y h:i:s', strtotime($tgl_bayar_raw));
+      $date_now = date('d F Y', strtotime($tgl_bayar_raw));
+      $tpl->assign(array(
+        'VNOW'  => $now,
+        'VDATE' => $date_now,
+      ));
+    }
+    // PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] END
+
     $addr = $rs->fields['addr_str'] .' '. $rs->fields['addr_city'] .' '. $rs->fields['addr_province'];
     //$nama = $rs->fields['name_real'] .' '. $rs->fields['name_marga'];
     // $reg  = $this->get_admit_id($rs->fields['regpid']);
@@ -887,6 +900,9 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       'HC1'                         => ($hasil_counter == 0) ? 'checked' : '',
       'HC2'                         => ($hasil_counter > 0)  ? 'checked' : '',
       // otorisasi_cetak_ulang_kwitansi_dp[AI] END
+      // PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] START
+      'DISABLED_KET' => ($hasil_counter > 0) ? 'disabled="disabled" readonly="readonly"' : '',
+      // PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] END
       'COMNAME'     => $company,
       'COMADDR'     => $comaddr,
       'COMPHONE'    => $comphone,

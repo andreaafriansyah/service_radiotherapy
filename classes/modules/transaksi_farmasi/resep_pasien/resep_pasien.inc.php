@@ -33,9 +33,108 @@ class resep_pasien extends transaksi_farmasi
     else $this->sub_transaksi_apotek($base);
   }/*}}}*/
 
+  function sub_transaksi_apotek_update_keterangan($base) {
+    $dont_skip_insert_ke_transd = true;
+    // $base->db->debug = true;
+    $ok = true;
+    $base->kcfg['soft_error'] = false;
+    try {
+        $base->db->begintrans();
+        $zz = 1;
+        foreach ($this->get_var('lists') as $k => $v) {
+
+            // jika bukan racikan
+            if (is_numeric($v[0]) && $v[0] != '' && $v[13] != '') {
+                $signa_val = $v[9];
+
+                if (strpos($v[9], '(')) {
+                    $_idx = strpos($v[9], '(');
+                    $signa_val = substr($v[9], 0, $_idx - 1);
+                }
+
+                $sql = "UPDATE transaksi_d
+                        SET
+                            signa = '" . $signa_val . "',
+                            waktu_minum = '" . $v[10] . "',
+                            waktu_minum_tambahan = '" . $v[11] . "',
+                            peringatan = '" . $v[12] . "'
+                        WHERE
+                            kode_trans = '" . $this->get_var('kode_trans') . "'
+                            AND kode_brg = '" . $v[13] . "'";
+
+                if ($ok) $ok = $base->dbQuery($sql);
+            }
+        }
+
+        if ($base->db->debug == true) {
+            $base->db->rollbacktrans();
+            die('debug');
+        }
+
+        if ($ok) {
+           $base->db->committrans();
+	   $redirect = $_REQUEST['linknya'];
+ 
+
+    	   header("Location: $redirect");
+    	   exit;		 
+        } else {
+            throw new Exception("Proses tidak berhasil, rollback dilakukan.");
+        }
+    } catch (Exception $e) {
+        $base->db->rollbacktrans();
+
+        if ($_SESSION['userdata']->pid == 1) {
+            $base->db->debug = true;
+            echo "<pre>Debug Error: " . $e->getMessage() . "</pre>";
+        } else {
+            die("Terjadi kesalahan saat menyimpan data. Silakan hubungi administrator.");
+        }
+    }
+  }
+
+  function sub_getOldResep($base) {
+        header("Content-Type: application/json");
+
+        // Ambil parameter dari request jika ada
+      $kode_trans = $this->get_var("kode_trans", "", "txt");
+
+      // Validasi input
+      if (empty($kode_trans)) {
+          echo json_encode(["status" => false, "message" => "Kode transaksi kosong"]);
+          return;
+      }
+
+      // Query untuk ambil data resep lama
+      $sql = "SELECT * FROM transaksi_d a WHERE a.kode_trans = '$kode_trans'";
+      $rs = $base->dbQuery($sql);
+
+      // Cek apakah ada hasil
+      if ($rs->EOF) {
+          echo json_encode(["status" => false, "message" => "Data tidak ditemukan"]);
+          return;
+      }
+
+      // Ambil hasil dan buat array
+      $data = [];
+      while (!$rs->EOF) {        
+          $data[] = $rs->fields['kode_brg'];
+   
+          $rs->movenext();
+      }
+
+      // Return dalam format JSON
+      echo json_encode([
+          "status" => true,
+          "message" => "Data ditemukan",
+          "data" => $data
+      ]);
+      die();
+  }
+
   function sub_transaksi_apotek($base)/*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_add.html');
     $tpl1 =& $tpl->defineDynamicBlock('row');
@@ -143,7 +242,7 @@ class resep_pasien extends transaksi_farmasi
 
         $noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid='{$rs->fields['noreg']}'");
         $stok = $base->dbGetOne("SELECT get_item_qty_new('".rtrim($rs->fields['kode_brg'])."',$kode_gk,'".$rs->fields['kode_satuan']."','".$tanggal."',false) as qty");       
-        $harga_std = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan dd WHERE (rtrim(dd.kode_brg)=rtrim('".$rs->fields['kode_brg']."') AND dd.fgid=1 AND dd.hcid=0) LIMIT 1");
+        $harga_std = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan dd WHERE (dd.kode_brg='".$rs->fields['kode_brg']."' AND dd.fgid=1 AND dd.hcid=0) LIMIT 1");
         
         if($rs->fields['is_inpatient'] == 't')
         {
@@ -170,7 +269,7 @@ class resep_pasien extends transaksi_farmasi
           $fgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = $firm_id");
           $harga_prsh = $base->dbGetOne("SELECT selling 
                                           FROM mst_harga_perusahaan dd 
-                                          WHERE (rtrim(dd.kode_brg) = rtrim('".$rs->fields['kode_brg']."') 
+                                          WHERE (dd.kode_brg = '".$rs->fields['kode_brg']."' 
                                             AND dd.fgid = $fgid AND dd.hcid = $hotel_classid) LIMIT 1");
         }
       
@@ -340,13 +439,13 @@ class resep_pasien extends transaksi_farmasi
           while( !$res->EOF )
           {
             $stok = $base->dbGetOne("select get_item_qty_new('".rtrim($res->fields['kode_brg'])."',$kode_gk,'".$res->fields['kode_satuan']."','".$tanggal."',false) as qty");
-            $harga_std = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan WHERE (rtrim(kode_brg) = rtrim('".$res->fields['kode_brg']."') AND fgid = 1 AND hcid = 0) LIMIT 1");
+            $harga_std = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan WHERE (kode_brg = '".$res->fields['kode_brg']."' AND fgid = 1 AND hcid = 0) LIMIT 1");
 
             if($rs->fields['ifirm_id']!='')
             {
               $harga_prsh = $base->dbGetOne("SELECT selling 
                                               FROM mst_harga_perusahaan 
-                                              WHERE (rtrim(kode_brg) = rtrim('".$res->fields['kode_brg']."') AND fgid = $fgid AND hcid = $hotel_classid) LIMIT 1");
+                                              WHERE (kode_brg = '".$res->fields['kode_brg']."' AND fgid = $fgid AND hcid = $hotel_classid) LIMIT 1");
             }
   
             $data_satuan_dosis = array();
@@ -574,7 +673,7 @@ class resep_pasien extends transaksi_farmasi
                     ORDER BY a.kode_trans, b.kode_trans_d";
           }
           
-          //if ($this->S['userdata']->pid==1)$base->db->debug=true;
+          if ($this->S['userdata']->pid==1)$base->db->debug=true;
 
           $rs = $base->dbquery($sql);
             
@@ -655,7 +754,7 @@ class resep_pasien extends transaksi_farmasi
             # cari harga perusahaannya
             $harga_prsh = $base->dbGetOne("SELECT selling 
                                            FROM mst_harga_perusahaan dd 
-                                           WHERE (rtrim(dd.kode_brg)=rtrim('".$rs->fields['kode_brg']."') AND dd.fgid=$fgid AND dd.hcid=$hcid) 
+                                           WHERE (dd.kode_brg='".$rs->fields['kode_brg']."' AND dd.fgid=$fgid AND dd.hcid=$hcid) 
                                             AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                            ORDER BY periode_start DESC
                                            LIMIT 1");
@@ -664,14 +763,14 @@ class resep_pasien extends transaksi_farmasi
             if(($harga_prsh=='') OR ($harga_prsh=='0'))           
               $harga_prsh = $base->dbGetOne("SELECT selling 
                                              FROM mst_harga_perusahaan dd 
-                                             WHERE (rtrim(dd.kode_brg)=rtrim('".$rs->fields['kode_brg']."') AND dd.fgid=1 AND dd.hcid=$hcid) 
+                                             WHERE (dd.kode_brg='".$rs->fields['kode_brg']."' AND dd.fgid=1 AND dd.hcid=$hcid) 
                                                 AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                               ORDER BY periode_start DESC
                                                LIMIT 1");
 
             $harga_std = $base->dbGetOne("SELECT selling 
                                           FROM mst_harga_perusahaan dd 
-                                          WHERE (rtrim(dd.kode_brg)=rtrim('".$rs->fields['kode_brg']."') AND dd.fgid=1 AND dd.hcid=$hcid) 
+                                          WHERE (dd.kode_brg='".$rs->fields['kode_brg']."' AND dd.fgid=1 AND dd.hcid=$hcid) 
                                             AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                           ORDER BY periode_start DESC
                                           LIMIT 1");
@@ -803,7 +902,7 @@ class resep_pasien extends transaksi_farmasi
                   # cari harga perusahaannya
                   $harga_prsh = $base->dbGetOne("SELECT selling 
                                                  FROM mst_harga_perusahaan dd 
-                                                 WHERE (rtrim(dd.kode_brg)=rtrim('".$rs_puyer->fields['kode_brg']."') AND dd.fgid=$fgid AND dd.hcid=$hcid) 
+                                                 WHERE (dd.kode_brg='".$rs_puyer->fields['kode_brg']."' AND dd.fgid=$fgid AND dd.hcid=$hcid) 
                                                   AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                                  ORDER BY periode_start DESC
                                                  LIMIT 1");
@@ -812,14 +911,14 @@ class resep_pasien extends transaksi_farmasi
                   if(($harga_prsh=='') OR ($harga_prsh=='0'))           
                     $harga_prsh = $base->dbGetOne("SELECT selling 
                                                    FROM mst_harga_perusahaan dd 
-                                                   WHERE (rtrim(dd.kode_brg)=rtrim('".$rs_puyer->fields['kode_brg']."') AND dd.fgid=1 AND dd.hcid=$hcid) 
+                                                   WHERE (dd.kode_brg='".$rs_puyer->fields['kode_brg']."' AND dd.fgid=1 AND dd.hcid=$hcid) 
                                                       AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                                    ORDER BY periode_start DESC
                                                    LIMIT 1");
                              
                   $harga_std = $base->dbGetOne("SELECT selling 
                                                 FROM mst_harga_perusahaan dd 
-                                                WHERE (rtrim(dd.kode_brg)=rtrim('".$rs_puyer->fields['kode_brg']."') AND dd.fgid=1 AND dd.hcid=$hcid) 
+                                                WHERE (dd.kode_brg='".$rs_puyer->fields['kode_brg']."' AND dd.fgid=1 AND dd.hcid=$hcid) 
                                                   AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                                 ORDER BY periode_start DESC
                                                 LIMIT 1");
@@ -1035,7 +1134,7 @@ class resep_pasien extends transaksi_farmasi
                 # cari harga perusahaannya
                 $harga_prsh = $base->dbGetOne("SELECT selling 
                                                 FROM mst_harga_perusahaan dd 
-                                                WHERE (rtrim(dd.kode_brg)=rtrim('".$items[0]."') AND dd.fgid=$fgid AND dd.hcid=$hcid) 
+                                                WHERE (dd.kode_brg='".$items[0]."' AND dd.fgid=$fgid AND dd.hcid=$hcid) 
                                                   AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                                 ORDER BY periode_start DESC
                                                 LIMIT 1");
@@ -1044,7 +1143,7 @@ class resep_pasien extends transaksi_farmasi
                 if(($harga_prsh=='') OR ($harga_prsh=='0')) {
                   $harga_prsh = $base->dbGetOne("SELECT selling 
                                                   FROM mst_harga_perusahaan dd 
-                                                  WHERE (rtrim(dd.kode_brg)=rtrim('".$items[0]."') AND dd.fgid=1 AND dd.hcid=$hcid) 
+                                                  WHERE (dd.kode_brg='".$items[0]."' AND dd.fgid=1 AND dd.hcid=$hcid) 
                                                     AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                                   ORDER BY periode_start DESC
                                                   LIMIT 1");
@@ -1139,7 +1238,7 @@ class resep_pasien extends transaksi_farmasi
                 # cari harga perusahaannya
                 $harga_prsh = $base->dbGetOne("SELECT selling 
                                                 FROM mst_harga_perusahaan dd 
-                                                WHERE (rtrim(dd.kode_brg)=rtrim('".$temp->fields['kode_brg']."') AND dd.fgid=$fgid AND dd.hcid=$hcid) 
+                                                WHERE (dd.kode_brg='".$temp->fields['kode_brg']."' AND dd.fgid=$fgid AND dd.hcid=$hcid) 
                                                   AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                                 ORDER BY periode_start DESC
                                                 LIMIT 1");
@@ -1149,7 +1248,7 @@ class resep_pasien extends transaksi_farmasi
                 {
                   $harga_prsh = $base->dbGetOne("SELECT selling 
                                                   FROM mst_harga_perusahaan dd 
-                                                  WHERE (rtrim(dd.kode_brg)=rtrim('".$temp->fields['kode_brg']."') AND dd.fgid=1 AND dd.hcid=$hcid) 
+                                                  WHERE (dd.kode_brg='".$temp->fields['kode_brg']."' AND dd.fgid=1 AND dd.hcid=$hcid) 
                                                     AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
                                                   ORDER BY periode_start DESC
                                                   LIMIT 1"); 
@@ -5048,7 +5147,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_actTransaction ($base) /*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     //if($this->S['userdata']->pid==1 && $_SERVER['REMOTE_ADDR'] == '10.100.4.51')  $base->db->debug = true;
 
     /**
@@ -5400,8 +5499,14 @@ class resep_pasien extends transaksi_farmasi
     if($ok) $ok = $base->dbQuery($sqlp);
     
     # rawat inap atau rawat jalan ? untuk membedakan masuk ke coa_cogs atau ke coa_cogs_inpatient
-    if($this->get_var('no_reg') != '')
-      $rawat_inap = $base->dbGetOne("SELECT is_inpatient from regpatient where regpid='".$regpid."'");
+    if($this->get_var('no_reg') != ''){
+      $px = $base->dbQuery("SELECT is_inpatient, ifirm_id from regpatient where regpid='".$regpid."'");
+      $rawat_inap = $px->fields['is_inpatient'];
+      $ifirm_id = $px->fields['ifirm_id'];
+    }
+
+    if($id_edit_penjamin != '')
+      $ifirm_id = $id_edit_penjamin;
         
     $i = 1;
     $key_stok = 0;
@@ -5443,6 +5548,30 @@ class resep_pasien extends transaksi_farmasi
     $list_obat_23 = array();
 
 		$count_jumlah_obat = 0; // ttid_129202
+
+    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $cost_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs'");
+    $cost_non_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_non_bpjs_sc'");
+    $cost_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs_sc'");
+
+    $map_reuse = array();
+    if (count($list_barang) > 0)
+    {
+      $kode_brg_in = array();
+      foreach ($list_barang as $kd) $kode_brg_in[] = "'".$this->safe_sql($kd, 'txt')."'";
+
+      $rs_brg = $base->dbQuery("SELECT kode_brg, limit_reuse, special_reuse
+                            FROM mst_barang
+                            WHERE kode_brg IN (".implode(',', $kode_brg_in).")");
+      while (!$rs_brg->EOF)
+      {
+        $map_reuse[$rs_brg->fields['kode_brg']] = array(
+          'limit_reuse'   => $rs_brg->fields['limit_reuse'],
+          'special_reuse' => $rs_brg->fields['special_reuse'],
+        );
+        $rs_brg->MoveNext();
+      }
+    }
 
 		$zz = 1;
     foreach($this->get_var('lists') as $k => $v)
@@ -5570,8 +5699,19 @@ class resep_pasien extends transaksi_farmasi
 
         # jika input diizinkan pakai decimal dan jika obat paten maka qty bulatkan
         $rec2["banyak"]                 = ($v[4]);
-        $rec2["jumlah"]                 = (($v[4]) * $v[6]) + $v[7];
 
+        if (isset($map_reuse[$kode_brg]) && $map_reuse[$kode_brg]['special_reuse'] == 't')
+				{
+					$limit_reuse = $map_reuse[$kode_brg]['limit_reuse'];
+					if ($limit_reuse == 1) $limit_reuse = 2;
+
+					$reduce_cost = ($ifirm_id == $ifirm_bpjs) ? $cost_bpjs_sc / 100 : $cost_non_bpjs_sc / 100;
+
+					if ($limit_reuse > 0 && $reduce_cost > 0)
+						$v[6] = ($v[6] / ($limit_reuse * $reduce_cost));
+				}
+        
+        $rec2["jumlah"]                 = (($v[4]) * $v[6]) + $v[7];
         $rec2["harga_satuan"]           = $v[6];
         $rec2["embalase"]               = $v[7];
         $rec2["kode_trans"]             = $kode_trans;
@@ -7598,7 +7738,7 @@ class resep_pasien extends transaksi_farmasi
             else
                 $fgid = -1;
         $result = $base->dbQuery("SELECT selling FROM mst_harga_perusahaan 
-                                  WHERE trim(kode_brg)=trim('$kode') AND fgid=$fgid AND hcid=$hcid 
+                                  WHERE kode_brg='$kode' AND fgid=$fgid AND hcid=$hcid 
                                     AND periode_start <= '$periode_date' AND selling > 0 AND is_active = 't'
                                   ORDER BY periode_start DESC
                                   LIMIT 1");
@@ -7614,7 +7754,7 @@ class resep_pasien extends transaksi_farmasi
                 if($firm_id!=0)
                 {//Jika pasien perusahaan & harga perusahaan belum disetting maka cari harga standar tp digroup yg sama
                     $result2 = $base->dbQuery("SELECT selling FROM mst_harga_perusahaan 
-                                              WHERE trim(kode_brg)=trim('$kode') AND fgid=$fgid AND hcid=0
+                                              WHERE kode_brg='$kode' AND fgid=$fgid AND hcid=0
                                                 AND periode_start <= '$periode_date' AND selling > 0 AND is_active = 't'
                                               ORDER BY periode_start DESC
                                               LIMIT 1");
@@ -7626,7 +7766,7 @@ class resep_pasien extends transaksi_farmasi
               else
               {//JIka tidak ada maka cari harga standar di group standar
                 $harga = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan dd 
-                                          WHERE trim(dd.kode_brg)=trim('".$kode."') AND dd.fgid=1 AND dd.hcid=0
+                                          WHERE dd.kode_brg='".$kode."' AND dd.fgid=1 AND dd.hcid=0
                                             AND periode_start <= '$periode_date' AND selling > 0 AND is_active = 't'
                                           ORDER BY periode_start DESC
                                           LIMIT 1");
@@ -7638,7 +7778,7 @@ class resep_pasien extends transaksi_farmasi
                     if($hcid==0)
                     {//Jika pasien RAJAL umum maka cari harga standar di group standar
                         $harga = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan dd 
-                                                  WHERE trim(dd.kode_brg)=trim('".$kode."') AND dd.fgid=1 AND dd.hcid=0
+                                                  WHERE dd.kode_brg='".$kode."' AND dd.fgid=1 AND dd.hcid=0
                                                     AND periode_start <= '$periode_date' AND selling > 0 AND is_active = 't'
                                                   ORDER BY periode_start DESC
                                                   LIMIT 1");
@@ -7647,7 +7787,7 @@ class resep_pasien extends transaksi_farmasi
                     else
                     {//Jika pasien RANAP umum maka cari harga digroup umum sesuai dengan kelasnya
                         $result2 = $base->dbQuery("SELECT selling FROM mst_harga_perusahaan 
-                                                    WHERE trim(kode_brg)=trim('$kode') AND fgid=1 AND hcid=$hcid
+                                                    WHERE kode_brg='$kode' AND fgid=1 AND hcid=$hcid
                                                       AND periode_start <= '$periode_date' AND selling > 0 AND is_active = 't'
                                                     ORDER BY periode_start DESC
                                                     LIMIT 1");
@@ -7659,7 +7799,7 @@ class resep_pasien extends transaksi_farmasi
                   else
                   {//JIka tidak ada maka cari harga standar di group standar
                     $harga = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan dd 
-                                              WHERE trim(dd.kode_brg)=trim('".$kode."') AND dd.fgid=1 AND dd.hcid=0 
+                                              WHERE dd.kode_brg='".$kode."' AND dd.fgid=1 AND dd.hcid=0 
                                                 AND periode_start <= '$periode_date' AND selling > 0 AND is_active = 't'
                                               ORDER BY periode_start DESC
                                               LIMIT 1");
@@ -8530,6 +8670,8 @@ class resep_pasien extends transaksi_farmasi
     'cmd'       =>  $this->get_var('cmd'),
     'act'       =>  $this->get_var('act'),
     'vtipe_rawat'   =>  $tipe_rawat,
+    'V_BTN_ERESEP'                  => ($tipe_rawat == 'op') ? '' : 'none', //tid : 136227
+    'V_BTN_ERESEPIP'                  => ($tipe_rawat == 'op') ? 'none' : '', //tid : 136717
     'c1'        =>  $c1,
     'c2'        =>  $c2,
     'c3'        =>  $c3,
@@ -8730,6 +8872,8 @@ class resep_pasien extends transaksi_farmasi
         'Jenis Kelamin' => $base->getLang('Jenis Kelamin'),
         'Tanggal Lahir / Usia' => $base->getLang('Tanggal Lahir / Usia'),
         'JEN_PAS' => $base->getLang('Jenis Pasien'),
+	'IS_NOTIF_OP' => $base->dbGetOne("select data from configs_rs cr where confname ='notifikasi_farmasi_op'"),//tid : 136227
+        'IS_NOTIF_IP' => $base->dbGetOne("select data from configs_rs cr where confname ='notifikasi_farmasi_ip'"),//tid : 136717
   ));
   
   return $tpl;
@@ -15800,7 +15944,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_print_penjualan_resep ($base) /*{{{*/
   {
-   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $from = $this->get_var('from');
     if ($from == 'telaah'){
@@ -15816,7 +15960,15 @@ class resep_pasien extends transaksi_farmasi
     $tpl->defineDynamicBlock($dynamic_block);
     $kode_trans = $this->get_var('kode_trans');
 
-    $cek_otc = $base->dbgetone("SELECT asal_pasien FROM transaksi WHERE kode_trans = $kode_trans");
+    #Ridwan - Optimalisasi 25 Agustus 2026
+    $sql_header_resep = "SELECT * FROM transaksi WHERE kode_trans = $kode_trans";
+    $rs_header_resep = $base->dbQuery($sql_header_resep);
+
+    #Ridwan - Optimalisasi 25 Agustus 2026
+    #$cek_otc = $base->dbgetone("SELECT asal_pasien FROM transaksi WHERE kode_trans = $kode_trans");
+    $cek_otc   = $rs_header_resep->fields['asal_pasien'];
+    $regpidnya = $rs_header_resep->fields['noreg']; 	
+
     //echo $cek_otc;
     $tpl->assign(array(
       'TITLE'         => $from == 'copy' ? $base->getLang('Copy Resep'): $base->getLang('Penjualan Resep'),
@@ -15851,7 +16003,9 @@ class resep_pasien extends transaksi_farmasi
             WHERE a.kode_trans={$kode_trans}";
     */
 
-    $cek_kode_trans_daily = $base->dbGetOne("SELECT COALESCE(kode_trans_daily, 0) FROM transaksi WHERE kode_trans = $kode_trans");
+    #Ridwan - Optimalisasi 25 Agustus 2026	
+    #$cek_kode_trans_daily = $base->dbGetOne("SELECT COALESCE(kode_trans_daily, 0) FROM transaksi WHERE kode_trans = $kode_trans");
+    $cek_kode_trans_daily  = intval($rs_header_resep->fields['kode_trans_daily']);	
 
     if ( $cek_kode_trans_daily > 0 && $from == 'copy' )
     {
@@ -16195,6 +16349,7 @@ LEFT JOIN (
         regpid,
         data
     FROM patient_alergi
+    WHERE regpid = ".$regpidnya."	
     ORDER BY regpid, palid DESC
 ) alergi
   ON alergi.regpid = d.regpid
@@ -16205,6 +16360,7 @@ LEFT JOIN (
         weight,
         height
     FROM patient_vital_signs
+    WHERE regpid = ".$regpidnya."	
     ORDER BY regpid, pvsid DESC
 ) vital
   ON vital.regpid = d.regpid
@@ -17446,7 +17602,7 @@ ORDER BY
     $hcid = $this->get_patient_hcid($base, $regpid);
 
     $q = "SELECT COALESCE(selling,0) FROM mst_harga_perusahaan 
-          WHERE (rtrim(kode_brg) = trim('$kode_brg') AND fgid = $fgid AND hcid = $hcid)
+          WHERE (kode_brg = '$kode_brg' AND fgid = $fgid AND hcid = $hcid)
             AND periode_start <= 'now()' AND selling > 0 AND is_active = 't'
           ORDER BY periode_start DESC
           LIMIT 1";
@@ -17485,7 +17641,7 @@ ORDER BY
 
       $s = "SELECT a.*
               , (SELECT selling FROM mst_harga_perusahaan dd 
-                 WHERE (rtrim(dd.kode_brg)=trim(a.kode_brg) AND dd.fgid = $fgid AND dd.hcid = $hcid)
+                 WHERE (dd.kode_brg=a.kode_brg AND dd.fgid = $fgid AND dd.hcid = $hcid)
                   AND dd.periode_start <= '$periode_date' AND selling > 0 AND is_active = 't'
                  ORDER BY dd.periode_start DESC LIMIT 1) AS harga_std
                 $addsql
@@ -18184,7 +18340,7 @@ ORDER BY
 
     function sub_print_copy_resep_baru ($base) /*{{{*/
   {
-    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('print_penjualan_resep.html');
 
@@ -18214,6 +18370,11 @@ ORDER BY
 
     $this->info_rs($base, $tpl);
 
+    #Ridwan - Optimalisasi 25 Agustus 2026
+    $sql_header_resep = "SELECT * FROM transaksi_daily WHERE kode_trans = $kode_trans";
+    $rs_header_resep = $base->dbQuery($sql_header_resep);	
+    $regpidnya = $rs_header_resep->fields['noreg'];
+
     $sql = "SELECT (CASE WHEN d.current_dept_nr = 57 THEN
             'INSTALASI FARMASI'
           ELSE
@@ -18241,17 +18402,19 @@ ORDER BY
 	LEFT JOIN vhotel_allbed xx ON xx.hbid = d.current_bed_nr
 	LEFT JOIN insurance_firm if ON if.ifirm_id = d.ifirm_id
 	LEFT JOIN person cd ON a.kode_dr = cd.pid
-	LEFT JOIN department dp ON d.current_dept_nr = dp.did
+	INNER JOIN department dp ON d.current_dept_nr = dp.did
 	-- ambil alergi terakhir
 	LEFT JOIN (
     		SELECT DISTINCT ON (regpid) regpid, data
     		FROM patient_alergi
-	    	ORDER BY regpid, palid DESC
+		WHERE regpid = '".$regpidnya."'
+		ORDER BY regpid, palid DESC
 	) pa ON pa.regpid = d.regpid
 	-- ambil vital sign terakhir (bb & tb)
 	LEFT JOIN (
 	    	SELECT DISTINCT ON (regpid) regpid, weight, height
-	    	FROM patient_vital_signs
+		FROM patient_vital_signs
+		WHERE regpid = '".$regpidnya."'
     		ORDER BY regpid, pvsid DESC
 	) pvs ON pvs.regpid = d.regpid
         WHERE a.kode_trans = $kode_trans
