@@ -675,8 +675,7 @@ class report_unbill extends report
 
 	function sub_report_unbill($base)/*{{{*/
 	{
-		//if($this->S['userdata']->pid=='1')$base->db->debug = true;
-
+		// if($this->S['userdata']->pid=='1')$base->db->debug = true;
 
 		set_time_limit(600);
 		$sql = "set statement_timeout=0";
@@ -710,6 +709,29 @@ class report_unbill extends report
 		else{
 			$tpl=$base->_get_tpl('report_unbill_new.html');
 		}
+
+		//check dulu sudah available ngga table cache nya
+		$use_cache = 'false';
+		$addcachesql = "";
+		$cache_ada = $base->dbGetOne("SELECT EXISTS (
+		SELECT 1
+		FROM information_schema.tables 
+		WHERE table_schema = 'public'      
+		AND table_name = 'custom_billing_summary' 
+		)");
+		if ($cache_ada == 't') 
+		{
+			$tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_billing_summary");
+			if ($tglcache != '')
+			{
+				$use_cache = $this->get_var('use_cache','true','txt');
+				$addcachesql = "SELECT 'Cache ($tglcache)', 'true' UNION ALL ";
+			}
+		} 
+
+		$rscache = $base->dbquery("$addcachesql SELECT 'Real Time', 'false' ");
+		$select_cache = $rscache->getMenu2('use_cache', $use_cache, false, false, 0, 'class="textbox" id="use_cache"');
+		$tpl->assign('SELECT_CACHE', $select_cache);
 
 		$this->info_rs($base, $tpl);
 
@@ -792,7 +814,7 @@ class report_unbill extends report
 			$sql_filter .= " AND bb.ifirm_id = ".$firm;
 
 		if($startdate!='') 
-			$sql_filter .= " AND DATE(a.trans_date) <= '".$startdate."'";
+			$sql_filter0 = $sql_filter . " AND DATE(a.trans_date) <= '".$startdate."'";
 
 		if($no_reg != '')
 			$sql_filter .= " AND bb.no_reg = '$no_reg'";
@@ -872,51 +894,83 @@ FROM (
 --WHERE ROUND(z.total_pasien) <> 0
   --AND ROUND(z.amount) > 1
 ORDER BY DATE(z.reg_date) {$orderx};";
-                /*} else {
+        
+		if ($use_cache == 'true') {
+        	$sql = "SELECT
+						bb.*,
+						CASE
+							WHEN bb.pid = 0
+							THEN bb.nama_bebas
+							ELSE cc.name_real
+						END AS name_real,
+						ccc.name_real AS user_input,
 
-		$sql = "SELECT bb.regpid, bb.pid, cc.pid AS mrn, bb.no_reg,
-				    (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END) AS name_real,
-				    ccc.name_real as user_input,
-				    TO_CHAR(bb.reg_date, 'yyyy-mm-dd : HH24:MI:SS') AS reg_date,
-				    x.ifirm_name,
-				    (CASE WHEN bb.is_inpatient = 't' THEN
-				        xx.class_name || ' ' || xx.room_prefix 
-				    ELSE
-				        xxx.name_short
-				    END) AS location, 
-				    bb.create_id, 
-				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END) AS type_kun,
-				     SUM(b.debet - b.credit) AS amount
-				FROM gl_trans a
-				     JOIN gl_transdetail b ON a.gltid = b.gltid
-				     JOIN gl_coa c ON b.coaid = c.coaid
-				     LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
-				     LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
-				    JOIN regpatient bb ON COALESCE(d.regpid, e.regpid) = bb.regpid
-				    JOIN person cc ON  bb.pid = cc.pid
-				    JOIN person ccc ON  bb.create_id = ccc.pid
-				    LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
-				    LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
-				    JOIN department xxx ON xxx.did = bb.current_dept_nr
-				WHERE a.is_posted = 't' AND
-				        c.default_account = 'MY_AR_UNBILL'
-				        {$sql_filter}
-				GROUP BY bb.regpid, bb.pid, cc.pid, bb.no_reg,
-				    (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END), 
-				    ccc.name_real,
-				    TO_CHAR(bb.reg_date, 'yyyy-mm-dd : HH24:MI:SS'),
-				    x.ifirm_name,
-				    (CASE WHEN bb.is_inpatient = 't' THEN
-				        xx.class_name || ' ' || xx.room_prefix 
-				    ELSE
-				        xxx.name_short
-				    END), 
-				    bb.create_id, 
-				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END)
-				HAVING ROUND(SUM(b.debet - b.credit)) <> 0
-				ORDER BY DATE(bb.reg_date) {$orderx}";	
-			}*/
-		//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>"; die();
+						TO_CHAR(
+							bb.reg_date,
+							'yyyy-mm-dd : HH24:MI:SS'
+						) AS reg_date,
+						CASE
+							WHEN bb.is_inpatient
+							THEN 'Ranap'
+							ELSE 'Rajal'
+						END AS type_kun,
+						x.ifirm_name,
+						CASE
+							WHEN bb.is_inpatient
+							THEN xx.class_name || ' ' || xx.room_prefix
+							ELSE dept.name_short
+						END AS location
+					FROM
+					(
+						SELECT
+							rp.regpid,
+							rp.pid,
+							rp.no_reg,
+							rp.reg_notes,
+							rp.create_id,
+							rp.ifirm_id,
+							rp.reg_date,
+							rp.current_bed_nr,
+							rp.current_dept_nr,
+							rp.is_inpatient,
+							rp.nama_bebas,
+							rp.is_discharged,
+							SUM(cbs.amount) AS amount
+						FROM custom_billing_summary cbs
+						$jointype JOIN regpatient rp
+							ON rp.regpid=cbs.regpid
+						WHERE cbs.trans_date <= '$startdate' -- AND cbs.regpid=-999999
+						GROUP BY
+							rp.regpid,
+							rp.pid,
+							rp.no_reg,
+							rp.reg_notes,
+							rp.create_id,
+							rp.ifirm_id,
+							rp.reg_date,
+							rp.current_bed_nr,
+							rp.current_dept_nr,
+							rp.is_inpatient,
+							rp.nama_bebas,
+							rp.is_discharged
+					) bb
+					LEFT JOIN person cc
+						ON cc.pid=bb.pid
+					LEFT JOIN person ccc
+						ON ccc.pid=bb.create_id
+					LEFT JOIN insurance_firm x
+						ON x.ifirm_id=bb.ifirm_id
+					LEFT JOIN vhotel_allbed xx
+						ON xx.hbid=bb.current_bed_nr
+					LEFT JOIN department dept
+						ON dept.did=bb.current_dept_nr
+					WHERE 1=1
+					$sql_filter
+					$jenis_where
+					ORDER BY bb.no_reg";
+      	}
+		
+			//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>"; die();
 
 		if ($this->get_var('startdate')!='')
 		{

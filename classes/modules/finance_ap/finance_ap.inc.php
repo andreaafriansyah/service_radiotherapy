@@ -13531,6 +13531,24 @@ $pilih		= "";
     $from = $this->get_var('from');
     $sdate = $this->get_var('sdate', date('d-m-Y'));
     #$edate = $this->get_var('edate', date('d-m-Y'));
+    $jenis_report = $this->get_var('jenis_report', 'fast', 'txt');
+
+    $addcachesql = "";
+    $cache_ada = $base->dbGetOne("SELECT EXISTS (
+      SELECT 1
+      FROM information_schema.tables 
+      WHERE table_schema = 'public'      
+      AND table_name = 'custom_ap_summary' 
+    )");
+    if ($cache_ada == 't')
+    {
+      $tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_ar_summary");
+      if ($tglcache != '')
+      {
+        $addcachesql = "SELECT 'Cache ($tglcache)', 'true' UNION ALL ";
+      }
+    }
+    else $jenis_report = 'old'; //aman digunakan di sote yg belum ada cache nya
 
     $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
       "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
@@ -13567,7 +13585,10 @@ $pilih		= "";
 
     $tpl->assign(array(
 	    'sdate' => $sdate,
+	    'header_excel' => ($xls)?$this->temp_kop_excel($base):'',
       #'edate' => $edate
+      'JENIS_SELECTED' => $jenis_report == 'fast' ? '' : 'selected',
+      'SELECT_OPTION_CACHE' => $cache_ada == 't' ? '<option value="fast">Cache ('.$tglcache.')</option>' : '', 
     ));
 
 
@@ -13656,18 +13677,23 @@ $pilih		= "";
     $fieldsa = "aa.trans_date";
         if($from=='terima')
         {
-                $addjoin     = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid=5 AND x.gttid_type=1) k ON (k.gltid=aa.gltid)
+            if ($jenis_report == 'fast') {
+              $froma = "a";
+            } else {
+              $froma = "aa";
+            }
+                $addjoin     = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid=5 AND x.gttid_type=1) k ON (k.gltid={$froma}.gltid)
                                             LEFT JOIN (SELECT x.trans_date as tgl_terima,x.reff_name as po FROM gl_trans x WHERE x.gttid=5) t ON (t.po = k.other_reff_code)";
                 $kondisi_tgl = "AND DATE(t.tgl_terima) <= DATE('{$sd}')";
                 $fieldsa     = "t.tgl_terima";
-                $andkon      = "AND aa.gttid=5";
+                $andkon      = "AND {$froma}.gttid=5";
                 if($coaid_ap ==4865 || $coaid_ap==4321)
                 {
-                   $addjoin = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid=6 AND x.gttid_type=1) k ON (k.gltid=aa.gltid)
+                   $addjoin = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid=6 AND x.gttid_type=1) k ON (k.gltid={$froma}.gltid)
                                         LEFT JOIN (SELECT x.trans_date as tgl_terima,x.reff_name as po FROM gl_trans x WHERE x.gttid=5) t ON (t.po = k.other_reff_code)";
                    if($coaid_ap == 4321)
                    {
-                        $addjoin = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid in (88,6) AND x.gttid_type=1) k ON (k.gltid=aa.gltid)
+                        $addjoin = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid in (88,6) AND x.gttid_type=1) k ON (k.gltid={$froma}.gltid)
                                         LEFT JOIN (SELECT x.trans_date as tgl_terima,x.reff_name as po FROM gl_trans x WHERE x.gttid=5) t ON (t.po = k.other_reff_code)";
                    }
 
@@ -13676,39 +13702,14 @@ $pilih		= "";
                 }
                 elseif($coaid_ap==-2)
                 {
-                        $addjoin = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid in (5,88,6) AND x.gttid_type=1) k ON (k.gltid=aa.gltid)
-                                        LEFT JOIN (SELECT x.trans_date as tgl_terima,x.reff_name as po FROM gl_trans x WHERE x.gttid=5) t ON (t.po = k.other_reff_code)";
-                        $kondisi_tgl = "AND DATE(t.tgl_terima) <= DATE('{$sd}')";
-                        // $andkon = " AND (aa.gttid = 5 OR (CASE WHEN aa.gttid<>6 AND aa.gttid<>1 THEN c.coaid_ap=a.coaid ELSE TRUE END))";
-      $andkon = "";
+                  $addjoin = "LEFT JOIN (SELECT x.other_reff_code,x.gltid FROM gl_transdetail x WHERE x.gttid in (5,88,6) AND x.gttid_type=1) k ON (k.gltid={$froma}.gltid)
+                                  LEFT JOIN (SELECT x.trans_date as tgl_terima,x.reff_name as po FROM gl_trans x WHERE x.gttid=5) t ON (t.po = k.other_reff_code)";
+                  $kondisi_tgl = "AND DATE(t.tgl_terima) <= DATE('{$sd}')";
+                  // $andkon = " AND (aa.gttid = 5 OR (CASE WHEN aa.gttid<>6 AND aa.gttid<>1 THEN c.coaid_ap=a.coaid ELSE TRUE END))";
+                  $andkon = "";
                 }
         }
 
-
-    /**
-    $sql  = "
-      SELECT  co.coid, co.nama_supp||'.'||co.coid AS coname, co.limitamount,
-              gaa.ref_text,
-              TO_CHAR(gaa.mydate, 'yyyy-mm-dd') AS mydate,
-              TO_CHAR(gaa.duedate, 'yyyy-mm-dd') AS duedate,
-
-              (gaa.myamount-COALESCE(allp.paid,0)) AS myamount,
-              (DATE('$sd')-DATE(gaa.mydate)) AS up
-      FROM    gl_ap_ar gaa
-              LEFT JOIN
-                (SELECT SUM(debet) AS paid,b.ref_id FROM cashbank_inout a, cashbank_inoutdetail b WHERE a.cbiid=b.cbiid AND a.cbitype=2
-                  AND DATE(a.paydate)<='$sd'
-                  GROUP BY b.ref_id) allp
-              ON (gaa.gaaid=allp.ref_id),  mst_supplier co
-      --WHERE   gaa.mystatus=4 AND gaa.mytype in (1,3,5) AND gaa.coid=co.coid
-      WHERE   gaa.mystatus=4 AND gaa.mytype in (1) AND gaa.coid=co.coid
-              --AND ((gaa.myamount-gaa.total_payment) <> 0)
-              {$addsql}
-              AND (gaa.myamount-COALESCE(allp.paid,0)) <> 0
-      ORDER BY co.nama_supp, gaa.mydate
-      ";#echo $sql;
-    **/
-//$base->db->debug = true;
     $sql = "
             SELECT    a.reff_code as apcodes,a.pocode,a.no_invoice,a.apcode_manual,COALESCE(a.coid,0) as coid, coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) AS coname, coalesce(a.limitamount,0) as limitamount,
                       -- (CASE WHEN a.gttid IN(28,62) THEN coalesce(a.other_text,'')
@@ -13770,6 +13771,49 @@ $pilih		= "";
                        {$addhaving}
                       ORDER BY coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , MAX(DATE(a.tgl_gl))
       ";
+
+    if ($jenis_report == 'fast')
+    {
+      $fieldsa = "a.tgl_gl";
+      $kondisi_tgl = " AND DATE(a.tgl_gl) <= DATE('{$sd}')";
+      if ($from == 'terima') {
+        $fieldsa = "t.tgl_terima";
+        $kondisi_tgl = " AND DATE(t.tgl_terima) <= DATE('{$sd}')";
+      }
+
+      $sql = "SELECT 
+										a.coid, 
+										-- 1. Construct coname dynamically
+										COALESCE(CASE WHEN MIN(a.gttid) = 1 THEN 'MANUAL JURNAL' ELSE sup.nama_supp END, '') || '.' || a.coid AS coname,
+										-- 2. Fetch live limitamount
+										COALESCE(sup.limitamount, 0) AS limitamount, 
+										a.ref_text,
+										SUM(a.myamount_curr) AS myamount_curr,
+										MAX(a.curr_rate) AS curr_rate,
+										MAX(a.isocode) AS isocode,
+										MAX(a.gcid) AS gcid,
+										to_char(MAX({$fieldsa}), 'DD-MM-YYYY') AS mydate,      
+										to_char(MIN(a.duedate), 'DD-MM-YYYY') AS duedate,    
+										SUM(a.myamount) AS myamount,
+										-- Calculate age against target date
+										(DATE('$sd') - MAX(a.duedate)) AS up          
+						FROM custom_ap_summary a
+						LEFT JOIN mst_supplier sup ON a.coid = sup.coid
+            {$addjoin}
+						WHERE {$fieldsa} <= '$sd'                           -- Historical Date Parameter
+								{$addsql}
+                {$kondisi_tgl}
+                {$andkon}
+						GROUP BY 
+										a.coid, 
+										--a.gttid,
+										sup.nama_supp,                                       -- Group by joined column
+										COALESCE(sup.limitamount, 0),                        -- Group by joined column
+										a.ref_text
+						HAVING SUM(a.myamount) <> 0
+						ORDER BY coname, MAX(a.tgl_gl)";
+    }
+
     $rs   = $base->dbQuery($sql);
 
     $no = 0;
