@@ -54,7 +54,7 @@ class saran_order extends purchasing
         $rsgudang = $base->dbQuery("SELECT p.otoritas_d,p.kode_otoritas_d FROM mst_otoritas_d p where p.is_farmasi IS true  AND p.kode_otoritas = 1 ORDER BY p.kode_otoritas_d desc");
 
          $act = $this->get_var('act', '', 'txt');
-         $kode_gk = $this->get_var('kode_gk', '245', 'txt');
+         $kode_gk = $this->get_var('kode_gk', '93', 'txt');
          $kode_gk_pag = $this->get_var('kode_gk_pag', '', 'txt');
          $jenis_barang = $this->get_var('jenis_barang', 'OBAT', 'txt');
 
@@ -117,14 +117,14 @@ class saran_order extends purchasing
 				$kkode_gk_arr = $kode_gk;
 			} */
 
-			if($kode_gk == 245){
-				$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 245");
-				$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 244");
-				$array_kode_gk = $array_kode_gk .",245";
+			if($kode_gk == 93){
+				$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
+				$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
+				$array_kode_gk = $array_kode_gk .",93";
 			}else{
-				$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 244");
-				$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 245");
-				$array_kode_gk = $array_kode_gk .",244";
+				$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
+				$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
+				$array_kode_gk = $array_kode_gk .",1";
 			}
 
 			$check_status = $base->dbGetOne("SELECT p.is_inpatient FROM mst_otoritas_d p WHERE p.relasi_gk = $kode_gk");
@@ -489,7 +489,7 @@ class saran_order extends purchasing
 		$tgl1 = $this->get_var('tgl1', date('d-m-Y') , 'txt');
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y') , 'txt');
 	
-		$kode_gk = $this->get_var('kode_gk','245' , 'txt');
+		$kode_gk = $this->get_var('kode_gk','93' , 'txt');
 		$no_saran_order = $this->get_var('no_saran_order','' , 'txt');
 		$nama_barang = $this->get_var('nama_barang','' , 'txt');
 		$jenis_barang = $this->get_var('jenis_barang', 'OBAT', 'txt');
@@ -570,14 +570,14 @@ class saran_order extends purchasing
 			if(!empty($all_kfa_bza)){
 
 
-				if($kode_gk == 245){
-					$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 245");
-					$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 244");
-					$array_kode_gk = $array_kode_gk .",245";
+				if($kode_gk == 93){
+					$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
+					$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
+					$array_kode_gk = $array_kode_gk .",93";
 				}else{
-					$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 244");
-					$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 245");
-					$array_kode_gk = $array_kode_gk .",244";
+					$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
+					$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
+					$array_kode_gk = $array_kode_gk .",1";
 				}
 
 				$check_status = $base->dbGetOne("SELECT p.is_inpatient FROM mst_otoritas_d p WHERE p.relasi_gk = $kode_gk");
@@ -1014,7 +1014,7 @@ class saran_order extends purchasing
 		// FT-228138-TC84119-Penambahan_fitur_Forecasting_PO_SMHG[AI] START
 		// Iterasi per grup kode_gk, lalu pecah menjadi chunks maks 20 item per PR header
 		foreach ($grouped_data as $kode_gk => $items) {
-			$is_inpatient = ($kode_gk == 245) ? 'f' : 't';
+			$is_inpatient = ($kode_gk == 93) ? 'f' : 't';
 			$param_kode_pr = 'PR PHARMACY';
 
 			$chunks = array_chunk($items, 20);
