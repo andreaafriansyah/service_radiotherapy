@@ -2277,8 +2277,30 @@ class doctor_ap extends modules
       $sql = "SELECT g.is_inpatient,a.amsid, a.bpid, a.amount, a.apdate, a.apdate_due, a.pid, a.status, a.amount_paid, a.pph_doc, a.old_billno, a.old_patient,
 					 a.old_regpid, a.amstype, (a.amount_gross) AS amount_gross, --bil.bhp_alat, 
 	  				 b.debet,f.bill_type||'-'|| f.bill_no AS billno,format_rm(g.pid) AS mrno,h.name_real, g.no_reg, 
-                     CASE WHEN penjamin.ifirm_name ISNULL THEN 'Pribadi' ELSE penjamin.ifirm_name END AS nama_penjamin, a.norek_dok, g.ifirm_id, b.pot_60
-			  FROM   ap_medical_service a
+                     CASE WHEN penjamin.ifirm_name ISNULL THEN 'Pribadi' ELSE penjamin.ifirm_name END AS nama_penjamin, a.norek_dok, g.ifirm_id, b.pot_60, bil.jkp
+		     FROM ap_medical_service a
+		     INNER JOIN cashbank_inoutdetail b ON a.amsid = b.ref_id
+		     INNER JOIN bill_patient f ON a.bpid = f.bpid 
+		     INNER JOIN regpatient g ON f.regpid = g.regpid 
+		     INNER JOIN person h ON g.pid = h.pid
+		     LEFT JOIN insurance_firm penjamin ON penjamin.ifirm_id = g.ifirm_id
+		     LEFT JOIN LATERAL (
+    SELECT 
+	SUM(CASE 
+	    WHEN bpr.is_gross_net = 't' THEN
+		(COALESCE(bpr.cost_dr, 0) - COALESCE(bpr.selisih_dr,0) + COALESCE(bpr.selisih_dr_plus,0))
+	    WHEN bpr.ifirm_id IN (1000) THEN
+		(COALESCE(bpr.cost_dr, 0) - COALESCE(bpr.selisih_dr,0) + COALESCE(bpr.selisih_dr_plus,0))
+	    ELSE
+		(COALESCE(bpr.cost_dr, 0) + COALESCE(bpr.cost_jp, 0) + COALESCE(bpr.cost_other, 0) + COALESCE(bpr.sales_rs, 0) - COALESCE(bpr.sales_bahp, 0) - COALESCE(bpr.cost_jp, 0) - COALESCE(bpr.cost_other, 0))
+	    END
+	) AS jkp
+    FROM bill_patient_row bpr
+    -- Kondisi join dimasukkan langsung ke dalam WHERE subquery
+    WHERE bpr.bpid = a.bpid 
+      AND bpr.doctor_id = a.pid
+      AND (COALESCE(bpr.cost_dr, 0) - COALESCE(bpr.selisih_dr,0) + COALESCE(bpr.selisih_dr_plus,0)) <> 0
+) bil ON true
 
                 -- query bhp_alat ngga dipake, bikin berat aja, karena subquery wherenya ngga jelas
 			 /* JOIN (
@@ -2290,12 +2312,8 @@ class doctor_ap extends modules
                        
                     ) bil ON(bil.bpid=a.bpid AND a.pid=bil.doctor_id)*/
 			  
-			  , cashbank_inoutdetail b, bill_patient f, person h, regpatient g
-                LEFT JOIN insurance_firm penjamin ON(penjamin.ifirm_id=g.ifirm_id)
 			  WHERE  a.amsid=b.ref_id
 				AND b.cbiid=".$cbiid." AND b.cbid_type IS NULL
-				AND a.bpid=f.bpid AND f.regpid=g.regpid AND g.pid=h.pid
-				
               ORDER BY g.is_inpatient ASC, f.bpid,a.amount";
         
   	}
@@ -2350,7 +2368,7 @@ class doctor_ap extends modules
   			'invcode'	=> $rs->fields['amsid'],
   			'id_inv'	=> $rs->fields['amsid'],
   			'pot_cc'	=> '0',//intval($rs->fields['pot_cc']),
-			'gross_income'  => $this->format_money($base,$rs->fields['amount_gross']),
+			'gross_income'  => $this->format_money($base,$rs->fields['jkp']),
 			'gross_income2'  => $rs->fields['amount_gross'],
 			'paid'		=> $rs->fields['paid'],
       'no_reg'  => $rs->fields['no_reg'],
