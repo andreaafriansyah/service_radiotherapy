@@ -23284,7 +23284,7 @@ function ubah(tipe)
                 }
                 //E: use_db_mirror
 
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    # if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23788,6 +23788,47 @@ function ubah(tipe)
                     $addSql
                 GROUP by ar.myifirm_id,firm.ifirm_code, COALESCE(firm.ifirm_name, ar.name_real)
                 ORDER by UPPER(COALESCE(firm.ifirm_name, ar.name_real)) ASC";
+
+		$sql = "SELECT ar2.myifirm_id, sum(ar2.saldo) as saldo
+                    , SUM(ar2.up0) as up0
+                    , SUM(ar2.up1) as up1
+                    , SUM(ar2.up2) as up2
+                    , SUM(ar2.up3) as up3
+                    , SUM(ar2.up4) as up4
+                    , firm.ifirm_code, COALESCE(firm.ifirm_name, ar2.name_real) as ifirm_name
+                FROM (
+                    SELECT ar.myifirm_id, ar.bpid, ar.saldo, ar.manual_duedate, ar.mybill_date, ar.name_real,
+                        COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) as myagingdate,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 31
+                              OR COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) IS NULL
+                              THEN ar.saldo ELSE 0 END) as up0,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 31
+                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 61
+                              THEN ar.saldo ELSE 0 END) as up1,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 61
+                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 91
+                              THEN ar.saldo ELSE 0 END) as up2,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 91
+                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 121
+                              THEN ar.saldo ELSE 0 END) as up3,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 121
+                              THEN ar.saldo ELSE 0 END) as up4
+                    FROM (
+                        $sqlUtama
+                    ) ar
+                    LEFT JOIN (
+                      /* untuk kebutuhan cek invoice */
+                      select go.bpid,gr.gaaid,gr.coid,gr.invoice_num, date(gr.duedate) duedate
+                      from gl_ar_ap_jo go
+                          left join gl_ap_ar gr on (gr.gaaid=go.gaaid)
+                      where gr.mytype=101
+                    ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
+                ) ar2
+                    LEFT JOIN insurance_firm firm ON (ar2.myifirm_id = firm.ifirm_id)
+                WHERE 1=1 AND (CASE WHEN ar2.myifirm_id IN(-999,79) THEN ar2.saldo IS NOT NULL ELSE (ar2.saldo > 0.5) END)--AND saldo > 0
+                    $addSql
+                GROUP by ar2.myifirm_id,firm.ifirm_code, COALESCE(firm.ifirm_name, ar2.name_real)
+                ORDER by UPPER(COALESCE(firm.ifirm_name, ar2.name_real)) ASC";
         }
       }
       else //DETAIL
@@ -23880,15 +23921,9 @@ function ubah(tipe)
 	$selisihDetik = abs($endUmur - $startUmur);
 	$selisihHari = floor($selisihDetik / 86400);
 	$up = $selisihHari;
-
-	if($up <= 30) $up0 = $sisa;
-        elseif($up > 30 && $up <= 60) $up1 = $sisa;
-        elseif($up > 60 && $up <= 90) $up2 = $sisa;
-        elseif($up > 90 && $up <= 120) $up3 = $sisa;
-	else $up4 = $sisa;
 	/* E: PF-238124-TC98829 */
 
-        /*if($tipe_laporan == 2) {
+        if($tipe_laporan == 2) {
           $up0 = $rs->fields['up0'];
           $up1 = $rs->fields['up1'];
           $up2 = $rs->fields['up2'];
@@ -23900,7 +23935,7 @@ function ubah(tipe)
           elseif($up > 60 && $up <= 90) $up2 = $sisa;
           elseif($up > 90 && $up <= 120) $up3 = $sisa;
           else $up4 = $sisa;
-	}*/
+	}
         
        /* $jml[0] += $sisa;
         $jml[1] += $up1;
