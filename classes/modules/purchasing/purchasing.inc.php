@@ -45,6 +45,7 @@ class purchasing extends Modules
           $base->getLang('Permintaan Pembelian Obat/Alkes') => array('pesanan.png', array(
             $base->getLang('Obat/Alkes Rawat Inap') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=f&is_inpatient=t',
             $base->getLang('Obat/Alkes Rawat Jalan') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=f&is_inpatient=f',
+            $base->getLang('PR SR System') => '?mod=pr_saran_saran_order',
           )),
           $base->getLang('Permintaan Pembelian Logistik Umum') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t',
           $base->getLang('Validasi Pembelian') => array('pesanan.png', array(
@@ -61,7 +62,8 @@ class purchasing extends Modules
             $base->getLang('Jasa/Perintah kerja Rawat Jalan') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=f&is_inpatient=f',
           )),
 					$base->getLang('Surat Perintah Kerja Purchasing Umum') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=t',
-          )),
+          $base->getLang('SR System') => '?mod=saran_order&cmd=saran_order',
+        )),
         $base->getLang('Approval PR') => array('approval.png', array(
           $base->getLang('Approval Farmasi') => array('approval.png', array(
             $base->getLang('K.A Instalasi') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=f&ordertype=approval&aptype=1&' . MYSID,
