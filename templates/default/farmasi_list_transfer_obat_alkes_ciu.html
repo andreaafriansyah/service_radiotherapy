@@ -118,7 +118,7 @@ function otorisasi (id) {
             <footer>
                 <input type="button" value="Simpan ke Excel" class="btn btn-default"  onclick="frm1.xls.value='yes';frm1.submit();" /> 
                 <input type="button" value="cetak" class="btn btn-default"  onclick="printPreview();" />
-            	<input type="button" value="Baru" class="btn btn-default" {ONCLICK} />
+            	<input type="button" value="Baru" style="display: {DISP_BUTTON}"  class="btn btn-default" {ONCLICK} />
                 <input type="submit" value="Cari" class="btn btn-primary" name="search" onclick="frm1.xls.value='';" />
             </footer>
 
@@ -154,7 +154,7 @@ function otorisasi (id) {
         <th>SPBGK</th>
         <th>{PETUGAS}</th>
 	<th>STATUS</th>
-        <th>{FUNGSI}</th>
+	<th style="display: {DISP_BUTTON}">{FUNGSI}</th>
     </tr>
 </thead>
 <tbody>
@@ -178,7 +178,7 @@ function otorisasi (id) {
     <td>{VSPBGK}</td> 
     <td>{VPETUGAS}</td>
     <td>{VSTATUS}</td>
-    <td>
+    <td style="display: {DISP_BUTTON}">
         {VFUNGSI}
         <!--a href="#" style="display:{VSHOW_DEL}"   onclick="window.location.replace('?mod=farmasi_transfer_obat_alkes&cmd=del_farmasi_list_transfer_cost_center&gltid={VGLTID}'); return false;"-->
         <a href="#" style="display:{VSHOW_DEL}" onclick="otorisasi('{VGLTID}');"><button style="display:{VSHOW_DEL}" class="btn btn-default">HAPUS</button></a>

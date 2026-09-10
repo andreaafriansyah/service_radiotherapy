@@ -236,7 +236,7 @@ function sub_pharmacy_menu($base)/*{{{*/
           	 	 $base->getLang('Laporan Penjualan Obat Konsinyasi Pasien') => '?mod=farmasi_report_stat&cmd=laporan_penjualan_barang_konsinyasi_pasien&'.MYSID,
 			 $base->getLang('Summary Masuk dan Keluar') => '?mod=pharmacy_depot&cmd=stok_inout&'.MYSID,
 			 $base->getLang('Laporan Obat Not Bill')	=>	'?mod=pharmacy_depot&cmd=list_not_billed&'.MYSID,
-			 $base->getLang('Laporan Pemakaian Barang Ruangan')	=>	'?mod=farmasi_transfer_obat_alkes&cmd=report_transfer_cost_center&'.MYSID,
+			 $base->getLang('Laporan Pemakaian Barang Ruangan')	=>	'?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_cost_center&report=t&'.MYSID,
           	 )),
 
 			  $base->getLang('Laporan Narkotika, Psikotropika Dan Morphine') => array('report.png', array(					

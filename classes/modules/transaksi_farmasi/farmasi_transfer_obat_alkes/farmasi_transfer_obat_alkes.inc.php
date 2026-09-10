@@ -1494,6 +1494,17 @@ ORDER BY a.trans_date DESC, b.nama_brg";
     $kat            = $this->get_var('kat');
         $mat_group    = $this->get_var('mat_group');
 
+	$report = $this->get_var('report', '', 'txt');
+
+	if ($report == 't') {
+	    $title = $base->getLang('Laporan Pemakaian Barang Ruangan');
+	    $disp_button = 'none';
+	} else {
+	    $title = $base->getLang('Pemakaian Barang di Unit/Bagian');
+	    $disp_button = '';
+	}
+
+
 	$kode_gk_kirim_txt = 'All';
 	$kode_gk_terima_txt = 'All';
 	if($kode_gk_kirim != '-1'){
@@ -1511,7 +1522,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                 'STYLE_TABLE_PRINT_EXCEL' => ($xls == 'yes') ? "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important"  : '',
                 'GUDANG_KIRIM' => ($xls == 'yes') ? 'Gudang pengirim : '.$kode_gk_kirim_txt : '',
                 'GUDANG_TERIMA' => ($xls == 'yes') ? 'Gudang penerima : '.$kode_gk_terima_txt : '',
-                'TITLE_EXCEL' => ($xls == 'yes') ? $base->getLang('Pemakaian Barang di Unit/Bagian') : '',
+                'TITLE_EXCEL' => ($xls == 'yes') ? $title : '',
         ));
 
     if ($xls == 'yes')
@@ -1600,7 +1611,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
     $comb_material_group=$rs_material_group->getMenu2('mat_group',$mat_group,true,0,true,'class="textbox" id="mat_group"');
         
         $tpl->assign(array(
-              'TITLE'           => $base->getLang('Pemakaian Barang di Unit/Bagian'),
+              'TITLE'           => $title,
               'Tanggal Awal'    => $base->getLang('Tanggal Awal'),
               'Tanggal Akhir'   => $base->getLang('Tanggal Akhir'),
               'Gudang Penerima' => $base->getLang('Gudang Penerima'),
@@ -1631,6 +1642,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
               'VIS_COST'        => "yes",
       'CKATBARANG'      => $comb_kat,
       'COMB_MATERIAL_GROUP'   => $comb_material_group,
+      		'DISP_BUTTON' => $disp_button,
         ));
         
         if($brg!='')
