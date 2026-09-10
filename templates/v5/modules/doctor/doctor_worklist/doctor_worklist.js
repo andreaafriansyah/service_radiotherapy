@@ -69,6 +69,13 @@ var DoctorWorklist = {
 			DoctorWorklist.getData(id,'table_'+id);
 		});
 
+		// FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+		$(document).off('click', '.lihat-sbar-belum-verif').on('click', '.lihat-sbar-belum-verif', function(){
+			var regpid = $(this).attr('data-regpid');
+			DoctorWorklist.showSbarBelumVerif(regpid);
+		});
+		// FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
 		//RELOAD STAT
 		$( "#stat" ).change(function() {
 			DoctorWorklist.openModal(tplModalLoading);
@@ -890,6 +897,96 @@ var DoctorWorklist = {
 
     });
   },
+
+  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+  setDatatable_sbar: function(id,data){
+    var datatableHelper = undefined;
+    var breakpointDefinition = {tablet : 1024, phone : 480};
+
+    $('#'+id).dataTable({
+      "sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+              "t"+
+              "<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+      "autoWidth" : true,
+      "processing" : true,
+      "columns": [
+        {defaultContent:''}, {defaultContent:''}, {defaultContent:''}, {defaultContent:''},
+        {defaultContent:''}, {defaultContent:''}, {defaultContent:''}
+      ],
+      "oLanguage": {
+          "sSearch": tplSearchIcon.innerHTML.trim()
+      },
+      "preDrawCallback" : function() {
+        if (!datatableHelper) {
+          datatableHelper = new ResponsiveDatatablesHelper($('#'+id), breakpointDefinition);
+        }
+      },
+      "rowCallback" : function(nRow) {
+        datatableHelper.createExpandIcon(nRow);
+      },
+      "drawCallback" : function(oSettings) {
+        datatableHelper.respond();
+      },
+      "data": data,
+      "columnDefs": [
+        {
+          targets: [3],
+          render: function( data, type, row, meta ) {
+            var regpid = row[7];
+            var pid    = row[8];
+            return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+row[2]+'&tab=tabCater" title="Buka Catatan Terintegrasi" rel="tooltip">'+data+'</a>';
+          }
+        },
+        {
+          targets: [6],
+          render: function( data, type, row, meta ) {
+            var regpid = row[7];
+            return '<a class="btn btn-danger btn-xs lihat-sbar-belum-verif" data-regpid="'+regpid+'" href="javascript:void(0);">'+data+'</a>';
+          }
+        }
+      ]
+    });
+  },
+
+  showSbarBelumVerif: function(regpid){
+    $.ajax({
+      url: _PATH + '/modules/doctor/doctor_worklist',
+      data: {cmd: 'apiGetSbarBelumVerif', regpid: regpid, JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          var html = '';
+          $.each(d.data, function(i, row){
+            var notasiHtml = '';
+            $.each(row.sbar_log || [], function(j, log){
+              notasiHtml += '<div class="sbar-worklist-notasi">'
+                          + '<span class="label label-warning">Notasi</span>'
+                          + '<span class="text-muted">'+log.tgl+' - '+log.petugas+'</span>'
+                          + (log.catatan ? '<div class="more">'+log.catatan+'</div>' : '')
+                          + '</div>';
+            });
+
+            html += '<div class="well well-light margin-10v sbar-worklist-card">'
+                  + '<strong class="txt-color-red font-sm">SBAR</strong> - <span class="text-muted">'+row.tgl_input+' - '+row.petugas+'</span>'
+                  + '<div class="sbar-worklist-grid">'
+                  + '<div><h5 class="text-success no-margin font-md"><strong>SITUATION</strong></h5><div>'+row.situation+'</div></div>'
+                  + '<div><h5 class="text-warning no-margin font-md"><strong>BACKGROUND</strong></h5><div>'+row.background+'</div></div>'
+                  + '<div><h5 class="text-primary no-margin font-md"><strong>ASSESMENT</strong></h5><div>'+row.assesment+'</div></div>'
+                  + '<div><h5 class="text-danger no-margin font-md"><strong>RECOMMENDATION</strong></h5><div>'+row.recommendation+'</div>'+notasiHtml+'</div>'
+                  + '</div></div>';
+          });
+          if ( html == '' ) html = '<p>Tidak ada SBAR yang perlu dikonfirmasi.</p>';
+
+          var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left sbar-worklist-title">SBAR Perlu Dikonfirmasi</h5></div>'
+                        + '<div class="modal-body">'+html+'</div>'
+                        + '<div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button></div>';
+          openModal(modalHtml, null, true);
+        }
+      }
+    });
+  },
+  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
   /* myTask : tab appointment ok */
   setDatatable_rop: function(id,data){
@@ -1727,6 +1824,12 @@ var DoctorWorklist = {
 				if (!res.error && res.data) {
 					$.each(res.data, function (type, status) {
 						let target = $(`[data-toggle="tab"][data-id="${type}"]`);
+						/* FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: tab sbar pakai badge angka, bukan tanda "*" */
+						if (type === 'sbar') {
+							target.find('.notification').remove();
+							if (status > 0) target.append(`<b class="notification badge">${status}</b>`);
+							return;
+						}
 						if (status) {
 							if (target.find('.notification').length === 0)
 								target.append(`<b class="notification">*</b>`);

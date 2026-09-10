@@ -485,6 +485,11 @@
 
     $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    $jml_sbar_belum_verif = $regpid > 0 ? $base->dbGetOne("SELECT COUNT(*) FROM sbar WHERE regpid = $regpid AND tbak_konfirmasi IS NOT TRUE
+                                                              AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = sbar.sbarid AND l.tipe = 'revisi')") : 0;
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
     $tpl->assign(array(
       'ipnodejs' => $ipnodejs,
       'IFIRM_PLAFON' => $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"),
@@ -531,6 +536,10 @@
       'VTEXT_IHS'	=> $rs->fields['ihs_pasien'] == '' ? 'text-danger' : 'text-success',
       'KET_PRB'       => ($rs->fields['prolanis_prb'] != '' && strtoupper($rs->fields['prolanis_prb']) != 'NULL' ) ? "PASIEN POTENSI PRB" : "",
       'VDISP_PRB'=> $display_prb,
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+      'VSBAR_NOTICE' => 'Ada SBAR yang perlu dilakukan verifikasi pada registrasi ini.',
+      'VDISP_SBAR_NOTICE' => $jml_sbar_belum_verif > 0 ? '' : 'none',
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
     ));
 
     $tpl->assign(array(

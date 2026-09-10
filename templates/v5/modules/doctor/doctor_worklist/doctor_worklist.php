@@ -230,7 +230,12 @@
 				case 'pengganti':
           $this->_penggantiData($base);
           break;
-	
+
+        // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+        case 'sbar':
+          $this->_sbarData($base);
+          break;
+
         default:
           $this->_outpatientData($base,$stat,$id_jadwal);
           break;
@@ -574,9 +579,109 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 
         $rs->moveNext();
       }
-        
+
       die(json_encode($data));
     }
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    function _sbarData($base)
+    {
+      $doctor_id = $this->S['userdata']->pid;
+
+      $sql = "SELECT a.pid, format_rm(a.pid) as no_rm, get_name(a.pid) as nama
+                    , a.regpid, a.no_reg, c.name_formal as departemen
+                    , COALESCE(hb.bed_prefix, '-') as ruangan
+                    , COUNT(s.sbarid) as jml_belum_verif
+              FROM sbar s
+              INNER JOIN regpatient a ON a.regpid = s.regpid
+              INNER JOIN department c ON a.current_dept_nr = c.did
+              LEFT JOIN hotel_bed hb ON hb.regpid = a.regpid AND hb.is_del IS NOT TRUE
+              WHERE s.verifikator_id = $doctor_id AND s.tbak_konfirmasi IS NOT TRUE
+                AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = s.sbarid AND l.tipe = 'revisi')
+              GROUP BY a.pid, a.regpid, a.no_reg, c.name_formal, hb.bed_prefix
+              ORDER BY a.regpid";
+
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+
+      $rs = $base->db->Execute($sql);
+
+      $data = array();
+
+      $no = 1;
+
+      while( !$rs->EOF )
+      {
+        $data[] = array(
+          $no++,
+          $rs->fields['no_rm'],
+          $rs->fields['no_reg'],
+          $rs->fields['nama'],
+          $rs->fields['departemen'],
+          $rs->fields['ruangan'],
+          $rs->fields['jml_belum_verif'],
+          $rs->fields['regpid'], // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: kolom tersembunyi, dipakai render link nama & popup
+          $rs->fields['pid'],    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+        );
+
+        $rs->moveNext();
+      }
+
+      die(json_encode($data));
+    }
+
+    function sub_apiGetSbarBelumVerif($base)
+    {
+      $regpid    = $this->get_var('regpid', '', 'int');
+      $doctor_id = $this->S['userdata']->pid;
+
+      $sql = "SELECT sbarid, situation, background, assesment, recommendation
+                    , to_char(create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl_input
+                    , get_name(create_id) as petugas
+              FROM sbar
+              WHERE regpid = $regpid AND verifikator_id = $doctor_id AND tbak_konfirmasi IS NOT TRUE
+                AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = sbar.sbarid AND l.tipe = 'revisi')
+              ORDER BY create_time DESC";
+
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      $rs = $base->db->Execute($sql);
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: ambil semua Notasi (revisi) sekaligus, bukan query di dalam loop
+      $logs_by_id = array();
+      $rs_log = $base->db->Execute("SELECT l.sbarid, l.catatan, get_name(l.create_id) as petugas
+                                       , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
+                                     FROM sbar_log l
+                                     INNER JOIN sbar s ON s.sbarid = l.sbarid
+                                     WHERE s.regpid = $regpid AND l.tipe = 'revisi'
+                                     ORDER BY l.create_time ASC");
+      while ( !$rs_log->EOF )
+      {
+        $logs_by_id[$rs_log->fields['sbarid']][] = array(
+          'catatan' => $rs_log->fields['catatan'],
+          'petugas' => $rs_log->fields['petugas'],
+          'tgl'     => $rs_log->fields['tgl'],
+        );
+        $rs_log->moveNext();
+      }
+
+      $data = array();
+      while ( !$rs->EOF )
+      {
+        $data[] = array(
+          'sbarid'         => $rs->fields['sbarid'],
+          'tgl_input'      => $rs->fields['tgl_input'],
+          'petugas'        => $rs->fields['petugas'],
+          'situation'      => nl2br($rs->fields['situation']),
+          'background'     => nl2br($rs->fields['background']),
+          'assesment'      => nl2br($rs->fields['assesment']),
+          'recommendation' => nl2br($rs->fields['recommendation']),
+          'sbar_log'       => isset($logs_by_id[$rs->fields['sbarid']]) ? $logs_by_id[$rs->fields['sbarid']] : array(),
+        );
+        $rs->moveNext();
+      }
+
+      die(json_encode(array('success'=>true, 'data'=>$data)));
+    }
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
     # myTask : tab appointment ok
     function _rencanaOperasiData($base)
@@ -1507,7 +1612,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     {
       $doctor_id = $this->S['userdata']->pid;
 
-      $allowed = ['out','inp','igd','sur','ref','onc','odc','rop','mcu','inp_all','pengganti'];
+      $allowed = ['out','inp','igd','sur','ref','onc','odc','rop','mcu','inp_all','pengganti','sbar']; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
       $raw     = isset($_GET['types']) ? (array)$_GET['types'] : [];
       $types   = array_values(array_filter(array_map('trim', $raw), function($t) use ($allowed) {
         return in_array($t, $allowed);
@@ -1636,13 +1741,22 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
               WHERE a.doc_id = $doctor_id
               LIMIT 1";
             break;
+          // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+          case 'sbar':
+            $sql = "SELECT COUNT(*) FROM sbar WHERE verifikator_id = $doctor_id AND tbak_konfirmasi IS NOT TRUE
+                      AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = sbar.sbarid AND l.tipe = 'revisi')";
+            break;
+          // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
           default:
             $sql = "SELECT FALSE";
             break;
         }
 
-        $status      = $base->dbGetOne($sql);
-        $data[$type] = ($status == 't');
+        $status = $base->dbGetOne($sql);
+        if ( $type == 'sbar' ) // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: badge angka, bukan boolean
+          $data[$type] = intval($status);
+        else
+          $data[$type] = ($status == 't');
       }
 
       if (!$base->db->debug) header('Content-type: application/json; charset=utf-8');
