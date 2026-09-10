@@ -1493,7 +1493,27 @@ ORDER BY a.trans_date DESC, b.nama_brg";
         $xls    = $this->get_var('xls'); 
     $kat            = $this->get_var('kat');
         $mat_group    = $this->get_var('mat_group');
-    
+
+	$kode_gk_kirim_txt = 'All';
+	$kode_gk_terima_txt = 'All';
+	if($kode_gk_kirim != '-1'){
+		$kode_gk_kirim_txt = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk_kirim");
+	}
+
+	if($kode_gk_terima != '-1'){
+		$kode_gk_terima_txt = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk_terima");
+	}
+
+	$header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_excel' => ($xls  == 'yes') ? $header_excel : '',
+                'PERIODE' => ($xls == 'yes') ? 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)) : '',
+                'STYLE_TABLE_PRINT_EXCEL' => ($xls == 'yes') ? "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important"  : '',
+                'GUDANG_KIRIM' => ($xls == 'yes') ? 'Gudang pengirim : '.$kode_gk_kirim_txt : '',
+                'GUDANG_TERIMA' => ($xls == 'yes') ? 'Gudang penerima : '.$kode_gk_terima_txt : '',
+                'TITLE_EXCEL' => ($xls == 'yes') ? $base->getLang('Pemakaian Barang di Unit/Bagian') : '',
+        ));
+
     if ($xls == 'yes')
         {
       $tpl->defineDynamicBlock(array('row','xlshide'));

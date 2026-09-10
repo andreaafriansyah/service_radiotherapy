@@ -125,7 +125,15 @@ function otorisasi (id) {
         </form>
 <!-- END DYNAMIC BLOCK: xlshide -->
 
-<table width="100%" class="typ1 strp">
+<div style="font-family: 'Tw Cen MT', sans-serif;">
+        {header_excel}
+        <div style="font-size:13pt;margin-bottom:0.3rem;font-weight: bold;">{TITLE_EXCEL}</div>
+        <div style="font-size:11pt;margin-bottom:0.3rem;">{PERIODE}</div>
+        <div style="font-size:11pt;margin-bottom:0.5rem;">{GUDANG_KIRIM}</div>
+	<div style="font-size:11pt;margin-bottom:0.5rem;">{GUDANG_TERIMA}</div>
+</div>
+
+<table width="100%" class="typ1 strp" style="{STYLE_TABLE_PRINT_EXCEL}">
 <thead align="center"> 
     <tr>
         <th style="display:none" >No</th>
@@ -134,9 +142,9 @@ function otorisasi (id) {
         <th >Kategori Barang</th>   
         <th width="50">{{Kode Barang}}</th>
         <th width="175">{{Nama Barang}}</th>
-        <th width="25">JMLREQ</th>
-        <th width="15">{JUMLAH}</th>
-        <th width="35">{{Kode Satuan}}</th>
+        <th>JMLREQ</th>
+        <th>{JUMLAH}</th>
+        <th>{{Kode Satuan}}</th>
         <th width="85">NOMINAL</th>
         <th width="125">{{Description Header}}</th>
         <th width="125">{{Description Detail Item}}</th>
