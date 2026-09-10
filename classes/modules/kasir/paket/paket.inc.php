@@ -1606,7 +1606,24 @@ class paket extends kasir
 						
 					// administrasi
 					if($bphid[$row]==1)
-					{			
+					{
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						// cek dulu apakah baris administrasi ini sudah ada (misal dari auto charge registrasi),
+						// supaya tidak membuat baris baru yang bikin dobel - cukup update baris yang sudah ada
+						$bprid_existing_admin = $base->dbgetone("SELECT bprid FROM bill_patient_row
+							WHERE regpid = ".$regpid." AND bphid = 1 AND bill_id = ".$item_id[$row]." AND
+									COALESCE(is_paket,false) IS NOT TRUE
+							ORDER BY bprid LIMIT 1");
+
+						if($bprid_existing_admin > 0)
+						{
+							$bprid[$row] = $bprid_existing_admin;
+							$bill_id = $item_id[$row];
+							$update_bpr_paket = true;
+						}
+						else
+						{
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 						$sql_tarif = "SELECT * 
 									FROM tarif_statis a, tarif_statis_group b 
 									WHERE a.tsid = b.tsid AND a.tsid = ".$item_id[$row]." AND b.fgid = ".$fgid." AND 
@@ -1651,6 +1668,9 @@ class paket extends kasir
 						
 						// update bill_patient_row menjadi paket
 						$update_bpr_paket = false;
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						}
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 					}
 					// end - administrasi
 									
@@ -1715,7 +1735,26 @@ class paket extends kasir
 					if($bphid[$row]==3)
 					{ 										
 						$did = $base->dbgetone("SELECT did FROM poly_tdk_sub WHERE ptsid = ".$ptsid[$row]);
-						
+
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						// cek dulu apakah tindakan ini sudah ada & belum masuk paket (misal dari auto charge registrasi),
+						// supaya tidak membuat baris baru yang bikin dobel - cukup update baris yang sudah ada
+						$ptid_existing = $base->dbgetone("SELECT t.ptid
+							FROM patient_tindakan t
+								JOIN bill_patient_row b ON b.bphid = 3 AND b.bill_id = t.ptid
+							WHERE t.regpid = ".$regpid." AND t.ptiid = ".$item_id[$row]." AND
+									t.doctor_id = ".$doctor_id[$row]." AND
+									COALESCE(b.is_paket,false) IS NOT TRUE
+							ORDER BY t.ptid LIMIT 1");
+
+						if($ptid_existing > 0)
+						{
+							$bill_id = $ptid_existing;
+							$update_bpr_paket = true;
+						}
+						else
+						{
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 						$sqh = "select pttid 
 								from poly_tdk_tarif 
 								where hcid=".$hcid." AND ptiid=".$item_id[$row]." AND fgid=".$fgid." and ttid=".$ttid." AND
@@ -1798,6 +1837,9 @@ class paket extends kasir
 						// update bill_patient_row menjadi paket
 						$update_bpr_paket = true;
 						$bill_id = $newptid;
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						}
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 					}
 					// end - tindakan
 					
