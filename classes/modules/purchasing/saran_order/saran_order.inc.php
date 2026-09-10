@@ -39,6 +39,21 @@ class saran_order extends purchasing
     function sub_saran_order($base){
         //$base->db->debug=true;
         $xls = $this->get_var('xls', '', 'txt');
+
+	set_time_limit(0);
+	$sql = "set statement_timeout=0";
+	$base->dbquery($sql);
+
+	//B: use_db_mirror
+	$this->_check_use_db_mirror($base);
+	if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	$base->dbQuery("set statement_timeout=0"); // no timeout
+	$base->dbQuery("set work_mem to '1GB'"); // set work memory
+	}
+	//E: use_db_mirror
+
         if($xls == 't'){
             header('content-type: application/vnd.ms-excel');
             header('Content-Disposition: attachment; filename=sr_system.xls');
@@ -458,6 +473,13 @@ class saran_order extends purchasing
             'VTGL2' => $tgl_awal,
 			'VKODE_GK' => $kode_gk,
         ));
+
+		if($this->use_db_mirror == 't') {
+			$base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
+		}
+
         $this->tpl = $tpl;
     }
 
