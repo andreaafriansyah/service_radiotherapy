@@ -184,11 +184,11 @@
                  <a href="#pengganti" data-toggle="tab" data-id='pengganti'> Dokter Pengganti</a>
 							</li>
 
-							<!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
+							<!-- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START -->
 							<li>
-								<a href="#sbar" data-toggle="tab" data-id='sbar'> SBAR </a>
+								<a href="#verifikasi" data-toggle="tab" data-id='verifikasi'> Verifikasi </a>
 							</li>
-							<!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
+							<!-- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END -->
 
 						</ul>
 
@@ -476,23 +476,106 @@
     				</table>
 					</div>
 
-						<!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
-						<div class="tab-pane fade" id="sbar">
-							<table id="table_sbar" class="table table-striped table-hover font-sm" width="100%">
-								<thead>
-									<tr>
-										<th data-hide="phone">No</th>
-										<th data-hide="phone">No. RM</th>
-										<th data-class="expand">No. Registrasi</th>
-										<th data-class="expand">Nama Pasien</th>
-										<th data-hide="phone,tablet">Departemen</th>
-										<th data-hide="phone,tablet">Ruangan</th>
-										<th data-hide="phone">SBAR Belum Diverifikasi</th>
-									</tr>
-								</thead>
-							</table>
+						<!-- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START -->
+						<div class="tab-pane fade" id="verifikasi">
+
+							<div class="row show-grid padding-10">
+								<div class="col-md-3 col-lg-3" style="padding-right: 0;">
+									<div class="well padding-20 no-margin" style="background: #D8E5F8; border-radius: 5px;">
+										<strong class="d-block pull-right font-xl" id="txt_verif_total">0</strong>
+										<i class="fa fa-list-alt pull-left padding-10 text-primary" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i> <strong>TOTAL</strong>
+										<span class="d-block font-xs">Total Data Medis yang Perlu Diverifikasi</span>
+									</div>
+								</div>
+								<div class="col-md-3 col-lg-3" style="padding-right: 0;">
+									<div class="well padding-20 no-margin" style="background: #D8F8D8; border-radius: 5px;">
+										<strong class="d-block pull-right font-xl" id="txt_verif_soap">0</strong>
+										<i class="fa fa-file-text-o pull-left padding-10 text-success" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i> <strong>SOAP</strong>
+										<span class="d-block font-xs">SOAP Belum Diverifikasi</span>
+									</div>
+								</div>
+								<div class="col-md-3 col-lg-3" style="padding-right: 0;">
+									<div class="well padding-20 no-margin" style="background: #D8F8D8; border-radius: 5px;">
+										<strong class="d-block pull-right font-xl" id="txt_verif_sbar">0</strong>
+										<i class="fa fa-exchange pull-left padding-10 text-success" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i> <strong>SBAR</strong>
+										<span class="d-block font-xs">SBAR Belum Diverifikasi</span>
+									</div>
+								</div>
+								<div class="col-md-3 col-lg-3">
+									<div class="well padding-20 no-margin" style="background: #FFDEDE; border-radius: 5px;">
+										<strong class="d-block pull-right font-xl" id="txt_verif_dokumen">0</strong>
+										<i class="fa fa-file pull-left padding-10 text-danger" style="border-radius: 50%; margin-right: 10px; background: #fff;"></i> <strong>DOKUMEN</strong>
+										<span class="d-block font-xs">Dokumen Belum Diverifikasi</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="clearfix" style="border-top: 1px solid #DDD;"></div>
+
+							<ul id="subtab_verifikasi" class="nav nav-tabs bordered">
+								<li class="active">
+									<a href="#subverif_soap" data-toggle="tab" data-vtype="soap_verif"> SOAP </a>
+								</li>
+								<li>
+									<a href="#subverif_sbar" data-toggle="tab" data-vtype="sbar"> SBAR </a>
+								</li>
+								<li>
+									<a href="#subverif_dokumen" data-toggle="tab" data-vtype="dokumen_verif"> Dokumen </a>
+								</li>
+							</ul>
+
+							<div class="tab-content">
+								<div class="tab-pane fade in active" id="subverif_soap">
+									<table id="table_soap_verif" class="table table-striped table-hover font-sm" width="100%">
+										<thead>
+											<tr>
+												<th data-hide="phone">No</th>
+												<th data-hide="phone">No. RM</th>
+												<th data-class="expand">No. Registrasi</th>
+												<th data-class="expand">Nama Pasien</th>
+												<th data-hide="phone,tablet">Departemen</th>
+												<th data-hide="phone,tablet">Ruangan</th>
+												<th data-hide="phone">SOAP Belum Diverifikasi</th>
+											</tr>
+										</thead>
+									</table>
+								</div>
+
+								<div class="tab-pane fade" id="subverif_sbar">
+									<table id="table_sbar" class="table table-striped table-hover font-sm" width="100%">
+										<thead>
+											<tr>
+												<th data-hide="phone">No</th>
+												<th data-hide="phone">No. RM</th>
+												<th data-class="expand">No. Registrasi</th>
+												<th data-class="expand">Nama Pasien</th>
+												<th data-hide="phone,tablet">Departemen</th>
+												<th data-hide="phone,tablet">Ruangan</th>
+												<th data-hide="phone">SBAR Belum Diverifikasi</th>
+											</tr>
+										</thead>
+									</table>
+								</div>
+
+								<div class="tab-pane fade" id="subverif_dokumen">
+									<table id="table_dokumen_verif" class="table table-striped table-hover font-sm" width="100%">
+										<thead>
+											<tr>
+												<th data-hide="phone">No</th>
+												<th data-hide="phone">No. RM</th>
+												<th data-class="expand">No. Registrasi</th>
+												<th data-class="expand">Nama Pasien</th>
+												<th data-hide="phone,tablet">Departemen</th>
+												<th data-hide="phone,tablet">Ruangan</th>
+												<th data-hide="phone">Dokumen Belum Diverifikasi</th>
+											</tr>
+										</thead>
+									</table>
+								</div>
+							</div>
+
 						</div>
-						<!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
+						<!-- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END -->
 
 						</div>
 
