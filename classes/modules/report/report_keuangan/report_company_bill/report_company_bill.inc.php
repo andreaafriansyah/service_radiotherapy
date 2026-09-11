@@ -21822,7 +21822,7 @@ function sub_cancel_ar_company_bill_list($base)
 
 	$header_excel = $this->temp_kop_excel($base);
         $tpl->assign(array(
-                'header_excel' => ($xls  == 'yes') ? $header_excel : '',
+                'header_excel' => ($is_excel == 1) ? $header_excel : '',
         ));
 		  
 	$tpl1 = & $tpl->defineDynamicBlock('grp');
@@ -22119,10 +22119,10 @@ function sub_cancel_ar_company_bill_list($base)
 					'VCOUNT'    => $row['numcount'],
 					'CHK_PAID'  => $chk_paid,	                    	
 					//'VCANCEL_DATE'  => $dp->dbtstamp2europedate($row['cancel_date']),
-					'VCANCEL_DATE'  => $row['cancel_date'],
+					'VCANCEL_DATE'  => date('d/m/Y H:i', strtotime($row['cancel_date'])),
 					'VCANCEL_BY'  => $row['cancel_by'],
-					'VPAYMENT_DATE'  => $row['mydate'],
-					'VDUE_DATE'  => $dp->dbtstamp2europedate($row['duedate']),
+					'VPAYMENT_DATE'  => date('d/m/Y H:i', strtotime($row['mydate'])),
+					'VDUE_DATE'  => date('d/m/Y', strtotime($row['duedate'])),
 					'SID'  	    => MYSID,
 					'VAMOUNT' => $row['total_bill'],
 					'GAJID' => $row['gajid'],
