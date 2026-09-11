@@ -748,7 +748,7 @@ var $errormsg = "";
     die(json_encode($dtJSON));
   } /*}}}*/
 
-	  function sub_list_unbilled_one ($base) /*{{{*/
+  function sub_list_unbilled_one ($base) /*{{{*/
   {
     // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $base->dbQuery("set statement_timeout=0"); // no timeout
@@ -1132,9 +1132,7 @@ FROM (
            SUM(CASE WHEN a.is_gross_net = 't' OR a.bphid IN (5) THEN
                         (COALESCE(cost_dr,0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                     WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN
-			(COALESCE(cost_dr,0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
-		    WHEN a.bphid IN (5,48) OR (c.current_dept_nr = 136 AND mn.is_konsul IS TRUE) OR (no.ttid = 1 AND COALESCE(p.did,0) != 20) OR a.base_id IN (5765,5766) OR (a.ppid IS NOT NULL) THEN
-	                (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
+                        (COALESCE(cost_dr,0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                     ELSE
                         (CASE WHEN a.is_paket IS TRUE AND a.coaid_paket_sales IS NOT NULL THEN
                              COALESCE(cost_dr,0) + COALESCE(cost_jp,0) + COALESCE(cost_other,0)
@@ -1145,7 +1143,7 @@ FROM (
                              + COALESCE(sales_rs,0)   - COALESCE(sales_bahp,0)
                              - COALESCE(cost_jp,0)    - COALESCE(cost_other,0)
                          END)
-               END) AS subtot,
+               END) AS subtot, 
            myconcats(d.name_real, d.name_marga) AS nama,
            d.pid,
            DATE(c.reg_date)       AS msk,
