@@ -21819,6 +21819,11 @@ function sub_cancel_ar_company_bill_list($base)
 		$this->no_format_money = true;
 	}
 	else $tpl = &$base->_get_tpl('cancel_ar_company_bill_list.html');	       	        
+
+	$header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_excel' => ($xls  == 'yes') ? $header_excel : '',
+        ));
 		  
 	$tpl1 = & $tpl->defineDynamicBlock('grp');
 	$tpl2 = & $tpl1->defineDynamicBlock('row');
@@ -21967,8 +21972,8 @@ function sub_cancel_ar_company_bill_list($base)
 		'Description'=> $base->getLang('Keterangan'),
 		'VDESCRIPTION'=> $description,
 		'IFIRM_ID' => $ifirm_id,
-		'DATE_START' => $dates['start2'],
-		'DATE_END' => $dates['end2'],
+		'DATE_START' => date('d-m-Y',strtotime($dates['start'])),
+		'DATE_END' => date('d-m-Y',strtotime($dates['end'])),
 		'VNAMA_PERUSAHAAN' => $nm_perusahaan,
 	));
 				
