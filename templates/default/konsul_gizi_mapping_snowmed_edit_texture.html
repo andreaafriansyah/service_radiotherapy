@@ -1,0 +1,73 @@
+<!-- start konsul_gizi_mapping_snowmed_edit_texture -->
+<style>
+    .select2-container {
+        width: 90% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+<link rel="stylesheet" type="text/css" media="screen, projection"
+    href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+<script type="text/javascript">
+    jQuery(document).ready(function () {
+        jQuery('.mapping-select2').select2({ width: '100%', allowClear: true });
+    });
+</script>
+<div class="general-container">
+    <form name="frm" method="POST"
+        action="?mod=konsul_gizi_mapping_snowmed_edit&amp;cmd=act_save_texture_snowmed&amp;{SID}" class="forms">
+        <input type="hidden" name="mbmid" value="{MBMID}">
+        <header>Mapping Bentuk Makanan</header>
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>ID Bentuk Makanan</label>
+                    <input type="text" value="{MBMID}" readonly>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Nama Bentuk Makanan</label>
+                    <input type="text" value="{NAMA_BENTUK}" readonly>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Texture Modifier</label>
+                    {COMBO_TEXTURE}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Texture Modified Food Type</label>
+                    {COMBO_FOOD_TYPE}
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Fluid Consistency Type</label>
+                    {COMBO_FLUID}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" value="Simpan" class="btn btn-primary">
+            <span class="fas fa-question-circle" title="Menyimpan mapping texture untuk bentuk makanan ini."></span>
+            <input type="button" value="Batal" class="btn btn-default" onclick="window.close();">
+            <span class="fas fa-question-circle" title="Menutup form tanpa menyimpan perubahan."></span>
+        </footer>
+    </form>
+</div>
+<!-- end konsul_gizi_mapping_snowmed_edit_texture -->

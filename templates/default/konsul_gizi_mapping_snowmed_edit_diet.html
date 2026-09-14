@@ -1,12 +1,12 @@
 <!-- start konsul_gizi_mapping_snowmed_edit_diet -->
 <style>
     .select2-container {
-        width: 100% !important;
+        width: 90% !important;
     }
 
     form fieldset div span {
-        padding: 0;
-        margin: 0;
+        padding: 0px 0;
+        margin: 0px 0;
     }
 
     .select2-container--default .select2-selection--single {
@@ -17,8 +17,8 @@
         font-size: 80%;
     }
 </style>
-<link rel="stylesheet" type="text/css" href="{RELPATH}/v5/js/plugin/select2/css/select2.min.css">
-<script src="{RELPATH}/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" type="text/css" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
 
 <div class="general-container">
     <form name="frm" id="frm" method="POST"
@@ -43,14 +43,16 @@
             <fieldset>
                 <div>
                     <label>Diet Type (SNOMED)</label>
-                    <select name="diet_type_id" id="diet_type_select">{OPT_DIET}</select>
+                    {COMBO_DIET}
                 </div>
             </fieldset>
         </div>
 
         <footer>
             <input type="submit" value="Simpan" class="btn btn-primary" name="btnSimpan" />
+            <span class="fas fa-question-circle" title="Menyimpan kode Diet Type untuk diet lokal ini."></span>
             <input type="button" value="Batal" class="btn btn-default" name="btnBatal" onclick="window.close();" />
+            <span class="fas fa-question-circle" title="Menutup form tanpa menyimpan perubahan."></span>
         </footer>
     </form>
 </div>

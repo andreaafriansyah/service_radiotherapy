@@ -298,7 +298,7 @@ function sub_controller($base)/*{{{*/
             	$base->getLang('Setup Bentuk Makanan')    		=> '?mod=konsul_gizi&cmd=setup_bentuk_makanan&' . MYSID,
 				$base->getLang('Master Item Paket')				=> '?mod=konsul_gizi&cmd=setup_paket_item&' . MYSID,
             	$base->getLang('Migrasi Paket Item Menu')		=> '?mod=konsul_gizi&cmd=migrate_paket_item&' . MYSID,
-            	$base->getLang('Mapping SNOWMED Gizi (Satu Sehat)')	=> '?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi&tab=food&' . MYSID,
+            	$base->getLang('Mapping SNOWMED Gizi (Satu Sehat)')	=> '?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi&' . MYSID,
 			)),
 
 			$bell_item => array('', '?mod=konsul_gizi&cmd=list_etiket_gizi_ranap&' . MYSID),
@@ -7492,8 +7492,36 @@ function sub_list_hasil($base)/*{{{*/
             	$isi_id_diet .= $value.":";
             }
             $isi_id_diet = substr($isi_id_diet, 0,-1);
+
+			$exclude_food_modifier_ids = $this->_nutrition_order_post_array('exclude_food_modifier_ids', 'int');
+			$normalized_exclude_ids = array();
+			foreach ($exclude_food_modifier_ids as $exclude_food_modifier_id) {
+				$exclude_food_modifier_id = (int)$exclude_food_modifier_id;
+				if ($exclude_food_modifier_id > 0) {
+					$normalized_exclude_ids[$exclude_food_modifier_id] = $exclude_food_modifier_id;
+				}
+			}
+			$exclude_food_modifier_ids = array_values($normalized_exclude_ids);
+			if (count($exclude_food_modifier_ids) > 0) {
+				$valid_exclude_ids = array();
+				$valid_exclude_rs = $base->dbQuery("SELECT id
+				                                      FROM satusehat_exclude_food_modifier_mapping
+				                                     WHERE is_active = TRUE
+				                                       AND id IN (" . implode(',', $exclude_food_modifier_ids) . ")");
+				while ($valid_exclude_rs && !$valid_exclude_rs->EOF) {
+					$valid_exclude_ids[] = (int)$valid_exclude_rs->fields['id'];
+					$valid_exclude_rs->moveNext();
+				}
+				if (count($valid_exclude_ids) != count($exclude_food_modifier_ids)) {
+					$base->db->RollBackTrans();
+					die('<script language="javascript">window.alert(\'Exclude Food Modifier tidak valid.\');window.history.back();</script>');
+				}
+			}
             
             $record = $this->P;
+			unset($record['exclude_food_modifier_ids']);
+			$idmak = $base->dbGetOne("SELECT nextval('makanan_idmak_seq')");
+			$record['idmak']		= $idmak;
 			$record['regpid']		= $regpid;
 			$record['diet']		= $isi_diet;
 			$record['mdid']		= $isi_id_diet;
@@ -7537,6 +7565,16 @@ function sub_list_hasil($base)/*{{{*/
                 $ok = $ok && $base->dbQuery($sql_copy_extra);
             }
 
+			if ($ok && count($exclude_food_modifier_ids) > 0) {
+				$exclude_values = array();
+				foreach ($exclude_food_modifier_ids as $exclude_food_modifier_id) {
+					$exclude_values[] = '(' . $idmak . ', ' . (int)$exclude_food_modifier_id . ', ' . (int)$userid . ', ' . (int)$userid . ')';
+				}
+				$ok = $base->dbQuery("INSERT INTO makanan_exclude_food_modifier
+				                         (idmak, exclude_food_modifier_id, create_id, modify_id)
+				                  VALUES " . implode(',', $exclude_values));
+			}
+
             if ($base->db->debug) {
                 $base->db->RollBackTrans();
                 die('DEBUG SYSTEM');
@@ -7565,10 +7603,13 @@ function sub_list_hasil($base)/*{{{*/
 				ORDER BY a.tanggal DESC LIMIT 1";
 		$rs = $base->dbQuery($sql);
 
+		$current_idmak = 0;
+
 		if ($rs->EOF) {
 			$norm = $nama_pasien = $noreg = $ruangan = $diagnosa = $diet = $keterangan = $alergi = $status = $bentuk_makanan = $keterangan_perawat = '';
 			$status = 0;
 		} else {
+			$current_idmak = (int)$rs->fields['idmak'];
 			$norm = $this->get_medical_record_id($rs->fields['pid']);
 			$nama_pasien = $rs->fields['nama_pasien'];
 			$noreg = $rs->fields['no_reg'];
@@ -7581,6 +7622,30 @@ function sub_list_hasil($base)/*{{{*/
       		$bentuk_makanan = $rs->fields['bentuk_makanan'];
 			$keterangan_perawat = $rs->fields['keterangan_perawat'];
 		}
+
+		$selected_exclude_ids = array();
+		if ($current_idmak > 0) {
+			$selected_exclude_rs = $base->dbQuery("SELECT exclude_food_modifier_id
+			                                           FROM makanan_exclude_food_modifier
+			                                          WHERE idmak = $current_idmak
+			                                          ORDER BY id");
+			while ($selected_exclude_rs && !$selected_exclude_rs->EOF) {
+				$selected_exclude_ids[] = $selected_exclude_rs->fields['exclude_food_modifier_id'];
+				$selected_exclude_rs->moveNext();
+			}
+		}
+		$exclude_options = $base->dbQuery("SELECT code || ' — ' || display AS name, id
+		                                    FROM satusehat_exclude_food_modifier_mapping
+		                                   WHERE is_active = TRUE
+		                                   ORDER BY display");
+		$combo_exclude_food = $exclude_options->getMenu2(
+			'exclude_food_modifier_ids',
+			$selected_exclude_ids,
+			true,
+			true,
+			0,
+			'class="textbox nutrition-select2" id="exclude_food_modifier_ids"'
+		);
 
 		$sqls = "SELECT '' AS name, 0 AS id UNION
 				SELECT 'Pasien Baru' AS name, 1 AS id UNION
@@ -7686,6 +7751,8 @@ function sub_list_hasil($base)/*{{{*/
 
 			'TITLE'		=> $base->getLang('Edit Diagnosa Diet'),
 			'CBBENTUKMAKANAN'=> $combo_bentuk,
+			'EXCLUDE_FOOD_MODIFIER' => $base->getLang('Exclude Food Modifier (Makanan yang Tidak Boleh Diberikan)'),
+			'CBEXCLUDEFOOD' => $combo_exclude_food,
 			'VREGPID'	=> $regpid,
 	      	'VFROM'   => $from,
 	      	'VCLASS'  => $from == 'makanan' ? 'thd' : 'hlf',
@@ -9225,165 +9292,127 @@ function sub_list_hasil($base)/*{{{*/
 	 * List page: 2 tab — Mapping makanan (nama_item) & Mapping diet (mst_diet).
 	 * URL: ?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi
 	 */
-	function sub_mapping_snowmed_gizi(&$base)
+	public function sub_mapping_snowmed_gizi(&$base)
 	{
-		$tab      = $this->get_var('tab',      'food',  'string');
-		$f_status = $this->get_var('f_status', '',      'string');
-		$f_search = $this->get_var('f_search', '',      'string');
+		$tab = $this->get_var('tab', 'diet', 'txt');
+		$f_status = $this->get_var('f_status', '', 'txt');
+		$f_search = $this->get_var('f_search', '', 'txt');
+		if (!in_array($tab, array('diet', 'texture'))) {
+			$tab = 'diet';
+		}
 
 		$tpl = $base->_get_tpl('konsul_gizi_mapping_snowmed.html');
-		$tpl->defineDynamicBlock(array('row_food', 'row_diet'));
+		$tpl->defineDynamicBlock(array('row_diet', 'row_texture'));
+		$status_options = $base->dbquery("SELECT '-- Semua --' AS label, ''::varchar AS id
+		                                  UNION ALL SELECT 'Sudah Dimapping', 'mapped'
+		                                  UNION ALL SELECT 'Belum Dimapping', 'unmapped'");
+		$status_combo = $status_options->getMenu2(
+			'f_status',
+			$f_status,
+			false,
+			false,
+			0,
+			'class="textbox mapping-select2" id="f_status"'
+		);
 
-		$no_food = 0;
-		$no_diet = 0;
-
-		if ($tab === 'food') {
-			$where_parts = array("pi.is_aktif = TRUE");
-			if ($f_search !== '') {
-				$where_parts[] = "pi.nama_item ILIKE '%" . pg_escape_string($f_search) . "%'";
-			}
-			if ($f_status === 'mapped') {
-				$where_parts[] = "(m.id IS NOT NULL AND (m.food_type_id IS NOT NULL OR m.nutrient_code_id IS NOT NULL))";
-			} elseif ($f_status === 'unmapped') {
-				$where_parts[] = "(m.id IS NULL OR (m.food_type_id IS NULL AND m.nutrient_code_id IS NULL))";
-			}
-			$where = "WHERE " . implode(' AND ', $where_parts);
-
-			$sql = "SELECT pi.nama_item,
-			               m.food_type_id,     ft.display AS food_type_display, ft.code AS food_type_code,
-			               m.nutrient_code_id, nu.display AS nutrient_display,  nu.code AS nutrient_code
-			          FROM mst_paket_item pi
-			          LEFT JOIN satusehat_paket_item_map m
-			                 ON LOWER(m.nama_item) = LOWER(pi.nama_item)
-			          LEFT JOIN satusehat_food_type_mapping     ft ON ft.id = m.food_type_id
-			          LEFT JOIN satusehat_nutrient_code_mapping nu ON nu.id = m.nutrient_code_id
-			          $where
-			          ORDER BY pi.kategori NULLS LAST, pi.nama_item
-			          LIMIT 1000";
-
-			$rs = $base->dbquery($sql);
-			while ($rs && !$rs->EOF) {
-				$no_food++;
-				$nama   = $rs->fields['nama_item'];
-				$isMap  = ($rs->fields['food_type_id'] !== null && $rs->fields['food_type_id'] !== '')
-				       || ($rs->fields['nutrient_code_id'] !== null && $rs->fields['nutrient_code_id'] !== '');
-
-				$edit_url = "?mod=konsul_gizi_mapping_snowmed_edit"
-				          . "&cmd=mapping_snowmed_edit_food"
-				          . "&nama_item=" . urlencode($nama)
-				          . "&" . MYSID;
-
-				$tpl->assignDynamic('row_food', array(
-					'NO'             => $no_food,
-					'NAMA_ITEM'      => htmlspecialchars($nama),
-					'FOOD_TYPE'      => htmlspecialchars(($rs->fields['food_type_code'] ? $rs->fields['food_type_code'] . ' — ' . $rs->fields['food_type_display'] : '—')),
-					'NUTRIENT_CODE'  => htmlspecialchars(($rs->fields['nutrient_code'] ? $rs->fields['nutrient_code'] . ' — ' . $rs->fields['nutrient_display'] : '—')),
-					'STATUS_LABEL'   => $isMap ? 'Mapped' : '—',
-					'STATUS_CLASS'   => $isMap ? 'mapped' : 'unmapped',
-					'EDIT_URL'       => $edit_url,
-				));
-				$tpl->parseConcatDynamic('row_food');
-				$rs->moveNext();
-			}
-		}
+		$total_data = 0;
+		$search_sql = pg_escape_string($f_search);
 
 		if ($tab === 'diet') {
 			$where_parts = array("d.is_aktif = 't'");
 			if ($f_search !== '') {
-				$where_parts[] = "d.nama_diet ILIKE '%" . pg_escape_string($f_search) . "%'";
+				$where_parts[] = "d.nama_diet ILIKE '%" . $search_sql . "%'";
 			}
 			if ($f_status === 'mapped') {
-				$where_parts[] = "(dm.id IS NOT NULL AND dm.diet_type_id IS NOT NULL)";
+				$where_parts[] = "dm.diet_type_id IS NOT NULL";
 			} elseif ($f_status === 'unmapped') {
-				$where_parts[] = "(dm.id IS NULL OR dm.diet_type_id IS NULL)";
+				$where_parts[] = "dm.diet_type_id IS NULL";
 			}
 			$where = "WHERE " . implode(' AND ', $where_parts);
 
-			$sql = "SELECT d.mdid, d.nama_diet,
-			               dm.diet_type_id,
-			               dt.code AS diet_code, dt.display AS diet_display
+			$sql = "SELECT d.mdid, d.nama_diet, dm.diet_type_id,
+			               dt.code AS mapping_code, dt.display AS mapping_display
 			          FROM mst_diet d
-			          LEFT JOIN satusehat_diet_map           dm ON dm.mdid = d.mdid
-			          LEFT JOIN satusehat_diet_type_mapping  dt ON dt.id   = dm.diet_type_id
-			          $where
-			          ORDER BY d.nama_diet
-			          LIMIT 1000";
+			          LEFT JOIN satusehat_diet_map dm ON dm.mdid = d.mdid
+			          LEFT JOIN satusehat_diet_type_mapping dt ON dt.id = dm.diet_type_id
+			         WHERE " . implode(' AND ', $where_parts) . "
+			         ORDER BY d.nama_diet
+			         LIMIT 1000";
 
 			$rs = $base->dbquery($sql);
 			while ($rs && !$rs->EOF) {
-				$no_diet++;
-				$isMap = ($rs->fields['diet_type_id'] !== null && $rs->fields['diet_type_id'] !== '');
-				$edit_url = "?mod=konsul_gizi_mapping_snowmed_edit"
-				          . "&cmd=mapping_snowmed_edit_diet"
-				          . "&mdid="     . urlencode($rs->fields['mdid'])
-				          . "&" . MYSID;
-
+				$total_data++;
+				$is_mapped = ($rs->fields['diet_type_id'] !== null && $rs->fields['diet_type_id'] !== '');
 				$tpl->assignDynamic('row_diet', array(
-					'NO'           => $no_diet,
-					'MDID'         => $rs->fields['mdid'],
-					'NAMA_DIET'    => htmlspecialchars($rs->fields['nama_diet']),
-					'DIET_TYPE'    => htmlspecialchars(($rs->fields['diet_code'] ? $rs->fields['diet_code'] . ' — ' . $rs->fields['diet_display'] : '—')),
-					'STATUS_LABEL' => $isMap ? 'Mapped' : '—',
-					'STATUS_CLASS' => $isMap ? 'mapped' : 'unmapped',
-					'EDIT_URL'     => $edit_url,
+					'NO' => $total_data,
+					'MDID' => $rs->fields['mdid'],
+					'NAMA_DIET' => htmlspecialchars($rs->fields['nama_diet'], ENT_QUOTES),
+					'DIET_TYPE' => htmlspecialchars($is_mapped ? $rs->fields['mapping_code'] . ' — ' . $rs->fields['mapping_display'] : '—', ENT_QUOTES),
+					'STATUS_LABEL' => $is_mapped ? 'Mapped' : '—',
+					'STATUS_CLASS' => $is_mapped ? 'mapped' : 'unmapped',
+					'EDIT_URL' => '?mod=konsul_gizi_mapping_snowmed_edit&cmd=mapping_snowmed_edit_diet&mdid=' . urlencode($rs->fields['mdid']) . '&' . MYSID,
 				));
 				$tpl->parseConcatDynamic('row_diet');
+				$rs->moveNext();
+			}
+		}elseif ($tab == 'texture') {
+			$where_parts = array('1=1');
+			if ($f_search !== '') {
+				$where_parts[] = "bm.bentuk_makanan ILIKE '%" . $search_sql . "%'";
+			}
+			if ($f_status === 'mapped') {
+				$where_parts[] = "(bmm.texture_modifier_id IS NOT NULL OR bmm.texture_food_type_id IS NOT NULL OR bmm.fluid_consistency_id IS NOT NULL)";
+			} elseif ($f_status === 'unmapped') {
+				$where_parts[] = "(bmm.id IS NULL OR (bmm.texture_modifier_id IS NULL AND bmm.texture_food_type_id IS NULL AND bmm.fluid_consistency_id IS NULL))";
+			}
+
+			$sql = "SELECT bm.mbmid, bm.bentuk_makanan, bmm.texture_modifier_id,
+			               bmm.texture_food_type_id, bmm.fluid_consistency_id,
+			               tm.code AS modifier_code, tm.display AS modifier_display,
+			               food_type.code AS food_type_code, food_type.display AS food_type_display,
+			               fluid.code AS fluid_code, fluid.display AS fluid_display
+			          FROM mst_bentuk_makanan bm
+			          LEFT JOIN satusehat_bentuk_makanan_map bmm ON bmm.mbmid = bm.mbmid
+			          LEFT JOIN satusehat_texture_modifier_mapping tm ON tm.id = bmm.texture_modifier_id
+			          LEFT JOIN satusehat_texture_food_type_mapping food_type ON food_type.id = bmm.texture_food_type_id
+			          LEFT JOIN satusehat_fluid_consistency_mapping fluid ON fluid.id = bmm.fluid_consistency_id
+			         WHERE " . implode(' AND ', $where_parts) . "
+			         ORDER BY bm.bentuk_makanan
+			         LIMIT 1000";
+
+			$rs = $base->dbquery($sql);
+			while ($rs && !$rs->EOF) {
+				$total_data++;
+				$is_mapped = ($rs->fields['texture_modifier_id'] !== null && $rs->fields['texture_modifier_id'] !== '') ||
+					($rs->fields['texture_food_type_id'] !== null && $rs->fields['texture_food_type_id'] !== '') ||
+					($rs->fields['fluid_consistency_id'] !== null && $rs->fields['fluid_consistency_id'] !== '');
+
+				$tpl->assignDynamic('row_texture', array(
+					'TEXTURE_NO' => $total_data,
+					'MBMID' => $rs->fields['mbmid'],
+					'NAMA_BENTUK' => htmlspecialchars($rs->fields['bentuk_makanan'], ENT_QUOTES),
+					'TEXTURE_TYPE' => htmlspecialchars($rs->fields['texture_modifier_id'] ? $rs->fields['modifier_code'] . ' — ' . $rs->fields['modifier_display'] : '—', ENT_QUOTES),
+					'TEXTURE_FOOD_TYPE' => htmlspecialchars($rs->fields['texture_food_type_id'] ? $rs->fields['food_type_code'] . ' — ' . $rs->fields['food_type_display'] : '—', ENT_QUOTES),
+					'FLUID_CONSISTENCY' => htmlspecialchars($rs->fields['fluid_consistency_id'] ? $rs->fields['fluid_code'] . ' — ' . $rs->fields['fluid_display'] : '—', ENT_QUOTES),
+					'TEXTURE_STATUS_LABEL' => $is_mapped ? 'Mapped' : '—',
+					'TEXTURE_STATUS_CLASS' => $is_mapped ? 'mapped' : 'unmapped',
+					'TEXTURE_EDIT_URL' => '?mod=konsul_gizi_mapping_snowmed_edit&cmd=mapping_snowmed_edit_texture&mbmid=' . urlencode($rs->fields['mbmid']) . '&' . MYSID,
+				));
+				$tpl->parseConcatDynamic('row_texture');
 				$rs->moveNext();
 			}
 		}
 
 		$tpl->assign(array(
-			'TAB'         => $tab,
-			'TAB_FOOD_ACT'=> $tab === 'food' ? 'snowmed-tab-active' : '',
-			'TAB_DIET_ACT'=> $tab === 'diet' ? 'snowmed-tab-active' : '',
-			'TAB_FOOD_DISP'=> $tab === 'food' ? '' : 'display:none',
-			'TAB_DIET_DISP'=> $tab === 'diet' ? '' : 'display:none',
-			'V_F_STATUS'  => htmlspecialchars($f_status, ENT_QUOTES),
+			'V_TAB' => htmlspecialchars($tab, ENT_QUOTES),
 			'V_F_SEARCH'  => htmlspecialchars($f_search, ENT_QUOTES),
-			'STAT_SEL_A'  => $f_status === ''         ? 'selected' : '',
-			'STAT_SEL_M'  => $f_status === 'mapped'   ? 'selected' : '',
-			'STAT_SEL_U'  => $f_status === 'unmapped' ? 'selected' : '',
-			'TOTAL_FOOD'  => $no_food,
-			'TOTAL_DIET'  => $no_diet,
+			'COMBO_STATUS' => $status_combo,
+			'TAB_DIET_CURRENT' => $tab == 'diet' ? 'snowmed-tab-active' : '',
+			'TAB_TEXTURE_CURRENT' => $tab == 'texture' ? 'snowmed-tab-active' : '',
+			'DISPLAY_DIET' => $tab == 'diet' ? '' : 'none',
+			'DISPLAY_TEXTURE' => $tab == 'texture' ? '' : 'none',
+			'TOTAL_DATA'  => $total_data,
 			'SID'         => MYSID,
-		));
-
-		$this->tpl = $tpl;
-	}
-
-	/**
-	 * Popup edit mapping makanan (food_type + nutrient_code) untuk satu nama_item.
-	 * URL: ?mod=konsul_gizi_mapping_snowmed_edit&cmd=mapping_snowmed_edit_food&nama_item=<X>
-	 */
-	function sub_mapping_snowmed_edit_food(&$base)
-	{
-		$nama = $this->get_var('nama_item', '', 'string');
-		if ($nama === '') {
-			die("<script>alert('Nama item kosong.');window.close();</script>");
-		}
-
-		// Fetch current mapping
-		$nama_sql = pg_escape_string($nama);
-		$rs = $base->dbquery("SELECT food_type_id, nutrient_code_id
-		                        FROM satusehat_paket_item_map
-		                       WHERE LOWER(nama_item) = LOWER('$nama_sql')");
-		$cur_food = '';
-		$cur_nutr = '';
-		if ($rs && !$rs->EOF) {
-			$cur_food = $rs->fields['food_type_id'];
-			$cur_nutr = $rs->fields['nutrient_code_id'];
-		}
-
-		// Options for Select2 (full list from reference tables)
-		$opt_food = $this->_build_food_type_options($base, $cur_food);
-		$opt_nutr = $this->_build_nutrient_options($base, $cur_nutr);
-
-		$tpl = $base->_get_tpl('konsul_gizi_mapping_snowmed_edit_food.html');
-		$tpl->assign(array(
-			'NAMA_ITEM' => htmlspecialchars($nama),
-			'OPT_FOOD'  => $opt_food,
-			'OPT_NUTR'  => $opt_nutr,
-			'SID'       => MYSID,
 		));
 
 		$this->tpl = $tpl;
@@ -9393,7 +9422,7 @@ function sub_list_hasil($base)/*{{{*/
 	 * Popup edit mapping diet (diet_type) untuk satu mdid.
 	 * URL: ?mod=konsul_gizi_mapping_snowmed_edit&cmd=mapping_snowmed_edit_diet&mdid=X
 	 */
-	function sub_mapping_snowmed_edit_diet(&$base)
+	public function sub_mapping_snowmed_edit_diet(&$base)
 	{
 		$mdid = (int)$this->get_var('mdid', 0, 'int');
 		if ($mdid <= 0) {
@@ -9412,13 +9441,28 @@ function sub_list_hasil($base)/*{{{*/
 			$cur_diet = $rs->fields['diet_type_id'];
 		}
 
-		$opt_diet = $this->_build_diet_type_options($base, $cur_diet);
+		$diet_options = $base->dbquery("SELECT code || ' — ' || display ||
+		                                         CASE WHEN COALESCE(local_name, '') <> ''
+		                                              THEN ' (' || local_name || ')'
+		                                              ELSE '' END AS label,
+		                                         id
+		                                    FROM satusehat_diet_type_mapping
+		                                   WHERE is_active = TRUE
+		                                   ORDER BY local_category NULLS LAST, display");
+		$diet_combo = $diet_options->getMenu2(
+			'diet_type_id',
+			$cur_diet,
+			true,
+			false,
+			0,
+			'class="textbox" id="diet_type_select"'
+		);
 
 		$tpl = $base->_get_tpl('konsul_gizi_mapping_snowmed_edit_diet.html');
 		$tpl->assign(array(
 			'MDID'      => $mdid,
 			'NAMA_DIET' => htmlspecialchars($nama_diet),
-			'OPT_DIET'  => $opt_diet,
+			'COMBO_DIET' => $diet_combo,
 			'SID'       => MYSID,
 		));
 
@@ -9426,42 +9470,7 @@ function sub_list_hasil($base)/*{{{*/
 	}
 
 	/** Save mapping makanan — UPSERT satusehat_paket_item_map. */
-	function sub_act_save_food_snowmed(&$base)
-	{
-		$nama    = $this->get_var('nama_item',         '', 'string');
-		$food_id = (int)$this->get_var('food_type_id', 0,  'int');
-		$nutr_id = (int)$this->get_var('nutrient_code_id', 0, 'int');
-		$uid     = (int)$_SESSION['userdata']->pid;
-
-		if ($nama === '') {
-			die("<script>alert('Nama item kosong.');history.back();</script>");
-		}
-		$nama_sql = pg_escape_string($nama);
-		$food_sql = $food_id > 0 ? $food_id : 'NULL';
-		$nutr_sql = $nutr_id > 0 ? $nutr_id : 'NULL';
-
-		$exists = (int)$base->dbGetOne("SELECT id FROM satusehat_paket_item_map WHERE LOWER(nama_item) = LOWER('$nama_sql')");
-		if ($exists > 0) {
-			$base->dbquery("UPDATE satusehat_paket_item_map
-			                   SET food_type_id = $food_sql,
-			                       nutrient_code_id = $nutr_sql,
-			                       modify_id = $uid,
-			                       modify_time = NOW()
-			                 WHERE id = $exists");
-		} else {
-			$base->dbquery("INSERT INTO satusehat_paket_item_map
-			                      (nama_item, food_type_id, nutrient_code_id, create_id, modify_id)
-			                VALUES ('$nama_sql', $food_sql, $nutr_sql, $uid, $uid)");
-		}
-
-		die("<script>
-		        if (window.opener && !window.opener.closed) window.opener.location.reload();
-		        window.close();
-		     </script>");
-	}
-
-	/** Save mapping diet — UPSERT satusehat_diet_map. */
-	function sub_act_save_diet_snowmed(&$base)
+	public function sub_act_save_diet_snowmed(&$base)
 	{
 		$mdid    = (int)$this->get_var('mdid',         0, 'int');
 		$diet_id = (int)$this->get_var('diet_type_id', 0, 'int');
@@ -9470,20 +9479,35 @@ function sub_list_hasil($base)/*{{{*/
 		if ($mdid <= 0) {
 			die("<script>alert('Diet ID tidak valid.');history.back();</script>");
 		}
-		$diet_sql = $diet_id > 0 ? $diet_id : 'NULL';
-
-		$exists = (int)$base->dbGetOne("SELECT id FROM satusehat_diet_map WHERE mdid = $mdid");
-		if ($exists > 0) {
-			$base->dbquery("UPDATE satusehat_diet_map
-			                   SET diet_type_id = $diet_sql,
-			                       modify_id = $uid,
-			                       modify_time = NOW()
-			                 WHERE id = $exists");
-		} else {
-			$base->dbquery("INSERT INTO satusehat_diet_map
-			                      (mdid, diet_type_id, create_id, modify_id)
-			                VALUES ($mdid, $diet_sql, $uid, $uid)");
+		if ($diet_id > 0 && !(int)$base->dbGetOne("SELECT id FROM satusehat_diet_type_mapping WHERE id = $diet_id AND is_active = TRUE")) {
+			die("<script>alert('Diet Type tidak valid.');history.back();</script>");
 		}
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+		$record = array(
+			'diet_type_id' => $diet_id > 0 ? $diet_id : null,
+			'modify_id' => $uid,
+			'modify_time' => date('Y-m-d H:i:s'),
+		);
+		$current = $base->dbquery("SELECT * FROM satusehat_diet_map WHERE mdid = $mdid");
+		if ($current && !$current->EOF) {
+			$save_sql = $base->db->GetUpdateSQL($current, $record);
+		} else {
+			$record['mdid'] = $mdid;
+			$record['create_id'] = $uid;
+			$record['create_time'] = date('Y-m-d H:i:s');
+			$structure = $base->dbquery("SELECT * FROM satusehat_diet_map WHERE 1=2");
+			$save_sql = $base->db->GetInsertSQL($structure, $record);
+		}
+		$ok = $save_sql ? $base->dbquery($save_sql) : true;
+		if (!$ok) {
+			$base->db->rollBackTrans();
+			$base->kcfg['soft_error'] = false;
+			die("<script>alert('Mapping diet gagal disimpan.');history.back();</script>");
+		}
+		$base->db->commitTrans();
+		$base->kcfg['soft_error'] = false;
 
 		die("<script>
 		        if (window.opener && !window.opener.closed) window.opener.location.reload();
@@ -9491,65 +9515,498 @@ function sub_list_hasil($base)/*{{{*/
 		     </script>");
 	}
 
-	/** Build <option> list dari satusehat_food_type_mapping. */
-	function _build_food_type_options(&$base, $selected_id)
+	/** Popup edit mapping mst_bentuk_makanan ke texture modifier. */
+	public function sub_mapping_snowmed_edit_texture(&$base)
 	{
-		$selected_id = (int)$selected_id;
-		$opt = '<option value="">— Pilih Food Type —</option>';
-		$rs  = $base->dbquery("SELECT id, code, display, local_name, local_category
-		                         FROM satusehat_food_type_mapping
-		                        WHERE is_active = TRUE
-		                        ORDER BY local_category NULLS LAST, display");
-		while ($rs && !$rs->EOF) {
-			$id  = (int)$rs->fields['id'];
-			$sel = $id === $selected_id ? 'selected' : '';
-			$lbl = htmlspecialchars($rs->fields['code'] . ' — ' . $rs->fields['display']
-			       . ($rs->fields['local_name'] ? ' (' . $rs->fields['local_name'] . ')' : ''));
-			$opt .= "<option value=\"$id\" $sel>$lbl</option>";
-			$rs->moveNext();
+		$mbmid = (int)$this->get_var('mbmid', 0, 'int');
+		if ($mbmid <= 0) {
+			die("<script>alert('ID bentuk makanan tidak valid.');window.close();</script>");
 		}
-		return $opt;
+
+		$local = $base->dbquery("SELECT bentuk_makanan FROM mst_bentuk_makanan WHERE mbmid = $mbmid");
+		if (!$local || $local->EOF) {
+			die("<script>alert('Bentuk makanan tidak ditemukan.');window.close();</script>");
+		}
+
+		$current = $base->dbquery("SELECT texture_modifier_id, texture_food_type_id, fluid_consistency_id
+		                             FROM satusehat_bentuk_makanan_map
+		                            WHERE mbmid = $mbmid");
+		$current_data = ($current && !$current->EOF) ? $current->fields : array();
+		$options = $base->dbquery("SELECT code || ' — ' || display AS label, id
+		                             FROM satusehat_texture_modifier_mapping
+		                            WHERE is_active = TRUE
+		                            ORDER BY display");
+		$combo = $options->getMenu2('texture_modifier_id', $this->_array_value($current_data, 'texture_modifier_id'), true, false, 0, 'class="textbox mapping-select2" id="texture_modifier_id"');
+		$food_options = $base->dbquery("SELECT code || ' — ' || display AS label, id
+		                                  FROM satusehat_texture_food_type_mapping
+		                                 WHERE is_active = TRUE
+		                                 ORDER BY display");
+		$food_combo = $food_options->getMenu2('texture_food_type_id', $this->_array_value($current_data, 'texture_food_type_id'), true, false, 0, 'class="textbox mapping-select2" id="texture_food_type_id"');
+		$fluid_options = $base->dbquery("SELECT code || ' — ' || display AS label, id
+		                                   FROM satusehat_fluid_consistency_mapping
+		                                  WHERE is_active = TRUE
+		                                  ORDER BY display");
+		$fluid_combo = $fluid_options->getMenu2('fluid_consistency_id', $this->_array_value($current_data, 'fluid_consistency_id'), true, false, 0, 'class="textbox mapping-select2" id="fluid_consistency_id"');
+
+		$tpl = $base->_get_tpl('konsul_gizi_mapping_snowmed_edit_texture.html');
+		$tpl->assign(array(
+			'MBMID' => $mbmid,
+			'NAMA_BENTUK' => htmlspecialchars($local->fields['bentuk_makanan'], ENT_QUOTES),
+			'COMBO_TEXTURE' => $combo,
+			'COMBO_FOOD_TYPE' => $food_combo,
+			'COMBO_FLUID' => $fluid_combo,
+			'SID' => MYSID,
+		));
+		$this->tpl = $tpl;
 	}
 
-	/** Build <option> list dari satusehat_nutrient_code_mapping. */
-	function _build_nutrient_options(&$base, $selected_id)
+	/** Save mapping mst_bentuk_makanan ke texture modifier. */
+	public function sub_act_save_texture_snowmed(&$base)
 	{
-		$selected_id = (int)$selected_id;
-		$opt = '<option value="">— Pilih Nutrient Code —</option>';
-		$rs  = $base->dbquery("SELECT id, code, display, local_name, local_category
-		                         FROM satusehat_nutrient_code_mapping
-		                        WHERE is_active = TRUE
-		                        ORDER BY local_category NULLS LAST, display");
-		while ($rs && !$rs->EOF) {
-			$id  = (int)$rs->fields['id'];
-			$sel = $id === $selected_id ? 'selected' : '';
-			$lbl = htmlspecialchars($rs->fields['code'] . ' — ' . $rs->fields['display']
-			       . ($rs->fields['local_name'] ? ' (' . $rs->fields['local_name'] . ')' : ''));
-			$opt .= "<option value=\"$id\" $sel>$lbl</option>";
-			$rs->moveNext();
+		$mbmid = (int)$this->get_var('mbmid', 0, 'int');
+		$texture_id = (int)$this->get_var('texture_modifier_id', 0, 'int');
+		$food_type_id = (int)$this->get_var('texture_food_type_id', 0, 'int');
+		$fluid_id = (int)$this->get_var('fluid_consistency_id', 0, 'int');
+		$user_id = (int)$_SESSION['userdata']->pid;
+		if ($mbmid <= 0 || !(int)$base->dbGetOne("SELECT mbmid FROM mst_bentuk_makanan WHERE mbmid = $mbmid")) {
+			die("<script>alert('Bentuk makanan tidak valid.');history.back();</script>");
 		}
-		return $opt;
+		if ($texture_id > 0 && !(int)$base->dbGetOne("SELECT id FROM satusehat_texture_modifier_mapping WHERE id = $texture_id AND is_active = TRUE")) {
+			die("<script>alert('Texture Modifier tidak valid.');history.back();</script>");
+		}
+		if ($food_type_id > 0 && !(int)$base->dbGetOne("SELECT id FROM satusehat_texture_food_type_mapping WHERE id = $food_type_id AND is_active = TRUE")) {
+			die("<script>alert('Texture Modified Food Type tidak valid.');history.back();</script>");
+		}
+		if ($fluid_id > 0 && !(int)$base->dbGetOne("SELECT id FROM satusehat_fluid_consistency_mapping WHERE id = $fluid_id AND is_active = TRUE")) {
+			die("<script>alert('Fluid Consistency Type tidak valid.');history.back();</script>");
+		}
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+		$record = array(
+			'texture_modifier_id' => $texture_id > 0 ? $texture_id : null,
+			'texture_food_type_id' => $food_type_id > 0 ? $food_type_id : null,
+			'fluid_consistency_id' => $fluid_id > 0 ? $fluid_id : null,
+			'modify_id' => $user_id,
+			'modify_time' => date('Y-m-d H:i:s'),
+		);
+		$current = $base->dbquery("SELECT * FROM satusehat_bentuk_makanan_map WHERE mbmid = $mbmid");
+		if ($current && !$current->EOF) {
+			$save_sql = $base->db->GetUpdateSQL($current, $record);
+		} else {
+			$record['mbmid'] = $mbmid;
+			$record['create_id'] = $user_id;
+			$record['create_time'] = date('Y-m-d H:i:s');
+			$structure = $base->dbquery("SELECT * FROM satusehat_bentuk_makanan_map WHERE 1=2");
+			$save_sql = $base->db->GetInsertSQL($structure, $record);
+		}
+		$ok = $save_sql ? $base->dbquery($save_sql) : true;
+		if (!$ok) {
+			$base->db->rollBackTrans();
+			$base->kcfg['soft_error'] = false;
+			die("<script>alert('Mapping bentuk makanan gagal disimpan.');history.back();</script>");
+		}
+		$base->db->commitTrans();
+		$base->kcfg['soft_error'] = false;
+		die("<script>if (window.opener && !window.opener.closed) window.opener.location.reload();window.close();</script>");
 	}
 
-	/** Build <option> list dari satusehat_diet_type_mapping. */
-	function _build_diet_type_options(&$base, $selected_id)
+	/** Form data sumber NutritionOrder.enteralFormula untuk satu registrasi. */
+	public function sub_nutrition_order_enteral_input(&$base)
 	{
-		$selected_id = (int)$selected_id;
-		$opt = '<option value="">— Pilih Diet Type —</option>';
-		$rs  = $base->dbquery("SELECT id, code, display, local_name, local_category
-		                         FROM satusehat_diet_type_mapping
-		                        WHERE is_active = TRUE
-		                        ORDER BY local_category NULLS LAST, display");
-		while ($rs && !$rs->EOF) {
-			$id  = (int)$rs->fields['id'];
-			$sel = $id === $selected_id ? 'selected' : '';
-			$lbl = htmlspecialchars($rs->fields['code'] . ' — ' . $rs->fields['display']
-			       . ($rs->fields['local_name'] ? ' (' . $rs->fields['local_name'] . ')' : ''));
-			$opt .= "<option value=\"$id\" $sel>$lbl</option>";
-			$rs->moveNext();
+		$regpid = (int)$this->get_var('regpid', 0, 'int');
+		if ($regpid <= 0) {
+			die("<script>alert('Registrasi pasien tidak valid.');window.close();</script>");
 		}
-		return $opt;
+
+		$patient = $base->dbquery("SELECT reg.regpid, reg.pid, format_rm(reg.pid) AS medical_record_no,
+		                                      TRIM(COALESCE(person.name_real, '') || ' ' || COALESCE(person.name_marga, '')) AS patient_name
+		                                 FROM regpatient reg
+		                                 JOIN person ON person.pid = reg.pid
+		                                WHERE reg.regpid = $regpid");
+		if (!$patient || $patient->EOF) {
+			die("<script>alert('Registrasi pasien tidak ditemukan.');window.close();</script>");
+		}
+
+		$formula_options = $this->_nutrition_order_options(
+			$base->dbquery("SELECT id, code || ' — ' || display AS label
+			                  FROM satusehat_nutrition_product_type_mapping
+			                 WHERE usage_type = 'enteral' AND is_active = TRUE
+			                 ORDER BY display")
+		);
+		$route_options = $this->_nutrition_order_options(
+			$base->dbquery("SELECT id, code || ' — ' || display AS label
+			                  FROM satusehat_enteral_route_mapping
+			                 WHERE is_active = TRUE
+			                 ORDER BY display")
+		);
+		$additive_options = $this->_nutrition_order_options(
+			$base->dbquery("SELECT id, code || ' — ' || display AS label
+			                  FROM satusehat_enteral_additive_type_mapping
+			                 WHERE is_active = TRUE
+			                 ORDER BY display")
+		);
+		$rate_options = array(
+			array('id' => 'quantity', 'label' => 'Quantity'),
+			array('id' => 'ratio', 'label' => 'Ratio'),
+		);
+
+		$enteral = $base->dbquery("SELECT *
+		                              FROM gizi_nutrition_order_enteral
+		                             WHERE regpid = $regpid");
+		$enteral_data = ($enteral && !$enteral->EOF) ? $enteral->fields : array();
+
+		$tpl = $base->_get_tpl('konsul_gizi_nutrition_order_enteral_input.html');
+		$tpl->defineDynamicBlock(array('row_administration', 'row_additive'));
+		$tpl->assign(array(
+			'REGPID' => $regpid,
+			'MEDICAL_RECORD_NO' => htmlspecialchars($patient->fields['medical_record_no'], ENT_QUOTES),
+			'PATIENT_NAME' => htmlspecialchars($patient->fields['patient_name'], ENT_QUOTES),
+			'FORMULA_TYPE_COMBO' => $this->_nutrition_order_select('formula_type_id', $formula_options, $this->_array_value($enteral_data, 'formula_type_id'), 'Pilih jenis formula'),
+			'PRODUCT_NAME' => htmlspecialchars($this->_array_value($enteral_data, 'product_name'), ENT_QUOTES),
+			'CALORIC_DENSITY_VALUE' => htmlspecialchars($this->_array_value($enteral_data, 'caloric_density_value'), ENT_QUOTES),
+			'ROUTE_COMBO' => $this->_nutrition_order_select('route_id', $route_options, $this->_array_value($enteral_data, 'route_id'), 'Pilih rute pemberian'),
+			'MAX_VOLUME_VALUE' => htmlspecialchars($this->_array_value($enteral_data, 'max_volume_value'), ENT_QUOTES),
+			'MAX_VOLUME_CODE' => htmlspecialchars($this->_array_value($enteral_data, 'max_volume_code'), ENT_QUOTES),
+			'MAX_VOLUME_UNIT' => htmlspecialchars($this->_array_value($enteral_data, 'max_volume_unit'), ENT_QUOTES),
+			'ADMINISTRATION_INSTRUCTION' => htmlspecialchars($this->_array_value($enteral_data, 'administration_instruction'), ENT_QUOTES),
+			'SID' => MYSID,
+		));
+
+		$administrations = false;
+		if (!empty($enteral_data['gnoeid'])) {
+			$gnoeid = (int)$enteral_data['gnoeid'];
+			$administrations = $base->dbquery("SELECT *
+			                                      FROM gizi_nutrition_order_enteral_administration
+			                                     WHERE gnoeid = $gnoeid
+			                                     ORDER BY gnoeaid");
+		}
+
+		$row_number = 0;
+		while ($administrations && !$administrations->EOF) {
+			$row_number++;
+			$this->_assign_enteral_administration_row($tpl, $administrations->fields, $rate_options, $row_number);
+			$administrations->moveNext();
+		}
+		if ($row_number == 0) {
+			$this->_assign_enteral_administration_row($tpl, array(), $rate_options, 1);
+		}
+
+		$additives = false;
+		if (!empty($enteral_data['gnoeid'])) {
+			$gnoeid = (int)$enteral_data['gnoeid'];
+			$additives = $base->dbquery("SELECT *
+			                              FROM gizi_nutrition_order_enteral_additive
+			                             WHERE gnoeid = $gnoeid
+			                             ORDER BY gnoeaddid");
+		}
+		$additive_number = 0;
+		while ($additives && !$additives->EOF) {
+			$additive_number++;
+			$this->_assign_enteral_additive_row($tpl, $additives->fields, $additive_options, $additive_number);
+			$additives->moveNext();
+		}
+		if ($additive_number == 0) {
+			$this->_assign_enteral_additive_row($tpl, array(), $additive_options, 1);
+		}
+
+		$this->tpl = $tpl;
 	}
+
+	/** Simpan data sumber enteralFormula; tidak melakukan pengiriman FHIR. */
+	public function sub_act_save_nutrition_order_enteral(&$base)
+	{
+		$regpid = (int)$this->get_var('regpid', 0, 'int');
+		$formula_type_id = (int)$this->get_var('formula_type_id', 0, 'int');
+		$product_name = trim($this->get_var('product_name', '', 'txt'));
+		$caloric_density_value = $this->_nutrition_order_decimal($this->get_var('caloric_density_value', null, ''));
+		$route_id = (int)$this->get_var('route_id', 0, 'int');
+		$max_volume_value = $this->_nutrition_order_decimal($this->get_var('max_volume_value', null, ''));
+		$max_volume_code = trim($this->get_var('max_volume_code', '', 'txt'));
+		$max_volume_unit = trim($this->get_var('max_volume_unit', '', 'txt'));
+		$administration_instruction = trim($this->get_var('administration_instruction', '', 'txt'));
+		$delete_enteral = $this->get_var('delete_enteral', '', 'txt') == 't';
+		$user_id = (int)$_SESSION['userdata']->pid;
+
+		$quantity_values = $this->_nutrition_order_post_array('quantity_value');
+		$quantity_codes = $this->_nutrition_order_post_array('quantity_code', 'txt');
+		$quantity_units = $this->_nutrition_order_post_array('quantity_unit', 'txt');
+		$rate_types = $this->_nutrition_order_post_array('rate_type', 'txt');
+		$rate_quantity_values = $this->_nutrition_order_post_array('rate_quantity_value');
+		$rate_quantity_codes = $this->_nutrition_order_post_array('rate_quantity_code', 'txt');
+		$rate_quantity_units = $this->_nutrition_order_post_array('rate_quantity_unit', 'txt');
+		$rate_numerator_values = $this->_nutrition_order_post_array('rate_numerator_value');
+		$rate_numerator_codes = $this->_nutrition_order_post_array('rate_numerator_code', 'txt');
+		$rate_numerator_units = $this->_nutrition_order_post_array('rate_numerator_unit', 'txt');
+		$rate_denominator_values = $this->_nutrition_order_post_array('rate_denominator_value');
+		$rate_denominator_codes = $this->_nutrition_order_post_array('rate_denominator_code', 'txt');
+		$rate_denominator_units = $this->_nutrition_order_post_array('rate_denominator_unit', 'txt');
+		$additive_type_ids = $this->_nutrition_order_post_array('additive_type_id', 'int');
+		$additive_product_names = $this->_nutrition_order_post_array('additive_product_name', 'txt');
+
+		if ($regpid <= 0 || !(int)$base->dbGetOne("SELECT regpid FROM regpatient WHERE regpid = $regpid")) {
+			die("<script>alert('Registrasi pasien tidak valid.');history.back();</script>");
+		}
+		if ($formula_type_id > 0 && !(int)$base->dbGetOne("SELECT id FROM satusehat_nutrition_product_type_mapping WHERE id = $formula_type_id AND usage_type = 'enteral' AND is_active = TRUE")) {
+			die("<script>alert('Jenis formula enteral tidak valid.');history.back();</script>");
+		}
+		if ($route_id > 0 && !(int)$base->dbGetOne("SELECT id FROM satusehat_enteral_route_mapping WHERE id = $route_id AND is_active = TRUE")) {
+			die("<script>alert('Rute pemberian tidak valid.');history.back();</script>");
+		}
+		$allowed_additive_ids = array();
+		$allowed_additives = $base->dbquery("SELECT id FROM satusehat_enteral_additive_type_mapping WHERE is_active = TRUE");
+		while ($allowed_additives && !$allowed_additives->EOF) {
+			$allowed_additive_ids[(int)$allowed_additives->fields['id']] = true;
+			$allowed_additives->moveNext();
+		}
+
+		$current = $base->dbquery("SELECT * FROM gizi_nutrition_order_enteral WHERE regpid = $regpid");
+		$has_current = ($current && !$current->EOF);
+		$has_enteral_data = $formula_type_id > 0 || $product_name !== '' || $caloric_density_value !== null ||
+			$route_id > 0 || $max_volume_value !== null || $max_volume_code !== '' ||
+			$max_volume_unit !== '' || $administration_instruction !== '';
+
+		$administration_rows = array();
+		$row_count = max(
+			count($quantity_values), count($quantity_codes), count($quantity_units), count($rate_types),
+			count($rate_quantity_values), count($rate_quantity_codes), count($rate_quantity_units),
+			count($rate_numerator_values), count($rate_numerator_codes), count($rate_numerator_units),
+			count($rate_denominator_values), count($rate_denominator_codes), count($rate_denominator_units)
+		);
+		for ($i = 0; $i < $row_count; $i++) {
+			$rate_type = $this->_array_value($rate_types, $i);
+			if (!in_array($rate_type, array('quantity', 'ratio'))) {
+				$rate_type = null;
+			}
+			$row = array(
+				'quantity_value' => $this->_nutrition_order_decimal($this->_array_value($quantity_values, $i)),
+				'quantity_code' => trim($this->_array_value($quantity_codes, $i)),
+				'quantity_unit' => trim($this->_array_value($quantity_units, $i)),
+				'rate_type' => $rate_type,
+				'rate_quantity_value' => null,
+				'rate_quantity_code' => null,
+				'rate_quantity_unit' => null,
+				'rate_numerator_value' => null,
+				'rate_numerator_code' => null,
+				'rate_numerator_unit' => null,
+				'rate_denominator_value' => null,
+				'rate_denominator_code' => null,
+				'rate_denominator_unit' => null,
+			);
+			if ($rate_type == 'quantity') {
+				$row['rate_quantity_value'] = $this->_nutrition_order_decimal($this->_array_value($rate_quantity_values, $i));
+				$row['rate_quantity_code'] = trim($this->_array_value($rate_quantity_codes, $i));
+				$row['rate_quantity_unit'] = trim($this->_array_value($rate_quantity_units, $i));
+			} elseif ($rate_type == 'ratio') {
+				$row['rate_numerator_value'] = $this->_nutrition_order_decimal($this->_array_value($rate_numerator_values, $i));
+				$row['rate_numerator_code'] = trim($this->_array_value($rate_numerator_codes, $i));
+				$row['rate_numerator_unit'] = trim($this->_array_value($rate_numerator_units, $i));
+				$row['rate_denominator_value'] = $this->_nutrition_order_decimal($this->_array_value($rate_denominator_values, $i));
+				$row['rate_denominator_code'] = trim($this->_array_value($rate_denominator_codes, $i));
+				$row['rate_denominator_unit'] = trim($this->_array_value($rate_denominator_units, $i));
+			}
+			$row_has_data = $row['quantity_value'] !== null || $row['quantity_code'] !== '' || $row['quantity_unit'] !== '' ||
+				$row['rate_type'] !== null || $row['rate_quantity_value'] !== null || $row['rate_quantity_code'] !== null ||
+				$row['rate_quantity_unit'] !== null || $row['rate_numerator_value'] !== null || $row['rate_numerator_code'] !== null ||
+				$row['rate_numerator_unit'] !== null || $row['rate_denominator_value'] !== null ||
+				$row['rate_denominator_code'] !== null || $row['rate_denominator_unit'] !== null;
+			if ($row_has_data) {
+				$administration_rows[] = $row;
+			}
+		}
+
+		$additive_rows = array();
+		$additive_count = max(count($additive_type_ids), count($additive_product_names));
+		for ($i = 0; $i < $additive_count; $i++) {
+			$additive_type_id = (int)$this->_array_value($additive_type_ids, $i);
+			$additive_product_name = trim($this->_array_value($additive_product_names, $i));
+			if ($additive_type_id <= 0 && $additive_product_name === '') {
+				continue;
+			}
+			if ($additive_type_id > 0 && !isset($allowed_additive_ids[$additive_type_id])) {
+				die("<script>alert('Jenis additive enteral tidak valid.');history.back();</script>");
+			}
+			$additive_rows[] = array(
+				'additive_type_id' => $additive_type_id > 0 ? $additive_type_id : null,
+				'product_name' => $additive_product_name !== '' ? $additive_product_name : null,
+			);
+		}
+
+		if (!$delete_enteral && !$has_enteral_data && count($administration_rows) == 0 && count($additive_rows) == 0) {
+			die("<script>alert('Isi minimal satu data enteral atau pilih Hapus Data Enteral.');history.back();</script>");
+		}
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+		$ok = true;
+		if ($delete_enteral) {
+			$ok = $base->dbquery("DELETE FROM gizi_nutrition_order_enteral WHERE regpid = $regpid");
+		} else {
+			$record = array(
+				'formula_type_id' => $formula_type_id > 0 ? $formula_type_id : null,
+				'product_name' => $product_name !== '' ? $product_name : null,
+				'caloric_density_value' => $caloric_density_value,
+				'route_id' => $route_id > 0 ? $route_id : null,
+				'max_volume_value' => $max_volume_value,
+				'max_volume_code' => $max_volume_code !== '' ? $max_volume_code : null,
+				'max_volume_unit' => $max_volume_unit !== '' ? $max_volume_unit : null,
+				'administration_instruction' => $administration_instruction !== '' ? $administration_instruction : null,
+				'modify_id' => $user_id,
+				'modify_time' => date('Y-m-d H:i:s'),
+			);
+			if ($has_current) {
+				$save_sql = $base->db->GetUpdateSQL($current, $record);
+			} else {
+				$record['regpid'] = $regpid;
+				$record['create_id'] = $user_id;
+				$record['create_time'] = date('Y-m-d H:i:s');
+				$parent_structure = $base->dbquery("SELECT * FROM gizi_nutrition_order_enteral WHERE 1=2");
+				$save_sql = $base->db->GetInsertSQL($parent_structure, $record);
+			}
+			if ($save_sql) {
+				$ok = $base->dbquery($save_sql);
+			} elseif (!$has_current) {
+				$ok = false;
+			}
+
+			if ($ok) {
+				$gnoeid = (int)$base->dbGetOne("SELECT gnoeid FROM gizi_nutrition_order_enteral WHERE regpid = $regpid");
+				$ok = $gnoeid > 0;
+			}
+			if ($ok) {
+				$ok = $base->dbquery("DELETE FROM gizi_nutrition_order_enteral_administration WHERE gnoeid = $gnoeid");
+				$administration_structure = $base->dbquery("SELECT * FROM gizi_nutrition_order_enteral_administration WHERE 1=2");
+				foreach ($administration_rows as $row) {
+					$row['gnoeid'] = $gnoeid;
+					$row['create_id'] = $user_id;
+					$row['create_time'] = date('Y-m-d H:i:s');
+					$row['modify_id'] = $user_id;
+					$row['modify_time'] = date('Y-m-d H:i:s');
+					$administration_sql = $base->db->GetInsertSQL($administration_structure, $row);
+					if (!$administration_sql || !$base->dbquery($administration_sql)) {
+						$ok = false;
+						break;
+					}
+				}
+			}
+			if ($ok) {
+				$ok = $base->dbquery("DELETE FROM gizi_nutrition_order_enteral_additive WHERE gnoeid = $gnoeid");
+				$additive_structure = $base->dbquery("SELECT * FROM gizi_nutrition_order_enteral_additive WHERE 1=2");
+				foreach ($additive_rows as $row) {
+					$row['gnoeid'] = $gnoeid;
+					$row['create_id'] = $user_id;
+					$row['create_time'] = date('Y-m-d H:i:s');
+					$row['modify_id'] = $user_id;
+					$row['modify_time'] = date('Y-m-d H:i:s');
+					$additive_sql = $base->db->GetInsertSQL($additive_structure, $row);
+					if (!$additive_sql || !$base->dbquery($additive_sql)) {
+						$ok = false;
+						break;
+					}
+				}
+			}
+		}
+
+		if (!$ok) {
+			$base->db->rollBackTrans();
+			$base->kcfg['soft_error'] = false;
+			die("<script>alert('Data enteral gagal disimpan.');history.back();</script>");
+		}
+		$base->db->commitTrans();
+		$base->kcfg['soft_error'] = false;
+		die("<script>if (window.opener && !window.opener.closed) window.opener.location.reload();window.close();</script>");
+	}
+
+	/** Ubah recordset id/label menjadi array agar tidak ada query di dalam loop form. */
+	protected function _nutrition_order_options($recordset)
+	{
+		$options = array();
+		while ($recordset && !$recordset->EOF) {
+			$options[] = array(
+				'id' => $recordset->fields['id'],
+				'label' => $recordset->fields['label'],
+			);
+			$recordset->moveNext();
+		}
+		return $options;
+	}
+
+	/** Bangun select dari opsi yang telah dimuat ke memori. */
+	protected function _nutrition_order_select($name, $options, $selected, $placeholder)
+	{
+		$html = '<select name="' . htmlspecialchars($name, ENT_QUOTES) . '" class="textbox">';
+		$html .= '<option value="">— ' . htmlspecialchars($placeholder, ENT_QUOTES) . ' —</option>';
+		foreach ($options as $option) {
+			$is_selected = (string)$option['id'] === (string)$selected ? ' selected' : '';
+			$html .= '<option value="' . htmlspecialchars($option['id'], ENT_QUOTES) . '"' . $is_selected . '>'
+				. htmlspecialchars($option['label'], ENT_QUOTES) . '</option>';
+		}
+		$html .= '</select>';
+		return $html;
+	}
+
+	/** Assign satu baris administration enteral. */
+	protected function _assign_enteral_administration_row(&$tpl, $data, $rate_options, $row_number)
+	{
+		$tpl->assignDynamic('row_administration', array(
+			'ADMIN_NO' => $row_number,
+			'QUANTITY_VALUE' => htmlspecialchars($this->_array_value($data, 'quantity_value'), ENT_QUOTES),
+			'QUANTITY_CODE' => htmlspecialchars($this->_array_value($data, 'quantity_code'), ENT_QUOTES),
+			'QUANTITY_UNIT' => htmlspecialchars($this->_array_value($data, 'quantity_unit'), ENT_QUOTES),
+			'RATE_TYPE_COMBO' => $this->_nutrition_order_select('rate_type[]', $rate_options, $this->_array_value($data, 'rate_type'), 'Pilih tipe rate'),
+			'RATE_QUANTITY_VALUE' => htmlspecialchars($this->_array_value($data, 'rate_quantity_value'), ENT_QUOTES),
+			'RATE_QUANTITY_CODE' => htmlspecialchars($this->_array_value($data, 'rate_quantity_code'), ENT_QUOTES),
+			'RATE_QUANTITY_UNIT' => htmlspecialchars($this->_array_value($data, 'rate_quantity_unit'), ENT_QUOTES),
+			'RATE_NUMERATOR_VALUE' => htmlspecialchars($this->_array_value($data, 'rate_numerator_value'), ENT_QUOTES),
+			'RATE_NUMERATOR_CODE' => htmlspecialchars($this->_array_value($data, 'rate_numerator_code'), ENT_QUOTES),
+			'RATE_NUMERATOR_UNIT' => htmlspecialchars($this->_array_value($data, 'rate_numerator_unit'), ENT_QUOTES),
+			'RATE_DENOMINATOR_VALUE' => htmlspecialchars($this->_array_value($data, 'rate_denominator_value'), ENT_QUOTES),
+			'RATE_DENOMINATOR_CODE' => htmlspecialchars($this->_array_value($data, 'rate_denominator_code'), ENT_QUOTES),
+			'RATE_DENOMINATOR_UNIT' => htmlspecialchars($this->_array_value($data, 'rate_denominator_unit'), ENT_QUOTES),
+		));
+		$tpl->parseConcatDynamic('row_administration');
+	}
+
+	/** Assign satu baris additive formula enteral. */
+	protected function _assign_enteral_additive_row(&$tpl, $data, $additive_options, $row_number)
+	{
+		$tpl->assignDynamic('row_additive', array(
+			'ADDITIVE_NO' => $row_number,
+			'ADDITIVE_TYPE_COMBO' => $this->_nutrition_order_select('additive_type_id[]', $additive_options, $this->_array_value($data, 'additive_type_id'), 'Pilih jenis additive'),
+			'ADDITIVE_PRODUCT_NAME' => htmlspecialchars($this->_array_value($data, 'product_name'), ENT_QUOTES),
+		));
+		$tpl->parseConcatDynamic('row_additive');
+	}
+
+	/** Ambil nilai array dengan fallback string kosong. */
+	protected function _array_value($data, $key)
+	{
+		return is_array($data) && isset($data[$key]) ? $data[$key] : '';
+	}
+
+	/** Normalisasi decimal dari form; mendukung koma sebagai pemisah desimal. */
+	protected function _nutrition_order_decimal($value)
+	{
+		if ($value === null || trim((string)$value) === '') {
+			return null;
+		}
+		$value = str_replace(',', '.', trim((string)$value));
+		if (!is_numeric($value) || (float)$value < 0) {
+			die("<script>alert('Nilai quantity harus berupa angka nol atau lebih.');history.back();</script>");
+		}
+		return (float)$value;
+	}
+
+	/** Ambil POST array secara defensif dan sanitasi setiap elemen. */
+	protected function _nutrition_order_post_array($key, $type = '')
+	{
+		$values = $this->get_var($key, array(), '');
+		if (!is_array($values)) {
+			return array();
+		}
+		return $type !== '' ? $this->safe_sql($values, $type, true) : $values;
+	}
+
 
 	/**
 	 * AJAX: search master mst_paket_item untuk Select2.

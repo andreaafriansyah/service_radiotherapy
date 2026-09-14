@@ -34,33 +34,57 @@
         color: #C62828;
         font-weight: bold;
     }
+
+    .select2-container {
+        width: 90% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
 </style>
+<link rel="stylesheet" type="text/css" media="screen, projection"
+    href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+<script type="text/javascript">
+    jQuery(document).ready(function () {
+        jQuery('.mapping-select2').select2({
+            width: '100%',
+            minimumResultsForSearch: Infinity
+        });
+    });
+</script>
 
 <div class="general-container">
+    <header>Mapping SNOMED SATUSEHAT</header>
+    <div class="snowmed-tab-bar">
+        <a class="snowmed-tab {TAB_DIET_CURRENT}"
+            href="?mod=konsul_gizi_mapping_snowmed&amp;cmd=mapping_snowmed_gizi&amp;tab=diet&amp;{SID}">Diet</a>
+        <a class="snowmed-tab {TAB_TEXTURE_CURRENT}"
+            href="?mod=konsul_gizi_mapping_snowmed&amp;cmd=mapping_snowmed_gizi&amp;tab=texture&amp;{SID}">Bentuk
+            Makanan</a>
+    </div>
+
     <form name="frm_filter" method="GET" action="?" class="forms">
         <input type="hidden" name="mod" value="konsul_gizi_mapping_snowmed">
         <input type="hidden" name="cmd" value="mapping_snowmed_gizi">
-        <input type="hidden" name="tab" value="{TAB}">
+        <input type="hidden" name="tab" value="{V_TAB}">
         <input type="hidden" name="DEVNASRUL" value="{SID}">
-
-        <header>Mapping Snowmed (Satu Sehat)</header>
-
-        <div class="snowmed-tab-bar">
-            <a class="snowmed-tab {TAB_FOOD_ACT}"
-                href="?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi&tab=food&{SID}">Makanan (Paket Item)</a>
-            <a class="snowmed-tab {TAB_DIET_ACT}"
-                href="?mod=konsul_gizi_mapping_snowmed&cmd=mapping_snowmed_gizi&tab=diet&{SID}">Diet</a>
-        </div>
 
         <div class="form-bg padding-10">
             <fieldset class="hlf">
                 <div>
                     <label>Status</label>
-                    <select name="f_status" class="textbox">
-                        <option value="" {STAT_SEL_A}>-- Semua --</option>
-                        <option value="mapped" {STAT_SEL_M}>Sudah Dimapping</option>
-                        <option value="unmapped" {STAT_SEL_U}>Belum Dimapping</option>
-                    </select>
+                    {COMBO_STATUS}
                 </div>
             </fieldset>
             <fieldset class="hlf">
@@ -72,56 +96,20 @@
         </div>
         <footer>
             <input type="submit" class="btn btn-primary" value="Cari">
+            <span class="fas fa-question-circle" title="Menyaring data mapping sesuai tab, status, dan nama."></span>
         </footer>
     </form>
 </div>
 
 <!-- TAB Makanan -->
-<div class="general-container" style="{TAB_FOOD_DISP}">
-    <table width="100%" class="typ1 strp">
-        <thead align="center">
-            <tr>
-                <th width="5%">No.</th>
-                <th>Nama Item</th>
-                <th width="22%">Food Type</th>
-                <th width="22%">Nutrient Code</th>
-                <th width="10%">Status</th>
-                <th width="10%">Fungsi</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- BEGIN DYNAMIC BLOCK: row_food -->
-            <tr>
-                <td align="center">{NO}</td>
-                <td>{NAMA_ITEM}</td>
-                <td>{FOOD_TYPE}</td>
-                <td>{NUTRIENT_CODE}</td>
-                <td align="center" class="snowmed-stat-{STATUS_CLASS}">{STATUS_LABEL}</td>
-                <td align="center">
-                    <input type="button" class="btn btn-default" value="Edit"
-                        onclick="NewWindow('{EDIT_URL}','kfa_food',720,440,'yes');" />
-                </td>
-            </tr>
-            <!-- END DYNAMIC BLOCK: row_food -->
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="6" class="paging">Total: <b>{TOTAL_FOOD}</b> nama item unik (maksimal 1000 &mdash; pakai
-                    filter Cari Nama jika perlu).</td>
-            </tr>
-        </tfoot>
-    </table>
-</div>
-
-<!-- TAB Diet -->
-<div class="general-container" style="{TAB_DIET_DISP}">
+<div class="general-container" style="display:{DISPLAY_DIET};">
     <table width="100%" class="typ1 strp">
         <thead align="center">
             <tr>
                 <th width="5%">No.</th>
                 <th width="8%">ID</th>
                 <th>Nama Diet</th>
-                <th width="30%">Diet Type</th>
+                <th width="35%">Diet Type</th>
                 <th width="10%">Status</th>
                 <th width="10%">Fungsi</th>
             </tr>
@@ -136,16 +124,54 @@
                 <td align="center" class="snowmed-stat-{STATUS_CLASS}">{STATUS_LABEL}</td>
                 <td align="center">
                     <input type="button" class="btn btn-default" value="Edit"
-                        onclick="NewWindow('{EDIT_URL}','kfa_diet',720,400,'yes');" />
+                        onclick="NewWindow('{EDIT_URL}','mapping_diet',720,400,'yes');" />
+                    <span class="fas fa-question-circle"
+                        title="Mengubah mapping diet lokal ke kode Diet Type NutritionOrder."></span>
                 </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row_diet -->
         </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="6" class="paging">Total: <b>{TOTAL_DIET}</b> diet aktif (maksimal 1000).</td>
-            </tr>
-        </tfoot>
     </table>
+</div>
+
+<!-- TAB Diet -->
+<div class="general-container" style="display:{DISPLAY_TEXTURE};">
+    <table width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="3%">No.</th>
+                <th width="4%">ID</th>
+                <th width="18%">Nama Bentuk Makanan</th>
+                <th width="22%">Texture Modifier</th>
+                <th width="20%">Texture Food Type</th>
+                <th width="18%">Fluid Consistency</th>
+                <th width="7%">Status</th>
+                <th width="8%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_texture -->
+            <tr>
+                <td align="center">{TEXTURE_NO}</td>
+                <td align="center">{MBMID}</td>
+                <td>{NAMA_BENTUK}</td>
+                <td>{TEXTURE_TYPE}</td>
+                <td>{TEXTURE_FOOD_TYPE}</td>
+                <td>{FLUID_CONSISTENCY}</td>
+                <td align="center" class="snowmed-stat-{TEXTURE_STATUS_CLASS}">{TEXTURE_STATUS_LABEL}</td>
+                <td align="center">
+                    <input type="button" class="btn btn-default" value="Edit"
+                        onclick="NewWindow('{TEXTURE_EDIT_URL}','mapping_texture',720,400,'yes');" />
+                    <span class="fas fa-question-circle"
+                        title="Mengubah mapping bentuk makanan lokal ke texture NutritionOrder."></span>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_texture -->
+        </tbody>
+    </table>
+</div>
+
+<div class="general-container">
+    <div class="paging">Total: <b>{TOTAL_DATA}</b> data (maksimal 1000).</div>
 </div>
 <!-- end konsul_gizi_mapping_snowmed -->
