@@ -5092,6 +5092,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			));
 		}
     	
+	$amount_semua = 0;
         while (!$rs->EOF)
         {
     		$del_ref  = "<a href=\"#\" onclick=\"NewWindow('?mod=pharmacy_depot_detail_stok&cmd=detail_stok_rev&kel_brg=".$kel_brg."&kode_gk=".$kode_gk."&kode_brg=".$rs->fields['kode_brg']."&coaid=".$coaid."&tgl_trans=".$tgl_trans."&kode_golbrg=".$kode_golbrg."&mat_group=".$mat_group."&kode_gk=".$kode_gk."&gol=".$gol."&tgljam=".$tgljam."&nama_brg=".$nama_brg."&".MYSID."','detail_stok','600','500','yes');\">[Detail]</a>" ;
@@ -5128,6 +5129,10 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 	    
 
 	    $amount2  = $rs->fields['debminkredit'];
+	    if($is_breakdown == 't' && $is_excel == 1) {
+                    $amount2 = $avg * ($rs->fields['stok'] * 1);
+                    $amount_semua += $amount2;
+            }
 
             if ($wacc_show == 'f')
             {
@@ -5146,7 +5151,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               $VAMOUNT = ($is_excel == 1) ? number_format($amount2,4,'.','') : number_format($amount2,0,',','.');
 	    }
 
-	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
+	    if($is_breakdown == 't'){
 		
                 if($avg < 0 AND floatval($avg) > -0.9){
                         $avg = 0;
@@ -5199,6 +5204,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
+        }
+	if($is_breakdown == 't' && $is_excel == 1) {
+                $tpl->assign(array(
+                        'T_VAMOUNT'     => $amount_semua,
+                ));
         }
     }
     else
