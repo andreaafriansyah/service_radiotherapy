@@ -8740,9 +8740,12 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( !$id )
         die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
 
-      $verifikator_id = $base->dbGetOne("SELECT verifikator_id FROM sbar WHERE sbarid = $id");
-      if ( $verifikator_id != $user && $user != 1 )
+      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang FROM sbar WHERE sbarid = $id");
+      if ( $sbar_row->fields['verifikator_id'] != $user && $user != 1 )
         die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator atau admin yang bisa melakukan Konfirmasi/Verifikasi')));
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Konfirmasi/Verifikasi sebelum TBAK "Baca Ulang" dilakukan
+      if ( $sbar_row->fields['tbak_baca_ulang'] != 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca Ulang" harus dilakukan terlebih dahulu sebelum Konfirmasi/Verifikasi')));
 
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();
@@ -8783,9 +8786,12 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( trim($catatan) == '' )
         die(json_encode(array('success'=>false, 'msg'=>'Catatan revisi tidak boleh kosong')));
 
-      $verifikator_id = $base->dbGetOne("SELECT verifikator_id FROM sbar WHERE sbarid = $id");
-      if ( $verifikator_id != $user && $user != 1 )
+      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang FROM sbar WHERE sbarid = $id");
+      if ( $sbar_row->fields['verifikator_id'] != $user && $user != 1 )
         die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator atau admin yang bisa melakukan Revisi')));
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Revisi sebelum TBAK "Baca Ulang" dilakukan
+      if ( $sbar_row->fields['tbak_baca_ulang'] != 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca Ulang" harus dilakukan terlebih dahulu sebelum Revisi')));
 
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();

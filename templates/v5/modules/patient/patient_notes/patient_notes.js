@@ -1589,6 +1589,14 @@ $('#tabResume .resume-content').load(
       if ( !$cb.is(':checked') ) return false;
 
       $cb.prop('checked', false);
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Konfirmasi/Verifikasi sebelum TBAK "Baca Ulang" dilakukan
+      var $bacaUlang = $('.tbak-baca-ulang[data-id="'+id+'"]');
+      if ( !$bacaUlang.is(':checked') ) {
+        $.bigBox({title: 'Warning', content: 'TBAK "Baca Ulang" harus dilakukan terlebih dahulu sebelum Konfirmasi / Verifikasi', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+        return false;
+      }
+
       $.SmartMessageBox({
         title: 'Konfirmasi / Verifikasi SBAR',
         content: 'Pilih aksi yang akan dilakukan',
