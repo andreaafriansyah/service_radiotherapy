@@ -1606,7 +1606,7 @@
 		source: function(req, res) {
 			$.ajax({
 				url: _PATH + '/modules/patient/',
-				data: {cmd: 'apiGetParamRehab', param: req.term, regpid:REGPID, doc_id: $('#tdk_doc_id').val(), JWT: _JWT},
+				data: {cmd: 'apiGetParamRehab', param: req.term, regpid:REGPID, doc_id: $('#tdk_doc_rehab').val(), JWT: _JWT},
 				dataType: 'JSON',
 				success: function(data) {
 					res(data);
@@ -1619,7 +1619,7 @@
 			//CEK TARIF RHX
                         $.ajax({
                                 url: _PATH + '/modules/patient',
-                                data: {cmd: 'cek_tarif_rehab', ptiid: ui.item.id, doc_id: $('#tdk_doc_id').val(), regpid:REGPID},
+                                data: {cmd: 'cek_tarif_rehab', ptiid: ui.item.id, doc_id: $('#tdk_doc_rehab').val(), regpid:REGPID},
                                 dataType: 'JSON',
                                 success: function(data) {
                                         if (data[0]['tarif']<=0) {

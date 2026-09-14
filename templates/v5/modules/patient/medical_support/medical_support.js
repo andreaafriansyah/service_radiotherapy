@@ -1356,7 +1356,7 @@ var MedicalSupport = {
 
 					/* loop row rehab medik .... */
 					if ( listRehab.length > 0 ) {
-						var srt_doc_id 	= $('#rehabForm').find('select[id=tdk_doc_id]').val();
+						var srt_doc_id 	= $('#rehabForm').find('select[id=tdk_doc_rehab]').val();
 						var countorder = $('input[name="consul_ordered[]"]:checked').length;
 						var str_diag = $('#rehabForm').find('textarea[id=rehab_diagnosa_klinik]').val();
 						var str_notes = $('#rehabForm').find('textarea[id=rehab_catatan_klinik]').val();

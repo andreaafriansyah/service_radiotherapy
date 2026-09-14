@@ -809,7 +809,7 @@
 
 
 
-      $CBDOK_TDK_REHAB = '<select name="doc_id" id="tdk_doc_id" class="input-sm rehab_doc"><option value=""></option>';
+      $CBDOK_TDK_REHAB = '<select name="doc_id" id="tdk_doc_rehab" class="input-sm rehab_doc"><option value=""></option>';
 
       if (!empty($arr_data_doctor_rehab))
       {
