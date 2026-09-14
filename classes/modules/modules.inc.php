@@ -1241,8 +1241,39 @@ class Modules
   }/*}}}*/
 
   /**
+   * Catat log API Sales Force ke tabel salesforce_api_log - dipakai baik utk outbound (kita -> Sales Force)
+   * maupun inbound (Sales Force -> kita, dipasang di modul lain), dibedakan lewat kolom direction.
+   *
+   * @param $direction     'outbound' atau 'inbound'
+   * @param $api_type      label bebas tapi deskriptif, mis. 'product_sync', 'add_referrer_and_firm'
+   * @param $endpoint      URL Sales Force yg dipanggil (outbound) / nama endpoint kita yg dipanggil (inbound)
+   * @param $request_body  payload mentah (string)
+   * @param $http_code     kode HTTP respons, null kalau tidak relevan (mis. inbound)
+   * @param $is_success    hasil akhir sukses/tidak
+   * @param $response_body body respons mentah (string)
+   * @param $message       pesan ringkas hasil
+   */
+  function log_salesforce_api($base, $direction, $api_type, $endpoint, $request_body, $http_code, $is_success, $response_body, $message)/*{{{*/
+  {
+    $rec = array();
+    $rec['direction']     = $direction;
+    $rec['api_type']      = $api_type;
+    $rec['endpoint']      = $endpoint;
+    $rec['request_body']  = is_string($request_body) ? $request_body : json_encode($request_body);
+    $rec['http_code']     = $http_code ? intval($http_code) : null;
+    $rec['is_success']    = $is_success ? true : false;
+    $rec['response_body'] = is_string($response_body) ? $response_body : json_encode($response_body);
+    $rec['message']       = $message;
+    $rec['create_id']     = !empty($_SESSION['userdata']->pid) ? intval($_SESSION['userdata']->pid) : null;
+
+    $rs = $base->dbQuery("SELECT * FROM salesforce_api_log WHERE 1=2");
+    $base->dbQuery($base->db->getInsertSQL($rs, $rec));
+  }/*}}}*/
+
+  /**
    * Generic sender ke Sales Force - reusable oleh module manapun (Paket MCU, Paket Perawatan, dst).
    * Ambil bearer token dulu (get_salesforce_token), baru POST payload ke endpoint product Sales Force.
+   * Setiap pengiriman (sukses/gagal) dicatat ke salesforce_api_log lewat log_salesforce_api().
    *
    * @param $service_code kode layanan (masih hardcode di modul pemanggil, blm ada dari Sales Force)
    * @param $unit         kode unit (masih hardcode di modul pemanggil)
@@ -1261,13 +1292,14 @@ class Modules
       'unit'        => $unit,
       'data'        => $data,
     );
+    $request_body = json_encode($body);
 
     $product_url = rtrim($token_result['instance_url'], '/').'/services/apexrest/inbound/salesforce';
 
     $session = curl_init($product_url);
     curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($session, CURLOPT_POST, true);
-    curl_setopt($session, CURLOPT_POSTFIELDS, json_encode($body));
+    curl_setopt($session, CURLOPT_POSTFIELDS, $request_body);
     curl_setopt($session, CURLOPT_HTTPHEADER, array(
       'Content-Type: application/json',
       'Authorization: Bearer '.$token_result['access_token'],
@@ -1280,34 +1312,42 @@ class Modules
 
     if ($curl_err)
     {
-      return array(
+      $result = array(
         'ok'  => false,
         'msg' => 'Gagal menghubungi Sales Force: '.$curl_err,
       );
     }
-
-    $decoded  = json_decode($response, true);
-    $body_res = isset($decoded['body']) ? $decoded['body'] : null;
-
-    if (isset($decoded['isSuccess']))
+    else
     {
-      $msg = isset($body_res['message']) ? $body_res['message'] : ($decoded['isSuccess'] ? 'Berhasil.' : 'Gagal.');
-      if (!empty($body_res['messageDetail'])) $msg .= ' - '.$body_res['messageDetail'];
+      $decoded  = json_decode($response, true);
+      $body_res = isset($decoded['body']) ? $decoded['body'] : null;
 
-      return array(
-        'ok'       => (bool) $decoded['isSuccess'],
-        'msg'      => $msg,
-        'body'     => $body_res,
-        'response' => $response,
-      );
+      if (isset($decoded['isSuccess']))
+      {
+        $msg = isset($body_res['message']) ? $body_res['message'] : ($decoded['isSuccess'] ? 'Berhasil.' : 'Gagal.');
+        if (!empty($body_res['messageDetail'])) $msg .= ' - '.$body_res['messageDetail'];
+
+        $result = array(
+          'ok'       => (bool) $decoded['isSuccess'],
+          'msg'      => $msg,
+          'body'     => $body_res,
+          'response' => $response,
+        );
+      }
+      else
+      {
+        // respons tidak sesuai format yang diharapkan - fallback ke HTTP code
+        $result = array(
+          'ok'       => ($http_code >= 200 && $http_code < 300),
+          'msg'      => 'HTTP '.$http_code,
+          'response' => $response,
+        );
+      }
     }
 
-    // respons tidak sesuai format yang diharapkan - fallback ke HTTP code
-    return array(
-      'ok'       => ($http_code >= 200 && $http_code < 300),
-      'msg'      => 'HTTP '.$http_code,
-      'response' => $response,
-    );
+    $this->log_salesforce_api($base, 'outbound', 'product_sync', $product_url, $request_body, $http_code, $result['ok'], (string) $response, $result['msg']);
+
+    return $result;
   }/*}}}*/
   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
