@@ -409,38 +409,64 @@ class mcu extends modules
 
     if (empty($mpids))
     {
-      echo json_encode(array('ok' => false, 'msg' => 'Tidak ada paket yang dipilih.'));
-      return;
+      die(json_encode(array('ok' => false, 'msg' => 'Tidak ada paket yang dipilih.')));
+    }
+
+    // tarif = grup perusahaan JAMINAN. fgid dicari lewat fgname (bukan hardcode) supaya tetap benar
+    // walau fgid JAMINAN beda antar RS.
+    // ini sudah deal dealan dari awal konfirmasi ke user via kang fandi: paket MCU ambil ke JAMINAN rawat jalan
+    $fgid_jaminan = $base->dbGetOne("SELECT fgid FROM firm_group WHERE TRIM(fgname) = TRIM('JAMINAN')");
+    if (empty($fgid_jaminan))
+    {
+      die(json_encode(array('ok' => false, 'msg' => "Group Perusahaan 'JAMINAN' tidak ditemukan di firm_group.")));
     }
 
     $data = array();
     foreach ($mpids as $mpid)
     {
-      // tarif umum = tarif di fgid 1 (UMUM) pada mcu_paket_tarif
-      $sql = "SELECT a.mpid, a.paket_name, a.is_active, b.tarif
+      $sql = "SELECT a.mpid, a.paket_name, a.is_active, a.salesforce_id, b.tarif
               FROM mcu_paket a
-              LEFT JOIN mcu_paket_tarif b ON (b.mpid = a.mpid AND b.fgid = 1)
+              LEFT JOIN mcu_paket_tarif b ON (b.mpid = a.mpid AND b.fgid = {$fgid_jaminan})
               WHERE a.mpid = ".$mpid;
       $rs = $base->dbQuery($sql);
       if ($rs->EOF) continue;
 
+      // upsert: salesforce_id kosong -> Sales Force insert baru, terisi -> Sales Force update record yg sama
       $data[] = array(
         'paketId'      => (string) $rs->fields['mpid'],
         'paketName'    => $rs->fields['paket_name'],
         'totalTarif'   => (string) intval($rs->fields['tarif']),
         'isActive'     => ($rs->fields['is_active'] == 't'),
-        'salesforceId' => null,
+        'salesforceId' => $rs->fields['salesforce_id'] ? trim($rs->fields['salesforce_id']) : null,
       );
     }
 
     if (empty($data))
     {
-      echo json_encode(array('ok' => false, 'msg' => 'Data paket tidak ditemukan.'));
-      return;
+      die(json_encode(array('ok' => false, 'msg' => 'Data paket tidak ditemukan.')));
     }
 
     $result = $this->send_to_salesforce($base, 'SMHG_SF_002', '216', $data);
-    echo json_encode($result);
+
+    // simpan balik Salesforce ID hasil upsert. Format tiap item recordIds: "{paketId} - {salesforceId}"
+    if ($result['ok'] && !empty($result['body']['recordIds']) && is_array($result['body']['recordIds']))
+    {
+      foreach ($result['body']['recordIds'] as $entry)
+      {
+        $parts = explode(' - ', $entry, 2);
+        if (count($parts) == 2)
+        {
+          $local_mpid = intval(trim($parts[0]));
+          $sf_id      = trim($parts[1]);
+          if ($local_mpid && $sf_id != '')
+          {
+            $base->dbQuery("UPDATE mcu_paket SET salesforce_id = '".pg_escape_string($sf_id)."' WHERE mpid = ".$local_mpid);
+          }
+        }
+      }
+    }
+
+    die(json_encode($result));
   }/*}}}*/
   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 

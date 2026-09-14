@@ -65,6 +65,10 @@ function sendPaketMcuToSalesforce(mpids){
         return;
     }
 
+    if (!confirm('Yakin ingin mengirim ' + mpids.length + ' paket ke Sales Force?')) {
+        return;
+    }
+
     showLoading('Mengirim data ke Sales Force...');
 
     $.post('?mod=mcu1&cmd=send_paket_mcu_salesforce&{SID}', {mpid: mpids}, function(data){

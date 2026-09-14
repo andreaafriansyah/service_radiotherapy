@@ -1186,25 +1186,74 @@ class Modules
 
   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
   /**
+   * Ambil bearer access_token dari Sales Force (OAuth2 client_credentials).
+   * Base URL & credential disimpan di configs_rs: salesforce_base_url, salesforce_client_id,
+   * salesforce_client_secret, salesforce_grant_type (default client_credentials kalau kosong).
+   */
+  function get_salesforce_token($base)/*{{{*/
+  {
+    $base_url      = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_base_url'"));
+    $client_id     = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_client_id'"));
+    $client_secret = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_client_secret'"));
+    $grant_type    = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_grant_type'"));
+    if ($grant_type == '') $grant_type = 'client_credentials';
+
+    if (empty($base_url) || empty($client_id) || empty($client_secret))
+    {
+      return array(
+        'ok'  => false,
+        'msg' => 'Konfigurasi Sales Force (salesforce_base_url/client_id/client_secret di configs_rs) belum diisi.',
+      );
+    }
+
+    $token_url = rtrim($base_url, '/').'/services/oauth2/token'
+      .'?grant_type='.urlencode($grant_type)
+      .'&client_id='.urlencode($client_id)
+      .'&client_secret='.urlencode($client_secret);
+
+    $session = curl_init($token_url);
+    curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($session, CURLOPT_POST, true);
+    curl_setopt($session, CURLOPT_POSTFIELDS, '');
+    curl_setopt($session, CURLOPT_TIMEOUT, 15);
+    $response  = curl_exec($session);
+    $http_code = curl_getinfo($session, CURLINFO_HTTP_CODE);
+    $curl_err  = curl_error($session);
+    curl_close($session);
+
+    if ($curl_err)
+    {
+      return array('ok' => false, 'msg' => 'Gagal menghubungi Sales Force (token): '.$curl_err);
+    }
+
+    $decoded = json_decode($response, true);
+    if ($http_code < 200 || $http_code >= 300 || empty($decoded['access_token']))
+    {
+      $err_desc = isset($decoded['error_description']) ? $decoded['error_description'] : ('HTTP '.$http_code);
+      return array('ok' => false, 'msg' => 'Gagal mendapatkan token Sales Force: '.$err_desc);
+    }
+
+    return array(
+      'ok'           => true,
+      'access_token' => $decoded['access_token'],
+      'instance_url' => !empty($decoded['instance_url']) ? $decoded['instance_url'] : $base_url,
+    );
+  }/*}}}*/
+
+  /**
    * Generic sender ke Sales Force - reusable oleh module manapun (Paket MCU, Paket Perawatan, dst).
-   * Endpoint URL disimpan di configs_rs (belum diisi karena URL resmi dari pihak Sales Force belum
-   * tersedia) - kalau kosong, langsung balas gagal tanpa mencoba curl, supaya modul pemanggil tetap
-   * bisa dites/dipakai sekarang dan tinggal jalan begitu endpoint-nya sudah dikonfigurasi.
+   * Ambil bearer token dulu (get_salesforce_token), baru POST payload ke endpoint product Sales Force.
    *
    * @param $service_code kode layanan (masih hardcode di modul pemanggil, blm ada dari Sales Force)
    * @param $unit         kode unit (masih hardcode di modul pemanggil)
    * @param $data         array of assoc array, isi sesuai kontrak field "data" yang diminta Sales Force
-   * @param $confname     nama baris di configs_rs yang menyimpan endpoint URL Sales Force
    */
-  function send_to_salesforce($base, $service_code, $unit, $data, $confname = 'salesforce_api_endpoint')/*{{{*/
+  function send_to_salesforce($base, $service_code, $unit, $data)/*{{{*/
   {
-    $endpoint = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '".pg_escape_string($confname)."'");
-    if (empty($endpoint))
+    $token_result = $this->get_salesforce_token($base);
+    if (!$token_result['ok'])
     {
-      return array(
-        'ok'  => false,
-        'msg' => 'Endpoint Sales Force belum dikonfigurasi (configs_rs.confname = '.$confname.').',
-      );
+      return array('ok' => false, 'msg' => $token_result['msg']);
     }
 
     $body = array(
@@ -1213,11 +1262,16 @@ class Modules
       'data'        => $data,
     );
 
-    $session = curl_init($endpoint);
+    $product_url = rtrim($token_result['instance_url'], '/').'/services/apexrest/inbound/salesforce';
+
+    $session = curl_init($product_url);
     curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($session, CURLOPT_POST, true);
     curl_setopt($session, CURLOPT_POSTFIELDS, json_encode($body));
-    curl_setopt($session, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+    curl_setopt($session, CURLOPT_HTTPHEADER, array(
+      'Content-Type: application/json',
+      'Authorization: Bearer '.$token_result['access_token'],
+    ));
     curl_setopt($session, CURLOPT_TIMEOUT, 15);
     $response  = curl_exec($session);
     $http_code = curl_getinfo($session, CURLINFO_HTTP_CODE);
@@ -1232,6 +1286,23 @@ class Modules
       );
     }
 
+    $decoded  = json_decode($response, true);
+    $body_res = isset($decoded['body']) ? $decoded['body'] : null;
+
+    if (isset($decoded['isSuccess']))
+    {
+      $msg = isset($body_res['message']) ? $body_res['message'] : ($decoded['isSuccess'] ? 'Berhasil.' : 'Gagal.');
+      if (!empty($body_res['messageDetail'])) $msg .= ' - '.$body_res['messageDetail'];
+
+      return array(
+        'ok'       => (bool) $decoded['isSuccess'],
+        'msg'      => $msg,
+        'body'     => $body_res,
+        'response' => $response,
+      );
+    }
+
+    // respons tidak sesuai format yang diharapkan - fallback ke HTTP code
     return array(
       'ok'       => ($http_code >= 200 && $http_code < 300),
       'msg'      => 'HTTP '.$http_code,

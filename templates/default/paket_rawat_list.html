@@ -73,9 +73,13 @@ function sendPaketRawatToSalesforce(prids){
         return;
     }
 
+    if (!confirm('Yakin ingin mengirim ' + prids.length + ' paket ke Sales Force?')) {
+        return;
+    }
+
     showLoading('Mengirim data ke Sales Force...');
 
-    $.post('?mod=paket_rawat_no_menu&cmd=send_paket_rawat_salesforce&{SID}', {prid: prids}, function(data){
+    $.post('?mod=paket_rawat_nh&cmd=send_paket_rawat_salesforce&{SID}', {prid: prids}, function(data){
         hideLoading();
         alert(data.msg || (data.ok ? 'Berhasil dikirim.' : 'Gagal dikirim.'));
     }, 'json').fail(function(){
