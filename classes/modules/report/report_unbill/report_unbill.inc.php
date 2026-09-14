@@ -677,6 +677,7 @@ class report_unbill extends report
 	{
 		// if($this->S['userdata']->pid=='1')$base->db->debug = true;
 
+		/*
 		set_time_limit(600);
 		$sql = "set statement_timeout=0";
 		$base->dbquery($sql);
@@ -690,6 +691,7 @@ class report_unbill extends report
 		$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
 		//E: use_db_mirror
+		 */
 
 		$dp = new dateparse;
 
@@ -813,8 +815,8 @@ class report_unbill extends report
 		elseif ($firm > 0)
 			$sql_filter .= " AND bb.ifirm_id = ".$firm;
 
-		if($startdate!='') 
-			$sql_filter0 = $sql_filter . " AND DATE(a.trans_date) <= '".$startdate."'";
+		if($startdate!='' && $use_cache != true) 
+			$sql_filter = $sql_filter . " AND DATE(a.trans_date) <= '".$startdate."'";
 
 		if($no_reg != '')
 			$sql_filter .= " AND bb.no_reg = '$no_reg'";
@@ -896,6 +898,7 @@ FROM (
 ORDER BY DATE(z.reg_date) {$orderx};";
         
 		if ($use_cache == 'true') {
+		$jointype = ' LEFT ';
         	$sql = "SELECT
 						bb.*,
 						CASE
@@ -953,6 +956,9 @@ ORDER BY DATE(z.reg_date) {$orderx};";
 							rp.is_inpatient,
 							rp.nama_bebas,
 							rp.is_discharged
+							/* [AI] START */
+                                                        HAVING ABS(SUM(cbs.amount)) > 1
+                                                        /* [AI] END */
 					) bb
 					LEFT JOIN person cc
 						ON cc.pid=bb.pid
