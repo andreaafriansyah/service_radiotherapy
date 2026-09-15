@@ -9474,7 +9474,7 @@ WHERE A.did=0";
 								WHERE a.ppid =".$rs->fields['bill_id']." AND 
 									  a.prid = b.prid  AND 
 									  b.fgid = ".$fgid." AND
-									  b.hcid = a.hcid ";
+									  b.hcid = COALESCE(a.hcid,0) ";
 						$rd = $base->dbQuery($sqd);
 						break;
 						
