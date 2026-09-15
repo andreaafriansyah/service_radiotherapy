@@ -1499,9 +1499,11 @@ ORDER BY a.trans_date DESC, b.nama_brg";
 	if ($report == 't') {
 	    $title = $base->getLang('Laporan Pemakaian Barang Ruangan');
 	    $disp_button = 'none';
+	    $vreport = 't';
 	} else {
 	    $title = $base->getLang('Pemakaian Barang di Unit/Bagian');
 	    $disp_button = '';
+	    $vreport = 'f';
 	}
 
 
@@ -1643,6 +1645,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
       'CKATBARANG'      => $comb_kat,
       'COMB_MATERIAL_GROUP'   => $comb_material_group,
       		'DISP_BUTTON' => $disp_button,
+		'VREPORT' => $vreport,
         ));
         
         if($brg!='')
@@ -1657,8 +1660,12 @@ ORDER BY a.trans_date DESC, b.nama_brg";
         if($kode_gk_kirim!='-1')
         {
             $addsql .= " AND a.kode_gk=$kode_gk_kirim"; 
-        } else
-          $addsql .= $sql_gudang2;
+        } else {
+	   // Jika dari "laporan pemakaian barang" maka dikecualikan kondisi gudang.
+	   if ($report !='t') {
+		$addsql .= $sql_gudang2;
+	    }
+	}
 
         if($kode_gk_terima!='-1')
         {
