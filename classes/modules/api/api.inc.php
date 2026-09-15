@@ -8447,7 +8447,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				'guarantor' => 'boolean',
 
 				# required if referral true
-				'specialist_id' => 'required_if:referral,true|integer',
+				'specialist_id' => 'required_if:referral,true|number',
 
 				# required if guarantor true
 				'start_date' => 'required_if:guarantor,true|date',
@@ -8487,7 +8487,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				$arr_faskes_komunitas = explode(',', $get_faskes_komunitas);
 				$segment_has_sub = in_array($segment, $arr_faskes_komunitas);
 				$valid = array(
-	                                'tipe_perujuk' => 'required_if:segment,'.$get_faskes_komunitas.'integer',
+	                                'tipe_perujuk' => 'required_if:segment,'.$get_faskes_komunitas.'|number',
 	                        );
 				$validate = $this->_validasi_mandatory_request($valid);
 
@@ -8655,7 +8655,21 @@ WHERE is_doctor is TRUE {$w_id}";
 				if($sqli) $ok = $base->dbQuery($sqli);
 				else $ok = true;
 
-				$guarantor_res['record'] = $rec;
+				# nama field di response disamakan dengan nama field request, bukan nama kolom DB internal
+				$guarantor_res['record'] = array(
+					'guarantor_id' => $rec['ifirm_id'],
+					'name' => $rec['ifirm_name'],
+					'phone_number' => $rec['phone_main'],
+					'start_date' => $rec['start_date'],
+					'end_date' => $rec['end_date'],
+					'gl' => $rec['gl'],
+					'ba' => $rec['ba'],
+					'pks' => $rec['pks'],
+					'is_cob' => $rec['is_cob'],
+					'type_cob' => $rec['type_cob'],
+					'type_tpa' => $rec['type_tpa'],
+					'tpa_id' => $rec['tpa_id'],
+				);
 				if($ok){
 					$guarantor_res['status'] = 'Success';
 				} else {
@@ -8694,7 +8708,14 @@ WHERE is_doctor is TRUE {$w_id}";
                                 if($sqli) $ok = $base->dbQuery($sqli);
                                 else $ok = true;
 
-				$referral_res['record'] = $rec;
+				# nama field di response disamakan dengan nama field request, bukan nama kolom DB internal
+				$referral_res['record'] = array(
+					'referral_id' => $rec['plid'],
+					'name' => $rec['nama'],
+					'phone_number' => $rec['telp'],
+					'specialist_id' => $rec['specialist_id'],
+					'segment' => $rec['tipe_perujuk'],
+				);
 				if($ok){
 					$referral_res['status'] = 'Success';
 					if($item['source'] == 'contact'){
