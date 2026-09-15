@@ -5651,12 +5651,6 @@ else
 						) r
 						WHERE r.rn = 1 AND r.regpid = a.regpid
 					) chg WHERE chg.is_changed = true
-				)
-				AND NOT EXISTS (
-					SELECT 1 FROM makanan mk
-					JOIN makanan_d mkd ON mk.idmak = mkd.idmak
-					WHERE mk.regpid = a.regpid
-					AND mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid)
 				)";
 			}
 
@@ -5694,7 +5688,7 @@ else
 			if ($diet != '')            $addsql2 .= " a.regpid IN (SELECT m.regpid FROM makanan m WHERE m.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = m.regpid) AND m.mdid LIKE '%{$diet}%') AND ";
                         if ($bentuk_makanan != '')  $addsql2 .= " a.regpid IN (SELECT m.regpid FROM makanan m WHERE m.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = m.regpid) AND m.bentuk_makanan = '{$bentuk_makanan}') AND ";
 
-			$sql = "SELECT * FROM (
+			$sql = "WITH base AS (SELECT * FROM (
 					SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
 						a.current_dept_nr, a.current_bed_nr, a.bill_status,
 						b.is_temp_closed AS class_closed,
@@ -5769,7 +5763,9 @@ else
 						/*Ridwan - Optimalisasi 25 Agustus 2026*/
 						AND DATE(a.reg_date) BETWEEN DATE('".$stgl_order."') AND date('".$etgl_order."')
 				) AS subquery
-				
+				)
+
+				SELECT * FROM base
 				-- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) & putih (sesui urutan ruangan namun kuning didahulukan)
 				ORDER BY
 					CASE
