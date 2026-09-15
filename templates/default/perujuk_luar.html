@@ -80,20 +80,23 @@ $(document).ready(function() {
                 <th width="12%">{Telepon}</th>
                 <th>{Alamat}</th>
                 <th width="12%">{Tipe}</th>
-                <th colspan="2">{Fungsi}</th>
+                <th colspan="3">{Fungsi}</th>
             </tr>
         </thead>
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <tr>
-                <td align="center">{VNO}</td> 
+                <td align="center">{VNO}</td>
                 <td>{NAMA}</td>
                 <td>{TELEPON}</td>
                 <td>{VALMT}</td>
                 <td align="center">{VTIPE}</td>
-                <td width="1%" align="center"><input class="btn btn-small btn-default" type="button" id="bEdit" name="bEdit" value="{Edit}" 
+                <td width="1%" align="center"><input class="btn btn-small btn-default" type="button" id="bEdit" name="bEdit" value="{Edit}"
                 onclick="NewWindow('?mod=popup_perujuk_luar&cmd=perujuk_luar_add&plid={vplid}&{SID}','rubah_data','800','225','yes');return false;" /></td>
                 <td width="1%" align="center"><input class="btn btn-small btn-default" type="button" name="bDel" id="bDel" value="{Hapus}" onclick="if(confirm('{Hapus} ?')) window.location.replace('?mod=perujuk_luar&cmd=perujuk_luar_add&act=del&plid={vplid}&{SID}');" /></td>
+                <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START -->
+                <td width="1%" align="center">{BTN_MAPPING}</td>
+                <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END -->
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>

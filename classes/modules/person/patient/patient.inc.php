@@ -23730,6 +23730,26 @@ WHERE A.did=0";
         // else
         $cbo_firm = $res_firm->getMenu2('ifirm_id', $ifirm_id_v, $blankfirst, false, 0, ' id="combobox" onChange="'.$on_ch.'"'.$disabled_jamin.'');
 
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		// badge GL/BA/PKS untuk penjamin yang sedang terpilih. Combobox ini reload seluruh halaman saat
+		// onChange (lihat $on_ch di atas), jadi badge otomatis ikut ter-render ulang tanpa perlu JS/AJAX tambahan
+		$vpenjamin_flags_admit = '';
+		if(intval($ifirm_id_v) > 0){
+			$rs_ifirm_flags = $base->dbQuery("SELECT is_gl, is_ba, is_pks FROM insurance_firm WHERE ifirm_id = " . intval($ifirm_id_v));
+			$flag_colors_admit = array('GL' => '#e74c3c', 'BA' => '#e67e22', 'PKS' => '#8e44ad');
+			$flags_admit = array();
+			if($rs_ifirm_flags->fields['is_gl'] == 't') $flags_admit[] = 'GL';
+			if($rs_ifirm_flags->fields['is_ba'] == 't') $flags_admit[] = 'BA';
+			if($rs_ifirm_flags->fields['is_pks'] == 't') $flags_admit[] = 'PKS';
+			if(!empty($flags_admit)){
+				$vpenjamin_flags_admit = '<div id="penjamin_flags_badge" style="display:flex; margin-left:6px; margin-top:6px; align-items:center; gap:2px;"><i class="fas fa-exclamation-triangle" style="color:#e67e22; margin-right:4px;"></i>';
+				foreach($flags_admit as $fa){
+					$vpenjamin_flags_admit .= '<span style="background-color:'.$flag_colors_admit[$fa].'; color:#fff; font-weight:bold; font-size:10px; letter-spacing:.5px; padding:2px 8px; border-radius:10px; margin-right:4px; display:inline-block; box-shadow:0 1px 2px rgba(0,0,0,.25);">'.$fa.'</span>';
+				}
+				$vpenjamin_flags_admit .= '</div>';
+			}
+		}
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 		$ifirm_id_filter = $this->get_var('ifirm_id', $ifirm_id_v);
 
@@ -24400,6 +24420,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
           'VFGID' => ($fgid=='') ? '' : $fgid,
           'sqlnya' => $fgid,
           'VPENJAMIN' => $cbo_firm,
+          'VPENJAMIN_FLAGS' => $vpenjamin_flags_admit,
           'VPENJAMIN_A'=>$cbo_firm1,
           'VDISJAMIN'=>$dis_jamin,
           'VBAGIAN'  =>$this->get_var('bagian', '', 'txt'),

@@ -41,7 +41,7 @@ class perujuk_luar extends Doctor
 
 		$sql = "SELECT a.*, b.deptname FROM perujuk_luar a, referrer_dept b WHERE a.is_del<>'t' and a.tipe_perujuk=b.rdid {$add} ORDER BY a.tipe_perujuk, lower(a.nama)";
 		$p = new TeraNavbar($base);
-		
+
 		$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
 		$l = "";
 		$links = $p->getlinks("all", "on");
@@ -51,28 +51,36 @@ class perujuk_luar extends Doctor
 		}
 		$tpl->assign('PREVNEXT',$l);
 
-		
+
 		if($rs->EOF)
 		{
-			$tpl->assign('row' , '<tr><td colspan="6" align="center"><em>Data tidak ada</em></td></tr>');
+			$tpl->assign('row' , '<tr><td colspan="7" align="center"><em>Data tidak ada</em></td></tr>');
 		}
 		$num = ($this->Q['row'])*20;
 		$no = 1;
 		while(!$rs->EOF)
 		{
+			$btn_mapping = '';
+			if(in_array($rs->fields['code'], array('DOKTER','PRIVATE_INSURANCE')))
+			{
+				$btn_mapping = '<input class="btn btn-small btn-default" type="button" id="bMapping" name="bMapping" value="'.$base->getlang('Mapping Perujuk').'" onclick="NewWindow(\'?mod=popup_perujuk_luar_mapping&cmd=perujuk_luar_mapping&plid_parent='.$rs->fields['plid'].'&'.MYSID.'\',\'mapping_perujuk\',\'900\',\'600\',\'yes\');return false;" />';
+			}
+
 			$tpl->assignDynamic('row',array(
 				'VNO'		=> $no+$num,
 				'NAMA'		=> $rs->fields['nama'],
 				'TELEPON'	=> $rs->fields['telp'],
-				'VALMT'		=> $rs->fields['alamat'],				
+				'VALMT'		=> $rs->fields['alamat'],
 				'VTIPE'		=> $rs->fields['deptname'],
 				'vplid'		=> $rs->fields['plid'],
+				'BTN_MAPPING' => $btn_mapping,
 				'SID'		=> MYSID,
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->movenext();
 			$no++;
 		}
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 		
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		// satu query untuk combo Tipe (parent, is_del diabaikan agar histori lama tetap bisa difilter)
@@ -428,6 +436,129 @@ class perujuk_luar extends Doctor
 		die(json_encode($dtJSON));
 	}/*}}}*/
 	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+
+	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+	function sub_perujuk_luar_mapping($base)/*{{{*/
+	{
+		$tpl = $base->_get_tpl('perujuk_luar_mapping.html');
+		$tpl->defineDynamicBlock('row');
+		$plid_parent = @intval($this->get_var('plid_parent'));
+		$nama_perujuk = $this->get_var('nama_perujuk');
+		$tipe = $this->get_var('tipe_perujuk');
+
+		$nama_parent = $base->dbGetOne("SELECT nama FROM perujuk_luar WHERE plid = {$plid_parent}");
+
+		$add = "";
+		if($nama_perujuk != '')
+			$add = " AND LOWER(a.nama) like '%".strtolower($nama_perujuk)."%' ";
+		if($tipe != '')
+			$add .= " AND a.tipe_perujuk = {$tipe}";
+
+		# FASKES adalah kategori induk (punya child: RUMAH SAKIT/PUSKESMAS/KLINIK/BIDAN), jadi perujuk_luar ber-tipe FASKES
+		# sebenarnya tersimpan pakai rdid child-nya, bukan rdid FASKES itu sendiri
+		$sql = "SELECT a.plid, a.nama, b.deptname, r.plrid
+				FROM perujuk_luar a
+				JOIN referrer_dept b ON a.tipe_perujuk = b.rdid
+				LEFT JOIN perujuk_luar_relasi r ON r.plid_child = a.plid AND r.plid_parent = {$plid_parent} AND r.is_del IS NOT TRUE
+				WHERE a.is_del<>'t' AND a.plid <> {$plid_parent}
+				AND (b.code IN ('PERUSAHAAN','CORPORATE_INSURANCE') OR b.parent_id = (SELECT rdid FROM referrer_dept WHERE code = 'FASKES'))
+				{$add}
+				ORDER BY lower(a.nama)";
+		$rs = $base->dbQuery($sql);
+
+		if($rs->EOF)
+		{
+			$tpl->assign('row' , '<tr><td colspan="4" align="center"><em>Data tidak ada</em></td></tr>');
+		}
+		$no = 0;
+		while(!$rs->EOF)
+		{
+			$check = ($rs->fields['plrid'] != '') ? 'CHECKED' : '';
+			$tpl->assignDynamic('row',array(
+				'VNO'			=> $no,
+				'VPLID_CHILD'	=> $rs->fields['plid'],
+				'VPLRID'		=> $rs->fields['plrid'],
+				'NAMA'			=> $rs->fields['nama'],
+				'VTIPE'			=> $rs->fields['deptname'],
+				'CHECK'			=> $check,
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+			$no++;
+		}
+
+		$sqlTipe = "SELECT deptname, rdid FROM referrer_dept WHERE code IN ('PERUSAHAAN','CORPORATE_INSURANCE') OR parent_id = (SELECT rdid FROM referrer_dept WHERE code = 'FASKES')";
+		$rsTipe = $base->dbQuery($sqlTipe);
+		$cbTipe = $rsTipe->getMenu2('tipe_perujuk', $tipe, true, false, 0, 'id="tipe_perujuk"');
+
+		$tpl->assign(array(
+			'TITLE'				=> $base->getlang('Mapping Perujuk'),
+			'NAMA_PARENT'		=> $base->getlang('Nama Perujuk'),
+			'VNAMA_PARENT'		=> $nama_parent,
+			'CARI_PERUJUK'		=> $base->getlang('Cari Perujuk'),
+			'VNAMA_PERUJUK'		=> $nama_perujuk,
+			'Tipe'				=> $base->getlang('Tipe'),
+			'CBTIPE'			=> $cbTipe,
+			'FIND'				=> $base->getlang('Cari'),
+			'Nama'				=> $base->getlang('Nama'),
+			'SUBMIT'			=> $base->getlang('Simpan'),
+			'Tutup'				=> $base->getlang('Tutup'),
+			'VPLID_PARENT'		=> $plid_parent,
+			'SID'				=> MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}/*}}}*/
+
+	function sub_perujuk_luar_mapping_act($base)/*{{{*/
+	{
+		$plid_parent = @intval($this->get_var('plid_parent'));
+
+		if(is_array($this->P['plid_child']))
+		{
+			foreach($this->P['plid_child'] as $k => $v)
+			{
+				$plid_child = @intval($v);
+				$plrid = @intval($this->P['plrid'][$k]);
+				$checked = ($this->P['num_row'][$k] != '');
+
+				if($checked && !$plrid)
+				{
+					# mapping baru: pastikan tidak melanggar aturan (no self-ref, no duplicate pair, relasi tetap 2 level)
+					if($plid_parent == $plid_child) continue;
+
+					$check_pair = $base->dbGetOne("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = {$plid_parent} AND plid_child = {$plid_child}");
+					if($check_pair) continue;
+
+					$check_child_as_parent = $base->dbGetOne("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = {$plid_child} AND is_del IS NOT TRUE");
+					if($check_child_as_parent) continue;
+
+					$check_parent_as_child = $base->dbGetOne("SELECT plrid FROM perujuk_luar_relasi WHERE plid_child = {$plid_parent} AND is_del IS NOT TRUE");
+					if($check_parent_as_child) continue;
+
+					$rec = array();
+					$rec['plrid'] = $base->dbGetOne("select nextval('perujuk_luar_relasi_plrid_seq')");
+					$rec['plid_parent'] = $plid_parent;
+					$rec['plid_child'] = $plid_child;
+
+					$rs = $base->dbQuery("SELECT * FROM perujuk_luar_relasi WHERE 1=2");
+					$sqli = $base->db->getInsertSQL($rs, $rec);
+					$base->dbQuery($sqli);
+				}
+
+				if(!$checked && $plrid)
+				{
+					# lepas mapping: soft-delete, jangan hapus permanen (masih dibutuhkan sebagai histori registrasi)
+					$base->dbQuery("UPDATE perujuk_luar_relasi SET is_del = true WHERE plrid = {$plrid}");
+				}
+			}
+		}
+
+		die('<script language="javascript">
+				window.location.replace(\'?mod=popup_perujuk_luar_mapping&cmd=perujuk_luar_mapping&plid_parent='.$plid_parent.'&'.MYSID.'\');
+			</script>');
+	}/*}}}*/
+	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 }
 ?>
