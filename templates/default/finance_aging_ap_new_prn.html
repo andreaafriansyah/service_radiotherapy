@@ -17,8 +17,15 @@
 			<td align="center" valign="middle" class="title" rowspan="2">NO PO</td>
 			<td width="1%" align="center" valign="middle" class="title" rowspan="2">TGL INVOICE</td>
 			<td width="1%" align="center" valign="middle" class="title" rowspan="2">TGL JATUH TEMPO</td>
-			<td align="center" valign="middle" class="title" rowspan="2">JUMLAH UANG</td>
-			<td align="center" valign="middle" class="title" colspan="5">UMUR PEMBAYARAN</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			<td align="center" valign="middle" class="title" rowspan="2">JUMLAH INVOICE</td>
+			<td align="center" valign="middle" class="title" rowspan="2">PPN</td>
+			<td align="center" valign="middle" class="title" rowspan="2">PPH</td>
+			<td align="center" valign="middle" class="title" rowspan="2">NET INVOICE</td>
+			<td align="center" valign="middle" class="title" rowspan="2">PEMBAYARAN PARTIAL</td>
+			<td align="center" valign="middle" class="title" rowspan="2">OUTSTANDING AP</td>
+			<td align="center" valign="middle" class="title" colspan="6">UMUR PEMBAYARAN</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
 	 	</tr>
 		<tr>
 		  <td align="center" valign="middle" class="title">&lt;=0 ({{Current}})</td>
@@ -41,6 +48,13 @@
 			<td height="25" align="center" valign="middle" nowrap="nowrap">{pocode}</td>
 			<td height="25" align="center" valign="middle" nowrap>{mydate}</td>
 			<td height="25" align="center" valign="middle" nowrap>{duedate}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			<td height="25" align="right" valign="middle" nowrap>{jumlah_invoice}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ppn}</td>
+			<td height="25" align="right" valign="middle" nowrap>{pph}</td>
+			<td height="25" align="right" valign="middle" nowrap>{net_invoice}</td>
+			<td height="25" align="right" valign="middle" nowrap>{bayar_partial}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
 			<td height="25" align="right" valign="middle" nowrap>{myamount}</td>
 			<td align="right" valign="middle" nowrap>{up0}</td>
 			<td height="25" align="right" valign="middle" nowrap>{up1}</td>
@@ -53,8 +67,14 @@
 		<tr class="rowB"> 
 			<td height="25" align="right" valign="middle" colspan="3">{coname}</td>
 			<td height="25" align="right" valign="middle">Limit {jml_mylimit}</td>
-			<td height="25" align="right" valign="middle" nowrap> Sisa Limit {jml_sisa}</td>
-			<td height="25" align="right" valign="middle" colspan="4">Total</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			<td height="25" align="right" valign="middle" colspan="5">Total</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_jumlah_invoice}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_ppn}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_pph}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_net_invoice}</td>
+			<td height="25" align="right" valign="middle" nowrap>{jml_bayar_partial}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
 			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
 			<td align="right" valign="middle" nowrap>{jml_up0}</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
@@ -65,7 +85,14 @@
 		</tr>
 <!-- END DYNAMIC BLOCK: row -->
 		<tr class="rowSum"> 
-			<td height="25" align="right" valign="middle" colspan="7">TOTAL</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			<td height="25" align="right" valign="middle" colspan="9">TOTAL</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_jumlah_invoice}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_ppn}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_pph}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_net_invoice}</td>
+			<td height="25" align="right" valign="middle" nowrap>{ttl_bayar_partial}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
 			<td height="25" align="right" valign="middle" nowrap>{ttl_myamount}</td>
 			<td align="right" valign="middle" nowrap>{ttl_up0}</td>
 			<td height="25" align="right" valign="middle" nowrap>{ttl_up1}</td>

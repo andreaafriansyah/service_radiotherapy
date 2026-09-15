@@ -13723,6 +13723,14 @@ $pilih		= "";
                       format_id_date(a.tgl_gl) AS mydate,
                       -- SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS myamount,
                       SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
+                      -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+                      SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS net_invoice,
+                      SUM(COALESCE(a.ppn_val,0)) AS ppn,
+                      SUM(COALESCE(a.pph_val,0)) AS pph,
+                      (SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END)
+                        - SUM(COALESCE(a.ppn_val,0)) - SUM(COALESCE(a.pph_val,0))) AS jumlah_invoice,
+                      (-1 * SUM(COALESCE(a.pelunasan,0))) AS bayar_partial,
+                      -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
                       (DATE('$sd')-DATE(MAX(a.reff_date))) AS up,
 											a.nogrn, a.no_supplier_invoice
@@ -13731,6 +13739,9 @@ $pilih		= "";
                       FROM
                       (
                        SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice,format_apcode(bb.ref_id, bb.mydate, bb.gaaid) AS apcode_manual , c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, gt.log_data as nogrn, aa.other_code as no_supplier_invoice
+                       -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+                       , COALESCE(pj.ppn,0) AS ppn_val, COALESCE(pj.pph,0) AS pph_val
+                       -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
                        FROM gl_trans aa JOIN gl_transdetail a ON (aa.gltid=a.gltid)
 											 LEFT JOIN gl_transdetail gt ON gt.gttid = 6 AND gt.gltid = aa.gltid AND gt.log_data IS NOT NULL
                        LEFT JOIN mst_supplier c ON (a.coid=c.coid {$andkon})
@@ -13750,6 +13761,17 @@ $pilih		= "";
 													GROUP BY da.coaid, (CASE WHEN da.gttid = 28 THEN da.reff_id ELSE db.reff_id END)
 												) ee ON ee.reff_id = (CASE WHEN a.gttid = 6 THEN a.gltid ELSE aa.reff_id END) AND ee.coaid = a.coaid
 												LEFT JOIN gl_ap_ar ff ON aa.reff_id = ff.gaaid
+												-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+												LEFT JOIN (
+													SELECT x.gltid,
+														SUM(CASE WHEN x.gttid_type = 3 THEN x.debet - x.credit ELSE 0 END) AS ppn,
+														SUM(CASE WHEN x.gttid_type = 7 THEN x.debet - x.credit ELSE 0 END) AS pph
+													FROM gl_transdetail x
+													WHERE x.gttid IN (6,62) AND x.gttid_type IN (3,7)
+														AND DATE(x.trans_date) <= DATE('{$sd}')
+													GROUP BY x.gltid
+												) pj ON pj.gltid = aa.gltid
+												-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
                        {$addjoin}
                        WHERE aa.is_posted='t'
 											 	 AND a.gttid IN (6,62)
@@ -13795,10 +13817,30 @@ $pilih		= "";
 										to_char(MAX({$fieldsa}), 'DD-MM-YYYY') AS mydate,      
 										to_char(MIN(a.duedate), 'DD-MM-YYYY') AS duedate,    
 										SUM(a.myamount) AS myamount,
+										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+										SUM(CASE WHEN a.gttid IN (6,62) THEN a.myamount ELSE 0 END) AS net_invoice,
+										SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.ppn,0) ELSE 0 END) AS ppn,
+										SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.pph,0) ELSE 0 END) AS pph,
+										(SUM(CASE WHEN a.gttid IN (6,62) THEN a.myamount ELSE 0 END)
+											- SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.ppn,0) ELSE 0 END)
+											- SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.pph,0) ELSE 0 END)) AS jumlah_invoice,
+										(SUM(CASE WHEN a.gttid IN (6,62) THEN a.myamount ELSE 0 END) - SUM(a.myamount)) AS bayar_partial,
+										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 										-- Calculate age against target date
 										(DATE('$sd') - MAX(a.duedate)) AS up          
 						FROM custom_ap_summary a
 						LEFT JOIN mst_supplier sup ON a.coid = sup.coid
+						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+						LEFT JOIN (
+							SELECT x.gltid,
+								SUM(CASE WHEN x.gttid_type = 3 THEN x.debet - x.credit ELSE 0 END) AS ppn,
+								SUM(CASE WHEN x.gttid_type = 7 THEN x.debet - x.credit ELSE 0 END) AS pph
+							FROM gl_transdetail x
+							WHERE x.gttid IN (6,62) AND x.gttid_type IN (3,7)
+								AND DATE(x.trans_date) <= DATE('{$sd}')
+							GROUP BY x.gltid
+						) pj ON pj.gltid = a.gltid
+						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
             {$addjoin}
 						WHERE {$fieldsa} <= '$sd'                           -- Historical Date Parameter
 								{$addsql}
@@ -13818,6 +13860,10 @@ $pilih		= "";
 
     $no = 0;
     $total = array(0,0,0,0);
+    // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+    // 7=jumlah invoice, 8=ppn, 9=pph, 10=net invoice, 11=pembayaran partial
+    $total[7] = $total[8] = $total[9] = $total[10] = $total[11] = 0;
+    // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
     // addd by UQ
 
    // if($this->S['userdata']->pid == 1) echo "<pre>".$sql."</pre>";
@@ -13829,6 +13875,10 @@ $pilih		= "";
       $coname = $rs->fields['coname'];
       $limitamount = $rs->fields['limitamount'];
       $jml  = array(0,0,0,0);
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+      // 7=jumlah invoice, 8=ppn, 9=pph, 10=net invoice, 11=pembayaran partial
+      $jml[7] = $jml[8] = $jml[9] = $jml[10] = $jml[11] = 0;
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
       $anak_printed = false;
       while(!$rs->EOF && $coid==$rs->fields['coid'])
       {
@@ -13880,6 +13930,13 @@ $pilih		= "";
 					'apcodes' => ($rs->fields['apcodes'] != '')? $rs->fields['apcodes']: $rs->fields['apcode_manual'],
           'mydate'  => $rs->fields['mydate'],
           'duedate' => $rs->fields['duedate'],
+          // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+          'jumlah_invoice' => ($xls)?$rs->fields['jumlah_invoice']:$this->format_money($base,$rs->fields['jumlah_invoice']),
+          'ppn'     => ($xls)?$rs->fields['ppn']:$this->format_money($base,$rs->fields['ppn']),
+          'pph'     => ($xls)?$rs->fields['pph']:$this->format_money($base,$rs->fields['pph']),
+          'net_invoice' => ($xls)?$rs->fields['net_invoice']:$this->format_money($base,$rs->fields['net_invoice']),
+          'bayar_partial' => ($xls)?$rs->fields['bayar_partial']:$this->format_money($base,$rs->fields['bayar_partial']),
+          // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
           'myamount'=> ($xls)?$rs->fields['myamount']:$this->format_money($base,$rs->fields['myamount']),
           'myamount_curr' => ($xls)?$rs->fields['myamount_curr']:$this->format_money($base,$rs->fields['myamount_curr']),
           //'vcurrency_rate'  => ($xls)?$rs->fields['curr_rate']:$this->format_money($base,$rs->fields['curr_rate']),
@@ -13901,6 +13958,13 @@ $pilih		= "";
 				$jml[5] += $up5;
         // UQ add 0
         $jml[6] += $up0;
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+        $jml[7]  += $rs->fields['jumlah_invoice'];
+        $jml[8]  += $rs->fields['ppn'];
+        $jml[9]  += $rs->fields['pph'];
+        $jml[10] += $rs->fields['net_invoice'];
+        $jml[11] += $rs->fields['bayar_partial'];
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 
         $rs->moveNext();
         $tplr->parseConcatDynamic('anak');
@@ -13917,10 +13981,24 @@ $pilih		= "";
 			$total[5] += $jml[5];
       // UQ add 0
       $total[6] += $jml[6];
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+      $total[7]  += $jml[7];
+      $total[8]  += $jml[8];
+      $total[9]  += $jml[9];
+      $total[10] += $jml[10];
+      $total[11] += $jml[11];
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 
 
       $tpl->assignDynamic('row', array(
         'coname'      => $coname,
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+        'jml_jumlah_invoice' => ($xls)?$jml[7]:$this->format_money($base,$jml[7]),
+        'jml_ppn'     => ($xls)?$jml[8]:$this->format_money($base,$jml[8]),
+        'jml_pph'     => ($xls)?$jml[9]:$this->format_money($base,$jml[9]),
+        'jml_net_invoice' => ($xls)?$jml[10]:$this->format_money($base,$jml[10]),
+        'jml_bayar_partial' => ($xls)?$jml[11]:$this->format_money($base,$jml[11]),
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
         'jml_myamount'=> ($xls)?$jml[0]:$this->format_money($base,$jml[0]),
         'jml_mylimit'=> ($xls)?$limitamount:$this->format_money($base,$limitamount),
         'jml_sisa'=> ($xls)?$limitamount-$jml[0]:$this->format_money($base,$limitamount-$jml[0]),
@@ -13940,6 +14018,13 @@ $pilih		= "";
     if (!$ada)
         $tpl->assign('row','');
     $tpl->assign(array(
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+      'ttl_jumlah_invoice' => ($xls)?$total[7]:$this->format_money($base,$total[7]),
+      'ttl_ppn'     => ($xls)?$total[8]:$this->format_money($base,$total[8]),
+      'ttl_pph'     => ($xls)?$total[9]:$this->format_money($base,$total[9]),
+      'ttl_net_invoice' => ($xls)?$total[10]:$this->format_money($base,$total[10]),
+      'ttl_bayar_partial' => ($xls)?$total[11]:$this->format_money($base,$total[11]),
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
       'ttl_myamount'=> ($xls)?$total[0]:$this->format_money($base,$total[0]),
       'ttl_up1'     => ($xls)?$total[1]:$this->format_money($base,$total[1]),
       'ttl_up2'     => ($xls)?$total[2]:$this->format_money($base,$total[2]),
