@@ -5202,8 +5202,8 @@ class view_bill extends kasir
             }
 
 	    # kalo masih ada adm dan merupakan bill kedua
+	    $ambil_max = $base->dbGetOne("SELECT harga_max FROM adm_firm_group_inap WHERE fgid = {$fgid_admin} AND ".$sql_ifirm." periode_start <= '".$periode_date."' AND is_active ='t' ORDER BY periode_start DESC LIMIT 1");
             if($value > 0 && $cek4 == 1){
-                    $ambil_max = $base->dbGetOne("SELECT harga_max FROM adm_firm_group_inap WHERE fgid = {$fgid_admin} AND ".$sql_ifirm." periode_start <= '".$periode_date."' AND is_active ='t' ORDER BY periode_start DESC LIMIT 1");
                     $ifirm_bpjs_new = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 		    $ifirm_bpjs_new = explode(',',$ifirm_bpjs_new);
 
@@ -5226,6 +5226,12 @@ class view_bill extends kasir
 			# jika akumulasi adm (adm sekarang + sum adm yang sudah di simpan) melebihi max
 			# maka adm sekarang adalah sisa nya
                         $value = $ambil_max - $saved_adm;
+                    }
+            } else {
+                    # jika sudah mencapai max, jumlah adm ranap mengambil nilai max
+                    # dan masuk kedalam dijamin tidak di split ke wajib bayar
+                    if($value >= $ambil_max){
+                            $value = $ambil_max;
                     }
             }
             
@@ -5293,7 +5299,7 @@ class view_bill extends kasir
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
                     'DIJAMIN_P' => '',
-                    'DIJAMIN'   => $value_dijamin,
+		    'DIJAMIN'   => $value_dijamin,
                     'DIJAMIN_ORIG'   => $value_dijamin,
                     'WAJIB'     => $value - $discount - $value_dijamin,
                     'WAJIB_ORIG'     => $value - $discount - $value_dijamin,
