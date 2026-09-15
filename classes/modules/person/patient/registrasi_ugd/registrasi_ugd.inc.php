@@ -411,6 +411,9 @@ class Registrasi_UGD extends Patient
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
 			$diterima_kembali = null;
 			$ref_spesialis = "";
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			$ref_ind_per = "";
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
 		}
 		elseif($rujukan == '2')  //dr dari luar
@@ -418,7 +421,16 @@ class Registrasi_UGD extends Patient
 			$ref_dr = "Dari Luar";
 			$ref_name = $this->get_var('nama_luar');
 			$ref_addr = $this->get_var('alm_luar');
-			$rdid = $this->get_var('id_luar');
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			// rdid yang disimpan harus leaf (Sub Asal Rujukan kalau ada), bukan Asal Rujukan mentah -
+			// sesuai aturan parent (FASKES/KOMUNITAS) tidak boleh punya data perujuk langsung
+			$sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
+			$rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
+			// individu_perujuk diisi otomatis dari teks Nama Perujuk yang dipilih di dropdown mapping (plnprid).
+			// Field-nya "individu_perujuk_luar" (bukan "individu_perujuk") karena nama itu sudah dipakai field
+			// Nama Perujuk milik section Faskes BPJS pada template ini (beda konteks).
+			$ref_ind_per = $this->get_var('individu_perujuk_luar');
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
 			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
 			$ref_spesialis = $this->get_var('specialist_id');
@@ -432,6 +444,9 @@ class Registrasi_UGD extends Patient
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
 			$diterima_kembali = null;
 			$ref_spesialis = "";
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			$ref_ind_per = "";
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 		}elseif($rujukan == '4'){   //bpjs
 			$ref_dr = "Faskes BPJS";
 			$ref_name = "";
@@ -452,12 +467,15 @@ class Registrasi_UGD extends Patient
 		//insert into regpatient
 		$record_reg = array();
 		$record_reg['pid'] = $pid;
-		// autosave perujuk (luar rs)
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// autosave perujuk (luar rs) - DINONAKTIFKAN, sama seperti di act_admit_jalan/act_admit_inap/registrasi_radiologi/dst.
+		// Institusi (perujuk_luar) sekarang hanya boleh dibuat lewat masterdata, tidak lagi auto-create di sini.
+		/*
 		if($rujukan==2 && $this->get_var('plid')=="")
 		{
 			$sql_cek_perujuk = "select * from perujuk_luar where telp='{$this->get_var('telp_luar')}'";
 			$rs_cek_perujuk = $base->dbQuery($sql_cek_perujuk);
-			
+
 			if($rs_cek_perujuk->EOF)
 			{
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
@@ -479,7 +497,9 @@ class Registrasi_UGD extends Patient
                                                 }
 			}
 		}
-		
+		*/
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
 		$record_reg['id_perujuk_luar'] = $this->get_var('plid', $plid);
 		$record_reg['emg_type'] =$this->get_var('emg_type');
 		$record_reg['is_perjanjian'] = ($is_perj!='')?$is_perj:'f';
@@ -489,6 +509,9 @@ class Registrasi_UGD extends Patient
 		$record_reg['referrer_notes'] = $ref_notes;
 		$record_reg['referrer_dr'] = $ref_dr;
 		$record_reg['referrer_name'] = $ref_name;
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		$record_reg['referrer_individu_perujuk'] = $ref_ind_per;
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 		$record_reg['referrer_address'] = $ref_addr;
 		$record_reg['diterima_kembali'] = $diterima_kembali;
 		$record_reg['surat_rujukan'] = $this->get_var('surat_rujuk','f');
@@ -820,15 +843,38 @@ class Registrasi_UGD extends Patient
 				// E : Autocharge UGD by shift 1 dan 2
 			}
 			
-			if($base->db->debug == true)		
+			if($base->db->debug == true)
 			{
 			   $base->db->rollBackTrans();
 			   die('DEBUG');
 			}
-			
+
 		   $base->db->commitTrans();
-		 } 
-		 else  
+
+		   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		   // catat Asal Rujukan (rdid) - dan Nama Perujuk (plnprid) kalau ada institusinya - ke perujuk_luar_registrasi_ref
+		   if ($rujukan == 2 && $rdid)
+		   {
+		       $plnprid = $this->get_var('plnprid', '', 'int');
+		       $sudah_ada = $base->dbGetOne("SELECT COUNT(plrrid) FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid}");
+		       if ($sudah_ada < 1)
+		       {
+		           $rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
+		           $rec_plrr = array();
+		           // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		           // tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
+		           $rdid_code = $this->get_referrer_dept_code($base, $rdid);
+		           if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
+		           else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+		           // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		           $rec_plrr['rdid']    = $rdid;
+		           $rec_plrr['regpid']  = $regpid;
+		           $base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));
+		       }
+		   }
+		   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		 }
+		 else
 		 {
 		   $emsg = $base->db->errormsg();
 		   $base->db->rollBackTrans();

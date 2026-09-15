@@ -34,7 +34,7 @@
 
 function toggleTypeCob() {
     var is_cob = $('#is_cob').val();
-  
+
     if (parseInt(is_cob) === 2) {
         $('#tcob').hide();
         $('#type_cob').val('');
@@ -43,6 +43,97 @@ function toggleTypeCob() {
     }
 }
 
+// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+var tipeLabelMap = {TIPELABELMAP};
+var subTipeMap = {SUBTIPEMAP};
+var defaultSubTipe = '{VSUBTIPE}';
+
+function renderTipeFields()
+{
+	var tipeId = $('#id_luar').val();
+	var tipeLabel = tipeLabelMap[tipeId] || '';
+
+	$('#fieldset_nama_institusi').show();
+	$('#dokter_luar_rujuk').show();
+	$('#fieldset_telp_luar').show();
+	$('#fieldset_spesialis_luar').show();
+	$('#fieldset_alamat_luar').show();
+	$('#cs-sentra1').text('Nama Institusi');
+	$('#cs-sentra2').text('Nama Perujuk');
+
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	if (tipeLabel == 'DOKTER') {
+		$('#cs-sentra1').text('Nama Dokter');
+		$('#cs-sentra2').text('Nama Institusi');
+	} else if (tipeLabel == 'KOMUNITAS') {
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		$('#cs-sentra1').text('Nama Komunitas');
+	} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
+		$('#fieldset_nama_institusi').hide();
+		$('#dokter_luar_rujuk').hide();
+		$('#fieldset_telp_luar').hide();
+		$('#fieldset_spesialis_luar').hide();
+		$('#fieldset_alamat_luar').hide();
+	} else if (tipeLabel == 'PRIVATE INSURANCE') {
+		$('#cs-sentra1').text('Nama Agency');
+		$('#cs-sentra2').text('Nama Agen Asuransi');
+		$('#fieldset_spesialis_luar').hide();
+		$('#fieldset_alamat_luar').hide();
+	}
+}
+
+function getEffectiveIdLuar()
+{
+	return $('#fieldset_sub_tipe_luar').is(':visible') ? $('#sub_tipe_luar').val() : $('#id_luar').val();
+}
+
+// individu_perujuk_luar (hidden) selalu ikut teks Nama Perujuk yang sedang terpilih di #plnprid.
+// Dinamai beda dari "individu_perujuk" karena nama itu sudah dipakai field Nama Perujuk milik section Faskes BPJS (beda konteks).
+function syncIndividuPerujuk()
+{
+	$('#individu_perujuk_luar').val($('#plnprid option:selected').text());
+}
+
+function renderSubTipeLuar()
+{
+	var tipeId = $('#id_luar').val();
+	var subOptions = subTipeMap[tipeId];
+
+	if (subOptions && subOptions.length) {
+		var $sub = $('#sub_tipe_luar');
+		$sub.empty().append('<option value=""></option>');
+		for (var i = 0; i < subOptions.length; i++) {
+			$sub.append('<option value="' + subOptions[i].id + '">' + subOptions[i].nama + '</option>');
+		}
+		if (defaultSubTipe != '') { $sub.val(defaultSubTipe); defaultSubTipe = ''; }
+		$('#fieldset_sub_tipe_luar').show();
+	} else {
+		$('#fieldset_sub_tipe_luar').hide();
+		$('#sub_tipe_luar').empty().val('');
+	}
+}
+
+function fetchPerujukLuar()
+{
+	var effId = getEffectiveIdLuar();
+	if (!effId) {
+		$('#perujuk_luar').html('');
+		return;
+	}
+	$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar: effId},
+		function(data) {
+			$('#perujuk_luar').html(data[0].combo);
+			$("select[name='id_perujuk_luar']").select2();
+			$('#plid').val('');
+			$('#nama_luar').val('');
+			$('#telp_luar').val('');
+			$('#textarea').val('');
+			$('#plnprid').empty().append('<option value=""></option>');
+			syncIndividuPerujuk();
+		}, 'json'
+	);
+}
+// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 </script>
 <style>
 form fieldset div span{
@@ -316,31 +407,20 @@ function _reload(){
   {
     // validasi tambahan sentra
     var sentra_rujukan = $('#rujukan').val();
-    if($('#pasien_tipe:checked').val() != 'bpjs' && sentra_rujukan == 2){
-      if($('#individu_perujuk').val() == ''){
-        alert('Nama Perujuk Tidak boleh kosong');
-        return false;
-
-      }
+    // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+    // Nama Perujuk sekarang opsional (dropdown dari masterdata) - tidak wajib diisi.
+    // Nama Institusi hanya wajib kalau field-nya memang sedang ditampilkan (PERUSAHAAN/CORPORATE INSURANCE menyembunyikannya).
+    if (sentra_rujukan == 2 && $('#fieldset_nama_institusi').is(':visible')) {
       if($('#nama_luar').val() == ''){
         alert('Nama Institusi Tidak boleh kosong');
         return false;
-
       }
     }
-
-    if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 2){
-      if($('#individu_perujuk').val() == ''){
-        alert('Nama Perujuk Tidak boleh kosong');
-        return false;
-
-      }
-      if($('#nama_luar').val() == ''){
-        alert('Nama Institusi Tidak boleh kosong');
-        return false;
-
-      }
-    }            
+    if (sentra_rujukan == 2 && $('#fieldset_sub_tipe_luar').is(':visible') && $('#sub_tipe_luar').val() == '') {
+      alert('Sub Asal Rujukan harus dipilih');
+      return false;
+    }
+    // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
     if($('#pasien_tipe:checked').val() == 'bpjs' && sentra_rujukan == 4){
       if($('#nama_perujuk_2').val() == ''){
@@ -411,9 +491,8 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
     var id_luar = document.frm.id_luar.value;
 
     if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true && (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4))
-    { 
+    {
       if (!checkBlank(frm.nama_luar)) return false;
-      if (!checkBlank(frm.individu_perujuk)) return false;
       if (!checkBlank(frm.telp_luar)) return false;
       if (!checkBlank(frm.alm_luar)) return false;
     }
@@ -456,7 +535,10 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
     $('#id_luar').hide();
     $('#alm_luar').hide();
     $('#tblbpjs').hide();
-  
+    // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+    $('#fieldset_sub_tipe_luar').hide();
+    // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
                 if ($('#rujuk_id').hasClass('select2-hidden-accessible')) {
                         $('#rujuk_id').select2('destroy');
                 }
@@ -476,12 +558,6 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
       $('#id_luar').show();
       $('#alm_luar').show();
 
-      $.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
-        function(data) {
-          $('#perujuk_luar').html(data[0].combo);
-          $('select[name="id_perujuk_luar"]').select2();
-        }, 'json'
-      );
       $('#nama_perujuk_2').hide();
                         $('#label_nama_perujuk_2').hide();
                         $('#cs-sentra2').text('NAMA PERUJUK');
@@ -493,6 +569,12 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
         $('#jamin').hide();
 
       }
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+      // dijalankan terakhir supaya field/label ikut menyesuaikan saat Asal Rujukan diganti manual
+      renderSubTipeLuar();
+      fetchPerujukLuar();
+      renderTipeFields();
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
     }
     else if(rujukan=='4')
     {
@@ -979,37 +1061,50 @@ function bpjs_sep_manual(is_checked) {
               {DLIST}
               {VRJK_LUAR}
             </fieldset>
+            <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+            <fieldset class="hlf" id="fieldset_sub_tipe_luar" style="display:none">
+              <div>
+                <label>{SUBTIPELABEL}</label>
+                <select name="sub_tipe_luar" id="sub_tipe_luar" class="textbox" onchange="fetchPerujukLuar(); renderTipeFields();"></select>
+              </div>
+            </fieldset>
+            <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
           </div>
         </fieldset>
         <div class="clear-fix"></div>
         <div id="alm_luar" style='display:none'>
           <input type="hidden" name="plid" id="plid" value="{VPLID}">
-          <fieldset class="hlf">
-            <div>
-              <label>{{Referensi Detail}}</label>
-              <div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
-            </div>
-          </fieldset>
-
-          <fieldset class="hlf">
+          <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+          <fieldset class="hlf" id="fieldset_nama_institusi">
             <div>
               <label id="cs-sentra1">Nama Institusi</label>
-              <input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
+              <div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
+              <input type="hidden" name="nama_luar" id="nama_luar" value="{VNAMA_LUAR}">
             </div>
           </fieldset>
-          <fieldset class="hlf">
-            <div id="dokter_luar_rujuk">
-              <label id="cs-sentra2">Nama Dokter</label>
-              <input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
+          <fieldset class="hlf" id="dokter_luar_rujuk">
+            <div>
+              <label id="cs-sentra2">Nama Perujuk</label>
+              <select name="plnprid" id="plnprid" class="textbox" onchange="syncIndividuPerujuk();"><option value=""></option></select>
+              <input type="hidden" name="individu_perujuk_luar" id="individu_perujuk_luar" value="{VIND_PERJ}">
             </div>
           </fieldset>
-          <fieldset class="hlf">
+          <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
+          <fieldset class="hlf" id="fieldset_telp_luar">
             <div>
               <label>{Telp}</label>
               <input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40">
             </div>
           </fieldset>
-          <fieldset class="hlf">
+          <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+          <fieldset class="hlf" id="fieldset_spesialis_luar">
+            <div>
+              <label>Spesialis</label>
+              {CB_SPECIALIST}
+            </div>
+          </fieldset>
+          <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
+          <fieldset class="hlf" id="fieldset_alamat_luar">
             <div>
               <label>{Alamat}</label>
               <textarea name="alm_luar" id="textarea" rows="1">{VALM_LUAR}</textarea>
@@ -1060,30 +1155,17 @@ function bpjs_sep_manual(is_checked) {
 </div>
 
 <script language="JavaScript" type="text/javascript">
-  //alm_lr = document.getElementById('alm_luar').innerHTML;
-  //document.getElementById('alm_luar').innerHTML = "";
-  perujuk_luar = document.getElementById('perujuk_luar').innerHTML;
-  document.getElementById('perujuk_luar').innerHTML = "";
   disable1();
-  
-$(document).ready(function() {
-  $('#id_luar').change(function() {
-    $.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
-      function(data) {
-        $('#perujuk_luar').html(data[0].combo);
-        
-        $('#plid').val('');
-        $('#nama_luar').val('');
-        $('#individu_perujuk').val('');
-        $('#telp_luar').val('');
-        $('#textarea').val('');
-      }, 'json'
-    );
 
-    var id_luar = $(this).val();
-    if (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4) $('#dokter_luar_rujuk').show();
-    else $('#dokter_luar_rujuk').hide();
+$(document).ready(function() {
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  // dijalankan terakhir supaya field/label ikut menyesuaikan saat Asal Rujukan diganti manual
+  $('#id_luar').change(function() {
+    renderSubTipeLuar();
+    fetchPerujukLuar();
+    renderTipeFields();
   });
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
 {SCRIPTLOAD}
 custom_sentra();
@@ -1091,18 +1173,28 @@ custom_sentra();
 
 function get_perujuk(id)
 {
-  $.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id}, 
+  $.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id},
     function(data) {
       $('#plid').val(data[0].plid);
       $('#nama_luar').val(data[0].nama_luar);
-      $('#individu_perujuk').val(data[0].individu_perujuk);
       $('#telp_luar').val(data[0].telp_luar);
       $('#textarea').val(data[0].alm_luar);
-      
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+      $('#specialist_id').val(data[0].specialist_id);
+
+      var $plnprid = $('#plnprid');
+      $plnprid.empty().append('<option value=""></option>');
+      var namaPerujukList = data[0].nama_perujuk_list || [];
+      for (var i = 0; i < namaPerujukList.length; i++) {
+        $plnprid.append('<option value="' + namaPerujukList[i].plnprid + '">' + namaPerujukList[i].nama + '</option>');
+      }
+      syncIndividuPerujuk();
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
       return false;
     }, 'json'
   );
-  
+
   return false;
 }
 
@@ -1148,7 +1240,7 @@ function show_legend(myType)
 
 (function(){
   $('select[name="ifirm_id"]').select2();  // name combonya
-        $('#individu_perujuk, #listdok').select2({
+        $('#listdok').select2({
                 dropdownPosition: 'below',
                 width: '100%',
         });
