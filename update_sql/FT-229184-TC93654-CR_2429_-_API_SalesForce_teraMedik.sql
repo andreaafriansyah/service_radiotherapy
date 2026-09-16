@@ -1,30 +1,3 @@
-BEGIN;
-CREATE TABLE public.insurance_firm_verification (
-  ifvid SERIAL,
-  ifirm_id BIGINT,
-  ifirm_name VARCHAR(64) NOT NULL,
-  ftid INTEGER NOT NULL,
-  addr_email VARCHAR,
-  phone_main VARCHAR,
-  modify_id INTEGER,
-  modify_time TIMESTAMP WITHOUT TIME ZONE DEFAULT now(),
-  create_id INTEGER,
-  create_time TIMESTAMP WITHOUT TIME ZONE DEFAULT now(),
-  tpa_id INTEGER,
-  type_tpa INTEGER,
-  is_cob BOOLEAN DEFAULT false,
-  type_cob INTEGER,
-  gl BOOLEAN,
-  ba BOOLEAN,
-  pks BOOLEAN,
-  CONSTRAINT pk_insurance_firm_verification PRIMARY KEY(ifvid)
-) 
-WITH (oids = false);
-
-ALTER TABLE public.insurance_firm_verification
-  OWNER TO terakorp;
-END;
-
 -- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
 -- Tambah field penanda GL/BA/PKS di insurance_firm (integrasi Salesforce - teraMedik)
 BEGIN;
@@ -65,5 +38,37 @@ ALTER TABLE perujuk_luar_registrasi_ref
 	ADD COLUMN IF NOT EXISTS plrid integer;
 ALTER TABLE perujuk_luar_registrasi_ref
 	ADD CONSTRAINT fk_perujuk_luar_registrasi_ref_plrid FOREIGN KEY (plrid) REFERENCES perujuk_luar_relasi(plrid);
+END;
+
+-- Guarantor sekarang langsung ke mst_insurance (FASKES/PERUSAHAAN) atau mst_coorporate_insurance (CORPORATE_INSURANCE/PRIVATE_INSURANCE),
+-- bukan lagi ke insurance_firm_verification (tabel itu dihapus dari script ini, tidak jadi dipakai)
+BEGIN;
+ALTER TABLE mst_insurance
+	ADD COLUMN IF NOT EXISTS phone_number character varying,
+	ADD COLUMN IF NOT EXISTS address text;
+ALTER TABLE mst_coorporate_insurance
+	ADD COLUMN IF NOT EXISTS phone_number character varying,
+	ADD COLUMN IF NOT EXISTS address text;
+END;
+
+-- Seed akun sistem "user_api_salesforce" (dipakai sebagai create_id oleh endpoint sf_add_referrer_and_firm),
+-- pola sama seperti akun 'by.chatbot' yang sudah ada di beberapa site lain.
+-- pid dibuat lebih kecil dari MIN(pid) yang ada supaya tidak bentrok (konvensi ID akun sistem = negatif).
+-- login_pass diisi hash acak & is_lock=true supaya akun ini tidak bisa dipakai login sungguhan, murni referensi create_id.
+BEGIN;
+DO $$
+DECLARE
+	v_pid integer;
+BEGIN
+	IF NOT EXISTS (SELECT 1 FROM web_users WHERE login_name = 'user_api_salesforce') THEN
+		SELECT MIN(pid) - 1 INTO v_pid FROM person;
+
+		INSERT INTO person (pid, name_real, sex, is_emp, is_doctor, is_nurse, is_del, history)
+		VALUES (v_pid, 'User Api Salesforce', 'L', false, false, false, false, 'Akun sistem untuk integrasi API Salesforce (sf_add_referrer_and_firm)');
+
+		INSERT INTO web_users (pid, login_name, login_pass, status, is_admin, is_lock, is_del)
+		VALUES (v_pid, 'user_api_salesforce', md5('user_api_salesforce_disabled_' || now()::text), 'active', false, true, false);
+	END IF;
+END $$;
 END;
 -- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
