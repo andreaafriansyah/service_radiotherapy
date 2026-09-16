@@ -1,0 +1,83 @@
+<!-- start setup_paket_item -->
+<div class="general-container">
+    <form name="frm_filter" id="frm_filter" method="GET" action="?" class="forms">
+        <input type="hidden" name="mod" value="konsul_gizi">
+        <input type="hidden" name="cmd" value="setup_paket_item">
+        <input type="hidden" name="DEVNASRUL" value="{SID}">
+
+        <header>
+            <div class="search-toggle">
+                <input type="button" class="btn btn-primary" value="Tambah Item Paket"
+                    onclick="NewWindow('?mod=konsul_gizi_noheader&cmd=paket_item_add&{SID}','pi_add',600,360,'yes');" />
+            </div>
+            Master Item Paket Makanan
+            <br>&nbsp;<br>
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>Cari Nama</label>
+                    <input type="text" name="f_search" value="{V_F_SEARCH}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Status</label>
+                    <select name="f_aktif" class="textbox">
+                        <option value="" {AKTIF_SEL_A}>-- Semua --</option>
+                        <option value="t" {AKTIF_SEL_T}>Aktif</option>
+                        <option value="f" {AKTIF_SEL_F}>Non Aktif</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" class="btn btn-primary" value="Cari">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="5%">No.</th>
+                <th width="8%">ID</th>
+                <th>Nama Item</th>
+                <th width="18%">Kategori</th>
+                <th width="10%">Status</th>
+                <th width="12%">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{NO}</td>
+                <td align="center">{MPIID}</td>
+                <td>{NAMA_ITEM}</td>
+                <td>{KATEGORI}</td>
+                <td align="center" class="{STAT_CLASS}">{IS_AKTIF}</td>
+                <td align="center">
+                    <input type="button" class="btn btn-default" name="btnEdit" value="Edit"
+                        onclick="NewWindow('?mod=konsul_gizi_noheader&cmd=paket_item_add&mpiid={MPIID}&{SID}','pi_edit',600,360,'yes');" />
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="6" class="paging">Total: <b>{TOTAL_ROW}</b> item (maksimal 1000 per filter).</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<style>
+    .pi-aktif {
+        color: #2E7D32;
+        font-weight: bold;
+    }
+
+    .pi-nonaktif {
+        color: #999;
+    }
+</style>
+<!-- end setup_paket_item -->

@@ -1,0 +1,62 @@
+<!-- start konsul_gizi_migrate_paket -->
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=konsul_gizi&cmd=act_migrate_paket_item&{SID}" class="forms"
+        onsubmit="return confirm('Jalankan migrasi paket_item ke mst_menu_item sekarang? Mode full-sync (DELETE+INSERT per menu).');">
+
+        <header>Migrasi Paket Item Menu</header>
+
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>Keterangan</label>
+                    <pre readonly rows="4" style="resize: vertical; background:#f9f9f9; cursor: default;">Migrasi mengisi tabel mst_menu_item & mst_paket_item dari kolom mst_menu.paket_item (serialized).
+Mode full-sync: untuk tiap menu, item lama di mst_menu_item dihapus dulu, lalu diisi ulang dari paket_item terkini.
+Nama item yang belum ada di mst_paket_item akan otomatis ditambah ke master.
+Idempotent (boleh di-run berkali-kali). Kolom paket_item TIDAK dihapus, tetap dijaga untuk safety rollback.</pre>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input type="submit" class="btn btn-primary" value="Jalankan Migrasi">
+        </footer>
+    </form>
+</div>
+
+<div class="general-container">
+    <form name="frm_info" class="forms">
+        <header>Status Saat Ini</header>
+
+        <table width="100%" class="typ1 strp">
+            <thead align="center">
+                <tr>
+                    <th width="70%">Indikator</th>
+                    <th width="30%">Jumlah</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Total menu aktif (<code>is_del = false</code>)</td>
+                    <td align="right"><b>{TOTAL_MENU}</b></td>
+                </tr>
+                <tr>
+                    <td>Menu yang punya <code>paket_item</code> terisi</td>
+                    <td align="right"><b>{MENU_WITH_PAKET}</b></td>
+                </tr>
+                <tr>
+                    <td>Menu yang sudah ter-migrasi ke <code>mst_menu_item</code></td>
+                    <td align="right"><b>{MENU_MIGRATED}</b></td>
+                </tr>
+                <tr>
+                    <td>Total baris item di <code>mst_menu_item</code></td>
+                    <td align="right"><b>{TOTAL_ITEMS}</b></td>
+                </tr>
+                <tr>
+                    <td>Jumlah <code>mpiid</code> unik yang dipakai</td>
+                    <td align="right"><b>{DISTINCT_ITEMS}</b></td>
+                </tr>
+            </tbody>
+        </table>
+    </form>
+</div>
+<!-- end konsul_gizi_migrate_paket -->

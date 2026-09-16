@@ -1,4 +1,12 @@
 <!-- start konsul_gizi_menu_add -->
+<style>
+.select2-container { width: 100% !important; }
+form fieldset div span { padding: 0; margin: 0; }
+.select2-container--default .select2-selection--single { padding-left: 5px !important; }
+.select2-results { font-size: 80%; }
+</style>
+<link rel="stylesheet" type="text/css" href="{RELPATH}/v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}/v5/js/plugin/select2/js/select2.min.js"></script>
 <script language="JavaScript">
 <!--
 var row_id = {ROW_ID};
@@ -18,6 +26,7 @@ function addItemLayer(position_id, template_id) {
 	NewItem.innerHTML = NewItem.innerHTML.replace(/_F_/g,'');
 	NewItem.id = "data" + row_id;
 	Position.appendChild(NewItem);
+    initKfaItemSelect2(jQuery(NewItem).find('select.kfa-item-select2'));
 }
 
 function removeItemLayer(position_id, id) {
@@ -26,13 +35,53 @@ function removeItemLayer(position_id, id) {
 	Position.removeChild(DelItem);
 }
 
+function initKfaItemSelect2($el) {
+	if (!$el || !$el.length) return;
+	$el.select2({
+		placeholder: 'Pilih atau ketik nama item',
+		tags: true,                        // boleh ketik baru (custom value)
+		allowClear: true,
+		minimumInputLength: 0,
+		ajax: {
+			url: 'index.php?mod=konsul_gizi&cmd=act_search_paket_item',
+			dataType: 'json',
+			delay: 250,
+			data: function (params) {
+				return { q: params.term || '' };
+			},
+			processResults: function (data) {
+				return {
+					results: data.results || [],
+					pagination: { more: false }
+				};
+			},
+			cache: true
+		},
+		createTag: function (params) {
+			var term = jQuery.trim(params.term);
+			if (term === '') return null;
+			return { id: term, text: term, newTag: true };
+		}
+	});
+}
+jQuery(document).ready(function () {
+	// Init hanya untuk select yang ada di area form input (bukan di template_input yang hidden).
+	jQuery('#form_input select.kfa-item-select2').each(function () {
+		initKfaItemSelect2(jQuery(this));
+	});
+});
+
 //-->
 </script>
 
 <div style="display: none" id="template_input">
 	<table width="100%" class="default_input_form_layout typ4" style="margin-bottom: 10px;">
 		<tr>
-			<td><input size="50" type="text" id="name_N_" name="name[_N_][0]" value="{VPAKET_ITEM}" placeholder="Nama Paket Item" /></td>
+			<td class="kfa-item-wrap">
+				<select class="kfa-item-select2" id="name_N_" name="name[_N_][0]" style="width:100%">
+					<option value="{VPAKET_ITEM}" selected>{VPAKET_ITEM}</option>
+				</select>
+			</td>
 			<td>
 				<input id="removebtn" class='remove_btn_F_ btn btn-default btn-small' type="button" value="Hapus"  onclick="removeItemLayer('form_input','_N_')"/>
 			</td>
