@@ -552,7 +552,7 @@ class penjamin extends Modules
 
 		$tpl->assign(array(
 			'mod'                            => $mod,
-			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('Monitoring Insurance Dan Private Insurance (Salesforce)'),
+			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('Monitoring Insurance Dan Corporate Insurance (Salesforce)'),
 			'LABEL_TANGGAL_INPUT'            => $base->getLang('Tanggal Input'),
 			'LABEL_STATUS_VERIFIKASI'        => $base->getLang('Status Mapping'),
 			'LABEL_TIPE_PENJAMIN'            => $base->getLang('Tipe'),
