@@ -1450,19 +1450,24 @@ GROUP BY
 
       //echo  $rs->fields['cost_dr'].'::'.$rs->fields['subtot'].'<br>';
 
-			if ($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs)) {
-				$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$rs->fields['regpid']);
-				if($ifirm_cob){
-					$percent = round((100 * ($payment/$subtot)), 2);
-					// $penjamin_tambahan = "<br>Tambahan : ".$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = $ifirm_cob");
-				}else{
-					$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-					// $penjamin_tambahan ="";
-				}
-			}else{
-      				$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-				// $penjamin_tambahan = "";
-			}
+	if ($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs)) {
+ 	   	$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$rs->fields['regpid']);
+    		if ($ifirm_cob) {
+   	     		// Ada penjamin kedua (COB) — bisa saja sudah terbayar lewat jalur itu atau tunai,
+        		// terlepas dari status INACBG BPJS. Perhitungan payment/subtot tetap dipakai apa adanya.
+        		$percent = round((100 * ($payment/$subtot)), 2);
+    		} else {
+        		// Murni BPJS tanpa COB: tanpa inacbg, subtot bukan tolok ukur yang valid untuk
+        		// menilai pelunasan (subtot cuma porsi jasa dokter, bukan total tagihan riil).
+        		if ($rs->fields['inacbg'] <= 0) {
+            			$percent = 0;
+        		} else {
+            			$percent = round((100 * ($payment/$rs->fields['inacbg'])), 2);
+        		}
+    		}
+	} else {
+    		$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
+	}	
 
       	if($rs->fields['current_dept_nr'] != 27 && $paypas == 'lunas' && $percent == 0 && $payment == 0 && $rs->fields['is_final'] == 't' && $rs->fields['is_closed'] == 't'){
 		$percent = 100;
