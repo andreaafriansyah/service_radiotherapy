@@ -71,4 +71,14 @@ BEGIN
 	END IF;
 END $$;
 END;
+
+-- Hak akses baru untuk halaman monitoring mapping Insurance/Corporate Insurance (mod=penjamin&cmd=penjamin_verifikasi_list),
+-- ditaruh di bawah modul Master Data (amid=16), supaya bisa diatur per-user/per-group lewat menu setting hak akses seperti biasa.
+BEGIN;
+INSERT INTO appsubmodule (amid, modname, varname, description, varvalue, is_all)
+SELECT 16, 'penjamin', 'cmd', 'Penjamin > Monitoring Mapping Insurance/Corporate Insurance (Salesforce)', 'cmd=penjamin_verifikasi_list', false
+WHERE NOT EXISTS (
+	SELECT 1 FROM appsubmodule WHERE modname = 'penjamin' AND varname = 'cmd' AND varvalue = 'cmd=penjamin_verifikasi_list'
+);
+END;
 -- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END

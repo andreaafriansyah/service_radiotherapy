@@ -47,6 +47,24 @@
             });
         }
         check_pass();
+
+        // FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+        function check_unmapped_penjamin(){
+            fetch('index.php?mod=cek_unmapped_penjamin')
+            .then(res => res.json())
+            .then(json => {
+                if (json.count > 0) {
+                    var w = 480, h = 250;
+                    var winl = (screen.width - w) / 2;
+                    var wint = (screen.height - h) / 2;
+                    window.open('index.php?mod=popup_penjamin_unmapped_alert&cmd=notif_unmapped_penjamin&count=' + json.count + '&{SID}',
+                        'notif_unmapped_penjamin',
+                        'height=' + h + ',width=' + w + ',top=' + wint + ',left=' + winl + ',scrollbars=no,resize=no');
+                }
+            });
+        }
+        check_unmapped_penjamin();
+        // FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
     </script>
 </body>
 </html>

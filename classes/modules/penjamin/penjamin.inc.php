@@ -569,6 +569,71 @@ class penjamin extends Modules
 
 		$this->tpl = $tpl;
 	}/*}}}*/
+
+	//-- Cek apakah user (langsung atau lewat group) punya akses ke asmid tertentu, dipakai buat notifikasi post-login --//
+	//-- pola sama dengan yang dipakai mainmenu.inc.php buat filter menu berdasar permission user --//
+	function _has_akses_asmid($base, $asmid)/*{{{*/
+	{
+		if(!$asmid) return false;
+		if($_SESSION['userdata']->is_admin == 't') return true;
+
+		if(is_array($_SESSION['userdata']->group_permission)){
+			foreach($_SESSION['userdata']->group_permission as $v){
+				if(is_array($v) && in_array($asmid, $v)) return true;
+			}
+		}
+
+		if(is_array($_SESSION['userdata']->permission)){
+			foreach($_SESSION['userdata']->permission as $v){
+				if(is_array($v) && in_array($asmid, $v)) return true;
+			}
+		}
+
+		return false;
+	}/*}}}*/
+
+	//-- JSON check: dipanggil via fetch dari index.html tiap kali shell utama kebuka (termasuk pas selesai login) --//
+	function sub_cek_unmapped_penjamin($base)/*{{{*/
+	{
+		// notifikasi cuma muncul kalau user punya akses ke halaman monitoring (mod=penjamin&cmd=penjamin_verifikasi_list)
+		$asmid_monitoring = $base->dbGetOne("SELECT asmid FROM appsubmodule WHERE modname = 'penjamin' AND varname = 'cmd' AND varvalue = 'cmd=penjamin_verifikasi_list'");
+		if(!$this->_has_akses_asmid($base, $asmid_monitoring)){
+			header('Content-Type: application/json');
+			die(json_encode(array('count' => 0)));
+		}
+
+		$count = $base->dbGetOne("
+			SELECT COUNT(*) FROM (
+				SELECT a.mid AS id
+				FROM mst_insurance a
+				WHERE NOT EXISTS(SELECT 1 FROM insurance_firm f WHERE f.insurance_coorporate = a.mid)
+				UNION ALL
+				SELECT a.mcid AS id
+				FROM mst_coorporate_insurance a
+				WHERE NOT EXISTS(SELECT 1 FROM insurance_corporate_rel r WHERE r.corporate_ifirm_id = a.mcid)
+			) x
+		");
+
+		header('Content-Type: application/json');
+		die(json_encode(array('count' => intval($count))));
+	}/*}}}*/
+
+	//-- Popup notifikasi jumlah data yang belum di-mapping, muncul via check_unmapped_penjamin() di index.html --//
+	function sub_notif_unmapped_penjamin($base)/*{{{*/
+	{
+		$tpl = $base->_get_tpl('penjamin_unmapped_alert.html');
+		$count = @intval($this->get_var('count'));
+
+		$tpl->assign(array(
+			'TITLE'    => $base->getLang('Notifikasi Data Penjamin'),
+			'MESSAGE'  => sprintf($base->getLang('Terdapat %d data Insurance / Corporate Insurance yang belum di-mapping ke Penjamin.'), $count),
+			'BTN_LABEL'=> $base->getLang('Lihat Monitoring'),
+			'Tutup'    => $base->getLang('Tutup'),
+			'SID'      => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}/*}}}*/
 	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 	//-- List penjamin add/edit form --//
