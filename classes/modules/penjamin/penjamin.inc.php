@@ -469,7 +469,7 @@ class penjamin extends Modules
 
 
 	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
-	//-- List data hasil integrasi Salesforce yang perlu diverifikasi jadi Penjamin --//
+	//-- List data hasil integrasi Salesforce (mst_insurance / mst_coorporate_insurance) --//
 	function sub_penjamin_verifikasi_list($base)/*{{{*/
 	{
 		$tpl = $base->_get_tpl('penjamin_verifikasi_list.html');
@@ -477,31 +477,50 @@ class penjamin extends Modules
 
 		$mod                = $this->get_var('mod');
 		$key                = trim($this->get_var('key', '', 'txt'));
-		$status_verifikasi  = $this->get_var('status_verifikasi', '', 'txt');
+		// get_var() tidak bisa bedakan "belum pernah difilter" vs "user pilih Semua" (sama-sama kosong),
+		// jadi cek langsung ke $this->Q: kalau param belum pernah dikirim sama sekali -> default 'f' (Belum Dimapping),
+		// kalau sudah dikirim (meski isinya '' krn user pilih Semua) -> hormati pilihan user apa adanya
+		$status_verifikasi = isset($this->Q['status_verifikasi']) ? $this->Q['status_verifikasi'] : 'f';
+		$tipe_penjamin      = $this->get_var('tipe_penjamin', '', 'txt');
 		$tgl1               = $this->get_var('tgl1', date('d-m-Y'), 'txt');
 		$tgl2               = $this->get_var('tgl2', date('d-m-Y'), 'txt');
 
 		$rs_status = $base->dbquery("
 			SELECT 'Semua' AS nama, '' AS id
-			UNION ALL SELECT 'Sudah Dibuat', 't'
-			UNION ALL SELECT 'Belum Dibuat', 'f'
+			UNION ALL SELECT 'Sudah Dimapping', 't'
+			UNION ALL SELECT 'Belum Dimapping', 'f'
 		");
 		$cb_status_verifikasi = $rs_status->getMenu2('status_verifikasi', $status_verifikasi, false, false, 0, 'class="textbox"');
 
-		// "Sudah Dibuat" ditentukan dari kecocokan ke insurance_firm (c), bukan sekadar a.ifirm_id terisi
-		// karena a.ifirm_id bisa berisi id yang sudah tidak ada lagi di insurance_firm
-		$where = "WHERE 1=1";
-		if($key != '') $where .= " AND lower(a.ifirm_name) LIKE '%" . strtolower($key) . "%'";
-		if($status_verifikasi == 't') $where .= " AND c.ifirm_id IS NOT NULL";
-		elseif($status_verifikasi == 'f') $where .= " AND c.ifirm_id IS NULL";
-		if($tgl1 != '' && $tgl2 != '') $where .= " AND date(a.create_time) BETWEEN date('$tgl1') AND date('$tgl2')";
+		$rs_tipe = $base->dbquery("
+			SELECT 'Semua' AS nama, '' AS id
+			UNION ALL SELECT 'Insurance', 'insurance'
+			UNION ALL SELECT 'Corporate Insurance', 'corporate'
+		");
+		$cb_tipe_penjamin = $rs_tipe->getMenu2('tipe_penjamin', $tipe_penjamin, false, false, 0, 'class="textbox"');
 
-		$sql = "SELECT a.*, b.type_name AS firm_type, c.ifirm_id AS linked_ifirm_id
-				FROM insurance_firm_verification a
-				LEFT JOIN firm_type b ON b.ftid = a.ftid
-				LEFT JOIN insurance_firm c ON c.ifirm_id = a.ifirm_id
+		// "Sudah Dimapping" untuk mst_insurance dicek ke insurance_firm.insurance_coorporate,
+		// untuk mst_coorporate_insurance dicek ke insurance_corporate_rel.corporate_ifirm_id
+		$where = "WHERE 1=1";
+		if($key != '') $where .= " AND lower(x.nama) LIKE '%" . strtolower($key) . "%'";
+		if($status_verifikasi == 't') $where .= " AND x.sudah_mapping IS TRUE";
+		elseif($status_verifikasi == 'f') $where .= " AND x.sudah_mapping IS NOT TRUE";
+		if($tipe_penjamin != '') $where .= " AND x.tipe = '".addslashes($tipe_penjamin)."'";
+		if($tgl1 != '' && $tgl2 != '') $where .= " AND date(x.create_time) BETWEEN date('$tgl1') AND date('$tgl2')";
+
+		$sql = "SELECT * FROM (
+					SELECT a.mid AS id, 'insurance' AS tipe, a.insurance_name AS nama, a.address, a.phone_number, a.create_time,
+						EXISTS(SELECT 1 FROM insurance_firm f WHERE f.insurance_coorporate = a.mid) AS sudah_mapping,
+						(SELECT STRING_AGG(f.ifirm_name, ', ') FROM insurance_firm f WHERE f.insurance_coorporate = a.mid) AS mapped_names
+					FROM mst_insurance a
+					UNION ALL
+					SELECT a.mcid AS id, 'corporate' AS tipe, a.coorporate_name AS nama, a.address, a.phone_number, a.create_time,
+						EXISTS(SELECT 1 FROM insurance_corporate_rel r WHERE r.corporate_ifirm_id = a.mcid) AS sudah_mapping,
+						(SELECT STRING_AGG(f.ifirm_name, ', ') FROM insurance_corporate_rel r JOIN insurance_firm f ON f.ifirm_id = r.ifirm_id WHERE r.corporate_ifirm_id = a.mcid) AS mapped_names
+					FROM mst_coorporate_insurance a
+				) x
 				{$where}
-				ORDER BY a.create_time DESC";
+				ORDER BY x.create_time DESC";
 		$rs = $base->dbquery($sql);
 
 		$tpl->defineDynamicBlock('row');
@@ -511,21 +530,21 @@ class penjamin extends Modules
 		$no = 1;
 		while(!$rs->EOF)
 		{
-			if($rs->fields['linked_ifirm_id'] > 0){
-				$vaction = '<span class="btn btn-default" disabled style="cursor:default;">' . $base->getLang('Sudah Dibuat') . '</span>';
-			} else {
-				$vaction = '<a onclick="popFullScreen2(this.href);return false;" href="?mod=penjamin_add&action=add&ifvid=' . $rs->fields['ifvid'] . '&' . MYSID . '">'
-					. '<input type="button" name="" value="CREATE" class="btn btn-primary"></a>';
-			}
+			$vstatus = ($rs->fields['sudah_mapping'] == 't')
+				? '<span style="color:green;">' . $base->getLang('Sudah Dimapping') . '</span>'
+				: '<span style="color:red;">' . $base->getLang('Belum Dimapping') . '</span>';
+
+			$vtipe = ($rs->fields['tipe'] == 'insurance') ? $base->getLang('Insurance') : $base->getLang('Corporate Insurance');
 
 			$tpl->assignDynamic('row', array(
 				'VNO'          => $no++,
-				'VFIRM_NAME'   => $rs->fields['ifirm_name'],
-				'VFIRM_TYPE'   => $rs->fields['firm_type'],
-				'VADDR_EMAIL'  => $rs->fields['addr_email'],
-				'VPHONE_MAIN'  => $rs->fields['phone_main'],
+				'VNAMA'        => $rs->fields['nama'],
+				'VTIPE'        => $vtipe,
+				'VALAMAT'      => $rs->fields['address'],
+				'VPHONE'       => $rs->fields['phone_number'],
+				'VMAPPED_NAMES'=> $rs->fields['mapped_names'],
 				'VCREATE_TIME' => $rs->fields['create_time'],
-				'VACTION'      => $vaction,
+				'VSTATUS'      => $vstatus,
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->MoveNext();
@@ -533,10 +552,16 @@ class penjamin extends Modules
 
 		$tpl->assign(array(
 			'mod'                            => $mod,
-			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('List Verifikasi Penjamin (Salesforce)'),
+			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('Monitoring Insurance Dan Private Insurance (Salesforce)'),
 			'LABEL_TANGGAL_INPUT'            => $base->getLang('Tanggal Input'),
-			'LABEL_STATUS_VERIFIKASI'        => $base->getLang('Status'),
+			'LABEL_STATUS_VERIFIKASI'        => $base->getLang('Status Mapping'),
+			'LABEL_TIPE_PENJAMIN'            => $base->getLang('Tipe'),
+			'LABEL_NAMA'                     => $base->getLang('Nama'),
+			'LABEL_ALAMAT'                   => $base->getLang('Alamat'),
+			'LABEL_PHONE'                    => $base->getLang('No. Telepon'),
+			'LABEL_MAPPED_NAMES'             => $base->getLang('Dimapping ke Penjamin'),
 			'CBSTATUS_VERIFIKASI'            => $cb_status_verifikasi,
+			'CBTIPE_PENJAMIN'                => $cb_tipe_penjamin,
 			'key'                            => $key,
 			'tgl1'                           => $tgl1,
 			'tgl2'                           => $tgl2,
