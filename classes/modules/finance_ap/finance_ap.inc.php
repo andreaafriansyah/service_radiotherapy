@@ -13762,14 +13762,24 @@ $pilih		= "";
 												) ee ON ee.reff_id = (CASE WHEN a.gttid = 6 THEN a.gltid ELSE aa.reff_id END) AND ee.coaid = a.coaid
 												LEFT JOIN gl_ap_ar ff ON aa.reff_id = ff.gaaid
 												-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+												-- PPN diambil dari gl_trans.other_value (header invoice), BUKAN dari baris jurnal
+												-- gttid_type=3: sejak PPN dilebur ke nilai item saat simpan tukar faktur,
+												-- baris jurnal PPN tidak lagi terbentuk. MAX() untuk menangani gl_trans
+												-- yang punya baris ganda pada gltid yang sama.
 												LEFT JOIN (
-													SELECT x.gltid,
-														SUM(CASE WHEN x.gttid_type = 3 THEN x.debet - x.credit ELSE 0 END) AS ppn,
-														SUM(CASE WHEN x.gttid_type = 7 THEN x.debet - x.credit ELSE 0 END) AS pph
-													FROM gl_transdetail x
-													WHERE x.gttid IN (6,62) AND x.gttid_type IN (3,7)
-														AND DATE(x.trans_date) <= DATE('{$sd}')
-													GROUP BY x.gltid
+													SELECT t6.gltid,
+														MAX(COALESCE(t6.other_value,0)) AS ppn,
+														MAX(COALESCE(d7.pph,0)) AS pph
+													FROM gl_trans t6
+													LEFT JOIN (
+														SELECT y.gltid, SUM(y.debet - y.credit) AS pph
+														FROM gl_transdetail y
+														WHERE y.gttid IN (6,62) AND y.gttid_type = 7
+															AND DATE(y.trans_date) <= DATE('{$sd}')
+														GROUP BY y.gltid
+													) d7 ON d7.gltid = t6.gltid
+													WHERE t6.gttid IN (6,62) AND DATE(t6.trans_date) <= DATE('{$sd}')
+													GROUP BY t6.gltid
 												) pj ON pj.gltid = aa.gltid
 												-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
                        {$addjoin}
@@ -13818,27 +13828,36 @@ $pilih		= "";
 										to_char(MIN(a.duedate), 'DD-MM-YYYY') AS duedate,    
 										SUM(a.myamount) AS myamount,
 										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
-										SUM(CASE WHEN a.gttid IN (6,62) THEN a.myamount ELSE 0 END) AS net_invoice,
-										SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.ppn,0) ELSE 0 END) AS ppn,
-										SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.pph,0) ELSE 0 END) AS pph,
-										(SUM(CASE WHEN a.gttid IN (6,62) THEN a.myamount ELSE 0 END)
-											- SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.ppn,0) ELSE 0 END)
-											- SUM(CASE WHEN a.gttid IN (6,62) THEN COALESCE(pj.pph,0) ELSE 0 END)) AS jumlah_invoice,
-										(SUM(CASE WHEN a.gttid IN (6,62) THEN a.myamount ELSE 0 END) - SUM(a.myamount)) AS bayar_partial,
+										-- baris pembayaran di cache = gttid 28/64 (myamount minus), sisanya baris invoice
+										(SUM(a.myamount) - SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)) AS net_invoice,
+										SUM(COALESCE(pj.ppn,0)) AS ppn,
+										SUM(COALESCE(pj.pph,0)) AS pph,
+										(SUM(a.myamount) - SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)
+											- SUM(COALESCE(pj.ppn,0)) - SUM(COALESCE(pj.pph,0))) AS jumlah_invoice,
+										(-1 * SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)) AS bayar_partial,
 										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 										-- Calculate age against target date
 										(DATE('$sd') - MAX(a.duedate)) AS up          
 						FROM custom_ap_summary a
 						LEFT JOIN mst_supplier sup ON a.coid = sup.coid
 						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+						-- PPN dari gl_trans.other_value (header invoice), PPH dari baris jurnal gttid_type=7.
+						-- pj hanya cocok untuk gltid invoice (gttid 6/62), jadi baris pembayaran
+						-- di cache otomatis bernilai NULL.
 						LEFT JOIN (
-							SELECT x.gltid,
-								SUM(CASE WHEN x.gttid_type = 3 THEN x.debet - x.credit ELSE 0 END) AS ppn,
-								SUM(CASE WHEN x.gttid_type = 7 THEN x.debet - x.credit ELSE 0 END) AS pph
-							FROM gl_transdetail x
-							WHERE x.gttid IN (6,62) AND x.gttid_type IN (3,7)
-								AND DATE(x.trans_date) <= DATE('{$sd}')
-							GROUP BY x.gltid
+							SELECT t6.gltid,
+								MAX(COALESCE(t6.other_value,0)) AS ppn,
+								MAX(COALESCE(d7.pph,0)) AS pph
+							FROM gl_trans t6
+							LEFT JOIN (
+								SELECT y.gltid, SUM(y.debet - y.credit) AS pph
+								FROM gl_transdetail y
+								WHERE y.gttid IN (6,62) AND y.gttid_type = 7
+									AND DATE(y.trans_date) <= DATE('{$sd}')
+								GROUP BY y.gltid
+							) d7 ON d7.gltid = t6.gltid
+							WHERE t6.gttid IN (6,62) AND DATE(t6.trans_date) <= DATE('{$sd}')
+							GROUP BY t6.gltid
 						) pj ON pj.gltid = a.gltid
 						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
             {$addjoin}
