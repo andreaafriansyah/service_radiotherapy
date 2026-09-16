@@ -64,7 +64,7 @@
     </div> -->
 </form>
 
-<form name="myform2" id="myform2" method="POST" style="display: {DISPLAY_PO};" class="forms">
+<form name="myform2" id="myform2" method="POST" style="display: {DISPLAY_PO};" class="forms" onsubmit="return ketikaSubmit();">
     <input type="hidden"   name="tp"  size="60" value="{TP}" />
     <input type="hidden" name="konsinyasi" id="konsinyasi" value="{VKONSINYASI}" />
     <input type="hidden" name="is_log" id="is_log" value="{VIS_LOG}" />
@@ -280,6 +280,20 @@
             }
         });
     });
+
+	function ketikaSubmit() {
+                var tglPo = $('#myform2 #tgl_po').val().trim();
+                var noPo = $('#myform2 #no_po').val().trim();
+                var namaSupplier = $('#myform2 #nama_supplier').val().trim();
+                var namaItem = $('#myform2 #nama_item').val().trim();
+
+                if (tglPo === '' && noPo === '' && namaSupplier === '' && namaItem === '') {
+                        alert('Minimal salah satu dari Tanggal PO, No PO, Nama UTD RS, atau Nama Item harus diisi.');
+                        return false;
+                }
+
+                return true;
+        }
 </script>
 
 <!-- END: farmasi_penerimaan_supplier_rev.html -->

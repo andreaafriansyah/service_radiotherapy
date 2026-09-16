@@ -4830,6 +4830,7 @@ echo '</pre>';
     } */
 
 		#============PEMBAYARAN==============#
+
 		$sql = "select bpayid,amount,depo_amount,pay_type,cc_number
 					,description,history,fee_cc_rp
 					,pay_date,assurance_id,change,cc_status_done
@@ -5445,6 +5446,7 @@ echo '</pre>';
 			'VDISP_MERGE'      => ($this->get_var('is_merge') == 't') ? 'none' : '',
 			'CHKBILLYES'        =>  $detail_bill == 'yes' ? 'checked="checked"' : '',
             'CHKBILLNO'         =>  $detail_bill == 'no' ? 'checked="checked"' : '',
+
 			'VNOSEP' => $rs_person->fields['sep'],
 			'VDISP_SEP' => $display_sep,
 		));

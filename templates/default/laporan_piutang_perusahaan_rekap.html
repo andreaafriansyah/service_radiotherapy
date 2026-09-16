@@ -97,12 +97,14 @@
             </td>
           </tr>
           <tr>
-            <Td class='label'>Tipe Laporan</Td>
-            <td colspan="3">{VCOMBO_LAP}</td>
-          </tr>
-          <tr>
             <Td class='label'>Tipe Pasien</Td>
             <td colspan="3">{VCOMBO_PAS}</td>
+          </tr>
+           <tr>
+            <Td class='label'>Tipe Laporan</Td>
+            <td colspan="3">{VCOMBO_LAP}</td>
+              <td class="label">Sumber Data</td>
+              <td colspan="2">{SELECT_CACHE}</td>
           </tr>
       </table><br>
     <input name="login_button" class="btn btn-primary" type="submit"  value=" {{Cari}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.btncari.value='1';document.login_form.submit();" /> &nbsp;

@@ -6115,12 +6115,13 @@ ORDER BY date(c.trans_date) DESC";
         $nama_supplier = $this->get_var('nama_supplier');
         $kode_supplier = $this->get_var('kode_supplier');
         $no_po         = $this->get_var('no_po');
-        $tgl_po        = $this->get_var('tgl_po');
+        $tgl_po        = $this->get_var('tgl_po', '', 'txt');
         $nama_item     = $this->get_var('nama_item');
         $tp            = $this->get_var('tp');
         $konsinyasi    = $this->get_var('konsinyasi');
         $is_log        = $this->get_var('is_log');
-        $is_inpatient  = $this->get_var('is_inpatient');
+	$is_inpatient  = $this->get_var('is_inpatient');
+	$cari = $this->get_var('btn_search', null, 'txt');
 
         if ($is_log == 't') {
           $is_medis = 'f';
@@ -6316,7 +6317,7 @@ ORDER BY date(c.trans_date) DESC";
             $QUERY_STRING = $link; 
       $first_run = false;
 //      if ($nama_item == '' && $no_po == '' && $tgl_po == '' && $nama_supplier == '')
-		  if (1==2)
+	if($cari == null)
       {
         $first_run = true;
         $sql = "SELECT 1 where 1=2";
@@ -9374,11 +9375,13 @@ ORDER BY date(c.trans_date) DESC";
     function sub_input_faktur($base){
         $tpl        = $base->_get_tpl('input_faktur.html');
 
-        $no_faktur  = $this->get_var('no_faktur');
+        $no_faktur  = $this->get_var('no_faktur',null,'txt');
         $act        = $this->get_var('act');
         $gltid      = $this->get_var('gltid');
 
-        $cek_faktur = $base->dbGetone("SELECT count(other_code) FROM gl_trans where other_code='".$no_faktur."'");
+	if($no_faktur){
+		$cek_faktur = $base->dbGetone("SELECT count(other_code) FROM gl_trans where other_code='".$no_faktur."'");
+	} else $cek_faktur = null;
 
         $tpl->Assign(array(
             'GLTID'     => $gltid,

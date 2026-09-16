@@ -45,6 +45,7 @@ class purchasing extends Modules
           $base->getLang('Permintaan Pembelian Obat/Alkes') => array('pesanan.png', array(
             $base->getLang('Obat/Alkes Rawat Inap') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=f&is_inpatient=t',
             $base->getLang('Obat/Alkes Rawat Jalan') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=f&is_inpatient=f',
+            $base->getLang('PR SR System') => '?mod=pr_saran_saran_order',
           )),
           $base->getLang('Permintaan Pembelian Logistik Umum') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t',
           $base->getLang('Validasi Pembelian') => array('pesanan.png', array(
@@ -61,7 +62,8 @@ class purchasing extends Modules
             $base->getLang('Jasa/Perintah kerja Rawat Jalan') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=f&is_inpatient=f',
           )),
 					$base->getLang('Surat Perintah Kerja Purchasing Umum') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=t',
-          )),
+          $base->getLang('SR System') => '?mod=saran_order&cmd=saran_order',
+        )),
         $base->getLang('Approval PR') => array('approval.png', array(
           $base->getLang('Approval Farmasi') => array('approval.png', array(
             $base->getLang('K.A Instalasi') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=f&ordertype=approval&aptype=1&' . MYSID,
@@ -1905,8 +1907,10 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 						'VSATR'   => $rs->fields['kode_satuan'],
 						'VITEMA'  => $rs->fields['nama_brg'],
 						'VJMLA'   => $rs->fields['jumlah_app'],
-						'VHRGA'   => $rs->fields['harga_app'],
-						'VDISC'   => $rs->fields['discount_app'],  
+						// PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+						'VHRGA'   => $this->format_money($base, $rs->fields['harga_app']),
+						'VDISC'   => $this->format_money($base, $rs->fields['discount_app']),
+						// PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
 						'VSUPA'   => $rs->fields['nama_supp'],
 						'VPM'   => $status_pm,
 						'VFM'   => $status_fm,
@@ -2460,7 +2464,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
         'VNOPR'=>$rs->fields['nomorpr_d'],
         'VNOMORPROLD'=>$rs->fields['nomorpr_d_old'],
         'VSTATUSITEM'=>$rs->fields['status_item'],
-        'VSTOK_SEL' =>($sql_stok=='')?0:$sql_stok,
+        'VSTOK_SEL' =>($sql_stok=='')?0 : number_format($sql_stok, 0, '', ''),
         'VDISCOUNT'=>(is_null($rs->fields['discount']))? 0:$rs->fields['discount'],
         //'VCLASS'=>($rs->fields['status_item']==1)?'bgcolor="#FFCC00"':'',
         'VCLASS'=>($rs->fields['status_item']==1)?'class="urgent"':'',
@@ -3011,7 +3015,36 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
   function sub_approval_process_act($base) /*{{{*/
   {
     $data=$this->P;
-           
+
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+    // Field nominal di form ditampilkan dengan separator ribuan (moneyval) di sisi JS;
+    // lepas lagi separatornya di sini supaya yang tersimpan ke DB tetap angka murni,
+    // meski JS restore gagal jalan (misal submit lewat enter/cara lain).
+    $strip_money_sep = function($v)
+    {
+        if (strpos($v, ',') !== false)
+        {
+            $v = str_replace('.', '', $v);
+            $v = str_replace(',', '.', $v);
+        }
+        return $v;
+    };
+
+    foreach (array('total_pr', 'total_app', 'total_reject', 'total_pending') as $money_key)
+    {
+        if (isset($data[$money_key]))
+            $data[$money_key] = $strip_money_sep($data[$money_key]); 
+    	}
+    foreach (array('harga_app', 'discount_app', 'subtotal_app') as $money_key)
+    {
+        if (isset($data[$money_key]) && is_array($data[$money_key]))
+        {
+            foreach ($data[$money_key] as $money_idx => $money_val)
+               $data[$money_key][$money_idx] = $strip_money_sep($money_val); 
+        }
+    }
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
+
 //    if($this->S['userdata']->pid==1)$base->db->debug = true;
 
     $apptipe=$this->get_var(aptype);

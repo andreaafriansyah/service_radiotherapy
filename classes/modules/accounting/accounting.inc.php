@@ -23284,7 +23284,7 @@ function ubah(tipe)
                 }
                 //E: use_db_mirror
 
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    # if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23368,7 +23368,7 @@ function ubah(tipe)
      $tpl->assign(array(
         'header_print' => ($prn == 't') ?  $header_print : '',
         'header_excel' => ($excel  == 't') ? $header_excel : '',
-	'PERIODE' => ($prn == 't' || $excel == 't') ? 'Periode : sampai dengan '.date('d-m-Y',strtotime($mydate1)) : '',
+	'PERIODE' => ($prn == 't' || $excel == 't') ? 'Periode : sampai dengan '.date('d-m-Y',strtotime($mydate2)) : '',
 	'STYLE_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important"  : '',
 	'CLASS_TABLE_PRINT_EXCEL' => ($prn == 't' || $excel == 't') ? 'class_table_print_excel' : '',
 	'COANAME' => ($prn == 't' || $excel == 't') ? $coaname : '',
@@ -23389,9 +23389,32 @@ function ubah(tipe)
                   from gl_coa a 
 		  JOIN setup_coa_insurance b ON (a.coaid = b.coaid)
 		  where b.is_del is not true
+		  and a.coaid not in (4318)
                   order by a.coacode";
     $rs_coaid=$base->dbQuery($sql_coaid); 
     $combcoaid=$rs_coaid->getMenu2('coaid',$coaid,true,0,true,'id="coaid" class="textbox" onclick="cek_coa();"');
+
+    //check dulu sudah available ngga table cache nya
+    $use_cache = 'false';
+    $addcachesql = "";
+    $cache_ada = $base->dbGetOne("SELECT EXISTS (
+      SELECT 1
+      FROM information_schema.tables 
+      WHERE table_schema = 'public'      
+      AND table_name = 'custom_ar_summary' 
+    )");
+    if ($cache_ada == 't') 
+    {
+      $tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_ar_summary");
+      if ($tglcache != '')
+      {
+        $use_cache = $this->get_var('use_cache','true','txt');
+        $addcachesql = "SELECT 'Cache ($tglcache)', 'true' UNION ALL ";
+      }
+    } 
+
+    $rscache = $base->dbquery("$addcachesql SELECT 'Real Time', 'false' ");
+    $select_cache = $rscache->getMenu2('use_cache', $use_cache, false, false, 0, 'class="textbox" id="use_cache"');
 
     $tpl->assign(array(
       'TITLE'           => ($prn == 't' || $excel == 't') ? $base->getLang('OUTSTANDING BILL AR') : '',
@@ -23425,6 +23448,7 @@ function ubah(tipe)
       'CHK_INV_BELUM'   => (trim($inv_sudah)=='belum')? "checked='checked'" : "",
       'DISP_FIRM_NAME'  => ($excel == 't') ? "" : "display:none;",
       'VCOAID'          => $combcoaid,
+      'SELECT_CACHE'    => $select_cache,
       'TGL_TERIMA'        => $base->getLang('Tgl. Terima'),
     ));
     
@@ -23488,11 +23512,11 @@ function ubah(tipe)
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
                         MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
                         ('$mydate2'::date -COALESCE(z.bill_date,aa.tgl_manual)) as up,
-                       (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
-                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
-                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
-                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 91 AND DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
-                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
+                       (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) >= 91 AND DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
                         ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg, v.no_sep
                         FROM (
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
@@ -23550,9 +23574,199 @@ function ubah(tipe)
                     ,v.is_inpatient ,norm, name_real, COALESCE(z.bill_date,aa.tgl_manual), aa.invoice_num, aa.tgl_manual, aa.manual_duedate,v.kode_reg,v.no_reg, v.no_sep
                     ORDER BY myifirm_id,mybill_date";	
 
+      //================= NEW CACHED QUERY ver 3 ============================
+              $isInpatient = $this->get_var('tipe_pasien','-','txt');
+
+              $addSql_sum7 = ($ifirm_id !='' ) ? " AND s.myifirm_id = ".$ifirm_id : ""; 
+              if ($isInpatient != '-') {
+                $addSql_sum7 .= "AND s.is_inpatient = '$isInpatient'"; 
+              }
+              if ($coaid != '') {
+                $addSql_sum7 .= " AND s.coaid = $coaid";
+              }
+              $addSql_sum8 = "";
+              if((trim($inv_sudah)!='') && (trim($inv_sudah)!='all')){
+                $addSql_sum8 = " AND COALESCE((CASE WHEN inv.gaaid IS NOT NULL OR a.status_ar_manual=1 THEN 'SUDAH' ELSE 'BELUM' END),'BELUM') = '".strtoupper(trim($inv_sudah))."'  ";
+              }
+
+              $sql_summary = "    WITH
+              ar AS (
+                  SELECT
+                      s.coaid,
+                      MAX(s.myreff_id)            AS myreff_id,
+                      s.myifirm_id,
+                      -- Deterministic attribute selection (MAX consistent with original)
+                      MAX(s.trans_date)           AS trans_date,
+                      MAX(s.myregpid)             AS myregpid,
+                      MAX(s.mybill_date)          AS mybill_date,
+                      MAX(s.mybill_type)          AS mybill_type,
+                      MAX(s.mybill_no)            AS mybill_no,
+                      s.bpid,
+                      MAX(s.invoice_num)          AS invoice_num,
+                      MAX(s.tgl_manual)           AS tgl_manual,
+                      MAX(s.manual_duedate)       AS manual_duedate,
+                      BOOL_OR(s.is_inpatient)     AS is_inpatient,
+                      MAX(s.norm)                 AS norm,
+                      MAX(s.name_real)            AS name_real,
+                      -- Measures: SUM saldo/payments, MAX tagihan/status per spec
+                      SUM(s.saldo)                AS saldo,
+                      MAX(s.tot_tagihan)          AS tot_tagihan,
+                      SUM(s.byr_penjamin)         AS byr_penjamin,
+                      SUM(s.diskon_ar)            AS diskon_ar,
+                      MAX(s.status_ar_manual)     AS status_ar_manual
+                  FROM custom_ar_summary s
+                  -- AR accounts only (same filter as original: coaid IN ar accounts)
+                  WHERE
+                    -- As Of Date filter: only GL rows that existed on/before that date
+                    s.trans_date <= '$mydatesql2'::timestamp
+                    $addSql_sum7
+                  GROUP BY s.coaid, s.bpid, s.myifirm_id
+                  HAVING SUM(s.saldo) <> 0          -- exclude zero-balance, same as original
+              ),
+
+              -- ── 2. Aging date base: bill_date preferred, tgl_manual fallback ──
+              -- Handles manual AR (no bill_patient row) aging off tgl_manual.
+              ar_aged AS (
+                  SELECT
+                      ar.*,
+                      COALESCE(ar.mybill_date, ar.tgl_manual)+'1 day'::interval                         AS age_base
+                  FROM ar
+              ),
+
+              -- ── 3. Patient payment aggregates ─────────────────────
+              bpay AS (
+                  SELECT
+                      bpid,
+                      SUM(CASE WHEN pay_type NOT IN (3,10) THEN amount ELSE 0 END)    AS byr_pasien,
+                      SUM(CASE WHEN pay_type = 10           THEN amount ELSE 0 END)    AS byr_karyawan
+                  FROM bill_patient_payment
+                  WHERE pay_type NOT IN (9)
+                  GROUP BY bpid
+              ),
+
+              -- ── 4. Invoice lookup (same subquery as original) ─────
+              inv AS (
+                  SELECT
+                      go.bpid,
+                      MAX(gr.gaaid)               AS gaaid,
+                      gr.coid,
+                      MAX(gr.invoice_num)         AS invoice_num,
+                      MAX(DATE(gr.mydate))        AS tgl_inv,
+                      MAX(DATE(gr.duedate))       AS duedate
+                  FROM gl_ar_ap_jo go
+                  LEFT JOIN gl_ap_ar gr ON gr.gaaid = go.gaaid
+                  WHERE gr.mytype = 101
+                  GROUP BY go.bpid, gr.coid
+              )
+
+              -- ── 5. Final projection with aging buckets ─────────────
+              SELECT
+                  -- grain passthrough
+                  a.coaid,
+                  NULL::INTEGER                   AS gltid,   -- collapsed; expose if needed
+                  a.myreff_id,
+                  a.myifirm_id,
+                  -- dimensions
+                  a.trans_date,
+                  a.myregpid,
+                  a.mybill_date,
+                  a.mybill_type,
+                  a.mybill_no,
+                  a.bpid,
+                  a.invoice_num,
+                  a.tgl_manual,
+                  a.manual_duedate,
+                  a.is_inpatient,
+                  a.norm,
+                  a.name_real,
+                  -- measures
+                  a.saldo,
+                  a.tot_tagihan,
+                  a.byr_penjamin,
+                  a.diskon_ar,
+                  a.status_ar_manual::INTEGER,
+                  -- enrichment
+                  COALESCE(bp.byr_pasien,  0)     AS byr_pasien,
+                  COALESCE(bp.byr_karyawan,0)     AS byr_karyawan,
+                  firm.ifirm_name,
+                  firm.ifirm_code,
+                  -- ket_inv
+                  CASE
+                      WHEN inv.gaaid IS NOT NULL OR a.status_ar_manual = 1 THEN 'SUDAH'
+                      ELSE 'BELUM'
+                  END                             AS ket_inv,
+                  -- no_invoice
+                  CASE
+                      WHEN a.status_ar_manual = 1 THEN a.invoice_num
+                      ELSE inv.invoice_num
+                  END                             AS no_invoice,
+                  COALESCE(inv.tgl_inv,  a.tgl_manual)        AS tgl_inv,
+                  COALESCE(inv.duedate,  a.manual_duedate)    AS duedate,
+                  -- ── aging ─────────────────────────────────────────
+                  -- up = age as interval (informational)
+                  date_part('days',('$mydatesql2'::timestamp - a.age_base))  AS up,
+                  -- up0 : < 61 days
+                  CASE
+                      WHEN DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) < 61
+                        OR a.age_base IS NULL
+                      THEN a.saldo ELSE 0
+                  END                             AS up0,
+                  -- up1 : 61–120 days
+                  CASE
+                      WHEN DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) >= 61
+                      AND DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) < 121
+                      THEN a.saldo ELSE 0
+                  END                             AS up1,
+                  -- up2 : 121–180 days
+                  CASE
+                      WHEN DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) >= 121
+                      AND DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) < 181
+                      THEN a.saldo ELSE 0
+                  END                             AS up2,
+                  -- up3 : 181–360 days
+                  CASE
+                      WHEN DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) >= 181
+                      AND DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) < 361
+                      THEN a.saldo ELSE 0
+                  END                             AS up3,
+                  -- up4 : > 360 days
+                  CASE
+                      WHEN DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) > 360
+                      THEN a.saldo ELSE 0
+                  END                             AS up4
+
+              FROM ar_aged a
+              LEFT JOIN bpay          bp   ON bp.bpid      = a.bpid
+              LEFT JOIN inv                ON inv.bpid      = a.bpid
+                                          AND inv.coid      = a.myifirm_id
+              LEFT JOIN insurance_firm firm ON firm.ifirm_id = a.myifirm_id
+              WHERE a.saldo <> 0 $addSql_sum8
+              ORDER BY
+                  firm.ifirm_name,
+                  a.mybill_date";
+
+      if ($use_cache == 'true') {
+        $sqlUtama = $sql_summary;
+      }              
+
       if($tipe_laporan==2) //REKAP
       {
-        $sql = "SELECT ar.myifirm_id, sum(ar.saldo) as saldo 
+          if ($use_cache == 'true') {
+                  $sql = "SELECT coalesce(ar.myifirm_id,-1) as myifirm_id, sum(ar.saldo) as saldo 
+                      , SUM(ar.up0) as up0
+                      , SUM(ar.up1) as up1
+                      , SUM(ar.up2) as up2
+                      , SUM(ar.up3) as up3
+                      , SUM(ar.up4) as up4
+                      , COALESCE(firm.ifirm_code,'-') AS ifirm_code, COALESCE(firm.ifirm_name,'-') AS ifirm_name
+                  FROM (
+                      $sqlUtama
+                  ) ar
+                  LEFT JOIN insurance_firm firm ON (ar.myifirm_id = firm.ifirm_id)
+                  GROUP by coalesce(ar.myifirm_id,-1),coalesce(firm.ifirm_code,'-'), coalesce(firm.ifirm_name,'-')
+                  ORDER by UPPER(coalesce(firm.ifirm_name,'-')) ASC";
+          } else {
+                $sql = "SELECT ar.myifirm_id, sum(ar.saldo) as saldo 
                     , SUM(ar.up0) as up0
                     , SUM(ar.up1) as up1
                     , SUM(ar.up2) as up2
@@ -23574,6 +23788,48 @@ function ubah(tipe)
                     $addSql
                 GROUP by ar.myifirm_id,firm.ifirm_code, COALESCE(firm.ifirm_name, ar.name_real)
                 ORDER by UPPER(COALESCE(firm.ifirm_name, ar.name_real)) ASC";
+
+		$sql = "SELECT ar2.myifirm_id, sum(ar2.saldo) as saldo
+                    , SUM(ar2.up0) as up0
+                    , SUM(ar2.up1) as up1
+                    , SUM(ar2.up2) as up2
+                    , SUM(ar2.up3) as up3
+                    , SUM(ar2.up4) as up4
+                    , firm.ifirm_code, COALESCE(firm.ifirm_name, ar2.name_real) as ifirm_name
+                FROM (
+                    SELECT ar.myifirm_id, ar.bpid, ar.saldo, ar.manual_duedate, ar.mybill_date, ar.name_real,
+                        COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) as myagingdate,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 31
+                              OR COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) IS NULL
+                              THEN ar.saldo ELSE 0 END) as up0,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 31
+                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 61
+                              THEN ar.saldo ELSE 0 END) as up1,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 61
+                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 91
+                              THEN ar.saldo ELSE 0 END) as up2,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 91
+                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 121
+                              THEN ar.saldo ELSE 0 END) as up3,
+                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 121
+                              THEN ar.saldo ELSE 0 END) as up4
+                    FROM (
+                        $sqlUtama
+                    ) ar
+                    LEFT JOIN (
+                      /* untuk kebutuhan cek invoice */
+                      select go.bpid,gr.gaaid,gr.coid,gr.invoice_num, date(gr.duedate) duedate
+                      from gl_ar_ap_jo go
+                          left join gl_ap_ar gr on (gr.gaaid=go.gaaid)
+                      where gr.mytype=101
+                    ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
+                ) ar2
+                    LEFT JOIN insurance_firm firm ON (ar2.myifirm_id = firm.ifirm_id)
+                WHERE 1=1 AND (CASE WHEN ar2.myifirm_id IN(-999,79) THEN ar2.saldo IS NOT NULL ELSE (ar2.saldo > 0.5) END)--AND saldo > 0
+                    $addSql
+                GROUP by ar2.myifirm_id,firm.ifirm_code, COALESCE(firm.ifirm_name, ar2.name_real)
+                ORDER by UPPER(COALESCE(firm.ifirm_name, ar2.name_real)) ASC";
+        }
       }
       else //DETAIL
       { 
@@ -23606,7 +23862,7 @@ function ubah(tipe)
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
                 WHERE 1=1 AND (CASE WHEN ar.myifirm_id IN(-999,79) THEN saldo IS NOT NULL ELSE (saldo > 0.5) END)--AND saldo > 0
                     $addSql
-                ORDER BY ket_inv DESC,COALESCE(firm.ifirm_name, ar.name_real),ar.mybill_date
+                ORDER BY COALESCE(firm.ifirm_name, ar.name_real),ar.mybill_date
                 ";
       }
       
@@ -23654,6 +23910,19 @@ function ubah(tipe)
         $up0 = $up1 = $up2 = $up3 = $up4 = '';
         $up  = ($rs->fields['up']=='00:00:00' )? 0 : trim($rs->fields['up'], 'days'); 
 
+	/* S: PF-238124-TC98829 */
+	if($rs->fields['duedate']){
+		$startUmur = strtotime($rs->fields['duedate']);
+	} else {
+		$startUmur = strtotime($rs->fields['mybill_date']);
+	}
+	$endUmur = strtotime($mydate2);
+
+	$selisihDetik = abs($endUmur - $startUmur);
+	$selisihHari = floor($selisihDetik / 86400);
+	$up = $selisihHari;
+	/* E: PF-238124-TC98829 */
+
         if($tipe_laporan == 2) {
           $up0 = $rs->fields['up0'];
           $up1 = $rs->fields['up1'];
@@ -23666,7 +23935,7 @@ function ubah(tipe)
           elseif($up > 60 && $up <= 90) $up2 = $sisa;
           elseif($up > 90 && $up <= 120) $up3 = $sisa;
           else $up4 = $sisa;
-        }
+	}
         
        /* $jml[0] += $sisa;
         $jml[1] += $up1;
@@ -23746,7 +24015,7 @@ function ubah(tipe)
         $tpl->assignDynamic('row',array(
           'VNO'               => $i++,
           'VTGL_BILL'         => $tgl_bill,
-          'VAGE'              => $up,
+          'VAGE'              => $up.' Days',
           'VNOBILL'           => $rs->fields['mybill_type'].'-'.$rs->fields['mybill_no'],
           'VRM'               => $this->get_medical_record_id($rs->fields['norm'],$rm_code),
           'VNAMA_PASIEN'      => $rs->fields['name_real'],
@@ -24093,16 +24362,21 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 											where gr.mytype=101
 										) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
 										LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
-								WHERE 1=1 AND (saldo<>0) 
+								  WHERE (saldo<>0) 
 										$addSql
-								ORDER BY ket_inv DESC,firm.ifirm_name,ar.mybill_date
+								  ORDER BY firm.ifirm_name,ar.mybill_date
 								";
+        if ($use_cache == 'true') {
+           $sql = $sql_summary;
+        }
       }
 			
 			//if($this->S['userdata']->pid==1) echo '<pre>'.$sql.'</pre>';
-			
+      $base->dbquery("SET statement_timeout TO 0");
+      $base->dbquery("SET work_mem TO '512MB'");
 			$rs = $base->dbquery($sql);
-			
+      $base->dbquery("RESET work_mem");
+
 			$i = 1;
 			
 			if(!$rs->EOF && $rs->fields['saldo'] > 0)
@@ -24179,6 +24453,9 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 					$ifirmid = $rs->fields['myifirm_id'];
 					if ($ifirmid !== NULL) {
 						$ifirm_name= $rs->fields['ifirm_name'];
+            if ($ifirm_name=='' || $ifirm_name==NULL) {
+              $ifirm_name = $base->getLang("Manual Jurnal / Manual AR / Petty Cash / Transaksi Lain Non Pasien");
+            }
 					} else {
 						$ifirm_name = $base->getLang("Manual Jurnal / Manual AR / Petty Cash / Transaksi Lain Non Pasien");
 					}

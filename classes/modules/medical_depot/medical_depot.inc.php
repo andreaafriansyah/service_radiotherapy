@@ -4810,8 +4810,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $add_field = "";
             $add_join2 = " AND dd.kode_gk=-100";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc,
-                           (SUM(aa.debet - aa.credit)) as debminkredit,
-                           --SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
+                           --(SUM(aa.debet - aa.credit)) as debminkredit,
+                           SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
                           round( SUM(aa.vol*bb.isikecil),4) AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
                           round( SUM(CASE WHEN (aa.kode_gk = 1) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_1,
@@ -5092,6 +5092,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			));
 		}
     	
+	$amount_semua = 0;
         while (!$rs->EOF)
         {
     		$del_ref  = "<a href=\"#\" onclick=\"NewWindow('?mod=pharmacy_depot_detail_stok&cmd=detail_stok_rev&kel_brg=".$kel_brg."&kode_gk=".$kode_gk."&kode_brg=".$rs->fields['kode_brg']."&coaid=".$coaid."&tgl_trans=".$tgl_trans."&kode_golbrg=".$kode_golbrg."&mat_group=".$mat_group."&kode_gk=".$kode_gk."&gol=".$gol."&tgljam=".$tgljam."&nama_brg=".$nama_brg."&".MYSID."','detail_stok','600','500','yes');\">[Detail]</a>" ;
@@ -5128,6 +5129,10 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 	    
 
 	    $amount2  = $rs->fields['debminkredit'];
+	    if($is_breakdown == 't' && $is_excel == 1) {
+                    $amount2 = $avg * ($rs->fields['stok'] * 1);
+                    $amount_semua += $amount2;
+            }
 
             if ($wacc_show == 'f')
             {
@@ -5146,7 +5151,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               $VAMOUNT = ($is_excel == 1) ? number_format($amount2,4,'.','') : number_format($amount2,0,',','.');
 	    }
 
-	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
+	    if($is_breakdown == 't'){
 		
                 if($avg < 0 AND floatval($avg) > -0.9){
                         $avg = 0;
@@ -5155,7 +5160,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		$avg = (float)$avg;    
 		
 		$VAVG = number_format($avg, 4, '.', ''); // "1.2346"	
-              	$VAMOUNT = number_format($amount2,4,'.','');
+		$VAMOUNT = $avg * ($rs->fields['stok'] * 1);//number_format($avg * ($rs->fields['stok'] * 1),4,'.','');
 	    }
  
             if($rs->fields['pna']=='t'){
@@ -5199,6 +5204,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
+        }
+	if($is_breakdown == 't' && $is_excel == 1) {
+                $tpl->assign(array(
+                        'T_VAMOUNT'     => $amount_semua,
+                ));
         }
     }
     else
@@ -5561,8 +5571,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $add_field = "";
             $add_join2 = " AND dd.kode_gk=-100";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc, 
-                           (SUM(aa.debet - aa.credit)) as debminkredit,
-                           --SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
+                           --(SUM(aa.debet - aa.credit)) as debminkredit,
+                           SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
                           round( SUM(aa.vol*bb.isikecil),4) AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
                           round( SUM(CASE WHEN (aa.kode_gk = 1) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_1,
@@ -5750,6 +5760,34 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 				INNER JOIN mst_otoritas_d hh ON (s.kode_gk = hh.kode_otoritas_d)
 				ORDER BY s.nama_brg";
 
+	$sql2 = "SELECT s.*, ff.golongan FROM (
+
+          SELECT aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk AS material, MAX(dd.stok_min) AS stok_min,
+                    $add_fields
+                FROM
+                                    gl_transdetail aa
+                                        INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
+                                        INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
+                                        INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
+                                        LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
+                                        LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) = dd.kode_gk $add_join2)
+                WHERE 1=1
+                    {$addSQL} $add_generik
+                                        {$coaadd1}
+                                        ---AND aa.coaid IN ($coainv)
+                                        AND date(aa.trans_date) <= date('$tgl_trans')
+                    AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
+                    AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
+                    AND aa.gttid IS NOT NULL
+                                                                                AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.")
+                GROUP BY aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk
+                --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
+                  $having_vol
+
+        ) s
+        INNER JOIN mst_golongan ff ON(ff.kode_golongan=s.kode_golbrg)
+                                ORDER BY s.nama_brg";
+
       	//new summary report
         $base->kcfg['soft_error'] = true;
        
@@ -5815,7 +5853,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					 FROM (".$sql.") x ";
       **/
 			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
-					 FROM (".$sql.") x ";
+					 FROM (".$sql2.") x ";
 
 			$rsx = $base->dbquery($sqlc);
 			$tamount  = $rsx->fields['debminkredit'];
@@ -5825,6 +5863,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			));
 		}
     	
+	$tot_amount = 0;
         while (!$rs->EOF)
         {
     		$del_ref  = "<a href=\"#\" onclick=\"NewWindow('?mod=pharmacy_depot_detail_stok&cmd=detail_stok_rev&kel_brg=".$kel_brg."&kode_gk=".$kode_gk."&kode_brg=".$rs->fields['kode_brg']."&coaid=".$coaid."&tgl_trans=".$tgl_trans."&kode_golbrg=".$kode_golbrg."&mat_group=".$mat_group."&kode_gk=".$kode_gk."&gol=".$gol."&tgljam=".$tgljam."&nama_brg=".$nama_brg."&".MYSID."','detail_stok','600','500','yes');\">[Detail]</a>" ;
@@ -5841,7 +5880,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             else
                 $alert_kurang = "";		
 					
-						$rs->fields['wacc'] = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+	    					$rs->fields['wacc'] = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");
 			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
 			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
             $avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
@@ -5864,9 +5903,20 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
             {
-              $VAVG = ($is_excel == 1) ? round($avg,0) : number_format($avg,0,',','.');
-              $VAMOUNT = ($is_excel == 1) ? round($amount2,0) : number_format($amount2,0,',','.');
-            }
+	      if($avg < 0 AND floatval($avg) > -0.9){
+                        $avg = 0;
+		}
+
+		    $avg = (float)$avg;
+
+	      $VAVG = ($is_excel == 1) ? $avg : number_format($avg,0,',','.');
+	      $VAMOUNT = ($is_excel == 1) ? $avg * ($rs->fields['stok'] * 1) : number_format($avg * ($rs->fields['stok'] * 1),0,',','.');
+	    }
+
+	    if($wacc_show != 'f'){
+           	$tot_amount += $avg * ($rs->fields['stok'] * 1);
+	    }
+
             if($rs->fields['pna']=='t'){
                 $color  = "color:blue";
             }else{
@@ -5906,6 +5956,14 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
+        }
+
+	if ($rs->recordCount()>0 && $tot_show == 't' && $is_excel == 1)
+        {
+		$tamount  = floatval($tot_amount);
+              	$tpl->assign(array(
+            		'T_VAMOUNT'     => ($is_excel == 1) ? number_format($tamount, 0,'.','') : number_format($tamount, 0,',','.'),
+            	));
         }
     }
     else
@@ -14100,7 +14158,7 @@ function  sub_print_po($base)
 
 	function sub_laporan_resep_farmasi_new($base)/*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		# if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('laporan_resep_farmasi_new.html');
 
@@ -14157,8 +14215,15 @@ function  sub_print_po($base)
 		$tgl_key2 = date('Y-m-d', $tstamp2);
 		$type_report = $this->get_var('type_report','daily');
 		//Dibuat setahuneun, biar sekalian bisa YTD
-		$tgl_key = '01-01-'.$y2;
-		$tgl_key2 = '31-12-'.$y2;
+		if($type_report == 'monthly'){
+			$tgl_key = '01-01-'.$y2;
+			$lastdate = date('t',strtotime($tgl_key));
+                        $tgl_key2 = $lastdate.'-'.$m2.'-'.$y2;
+		} else {
+			$tgl_key = '01-'.$m2.'-'.$y2;
+			$lastdate = date('t',strtotime($tgl_key));
+			$tgl_key2 = $lastdate.'-'.$m2.'-'.$y2;
+		}
 		
 
 		// echo $tgl_reg2."test - ".$tgl_key."";
@@ -14297,8 +14362,8 @@ function  sub_print_po($base)
 			        SUM(CASE WHEN a.asal_pasien = 'OTC' THEN 1 ELSE 0 END) as jum_langsung , 'lembar_resep' as ket 
 			        FROM transaksi a
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			    ) 
 			    --E: Ngitung Jumlah Resep
@@ -14321,8 +14386,8 @@ function  sub_print_po($base)
 			        FROM transaksi a
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        ) 
 			    UNION ALL
@@ -14336,8 +14401,8 @@ function  sub_print_po($base)
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        INNER JOIN transaksi_puyer_d d ON (d.kode_trans = c.kode_trans AND c.kode_trans_d = d.kode_trans_d)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        )
 			    ) aa
@@ -14362,8 +14427,8 @@ function  sub_print_po($base)
 			        FROM transaksi a
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        ) 
 			    UNION ALL
@@ -14377,8 +14442,8 @@ function  sub_print_po($base)
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        INNER JOIN transaksi_puyer_d d ON (d.kode_trans = c.kode_trans AND c.kode_trans_d = d.kode_trans_d)
-			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
+			        WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        )
 			    ) aa
@@ -15933,17 +15998,21 @@ ORDER BY
 			$addsql .= " AND a.status = '$status_reuse'";
 
 		$sql = "SELECT a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, 
-				COUNT(td2.kode_trans) AS jumlah_reuse, d.name_formal, i.otoritas_d as gudang
+				COALESCE(td2_agg.jumlah_reuse, 0) AS jumlah_reuse, d.name_formal, i.otoritas_d as gudang
 			FROM reuse_brg a
 			JOIN mst_barang b ON a.kode_brg = b.kode_brg
 			LEFT JOIN transaksi_d td ON td.kode_trans_d = a.kode_trans_d
 			LEFT JOIN transaksi t ON t.kode_trans = td.kode_trans
 			LEFT JOIN regpatient rp ON t.noreg = rp.regpid
 			LEFT JOIN department d ON rp.current_dept_nr = d.did
-			LEFT JOIN transaksi_d td2 ON td2.kode_reuse = a.kode_reuse
+			LEFT JOIN LATERAL (
+			    SELECT COUNT(kode_trans) AS jumlah_reuse
+			    FROM transaksi_d td2
+			    WHERE td2.kode_reuse = a.kode_reuse
+			) td2_agg ON true	
 			left join mst_otoritas_d i on t.kode_gk = i.kode_otoritas_d
 			WHERE 1=1 $addsql
-			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal, i.otoritas_d";			
+			GROUP BY a.kode_brg, b.nama_brg, a.kode_reuse, b.limit_reuse, a.status, d.name_formal, i.otoritas_d, td2_agg.jumlah_reuse";			
 
 		if ($this->get_var('xls') == "yes") {
 			$rsn = $rs = $base->dbQuery($sql);
@@ -16442,7 +16511,7 @@ ORDER BY
     $mnow = date('m');
 		$y = $this->get_var('y',date("Y"));
 
-    $rmonth = "<select name='bulan_koreksi'>";
+    $rmonth = "<select name='bulan_koreksi' onchange='perubahanKoreksi()'>";
     for ($i=1; $i<=12;$i++)
     {
       $sel = '';
@@ -16477,7 +16546,7 @@ ORDER BY
 		  'VMOD'  => $vmod,
           'LIST'  => 'Jurnal Pembalik Untuk Persediaan',
           'CB_BULAN' => $rmonth,
-					'CB_TAHUN' => "<select name=\"tahun_koreksi\" class=\"textbox\">\r\n".dateparse::get_combo_option_year($y,date('Y')-1,date('Y')+3)."</select>\r\n",
+					'CB_TAHUN' => "<select name=\"tahun_koreksi\" class=\"textbox\" onchange='perubahanKoreksi()'>\r\n".dateparse::get_combo_option_year($y,date('Y')-1,date('Y')+3)."</select>\r\n",
 					'CB_BULAN2' => $rmonth2,
           'CB_TAHUN2' => "<select name=\"tahun_koreksi2\" class=\"textbox\">\r\n".dateparse::get_combo_option_year($y2,date('Y')-1,date('Y')+3)."</select>\r\n",
           'NILAI' => number_format($nilai,2,',','.'),

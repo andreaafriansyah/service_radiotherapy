@@ -3775,6 +3775,13 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
         if($ifirm_id !=''){
             $addsql = "AND d.coid = ".$ifirm_id."";
         }
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($this->get_var('xls') != 't') ?  $header_print : '',
+	  'header_excel' => ($this->get_var('xls') == 't') ? $header_excel : '',
+        ));
       
 		$mydatex1 = explode('-',$tgl1);
 		$mydatex2 = explode('-',$tgl2);
@@ -3849,7 +3856,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 				
 				if ($gltid != $rs->fields['gltid'] AND $rs->fields['gttid_type']=='1') {
 				    
-					$perusahaan = "<tr style='font-family: Calibri;font-size:10pt;font-weight: bold;black: white;background: #d1d1d1;'><td colspan='5'><b>".$rs->fields['ifirm_name']."</b></td><td>&nbsp;</td></tr>";
+					$perusahaan = "<tr style='font-weight: bold;black: white;background: #d1d1d1;'><td colspan='5'><b>".$rs->fields['ifirm_name']."</b></td><td>&nbsp;</td></tr>";
                     
 				}else {
 					$perusahaan = "";
@@ -4920,8 +4927,9 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 		$spreadsheet = new PHPExcel();
 		$sheet = $spreadsheet->getActiveSheet();
 
+		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
 		$sheet->getDefaultRowDimension()->setRowHeight(20);
-		$sheet->setCellValue('A1', 'Rekapitulasi Laporan Piutang Pasien Instansi Proses Invoice');
+		$sheet->setCellValue('A1', $rs_name);
 		$sheet->getStyle('A1')->getFont()->applyFromArray(array(
 			'bold' => true,
 			'size' => 12,

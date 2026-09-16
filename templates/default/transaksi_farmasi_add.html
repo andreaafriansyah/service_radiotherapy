@@ -451,7 +451,9 @@
 
       if(!is_loaded_ip) {
         is_loaded_op = false;
-        setAutoRefreshResepIP();
+	if('{IS_NOTIF_IP}' == 't'){//tid : 136717
+        	setAutoRefreshResepIP();
+      	}//tid : 136717
       }
     } 
     else if(val=='op') /* rawat jalan */
@@ -533,7 +535,9 @@
       /* document.getElementById('resep').value = 'Resep pasien OP ['+getShortCut()+'+3], Resep pasien IP ['+getShortCut()+'+9]'; */
       if(!is_loaded_op) {
         is_loaded_ip = false;
-        setAutoRefreshResepOP();
+	if('{IS_NOTIF_OP}' == 't'){//tid : 136227
+       		setAutoRefreshResepOP();
+      	}//tid : 136227
       }
     } 
     else if(val=='otc') /* OTC */
@@ -2657,11 +2661,19 @@
     
       <ul class="pages-tab three" style="margin: 0;">
         <li>
-          <div id="autoRefresh"><span id="autoRefreshResepIP"></span></div> 
+          <div id="autoRefresh">
+		  <span id="autoRefreshResepIP">
+			&nbsp;&nbsp;&nbsp;<img id="img_resepIP" src="images/icons/resep_ip.png" style="cursor: pointer;display:{V_BTN_ERESEPIP}" title="Ada Resep pasien rawat inap (IP), tekan [CTRL+8]"></img>
+		  </span>
+	  </div> 
           <a href="#tab-1" id="href_ip" onClick="cegat('ip');" class="current">Penjualan Resep Rawat Inap [F8]</a>    
         </li>
         <li>
-          <div id="autoRefresh"><span id="autoRefreshResepOP"></span></div>
+          <div id="autoRefresh">
+		  <span id="autoRefreshResepOP">
+			&nbsp;&nbsp;&nbsp;<img id="img_resepOP" src="images/icons/resep_op.png" style="cursor: pointer;display:{V_BTN_ERESEP}" title="Ada Resep pasien rawat jalan (OP), tekan (CTRL+3)"></img>
+		  </span>
+	  </div>
           <a href="#tab-2" id="href_op" onClick="cegat('op');">Penjualan Resep Rawat Jalan [F9]</a>
         </li>
         <li>
@@ -6007,8 +6019,12 @@ if (mrMouseDown || mrSelected) {
 
     
     $(function() {
-      setAutoRefreshResepIP();
-      setAutoRefreshResepOP();
+      if('{IS_NOTIF_IP}' == 't'){//tid : 136717
+     	setAutoRefreshResepIP();
+      }//tid : 136717
+      if('{IS_NOTIF_OP}' == 't'){//tid : 136227
+      	setAutoRefreshResepOP();
+      }//tid : 136227
       blink('img_resepIP',900000, 15000);
       blink('img_resepOP',900000, 15000);
     });

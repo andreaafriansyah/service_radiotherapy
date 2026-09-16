@@ -1408,7 +1408,10 @@ $('.kode_satuan_tambahan').each(function(){
 	/* s: type_diskon : authentication discount */
 	function auth_diskon()
 	{
-		NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id={REGPID}&description=set_diskon|&base_id={BPID}", "set_diskon", 600, 500, "no");
+		// FT-229176-TC91882-Mapping_Discount[AI] START
+		// id diarahkan ke id field yang mau di-unlock (bukan REGPID), supaya set_val3() bisa menemukan elemennya
+		NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id=diskon&description=set_diskon|&base_id={BPID}", "set_diskon", 600, 500, "no");
+		// FT-229176-TC91882-Mapping_Discount[AI] END
 	}
 
 	function set_val3(id)
@@ -1656,7 +1659,10 @@ $('.kode_satuan_tambahan').each(function(){
 					        		<div>
 					        			<label>Nominal</label>
 					        			<span class="float prepend text">Rp.</span>
-					        			<input type="text" name="diskon" id="diskon" value="{VDISC}"  tabindex="0" onKeyUp="hitung_yhdp(false,amount,this,event.keyCode);//hitung_kembalian(amount,diskon,event.keyCode;" onClick="auth_diskon(); if(this.value=='0') this.setSelectionRange(0, this.value.length)" class="float" style="width: 60%; text-align: right;"> 
+							<!-- FT-229176-TC91882-Mapping_Discount[AI] START -->
+							<!-- readonly default: baru bisa diisi setelah lolos otorisasi diskon, lihat auth_diskon()/set_val3() -->
+					        			<input type="text" name="diskon" id="diskon" value="{VDISC}" readonly="readonly" tabindex="0" onKeyUp="hitung_yhdp(false,amount,this,event.keyCode);//hitung_kembalian(amount,diskon,event.keyCode;" onClick="auth_diskon(); if(this.value=='0') this.setSelectionRange(0, this.value.length)" class="float" style="width: 60%; text-align: right;"> 
+							<!-- FT-229176-TC91882-Mapping_Discount[AI] END -->
 					        			<!-- <span class="float append text" onclick="auth_diskon();">{{Ubah nilai diskon}}</span> -->
 					        		</div>
 					        		<div>

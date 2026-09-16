@@ -291,6 +291,9 @@ class kasir extends modules
                 )),   
                 $base->getLang('Setup') => array('ap.png', array(
                     $base->getLang('Alasan Biaya Lain-lain') => array('setup.png','?mod=setup_biaya_lainlain&'.MYSID),
+                    // FT-229176-TC91882-Mapping_Discount[AI] START
+                    $base->getLang('Alasan Diskon') => array('setup.png','?mod=alasan_diskon&'.MYSID),
+                    // FT-229176-TC91882-Mapping_Discount[AI] END
                 )),
 
                 '<p1 style="background:#B9EDDD;font-weight:bold;padding:7px;border:2px dashed #577D86;color:#000">'.$base->getLang('Siap Pulang').' : '.$tot_verif.'</p1>'   => array('custom_report.png','?mod=kasir_controller&cmd=verif_pulang&' . MYSID),                
@@ -374,6 +377,9 @@ class kasir extends modules
                 )),
                 $base->getLang('Setup') => array('ap.png', array(
                     $base->getLang('Alasan Biaya Lain-lain') => '?mod=keterangan_biaya_lainlain&'.MYSID,
+                    // FT-229176-TC91882-Mapping_Discount[AI] START
+                    $base->getLang('Alasan Diskon') => '?mod=alasan_diskon&'.MYSID,
+                    // FT-229176-TC91882-Mapping_Discount[AI] END
                 )),
 
                 '<p1 style="background:#B9EDDD;font-weight:bold;padding:7px;border:2px dashed #577D86;color:#000">'.$base->getLang('Siap Pulang').' : '.$tot_verif.'</p1>'   => array('custom_report.png','?mod=kasir_controller&cmd=verif_pulang&' . MYSID),         
@@ -856,12 +862,14 @@ class kasir extends modules
 			$service_code 		= $rsts->fields('service_code');
             $display_kode       = "";
         }
-
+		
         $sql = "SELECT '".$base->getLang('pasien baru/lama')."' as tipe, '1' as tipe
                 UNION ALL
                 SELECT '".$base->getLang('Pasien Baru')."' as tipe, '2' as tipe
                 UNION ALL
-                SELECT '".$base->getLang('Pasien Lama')."' as tipe, '3' as tipe ";
+		SELECT '".$base->getLang('Pasien Lama')."' as tipe, '3' as tipe 
+		UNION ALL
+		SELECT 'Pasien OTC' as tipe, '4' as tipe";
         $rsst = $base->dbquery($sql);
         $cmbtipe = $rsst->getMenu2('tipe',$tipe,true,false,0,'class="textbox"');
 
@@ -9778,6 +9786,12 @@ if ($this->S['userdata']->pid == 1) {
 						if(op.document.getElementById('txtprint')){
 							op.document.getElementById('txtprint').textContent = 'ASLI';
 						}
+						// PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] START
+						if(op.document.getElementById('ket2')){
+							op.document.getElementById('ket2').removeAttribute('disabled');
+							op.document.getElementById('ket2').removeAttribute('readonly');
+						}
+						// PF-235370-TC97909-Penyesuaian_Kuitansi_DP[AI] END
 					})();
 					// BG-225003-TC92084-kuitansi_copy_asli[AI] END
 					window.close();
@@ -9931,7 +9945,7 @@ if ($this->S['userdata']->pid == 1) {
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
 	{
-		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$prin   	 = $this->get_var('prin','no');
@@ -12004,6 +12018,8 @@ function sub_preview_tagihan_old($base)/*{{{*/
 	$vharga = $this->get_var('vharga','no');
 	$merge_vo = $this->get_var('merge_vo','yes');
 	$detail_bill = $this->get_var('detail_bill','no'); // default tampil detail
+	$show_um_reg = $this->get_var('show_umreguler', '');
+	$show_um_paket = $this->get_var('show_umpaket', '');
 	
 	$is_excel = $this->get_var('is_excel');
     $mod = $this->get_var('mod');
@@ -12160,9 +12176,9 @@ loadclass('modules.person.patient');
 		'Apabila_ada_tagihan_yang_belum_tercantum,akan_ditagihkan_kemudian,antara_lain:Biaya_Rawat_jalan(poli/lab/radiologi/apotik)'	=>$base->getLang('apabila ada tagihan yang belum tercantum, akan ditagihkan kemudian, antara lain: Biaya rawat jalan (poli/lab/radiologi/apotik)'),
 		'Rekap'						=>$base->getLang('Rekap'),
 		'Tutup'						=>$base->getLang('Tutup'),
-		'TOTAL_TAGIHAN'				=>$base->getLang('Total tagihan'),
-		'UANG_MUKA'					=>$base->getLang('Uang muka'),
-		'SISA_TAGIHAN'				=>$base->getLang('Sisa tagihan'),
+		'TOTAL_TAGIHAN'				=>$base->getLang('Total Tagihan'),
+		'UANG_MUKA'					=>$base->getLang('Uang Muka'),
+		'SISA_TAGIHAN'				=>$base->getLang('Sisa Tagihan'),
         'QTY'                       => $base->getLang('Jumlah'),
 		'ROOM'						=> $base->getLang('Ruangan'),
 		'note'						=> $base->getLang('Harap meminta bill asli/kuitansi bila telah melakukan pembayaran'),
@@ -13187,8 +13203,65 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	
     //uangmuka
     $tothrg = $tothrg + $tot_harga_kamar;
-    $um   = $base->dbgetOne("SELECT deposit FROM person WHERE pid='$pid'");
-    $sisa = $tothrg - $um;
+
+	//S: Hide Uang muka Paket/Reguler
+	$selected_bpdids = isset($_REQUEST['selected_umpaket']) ? (array)$_REQUEST['selected_umpaket'] : array();
+	
+    $uang_muka   = $base->dbquery("SELECT deposit,deposit_paket FROM person WHERE pid='$pid'");
+	$um = $uang_muka->fields['deposit'];
+	$um_paket_value = $uang_muka->fields['deposit_paket'];
+
+	$display_um_reg = ($show_um_reg == '1') ? '' : 'none';
+	$display_um_paket = ($show_um_paket == '1') ? '' : 'none';
+	//E: Hide Uang muka Paket/Reguler
+
+	$um_paket = 0;
+
+	//S: Detail Uang Muka Paket per Nominal
+	// FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] START
+	$sql_detail = "SELECT bpdid, amount, description FROM bill_patient_deposit WHERE pid = '$pid' AND deposit_type = 2 AND is_taken = 'f' AND amount <= $um_paket_value";
+	// FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] END
+    $rs_detail_paket = $base->dbQuery($sql_detail);
+
+    $checkbox_umpaket_html = '';
+
+    while (!$rs_detail_paket->EOF) {
+        $desc = ($rs_detail_paket->fields['description']) ? $rs_detail_paket->fields['description'] : '';
+        $amount_raw = $rs_detail_paket->fields['amount'];
+        $bpdid = $rs_detail_paket->fields['bpdid'];
+        
+        $amount_str = $this->format_money2($base, $amount_raw);
+        $label_checkbox = ($desc != '') ? "$desc - Rp. $amount_str" : "Rp. $amount_str";
+
+        if (in_array($bpdid, $selected_bpdids)) {
+            $checked_attr = "checked";
+            $um_paket += $amount_raw; // Menjumlahkan nominal yang diceklis
+        } else {
+            $checked_attr = "";
+        }
+        
+        $checkbox_umpaket_html .= "
+								<label onmouseover=\"this.style.background='#f0f0f0'\" 
+									onmouseout=\"this.style.background='transparent'\"
+									style=\"display:block; padding:5px 12px; cursor:pointer; 
+											white-space:nowrap; font-weight:normal; margin:0;\">
+									<input type=\"checkbox\" 
+										name=\"selected_umpaket[]\" 
+										class=\"child_umpaket\" 
+										value=\"$bpdid\" 
+										$checked_attr
+										onchange=\"updateDropdownLabel()\" />
+									&nbsp;$label_checkbox
+								</label>";
+        
+        $rs_detail_paket->moveNext();
+    }
+	//E: Detail Uang Muka Paket per Nominal
+
+    // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] START
+    $um_terpakai = ($show_um_reg == '1') ? $um : 0;
+    $sisa = $tothrg - $um_terpakai - $um_paket;
+    // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] END
     if ($sisa < 0) $sisa = 0;
 	if (!$isRekap){
 		$rekap_button = '<input type="button" name="Button" value="Print Rekap"  onClick="cetakRekap();">';
@@ -13221,6 +13294,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'CHKHRGN'                  =>  ($vharga=='no') ? 'checked="checked"' : '',
 	
 	'REKAP'			  => $isRekap,
+    'UM_PAKET'   => $this->format_money2($base, $um_paket),
+    'DISP_UM_REG'    => $display_um_reg,
+    'DISP_UM_PAKET'  => $display_um_paket,
+	'CHK_UM_REG'     => ($show_um_reg == '1') ? 'checked' : '',
+    'CHK_UM_PAKET'        => ($show_um_paket == '1' && !empty($selected_bpdids)) ? 'checked' : '',
+    'CHECKBOX_UM_PAKET'   => $checkbox_umpaket_html
     ));
     $tpl->assign('NKP',$this->get_kwitansi_id($no_pay));
 		
@@ -20271,19 +20350,22 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
     
     $d = new dateparse();
+    // FT-227527-TC92142-Discount_Bertingkat[AI] START
     $disc_type_str = $base->dbGetOne("SELECT CASE WHEN '".$disc_type."'='d' THEN 'Discount'
                   WHEN '".$disc_type."'='f' THEN 'Disc. Dr'
                   WHEN '".$disc_type."'='s' THEN 'Disc. RS'
+                  WHEN '".$disc_type."'='c' THEN 'Discount Campuran'
                   ELSE ''
               END AS disc_type");
-    
+    // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
     $addsql = "";
-    
+
 	if($disc_type == 'd'){
 		$addsql .= " AND a.bill_type = '" . $disc_type . "' AND bb.type_name IS NOT NULL";
     }else if($disc_type == 'x'){
 		$addsql .= " AND a.bill_type = 'd' AND bb.type_name IS NULL";
-    }else if($disc_type == 'f' || $disc_type == 's'){
+    }else if($disc_type == 'f' || $disc_type == 's' || $disc_type == 'c'){
 		$addsql .=  " AND a.bill_type = '" . $disc_type . "'";
     }
 
@@ -20304,7 +20386,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-              END AS disc_type, bb.type_name, d.disc_notes, COALESCE(NULLIF(SPLIT_PART(ahd.description, '|', 2), ''),NULLIF(SPLIT_PART(ah.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
+                  WHEN a.bill_type='c' THEN 'Discount Campuran'
+	      END AS disc_type, bb.type_name,
+			  case when a.bill_type = 'f' then 'DISCOUNT FOC'
+                 	  else d.disc_notes end as disc_notes,
+			  COALESCE(NULLIF(SPLIT_PART(ahd.description, '|', 2), ''),NULLIF(SPLIT_PART(ah.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
 			  ,COALESCE(k2.name_real, k1.name_real) as user_diskon, up.name_real as user_bill
 		,(CASE WHEN b.ifirm_id IS NOT NULL THEN ba.ifirm_name ELSE 'Umum' END) penjamin_utama,
 		(CASE WHEN g.ifirm_id IS NOT NULL THEN h.ifirm_name ELSE '-' END) penjamin_tambahan
@@ -20401,16 +20487,18 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					UNION ALL
 				   SELECT 'Discount RS' as name, 's' as disc_id
 					UNION ALL
-				   SELECT 'Discount Dr.' as name, 'f' as disc_id");
+				   SELECT 'Discount Dr.' as name, 'f' as disc_id
+					UNION ALL
+				   SELECT 'Discount Campuran' as name, 'c' as disc_id"); // FT-227527-TC92142-Discount_Bertingkat[AI]
     $cb_disc_type = $rs_disc_type->getMenu2('disc_type', $disc_type, true, false);
-    	
+
  	  $rs_doc = $base->dbquery("SELECT  a.nama,a.pid,lower(a.nama) FROM  list_dokter a order by a.nama");
 		$cb_doc = $rs_doc->getMenu2('doctor_id', $doctor_id,true,false);
 
 		$rs_ft = $base->dbquery("SELECT 'Pribadi', -1 UNION ALL
 			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
 		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
-    
+
     $tpl->assign(array(
       'sdate' => $sdate,
       'edate' => $edate,
@@ -20420,7 +20508,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'DESC'  => $base->getLang('Deskripsi'),
 			'RM'  => $base->getLang('Nomor RM'),
       'CBO_DOCTOR'  => $cb_doc,
-      'ERRMSG'          => $this->errormsg,            		
+      'ERRMSG'          => $this->errormsg,
       'SID'             => MYSID,
       'PERIODA_TGL'     => $base->getLang('Periode'),
       'CBO_DAYS_S'      => DateParse::get_combo_option_date($dates['d_s']),
@@ -23565,7 +23653,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-        // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
@@ -23634,7 +23722,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
        	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
-                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer, xx.tipe_sales,SUM(xx.rounding_akhir) as rounding_akhir
+                ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer, xx.tipe_sales,SUM(xx.rounding_akhir) as rounding_akhir/*, max(xx.tgl_pembayaran) as tgl_pembayaran*/
 				  FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
@@ -23710,10 +23798,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
                                                                                         ELSE '-'
                                                                                 END AS tipe_sales
-										
-                    FROM bill_patient_row a
+										/*,coalesce(bpp.pay_date, bp.bill_date) as tgl_pembayaran
+		    FROM bill_patient bp
+		    JOIN bill_patient_row a ON a.bpid = bp.bpid*/
+		    FROM bill_patient_row a
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
+		    --LEFT JOIN bill_patient_payment bpp ON bpp.bpid = bp.bpid
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
                     LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
@@ -23735,19 +23826,20 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                                                         AND (icr.corporate_source = 'mst_coorporate' OR icr.corporate_source IS NULL))
                                         LEFT JOIN insurance_firm corp_f ON (b.coorperate_id = corp_f.ifirm_id
                                                         AND icr.corporate_source = 'insurance_firm')
-                                        -- E: Coorporate Insurance	
+					-- E: Coorporate Insurance	
                     WHERE 1=1--b.is_inpatient IS TRUE
-                    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
+		    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
+                    --AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE coalesce(bpp.pay_date, bp.bill_date) END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
-                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), ft.type_name , ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date), ft.type_name , ftpa_if.ifirm_name, ftpa_mi.insurance_name, b.firm_tpa_source, corp_m.coorporate_name, corp_f.ifirm_name, icr.corporate_source/*, tgl_pembayaran*/
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
                   GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                   ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
                   ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
-                  x.subtotal,x.disc,x.rounding,x.total, x.tipe_sales
+                  x.subtotal,x.disc,x.rounding,x.total, x.tipe_sales/*, x.tgl_pembayaran*/
                   )xx
                 GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar, xx.tipe_sales";
  
@@ -23824,6 +23916,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 								'VTOT_VISIT'            => $rs->fields['tot_visit'],
 								'VTGL_MASUK'						=>  $dp->dbtstamp2stringina($rs->fields['tgl_masuk']),
 								'VTGL_KELUAR'            =>  $tgl_keluar,
+								//'VTGL_PEMBAYARAN'	=> $rs->fields['tgl_pembayaran'] ? $dp->dbtstamp2stringina($rs->fields['tgl_pembayaran']) : '',
                 'adm'               	=> $this->format_money($base, $rs->fields['adm']),
                 'alat'               	=> $this->format_money($base, $rs->fields['alat']),
                 'tdk'               	=> $this->format_money($base, $rs->fields['tdk']),

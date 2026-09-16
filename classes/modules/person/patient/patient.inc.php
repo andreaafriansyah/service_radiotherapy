@@ -4975,6 +4975,142 @@ WHERE A.did=0";
     //$this->sub_patient_admit_detail($base);
     }/*}}}*/
 
+		// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+		/**
+		 * Auto-link item auto charge (Administrasi & Konsultasi Dokter) hasil registrasi
+		 * ke paket perawatan yang baru dipilih saat regis, tanpa membuat baris baru.
+		 * Hanya dihubungkan kalau master tindakan/administrasi persis sama dengan yang
+		 * ada di detail paket (paket_rawat_detail) - kalau beda, dibiarkan di luar paket.
+		 */
+		private function _auto_confirm_paket_autocharge($base, $regpid, $paket_list, $is_inpatient)/*{{{*/
+		{
+			if (empty($paket_list) || !is_array($paket_list)) return;
+
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+			// hcid utk cocokkan ke paket_rawat_detail HARUS pakai hcid efektif yang sama
+			// dengan yang dipakai layar List Konfirmasi Paket (paket.inc.php::sub_patient_package,
+			// $this->get_patient_default_hcid()) - bukan hcid mentah dari form registrasi,
+			// supaya predikat pencocokan konsisten dgn yang sudah ada.
+			$hcid = $this->get_patient_default_hcid($base, $regpid);
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
+
+			foreach ($paket_list as $pkt)
+			{
+				$ppid = $pkt['ppid'];
+				$prid = $pkt['prid'];
+				$fgid = intval($pkt['fgid']);
+
+				// administrasi (bphid = 1)
+				$sql = "SELECT bprid, base_id, numcount, coaid, coaid_cost
+						FROM bill_patient_row
+						WHERE regpid = ".$regpid." AND bphid = 1 AND COALESCE(is_paket,false) IS NOT TRUE";
+				$rs_admin = $base->dbquery($sql);
+
+				while (!$rs_admin->EOF)
+				{
+					$bprid_admin = $rs_admin->fields['bprid'];
+					$base_id     = $rs_admin->fields['base_id'];
+					$numcount    = $rs_admin->fields['numcount'];
+
+					$sql_detail = "SELECT * FROM paket_rawat_detail
+									WHERE prid = ".$prid." AND bphid = 1 AND item_id = ".$base_id." AND
+											COALESCE(hcid,0) = ".$hcid." AND COALESCE(fgid,1) = ".$fgid;
+					$rs_detail = $base->dbquery($sql_detail);
+
+					if ($rs_detail->fields['prdid'] > 0)
+					{
+						$recbpr = array();
+						$recbpr['is_paket']				= 't';
+						$recbpr['ppid']					= $ppid;
+						$recbpr['item_type']			= 1;
+						$recbpr['bill_type']			= 'n';
+						$recbpr['sales_rs']				= 0;
+						$recbpr['amount']				= 0;
+						$recbpr['potongan']				= 0;
+						$recbpr['discount']				= 0;
+						$recbpr['sales_paket']			= $rs_detail->fields['sales_rs'] * $numcount;
+						$recbpr['cost_dr']				= $rs_detail->fields['cost_dr'] * $numcount;
+						$recbpr['cost_jp']				= $rs_detail->fields['cost_jp'] * $numcount;
+						$recbpr['cost_other']			= $rs_detail->fields['cost_other'] * $numcount;
+						$recbpr['sales_bahp']			= $rs_detail->fields['sales_bahp'] * $numcount;
+						$recbpr['coaid_paket_sales']	= $rs_admin->fields['coaid'];
+						$recbpr['coaid_paket_cost']		= $rs_admin->fields['coaid_cost'];
+
+						$sql_upd = "SELECT * FROM bill_patient_row WHERE bprid = ".$bprid_admin;
+						$rs_upd  = $base->dbQuery($sql_upd);
+						$sqlu    = $base->db->getUpdateSql($rs_upd, $recbpr);
+						$base->dbquery($sqlu);
+					}
+
+					$rs_admin->movenext();
+				}
+
+				// konsultasi / tindakan (bphid = 3)
+				$sql = "SELECT t.ptid, t.ptiid, t.did, t.jumlah, b.bprid, b.coaid, b.coaid_cost
+						FROM patient_tindakan t
+							JOIN bill_patient_row b ON b.bphid = 3 AND b.bill_id = t.ptid
+						WHERE t.regpid = ".$regpid." AND COALESCE(t.is_tambahan_kasir,false) IS NOT TRUE AND
+								COALESCE(b.is_paket,false) IS NOT TRUE";
+				$rs_konsul = $base->dbquery($sql);
+
+				while (!$rs_konsul->EOF)
+				{
+					$ptid   = $rs_konsul->fields['ptid'];
+					$ptiid  = $rs_konsul->fields['ptiid'];
+					$did    = $rs_konsul->fields['did'];
+					$jumlah = $rs_konsul->fields['jumlah'];
+					$bprid_konsul = $rs_konsul->fields['bprid'];
+
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+					// cocokkan berdasarkan master tindakan (ptiid) - bukan ptsid, karena satu ptiid
+					// bisa punya beberapa ptsid (matrix per poli) yang berbeda dgn ptsid detail paket
+					// walau tindakannya sama persis (catatan task: yang menentukan cocok/tidak adalah
+					// master data tindakannya, bukan ptsid-nya)
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
+					$sql_detail = "SELECT * FROM paket_rawat_detail
+									WHERE prid = ".$prid." AND bphid = 3 AND item_id = ".$ptiid." AND
+											COALESCE(hcid,0) = ".$hcid." AND COALESCE(fgid,1) = ".$fgid;
+					$rs_detail = $base->dbquery($sql_detail);
+
+					if ($rs_detail->fields['prdid'] > 0)
+					{
+						$mytype    = ($is_inpatient=='t') ? 'paket_tindakan_ranap' : 'paket_tindakan_rajal';
+						$coa_paket = $base->dbquery("SELECT coaid, coaid_cost FROM department_coa WHERE did = ".$did." AND mytype = '".$mytype."'");
+
+						$recbpr = array();
+						$recbpr['is_paket']				= 't';
+						$recbpr['ppid']					= $ppid;
+						$recbpr['item_type']			= 1;
+						$recbpr['bill_type']			= 'n';
+						$recbpr['sales_rs']				= 0;
+						$recbpr['amount']				= 0;
+						$recbpr['potongan']				= 0;
+						$recbpr['discount']				= 0;
+						$recbpr['sales_paket']			= $rs_detail->fields['sales_rs'] * $jumlah;
+						$recbpr['cost_dr']				= $rs_detail->fields['cost_dr'] * $jumlah;
+						$recbpr['cost_jp']				= $rs_detail->fields['cost_jp'] * $jumlah;
+						$recbpr['cost_other']			= $rs_detail->fields['cost_other'] * $jumlah;
+						$recbpr['sales_bahp']			= $rs_detail->fields['sales_bahp'] * $jumlah;
+						$recbpr['coaid_paket_sales']	= ($coa_paket->fields['coaid'] != '') ? $coa_paket->fields['coaid'] : $rs_konsul->fields['coaid'];
+						$recbpr['coaid_paket_cost']		= ($coa_paket->fields['coaid_cost'] != '') ? $coa_paket->fields['coaid_cost'] : $rs_konsul->fields['coaid_cost'];
+
+						$sql_upd = "SELECT * FROM bill_patient_row WHERE bprid = ".$bprid_konsul;
+						$rs_upd  = $base->dbQuery($sql_upd);
+						$sqlu    = $base->db->getUpdateSql($rs_upd, $recbpr);
+						$base->dbquery($sqlu);
+
+						$sql_pt = "SELECT * FROM patient_tindakan WHERE ptid = ".$ptid;
+						$rs_pt  = $base->dbQuery($sql_pt);
+						$sqlupt = $base->db->getUpdateSql($rs_pt, array('ppid' => $ppid));
+						$base->dbquery($sqlupt);
+					}
+
+					$rs_konsul->movenext();
+				}
+			}
+		}/*}}}*/
+		// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
+
     /** act admit pasien jalan */
 		function act_admit_jalan($base,$upid)/*{{{*/
 		{
@@ -5494,8 +5630,19 @@ WHERE A.did=0";
 			{
 				// $urutan = $base->dbGetone("SELECT urutan FROM perjanjian WHERE peid = ".$vpeid." AND date(tgl_janji) = DATE(NOW())");
 				$data_janji = $base->dbQuery("SELECT * FROM perjanjian where peid = ".$vpeid);
-				$urutan = $data_janji->fields['urutan'];
+				$urutan_perjanjian = $data_janji->fields['urutan'];
 				$asal_booking = $data_janji->fields['asal_booking'];
+
+				// Karena perjanjian dari website itu urutannya 0
+				if ($urutan_perjanjian <= 0) {
+					// Jangan timpa variabel $urutan.
+					// Biarkan menggunakan variabel $urutan hasil perhitungan reguler (walk-in) di atasnya.
+					$base->dbQuery("UPDATE perjanjian SET urutan = {$urutan} WHERE peid = ".$vpeid);
+				} else {
+					// Jika urutan dari janji valid (> 0), gunakan urutan dari perjanjian
+					$urutan = $urutan_perjanjian;
+				}
+
 				$record['peid']   = $vpeid;
                                 $record['asal_booking']   = $asal_booking;
 
@@ -5750,7 +5897,15 @@ WHERE A.did=0";
 					$rec_pkt['amount'] 			= $tarif;
 					$rec_pkt['ppkid']			= $ppkid;
 					$sqli_pkt[] = $base->db->getInsertSql($rs_pkt, $rec_pkt);
-					
+
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+					$paket_pasien_created[] = array(
+						'ppid' => $new_ppid,
+						'prid' => $kela,
+						'fgid' => $record['fgid'],
+					);
+					// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
+
 					// bill_patient_row
 					$rec_p = array();
 					$rec_p['regpid'] 				= $newregpid;
@@ -6026,6 +6181,13 @@ WHERE A.did=0";
 				}
 			}
 			// End PCARE
+
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+			if ($ok && !empty($paket_pasien_created))
+			{
+				$this->_auto_confirm_paket_autocharge($base, $newregpid, $paket_pasien_created, $is_inpatient);
+			}
+			// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 
 	      	if ($bridging_status != '')
 	      	{
@@ -7541,6 +7703,46 @@ WHERE A.did=0";
 				echo '<script>alert("Promo dihapus karena sudah tidak sesuai dengan edit penjamin baru. '.$msg_hapus_promo.'");</script>';
 			}
 		}
+
+		// FT-227527-TC92142-Discount_Bertingkat[AI] START
+		// kalau regis TIDAK ada plid (dari awal, atau baru saja dihapus di atas) dan ifirm_id baru
+		// ada kandidat promo yang eligible, auto-assign kandidat pertama (sama seperti sub_patient_admit_it_edit_penjamin_act)
+		$cur_plid = $base->dbGetOne("SELECT plid FROM regpatient WHERE regpid = ".$regpid);
+		if ($cur_plid == '' && !empty($this->P['ifirm_id']))
+		{
+			loadclass('modules.kasir.view_bill');
+			$vb = new view_bill($base, '_dummy');
+			$eligible_plids = $vb->sub_get_eligible_promo_plids($base, $regpid, $this->P['ifirm_id']);
+
+			if (count($eligible_plids) > 0)
+			{
+				$new_plid = $eligible_plids[0];
+				$base->dbQuery("UPDATE regpatient SET plid = ".intval($new_plid)." WHERE regpid = ".$regpid);
+
+				$rec_hep = array();
+				$rec_hep['regpid'] = $regpid;
+				$rec_hep['plid_from'] = null;
+				$rec_hep['plid_to'] = $new_plid;
+				$rec_hep['modify_id'] = $_SESSION['userdata']->pid;
+				$rec_hep['modify_time'] = 'now()';
+
+				$rs_hep = $base->dbQuery("SELECT * FROM history_edit_promo WHERE 1=2");
+				$base->dbQuery($base->db->getInsertSql($rs_hep, $rec_hep));
+			}
+		}
+
+		// kalau plid berubah (hapus/auto-assign di atas), touch patient_tindakan yang is_disc='t'
+		// supaya trigger ftaiu_patient_tindakan recompute ulang pakai disc_value yang SUDAH ADA
+		// di patient_tindakan sebagai acuan besaran diskon dr -- ini WAJIB dilakukan di sini, terlepas
+		// dari apakah fgid berubah atau tidak, karena _repriceRowKeepDiscount di bawah cuma jalan
+		// kalau fgid berubah (promo bisa berubah sendiri walau fgid tetap sama, misal ke Umum tapi fgid=1 juga)
+		$final_plid = $base->dbGetOne("SELECT plid FROM regpatient WHERE regpid = ".$regpid);
+		if ($final_plid != $plid)
+		{
+			$base->dbQuery("UPDATE patient_tindakan SET modify_id = modify_id WHERE regpid = ".$regpid." AND is_disc = 't'");
+		}
+		// FT-227527-TC92142-Discount_Bertingkat[AI] END
+
 		// END - cek promo pasien
 	
 		if(!empty($this->P['ifirm_id']))
@@ -7586,7 +7788,7 @@ WHERE A.did=0";
 						//echo 'jamin : '.$rs->fields['description'];
 						$isInsuranceExcept = $this->_isInsuranceException($base, $this->P['ifirm_id'], $rs->fields['bphid'], $rs->fields['bill_id']);						
 						if(!$isInsuranceExcept) {
-							$sqlu = $this->_updatePerubahanTarif($base, $rs, $rs_info);	
+							$sqlu = $this->_repriceRowKeepDiscount($base, $rs, $rs_info);	
 							if($sqlu) {													
 								if($ok) $ok = $base->dbQuery($sqlu);
 								else break;
@@ -7615,7 +7817,7 @@ WHERE A.did=0";
 						
 						if($new_fgid > 1) // jika penjamin bukan group standard (hitung ulang)
 						{
-							$sqlu = $this->_updatePerubahanTarif($base, $rs, $rs_info);	
+							$sqlu = $this->_repriceRowKeepDiscount($base, $rs, $rs_info);	
 						}
 						else  // jikan penjamin standard (cukup update is_dijamin nya aja)
 						{
@@ -7642,7 +7844,7 @@ WHERE A.did=0";
 			while(!$rsx->EOF)
 			{
 				//echo 'std : '.$rsx->fields['description'];
-				$sqlx = $this->_updatePerubahanTarif($base, $rsx, $rs_info, -1);
+				$sqlx = $this->_repriceRowKeepDiscount($base, $rsx, $rs_info, -1);
 				if($sqlx) {													
 					if($ok) $ok = $base->dbQuery($sqlx);
 					else break;
@@ -7710,7 +7912,7 @@ WHERE A.did=0";
 				$rs = $base->dbQuery($sql);
 				$i = 0;
 				if(!$rs->EOF) while(!$rs->EOF) {
-					$sqlu = $this->_updatePerubahanTarif($base, $rs, $rs_info);					
+					$sqlu = $this->_repriceRowKeepDiscount($base, $rs, $rs_info);					
 					if($sqlu) {
 						if($ok) $ok = $base->dbQuery($sqlu);
 						else break;
@@ -8586,6 +8788,51 @@ WHERE A.did=0";
     } /*}}}*/
 
 
+	// FT-227527-TC92142-Discount_Bertingkat[AI] START
+	// utk bphid=3 (tindakan): jangan overwrite bill_patient_row langsung kayak _updatePerubahanTarif
+	// (yang selalu reset discount ke 0 & ga tau konsep diskon promo+dr). Cukup update pttid di
+	// patient_tindakan sesuai fgid baru -- trigger ftaiu_patient_tindakan yang urus sisanya:
+	// cost_dr/sales_rs dari tarif baru DAN diskon promo/dr yang masih berlaku, dihitung ulang otomatis.
+	// bphid selain 3 tetap pakai _updatePerubahanTarif seperti biasa (tidak berubah).
+	function _repriceRowKeepDiscount($base, $rs, $rs_info, $merge_ifirm_id="")
+	{
+		if ($rs->fields['bphid'] != 3)
+			return $this->_updatePerubahanTarif($base, $rs, $rs_info, $merge_ifirm_id);
+
+		$vfirmID = $this->get_var('ifirm_id', 0);
+		if ($merge_ifirm_id) $vfirmID = $merge_ifirm_id;
+		if ($vfirmID < 0) $vfirmID = 0;
+
+		$fgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id=".$vfirmID);
+		if ($fgid == '') $fgid = 1;
+
+		$periode_date = $this->_get_tanggal_periode_tarif($base, $rs->fields['regpid'], $rs->fields['input_date']);
+
+		$hcid = $base->dbgetone("SELECT b.hcid FROM patient_tindakan a, poly_tdk_tarif b WHERE a.pttid = b.pttid AND a.ptid=".$rs->fields['bill_id']);
+		if ($hcid == '') $hcid = $rs_info->fields['req_hcid'];
+
+		$sql_pttid = "SELECT z.pttid
+					FROM patient_tindakan x, poly_tdk_list y, poly_tdk_tarif z
+					WHERE x.ptid=".$rs->fields['bill_id']."
+							AND x.ptiid=y.ptiid
+							AND y.ptiid=z.ptiid
+							AND z.hcid=".$hcid."
+							AND z.ttid=coalesce((SELECT coalesce(a.ttid,1) FROM person a WHERE a.pid=x.doctor_id),0)
+							AND z.fgid=".$fgid."
+							AND z.periode_start <= '".$periode_date."'
+							AND z.tarif_tdk > 0
+							AND z.is_active = 't'
+					ORDER BY z.periode_start DESC
+					LIMIT 1";
+		$new_pttid = intval($base->dbGetOne($sql_pttid));
+
+		if ($new_pttid <= 0)
+			return $this->_updatePerubahanTarif($base, $rs, $rs_info, $merge_ifirm_id); // biarkan alur lama yg tampilkan error "belum ada tarif"
+
+		return "UPDATE patient_tindakan SET pttid = ".$new_pttid." WHERE ptid = ".$rs->fields['bill_id'];
+	}
+	// FT-227527-TC92142-Discount_Bertingkat[AI] END
+
 	function _updatePerubahanTarif($base, $rs, $rs_info, $merge_ifirm_id="")
 	{			
 		 //$base->db->debug=true;
@@ -9227,7 +9474,7 @@ WHERE A.did=0";
 								WHERE a.ppid =".$rs->fields['bill_id']." AND 
 									  a.prid = b.prid  AND 
 									  b.fgid = ".$fgid." AND
-									  b.hcid = a.hcid ";
+									  b.hcid = COALESCE(a.hcid,0) ";
 						$rd = $base->dbQuery($sqd);
 						break;
 						
@@ -29775,6 +30022,38 @@ function sub_person_edit_name($base)/*{{{*/
 
 				$sqli[] = "UPDATE regpatient SET ifirm_id = ".$ifirm_id_new.", fgid = ".$fgid.", firm_member = ".$firm_member." WHERE regpid = ".$regpid."";
 		        $sqli[] = "UPDATE bill_patient_row SET ifirm_id = ".$ifirm_id_new." WHERE regpid = ".$regpid."";
+
+				// FT-227527-TC92142-Discount_Bertingkat[AI] START
+				// penjamin (ifirm_id) berubah -> cek ulang eligibility promo yang sudah di-assign ke regis ini,
+				// karena eligibility promo (pl_jaminan/promo_list_firm) bergantung pada ifirm_id
+				$old_plid = $base->dbGetOne("SELECT plid FROM regpatient WHERE regpid = ".$regpid);
+				loadclass('modules.kasir.view_bill');
+				$vb = new view_bill($base, '_dummy');
+				$eligible_plids = $vb->sub_get_eligible_promo_plids($base, $regpid, $ifirm_id_new);
+
+				$new_plid = $old_plid;
+				if ($old_plid != '' && !in_array($old_plid, $eligible_plids))
+					$new_plid = null; // promo lama sudah tidak berlaku utk penjamin baru
+				else if ($old_plid == '' && count($eligible_plids) > 0)
+					$new_plid = $eligible_plids[0]; // auto-assign kandidat pertama, urutan sama seperti dropdown Edit Promo
+
+				if ($new_plid != $old_plid)
+				{
+					$sqli[] = "UPDATE regpatient SET plid = ".($new_plid===null ? 'NULL' : intval($new_plid))." WHERE regpid = ".$regpid;
+					// touch patient_tindakan supaya trigger ftaiu_patient_tindakan recompute ulang diskon promo+dr
+					$sqli[] = "UPDATE patient_tindakan SET modify_id = modify_id WHERE regpid = ".$regpid." AND is_disc = 't'";
+
+					$rec_hep = array();
+					$rec_hep['regpid'] = $regpid;
+					$rec_hep['plid_from'] = ($old_plid == '') ? null : $old_plid;
+					$rec_hep['plid_to'] = $new_plid;
+					$rec_hep['modify_id'] = $_SESSION['userdata']->pid;
+					$rec_hep['modify_time'] = 'now()';
+
+					$rs_hep = $base->dbQuery("SELECT * FROM history_edit_promo WHERE 1=2");
+					$sqli[] = $base->db->getInsertSql($rs_hep, $rec_hep);
+				}
+				// FT-227527-TC92142-Discount_Bertingkat[AI] END
 	        } else { // Penjamin Tambahan
 	        	$create_time = $base->dbGetOne("SELECT create_time FROM regpatient_insurance WHERE regpid = ".$regpid." AND ifirm_id = ".$ifirm_id);
 	        	$create_id = $base->dbGetOne("SELECT create_id FROM regpatient_insurance WHERE regpid = ".$regpid." AND ifirm_id = ".$ifirm_id);

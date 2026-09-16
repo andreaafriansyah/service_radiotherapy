@@ -103,13 +103,6 @@ function sub_controller($base)/*{{{*/
             WHERE a.is_inpatient = 't'
             AND a.is_discharged = 'f'
             AND chg.is_changed = true
-            AND NOT EXISTS (
-				SELECT 1
-				FROM makanan mk
-				JOIN makanan_d mkd ON mk.idmak = mkd.idmak
-				WHERE mk.regpid = a.regpid
-				AND mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid)
-			)
         ");
 
 		$bell_item = '';
@@ -3296,45 +3289,39 @@ function sub_list_hasil($base)/*{{{*/
 		 	
 	  
         //if ($this->get_var('isSubmitted', null) !== null) {
-        if ($this->get_var('act') == 1) 
-		{        	
-		if($this->get_var('name')!=""){
-	        $name_in = $this->get_var('name');
-			$items_input = isset($name_in) ? $name_in : array();
-			$serialized = $this->_save_paket_items(
-				$base,
-				0,
-				$items_input,
-				$_SESSION['userdata']->pid
-			);
-			
-								
-			$sql = 'INSERT INTO mst_menu('.
-	                      	'menu_cat_id, nama,waktu, harga, harga_p, unit_cost, keterangan, status, is_tersedia, paket_item, create_id, modify_id'.')'.
-	                   	'VALUES('.
-	                        sprintf("%d,'%s','%d', '%s', '%s', '%s', '%s', '%s', '%s', %d, %d",
-	                                $this->get_var('menu_cat_id'),pg_escape_string($nama),$this->get_var('time',''), $harga, $harga_p, $unit_cost, 
-	                                pg_escape_string($ket), pg_escape_string($status),
-	                                $tersedia, $serialized, $_SESSION['userdata']->pid,
-	                                $_SESSION['userdata']->pid).
-					')';
-			$sql .= ' RETURNING mid';
-			$rs_ins = $base->dbquery($sql);
-			$new_mid = ($rs_ins && !$rs_ins->EOF) ? (int)$rs_ins->fields['mid'] : 0;
-			if ($new_mid > 0) {
-				$this->_save_paket_items($base, $new_mid, $items_input, $_SESSION['userdata']->pid);
-			}
-		}
-            
-            $url = 'http://'. $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'].'?mod=konsul_gizi_menu&cmd=manage_menu_list&'. MYSID;
-            if (!headers_sent()) 
-			{
-            	//die();
-                @header('Location: ' . $url);
-            }
-     
-	 
-	    }
+
+	if ($this->get_var('act') == 1)
+                {
+                        $paket_item = ($this->get_var('name') != "")
+                                ? serialize($this->get_var('name'))
+                                : '';
+
+                        $sql = 'INSERT INTO mst_menu('.
+                                'menu_cat_id, nama, waktu, harga, harga_p, unit_cost, paket_item, keterangan, status, is_tersedia, create_id, modify_id'.')'.
+                                'VALUES('.
+                                sprintf("%d,'%s','%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', %d, %d",
+                                        $this->get_var('menu_cat_id'), pg_escape_string($nama), $this->get_var('time',''), $harga, $harga_p, $unit_cost, $paket_item,
+                                        pg_escape_string($ket), pg_escape_string($status),
+                                        $tersedia, $_SESSION['userdata']->pid,
+                                        $_SESSION['userdata']->pid).
+                                        ')';
+
+                        $base->dbQuery($sql);
+
+                        if (!empty($base->db->debug)) {
+                                die('SQL: ' . $sql . '<br>Error: ' . $base->db->ErrorMsg());
+                        }
+
+                        $url = 'http://'. $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'].'?mod=konsul_gizi_menu&cmd=manage_menu_list&'. MYSID;
+
+                        if (!headers_sent()) {
+                                echo '<script language="JavaScript">alert("Data menu berhasil disimpan"); window.location.href="' . $url . '";</script>';
+                                exit;
+                        } else {
+                                echo '<meta http-equiv="refresh" content="0;url=' . $url . '">Data berhasil disimpan, mengalihkan...';
+                                exit;
+                        }
+	}
 
         $this->tpl = &$tpl;
     }
@@ -5506,6 +5493,10 @@ function sub_list_hasil($base)/*{{{*/
 			unset($v);
 		}
 
+		#Ridwan - Optimalisasi 25 Agustus 2026
+		$stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-2 month')));
+                $etgl_order = $this->get_var('etanggal_order',date('d-m-Y'));
+
 		$this->_infors($base, $tpl);
 		$tpl->assign([
 			'CBWAKTU'           => $cbwaktu,
@@ -5536,6 +5527,12 @@ function sub_list_hasil($base)/*{{{*/
 			'RUANGAN'           => $base->getLang('Ruangan'),
 			'VKELAS'            => $kelas->getMenu2('kelas', $this->get_var('kelas'), true, 0, true, 'class="textbox" id="kelas"'),
 			'COMBORUANGAN'      => $ruangan->getMenu2('ruangan', $this->get_var('ruangan'), true, 0, true, 'class="textbox" id="ruangan"'),
+			#Ridwan - Optimalisasi 25 Agustus 2026
+			'SCARI_TANGGAL'     => $base->getLang('Periode Tanggal Registrasi'),
+			'VSCARI_TANGGAL'                => $stgl_order,
+			'VECARI_TANGGAL'                => $etgl_order,
+			'ECARI_TANGGAL'         => $base->getLang('s/d'),
+
 			'VPID'              => $this->get_var('pid'),
 			'VNAMA'             => $this->get_var('nama'),
 			'SID'               => MYSID,
@@ -5603,37 +5600,44 @@ function sub_list_hasil($base)/*{{{*/
 						) r
 						WHERE r.rn = 1 AND r.regpid = a.regpid
 					) chg WHERE chg.is_changed = true
-				)
-				AND NOT EXISTS (
-					SELECT 1 FROM makanan mk
-					JOIN makanan_d mkd ON mk.idmak = mkd.idmak
-					WHERE mk.regpid = a.regpid
-					AND mk.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = a.regpid)
 				)";
 			}
 
+			$sql_last_idmak = "(SELECT regpid, MAX(idmak) AS max_idmak FROM makanan GROUP BY regpid)";
 
 			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
 			if ($waktu_val == 7) {
 				// Minum Malam bersumber dari makanan_extra.jenis_minuman (bukan makanan_d)
-				$addsql2 = "a.regpid IN(SELECT mk.regpid FROM makanan mk JOIN makanan_extra me ON mk.idmak = me.idmak WHERE COALESCE(me.jenis_minuman, '') <> '' GROUP BY mk.regpid) AND ";
+				$addsql2 = "a.regpid IN(SELECT mk.regpid FROM makanan mk
+                                        JOIN makanan_extra me ON mk.idmak = me.idmak
+                                        JOIN $sql_last_idmak lm ON lm.regpid = mk.regpid AND lm.max_idmak = mk.idmak
+                                        WHERE COALESCE(me.jenis_minuman, '') <> '' GROUP BY mk.regpid) AND ";
 			} elseif ($waktu_val) {
 			// FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
 				if ($this->get_var('menu')) {
-					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND b.waktu_d = " . $waktu_val . " AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
+					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a
+                                                JOIN makanan_d b ON a.idmak = b.idmak
+                                                JOIN $sql_last_idmak lm ON lm.regpid = a.regpid AND lm.max_idmak = a.idmak
+                                                WHERE b.waktu_d = " . $waktu_val . " AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
 				} else {
-					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND b.waktu_d = " . $waktu_val . " GROUP BY a.regpid) AND ";
+					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a
+                                                JOIN makanan_d b ON a.idmak = b.idmak
+                                                JOIN $sql_last_idmak lm ON lm.regpid = a.regpid AND lm.max_idmak = a.idmak
+                                                WHERE b.waktu_d = " . $waktu_val . " GROUP BY a.regpid) AND ";
 				}
 			} else {
 				if ($this->get_var('menu')) {
-					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a, makanan_d b WHERE a.idmak = b.idmak AND b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
+					$addsql2 = "a.regpid IN(SELECT a.regpid FROM makanan a
+                                                JOIN makanan_d b ON a.idmak = b.idmak
+                                                JOIN $sql_last_idmak lm ON lm.regpid = a.regpid AND lm.max_idmak = a.idmak
+                                                WHERE b.mid = " . $this->get_var('menu') . " GROUP BY a.regpid) AND ";
 				}
 			}
 
-			if ($diet != '')            $addsql2 .= " g.mdid LIKE '%{$diet}%' AND ";
-			if ($bentuk_makanan != '')  $addsql2 .= " g.bentuk_makanan = '{$bentuk_makanan}' AND ";
+			if ($diet != '')            $addsql2 .= " a.regpid IN (SELECT m.regpid FROM makanan m WHERE m.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = m.regpid) AND m.mdid LIKE '%{$diet}%') AND ";
+                        if ($bentuk_makanan != '')  $addsql2 .= " a.regpid IN (SELECT m.regpid FROM makanan m WHERE m.idmak = (SELECT MAX(idmak) FROM makanan WHERE regpid = m.regpid) AND m.bentuk_makanan = '{$bentuk_makanan}') AND ";
 
-			$sql = "SELECT * FROM (
+			$sql = "WITH base AS (SELECT * FROM (
 					SELECT a.req_hcid, b.hcid, a.regpid, a.pid, e.name_real, e.name_marga,
 						a.current_dept_nr, a.current_bed_nr, a.bill_status,
 						b.is_temp_closed AS class_closed,
@@ -5685,15 +5689,17 @@ function sub_list_hasil($base)/*{{{*/
 								COALESCE(r.bentuk_makanan,'') <> COALESCE(r.prev_bentuk_makanan,'')
 							)) AS is_changed
 						FROM (
-							SELECT regpid,
-								diagnosa, diet, keterangan_perawat, bentuk_makanan,
-								LAG(idmak) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_idmak,
-								LAG(diagnosa) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diagnosa,
-								LAG(diet) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_diet,
-								LAG(keterangan_perawat) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_keterangan_perawat,
-								LAG(bentuk_makanan) OVER(PARTITION BY regpid ORDER BY idmak ASC) as prev_bentuk_makanan,
-								ROW_NUMBER() OVER(PARTITION BY regpid ORDER BY idmak DESC) as rn
-							FROM makanan
+							SELECT x.regpid,
+								x.diagnosa, x.diet, x.keterangan_perawat, x.bentuk_makanan,
+								LAG(x.idmak) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_idmak,
+								LAG(x.diagnosa) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_diagnosa,
+								LAG(x.diet) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_diet,
+								LAG(x.keterangan_perawat) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_keterangan_perawat,
+								LAG(x.bentuk_makanan) OVER(PARTITION BY x.regpid ORDER BY x.idmak ASC) as prev_bentuk_makanan,
+								ROW_NUMBER() OVER(PARTITION BY x.regpid ORDER BY x.idmak DESC) as rn
+							/*Ridwan - Optimalisasi 25 Agustus 2026*/
+							FROM makanan x JOIN regpatient rp ON (x.regpid = rp.regpid)
+							WHERE DATE(rp.reg_date) BETWEEN DATE('".$stgl_order."') AND date('".$etgl_order."')
 						) r
 						WHERE r.rn = 1
 					) chg ON chg.regpid = a.regpid
@@ -5703,8 +5709,12 @@ function sub_list_hasil($base)/*{{{*/
 						{$addsql2}
 						a.is_discharged = 'f'
 						{$addsql}
+						/*Ridwan - Optimalisasi 25 Agustus 2026*/
+						AND DATE(a.reg_date) BETWEEN DATE('".$stgl_order."') AND date('".$etgl_order."')
 				) AS subquery
-				
+				)
+
+				SELECT * FROM base
 				-- PENGURUTAN: Pink (has_food=0) -> Kuning (is_changed=true) & putih (sesui urutan ruangan namun kuning didahulukan)
 				ORDER BY
 					CASE
@@ -5974,7 +5984,7 @@ function sub_list_hasil($base)/*{{{*/
 
 				if (!$has_food) {
 					$bg = '#ffafb0'; // Pink : belum ada order makanan sama sekali
-				} elseif ($is_changed && !$has_food_for_latest) {
+				} elseif ($is_changed) {
 					$bg = '#FFFF99'; // Kuning: ada perubahan, belum input menu untuk order terbaru
 				} else {
 					$bg = '';        // Putih : perubahan sudah direspon (sudah input menu)
@@ -8833,6 +8843,7 @@ function sub_list_hasil($base)/*{{{*/
 			'MAKAN MALAM' => 2,
 			'SNACK PAGI'  => 4,
 			'SNACK SORE'  => 5,
+			'SNACK MALAM' => 6,
 		];
 
 		// Ambil semua menu bernama "$target_menu" beserta kategorinya (1 query, mid tidak di-hardcode)

@@ -1,0 +1,199 @@
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-results__option:not([id]) {
+        min-height: 12.8px;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('[name="jenis_barang"], [name="kode_gk"]').select2({
+            dropdownPosition: 'below',
+        });
+    });
+</script>
+<div class="general-container">
+    <form name="frmmain" method="POST" action="?mod=saran_order&cmd=pr_by_saran_order" class="forms"
+        style="{STYLE_XLS}">
+        <input type="hidden" name="mod" value="saran_order" />
+        <input type="hidden" name="cmd" value="pr_by_saran_order" />
+        <header>
+            <div class="search-toggle">
+                <a href="#"><img src="img/info-squared.png" alt="Legenda"></a>
+            </div>
+            List SR System
+        </header>
+
+        <div class="padding-10 form-bg" style="display:flex">
+
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Tanggal SR System</label>
+                    <input placeholder="Tanggal Awal" type='text' name="tgl1" id="tgl1"
+                        onchange="validateDateInput('tgl1')" maxlength="10" value="{VTGL1}" class="float"
+                        style="width: 30%;" />
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y')"
+                        style="margin-right: 10px;"></span>
+                    <input placeholder="Tanggal Akhir" type='text' name="tgl2" id="tgl2"
+                        onchange="validateDateInput('tgl2')" maxlength="10" value="{VTGL2}" class="float"
+                        style="width: 30%;" />
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Gudang Farmasi</label>
+                    {CB_GUDANG}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Kategori Barang</label>
+                    {CB_BARANG}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Nomor SR System</label>
+                    <input type="text" name="no_saran_order" id="no_saran_order">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama Barang</label>
+                    <input type="text" name="nama_barang" id="nama_barang">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Status PR</label>
+                    <select name="status_pr" id="status_pr" class="textbox">
+                        <option value="ALL" {VSEL_ALL}>All</option>
+                        <option value="SUDAH" {VSEL_SUDAH}>Sudah Dilanjutkan PR</option>
+                        <option value="BELUM" {VSEL_BELUM}>Belum Dilanjutkan PR</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-default" name="xls" onclick="export_excel()" type="button" value="EXPORT TO EXCEL" />
+            <input class="btn btn-primary" name="view" type="submit" value="View"
+                onclick="checkdo('?mod=purchasing&cmd=list_outstandingpr&aptype=1&ordertype=&is_log=f&{SID}');" />
+        </footer>
+    </form>
+    <table width="100%" class="typ1"
+        style="border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; border: 1px solid #ddd;">
+        <thead style="background: #1A305E; color: white;">
+            <tr>
+                <th colspan="11">
+                    <button class="btn btn-default" style="float: right;" onclick="simpan_pr()">Simpan Pr</button>
+                </th>
+            </tr>
+            <tr>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">No</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Store</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Item Code</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Item Category</th>
+	       	<th style="padding: 10px; border: 1px solid #2c3e50;">Item Name</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Qty</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">UOM</th>
+		<th style="padding: 10px; border: 1px solid #2c3e50;">SR Sytem Number</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Status</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Note</th>
+                <th>Next Action PR  <br> <input type="checkbox" id="check-all" onclick="toggleCheckAll(this)"> Check All </th>
+            </tr>
+        </thead>
+        <tbody>
+            <form action="?mod=saran_order&cmd=simpan_pr_saran_order_act" method="post" id="form-saran-order">
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="background: {VROW_BG}; text-align: center;">
+                    <td style="padding: 8px; border: 1px solid #ddd;">{VNO}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{VGUDANG_FARMASI}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{VKODE_ITEM}</td>
+		    <td style="padding: 8px; border: 1px solid #ddd;">{VJENIS_BARANG}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{VNAMA_ITEM}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{VSARAN_ORDER}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{BARANG_SATUAN_ORDER}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{VNO_SARANOR}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{STATUS}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{KETERANGAN}</td>
+                    <td>
+			    <center>
+				    <input type="checkbox" name="check_list[{VNO}]" class="row-check" style="{CHECK}" >
+				    <span style="color: green;"> {VCHECK_KETERANGAN}</span>
+				    {VBZA_WARNING}
+			    </center>
+                        <input type="hidden" name="vnomor_saran_order[{VNO}]" class="vnomor_saran_order" value="{VNO_SARANOR}">
+                        <input type="hidden" name="saran_order_qty[{VNO}]" class="saran_order_qty" value="{VSARAN_ORDER}">
+                        <input type="hidden" name="kode_item[{VNO}]" class="kode_item" value="{VKODE_ITEM}">
+                        <input type="hidden" name="kode_gk[{VNO}]" class="kode_gk" value="{VKODE_GK}">
+                        <input type="hidden" name="satuan_order[{VNO}]" class="satuan_order" value="{BARANG_SATUAN_ORDER}">
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </form>
+        </tbody>
+    </table>
+</div>
+<script>
+     function toggleCheckAll(source) {
+        // Hanya check/uncheck checkbox yang visible (tidak ada warning / belum di-acc)
+        var checkboxes = document.querySelectorAll('.row-check');
+        checkboxes.forEach(function(cb) {
+            if (cb.style.display !== 'none') {
+                cb.checked = source.checked;
+            }
+        });
+    }
+
+    function export_excel() {
+        var tgl1 = document.getElementById('tgl1').value;
+        var tgl2 = document.getElementById('tgl2').value;
+        var kode_gk = document.getElementById('kode_gk').value;
+        var jenis_barang = document.getElementById('jenis_barang').value;
+        var no_saran_order = document.getElementById('no_saran_order').value;
+        var status_pr = document.getElementById('status_pr').value;
+
+        var url = '?mod=saran_order_nh&cmd=pr_by_saran_order&xls=t'
+            + '&tgl1=' + encodeURIComponent(tgl1)
+            + '&tgl2=' + encodeURIComponent(tgl2)
+            + '&kode_gk=' + encodeURIComponent(kode_gk)
+            + '&jenis_barang=' + encodeURIComponent(jenis_barang)
+            + '&no_saran_order=' + encodeURIComponent(no_saran_order)
+            + '&status_pr=' + encodeURIComponent(status_pr);
+
+        window.location.replace(url);
+    }
+
+    function simpan_pr() {
+        // Cek apakah ada checkbox yang dicentang
+        var checkboxes = document.querySelectorAll('.row-check:checked');
+
+        if (checkboxes.length === 0) {
+            alert('Pilih (centang) data yang ingin disimpan terlebih dahulu!');
+            return;
+        }
+
+        if (confirm('Simpan ' + checkboxes.length + ' data yang dipilih?')) {
+            document.getElementById('form-saran-order').submit();
+        }
+    }
+</script>

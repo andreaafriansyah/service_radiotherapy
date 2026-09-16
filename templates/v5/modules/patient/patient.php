@@ -809,7 +809,7 @@
 
 
 
-      $CBDOK_TDK_REHAB = '<select name="doc_id" id="tdk_doc_id" class="input-sm rehab_doc"><option value=""></option>';
+      $CBDOK_TDK_REHAB = '<select name="doc_id" id="tdk_doc_rehab" class="input-sm rehab_doc"><option value=""></option>';
 
       if (!empty($arr_data_doctor_rehab))
       {
@@ -1072,6 +1072,12 @@
                                         WHERE pid = ".$pid);
         $umur_pasien = intval($umur_pasien);
       }
+      else
+      {
+        // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+        $umur_pasien = 0;
+        // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
+      }
 
 			$nopeg = $base->dbGetOne("SELECT (CASE WHEN a.nopeg IS NOT NULL AND a.nopeg <> '' THEN a.nopeg ELSE b.nopeg END) as nopeg FROM regpatient a, person b WHERE a.pid = b.pid AND a.regpid = ".$regpid." ");
       $rsdept = $base->dbQuery("SELECT xx.name_formal, xx.did FROM department xx WHERE xx.bpjs_dept_code IS NOT NULL AND xx.bpjs_dept_code <> ''
@@ -1167,6 +1173,9 @@
         'idx'                             => $idx,
         'REGPID'                          => $regpid,
         'PID'                             => $pid,
+        /* FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START */
+        'VUMUR_PASIEN'                    => $umur_pasien,
+        /* FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END */
         'DISPKELUHANUTAMA'                => ($from=='nurse_worklist') ? '' : 'display:none;', 
         'CBDOK_LAB'                       => $CBDOK_LAB,
         'CBDOK_LAB_PA'                    => $CBDOK_LAB_PA,
@@ -2049,7 +2058,7 @@
 
       $q = "SELECT bp, bp_diastolik, rr, pr, temperature, weight, height, bmi, TO_CHAR(entry_time, 'DD Mon YYYY HH24:MI') as tgl, TO_CHAR(entry_time, 'DD-MM-YYYY') as entry_time, pvsid as id,
               gcse, gcsm, gcsv, gcs, pain_level, map, COALESCE(keluhan_utama,'-') AS keluhan_utama, structure, bp_interpretation, bp_diastolik_interpretation, pr_interpretation,
-              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation, head_circumference,
+              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation, bmi_interpretation_code, head_circumference,
               arm_circumference, waist_circumference, hip_circumference, gcs_interpretation, person.name_real as entry_user
             FROM patient_vital_signs
             LEFT JOIN person ON person.pid = patient_vital_signs.entry_by
@@ -2140,6 +2149,9 @@
       $height = $this->get_var('height','','txt');
       $bmi = $this->get_var('bmi','','txt');
       $bmi_interpretation = $this->get_var('bmi_interpretation','','txt');
+      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+      $bmi_interpretation_code = $this->get_var('bmi_interpretation_code','','txt');
+      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
       $head_circumference = $this->get_var('head_circumference', 0, 'int');
       $head_circumference = $head_circumference < 1 ? 'NULL' : $head_circumference;
       $arm_circumference = $this->get_var('arm_circumference', 0, 'int');
@@ -2182,13 +2194,13 @@
 			// TID 129025 add spo2
       $q = "INSERT INTO patient_vital_signs(pid, regpid, bp, bp_diastolik, rr, pr, temperature, weight, height, bmi,
               entry_by, gcse, gcsm, gcsv, gcs, pain_level, map, keluhan_utama, structure, bp_interpretation, bp_diastolik_interpretation, pr_interpretation,
-              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation,
+              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation, bmi_interpretation_code,
               head_circumference, arm_circumference, waist_circumference, hip_circumference, gcs_interpretation, entry_time)
             VALUES
               ($pid, $regpid, '$bp', '$bp_diastolik', '$rr', '$pr', '$temperature', '$weight', '$height', '$bmi',
               $entry_by, '$gcse', '$gcsm', '$gcsv', '$gcs', '$pain_level', '$map', '$keluhan_utama',
               '$structure', '$bp_interpretation', '$bp_diastolik_interpretation', '$pr_interpretation', '$rr_interpretation', '$temperature_interpretation',
-              $oxygen_saturation, '$oxygen_saturation_interpretation', '$bmi_interpretation', $head_circumference, $arm_circumference,
+              $oxygen_saturation, '$oxygen_saturation_interpretation', '$bmi_interpretation', '$bmi_interpretation_code', $head_circumference, $arm_circumference,
               $waist_circumference, $hip_circumference, '$gcs_interpretation', $entry_time)";
       $ok = $base->dbQuery($q);
 

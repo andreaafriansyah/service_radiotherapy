@@ -1891,9 +1891,9 @@
 	function sub_apiGetSignerList ($base) /*{{{*/
 	{
 		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-		//$pid = @intval($this->get_var('pid', '', 'int'));
-		$pid_raw = $this->get_var('pid', null, 'txt'); 
-		$pid = ($pid_raw === null || $pid_raw === '') ? null : intval($pid_raw);
+		$pid = @intval($this->get_var('pid', '', 'int'));
+		//$pid_raw = $this->get_var('pid', null, 'txt'); 
+		//$pid = ($pid_raw === null || $pid_raw === '') ? null : intval($pid_raw);
 		$person_type = $this->get_var('person_type', '', 'txt');
 		$current_user_pid = $this->S['userdata']->pid;
 
@@ -2802,11 +2802,7 @@
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
 				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
-
-			/*	if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
-					copy($dir.$filename, $dir.$penunjang_filename);
-				}*/	
-
+			
 
 				$ok = $res['response']['status'] == 'success';
 			}

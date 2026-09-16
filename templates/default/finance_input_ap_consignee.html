@@ -656,11 +656,19 @@
         var nama_brg = document.getElementsByName('nama_brg[]');
         var amount = document.getElementsByName('amount[]');
         var ppn_persen = document.getElementById('ppn_persen').value;
+	var other_cost    = document.getElementById('other_cost').value;
+    	var coaid_other_cost = document.getElementById('coaid_other_cost').value;
 
         if (document.getElementById('kode_po').value == '') {
             alert('Kode PO belum dipilih');
             return false;
         }
+
+	if(other_cost > 0 && coaid_other_cost == ''){
+		alert('COA Other Cost belum dipilih');
+        	document.getElementById('other_cost').focus();
+        	return false;
+    	}
 
         if (ppn_persen != '') {
 
@@ -726,7 +734,7 @@
 
     <!-- BEGIN DYNAMIC BLOCK: row -->
     addItem('{vgltdid}', '{vcoaid}', '{vkode_brg}', '{vnama_brg}', '{vkode_satuan}', '{vjumlah}', '{vamount}', '{vharga_satuan}', '{vjumpo}', '{vjum_telah_ap}', '0', '{vdiskon}', '{vppn}', '{vno_reg}', '{vpph}', '{vpph}', '{vtax_type}');
-<!-- END DYNAMIC BLOCK: row-->
+<!-- END DYNAMIC BLOCK: row -->
 </script>
 
 

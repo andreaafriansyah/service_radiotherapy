@@ -1,0 +1,211 @@
+<div class="row">
+	<div class="col col-md-8 smart-form">
+		<header class="form-header mp3">{{Edit Discount Tindakan}}</header>
+		<div class="widget-body font-sm" id="tabOrder">
+			<ul id="tab_list" class="nav nav-tabs bordered scrolling-tabs">
+				<li id="liprocedure">
+					<a href="#procedure" data-toggle="tab" data-id='procedure'> {{Procedures}} </a>
+				</li>
+				<!-- e: coding_darah -->
+			</ul>
+
+			<div id="tab_content" class="tab-content">
+				<!-- PROCEDURES -->
+				<div class="tab-pane fade in row" id="procedure">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="procedureForm">
+							<section class="col col-lg-12 col-xs-12">
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Department}}</strong></label>
+								<label class="input">
+									<input type="hidden" value="{VPTID}" id="idorder">
+									<input type="text" readonly value="{VDEPT}">
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="input">
+									<input type="text" readonly value="{VDOC}">
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" readonly value="{VPROC}">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to be searched}}
+									</b>
+								</label>
+								
+								<label class="font-xs txt-color-blueLight"> <strong>{{Diskon}}</strong> </label> <br>
+								<span style="display: {DISP_DISK}">
+									<div class="select" style="float: left;">
+										<input type="text" name="discall" id="discall" value="{VDISC}" style="width: 30px; text-align: right;" onkeypress="return inputan_angka(event);"> %
+										<!-- fungsi inputan_angka ada di tera.js -->
+									</div>
+									<div class="select" style="width:250px; float: left; padding-left: 10px;">
+										{CBDISK}
+										<i></i>
+									</div>
+								</span>
+
+								<label>
+									<i class="text-danger text-sm">
+										<strong>Keterangan : </strong> <br>
+										* Centang Ya, apabila terdapat kebijakan pengurangan nilai tagihan tindakan berdasarkan tipe diskon yang dipilih <br>
+										** Opsi list tipe diskon menyesuaikan kebijakan yang dapat diset di control panel
+									</i>
+								</label>
+
+							</section>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col col-lg-12 col-xs-12 smart-form">
+		<footer>
+			<button class="btn btn-primary font-xs" id="updateDisc"> {{Save}} </button>
+			<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelOrder"> {{Cancel}} </button>
+		</footer>
+	</div>
+
+</div>
+
+<template id="tplRightBlockLab">
+	<ul class="list-group">
+	{|#GroupDisease|}
+		<li class="list-group-item" ><b>{|dept|}</b></li>
+		{|#detail|}
+			<li class="list-group-item pointer" data-ids="{|ids|}" data-names="{|names|}" data-lgdid="{|lgdid|}" title="{{Click to add from template}}" id="lab-item-tpl"> &nbsp;&nbsp;&nbsp; {|name|}</li>
+		{|/detail|}
+	{|/GroupDisease|}
+	</ul>
+</template>
+
+<script type="text/javascript">
+	    if ($.fn.datepicker) {
+                $('.datepicker').each(function() {
+
+                        var $this = $(this),
+                                dataDateFormat = $this.attr('data-dateformat') || 'dd-mm-yy';
+
+                        $this.datepicker({
+                                dateFormat      : dataDateFormat,
+                                prevText        : '<i class="fa fa-chevron-left"></i>',
+                                nextText        : '<i class="fa fa-chevron-right"></i>',
+                                todayBtn        : 'linked'
+                        });
+
+                        // clear memory reference
+                        $this = null;
+                });
+        }
+
+        $('input[mytype=tgl]').datepicker({
+                dateFormat      : 'dataDateFormat',
+                prevText        : '<i class="fa fa-chevron-left"></i>',
+                nextText        : '<i class="fa fa-chevron-right"></i>',
+                todayBtn        : 'linked'
+        });
+
+        
+	$('input[mtype=pukul]').timepicker({
+        minuteStep: 1,
+        showMeridian: false
+    });
+
+    $('input[mtype=pukul]').on('change', function(){
+      var timePicked = $(this).val();
+      if(timePicked.length < 5) {
+        $(this).val("0" + timePicked);
+      }
+    });
+    $('input[mtype=pukul]').trigger('change');
+
+
+</script>
+
+<script type="text/javascript">
+	$('.scrolling-tabs').scrollingTabs();	
+	$('#liprocedure').css("display", "");
+
+	/* event klik tab yg ada pada modal order */
+	$(document).off('click','#tab_list a').on('click', '#tab_list a', function(){
+		module = $(this).attr('data-id');
+		//console.log('module: ' + module);
+		var id = $(this).attr('data-id'), cmd = '', tpl = '';
+		if ( id == 'lab' ) {
+			cmd = 'apiGetLabGroupDisease', tpl = 'tplRightBlockLab';
+			getRightBlock(cmd, tpl);
+		} else {
+			setRightBlock('', '', $('.right-block'), true);
+		}
+	});
+
+  // for selected tab
+	if(module) {	
+		//console.log(module);	
+		$('#tab_list a[data-id='+module.toLowerCase()+']').trigger('click');		
+	}
+
+	function getRightBlock(cmd, tpl) {
+		$.ajax({
+			url: _PATH + '/modules/patient',
+			data: {cmd: cmd, JWT:_JWT},
+			dataType: 'JSON',
+			async: false,
+			cache: true,
+			success: function(data) {
+				setRightBlock(tpl, data, $('.right-block'));
+				return false;
+			}
+		});
+	}
+
+	function setRightBlock(tpl, data, rb, clear=false) {
+		var html = '';
+		if ( !clear ) {
+			tpl = eval(tpl);
+			tpl = tpl.innerHTML.trim();
+			html = Mustache.render(tpl, data);
+		}
+		$(rb).html(html);
+		return false;
+	}
+</script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+	<script language="javascript">
+			$("select[name='doc_id']").select2({
+				width:'100%',
+        		dropdownParent: $('#myModal')
+    		});
+	</script>
+<style type="text/css">
+
+.required-label > strong {
+	color: red;
+}
+.required-label > strong::after {
+	content: ' *';
+}
+
+form fieldset div span{
+	padding: 0px 0 ;
+		margin:0px 0 ;
+}
+
+    .select2-container--default .select2-selection--single{
+	    padding-left: 5px !important;
+    }
+    .select2-results{
+	    font-size: 80%;
+    }
+
+    .select2-selection__arrow b:before{
+ 	   display:none !important;
+	}
+
+
+</style>

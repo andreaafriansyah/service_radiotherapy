@@ -3088,6 +3088,26 @@ UNION SELECT 'Direktur RS', '4'";
         $from           = $this->get_var('from');
         $is_cost        = $this->get_var('is_cost');
 	$kat            = $this->get_var('kat');
+
+	$kode_gk_kirim_txt = 'All';
+        $kode_gk_terima_txt = 'All';
+        if($kode_gk_kirim != '-1'){
+                $kode_gk_kirim_txt = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk_kirim");
+        }
+
+        if($kode_gk_terima != '-1'){
+                $kode_gk_terima_txt = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk_terima");
+        }
+
+	$header_print = $this->temp_kop_surat($base);
+        $tpl->assign(array(
+                'header_print' => $header_print,
+                'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)),
+                'STYLE_TABLE_PRINT_EXCEL' => "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important" ,
+                'GUDANG_KIRIM' => 'Gudang pengirim : '.$kode_gk_kirim_txt,
+                'GUDANG_TERIMA' => 'Gudang penerima : '.$kode_gk_terima_txt,
+                'TITLE_EXCEL' => $base->getLang('Pemakaian Barang di Unit/Bagian'),
+        ));
         
         $tpl->assign(array(
               'Rekap Cost Item Usage' => ($is_cost=='yes')?$base->getLang('Rekap Pemakaian Barang di Unit/Bagian'):$base->getLang('Rekap Transfer Barang'),  
@@ -3181,7 +3201,7 @@ UNION SELECT 'Direktur RS', '4'";
                 'VKODE'      => $rs->fields['reff_code'],
                 'VSPBGK'     => $rs->fields['kode_spbgk'],
                 'VPETUGAS'   => $rs->fields['login_name'],
-				'VTGL'       => date('d-m-Y',strtotime($rs->fields['trans_date'])),
+				'VTGL'       => date('d/m/Y',strtotime($rs->fields['trans_date'])),
                 'VITEM'      => $rs->fields['kode_brg']." :: ".$rs->fields['nama_brg'],
                 'VGD_TUJUAN' => $rs->fields['penerima'],
                 'VGD_KIRIM'  => $rs->fields['pengirim'],

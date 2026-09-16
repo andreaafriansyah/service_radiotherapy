@@ -7370,6 +7370,7 @@ class hotelservice extends modules
           $gender_id  = ($rs->fields['sex'] == 'm') ? '1' : '0';
           $titip_id = ($rs->fields['is_differ'] == 't' && $rs->fields['req_hcid'] > 0) ? '0' : '1';
           $is_in_id = ($rs->fields['is_in_dept'] == 't') ? '1' : '0';
+	  $color_gender = ($rs->fields['sex'] == 'm') ? '#4a90d9' : '#d54848';
 
           // 0=msh dirawat; 1=siap pulang/bill_created; 2=bill confirmaed;
           $icon = '';
@@ -7381,7 +7382,13 @@ class hotelservice extends modules
 
                   if ($rs->fields['status'] == '2') $icon .= '<img src="images/icon/plus.gif" width="15px">';
           $img  = '"images/icon/psn'.$gender_id.'_'.$titip_id.'_'.$is_in_id.'.gif"';
-          $bed_img  = "bed_isi.png";
+		  if ($rs->fields['sex'] == 'm')  {
+			$bed_img  = "bed_isi.png";
+			$ket = ' - (L)';
+		  } else {
+			  $bed_img = "bed_for_female.png";
+			  $ket = ' - (P)';
+		  }
           $info  = "info";
           //$icon  = '<img src="images/star.gif" style="display:'.$display.'"><br><br>'.
 	//           $icon   .= "<div id='toolTipBox'></div> <img src=".$img." onClick=\"viewDetail('".$rs->fields['pid']."', '".$rs->fields['regpid']."','".$rs->fields['no_reg']."');\" onMouseOver=\"toolTip('$alt', '{$rs->fields['pid']}.{$rs->fields['photo']}', '{$rs->fields['pid']}.{$rs->fields['file_ktp']}', this);\" onMouseOut=\"toolTip();\">";
@@ -7456,7 +7463,7 @@ class hotelservice extends modules
           'icon3' => $icon3,
           'regpid' =>$rs->fields['regpid'],
           'bed_img' => $bed_img,
-          'name_real' => $info == 'info' ? $rs->fields['name_real']."".$title: '',
+          'name_real' => $info == 'info' ? $rs->fields['name_real']."".$title.$ket : '',
           'pid' =>$info == 'info' ?  $this->get_medical_record_id($rs->fields['pid']): '',
           'nomrn' => $info == 'info' ? $nomrn : '',
 		  'nama' => $info == 'info' ? $nama : '',
@@ -7466,6 +7473,7 @@ class hotelservice extends modules
 		  'doctor' => $info == 'info' ? $doctor : '',
 		  'disp' => $info == 'info' ? '' : 'none',
 		  'onc' => $info == 'info' ? 'onclick="NewWindow(\'?mod=hotelservice_ajax&cmd=info_patient_bed&regpid='.$rs->fields['regpid'].'\', \'p_info\', 525, 450, \'no\');"' : '',
+		  'VCOLOR' => $color_gender,
         ));
 
         $hcid_new = $rs->fields['hcid'];

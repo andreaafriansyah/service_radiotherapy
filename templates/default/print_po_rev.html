@@ -478,7 +478,8 @@ function toggleBreakdown() {
                 <td width="50%" align="center">
                     Ka. Unit Purchasing
 										<div style="padding: 6px 0px; width: 175px;">
-											<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>
+											<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
+											<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
 											<p style="text-align: left; display: inline-block;">
 												Date: {app_date}
 												<br>
@@ -530,9 +531,9 @@ function toggleBreakdown() {
 		    <p>SIPA : {VAPOTEKER_SIPA}</p>
                 </td>
             </tr>
-	    <tr style=display:{DISPESIGN}>
+	    <!--tr style=display:{DISPESIGN}>
 							<td colspan="13" style="border-bottom:none !important; font-weight: bold;">This is a computer generated document. No signature is required.</td>
-						</tr>
+						</tr-->
         </table>
 
     </div>
@@ -677,8 +678,11 @@ function toggleBreakdown() {
 					</table>
         </div>
 
+	<br>
         <h2 class="bdr ctr">
-            Surat Pesanan Mengandung Prekursor Farmasi {CONS_TITLE_PRE}
+                SURAT PESANAN MENGANDUNG PREKURSOR FARMASI {CONS_TITLE_PRE}
+                <br>
+                NO SP: {VKODE_PO}{VREV}
         </h2>
 
         <table width="100%" class="pad">
@@ -773,9 +777,9 @@ function toggleBreakdown() {
                 <td>No Izin</td>
                 <td>: {VNO_IZIN}</td>
             </tr>
-						<tr>
+						<!--tr>
 								<td colspan="2" style="border-bottom:none !important;">{{Notes : }}{VKET}</td>
-						</tr>
+						</tr-->
         </table>
         <br><br>
 
@@ -783,23 +787,24 @@ function toggleBreakdown() {
             <tr>
                 <td width="60%"></td>
                 <td width="40%" align="center">
-                    Bandung, {VTGL}<br>
+                    Cibinong, {VTGL}<br>
                     Hormat Kami,
 										<div style="padding: 6px 0px; width: 175px;">
-											<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>
-											<p style="text-align: left; display: inline-block;">
+											<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
+											<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
+											<!--p style="text-align: left; display: inline-block;">
 												Date: {app_date}
 												<br>
 												Time: {app_time}
-											</p>
+											</p-->
 										</div>
                     <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
                     <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
                 </td>
             </tr>
-						<tr style="display:{DISPFARM}">
+						<!--tr style="display:{DISPFARM}">
 							<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
-						</tr>
+						</tr-->
         </table>
 
     </div>
@@ -830,9 +835,11 @@ function toggleBreakdown() {
 					</table>
         </div>
     <br>
-    <p style="text-align: center; font-weight: bold;">Surat Pesanan Obat-Obat Tertentu {CONS_TITLE_OOT}</p>
-    <!--p style="text-align: center">NO SP: <input type="text" name="no_po" style="border: none;" value="{VKODE_PO}{VREV}"></p-->
-    <p style="text-align: center">NO SP: {VKODE_PO}{VREV}</p>
+    <h2 class="bdr ctr">
+   	SURAT PESANAN OBAT-OBAT TERTENTU {CONS_TITLE_OOT}
+       	<br>
+      	NO SP: {VKODE_PO}{VREV}
+    </h2>
     <br><br>
     <table width="100%" class="info">
         <tr>
@@ -879,7 +886,11 @@ function toggleBreakdown() {
         <thead>
             <tr>
                 <th>NO</th>
-                <th>Nama Obat</th>
+                <th>Nama Obat Mengandung Psikotropika Farmasi</th>
+                <th>Zat Aktif Psikotropika Farmasi</th>
+                <th>Bentuk dan Kekuatan Sediaan</th>
+                <th>Satuan</th>
+                <th>Satuan Kecil</th>
                 <th>Jumlah</th>
                 <th>Ket</th>
             </tr>
@@ -889,6 +900,10 @@ function toggleBreakdown() {
             <tr border="1">
                 <td align="center">{VNO}</td>
                 <td>{VNAMA_ITEM}</td>
+                <td align="center">{VKOMPOSISI}</td>
+                <td align="center">{VBENTUK_KEKU}</td>
+                <td align="center">{VSATUAN}</td>
+                <td align="center">{VSAT_SM}</td>
                 <td align="center">{VJML}</td>
                 <td>{VJML_TXT}</td>
             </tr>
@@ -914,9 +929,9 @@ function toggleBreakdown() {
             <td>No Izin Sarana</td>
             <td>: {VNO_IZIN}</td>
         </tr>
-				<tr>
+				<!--tr>
 						<td colspan="2" style="border-bottom:none !important;">{{Notes : }}{VKET}</td>
-				</tr>
+				</tr-->
     </table>
     <br><br>
 
@@ -924,23 +939,24 @@ function toggleBreakdown() {
         <tr>
             <td width="60%"></td>
             <td width="40%" align='right'>
-                Bandung, {VTGL}<br>
+                Cibinong, {VTGL}<br>
                 Hormat Kami,
 								<div style="padding: 6px 0px; width: 175px;">
-									<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>
-									<p style="text-align: right; display: inline-block;">
+									<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
+									<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
+									<!--p style="text-align: right; display: inline-block;">
 										Date: {app_date}
 										<br>
 										Time: {app_time}
-									</p>
+									</p-->
 								</div>
                 <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
                 <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
             </td>
         </tr>
-				<tr style="display:{DISPFARM}">
+				<!--tr style="display:{DISPFARM}">
 					<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
-				</tr>
+				</tr-->
     </table>
 </div>
 </div>
@@ -969,8 +985,11 @@ function toggleBreakdown() {
         </div>
     <br>
     <!--h2>NO SP: <input type="text" name="no_po" style="border: none;" value="{VKODE_PO}{VREV}"></h2><br-->
-    <h2>NO SP: {VKODE_PO}{VREV}</h2><br>
-    <p style="text-align: center; font-weight: bold;">SURAT PESANAN PSIKOTROPIKA {CONS_TITLE_PSI}</p>
+    <h2 class="bdr ctr">
+        SURAT PESANAN PSIKOTROPIKA {CONS_TITLE_PSI}
+        <br>
+        NO SP: {VKODE_PO}{VREV}
+    </h2>
     <br><br>
 
     <table width="100%" class="info">
@@ -1070,28 +1089,29 @@ function toggleBreakdown() {
             <td>No Izin</td>
             <td>: {VNO_IZIN}</td>
         </tr>
-				<tr>
+				<!--tr>
 						<td colspan="2" style="border-bottom:none !important;">{{Notes : }}{VKET}</td>
-				</tr>
+				</tr-->
         <tr>
             <td colspan="4" align="right">
-                Bandung, {VTGL}<br>
+                Cibinong, {VTGL}<br>
                 Apoteker Penanggung Jawab
 								<div style="padding: 6px 0px; width: 175px;">
-									<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>
-									<p style="text-align: right; display: inline-block;">
+									<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
+									<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
+									<!--p style="text-align: right; display: inline-block;">
 										Date: {app_date}
 										<br>
 										Time: {app_time}
-									</p>
+									</p-->
 								</div>
                 <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
                 <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
             </td>
         </tr>
-				<tr style="display:{DISPFARM}">
+				<!--tr style="display:{DISPFARM}">
 					<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
-				</tr>
+				</tr-->
     </table>
 </div>
 </div>
@@ -1225,7 +1245,7 @@ function toggleBreakdown() {
 				</tr>
         <tr>
             <td colspan="4" align="right">
-                Bandung, {VTGL}<br>
+                Cibinong, {VTGL}<br>
                 Apoteker Penanggung Jawab
 								<div style="padding: 6px 0px; width: 175px;">
 									<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>

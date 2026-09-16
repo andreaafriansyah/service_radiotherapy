@@ -2629,6 +2629,38 @@ class report_company_bill extends report_keuangan
 		$e_s_list = new e_sign($base, '_dummy');
 		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 
+		// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] START
+		// Query combo COA & dept cost center identik untuk semua invoice (tidak difilter per gaaid),
+		// dipindah ke luar loop supaya hanya dijalankan sekali, bukan berulang per baris invoice.
+		if (!$rs->EOF) {
+			$sql_config_diskon = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_coa_diskon_ppp';");
+			$sql_config_diskon = "'" . str_replace(",", "','", $sql_config_diskon) . "'";
+
+			$sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN ($sql_config_diskon)
+					ORDER BY coacode";
+			$rsdiscount = $base->dbQuery($sqldiscount);
+
+			$sqladmin = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN('802010102','802010301')
+					ORDER BY coacode";
+			$rsadmin = $base->dbQuery($sqladmin);
+
+			$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN('101070103')
+					ORDER BY coacode";
+			$rspph = $base->dbQuery($sqlpph);
+
+			$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','499010105','499020105') ORDER BY coacode";
+			$rs_other = $base->dbQuery($sql_other);
+
+			$rspend = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+		}
+		// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] END
+
 		while(!$rs->EOF)
 		{
 			//echo"<pre>";
@@ -2854,61 +2886,33 @@ class report_company_bill extends report_keuangan
 			//E: kondisi invoice AR di rekap/tidak
 			
 			//cmb coa doscount
+			// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] START
+			// $rsdiscount/$rsadmin/$rspph/$rs_other/$rdcc/$rspend sudah di-query sekali sebelum loop --
+			// di sini cuma di-reset pointernya via MoveFirst() lalu di-render ulang jadi combo per invoice.
 			$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-      # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
-      # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('49000100','49000200','49000300') ORDER BY coacode");
-	  
-	  $sql_config_diskon = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_coa_diskon_ppp';");
-	  $sql_config_diskon = "'" . str_replace(",", "','", $sql_config_diskon) . "'";
-
-	//   var_dump($sql_config_diskon);exit;		
-      $sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN ($sql_config_diskon)
-              ORDER BY coacode";
-      $rsdiscount = $base->dbQuery($sqldiscount);
+			$rsdiscount->MoveFirst();
 			$cm_discount = $rsdiscount->getmenu2('coaid_disc['.$rs->fields['gaaid'].']',$default,true,false,0,'class="cb_disc" style="width:250" onChange="show_cc(this)"  id="coaid_disc_'.$rs->fields['gaaid'].'" ');
 
-			  $sqladmin = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN('802010102','802010301')
-              ORDER BY coacode";
+			$rsadmin->MoveFirst();
+			$cm_admin = $rsadmin->getmenu2('coaid_admin['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
+			$rspph->MoveFirst();
+			$cm_pph = $rspph->getmenu2('coaid_pph['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
-                $rsadmin = $base->dbQuery($sqladmin);
-                $cm_admin = $rsadmin->getmenu2('coaid_admin['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
-				$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN('101070103')
-              ORDER BY coacode";
-
-
-                $rspph = $base->dbQuery($sqlpph);
-                $cm_pph = $rspph->getmenu2('coaid_pph['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
-
-
-				$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','499010105','499020105') ORDER BY coacode";
-                        $rs_other = $base->dbQuery($sql_other);
-
-                        $cm_penerimaan = $rs_other->getmenu2('coaid_penerimaan['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
+			$rs_other->MoveFirst();
+			$cm_penerimaan = $rs_other->getmenu2('coaid_penerimaan['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
 			$arr_gaaid[] = $rs->fields['gaaid'];
-			
+
 			$set_cs = $rs->fields['ddcid'];
-			$sql_dcc = "
-			SELECT '',NULL
-			UNION ALL
-			SELECT dccname, dccid FROM dept_cost_center";
-			$rdcc = $base->dbQuery($sql_dcc);
+			$rdcc->MoveFirst();
 			$cb_dcc = $rdcc->getMenu2('dccid['.$rs->fields['gaaid'].']',$set_cs,false,false,0,'class="dccid" id="dccid_'.$rs->fields['gaaid'].'" style="width:250px" ');
 
 			//cmb coa pend
-			$default = ($rs->fields['coid'] != $ifirm_bpjs) ? ($rs->fields['coid'] != 7018) ? 4907 : 5038 : 5027; 
-			$rspend = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+			$default = ($rs->fields['coid'] != $ifirm_bpjs) ? ($rs->fields['coid'] != 7018) ? 4907 : 5038 : 5027;
+			$rspend->MoveFirst();
 			$cm_pend = $rspend->getmenu2('coaid_pend['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
+			// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] END
 			// $this->myprint_r($arr_regpid);
 			
 			//B: kondisi invoice AR di rekap/tidak
@@ -20883,6 +20887,13 @@ function sub_ar_company_report($base)/*{{{*/
 	  $tpl->assign(array('TIPE' =>  $tipe));
 	// end hendri 10-05-2018
 
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 1) ?  $header_print : '',
+	  'header_excel' => ($is_excel == 1) ? $header_excel : '',
+        ));
+
   $tpl->assign(array(
     'sdate' => $sdate,
     'edate' => $edate,
@@ -21808,6 +21819,11 @@ function sub_cancel_ar_company_bill_list($base)
 		$this->no_format_money = true;
 	}
 	else $tpl = &$base->_get_tpl('cancel_ar_company_bill_list.html');	       	        
+
+	$header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_excel' => ($is_excel == 1) ? $header_excel : '',
+        ));
 		  
 	$tpl1 = & $tpl->defineDynamicBlock('grp');
 	$tpl2 = & $tpl1->defineDynamicBlock('row');
@@ -21956,8 +21972,8 @@ function sub_cancel_ar_company_bill_list($base)
 		'Description'=> $base->getLang('Keterangan'),
 		'VDESCRIPTION'=> $description,
 		'IFIRM_ID' => $ifirm_id,
-		'DATE_START' => $dates['start2'],
-		'DATE_END' => $dates['end2'],
+		'DATE_START' => date('d-m-Y',strtotime($dates['start'])),
+		'DATE_END' => date('d-m-Y',strtotime($dates['end'])),
 		'VNAMA_PERUSAHAAN' => $nm_perusahaan,
 	));
 				
@@ -22103,10 +22119,10 @@ function sub_cancel_ar_company_bill_list($base)
 					'VCOUNT'    => $row['numcount'],
 					'CHK_PAID'  => $chk_paid,	                    	
 					//'VCANCEL_DATE'  => $dp->dbtstamp2europedate($row['cancel_date']),
-					'VCANCEL_DATE'  => $row['cancel_date'],
+					'VCANCEL_DATE'  => date('d/m/Y H:i', strtotime($row['cancel_date'])),
 					'VCANCEL_BY'  => $row['cancel_by'],
-					'VPAYMENT_DATE'  => $row['mydate'],
-					'VDUE_DATE'  => $dp->dbtstamp2europedate($row['duedate']),
+					'VPAYMENT_DATE'  => date('d/m/Y H:i', strtotime($row['mydate'])),
+					'VDUE_DATE'  => date('d/m/Y', strtotime($row['duedate'])),
 					'SID'  	    => MYSID,
 					'VAMOUNT' => $row['total_bill'],
 					'GAJID' => $row['gajid'],

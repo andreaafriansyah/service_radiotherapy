@@ -1493,7 +1493,40 @@ ORDER BY a.trans_date DESC, b.nama_brg";
         $xls    = $this->get_var('xls'); 
     $kat            = $this->get_var('kat');
         $mat_group    = $this->get_var('mat_group');
-    
+
+	$report = $this->get_var('report', '', 'txt');
+
+	if ($report == 't') {
+	    $title = $base->getLang('Laporan Pemakaian Barang Ruangan');
+	    $disp_button = 'none';
+	    $vreport = 't';
+	} else {
+	    $title = $base->getLang('Pemakaian Barang di Unit/Bagian');
+	    $disp_button = '';
+	    $vreport = 'f';
+	}
+
+
+	$kode_gk_kirim_txt = 'All';
+	$kode_gk_terima_txt = 'All';
+	if($kode_gk_kirim != '-1'){
+		$kode_gk_kirim_txt = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk_kirim");
+	}
+
+	if($kode_gk_terima != '-1'){
+		$kode_gk_terima_txt = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk_terima");
+	}
+
+	$header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_excel' => ($xls  == 'yes') ? $header_excel : '',
+                'PERIODE' => ($xls == 'yes') ? 'Periode : '.date('d-m-Y',strtotime($tgl1)).' s/d '.date('d-m-Y',strtotime($tgl2)) : '',
+                'STYLE_TABLE_PRINT_EXCEL' => ($xls == 'yes') ? "font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important"  : '',
+                'GUDANG_KIRIM' => ($xls == 'yes') ? 'Gudang pengirim : '.$kode_gk_kirim_txt : '',
+                'GUDANG_TERIMA' => ($xls == 'yes') ? 'Gudang penerima : '.$kode_gk_terima_txt : '',
+                'TITLE_EXCEL' => ($xls == 'yes') ? $title : '',
+        ));
+
     if ($xls == 'yes')
         {
       $tpl->defineDynamicBlock(array('row','xlshide'));
@@ -1580,7 +1613,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
     $comb_material_group=$rs_material_group->getMenu2('mat_group',$mat_group,true,0,true,'class="textbox" id="mat_group"');
         
         $tpl->assign(array(
-              'TITLE'           => $base->getLang('Pemakaian Barang di Unit/Bagian'),
+              'TITLE'           => $title,
               'Tanggal Awal'    => $base->getLang('Tanggal Awal'),
               'Tanggal Akhir'   => $base->getLang('Tanggal Akhir'),
               'Gudang Penerima' => $base->getLang('Gudang Penerima'),
@@ -1611,6 +1644,8 @@ ORDER BY a.trans_date DESC, b.nama_brg";
               'VIS_COST'        => "yes",
       'CKATBARANG'      => $comb_kat,
       'COMB_MATERIAL_GROUP'   => $comb_material_group,
+      		'DISP_BUTTON' => $disp_button,
+		'VREPORT' => $vreport,
         ));
         
         if($brg!='')
@@ -1625,8 +1660,12 @@ ORDER BY a.trans_date DESC, b.nama_brg";
         if($kode_gk_kirim!='-1')
         {
             $addsql .= " AND a.kode_gk=$kode_gk_kirim"; 
-        } else
-          $addsql .= $sql_gudang2;
+        } else {
+	   // Jika dari "laporan pemakaian barang" maka dikecualikan kondisi gudang.
+	   if ($report !='t') {
+		$addsql .= $sql_gudang2;
+	    }
+	}
 
         if($kode_gk_terima!='-1')
         {
@@ -1720,7 +1759,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
                 'VKODE'     => $rs->fields['reff_code'],
                 'VSPBGK'    => $rs->fields['kode_spbgk'],
                 'VPETUGAS'  => $rs->fields['login_name'],
-        'VTANGGAL'  => $d->dbtstamp2string($rs->fields['trans_date']),
+        'VTANGGAL'  => date('d/m/Y',strtotime($rs->fields['trans_date'])),
                 'VKODE_BRG' => $rs->fields['kode_brg'],
                 'VNAMA_BRG' => $rs->fields['nama_brg'],
                 'VSPB'      => $rs->fields['kode_brg']." :: ".$rs->fields['nama_brg'],

@@ -469,7 +469,7 @@ class konsolidasi extends Modules
                             (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
                         FROM kunjungan_dokter a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
-                        WHERE $wh AND a.status IS NULL $condition
+			WHERE $wh AND a.status IS NULL $condition	
                         UNION ALL
                         SELECT 
                             a.create_id AS doctor_id,a.subjective,a.objective,a.assesment,a.planning,a.intruksi,a.is_verif,
@@ -490,7 +490,7 @@ class konsolidasi extends Modules
                             (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
                         FROM ops_catper a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
-                        WHERE $wh2 $condition $condition2
+			WHERE $wh2 $condition $condition2	
                     ";
             }
             else
@@ -583,7 +583,7 @@ class konsolidasi extends Modules
             $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
             $cekAuthUserRev = $base->dbGetOne("SELECT autid FROM auth WHERE pid = $user AND autgid = 30");
 
-            $q = "SELECT * FROM ($q) x ORDER BY x.diagnosa_date DESC";
+            $q = "SELECT * FROM ($q) x ORDER BY x.diagnosa_date DESC LIMIT 100";
             $r = $base->dbQuery($q);
             $inc = 1;
             $data = array();

@@ -1752,7 +1752,11 @@ class farmasi_purchasing extends modules
         $where = "AND UPPER(i.kode_spbgk || i.kode_po) LIKE UPPER('%$kode%')";
         $myaddsql = "AND 1 = 1";
 
-        $sql = "SELECT i.is_fixed_asset, a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
+        $sql = "SELECT i.is_fixed_asset, a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg,
+                  -- FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] START
+                  a.generik,
+                  -- FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] END
+                  get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
                   (CASE WHEN g.os_id IS NULL THEN a.harga_beli ELSE g.harga END) harga, (CASE WHEN g.os_id IS NULL THEN 0 ELSE g.disc_persen END) diskon_persen
                   $fSisa_stok
                 FROM mst_barang a
@@ -1768,7 +1772,11 @@ class farmasi_purchasing extends modules
       }
       else
       {
-        $sql = "SELECT i.is_fixed_asset,a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
+        $sql = "SELECT i.is_fixed_asset,a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg,
+                  -- FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] START
+                  a.generik,
+                  -- FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] END
+                  get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
                   (CASE WHEN g.os_id IS NULL THEN a.harga_beli ELSE g.harga END) harga, (CASE WHEN g.os_id IS NULL THEN 0 ELSE g.disc_persen END) diskon_persen
                   $fSisa_stok
                 FROM mst_barang a
@@ -1891,7 +1899,11 @@ class farmasi_purchasing extends modules
        */
 
     //  if($this->S['userdata']->pid==1){
-     	$sql = "SELECT a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
+     	$sql = "SELECT a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg,
+                -- FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] START
+                a.generik,
+                -- FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] END
+                get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
                 (CASE WHEN g.os_id IS NULL THEN a.harga_beli ELSE g.harga END) harga, (CASE WHEN g.os_id IS NULL THEN 0 ELSE g.disc_persen END) diskon_persen,
                 COALESCE(ss.volume_sisa, 0) AS sisa_stok, COALESCE(ss.stok_pakai, 0) AS stok_pakai, (CASE WHEN h.stok_min ISNULL THEN 0 ELSE h.stok_min END) AS stok_min,
                 h.stok_max, COALESCE(h.buffer, 0) AS buffer, (COALESCE(h.stok_max, 0) - COALESCE(ss.stok_sisa, 0) - COALESCE(tmp_pr.jumlah_app, 0) - COALESCE(tmp_po.jumlah_po, 0)) AS sisa_minmax,
@@ -2198,12 +2210,23 @@ class farmasi_purchasing extends modules
       $ieu_satuan = '';
 
 			$ieu_satuan = $conv[$rs->fields['kode_brg']][1];
+
+			// FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] START
+			// khusus PR Farmasi (bukan Logistik Umum): generik/lain-lain default ke satuan terkecil, non generik tetap ke satuan terbesar
+			if ($is_log != 't' && in_array($rs->fields['generik'], array('1', '3')))
+				$target_satuan = reset($conv[$rs->fields['kode_brg']]);
+			else
+				$target_satuan = end($conv[$rs->fields['kode_brg']]);
+			// FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] END
+
 			foreach($conv[$rs->fields['kode_brg']] as $key => $value)
 			{
 				// if(trim($value) == trim($last_all_satuan))
 				// if(trim($value) == trim($rs->fields['kode_satuan']))
 
-				if(trim($value) == end($conv[$rs->fields['kode_brg']])) {
+				// FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] START
+				if(trim($value) == $target_satuan) {
+				// FT-233606-TC90626-CR_2392_-_Auto_satuan_(purchase_unit)_saat_proses_PR_pembelian_Obat_Alkes[AI] END
 					$kode_satuan .= "<option value='".$value."' selected='selected'>".$value."</option>";
 					// $ieu_satuan = $value;
 				}
@@ -7478,7 +7501,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
                   , a.tipe_barang AS tipenya, d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
 									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
 									, b.approve_name AS sign_name
-                  , b.po_id
+                  , b.po_id, c.kfa_form_display
                 FROM spb_gudang_besar_d_backup a
                    INNER JOIN spb_gudang_besar_backup b ON (b.po_id=a.po_id AND b.revno={$revno})
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7501,7 +7524,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
                   , a.tipe_barang AS tipenya,  d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
 									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
 									, b.approve_name AS sign_name
-                  , b.po_id
+                  , b.po_id, c.kfa_form_display
                 FROM spb_gudang_besar_d a
                    INNER JOIN spb_gudang_besar b ON (b.po_id=a.po_id)
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7546,11 +7569,13 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 					     , MAX(data_po.kode_spbgb) AS kode_spbgb
 								, MAX(COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time)) AS sign_time
 								, MAX(b.approve_name) AS sign_name
+						, data_po.kfa_form_display
 
       				FROM (".$sql.") AS data_po
       				GROUP BY data_po.kode_brg
 						   , data_po.nama_brg
 					       , data_po.harga_satuan_curr
+						, data_po.kfa_form_display
               ORDER BY data_po.nama_brg";
 
       }
@@ -7830,7 +7855,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
                 'VNAMA_SUPPL'   => $rs_pre->fields['nama_supp'],
                 'VSAT_BESAR'    => $sb,
                 'VKOMPOSISI'    => $rs_pre->fields['komposisi'],
-                'VBENTUK_KEKU'  => $rs_pre->fields['ketbrg'],
+		'VBENTUK_KEKU'  => $rs_pre->fields['kfa_form_display'].', '.$rs_pre->fields['ketbrg'],
                 'VJML_TXT'      => $base->money2string($rs_pre->fields['banyak'], $_SESSION['language']),
           ));
           
@@ -7858,7 +7883,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'VSATUAN'       => $rs_psi->fields['kode_satuan'],
             'VSAT_SM'       => $rs_psi->fields['sat_kecil'],
             'VKOMPOSISI'    => $rs_psi->fields['komposisi'],
-            'VBENTUK_KEKU'  => $rs_psi->fields['ketbrg'],
+            'VBENTUK_KEKU'  => $rs_psi->fields['kfa_form_display'].', '.$rs_psi->fields['ketbrg'],
             'VJML_TXT'      => $base->money2string($rs_psi->fields['banyak'], $_SESSION['language']),
           ));
           
@@ -7917,7 +7942,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'VSATUAN'       => $rs_oot->fields['kode_satuan'],
             'VSAT_SM'       => $rs_oot->fields['sat_kecil'],
             'VKOMPOSISI'    => $rs_oot->fields['komposisi'],
-            'VBENTUK_KEKU'  => $rs_oot->fields['ketbrg'],
+            'VBENTUK_KEKU'  => $rs_oot->fields['kfa_form_display'].', '.$rs_oot->fields['ketbrg'],
             'VJML_TXT'      => $base->money2string($rs_oot->fields['banyak'], $_SESSION['language']),
           ));
           

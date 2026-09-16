@@ -153,7 +153,7 @@ class janji_lab extends patient
 					$rd->moveNext();
 				}
 			}
-			$tgl_order_awal = preg_replace('/\.\d+/', '', $rs->fields['tgl_order_awal']); // Hapus .000
+			$tgl_order_awal = preg_replace('/\.\d+/', '', $rs->fields['create_time']); // Hapus .000
 			$VTGLORDERAWAL = date('d M Y H:i:s', strtotime($tgl_order_awal));
 
 			$tpl->assignDynamic('row', array(
@@ -180,8 +180,8 @@ class janji_lab extends patient
 				'VNIK_PASIEN'   => $rs->fields['nik_pasien'],
 				'VNAMA_DOKTER_ORDER' => $rs->fields['nama_dokter'],
 				'VPENJAMIN' => $rs->fields['nama_penjamin'],
-				'VTGLORDERAWAL' => !empty($rs->fields['tgl_order_awal'])
-				    ? date('d M Y H:i:s', strtotime(preg_replace('/\.\d+$/', '', $rs->fields['tgl_order_awal'])))
+				'VTGLORDERAWAL' => !empty($rs->fields['create_time'])
+				    ? date('d M Y H:i:s', strtotime(preg_replace('/\.\d+$/', '', $rs->fields['create_time'])))
 				        : '',
 
 				'VNOTESAWAL'    => $rs->fields['notes_awal'],
