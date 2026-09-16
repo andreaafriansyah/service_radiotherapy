@@ -65,13 +65,13 @@ class MasterData extends Modules
 				)),
 				$base->getLang('Database')=>array('database.png',array( 
 					$base->getLang('Penjamin')=>array('insurance.png',array( 
-						$base->getLang('Daftar Verifikasi Penjamin') => '?mod=penjamin&cmd=penjamin_verifikasi_list&' . MYSID,
 						$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
 						$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
 						$base->getLang('Daftar Asuransi') => '?mod=penjamin&cmd=list_tpa_insurance&' . MYSID,
 						$base->getLang('Daftar Perusahan') => '?mod=penjamin&cmd=list_corporate_insurance&' . MYSID,
 						$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 			     	$base->getLang('Setup Diskon & Promo')  					=> '?mod=promo_tarif&' . MYSID,
+						$base->getLang('Laporan Monitoring Insurance Dan Private Insurance') => '?mod=penjamin&cmd=penjamin_verifikasi_list&' . MYSID,
 					)),
 					//B: JKN Mobile 2.0
 					//$base->getLang('Departemen') => '?mod=poly_ctrl&cmd=poly_dept_list&' . MYSID,
