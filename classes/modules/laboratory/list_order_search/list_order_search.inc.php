@@ -287,7 +287,7 @@ function  sub_laboratorium_list_order_search_result_yahya($base)/*{{{*/
 /** Search  Result Laboratorium order list **/
 function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$tpl = $base->_get_tpl('laboratory_list_order_search_result.html');
 	$d = new DateParse ;
@@ -329,7 +329,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	if ($locid != '')$addSQL .= " AND b.locid = {$locid}";
 	#if ($name_real != '')$addSQL .= " AND ((LOWER(g.name_real) LIKE '%%{$name_real}%%') OR (LOWER(f.nama_bebas) LIKE '%%{$name_real}%% ')) ";
 	if ($name_real) $addSQL .= " AND (LOWER(g.name_real) LIKE LOWER('%$name_real%') OR LOWER(f.nama_bebas) LIKE LOWER('%$name_real%'))";
-	if ($pemeriksaan != '')$addSQL .= " AND (LOWER(e.lpname) LIKE '%%{$pemeriksaan}%%')";
+	if ($pemeriksaan != '')$addSQL .= " AND (LOWER(lp.lpname) LIKE '%%{$pemeriksaan}%%')";
 	#if (($stgl_order != '') and ($etgl_order != '')) $addSQL.= " AND DATE(b.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') group by b.regpid,b.locid,b.order_date, waktu,b.finish_date,  b.is_finished,f.nama_bebas,f.pid,g.name_real,f.current_dept_nr,b.status, g.name_real  ";
 	if (($stgl_order != '') and ($etgl_order != '')) $addSQL.= " AND DATE(b.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')";
 	if ($status_bill != 'x') $addSQL .= " AND COALESCE(h.is_closed, 'f') = '$status_bill'";
@@ -408,6 +408,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
           WHERE DATE(ocd.create_time) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')
           GROUP BY ocd.locid, c.is_closed
       ) h ON b.locid = h.locid
+	LEFT JOIN laboratory_order_chem_detail locd ON locd.locid = b.locid
+        LEFT JOIN laboratory_param lp ON lp.lpid = locd.lpid
       INNER JOIN regpatient f ON b.regpid = f.regpid
       LEFT JOIN person g ON f.pid = g.pid
       INNER JOIN person orr ON b.create_id = orr.pid
