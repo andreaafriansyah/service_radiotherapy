@@ -1259,6 +1259,17 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $serial_number= $this->get_var('serial_number');
     $nama_alias= $this->get_var('nama_alias');
     $kode_spbgb= $this->get_var('kode_spbgb');
+    // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+    $tgl_po = $this->get_var('tgl_po', '', 'txt');
+    // asset dari PO: tanggal PO selalu mengikuti data PO, isian manual hanya dipakai bila PO tidak ditemukan
+    if (trim($kode_spbgb) != '')
+    {
+      $tgl_po_spbgb = $base->dbGetOne("SELECT to_char(tgl_spbgb,'DD-MM-YYYY') FROM spb_gudang_besar
+        WHERE kode_spbgb = REPLACE('".trim($kode_spbgb)."','PO#','')");
+      if ($tgl_po_spbgb != '') $tgl_po = $tgl_po_spbgb;
+    }
+    $val_tgl_po = ($tgl_po != '') ? "'".$tgl_po."'" : 'NULL';
+    // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
 		$relasi_aset = $this->get_var('relasi_aset');
     $location = $lokasi_gedung.'-'.$lokasi_lantai.'-'.$lokasi_lokasi;//$this->get_var('location');
 
@@ -1268,9 +1279,11 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $pid=$_SESSION['userdata']->pid;
     if ($gfaid==0)
     {
-      $sql = "INSERT into gl_fixed_asset 
-      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb, relasi_aset, code_supp) values
-      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb','$relasi_aset', '$kode_supp') ";   
+      // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+      $sql = "INSERT into gl_fixed_asset
+      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb, relasi_aset, code_supp, tgl_po) values
+      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb','$relasi_aset', '$kode_supp', $val_tgl_po) ";
+      // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
     }
     else
     {
@@ -1286,6 +1299,9 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       location = '$location',
       kode_spbgb = '$kode_spbgb',
       code_supp = '$kode_supp',
+      -- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+      tgl_po = $val_tgl_po,
+      -- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
 			relasi_aset = '$relasi_aset'
       where gfaid=$gfaid";
     }
@@ -1329,6 +1345,11 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $location = $this->get_var('location');
     $serial_number = $this->get_var('serial_number');
     $kode_per = $this->get_var('kode_perusahaan');
+    // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+    $tgl_po           = $this->get_var('tgl_po', '', 'txt');
+    $d_tgl_po         = '';
+    $disp_cal_tgl_po  = '';
+    // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
     $display_gfaid = '';
     $code_supp = '';
     
@@ -1346,6 +1367,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 		    COALESCE(a.code_supp, e.kode_supp) as kode_supp,
 		    to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate,
 		    to_char(a.startdate,'DD-MM-YYYY') as startdate,
+		    -- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+		    to_char(a.tgl_po,'DD-MM-YYYY') as tgl_po_manual,
+		    to_char(d.tgl_spbgb,'DD-MM-YYYY') as tgl_po_spbgb,
+		    -- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
 		    gfacode_seq as facode
 		FROM gl_fixed_asset a
 		JOIN fixed_asset_type b 
@@ -1397,6 +1422,19 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 	$relasi_aset = $rs->fields['relasi_aset'];
       $gltid = $rs->fields['gltid'];
       $code_supp = $rs->fields['kode_supp'];
+      // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+      // asset yang berasal dari PO: tanggal PO mengikuti data PO, tidak bisa diubah manual
+      if ($rs->fields['tgl_po_spbgb'] != '')
+      {
+        $tgl_po           = $rs->fields['tgl_po_spbgb'];
+        $d_tgl_po         = 'readonly';
+        $disp_cal_tgl_po  = 'none';
+      }
+      else
+      {
+        $tgl_po = $rs->fields['tgl_po_manual'];
+      }
+      // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
       if ($gfacode_seq != '') $display_gfaid = 'none';
 
 
@@ -1666,6 +1704,11 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       'VDISP_GFAID'=> $display_gfaid,
       'gfacode_seq'=> $gfacode_seq,
       'KODE_SPBGB'=> $kode_spbgb,
+      // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+      'TGL_PO'            => $tgl_po,
+      'D_TGL_PO'          => $d_tgl_po,
+      'VDISP_CAL_TGL_PO'  => $disp_cal_tgl_po,
+      // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
 			'RELASI_ASET' => $relasi_aset,
       'D_KODE_SPBGB'=> empty($gltid) ? '' : 'readonly',
 
