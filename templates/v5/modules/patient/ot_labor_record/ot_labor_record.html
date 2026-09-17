@@ -158,6 +158,9 @@
 												<tr>
 													<th>&nbsp;</th>
 													<th>{{Tanggal}}</th>
+													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+													<th>{{No. Order}}</th>
+													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 													<th>{{Dipesan Oleh}}</th>
 													<th>{{Tipe}}</th>
 													<th>{{Diagnosa Awal}}</th>
@@ -306,6 +309,52 @@
 	</a>
 </template>
 <!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
+
+<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+<!-- tombol khusus tab Cathlab (id sengaja beda dari idModalRad/idModalRad2/idModalRad3 milik tab Rdt di atas, supaya tidak bentrok) -->
+<template id="tplBtnClLabel">
+	<a id="idBtnClLabel" class="btn btn-default btn-sm" title="Label">
+	  <i class="fa fa-tag"></i>
+	</a>
+</template>
+
+<template id="tplBtnClEksp">
+	<a id="idBtnClEksp" class="btn btn-default btn-sm" title="Lihat Hasil Ekspertise">
+	  <i class="fa fa-file-text-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnClBuatEksp">
+	<a id="idBtnClBuatEksp" class="btn btn-default btn-sm" title="Buat/Edit Ekspertise">
+	  <i class="fa fa-pencil-square-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnClPacs">
+	<a id="idBtnClPacs" class="btn btn-default btn-sm" title="View PACS">
+	  <i class="fa fa-picture-o"></i>
+	</a>
+</template>
+
+<!-- tombol khusus tab Endoskopi (reuse endpoint radiotherapy, romid dikirim dgn prefix 'E') -->
+<template id="tplBtnEndoPacs">
+	<a id="idBtnEndoPacs" class="btn btn-default btn-sm" title="View PACS">
+	  <i class="fa fa-eye"></i>
+	</a>
+</template>
+
+<template id="tplBtnEndoEksp">
+	<a id="idBtnEndoEksp" class="btn btn-default btn-sm" title="View Ekspertise">
+	  <i class="fa fa-file-text-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnEndoLabel">
+	<a id="idBtnEndoLabel" class="btn btn-default btn-sm" title="Cetak Label">
+	  <i class="fa fa-tag"></i>
+	</a>
+</template>
+<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 
 <template id="tplBtnEsignRequest">
   <a class="btn btn-default btn-sm" id="btnEsignRequest" title="Request E-Sign">

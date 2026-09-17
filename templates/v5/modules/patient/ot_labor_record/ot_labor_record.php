@@ -126,7 +126,7 @@
         /* myTask : penunjang lainnya */
         function _MedicalSupportData(&$base, $type)
         {
-          // $base->db->debug = 1; 
+         //$base->db->debug = 1; 
           $dp = New DateParse;
           $pid = $this->get_var('pid');
           $regpid = $this->get_var('regpid');
@@ -139,6 +139,19 @@
 
           if ( !$osjid ) $osjid = 0;
 
+          /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+          # untuk tab Cathlab (type=CL) & Endoskopi (type=Endoscopy), join ke radiologi_order_mst
+          # (1 baris per header order) supaya diketahui apakah order ini punya tindakan ber-flag PACS/Ekspertise
+          $join_pacs_cl = '';
+          $col_pacs_cl  = 'NULL::integer';
+          $source_lookup = ($type == 'CL') ? 'cathlab' : (($type == 'Endoscopy') ? 'endoskopi' : '');
+          if ( $source_lookup != '' )
+          {
+              $join_pacs_cl = "LEFT JOIN radiologi_order_mst ro ON ro.no_photo = a.ooid AND ro.source = '$source_lookup'";
+              $col_pacs_cl  = 'ro.romid';
+          }
+          /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
           $sql = "SELECT aa.*
                   FROM
                       (
@@ -148,9 +161,14 @@
                               , (SELECT (CASE WHEN tgl_operasi <> tgl_operasi_orig
                                   THEN E'{$approval_warning}'
                                   ELSE ''
-                                END)||approval_note FROM history_approval_ok 
+                                END)||approval_note FROM history_approval_ok
                                 WHERE from_order = 'or_order' AND ooid = a.ooid ORDER BY haoid DESC LIMIT 1) AS approval_note
-                          FROM or_order a, or_room b, regpatient c, person d
+                              , {$col_pacs_cl} AS romid
+                              , (SELECT bool_or(t.is_pacs = 't') FROM or_order_rencana_tdk r INNER JOIN or_tindakan t ON t.otdkid = r.otdkid WHERE r.ooid = a.ooid) AS has_pacs_flag
+                              , (SELECT bool_or(t.is_ekspertise = 't') FROM or_order_rencana_tdk r INNER JOIN or_tindakan t ON t.otdkid = r.otdkid WHERE r.ooid = a.ooid) AS has_eksp_flag
+                          FROM or_order a
+                          {$join_pacs_cl}
+                          , or_room b, regpatient c, person d
                           WHERE b.orrid = a.orrid AND c.regpid = a.regpid AND d.pid = c.pid AND a.osjid = $osjid
 
                           UNION ALL
@@ -158,11 +176,14 @@
                           SELECT x.povid AS ooid, z.regpid, x.doctor_id, x.tgl_operasi AS tgl_operasi, NULL AS tgl_selesai, NULL AS hcid,
                               x.orrid, NULL AS tgl_bl, y.room_name, 't' AS is_perjanjian, get_name(x.create_id) AS user, x.log_operasi AS diagnosa_awal,
                               NULL AS tipe, 'm' AS gender, NULL AS status_approve, NULL AS user_appv, NULL AS approve_date
-                              , (SELECT (CASE WHEN tgl_operasi <> tgl_operasi_orig 
+                              , (SELECT (CASE WHEN tgl_operasi <> tgl_operasi_orig
                                   THEN E'{$approval_warning}'
                                   ELSE ''
-                                END)||approval_note FROM history_approval_ok 
+                                END)||approval_note FROM history_approval_ok
                                 WHERE from_order = 'perjanjian_ok_vk' AND ooid = x.povid ORDER BY haoid DESC LIMIT 1) AS approval_note
+                              , NULL::integer AS romid
+                              , NULL::boolean AS has_pacs_flag
+                              , NULL::boolean AS has_eksp_flag
                           FROM perjanjian_ok_vk x, or_room y, perjanjian z
                           WHERE y.orrid = x.orrid AND z.peid = x.peid AND x.is_valid = FALSE
 
@@ -174,8 +195,11 @@
                               , (SELECT (CASE WHEN tgl_operasi <> tgl_operasi_orig
                                   THEN E'{$approval_warning}'
                                   ELSE ''
-                                END)||approval_note FROM history_approval_ok 
+                                END)||approval_note FROM history_approval_ok
                                 WHERE from_order = 'perjanjian_operasi' AND ooid = x.poid ORDER BY haoid DESC LIMIT 1) AS approval_note
+                              , NULL::integer AS romid
+                              , NULL::boolean AS has_pacs_flag
+                              , NULL::boolean AS has_eksp_flag
                           FROM perjanjian_operasi x, or_room y
                           WHERE y.orrid = x.orrid AND x.regpid IS NOT NULL AND (SELECT MAX(z.regpid) FROM or_order z WHERE z.regpid = x.regpid AND z.osjid = $osjid) IS NULL
                       ) aa
@@ -194,8 +218,13 @@
               $approve_date = $rs->fields['approve_date'] != '' ? $dp->dbtstamp2stringlong($rs->fields['approve_date']) : '';
 
               $data[] = array(
-                  $rs->fields['ooid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|'.$rs->fields['is_perjanjian'].'|'.$rs->fields['status_approve'].'|Operation',
+                  /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START: tambah romid + flag pacs/ekspertise di akhir composite key */
+                  $rs->fields['ooid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|'.$rs->fields['is_perjanjian'].'|'.$rs->fields['status_approve'].'|Operation|'.$rs->fields['romid'].'|'.$rs->fields['has_pacs_flag'].'|'.$rs->fields['has_eksp_flag'],
+                  /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
                   $tgl_operasi,
+                  /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START: kolom No. Order (format E+ID) khusus tab Endoskopi */
+                  ($type == 'Endoscopy') ? 'E'.$rs->fields['ooid'] : '',
+                  /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
                   ucfirst(strtolower($rs->fields['user'])),
                   $tipe_operasi,
                   $rs->fields['diagnosa_awal'],
@@ -857,6 +886,40 @@ function _RadiotherapyData($base)
                         $sql = $base->db->GetInsertSQL($rs_rencana, $record_rencana);
                         $ok = $base->dbQuery($sql);
                     }
+
+                    /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+                    # bridging order cathlab/endoskopi -> radiologi_order_mst (1 baris per header order),
+                    # hanya jika minimal 1 tindakan pada order ini flag PACS (cathlab) / PACS atau Ekspertise (endoskopi) true
+                    $source_rad = ($type == 'CL') ? 'cathlab' : (($type == 'Endoscopy') ? 'endoskopi' : '');
+
+                    if ($ok && $source_rad != '')
+                    {
+                        $otdkid_list = implode(',', array_map('intval', $list_rancana_tdk_op));
+                        $flag_where = ($source_rad == 'endoskopi') ? "(is_pacs = 't' OR is_ekspertise = 't')" : "is_pacs = 't'";
+                        $has_flag = $otdkid_list != '' ? $base->dbGetOne("SELECT otdkid FROM or_tindakan WHERE otdkid IN ($otdkid_list) AND $flag_where LIMIT 1") : false;
+
+                        if ($has_flag)
+                        {
+                            $exists_rad = $base->dbGetOne("SELECT romid FROM radiologi_order_mst WHERE no_photo = $curr_ooid AND source = '$source_rad'");
+
+                            if (!$exists_rad)
+                            {
+                                $record_rad = array();
+                                $record_rad['regpid']      = $regpid;
+                                $record_rad['tgl_order']   = $tgl_operasi;
+                                $record_rad['diag_klinik'] = $record['log_operasi'];
+                                $record_rad['tester_id']   = $record['doc_op'];
+                                $record_rad['perujuk_id']  = $rsinfo->fields['doctor_id'];
+                                $record_rad['no_photo']    = $curr_ooid;
+                                $record_rad['source']      = $source_rad;
+
+                                $rs_rad  = $base->dbQuery("SELECT * FROM radiologi_order_mst WHERE 1 = 2");
+                                $sql_rad = $base->db->GetInsertSQL($rs_rad, $record_rad);
+                                $ok      = $base->dbQuery($sql_rad);
+                            }
+                        }
+                    }
+                    /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 									}else{
                     if($poid != ''){
                         $sql_rencana = "SELECT * FROM perjanjian_or_order_rencana_tdk WHERE 1 = 2";

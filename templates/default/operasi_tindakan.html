@@ -251,6 +251,49 @@
             </div>
         </fieldset>
 
+        <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+        <fieldset class="thd" id="fieldset_is_pacs" style="display:none;">
+            <div>
+                <label>PACS</label>
+                <input type="checkbox" name="is_pacs" id="is_pacs" value="t" {is_pacs}>
+                <label for="is_pacs" title="Jika dicentang, saat orderan cathlab/endoskopi memiliki tindakan ini akan muncul tombol view PACS.">Tampilkan tombol view PACS pada orderan <i class="fas fa-question-circle"></i></label>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd" id="fieldset_is_ekspertise" style="display:none;">
+            <div>
+                <label>Ekspertise</label>
+                <input type="checkbox" name="is_ekspertise" id="is_ekspertise" value="t" {is_ekspertise}>
+                <label for="is_ekspertise" title="Jika dicentang, saat orderan endoskopi memiliki tindakan ini akan muncul tombol buat/lihat ekspertise.">Tampilkan tombol ekspertise pada orderan endoskopi <i class="fas fa-question-circle"></i></label>
+            </div>
+        </fieldset>
+
+        <script type="text/javascript">
+        $(document).ready(function() {
+            var orjidOsjidMap = {ORJID_OSJID_MAP_JSON};
+
+            function toggleFlagPacsEkspertise() {
+                var orjid = $('[name="orjid"]').val();
+                var osjid = orjidOsjidMap[orjid];
+
+                if (osjid == 4) { // Cathlab
+                    $('#fieldset_is_pacs').show();
+                    $('#fieldset_is_ekspertise').hide();
+                } else if (osjid == 3) { // Endoskopi
+                    $('#fieldset_is_pacs').show();
+                    $('#fieldset_is_ekspertise').show();
+                } else {
+                    $('#fieldset_is_pacs').hide();
+                    $('#fieldset_is_ekspertise').hide();
+                }
+            }
+
+            toggleFlagPacsEkspertise();
+            $('[name="orjid"]').change(toggleFlagPacsEkspertise);
+        });
+        </script>
+        <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
+
         <fieldset class="thd">
             <div>
                 <label>Service Code</label>

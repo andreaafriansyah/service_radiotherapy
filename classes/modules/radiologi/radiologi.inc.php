@@ -12966,7 +12966,7 @@ class radiologi extends modules
 		$regpid = @intval($this->get_var('regpid'));
 
 		// Ambil Header Utama
-		$sql_header = "SELECT a.romid, a.diag_klinik, d.name_real, d.pid , a.notes as jenis_periksa, b.kode_rad_loinc, ad.mapid, pt.ptiid
+		$sql_header = "SELECT a.romid, a.diag_klinik, a.source, d.name_real, d.pid , a.notes as jenis_periksa, b.kode_rad_loinc, ad.mapid, pt.ptiid
 					FROM radiologi_order_mst a
 					LEFT JOIN patient_tindakan pt ON a.no_photo = pt.ptid AND a.source = 'tindakan'
 					LEFT JOIN poly_tdk_list b ON pt.ptiid = b.ptiid
@@ -12978,8 +12978,14 @@ class radiologi extends modules
 
 		$data_mapid = $rs_h->fields['mapid'];
 
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		// Halaman ini dipakai bersama oleh radiologi biasa & cathlab, tipe template mengikuti source
+		$tipe_template = ($rs_h->fields['source'] == 'cathlab') ? 'cathlab' : 'rad';
+		$judul_page = ($rs_h->fields['source'] == 'cathlab') ? $base->getLang('PENCATATAN HASIL EKSPERTISE CATHLAB') : $base->getLang('PENCATATAN HASIL PEMERIKSAAN RADIOLOGI');
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
 		$tpl->assign(array(
-			'TITLE' => $base->getLang('PENCATATAN HASIL PEMERIKSAAN RADIOLOGI'),
+			'TITLE' => $judul_page,
 			'VNAMA' => $rs_h->fields['name_real'],
 			'VNO_PID' => $this->get_medical_record_id($rs_h->fields['pid']),
 			'V_ROMID' => $this->get_admit_key($romid),
@@ -12990,6 +12996,7 @@ class radiologi extends modules
 			'CB_ALAT'		=> $this->_get_combo_alat_penunjang($base, 1, $data_mapid, false, 2, $rs->fields['ptiid']),
 			'SATUSEHAT_STATUS'		=> $this->_get_satusehat_radorder_status($base, $rs->fields['regpid']),
 			'SATUSEHAT_RETRY_BTN'	=> $this->_get_satusehat_retry_button($base, $rs->fields['regpid'], $rs->fields['roid']),
+			'TIPE_TEMPLATE' => $tipe_template, // FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]
 			'SID'   => MYSID
 		));
 

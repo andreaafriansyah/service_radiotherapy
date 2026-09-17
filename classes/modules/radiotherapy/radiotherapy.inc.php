@@ -4935,9 +4935,16 @@ class radiotherapy extends modules
 	 */
 	function sub_view_ekspertise_radiotherapy($base)/*{{{*/
 	{
-		$romid   = $this->get_var('romid', '', 'int');
-		// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
-		$noOrder = $this->get_admit_key($romid);
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		// vartype diubah 'int'->'txt' supaya prefix 'E' (order Endoskopi) tidak hilang ke-intval
+		$romid   = $this->get_var('romid', '', 'txt');
+		// Endoskopi: romid dikirim dgn prefix 'E' (mis. E000123) -> tetap dipakai apa adanya sbg No. Order
+		if (strtoupper(substr($romid, 0, 1)) == 'E')
+			$noOrder = 'E'.$this->get_admit_key(substr($romid, 1));
+		else
+			// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
+			$noOrder = $this->get_admit_key($romid);
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		$title   = 'Hasil Ekspertise Radioterapi';
 
 		$token = $this->getSentraToken();
@@ -5205,8 +5212,14 @@ class radiotherapy extends modules
 		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
 		// Hasil gambar PACS via viewer Sentra (mosaiq): ambil daftar file lalu gabung gambar dalam satu halaman.
 		if ($view_gambar == 'yes') {
-			// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
-			$noOrder = $this->get_admit_key($romid);
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+			// Endoskopi: romid dikirim dgn prefix 'E' (mis. E000123) -> tetap dipakai apa adanya sbg No. Order
+			if (strtoupper(substr($romid, 0, 1)) == 'E')
+				$noOrder = 'E'.$this->get_admit_key(substr($romid, 1));
+			else
+				// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
+				$noOrder = $this->get_admit_key($romid);
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 			$title   = 'Hasil Gambar PACS Radioterapi';
 
 			$token = $this->getSentraToken();

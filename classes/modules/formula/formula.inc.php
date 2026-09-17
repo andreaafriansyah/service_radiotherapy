@@ -258,6 +258,9 @@ class formula extends Modules
 		if ($tipe == 'lab') $judul = $base->getLang('Template Laboratorium');
 		if ($tipe == 'rad') $judul = $base->getLang('Template Radiologi');
 		if($tipe == 'rdt') $judul = $base->getLang('Template Radioterapi');
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		if ($tipe == 'cathlab') $judul = $base->getLang('Template Ekspertise Cathlab');
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		if ($tipe == '') $judul = $base->getLang('Template Resep Manual');
 
 		$tpl->assign(array(
@@ -316,6 +319,14 @@ class formula extends Modules
 			$mod = 'formula_obat';
 			$data['is_rdt'] = 't';
 		}
+
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		if ($tipe == 'cathlab')
+		{
+			$mod = 'formula_obat';
+			$data['is_cathlab'] = 't';
+		}
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
 		if ($tipe == '')
 		{
@@ -429,6 +440,9 @@ class formula extends Modules
 		if($tipe=='lab') $judul = $base->getLang('Template Laboratorium');
 		if($tipe=='rad') $judul = $base->getLang('Template Radiologi');
 		if($tipe=='rdt') $judul = $base->getLang('Template Radioterapi');
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		if($tipe=='cathlab') $judul = $base->getLang('Template Ekspertise Cathlab');
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		if($this->get_var('jenis_rsid') != '')
     	{
 			if($tipe=='rdt')
@@ -445,6 +459,10 @@ class formula extends Modules
 			$add_sql.= " AND a.is_lab='t'";
 		if($tipe=='rdt')
 			$add_sql.= " AND a.is_rdt='t'";
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		if($tipe=='cathlab')
+			$add_sql.= " AND a.is_cathlab='t'";
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		if($tipe==''){
 			$add_sql.= " AND a.is_farmasi='t'";
 			$add_sql.= ($this->S['userdata']->is_admin == 't') ? '' : " AND a.doc_id = ".$this->S['userdata']->pid;
@@ -470,9 +488,15 @@ class formula extends Modules
 		{
 			$tpl->assign('row' , '<tr><td colspan="5" align="center"><em>Data tidak ada</em></td></tr>');
 		}
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		$pilih = $this->get_var('pilih', '', 'string');
+		$target_id = $this->get_var('target_id', '', 'string');
+		$tpl->assign(array('PILIH' => $pilih, 'TARGET_ID' => $target_id, 'DISP_MANAGE' => ($pilih == '1') ? 'none' : ''));
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
 		while(!$rs->EOF)
 		{
-			
+
 			if($tipe == 'rdt')
 			{
 				$sql_periksa = "SELECT b.jenis_periksa
@@ -480,6 +504,11 @@ class formula extends Modules
 					INNER JOIN radio_therapy_setup b ON b.rtsid = a.rtsid
 					WHERE a.fobid = ".$rs->fields['fobid']."
 					ORDER BY a.fobdid";
+			}
+			else if ($tipe == 'cathlab')
+			{
+				/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]: cathlab tidak punya relasi formula_obat_d */
+				$sql_periksa = '';
 			}
 			else
 			{
@@ -489,13 +518,34 @@ class formula extends Modules
 					WHERE a.fobid = ".$rs->fields['fobid']."
 					ORDER BY a.fobdid";
 			}
-        	$rs_periksa = $base->dbQuery($sql_periksa);
-        	$jenis_periksa = '';
-        	while (!$rs_periksa->EOF) {
-        		$jenis_periksa .=  '- '.$rs_periksa->fields['jenis_periksa'].'<br>';
 
-				$rs_periksa->movenext();
-        	}
+			$jenis_periksa = '';
+			if ($sql_periksa != '')
+			{
+	        	$rs_periksa = $base->dbQuery($sql_periksa);
+	        	while (!$rs_periksa->EOF) {
+	        		$jenis_periksa .=  '- '.$rs_periksa->fields['jenis_periksa'].'<br>';
+
+					$rs_periksa->movenext();
+	        	}
+			}
+
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+			// mode "pilih" (dipanggil sebagai popup template picker): tombol Pakai menggantikan Ubah/Hapus
+			if ($pilih == '1')
+			{
+				$js_pakai = 'window.opener.document.getElementById('.json_encode($target_id).').value = '.json_encode($rs->fields['isi']).'; window.close();';
+				$btn_aksi = '<input class="btn btn-small btn-primary" type="button" value="'.$base->getLang('Pakai').'" '
+					. 'onclick="'.htmlspecialchars($js_pakai, ENT_QUOTES).'">';
+			}
+			else
+			{
+				$vmod_row = (empty($tipe)) ? 'formula_resep_manual' : 'formula_obat';
+				$vtipe_row = (empty($tipe)) ? '' : $tipe;
+				$btn_aksi = '<input class="btn btn-small btn-default" type="button" name="Button" value="Ubah"  onClick="window.location.replace(\'?mod='.$vmod_row.'&cmd=formula_ubah&tipe='.$vtipe_row.'&fobid='.$rs->fields['fobid'].'&doc_id='.$rs->fields['doc_id'].'&'.MYSID.'\');">'
+					. '<input class="btn btn-small btn-default" type="button" name="Button2" value="'.$base->getLang('Hapus').'"  onClick="if(window.confirm(\''.$base->getLang('Hapus formula').' ?\')){window.location.replace(\'?mod='.$vmod_row.'&cmd=formula_hapus&tipe='.$vtipe_row.'&fobid='.$rs->fields['fobid'].'&'.MYSID.'\');}else{return false;}" />';
+			}
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
 			$tpl->assignDynamic('row',array(
 				'FOBID'		=> $rs->fields['fobid'],
@@ -509,6 +559,7 @@ class formula extends Modules
 				'VDISDOK'	=> ($this->S['userdata']->is_admin == 't') ? '' : ($this->S['userdata']->pid == $rs->fields['doc_id'] ? '' : 'none'),
 				'VJENIS_PERIKSA'	=> $jenis_periksa,
 				'DISP_TIPE' => ($tipe=='rad' || $tipe == 'rdt') ? '' : 'none',
+				'BTN_AKSI'	=> $btn_aksi, // FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]
 				'SID'		=> MYSID,
 			));
 
@@ -670,6 +721,9 @@ class formula extends Modules
 		$judul = $base->getLang('Template Formularium Obat');
 		if ($tipe == 'lab') $judul = $base->getLang('Template Laboratorium');
 		if ($tipe == 'rad') $judul = $base->getLang('Template Radiologi');
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		if ($tipe == 'cathlab') $judul = $base->getLang('Template Ekspertise Cathlab');
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
 		$sql2 = "SELECT get_name(a.pid) nama, a.pid
 				FROM list_dokter a
@@ -795,6 +849,9 @@ class formula extends Modules
 
 		if ($tipe == 'lab') $mod = 'reff_lab&formula_list';
 		if ($tipe == 'rad') $mod = 'formula_obat';
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		if ($tipe == 'cathlab') $mod = 'formula_obat';
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
 		if ($tipe != '') $url = $mod."&tipe=".$tipe;
 		else $url = "formula_obat&formula_list";
@@ -817,7 +874,11 @@ class formula extends Modules
 			$mod = 'reff_lab&formula_list';
 		if($tipe=='rad')
 			$mod = 'formula_obat';
-		
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		if($tipe=='cathlab')
+			$mod = 'formula_obat';
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
 		if(!$hapus)
 			die('Delete Failed...!');
 		else

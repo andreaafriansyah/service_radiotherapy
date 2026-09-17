@@ -1042,6 +1042,10 @@ class operasi extends Modules
       $nm_tindakan=$rs->fields['tdkname'];
       $nm_tindakan_tagih=$rs->fields['billname'];
       $is_gross_net=$rs->fields['is_gross_net']; //NEW REY GROSS OK
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      $is_pacs=$rs->fields['is_pacs'];
+      $is_ekspertise=$rs->fields['is_ekspertise'];
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
       $service_code = $rs->fields['service_code'];
       $service_code_ass_dr = $rs->fields['service_code_ass_dr'];
       $service_code_anes = $rs->fields['service_code_anes'];
@@ -1082,7 +1086,11 @@ class operasi extends Modules
       'NAMA_DR5_TAGIH'=>$base->getLang('Nama Dokter 5 Operasi'),
 
       'is_gross_net' => $is_gross_net == 't' || $is_gross_net == '' ? 'checked' : '', //NEW REY GROSS OK // NEW OGE 26.08.2020 JPR: DEFAULT CHECKED
-      
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      'is_pacs' => $is_pacs == 't' ? 'checked' : '',
+      'is_ekspertise' => $is_ekspertise == 't' ? 'checked' : '',
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
       'VNM_DR1_TAGIH' => $nm_dr_1,
       'VNM_DR2_TAGIH' => $nm_dr_2,
       'VNM_DR3_TAGIH' => $nm_dr_3,
@@ -1173,9 +1181,21 @@ class operasi extends Modules
     $tpl->assign('SKAMARCOA', $rs4->getMenu2('gmtid_kamar',$gmtid_kamar,false,false,0,'class="textbox"'));
   $tarif_khusus_ask = '<a href="?mod=harga_khusus_askes&cmd=operasi_askes&otdkid='.$otdkid.'&'.MYSID.'" OnClick="NewWindow(this.href,\'operasi\',\'550\',\'500\',\'yes\');return false;"><img src="images/icon/rp.gif" alt="Lihat Harga Khusus" width="16" height="16" border="0" align="absmiddle"></a>';
   $tpl->assign('STARIF_ASKES',$tarif_khusus_ask); 
-    $sqljenis="SELECT nama,orjid FROM or_jenis ORDER BY orjid";     
+    $sqljenis="SELECT nama,orjid FROM or_jenis ORDER BY orjid";
     $rsjenis=$base->dbquery($sqljenis);
     $tpl->assign('VORJID',$rsjenis->getmenu2('orjid',$orjid,false,false,0,' '.$readonly_select.' class="textbox"'));
+
+    /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+    // map orjid -> osjid, dipakai JS utk tampil/sembunyi checkbox PACS/Ekspertise sesuai Jenis Operasi yg dipilih
+    $orjid_osjid_map = array();
+    $rs_orjid_osjid = $base->dbquery("SELECT orjid, osjid FROM or_jenis");
+    while (!$rs_orjid_osjid->EOF)
+    {
+        $orjid_osjid_map[$rs_orjid_osjid->fields['orjid']] = $rs_orjid_osjid->fields['osjid'];
+        $rs_orjid_osjid->movenext();
+    }
+    $tpl->assign('ORJID_OSJID_MAP_JSON', json_encode($orjid_osjid_map));
+    /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
     $sqlkat="SELECT kategori,orkid FROM or_kategori ORDER BY orkid";
     $rs=$base->dbquery($sqlkat);
@@ -1414,6 +1434,10 @@ class operasi extends Modules
       $record_tdk['tdkname']=$this->P['nm_tindakan'];
       $record_tdk['billname']=$this->P['nm_tindakan_tagih'];
       $record_tdk['is_gross_net']= $this->get_var('is_gross_net','f'); //NEW REY GROSS OK
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      $record_tdk['is_pacs']= $this->get_var('is_pacs','f','string');
+      $record_tdk['is_ekspertise']= $this->get_var('is_ekspertise','f','string');
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
       $record_tdk['otid']= $this->P['otid'];
       // $record_tdk['gmtid_operasi']=$this->P['gmtid_operasi'];
       // $record_tdk['gmtid_anasthesi']=$this->P['gmtid_anasthesi'];
@@ -1464,6 +1488,10 @@ class operasi extends Modules
       $record_tdk['gmtid_kamar']=$this->P['gmtid_kamar'];
       $record_tdk['otid']= $this->P['otid'];
       $record_tdk['is_gross_net']= $this->get_var('is_gross_net','f'); //NEW REY GROSS OK
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      $record_tdk['is_pacs']= $this->get_var('is_pacs','f','string');
+      $record_tdk['is_ekspertise']= $this->get_var('is_ekspertise','f','string');
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
       $record_tdk['create_id']=$_SESSION['userdata']->pid;
             //$record_tdk['share_operator'] = $this->P['share_operator'];
             // $record_tdk['share_anastesi'] = $this->P['share_anastesi'];
