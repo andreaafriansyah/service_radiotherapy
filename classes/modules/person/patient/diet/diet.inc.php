@@ -211,6 +211,15 @@ class Diet extends Patient
                                         SELECT {$rec['idmak']}, mid, jumlah, {$rec['create_id']}, now(), {$rec['modify_id']}, now(), is_billing, is_employee, is_family, waktu_d
                                         FROM makanan_d WHERE idmak = $prev_idmak";
                                 $ok = $ok && $base->dbQuery($sql_copy_d);
+
+				// Copy makanan_extra (termasuk jenis_minuman/minum malam) dari order sebelumnya,
+                                $sql_copy_extra = "INSERT INTO makanan_extra
+                                        (idmak, extra_snack_1, extra_snack_2, extra_snack_3, extra_snack_4, extra_snack_5, extra_snack_6, extra_snack_7, extra_snack_8,
+                                        jenis_minuman, jenis_minuman_lainnya, jam_pemberian_cair, kelompok_diet, rute_pemberian, type_diet, modify_id, modify_time)
+                                    SELECT {$rec['idmak']}, extra_snack_1, extra_snack_2, extra_snack_3, extra_snack_4, extra_snack_5, extra_snack_6, extra_snack_7, extra_snack_8,
+                                        jenis_minuman, jenis_minuman_lainnya, jam_pemberian_cair, kelompok_diet, rute_pemberian, type_diet, {$rec['modify_id']}, now()
+                                    FROM makanan_extra WHERE idmak = $prev_idmak";
+                                $ok = $ok && $base->dbQuery($sql_copy_extra);
                         }
 
 		} else {
