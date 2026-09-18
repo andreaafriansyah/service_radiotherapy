@@ -8393,12 +8393,12 @@ WHERE is_doctor is TRUE {$w_id}";
 		}
 
 		# data perujuk tertentu yang bisa memiliki child
-		$referral_has_child = $base->dbGetOne("SELECT string_agg(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('DOKTER','PRIVATE_INSURANCE')");
+		$referral_has_child = $base->dbGetOne("SELECT string_agg(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('DOKTER','AGENT')");
 		if($referral_has_child) $referral_has_child = explode(',', $referral_has_child);
 		else $referral_has_child = array();
 
 		$institutions_has_parent = false;
-		# check apakah data contact merupakan DOKTER / PRIVATE_INSURANCE
+		# check apakah data contact merupakan DOKTER / AGENT
 		# jika iya maka data instructions merupakan ada dari data contact
 		foreach($items as $item){
 			$item_segment = isset($item['data']['segment']) ? $item['data']['segment'] : null;
