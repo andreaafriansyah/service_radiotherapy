@@ -4570,8 +4570,8 @@ ORDER BY a.trans_date DESC, b.nama_brg";
   
   function sub_popup_select_gudang_rev($base) /*{{{*/
   {
-     # if($this->S['userdata']->pid==1)$base->db->debug=true;
-     $tpl = $base->_get_tpl('farmasi_list_permintaan_gudang.html');
+       // if($this->S['userdata']->pid==1)$base->db->debug=true;
+       $tpl = $base->_get_tpl('farmasi_list_permintaan_gudang.html');
        $tpl->defineDynamicBlock('row');
        $key     = $this->get_var('key');
        $from    = $this->get_var('from');
@@ -4771,52 +4771,68 @@ ORDER BY a.trans_date DESC, b.nama_brg";
       $add_is_cost = ($is_cost == 'yes') ? 't' : 'f';
       $addSQL .= " AND COALESCE(a.is_cost) = '$add_is_cost'";
 
-	$sql = "SELECT 
-			a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta,
- 	b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan  , COALESCE
- 	(SUM(f.banyak*fa.isikecil), 0) AS jum_banyak, 
- 	COALESCE(SUM(d.jum_belum_konfirmasi_item), 0) AS jum_belum_konfirmasi ,
- 	a.create_time ,a.keterangan  ,a.kode_po  , MAX(app.approval_by) AS approval_by  , MAX(app.approval_time) AS approval_time, MAX(app.approval_name) as approval_name
- FROM 
- 	spb_gudang_kecil a 
- 	INNER JOIN spb_gudang_kecil_d f ON (f.kode_spbgk=a.kode_spbgk) 
- 	INNER JOIN barang_satuan fa ON (f.kode_brg = fa.kode_brg AND f.kode_satuan = fa.kode_satuan) 
- 	INNER JOIN mst_otoritas_d b ON (a.kode_gk=b.kode_otoritas_d) 
- 	INNER JOIN mst_otoritas_d c ON (a.kode_gk_tujuan=c.kode_otoritas_d) 
- 	LEFT JOIN ( SELECT 
- 					DISTINCT ON (g.kode_po_d) g.kode_po_d, g.approval_by, g.approval_time, pp.name_real as approval_name
- 				FROM
-					history_approval_amprah_new g 
-				LEFT JOIN person pp ON pp.pid = g.approval_by
-				WHERE date(g.approval_time) >= date('$start_date')
- 				ORDER BY g.kode_po_d, g.approval_time DESC ) app ON app.kode_po_d = f.kode_po_d 
- 	LEFT JOIN ( SELECT 
- 					ag.other_reff_code, ag.kode_brg, ag.kode_satuan, 
- 					SUM(CASE WHEN ag.gttid = 52 AND ag.gttid_sub_type IS NULL THEN ag.vol WHEN ag.gttid = 59 THEN ag.vol * -1
- 					ELSE 0 END) AS jum_kirim, 
- 					SUM(CASE WHEN ag.gttid = 52 AND ag.gttid_sub_type IS NOT NULL THEN ag.vol ELSE 0 END) AS jum_belum_konfirmasi_item 
- 				FROM
- 					gl_transdetail ag 
- 				WHERE 
- 					ag.gttid IN (52, 59) AND ag.kode_brg NOTNULL AND
- 					ag.kode_gk NOTNULL AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND
- 					ag.vol NOTNULL AND (CASE WHEN ag.gttid = 52 THEN ag.vol > 0 ELSE TRUE END)
-					AND date(ag.trans_date) >= date('$start_date')
- 				GROUP BY 
- 					ag.other_reff_code, ag.kode_brg, ag.kode_satuan ) d ON (d.other_reff_code = a.kode_spbgk AND f.kode_brg = d.kode_brg)
- WHERE  	
- 	1=1 AND 
- 	((f.banyak * fa.isikecil) > d.jum_kirim OR d.jum_kirim IS NULL) AND 
- 	f.is_approve!='t' 
- 	$addSQL AND
-  	f.status_approval_amprah= 1 
-	AND date(a.tgl_spbgk) BETWEEN date('$start_date') AND date('$end_date')
- GROUP BY 
- 	/* g.approval_by,g.approval_time,  -- tid=129951, ganti pake subquery*/
-  	    a.kode_po,a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta,
-  	    b.otoritas_d,c.otoritas_d,a.create_time, a.keterangan  
- ORDER BY /*-- g.approval_time DESC, -- tid=129951, ganti pake subquery*/
-	approval_time DESC,  a.kode_spbgk desc ";
+	$sql = "
+WITH relevant_header AS (
+        SELECT kode_spbgk
+        FROM spb_gudang_kecil
+        WHERE date(tgl_spbgk) BETWEEN date('$start_date') AND date('$end_date')
+),
+gk_agg AS (
+        SELECT
+                ag.other_reff_code, ag.kode_brg, ag.kode_satuan,
+                SUM(CASE WHEN ag.gttid = 52 AND ag.gttid_sub_type IS NULL THEN ag.vol
+                         WHEN ag.gttid = 59 THEN ag.vol * -1
+                         ELSE 0 END) AS jum_kirim,
+                SUM(CASE WHEN ag.gttid = 52 AND ag.gttid_sub_type IS NOT NULL THEN ag.vol ELSE 0 END) AS jum_belum_konfirmasi_item
+        FROM gl_transdetail ag
+        WHERE ag.gttid IN (52, 59)
+          AND ag.kode_brg NOTNULL AND ag.kode_gk NOTNULL
+          AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND ag.vol NOTNULL
+          AND (CASE WHEN ag.gttid = 52 THEN ag.vol > 0 ELSE TRUE END)
+          AND date(ag.trans_date) >= date('$start_date')
+          AND ag.other_reff_code IN (SELECT kode_spbgk FROM relevant_header)
+        GROUP BY ag.other_reff_code, ag.kode_brg, ag.kode_satuan
+),
+approval_agg AS (
+        SELECT DISTINCT ON (g.kode_po_d)
+                g.kode_po_d, g.approval_by, g.approval_time, pp.name_real AS approval_name
+        FROM history_approval_amprah_new g
+        LEFT JOIN person pp ON pp.pid = g.approval_by
+        WHERE date(g.approval_time) >= date('$start_date')
+          AND g.kode_po_d IN (
+                SELECT f2.kode_po_d
+                FROM spb_gudang_kecil_d f2
+                JOIN relevant_header rh ON rh.kode_spbgk = f2.kode_spbgk
+          )
+        ORDER BY g.kode_po_d, g.approval_time DESC
+)
+SELECT
+        a.kode_spbgk, a.tgl_spbgk, a.kode_gk, a.kode_gk_tujuan, a.petugas_peminta,
+        b.otoritas_d AS nama_ruang, c.otoritas_d AS nama_ruang_tujuan,
+        COALESCE(SUM(f.banyak * fa.isikecil), 0) AS jum_banyak,
+        COALESCE(SUM(d.jum_belum_konfirmasi_item), 0) AS jum_belum_konfirmasi,
+        a.create_time, a.keterangan, a.kode_po,
+        MAX(app.approval_by) AS approval_by,
+        MAX(app.approval_time) AS approval_time,
+        MAX(app.approval_name) AS approval_name
+FROM spb_gudang_kecil a
+INNER JOIN spb_gudang_kecil_d f ON f.kode_spbgk = a.kode_spbgk
+INNER JOIN barang_satuan fa ON fa.kode_brg = f.kode_brg AND fa.kode_satuan = f.kode_satuan
+INNER JOIN mst_otoritas_d b ON b.kode_otoritas_d = a.kode_gk
+INNER JOIN mst_otoritas_d c ON c.kode_otoritas_d = a.kode_gk_tujuan
+LEFT JOIN approval_agg app ON app.kode_po_d = f.kode_po_d
+LEFT JOIN gk_agg d ON d.other_reff_code = a.kode_spbgk AND d.kode_brg = f.kode_brg
+        -- pertimbangkan tambah: AND d.kode_satuan = f.kode_satuan  (lihat catatan bug #1 di atas)
+WHERE
+        ((f.banyak * fa.isikecil) > d.jum_kirim OR d.jum_kirim IS NULL)
+        AND f.is_approve != 't'
+        $addSQL
+        AND f.status_approval_amprah = 1
+        AND date(a.tgl_spbgk) BETWEEN date('$start_date') AND date('$end_date')
+GROUP BY
+        a.kode_po, a.kode_spbgk, a.tgl_spbgk, a.kode_gk, a.kode_gk_tujuan, a.petugas_peminta,
+        b.otoritas_d, c.otoritas_d, a.create_time, a.keterangan
+ORDER BY approval_time DESC, a.kode_spbgk DESC";	
 
     }
 
@@ -8347,6 +8363,8 @@ ORDER BY a.trans_date DESC, b.nama_brg";
 		$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
 		//E: use_db_mirror
+
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		if ($is_excel)
 		{
