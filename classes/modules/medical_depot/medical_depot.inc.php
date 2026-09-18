@@ -5302,6 +5302,19 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
     $tpl = $base->_get_tpl('pharmacy_depot_stok_item_accounting_rekap_excel.html');
   }
+
+  	$jm = $this->get_var('h',date('H'));
+        $mt = $this->get_var('i',date('i'));
+        $det = $this->get_var('i2',date('s'));
+        $tgl_jam = $tgl_trans." $jm:$mt:$det";
+        $header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_print' => ($is_excel != 1) ? $header_print : '',
+                'header_excel' => ($is_excel == 1) ? $header_excel : '',
+                'PERIODE' => 'Periode: sampai dengan '.$tgl_jam,
+        ));
+
 	//saveexcel
 	$add_link = '';
 	$arr = $this->P;

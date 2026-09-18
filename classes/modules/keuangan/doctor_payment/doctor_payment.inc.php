@@ -971,6 +971,10 @@ if ($paypas == 'lunas') {
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
                              AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
+                             AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
+                             AND COALESCE(z.amount, 0) > 0
+                             AND COALESCE(z.amount_paid, 0) >= z.amount                     THEN 100
+                        WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0            THEN 0
                         WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
                             AND MIN(mybill.sisa_ar) < 100           THEN 100
@@ -1066,6 +1070,10 @@ if ($paypas == 'lunas') {
     $newhaving  = "HAVING (CASE
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
                              AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
+                        WHEN c.ifirm_id IN ($ifirm_bpjs)
+                             AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
+                             AND COALESCE(z.amount, 0) > 0
+                             AND COALESCE(z.amount_paid, 0) >= z.amount                     THEN 100
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0            THEN 0
                         WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
@@ -1450,19 +1458,19 @@ GROUP BY
 
       //echo  $rs->fields['cost_dr'].'::'.$rs->fields['subtot'].'<br>';
 
-			if ($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs)) {
-				$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$rs->fields['regpid']);
-				if($ifirm_cob){
-					$percent = round((100 * ($payment/$subtot)), 2);
-					// $penjamin_tambahan = "<br>Tambahan : ".$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = $ifirm_cob");
-				}else{
-					$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-					// $penjamin_tambahan ="";
-				}
-			}else{
-      				$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-				// $penjamin_tambahan = "";
-			}
+	if ($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs)) {
+		$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$rs->fields['regpid']);
+		if($ifirm_cob){
+			$percent = round((100 * ($payment/$subtot)), 2);
+			// $penjamin_tambahan = "<br>Tambahan : ".$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = $ifirm_cob");
+		}else{
+			$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
+			// $penjamin_tambahan ="";
+		}
+	}else{
+      		$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
+		// $penjamin_tambahan = "";
+	}	
 
       	if($rs->fields['current_dept_nr'] != 27 && $paypas == 'lunas' && $percent == 0 && $payment == 0 && $rs->fields['is_final'] == 't' && $rs->fields['is_closed'] == 't'){
 		$percent = 100;
