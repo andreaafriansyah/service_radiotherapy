@@ -461,7 +461,7 @@ class perujuk_luar extends Doctor
 				JOIN referrer_dept b ON a.tipe_perujuk = b.rdid
 				LEFT JOIN perujuk_luar_relasi r ON r.plid_child = a.plid AND r.plid_parent = {$plid_parent} AND r.is_del IS NOT TRUE
 				WHERE a.is_del<>'t' AND a.plid <> {$plid_parent}
-				AND (b.code IN ('PERUSAHAAN','CORPORATE_INSURANCE') OR b.parent_id = (SELECT rdid FROM referrer_dept WHERE code = 'FASKES'))
+				AND (b.code IN ('PERUSAHAAN','CORPORATE_INSURANCE','AGENT','PRIVATE_INSURANCE') OR b.parent_id = (SELECT rdid FROM referrer_dept WHERE code = 'FASKES'))
 				{$add}
 				ORDER BY lower(a.nama)";
 		$rs = $base->dbQuery($sql);
@@ -487,7 +487,7 @@ class perujuk_luar extends Doctor
 			$no++;
 		}
 
-		$sqlTipe = "SELECT deptname, rdid FROM referrer_dept WHERE code IN ('PERUSAHAAN','CORPORATE_INSURANCE') OR parent_id = (SELECT rdid FROM referrer_dept WHERE code = 'FASKES')";
+		$sqlTipe = "SELECT deptname, rdid FROM referrer_dept WHERE code IN ('PERUSAHAAN','CORPORATE_INSURANCE','AGENT','PRIVATE_INSURANCE') OR parent_id = (SELECT rdid FROM referrer_dept WHERE code = 'FASKES')";
 		$rsTipe = $base->dbQuery($sqlTipe);
 		$cbTipe = $rsTipe->getMenu2('tipe_perujuk', $tipe, true, false, 0, 'id="tipe_perujuk"');
 

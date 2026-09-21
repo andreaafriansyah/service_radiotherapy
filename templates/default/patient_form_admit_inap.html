@@ -88,7 +88,7 @@ form fieldset div span{
 		var tipeLabel = tipeLabelMap[tipeId] || '';
 
 		$('#fieldset_nama_institusi').show();
-		$('#fieldset_nama_institusi_display').show();
+		//$('#fieldset_nama_institusi_display').show();
 		$('#dokter_luar_rujuk').show();
 		$('#fieldset_telp_luar').show();
 		$('#fieldset_spesialis_luar').show();
@@ -1532,7 +1532,7 @@ function bpjs_sep_manual(is_checked) {
 						</div>
 					</fieldset>
 					<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
-					<fieldset class="hlf" id="fieldset_nama_institusi_display">
+					<fieldset class="hlf" id="fieldset_nama_institusi_display" style="display:none;">
 						<div>
 							<label>Nama Institusi</label>
 							<input name="nama_luar" id="nama_luar" type="text" value="{VNAMA_LUAR}" readonly>
