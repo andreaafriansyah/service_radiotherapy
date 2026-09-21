@@ -161,7 +161,7 @@
             }, 'json'
         );
     
-        var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = chk05 = '';
+        var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = chk05 = chk10 = '';
         if(ptax == '5') chk5 = 'selected';
         else if(ptax == '15') chk15 = 'selected';
         else if(ptax == '25') chk25 = 'selected';
@@ -171,6 +171,7 @@
         else if(ptax == '1.75') chk175 = 'selected';
         else if(ptax == '2.65') chk265 = 'selected';
         else if(ptax == '4') chk4 = 'selected';
+	else if(ptax == '10') chk10 = 'selected';
         else chk2 = 'selected'
 
         var newCell = row.insertCell(9);
@@ -185,6 +186,7 @@
                         "<option value='1.75' "+chk175+">1.75%</option>" +
                         "<option value='2.65' "+chk265+">2.65%</option>" +
                         "<option value='4' "+chk4+">4%</option>" +
+			"<option value='10' "+chk10+">10%</option>" +
                         "</select>"; 
         newCell.innerHTML += "<input readonly='' type='hidden' name='tax[]' id='tax[]' value='"+tax+"' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='"+tax_rp+"' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='"+tax_rp_curr+"' onkeypress='return cek_angka(event);' onkeyup='entryFormatMoneyFloat(this);' onchange='hitung_tax("+lastRow+");' style='text-align:right;' />";
 
@@ -220,7 +222,7 @@ function chTax(id, seq=1) {
         tax_rp_curr[id].setAttribute("readonly", "readonly");
         persen_tax[id].style.display = "";
         $(persen_tax[id]).find('option').hide();
-        $(persen_tax[id]).find('option[value="0.5"],option[value="1.75"], option[value="2.65"], option[value="4"]').show();
+        $(persen_tax[id]).find('option[value="0.5"],option[value="1.75"], option[value="2.65"], option[value="4"], option[value="10"]').show();
         persen_tax[id].value = '0.5'; // Default value Pasal 4
 
     } else {
@@ -274,6 +276,7 @@ function chTax(id, seq=1) {
             else if(persen_tax[i].value == '1.75') chk175 = 'selected';
             else if(persen_tax[i].value == '2.65') chk265 = 'selected';
             else if(persen_tax[i].value == '4') chk4 = 'selected';
+	    else if(persen_tax[i].value == '10') chk10 = 'selected';
             else chk2 = 'selected';
 
             tblBody.rows[i].cells[9].innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_total("+i+");' style='display:none;'>" +
@@ -286,6 +289,7 @@ function chTax(id, seq=1) {
                                             "<option value='1.75' "+chk175+">1.75%</option>" +
                                             "<option value='2.65' "+chk265+">2.65%</option>" +
                                             "<option value='4' "+chk4+">4%</option>" +
+					    "<option value='10' "+chk10+">10%</option>" +
                                             "</select>" +
                                             "<input readonly='' type='hidden' name='tax[]' id='tax[]' value='"+tax[i].value+"' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='"+tax_rp[i].value+"' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='"+tax_rp_curr[i].value+"' onkeypress='return cek_angka(event);' onkeyup='entryFormatMoneyFloat(this);' onchange='hitung_tax("+i+");' style='text-align:right;' />";
 
