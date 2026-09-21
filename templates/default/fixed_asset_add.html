@@ -382,8 +382,9 @@ form fieldset div span{
         </fieldset>
         <fieldset class="nin">
              <div >
-                <label>{{Kode PO}}</label>
-		<input name="kode_spbgb" type="text" value="{KODE_SPBGB}" {D_KODE_SPBGB}>
+		<label class="float-fix">{{Tanggal PO}}</label>
+                <input class="float" style="width: 75%; text-align: center;" type="text" name="tgl_po" id="tgl_po" value="{TGL_PO}" {D_TGL_PO}>
+                <span class="float fas fa-calendar-alt append" style="display: {VDISP_CAL_TGL_PO}" onClick="return showCalendar('tgl_po', 'dd-mm-y')"></span>
             </div>
         </fieldset>
         <!-- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START -->
@@ -409,9 +410,8 @@ form fieldset div span{
         </fieldset>
         <fieldset class="nin">
             <div>
-                <label class="float-fix">{{Tanggal PO}}</label>
-                <input class="float" style="width: 75%; text-align: center;" type="text" name="tgl_po" id="tgl_po" value="{TGL_PO}" {D_TGL_PO}>
-                <span class="float fas fa-calendar-alt append" style="display: {VDISP_CAL_TGL_PO}" onClick="return showCalendar('tgl_po', 'dd-mm-y')"></span>
+		<label>{{Kode PO}}</label>
+                <input name="kode_spbgb" type="text" value="{KODE_SPBGB}" {D_KODE_SPBGB}>
             </div>
         </fieldset>
         <!-- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END -->

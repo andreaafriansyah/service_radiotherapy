@@ -125,7 +125,7 @@ class api_hamster extends Modules
             'depreciationStartDate' => $rs_fa->fields['startdate'],
             'depreciationDurationMonth' => $rs_fa->fields['age_month'],
             'depreciationValue' => $deprePerMonth,
-	    'procurementDate' => $rs_fa->fields['tgl_po'],
+	    'procurementDate' => date('d-m-Y', strtotime($rs_fa->fields['tgl_po'])),
         ]);
 
         $options = [
