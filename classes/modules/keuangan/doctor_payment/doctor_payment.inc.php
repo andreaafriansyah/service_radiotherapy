@@ -925,7 +925,7 @@ if ($paypas == 'lunas') {
                            END
                        ) AS bill
                 FROM bill_patient_payment
-                WHERE pay_type NOT IN (88, 10) and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/ 
+                WHERE pay_type NOT IN (3, 10) and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/ 
                 GROUP BY bpid
             ) bp ON a.bpid = bp.bpid
             LEFT JOIN (
@@ -1019,7 +1019,7 @@ if ($paypas == 'lunas') {
                            END
                        ) AS bill
                 FROM bill_patient_payment
-                WHERE pay_type NOT IN (88, 10)
+                WHERE pay_type NOT IN (3, 10)
 		and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/
 		GROUP BY bpid
             ) bp ON a.bpid = bp.bpid
