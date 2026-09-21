@@ -64,6 +64,7 @@ class api_hamster extends Modules
 	    			gt.kode_satuan,
     				LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode,
     				coalesce(i.kode_supp, a.code_supp) as code_supp	
+				,a.tgl_po as tgl_po
 			FROM gl_fixed_asset a
 			JOIN fixed_asset_type b
 			    ON a.fatid = b.fatid
@@ -124,6 +125,7 @@ class api_hamster extends Modules
             'depreciationStartDate' => $rs_fa->fields['startdate'],
             'depreciationDurationMonth' => $rs_fa->fields['age_month'],
             'depreciationValue' => $deprePerMonth,
+	    'procurementDate' => $rs_fa->fields['tgl_po'],
         ]);
 
         $options = [
