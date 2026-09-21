@@ -15,7 +15,8 @@ INSERT INTO referrer_dept (deptname, is_active) VALUES
     ('FASKES', true),
     ('PERUSAHAAN', true),
     ('CORPORATE INSURANCE', true),
-    ('PRIVATE INSURANCE', true);
+    ('PRIVATE INSURANCE', true),
+    ('AGENT', true);
 
 ALTER TABLE public.referrer_dept
   ADD COLUMN parent_id BIGINT;
@@ -79,7 +80,8 @@ FROM (VALUES
     ('HOBBY'),
     ('PENSIUNAN'),
     ('PROFESI'),
-    ('LAINNYA')
+    ('LAINNYA'),
+    ('TOUR AND TRAVEL')
 ) AS t(deptname);
 
 END;
