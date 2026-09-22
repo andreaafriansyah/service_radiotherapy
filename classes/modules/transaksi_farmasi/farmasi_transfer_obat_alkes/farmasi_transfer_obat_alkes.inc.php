@@ -4570,7 +4570,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
   
   function sub_popup_select_gudang_rev($base) /*{{{*/
   {
-       // if($this->S['userdata']->pid==1)$base->db->debug=true;
+       //if($this->S['userdata']->pid==1)$base->db->debug=true;
        $tpl = $base->_get_tpl('farmasi_list_permintaan_gudang.html');
        $tpl->defineDynamicBlock('row');
        $key     = $this->get_var('key');
@@ -4896,6 +4896,7 @@ ORDER BY approval_time DESC, a.kode_spbgk DESC";
         ));
       }else{
 	      $user = $rs->fields['approval_name'];
+	      $approval_date = $rs->fields['approval_time'] != '' ? date('d-m-Y H:i:s',strtotime($rs->fields['approval_time'])) : '';
          $tpl->assignDynamic('row',array(
            'VSPBGK'   => $rs->fields['kode_spbgk'],
 					 'VKODE_PO'    => $rs->fields['kode_po'],
@@ -4906,7 +4907,7 @@ ORDER BY approval_time DESC, a.kode_spbgk DESC";
            'VROOMASAL'    => $rs->fields['nama_ruang_tujuan'],
            'VUSER'    => $rs->fields['petugas_peminta'],
            'VJUM_BELUM_KONFIRMASI' => $rs->fields['jum_belum_konfirmasi'],
-					 'VAPPROVE'	=> 'waktu approve : '.date('d-m-Y H:i:s',strtotime($rs->fields['approval_time'])).'<br> user approve : '.$user, 
+	   'VAPPROVE'	=> 'waktu approve : '.$approval_date.'<br> user approve : '.$user, 
            'VIS_ORDERED' => ($rs->fields['jum_banyak'] <= $rs->fields['jum_belum_konfirmasi'] && $rs->fields['jum_belum_konfirmasi'] > 0 && $is_cost != 'yes') ? 'ordered' : '',
            'VKETERANGAN' => $rs->fields['keterangan'],
          ));
