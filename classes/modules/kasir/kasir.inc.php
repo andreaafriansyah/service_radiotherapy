@@ -24362,7 +24362,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				AND aa.pay_type = 3
 				GROUP BY cc.name_real
 
-				UNION ALL
+				/* UNION ALL
 
 				SELECT 1 as tipe, 'Retur Deposit Cash' as bayar, SUM(COALESCE(aa.amount,0)) as amount, cc.name_real as nama_kasir
 				FROM bill_patient_payback aa
@@ -24396,7 +24396,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				JOIN person cc ON (aa.create_id = cc.pid)
 				AND DATE(aa.payback_date) BETWEEN '$tgl1' AND '$tgl2'
 				AND aa.pay_type = '3'
-				GROUP BY cc.name_real
+				GROUP BY cc.name_real */
 
 				UNION ALL SELECT 99 as tipe, 'x' as bayar, 0 as amount , ' - ' as nama_kasir
 
