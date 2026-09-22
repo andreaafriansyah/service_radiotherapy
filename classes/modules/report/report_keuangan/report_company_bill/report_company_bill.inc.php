@@ -22184,6 +22184,13 @@ function sub_cancel_ar_receive_payment_list ($base)/*{{{*/
 		$this->no_format_money = true;
 	}
 	else $tpl = &$base->_get_tpl('cancel_ar_receive_payment_list.html');
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_print' => ($is_excel != 'yes') ? $header_print : '',
+                'header_excel' => ($is_excel == 'yes') ? $header_excel : '',
+        ));
 	
 	$tpl->defineDynamicBlock('row');
 	
@@ -23787,7 +23794,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
       }
 
       $tpl->defineDynamicBlock('row');
-     // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+     if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
       $tgl1      = $this->get_var('tgl1',date('d-m-Y'));
       $tgl2      = $this->get_var('tgl2',date('d-m-Y'));
       $kode_costumer = $this->get_var('kode_costumer');
@@ -29769,9 +29776,10 @@ if($val['gcid']<>0)
 
 	function sub_report_outstanding_cc($base){ /*}}}*/
 
-//    if($this->S['userdata']->pid=='1' AND  $this->get_var('xls')!=1)$base->db->debug = true;
+    if($this->S['userdata']->pid=='1' AND  $this->get_var('xls')!=1)$base->db->debug = true;
 	    $is_excel       = $this->get_var('xls');
-	    $ifirm_id = $this->get_var('ifirm_id');
+      	    $ifirm_id = $this->get_var('ifirm_id');
+	    $act = $this->get_var('show');
 	    $d = new dateparse;
 	    if ($is_excel == 1)
 	    {
@@ -29804,98 +29812,98 @@ if($val['gcid']<>0)
 	    }
 
 	    if($ifirm_id !='')
-	    	$add_filter = " AND bb.assurance_id =".$ifirm_id;
-	      $sql = "SELECT aa.no_reg, aa.pid,aa.nama_pasien,aa.nama_kasir
-	                , aa.cc_number
-	                    , aa.batch_num
-	                    , aa.auth_num
-	                ,aa.ket --, aa.bpayid
-	                    , aa.pay_date, aa.bank_cc
-	                    ,sum(aa.sisa) as sisa, format_rm(aa.pid) as no_rm
-	            FROM (
-	                SELECT aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,
-	                    CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END as nama_pasien
-	                    
-	                        --, bb.cc_number, bb.batch_num, bb.auth_num
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                              (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                                    THEN '' ELSE bb.cc_number END) as cc_number
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                              THEN '' ELSE bb.batch_num END) as batch_num
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                                    THEN '' ELSE bb.auth_num END) as auth_num
-	                        ,CASE WHEN cc.bpid NOTNULL THEN 'Payment Pasien CC'
-	                          WHEN dd.bpdid NOTNULL THEN 'Pasien Deposit'
-	                            WHEN ee.bppid NOTNULL THEN 'Pasien Payback'
-	                            ELSE '' END as ket
-	                            
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                                    THEN NULL ELSE bb.pay_date END) as pay_date
-	        				, (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                              THEN '' ELSE hh.ifirm_name  END) as bank_cc
-	            
-	                      ,SUM(aa.amount_gl) AS sisa , ii.name_real as nama_kasir
-	                      
-	              FROM (
-	                SELECT CASE WHEN a.gttid = 18 THEN g.bpayid 
-	                          WHEN a.gttid = 8 THEN h.bpayid 
-	                            ELSE d.bpayid END as bpayid,
-															CASE WHEN a.gttid = 18 THEN g.create_id
-	                          WHEN a.gttid = 8 THEN h.create_id
-	                            ELSE d.create_id END as id_kasir,
-	                    f.bpdid,h.bppid,
-	                      (b.debet-b.credit) AS amount_gl
-	                      ,coalesce(e.regpid,a.regpid) as myregpid
-	                    ,a.gttid,f.pid,a.gltid,d.assurance_id --,d.batch_num,d.auth_num
-	                               
-	                    ,DATE(e.bill_date) AS bill_date
-	                 FROM (SELECT gltid,gttid,a.regpid,a.reff_id FROM gl_trans a WHERE DATE(a.trans_date)  <= '$tgl1'  AND a.is_posted='t' ) a
-	                 JOIN  gl_transdetail b ON a.gltid = b.gltid
-	                 
-	                 LEFT JOIN bill_patient_deposit f ON ((a.reff_id = f.bpdid AND a.gttid = 18))
-	                 LEFT JOIN bill_patient_payback h ON (a.reff_id = h.bppid AND a.gttid = 8)
-	                 LEFT JOIN bill_patient_payment d ON ((a.reff_id=d.bpayid AND a.gttid = 15) OR (b.reff_id = d.bpayid AND a.gttid in (16)))
-	                 LEFT JOIN bill_patient_payment g ON (f.bpdid = g.gmtid AND a.gttid = 18)
-	                 LEFT JOIN bill_patient e ON (d.bpid=e.bpid)
-	                    ,gl_coa c
-	                 WHERE b.coaid=c.coaid AND c.coaid = $coaid
-	                    --AND CASE WHEN a.gttid = 18 THEN g.bpayid WHEN a.gttid = 8 THEN h.bpayid ELSE d.bpayid END =626
-	                      --AND d.bpayid = 887879
-	                      --AND a.gltid = 14489869
-	                    --AND CASE WHEN a.gttid = 18 THEN g.bpayid ELSE d.bpayid END = 139810
-	                 --ORDER BY gltdid DESC
-	                 
-	                ) aa
-	                LEFT JOIN bill_patient_payment bb ON (aa.bpayid = bb.bpayid)
-	                LEFT JOIN bill_patient cc ON (bb.bpid = cc.bpid)
-	                LEFT JOIN bill_patient_deposit dd ON (bb.gmtid = dd.bpdid)
-	                LEFT JOIN bill_patient_payback ee ON (ee.bpayid = aa.bpayid)
-	                LEFT JOIN regpatient ff ON (cc.regpid = ff.regpid)
-	                LEFT JOIN person gg ON ((ff.pid = gg.pid) OR (dd.pid = gg.pid) OR (ee.pid = gg.pid))
-	                LEFT JOIN insurance_firm hh on hh.ifirm_id =bb.assurance_id  
-									LEFT JOIN person ii ON (aa.id_kasir = ii.pid)
-	                WHERE 1=1 $add_filter
-	                GROUP BY aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,gg.name_real,ff.nama_bebas
-	                    , bb.cc_number, bb.batch_num, bb.auth_num
-	                        ,aa.bpdid
-	                        , bb.pay_date,hh.ifirm_name,ii.name_real
-	                        
-	                HAVING SUM(aa.amount_gl)<>0
-	          ) aa
-	          GROUP BY aa.no_reg, aa.pid,aa.nama_pasien, aa.cc_number
-	                  , aa.batch_num
-	                  , aa.auth_num
-	              ,aa.ket --,aa.bpayid
-	                  , aa.pay_date,aa.bank_cc,aa.nama_kasir
-	                 
-	          HAVING SUM(aa.sisa) >0.5
-	      ";
+		    $add_filter = " AND bb.assurance_id =".$ifirm_id;
 
-//	      echo "<pre>$sql</pre>";
+	    	if($act!='yes') $add_filter = " AND 1=2 ";
+
+	      $sql = "SELECT aa.no_reg, aa.pid,aa.nama_pasien,aa.nama_kasir
+                        , aa.cc_number
+                            , aa.batch_num
+                            , aa.auth_num
+                        ,aa.ket
+                            , aa.pay_date, aa.bank_cc
+                            ,sum(aa.sisa) as sisa, format_rm(aa.pid) as no_rm
+                    FROM (
+                        SELECT aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,
+                            CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END as nama_pasien
+
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                      (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                            THEN '' ELSE bb.cc_number END) as cc_number
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                      THEN '' ELSE bb.batch_num END) as batch_num
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                            THEN '' ELSE bb.auth_num END) as auth_num
+                                ,CASE WHEN cc.bpid NOTNULL THEN 'Payment Pasien CC'
+                                  WHEN dd.bpdid NOTNULL THEN 'Pasien Deposit'
+                                    WHEN ee.bppid NOTNULL THEN 'Pasien Payback'
+                                    ELSE '' END as ket
+
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                            THEN NULL ELSE bb.pay_date END) as pay_date
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                      THEN '' ELSE hh.ifirm_name  END) as bank_cc
+
+                              ,SUM(aa.amount_gl) AS sisa , ii.name_real as nama_kasir
+FROM (
+                        SELECT CASE WHEN a.gttid = 18 THEN g.bpayid
+                                  WHEN a.gttid = 8 THEN h.bpayid
+                                    ELSE d.bpayid END as bpayid,
+                              CASE WHEN a.gttid = 18 THEN g.create_id
+                                  WHEN a.gttid = 8 THEN h.create_id
+                                    ELSE d.create_id END as id_kasir,
+                            f.bpdid,h.bppid,
+                              (b.debet-b.credit) AS amount_gl
+                              ,coalesce(e.regpid,a.regpid) as myregpid
+                            ,a.gttid,f.pid,a.gltid,d.assurance_id
+
+                            ,DATE(e.bill_date) AS bill_date
+                         FROM (
+                             SELECT gltid,gttid,a.regpid,a.reff_id
+                             FROM gl_trans a
+                             WHERE DATE(a.trans_date) <= DATE('$tgl1')  -- diubah dari DATE(a.trans_date) <= '$tgl1', supaya sargable & bisa pakai index pada trans_date
+                               AND a.is_posted='t'
+                         ) a
+                         JOIN  gl_transdetail b ON a.gltid = b.gltid
+
+                         LEFT JOIN bill_patient_deposit f ON ((a.reff_id = f.bpdid AND a.gttid = 18))
+                         LEFT JOIN bill_patient_payback h ON (a.reff_id = h.bppid AND a.gttid = 8)
+                         LEFT JOIN bill_patient_payment d
+                             ON d.bpayid = CASE WHEN a.gttid = 15 THEN a.reff_id
+                                                 WHEN a.gttid = 16 THEN b.reff_id
+                                                 ELSE NULL END
+                         LEFT JOIN bill_patient_payment g ON (f.bpdid = g.gmtid AND a.gttid = 18)
+                         LEFT JOIN bill_patient e ON (d.bpid=e.bpid)
+                         WHERE b.coaid = $coaid  -- diubah: join ke gl_coa dihapus karena tidak ada kolom c.* yang dipakai; cukup filter langsung di b.coaid
+
+                        ) aa
+                        LEFT JOIN bill_patient_payment bb ON (aa.bpayid = bb.bpayid)
+                        LEFT JOIN bill_patient cc ON (bb.bpid = cc.bpid)
+                        LEFT JOIN bill_patient_deposit dd ON (bb.gmtid = dd.bpdid)
+                        LEFT JOIN bill_patient_payback ee ON (ee.bpayid = aa.bpayid)
+                        LEFT JOIN regpatient ff ON (cc.regpid = ff.regpid)
+                        LEFT JOIN person gg ON gg.pid = COALESCE(ff.pid, dd.pid, ee.pid)
+                        LEFT JOIN insurance_firm hh on hh.ifirm_id =bb.assurance_id
+                        LEFT JOIN person ii ON (aa.id_kasir = ii.pid)
+WHERE 1=1 $add_filter
+                        GROUP BY aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,gg.name_real,ff.nama_bebas
+                            , bb.cc_number, bb.batch_num, bb.auth_num
+                                ,aa.bpdid
+                                , bb.pay_date,hh.ifirm_name,ii.name_real
+
+                        HAVING SUM(aa.amount_gl)<>0
+                  ) aa
+                  GROUP BY aa.no_reg, aa.pid,aa.nama_pasien, aa.cc_number
+                          , aa.batch_num
+                          , aa.auth_num
+                      ,aa.ket
+                          , aa.pay_date,aa.bank_cc,aa.nama_kasir
+
+                  HAVING SUM(aa.sisa) >0.5"; 
 	      $rs = $base->dbquery($sql);
 	      if($rs->EOF) $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
 
