@@ -801,8 +801,8 @@ class printpopup extends patient
 		$romid = $this->get_var('romid', 0);
 
 		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
-		// Endoskopi: romid dikirim dgn prefix 'E' (mis. E000123) -> nomor setelah E adalah or_order.ooid,
-		// datanya diambil dari radiologi_order_mst (source='endoskopi'), bukan tabel radiotherapy
+		// Endoskopi: romid dikirim dgn prefix 'E' (mis. E000123) -> nomor setelah E adalah or_order.ooid.
+		// Endoskopi TIDAK di-bridge ke radiologi_order_mst, jadi datanya diambil langsung dari or_order.
 		if (strtoupper(substr($romid, 0, 1)) == 'E')
 		{
 			$ooid = intval(substr($romid, 1));
@@ -812,18 +812,17 @@ class printpopup extends patient
 						(SELECT string_agg(ot.tdkname, ', ') FROM or_order_rencana_tdk ort
 							INNER JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
 							WHERE ort.ooid = a.ooid) AS jenis_periksa,
-						b.no_scan, b.tgl_order, f.room_prefix, f.room_nr, d.current_dept_nr,
-						(CASE WHEN d.pid = 0 THEN d.alamat_bebas ELSE e.addr_str1 END) AS alamat, b.perujuk_id,
-						b.tgl_order,(CASE WHEN d.pid =0  THEN DATE_PART('year',AGE(d.lahir_bebas)) ELSE DATE_PART('year',AGE(e.date_birth)) END) as umur
-						,d.ifirm_id,b.romid AS rtomid
-			,b.romid AS rtoid,d.kode_reg,d.no_reg
+						'' AS no_scan, a.tgl_operasi AS tgl_order, f.room_prefix, f.room_nr, d.current_dept_nr,
+						(CASE WHEN d.pid = 0 THEN d.alamat_bebas ELSE e.addr_str1 END) AS alamat, a.doctor_id AS perujuk_id,
+						a.tgl_operasi AS tgl_order,(CASE WHEN d.pid =0  THEN DATE_PART('year',AGE(d.lahir_bebas)) ELSE DATE_PART('year',AGE(e.date_birth)) END) as umur
+						,d.ifirm_id,a.ooid AS rtomid
+			,a.ooid AS rtoid,d.kode_reg,d.no_reg
 					FROM or_order a
-					INNER JOIN radiologi_order_mst b ON b.no_photo = a.ooid AND b.source = 'endoskopi'
-					INNER JOIN regpatient d ON d.regpid = b.regpid
+					INNER JOIN regpatient d ON d.regpid = a.regpid
 					INNER JOIN person e ON e.pid = d.pid
 					LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
 					WHERE a.ooid = ".$ooid."
-					ORDER BY b.tgl_order DESC";
+					ORDER BY a.tgl_operasi DESC";
 		}
 		else
 		{

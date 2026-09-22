@@ -5982,6 +5982,18 @@ class radiologi extends modules
       				FROM patient_tindakan pt
 					LEFT JOIN radiologi_order_mst r ON pt.ptid = r.no_photo AND r.source = 'tindakan'
       				WHERE r.romid = $romid";
+		} else if ($rs->fields['source'] == 'cathlab') {
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+			// Cathlab: tidak punya baris detail radiologi_order, jenis pemeriksaan
+			// diisi dari tindakan-tindakan yang diorder di or_order_rencana_tdk/or_tindakan
+			$sql_rad = "SELECT ot.tdkname AS jenis_periksa, r.diag_klinik AS diagnosa, '' AS no_scan,
+      					'' AS roid, r.regpid, 'f' AS is_kritis
+      				FROM radiologi_order_mst r
+      				INNER JOIN or_order_rencana_tdk ort ON ort.ooid = r.no_photo
+      				INNER JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+      				WHERE r.romid = $romid
+      				ORDER BY ot.tdkname";
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		} else {
       		$sql_rad = "SELECT (d.rad_group_name || ' - ' || b.jenis_periksa) AS jenis_periksa, a.diagnosa, a.no_scan,
       					a.roid, a.regpid, a.is_kritis
@@ -5995,9 +6007,23 @@ class radiologi extends modules
 	  	if ($rgrid)
 	  		$addSQL2 .= 'AND b.rgrid = '.$rgrid;
 
+	  	/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+	  	if ($rs->fields['source'] == 'cathlab')
+	  	{
+	  		$sqj = "SELECT COUNT(*)
+	  				FROM radiologi_order_mst r
+	  				INNER JOIN or_order_rencana_tdk ort ON ort.ooid = r.no_photo
+	  				WHERE r.romid = $romid";
+	  	}
+	  	else
+	  	{
+	  	/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 	  	$sqj = "SELECT COUNT(b.jenis_periksa)
 	  			FROM radiologi_order a, radiologi_setup b, radiologi_order_mst c
 	  			WHERE a.rsid = b.rsid AND a.romid = c.romid AND c.romid = $romid $addSQL2";
+	  	/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+	  	}
+	  	/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 	  	$jum = $base->dbGetOne($sqj);
 
       	// jika tidak ada maka kosong
@@ -6121,6 +6147,11 @@ class radiologi extends modules
 			'VNO_ROMID'   		=> $this->get_admit_key($rs->fields['romid']),
 			
 			'VNO_ROID'    		=> $rs->fields['roid'],
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+			// Cathlab: narasi "Radiologi" pada judul & label ruang rawat diganti "Cathlab"
+			'JUDUL_HASIL'		=> ($rs->fields['source'] == 'cathlab') ? $this->getlang('Hasil Cathlab', $language) : $this->getlang('Hasil Radiologi', $language),
+			'VRUANG_RAWAT'		=> ($rs->fields['source'] == 'cathlab') ? $this->getlang('Cathlab', $language) : $this->getlang('Radiologi', $language),
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 			'NAMA_PASIEN' 		=> $vnama,
 			'REF_NOTES'			=> $rs->fields['diag_klinik'],
 			'TGL'				=> $d->dbtstamp2string($rs->fields['tgl_order']),

@@ -9,12 +9,11 @@
     $(document).ready(function() {
         var disable_all_input = "{DISABLE_EDIT}";
         if(disable_all_input == 1) {
-		var defaultOrjid = $('[name="orjid"] > option:selected').val();
-		 var defaultOtid = $('[name="otid"] > option:selected').val();
+        var defaultOrjid = $('[name="orjid"] > option:selected').val();
+         var defaultOtid = $('[name="otid"] > option:selected').val();
 
              $('[name="orjid"]').change(function(event){
-                $(this).val(defaultOrjid);
-                $.bigBox({
+                $(this).val(defaultOrjid);$.bigBox({
                     title : "Warning",
                     content : "Jenis Tindakan Tidak Dapat Dirubah Karna Sudah Ada Tindakan Pasien",
                     color : "#E43C3A",
@@ -22,8 +21,7 @@
                 });
             });
              $('[name="otid"]').change(function(event){
-                $(this).val(defaultOtid);
-                $.bigBox({
+                $(this).val(defaultOtid);$.bigBox({
                     title : "Warning",
                     content : "Tipe Tindakan Tidak Dapat Dirubah Karna Sudah Ada Tindakan Pasien",
                     color : "#E43C3A",
@@ -35,8 +33,7 @@
     });
 </script>
 <script type="text/javascript">
-       $(document).ready(function() {
-        $("#key_icd9").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd9", {
+       $(document).ready(function() {$("#key_icd9").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd9", {
             minChars: 3,
             width: 350,
             mustMatch: true
@@ -66,7 +63,7 @@
                             }
                         }
                 );   
-            }	
+            }   
         });
     });
 
@@ -78,7 +75,7 @@
         var tblList = document.getElementById("list_icd9");
         var tblBody = tblList.tBodies[0];
         var lastRow = tblBody.rows.length;
-        var row     = tblBody.insertRow(lastRow);	
+        var row     = tblBody.insertRow(lastRow);   
         row.setAttribute("class", "odd");
 
         var newCell = row.insertCell(0);
@@ -118,7 +115,7 @@
 
     function updateIndexIcd(id,rows) {
         var tblList         = document.getElementById("list_icd9");
-        var tblBody         = tblList.tBodies[0];	
+        var tblBody         = tblList.tBodies[0];   
         
         var j=0;
         for (var i = 0; i < rows; i++) {
@@ -209,45 +206,46 @@
 
     <div class="header">{TITLE_P}</div>
     <div class="form-bg padding-10">
+        
         <fieldset class="thd">
             <div>
                 <label>{KAT_OPERASI}</label>
                 {VORKID}
             </div>
         </fieldset>
-
         <fieldset class="thd">
             <div>
                 <label>{JENIS_OPERASI}</label>
                 {VORJID}
             </div>
         </fieldset>
-
         <fieldset class="thd">
             <div>
                 <label>{TIPE_OPERASI}</label>
                 {VOTID}
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
 
-        <fieldset class="thd">
+        <fieldset class="hlf">
             <div>
                 <label>{NAMA_TINDAKAN}</label>
                 <input type="text" name="nm_tindakan" value="{VNM_TINDAKAN}" maxlength="128" />
             </div>
         </fieldset>
-
-        <fieldset class="thd">
+        <fieldset class="hlf">
             <div>
                 <label>{NAMA_TINDAKAN_TAGIH}</label>
                 <input type="text" name="nm_tindakan_tagih" value="{VNM_TINDAKAN_TAGIH}" maxlength="128" />
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
 
         <fieldset class="thd">
             <div>
                 <label>Hitung Gross Jasa Dokter</label>
-                <input type="checkbox" name="is_gross_net" id="is_gross_net" value="t" {is_gross_net}> Gross dihitung hanya dari jasa dokter
+                <input type="checkbox" name="is_gross_net" id="is_gross_net" value="t" {is_gross_net}> 
+                <label for="is_gross_net" style="display:inline; margin-left:5px;">Gross dihitung hanya dari jasa dokter</label>
             </div>
         </fieldset>
 
@@ -256,7 +254,7 @@
             <div>
                 <label>PACS</label>
                 <input type="checkbox" name="is_pacs" id="is_pacs" value="t" {is_pacs}>
-                <label for="is_pacs" title="Jika dicentang, saat orderan cathlab/endoskopi memiliki tindakan ini akan muncul tombol view PACS.">Tampilkan tombol view PACS pada orderan <i class="fas fa-question-circle"></i></label>
+                <label for="is_pacs" title="Jika dicentang, saat orderan cathlab/endoskopi memiliki tindakan ini akan muncul tombol view PACS." style="display:inline; margin-left:5px;">Tampilkan tombol view PACS pada orderan <i class="fas fa-question-circle"></i></label>
             </div>
         </fieldset>
 
@@ -264,7 +262,7 @@
             <div>
                 <label>Ekspertise</label>
                 <input type="checkbox" name="is_ekspertise" id="is_ekspertise" value="t" {is_ekspertise}>
-                <label for="is_ekspertise" title="Jika dicentang, saat orderan endoskopi memiliki tindakan ini akan muncul tombol buat/lihat ekspertise.">Tampilkan tombol ekspertise pada orderan endoskopi <i class="fas fa-question-circle"></i></label>
+                <label for="is_ekspertise" title="Jika dicentang, saat orderan endoskopi memiliki tindakan ini akan muncul tombol buat/lihat ekspertise." style="display:inline; margin-left:5px;">Tampilkan tombol ekspertise pada orderan endoskopi <i class="fas fa-question-circle"></i></label>
             </div>
         </fieldset>
 
@@ -312,6 +310,8 @@
                 <input type="text" name="service_code_anes" id="service_code_anes" value="{VSERVICECODE_ANES}">
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
+
         <fieldset class="thd">
             <div>
                 <label>Service Code Ass. Dokter Anestesi</label>
@@ -330,13 +330,17 @@
                 <input type="text" name="service_code_alat" id="service_code_alat" value="{VSERVICECODE_ALAT}">
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
+
         <fieldset class="thd">
             <div>
                 <label>Service Code Ruang Operasi</label>
                 <input type="text" name="service_code_rr" id="service_code_rr" value="{VSERVICECODE_RR}">
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
     </div>
+    
     <div class="form-bg">
         <header>Search ICD 9</header>
 
@@ -364,6 +368,7 @@
             </tbody>
         </table>
     </div>
+    
     <div class="header">{DOKTER TAMBAHAN}</div>
     <div class="form-bg padding-10">
         <fieldset class="thd">
@@ -386,6 +391,7 @@
                 <input type="text" name="nm_dr3_tagih" value="{VNM_DR3_TAGIH}" maxlength="128" />
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
 
         <fieldset class="hlf">
             <div>
@@ -400,6 +406,7 @@
                 <input type="text" name="nm_dr5_tagih" value="{VNM_DR5_TAGIH}" maxlength="128" />
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
     </div>
 
     <table width="100%" style="display: none;">
@@ -468,7 +475,7 @@
                         <td width="815">{STARIF_ASKES}</td>
                     </tr>
         </table>   -->    </td>
-         </tr>  
+        </tr>  
          </table>
 
     <footer>
