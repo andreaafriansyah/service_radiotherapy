@@ -531,14 +531,17 @@
 											</div>
 											<div>
 												<label class="select">
+													<!-- FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START -->
 													<select id="bmi_interpretation" class="input-sm">
 														<option value=""></option>
-														<option value="Kurus Berat">Kurus Berat</option>
-														<option value="Kurus Ringan">Kurus Ringan</option>
+														<option value="Sangat Kurus">Sangat Kurus</option>
+														<option value="Kurus">Kurus</option>
 														<option value="Normal">Normal</option>
-														<option value="Gemuk Ringan">Gemuk Ringan</option>
-														<option value="Gemuk Berat">Gemuk Berat</option>
+														<option value="Gemuk">Gemuk</option>
+														<option value="Obesitas">Obesitas</option>
 													</select>
+													<input type="hidden" id="bmi_interpretation_code" />
+													<!-- FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END -->
 												</label>
 											</div>
 											<div>
@@ -1155,17 +1158,54 @@ function autosize(){
 		}
 	}, 'th[id=select-vital]');
 
+	// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+	// Tabel 7 — Referensi Interpretasi & Range IMT >18 Tahun (Lampiran Terminologi Gizi SatuSehat)
+	var SATUSEHAT_BMI_INTERPRETATION = [
+		{ min: null, max: 16.9, label: 'Sangat Kurus', code: '717933005' },
+		{ min: 17, max: 18.4, label: 'Kurus', code: '248342006' },
+		{ min: 18.5, max: 25, label: 'Normal', code: '43664005' },
+		{ min: 25.1, max: 27, label: 'Gemuk', code: '238131007' },
+		{ min: 27.1, max: null, label: 'Obesitas', code: '414915002' },
+	];
+
+	function getBmiInterpretation(bmi) {
+		var found = null;
+		$.each(SATUSEHAT_BMI_INTERPRETATION, function (i, c) {
+			var aboveMin = c.min === null || bmi >= c.min;
+			var belowMax = c.max === null || bmi <= c.max;
+			if (aboveMin && belowMax) {
+				found = c;
+				return false;
+			}
+		});
+		return found;
+	}
+	// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
+
 	function fungsi_bmi() {
 		A = $('#height').val();
 		B = $('#weight').val();
 
+		// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+		// Auto-interpretasi IMT (Tabel 7 SatuSehat) hanya berlaku utk pasien >18 tahun;
+		// utk pasien <=18 tahun, dropdown Interpretation tidak disentuh sama sekali (tetap manual)
+		var umurPasien = parseInt('{VUMUR_PASIEN}') || 0;
+		var isDewasa = umurPasien > 18;
+		// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
+
 		if( A != '' && B != '' ) {
 	    if( A == 0 && B == 0 ) {
 	      $('#bmi').val(0);
+	      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+	      if (isDewasa) {
+	        $('#bmi_interpretation').val('');
+	        $('#bmi_interpretation_code').val('');
+	      }
+	      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
 	    } else {
 	      A = A / 100; /* dibuat ke m */
 	      //B = B / 1000; /* dibuat ke kg */
-	      
+
 	      C = B / ( A * A );
 
 	      /* fungsi ini untuk keterangan tubuh, tapi disin di komen dulu karena blm terpakai */
@@ -1178,9 +1218,26 @@ function autosize(){
 	      }*/
 
 	      $('#bmi').val(parseFloat(C).toFixed(2));
+
+	      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+	      if (isDewasa) {
+	        var bmiRounded = Math.round(C * 10) / 10;
+	        var cat = getBmiInterpretation(bmiRounded);
+	        if (cat) {
+	          $('#bmi_interpretation').val(cat.label);
+	          $('#bmi_interpretation_code').val(cat.code);
+	        }
+	      }
+	      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
 	    }
 		} else {
 	    $('#bmi').val('');
+	    // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+	    if (isDewasa) {
+	      $('#bmi_interpretation').val('');
+	      $('#bmi_interpretation_code').val('');
+	    }
+	    // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
 	  }
 	}
 
@@ -1228,6 +1285,9 @@ function autosize(){
 							$('#weight').val(ttv.weight);
 							$('#bmi').val(ttv.bmi);
 							$('#bmi_interpretation').val(ttv.bmi_interpretation);
+							// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+							$('#bmi_interpretation_code').val(ttv.bmi_interpretation_code);
+							// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
 
 							if (hasTTV && '{from}' !== 'observation') {
 								$('#entry_date').val(ttv.entry_time);
@@ -1344,6 +1404,9 @@ function autosize(){
 		const weight = $('#weight').val();
 		const bmi = $('#bmi').val();
 		const bmi_interpretation = $('#bmi_interpretation').val();
+		// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+		const bmi_interpretation_code = $('#bmi_interpretation_code').val();
+		// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
 		const head_circumference = $('#head_circumference').val();
 		const arm_circumference = $('#arm_circumference').val();
 		const waist_circumference = $('#waist_circumference').val();
@@ -1396,6 +1459,9 @@ function autosize(){
 			weight: weight,
 			bmi: bmi,
 			bmi_interpretation: bmi_interpretation,
+			// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+			bmi_interpretation_code: bmi_interpretation_code,
+			// FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
 			head_circumference: head_circumference,
 			arm_circumference: arm_circumference,
 			waist_circumference: waist_circumference,

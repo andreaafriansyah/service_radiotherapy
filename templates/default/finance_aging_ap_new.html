@@ -10,6 +10,20 @@
 		frm.submit();
 	}
 
+	function checkForm(f)
+	{
+		if($("#coaid_ap").val() == "")
+		{
+			alert("Silakan pilih COA terlebih dahulu.");
+			return false;
+		}
+		var submitBtn = document.querySelector('input[type="submit"]');
+		var originalValue = submitBtn.value;
+		submitBtn.value = 'Please Wait...';
+		submitBtn.disabled = true;
+		return true;
+	}
+
 	$( document ).ready(function() {
 		$("select[name='coaid_ap']").select2();
 		$("select[name='coid']").select2();
@@ -35,7 +49,7 @@
 
 <div class="general-container">
 
-	<form name="frm" id="frm" action="?mod=finance_ap&cmd=aging_ap&from={FROM}" method="post" class="forms">
+	<form name="frm" id="frm" action="?mod=finance_ap&cmd=aging_ap&from={FROM}" method="post" class="forms" onsubmit="return checkForm(this);">
 		<header>Filter {TITLE_FROM}</header>
 		<div class="padding-10 form-bg">
 			<fieldset class="sxt">
@@ -61,6 +75,13 @@
 				<div>
 					<label>Mata Uang</label>
 					{VCURRENCY}
+				</div>
+				<div>
+					<label>Sumber Data</label>
+					<select name="jenis_report" id="jenis_report" class="form-control">
+						{SELECT_OPTION_CACHE}
+						<option value="old" {JENIS_SELECTED}>Real Time</option>
+					</select>
 				</div>
 			</fieldset>
 		</div>

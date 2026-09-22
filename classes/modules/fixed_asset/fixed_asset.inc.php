@@ -1188,10 +1188,8 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
        where gfaid=$gfaid";
       
       	$use_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='use_hamster'");
- 	$start_hamster = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='start_hamster'");
 
-
-      if($use_hamster == 't' && strtotime($startdate) > strtotime($start_hamster)){
+      if($use_hamster == 't'){
         LoadClass('modules.api.api_hamster');
 	$hamster = new api_hamster($base);
 	$create_assets = $hamster->sub_create_assets($base, $gfaid);
@@ -1570,7 +1568,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $sql    = " SELECT fatname,fatid FROM fixed_asset_type WHERE kode is not null 
                 ";
     $rs     = $base->dbquery($sql);
-    $fatid  = $rs->getMenu2('fatid',$fatid,false,false,0,"class='box' id='fatid' onchange='changeCoa();'");
+    $cb_fatid  = $rs->getMenu2('fatid',$fatid,false,false,0,"class='box' id='fatid' onchange='changeCoa();'");
     
     $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center ORDER BY dccname";
     $rs     = $base->dbquery($sql);
@@ -1605,7 +1603,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $combo_lokasi = $rd->getMenu2('lokasi_lokasi',$location[2],true,false,0,"class='textboxt' id='lokasi_lokasi' data-list='$rd_json' onchange='changeLokasiHandler(this);'");
 
     $sql_tipe_fixed_asset = "SELECT 'Logistik' as name, 'logistik' as id UNION ALL SELECT 'Farmasi' as name , 'farmasi' as id order by id asc";
-		$sql_tipe_fixed_asset = "SELECT fascname as name, fascid as id FROM fixed_asset_sub_category ORDER BY fascid";
+		// PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
+    		$add_fatid = ($fatid) ? " AND fatid = $fatid" : '';
+		$sql_tipe_fixed_asset = "SELECT fascname as name, fascid as id FROM fixed_asset_sub_category WHERE is_active = 't' $add_fatid ORDER BY fascid";
+		// PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
     $rd         = $base->dbquery($sql_tipe_fixed_asset);
     $combo_tipe_fixed_asset = $rd->getMenu2('tipe_fixed_asset',$tipe_fixed_asset,true,false,0,"class='textboxt' id='tipe_fixed_asset'");
 
@@ -1655,7 +1656,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       'coaid_cashbank'      =>$coaid_cashbank,
       'coaid_accumulated'   => $coaid_accumulated,
       'coaid_depreciation'  => $coaid_depreciation,
-      'FATID' => $fatid ,
+      'FATID' => $cb_fatid ,
       'dccid' => $dccid ,
       'dccid_val' => $dccid_val ,
       'original_startdate' => $original_startdate,
@@ -1904,15 +1905,15 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
     //$lok = $this->_get_combo_lokasi($base,strtolower($rs->fields['location']),'new_lokasi',true);
     $location = explode("-",$rs->fields['location']);
-    $sql_gedung = "SELECT nama_gedung,id_gedung FROM gedung_fixed_asset order by id_gedung asc";
+    $sql_gedung = "SELECT nama_gedung,id_gedung FROM gedung_fixed_asset order by nama_gedung asc";
     $rd         = $base->dbquery($sql_gedung);
     $combo_gedung = $rd->getMenu2('lokasi_gedung',$location[0],true,false,0, 'class="textbox" id="lokasi_gedung"');
 
-    $sql_lantai = "SELECT nama_lantai,id_lantai FROM lantai_fixed_asset order by id_lantai asc";
+    $sql_lantai = "SELECT nama_lantai,id_lantai FROM lantai_fixed_asset order by nama_lantai asc";
     $rl         = $base->dbquery($sql_lantai);
     $combo_lantai = $rl->getMenu2('lokasi_lantai',$location[1],true,false,0, 'class="textbox" id="lokasi_lantai"');
 
-    $sql_lokasi = "SELECT nama_lokasi, id_lokasi, dccid FROM lokasi_fixed_asset order by id_lokasi asc";
+    $sql_lokasi = "SELECT nama_lokasi, id_lokasi, dccid FROM lokasi_fixed_asset order by nama_lokasi asc";
     $rd         = $base->dbquery($sql_lokasi);
     $rd_json    = base64_encode(json_encode($rd->GetAssoc()));
     $rd->moveFirst();
@@ -2014,7 +2015,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $startdate = $this->get_var('startdate',$base->dbGetOne($sql));
     $enddate = $this->get_var('enddate',date('d-m-Y'));
     if ($startdate == '') $startdate = $enddate;
-		// if($_SESSION['userdata']->pid == '1') $base->db->debug = true;
+     //if($_SESSION['userdata']->pid == '1') $base->db->debug = true;
 
     $kode     = trim($this->get_var('kode'));
     $nfa      = $this->get_var('nfa', '', 'txt');
@@ -2311,7 +2312,7 @@ END AS jml_approvall_write_off_1,
         'status'        => $base->getLang('Status'),
         'Lokasi'        => $base->getLang('Lokasi'),
 	'ACTION'        => '?mod=fixed_asset&cmd=list_fa&'.MYSID,
-	'ACTIONEXCEL'        => '?mod=fixed_asset_noheader&cmd=list_fa&'.MYSID,
+	'ACTIONEXCEL'        => 'fixed_asset_noheader',
         'TGLS'        => $startdate,
         'TGLE'        => $enddate,
         'DR_KATEGORI'     => $drop_kategori,
@@ -2627,7 +2628,7 @@ END AS jml_approvall_write_off_1,
     'NO'  => $base->getLang('NO'),
     'ASSET_NO' => $base->getLang('No. Aktiva'),
     'OR_CODE' => $base->getLang('Kode Aktiva'),
-    'OR_AC_DATE' => $base->getLang('TGL. PEMBELIAN'),
+    'OR_AC_DATE' => $base->getLang('TGL. PENERIMAAN'),
     'AC_DATE' => $base->getLang('TGL. HITUNG'),
     'ASSET_NAME' => $base->getLang('Nama Aktiva'),
     'AGE' => $base->getLang('Umur'),
@@ -2677,12 +2678,225 @@ END AS jml_approvall_write_off_1,
     'VTOTALL5'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total5'])) :$this->format_money($base,$rsto->fields['total5']),
     // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] START
     'header_excel'    => ($this->get_var('xls') == 'yes') ? $header_excel : '',
-    'VPERIODE_LABEL'  => ($this->get_var('xls') == 'yes') ? "Periode : " . $bulan_nama . " " . $ye : '',
+    'VPERIODE_LABEL'  => ($this->get_var('xls') == 'yes') ? "Periode : sampai dengan " . $bulan_nama . " " . $ye : '',
     // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] END
     ));
   $this->tpl=$tpl;
   }/*}}}*/
-  
+
+  // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+  function sub_report_bridging_hamster($base)/*{{{*/
+  {
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $is_excel = $this->get_var('xls', '', 'string');
+
+    if ($is_excel == 'yes')
+    {
+      $tpl = $base->_get_tpl('report_bridging_hamster_xls.html');
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=report_bridging_hamster.xls');
+    }
+    else
+    {
+      $tpl = $base->_get_tpl('report_bridging_hamster.html');
+    }
+    $tpl->defineDynamicBlock('row');
+
+    $mydate1 = $this->get_var('mydate1', date('d-m-Y'), 'string');
+    $mydate2 = $this->get_var('mydate2', date('d-m-Y'), 'string');
+
+    $mytgl1 = explode("-",$mydate1);
+    $mytgl1 = $mytgl1[2].'-'.$mytgl1[1].'-'.$mytgl1[0];
+
+    $mytgl2 = explode("-",$mydate2);
+    $mytgl2 = $mytgl2[2].'-'.$mytgl2[1].'-'.$mytgl2[0];
+    $ass_no = trim($this->get_var('ass_no', '', 'string'));
+    $cari   = $this->get_var('cari', '', 'string');
+
+    $addsql = '';
+    if ($cari == '' && $is_excel != 'yes')
+    {
+      $addsql .= " AND 1=2";
+    }
+    else
+    {
+      // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+      // Sesuai deskripsi task: Tanggal Approved Teramedik = saat approved pertama (MIN),
+      // Tanggal Terima Hamster = saat berhasil (kalau retry berhasil, ikut update ke tanggal itu).
+      // Jadi laporannya 1 baris per aset (diagregasi), bukan 1 baris per log.
+      if ($mytgl1 != '' && $mytgl2 != '')
+      {
+        $addsql .= " AND DATE(h.tgl_approved_teramedik) BETWEEN '$mytgl1' AND '$mytgl2'";
+      }
+      // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
+
+      if ($ass_no != '')
+      {
+        $addsql .= " AND LOWER(a.gfacode_seq) LIKE LOWER('%".strtolower($ass_no)."%')";
+      }
+    }
+
+    $sql = "SELECT a.gfaid,
+                   a.gfacode_seq AS asset_no,
+                   a.relasi_aset,
+                   a.gfacode,
+                   to_char(a.original_startdate,'DD-MM-YYYY') AS original_startdate,
+                   a.gfaname,
+                   a.age_month,
+                   a.original_amount,
+                   a.kode_spbgb,
+                   i.fatname AS tipe_fixed_asset,
+                   d.nama_gedung, e.nama_lantai, f.nama_lokasi,
+                   g.dcccode||'-'||g.dccname AS cost_center,
+                   supp.nama_supp,
+                   coalesce(reg.total_penyusutan,0) AS total_penyusutan,
+                   to_char(h.tgl_approved_teramedik,'DD-MM-YYYY HH24:MI') AS tgl_approved_teramedik,
+                   to_char(h.tgl_terima_hamster,'DD-MM-YYYY HH24:MI') AS tgl_terima_hamster,
+                   CASE
+                     WHEN h.status_terakhir = '1' THEN '".$base->getLang('Berhasil')."'
+                     WHEN h.status_terakhir = '0' THEN '".$base->getLang('Tidak Berhasil')."'
+                     ELSE ''
+                   END AS status_hamster,
+                   CASE
+                     WHEN h.status_terakhir = '0' THEN (h.log_response_terakhir::jsonb->>'message')
+                     ELSE ''
+                   END AS alasan_hamster
+            FROM gl_fixed_asset a
+            LEFT JOIN fixed_asset_type i ON i.fatid = a.fatid
+            LEFT JOIN gedung_fixed_asset d ON d.id_gedung = split_part(a.location, '-', 1)
+            LEFT JOIN lantai_fixed_asset e ON e.id_lantai = split_part(a.location, '-', 2)
+            LEFT JOIN lokasi_fixed_asset f ON f.id_lokasi = split_part(a.location, '-', 3)
+            LEFT JOIN dept_cost_center g ON g.dccid = a.dccid
+            LEFT JOIN spb_gudang_besar spbgb ON REPLACE(a.kode_spbgb, 'PO#', '') = spbgb.kode_spbgb
+            LEFT JOIN mst_supplier supp ON spbgb.kode_supp = supp.kode_supp
+            LEFT JOIN (
+              SELECT gfaid, SUM(regamount) AS total_penyusutan
+              FROM gl_fixed_asset_reg
+              GROUP BY gfaid
+            ) reg ON reg.gfaid = a.gfaid
+            -- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+            -- Approved pertama = MIN(created_at); Terima Hamster = tanggal percobaan terakhir yang berhasil (retry meng-update tanggal ini)
+            LEFT JOIN (
+              SELECT
+                x.gfaid,
+                MIN(x.created_at) AS tgl_approved_teramedik,
+                MAX(CASE WHEN x.status = '1' THEN x.created_at END) AS tgl_terima_hamster,
+                (array_agg(x.status ORDER BY x.created_at DESC))[1] AS status_terakhir,
+                (array_agg(x.log_response ORDER BY x.created_at DESC))[1] AS log_response_terakhir
+              FROM api_hamster_log x
+              WHERE x.gfaid IS NOT NULL
+              GROUP BY x.gfaid
+            ) h ON h.gfaid = a.gfaid
+            -- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
+            WHERE a.gfastatus IN (2, 3, 4,5)
+            $addsql
+            ORDER BY h.tgl_approved_teramedik, a.gfaid";
+
+    $p = new TeraNavbar($base,'row');
+    $p->show_page_num = false;
+    if ($is_excel == 'yes')
+    {
+      $rs = $base->dbquery($sql);
+    }
+    else
+    {
+      $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+    }
+
+    $l = "";
+    $links = $p->getlinks("all","on");
+    if (count($links) > 0)
+    {
+      for ($y = 0; $y < count($links); $y++)
+      {
+        $l .= $links[$y] ."&nbsp;&nbsp;";
+      }
+      $tpl->assign('PREVNEXT',$l);
+    }
+    else
+    {
+      $tpl->assign('PREVNEXT','');
+    }
+
+    if ($cari == '' && $is_excel != 'yes')
+    {
+      $tpl->assign('row',"<tr align='center'><td colspan='21' bgcolor=\"#EEEEEE\">Silahkan klik Cari terlebih dahulu</td></tr>"); 
+    }else{
+    $no = 1 + ($this->get_var('row',0,'int')*$base->kcfg['maxnum']);
+    if($rs->EOF){
+      $tpl->assign('row',"<tr align='center'><td colspan='21' bgcolor=\"#EEEEEE\">".$base->getLAng('Tidak ada data')."</td></tr>");
+    }else{
+      while (!$rs->EOF)
+      {
+        $tpl->assignDynamic('row',array(
+          'VNO'                  => $no,
+          'VASSET_NO'            => $rs->fields['asset_no'],
+          'VRELASI_ASSET'        => $rs->fields['relasi_aset'],
+          'VOR_CODE'             => $rs->fields['gfacode'],
+          'VOR_AC_DATE'          => $rs->fields['original_startdate'],
+          'VASSET_NAME'          => $rs->fields['gfaname'],
+          'VQTY'                 => 1,
+          'VTIPE_FIXED_ASSET'    => $rs->fields['tipe_fixed_asset'],
+          'VAGE'                 => $rs->fields['age_month'],
+          'VDPR_COUNT'           => ($is_excel == 'yes') ? number_format($rs->fields['total_penyusutan'],2,'.',',') : $this->format_money($base,$rs->fields['total_penyusutan']),
+          'VPUR_VAL'             => ($is_excel == 'yes') ? number_format($rs->fields['original_amount'],2,'.',',') : $this->format_money($base,$rs->fields['original_amount']),
+          'VKODE_PO'             => $rs->fields['kode_spbgb'],
+          'VNAMA_SUPPLIER'       => $rs->fields['nama_supp'],
+          'VNAMA_LOKASI'         => $rs->fields['nama_lokasi'],
+          'VNAMA_GEDUNG'         => $rs->fields['nama_gedung'],
+          'VNAMA_LANTAI'         => $rs->fields['nama_lantai'],
+          'VCOST_CENTER'         => $rs->fields['cost_center'],
+          'VTGL_APPROVED'        => $rs->fields['tgl_approved_teramedik'],
+          'VTGL_TERIMA_HAMSTER'  => $rs->fields['tgl_terima_hamster'],
+          'VSTATUS_HAMSTER'      => $rs->fields['status_hamster'],
+          'VALASAN_HAMSTER'      => $rs->fields['alasan_hamster'],
+        ));
+
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+        $no++;
+      }
+    } 
+    }
+
+    $rs_name_raw  = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+    $header_excel = '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:15pt;font-weight:bold;">' . $rs_name_raw . '</span>';
+    $periode_label = ($mydate1 != '' && $mydate2 != '') ? "Periode : " . $mydate1 . " s/d " . $mydate2 : '';
+
+    $tpl->assign(array(
+      'NO'                => $base->getLang('NO'),
+      'ASSET_NO'          => $base->getLang('No. Aktiva'),
+      'RELASI_ASSET'      => $base->getLang('Relasi Aktiva'),
+      'OR_CODE'           => $base->getLang('Kode Aktiva'),
+      'OR_AC_DATE'        => $base->getLang('TGL. PENERIMAAN'),
+      'ASSET_NAME'        => $base->getLang('Nama Aktiva'),
+      'QTY'               => $base->getLang('Qty'),
+      'TIPE_FIXED_ASSET'  => $base->getLang('Tipe Fixed Asset'),
+      'AGE'               => $base->getLang('Umur'),
+      'DPR_COUNT'         => $base->getLang('Jumlah Penyusutan'),
+      'PUR_VAL'           => $base->getLang('Nominal Pembelian'),
+      'KODE_PO'           => $base->getLang('No. PO'),
+      'NAMA_SUPPLIER'     => $base->getLang('Nama Supplier'),
+      'NAMA_LOKASI'       => $base->getLang('Nama Lokasi'),
+      'NAMA_GEDUNG'       => $base->getLang('Nama Gedung'),
+      'NAMA_LANTAI'       => $base->getLang('Nama Lantai'),
+      'COST_CENTER'       => $base->getLang('Cost Center'),
+      'TGL_APPROVED'      => $base->getLang('Tanggal Approved Teramedik'),
+      'TGL_TERIMA_HAMSTER'=> $base->getLang('Tanggal Terima Hamster'),
+      'STATUS_HAMSTER'    => $base->getLang('Status'),
+      'ALASAN_HAMSTER'    => $base->getLang('Alasan'),
+      'FIXED_ASSET_BRIDGING_REPORT' => $base->getLang('LAPORAN BRIDGING AKTIVA TETAP TERAMEDIK VS HAMSTER'),
+      'SID'               => MYSID,
+      'ASSNO'             => $ass_no,
+      'MYDATE1'             => $mydate1,
+      'MYDATE2'             => $mydate2,
+      'header_excel'      => ($is_excel == 'yes') ? $header_excel : '',
+      'VPERIODE_LABEL'    => ($is_excel == 'yes') ? $periode_label : '',
+    ));
+    $this->tpl = $tpl;
+  }/*}}}*/
+  // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
+
   function sub_report_fa_old_comment_by_zuly ($base)/*{{{*/
   {
     $base->db->debug = true;
@@ -4257,7 +4471,9 @@ $coaid_list = implode(',', $coaid_array);
         $fatid = $this->get_var('fatid');
         $addSQL = "";
 
-        $sql = "SELECT fascname,fascid FROM fixed_asset_sub_category WHERE fatid = $fatid UNION ALL SELECT ' ' as fascname ,-1 as fascid";
+        // PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
+        $sql = "SELECT fascname,fascid FROM fixed_asset_sub_category WHERE fatid = $fatid AND is_active = 't' UNION ALL SELECT ' ' as fascname ,-1 as fascid";
+        // PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
         $rs = $base->dbQuery($sql);
 
         $dtJSON = "";
@@ -4607,7 +4823,7 @@ $coaid_list = implode(',', $coaid_array);
     $tpl->defineDynamicBlock('row');
 
     $tpl->assign(array(
-          'TITLE' => $base->getLang('Master Perusahaan'),
+          'TITLE' => $base->getLang('Master Rumah Sakit'),
           'VPERUSAHAAN'  => $this->get_var('nama_perusahaan')
     ));
 

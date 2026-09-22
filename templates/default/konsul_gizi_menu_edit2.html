@@ -1,4 +1,14 @@
 <!-- start konsul_gizi_menu_edit -->
+<style>
+.select2-container { width: 100% !important; }
+form fieldset div span { padding: 0; margin: 0; }
+.select2-container--default .select2-selection--single { padding-left: 5px !important; }
+.select2-results { font-size: 80%; }
+.kfa-item-wrap .select2-container { width: 280px !important; }
+.kfa-item-wrap .select2-container--default .select2-selection--single { min-height: 28px; }
+</style>
+<link rel="stylesheet" type="text/css" href="{RELPATH}/v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}/v5/js/plugin/select2/js/select2.min.js"></script>
 <script language="JavaScript">
 	<!--
 	var row_id = {ROW_ID};
@@ -28,6 +38,7 @@
 		NewItem.innerHTML = NewItem.innerHTML.replace(/_F_/g,'');
 		NewItem.id = "data" + row_id;
 		Position.appendChild(NewItem);
+		initKfaItemSelect2(jQuery(NewItem).find('select.kfa-item-select2'));
 	}
 	
 	function removeItemLayer(position_id, id) {
@@ -37,6 +48,28 @@
 		var DelItem = document.getElementById("data" + id);
 		Position.removeChild(DelItem);
 	}
+
+	function initKfaItemSelect2($el) {
+		if (!$el || !$el.length) return;
+		$el.select2({
+			placeholder: 'Pilih item dari master',
+			allowClear: true,
+			ajax: {
+				url: 'index.php?mod=konsul_gizi&cmd=act_search_paket_item',
+				dataType: 'json',
+				delay: 250,
+				data: function (params) { return { q: params.term || '' }; },
+				processResults: function (data) { return { results: data.results || [], pagination: { more: false } }; },
+				cache: true
+			}
+		});
+	}
+	jQuery(document).ready(function () {
+		// Init di area visible saja — skip yang ada di template tersembunyi
+		jQuery('#form_input2 select.kfa-item-select2, #form_input select.kfa-item-select2').each(function () {
+			initKfaItemSelect2(jQuery(this));
+		});
+	});
 	
 	
 	//-->
@@ -46,7 +79,11 @@
 	<div id="template_input">
 		<table cellspacing="0" id="tblnormal">
 			<tr>
-				<td><input size="30" type="text" id="name_N_" name="name[_N_][0]" value="{VPAKET_ITEM}" /></td>
+				<td class="kfa-item-wrap">
+					<select class="kfa-item-select2" id="name_N_" name="name[_N_][0]" style="width:280px">
+						<option value="{VPAKET_ITEM}" selected>{VPAKET_ITEM}</option>
+					</select>
+				</td>
 				<td>
 					<div id="removebtn" class='remove_btn_F_'>
 						<input type="button" value="Remove" onclick="removeItemLayer('form_input','_N_')" />

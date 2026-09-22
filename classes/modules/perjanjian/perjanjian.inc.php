@@ -5220,7 +5220,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 				AND did = {$did}
 				--AND is_active IS TRUE
 				AND is_vip IS TRUE
-				AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = weekday
+				AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = (CASE WHEN weekday = 0 THEN 7 ELSE weekday END)
 			");
 
 			if (intval($ada_jadwal) == 0) {
@@ -5246,7 +5246,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 AND a.did = {$did}
                 --AND a.is_active IS TRUE
 				AND a.is_vip IS TRUE
-                AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = a.weekday
+                AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = (CASE WHEN a.weekday = 0 THEN 7 ELSE a.weekday END)
                 ORDER BY a.start_hour ASC, a.start_minute ASC
             ");
 

@@ -4203,11 +4203,11 @@ echo '</pre>';
 			(CASE WHEN a.amount > 0 THEN a.cost_dr - ( CASE WHEN (a.cost_dr + a.sales_rs) - a.amount > 0 THEN (a.cost_dr + a.sales_rs) - a.amount ELSE 0 END ) ELSE a.amount END) AS amount,
 			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
 			a.numcount,
-			--(a.cost_dr_orig - a.cost_dr) AS discount
-			a.discount,
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-			a.base_id, a.periode_id, a.hcid
+			a.base_id, a.periode_id, a.hcid,
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.cost_dr_orig - a.cost_dr) END AS discount
+			--a.discount
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4228,11 +4228,11 @@ echo '</pre>';
 			(CASE WHEN a.amount > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.amount END) AS amount,
 			(CASE WHEN a.potongan > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.potongan END) as potongan,
 			a.numcount,
-			--(a.sales_rs_orig - a.sales_rs) AS discount
-			a.discount,
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-			a.base_id, a.periode_id, a.hcid
+			a.base_id, a.periode_id, a.hcid,
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.sales_rs_orig - a.sales_rs) END AS discount
+			--a.discount
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4922,6 +4922,7 @@ echo '</pre>';
     } */
 
 		#============PEMBAYARAN==============#
+
 		$sql = "select bpayid,amount,depo_amount,pay_type,cc_number
 					,description,history,fee_cc_rp
 					,pay_date,assurance_id,change,cc_status_done
@@ -5544,6 +5545,7 @@ echo '</pre>';
 			'VDISP_MERGE'      => ($this->get_var('is_merge') == 't') ? 'none' : '',
 			'CHKBILLYES'        =>  $detail_bill == 'yes' ? 'checked="checked"' : '',
             'CHKBILLNO'         =>  $detail_bill == 'no' ? 'checked="checked"' : '',
+
 			'VNOSEP' => $rs_person->fields['sep'],
 			'VDISP_SEP' => $display_sep,
 		));
@@ -5553,6 +5555,7 @@ echo '</pre>';
 		$privy_exclude_pasien_billing = ($is_inpatient == 't') ? 'privy_exclude_pasien_billing_op' : 'privy_exclude_pasien_billing_ip';
 		$privy_exclude_pasien_billing = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$privy_exclude_pasien_billing}'") == 't' ? '_kasir' : '';
 		$source_esign = "patient_bill{$privy_exclude_pasien_billing}_{$vg_tipe}_{$ifirm_id_tambahan}";
+    // FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
     $sql = "SELECT a.bpid, b.regpid
         , json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
         , (CASE
@@ -5561,13 +5564,23 @@ echo '</pre>';
           WHEN ax.edid IS NOT NULL THEN 0
           ELSE -1
         END) AS esign_status
+        , json_agg(DISTINCT jsonb_build_object('signer_id', aym.pid, 'signer_name_real', azm.name_real, 'sign_url', aym.sign_url)) AS data_signer_meterai
+        , (CASE
+          WHEN bool_and(aym.signer_status = 1) THEN 2
+          WHEN bool_or(aym.signer_status = 1) THEN 1
+          WHEN axm.edid IS NOT NULL THEN 0
+          ELSE -1
+        END) AS esign_status_meterai
       FROM bill_patient a
       LEFT JOIN regpatient b ON a.regpid = b.regpid
       LEFT JOIN esign_document ax ON a.bpid = ax.reff_id AND ax.source = '{$source_esign}'
       LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
       LEFT JOIN person az ON ay.pid = az.pid
+      LEFT JOIN esign_document axm ON a.bpid = axm.reff_id AND axm.source = '{$source_esign}_meterai'
+      LEFT JOIN esign_document_signer aym ON axm.edid = aym.edid
+      LEFT JOIN person azm ON aym.pid = azm.pid
       WHERE 1=1 {$addSQL}
-      GROUP BY a.bpid, b.regpid, ax.edid";
+      GROUP BY a.bpid, b.regpid, ax.edid, axm.edid";
     $rs = $base->dbQuery($sql);
     loadClass('modules.e_sign');
     $e_s = new e_sign($base, '_dummy');
@@ -5576,6 +5589,8 @@ echo '</pre>';
       'VUSERID_ESIGN' => $this->S['userdata']->pid,
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
+      'VSTATUS_ESIGN_METERAI' => $e_s->status_req_disp[$rs->fields['esign_status_meterai']] ?: '-',
+      'VDATA_ESIGN_METERAI' => $rs->fields['esign_status_meterai'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer_meterai'],
       'VREFF_ID' => $rs->fields['bpid'],
       'VSOURCE_ESIGN' => $source_esign,
       'RANDOM_ID' => uniqid('',true),
@@ -5583,6 +5598,7 @@ echo '</pre>';
       'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
       'HIDE_PRIVY_EXCLUDE_PASIEN_BILLING' => $privy_exclude_pasien_billing == '_kasir' ? 'hidden' : '',
     ));
+    // FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
     $signature = $this->get_var('signature', array(), 'txt');
     if (!empty($signature)) {

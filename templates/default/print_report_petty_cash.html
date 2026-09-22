@@ -14,6 +14,9 @@ function printPage()
 [hidden] {
 	display: none;
 }
+* {
+	font-family: 'Tw Cen MT', sans-serif;
+}
 </style>
 
 <div class="print">
@@ -24,15 +27,18 @@ function printPage()
     </div>
     <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
 
-    <h1>
-        Laporan Kas & Bank
+    {header_excel}
+    {header_print}
+    <div style="font-weight:bold;font-family: 'Tw Cen MT', sans-serif;">
+	    <div style="font-size:13pt;">Laporan Kas & Bank</div>
        
-        <span> BUKU KAS : {cbname} <br> Tanggal Laporan : {from} - {to}</span>
-    </h1>
-<table width="100%">
+	    <div style="font-size:10pt;"> BUKU KAS : {cbname} </div>
+	    <div style="font-size:10pt;"> Tanggal Laporan : {from} - {to}</div>
+    </div>
+<table width="100%" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
     <tr>
         <td style>
-				<table width="98%"  cellpadding="2" cellspacing="1" border="1">
+				<table width="98%"  cellpadding="2" cellspacing="1" border="1" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
           <thead>
             <tr>
 							<th>NO</th>
@@ -72,7 +78,7 @@ function printPage()
 </table>
 
   <br />
-  <table width="100%">
+  <table width="100%" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
     <tr>
       <td width="35%" align="center">{RSCITY}, {VDATE}</td>
     </tr>

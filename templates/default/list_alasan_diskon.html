@@ -1,0 +1,205 @@
+<!-- FT-229176-TC91882-Mapping_Discount[AI] START -->
+<!-- START list_alasan_diskon.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+
+  #table_alasan_diskon_wrapper .dt-buttons {
+    float:right;
+  }
+
+  #table_alasan_diskon_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    padding-right : 15px;
+    border-right : 1px solid #aaa;
+  }
+
+  #table_alasan_diskon_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 300px;
+  }
+
+  #table_alasan_diskon_wrapper .dt-buttons button.dt-button{
+    font-weight : bold;
+    padding : .2em 2em;
+  }
+
+  #table_alasan_diskon_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #table_alasan_diskon_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+
+  table td {
+    text-transform: none !important;
+  }
+
+  .status-aktif { color: green; font-weight: bold; cursor: pointer; }
+  .status-nonaktif { color: red; font-weight: bold; cursor: pointer; }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    try {
+      $('#table_alasan_diskon').DataTable({
+        dom : 'Bflrtip',
+        buttons: [
+          'searchBuilder',
+        ]
+      });
+    } catch (err) {
+      console.error(err);
+    }
+
+    $('#btns').click(submitHandler);
+    $('#alasan').on("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        $('#btns').click();
+      }
+    });
+  } );
+
+  function submitHandler() {
+    let alasan = $('#alasan').val();
+    if (!alasan) return talert('Alasan wajib diisi!');
+
+    $.confirm({
+      boxWidth: '50%',
+      useBootstrap: false,
+      title: 'Harap Tunggu',
+      type: 'blue',
+      content: function () {
+        var self = this;
+        return $.ajax({
+          url: '?mod=alasan_diskon_nh&cmd=alasan_diskon_act',
+          data: { alasan },
+          type: "POST",
+        }).done(function (res) {
+          self.close();
+          if (res.success) {
+            window.location.reload();
+          } else {
+            talert('Something error while doing the action intended!');
+          }
+        });
+      }
+    });
+  }
+
+  async function toggleActiveHandler(adid) {
+    if (!await tconfirm('Ubah status aktif alasan ini?')) {
+      return false;
+    }
+
+    $.confirm({
+      boxWidth: '50%',
+      useBootstrap: false,
+      title: 'Harap Tunggu',
+      type: 'blue',
+      content: function () {
+        var self = this;
+        return $.ajax({
+          url: '?mod=alasan_diskon_nh&cmd=alasan_diskon_act',
+          data: { adid, act: 'toggle_active' },
+          type: "POST",
+        }).done(function (res) {
+          self.close();
+          if (res.success) {
+            window.location.reload();
+          } else {
+            talert('Something error while doing the action intended!');
+          }
+        });
+      }
+    });
+  }
+
+  async function deleteHandler(adid) {
+    if (!await tconfirm('Apakah anda yakin akan menghapus data ini?')) {
+      return false;
+    }
+
+    $.confirm({
+      boxWidth: '50%',
+      useBootstrap: false,
+      title: 'Harap Tunggu',
+      type: 'blue',
+      content: function () {
+        var self = this;
+        return $.ajax({
+          url: '?mod=alasan_diskon_nh&cmd=alasan_diskon_act',
+          data: { adid, act: 'delete' },
+          type: "POST",
+        }).done(function (res) {
+          self.close();
+          if (res.success) {
+            window.location.reload();
+          } else {
+            talert('Something error while doing the action intended!');
+          }
+        });
+      }
+    });
+  }
+</script>
+
+<div class="general-container">
+  <form class="forms" name="forms" id="forms" method="POST" onsubmit="return false;">
+    <header id="title">{{Insert Alasan Diskon}}</header>
+    <input type="hidden" name="mod" value="alasan_diskon_nh">
+    <input type="hidden" name="cmd" value="alasan_diskon_act">
+
+    <div class="padding-10 form-bg">
+      <fieldset>
+        <div>
+          <label>{{Alasan}}</label>
+          <input type="text" name="alasan" id="alasan">
+        </div>
+      </fieldset>
+    </div>
+
+    <footer>
+      <button type="button" id="btns" class="btn btn-default">Simpan</button>
+    </footer>
+  </form>
+
+  <table class="typ1 strp" width="100%" id="table_alasan_diskon">
+    <thead>
+      <tr>
+        <th>{{Alasan}}</th>
+        <th width="10%">{{Status}}</th>
+        <th width="5%">{{Fungsi}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr id="row-adid-{ADID}">
+        <td data-adid="{ADID}">{ALASAN}</td>
+        <td style="text-align:center;">
+          <span class="{IS_ACTIVE_CLASS}" onclick="toggleActiveHandler('{ADID}');" title="klik untuk ubah status">{STATUS_LABEL}</span>
+        </td>
+        <td style="display: flex; justify-content: center;">
+          <img src='bpjs/delete.png' width='16px' style='cursor:pointer;' alt='hapus' title='hapus' onclick="deleteHandler('{ADID}');">
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+
+<!-- END list_alasan_diskon.html -->
+<!-- FT-229176-TC91882-Mapping_Discount[AI] END -->

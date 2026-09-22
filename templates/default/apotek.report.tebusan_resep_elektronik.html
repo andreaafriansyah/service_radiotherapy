@@ -42,6 +42,7 @@
             <input type="hidden" name="mod" value="apotek_farmasi_report_stat" />
             <input type="hidden" name="cmd" value="tebusan_resep_elektronik" />
             <input type="hidden" name="xls" />
+	    <input type="hidden" name="csv" />
 
             <header>{{Laporan Status Tebus/ Tidak Tebus Resep}}</header>
 
@@ -111,7 +112,9 @@
 
             <footer>
                 <input class="btn btn-primary" type="submit" name="bsearch" id="bsearch" value="{{Cari}}" onclick="fsearch.xls.value = '';" />
+		<input class="btn btn-default" type="button" name="bcsv" id="bcsv" value="{{Simpan To CSV}}" onclick="fsearch.xls.value = '';fsearch.csv.value = 't';fsearch.submit();" />
                 <input class="btn btn-default" type="button" name="bexcel" id="bexcel" value="{{Simpan To Excel}}" onclick="fsearch.xls.value = 't';fsearch.submit();" />
+
             </footer>
         </form>
     </div>

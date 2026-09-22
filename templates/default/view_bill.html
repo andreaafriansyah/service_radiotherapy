@@ -519,7 +519,9 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
         mygrid.callEvent("onGridReconstructed",[]);
         if(rId != 0 && rId != -1) 
 		{
-			insertAdmRanap();
+			setTimeout(function(){
+					insertAdmRanap();
+			},0);
 		}
 		
         if(rId != -1) 
@@ -664,7 +666,7 @@ function insertMaterai(plusNO)
 function insertAdmJasa(plusNO,tot_adm,tot_adm_dijamin)
 {   
     allow_insert = {INSERT_ADM_JASA};
-    is_aktif_config_jasa = {IS_AKTIF_JASA};
+    is_aktif_config_jasa = '{IS_AKTIF_JASA}';
     cb_bphid = parseInt($("#cb_bphid").val());
         
     if(mygrid.doesRowExist(-2))

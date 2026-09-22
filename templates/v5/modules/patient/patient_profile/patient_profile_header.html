@@ -110,10 +110,9 @@
 
     <div class="row no-margin" style="background: #fff;">
         
-        <div class="col-sm-1 col-xs-4 padding-10">
-
-            <img src="{photo}" alt="{name_real}" style="box-shadow: 0 0 2px rgba(0,0,0,.08); width: 100%; border: 5px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); border-radius: 5%; margin-top: -26px;" class="_patient_photo">
-        </div>
+	<div class="col-sm-2 col-xs-12 padding-10 patient-profile-container">
+	     <img src="{photo}" alt="{name_real}" style="width: 100%; border: 6px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,.1); border-radius: 5%; display: block; margin: 0 auto;" class="_patient_photo">
+     </div>
 
         <div class="col-sm-3 col-xs-8">
             
@@ -274,12 +273,20 @@
                     </button>
                 </p>
 
-                <p class="font-xs" style="margin: 0;">
+            </div>
+        </div>
+
+	<div class="clearfix"></div>
+
+	<div class="col-sm-3 padding-10">
+
+	    <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Alih Rawat}}</span>
+
+	    <p class="font-xs" style="margin: 0;">
                     <button type="button" class="btn btn-success btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=history_alih&pid={PID}&regpid={REGPID}&{sid}', 'alih_rawat', 1200, 500, 'yes'); return false;">
                         <i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alih Rawat
                     </button>
                 </p>
-            </div>
         </div>
         
     </div>

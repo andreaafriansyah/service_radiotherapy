@@ -40,7 +40,7 @@ Class report_rawat_inap extends report
 
 	function sub_laporan_tagihan_pasien_dirawat($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		# if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('mode') == 'is_excel';
 		$is_print = $this->get_var('mode') == 'is_print';
 		if ($is_excel)
@@ -67,6 +67,11 @@ Class report_rawat_inap extends report
 		}
 
 		$this->info_rs($base, $tpl);
+
+		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+      			'header_excel' => ($is_excel) ? $header_excel : ''
+    		));
 
 		$dp = new DateParse;
 		$tpl->defineDynamicBlock('row');

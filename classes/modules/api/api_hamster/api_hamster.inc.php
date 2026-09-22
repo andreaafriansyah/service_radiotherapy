@@ -58,7 +58,8 @@ class api_hamster extends Modules
     				d.nama_gedung,
 			    	e.nama_lantai,
     				f.nama_lokasi,
-    				g.dcccode,
+				g.dcccode,
+				g.dccname,
     				h.fascname,
 	    			gt.kode_satuan,
     				LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode,
@@ -104,13 +105,13 @@ class api_hamster extends Modules
             'code'    => $rs_fa->fields['facode'],
             'name' => $rs_fa->fields['gfaname'],
             'serialNumber' => $rs_fa->fields['serial_number'],
-            'ownership' => 'OWNED',
+            'ownership' => 'Owned',
             'total' => 1,
             'description' => $rs_fa->fields['gfadesc'],
             'hospitalCode' => $rs_fa->fields['hospitalcode'],
             'buildingCode' => $rs_fa->fields['hospitalcode'] . '-' .$location[0],
             'location' => $rs_fa->fields['nama_lokasi'],
-            'costCenter' => $rs_fa->fields['dcccode'],
+	    'costCenter' => $rs_fa->fields['dcccode'] . '-' . $rs_fa->fields['dccname'],
             'procurementDate' => $rs_fa->fields['original_startdate'],
             'purchasePrice' => $rs_fa->fields['original_amount'],
             'poNumber' => $rs_fa->fields['kode_spbgb'],
@@ -120,6 +121,9 @@ class api_hamster extends Modules
             'assetSubcategoryTera' => $rs_fa->fields['fascname'],
 	    'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
 	    'vendorCode'	=> $rs_fa->fields['code_supp'],
+            'depreciationStartDate' => $rs_fa->fields['startdate'],
+            'depreciationDurationMonth' => $rs_fa->fields['age_month'],
+            'depreciationValue' => $deprePerMonth,
         ]);
 
         $options = [
@@ -128,7 +132,9 @@ class api_hamster extends Modules
         ];
 
         $response_data = $this->sendRequest($url, $arrheader, $options);
-	$this->logData($base, $url, $options, $response_data);
+	// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+	$this->logData($base, $url, $options, $response_data, $gfaid);
+	// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 
     // Sesuaikan baris ini dengan bentuk return sendRequest() Anda.
     	$body = $response_data;
@@ -191,19 +197,22 @@ class api_hamster extends Modules
         return json_decode($response, true);
     }
 
-    private function logData($base,$url, $data = [], $response = []) {
+    // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+    private function logData($base,$url, $data = [], $response = [], $gfaid = null) {
         $dataJson  = str_replace("'", "''", json_encode($data));
 	$respJson  = str_replace("'", "''", json_encode($response));
 	$endpoint  = str_replace("'", "''", $url);
 	$createdBy = (int) $_SESSION['userdata']->pid;
+	$gfaidSql  = ($gfaid === null || $gfaid === '') ? 'NULL' : (int) $gfaid;
 
 	$isSuccess = isset($response['success']) && $response['success'] === true;
 	$logStatus = $isSuccess ? 1 : 0;
 
-	$sql_api = "INSERT INTO api_hamster_log (endpoint, data, log_response, status, created_by, created_at)
-        	    VALUES ('$endpoint', '$dataJson', '$respJson', $logStatus, $createdBy, NOW())";
-	$ok = $base->dbquery($sql_api); 
+	$sql_api = "INSERT INTO api_hamster_log (endpoint, data, log_response, status, created_by, created_at, gfaid)
+        	    VALUES ('$endpoint', '$dataJson', '$respJson', $logStatus, $createdBy, NOW(), $gfaidSql)";
+	$ok = $base->dbquery($sql_api);
         return $ok;
     }
+    // FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 
 }

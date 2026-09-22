@@ -1,0 +1,37 @@
+<div class="general-container">
+    <table width="100%" class="typ1"
+        style="border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; border: 1px solid #ddd;">
+        <thead style="background: #1A305E; color: white;">
+            <tr>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">No</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Gudang Farmasi</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Kode Item</th>
+                  <th style="padding: 10px; border: 1px solid #2c3e50;">Kategori Barang</th>
+	     	<th style="padding: 10px; border: 1px solid #2c3e50;">Nama Item</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Jumlah</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Satuan</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">No SR System</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Status</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Keterangan</th>
+                <th style="padding: 10px; border: 1px solid #2c3e50;">Status PR</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr style="background: #ffffff; text-align: center;background: {VROW_BG};">
+                <td style="padding: 8px; border: 1px solid #ddd;">{VNO}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{VGUDANG_FARMASI}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{VKODE_ITEM}</td>
+		 <td style="padding: 8px; border: 1px solid #ddd;">{VJENIS_BARANG}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: left;">{VNAMA_ITEM}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{VSARAN_ORDER}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{BARANG_SATUAN_ORDER}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{VNO_SARANOR}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{STATUS}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{KETERANGAN}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{VSTATUS_PR}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>

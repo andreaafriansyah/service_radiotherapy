@@ -630,6 +630,12 @@ ORDER BY bb.reg_date  ) x ORDER BY x.confirm_pid = 0 DESC");
 			WHERE bpid IS NULL AND regpid=".$rs->fields['regpid']."$add_adm_rajal";
 		if($ok) $ok = $base->dbQuery($sqlu);
 
+		$ifirm_bpjs_obat = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_obat'");
+                if($ifirm_bpjs_obat){
+                        $sqlu = "UPDATE regpatient_insurance SET regpid = $idDept WHERE regpid=".$rs->fields['regpid']." AND ifirm_id = $ifirm_bpjs_obat";
+                        if($ok) $ok = $base->dbQuery($sqlu);
+                }
+
 		# tid: 212051
 		# hapus dan backup bill adm nya
 		if($allRajal == true){

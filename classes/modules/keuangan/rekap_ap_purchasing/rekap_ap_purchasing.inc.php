@@ -81,6 +81,17 @@ class rekap_ap_purchasing extends keuangan
 	$coid = $this->get_var('coid');
 	$coaid = $this->get_var('coaid');
 
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_print' => ($excel != 'yes') ? $header_print : '',
+                'header_excel' => ($excel == 'yes') ? $header_excel : '',
+                'TITLE' => 'Rekap Hutang Pembelian',
+		'SHOW_EXCEL' => ($excel != 'yes') ? 'none' : '',
+                'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($mydate1)). 's/d' . date('d-m-Y',strtotime($mydate2)),
+		'STYLE_DATA_EXCEL' => "font-family: 'Tw Cen MT', sans-serif; font-size:8pt;",
+        ));
+
 	$sql_supp = "SELECT nama_supp, coid FROM mst_supplier ORDER BY UPPER(nama_supp)";
     $rs_supp = $base->dbQuery($sql_supp);
 	$cb_supp = $rs_supp->GetMenu2('coid', $coid, true, false, 0, "class='textbox' id='coid'");

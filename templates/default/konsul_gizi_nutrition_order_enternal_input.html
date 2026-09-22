@@ -1,0 +1,242 @@
+<!-- start konsul_gizi_nutrition_order_enteral_input -->
+<script type="text/javascript">
+function addAdministrationRow()
+{
+    var body = document.getElementById('administration-body');
+    var rows = body.getElementsByTagName('tr');
+    var source = rows[0];
+    var clone = source.cloneNode(true);
+    var inputs = clone.getElementsByTagName('input');
+    var selects = clone.getElementsByTagName('select');
+    var i;
+
+    for (i = 0; i < inputs.length; i++) {
+        if (inputs[i].type != 'button') inputs[i].value = '';
+    }
+    for (i = 0; i < selects.length; i++) selects[i].selectedIndex = 0;
+    clone.getElementsByTagName('td')[0].innerHTML = rows.length + 1;
+    body.appendChild(clone);
+}
+
+function removeAdministrationRow(button)
+{
+    var body = document.getElementById('administration-body');
+    var rows = body.getElementsByTagName('tr');
+    var row = button.parentNode.parentNode;
+    var i;
+
+    if (rows.length == 1) {
+        var inputs = row.getElementsByTagName('input');
+        var selects = row.getElementsByTagName('select');
+        for (i = 0; i < inputs.length; i++) {
+            if (inputs[i].type != 'button') inputs[i].value = '';
+        }
+        for (i = 0; i < selects.length; i++) selects[i].selectedIndex = 0;
+        return;
+    }
+
+    body.removeChild(row);
+    rows = body.getElementsByTagName('tr');
+    for (i = 0; i < rows.length; i++) rows[i].getElementsByTagName('td')[0].innerHTML = i + 1;
+}
+
+function addAdditiveRow()
+{
+    var body = document.getElementById('additive-body');
+    var rows = body.getElementsByTagName('tr');
+    var clone = rows[0].cloneNode(true);
+    var inputs = clone.getElementsByTagName('input');
+    var selects = clone.getElementsByTagName('select');
+    var i;
+
+    for (i = 0; i < inputs.length; i++) {
+        if (inputs[i].type != 'button') inputs[i].value = '';
+    }
+    for (i = 0; i < selects.length; i++) selects[i].selectedIndex = 0;
+    clone.getElementsByTagName('td')[0].innerHTML = rows.length + 1;
+    body.appendChild(clone);
+}
+
+function removeAdditiveRow(button)
+{
+    var body = document.getElementById('additive-body');
+    var rows = body.getElementsByTagName('tr');
+    var row = button.parentNode.parentNode;
+    var i;
+
+    if (rows.length == 1) {
+        var inputs = row.getElementsByTagName('input');
+        var selects = row.getElementsByTagName('select');
+        for (i = 0; i < inputs.length; i++) {
+            if (inputs[i].type != 'button') inputs[i].value = '';
+        }
+        for (i = 0; i < selects.length; i++) selects[i].selectedIndex = 0;
+        return;
+    }
+
+    body.removeChild(row);
+    rows = body.getElementsByTagName('tr');
+    for (i = 0; i < rows.length; i++) rows[i].getElementsByTagName('td')[0].innerHTML = i + 1;
+}
+</script>
+
+<div class="general-container">
+    <form name="frm_enteral" method="POST" action="?mod=konsul_gizi_noheader&amp;cmd=act_save_nutrition_order_enteral&amp;{SID}" class="forms">
+        <input type="hidden" name="regpid" value="{REGPID}">
+        <header>Data Sumber NutritionOrder - Enteral Formula</header>
+
+        <div class="form-bg padding-10">
+            <fieldset class="hlf">
+                <div>
+                    <label>No. Rekam Medis</label>
+                    <input type="text" value="{MEDICAL_RECORD_NO}" readonly>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama Pasien</label>
+                    <input type="text" value="{PATIENT_NAME}" readonly>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>Jenis Formula Dasar</label>
+                    {FORMULA_TYPE_COMBO}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Nama Produk Formula</label>
+                    <input type="text" name="product_name" value="{PRODUCT_NAME}" maxlength="255">
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>Kepadatan Kalori</label>
+                    <input type="text" name="caloric_density_value" value="{CALORIC_DENSITY_VALUE}">
+                    <span>cal/mL</span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Rute Pemberian</label>
+                    {ROUTE_COMBO}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Maksimum Volume</label>
+                    <input type="text" name="max_volume_value" value="{MAX_VOLUME_VALUE}" placeholder="Nilai">
+                    <input type="text" name="max_volume_code" value="{MAX_VOLUME_CODE}" placeholder="Kode UCUM, contoh mL">
+                    <input type="text" name="max_volume_unit" value="{MAX_VOLUME_UNIT}" placeholder="Unit, contoh mL">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <div>
+                    <label>Instruksi Pemberian</label>
+                    <textarea name="administration_instruction" rows="3">{ADMINISTRATION_INSTRUCTION}</textarea>
+                </div>
+            </fieldset>
+        </div>
+
+        <header>Additive Formula</header>
+        <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <thead align="center">
+                    <tr>
+                        <th width="5%">No.</th>
+                        <th width="40%">Jenis Additive</th>
+                        <th>Nama Produk Additive</th>
+                        <th width="15%">Fungsi</th>
+                    </tr>
+                </thead>
+                <tbody id="additive-body">
+                    <!-- BEGIN DYNAMIC BLOCK: row_additive -->
+                    <tr>
+                        <td align="center">{ADDITIVE_NO}</td>
+                        <td>{ADDITIVE_TYPE_COMBO}</td>
+                        <td><input type="text" name="additive_product_name[]" value="{ADDITIVE_PRODUCT_NAME}" maxlength="255"></td>
+                        <td align="center">
+                            <input type="button" class="btn btn-default" value="Hapus Baris" onclick="removeAdditiveRow(this);">
+                            <span class="fas fa-question-circle" title="Menghapus additive formula dari form."></span>
+                        </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row_additive -->
+                </tbody>
+            </table>
+            <p>
+                <input type="button" class="btn btn-default" value="Tambah Additive" onclick="addAdditiveRow();">
+                <span class="fas fa-question-circle" title="Menambah enteralFormula.additive sesuai Enteral Formula Additive Type Code."></span>
+            </p>
+        </div>
+
+        <header>Administration (tanpa Schedule)</header>
+        <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <thead align="center">
+                    <tr>
+                        <th rowspan="2">No.</th>
+                        <th colspan="3">Quantity</th>
+                        <th rowspan="2">Tipe Rate</th>
+                        <th colspan="3">Rate Quantity</th>
+                        <th colspan="3">Ratio Numerator</th>
+                        <th colspan="3">Ratio Denominator</th>
+                        <th rowspan="2">Fungsi</th>
+                    </tr>
+                    <tr>
+                        <th>Nilai</th><th>Kode</th><th>Unit</th>
+                        <th>Nilai</th><th>Kode</th><th>Unit</th>
+                        <th>Nilai</th><th>Kode</th><th>Unit</th>
+                        <th>Nilai</th><th>Kode</th><th>Unit</th>
+                    </tr>
+                </thead>
+                <tbody id="administration-body">
+                    <!-- BEGIN DYNAMIC BLOCK: row_administration -->
+                    <tr>
+                        <td align="center">{ADMIN_NO}</td>
+                        <td><input type="text" name="quantity_value[]" value="{QUANTITY_VALUE}"></td>
+                        <td><input type="text" name="quantity_code[]" value="{QUANTITY_CODE}" placeholder="mL"></td>
+                        <td><input type="text" name="quantity_unit[]" value="{QUANTITY_UNIT}" placeholder="mL"></td>
+                        <td>{RATE_TYPE_COMBO}</td>
+                        <td><input type="text" name="rate_quantity_value[]" value="{RATE_QUANTITY_VALUE}"></td>
+                        <td><input type="text" name="rate_quantity_code[]" value="{RATE_QUANTITY_CODE}" placeholder="mL/h"></td>
+                        <td><input type="text" name="rate_quantity_unit[]" value="{RATE_QUANTITY_UNIT}" placeholder="mL/jam"></td>
+                        <td><input type="text" name="rate_numerator_value[]" value="{RATE_NUMERATOR_VALUE}"></td>
+                        <td><input type="text" name="rate_numerator_code[]" value="{RATE_NUMERATOR_CODE}" placeholder="mL"></td>
+                        <td><input type="text" name="rate_numerator_unit[]" value="{RATE_NUMERATOR_UNIT}" placeholder="mL"></td>
+                        <td><input type="text" name="rate_denominator_value[]" value="{RATE_DENOMINATOR_VALUE}"></td>
+                        <td><input type="text" name="rate_denominator_code[]" value="{RATE_DENOMINATOR_CODE}" placeholder="h"></td>
+                        <td><input type="text" name="rate_denominator_unit[]" value="{RATE_DENOMINATOR_UNIT}" placeholder="jam"></td>
+                        <td align="center">
+                            <input type="button" class="btn btn-default" value="Hapus Baris" onclick="removeAdministrationRow(this);">
+                            <span class="fas fa-question-circle" title="Menghapus baris administration dari form."></span>
+                        </td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row_administration -->
+                </tbody>
+            </table>
+            <p>
+                <input type="button" class="btn btn-default" value="Tambah Administration" onclick="addAdministrationRow();">
+                <span class="fas fa-question-circle" title="Menambah occurrence enteralFormula.administration tanpa data jadwal."></span>
+            </p>
+            <p>
+                <label>
+                    <input type="checkbox" name="delete_enteral" value="t">
+                    Hapus seluruh data Enteral Formula pasien ini
+                </label>
+                <span class="fas fa-question-circle" title="Data enteral dan seluruh baris administration akan dihapus saat disimpan."></span>
+            </p>
+        </div>
+
+        <footer>
+            <input type="submit" value="Simpan" class="btn btn-primary">
+            <span class="fas fa-question-circle" title="Menyimpan data sumber Enteral Formula; tidak mengirim ke SATUSEHAT."></span>
+            <input type="button" value="Tutup" class="btn btn-default" onclick="window.close();">
+            <span class="fas fa-question-circle" title="Menutup form tanpa menyimpan perubahan."></span>
+        </footer>
+    </form>
+</div>
+<!-- end konsul_gizi_nutrition_order_enteral_input -->

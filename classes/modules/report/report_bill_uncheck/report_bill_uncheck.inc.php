@@ -58,6 +58,14 @@ class report_bill_uncheck extends report
 		
 		$vnoreg_pasien 	= $this->get_var('noreg_pasien');
 		if($vnoreg_pasien!='') $addsql .= " AND b.no_reg = '".$vnoreg_pasien."' ";
+
+		$header_print = $this->temp_kop_surat($base);
+                $header_excel = $this->temp_kop_excel($base);
+                $tpl->assign(array(
+                        'header_print' => ($is_excel != 1) ? $header_print : '',
+			'header_excel' => ($is_excel == 1) ? $header_excel : '',
+			'PERIODE' => 'Periode : '.$start.' s/d '.$end,
+                ));
 		
         $tpl->assign(array(
 		'tgl1' => $start,
@@ -154,11 +162,11 @@ class report_bill_uncheck extends report
 		}
 		
 	
-		$save_to_excel = '<input type="button" value = "Excel" onClick="window.location.replace(\'?mod=report_bill_uncheck&tgl1='.$start.'&tgl2='.$end.'&is_excel=1&'.MYSID.'\');"  class="buttons">';
+		$save_to_excel = '<input class="btn btn-default" type="button" value = "Excel" onClick="window.location.replace(\'?mod=report_bill_uncheck&tgl1='.$start.'&tgl2='.$end.'&is_excel=1&'.MYSID.'\');"  class="buttons">';
 				
 		$tpl->assign(array(
 		'JUDUL'		    =>	$base->getLang('Laporan Uncheck Bill'),
-		'PERIODA'		=>	$base->getLang('Perioda'),
+		'PERIODA'		=>	$base->getLang('Periode'),
 		'norm'			=>	$base->getLang('No. RM'),
 		'nama'			=>	$base->getLang('Nama Pasien'),
 		'noreg'			=>	$base->getLang('No. Registrasi'),

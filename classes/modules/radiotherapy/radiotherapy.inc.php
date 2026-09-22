@@ -447,7 +447,7 @@ class radiotherapy extends modules
 	// iwenk:
 	function sub_act_new_radiotherapy($base)/*{{{*/
 	{
-    	$base->db->debug = true; # DEBUG
+ 	   	//$base->db->debug = true; # DEBUG
 		$action = $this->get_var('action');
 		$rec['jenis_periksa'] = $this->get_var('jenis');
 		$rec['jml_film'] = $this->get_var('jml');		
@@ -464,7 +464,7 @@ class radiotherapy extends modules
 		$rec['is_ekspertise'] = $this->get_var('is_ekspertise', 'f', 'string');
 		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		$rec['modify_id'] = $rec['create_id'] = $_SESSION['userdata']->pid;
-		
+		$rec['service_code'] = $this->get_var('service_code', '', 'string');	
 		// SET COA ambil dari DEPARTMENT
 		$coaid 		= $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");
 		$coaid_cost = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");		
@@ -530,8 +530,8 @@ class radiotherapy extends modules
 	// iwenk:
 	function sub_edit_radiotherapy($base)/*{{{*/
 	{		
-     //$base->db->debug=true;
-    $rsid = $this->get_var('rsid');
+	 	//$base->db->debug=true;
+    		$rsid = $this->get_var('rsid');
 		$tpl = $base->_get_tpl('edit_radiotherapy.html');
 		$tpl->defineDynamicBlock('item_list');
 
@@ -564,7 +564,7 @@ class radiotherapy extends modules
 		$coaid_provision = @intval($rs->fields['coaid_provision']);
 		$coaid_cost = @intval($rs->fields['coaid_cost']);
 		$coaid_costri = @intval($rs->fields['coaid_cost_inpatient']);
-		
+		$service_code = $rs->fields['service_code'];	
 		
 		// list coa
 		$sql4 = "SELECT gmtcode||' '||gmtdesc,gmtid FROM gl_master_trans  ORDER BY gmtcode";
@@ -655,6 +655,7 @@ class radiotherapy extends modules
 			'CHK_EKSP_T'	=> $rs->fields['is_ekspertise'] == 't' ? 'checked' : '',
 			'CHK_EKSP_F'	=> $rs->fields['is_ekspertise'] != 't' ? 'checked' : '',
 			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+			'VSERVICE'                      => $service_code,
 		));
 		
 		// Item			
@@ -871,7 +872,7 @@ class radiotherapy extends modules
 		$rec['stdprice_p'] 				= $this->get_var('tarif_p');
 		$rec['gmtid'] 					= $this->get_var('gmtid');
 		$rec['is_reserve']				= $this->get_var('is_janji');
-    	$rec['doctor_share'] 			= $this->get_var('doctor_share');
+   		$rec['doctor_share'] 			= $this->get_var('doctor_share');
 		$rec['doctor_share_m']			= $this->get_var('doctor_share_m');
 		$rec['modify_id'] 				= $_SESSION['userdata']->pid;
 		$rec['modify_time'] 			= 'NOW()';
@@ -889,6 +890,7 @@ class radiotherapy extends modules
 		$rec['coaid_inpatient'] 		= $coaid_in;
 		$rec['coaid_cost_inpatient']	= $coaid_cost_in;
 		$rec['coaid_provision'] 		= $coaid_prov;
+		$rec['service_code']		= $this->get_var('service_code', '', 'string');
 
 		/*
 		$rec['coaid'] 					= $this->get_var('coaid');

@@ -35,7 +35,7 @@ class janji_lab extends patient
 
 	function sub_data_janji_lab ($base)
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_lab.html');
 		$xls = $this->get_var('xls');
@@ -98,7 +98,7 @@ class janji_lab extends patient
 				LEFT JOIN person p ON p.pid = a.pid_pasien
 				LEFT JOIN regpatient rp ON rp.regpid = a.regpid
 				LEFT JOIN person d ON d.pid = rp.doctor_id
-				LEFT JOIN insurance_firm f ON f.ifirm_id = rp.ifirm_id
+				LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
 				WHERE DATE(a.order_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') {$cond}
 				ORDER BY a.create_time DESC";
 		$rs = $base->dbQuery($sql);
@@ -153,7 +153,7 @@ class janji_lab extends patient
 					$rd->moveNext();
 				}
 			}
-			$tgl_order_awal = preg_replace('/\.\d+/', '', $rs->fields['tgl_order_awal']); // Hapus .000
+			$tgl_order_awal = preg_replace('/\.\d+/', '', $rs->fields['create_time']); // Hapus .000
 			$VTGLORDERAWAL = date('d M Y H:i:s', strtotime($tgl_order_awal));
 
 			$tpl->assignDynamic('row', array(
@@ -180,8 +180,8 @@ class janji_lab extends patient
 				'VNIK_PASIEN'   => $rs->fields['nik_pasien'],
 				'VNAMA_DOKTER_ORDER' => $rs->fields['nama_dokter'],
 				'VPENJAMIN' => $rs->fields['nama_penjamin'],
-				'VTGLORDERAWAL' => !empty($rs->fields['tgl_order_awal'])
-				    ? date('d M Y H:i:s', strtotime(preg_replace('/\.\d+$/', '', $rs->fields['tgl_order_awal'])))
+				'VTGLORDERAWAL' => !empty($rs->fields['create_time'])
+				    ? date('d M Y H:i:s', strtotime(preg_replace('/\.\d+$/', '', $rs->fields['create_time'])))
 				        : '',
 
 				'VNOTESAWAL'    => $rs->fields['notes_awal'],

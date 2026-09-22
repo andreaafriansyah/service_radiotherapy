@@ -13,6 +13,7 @@ class makanan extends Modules
 	var $tpl = "";
 	var $modname = "Makanan";
 	var $page_msg = "";
+	var $_paket_items_cache = null;
   	var $_sqlku = "";
 	
 	//parameter 'base' is a caller class that extends base class
@@ -1709,17 +1710,11 @@ class makanan extends Modules
 						$time = "Dinner";
 					
 					$tv=$rs2->fields['paket_item'];
-					$paket="";
-					if($rs2->fields['paket_item']!=""){		      				
-						$data = unserialize($rs2->fields['paket_item']);			
-						$no=1;
-				    		foreach($data AS $k => $v){				    			
-				    			foreach($v AS $a => $b){	    								    				
-				    				$paket .= $b;					    			
-					    			$paket .= "<br>";			
-					    		}
-				    		}
-				    	}
+					// Refactor: baca dari mst_menu_item (replace unserialize paket_item)
+					$paket = "";
+					foreach ($this->_load_paket_items($base, $rs2->fields['mid']) as $b) {
+						$paket .= $b . "<br>";
+					}
 											
 					$tpl1->assignDynamic('row', array(
 			                        'VMENU_ROW_BGCOLOR' => $isTersedia ? '#EEEEEE' : '#F4BBB5',
@@ -1840,17 +1835,10 @@ class makanan extends Modules
 					else
 						$time = "Dinner";
 					
-					$paket="";
-					if($rs2->fields['paket_item']!=""){		      				
-						$data = unserialize($rs2->fields['paket_item']);			
-						$no=1;
-				    		foreach($data AS $k => $v){				    			
-				    			foreach($v AS $a => $b){	    								    				
-				    				$paket .= $b;					    			
-					    			$paket .= "<br>";			
-					    		}
-				    		}
-				    	}
+					$paket = "";
+					foreach ($this->_load_paket_items($base, $rs2->fields['mid']) as $b) {
+						$paket .= $b . "<br>";
+					}
 				    	
 				    	
 					$tpl1->assignDynamic('row', array(
@@ -2027,6 +2015,47 @@ class makanan extends Modules
 		#$base->db->rollBackTrans();
 		#die();
 		die("<script language='javascript'>window.location.replace('?mod=makanan&is_family=t&doc_id=&regpid=".$regpid."&pid=".$pid."&".MYSID."');</script>");
+	} /*}}}*/
+
+	/**
+	 * Preload seluruh item paket sekali per request ke $this->_paket_items_cache.
+	 * Dipakai supaya _load_paket_items() yang dipanggil di dalam loop daftar menu
+	 * tidak menembak DB per baris (N+1) — cukup lookup array di memori.
+	 * Volume kecil (mst_menu ~250 baris), jadi aman di-load sekaligus.
+	 */
+	function _preload_paket_items(&$base)/*{{{*/
+	{
+		if ($this->_paket_items_cache !== null) return;
+
+		$this->_paket_items_cache = array();
+		$rs = $base->dbquery("SELECT mmi.mid, pi.nama_item
+		                        FROM mst_menu_item mmi
+		                        JOIN mst_paket_item pi ON pi.mpiid = mmi.mpiid
+		                       ORDER BY mmi.mid, mmi.item_idx");
+		while ($rs && !$rs->EOF) {
+			$m = (int)$rs->fields['mid'];
+			if (!isset($this->_paket_items_cache[$m])) {
+				$this->_paket_items_cache[$m] = array();
+			}
+			$this->_paket_items_cache[$m][] = $rs->fields['nama_item'];
+			$rs->moveNext();
+		}
+	} /*}}}*/
+
+	/**
+	 * Daftar nama item paket untuk satu menu — lookup dari cache, bukan query per baris.
+	 * @return string[]  urut sesuai item_idx.
+	 */
+	function _load_paket_items(&$base, $mid)/*{{{*/
+	{
+		$mid = (int)$mid;
+		if ($mid <= 0) return array();
+
+		$this->_preload_paket_items($base);
+
+		return isset($this->_paket_items_cache[$mid])
+		     ? $this->_paket_items_cache[$mid]
+		     : array();
 	} /*}}}*/
 	
 	

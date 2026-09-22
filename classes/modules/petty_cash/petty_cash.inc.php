@@ -1795,7 +1795,7 @@ JOIN (
 
   function sub_report ($base)/*{{{*/
   {
-    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $print = $this->get_var('print');
     $xls = $this->get_var('xls');
@@ -1823,7 +1823,7 @@ JOIN (
     }
     //E: use_db_mirror
 
-    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
 
     //XLS ATAU HTML ?
@@ -2099,6 +2099,14 @@ JOIN (
 	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
 	    $base->db = $db; // kembalikan variabel $base->db ke state awal
     }
+
+     $header_print = $this->temp_kop_surat($base);
+            $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($xls != 'yes') ? $header_print : '',
+        'header_excel' => ($xls == 'yes') ? $header_excel : '',
+
+      ));
 
     $this->tpl = $tpl;
   }/*}}}*/

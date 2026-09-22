@@ -2594,8 +2594,75 @@ class report_company_bill extends report_keuangan
 		$no_head = 1;
 		$gaaid_lama = '';
 		$idx =0;
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$arr_gaaid_esign = array();
+		while (!$rs->EOF) {
+			$arr_gaaid_esign[] = $rs->fields['gaaid'];
+			$rs->moveNext();
+		}
+		$rs->moveFirst();
+
+		// status esign dicek terpisah per dokumen: kwitansi (esign-saja), kwitansi (esign+e-meterai), surat pengantar klaim
+		$esign_by_gaaid = array();
+		if (!empty($arr_gaaid_esign)) {
+			$sql_esign_list = "SELECT
+					ax.reff_id AS gaaid
+				  , ax.source AS esign_source
+				  , (CASE
+					  WHEN bool_and(ay.signer_status = 1) THEN 2
+					  WHEN bool_or(ay.signer_status = 1) THEN 1
+					  ELSE 0
+					END) AS esign_status
+				FROM esign_document ax
+				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				WHERE ax.source IN ('print_invoice_kwitansi', 'print_invoice_kwitansi_meterai', 'print_invoice_cover_letter')
+				  AND ax.reff_id IN (".implode(',', $arr_gaaid_esign).")
+				GROUP BY ax.reff_id, ax.source";
+			$rs_esign_list = $base->dbQuery($sql_esign_list);
+			while (!$rs_esign_list->EOF) {
+				$esign_by_gaaid[$rs_esign_list->fields['gaaid']][$rs_esign_list->fields['esign_source']] = $rs_esign_list->fields['esign_status'];
+				$rs_esign_list->moveNext();
+			}
+		}
+		loadClass('modules.e_sign');
+		$e_s_list = new e_sign($base, '_dummy');
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
+		// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] START
+		// Query combo COA & dept cost center identik untuk semua invoice (tidak difilter per gaaid),
+		// dipindah ke luar loop supaya hanya dijalankan sekali, bukan berulang per baris invoice.
+		if (!$rs->EOF) {
+			$sql_config_diskon = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_coa_diskon_ppp';");
+			$sql_config_diskon = "'" . str_replace(",", "','", $sql_config_diskon) . "'";
+
+			$sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN ($sql_config_diskon)
+					ORDER BY coacode";
+			$rsdiscount = $base->dbQuery($sqldiscount);
+
+			$sqladmin = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN('802010102','802010301')
+					ORDER BY coacode";
+			$rsadmin = $base->dbQuery($sqladmin);
+
+			$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN('101070103')
+					ORDER BY coacode";
+			$rspph = $base->dbQuery($sqlpph);
+
+			$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','499010105','499020105') ORDER BY coacode";
+			$rs_other = $base->dbQuery($sql_other);
+
+			$rspend = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+		}
+		// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] END
+
 		while(!$rs->EOF)
-		{	
+		{
 			//echo"<pre>";
 			//print_r($rs->fields);			
 			//echo"</pre>";
@@ -2819,61 +2886,33 @@ class report_company_bill extends report_keuangan
 			//E: kondisi invoice AR di rekap/tidak
 			
 			//cmb coa doscount
+			// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] START
+			// $rsdiscount/$rsadmin/$rspph/$rs_other/$rdcc/$rspend sudah di-query sekali sebelum loop --
+			// di sini cuma di-reset pointernya via MoveFirst() lalu di-render ulang jadi combo per invoice.
 			$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-      # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
-      # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('49000100','49000200','49000300') ORDER BY coacode");
-	  
-	  $sql_config_diskon = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_coa_diskon_ppp';");
-	  $sql_config_diskon = "'" . str_replace(",", "','", $sql_config_diskon) . "'";
-
-	//   var_dump($sql_config_diskon);exit;		
-      $sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN ($sql_config_diskon)
-              ORDER BY coacode";
-      $rsdiscount = $base->dbQuery($sqldiscount);
+			$rsdiscount->MoveFirst();
 			$cm_discount = $rsdiscount->getmenu2('coaid_disc['.$rs->fields['gaaid'].']',$default,true,false,0,'class="cb_disc" style="width:250" onChange="show_cc(this)"  id="coaid_disc_'.$rs->fields['gaaid'].'" ');
 
-			  $sqladmin = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN('802010102','802010301')
-              ORDER BY coacode";
+			$rsadmin->MoveFirst();
+			$cm_admin = $rsadmin->getmenu2('coaid_admin['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
+			$rspph->MoveFirst();
+			$cm_pph = $rspph->getmenu2('coaid_pph['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
-                $rsadmin = $base->dbQuery($sqladmin);
-                $cm_admin = $rsadmin->getmenu2('coaid_admin['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
-				$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN('101070103')
-              ORDER BY coacode";
-
-
-                $rspph = $base->dbQuery($sqlpph);
-                $cm_pph = $rspph->getmenu2('coaid_pph['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
-
-
-				$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','499010105','499020105') ORDER BY coacode";
-                        $rs_other = $base->dbQuery($sql_other);
-
-                        $cm_penerimaan = $rs_other->getmenu2('coaid_penerimaan['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
+			$rs_other->MoveFirst();
+			$cm_penerimaan = $rs_other->getmenu2('coaid_penerimaan['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
 			$arr_gaaid[] = $rs->fields['gaaid'];
-			
+
 			$set_cs = $rs->fields['ddcid'];
-			$sql_dcc = "
-			SELECT '',NULL
-			UNION ALL
-			SELECT dccname, dccid FROM dept_cost_center";
-			$rdcc = $base->dbQuery($sql_dcc);
+			$rdcc->MoveFirst();
 			$cb_dcc = $rdcc->getMenu2('dccid['.$rs->fields['gaaid'].']',$set_cs,false,false,0,'class="dccid" id="dccid_'.$rs->fields['gaaid'].'" style="width:250px" ');
 
 			//cmb coa pend
-			$default = ($rs->fields['coid'] != $ifirm_bpjs) ? ($rs->fields['coid'] != 7018) ? 4907 : 5038 : 5027; 
-			$rspend = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+			$default = ($rs->fields['coid'] != $ifirm_bpjs) ? ($rs->fields['coid'] != 7018) ? 4907 : 5038 : 5027;
+			$rspend->MoveFirst();
 			$cm_pend = $rspend->getmenu2('coaid_pend['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
+			// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] END
 			// $this->myprint_r($arr_regpid);
 			
 			//B: kondisi invoice AR di rekap/tidak
@@ -2919,8 +2958,12 @@ class report_company_bill extends report_keuangan
 			}
 			//by sfii
 			//E: kondisi invoice AR di rekap/tidak
-				
-			$tpl->assignDynamic('grp',array(
+
+			// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+			$esign_kw = $this->esign_kwitansi_merged($e_s_list, $esign_by_gaaid, $rs->fields['gaaid']);
+			// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
+			$tpl->assignDynamic('grp',array_merge($esign_kw, array(
 				'VNAMA'         	=> $res->fields['nama_ar'],
 		        'VTGL1'         	=> $res->fields['tgl_ar'],
 		        'VNOTES'              => $res->fields['notes'],
@@ -2955,6 +2998,11 @@ class report_company_bill extends report_keuangan
                 'idx'			=> $idx++,
                 'gaaida'		=> $rs->fields['gaaid'],
 		'VDISP_KPS'		=> (!in_array($rs->fields['coid'], $arr_ifirm_jaspel_bpjs)) ? 'style="display:none;"' : '',
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		'VESIGN_CL_LABEL'		=> $this->esign_status_label($e_s_list, $esign_by_gaaid, $rs->fields['gaaid'], 'print_invoice_cover_letter'),
+		'VESIGN_CL_CHECK_DISP'	=> $this->esign_disp_check($esign_by_gaaid, $rs->fields['gaaid'], 'print_invoice_cover_letter'),
+		'VESIGN_CL_DOC_DISP'	=> $this->esign_disp_doc($esign_by_gaaid, $rs->fields['gaaid'], 'print_invoice_cover_letter'),
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
                 //'bpid'			=> $base->dbGetOne('SELECT bpid from bill_patient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['bpid'],
                 //'noreg'			=> $base->dbGetOne('SELECT no_reg from regpatient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['no_reg'],
 				'VKETERANGAN_AR' => ($invoice_num != '') ? $rs->fields['keterangan_ar'] : '',
@@ -2962,9 +3010,9 @@ class report_company_bill extends report_keuangan
 				'INV_AMT_REKAP'     => $rs->fields['sisa'],
 				'INV_AMT_REKAP_RP'	=> $this->format_money($base,$rs->fields['sisa']),
 				'jenis_ar' => $rs->fields['jenis_ar'],
-				'status_gll' => ($status_gl == 'menunggu') ? "style='display:none'" : '' 
-			));				
-			$no_head++;			
+				'status_gll' => ($status_gl == 'menunggu') ? "style='display:none'" : ''
+			)));
+			$no_head++;
 			$gajid_new_all = '';
 			$allgajid = '';
 			$tpl->parseConcatDynamic('grp');
@@ -17564,7 +17612,9 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$inifax = $base->dbGetOne($sql);
 		$sql = "SELECT data FROM configs_rs WHERE confname='ar_jabatan_finance'";
 		$jabfin = $base->dbGetOne($sql);
-		
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ass_staff_ketua_keuangan'";
+		$kadiv_keuangan = $base->dbGetOne($sql);
 				
 		$tpl->assign(array(
 			'STAF' => $staf,
@@ -17572,6 +17622,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 			'COMPANY_PHONE' => $iniphone,
 			'COMPANY_FAX' => $inifax,
 			'JABFIN' => $jabfin,
+			'VKADIV' => $kadiv_keuangan,
 		));
 		
 		$is_excel = $this->get_var('is_excel');
@@ -17599,6 +17650,30 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$fax   =  $base->dbGetOne("select data from configs where confname='company_fax'");
 		$city    =  $base->dbGetOne("select data from configs where confname='city'");
 		$provinsi=  $base->dbGetOne("select data from configs where confname='provinsi'");
+		$direktur=  $base->dbGetOne("select data from configs where confname='nama_direktur'");
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ifirm_kadiv_ttd_ar'";
+		$ifirm_kadiv_ttd_ar = $base->dbGetOne($sql);
+		$arr_kadiv_ttd_ar = explode(',', $ifirm_kadiv_ttd_ar);
+
+		$is_kadiv_format = ($ifirm_kadiv_ttd_ar == '0') || in_array($coid, $arr_kadiv_ttd_ar);
+
+		if ($is_kadiv_format) {
+			$vttd_block = '
+				<u><b>'.$kadiv_keuangan.'</b></u><br>
+				KaDiv Keuangan<br>
+				<i style="font-size: 0.9em;">'.$direktur.' (Direktur RS)</i>
+			';
+		} else {
+			$vttd_block = '
+				<u><b>'.$direktur.'</b></u><br>
+				Direktur RS<br>
+			';
+		}
+
+		$tpl->assign(array(
+			'VTTD_BLOCK' => $vttd_block,
+		));
 	
         if($isinp=='t'){
             $tnama      = 'Pasien';
@@ -17617,13 +17692,130 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		  'VFAX'    => $fax,
 		  'VCITY'     => $city,
           'NAMAT'     => $tnama,
-		  'VPROV'     => $base->getLang($provinsi)
+		  'VPROV'     => $base->getLang($provinsi),
+		  'VDIREKTUR' => $direktur
 		));
-		
+
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$source_esign = 'print_invoice_kwitansi';
+		$sql_esign = "SELECT
+		    json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+		  , (CASE
+		      WHEN bool_and(ay.signer_status = 1) THEN 2
+		      WHEN bool_or(ay.signer_status = 1) THEN 1
+		      WHEN ax.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status
+		  , json_agg(DISTINCT jsonb_build_object('signer_id', aym.pid, 'signer_name_real', azm.name_real, 'sign_url', aym.sign_url)) AS data_signer_meterai
+		  , (CASE
+		      WHEN bool_and(aym.signer_status = 1) THEN 2
+		      WHEN bool_or(aym.signer_status = 1) THEN 1
+		      WHEN axm.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status_meterai
+		  FROM (SELECT {$gaaid}::int AS gaaid) base
+		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
+		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+		  LEFT JOIN person az ON ay.pid = az.pid
+		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}_meterai'
+		  -- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] source e-meterai dipisah pakai suffix _meterai agar status esign & e-meterai tidak tercampur
+		  LEFT JOIN esign_document_signer aym ON axm.edid = aym.edid
+		  LEFT JOIN person azm ON aym.pid = azm.pid
+		  GROUP BY ax.edid, axm.edid";
+		$rs_esign = $base->dbQuery($sql_esign);
+		loadClass('modules.e_sign');
+		$e_s = new e_sign($base, '_dummy');
+		$esign_print = $this->get_var('esign_print', 'f', 'txt');
+		$tpl->assign(array(
+		  'VUSERID_ESIGN' => $this->S['userdata']->pid,
+		  'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs_esign->fields['esign_status']] ?: '-',
+		  'VDATA_ESIGN' => $rs_esign->fields['esign_status'].'||'.$rs_esign->fields['data_signer'],
+		  'VSTATUS_ESIGN_METERAI' => $e_s->status_req_disp[$rs_esign->fields['esign_status_meterai']] ?: '-',
+		  'VDATA_ESIGN_METERAI' => $rs_esign->fields['esign_status_meterai'].'||'.$rs_esign->fields['data_signer_meterai'],
+		  'VREFF_ID' => $gaaid,
+		  'VSOURCE_ESIGN' => $source_esign,
+		  'RANDOM_ID' => uniqid('',true),
+		));
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$tpl->assign($this->get_esign_kadiv_data($base));
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		$this->tpl =& $tpl;
-	}/*}}}*/  	
+	}/*}}}*/
 	//---------------------------------------------------------------------------ss
-	
+
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+	function get_esign_kadiv_data($base) /*{{{*/
+	{
+		$kadiv_pid = (int) $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ass_staff_ketua_keuangan_pid'");
+		$is_kadiv_keuangan = ($kadiv_pid && $this->S['userdata']->pid == $kadiv_pid || $this->S['userdata']->pid==1);
+
+		$kadiv_esign_name = '';
+		$kadiv_name_real = '';
+		if ($kadiv_pid) {
+			$rs_kadiv = $base->dbQuery("SELECT name_real, esign_name FROM person WHERE pid = $kadiv_pid");
+			$kadiv_name_real = $rs_kadiv->fields['name_real'];
+			$kadiv_esign_name = $rs_kadiv->fields['esign_name'] ?: $rs_kadiv->fields['name_real'];
+		}
+
+		return array(
+			'VKADIV_PID' => $kadiv_pid,
+			'VKADIV_NAME_REAL' => $kadiv_name_real,
+			'VKADIV_ESIGN_NAME' => $kadiv_esign_name,
+			'VESIGN_DISABLED_ATTR' => $is_kadiv_keuangan ? '' : 'style="pointer-events:none;opacity:0.5;cursor:not-allowed;" title="Khusus Kadiv Keuangan"',
+		);
+	} /*}}}*/
+
+	// Label status (Waiting/Partial/Finished/-) untuk 1 gaaid + 1 source esign_document
+	function esign_status_label($e_s, $esign_by_gaaid, $gaaid, $source) /*{{{*/
+	{
+		if (!isset($esign_by_gaaid[$gaaid][$source])) return '-';
+		$status = $esign_by_gaaid[$gaaid][$source];
+		return isset($e_s->status_req_disp[$status]) ? $e_s->status_req_disp[$status] : '-';
+	} /*}}}*/
+
+	// Tampilkan tombol "Check Status" selama dokumen masih diproses (sudah direquest, belum Finished)
+	function esign_disp_check($esign_by_gaaid, $gaaid, $source) /*{{{*/
+	{
+		return (isset($esign_by_gaaid[$gaaid][$source]) && $esign_by_gaaid[$gaaid][$source] != 2) ? '' : 'style="display:none;"';
+	} /*}}}*/
+
+	// Tampilkan tombol "Dokumen E-Sign" hanya jika dokumen untuk source ini sudah selesai (status 2)
+	function esign_disp_doc($esign_by_gaaid, $gaaid, $source) /*{{{*/
+	{
+		return (isset($esign_by_gaaid[$gaaid][$source]) && $esign_by_gaaid[$gaaid][$source] == 2) ? '' : 'style="display:none;"';
+	} /*}}}*/
+
+	// Kuitansi AR seharusnya cuma pilih salah satu: esign-saja ATAU esign+e-meterai (bukan keduanya).
+	// Fungsi ini merge status kedua kemungkinan source jadi satu baris tampilan.
+	function esign_kwitansi_merged($e_s, $esign_by_gaaid, $gaaid) /*{{{*/
+	{
+		$has_meterai = isset($esign_by_gaaid[$gaaid]['print_invoice_kwitansi_meterai']);
+		$has_esign   = isset($esign_by_gaaid[$gaaid]['print_invoice_kwitansi']);
+
+		if ($has_meterai) {
+			$source = 'print_invoice_kwitansi_meterai';
+			$mode   = 'E-Sign + e-Meterai';
+		} else if ($has_esign) {
+			$source = 'print_invoice_kwitansi';
+			$mode   = 'E-Sign';
+		} else {
+			$source = 'print_invoice_kwitansi';
+			$mode   = '-';
+		}
+
+		return array(
+			'VESIGN_KW_MODE'       => $mode,
+			'VESIGN_KW_SOURCE'     => $source,
+			'VESIGN_KW_LABEL'      => $this->esign_status_label($e_s, $esign_by_gaaid, $gaaid, $source),
+			'VESIGN_KW_CHECK_DISP' => $this->esign_disp_check($esign_by_gaaid, $gaaid, $source),
+			'VESIGN_KW_DOC_DISP'   => $this->esign_disp_doc($esign_by_gaaid, $gaaid, $source),
+		);
+	} /*}}}*/
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		function sub_ajax_update_bank($base) {
 				$base->db->debug =true;
 				$glid   = $this->get_var("glid", "", "int");
@@ -18127,10 +18319,39 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		  'VCITY'     => ucfirst(strtolower($city)),
 		  'VPROV'     => $base->getLang($provinsi)
 		));
-		
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$source_esign = 'print_invoice_cover_letter';
+		$sql_esign = "SELECT
+		    json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+		  , (CASE
+		      WHEN bool_and(ay.signer_status = 1) THEN 2
+		      WHEN bool_or(ay.signer_status = 1) THEN 1
+		      WHEN ax.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status
+		  FROM (SELECT {$gaaid}::int AS gaaid) base
+		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
+		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+		  LEFT JOIN person az ON ay.pid = az.pid
+		  GROUP BY ax.edid";
+		$rs_esign = $base->dbQuery($sql_esign);
+		loadClass('modules.e_sign');
+		$e_s = new e_sign($base, '_dummy');
+		$tpl->assign(array(
+		  'VUSERID_ESIGN' => $this->S['userdata']->pid,
+		  'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs_esign->fields['esign_status']] ?: '-',
+		  'VDATA_ESIGN' => $rs_esign->fields['esign_status'].'||'.$rs_esign->fields['data_signer'],
+		  'VREFF_ID' => $gaaid,
+		  'VSOURCE_ESIGN' => $source_esign,
+		  'RANDOM_ID' => uniqid('',true),
+		));
+		$tpl->assign($this->get_esign_kadiv_data($base));
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		$this->tpl =& $tpl;
-	}/*}}}*/  	
-	
+	}/*}}}*/
+
 	//---------------------------------------------------------------------------
 
 	function sub_print_invoice_cover_letter_manual_ar($base) //////*{{{*/
@@ -18231,7 +18452,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         $rs->moveNext();
     }
 
-		$tot_all = 'Rp.'.$this->format_money($base,$tot_amount+($rs_ppn->fields['credit'] - $rs_pph->fields['debet']));
+	    $tot_all = 'Rp.'.$this->format_money($base, ceil($tot_amount + ($rs_ppn->fields['credit'] - $rs_pph->fields['debet'])));	
 
 	    $sql_rs="select data from configs where confname='company_name'";
 	    $rs_name=$base->dbGetOne($sql_rs);
@@ -18241,8 +18462,8 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			'VTOT_AMOUNT' => 'Rp.'.$this->format_money($base,$tot_amount),
 			'VPELANGGAN' => $pelanggan,
 			'VINV' => $invoice,
-			'VPPN' => 'Rp. '.$this->format_money($base,$rs_ppn->fields['credit']),
-			'VPPH' => 'Rp. '.$this->format_money($base,$rs_pph->fields['debet']),
+			'VPPN' => 'Rp. '.$this->format_money($base, ceil($rs_ppn->fields['credit'])),
+			'VPPH' => 'Rp. '.$this->format_money($base, ceil($rs_pph->fields['debet'])),
 			'VTOT_ALL' => $tot_all,
 
 			'VGAAID' 	=> $gaaid,
@@ -20666,6 +20887,13 @@ function sub_ar_company_report($base)/*{{{*/
 	  $tpl->assign(array('TIPE' =>  $tipe));
 	// end hendri 10-05-2018
 
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 1) ?  $header_print : '',
+	  'header_excel' => ($is_excel == 1) ? $header_excel : '',
+        ));
+
   $tpl->assign(array(
     'sdate' => $sdate,
     'edate' => $edate,
@@ -21249,6 +21477,14 @@ function sub_ar_pegawai_report($base)/*{{{*/
 	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
   $dates = $this->getDateRange();
+
+	$header_print = $this->temp_kop_surat($base);
+      	$header_excel = $this->temp_kop_excel($base);
+    	$tpl->assign(array(
+    		'header_print' => ($is_excel != 1) ? $header_print : '',
+		'header_excel' => ($is_excel == 1) ? $header_excel : '',
+		'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($dates['start'])).' s/d '.date('d-m-Y',strtotime($dates['end'])),
+   	));
         
   $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
         "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-01'));
@@ -21583,6 +21819,11 @@ function sub_cancel_ar_company_bill_list($base)
 		$this->no_format_money = true;
 	}
 	else $tpl = &$base->_get_tpl('cancel_ar_company_bill_list.html');	       	        
+
+	$header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_excel' => ($is_excel == 1) ? $header_excel : '',
+        ));
 		  
 	$tpl1 = & $tpl->defineDynamicBlock('grp');
 	$tpl2 = & $tpl1->defineDynamicBlock('row');
@@ -21731,8 +21972,8 @@ function sub_cancel_ar_company_bill_list($base)
 		'Description'=> $base->getLang('Keterangan'),
 		'VDESCRIPTION'=> $description,
 		'IFIRM_ID' => $ifirm_id,
-		'DATE_START' => $dates['start2'],
-		'DATE_END' => $dates['end2'],
+		'DATE_START' => date('d-m-Y',strtotime($dates['start'])),
+		'DATE_END' => date('d-m-Y',strtotime($dates['end'])),
 		'VNAMA_PERUSAHAAN' => $nm_perusahaan,
 	));
 				
@@ -21878,10 +22119,10 @@ function sub_cancel_ar_company_bill_list($base)
 					'VCOUNT'    => $row['numcount'],
 					'CHK_PAID'  => $chk_paid,	                    	
 					//'VCANCEL_DATE'  => $dp->dbtstamp2europedate($row['cancel_date']),
-					'VCANCEL_DATE'  => $row['cancel_date'],
+					'VCANCEL_DATE'  => date('d/m/Y H:i', strtotime($row['cancel_date'])),
 					'VCANCEL_BY'  => $row['cancel_by'],
-					'VPAYMENT_DATE'  => $row['mydate'],
-					'VDUE_DATE'  => $dp->dbtstamp2europedate($row['duedate']),
+					'VPAYMENT_DATE'  => date('d/m/Y H:i', strtotime($row['mydate'])),
+					'VDUE_DATE'  => date('d/m/Y', strtotime($row['duedate'])),
 					'SID'  	    => MYSID,
 					'VAMOUNT' => $row['total_bill'],
 					'GAJID' => $row['gajid'],
@@ -24394,6 +24635,36 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         ,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),1,1)";
 
                 }
+		
+
+		if($total_deb == 0 && $total_denda > 0){
+			if ( $this->get_var('is_pribadi') == 't' ) { // REPLACE COA BANK JADI COA PIUTANG PASIEN PRIBADI
+                                $coaid_bank = $base->dbgetone("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT'");
+                        }else{
+                                $sql = "SELECT reffid FROM company0 WHERE coid={$bank_id}";
+                                $coaid_bank = $base->dbGetOne($sql);
+
+                                if(!$coaid_bank){
+                                        $coaid_bank = $bank_id;
+                                }
+                        }
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via DISKON# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+                        $sql_input[] = "INSERT INTO gl_transdetail (gltid,coaid,credit,debet,credit_curr,debet_curr,detailnote,modify_id,create_id, curr_rate)
+                        VALUES(CURRVAL('gl_trans_gltid_seq'),{$coaid_bank},0,{$total_deb},0,".$total_deb.",'{$desc} ".$cek."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",1)";
+
+                        $paytype = 3;
+                        $form_id = $base->dbGetOne("SELECT coalesce(count(a.form_id),0)+1 from cashbank_inout a where a.cbitype=2 and (to_char(a.cbidate,'YY')=to_char(CURRENT_DATE,'YY'))");
+
+                        $sql_input[0] = "INSERT INTO cashbank_inout (form_id,coid,payket,paycode,paydate,paytype,cbitype,cbistatus,cbinote,cbidate,is_valid,modify_id,create_id,bank_id,gcid,pph,pot, curr_rate, gcrid)
+                        VALUES ($form_id,{$coid},'".$description."','".$cek."','".$trans_date."',$paytype,2,4,'Pembayaran AR Costumer: {$costumer_name} ".$description."','".$trans_date."','t',".
+                        $_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",{$bank_id},1,$total_pph,$total_denda,1,89)";
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via DISKON# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+
+                        $sql_input[1] = "INSERT INTO gl_trans(gttid,description,trans_date,modify_id,create_id,cbiid, gcid, curr_rate)  VALUES(65,'{$desc}','$trans_date'
+                        ,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),1,1)";
+		}
 
                 $sqqq     = "select a.setup_value from global_setup a
                 where a.setup_group='accounting' and a.setup_name='auto_posting'";
@@ -24413,6 +24684,10 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         die('DEBUG ZONS');
 
                 } else {
+
+			if($sql_input[1] == "SEMENTARA"){
+	                        die('<script language="javascript">alert(\''.$base->getLang('Gagal Save!!').'\');window.history.back(-1);</script>');
+        	        }
 
                         $base->db->commitTrans();
 
@@ -29682,6 +29957,14 @@ if($val['gcid']<>0)
 		}else{
 			$tpl			= $base->_get_tpl('ar_pegawai_report_new.html');
 		}
+
+		$header_print = $this->temp_kop_surat($base);
+                $header_excel = $this->temp_kop_excel($base);
+                $tpl->assign(array(
+                        'header_print' => ($is_excel != 1) ? $header_print : '',
+			'header_excel' => ($is_excel == 1) ? $header_excel : '',
+			'PERIODE' => 'Periode : sampai dengan '.$tgl1,
+                ));
 
 		$tpl->defineDynamicBlock('row');
 

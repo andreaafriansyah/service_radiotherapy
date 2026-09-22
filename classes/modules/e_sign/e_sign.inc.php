@@ -1772,13 +1772,13 @@
 
 	function sub_open_signed_document ($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		 
 		$source = $this->get_var('source', '', 'txt');
 		$reff_id = $this->get_var('reff_id', '', 'int');
 		$regpid = $this->get_var('regpid', '', 'int');
 
-		$rs = $base->dbQuery("SELECT a.edid, /*a.upload_id,*/ MAX(b.order_id) AS upload_id, a.filename, a.pdf_location_final, a.pdf_location_original,
+		$rs = $base->dbQuery("SELECT a.edid, /*a.upload_id,*/ MAX(b.order_id) AS upload_id, a.filename, a.pdf_location_final, a.pdf_location_original, a.regpid,
 			COALESCE(a.latest_download_time > max(b.signed_time), FALSE) AS is_latest, (CASE WHEN BOOL_AND(b.signer_status = 1) THEN 3 ELSE -1 END) AS signer_status
 			FROM esign_document a
 			LEFT JOIN esign_document_signer b ON a.edid = b.edid
@@ -1787,6 +1787,8 @@
 		$file_id = $rs->fields['upload_id'];
 		$is_latest = $rs->fields['is_latest'] == 't';
 		$pdf_location_final = $rs->fields['pdf_location_final'];
+		if($regpid == '')
+                        $regpid = $rs->fields['regpid'];
 
 		$also_check_file_exists = $this->cfg->driver == 'privy' && $rs->fields['signer_status'] == 3 && ($pdf_location_final == '' || !file_exists($base->kcfg['basedir'].$pdf_location_final));
 		
@@ -1809,7 +1811,9 @@
 				WHERE edid = {$rs->fields['edid']}");
 			// B: Tambahan simpan ke folder hasil_penunjang
 			if ($ok) {
-				$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+				if ($regpid != '') {
+					$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+				}
 				$penunjang_filename = '';
 
 				if ($source == 'radiologi') {
@@ -1839,7 +1843,9 @@
 		}
 
 		//if ($pdf_location_final) {
-			$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+			if ($regpid != '') {
+				$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+			}
 			$penunjang_filename = '';
 
 			if ($source == 'radiologi') {
@@ -1886,6 +1892,8 @@
 	{
 		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = @intval($this->get_var('pid', '', 'int'));
+		//$pid_raw = $this->get_var('pid', null, 'txt'); 
+		//$pid = ($pid_raw === null || $pid_raw === '') ? null : intval($pid_raw);
 		$person_type = $this->get_var('person_type', '', 'txt');
 		$current_user_pid = $this->S['userdata']->pid;
 
@@ -1901,7 +1909,7 @@
 		END)";
 		$paramSQL = array();
 		$addSQL = $addSQLRelations = "";
-		if (!empty($pid)) {
+		if ($pid !== null) {
 			$addSQL .= " AND (pid < 0 OR pid = ?)";
 			$addSQLRelations .= " AND (pid < 0 OR pid = ?)";
 			$paramSQL[] = $pid;
@@ -2410,7 +2418,7 @@
                             $penunjang_filename = "hasil_penunjang/RAD_" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
                         } elseif ($source == 'laboratorium') {
                             $penunjang_filename = "hasil_penunjang/lab/".$reff_id.".pdf";
-			}elseif ($source == 'form_builder' && $reg->fields['ifirm_id'] != 1000 && stripos($title, 'resume medis') !== false && $reg->fields['is_inpatient'] == 't') {
+			}elseif ($source == 'form_builder' && $reg->fields['ifirm_id'] != 1000 && stripos($title, 'resume medis') !== false) {
 			    $penunjang_filename = "hasil_penunjang/resume/" . $reg->fields['no_reg'] . "_" . $reff_id . ".pdf";
 			}else if ($source == 'purchasing'){
 			   // penambahan copy ke tte_po
@@ -2591,11 +2599,11 @@
                 $privy_id = $check_register['data']->data->privy_id;
                 if ($pid) { // Ini untuk kondisi ambil pid dari master data dokter
                     if($check_register['data']->data->status == 'registered' || $check_register['data']->data->matched) {
-												if ($check_register['data']->data->matched) $privy_id = $rs->fields['esign_name'];
+                     if ($check_register['data']->data->matched) $privy_id = $rs->fields['esign_name'];
                         $sql = "UPDATE person SET esign_certified = 't', esign_name = '".$privy_id."' WHERE pid = ".$pid;
-                    } else {
+                     } else {
                         $sql = "UPDATE person SET esign_certified = 'f' WHERE pid = ".$pid;
-                    }
+                     }
                 } else { // Ini untuk kondisi ambil pid dari session userdata yang sedang login
                     if($check_register['data']->data->status == 'registered') {
                         $sql = "UPDATE person SET esign_certified = 't', esign_name = '".$privy_id."' WHERE pid = ".$this->S['userdata']->pid;
@@ -2604,13 +2612,21 @@
                     }
                 }
 
-                $base->dbquery($sql);
+                $res = $base->dbquery($sql);
 
-                $ret = array(
-                    'status' => 'ok',
-                    'msg'    => 'Berhasil cek status',
-                    'data'   => $check_register['data']
-                );
+                if($res){
+                        $ret = array(
+                                'status' => 'ok',
+                                'msg'    => 'Berhasil cek status',
+                                'data'   => $check_register['data']
+                        );
+                }else{
+                        $ret = array(
+                            'status' => 'error',
+                            'data'   => $check_register,
+                            'msg'    => $check_register['msg']
+                        );
+                }
             } else {
                 $ret = array(
                     'status' => 'error',
@@ -2618,6 +2634,7 @@
                     'msg'    => $check_register['msg']
                 );
             }
+ 
 
             echo json_encode($ret);
             exit;
@@ -2678,7 +2695,11 @@
 			}
 		}*/
 
-
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		if ($source == 'print_invoice_kwitansi' || $source == 'print_invoice_cover_letter') {
+			$data_ar = $base->dbquery("SELECT coid,invoice_num FROM gl_ap_ar WHERE gaaid = $reff_id");
+		}
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
@@ -2760,11 +2781,19 @@
 				       $complete_url = $base->kcfg['url'].'print.php?mod=patient_no_auth&cmd=general_consent&mode=view&pid='.$pid.'&iddoc='.$reff_id;	
                 		} else if ($source == 'purchasing') {
                     			$complete_url = $base->kcfg['url'].'cetak.php?mod=print_po_rev_noauth&cmd=print_po&from=esign&po_id='.$reff_id;
-                		}
+                		} else if ($source == 'print_invoice_kwitansi') {
+					$complete_url = $base->kcfg['url'].'cetak.php?mod=report_company_bill_noauth&cmd=print_invoice_kwitansi&gaaid='.$reff_id.'&inv_num='.$data_ar->fields['invoice_num'].'&firm_id='.$data_ar->fields['coid'].'&is_print=t&esign_print=t';
+				}
+				// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+				else if ($source == 'print_invoice_cover_letter') {
+					$complete_url = $base->kcfg['url'].'cetak.php?mod=report_company_bill_noauth&cmd=print_invoice_cover_letter&gaaid='.$reff_id.'&inv_num='.$data_ar->fields['invoice_num'].'&firm_id='.$data_ar->fields['coid'].'&is_print=t&esign_print=t';
+				}
+				// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 				else {
 					$moreData = $this->get_var('moreData', array(), 'txt');
 					$complete_url = $base->kcfg['url'].$moreData['completeUrl'].'&'.http_build_query(array( 'signature' => $signature ));
 				}
+
 				$data_pdf = array(
 					'filename'  => $dir.$filename,
 					'url'  => $complete_url,
@@ -2773,11 +2802,7 @@
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
 				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
-
-			/*	if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
-					copy($dir.$filename, $dir.$penunjang_filename);
-				}*/	
-
+			
 
 				$ok = $res['response']['status'] == 'success';
 			}
@@ -2796,8 +2821,17 @@
 		$reff_id = $this->get_var('reff_id', '', 'int');
 		$regpid = $this->get_var('regpid', '', 'int');
 		$pid = $this->get_var('pid', '', 'int');
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$doc_process = $this->get_var('doc_process', 0, 'int');
+		$source_meterai = $source;
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		if ($doc_process == 2) {
+			$source_meterai = $source . '_meterai';
+		}
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
 		$ok = true;
-		
+
 		if (empty($reff_id)) {
 			die('Error: empty reff_id!');
 		}
@@ -2836,7 +2870,9 @@
 			'title' => $filename,
 			'filename' => $filename,
 			'pdf_location_original' => $dir.$filename,
-			'source' => $source,
+			// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+			'source' => $source_meterai,
+			// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 			'status' => 1,
 			'create_id' => $this->S['userdata']->pid,
 			'create_time' => 'now()',
@@ -2848,7 +2884,9 @@
 			$autosign = 0;
 		}
 
-		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source}' AND reff_id = {$reff_id}");
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source_meterai}' AND reff_id = {$reff_id}");
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
 
 		if (!$rs->EOF) {
 			die('Dokumen Sudah Pernah Dilakukan Request E-Sign dan Tidak Bisa Dilakukan Request E-Sign Ulang!');
@@ -2919,15 +2957,42 @@
 
 		}
 
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$e_meterai = null;
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		if (($doc_process == 3 || $doc_process == 2) && $ok) {
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+			$ok = $pdf_utility->findCoordinate($base, $base->kcfg['url'].$dir.$filename, $reff_id, $this->S['userdata']->esign_configs->driver, 'METERAI');
+			$mxy['x'] = floatval($ok['response']['coordinate'][0]['x']);
+			$mxy['y'] = floatval($ok['response']['coordinate'][0]['y']);
+			$mxy['page'] = intval($ok['response']['coordinate'][0]['page']);
+			if (!$mxy['x'] && !$mxy['y'] && !$mxy['page']) {
+				die('E-Meterai : PDF Coordinate Not Found!');
+			}
+
+			$e_meterai = array(
+				'doc_category' => 'Bukti Pembayaran',
+				'stamp_position' => array(array(
+					'pos_x' => $mxy['x'],
+					'pos_y' => $mxy['y'] + 70,
+					'page' => $mxy['page'],
+					'dimension' => 79.43023251,
+				)),
+			);
+		}
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+
 			if ($ok) {
 				loadClass('esign');
-				
-				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
-				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);	
 
-				if ($upload_result['status'] != 'ok') {	
-					die('Gagal Mengirim Dokumen ke Provider!');
-				}	
+				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
+				// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data, $doc_process, $e_meterai);
+				// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+
+				if ($upload_result['status'] != 'ok') {
+					die('Gagal Mengirim Dokumen ke Provider! ["'.$upload_result['msg'].'"]');
+				}
 			}
 
 			$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
