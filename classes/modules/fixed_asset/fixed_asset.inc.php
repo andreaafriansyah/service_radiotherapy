@@ -2416,7 +2416,7 @@ END AS jml_approvall_write_off_1,
   
   function sub_report_fa($base)/*{{{*/
   {
-   //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+  // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
   
   if ($this->get_var('xls') == 'yes')
   {
@@ -2482,7 +2482,7 @@ END AS jml_approvall_write_off_1,
   }
   
   if($lokasi != '')
-    $addlokasi = " AND LOWER(a.location)='".strtolower($lokasi)."' ";
+    $addlokasi = " AND LOWER(o.id_lokasi)='".strtolower($lokasi)."' ";
   
   $akhir_tanggal = date('Y-m-t',strtotime($last_year.'-'.str_pad($last_month,2,'0',STR_PAD_LEFT).'-01'));
   $sql="SELECT --format_facode(a.gfaid,a.fatid,original_startdate) as facode,
@@ -2659,7 +2659,11 @@ END AS jml_approvall_write_off_1,
   }
 
 
-  $lok = $this->_get_combo_lokasi($base,$lokasi,'lokasi');
+  //$lok = $this->_get_combo_lokasi($base,$lokasi,'lokasi');
+
+  $sql_lok = "SELECT nama_lokasi, id_lokasi FROM lokasi_fixed_asset order by id_lokasi asc";
+  $rs_lok = $base->dbQuery($sql_lok);
+  $lok = $rs_lok->getMenu2('lokasi',$lokasi, true, false, 0,' class="textbox" id="lokasi"');
 
   // PF-224760-TC91946-excel_laporan_aktiva_tetap[AI] START
   $rs_name_raw  = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
