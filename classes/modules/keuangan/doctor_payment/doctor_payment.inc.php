@@ -975,7 +975,9 @@ if ($paypas == 'lunas') {
                              AND COALESCE(z.amount, 0) > 0
                              AND COALESCE(z.amount_paid, 0) >= z.amount                     THEN 100
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
-                             AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0            THEN 0
+			     AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
+				AND (MIN(mybill.bill + mybill.ar) = 0 OR MIN(mybill.tot_bill) = 0)
+				THEN 0
                         WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
                             AND MIN(mybill.sisa_ar) < 100           THEN 100
                         WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
@@ -1075,7 +1077,9 @@ if ($paypas == 'lunas') {
                              AND COALESCE(z.amount, 0) > 0
                              AND COALESCE(z.amount_paid, 0) >= z.amount                     THEN 100
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
-                             AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0            THEN 0
+			     AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
+				AND (MIN(mybill.bill + mybill.ar) = 0 OR MIN(mybill.tot_bill) = 0)
+				THEN 0
                         WHEN MAX(pq.paket_count) > 1 AND mybill.bill = 0
                             AND MIN(mybill.sisa_ar) < 100           THEN 100
                         WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
