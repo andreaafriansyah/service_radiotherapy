@@ -39,7 +39,7 @@ class perujuk_luar extends Doctor
 			$add .= " AND a.tipe_perujuk IN (SELECT rdid FROM referrer_dept WHERE rdid = {$tipe} OR parent_id = {$tipe})";
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 
-		$sql = "SELECT a.*, b.deptname FROM perujuk_luar a, referrer_dept b WHERE a.is_del<>'t' and a.tipe_perujuk=b.rdid {$add} ORDER BY a.tipe_perujuk, lower(a.nama)";
+		$sql = "SELECT a.*, b.deptname, b.code FROM perujuk_luar a, referrer_dept b WHERE a.is_del<>'t' and a.tipe_perujuk=b.rdid {$add} ORDER BY a.tipe_perujuk, lower(a.nama)";
 		$p = new TeraNavbar($base);
 
 		$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
@@ -61,7 +61,7 @@ class perujuk_luar extends Doctor
 		while(!$rs->EOF)
 		{
 			$btn_mapping = '';
-			if(in_array($rs->fields['code'], array('DOKTER','PRIVATE_INSURANCE')))
+			if(in_array($rs->fields['code'], array('DOKTER','PRIVATE_INSURANCE','AGENT')))
 			{
 				$btn_mapping = '<input class="btn btn-small btn-default" type="button" id="bMapping" name="bMapping" value="'.$base->getlang('Mapping Perujuk').'" onclick="NewWindow(\'?mod=popup_perujuk_luar_mapping&cmd=perujuk_luar_mapping&plid_parent='.$rs->fields['plid'].'&'.MYSID.'\',\'mapping_perujuk\',\'900\',\'600\',\'yes\');return false;" />';
 			}
@@ -122,7 +122,7 @@ class perujuk_luar extends Doctor
 			'SUBTIPELABEL' => $base->getlang('Sub Tipe'),
 			'SUBTIPEMAP' => json_encode($subTipeMap),
 			'VSUBTIPE' => $sub_tipe,
-			'MstNamaPerujuk' => $base->getlang('Masterdata Nama Perujuk'),
+			'MstNamaPerujuk' => $base->getlang('Masterdata PIC Komunitas'),
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 		));
 		
@@ -422,14 +422,11 @@ class perujuk_luar extends Doctor
 			die(json_encode($dtJSON));
 		}
 
-		$used = $base->dbGetOne("SELECT COUNT(plrrid) FROM perujuk_luar_registrasi_ref WHERE plnprid = {$plnprid}");
-		if ($used > 0)
-		{
-			$dtJSON['ok'] = false;
-			$dtJSON['msg'] = 'Nama Perujuk ini sudah dipakai di registrasi pasien, tidak bisa dihapus.';
-			die(json_encode($dtJSON));
-		}
-
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// pengecekan "sudah dipakai di registrasi" dihapus - sejak perujuk_luar_registrasi_ref.mnpid
+		// nyimpen mst_nama_perujuk.mnpid langsung (bukan lagi plnprid, FK ke mapping ini), histori
+		// registrasi lama tidak lagi bergantung ke mapping ini, jadi unmapping selalu aman dilakukan.
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 		$base->dbQuery("DELETE FROM perujuk_luar_nama_perujuk_ref WHERE plnprid = {$plnprid}");
 
 		$dtJSON['ok'] = true;

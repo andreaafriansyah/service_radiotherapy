@@ -65,7 +65,7 @@ class mst_nama_perujuk extends masterdata
 		}
 
 		$tpl->assign(array(
-			'LIST'          => $base->getLang('Masterdata Nama Perujuk'),
+			'LIST'          => $base->getLang('Masterdata PIC Komunitas'),
 			'CARI'          => $base->getLang('Cari'),
 			'VNAMA_PERUJUK_KEY' => $nama_perujuk,
 			'Nama_Perujuk'  => $base->getLang('Nama Perujuk'),

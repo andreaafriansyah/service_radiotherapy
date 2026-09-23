@@ -1357,6 +1357,23 @@ class Modules
     if (!$rdid) return null;
     return $base->dbGetOne("SELECT code FROM referrer_dept WHERE rdid = ".intval($rdid));
   }/*}}}*/
+
+  /**
+   * Sama seperti get_referrer_dept_code, tapi kalau $rdid adalah sub tipe (mis. RUMAH SAKIT/PUSKESMAS/
+   * KLINIK/BIDAN di bawah FASKES) yang tidak punya code sendiri, otomatis fallback ambil code milik
+   * parent-nya. Dipakai supaya kategori seperti FASKES tetap kedeteksi walau yang tersimpan/dipilih
+   * sebenarnya adalah sub tipe-nya, bukan rdid FASKES itu sendiri.
+   */
+  function get_effective_referrer_dept_code($base, $rdid)/*{{{*/
+  {
+    $code = $this->get_referrer_dept_code($base, $rdid);
+    if (!empty($code)) return $code;
+
+    $parent_id = $base->dbGetOne("SELECT parent_id FROM referrer_dept WHERE rdid = ".intval($rdid));
+    if ($parent_id) return $this->get_referrer_dept_code($base, $parent_id);
+
+    return null;
+  }/*}}}*/
   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
   function exp2int($exp)

@@ -4953,10 +4953,13 @@ WHERE A.did=0";
 				$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
 				$rec_plrr = array();
 				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
-				// tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
-				$rdid_code = $this->get_referrer_dept_code($base, $rdid);
-				if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
-				else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+				// field kedua disimpan sbg plid_child (DOKTER/PRIVATE_INSURANCE/FASKES) atau mnpid (tipe lain) -
+				// keduanya entitas asli (perujuk_luar.plid / mst_nama_perujuk.mnpid), bukan lagi ID tabel mapping
+				$plid_parent = $this->get_var('plid', '', 'int');
+				$rdid_code = $this->get_effective_referrer_dept_code($base, $rdid);
+				$rec_plrr['plid_parent'] = $plid_parent ? $plid_parent : null;
+				if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE' || $rdid_code == 'FASKES') $rec_plrr['plid_child'] = $plnprid ? $plnprid : null;
+				else $rec_plrr['mnpid'] = $plnprid ? $plnprid : null;
 				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 				$rec_plrr['rdid']    = $rdid;
 				$rec_plrr['regpid']  = $final_regpid;
@@ -6275,10 +6278,13 @@ WHERE A.did=0";
 	      			$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
 	      			$rec_plrr = array();
 	      			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
-	      			// tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
-	      			$rdid_code = $this->get_referrer_dept_code($base, $rdid);
-	      			if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
-	      			else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+	      			// field kedua disimpan sbg plid_child (DOKTER/PRIVATE_INSURANCE/FASKES) atau mnpid (tipe lain) -
+	      			// keduanya entitas asli (perujuk_luar.plid / mst_nama_perujuk.mnpid), bukan lagi ID tabel mapping
+	      			$plid_parent = $this->get_var('plid', '', 'int');
+	      			$rdid_code = $this->get_effective_referrer_dept_code($base, $rdid);
+	      			$rec_plrr['plid_parent'] = $plid_parent ? $plid_parent : null;
+	      			if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE' || $rdid_code == 'FASKES') $rec_plrr['plid_child'] = $plnprid ? $plnprid : null;
+	      			else $rec_plrr['mnpid'] = $plnprid ? $plnprid : null;
 	      			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 	      			$rec_plrr['rdid']    = $rdid;
 	      			$rec_plrr['regpid']  = $final_regpid;
@@ -23571,7 +23577,11 @@ WHERE A.did=0";
 	
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		// hanya kategori Asal Rujukan tingkat atas (bukan sub tipe di bawah FASKES/KOMUNITAS) yang boleh tampil di sini
-		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL order by urutan, rdid");
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// AGENT (code) sengaja tidak boleh dipilih langsung sebagai Asal Rujukan - dia cuma dipakai sebagai
+		// sumber data internal utk field "Nama Agency" ketika Asal Rujukan-nya PRIVATE_INSURANCE
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		$sql_rujuk = $base->dbquery("select deptname,rdid from referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL AND (code IS NULL OR code <> 'AGENT') order by urutan, rdid");
 		// peta rdid => deptname, dipakai JS untuk tahu Tipe apa yang sedang dipilih (FASKES/KOMUNITAS/PERUSAHAAN/dst)
 		$tipe_label_map = array();
 		while (!$sql_rujuk->EOF)
@@ -26509,7 +26519,11 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
 		$dlist = $rs->getMenu2('rujuk_id', $rujuk_id, true, false, 0, 'class="textbox" id="rujuk_id"');
 
 		// Tipe (Asal Rujukan) - hanya kategori tingkat atas yang aktif, sama seperti patient_admit
-		$sql_rujuk = $base->dbquery("select deptname, rdid FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL order by urutan, rdid");
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// AGENT (code) sengaja tidak boleh dipilih langsung sebagai Asal Rujukan - dia cuma dipakai sebagai
+		// sumber data internal utk field "Nama Agency" ketika Asal Rujukan-nya PRIVATE_INSURANCE
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		$sql_rujuk = $base->dbquery("select deptname, rdid FROM referrer_dept WHERE is_active IS TRUE AND parent_id IS NULL AND (code IS NULL OR code <> 'AGENT') order by urutan, rdid");
 		$tipe_label_map = array();
 		while (!$sql_rujuk->EOF)
 		{
@@ -26538,13 +26552,14 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
 
 		// plnprid (mapping Nama Perujuk) terakhir yang tercatat utk registrasi ini, kalau ada
 		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
-		// tipe DOKTER/PRIVATE_INSURANCE: field kedua tersimpan di plrid (perujuk_luar_relasi), bukan plnprid (mst_nama_perujuk)
-		$current_rdid_code = $this->get_referrer_dept_code($base, $current_rdid);
-		if ($current_rdid_code == 'DOKTER' || $current_rdid_code == 'PRIVATE_INSURANCE')
-			$current_plnprid = $base->dbGetOne("SELECT plrid FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
+		// tipe DOKTER/PRIVATE_INSURANCE/FASKES: field kedua tersimpan di plid_child (entitas asli perujuk_luar.plid),
+		// bukan lagi mnpid (mst_nama_perujuk.mnpid)
+		$current_rdid_code = $this->get_effective_referrer_dept_code($base, $current_rdid);
+		if ($current_rdid_code == 'DOKTER' || $current_rdid_code == 'PRIVATE_INSURANCE' || $current_rdid_code == 'FASKES')
+			$current_plnprid = $base->dbGetOne("SELECT plid_child FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
 		else
 		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
-			$current_plnprid = $base->dbGetOne("SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
+			$current_plnprid = $base->dbGetOne("SELECT mnpid FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
 
 		$tpl->assign(array(
 			'REGPID'	=> $regpid,
@@ -26666,9 +26681,11 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
     if ($ok && $rujukan == 2 && $rdid)
     {
         $plnprid = $this->get_var('plnprid', '', 'int');
+        $plid_parent = $this->get_var('plid', '', 'int');
         // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
-        // tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
-        $rdid_code = $this->get_referrer_dept_code($base, $rdid);
+        // field kedua disimpan sbg plid_child (DOKTER/PRIVATE_INSURANCE/FASKES) atau mnpid (tipe lain) -
+        // keduanya entitas asli (perujuk_luar.plid / mst_nama_perujuk.mnpid), bukan lagi ID tabel mapping
+        $rdid_code = $this->get_effective_referrer_dept_code($base, $rdid);
         // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
         $sudah_ada = $base->dbGetOne("SELECT COUNT(plrrid) FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid}");
         if ($sudah_ada < 1)
@@ -26676,8 +26693,9 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
             $rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
             $rec_plrr = array();
             // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
-            if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
-            else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+            $rec_plrr['plid_parent'] = $plid_parent ? $plid_parent : null;
+            if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE' || $rdid_code == 'FASKES') $rec_plrr['plid_child'] = $plnprid ? $plnprid : null;
+            else $rec_plrr['mnpid'] = $plnprid ? $plnprid : null;
             // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
             $rec_plrr['rdid']    = $rdid;
             $rec_plrr['regpid']  = $regpid;
@@ -26688,8 +26706,9 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp')
             $rs_upd = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE regpid = {$regpid} ORDER BY plrrid DESC LIMIT 1");
             $rec_upd = array();
             // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
-            if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_upd['plrid'] = $plnprid ? $plnprid : null;
-            else $rec_upd['plnprid'] = $plnprid ? $plnprid : null;
+            $rec_upd['plid_parent'] = $plid_parent ? $plid_parent : null;
+            if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE' || $rdid_code == 'FASKES') $rec_upd['plid_child'] = $plnprid ? $plnprid : null;
+            else $rec_upd['mnpid'] = $plnprid ? $plnprid : null;
             // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
             $rec_upd['rdid']    = $rdid;
             $base->dbQuery($base->db->getUpdateSQL($rs_upd, $rec_upd));
@@ -33098,14 +33117,15 @@ function sub_person_edit_name($base)/*{{{*/
   									a.referrer_address as rujukan_alm_luar,
   									a.referrer_individu_perujuk as rujukan_individu_perujuk,
   									a.id_perujuk_luar as rujukan_id_perujuk_luar,
-  									CASE WHEN rd.code IN ('DOKTER','PRIVATE_INSURANCE')
-  										THEN (SELECT plrid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
-  										ELSE (SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  									CASE WHEN COALESCE(rd.code, rd_parent.code) IN ('DOKTER','PRIVATE_INSURANCE','FASKES')
+  										THEN (SELECT plid_child FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  										ELSE (SELECT mnpid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
   									END as rujukan_plnprid
   						FROM regpatient a
   								INNER JOIN department b ON b.did=a.current_dept_nr
   								INNER JOIN person c ON c.pid=a.doctor_id
   								LEFT JOIN referrer_dept rd ON rd.rdid = a.rdid
+  								LEFT JOIN referrer_dept rd_parent ON rd_parent.rdid = rd.parent_id
   						WHERE a.pid={$pid} AND a.is_inpatient='f' AND DATE_PART('Day', now() - a.reg_date::timestamptz) < 100 {$whereSql}
   						ORDER BY a.reg_date DESC LIMIT 1";
   		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
@@ -33187,14 +33207,15 @@ function sub_person_edit_name($base)/*{{{*/
   									a.referrer_address as rujukan_alm_luar,
   									a.referrer_individu_perujuk as rujukan_individu_perujuk,
   									a.id_perujuk_luar as rujukan_id_perujuk_luar,
-  									CASE WHEN rd.code IN ('DOKTER','PRIVATE_INSURANCE')
-  										THEN (SELECT plrid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
-  										ELSE (SELECT plnprid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  									CASE WHEN COALESCE(rd.code, rd_parent.code) IN ('DOKTER','PRIVATE_INSURANCE','FASKES')
+  										THEN (SELECT plid_child FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
+  										ELSE (SELECT mnpid FROM perujuk_luar_registrasi_ref WHERE regpid = a.regpid ORDER BY plrrid DESC LIMIT 1)
   									END as rujukan_plnprid
   						FROM regpatient a
   								INNER JOIN department b ON b.did=a.current_dept_nr
   								INNER JOIN person c ON c.pid=a.doctor_id
   								LEFT JOIN referrer_dept rd ON rd.rdid = a.rdid
+  								LEFT JOIN referrer_dept rd_parent ON rd_parent.rdid = rd.parent_id
   						WHERE a.pid={$pid} AND a.is_inpatient='f' {$whereSql}
   						ORDER BY a.reg_date DESC";
   		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END

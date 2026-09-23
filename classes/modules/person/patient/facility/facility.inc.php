@@ -401,10 +401,13 @@ class facility extends patient
 					$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
 					$rec_plrr = array();
 					// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
-					// tipe DOKTER/PRIVATE_INSURANCE: field kedua sekarang relasi perujuk_luar_relasi (plrid), bukan mst_nama_perujuk (plnprid)
-					$rdid_code = $this->get_referrer_dept_code($base, $rdid);
-					if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE') $rec_plrr['plrid'] = $plnprid ? $plnprid : null;
-					else $rec_plrr['plnprid'] = $plnprid ? $plnprid : null;
+					// field kedua disimpan sbg plid_child (DOKTER/PRIVATE_INSURANCE/FASKES) atau mnpid (tipe lain) -
+					// keduanya entitas asli (perujuk_luar.plid / mst_nama_perujuk.mnpid), bukan lagi ID tabel mapping
+					$plid_parent = $this->get_var('plid', '', 'int');
+					$rdid_code = $this->get_effective_referrer_dept_code($base, $rdid);
+					$rec_plrr['plid_parent'] = $plid_parent ? $plid_parent : null;
+					if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE' || $rdid_code == 'FASKES') $rec_plrr['plid_child'] = $plnprid ? $plnprid : null;
+					else $rec_plrr['mnpid'] = $plnprid ? $plnprid : null;
 					// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 					$rec_plrr['rdid']    = $rdid;
 					$rec_plrr['regpid']  = $newregpid;
