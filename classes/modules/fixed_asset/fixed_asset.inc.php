@@ -2502,7 +2502,7 @@ END AS jml_approvall_write_off_1,
                 h.coacode||' - '||h.coaname as coa_depreciation, a.location,
 		a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate,
 		d.nama_gedung, e.nama_lantai, o.nama_lokasi, gl.trans_date,
-		a.kode_spbgb, a.relasi_aset, supp.nama_supp, b.dcccode||'-'||b.dccname as cost_center
+		a.kode_spbgb, a.relasi_aset, supp.nama_supp, b.dcccode||'-'||b.dccname as cost_center,to_char(a.tgl_po, 'DD-MM-YYYY') as tgl_po
             FROM gl_fixed_asset a
                 left join dept_cost_center b on a.dccid=b.dccid
                 left join (
@@ -2608,7 +2608,8 @@ END AS jml_approvall_write_off_1,
       'VNAMALOKASI' => '',
       'VNAMA_SUPPLIER' => '',
       'VKODE_PO' => '',
-      'VRELASI_ASSET' => ''
+      'VRELASI_ASSET' => '',
+      'VTGL_PO'
     ));
     $tpl->parseConcatDynamic('row');
   }
@@ -2647,6 +2648,7 @@ END AS jml_approvall_write_off_1,
       'VKODE_PO' => $rs->fields['kode_spbgb'],
       'VRELASI_ASSET' => $rs->fields['relasi_aset'],
       'VCOST_CENTER' => $rs->fields['cost_center'],
+      'VTGL_PO'      => $rs->fields['tgl_po']
     ));
     $tpl->parseConcatDynamic('row');
     $tot1+=$rs->fields['orig_value'];
@@ -2807,7 +2809,8 @@ END AS jml_approvall_write_off_1,
                    CASE
                      WHEN h.status_terakhir = '0' THEN (h.log_response_terakhir::jsonb->>'message')
                      ELSE ''
-                   END AS alasan_hamster
+		   END AS alasan_hamster
+		   ,to_char(a.tgl_po, 'DD-MM-YYYY') as tgl_po
             FROM gl_fixed_asset a
             LEFT JOIN fixed_asset_type i ON i.fatid = a.fatid
             LEFT JOIN gedung_fixed_asset d ON d.id_gedung = split_part(a.location, '-', 1)
@@ -2896,7 +2899,8 @@ END AS jml_approvall_write_off_1,
           'VTGL_APPROVED'        => $rs->fields['tgl_approved_teramedik'],
           'VTGL_TERIMA_HAMSTER'  => $rs->fields['tgl_terima_hamster'],
           'VSTATUS_HAMSTER'      => $rs->fields['status_hamster'],
-          'VALASAN_HAMSTER'      => $rs->fields['alasan_hamster'],
+	  'VALASAN_HAMSTER'      => $rs->fields['alasan_hamster'],
+	  'VTGL_PO'		 => $rs->fields['tgl_po']
         ));
 
         $tpl->parseConcatDynamic('row');
@@ -2932,6 +2936,7 @@ END AS jml_approvall_write_off_1,
       'TGL_TERIMA_HAMSTER'=> $base->getLang('Tanggal Terima Hamster'),
       'STATUS_HAMSTER'    => $base->getLang('Status'),
       'ALASAN_HAMSTER'    => $base->getLang('Alasan'),
+      'TGL_PO'		  => $base->getLang('Tanggal PO'),
       'FIXED_ASSET_BRIDGING_REPORT' => $base->getLang('LAPORAN BRIDGING AKTIVA TETAP TERAMEDIK VS HAMSTER'),
       'SID'               => MYSID,
       'ASSNO'             => $ass_no,
