@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $base->dbQuery("set statement_timeout=0"); // no timeout
     $base->dbQuery("set work_mem to '1GB'"); // set work memory
 
@@ -893,9 +893,11 @@ $newgroup_by = '';
 $newhaving   = '';
 $addnewwhere = '';
 
+$ifirm_pribadi = "2621,2410";
+ 
 if ($paypas == 'lunas') {
     $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
-
+ 
     $cte_mybill = "cte_mybill AS (
         SELECT x.bpid,
                x.is_final,
@@ -945,9 +947,9 @@ if ($paypas == 'lunas') {
                 ) t
                 GROUP BY t.bpid
             ) ap ON a.bpid = ap.bpid
-
+ 
             UNION ALL
-
+ 
             -- Pembayaran paket (pay_type = 10)
             SELECT a.bpid,
                    a.is_final,
@@ -965,10 +967,11 @@ if ($paypas == 'lunas') {
 	where DATE(xa.bill_date) >= date('".$start."') /*Optimalisasi 23052026*/
         GROUP BY x.bpid, xa.total_amount, xa.total_discount, x.is_final, x.is_closed
     ),";
-
+ 
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
+                             AND c.ifirm_id NOT IN ($ifirm_pribadi)
                              AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
@@ -989,10 +992,10 @@ if ($paypas == 'lunas') {
                              THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
                         ELSE 0
                    END) >= 100"; 
-
+ 
 } elseif ($paypas == 'belum_lunas') {
     $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
-
+ 
     $cte_mybill = "cte_mybill AS (
         SELECT x.bpid,
                x.is_final,
@@ -1048,9 +1051,9 @@ if ($paypas == 'lunas') {
                 ) t
                 GROUP BY t.bpid
             ) ap ON a.bpid = ap.bpid
-
+ 
             UNION ALL
-
+ 
             SELECT a.bpid,
                    a.is_final,
                    a.is_closed,
@@ -1067,10 +1070,11 @@ if ($paypas == 'lunas') {
 	where DATE(xa.bill_date) >= date('".$start."') /*Optimalisasi 23052026*/
         GROUP BY x.bpid, xa.total_amount, xa.total_discount, x.is_final, x.is_closed
     ),";
-
+ 
     $newjoin    = "JOIN cte_mybill mybill ON a.bpid = mybill.bpid";
     $newhaving  = "HAVING (CASE
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
+                             AND c.ifirm_id NOT IN ($ifirm_pribadi)
                              AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
