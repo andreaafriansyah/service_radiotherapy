@@ -1,0 +1,146 @@
+<!-- s: report_log_rme_nasional.html -->
+<script language="javascript">
+  <!-- BEGIN DYNAMIC BLOCK: js -->
+  function do_submit(frm)
+  {
+    link  = '&mydate1='+$("input[name=mydate1]").val();
+    link += '&mydate2='+$("input[name=mydate2]").val();
+    link += '&rm='+$("input[name=rm]").val();
+    link += '&no_reg='+$("input[name=no_reg]").val();
+    link += '&nama_pasien='+$("input[name=nama_pasien]").val();
+    link += '&doc_id='+$("[name=doc_id] option:selected").val();
+    link += '&action='+$("[name=action] option:selected").val();
+    link += '&status_code='+$("[name=status_code] option:selected").val();
+    link += '&tampil=1&{SID}';
+
+    if($("#xls").val()=='t'){
+        window.location.replace('{mod_excel}&is_excel=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);
+    }
+
+    $("#xls").val('');
+  }
+  <!-- END DYNAMIC BLOCK: js -->
+</script>
+<div class="general-container">
+  <!-- BEGIN DYNAMIC BLOCK: search -->
+  <form action="?mod={mod}&cmd=log_rme_nasional" method="post" name="frm" class="forms">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <div>
+          <label>{{Periode}}</label>
+          <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+          <span class="float" style="margin: 5px;">S/D</span>
+          <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{No RM}}</label>
+          <input class="float" type="text" id="rm" name="rm" value="{NO_RM}"/>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{No Registrasi}}</label>
+          <input class="float" type="text" id="no_reg" name="no_reg" value="{NO_REG}"/>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>{{Nama Pasien}}</label>
+          <input class="float" type="text" id="nama_pasien" name="nama_pasien" value="{NAMA_PASIEN}"/>
+        </div>
+      </fieldset>
+      <div class="clear-fix"></div>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Dokter}}</label>
+          {CMBDOKTER}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Aksi}}</label>
+          {CMBACTION}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Status}}</label>
+          {CMBSTATUS}
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+        <input type="hidden" name="xls" id="xls" />
+        <input name="login_button" class="btn btn-primary" type="button" value=" {{Cari}} " onclick="document.frm.login_button.disabled=true;document.frm.login_button.value='PLEASE WAIT ....';do_submit(this);" /> &nbsp;
+        <input type="button" class="btn btn-default" value=" {{Save to excel}} " onclick="javascript:$('#xls').val('t');do_submit(this);" /> &nbsp;
+        <input type="button" class="btn btn-default" value=" {{Close}} " onclick="javascript:window.close();" /> &nbsp;
+    </footer>
+  </form>
+  <!-- END DYNAMIC BLOCK: search -->
+  <table width="100%" class="typ1 strp">
+      <thead>
+        <tr>
+          <th width="1">No</th>
+          <th>Tanggal</th>
+          <th>Aksi</th>
+          <th>No. Rekam Medis</th>
+          <th>Nama Pasien</th>
+          <th>NIK Pasien</th>
+          <th>IHS Pasien</th>
+          <th>No. Registrasi</th>
+          <th>Tgl. Registrasi</th>
+          <th>Jenis Rawat</th>
+          <th>Unit Layanan</th>
+          <th>Nama Dokter</th>
+          <th>IHS Nakes</th>
+          <th>Status</th>
+          <th>Kode Error</th>
+          <th>Pesan</th>
+          <th>Durasi (ms)</th>
+          <th>URL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+          <td style="text-align: center; vertical-align: middle">{no}</td>
+          <td style="vertical-align: middle;">{created_at}</td>
+          <td style="vertical-align: middle;">{action}</td>
+          <td style="vertical-align: middle;">{rm}</td>
+          <td style="vertical-align: middle;">{nama_pasien}</td>
+          <td style="vertical-align: middle;">{nik_pasien}</td>
+          <td style="vertical-align: middle;">{patient_ihs}</td>
+          <td style="vertical-align: middle;">{no_reg}</td>
+          <td style="vertical-align: middle;">{reg_date}</td>
+          <td style="vertical-align: middle;">{jenis_rawat}</td>
+          <td style="vertical-align: middle;">{unit_layanan}</td>
+          <td style="vertical-align: middle;">{nama_dokter}</td>
+          <td style="vertical-align: middle;">{practitioner_ihs}</td>
+          <td style="vertical-align: middle;">{status}</td>
+          <td style="vertical-align: middle;">{error_code}</td>
+          <td>{message}</td>
+          <td style="text-align: right; vertical-align: middle;">{duration_ms}</td>
+          <td>{url}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Total Sukses</td>
+          <td colspan="17">{total_sukses}</td>
+        </tr>
+        <tr>
+          <td>Total Gagal</td>
+          <td colspan="17">{total_gagal}</td>
+        </tr>
+      </tfoot>
+  </table>
+</div>
+<!-- e: report_log_rme_nasional.html -->
