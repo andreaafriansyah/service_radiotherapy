@@ -329,6 +329,107 @@ class SatuSehat extends Modules
   }
 
   /**
+   * Panggil layanan RME Nasional (SSRME) di service satusehat.
+   *
+   * Token dibuat lebih dulu lewat generateToken(), lalu dipakai sebagai Bearer
+   * token saat request ke endpoint. Hasilnya dinormalisasi jadi bentuk seragam
+   * (success, url, message) supaya sisi browser tidak perlu tahu bentuk asli
+   * response service.
+   *
+   * @param object $base
+   * @param string $endpoint
+   * @param int $pid
+   * @param int $doctor_id
+   * @return array
+   */
+  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id)
+  {
+    try {
+      $baseUrl = trim((string) $base->dbGetOne(
+        "select data from configs_rs where confname = 'satusehat_service_url'"
+      ));
+
+      if ($baseUrl === '') {
+        throw new Exception('URL layanan Satusehat (satusehat_service_url) belum dikonfigurasi.');
+      }
+
+      $token = self::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
+
+      if ($token === '') {
+        throw new Exception('Gagal membuat token akses layanan RME Nasional.');
+      }
+
+      $params = array(
+        'pid'       => $pid,
+        'doctor_id' => $doctor_id,
+      );
+
+      $response = self::sent_request($base, $endpoint, $params, 'POST', $baseUrl, false, $token);
+    } catch (Exception $error) {
+      return array('success' => false, 'url' => '', 'message' => $error->getMessage());
+    }
+
+    # saat gagal, sent_request mengembalikan JSON dalam bentuk string
+    if (is_string($response)) {
+      $decoded = json_decode($response);
+
+      if ($decoded !== null) {
+        $response = $decoded;
+      }
+    }
+
+    $url     = self::rme_nasional_pick($response, array('url', 'link', 'consent_url', 'consent_link', 'redirect_url'));
+    $message = self::rme_nasional_pick($response, array('message', 'msg', 'error'));
+
+    if ($url === '') {
+      return array(
+        'success' => false,
+        'url'     => '',
+        'message' => $message !== '' ? $message : 'Layanan RME Nasional tidak mengembalikan tautan.',
+      );
+    }
+
+    return array('success' => true, 'url' => $url, 'message' => $message);
+  }
+
+  /**
+   * Ambil nilai string pertama yang terisi dari response service, termasuk bila
+   * nilainya dibungkus di dalam key "data" atau "metadata".
+   *
+   * @param mixed $response
+   * @param array $keys
+   * @return string
+   */
+  private static function rme_nasional_pick($response, $keys)
+  {
+    if (is_object($response)) {
+      $source = get_object_vars($response);
+    } elseif (is_array($response)) {
+      $source = $response;
+    } else {
+      return '';
+    }
+
+    foreach ($keys as $key) {
+      if (isset($source[$key]) && is_string($source[$key]) && trim($source[$key]) !== '') {
+        return trim($source[$key]);
+      }
+    }
+
+    foreach (array('data', 'metadata') as $wrapper) {
+      if (isset($source[$wrapper])) {
+        $nested = self::rme_nasional_pick($source[$wrapper], $keys);
+
+        if ($nested !== '') {
+          return $nested;
+        }
+      }
+    }
+
+    return '';
+  }
+
+  /**
    * @throws Exception
    */
   protected function get_token($base)

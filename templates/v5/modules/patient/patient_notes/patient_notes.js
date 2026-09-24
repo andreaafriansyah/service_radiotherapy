@@ -734,6 +734,40 @@ var PatientNotes = {
     });
     // E: icare_jkn
 
+    $(document).off('click','#ssrme_open').on('click','#ssrme_open',function(){
+      var btn = $(this);
+      btn.prop('disabled', true);
+
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes',
+        data: {cmd: 'apiRmeNasionalOpen', pid: PID, regpid: REGPID},
+        dataType: 'JSON',
+        error: function() {
+          btn.prop('disabled', false);
+          $.bigBox({
+            title : "Warning",
+            content : "Gagal menghubungi layanan RME Nasional",
+            color : "#E43C3A",
+            icon : "fa fa-warning shake animated"
+          });
+        },
+        success: function(d) {
+          btn.prop('disabled', false);
+
+          if ( d.success ) {
+            NewWindow(d.url, "ssrme", "1200", "1000", "yes");
+          } else {
+            $.bigBox({
+              title : "Warning",
+              content : d.message,
+              color : "#E43C3A",
+              icon : "fa fa-warning shake animated"
+            });
+          }
+        }
+      });
+    });
+
     // B: rencana_kontrol
     $(document).off('click','#rencana_kontrol').on('click','#rencana_kontrol',function(){
       	var sep = $(this).attr('data-sep');
