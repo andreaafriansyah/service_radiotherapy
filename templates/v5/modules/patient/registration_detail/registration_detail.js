@@ -26,6 +26,35 @@ var RegistrationDetail = {
 	},
 
 	initEvent: function() {
+
+		$(document).off('click', '#ssrme_consent_link').on('click', '#ssrme_consent_link', function(e){
+			/* tombol ada di dalam header widget, cegah widget ikut ter-collapse */
+			e.stopPropagation();
+
+			var btn = $(this);
+			btn.prop('disabled', true);
+
+			$.ajax({
+				type: "GET",
+				url: _PATH+'/modules/patient/registration_detail',
+				data: {cmd:'apiRmeNasionalConsentLink', pid:_PID, regpid:_REGPID},
+				dataType: "json",
+				error: function(){
+					btn.prop('disabled', false);
+					alert('Gagal menghubungi layanan RME Nasional');
+				},
+				success: function(data){
+					btn.prop('disabled', false);
+
+					if ( data.success ) {
+						NewWindow(data.url, 'ssrme_consent', '1200', '800', 'yes');
+					} else {
+						alert(data.message);
+					}
+				}
+			});
+		});
+
 		  //[TID: 57596]>
   $(document).off('click', '#newPatientLabel').on('click', '#newPatientLabel', function(){
         /*$("#myModal").modal({

@@ -906,6 +906,15 @@
       ));
       //E: icare_jkn
 
+      # tombol SATUSEHAT RME hanya untuk DPJP registrasi ini, admin (pid 1) tetap boleh
+      $user_pid   = $this->S['userdata']->pid;
+      $show_ssrme = $user_pid == 1 || ( $doc_dpjp > 0 && $user_pid == $doc_dpjp );
+
+      $tpl->assign(array(
+        'DIS_SSRME_OPEN' => $show_ssrme ? '' : 'none',
+        'ICON_SSRME'     => $base->kcfg['relpath'] . 'images/icon_satusehat.png',
+      ));
+
 			$sq_ages = "SELECT DATE_PART('year', AGE(a.date_birth)) as umur
               FROM person a
               WHERE a.pid = $pid";
@@ -977,6 +986,28 @@
             </script>";
 
       $tpl->echoParsedPage();
+    }
+
+    function sub_apiRmeNasionalOpen($base)
+    {
+      $pid    = $this->get_var('pid', 0, 'int');
+      $regpid = $this->get_var('regpid', 0, 'int');
+
+      $reg_doctor_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = " . $regpid);
+      $user_pid      = $this->S['userdata']->pid;
+
+      if ( !$reg_doctor_id ) {
+        die(json_encode(array('success'=>false, 'url'=>'', 'message'=>'Registrasi ini belum punya dokter penanggung jawab.')));
+      }
+
+      # akses hanya untuk DPJP registrasi ini, admin (pid 1) tetap boleh
+      if ( $user_pid != 1 && $user_pid != $reg_doctor_id ) {
+        die(json_encode(array('success'=>false, 'url'=>'', 'message'=>'Hanya DPJP registrasi ini yang dapat membuka SATUSEHAT RME.')));
+      }
+
+      loadClass('modules.satusehat');
+
+      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/open', $pid, $reg_doctor_id)));
     }
 
     function sub_apiGetLogRevisi($base)
