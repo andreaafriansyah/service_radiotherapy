@@ -683,6 +683,11 @@ var PatientNotes = {
 
                         autosize();
                       });
+
+                      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                      /* Prognosis Term ikut tersalin -> tampilkan lagi barisnya di Lainnya (ASSESMENT) */
+                      PatientNotes.setPrognosisSoapLine();
+                      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
                     }else{
 											alert('history soap terakhir belum ada');
 										}
@@ -7209,13 +7214,49 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
     });
   },
 
+  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+  /*
+   * Tampilkan baris "KODE - DISPLAY NAME" Prognosis Term di field Lainnya (ASSESMENT)
+   * berdasarkan isi hidden PROGNOSIS_CODE / PROGNOSIS_TXT. Dipakai setelah data SOAP
+   * diisi dari sumber lain (History SOAP / Template SOAP), bukan dari popup.
+   */
+  setPrognosisSoapLine: function(){
+    var kode = $('textarea[name=PROGNOSIS_CODE]').val();
+    var nama = $('textarea[name=PROGNOSIS_TXT]').val();
+
+    if ( !kode || !nama ) return;
+
+    var kode_nama  = kode + ' - ' + nama;
+    var el_lainnya = $('textarea[data-group=assesment][name=OTHER]');
+    var lainnya    = el_lainnya.val() || '';
+
+    /* jangan dobel kalau barisnya sudah ada */
+    if ( $.inArray(kode_nama, lainnya.split('\n')) != -1 ) return;
+
+    var txt_lainnya = lainnya.trim() ? lainnya.replace(/\s+$/, '') + '\n' + kode_nama : kode_nama;
+
+    el_lainnya.val(txt_lainnya).trigger('input');
+
+    PatientNotes.saveTempdata('assesment', 'OTHER', txt_lainnya);
+  },
+  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
   /* myTask_template_soap */
-  setSoapValFromTemplate: function(cchpi,pmh,psh,sub_other,pexam,sexam,obser,obj_other,problem,pnote,ass_other,advice,pla_other,o_lainnya,diag_freetext,a_lainnya,target){
+  setSoapValFromTemplate: function(cchpi,pmh,psh,sub_other,pexam,sexam,obser,obj_other,problem,pnote,ass_other,advice,pla_other,o_lainnya,diag_freetext,a_lainnya,target,cchpi_ss){
     if ( atob(cchpi) ) {
       // $('#CCHPI').editable('setValue',atob(cchpi));
       $('textarea[name=CCHPI]').text(atob(cchpi));
       PatientNotes.saveTempdata('subjective', 'CCHPI', atob(cchpi));
     }
+
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+    /* cchpi_ss dikirim belakangan supaya template SOAP lama (tanpa argumen ini) tetap jalan */
+    if ( cchpi_ss && atob(cchpi_ss) ) {
+      $('#CCHPI_SS').editable('setValue', atob(cchpi_ss));
+      $('textarea[name=CCHPI_SS]').text(atob(cchpi_ss));
+      PatientNotes.saveTempdata('subjective', 'CCHPI_SS', atob(cchpi_ss));
+    }
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
     if ( atob(pmh) ) {
       // $('#PMH').editable('setValue',atob(pmh));

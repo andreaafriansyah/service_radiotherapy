@@ -11634,7 +11634,11 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
       while ( !$r->EOF )
       {
-        if ( $r->fields['data_id'] && ($r->fields['tipe'] != 'alg' && $r->fields['tipe'] != 'icd') )
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+        // 'keluhan_ss' ikut dikecualikan seperti 'alg' & 'icd': barisnya punya data_id, tapi bukan
+        // order penunjang. Kalau masuk ke bucket ORDERLIST, isinya ikut tertulis ke kolom Instruksi.
+        if ( $r->fields['data_id'] && ($r->fields['tipe'] != 'alg' && $r->fields['tipe'] != 'icd' && $r->fields['tipe'] != 'keluhan_ss') )
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
         {
           $data[$r->fields['grup']]['ORDERLIST'][$r->fields['tipe']][] = $r->fields['data_text'] . "\n";
         }
@@ -12857,6 +12861,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
 				$list_mandatory->moveNext();
 		  }
+
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+			// Keluhan Utama SNOMED CT & Prognosis Term sengaja tidak didaftarkan di list_konten_soap
+			// (biar tidak ikut jadi field mandatory saat simpan SOAP), jadi diambil manual di sini
+			$subjective['CCHPI_SS']      = getContents($r->fields['subjective'], '[CCHPI_SS]', '[/CCHPI_SS]');
+			$assesment['PROGNOSIS_CODE'] = getContents($r->fields['assesment'], '[PROGNOSIS_CODE]', '[/PROGNOSIS_CODE]');
+			$assesment['PROGNOSIS_TXT']  = getContents($r->fields['assesment'], '[PROGNOSIS_TXT]', '[/PROGNOSIS_TXT]');
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
 		 }else{
 			 $success = false;
