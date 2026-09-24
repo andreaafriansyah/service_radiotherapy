@@ -378,7 +378,7 @@ class SatuSehat extends Modules
       }
     }
 
-    $url     = self::rme_nasional_pick($response, array('url', 'link', 'consent_url', 'consent_link', 'redirect_url'));
+    $url     = self::rme_nasional_pick($response, array('url', 'link', 'consent_url', 'consent_link', 'redirect_url','verificationUrl','shlinkUrl'));
     $message = self::rme_nasional_pick($response, array('message', 'msg', 'error'));
 
     if ($url === '') {
@@ -810,21 +810,21 @@ class SatuSehat extends Modules
     // simpan static kode kfa-poa, nama barang, & exp-date langsung
     // dari sisi satusehat console tinggal mapping ulang
     $kode_vaksin = $base->dbQuery("
-			SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
-                		cc.nama_brg     AS label,
- 		           	aa.reff_date    AS expire
-			FROM inventory_daily aa
-				INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
-				INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
-               		 WHERE cc.kode_benbrg = 'M017'
-                		AND NULLIF(cc.kfa_poa, '') IS NOT NULL
-				AND date(aa.trans_date) <= date('now()')
-                    		AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
-                    		AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
-                    		AND aa.gttid IS NOT NULL
-                	GROUP BY aa.kode_brg, cc.kfa_poa, cc.nama_brg, aa.reff_date  
-                	--HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
-			ORDER BY aa.kode_brg, aa.reff_date asc");
+                        SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
+                                cc.nama_brg     AS label,
+                                aa.reff_date    AS expire
+                        FROM inventory_daily aa
+                                INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
+                                INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
+                         WHERE cc.kode_benbrg = 'M017'
+                                AND NULLIF(cc.kfa_poa, '') IS NOT NULL
+                                AND date(aa.trans_date) <= date('now()')
+                                AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
+                                AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
+                                AND aa.gttid IS NOT NULL
+                        GROUP BY aa.kode_brg, cc.kfa_poa, cc.nama_brg, aa.reff_date
+                        --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
+                        ORDER BY aa.kode_brg, aa.reff_date DESC"); 
 
     $kode_dosis = $base->dbQuery("SELECT
         msu.msuid AS value,
