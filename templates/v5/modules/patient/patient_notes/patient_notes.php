@@ -1007,7 +1007,7 @@
 
       loadClass('modules.satusehat');
 
-      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/open', $pid, $reg_doctor_id)));
+      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/open', $pid, $reg_doctor_id, $regpid)));
     }
 
     function sub_apiGetLogRevisi($base)
