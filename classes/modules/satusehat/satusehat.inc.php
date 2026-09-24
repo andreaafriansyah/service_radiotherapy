@@ -80,6 +80,7 @@ class SatuSehat extends Modules
         [
           'Laporan Log Satusehat' => '?mod=satusehat_report&cmd=log_satu_sehat&' . MYSID,
           'Grafik Log Satusehat' => '?mod=satusehat_report&cmd=dashboard_log_satu_sehat&' . MYSID,
+          'Laporan Log RME Nasional' => '?mod=satusehat_report&cmd=log_rme_nasional&' . MYSID,
         ]
       ],
       'Monitoring Dashboard Implementasi Satusehat' => [
@@ -340,9 +341,10 @@ class SatuSehat extends Modules
    * @param string $endpoint
    * @param int $pid
    * @param int $doctor_id
+   * @param int $regpid
    * @return array
    */
-  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id)
+  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id, $regpid = 0)
   {
     try {
       $baseUrl = trim((string) $base->dbGetOne(
@@ -362,6 +364,7 @@ class SatuSehat extends Modules
       $params = array(
         'pid'       => $pid,
         'doctor_id' => $doctor_id,
+        'regpid'    => $regpid,
       );
 
       $response = self::sent_request($base, $endpoint, $params, 'POST', $baseUrl, false, $token);
@@ -378,7 +381,7 @@ class SatuSehat extends Modules
       }
     }
 
-    $url     = self::rme_nasional_pick($response, array('url', 'link', 'consent_url', 'consent_link', 'redirect_url'));
+    $url     = self::rme_nasional_pick($response, array('url', 'link', 'consent_url', 'consent_link', 'redirect_url','verificationUrl','shlinkUrl'));
     $message = self::rme_nasional_pick($response, array('message', 'msg', 'error'));
 
     if ($url === '') {

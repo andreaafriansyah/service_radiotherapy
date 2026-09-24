@@ -3,6 +3,7 @@ CREATE TABLE log_rme_nasional (
     action               VARCHAR(10)  NOT NULL,          -- 'chl' = consent link, 'shl' = buka RME
     pid                  VARCHAR(30)  NOT NULL,
     doctor_id            VARCHAR(30)  NOT NULL,
+    regpid               INTEGER,                        -- registrasi asal permintaan, dipakai Laporan Log RME Nasional
     patient_ihs          VARCHAR(50),
     practitioner_ihs     VARCHAR(50),
     organization_id      VARCHAR(50),
@@ -23,3 +24,8 @@ CREATE TABLE log_rme_nasional (
 CREATE INDEX idx_log_rme_nasional_pid        ON log_rme_nasional (pid, created_at);
 CREATE INDEX idx_log_rme_nasional_doctor     ON log_rme_nasional (doctor_id, created_at);
 CREATE INDEX idx_log_rme_nasional_created_at ON log_rme_nasional (created_at);
+CREATE INDEX idx_log_rme_nasional_regpid     ON log_rme_nasional (regpid);
+
+-- Permissions
+ALTER TABLE public.log_rme_nasional
+  OWNER TO terakorp;
