@@ -2723,6 +2723,214 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
 /*=============================================================================================== END SETUP ICD / DIAGNOSIS =============================================*/
 
+// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+/*=================================================================================== SETUP KELUHAN UTAMA SNOMED CT ============================================*/
+    /* MODAL KELUHAN UTAMA SNOMED CT */
+    $(document).off('click', '#CCHPI_SS').on('click', '#CCHPI_SS', function(){
+
+      $(this).editable('toggle');
+
+      openModal('tplModalKeluhanSS');
+      $('#myModal .modal-dialog').removeAttr('style');
+
+      /* ambil data dari temp_soap_data */
+      $.get(_PATH + '/modules/patient/patient_notes', {cmd: 'getTempSoapData', regpid: REGPID, tipe: 'keluhan_ss'}, function(data){
+        if ( data.success ) {
+          var list = $('#selectedKeluhanSS tbody');
+          $.each(data.data, function(k, v){
+            var tr  = '<tr id="rowks-'+v.data_id+'">';
+                tr += '<input type="hidden" id="ksid" value="'+ v.data_id +'" />';
+                tr += '<td>'+ v.data_text +'</td>';
+                tr += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteKeluhanSS" row-id="'+v.data_id+'"></i> </td>';
+                tr += '</tr>';
+
+            $(tr).prependTo(list);
+          });
+        }
+      }, 'JSON');
+
+      /* init autocomplete keluhan SNOMED CT */
+      $('#search_keluhan_ss').autocomplete({
+        autoFocus: true,
+        minLength: 2,
+        appendTo: '#myModal #keluhanSSForm',
+        source: function(req, res) {
+          $.ajax({
+            url: _PATH + '/modules/patient/patient_notes/',
+            data: {cmd: 'apiGetKeluhanSnomed', param: req.term, JWT: _JWT},
+            dataType: 'JSON',
+            success: function(data) {
+              res(data);
+            }
+          });
+        },
+        select: function(ev, ui) {
+          ev.preventDefault();
+
+          var list = $('#selectedKeluhanSS tbody');
+
+          /* cek jika keluhan sudah ditambahkan agar tidak double input */
+          if ( $(list).find('tr[id="rowks-'+ui.item.id+'"]').length > 0 ) {
+            $.bigBox({
+              title : "Keluhan sudah diinputkan",
+              content : ui.item.value + " sudah ada didalam list",
+              color : "#E43C3A",
+              icon : "fa fa-warning shake animated"
+            });
+          } else {
+            var tr  = '<tr id="rowks-'+ui.item.id+'">';
+                tr += '<input type="hidden" id="ksid" value="'+ ui.item.id +'" />';
+                tr += '<td>'+ ui.item.value +'</td>';
+                tr += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteKeluhanSS" row-id="'+ui.item.id+'"></i> </td>';
+                tr += '</tr>';
+
+            $(tr).prependTo(list);
+          }
+
+          $(this).val('');
+          $(this).removeClass("ui-autocomplete-loading");
+          return false;
+        }
+      });
+
+      return false;
+    });
+
+    /* HAPUS KELUHAN SNOMED CT DARI LIST (temp_soap_data disinkronkan saat tombol Save ditekan) */
+    $(document).off('click', '#deleteKeluhanSS').on('click', '#deleteKeluhanSS', function(){
+      $('tr[id=rowks-'+$(this).attr('row-id')+']').remove();
+      return false;
+    });
+
+    /* SIMPAN KELUHAN SNOMED CT KE SOAP */
+    $(document).off('click', '#inputKeluhanSS').on('click', '#inputKeluhanSS', function(){
+
+      $('#search_keluhan_ss').autocomplete('destroy');
+
+      var list     = $('#selectedKeluhanSS tbody tr');
+      var checksum = $('#checksum').val();
+      var txt      = '';
+
+      if ( list.length > 0 )
+      {
+        var ids   = [];
+        var namas = {};
+
+        $.each(list, function(){
+          var kode_nama = $(this).find('td:first').html().trim();
+          var ksid      = $(this).find('#ksid').val();
+
+          txt += kode_nama + '\n';
+
+          ids.push(ksid);
+          namas[ksid] = kode_nama;
+        });
+
+        $.get(_PATH + '/modules/patient/patient_notes', {
+          cmd: 'saveTempDataSoapArray',
+          regpid: REGPID,
+          tipe: 'keluhan_ss',
+          id: ids,
+          text: namas,
+          checksum: checksum
+        }, function(d){
+          if ( d.success ) $('#checksum').text(d.checksum);
+        }, 'json');
+      }
+      else
+      {
+        $.get(_PATH + '/modules/patient/patient_notes', {
+          cmd: 'deleteTempDataSoap',
+          regpid: REGPID,
+          tipe: 'keluhan_ss',
+          checksum: checksum,
+          JWT: _JWT
+        }, function(d){
+          if ( d.success ) $('#checksum').text(d.checksum);
+        }, 'json');
+      }
+
+      $('#CCHPI_SS').editable('setValue', txt);
+      $('textarea[name=CCHPI_SS]').val(txt).text(txt);
+
+      PatientNotes.saveTempdata($('#CCHPI_SS').attr('data-group'), 'CCHPI_SS', txt);
+      closeModal();
+    });
+
+    /* cancel input keluhan SNOMED CT */
+    $(document).off('click', '#cancelKeluhanSS').on('click', '#cancelKeluhanSS', function(){
+      $('#search_keluhan_ss').autocomplete('destroy');
+    });
+/*=============================================================================== END SETUP KELUHAN UTAMA SNOMED CT ============================================*/
+
+
+/*=========================================================================================== SETUP PROGNOSIS TERM ============================================*/
+    /* MODAL PROGNOSIS TERM */
+    $(document).off('click', '#PROGNOSIS_TERM').on('click', '#PROGNOSIS_TERM', function(){
+
+      openModal('tplModalPrognosis');
+      $('#myModal .modal-dialog').removeAttr('style');
+
+      /* set nilai yang sudah dipilih sebelumnya.
+         Sengaja TIDAK pakai select2: di dalam .smart-form, rule .smart-form .select select{display:block}
+         menang atas .select2-hidden-accessible{display:none} (tanpa !important) sehingga select asli
+         ikut tampil berdampingan dengan widget select2 (kelihatan dobel). Opsinya cuma 4, native select sudah cukup. */
+      $('#prognosis_term_sel').val($('textarea[name=PROGNOSIS_CODE]').val());
+
+      return false;
+    });
+
+    /* SIMPAN PROGNOSIS TERM KE SOAP */
+    $(document).off('click', '#inputPrognosis').on('click', '#inputPrognosis', function(){
+
+      var kode = $('#prognosis_term_sel').val();
+
+      if ( !kode ) {
+        $.bigBox({
+          title : "Prognosis Term belum dipilih",
+          content : "Prognosis Term wajib diisi",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+        return false;
+      }
+
+      /* option value = kode, text = "KODE - DISPLAY NAME" */
+      var kode_nama = $('#prognosis_term_sel option:selected').text().trim();
+      var nama      = kode_nama.substring(kode_nama.indexOf('-') + 1).trim();
+
+      /* semua kemungkinan baris prognosis, dipakai untuk membuang pilihan lama dari Lainnya */
+      var baris_prognosis = [];
+      $('#prognosis_term_sel option').each(function(){
+        if ( $(this).val() ) baris_prognosis.push($(this).text().trim());
+      });
+
+      /* buang baris prognosis lama dari Lainnya (ASSESMENT), lalu tambahkan yang baru */
+      var el_lainnya = $('textarea[data-group=assesment][name=OTHER]');
+      var sisa       = [];
+
+      $.each((el_lainnya.val() || '').split('\n'), function(k, v){
+        if ( v.trim() != '' && $.inArray(v.trim(), baris_prognosis) == -1 ) sisa.push(v);
+      });
+
+      sisa.push(kode_nama);
+
+      var txt_lainnya = sisa.join('\n');
+
+      el_lainnya.val(txt_lainnya).trigger('input');
+
+      $('textarea[name=PROGNOSIS_CODE]').val(kode).text(kode);
+      $('textarea[name=PROGNOSIS_TXT]').val(nama).text(nama);
+
+      PatientNotes.saveTempdata('assesment', 'OTHER', txt_lainnya);
+      PatientNotes.saveTempdata('assesment', 'PROGNOSIS_CODE', kode);
+      PatientNotes.saveTempdata('assesment', 'PROGNOSIS_TXT', nama);
+
+      closeModal();
+    });
+/*======================================================================================= END SETUP PROGNOSIS TERM ============================================*/
+// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
 
 /*=================================================================================================== SETUP ORDER =============================================*/
     /* ORDER MODAL */
@@ -6962,7 +7170,9 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
-                  }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
+                  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                  }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI' || x == 'CCHPI_SS') {
+                  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 		                ada_sess_alergi = true;
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);

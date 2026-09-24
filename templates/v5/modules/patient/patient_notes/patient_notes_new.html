@@ -1205,6 +1205,13 @@ function setupTidakAdaAlergi(el){
     <h5 class="text-success no-margin font-md"><strong>{|sub_text|}</strong></h5>            
             <div class="more">{|data_subjective|}</div>
     
+            {|#cc_hpi_ss|}
+              <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START -->
+              <strong class="font-sm text-primary">{{Keluhan Utama SNOMED CT}} :</strong>
+              <div class="more">{|data_cc_hpi_ss|}</div>
+              <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END -->
+            {|/cc_hpi_ss|}
+
             {|#cc_hpi|}
               <strong class="font-sm text-primary">Keluhan Utama :</strong>
               <div class="more">{|data_cc_hpi|}</div>
@@ -1783,7 +1790,13 @@ function setupTidakAdaAlergi(el){
           <table class="table-bordered" width="100%">
             <tr>
               <td style="{mandskeluhanutama}" class="padding-5" width="30%" valign="top" bgcolor="#B1D6F9"><b> {{Keluhan Utama}}  </b></td>
-              <td class="padding-5" valign="middle" colspan="2">
+              <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START -->
+              <td class="padding-5" valign="middle">
+                <a data-tpl="<textarea data-tabposition='1'></textarea>" data-tabposition="1" class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="CCHPI_SS" data-ifirm="{VIFIRM}"><i>(+) {{Keluhan Utama SNOMED CT}}</i></a>
+                <textarea name="CCHPI_SS" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+              </td>
+              <td class="padding-5" valign="middle">
+              <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END -->
                 <textarea class="editableform" onInput="autosize();" onchange=" PatientNotes.saveTempdata('subjective','CCHPI',this.value);" name="CCHPI"  data-kt-autosize="true" rows="1" placeholder="..." style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%" data-tabposition="1" data-group="subjective" data-regpid="{REGPID}" id="CCHPI" data-ifirm="{VIFIRM}"></textarea>
                <!--  <a data-tpl="<textarea data-tabposition='1'></textarea>" data-tabposition="1" class="pointer inputSOAP" data-group="subjective" data-regpid="{REGPID}" id="CCHPI" data-ifirm="{VIFIRM}"></a> -->
                 <!-- <textarea name="CCHPI" data-group="subjective" class="hidden" data-ifirm="{VIFIRM}"></textarea> -->
@@ -1936,8 +1949,18 @@ function setupTidakAdaAlergi(el){
               </td>
             </tr>
             <tr>
-              <td style="{mandalainnya}" class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Lainnya}}</b></td>
+              <td style="{mandalainnya}" class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Lainnya}}</b>
+                <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START -->
+                <div class="margin-top-5">
+                  <a class="pointer text-primary" id="PROGNOSIS_TERM"><i class="fa fa-plus"></i> {{Prognosis Term}}</a>
+                </div>
+                <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END -->
+              </td>
               <td class="padding-5" valign="top">
+                <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START -->
+                <textarea name="PROGNOSIS_CODE" data-group="assesment" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+                <textarea name="PROGNOSIS_TXT" data-group="assesment" class="hidden" data-ifirm="{VIFIRM}"></textarea>
+                <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END -->
                 <textarea class="editableform" onInput="autosize();" onchange=" PatientNotes.saveTempdata('assesment','OTHER',this.value);" name="OTHER"  data-kt-autosize="true" rows="1" placeholder="..." style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%" data-tabposition="15"  data-group="assesment" data-regpid="{REGPID}" id="A_LAINNYA" data-ifirm="{VIFIRM}"></textarea>
                 <!-- <a data-tpl="<textarea data-tabposition='15'></textarea>" data-tabposition="15"  class="pointer inputSOAP" data-group="assesment" data-regpid="{REGPID}" id="A_LAINNYA" data-ifirm="{VIFIRM}"></a> -->
                 <!-- <textarea name="A_LAINNYA" data-group="assesment" class="hidden" data-ifirm="{VIFIRM}"></textarea> -->
@@ -2247,6 +2270,68 @@ function setupTidakAdaAlergi(el){
     </div>
   </div>
 </template>
+
+<!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START -->
+<template id="tplModalKeluhanSS">
+  <div class="modal-body">
+    <div class="smart-form">
+      <header class="form-header">{{Keluhan Utama SNOMED CT}}</header>
+      <div class="font-sm margin-bottom-10" id="keluhanSSForm">
+        <b> {{Ketikan nama keluhan utama SNOMED CT}} </b>
+        <label class="input margin-bottom-10">
+          <input type="text" id="search_keluhan_ss">
+        </label>
+      </div>
+      <div class="clearfix margin-10v"></div>
+      <div class="row">
+        <section class="col col-lg-12 col-xs-12">
+          <label class="font-xs txt-color-blueLight"><b>{{Keluhan yang dipilih}}</b></label>
+          <label class="table">
+            <table width="100%" class="table" id="selectedKeluhanSS">
+              <thead>
+                <tr>
+                  <td width="90%" class="padding-5v">{{Kode / Nama}}</td>
+                  <td>{{Hapus}}</td>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </label>
+        </section>
+      </div>
+
+      <footer>
+        <button class="btn btn-primary font-xs" id="inputKeluhanSS"> {{Save}} </button>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="cancelKeluhanSS"> {{Cancel}} </button>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<template id="tplModalPrognosis">
+  <div class="modal-body">
+    <div class="smart-form">
+      <header class="form-header">{{Prognosis Term}}</header>
+      <div class="row padding-10">
+        <section class="col col-lg-12 col-xs-12">
+          <label class="font-xs txt-color-blueLight"><b>{{Prognosis Term}} <span class="text-danger">*</span></b></label>
+          <label class="select">
+            <select id="prognosis_term_sel">
+              <option value="">-- {{Pilih Prognosis Term}} --</option>
+              {opt_prognosis_term}
+            </select> <i></i>
+          </label>
+        </section>
+      </div>
+
+      <footer>
+        <button class="btn btn-primary font-xs" id="inputPrognosis"> {{Save}} </button>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="cancelPrognosis"> {{Cancel}} </button>
+      </footer>
+    </div>
+  </div>
+</template>
+<!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END -->
 
 <template id="tplModalAlergi">
   <div class="modal-body smart-form">
