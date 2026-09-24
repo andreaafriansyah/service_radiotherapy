@@ -263,6 +263,14 @@ class formula extends Modules
 		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		if ($tipe == '') $judul = $base->getLang('Template Resep Manual');
 
+		if ($tipe == 'cathlab') {
+                        $vmod = 'doctor_template';
+                } else if (empty($tipe)) {
+                        $vmod = 'formula_resep_manual';
+                } else {
+                        $vmod = 'formula_obat';
+                }
+
 		$tpl->assign(array(
 			'row'				=> '',
 			'TYPE'				=> $tipe,
@@ -283,7 +291,7 @@ class formula extends Modules
 			'Batal'				=> $base->getLang('Batal'),
 			'Dokter'			=> $base->getLang('Dokter'),
 			'VRAD'				=> $tipe == 'rad' || $tipe == 'rdt' ? '' : 'style="display: none;"',
-			'VMOD'          => ($tipe) == ''?'formula_resep_manual':'formula_obat',
+			'VMOD'          => $vmod,
 		));
 
 		$this->tpl = $tpl;
@@ -323,7 +331,7 @@ class formula extends Modules
 		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
 		if ($tipe == 'cathlab')
 		{
-			$mod = 'formula_obat';
+			$mod = 'doctor_template';
 			$data['is_cathlab'] = 't';
 		}
 		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
@@ -492,7 +500,15 @@ class formula extends Modules
 		$pilih = $this->get_var('pilih', '', 'string');
 		$target_id = $this->get_var('target_id', '', 'string');
 		$tpl->assign(array('PILIH' => $pilih, 'TARGET_ID' => $target_id, 'DISP_MANAGE' => ($pilih == '1') ? 'none' : ''));
-		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+		/* FT-241456-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
+		if ($tipe == 'cathlab') {
+			$vmod = 'doctor_template';
+		} else if (empty($tipe)) {
+			$vmod = 'formula_resep_manual';
+		} else {
+			$vmod = 'formula_obat';
+		}
 
 		while(!$rs->EOF)
 		{
@@ -540,16 +556,15 @@ class formula extends Modules
 			}
 			else
 			{
-				$vmod_row = (empty($tipe)) ? 'formula_resep_manual' : 'formula_obat';
 				$vtipe_row = (empty($tipe)) ? '' : $tipe;
-				$btn_aksi = '<input class="btn btn-small btn-default" type="button" name="Button" value="Ubah"  onClick="window.location.replace(\'?mod='.$vmod_row.'&cmd=formula_ubah&tipe='.$vtipe_row.'&fobid='.$rs->fields['fobid'].'&doc_id='.$rs->fields['doc_id'].'&'.MYSID.'\');">'
-					. '<input class="btn btn-small btn-default" type="button" name="Button2" value="'.$base->getLang('Hapus').'"  onClick="if(window.confirm(\''.$base->getLang('Hapus formula').' ?\')){window.location.replace(\'?mod='.$vmod_row.'&cmd=formula_hapus&tipe='.$vtipe_row.'&fobid='.$rs->fields['fobid'].'&'.MYSID.'\');}else{return false;}" />';
+				$btn_aksi = '<input class="btn btn-small btn-default" type="button" name="Button" value="Ubah"  onClick="window.location.replace(\'?mod='.$vmod.'&cmd=formula_ubah&tipe='.$vtipe_row.'&fobid='.$rs->fields['fobid'].'&doc_id='.$rs->fields['doc_id'].'&'.MYSID.'\');">'
+					. '<input class="btn btn-small btn-default" type="button" name="Button2" value="'.$base->getLang('Hapus').'"  onClick="if(window.confirm(\''.$base->getLang('Hapus formula').' ?\')){window.location.replace(\'?mod='.$vmod.'&cmd=formula_hapus&tipe='.$vtipe_row.'&fobid='.$rs->fields['fobid'].'&'.MYSID.'\');}else{return false;}" />';
 			}
 			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
 			$tpl->assignDynamic('row',array(
 				'FOBID'		=> $rs->fields['fobid'],
-				'VMOD'		=> (empty($tipe))?'formula_resep_manual':'formula_obat',
+				'VMOD'		=> $vmod,
 				'VTITLE'	=> trim($rs->fields['title']),
 				'VTIPE'		=> (empty($tipe))?'':$tipe,
 				'VDESC'		=> $rs->fields['description'],
@@ -578,7 +593,7 @@ class formula extends Modules
 			'Dokter'=>$base->getlang('Dokter'),
 			'Hapus formula'=> 'Delete Formula',
 			'DISP_TIPE' => ($tipe=='rad' || $tipe == 'rdt') ? '' : 'none',
-			'VMOD'          => (empty($tipe))?'formula_resep_manual':'formula_obat',
+			'VMOD'          => $vmod,
 		));
 		$this->tpl = $tpl;
 	}
@@ -696,10 +711,17 @@ class formula extends Modules
 		if ($_SESSION['userdata']->is_admin == 't' || $is_perawat == 't')
 		{
 			$tpl->assign('none', '');
-			$sql2 = "SELECT get_name(a.pid) nama, a.pid
+
+			if ($tipe == 'cathlab') {
+				$sql2 = "SELECT get_name(a.pid) nama, a.pid
+					FROM list_dokter a
+					LEFT JOIN doctor_dept b ON b.empid = a.empid";
+			} else {
+				$sql2 = "SELECT get_name(a.pid) nama, a.pid
 					FROM list_dokter a
 					LEFT JOIN doctor_dept b ON b.empid = a.empid
 					WHERE b.did = 16";
+			}
 			$rs2 = $base->dbQuery($sql2);
 			$get2 = $rs2->GetMenu2('doc_id', $doc_id, false, false, 0, 'class="textbox" id="doc_id"');
 
@@ -725,10 +747,18 @@ class formula extends Modules
 		if ($tipe == 'cathlab') $judul = $base->getLang('Template Ekspertise Cathlab');
 		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
-		$sql2 = "SELECT get_name(a.pid) nama, a.pid
+		if ($tipe == 'cathlab') {
+			$sql2 = "SELECT get_name(a.pid) nama, a.pid
+				FROM list_dokter a
+				LEFT JOIN doctor_dept b ON b.empid = a.empid";
+		} else {
+
+			$sql2 = "SELECT get_name(a.pid) nama, a.pid
 				FROM list_dokter a
 				LEFT JOIN doctor_dept b ON b.empid = a.empid
 				WHERE b.did = 16";
+		}
+
 		$rs2 = $base->dbQuery($sql2);
 		$get2 = $rs2->GetMenu2('doc_id', $doc_id, false, false, 0, 'class="textbox" id="doc_id"');
 
