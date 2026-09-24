@@ -48,6 +48,10 @@ var tipeLabelMap = {TIPELABELMAP};
 var subTipeMap = {SUBTIPEMAP};
 var defaultSubTipe = '{VSUBTIPE}';
 
+$(document).ready(function() {
+	$('#specialist_id').select2();
+});
+
 function renderTipeFields()
 {
 	var tipeId = $('#id_luar').val();

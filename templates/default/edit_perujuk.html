@@ -1,6 +1,11 @@
 <!-- start edit_perujuk.html -->
 <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
 <!-- Disesuaikan supaya kondisi & ketentuan input Rujukan persis sama dengan index.php?mod=patient_admit -->
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+<!-- select2 belum pernah dimuat di halaman popup ini sebelumnya, ditambahkan supaya searchbar combobox (plnprid/specialist) bisa jalan -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 <script language="javascript">
 var tipeLabelMap = {TIPELABELMAP};
 var subTipeMap = {SUBTIPEMAP};
@@ -209,6 +214,10 @@ function ck(f)
 
 $(document).ready(function() {
 	disable1();
+
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	$('#specialist').select2();
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
 	// dipanggil terakhir supaya field/label ikut menyesuaikan saat Asal Rujukan diganti manual
 	$('#id_luar').change(function() {
