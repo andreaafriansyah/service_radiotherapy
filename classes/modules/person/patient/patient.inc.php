@@ -24331,7 +24331,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
     $rs_spec = $base->dbQuery($sql_spec);
 
 
-    $cb_specialist = $rs_spec->getMenu2('specialist_id',$this->P['id_specialist'],true,false,0,'id="specialist_id"');
+    $cb_specialist = $rs_spec->getMenu2('specialist_id',$this->P['id_specialist'],true,false,0,'id="specialist_id" style="width:100%;"');
 
 	
 
