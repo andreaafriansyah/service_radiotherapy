@@ -57,6 +57,7 @@
 			$('#cs-sentra1').text('Nama Dokter');
 			$('#cs-sentra2').text('Nama Institusi');
 		} else if (tipeLabel == 'KOMUNITAS') {
+			$('#fieldset_spesialis_luar').hide();
 		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			$('#cs-sentra1').text('Nama Komunitas');
 		} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
@@ -90,6 +91,17 @@
 	function syncIndividuPerujuk()
 	{
 		$('#individu_perujuk').val($('#plnprid option:selected').text());
+	}
+
+	// combobox #plnprid dikasih searchbar (select2), sama seperti combobox #id_perujuk_luar (fetchPerujukLuar).
+	// Harus destroy dulu sebelum re-init karena elemennya dipakai ulang (tidak diganti .html() seperti
+	// #perujuk_luar), bukan elemen baru tiap kali di-populate ulang.
+	function initSelect2Plnprid()
+	{
+		if ($('#plnprid').hasClass('select2-hidden-accessible')) {
+			$('#plnprid').select2('destroy');
+		}
+		$('#plnprid').select2();
 	}
 	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
@@ -129,6 +141,7 @@
 				$('#textarea').val('');
 				$('#plnprid').empty().append('<option value=""></option>');
 				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				initSelect2Plnprid();
 				syncIndividuPerujuk();
 				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			}, 'json'
@@ -1413,6 +1426,7 @@ function get_perujuk(id)
 			}
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			initSelect2Plnprid();
 			syncIndividuPerujuk();
 			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
