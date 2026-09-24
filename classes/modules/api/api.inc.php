@@ -8356,7 +8356,25 @@ WHERE is_doctor is TRUE {$w_id}";
 
 	function sub_sf_add_referrer_and_firm($base){
 		# $base->db->debug = 1;
-		$data_json = json_decode(file_get_contents("php://input"), true);
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		// Log setiap request masuk dari Salesforce (sukses maupun gagal) ke salesforce_api_log.
+		// Dipasang lewat ob_start() + register_shutdown_function() supaya kepasang di SATU titik saja,
+		// otomatis kena di titik keluar manapun (die() di baris manapun di bawah), tanpa perlu ubah tiap titik satu-satu.
+		$raw_request_body = file_get_contents("php://input");
+		$this_ref = $this;
+		ob_start();
+		register_shutdown_function(function() use ($base, $this_ref, $raw_request_body){
+			$response_body = ob_get_clean();
+			$decoded = json_decode($response_body, true);
+			$is_success = is_array($decoded) && isset($decoded['response']) && $decoded['response'] == 'success';
+			$message = is_array($decoded) && isset($decoded['message']) ? $decoded['message'] : null;
+			$this_ref->log_salesforce_api($base, 'inbound', 'add_referrer_and_firm', 'sf_add_referrer_and_firm', $raw_request_body, null, $is_success, $response_body, $message);
+			echo $response_body;
+		});
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
+		$data_json = json_decode($raw_request_body, true);
 		if (!is_array($data_json) || empty($data_json)) {
 			$data_json = $_POST;
 		}
