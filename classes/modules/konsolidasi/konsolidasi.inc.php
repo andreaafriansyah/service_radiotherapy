@@ -382,8 +382,10 @@ class konsolidasi extends Modules
         $pid_primary = $this->get_var('pid_primary','','txt');
         $pid = $this->get_var('pid','','txt');
         $regpid = $this->get_var('regpid','','txt');
-        $page = $this->get_var('page','1','txt');
-        $limit = $this->get_var('limit','5','txt');
+	$page = $this->get_var('page','1','int');
+        $limit = $this->get_var('limit','5','int');
+        if ($page < 1) $page = 1;
+        if ($limit < 1) $limit = 5;
         $all = $this->get_var('all','f','txt');
         $sdate = $this->get_var('sdate','','txt');
         $edate = $this->get_var('edate','','txt');
@@ -409,12 +411,13 @@ class konsolidasi extends Modules
 
             if ( $rm ){
                 $condition .= " AND b.pid = $rm  AND b.regpid = $regpid";
+		$condition2 .= " AND b.pid = $rm  AND b.regpid = $regpid";
             }
             if ( $is_inp == 't' )
             {
                 if($sdate && $edate){
                     $condition .= " AND date(tgl_kunjungan) BETWEEN date('".$sdate."') AND date('".$edate."')";
-                    $condition2 .= " AND date(create_time) BETWEEN date('".$sdate."') AND date('".$edate."')";
+                    $condition2 .= " AND date(a.create_time) BETWEEN date('".$sdate."') AND date('".$edate."')";
                 }
                 if($tipe_user){
                     switch ($tipe_user) {
@@ -490,7 +493,7 @@ class konsolidasi extends Modules
                             (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
                         FROM ops_catper a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
-			WHERE $wh2 $condition $condition2	
+			WHERE $wh2 $condition2	
                     ";
             }
             else
@@ -576,14 +579,15 @@ class konsolidasi extends Modules
                             (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
                         FROM ops_diagnosa_perawat a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
-                        WHERE $wh2 $condition $condition2
+                        WHERE $wh2 $condition2
                     ";
             }
             $user = $_SESSION['userdata']->pid;
             $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
             $cekAuthUserRev = $base->dbGetOne("SELECT autid FROM auth WHERE pid = $user AND autgid = 30");
 
-            $q = "SELECT * FROM ($q) x ORDER BY x.diagnosa_date DESC LIMIT 100";
+	    $offset = ($page - 1) * $limit;
+            $q = "SELECT * FROM ($q) x ORDER BY x.diagnosa_date DESC LIMIT $limit OFFSET $offset";
             $r = $base->dbQuery($q);
             $inc = 1;
             $data = array();

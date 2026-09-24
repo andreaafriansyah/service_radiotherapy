@@ -1649,7 +1649,9 @@ $('#tabResume .resume-content').load(
       $('#addCatper').hide();
       $('[rel=tooltip]').tooltip();
       if(USE_KONSOL == 't'){
-        getDataCppt('f');
+	currentPage = 1;
+        limit = LIMIT_HANYA_SITE_INI;
+        getDataCppt('f', currentPage, limit);
       }else{
         t.loadData();
       }
@@ -7608,6 +7610,7 @@ $(document).ready(function(){
     $("#tipeFilter").val($(this).data('filter'));
     var tipeFilter = $("#tipeFilter").val();
     currentPage = 1;
+    limit = (tipeFilter == 't') ? LIMIT_SEMUA_SITE : LIMIT_HANYA_SITE_INI;
     getDataCppt(tipeFilter, currentPage, limit);
   });
 });
@@ -7630,6 +7633,8 @@ function set_val (id, msg)
 
 var currentPage = 1;
 var limit = 5; // Jumlah data per site  sekali load CPPT
+var LIMIT_HANYA_SITE_INI = 50; // limit awal utk mode "Hanya Site Ini" (query lokal)
+var LIMIT_SEMUA_SITE = 5; // limit awal utk mode "Semua Site" (API konsol antar-site)
 
 function getDataCppt(all='f',currentPage=1,limit=5)
 {
@@ -7702,7 +7707,7 @@ function getDataCppt(all='f',currentPage=1,limit=5)
           });
           if(currentPage === 1){
             $("#divLoadMore").empty()
-            if(all == 't'){
+            if(dataSoap.DataSOAP && dataSoap.DataSOAP.length >= limit){
               $("#divLoadMore").append(`<input type="button" name="loadMore" id="loadMore" value="Muat Lebih Banyak" style="width:100%" class="btn btn-success margin-top-10">`)
             }
           }
@@ -7732,6 +7737,7 @@ $(document).off("click", "#loadMore").on("click", "#loadMore", function() {
 $(document).off("click", "#btnCari").on("click", "#btnCari", function() {
   currentPage = 1;
   var tipeFilter = $("#tipeFilter").val()
+  limit = (tipeFilter == 't') ? LIMIT_SEMUA_SITE : LIMIT_HANYA_SITE_INI;
   getDataCppt(tipeFilter,currentPage, limit);
 });
 
