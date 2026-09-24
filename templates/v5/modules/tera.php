@@ -347,14 +347,34 @@
       $rs = $base->db->Execute($sql,array($pid, $pid));
 
 
+    // FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+    $vpenjamin_flags = '';
     if($rs->fields['ifirm_id']!='')
     {
-      $tipe_pasien = " Pasien Asuransi ".($base->dbGetone("SELECT ifirm_name FROM insurance_firm where ifirm_id = ".$rs->fields['ifirm_id']));
+      $rs_ifirm = $base->dbQuery("SELECT ifirm_name, is_gl, is_ba, is_pks FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']);
+      $tipe_pasien = " Pasien Asuransi ".$rs_ifirm->fields['ifirm_name'];
+
+      $penjamin_flag_colors = array('GL' => '#e74c3c', 'BA' => '#e67e22', 'PKS' => '#8e44ad');
+      $penjamin_flags = array();
+      if($rs_ifirm->fields['is_gl'] == 't') $penjamin_flags[] = 'GL';
+      if($rs_ifirm->fields['is_ba'] == 't') $penjamin_flags[] = 'BA';
+      if($rs_ifirm->fields['is_pks'] == 't') $penjamin_flags[] = 'PKS';
+
+      if(!empty($penjamin_flags))
+      {
+        $vpenjamin_flags_chips = '';
+        foreach($penjamin_flags as $pf)
+        {
+          $vpenjamin_flags_chips .= '<span style="background-color:'.$penjamin_flag_colors[$pf].'; color:#fff; font-weight:bold; font-size:10px; letter-spacing:.5px; padding:2px 8px; border-radius:10px; margin-right:4px; display:inline-block; box-shadow:0 1px 2px rgba(0,0,0,.25);">'.$pf.'</span>';
+        }
+        $vpenjamin_flags = '<p class="font-xs" style="margin: 3px 0 0;"><i class="fa fa-exclamation-triangle" style="color:#e67e22; margin-right:4px;"></i>' . $vpenjamin_flags_chips . '</p>';
+      }
     }
     else
     {
       $tipe_pasien = " Pasien Umum ";
     }
+    // FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 
 
@@ -513,6 +533,7 @@
       'referrer_individu_perujuk' => $rs->fields['kode_provider'] ? $rs->fields['nama_provider'] : $rs->fields['referrer_individu_perujuk'],
       'referrer_address' => $rs->fields['kode_provider'] ? $rs->fields['alamat_provider'] : $rs->fields['referrer_address'],
       'tipe_pasien'=> $tipe_pasien,
+      'VPENJAMIN_FLAGS' => $vpenjamin_flags,
       'VNOMINAL_PLAFON'=> number_format($ket_plafon_bpjs,'0',',','.'),
       'VNOMINAL_TAGIHAN'=> number_format($ket_total_tag,'0',',','.'),
       // start hendri 13-05-2018

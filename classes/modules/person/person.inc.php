@@ -8667,8 +8667,27 @@ $sql .= " ORDER BY a.bphid, a.description";
 	{
 		$id_luar = $this->get_var('id_luar',-1);
 		$id_perujuk_luar = $this->get_var('id_perujuk_luar');
-		
-		$sql = "select * from perujuk_luar where is_del<>'t' and tipe_perujuk={$id_luar} order by lower(nama)";
+
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// Sengaja membingungkan tapi ini permintaan resmi (sesuai permintaan kang fandi): kalau Asal Rujukan
+		// yang dipilih PRIVATE_INSURANCE, field "Nama Agency" di sini JUSTRU menampilkan data perujuk_luar
+		// bertipe AGENT (bukan PRIVATE_INSURANCE) - karena isi dari PRIVATE_INSURANCE sebenarnya adalah data
+		// agent, dan yang dikirim ke Sales Force untuk kategori PRIVATE_INSURANCE itu data agent-nya, sedangkan
+		// "Agency" yang dimaksud user justru merujuk ke AGENT. Nama institusi PRIVATE_INSURANCE yang sebenarnya
+		// baru muncul belakangan sebagai child dari AGENT terpilih ini (lihat sub_get_info_perujuk).
+		// Catatan: FASKES TIDAK disubstitusi di sini - field ini tetap menampilkan perujuk_luar sesuai
+		// Sub Asal Rujukan FASKES yang dipilih apa adanya. Substitusi ke DOKTER utk FASKES ada di field
+		// kedua saja (lihat sub_get_info_perujuk).
+		$rdid_code = $this->get_referrer_dept_code($base, $id_luar);
+		$filter_tipe_perujuk = $id_luar;
+		if ($rdid_code == 'PRIVATE_INSURANCE')
+		{
+			$agent_rdid = $base->dbGetOne("SELECT rdid FROM referrer_dept WHERE code = 'AGENT'");
+			if ($agent_rdid) $filter_tipe_perujuk = $agent_rdid;
+		}
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+		$sql = "select * from perujuk_luar where is_del<>'t' and tipe_perujuk={$filter_tipe_perujuk} order by lower(nama)";
 		$rs = $base->dbQuery($sql);
 		
 		$dtJSON = "";
@@ -8701,6 +8720,75 @@ $sql .= " ORDER BY a.bphid, a.description";
                         ON p.specialist_id = m.msid
                         where p.is_del<>'t' and p.plid={$id_perujuk_luar}";
 		$rs = $base->dbQuery($sql);
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+		// Nama Perujuk (orang) yang sudah dimapping ke institusi ini, utk dropdown Nama Perujuk saat registrasi
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// Khusus tipe DOKTER/AGENT/FASKES: field kedua (Nama Institusi/Nama Agen Asuransi/NAMA PERUJUK)
+		// sekarang bersumber langsung dari perujuk_luar.plid (bukan lagi lewat mst_nama_perujuk), dikirim
+		// tetap memakai key 'plnprid' supaya form/JS existing di semua halaman registrasi tidak perlu diubah:
+		//   - DOKTER/AGENT: child dari institusi/agent terpilih (via perujuk_luar_relasi)
+		//   - FASKES: flat SEMUA perujuk_luar bertipe DOKTER, tidak difilter ke institusi yang dipilih
+		//   - tipe lain (KOMUNITAS/PERUSAHAAN/CORPORATE_INSURANCE): tetap mst_nama_perujuk seperti semula,
+		//     tapi value yang dikirim sekarang mnpid langsung (bukan plnprid milik tabel mapping)
+		// Catatan soal AGENT (bukan PRIVATE_INSURANCE) di sini: sesuai permintaan kang fandi, untuk Asal
+		// Rujukan PRIVATE_INSURANCE, field pertama ("Nama Agency") sengaja diisi data perujuk_luar bertipe
+		// AGENT (lihat sub_get_perujuk), karena isi dari PRIVATE_INSURANCE sebenarnya adalah data agent, dan
+		// yang dikirim ke Sales Force untuk kategori PRIVATE_INSURANCE itu data agent-nya, sedangkan
+		// "Agency" yang dimaksud user justru merujuk ke AGENT. Jadi $rs->fields['tipe_perujuk'] di bawah ini
+		// akan resolve ke kode AGENT (bukan PRIVATE_INSURANCE) untuk alur Private Insurance.
+		// get_effective_referrer_dept_code dipakai (bukan get_referrer_dept_code biasa) karena untuk FASKES,
+		// field pertama TIDAK disubstitusi (lihat sub_get_perujuk) - jadi $rs->fields['tipe_perujuk'] di sini
+		// berupa Sub Asal Rujukan (RUMAH SAKIT/PUSKESMAS/KLINIK/BIDAN) yang tidak punya code sendiri.
+		$rdid_code = $this->get_effective_referrer_dept_code($base, $rs->fields['tipe_perujuk']);
+		$nama_perujuk_list = array();
+		if ($rdid_code == 'DOKTER' || $rdid_code == 'AGENT')
+		{
+			$rs_nama_perujuk = $base->dbQuery("SELECT c.plid, c.nama
+				FROM perujuk_luar_relasi rel
+				JOIN perujuk_luar c ON c.plid = rel.plid_child
+				WHERE rel.plid_parent = ".intval($id_perujuk_luar)." AND rel.is_del IS NOT TRUE
+				ORDER BY LOWER(c.nama)");
+			while (!$rs_nama_perujuk->EOF)
+			{
+				$nama_perujuk_list[] = array(
+					'plnprid' => $rs_nama_perujuk->fields['plid'],
+					'nama'    => $rs_nama_perujuk->fields['nama'],
+				);
+				$rs_nama_perujuk->movenext();
+			}
+		}
+		else if ($rdid_code == 'FASKES')
+		{
+			$rs_nama_perujuk = $base->dbQuery("SELECT plid, nama FROM perujuk_luar
+				WHERE is_del <> 't' AND tipe_perujuk = (SELECT rdid FROM referrer_dept WHERE code = 'DOKTER')
+				ORDER BY LOWER(nama)");
+			while (!$rs_nama_perujuk->EOF)
+			{
+				$nama_perujuk_list[] = array(
+					'plnprid' => $rs_nama_perujuk->fields['plid'],
+					'nama'    => $rs_nama_perujuk->fields['nama'],
+				);
+				$rs_nama_perujuk->movenext();
+			}
+		}
+		else
+		{
+			$rs_nama_perujuk = $base->dbQuery("SELECT m.mnpid, m.nama_perujuk
+				FROM perujuk_luar_nama_perujuk_ref r
+				JOIN mst_nama_perujuk m ON m.mnpid = r.mnpid
+				WHERE r.plid = ".intval($id_perujuk_luar)."
+				ORDER BY LOWER(m.nama_perujuk)");
+			while (!$rs_nama_perujuk->EOF)
+			{
+				$nama_perujuk_list[] = array(
+					'plnprid' => $rs_nama_perujuk->fields['mnpid'],
+					'nama'    => $rs_nama_perujuk->fields['nama_perujuk'],
+				);
+				$rs_nama_perujuk->movenext();
+			}
+		}
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 		
 		$dtJSON[] = array(
 						'plid'=>$rs->fields['plid'],
@@ -8710,6 +8798,10 @@ $sql .= " ORDER BY a.bphid, a.description";
 						'individu_perujuk'=>$rs->fields['individu_perujuk'],
 						'spesialis'=>$rs->fields['specialist_name'],
                         'specialist_id' => $rs->fields['specialist_id'],
+						// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+						'tipe_rs' => $rs->fields['tipe_rs'],
+						'nama_perujuk_list' => $nama_perujuk_list,
+						// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 					);
 		die(json_encode($dtJSON));
 	}

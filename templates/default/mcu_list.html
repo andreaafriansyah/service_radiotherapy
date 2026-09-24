@@ -1,4 +1,91 @@
 <!--start mcu_list.html-->
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+<style>
+.loading-modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    z-index:999999;
+    justify-content:center;
+    align-items:center;
+}
+
+.loading-box{
+    background:#fff;
+    padding:25px 35px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+.spinner{
+    width:50px;
+    height:50px;
+    border:5px solid #e5e5e5;
+    border-top:5px solid #3498db;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:0 auto 15px;
+}
+
+.loading-text{
+    font-size:16px;
+    color:#333;
+    font-weight:bold;
+}
+
+@keyframes spin{
+    0%{
+        transform:rotate(0deg);
+    }
+    100%{
+        transform:rotate(360deg);
+    }
+}
+</style>
+<script>
+function showLoading(message){
+    document.querySelector('#loadingModal .loading-text').innerHTML =
+        message || 'Please wait...';
+
+    document.getElementById('loadingModal').style.display = 'flex';
+}
+
+function hideLoading(){
+    document.getElementById('loadingModal').style.display = 'none';
+}
+
+function sendPaketMcuToSalesforce(mpids){
+    if (!mpids || mpids.length === 0) {
+        alert('Pilih dulu paket yang mau dikirim.');
+        return;
+    }
+
+    if (!confirm('Yakin ingin mengirim ' + mpids.length + ' paket ke Sales Force?')) {
+        return;
+    }
+
+    showLoading('Mengirim data ke Sales Force...');
+
+    $.post('?mod=mcu1&cmd=send_paket_mcu_salesforce&{SID}', {mpid: mpids}, function(data){
+        hideLoading();
+        alert(data.msg || (data.ok ? 'Berhasil dikirim.' : 'Gagal dikirim.'));
+    }, 'json').fail(function(){
+        hideLoading();
+        alert('Gagal menghubungi server.');
+    });
+}
+
+function sendSelectedPaketMcuToSalesforce(){
+    var mpids = $('.chk-sales-force:checked').map(function(){ return this.value; }).get();
+    sendPaketMcuToSalesforce(mpids);
+}
+</script>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 <div class="general-container">
 
     <form name="myform" method="post" action="?mod=mcu_sub_setup&cmd=list_paket_mcu&{SID}" class="forms">
@@ -23,11 +110,19 @@
         </footer>
     </form>
 
+    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+    <div class="padding-10" style="text-align:right;">
+        <input class="btn btn-default" name="" type="button" value="Kirim Terpilih ke Sales Force" onclick="sendSelectedPaketMcuToSalesforce();">
+    </div>
+    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
     <table width="100%" class="typ1 strp">
         <thead>
             <tr>
+                <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+                <th width="3%"><input type="checkbox" onclick="$('.chk-sales-force').prop('checked', this.checked);"></th>
+                <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
                 <th width="5%" >No</th>
-                <th>{Nama_Paket}</th>    
+                <th>{Nama_Paket}</th>
                 <th>Riwayat Terakhir Edit</th>
                 <th width="35%" >&nbsp;</th>
 
@@ -35,7 +130,10 @@
         </thead>
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
-            <tr {LISTCLASS}> 
+            <tr {LISTCLASS}>
+                <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+                <td align="center"><input type="checkbox" class="chk-sales-force" value="{VMPID}"></td>
+                <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
                 <td align="center">{VNO}</td>
                 <td><a href="?mod=mcu_sub_setup&cmd=view_paket_mcu&mpid={VMPID}&{SID}">{VNMP}</a></td>
                 <td align="center"><b>{VHISTORY_EDIT}</b></td>
@@ -44,6 +142,9 @@
                     <input type="button" name="btn" value="Tarif" class="btn btn-default btn-small" onclick="NewWindow('?mod=mcu1&cmd=mcu_tarif&mpid={VMPID}&{SID}','paket','600','500','yes');return false;">
                     <input type="button" name="btn" value="Edit" class="btn btn-default btn-small" onclick="NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode=edit&{SID}', 'mcu_edit', 1000, 600, 'yes');">
                     <input type="button" name="btn" value="Hapus" class="btn btn-default btn-small" onclick="if(confirm('{MODEACTIVEKET}?'))NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode={MODEACTIVE}&{SID}', 'mcu_edit', 1000, 600, 'yes');">
+		    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+		    <input type="button" name="btn" value="Send ke Sales Force" class="btn btn-default btn-small" onclick="sendPaketMcuToSalesforce(['{VMPID}']);" />
+		    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
                     <!-- <a href="?mod=mcu1&cmd=mcu_paket_penjamin&mpid={VMPID}&{SID}" onclick="NewWindow(this.href,'paket','600','500','yes');return false;"><img src="images/data_medis.gif" width="16" height="16" border="0" align="absmiddle" alt="Tambah Penjamin" title="Tambah Penjamin"></a> -->
                     <!-- <a href="?mod=mcu1&cmd=mcu_tarif&mpid={VMPID}&{SID}" onclick="NewWindow(this.href,'paket','600','500','yes');return false;"><img src="images/icon/rp.gif" width="16" height="16" border="0" align="absmiddle"></a> -->
                 <!-- <img src="images/icon/note.gif" style="cursor:hand" alt="{Detail_Paket}" width="16"  align="absmiddle" onClick="NewWindow('?mod=mcu1&cmd=add_paket_mcu&mpid={VMPID}&mode=edit&{SID}', 'mcu_edit', 1000, 600, 'yes');">&nbsp; -->
@@ -54,9 +155,17 @@
             <!-- END DYNAMIC BLOCK: row -->
       </tbody>
     </table>
-    
 
-	
+
+
 
 </div>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+<div id="loadingModal" class="loading-modal">
+    <div class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Please wait...</div>
+    </div>
+</div>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 <!--end mcu_list.html-->
