@@ -1,0 +1,46 @@
+<!-- start mst_nama_perujuk_list.html -->
+<div class="general-container">
+
+    <form name="form1" method="GET" class="forms">
+        <input type="hidden" name="mod" value="mst_nama_perujuk" />
+        <input type="hidden" name="cmd" value="list_nama_perujuk" />
+        <header>{LIST}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{Nama_Perujuk}</label>
+                    <input type="text" size="25" name="nama_perujuk" value="{VNAMA_PERUJUK_KEY}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" name="bAdd" type="button" id="bAdd" value="{Add}" onclick="NewWindow('?mod=mst_nama_perujuk&cmd=nama_perujuk_add&{SID}','tambah_data','500','200','yes');return false;" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{CARI}">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="4%">No</th>
+                <th>{Nama_Perujuk}</th>
+                <th width="15%" colspan="2">{Fungsi}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA_PERUJUK}</td>
+                <td width="1%" align="center"><input class="btn btn-small btn-default" type="button" id="bEdit" name="bEdit" value="{Edit}"
+                onclick="NewWindow('?mod=mst_nama_perujuk&cmd=nama_perujuk_add&mnpid={vmnpid}&{SID}','rubah_data','500','200','yes');return false;" /></td>
+                <td width="1%" align="center"><input class="btn btn-small btn-default" type="button" name="bDel" id="bDel" value="{Hapus}" onclick="if(confirm('{Hapus} ?')) window.location.replace('?mod=mst_nama_perujuk&cmd=nama_perujuk_add&act=del&mnpid={vmnpid}&{SID}');" /></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- end mst_nama_perujuk_list.html -->

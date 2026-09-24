@@ -1,149 +1,320 @@
 <!-- start edit_perujuk.html -->
-<script>
-	function disable1()
-	{		
-		if(document.frm.rujukan[0].checked == true)
-		{
-			document.frm.rujuk_id.disabled = false;
-			document.frm.id_luar.disabled =true;
-  		document.getElementById('alm_luar').style.display = "none";
-		document.getElementById('perujuk_luar').innerHTML = "";
-		}
-		if(document.frm.rujukan[1].checked == true)
-		{
-			document.frm.rujuk_id.disabled = true;
-			document.frm.id_luar.disabled =false;
-			document.getElementById('alm_luar').style.display = "";
-			
-			$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value,id_perujuk_luar:{id_perujuk_luar}}, 
-				function(data) {
-					$('#perujuk_luar').html(data[0].combo);
-					
-					get_perujuk({id_perujuk_luar});
-				}, 'json'
-			);
-		}
-		if(document.frm.rujukan[2].checked == true)
-		{
-			document.frm.rujuk_id.disabled = true;
-			document.frm.id_luar.disabled =true;
-			document.getElementById('alm_luar').style.display = "none";
-			document.getElementById('perujuk_luar').innerHTML = "";
-		}
-	}
-	
-	function chkform_addform(frm)
-	{	
-		if(frm.rujuk_id.disabled == false && frm.rujukan[0].checked == true)
-		{
-			if (!checkBlank(frm.rujuk_id)) return false;
-		}
-
-		if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true)
-		{	
-			if (!checkBlank(frm.nama_luar)) return false;
-			if (!checkBlank(frm.telp_luar)) return false;
-			if (!checkBlank(frm.alm_luar)) return false;
-		}
-        //add icep, mengecek apakah rujukan sudah di pilih atau belum
-        if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)) {
-            alert('Harap memilih jenis rujukan');
-            return false;
-        }
-		return true;
-	}
-</script>
-
-<form name="frm" id="frm" method="POST" action="?mod=patient_edit_perujuk_act&regpid={REGPID}" class="forms" onsubmit="return chkform_addform(this);">
-	<header>{Edit_Perujuk}</header>
-
-  <table width="100%" class="typ2">
-    <tr> 
-      <td rowspan="3" align="left" class="label" width="30%"> {Dirujuk_Oleh}</td>
-      <td colspan="3" align="left" ><input type="radio" name="rujukan" id="rujukan1" value="1" {c_1}  onClick="return disable1();">
-        &nbsp;{Dalam_RS}&nbsp;{DLIST} </td>
-    </tr>
-    <tr> 
-      <td colspan="3" align="left" > <input type="radio" name="rujukan" id="rujukan2" value="2" {c_2} onClick="return disable1();">
-        &nbsp;{Luar_RS}&nbsp;&nbsp;&nbsp; 
-        <!-- <input name="rujuk" type="text"  size="35" value="">
-        <select name="id_luar" disabled="disabled">
-          <option value="1">RSU/RSK/RB</option>
-          <option value="2">Puskesmas</option>
-          <option value="3">Dr/Drg</option>
-          <option value="4">Paramedik</option>
-          <option value="5">Dukun_Terlatih</option>
-          <option value="6">Kasus_Polisi</option>
-          <option value="7">Keluarga</option>
-        </select> <br-->
-        <span>{VLUAR_RS}</span>
-        <span id="perujuk_luar">{CBPERUJUKLUAR}</span>
-        <br />
-        <div id="alm_luar" name="alm_luar" style="display:none"> 
-        <input type="hidden" name="plid" id="plid" value="{VPLID}">
-          <table class="listing">          
-                  <tr>
-                    <td width="70" class="label">{Nama}</td>
-                    <td ><input name="nama_luar" id="nama_luar" type="text" size="40" style="width: 300px;"></td>
-                  </tr>
-                  <tr>
-                    <td width="70" class="label">{Telp}</td>
-                    <td ><input name="telp_luar" type="text" id="telp_luar" style="width: 300px;" size="40"></td>
-                  </tr>
-                  <tr>
-                    <td class="label">{Alamat}</td>
-                    <td ><textarea name="alm_luar" id="textarea" cols="40" rows="4" style="width: 300px;"></textarea></td>
-                  </tr>
-                </table>
-        </div></td>
-    </tr>
-    <tr> 
-      <td colspan="3" align="left" ><div id="alm_luar" name="alm_luar"></div>
-        <input type="radio" name="rujukan" id="rujukan3" value="3" {c_3}  onClick="return disable1();"> 
-        &nbsp;{Keinginan_Sendiri} </td>
-    </tr>
-  </table>
-
-  	<footer>
-		<input class="btn btn-primary" type="submit" name="Submit" value="{Simpan}" />
-		<input class="btn btn-default" type="button" name="cancel" value="{Batal}" onclick="window.close();" />
-	</footer>
-</form>
-
+<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
+<!-- Disesuaikan supaya kondisi & ketentuan input Rujukan persis sama dengan index.php?mod=patient_admit -->
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+<!-- select2 belum pernah dimuat di halaman popup ini sebelumnya, ditambahkan supaya searchbar combobox (plnprid/specialist) bisa jalan -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
 <script language="javascript">
-	perujuk_luar = document.getElementById('perujuk_luar').innerHTML;
-	document.getElementById('perujuk_luar').innerHTML = "";
-	disable1();
-	
-$(document).ready(function() {
-	$('#id_luar').change(function() {
-		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
-			function(data) {
-				$('#perujuk_luar').html(data[0].combo);
-				
+var tipeLabelMap = {TIPELABELMAP};
+var subTipeMap = {SUBTIPEMAP};
+var defaultSubTipe = '{VSUBTIPE}';
+var currentIdPerujukLuar = '{CURRENT_ID_PERUJUK_LUAR}';
+var currentPlnprid = '{CURRENT_PLNPRID}';
+// rdid asli yang tersimpan (sebelum dipecah Tipe/Sub Tipe), dipakai HANYA utk fetch institusi pertama kali -
+// supaya data lama yang rdid-nya masih level parent (misal KOMUNITAS lama sebelum ada Sub Tipe) tetap ketemu
+var currentRdid = '{CURRENT_RDID}';
+
+function renderTipeFields()
+{
+	var tipeId = $('#id_luar').val();
+	var tipeLabel = tipeLabelMap[tipeId] || '';
+
+	$('#fieldset_nama_institusi').show();
+	$('#dokter_luar_rujuk').show();
+	$('#fieldset_telp_luar').show();
+	$('#fieldset_spesialis_luar').show();
+	$('#fieldset_alamat_luar').show();
+	$('#cs-sentra1').text('Nama Institusi');
+	$('#cs-sentra2').text('NAMA PERUJUK');
+
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	if (tipeLabel == 'DOKTER') {
+		$('#cs-sentra1').text('Nama Dokter');
+		$('#cs-sentra2').text('Nama Institusi');
+	} else if (tipeLabel == 'KOMUNITAS') {
+		$('#fieldset_spesialis_luar').hide();
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		$('#cs-sentra1').text('Nama Komunitas');
+	} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
+		$('#fieldset_nama_institusi').hide();
+		$('#dokter_luar_rujuk').hide();
+		$('#fieldset_telp_luar').hide();
+		$('#fieldset_spesialis_luar').hide();
+		$('#fieldset_alamat_luar').hide();
+	} else if (tipeLabel == 'PRIVATE INSURANCE') {
+		$('#cs-sentra1').text('Nama Agency');
+		$('#cs-sentra2').text('Nama Agen Asuransi');
+		$('#fieldset_spesialis_luar').hide();
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		$('#fieldset_alamat_luar').hide();
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+	}
+
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	// Tipe RS dihilangkan dari form (dulu hanya muncul utk FASKES > RUMAH SAKIT, sekarang selalu hidden)
+	$('#fieldset_tipe_rs_luar').hide();
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+}
+
+function getEffectiveIdLuar()
+{
+	return $('#fieldset_sub_tipe_luar').is(':visible') ? $('#sub_tipe_luar').val() : $('#id_luar').val();
+}
+
+// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+// individu_perujuk (hidden) selalu ikut teks Nama Perujuk yang sedang terpilih di #plnprid
+function syncIndividuPerujuk()
+{
+	$('#individu_perujuk').val($('#plnprid option:selected').text());
+}
+
+// combobox #plnprid dikasih searchbar (select2), sama seperti combobox #id_perujuk_luar (fetchPerujukLuar).
+// Harus destroy dulu sebelum re-init karena elemennya dipakai ulang (tidak diganti .html() seperti
+// #perujuk_luar), bukan elemen baru tiap kali di-populate ulang.
+function initSelect2Plnprid()
+{
+	if ($('#plnprid').hasClass('select2-hidden-accessible')) {
+		$('#plnprid').select2('destroy');
+	}
+	$('#plnprid').select2();
+}
+// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+function renderSubTipeLuar()
+{
+	var tipeId = $('#id_luar').val();
+	var subOptions = subTipeMap[tipeId];
+
+	if (subOptions && subOptions.length) {
+		var $sub = $('#sub_tipe_luar');
+		$sub.empty().append('<option value=""></option>');
+		for (var i = 0; i < subOptions.length; i++) {
+			$sub.append('<option value="' + subOptions[i].id + '">' + subOptions[i].nama + '</option>');
+		}
+		if (defaultSubTipe != '') { $sub.val(defaultSubTipe); defaultSubTipe = ''; }
+		$('#fieldset_sub_tipe_luar').show();
+	} else {
+		$('#fieldset_sub_tipe_luar').hide();
+		$('#sub_tipe_luar').empty().val('');
+	}
+}
+
+function fetchPerujukLuar()
+{
+	// pakai currentRdid (rdid asli yang tersimpan) utk fetch pertama kali, baru setelah itu ikuti pilihan Tipe/Sub Tipe yang aktif
+	var effId = currentRdid || getEffectiveIdLuar();
+	if (!effId) {
+		$('#perujuk_luar').html('');
+		return;
+	}
+
+	var postData = { id_luar: effId };
+	var preselectId = currentIdPerujukLuar;
+	if (preselectId) postData.id_perujuk_luar = preselectId;
+	currentRdid = '';
+
+	$.post('?mod=person_cmd&cmd=get_perujuk', postData,
+		function(data) {
+			$('#perujuk_luar').html(data[0].combo);
+			if (preselectId) {
+				currentIdPerujukLuar = '';
+				get_perujuk(preselectId);
+			} else {
 				$('#plid').val('');
 				$('#nama_luar').val('');
 				$('#telp_luar').val('');
 				$('#textarea').val('');
-			}, 'json'
-		);
-	});
-});
+				$('#plnprid').empty().append('<option value=""></option>');
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				initSelect2Plnprid();
+				syncIndividuPerujuk();
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+			}
+		}, 'json'
+	);
+}
 
 function get_perujuk(id)
 {
-	$.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id}, 
+	$.post('?mod=person_cmd&cmd=get_info_perujuk', {id_perujuk_luar:id},
 		function(data) {
 			$('#plid').val(data[0].plid);
 			$('#nama_luar').val(data[0].nama_luar);
 			$('#telp_luar').val(data[0].telp_luar);
 			$('#textarea').val(data[0].alm_luar);
-			
+			$('#specialist').val(data[0].specialist_id).trigger('change');
+			$('#tipe_rs_luar').val(data[0].tipe_rs);
+
+			var $plnprid = $('#plnprid');
+			$plnprid.empty().append('<option value=""></option>');
+			var namaPerujukList = data[0].nama_perujuk_list || [];
+			for (var i = 0; i < namaPerujukList.length; i++) {
+				$plnprid.append('<option value="' + namaPerujukList[i].plnprid + '">' + namaPerujukList[i].nama + '</option>');
+			}
+			if (currentPlnprid) { $plnprid.val(currentPlnprid); currentPlnprid = ''; }
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			initSelect2Plnprid();
+			syncIndividuPerujuk();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
 			return false;
 		}, 'json'
 	);
-	
+
 	return false;
 }
+
+function disable1()
+{
+	var rujukan = $('#rujukan').val();
+
+	$('#fieldset_rujuk_id').hide();
+	$('#id_luar').hide();
+	$('#label_asal_rujukan').hide();
+	$('#alm_luar').hide();
+
+	if (rujukan == '1') {
+
+		$('#fieldset_rujuk_id').show();
+
+	} else if (rujukan == '2') {
+
+		$('#id_luar').show();
+		$('#label_asal_rujukan').show();
+		$('#alm_luar').show();
+
+		renderSubTipeLuar();
+		fetchPerujukLuar();
+		renderTipeFields();
+
+	}
+}
+
+function ck(f)
+{
+	if ($('#rujukan').val() == '') {
+		alert('Harap memilih jenis rujukan');
+		return false;
+	}
+	if ($('#rujukan').val() == '1') {
+		if (!checkBlank(f.rujuk_id)) return false;
+	}
+	if ($('#rujukan').val() == '2') {
+		if ($('#fieldset_nama_institusi').is(':visible') && !checkBlank(f.nama_luar)) return false;
+		if ($('#fieldset_telp_luar').is(':visible') && !checkBlank(f.telp_luar)) return false;
+		if ($('#fieldset_sub_tipe_luar').is(':visible') && $('#sub_tipe_luar').val() == '') {
+			alert('Sub Asal Rujukan harus dipilih');
+			return false;
+		}
+	}
+	return true;
+}
+
+$(document).ready(function() {
+	disable1();
+
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	$('#specialist').select2();
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+	// dipanggil terakhir supaya field/label ikut menyesuaikan saat Asal Rujukan diganti manual
+	$('#id_luar').change(function() {
+		renderSubTipeLuar();
+		fetchPerujukLuar();
+		renderTipeFields();
+	});
+});
 </script>
+<div class="popwrap">
+	<div class="popcontent">
+
+		<form name="frm" id="frm" method="POST" action="?mod=patient_edit_perujuk_act&regpid={REGPID}" class="forms clear" onsubmit="return ck(this);">
+			<header>{Edit_Perujuk}</header>
+			<div class="padding-10 form-bg">
+				<fieldset class="sxt">
+					<div>
+						<label>{{Tipe Rujukan}}</label>
+						<select name="rujukan" id="rujukan" class="textbox" onchange="return disable1();">
+							<option value="1" {VRUJUK_DALAM}>{{Dalam RS}}</option>
+							<option value="2" {VRUJUK_LUAR}>{{Luar RS}}</option>
+							<option value="3" {VRUJUK_SENDIRI}>{{Inisiatif Sendiri}}</option>
+						</select>
+					</div>
+				</fieldset>
+				<fieldset class="sxt" id="fieldset_rujuk_id">
+					<div>
+						<label>{Dirujuk_Oleh}</label>
+						{DLIST}
+					</div>
+				</fieldset>
+				<fieldset class="sxt">
+					<div>
+						<label id="label_asal_rujukan" style="display:none">{{Asal Rujukan}}</label>
+						{CBTIPE}
+					</div>
+				</fieldset>
+				<fieldset class="sxt" id="fieldset_sub_tipe_luar" style="display:none">
+					<div>
+						<label>{SUBTIPELABEL}</label>
+						<select name="sub_tipe_luar" id="sub_tipe_luar" class="textbox" onchange="fetchPerujukLuar(); renderTipeFields();"></select>
+					</div>
+				</fieldset>
+
+				<div class="clear-fix"></div>
+
+				<div id="alm_luar" name="alm_luar" style="display:none">
+					<input type="hidden" name="plid" id="plid" value="{VPLID}">
+					<fieldset class="hlf" id="fieldset_nama_institusi">
+						<div>
+							<label id="cs-sentra1">Nama Institusi</label>
+							<div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
+							<input type="hidden" name="nama_luar" id="nama_luar" value="">
+						</div>
+					</fieldset>
+					<fieldset class="hlf" id="dokter_luar_rujuk">
+						<div>
+							<label id="cs-sentra2">Nama Dokter</label>
+							<select name="plnprid" id="plnprid" class="textbox" onchange="syncIndividuPerujuk();"><option value=""></option></select>
+							<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+							<input type="hidden" name="individu_perujuk" id="individu_perujuk" value="">
+							<!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
+						</div>
+					</fieldset>
+					<fieldset class="hlf" id="fieldset_tipe_rs_luar" style="display:none;">
+						<div>
+							<label>{{Tipe RS}}</label>
+							<input name="tipe_rs_luar" type="text" id="tipe_rs_luar" readonly>
+						</div>
+					</fieldset>
+					<fieldset class="hlf" id="fieldset_telp_luar">
+						<div>
+							<label>{Telp}</label>
+							<input name="telp_luar" type="text" id="telp_luar" size="40">
+						</div>
+					</fieldset>
+					<fieldset class="hlf" id="fieldset_spesialis_luar">
+						<div>
+							<label>{{Spesialis}}</label>
+							{CMB_SPECIALIST}
+						</div>
+					</fieldset>
+					<fieldset class="hlf" id="fieldset_alamat_luar">
+						<div>
+							<label>{Alamat}</label>
+							<textarea name="alm_luar" id="textarea" cols="40" rows="4"></textarea>
+						</div>
+					</fieldset>
+				</div>
+			</div>
+			<footer>
+				<input class="btn btn-primary" type="submit" name="Submit" value="{Simpan}" />
+				<input class="btn btn-default" type="button" name="cancel" value="{Batal}" onclick="window.close();" />
+			</footer>
+		</form>
+
+	</div>
+</div>
+<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
 <!-- end edit_perujuk.html -->

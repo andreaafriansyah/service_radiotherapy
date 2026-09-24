@@ -1,0 +1,33 @@
+<!-- start mst_nama_perujuk_add.html -->
+<script language="javascript">
+function ck(f)
+{
+	if(!checkBlank(f.nama_perujuk)) return false;
+	return true;
+}
+</script>
+<div class="popwrap">
+    <div class="popcontent">
+
+        <form name="fs" id="fs" onsubmit="return ck(this);" method="POST" class="forms clear">
+            <header>{LIST}</header>
+            <input type="hidden" name="mnpid" value="{vmnpid}" />
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>{Nama_Perujuk}</label>
+                        <input type="text" name="nama_perujuk" id="nama_perujuk" value="{vnama_perujuk}">
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <div class="left">
+                    <input class="btn btn-default" type="button" name="bClose" value="{Tutup}" onclick="window.close();" />
+                </div>
+                <input class="btn btn-primary" type="submit" name="Submit" value="{ADD}" />
+            </footer>
+        </form>
+
+    </div>
+</div>
+<!-- end mst_nama_perujuk_add.html -->

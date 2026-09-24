@@ -71,6 +71,7 @@ class MasterData extends Modules
 						$base->getLang('Daftar Perusahan') => '?mod=penjamin&cmd=list_corporate_insurance&' . MYSID,
 						$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 			     	$base->getLang('Setup Diskon & Promo')  					=> '?mod=promo_tarif&' . MYSID,
+						$base->getLang('Laporan Monitoring Insurance Dan Corporate Insurance') => '?mod=penjamin&cmd=penjamin_verifikasi_list&' . MYSID,
 					)),
 					//B: JKN Mobile 2.0
 					//$base->getLang('Departemen') => '?mod=poly_ctrl&cmd=poly_dept_list&' . MYSID,

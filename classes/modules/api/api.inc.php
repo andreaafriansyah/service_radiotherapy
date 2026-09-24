@@ -8354,6 +8354,519 @@ WHERE is_doctor is TRUE {$w_id}";
 		}
 	}
 
+	function sub_sf_add_referrer_and_firm($base){
+		# $base->db->debug = 1;
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		// Log setiap request masuk dari Salesforce (sukses maupun gagal) ke salesforce_api_log.
+		// Dipasang lewat ob_start() + register_shutdown_function() supaya kepasang di SATU titik saja,
+		// otomatis kena di titik keluar manapun (die() di baris manapun di bawah), tanpa perlu ubah tiap titik satu-satu.
+		$raw_request_body = file_get_contents("php://input");
+		$this_ref = $this;
+		ob_start();
+		register_shutdown_function(function() use ($base, $this_ref, $raw_request_body){
+			$response_body = ob_get_clean();
+			$decoded = json_decode($response_body, true);
+			$is_success = is_array($decoded) && isset($decoded['response']) && $decoded['response'] == 'success';
+			$message = is_array($decoded) && isset($decoded['message']) ? $decoded['message'] : null;
+			$this_ref->log_salesforce_api($base, 'inbound', 'add_referrer_and_firm', 'sf_add_referrer_and_firm', $raw_request_body, null, $is_success, $response_body, $message);
+			echo $response_body;
+		});
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
+		$data_json = json_decode($raw_request_body, true);
+		if (!is_array($data_json) || empty($data_json)) {
+			$data_json = $_POST;
+		}
+		foreach($data_json as $key => $data){
+			$this->Q[$key] = $data;
+		}
+
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
+
+		if($check_auth != false) {
+			return;die();
+		}
+
+		# payload wajib array: institutions[] dan/atau contact[], masing-masing item divalidasi & diproses dengan aturan yang sama seperti sebelumnya
+		# contact diproses lebih dulu supaya plid-nya sudah tersedia saat institutions bersegment DOKTER butuh parent_id
+		# NB: ambil dari $this->Q (bukan $data_json) karena di production payload sudah otomatis masuk ke $this->Q duluan,
+		# sedangkan $data_json hasil parse php://input bisa kosong di production (baru kepakai di local)
+		$items = array();
+		if(isset($this->Q['contact']) && is_array($this->Q['contact'])){
+			foreach($this->Q['contact'] as $idx => $item){
+				$items[] = array('source' => 'contact', 'index' => $idx, 'data' => $item);
+			}
+		}
+		if(isset($this->Q['institutions']) && is_array($this->Q['institutions'])){
+			foreach($this->Q['institutions'] as $idx => $item){
+				$items[] = array('source' => 'institutions', 'index' => $idx, 'data' => $item);
+			}
+		}
+
+		if(empty($items)){
+			header('Content-Type: application/json');
+			die(json_encode(['response'=>'failed', 'message'=>"Harap mengisi minimal salah satu dari 'institutions' atau 'contact'."]));
+		}
+
+		# data perujuk tertentu yang bisa memiliki child
+		$referral_has_child = $base->dbGetOne("SELECT string_agg(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('DOKTER','AGENT')");
+		if($referral_has_child) $referral_has_child = explode(',', $referral_has_child);
+		else $referral_has_child = array();
+
+		$institutions_has_parent = false;
+		# check apakah data contact merupakan DOKTER / AGENT
+		# jika iya maka data instructions merupakan ada dari data contact
+		foreach($items as $item){
+			$item_segment = isset($item['data']['segment']) ? $item['data']['segment'] : null;
+			if($item['source'] == 'contact' && $item_segment !== null && in_array($item_segment, $referral_has_child)){
+				$institutions_has_parent = true;
+			}
+		}
+
+		if($institutions_has_parent){
+			$contact_count = 0;
+			$contact_item = null;
+			foreach($items as $item){
+				if($item['source'] == 'contact'){
+					$contact_count++;
+					$contact_item = $item;
+				}
+			}
+			if($contact_count != 1){
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"Data 'contact' tidak boleh lebih atau kurang dari 1."]));
+			}
+			$contact_referral = isset($contact_item['data']['referral']) ? $contact_item['data']['referral'] : null;
+			if($contact_referral != true){
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"Item 'contact' harus memiliki referral=true agar bisa dijadikan parent untuk institutions bersegment DOKTER."]));
+			}
+		}
+
+		# akun sistem yang dipakai sebagai create_id untuk insert baru (perujuk_luar, mst_insurance, mst_coorporate_insurance)
+		$api_salesforce_pid = $base->dbGetOne("SELECT pid FROM web_users WHERE login_name = 'user_api_salesforce'");
+
+		$base->db->beginTrans();
+		$all_success = true;
+		$results = array();
+		$contact_dokter_plid = null;
+
+		$segment_contact = null;
+		foreach($items as $item){
+			$item_label = "[{$item['source']}:{$item['index']}]";
+			$this->Q = is_array($item['data']) ? $item['data'] : array();
+
+			# parameter yang memang required antara keduanya (firm dan referrer)
+			$validate = $this->_validasi_mandatory_request(array(
+				'name' => 'required|string',
+				'segment' => 'required|number',
+				'phone_number' => 'required|string',
+				'address' => 'required|string',
+
+				'referral' => 'boolean',
+				'guarantor' => 'boolean',
+
+				# required if referral true
+				'specialist_id' => 'required_if:referral,true|number',
+			));
+
+			if($validate['error'] == true){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"$item_label ".$validate['message']]));
+			}
+
+			# di kita ini adalah rdid
+			$referral = $this->get_var('referral', false, 'txt');
+			$guarantor = $this->get_var('guarantor', false, 'txt');
+
+			# ini wajib karena yang menentukan bakal insert kemana
+			if($referral != true && $guarantor != true){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"$item_label Harap mengisi salah satu antara Referral / Guarantor."]));
+			}
+
+			$segment = $this->get_var('segment', null, 'int');
+			$segment_has_sub = false;
+			if($referral == true){
+				$get_faskes_komunitas = $base->dbGetOne("SELECT STRING_AGG(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('FASKES', 'KOMUNITAS')");
+				$arr_faskes_komunitas = explode(',', $get_faskes_komunitas);
+				$segment_has_sub = in_array($segment, $arr_faskes_komunitas);
+				$valid = array(
+	                                'tipe_perujuk' => 'required_if:segment,'.$get_faskes_komunitas.'|number',
+	                        );
+				$validate = $this->_validasi_mandatory_request($valid);
+
+				if($validate['error'] == true){
+					$base->db->rollbackTrans();
+	                                header('Content-Type: application/json');
+	                                die(json_encode(['response'=>'failed', 'message'=>"$item_label ".$validate['message']]));
+	                        }
+			}
+
+			if($item['source'] == 'contact' && $segment_contact == null) $segment_contact = $this->get_var('segment', null, 'int');
+			$name = $this->get_var('name', null, 'txt');
+	                $phone_number = $this->get_var('phone_number', null, 'txt');
+			$address = $this->get_var('address', null, 'txt');
+			$tipe_perujuk = $this->get_var('tipe_perujuk', null, 'int');
+			$specialist_id = $this->get_var('specialist_id', null, 'int');
+			$referral_id = $this->get_var('referral_id', null, 'int');
+			$guarantor_id = $this->get_var('guarantor_id', null, 'int');
+
+			if($segment_has_sub){
+				$rdid = $tipe_perujuk;
+				$err_message = "Tipe Perujuk";
+				$addSqlSegment = "AND parent_id = $segment";
+			} else {
+				$rdid = $segment;
+				$err_message = "Segment";
+				$addSqlSegment = "AND parent_id IS NULL";
+			}
+
+			# check yang dimasukan tersedia di tera
+			$check_segment = $base->dbQuery("SELECT * FROM referrer_dept WHERE rdid = $rdid AND is_active IS TRUE $addSqlSegment");
+			if($check_segment->EOF){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+	                        die(json_encode(['response'=>'failed', 'message'=>"$item_label $err_message '$rdid' tidak tersedia di masterda Teramedik."]));
+			}
+
+			/* VALIDASI specialist_id
+			 * mengambil dari database, setiap site beda beda.
+			 * */
+			if($specialist_id){
+				$rs_specialist = $base->dbQuery("SELECT msid FROM mst_specialist WHERE msid = $specialist_id");
+				if($rs_specialist->EOF){
+					$base->db->rollbackTrans();
+					header('Content-Type: application/json');
+	                        	die(json_encode(['response'=>'failed', 'message'=>"$item_label Specialist ID '$specialist_id' tidak tersedia di masterda Teramedik."]));
+				}
+			}
+
+			$referral_res = null;
+			$guarantor_res = null;
+
+			if($guarantor == true){
+				# tentukan tabel tujuan guarantor dari code segment: FASKES/PERUSAHAAN -> mst_coorporate_insurance, CORPORATE_INSURANCE/PRIVATE_INSURANCE -> mst_insurance
+				$segment_code = $base->dbGetOne("SELECT code FROM referrer_dept WHERE rdid = $segment");
+
+				if(in_array($segment_code, array('FASKES','PERUSAHAAN'))){
+					$guarantor_table = 'mst_coorporate_insurance';
+					$guarantor_pk = 'mcid';
+					$guarantor_name_col = 'coorporate_name';
+				} else if(in_array($segment_code, array('CORPORATE_INSURANCE','PRIVATE_INSURANCE'))){
+					$guarantor_table = 'mst_insurance';
+					$guarantor_pk = 'mid';
+					$guarantor_name_col = 'insurance_name';
+				} else {
+					$base->db->rollbackTrans();
+					header('Content-Type: application/json');
+					die(json_encode(['response'=>'failed', 'message'=>"$item_label Segment harus salah satu dari FASKES/PERUSAHAAN/CORPORATE_INSURANCE/PRIVATE_INSURANCE untuk bisa diproses sebagai guarantor."]));
+				}
+
+				$rec = array();
+				$rec[$guarantor_name_col] = $name;
+				$rec['phone_number'] = $phone_number;
+				$rec['address'] = $address;
+
+				if($guarantor_id){
+					# guarantor_id = mid (mst_insurance) atau mcid (mst_coorporate_insurance), tergantung segment
+					$rs_guarantor = $base->dbQuery("SELECT * FROM {$guarantor_table} WHERE {$guarantor_pk} = {$guarantor_id}");
+					if($rs_guarantor->EOF){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Guarantor ID '$guarantor_id' tidak ditemukan."]));
+					}
+
+					$rec[$guarantor_pk] = $guarantor_id;
+					$sqli = $base->db->getUpdateSQL($rs_guarantor, $rec);
+				} else {
+					# tabel ini tidak pakai sequence, ikuti konvensi yang sudah ada (MAX+1) di modul penjamin
+					$rec[$guarantor_pk] = $base->dbGetOne("SELECT COALESCE(MAX({$guarantor_pk}), 0) + 1 FROM {$guarantor_table}");
+					$rec['create_id'] = $api_salesforce_pid;
+
+					$rs = $base->dbQuery("SELECT * FROM {$guarantor_table} WHERE 1=2");
+					$sqli = $base->db->getInsertSQL($rs, $rec);
+				}
+
+				# supaya dbQuery tidak perlu running string kosong
+				if($sqli) $ok = $base->dbQuery($sqli);
+				else $ok = true;
+
+				$segment_name = $base->dbGetOne("SELECT deptname FROM referrer_dept WHERE rdid = $segment");
+
+				# nama field di response disamakan dengan nama field request, bukan nama kolom DB internal
+				$guarantor_res['record'] = array(
+					'guarantor_id' => $rec[$guarantor_pk],
+					'name' => $rec[$guarantor_name_col],
+					'phone_number' => $rec['phone_number'],
+					'address' => $rec['address'],
+					'segment' => $segment,
+					'segment_name' => $segment_name,
+				);
+				if($ok){
+					$guarantor_res['status'] = 'Success';
+				} else {
+					$guarantor_res['status'] = 'Failed';
+					$all_success = false;
+				}
+			}
+
+			# insert referral independen dari hasil insert guarantor di atas
+			if($referral == true){
+				$rec = array();
+				$rec['nama'] = $name;
+				$rec['telp'] = $phone_number;
+				$rec['specialist_id'] = $specialist_id;
+				$rec['tipe_perujuk'] = $rdid;
+
+				if($referral_id){
+					# referral_id = plid. pastikan datanya memang ada sebelum diupdate
+					$rs_referral = $base->dbQuery("SELECT * FROM perujuk_luar WHERE plid = $referral_id");
+					if($rs_referral->EOF){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Referral ID '$referral_id' tidak ditemukan."]));
+					}
+
+					$rec['plid'] = $referral_id;
+					$sqli = $base->db->getUpdateSQL($rs_referral, $rec);
+				} else {
+					$rec['plid'] = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
+					$rec['create_id'] = $api_salesforce_pid;
+
+					$rs = $base->dbQuery("SELECT * FROM perujuk_luar WHERE 1=2");
+					$sqli = $base->db->getInsertSQL($rs,$rec);
+				}
+
+				# supaya dbQuery tidak perlu running string kosong
+                                if($sqli) $ok = $base->dbQuery($sqli);
+                                else $ok = true;
+
+				$rdid_name = $base->dbGetOne("SELECT deptname FROM referrer_dept WHERE rdid = ".$rec['tipe_perujuk']);
+
+				# nama field di response disamakan dengan nama field request, bukan nama kolom DB internal
+				$referral_res['record'] = array(
+					'referral_id' => $rec['plid'],
+					'name' => $rec['nama'],
+					'phone_number' => $rec['telp'],
+					'specialist_id' => $rec['specialist_id'],
+					'segment' => $rec['tipe_perujuk'],
+					'segment_name' => $rdid_name,
+				);
+				if($ok){
+					$referral_res['status'] = 'Success';
+					if($item['source'] == 'contact'){
+						$contact_dokter_plid = $rec['plid'];
+					}
+
+					# kalo segment pada contact merupakan DOKTER/PRIVATE_INSURANCE, institutions yang merupakan referral di-mapping many-to-many ke contact lewat perujuk_luar_relasi
+					if($item['source'] == 'institutions' && in_array($segment_contact, $referral_has_child) && $contact_dokter_plid){
+						$plid_parent = $contact_dokter_plid;
+						$plid_child = $rec['plid'];
+
+						if($plid_parent == $plid_child){
+							$base->db->rollbackTrans();
+							header('Content-Type: application/json');
+							die(json_encode(['response'=>'failed', 'message'=>"$item_label Data institutions dan contact tidak boleh merujuk ke perujuk_luar yang sama."]));
+						}
+
+						$check_pair = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = $plid_parent AND plid_child = $plid_child");
+						if($check_pair->EOF){
+							# child tidak boleh sudah jadi parent di tempat lain, parent tidak boleh sudah jadi child di tempat lain (jaga relasi tetap 2 level)
+							$check_child_as_parent = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = $plid_child AND is_del IS NOT TRUE");
+							if(!$check_child_as_parent->EOF){
+								$base->db->rollbackTrans();
+								header('Content-Type: application/json');
+								die(json_encode(['response'=>'failed', 'message'=>"$item_label Data institutions ini sudah menjadi parent di mapping lain, tidak bisa dijadikan child."]));
+							}
+
+							$check_parent_as_child = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_child = $plid_parent AND is_del IS NOT TRUE");
+							if(!$check_parent_as_child->EOF){
+								$base->db->rollbackTrans();
+								header('Content-Type: application/json');
+								die(json_encode(['response'=>'failed', 'message'=>"$item_label Data contact ini sudah menjadi child di mapping lain, tidak bisa dijadikan parent."]));
+							}
+
+							$rec_relasi = array();
+							$rec_relasi['plrid'] = $base->dbGetOne("select nextval('perujuk_luar_relasi_plrid_seq')");
+							$rec_relasi['plid_parent'] = $plid_parent;
+							$rec_relasi['plid_child'] = $plid_child;
+
+							$rs_relasi = $base->dbQuery("SELECT * FROM perujuk_luar_relasi WHERE 1=2");
+							$sqli_relasi = $base->db->getInsertSQL($rs_relasi, $rec_relasi);
+							$ok_relasi = $base->dbQuery($sqli_relasi);
+							if(!$ok_relasi){
+								$all_success = false;
+							}
+						}
+					}
+				} else {
+					$referral_res['status'] = 'Failed';
+					$all_success = false;
+				}
+			}
+
+			$results[] = array(
+				'source' => $item['source'],
+				'name' => $name,
+				'referral' => $referral_res,
+				'guarantor' => $guarantor_res,
+			);
+		}
+
+		if($base->db->debug == true || $all_success == false){
+			$base->db->rollbackTrans();
+			$response = array('response' => 'failed', 'message' => 'Proccess Failed.');
+		} else {
+			$base->db->commitTrans();
+			$response = array(
+				'response' => 'success',
+				'message' => 'Referral atau guarantor berhasil di buat.',
+				'data' => $results,
+			);
+		}
+
+		//header('Content-Type: application/json');
+                die(json_encode($response));
+	}
+
+	function _validasi_mandatory_request($fields, $messages = array(), $custom_array = null){
+        	foreach($fields as $key => $field){
+                	$return_message = "The '$key' field is required.";
+
+                	if($messages[$key]) $return_message = $messages[$key];
+
+			$rules = explode('|',$field);
+			if($custom_array && is_array($custom_array)){
+				$value = $custom_array[$key];
+			} else {
+                		$value = $this->get_var($key);
+			}
+                	if(in_array('required',$rules)){
+                        	if($value == null || $value == ''){
+                                	return array('error'=>true, 'message'=>$return_message);
+                        	}
+                	}
+
+                	if(in_array('number',$rules)){
+                        	if($value && !is_numeric($value)){
+                                	return array('error'=>true, 'message'=>"The '$key' must be a number.");
+                        	}
+			}
+
+			if(in_array('string',$rules)){
+				if($value !== null && $value !== '' && !is_string($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be a string.");
+				}
+			}
+
+			if(in_array('array',$rules)){
+				if($value && !is_array($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be an array.");
+				}
+			}
+
+			if(in_array('date',$rules)){
+				if($value && strtotime($value) === false){
+					return array('error'=>true, 'message'=>"The '$key' is not a valid date.");
+				}
+                        }
+
+			// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+			if(in_array('boolean',$rules)){
+				if($value == 1) $value = true;
+                                else if($value == 0) $value = false;
+				if($value !== null && $value !== '' && !is_bool($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be a boolean.");
+				}
+			}
+			// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
+			/*if(in_array('in',$rules)){
+				$allowed = explode(',', $param);
+				if($value && !in_array($value, $allowed)){
+					return array('error'=>true, 'message'=>"Field $key harus salah satu dari: ".implode(', ', $allowed));
+				}
+			}*/
+
+			foreach($rules as $r){
+				if(strpos($r, 'in:') === 0){
+					$param = substr($r, 3);
+					$allowed = explode(',', $param);
+					if($value && !in_array($value, $allowed)){
+						return array('error'=>true, 'message'=>"Field $key harus salah satu dari: ".implode(', ', $allowed));
+					}
+				}
+
+				// MIN
+				if(strpos($r, 'min:') === 0){
+					$param = (int) substr($r, 4);
+
+					if($value){
+						if(is_numeric($value)){
+							if($value < $param){
+								return array('error'=>true, 'message'=>"The '$key' must be at least $param.");
+							}
+						} else {
+							if(strlen($value) < $param){
+								return array('error'=>true, 'message'=>"The '$key' must be at least $param characters.");
+							}
+						}
+					}
+				}
+
+				// MAX
+				if(strpos($r, 'max:') === 0){
+					$param = (int) substr($r, 4);
+
+					if($value){
+						if(is_numeric($value)){
+							if($value > $param){
+								return array('error'=>true, 'message'=>"The '$key' must not be greater than $param.");
+							}
+						} else {
+							if(strlen($value) > $param){
+								return array('error'=>true, 'message'=>"The '$key' must not exceed $param characters.");
+							}
+						}
+					}
+				}
+
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				// REQUIRED_IF, format: required_if:other_field,value1,value2,...
+				if(strpos($r, 'required_if:') === 0){
+					$param = substr($r, strlen('required_if:'));
+					$other_params = explode(',', $param);
+					$other_field = $other_params[0];
+					$other_values = array_slice($other_params, 1);
+
+					if($custom_array && is_array($custom_array)){
+						$other_value = isset($custom_array[$other_field]) ? $custom_array[$other_field] : null;
+					} else {
+						$other_value = $this->get_var($other_field);
+					}
+
+					if($other_value === true) $other_value = 'true';
+					elseif($other_value === false) $other_value = 'false';
+					elseif($other_value !== null && !is_array($other_value)) $other_value = (string) $other_value;
+
+					if(in_array($other_value, $other_values, true)){
+						if($value === null || $value === ''){
+							$req_if_message = isset($messages[$key]) ? $messages[$key] : "The '$key' field is required when '$other_field' is '$other_value'.";
+							return array('error'=>true, 'message'=>$req_if_message);
+						}
+					}
+				}
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+			}
+        	}
+        	return array('status'=>false,'message'=>null);
+	}
+
 
 
 }
