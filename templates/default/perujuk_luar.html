@@ -62,9 +62,11 @@ $(document).ready(function() {
             <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
         </div>
         <footer>
+		<!-- BEGIN DYNAMIC BLOCK: hide_add_button -->
             <div class="left">
                 <input class="btn btn-default" name="bAdd" type="button" id="bAdd" value="{Add}" onclick="NewWindow('?mod=popup_perujuk_luar&cmd=perujuk_luar_add&{SID}','tambah_data','800','225','yes');return false;" />
             </div>
+	    <!-- END DYNAMIC BLOCK: hide_add_button -->
             <input class="btn btn-primary" type="submit" name="Submit"  value="{FIND}">
             <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
             <input class="btn btn-default" name="bMstNamaPerujuk" type="button" id="bMstNamaPerujuk" value="{MstNamaPerujuk}" onclick="NewWindow('?mod=mst_nama_perujuk&cmd=list_nama_perujuk&{SID}','mst_nama_perujuk','700','450','yes');return false;" />

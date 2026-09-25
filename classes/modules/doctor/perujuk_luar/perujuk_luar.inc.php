@@ -20,12 +20,16 @@ class perujuk_luar extends Doctor
 	function sub_daftar_perujuk_luar($base)/*{{{*/
 	{
 		$tpl = $base->_get_tpl('perujuk_luar.html');
-		$tpl->defineDynamicBlock('row');
+		$tpl->defineDynamicBlock(array('row','hide_add_button'));
 		$nama_dokter = $this->get_var('nama_dokter');
 		$tipe = $this->get_var('tipe_perujuk', '', 'int');
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 		$sub_tipe = $this->get_var('sub_tipe_perujuk', '', 'int');
 		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+
+		if($this->S['userdata']->pid != 1){
+			$tpl->assign('hide_add_button', '');
+		}
 
 		$add="";
 		if($nama_dokter!='')
