@@ -812,8 +812,7 @@ class SatuSehat extends Modules
 
     // simpan static kode kfa-poa, nama barang, & exp-date langsung
     // dari sisi satusehat console tinggal mapping ulang
-    $kode_vaksin = $base->dbQuery("
-                        SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
+    $kode_vaksin = $base->dbQuery("SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
                                 cc.nama_brg     AS label,
                                 aa.reff_date    AS expire
                         FROM inventory_daily aa
@@ -826,7 +825,6 @@ class SatuSehat extends Modules
                                 AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                                 AND aa.gttid IS NOT NULL
                         GROUP BY aa.kode_brg, cc.kfa_poa, cc.nama_brg, aa.reff_date
-                        --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
                         ORDER BY aa.kode_brg, aa.reff_date DESC"); 
 
     $kode_dosis = $base->dbQuery("SELECT

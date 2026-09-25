@@ -1423,11 +1423,10 @@ $('#tabResume .resume-content').load(
     // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
     /* View Imunisasi — buka popup viewAskepForm */
     $(document).off('click', '#btnViewDocImunisasi').on('click', '#btnViewDocImunisasi', function(){
-      var url = $(this).attr('data-url');
-      var w = window.parent.screen.width, h = window.parent.screen.height;
-      var jendela = window.open(url, 'viewImunisasi', 'menubar=no,resizable=yes,scrollbars=yes,width='+(w-15)+',height='+(h-60));
-      jendela.moveTo(0, 0);
-      if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+	 var url = $(this).attr('data-url'),
+        is_scan = $(this).attr('data-scan'),
+        is_old_templates = $(this).attr('data-old_templates');
+        t.prnDocument(is_scan, is_old_templates, url);
     });
 
     /* Print Imunisasi — buka popup printAskepForm */
@@ -6038,16 +6037,12 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             var is_scan         = arr[5];  // arr[6]=is_upload (dilewati)
             var is_old_templates = arr[11];
 
-            var url     = _PATH + '/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
-            var url_prn = _PATH + '/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+            var url_prn = arr[8]; 
 
             tpl1 = $.parseHTML(tplBtnViewDoc.innerHTML.trim());
-            tpl1 = $(tpl1).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-scan': is_scan, 'data-url': url, 'data-old_templates': is_old_templates, 'id': 'btnViewDocImunisasi'});
-
-            tpl2 = $.parseHTML(tplBtnPrnDoc.innerHTML.trim());
-            tpl2 = $(tpl2).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-url': url_prn, 'id': 'btnPrnDocImunisasi'});
-
-            return tpl1[0].outerHTML + tpl2[0].outerHTML;
+            tpl1 = $(tpl1).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-scan': is_scan, 'data-url': url_prn, 'data-old_templates': is_old_templates, 'id': 'btnViewDocImunisasi'});
+ 
+            return tpl1[0].outerHTML;
           },
           "targets": [5]
         },
