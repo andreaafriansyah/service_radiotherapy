@@ -1506,6 +1506,20 @@
 			$mandatory_for_icd10 = 't';
 		}
 	    }
+
+	    $diag_u = $base->dbgetone("SELECT string_agg(b.kode || ' ' || b.nama|| ' - ('|| (CASE WHEN a.is_utama = 't' THEN 'Utama' ELSE 'Tambahan' END) ||') ','\n ') as nama
+                  FROM patient_icd a
+                      INNER JOIN icd10 b ON b.icdid = a.icdid
+                      INNER JOIN regpatient c ON c.regpid=a.regpid
+                      INNER JOIN person d ON d.pid=a.create_id
+                  WHERE a.regpid = ".$regpid." AND a.is_utama = 't'");
+
+            $diag_t = $base->dbgetone("SELECT string_agg(b.kode || ' ' || b.nama|| ' - ('|| (CASE WHEN a.is_utama = 't' THEN 'Utama' ELSE 'Tambahan' END) ||') ','\n ') as nama
+                  FROM patient_icd a
+                      INNER JOIN icd10 b ON b.icdid = a.icdid
+                      INNER JOIN regpatient c ON c.regpid=a.regpid
+                      INNER JOIN person d ON d.pid=a.create_id
+                  WHERE a.regpid = ".$regpid." AND a.is_utama <> 't'");
         
 	    $data_px_sebelum = $base->dbQuery("SELECT regpid, is_inpatient FROM regpatient WHERE pid = $pid AND regpid < $regpid ORDER BY regpid DESC LIMIT 1");
 	    if(!$data_px_sebelum->EOF){
@@ -1698,7 +1712,8 @@
 		'DPJP_ID'   => $rs_header->fields['dpjp'],
                 'IS_DOK_NEED_ACCESS' => $is_doc_need_access ? 't' : 'f',
 		'IS_DOC' => $isDoc,
-
+		'VDIAG_U'       => ($diag_u == '')? '&nbsp;' : $diag_u,
+                'VDIAG_T'       => ($diag_t == '') ? '&nbsp;' : $diag_t,
 		'DISP_BPJS' => $is_bpjs == 1 ? 'display: none;' : '',
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
                 'MY_ALID'       => $my_alid,
@@ -1880,20 +1895,6 @@
 								
 								if($rs_header->fields['code_inpatient'] == 'IP'){
 									$data_pem = getContents($data_pemeriksaan_fisik->fields['objective'],'[OBSER]','[/OBSER]');
-
-									$diag_u = $base->dbgetone("SELECT string_agg(b.kode || ' ' || b.nama|| ' - ('|| (CASE WHEN a.is_utama = 't' THEN 'Utama' ELSE 'Tambahan' END) ||') ','\n ') as nama
-                  FROM patient_icd a
-                      INNER JOIN icd10 b ON b.icdid = a.icdid
-                      INNER JOIN regpatient c ON c.regpid=a.regpid
-                      INNER JOIN person d ON d.pid=a.create_id
-                  WHERE a.regpid = ".$regpid." AND a.is_utama = 't'");
-
-								$diag_t = $base->dbgetone("SELECT string_agg(b.kode || ' ' || b.nama|| ' - ('|| (CASE WHEN a.is_utama = 't' THEN 'Utama' ELSE 'Tambahan' END) ||') ','\n ') as nama
-                  FROM patient_icd a
-                      INNER JOIN icd10 b ON b.icdid = a.icdid
-                      INNER JOIN regpatient c ON c.regpid=a.regpid
-                      INNER JOIN person d ON d.pid=a.create_id
-                  WHERE a.regpid = ".$regpid." AND a.is_utama <> 't'");
 
 								}else{
 									$data_pem = '';
