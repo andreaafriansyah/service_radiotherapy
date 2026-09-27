@@ -146,11 +146,13 @@ class perujuk_luar extends Doctor
 		if($act)
 		{
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
-			// blok hapus kalau institusi ini sudah pernah dipakai di registrasi (via mapping Nama Perujuk-nya)
-			$sudah_dipakai = $base->dbGetOne("SELECT COUNT(rr.plrrid)
-				FROM perujuk_luar_registrasi_ref rr
-				JOIN perujuk_luar_nama_perujuk_ref ref ON ref.plnprid = rr.plnprid
-				WHERE ref.plid = ".intval($plid));
+                        // blok hapus kalau institusi ini sudah pernah dipakai di registrasi
+                        // perujuk_luar_registrasi_ref sekarang nyimpen entitas asli langsung (plid_parent/plid_child ke
+                        // perujuk_luar.plid), bukan lagi lewat perujuk_luar_nama_perujuk_ref - cek dua-duanya sekalian,
+                        // karena plid ini bisa jadi institusi (parent) atau perujuk perorangan (child)
+                        $sudah_dipakai = $base->dbGetOne("SELECT COUNT(plrrid)
+                                FROM perujuk_luar_registrasi_ref
+                                WHERE plid_parent = ".intval($plid)." OR plid_child = ".intval($plid));
 			if ($sudah_dipakai > 0)
 			{
 				die('<script language="javascript">
