@@ -1261,7 +1261,7 @@ class Modules
     $rec['endpoint']      = $endpoint;
     $rec['request_body']  = is_string($request_body) ? $request_body : json_encode($request_body);
     $rec['http_code']     = $http_code ? intval($http_code) : null;
-    $rec['is_success']    = $is_success ? true : false;
+    $rec['is_success']    = $is_success ? 't' : 'f';
     $rec['response_body'] = is_string($response_body) ? $response_body : json_encode($response_body);
     $rec['message']       = $message;
     $rec['create_id']     = !empty($_SESSION['userdata']->pid) ? intval($_SESSION['userdata']->pid) : null;
