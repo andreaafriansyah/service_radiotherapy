@@ -8771,6 +8771,61 @@ WHERE A.did=0";
 		}
 	} /*}}}*/
 
+	// Perubahan_setting_tarif_gas_medis[AI] START
+	// hitung ulang tarif gas medis (bphid 54) sesuai tarif acuan baru
+	// rumus mengikuti act_resep_baru_gas_medis : jumlah = banyak (total volume) * harga satuan
+	// bill_patient_row ikut terupdate lewat trigger faiud_transaksi_d
+	function _updatePerubahanTarifGasMedis ($base, $bprid_in, $ifirm_id_tujuan) /*{{{*/
+	{
+		$vfirmID = intval($this->get_var('ifirm_id'));
+		$ok = true;
+
+		# FGID
+		$fgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".($vfirmID > 0 ? $vfirmID : -1));
+		if ($fgid < 1) $fgid = 1;
+
+		$is_dijamin = ($ifirm_id_tujuan > 0) ? 't' : 'f';
+
+		$sql = "SELECT b.kode_trans_d, b.kode_brg, b.banyak, b.kode_satuan, a.noreg, a.tanggal
+				FROM bill_patient_row x
+				JOIN transaksi_d b ON b.kode_trans_d = x.bill_id
+				JOIN transaksi a ON a.kode_trans = b.kode_trans
+				WHERE x.bphid = 54 AND x.bpid IS NULL AND LOWER(x.title) <> 'retur'
+					AND x.bprid IN (".$bprid_in.")";
+		$rs = $base->dbQuery($sql);
+
+		while (!$rs->EOF)
+		{
+			$pIsi = $base->dbGetOne("SELECT isikecil FROM barang_satuan WHERE kode_brg = '".$rs->fields['kode_brg']."' AND TRIM(kode_satuan) = '".trim($rs->fields['kode_satuan'])."'");
+			if ($pIsi == '') $pIsi = 1;
+
+			$hrgPer = $this->hargaObatPerusahaan($base, $fgid, $rs->fields['kode_brg'], $rs->fields['noreg'], $rs->fields['tanggal']) * $pIsi;
+
+			if ($hrgPer == 0)
+			{
+				$nama_brg = $base->dbGetOne("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."'");
+				$nama_fgid = $base->dbGetOne("SELECT fgname FROM firm_group WHERE fgid = ".$fgid);
+				$base->db->rollBackTrans();
+				die("<script type='text/javascript'>alert('Tarif Gas Medis ".$nama_brg." belum memiliki tarif dengan tipe tarif ".$nama_fgid." !!');window.close();</script>");
+			}
+
+			$sqlu = "UPDATE transaksi_d
+					SET harga_satuan = ".$hrgPer.",
+						jumlah = ".($rs->fields['banyak'] * $hrgPer).",
+						harga_jaminan = ".($is_dijamin == 't' ? $hrgPer : 0).",
+						is_dijamin = '".$is_dijamin."'
+					WHERE kode_trans_d = '".$rs->fields['kode_trans_d']."'";
+
+			$ok = $base->dbQuery($sqlu);
+			if (!$ok) break;
+
+			$rs->moveNext();
+		}
+
+		return $ok;
+	} /*}}}*/
+	// Perubahan_setting_tarif_gas_medis[AI] END
+
 	function _updatePerubahanTarifPuyerApotek ($base, $rx, $rs_info, $vfirmID, $regpid) /*{{{*/
 	{
 		# FGID

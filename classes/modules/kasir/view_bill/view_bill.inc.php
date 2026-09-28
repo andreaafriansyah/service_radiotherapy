@@ -3837,6 +3837,14 @@ class view_bill extends kasir
       }
       # UNTUK RETUR----------------------------------------------------------------
      }
+
+      // Perubahan_setting_tarif_gas_medis[AI] START
+      # UNTUK GAS MEDIS (bphid 54), dipisah dari _updatePerubahanTarifApotek
+      if($ok){
+        $ok = $patient->_updatePerubahanTarifGasMedis($base, $bprid_in, $this->P['ifirm_id_tujuan']);
+      }
+      // Perubahan_setting_tarif_gas_medis[AI] END
+
         if($base->db->debug)
         {
           $base->db->rollBackTrans();
