@@ -22931,6 +22931,11 @@ WHERE A.did=0";
 					$new_bill_stat[2] = 0;					
 					$base->dbQuery('UPDATE regpatient SET bill_status = '.$new_bill_stat[$prev_bill_stat].' ,validator_id='.$_SESSION['userdata']->pid.',validator_date=NOW() WHERE regpid = ' . $regpid);
 
+					$base->dbQuery("UPDATE regpatient
+                                                                SET konfirmasi_perawat = null ,
+                                                                        perawat_konfirmasi_by = null
+								WHERE regpid = ". $regpid);
+
 					$dsid = $this->get_var('dsid');
 					if (!empty($dsid)) $this->_insert_perjanjian_pascaranap($base);
 									 
