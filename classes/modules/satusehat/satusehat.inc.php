@@ -791,7 +791,7 @@ class SatuSehat extends Modules
 
   public function sub_imunisasi_detail_form($base)
   {
-     //$base->db->debug = true;
+    // $base->db->debug = true;
 
     function as_option_element($rs) {
       $arr = collect_resultset($rs);
@@ -809,30 +809,29 @@ class SatuSehat extends Modules
 
     $var_namespace = $this->get_var('namespace', '', 'txt');
     $var_regpid = $this->get_var('regpid', '', 'int');
+    $var_pid = $this->get_var('pid', 'int');
 
     // simpan static kode kfa-poa, nama barang, & exp-date langsung
     // dari sisi satusehat console tinggal mapping ulang
-    $kode_vaksin = $base->dbQuery("SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
-                                cc.nama_brg     AS label,
-                                aa.reff_date    AS expire
-                        FROM inventory_daily aa
-                                INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
-                                INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
-                         WHERE cc.kode_benbrg = 'M017'
-                                AND NULLIF(cc.kfa_poa, '') IS NOT NULL
-                                AND date(aa.trans_date) <= date('now()')
-                                AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
-                                AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
-                                AND aa.gttid IS NOT NULL
-                        GROUP BY aa.kode_brg, cc.kfa_poa, cc.nama_brg, aa.reff_date
-                        ORDER BY aa.kode_brg, aa.reff_date DESC"); 
+    $kode_vaksin = $base->dbQuery("SELECT
+        mb.kfa_poa  AS value,
+        mb.nama_brg AS label
+      FROM mst_barang mb
+        JOIN mst_bentuk mben ON mb.kode_benbrg = mben.kode_bentuk
+      WHERE LOWER(mben.bentuk) LIKE '%vaksin%'
+        AND NULLIF(TRIM(mb.kfa_poa), '') IS NOT NULL");
 
+    // $kode_dosis = $base->dbQuery("SELECT
+    //   msh.mshl7id     as value,
+    //   msh.display_hl7 as label
+    // FROM mst_satuan_hl7 msh
+    // WHERE NULLIF(msh.not_selectable, false) IS NULL");
     $kode_dosis = $base->dbQuery("SELECT
         msu.msuid AS value,
         msu.code  AS label,
         msu.description AS description
-    FROM mst_satuan_ucum msu
-    WHERE msu.description like 'per%liter%'");
+      FROM mst_satuan_ucum msu
+      WHERE msu.description like 'per%liter%'");
 
     $kode_program = $base->dbQuery("SELECT
       hl7g.mshid        as value,
@@ -867,7 +866,7 @@ class SatuSehat extends Modules
       $code = $entry['icd10_kode'];
       array_push($icd_10, "$name / $code");
     }
-    $icd_10 = implode($icd_10, "||");
+    $icd_10 = implode("||", $icd_10);
 
 
     $options = [
@@ -884,17 +883,16 @@ class SatuSehat extends Modules
     }
 
     $tpl = $base->_get_tpl("satusehat_imunisasi_form.html");
-
     $tpl->assign([
+      "REGPID" => $var_regpid,
       "FIELD_NAMESPACE" => $var_namespace,
       "OPTIONS" => json_encode($options),
       "ICD10" => $icd_10,
-      "REGPID" => $var_regpid,
-      "HISTORY_URL" => $base->kcfg["url"]."?mod=satusehat_form&cmd=imunisasi_history&regpid=".$var_regpid."&".MYSID,
+      "HISTORY_URL" => $base->kcfg["url"]."?mod=satusehat_form&cmd=imunisasi_history&pid=".$var_pid."&regpid=".$var_regpid."&".MYSID,
     ]);
 
     $this->tpl = &$tpl;
-  }
+  } 
 
   public function sub_imunisasi_history($base)
   {
