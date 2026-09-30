@@ -3572,7 +3572,7 @@ echo '</pre>';
 	
 	function sub_printout_bill_printable_new(&$base)/*{{{*/
 	{	
-		//if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
+		# if ($_SESSION['userdata']->pid == 1)$base->db->debug=true;
 
 		$with_head		= $this->get_var('with_head','t');
 		$regpid 		= $this->get_var('regpid');
@@ -4208,12 +4208,14 @@ echo '</pre>';
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.cost_dr_orig - a.cost_dr) END AS discount
 			--a.discount
+			,r.current_dept_nr
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
 				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
 				THEN a.bphid_assign ELSE a.bphid
 			END) = b.bphid
+			LEFT JOIN regpatient r ON r.regpid = a.regpid
 			WHERE a.bphid IN ($conf_bphid)
 			AND a.bpid IN ($bpid_all)
 
@@ -4233,12 +4235,14 @@ echo '</pre>';
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.sales_rs_orig - a.sales_rs) END AS discount
 			--a.discount
+			,r.current_dept_nr
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
 				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
 				THEN a.bphid_assign ELSE a.bphid
 			END) = b.bphid
+			LEFT JOIN regpatient r ON r.regpid = a.regpid
 			WHERE a.bphid  IN ($conf_bphid)
 			AND a.bpid IN ($bpid_all)
 			AND (a.sales_rs + a.cost_jp + COALESCE(a.cost_other,0)) > 0";
@@ -4299,12 +4303,14 @@ echo '</pre>';
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 			a.base_id, a.periode_id, a.hcid
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+			,r.current_dept_nr
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
 				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
 				THEN a.bphid_assign ELSE a.bphid
 			END) = b.bphid
+			LEFT JOIN regpatient r ON r.regpid = a.regpid
 			WHERE LOWER(COALESCE(a.title,'')) <> 'rounding'
 			AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
 			AND a.regpid = {$regpid}
@@ -4333,7 +4339,7 @@ echo '</pre>';
 						numcount,
 						discount,
 						-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-						base_id, periode_id, hcid
+						base_id, periode_id, hcid, current_dept_nr
 						-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 					FROM (
 						{$sql_billing_split}
@@ -4546,21 +4552,23 @@ echo '</pre>';
 				$tarif_inhealt = null;
 				if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5)))
 				{
+					$hcidnya = $rs->fields['hcid'];
+					if($rs->fields['current_dept_nr'] == 18) $hcidnya = 21;
 					if ($rs->fields['bphid'] == 1 && $is_inpatient == 'f')
 					{
 						$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=4 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
 					}
 					elseif ($rs->fields['bphid'] == 3)
 					{
-						$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid'])." AND ttid=".intval($ttid_dokter_reg));
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya)." AND ttid=".intval($ttid_dokter_reg));
 					}
 					elseif ($rs->fields['bphid'] == 4)
 					{
-						$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM laboratory_tarif WHERE fgid=4 AND lpid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM laboratory_tarif WHERE fgid=4 AND lpid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
 					}
 					elseif ($rs->fields['bphid'] == 5)
 					{
-						$tarif_inhealt = $base->dbGetOne("SELECT tarif_khusus FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif_khusus FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
 					}
 
 					if ($tarif_inhealt !== null && $tarif_inhealt !== false)
