@@ -734,6 +734,40 @@ var PatientNotes = {
     });
     // E: icare_jkn
 
+    $(document).off('click','#ssrme_open').on('click','#ssrme_open',function(){
+      var btn = $(this);
+      btn.prop('disabled', true);
+
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes',
+        data: {cmd: 'apiRmeNasionalOpen', pid: PID, regpid: REGPID},
+        dataType: 'JSON',
+        error: function() {
+          btn.prop('disabled', false);
+          $.bigBox({
+            title : "Warning",
+            content : "Gagal menghubungi layanan RME Nasional",
+            color : "#E43C3A",
+            icon : "fa fa-warning shake animated"
+          });
+        },
+        success: function(d) {
+          btn.prop('disabled', false);
+
+          if ( d.success ) {
+            NewWindow(d.url, "ssrme", "1200", "1000", "yes");
+          } else {
+            $.bigBox({
+              title : "Warning",
+              content : d.message,
+              color : "#E43C3A",
+              icon : "fa fa-warning shake animated"
+            });
+          }
+        }
+      });
+    });
+
     // B: rencana_kontrol
     $(document).off('click','#rencana_kontrol').on('click','#rencana_kontrol',function(){
       	var sep = $(this).attr('data-sep');
@@ -1389,11 +1423,10 @@ $('#tabResume .resume-content').load(
     // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] START
     /* View Imunisasi — buka popup viewAskepForm */
     $(document).off('click', '#btnViewDocImunisasi').on('click', '#btnViewDocImunisasi', function(){
-      var url = $(this).attr('data-url');
-      var w = window.parent.screen.width, h = window.parent.screen.height;
-      var jendela = window.open(url, 'viewImunisasi', 'menubar=no,resizable=yes,scrollbars=yes,width='+(w-15)+',height='+(h-60));
-      jendela.moveTo(0, 0);
-      if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
+	 var url = $(this).attr('data-url'),
+        is_scan = $(this).attr('data-scan'),
+        is_old_templates = $(this).attr('data-old_templates');
+        t.prnDocument(is_scan, is_old_templates, url);
     });
 
     /* Print Imunisasi — buka popup printAskepForm */
@@ -1649,7 +1682,9 @@ $('#tabResume .resume-content').load(
       $('#addCatper').hide();
       $('[rel=tooltip]').tooltip();
       if(USE_KONSOL == 't'){
-        getDataCppt('f');
+	currentPage = 1;
+        limit = LIMIT_HANYA_SITE_INI;
+        getDataCppt('f', currentPage, limit);
       }else{
         t.loadData();
       }
@@ -6002,16 +6037,12 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             var is_scan         = arr[5];  // arr[6]=is_upload (dilewati)
             var is_old_templates = arr[11];
 
-            var url     = _PATH + '/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
-            var url_prn = _PATH + '/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+            var url_prn = arr[8]; 
 
             tpl1 = $.parseHTML(tplBtnViewDoc.innerHTML.trim());
-            tpl1 = $(tpl1).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-scan': is_scan, 'data-url': url, 'data-old_templates': is_old_templates, 'id': 'btnViewDocImunisasi'});
-
-            tpl2 = $.parseHTML(tplBtnPrnDoc.innerHTML.trim());
-            tpl2 = $(tpl2).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-url': url_prn, 'id': 'btnPrnDocImunisasi'});
-
-            return tpl1[0].outerHTML + tpl2[0].outerHTML;
+            tpl1 = $(tpl1).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-scan': is_scan, 'data-url': url_prn, 'data-old_templates': is_old_templates, 'id': 'btnViewDocImunisasi'});
+ 
+            return tpl1[0].outerHTML;
           },
           "targets": [5]
         },
@@ -7608,6 +7639,7 @@ $(document).ready(function(){
     $("#tipeFilter").val($(this).data('filter'));
     var tipeFilter = $("#tipeFilter").val();
     currentPage = 1;
+    limit = (tipeFilter == 't') ? LIMIT_SEMUA_SITE : LIMIT_HANYA_SITE_INI;
     getDataCppt(tipeFilter, currentPage, limit);
   });
 });
@@ -7630,6 +7662,8 @@ function set_val (id, msg)
 
 var currentPage = 1;
 var limit = 5; // Jumlah data per site  sekali load CPPT
+var LIMIT_HANYA_SITE_INI = 50; // limit awal utk mode "Hanya Site Ini" (query lokal)
+var LIMIT_SEMUA_SITE = 5; // limit awal utk mode "Semua Site" (API konsol antar-site)
 
 function getDataCppt(all='f',currentPage=1,limit=5)
 {
@@ -7702,7 +7736,7 @@ function getDataCppt(all='f',currentPage=1,limit=5)
           });
           if(currentPage === 1){
             $("#divLoadMore").empty()
-            if(all == 't'){
+            if(dataSoap.DataSOAP && dataSoap.DataSOAP.length >= limit){
               $("#divLoadMore").append(`<input type="button" name="loadMore" id="loadMore" value="Muat Lebih Banyak" style="width:100%" class="btn btn-success margin-top-10">`)
             }
           }
@@ -7732,6 +7766,7 @@ $(document).off("click", "#loadMore").on("click", "#loadMore", function() {
 $(document).off("click", "#btnCari").on("click", "#btnCari", function() {
   currentPage = 1;
   var tipeFilter = $("#tipeFilter").val()
+  limit = (tipeFilter == 't') ? LIMIT_SEMUA_SITE : LIMIT_HANYA_SITE_INI;
   getDataCppt(tipeFilter,currentPage, limit);
 });
 

@@ -136,10 +136,12 @@ class saran_order extends purchasing
 				$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
 				$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
 				$array_kode_gk = $array_kode_gk .",93";
+			  $filter_otoritas = " AND h.is_inpatient  = 'f'";
 			}else{
 				$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
 				$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
 				$array_kode_gk = $array_kode_gk .",1";
+				$filter_otoritas = " AND h.is_inpatient  = 't'";
 			}
 
 			$check_status = $base->dbGetOne("SELECT p.is_inpatient FROM mst_otoritas_d p WHERE p.relasi_gk = $kode_gk");
@@ -211,21 +213,26 @@ class saran_order extends purchasing
 							LEFT JOIN (
 								SELECT kode_brg, SUM(issue_patient_unit) AS issue_patient_unit 
 								FROM (
-									SELECT b.kode_brg,
-										SUM(
-											CASE
-												WHEN gt.kode_gk IN ($kkode_gk_arr) AND gt.gttid = 10
-												THEN ABS(gt.vol)
-												ELSE a.numcount
-											END
+
+									SELECT  b.kode_brg,  SUM(
+										CASE  WHEN gt.kode_gk IN ($kkode_gk_arr)  THEN ABS(gt.vol)
+										ELSE a.numcount
+										END
 										) AS issue_patient_unit
 									FROM bill_patient_row a
-										LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
-                                                                                  LEFT JOIN regpatient r ON r.regpid = a.regpid 
-										LEFT JOIN gl_transdetail gt  ON gt.gttid_type = b.kode_trans_d AND gt.gttid = 10
+									JOIN transaksi_d b     ON a.bill_id = b.kode_trans_d
+									JOIN regpatient r      ON r.regpid = a.regpid
+									JOIN transaksi c       ON b.kode_trans = c.kode_trans
+									JOIN mst_otoritas_d h  ON h.kode_otoritas_d = c.kode_gk
+									JOIN gl_transdetail gt ON gt.gttid_type = b.kode_trans_d AND gt.gttid = 10
 									WHERE a.input_date >= DATE('$tgl_awal')
-										AND a.input_date < DATE('$tgl1X') + INTERVAL '1 day'
-										AND ( (COALESCE(gt.other_code, '') <> '2' AND gt.vol < 0) OR (COALESCE(gt.other_code, '') = '2' AND gt.vol > 0) ) AND r.is_inpatient = '$check_status'
+									AND a.input_date <  DATE('$tgl1X') + INTERVAL '1 day'
+									AND (
+										(COALESCE(gt.other_code, '') <> '2' AND gt.vol < 0)
+										OR (COALESCE(gt.other_code, '') =  '2' AND gt.vol > 0)
+										)
+									AND r.is_inpatient = '$check_status'
+									$filter_otoritas
 									GROUP BY b.kode_brg
 									
 									UNION ALL
@@ -266,7 +273,7 @@ class saran_order extends purchasing
 								) bb ON (bb.other_reff_code = p.kode_spbgb AND b.kode_brg = bb.kode_brg)
 								WHERE p.tgl_spbgb >= '$tgl_awal'::DATE
 									AND p.tgl_spbgb < '$tgl1X'::DATE + INTERVAL '1 day' -- Perbaikan format tanggal YYYY-MM-DD
-									AND p.is_closed = 'f'
+									AND p.is_closed = 'f'  AND p.kode_gk = $kode_gk 
 								GROUP BY b.kode_brg
 							) y  ON y.kode_brg = cc.kode_brg 
 						
@@ -299,7 +306,7 @@ class saran_order extends purchasing
 								FROM spb_gudang_besar p
 								INNER JOIN spb_gudang_besar_d b ON b.po_id = p.po_id
 								INNER JOIN barang_satuan bs ON bs.kode_brg = b.kode_brg AND bs.kode_satuan = b.kode_satuan
-								WHERE p.is_closed = 'f' AND b.kode_satuan IS NOT NULL
+								WHERE p.is_closed = 'f' AND b.kode_satuan IS NOT NULL AND p.kode_gk = $kode_gk 
 								GROUP BY b.kode_brg
 							) po_isi ON po_isi.kode_brg = cc.kode_brg
 						WHERE 1=1
@@ -596,10 +603,12 @@ class saran_order extends purchasing
 					$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
 					$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
 					$array_kode_gk = $array_kode_gk .",93";
+				   $filter_otoritas = " AND h.is_inpatient  = 'f'";
 				}else{
 					$kkode_gk_arr = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 1");
 					$array_kode_gk = $base->dbGetOne("SELECT string_agg(p.kode_otoritas_d::text, ',') AS kode_gk_all FROM mst_otoritas_d p WHERE p.relasi_gk = 93");
 					$array_kode_gk = $array_kode_gk .",1";
+					 $filter_otoritas = " AND h.is_inpatient  = 't'";
 				}
 
 				$check_status = $base->dbGetOne("SELECT p.is_inpatient FROM mst_otoritas_d p WHERE p.relasi_gk = $kode_gk");
@@ -681,16 +690,27 @@ class saran_order extends purchasing
 					) x ON x.kode_brg = cc.kode_brg
 					LEFT JOIN (
 						SELECT kode_brg, SUM(issue_patient_unit) AS issue_patient_unit FROM (
-							SELECT b.kode_brg,
-								SUM(CASE WHEN gt.kode_gk IN ($kkode_gk_arr) AND gt.gttid = 10 THEN ABS(gt.vol) ELSE a.numcount END) AS issue_patient_unit
-							FROM bill_patient_row a
-							LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
-							LEFT JOIN gl_transdetail gt ON gt.gttid_type = b.kode_trans_d AND gt.gttid = 10
-                                                          LEFT JOIN regpatient r ON r.regpid = a.regpid
-							WHERE a.input_date >= DATE('$tgl_awal')
-							AND a.input_date < DATE('$tgl1X') + INTERVAL '1 day'
-							AND ((COALESCE(gt.other_code, '') <> '2' AND gt.vol < 0) OR (COALESCE(gt.other_code, '') = '2' AND gt.vol > 0))  AND r.is_inpatient = '$check_status'
-							GROUP BY b.kode_brg
+					
+					     SELECT  b.kode_brg,  SUM(
+                            CASE  WHEN gt.kode_gk IN ($kkode_gk_arr)  THEN ABS(gt.vol)
+                                ELSE a.numcount
+                            END
+                            ) AS issue_patient_unit
+                    FROM bill_patient_row a
+                    JOIN transaksi_d b     ON a.bill_id = b.kode_trans_d
+                    JOIN regpatient r      ON r.regpid = a.regpid
+                    JOIN transaksi c       ON b.kode_trans = c.kode_trans
+                    JOIN mst_otoritas_d h  ON h.kode_otoritas_d = c.kode_gk
+                    JOIN gl_transdetail gt ON gt.gttid_type = b.kode_trans_d AND gt.gttid = 10
+                    WHERE a.input_date >= DATE('$tgl_awal')
+                    AND a.input_date <  DATE('$tgl1X') + INTERVAL '1 day'
+                    AND (
+                         (COALESCE(gt.other_code, '') <> '2' AND gt.vol < 0)
+                         OR (COALESCE(gt.other_code, '') =  '2' AND gt.vol > 0)
+                    )
+                    AND r.is_inpatient = '$check_status'
+                    $filter_otoritas
+                    GROUP BY b.kode_brg
 
 							UNION ALL
 							SELECT td.kode_brg, td.banyak AS issue_patient_unit
@@ -724,7 +744,7 @@ class saran_order extends purchasing
 						) bb2 ON (bb2.other_reff_code = p.kode_spbgb AND b.kode_brg = bb2.kode_brg)
 						WHERE p.tgl_spbgb >= '$tgl_awal'::DATE
 						AND p.tgl_spbgb < '$tgl1X'::DATE + INTERVAL '1 day'
-						AND p.is_closed = 'f'
+						AND p.is_closed = 'f' AND p.kode_gk = $kode_gk 
 						GROUP BY b.kode_brg
 					) y ON y.kode_brg = cc.kode_brg
 					LEFT JOIN (

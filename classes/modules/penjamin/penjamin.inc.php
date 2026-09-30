@@ -468,6 +468,174 @@ class penjamin extends Modules
 		}/*}}}*/
 
 
+	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+	//-- List data hasil integrasi Salesforce (mst_insurance / mst_coorporate_insurance) --//
+	function sub_penjamin_verifikasi_list($base)/*{{{*/
+	{
+		$tpl = $base->_get_tpl('penjamin_verifikasi_list.html');
+		$this->_static_vars_penjamin($tpl,$base);
+
+		$mod                = $this->get_var('mod');
+		$key                = trim($this->get_var('key', '', 'txt'));
+		// get_var() tidak bisa bedakan "belum pernah difilter" vs "user pilih Semua" (sama-sama kosong),
+		// jadi cek langsung ke $this->Q: kalau param belum pernah dikirim sama sekali -> default 'f' (Belum Dimapping),
+		// kalau sudah dikirim (meski isinya '' krn user pilih Semua) -> hormati pilihan user apa adanya
+		$status_verifikasi = isset($this->Q['status_verifikasi']) ? $this->Q['status_verifikasi'] : 'f';
+		$tipe_penjamin      = $this->get_var('tipe_penjamin', '', 'txt');
+		$tgl1               = $this->get_var('tgl1', date('d-m-Y'), 'txt');
+		$tgl2               = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+
+		$rs_status = $base->dbquery("
+			SELECT 'Semua' AS nama, '' AS id
+			UNION ALL SELECT 'Sudah Dimapping', 't'
+			UNION ALL SELECT 'Belum Dimapping', 'f'
+		");
+		$cb_status_verifikasi = $rs_status->getMenu2('status_verifikasi', $status_verifikasi, false, false, 0, 'class="textbox"');
+
+		$rs_tipe = $base->dbquery("
+			SELECT 'Semua' AS nama, '' AS id
+			UNION ALL SELECT 'Insurance', 'insurance'
+			UNION ALL SELECT 'Corporate Insurance', 'corporate'
+		");
+		$cb_tipe_penjamin = $rs_tipe->getMenu2('tipe_penjamin', $tipe_penjamin, false, false, 0, 'class="textbox"');
+
+		// "Sudah Dimapping" untuk mst_insurance dicek ke insurance_firm.insurance_coorporate,
+		// untuk mst_coorporate_insurance dicek ke insurance_corporate_rel.corporate_ifirm_id
+		$where = "WHERE 1=1";
+		if($key != '') $where .= " AND lower(x.nama) LIKE '%" . strtolower($key) . "%'";
+		if($status_verifikasi == 't') $where .= " AND x.sudah_mapping IS TRUE";
+		elseif($status_verifikasi == 'f') $where .= " AND x.sudah_mapping IS NOT TRUE";
+		if($tipe_penjamin != '') $where .= " AND x.tipe = '".addslashes($tipe_penjamin)."'";
+		if($tgl1 != '' && $tgl2 != '') $where .= " AND date(x.create_time) BETWEEN date('$tgl1') AND date('$tgl2')";
+
+		$sql = "SELECT * FROM (
+					SELECT a.mid AS id, 'insurance' AS tipe, a.insurance_name AS nama, a.address, a.phone_number, a.create_time,
+						EXISTS(SELECT 1 FROM insurance_firm f WHERE f.insurance_coorporate = a.mid) AS sudah_mapping,
+						(SELECT STRING_AGG(f.ifirm_name, ', ') FROM insurance_firm f WHERE f.insurance_coorporate = a.mid) AS mapped_names
+					FROM mst_insurance a
+					UNION ALL
+					SELECT a.mcid AS id, 'corporate' AS tipe, a.coorporate_name AS nama, a.address, a.phone_number, a.create_time,
+						EXISTS(SELECT 1 FROM insurance_corporate_rel r WHERE r.corporate_ifirm_id = a.mcid) AS sudah_mapping,
+						(SELECT STRING_AGG(f.ifirm_name, ', ') FROM insurance_corporate_rel r JOIN insurance_firm f ON f.ifirm_id = r.ifirm_id WHERE r.corporate_ifirm_id = a.mcid) AS mapped_names
+					FROM mst_coorporate_insurance a
+				) x
+				{$where}
+				ORDER BY x.create_time DESC";
+		$rs = $base->dbquery($sql);
+
+		$tpl->defineDynamicBlock('row');
+
+		if($rs->EOF) $tpl->assign('row', '');
+
+		$no = 1;
+		while(!$rs->EOF)
+		{
+			$vstatus = ($rs->fields['sudah_mapping'] == 't')
+				? '<span style="color:green;">' . $base->getLang('Sudah Dimapping') . '</span>'
+				: '<span style="color:red;">' . $base->getLang('Belum Dimapping') . '</span>';
+
+			$vtipe = ($rs->fields['tipe'] == 'insurance') ? $base->getLang('Insurance') : $base->getLang('Corporate Insurance');
+
+			$tpl->assignDynamic('row', array(
+				'VNO'          => $no++,
+				'VNAMA'        => $rs->fields['nama'],
+				'VTIPE'        => $vtipe,
+				'VALAMAT'      => $rs->fields['address'],
+				'VPHONE'       => $rs->fields['phone_number'],
+				'VMAPPED_NAMES'=> $rs->fields['mapped_names'],
+				'VCREATE_TIME' => $rs->fields['create_time'],
+				'VSTATUS'      => $vstatus,
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->MoveNext();
+		}
+
+		$tpl->assign(array(
+			'mod'                            => $mod,
+			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('Monitoring Insurance Dan Corporate Insurance (Salesforce)'),
+			'LABEL_TANGGAL_INPUT'            => $base->getLang('Tanggal Input'),
+			'LABEL_STATUS_VERIFIKASI'        => $base->getLang('Status Mapping'),
+			'LABEL_TIPE_PENJAMIN'            => $base->getLang('Tipe'),
+			'LABEL_NAMA'                     => $base->getLang('Nama'),
+			'LABEL_ALAMAT'                   => $base->getLang('Alamat'),
+			'LABEL_PHONE'                    => $base->getLang('No. Telepon'),
+			'LABEL_MAPPED_NAMES'             => $base->getLang('Dimapping ke Penjamin'),
+			'CBSTATUS_VERIFIKASI'            => $cb_status_verifikasi,
+			'CBTIPE_PENJAMIN'                => $cb_tipe_penjamin,
+			'key'                            => $key,
+			'tgl1'                           => $tgl1,
+			'tgl2'                           => $tgl2,
+		));
+
+		$this->tpl = $tpl;
+	}/*}}}*/
+
+	//-- Cek apakah user (langsung atau lewat group) punya akses ke asmid tertentu, dipakai buat notifikasi post-login --//
+	//-- pola sama dengan yang dipakai mainmenu.inc.php buat filter menu berdasar permission user --//
+	function _has_akses_asmid($base, $asmid)/*{{{*/
+	{
+		if(!$asmid) return false;
+		if($_SESSION['userdata']->is_admin == 't') return true;
+
+		if(is_array($_SESSION['userdata']->group_permission)){
+			foreach($_SESSION['userdata']->group_permission as $v){
+				if(is_array($v) && in_array($asmid, $v)) return true;
+			}
+		}
+
+		if(is_array($_SESSION['userdata']->permission)){
+			foreach($_SESSION['userdata']->permission as $v){
+				if(is_array($v) && in_array($asmid, $v)) return true;
+			}
+		}
+
+		return false;
+	}/*}}}*/
+
+	//-- JSON check: dipanggil via fetch dari index.html tiap kali shell utama kebuka (termasuk pas selesai login) --//
+	function sub_cek_unmapped_penjamin($base)/*{{{*/
+	{
+		// notifikasi cuma muncul kalau user punya akses ke halaman monitoring (mod=penjamin&cmd=penjamin_verifikasi_list)
+		$asmid_monitoring = $base->dbGetOne("SELECT asmid FROM appsubmodule WHERE modname = 'penjamin' AND varname = 'cmd' AND varvalue = 'cmd=penjamin_verifikasi_list'");
+		if(!$this->_has_akses_asmid($base, $asmid_monitoring)){
+			header('Content-Type: application/json');
+			die(json_encode(array('count' => 0)));
+		}
+
+		$count = $base->dbGetOne("
+			SELECT COUNT(*) FROM (
+				SELECT a.mid AS id
+				FROM mst_insurance a
+				WHERE NOT EXISTS(SELECT 1 FROM insurance_firm f WHERE f.insurance_coorporate = a.mid)
+				UNION ALL
+				SELECT a.mcid AS id
+				FROM mst_coorporate_insurance a
+				WHERE NOT EXISTS(SELECT 1 FROM insurance_corporate_rel r WHERE r.corporate_ifirm_id = a.mcid)
+			) x
+		");
+
+		header('Content-Type: application/json');
+		die(json_encode(array('count' => intval($count))));
+	}/*}}}*/
+
+	//-- Popup notifikasi jumlah data yang belum di-mapping, muncul via check_unmapped_penjamin() di index.html --//
+	function sub_notif_unmapped_penjamin($base)/*{{{*/
+	{
+		$tpl = $base->_get_tpl('penjamin_unmapped_alert.html');
+		$count = @intval($this->get_var('count'));
+
+		$tpl->assign(array(
+			'TITLE'    => $base->getLang('Notifikasi Data Penjamin'),
+			'MESSAGE'  => sprintf($base->getLang('Terdapat %d data Insurance / Corporate Insurance yang belum di-mapping ke Penjamin.'), $count),
+			'BTN_LABEL'=> $base->getLang('Lihat Monitoring'),
+			'Tutup'    => $base->getLang('Tutup'),
+			'SID'      => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}/*}}}*/
+	// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
 	//-- List penjamin add/edit form --//
 	function sub_penjamin_add($base)/*{{{*/
 	{
@@ -487,12 +655,33 @@ class penjamin extends Modules
 		$gmtid2 = $this->get_var('gmtid_um');
 		$sql = "select * from insurance_firm a,firm_type b where a.ftid=b.ftid AND a.ifirm_id='$ifirm_id' order by a.ifirm_name";
 		$rs  = $base->dbquery($sql);
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		// prefill data dari insurance_firm_verification saat create baru dari hasil verifikasi Salesforce
+		$ifvid = @intval($this->get_var('ifvid'));
+		$ifv = array();
+		if($ifvid > 0 && $ifirm_id == 0){
+			$rs_ifv = $base->dbquery("SELECT * FROM insurance_firm_verification WHERE ifvid = $ifvid");
+			if(!$rs_ifv->EOF) $ifv = $rs_ifv->fields;
+		}
+		if(!empty($ifv) && $ftid == 0) $ftid = @intval($ifv['ftid']);
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
 		$coaid_bank = $this->get_var('coaid_bank',$rs->fields['coaid_bank']);
-		$tpa_id   = $this->get_var('tpa_id',   $rs->fields['tpa_id'],   'int');
-		$type_tpa = $this->get_var('type_tpa', $rs->fields['type_tpa'], 'txt');
-		$is_cob   = $this->get_var('is_cob',   ($rs->fields['is_cob'] == 't' ? 1 : 2),   'txt');
-		$type_cob = $this->get_var('type_cob', $rs->fields['type_cob'], 'txt');
+		$tpa_id   = $this->get_var('tpa_id',   (!empty($ifv) ? $ifv['tpa_id'] : $rs->fields['tpa_id']),   'int');
+		$type_tpa = $this->get_var('type_tpa', (!empty($ifv) ? $ifv['type_tpa'] : $rs->fields['type_tpa']), 'txt');
+		$is_cob   = $this->get_var('is_cob',   (!empty($ifv) ? ($ifv['is_cob'] == 't' ? 1 : 2) : ($rs->fields['is_cob'] == 't' ? 1 : 2)),   'txt');
+		$type_cob = $this->get_var('type_cob', (!empty($ifv) ? $ifv['type_cob'] : $rs->fields['type_cob']), 'txt');
 		$sales_type = $this->get_var('sales_type', $rs->fields['stid'], 'txt');
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		$is_gl  = $this->get_var('is_gl',  (!empty($ifv) ? $ifv['gl']  : $rs->fields['is_gl']),  'txt');
+		$is_ba  = $this->get_var('is_ba',  (!empty($ifv) ? $ifv['ba']  : $rs->fields['is_ba']),  'txt');
+		$is_pks = $this->get_var('is_pks', (!empty($ifv) ? $ifv['pks'] : $rs->fields['is_pks']), 'txt');
+		$is_gl_checked  = ($is_gl == 't')  ? 'checked' : '';
+		$is_ba_checked  = ($is_ba == 't')  ? 'checked' : '';
+		$is_pks_checked = ($is_pks == 't') ? 'checked' : '';
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 		// S: Asuransi TPA
 		$insurance_coorporate_raw    = $rs->fields['insurance_coorporate'];
@@ -582,8 +771,18 @@ class penjamin extends Modules
 		$is_otc0 = '';
 		}
 		$this->_static_vars_penjamin($tpl,$base);
-		
+
 		$this->_dynamic_vars_penjamin($tpl,$base,$rs);
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		if(!empty($ifv)){
+			$tpl->assign(array(
+				'VFIRM_NAME'  => $ifv['ifirm_name'],
+				'VADDR_EMAIL' => $ifv['addr_email'],
+				'VPHONE_MAIN' => $ifv['phone_main'],
+			));
+		}
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 		$tpl->defineDynamicBlock('row');
 
@@ -720,6 +919,10 @@ class penjamin extends Modules
 		//'VPARENT_FIRM'=>$rs_parent->getmenu2('parent_firm',$rs->fields['parent_firm'],true,true,0,'class="textbox" id="parent_id"'.$jmn), //edit by icep
 		'VPARENT_FIRM'=>$rs_parent->getmenu2('parent_firm',$my_parent_firm,true,true,0,'class="textbox" id="parent_id"'.$jmn), //edit by icep
 		'VIFIRM_ID'=>$id,
+		'VIFVID'=>$ifvid,
+		'IS_GL_CHECKED'=>$is_gl_checked,
+		'IS_BA_CHECKED'=>$is_ba_checked,
+		'IS_PKS_CHECKED'=>$is_pks_checked,
 		'VEDIT' =>$vedit,
 		//'VKODE_TRANS'=>$kode_trans->getmenu2('gmtid_payment',$gmtid,true,false,0,'class=textbox'),
 		//'VKODE_TRANS2'=>$kode_trans2->getmenu2('gmtid_um',$gmtid2,true,false,0,'class=textbox'),
@@ -877,6 +1080,12 @@ class penjamin extends Modules
 		$record['blacklist_description']        =$this->get_var('blacklist_description');
 		$record['is_mou']        =$this->get_var('is_mou', 'f');
 				//end coding icep
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				// checkbox tidak terkirim saat unchecked, jadi harus di-set eksplisit 't'/'f'
+				$record['is_gl']  = ($this->get_var('is_gl')  == 't') ? 't' : 'f';
+				$record['is_ba']  = ($this->get_var('is_ba')  == 't') ? 't' : 'f';
+				$record['is_pks'] = ($this->get_var('is_pks') == 't') ? 't' : 'f';
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 		$record['due_date'] 		= $due_date;
 		$record['ifirms_id']				=$this->get_var('ifirms_id');
 		$record['ifirmg_id']				=$this->get_var('ifirmg_id');
@@ -920,19 +1129,43 @@ class penjamin extends Modules
 				$record['is_penjamin']='f';
 			}
 			if($act == 'add')
-			{	
+			{
 				$record['ifirm_id']='';
 				$record['kode_gk'] = 225; # case di omni, di hardcode dulu ke GDG INSTALASI FARMASI
 				unset($record['ifirm_id']);
 				$record['create_id'] = $_SESSION['userdata']->pid;
-				
+
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				// jika create berasal dari verifikasi Salesforce, pakai ifirm_id yang sudah ditentukan di insurance_firm_verification
+				$ifvid = @intval($this->get_var('ifvid'));
+				$ifirm_id_from_verification = 0;
+				if($ifvid > 0){
+					$ifirm_id_from_verification = @intval($base->dbGetOne("SELECT ifirm_id FROM insurance_firm_verification WHERE ifvid = $ifvid"));
+				}
+				if($ifirm_id_from_verification > 0){
+					$sudah_ada = @intval($base->dbGetOne("SELECT ifirm_id FROM insurance_firm WHERE ifirm_id = $ifirm_id_from_verification"));
+					if($sudah_ada > 0){
+						die("<script language=\"javascript\">alert('Data penjamin untuk verifikasi ini sudah pernah dibuat sebelumnya.');history.back();</script>");
+					}
+					$record['ifirm_id'] = $ifirm_id_from_verification;
+				}
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
 				$rs  = $base->dbquery("select * from insurance_firm where ifirm_id = -1");
 				$sql_add = $base->db->getInsertSql($rs,$record);
 				#die('<pre>'.$sql_add.'</pre>');
 				//$base->kcfg['soft_error'] = true;
 				$rs = $base->dbquery($sql_add);
 
-				$ifirm_id = $base->dbGetOne("SELECT CURRVAL('insurance_firm_ifirm_id_seq')");
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				if($ifirm_id_from_verification > 0){
+					$ifirm_id = $ifirm_id_from_verification;
+					// resync sequence supaya insert normal berikutnya tidak collide dengan id yang baru saja dipaksa manual
+					$base->dbquery("SELECT setval('insurance_firm_ifirm_id_seq', (SELECT MAX(ifirm_id) FROM insurance_firm))");
+				} else {
+					$ifirm_id = $base->dbGetOne("SELECT CURRVAL('insurance_firm_ifirm_id_seq')");
+				}
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 				if($rs && $record['is_penjamin']!='t' && is_array($this->P['parent_firm']) && count($this->P['parent_firm']) > 0) 
 				{
@@ -1680,6 +1913,12 @@ class penjamin extends Modules
 				'CONTACT_BAGIAN'	=> $base->getLang('Bagian'),
 				'Tutup'	=> $base->getLang('Tutup'),
 				'BLACK LIST' => $base->getLang('Black list'),
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				'LABEL_PENANDA_PENJAMIN' => $base->getLang('Penanda Penjamin'),
+				'LABEL_IS_GL' => $base->getLang('GL'),
+				'LABEL_IS_BA' => $base->getLang('BA'),
+				'LABEL_IS_PKS' => $base->getLang('PKS'),
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 				'SID'	=>SID
 				));
 	}/*}}}*/

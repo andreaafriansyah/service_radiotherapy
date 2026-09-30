@@ -43,7 +43,7 @@
 
       $get_title = $base->dbGetone("SELECT title FROM person where pid = ".$pid);
       $is_inpatient = $base->dbGetone("SELECT is_inpatient FROM regpatient where regpid = ".$regpid);
-      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr, c.fgid
+      $sql = "SELECT b.dept_code, b.name_formal, a.is_prioritas, a.is_inpatient, a.ifirm_id, a.no_sep, a.current_dept_nr, a.doctor_id, c.fgid
                 FROM regpatient a
                 JOIN department b ON a.current_dept_nr = b.did
                 LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
@@ -73,6 +73,8 @@
         'button_edit_perusahaan' => $rs_reg->fields['ifirm_id'] != '' && $is_bpjs == 'false' ? '<i class="fa fa-edit pointer" title="{{Edit Perusahaan}}" id="edit_perusahaan"></i>'  : '',
         'button_edit_otc' => $pid > 0 ? '' : '<button type="button" class="btn btn-success font-xs" id="edit_info_otc">EDIT PASIEN OTC</button>',
         'button_cover_mcu' => $dept_code == 'mcu' ? '<button type="button" class="btn btn-warning font-xs" id="cover_mcu">COVER MCU</button>' : '',
+        # tombol consent RME Nasional (SSRME) hanya relevan bila registrasi punya DPJP
+        'LOGO_SSRME'        => $base->kcfg['relpath'] . 'images/logo_satusehat.png',
       ));
 	
 	    $patient_did = $rs_reg->fields['current_dept_nr'];
@@ -107,6 +109,22 @@
 	    </script>";
 
       $tpl->echoParsedPage();      
+    }
+
+    function sub_apiRmeNasionalConsentLink($base)
+    {
+      $pid    = $this->get_var('pid', 0, 'int');
+      $regpid = $this->get_var('regpid', 0, 'int');
+
+      $doctor_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = " . $regpid);
+
+      if ( !$doctor_id ) {
+        die(json_encode(array('success'=>false, 'url'=>'', 'message'=>'Registrasi ini belum punya dokter penanggung jawab.')));
+      }
+
+      loadClass('modules.satusehat');
+
+      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/consent-link', $pid, $doctor_id, $regpid)));
     }
 
     function sub_apiGetDetailRegistration($base)

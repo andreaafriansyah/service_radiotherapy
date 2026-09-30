@@ -1184,7 +1184,199 @@ class Modules
 
   }/*}}}*/
 
-  function exp2int($exp) 
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  /**
+   * Ambil bearer access_token dari Sales Force (OAuth2 client_credentials).
+   * Base URL & credential disimpan di configs_rs: salesforce_base_url, salesforce_client_id,
+   * salesforce_client_secret, salesforce_grant_type (default client_credentials kalau kosong).
+   */
+  function get_salesforce_token($base)/*{{{*/
+  {
+    $base_url      = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_base_url'"));
+    $client_id     = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_client_id'"));
+    $client_secret = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_client_secret'"));
+    $grant_type    = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_grant_type'"));
+    if ($grant_type == '') $grant_type = 'client_credentials';
+
+    if (empty($base_url) || empty($client_id) || empty($client_secret))
+    {
+      return array(
+        'ok'  => false,
+        'msg' => 'Konfigurasi Sales Force (salesforce_base_url/client_id/client_secret di configs_rs) belum diisi.',
+      );
+    }
+
+    $token_url = rtrim($base_url, '/').'/services/oauth2/token'
+      .'?grant_type='.urlencode($grant_type)
+      .'&client_id='.urlencode($client_id)
+      .'&client_secret='.urlencode($client_secret);
+
+    $session = curl_init($token_url);
+    curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($session, CURLOPT_POST, true);
+    curl_setopt($session, CURLOPT_POSTFIELDS, '');
+    curl_setopt($session, CURLOPT_TIMEOUT, 15);
+    $response  = curl_exec($session);
+    $http_code = curl_getinfo($session, CURLINFO_HTTP_CODE);
+    $curl_err  = curl_error($session);
+    curl_close($session);
+
+    if ($curl_err)
+    {
+      return array('ok' => false, 'msg' => 'Gagal menghubungi Sales Force (token): '.$curl_err);
+    }
+
+    $decoded = json_decode($response, true);
+    if ($http_code < 200 || $http_code >= 300 || empty($decoded['access_token']))
+    {
+      $err_desc = isset($decoded['error_description']) ? $decoded['error_description'] : ('HTTP '.$http_code);
+      return array('ok' => false, 'msg' => 'Gagal mendapatkan token Sales Force: '.$err_desc);
+    }
+
+    return array(
+      'ok'           => true,
+      'access_token' => $decoded['access_token'],
+      'instance_url' => !empty($decoded['instance_url']) ? $decoded['instance_url'] : $base_url,
+    );
+  }/*}}}*/
+
+  /**
+   * Catat log API Sales Force ke tabel salesforce_api_log - dipakai baik utk outbound (kita -> Sales Force)
+   * maupun inbound (Sales Force -> kita, dipasang di modul lain), dibedakan lewat kolom direction.
+   *
+   * @param $direction     'outbound' atau 'inbound'
+   * @param $api_type      label bebas tapi deskriptif, mis. 'product_sync', 'add_referrer_and_firm'
+   * @param $endpoint      URL Sales Force yg dipanggil (outbound) / nama endpoint kita yg dipanggil (inbound)
+   * @param $request_body  payload mentah (string)
+   * @param $http_code     kode HTTP respons, null kalau tidak relevan (mis. inbound)
+   * @param $is_success    hasil akhir sukses/tidak
+   * @param $response_body body respons mentah (string)
+   * @param $message       pesan ringkas hasil
+   */
+  function log_salesforce_api($base, $direction, $api_type, $endpoint, $request_body, $http_code, $is_success, $response_body, $message)/*{{{*/
+  {
+    $rec = array();
+    $rec['direction']     = $direction;
+    $rec['api_type']      = $api_type;
+    $rec['endpoint']      = $endpoint;
+    $rec['request_body']  = is_string($request_body) ? $request_body : json_encode($request_body);
+    $rec['http_code']     = $http_code ? intval($http_code) : null;
+    $rec['is_success']    = $is_success ? 't' : 'f';
+    $rec['response_body'] = is_string($response_body) ? $response_body : json_encode($response_body);
+    $rec['message']       = $message;
+    $rec['create_id']     = !empty($_SESSION['userdata']->pid) ? intval($_SESSION['userdata']->pid) : null;
+
+    $rs = $base->dbQuery("SELECT * FROM salesforce_api_log WHERE 1=2");
+    $base->dbQuery($base->db->getInsertSQL($rs, $rec));
+  }/*}}}*/
+
+  /**
+   * Generic sender ke Sales Force - reusable oleh module manapun (Paket MCU, Paket Perawatan, dst).
+   * Ambil bearer token dulu (get_salesforce_token), baru POST payload ke endpoint product Sales Force.
+   * Setiap pengiriman (sukses/gagal) dicatat ke salesforce_api_log lewat log_salesforce_api().
+   *
+   * @param $service_code kode layanan (masih hardcode di modul pemanggil, blm ada dari Sales Force)
+   * @param $unit         kode unit (masih hardcode di modul pemanggil)
+   * @param $data         array of assoc array, isi sesuai kontrak field "data" yang diminta Sales Force
+   */
+  function send_to_salesforce($base, $service_code, $unit, $data)/*{{{*/
+  {
+    $token_result = $this->get_salesforce_token($base);
+    if (!$token_result['ok'])
+    {
+      return array('ok' => false, 'msg' => $token_result['msg']);
+    }
+
+    $body = array(
+      'serviceCode' => $service_code,
+      'unit'        => $unit,
+      'data'        => $data,
+    );
+    $request_body = json_encode($body);
+
+    $product_url = rtrim($token_result['instance_url'], '/').'/services/apexrest/inbound/salesforce';
+
+    $session = curl_init($product_url);
+    curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($session, CURLOPT_POST, true);
+    curl_setopt($session, CURLOPT_POSTFIELDS, $request_body);
+    curl_setopt($session, CURLOPT_HTTPHEADER, array(
+      'Content-Type: application/json',
+      'Authorization: Bearer '.$token_result['access_token'],
+    ));
+    curl_setopt($session, CURLOPT_TIMEOUT, 15);
+    $response  = curl_exec($session);
+    $http_code = curl_getinfo($session, CURLINFO_HTTP_CODE);
+    $curl_err  = curl_error($session);
+    curl_close($session);
+
+    if ($curl_err)
+    {
+      $result = array(
+        'ok'  => false,
+        'msg' => 'Gagal menghubungi Sales Force: '.$curl_err,
+      );
+    }
+    else
+    {
+      $decoded  = json_decode($response, true);
+      $body_res = isset($decoded['body']) ? $decoded['body'] : null;
+
+      if (isset($decoded['isSuccess']))
+      {
+        $msg = isset($body_res['message']) ? $body_res['message'] : ($decoded['isSuccess'] ? 'Berhasil.' : 'Gagal.');
+        if (!empty($body_res['messageDetail'])) $msg .= ' - '.$body_res['messageDetail'];
+
+        $result = array(
+          'ok'       => (bool) $decoded['isSuccess'],
+          'msg'      => $msg,
+          'body'     => $body_res,
+          'response' => $response,
+        );
+      }
+      else
+      {
+        // respons tidak sesuai format yang diharapkan - fallback ke HTTP code
+        $result = array(
+          'ok'       => ($http_code >= 200 && $http_code < 300),
+          'msg'      => 'HTTP '.$http_code,
+          'response' => $response,
+        );
+      }
+    }
+
+    $this->log_salesforce_api($base, 'outbound', 'product_sync', $product_url, $request_body, $http_code, $result['ok'], (string) $response, $result['msg']);
+
+    return $result;
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  function get_referrer_dept_code($base, $rdid)/*{{{*/
+  {
+    if (!$rdid) return null;
+    return $base->dbGetOne("SELECT code FROM referrer_dept WHERE rdid = ".intval($rdid));
+  }/*}}}*/
+
+  /**
+   * Sama seperti get_referrer_dept_code, tapi kalau $rdid adalah sub tipe (mis. RUMAH SAKIT/PUSKESMAS/
+   * KLINIK/BIDAN di bawah FASKES) yang tidak punya code sendiri, otomatis fallback ambil code milik
+   * parent-nya. Dipakai supaya kategori seperti FASKES tetap kedeteksi walau yang tersimpan/dipilih
+   * sebenarnya adalah sub tipe-nya, bukan rdid FASKES itu sendiri.
+   */
+  function get_effective_referrer_dept_code($base, $rdid)/*{{{*/
+  {
+    $code = $this->get_referrer_dept_code($base, $rdid);
+    if (!empty($code)) return $code;
+
+    $parent_id = $base->dbGetOne("SELECT parent_id FROM referrer_dept WHERE rdid = ".intval($rdid));
+    if ($parent_id) return $this->get_referrer_dept_code($base, $parent_id);
+
+    return null;
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+  function exp2int($exp)
   {
     list($mantissa, $exponent) = spliti("e", $exp);
     list($int, $dec) = split("\.", $mantissa);

@@ -226,6 +226,35 @@ class User extends Modules
         if ($this->_do_login($base) == true)
         {
 
+	    # FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik
+            $asmid_monitoring = $base->dbGetOne("SELECT asmid FROM appsubmodule WHERE modname = 'penjamin' AND varname = 'cmd' AND varvalue = 'cmd=penjamin_verifikasi_list'");
+            if($this->_has_akses_asmid($base, $asmid_monitoring)){
+                $count = $base->dbGetOne("
+                        SELECT COUNT(*) FROM (
+                                SELECT a.mid AS id
+                                FROM mst_insurance a
+                                WHERE NOT EXISTS(SELECT 1 FROM insurance_firm f WHERE f.insurance_coorporate = a.mid)
+                                UNION ALL
+                                SELECT a.mcid AS id
+                                FROM mst_coorporate_insurance a
+                                WHERE NOT EXISTS(SELECT 1 FROM insurance_corporate_rel r WHERE r.corporate_ifirm_id = a.mcid)
+                        ) x
+                        ");
+                if($count > 0){
+                        echo "
+			<script>
+			var w = 480, h = 250;
+			var winl = (screen.width - w) / 2;
+			var wint = (screen.height - h) / 2;
+			window.open('index.php?mod=popup_penjamin_unmapped_alert&cmd=notif_unmapped_penjamin&count=$count&{SID}',
+                        'notif_unmapped_penjamin',
+                        'height=250,width=480,top=' + wint + ',left=' + winl + ',scrollbars=no,resize=no');
+                        </script>
+                        ";
+                }
+            }
+            # FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik
+
           /* update dulu log */
           if ( !$cek->EOF ) $updateLog = $base->dbQuery("UPDATE web_user_log SET try = 0, block_time = NULL, last_try = NOW(), last_ip = '$last_ip' WHERE login_name = '$login_name'");
 
@@ -1009,6 +1038,28 @@ class User extends Modules
             exit;
         }
     }
+
+    //-- Cek apakah user (langsung atau lewat group) punya akses ke asmid tertentu, dipakai buat notifikasi post-login --//
+        //-- pola sama dengan yang dipakai mainmenu.inc.php buat filter menu berdasar permission user --//
+        function _has_akses_asmid($base, $asmid)/*{{{*/
+        {
+                if(!$asmid) return false;
+                if($_SESSION['userdata']->is_admin == 't') return true;
+
+                if(is_array($_SESSION['userdata']->group_permission)){
+                        foreach($_SESSION['userdata']->group_permission as $v){
+                                if(is_array($v) && in_array($asmid, $v)) return true;
+                        }
+                }
+
+                if(is_array($_SESSION['userdata']->permission)){
+                        foreach($_SESSION['userdata']->permission as $v){
+                                if(is_array($v) && in_array($asmid, $v)) return true;
+                        }
+                }
+
+                return false;
+        }/*}}}*/
     
 }
 ?>

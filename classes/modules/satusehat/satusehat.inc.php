@@ -80,6 +80,7 @@ class SatuSehat extends Modules
         [
           'Laporan Log Satusehat' => '?mod=satusehat_report&cmd=log_satu_sehat&' . MYSID,
           'Grafik Log Satusehat' => '?mod=satusehat_report&cmd=dashboard_log_satu_sehat&' . MYSID,
+          'Laporan Log RME Nasional' => '?mod=satusehat_report&cmd=log_rme_nasional&' . MYSID,
         ]
       ],
       'Monitoring Dashboard Implementasi Satusehat' => [
@@ -326,6 +327,109 @@ class SatuSehat extends Modules
         return json_encode($result);
       } 
     }
+  }
+
+  /**
+   * Panggil layanan RME Nasional (SSRME) di service satusehat.
+   *
+   * Token dibuat lebih dulu lewat generateToken(), lalu dipakai sebagai Bearer
+   * token saat request ke endpoint. Hasilnya dinormalisasi jadi bentuk seragam
+   * (success, url, message) supaya sisi browser tidak perlu tahu bentuk asli
+   * response service.
+   *
+   * @param object $base
+   * @param string $endpoint
+   * @param int $pid
+   * @param int $doctor_id
+   * @param int $regpid
+   * @return array
+   */
+  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id, $regpid = 0)
+  {
+    try {
+      $baseUrl = trim((string) $base->dbGetOne(
+        "select data from configs_rs where confname = 'satusehat_service_url'"
+      ));
+
+      if ($baseUrl === '') {
+        throw new Exception('URL layanan Satusehat (satusehat_service_url) belum dikonfigurasi.');
+      }
+
+      $token = self::generateToken($base, $_SESSION['userdata']->login_id, $base->kcfg['key']);
+
+      if ($token === '') {
+        throw new Exception('Gagal membuat token akses layanan RME Nasional.');
+      }
+
+      $params = array(
+        'pid'       => $pid,
+        'doctor_id' => $doctor_id,
+        'regpid'    => $regpid,
+      );
+
+      $response = self::sent_request($base, $endpoint, $params, 'POST', $baseUrl, false, $token);
+    } catch (Exception $error) {
+      return array('success' => false, 'url' => '', 'message' => $error->getMessage());
+    }
+
+    # saat gagal, sent_request mengembalikan JSON dalam bentuk string
+    if (is_string($response)) {
+      $decoded = json_decode($response);
+
+      if ($decoded !== null) {
+        $response = $decoded;
+      }
+    }
+
+    $url     = self::rme_nasional_pick($response, array('url', 'link', 'consent_url', 'consent_link', 'redirect_url','verificationUrl','shlinkUrl'));
+    $message = self::rme_nasional_pick($response, array('message', 'msg', 'error'));
+
+    if ($url === '') {
+      return array(
+        'success' => false,
+        'url'     => '',
+        'message' => $message !== '' ? $message : 'Layanan RME Nasional tidak mengembalikan tautan.',
+      );
+    }
+
+    return array('success' => true, 'url' => $url, 'message' => $message);
+  }
+
+  /**
+   * Ambil nilai string pertama yang terisi dari response service, termasuk bila
+   * nilainya dibungkus di dalam key "data" atau "metadata".
+   *
+   * @param mixed $response
+   * @param array $keys
+   * @return string
+   */
+  private static function rme_nasional_pick($response, $keys)
+  {
+    if (is_object($response)) {
+      $source = get_object_vars($response);
+    } elseif (is_array($response)) {
+      $source = $response;
+    } else {
+      return '';
+    }
+
+    foreach ($keys as $key) {
+      if (isset($source[$key]) && is_string($source[$key]) && trim($source[$key]) !== '') {
+        return trim($source[$key]);
+      }
+    }
+
+    foreach (array('data', 'metadata') as $wrapper) {
+      if (isset($source[$wrapper])) {
+        $nested = self::rme_nasional_pick($source[$wrapper], $keys);
+
+        if ($nested !== '') {
+          return $nested;
+        }
+      }
+    }
+
+    return '';
   }
 
   /**
@@ -687,7 +791,7 @@ class SatuSehat extends Modules
 
   public function sub_imunisasi_detail_form($base)
   {
-     //$base->db->debug = true;
+    // $base->db->debug = true;
 
     function as_option_element($rs) {
       $arr = collect_resultset($rs);
@@ -705,32 +809,29 @@ class SatuSehat extends Modules
 
     $var_namespace = $this->get_var('namespace', '', 'txt');
     $var_regpid = $this->get_var('regpid', '', 'int');
+    $var_pid = $this->get_var('pid', 'int');
 
     // simpan static kode kfa-poa, nama barang, & exp-date langsung
     // dari sisi satusehat console tinggal mapping ulang
-    $kode_vaksin = $base->dbQuery("
-			SELECT DISTINCT ON (aa.kode_brg) cc.kfa_poa   AS value,
-                		cc.nama_brg     AS label,
- 		           	aa.reff_date    AS expire
-			FROM inventory_daily aa
-				INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
-				INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
-               		 WHERE cc.kode_benbrg = 'M017'
-                		AND NULLIF(cc.kfa_poa, '') IS NOT NULL
-				AND date(aa.trans_date) <= date('now()')
-                    		AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
-                    		AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
-                    		AND aa.gttid IS NOT NULL
-                	GROUP BY aa.kode_brg, cc.kfa_poa, cc.nama_brg, aa.reff_date  
-                	--HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
-			ORDER BY aa.kode_brg, aa.reff_date asc");
+    $kode_vaksin = $base->dbQuery("SELECT
+        mb.kfa_poa  AS value,
+        mb.nama_brg AS label
+      FROM mst_barang mb
+        JOIN mst_bentuk mben ON mb.kode_benbrg = mben.kode_bentuk
+      WHERE LOWER(mben.bentuk) LIKE '%vaksin%'
+        AND NULLIF(TRIM(mb.kfa_poa), '') IS NOT NULL");
 
+    // $kode_dosis = $base->dbQuery("SELECT
+    //   msh.mshl7id     as value,
+    //   msh.display_hl7 as label
+    // FROM mst_satuan_hl7 msh
+    // WHERE NULLIF(msh.not_selectable, false) IS NULL");
     $kode_dosis = $base->dbQuery("SELECT
         msu.msuid AS value,
         msu.code  AS label,
         msu.description AS description
-    FROM mst_satuan_ucum msu
-    WHERE msu.description like 'per%liter%'");
+      FROM mst_satuan_ucum msu
+      WHERE msu.description like 'per%liter%'");
 
     $kode_program = $base->dbQuery("SELECT
       hl7g.mshid        as value,
@@ -765,7 +866,7 @@ class SatuSehat extends Modules
       $code = $entry['icd10_kode'];
       array_push($icd_10, "$name / $code");
     }
-    $icd_10 = implode($icd_10, "||");
+    $icd_10 = implode("||", $icd_10);
 
 
     $options = [
@@ -782,17 +883,16 @@ class SatuSehat extends Modules
     }
 
     $tpl = $base->_get_tpl("satusehat_imunisasi_form.html");
-
     $tpl->assign([
+      "REGPID" => $var_regpid,
       "FIELD_NAMESPACE" => $var_namespace,
       "OPTIONS" => json_encode($options),
       "ICD10" => $icd_10,
-      "REGPID" => $var_regpid,
-      "HISTORY_URL" => $base->kcfg["url"]."?mod=satusehat_form&cmd=imunisasi_history&regpid=".$var_regpid."&".MYSID,
+      "HISTORY_URL" => $base->kcfg["url"]."?mod=satusehat_form&cmd=imunisasi_history&pid=".$var_pid."&regpid=".$var_regpid."&".MYSID,
     ]);
 
     $this->tpl = &$tpl;
-  }
+  } 
 
   public function sub_imunisasi_history($base)
   {

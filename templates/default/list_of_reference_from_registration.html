@@ -20,7 +20,9 @@
             <td>{rujukan_departemen}</td>
             <td>{rujukan_dokter}</td>
             <td>
-                <input type="button" class="btn btn-default" name="bchoose" id="bchoose" value="{{Pilih}}" onclick="window.opener._choose('{rujukan_regpid}','{rujukan_reg_date}','{rujukan_no_reg}','{rujukan_departemen}','{rujukan_dokter}','{rujukan_doctor_id}'); window.close();">
+                <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+                <input type="button" class="btn btn-default" name="bchoose" id="bchoose" value="{{Pilih}}" onclick="window.opener._choose('{rujukan_regpid}','{rujukan_reg_date}','{rujukan_no_reg}','{rujukan_departemen}','{rujukan_dokter}','{rujukan_doctor_id}','{rujukan_referrer_dr}','{rujukan_id_luar}','{rujukan_sub_tipe_luar}','{rujukan_nama_luar}','{rujukan_alm_luar}','{rujukan_individu_perujuk}','{rujukan_id_perujuk_luar}','{rujukan_plnprid}'); window.close();">
+                <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
             </td>
         </tr>
         <!-- END DYNAMIC BLOCK: row -->

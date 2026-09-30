@@ -108,10 +108,17 @@
 
       $rsa = $base->dbQuery("SELECT data FROM patient_alergi WHERE pid = $pid ORDER BY entry_time");
       if (!$rsa->EOF) {
-          $tpl->assign(array(
-            'disp_alergi' => '',
-            'alergi pasien' => 'Pasien memiliki alergi , klik ikon sebelah kanan untuk melihat informasi alergi pasien.',
-          ));      
+          if(strpos($rsa->fields['data'], 'Tidak Ada Alergi') !== 0){
+		  $tpl->assign(array(
+                    'disp_alergi' => '',
+                    'alergi pasien' => 'Pasien tidak memiliki alergi',
+                  ));
+		}else{
+	          $tpl->assign(array(
+        	    'disp_alergi' => '',
+	            'alergi pasien' => 'Pasien memiliki alergi , klik ikon sebelah kanan untuk melihat informasi alergi pasien.',
+		  ));      
+	 }      
       }else{
         $tpl->assign(array(
             'disp_alergi' => 'none',

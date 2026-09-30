@@ -1,0 +1,71 @@
+<!-- start perujuk_luar_mapping.html -->
+<!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START -->
+<div class="popwrap">
+
+    <form name="filterform" method="GET" class="forms">
+        <input type="hidden" name="mod" value="popup_perujuk_luar_mapping" />
+        <input type="hidden" name="cmd" value="perujuk_luar_mapping" />
+        <input type="hidden" name="plid_parent" value="{VPLID_PARENT}" />
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <label>{NAMA_PARENT}</label>
+                    <span>{VNAMA_PARENT}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{CARI_PERUJUK}</label>
+                    <input type="text" size="25" name="nama_perujuk" value="{VNAMA_PERUJUK}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Tipe}</label>
+                    {CBTIPE}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{FIND}">
+        </footer>
+    </form>
+
+    <form name="mappingform" method="post" action="?mod=perujuk_luar&cmd=perujuk_luar_mapping_act" class="forms clear">
+        <input type="hidden" name="plid_parent" value="{VPLID_PARENT}">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="4%">No</th>
+                    <th>{Nama}</th>
+                    <th width="20%">{Tipe}</th>
+                    <th width="10%">Mapping</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td>{NAMA}</td>
+                    <td align="center">{VTIPE}</td>
+                    <td align="center">
+                        <input type="checkbox" name="num_row[{VNO}]" value="{VPLID_CHILD}" {CHECK}>
+                        <input type="hidden" name="plrid[{VNO}]" value="{VPLRID}">
+                        <input type="hidden" name="plid_child[{VNO}]" value="{VPLID_CHILD}">
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="cancel" value="{Tutup}" onClick="window.close();">
+            </div>
+            <input class="btn btn-primary" type="submit" name="add" value="{SUBMIT}">
+        </footer>
+    </form>
+
+</div>
+<!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END -->
+<!-- end perujuk_luar_mapping.html -->

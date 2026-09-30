@@ -1574,7 +1574,11 @@ class plasma extends Modules
 			$base->db->beginTrans();
 
 			$psaid = $this->get_var('psaid', '', 'int');
-			$single_antrian = $this->get_var('single_antrian', '', 'txt');
+			$single_antrian = $this->get_var('single_antrian', null, 'txt');
+
+			if($single_antrian == null){
+				die('Nomor Antrian Kosong!');
+			}
 
 			$regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE single_antrian = '$single_antrian' AND date(reg_date) = date(now()) LIMIT 1");
 			if (empty($regpid)) {

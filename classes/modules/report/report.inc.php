@@ -38887,6 +38887,179 @@ function sub_log_satu_sehat($base)/*{{{*/
 		return $html;
 	}
 
+	function sub_log_rme_nasional($base)/*{{{*/
+	{
+		$dp = new dateparse;
+
+		$excel       = $this->get_var('is_excel', '', 'txt');
+		$tampil      = $this->get_var('tampil', 0, 'int');
+		$mydate1     = $this->get_var('mydate1', date('d-m-Y'), 'txt');
+		$mydate2     = $this->get_var('mydate2', date('d-m-Y'), 'txt');
+		$rm          = $this->get_var('rm', '', 'txt');
+		$no_reg      = $this->get_var('no_reg', '', 'txt');
+		$nama_pasien = $this->get_var('nama_pasien', '', 'txt');
+		$doc_id      = $this->get_var('doc_id', '', 'txt');
+		$action      = $this->get_var('action', '', 'txt');
+		$status_code = $this->get_var('status_code', '', 'txt');
+		$mod         = $this->get_var('mod', '', 'txt');
+
+		$tpl = $base->_get_tpl("report_log_rme_nasional.html");
+		$tpl->defineDynamicBlock(array('row','search','js'));
+
+		if ($excel == 't')
+		{
+			$tpl->Assign('search','');
+			$tpl->Assign('js','');
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=log_rme_nasional.xls');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+			$filename   = $base->kcfg['basedir']."assets/styles/reset.css";
+			$fd         = fopen ($filename, "r");
+			$css       .= fread ($fd, filesize ($filename));
+			fclose ($fd);
+			$filename   = $base->kcfg['basedir']."assets/styles/frame.css";
+			$fd         = fopen ($filename, "r");
+			$css       .= fread ($fd, filesize ($filename));
+			fclose ($fd);
+			$newtpl     = $base->_get_tpl('one_var.html');
+			$newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
+			$newtpl->parseConcat();
+			$this->no_format_money = true;
+		}
+
+		# halaman pertama dibuka: jangan langsung tarik data
+		$addsql = $tampil ? '' : ' AND 1=2';
+
+		if($rm != ''){
+			$addsql .= " AND a.pid = '".$rm."'";
+		}
+
+		if($no_reg != ''){
+			$addsql .= " AND r.no_reg = '".$no_reg."'";
+		}
+
+		if($nama_pasien != ''){
+			$addsql .= " AND LOWER(p.name_real) LIKE LOWER('%".$nama_pasien."%')";
+		}
+
+		if($doc_id != ''){
+			$addsql .= " AND a.doctor_id = '".$doc_id."'";
+		}
+
+		if($action != ''){
+			$addsql .= " AND a.action = '".$action."'";
+		}
+
+		if($status_code == '2'){
+			$addsql .= " AND a.success IS TRUE";
+		}
+
+		if($status_code == '1'){
+			$addsql .= " AND a.success IS NOT TRUE";
+		}
+
+		$sql = "SELECT a.action
+		             , a.pid
+		             , a.doctor_id
+		             , a.patient_ihs
+		             , a.practitioner_ihs
+		             , a.url
+		             , a.status_code
+		             , a.success
+		             , a.error_code
+		             , a.message
+		             , a.duration_ms
+		             , a.created_at
+		             , p.name_real AS nama_pasien
+		             , p.nat_id_nr AS nik_pasien
+		             , d.name_real AS nama_dokter
+		             , r.no_reg
+		             , r.reg_date
+		             , r.is_inpatient
+		             , dep.name_formal AS unit_layanan
+		          FROM log_rme_nasional a
+		          LEFT JOIN person p ON (p.pid::text = a.pid)
+		          LEFT JOIN person d ON (d.pid::text = a.doctor_id)
+		          LEFT JOIN regpatient r ON (r.regpid = a.regpid)
+		          LEFT JOIN department dep ON (dep.did = r.current_dept_nr)
+		         WHERE date(a.created_at) BETWEEN date('".$mydate1."') AND date('".$mydate2."')
+		         ".$addsql."
+		         ORDER BY a.created_at DESC";
+		$rs = $base->dbquery($sql);
+
+		if($rs->EOF)
+			$tpl->assign('row','');
+
+		$no           = 1;
+		$total_sukses = 0;
+		$total_gagal  = 0;
+
+		while(!$rs->EOF)
+		{
+			$tpl->assignDynamic('row',array(
+				'no'               => $no++,
+				'created_at'       => $dp->dbtstamp2string($rs->fields['created_at']),
+				'action'           => $rs->fields['action'],
+				'rm'               => $this->get_medical_record_id($rs->fields['pid']),
+				'nama_pasien'      => $rs->fields['nama_pasien'],
+				'nik_pasien'       => $rs->fields['nik_pasien'],
+				'patient_ihs'      => $rs->fields['patient_ihs'],
+				'no_reg'           => $rs->fields['no_reg'],
+				'reg_date'         => $rs->fields['reg_date'] != '' ? $dp->dbtstamp2string($rs->fields['reg_date']) : '',
+				'jenis_rawat'      => $rs->fields['no_reg'] == '' ? '' : ($rs->fields['is_inpatient'] == 't' ? 'Rawat Inap' : 'Rawat Jalan'),
+				'unit_layanan'     => $rs->fields['unit_layanan'],
+				'nama_dokter'      => $rs->fields['nama_dokter'],
+				'practitioner_ihs' => $rs->fields['practitioner_ihs'],
+				'status'           => $rs->fields['success'] == 't' ? 'Sukses' : 'Gagal ('.$rs->fields['status_code'].')',
+				'error_code'       => $rs->fields['error_code'],
+				'message'          => $rs->fields['message'],
+				'duration_ms'      => $rs->fields['duration_ms'],
+				'url'              => $rs->fields['url'],
+			));
+			$tpl->parseConcatDynamic('row');
+
+			if($rs->fields['success'] == 't')
+				$total_sukses += 1;
+			else
+				$total_gagal += 1;
+
+			$rs->movenext();
+		}
+
+		$sqlDok = "SELECT nama, pid FROM list_dokter ORDER BY UPPER(nama)";
+		$rsDok  = $base->dbQuery($sqlDok);
+		$cbDok  = $rsDok->getMenu2('doc_id', $doc_id, true, false, 0, 'class="textbox"');
+
+		$rs_action = $base->dbQuery("SELECT DISTINCT action AS nama, action AS id FROM log_rme_nasional ORDER BY 1");
+		$cb_action = $rs_action->getMenu2('action', $action, true, false, 0, 'class="textbox"');
+
+		$rs_status = $base->dbQuery("SELECT 'Sukses' AS nama, '2' AS id UNION ALL SELECT 'Gagal' AS nama, '1' AS id");
+		$cb_status = $rs_status->getMenu2('status_code', $status_code, true, false, 0, 'class="textbox"');
+
+		$tpl->assign(array(
+			'TITLE'        => $base->getLang('Laporan Log RME Nasional'),
+			'ACTION'       => '?mod='.$mod.'&cmd=log_rme_nasional&'.MYSID,
+			'mod_excel'    => '?mod=report_noheader&cmd=log_rme_nasional&'.MYSID,
+			'CMBDOKTER'    => $cbDok,
+			'CMBACTION'    => $cb_action,
+			'CMBSTATUS'    => $cb_status,
+			'MYDATE1'      => $mydate1,
+			'MYDATE2'      => $mydate2,
+			'NO_RM'        => $rm,
+			'NO_REG'       => $no_reg,
+			'NAMA_PASIEN'  => $nama_pasien,
+			'total_sukses' => $total_sukses,
+			'total_gagal'  => $total_gagal,
+			'mod'          => $mod,
+		));
+
+		$this->tpl =& $tpl;
+	}/*}}}*/
+
  	  #s: FT-135587-Pembuatan_Laporan_Grafik_Log_Satusehat
 	function sub_dashboard_log_satu_sehat($base){ /*{{{*/
     $tpl = $base->_get_tpl('dashboard_log_satu_sehat.html');
