@@ -4830,7 +4830,6 @@ function _list_tanggal_merah($tahun, &$tpl) {
 					ON firm.ifirm_id=pj.ifirm_id
 				WHERE pj.tgl_janji::date IN
 				(
-					CURRENT_DATE,
 					CURRENT_DATE+INTERVAL '1 day'
 				)
 				AND p.mobile_nr1 IS NOT NULL
