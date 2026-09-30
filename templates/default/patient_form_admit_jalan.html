@@ -471,6 +471,10 @@ function _reload(){
 
 	function chkform_addform(frm)
 	{
+
+		let tipeLabelMapAdmit = {TIPELABELMAP};
+		let tipeId = $('#id_luar').val();
+		let tipeLabel = tipeLabelMapAdmit[tipeId] || '';
 		
 		if(frm.doctor_id.value == '') {
 			$("#doctor_id").focus();
@@ -527,7 +531,7 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
       }
     }*/
 
-if (rujukan === '2') {
+if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSURANCE') {
 
     if (
         $('#id_perujuk_luar').val() === null ||
@@ -608,7 +612,7 @@ if (rujukan === '2') {
 			if (!checkBlank(frm.rujuk_id)) return false;
 		}
 
-		if($('#rujukan').val() == '2')
+		if($('#rujukan').val() == '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSURANCE')
 		{	
 			if (!checkBlank(frm.nama_luar)) return false;
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
