@@ -632,8 +632,13 @@ if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSU
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 			// Nama Perujuk (plnprid) sekarang opsional, tidak wajib diisi
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
-			if (!checkBlank(frm.telp_luar)) return false;
-			if (!checkBlank(frm.alm_luar)) return false;
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			// Telp / Alamat hanya wajib kalau field-nya sedang ditampilkan. Sebelumnya selalu dicek walau field
+			// disembunyikan oleh renderTipeFields() (mis. Alamat untuk PRIVATE INSURANCE), sehingga perujuk yang
+			// alamatnya kosong di master memunculkan alert "Please fill with data first" pada field yang tidak terlihat.
+			if ($('#fieldset_telp_luar').is(':visible') && !checkBlank(frm.telp_luar)) return false;
+			if ($('#fieldset_alamat_luar').is(':visible') && !checkBlank(frm.alm_luar)) return false;
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 		}
 
 		if($('#rujukan').val() == '4')
