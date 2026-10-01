@@ -8224,5 +8224,171 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
     echo '</pre>';
 }
 
+function sub_sync_bulk_schedule_mobile($base) {
+	// 1. SETTING CONFIG
+	$config = $this->set_config_api_upload($base);
+	$rsid = $config['rsid_v2'];
+	$token = $config['token_v2'];
+
+	// Array untuk menampung log/hasil
+	$log_sync = [
+		'active_success' => 0,
+		'active_failed' => 0,
+		'delete_success' => 0,
+		'delete_failed' => 0
+	];
+
+	// Ambil daftar dsid untuk pengecekan status autocharge
+	$arr_dsid_str = $base->dbGetOne("SELECT string_agg(d.dsid::text,';') as arr_dsid
+		from poly_tdk_list a
+		left join poly_tdk_list_sub b on b.ptiid = a.ptiid
+		left join poly_tdk_sub c on b.ptsid = c.ptsid
+		left join doctor_schedule d on d.did = c.did
+		left join person f ON f.pid = d.pid
+		where a.is_autocharge is true
+		and a.ptiid not in (select x.ptiid
+		from poly_tdk_tarif  x
+		join poly_tdk_list y on (y.ptiid = x.ptiid and y.is_autocharge is true)
+		where x.tarif_tdk > 0
+		and x.is_active is true
+		and x.periode_start <= now()
+		and x.ttid = f.ttid
+		group by x.ptiid
+	)
+	and a.is_del is not true");
+	$arr_dsid_autocharge = $arr_dsid_str ? explode(';', $arr_dsid_str) : [];
+
+	// TAHAP 1: SYNC DATA AKTIF & UPDATE DARI TABEL REGULER
+	$sql_active = "SELECT * FROM doctor_schedule";
+	$rs_active = $base->dbQuery($sql_active);
+
+	$payload_active = [];
+	while (!$rs_active->EOF) {
+		$rec = $rs_active->fields;
+
+		$data = [];
+		$data['dsid']         = $rec['dsid'];
+		$data['pid']          = $rec['pid'];
+		$data['did']          = $rec['did'];
+		$data['weekday']      = $rec['weekday'];
+		$data['start_hour']   = $rec['start_hour'];
+		$data['end_hour']     = $rec['end_hour'];
+		$data['start_minute'] = $rec['start_minute'];
+		$data['end_minute']   = $rec['end_minute'];
+		$data['created_id']   = isset($rec['create_id']) ? $rec['create_id'] : (isset($rec['created_id']) ? $rec['created_id'] : 1);
+		$data['create_time']  = 'NOW()';
+		$data['rsid']         = $rsid;
+		$data['tipe']         = isset($rec['tipe']) ? $rec['tipe'] : '';
+		$data['is_vip']       = $rec['is_vip'];
+		$data['is_active']    = $rec['is_active'];
+
+		// Pengecekan status autocharge
+		if (in_array($rec['dsid'], $arr_dsid_autocharge)) {
+			$data['status'] = 'f';
+		} else {
+			$data['status'] = $rec['status'];
+		}
+
+		$payload_active[] = $data;
+		$rs_active->MoveNext();
+	}
+
+	// Eksekusi payload active dengan memecahnya (chunk) per 50 data
+	$chunks_active = array_chunk($payload_active, 50);
+	foreach ($chunks_active as $chunk) {
+		$arr_data = ['rskey' => $token, 'rsid' => $rsid, 'data' => $chunk];
+		$json_data = json_encode($arr_data);
+
+		$result_push = $this->sub_PushApi($base, '/push/hospital_save_skedul_dokter', 'add', $json_data);
+		$value = json_decode(json_encode($result_push), true);
+
+		// --- BAGIAN YANG DIPERBAIKI ---
+		$is_success = false;
+		if (isset($value[0]['success']) && $value[0]['success'] == true) {
+			$is_success = true;
+		} elseif (isset($value['success']) && $value['success'] == true) {
+			$is_success = true;
+		}
+
+		if ($is_success) {
+			$log_sync['active_success'] += count($chunk);
+		} else {
+			$log_sync['active_failed'] += count($chunk);
+			echo "<br><b>Error Active Sync:</b> "; print_r($value);
+		}
+		// -------------------------------
+	}
+
+
+	// TAHAP 2: SYNC DATA DELETE DARI TABEL BACKUP
+	// Mencari data di tabel backup yang sudah TIDAK ADA di tabel doctor_schedule
+	// Menggunakan DISTINCT ON (dsid) untuk mengambil backup terakhir jika ter-backup berkali-kali
+	$sql_delete = "SELECT DISTINCT ON (dsid) *
+		FROM doctor_schedule_backup
+		WHERE dsid NOT IN (SELECT dsid FROM doctor_schedule)
+		ORDER BY dsid, delete_time DESC";
+	$rs_delete = $base->dbQuery($sql_delete);
+
+	$payload_delete = [];
+	while (!$rs_delete->EOF) {
+		$rec = $rs_delete->fields;
+
+		$data = [];
+		$data['dsid']         = $rec['dsid'];
+		$data['pid']          = $rec['pid'];
+		$data['did']          = $rec['did'];
+		$data['weekday']      = $rec['weekday'];
+		$data['start_hour']   = $rec['start_hour'];
+		$data['end_hour']     = $rec['end_hour'];
+		$data['start_minute'] = $rec['start_minute'];
+		$data['end_minute']   = $rec['end_minute'];
+		$data['created_id']   = isset($rec['create_id']) ? $rec['create_id'] : 1;
+		$data['create_time']  = 'NOW()';
+		$data['status']       = isset($rec['status']) ? $rec['status'] : 'f';
+		$data['rsid']         = $rsid;
+		$data['tipe']         = isset($rec['tipe']) ? $rec['tipe'] : '';
+
+		// FLAG UTAMA UNTUK DELETE KE MOBILE
+		$data['delete']       = 1;
+
+		$payload_delete[] = $data;
+		$rs_delete->MoveNext();
+	}
+
+	// Eksekusi payload delete dengan chunk per 50 data
+	$chunks_delete = array_chunk($payload_delete, 50);
+	foreach ($chunks_delete as $chunk) {
+		$arr_data = ['rskey' => $token, 'rsid' => $rsid, 'data' => $chunk];
+		$json_data = json_encode($arr_data);
+
+		$result_push = $this->sub_PushApi($base, '/push/hospital_save_skedul_dokter', 'add', $json_data);
+		$value = json_decode(json_encode($result_push), true);
+
+		$is_success = false;
+		if (isset($value[0]['success']) && $value[0]['success'] == true) {
+			$is_success = true;
+		} elseif (isset($value['success']) && $value['success'] == true) {
+			$is_success = true;
+		}
+
+		if ($is_success) {
+			$log_sync['delete_success'] += count($chunk);
+		} else {
+			$log_sync['delete_failed'] += count($chunk);
+			echo "<br><b>Error Delete Sync:</b> "; print_r($value);
+		}
+		// -------------------------------
+	}
+
+	// RESULT / OUTPUT
+	echo "<h3>Hasil Bulk Sync Mobile</h3>";
+	echo "<ul>";
+	echo "<li><b>Data Aktif / Update tersinkronisasi:</b> {$log_sync['active_success']} Sukses, {$log_sync['active_failed']} Gagal</li>";
+	echo "<li><b>Data Delete (Dari Backup) tersinkronisasi:</b> {$log_sync['delete_success']} Sukses, {$log_sync['delete_failed']} Gagal</li>";
+	echo "</ul>";
+
+	die();
+}
+
 }
 ?>
