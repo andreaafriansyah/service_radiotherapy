@@ -1076,12 +1076,13 @@ class accounting extends modules
       $sql = "SELECT a.*, b.isocode,b.description AS curr_desc,
           c.typename, --,d.jocode,
           --e.dcccode,e.dccname,
-          z.name_real, xx.nama_supp,
+          z.name_real, COALESCE(xx.nama_supp,xx2.nama_costumer) as nama_supp,
           format_glcode(a.trans_date,c.prefix_code,a.form_id,a.gltid) AS kodegl
         FROM gl_trans_backup a 
         JOIN gl_transtype c ON (a.gttid=c.gttid)
         LEFT JOIN gl_currency b ON (a.gcid=b.gcid)
-        LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+	LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+	LEFT JOIN mst_costumer xx2 ON a.coid = xx2.coid AND a.gttid = 63
         --LEFT JOIN v_list_jo d ON (a.joid=d.joid)
         --LEFT JOIN dept_cost_center e ON (a.dccid=e.dccid)
         --LEFT JOIN cost_allocation_wip f ON (a.cawid=f.cawid)
@@ -1093,12 +1094,13 @@ class accounting extends modules
       $sql = "SELECT a.*, b.isocode,b.description AS curr_desc,
           c.typename, --,d.jocode,
           --e.dcccode,e.dccname,
-          z.name_real, xx.nama_supp,
+          z.name_real, COALESCE(xx.nama_supp,xx2.nama_costumer) as nama_supp,
           format_glcode(a.trans_date,c.prefix_code,a.form_id,a.gltid) AS kodegl
         FROM gl_trans a 
         JOIN gl_transtype c ON (a.gttid=c.gttid)
         LEFT JOIN gl_currency b ON (a.gcid=b.gcid)
         LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+	LEFT JOIN mst_costumer xx2 ON a.coid = xx2.coid AND a.gttid = 63
         --LEFT JOIN v_list_jo d ON (a.joid=d.joid)
         --LEFT JOIN dept_cost_center e ON (a.dccid=e.dccid)
         --LEFT JOIN cost_allocation_wip f ON (a.cawid=f.cawid)
@@ -20786,7 +20788,7 @@ function ubah(tipe)
 
   function sub_list_journal_detail($base)/*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
     loadclass('dateparse');
@@ -20964,7 +20966,7 @@ function ubah(tipe)
       //query inti display detail jurnal
       	$sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
                                                                         d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
-                        ,a.create_time,a.description, a.reff_code,k.no_reg,xx.nama_supp,z.name_real as petugas, a.is_posted
+                        ,a.create_time,a.description, a.reff_code,k.no_reg,COALESCE(xx.nama_supp,xx2.nama_costumer) as nama_supp,z.name_real as petugas, a.is_posted
                                          FROM gl_trans a
                                          JOIN gl_transdetail b ON (a.gltid = b.gltid)
                                          JOIN gl_coa d ON (b.coaid=d.coaid)
@@ -20975,6 +20977,7 @@ function ubah(tipe)
                                          LEFT JOIN cashflow_type f ON (f.cf_type_id = cfg.cf_type_id)
 					 LEFT JOIN regpatient k ON (b.regpid=k.regpid)
 					 LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+					 LEFT JOIN mst_costumer xx2 ON a.coid = xx2.coid AND a.gttid = 63
 					 LEFT JOIN person z ON a.create_id=z.pid
                                          WHERE  {ADDSQL}
                                         DATE(a.trans_date)>='".$dp->iddate2isodate($startdate)."' AND
