@@ -1381,19 +1381,10 @@ $(document).ready(function(){
 					
 				},
 				success: function(data){
-					//console.log(data);
-					//var x = JSON.parse(data);
-					//alert(data);
-					if(data>0){
-
-						alert(' Cancel A/R tidak bisa dilakukan, Karena ada A/P Dokter nya belum dicancel');
+					if(data.founded == 1){
+						alert("Cancel A/R tidak bisa dilakukan, Karena ada A/P Dokter nya belum dicancel. Nomor Regis: "+data.noreg);
 						$("#cancel_inv_"+(index)).attr('checked', false);
 					}
-					// if(data.success==true){
-					// 	alert(data.message);
-					// 	$("#content",window.parent.document).attr("src",'index.php?mod=tasks&cmd=tasks_list&MTM='+SID);
-					// }
-					
 				},
 				error: function(){
 

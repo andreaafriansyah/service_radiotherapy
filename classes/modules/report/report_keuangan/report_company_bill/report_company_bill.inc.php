@@ -28789,39 +28789,17 @@ if($val['gcid']<>0)
 		$sql = "SELECT count(*) FROM ap_medical_service WHERE bpid=$bpid AND noreg=$noreg ";
 		$res = $base->dbgetone($sql);*/
 		$gaaid = $this->get_var('gaaid');
-		$sql = "SELECT bpid from gl_ar_ap_jo where gaaid = '".$gaaid."'";
+		$sql = "SELECT b.noreg FROM gl_ar_ap_jo a
+			LEFT JOIN ap_medical_service b ON b.bpid = a.bpid
+			WHERE a.gaaid = '$gaaid' AND b.bpid IS NOT NULL";
 		$rs = $base->dbQuery($sql);
 
-		//echo $rs->fields['bpid'].'<BR>';
-		
-			//echo $jumlah;
-		
-		if($rs->EOF)
-		{
-			$total = 0;
+		if($rs->EOF){
+			die(json_encode(array('founded' => 0, 'noreg' => '')));
+		} else {
+			$noreg = $rs->fields['noreg'];
+			die(json_encode(array('founded' => 1, 'noreg' => $noreg)));
 		}
-		else
-		{
-			while(!$rs->EOF)
-			{
-				
-				$sql2 = "SELECT count(*) from ap_medical_service where bpid = '".$rs->fields['bpid']."'";
-				$jumlah = $base->dbGetOne($sql2);
-				$total += $jumlah;
-				$rs->movenext();
-			}
-		}
-
-		//$result = $total;
-		if($total > 0)
-		{
-			die('1');
-		}
-		else
-		{
-			die('0');
-		}
-		
 	}
 
 	function sub_patient_edit_nik_keterangan ($base) /*{{{*/
@@ -29511,10 +29489,11 @@ if($val['gcid']<>0)
 		}
 	
 	
-		$sqli[] = "INSERT INTO gl_trans (gttid,trans_date,description,create_id,modify_id,reff_id) 
-		VALUES (21,'".$format_cbidate."','AR Receipt From Guarantor {$keterangan_ar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},{$ifirm_id})";
+		$gltidna = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
+		$sqli[] = "INSERT INTO gl_trans (gltid,gttid,trans_date,description,create_id,modify_id,reff_id) 
+		VALUES (".$gltidna.",21,'".$format_cbidate."','AR Receipt From Guarantor {$keterangan_ar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},{$ifirm_id})";
 
-			$sqli[] = "UPDATE upload_ar SET status_payment='t',gltid= CURRVAL('gl_trans_gltid_seq') WHERE gaaid=$gaaid";
+			$sqli[] = "UPDATE upload_ar SET status_payment='t',gltid= $gltidna WHERE gaaid=$gaaid";
 
 		//if (is_array($paid))
 		//foreach ($paid AS $k=>$v)
@@ -29550,7 +29529,7 @@ if($val['gcid']<>0)
 			$sqli[] = "INSERT INTO gl_transdetail 
 									(gltid,reff_id,coaid,debet,credit,detailnote,modify_id,create_id, regpid, other_id, gttid_type) 
 													VALUES 
-									(CURRVAL('gl_trans_gltid_seq'),$gajid,$coaid_ar_company,0,{$dp_reversed},'AR Guarantor Payment BPJS {$kodebill} {$format_inv[$k]}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},".$myregpid.",".$myifirm_id.",1)";
+									($gltidna,$gajid,$coaid_ar_company,0,{$dp_reversed},'AR Guarantor Payment BPJS {$kodebill} {$format_inv[$k]}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},".$myregpid.",".$myifirm_id.",1)";
 //			$tot 	+= $rs_other->fields['invoice_value'];
 			$tot 	+= $dp_reversed;
 			$sqli[] = "UPDATE gl_ar_ap_jo SET dp_reversed={$dp_reversed} WHERE gajid=$gajid";
@@ -29571,17 +29550,17 @@ if($val['gcid']<>0)
 			$disc_coaid = $coaid_disc;
 			
 			$sqli[] = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,modify_id,create_id,gttid_type) 
-							VALUES (CURRVAL('gl_trans_gltid_seq'),$disc_coaid,".$discount_rp.",0,'AR Guarantor Payment # Discount #".$comp_name."',{$this->S['userdata']->pid},{$this->S['userdata']->pid},2)";
+							VALUES ($gltidna,$disc_coaid,".$discount_rp.",0,'AR Guarantor Payment # Discount #".$comp_name."',{$this->S['userdata']->pid},{$this->S['userdata']->pid},2)";
 		}
 	
 		$sqli[] = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,modify_id,create_id,gttid_type) 
-					VALUES (CURRVAL('gl_trans_gltid_seq'),$coaid,{$tot},0,'AR Guarantor Payment { {$ketar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},3)";
+					VALUES ($gltidna,$coaid,{$tot},0,'AR Guarantor Payment { {$ketar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},3)";
 	
 		//posting
 		$cek = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_group='accounting' AND setup_name='auto_posting'");
 		if ($cek == 't')
 		{
-			$sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
+			$sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=$gltidna";
 		}
 	
 		#print_r($sqli);die();
