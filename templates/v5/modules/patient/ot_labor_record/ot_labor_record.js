@@ -127,6 +127,53 @@ var OTLabor = {
     });
     // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
+    // FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START
+    // Label (cetak label PACS untuk tindakan cathlab)
+    $(document).off('click', 'a#idBtnClLabel').on('click', 'a#idBtnClLabel', function(){
+      var idorder = $(this).attr('data-idorder');
+      NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_rad&from=cathlab&romid='+idorder+'&{sid}', '', 600, 400, 'yes'); return false;
+    });
+
+    // Lihat Hasil Ekspertise
+    $(document).off('click', 'a#idBtnClEksp').on('click', 'a#idBtnClEksp', function(){
+      var idorder = $(this).attr('data-idorder');
+      NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_cl', 1024, 768, 'yes'); return false;
+    });
+
+    // Buat / Edit Ekspertise
+    // FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]: pakai index.php eksplisit (bukan URL relatif) supaya
+    // tidak resolve ke index5.php -> $_SESSION['template'] kepaksa 'v5' -> _get_tpl gagal cari file di templates/default/
+    $(document).off('click', 'a#idBtnClBuatEksp').on('click', 'a#idBtnClBuatEksp', function(){
+      var idorder = $(this).attr('data-idorder');
+      var regpid  = $(this).attr('data-regpid');
+      NewWindow('index.php?mod=radiologi_list_order_edit_tindakan&romid='+idorder+'&regpid='+regpid+'&{sid}', 'p_eksp_cl', 1024, 768, 'yes'); return false;
+    });
+
+    // View PACS
+    $(document).off('click', 'a#idBtnClPacs').on('click', 'a#idBtnClPacs', function(){
+      _padNoOrder($(this).attr('data-idorder'));
+      NewWindow('index.php?mod=cek_radiologi_result_nh&view_gambar=yes&romid='+idorder+'&{sid}', 'p_pacs_cl', 1024, 768, 'yes'); return false;
+    });
+
+    // Endoskopi: reuse endpoint radiotherapy, romid dikirim dgn prefix 'E' + zero-pad 6 digit
+    // pakai index.php eksplisit (lihat catatan idBtnClBuatEksp di atas) supaya aman dari isu session template
+    $(document).off('click', 'a#idBtnEndoPacs').on('click', 'a#idBtnEndoPacs', function(){
+      var idorder = 'E' + _padNoOrder($(this).attr('data-idorder'));
+      NewWindow('index.php?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='+idorder+'&{sid}', 'p_pacs_endo', 1024, 768, 'yes'); return false;
+    });
+
+    $(document).off('click', 'a#idBtnEndoEksp').on('click', 'a#idBtnEndoEksp', function(){
+      var idorder = 'E' + _padNoOrder($(this).attr('data-idorder'));
+      NewWindow('index.php?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='+idorder+'&{sid}', 'p_eksp_endo', 1024, 768, 'yes'); return false;
+    });
+
+    $(document).off('click', 'a#idBtnEndoLabel').on('click', 'a#idBtnEndoLabel', function(){
+      var idorder = 'E' + _padNoOrder($(this).attr('data-idorder'));
+      var regpid  = $(this).attr('data-regpid');
+      NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='+regpid+'&romid='+idorder+'&{sid}', '', 600, 400, 'yes'); return false;
+    });
+    // FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END
+
     	/* ORDER MODAL */
 		$(document).off('click', '#ORDER_OR_LABOR').on('click', '#ORDER_OR_LABOR', function ()
 		{
@@ -346,6 +393,9 @@ var OTLabor = {
 				{ defaultContent:'' },
 				{ defaultContent:'' },
 				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
+				{ defaultContent:'' },
 				{ defaultContent:'' }
 			],
 
@@ -356,6 +406,21 @@ var OTLabor = {
 	    	},
 
 				{
+					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]: kolom No. Order cuma relevan utk Cathlab & Endoskopi
+					"targets": [ 2 ],
+					"visible": (typetab == 'CL' || typetab == 'Endoscopy')
+				},
+
+				{
+					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]: kolom Tindakan (list semua tindakan diorder) cuma relevan utk Cathlab & Endoskopi
+					"targets": [ 3 ],
+					"visible": (typetab == 'CL' || typetab == 'Endoscopy')
+				},
+
+				{
+					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START
+					// kolom khusus tombol PACS/Ekspertise/Label, terpisah dari kolom edit/delete order,
+					// diletakkan sebelum kolom edit/delete, hanya utk tab Cathlab & Endoskopi
 					"render": function( data, type, row, meta ) {
 						var arrAttr = row[0];
 						var arr = arrAttr.split('|');
@@ -363,9 +428,61 @@ var OTLabor = {
 						var pid = arr[1];
 						var regnum = arr[2];
 						var regpid = arr[3];
-						var is_perjanjian = arr[4];
+						var romid = arr[7];
+						var has_pacs_flag = arr[8];
+						var has_eksp_flag = arr[9];
+
+						var btnHtml = '';
+
+						// tombol khusus cathlab, tampil hanya jika ada radiologi_order_mst (romid) utk order ini
+						if (typetab == 'CL' && romid && romid != 'null' && romid != '')
+						{
+							var attrCl = { 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': romid, 'data-typetab': typetab };
+
+							var tplClLabel = $($.parseHTML(tplBtnClLabel.innerHTML.trim())).attr(attrCl);
+							var tplClEksp = $($.parseHTML(tplBtnClEksp.innerHTML.trim())).attr(attrCl);
+							var tplClBuatEksp = $($.parseHTML(tplBtnClBuatEksp.innerHTML.trim())).attr(attrCl);
+							var tplClPacs = $($.parseHTML(tplBtnClPacs.innerHTML.trim())).attr(attrCl);
+
+							btnHtml += tplClLabel[0].outerHTML + tplClEksp[0].outerHTML + tplClBuatEksp[0].outerHTML + tplClPacs[0].outerHTML;
+						}
+
+						// tombol khusus Endoskopi, reuse endpoint radiotherapy dgn romid diberi prefix 'E'
+						// endoskopi TIDAK di-bridge ke radiologi_order_mst, jadi gate-nya langsung dari
+						// has_pacs_flag/has_eksp_flag (flag or_tindakan), bukan dari romid
+						if (typetab == 'Endoscopy' && (has_pacs_flag == 't' || has_eksp_flag == 't'))
+						{
+							var attrEndo = { 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab };
+
+							if (has_pacs_flag == 't')
+							{
+								var tplEndoPacs = $($.parseHTML(tplBtnEndoPacs.innerHTML.trim())).attr(attrEndo);
+								var tplEndoLabel = $($.parseHTML(tplBtnEndoLabel.innerHTML.trim())).attr(attrEndo);
+								btnHtml += tplEndoPacs[0].outerHTML + tplEndoLabel[0].outerHTML;
+							}
+							if (has_eksp_flag == 't')
+							{
+								var tplEndoEksp = $($.parseHTML(tplBtnEndoEksp.innerHTML.trim())).attr(attrEndo);
+								btnHtml += tplEndoEksp[0].outerHTML;
+							}
+						}
+
+						return btnHtml;
+					},
+					"targets": [10],
+					"visible": (typetab == 'CL' || typetab == 'Endoscopy')
+					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END
+				},
+
+				{
+					"render": function( data, type, row, meta ) {
+						var arrAttr = row[0];
+						var arr = arrAttr.split('|');
+						var ooid = arr[0];
+						var pid = arr[1];
+						var regnum = arr[2];
+						var regpid = arr[3];
 						var status_approve = arr[5];
-						var type = arr[6];
 
 		      			tpl1 = $.parseHTML(tplView.innerHTML.trim());
 		      			tpl1 = $(tpl1).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
@@ -376,17 +493,16 @@ var OTLabor = {
 		      			tpl3 = $.parseHTML(tplDel.innerHTML.trim());
 		      			tpl3 = $(tpl3).attr({ 'data-regpid': regpid, 'data-regnum': regnum, 'data-pid': pid, 'data-idorder': ooid, 'data-typetab': typetab });
 
-		      			if (status_approve == 0)
-		      				return tpl2[0].outerHTML + tpl3[0].outerHTML;
-		      			else
-			      			return tpl1[0].outerHTML;
+		      			return (status_approve == 0)
+		      				? (tpl2[0].outerHTML + tpl3[0].outerHTML)
+		      				: tpl1[0].outerHTML;
 		      		},
 
-		      		"targets": [8]
+		      		"targets": [11]
 		    	},
 
 		    	// set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
-	      	{ className: "text-center", "targets": [1, 3, 6, 8] }
+	      	{ className: "text-center", "targets": [1, 2, 5, 8, 10, 11] }
 		    ],
 		});
 	},

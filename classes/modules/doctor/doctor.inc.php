@@ -851,6 +851,10 @@ class Doctor extends Modules
 
     if($this->S['userdata']->pid == 1) $menus[$base->getLang('Laporan SOAP')] = array('transaksi.png','?mod=doctor_report&cmd=report_soap&' . MYSID);
 
+    /* FT-241456-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+    $menus[$base->getLang('Template Ekspertise Cathlab')] = array('formularium.png', '?mod=doctor_template&cmd=formula_list&tipe=cathlab&' . MYSID);
+    /* FT-241456-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
 		$mod = $this->get_var('mod');
     	$this->set_topmenu($menus, $tpl);
 

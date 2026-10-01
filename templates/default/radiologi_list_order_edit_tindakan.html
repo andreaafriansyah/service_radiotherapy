@@ -202,16 +202,22 @@
                     <label class="expertise-label">
                         <i class="fa fa-file-medical"></i> HASIL EXPERTISE MEDIS
                     </label>
-                    <textarea 
-                        id="result_expertise_master" 
-                        name="result_expertise_master" 
-                        class="expertise-editor" 
+                    <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+                    <button type="button" class="btn" style="background:#edf2f7; color:#2b6cb0; margin-bottom:8px;"
+                        onclick="NewWindow('?mod=formula_obat&cmd=formula_list&tipe={TIPE_TEMPLATE}&pilih=1&target_id=result_expertise_master&{SID}', 'select_formula_eksp', 900, 600, 'yes'); return false;">
+                        <i class="fa fa-copy"></i> AMBIL DARI TEMPLATE
+                    </button>
+                    <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
+                    <textarea
+                        id="result_expertise_master"
+                        name="result_expertise_master"
+                        class="expertise-editor"
                         placeholder="Ketik laporan hasil pemeriksaan di sini...">{VRESULT_MST}</textarea>
                 </div>
             </div>
 
             <div class="action-footer">
-                <button type="button" class="btn" style="background:#e2e8f0; color:#4a5568;" onclick="history.go(-1);">
+                <button type="button" class="btn" style="background:#e2e8f0; color:#4a5568;" onclick="window.close();">
                     <i class="fa fa-times"></i> BATAL
                 </button>
                 <button type="submit" class="btn btn-primary">

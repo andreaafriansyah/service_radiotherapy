@@ -1251,6 +1251,48 @@ class operasi extends patient
         if($ok) $ok  = $base->dbquery($sqli);       
       }
     }
+
+    /* FT-241456-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+    # bridging tambah tindakan ke wadah (or_order) existing -> radiologi_order_mst,
+    # menyamakan perilaku dengan pembuatan wadah baru di ot_labor_record.php::_OperationAdd
+    if ($ok)
+    {
+      $sql_rad_check = "SELECT a.log_operasi, a.doc_op, a.tgl_operasi,
+                                CASE WHEN b.code = 'CL' THEN 'cathlab' ELSE '' END AS source_rad
+                         FROM or_order a
+                           LEFT JOIN or_sub_jenis b ON b.osjid = a.osjid
+                         WHERE a.ooid = ".$ooid;
+      $rs_rad_check = $base->dbquery($sql_rad_check);
+      $source_rad   = $rs_rad_check->fields['source_rad'];
+
+      if ($source_rad != '')
+      {
+        $otdkid_list = implode(',', array_map('intval', $otdkid));
+        $has_flag    = $otdkid_list != '' ? $base->dbGetOne("SELECT otdkid FROM or_tindakan WHERE otdkid IN ($otdkid_list) AND is_pacs = 't' LIMIT 1") : false;
+
+        if ($has_flag)
+        {
+          $exists_rad = $base->dbGetOne("SELECT romid FROM radiologi_order_mst WHERE no_photo = ".$ooid." AND source = '".$source_rad."'");
+
+          if (!$exists_rad)
+          {
+            $record_rad = array();
+            $record_rad['regpid']      = $regpid;
+            $record_rad['tgl_order']   = $rs_rad_check->fields['tgl_operasi'];
+            $record_rad['diag_klinik'] = $rs_rad_check->fields['log_operasi'];
+            $record_rad['tester_id']   = $rs_rad_check->fields['doc_op'];
+            $record_rad['perujuk_id']  = $rs_reg->fields['doctor_id'];
+            $record_rad['no_photo']    = $ooid;
+            $record_rad['source']      = $source_rad;
+
+            $rs_rad  = $base->dbQuery("SELECT * FROM radiologi_order_mst WHERE 1 = 2");
+            $sql_rad = $base->db->GetInsertSQL($rs_rad, $record_rad);
+            $ok      = $base->dbquery($sql_rad);
+          }
+        }
+      }
+    }
+    /* FT-241456-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
         
     /*-----------------DEBUG-----------------*/
     if($base->db->debug)
