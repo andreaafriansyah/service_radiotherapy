@@ -699,6 +699,27 @@ class printpopup extends patient
 				LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
 				WHERE b.romid = ".$romid."
 				ORDER BY b.tgl_order DESC";
+		} else if ($from == 'cathlab') {
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+			$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
+					(CASE WHEN d.pid = 0 THEN d.sex_bebas ELSE e.sex END) AS jk,
+					(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE e.date_birth END) AS tgl_lahir, d.pid,
+					(SELECT string_agg(ot.tdkname, ', ') FROM or_order_rencana_tdk ort
+						INNER JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+						WHERE ort.ooid = a.ooid) AS jenis_periksa,
+					b.tgl_order, f.room_prefix, f.room_nr, d.current_dept_nr,
+					(CASE WHEN d.pid = 0 THEN d.alamat_bebas ELSE e.addr_str1 END) AS alamat, b.perujuk_id,
+					a.tgl_operasi AS tgl_order,(CASE WHEN d.pid =0  THEN DATE_PART('year',AGE(d.lahir_bebas)) ELSE DATE_PART('year',AGE(e.date_birth)) END) as umur
+					,d.ifirm_id,b.romid
+          			,d.kode_reg,d.no_reg
+				FROM or_order a
+				INNER JOIN radiologi_order_mst b ON b.no_photo = a.ooid AND b.source = 'cathlab'
+				INNER JOIN regpatient d ON d.regpid = b.regpid
+				INNER JOIN person e ON e.pid = d.pid
+				LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
+				WHERE b.romid = ".$romid."
+				ORDER BY b.tgl_order DESC";
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		} else {
 			$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
 					(CASE WHEN d.pid = 0 THEN d.sex_bebas ELSE e.sex END) AS jk,
@@ -779,6 +800,33 @@ class printpopup extends patient
 		$regpid = $this->get_var('regpid', 0);
 		$romid = $this->get_var('romid', 0);
 
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		// Endoskopi: romid dikirim dgn prefix 'E' (mis. E000123) -> nomor setelah E adalah or_order.ooid.
+		// Endoskopi TIDAK di-bridge ke radiologi_order_mst, jadi datanya diambil langsung dari or_order.
+		if (strtoupper(substr($romid, 0, 1)) == 'E')
+		{
+			$ooid = intval(substr($romid, 1));
+			$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
+						(CASE WHEN d.pid = 0 THEN d.sex_bebas ELSE e.sex END) AS jk,
+						(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE e.date_birth END) AS tgl_lahir, d.pid,
+						(SELECT string_agg(ot.tdkname, ', ') FROM or_order_rencana_tdk ort
+							INNER JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+							WHERE ort.ooid = a.ooid) AS jenis_periksa,
+						'' AS no_scan, a.tgl_operasi AS tgl_order, f.room_prefix, f.room_nr, d.current_dept_nr,
+						(CASE WHEN d.pid = 0 THEN d.alamat_bebas ELSE e.addr_str1 END) AS alamat, a.doctor_id AS perujuk_id,
+						a.tgl_operasi AS tgl_order,(CASE WHEN d.pid =0  THEN DATE_PART('year',AGE(d.lahir_bebas)) ELSE DATE_PART('year',AGE(e.date_birth)) END) as umur
+						,d.ifirm_id,a.ooid AS rtomid
+			,a.ooid AS rtoid,d.kode_reg,d.no_reg
+					FROM or_order a
+					INNER JOIN regpatient d ON d.regpid = a.regpid
+					INNER JOIN person e ON e.pid = d.pid
+					LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
+					WHERE a.ooid = ".$ooid."
+					ORDER BY a.tgl_operasi DESC";
+		}
+		else
+		{
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
 					(CASE WHEN d.pid = 0 THEN d.sex_bebas ELSE e.sex END) AS jk,
 					(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE e.date_birth END) AS tgl_lahir, d.pid,
@@ -795,6 +843,9 @@ class printpopup extends patient
 				LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
 				WHERE b.rtomid = ".$romid."
 				ORDER BY b.tgl_order DESC";
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		}
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
