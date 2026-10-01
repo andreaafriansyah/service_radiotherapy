@@ -6719,8 +6719,8 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
       $tpl->defineDynamicBlock(array('row'));
     }
     //$base->db->debug = true;
-    $tgl1 		= $this->get_var('tgl1');
-    $tgl2		= $this->get_var('tgl2');
+    $tgl1               = $this->get_var('tgl1', date('d-m-Y'), 'txt');
+    $tgl2               = $this->get_var('tgl2', date('d-m-Y'), 'txt');
     $brg  		= $this->get_var('brg');
     $pbf  		= $this->get_var('pbf');
     $po         = $this->get_var('po');
@@ -7462,7 +7462,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'CHKOOT'   => $jenis_print == 'oot' ? 'checked="checked"' : '',
             'DISPFARM'  => $is_log == 't' ? 'none' : '',
             'ROWSPANTOTAL'  => $is_log == 't' ? '5' : '4',
-            'COLSPANTOTAL'  => $is_log == 't' ? '7' : '6',
+            'COLSPANTOTAL'  => $is_log == 't' ? '6' : '6',
             'VKODE_SPGB'  => $kode_spbgb,
             'VGABUNG'  => $gabung,
 	    'DISPESIGN'  => $from == "esign" ? 'none' : '',
@@ -7473,6 +7473,7 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
             'VDISPPSI'   => $jenis_print != 'psi' ? 'none' : '',
             'VDISPNAR'   => $jenis_print != 'nar' ? 'none' : '',
             'VDISPOOT'   => $jenis_print != 'oot' ? 'none' : '',
+	    'DISPNOTES' => $is_log == 't' ? '' : 'none',
       ));
 
       $addSQL = "";
