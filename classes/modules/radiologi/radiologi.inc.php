@@ -3004,7 +3004,7 @@ class radiologi extends modules
 			}
 			else
 			{
-				if ($is_satusehat_enabled && $should_send_satusehat) {
+				/*if ($is_satusehat_enabled && $should_send_satusehat) {
 					require_once __DIR__ . '/../satusehat/satusehat.inc.php';
 					loadclass('modules.pacs');
 					$pacs = new pacs($base);
@@ -3023,7 +3023,7 @@ class radiologi extends modules
 						$errorMessage = addslashes($errorMessage);
 						die('<script>alert("'.$errorMessage.'");window.history.back();</script>');
 					}
-				}
+				}*/
 
 
 				$base->db->commitTrans();
@@ -10383,7 +10383,7 @@ class radiologi extends modules
                         }
                 }
 
-                if ($is_satusehat_enabled && $should_send_satusehat) {
+                /*if ($is_satusehat_enabled && $should_send_satusehat) {
                         require_once __DIR__ . '/../satusehat/satusehat.inc.php';
                         loadclass('modules.pacs');
                         $pacs = new pacs($base);
@@ -10409,7 +10409,7 @@ class radiologi extends modules
                                 $result = $pacs->_send_satusehat_radorder($base, $regpid);
                         }
 
-                }
+		}*/
 
 	  // s: data item
 		$ret['err'] = 1;
