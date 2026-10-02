@@ -575,7 +575,7 @@ class rekap_jasa_medis extends keuangan
 										WHEN c.is_inpatient='f' AND c.current_dept_nr=18 THEN 'rd'
 								ELSE 'md'
 								END) as tipe_kunjungan,b.bprid,
-								g.bill_date as input_date, c.no_reg, d.name_real, b.description, b.cost_dr-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0) as cost_dr,
+								g.bill_date as input_date, c.no_reg, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE d.name_real END) as name_real, b.description, b.cost_dr-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0) as cost_dr,
 								--(CASE WHEN b.is_gross_net='t' THEN b.cost_dr ELSE (b.cost_dr+b.sales_rs) END) as jkp
 								(CASE WHEN b.is_gross_net = 't' THEN
 				                  COALESCE(b.cost_dr, 0) -COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0)
