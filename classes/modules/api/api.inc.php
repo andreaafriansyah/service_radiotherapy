@@ -8550,17 +8550,15 @@ WHERE is_doctor is TRUE {$w_id}";
 			$guarantor_res = null;
 
 			if($guarantor == true){
-				# tentukan tabel tujuan guarantor dari code segment: FASKES/PERUSAHAAN -> mst_coorporate_insurance, CORPORATE_INSURANCE/PRIVATE_INSURANCE -> mst_insurance
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+				# tabel tujuan guarantor: FASKES/PERUSAHAAN/CORPORATE_INSURANCE/PRIVATE_INSURANCE -> mst_coorporate_insurance
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 				$segment_code = $base->dbGetOne("SELECT code FROM referrer_dept WHERE rdid = $segment");
 
-				if(in_array($segment_code, array('FASKES','PERUSAHAAN'))){
+				if(in_array($segment_code, array('FASKES','PERUSAHAAN','CORPORATE_INSURANCE','PRIVATE_INSURANCE'))){
 					$guarantor_table = 'mst_coorporate_insurance';
 					$guarantor_pk = 'mcid';
 					$guarantor_name_col = 'coorporate_name';
-				} else if(in_array($segment_code, array('CORPORATE_INSURANCE','PRIVATE_INSURANCE'))){
-					$guarantor_table = 'mst_insurance';
-					$guarantor_pk = 'mid';
-					$guarantor_name_col = 'insurance_name';
 				} else {
 					$base->db->rollbackTrans();
 					header('Content-Type: application/json');
@@ -8573,7 +8571,9 @@ WHERE is_doctor is TRUE {$w_id}";
 				$rec['address'] = $address;
 
 				if($guarantor_id){
-					# guarantor_id = mid (mst_insurance) atau mcid (mst_coorporate_insurance), tergantung segment
+					// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+					# guarantor_id = mcid (mst_coorporate_insurance)
+					// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 					$rs_guarantor = $base->dbQuery("SELECT * FROM {$guarantor_table} WHERE {$guarantor_pk} = {$guarantor_id}");
 					if($rs_guarantor->EOF){
 						$base->db->rollbackTrans();
@@ -8710,11 +8710,56 @@ WHERE is_doctor is TRUE {$w_id}";
 				}
 			}
 
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			# segment PERUSAHAAN / CORPORATE_INSURANCE + referral = true: guarantor (mcid) & referral (plid) dari item yang
+			# sama di-mapping 1 ke 1 lewat perujuk_luar_perusahaan_relasi (upsert, aturan sama dengan Master Corporate Insurance):
+			# - guarantor = true  -> mcid hasil insert/update guarantor di atas
+			# - guarantor = false -> pakai guarantor_id (jika diisi), wajib ada di mst_coorporate_insurance
+			# - guarantor_id / referral_id yang diisi tapi tidak ada di DB sudah menggagalkan seluruh proses di atas (rollback)
+			$mapping_res = null;
+			$segment_code_mapping = $segment_has_sub ? null : $check_segment->fields['code'];
+			if($referral == true && in_array($segment_code_mapping, array('PERUSAHAAN','CORPORATE_INSURANCE')) && $referral_res['status'] == 'Success'){
+				$mapping_mcid = null;
+				if($guarantor == true){
+					if($guarantor_res['status'] == 'Success') $mapping_mcid = $guarantor_res['record']['guarantor_id'];
+				} else if($guarantor_id){
+					$check_guarantor = $base->dbGetOne("SELECT mcid FROM mst_coorporate_insurance WHERE mcid = {$guarantor_id}");
+					if(!$check_guarantor){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Guarantor ID '$guarantor_id' tidak ditemukan."]));
+					}
+					$mapping_mcid = $guarantor_id;
+				}
+				$mapping_plid = $referral_res['record']['referral_id'];
+
+				if($mapping_mcid){
+					$hasil_mapping = $this->simpan_mapping_perujuk_corporate($base, $mapping_mcid, $mapping_plid, $api_salesforce_pid);
+					if(!$hasil_mapping['ok']){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Mapping Guarantor ID '$mapping_mcid' dengan Referral ID '$mapping_plid' gagal: ".$hasil_mapping['message']]));
+					}
+
+					$mapping_res = array(
+						'record' => array(
+							'guarantor_id' => $mapping_mcid,
+							'referral_id' => $mapping_plid,
+						),
+						'status' => 'Success',
+					);
+				}
+			}
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+
 			$results[] = array(
 				'source' => $item['source'],
 				'name' => $name,
 				'referral' => $referral_res,
 				'guarantor' => $guarantor_res,
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+				'mapping' => $mapping_res,
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 			);
 		}
 
