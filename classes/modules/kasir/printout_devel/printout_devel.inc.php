@@ -4288,6 +4288,9 @@ echo '</pre>';
 
 		$dpp_obat = 0;
 		$total_obat = 0;
+		// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START
+		$total_selain_obat = 0;
+		// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END
 
 		$sql_body = "SELECT a.bprid, b. hdrname,
 			b.bphid,
@@ -4791,7 +4794,12 @@ echo '</pre>';
 				if ($isBphidValid && $isValidInpatient) {
 					$dpp_obat += ($rs->fields['amount'] + $rs->fields['potongan']) / 1.11;
 					$total_obat += ($rs->fields['amount'] + $rs->fields['potongan']);
-				}	
+				}
+				// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START
+				else {
+					$total_selain_obat += ($rs->fields['amount'] + $rs->fields['potongan']);
+				}
+				// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END
 
 				if ($rs->fields['discount'] > 0)
 				{
@@ -5299,8 +5307,8 @@ echo '</pre>';
 			$tpl->assign('R_DISP2NEW', '');
 		}
 
-		$ppn_obat = $total_obat - $dpp_obat;	
-		$dpp_nilai = $dpp_obat * (11 / 12);	
+		$ppn_obat = $total_obat - $dpp_obat;
+		$dpp_nilai = $dpp_obat * (11 / 12);
 
 		$ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
@@ -5310,11 +5318,21 @@ echo '</pre>';
 				$display_sep = 'none';
 		}
 
+		// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START
+		$total_tagihan_akhir = ($money - $nilai_pengurang) + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar));
+		$dpp_selain_obat = $total_selain_obat;
+		// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END
+
 		$tpl->assign(array(
 			'VDPP_OBAT'		=> $this->_get_format_money_new(round($dpp_obat)),
 			'VPPN_OBAT'		=> $this->_get_format_money_new(round($ppn_obat)),
 			'VDPP_LAIN'		=> $this->_get_format_money_new(round($dpp_nilai)),
-			'VDISP_DPP'		=> ($dpp_obat > 0) ? '' : 'display: none;',	
+			'VDISP_DPP'		=> ($dpp_obat > 0) ? '' : 'display: none;',
+			// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START
+			'VDPP_SELAIN_OBAT'	=> $this->_get_format_money_new(round($dpp_selain_obat)),
+			'VPPN_DIBEBASKAN'	=> '0',
+			'VTOTAL_TAGIHAN_PAJAK'	=> $this->_get_format_money_new(round($total_tagihan_akhir)),
+			// FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END
       'DISP_RANAP' => $in_patient == 't' ? '' : 'none',
       'DISP_RJL_GRT' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : '',
       'DISP2NEW' => $in_patient == 't' || $vg_tipe != 'b' ? 'none' : 'none',
