@@ -1076,7 +1076,7 @@ class accounting extends modules
       $sql = "SELECT a.*, b.isocode,b.description AS curr_desc,
           c.typename, --,d.jocode,
           --e.dcccode,e.dccname,
-          z.name_real, COALESCE(xx.nama_supp,xx2.nama_costumer) as nama_supp,
+          z.name_real, (CASE WHEN a.gttid = 63 THEN xx2.nama_costumer ELSE xx.nama_supp END) as nama_supp,
           format_glcode(a.trans_date,c.prefix_code,a.form_id,a.gltid) AS kodegl
         FROM gl_trans_backup a 
         JOIN gl_transtype c ON (a.gttid=c.gttid)
@@ -1094,7 +1094,7 @@ class accounting extends modules
       $sql = "SELECT a.*, b.isocode,b.description AS curr_desc,
           c.typename, --,d.jocode,
           --e.dcccode,e.dccname,
-          z.name_real, COALESCE(xx.nama_supp,xx2.nama_costumer) as nama_supp,
+          z.name_real, (CASE WHEN a.gttid = 63 THEN xx2.nama_costumer ELSE xx.nama_supp END) as nama_supp,
           format_glcode(a.trans_date,c.prefix_code,a.form_id,a.gltid) AS kodegl
         FROM gl_trans a 
         JOIN gl_transtype c ON (a.gttid=c.gttid)
@@ -20966,7 +20966,7 @@ function ubah(tipe)
       //query inti display detail jurnal
       	$sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
                                                                         d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
-                        ,a.create_time,a.description, a.reff_code,k.no_reg,COALESCE(xx.nama_supp,xx2.nama_costumer) as nama_supp,z.name_real as petugas, a.is_posted
+                        ,a.create_time,a.description, a.reff_code,k.no_reg,(CASE WHEN a.gttid = 63 THEN xx2.nama_costumer ELSE xx.nama_supp END) as nama_supp,z.name_real as petugas, a.is_posted
                                          FROM gl_trans a
                                          JOIN gl_transdetail b ON (a.gltid = b.gltid)
                                          JOIN gl_coa d ON (b.coaid=d.coaid)
