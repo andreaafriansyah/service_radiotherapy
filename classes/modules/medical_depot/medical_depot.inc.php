@@ -5605,7 +5605,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $addSQL    = "";
             $add_join2 = " AND dd.kode_gk IN (".$list_gudang.")";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc, 
-                           SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
+                           --SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
+                          SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,
                            --SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END) * SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) / CASE WHEN SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END)=0 THEN 1 ELSE SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END) END AS debminkredit,
                             round(SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END),4)  AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
