@@ -4244,6 +4244,14 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 		$ftid 				= $this->get_var('ftid');
 		$print 				= $this->get_var('prn');
 
+		$header_print = $this->temp_kop_surat($base);
+                $header_excel = $this->temp_kop_excel($base);
+                $tpl->assign(array(
+                        'header_print' => ($is_excel) ? $header_print : '',
+                        'header_excel' => ($is_excel) ? $header_excel : '',
+                        'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+                ));
+
     if ($firm_member) $addSql = $firm_member !='' ? "AND f.coid = ".$firm_member : "";
     else $addSql = $ifirm_id !='' ? "AND f.coid = ".$ifirm_id : "";
 
@@ -4374,11 +4382,11 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 					$ifirmg_lama = $group_firm;
 			    $ifirmg_id = $rs->fields['ifirmg_id'];
 			    $group_firm = $rs->fields['group_firm'];
-					$group = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$group_firm</b></td></tr>";
+					$group = "<tr style='font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$group_firm</b></td></tr>";
 
 					if ($ng != 1)
           {
-              $sbtotal_group = "<tr style='font-family: Calibri; font-size: 10pt;'>
+              $sbtotal_group = "<tr>
               										<td style='text-align: right;' colspan='5'><b>Total $ifirmg_lama :</b></td>
               										<td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag_group)."</b></td>
 	                                <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar_group)."</b></td>
@@ -4405,11 +4413,11 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 			    $ifirmnm_lama = $ifirm_name;
 			    $ifirmid = $rs->fields['coid'];
 			    $ifirm_name = $rs->fields['ifirm_name'];
-					$perusahaan = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$ifirm_name</b></td></tr>";
+					$perusahaan = "<tr style='font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$ifirm_name</b></td></tr>";
 					
           if ($nx != 1)
           {
-            $sbtotal = "<tr style='font-family: Calibri; font-size: 10pt;background-color:".$color.";'>
+            $sbtotal = "<tr style='background-color:".$color.";'>
             							<td style='text-align: right;' colspan='5'><b>Total $ifirmnm_lama :</b></td>
                           <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag)."</b></td>
                           <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar)."</b></td>
@@ -4499,7 +4507,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 				$rs->MoveNext();
 			}
 
-      $sbtotal_l .= "<tr style='font-family: Calibri; font-size: 10pt;background-color:".$color_ifirm[$coid].";'>
+      $sbtotal_l .= "<tr style='background-color:".$color_ifirm[$coid].";'>
       									<td style='text-align: right;' colspan='4'><b>Total $ifirm_name :</b></td>
                         <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag)."</b></td>
                         <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar)."</b></td>
@@ -4512,7 +4520,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
                         <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_row)."</b></td>
 										</tr>";
 
-			$sbtotal_l_group .= "<tr style='font-family: Calibri; font-size: 10pt;'>
+			$sbtotal_l_group .= "<tr>
 															<td style='text-align: right;' colspan='4'><b>Total $group_firm :</b></td>
 															<td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag_group)."</b></td>
                               <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar_group)."</b></td>
