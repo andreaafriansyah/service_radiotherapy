@@ -134,7 +134,7 @@ window.addEventListener('load', function () {
 <input type="button" name="Button" value="Close"  onClick="window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
 <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onClick="show_setting();">
 <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
-<input type="button" name="ToggleInhealt" value="{LABEL_TOGGLE_INHEALT}" style="display:{DISP_TOGGLE_INHEALT}" onclick="window.location.replace('print.php?mod={VMOD}&regpid={REGPID}&pid={PID}&is_rekap={REKAP}&merge_vo={GABUNG_OPR}&is_inhealt={NEXT_INHEALT}&{SID}');" />
+<input type="button" name="ToggleInhealt" value="{LABEL_TOGGLE_INHEALT}" style="display:{DISP_TOGGLE_INHEALT}" onclick="window.location.replace('print.php?mod={VMOD}&regpid={REGPID}&pid={PID}&is_rekap={REKAP}&merge_vo={GABUNG_OPR}&is_inhealt={NEXT_INHEALT}&view_pengurang={VVIEW_PENGURANG}&{SID}');" />
 <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END -->
 </div>
 
@@ -145,8 +145,19 @@ window.addEventListener('load', function () {
 			<input type="hidden" name="pid" value="{PID}" />
 			<input type="hidden" name="reload" value="1" />
       <input name="print" id="print" type="hidden" value="" />
+      <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+      <input type="hidden" name="is_inhealt" value="{VIS_INHEALT}" />
+      <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
       <div class="tableTitle frm">Print Settings</div>
       <table width="100%">
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+        <tr style="display: {DISP_SET_PENGURANG};">
+          <td class="label" style="vertical-align: middle;">Tampilkan Nilai Pengurang</td>
+          <td> <input name="view_pengurang" type="radio" value="1" {CHKVIEWPENGURANGYES} /> {Yes}
+          		 <input name="view_pengurang" type="radio" value="0" {CHKVIEWPENGURANGNO} /> {No}
+          </td>
+        </tr>
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
         <tr>
           <td class="label" style="vertical-align: middle;">Rekap</td>
           <td> <input name="is_rekap" type="radio" value="1" {CHKVRYES} /> Ya
@@ -219,7 +230,9 @@ window.addEventListener('load', function () {
         Medical Record Number
         <span>{NOPID}</span>
     </div>
-    Tagihan Pasien (Sementara)
+    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+    Tagihan Pasien{VJUDUL_INHEALT} (Sementara)
+    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
     <span>Patient Bill </span>
 		{RS}
 </h1>
@@ -285,7 +298,9 @@ window.addEventListener('load', function () {
 			<th width="55%">
 				&nbsp;&nbsp;&nbsp;{JENIS_PELAYANAN}			</th>
 			<th width="5%" align="right" style="display:{DISPLAY_HRG}" >{QTY}		</th>
-			<th width="5%" align="right" style="display:{DISPLAY_HRG}">{{DISKON}}</th>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<th width="5%" align="right" style="display:{DISPLAY_HRG}"><span style="{DISP_DISC_INHEALT}">{{DISKON}}</span></th>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			<th width="5%" align="right" style="display:{DISPLAY_HRG}">&nbsp;			</th>
 			<th width="15%" align="right" style="display:{DISPLAY_HRG}">
 				{HARGA}			</th>
@@ -302,7 +317,9 @@ window.addEventListener('load', function () {
 				&nbsp;{BTITLE}			</td>
 			<td align="right" nowrap style="display:{DISPLAY_HRG}">
 				{VQTY}			</td>
-			<td align="right" nowrap style="display:{DISPLAY_HRG}">{VDISCOUNT}</td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<td align="right" nowrap style="display:{DISPLAY_HRG}"><span style="{DISP_DISC_INHEALT}">{VDISCOUNT}</span></td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			<td align="right" nowrap style="display:{DISPLAY_HRG}">
 				Rp.			</td>
 			<td align="right" nowrap style="display:{DISPLAY_HRG}">{BAMOUNT}</td>
@@ -314,7 +331,9 @@ window.addEventListener('load', function () {
 			<td align="right">&nbsp;			</td>
 			<td colspan="3" >
 				&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}			</td>
-			<td align="right" nowrap>{VDISCOUNTADM}</td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<td align="right" nowrap><span style="{DISP_DISC_INHEALT}">{VDISCOUNTADM}</span></td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 
 			<td align="right" nowrap>
 				Rp.			</td>
@@ -327,7 +346,9 @@ window.addEventListener('load', function () {
 			<td align="right">&nbsp;			</td>
 			<td colspan="3" >
 				&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}			</td>
-			<td align="right" nowrap>{VDISCOUNTADM}</td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<td align="right" nowrap><span style="{DISP_DISC_INHEALT}">{VDISCOUNTADM}</span></td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			
 			<td align="right" nowrap>
 				Rp.			</td>
@@ -339,14 +360,18 @@ window.addEventListener('load', function () {
 		<tr style="display:{DISPLAY_HRG}">
 		  <td align="right">&nbsp;</td>
 		  <td colspan="3">&nbsp;&nbsp;&nbsp;{BIAYA_MATERAI} </td>
-		  <td align="right" nowrap>{VDISCOUNTMAT}</td>
+		  <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+		  <td align="right" nowrap><span style="{DISP_DISC_INHEALT}">{VDISCOUNTMAT}</span></td>
+		  <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 		  <td align="right" nowrap>Rp.</td>
 		  <td align="right" nowrap>{RINAPMATERAI}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row_materai -->
 
 		<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
-		<tr style="display:{DISPLAY_HRG}">
+		<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+		<tr style="display:{DISPLAY_HRG}; {DISP_PENGURANG}">
+		<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			<td align="right">&nbsp;			</td>
 			<td colspan="2">
 				&nbsp;&nbsp;&nbsp;{{Nilai Pengurang}}			</td>

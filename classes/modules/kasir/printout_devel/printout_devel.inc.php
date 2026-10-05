@@ -3588,6 +3588,11 @@ echo '</pre>';
 		$tanpa_diskon 	= $this->get_var('tanpa_diskon', '', 'string');
 		$ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+		// show/hide baris NILAI PENGURANG (default hide), kolom diskon di-hide pada print inhealth
+		$view_pengurang = $this->get_var('view_pengurang', '0', 'string');
+		$is_print_inhealt = ($is_inhealt == 't');
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 		$vg_tipe 		= $this->get_var('tipe', 'a');
 		//$vins_pay_type	= $this->get_var('ins_pay_type');
 		$vins_pay_type	= $this->get_ins_pay_type($base, $regpid);
@@ -3700,6 +3705,23 @@ echo '</pre>';
 			'DISP_INP' => ($is_inpatient == 't' ? '' : 'none'),
 			'DISP_OUTP' => ($is_inpatient == 'f' ? '' : 'none'),
 		));
+
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+		// kolom Disc(Rp) & baris Diskon Akhir di-hide hanya di template print besar (bill_patient_new2.html)
+		$hide_disc_inhealt = ($is_print_inhealt && $use_simple_bill == 'f' && $this->get_var('xls') != 't' && $this->get_var('is_pdf') != 'yes');
+		// setting tidak menampilkan pengurang: baris Pembulatan, Nilai Pengurang & Total Tagihan di-hide, terbilang = Subtotal
+		$hide_pengurang_inhealt = ($is_print_inhealt && $view_pengurang != '1');
+		$tpl->assign(array(
+			'DISP_DISC_INHEALT'		=> $hide_disc_inhealt ? 'display: none;' : '',
+			'DISP_PENGURANG'		=> $hide_pengurang_inhealt ? 'none' : '',
+			'DISP_TOTAL_INHEALT'	=> $hide_pengurang_inhealt ? 'display: none;' : '',
+			'DISP_SET_PENGURANG'	=> $is_print_inhealt ? '' : 'none',
+			'CHKVIEWPENGURANGYES'	=> ($view_pengurang == '1') ? 'checked' : '',
+			'CHKVIEWPENGURANGNO'	=> ($view_pengurang != '1') ? 'checked' : '',
+			'VIS_INHEALT'			=> $is_inhealt,
+			'VTANPA_DISKON'			=> $tanpa_diskon,
+		));
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 		if ($this->get_var('xls') == 't' && $is_inpatient != 't') {
 			$tpl->defineDynamicBlock(array('R_DISP_INP'));
 			$tpl->assign('R_DISP_INP', '');
@@ -3928,6 +3950,9 @@ echo '</pre>';
 			// $title = $this->getLang('Rincian Biaya Perawatan', $language);
 			// $title = $this->getLang('Rincian Transaksi', $language);
 			$title = $this->getLang('Tagihan Biaya Pasien', $language);
+			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			if ($is_print_inhealt) $title = $this->getLang('Tagihan Biaya Pasien Inhealth', $language);
+			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			// $kelas_poli = $base->getLang('Kelas / Ruang / No. Tempat Tidur');
 			$kelas_poli = $this->getLang('Kelas', $language);
 			//$kelas_poli .= ' / '.$this->getLang('Ruang', $language);
@@ -3964,6 +3989,9 @@ echo '</pre>';
 			$title = $this->getLang('Tagihan Biaya Pasien', $language);
 			// $kelas_poli = $base->getLang('Poliklinik');
 			$kelas_poli = $this->getLang('Poliklinik', $language);
+			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			if ($is_print_inhealt) $title = $this->getLang('Tagihan Biaya Pasien Inhealth', $language);
+			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 
 
 			if($bpid) $cek_ada_bphid_16 = $base->dbgetone("SELECT count(*) FROM bill_patient_row WHERE regpid = '".$regpid."' AND bphid=16 AND bpid='".$bpid."'");
@@ -4204,18 +4232,29 @@ echo '</pre>';
 			(CASE WHEN a.potongan > 0 THEN a.cost_dr ELSE a.potongan END) AS potongan,
 			a.numcount,
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-			a.base_id, a.periode_id, a.hcid,
+			a.base_id, a.periode_id,
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- hcid efektif (kelas titipan / IGD / merge) mengikuti registrasi asal baris
+			COALESCE(get_effective_hcid(a.hcid, r.regpid), a.hcid) AS hcid,
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.cost_dr_orig - a.cost_dr) END AS discount
 			--a.discount
 			,r.current_dept_nr
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			,p_dr.ttid AS ttid_dokter
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
 				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
 				THEN a.bphid_assign ELSE a.bphid
 			END) = b.bphid
-			LEFT JOIN regpatient r ON r.regpid = a.regpid
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- registrasi hasil merge: pakai registrasi asal baris (from_regpid)
+			LEFT JOIN regpatient r ON r.regpid = COALESCE(NULLIF(a.from_regpid, 0), a.regpid)
+			LEFT JOIN person p_dr ON p_dr.pid = r.doctor_id
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			WHERE a.bphid IN ($conf_bphid)
 			AND a.bpid IN ($bpid_all)
 
@@ -4231,18 +4270,29 @@ echo '</pre>';
 			(CASE WHEN a.potongan > 0 THEN ((a.sales_rs - a.cost_jp) + COALESCE(a.cost_other,0) + a.cost_jp) ELSE a.potongan END) as potongan,
 			a.numcount,
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-			a.base_id, a.periode_id, a.hcid,
+			a.base_id, a.periode_id,
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- hcid efektif (kelas titipan / IGD / merge) mengikuti registrasi asal baris
+			COALESCE(get_effective_hcid(a.hcid, r.regpid), a.hcid) AS hcid,
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			CASE WHEN a.bill_type = 'n' THEN 0 ELSE (a.sales_rs_orig - a.sales_rs) END AS discount
 			--a.discount
 			,r.current_dept_nr
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			,p_dr.ttid AS ttid_dokter
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
 				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
 				THEN a.bphid_assign ELSE a.bphid
 			END) = b.bphid
-			LEFT JOIN regpatient r ON r.regpid = a.regpid
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- registrasi hasil merge: pakai registrasi asal baris (from_regpid)
+			LEFT JOIN regpatient r ON r.regpid = COALESCE(NULLIF(a.from_regpid, 0), a.regpid)
+			LEFT JOIN person p_dr ON p_dr.pid = r.doctor_id
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			WHERE a.bphid  IN ($conf_bphid)
 			AND a.bpid IN ($bpid_all)
 			AND (a.sales_rs + a.cost_jp + COALESCE(a.cost_other,0)) > 0";
@@ -4301,16 +4351,27 @@ echo '</pre>';
 			a.numcount,
 			a.discount,
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-			a.base_id, a.periode_id, a.hcid
+			a.base_id, a.periode_id,
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- hcid efektif (kelas titipan / IGD / merge) mengikuti registrasi asal baris
+			COALESCE(get_effective_hcid(a.hcid, r.regpid), a.hcid) AS hcid
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			,r.current_dept_nr
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			,p_dr.ttid AS ttid_dokter
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
 				WHEN a.bphid_assign IS NOT NULL AND a.bphid_assign <> 0
 				THEN a.bphid_assign ELSE a.bphid
 			END) = b.bphid
-			LEFT JOIN regpatient r ON r.regpid = a.regpid
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- registrasi hasil merge: pakai registrasi asal baris (from_regpid)
+			LEFT JOIN regpatient r ON r.regpid = COALESCE(NULLIF(a.from_regpid, 0), a.regpid)
+			LEFT JOIN person p_dr ON p_dr.pid = r.doctor_id
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			WHERE LOWER(COALESCE(a.title,'')) <> 'rounding'
 			AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
 			AND a.regpid = {$regpid}
@@ -4340,6 +4401,9 @@ echo '</pre>';
 						discount,
 						-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 						base_id, periode_id, hcid, current_dept_nr
+						-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+						, ttid_dokter
+						-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 						-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 					FROM (
 						{$sql_billing_split}
@@ -4504,6 +4568,10 @@ echo '</pre>';
 					$colspan_subtotal = $use_simple_bill == 'f' ? 7 : 8;
 					$COLS_CARABAYAR = $use_simple_bill == 'f' ? 6 : 6;
 				}
+				// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+				// kolom Disc(Rp) di-hide pada print inhealth -> colspan berkurang 1
+				if ($hide_disc_inhealt) $colspan_subtotal = $colspan_subtotal - 1;
+				// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 
 				$tpl->Assign('colspan_subtotal',$colspan_subtotal);
 				$tpl->Assign('COLS_CARABAYAR',$COLS_CARABAYAR);
@@ -4554,13 +4622,19 @@ echo '</pre>';
 				{
 					$hcidnya = $rs->fields['hcid'];
 					if($rs->fields['current_dept_nr'] == 18) $hcidnya = 21;
+					// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+					// registrasi hasil merge: tipe dokter mengikuti registrasi asal baris
+					$ttid_dokter_row = $rs->fields['ttid_dokter'] != '' ? $rs->fields['ttid_dokter'] : $ttid_dokter_reg;
+					// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 					if ($rs->fields['bphid'] == 1 && $is_inpatient == 'f')
 					{
 						$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=4 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
 					}
 					elseif ($rs->fields['bphid'] == 3)
 					{
-						$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya)." AND ttid=".intval($ttid_dokter_reg));
+						// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+						$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya)." AND ttid=".intval($ttid_dokter_row));
+						// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 					}
 					elseif ($rs->fields['bphid'] == 4)
 					{
@@ -5253,6 +5327,10 @@ echo '</pre>';
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
 		$moneyTxt = str_replace('.00', '', number_format((($money - $nilai_pengurang) + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),0,'',''));
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+		// setting tidak menampilkan pengurang: nominal terbilang disamakan dengan Subtotal
+		if ($hide_pengurang_inhealt) $moneyTxt = str_replace('.00', '', number_format($money, 0, '', ''));
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 
     if ($vg_tipe == 'a') {
     	$tot_ranap = $base->dbGetOne("SELECT  
