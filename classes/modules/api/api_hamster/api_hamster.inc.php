@@ -58,8 +58,9 @@ class api_hamster extends Modules
     				d.nama_gedung,
 			    	e.nama_lantai,
     				f.nama_lokasi,
-				g.dcccode,
-				g.dccname,
+					g.dcccode,
+					g.dccname,
+    				h.header_name,
     				h.fascname,
 	    			gt.kode_satuan,
     				LPAD(a.kode_supp_asset::text, 2, '0') AS hospitalcode,
@@ -112,20 +113,20 @@ class api_hamster extends Modules
             'hospitalCode' => $rs_fa->fields['hospitalcode'],
             'buildingCode' => $rs_fa->fields['hospitalcode'] . '-' .$location[0],
             'location' => $rs_fa->fields['nama_lokasi'],
-	    'costCenter' => $rs_fa->fields['dcccode'] . '-' . $rs_fa->fields['dccname'],
+	    	'costCenter' => $rs_fa->fields['dcccode'] . '-' . $rs_fa->fields['dccname'],
             'procurementDate' => $rs_fa->fields['original_startdate'],
             'purchasePrice' => $rs_fa->fields['original_amount'],
             'poNumber' => $rs_fa->fields['kode_spbgb'],
             'parentCode' => $rs_fa->fields['relasi_aset'],
             'aliasNameTeramedik' => $rs_fa->fields['nama_alias'],
             'assetCategoryTera' => $rs_fa->fields['fatname'],
-            'assetSubcategoryTera' => $rs_fa->fields['fascname'],
-	    'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
-	    'vendorCode'	=> $rs_fa->fields['code_supp'],
+            'assetSubcategoryTera' => $rs_fa->fields['header_name'],
+	    	'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
+	    	'vendorCode'	=> $rs_fa->fields['code_supp'],
             'depreciationStartDate' => $rs_fa->fields['startdate'],
             'depreciationDurationMonth' => $rs_fa->fields['age_month'],
             'depreciationValue' => $deprePerMonth,
-	    'procurementDate' => date('d-m-Y', strtotime($rs_fa->fields['tgl_po'])),
+	    	'procurementDate' => date('d-m-Y', strtotime($rs_fa->fields['tgl_po'])),
         ]);
 
         $options = [
@@ -134,9 +135,9 @@ class api_hamster extends Modules
         ];
 
         $response_data = $this->sendRequest($url, $arrheader, $options);
-	// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
-	$this->logData($base, $url, $options, $response_data, $gfaid);
-	// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
+		// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START
+		$this->logData($base, $url, $options, $response_data, $gfaid);
+		// FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END
 
     // Sesuaikan baris ini dengan bentuk return sendRequest() Anda.
     	$body = $response_data;
