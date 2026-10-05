@@ -12461,7 +12461,17 @@ loadclass('modules.person.patient');
 			elseif ($rs->fields['bphid'] == 5)
 			{
 				// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-				$tarif_inhealt = $base->dbGetOne("SELECT tarif_khusus FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
+				// ambil juga share DR & share RS dari grup tarif jaminan, dipakai saat baris Radiologi di-split (Dokter / Sarana)
+				$rs_tarif_rad = $base->dbquery("SELECT tarif_khusus, cost_dr, sales_rs, COALESCE(cost_other,0) AS cost_other FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
+				if ($rs_tarif_rad && !$rs_tarif_rad->EOF)
+				{
+					$tarif_inhealt = $rs_tarif_rad->fields['tarif_khusus'];
+					$rs->fields['cost_dr'] = $rs_tarif_rad->fields['cost_dr'];
+					$rs->fields['cost_dr_orig'] = $rs_tarif_rad->fields['cost_dr'];
+					$rs->fields['sales_rs'] = $rs_tarif_rad->fields['sales_rs'];
+					$rs->fields['sales_rs_orig'] = $rs_tarif_rad->fields['sales_rs'];
+					$rs->fields['cost_other'] = $rs_tarif_rad->fields['cost_other'];
+				}
 				// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			}
 

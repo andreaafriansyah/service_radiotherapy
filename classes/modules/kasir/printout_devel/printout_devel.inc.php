@@ -4244,6 +4244,10 @@ echo '</pre>';
 			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 			,p_dr.ttid AS ttid_dokter
 			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- baris split Radiologi - share Dokter
+			,'dr'::text AS split_share
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4281,6 +4285,10 @@ echo '</pre>';
 			,r.current_dept_nr
 			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 			,p_dr.ttid AS ttid_dokter
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- baris split Radiologi - share Sarana (RS)
+			,'rs'::text AS split_share
 			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
@@ -4361,6 +4369,10 @@ echo '</pre>';
 			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 			,p_dr.ttid AS ttid_dokter
 			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			-- bukan baris split
+			,NULL::text AS split_share
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			FROM bill_patient_row a
 			JOIN bill_patient_header b ON
 			(CASE
@@ -4403,6 +4415,7 @@ echo '</pre>';
 						base_id, periode_id, hcid, current_dept_nr
 						-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 						, ttid_dokter
+						, split_share
 						-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 						-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 					FROM (
@@ -4642,7 +4655,17 @@ echo '</pre>';
 					}
 					elseif ($rs->fields['bphid'] == 5)
 					{
-						$tarif_inhealt = $base->dbGetOne("SELECT tarif_khusus FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
+						// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+						// bill split Radiologi: baris Dokter = share DR (cost_dr), baris Sarana = share RS (sales_rs + cost_other)
+						// dari grup tarif jaminan; baris non-split tetap pakai tarif_khusus
+						if ($rs->fields['split_share'] == 'dr')
+							$kolom_tarif_rad = "cost_dr";
+						elseif ($rs->fields['split_share'] == 'rs')
+							$kolom_tarif_rad = "sales_rs + COALESCE(cost_other,0)";
+						else
+							$kolom_tarif_rad = "tarif_khusus";
+						$tarif_inhealt = $base->dbGetOne("SELECT ".$kolom_tarif_rad." FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
+						// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 					}
 
 					if ($tarif_inhealt !== null && $tarif_inhealt !== false)
@@ -5328,8 +5351,11 @@ echo '</pre>';
 		$moneyTxt = str_replace('.00', '', number_format((($money - $nilai_pengurang) + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar))),0,'',''));
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-		// setting tidak menampilkan pengurang: nominal terbilang disamakan dengan Subtotal
-		if ($hide_pengurang_inhealt) $moneyTxt = str_replace('.00', '', number_format($money, 0, '', ''));
+		// Grand Total (khusus rawat inap) = Subtotal + Total Admin Rawat Inap
+		$show_grandtotal_inhealt = ($is_print_inhealt && $in_patient == 't');
+		$grandtotal_inhealt = $money + $total_admin;
+		// setting tidak menampilkan pengurang: nominal terbilang disamakan dengan Subtotal (rawat inap: Grand Total)
+		if ($hide_pengurang_inhealt) $moneyTxt = str_replace('.00', '', number_format(($show_grandtotal_inhealt ? $grandtotal_inhealt : $money), 0, '', ''));
 		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 
     if ($vg_tipe == 'a') {
@@ -5482,6 +5508,10 @@ echo '</pre>';
 			// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 			'VDISKON_BAYAR'	=> $this->_get_format_money_new($disc_bayar),
 			'VTOTALADMIN'	=> $this->_get_format_money_new($total_admin),
+			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+			'DISP_GRANDTOTAL_INHEALT'	=> $show_grandtotal_inhealt ? '' : 'none',
+			'VGRANDTOTAL_INHEALT'		=> $this->_get_format_money_new($grandtotal_inhealt),
+			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 
 			// 'VTOTALLTAGIHANTEXT'=> $base->getLang("Terbilang") . " (". strtolower($base->money2string($moneyTxt, $_SESSION['language']) . ' RUPIAH)'),
 			'VTOTALLTAGIHANTEXT'=> strtolower($base->money2string($moneyTxt, $language) . ' RUPIAH'),
