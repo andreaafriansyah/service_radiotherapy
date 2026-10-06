@@ -6267,7 +6267,10 @@ WHERE A.did=0";
 
 	      	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 	      	// catat Asal Rujukan (rdid) - dan Nama Perujuk (plnprid) kalau ada institusinya - ke perujuk_luar_registrasi_ref.
-	      	// PERUSAHAAN/CORPORATE INSURANCE tidak punya institusi/plnprid, jadi cukup rdid saja yang tercatat.
+	      	// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+	      	// PERUSAHAAN/CORPORATE INSURANCE: plid_parent berisi perujuk hasil mapping Corporate yang dipilih
+	      	// (perujuk_luar_perusahaan_relasi), corporate-nya sendiri tercatat di regpatient.coorperate_id.
+	      	// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 	      	if ($rujukan == 2 && $rdid)
 	      	{
 	      		$plnprid = $this->get_var('plnprid', '', 'int');

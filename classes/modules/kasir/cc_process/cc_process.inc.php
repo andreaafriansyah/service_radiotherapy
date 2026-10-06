@@ -1006,7 +1006,7 @@ a.amount
 
 	function sub_piutang_pegawai_payment_list($base){		/*{{{*/
 		//print_r($this->P);
-	//	 if($this->S['userdata']->pid=='1')$base->db->debug = true;
+		// if($this->S['userdata']->pid=='1')$base->db->debug = true;
 		//$base->db->debug = true;
 		#$base->db->beginTrans();
 		$exc = $this->get_var('exc');
@@ -3390,7 +3390,7 @@ a.amount
 		$tpl->defineDynamicBlock(array('row'));
     //$tpl->Assign('ONE',"<form id=x name=x><input type=button class=buttons onClick=\"location.replace('?mod=cc_process&cmd=cc_payment_list&".MYSID."')\" value=\"Add Credit Card Settlement\"></form><br>");
 
-		$sq_p = "SELECT nama,pid FROM list_dokter_perawat order by nama";
+		$sq_p = "SELECT DISTINCT name_real,pid from person where is_nurse is true OR is_emp is true OR is_doctor is true GROUP BY name_real,pid ORDER BY name_real";
 		$rp  = $base->dbQuery($sq_p);
 		$combo_pegawai = $rp->getMenu2('pegawai_id',$this->get_var('pegawai_id'),true,false,0,"class='texboxt'");
 

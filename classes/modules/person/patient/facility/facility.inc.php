@@ -313,6 +313,12 @@ class facility extends patient
         $rec_regpatient['referrer_dr'] 		= $ref_dr;
         $rec_regpatient['referrer_internal_dr'] = $ref_int_dr;
 		$rec_regpatient['rdid'] = $rdid;
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+		// id_perujuk_luar (perujuk luar RS, termasuk hasil mapping Corporate utk PERUSAHAAN / CORPORATE INSURANCE)
+		// sebelumnya tidak pernah tersimpan di registrasi Facility. Nilainya dari hidden #plid (diisi get_perujuk di JS).
+		$plid_perujuk_luar = $this->get_var('plid', '', 'int');
+		$rec_regpatient['id_perujuk_luar'] = ($rujukan == '2' && $plid_perujuk_luar) ? $plid_perujuk_luar : null;
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 				
 		$did = $base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'");
 		$rec_regpatient['current_dept_nr'] = $did;

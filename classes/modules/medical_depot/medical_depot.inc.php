@@ -9207,7 +9207,7 @@ FROM (
                     SUM(aa.vol*bb.isikecil) AS stok,
                     SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN (aa.vol*bb.isikecil) ELSE 0 END) AS volume_expired,
                     SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol*bb.isikecil) END) AS volume_sisa 
-                FROM gl_transdetail aa
+                FROM inventory_daily aa
                 INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
                 INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
                 INNER JOIN mst_kel_brg ff ON (ff.kel_brg=cc.kel_brg AND ff.coa_inv=aa.coaid)

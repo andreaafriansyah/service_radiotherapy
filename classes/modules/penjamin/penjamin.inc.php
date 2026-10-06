@@ -3290,6 +3290,10 @@ class penjamin extends Modules
 	{
 		$corp_name = $this->get_var('corp_name');
 		$xls       = $this->get_var('xls', '');
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+		// filter status mapping perujuk: '' = semua, 'sudah' = sudah mapping, 'belum' = belum mapping
+		$status_mapping = $this->get_var('status_mapping', '', 'txt');
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 
 		$tpl = $base->_get_tpl("list_corporate_insurance.html");
 		$tpl->defineDynamicBlock('row');
@@ -3302,18 +3306,28 @@ class penjamin extends Modules
 			header('Content-Disposition: attachment; filename="' . $xls_filename . '"');
 		}
 
-		// SEARCH
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+		// SEARCH + info perujuk hasil mapping (perujuk_luar_perusahaan_relasi, relasi 1 ke 1)
+		$where_list = array();
 		if ($corp_name != "") {
-			$add_sql = "WHERE LOWER(coorporate_name)
-						LIKE LOWER('%$corp_name%')";
-		} else {
-			$add_sql = "ORDER BY mcid ASC";
+			$where_list[] = "LOWER(m.coorporate_name) LIKE LOWER('%$corp_name%')";
 		}
+		if ($status_mapping == 'sudah') {
+			$where_list[] = "p.plid IS NOT NULL";
+		} elseif ($status_mapping == 'belum') {
+			$where_list[] = "p.plid IS NULL";
+		}
+		$add_sql = (count($where_list) > 0) ? "WHERE ".implode(" AND ", $where_list) : "";
 
 		$sql = "
-			SELECT *
-			FROM mst_coorporate_insurance
+			SELECT m.mcid, m.coorporate_name, m.is_status, p.nama AS nama_perujuk
+			FROM mst_coorporate_insurance m
+			LEFT JOIN perujuk_luar_perusahaan_relasi r
+				ON r.mcid = m.mcid AND r.is_del IS NOT TRUE
+			LEFT JOIN perujuk_luar p
+				ON p.plid = r.plid AND p.is_del IS NOT TRUE
 			$add_sql
+			ORDER BY m.mcid ASC
 		";
 
 		$rs = $base->dbQuery($sql);
@@ -3323,7 +3337,8 @@ class penjamin extends Modules
 		if ($rs->EOF) {
 
 			$tpl->assign('row',
-				'<tr><td colspan="3">Tidak ada data</td></tr>');
+				'<tr><td colspan="4">Tidak ada data</td></tr>');
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 
 		} else {
 
@@ -3353,11 +3368,20 @@ class penjamin extends Modules
 					</a>";
 				}
 
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+				$btn .= "
+					<input type='button'
+						class='btn btn-primary'
+						value='MAPPING PERUJUK'
+						onclick=\"NewWindow('?mod=penjamin_noheader&cmd=corporate_perujuk_mapping&mcid=$mcid&".MYSID."','mapping_perujuk','900','600','yes');return false;\"/>";
+
 				$tpl->assignDynamic('row', array(
-					'vno'    => $no++,
-					'VNAME'  => $rs->fields['coorporate_name'],
-					'FUNGSI' => ($xls == 't') ? ($status == 't' ? 'Aktif' : 'Non-Aktif') : $btn
+					'vno'      => $no++,
+					'VNAME'    => $rs->fields['coorporate_name'],
+					'VPERUJUK' => $rs->fields['nama_perujuk'],
+					'FUNGSI'   => ($xls == 't') ? ($status == 't' ? 'Aktif' : 'Non-Aktif') : $btn
 				));
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();
@@ -3378,6 +3402,18 @@ class penjamin extends Modules
 							<input type="text" name="corp_name" value="' . htmlspecialchars($corp_name) . '">
 						</div>
 					</fieldset>
+					<!-- FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START -->
+					<fieldset>
+						<div>
+							<label>Status Mapping Perujuk</label>
+							<select name="status_mapping" id="status_mapping">
+								<option value="">Semua</option>
+								<option value="sudah" ' . ($status_mapping == 'sudah' ? 'selected="selected"' : '') . '>Sudah Mapping</option>
+								<option value="belum" ' . ($status_mapping == 'belum' ? 'selected="selected"' : '') . '>Belum Mapping</option>
+							</select>
+						</div>
+					</fieldset>
+					<!-- FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END -->
 				</div>
 				<footer>
 					<div class="left">
@@ -3385,7 +3421,9 @@ class penjamin extends Modules
 					</div>
 					<input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
 					&nbsp;
-					<a href="?mod=penjamin_noheader&cmd=list_corporate_insurance&xls=t&corp_name=' . urlencode($corp_name) . '" target="_blank">
+					<!-- FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START -->
+					<a href="?mod=penjamin_noheader&cmd=list_corporate_insurance&xls=t&corp_name=' . urlencode($corp_name) . '&status_mapping=' . urlencode($status_mapping) . '" target="_blank">
+					<!-- FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END -->
 						<input class="btn btn-success" type="button" value="Export Excel" />
 					</a>
 				</footer>
@@ -3492,13 +3530,156 @@ class penjamin extends Modules
 		echo "
 		<script>
 		window.location.replace(
-			'?mod=penjamin
-			&cmd=list_corporate_insurance'
+			'?mod=penjamin&cmd=list_corporate_insurance'
 		);
 		</script>";
 
 		$this->tpl = $tpl;
 	}
+
+	// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+	// Popup mapping Corporate Insurance (mst_coorporate_insurance) ke Perujuk (perujuk_luar) bertipe
+	// PERUSAHAAN / CORPORATE_INSURANCE. Relasi 1 ke 1: satu corporate hanya punya satu perujuk aktif,
+	// dan satu perujuk hanya boleh dimapping ke satu corporate.
+	public function sub_corporate_perujuk_mapping($base)
+	{
+		$tpl = $base->_get_tpl('corporate_perujuk_mapping.html');
+		$tpl->defineDynamicBlock('row');
+
+		$mcid         = $this->get_var('mcid', '', 'int');
+		$nama_perujuk = $this->get_var('nama_perujuk', '', 'txt');
+		$tipe_perujuk = $this->get_var('tipe_perujuk', '', 'int');
+
+		// nama corporate + perujuk yang sedang dimapping ke corporate ini
+		$rs_corporate = $base->dbQuery("SELECT c.coorporate_name, p.plid, p.nama
+			FROM mst_coorporate_insurance c
+			LEFT JOIN perujuk_luar_perusahaan_relasi r ON r.mcid = c.mcid AND r.is_del IS NOT TRUE
+			LEFT JOIN perujuk_luar p ON p.plid = r.plid AND p.is_del IS NOT TRUE
+			WHERE c.mcid = {$mcid}");
+		$plid_mapping_aktif = $rs_corporate->fields['plid'];
+
+		$add_sql = "";
+		if ($nama_perujuk != '')
+			$add_sql .= " AND LOWER(a.nama) LIKE LOWER('%{$nama_perujuk}%')";
+		if ($tipe_perujuk)
+			$add_sql .= " AND a.tipe_perujuk = {$tipe_perujuk}";
+
+		// perujuk PERUSAHAAN / CORPORATE_INSURANCE beserta corporate yang sudah memakainya (jika ada)
+		$sql = "SELECT a.plid, a.nama, b.deptname, r.mcid AS mcid_mapping, c.coorporate_name AS corporate_mapping
+				FROM perujuk_luar a
+				JOIN referrer_dept b ON b.rdid = a.tipe_perujuk
+				LEFT JOIN perujuk_luar_perusahaan_relasi r ON r.plid = a.plid AND r.is_del IS NOT TRUE
+				LEFT JOIN mst_coorporate_insurance c ON c.mcid = r.mcid
+				WHERE a.is_del IS NOT TRUE
+				AND b.code IN ('PERUSAHAAN','CORPORATE_INSURANCE')
+				{$add_sql}
+				ORDER BY LOWER(a.nama)";
+		$rs = $base->dbQuery($sql);
+
+		if ($rs->EOF)
+		{
+			$tpl->assign('row', '<tr><td colspan="5" align="center"><em>Data tidak ada</em></td></tr>');
+		}
+		$no = 1;
+		while (!$rs->EOF)
+		{
+			$is_mapping_corporate_ini = ($rs->fields['mcid_mapping'] == $mcid);
+			$is_mapping_corporate_lain = ($rs->fields['mcid_mapping'] != '' && !$is_mapping_corporate_ini);
+
+			$keterangan = '';
+			if ($is_mapping_corporate_ini)
+				$keterangan = $base->getLang('Dimapping ke corporate ini');
+			elseif ($is_mapping_corporate_lain)
+				$keterangan = $base->getLang('Sudah dimapping ke').' '.trim($rs->fields['corporate_mapping']);
+
+			$tpl->assignDynamic('row', array(
+				'VNO'         => $no++,
+				'VPLID'       => $rs->fields['plid'],
+				'NAMA'        => $rs->fields['nama'],
+				'VTIPE'       => $rs->fields['deptname'],
+				'VKETERANGAN' => $keterangan,
+				'CHECK'       => $is_mapping_corporate_ini ? 'checked="checked"' : '',
+				'DISABLED'    => $is_mapping_corporate_lain ? 'disabled="disabled"' : '',
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$rs_tipe = $base->dbQuery("SELECT deptname, rdid FROM referrer_dept WHERE code IN ('PERUSAHAAN','CORPORATE_INSURANCE') ORDER BY urutan, rdid");
+		$cb_tipe = $rs_tipe->getMenu2('tipe_perujuk', $tipe_perujuk, true, false, 0, 'id="tipe_perujuk"');
+
+		$tpl->assign(array(
+			'TITLE'              => $base->getLang('Mapping Perujuk Corporate Insurance'),
+			'NAMA_CORPORATE'     => $base->getLang('Nama Corporate'),
+			'VNAMA_CORPORATE'    => trim($rs_corporate->fields['coorporate_name']),
+			'PERUJUK_MAPPING'    => $base->getLang('Perujuk Saat Ini'),
+			'VPERUJUK_MAPPING'   => ($plid_mapping_aktif != '') ? $rs_corporate->fields['nama'] : '-',
+			'CARI_PERUJUK'       => $base->getLang('Cari Perujuk'),
+			'VNAMA_PERUJUK'      => htmlspecialchars($nama_perujuk),
+			'Tipe'               => $base->getLang('Tipe'),
+			'CBTIPE'             => $cb_tipe,
+			'FIND'               => $base->getLang('Cari'),
+			'Nama'               => $base->getLang('Nama'),
+			'Keterangan'         => $base->getLang('Keterangan'),
+			'SUBMIT'             => $base->getLang('Simpan'),
+			'LEPAS_MAPPING'      => $base->getLang('Lepas Mapping'),
+			'DISPLAY_LEPAS'      => ($plid_mapping_aktif != '') ? '' : 'none',
+			'Tutup'              => $base->getLang('Tutup'),
+			'VMCID'              => $mcid,
+			'SID'                => MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}
+
+	public function sub_corporate_perujuk_mapping_act($base)
+	{
+		$mcid = $this->get_var('mcid', '', 'int');
+		$plid = $this->get_var('plid', '', 'int');
+		$aksi = $this->get_var('aksi', '', 'txt');
+
+		$url_popup = '?mod=penjamin_noheader&cmd=corporate_perujuk_mapping&mcid='.$mcid.'&'.MYSID;
+
+		if (!$mcid)
+		{
+			die('<script language="javascript">alert("Corporate tidak ditemukan!"); window.close();</script>');
+		}
+		if ($aksi == 'lepas')
+		{
+			$plid = 0;
+		}
+		elseif (!$plid)
+		{
+			die('<script language="javascript">alert("Harap memilih Perujuk!"); window.location.replace("'.$url_popup.'");</script>');
+		}
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+
+		$hasil_mapping = $this->simpan_mapping_perujuk_corporate($base, $mcid, $plid, $_SESSION['userdata']->pid);
+
+		if (!$hasil_mapping['ok'])
+		{
+			$base->db->rollBackTrans();
+			$pesan = $hasil_mapping['message'];
+		}
+		else
+		{
+			$base->db->commitTrans();
+			$pesan = ($aksi == 'lepas') ? 'Mapping perujuk berhasil dilepas!' : 'Mapping perujuk berhasil disimpan!';
+		}
+		$base->kcfg['soft_error'] = false;
+
+		// refresh list corporate di halaman pemanggil supaya kolom Perujuk ikut terbaru
+		die('<script language="javascript">
+				alert("'.addslashes($pesan).'");
+				try {
+					if (window.opener && window.opener.document.getElementById("frm")) window.opener.document.getElementById("frm").submit();
+				} catch (e) {}
+				window.location.replace("'.$url_popup.'");
+			</script>');
+	}
+	// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 
 		function sub_list_tpa_insurance($base)
 	{

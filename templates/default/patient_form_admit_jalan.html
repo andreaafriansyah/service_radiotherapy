@@ -531,13 +531,23 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
       }
     }*/
 
-if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSURANCE') {
+// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+// id_perujuk_luar wajib diisi selama tampil di UI (rujukan Luar RS), termasuk PERUSAHAAN / CORPORATE INSURANCE.
+// Yang disimpan ke regpatient.id_perujuk_luar adalah hidden #plid, jadi #plid juga wajib terisi.
+// Combo yang tidak ter-render (data perujuk kosong / sub tipe belum dipilih) juga dianggap kosong.
+if (rujukan === '2' && $('#fieldset_nama_institusi').is(':visible')) {
+    var idPerujukLuar = $('#id_perujuk_luar').val() || '';
 
-    if (
-        $('#id_perujuk_luar').val() === null ||
-        $('#id_perujuk_luar').val().trim() === ''
-    ) {
-        alert('Referensi detail harus diisi untuk rujukan luar RS!');
+    if (idPerujukLuar.trim() === '' || $('#plid').val() === '') {
+        var pesanPerujukKosong = 'Referensi detail harus diisi untuk rujukan luar RS!';
+        if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
+            if (pasienTipe == 'perusahaan' || pasienTipe == 'asuransi') {
+                pesanPerujukKosong = 'Corporate yang dipilih belum dimapping ke Perujuk ' + tipeLabel + '!\nSilakan mapping terlebih dahulu di Master Corporate Insurance.';
+            } else {
+                pesanPerujukKosong = 'Perujuk ' + tipeLabel + ' hanya tersedia untuk tipe pasien Perusahaan / Asuransi!';
+            }
+        }
+        alert(pesanPerujukKosong);
         $('#id_perujuk_luar')
             .focus()
             .next('.select2-container')
@@ -545,6 +555,10 @@ if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSU
             .css({ 'background-color': 'wheat' });
         return false;
     }
+}
+
+if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSURANCE') {
+// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 
     if ($("#alm_luar").is(":visible")) {
 
@@ -618,8 +632,13 @@ if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSU
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
 			// Nama Perujuk (plnprid) sekarang opsional, tidak wajib diisi
 			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
-			if (!checkBlank(frm.telp_luar)) return false;
-			if (!checkBlank(frm.alm_luar)) return false;
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			// Telp / Alamat hanya wajib kalau field-nya sedang ditampilkan. Sebelumnya selalu dicek walau field
+			// disembunyikan oleh renderTipeFields() (mis. Alamat untuk PRIVATE INSURANCE), sehingga perujuk yang
+			// alamatnya kosong di master memunculkan alert "Please fill with data first" pada field yang tidak terlihat.
+			if ($('#fieldset_telp_luar').is(':visible') && !checkBlank(frm.telp_luar)) return false;
+			if ($('#fieldset_alamat_luar').is(':visible') && !checkBlank(frm.alm_luar)) return false;
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 		}
 
 		if($('#rujukan').val() == '4')
@@ -687,7 +706,10 @@ if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSU
 		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			$('#cs-sentra1').text('Nama Komunitas');
 		} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
-			$('#fieldset_nama_institusi').hide();
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			// combo id_perujuk_luar tetap tampil (terkunci), isinya dari mapping Corporate yang dipilih
+			$('#cs-sentra1').text(tipeLabel == 'PERUSAHAAN' ? 'Nama Perusahaan' : 'Nama Corporate Insurance');
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 			$('#dokter_luar_rujuk').hide();
 			$('#fieldset_telp_luar').hide();
 			$('#fieldset_spesialis_luar').hide();
@@ -738,7 +760,19 @@ if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSU
 			$('#perujuk_luar').html('');
 			return;
 		}
-		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar: effId},
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+		// PERUSAHAAN / CORPORATE INSURANCE: perujuk diambil dari mapping Corporate yang dipilih (hanya ada
+		// untuk tipe pasien perusahaan/asuransi), selain itu combo tetap tampil tanpa pilihan
+		var postPerujuk = {id_luar: effId};
+		var tipeLabelPerujuk = tipeLabelMapAdmit[$('#id_luar').val()] || '';
+		var isTipeCorporate = (tipeLabelPerujuk == 'PERUSAHAAN' || tipeLabelPerujuk == 'CORPORATE INSURANCE');
+		if (isTipeCorporate) {
+			var pasienTipePerujuk = $("#pasien_tipe:checked").val();
+			postPerujuk.filter_corporate = 't';
+			postPerujuk.mcid = (pasienTipePerujuk == 'perusahaan' || pasienTipePerujuk == 'asuransi') ? ($('select[name="coorporate"]').val() || '') : '';
+		}
+		$.post('?mod=person_cmd&cmd=get_perujuk', postPerujuk,
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 			function(data) {
 				$('#perujuk_luar').html(data[0].combo);
 				$('select[name="id_perujuk_luar"]').select2();
@@ -752,6 +786,12 @@ if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSU
 				$('#telp_luar').val('');
 				$('#textarea').val('');
 				$('#spesialis_id').val('');
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+				// combo terkunci (disabled) tidak bisa dipilih user, jadi #plid diisi otomatis dari perujuk hasil mapping
+				if (isTipeCorporate && $('#id_perujuk_luar').val()) {
+					get_perujuk($('#id_perujuk_luar').val());
+				}
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 			}, 'json'
 		);
 	}

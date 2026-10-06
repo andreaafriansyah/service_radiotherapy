@@ -1376,6 +1376,108 @@ class Modules
   }/*}}}*/
   // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
+  // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+  /**
+   * Simpan mapping 1 ke 1 Corporate Insurance (mst_coorporate_insurance.mcid) <-> Perujuk (perujuk_luar.plid)
+   * di perujuk_luar_perusahaan_relasi. Dipakai popup Master Corporate Insurance & API Salesforce.
+   * - $plid kosong/0 = lepas mapping corporate ini
+   * - corporate yang sudah punya perujuk lain -> mapping lama di-soft-delete, diganti perujuk baru
+   * - perujuk yang sudah dimapping ke corporate lain -> ditolak (ok = false)
+   * - pasangan (mcid, plid) yang pernah dilepas diaktifkan lagi (unique constraint mcid+plid)
+   * Transaksi diatur oleh pemanggil.
+   * Return: array('ok' => bool, 'message' => string)
+   */
+  function simpan_mapping_perujuk_corporate($base, $mcid, $plid, $user_id)/*{{{*/
+  {
+    $mcid = intval($mcid);
+    $plid = intval($plid);
+
+    if (!$mcid) return array('ok' => false, 'message' => 'Corporate tidak ditemukan.');
+
+    // semua relasi (aktif / soft-delete) milik corporate ini atau perujuk terpilih
+    $rs_relasi = $base->dbQuery("SELECT r.plprid, r.mcid, r.plid, r.is_del, c.coorporate_name
+      FROM perujuk_luar_perusahaan_relasi r
+      JOIN mst_coorporate_insurance c ON c.mcid = r.mcid
+      WHERE r.mcid = {$mcid} OR r.plid = {$plid}");
+
+    $plprid_aktif_corporate = 0;  // mapping aktif corporate ini saat ini
+    $plid_aktif_corporate   = 0;
+    $plprid_pasangan        = 0;  // baris pasangan (mcid, plid) yang sudah pernah ada
+    $corporate_lain         = ''; // corporate lain yang sudah memakai perujuk terpilih
+    while (!$rs_relasi->EOF)
+    {
+      $is_aktif = ($rs_relasi->fields['is_del'] != 't');
+
+      if ($rs_relasi->fields['mcid'] == $mcid && $is_aktif)
+      {
+        $plprid_aktif_corporate = $rs_relasi->fields['plprid'];
+        $plid_aktif_corporate   = $rs_relasi->fields['plid'];
+      }
+      if ($rs_relasi->fields['mcid'] == $mcid && $rs_relasi->fields['plid'] == $plid)
+      {
+        $plprid_pasangan = $rs_relasi->fields['plprid'];
+      }
+      if ($rs_relasi->fields['plid'] == $plid && $rs_relasi->fields['mcid'] != $mcid && $is_aktif)
+      {
+        $corporate_lain = trim($rs_relasi->fields['coorporate_name']);
+      }
+      $rs_relasi->moveNext();
+    }
+
+    if ($plid && $corporate_lain != '')
+      return array('ok' => false, 'message' => "Perujuk ini sudah dimapping ke corporate {$corporate_lain}.");
+
+    // tidak ada perubahan
+    if ($plid && $plid_aktif_corporate == $plid) return array('ok' => true, 'message' => '');
+    if (!$plid && !$plprid_aktif_corporate) return array('ok' => true, 'message' => '');
+
+    $now_time = date('Y-m-d H:i:s');
+    $ok = true;
+
+    // lepas mapping lama milik corporate ini (soft-delete)
+    if ($plprid_aktif_corporate)
+    {
+      $record = array();
+      $record['is_del']      = 't';
+      $record['modify_id']   = $user_id;
+      $record['modify_time'] = $now_time;
+
+      $rs = $base->dbQuery("SELECT * FROM perujuk_luar_perusahaan_relasi WHERE plprid = ".$plprid_aktif_corporate);
+      $sqlu = $base->db->GetUpdateSQL($rs, $record);
+      if ($sqlu) $ok = $base->dbQuery($sqlu);
+    }
+
+    if ($ok && $plid)
+    {
+      $record = array();
+      $record['is_del']      = 'f';
+      $record['modify_id']   = $user_id;
+      $record['modify_time'] = $now_time;
+
+      if ($plprid_pasangan)
+      {
+        // pasangan pernah ada lalu dilepas: aktifkan kembali, insert ulang akan melanggar unique constraint
+        $rs = $base->dbQuery("SELECT * FROM perujuk_luar_perusahaan_relasi WHERE plprid = ".$plprid_pasangan);
+        $sqlu = $base->db->GetUpdateSQL($rs, $record);
+        if ($sqlu) $ok = $base->dbQuery($sqlu);
+      }
+      else
+      {
+        $record['mcid']        = $mcid;
+        $record['plid']        = $plid;
+        $record['create_id']   = $user_id;
+        $record['create_time'] = $now_time;
+
+        $rs = $base->dbQuery("SELECT * FROM perujuk_luar_perusahaan_relasi WHERE 1 = 2");
+        $sqli = $base->db->GetInsertSQL($rs, $record);
+        $ok = $base->dbQuery($sqli);
+      }
+    }
+
+    return array('ok' => ($ok ? true : false), 'message' => ($ok ? '' : 'Gagal menyimpan mapping perujuk.'));
+  }/*}}}*/
+  // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+
   function exp2int($exp)
   {
     list($mantissa, $exponent) = spliti("e", $exp);

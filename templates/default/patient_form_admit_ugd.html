@@ -74,7 +74,10 @@ function renderTipeFields()
 	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 		$('#cs-sentra1').text('Nama Komunitas');
 	} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
-		$('#fieldset_nama_institusi').hide();
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+		// combo id_perujuk_luar tetap tampil (terkunci), isinya dari mapping Corporate yang dipilih
+		$('#cs-sentra1').text(tipeLabel == 'PERUSAHAAN' ? 'Nama Perusahaan' : 'Nama Corporate Insurance');
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 		$('#dokter_luar_rujuk').hide();
 		$('#fieldset_telp_luar').hide();
 		$('#fieldset_spesialis_luar').hide();
@@ -138,7 +141,19 @@ function fetchPerujukLuar()
 		$('#perujuk_luar').html('');
 		return;
 	}
-	$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar: effId},
+	// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+	// PERUSAHAAN / CORPORATE INSURANCE: perujuk diambil dari mapping Corporate yang dipilih (hanya ada
+	// untuk tipe pasien perusahaan/asuransi), selain itu combo tetap tampil tanpa pilihan
+	var postPerujuk = {id_luar: effId};
+	var tipeLabelPerujuk = tipeLabelMap[$('#id_luar').val()] || '';
+	var isTipeCorporate = (tipeLabelPerujuk == 'PERUSAHAAN' || tipeLabelPerujuk == 'CORPORATE INSURANCE');
+	if (isTipeCorporate) {
+		var pasienTipePerujuk = $("#pasien_tipe:checked").val();
+		postPerujuk.filter_corporate = 't';
+		postPerujuk.mcid = (pasienTipePerujuk == 'perusahaan' || pasienTipePerujuk == 'asuransi') ? ($('select[name="coorporate"]').val() || '') : '';
+	}
+	$.post('?mod=person_cmd&cmd=get_perujuk', postPerujuk,
+	// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 		function(data) {
 			$('#perujuk_luar').html(data[0].combo);
 			$("select[name='id_perujuk_luar']").select2();
@@ -149,6 +164,12 @@ function fetchPerujukLuar()
 			$('#plnprid').empty().append('<option value=""></option>');
 			initSelect2Plnprid();
 			syncIndividuPerujuk();
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			// combo terkunci (disabled) tidak bisa dipilih user, jadi #plid diisi otomatis dari perujuk hasil mapping
+			if (isTipeCorporate && $('#id_perujuk_luar').val()) {
+				get_perujuk($('#id_perujuk_luar').val());
+			}
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 		}, 'json'
 	);
 }
@@ -426,6 +447,31 @@ function _reload(){
   {
     // validasi tambahan sentra
     var sentra_rujukan = $('#rujukan').val();
+    // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+    // id_perujuk_luar wajib diisi selama tampil di UI (rujukan Luar RS), termasuk PERUSAHAAN / CORPORATE INSURANCE.
+    // Yang disimpan ke regpatient.id_perujuk_luar adalah hidden #plid, jadi #plid juga wajib terisi.
+    // Combo yang tidak ter-render (data perujuk kosong) juga dianggap kosong. Sub Asal Rujukan yang belum
+    // dipilih dibiarkan ditangani validasi di bawah.
+    if (sentra_rujukan == 2 && $('#fieldset_nama_institusi').is(':visible')
+    	&& !($('#fieldset_sub_tipe_luar').is(':visible') && $('#sub_tipe_luar').val() == '')) {
+    	var tipeLabelRujukan = tipeLabelMap[$('#id_luar').val()] || '';
+    	var pasienTipeRujukan = $('#pasien_tipe:checked').val();
+    	var idPerujukLuar = $('#id_perujuk_luar').val() || '';
+    	if (idPerujukLuar.trim() === '' || $('#plid').val() === '') {
+    		var pesanPerujukKosong = 'Referensi detail harus diisi untuk rujukan luar RS!';
+    		if (tipeLabelRujukan == 'PERUSAHAAN' || tipeLabelRujukan == 'CORPORATE INSURANCE') {
+    			if (pasienTipeRujukan == 'perusahaan' || pasienTipeRujukan == 'asuransi') {
+    				pesanPerujukKosong = 'Corporate yang dipilih belum dimapping ke Perujuk ' + tipeLabelRujukan + '!\nSilakan mapping terlebih dahulu di Master Corporate Insurance.';
+    			} else {
+    				pesanPerujukKosong = 'Perujuk ' + tipeLabelRujukan + ' hanya tersedia untuk tipe pasien Perusahaan / Asuransi!';
+    			}
+    		}
+    		alert(pesanPerujukKosong);
+    		$('#id_perujuk_luar').next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'});
+    		return false;
+    	}
+    }
+    // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
     // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
     // Nama Perujuk sekarang opsional (dropdown dari masterdata) - tidak wajib diisi.
     // Nama Institusi hanya wajib kalau field-nya memang sedang ditampilkan (PERUSAHAAN/CORPORATE INSURANCE menyembunyikannya).
@@ -501,15 +547,27 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
       if (!checkBlank(frm.lahir_bebas_yy)) return false;
       if (!checkBlank(frm.alamat_bebas)) return false;
     }
-    if(frm.rujuk_id.disabled == false && frm.rujukan[0].checked == true)
+    // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+    // PERBAIKAN VALIDASI YANG SEBELUMNYA NON-AKTIF:
+    // Validasi rujukan di bawah ini ditulis untuk radio rujukan1..rujukan4, padahal Tipe Rujukan di template UGD
+    // berupa <select id="rujukan">. Akibatnya sebelum perbaikan ini:
+    //  - frm.rujukan[0].checked / frm.rujukan[1].checked membaca <option>, selalu undefined -> blok "Dalam RS"
+    //    (Dokter Perujuk wajib) dan "Luar RS" TIDAK PERNAH dijalankan.
+    //  - document.getElementById('rujukan1') = null -> JS error, cek_data() berhenti di situ. Karena dipanggil
+    //    dari onsubmit, form TETAP tersubmit dan semua validasi setelahnya (cek jenis rujukan, disable tombol
+    //    Simpan / cegah double submit) TIDAK PERNAH dijalankan.
+    // Sekarang dibaca dari nilai select #rujukan supaya validasi tersebut benar-benar aktif.
+    var tipe_rujukan_ugd = $('#rujukan').val();
+
+    if(frm.rujuk_id.disabled == false && tipe_rujukan_ugd == '1')
     {
       if (!checkBlank(frm.rujuk_id)) return false;
-      
+
     }
 
     var id_luar = document.frm.id_luar.value;
 
-    if(frm.id_luar.disabled == false && frm.rujukan[1].checked == true && (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4))
+    if(frm.id_luar.disabled == false && tipe_rujukan_ugd == '2' && (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4))
     {
       if (!checkBlank(frm.nama_luar)) return false;
       if (!checkBlank(frm.telp_luar)) return false;
@@ -519,11 +577,15 @@ if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
     if (!checkBlank(frm.doctor_id)) return false;
     if (!checkBlank(frm.ugd_type)) return false;
         //add icep cek rujukan
-    if ((!document.getElementById('rujukan1').checked)&&(!document.getElementById('rujukan2').checked)&&(!document.getElementById('rujukan3').checked)&&(!document.getElementById('rujukan4').checked)) {
+    if (!tipe_rujukan_ugd) {
                 alert('Harap memilih jenis rujukan');
                 return false;
             }
-            
+
+    // Catatan: cek "surat rujukan" di bawah ini tetap tidak aktif (tidak diubah) - elemen surat_rujuk_t /
+    // surat_rujuk_f / surat_rujuk_td tidak ada di template UGD, dan rujukan_obj[i].checked pada <select>
+    // selalu undefined sehingga kondisinya tidak pernah terpenuhi.
+    // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
     var rujukan_obj = document.getElementsByName("rujukan");
     for (var i=0; i<rujukan_obj.length; i++) {
       if ((rujukan_obj[i].value != '3') && rujukan_obj[i].checked && (!document.getElementById('surat_rujuk_t').checked)&&(!document.getElementById('surat_rujuk_f').checked)) {
