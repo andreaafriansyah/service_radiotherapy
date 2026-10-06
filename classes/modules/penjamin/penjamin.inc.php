@@ -3530,8 +3530,7 @@ class penjamin extends Modules
 		echo "
 		<script>
 		window.location.replace(
-			'?mod=penjamin
-			&cmd=list_corporate_insurance'
+			'?mod=penjamin&cmd=list_corporate_insurance'
 		);
 		</script>";
 
