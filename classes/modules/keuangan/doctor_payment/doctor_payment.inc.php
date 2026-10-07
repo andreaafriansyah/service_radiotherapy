@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $base->dbQuery("set statement_timeout=0"); // no timeout
     $base->dbQuery("set work_mem to '1GB'"); // set work memory
 
@@ -972,7 +972,9 @@ if ($paypas == 'lunas') {
     $newhaving  = "HAVING (CASE
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
                              AND c.ifirm_id NOT IN ($ifirm_pribadi)
-                             AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
+			     AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
+			WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.ifirm_id) IN ($ifirm_pribadi) AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) > 0
+			    THEN 100
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
                              AND COALESCE(z.amount, 0) > 0
@@ -1075,7 +1077,9 @@ if ($paypas == 'lunas') {
     $newhaving  = "HAVING (CASE
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
                              AND c.ifirm_id NOT IN ($ifirm_pribadi)
-                             AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
+			     AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
+			WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.ifirm_id) IN ($ifirm_pribadi) AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) > 0
+				THEN 100
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
                              AND COALESCE(z.amount, 0) > 0
