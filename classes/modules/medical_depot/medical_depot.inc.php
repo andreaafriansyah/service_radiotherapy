@@ -5747,15 +5747,15 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		//else $coainv = str_replace("}","",str_replace("{","",$base->dbgetone("SELECT array(SELECT DISTINCT coa_inv FROM mst_kel_brg)")));
         $sql = "SELECT hh.otoritas_d,s.*, ff.golongan FROM (
           
-          SELECT aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, /* sementara di comment biar cepet gg.bentuk AS material, MAX(dd.stok_min) AS stok_min, */
+          SELECT aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk AS material,/* sementara di comment biar cepet MAX(dd.stok_min) AS stok_min, */
                     $add_fields 
                 FROM 
 				    gl_transdetail aa
 					INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
 					INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
 					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
-					/* sementara di comment biar cepet
 					LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
+					/* sementara di comment biar cepet
 					LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) = dd.kode_gk $add_join2)
 					*/
                 WHERE 1=1
@@ -5767,7 +5767,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                     AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                     AND aa.gttid IS NOT NULL
 										 AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.")
-                GROUP BY aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif /* sementara di comment biar cepet , gg.bentuk*/
+                GROUP BY aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk
                 --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
                   $having_vol
 
@@ -5778,15 +5778,15 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 
 	$sql2 = "SELECT s.*, ff.golongan FROM (
 
-          SELECT aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, /* sementara di comment biar cepet gg.bentuk AS material, MAX(dd.stok_min) AS stok_min, */
+          SELECT aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk AS material, /* sementara di comment biar cepet MAX(dd.stok_min) AS stok_min, */
                     $add_fields
                 FROM
                                     gl_transdetail aa
                                         INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
                                         INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
                                         INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
-																				/* sementara di comment biar cepet
                                         LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
+																				/* sementara di comment biar cepet
                                         LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) = dd.kode_gk $add_join2) */
                 WHERE 1=1
                     {$addSQL} $add_generik
@@ -5797,7 +5797,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                     AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                     AND aa.gttid IS NOT NULL
                                                                                 AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.")
-                GROUP BY aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif /* sementara di comment biar cepet , gg.bentuk */
+                GROUP BY aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk
                 --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
                   $having_vol
 
