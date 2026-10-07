@@ -446,7 +446,8 @@ class mcu extends modules
       die(json_encode(array('ok' => false, 'msg' => 'Data paket tidak ditemukan.')));
     }
 
-    $result = $this->send_to_salesforce($base, 'SMHG_SF_002', '216', $data);
+		$rsidmobile_v2 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+    $result = $this->send_to_salesforce($base, 'SMHG_SF_002', $rsidmobile_v2, $data);
 
     // simpan balik Salesforce ID hasil upsert. Format tiap item recordIds: "{paketId} - {salesforceId}"
     if ($result['ok'] && !empty($result['body']['recordIds']) && is_array($result['body']['recordIds']))
@@ -2651,7 +2652,7 @@ class mcu extends modules
    	$pid=$this->get_var('pid');
    	
 	//header
-   	// if ($_SESSION['userdata']->pid) $base->db->debug = true;
+   	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
    	
 	$sql="SELECT mpid,mpaid,doc_id FROM mcu_pasien WHERE regpid='{$regpid}'";
    	$rs=$base->dbquery($sql);
