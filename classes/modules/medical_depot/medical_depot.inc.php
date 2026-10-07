@@ -5832,6 +5832,28 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         /*$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
 	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
+
+        //nilai avg per barang mengacu ke logika get_avg_value_by_date_new, dihitung sekali untuk semua barang
+        if ($wacc_show == 't')
+        {
+          $sql_avg_value = "CREATE TEMPORARY TABLE my_avg_value_tmp AS
+                SELECT x.kode_brg,
+                       CASE WHEN x.avg_value < 0 AND x.avg_value > -0.9 THEN 0 ELSE x.avg_value END AS avg_value
+                FROM (
+                  SELECT a.kode_brg,
+                         COALESCE(SUM(a.debet - a.credit) / NULLIF(SUM(a.vol), 0), 0) AS avg_value
+                  FROM inventory_daily a
+                  WHERE a.kode_brg IN (SELECT DISTINCT kode_brg FROM my_inventory_tmp)
+                    AND a.trans_date <= date('$tgl_trans')
+                  GROUP BY a.kode_brg
+                ) x";
+          $base->dbquery($sql_avg_value);
+
+          $sqlnew = "SELECT t.*, COALESCE(av.avg_value,0) AS avg_value
+                FROM my_inventory_tmp t
+                LEFT JOIN my_avg_value_tmp av ON (av.kode_brg = t.kode_brg)
+                ORDER BY t.nama_brg";
+        }
 		
         $p = new TeraNavbar($base);
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
@@ -5867,22 +5889,18 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			//hitung total tanpa limit query
 			$sh_tall = "";
 			$tavg = $tamount = $tstok = $texpired = $tsisa = 0;
-      /**
-			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit
-					 FROM (".$sql.") x ";
-      **/
-			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
-					 FROM (".$sql.") x ";
+			$sqlc = "SELECT SUM(t.stok * COALESCE(av.avg_value,0)) AS total_amount
+					 FROM my_inventory_tmp t
+					 LEFT JOIN my_avg_value_tmp av ON (av.kode_brg = t.kode_brg)";
 
 			$rsx = $base->dbquery($sqlc);
-			$tamount  = $rsx->fields['debminkredit'];
+			$tamount  = $rsx->fields['total_amount'];
 			$tpl->assign(array(
 			'T_VAMOUNT'     => ($is_excel == 1) ? $tamount : number_format($tamount,2,',','.'),
 			'T_VAMOUNT_ORI'     =>round($tamount,2),
 			));
 		}
-    	
-	$tot_amount = 0;
+
         while (!$rs->EOF)
         {
     		$del_ref  = "<a href=\"#\" onclick=\"NewWindow('?mod=pharmacy_depot_detail_stok&cmd=detail_stok_rev&kel_brg=".$kel_brg."&kode_gk=".$kode_gk."&kode_brg=".$rs->fields['kode_brg']."&coaid=".$coaid."&tgl_trans=".$tgl_trans."&kode_golbrg=".$kode_golbrg."&mat_group=".$mat_group."&kode_gk=".$kode_gk."&gol=".$gol."&tgljam=".$tgljam."&nama_brg=".$nama_brg."&".MYSID."','detail_stok','600','500','yes');\">[Detail]</a>" ;
@@ -5899,21 +5917,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             else
                 $alert_kurang = "";		
 					
-	    					$rs->fields['wacc'] = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");
-			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
-			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
-            $avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
-			//if($avg<0) $avg = $avg * -1;
-
-			/*
-			CATATAN WAJIB DIBACA
-            amount tetap make debminkredit, kl dipaksakan qty*wac maka akan ada potensi berbeda dengan neraca, 
-            karena ada beberapa item yg kondisinya secara stok 0, tetepi secara debet credit ada nilainya
-			khusus tuk wac per gudang tidak bisa dipaksakan tampil, jika dipaksakan nominalnya akan aneh ada yg minus positif kegedean dll
-			makanya sebaiknya tuk nominal sebaiknya disarankan ke user menggunakan all gudang, filter COA
-            */
-            $amount2  = $rs->fields['debminkredit'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
-            //$amount2  = $rs->fields['wacc'] * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
+            //avg mengacu ke get_avg_value_by_date_new (my_avg_value_tmp), amount = avg * stok
+            $avg = (float)$rs->fields['avg_value'];
 
             if ($wacc_show == 'f')
             {
@@ -5922,18 +5927,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
             {
-	      if($avg < 0 AND floatval($avg) > -0.9){
-                        $avg = 0;
-		}
-
-		    $avg = (float)$avg;
-
 	      $VAVG = ($is_excel == 1) ? $avg : number_format($avg,0,',','.');
 	      $VAMOUNT = ($is_excel == 1) ? $avg * ($rs->fields['stok'] * 1) : number_format($avg * ($rs->fields['stok'] * 1),0,',','.');
-	    }
-
-	    if($wacc_show != 'f'){
-           	$tot_amount += $avg * ($rs->fields['stok'] * 1);
 	    }
 
             if($rs->fields['pna']=='t'){
@@ -5975,14 +5970,6 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
-        }
-
-	if ($rs->recordCount()>0 && $tot_show == 't' && $is_excel == 1)
-        {
-		$tamount  = floatval($tot_amount);
-              	$tpl->assign(array(
-            		'T_VAMOUNT'     => ($is_excel == 1) ? number_format($tamount, 0,'.','') : number_format($tamount, 0,',','.'),
-            	));
         }
     }
     else
