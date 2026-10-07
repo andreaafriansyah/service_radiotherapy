@@ -8081,5 +8081,495 @@ $sql_cb = "select ttname,ttid from tariff_type";
       $tpl->echoParsedPage();
       die();
     } /*}}}*/
+
+    // FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] START
+    /* ---------------- Setup Ketentuan Persentase Tarif Operasi ---------------- */
+
+    /** Tim operasi yang dipakai (odcid 1-5) urut no_urut: array(odcid => description) */
+    private function get_tim_persentase_tarif_operasi($base) /*{{{*/
+    {
+      $tim_operasi = array();
+      $rs_tim = $base->dbquery("SELECT odcid, description
+                                FROM or_dokter_configs
+                                WHERE odcid BETWEEN 1 AND 5
+                                ORDER BY no_urut, odcid");
+      while (!$rs_tim->EOF)
+      {
+        $tim_operasi[(int)$rs_tim->fields['odcid']] = $rs_tim->fields['description'];
+        $rs_tim->movenext();
+      }
+
+      return $tim_operasi;
+    } /*}}}*/
+
+    /** Format persentase DB (1 = 100%) ke angka persen tanpa nol di belakang koma */
+    private function format_persentase_tarif_operasi($persentase_db) /*{{{*/
+    {
+      if ($persentase_db === null || $persentase_db === '') return '';
+
+      $persen = number_format($persentase_db * 100, 2, '.', '');
+      return rtrim(rtrim($persen, '0'), '.');
+    } /*}}}*/
+
+    /** Kolom asisten (Ass. Dokter Operator & Perawat/Penata Anastesi) tampil miring dengan latar abu-abu */
+    private function style_kolom_tim_persentase_tarif_operasi($odcid) /*{{{*/
+    {
+      return in_array($odcid, array(3, 4)) ? 'background:#e9e9e9;font-style:italic;' : '';
+    } /*}}}*/
+
+    /** Header kolom tim operasi (label & style kolom asisten) untuk list dan form */
+    private function assign_tim_persentase_tarif_operasi($base, &$tpl, $tim_operasi) /*{{{*/
+    {
+      $kolom_ke = 1;
+      foreach ($tim_operasi as $odcid => $description)
+      {
+        $tpl->assign(array(
+          'ODC_LABEL_'.$kolom_ke => $description,
+          'ODC_STYLE_'.$kolom_ke => $this->style_kolom_tim_persentase_tarif_operasi($odcid),
+        ));
+        $kolom_ke++;
+      }
+    } /*}}}*/
+
+    function sub_setup_peresentase_tarif_operasi($base) /*{{{*/
+    {
+      $tpl = $base->_get_tpl('setup_persentase_tarif_operasi.html');
+      $tpl->defineDynamicBlock(array('row_kosong', 'row'));
+
+      $tim_operasi = $this->get_tim_persentase_tarif_operasi($base);
+      $this->assign_tim_persentase_tarif_operasi($base, $tpl, $tim_operasi);
+
+      $tpl->assign(array(
+        'TITLE'           => $base->getLang('Setup Ketentuan Persentase Tarif Operasi'),
+        'NO'              => $base->getLang('No'),
+        'GROUP_TARIF'     => $base->getLang('Nama Group Tarif'),
+        'PENJAMIN'        => $base->getLang('Nama Penjamin'),
+        'KETENTUAN'       => $base->getLang('Ketentuan'),
+        'KRITERIA'        => $base->getLang('Kriteria'),
+        'KETENTUAN_KAMAR' => $base->getLang('Ketentuan Kamar Operasi'),
+        'KAMAR_OK'        => $base->getLang('Kamar OK'),
+        'TINDAKAN_KE'     => $base->getLang('Tindakan Ke'),
+        'TIM_OPERASI'     => $base->getLang('Tim Operasi'),
+        'TAMBAH'          => $base->getLang('Tambah'),
+        'SID'             => MYSID,
+      ));
+
+      $label_tipe_kamar = array(
+        1 => $base->getLang('150% x tarif kamar OK yang tertinggi'),
+        2 => $base->getLang('Total Kamar 85%'),
+      );
+      $label_kriteria = array(
+        1 => $base->getLang('Satu Sayatan'),
+        0 => $base->getLang('Beda Sayatan'),
+      );
+
+      $sql = "SELECT a.mptoid, a.persentase_kamar, a.tipe_tarif_kamar,
+                     COALESCE(b.fgname, 'ALL') AS fgname,
+                     COALESCE(c.ifirm_name, 'ALL') AS ifirm_name,
+                     d.odcid, d.persentase, d.is_sayatan, d.tindakan_ke
+              FROM mst_persentase_tarif_operasi a
+              LEFT JOIN firm_group b ON a.fgid = b.fgid
+              LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+              LEFT JOIN mst_persentase_tarif_operasi_d d ON a.mptoid = d.mptoid
+              ORDER BY b.fgname NULLS FIRST, c.ifirm_name NULLS FIRST, a.mptoid";
+      $rs = $base->dbquery($sql);
+
+      // pivot: header per mptoid + persentase[is_sayatan][tindakan_ke][odcid]
+      $data_ketentuan = array();
+      while (!$rs->EOF)
+      {
+        $mptoid = $rs->fields['mptoid'];
+        if (!isset($data_ketentuan[$mptoid]))
+        {
+          $data_ketentuan[$mptoid] = array(
+            'fgname'           => $rs->fields['fgname'],
+            'ifirm_name'       => $rs->fields['ifirm_name'],
+            'tipe_tarif_kamar' => $rs->fields['tipe_tarif_kamar'],
+            'persentase_kamar' => $rs->fields['persentase_kamar'],
+            'persentase'       => array(),
+          );
+        }
+
+        if ($rs->fields['odcid'] != '')
+        {
+          $is_sayatan = ($rs->fields['is_sayatan'] == 't') ? 1 : 0;
+          $data_ketentuan[$mptoid]['persentase'][$is_sayatan][$rs->fields['tindakan_ke']][$rs->fields['odcid']] = $rs->fields['persentase'];
+        }
+        $rs->movenext();
+      }
+
+      // block yang tidak dipakai dikosongkan agar placeholder tidak tampil
+      if (count($data_ketentuan) == 0)
+      {
+        $tpl->assign('row', '');
+        $tpl->assignDynamic('row_kosong', array('DATA_KOSONG' => $base->getLang('Tidak ada data')));
+        $tpl->parseConcatDynamic('row_kosong');
+      }
+      else
+      {
+        $tpl->assign('row_kosong', '');
+      }
+
+      $jumlah_baris_kriteria = 4;
+      $jumlah_baris_header   = $jumlah_baris_kriteria * count($label_kriteria);
+
+      $no = 1;
+      foreach ($data_ketentuan as $mptoid => $ketentuan)
+      {
+        $no_kriteria = 1;
+        foreach ($label_kriteria as $is_sayatan => $nama_kriteria)
+        {
+          for ($tindakan_ke = 1; $tindakan_ke <= $jumlah_baris_kriteria; $tindakan_ke++)
+          {
+            $is_baris_pertama_header   = ($no_kriteria == 1 && $tindakan_ke == 1);
+            $is_baris_pertama_kriteria = ($tindakan_ke == 1);
+
+            $row = array(
+              'VCELL_HEADER'   => '',
+              'VCELL_KRITERIA' => '',
+              'VCELL_KAMAR'    => '',
+              'VCELL_EDIT'     => '',
+              'VTINDAKAN_KE'   => ($tindakan_ke == $jumlah_baris_kriteria) ? $tindakan_ke.', '.$base->getLang('Dan Seterusnya') : $tindakan_ke,
+            );
+
+            if ($is_baris_pertama_header)
+            {
+              $row['VCELL_HEADER'] = '<td rowspan="'.$jumlah_baris_header.'" align="right" valign="top"><b>'.$no.'</b></td>'
+                                   . '<td rowspan="'.$jumlah_baris_header.'" valign="top"><b>'.htmlspecialchars($ketentuan['fgname']).'</b></td>'
+                                   . '<td rowspan="'.$jumlah_baris_header.'" valign="top"><b>'.htmlspecialchars($ketentuan['ifirm_name']).'</b></td>';
+              $row['VCELL_KAMAR']  = '<td rowspan="'.$jumlah_baris_header.'" valign="top">'.$label_tipe_kamar[$ketentuan['tipe_tarif_kamar']].'</td>'
+                                   . '<td rowspan="'.$jumlah_baris_header.'" valign="top" align="center">'.$this->format_persentase_tarif_operasi($ketentuan['persentase_kamar']).'%</td>';
+              $row['VCELL_EDIT']   = '<td rowspan="'.$jumlah_baris_header.'" valign="top" align="center">'
+                                   . '<input class="btn btn-default" type="button" value="'.$base->getLang('Edit').'"'
+                                   . ' onclick="window.location.replace(\'?mod=operasi_jenis&cmd=setup_peresentase_tarif_operasi_form&act=edit&mptoid='.$mptoid.'&'.MYSID.'\');" /></td>';
+            }
+
+            if ($is_baris_pertama_kriteria)
+            {
+              $row['VCELL_KRITERIA'] = '<td rowspan="'.$jumlah_baris_kriteria.'" align="center" valign="top">'.$no_kriteria.'</td>'
+                                     . '<td rowspan="'.$jumlah_baris_kriteria.'" valign="top">'.$nama_kriteria.'</td>';
+            }
+
+            $kolom_ke = 1;
+            foreach ($tim_operasi as $odcid => $description)
+            {
+              $persentase = isset($ketentuan['persentase'][$is_sayatan][$tindakan_ke][$odcid]) ? $ketentuan['persentase'][$is_sayatan][$tindakan_ke][$odcid] : '';
+              $row['VP_'.$kolom_ke] = ($persentase === '') ? '' : $this->format_persentase_tarif_operasi($persentase).'%';
+              $row['VSTYLE_'.$kolom_ke] = $this->style_kolom_tim_persentase_tarif_operasi($odcid);
+              $kolom_ke++;
+            }
+
+            $tpl->assignDynamic('row', $row);
+            $tpl->parseConcatDynamic('row');
+          }
+          $no_kriteria++;
+        }
+        $no++;
+      }
+
+      $this->tpl =& $tpl;
+    } /*}}}*/
+
+    function sub_setup_peresentase_tarif_operasi_form($base) /*{{{*/
+    {
+      $tpl = $base->_get_tpl('setup_persentase_tarif_operasi_form.html');
+      $tpl->defineDynamicBlock(array('row_satu_sayatan', 'row_beda_sayatan'));
+
+      $act    = ($this->get_var('act', '', 'txt') == 'edit') ? 'edit' : 'tambah';
+      $mptoid = $this->get_var('mptoid', 0, 'int');
+
+      $tim_operasi = $this->get_tim_persentase_tarif_operasi($base);
+      $this->assign_tim_persentase_tarif_operasi($base, $tpl, $tim_operasi);
+
+      $fgid             = '';
+      $ifirm_id         = '';
+      $tipe_tarif_kamar = '';
+      $persentase_kamar = '';
+      $data_persentase  = array();
+
+      if ($act == 'edit' && $mptoid > 0)
+      {
+        $sql = "SELECT a.fgid, a.ifirm_id, a.tipe_tarif_kamar, a.persentase_kamar,
+                       d.odcid, d.persentase, d.is_sayatan, d.tindakan_ke
+                FROM mst_persentase_tarif_operasi a
+                LEFT JOIN mst_persentase_tarif_operasi_d d ON a.mptoid = d.mptoid
+                WHERE a.mptoid = ".$mptoid;
+        $rs = $base->dbquery($sql);
+
+        if ($rs->EOF)
+        {
+          die("<script language='javascript'>alert('".$base->getLang('Data tidak ditemukan.')."');window.location.replace('?mod=operasi_jenis&cmd=setup_peresentase_tarif_operasi&".MYSID."');</script>");
+        }
+
+        $fgid             = $rs->fields['fgid'];
+        $ifirm_id         = $rs->fields['ifirm_id'];
+        $tipe_tarif_kamar = $rs->fields['tipe_tarif_kamar'];
+        $persentase_kamar = $this->format_persentase_tarif_operasi($rs->fields['persentase_kamar']);
+
+        while (!$rs->EOF)
+        {
+          if ($rs->fields['odcid'] != '')
+          {
+            $is_sayatan = ($rs->fields['is_sayatan'] == 't') ? 1 : 0;
+            $data_persentase[$is_sayatan][$rs->fields['tindakan_ke']][$rs->fields['odcid']] = $this->format_persentase_tarif_operasi($rs->fields['persentase']);
+          }
+          $rs->movenext();
+        }
+      }
+      else
+      {
+        $act    = 'tambah';
+        $mptoid = 0;
+      }
+
+      $rs_group = $base->dbquery("SELECT 'ALL' AS fgname, '' AS fgid, 0 AS urutan
+                                  UNION ALL
+                                  SELECT fgname, fgid::varchar, 1 FROM firm_group
+                                  ORDER BY urutan, fgname");
+      $cb_group = $rs_group->getMenu2('fgid', $fgid, false, false, 0, 'id="fgid" class="textbox"');
+
+      $sql_penjamin = "SELECT 'ALL' AS ifirm_name, '' AS ifirm_id";
+      if ($ifirm_id != '')
+      {
+        $sql_penjamin .= " UNION ALL SELECT ifirm_name, ifirm_id::varchar FROM insurance_firm WHERE ifirm_id = ".(int)$ifirm_id;
+      }
+      $rs_penjamin = $base->dbquery($sql_penjamin);
+      $cb_penjamin = $rs_penjamin->getMenu2('ifirm_id', $ifirm_id, false, false, 0, 'id="ifirm_id" class="textbox"');
+
+      $rs_tipe_kamar = $base->dbquery("SELECT '".$base->getLang('150% x tarif kamar OK yang tertinggi')."' AS tipe_name, '1' AS tipe_tarif_kamar
+                                       UNION ALL SELECT '".$base->getLang('Total Kamar 85%')."', '2'");
+      $cb_tipe_kamar = $rs_tipe_kamar->getMenu2('tipe_tarif_kamar', $tipe_tarif_kamar, true, false, 0, 'id="tipe_tarif_kamar" class="textbox"');
+
+      $tpl->assign(array(
+        'TITLE'           => ($act == 'edit') ? $base->getLang('Edit Setup Ketentuan Persentase Tarif Operasi') : $base->getLang('Tambah Setup Ketentuan Persentase Tarif Operasi'),
+        'GROUP_TARIF'     => $base->getLang('Group Tarif'),
+        'PENJAMIN'        => $base->getLang('Penjamin'),
+        'KETENTUAN_KAMAR' => $base->getLang('Ketentuan Kamar Operasi'),
+        'KAMAR_OK'        => $base->getLang('Kamar OK'),
+        'TINDAKAN_KE'     => $base->getLang('Tindakan Ke'),
+        'SATU_SAYATAN'    => $base->getLang('Satu Sayatan'),
+        'BEDA_SAYATAN'    => $base->getLang('Beda Sayatan'),
+        'BATAL'           => $base->getLang('Batal'),
+        'SIMPAN'          => $base->getLang('Simpan'),
+        'HAPUS'           => $base->getLang('Hapus'),
+        'VFGID'           => $cb_group,
+        'VPENJAMIN'       => $cb_penjamin,
+        'VTIPE_KAMAR'     => $cb_tipe_kamar,
+        'VPERSEN_KAMAR'   => $persentase_kamar,
+        'VACT'            => $act,
+        'VMPTOID'         => $mptoid,
+        'VDISPHAPUS'      => ($act == 'edit') ? '' : 'none',
+        'SID'             => MYSID,
+      ));
+
+      $block_sayatan = array(1 => 'row_satu_sayatan', 0 => 'row_beda_sayatan');
+      foreach ($block_sayatan as $is_sayatan => $block_name)
+      {
+        for ($tindakan_ke = 1; $tindakan_ke <= 4; $tindakan_ke++)
+        {
+          $row = array(
+            'VTINDAKAN_KE'    => $tindakan_ke,
+            'VTINDAKAN_LABEL' => ($tindakan_ke == 4) ? $tindakan_ke.', '.$base->getLang('Dan Seterusnya') : $tindakan_ke,
+          );
+
+          $kolom_ke = 1;
+          foreach ($tim_operasi as $odcid => $description)
+          {
+            $row['VODC_'.$kolom_ke] = $odcid;
+            $row['VP_'.$kolom_ke]   = isset($data_persentase[$is_sayatan][$tindakan_ke][$odcid]) ? $data_persentase[$is_sayatan][$tindakan_ke][$odcid] : 100;
+            $row['VSTYLE_'.$kolom_ke] = $this->style_kolom_tim_persentase_tarif_operasi($odcid);
+            $kolom_ke++;
+          }
+
+          $tpl->assignDynamic($block_name, $row);
+          $tpl->parseConcatDynamic($block_name);
+        }
+      }
+
+      $this->tpl =& $tpl;
+    } /*}}}*/
+
+    /** Cek kombinasi group tarif + penjamin sudah dipakai (selain mptoid sendiri) */
+    private function is_duplikat_persentase_tarif_operasi($base, $fgid, $ifirm_id, $mptoid) /*{{{*/
+    {
+      $sql = "SELECT COUNT(*) FROM mst_persentase_tarif_operasi
+              WHERE COALESCE(fgid, -1) = ".(($fgid === null) ? -1 : (int)$fgid)."
+                AND COALESCE(ifirm_id, -1) = ".(($ifirm_id === null) ? -1 : (int)$ifirm_id)."
+                AND mptoid <> ".(int)$mptoid;
+
+      return ($base->dbGetOne($sql) > 0);
+    } /*}}}*/
+
+    function sub_ajax_cek_duplikat_persentase_tarif_operasi($base) /*{{{*/
+    {
+      $fgid     = $this->get_var('fgid', 0, 'int');
+      $ifirm_id = $this->get_var('ifirm_id', 0, 'int');
+      $mptoid   = $this->get_var('mptoid', 0, 'int');
+
+      $is_duplikat = $this->is_duplikat_persentase_tarif_operasi($base, ($fgid > 0) ? $fgid : null, ($ifirm_id > 0) ? $ifirm_id : null, $mptoid);
+
+      header('Content-Type: application/json');
+      exit(json_encode(array('exists' => $is_duplikat)));
+    } /*}}}*/
+
+    function sub_ajax_penjamin_persentase_tarif_operasi($base) /*{{{*/
+    {
+      $fgid    = $this->get_var('fgid', 0, 'int');
+      $keyword = trim($this->get_var('q', '', 'txt'));
+
+      $filter_penjamin = '';
+      if ($fgid > 0) $filter_penjamin .= " AND a.fgid = ".$fgid;
+      if ($keyword != '') $filter_penjamin .= " AND a.ifirm_name ILIKE '%".$keyword."%'";
+
+      $rs = $base->dbquery("SELECT a.ifirm_id, a.ifirm_name
+                            FROM insurance_firm a, firm_type b
+                            WHERE a.is_valid = 't' AND b.is_cc = 'f' AND a.is_penjamin = 't' AND a.ftid = b.ftid
+                              AND a.status_aktif = 't' AND a.end_date >= now() ".$filter_penjamin."
+                            ORDER BY LOWER(a.ifirm_name)
+                            LIMIT 50");
+
+      $results = array();
+      if ($keyword == '') $results[] = array('id' => '', 'text' => 'ALL');
+      while (!$rs->EOF)
+      {
+        $results[] = array('id' => (int)$rs->fields['ifirm_id'], 'text' => $rs->fields['ifirm_name']);
+        $rs->movenext();
+      }
+
+      header('Content-Type: application/json');
+      exit(json_encode(array(
+        'results'    => $results,
+        'pagination' => array('more' => false),
+      )));
+    } /*}}}*/
+
+    function sub_setup_peresentase_tarif_operasi_act($base) /*{{{*/
+    {
+      $act    = $this->get_var('act', '', 'txt');
+      $mptoid = $this->get_var('mptoid', 0, 'int');
+
+      $url_list = "?mod=operasi_jenis&cmd=setup_peresentase_tarif_operasi&".MYSID;
+
+      if ($act == 'hapus')
+      {
+        $ok = $base->dbquery("DELETE FROM mst_persentase_tarif_operasi WHERE mptoid = ".$mptoid);
+
+        if ($ok)
+          die("<script language='javascript'>alert('".$base->getLang('Data berhasil dihapus.')."');window.location.replace('".$url_list."');</script>");
+        else
+          die("<script language='javascript'>alert('".$base->getLang('Data GAGAL dihapus.')."');window.location.replace('".$url_list."');</script>");
+      }
+
+      $fgid             = $this->get_var('fgid', 0, 'int');
+      $ifirm_id         = $this->get_var('ifirm_id', 0, 'int');
+      $tipe_tarif_kamar = $this->get_var('tipe_tarif_kamar', 0, 'int');
+      $persentase_kamar = $this->get_var('persentase_kamar', 0, 'float');
+      $input_persentase = $this->get_var('persentase', array(), '');
+
+      $fgid     = ($fgid > 0) ? $fgid : null;
+      $ifirm_id = ($ifirm_id > 0) ? $ifirm_id : null;
+
+      if (!in_array($tipe_tarif_kamar, array(1, 2)))
+      {
+        die("<script language='javascript'>alert('".$base->getLang('Ketentuan Kamar Operasi wajib dipilih.')."');history.back();</script>");
+      }
+
+      if ($this->is_duplikat_persentase_tarif_operasi($base, $fgid, $ifirm_id, ($act == 'edit') ? $mptoid : 0))
+      {
+        die("<script language='javascript'>alert('".$base->getLang('Ketentuan untuk Group Tarif dan Penjamin tersebut sudah ada.')."');history.back();</script>");
+      }
+
+      if ($persentase_kamar <= 0)
+      {
+        die("<script language='javascript'>alert('".$base->getLang('Persentase Kamar OK wajib diisi lebih dari 0.')."');history.back();</script>");
+      }
+
+      // persentase detail wajib diisi > 0
+      $tim_operasi       = $this->get_tim_persentase_tarif_operasi($base);
+      $persentase_detail = array();
+      foreach (array(1, 0) as $is_sayatan)
+      {
+        for ($tindakan_ke = 1; $tindakan_ke <= 4; $tindakan_ke++)
+        {
+          foreach ($tim_operasi as $odcid => $description)
+          {
+            $persentase = isset($input_persentase[$is_sayatan][$tindakan_ke][$odcid]) ? floatval($input_persentase[$is_sayatan][$tindakan_ke][$odcid]) : 0;
+            if ($persentase <= 0)
+            {
+              die("<script language='javascript'>alert('".$base->getLang('Persentase wajib diisi lebih dari 0.')."');history.back();</script>");
+            }
+            $persentase_detail[$is_sayatan][$tindakan_ke][$odcid] = $persentase;
+          }
+        }
+      }
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $record = array();
+      $record['fgid']             = $fgid;
+      $record['ifirm_id']         = $ifirm_id;
+      $record['tipe_tarif_kamar'] = $tipe_tarif_kamar;
+      $record['persentase_kamar'] = $persentase_kamar / 100;
+
+      if ($act == 'edit')
+      {
+        $record['modify_id']   = $_SESSION['userdata']->pid;
+        $record['modify_time'] = date('Y-m-d H:i:s');
+
+        $rs_header = $base->dbquery("SELECT * FROM mst_persentase_tarif_operasi WHERE mptoid = ".$mptoid);
+        $sql_header = $base->db->GetUpdateSQL($rs_header, $record);
+      }
+      else
+      {
+        $mptoid = (int)$base->dbGetOne("SELECT nextval('mst_persentase_tarif_operasi_mptoid_seq')");
+
+        $record['mptoid']      = $mptoid;
+        $record['create_id']   = $_SESSION['userdata']->pid;
+        $record['create_time'] = date('Y-m-d H:i:s');
+
+        $rs_header = $base->dbquery("SELECT * FROM mst_persentase_tarif_operasi WHERE 1 = 2");
+        $sql_header = $base->db->GetInsertSQL($rs_header, $record);
+      }
+      $ok = $base->dbquery($sql_header);
+
+      if ($ok)
+      {
+        // detail disimpan sekaligus dalam 1 query (upsert)
+        $values_detail = array();
+        foreach ($persentase_detail as $is_sayatan => $detail_tindakan)
+        {
+          foreach ($detail_tindakan as $tindakan_ke => $detail_tim)
+          {
+            foreach ($detail_tim as $odcid => $persentase)
+            {
+              $values_detail[] = "(".$mptoid.", ".$odcid.", ".($persentase / 100).", ".(($is_sayatan == 1) ? 'TRUE' : 'FALSE').", ".$tindakan_ke.")";
+            }
+          }
+        }
+
+        $sql_detail = "INSERT INTO mst_persentase_tarif_operasi_d (mptoid, odcid, persentase, is_sayatan, tindakan_ke)
+                       VALUES ".implode(",\n", $values_detail)."
+                       ON CONFLICT (mptoid, odcid, is_sayatan, tindakan_ke)
+                       DO UPDATE SET persentase = EXCLUDED.persentase";
+        $ok = $base->dbquery($sql_detail);
+      }
+
+      if (!$ok)
+      {
+        $base->db->rollBackTrans();
+      }
+      else
+      {
+        $base->db->commitTrans();
+      }
+      $base->kcfg['soft_error'] = false;
+
+      if ($ok)
+        die("<script language='javascript'>alert('".$base->getLang('Data berhasil disimpan.')."');window.location.replace('".$url_list."');</script>");
+      else
+        die("<script language='javascript'>alert('".$base->getLang('Data GAGAL disimpan.')."');window.location.replace('".$url_list."');</script>");
+    } /*}}}*/
+    // FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END
 }
 ?>
