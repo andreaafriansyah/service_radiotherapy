@@ -5605,7 +5605,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $addSQL    = "";
             $add_join2 = " AND dd.kode_gk IN (".$list_gudang.")";
             $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc, 
-                           SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
+                           --SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
+                          SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,
                            --SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END) * SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) / CASE WHEN SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END)=0 THEN 1 ELSE SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END) END AS debminkredit,
                             round(SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END),4)  AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
@@ -5746,7 +5747,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		//else $coainv = str_replace("}","",str_replace("{","",$base->dbgetone("SELECT array(SELECT DISTINCT coa_inv FROM mst_kel_brg)")));
         $sql = "SELECT hh.otoritas_d,s.*, ff.golongan FROM (
           
-          SELECT aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk AS material, MAX(dd.stok_min) AS stok_min,
+          SELECT aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk AS material,/* sementara di comment biar cepet MAX(dd.stok_min) AS stok_min, */
                     $add_fields 
                 FROM 
 				    gl_transdetail aa
@@ -5754,7 +5755,9 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
 					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
 					LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
+					/* sementara di comment biar cepet
 					LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) = dd.kode_gk $add_join2)
+					*/
                 WHERE 1=1
                     {$addSQL} $add_generik
 					{$coaadd1}
@@ -5763,7 +5766,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                     AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
                     AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                     AND aa.gttid IS NOT NULL
-										AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.")
+										 AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.")
                 GROUP BY aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk
                 --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
                   $having_vol
@@ -5775,7 +5778,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 
 	$sql2 = "SELECT s.*, ff.golongan FROM (
 
-          SELECT aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk AS material, MAX(dd.stok_min) AS stok_min,
+          SELECT aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk AS material, /* sementara di comment biar cepet MAX(dd.stok_min) AS stok_min, */
                     $add_fields
                 FROM
                                     gl_transdetail aa
@@ -5783,7 +5786,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                                         INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
                                         INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
                                         LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
-                                        LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) = dd.kode_gk $add_join2)
+																				/* sementara di comment biar cepet
+                                        LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) = dd.kode_gk $add_join2) */
                 WHERE 1=1
                     {$addSQL} $add_generik
                                         {$coaadd1}
@@ -5816,6 +5820,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         }
         ////////
         $base->dbquery("set work_mem to '400MB'");
+				if($this->S['userdata']->pid == 1){
+        }
 
 	
 		#echo 'TEST!!<br><pre>'.$sql.'</pre>';
@@ -5826,6 +5832,28 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         /*$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
 	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
+
+        //nilai avg per barang mengacu ke logika get_avg_value_by_date_new, dihitung sekali untuk semua barang
+        if ($wacc_show == 't')
+        {
+          $sql_avg_value = "CREATE TEMPORARY TABLE my_avg_value_tmp AS
+                SELECT x.kode_brg,
+                       CASE WHEN x.avg_value < 0 AND x.avg_value > -0.9 THEN 0 ELSE x.avg_value END AS avg_value
+                FROM (
+                  SELECT a.kode_brg,
+                         COALESCE(SUM(a.debet - a.credit) / NULLIF(SUM(a.vol), 0), 0) AS avg_value
+                  FROM inventory_daily a
+                  WHERE a.kode_brg IN (SELECT DISTINCT kode_brg FROM my_inventory_tmp)
+                    AND a.trans_date <= date('$tgl_trans')
+                  GROUP BY a.kode_brg
+                ) x";
+          $base->dbquery($sql_avg_value);
+
+          $sqlnew = "SELECT t.*, COALESCE(av.avg_value,0) AS avg_value
+                FROM my_inventory_tmp t
+                LEFT JOIN my_avg_value_tmp av ON (av.kode_brg = t.kode_brg)
+                ORDER BY t.nama_brg";
+        }
 		
         $p = new TeraNavbar($base);
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
@@ -5861,22 +5889,18 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			//hitung total tanpa limit query
 			$sh_tall = "";
 			$tavg = $tamount = $tstok = $texpired = $tsisa = 0;
-      /**
-			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit
-					 FROM (".$sql.") x ";
-      **/
-			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
-					 FROM (".$sql2.") x ";
+			$sqlc = "SELECT SUM(t.stok * COALESCE(av.avg_value,0)) AS total_amount
+					 FROM my_inventory_tmp t
+					 LEFT JOIN my_avg_value_tmp av ON (av.kode_brg = t.kode_brg)";
 
 			$rsx = $base->dbquery($sqlc);
-			$tamount  = $rsx->fields['debminkredit'];
+			$tamount  = $rsx->fields['total_amount'];
 			$tpl->assign(array(
 			'T_VAMOUNT'     => ($is_excel == 1) ? $tamount : number_format($tamount,2,',','.'),
 			'T_VAMOUNT_ORI'     =>round($tamount,2),
 			));
 		}
-    	
-	$tot_amount = 0;
+
         while (!$rs->EOF)
         {
     		$del_ref  = "<a href=\"#\" onclick=\"NewWindow('?mod=pharmacy_depot_detail_stok&cmd=detail_stok_rev&kel_brg=".$kel_brg."&kode_gk=".$kode_gk."&kode_brg=".$rs->fields['kode_brg']."&coaid=".$coaid."&tgl_trans=".$tgl_trans."&kode_golbrg=".$kode_golbrg."&mat_group=".$mat_group."&kode_gk=".$kode_gk."&gol=".$gol."&tgljam=".$tgljam."&nama_brg=".$nama_brg."&".MYSID."','detail_stok','600','500','yes');\">[Detail]</a>" ;
@@ -5893,21 +5917,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             else
                 $alert_kurang = "";		
 					
-	    					$rs->fields['wacc'] = $base->dbGetOne("SELECT get_avg_value_by_date_new('".$rs->fields['kode_brg']."','$tgl_trans')");
-			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
-			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
-            $avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
-			//if($avg<0) $avg = $avg * -1;
-
-			/*
-			CATATAN WAJIB DIBACA
-            amount tetap make debminkredit, kl dipaksakan qty*wac maka akan ada potensi berbeda dengan neraca, 
-            karena ada beberapa item yg kondisinya secara stok 0, tetepi secara debet credit ada nilainya
-			khusus tuk wac per gudang tidak bisa dipaksakan tampil, jika dipaksakan nominalnya akan aneh ada yg minus positif kegedean dll
-			makanya sebaiknya tuk nominal sebaiknya disarankan ke user menggunakan all gudang, filter COA
-            */
-            $amount2  = $rs->fields['debminkredit'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
-            //$amount2  = $rs->fields['wacc'] * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
+            //avg mengacu ke get_avg_value_by_date_new (my_avg_value_tmp), amount = avg * stok
+            $avg = (float)$rs->fields['avg_value'];
 
             if ($wacc_show == 'f')
             {
@@ -5916,18 +5927,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
             {
-	      if($avg < 0 AND floatval($avg) > -0.9){
-                        $avg = 0;
-		}
-
-		    $avg = (float)$avg;
-
 	      $VAVG = ($is_excel == 1) ? $avg : number_format($avg,0,',','.');
 	      $VAMOUNT = ($is_excel == 1) ? $avg * ($rs->fields['stok'] * 1) : number_format($avg * ($rs->fields['stok'] * 1),0,',','.');
-	    }
-
-	    if($wacc_show != 'f'){
-           	$tot_amount += $avg * ($rs->fields['stok'] * 1);
 	    }
 
             if($rs->fields['pna']=='t'){
@@ -5969,14 +5970,6 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
-        }
-
-	if ($rs->recordCount()>0 && $tot_show == 't' && $is_excel == 1)
-        {
-		$tamount  = floatval($tot_amount);
-              	$tpl->assign(array(
-            		'T_VAMOUNT'     => ($is_excel == 1) ? number_format($tamount, 0,'.','') : number_format($tamount, 0,',','.'),
-            	));
         }
     }
     else
