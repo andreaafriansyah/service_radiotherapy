@@ -903,7 +903,9 @@
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan}}</td>
                   <td align="right" class="label">{VTOTALLTAGIHANAKHIR}</td>
                 </tr>
-                <tr style="display: {DISP4_NOBPJS}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP4_NOBPJS}; {DISP_TOTAL_INHEALT}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan Penjamin}}
                   </td>
                   <td align="right" class="label">{VTOTALLTAGIHANFIRM}</td>
@@ -935,7 +937,10 @@
                   <td colspan="3" align="right">&nbsp;</td>
                 </tr>
               </table>
-              <table width="100%" style="display: {HIDE_BPJS};">
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+              <!-- informasi pembayaran di-hide pada print inhealth setting tanpa pengurang -->
+              <table width="100%" style="display: {HIDE_BPJS}; {DISP_TOTAL_INHEALT}">
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                 <!-- BEGIN DYNAMIC BLOCK: row_bayar -->
                 <!-- <tr style="display: {DISP2}"> -->
                 <tr>
@@ -950,7 +955,9 @@
                     <td align="right">{VTOTALASURANSI}</td>
                 </tr-->
               </table>
-              <table width="100%" style="display: {HIDE_BPJS};font-family: Tw Cen MT" ;>
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+              <table width="100%" style="display: {HIDE_BPJS};font-family: Tw Cen MT; {DISP_TOTAL_INHEALT}" ;>
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                 <tr style="display: {DISP2NEWWB}">
                   <td width="85%" colspan="{colspan_subtotal}" align="right">{{Total Sudah Bayar}}</td>
                   <td align="right">{VTOTALBAYAR}</td>
