@@ -255,17 +255,19 @@ DECLARE
     -- penjamin acuan ketentuan: penjamin kedua (regpatient_insurance) jika ada, selain itu regpatient
     ifirm_id_ketentuan regpatient.ifirm_id%TYPE;
     fgid_ketentuan regpatient.fgid%TYPE;
+    -- penjamin asli yang dititipkan PHP setting tarif kasir (set_config lokal transaksi), NULL di luar setting tarif
+    ifirm_id_asli_setting_tarif INTEGER;
+    fgid_asli_setting_tarif INTEGER;
     -- master mst_persentase_tarif_operasi yang terpilih
     mptoid_ketentuan mst_persentase_tarif_operasi.mptoid%TYPE;
     tipe_tarif_kamar_ketentuan mst_persentase_tarif_operasi.tipe_tarif_kamar%TYPE;
     persentase_kamar_ketentuan mst_persentase_tarif_operasi.persentase_kamar%TYPE;
     -- key: 'is_sayatan|tindakan_ke|odcid' => persentase (100% = 1)
     map_persentase_ketentuan JSONB;
-    -- key: oodid => tindakan ke berapa untuk dokter tsb (per order + dokter)
-    map_tindakan_ke_dokter JSONB;
-    -- key: ootid => tindakan ke berapa untuk dokter operator utama di tindakan tsb (dipakai biaya alat)
+    -- key: ootid => tindakan ke berapa untuk dokter operator utama di tindakan tsb (per order + dokter operator)
+    -- acuan "tindakan ke" seluruh tim operasi (operator, asisten, anestesi, resusitator, dll) pada tindakan tsb
     map_tindakan_ke_operator JSONB;
-    tindakan_ke_dokter INTEGER;
+    tindakan_ke_operator INTEGER;
     persentase_tim NUMERIC(14, 4) := 1;
     -- tipe_tarif_kamar 2 (SUM kamar x 85%): kamar semua tindakan digabung jadi 1 baris bill,
     -- diakumulasi di loop lalu di-INSERT sekali setelah loop (hindari UPDATE berulang => jurnal dibalik berulang)
@@ -441,10 +443,19 @@ BEGIN
           ) x;
           */
 
-          -- 1. penjamin acuan: penjamin kedua (regpatient_insurance baris pertama) jika ada, selain itu regpatient
+          -- 1. penjamin acuan: penjamin kedua (regpatient_insurance baris pertama) jika ada, selain itu regpatient.
+          --    Saat setting tarif kasir, regpatient.ifirm_id diganti sementara ke "tarif acuan", sehingga penjamin
+          --    utama diambil dari titipan PHP (penjamin asli). 0 = UMUM. Di luar setting tarif titipan kosong.
+          ifirm_id_asli_setting_tarif := NULLIF(current_setting('teramedik.ketentuan_ifirm_id', true), '')::int;
+          fgid_asli_setting_tarif     := NULLIF(current_setting('teramedik.ketentuan_fgid', true), '')::int;
+
           SELECT INTO ifirm_id_ketentuan, fgid_ketentuan
-                 COALESCE(ri.ifirm_id, rp.ifirm_id),
-                 CASE WHEN ri.ifirm_id IS NOT NULL THEN fi.fgid ELSE rp.fgid END
+                 COALESCE(ri.ifirm_id,
+                          CASE WHEN ifirm_id_asli_setting_tarif IS NOT NULL THEN NULLIF(ifirm_id_asli_setting_tarif, 0)
+                               ELSE rp.ifirm_id END),
+                 CASE WHEN ri.ifirm_id IS NOT NULL THEN fi.fgid
+                      WHEN ifirm_id_asli_setting_tarif IS NOT NULL THEN COALESCE(NULLIF(fgid_asli_setting_tarif, 0), 1)
+                      ELSE rp.fgid END
           FROM or_order oo
           JOIN regpatient rp ON rp.regpid = oo.regpid
           LEFT JOIN regpatient_insurance ri ON ri.riid = (SELECT MIN(x.riid) FROM regpatient_insurance x
@@ -465,19 +476,22 @@ BEGIN
           LIMIT 1;
 
           -- tipe 2 (SUM kamar x 85%) & tindakan > 1 => tagihan kamar digabung 1 baris
+          -- (tipe_tarif_kamar NULL = ketentuan kamar tidak di-setting => tidak digabung, kamar 100%)
           is_kamar_digabung := (jml_tindakan > 1 AND mptoid_ketentuan IS NOT NULL AND tipe_tarif_kamar_ketentuan = 2);
 
-          -- 3. tindakan ke berapa dihitung per order + dokter (urut ootid, sama dengan urutan loop tindakan)
-          SELECT INTO map_tindakan_ke_dokter, map_tindakan_ke_operator
-                 jsonb_object_agg(x.oodid::text, x.urutan),
-                 jsonb_object_agg(x.ootid::text, x.urutan) FILTER (WHERE x.is_operator_utama)
+          -- 3. tindakan ke berapa dihitung per order + dokter OPERATOR (urut ootid, sama dengan urutan loop tindakan)
+          --    operator utama per tindakan = status_dokter 1 dengan oodid terkecil
+          SELECT INTO map_tindakan_ke_operator
+                 jsonb_object_agg(x.ootid::text, x.urutan)
           FROM (
               SELECT a.oodid, a.ootid,
-                     DENSE_RANK() OVER (PARTITION BY a.doctor_id, a.status_dokter ORDER BY a.ootid) AS urutan,
-                     (a.status_dokter = 1 AND a.oodid = MIN(a.oodid) FILTER (WHERE a.status_dokter = 1) OVER (PARTITION BY a.ootid)) AS is_operator_utama
+                     DENSE_RANK() OVER (PARTITION BY a.doctor_id ORDER BY a.ootid) AS urutan,
+                     MIN(a.oodid) OVER (PARTITION BY a.ootid) AS oodid_operator_utama
               FROM or_order_dokter a
               WHERE a.ooid = set_ooid
-          ) x;
+                AND a.status_dokter = 1
+          ) x
+          WHERE x.oodid = x.oodid_operator_utama;
           -- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END
 
           -- mencari tarif terbesar dengan periode tarif
@@ -630,16 +644,19 @@ BEGIN
               -- persentase sentra
               */
 
-              -- persentase kamar OK (master belum ada => 100%)
-              IF jml_tindakan > 1 AND mptoid_ketentuan IS NOT NULL THEN
-                  myrow2.tarif_kamar := myrow2.tarif_kamar * persentase_kamar_ketentuan;
+              -- persentase kamar OK (master belum ada / ketentuan kamar tidak di-setting => 100%)
+              IF jml_tindakan > 1 AND mptoid_ketentuan IS NOT NULL AND tipe_tarif_kamar_ketentuan IS NOT NULL THEN
+                  myrow2.tarif_kamar := myrow2.tarif_kamar * COALESCE(persentase_kamar_ketentuan, 1);
               END IF;
 
-              -- persentase_harga di level tindakan dipakai biaya alat: ikut persentase dokter operator utama (odcid 1)
+              -- tindakan ke berapa untuk tindakan ini = tindakan ke dokter operator utama (>= 4 pakai 4)
+              tindakan_ke_operator := LEAST(COALESCE((map_tindakan_ke_operator ->> rs.ootid::text)::int, 1), 4);
+
+              -- persentase_harga di level tindakan dipakai biaya alat: ikut persentase dokter operator (odcid 1)
               -- master belum ada / tidak ada settingan => 100%
               persentase_harga := COALESCE((map_persentase_ketentuan ->> (
                                       COALESCE(rs.is_lubangsama, FALSE)::text || '|' ||
-                                      LEAST(COALESCE((map_tindakan_ke_operator ->> rs.ootid::text)::int, 1), 4) || '|1'
+                                      tindakan_ke_operator || '|1'
                                   ))::numeric, 1);
               -- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END
 
@@ -702,7 +719,7 @@ BEGIN
               -- 1 = 150% x tarif kamar OK tertinggi  => hanya kamar terbesar yang ditagih (type 2), 1 baris
               -- 2 = SUM(kamar OK) x 85%              => semua kamar ditagih (type 1), tiap baris x 85%
               --                                         sehingga total baris = SUM(kamar OK) x 85%
-              IF jml_tindakan > 1 AND mptoid_ketentuan IS NOT NULL THEN
+              IF jml_tindakan > 1 AND mptoid_ketentuan IS NOT NULL AND tipe_tarif_kamar_ketentuan IS NOT NULL THEN
                 IF tipe_tarif_kamar_ketentuan = 1 THEN
                   type_room_charge := 2;
                 ELSE
@@ -1419,13 +1436,13 @@ BEGIN
                  END IF;
                  
                  -- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] START
-                 -- persentase per anggota tim dari master: is_sayatan | tindakan ke (per order + dokter, >= 4 pakai 4) | odcid
+                 -- persentase per anggota tim dari master: is_sayatan | tindakan ke DOKTER OPERATOR (>= 4 pakai 4) | odcid
+                 -- seluruh tim pada tindakan ini memakai tindakan ke milik dokter operator (tindakan_ke_operator)
                  -- master belum ada / status_dokter di luar odcid 1-5 => 100%
-                 tindakan_ke_dokter := LEAST(COALESCE((map_tindakan_ke_dokter ->> rs_tdk.oodid::text)::int, 1), 4);
                  IF rs_tdk.status_dokter BETWEEN 1 AND 5 THEN
                     persentase_tim := COALESCE((map_persentase_ketentuan ->> (
                                           COALESCE(rs.is_lubangsama, FALSE)::text || '|' ||
-                                          tindakan_ke_dokter || '|' ||
+                                          tindakan_ke_operator || '|' ||
                                           rs_tdk.status_dokter
                                       ))::numeric, 1);
                  ELSE

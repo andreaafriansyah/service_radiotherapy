@@ -35,13 +35,13 @@
 			</fieldset>
 			<fieldset class="sxt">
 				<div>
-					<label>{KETENTUAN_KAMAR} <span style="color: red;display:inline;">*</span></label>
+					<label>{KETENTUAN_KAMAR}</label>
 					{VTIPE_KAMAR}
 				</div>
 			</fieldset>
 			<fieldset class="sxt">
 				<div>
-					<label>{KAMAR_OK} <span style="color: red;display:inline;">*</span></label>
+					<label>{KAMAR_OK}</label>
 					<input class="float input-persentase" style="width: 55%;" name="persentase_kamar" id="persentase_kamar" type="text" value="{VPERSEN_KAMAR}" />
 					<span class="float append text">%</span>
 				</div>
@@ -136,10 +136,19 @@
 		jQuery('#ifirm_id').empty().append(new Option('ALL', '', true, true)).trigger('change');
 	});
 
+	// ketentuan kamar tidak wajib: kosong -> kamar OK dikosongkan & dinonaktifkan (trigger memakai 100%)
+	function aturInputKamarOk() {
+		var isKamarDisetting = jQuery('#tipe_tarif_kamar').val() != '';
+		if (!isKamarDisetting) jQuery('#persentase_kamar').val('');
+		jQuery('#persentase_kamar').prop('disabled', !isKamarDisetting);
+	}
+
 	// pilih ketentuan kamar -> isi otomatis persentase kamar OK
 	jQuery('#tipe_tarif_kamar').change(function(){
 		if (persentaseKamarDefault[this.value] !== undefined) jQuery('#persentase_kamar').val(persentaseKamarDefault[this.value]);
+		aturInputKamarOk();
 	});
+	aturInputKamarOk();
 
 	jQuery('#btn_hapus').click(function(){
 		if (!confirm('Hapus data ketentuan ini?')) return;
@@ -151,14 +160,8 @@
 	jQuery('#form_persentase_tarif_operasi').submit(function(){
 		if (isSudahDivalidasi) return true;
 
-		if (jQuery('#tipe_tarif_kamar').val() == '') {
-			alert('{KETENTUAN_KAMAR} wajib dipilih.');
-			jQuery('#tipe_tarif_kamar').focus();
-			return false;
-		}
-
 		var inputTidakValid = null;
-		jQuery('.input-persentase').each(function(){
+		jQuery('.input-persentase:not(:disabled)').each(function(){
 			var nilai = jQuery.trim(this.value);
 			if (nilai == '' || isNaN(nilai) || parseFloat(nilai) <= 0) { inputTidakValid = this; return false; }
 		});
