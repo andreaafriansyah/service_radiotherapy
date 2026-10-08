@@ -5238,7 +5238,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 
     //B: use_db_mirror
     $this->_check_use_db_mirror($base);
-    if($this->use_db_mirror == 't') {
+		# sementara 1==2 sebelum convert ke konsep CTE. karena DB mirroring readonly gabisa CREATE TEMPORARY
+    if($this->use_db_mirror == 't' && 1==2) {
         $db = $base->db; // simpan state $base->db ke variabel sementara
         $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
@@ -5248,7 +5249,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     //E: use_db_mirror
  
 
-    //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    #if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -5574,7 +5575,13 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
       	$rs_gudang->moveNext();
       }
 
-      //echo $list_gudang;
+      if($kode_gk == '1'){
+		$onlyfor_ranap = "aa.reff_kode_gk IN (select kode_otoritas_d from mst_otoritas_d)";
+        }else if($kode_gk == '2'){
+                $onlyfor_ranap = "1=2";
+        }else{
+                $onlyfor_ranap = "aa.reff_kode_gk IN ($list_gudang)";
+        }
 
       if ($wacc_show == 't')
       {
@@ -5608,7 +5615,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                            --SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) as debminkredit, 
                           SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,
                            --SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END) * SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.debet - aa.credit ELSE 0 END) / CASE WHEN SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END)=0 THEN 1 ELSE SUM(CASE WHEN aa.kode_gk IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END) END AS debminkredit,
-                            round(SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN aa.vol*bb.isikecil ELSE 0 END),4)  AS stok,
+                            round(SUM(CASE WHEN (CASE WHEN aa.kode_gk = -3 THEN $onlyfor_ranap ELSE aa.kode_gk IN (".$list_gudang.") END) THEN aa.vol*bb.isikecil ELSE 0 END),4)  AS stok,
                           round( SUM(CASE WHEN (aa.kode_gk = 29) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4) AS stok_29,
 
                             round(SUM(CASE WHEN (aa.kode_gk = 1) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_1,
@@ -5617,8 +5624,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                             round(SUM(CASE WHEN (aa.kode_gk = 78) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_78,
                             round(SUM(CASE WHEN (aa.kode_gk NOT IN(1,77,78,29)) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS stok_other,
                            --start
-                            round(SUM(CASE WHEN date(aa.reff_date) <= date(now()) AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS volume_expired,
-                           round(SUM(CASE WHEN date(aa.reff_date) > date(now()) AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.") THEN (aa.vol*bb.isikecil)::NUMERIC  ELSE 0 END),4)  AS volume_sisa
+                            round(SUM(CASE WHEN date(aa.reff_date) <= date(now()) AND (CASE WHEN aa.kode_gk = -3 THEN $onlyfor_ranap ELSE aa.kode_gk IN (".$list_gudang.") END) THEN (aa.vol*bb.isikecil)::NUMERIC ELSE 0 END),4)  AS volume_expired,
+                           round(SUM(CASE WHEN date(aa.reff_date) > date(now()) AND (CASE WHEN aa.kode_gk = -3 THEN $onlyfor_ranap ELSE aa.kode_gk IN (".$list_gudang.") END) THEN (aa.vol*bb.isikecil)::NUMERIC  ELSE 0 END),4)  AS volume_sisa
                            --end
                           ";
         }
@@ -5766,7 +5773,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                     AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
                     AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                     AND aa.gttid IS NOT NULL
-										 AND (CASE WHEN aa.kode_gk = -3 THEN aa.reff_kode_gk ELSE aa.kode_gk END) IN (".$list_gudang.")
+										 AND (CASE WHEN aa.kode_gk = -3 THEN $onlyfor_ranap ELSE aa.kode_gk IN (".$list_gudang.") END)
                 GROUP BY aa.kode_gk,aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk
                 --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
                   $having_vol
@@ -5829,9 +5836,9 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 //        $base->db->debug = true;
         //luki: buat di temporary table spy saat sum() bisa query ke temposrary table
         $base->db->beginTrans();
-        /*$sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
+        $sqltmp = "CREATE temporary table my_inventory_tmp AS $sql";
         $base->dbquery($sqltmp);
-	$sqlnew = "SELECT * FROM my_inventory_tmp";*/
+	$sqlnew = "SELECT * FROM my_inventory_tmp";
 
         //nilai avg per barang mengacu ke logika get_avg_value_by_date_new, dihitung sekali untuk semua barang
         if ($wacc_show == 't')
@@ -5859,11 +5866,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
         if ($is_excel == 1) 
         {
-          $rs = $base->dbquery($sql); //ngga ada paging
+          $rs = $base->dbquery($sqlnew); //ngga ada paging
         }
         else
         {
-          $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+          $rs = $p->Execute($sqlnew,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
         }
         $l= "";
         $links = $p->getlinks("all","on");
