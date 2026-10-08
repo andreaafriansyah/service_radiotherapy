@@ -1635,7 +1635,10 @@ class view_bill extends kasir
 		$inap = $base->dbGetOne("select is_inpatient FROM regpatient WHERE regpid='".$regpid."'");
 
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-		$is_penjamin_inhealt = ($this->get_patient_fgid($base, $regpid) == 3);
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+		// cek penjamin pertama & penjamin COB
+		$is_penjamin_inhealt = $this->is_penjamin_inhealt($base, $regpid);
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 		$param_is_inhealt = $is_penjamin_inhealt ? '&is_inhealt=t' : '';
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 
