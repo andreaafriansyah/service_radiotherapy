@@ -112,6 +112,12 @@
   }
   .sbar-notasi .label { margin-right: 6px; font-size: 11px; }
   .sbar-notasi .more { font-size: 12px; }
+  /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START */
+  .sbar-notasi-verifikasi {
+    border-left: 3px dashed #27ae60;
+    background: #f6fef9;
+  }
+  /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END */
 
   .sbar-verifikator-info {
     box-sizing: border-box;
@@ -1154,13 +1160,14 @@ function setupTidakAdaAlergi(el){
         <input type="checkbox" checked disabled>
         <span class="sbar-tbak-chip-label"><i class="fa fa-pencil"></i>{{Tulis}}</span>
       </label>
+      <!-- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: redaksi label chip TBAK -->
       <label class="sbar-tbak-chip">
         <input type="checkbox" class="tbak-baca-ulang" data-id="{|id|}" {|tbak_baca_ulang_attr|}>
-        <span class="sbar-tbak-chip-label"><i class="fa fa-refresh"></i>{{Baca Ulang}}</span>
+        <span class="sbar-tbak-chip-label"><i class="fa fa-refresh"></i>{{Baca ulang dan Konfirmasi}}</span>
       </label>
       <label class="sbar-tbak-chip">
         <input type="checkbox" class="tbak-konfirmasi" data-id="{|id|}" {|tbak_konfirmasi_attr|}>
-        <span class="sbar-tbak-chip-label"><i class="fa fa-check-circle"></i>{{Konfirmasi / Verifikasi}}</span>
+        <span class="sbar-tbak-chip-label"><i class="fa fa-check-circle"></i>{{Verifikasi}}</span>
       </label>
     </div>
     {|/is_sbar|}
@@ -1319,12 +1326,21 @@ function setupTidakAdaAlergi(el){
             <div class="more">{|data_planning|}</div>
 
             <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
+            <!-- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: bedakan notasi Verifikasi (hijau) vs Revisi (kuning + catatan) -->
             {|#sbar_log|}
-            <div class="sbar-notasi">
-              <span class="label label-warning">{{Notasi}}</span>
-              <span class="text-muted">{|tgl|} - {|petugas|}</span>
-              {|#catatan|}<div class="more">{|catatan|}</div>{|/catatan|}
-            </div>
+              {|#isVerifikasi|}
+              <div class="sbar-notasi sbar-notasi-verifikasi">
+                <span class="label label-success"><i class="fa fa-check"></i> {{Verifikasi}}</span>
+                <span class="text-muted">{|tgl|} - {|petugas|}</span>
+              </div>
+              {|/isVerifikasi|}
+              {|^isVerifikasi|}
+              <div class="sbar-notasi">
+                <span class="label label-warning">{{Notasi}}</span>
+                <span class="text-muted">{|tgl|} - {|petugas|}</span>
+                {|#catatan|}<div class="more">{|catatan|}</div>{|/catatan|}
+              </div>
+              {|/isVerifikasi|}
             {|/sbar_log|}
             <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
 

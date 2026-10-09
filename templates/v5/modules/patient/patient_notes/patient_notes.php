@@ -843,7 +843,8 @@
       $rd->movefirst();
       $cb_verifikator_sbar = $rd->getMenu2('verifikator_id', $doc_dpjp, true, false, 0, 'id="verifikator_id" class="input-sm"');
 
-      $rs_cara_instruksi_sbar = $base->dbQuery("SELECT 'Lisan' AS nama, 'Lisan' AS id UNION ALL SELECT 'Telepon', 'Telepon'");
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: tambah opsi "Pesan Tertulis"
+      $rs_cara_instruksi_sbar = $base->dbQuery("SELECT 'Lisan' AS nama, 'Lisan' AS id UNION ALL SELECT 'Telepon', 'Telepon' UNION ALL SELECT 'Pesan Tertulis', 'Pesan Tertulis'");
       $cb_cara_instruksi_sbar = $rs_cara_instruksi_sbar->getMenu2('cara_pemberian_instruksi', 'Telepon', false, false, 0, 'id="cara_pemberian_instruksi" class="textbox"');
       // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
@@ -8706,6 +8707,11 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( !$id )
         die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
 
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: cegah aksi ganda - jangan disimpan ulang jika sudah dicentang
+      $sudah_baca_ulang = $base->dbGetOne("SELECT tbak_baca_ulang FROM sbar WHERE sbarid = $id");
+      if ( $sudah_baca_ulang == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" sudah pernah disimpan sebelumnya')));
+
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();
 
@@ -8724,12 +8730,12 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       {
         $base->db->rollBackTrans();
         $base->kcfg['soft_error'] = false;
-        die(json_encode(array('success'=>false, 'msg'=>'TBAK Baca Ulang gagal disimpan')));
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" gagal disimpan')));
       }
 
       $base->db->commitTrans();
       $base->kcfg['soft_error'] = false;
-      die(json_encode(array('success'=>true, 'msg'=>'TBAK Baca Ulang berhasil disimpan')));
+      die(json_encode(array('success'=>true, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" berhasil disimpan')));
     }
 
     public function sub_apiVerifikasiSBAR($base)
@@ -8740,12 +8746,18 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( !$id )
         die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
 
-      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang FROM sbar WHERE sbarid = $id");
+      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang, tbak_konfirmasi FROM sbar WHERE sbarid = $id");
       if ( $sbar_row->fields['verifikator_id'] != $user && $user != 1 )
-        die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator atau admin yang bisa melakukan Konfirmasi/Verifikasi')));
-      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Konfirmasi/Verifikasi sebelum TBAK "Baca Ulang" dilakukan
+        die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator atau admin yang bisa melakukan Verifikasi')));
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Verifikasi sebelum TBAK "Baca ulang dan Konfirmasi" dilakukan
       if ( $sbar_row->fields['tbak_baca_ulang'] != 't' )
-        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca Ulang" harus dilakukan terlebih dahulu sebelum Konfirmasi/Verifikasi')));
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" harus dilakukan terlebih dahulu sebelum Verifikasi')));
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: cegah aksi ganda - jangan verifikasi ulang entry yang sudah diverifikasi
+      if ( $sbar_row->fields['tbak_konfirmasi'] == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah diverifikasi sebelumnya')));
+      $sudah_ada_revisi = $base->dbGetOne("SELECT TRUE FROM sbar_log WHERE sbarid = $id AND tipe = 'revisi'");
+      if ( $sudah_ada_revisi == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah diselesaikan lewat Revisi')));
 
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();
@@ -8786,12 +8798,18 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( trim($catatan) == '' )
         die(json_encode(array('success'=>false, 'msg'=>'Catatan revisi tidak boleh kosong')));
 
-      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang FROM sbar WHERE sbarid = $id");
+      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang, tbak_konfirmasi FROM sbar WHERE sbarid = $id");
       if ( $sbar_row->fields['verifikator_id'] != $user && $user != 1 )
         die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator atau admin yang bisa melakukan Revisi')));
-      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Revisi sebelum TBAK "Baca Ulang" dilakukan
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Revisi sebelum TBAK "Baca ulang dan Konfirmasi" dilakukan
       if ( $sbar_row->fields['tbak_baca_ulang'] != 't' )
-        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca Ulang" harus dilakukan terlebih dahulu sebelum Revisi')));
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" harus dilakukan terlebih dahulu sebelum Revisi')));
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: cegah aksi ganda - jangan revisi ulang entry yang sudah selesai
+      if ( $sbar_row->fields['tbak_konfirmasi'] == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah diverifikasi sebelumnya')));
+      $sudah_ada_revisi = $base->dbGetOne("SELECT TRUE FROM sbar_log WHERE sbarid = $id AND tipe = 'revisi'");
+      if ( $sudah_ada_revisi == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah pernah direvisi sebelumnya')));
 
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();

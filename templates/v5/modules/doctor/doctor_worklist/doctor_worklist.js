@@ -1043,12 +1043,11 @@ var DoctorWorklist = {
             });
 
             // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
-            var fungsiHtml = '<div class="btn-group dropleft pull-right">'
-                            + '<button type="button" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Fungsi</button>'
-                            + '<div class="dropdown-menu dropdown-menu-right">'
-                            + '<button class="btn btn-sm btn-success sbar-fungsi-verifikasi col-sm-12 margin-bottom-5" data-sbarid="'+row.sbarid+'"><i class="fa fa-check"></i> Verifikasi</button>'
-                            + '<button class="btn btn-sm btn-default sbar-fungsi-revisi col-sm-12" data-sbarid="'+row.sbarid+'"><i class="fa fa-edit"></i> Revisi</button>'
-                            + '</div></div>';
+            // QC: tombol Verifikasi & Revisi langsung ditampilkan, tidak lagi lewat dropdown "Fungsi"
+            var fungsiHtml = '<div class="pull-right">'
+                            + '<button class="btn btn-sm btn-success sbar-fungsi-verifikasi" data-sbarid="'+row.sbarid+'"><i class="fa fa-check"></i> Verifikasi</button> '
+                            + '<button class="btn btn-sm btn-default sbar-fungsi-revisi" data-sbarid="'+row.sbarid+'"><i class="fa fa-edit"></i> Revisi</button>'
+                            + '</div>';
             // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
 
             html += '<div class="well well-light margin-10v sbar-worklist-card">'
@@ -1066,6 +1065,7 @@ var DoctorWorklist = {
           var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left sbar-worklist-title">SBAR Perlu Dikonfirmasi</h5></div>'
                         + '<div class="modal-body">'+html+'</div>'
                         + '<div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button></div>';
+          DoctorWorklist._setModalWidth(true); // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: QC - popup SBAR dibuat lebih lebar
           openModal(modalHtml, null, true);
         }
       }
@@ -1093,6 +1093,11 @@ var DoctorWorklist = {
           $('#txt_verif_soap').html(d.data.soap);
           $('#txt_verif_sbar').html(d.data.sbar);
           $('#txt_verif_dokumen').html(d.data.dokumen);
+
+          // QC: penanda/badge di sub-tab SOAP/SBAR/Dokumen ketika ada inputan yang perlu diverifikasi
+          DoctorWorklist._setSubtabBadge('soap_verif', d.data.soap);
+          DoctorWorklist._setSubtabBadge('sbar', d.data.sbar);
+          DoctorWorklist._setSubtabBadge('dokumen_verif', d.data.dokumen);
         }
       }
     });
@@ -1182,6 +1187,7 @@ var DoctorWorklist = {
                         + '</table>'
                         + '</div>'
                         + '<div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button></div>';
+          DoctorWorklist._setModalWidth(false);
           openModal(modalHtml, null, true);
         }
       }
@@ -1200,6 +1206,7 @@ var DoctorWorklist = {
                   + '<button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>'
                   + '<button type="button" class="btn btn-primary" id="btnSimpanVerifSoap">Verifikasi</button>'
                   + '</div>';
+    DoctorWorklist._setModalWidth(false);
     openModal(modalHtml, null, true);
   },
 
@@ -1215,6 +1222,7 @@ var DoctorWorklist = {
           $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
           DoctorWorklist.updateDatatable('soap_verif');
           DoctorWorklist.getVerifikasiDashboard();
+          DoctorWorklist.initGetNotification();
         } else {
           $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
         }
@@ -1234,6 +1242,7 @@ var DoctorWorklist = {
           $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
           DoctorWorklist.updateDatatable('dokumen_verif');
           DoctorWorklist.getVerifikasiDashboard();
+          DoctorWorklist.initGetNotification();
         } else {
           $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
         }
@@ -1270,6 +1279,7 @@ var DoctorWorklist = {
                   + '<button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>'
                   + '<button type="button" class="btn btn-primary" id="btnSimpanRevisiSbar">Simpan</button>'
                   + '</div>';
+    DoctorWorklist._setModalWidth(false);
     openModal(modalHtml, null, true);
   },
 
@@ -1295,13 +1305,29 @@ var DoctorWorklist = {
     if ( DoctorWorklist._currentSbarRegpid ) DoctorWorklist.showSbarBelumVerif(DoctorWorklist._currentSbarRegpid);
     DoctorWorklist.updateDatatable('sbar');
     DoctorWorklist.getVerifikasiDashboard();
+    DoctorWorklist.initGetNotification();
   },
 
   showVerifikasiLoginNotif: function(total){
     var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left">Notifikasi Verifikasi</h5></div>'
                   + '<div class="modal-body"><p>Ada SOAP / SBAR / Dokumen yang perlu diverifikasi</p></div>'
                   + '<div class="modal-footer"><button type="button" class="btn btn-primary" data-dismiss="modal">OK</button></div>';
+    DoctorWorklist._setModalWidth(false);
     openModal(modalHtml, null, true);
+  },
+
+  /* QC: penanda/badge angka di sub-tab SOAP/SBAR/Dokumen */
+  _setSubtabBadge: function(vtype, count){
+    var target = $('#subtab_verifikasi').find('a[data-vtype="'+vtype+'"]');
+    target.find('.notification').remove();
+    if ( count > 0 ) target.append('<b class="notification badge">'+count+'</b>');
+  },
+
+  /* QC: popup SBAR ditampilkan lebih lebar (modal-lg), popup lain tetap ukuran normal */
+  _setModalWidth: function(isWide){
+    var $dialog = $('#myModal').find('.modal-dialog');
+    if ( isWide ) $dialog.addClass('modal-lg');
+    else $dialog.removeClass('modal-lg');
   },
   // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
 
