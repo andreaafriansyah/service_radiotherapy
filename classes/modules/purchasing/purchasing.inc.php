@@ -77,9 +77,9 @@ class purchasing extends Modules
         )),
         $base->getLang('Approval PO') => array('approval.png', array(
           $base->getLang('Approval Farmasi') => array('approval.png', array(
-            $base->getLang('Level 1') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=f&level=1&' . MYSID,
-            $base->getLang('Level 2') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=f&level=2&' . MYSID,
-            $base->getLang('KA Inst Farmasi') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=f&level=3&' . MYSID, 
+            $base->getLang('Kanit Purchasing') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=f&level=1&' . MYSID,
+            $base->getLang('Asmen Purchasing Corp') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=f&level=2&' . MYSID,
+            $base->getLang('Manager Purchasing Corp') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=f&level=3&' . MYSID, 
           )),
           $base->getLang('Approval Logistik') => array('approval.png', array(
             $base->getLang('Purchasing Unit') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=t&level=1&' . MYSID,
@@ -4645,7 +4645,6 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $stat_id = $this->get_var('stat_id', 0);
     $level = $this->get_var('level', 0);
     $level_min = $level - 1;
-		if ($is_log == 'f' && $level == 3) $level_min = 1;
 		$mst_lvl_field = array(
 			1 => '',
 			2 => '_t2',
@@ -4657,9 +4656,9 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $appuser_ft = $this->get_var('appuser_ft');
 		$mst_label_approval = array(
 			'f' => array(
-				1 => 'Level 1',
-				2 => 'Level 2',
-				3 => 'KA Inst Farmasi',
+				1 => 'Kanit Purchasing',
+				2 => 'Asmen Purchasing Corp',
+				3 => 'Manager Purchasing Corp',
 			),
 			't' => array(
 				1 => 'Purchasing Unit',
@@ -5051,8 +5050,8 @@ function sub_popup_item_approval_info($base)/*{{{*/
 			$mst_min_harga = array(
 				'f' => array(
 					1 => " AND a.totalall >= 0", // minimal 0
-					2 => " AND a.totalall >= 20000000", // minimal 20jt
-					3 => " AND a.totalall >= 0", // minimal 0
+					2 => " AND a.totalall > 40000000", // lebih dari 40jt
+					3 => " AND a.totalall >= 70000000", // minimal 70jt
 				),
 				't' => array(
 					1 => " AND a.totalall >= 0", // minimal 0
@@ -5063,9 +5062,6 @@ function sub_popup_item_approval_info($base)/*{{{*/
 			$addSQL .= $mst_min_harga[$is_log][$level]; // setup filter limit harga
 
 			$level_min_sql = $level_min;
-			if ($is_log == 'f' && $level == 3) {
-				$level_min_sql = "(CASE WHEN 1=1 {$mst_min_harga[$is_log][2]} THEN 2 ELSE 1 END)";
-			}
 
 			if ($stat_id == 1) { // APPROVED
 				$addSQL .= " AND a.is_approve >= {$level} AND is_reject IS FALSE";

@@ -466,9 +466,9 @@ function logApiRequest($base, $api_url, $http_method, $request_payload, $respons
     // $base->db->debug = 1;
     $mst_min_harga = array(
       'f' => array(
-        1 => " AND a.totalall > 0", // maksimal 20jt
-        2 => " AND a.totalall >= 20000000", // minimal 20jt
-        3 => " AND a.totalall > 0", // minimal 0
+        1 => " AND a.totalall > 0", // minimal 0
+        2 => " AND a.totalall > 40000000", // lebih dari 40jt
+        3 => " AND a.totalall >= 70000000", // minimal 70jt
       ),
       't' => array(
         1 => " AND a.totalall > 0", // minimal 0
@@ -478,7 +478,11 @@ function logApiRequest($base, $api_url, $http_method, $request_payload, $respons
     );
 
     $mst_min_harga = array(
-      'f' => "3 AS max_level",
+      'f' => "(CASE
+          WHEN a.totalall >= 70000000 THEN 3
+          WHEN a.totalall > 40000000 THEN 2
+          ELSE 1
+        END) AS max_level",
       't' => "(CASE 
           WHEN a.totalall > 0 AND a.totalall < 5000000 THEN 2
           WHEN a.totalall >= 5000000 THEN 3

@@ -7095,7 +7095,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 					INNER JOIN spb_gudang_besar_d ib ON ib.nomorpr_d LIKE ia.kode_spbgk||'%'
 					INNER JOIN spb_gudang_besar ic ON ib.po_id = ic.po_id 
 						AND is_reject IS NOT TRUE
-						AND ic.is_approve = 3
+						AND ic.is_approve >= (CASE WHEN ic.totalall >= 70000000 THEN 3 WHEN ic.totalall > 40000000 THEN 2 ELSE 1 END)
 					INNER JOIN mst_supplier id ON ic.kode_supp = id.kode_supp
 					WHERE ia.kode_trans = d.kode_trans
 				) i ON TRUE
