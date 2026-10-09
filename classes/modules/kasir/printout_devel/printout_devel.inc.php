@@ -5117,18 +5117,18 @@ echo '</pre>';
 		}
 		#============== END LIST TAGIHAN=============#
 
-		if ($tambahan == 'true')
-			$addx = " AND bpp.ifirm_id = ".$ifirm_id_tambahan;
+                $exclude_paytype = array();
 
-    /* if ( $vg_tipe == 'a' ) {
-        $cond = ' and bpp.pay_type not in (3,4) ';
-    } else if ( $vg_tipe == 'b' ) {
-        $cond = ' and bpp.pay_type in (3,4) ';
-    } else {
-        $cond = '';
-    } */
+                /*if ($show_umpaket != '1') {
+                        $exclude_paytype[] = 12;
+                }
+                if ($show_umreguler != '1') {
+                        $exclude_paytype[] = 5;
+                }
 
-		#============PEMBAYARAN==============#
+                if (!empty($exclude_paytype)) {
+                        $cond .= " AND bpp.pay_type NOT IN (" . implode(',', $exclude_paytype) . ") ";
+		}*/
 
 		$sql = "select bpayid,amount,depo_amount,pay_type,cc_number
 					,description,history,fee_cc_rp
