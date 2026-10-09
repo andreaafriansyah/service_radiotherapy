@@ -464,15 +464,18 @@ BEGIN
           WHERE oo.ooid = set_ooid;
 
           -- 2. master ketentuan: (group, penjamin) > (ALL, penjamin) > (group, ALL) > (ALL, ALL)
+          --    multi penjamin: penjamin terdaftar di mst_persentase_tarif_operasi_penjamin (1 penjamin = 1 setting),
+          --    setting tanpa daftar penjamin ditandai is_semua_penjamin = TRUE (ALL)
           SELECT INTO mptoid_ketentuan, tipe_tarif_kamar_ketentuan, persentase_kamar_ketentuan, map_persentase_ketentuan
                  a.mptoid, a.tipe_tarif_kamar, a.persentase_kamar,
                  jsonb_object_agg(b.is_sayatan::text || '|' || b.tindakan_ke || '|' || b.odcid, b.persentase)
           FROM mst_persentase_tarif_operasi a
+          LEFT JOIN mst_persentase_tarif_operasi_penjamin p ON p.mptoid = a.mptoid AND p.ifirm_id = ifirm_id_ketentuan
           JOIN mst_persentase_tarif_operasi_d b ON b.mptoid = a.mptoid
           WHERE (a.fgid = fgid_ketentuan OR a.fgid IS NULL)
-            AND (a.ifirm_id = ifirm_id_ketentuan OR a.ifirm_id IS NULL)
-          GROUP BY a.mptoid
-          ORDER BY (a.ifirm_id IS NOT NULL) DESC, (a.fgid IS NOT NULL) DESC
+            AND (a.is_semua_penjamin OR p.ifirm_id IS NOT NULL)
+          GROUP BY a.mptoid, p.ifirm_id
+          ORDER BY (p.ifirm_id IS NOT NULL) DESC, (a.fgid IS NOT NULL) DESC
           LIMIT 1;
 
           -- tipe 2 (SUM kamar x 85%) & tindakan > 1 => tagihan kamar digabung 1 baris

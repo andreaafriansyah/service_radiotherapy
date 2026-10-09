@@ -72,3 +72,41 @@ COMMENT ON COLUMN mst_persentase_tarif_operasi_log.create_time IS 'waktu perubah
 
 CREATE INDEX idx_mst_persentase_tarif_operasi_log_mptoid ON mst_persentase_tarif_operasi_log (mptoid);
 -- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END
+
+-- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] START
+-- REVISI 2026-10-09: multi penjamin per setting (jalankan setelah revisi 2026-10-08)
+-- 1 penjamin hanya boleh terdaftar di 1 setting (unique ifirm_id)
+
+-- 1. header: penanda setting untuk semua penjamin (ALL)
+ALTER TABLE mst_persentase_tarif_operasi ADD COLUMN is_semua_penjamin boolean NOT NULL DEFAULT TRUE;
+COMMENT ON COLUMN mst_persentase_tarif_operasi.is_semua_penjamin IS 'TRUE = berlaku untuk semua penjamin (ALL), FALSE = hanya penjamin di mst_persentase_tarif_operasi_penjamin';
+
+-- 2. daftar penjamin per setting
+CREATE TABLE mst_persentase_tarif_operasi_penjamin (
+  mptopid  serial PRIMARY KEY,
+  mptoid   integer NOT NULL REFERENCES mst_persentase_tarif_operasi(mptoid) ON DELETE CASCADE,
+  ifirm_id integer NOT NULL REFERENCES insurance_firm(ifirm_id),
+  CONSTRAINT uq_mst_persentase_tarif_operasi_penjamin_ifirm UNIQUE (ifirm_id)
+);
+ALTER TABLE mst_persentase_tarif_operasi_penjamin OWNER TO terakorp;
+
+COMMENT ON TABLE mst_persentase_tarif_operasi_penjamin IS 'Daftar penjamin per setting ketentuan biaya operasi (1 penjamin hanya di 1 setting)';
+COMMENT ON COLUMN mst_persentase_tarif_operasi_penjamin.mptoid IS 'FK mst_persentase_tarif_operasi.mptoid';
+COMMENT ON COLUMN mst_persentase_tarif_operasi_penjamin.ifirm_id IS 'FK insurance_firm.ifirm_id';
+
+CREATE INDEX idx_mst_persentase_tarif_operasi_penjamin_mptoid ON mst_persentase_tarif_operasi_penjamin (mptoid);
+
+-- 3. migrasi data lama (1 penjamin di header => tabel penjamin)
+INSERT INTO mst_persentase_tarif_operasi_penjamin (mptoid, ifirm_id)
+SELECT mptoid, ifirm_id FROM mst_persentase_tarif_operasi WHERE ifirm_id IS NOT NULL;
+
+UPDATE mst_persentase_tarif_operasi SET is_semua_penjamin = (ifirm_id IS NULL);
+
+-- 4. unique lama (fgid, ifirm_id) diganti: setting "semua penjamin" hanya 1 per group tarif
+DROP INDEX uq_mst_persentase_tarif_operasi_fg_ifirm;
+CREATE UNIQUE INDEX uq_mst_persentase_tarif_operasi_fg_semua_penjamin
+  ON mst_persentase_tarif_operasi (COALESCE(fgid, -1)) WHERE is_semua_penjamin;
+
+-- 5. kolom penjamin tunggal tidak dipakai lagi
+ALTER TABLE mst_persentase_tarif_operasi DROP COLUMN ifirm_id;
+-- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END

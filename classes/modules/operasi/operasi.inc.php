@@ -8083,7 +8083,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
     } /*}}}*/
 
     // FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] START
-    /* ---------------- Setup Ketentuan Persentase Tarif Operasi ---------------- */
+    /* ---------------- Setup Ketentuan Biaya Operasi (persentase tarif operasi) ---------------- */
 
     /** Tim operasi yang dipakai (odcid 1-5) urut no_urut: array(odcid => description) */
     private function get_tim_persentase_tarif_operasi($base) /*{{{*/
@@ -8140,7 +8140,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
       $this->assign_tim_persentase_tarif_operasi($base, $tpl, $tim_operasi);
 
       $tpl->assign(array(
-        'TITLE'           => $base->getLang('Setup Ketentuan Persentase Tarif Operasi'),
+        'TITLE'           => $base->getLang('Setup Ketentuan Biaya Operasi'),
         'NO'              => $base->getLang('No'),
         'GROUP_TARIF'     => $base->getLang('Nama Group Tarif'),
         'PENJAMIN'        => $base->getLang('Nama Penjamin'),
@@ -8160,22 +8160,32 @@ $sql_cb = "select ttname,ttid from tariff_type";
         2 => $base->getLang('Total Kamar 85%'),
       );
       $label_kriteria = array(
-        1 => $base->getLang('Satu Sayatan'),
+        1 => $base->getLang('Sayatan Sama'),
         0 => $base->getLang('Beda Sayatan'),
       );
 
-      $sql = "SELECT a.mptoid, a.persentase_kamar, a.tipe_tarif_kamar,
+      // daftar penjamin per setting (multi penjamin), 1 query
+      $nama_penjamin_ketentuan = array();
+      $rs_penjamin = $base->dbquery("SELECT p.mptoid, STRING_AGG(c.ifirm_name, '\n' ORDER BY LOWER(c.ifirm_name)) AS daftar_penjamin
+                                     FROM mst_persentase_tarif_operasi_penjamin p
+                                     JOIN insurance_firm c ON c.ifirm_id = p.ifirm_id
+                                     GROUP BY p.mptoid");
+      while (!$rs_penjamin->EOF)
+      {
+        $nama_penjamin_ketentuan[$rs_penjamin->fields['mptoid']] = $rs_penjamin->fields['daftar_penjamin'];
+        $rs_penjamin->movenext();
+      }
+
+      $sql = "SELECT a.mptoid, a.persentase_kamar, a.tipe_tarif_kamar, a.is_semua_penjamin,
                      COALESCE(b.fgname, 'ALL') AS fgname,
-                     COALESCE(c.ifirm_name, 'ALL') AS ifirm_name,
                      COALESCE(a.modify_time, a.create_time) AS waktu_diubah,
                      e.name_real AS nama_pengubah,
                      d.odcid, d.persentase, d.is_sayatan, d.tindakan_ke
               FROM mst_persentase_tarif_operasi a
               LEFT JOIN firm_group b ON a.fgid = b.fgid
-              LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
               LEFT JOIN person e ON e.pid = COALESCE(a.modify_id, a.create_id)
               LEFT JOIN mst_persentase_tarif_operasi_d d ON a.mptoid = d.mptoid
-              ORDER BY b.fgname NULLS FIRST, c.ifirm_name NULLS FIRST, a.mptoid";
+              ORDER BY b.fgname NULLS FIRST, a.is_semua_penjamin DESC, a.mptoid";
       $rs = $base->dbquery($sql);
 
       // pivot: header per mptoid + persentase[is_sayatan][tindakan_ke][odcid]
@@ -8187,7 +8197,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
         {
           $data_ketentuan[$mptoid] = array(
             'fgname'           => $rs->fields['fgname'],
-            'ifirm_name'       => $rs->fields['ifirm_name'],
+            'ifirm_name'       => ($rs->fields['is_semua_penjamin'] == 't' || !isset($nama_penjamin_ketentuan[$mptoid])) ? 'ALL' : $nama_penjamin_ketentuan[$mptoid],
             'tipe_tarif_kamar' => $rs->fields['tipe_tarif_kamar'],
             'persentase_kamar' => $rs->fields['persentase_kamar'],
             'waktu_diubah'     => $rs->fields['waktu_diubah'],
@@ -8242,7 +8252,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
             {
               $row['VCELL_HEADER'] = '<td rowspan="'.$jumlah_baris_header.'" align="right" valign="top"><b>'.$no.'</b></td>'
                                    . '<td rowspan="'.$jumlah_baris_header.'" valign="top"><b>'.htmlspecialchars($ketentuan['fgname']).'</b></td>'
-                                   . '<td rowspan="'.$jumlah_baris_header.'" valign="top"><b>'.htmlspecialchars($ketentuan['ifirm_name']).'</b></td>';
+                                   . '<td rowspan="'.$jumlah_baris_header.'" valign="top"><b>'.nl2br(htmlspecialchars($ketentuan['ifirm_name'])).'</b></td>';
               // ketentuan kamar boleh tidak di-setting (trigger memakai 100%)
               $is_kamar_disetting = isset($label_tipe_kamar[$ketentuan['tipe_tarif_kamar']]);
               $row['VCELL_KAMAR']  = '<td rowspan="'.$jumlah_baris_header.'" valign="top">'.($is_kamar_disetting ? $label_tipe_kamar[$ketentuan['tipe_tarif_kamar']] : '-').'</td>'
@@ -8293,14 +8303,13 @@ $sql_cb = "select ttname,ttid from tariff_type";
       $this->assign_tim_persentase_tarif_operasi($base, $tpl, $tim_operasi);
 
       $fgid             = '';
-      $ifirm_id         = '';
       $tipe_tarif_kamar = '';
       $persentase_kamar = '';
       $data_persentase  = array();
 
       if ($act == 'edit' && $mptoid > 0)
       {
-        $sql = "SELECT a.fgid, a.ifirm_id, a.tipe_tarif_kamar, a.persentase_kamar,
+        $sql = "SELECT a.fgid, a.tipe_tarif_kamar, a.persentase_kamar,
                        d.odcid, d.persentase, d.is_sayatan, d.tindakan_ke
                 FROM mst_persentase_tarif_operasi a
                 LEFT JOIN mst_persentase_tarif_operasi_d d ON a.mptoid = d.mptoid
@@ -8313,7 +8322,6 @@ $sql_cb = "select ttname,ttid from tariff_type";
         }
 
         $fgid             = $rs->fields['fgid'];
-        $ifirm_id         = $rs->fields['ifirm_id'];
         $tipe_tarif_kamar = $rs->fields['tipe_tarif_kamar'];
         $persentase_kamar = $this->format_persentase_tarif_operasi($rs->fields['persentase_kamar']);
 
@@ -8339,26 +8347,34 @@ $sql_cb = "select ttname,ttid from tariff_type";
                                   ORDER BY urutan, fgname");
       $cb_group = $rs_group->getMenu2('fgid', $fgid, false, false, 0, 'id="fgid" class="textbox"');
 
-      $sql_penjamin = "SELECT 'ALL' AS ifirm_name, '' AS ifirm_id";
-      if ($ifirm_id != '')
+      // multi penjamin: kosong = semua penjamin (ALL); saat edit option terpilih di-prefill
+      $penjamin_terpilih = array();
+      $rs_penjamin = $base->dbquery("SELECT c.ifirm_name, c.ifirm_id::varchar AS ifirm_id
+                                     FROM mst_persentase_tarif_operasi_penjamin p
+                                     JOIN insurance_firm c ON c.ifirm_id = p.ifirm_id
+                                     WHERE p.mptoid = ".(int)$mptoid."
+                                     ORDER BY LOWER(c.ifirm_name)");
+      while (!$rs_penjamin->EOF)
       {
-        $sql_penjamin .= " UNION ALL SELECT ifirm_name, ifirm_id::varchar FROM insurance_firm WHERE ifirm_id = ".(int)$ifirm_id;
+        $penjamin_terpilih[] = $rs_penjamin->fields['ifirm_id'];
+        $rs_penjamin->movenext();
       }
-      $rs_penjamin = $base->dbquery($sql_penjamin);
-      $cb_penjamin = $rs_penjamin->getMenu2('ifirm_id', $ifirm_id, false, false, 0, 'id="ifirm_id" class="textbox"');
+      $rs_penjamin->movefirst();
+      $cb_penjamin = $rs_penjamin->getMenu2('ifirm_id', $penjamin_terpilih, false, true, 0, 'id="ifirm_id" class="textbox"');
 
       $rs_tipe_kamar = $base->dbquery("SELECT '".$base->getLang('150% x tarif kamar OK yang tertinggi')."' AS tipe_name, '1' AS tipe_tarif_kamar
                                        UNION ALL SELECT '".$base->getLang('Total Kamar 85%')."', '2'");
       $cb_tipe_kamar = $rs_tipe_kamar->getMenu2('tipe_tarif_kamar', $tipe_tarif_kamar, true, false, 0, 'id="tipe_tarif_kamar" class="textbox"');
 
       $tpl->assign(array(
-        'TITLE'           => ($act == 'edit') ? $base->getLang('Edit Setup Ketentuan Persentase Tarif Operasi') : $base->getLang('Tambah Setup Ketentuan Persentase Tarif Operasi'),
+        'TITLE'           => ($act == 'edit') ? $base->getLang('Edit Setup Ketentuan Biaya Operasi') : $base->getLang('Tambah Setup Ketentuan Biaya Operasi'),
         'GROUP_TARIF'     => $base->getLang('Group Tarif'),
         'PENJAMIN'        => $base->getLang('Penjamin'),
         'KETENTUAN_KAMAR' => $base->getLang('Ketentuan Kamar Operasi'),
         'KAMAR_OK'        => $base->getLang('Kamar OK'),
         'TINDAKAN_KE'     => $base->getLang('Tindakan Ke'),
-        'SATU_SAYATAN'    => $base->getLang('Satu Sayatan'),
+        'SATU_SAYATAN'    => $base->getLang('Sayatan Sama'),
+        'PENJAMIN_ALL'    => $base->getLang('ALL (semua penjamin)'),
         'BEDA_SAYATAN'    => $base->getLang('Beda Sayatan'),
         'BATAL'           => $base->getLang('Batal'),
         'SIMPAN'          => $base->getLang('Simpan'),
@@ -8400,47 +8416,101 @@ $sql_cb = "select ttname,ttid from tariff_type";
       $this->tpl =& $tpl;
     } /*}}}*/
 
-    /** Cek kombinasi group tarif + penjamin sudah dipakai (selain mptoid sendiri) */
-    private function is_duplikat_persentase_tarif_operasi($base, $fgid, $ifirm_id, $mptoid) /*{{{*/
+    /** Normalisasi input multi penjamin (array dari get_var tidak tersanitasi) => array integer unik > 0 */
+    private function ambil_daftar_penjamin_persentase_tarif_operasi($input_ifirm_id) /*{{{*/
     {
-      $sql = "SELECT COUNT(*) FROM mst_persentase_tarif_operasi
-              WHERE COALESCE(fgid, -1) = ".(($fgid === null) ? -1 : (int)$fgid)."
-                AND COALESCE(ifirm_id, -1) = ".(($ifirm_id === null) ? -1 : (int)$ifirm_id)."
-                AND mptoid <> ".(int)$mptoid;
+      $daftar_ifirm_id = array();
+      if (!is_array($input_ifirm_id)) $input_ifirm_id = ($input_ifirm_id === '' || $input_ifirm_id === null) ? array() : array($input_ifirm_id);
 
-      return ($base->dbGetOne($sql) > 0);
+      foreach ($input_ifirm_id as $ifirm_id)
+      {
+        $ifirm_id = (int)$ifirm_id;
+        if ($ifirm_id > 0) $daftar_ifirm_id[$ifirm_id] = $ifirm_id;
+      }
+
+      return array_values($daftar_ifirm_id);
+    } /*}}}*/
+
+    /**
+     * Cek bentrok setting (selain mptoid sendiri), mengembalikan pesan ('' = aman):
+     * - penjamin kosong (ALL): setting ALL penjamin hanya boleh 1 per group tarif
+     * - penjamin dipilih: 1 penjamin hanya boleh di 1 setting & harus sesuai group tarif yang dipilih
+     */
+    private function cek_bentrok_persentase_tarif_operasi($base, $fgid, $daftar_ifirm_id, $mptoid) /*{{{*/
+    {
+      $mptoid = (int)$mptoid;
+
+      if (count($daftar_ifirm_id) == 0)
+      {
+        $sql = "SELECT COUNT(*) FROM mst_persentase_tarif_operasi
+                WHERE is_semua_penjamin
+                  AND COALESCE(fgid, -1) = ".(($fgid === null) ? -1 : (int)$fgid)."
+                  AND mptoid <> ".$mptoid;
+
+        return ($base->dbGetOne($sql) > 0) ? $base->getLang('Ketentuan untuk Group Tarif tersebut dengan penjamin ALL sudah ada.') : '';
+      }
+
+      $rs = $base->dbquery("SELECT c.ifirm_name,
+                                   (p.mptoid IS NOT NULL) AS is_terpakai,
+                                   COALESCE(g.fgname, 'ALL') AS fgname_terpakai,
+                                   ".(($fgid === null) ? "FALSE" : "(c.fgid <> ".(int)$fgid.")")." AS is_beda_group
+                            FROM insurance_firm c
+                            LEFT JOIN mst_persentase_tarif_operasi_penjamin p ON p.ifirm_id = c.ifirm_id AND p.mptoid <> ".$mptoid."
+                            LEFT JOIN mst_persentase_tarif_operasi h ON h.mptoid = p.mptoid
+                            LEFT JOIN firm_group g ON g.fgid = h.fgid
+                            WHERE c.ifirm_id IN (".implode(',', $daftar_ifirm_id).")
+                            ORDER BY LOWER(c.ifirm_name)");
+
+      $penjamin_terpakai   = array();
+      $penjamin_beda_group = array();
+      while (!$rs->EOF)
+      {
+        if ($rs->fields['is_terpakai'] == 't') $penjamin_terpakai[] = $rs->fields['ifirm_name'].' (Group '.$rs->fields['fgname_terpakai'].')';
+        if ($rs->fields['is_beda_group'] == 't') $penjamin_beda_group[] = $rs->fields['ifirm_name'];
+        $rs->movenext();
+      }
+
+      $pesan = array();
+      if (count($penjamin_terpakai) > 0)   $pesan[] = $base->getLang('Penjamin sudah dipakai di setting lain').': '.implode(', ', $penjamin_terpakai);
+      if (count($penjamin_beda_group) > 0) $pesan[] = $base->getLang('Penjamin tidak sesuai Group Tarif').': '.implode(', ', $penjamin_beda_group);
+
+      return implode('. ', $pesan);
     } /*}}}*/
 
     function sub_ajax_cek_duplikat_persentase_tarif_operasi($base) /*{{{*/
     {
-      $fgid     = $this->get_var('fgid', 0, 'int');
-      $ifirm_id = $this->get_var('ifirm_id', 0, 'int');
-      $mptoid   = $this->get_var('mptoid', 0, 'int');
+      $fgid            = $this->get_var('fgid', 0, 'int');
+      $mptoid          = $this->get_var('mptoid', 0, 'int');
+      $daftar_ifirm_id = $this->ambil_daftar_penjamin_persentase_tarif_operasi($this->get_var('ifirm_id', array(), ''));
 
-      $is_duplikat = $this->is_duplikat_persentase_tarif_operasi($base, ($fgid > 0) ? $fgid : null, ($ifirm_id > 0) ? $ifirm_id : null, $mptoid);
+      $pesan_bentrok = $this->cek_bentrok_persentase_tarif_operasi($base, ($fgid > 0) ? $fgid : null, $daftar_ifirm_id, $mptoid);
 
       header('Content-Type: application/json');
-      exit(json_encode(array('exists' => $is_duplikat)));
+      exit(json_encode(array('exists' => ($pesan_bentrok != ''), 'pesan' => $pesan_bentrok)));
     } /*}}}*/
 
     function sub_ajax_penjamin_persentase_tarif_operasi($base) /*{{{*/
     {
       $fgid    = $this->get_var('fgid', 0, 'int');
+      $mptoid  = $this->get_var('mptoid', 0, 'int');
       $keyword = trim($this->get_var('q', '', 'txt'));
 
       $filter_penjamin = '';
       if ($fgid > 0) $filter_penjamin .= " AND a.fgid = ".$fgid;
       if ($keyword != '') $filter_penjamin .= " AND a.ifirm_name ILIKE '%".$keyword."%'";
 
+      // penjamin yang sudah dipakai setting lain tidak ditampilkan (1 penjamin = 1 setting)
       $rs = $base->dbquery("SELECT a.ifirm_id, a.ifirm_name
-                            FROM insurance_firm a, firm_type b
-                            WHERE a.is_valid = 't' AND b.is_cc = 'f' AND a.is_penjamin = 't' AND a.ftid = b.ftid
+                            FROM insurance_firm a
+                            JOIN firm_type b ON b.ftid = a.ftid
+                            LEFT JOIN mst_persentase_tarif_operasi_penjamin p ON p.ifirm_id = a.ifirm_id AND p.mptoid <> ".$mptoid."
+                            WHERE a.is_valid = 't' AND b.is_cc = 'f' AND a.is_penjamin = 't'
                               AND a.status_aktif = 't' AND a.end_date >= now() ".$filter_penjamin."
+                              AND p.mptopid IS NULL
                             ORDER BY LOWER(a.ifirm_name)
                             LIMIT 50");
 
       $results = array();
-      if ($keyword == '') $results[] = array('id' => '', 'text' => 'ALL');
       while (!$rs->EOF)
       {
         $results[] = array('id' => (int)$rs->fields['ifirm_id'], 'text' => $rs->fields['ifirm_name']);
@@ -8461,7 +8531,10 @@ $sql_cb = "select ttname,ttid from tariff_type";
               SELECT a.mptoid, '".($aksi == 'hapus' ? 'hapus' : 'edit')."',
                      jsonb_build_object(
                        'fgid', a.fgid,
-                       'ifirm_id', a.ifirm_id,
+                       'is_semua_penjamin', a.is_semua_penjamin,
+                       'penjamin', (SELECT jsonb_agg(p.ifirm_id ORDER BY p.ifirm_id)
+                                    FROM mst_persentase_tarif_operasi_penjamin p
+                                    WHERE p.mptoid = a.mptoid),
                        'tipe_tarif_kamar', a.tipe_tarif_kamar,
                        'persentase_kamar', a.persentase_kamar,
                        'create_id', a.create_id,
@@ -8516,13 +8589,15 @@ $sql_cb = "select ttname,ttid from tariff_type";
       }
 
       $fgid             = $this->get_var('fgid', 0, 'int');
-      $ifirm_id         = $this->get_var('ifirm_id', 0, 'int');
       $tipe_tarif_kamar = $this->get_var('tipe_tarif_kamar', 0, 'int');
       $persentase_kamar = $this->get_var('persentase_kamar', 0, 'float');
       $input_persentase = $this->get_var('persentase', array(), '');
 
-      $fgid     = ($fgid > 0) ? $fgid : null;
-      $ifirm_id = ($ifirm_id > 0) ? $ifirm_id : null;
+      $fgid = ($fgid > 0) ? $fgid : null;
+
+      // multi penjamin: kosong = semua penjamin (ALL)
+      $daftar_ifirm_id   = $this->ambil_daftar_penjamin_persentase_tarif_operasi($this->get_var('ifirm_id', array(), ''));
+      $is_semua_penjamin = (count($daftar_ifirm_id) == 0);
 
       // ketentuan kamar operasi tidak wajib: kosong => NULL (trigger memakai 100%)
       if (!in_array($tipe_tarif_kamar, array(1, 2)))
@@ -8531,9 +8606,10 @@ $sql_cb = "select ttname,ttid from tariff_type";
         $persentase_kamar = null;
       }
 
-      if ($this->is_duplikat_persentase_tarif_operasi($base, $fgid, $ifirm_id, ($act == 'edit') ? $mptoid : 0))
+      $pesan_bentrok = $this->cek_bentrok_persentase_tarif_operasi($base, $fgid, $daftar_ifirm_id, ($act == 'edit') ? $mptoid : 0);
+      if ($pesan_bentrok != '')
       {
-        die("<script language='javascript'>alert('".$base->getLang('Ketentuan untuk Group Tarif dan Penjamin tersebut sudah ada.')."');history.back();</script>");
+        die("<script language='javascript'>alert('".str_replace(array("\\", "'"), array("\\\\", "\\'"), $pesan_bentrok)."');history.back();</script>");
       }
 
       if ($tipe_tarif_kamar !== null && $persentase_kamar <= 0)
@@ -8564,9 +8640,9 @@ $sql_cb = "select ttname,ttid from tariff_type";
       $base->db->beginTrans();
 
       $record = array();
-      $record['fgid']             = $fgid;
-      $record['ifirm_id']         = $ifirm_id;
-      $record['tipe_tarif_kamar'] = $tipe_tarif_kamar;
+      $record['fgid']              = $fgid;
+      $record['is_semua_penjamin'] = $is_semua_penjamin ? 't' : 'f';
+      $record['tipe_tarif_kamar']  = $tipe_tarif_kamar;
       $record['persentase_kamar'] = ($persentase_kamar === null) ? null : $persentase_kamar / 100;
 
       if ($act == 'edit')
@@ -8613,6 +8689,21 @@ $sql_cb = "select ttname,ttid from tariff_type";
                        ON CONFLICT (mptoid, odcid, is_sayatan, tindakan_ke)
                        DO UPDATE SET persentase = EXCLUDED.persentase";
         $ok = $base->dbquery($sql_detail);
+      }
+
+      // daftar penjamin: dihapus lalu disimpan ulang dalam 1 query
+      if ($ok && $act == 'edit')
+      {
+        $ok = $base->dbquery("DELETE FROM mst_persentase_tarif_operasi_penjamin WHERE mptoid = ".$mptoid);
+      }
+      if ($ok && !$is_semua_penjamin)
+      {
+        $values_penjamin = array();
+        foreach ($daftar_ifirm_id as $ifirm_id)
+        {
+          $values_penjamin[] = "(".$mptoid.", ".$ifirm_id.")";
+        }
+        $ok = $base->dbquery("INSERT INTO mst_persentase_tarif_operasi_penjamin (mptoid, ifirm_id) VALUES ".implode(", ", $values_penjamin));
       }
 
       if (!$ok)

@@ -13,6 +13,13 @@
 #form_persentase_tarif_operasi .select2-results{
 	font-size: 80%;
 }
+#form_persentase_tarif_operasi .select2-container--default .select2-selection--multiple{
+	padding-left: 5px !important;
+}
+/* judul kolom tabel rata tengah */
+#form_persentase_tarif_operasi table.typ1 thead th{
+	text-align: center;
+}
 </style>
 <div class="general-container">
 
@@ -116,14 +123,16 @@
 	var persentaseKamarDefault = { '1': 150, '2': 85 };
 	var isSudahDivalidasi = false;
 
+	// multi penjamin: kosong = semua penjamin (ALL)
 	jQuery('#ifirm_id').select2({
 		width: '100%',
+		placeholder: '{PENJAMIN_ALL}',
 		ajax: {
 			url: 'index.php?mod=list_pasien_operas_noheader&cmd=ajax_penjamin_persentase_tarif_operasi&{SID}',
 			dataType: 'json',
 			delay: 250,
 			data: function (params) {
-				return { q: params.term || '', fgid: jQuery('#fgid').val() };
+				return { q: params.term || '', fgid: jQuery('#fgid').val(), mptoid: jQuery('#mptoid').val() };
 			},
 			processResults: function (data) {
 				return { results: data.results || [], pagination: { more: false } };
@@ -131,9 +140,9 @@
 		}
 	});
 
-	// ganti group tarif -> penjamin kembali ke ALL
+	// ganti group tarif -> pilihan penjamin dikosongkan (ALL)
 	jQuery('#fgid').change(function(){
-		jQuery('#ifirm_id').empty().append(new Option('ALL', '', true, true)).trigger('change');
+		jQuery('#ifirm_id').empty().trigger('change');
 	});
 
 	// ketentuan kamar tidak wajib: kosong -> kamar OK dikosongkan & dinonaktifkan (trigger memakai 100%)
@@ -171,7 +180,7 @@
 			return false;
 		}
 
-		// cek kombinasi group tarif + penjamin sudah dipakai
+		// cek bentrok: ALL per group tarif sudah ada / penjamin sudah dipakai setting lain / beda group tarif
 		var form = this;
 		jQuery('#btn_simpan').prop('disabled', true);
 		jQuery.ajax({
@@ -181,7 +190,7 @@
 			data: { fgid: jQuery('#fgid').val(), ifirm_id: jQuery('#ifirm_id').val(), mptoid: jQuery('#mptoid').val() },
 			success: function (data) {
 				if (data.exists) {
-					alert('Ketentuan untuk Group Tarif dan Penjamin tersebut sudah ada.');
+					alert(data.pesan);
 					jQuery('#btn_simpan').prop('disabled', false);
 					return;
 				}
