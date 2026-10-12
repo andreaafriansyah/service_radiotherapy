@@ -2386,7 +2386,10 @@ class view_bill extends kasir
 			// END - diskon promo (untuk yang belum save draft)
 						
 			// untuk yang dari tombol set diskon
-            if($from_set_disc == 1 && $total_harga != 0)
+            // BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+            // baris diskon campuran ('c') diatur dari modul pasien, tidak boleh ditimpa set diskon kasir
+            if($from_set_disc == 1 && $total_harga != 0 && $bill_type != 'c')
+            // BG-245872-TC105634-jurnal_diskon_campuran[AI] END
             {
                 if($set_disc_type == 'disc_total')
                 {
@@ -2514,6 +2517,9 @@ class view_bill extends kasir
 				'UNIT'				=> floatval($rs->fields['numcount']),
 				'THARGA'			=> $total_harga,
 				'DISCOUNT_TYPE'		=> $bill_type,
+				// BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+				'OPT_DISC_CAMPURAN'	=> ($bill_type == 'c') ? '<option value="c">Discount Campuran</option>' : '',
+				// BG-245872-TC105634-jurnal_diskon_campuran[AI] END
 				'DISCOUNT_P'		=> $discount_p, 
 				'DISCOUNT_RP'		=> $discount,
 				'DISCOUNT_RP_ORIG'	=> $discount_orig,
@@ -5326,6 +5332,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p, 
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
@@ -5468,6 +5475,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p, 
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
@@ -6815,6 +6823,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p,
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
