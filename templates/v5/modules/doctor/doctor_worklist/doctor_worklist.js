@@ -1240,7 +1240,7 @@ var DoctorWorklist = {
       dataType: 'JSON',
       success: function(d){
         if ( d.success ) {
-          $('#myModal').modal('hide');
+          DoctorWorklist.closeModal()
           $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
           DoctorWorklist.updateDatatable('soap_verif');
           DoctorWorklist.getVerifikasiDashboard();
@@ -1261,7 +1261,7 @@ var DoctorWorklist = {
       dataType: 'JSON',
       success: function(d){
         if ( d.success ) {
-          $('#myModal').modal('hide');
+          DoctorWorklist.closeModal()
           $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
           DoctorWorklist.updateDatatable('dokumen_verif');
           DoctorWorklist.getVerifikasiDashboard();
@@ -1330,7 +1330,7 @@ var DoctorWorklist = {
 
   _refreshAfterSbarAction: function(){
     DoctorWorklist._pendingSbarButtons = null; // QC: sudah berhasil, batalkan auto re-enable saat modal ditutup
-    $('#myModal').modal('hide');
+    DoctorWorklist.closeModal()
     if ( DoctorWorklist._currentSbarRegpid ) DoctorWorklist.showSbarBelumVerif(DoctorWorklist._currentSbarRegpid);
     DoctorWorklist.updateDatatable('sbar');
     DoctorWorklist.getVerifikasiDashboard();
