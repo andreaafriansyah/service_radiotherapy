@@ -1807,8 +1807,19 @@ $('#tabResume .resume-content').load(
           dataType: 'JSON',
           success : function(d) {
 	    console.log(d,'wkwkwk');
-            if (d.count > 0) {
+            /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START:
+               draft grup 'plain' hanya dipakai SOAP Perawat. Untuk dokter/admin draft itu
+               diabaikan di setSoapValue(), jadi popup-nya jangan dimunculkan kalau isinya
+               cuma draft 'plain' -> tombol "Lanjutkan" tidak akan melakukan apa pun. */
+            var grup_temp = d.data ? Object.keys(d.data) : [];
+
+            if ( IS_ADMIN || !IS_PERAWAT ) {
+              grup_temp = grup_temp.filter(function(g){ return g != 'plain'; });
+            }
+
+            if (grup_temp.length > 0) {
               openModal('tplWarningTempData');
+            /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END */
             } else {
 	      if(TIDAK_ADA_ALERGI == 't'){
            	$('.no-alergic').trigger('click');
@@ -6804,8 +6815,16 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
           $.each(data, function(k,v) {
 
             /* s : myTask : Fitur Save Temporary SOAP Perawat */
+            /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START:
+               draft grup 'plain' = format SOAP Perawat. Dulu dipaksa pindah ke tipe Perawat
+               untuk siapa pun, jadi dokter yang klik "Lanjutkan" pada popup draft ikut terlempar
+               ke SOAP Perawat. Sekarang pemaksaan ini hanya berlaku kalau user memang perawat,
+               sesuai pembagian peran di event klik tab SOAP. */
             if ( k == 'plain' )
             {
+              /* dokter / admin: lewati draft format Perawat, biarkan tipe SOAP tetap Dokter */
+              if ( IS_ADMIN || !IS_PERAWAT ) return;
+              /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END */
 
               /* set tipe SOAP jadi perawat */
               $('#tipe-soap').val('perawat');
