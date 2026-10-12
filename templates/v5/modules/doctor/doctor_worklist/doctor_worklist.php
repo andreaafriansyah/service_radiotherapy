@@ -1927,7 +1927,9 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     {
       $doctor_id = $this->S['userdata']->pid;
 
-      $allowed = ['out','inp','igd','sur','ref','onc','odc','rop','mcu','inp_all','pengganti','verifikasi']; // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: 'sbar' diganti 'verifikasi' (SBAR jadi sub-tab di dalam Verifikasi)
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: badge tab "Verifikasi" TIDAK lewat mekanisme ini lagi,
+      // supaya tidak ada 2 sumber data yang bisa saling timpa - lihat getVerifikasiDashboard() di JS (sumber tunggal, sudah terbukti jalan)
+      $allowed = ['out','inp','igd','sur','ref','onc','odc','rop','mcu','inp_all','pengganti'];
       $raw     = isset($_GET['types']) ? (array)$_GET['types'] : [];
       $types   = array_values(array_filter(array_map('trim', $raw), function($t) use ($allowed) {
         return in_array($t, $allowed);
@@ -1935,15 +1937,6 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 
       $data = [];
       foreach ($types as $type) {
-        // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
-        if ( $type == 'verifikasi' )
-        {
-          $countVerif = $this->_countVerifikasi($base, $doctor_id);
-          $data[$type] = $countVerif['total'];
-          continue;
-        }
-        // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
-
         switch ($type) {
           case 'out':
             $sql = "SELECT TRUE
