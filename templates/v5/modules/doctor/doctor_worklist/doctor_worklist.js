@@ -160,7 +160,7 @@ var DoctorWorklist = {
 			var sbarid  = $('#revisi_sbar_id').val();
 			var catatan = $('#revisi_sbar_catatan').val();
 			if ( $.trim(catatan) == '' ) {
-				$.bigBox({title: 'Warning', content: 'Catatan revisi tidak boleh kosong', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+				$.bigBox({title: 'Warning', content: 'Catatan revisi tidak boleh kosong', color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
 				return false;
 			}
 			DoctorWorklist.submitRevisiSbar(sbarid, catatan);
@@ -1196,7 +1196,7 @@ var DoctorWorklist = {
             rows += '<tr>'
                   + '<td>'+row.tanggal_label+'</td>'
                   + '<td>'+row.jumlah+'</td>'
-                  + '<td><button class="btn btn-primary btn-xs btn-posting-verif-tanggal" data-jenis="'+jenis+'" data-regpid="'+regpid+'" data-tanggal="'+row.tanggal+'" data-label="'+row.tanggal_label+'">POSTING</button></td>'
+                  + '<td><button class="btn btn-primary btn-xs btn-posting-verif-tanggal" data-jenis="'+jenis+'" data-regpid="'+regpid+'" data-tanggal="'+row.tanggal+'" data-label="'+row.tanggal_label+'">Verifikasi</button></td>'
                   + '</tr>';
           });
           if ( rows == '' ) rows = '<tr><td colspan="3">Tidak ada data yang perlu diverifikasi.</td></tr>';
@@ -1241,13 +1241,13 @@ var DoctorWorklist = {
       success: function(d){
         if ( d.success ) {
           $('#myModal').modal('hide');
-          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
           DoctorWorklist.updateDatatable('soap_verif');
           DoctorWorklist.getVerifikasiDashboard();
           DoctorWorklist.initGetNotification();
         } else {
           if ( $btn ) $btn.prop('disabled', false); // QC: aksi ditolak -> kembalikan tombol agar tidak macet
-          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
         }
       }
     });
@@ -1262,13 +1262,13 @@ var DoctorWorklist = {
       success: function(d){
         if ( d.success ) {
           $('#myModal').modal('hide');
-          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
           DoctorWorklist.updateDatatable('dokumen_verif');
           DoctorWorklist.getVerifikasiDashboard();
           DoctorWorklist.initGetNotification();
         } else {
           if ( $btn ) $btn.prop('disabled', false); // QC: aksi ditolak -> kembalikan tombol agar tidak macet
-          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
         }
       }
     });
@@ -1283,12 +1283,12 @@ var DoctorWorklist = {
       dataType: 'JSON',
       success: function(d){
         if ( d.success ) {
-          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
           DoctorWorklist._refreshAfterSbarAction();
         } else {
           // QC: aksi ditolak (misal sudah diverifikasi/direvisi sebelumnya) -> kembalikan tombol agar tidak macet
           if ( DoctorWorklist._pendingSbarButtons ) DoctorWorklist._pendingSbarButtons.prop('disabled', false);
-          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
         }
       }
     });
@@ -1317,12 +1317,12 @@ var DoctorWorklist = {
       dataType: 'JSON',
       success: function(d){
         if ( d.success ) {
-          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
           DoctorWorklist._refreshAfterSbarAction();
         } else {
           // QC: aksi ditolak (misal sudah diverifikasi/direvisi sebelumnya) -> kembalikan tombol agar tidak macet
           if ( DoctorWorklist._pendingSbarButtons ) DoctorWorklist._pendingSbarButtons.prop('disabled', false);
-          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
         }
       }
     });
