@@ -9,9 +9,13 @@
   <input type="button" value="Print" onclick="window.print();">
   <input type="button" name="Button"  value="Export to Excel" onclick="window.location.replace('?{LINK_EXCEL}');" />
 </div>
-<h1>{TITLE}</h1>
+<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+  {header_excel}
+  <div style="font-size:13pt;">{TITLE}</div>
+  <div style="font-size:11pt;">{PERIODE}</div>
+</div>
 <div class="print">
-  <table   cellspacing="0" width="100%" class="bordered">
+  <table   cellspacing="0" width="100%" class="bordered" style="font-family: 'Tw Cen MT', sans-serif; font-size: 8pt;">
     <tr>
       <th>No</th>
       <th>{TGL}</th>
