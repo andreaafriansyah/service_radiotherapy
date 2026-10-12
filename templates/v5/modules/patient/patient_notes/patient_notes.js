@@ -4663,6 +4663,11 @@ $(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #Btn
     /* s : myTask : Fitur Save Temporary SOAP Perawat */
     $(document).off('change', 'textarea[name="subjective"],textarea[name="objective"],textarea[name="assesment"],textarea[name="planning"],textarea[name="intruksi"]')
                .on('change','textarea[name="subjective"],textarea[name="objective"],textarea[name="assesment"],textarea[name="planning"],textarea[name="intruksi"]', function(){
+                  /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]:
+                     field SBAR jangan ikut tersimpan sebagai temp data SOAP Perawat,
+                     karena bikin tipe SOAP berubah jadi Perawat saat tab SOAP dibuka */
+                  if ( $(this).hasClass('comp_sbar') ) return;
+
                   var name = $(this).attr('name'),
                       val  = $(this).val();
                   PatientNotes.saveTempdata('plain', name, val);

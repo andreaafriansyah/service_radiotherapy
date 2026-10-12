@@ -762,7 +762,9 @@ function setupTidakAdaAlergi(el){
                           <div class="col-xs-12 sbar-field sbar-field-assesment">
                             <h5 class="text-primary no-margin font-sm"><i class="fa fa-stethoscope"></i> <strong>{{ASSESMENT}}</strong></h5>
                             <label class="textarea textarea-resizable">
-                              <textarea name="assesment" id="sbar_assesment" class="comp_sbar" rows="4"></textarea>
+                              <!-- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: name dibedakan dari SOAP (sebelumnya "assesment"),
+                                   karena bentrok dengan handler temp data SOAP -> tipe SOAP ikut berubah jadi Perawat setelah isi SBAR -->
+                              <textarea name="sbar_assesment" id="sbar_assesment" class="comp_sbar" rows="4"></textarea>
                             </label>
                           </div>
 
