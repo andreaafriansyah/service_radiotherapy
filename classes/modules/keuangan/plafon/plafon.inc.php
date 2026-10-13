@@ -528,7 +528,7 @@ class plafon extends Keuangan
 		$rs = $base->dbquery($sql);
 		
 		if($rs->EOF)
-			$tpl->assign('row','<tr><td colspan="8" align="center">'.$base->getLang('Data Kosong').'</td></tr>');
+			$tpl->assign('row','<tr><td colspan="8" align="center" class="table-content">'.$base->getLang('Data Kosong').'</td></tr>');
 
 		$no = 1;
 
