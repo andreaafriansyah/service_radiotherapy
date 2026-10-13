@@ -2694,14 +2694,25 @@ class view_bill extends kasir
 
 									 
 		   if($bprid){
-			$sql = "SELECT 
-        				COALESCE(bpr.from_regpid, bpr.regpid) AS regpids,
-        				bpr.amount_tax AS amount_tax_bpr,
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+			// asal item = registrasi paling awal di riwayat merge (merge > 1x), fallback ke from_regpid / regpid
+			$sql = "SELECT
+        				x.regpids,
+        				x.amount_tax_bpr,
         				rp.is_inpatient AS pasien_rawat_inap,
         				rp.current_dept_nr AS cek_dept
-    				FROM bill_patient_row bpr
-    				LEFT JOIN regpatient rp ON rp.regpid = COALESCE(bpr.from_regpid, bpr.regpid)
-    				WHERE bpr.bprid = $bprid";
+    				FROM (
+    					SELECT COALESCE((SELECT m.regpid_asal
+    									FROM bill_patient_row_merge m
+    									WHERE m.bprid = bpr.bprid
+    									ORDER BY m.bprmid
+    									LIMIT 1), bpr.from_regpid, bpr.regpid) AS regpids,
+    						bpr.amount_tax AS amount_tax_bpr
+    					FROM bill_patient_row bpr
+    					WHERE bpr.bprid = $bprid
+    				) x
+    				LEFT JOIN regpatient rp ON rp.regpid = x.regpids";
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
 
 			$rs = $base->dbQuery($sql);
 
