@@ -8633,7 +8633,7 @@ where xa.pengid  = xb.pengid
              LEFT JOIN dept_cost_center b ON (y.dccid = b.dccid)
              LEFT JOIN regpatient rp ON (y.regpid = rp.regpid)
              LEFT JOIN gl_ar_ap_jo gaaj ON gaaj.gajid = y.reff_id
-             LEFT JOIN gl_ap_ar gaa ON gaa.gaaid = gaaj.gaaid
+             LEFT JOIN gl_ap_ar gaa ON gaa.gaaid = a.reff_id
              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid > -1) i ON (rp.pid = i.pid)
 						 LEFT JOIN insurance_firm if ON ( CASE WHEN a.gttid = 21 THEN a.reff_id=if.ifirm_id
 						 										WHEN rp.ifirm_id IS NOT NULL AND a.gttid = 15 THEN y.other_id=if.ifirm_id
