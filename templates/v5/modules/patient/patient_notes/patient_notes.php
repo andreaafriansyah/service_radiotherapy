@@ -1115,9 +1115,11 @@
         die(json_encode(array('success'=>false, 'url'=>'', 'message'=>'Hanya DPJP registrasi ini yang dapat membuka SATUSEHAT RME.')));
       }
 
+      $emergency = $this->get_var('emergency', 0, 'int') == 1 ? 1 : 0;
+
       loadClass('modules.satusehat');
 
-      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/open', $pid, $reg_doctor_id, $regpid)));
+      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/open', $pid, $reg_doctor_id, $regpid, array('emergency' => $emergency))));
     }
 
     function sub_apiGetLogRevisi($base)

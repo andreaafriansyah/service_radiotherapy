@@ -736,36 +736,19 @@ var PatientNotes = {
 
     $(document).off('click','#ssrme_open').on('click','#ssrme_open',function(){
       var btn = $(this);
-      btn.prop('disabled', true);
 
-      $.ajax({
-        url: _PATH + '/modules/patient/patient_notes',
-        data: {cmd: 'apiRmeNasionalOpen', pid: PID, regpid: REGPID},
-        dataType: 'JSON',
-        error: function() {
-          btn.prop('disabled', false);
-          $.bigBox({
-            title : "Warning",
-            content : "Gagal menghubungi layanan RME Nasional",
-            color : "#E43C3A",
-            icon : "fa fa-warning shake animated"
-          });
-        },
-        success: function(d) {
-          btn.prop('disabled', false);
-
-          if ( d.success ) {
-            NewWindow(d.url, "ssrme", "1200", "1000", "yes");
-          } else {
-            $.bigBox({
-              title : "Warning",
-              content : d.message,
-              color : "#E43C3A",
-              icon : "fa fa-warning shake animated"
-            });
-          }
-        }
-      });
+      /* emergency dicentang: minta konfirmasi dulu */
+      if ( $('#ssrme_emergency').is(':visible') && $('#ssrme_emergency').is(':checked') ) {
+        $.SmartMessageBox({
+          title   : "Warning",
+          content : "Apakah anda yakin akan meminta SSRME emergency?",
+          buttons : "[Tidak][Ya]"
+        }, function (ButtonPress) {
+          if (ButtonPress == "Ya") PatientNotes.openRmeNasional(btn, 1);
+        });
+      } else {
+        PatientNotes.openRmeNasional(btn, 0);
+      }
     });
 
     // B: rencana_kontrol
@@ -4728,6 +4711,39 @@ $(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #Btn
     });
 
   }, // End initEvent
+
+  openRmeNasional: function(btn, emergency) {
+    btn.prop('disabled', true);
+
+    $.ajax({
+      url: _PATH + '/modules/patient/patient_notes',
+      data: {cmd: 'apiRmeNasionalOpen', pid: PID, regpid: REGPID, emergency: emergency},
+      dataType: 'JSON',
+      error: function() {
+        btn.prop('disabled', false);
+        $.bigBox({
+          title : "Warning",
+          content : "Gagal menghubungi layanan RME Nasional",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+      },
+      success: function(d) {
+        btn.prop('disabled', false);
+
+        if ( d.success ) {
+          NewWindow(d.url, "ssrme", "1200", "1000", "yes");
+        } else {
+          $.bigBox({
+            title : "Warning",
+            content : d.message,
+            color : "#E43C3A",
+            icon : "fa fa-warning shake animated"
+          });
+        }
+      }
+    });
+  },
 
   setValueSOAP: function(id, kategori, data) {
     var v = undefined;
