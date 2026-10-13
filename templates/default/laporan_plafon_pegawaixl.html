@@ -3,6 +3,7 @@
 .print table td {padding:4px;}
 .print table th {border: 1px solid #CCCCCC;text-transform:uppercase;}
 .print table td {border: 1px solid #CCCCCC;text-transform:uppercase;}
+.table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif;}
 </style>
 <div id="divButtons" class="print_function">
   <input name="doClose" type="button" id="doClose" value="Tutup"  onClick="window.close();">
@@ -15,32 +16,32 @@
   <div style="font-size:11pt;">{PERIODE}</div>
 </div>
 <div class="print">
-  <table   cellspacing="0" width="100%" class="bordered" style="font-family: 'Tw Cen MT', sans-serif; font-size: 8pt;">
+  <table cellspacing="0" width="100%" class="bordered">
     <tr>
-      <th>No</th>
-      <th>{TGL}</th>
-      <th>{RM}</th>
-      <th>{NamaPasien}</th>
-      <th>{Hubungan}</th>
-      <th>{Pegawai}</th>
-      <th>{BILL}</th>
-      <th>{TAGIHAN}</th>
+      <th class="table-content">No</th>
+      <th class="table-content">{TGL}</th>
+      <th class="table-content">{RM}</th>
+      <th class="table-content">{NamaPasien}</th>
+      <th class="table-content">{Hubungan}</th>
+      <th class="table-content">{Pegawai}</th>
+      <th class="table-content">{BILL}</th>
+      <th class="table-content">{TAGIHAN}</th>
     </tr>
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
-      <td align="right">{VNO}</td>
-      <td>{VTGL}</td>
-      <td align="center">{VRM}</td>
-      <td>{VPASIEN}</td>
-      <td align="center">{VHUBUNGAN}</td>
-      <td>{VPEGAWAI}</td>
-      <td align="center">{VBILL}</td>
-      <td align="right">{VTAGIHAN}</td>
+      <td class="table-content" align="right">{VNO}</td>
+      <td class="table-content">{VTGL}</td>
+      <td class="table-content" align="center">{VRM}</td>
+      <td class="table-content">{VPASIEN}</td>
+      <td class="table-content" align="center">{VHUBUNGAN}</td>
+      <td class="table-content">{VPEGAWAI}</td>
+      <td class="table-content" align="center">{VBILL}</td>
+      <td class="table-content" align="right">{VTAGIHAN}</td>
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
     <tr class="green">
-      <td align="right" colspan="7" style="font-family: 'Tw Cen MT', sans-serif; font-size: 8pt;"><strong>Total Penggunaan {Plafon}</strong></td>
-      <td align="right" style="font-family: 'Tw Cen MT', sans-serif; font-size: 8pt;"><strong>{VTOTAL}</strong></td>
+      <td align="right" colspan="7"><strong class="table-content">Total Penggunaan {Plafon}</strong></td>
+      <td align="right"><strong class="table-content">{VTOTAL}</strong></td>
     </tr>
   </table>
 </div>
