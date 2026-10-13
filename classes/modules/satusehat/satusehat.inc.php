@@ -342,9 +342,10 @@ class SatuSehat extends Modules
    * @param int $pid
    * @param int $doctor_id
    * @param int $regpid
+   * @param array $extra_params parameter tambahan ke service, mis. array('emergency' => 1)
    * @return array
    */
-  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id, $regpid = 0)
+  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id, $regpid = 0, $extra_params = array())
   {
     try {
       $baseUrl = trim((string) $base->dbGetOne(
@@ -361,11 +362,11 @@ class SatuSehat extends Modules
         throw new Exception('Gagal membuat token akses layanan RME Nasional.');
       }
 
-      $params = array(
+      $params = array_merge(array(
         'pid'       => $pid,
         'doctor_id' => $doctor_id,
         'regpid'    => $regpid,
-      );
+      ), $extra_params);
 
       $response = self::sent_request($base, $endpoint, $params, 'POST', $baseUrl, false, $token);
     } catch (Exception $error) {
