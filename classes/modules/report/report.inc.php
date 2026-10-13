@@ -36749,7 +36749,7 @@ CASE
                 $rdid = $rs->fields['rdid'];
                 $id_perujuk_luar = $rs->fields['id_perujuk_luar'];
                 $keterangan = $rdid == '' ? '' : $base->dbGetone("SELECT deptname FROM referrer_dept WHERE rdid = ".$rdid);
-                $keterangan .= $rdid == '' ? '' : ' - '.$base->dbGetone("SELECT nama FROM perujuk_luar WHERE is_del <> 't' AND plid = ".$id_perujuk_luar);
+                $keterangan .= ($rdid == '' || $id_perujuk_luar == '') ? '' : ' - '.$base->dbGetone("SELECT nama FROM perujuk_luar WHERE is_del <> 't' AND plid = ".$id_perujuk_luar);
             }
 
             $tpl->assignDynamic('row', array(
