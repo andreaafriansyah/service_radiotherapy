@@ -501,6 +501,11 @@ function setupTidakAdaAlergi(el){
                       <a href="#tabImunisasi" data-toggle="tab" id="imunisasi-tab">{{Imunisasi}}</a>
                     </li>
                     <!-- FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END -->
+                    <!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] START -->
+                    <li>
+                      <a href="#tabEOC" data-toggle="tab" id="eoc-tab">{{Episode of Care}}</a>
+                    </li>
+                    <!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] END -->
                     <!-- <div style="float: right; display: {disp_next}">
                       <a href="index5.php#m/doctor/doctor_worklist/" class="btn btn-primary btn-md" rel="tooltip" data-placement="top" data-original-title="Next Patient" id="callPatient"><i class="fa fa-location-arrow"></i> Next Patient</a>
                     </div> -->
@@ -974,6 +979,80 @@ function setupTidakAdaAlergi(el){
                       <div class="margin-10v imunisasi-content"></div>
                     </div>
                     <!-- FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END -->
+
+                    <!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] START -->
+                    <div class="tab-pane" id="tabEOC">
+                      <form id="formEpisodeOfCareTab" class="smart-form">
+                        <input type="hidden" id="eoctab_initial_include" value="">
+                        <input type="hidden" id="eoctab_initial_jenis" value="">
+                        <input type="hidden" id="eoctab_initial_is_new" value="f">
+                        <div id="eoctab_warning_new" style="display:none; padding:8px 2rem; background:#fff3cd; border-bottom:1px solid #ffc107; font-size:12px; color:#856404;">
+                          &#9888; Episode aktif sebelumnya akan di-<strong>cancel</strong> dan episode baru akan dibuat.
+                        </div>
+                        <div style="display:flex; min-height:280px;">
+                          <div style="flex:0 0 40%; padding:1.5rem 2rem; border-right:1px solid #e5e5e5; box-sizing:border-box;">
+                            <header class="form-header">{{Episode Perawatan}}</header>
+                            <div style="margin-bottom:1rem;">
+                              <section>
+                                <label class="font-xs"><strong>{{Masukkan ke Episode Perawatan}}</strong></label>
+                                <div class="inline-group">
+                                  <label class="radio">
+                                    <input type="radio" name="eoctab_include" value="t"> <i></i>{{Ya}}
+                                  </label>
+                                  <label class="radio">
+                                    <input type="radio" name="eoctab_include" value="f" checked> <i></i>{{Tidak}}
+                                  </label>
+                                </div>
+                              </section>
+                            </div>
+                            <div style="display:none; margin-bottom:1rem;" id="sec_eoctab_jenis">
+                              <section>
+                                <label class="font-xs"><strong>{{Jenis Episode Perawatan}}</strong></label>
+                                <label class="select">
+                                  <select id="eoctab_jenis">
+                                    <option value="">-- {{Pilih Jenis}} --</option>
+                                  </select>
+                                  <i></i>
+                                </label>
+                              </section>
+                            </div>
+                            <div style="display:none; margin-bottom:1rem;" id="sec_eoctab_new">
+                              <section>
+                                <label class="font-xs"><strong>{{Episode Baru?}}</strong></label>
+                                <div class="inline-group">
+                                  <label class="radio">
+                                    <input type="radio" name="eoctab_is_new" value="t"> <i></i>{{Ya}}
+                                  </label>
+                                  <label class="radio">
+                                    <input type="radio" name="eoctab_is_new" value="f" checked> <i></i>{{Tidak}}
+                                  </label>
+                                </div>
+                              </section>
+                            </div>
+                            <div style="display:none; margin-bottom:1rem;" id="sec_eoctab_alasan">
+                              <section>
+                                <label class="font-xs">{{Alasan episode sebelumnya di-cancel}} <span style="color:#999;">({{opsional}})</span></label>
+                                <label class="textarea">
+                                  <textarea id="eoctab_alasan" rows="2" placeholder="Contoh: kehamilan baru, pasien kembali setelah lama..."></textarea>
+                                </label>
+                              </section>
+                            </div>
+                          </div>
+
+                          <div style="flex:1; padding:1.5rem 2rem; box-sizing:border-box; overflow:hidden;">
+                            <header class="form-header">{{Riwayat Episode}}</header>
+                            <p id="eoctab_timeline_placeholder" style="font-size:12px; color:#999; text-align:center; padding:20px 0; margin:0;">
+                              {{Pilih jenis untuk melihat riwayat episode perawatan}}
+                            </p>
+                            <div id="eoctab_timeline_container" style="display:none; max-height:300px; overflow-y:auto; width:100%;"></div>
+                          </div>
+                        </div>
+                        <footer>
+                          <button class="btn btn-primary" id="submit_formEpisodeOfCareTab" type="button">{{Simpan}}</button>
+                        </footer>
+                      </form>
+                    </div>
+                    <!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] END -->
 
                     <div class="tab-pane" id="tabTipeMpp">
                     </div>

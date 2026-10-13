@@ -12,6 +12,9 @@
     $(document).ready(function() {
         $('.pilih_coa').select2();
         $('#dgid').select2();
+        // BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+        $('#mteocid').select2();
+        // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
     });
 </script>
 
@@ -146,6 +149,16 @@
                     </span>
                 </div>
             </fieldset>
+             <!-- BG-238784-Penyesuaian_EOC_di_site_POC[AI] START -->
+            <fieldset class="thd">
+                <div>
+                    <label>{{Episode of Care}}</label>
+                    <span>
+                        {CB_EOC}
+                    </span>
+                </div>
+            </fieldset>
+            <!-- BG-238784-Penyesuaian_EOC_di_site_POC[AI] END -->
             <div class="clear-fix"></div>
             <fieldset class="thd">
               <div>

@@ -1078,6 +1078,106 @@
             $tpl->echoParsedPage();
         }/*}}}*/
 
+        // add by man
+        function askep_ppa($base, &$tpl)/*{{{*/
+        {
+            //combo buat tenaga medis by rino 
+            $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
+            $rs_tenaga = $base->dbquery($sql_tenaga);
+            $rs_tenaga2 = "";
+            while(!$rs_tenaga->EOF){
+                    $rs_tenaga2 .= '<option value="'.$rs_tenaga->fields['title'].'">'
+                        .$rs_tenaga->fields['title'].
+                    '</option>';
+                $rs_tenaga->movenext();
+            }
+            $rs_tenaga2 .= '<option value="dokter">Dokter</option>';
+                
+            // khusus
+            $slt_tegmed = "";
+            $sql_tegmed = "SELECT a.pid, a.name_real, b.title
+                        FROM person a 
+                        JOIN tenaga_medis b ON a.tmid = b.tmid
+                        WHERE a.tmid IN (15,16,17,18,20)
+                        UNION
+                        SELECT a.pid, a.nama AS name_real, 'dokter'
+                        FROM list_dokter_perawat a
+                        where a.is_doctor IS TRUE
+                        ORDER BY pid ASC;";
+            $rs_tegmed = $base->dbquery($sql_tegmed);
+            
+            while(!$rs_tegmed->EOF){
+                $slt_tegmed .= '<option value="'.$rs_tegmed->fields['pid'].'" 
+                            data-title="'.$rs_tegmed->fields['title'].'">'
+                            .$rs_tegmed->fields['name_real'].
+                        '</option>';	
+            $rs_tegmed->movenext();
+            }
+        
+
+            $tpl->Assign(array(
+                'opt_khusus_new' => $slt_tegmed,
+                'COM_TENAGA_MEDIS' => $rs_tenaga2,
+            ));
+
+            return $tpl;
+        }/*}}}*/
+
+        /**
+         * ## Hook
+         * - askep_list.hook_module - module path (menggunakan LoadClass)
+         * - askep_list.hook_fn_load - nama fungsi yang akan dipanggil sebelum diload
+         * - askep_list.hook_fn_save - nama fungsi yang akan dipanggil sebelum disimpan
+         */
+        public function _use_askep_hook(&$base, $askeplist, $cycle)
+        {
+          if (!isset($askeplist->hook_module))
+            return false;
+
+          $mod_name = $askeplist->hook_module;
+
+          if ($cycle == "load" && isset($askeplist->hook_fn_load))
+            $fn_name = $askeplist->hook_fn_load;
+          else if ($cycle == "save" && isset($askeplist->hook_fn_save))
+            $fn_name = $askeplist->hook_fn_save;
+
+          if (!isset($fn_name))
+            return false;
+
+          LoadClass($mod_name);
+
+          $index = strrpos($mod_name, ".");
+          if ($index === false) {
+            $class_name = $mod_name;
+          }
+          else {
+            $class_name = substr($mod_name, $index+1);
+          }
+
+          $cls = new $class_name($base);
+          if (!method_exists($cls, $fn_name)) {
+            return false;
+          }
+
+          return [$cls, $fn_name];
+        }
+
+        private function exec_askep_load_hook(&$base, $askeplist, &$tpl)
+        {
+          $load_hook = $this->_use_askep_hook($base, $askeplist, "load");
+          if ($load_hook === false) return;
+
+          $load_hook($base, $tpl);
+        }
+
+        private function exec_askep_save_hook(&$base, $askeplist, $isnew, &$data_json)
+        {
+          $save_hook = $this->_use_askep_hook($base, $askeplist, "save");
+          if ($save_hook === false) return;
+
+          $save_hook($base, $isnew, $data_json);
+        }
+
         function sub_askep_form (&$base)/*{{{*/
         {
 		//if($this->S['userdata']->pid==1) $base->db->debug=true;
@@ -2064,7 +2164,8 @@ WHERE
                     'RENCANA_TERAPI' => $terapinya != '' ? $terapinya : '',
                 ));
             }
-
+            $this->askep_ppa($base,$tpl);
+            $this->exec_askep_load_hook($base, (object) $rs->fields, $tpl);
             $tpl->echoParsedPage();
 
             // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] START
@@ -2102,6 +2203,7 @@ WHERE
 	    $data_regpid = $this->get_var('regpid', '', 'int');
 
 	   $kode_askep_satusehat = $base->dbGetOne("SELECT kode_askep_satusehat FROM askep_list where alid = $id_askep");
+       $rsaskepmeta = $base->dbQuery("SELECT hook_module, hook_fn_save, hook_fn_load FROM askep_list WHERE alid = $id_askep");
            // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] START
            $listcode_imu = $base->dbGetOne("SELECT listcode FROM askep_list WHERE alid = $id_askep");
            // FT-226236-Melakukan_penyesuaian_terhadap_jadwal_imunisasi_pada_tabbing_medical_notes[AI] END
@@ -2174,6 +2276,7 @@ WHERE
 
 						 $data_json = $this->P;
 						 unset($data_json['adlid']);
+                         $this->exec_askep_save_hook($base, (object) $rsaskepmeta->fields, ($adlid == 0), $data_json);
 						 $data_json = json_encode($data_json, JSON_UNESCAPED_UNICODE);
 						 $rec = array(
 								'adlid'     => $data_adlid, // Coba save file gambar
@@ -3195,10 +3298,12 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $sql = "SELECT a.form_data, a.print_data, a.iform, b.*
                         -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
                         --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
-                        , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
-                            THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
-												, age(now(), b.tanggal) as umur, c.doctor_id as dpjp
-			, c.pid as pid_pat
+                        , $is_final_case AS is_final
+                        , age(now(), b.tanggal) as umur, c.doctor_id as dpjp
+	            		, c.pid as pid_pat
+                        , a.hook_module
+                        , a.hook_fn_load
+                        , a.hook_fn_save
                     FROM askep_list a, askep_data_list b, regpatient c
                     WHERE a.alid = b.alid AND b.regpid = c.regpid AND b.adlid = $adlid";
             $rs = $base->dbQuery($sql);
@@ -3524,40 +3629,8 @@ $opt_nurse2 .= '<option value="'.$pid.'" data-ttd="'.$ttd.'">'.$nama.'</option>'
                 'IS_SUPERADMIN' => $is_superadmin ? 't' : 'f',
                 // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
     ));
-        //combo buat tenaga medis by rino 
-        $sql_tenaga = "SELECT title,tmid FROM tenaga_medis WHERE status<>1";
-        $rs_tenaga = $base->dbquery($sql_tenaga);
-        $rs_tenaga2 = "";
-		while(!$rs_tenaga->EOF){
-        		$rs_tenaga2 .= '<option value="'.$rs_tenaga->fields['title'].'">'
-            		.$rs_tenaga->fields['title'].
-         		'</option>';
-    		$rs_tenaga->movenext();
-		}
-		$rs_tenaga2 .= '<option value="dokter">Dokter</option>';
-               
-        $tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
-		// khusus
-		$slt_tegmed = "";
-		$sql_tegmed = "SELECT a.pid, a.name_real, b.title
-                    FROM person a 
-                    JOIN tenaga_medis b ON a.tmid = b.tmid
-                    WHERE a.tmid IN (15,16,17,18,20)
-                    UNION
-                    SELECT a.pid, a.nama AS name_real, 'dokter'
-                    FROM list_dokter_perawat a
-                    where a.is_doctor IS TRUE
-                    ORDER BY pid ASC;";
-		$rs_tegmed = $base->dbquery($sql_tegmed);
-		
-		while(!$rs_tegmed->EOF){
-	           $slt_tegmed .= '<option value="'.$rs_tegmed->fields['pid'].'" 
-                        data-title="'.$rs_tegmed->fields['title'].'">'
-                        .$rs_tegmed->fields['name_real'].
-                     '</option>';	
-		   $rs_tegmed->movenext();
-		}
-		$tpl->assign('opt_khusus_new', $slt_tegmed); 
+            $this->askep_ppa($base,$tpl);
+            $this->exec_askep_load_hook($base, (object) $rs->fields, $tpl);
             $tpl->echoParsedPage();
         } /*}}}*/
 
