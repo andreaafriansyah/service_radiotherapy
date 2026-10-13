@@ -23802,19 +23802,19 @@ function ubah(tipe)
                 FROM (
                     SELECT ar.myifirm_id, ar.bpid, ar.saldo, ar.manual_duedate, ar.mybill_date, ar.name_real,
                         COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) as myagingdate,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 31
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 31
                               OR COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) IS NULL
                               THEN ar.saldo ELSE 0 END) as up0,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 31
-                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 61
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 31
+                              AND DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 61
                               THEN ar.saldo ELSE 0 END) as up1,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 61
-                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 91
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 61
+                              AND DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 91
                               THEN ar.saldo ELSE 0 END) as up2,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 91
-                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 121
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 91
+                              AND DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 121
                               THEN ar.saldo ELSE 0 END) as up3,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 121
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 121
                               THEN ar.saldo ELSE 0 END) as up4
                     FROM (
                         $sqlUtama
@@ -23921,9 +23921,10 @@ function ubah(tipe)
 	}
 	$endUmur = strtotime($mydate2);
 
-	$selisihDetik = abs($endUmur - $startUmur);
+	$selisihDetik = $endUmur - $startUmur;
 	$selisihHari = floor($selisihDetik / 86400);
 	$up = $selisihHari;
+  if($up <= 0) $up = 0;
 	/* E: PF-238124-TC98829 */
 
         if($tipe_laporan == 2) {
