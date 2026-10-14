@@ -13722,15 +13722,13 @@ $pilih		= "";
                       MAX(CASE WHEN a.gttid IN(28,62) THEN b.gcid ELSE 1 END) gcid,
                       format_id_date(a.tgl_gl) AS mydate,
                       -- SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS myamount,
-                      SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
-                      -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+                      SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,  
                       SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS net_invoice,
                       SUM(COALESCE(a.ppn_val,0)) AS ppn,
                       SUM(COALESCE(a.pph_val,0)) AS pph,
                       (SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END)
                         - SUM(COALESCE(a.ppn_val,0)) - SUM(COALESCE(a.pph_val,0))) AS jumlah_invoice,
                       (-1 * SUM(COALESCE(a.pelunasan,0))) AS bayar_partial,
-                      -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
                       (DATE('$sd')-DATE(MAX(a.reff_date))) AS up,
 											a.nogrn, a.no_supplier_invoice
@@ -13739,9 +13737,7 @@ $pilih		= "";
                       FROM
                       (
                        SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice,format_apcode(bb.ref_id, bb.mydate, bb.gaaid) AS apcode_manual , c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, gt.log_data as nogrn, aa.other_code as no_supplier_invoice
-                       -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
                        , COALESCE(pj.ppn,0) AS ppn_val, COALESCE(pj.pph,0) AS pph_val
-                       -- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
                        FROM gl_trans aa JOIN gl_transdetail a ON (aa.gltid=a.gltid)
 											 LEFT JOIN gl_transdetail gt ON gt.gttid = 6 AND gt.gltid = aa.gltid AND gt.log_data IS NOT NULL
                        LEFT JOIN mst_supplier c ON (a.coid=c.coid {$andkon})
@@ -28308,7 +28304,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_input_ap_new($base)/*{{{*/
   {
-    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $tpl = $base->_get_tpl('input_ap_new.html');
     $tpl->defineDynamicBlock('row');
@@ -29155,7 +29151,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_save_ap($base)/*{{{*/
   {
-		//if($this->S['userdata']->pid==1) $base->db->debug = true;
+    // if($this->S['userdata']->pid==1) $base->db->debug = true;
   
     $tgl_ap = $this->get_var('tgl_ap');
     $coid = $this->get_var('coid');
