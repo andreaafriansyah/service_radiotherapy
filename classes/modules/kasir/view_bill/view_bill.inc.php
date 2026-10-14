@@ -3696,7 +3696,6 @@ class view_bill extends kasir
     }/*}}}*/
 
     function sub_act_setting_tarif($base){
-
       // if($this->S['userdata']->pid==1)$base->db->debug=true;
       $base->db->beginTrans();
       $regpid = $this->get_var('regpid');
