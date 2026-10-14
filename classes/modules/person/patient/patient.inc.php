@@ -8451,6 +8451,11 @@ WHERE A.did=0";
 	{
 		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
+		$cost_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs'");
+		$cost_non_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_non_bpjs_sc'");
+		$cost_bpjs_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'cost_bpjs_sc'");
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
 		$vfirmID = $this->get_var('ifirm_id', $merge_ifirm_id);
 		$old_fgid = $rs_info->fields['fgid'];
 		$old_ifirm_id = $rs_info->fields['ifirm_id'];
@@ -8490,6 +8495,7 @@ WHERE A.did=0";
 			{
 				# START: HARGA PERUSAHAAN
 				$sqi = "SELECT KODE_BRG, KODE_SATUAN, harga_JUAL, Harga_askes, Harga_Kesepakatan, hna, persenop, persenip, sellingop, sellingip
+						, limit_reuse, special_reuse
 						FROM MST_BARANG
 						WHERE kode_brg = '{$rs->fields['kode_brg']}'";
 				$ri = $base->dbQuery($sqi);
@@ -8504,15 +8510,43 @@ WHERE A.did=0";
 				{
 					//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 					$nama_brg = $base->dbGetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."' ");
-	            	$nama_fgid = $base->dbGetone("SELECT fgname FROM firm_group WHERE fgid = ".$fgid." ");
-	            	die("<script type='text/javascript'>alert('Tarif ".$nama_brg." belum memiliki tarif dengan tipe tarif ".$nama_fgid." !!');window.close();</script>");
+	            			$nama_fgid = $base->dbGetone("SELECT fgname FROM firm_group WHERE fgid = ".$fgid." ");
+	 		           	die("<script type='text/javascript'>alert('Tarif ".$nama_brg." belum memiliki tarif dengan tipe tarif ".$nama_fgid." !!');window.close();</script>");
 					//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 					// $hrgPer = $this->hargaObatPerusahaan($base, 1, $rs->fields['kode_brg'], $regpid) * $pIsi;
 					// $ambil_standard = 't';
 				}
 
+				$sqc = "SELECT * FROM transaksi_d WHERE kode_trans_d = '{$rs->fields['kode_trans_d']}'";
+                                $rc = $base->dbQuery($sqc);
+
 				# ISI UPDATEAN
 				$rec['harga_satuan'] = $hrgPer;
+
+				$limit_reuse = $ri->fields['limit_reuse'];
+                                if($limit_reuse == 1){
+                                       $limit_reuse = 2;
+                                }
+
+                                        if($rc->fields['is_reuse'] == 't'){
+                                                if($ri->fields['special_reuse'] == 't'){
+                                                        if($vfirmID == $ifirm_bpjs){
+                                                                $reduce_cost = $cost_bpjs_sc / 100;
+                                                        }else{
+                                                                $reduce_cost = $cost_non_bpjs_sc / 100;
+                                                        }
+                                                }else{
+                                                        if($vfirmID == $ifirm_bpjs){
+                                                                $reduce_cost = $cost_bpjs / 100;
+                                                        }else{
+                                                                $reduce_cost = 1 / $limit_reuse;
+                                                        }
+                                                }
+
+                                                $hrgPer = ($hrgPer / ($limit_reuse * $reduce_cost));
+                                        }
+
+
 				$rec['jumlah'] = ($rs->fields['banyak'] * $hrgPer) + $rs->fields['tuslah'] + $rs->fields['embalase'];
 
 				$doc = $this->_updatePerubahanTarifPuyerApotek($base, $rs, $rs_info, $vfirmID, $regpid);
@@ -8550,8 +8584,6 @@ WHERE A.did=0";
 				else
 					$rec['is_dijamin'] = 'f';
 
-				$sqc = "SELECT * FROM transaksi_d WHERE kode_trans_d = '{$rs->fields['kode_trans_d']}'";
-				$rc = $base->dbQuery($sqc);
 				$sqlu = $base->db->getUpdateSql($rc, $rec);
 
 				if($ok)
@@ -8607,7 +8639,8 @@ WHERE A.did=0";
 				if ($fgid > 1) // untuk perusahaan yang groupnya bukan standard
 				{
 					# START: HARGA PERUSAHAAN
-					$sqi = "SELECT KODE_BRG, KODE_SATUAN, harga_JUAL, Harga_askes, Harga_Kesepakatan, hna, persenop, persenip, sellingop, sellingip
+					$sqi = "SELECT KODE_BRG, KODE_SATUAN, harga_JUAL, Harga_askes, Harga_Kesepakatan, hna, persenop, persenip, sellingop, sellingip, 
+							limit_reuse, special_reuse
 							FROM MST_BARANG
 							WHERE kode_brg = '{$rs->fields['kode_brg']}'";
 					$ri = $base->dbQuery($sqi);
@@ -8623,8 +8656,8 @@ WHERE A.did=0";
 					{
 						//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 					$nama_brg = $base->dbGetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."' ");
-	            	$nama_fgid = $base->dbGetone("SELECT fgname FROM firm_group WHERE fgid = ".$fgid." ");
-	            	die("<script type='text/javascript'>alert('Tarif ".$nama_brg." belum memiliki tarif dengan tipe tarif ".$nama_fgid." !!');window.close();</script>");
+			            	$nama_fgid = $base->dbGetone("SELECT fgname FROM firm_group WHERE fgid = ".$fgid." ");
+	        		    	die("<script type='text/javascript'>alert('Tarif ".$nama_brg." belum memiliki tarif dengan tipe tarif ".$nama_fgid." !!');window.close();</script>");
 					//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 						// $hrgPer = $this->hargaObatPerusahaan($base, 1, $rs->fields['kode_brg'], $regpid) * $pIsi;
 						// $ambil_standard = 't';
@@ -8632,6 +8665,33 @@ WHERE A.did=0";
 
 					# ISI UPDATEAN
 					$rec['harga_satuan'] = $hrgPer;
+
+					$sqc = "SELECT * FROM transaksi_d WHERE kode_trans_d = '{$rs->fields['kode_trans_d']}'";
+					$rc = $base->dbQuery($sqc);
+
+					$limit_reuse = $ri->fields['limit_reuse'];
+					if($limit_reuse == 1){
+						$limit_reuse = 2;
+					}
+
+					if($rc->fields['is_reuse'] == 't'){
+						if($ri->fields['special_reuse'] == 't'){
+							if($vfirmID == $ifirm_bpjs){
+								$reduce_cost = $cost_bpjs_sc / 100;
+							}else{
+								$reduce_cost = $cost_non_bpjs_sc / 100;
+							}	
+						}else{
+							if($vfirmID == $ifirm_bpjs){
+								$reduce_cost = $cost_bpjs / 100;
+                                                        }else{
+								$reduce_cost = 1 / $limit_reuse;
+                                                        }
+						}
+
+						$hrgPer = ($hrgPer / ($limit_reuse * $reduce_cost));
+					}
+
 					$rec['jumlah'] = ($rs->fields['banyak'] * $hrgPer) + $rs->fields['tuslah'] + $rs->fields['embalase'];
 
 					$doc = $this->_updatePerubahanTarifPuyerApotek($base, $rs, $rs_info, $vfirmID, $regpid);
@@ -8674,9 +8734,7 @@ WHERE A.did=0";
 					$rec['is_dijamin'] = 't';
 				else
 					$rec['is_dijamin'] = 'f';
-
-				$sqc = "SELECT * FROM transaksi_d WHERE kode_trans_d = '{$rs->fields['kode_trans_d']}'";
-				$rc = $base->dbQuery($sqc);
+				
 				$sqlu = $base->db->getUpdateSql($rc, $rec);
 
 				if ($ok)
@@ -8715,6 +8773,12 @@ WHERE A.did=0";
 
 			if (!$rs->EOF) while ((!$rs->EOF))
 			{
+				$sqi = "SELECT KODE_BRG, KODE_SATUAN, harga_JUAL, Harga_askes, Harga_Kesepakatan, hna, persenop, persenip, sellingop, sellingip,
+                                                        limit_reuse, special_reuse
+                                                        FROM MST_BARANG
+                                                        WHERE kode_brg = '{$rs->fields['kode_brg']}'";
+                                $ri = $base->dbQuery($sqi);
+
 				$sqb = "SELECT * FROM BARANG_SATUAN WHERE KODE_BRG = '{$rs->fields['kode_brg']}' AND TRIM(KODE_SATUAN) = '".TRIM($rs->fields['kode_satuan'])."'";
 				$rb = $base->dbQuery($sqb);
 
@@ -8722,16 +8786,43 @@ WHERE A.did=0";
 
 				$hrgPer = $this->hargaObatPerusahaan($base, $fgid, $rs->fields['kode_brg'], $regpid, $rs->fields['tanggal']) * $pIsi;
 
+				$sqc = "SELECT * FROM transaksi_d WHERE kode_trans_d = '{$rs->fields['kode_trans_d']}'";
+                                $rc = $base->dbQuery($sqc);
+
 				if ($hrgPer == 0) {
 					//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 					$nama_brg = $base->dbGetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."' ");
-	            	$nama_fgid = $base->dbGetone("SELECT fgname FROM firm_group WHERE fgid = ".$fgid." ");
-	            	die("<script type='text/javascript'>alert('Tarif ".$nama_brg." belum memiliki tarif dengan tipe tarif ".$nama_fgid." !!');window.close();</script>");
+			            	$nama_fgid = $base->dbGetone("SELECT fgname FROM firm_group WHERE fgid = ".$fgid." ");
+	        		    	die("<script type='text/javascript'>alert('Tarif ".$nama_brg." belum memiliki tarif dengan tipe tarif ".$nama_fgid." !!');window.close();</script>");
 					//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 				}
 
 				# ISI UPDATEAN
 				$rec['harga_satuan'] = $hrgPer;
+
+				$limit_reuse = $ri->fields['limit_reuse'];
+                                if($limit_reuse == 1){
+                                       $limit_reuse = 2;
+                                }
+
+                                        if($rc->fields['is_reuse'] == 't'){
+                                                if($ri->fields['special_reuse'] == 't'){
+                                                        if($vfirmID == $ifirm_bpjs){
+                                                                $reduce_cost = $cost_bpjs_sc / 100;
+                                                        }else{
+                                                                $reduce_cost = $cost_non_bpjs_sc / 100;
+                                                        }
+                                                }else{
+                                                        if($vfirmID == $ifirm_bpjs){
+                                                                $reduce_cost = $cost_bpjs / 100;
+                                                        }else{
+                                                                $reduce_cost = 1 / $limit_reuse;
+                                                        }
+                                                }
+
+                                                $hrgPer = ($hrgPer / ($limit_reuse * $reduce_cost));
+                                        }
+
 				$rec['jumlah'] = ($rs->fields['banyak'] * $hrgPer) + $rs->fields['tuslah'] + $rs->fields['embalase'];
 
 				$doc = $this->_updatePerubahanTarifPuyerApotek($base, $rs, $rs_info, -1, $regpid);
@@ -8749,8 +8840,6 @@ WHERE A.did=0";
 				$rec['is_dijamin'] = 'f';
 				$total_nett = $rec['jumlah'];
 
-				$sqc = "SELECT * FROM transaksi_d WHERE kode_trans_d = '{$rs->fields['kode_trans_d']}'";
-				$rc = $base->dbQuery($sqc);
 				$sqlu = $base->db->getUpdateSql($rc, $rec);
 
 				if($ok)
