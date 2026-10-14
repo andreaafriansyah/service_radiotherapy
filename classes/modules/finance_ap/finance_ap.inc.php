@@ -25975,8 +25975,9 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
           $tpl->assignDynamic('row', array(
             'VNO'       => $no++,
             'VTGLBILL'  => $dp->dbtstamp2stringlong($rs->fields['bill_date']),
-						'VTGLAR'    => $dp->dbtstamp2stringlong($rs->fields['mydate']),
-						'VTGLPAR'   => $dp->dbtstamp2string($rs->fields['paydate']),
+						// QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+						'TD_TGL_AR_PAR' => '<td align="center">'.$dp->dbtstamp2stringlong($rs->fields['mydate']).'</td><td align="center">'.$dp->dbtstamp2string($rs->fields['paydate']).'</td>',
+						// QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
             'VNOREG'    => $rs->fields['no_reg'],
             'VNORM'     => $this->get_medical_record_id($rs->fields['pid']),
             'VNAMAPAS'  => $rs->fields['nama_pasien'],
@@ -25993,7 +25994,6 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 						'VTIPE'			=> $rs->fields['tipe_penjamin'],
 						'VBILL'     => $this->format_money($base, $rs->fields['tot_bill']),
 						'VAR'       => $this->format_money($base, $rs->fields['ar']),
-            'VHIDE'     => '',
         ));
           $totgross += $gross;
           $totdisc += $rs->fields['discount'];
@@ -26039,7 +26039,6 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       'PRINT'     => $base->getLang('Print'),
       'NO'        => $base->getLang('No'),
       'TGLBILL'   => $base->getLang('Tanggal Bill'),
-			'TGLAR' 	  => $base->getLang('Tanggal AR'),
       'NOREG'     => $base->getLang('No. Reg'),
       'NORM'      => $base->getLang('No. RM'),
       'NAMAPAS'   => $base->getLang('Nama Pasien'),
@@ -26055,7 +26054,9 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       'VTOTJP'    => $this->format_money($base, $totjp),
 			'VTOTBILL'  => $this->format_money($base, $totbill),
 			'VTOTAR'    => $this->format_money($base, $totar),
-      'VHIDE'     => '',
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+      'TH_TGL_AR_PAR' => '<th width="10%">'.$base->getLang('Tanggal AR').'</th><th width="10%">Tanggal PAR</th>',
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
       'SID'       => MYSID,
       ));
 
@@ -26244,7 +26245,9 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
             'VRUANGAN'  => $rs->fields['ruangan'],
 					  'VNAMAPER'  => $txt_bprid_per[$rs->fields['bprid']],
 						'VHEADER'		=> $rs->fields['hdrname'],
-            'VHIDE'     => 'style="display: none !important;"',
+            // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+            'TD_TGL_AR_PAR' => '',
+            // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
 		    ));
 
 	      	$totgross += $gross;
@@ -26302,7 +26305,9 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 			'VTOTGROSS' => $this->format_money($base, $totgross),
 			'VTOTDISC'  => $this->format_money($base, $totdisc),
 			'VTOTJP'    => $this->format_money($base, $totjp),
-      'VHIDE'     => 'style="display: none !important;"',
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+      'TH_TGL_AR_PAR' => '',
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
 			'SID'       => MYSID,
 	    ));
 
