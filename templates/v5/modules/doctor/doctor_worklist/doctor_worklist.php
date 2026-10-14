@@ -612,7 +612,8 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
     function _sbarData($base)
     {
-      $doctor_id = $this->S['userdata']->pid;
+	$doctor_id = $this->S['userdata']->pid;
+	if ($this->S['userdata']->pid == 1) $doctor_id = -18;
 
       $sql = "SELECT a.pid, format_rm(a.pid) as no_rm, get_name(a.pid) as nama
                     , a.regpid, a.no_reg, c.name_formal as departemen
@@ -659,6 +660,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     {
       $regpid    = $this->get_var('regpid', '', 'int');
       $doctor_id = $this->S['userdata']->pid;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
 
       $sql = "SELECT sbarid, situation, background, assesment, recommendation
                     , to_char(create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl_input
@@ -713,33 +715,40 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     /* hitung jumlah item Verifikasi (SOAP/SBAR/Dokumen) milik dokter, dipakai untuk dashboard, badge tab, dan notifikasi login */
     function _countVerifikasi($base, $doctor_id)
     {
-      $regAktifFilter = "b.is_inpatient IS TRUE AND b.is_discharged IS NOT TRUE AND b.reg_date >= (NOW() - INTERVAL '1 month')";
+      	$doctor_id = intval($doctor_id);
+	$regAktifFilter = "b.is_inpatient IS TRUE
+                   AND b.is_discharged IS NOT TRUE
+                   AND b.reg_date >= '2026-10-12'";
 
-      $sqlSoap = "SELECT COUNT(*)
-                  FROM (
-                      SELECT odid AS id, regpid FROM ops_diagnosa WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-                      UNION ALL
-                      SELECT odpid, regpid FROM ops_diagnosa_perawat WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-                      UNION ALL
-                      SELECT catperid, regpid FROM ops_catper WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-                      UNION ALL
-                      SELECT kdid, regpid FROM kunjungan_dokter WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-                  ) s
-                  INNER JOIN regpatient b ON b.regpid = s.regpid
-                  WHERE $regAktifFilter";
-      $countSoap = intval($base->dbGetOne($sqlSoap));
+	$sqlSoap = "SELECT COUNT(*)
+            FROM (
+                SELECT regpid FROM ops_diagnosa         WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_diagnosa_perawat WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_catper           WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM kunjungan_dokter     WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+            ) s
+            INNER JOIN regpatient b ON b.regpid = s.regpid
+            WHERE $regAktifFilter";
+	$countSoap = intval($base->dbGetOne($sqlSoap));
 
-      $sqlSbar = "SELECT COUNT(*) FROM sbar s
-                  WHERE s.verifikator_id = $doctor_id AND s.tbak_konfirmasi IS NOT TRUE
-                    AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = s.sbarid AND l.tipe = 'revisi')";
-      $countSbar = intval($base->dbGetOne($sqlSbar));
+	$sqlSbar = "SELECT COUNT(*) FROM sbar s
+            WHERE s.verifikator_id = $doctor_id
+              AND s.tbak_konfirmasi IS NOT TRUE
+              AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = s.sbarid AND l.tipe = 'revisi')";
+	$countSbar = intval($base->dbGetOne($sqlSbar));
 
-      $sqlDokumen = "SELECT COUNT(*) FROM askep_data_list a
-                    INNER JOIN regpatient b ON b.regpid = a.regpid
-                    WHERE a.is_final IS TRUE AND a.butuh_verif IS TRUE AND COALESCE(a.is_verif,FALSE) IS NOT TRUE
-                      AND b.doctor_id = $doctor_id AND $regAktifFilter";
-      $countDokumen = intval($base->dbGetOne($sqlDokumen));
-
+	$sqlDokumen = "SELECT COUNT(*) FROM askep_data_list a
+               INNER JOIN regpatient b ON b.regpid = a.regpid
+               WHERE a.is_final IS TRUE
+                 AND a.butuh_verif IS TRUE
+                 AND a.is_verif IS NOT TRUE
+                 AND b.doctor_id = $doctor_id
+                 AND $regAktifFilter";
+	$countDokumen = intval($base->dbGetOne($sqlDokumen));
+	
       return array(
         'total'   => $countSoap + $countSbar + $countDokumen,
         'soap'    => $countSoap,
@@ -751,6 +760,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     function sub_apiGetVerifikasiDashboard($base)
     {
       $doctor_id = $this->S['userdata']->pid;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
       $count = $this->_countVerifikasi($base, $doctor_id);
       die(json_encode(array('success'=>true, 'data'=>$count)));
     }
@@ -759,27 +769,32 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     function _soapVerifData($base)
     {
       $doctor_id = $this->S['userdata']->pid;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
 
-      $sql = "SELECT a.pid, format_rm(a.pid) as no_rm, get_name(a.pid) as nama
-                    , a.regpid, a.no_reg, c.name_formal as departemen
-                    , COALESCE(hb.bed_prefix, '-') as ruangan
-                    , COUNT(*) as jml_belum_verif
-              FROM (
-                  SELECT odid AS id, regpid FROM ops_diagnosa WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-                  UNION ALL
-                  SELECT odpid, regpid FROM ops_diagnosa_perawat WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-                  UNION ALL
-                  SELECT catperid, regpid FROM ops_catper WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-                  UNION ALL
-                  SELECT kdid, regpid FROM kunjungan_dokter WHERE COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
-              ) s
-              INNER JOIN regpatient a ON a.regpid = s.regpid
-              INNER JOIN department c ON a.current_dept_nr = c.did
-              LEFT JOIN hotel_bed hb ON hb.regpid = a.regpid AND hb.is_del IS NOT TRUE
-              WHERE a.is_inpatient IS TRUE AND a.is_discharged IS NOT TRUE
-                AND a.reg_date >= (NOW() - INTERVAL '1 month')
-              GROUP BY a.pid, a.regpid, a.no_reg, c.name_formal, hb.bed_prefix
-              ORDER BY a.regpid";
+      $sql = "SELECT a.pid, format_rm(a.pid) AS no_rm, get_name(a.pid) AS nama,
+               a.regpid, a.no_reg, c.name_formal AS departemen,
+               COALESCE(hb.bed_prefix, '-') AS ruangan,
+               s.jml_belum_verif
+        FROM (
+            SELECT regpid, COUNT(*) AS jml_belum_verif
+            FROM (
+                SELECT regpid FROM ops_diagnosa         WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_diagnosa_perawat WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_catper           WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM kunjungan_dokter     WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+            ) u
+            GROUP BY regpid
+        ) s
+        INNER JOIN regpatient a ON a.regpid = s.regpid
+        INNER JOIN department c ON a.current_dept_nr = c.did
+        LEFT JOIN hotel_bed hb ON hb.regpid = a.regpid AND hb.is_del IS NOT TRUE
+        WHERE a.is_inpatient IS TRUE
+          AND a.is_discharged IS NOT TRUE
+          AND a.reg_date >= '2026-10-12'
+        ORDER BY a.regpid"; 
 
       $base->dbsetMode(ADODB_FETCH_ASSOC);
       $rs = $base->db->Execute($sql);
@@ -808,7 +823,8 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     /* list pasien untuk sub-tab Dokumen: askep_data_list yang sudah Final dan belum diverifikasi DPJP */
     function _dokumenVerifData($base)
     {
-      $doctor_id = $this->S['userdata']->pid;
+	    $doctor_id = $this->S['userdata']->pid;
+	    if($this->S['userdata']->pid == 1) $doctor_id = -18;
 
       $sql = "SELECT a.pid, format_rm(a.pid) as no_rm, get_name(a.pid) as nama
                     , a.regpid, a.no_reg, c.name_formal as departemen
@@ -821,7 +837,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
               LEFT JOIN hotel_bed hb ON hb.regpid = a.regpid AND hb.is_del IS NOT TRUE
               WHERE a.doctor_id = $doctor_id
                 AND a.is_inpatient IS TRUE AND a.is_discharged IS NOT TRUE
-                AND a.reg_date >= (NOW() - INTERVAL '1 month')
+                AND DATE(a.reg_date) >= DATE('12-10-2026')
               GROUP BY a.pid, a.regpid, a.no_reg, c.name_formal, hb.bed_prefix
               ORDER BY a.regpid";
 
@@ -1185,7 +1201,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     {
      // $base->db->debug=true;
       $doctor_id = $this->S['userdata']->pid;
-			if ($this->S['userdata']->pid == 1) $doctor_id = -13;
+			if ($this->S['userdata']->pid == 1) $doctor_id = -18;
 
       $addsql = " AND b.doctor_id = $doctor_id ";
 
