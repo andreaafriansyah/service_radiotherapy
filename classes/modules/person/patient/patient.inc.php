@@ -7826,7 +7826,19 @@ WHERE A.did=0";
 		$final_plid = $base->dbGetOne("SELECT plid FROM regpatient WHERE regpid = ".$regpid);
 		if ($final_plid != $plid)
 		{
-			$base->dbQuery("UPDATE patient_tindakan SET modify_id = modify_id WHERE regpid = ".$regpid." AND is_disc = 't'");
+			// BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+			// regis punya promo setelah edit -> diskon dokter ('f') diajukan lagi sebagai diskon campuran ('c').
+			// trigger ftaiu_patient_tindakan yang memutuskan: kalau promo tidak berlaku utk tindakan tsb,
+			// disc_type diturunkan & disimpan kembali ke 'f'. tanpa promo -> cukup touch seperti sebelumnya.
+			if ($final_plid != '')
+			{
+				$base->dbQuery("UPDATE patient_tindakan SET disc_type = CASE WHEN disc_type = 'f' THEN 'c' ELSE disc_type END WHERE regpid = ".$regpid." AND is_disc = 't'");
+			}
+			else
+			{
+				$base->dbQuery("UPDATE patient_tindakan SET modify_id = modify_id WHERE regpid = ".$regpid." AND is_disc = 't'");
+			}
+			// BG-245872-TC105634-jurnal_diskon_campuran[AI] END
 		}
 		// FT-227527-TC92142-Discount_Bertingkat[AI] END
 
@@ -30461,7 +30473,18 @@ function sub_person_edit_name($base)/*{{{*/
 				{
 					$sqli[] = "UPDATE regpatient SET plid = ".($new_plid===null ? 'NULL' : intval($new_plid))." WHERE regpid = ".$regpid;
 					// touch patient_tindakan supaya trigger ftaiu_patient_tindakan recompute ulang diskon promo+dr
-					$sqli[] = "UPDATE patient_tindakan SET modify_id = modify_id WHERE regpid = ".$regpid." AND is_disc = 't'";
+					// BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+					// regis punya promo setelah edit -> diskon dokter ('f') diajukan lagi sebagai diskon campuran ('c'),
+					// trigger yang menurunkan kembali ke 'f' kalau promo tidak berlaku utk tindakan tsb
+					if ($new_plid !== null && $new_plid != '')
+					{
+						$sqli[] = "UPDATE patient_tindakan SET disc_type = CASE WHEN disc_type = 'f' THEN 'c' ELSE disc_type END WHERE regpid = ".$regpid." AND is_disc = 't'";
+					}
+					else
+					{
+						$sqli[] = "UPDATE patient_tindakan SET modify_id = modify_id WHERE regpid = ".$regpid." AND is_disc = 't'";
+					}
+					// BG-245872-TC105634-jurnal_diskon_campuran[AI] END
 
 					$rec_hep = array();
 					$rec_hep['regpid'] = $regpid;

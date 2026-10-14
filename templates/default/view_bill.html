@@ -301,6 +301,12 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
     if(mygrid.cells(rId,idxChecked).getValue() == 0 && cInd != idxChecked)
         return false;
     
+    // BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+    // baris diskon campuran ('c') diatur dari modul pasien, tipe & nilai diskon tidak bisa diubah dari kasir
+    if((cInd == idxDiscType || cInd == idxDiscPersen || cInd == idxDisc) && (mygrid.cells(rId,idxDiscType).getValue() == 'c' || (cInd == idxDiscType && oValue == 'c')))
+        return false;
+    // BG-245872-TC105634-jurnal_diskon_campuran[AI] END
+
     $("#stageId").val(stage); //untuk handle save pada saat edit cell. karena menghasilkan nilai 16 
     
     if(stage == 2 && ((oValue != nValue) || (oValue=='' && nValue == '0')))
