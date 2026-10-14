@@ -229,7 +229,12 @@ class petty_cash extends modules
     AND a.gttid_type=2
     ";*/
     // saldo ambil semua transaksi berdasarkan COA nya
-    $sql = "SELECT SUM(debet-credit) FROM gl_transdetail WHERE DATE(trans_date) <= '{$rec['trans_date']}' AND coaid IN (SELECT coaid FROM petty_cash_book WHERE pcbid={$rec['pcbid']})";
+    
+    $sql = "SELECT SUM(gd.debet - gd.credit)
+        FROM gl_transdetail gd
+        JOIN petty_cash_book pcb ON pcb.coaid = gd.coaid
+        WHERE DATE(gd.trans_date) <= '{$rec['trans_date']}'
+          AND pcb.pcbid = {$rec['pcbid']}"; 
     $rec['SALDO'] = floatval($base->dbGetOne($sql));
 
     //$this->my_print_r($this->P);
