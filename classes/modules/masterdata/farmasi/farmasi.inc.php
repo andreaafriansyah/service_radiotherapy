@@ -317,7 +317,7 @@ class Farmasi extends MasterData
             --(CASE WHEN a.skid = '1' THEN 'DRUGS' WHEN a.skid = '2' THEN 'CONSUMABLE' ELSE NULL END) AS tipe_tarif
 						k.skname as tipe_tarif
             -- FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] START
-            , a.keterangan_dosis, a.limit_reuse
+            , a.keterangan_dosis, a.limit_reuse, a.special_reuse
             -- FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] END
             -- detail
                 FROM mst_barang a
@@ -475,6 +475,7 @@ class Farmasi extends MasterData
         // FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] START
         'VKETERANGAN_DOSIS' => $rs->fields['keterangan_dosis'],
         'VLIMIT_REUSE' => $xls == 'yes' ? number_format($rs->fields['limit_reuse'], 2, ',', '') : $rs->fields['limit_reuse'],
+		'VSPECIAL_REUSE' => $rs->fields['special_reuse'] == 't' ? 'Ya' : 'Tidak',
         // FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] END
 			));
 			$tpl->parseConcatDynamic('row');
