@@ -13,7 +13,7 @@
             {
                 if (data == '1')
                 {
-                    window.opener.document.getElementById('mynote_'+chg_gaaid).innerHTML = '<u>Info Penerimaan</u> <br/> tgl terima :'+tgl1+'<br/>nama :'+vnamap+'<br/>notes :'+txt_notes;
+                    window.opener.document.getElementById('mynote_'+chg_gaaid).innerHTML = '<u>Info Penerimaan</u> <br/> tgl terima :'+tgl1+'<br/>nama :'+vnamap+'<br/>No. Resi :'+txt_notes;
                     window.close();
                 }
                 else
@@ -29,7 +29,9 @@
     <input type="hidden" name="chg_gaaid" id="chg_gaaid" value={VGAAID} />
     <input type="hidden" name="act_ganti" value="y" />
 
-    <header>{{CHANGES INVOICE NOTES}}</header>
+    <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+    <header>{{INPUT TANDA TERIMA}}</header>
+    <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
 
     <div class="form-bg padding-10">
         <fieldset class="fth">
@@ -68,17 +70,21 @@
             </div>
         </fieldset>
 
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
         <fieldset class="hlf" style="display:;">
             <div>
-                <label>{{INVOICE NOTES}}</label>
-                <textarea name="txt_notes" id="txt_notes" rows="3" cols="55">{VNOTES}</textarea>
+                <label>{{Nomor Resi}}</label>
+                <input type="text" name="txt_notes" id="txt_notes" value="{VNOTES}" maxlength="150" />
             </div>
         </fieldset>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
     </div>
 
     <footer>
         <div class="left" style="display: {DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
-            <input class="btn btn-primary" type="button" name="save" value="{{Change Notes}}" onclick="proses_update();" />
+            <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+            <input class="btn btn-primary" type="button" name="save" value="{{Simpan Tanda Terima}}" onclick="proses_update();" />
+            <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
         </div>
     </footer>
 </form>

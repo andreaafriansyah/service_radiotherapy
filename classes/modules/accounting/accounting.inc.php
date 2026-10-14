@@ -23453,6 +23453,10 @@ function ubah(tipe)
       'VCOAID'          => $combcoaid,
       'SELECT_CACHE'    => $select_cache,
       'TGL_TERIMA'        => $base->getLang('Tgl. Terima'),
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+      'NO_RESI'           => $base->getLang('No. Resi'),
+      'NAMA_PENERIMA'     => $base->getLang('Nama Penerima'),
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
     ));
     
     //if($ifirm_id!='')
@@ -23842,6 +23846,9 @@ function ubah(tipe)
                     COALESCE(inv.tgl_inv,ar.tgl_manual) AS tgl_inv, 
                     COALESCE(inv.duedate, ar.manual_duedate) AS duedate,
                    	DATE(inv.tgl_ar) AS tanggal_terima
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+                    , inv.notes AS no_resi, inv.nama_ar AS nama_penerima
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                 FROM (
                     $sqlUtama
                 ) ar
@@ -23858,6 +23865,9 @@ function ubah(tipe)
                       select go.bpid,gr.gaaid,gr.coid,gr.invoice_num
                           ,date(gr.mydate) tgl_inv, date(gr.duedate) duedate
                           , gr.tgl_ar
+                          -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+                          , gr.notes, gr.nama_ar
+                          -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                       from gl_ar_ap_jo go
                           left join gl_ap_ar gr on (gr.gaaid=go.gaaid)
                       where gr.mytype=101
@@ -23896,7 +23906,9 @@ function ubah(tipe)
       
       if($rs->EOF)
       {
-        $tpl->assign('row','<tr><td colspan="16" align="center">-</td></tr>');
+        // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+        $tpl->assign('row','<tr><td colspan="18" align="center">-</td></tr>');
+        // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
       }
       
       $rm_code = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='medical_code_id'");
@@ -23987,7 +23999,9 @@ function ubah(tipe)
           } else {
             $ifirm_name = $base->getLang("Manual Jurnal / Manual AR / Petty Cash / Transaksi Lain Non Pasien");
           }
-          $perusahaan = ($excel != 't') ? "<tr><td colspan='19'><b> $ifirm_name </b></td></tr>" : "";
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+          $perusahaan = ($excel != 't') ? "<tr><td colspan='21'><b> $ifirm_name </b></td></tr>" : "";
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
         } else {
           $perusahaan = "";
         }
@@ -24045,6 +24059,10 @@ function ubah(tipe)
           'VTIPE_PASIEN'      => ($rs->fields['is_inpatient']=='t') ? 'Rawat Inap' : 'Rawat Jalan',
 					'VNO_SEP'           => ($rs->fields['no_sep']),
           'VTGL_TERIMA'       => ($rs->fields['tanggal_terima'] != '') ? $dp->iddate2isodate($rs->fields['tanggal_terima']) : '',
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+          'VNO_RESI'          => htmlspecialchars($rs->fields['no_resi']),
+          'VNAMA_PENERIMA'    => htmlspecialchars($rs->fields['nama_penerima']),
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
         ));
         
         $last_ifirmid = $rs->fields['myifirm_id'];
@@ -24063,7 +24081,7 @@ function ubah(tipe)
           if($last_ifirmid != $rs->fields['myifirm_id'] ){
             $tpl->assignDynamic('row',array(
                 'TR_TOT_PER_IFIRM' => '<tr class="yellow">
-                                          <td colspan="11"></td>
+                                          <td colspan="13"></td>
                                           <td style="text-align: right; font-weight: bold;">Total :</td>
                                           <td style="text-align:right; font-weight: bold;">'.$this->format_money($base,$tot_per_ifirm).'</td>
                                           <td colspan="9"></td>
@@ -24095,7 +24113,9 @@ function ubah(tipe)
         'SALDO_AKHIR'   => $base->getLang('SALDO AKHIR'),
         'VSALDO_AKHIR'  => 0,
       ));
-      $tpl->assign('row','<tr><td colspan="17" align="center">CARI DATA</td></tr>');
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+      $tpl->assign('row','<tr><td colspan="19" align="center">CARI DATA</td></tr>');
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
     }
     
     $tpl->assign(array(

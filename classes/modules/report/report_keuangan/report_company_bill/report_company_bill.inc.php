@@ -29216,6 +29216,365 @@ if($val['gcid']<>0)
       if ($ok) die('1');
       else die('0');
 		} /*}}}*/
+
+	// FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+	/**
+	 * Form upload tanda terima massal (tgl terima + nomor resi + nama penerima).
+	 * Sekaligus menangani download template .xls berisi daftar invoice sesuai filter.
+	 */
+	public function sub_upload_tanda_terima(&$base) /*{{{*/
+	{
+		$ifirm_id = $this->get_var('ifirm_id', '', 'int');
+		$tgl1     = $this->get_var('tgl1', date('d-m-Y', strtotime(date('Y-m-01'))), 'txt');
+		$tgl2     = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+		$download = $this->get_var('download', '', 'txt');
+
+		if ($download == 't')
+		{
+			$this->act_download_template_tanda_terima($base, $ifirm_id, $tgl1, $tgl2);
+		}
+
+		$tpl =& $base->_get_tpl('upload_tanda_terima.html');
+		$tpl->defineDynamicBlock('row');
+		$tpl->assign('row', '');
+
+		$this->act_assign_form_tanda_terima($base, $tpl, $ifirm_id, $tgl1, $tgl2);
+
+		$tpl->assign(array(
+			'DISP_HASIL' => 'none',
+			'VRINGKASAN' => '',
+		));
+
+		$this->tpl =& $tpl;
+	} /*}}}*/
+
+	/**
+	 * Assign komponen form (combo penjamin + periode) ke template upload tanda terima.
+	 */
+	public function act_assign_form_tanda_terima(&$base, &$tpl, $ifirm_id, $tgl1, $tgl2) /*{{{*/
+	{
+		$sql = "(SELECT '[ALL]', NULL)
+				UNION ALL
+				(SELECT CASE WHEN a.parent_firm IS NOT NULL
+							THEN (SELECT x.ifirm_name FROM insurance_firm x WHERE x.ifirm_id = a.parent_firm)||' / '||a.ifirm_name
+							ELSE a.ifirm_name
+						END AS ifirm_name, a.ifirm_id
+				FROM insurance_firm a, firm_type b
+				WHERE a.is_valid = 't' AND b.is_cc = 'f' AND a.ftid = b.ftid
+				ORDER BY ifirm_name)";
+		$res =& $base->dbQuery($sql);
+
+		$tpl->assign(array(
+			'TITLE'       => $base->getLang('UPLOAD TANDA TERIMA INVOICE'),
+			'CMBPENJAMIN' => $res->getMenu2('ifirm_id', ($ifirm_id > 0) ? $ifirm_id : '', false, false, 0, 'class=textbox id="ifirm_id"'),
+			'VTGL1'       => $tgl1,
+			'VTGL2'       => $tgl2,
+			'SID'         => MYSID,
+		));
+	} /*}}}*/
+
+	/**
+	 * Generate file .xls berisi daftar invoice penjamin sesuai filter,
+	 * untuk diisi tgl terima / nomor resi / nama penerima lalu diupload kembali.
+	 */
+	public function act_download_template_tanda_terima(&$base, $ifirm_id, $tgl1, $tgl2) /*{{{*/
+	{
+		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
+
+		$tgla = date('Y-m-d', strtotime($tgl1));
+		$tglb = date('Y-m-d', strtotime($tgl2));
+
+		$addSql = ($ifirm_id > 0) ? " AND a.coid = ".$ifirm_id : "";
+
+		$sql = "SELECT a.invoice_num, COALESCE(f.ifirm_name, '-') AS ifirm_name, a.myamount,
+					TO_CHAR(a.tgl_ar, 'DD-MM-YYYY') AS tgl_terima, a.notes, a.nama_ar
+				FROM gl_ap_ar a
+				LEFT JOIN insurance_firm f ON (f.ifirm_id = a.coid)
+				WHERE a.mytype = 101
+					AND COALESCE(a.invoice_num, '') <> ''
+					AND DATE(a.mydate) BETWEEN DATE('$tgla') AND DATE('$tglb')
+					$addSql
+				ORDER BY COALESCE(f.ifirm_name, '-'), a.invoice_num";
+		$rs = $base->dbQuery($sql);
+
+		ob_end_clean();
+
+		$objPHPExcel = new PHPExcel();
+		$sheet = $objPHPExcel->setActiveSheetIndex(0);
+		$sheet->setCellValue('A1', 'No')
+			->setCellValue('B1', 'No Invoice')
+			->setCellValue('C1', 'Penjamin')
+			->setCellValue('D1', 'Nominal')
+			->setCellValue('E1', 'Tgl Terima')
+			->setCellValue('F1', 'No Resi')
+			->setCellValue('G1', 'Nama Penerima');
+
+		$no  = 1;
+		$row = 2;
+		while (!$rs->EOF)
+		{
+			$sheet->setCellValue('A'.$row, $no);
+			$sheet->setCellValueExplicit('B'.$row, $rs->fields['invoice_num'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValue('C'.$row, $rs->fields['ifirm_name']);
+			$sheet->setCellValue('D'.$row, $rs->fields['myamount']);
+			$sheet->setCellValueExplicit('E'.$row, $rs->fields['tgl_terima'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValueExplicit('F'.$row, $rs->fields['notes'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValue('G'.$row, $rs->fields['nama_ar']);
+
+			$no++;
+			$row++;
+			$rs->moveNext();
+		}
+
+		foreach (array('A', 'B', 'C', 'D', 'E', 'F', 'G') as $kolom)
+		{
+			$sheet->getColumnDimension($kolom)->setAutoSize(true);
+		}
+		$sheet->setTitle('Tanda Terima');
+
+		header('Content-Type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment;filename="template_tanda_terima.xls"');
+		header('Cache-Control: max-age=0');
+
+		$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+		$objWriter->save('php://output');
+		exit;
+	} /*}}}*/
+
+	/**
+	 * Ubah teks tanggal dari file upload menjadi format Y-m-d.
+	 * Menerima dd-mm-yyyy, dd/mm/yyyy, dan yyyy-mm-dd. Return '' bila tidak valid.
+	 */
+	public function act_parse_tgl_tanda_terima($tgl) /*{{{*/
+	{
+		$tgl = trim($tgl);
+		if ($tgl == '') return '';
+
+		if (preg_match('/^([0-9]{1,2})[-\/]([0-9]{1,2})[-\/]([0-9]{4})$/', $tgl, $bagian))
+		{
+			$hari  = $bagian[1];
+			$bulan = $bagian[2];
+			$tahun = $bagian[3];
+		}
+		elseif (preg_match('/^([0-9]{4})[-\/]([0-9]{1,2})[-\/]([0-9]{1,2})$/', $tgl, $bagian))
+		{
+			$hari  = $bagian[3];
+			$bulan = $bagian[2];
+			$tahun = $bagian[1];
+		}
+		else
+		{
+			return '';
+		}
+
+		if (!checkdate(intval($bulan), intval($hari), intval($tahun))) return '';
+
+		return sprintf('%04d-%02d-%02d', $tahun, $bulan, $hari);
+	} /*}}}*/
+
+	/**
+	 * Proses file upload tanda terima: cocokkan per No. Invoice lalu simpan
+	 * tgl terima, nomor resi, dan nama penerima ke gl_ap_ar.
+	 */
+	public function sub_save_upload_tanda_terima(&$base) /*{{{*/
+	{
+		set_time_limit(0);
+
+		$ifirm_id = $this->get_var('ifirm_id', '', 'int');
+		$tgl1     = $this->get_var('tgl1', date('d-m-Y', strtotime(date('Y-m-01'))), 'txt');
+		$tgl2     = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+
+		$tpl =& $base->_get_tpl('upload_tanda_terima.html');
+		$tpl->defineDynamicBlock('row');
+		$this->act_assign_form_tanda_terima($base, $tpl, $ifirm_id, $tgl1, $tgl2);
+		$tpl->assign('DISP_HASIL', '');
+
+		if (!isset($_FILES['file']) || $_FILES['file']['error'] != UPLOAD_ERR_OK)
+		{
+			$tpl->assign('row', '<tr><td colspan="6" align="center">'.$base->getLang('File tidak berhasil diupload').'</td></tr>');
+			$tpl->assign('VRINGKASAN', '');
+			$this->tpl =& $tpl;
+			return;
+		}
+
+		loadClass('Spreadsheet_Excel_Reader');
+		$xls = new Spreadsheet_Excel_Reader;
+		$xls->setOutputEncoding('UTF-8');
+		$xls->read($_FILES['file']['tmp_name']);
+		$data = $xls->sheets[0]['cells'];
+
+		# B: baca isi file jadi daftar baris yang akan diproses
+		$daftar  = array();
+		$inv_key = array();
+		foreach ($data as $nobaris => $baris)
+		{
+			if ($nobaris <= 1) continue; # baris 1 = judul kolom
+
+			$invoice_num   = isset($baris[2]) ? trim(preg_replace('/[\x00-\x1F\x7F]/', '', $baris[2])) : '';
+			$tgl_terima    = isset($baris[5]) ? trim(preg_replace('/[\x00-\x1F\x7F]/', '', $baris[5])) : '';
+			$no_resi       = isset($baris[6]) ? trim(preg_replace('/[\x00-\x1F\x7F]/', '', $baris[6])) : '';
+			$nama_penerima = isset($baris[7]) ? trim(preg_replace('/[\x00-\x1F\x7F]/', '', $baris[7])) : '';
+
+			if ($invoice_num == '' && $tgl_terima == '' && $no_resi == '' && $nama_penerima == '') continue;
+
+			$status = '';
+			$tgl_db = $this->act_parse_tgl_tanda_terima($tgl_terima);
+
+			if ($invoice_num == '')
+			{
+				$status = $base->getLang('Gagal').' - '.$base->getLang('No. Invoice kosong');
+			}
+			elseif ($tgl_terima == '' && $no_resi == '' && $nama_penerima == '')
+			{
+				$status = $base->getLang('Dilewati').' - '.$base->getLang('tidak ada data tanda terima');
+			}
+			elseif ($tgl_terima != '' && $tgl_db == '')
+			{
+				$status = $base->getLang('Gagal').' - '.$base->getLang('format Tgl. Terima tidak valid (dd-mm-yyyy)');
+			}
+
+			$daftar[] = array(
+				'invoice_num'   => $invoice_num,
+				'tgl_terima'    => $tgl_terima,
+				'tgl_db'        => $tgl_db,
+				'no_resi'       => $no_resi,
+				'nama_penerima' => $nama_penerima,
+				'status'        => $status,
+			);
+
+			if ($invoice_num != '') $inv_key[strtoupper($invoice_num)] = true;
+		}
+		# E: baca isi file jadi daftar baris yang akan diproses
+
+		# B: ambil sekaligus data invoice yang dipakai (hindari query di dalam loop)
+		$peta_invoice = array();
+		if (count($inv_key) > 0)
+		{
+			$in_invoice = '';
+			foreach ($inv_key as $key => $dipakai)
+			{
+				$in_invoice .= ($in_invoice == '' ? '' : ',')."'".$this->safe_sql($key, 'txt')."'";
+			}
+
+			$sql = "SELECT gaaid, UPPER(invoice_num) AS inv_key,
+						EXTRACT(DAY FROM (CAST(duedate AS TIMESTAMP) - CAST(DATE(COALESCE(tgl_ar, mydate)) AS TIMESTAMP))) AS hari_dd
+					FROM gl_ap_ar
+					WHERE mytype = 101 AND UPPER(invoice_num) IN ($in_invoice)";
+			$rs = $base->dbQuery($sql);
+
+			while (!$rs->EOF)
+			{
+				$peta_invoice[$rs->fields['inv_key']] = array(
+					'gaaid'   => $rs->fields['gaaid'],
+					'hari_dd' => intval($rs->fields['hari_dd']),
+				);
+				$rs->moveNext();
+			}
+		}
+		# E: ambil sekaligus data invoice yang dipakai
+
+		$jml_ok    = 0;
+		$jml_gagal = 0;
+		$pesan_db  = '';
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+
+		foreach ($daftar as $urutan => $item)
+		{
+			if ($item['status'] != '')
+			{
+				$jml_gagal++;
+				continue;
+			}
+
+			$key = strtoupper($item['invoice_num']);
+			if (!isset($peta_invoice[$key]))
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '.$base->getLang('No. Invoice tidak ditemukan');
+				$jml_gagal++;
+				continue;
+			}
+
+			$gaaid   = $peta_invoice[$key]['gaaid'];
+			$hari_dd = $peta_invoice[$key]['hari_dd'];
+
+			$record = array();
+			if ($item['tgl_db'] != '')
+			{
+				# jarak hari antara tgl terima dan jatuh tempo dipertahankan,
+				# sama seperti perubahan tanda terima per invoice
+				$record['tgl_ar']  = $item['tgl_db'];
+				$record['duedate'] = date('Y-m-d', strtotime($item['tgl_db']) + ($hari_dd * 86400));
+			}
+			if ($item['no_resi'] != '')       $record['notes']   = $item['no_resi'];
+			if ($item['nama_penerima'] != '') $record['nama_ar'] = $item['nama_penerima'];
+
+			$record['modify_time'] = date('Y-m-d H:i:s');
+			$record['modify_id']   = $_SESSION['userdata']->pid;
+
+			$rsrow = $base->dbQuery("SELECT * FROM gl_ap_ar WHERE gaaid = ".$gaaid);
+			$sqlu  = $base->db->GetUpdateSQL($rsrow, $record);
+			$ok    = ($sqlu == '') ? true : $base->dbQuery($sqlu);
+
+			if (!$ok)
+			{
+				$pesan_db = $base->db->errormsg();
+				break;
+			}
+
+			$daftar[$urutan]['status'] = $base->getLang('Berhasil disimpan');
+			$jml_ok++;
+		}
+
+		if ($pesan_db != '')
+		{
+			$base->db->rollBackTrans();
+		}
+		else
+		{
+			$base->db->commitTrans();
+		}
+		$base->kcfg['soft_error'] = false;
+
+		if ($pesan_db != '')
+		{
+			$jml_ok    = 0;
+			$jml_gagal = count($daftar);
+			foreach ($daftar as $urutan => $item)
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '.$base->getLang('proses dibatalkan').' : '.$pesan_db;
+			}
+		}
+
+		if (count($daftar) == 0)
+		{
+			$tpl->assign('row', '<tr><td colspan="6" align="center">'.$base->getLang('Tidak ada data yang bisa diproses dari file ini').'</td></tr>');
+		}
+		else
+		{
+			$no = 1;
+			foreach ($daftar as $item)
+			{
+				$tpl->assignDynamic('row', array(
+					'VNO'            => $no++,
+					'VINVOICE_NUM'   => htmlspecialchars($item['invoice_num']),
+					'VTGL_TERIMA'    => htmlspecialchars($item['tgl_terima']),
+					'VNO_RESI'       => htmlspecialchars($item['no_resi']),
+					'VNAMA_PENERIMA' => htmlspecialchars($item['nama_penerima']),
+					'VSTATUS'        => htmlspecialchars($item['status']),
+				));
+				$tpl->parseConcatDynamic('row');
+			}
+		}
+
+		$tpl->assign('VRINGKASAN', $base->getLang('Total baris').' : '.count($daftar).' | '
+			.$base->getLang('Berhasil').' : '.$jml_ok.' | '
+			.$base->getLang('Gagal/Dilewati').' : '.$jml_gagal);
+
+		$this->tpl =& $tpl;
+	} /*}}}*/
+	// FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
 		
 	// start hendri 30-04-2019 #pembayaran piutang bpjs
 	function sub_ar_company_bill_list_bpjs($base) {
