@@ -22,8 +22,9 @@
 			<tr>
 		        <th width="3%">{NO}</th>
 	        	<th width="10%">{TGLBILL}</th>
-						<th width="10%" {VHIDE}>{TGLAR}</th>
-						<th width="10%" {VHIDE}>Tanggal PAR</th>
+						<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START -->
+						{TH_TGL_AR_PAR}
+						<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END -->
 	        	<th width="3%">{NOREG}</th>
 	        	<th width="3%">{NORM}</th>
 	        	<th width="15%">{NAMAPAS}</th>
@@ -43,8 +44,9 @@
     		<tr {VLEGEND}>
     			<td align="center">{VNO}</td>
 	        	<td align="center">{VTGLBILL}</td>
-						<td align="center" {VHIDE}>{VTGLAR}</td>
-						<td align="center" {VHIDE}>{VTGLPAR}</td>
+						<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START -->
+						{TD_TGL_AR_PAR}
+						<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END -->
 	        	<td align="center">{VNOREG}</td>
 	        	<td align="center">{VNORM}</td>
 	        	<td>{VNAMAPAS}</td>
