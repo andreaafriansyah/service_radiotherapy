@@ -26776,7 +26776,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     while (!$rspo->EOF) {
       $sjsdid = $rspo->fields['sjsdid'];
 
-      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint in (102030101, 102020202) ) AND allow_post=TRUE ORDER BY coacode";
+      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint in (102030101, 102020202) ) AND allow_post=TRUE AND is_valid IS TRUE AND is_del IS NOT TRUE ORDER BY coacode";
       $rs_coa = $base->dbQuery($sql_coa);
       #$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item['.++$n2.']"');
 			if($gaaid <> 0)
@@ -30311,7 +30311,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
     $res_bank = $base->dbQuery("SELECT b.cocode||' '||b.coname,b.coid
                                 FROM gl_coa a
                                 join company0 b on a.coaid=b.reffid
-                                WHERE b.is_bank=true");
+                                WHERE b.is_bank=true AND a.is_valid IS TRUE AND a.is_del IS NOT TRUE");
     
     $rp = $base->dbQuery("SELECT 'Cash / Tunai', 1 as payment_type UNION 
                           SELECT 'Transfer', 3  as payment_type UNION
@@ -31025,6 +31025,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     function sub_pilih_coa_other($base)/*{{{*/
     {
+	    $base->db->debug = 1;
         $tpl = $base->_get_tpl('pilih_coa_other.html');
         $kode_po = $this->get_var('kode_po');
         $tpl->defineDynamicBlock('row');
@@ -31033,7 +31034,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coaid IN ($conf_coa) AND allow_post IS TRUE
+              WHERE coaid IN ($conf_coa) AND allow_post IS TRUE AND is_valid IS TRUE AND is_del IS NOT TRUE
               ORDER BY coa";
         $rs_oc = $base->dbQuery($sql_oc);
 

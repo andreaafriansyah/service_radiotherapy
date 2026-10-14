@@ -253,7 +253,7 @@ class petty_cash extends modules
     $btype = $this->get_var('btype',array());
 
     $sql = "SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END)
-  ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) FROM petty_cash_charge a WHERE a.is_aktif = 't' ORDER BY a.is_out DESC,a.pccid";
+  ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) FROM petty_cash_charge a INNER JOIN gl_coa gc ON gc.coaid = a.coaid WHERE a.is_aktif = 't' AND gc.is_valid IS TRUE AND gc.is_del IS NOT TRUE ORDER BY a.is_out DESC,a.pccid";
     $rst = $base->dbquery($sql);
     //
     $sql = "SELECT a.coname,a.coid FROM company0 a
