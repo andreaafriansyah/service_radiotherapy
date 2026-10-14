@@ -2350,14 +2350,14 @@ class report_company_bill extends report_keuangan
 		if (!empty($list_bank_ar)) {
 			$sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
 				UNION ALL
-				(SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
+				(SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar) AND b.is_valid IS TRUE AND b.is_del IS NOT TRUE)
 				UNION ALL
-				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281) AND is_valid IS TRUE AND is_del IS NOT TRUE)
 				ORDER BY coaid ASC, coname";
 		} else {
 			$sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
 				UNION ALL
-				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281) AND is_valid IS TRUE AND is_del IS NOT TRUE)
 				ORDER BY coaid ASC, coname";
 		}
 		$rsb = $base->dbquery($sql);
