@@ -23845,9 +23845,9 @@ function ubah(tipe)
                     CASE WHEN ar.status_ar_manual=1 THEN ar.invoice_num ELSE inv.invoice_num END AS no_invoice, 
                     COALESCE(inv.tgl_inv,ar.tgl_manual) AS tgl_inv, 
                     COALESCE(inv.duedate, ar.manual_duedate) AS duedate,
-                   	DATE(inv.tgl_ar) AS tanggal_terima
                     -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
-                    , inv.notes AS no_resi, inv.nama_ar AS nama_penerima
+                    DATE(tt.tgl_ar) AS tanggal_terima,
+                    tt.notes AS no_resi, tt.nama_ar AS nama_penerima
                     -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                 FROM (
                     $sqlUtama
@@ -23865,13 +23865,17 @@ function ubah(tipe)
                       select go.bpid,gr.gaaid,gr.coid,gr.invoice_num
                           ,date(gr.mydate) tgl_inv, date(gr.duedate) duedate
                           , gr.tgl_ar
-                          -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
-                          , gr.notes, gr.nama_ar
-                          -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                       from gl_ar_ap_jo go
                           left join gl_ap_ar gr on (gr.gaaid=go.gaaid)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+                    -- tanda terima diambil langsung dari gl_ap_ar lewat nomor invoice,
+                    -- supaya AR manual/migrasi (mytype 105, tanpa baris gl_ar_ap_jo) ikut tampil.
+                    -- invoice_num unik untuk mytype 101+105, jadi join ini selalu 1 baris.
+                    LEFT JOIN gl_ap_ar tt ON (tt.mytype IN (101,105)
+                        AND tt.invoice_num = (CASE WHEN ar.status_ar_manual = 1 THEN ar.invoice_num ELSE inv.invoice_num END))
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
                 WHERE 1=1 AND (CASE WHEN ar.myifirm_id IN(-999,79) THEN saldo IS NOT NULL ELSE (saldo > 0.5) END)--AND saldo > 0
                     $addSql

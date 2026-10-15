@@ -29459,7 +29459,7 @@ if($val['gcid']<>0)
 			$sql = "SELECT gaaid, UPPER(invoice_num) AS inv_key,
 						EXTRACT(DAY FROM (CAST(duedate AS TIMESTAMP) - CAST(DATE(COALESCE(tgl_ar, mydate)) AS TIMESTAMP))) AS hari_dd
 					FROM gl_ap_ar
-					WHERE mytype = 101 AND UPPER(invoice_num) IN ($in_invoice)";
+					WHERE mytype IN (101, 105) AND UPPER(invoice_num) IN ($in_invoice)";
 			$rs = $base->dbQuery($sql);
 
 			while (!$rs->EOF)
