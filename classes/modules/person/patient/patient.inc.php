@@ -7567,12 +7567,37 @@ WHERE A.did=0";
 		
 		$base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
-				
-		$sql = "SELECT * 
-				FROM bill_patient_row 
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+		$ok = true;
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
+
+		$sql = "SELECT *
+				FROM bill_patient_row
 				WHERE regpid=".$regpid." AND ".(($bayi=='yes') ? "old_regpid IS NOT NULL" : "from_regpid IS NOT NULL")." AND bpid is null
 				ORDER BY bprid";
 		$rs  = $base->dbQuery($sql);
+
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+		// hapus riwayat merge terakhir (yang membawa item ke regpid ini) sebelum item dikembalikan ke from_regpid
+		if($bayi!='yes')
+		{
+			$sqld = "DELETE FROM bill_patient_row_merge
+					WHERE bprmid IN (SELECT MAX(m.bprmid)
+									FROM bill_patient_row_merge m
+									JOIN bill_patient_row b ON b.bprid = m.bprid
+									WHERE b.regpid = ".$regpid." AND b.from_regpid IS NOT NULL AND b.bpid IS NULL
+										AND m.regpid_asal = b.from_regpid AND m.regpid_tujuan = b.regpid
+									GROUP BY m.bprid)";
+			$ok = $base->dbQuery($sqld);
+			if(!$ok)
+			{
+				$base->db->rollBackTrans();
+				$base->kcfg['soft_error'] = false;
+				die('<script language="javascript">alert(\'Cancel Merge GAGAL! Gagal menghapus riwayat merge.\');window.close();</script>');
+			}
+		}
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
+
 		while(!$rs->EOF)
 		{
 			$ifirm_bpjs_obat = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_obat'");
@@ -7590,13 +7615,25 @@ WHERE A.did=0";
 			}
 			else
 			{
-				$sqlu = "UPDATE bill_patient_row 
-						SET regpid=".$rs->fields['from_regpid'].", from_regpid=NULL, merge_from=NULL 
+				// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+				// from_regpid diisi lagi dengan asal merge sebelumnya (jika item pernah di-merge > 1x), supaya cancel bisa mundur bertahap
+				$sqlu = "UPDATE bill_patient_row
+						SET regpid=".$rs->fields['from_regpid'].",
+							from_regpid=(SELECT m.regpid_asal
+										FROM bill_patient_row_merge m
+										WHERE m.bprid = ".$rs->fields['bprid']." AND m.regpid_tujuan = ".$rs->fields['from_regpid']."
+										ORDER BY m.bprmid DESC
+										LIMIT 1),
+							merge_from=NULL
 						WHERE bprid=".$rs->fields['bprid'];
+				// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
 				$regmergefrom[$rs->fields['from_regpid']] = $rs->fields['from_regpid'];
 			}
-				
-			$ok = $base->dbQuery($sqlu);
+
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+			// jangan timpa status gagal dari baris sebelumnya
+			if($ok) $ok = $base->dbQuery($sqlu);
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
 
 			if($ok) {
 				if($bayi=='yes'){}
@@ -7666,7 +7703,9 @@ WHERE A.did=0";
 							 financial_class_nr = ".(($rs_fgid_ibu->fields['financial_class_nr']=='') ? 'NULL' : $rs_fgid_ibu->fields['financial_class_nr']).", 
 							 ins_pay_type 		= ".(($rs_fgid_ibu->fields['ins_pay_type']=='') ? '0' : $rs_fgid_ibu->fields['ins_pay_type'])."
 						 WHERE regpid IN (".$regbayi.")";
-				$ok = $base->dbQuery($sqlu);
+				// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+				if($ok) $ok = $base->dbQuery($sqlu);
+				// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
 			}
 		}
 				
@@ -7678,14 +7717,21 @@ WHERE A.did=0";
 		}
 		/************* DEBUG ************/
 		
-		if(!ok)
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+		// sebelumnya "if(!ok)" (tanpa $) sehingga selalu commit walaupun ada query yang gagal
+		if(!$ok)
+		{
 			$base->db->rollBackTrans();
+			$base->kcfg['soft_error'] = false;
+			die('<script language="javascript">alert(\'Cancel Merge GAGAL! Tidak ada data yang berubah, silakan ulangi.\');window.close();</script>');
+		}
 		else
 			$base->db->commitTrans();
-		
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
+
 		$sqr = "SELECT a.pid FROM regpatient a WHERE a.regpid=".$regpid;
-		$pid_cancel = $base->dbGetOne($sqr);				
-		
+		$pid_cancel = $base->dbGetOne($sqr);
+
 		$base->kcfg['soft_error'] = false;
 		die('<script language="javascript">	alert(\'Cancel Merge Berhasil!\');	
 						window.opener.location.replace(\'?mod=act_search_patient_kasir&pid='.$pid_cancel.'&Submit=Cari&'.MYSID.'#lowest\');window.close();

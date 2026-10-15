@@ -623,7 +623,16 @@ ORDER BY bb.reg_date  ) x ORDER BY x.confirm_pid = 0 DESC");
 			# tid: 212051: selain IGD dan Ranap, adm gak perlu di merge
                     	$add_adm_rajal = " AND bphid NOT IN (1)";
               	}
-		$sqlu = "UPDATE bill_patient_row 
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+		// catat riwayat merge per item sebelum regpid berubah, trigger fau_komponen_tarif membaca asal paling awal dari sini (PPN obat)
+		$sqli = "INSERT INTO bill_patient_row_merge (bprid, regpid_asal, regpid_tujuan, create_id, create_time)
+				SELECT bprid, regpid, $idDept, ".$_SESSION['userdata']->pid.", NOW()
+				FROM bill_patient_row
+				WHERE bpid IS NULL AND regpid=".$rs->fields['regpid']."$add_adm_rajal";
+		if($ok) $ok = $base->dbQuery($sqli);
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
+
+		$sqlu = "UPDATE bill_patient_row
 			SET regpid=$idDept, from_regpid=".$rs->fields['regpid']." 
 				,user_merge=".$_SESSION['userdata']->pid." 
 				,time_merge='NOW()' 
