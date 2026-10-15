@@ -27,12 +27,6 @@
         font-size: 80%;
     }
 
-    /* daftar penjamin dibatasi tingginya supaya select2 selalu punya ruang
-       membuka ke bawah, walau jendela popup-nya pendek */
-    .select2-container--default .select2-results > .select2-results__options {
-        max-height: 140px;
-    }
-
     table td img {
         margin-right: 6px;
     }
@@ -77,9 +71,9 @@
     }
 </script>
 
-<div class="popwrap">
+<div class="general-container">
     <form name="frm" id="frm" method="POST" enctype="multipart/form-data"
-        action="?mod=report_company_bill_noheader&cmd=save_upload_tanda_terima&{SID}" class="forms">
+        action="?mod=report_company_bill&cmd=save_upload_tanda_terima&{SID}" class="forms">
         <header>{TITLE}</header>
 
         <div class="form-bg padding-12">
@@ -126,6 +120,10 @@
         <div style="clear: both;"></div>
 
         <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="kembali" value="{{Kembali}}"
+                    onclick="window.location.href='?mod=report_company_bill&cmd=ar_company_bill_list&{SID}';" />
+            </div>
             <input class="btn btn-default" type="button" name="download" value="{{Download Template}}"
                 onclick="download_template();" />
             <input class="btn btn-primary" type="button" name="upload" value="{{Upload}}" onclick="upload_cek();" />
