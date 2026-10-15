@@ -25553,7 +25553,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $subled    = $this->get_var('subled');
     $account   = $this->get_var('account');
     $ifirm_id  = $this->get_var('ifirm_id');
-    $noreg     = $this->get_var('noreg');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $noreg dipakai langsung di query (filter no. registrasi), wajib lewat safe_sql 'txt'
+    $noreg     = $this->get_var('noreg','','txt');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     $regpid    = $this->get_var('regpid');
     $kode_supp = $this->get_var('coid');
     $doc_id    = $this->get_var('doctor_id');
@@ -25885,7 +25888,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     }
 
     // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
-    // asal item diambil dari riwayat merge (alias d via mrg), bukan lagi a.from_regpid yang hanya 1 tingkat
+    // asal item = registrasi paling awal di riwayat merge, bukan lagi a.from_regpid yang hanya 1 tingkat.
+    // subquery berkorelasi di JOIN ... ON: terfilter bprid & dilayani index (bprid, bprmid), selalu 1 baris.
     $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
                 SELECT $new_select 
                 (CASE WHEN d.regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
@@ -25907,11 +25911,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
               JOIN
                 regpatient b ON a.regpid = b.regpid
               LEFT JOIN
-                (SELECT DISTINCT ON (m.bprid) m.bprid, m.regpid_asal
-                 FROM bill_patient_row_merge m
-                 ORDER BY m.bprid, m.bprmid) mrg ON mrg.bprid = a.bprid
-              LEFT JOIN
-                regpatient d ON d.regpid = COALESCE(mrg.regpid_asal, a.from_regpid)
+                regpatient d ON d.regpid = COALESCE(
+                  (SELECT m.regpid_asal FROM bill_patient_row_merge m
+                   WHERE m.bprid = a.bprid ORDER BY m.bprmid LIMIT 1),
+                  a.from_regpid)
               JOIN
                 gl_transdetail c ON a.bprid = c.bprid
               $new_join
