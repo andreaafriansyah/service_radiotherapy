@@ -1,12 +1,53 @@
 <!-- START: ar_invoice_notes.html -->
 
 <script type="text/javascript">
+    // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+    var BATAS_MIN   = '{VBATAS_MIN}',
+        BATAS_MAX   = '{VBATAS_MAX}',
+        TGL_BILLING = '{VTGL_BILLING}';
+
+    // ubah teks dd-mm-yyyy jadi Date, null bila bukan format itu
+    function tgl_ke_date (teks)
+    {
+        var bagian = String(teks).split('-');
+        if (bagian.length != 3) return null;
+
+        return new Date(parseInt(bagian[2], 10), parseInt(bagian[1], 10) - 1, parseInt(bagian[0], 10));
+    }
+    // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
+
     function proses_update ()
     {
         var chg_gaaid = $('#chg_gaaid').val(),
             txt_notes = $('#txt_notes').val(),
             tgl1      = $('#tgl1').val(),
             vnamap    = $('#vnamap').val();
+
+        // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+        if (tgl1 != '')
+        {
+            var tgl   = tgl_ke_date(tgl1),
+                tmin  = tgl_ke_date(BATAS_MIN),
+                tmax  = tgl_ke_date(BATAS_MAX),
+                tbill = tgl_ke_date(TGL_BILLING);
+
+            if (tgl == null)
+            {
+                alert('Format Tgl. Terima tidak valid.');
+                return false;
+            }
+            if (tmin != null && tmax != null && (tgl < tmin || tgl > tmax))
+            {
+                alert('Tgl. Terima harus antara ' + BATAS_MIN + ' s/d ' + BATAS_MAX + '.');
+                return false;
+            }
+            if (tbill != null && tgl < tbill)
+            {
+                alert('Tgl. Terima tidak boleh sebelum tanggal tutup billing (' + TGL_BILLING + ').');
+                return false;
+            }
+        }
+        // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
 
         $.post('?mod=report_company_bill_noheader&cmd=change_invoice_notes_new',{ chg_gaaid: chg_gaaid, txt_notes: txt_notes, tgl1: tgl1, vnamap: vnamap },
             function (data)
@@ -16,6 +57,10 @@
                     window.opener.document.getElementById('mynote_'+chg_gaaid).innerHTML = '<u>Info Penerimaan</u> <br/> tgl terima :'+tgl1+'<br/>nama :'+vnamap+'<br/>No. Resi :'+txt_notes;
                     window.close();
                 }
+                // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+                else if (String(data).substring(0, 2) == 'E:')
+                    alert(String(data).substring(2));
+                // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                 else
                     alert('Proses GAGAL !');
             }
@@ -79,6 +124,14 @@
         </fieldset>
         <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
     </div>
+
+    <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+    <div class="messages info">
+        <span>{{NOTE}} :</span>
+        {{Tgl. Terima}} hanya boleh antara <b>{VBATAS_MIN}</b> s/d <b>{VBATAS_MAX}</b>,
+        dan tidak boleh lebih awal dari tanggal tutup billing (<b>{VTGL_BILLING}</b>).
+    </div>
+    <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
 
     <footer>
         <div class="left" style="display: {DISPLAY}; border: 1px dashed #fff; padding: 5px; margin: 5px; text-align: left; background: #FAF5FA;">
