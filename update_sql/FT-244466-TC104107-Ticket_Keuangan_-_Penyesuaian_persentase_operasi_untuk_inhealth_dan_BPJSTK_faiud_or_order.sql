@@ -443,6 +443,11 @@ BEGIN
           ) x;
           */
 
+          -- ketentuan biaya operasi HANYA untuk order OT/IBS/Kamar Bedah (or_order.osjid NULL).
+          -- Order penunjang lain (ESWL, ENDOSCOPY, CATHLAB, ED; lihat or_sub_jenis) tidak mencari ketentuan:
+          -- seluruh variabel ketentuan tetap NULL => kamar, tim operasi & alat dihitung 100%, cara tagih kamar ikut config.
+          IF COALESCE(NEW.osjid, 0) = 0 THEN
+
           -- 1. penjamin acuan: penjamin kedua (regpatient_insurance baris pertama) jika ada, selain itu regpatient.
           --    Saat setting tarif kasir, regpatient.ifirm_id diganti sementara ke "tarif acuan", sehingga penjamin
           --    utama diambil dari titipan PHP (penjamin asli). 0 = UMUM. Di luar setting tarif titipan kosong.
@@ -495,6 +500,8 @@ BEGIN
                 AND a.status_dokter = 1
           ) x
           WHERE x.oodid = x.oodid_operator_utama;
+
+          END IF; -- end: ketentuan hanya untuk OT/IBS
           -- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END
 
           -- mencari tarif terbesar dengan periode tarif
