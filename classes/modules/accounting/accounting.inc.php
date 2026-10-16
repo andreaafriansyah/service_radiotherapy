@@ -25553,7 +25553,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $subled    = $this->get_var('subled');
     $account   = $this->get_var('account');
     $ifirm_id  = $this->get_var('ifirm_id');
-    $noreg     = $this->get_var('noreg');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $noreg dipakai langsung di query (filter no. registrasi), wajib lewat safe_sql 'txt'
+    $noreg     = $this->get_var('noreg','','txt');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     $regpid    = $this->get_var('regpid');
     $kode_supp = $this->get_var('coid');
     $doc_id    = $this->get_var('doctor_id');
@@ -25645,22 +25648,35 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $sqldok     = "AND rp.ifirm_id  =".$ifirm_id."";
     }
     
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // filter no. registrasi sebelumnya mengisi $add_reg, tapi selalu ditimpa blok $tipe_regis di bawah
+    // sehingga tidak pernah terpakai. sekarang ditampung terpisah lalu digabung di akhir.
+    // alias d pada query PPN keluaran sekarang = registrasi asal PALING AWAL dari riwayat merge
+    // (bill_patient_row_merge), bukan lagi 1 tingkat sebelumnya (a.from_regpid), supaya item yang
+    // di-merge lebih dari 1x (mis. RJ > IGD > Ranap) tetap dikenali sebagai hasil merge.
+    $add_noreg = '';
+
     if($noreg !=''){
         $cari       = $noreg;
         $sqldok     = "AND rp.no_reg  ='".$noreg."'";
-				$add_reg    = "AND b.no_reg  ='".$noreg."'";
+        $add_noreg  = "AND (b.no_reg = '".$noreg."' OR d.no_reg = '".$noreg."')";
     }
 
     if($tipe_regis == 'f'){
        $add_reg = "AND (
                     b.is_inpatient IS NOT TRUE
-                    OR (a.from_regpid IS NOT NULL AND b.is_inpatient IS TRUE)
+                    OR (d.regpid IS NOT NULL AND b.is_inpatient IS TRUE)
                   )";
       $coaid = "(5257,5563)";
     }else if($tipe_regis == 't'){
-      $add_reg = " AND b.is_inpatient IS TRUE AND a.from_regpid IS NULL";
+      $add_reg = " AND b.is_inpatient IS TRUE AND d.regpid IS NULL";
       $coaid = "(5293)";
+    }else{
+      $add_reg = '';
     }
+
+    $add_reg .= ' '.$add_noreg;
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
 
 
 
@@ -25875,18 +25891,18 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 
 		$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
 		SELECT $new_select2 xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, sum(xx.pendapatan) as pendapatan, xx.coaname_pendapatan
-,sum(xx.selisih) as selisih
-,COALESCE(MAX(NULLIF(xx.coaname_selisih,'-')), '-') AS coaname_selisih
-,COALESCE(MAX(NULLIF(xx.coaname_ppn,'-')), '-') AS coaname_ppn
-, sum(xx.ppn) as ppn
-FROM(
+		,sum(xx.selisih) as selisih
+		,COALESCE(MAX(NULLIF(xx.coaname_selisih,'-')), '-') AS coaname_selisih
+		,COALESCE(MAX(NULLIF(xx.coaname_ppn,'-')), '-') AS coaname_ppn
+		, sum(xx.ppn) as ppn
+	FROM(
                 SELECT $new_select 
-                (CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
-                (CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
-                (CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
+                (CASE WHEN d.regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
+                (CASE WHEN d.regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
+                (CASE WHEN d.regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
                 CASE
-                  WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
-                  WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                  WHEN d.regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                  WHEN d.regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
                   ELSE 'RJ'
                 END AS tipe,
                 SUM(CASE WHEN c.coaid IN $coaid THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
@@ -25900,7 +25916,10 @@ FROM(
               JOIN
                 regpatient b ON a.regpid = b.regpid
               LEFT JOIN
-                regpatient d ON a.from_regpid = d.regpid
+                regpatient d ON d.regpid = COALESCE(
+                  (SELECT m.regpid_asal FROM bill_patient_row_merge m
+                   WHERE m.bprid = a.bprid ORDER BY m.bprmid LIMIT 1),
+                  a.from_regpid)
               JOIN
                 gl_transdetail c ON a.bprid = c.bprid
 							JOIN gl_trans f ON f.gltid = c.gltid
@@ -25912,12 +25931,12 @@ FROM(
                 AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
 								AND f.gttid = 3
                 $add_reg
-                GROUP BY CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END,
-                CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
-                CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END,
+                GROUP BY CASE WHEN d.regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END,
+                CASE WHEN d.regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
+                CASE WHEN d.regpid IS NOT NULL THEN b.no_reg ELSE '-' END,
                 CASE
-                        WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
-                        WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                        WHEN d.regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                        WHEN d.regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
                         ELSE 'RJ'
                 END
 								,c.gltid
