@@ -5534,6 +5534,10 @@ elseif ($vg_tipe=='c')  // ALL BILL
                 // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
                 // Grand Total (khusus rawat inap) = Subtotal + Total Admin Rawat Inap
                 $show_grandtotal_inhealt = ($is_print_inhealt && $in_patient == 't');
+		# SEMENTARA AJA INI MAH. kalo udah hapus seluruh else if nya
+             	# kebutuhan nya untuk kirim print ke PLN nya, ada kesalahan tarif dari RS nya seharusnya tarif 2024 tapi malah 2026
+             	# task: MD-244464-TC104279-Ticket_Keuangan_-_APLN_utk_proses_tarif_jaminan_2024_dan_penarikan_AR_APLN_ke_devel_utk_print_ulang
+		if(in_array($regpid, array(946440,955683,955939,964172,965481,971754,982093,991893,992736,994980,1006802,1009348,1010162,1011232,1014490,1018576,1028406))) $show_grandtotal_inhealt = true;
                 $total_admin_inhealt = $total_admin;
                 if ($show_grandtotal_inhealt && $total_admin != 0)
                 {
