@@ -16969,8 +16969,8 @@ ORDER BY
 			'CB_TIPE' => $cb_tipe,
 			'CB_GOLONGAN' => $cb_golongan,
 			'CB_KELBRG' => $cb_kelbrg,
-			'TG1' => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
-			'TG2' => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+			'TG1' => $d->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
+			'TG2' => $d->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
 			'PERIODE' => $base->getLang('Periode'),
 			'header_excel' => ($is_excel) ? $this->temp_kop_excel($base) : '',
 		));
