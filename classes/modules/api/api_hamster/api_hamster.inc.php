@@ -55,8 +55,8 @@ class api_hamster extends Modules
 			    	to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate,
     				to_char(a.startdate,'DD-MM-YYYY') as startdate,
     				gfacode_seq as facode,
-    				d.nama_gedung,
-			    	e.nama_lantai,
+    				d.id_gedung,
+			    	e.id_lantai,
     				f.nama_lokasi,
             g.dcccode,
             g.dccname,
@@ -99,7 +99,6 @@ class api_hamster extends Modules
             'Content-Type: application/json',
         );
 
-        $location = explode('-',$rs_fa->fields['location']);
 
         $deprePerMonth = $rs_fa->fields['original_amount'] / $rs_fa->fields['age_month'];
 
@@ -111,8 +110,8 @@ class api_hamster extends Modules
             'total' => 1,
             'description' => $rs_fa->fields['gfadesc'],
             'hospitalCode' => $rs_fa->fields['hospitalcode'],
-            'buildingCode' => $rs_fa->fields['hospitalcode'] . '-' .$location[0],
-            'floorCode' => $rs_fa->fields['nama_lantai'], 
+            'buildingCode' => $rs_fa->fields['hospitalcode'] . '-' . $rs_fa->fields['id_gedung'],
+            'floorCode' => $rs_fa->fields['hospitalcode'] . '-' . $rs_fa->fields['id_gedung'] . '-' . $rs_fa->fields['id_lantai'], 
             'location' => $rs_fa->fields['nama_lokasi'],
 	    	    'costCenter' => $rs_fa->fields['dcccode'] . '-' . $rs_fa->fields['dccname'],
             'procurementDate' => $rs_fa->fields['original_startdate'],
