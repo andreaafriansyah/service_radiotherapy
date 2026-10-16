@@ -26053,7 +26053,8 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
       'TH_TGL_AR_PAR' => '<th class="table-content" width="10%">'.$base->getLang('Tanggal AR').'</th><th class="table-content" width="10%">Tanggal PAR</th>',
       // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
-      'header_excel'  => $this->temp_kop_excel($base),
+      'header_excel'  => ($is_excel == 'yes') ? $this->temp_kop_excel($base) : '',
+      'header_print'  => ($is_print == 'yes') ? $this->temp_kop_surat($base) : '',
       'SID'       => MYSID,
       ));
 
