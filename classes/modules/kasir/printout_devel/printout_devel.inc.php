@@ -3645,7 +3645,7 @@ echo '</pre>';
 
 	function sub_printout_bill_printable_new(&$base)/*{{{*/
         {
-                 //if($this->S['userdata']->pid == 1) $base->db->debug=true;
+                 #if($this->S['userdata']->pid == 1) $base->db->debug=true;
 
                 $with_head              = $this->get_var('with_head','t');
                 $regpid                 = $this->get_var('regpid');
@@ -4320,6 +4320,7 @@ else
                         ,'dr'::text AS split_share
                         ,a.hcid AS hcid_asli, a.fgid AS fgid_row, NULL::integer AS status_dokter, NULL::integer AS ttid_row_dokter
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			,kd.hcid AS hcid_visite
                         FROM bill_patient_row a
                         JOIN bill_patient_header b ON
                         (CASE
@@ -4331,6 +4332,7 @@ else
                         LEFT JOIN regpatient r ON r.regpid = COALESCE(NULLIF(a.from_regpid, 0), a.regpid)
                         LEFT JOIN person p_dr ON p_dr.pid = r.doctor_id
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND a.bphid = 8
                         WHERE a.bphid IN ($conf_bphid)
                         AND a.bpid IN ($bpid_all)
 
@@ -4362,7 +4364,8 @@ else
                         -- baris split Radiologi - share Sarana (RS)
                         ,'rs'::text AS split_share
                         ,a.hcid AS hcid_asli, a.fgid AS fgid_row, NULL::integer AS status_dokter, NULL::integer AS ttid_row_dokter
-                        -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			,kd.hcid AS hcid_visite
                         FROM bill_patient_row a
                         JOIN bill_patient_header b ON
                         (CASE
@@ -4374,6 +4377,7 @@ else
                         LEFT JOIN regpatient r ON r.regpid = COALESCE(NULLIF(a.from_regpid, 0), a.regpid)
                         LEFT JOIN person p_dr ON p_dr.pid = r.doctor_id
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND a.bphid = 8
                         WHERE a.bphid  IN ($conf_bphid)
                         AND a.bpid IN ($bpid_all)
                         AND (a.sales_rs + a.cost_jp + COALESCE(a.cost_other,0)) > 0";
@@ -4450,6 +4454,7 @@ else
                         ,NULL::text AS split_share
                         ,a.hcid AS hcid_asli, a.fgid AS fgid_row, ood.status_dokter, p_dok.ttid AS ttid_row_dokter
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			,kd.hcid AS hcid_visite
                         FROM bill_patient_row a
                         JOIN bill_patient_header b ON
                         (CASE
@@ -4463,6 +4468,7 @@ else
                         LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid IN (10, 11)
                         LEFT JOIN person p_dok ON p_dok.pid = a.doctor_id
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+			LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND a.bphid = 8
                         WHERE LOWER(COALESCE(a.title,'')) <> 'rounding'
                         AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
                         AND a.regpid = {$regpid}
@@ -4495,7 +4501,7 @@ else
                                                 -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
                                                 , ttid_dokter
                                                 , split_share
-                                                , hcid_asli, fgid_row, status_dokter, ttid_row_dokter
+                                                , hcid_asli, fgid_row, status_dokter, ttid_row_dokter,hcid_visite
                                                 -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
                                                 -- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
                                         FROM (
@@ -4818,7 +4824,11 @@ else
                                                         $kolom_tarif_rad = "tarif_khusus";
                                                 $tarif_inhealt = $base->dbGetOne("SELECT ".$kolom_tarif_rad." FROM radiologi_tarif WHERE fgid=8 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
                                                 // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-                                        }
+					}
+					elseif ($rs->fields['bphid'] == 8){
+						# kondisi untuk APLN saja
+						$tarif_inhealt = $base->dbGetOne("SELECT COALESCE(tarif_khusus,0) + COALESCE(tarif_khusus_p,0) FROM doctor_tarif_visite WHERE pid = ".intval($rs->fields['base_id'])." AND hcid = ".intval($rs->fields['hcid_visite'])." AND periode_id = ".intval($rs->fields['periode_id'])." AND fgid = 8 ORDER BY 1 DESC LIMIT 1");
+					}
                                         // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
                                         // Kamar/Visite/Kamar Operasi/Operasi/Anestesi: nominal sudah kena pengali (cito, prosentase dokter,
                                         // urutan tindakan, use_type, extra bed) -> pakai rasio tarif grup jaminan / tarif grup saat baris di-harga

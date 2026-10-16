@@ -20788,7 +20788,7 @@ function ubah(tipe)
 
   function sub_list_journal_detail($base)/*{{{*/
   {
-    # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
     loadclass('dateparse');
@@ -25880,17 +25880,22 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $order_out = "ORDER BY x.no_reg DESC";
     $new_select = "";
     if ($this->get_var('detail_rekap') == 't') {
-      $new_select = "e.kode_brg, a.description,";
+      $new_select = "a.bprid, e.kode_brg, a.description,";
+			$new_select2 = "xx.kode_brg, xx.description,";
       $add_group = ", a.bprid, e.kode_brg, a.description";
+			$add_group2 = ", xx.bprid, xx.kode_brg, xx.description";
       $order_in = "ORDER BY (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) = 'RJ' DESC,b.kode_reg";
       $order_out = "";
       $new_join = "LEFT JOIN mst_barang e ON a.base_id = e.mbid";
     }
 
-    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
-    // asal item = registrasi paling awal di riwayat merge, bukan lagi a.from_regpid yang hanya 1 tingkat.
-    // subquery berkorelasi di JOIN ... ON: terfilter bprid & dilayani index (bprid, bprmid), selalu 1 baris.
-    $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
+		$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
+		SELECT $new_select2 xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, sum(xx.pendapatan) as pendapatan, xx.coaname_pendapatan
+		,sum(xx.selisih) as selisih
+		,COALESCE(MAX(NULLIF(xx.coaname_selisih,'-')), '-') AS coaname_selisih
+		,COALESCE(MAX(NULLIF(xx.coaname_ppn,'-')), '-') AS coaname_ppn
+		, sum(xx.ppn) as ppn
+	FROM(
                 SELECT $new_select 
                 (CASE WHEN d.regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
                 (CASE WHEN d.regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
@@ -25917,12 +25922,14 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                   a.from_regpid)
               JOIN
                 gl_transdetail c ON a.bprid = c.bprid
+							JOIN gl_trans f ON f.gltid = c.gltid
               $new_join
               LEFT JOIN
                 gl_coa coa ON c.coaid = coa.coaid
               WHERE
                 a.bphid IN (16,40)
                 AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
+								AND f.gttid = 3
                 $add_reg
                 GROUP BY CASE WHEN d.regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END,
                 CASE WHEN d.regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
@@ -25932,11 +25939,14 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                         WHEN d.regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
                         ELSE 'RJ'
                 END
+								,c.gltid
                 $add_group
                 --$order_in
-            )x WHERE x.pendapatan > 0 $order_out";
-    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
-	}
+								) xx
+                GROUP BY xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, xx.coaname_pendapatan
+								$add_group2
+            )x WHERE x.pendapatan <> 0 $order_out";
+	}						  
 
 	$dpp = 0;
 	if($account == 'MY_PPN_WO'){

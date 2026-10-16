@@ -25923,7 +25923,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       $rs = $base->dbQuery($sql);
 
       if ($rs->EOF)
-        $tpl->assign('row', '<tr><td colspan="10" align="center">Data Tidak Ditemukan</td></tr>');
+        $tpl->assign('row', '<tr><td class="table-content" colspan="10" align="center">Data Tidak Ditemukan</td></tr>');
 
       $no = 1;
 
@@ -25972,7 +25972,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
             'VNO'       => $no++,
             'VTGLBILL'  => $dp->dbtstamp2stringlong($rs->fields['bill_date']),
 						// QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
-						'TD_TGL_AR_PAR' => '<td align="center">'.$dp->dbtstamp2stringlong($rs->fields['mydate']).'</td><td align="center">'.$dp->dbtstamp2string($rs->fields['paydate']).'</td>',
+						'TD_TGL_AR_PAR' => '<td class="table-content" align="center">'.$dp->dbtstamp2stringlong($rs->fields['mydate']).'</td><td class="table-content" align="center">'.$dp->dbtstamp2string($rs->fields['paydate']).'</td>',
 						// QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
             'VNOREG'    => $rs->fields['no_reg'],
             'VNORM'     => $this->get_medical_record_id($rs->fields['pid']),
@@ -26051,8 +26051,10 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 			'VTOTBILL'  => $this->format_money($base, $totbill),
 			'VTOTAR'    => $this->format_money($base, $totar),
       // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
-      'TH_TGL_AR_PAR' => '<th width="10%">'.$base->getLang('Tanggal AR').'</th><th width="10%">Tanggal PAR</th>',
+      'TH_TGL_AR_PAR' => '<th class="table-content" width="10%">'.$base->getLang('Tanggal AR').'</th><th class="table-content" width="10%">Tanggal PAR</th>',
       // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
+      'header_excel'  => ($is_excel == 'yes') ? $this->temp_kop_excel($base) : '',
+      'header_print'  => ($is_print == 'yes') ? $this->temp_kop_surat($base) : '',
       'SID'       => MYSID,
       ));
 

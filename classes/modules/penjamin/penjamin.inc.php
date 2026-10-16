@@ -494,33 +494,29 @@ class penjamin extends Modules
 
 		$rs_tipe = $base->dbquery("
 			SELECT 'Semua' AS nama, '' AS id
-			UNION ALL SELECT 'Insurance', 'insurance'
-			UNION ALL SELECT 'Corporate Insurance', 'corporate'
+			UNION ALL SELECT 'Perusahaan', 'PERUSAHAAN'
+			UNION ALL SELECT 'Corporate Insurance', 'CORPORATE_INSURANCE'
 		");
 		$cb_tipe_penjamin = $rs_tipe->getMenu2('tipe_penjamin', $tipe_penjamin, false, false, 0, 'class="textbox"');
 
 		// "Sudah Dimapping" untuk mst_insurance dicek ke insurance_firm.insurance_coorporate,
 		// untuk mst_coorporate_insurance dicek ke insurance_corporate_rel.corporate_ifirm_id
-		$where = "WHERE 1=1";
-		if($key != '') $where .= " AND lower(x.nama) LIKE '%" . strtolower($key) . "%'";
-		if($status_verifikasi == 't') $where .= " AND x.sudah_mapping IS TRUE";
-		elseif($status_verifikasi == 'f') $where .= " AND x.sudah_mapping IS NOT TRUE";
-		if($tipe_penjamin != '') $where .= " AND x.tipe = '".addslashes($tipe_penjamin)."'";
-		if($tgl1 != '' && $tgl2 != '') $where .= " AND date(x.create_time) BETWEEN date('$tgl1') AND date('$tgl2')";
+		$where = "WHERE b.code IN ('CORPORATE_INSURANCE', 'PERUSAHAAN')";
+		if($key != '') $where .= " AND lower(a.nama) LIKE '%" . strtolower($key) . "%'";
+		if($status_verifikasi == 't') $where .= " AND d.mcid IS NOT NULL";
+		elseif($status_verifikasi == 'f') $where .= " AND d.mcid IS NULL";
+		if($tipe_penjamin != '') $where .= " AND b.code = '".addslashes($tipe_penjamin)."'";
+		if($tgl1 != '' && $tgl2 != '') $where .= " AND date(a.create_time) BETWEEN date('$tgl1') AND date('$tgl2')";
 
-		$sql = "SELECT * FROM (
-					SELECT a.mid AS id, 'insurance' AS tipe, a.insurance_name AS nama, a.address, a.phone_number, a.create_time,
-						EXISTS(SELECT 1 FROM insurance_firm f WHERE f.insurance_coorporate = a.mid) AS sudah_mapping,
-						(SELECT STRING_AGG(f.ifirm_name, ', ') FROM insurance_firm f WHERE f.insurance_coorporate = a.mid) AS mapped_names
-					FROM mst_insurance a
-					UNION ALL
-					SELECT a.mcid AS id, 'corporate' AS tipe, a.coorporate_name AS nama, a.address, a.phone_number, a.create_time,
-						EXISTS(SELECT 1 FROM insurance_corporate_rel r WHERE r.corporate_ifirm_id = a.mcid) AS sudah_mapping,
-						(SELECT STRING_AGG(f.ifirm_name, ', ') FROM insurance_corporate_rel r JOIN insurance_firm f ON f.ifirm_id = r.ifirm_id WHERE r.corporate_ifirm_id = a.mcid) AS mapped_names
-					FROM mst_coorporate_insurance a
-				) x
-				{$where}
-				ORDER BY x.create_time DESC";
+		$sql = "SELECT a.nama, a.alamat AS address, a.telp AS phone_number, a.create_time
+			,(CASE WHEN d.mcid IS NULL THEN false ELSE true END) AS sudah_mapping
+			,d.coorporate_name AS mapped_names
+			,b.deptname AS tipe
+		FROM perujuk_luar a
+		JOIN referrer_dept b ON b.rdid = a.tipe_perujuk
+		LEFT JOIN perujuk_luar_perusahaan_relasi c ON c.plid = a.plid
+		LEFT JOIN mst_coorporate_insurance d ON d.mcid = c.mcid
+		{$where}";
 		$rs = $base->dbquery($sql);
 
 		$tpl->defineDynamicBlock('row');
@@ -534,7 +530,7 @@ class penjamin extends Modules
 				? '<span style="color:green;">' . $base->getLang('Sudah Dimapping') . '</span>'
 				: '<span style="color:red;">' . $base->getLang('Belum Dimapping') . '</span>';
 
-			$vtipe = ($rs->fields['tipe'] == 'insurance') ? $base->getLang('Insurance') : $base->getLang('Corporate Insurance');
+			$vtipe = $rs->fields['tipe'];
 
 			$tpl->assignDynamic('row', array(
 				'VNO'          => $no++,
@@ -552,7 +548,7 @@ class penjamin extends Modules
 
 		$tpl->assign(array(
 			'mod'                            => $mod,
-			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('Monitoring Insurance Dan Corporate Insurance (Salesforce)'),
+			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('Monitoring Perusahaan Dan Corporate Insurance (Salesforce)'),
 			'LABEL_TANGGAL_INPUT'            => $base->getLang('Tanggal Input'),
 			'LABEL_STATUS_VERIFIKASI'        => $base->getLang('Status Mapping'),
 			'LABEL_TIPE_PENJAMIN'            => $base->getLang('Tipe'),
