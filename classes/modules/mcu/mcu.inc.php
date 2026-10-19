@@ -5298,9 +5298,7 @@ class mcu extends modules
 			if($rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -3) 
 			{ # LAB
 
-				// cek ordernya
-				$cek_locid = $base->dbgetone("SELECT locid FROM laboratory_order_chem WHERE mpaid = ".$mpaid);
-				
+				// cek ordernya	
 				$sqd = "SELECT a.*
 						FROM mcu_paket_list a
 						WHERE a.mpdid = " . $rs->fields['mpdid'] . " AND lpid IS NOT NULL";
@@ -5345,7 +5343,33 @@ class mcu extends modules
                 die('<script language="javascript">alert(\'Untuk laboratorium dan parameter '.$rx->fields['lpname'].' sudah ada isi hasil untuk anak parameter nya.\'); window.location.replace(\'?mod=mcu1&cmd=mcu_edit_tindakan&mpaid='.$mpaid.'&regpid='.$regpid.'&pid='.$rs_reg->fields['pid'].'&'.MYSID.'\');</script>');
               }
             }              
-						
+
+						$cek_selesai = $base->dbGetOne("
+                                                    SELECT count(*)
+                                                    FROM laboratory_order_chem
+                                                    WHERE regpid = $regpid
+                                                    AND is_finished = 't'
+                                                ");
+
+                                                if ($cek_selesai > 0)
+                                                {
+                                                    $ok = false;
+                                                    $notif = "Order laboratorium sudah selesai, tidak dapat dihapus.";
+                                                    // tampilkan notif sesuai mekanisme aplikasi Anda
+                                                    break;
+                                                }
+
+                                                // 2. Hapus order utama yang sudah tidak punya detail
+                                                $sqlu = "DELETE FROM laboratory_order_chem
+                                                        WHERE regpid = $regpid
+                                                        AND is_finished = 'f'
+                                                        AND NOT EXISTS (
+                                                            SELECT 1 FROM laboratory_order_chem_detail d
+                                                            WHERE d.locid = laboratory_order_chem.locid
+                                                        )";
+                                                if ($ok) $ok = $base->dbQuery($sqlu);
+                                                else break;
+
 						// kalau ada detailnya hapus dari ordernya
 						if($rx->fields['lodid'] > 0)
 						{
@@ -5375,14 +5399,7 @@ class mcu extends modules
 						$cancel = 't';
 
 						## cek jika detailnya sudah tidk ada maka delete order utamanya
-						$cek_jml_lodid = $base->dbGetOne("SELECT count(*) FROM laboratory_order_chem_detail where locid in (SELECT x.locid FROM laboratory_order_chem x WHERE x.regpid = $regpid)");
-
-						if($cek_jml_lodid <=0)
-						{
-							$sqlu = "DELETE FROM laboratory_order_chem where locid in (SELECT x.locid FROM laboratory_order_chem x WHERE x.regpid = $regpid)";
-							if($ok) $ok = $base->dbQuery($sqlu);
-              else break;
-						}
+						
 
 					}
 					else
@@ -5547,8 +5564,34 @@ class mcu extends modules
 												AND rsid = " . $rd->fields['rsid'] . " AND is_mcu = 't' AND mpaid = $mpaid ";
 					$rx = $base->dbQuery($sqx);	
 
-          $cek_romid = $rx->fields['romid'];
-          $myromid = !empty($cek_romid) ? $cek_romid : 0; // hotfix_edit_tindakan
+				        $cek_romid = $rx->fields['romid'];
+          				$myromid = !empty($cek_romid) ? $cek_romid : 0; // hotfix_edit_tindakan
+
+                                        // Cek radiologi: apakah ada order yang sudah selesai (terpisah dari cek laboratorium)
+                                        $cek_rad_selesai = $base->dbGetOne("
+                                            SELECT count(*)
+                                            FROM radiologi_order_mst a
+                                            WHERE a.regpid = $regpid
+                                            AND a.is_valid = 't'
+                                            AND a.tgl_selesai IS NOT NULL
+                                            AND a.status = 't'
+                                            AND EXISTS (
+                                                SELECT 1 FROM radiologi_order o
+                                                WHERE o.romid = a.romid
+                                                    AND o.regpid = $regpid
+                                                    AND o.rsid = " . (int) $rd->fields['rsid'] . "
+                                                    AND o.is_mcu = 't'
+                                                    AND o.mpaid = $mpaid
+                                            )
+                                        ");
+
+                                        if ($cek_rad_selesai > 0)
+                                        {
+                                            $ok = false;
+                                            $notif_rad = "Order radiologi sudah selesai, tidak dapat dihapus.";
+                                            // tampilkan notif sesuai mekanisme aplikasi Anda
+                                            break;
+                                        }
 
 					//echo $rs->fields['mmid'].' :: '.$rd->fields['rsid'];
 					$txt_cancel = $note_cancel[$rs->fields['mmid']][$rd->fields['rsid']];
