@@ -3285,6 +3285,8 @@ class webservice_jknv2 extends Modules
   function sub_getAntrean($base) /*{{{*/
   {
 	//if($this->S['userdata']->pid==1)$base->db->debug = true;
+    $waktu_mulai_proses = isset($_SERVER['REQUEST_TIME_FLOAT']) ? $_SERVER['REQUEST_TIME_FLOAT'] : microtime(true);
+
     $is_testing_jkn = $this->get_var('is_cobacoba_tera',0,'int');
     if($is_testing_jkn == 1)
 		$check_auth = false;
@@ -3296,6 +3298,11 @@ class webservice_jknv2 extends Modules
 	if($check_auth == false) {
 		$message  		= 'OK'; //default
 		$code           = 200; //default
+
+    // B: batas waktu proses get antrean (detik), default 8
+		$batas_waktu_get_antrean = @intval($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'jkn_timeout_get_antrean'"));
+		if($batas_waktu_get_antrean <= 0) $batas_waktu_get_antrean = 8;
+		// E: batas waktu proses get antrean
 			
 		$nomorkartu 	= $this->get_var('nomorkartu');
 		$nik            = $this->get_var('nik');
@@ -3514,14 +3521,59 @@ class webservice_jknv2 extends Modules
               -- E: Cek yg sudah di registrasi (dipadang masuk for_backup)
               */
                   ) xx");
+
+      $rs_dsid = $base->dbQuery("SELECT a.*, b.name_formal , get_doctor_name(a.pid) as nama_dokter
+							FROM doctor_schedule a
+							JOIN department b ON (a.did = b.did)
+							WHERE dsid = ".$dsid);
       //B: Bloking kalo sudah ada di perjanjian
       if(!$cek_double->EOF){
-        $message = 'Nomor Antrean Hanya Dapat Diambil 1 Kali Pada Tanggal dan Dokter Yang Sama';
-        $code = 201;
-        $data_meta['message'] = $message;
-        $data_meta['code'] = $code;
-        $data['metadata'] = $data_meta;
-        die(json_encode($data));
+        $rs_janji_lama = $base->dbQuery("SELECT * FROM perjanjian WHERE peid = ".$cek_double->fields['peid']);
+
+				$data_update_janji['kode_booking_jkn'] = $kode_booking;
+				$data_update_janji['no_referensi_jkn'] = $nomorreferensi;
+				$data_update_janji['no_kartu_jkn']     = $nomorkartu;
+        $data_update_janji['is_update_booking_jkn'] = 't';
+
+				$base->kcfg['soft_error'] = true;
+				$ok_update_janji = true;
+				$sql_update_janji = $base->db->getUpdateSQL($rs_janji_lama, $data_update_janji);
+				if($sql_update_janji != '')
+					$ok_update_janji = $base->dbquery($sql_update_janji);
+				$base->kcfg['soft_error'] = false;
+
+				if(!$ok_update_janji){
+					$data_meta['message'] = 'Gagal memperbarui data perjanjian, silahkan coba kembali';
+					$data_meta['code'] = 201;
+					$data['metadata'] = $data_meta;
+					$base->db->rollbackTrans();
+					die(json_encode($data));
+				}
+
+				$waktu_batas_checkin = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='kiosk_delay_schedule'");
+				$sisa_kuota_janji    = $cek_pass_kuota['kuota_master'] - $cek_pass_kuota['kuota_pakai'];
+
+				$data_resp['nomorantrean']     = $rs_janji_lama->fields['urutan'];
+				$data_resp['angkaantrean']     = $rs_janji_lama->fields['urutan'];
+				$data_resp['kodebooking']      = $kode_booking;
+				$data_resp['norm']             = $rs_janji_lama->fields['pid'];
+				$data_resp['namapoli']         = $rs_dsid->fields['name_formal'];
+				$data_resp['namadokter']       = $rs_dsid->fields['nama_dokter'];
+				$data_resp['estimasidilayani'] = strtotime($rs_janji_lama->fields['tgl_janji'])*1000;
+				$data_resp['sisakuotajkn']     = @intval($sisa_kuota_janji);
+				$data_resp['kuotajkn']         = @intval($cek_pass_kuota['kuota_master']);
+				$data_resp['sisakuotanonjkn']  = @intval($sisa_kuota_janji);
+				$data_resp['kuotanonjkn']      = @intval($cek_pass_kuota['kuota_master']);
+				$data_resp['keterangan']       = "Peserta harap {$waktu_batas_checkin} menit lebih awal guna pencatatan administrasi. Silakan ke Bagian Pendaftaran untuk Validasi Data";
+
+				$this->_cek_batas_waktu_get_antrean($base, $waktu_mulai_proses, $batas_waktu_get_antrean);
+				$base->db->commitTrans();
+
+				$data_meta['message'] = $message;
+				$data_meta['code']    = $code;
+				$d['response'] = $data_resp;
+				$d['metadata'] = $data_meta;
+				die(json_encode($d));
       }
       //E: Bloking kalo sudah ada di perjanjian
 
@@ -3553,11 +3605,6 @@ class webservice_jknv2 extends Modules
 				}
 				//E: Tambah pengecekan sudah ada registrasi walk in / perjanjian atau belum
 			}
-
-			$rs_dsid = $base->dbQuery("SELECT a.*, b.name_formal , get_doctor_name(a.pid) as nama_dokter
-							FROM doctor_schedule a 
-							JOIN department b ON (a.did = b.did)
-							WHERE dsid = ".$dsid);
 
       //B: cek kuota JKN / Non JKN
 			$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
@@ -3868,7 +3915,8 @@ class webservice_jknv2 extends Modules
 				$pas 			= $this->jkn_data_conf($base,'pass_jkn_bpjs'); //$base->dbgetOne("select data from configs_rs where confname='pass_jkn_bpjs'"); // new_config_file
 				$completeurl_fp = "$uri"."ref/poli/fp";
 				$timestmp 		= time();
-				$response 		= $this->_send_request_jkn_v2_1($completeurl_fp, $this->HashBPJS($base), $uid, $timestmp, $base, 10);
+				$sisa_waktu_proses = max(1, ceil($batas_waktu_get_antrean - (microtime(true) - $waktu_mulai_proses)));
+				$response 		= $this->_send_request_jkn_v2_1($completeurl_fp, $this->HashBPJS($base), $uid, $timestmp, $base, $sisa_waktu_proses);
 				$response 		= json_decode($response, true);
 				if ($response['metadata']['code'] == '1')
 				{
@@ -3899,7 +3947,8 @@ class webservice_jknv2 extends Modules
 				if($is_poli_finger == 't'){ // jika merupakan poli finger, cek status finger per pasien berdasarkan NIK
 					$completeurl_fpp  = "$uri"."ref/pasien/fp/identitas/nik/noidentitas/".$nik;
 					$timestmp       = time();
-					$response = $this->_send_request_jkn_v2_1($completeurl_fpp, $this->HashBPJS($base), $uid, $timestmp, $base, 10);
+					$sisa_waktu_proses = max(1, ceil($batas_waktu_get_antrean - (microtime(true) - $waktu_mulai_proses)));
+					$response = $this->_send_request_jkn_v2_1($completeurl_fpp, $this->HashBPJS($base), $uid, $timestmp, $base, $sisa_waktu_proses);
 					$response = json_decode($response, true);
 					if ($response['metadata']['code'] == '1')
 					{
@@ -4005,6 +4054,7 @@ class webservice_jknv2 extends Modules
 				$this->sub_send_log_jkn($base, $kode_booking, $kode_update); // kirim data JKN
 			}
 			*/
+      $this->_cek_batas_waktu_get_antrean($base, $waktu_mulai_proses, $batas_waktu_get_antrean);
 			if($ok)
 			{
 				$base->db->commitTrans();
@@ -5511,6 +5561,18 @@ class webservice_jknv2 extends Modules
         $this->sub_send_log_jkn($base, '', -1, 124140); // Kirim taskid 3
         */
         $this->tpl = $tpl;
+  } /*}}}*/
+
+    // Rollback dan hentikan proses get antrean jika lama proses melebihi batas waktu
+  private function _cek_batas_waktu_get_antrean($base, $waktu_mulai_proses, $batas_waktu) /*{{{*/
+  {
+    $lama_proses = microtime(true) - $waktu_mulai_proses;
+    if($lama_proses > $batas_waktu){
+      $base->db->rollbackTrans();
+      $data['metadata']['message'] = 'Mohon maaf, waktu proses pengambilan antrean melebihi batas ('.$batas_waktu.' detik). Silahkan coba kembali.';
+      $data['metadata']['code']    = 201;
+      die(json_encode($data));
+    }
   } /*}}}*/
 
   function sub_monitoring_pengiriman_new($base)  /*{{{*/
