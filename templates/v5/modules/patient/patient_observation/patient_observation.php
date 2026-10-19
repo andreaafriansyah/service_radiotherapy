@@ -304,21 +304,39 @@
       $i = 1;
       $jam = 7;
       $sqgraph = '';
-      $asyik = 0;
-      $rindu = 0;
+      // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+      $ribbon = '';
+      $x = 0;
+      $subtotal_shift = 0;
+      $total_24jam = 0;
+      $nama_shift = array(8 => 'Pagi', 16 => 'Sore', 24 => 'Malam');
+      // Ambil data 24 jam sekaligus supaya tidak ada query di dalam loop
+      $sql = "SELECT id_jam, all_describe, get_name(create_id) AS user
+              FROM kesembangan_cairan
+              WHERE DATE(create_time) = '$tgl_key' AND regpid = '$regpid'";
+      $rs_cairan = $base->dbQuery($sql);
+      $data_cairan = array();
+
+      while (!$rs_cairan->EOF)
+      {
+        $data_cairan[$rs_cairan->fields['id_jam']] = $rs_cairan->fields;
+        $rs_cairan->movenext();
+      }
+      // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
+
       while ($i <= 24)
       {
-        $sql = "SELECT all_describe, get_name(create_id) AS user FROM kesembangan_cairan WHERE DATE(create_time) = '$tgl_key' AND id_jam = '$i' AND regpid = '$regpid'";
-        $rs_cairan = $base->dbQuery($sql);
+        $data_jam = isset($data_cairan[$i]) ? $data_cairan[$i] : array('all_describe' => '', 'user' => '');
+        $all_describe = $data_jam['all_describe'];
+        $user_input = $data_jam['user'] ? ', By : '.$data_jam['user'] : '';
 
-        $all_describe = $rs_cairan->fields['all_describe'];
-        $user_input = $rs_cairan->fields['user'] ? ', By : '.$rs_cairan->fields['user'] : '';
-
-        $dc = unserialize($all_describe);
+        $dc = $all_describe ? unserialize($all_describe) : array();
         $vjam = str_replace('00:00', '24:00', date("H:i", mktime($jam++, 0, 0, date("m"), date("d"), date("Y"))));
         $intake = @floatval($dc[0]) + @floatval($dc[1]);
         $output = @floatval($dc[2]) + @floatval($dc[3]) + @floatval($dc[4]) + @floatval($dc[5]) + @floatval($dc[6]) + @floatval($dc[7]) + @floatval($dc[8]);
-        $parenteral = @floatval($dc[11]) + @floatval($dc[14]) + @floatval($dc[17]) + @floatval($dc[20]) + @floatval($dc[23]) + @floatval($dc[27]) + @floatval($dc[30]) + @floatval($dc[33]) + @floatval($dc[36]) + @floatval($dc[39]) + @floatval($dc[42]) + @floatval($dc[45]) + @floatval($dc[48]) + @floatval($dc[51]) + @floatval($dc[54]) + @floatval($dc[57]) + @floatval($dc[60]) + @floatval($dc[63]) + @floatval($dc[66]) + @floatval($dc[69]);
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+        $parenteral = @floatval($dc[11]) + @floatval($dc[14]) + @floatval($dc[17]) + @floatval($dc[20]) + @floatval($dc[23]);
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
         $kesembangan_cairan = $intake - $output + $parenteral;
 
         $tpl->assignDynamic('row', array(
@@ -349,51 +367,6 @@
           'VC1'	      => $dc[21],
           'VC2'       => $dc[22],
           'VC3'       => $dc[23],
-          'VIC1'      => $dc[25],
-          'VIC2'      => $dc[26],
-          'VIC3'      => $dc[27],
-          'VIIC1'     => $dc[28],
-          'VIIC2'     => $dc[29],
-          'VIIC3'     => $dc[30],
-          'VIIIC1'    => $dc[31],
-          'VIIIC2'    => $dc[32],
-          'VIIIC3'    => $dc[33],
-          'IXC1'      => $dc[34],
-          'IXC2'      => $dc[35],
-          'IXC3'      => $dc[36],
-          'XC1'       => $dc[37],
-          'XC2'       => $dc[38],
-          'XC3'       => $dc[39],
-          'XIC1'      => $dc[40],
-          'XIC2'      => $dc[41],
-          'XIC3'      => $dc[42],
-          'XIIC1'     => $dc[43],
-          'XIIC2'     => $dc[44],
-          'XIIC3'     => $dc[45],
-          'XIIIC1'    => $dc[46],
-          'XIIIC2'    => $dc[47],
-          'XIIIC3'    => $dc[48],
-          'XIVC1'     => $dc[49],
-          'XIVC2'     => $dc[50],
-          'XIVC3'     => $dc[51],
-          'XVC1'      => $dc[52],
-          'XVC2'      => $dc[53],
-          'XVC3'      => $dc[54],
-          'XVIC1'     => $dc[55],
-          'XVIC2'     => $dc[56],
-          'XVIC3'     => $dc[57],
-          'XVIIC1'    => $dc[58],
-          'XVIIC2'    => $dc[59],
-          'XVIIC3'    => $dc[60],
-          'XVIIIC1'   => $dc[61],
-          'XVIIIC2'   => $dc[62],
-          'XVIIIC3'   => $dc[63],
-          'XIXC1'     => $dc[64],
-          'XIXC2'     => $dc[65],
-          'XIXC3'     => $dc[66],
-          'XXC1'      => $dc[67],
-          'XXC2'      => $dc[68],
-          'XXC3'      => $dc[69],
           'McDonald'  => $kesembangan_cairan,
           'KET'	      => $dc[24].$user_input,
         ));
@@ -401,31 +374,20 @@
         $graph_k_cairan = $kesembangan_cairan;
         $sqgraph .= " SELECT $x AS id, $graph_k_cairan AS jumlah, '$vjam' AS jam UNION ALL";
 
-        // B: TOTAL PER 8 JAM
-        if ($asyik == 0)
-        {
-          $subtot = $kesembangan_cairan > 0 ? $kesembangan_cairan : 0;
-          $rindu = 1;
-        }
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+        // B: TOTAL PER SHIFT (8 JAM) & TOTAL 24 JAM
+        $subtotal_shift += $kesembangan_cairan;
+        $total_24jam    += $kesembangan_cairan;
 
-        if ($asyik == 7)
+        if (isset($nama_shift[$i]))
         {
           $ribbon = '<tr>
-                        <td colspan="50"><i>Total</i></td>
-                        <td align="center">'.$subtot.'</td>
+                        <td colspan="20"><i>'.$base->getLang('Total Shift').' '.$nama_shift[$i].'</i></td>
+                        <td align="center">'.$subtotal_shift.'</td>
                         <td>&nbsp;</td>
                       </tr>';
 
-          $asyik = 0;
-          $sub_kesembangan_cairan[$x] = $subtot;
-          $x++;
-        }
-        else
-        {
-          if ($rindu == 1) $rindu = 2;
-          else $subtot += $kesembangan_cairan;
-
-          $asyik++;
+          $subtotal_shift = 0;
         }
 
         $tpl->assignDynamic('row', array(
@@ -433,7 +395,9 @@
         ));
 
         $ribbon = '';
-        // E: TOTAL PER 8 JAM
+        $x++;
+        // E: TOTAL PER SHIFT (8 JAM) & TOTAL 24 JAM
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
 
         $i++;
 
@@ -443,33 +407,6 @@
       $sql = "SELECT * FROM kesembangan_cairan_title WHERE regpid = ".$regpid;
       $nama_cairan = $base->dbQuery($sql);
 
-      // B: TOTAL ALL
-      $kfc = 0;
-      $oded = 0;
-      $yana = 0;
-      foreach ($sub_kesembangan_cairan as $k => $v)
-      {
-        if ($oded == 0)
-        {
-          $kfc = $v > 0 ? $v : 0;
-          $yana = 1;
-        }
-
-        if ($oded == 7)
-        {
-          $oded = 0;
-          $x++;
-        }
-        else
-        {
-          if ($yana == 1) $yana = 2;
-          else $kfc += $v;
-
-          $oded++;
-        }
-      }
-      // E: TOTAL ALL
-
       $tpl->assign(array(
         // 'CAIRANA'				              => $nama_cairan->fields['cairan_a'],
         // 'CAIRANB'				              => $nama_cairan->fields['cairan_b'],
@@ -477,7 +414,9 @@
         // 'CAIRAND'				              => $nama_cairan->fields['cairan_d'],
         // 'CAIRANE'				              => $nama_cairan->fields['cairan_e'],
         'TGL'				                  => $tgls,
-        'KFC'                         => $kfc,
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+        'KFC'                         => $total_24jam,
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
         'CARI'				                => $base->getLang('Cari'),
         'Tanggal'				              => $base->getLang('Tanggal'),
         'No. Rekam Medis'             => $base->getLang('No. Rekam Medis'),
@@ -514,21 +453,6 @@
         'CAIRANC'                     => $nama_cairan->fields['cairan_c'],
         'CAIRAND'                     => $nama_cairan->fields['cairan_d'],
         'CAIRANE'                     => $nama_cairan->fields['cairan_e'],
-        'CAIRAN6'                     => $nama_cairan->fields['cairan_6'],
-        'CAIRAN7'                     => $nama_cairan->fields['cairan_7'],
-        'CAIRAN8'                     => $nama_cairan->fields['cairan_8'],
-        'CAIRAN9'                     => $nama_cairan->fields['cairan_9'],
-        'CAIRAN10'                    => $nama_cairan->fields['cairan_10'],
-        'CAIRAN11'                    => $nama_cairan->fields['cairan_11'],
-        'CAIRAN12'                    => $nama_cairan->fields['cairan_12'],
-        'CAIRAN13'                    => $nama_cairan->fields['cairan_13'],
-        'CAIRAN14'                    => $nama_cairan->fields['cairan_14'],
-        'CAIRAN15'                    => $nama_cairan->fields['cairan_15'],
-        'CAIRAN16'                    => $nama_cairan->fields['cairan_16'],
-        'CAIRAN17'                    => $nama_cairan->fields['cairan_17'],
-        'CAIRAN18'                    => $nama_cairan->fields['cairan_18'],
-        'CAIRAN19'                    => $nama_cairan->fields['cairan_19'],
-        'CAIRAN20'                    => $nama_cairan->fields['cairan_20'],
         'M<br>I<br>N<br>U<br>M'       => $base->getLang('M<br>I<br>N<br>U<br>M'),
         'S<br>O<br>N<br>D<br>E'       => $base->getLang('S<br>O<br>N<br>D<br>E'),
         'U<br>R<br>I<br>N'            => $base->getLang('U<br>R<br>I<br>N'),

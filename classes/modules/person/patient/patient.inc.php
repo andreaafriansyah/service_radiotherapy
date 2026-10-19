@@ -21253,15 +21253,6 @@ WHERE A.did=0";
 		$tgl = $this->get_var('tgl', date('Y-m-d'));
 		$blank = true;
 
-		$sql = "SELECT DATE_PART('YEAR', AGE(a.reg_date, b.date_birth)) FROM regpatient a, person b WHERE b.pid = a.pid AND a.regpid = ".$regpid;
-		$age = $base->dbGetOne($sql);
-
-		$sql = "SELECT bp, bp_diastolik, rr, pr, temperature, weight, height, bmi, TO_CHAR(entry_time, 'DD Mon YYYY HH24:MI') AS tgl, pvsid AS id
-				FROM patient_vital_signs a
-				WHERE pid = $pid
-				ORDER BY entry_time DESC LIMIT 1";
-		$r = $base->dbQuery($sql);
-
 		$sql = "SELECT kc_id, all_describe FROM kesembangan_cairan WHERE DATE(create_time) = '$tgl' AND id_jam = '$jam' AND regpid = '$regpid'";
 		$rs = $base->dbQuery($sql);
 
@@ -21271,15 +21262,12 @@ WHERE A.did=0";
 		$dc = unserialize($rs->fields['all_describe']);
 		$i = 0;
 		$j = 1;
-		while ($i <= 70)
+		// PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+		// Cairan parenteral dibatasi I-V, jadi isian form hanya t1 s/d t25.
+		// IWL (t6) diinput manual oleh perawat - rumus otomatis berbasis umur
+		// & berat badan sudah dihapus.
+		while ($i <= 24)
 		{
-			if ($j == 6 && $dc[5] == '')
-			{
-				if ($age <= 1) $dc[5] = 40 * ($r->fields['weight'] / 24); // bayi
-				elseif ($age > 1 && $age <= 12) $dc[5] = (30 - $age) * ($r->fields['weight'] / 24); // anak
-				elseif ($age > 12) $dc[5] = 15 * ($r->fields['weight'] / 24); // dewasa
-			}
-
 			$tpl->assign(array(
 				't'.$j	=> $dc[$i],
 			));
@@ -21287,6 +21275,7 @@ WHERE A.did=0";
 			$j++;
 			$i++;
 		}
+		// PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
 
 		switch ($jam)
 		{
@@ -21388,51 +21377,6 @@ WHERE A.did=0";
 			'P Cairan R V'						=> $base->getLang('Cairan Awal V'),
 			'P Cairan T V'						=> $base->getLang('Cairan Terpasang V'),
 			'P Cairan M V'						=> $base->getLang('Cairan Masuk V'),
-			'P Cairan R VI'						=> $base->getLang('Cairan Awal VI'),
-			'P Cairan T VI'						=> $base->getLang('Cairan Terpasang VI'),
-			'P Cairan M VI'						=> $base->getLang('Cairan Masuk VI'),
-			'P Cairan R VII'					=> $base->getLang('Cairan Awal VII'),
-			'P Cairan T VII'					=> $base->getLang('Cairan Terpasang VII'),
-			'P Cairan M VII'					=> $base->getLang('Cairan Masuk VII'),
-			'P Cairan R VIII'					=> $base->getLang('Cairan Awal VIII'),
-			'P Cairan T VIII'					=> $base->getLang('Cairan Terpasang VIII'),
-			'P Cairan M VIII'					=> $base->getLang('Cairan Masuk VIII'),
-			'P Cairan R IX'						=> $base->getLang('Cairan Awal IX'),
-			'P Cairan T IX'						=> $base->getLang('Cairan Terpasang IX'),
-			'P Cairan M IX'						=> $base->getLang('Cairan Masuk IX'),
-			'P Cairan R X'						=> $base->getLang('Cairan Awal X'),
-			'P Cairan T X'						=> $base->getLang('Cairan Terpasang X'),
-			'P Cairan M X'						=> $base->getLang('Cairan Masuk X'),
-			'P Cairan R XI'						=> $base->getLang('Cairan Awal XI'),
-			'P Cairan T XI'						=> $base->getLang('Cairan Terpasang XI'),
-			'P Cairan M XI'						=> $base->getLang('Cairan Masuk XI'),
-			'P Cairan R XII'					=> $base->getLang('Cairan Awal XII'),
-			'P Cairan T XII'					=> $base->getLang('Cairan Terpasang XII'),
-			'P Cairan M XII'					=> $base->getLang('Cairan Masuk XII'),
-			'P Cairan R XIII'					=> $base->getLang('Cairan Awal XIII'),
-			'P Cairan T XIII'					=> $base->getLang('Cairan Terpasang XIII'),
-			'P Cairan M XIII'					=> $base->getLang('Cairan Masuk XIII'),
-			'P Cairan R XIV'					=> $base->getLang('Cairan Awal XIV'),
-			'P Cairan T XIV'					=> $base->getLang('Cairan Terpasang XIV'),
-			'P Cairan M XIV'					=> $base->getLang('Cairan Masuk XIV'),
-			'P Cairan R XV'						=> $base->getLang('Cairan Awal XV'),
-			'P Cairan T XV'						=> $base->getLang('Cairan Terpasang XV'),
-			'P Cairan M XV'						=> $base->getLang('Cairan Masuk XV'),
-			'P Cairan R XVI'					=> $base->getLang('Cairan Awal XVI'),
-			'P Cairan T XVI'					=> $base->getLang('Cairan Terpasang XVI'),
-			'P Cairan M XVI'					=> $base->getLang('Cairan Masuk XVI'),
-			'P Cairan R XVII'					=> $base->getLang('Cairan Awal XVII'),
-			'P Cairan T XVII'					=> $base->getLang('Cairan Terpasang XVII'),
-			'P Cairan M XVII'					=> $base->getLang('Cairan Masuk XVII'),
-			'P Cairan R XVIII'					=> $base->getLang('Cairan Awal XVIII'),
-			'P Cairan T XVIII'					=> $base->getLang('Cairan Terpasang XVIII'),
-			'P Cairan M XVIII'					=> $base->getLang('Cairan Masuk XVIII'),
-			'P Cairan R XIX'					=> $base->getLang('Cairan Awal XIX'),
-			'P Cairan T XIX'					=> $base->getLang('Cairan Terpasang XIX'),
-			'P Cairan M XIX'					=> $base->getLang('Cairan Masuk XIX'),
-			'P Cairan R XX'						=> $base->getLang('Cairan Awal XX'),
-			'P Cairan T XX'						=> $base->getLang('Cairan Terpasang XX'),
-			'P Cairan M XX'						=> $base->getLang('Cairan Masuk XX'),
 			'Keterangan'						=> $base->getLang('Keterangan'),
 			'FORM ISIAN CAIRAN KESEIMBANGAN'	=> $base->getLang('FORM ISIAN CAIRAN KESEIMBANGAN'),
 			'Simpan'							=> $base->getLang('Simpan'),
@@ -21462,13 +21406,6 @@ WHERE A.did=0";
 
 				if ($idx == 1) $arr_mycairan_awal['t'.$i] = $data[$i];
 			}
-
-			for ($i = 26; $i <= 68; $i++)
-			{
-				$idx = $i % 3;
-
-				if ($idx == 2) $arr_mycairan_awal['t'.$i] = $data[$i];
-			}
 		}
 		else
 		{
@@ -21479,13 +21416,6 @@ WHERE A.did=0";
 				$idx = $i % 3;
 
 				if ($idx == 1) $arr_mycairan_awal['t'.$i] = $data[$i];
-			}
-
-			for ($i = 26; $i <= 68; $i++)
-			{
-				$idx = $i % 3;
-
-				if ($idx == 2) $arr_mycairan_awal['t'.$i] = $data[$i];
 			}
 		}
 
@@ -21502,12 +21432,17 @@ WHERE A.did=0";
 		$id_jam = $this->get_var('id_jam');
 		$create_time = $this->get_var('create_time', date('Y-m-d'));
 
-		for ($i = 1; $i <= 70; $i++)
+		// PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+		for ($i = 1; $i <= 25; $i++)
 		{
-			$defaut = $i == 70 ? '' : 0;
+			// t25 = keterangan, t1-t24 = volume cairan (mL). Keterangan tidak di-escape
+			// di sini karena GetInsertSQL/GetUpdateSQL sudah meng-quote nilainya.
+			$defaut  = $i == 25 ? '' : 0;
+			$vartype = $i == 25 ? '' : 'float';
 
-			$p[$i - 1] = $this->get_var('t'.$i, $defaut);
+			$p[$i - 1] = $this->get_var('t'.$i, $defaut, $vartype);
 		}
+		// PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
 
 		$record = array();
 		$record['regpid']		= $regpid;
