@@ -1320,6 +1320,19 @@ function prorsesResep(status) {
     
     jumlah_umum = 0;
 
+    // PF-242218-penambahan_blocking_ketika_simpan_resep_jika_racikan_hanya_headernya_[AI] START
+    // blocking racikan yang hanya headernya saja (tanpa anak racikan)
+    for(var r=0;r< tblBody.rows.length;r++) {
+        if(is_racikan[r].value == 't' && head_racikan[r].value == 't') {
+            if(typeof is_racikan[r+1] === 'undefined' || is_racikan[r+1].value != 't' || head_racikan[r+1].value != 'f') {
+                tblBody.rows[r].style.background = "wheat";
+                talert('Racikan '+nama_brg[r].value+' belum memiliki obat (anak racikan) !');
+                return false;
+            }
+        }
+    }
+    // PF-242218-penambahan_blocking_ketika_simpan_resep_jika_racikan_hanya_headernya_[AI] END
+
     for(var i=0;i< tblBody.rows.length;i++) {
         //kalau stop, tdk usah check stok
         /* di edelweiss tidak melihat stok
