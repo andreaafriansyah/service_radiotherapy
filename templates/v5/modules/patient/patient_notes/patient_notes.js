@@ -7698,7 +7698,9 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
               name: `data_mpp[${input.name}]`,
               id: input.name,
               class: 'input editableform col col-xs-8 min-h-100',
-              oninput: autosize(),
+              // QC-247443-Melakukan_pengecekan_terhadap_penginputan_SOAP[AI] START
+              oninput: 'autosize();',
+              // QC-247443-Melakukan_pengecekan_terhadap_penginputan_SOAP[AI] END
             });
             break;
           case 'checkbox':
