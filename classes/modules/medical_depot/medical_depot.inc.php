@@ -13160,7 +13160,7 @@ function  sub_print_po($base)
 				LEFT JOIN spb_gudang_kecil ia ON a.kode_trans = ia.kode_trans
 				LEFT JOIN spb_gudang_kecil_d id ON ia.kode_po = id.kode_po AND id.kode_brg = b.kode_brg
 				LEFT JOIN spb_gudang_besar_d ib ON ib.nomorpr_d = id.kode_spbgk_d
-				LEFT JOIN spb_gudang_besar ic ON ib.po_id = ic.po_id AND ic.is_reject IS NOT TRUE AND ic.is_approve >= (CASE WHEN ic.totalall >= 70000000 THEN 3 WHEN ic.totalall > 40000000 THEN 2 ELSE 1 END)
+				LEFT JOIN spb_gudang_besar ic ON ib.po_id = ic.po_id AND ic.is_reject IS NOT TRUE AND ic.is_approve = 3
 			WHERE 1=1 AND b.kode_reuse IS NULL
 				".$addsql."
 			ORDER BY a.tanggal";

@@ -3921,8 +3921,8 @@ if ($config_tte != '') {
 		$mst_min_harga = array(
 			'f' => array(
 				1 => " AND a.totalall > 0", // maksimal 20jt
-				2 => " AND a.totalall > 40000000", // lebih dari 40jt
-				3 => " AND a.totalall >= 70000000", // minimal 70jt
+				2 => " AND a.totalall >= 20000000", // minimal 20jt
+				3 => " AND a.totalall > 0", // minimal 0
 			),
 			't' => array(
 				1 => " AND a.totalall > 0", // minimal 0
@@ -3932,11 +3932,7 @@ if ($config_tte != '') {
 		);
 
 		$mst_min_harga = array(
-			'f' => "(CASE
-					WHEN a.totalall >= 70000000 THEN 3
-					WHEN a.totalall > 40000000 THEN 2
-					ELSE 1
-				END) AS max_level",
+			'f' => "3 AS max_level",
 			't' => "(CASE 
 					WHEN SUM(b.subtot) > 0 AND SUM(b.subtot) < 5000000 THEN 2
 					WHEN SUM(b.subtot) >= 5000000 THEN 3
@@ -4066,9 +4062,9 @@ if ($config_tte != '') {
 		);
 		$mst_label_approval = array(
 			'f' => array(
-				1 => 'Kanit Purchasing',
-				2 => 'Asmen Purchasing Corp',
-				3 => 'Manager Purchasing Corp',
+				1 => 'Level 1',
+				2 => 'Level 2',
+				3 => 'KA Inst Farmasi',
 			),
 			't' => array(
 				1 => 'Purchasing Unit',
@@ -6472,10 +6468,6 @@ if ($config_tte != '') {
       $base->kcfg['soft_error'] = true;
       $base->db->beginTrans();
 
-      // level approval final PO farmasi berdasarkan nilai PO
-      $final_level_sql = "(CASE WHEN a.totalall >= 70000000 THEN 3 WHEN a.totalall > 40000000 THEN 2 ELSE 1 END)";
-      $final_approve_time_sql = "(CASE WHEN a.totalall >= 70000000 THEN a.approve_time_t3 WHEN a.totalall > 40000000 THEN a.approve_time_t2 ELSE a.approve_time END)";
-
       $sqlGetPo = "WITH detail AS (
   SELECT
       b.po_id,
@@ -6510,7 +6502,7 @@ SELECT
     COUNT(*) FILTER (WHERE r.jumlah_terima IS NOT NULL) AS total_jumlah_terima,
     COUNT(*) FILTER (WHERE r.jumlah_terima IS NULL) AS total_null_jumlah_terima,
     CASE
-      WHEN {$final_approve_time_sql} <= CURRENT_DATE - INTERVAL '7 days' THEN 'Lewat 7 hari'
+      WHEN a.approve_time_t3 <= CURRENT_DATE - INTERVAL '7 days' THEN 'Lewat 7 hari'
       ELSE 'Belum 7 hari'
     END AS status,
     ms.nama_supp
@@ -6524,9 +6516,9 @@ LEFT JOIN rcv r
  AND r.kode_brg   = d.kode_brg
 WHERE a.is_closed = 'f'
   AND a.is_lab <> 't'
-  AND COALESCE(a.is_approve, 0) >= {$final_level_sql}
-  AND {$final_approve_time_sql} IS NOT NULL
-  AND {$final_approve_time_sql} <= CURRENT_DATE - INTERVAL '7 days'
+  AND a.approve_name_t3 IS NOT NULL
+  AND a.approve_time_t3 IS NOT NULL
+  AND a.approve_time_t3 <= CURRENT_DATE - INTERVAL '7 days'
   AND SPLIT_PART(a.kode_spbgb, '/', 3) <> 'XPO'
   AND ms.nama_supp NOT ILIKE '%KSY%'
 GROUP BY
@@ -9868,9 +9860,9 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 		);
 		$mst_label_approval = array(
 			'f' => array(
-				1 => 'Kanit Purchasing',
-				2 => 'Asmen Purchasing Corp',
-				3 => 'Manager Purchasing Corp',
+				1 => 'Level 1',
+				2 => 'Level 2',
+				3 => 'KA Inst Farmasi',
 			),
 			't' => array(
 				1 => 'Purchasing Unit',
