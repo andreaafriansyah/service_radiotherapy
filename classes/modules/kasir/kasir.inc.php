@@ -13219,6 +13219,7 @@ for($hr=1;$hr<=$hari;$hr++) {
 
     // Biaya administrasi untuk pasien rawat inap. 
     $tpl->defineDynamicBlock('row_rinapAdministrasi');
+    $admranap = 0;
     if ($is_inpatient) 
 	{
 		$hcid_pas = $this->get_patient_hcid($base,$regpid);
@@ -13291,7 +13292,8 @@ for($hr=1;$hr<=$hari;$hr++) {
                 'DISPLAY_HRG'               => $harga,
 			));
 			$tpl->parseConcatDynamic('row_rinapAdministrasi');
-			$tothrg += $value;
+			//$tothrg += $value;
+			$admranap += $value;
 //		}
 		/*else{
 			 $tpl->assignDynamic('row_rinapAdministrasi', array(
@@ -13302,6 +13304,9 @@ for($hr=1;$hr<=$hari;$hr++) {
 		}*/
 		/*}*/
 
+    }
+    else {
+    	$admranap = 0;
     }
      $total2 = $tothrg + $tot_harga_kamar;
     // echo $tothrg;
@@ -13413,8 +13418,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] START
     $um_terpakai = ($show_um_reg == '1') ? $um : 0;
-    $sisa = $tothrg - $um_terpakai - $um_paket;
+    $sisa = $tothrg - $um_terpakai - $um_paket + $admranap;
     // FT-218768-TC86967-CR_2368_-_Billing_sementara_show_hide_uang_muka_regular_dan_uang_muka_paket[AI] END
+    $totbayar = $tothrg + $admranap;
     if ($sisa < 0) $sisa = 0;
 	if (!$isRekap){
 		$rekap_button = '<input type="button" name="Button" value="Print Rekap"  onClick="cetakRekap();">';
@@ -13447,7 +13453,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	'SUBTOT'          => "#",
 	'pay'             => "",
 	'UM'              => ($is_excel == 1)? trim($um) : $this->format_money2($base,$um),
-	'TOTBAYAR'        => ($is_excel == 1)? trim($tothrg) : $this->format_money2($base,$tothrg),	
+	'TOTBAYAR'        => ($is_excel == 1)? trim($totbayar) : $this->format_money2($base,$totbayar),	
 	'BAYAR'           => "?",
 	'KA_SIE_KEUANGAN' => $ketua_keuangan,
 	'REGPID'		  => $regpid,
