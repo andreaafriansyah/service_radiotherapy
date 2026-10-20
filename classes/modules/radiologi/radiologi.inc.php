@@ -3161,6 +3161,30 @@ class radiologi extends modules
 			
 			$regpid = @intval($this->get_var('regpid'));
 			$romid = $this->get_var('romid');
+			// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+			$romid_lock = intval($romid);
+			$rs_lock = $base->dbquery("SELECT rg.no_reg
+				, (CASE
+					WHEN bool_and(ay.signer_status = 1) THEN 2
+					WHEN bool_or(ay.signer_status = 1) THEN 1
+					WHEN ax.edid IS NOT NULL THEN 0
+					ELSE -1
+				END) AS esign_status
+				FROM radiologi_order_mst a
+				INNER JOIN regpatient rg ON a.regpid = rg.regpid
+				INNER JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
+				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				WHERE a.romid = {$romid_lock}
+				GROUP BY rg.no_reg, ax.edid");
+			while (!$rs_lock->EOF)
+			{
+				if ($this->_is_hasil_edit_locked($base, $rs_lock->fields['no_reg'], $romid_lock, $rs_lock->fields['esign_status']))
+				{
+					die("<script language='javascript'>alert('Hasil radiologi tidak dapat diedit karena hasil pemeriksaan telah dikirimkan kepada pasien.');window.history.back();</script>");
+				}
+				$rs_lock->moveNext();
+			}
+			// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
 			$tpl->defineDynamicBlock('row2');
 			
 			$is_askes = $this->check_patient_is_askes($base,$regpid);
@@ -7444,6 +7468,9 @@ class radiologi extends modules
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
 					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa,COALESCE(ins.ifirm_name,'UMUM') as penjamin
           , a.tester_id
+          -- PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+          , b.no_reg
+          -- PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
           , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
           , (CASE
             WHEN bool_and(ay.signer_status = 1) THEN 2
@@ -7599,6 +7626,13 @@ class radiologi extends modules
 
 		$jam_kirim_pasien = $rs->fields['jam_kirim_pasien'];
 		$user_kirim_pasien= $rs->fields['user_kirim_pasien']  ;
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+		$onclick_edit = '';
+		if ($this->_is_hasil_edit_locked($base, $rs->fields['no_reg'], $rs->fields['romid'], $rs->fields['esign_status']))
+		{
+			$onclick_edit = 'onclick="alert(\'Hasil radiologi tidak dapat diedit karena hasil pemeriksaan telah dikirimkan kepada pasien.\');return false;"';
+		}
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
 		$tpl->assignDynamic('row',array(
 			'VCHECKBOX'     => $checkbox_real,
       'VCOLORREAL'    => $color_real,
@@ -7628,7 +7662,9 @@ class radiologi extends modules
 		'VREGPID'		=> $rs->fields['regpid'],
 	//OTORISASINYA DIILANGIN KATANYA	'ONCLICK'		=> $rs->fields['statuss'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['regpid'].'_'.$rs->fields['romid'].'\');return false;"' : '',
 		'VDISPESIGN'		=> $dispEsign,
-		'ONCLICK'		=> '' ,
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+		'ONCLICK'		=> $onclick_edit,
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
 		'VPEN'  			=> $rs->fields['penjamin'],// == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
 		'DISPSENTTO_PATIENT'	=> ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',	
 		'VSTATUS_SENT'							=> ($rs->fields['is_sent_to_patient']=='t')
@@ -9522,6 +9558,14 @@ class radiologi extends modules
 	$this->tpl = $tpl;
   }/*}}}*/
   
+  // PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+  public function _is_hasil_edit_locked($base, $no_reg, $romid, $esign_status)/*{{{*/
+  {
+    if ($esign_status != 2 || $no_reg == '') return false;
+    return file_exists($base->kcfg['basedir'].'hasil_penunjang/RAD_'.$no_reg.'_'.intval($romid).'.pdf');
+  }/*}}}*/
+  // PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
+
   function _hidebe4Conf($base,$is_valid,$tgl_selesai)/*{{{*/
   {
   	if(($is_valid=='f' || $is_valid=='') && $tgl_selesai=='') { 
