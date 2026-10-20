@@ -13464,7 +13464,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 	'VJUDUL_INHEALT'		=> $is_print_inhealt ? ' Inhealth' : '',
 	'DISP_DISC_INHEALT'		=> $is_print_inhealt ? 'visibility: hidden;' : '',
-	'DISP_PENGURANG'		=> ($is_print_inhealt && $view_pengurang != '1') ? 'display: none;' : '',
+	'DISP_PENGURANG'		=> ($is_print_inhealt && $view_pengurang == '1') ? '' : 'display: none;',
 	'DISP_SET_PENGURANG'	=> $is_print_inhealt ? '' : 'none',
 	'CHKVIEWPENGURANGYES'	=> ($view_pengurang == '1') ? 'checked' : '',
 	'CHKVIEWPENGURANGNO'	=> ($view_pengurang != '1') ? 'checked' : '',
@@ -13477,7 +13477,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	'CHKVONO'  => ($merge_vo=='no') ? 'checked="checked"' : '',
     'CHKHRGY'                  =>  ($vharga=='yes') ? 'checked="checked"' : '',
         'CHKHRGN'                  =>  ($vharga=='no') ? 'checked="checked"' : '',
-	
+	'VTOTAL'		=> ($is_excel == 1)? $tothrg : $this->format_money2($base,$tothrg),
 	'REKAP'			  => $isRekap,
     'UM_PAKET'   => $this->format_money2($base, $um_paket),
     'DISP_UM_REG'    => $display_um_reg,
