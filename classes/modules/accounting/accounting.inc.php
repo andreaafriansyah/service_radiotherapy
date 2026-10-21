@@ -25973,6 +25973,9 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				 GROUP BY a.gfacode_seq, b.fatname, a.relasi_aset, a.gfaname) x
 			WHERE x.ppn > 0";
 	}
+  
+		$this->info_rs($base, $tpl);
+
 		if($excel == 'csv'){
       		echo $tpl->parsedPage();
       		//echo "\r\n"; // Windows-style newline
@@ -26187,8 +26190,6 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			$rs->moveNext();
 		} // end while looping recordset
 		//$tpl->parseConcatDynamic('row');
-
-    $this->info_rs($base, $tpl);
 
 		$tpl->assign(array(
 			'DETAIL_REKAP'	=> $this->get_var('detail_rekap'),
