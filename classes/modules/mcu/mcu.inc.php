@@ -5250,7 +5250,7 @@ class mcu extends modules
 
 	function sub_mcu_act_edit_tindakan($base)
 	{
-     		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     	//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$mpaid = $this->get_var('mpaid'); 
 		$regpid = $this->get_var('regpid');
@@ -5302,6 +5302,9 @@ class mcu extends modules
 				$sqd = "SELECT a.*
 						FROM mcu_paket_list a
 						WHERE a.mpdid = " . $rs->fields['mpdid'] . " AND lpid IS NOT NULL";
+		
+				$cek_locid = $base->dbgetone("SELECT locid FROM laboratory_order_chem WHERE mpaid = ".$mpaid);
+
 				$rd = $base->dbQuery($sqd);
 				if(!$rd->EOF) while(!$rd->EOF) 
 				{
@@ -5344,20 +5347,15 @@ class mcu extends modules
               }
             }              
 
-						$cek_selesai = $base->dbGetOne("
-                                                    SELECT count(*)
-                                                    FROM laboratory_order_chem
-                                                    WHERE regpid = $regpid
-                                                    AND is_finished = 't'
-                                                ");
-
-                                                if ($cek_selesai > 0)
-                                                {
-                                                    $ok = false;
-                                                    $notif = "Order laboratorium sudah selesai, tidak dapat dihapus.";
-                                                    // tampilkan notif sesuai mekanisme aplikasi Anda
-                                                    break;
-                                                }
+	    if($rx->fields['locid'] > 0)
+	    {
+		    $cek_selesai = $base->dbGetOne("SELECT count(*) FROM laboratory_order_chem WHERE locid = " . (int) $rx->fields['locid'] . " AND is_finished = 't'");
+		    if($cek_selesai > 0)
+		    {
+			    $base->db->rollbackTrans();
+			    die('<script language="javascript">alert(\'Order laboratorium parameter '.addslashes($rx->fields['lpname']).' sudah selesai, tidak dapat dihapus.\'); window.location.replace(\'?mod=mcu1&cmd=mcu_edit_tindakan&mpaid='.$mpaid.'&regpid='.$regpid.'&pid='.$rs_reg->fields['pid'].'&'.MYSID.'\');</script>');
+		    }
+	    }
 
                                                 // 2. Hapus order utama yang sudah tidak punya detail
                                                 $sqlu = "DELETE FROM laboratory_order_chem
@@ -5585,13 +5583,12 @@ class mcu extends modules
                                             )
                                         ");
 
-                                        if ($cek_rad_selesai > 0)
-                                        {
-                                            $ok = false;
-                                            $notif_rad = "Order radiologi sudah selesai, tidak dapat dihapus.";
-                                            // tampilkan notif sesuai mekanisme aplikasi Anda
-                                            break;
-                                        }
+					if ($cek_rad_selesai > 0 && $is_cancel[$rs->fields['mmid']][$rd->fields['rsid']] == 't')
+					{
+						$nm_rad = $base->dbGetOne("SELECT jenis_periksa FROM radiologi_setup WHERE rsid = " . (int) $rd->fields['rsid']);
+						$base->db->rollbackTrans();
+						die('<script language="javascript">alert(\'Order radiologi '.addslashes($nm_rad).' sudah selesai, tidak dapat dihapus.\'); window.location.replace(\'?mod=mcu1&cmd=mcu_edit_tindakan&mpaid='.$mpaid.'&regpid='.$regpid.'&pid='.$rs_reg->fields['pid'].'&'.MYSID.'\');</script>');
+					}
 
 					//echo $rs->fields['mmid'].' :: '.$rd->fields['rsid'];
 					$txt_cancel = $note_cancel[$rs->fields['mmid']][$rd->fields['rsid']];
@@ -5958,7 +5955,7 @@ class mcu extends modules
 
 		## belum ada kasi update dokter koordinasi nya
 
-		$ok = $base->dbQuery("UPDATE mcu_pasien SET doc_id ='".$koor_dok."' WHERE regpid = '".$regpid."' and mpaid = '".$mpaid."'");
+		if($ok) $ok = $base->dbQuery("UPDATE mcu_pasien SET doc_id ='".$koor_dok."' WHERE regpid = '".$regpid."' and mpaid = '".$mpaid."'");
 
 		## end
 

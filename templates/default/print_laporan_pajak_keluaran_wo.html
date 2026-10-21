@@ -12,7 +12,9 @@
           $("#xls").val('');
      }
 </script>
-
+<style>
+.table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
+</style>
 <html>
 
 <head>
@@ -41,13 +43,12 @@
           <input type="hidden" name="noreg" id="noreg" value="{VNOREG}" />
      </div>
      <div class="print">
-          {header_print}
-          <h1>
-               {header_excel} <br>
-               {Laporan_Pajak}<span>Periode : {STARTDATE} Until {ENDDATE} <br> {ACCOUNT}<br>
-                    {CARI}
-               </span>
-          </h1>
+        <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+			{header_excel}
+			{header_print}
+			<div style="font-size:13pt;">{Laporan_Pajak} ({ACCOUNT})</div>
+			<div style="font-size:11pt;">Periode: {STARTDATE} Until {ENDDATE}</div>
+		</div>
 
           <table width="100%">
                <tr>
@@ -55,35 +56,35 @@
                          <table width="100%" class="bordered">
                               <thead>
                                    <tr>
-                                        <th>No</th>
-                                        <th align="center">
+                                        <th class="table-content">No</th>
+                                        <th class="table-content" align="center">
                                              No. Asset
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              Relasi Asset
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              Kategori Asset
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              Nama Asset
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              COA Laba Rugi
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              Laba Rugi
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              Nilai Jual
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              DPP
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              COA PPN
                                         </th>
-                                        <th align="center">
+                                        <th class="table-content" align="center">
                                              PPN Asset
                                         </th>
                                   </tr>
@@ -91,37 +92,37 @@
                               <tbody>
                                    <!-- BEGIN DYNAMIC BLOCK: row -->
                                    <tr>
-                                        <td width="1">
+                                        <td class="table-content" width="1">
                                              {VNO}
                                         </td>
-                                       	<td width="10%" align="center">
+                                       	<td class="table-content" width="10%" align="center">
                                              {VNO_ASSET}
                                         </td>
-                                        <td width="10%" align="center">
+                                        <td class="table-content" width="10%" align="center">
                                              {VRELASI_ASSET}
                                         </td>
-                                        <td width="7%" align="center">
+                                        <td class="table-content" width="7%" align="center">
                                              {VKAT_ASSET}
                                         </td>
-                                        <td width="7%" align="center">
+                                        <td class="table-content" width="7%" align="center">
                                              {VNAMA_ASSET}
                                         </td>
-                                        <td width="7%" align="center">
+                                        <td class="table-content" width="7%" align="center">
                                              {VCOA_LR}
                                         </td> 
-                                        <td align="right">
+                                        <td class="table-content" align="right">
                                              {VLABA_RUGI}
                                         </td>
-                                        <td align="right">
+                                        <td class="table-content" align="right">
                                              {VPENDAPATAN_NYA}
                                         </td>
-                                        <td align="right">
+                                        <td class="table-content" align="right">
                                              {VDPP_WO}
                                         </td> 
-                                        <td align="right">
+                                        <td class="table-content" align="right">
                                              {VCOA_PPN}
                                         </td>
-                                        <td align="right">
+                                        <td class="table-content" align="right">
                                              {VPPN_NYA}
                                         </td>
                                    </tr>

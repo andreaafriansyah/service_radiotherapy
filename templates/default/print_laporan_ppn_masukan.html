@@ -28,58 +28,62 @@ function to_excel()
     <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
 </div>
 <!-- END DYNAMIC BLOCK: print -->
-{header_print}
-<h1>
-{Laporan_Pajak}
-<span>Periode : {STARTDATE} Until {ENDDATE} <br> {ACCOUNT}<br>{CARI}</span>
-</h1>
+<style>
+.table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
+</style>
 <div class="print">
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        {header_print}
+        <div style="font-size:13pt;">{Laporan_Pajak} ({ACCOUNT})</div>
+        <div style="font-size:11pt;">Periode: {STARTDATE} Until {ENDDATE}</div>
+    </div>
     <table width="100%" class="bordered">
     <tr>
-        <th align="center">Nama Gudang</th>
-        <th align="center">No. GRN</th>
-        <th align="center">Tgl. Trans</th>
-        <th align="center">Tgl. AP</th>
-        <th align="center">Tgl. Faktur Pajak</th>
-        <th align="center">No. Faktur Pajak</th>
-        <th align="center">No. AP</th>
-        <th align="center">Kode Perusahaan</th>
-        <th align="center">Nama Perusahaan</th>
-        <th align="center">NPWP</th>
-        <th align="center">Alamat</th>
-        <!-- <th align="center">No. FP</th> -->
-        <th align="center">DPP</th>
-        <th align="center">PPN</th>
-        <th align="center">Total</th>
-        <th align="center">Keterangan</th>
+        <th class="table-content" align="center">Nama Gudang</th>
+        <th class="table-content" align="center">No. GRN</th>
+        <th class="table-content" align="center">Tgl. Trans</th>
+        <th class="table-content" align="center">Tgl. AP</th>
+        <th class="table-content" align="center">Tgl. Faktur Pajak</th>
+        <th class="table-content" align="center">No. Faktur Pajak</th>
+        <th class="table-content" align="center">No. AP</th>
+        <th class="table-content" align="center">Kode Perusahaan</th>
+        <th class="table-content" align="center">Nama Perusahaan</th>
+        <th class="table-content" align="center">NPWP</th>
+        <th class="table-content" align="center">Alamat</th>
+        <!-- <th class="table-content" align="center">No. FP</th> -->
+        <th class="table-content" align="center">DPP</th>
+        <th class="table-content" align="center">PPN</th>
+        <th class="table-content" align="center">Total</th>
+        <th class="table-content" align="center">Keterangan</th>
     </tr>
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
-        <td align="center">{NAMA_GUDANG}</td>
-        <td align="center">{RCODE}</td>
-        <td align="center">{TGL}</td>
-        <td align="center">{TGL_AP}</td>
-        <td align="center">{TGL_FAKTUR}</td>
-        <td style="mso-number-format:'\@';"  align="center">{NO_FAKTUR}</td>
-        <td align="center">{NO_AP}</td>
-        <td align="center">{KODE_PERUSAHAAN}</td>
-        <td>{NAMASUPP}</td>
-        <td align="center">{NPWP}</td>
-        <td>{ALAMAT}</td>
-        <!-- <td align="center">{No. FP}</td> -->
-        <!-- <td align="right">{VDPP}</td> -->
-        <td align="right">{VDPP_IN}</td>
-        <td align="right">{VPPN}</td>
-        <td align="right">{VTOTAL_IN}</td>
-        <td>{VKET}</td>
+        <td class="table-content" align="center">{NAMA_GUDANG}</td>
+        <td class="table-content" align="center">{RCODE}</td>
+        <td class="table-content" align="center">{TGL}</td>
+        <td class="table-content" align="center">{TGL_AP}</td>
+        <td class="table-content" align="center">{TGL_FAKTUR}</td>
+        <td class="table-content" style="mso-number-format:'\@';"  align="center">{NO_FAKTUR}</td>
+        <td class="table-content" align="center">{NO_AP}</td>
+        <td class="table-content" align="center">{KODE_PERUSAHAAN}</td>
+        <td class="table-content">{NAMASUPP}</td>
+        <td class="table-content" align="center">{NPWP}</td>
+        <td class="table-content">{ALAMAT}</td>
+        <!-- <td class="table-content" align="center">{No. FP}</td> -->
+        <!-- <td class="table-content" align="right">{VDPP}</td> -->
+        <td class="table-content" align="right">{VDPP_IN}</td>
+        <td class="table-content" align="right">{VPPN}</td>
+        <td class="table-content" align="right">{VTOTAL_IN}</td>
+        <td class="table-content">{VKET}</td>
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
     <tr>
-        <td colspan="11" align="right"><strong>TOTAL</strong></td>
-        <td align="right"><strong>{TDPP}</strong></td>
-        <td align="right"><strong>{TPPN}</strong></td>
-        <td align="right"><strong>{TTOTAL}</strong></td>
-        <td>&nbsp;</td>
+        <td class="table-content" colspan="11" align="right"><strong>TOTAL</strong></td>
+        <td class="table-content" align="right"><strong>{TDPP}</strong></td>
+        <td class="table-content" align="right"><strong>{TPPN}</strong></td>
+        <td class="table-content" align="right"><strong>{TTOTAL}</strong></td>
+        <td class="table-content">&nbsp;</td>
     </tr>
     </table>
 
