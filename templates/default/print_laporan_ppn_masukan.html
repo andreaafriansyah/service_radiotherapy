@@ -31,13 +31,13 @@ function to_excel()
 <style>
 .table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
 </style>
-<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
-	{header_excel}
-	{header_print}
-	<div style="font-size:13pt;">{Laporan_Pajak} ({ACCOUNT})</div>
-	<div style="font-size:11pt;">Periode: {STARTDATE} Until {ENDDATE}</div>
-</div>
 <div class="print">
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        {header_print}
+        <div style="font-size:13pt;">{Laporan_Pajak} ({ACCOUNT})</div>
+        <div style="font-size:11pt;">Periode: {STARTDATE} Until {ENDDATE}</div>
+    </div>
     <table width="100%" class="bordered">
     <tr>
         <th class="table-content" align="center">Nama Gudang</th>
