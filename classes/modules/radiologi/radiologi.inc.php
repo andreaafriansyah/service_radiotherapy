@@ -7269,7 +7269,8 @@ class radiologi extends modules
 
 		$sqltp = "SELECT 'Rawat Inap' AS name, 't' AS id UNION
 				SELECT 'Rawat Jalan'  AS name, 'f' AS id UNION
-				SELECT 'IGD'  AS name, 'z' AS id
+				SELECT 'IGD'  AS name, 'z' AS id UNION
+				SELECT 'MCU' AS name, 'm' AS id
 				ORDER BY id";
 		$rstp = $base->dbQuery($sqltp);
 		$cbtypereg = $rstp->getMenu2('is_inp', $is_inp, true, false, 0, 'class="textbox" id="is_inp"');
@@ -7433,6 +7434,8 @@ class radiologi extends modules
 		$addSQL .= " AND b.is_inpatient = 't'";
 	      elseif ($is_inp == 'f')
 		$addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
+				elseif ($is_inp == 'm')
+		$addSQL .= " AND b.current_dept_nr = 27";
 	    }
 	    if ($fgid == 0 && $fgid != '')
 	      $addSQL .= " AND (b.ifirm_id IS NULL OR b.ifirm_id = 0)";
