@@ -12092,8 +12092,13 @@ function sub_preview_tagihan_old($base)/*{{{*/
 	// cek penjamin pertama & penjamin COB
 	$is_penjamin_inhealt = $this->is_penjamin_inhealt($base, $regpid);
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-	$is_inhealt = $this->get_var('is_inhealt', ($is_penjamin_inhealt ? 't' : ''), 'string');
-	$tanpa_diskon = $this->get_var('tanpa_diskon', ($is_penjamin_inhealt ? 't' : ''), 'string');
+	// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+	// tagihan sementara dibuka pada versi normal (tarif grup JAMINAN). tombol 'Lihat Versi Inhealth'
+	// memunculkan tarif apa adanya. pasien yang tidak punya penjamin Inhealth tidak tersentuh sama sekali.
+	$fgid_jaminan = $this->get_fgid_jaminan($base);
+	$is_inhealt = $this->get_var('is_inhealt', '', 'string');
+	$tanpa_diskon = $this->get_var('tanpa_diskon', ($is_inhealt == 't' ? '' : 't'), 'string');
+	// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 	$ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
 	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
@@ -12431,9 +12436,13 @@ loadclass('modules.person.patient');
 		// }
 
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-		// Harga = tarif Inhealth apa adanya (tanpa diskon), untuk BPHID 1 (rawat jalan saja)/3/4/5
+		// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+		// khusus tagihan sementara arahnya dibalik dari print bill:
+		//   versi normal   -> tarif grup JAMINAN (di-override di sini)
+		//   versi Inhealth -> tarif apa adanya, sesuai yang dibebankan ke pasien
 		$is_biaya_inhealt_override_row = false;
-		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
+		if ($is_inhealt != 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
+		// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 		{
 			$tarif_inhealt = null;
 			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
@@ -13357,10 +13366,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	
     //uangmuka
     $tothrg = $tothrg + $tot_harga_kamar;
-    // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-    // Total Tagihan dikembalikan ke nilai asli (sebelum tarif Inhealth) dengan mengurangi Nilai Pengurang
-    $tothrg = $tothrg - $nilai_pengurang;
-    // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+    // FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+    // TOTAL / Total Tagihan / Sisa Tagihan ikut tarif yang sedang ditampilkan.
+    // sebelumnya Nilai Pengurang dikurangkan lagi di sini, jadi total tidak pernah berubah
+    // saat toggle versi Inhealth <-> versi normal
+    // FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 
 	//S: Hide Uang muka Paket/Reguler
 	$selected_bpdids = isset($_REQUEST['selected_umpaket']) ? (array)$_REQUEST['selected_umpaket'] : array();
