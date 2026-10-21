@@ -25621,7 +25621,15 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                     ORDER BY description";
     $rs     = $base->dbquery($sql);
     $accountdesc    = $rs->fields['description'];
-    
+
+    // MY_PPN_WO & MY_PPN_MASUK_NEW tidak punya row asli di gl_default_coa (hanya label
+    // hardcode di dropdown sub_laporan_pajak()), jadi $accountdesc selalu kosong untuk
+    // kode ini. Hardcode label-nya di sini biar {ACCOUNT} di print/excel tetap terisi.
+    if($account == 'MY_PPN_WO'){
+      $accountdesc = 'PPN Keluaran Penjualan Asset';
+    }else if($account == 'MY_PPN_MASUK_NEW'){
+      $accountdesc = 'PPN Masukan NEW';
+    }
     
     if($account !=''){
    		if($account == 'MY_PPN_MASUK'){
@@ -26179,6 +26187,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			$rs->moveNext();
 		} // end while looping recordset
 		//$tpl->parseConcatDynamic('row');
+
+    $this->info_rs($base, $tpl);
 
 		$tpl->assign(array(
 			'DETAIL_REKAP'	=> $this->get_var('detail_rekap'),
