@@ -12093,11 +12093,12 @@ function sub_preview_tagihan_old($base)/*{{{*/
 	$is_penjamin_inhealt = $this->is_penjamin_inhealt($base, $regpid);
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 	// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-	// tagihan sementara dibuka pada versi normal (tarif grup JAMINAN). tombol 'Lihat Versi Inhealth'
-	// memunculkan tarif apa adanya. pasien yang tidak punya penjamin Inhealth tidak tersentuh sama sekali.
+	// tagihan sementara selalu dibuka pada versi normal (tarif apa adanya, sesuai bill_patient_row).
+	// tarif grup JAMINAN baru dipakai saat kasir menekan tombol 'Lihat Versi Inhealth', supaya pasien
+	// yang penjamin aktifnya bukan Inhealth (termasuk yang Inhealth-nya hanya penjamin kedua) tidak ikut berubah
 	$fgid_jaminan = $this->get_fgid_jaminan($base);
 	$is_inhealt = $this->get_var('is_inhealt', '', 'string');
-	$tanpa_diskon = $this->get_var('tanpa_diskon', ($is_inhealt == 't' ? '' : 't'), 'string');
+	$tanpa_diskon = $this->get_var('tanpa_diskon', ($is_inhealt == 't' ? 't' : ''), 'string');
 	// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 	$ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
 	// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
@@ -12436,13 +12437,10 @@ loadclass('modules.person.patient');
 		// }
 
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-		// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-		// khusus tagihan sementara arahnya dibalik dari print bill:
-		//   versi normal   -> tarif grup JAMINAN (di-override di sini)
-		//   versi Inhealth -> tarif apa adanya, sesuai yang dibebankan ke pasien
+		// versi Inhealth -> tarif grup JAMINAN (tanpa diskon), untuk BPHID 1 (rawat jalan saja)/3/4/5
+		// versi normal   -> tarif apa adanya, sesuai bill_patient_row
 		$is_biaya_inhealt_override_row = false;
-		if ($is_inhealt != 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
-		// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
 		{
 			$tarif_inhealt = null;
 			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
