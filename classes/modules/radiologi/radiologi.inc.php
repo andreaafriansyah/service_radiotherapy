@@ -13123,5 +13123,215 @@ class radiologi extends modules
 		}
 	}
 
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+	// ===== Hasil Cathlab (ekspertise) dari viewer Sentra: GET /cathlab/files & /cathlab/stream =====
+
+	/**
+	 * Tombol "View Hasil" tab Cathlab di patient/ot_labor_record.
+	 * URL: ?mod=radiologi_no_header&cmd=view_hasil_cathlab&romid=<romid>
+	 * Menampilkan semua dokumen (non-gambar) hasil cathlab utk No. Order (romid 6 digit) dalam satu halaman.
+	 */
+	function sub_view_hasil_cathlab($base)
+	{
+		$noOrder = $this->get_admit_key($this->get_var('romid', '', 'int'));
+		$title   = 'Hasil Ekspertise Cathlab';
+
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			$this->_cathlabErrorPage($title, 'Gagal mendapatkan token akses viewer. Silakan coba lagi atau hubungi admin.');
+			return;
+		}
+
+		$files = $this->_getCathlabFiles($base, $noOrder, $token);
+		if ($files === null) {
+			$this->_cathlabErrorPage($title, 'Gagal menghubungi server viewer hasil cathlab.');
+			return;
+		}
+
+		$docs = array();
+		foreach ($files as $f) {
+			if (!$this->_isCathlabImage($f)) $docs[] = $f;
+		}
+
+		if (count($docs) == 0) {
+			$this->_cathlabErrorPage($title, 'Belum ada dokumen hasil untuk No. Order '.$noOrder.'.');
+			return;
+		}
+
+		$this->_renderCathlabViewer($noOrder, $docs, $title);
+	}
+
+	/**
+	 * Proxy streaming 1 file dari viewer Sentra (dipanggil oleh <iframe> di halaman hasil cathlab).
+	 * URL: ?mod=radiologi_no_header&cmd=stream_cathlab_file&noOrder=000830&fileName=000830.pdf
+	 */
+	function sub_stream_cathlab_file($base)
+	{
+		if (ob_get_level()) ob_end_clean();
+
+		$noOrder  = $this->get_var('noOrder', '', 'txt');
+		$fileName = basename($this->get_var('fileName', '', 'txt')); // cegah path traversal
+
+		if ($noOrder == '' || $fileName == '') {
+			header("HTTP/1.1 400 Bad Request");
+			die('Parameter tidak lengkap.');
+		}
+
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			header("HTTP/1.1 502 Bad Gateway");
+			die('Gagal mendapatkan token akses viewer.');
+		}
+
+		$stream = $this->_streamCathlabFile($base, $noOrder, $fileName, $token);
+		if ($stream === null) {
+			header("HTTP/1.1 404 Not Found");
+			die('File tidak ditemukan.');
+		}
+
+		header('Content-Type: '.$stream['mime']);
+		header('Content-Length: '.strlen($stream['body']));
+		header('Content-Disposition: inline; filename="'.$fileName.'"');
+		echo $stream['body'];
+		exit();
+	}
+
+	// cabang = rsid dari configs_rs rsidmobile_v2
+	private function _getCathlabCabang($base)
+	{
+		return $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+	}
+
+	/** GET /cathlab/files?cabang=&noOrder= -> list file [{name,type,size}], array() jika kosong, null jika gagal koneksi. */
+	private function _getCathlabFiles($base, $noOrder, $token)
+	{
+		$url = "https://viewer.sentramedikahospitals.com/cathlab/files?cabang=".urlencode($this->_getCathlabCabang($base))."&noOrder=".urlencode($noOrder);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+			"Accept: application/json",
+			"Authorization: Bearer ".$token
+		));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+		$result = curl_exec($ch);
+		curl_close($ch);
+		if ($result === false) return null;
+
+		$data = json_decode($result, true);
+		if (is_array($data) && !empty($data['success']) && isset($data['data']) && is_array($data['data'])) {
+			return $data['data'];
+		}
+		return array();
+	}
+
+	/** GET /cathlab/stream?cabang=&noOrder=&fileName= -> array('body'=>..., 'mime'=>...) atau null jika gagal. */
+	private function _streamCathlabFile($base, $noOrder, $fileName, $token)
+	{
+		$url = "https://viewer.sentramedikahospitals.com/cathlab/stream?cabang=".urlencode($this->_getCathlabCabang($base))."&noOrder=".urlencode($noOrder)."&fileName=".urlencode($fileName);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array("Authorization: Bearer ".$token));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+		$body = curl_exec($ch);
+		$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+		$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		if ($body === false || $body === '' || $code >= 400) return null;
+
+		$mime_parts = explode(';', $mime); // buang charset bila ada
+		$mime = trim($mime_parts[0]);
+		if ($mime == '') $mime = $this->_guessCathlabMime($fileName);
+		return array('body' => $body, 'mime' => $mime);
+	}
+
+	private function _guessCathlabMime($fileName)
+	{
+		$ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+		switch ($ext) {
+			case 'jpg':
+			case 'jpeg': return 'image/jpeg';
+			case 'png':  return 'image/png';
+			case 'gif':  return 'image/gif';
+			case 'bmp':  return 'image/bmp';
+			case 'pdf':  return 'application/pdf';
+			default:     return 'application/octet-stream';
+		}
+	}
+
+	private function _isCathlabImage($file)
+	{
+		$type = isset($file['type']) ? strtolower($file['type']) : '';
+		if ($type == 'image') return true;
+		if ($type == 'pdf' || $type == 'document' || $type == 'doc') return false;
+		$mime = $this->_guessCathlabMime(isset($file['name']) ? $file['name'] : '');
+		return (strpos($mime, 'image/') === 0);
+	}
+
+	/** Render dokumen hasil cathlab dalam satu halaman (iframe lewat proxy stream), lalu exit. */
+	private function _renderCathlabViewer($noOrder, $files, $title)
+	{
+		$sid    = MYSID;
+		$blocks = '';
+		foreach ($files as $file) {
+			$name = isset($file['name']) ? $file['name'] : '';
+			if ($name == '') continue;
+
+			$proxy   = '?mod=radiologi_no_header&cmd=stream_cathlab_file&noOrder='.urlencode($noOrder).'&fileName='.urlencode($name).'&'.$sid;
+			$nameEsc = htmlspecialchars($name, ENT_QUOTES);
+
+			$blocks .= '<div class="card"><div class="cap">'.$nameEsc
+					 . ' <a class="dl" href="'.$proxy.'" target="_blank">Buka di tab baru</a></div>'
+					 . '<iframe src="'.$proxy.'"></iframe></div>';
+		}
+
+		if ($blocks == '') {
+			$this->_cathlabErrorPage($title, 'Tidak ada file yang dapat ditampilkan untuk No. Order '.$noOrder.'.');
+			return;
+		}
+
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>'
+			.'body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f3f4f6;color:#222;}'
+			.'header{background:#2b3a55;color:#fff;padding:10px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center;}'
+			.'header .ord{font-weight:bold;}'
+			.'header button{background:#fff;color:#2b3a55;border:0;border-radius:4px;padding:6px 12px;cursor:pointer;}'
+			.'.wrap{padding:16px;display:flex;flex-direction:column;gap:16px;}'
+			.'.card{background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;}'
+			.'.card .cap{padding:8px 12px;font-size:13px;background:#f7f7f7;border-bottom:1px solid #eee;}'
+			.'.card iframe{display:block;width:100%;height:80vh;border:0;}'
+			.'.card .dl{font-size:12px;}'
+			.'</style></head><body>'
+			.'<header><span class="ord">'.htmlspecialchars($title).' &mdash; No. Order '.htmlspecialchars($noOrder).'</span>'
+			.'<button onclick="window.close()">Tutup</button></header>'
+			.'<div class="wrap">'.$blocks.'</div>'
+			.'</body></html>';
+		exit();
+	}
+
+	private function _cathlabErrorPage($title, $msg)
+	{
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>body{font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;color:#222;display:flex;'
+			.'min-height:100vh;align-items:center;justify-content:center;margin:0;}'
+			.'.box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:28px 32px;text-align:center;max-width:420px;}'
+			.'.box h3{margin:0 0 10px;color:#b00;font-size:16px;}.box p{margin:0 0 18px;font-size:14px;}'
+			.'.box button{background:#2b3a55;color:#fff;border:0;border-radius:4px;padding:8px 18px;cursor:pointer;}'
+			.'</style></head><body><div class="box"><h3>'.htmlspecialchars($title).'</h3>'
+			.'<p>'.htmlspecialchars($msg).'</p><button onclick="window.close()">Tutup</button></div></body></html>';
+		exit();
+	}
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+
 }
 ?>
