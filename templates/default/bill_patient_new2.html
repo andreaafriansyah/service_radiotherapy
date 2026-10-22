@@ -419,15 +419,14 @@
     break-inside: avoid;
   }
 
-  /* Tabel 1 & Tabel 2: lebar sama (50/50), padding & font sama */
+    /* Tabel 1 & Tabel 2: lebar sama (50/50), padding & font sama */
   .tax-box td.tax-cell {
     width: 50% !important;
     box-sizing: border-box;
-    vertical-align: middle !important;
-    padding: 10px 14px !important;           /* teks tidak mepet border */
+    padding: 10px 14px !important;
     font-size: 12px !important;
     line-height: 1.3 !important;
-    text-align: left !important;             /* menimpa <center class="ctr_footer"> */
+    text-align: left !important;
     text-transform: none !important;
     word-wrap: break-word;
     overflow-wrap: break-word;
@@ -439,10 +438,10 @@
 
   /* Tabel 1: keterangan */
   .tax-box ul.text-ket {
-    list-style-type: none;
+    list-style-type: disc;
     margin: 0 !important;
-    padding: 0 !important;
-    font-size: inherit !important;           /* ikut ukuran td, bukan 8px terpisah */
+    padding: 0 0 0 6px!important;
+    font-size: inherit !important;
   }
 
   .tax-box ul.text-ket li {
@@ -459,7 +458,7 @@
   }
 
   .tax-box ul.text-ket li i {
-    font-style: italic !important;           /* menimpa "td i { font-style: normal }" */
+    font-style: italic !important;
   }
 
   /* Tabel 2: rincian pajak */
@@ -480,7 +479,7 @@
   .tax-box table.tax-detail td.tax-label {
     width: 74%;
     padding-right: 8px !important;
-    text-align: left !important;
+    text-align: right !important;
   }
 
   .tax-box table.tax-detail td.tax-value {
@@ -498,32 +497,45 @@
     text-transform: none !important;
   }
 
-  @media print {
-    .tax-box td.tax-cell {
-      font-size: 9px !important;             /* kiri & kanan sama-sama 9px */
-      padding: 6px 10px !important;
-      line-height: 1.25 !important;
-    }
-
-    .tax-box ul.text-ket li {
-      margin-bottom: 3px !important;
-    }
-
-    .tax-box table.tax-detail td {
-      padding: 1px 0 !important;
-    }
-
-    .tax-box td.tax-npwp {
-      font-size: 9px !important;
-      padding: 4px 10px !important;
-    }
-
-    .tax-box,
-    .tax-box td {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
+@media print {
+  .tax-box td.tax-cell {
+    font-size: 7px !important;
+    padding: 3px 5px !important;
+    line-height: 1.25 !important;
+    vertical-align: top !important;
   }
+
+  .tax-box table.tax-detail {
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    width: 100%;
+  }
+  .tax-box table.tax-detail td {
+    padding: 1px 0 !important;
+    line-height: 1.25 !important;
+    font-size: 7px !important;
+  }
+
+  .tax-box ul.text-ket {
+    margin: 0 !important;
+    padding: 0 0 0 10px !important;
+    list-style-type: disc !important;
+  }
+  .tax-box ul.text-ket li {
+    margin: 0 !important;
+    padding: 1px 0 !important;
+    line-height: 1.25 !important;
+  }
+
+  .tax-box td.tax-npwp {
+    border-top: 1px solid #000;
+    padding: 6px 14px !important;
+    font-size: 7px !important;
+    text-align: center;
+    text-transform: none !important;
+  }
+}
+
 </style>
 
 <script>
@@ -1261,68 +1273,74 @@
         <br><br>
 
 	<div class="page" style="font-family: 'Tw Cen MT';">
-  <table class="print_footer tax-wrap" style="font-family: 'Tw Cen MT';">
-    <tbody>
-      <tr>
-        <td>
-          <table class="print_footer tax-box">
-            <tbody>
-              <tr>
+		<table class="print_footer tax-wrap" style="font-family: 'Tw Cen MT';">
+			<tbody>
+				<tr>
+					<td>
+						<table class="print_footer tax-box">
+							<tbody>
+								<tr>
 
-                <!-- TABEL 1 : Keterangan -->
-                <td class="print-td tax-cell tax-cell-left">
-                  <ul class="text-ket">
-                    <li class="print-li">
-		      Selain obat rawat jalan, PPN atas pelayanan medik dibebaskan sesuai PP Nomor 49 Tahun 2022
-                    </li>
-                    <li class="print-li">
-		      <i>Invoice</i> ini berlaku sebagai Faktur Pajak sesuai Peraturan Direktur Jenderal Pajak Nomor PER-03/PJ/2022 tanggal 31 Maret 2022
-                    </li>
-                  </ul>
-                </td>
+									<!-- TABEL 1 : Keterangan -->
+									<td class="print-td tax-cell tax-cell-left">
+										<ul class="text-ket">
+											<li class="print-li">
+												Selain obat rawat jalan, PPN atas pelayanan medik dibebaskan sesuai PP Nomor 49 Tahun 2022.
+											</li>
+											<li class="print-li">
+												<i>Invoice</i> ini berlaku sebagai Faktur Pajak sesuai Peraturan Direktur Jenderal Pajak Nomor PER-03/PJ/2022 tanggal 31 Maret 2022.
+											</li>
 
-                <!-- TABEL 2 : Rincian Pajak -->
-                <td class="print-td tax-cell">
-                  <table class="tax-detail">
-                    <tbody>
-                      <tr>
-                        <td class="print-td tax-label">Dasar Pengenaan Pajak (DPP) Selain Obat Rawat Jalan</td>
-			<td class="print-td tax-value">{VDPP_SELAIN_OBAT}</td>
-                      </tr>
-                      <tr>
-                        <td class="print-td tax-label">PPN Dibebaskan</td>
-			<td class="print-td tax-value">{VPPN_DIBEBASKAN}</td>
-                      </tr>
-                      <tr>
-                        <td class="print-td tax-label">Dasar Pengenaan Pajak (DPP) Obat Rawat Jalan</td>
-			<td class="print-td tax-value">{VDPP_OBAT}</td>
-                      </tr>
-                      <tr>
-                        <td class="print-td tax-label">PPN Dipungut</td>
-			<td class="print-td tax-value">{VPPN_OBAT}</td>
-                      </tr>
-                      <tr>
-                        <td class="print-td tax-label">Total Tagihan</td>
-			<td class="print-td tax-value">{VTOTAL_TAGIHAN_PAJAK}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
+											<li class="print-li"> Keberatan yang diajukan lebih dari 14 hari tidak dapat dilayani. </li>
+											<li class="print-li">  Pembayaran sah setelah kasir rumah sakit memberikan cap lunas.</li>
+											<li class="print-li">  Pemeriksaan laboratorium dan radiologi yang telah dilaksanakan tidak dapat dibatalkan.</li>
+											<li class="print-li">  Barang dan jasa yang telah dibeli tidak dapat dikembalikan atau ditukar.</li>
+										</ul>
+									</td>
 
-              <!-- Baris NPWP -->
-              <tr>
-                <td colspan="2" class="print-td tax-npwp">
-                  PT Medika Sejahtera - NPWP: 21.097.931.6-403.000
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-      <tr>
-        <td> &nbsp; </td>
-      </tr>
+									<!-- TABEL 2 : Rincian Pajak -->
+									<td class="print-td tax-cell">
+										<table class="tax-detail">
+											<tbody>
+												<tr>
+													<td class="print-td tax-label">Dasar Pengenaan Pajak (DPP) Selain Obat Rawat Jalan :</td>
+													<td class="print-td tax-value">{VDPP_SELAIN_OBAT}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">PPN Dibebaskan :</td>
+													<td class="print-td tax-value">{VPPN_DIBEBASKAN}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">Dasar Pengenaan Pajak (DPP) Obat Rawat Jalan :</td>
+													<td class="print-td tax-value">{VDPP_OBAT}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">PPN Dipungut :</td>
+													<td class="print-td tax-value">{VPPN_OBAT}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">Total Tagihan :</td>
+													<td class="print-td tax-value">{VTOTAL_TAGIHAN_PAJAK}</td>
+												</tr>
+											</tbody>
+										</table>
+									</td>
+								</tr>
+
+								<!-- Baris NPWP -->
+								<tr>
+									<td colspan="2" class="print-td tax-npwp">
+										{RS_PENYELENGGARA} - NPWP: {RS_NPWP}
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td> &nbsp; </td>
+				</tr>
+
             <!-- FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END -->
 
             <!-- <tr style="font-family: 'Tw Cen MT';">
