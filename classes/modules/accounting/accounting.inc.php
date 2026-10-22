@@ -25633,6 +25633,13 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $sqlaccount     = "x.coaid IN(4401,4398,4342)";        
     }
 
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $cari & $sqldok hanya di-assign di blok kondisional di bawah, padahal selalu dipakai
+    // (CARI di template, $sqldok di string SQL) sehingga memicu notice undefined variable.
+    $cari   = '';
+    $sqldok = '';
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
+
     if($doc_id !=''){
         $cari       = $base->dbgetOne("SELECT name_real from person WHERE pid=".$doc_id."");
         $sqldok     = "AND y.reff_id =".$doc_id."";
@@ -25662,15 +25669,18 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $add_noreg  = "AND (b.no_reg = '".$noreg."' OR d.no_reg = '".$noreg."')";
     }
 
+    // COA pendapatan RJ + RI digabung. untuk item hasil merge, COA ditentukan registrasi TUJUAN
+    // (obat poli yang di-merge ke ranap tetap masuk COA pendapatan RI), sehingga sebelumnya grup
+    // semacam itu tidak muncul di laporan manapun: tersaring $coaid di mode RJ, tersaring $add_reg
+    // di mode RI.
+    $coaid = "(5257,5563,5293)";
+
+    // RJ/RI ditentukan registrasi ASAL, sama persis dengan kolom Tipe Registrasi. kedua mode jadi
+    // saling melengkapi: setiap grup masuk tepat di satu mode, tidak ada celah & tidak dobel hitung.
     if($tipe_regis == 'f'){
-       $add_reg = "AND (
-                    b.is_inpatient IS NOT TRUE
-                    OR (d.regpid IS NOT NULL AND b.is_inpatient IS TRUE)
-                  )";
-      $coaid = "(5257,5563)";
+      $add_reg = " AND COALESCE(d.is_inpatient, b.is_inpatient) IS NOT TRUE";
     }else if($tipe_regis == 't'){
-      $add_reg = " AND b.is_inpatient IS TRUE AND d.regpid IS NULL";
-      $coaid = "(5293)";
+      $add_reg = " AND COALESCE(d.is_inpatient, b.is_inpatient) IS TRUE";
     }else{
       $add_reg = '';
     }
@@ -25879,6 +25889,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $new_join = "";
     $order_out = "ORDER BY x.no_reg DESC";
     $new_select = "";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $new_select2 & $add_group2 dipakai tanpa syarat di string SQL di bawah, tapi sebelumnya hanya
+    // di-assign saat mode rekap aktif sehingga memicu notice undefined variable di mode biasa.
+    $new_select2 = "";
+    $add_group2 = "";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     if ($this->get_var('detail_rekap') == 't') {
       $new_select = "a.bprid, e.kode_brg, a.description,";
 			$new_select2 = "xx.kode_brg, xx.description,";
@@ -25890,7 +25906,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     }
 
 		$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
-		SELECT $new_select2 xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, sum(xx.pendapatan) as pendapatan, xx.coaname_pendapatan
+		SELECT $new_select2 xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, xx.dept_akhir, sum(xx.pendapatan) as pendapatan, xx.coaname_pendapatan
 		,sum(xx.selisih) as selisih
 		,COALESCE(MAX(NULLIF(xx.coaname_selisih,'-')), '-') AS coaname_selisih
 		,COALESCE(MAX(NULLIF(xx.coaname_ppn,'-')), '-') AS coaname_ppn
@@ -25910,7 +25926,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet - c.credit ELSE 0 END) AS selisih,
                 MAX(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_selisih,
                 SUM(CASE WHEN c.coaid IN (4398) THEN c.credit - c.debet ELSE 0 END) AS ppn,
-                MAX(CASE WHEN c.coaid IN (4398) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_ppn
+                MAX(CASE WHEN c.coaid IN (4398) THEN coa.coacode || ' - ' || coa.coaname ELSE '-' END) AS coaname_ppn,
+                dep_b.name_short AS dept_akhir
               FROM
                 bill_patient_row a
               JOIN
@@ -25920,6 +25937,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                   (SELECT m.regpid_asal FROM bill_patient_row_merge m
                    WHERE m.bprid = a.bprid ORDER BY m.bprmid LIMIT 1),
                   a.from_regpid)
+              LEFT JOIN
+                department dep_b ON dep_b.did = b.current_dept_nr
               JOIN
                 gl_transdetail c ON a.bprid = c.bprid
 							JOIN gl_trans f ON f.gltid = c.gltid
@@ -25939,11 +25958,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                         WHEN d.regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
                         ELSE 'RJ'
                 END
+                ,dep_b.name_short
 								,c.gltid
                 $add_group
                 --$order_in
 								) xx
-                GROUP BY xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, xx.coaname_pendapatan
+                GROUP BY xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, xx.dept_akhir, xx.coaname_pendapatan
 								$add_group2
             )x WHERE x.pendapatan <> 0 $order_out";
 	}						  
@@ -26043,6 +26063,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				'VTIPEREG_NYA'  => $rs->fields['tipe'],
         			'VCOA_PDP'      => $rs->fields['coaname_pendapatan'],
 			        'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
+			        'VDEPT_AKHIR'   => $rs->fields['dept_akhir'],
 			        'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
 			        'VCOA_PPN'      => $rs->fields['coaname_ppn'],
 			        'VKODE_BRG'     => $rs->fields['kode_brg'],
@@ -26114,6 +26135,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                                 'VTIPEREG_NYA'  => $rs->fields['tipe'],
         'VCOA_PDP'      => $rs->fields['coaname_pendapatan'],
         'VNOREG_INDUK'  => $rs->fields['no_reg_induk'],
+        'VDEPT_AKHIR'   => $rs->fields['dept_akhir'],
         'VCOA_SELISIH'  => $rs->fields['coaname_selisih'],
         'VCOA_PPN'      => $rs->fields['coaname_ppn'],
         'VKODE_BRG'     => $rs->fields['kode_brg'],
