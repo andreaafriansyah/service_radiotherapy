@@ -689,6 +689,9 @@ class konsolidasi extends Modules
                 }
         
                 $cchpi  = $this->getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+                // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                $cchpi_ss = $this->getContents($r->fields['subjective'],'[CCHPI_SS]','[/CCHPI_SS]');
+                // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
                 $pmh    = $this->getContents($r->fields['subjective'],'[PMH]','[/PMH]');
                 $psh    = $this->getContents($r->fields['subjective'],'[PSH]','[/PSH]');
                 $alergi = $this->getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
@@ -701,6 +704,14 @@ class konsolidasi extends Modules
                     $exist = true;
                     $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
                 }
+
+                // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                if ( isset($cchpi_ss[0]) && trim($cchpi_ss[0]) != '' )
+                {
+                    $exist = true;
+                    $sub['cc_hpi_ss'] = array('data_cc_hpi_ss' => trim($cchpi_ss[0]));
+                }
+                // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
         
                 if ( isset($pmh[0]) )
                 {
@@ -1189,6 +1200,9 @@ class konsolidasi extends Modules
         
                     // START SUBJECTIVE
                     $cchpi  = $this->getContents($val['subjective'], '[CCHPI]', '[/CCHPI]');
+                    // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                    $cchpi_ss = $this->getContents($val['subjective'], '[CCHPI_SS]', '[/CCHPI_SS]');
+                    // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
                     $pmh    = $this->getContents($val['subjective'], '[PMH]', '[/PMH]');
                     $psh    = $this->getContents($val['subjective'], '[PSH]', '[/PSH]');
                     $alergi = $this->getContents($val['subjective'], '[ALERGI]', '[/ALERGI]');
@@ -1197,6 +1211,9 @@ class konsolidasi extends Modules
                     $exist = false;
                     $map = [
                         'cc_hpi' => ['data_cc_hpi' => $cchpi],
+                        // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                        'cc_hpi_ss' => ['data_cc_hpi_ss' => $cchpi_ss],
+                        // FT-246523-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
                         'pmh'    => ['data_pmh'    => $pmh],
                         'psh'    => ['data_psh'    => $psh],
                         'alergi' => ['data_alergi' => $alergi],

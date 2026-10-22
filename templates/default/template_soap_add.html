@@ -61,6 +61,9 @@ function chkform_addform(frm)
     <td valign="top">
       <div><b>Subjective</b></div>
       <div><i>{{Keluhan Utama}} :</i> <textarea name="cchpi" cols="55" rows="2">{v_cchpi}</textarea></div>
+      <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START -->
+      <div><i>{{Keluhan Utama SNOMED CT}} :</i> <textarea name="cchpi_ss" cols="55" rows="2">{v_cchpi_ss}</textarea></div>
+      <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END -->
       <div style="display:none"><i>{{Riwayat Penyakit Dahulu}} :</i> <textarea name="pmh" cols="55" rows="2">{v_pmh}</textarea></div>
       <div style="display:none"><i>{{Riwayat Operasi Sebelumnya}} :</i> <textarea name="psh" cols="55" rows="2">{v_psh}</textarea></div>
       <div><i>{{Lainnya}}  :</i> <textarea name="sub_other" cols="55" rows="2">{v_sub_other}</textarea></div>
