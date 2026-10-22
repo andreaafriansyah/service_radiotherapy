@@ -289,6 +289,20 @@
 
       $rs = $base->db->Execute($sql);
 
+      $eoc_filter_conf = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'satusehat_wln_eoc_filter_options'");
+      if (empty($eoc_filter_conf) || $eoc_filter_conf == 'f') {
+        $has_eoc_type = 't';
+      } else {
+        $has_eoc_type = $base->dbGetOne("
+          SELECT 1
+          FROM doctor_schedule ds
+            INNER JOIN department_episodeofcare deo ON deo.did = ds.did
+          WHERE ds.dsid = $dsid
+          LIMIT 1
+        ") ? 't' : 'f';
+      }
+      // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
+
       $data = array();
 
 			$no = 1;
@@ -327,6 +341,7 @@
           $rs->fields['is_spesialis'],
           $rs->fields['is_rujuk'],
           $rs->fields['nama_perujuk'],
+          $has_eoc_type, // row[21]
         );
 
         $rs->moveNext();

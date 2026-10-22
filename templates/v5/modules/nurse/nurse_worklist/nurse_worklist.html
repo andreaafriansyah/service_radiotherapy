@@ -247,6 +247,7 @@
 	</template>
 	<template id="tplBtnInputVitalSign">
 		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Input Vital Sign" data-original-title="Input Vital Sign" id="inputVitalSign"><i class="fa fa-file-text-o"></i></a>
+		<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Episode of Care" data-original-title="Episode of Care" id="inputEpisodeOfCare"><i class="fa fa-heartbeat"></i></a>
 	</template>
 	<template id="tplSearchIcon">
 		<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>
@@ -357,6 +358,78 @@
 		</form>
 	</div>
 </template>
+
+<!-- FT-219544-Penambahan_pengisian_EOC_untuk_worklist_Perawat[AI] START -->
+<!-- MODAL TEMPLATE FORM EPISODE OF CARE -->
+<template id="tplFormEpisodeOfCare">
+	<div class="modal-body" style="padding: 0;">
+		<form id="formEpisodeOfCare" class="smart-form">
+			<input type="hidden" id="eoc_regpid">
+			<!-- FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] START -->
+			<input type="hidden" id="eoc_pid">
+			<input type="hidden" id="eoc_has_active" value="f">
+			<!-- FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] END -->
+			<input type="hidden" id="eoc_initial_include" value="">
+			<input type="hidden" id="eoc_initial_jenis" value="">
+			<!-- info pasien -->
+			<div id="eoc_patient_info" style="padding:10px 2rem; background:#f8f9fa; border-bottom:1px solid #e5e5e5; display:flex; align-items:center; gap:1.5rem; font-size:13px;">
+				<span style="font-weight:600; font-size:14px;" id="eoc_patient_name">—</span>
+				<span style="color:#666;">RM: <strong id="eoc_patient_rm">—</strong></span>
+				<span style="color:#666;">Usia: <strong id="eoc_patient_usia">—</strong></span>
+			</div>
+			<div style="display:flex; min-height:280px;">
+				<!-- kiri: input -->
+				<div style="flex:0 0 40%; padding:1.5rem 2rem; border-right:1px solid #e5e5e5; box-sizing:border-box;">
+					<header class="form-header">Episode Perawatan</header>
+					<!-- BG-238784-Penyesuaian_EOC_di_site_POC[AI] START -->
+					<div style="margin-bottom:1rem;" id="sec_eoc_jenis">
+						<section>
+							<label class="font-xs"><strong>Jenis Episode Perawatan</strong></label>
+							<label class="select">
+								<select id="eoc_jenis">
+									<option value="">-- Pilih Jenis --</option>
+								</select>
+								<i></i>
+							</label>
+						</section>
+					</div>
+					<div style="display:none; margin-bottom:1rem;" id="sec_eoc_include">
+						<section>
+							<label class="font-xs"><strong>Masukkan ke Episode Perawatan</strong></label>
+							<div class="inline-group">
+								<label class="radio">
+									<input type="radio" name="eoc_include" value="t"> <i></i>Ya
+								</label>
+								<label class="radio">
+									<input type="radio" name="eoc_include" value="f" checked> <i></i>Tidak
+								</label>
+							</div>
+						</section>
+					</div>
+				</div>
+
+				<!-- kanan: timeline -->
+				<div style="flex:1; padding:1.5rem 2rem; box-sizing:border-box; overflow:hidden;">
+					<header class="form-header">Riwayat Episode</header>
+					<p id="eoc_timeline_placeholder" style="font-size:12px; color:#999; text-align:center; padding:20px 0; margin:0;">
+						Memuat riwayat episode perawatan...
+					</p>
+					<div id="eoc_timeline_container" style="display:none; max-height:300px; overflow-y:auto; width:100%;"></div>
+				</div>
+			</div>
+			<footer>
+				<!-- BG-238784-Penyesuaian_EOC_di_site_POC[AI] START -->
+				<button type="button" class="btn btn-default pull-left" id="btnEocReport">
+					<i class="fa fa-external-link"></i> Laporan Episode of Care
+				</button>
+				<!-- BG-238784-Penyesuaian_EOC_di_site_POC[AI] END -->
+				<button class="btn btn-primary" id="submit_formEpisodeOfCare" type="button">Simpan</button>
+				<button class="btn btn-default" data-dismiss="modal">Batal</button>
+			</footer>
+		</form>
+	</div>
+</template>
+<!-- FT-219544-Penambahan_pengisian_EOC_untuk_worklist_Perawat[AI] END -->
 
 <template id="reg-template">
 	<div class="card card-reg">

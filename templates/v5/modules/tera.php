@@ -329,6 +329,7 @@
                   a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
                   a.kode_provider, a.nama_provider, a.alamat_provider,a.ifirm_id,b.vip_position, b.is_blacklist, bs.bsname, bs.bscolor, f.map -- [TID: 57187]
 		              , a.is_prioritas, b.ihs_pasien, vb.prolanis_prb
+                  , a.eocid, a.eocno, mteoc.display AS eoc_display
             FROM person b
                 LEFT JOIN regpatient a ON b.pid=a.pid
                 LEFT JOIN department c ON c.did=a.current_dept_nr
@@ -339,6 +340,8 @@
                 LEFT JOIN (SELECT aa.* FROM patient_vital_signs aa WHERE aa.pid = ? ORDER BY aa.entry_time DESC LIMIT 1) f ON b.pid = f.pid
                 LEFT JOIN blacklist_status bs ON bs.bsid = b.bsid
                 LEFT JOIN verifikasi_bpjs vb ON vb.regpid = a.regpid
+                LEFT JOIN episodeofcare eoc ON eoc.eocid = a.eocid
+                LEFT JOIN mst_type_episodeofcare mteoc ON mteoc.mteocid = eoc.jenis
             WHERE {$where}=?";
     $base->dbsetMode(ADODB_FETCH_ASSOC);
     if($regpid > 0)
@@ -561,6 +564,8 @@
       'VSBAR_NOTICE' => 'Ada SBAR yang perlu dilakukan verifikasi pada registrasi ini.',
       'VDISP_SBAR_NOTICE' => $jml_sbar_belum_verif > 0 ? '' : 'none',
       // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+      'VEOC_LABEL' => $rs->fields['eocid'] ? $rs->fields['eoc_display'] . ' &mdash; Kunjungan ke-' . $rs->fields['eocno'] : '',
+      'VNONE_EOC'  => $rs->fields['eocid'] ? '' : 'none',
     ));
 
     $tpl->assign(array(

@@ -93,85 +93,25 @@ var AskepForm =
 
     if (typeof myjson !== 'undefined')
     {
-      var mydata = JSON.parse(myjson);
+      let mydata = myjson;
+      if (typeof myjson === 'string')
+        mydata = JSON.parse(myjson);
 
-      $.each(mydata, function (idx, val)
-      {
+      // AskepForm.applyDataset_old(mydata);
+      AskepForm.applyDataset(mydata);
 
-	    if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
-        if (val.hasOwnProperty('value')) {
-            val = val.value; // ambil hanya value-nya
-        }
-    }
+      /* myTask : ICD 9 CM di Laporan Operasi */
+      if ( is_read_only != 't' ) {
+        var val_1 = $('#tindakan_bedah_1').val(),
+            val_2 = $('#tindakan_bedah_2').val(),
+            val_3 = $('#tindakan_bedah_3').val(),
+            val_4 = $('#tindakan_bedah_4').val();
 
-        if (jQuery.isArray(val))
-        {
-          $.each(val, function (idx2, val2)
-          {
-            // console.log('   inside idx:'+idx+' '+'val:'+val2);
-            // console.log('[name="['+idx+']"][value="'+val2+'"]');
-            $('[name="'+idx+'[]"][value="'+val2+'"]').prop('checked', true).trigger('change');
-          });
-
-          // continue;
-        }
-        else
-        {
-          if (val != '')
-          {
-            val = val.replace(/<br\s*\/?>/mg, "\n");
-            var obj = $('[name="'+idx+'"]');
-            // console.log(idx + ' = ' + obj.attr('type'));
-            // console.log(idx + ' = ' + val);
-            if (obj.length) {
-              var fieldType = (obj.attr('type') || obj.prop('tagName') || '').toLowerCase();
-              if (fieldType == 'radio' || fieldType == 'checkbox')
-                $('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
-              else if (fieldType == 'text')
-                $('[name="'+idx+'"]').attr('value', val).trigger('change');
-              else if (fieldType == 'hidden') {
-                $('[name="'+idx+'"]').attr('value', val);
-                // Tampilkan gambar TTD jika field adalah paraf_employee
-                if (idx === 'paraf_employee' && val) {
-                  var $backImg = $('#back_img_employee');
-                  var $sigImg  = $('#image_paraf_0');
-                  if ($backImg.length) $backImg.hide();
-                  if ($sigImg.length)  { $sigImg.attr('src', val).show(); }
-                }
-              }
-              else if (fieldType == 'textarea')
-                $('[name="'+idx+'"]').val(val);
-              else if (fieldType == 'date' || fieldType == 'time')
-                $('[name="'+idx+'"]').val(val);
-              else if (fieldType == 'select' || fieldType == 'select-one' || fieldType == 'select-multiple')
-              {
-                $('[name="' + idx + '"]').val(val).trigger('change');
-
-                arr_select.push({
-                  obj: idx,
-                  nilai: val
-                });
-              }
-            }
-          }
-
-          /* myTask : ICD 9 CM di Laporan Operasi */
-          if ( is_read_only != 't' ) {
-            var val_1 = $('#tindakan_bedah_1').val(),
-                val_2 = $('#tindakan_bedah_2').val(),
-                val_3 = $('#tindakan_bedah_3').val(),
-                val_4 = $('#tindakan_bedah_4').val();
-
-            if ( val_1 != '' ) { $('#clear_tdk_1').removeClass('hidden'); }
-            if ( val_2 != '' ) { $('#clear_tdk_2').removeClass('hidden'); }
-            if ( val_3 != '' ) { $('#clear_tdk_3').removeClass('hidden'); }
-            if ( val_4 != '' ) { $('#clear_tdk_4').removeClass('hidden'); }
-          }
-          
-        }
-
-        // console.log('idx:'+idx+' '+'val:'+val);
-      });
+        if ( val_1 != '' ) { $('#clear_tdk_1').removeClass('hidden'); }
+        if ( val_2 != '' ) { $('#clear_tdk_2').removeClass('hidden'); }
+        if ( val_3 != '' ) { $('#clear_tdk_3').removeClass('hidden'); }
+        if ( val_4 != '' ) { $('#clear_tdk_4').removeClass('hidden'); }
+      }
 
       // Panggil fungsi triase setelah semua field terisi (deteksi tab anak, toggle visibility, dll)
       setTimeout(function() {
@@ -277,11 +217,7 @@ var AskepForm =
 
     });
 
-/*    $('input[mtype=pukul]').timepicker({
-        minuteStep: 1,
-        showMeridian: false
-    });
-*/
+
     $('input[mtype=pukul]').on('change', function(){
       var timePicked = $(this).val();
       if(timePicked.length < 5) {
@@ -308,7 +244,195 @@ var AskepForm =
     } else {
       $('#row-signer-container').hide();
     }
-   
+    
+  },
+
+   /**
+   * cara lama untuk apply nilai ke setiap input yang digunakan
+   * @param {object} mydata
+   */
+  applyDataset_old(mydata) {
+    $.each(mydata, function (idx, val) {
+
+	    if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+        if (val.hasOwnProperty('value')) {
+            val = val.value; // ambil hanya value-nya
+        }
+      }
+
+      if (jQuery.isArray(val))
+      {
+        $.each(val, function (idx2, val2)
+        {
+          // console.log('   inside idx:'+idx+' '+'val:'+val2);
+          // console.log('[name="['+idx+']"][value="'+val2+'"]');
+          $('[name="'+idx+'[]"][value="'+val2+'"]').prop('checked', true).trigger('change');
+        });
+
+        // continue;
+      }
+      else
+      {
+        if (val != '')
+        {
+          val = val.replace(/<br\s*\/?>/mg, "\n");
+          var obj = $('[name="'+idx+'"]');
+          // console.log(idx + ' = ' + obj.attr('type'));
+          // console.log(idx + ' = ' + val);
+          if (obj.length) {
+            var fieldType = (obj.attr('type') || obj.prop('tagName') || '').toLowerCase();
+            if (fieldType == 'radio' || fieldType == 'checkbox')
+              $('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
+            else if (fieldType == 'text')
+              $('[name="'+idx+'"]').attr('value', val).trigger('change');
+            else if (fieldType == 'hidden') {
+              $('[name="'+idx+'"]').attr('value', val);
+              // Tampilkan gambar TTD jika field adalah paraf_employee
+              if (idx === 'paraf_employee' && val) {
+                var $backImg = $('#back_img_employee');
+                var $sigImg  = $('#image_paraf_0');
+                if ($backImg.length) $backImg.hide();
+                if ($sigImg.length)  { $sigImg.attr('src', val).show(); }
+              }
+            }
+            else if (fieldType == 'textarea')
+              $('[name="'+idx+'"]').val(val);
+            else if (fieldType == 'date' || fieldType == 'time')
+              $('[name="'+idx+'"]').val(val);
+            else if (fieldType == 'select' || fieldType == 'select-one' || fieldType == 'select-multiple')
+            {
+              $('[name="' + idx + '"]').val(val).trigger('change');
+
+              arr_select.push({
+                obj: idx,
+                nilai: val
+              });
+            }
+          }
+        }
+      }
+      // console.log('idx:'+idx+' '+'val:'+val);
+    });
+  },
+
+  /**
+   * apply key-pair secara recursive
+   * sedikit pembaharuan untuk mengsupport input key seperti:
+   * ```html
+   * <input name="apgar[m1][fetus][0]" myid="check_cara" />
+   * ```
+   * @param {object} mydata
+   */
+  applyDataset(mydata) {
+    const apply_recursive = function (key, val, parentKey = '', depth = 0) {
+      let name = parentKey ? `${parentKey}[${key}]` : key;
+
+      // console.log('[%d] depth set -> %s', depth, name, val);
+
+      if (Array.isArray(val)) {
+        name += "[]";
+        const $targets = $(`[name="${name}"]`);
+
+        // console.log('[%d] array targets -> %s', depth, name, $targets.length);
+
+        if ($targets.length > 1) {
+          $.each(val, (_, item) => apply_recursive(name, item, null, depth + 1));
+        } else if ($targets.length == 1) {
+          if ($targets.hasClass("select2")) {
+            $targets.val(val).trigger("change");
+          } else {
+            $targets.val(val.join(",")).trigger("change");
+          }
+        } else {
+            // asumsi:
+            // input name index key-nya ada yang numeric
+            //
+            // e.g => apgar[0][m1][appreance]
+            // jika dijadikan json akan menjadi:
+            // {
+            //    "apgar": [
+            //        { ---> index key 0
+            //            "m1": {
+            //                "appreance": nilai
+            //            }
+            //        }
+            //    ]
+            // }
+            //
+            // karena "data" jenisnya array, loop lagi
+          $.each(val, (i, item) => apply_recursive(String(i), item, name, depth + 1));
+        }
+      }
+      else if (typeof val == 'object') {
+        if ("value" in val) {
+          apply_recursive(name, val.value, null, depth + 1);
+        } else {
+          // loop key-pair
+          $.each(val, (subkey, subval) => apply_recursive(subkey, subval, name, depth + 1));
+        }
+      }
+      else if (AskepForm.isDefined(val)) {
+        if (typeof val === 'string' && !val) return;
+        
+        $(`[name="${name}"]`).each(function(_, elm) {
+          const $elm = $(elm);
+
+          if (key === "paraf_employee") {
+            const $backImg = $('#back_img_employee');
+            const $sigImg  = $('#image_paraf_0');
+
+            if ($backImg.length)
+              $backImg.hide();
+
+            if ($sigImg.length)
+              $sigImg.attr('src', val).show();
+            return;
+          }
+
+          if (elm instanceof HTMLTextAreaElement) {
+            // textarea element
+
+            $elm.val(val).trigger("change");
+          } else if (elm instanceof HTMLSelectElement) {
+            if ($elm.hasClass("select2")) return;
+
+            // select element tanpa class select2
+
+            $elm.val(val).trigger("change");
+          } else if (elm instanceof HTMLInputElement) {
+            if (elm.type == 'undefined') return;
+
+            if (["radio", "checkbox"].includes(elm.type)) {
+              const elmvalue = elm.value?.trim();
+              if (elmvalue) {
+                if (val.trim() == elmvalue) {
+                  $(elm).prop('checked', true).trigger('change');
+                }
+              } else if (val == "on") {
+                $(elm).prop('checked', true).trigger('change');
+              }
+            } else if (elm.type == 'textarea') {
+              // jenis textarea (custom)
+              $elm.val(val);
+            } else if (['select', 'select-one', 'select-multi'].includes(elm.type)) {
+              // jenis select (custom)
+              $elm.attr('selected', 'selected').val(val);
+
+              arr_select.push({
+                obj: key,
+                nilai: val
+              });
+            } else {
+              // support sisa jenis native input
+              $elm.val(val).trigger('change');
+            }
+          }
+        });
+      }
+    };
+
+    for(const key in mydata)
+      apply_recursive(key, mydata[key]);
   },
 
   initTemplates: function() {
@@ -1100,6 +1224,10 @@ var AskepForm =
       console.error(e);
     }
   },
+  
+  isDefined(v) {
+    return typeof v !== 'undefined' && ({}).toString.call(v) !== '[object Null]';
+  }
 };
 
 

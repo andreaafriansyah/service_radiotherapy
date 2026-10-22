@@ -28,9 +28,9 @@
 	    //$base->db->debug = 1;i
       //if($this->S['userdata']->pid == 1)$base->db->debug = true;
       $tpl = $base->_get_tpl('modules/patient/registration_detail/registration_detail.html');
-      $pid = $this->get_var('pid'); 
-      $regnum = $this->get_var('regnum'); 
-      $regpid = $this->get_var('regpid'); 
+      $pid = $this->get_var('pid', '', 'int'); 
+      $regnum = $this->get_var('regnum', '', 'txt'); 
+      $regpid = $this->get_var('regpid', '', 'int'); 
       $jwt = create_token();
 
       $edit_dokter_status = 'dokter';
@@ -133,9 +133,9 @@
       validate_token();
       //$base->db->debug = 1;
 
-      $pid = $this->get_var('pid'); 
-      $regnum = $this->get_var('regnum'); 
-      $regpid = $this->get_var('regpid');
+      $pid = $this->get_var('pid', '', 'int'); 
+      $regnum = $this->get_var('regnum', '', 'txt'); 
+      $regpid = $this->get_var('regpid', '', 'int');
 
       $sql = "SELECT (CASE WHEN a.is_discharged='t' THEN to_char(a.discharge_date,'DD Mon YYYY') ELSE 'Pasien masih dalam perawatan' END) AS discharge_date, 
                     (CASE WHEN a.is_inpatient='f' THEN 
@@ -240,8 +240,8 @@
     {
       validate_token();
 
-      $pid = $this->get_var('pid');
-      $regpid = $this->get_var('regpid');
+      $pid = $this->get_var('pid', '', 'int');
+      $regpid = $this->get_var('regpid', '', 'int');
       //$base->db->debug = 1;
       //      $sql = "SELECT is_inpatient, bill_status, is_discharged FROM regpatient WHERE regpid = ? LIMIT 1";
       $sql = "SELECT b.is_inpatient, b.bill_status, b.is_discharged,b.reg_status,(SELECT a.name_real from person a where a.pid=b.validator_id) as user_konfirm, TO_CHAR(b.konfirmasi_perawat, 'DD-MM-YYYY HH24:MI') AS tgl_konfirm,(SELECT a.name_real from person a where a.pid=b.perawat_konfirmasi_by) as user_konfirmasi FROM regpatient b WHERE b.regpid = ? LIMIT 1";

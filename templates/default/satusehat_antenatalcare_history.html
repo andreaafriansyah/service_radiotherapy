@@ -1,0 +1,308 @@
+<!-- start satusehat_antenatalcare_history.html -->
+
+<!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] START -->
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/bootstrap.min.css">
+
+<style>
+  table.anc-history {
+    &,th,td {
+      border: 1px solid black;
+    }
+    
+    tbody {
+      &>tr:nth-child(odd) {}
+
+      td, th {
+        padding: 0.3rem;
+      }
+    }
+
+  }
+</style>
+
+<div style="overflow-x:auto; width: 100vw; height: 100vh; padding: 1.2rem;">
+  <table width="100%" style="border: 1px solid black; margin-bottom: 10px;">
+    <tr>
+      <td align="center" style="border: 0; padding: 8px;">
+        <strong>HISTORI PENGISIAN ANTENATAL CARE (ANC)</strong>
+      </td>
+    </tr>
+    <tr>
+      <td style="border: 0; border-top: 1px solid black; padding: 8px;">
+        <table width="100%">
+          <tr>
+            <td width="15%">Nama</td>
+            <td width="35%">: {NAMA_PASIEN}</td>
+            <td width="15%">No. RM</td>
+            <td width="35%">: {NO_RM}</td>
+          </tr>
+          <tr>
+            <td>Tanggal Lahir</td>
+            <td>: {TGL_LAHIR}</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <table width="100%" class="anc-history">
+    <thead>
+      <tr>
+        <th rowspan="2" style="width: 24rem;">Item</th>
+        <th colspan="{JML_KUNJUNGAN}">Kunjungan</th>
+      </tr>
+      <tr>
+        {HEAD_KUNJUNGAN}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>Tanggal Pemeriksaan</th>
+        {V_TANGGAL}
+      </tr>
+      <tr>
+        <th>Usia Kehamilan</th>
+        {V_USIA}
+      </tr>
+      <tr>
+        <th>Trimester</th>
+        {V_TRIMESTER}
+      </tr>
+      <tr>
+        <th>Gravida</th>
+        {V_GRAVIDA}
+      </tr>
+      <tr>
+        <th>Partus</th>
+        {V_PARTUS}
+      </tr>
+      <tr>
+        <th>Abortus</th>
+        {V_ABORTUS}
+      </tr>
+      <tr>
+        <th>HPHT</th>
+        {V_HPHT}
+      </tr>
+      <tr>
+        <th>HPL</th>
+        {V_HPL}
+      </tr>
+      <tr>
+        <th>Jarak Kehamilan</th>
+        {V_JARAK}
+      </tr>
+      <tr>
+        <th>Merokok</th>
+        {V_MEROKOK}
+      </tr>
+      <tr>
+        <th>Konsumsi Alkohol</th>
+        {V_ALKOHOL}
+      </tr>
+      <tr>
+        <th>Komplikasi / Penyulit Kehamilan</th>
+        {V_KOMPLIKASI}
+      </tr>
+  
+      <tr>
+        <th>Disabilitas</th>
+        {V_DISABILITAS}
+      </tr>
+      <tr>
+        <th>Mengikuti Kelas Ibu Hamil</th>
+        {V_KELAS_BUMIL}
+      </tr>
+      <tr>
+        <th>Tinggi Fundus</th>
+        {V_FUNDUS}
+      </tr>
+      <tr>
+        <th>LILA</th>
+        {V_LILA}
+      </tr>
+      <tr>
+        <th>Makanan Tambahan (MT)</th>
+        {V_MT}
+      </tr>
+  
+      <tr>
+        <th colspan="{JML_KOLOM}">Pemeriksaan Fisik</th>
+      </tr>
+      <tr>
+        <th>Jenis Makanan Tambahan</th>
+        {V_JENIS_MT}
+      </tr>
+      <tr>
+        <th>Konjungtiva</th>
+        {V_KONJUNGTIVA}
+      </tr>
+      <tr>
+        <th>Sklera</th>
+        {V_SKLERA}
+      </tr>
+      <tr>
+        <th>Leher</th>
+        {V_LEHER}
+      </tr>
+      <tr>
+        <th>Gigi & Mulut</th>
+        {V_GIGI_MULUT}
+      </tr>
+      <tr>
+        <th>THT</th>
+        {V_THT}
+      </tr>
+      <tr>
+        <th>Dada (Jantung)</th>
+        {V_JANTUNG}
+      </tr>
+      <tr>
+        <th>Perut</th>
+        {V_PERUT}
+      </tr>
+      <tr>
+        <th>Tungkai (Kaki)</th>
+        {V_TUNGKAI}
+      </tr>
+      <tr>
+        <th colspan="{JML_KOLOM}">Pemeriksaan Janin USG</th>
+      </tr>
+      <tr>
+        <th>Jumlah Janin</th>
+        {V_JUMLAH_JANIN}
+      </tr>
+  
+      <!-- BEGIN DYNAMIC BLOCK: fetus_group -->
+      <tr>
+        <th colspan="{JML_KOLOM}">Data Janin - {FETUS_NO}</th>
+      </tr>
+      <tr>
+        <th>Denyut Jantung Janin</th>
+        {FG_DJJ_AWAL}
+      </tr>
+      <tr>
+        <th>Kepala Terhadap PAP</th>
+        {FG_PAP_HEAD}
+      </tr>
+      <tr>
+        <th>Presentasi</th>
+        {FG_PRESENTASI}
+      </tr>
+      <tr>
+        <th>Taksiran Berat Janin</th>
+        {FG_TBJ}
+      </tr>
+      <tr>
+        <th>Usia Kehamilan (USG)</th>
+        {FG_USIA_USG}
+      </tr>
+      <tr>
+        <th>HPL (USG)</th>
+        {FG_HPL_USG}
+      </tr>
+      <tr>
+        <th>Gestational Sac (GS)</th>
+        {FG_GS}
+      </tr>
+      <tr>
+        <th>Crown Lump Length (CRL)</th>
+        {FG_CRL}
+      </tr>
+      <tr>
+        <th>Denyut Jantung Janin (DJJ)</th>
+        {FG_DJJ_USG}
+      </tr>
+      <tr>
+        <th>Biparietal Diameter (BD)</th>
+        {FG_BPD}
+      </tr>
+      <tr>
+        <th>Head Circumference (HC)</th>
+        {FG_HC}
+      </tr>
+      <tr>
+        <th>Femur Length (FL)</th>
+        {FG_FL}
+      </tr>
+      <tr>
+        <th>Abdominal Circumference (AC)</th>
+        {FG_AC}
+      </tr>
+      <tr>
+        <th>Letak Janin (USG)</th>
+        {FG_LETAK_JANIN}
+      </tr>
+      <!-- END DYNAMIC BLOCK: fetus_group -->
+  
+      <tr>
+        <th colspan="{JML_KOLOM}">Pemantauan Pendampingan</th>
+      </tr>
+      <tr>
+        <th>Hemoglobin</th>
+        {V_HB}
+      </tr>
+      <tr>
+        <th>Gula Darah</th>
+        {V_GDS}
+      </tr>
+      <tr>
+        <th>Protein Urin</th>
+        {V_PROTEIN_URIN}
+      </tr>
+      <tr>
+        <th>Skrining PPIA HIV</th>
+        {V_HIV}
+      </tr>
+      <tr>
+        <th>Skrining PPIA HIV (RPR)</th>
+        {V_RPR}
+      </tr>
+      <tr>
+        <th>Skrining PPIA Sifilis (VDRL)</th>
+        {V_VDRL}
+      </tr>
+      <tr>
+        <th>Skriing PPIA Hepatitis-B</th>
+        {V_HEPATB}
+      </tr>
+  
+      <tr>
+        <th colspan="{JML_KOLOM}">Konseling Edukasi</th>
+      </tr>
+      <tr>
+        <th>Tidak Diberikan Konseling/Edukasi</th>
+        {V_CONSUL_TIDAK}
+      </tr>
+      <tr>
+        <th>Edukasi Gizi</th>
+        {V_EDU_GIZI}
+      </tr>
+      <tr>
+        <th>Edukasi IMD & ASI</th>
+        {V_EDU_IMD}
+      </tr>
+      <tr>
+        <th>Edukasi PHBS</th>
+        {V_EDU_PHBS}
+      </tr>
+      <tr>
+        <th>Edukasi KB Pasca Salin</th>
+        {V_EDU_KB}
+      </tr>
+      <tr>
+        <th>Edukasi Tanda Bahaya Kehamilan, Bersalin, & Nifas</th>
+        {V_EDU_BAHAYA}
+      </tr>
+      <tr>
+        <th>Edukasi Lainnya</th>
+        {V_EDU_LAIN}
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] END -->
+
+<!-- end satusehat_antenatalcare_history.html -->

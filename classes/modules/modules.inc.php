@@ -5391,6 +5391,20 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     }, $text);
   }
 
+  function resultset_remove_number_index($rs, $index = -1) {
+    $records = $rs->GetArray();
+    if ($index == -1) {
+      return array_map(function($record) {
+        return array_filter($record, function($key) {
+          return !is_int($key);
+        }, ARRAY_FILTER_USE_KEY);
+      }, $records);
+    } else {
+      return array_filter($records[$index], function($key) {
+        return !is_int($key);
+      }, ARRAY_FILTER_USE_KEY);
+    }
+  }
 
 
 }
