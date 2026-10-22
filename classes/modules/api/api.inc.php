@@ -665,6 +665,33 @@ class api extends Modules
 				from askep_data_list a 
 				JOIN regpatient b ON a.regpid = b.regpid
 				where b.no_reg = '$no_reg' and a.alid IN (880, 883, 903, 904)";
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		// cathlab & endoskopi: sumber data sama dgn tab Cathlab/Endoskopi di patient/ot_labor_record (or_order per or_sub_jenis)
+		} else if ($jenis == 'cathlab') {
+			// romid = radiologi_order_mst (source cathlab) yg di-bridge dari or_order
+			$sql = "SELECT ro.romid, a.ooid, a.tgl_operasi, string_agg(DISTINCT ot.tdkname, ', ') AS nama_tindakan
+				FROM or_order a
+				JOIN or_sub_jenis osj ON osj.osjid = a.osjid AND osj.code = 'CL'
+				JOIN regpatient r ON r.regpid = a.regpid
+				JOIN radiologi_order_mst ro ON ro.no_photo = a.ooid AND ro.source = 'cathlab'
+				LEFT JOIN or_order_rencana_tdk ort ON ort.ooid = a.ooid
+				LEFT JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+				WHERE r.no_reg = '$no_reg'
+				GROUP BY ro.romid, a.ooid, a.tgl_operasi
+				ORDER BY a.ooid";
+		} else if ($jenis == 'endoskopi' or $jenis == 'endoscopy') {
+			// endoskopi tdk di-bridge ke radiologi_order_mst; romid = 'E' + ooid (6 digit), hanya order yg punya tindakan PACS/ekspertise
+			$sql = "SELECT a.ooid, a.tgl_operasi, string_agg(DISTINCT ot.tdkname, ', ') AS nama_tindakan
+				FROM or_order a
+				JOIN or_sub_jenis osj ON osj.osjid = a.osjid AND osj.code = 'Endoscopy'
+				JOIN regpatient r ON r.regpid = a.regpid
+				JOIN or_order_rencana_tdk ort ON ort.ooid = a.ooid
+				JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+				WHERE r.no_reg = '$no_reg'
+				GROUP BY a.ooid, a.tgl_operasi
+				HAVING bool_or(ot.is_pacs = 't') OR bool_or(ot.is_ekspertise = 't')
+				ORDER BY a.ooid";
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 		} else {
 			
 			// updatq query lab
@@ -747,6 +774,25 @@ class api extends Modules
                                 }
                                 $rs->MoveNext();
                         }
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		} else if ($jenis == 'cathlab' or $jenis == 'endoskopi' or $jenis == 'endoscopy') {
+			while (!$rs->EOF) {
+				if ($jenis == 'cathlab') {
+					$romid = $this->get_admit_key($rs->fields['romid']);
+				} else {
+					$romid = 'E' . $this->get_admit_key($rs->fields['ooid']);
+				}
+
+				$romid_list[] = [
+					'romid' => $romid,
+					'nama_pemeriksaan' => $rs->fields['nama_tindakan'],
+					'tgl_pemeriksaan' => $rs->fields['tgl_operasi']
+											? date('Y-m-d', strtotime($rs->fields['tgl_operasi']))
+											: ' '
+				];
+				$rs->MoveNext();
+			}
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 		} else {
 			while (!$rs->EOF) {
 				$romid = $rs->fields['romid'];

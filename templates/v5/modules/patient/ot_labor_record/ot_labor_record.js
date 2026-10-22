@@ -149,6 +149,14 @@ var OTLabor = {
       NewWindow('index.php?mod=radiologi_list_order_edit_tindakan&romid='+idorder+'&regpid='+regpid+'&{sid}', 'p_eksp_cl', 1024, 768, 'yes'); return false;
     });
 
+    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+    // View Hasil (dokumen ekspertise cathlab dari viewer Sentra, via modul radiologi), tampil jika tindakan ber-flag ekspertise
+    $(document).off('click', 'a#idBtnClHasil').on('click', 'a#idBtnClHasil', function(){
+      var idorder = $(this).attr('data-idorder');
+      NewWindow('index.php?mod=radiologi_no_header&cmd=view_hasil_cathlab&romid='+idorder+'&{sid}', 'p_hasil_cl', 1024, 768, 'yes'); return false;
+    });
+    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+
     // View PACS
     $(document).off('click', 'a#idBtnClPacs').on('click', 'a#idBtnClPacs', function(){
       var idorder = _padNoOrder($(this).attr('data-idorder'));
@@ -445,6 +453,15 @@ var OTLabor = {
 							var tplClPacs = $($.parseHTML(tplBtnClPacs.innerHTML.trim())).attr(attrCl);
 
 							btnHtml += tplClLabel[0].outerHTML + tplClEksp[0].outerHTML + tplClBuatEksp[0].outerHTML + tplClPacs[0].outerHTML;
+
+							// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+							// tombol View Hasil hanya jika ada tindakan ber-flag ekspertise pada order ini
+							if (has_eksp_flag == 't')
+							{
+								var tplClHasil = $($.parseHTML(tplBtnClHasil.innerHTML.trim())).attr(attrCl);
+								btnHtml += tplClHasil[0].outerHTML;
+							}
+							// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 						}
 
 						// tombol khusus Endoskopi, reuse endpoint radiotherapy dgn romid diberi prefix 'E'
