@@ -28771,8 +28771,8 @@ function sub_rl2($base)/* {{{ */
         $kode_trans = $this->get_var('kode_trans');
         $no_resep = $this->get_var('no_resep');
 
-        $sqh = "SELECT a.no_resep,a.create_id,a.nama_pasien,a.norm,a.asal_pasien,date(a.tanggal) as tanggal,a.kode_trans,a.status_pasien,a.kode_dr,a.du
-                FROM transaksi_backup a 
+        $sqh = "SELECT a.no_resep,a.create_id,a.nama_pasien,a.norm,a.asal_pasien,date(a.tanggal) as tanggal,a.kode_trans,a.status_pasien,a.kode_dr,a.du,a.cancel_reason
+                FROM transaksi_backup a
                 WHERE a.kode_trans = {$kode_trans}";
         $rh = $base->dbquery($sqh);
 
