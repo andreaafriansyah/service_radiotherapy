@@ -4634,9 +4634,12 @@ class report_per_day extends modules
 
     $start        = $this->get_var('tgl1',date('d-m-Y'));
     $end          = $this->get_var('tgl2',date('d-m-Y'));
-    $norm         = trim($this->get_var('norm'));
-    $noreg        = trim($this->get_var('noreg'));
-    $nama_pasien  = $this->get_var('nama_pasien');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // nilai-nilai ini di-interpolasi langsung ke query, wajib lewat safe_sql 'txt'
+    $norm         = trim($this->get_var('norm','','txt'));
+    $noreg        = trim($this->get_var('noreg','','txt'));
+    $nama_pasien  = $this->get_var('nama_pasien','','txt');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     $startX = $dp->iddate2isodate($start);
     $endX   = $dp->iddate2isodate($end);
     $pid    = str_replace("-","",$norm);
@@ -4644,22 +4647,46 @@ class report_per_day extends modules
     $addsql  = "";
     if($pid!='') $addsql         .= " AND (a.pid='".$pid."' OR c.pid='".$pid."')";
     if($noreg!='') $addsql        .= " AND (a.no_reg='".$noreg."' OR c.no_reg='".$noreg."')";
-    if($nama_pasien!='') $addsql  .= " AND (upper(aa.name_real) like upper('%".$nama_pasien."%') OR upper(a.nama_bebas) like upper('%".$nama_pasien."%') ) OR (upper(cc.name_real) like upper('%".$nama_pasien."%') OR upper(c.nama_bebas) like upper('%".$nama_pasien."%'))";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // join person aa/cc sebelumnya di-comment sehingga filter ini selalu error 'missing FROM-clause
+    // entry for table aa'. selain itu OR terakhir berada DI LUAR kurung, membatalkan filter tanggal.
+    if($nama_pasien!='') $addsql  .= " AND ( upper(aa.name_real) like upper('%".$nama_pasien."%') OR upper(a.nama_bebas) like upper('%".$nama_pasien."%') OR upper(cc.name_real) like upper('%".$nama_pasien."%') OR upper(c.nama_bebas) like upper('%".$nama_pasien."%') )";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
 
     # END TOTAL JUMLAH TINDAKAN PASIEN
 
-    $sql = "SELECT b.time_merge , c.pid as rm_lama , c.no_reg as noreg_lama , c.reg_date as regdate_lama , a.pid as rm_baru , a.no_reg as noreg_baru , a.reg_date as regdate_baru
-									, ab.name_formal AS dept_baru, cb.name_formal AS dept_lama
-                FROM regpatient a
-                  JOIN bill_patient_row b on a.regpid = b.regpid
-                  JOIN regpatient c on b.from_regpid = c.regpid
-                  -- LEFT JOIN person aa ON (aa.pid = a.pid)
-                  -- LEFT JOIN person cc ON (cc.pid = c.pid)
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // sumber baris: riwayat merge (bill_patient_row_merge) supaya rantai merge >1x tidak terpotong,
+    // di-UNION dengan from_regpid untuk item lama yang belum punya riwayat (mis. sudah ter-bill).
+    // g.n=1 -> baris per mata rantai (asal -> tujuan); g.n=2 -> baris registrasi tujuan akhir
+    // (kolom TujuanMerge kosong), sehingga seluruh registrasi dalam rantai muncul sebagai baris.
+    $sql = "SELECT l.create_time AS time_merge , c.pid as rm_lama , c.no_reg as noreg_lama , c.reg_date as regdate_lama , a.pid as rm_baru , a.no_reg as noreg_baru , a.reg_date as regdate_baru
+									, ab.name_formal AS dept_baru, cb.name_formal AS dept_lama, fb.name_formal AS dept_akhir
+                FROM (
+                      SELECT m.bprid, m.regpid_asal, m.regpid_tujuan, m.create_time
+                      FROM bill_patient_row_merge m
+                      UNION ALL
+                      SELECT b2.bprid, b2.from_regpid, b2.regpid, b2.time_merge
+                      FROM bill_patient_row b2
+                      WHERE b2.from_regpid IS NOT NULL
+                        AND NOT EXISTS (SELECT 1 FROM bill_patient_row_merge m2 WHERE m2.bprid = b2.bprid)
+                     ) l
+                  JOIN bill_patient_row b ON b.bprid = l.bprid
+                  CROSS JOIN (VALUES (1),(2)) AS g(n)
+                  JOIN regpatient c ON c.regpid = (CASE WHEN g.n = 1 THEN l.regpid_asal ELSE l.regpid_tujuan END)
+                  LEFT JOIN regpatient a ON a.regpid = (CASE WHEN g.n = 1 THEN l.regpid_tujuan ELSE NULL END)
+                  JOIN regpatient f ON f.regpid = b.regpid
+                  LEFT JOIN person aa ON (aa.pid = a.pid)
+                  LEFT JOIN person cc ON (cc.pid = c.pid)
 									LEFT JOIN department ab ON a.current_dept_nr = ab.did
 									LEFT JOIN department cb ON c.current_dept_nr = cb.did
-                where date(c.reg_date) BETWEEN date('".$startX."') AND date('".$endX."') AND b.from_regpid is not null $addsql
-                GROUP BY b.time_merge , c.pid , c.no_reg , c.reg_date , a.pid , a.no_reg , a.reg_date, ab.name_formal, cb.name_formal
+									LEFT JOIN department fb ON f.current_dept_nr = fb.did
+                where (g.n = 1 OR l.regpid_tujuan = b.regpid)
+                  AND date(c.reg_date) BETWEEN date('".$startX."') AND date('".$endX."') $addsql
+                GROUP BY l.create_time , c.pid , c.no_reg , c.reg_date , a.pid , a.no_reg , a.reg_date, ab.name_formal, cb.name_formal, fb.name_formal
+                ORDER BY c.pid, l.create_time, c.no_reg
                 ";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
 
     if ($is_print == 't')
     {
@@ -4692,7 +4719,10 @@ class report_per_day extends modules
     }
 
     if($rs->EOF){
-      $tpl->assign('row',"<tr align='center'><td colspan='9' bgcolor=\"#EEEEEE\"> Tidak Ada Data </td></tr>");
+      // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+      // colspan disesuaikan jumlah kolom sebenarnya (sebelumnya 9, padahal 10) + kolom Tujuan Merge Akhir
+      $tpl->assign('row',"<tr align='center'><td colspan='11' bgcolor=\"#EEEEEE\"> Tidak Ada Data </td></tr>");
+      // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     } else {
       while(!$rs->EOF) {
         $tpl->assignDynamic('row', array(
@@ -4706,6 +4736,9 @@ class report_per_day extends modules
           'VTGLREG_BARU'    => date('d-m-Y H:i' , strtotime($rs->fields['regdate_baru'])),
           'VDEPT_BARU'     => $rs->fields['dept_baru'],
           'VDEPT_LAMA'     => $rs->fields['dept_lama'],
+          // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+          'VDEPT_AKHIR'    => $rs->fields['dept_akhir'],
+          // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
 
         ));
         $tpl->parseConcatDynamic('row');
