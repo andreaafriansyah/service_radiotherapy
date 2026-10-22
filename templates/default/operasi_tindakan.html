@@ -262,7 +262,9 @@
             <div>
                 <label>Ekspertise</label>
                 <input type="checkbox" name="is_ekspertise" id="is_ekspertise" value="t" {is_ekspertise}>
-                <label for="is_ekspertise" title="Jika dicentang, saat orderan endoskopi memiliki tindakan ini akan muncul tombol buat/lihat ekspertise." style="display:inline; margin-left:5px;">Tampilkan tombol ekspertise pada orderan endoskopi <i class="fas fa-question-circle"></i></label>
+                <!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START -->
+                <label for="is_ekspertise" title="Jika dicentang, saat orderan cathlab/endoskopi memiliki tindakan ini akan muncul tombol lihat hasil ekspertise." style="display:inline; margin-left:5px;">Tampilkan tombol ekspertise pada orderan cathlab/endoskopi <i class="fas fa-question-circle"></i></label>
+                <!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END -->
             </div>
         </fieldset>
 
@@ -276,7 +278,9 @@
 
                 if (osjid == 4) { // Cathlab
                     $('#fieldset_is_pacs').show();
-                    $('#fieldset_is_ekspertise').hide();
+                    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+                    $('#fieldset_is_ekspertise').show();
+                    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
                 } else if (osjid == 3) { // Endoskopi
                     $('#fieldset_is_pacs').show();
                     $('#fieldset_is_ekspertise').show();
