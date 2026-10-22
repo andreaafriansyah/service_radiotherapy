@@ -609,7 +609,7 @@ class konsolidasi extends Modules
                             NULL AS verif_date,NULL AS verif_time,NULL AS verif_by,
                             a.create_time AS diagnosa_date,TO_CHAR(a.create_time, 'DD Month YYYY') AS diag_date,
                             TO_CHAR(a.create_time, 'HH24:MI:SS') AS diag_time,
-                            a.sbarid AS id,get_name(a.create_id) AS doctor,'SBAR' AS source,NULL::integer AS gambar,
+                            a.sbarid AS id,get_name(a.create_id) AS doctor,'SBAR' AS source,NULL AS gambar,
                             NULL::integer AS verif_id,
                             0 AS rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
                             (CASE WHEN a.modify_id IS NOT NULL THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from,
