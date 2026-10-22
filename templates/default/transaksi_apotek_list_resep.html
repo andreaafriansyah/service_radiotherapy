@@ -112,7 +112,7 @@ function otorisasi(id){
 	return false;
 }
 
-function set_val(id,keterangan){
+function set_val(id){
 	var id = id;
 	var datasplit = id.split("_");
 
@@ -125,19 +125,19 @@ function set_val(id,keterangan){
     var kode_gk = datasplit[4];
     var userlog = datasplit[5];
     if(id !=''){
-        cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk,keterangan);
+        cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk);
     }else{
         alert('Data tidak dapat di hapus !');
     }
 }
 
-function cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk,keterangan)
+function cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk)
 {
 	let check = '{OTORISASI_DEL}' == 't' ? true : confirm('{cancel resep}');
 	if(check)
 	{
 		mode = 'edit_resep';
-		$.post("?mod=resep_pasien&cmd=cancelResep&{SID}", {kode:kode,gltid:gltid,mode:mode,no_reg:no_reg,tipe_rawat:tipe_rawat,kode_gk:kode_gk,keterangan:keterangan},
+		$.post("?mod=resep_pasien&cmd=cancelResep&{SID}", {kode:kode,gltid:gltid,mode:mode,no_reg:no_reg,tipe_rawat:tipe_rawat,kode_gk:kode_gk}, 
 		function(data){//return true;
 			hasil = explode(';', data);
 			if(hasil[0]==1)

@@ -7912,7 +7912,6 @@ class resep_pasien extends transaksi_farmasi
     $no_reg = $this->get_var('no_reg');
     $tipe_rawat = $this->get_var('tipe_rawat');
     $kode_gk = $this->get_var('kode_gk');
-    $keterangan_cancel = $this->get_var('keterangan','','string');
     $pid = $_SESSION['userdata']->pid;
     $base->db->begintrans();
     $base->dbquery($this->_new_lock_sql_gk($base,$kode_gk));
@@ -8030,9 +8029,7 @@ class resep_pasien extends transaksi_farmasi
       $regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE no_reg='$no_reg'");
       require_once($base->kcfg['basedir'] . 'templates/v5/modules/inventory/inventory_transaction/inventory_transaction.php');
       $app = new inventory_transaction($base);
-      // PF-247860-Peyesuaian_keterangan_cancel_resep_pada_laporannya[AI] START
-      $ok = $app->delete_resep($base, $regpid, $kode, $_SESSION['userdata']->pid, 'boolean', 'd', 'f', $keterangan_cancel);
-      // PF-247860-Peyesuaian_keterangan_cancel_resep_pada_laporannya[AI] END
+      $ok = $app->delete_resep($base, $regpid, $kode, $_SESSION['userdata']->pid, 'boolean');
 
       if($ok && $kode_daily !='-999') $ok=$base->dbQuery("UPDATE transaksi_daily set is_done=false WHERE kode_trans=$kode_daily");  
     
