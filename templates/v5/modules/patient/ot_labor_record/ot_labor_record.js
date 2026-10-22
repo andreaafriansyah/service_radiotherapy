@@ -151,7 +151,7 @@ var OTLabor = {
 
     // View PACS
     $(document).off('click', 'a#idBtnClPacs').on('click', 'a#idBtnClPacs', function(){
-      _padNoOrder($(this).attr('data-idorder'));
+      var idorder = _padNoOrder($(this).attr('data-idorder'));
       NewWindow('index.php?mod=cek_radiologi_result_nh&view_gambar=yes&romid='+idorder+'&{sid}', 'p_pacs_cl', 1024, 768, 'yes'); return false;
     });
 
