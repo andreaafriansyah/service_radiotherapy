@@ -18,6 +18,13 @@ var DoctorWorklist = {
 		this.initEvent();
 		this.hideTabAllRanap();
 		this.initDatePicker();
+
+		// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+		DoctorWorklist.getVerifikasiDashboard(); // QC: badge tab Verifikasi & sub-tab harus langsung kelihatan sejak halaman dibuka, tidak perlu klik dulu
+		if ( typeof _VERIF_NOTIF !== 'undefined' && _VERIF_NOTIF && _VERIF_NOTIF.show ) {
+			DoctorWorklist.showVerifikasiLoginNotif(_VERIF_NOTIF.total);
+		}
+		// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
 	},
 
 	initDatePicker: function ()
@@ -66,8 +73,99 @@ var DoctorWorklist = {
    //      clearInterval(_interval);
    //    }
 
-			DoctorWorklist.getData(id,'table_'+id);
+			// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: tab Verifikasi punya dashboard + sub-tab sendiri
+			if ( id === 'verifikasi' ) {
+				DoctorWorklist.initVerifikasiTab();
+			} else {
+				DoctorWorklist.getData(id,'table_'+id);
+			}
 		});
+
+		// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+		$('#subtab_verifikasi a').off('click').on('click', function(){
+			var vtype = $(this).attr('data-vtype');
+			DoctorWorklist.getData(vtype,'table_'+vtype);
+		});
+		// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
+
+		// FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+		$(document).off('click', '.lihat-sbar-belum-verif').on('click', '.lihat-sbar-belum-verif', function(){
+			var regpid = $(this).attr('data-regpid');
+			DoctorWorklist.showSbarBelumVerif(regpid);
+		});
+		// FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
+		// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+		// klik angka "SOAP/Dokumen Belum Diverifikasi" -> popup list tanggal
+		$(document).off('click', '.lihat-verif-tanggal').on('click', '.lihat-verif-tanggal', function(){
+			var jenis  = $(this).attr('data-jenis');
+			var regpid = $(this).attr('data-regpid');
+			DoctorWorklist.showVerifTanggalPopup(jenis, regpid);
+		});
+
+		// tombol POSTING di popup list tanggal
+		$(document).off('click', '.btn-posting-verif-tanggal').on('click', '.btn-posting-verif-tanggal', function(){
+			var $btn    = $(this);
+			var jenis   = $btn.attr('data-jenis');
+			var regpid  = $btn.attr('data-regpid');
+			var tanggal = $btn.attr('data-tanggal');
+			var label   = $btn.attr('data-label');
+
+			if ( jenis === 'dokumen' ) {
+				popConfirm('Verifikasi seluruh Dokumen tanggal '+label+' ?', function(confirm){
+					if ( confirm == 'Yes' ) {
+						$btn.prop('disabled', true); // QC: cegah klik ganda saat proses berjalan
+						DoctorWorklist.submitPostingVerifDokumen(regpid, tanggal, $btn);
+					}
+				});
+			} else {
+				DoctorWorklist.showVerifikasiSoapCatatan(regpid, tanggal, label);
+			}
+		});
+
+		// tombol VERIFIKASI di popup catatan Verifikasi SOAP
+		$(document).off('click', '#btnSimpanVerifSoap').on('click', '#btnSimpanVerifSoap', function(){
+			var $btn    = $(this).prop('disabled', true); // QC: cegah klik ganda saat proses berjalan
+			var regpid  = $('#verif_soap_regpid').val();
+			var tanggal = $('#verif_soap_tanggal').val();
+			var catatan = $('#verif_soap_catatan').val();
+			DoctorWorklist.submitPostingVerifSoap(regpid, tanggal, catatan, $btn);
+		});
+
+		// QC: tombol Verifikasi/Revisi langsung dikunci begitu diklik - cegah aksi ganda/beralih ke entry lain selagi proses berjalan
+		$(document).off('click', '.sbar-fungsi-verifikasi').on('click', '.sbar-fungsi-verifikasi', function(){
+			var sbarid   = $(this).attr('data-sbarid');
+			var $buttons = $(this).closest('.sbar-worklist-card').find('.sbar-fungsi-verifikasi, .sbar-fungsi-revisi');
+			$buttons.prop('disabled', true);
+			DoctorWorklist._pendingSbarButtons = $buttons;
+			popConfirm('Verifikasi SBAR ini ?', function(confirm){
+				if ( confirm == 'Yes' ) {
+					DoctorWorklist.submitVerifikasiSbar(sbarid);
+				} else {
+					$buttons.prop('disabled', false);
+				}
+			});
+		});
+
+		$(document).off('click', '.sbar-fungsi-revisi').on('click', '.sbar-fungsi-revisi', function(){
+			var sbarid   = $(this).attr('data-sbarid');
+			var $buttons = $(this).closest('.sbar-worklist-card').find('.sbar-fungsi-verifikasi, .sbar-fungsi-revisi');
+			$buttons.prop('disabled', true);
+			DoctorWorklist._pendingSbarButtons = $buttons; // dipakai submitRevisiSbar / cancel untuk re-enable
+			$('#myModal').one('hidden.bs.modal', function(){ $buttons.prop('disabled', false); });
+			DoctorWorklist.showRevisiSbarCatatan(sbarid);
+		});
+
+		$(document).off('click', '#btnSimpanRevisiSbar').on('click', '#btnSimpanRevisiSbar', function(){
+			var sbarid  = $('#revisi_sbar_id').val();
+			var catatan = $('#revisi_sbar_catatan').val();
+			if ( $.trim(catatan) == '' ) {
+				$.bigBox({title: 'Warning', content: 'Catatan revisi tidak boleh kosong', color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
+				return false;
+			}
+			DoctorWorklist.submitRevisiSbar(sbarid, catatan);
+		});
+		// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
 
 		//RELOAD STAT
 		$( "#stat" ).change(function() {
@@ -890,6 +988,377 @@ var DoctorWorklist = {
 
     });
   },
+
+  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+  setDatatable_sbar: function(id,data){
+    var datatableHelper = undefined;
+    var breakpointDefinition = {tablet : 1024, phone : 480};
+
+    $('#'+id).dataTable({
+      "sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+              "t"+
+              "<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+      "autoWidth" : true,
+      "processing" : true,
+      "columns": [
+        {defaultContent:''}, {defaultContent:''}, {defaultContent:''}, {defaultContent:''},
+        {defaultContent:''}, {defaultContent:''}, {defaultContent:''}
+      ],
+      "oLanguage": {
+          "sSearch": tplSearchIcon.innerHTML.trim()
+      },
+      "preDrawCallback" : function() {
+        if (!datatableHelper) {
+          datatableHelper = new ResponsiveDatatablesHelper($('#'+id), breakpointDefinition);
+        }
+      },
+      "rowCallback" : function(nRow) {
+        datatableHelper.createExpandIcon(nRow);
+      },
+      "drawCallback" : function(oSettings) {
+        datatableHelper.respond();
+      },
+      "data": data,
+      "columnDefs": [
+        {
+          targets: [3],
+          render: function( data, type, row, meta ) {
+            var regpid = row[7];
+            var pid    = row[8];
+            return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+row[2]+'&tab=tabCater" title="Buka Catatan Terintegrasi" rel="tooltip">'+data+'</a>';
+          }
+        },
+        {
+          targets: [6],
+          render: function( data, type, row, meta ) {
+            var regpid = row[7];
+            return '<a class="btn btn-danger btn-xs lihat-sbar-belum-verif" data-regpid="'+regpid+'" href="javascript:void(0);">'+data+'</a>';
+          }
+        }
+      ]
+    });
+  },
+
+  showSbarBelumVerif: function(regpid){
+    DoctorWorklist._currentSbarRegpid = regpid; // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: dipakai untuk refresh popup setelah Verifikasi/Revisi
+    $.ajax({
+      url: _PATH + '/modules/doctor/doctor_worklist',
+      data: {cmd: 'apiGetSbarBelumVerif', regpid: regpid, JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          var html = '';
+          $.each(d.data, function(i, row){
+            var notasiHtml = '';
+            $.each(row.sbar_log || [], function(j, log){
+              notasiHtml += '<div class="sbar-worklist-notasi">'
+                          + '<span class="label label-warning">Notasi</span>'
+                          + '<span class="text-muted">'+log.tgl+' - '+log.petugas+'</span>'
+                          + (log.catatan ? '<div class="more">'+log.catatan+'</div>' : '')
+                          + '</div>';
+            });
+
+            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+            // QC: tombol Verifikasi & Revisi langsung ditampilkan, tidak lagi lewat dropdown "Fungsi"
+            var fungsiHtml = '<div class="pull-right">'
+                            + '<button class="btn btn-sm btn-success sbar-fungsi-verifikasi" data-sbarid="'+row.sbarid+'"><i class="fa fa-check"></i> Verifikasi</button> '
+                            + '<button class="btn btn-sm btn-default sbar-fungsi-revisi" data-sbarid="'+row.sbarid+'"><i class="fa fa-edit"></i> Revisi</button>'
+                            + '</div>';
+            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
+
+            html += '<div class="well well-light margin-10v sbar-worklist-card">'
+                  + fungsiHtml
+                  + '<strong class="txt-color-red font-sm">SBAR</strong> - <span class="text-muted">'+row.tgl_input+' - '+row.petugas+'</span>'
+                  + '<div class="sbar-worklist-grid">'
+                  + '<div><h5 class="text-success no-margin font-md"><strong>SITUATION</strong></h5><div>'+row.situation+'</div></div>'
+                  + '<div><h5 class="text-warning no-margin font-md"><strong>BACKGROUND</strong></h5><div>'+row.background+'</div></div>'
+                  + '<div><h5 class="text-primary no-margin font-md"><strong>ASSESMENT</strong></h5><div>'+row.assesment+'</div></div>'
+                  + '<div><h5 class="text-danger no-margin font-md"><strong>RECOMMENDATION</strong></h5><div>'+row.recommendation+'</div>'+notasiHtml+'</div>'
+                  + '</div></div>';
+          });
+          if ( html == '' ) html = '<p>Tidak ada SBAR yang perlu dikonfirmasi.</p>';
+
+          var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left sbar-worklist-title">SBAR Perlu Dikonfirmasi</h5></div>'
+                        + '<div class="modal-body">'+html+'</div>'
+                        + '<div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button></div>';
+          DoctorWorklist._setModalWidth(true); // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: QC - popup SBAR dibuat lebih lebar
+          openModal(modalHtml, null, true);
+        }
+      }
+    });
+  },
+  // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
+  // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+
+  initVerifikasiTab: function(){
+    DoctorWorklist.getVerifikasiDashboard();
+    var active_vtype = $('#subtab_verifikasi').find('li.active a').attr('data-vtype') || 'soap_verif';
+    DoctorWorklist.getData(active_vtype, 'table_'+active_vtype);
+  },
+
+  getVerifikasiDashboard: function(){
+    $.ajax({
+      url: _PATH + '/modules/doctor/doctor_worklist',
+      data: {cmd: 'apiGetVerifikasiDashboard', JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          $('#txt_verif_total').html(d.data.total);
+          $('#txt_verif_soap').html(d.data.soap);
+          $('#txt_verif_sbar').html(d.data.sbar);
+          $('#txt_verif_dokumen').html(d.data.dokumen);
+
+          // QC: penanda/badge di sub-tab SOAP/SBAR/Dokumen ketika ada inputan yang perlu diverifikasi
+          DoctorWorklist._setSubtabBadge('soap_verif', d.data.soap);
+          DoctorWorklist._setSubtabBadge('sbar', d.data.sbar);
+          DoctorWorklist._setSubtabBadge('dokumen_verif', d.data.dokumen);
+
+          // QC: badge di tab utama "Verifikasi" - pakai sumber data yang sama (bukan lewat apiGetNotification)
+          var $mainTab = $('#tab_list').find('a[data-id="verifikasi"]');
+          $mainTab.find('.notification').remove();
+          if ( d.data.total > 0 ) $mainTab.append('<b class="notification badge">'+d.data.total+'</b>');
+        }
+      }
+    });
+  },
+
+  setDatatable_soap_verif: function(id,data){
+    DoctorWorklist._setDatatableVerifList(id, data, 'soap');
+  },
+
+  setDatatable_dokumen_verif: function(id,data){
+    DoctorWorklist._setDatatableVerifList(id, data, 'dokumen');
+  },
+
+  /* dipakai bareng oleh sub-tab SOAP & Dokumen, keduanya sama-sama list per-pasien + popup daftar tanggal */
+  _setDatatableVerifList: function(id, data, jenis){
+    var datatableHelper = undefined;
+    var breakpointDefinition = {tablet : 1024, phone : 480};
+
+    $('#'+id).dataTable({
+      "sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+              "t"+
+              "<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+      "autoWidth" : true,
+      "processing" : true,
+      "columns": [
+        {defaultContent:''}, {defaultContent:''}, {defaultContent:''}, {defaultContent:''},
+        {defaultContent:''}, {defaultContent:''}, {defaultContent:''}
+      ],
+      "oLanguage": {
+          "sSearch": tplSearchIcon.innerHTML.trim()
+      },
+      "preDrawCallback" : function() {
+        if (!datatableHelper) {
+          datatableHelper = new ResponsiveDatatablesHelper($('#'+id), breakpointDefinition);
+        }
+      },
+      "rowCallback" : function(nRow) {
+        datatableHelper.createExpandIcon(nRow);
+      },
+      "drawCallback" : function(oSettings) {
+        datatableHelper.respond();
+      },
+      "data": data,
+      "columnDefs": [
+        {
+          targets: [3],
+          render: function( data, type, row, meta ) {
+            var regpid = row[7];
+            var pid    = row[8];
+            return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+row[2]+'&tab=tabCater" title="Buka Catatan Terintegrasi" rel="tooltip">'+data+'</a>';
+          }
+        },
+        {
+          targets: [6],
+          render: function( data, type, row, meta ) {
+            var regpid = row[7];
+            return '<a class="btn btn-danger btn-xs lihat-verif-tanggal" data-jenis="'+jenis+'" data-regpid="'+regpid+'" href="javascript:void(0);">'+data+'</a>';
+          }
+        }
+      ]
+    });
+  },
+
+  showVerifTanggalPopup: function(jenis, regpid){
+    $.ajax({
+      url: _PATH + '/modules/doctor/doctor_worklist',
+      data: {cmd: 'apiGetVerifByTanggal', jenis: jenis, regpid: regpid, JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          var rows = '';
+          $.each(d.data, function(i, row){
+            rows += '<tr>'
+                  + '<td>'+row.tanggal_label+'</td>'
+                  + '<td>'+row.jumlah+'</td>'
+                  + '<td><button class="btn btn-primary btn-xs btn-posting-verif-tanggal" data-jenis="'+jenis+'" data-regpid="'+regpid+'" data-tanggal="'+row.tanggal+'" data-label="'+row.tanggal_label+'">Verifikasi</button></td>'
+                  + '</tr>';
+          });
+          if ( rows == '' ) rows = '<tr><td colspan="3">Tidak ada data yang perlu diverifikasi.</td></tr>';
+
+          var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left">Verifikasi Dokumen</h5></div>'
+                        + '<div class="modal-body">'
+                        + '<table class="table table-bordered table-striped">'
+                        + '<thead><tr><th>Tanggal</th><th>Jumlah Document Jurnal Belum Verifikasi</th><th>Fungsi</th></tr></thead>'
+                        + '<tbody>'+rows+'</tbody>'
+                        + '</table>'
+                        + '</div>'
+                        + '<div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button></div>';
+          DoctorWorklist._setModalWidth(false);
+          openModal(modalHtml, null, true);
+        }
+      }
+    });
+  },
+
+  showVerifikasiSoapCatatan: function(regpid, tanggal, label){
+    var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left">Verifikasi SOAP</h5><span class="pull-right">'+label+'</span></div>'
+                  + '<div class="modal-body">'
+                  + '<label>CATATAN VERIFIKASI</label>'
+                  + '<textarea id="verif_soap_catatan" class="form-control" rows="4">Asuhan yang dilakukan sudah sesuai</textarea>'
+                  + '<input type="hidden" id="verif_soap_regpid" value="'+regpid+'">'
+                  + '<input type="hidden" id="verif_soap_tanggal" value="'+tanggal+'">'
+                  + '</div>'
+                  + '<div class="modal-footer">'
+                  + '<button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>'
+                  + '<button type="button" class="btn btn-primary" id="btnSimpanVerifSoap">Verifikasi</button>'
+                  + '</div>';
+    DoctorWorklist._setModalWidth(false);
+    openModal(modalHtml, null, true);
+  },
+
+  submitPostingVerifSoap: function(regpid, tanggal, catatan, $btn){
+    $.ajax({
+      url: _PATH + '/modules/doctor/doctor_worklist',
+      data: {cmd: 'apiPostingVerifSOAP', regpid: regpid, tanggal: tanggal, catatan: catatan, JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          DoctorWorklist.closeModal()
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
+          DoctorWorklist.updateDatatable('soap_verif');
+          DoctorWorklist.getVerifikasiDashboard();
+          DoctorWorklist.initGetNotification();
+        } else {
+          if ( $btn ) $btn.prop('disabled', false); // QC: aksi ditolak -> kembalikan tombol agar tidak macet
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
+        }
+      }
+    });
+  },
+
+  submitPostingVerifDokumen: function(regpid, tanggal, $btn){
+    $.ajax({
+      url: _PATH + '/modules/doctor/doctor_worklist',
+      data: {cmd: 'apiPostingVerifDokumen', regpid: regpid, tanggal: tanggal, JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          DoctorWorklist.closeModal()
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
+          DoctorWorklist.updateDatatable('dokumen_verif');
+          DoctorWorklist.getVerifikasiDashboard();
+          DoctorWorklist.initGetNotification();
+        } else {
+          if ( $btn ) $btn.prop('disabled', false); // QC: aksi ditolak -> kembalikan tombol agar tidak macet
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
+        }
+      }
+    });
+  },
+
+  /* Fungsi Verifikasi/Revisi SBAR - endpoint sudah ada di modul patient_notes (dipakai bareng dari Catatan Terintegrasi) */
+  submitVerifikasiSbar: function(sbarid){
+    $.ajax({
+      url: _PATH + '/modules/patient/patient_notes',
+      data: {cmd: 'apiVerifikasiSBAR', id: sbarid, JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
+          DoctorWorklist._refreshAfterSbarAction();
+        } else {
+          // QC: aksi ditolak (misal sudah diverifikasi/direvisi sebelumnya) -> kembalikan tombol agar tidak macet
+          if ( DoctorWorklist._pendingSbarButtons ) DoctorWorklist._pendingSbarButtons.prop('disabled', false);
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
+        }
+      }
+    });
+  },
+
+  showRevisiSbarCatatan: function(sbarid){
+    var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left">Revisi SBAR</h5></div>'
+                  + '<div class="modal-body">'
+                  + '<label>CATATAN REVISI</label>'
+                  + '<textarea id="revisi_sbar_catatan" class="form-control" rows="4"></textarea>'
+                  + '<input type="hidden" id="revisi_sbar_id" value="'+sbarid+'">'
+                  + '</div>'
+                  + '<div class="modal-footer">'
+                  + '<button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>'
+                  + '<button type="button" class="btn btn-primary" id="btnSimpanRevisiSbar">Simpan</button>'
+                  + '</div>';
+    DoctorWorklist._setModalWidth(false);
+    openModal(modalHtml, null, true);
+  },
+
+  submitRevisiSbar: function(sbarid, catatan){
+    $.ajax({
+      url: _PATH + '/modules/patient/patient_notes',
+      data: {cmd: 'apiRevisiSBAR', id: sbarid, catatan: catatan, JWT: _JWT},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function(d){
+        if ( d.success ) {
+          $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000, sound: false});
+          DoctorWorklist._refreshAfterSbarAction();
+        } else {
+          // QC: aksi ditolak (misal sudah diverifikasi/direvisi sebelumnya) -> kembalikan tombol agar tidak macet
+          if ( DoctorWorklist._pendingSbarButtons ) DoctorWorklist._pendingSbarButtons.prop('disabled', false);
+          $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated', sound: false});
+        }
+      }
+    });
+  },
+
+  _refreshAfterSbarAction: function(){
+    DoctorWorklist._pendingSbarButtons = null; // QC: sudah berhasil, batalkan auto re-enable saat modal ditutup
+    DoctorWorklist.closeModal()
+    if ( DoctorWorklist._currentSbarRegpid ) DoctorWorklist.showSbarBelumVerif(DoctorWorklist._currentSbarRegpid);
+    DoctorWorklist.updateDatatable('sbar');
+    DoctorWorklist.getVerifikasiDashboard();
+    DoctorWorklist.initGetNotification();
+  },
+
+  showVerifikasiLoginNotif: function(total){
+    var modalHtml = '<div class="modal-header"><h5 class="modal-title pull-left">Notifikasi Verifikasi</h5></div>'
+                  + '<div class="modal-body"><p>Ada SOAP / SBAR / Dokumen yang perlu diverifikasi</p></div>'
+                  + '<div class="modal-footer"><button type="button" class="btn btn-primary" data-dismiss="modal">OK</button></div>';
+    DoctorWorklist._setModalWidth(false);
+    openModal(modalHtml, null, true);
+  },
+
+  /* QC: penanda/badge angka di sub-tab SOAP/SBAR/Dokumen */
+  _setSubtabBadge: function(vtype, count){
+    var target = $('#subtab_verifikasi').find('a[data-vtype="'+vtype+'"]');
+    target.find('.notification').remove();
+    if ( count > 0 ) target.append('<b class="notification badge">'+count+'</b>');
+  },
+
+  /* QC: popup SBAR dibuat lebih lebar - lebar 1600px agar isi SBAR lebih memanjang, popup lain tetap ukuran normal */
+  _setModalWidth: function(isWide){
+    var $dialog = $('#myModal').find('.modal-dialog');
+    if ( isWide ) $dialog.addClass('modal-lg').css({'width': '1600px', 'max-width': '95vw'});
+    else $dialog.removeClass('modal-lg').css({'width': '', 'max-width': ''});
+  },
+  // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
 
   /* myTask : tab appointment ok */
   setDatatable_rop: function(id,data){
@@ -1742,7 +2211,9 @@ var DoctorWorklist = {
 	initGetNotification: function () {
 		let types = [];
 		$(`[data-toggle="tab"][data-id]`).each(function () {
-			types.push($(this).attr('data-id'));
+			let id = $(this).attr('data-id');
+			// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: badge tab Verifikasi ditangani terpisah lewat getVerifikasiDashboard()
+			if (id !== 'verifikasi') types.push(id);
 		});
 		if (types.length > 0) DoctorWorklist.getNotification(types);
 	},

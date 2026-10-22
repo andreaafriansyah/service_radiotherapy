@@ -229,7 +229,12 @@ class petty_cash extends modules
     AND a.gttid_type=2
     ";*/
     // saldo ambil semua transaksi berdasarkan COA nya
-    $sql = "SELECT SUM(debet-credit) FROM gl_transdetail WHERE DATE(trans_date) <= '{$rec['trans_date']}' AND coaid IN (SELECT coaid FROM petty_cash_book WHERE pcbid={$rec['pcbid']})";
+    
+    $sql = "SELECT SUM(gd.debet - gd.credit)
+        FROM gl_transdetail gd
+        JOIN petty_cash_book pcb ON pcb.coaid = gd.coaid
+        WHERE DATE(gd.trans_date) <= '{$rec['trans_date']}'
+          AND pcb.pcbid = {$rec['pcbid']}"; 
     $rec['SALDO'] = floatval($base->dbGetOne($sql));
 
     //$this->my_print_r($this->P);
@@ -247,8 +252,19 @@ class petty_cash extends modules
     $dccid = $this->get_var('dccid',array());
     $btype = $this->get_var('btype',array());
 
-    $sql = "SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END)
-  ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) FROM petty_cash_charge a WHERE a.is_aktif = 't' ORDER BY a.is_out DESC,a.pccid";
+    $sql = "SELECT x.* FROM(
+		SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+		,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+		FROM petty_cash_charge a 
+		INNER JOIN gl_coa gc ON gc.coaid = a.coaid 
+		WHERE a.is_aktif = 't' AND gc.is_valid IS TRUE AND gc.is_del IS NOT TRUE 
+		UNION ALL
+		SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+		,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+		FROM petty_cash_charge a 
+		WHERE a.pccid in (-1,-2)
+	) x
+	ORDER BY x.is_out DESC,x.pccid";
     $rst = $base->dbquery($sql);
     //
     $sql = "SELECT a.coname,a.coid FROM company0 a
@@ -1254,8 +1270,19 @@ WHERE al.ref_id = $gaaid
     $dccid = $this->get_var('dccid',array());
     $btype = $this->get_var('btype',array());
 
-    $sql = "SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END)
-  ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) FROM petty_cash_charge a ORDER BY a.is_out DESC,a.pccid";
+    $sql = "SELECT x.* FROM(
+                SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+                ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+                FROM petty_cash_charge a
+                INNER JOIN gl_coa gc ON gc.coaid = a.coaid
+                WHERE a.is_aktif = 't' AND gc.is_valid IS TRUE AND gc.is_del IS NOT TRUE
+                UNION ALL
+                SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+                ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+                FROM petty_cash_charge a
+                WHERE a.pccid in (-1,-2)
+        ) x
+        ORDER BY x.is_out DESC,x.pccid";
     $rst = $base->dbquery($sql);
     //
     $sql = "SELECT a.coname,a.coid FROM company0 a

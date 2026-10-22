@@ -502,7 +502,7 @@ class bank_darah extends modules
                     FROM poly_tdk_sub a
                     INNER JOIN poly_tdk_list_sub b ON a.ptsid=b.ptsid
                     INNER JOIN poly_tdk_list c ON b.ptiid=c.ptiid
-                    WHERE a.did = 46 and a.ptsid=51
+                    WHERE a.did = 46 and a.ptsid=51 AND c.is_del IS FALSE
                     ORDER BY c.tdkname ASC";
         $rs_tdk  = $base->dbQuery($sql_tdk);
         $cb_tdk  = $rs_tdk->getMenu2('ptiid',$rs->fields['ptiid'],true,false,0,'class="textbox" id="ptiid" required="required"');
@@ -511,7 +511,7 @@ class bank_darah extends modules
                     FROM poly_tdk_sub a
                     INNER JOIN poly_tdk_list_sub b ON a.ptsid=b.ptsid
                     INNER JOIN poly_tdk_list c ON b.ptiid=c.ptiid
-                    WHERE a.did = 46 and a.ptsid=129
+                    WHERE a.did = 46 and a.ptsid=129 AND c.is_del IS FALSE
                     ORDER BY c.tdkname ASC";
         $rs_tdk_afiat  = $base->dbQuery($sql_tdk_afiat);
         $cb_tdk_afiat  = $rs_tdk_afiat->getMenu2('ptiid_afiat',$rs->fields['ptiid_afiat'],true,false,0,'class="textbox" id="kode_jenis" required="required"');

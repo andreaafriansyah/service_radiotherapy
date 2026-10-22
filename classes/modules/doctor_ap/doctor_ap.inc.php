@@ -1918,7 +1918,7 @@ class doctor_ap extends modules
   	$sql = "SELECT a.coacode||' '||a.coaname,b.coid
         FROM gl_coa a, company0 b
   			--left join company0 b on a.coaid=b.reffid
-  			WHERE b.is_bank=true and a.coaid=b.reffid AND b.coid = 102
+  			WHERE b.is_bank=true and a.coaid=b.reffid AND b.coid = 102 AND a.is_valid IS TRUE AND a.is_del IS NOT TRUE
   			";
   
   	$sql .= ($cbiid!=0)?"AND b.coid=".$rs_info->fields['bank_id']:"";
@@ -2123,6 +2123,7 @@ class doctor_ap extends modules
                         FROM    gl_coa
                         WHERE   (substr(coacode,1,1) IN ('1','2','4','5','6','7'))
                                         AND allow_post='t'
+				AND is_valid IS TRUE AND is_del IS NOT TRUE
                                         $sql_coa
                         ORDER BY coacode";
         $rs_coa_al = $base->dbQuery($sql);

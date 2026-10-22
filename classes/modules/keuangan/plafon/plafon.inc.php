@@ -430,7 +430,9 @@ class plafon extends Keuangan
             'SISA'			=> $base->getLang('Sisa'),
 			
 			'SID'			=> MYSID,
-			'LINK_EXCEL' => $link_excelnya,
+			'LINK_EXCEL' 	=> $link_excelnya,
+			'header_excel' 	=> $this->temp_kop_excel($base),
+			'PERIODE'		=> 'Periode: ' . $mydate1 . ' s/d ' . $mydate2,
 		));
 	
 		if($caripegawai!='')
@@ -526,7 +528,7 @@ class plafon extends Keuangan
 		$rs = $base->dbquery($sql);
 		
 		if($rs->EOF)
-			$tpl->assign('row','<tr><td colspan="9" align="center">'.$base->getLang('Data Kosong').'</td></tr>');
+			$tpl->assign('row','<tr><td colspan="8" align="center" class="table-content">'.$base->getLang('Data Kosong').'</td></tr>');
 
 		$no = 1;
 

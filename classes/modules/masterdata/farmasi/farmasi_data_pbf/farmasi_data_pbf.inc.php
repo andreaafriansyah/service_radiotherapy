@@ -702,6 +702,7 @@ function _createRandomKode($base) /*{{{*/
 						FROM gl_coa a,setup_coa_supplier b
 						WHERE  a.coaid = b.coaid AND a.is_del='f' AND a.allow_post IS TRUE AND b.is_del IS NOT TRUE 
 						$addw
+						AND a.is_valid IS TRUE AND a.is_del IS NOT TRUE
 						ORDER BY a.coacode";
 
 		$rs_coaid = $base->dbQuery($sql_coaid);
@@ -1832,7 +1833,8 @@ die();*/
 
 		$sql_coaid = "SELECT MYCONCATS(a.coacode, MYCONCATS(' :: ', a.coaname)), a.coaid
 						FROM gl_coa a
-						WHERE  a.is_del='f' AND a.allow_post IS TRUE
+						WHERE  a.is_del IS NOT TRUE AND a.allow_post IS TRUE
+						AND a.is_valid IS TRUE
 						ORDER BY a.coacode";
 
 		$rs_coaid = $base->dbQuery($sql_coaid);

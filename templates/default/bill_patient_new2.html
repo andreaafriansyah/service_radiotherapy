@@ -652,6 +652,10 @@
         <input type="hidden" name="tambahan" id="tambahan" value="{VTAMBAHAN}" />
         <input type="hidden" name="ifirm_id_tambahan" id="ifirm_id_tambahan" value="{VIFIRM_ID_TAMBAHAN}" />
         <input name="xls" id="xls" type="hidden" />
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+        <input type="hidden" name="is_inhealt" id="is_inhealt" value="{VIS_INHEALT}" />
+        <input type="hidden" name="tanpa_diskon" id="tanpa_diskon" value="{VTANPA_DISKON}" />
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 
         <div class="tableTitle frm">Print Settings</div>
         <table width="100%">
@@ -755,6 +759,15 @@
                 <input name="view_subtotal" type="radio" value="0" {CHKVIEWSUBTOTNO} /> {No}
               </td>
             </tr>
+            <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+            <tr style="display: {DISP_SET_PENGURANG};">
+              <td class="label" style="vertical-align: middle;">Tampilkan Nilai Pengurang</td>
+              <td>
+                <input name="view_pengurang" type="radio" value="1" {CHKVIEWPENGURANGYES} /> {Yes}
+                <input name="view_pengurang" type="radio" value="0" {CHKVIEWPENGURANGNO} /> {No}
+              </td>
+            </tr>
+            <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
             <tr>
               <td class="label" style="vertical-align: middle;">{Tampilnoresep}</td>
               <td>
@@ -921,7 +934,9 @@
                     <th width="10%" style="text-align: center;">{{Qty}}</th>
                     <th width="10%" style="text-align: right;">{{Biaya}} (Rp)</th>
                     <th width="5%" style="display: none;">{{Disc}}(%)</th>
-                    <th width="10%">{{Disc}}(Rp)</th>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                    <th width="10%" style="{DISP_DISC_INHEALT}">{{Disc}}(Rp)</th>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                     <th width="15%" style="text-align: right;">{{Total}}</th>
                   </tr>
                 </thead>
@@ -942,7 +957,9 @@
                     <td align="center">{VJML_HEAD}</td>
                     <td align="right">{VNILAI_HEAD_SBLM}</td>
                     <td style="display: none;" align="center">{VPERSEN_BIAYA}</td>
-                    <td align="right">{VNILAI_DISC}</td>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                    <td align="right" style="{DISP_DISC_INHEALT}">{VNILAI_DISC}</td>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                     <td align="right">{VNILAI_HEAD}</td>
                   </tr>
                   <!-- END DYNAMIC BLOCK: row -->
@@ -981,29 +998,45 @@
                   </td>
                   <td align="right" class="label">{VTOTALADMIN}</td>
                 </tr>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP_GRANDTOTAL_INHEALT};">
+                  <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Grand Total}}</td>
+                  <td align="right" class="label">{VGRANDTOTAL_INHEALT}</td>
+                </tr>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
               </table>
               <table width="100%" style="display: {HIDE_BPJS};">
-                <tr style="display: {DISP1}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP1}; {DISP_DISC_INHEALT}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Diskon Akhir}}</td>
                   <td align="right" class="label">{VDISKON_BAYAR}</td>
                 </tr>
-                <tr style="display: {DISP1}">
-                  <td colspan="{colspan_subtotal}" align="right" class="label">{{Pembulatan}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP1}; {DISP_TOTAL_INHEALT}">
+                  <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Pembulatan}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td align="right" class="label">{VPEMBULATAN}</td>
                 </tr>
                 <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
-                <tr style="display: {DISP1}">
-                  <td colspan="{colspan_subtotal}" align="right" class="label">{{Nilai Pengurang}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP_PENGURANG}">
+                  <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Nilai Pengurang}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td align="right" class="label">{VNILAI_PENGURANG}</td>
                 </tr>
                 <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END -->
               </table>
               <table width="100%" style="font-family: Tw Cen MT;">
-                <tr style="display: {DISP1}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP1}; {DISP_TOTAL_INHEALT}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan}}</td>
                   <td align="right" class="label">{VTOTALLTAGIHANAKHIR}</td>
                 </tr>
-                <tr style="display: {DISP4_NOBPJS}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP4_NOBPJS}; {DISP_TOTAL_INHEALT}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan Penjamin}}
                   </td>
                   <td align="right" class="label">{VTOTALLTAGIHANFIRM}</td>
@@ -1035,7 +1068,10 @@
                   <td colspan="3" align="right">&nbsp;</td>
                 </tr>
               </table>
-              <table width="100%" style="display: {HIDE_BPJS};">
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+              <!-- informasi pembayaran di-hide pada print inhealth setting tanpa pengurang -->
+              <table width="100%" style="display: {HIDE_BPJS}; {DISP_TOTAL_INHEALT}">
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                 <!-- BEGIN DYNAMIC BLOCK: row_bayar -->
                 <!-- <tr style="display: {DISP2}"> -->
                 <tr>
@@ -1050,7 +1086,9 @@
                     <td align="right">{VTOTALASURANSI}</td>
                 </tr-->
               </table>
-              <table width="100%" style="display: {HIDE_BPJS};font-family: Tw Cen MT" ;>
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+              <table width="100%" style="display: {HIDE_BPJS};font-family: Tw Cen MT; {DISP_TOTAL_INHEALT}" ;>
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                 <tr style="display: {DISP2NEWWB}">
                   <td width="85%" colspan="{colspan_subtotal}" align="right">{{Total Sudah Bayar}}</td>
                   <td align="right">{VTOTALBAYAR}</td>

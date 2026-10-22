@@ -469,7 +469,9 @@ class konsolidasi extends Modules
                             a.kdid AS id,get_name(a.pid) AS doctor,'Dokter' AS source,NULL AS gambar,
                             a.verif_by AS verif_id, -- readback
                             a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
-                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from, -- hapus_soap_dokter
+                            -- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: kolom penyeimbang UNION dengan tabel sbar
+                            NULL::integer AS verifikator_id,NULL::varchar AS verifikator_name,FALSE AS tbak_baca_ulang,FALSE AS tbak_konfirmasi
                         FROM kunjungan_dokter a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
 			WHERE $wh AND a.status IS NULL $condition	
@@ -490,7 +492,9 @@ class konsolidasi extends Modules
                             END) AS source,
                             NULL AS gambar,a.verif_by AS verif_id, -- readback
                             a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
-                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from, -- hapus_soap_dokter
+                            -- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: kolom penyeimbang UNION dengan tabel sbar
+                            NULL::integer AS verifikator_id,NULL::varchar AS verifikator_name,FALSE AS tbak_baca_ulang,FALSE AS tbak_konfirmasi
                         FROM ops_catper a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
 			WHERE $wh2 $condition2	
@@ -553,7 +557,9 @@ class konsolidasi extends Modules
                             a.verif_by AS verif_id, -- readback
                             a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,
                             TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
-                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from, -- hapus_soap_dokter
+                            -- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: kolom penyeimbang UNION dengan tabel sbar
+                            NULL::integer AS verifikator_id,NULL::varchar AS verifikator_name,FALSE AS tbak_baca_ulang,FALSE AS tbak_konfirmasi
                         FROM ops_diagnosa a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
                         WHERE $wh $condition
@@ -576,12 +582,44 @@ class konsolidasi extends Modules
                                 ELSE 'Perawat' 
                             END) AS source,NULL AS gambar,a.verif_by AS verif_id, -- readback
                             a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
-                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from, -- hapus_soap_dokter
+                            -- FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: kolom penyeimbang UNION dengan tabel sbar
+                            NULL::integer AS verifikator_id,NULL::varchar AS verifikator_name,FALSE AS tbak_baca_ulang,FALSE AS tbak_konfirmasi
                         FROM ops_diagnosa_perawat a
                         INNER JOIN regpatient b ON b.regpid = a.regpid
                         WHERE $wh2 $condition2
                     ";
             }
+            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+            // sertakan SBAR ke feed Catatan Terintegrasi, disamakan dengan alur use_konsol == 'f' di patient_notes.php.
+            // kondisi dibuat terpisah karena tabel sbar hanya punya create_time (tidak ada tgl_kunjungan/diag_date)
+            $conditionSbar = '';
+            if ( $rm )
+                $conditionSbar .= " AND b.pid = $rm AND b.regpid = $regpid";
+            if ( $sdate && $edate )
+                $conditionSbar .= " AND date(a.create_time) BETWEEN date('".$sdate."') AND date('".$edate."')";
+
+            // SBAR bukan milik satu profesi tertentu, jadi hanya ikut tampil saat filter tipe user = Semua
+            $whSbar = $tipe_user ? '1=2' : '1=1';
+
+            $q .= " UNION ALL
+                        SELECT
+                            a.create_id AS doctor_id,a.situation AS subjective,a.background AS objective,a.assesment,a.recommendation AS planning,
+                            NULL AS intruksi,FALSE AS is_verif,
+                            NULL AS verif_date,NULL AS verif_time,NULL AS verif_by,
+                            a.create_time AS diagnosa_date,TO_CHAR(a.create_time, 'DD Month YYYY') AS diag_date,
+                            TO_CHAR(a.create_time, 'HH24:MI:SS') AS diag_time,
+                            a.sbarid AS id,get_name(a.create_id) AS doctor,'SBAR' AS source,NULL::integer AS gambar,
+                            NULL::integer AS verif_id,
+                            0 AS rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
+                            (CASE WHEN a.modify_id IS NOT NULL THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from,
+                            a.verifikator_id,get_name(a.verifikator_id) AS verifikator_name,a.tbak_baca_ulang,a.tbak_konfirmasi
+                        FROM sbar a
+                        INNER JOIN regpatient b ON b.regpid = a.regpid
+                        WHERE $whSbar $conditionSbar
+                    ";
+            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
+
             $user = $_SESSION['userdata']->pid;
             $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
             $cekAuthUserRev = $base->dbGetOne("SELECT autid FROM auth WHERE pid = $user AND autgid = 30");
@@ -591,11 +629,55 @@ class konsolidasi extends Modules
             $r = $base->dbQuery($q);
             $inc = 1;
             $data = array();
+
+            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+            // ambil semua log verifikasi/revisi SBAR sekaligus (bukan query di dalam loop)
+            $sbar_logs_by_id = array();
+            $rs_sbar_log = $base->dbQuery("SELECT l.sbarid, l.tipe, l.catatan, get_name(l.create_id) as petugas
+                                              , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
+                                            FROM sbar_log l
+                                            INNER JOIN sbar s ON s.sbarid = l.sbarid
+                                            WHERE s.regpid = ".intval($regpid)."
+                                            ORDER BY l.create_time ASC");
+            while ( !$rs_sbar_log->EOF )
+            {
+                $sbar_logs_by_id[$rs_sbar_log->fields['sbarid']][] = array(
+                    'tipe'         => $rs_sbar_log->fields['tipe'],
+                    'tipeLabel'    => $rs_sbar_log->fields['tipe'] == 'verifikasi' ? 'Verifikasi' : 'Revisi',
+                    'isVerifikasi' => $rs_sbar_log->fields['tipe'] == 'verifikasi',
+                    'catatan'      => $rs_sbar_log->fields['catatan'],
+                    'petugas'      => $rs_sbar_log->fields['petugas'],
+                    'tgl'          => $rs_sbar_log->fields['tgl'],
+                );
+                $rs_sbar_log->moveNext();
+            }
+            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
     
             while( !$r->EOF )
             {
                 $sub = $obj = $ass = $pla = $int = array();
-        
+
+                // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+                // SBAR dianggap selesai jika sudah Verifikasi ATAU Revisi (bisa pilih salah satu)
+                $is_sbar             = $r->fields['source'] == 'SBAR';
+                $sbar_log_row        = isset($sbar_logs_by_id[$r->fields['id']]) ? $sbar_logs_by_id[$r->fields['id']] : array();
+                $sbar_ada_revisi     = false;
+                $sbar_tgl_verifikasi = '';
+                if ( $is_sbar )
+                {
+                    foreach ( $sbar_log_row as $sbar_log_item )
+                    {
+                        if ( $sbar_log_item['tipe'] == 'revisi' )
+                            $sbar_ada_revisi = true;
+                        $sbar_tgl_verifikasi = $sbar_log_item['tgl']; // log terakhir (urut ASC) = tanggal jam Verifikasi/Revisi terbaru
+                    }
+                }
+                else
+                {
+                    $sbar_log_row = array();
+                }
+                // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
+
                 ### PARSING SUBJECTIVE
                 if ( $r->fields['source'] != 'Dokter' )
                 {
@@ -649,7 +731,9 @@ class konsolidasi extends Modules
                     $sub['data_subjective'] = trim($r->fields['subjective']);
                 }
         
-                if($r->fields['source'] == 'Gizi'){
+                if($is_sbar){ // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]
+                    $sub['sub_text'] = 'SITUATION';
+                }else if($r->fields['source'] == 'Gizi'){
                     $sub['sub_text'] = 'ASSESMENT';
                 }else{
                     $sub['sub_text'] = 'SUBJECTIVE';
@@ -743,7 +827,9 @@ class konsolidasi extends Modules
                     $obj['data_objective'] = trim($r->fields['objective']);
                 }
         
-                if($r->fields['source'] == 'Gizi'){
+                if($is_sbar){ // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]
+                        $obj['obj_text'] = 'BACKGROUND';
+                    }else if($r->fields['source'] == 'Gizi'){
                         $obj['obj_text'] = 'DIAGNOSIS';
                     }else{
                         $obj['obj_text'] = 'OBJECTIVE';
@@ -865,14 +951,18 @@ class konsolidasi extends Modules
                     $pla['data_planning'] = trim($r->fields['planning']);
                 }
         
-                if($r->fields['source'] == 'Gizi'){
+                if($is_sbar){ // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]
+                    $pla['pla_text'] = 'RECOMMENDATION';
+                }else if($r->fields['source'] == 'Gizi'){
                     $pla['pla_text'] = 'EVALUASI';
                 }else{
                     $pla['pla_text'] = 'INSTRUKSI';
                 }
                 ### END ASSESMENT
-        
-                if($r->fields['source'] == 'Gizi'){
+
+                if($is_sbar){ // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: SBAR cuma 4 kolom, kolom ke-5 (Instruksi/Planning) tidak dipakai
+                    // sengaja tidak set int_text, biar $int tetap kosong -> section DataIntruksi tidak tampil
+                }else if($r->fields['source'] == 'Gizi'){
                     $int['int_text'] = 'MONITORING';
                 }else{
                     $int['int_text'] = 'PLANNING (TARGET TERUKUR)';
@@ -1001,8 +1091,18 @@ class konsolidasi extends Modules
                                             #'nomor_class' => '2'
                                             'nomor_class' => '12',
                                             'konsol' => false,
+                                            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+                                            // atribut checkbox dihitung penuh di PHP (string siap pakai) supaya template tidak perlu section sama sekali
+                                            'is_sbar'               => $is_sbar,
+                                            'tbak_baca_ulang_attr'  => $r->fields['tbak_baca_ulang'] == 't' ? 'checked disabled' : '',
+                                            'tbak_konfirmasi_attr'  => ($r->fields['tbak_konfirmasi'] == 't' || $sbar_ada_revisi) ? 'checked disabled' : ( !($is_sbar && ($r->fields['verifikator_id'] == $user || $user == 1)) ? 'disabled' : '' ),
+                                            'disp_hapus_sbar'       => $is_sbar && $user == 1,
+                                            'sbar_log'              => $sbar_log_row,
+                                            'sbar_verifikator_name' => $r->fields['verifikator_name'],
+                                            'sbar_tgl_verifikasi'   => $sbar_tgl_verifikasi,
+                                            // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
                                             ),
-        
+
                                             array('BlockVerifPerawat'  => $ctn_verif),
                                             array('DataSubjective'     => $sub),
                                             array('DataObjective'      => $obj),
@@ -1074,6 +1174,8 @@ class konsolidasi extends Modules
                 $is_admin   = $this->S['userdata']->is_admin == 't' ? 1 : 0;
                 foreach ($response_data['response']['data'] as $k => $val) {
                     $sub = $obj = $ass = $pla = $int = array();
+                    // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: data SBAR dari site lain (kalau site tsb sudah kirim)
+                    $is_sbar = isset($val['source']) && $val['source'] == 'SBAR';
                     // SOAP PERAWAT
                     if ( $val['source'] != 'Dokter' )
                     {
@@ -1113,7 +1215,7 @@ class konsolidasi extends Modules
                         $sub['data_subjective'] = trim($val['subjective']);
                     }
         
-                    $sub['sub_text'] = ($val['source'] == 'Gizi') ? 'ASSESMENT' : 'SUBJECTIVE';
+                    $sub['sub_text'] = $is_sbar ? 'SITUATION' : (($val['source'] == 'Gizi') ? 'ASSESMENT' : 'SUBJECTIVE'); // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]
         
                     ### END SUBJECTIVE
         
@@ -1174,7 +1276,7 @@ class konsolidasi extends Modules
                         $obj['data_objective'] = trim($val['objective']);
                     }
         
-                    $obj['obj_text'] = ($val['source'] == 'Gizi') ? 'DIAGNOSIS' : 'OBJECTIVE';
+                    $obj['obj_text'] = $is_sbar ? 'BACKGROUND' : (($val['source'] == 'Gizi') ? 'DIAGNOSIS' : 'OBJECTIVE'); // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]
         
                     ### END OBJECTIVE
         
@@ -1245,10 +1347,12 @@ class konsolidasi extends Modules
                         $pla['data_planning'] = trim($val['planning']);
                     }
         
-                    $pla['pla_text'] = ($val['source'] == 'Gizi') ? 'EVALUASI' : 'INSTRUKSI';
+                    $pla['pla_text'] = $is_sbar ? 'RECOMMENDATION' : (($val['source'] == 'Gizi') ? 'EVALUASI' : 'INSTRUKSI'); // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]
                     ### END PLANNING
-        
-                    $int['int_text'] = ($val['source'] == 'Gizi') ? 'MONITORING' : 'PLANNING (TARGET TERUKUR)';
+
+                    // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: SBAR cuma 4 kolom, kolom ke-5 (Instruksi/Planning) tidak dipakai
+                    if ( !$is_sbar )
+                        $int['int_text'] = ($val['source'] == 'Gizi') ? 'MONITORING' : 'PLANNING (TARGET TERUKUR)';
         
                     $i_target = $this->getContents($val['intruksi'], '[TARGET]', '[/TARGET]');
                     $exist = false;
@@ -1357,6 +1461,16 @@ class konsolidasi extends Modules
                         'nomor_class' => '12',
                         'sitename'		=> $val['site'],
                         'konsol' => true,
+                        // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+                        // data SBAR dari site lain hanya ditampilkan (read only) - verifikasi tetap dilakukan di site asalnya
+                        'is_sbar'               => $is_sbar,
+                        'tbak_baca_ulang_attr'  => (isset($val['tbak_baca_ulang']) && $val['tbak_baca_ulang']) ? 'checked disabled' : 'disabled',
+                        'tbak_konfirmasi_attr'  => (isset($val['tbak_konfirmasi']) && $val['tbak_konfirmasi']) ? 'checked disabled' : 'disabled',
+                        'disp_hapus_sbar'       => false,
+                        'sbar_log'              => isset($val['sbar_log']) ? $val['sbar_log'] : array(),
+                        'sbar_verifikator_name' => isset($val['sbar_verifikator_name']) ? $val['sbar_verifikator_name'] : '',
+                        'sbar_tgl_verifikasi'   => isset($val['sbar_tgl_verifikasi']) ? $val['sbar_tgl_verifikasi'] : '',
+                        // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
                     ),
                     array('BlockVerifPerawat'  => $ctn_verif),
                     array('DataSubjective'     => $sub),
