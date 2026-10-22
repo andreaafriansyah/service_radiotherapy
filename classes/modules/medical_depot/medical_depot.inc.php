@@ -16969,6 +16969,10 @@ ORDER BY
 			'CB_TIPE' => $cb_tipe,
 			'CB_GOLONGAN' => $cb_golongan,
 			'CB_KELBRG' => $cb_kelbrg,
+			'TG1' => $d->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
+			'TG2' => $d->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+			'PERIODE' => $base->getLang('Periode'),
+			'header_excel' => ($is_excel) ? $this->temp_kop_excel($base) : '',
 		));
 
 		$tgl1 = $d->iddate2isodate($tgl1);
@@ -17042,7 +17046,7 @@ ORDER BY
 		$tpl->defineDynamicBlock(array('row'));
 		if (!$rs || $rs->EOF) {
 			$tpl->assign(array(
-				'row' => '<tr><td align="center" colspan="27">Data tidak ditemukan...</td></tr>',
+				'row' => '<tr><td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="center" colspan="27">Data tidak ditemukan...</td></tr>',
 			));
 		}
 
@@ -17073,12 +17077,12 @@ ORDER BY
 			if ($kode_brg != $rs->fields['kode_brg']) {
 				foreach($cols AS $key) {
 					if (!in_array($key, array('otoritas_d', 'kode_brg', 'nama_brg', 'golongan', 'kel_brg', 'kode_satuan', 'open_wacc'))) {
-						$t_col .= '<td align="right" class="label">'.$this->format_money($base, $t_count[$key]).'</td>';
+						$t_col .= '<td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right" class="label">'.$this->format_money($base, $t_count[$key]).'</td>';
 					}
 				}
 
 				$t_row = '<tr>
-					<td colspan="8" align="right" class="label">TOTAL</td>
+					<td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" colspan="8" align="right" class="label">TOTAL</td>
 					'.$t_col.'
 				</tr>';
 				$tpl->assignDynamic('row', array(

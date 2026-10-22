@@ -4825,6 +4825,10 @@ else
                                                 $tarif_inhealt = $base->dbGetOne("SELECT ".$kolom_tarif_rad." FROM radiologi_tarif WHERE fgid=8 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
                                                 // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 					}
+					elseif ($rs->fields['bphid'] == 7){
+						# kondisi untul APLN saja
+						$tarif_inhealt = $base->dbGetOne("SELECT COALESCE(tarif) FROM hotel_tarif WHERE hcid = ".intval($rs->fields['base_id'])." AND periode_id = ".intval($rs->fields['periode_id'])." AND fgid = 8");
+					}
 					elseif ($rs->fields['bphid'] == 8){
 						# kondisi untuk APLN saja
 						$tarif_inhealt = $base->dbGetOne("SELECT COALESCE(tarif_khusus,0) + COALESCE(tarif_khusus_p,0) FROM doctor_tarif_visite WHERE pid = ".intval($rs->fields['base_id'])." AND hcid = ".intval($rs->fields['hcid_visite'])." AND periode_id = ".intval($rs->fields['periode_id'])." AND fgid = 8 ORDER BY 1 DESC LIMIT 1");
@@ -5530,6 +5534,10 @@ elseif ($vg_tipe=='c')  // ALL BILL
                 // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
                 // Grand Total (khusus rawat inap) = Subtotal + Total Admin Rawat Inap
                 $show_grandtotal_inhealt = ($is_print_inhealt && $in_patient == 't');
+		# SEMENTARA AJA INI MAH. kalo udah hapus seluruh else if nya
+             	# kebutuhan nya untuk kirim print ke PLN nya, ada kesalahan tarif dari RS nya seharusnya tarif 2024 tapi malah 2026
+             	# task: MD-244464-TC104279-Ticket_Keuangan_-_APLN_utk_proses_tarif_jaminan_2024_dan_penarikan_AR_APLN_ke_devel_utk_print_ulang
+		if(in_array($regpid, array(946440,955683,955939,964172,965481,971754,982093,991893,992736,994980,1006802,1009348,1010162,1011232,1014490,1018576,1028406))) $show_grandtotal_inhealt = true;
                 $total_admin_inhealt = $total_admin;
                 if ($show_grandtotal_inhealt && $total_admin != 0)
                 {

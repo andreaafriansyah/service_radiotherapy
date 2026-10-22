@@ -25796,7 +25796,7 @@ Order by s.nama_supp
 
 		    function sub_laporan_jasa_perawat_penjamin ($base) /*{{{*/
     {
-       if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $tpl = $base->_get_tpl('laporan_jasa_perawat_penjamin.html');
 

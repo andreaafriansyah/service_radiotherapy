@@ -29358,6 +29358,10 @@ if($val['gcid']<>0)
 		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105', '802010102') ORDER BY coacode");
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
+		// PF-247034-Payment_AR_BPJS[AI] START
+		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(create_time),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
+		// PF-247034-Payment_AR_BPJS[AI] END
+
 		$tpl->assign(array(
 			'sid'		=> MYSID,
 			'CMBCOADISC'	=> $cm_discount,
@@ -29365,6 +29369,9 @@ if($val['gcid']<>0)
 			'CBA' 		=> $rsb->getMenu2('coaid', '', false,false, 0, 'class=textbox id="coaid"'),
 			'TOT'		=> $this->format_money($base,$total),
 			'GAAID'		=> $gaaid,
+			// PF-247034-Payment_AR_BPJS[AI] START
+			'TGLUPLOAD'	=> $tgl_upload_ar,
+			// PF-247034-Payment_AR_BPJS[AI] END
 		));
 
 		$this->tpl =& $tpl;
@@ -29429,12 +29436,30 @@ if($val['gcid']<>0)
 		$cbid = explode("-",$cbidate);
 		$format_cbidate = $cbid[2]."-".$cbid[1]."-".$cbid[0];
 		$ifirm_bpjs = $base->dbGetOne("select data from configs_rs where confname='ifirm_bpjs'");
-		
+
 		$coaid_ar_company = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='C_RECEIVABLE_ACCT_COMPANY'");
 		$ifirm_name = $base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id=".$ifirm_id);
 
 		$gaaid= $this->get_var('gaaid');
-	
+
+		// PF-247034-Payment_AR_BPJS[AI] START
+		// Tanggal payment (cbidate) tidak boleh kurang dari tanggal upload AR (upload_ar.create_time)
+		if (!preg_match('/^\d{2}-\d{2}-\d{4}$/', $cbidate)) {
+			die("<script language='javascript'>
+					alert('Format tanggal payment tidak valid!');
+					history.back();
+				</script>");
+		}
+		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(create_time),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
+		$tgl_upload_ymd = ($tgl_upload_ar != '') ? implode('-', array_reverse(explode('-', $tgl_upload_ar))) : '';
+		if ($tgl_upload_ymd != '' && $format_cbidate < $tgl_upload_ymd) {
+			die("<script language='javascript'>
+					alert('Tanggal payment tidak boleh kurang dari tanggal upload AR (".$tgl_upload_ar.")!');
+					history.back();
+				</script>");
+		}
+		// PF-247034-Payment_AR_BPJS[AI] END
+
 		//TRANS
 		$base->db->beginTrans();	
 			
