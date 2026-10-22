@@ -4723,7 +4723,7 @@ else
                                         if($rs->fields['current_dept_nr'] == 18) $hcidnya = 21;
                                         // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
                                         // registrasi hasil merge: tipe dokter mengikuti registrasi asal baris
-                                        $ttid_dokter_row = $rs->fields['ttid_dokter'] != '' ? $rs->fields['ttid_dokter'] : $ttid_dokter_reg;
+                                        $ttid_dokter_row = $rs->fields['ttid_row_dokter'] != '' ? $rs->fields['ttid_row_dokter'] : $ttid_dokter_reg;
                                         // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
                                         if ($rs->fields['bphid'] == 1)
                                         {
