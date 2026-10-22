@@ -8156,8 +8156,8 @@ $sql_cb = "select ttname,ttid from tariff_type";
       ));
 
       $label_tipe_kamar = array(
-        1 => $base->getLang('150% x tarif kamar OK yang tertinggi'),
-        2 => $base->getLang('Total Kamar 85%'),
+        1 => $base->getLang('Tarif Kamar OK yang Tertinggi'),
+        2 => $base->getLang('Akumulasi Tarif Kamar OK'),
       );
       $label_kriteria = array(
         1 => $base->getLang('Sayatan Sama'),
@@ -8362,8 +8362,8 @@ $sql_cb = "select ttname,ttid from tariff_type";
       $rs_penjamin->movefirst();
       $cb_penjamin = $rs_penjamin->getMenu2('ifirm_id', $penjamin_terpilih, false, true, 0, 'id="ifirm_id" class="textbox"');
 
-      $rs_tipe_kamar = $base->dbquery("SELECT '".$base->getLang('150% x tarif kamar OK yang tertinggi')."' AS tipe_name, '1' AS tipe_tarif_kamar
-                                       UNION ALL SELECT '".$base->getLang('Total Kamar 85%')."', '2'");
+      $rs_tipe_kamar = $base->dbquery("SELECT '".$base->getLang('Tarif Kamar OK yang Tertinggi')."' AS tipe_name, '1' AS tipe_tarif_kamar
+                                       UNION ALL SELECT '".$base->getLang('Akumulasi Tarif Kamar OK')."', '2'");
       $cb_tipe_kamar = $rs_tipe_kamar->getMenu2('tipe_tarif_kamar', $tipe_tarif_kamar, true, false, 0, 'id="tipe_tarif_kamar" class="textbox"');
 
       $tpl->assign(array(
