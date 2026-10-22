@@ -120,6 +120,9 @@ class soap extends Modules
 
 		/* myTask_template_soap */
 		$v_cchpi = '';
+		// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+		$v_cchpi_ss = '';
+		// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 		$v_pmh = '';
 		$v_psh = '';
 		$v_sub_other = '';
@@ -141,6 +144,9 @@ class soap extends Modules
 			$v_pmh 				= $this->getContents($rs->fields['subjective'],'[pmh]','[/pmh]');
 			$v_psh 				= $this->getContents($rs->fields['subjective'],'[psh]','[/psh]');
 			$v_sub_other 	= $this->getContents($rs->fields['subjective'],'[sub_other]','[/sub_other]');
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+			$v_cchpi_ss 	= $this->getContents($rs->fields['subjective'],'[cchpi_ss]','[/cchpi_ss]');
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 		}
 
 		if ( $rs->fields['objective'] ) {
@@ -167,6 +173,9 @@ class soap extends Modules
 		$tpl->assign(array(
 
 			'v_cchpi' 							=> $v_cchpi, /* myTask_template_soap */
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+			'v_cchpi_ss' 						=> $v_cchpi_ss,
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 			'v_pmh' 								=> $v_pmh,
 			'v_psh' 								=> $v_psh,
 			'v_sub_other' 					=> $v_sub_other,
@@ -230,6 +239,12 @@ class soap extends Modules
 		if ( $cchpi ) {
 			$subjective .= '[cchpi]'.str_replace(array('"',"'"), array('``','`'), $cchpi).'[/cchpi]';
 		}
+		// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+		$cchpi_ss = $this->get_var('cchpi_ss','');
+		if ( $cchpi_ss ) {
+			$subjective .= '[cchpi_ss]'.str_replace(array('"',"'"), array('``','`'), $cchpi_ss).'[/cchpi_ss]';
+		}
+		// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 		if ( $pmh ) {
 			$subjective .= '[pmh]'.str_replace(array('"',"'"), array('``','`'), $pmh).'[/pmh]';
 		}
@@ -406,6 +421,9 @@ class soap extends Modules
 
 			# myTask_template_soap
 			$v_cchpi = '';
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+			$v_cchpi_ss = array();
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 			$v_pmh = '';
 			$v_psh = '';
 			$v_sub_other = '';
@@ -427,6 +445,9 @@ class soap extends Modules
 				$v_pmh 				= $this->getContents($rs->fields['subjective'],'[pmh]','[/pmh]');
 				$v_psh 				= $this->getContents($rs->fields['subjective'],'[psh]','[/psh]');
 				$v_sub_other 	= $this->getContents($rs->fields['subjective'],'[sub_other]','[/sub_other]');
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+				$v_cchpi_ss 	= $this->getContents($rs->fields['subjective'],'[cchpi_ss]','[/cchpi_ss]');
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 			}
 
 			if ( $rs->fields['objective'] ) {
@@ -453,6 +474,9 @@ class soap extends Modules
 			$tpl->assignDynamic('row',array(
 
 				'v_cchpi' 							=> $v_cchpi, /* myTask_template_soap */
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+				'v_cchpi_ss' 						=> $v_cchpi_ss,
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 				'v_pmh' 								=> $v_pmh,
 				'v_psh' 								=> $v_psh,
 				'v_sub_other' 					=> $v_sub_other,
@@ -665,6 +689,9 @@ class soap extends Modules
 
 			# myTask_template_soap
 			$v_cchpi = '';
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+			$v_cchpi_ss = array();
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 			$v_pmh = '';
 			$v_psh = '';
 			$v_sub_other = '';
@@ -686,6 +713,9 @@ class soap extends Modules
 				$v_pmh 				= $this->getContents($rs->fields['subjective'],'[pmh]','[/pmh]');
 				$v_psh 				= $this->getContents($rs->fields['subjective'],'[psh]','[/psh]');
 				$v_sub_other 	= $this->getContents($rs->fields['subjective'],'[sub_other]','[/sub_other]');
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+				$v_cchpi_ss 	= $this->getContents($rs->fields['subjective'],'[cchpi_ss]','[/cchpi_ss]');
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 			}
 
 			if ( $rs->fields['objective'] ) {
@@ -734,6 +764,10 @@ class soap extends Modules
 				'v_pla_other' => $v_pla_other,
         'v_target'    => $v_target,
 				'v_cchpi_js' 		=> base64_encode($v_cchpi[0]), /* myTask_template_soap */
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+				'v_cchpi_ss' 		=> $v_cchpi_ss,
+				'v_cchpi_ss_js' => base64_encode($v_cchpi_ss[0]),
+				// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 				'v_pmh_js' 			=> base64_encode($v_pmh[0]),
 				'v_psh_js' 			=> base64_encode($v_psh[0]),
 				'v_sub_other_js' => base64_encode($v_sub_other[0]),

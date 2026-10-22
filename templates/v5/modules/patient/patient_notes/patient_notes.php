@@ -365,6 +365,9 @@
           }
   
           $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          $cchpi_ss = getContents($r->fields['subjective'],'[CCHPI_SS]','[/CCHPI_SS]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
           $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
           $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
           $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
@@ -377,6 +380,14 @@
             $exist = true;
             $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
           }
+
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          if ( isset($cchpi_ss[0]) && trim($cchpi_ss[0]) != '' )
+          {
+            $exist = true;
+            $sub['cc_hpi_ss'] = array('data_cc_hpi_ss' => trim($cchpi_ss[0]));
+          }
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
   
           if ( isset($pmh[0]) )
           {
@@ -932,7 +943,35 @@
 
       $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
 
+      // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+      $rs_cfg_batal_final = $base->dbQuery("SELECT confname, data FROM configs_rs WHERE confname IN ('enable_batal_final_document', 'pid_batal_final_document')");
+      $enable_batal_final_document = 'f';
+      $pid_batal_final_document = '';
+      while (!$rs_cfg_batal_final->EOF)
+      {
+        if ($rs_cfg_batal_final->fields['confname'] == 'enable_batal_final_document') $enable_batal_final_document = $rs_cfg_batal_final->fields['data'];
+        if ($rs_cfg_batal_final->fields['confname'] == 'pid_batal_final_document') $pid_batal_final_document = $rs_cfg_batal_final->fields['data'];
+        $rs_cfg_batal_final->moveNext();
+      }
+      $pid_batal_final_document_array = array_map('intval', array_map('trim', explode(',', $pid_batal_final_document)));
+      $can_batal_final_document = ($enable_batal_final_document == 't' && in_array($this->S['userdata']->pid, $pid_batal_final_document_array)) ? 't' : 'f';
+      // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
+      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+      // option Prognosis Term (SNOMED-CT), pola sama dengan opt_prognosis_term di patient_medical_document
+      $rs_impresi = $base->dbQuery("SELECT code_hl7, display_en FROM mst_prognosis_term ORDER BY mptid");
+
+      $opt_prognosis_term = '';
+      while ( $rs_impresi && !$rs_impresi->EOF )
+      {
+        $opt_prognosis_term .= '<option value="'.$rs_impresi->fields['code_hl7'].'">'.$rs_impresi->fields['code_hl7'].' - '.$rs_impresi->fields['display_en'].'</option>';
+        $rs_impresi->moveNext();
+      }
+      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
       $tpl->assign(array(
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+        'opt_prognosis_term' => $opt_prognosis_term,
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 				'CBMEDIS' => $cbMedis,
 				'def_provider' => $def_provider,
         'det_param' => substr($det_param,0,-2), // cek mandatory : rhx
@@ -1776,6 +1815,165 @@
 
     }
 
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+    /*
+     * Sumber autocomplete "Keluhan Utama SNOMED CT" pada SOAP.
+     * Format balikan mengikuti pola sub_apiGetIcd (id + value) agar bisa langsung
+     * dipakai jQuery UI autocomplete di patient_notes.js
+     */
+    function sub_apiGetKeluhanSnomed($base)
+    {
+      validate_token();
+
+      $param = strtolower($this->get_var('param', '', 'txt'));
+
+      if ( !$param )
+        die(json_encode(array()));
+
+      // id pakai mkid (bukan code) karena temp_soap_data.data_id bertipe integer,
+      // sedangkan kode SNOMED bisa melebihi jangkauan integer
+      $q = "SELECT mkid AS id, COALESCE(code::text,'') || ' - ' || COALESCE(ket_keluhan,'') AS value
+            FROM mst_keluhan
+            WHERE LOWER(ket_keluhan) LIKE '%$param%'
+               OR LOWER(display) LIKE '%$param%'
+               OR code::text LIKE '%$param%'
+            ORDER BY ket_keluhan";
+
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      while ( $r && !$r->EOF )
+      {
+        $data[] = $r->fields;
+        $r->moveNext();
+      }
+
+      header('Content-Type: application/json');
+      die(json_encode($data));
+    }
+
+    /*
+     * Ambil isi satu tag SOAP (mis. [CCHPI]...[/CCHPI]) dari string hasil _parseDataSOAP().
+     * Mengembalikan string kosong kalau tag tidak ada.
+     */
+    function _getSoapTag($str, $tag)
+    {
+      $isi = getContents($str, '['.$tag.']', '[/'.$tag.']');
+
+      return isset($isi[0]) ? trim($isi[0]) : '';
+    }
+
+    /*
+     * Auto-generate dokumen askep kelengkapan SATUSEHAT (kode_askep_satusehat = 'FSMIX00028')
+     * saat dokter menyimpan SOAP rawat jalan. Field yang diisi dari SOAP:
+     *   mst_keluhan                -> Keluhan Utama SNOMED CT   [CCHPI_SS]
+     *   prognosis_term_code/_txt   -> Prognosis Term            [PROGNOSIS_CODE] / [PROGNOSIS_TXT]
+     *   keluhan_utama              -> Keluhan Utama free text   [CCHPI]
+     *   riwayat_penyakit_terdahulu -> Riwayat Penyakit Dahulu   [PMH]
+     *   rencana_terapi             -> Rencana Terapi            [ADVICE]
+     *   diagnosa_utama/_sekunder   -> Diagnosis ICD 10          [DIAGNOSIS]
+     *   nurse_ttd                  -> perawat pengisi TTV terakhir (patient_vital_signs.entry_by)
+     *
+     * alid di-resolve lewat kolom kode_askep_satusehat (bukan hardcode angka) supaya konsisten
+     * antar environment. Jika form belum dibuat di Form Builder -> dilewati diam-diam.
+     *
+     * Satu registrasi = satu dokumen, jadi kalau sudah ada (mis. dokter sudah mengisi manual
+     * lewat tab "Dokumen Kelengkapan SATUSEHAT") baris lama di-update, bukan ditambah baru.
+     *
+     * Dipanggil dari sub_apiSaveSOAP setelah save_askepRajal(), dengan string SOAP hasil
+     * _parseDataSOAP() supaya semua field bisa diambil di satu tempat.
+     */
+    function save_askepSatusehatRajal($base, $regpid, $pid, $subjective, $assesment, $planning)
+    {
+      $keluhan_ss     = $this->_getSoapTag($subjective, 'CCHPI_SS');       // Keluhan Utama SNOMED CT
+      $prognosis_code = $this->_getSoapTag($assesment,  'PROGNOSIS_CODE');
+      $prognosis_txt  = $this->_getSoapTag($assesment,  'PROGNOSIS_TXT');
+      $keluhan_utama  = $this->_getSoapTag($subjective, 'CCHPI');          // Keluhan Utama (free text)
+      $riwayat_dahulu = $this->_getSoapTag($subjective, 'PMH');            // Riwayat Penyakit Dahulu
+      $rencana_terapi = $this->_getSoapTag($planning,   'ADVICE');         // Rencana Terapi
+
+      // Diagnosis ICD 10 dari SOAP disimpan satu textarea dengan awalan "Utama : " / "Tambahan : ",
+      // dipisah jadi diagnosa utama & sekunder
+      $diagnosa_utama = $diagnosa_sekunder = '';
+
+      foreach ( explode("\n", $this->_getSoapTag($assesment, 'DIAGNOSIS')) as $baris )
+      {
+        $baris = trim($baris);
+        if ( $baris == '' ) continue;
+
+        if ( strpos($baris, 'Utama :') === 0 )
+          $diagnosa_utama .= trim(substr($baris, strlen('Utama :'))) . "\n";
+        else if ( strpos($baris, 'Tambahan :') === 0 )
+          $diagnosa_sekunder .= trim(substr($baris, strlen('Tambahan :'))) . "\n";
+      }
+
+      $diagnosa_utama    = trim($diagnosa_utama);
+      $diagnosa_sekunder = trim($diagnosa_sekunder);
+
+      // perawat yang mengisi TTV terakhir -> penanda tangan perawat
+      $nurse_ttd = $base->dbGetOne("SELECT entry_by FROM patient_vital_signs WHERE regpid = $regpid ORDER BY pvsid DESC");
+
+      $data_field = array(
+        'mst_keluhan'                => $keluhan_ss,
+        'prognosis_term_code'        => $prognosis_code,
+        'prognosis_term_txt'         => $prognosis_txt,
+        'keluhan_utama'              => $keluhan_utama,
+        'riwayat_penyakit_terdahulu' => $riwayat_dahulu,
+        'rencana_terapi'             => $rencana_terapi,
+        'diagnosa_utama'             => $diagnosa_utama,
+        'diagnosa_sekunder'          => $diagnosa_sekunder,
+      );
+
+      $data_field['nurse_ttd'] = $nurse_ttd;
+
+      // field yang kosong dibuang supaya tidak menimpa isian yang sudah ada di dokumen
+      // (mis. dokter sudah melengkapi manual lewat tab "Dokumen Kelengkapan SATUSEHAT")
+      foreach ( $data_field as $k => $v )
+      {
+        if ( trim($v) == '' ) unset($data_field[$k]);
+      }
+
+      // SOAP tidak mengisi satupun field -> tidak perlu bikin dokumen
+      if ( count($data_field) == 0 ) return;
+
+      $alid_ss = $base->dbGetOne("SELECT alid FROM askep_list WHERE kode_askep_satusehat = 'FSMIX00028' AND is_active = 't' ORDER BY alid ASC");
+      if ( !$alid_ss ) return; // form kelengkapan SATUSEHAT belum tersedia -> lewati
+
+      $user_id = $this->S['userdata']->pid;
+
+      $data_askep = array_merge(array(
+        'pid'    => $pid,
+        'alid'   => $alid_ss,
+        'regpid' => $regpid,
+      ), $data_field);
+
+      $rs_exist = $base->dbQuery("SELECT adlid, data_json FROM askep_data_list WHERE regpid = $regpid AND alid = $alid_ss ORDER BY adlid DESC");
+
+      if ( $rs_exist && !$rs_exist->EOF )
+      {
+        $data_lama = json_decode($rs_exist->fields['data_json'], true);
+        if ( is_array($data_lama) ) $data_askep = array_merge($data_lama, $data_askep);
+
+        $json_safe = pg_escape_string(json_encode($data_askep, JSON_UNESCAPED_UNICODE));
+        $adlid     = intval($rs_exist->fields['adlid']);
+
+        $base->dbQuery("UPDATE askep_data_list
+                           SET data_json = '$json_safe', modify_id = $user_id, modify_time = 'now()'
+                         WHERE adlid = $adlid");
+      }
+      else
+      {
+        $json_safe = pg_escape_string(json_encode($data_askep, JSON_UNESCAPED_UNICODE));
+
+        $base->dbQuery("INSERT INTO askep_data_list
+                          (alid, tanggal, regpid, pid, create_id, modify_id, data_json, is_final, create_time, modify_time)
+                        VALUES
+                          ($alid_ss, 'now()', $regpid, $pid, $user_id, $user_id, '$json_safe', 'false', 'now()', 'now()')");
+      }
+    }
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
     /*
      * Auto-generate "Formulir Rujukan / Konsul Internal Rawat Jalan" sebagai instance askep (askep_data_list)
      * saat dokter menyimpan SOAP rawat jalan. Hanya dibuat jika pasien memiliki data konsul / rujuk internal
@@ -2060,14 +2258,19 @@
           $parseSubjectiveOther = getContents($subjective,'[OTHER]','[/OTHER]');
 
           // add by man alid_11 = 613 alid_devel = 745 alid_prod = 882 
-	  $alidna = 882;
-	  if($_SERVER['HTTP_HOST'] == '192.168.0.31:56'){
-	  	$alidna = 610;
-	  }
+          $alidna = 882;
+          if($_SERVER['HTTP_HOST'] == '192.168.0.31:56'){
+            $alidna = 610;
+          }
           $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
 
           // Auto-generate Formulir Rujukan/Konsul Internal Rawat Jalan (hanya jika ada data konsul/rujuk internal di temp_soap_data)
           $this->save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $parseSubjective, $parseObjective, $parseAlergi, $parseSubjectiveOther);
+
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          // Auto-generate dokumen kelengkapan SATUSEHAT (FSMIX00028) dari data SOAP
+          $this->save_askepSatusehatRajal($base, $regpid, $pid, $subjective, $assesment, $planning);
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
         }
         else if ( $tipe_soap == 'perawat' )
@@ -10058,6 +10261,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           ### PARSING SUBJECTIVE
           # GET CONTENT BETWEEN CERTAIN TAGS
           $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          $cchpi_ss = getContents($r->fields['subjective'],'[CCHPI_SS]','[/CCHPI_SS]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
           $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
           $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
           $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
@@ -10070,6 +10276,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $exist = true;
             $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
           }
+
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          if ( isset($cchpi_ss[0]) && trim($cchpi_ss[0]) != '' )
+          {
+            $exist = true;
+            $sub['cc_hpi_ss'] = array('data_cc_hpi_ss' => trim($cchpi_ss[0]));
+          }
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
           if ( isset($pmh[0]) )
           {
@@ -10951,6 +11165,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           ### PARSING SUBJECTIVE
           # GET CONTENT BETWEEN CERTAIN TAGS
           $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          $cchpi_ss = getContents($r->fields['subjective'],'[CCHPI_SS]','[/CCHPI_SS]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
           $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
           $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
           $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
@@ -10963,6 +11180,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $exist = true;
             $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
           }
+
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          if ( isset($cchpi_ss[0]) && trim($cchpi_ss[0]) != '' )
+          {
+            $exist = true;
+            $sub['cc_hpi_ss'] = array('data_cc_hpi_ss' => trim($cchpi_ss[0]));
+          }
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
           if ( isset($pmh[0]) )
           {
@@ -11409,7 +11634,11 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
       while ( !$r->EOF )
       {
-        if ( $r->fields['data_id'] && ($r->fields['tipe'] != 'alg' && $r->fields['tipe'] != 'icd') )
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+        // 'keluhan_ss' ikut dikecualikan seperti 'alg' & 'icd': barisnya punya data_id, tapi bukan
+        // order penunjang. Kalau masuk ke bucket ORDERLIST, isinya ikut tertulis ke kolom Instruksi.
+        if ( $r->fields['data_id'] && ($r->fields['tipe'] != 'alg' && $r->fields['tipe'] != 'icd' && $r->fields['tipe'] != 'keluhan_ss') )
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
         {
           $data[$r->fields['grup']]['ORDERLIST'][$r->fields['tipe']][] = $r->fields['data_text'] . "\n";
         }
@@ -12632,6 +12861,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
 				$list_mandatory->moveNext();
 		  }
+
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+			// Keluhan Utama SNOMED CT & Prognosis Term sengaja tidak didaftarkan di list_konten_soap
+			// (biar tidak ikut jadi field mandatory saat simpan SOAP), jadi diambil manual di sini
+			$subjective['CCHPI_SS']      = getContents($r->fields['subjective'], '[CCHPI_SS]', '[/CCHPI_SS]');
+			$assesment['PROGNOSIS_CODE'] = getContents($r->fields['assesment'], '[PROGNOSIS_CODE]', '[/PROGNOSIS_CODE]');
+			$assesment['PROGNOSIS_TXT']  = getContents($r->fields['assesment'], '[PROGNOSIS_TXT]', '[/PROGNOSIS_TXT]');
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
 		 }else{
 			 $success = false;
