@@ -25609,9 +25609,19 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     } else if($excel == 'csv'){
     	$this->no_format_money = true;
      	header('content-type: application/vnd.ms-excel');
-    	header('Content-Disposition: attachment; filename=laporan_ppn_keluaran.csv');
-    	$tpl = $base->_get_tpl('laporan_ppn_keluaran_csv1.html');
-     	$tpl2 = $base->_get_tpl('laporan_ppn_keluaran_csv2.html');
+    	// PF-247941-TC107353-laporan_pajak_excel[AI] START
+    	// export CSV PPN Masukan sebelumnya ikut numpang template csv PPN Keluar (kolomnya
+    	// beda jauh), jadi dipisah sesuai template yang dipakai versi print/excel-nya.
+    	if($r_type=='2' || $r_type=='3'){
+    		header('Content-Disposition: attachment; filename=laporan_ppn_masukan.csv');
+    		$tpl = $base->_get_tpl('laporan_ppn_masukan_csv1.html');
+     		$tpl2 = $base->_get_tpl('laporan_ppn_masukan_csv2.html');
+    	}else{
+    		header('Content-Disposition: attachment; filename=laporan_ppn_keluaran.csv');
+    		$tpl = $base->_get_tpl('laporan_ppn_keluaran_csv1.html');
+     		$tpl2 = $base->_get_tpl('laporan_ppn_keluaran_csv2.html');
+    	}
+    	// PF-247941-TC107353-laporan_pajak_excel[AI] END
     }
 
     $sql    = "SELECT description,default_account 
@@ -25621,7 +25631,15 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                     ORDER BY description";
     $rs     = $base->dbquery($sql);
     $accountdesc    = $rs->fields['description'];
-    
+
+    // MY_PPN_WO & MY_PPN_MASUK_NEW tidak punya row asli di gl_default_coa (hanya label
+    // hardcode di dropdown sub_laporan_pajak()), jadi $accountdesc selalu kosong untuk
+    // kode ini. Hardcode label-nya di sini biar {ACCOUNT} di print/excel tetap terisi.
+    if($account == 'MY_PPN_WO'){
+      $accountdesc = 'PPN Keluaran Penjualan Asset';
+    }else if($account == 'MY_PPN_MASUK_NEW'){
+      $accountdesc = 'PPN Masukan NEW';
+    }
     
     if($account !=''){
    		if($account == 'MY_PPN_MASUK'){
@@ -25978,6 +25996,9 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				 GROUP BY a.gfacode_seq, b.fatname, a.relasi_aset, a.gfaname) x
 			WHERE x.ppn > 0";
 	}
+  
+		$this->info_rs($base, $tpl);
+
 		if($excel == 'csv'){
       		echo $tpl->parsedPage();
       		//echo "\r\n"; // Windows-style newline
