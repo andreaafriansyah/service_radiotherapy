@@ -25544,7 +25544,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 //E: use_db_mirror
 
 
-    if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
+    #if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
 	
     $r_type    = $this->get_var('r_type'); // jenis laporan untuk ppn masukan
 	
