@@ -614,7 +614,7 @@ class inventory_transaction extends inventory
   }/*}}}*/
 
   //$reason: d=delete, u=update resep
-  function delete_resep (&$base, $regpid, $transid, $delete_by, $errtype='text',$reason='d', $is_reuse='f')/*{{{*/
+  function delete_resep (&$base, $regpid, $transid, $delete_by, $errtype='text',$reason='d', $is_reuse='f', $cancel_reason='')/*{{{*/
   {
     //$base->db->debug = false; # DEBUG
 
@@ -663,6 +663,8 @@ class inventory_transaction extends inventory
 
     if($ok) $ok = $base->dbQuery("UPDATE transaksi_backup SET modify_id=$delete_by, modify_time='now()' WHERE kode_trans=$kode");
     if($ok) $ok = $base->dbQuery("UPDATE transaksi_backup SET du='$reason' WHERE kode_trans=$kode");//penanda kalo ini delete, icep 200613
+
+    if($ok && $cancel_reason !== '') $ok = $base->dbQuery("UPDATE transaksi_backup SET cancel_reason=".$base->db->qstr($cancel_reason)." WHERE kode_trans=$kode");
 
     if($ok) $ok = $base->dbQuery("INSERT INTO transaksi_d_backup 
                                     SELECT kode_brg,banyak,jumlah,harga_satuan,embalase,kode_trans,kode_satuan,signa,signa_tambahan,kode_trans_d,
