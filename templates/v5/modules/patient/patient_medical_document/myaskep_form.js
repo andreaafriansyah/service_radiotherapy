@@ -101,7 +101,7 @@ var AskepForm =
       AskepForm.applyDataset(mydata);
 
       /* myTask : ICD 9 CM di Laporan Operasi */
-      if ( is_read_only != 't' ) {
+      if ( typeof is_read_only === 'undefined' || is_read_only != 't' ) {
         var val_1 = $('#tindakan_bedah_1').val(),
             val_2 = $('#tindakan_bedah_2').val(),
             val_3 = $('#tindakan_bedah_3').val(),
