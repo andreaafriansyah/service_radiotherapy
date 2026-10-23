@@ -3170,15 +3170,16 @@ class radiologi extends modules
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
 				END) AS esign_status
+				, COALESCE(a.is_send_wa,0) AS is_send_wa
 				FROM radiologi_order_mst a
 				INNER JOIN regpatient rg ON a.regpid = rg.regpid
 				INNER JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
 				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
 				WHERE a.romid = {$romid_lock}
-				GROUP BY rg.no_reg, ax.edid");
+				GROUP BY rg.no_reg, ax.edid, a.is_send_wa");
 			while (!$rs_lock->EOF)
 			{
-				if ($this->_is_hasil_edit_locked($base, $rs_lock->fields['no_reg'], $romid_lock, $rs_lock->fields['esign_status']))
+				if ($this->_is_hasil_edit_locked($base, $rs_lock->fields['no_reg'], $romid_lock, $rs_lock->fields['esign_status'], $rs_lock->fields['is_send_wa']))
 				{
 					die("<script language='javascript'>alert('Hasil radiologi tidak dapat diedit karena hasil pemeriksaan telah dikirimkan kepada pasien.');window.history.back();</script>");
 				}
@@ -7631,7 +7632,7 @@ class radiologi extends modules
 		$user_kirim_pasien= $rs->fields['user_kirim_pasien']  ;
 		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
 		$onclick_edit = '';
-		if ($this->_is_hasil_edit_locked($base, $rs->fields['no_reg'], $rs->fields['romid'], $rs->fields['esign_status']))
+		if ($this->_is_hasil_edit_locked($base, $rs->fields['no_reg'], $rs->fields['romid'], $rs->fields['esign_status'], $rs->fields['is_send_wa']))
 		{
 			$onclick_edit = 'onclick="alert(\'Hasil radiologi tidak dapat diedit karena hasil pemeriksaan telah dikirimkan kepada pasien.\');return false;"';
 		}
@@ -9565,6 +9566,7 @@ class radiologi extends modules
   public function _is_hasil_edit_locked($base, $no_reg, $romid, $esign_status)/*{{{*/
   {
     if ($esign_status != 2 || $no_reg == '') return false;
+    if (intval($is_send_wa) != 1) return false;
     return file_exists($base->kcfg['basedir'].'hasil_penunjang/RAD_'.$no_reg.'_'.intval($romid).'.pdf');
   }/*}}}*/
   // PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
