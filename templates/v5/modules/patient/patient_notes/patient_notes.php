@@ -1853,6 +1853,105 @@
       die(json_encode($data));
     }
 
+    // PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] START
+    /*
+     * Keluhan Utama SNOMED CT yang sudah diinput supaya tetap "tertinggal" di form SOAP,
+     * perilakunya disamakan dengan Tanda Vital (TTV) yang selalu ditarik ulang per registrasi.
+     *
+     * Urutan sumber data:
+     *   1. temp_soap_data (tipe 'keluhan_ss') -> draft SOAP yang belum disimpan, paling update
+     *   2. kalau draft kosong (SOAP sudah disimpan, temp sudah dihapus) -> tag [CCHPI_SS] pada
+     *      SOAP terakhir di registrasi yang sama (ops_diagnosa / kunjungan_dokter)
+     *
+     * Balikan dibuat sama persis dengan sub_getTempSoapData ({data_id, data_text}) supaya bisa
+     * langsung dipakai modal Keluhan SNOMED CT di patient_notes.js tanpa penyesuaian lain.
+     */
+    public function sub_getKeluhanSnomedSoap($base)
+    {
+      $regpid = $this->get_var('regpid', '', 'int');
+
+      if ( !$regpid )
+        die(json_encode(array('success'=>false, 'msg'=>'REGPID cannot be NULL')));
+
+      $user = $this->S['userdata']->pid;
+      $data = array();
+
+      // 1. draft yang masih tersimpan di temp_soap_data
+      $rs_temp = $base->dbQuery("SELECT data_id, data_text
+                                 FROM temp_soap_data
+                                 WHERE tipe = 'keluhan_ss' AND regpid = $regpid AND user_id = $user
+                                 ORDER BY tsdid");
+
+      while ( $rs_temp && !$rs_temp->EOF )
+      {
+        $data[] = array(
+          'data_id'   => $rs_temp->fields['data_id'],
+          'data_text' => $rs_temp->fields['data_text'],
+        );
+        $rs_temp->moveNext();
+      }
+
+      if ( count($data) > 0 )
+        die(json_encode(array('success'=>true, 'data'=>$data)));
+
+      // 2. SOAP terakhir yang sudah tersimpan di registrasi ini
+      $is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid");
+
+      if ( $is_inpatient == 't' )
+        $subjective = $base->dbGetOne("SELECT subjective FROM kunjungan_dokter
+                                       WHERE regpid = $regpid AND subjective LIKE '%[CCHPI_SS]%'
+                                       ORDER BY kdid DESC LIMIT 1");
+      else
+        $subjective = $base->dbGetOne("SELECT subjective FROM ops_diagnosa
+                                       WHERE regpid = $regpid AND subjective LIKE '%[CCHPI_SS]%'
+                                       ORDER BY odid DESC LIMIT 1");
+
+      if ( !$subjective )
+        die(json_encode(array('success'=>true, 'data'=>array())));
+
+      // isi tag berupa baris-baris "<kode SNOMED> - <nama keluhan>"
+      $kode_urut = array();
+
+      foreach ( explode("\n", $this->_getSoapTag($subjective, 'CCHPI_SS')) as $baris )
+      {
+        $baris = trim($baris);
+        if ( $baris == '' ) continue;
+
+        $kode = preg_replace('/[^0-9]/', '', substr($baris, 0, strpos($baris . ' - ', ' - ')));
+        if ( $kode != '' ) $kode_urut[] = $kode;
+      }
+
+      if ( count($kode_urut) == 0 )
+        die(json_encode(array('success'=>true, 'data'=>array())));
+
+      // mkid di-resolve sekali untuk semua kode (data_id temp_soap_data bertipe integer,
+      // sedangkan kode SNOMED bisa melebihi jangkauan integer)
+      $rs_mk = $base->dbQuery("SELECT mkid, code::text AS code,
+                                      COALESCE(code::text,'') || ' - ' || COALESCE(ket_keluhan,'') AS value
+                               FROM mst_keluhan
+                               WHERE code::text IN ('" . implode("','", $kode_urut) . "')");
+
+      $keluhan = array();
+
+      while ( $rs_mk && !$rs_mk->EOF )
+      {
+        $keluhan[$rs_mk->fields['code']] = array(
+          'data_id'   => $rs_mk->fields['mkid'],
+          'data_text' => $rs_mk->fields['value'],
+        );
+        $rs_mk->moveNext();
+      }
+
+      // urutan mengikuti isi SOAP, bukan urutan hasil query
+      foreach ( $kode_urut as $kode )
+      {
+        if ( isset($keluhan[$kode]) ) $data[] = $keluhan[$kode];
+      }
+
+      die(json_encode(array('success'=>true, 'data'=>$data)));
+    }
+    // PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] END
+
     /*
      * Ambil isi satu tag SOAP (mis. [CCHPI]...[/CCHPI]) dari string hasil _parseDataSOAP().
      * Mengembalikan string kosong kalau tag tidak ada.
