@@ -1738,6 +1738,7 @@ $findLatestSOAP->moveNext();
 				'data_json' => $data_json,
 				'tanggal'   => 'NOW()',
 				'create_id' => $_SESSION['userdata']->pid,
+				'modify_id' => $_SESSION['userdata']->pid,
 				'is_final'  => 't'
 			);
 		

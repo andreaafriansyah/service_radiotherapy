@@ -149,9 +149,17 @@ var OTLabor = {
       NewWindow('index.php?mod=radiologi_list_order_edit_tindakan&romid='+idorder+'&regpid='+regpid+'&{sid}', 'p_eksp_cl', 1024, 768, 'yes'); return false;
     });
 
+    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+    // View Hasil (dokumen ekspertise cathlab dari viewer Sentra, via modul radiologi), tampil jika tindakan ber-flag ekspertise
+    $(document).off('click', 'a#idBtnClHasil').on('click', 'a#idBtnClHasil', function(){
+      var idorder = $(this).attr('data-idorder');
+      NewWindow('index.php?mod=radiologi_no_header&cmd=view_hasil_cathlab&romid='+idorder+'&{sid}', 'p_hasil_cl', 1024, 768, 'yes'); return false;
+    });
+    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+
     // View PACS
     $(document).off('click', 'a#idBtnClPacs').on('click', 'a#idBtnClPacs', function(){
-      _padNoOrder($(this).attr('data-idorder'));
+      var idorder = _padNoOrder($(this).attr('data-idorder'));
       NewWindow('index.php?mod=cek_radiologi_result_nh&view_gambar=yes&romid='+idorder+'&{sid}', 'p_pacs_cl', 1024, 768, 'yes'); return false;
     });
 
@@ -396,7 +404,10 @@ var OTLabor = {
 				{ defaultContent:'' },
 				{ defaultContent:'' },
 				{ defaultContent:'' },
+				{ defaultContent:'' },
+				// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: tambah 1 kolom Realisasi Tindakan
 				{ defaultContent:'' }
+				// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 			],
 
 			"columnDefs": [
@@ -413,7 +424,9 @@ var OTLabor = {
 
 				{
 					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]: kolom Tindakan (list semua tindakan diorder) cuma relevan utk Cathlab & Endoskopi
-					"targets": [ 3 ],
+					// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: kolom 3 = Realisasi Tindakan, kolom 4 = Rencana Tindakan
+						"targets": [ 3, 4 ],
+						// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 					"visible": (typetab == 'CL' || typetab == 'Endoscopy')
 				},
 
@@ -445,6 +458,15 @@ var OTLabor = {
 							var tplClPacs = $($.parseHTML(tplBtnClPacs.innerHTML.trim())).attr(attrCl);
 
 							btnHtml += tplClLabel[0].outerHTML + tplClEksp[0].outerHTML + tplClBuatEksp[0].outerHTML + tplClPacs[0].outerHTML;
+
+							// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+							// tombol View Hasil hanya jika ada tindakan ber-flag ekspertise pada order ini
+							if (has_eksp_flag == 't')
+							{
+								var tplClHasil = $($.parseHTML(tplBtnClHasil.innerHTML.trim())).attr(attrCl);
+								btnHtml += tplClHasil[0].outerHTML;
+							}
+							// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 						}
 
 						// tombol khusus Endoskopi, reuse endpoint radiotherapy dgn romid diberi prefix 'E'
@@ -469,7 +491,9 @@ var OTLabor = {
 
 						return btnHtml;
 					},
-					"targets": [10],
+					// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: geser 1 kolom krn tambah kolom Realisasi Tindakan
+						"targets": [11],
+						// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 					"visible": (typetab == 'CL' || typetab == 'Endoscopy')
 					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END
 				},
@@ -498,11 +522,15 @@ var OTLabor = {
 		      				: tpl1[0].outerHTML;
 		      		},
 
-		      		"targets": [11]
+		      		// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: geser 1 kolom krn tambah kolom Realisasi Tindakan
+			      		"targets": [12]
+			      		// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 		    	},
 
 		    	// set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
-	      	{ className: "text-center", "targets": [1, 2, 5, 8, 10, 11] }
+	      	// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: indeks digeser 1 utk kolom setelah Tindakan
+		      	{ className: "text-center", "targets": [1, 2, 6, 9, 11, 12] }
+		      	// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 		    ],
 		});
 	},

@@ -258,6 +258,143 @@ var NurseWorklist = {
 			return false;*/
 		});
 
+		// show episode of care form
+		$('#table_out').off('click', '#inputEpisodeOfCare').on('click', '#inputEpisodeOfCare', function(){
+			var regpid = $(this).attr('data-regpid');
+			// FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] START
+			var pid = $(this).attr('data-pid');
+			$('#eoc_pid').val(pid);
+			// FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] END
+			NurseWorklist.getEpisodeOfCare(regpid);
+			return false;
+		});
+
+		/* toggle jenis EOC */
+		$(document).off('change', '#eoc_jenis').on('change', '#eoc_jenis', function(){
+			var jenis = $(this).val();
+
+			if (jenis) {
+				$('#sec_eoc_include').show();
+			} else {
+				$('#sec_eoc_include').hide();
+				$('input[name="eoc_include"][value="f"]').prop('checked', true).trigger('change');
+			}
+		});
+
+		// BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+		$(document).off('click', '#btnEocReport').on('click', '#btnEocReport', function(){
+			var norm  = $('#eoc_patient_rm').text().trim();
+			var jenis = $('#eoc_jenis').val();
+			var pad   = function(n){ return (n < 10 ? '0' : '') + n; };
+			var today = new Date();
+			var lastY = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
+			var fmt   = function(d){ return pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + '-' + d.getFullYear(); };
+			var url   = 'index.php?mod=satusehat_episodeofcare_report';
+			url += '&tgl1=' + encodeURIComponent(fmt(lastY));
+			url += '&tgl2=' + encodeURIComponent(fmt(today));
+			if (norm && norm !== '—') url += '&norm=' + encodeURIComponent(norm);
+			if (jenis) url += '&jenis=' + encodeURIComponent(jenis);
+			popFullScreen2(url);
+			return false;
+		});
+		// BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
+
+		/* submit episode of care */
+		$(document).off('click', '#submit_formEpisodeOfCare').on('click', '#submit_formEpisodeOfCare', function(){
+			var include = $('input[name="eoc_include"]:checked').val();
+			var regpid  = $('#eoc_regpid').val();
+			var jenis   = $('#eoc_jenis').val();
+
+			if (include === $('#eoc_initial_include').val() && jenis == $('#eoc_initial_jenis').val()) {
+				NurseWorklist.closeModal();
+				return false;
+			}
+
+			if ( include === 't' ) {
+				if ( !jenis ) {
+					$.bigBox({
+						title   : 'Pilih Jenis',
+						content : 'Silakan pilih jenis episode perawatan terlebih dahulu',
+						color   : '#E43C3A',
+						icon    : 'fa fa-warning shake animated'
+					});
+					return false;
+				}
+				NurseWorklist.saveEpisodeOfCare(regpid, jenis);
+			} else {
+				NurseWorklist.removeEpisodeOfCare(regpid);
+			}
+			return false;
+		});
+
+		// BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+		/* tutup episode (dari panel histori) */
+		$(document).off('click', '.eoc-close-episode').on('click', '.eoc-close-episode', function(){
+			var eocid  = $(this).attr('data-eocid');
+			var regpid = $('#eoc_regpid').val();
+
+			// modal Bootstrap (#myModal) nge-enforce focus balik ke dirinya sendiri tiap ada
+			// elemen di luar dia yang di-focus (termasuk pas buka dropdown native <select>
+			// milik Swal, karena Swal popup di-append ke body, bukan anak #myModal) -
+			// akibatnya dropdown status ke-close lagi sesaat setelah dibuka. Matikan
+			// enforce-focus sementara selama dialog Swal ini tampil.
+			$(document).off('focusin.bs.modal');
+
+			Swal.fire({
+				title              : 'Tutup Episode',
+				html               : '<div style="text-align: left;">'
+					+ '<label style="display:block; font-size:13px; margin:10px 0 4px;">Status Penutup</label>'
+					+ '<select id="swal_eoc_status" class="swal2-select" style="display:flex; width:100%; margin:0; box-sizing:border-box;">'
+					+   '<option value="">-- Pilih Status --</option>'
+					+   '<option value="2">Selesai</option>'
+					+   '<option value="3">Dibatalkan</option>'
+					+ '</select>'
+					+ '<label style="display:block; font-size:13px; margin:10px 0 4px;">Alasan <span style="color: #999;">(opsional)</span></label>'
+					+ '<textarea id="swal_eoc_alasan" class="swal2-textarea" style="display:flex; width:100%; margin:0; box-sizing:border-box;" rows="3" placeholder="Contoh: kondisi pasien membaik, menunggu jadwal kontrol berikutnya..."></textarea>'
+					+ '</div>',
+				showCancelButton   : true,
+				confirmButtonText  : 'Simpan',
+				cancelButtonText   : 'Batal',
+				focusConfirm       : false,
+				preConfirm         : function () {
+					var status = $('#swal_eoc_status').val();
+					if (!status) {
+						Swal.showValidationMessage('Pilih status penutup episode terlebih dahulu');
+						return false;
+					}
+					return {status: status, alasan: $.trim($('#swal_eoc_alasan').val())};
+				}
+			}).then(function (res) {
+				if (!res.value) return;
+
+				$.ajax({
+					url      : 'index.php?mod=satusehat_episodeofcare',
+					data     : {cmd: 'close_episodeofcare', eocid: eocid, status: res.value.status, alasan: res.value.alasan, JWT: _JWT},
+					type     : 'GET',
+					dataType : 'JSON',
+					success  : function(data){
+						if (data.status === 'expired') {
+							getToken(_JWT, 'NurseWorklist', 'getEpisodeOfCareTimeline', {regpid: regpid});
+							return false;
+						}
+						if (data.status === 'ok' && data.success) {
+							NurseWorklist.getEpisodeOfCareTimeline(regpid);
+							NurseWorklist.updateDatatable('out');
+						} else {
+							Swal.fire('Gagal', data.message || 'Gagal menutup episode', 'error');
+						}
+					},
+					error: function() {
+						Swal.fire('Gagal', 'Gagal menutup episode', 'error');
+					},
+					async: false,
+					cache: false
+				});
+			});
+			return false;
+		});
+		// BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
+
 		/* input vital sign */
 		$(document).off('click', '#inputTtv').on('click', '#inputTtv', function(){
 			insertToPatientVitalSigns($('input[id=ttv-val]'), true);
@@ -752,13 +889,18 @@ var NurseWorklist = {
 	      		var tpl 		= $.parseHTML(tplBtnInputVitalSign.innerHTML.trim());
 	      		
 	      		if ( regpid.length > 0 && regpid!='NULL') {
-	      			tpl = $(tpl).attr({'data-regpid': regpid, 'data-pid': pid, 'data-genid': genid, 'data-regseq': regseq});
+	      			var $tpl   = $(tpl).attr({'data-regpid': regpid, 'data-pid': pid, 'data-genid': genid, 'data-regseq': regseq});
+	      			var btnVs  = $tpl.filter('#inputVitalSign')[0];
+	      			var btnEoc = $tpl.filter('#inputEpisodeOfCare')[0];
+	      			var out    = '';
+
 	      			if ( genid > 0 ) {
-	      				tpl = tpl[0].outerHTML + '&nbsp;<a rel="tooltip" title="Vital signs has filled"><i class="fa fa-check"></i></a>';
+	      				out = btnVs.outerHTML + '&nbsp;<a rel="tooltip" title="Vital signs has filled"><i class="fa fa-check"></i></a>';
 	      			} else {
-	      				tpl = tpl[0].outerHTML;
+	      				out = btnVs.outerHTML;
 	      			}
-	      			return tpl;
+	      			if (btnEoc && row[21] === 't') out += '&nbsp;' + btnEoc.outerHTML;
+	      			return out;
 	      		}
 	      	} // end render
 	      },
@@ -1100,6 +1242,244 @@ var NurseWorklist = {
 				});
   		}
   	});
+  },
+
+   getEpisodeOfCare: function(regpid) {
+    NurseWorklist.openModal('tplFormEpisodeOfCare');
+    $('#myModal .modal-dialog').css({width: '90vw', 'max-width': '90vw'});
+    $('#eoc_regpid').val(regpid);
+
+	NurseWorklist.getEpisodeOfCareTimeline(regpid);
+
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'get_active_episodeofcare', regpid: regpid, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      success  : function(eocData){
+        if (eocData.status === 'expired') {
+          getToken(_JWT, 'NurseWorklist', 'getEpisodeOfCare', {regpid: regpid});
+          return false;
+        }
+
+        var did    = eocData.did;
+        var hasEoc = eocData.data !== undefined;
+
+        if (eocData.patient) {
+          $('#eoc_patient_name').text(eocData.patient.name || '—');
+          $('#eoc_patient_rm').text(eocData.patient.no_rm || '—');
+          $('#eoc_patient_usia').text(eocData.patient.usia !== null ? eocData.patient.usia + ' thn' : '—');
+        }
+        $('#eoc_initial_include').val(hasEoc ? 't' : 'f');
+        $('#eoc_initial_jenis').val(hasEoc && eocData.data ? eocData.data.jenis : '');
+        // FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] START
+        $('#eoc_has_active').val(hasEoc ? 't' : 'f');
+        // FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] END
+
+        if (hasEoc) {
+          $('input[name="eoc_include"][value="t"]').prop('checked', true).trigger('change');
+        }
+
+        $.ajax({
+          url      : 'index.php?mod=satusehat_episodeofcare',
+          data     : {cmd: 'get_episodeofcare_types', did: did, JWT: _JWT},
+          type     : 'GET',
+          dataType : 'JSON',
+          success  : function(typesData){
+            if (typesData.status === 'error' || !typesData.data || typesData.data.length === 0) {
+              $('input[name="eoc_include"]').prop('disabled', true);
+              $('#submit_formEpisodeOfCare').prop('disabled', true);
+              $('#formEpisodeOfCare fieldset').append(
+                '<p class="text-muted"><small>Poli ini tidak mendukung Episode Perawatan.</small></p>'
+              );
+              return;
+            }
+
+            var $select = $('#eoc_jenis');
+            $select.find('option:not(:first)').remove();
+            $.each(typesData.data, function(i, item){
+              // FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] START
+              var $opt = $('<option>').val(item.mteocid).text(item.display).attr('data-code', item.code);
+              // FT-234448-Melakukan_penyesuaian_terhadap_EOC[AI] END
+              if (hasEoc && eocData.data && item.mteocid == eocData.data.jenis) {
+                $opt.prop('selected', true);
+              }
+              $select.append($opt);
+            });
+            if (hasEoc) $('#eoc_jenis').trigger('change');
+          },
+          error: function() {}
+        });
+      },
+      error: function() {}
+    });
+  },
+
+  saveEpisodeOfCare: function(regpid, jenis, is_new, alasan) {
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'save_episodeofcare', regpid: regpid, jenis: jenis, is_new: is_new || 'f', alasan: alasan || '', JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      beforeSend: function() {
+        NurseWorklist.openModal(tplModalLoading);
+      },
+      complete: function() {
+        NurseWorklist.closeModal();
+      },
+      success  : function(data){
+        if (data.status === 'expired') {
+          getToken(_JWT, 'NurseWorklist', 'saveEpisodeOfCare', {regpid: regpid, jenis: jenis, is_new: is_new, alasan: alasan});
+          return false;
+        }
+        if (data.success) {
+          NurseWorklist.updateDatatable('out');
+        } else {
+          alert('Gagal menyimpan Episode of Care');
+        }
+      },
+      error: function() {
+        alert('Gagal menyimpan Episode of Care');
+      },
+      async: false,
+      cache: false
+    });
+  },
+
+  removeEpisodeOfCare: function(regpid) {
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'remove_episodeofcare', regpid: regpid, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      beforeSend: function() {
+        NurseWorklist.openModal(tplModalLoading);
+      },
+      complete: function() {
+        NurseWorklist.closeModal();
+      },
+      success  : function(data){
+        if (data.status === 'expired') {
+          getToken(_JWT, 'NurseWorklist', 'removeEpisodeOfCare', {regpid: regpid});
+          return false;
+        }
+        if (data.success) {
+          NurseWorklist.updateDatatable('out');
+        } else {
+          alert('Gagal menghapus Episode of Care');
+        }
+      },
+      error: function() {
+        alert('Gagal menghapus Episode of Care');
+      },
+      async: false,
+      cache: false
+    });
+  },
+
+  getEpisodeOfCareTimeline: function(regpid) {
+    var $container   = $('#eoc_timeline_container');
+    var $placeholder = $('#eoc_timeline_placeholder');
+    $container.html('<p class="text-center"><i class="fa fa-spinner fa-spin"></i></p>').show();
+    $placeholder.hide();
+
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'get_episodeofcare_timeline', regpid: regpid, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      success  : function(data) {
+        var rows = $.grep(data.data || [], function(row) { return row.status == 0; });
+
+        $container.empty();
+
+        if (rows.length === 0) {
+          $container.hide();
+          $placeholder.text('Belum ada riwayat episode perawatan aktif.').show();
+          return;
+        }
+
+        var statusMap = {0: 'Active', 1: 'OnHold', 2: 'Done', 3: 'Cancelled', 4: 'Waitlist', 5: 'Planned'};
+        var currentRegpid = $('#eoc_regpid').val();
+        var seenJenis = {};
+        $.each(rows, function(i, row) {
+          var label = statusMap[row.status] || String(row.status);
+          var $item = $('<div class="rtel-item" style="margin-bottom:12px; border:1px solid #ddd; border-radius:4px; overflow:hidden;">'
+            + '</div>').data('eocid', row.eocid);
+          // entry pertama (paling baru) tiap jenis yang statusnya belum closed dapet tombol Tutup
+          var isLatestOfJenis = !seenJenis[row.jenis];
+          seenJenis[row.jenis] = true;
+          var canClose = isLatestOfJenis && row.status != 2 && row.status != 3;
+          var btnClose = canClose
+            ? '<button type="button" class="btn btn-xs btn-default eoc-close-episode" data-eocid="' + row.eocid + '" style="margin-left:8px; padding:0px 6px; font-size:10px;">Tutup Episode</button>'
+            : '';
+          var jenisLabel = row.jenis_display ? (' &mdash; ' + row.jenis_display) : '';
+          var $header = $('<div style="padding:6px 10px; background:#f5f5f5; border-bottom:1px solid #ddd; display:flex; justify-content:space-between; align-items:center;">'
+            + '<span><strong style="font-size:12px;">Episode #' + row.eocid + jenisLabel + ' &mdash; ' + label + '</strong>' + btnClose + '</span>'
+            + '<span style="color:#999; font-size:11px;">' + row.create_at + '</span>'
+            + '</div>');
+          var $body = $('<div style="padding:6px 10px; font-size:12px;"></div>');
+          $item.append($header).append($body);
+          $container.append($item);
+          NurseWorklist.getEpisodeOfCareLog(row.eocid, $body, currentRegpid);
+        });
+      },
+      error: function() {}
+    });
+  },
+  // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
+
+  getEpisodeOfCareLog: function(eocid, $body, currentRegpid) {
+    $body.html('<i class="fa fa-spinner fa-spin"></i>');
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'get_episodeofcare_log', eocid: eocid, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      success  : function(data) {
+        $body.empty();
+        if (!data.data || data.data.length === 0) {
+          $body.text('Belum ada kunjungan.');
+          $body.data('loaded', true);
+          return;
+        }
+        var html = '<table style="width:100%; border-collapse:collapse; font-size:12px;">'
+          + '<thead><tr>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">#</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">Tanggal</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">No. Reg</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">Dokter</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">Status</th>'
+          + '</tr></thead><tbody>';
+        $.each(data.data, function(i, row) {
+          var isCurrent = String(row.regpid) === String(currentRegpid);
+          var isActive  = row.is_discharged !== 't';
+          var rowStyle  = isCurrent
+            ? 'border-left:3px solid #28a745; background:#f0fff4;'
+            : (isActive ? 'border-left:3px solid #28a74540; background:#f9fffe;' : '');
+          var statusBadge = isActive
+            ? '<span style="background:#28a745; color:#fff; padding:1px 6px; border-radius:3px;">Aktif</span>'
+            : '<span style="background:#6c757d; color:#fff; padding:1px 6px; border-radius:3px;">Selesai</span>';
+          var noReg = row.no_reg
+            ? '<a href="index5.php#m/patient/patient_dashboard/?pid=' + row.pid + '&regpid=' + row.regpid + '&regnum=' + row.no_reg + '" target="_blank">' + row.no_reg + '</a>'
+            : '-';
+          var currentBadge = isCurrent
+            ? ' <span style="background:#155724; color:#fff; padding:1px 5px; border-radius:3px; font-size:10px;">&larr; ini</span>'
+            : '';
+          html += '<tr style="' + rowStyle + '">'
+            + '<td style="padding:4px 6px;">' + (row.eocno || '-') + '</td>'
+            + '<td style="padding:4px 6px;">' + (row.tgl_kunjungan || '-') + '</td>'
+            + '<td style="padding:4px 6px;">' + noReg + currentBadge + '</td>'
+            + '<td style="padding:4px 6px;">' + (row.nama_dokter || '-') + '</td>'
+            + '<td style="padding:4px 6px;">' + statusBadge + '</td>'
+            + '</tr>';
+        });
+        html += '</tbody></table>';
+        $body.html(html);
+        $body.data('loaded', true);
+      },
+      error: function() { $body.text('Gagal memuat kunjungan.'); }
+    });
   },
 
   centerModal: function () {

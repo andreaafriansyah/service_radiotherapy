@@ -1121,6 +1121,9 @@ class view_bill extends kasir
     $sql = "SELECT b.pid, b.ifirm_id, b.fgid,bprid, a.regpid, bphid, bill_id, hcid, amount, numcount, discount, real_amount, potongan, cost_dr,cost_jp,cost_other
       ,sales_rs,cost_dr_orig,cost_jp_orig,cost_other_orig,sales_rs_orig,amount_other,amount_tax,skb_amount, jml_masuk_paket, harga_masuk_paket,discount_wajib_bayar,sales_bahp,sales_bahp_orig,kso, kso_orig 
       ,a.from_regpid
+      -- BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
+      ,a.title
+      -- BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
       FROM bill_patient_row a 
       JOIN regpatient b ON a.regpid = b.regpid
       LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id
@@ -1177,12 +1180,24 @@ class view_bill extends kasir
           break;
         case 16: //obat apotek
         case 40: //obat ruangan
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
+          // baris retur: bill_id berisi gltid retur (bukan kode_trans_d), jangan diproses agar tidak salah update transaksi_d
+          if (strtolower(trim($rsu->fields['title'])) == 'retur')
+            break;
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
           $sql_now = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
           $base->dbquery($sql_now);
           $myhcid_obat = $my_bprid[$rsu->fields['bprid']];
           $sql = "SELECT get_bill_price_braw(a.bphid, a.bill_id, $myhcid_obat , a.title, b.ifirm_id, a.bphid_type, (SELECT i.ttid FROM person i WHERE i.pid=d.kode_dr), COALESCE(ee.fgid,1), a.input_date, a.regpid) FROM bill_patient_row a, regpatient b LEFT JOIN insurance_firm ee ON (b.ifirm_id=ee.ifirm_id), transaksi_d c, transaksi d WHERE a.regpid=b.regpid AND a.bprid={$rsu->fields['bprid']} AND a.bill_id=c.kode_trans_d AND c.kode_trans=d.kode_trans";
           $tarif_obat = floatval($base->dbGetOne($sql));
-          $sqlu[] = "UPDATE transaksi_d SET jumlah=$tarif_obat, harga_satuan=($tarif_obat/banyak) WHERE kode_trans_d={$rsu->fields['bill_id']}";
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
+          // get_bill_price_braw untuk obat return harga PER SATUAN (selling * isikecil + embalase / banyak),
+          // jadi jumlah = tarif * banyak dan harga_satuan = tarif dikurangi porsi embalase per satuan
+          $sqlu[] = "UPDATE transaksi_d
+                     SET jumlah = ($tarif_obat * banyak),
+                         harga_satuan = ($tarif_obat - (COALESCE(embalase, 0) / banyak))
+                     WHERE kode_trans_d={$rsu->fields['bill_id']} AND banyak <> 0";
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
 
           break;
         case 48: //rehab medik
@@ -1635,7 +1650,10 @@ class view_bill extends kasir
 		$inap = $base->dbGetOne("select is_inpatient FROM regpatient WHERE regpid='".$regpid."'");
 
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-		$is_penjamin_inhealt = ($this->get_patient_fgid($base, $regpid) == 3);
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+		// cek penjamin pertama & penjamin COB
+		$is_penjamin_inhealt = $this->is_penjamin_inhealt($base, $regpid);
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 		$param_is_inhealt = $is_penjamin_inhealt ? '&is_inhealt=t' : '';
 		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
 
@@ -2368,7 +2386,10 @@ class view_bill extends kasir
 			// END - diskon promo (untuk yang belum save draft)
 						
 			// untuk yang dari tombol set diskon
-            if($from_set_disc == 1 && $total_harga != 0)
+            // BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+            // baris diskon campuran ('c') diatur dari modul pasien, tidak boleh ditimpa set diskon kasir
+            if($from_set_disc == 1 && $total_harga != 0 && $bill_type != 'c')
+            // BG-245872-TC105634-jurnal_diskon_campuran[AI] END
             {
                 if($set_disc_type == 'disc_total')
                 {
@@ -2496,6 +2517,9 @@ class view_bill extends kasir
 				'UNIT'				=> floatval($rs->fields['numcount']),
 				'THARGA'			=> $total_harga,
 				'DISCOUNT_TYPE'		=> $bill_type,
+				// BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+				'OPT_DISC_CAMPURAN'	=> ($bill_type == 'c') ? '<option value="c">Discount Campuran</option>' : '',
+				// BG-245872-TC105634-jurnal_diskon_campuran[AI] END
 				'DISCOUNT_P'		=> $discount_p, 
 				'DISCOUNT_RP'		=> $discount,
 				'DISCOUNT_RP_ORIG'	=> $discount_orig,
@@ -2676,14 +2700,25 @@ class view_bill extends kasir
 
 									 
 		   if($bprid){
-			$sql = "SELECT 
-        				COALESCE(bpr.from_regpid, bpr.regpid) AS regpids,
-        				bpr.amount_tax AS amount_tax_bpr,
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+			// asal item = registrasi paling awal di riwayat merge (merge > 1x), fallback ke from_regpid / regpid
+			$sql = "SELECT
+        				x.regpids,
+        				x.amount_tax_bpr,
         				rp.is_inpatient AS pasien_rawat_inap,
         				rp.current_dept_nr AS cek_dept
-    				FROM bill_patient_row bpr
-    				LEFT JOIN regpatient rp ON rp.regpid = COALESCE(bpr.from_regpid, bpr.regpid)
-    				WHERE bpr.bprid = $bprid";
+    				FROM (
+    					SELECT COALESCE((SELECT m.regpid_asal
+    									FROM bill_patient_row_merge m
+    									WHERE m.bprid = bpr.bprid
+    									ORDER BY m.bprmid
+    									LIMIT 1), bpr.from_regpid, bpr.regpid) AS regpids,
+    						bpr.amount_tax AS amount_tax_bpr
+    					FROM bill_patient_row bpr
+    					WHERE bpr.bprid = $bprid
+    				) x
+    				LEFT JOIN regpatient rp ON rp.regpid = x.regpids";
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
 
 			$rs = $base->dbQuery($sql);
 
@@ -3678,7 +3713,6 @@ class view_bill extends kasir
     }/*}}}*/
 
     function sub_act_setting_tarif($base){
-
       // if($this->S['userdata']->pid==1)$base->db->debug=true;
       $base->db->beginTrans();
       $regpid = $this->get_var('regpid');
@@ -5308,6 +5342,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p, 
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
@@ -5450,6 +5485,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p, 
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
@@ -6797,6 +6833,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p,
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,

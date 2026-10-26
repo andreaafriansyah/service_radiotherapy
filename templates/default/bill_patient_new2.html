@@ -55,8 +55,8 @@
   }
 
   .row-head th {
-    border-top: 3px double #000;
-    border-bottom: 3px solid #000;
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
     margin-bottom: 2px;
   }
 
@@ -258,7 +258,9 @@
 
     #ctr_footer2 {
       z-index: -9999 !important;
-      height: 100px !important;
+      /* FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START */
+      height: auto !important;
+      /* FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END */
       position: fixed;
       bottom: 5mm;
       left: 5mm;
@@ -393,6 +395,147 @@
     text-decoration: none;
     cursor: pointer
   }
+
+    .tax-wrap {
+    width: 100% !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .tax-wrap > tbody > tr > td {
+    padding: 0 !important;
+  }
+
+  .tax-box {
+    width: 80% !important;
+    max-width: 80% !important;
+    margin: 0 auto !important;
+    table-layout: fixed !important;
+    box-sizing: border-box;
+    border: 1px solid #000;
+    border-collapse: collapse;
+    font-family: 'Tw Cen MT';
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+    /* Tabel 1 & Tabel 2: lebar sama (50/50), padding & font sama */
+  .tax-box td.tax-cell {
+    width: 50% !important;
+    box-sizing: border-box;
+    padding: 10px 14px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+    text-transform: none !important;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .tax-box td.tax-cell-left {
+    border-right: 1px solid #000;
+  }
+
+  /* Tabel 1: keterangan */
+  .tax-box ul.text-ket {
+    list-style-type: disc;
+    margin: 0 !important;
+    padding: 0 0 0 6px!important;
+    font-size: inherit !important;
+  }
+
+  .tax-box ul.text-ket li {
+    margin: 0 0 6px 0 !important;
+    padding: 0 !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    text-transform: none !important;
+    text-align: left;
+  }
+
+  .tax-box ul.text-ket li:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .tax-box ul.text-ket li i {
+    font-style: italic !important;
+  }
+
+  /* Tabel 2: rincian pajak */
+  .tax-box table.tax-detail {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .tax-box table.tax-detail td {
+    padding: 2px 0 !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    text-transform: none !important;
+    vertical-align: top;
+  }
+
+  .tax-box table.tax-detail td.tax-label {
+    width: 74%;
+    padding-right: 8px !important;
+    text-align: right !important;
+  }
+
+  .tax-box table.tax-detail td.tax-value {
+    width: 26%;
+    text-align: right !important;
+    white-space: nowrap;
+  }
+
+  /* Baris NPWP */
+  .tax-box td.tax-npwp {
+    border-top: 1px solid #000;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    text-align: center;
+    text-transform: none !important;
+  }
+
+@media print {
+  .tax-box td.tax-cell {
+    font-size: 7px !important;
+    padding: 3px 5px !important;
+    line-height: 1.25 !important;
+    vertical-align: top !important;
+  }
+
+  .tax-box table.tax-detail {
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    width: 100%;
+  }
+  .tax-box table.tax-detail td {
+    padding: 1px 0 !important;
+    line-height: 1.25 !important;
+    font-size: 7px !important;
+  }
+
+  .tax-box ul.text-ket {
+    margin: 0 !important;
+    padding: 0 0 0 10px !important;
+    list-style-type: disc !important;
+  }
+  .tax-box ul.text-ket li {
+    margin: 0 !important;
+    padding: 1px 0 !important;
+    line-height: 1.25 !important;
+  }
+
+  .tax-box td.tax-npwp {
+    border-top: 1px solid #000;
+    padding: 6px 14px !important;
+    font-size: 7px !important;
+    text-align: center;
+    text-transform: none !important;
+  }
+}
+
 </style>
 
 <script>
@@ -521,6 +664,10 @@
         <input type="hidden" name="tambahan" id="tambahan" value="{VTAMBAHAN}" />
         <input type="hidden" name="ifirm_id_tambahan" id="ifirm_id_tambahan" value="{VIFIRM_ID_TAMBAHAN}" />
         <input name="xls" id="xls" type="hidden" />
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+        <input type="hidden" name="is_inhealt" id="is_inhealt" value="{VIS_INHEALT}" />
+        <input type="hidden" name="tanpa_diskon" id="tanpa_diskon" value="{VTANPA_DISKON}" />
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 
         <div class="tableTitle frm">Print Settings</div>
         <table width="100%">
@@ -624,6 +771,15 @@
                 <input name="view_subtotal" type="radio" value="0" {CHKVIEWSUBTOTNO} /> {No}
               </td>
             </tr>
+            <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+            <tr style="display: {DISP_SET_PENGURANG};">
+              <td class="label" style="vertical-align: middle;">Tampilkan Nilai Pengurang</td>
+              <td>
+                <input name="view_pengurang" type="radio" value="1" {CHKVIEWPENGURANGYES} /> {Yes}
+                <input name="view_pengurang" type="radio" value="0" {CHKVIEWPENGURANGNO} /> {No}
+              </td>
+            </tr>
+            <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
             <tr>
               <td class="label" style="vertical-align: middle;">{Tampilnoresep}</td>
               <td>
@@ -722,7 +878,7 @@
                   <h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
                   {RS ADDRESS} {RS CITY}<br>
                   Telp. {RS PHONE} Fax. {RS_FAX}<br>
-                  NPWP: {RS_NPWP}<br>
+		  <!-- NPWP: {RS_NPWP}<br>-->
                 </span>
               </div>
             </td>
@@ -790,7 +946,9 @@
                     <th width="10%" style="text-align: center;">{{Qty}}</th>
                     <th width="10%" style="text-align: right;">{{Biaya}} (Rp)</th>
                     <th width="5%" style="display: none;">{{Disc}}(%)</th>
-                    <th width="10%">{{Disc}}(Rp)</th>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                    <th width="10%" style="{DISP_DISC_INHEALT}">{{Disc}}(Rp)</th>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                     <th width="15%" style="text-align: right;">{{Total}}</th>
                   </tr>
                 </thead>
@@ -811,7 +969,9 @@
                     <td align="center">{VJML_HEAD}</td>
                     <td align="right">{VNILAI_HEAD_SBLM}</td>
                     <td style="display: none;" align="center">{VPERSEN_BIAYA}</td>
-                    <td align="right">{VNILAI_DISC}</td>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                    <td align="right" style="{DISP_DISC_INHEALT}">{VNILAI_DISC}</td>
+                    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                     <td align="right">{VNILAI_HEAD}</td>
                   </tr>
                   <!-- END DYNAMIC BLOCK: row -->
@@ -850,29 +1010,45 @@
                   </td>
                   <td align="right" class="label">{VTOTALADMIN}</td>
                 </tr>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP_GRANDTOTAL_INHEALT};">
+                  <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Grand Total}}</td>
+                  <td align="right" class="label">{VGRANDTOTAL_INHEALT}</td>
+                </tr>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
               </table>
               <table width="100%" style="display: {HIDE_BPJS};">
-                <tr style="display: {DISP1}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP1}; {DISP_DISC_INHEALT}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Diskon Akhir}}</td>
                   <td align="right" class="label">{VDISKON_BAYAR}</td>
                 </tr>
-                <tr style="display: {DISP1}">
-                  <td colspan="{colspan_subtotal}" align="right" class="label">{{Pembulatan}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP1}; {DISP_TOTAL_INHEALT}">
+                  <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Pembulatan}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td align="right" class="label">{VPEMBULATAN}</td>
                 </tr>
                 <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
-                <tr style="display: {DISP1}">
-                  <td colspan="{colspan_subtotal}" align="right" class="label">{{Nilai Pengurang}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP_PENGURANG}">
+                  <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Nilai Pengurang}}</td>
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td align="right" class="label">{VNILAI_PENGURANG}</td>
                 </tr>
                 <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END -->
               </table>
               <table width="100%" style="font-family: Tw Cen MT;">
-                <tr style="display: {DISP1}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP1}; {DISP_TOTAL_INHEALT}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan}}</td>
                   <td align="right" class="label">{VTOTALLTAGIHANAKHIR}</td>
                 </tr>
-                <tr style="display: {DISP4_NOBPJS}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+                <tr style="display: {DISP4_NOBPJS}; {DISP_TOTAL_INHEALT}">
+                <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                   <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan Penjamin}}
                   </td>
                   <td align="right" class="label">{VTOTALLTAGIHANFIRM}</td>
@@ -904,7 +1080,10 @@
                   <td colspan="3" align="right">&nbsp;</td>
                 </tr>
               </table>
-              <table width="100%" style="display: {HIDE_BPJS};">
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+              <!-- informasi pembayaran di-hide pada print inhealth setting tanpa pengurang -->
+              <table width="100%" style="display: {HIDE_BPJS}; {DISP_TOTAL_INHEALT}">
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                 <!-- BEGIN DYNAMIC BLOCK: row_bayar -->
                 <!-- <tr style="display: {DISP2}"> -->
                 <tr>
@@ -919,7 +1098,9 @@
                     <td align="right">{VTOTALASURANSI}</td>
                 </tr-->
               </table>
-              <table width="100%" style="display: {HIDE_BPJS};font-family: Tw Cen MT" ;>
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+              <table width="100%" style="display: {HIDE_BPJS};font-family: Tw Cen MT; {DISP_TOTAL_INHEALT}" ;>
+              <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
                 <tr style="display: {DISP2NEWWB}">
                   <td width="85%" colspan="{colspan_subtotal}" align="right">{{Total Sudah Bayar}}</td>
                   <td align="right">{VTOTALBAYAR}</td>
@@ -1090,57 +1271,79 @@
       <center class="ctr_footer" id="ctr_footer"> 
         <br>
         <br><br>
-        <div class="page" style="font-family: 'Tw Cen MT';"> 
-          <table class="print_footer" style="font-family: 'Tw Cen MT';">
-	    <tr style="font-family: 'Tw Cen MT';">
-                    <td colspan="2">
-                        <table class="print_footer" style="font-family: 'Tw Cen MT';">
-                                <tr style="font-family: 'Tw Cen MT';">
-                                    <td style="width:37%;" class="print-td">
-                                        DPP Obat OP : {VDPP_OBAT}
-                                    </td>
-                                    <td style="width:30%;" class="print-td">
-                                        PPn OP : {VPPN_OBAT}
-                                    </td>
-                                    <td style="width:33%;" class="print-td">
-                                        DPP Nilai Lain OP : {VDPP_LAIN}
-                                    </td>
-                                </tr>
-                        </table>
-                    </td>
-            </tr>
-            <tr>
-                    <td colspan="2"> &nbsp; </td>
-            </tr>
-            <tr>
-                    <td colspan="2"> &nbsp; </td>
-          </tr>
 
-            <tr style="font-family: 'Tw Cen MT';">
-              <td style="width:50%;" class="print-td">
-                <ul style="list-style-type: none; padding-left: 2px; margin-left: 10px;" class="text-ket">
-                  <li class="print-li" style="text-transform: none; position: relative;">
-                    <span style="position: absolute; left: -10px;">•</span>
-                    <i style="font-style: italic;">Invoice</i> ini berlaku sebagai faktur pajak sesuai peraturan
-                    direktur jendral pajak
-                    Nomor: PER 03/PJ/2022 tgl 31 maret 2022
-                  </li>
-                </ul>
-              </td>
-              <td style="width:50%;" class="print-td">
-                <ul style="list-style-type: none; padding-left: 2px; margin-left: 10px;" class="text-ket">
-                  <li class="print-li" style="text-transform: none; position: relative;">
-                    <span style="position: absolute; left: -10px;">•</span>
-                    Harga jual obat rawat jalan sudah termasuk PPN. PPN atas tagihan pelayanan kesehatan medik
-                    dibebaskan sesuai PP Nomor 49 Tahun 2022
-                  </li>
-                </ul>
-              </td>
+	<div class="page" style="font-family: 'Tw Cen MT';">
+		<table class="print_footer tax-wrap" style="font-family: 'Tw Cen MT';">
+			<tbody>
+				<tr>
+					<td>
+						<table class="print_footer tax-box">
+							<tbody>
+								<tr>
 
+									<!-- TABEL 1 : Keterangan -->
+									<td class="print-td tax-cell tax-cell-left">
+										<ul class="text-ket">
+											<li class="print-li">
+												Selain obat rawat jalan, PPN atas pelayanan medik dibebaskan sesuai PP Nomor 49 Tahun 2022.
+											</li>
+											<li class="print-li">
+												<i>Invoice</i> ini berlaku sebagai Faktur Pajak sesuai Peraturan Direktur Jenderal Pajak Nomor PER-03/PJ/2022 tanggal 31 Maret 2022.
+											</li>
 
-            </tr>
+											<li class="print-li"> Keberatan yang diajukan lebih dari 14 hari tidak dapat dilayani. </li>
+											<li class="print-li">  Pembayaran sah setelah kasir rumah sakit memberikan cap lunas.</li>
+											<li class="print-li">  Pemeriksaan laboratorium dan radiologi yang telah dilaksanakan tidak dapat dibatalkan.</li>
+											<li class="print-li">  Barang dan jasa yang telah dibeli tidak dapat dikembalikan atau ditukar.</li>
+										</ul>
+									</td>
 
-            <tr style="font-family: 'Tw Cen MT';">
+									<!-- TABEL 2 : Rincian Pajak -->
+									<td class="print-td tax-cell">
+										<table class="tax-detail">
+											<tbody>
+												<tr>
+													<td class="print-td tax-label">Dasar Pengenaan Pajak (DPP) Selain Obat Rawat Jalan :</td>
+													<td class="print-td tax-value">{VDPP_SELAIN_OBAT}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">PPN Dibebaskan :</td>
+													<td class="print-td tax-value">{VPPN_DIBEBASKAN}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">Dasar Pengenaan Pajak (DPP) Obat Rawat Jalan :</td>
+													<td class="print-td tax-value">{VDPP_OBAT}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">PPN Dipungut :</td>
+													<td class="print-td tax-value">{VPPN_OBAT}</td>
+												</tr>
+												<tr>
+													<td class="print-td tax-label">Total Tagihan :</td>
+													<td class="print-td tax-value">{VTOTAL_TAGIHAN_PAJAK}</td>
+												</tr>
+											</tbody>
+										</table>
+									</td>
+								</tr>
+
+								<!-- Baris NPWP -->
+								<tr>
+									<td colspan="2" class="print-td tax-npwp">
+										{RS_PENYELENGGARA} - NPWP: {RS_NPWP}
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td> &nbsp; </td>
+				</tr>
+
+            <!-- FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END -->
+
+            <!-- <tr style="font-family: 'Tw Cen MT';">
               <td style="width:50%;" class="print-td">
                 <ul style="list-style-type: none; padding-left: 2px; margin-left: 10px;" class="text-ket">
                   <li class="print-li" style="text-transform: none; position: relative;">
@@ -1174,7 +1377,7 @@
                     Barang dan jasa yang telah dibeli tidak dapat dikembalikan atau ditukar
                   </li>
                 </ul>
-              </td>
+	      </td> -->
 
             </tr>
           </table>

@@ -2856,6 +2856,23 @@ class resep_elektronik extends penggunaan_obat
     $racik_satuan = $this->get_var('racik_satuan',array());
     $satuan_pakai = $this->get_var('satuan_pakai',array());
 
+    // PF-242218-penambahan_blocking_ketika_simpan_resep_jika_racikan_hanya_headernya_[AI] START
+    # blocking racikan yang hanya headernya saja (tanpa anak racikan)
+    if ( is_array($head_racikan) )
+    {
+      foreach ( $head_racikan as $idx => $val )
+      {
+        if ( $is_racikan[$idx] == 't' && $val == 't' )
+        {
+          if ( !isset($head_racikan[$idx+1]) || $is_racikan[$idx+1] != 't' || $head_racikan[$idx+1] != 'f' )
+          {
+            die("<script language='javascript'>alert('Proses GAGAL ! Racikan ".addslashes(htmlspecialchars($nama_brg[$idx]))." belum memiliki obat (anak racikan)');window.history.back();</script>");
+          }
+        }
+      }
+    }
+    // PF-242218-penambahan_blocking_ketika_simpan_resep_jika_racikan_hanya_headernya_[AI] END
+
     $base->db->beginTrans();
 
     $data_detail_old = array();

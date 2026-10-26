@@ -13722,7 +13722,13 @@ $pilih		= "";
                       MAX(CASE WHEN a.gttid IN(28,62) THEN b.gcid ELSE 1 END) gcid,
                       format_id_date(a.tgl_gl) AS mydate,
                       -- SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS myamount,
-                      SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
+                      SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,  
+                      SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS net_invoice,
+                      SUM(COALESCE(a.ppn_val,0)) AS ppn,
+                      SUM(COALESCE(a.pph_val,0)) AS pph,
+                      (SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END)
+                        - SUM(COALESCE(a.ppn_val,0)) - SUM(COALESCE(a.pph_val,0))) AS jumlah_invoice,
+                      (-1 * SUM(COALESCE(a.pelunasan,0))) AS bayar_partial,
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
                       (DATE('$sd')-DATE(MAX(a.reff_date))) AS up,
 											a.nogrn, a.no_supplier_invoice
@@ -13731,6 +13737,7 @@ $pilih		= "";
                       FROM
                       (
                        SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice,format_apcode(bb.ref_id, bb.mydate, bb.gaaid) AS apcode_manual , c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, gt.log_data as nogrn, aa.other_code as no_supplier_invoice
+                       , COALESCE(pj.ppn,0) AS ppn_val, COALESCE(pj.pph,0) AS pph_val
                        FROM gl_trans aa JOIN gl_transdetail a ON (aa.gltid=a.gltid)
 											 LEFT JOIN gl_transdetail gt ON gt.gttid = 6 AND gt.gltid = aa.gltid AND gt.log_data IS NOT NULL
                        LEFT JOIN mst_supplier c ON (a.coid=c.coid {$andkon})
@@ -13750,6 +13757,27 @@ $pilih		= "";
 													GROUP BY da.coaid, (CASE WHEN da.gttid = 28 THEN da.reff_id ELSE db.reff_id END)
 												) ee ON ee.reff_id = (CASE WHEN a.gttid = 6 THEN a.gltid ELSE aa.reff_id END) AND ee.coaid = a.coaid
 												LEFT JOIN gl_ap_ar ff ON aa.reff_id = ff.gaaid
+												-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+												-- PPN diambil dari gl_trans.other_value (header invoice), BUKAN dari baris jurnal
+												-- gttid_type=3: sejak PPN dilebur ke nilai item saat simpan tukar faktur,
+												-- baris jurnal PPN tidak lagi terbentuk. MAX() untuk menangani gl_trans
+												-- yang punya baris ganda pada gltid yang sama.
+												LEFT JOIN (
+													SELECT t6.gltid,
+														MAX(COALESCE(t6.other_value,0)) AS ppn,
+														MAX(COALESCE(d7.pph,0)) AS pph
+													FROM gl_trans t6
+													LEFT JOIN (
+														SELECT y.gltid, SUM(y.debet - y.credit) AS pph
+														FROM gl_transdetail y
+														WHERE y.gttid IN (6,62) AND y.gttid_type = 7
+															AND DATE(y.trans_date) <= DATE('{$sd}')
+														GROUP BY y.gltid
+													) d7 ON d7.gltid = t6.gltid
+													WHERE t6.gttid IN (6,62) AND DATE(t6.trans_date) <= DATE('{$sd}')
+													GROUP BY t6.gltid
+												) pj ON pj.gltid = aa.gltid
+												-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
                        {$addjoin}
                        WHERE aa.is_posted='t'
 											 	 AND a.gttid IN (6,62)
@@ -13795,10 +13823,39 @@ $pilih		= "";
 										to_char(MAX({$fieldsa}), 'DD-MM-YYYY') AS mydate,      
 										to_char(MIN(a.duedate), 'DD-MM-YYYY') AS duedate,    
 										SUM(a.myamount) AS myamount,
+										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+										-- baris pembayaran di cache = gttid 28/64 (myamount minus), sisanya baris invoice
+										(SUM(a.myamount) - SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)) AS net_invoice,
+										SUM(COALESCE(pj.ppn,0)) AS ppn,
+										SUM(COALESCE(pj.pph,0)) AS pph,
+										(SUM(a.myamount) - SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)
+											- SUM(COALESCE(pj.ppn,0)) - SUM(COALESCE(pj.pph,0))) AS jumlah_invoice,
+										(-1 * SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)) AS bayar_partial,
+										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 										-- Calculate age against target date
 										(DATE('$sd') - MAX(a.duedate)) AS up          
 						FROM custom_ap_summary a
 						LEFT JOIN mst_supplier sup ON a.coid = sup.coid
+						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+						-- PPN dari gl_trans.other_value (header invoice), PPH dari baris jurnal gttid_type=7.
+						-- pj hanya cocok untuk gltid invoice (gttid 6/62), jadi baris pembayaran
+						-- di cache otomatis bernilai NULL.
+						LEFT JOIN (
+							SELECT t6.gltid,
+								MAX(COALESCE(t6.other_value,0)) AS ppn,
+								MAX(COALESCE(d7.pph,0)) AS pph
+							FROM gl_trans t6
+							LEFT JOIN (
+								SELECT y.gltid, SUM(y.debet - y.credit) AS pph
+								FROM gl_transdetail y
+								WHERE y.gttid IN (6,62) AND y.gttid_type = 7
+									AND DATE(y.trans_date) <= DATE('{$sd}')
+								GROUP BY y.gltid
+							) d7 ON d7.gltid = t6.gltid
+							WHERE t6.gttid IN (6,62) AND DATE(t6.trans_date) <= DATE('{$sd}')
+							GROUP BY t6.gltid
+						) pj ON pj.gltid = a.gltid
+						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
             {$addjoin}
 						WHERE {$fieldsa} <= '$sd'                           -- Historical Date Parameter
 								{$addsql}
@@ -13818,6 +13875,10 @@ $pilih		= "";
 
     $no = 0;
     $total = array(0,0,0,0);
+    // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+    // 7=jumlah invoice, 8=ppn, 9=pph, 10=net invoice, 11=pembayaran partial
+    $total[7] = $total[8] = $total[9] = $total[10] = $total[11] = 0;
+    // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
     // addd by UQ
 
    // if($this->S['userdata']->pid == 1) echo "<pre>".$sql."</pre>";
@@ -13829,6 +13890,10 @@ $pilih		= "";
       $coname = $rs->fields['coname'];
       $limitamount = $rs->fields['limitamount'];
       $jml  = array(0,0,0,0);
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+      // 7=jumlah invoice, 8=ppn, 9=pph, 10=net invoice, 11=pembayaran partial
+      $jml[7] = $jml[8] = $jml[9] = $jml[10] = $jml[11] = 0;
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
       $anak_printed = false;
       while(!$rs->EOF && $coid==$rs->fields['coid'])
       {
@@ -13880,6 +13945,13 @@ $pilih		= "";
 					'apcodes' => ($rs->fields['apcodes'] != '')? $rs->fields['apcodes']: $rs->fields['apcode_manual'],
           'mydate'  => $rs->fields['mydate'],
           'duedate' => $rs->fields['duedate'],
+          // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+          'jumlah_invoice' => ($xls)?$rs->fields['jumlah_invoice']:$this->format_money($base,$rs->fields['jumlah_invoice']),
+          'ppn'     => ($xls)?$rs->fields['ppn']:$this->format_money($base,$rs->fields['ppn']),
+          'pph'     => ($xls)?$rs->fields['pph']:$this->format_money($base,$rs->fields['pph']),
+          'net_invoice' => ($xls)?$rs->fields['net_invoice']:$this->format_money($base,$rs->fields['net_invoice']),
+          'bayar_partial' => ($xls)?$rs->fields['bayar_partial']:$this->format_money($base,$rs->fields['bayar_partial']),
+          // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
           'myamount'=> ($xls)?$rs->fields['myamount']:$this->format_money($base,$rs->fields['myamount']),
           'myamount_curr' => ($xls)?$rs->fields['myamount_curr']:$this->format_money($base,$rs->fields['myamount_curr']),
           //'vcurrency_rate'  => ($xls)?$rs->fields['curr_rate']:$this->format_money($base,$rs->fields['curr_rate']),
@@ -13901,6 +13973,13 @@ $pilih		= "";
 				$jml[5] += $up5;
         // UQ add 0
         $jml[6] += $up0;
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+        $jml[7]  += $rs->fields['jumlah_invoice'];
+        $jml[8]  += $rs->fields['ppn'];
+        $jml[9]  += $rs->fields['pph'];
+        $jml[10] += $rs->fields['net_invoice'];
+        $jml[11] += $rs->fields['bayar_partial'];
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 
         $rs->moveNext();
         $tplr->parseConcatDynamic('anak');
@@ -13917,10 +13996,24 @@ $pilih		= "";
 			$total[5] += $jml[5];
       // UQ add 0
       $total[6] += $jml[6];
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+      $total[7]  += $jml[7];
+      $total[8]  += $jml[8];
+      $total[9]  += $jml[9];
+      $total[10] += $jml[10];
+      $total[11] += $jml[11];
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 
 
       $tpl->assignDynamic('row', array(
         'coname'      => $coname,
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+        'jml_jumlah_invoice' => ($xls)?$jml[7]:$this->format_money($base,$jml[7]),
+        'jml_ppn'     => ($xls)?$jml[8]:$this->format_money($base,$jml[8]),
+        'jml_pph'     => ($xls)?$jml[9]:$this->format_money($base,$jml[9]),
+        'jml_net_invoice' => ($xls)?$jml[10]:$this->format_money($base,$jml[10]),
+        'jml_bayar_partial' => ($xls)?$jml[11]:$this->format_money($base,$jml[11]),
+        // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
         'jml_myamount'=> ($xls)?$jml[0]:$this->format_money($base,$jml[0]),
         'jml_mylimit'=> ($xls)?$limitamount:$this->format_money($base,$limitamount),
         'jml_sisa'=> ($xls)?$limitamount-$jml[0]:$this->format_money($base,$limitamount-$jml[0]),
@@ -13940,6 +14033,13 @@ $pilih		= "";
     if (!$ada)
         $tpl->assign('row','');
     $tpl->assign(array(
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
+      'ttl_jumlah_invoice' => ($xls)?$total[7]:$this->format_money($base,$total[7]),
+      'ttl_ppn'     => ($xls)?$total[8]:$this->format_money($base,$total[8]),
+      'ttl_pph'     => ($xls)?$total[9]:$this->format_money($base,$total[9]),
+      'ttl_net_invoice' => ($xls)?$total[10]:$this->format_money($base,$total[10]),
+      'ttl_bayar_partial' => ($xls)?$total[11]:$this->format_money($base,$total[11]),
+      // FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
       'ttl_myamount'=> ($xls)?$total[0]:$this->format_money($base,$total[0]),
       'ttl_up1'     => ($xls)?$total[1]:$this->format_money($base,$total[1]),
       'ttl_up2'     => ($xls)?$total[2]:$this->format_money($base,$total[2]),
@@ -25696,7 +25796,7 @@ Order by s.nama_supp
 
 		    function sub_laporan_jasa_perawat_penjamin ($base) /*{{{*/
     {
-       if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $tpl = $base->_get_tpl('laporan_jasa_perawat_penjamin.html');
 
@@ -25823,7 +25923,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       $rs = $base->dbQuery($sql);
 
       if ($rs->EOF)
-        $tpl->assign('row', '<tr><td colspan="10" align="center">Data Tidak Ditemukan</td></tr>');
+        $tpl->assign('row', '<tr><td class="table-content" colspan="10" align="center">Data Tidak Ditemukan</td></tr>');
 
       $no = 1;
 
@@ -25871,8 +25971,9 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
           $tpl->assignDynamic('row', array(
             'VNO'       => $no++,
             'VTGLBILL'  => $dp->dbtstamp2stringlong($rs->fields['bill_date']),
-						'VTGLAR'    => $dp->dbtstamp2stringlong($rs->fields['mydate']),
-						'VTGLPAR'   => $dp->dbtstamp2string($rs->fields['paydate']),
+						// QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+						'TD_TGL_AR_PAR' => '<td class="table-content" align="center">'.$dp->dbtstamp2stringlong($rs->fields['mydate']).'</td><td class="table-content" align="center">'.$dp->dbtstamp2string($rs->fields['paydate']).'</td>',
+						// QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
             'VNOREG'    => $rs->fields['no_reg'],
             'VNORM'     => $this->get_medical_record_id($rs->fields['pid']),
             'VNAMAPAS'  => $rs->fields['nama_pasien'],
@@ -25934,7 +26035,6 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       'PRINT'     => $base->getLang('Print'),
       'NO'        => $base->getLang('No'),
       'TGLBILL'   => $base->getLang('Tanggal Bill'),
-			'TGLAR' 	  => $base->getLang('Tanggal AR'),
       'NOREG'     => $base->getLang('No. Reg'),
       'NORM'      => $base->getLang('No. RM'),
       'NAMAPAS'   => $base->getLang('Nama Pasien'),
@@ -25950,6 +26050,11 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       'VTOTJP'    => $this->format_money($base, $totjp),
 			'VTOTBILL'  => $this->format_money($base, $totbill),
 			'VTOTAR'    => $this->format_money($base, $totar),
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+      'TH_TGL_AR_PAR' => '<th class="table-content" width="10%">'.$base->getLang('Tanggal AR').'</th><th class="table-content" width="10%">Tanggal PAR</th>',
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
+      'header_excel'  => ($is_excel == 'yes') ? $this->temp_kop_excel($base) : '',
+      'header_print'  => ($is_print == 'yes') ? $this->temp_kop_surat($base) : '',
       'SID'       => MYSID,
       ));
 
@@ -26138,6 +26243,9 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
             'VRUANGAN'  => $rs->fields['ruangan'],
 					  'VNAMAPER'  => $txt_bprid_per[$rs->fields['bprid']],
 						'VHEADER'		=> $rs->fields['hdrname'],
+            // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+            'TD_TGL_AR_PAR' => '',
+            // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
 		    ));
 
 	      	$totgross += $gross;
@@ -26195,6 +26303,9 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 			'VTOTGROSS' => $this->format_money($base, $totgross),
 			'VTOTDISC'  => $this->format_money($base, $totdisc),
 			'VTOTJP'    => $this->format_money($base, $totjp),
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START
+      'TH_TGL_AR_PAR' => '',
+      // QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END
 			'SID'       => MYSID,
 	    ));
 
@@ -26667,7 +26778,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     while (!$rspo->EOF) {
       $sjsdid = $rspo->fields['sjsdid'];
 
-      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint in (102030101, 102020202) ) AND allow_post=TRUE ORDER BY coacode";
+      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) OR coacode::bigint in (102030101, 102020202) ) AND allow_post=TRUE AND is_valid IS TRUE AND is_del IS NOT TRUE ORDER BY coacode";
       $rs_coa = $base->dbQuery($sql_coa);
       #$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item['.++$n2.']"');
 			if($gaaid <> 0)
@@ -28195,7 +28306,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_input_ap_new($base)/*{{{*/
   {
-    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $tpl = $base->_get_tpl('input_ap_new.html');
     $tpl->defineDynamicBlock('row');
@@ -29042,7 +29153,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_save_ap($base)/*{{{*/
   {
-		//if($this->S['userdata']->pid==1) $base->db->debug = true;
+    // if($this->S['userdata']->pid==1) $base->db->debug = true;
   
     $tgl_ap = $this->get_var('tgl_ap');
     $coid = $this->get_var('coid');
@@ -30202,7 +30313,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
     $res_bank = $base->dbQuery("SELECT b.cocode||' '||b.coname,b.coid
                                 FROM gl_coa a
                                 join company0 b on a.coaid=b.reffid
-                                WHERE b.is_bank=true");
+                                WHERE b.is_bank=true AND a.is_valid IS TRUE AND a.is_del IS NOT TRUE");
     
     $rp = $base->dbQuery("SELECT 'Cash / Tunai', 1 as payment_type UNION 
                           SELECT 'Transfer', 3  as payment_type UNION
@@ -30916,6 +31027,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     function sub_pilih_coa_other($base)/*{{{*/
     {
+	    $base->db->debug = 1;
         $tpl = $base->_get_tpl('pilih_coa_other.html');
         $kode_po = $this->get_var('kode_po');
         $tpl->defineDynamicBlock('row');
@@ -30924,7 +31036,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         $sql_oc = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coaid IN ($conf_coa) AND allow_post IS TRUE
+              WHERE coaid IN ($conf_coa) AND allow_post IS TRUE AND is_valid IS TRUE AND is_del IS NOT TRUE
               ORDER BY coa";
         $rs_oc = $base->dbQuery($sql_oc);
 

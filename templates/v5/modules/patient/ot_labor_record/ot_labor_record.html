@@ -160,7 +160,10 @@
 													<th>{{Tanggal}}</th>
 													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
 													<th>{{No. Order}}</th>
-													<th>{{Tindakan}}</th>
+													<!-- PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START -->
+													<th>{{Realisasi Tindakan}}</th>
+													<th>{{Rencana Tindakan}}</th>
+													<!-- PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END -->
 													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 													<th>{{Dipesan Oleh}}</th>
 													<th>{{Tipe}}</th>
@@ -327,6 +330,14 @@
 	  <i class="fa fa-file-text-o"></i>
 	</a>
 </template>
+
+<!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START -->
+<template id="tplBtnClHasil">
+	<a id="idBtnClHasil" class="btn btn-default btn-xs" title="View Hasil">
+	  <i class="fa fa-file-pdf-o"></i>
+	</a>
+</template>
+<!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END -->
 
 <template id="tplBtnClBuatEksp">
 	<a id="idBtnClBuatEksp" class="btn btn-default btn-xs" title="Buat/Edit Ekspertise">

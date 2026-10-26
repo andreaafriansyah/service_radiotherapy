@@ -4946,6 +4946,11 @@ class radiotherapy extends modules
 			$noOrder = $this->get_admit_key($romid);
 		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		$title   = 'Hasil Ekspertise Radioterapi';
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		// Endoskopi: pakai endpoint /endoscopy/* dgn param cabang (rsid dari configs_rs rsidmobile_v2)
+		$cabang  = $this->_getEndoscopyCabang($base, $noOrder);
+		if ($cabang !== null) $title = 'Hasil Ekspertise Endoskopi';
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 
 		$token = $this->getSentraToken();
 		if (empty($token)) {
@@ -4953,7 +4958,7 @@ class radiotherapy extends modules
 			return;
 		}
 
-		$files = $this->_getMosaiqFiles($noOrder, $token);
+		$files = $this->_getMosaiqFiles($noOrder, $token, $cabang);
 		if ($files === null) {
 			$this->_mosaiqErrorPage($title, 'Gagal menghubungi server viewer ekspertise.');
 			return;
@@ -5010,8 +5015,13 @@ class radiotherapy extends modules
 	 * GET /mosaiq/files?noOrder=000830
 	 * @return array list file [{name,type,size}, ...], array() jika kosong, null jika gagal koneksi.
 	 */
-	private function _getMosaiqFiles($noOrder, $token)/*{{{*/
+	private function _getMosaiqFiles($noOrder, $token, $cabang = null)/*{{{*/
 	{
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		if ($cabang !== null)
+			$url = "https://viewer.sentramedikahospitals.com/endoscopy/files?cabang=".urlencode($cabang)."&noOrder=".urlencode($noOrder);
+		else
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 		$url = "https://viewer.sentramedikahospitals.com/mosaiq/files?noOrder=".urlencode($noOrder);
 
 		$ch = curl_init($url);
@@ -5040,8 +5050,13 @@ class radiotherapy extends modules
 	 * GET /mosaiq/stream?noOrder=000830&fileName=000830.JPG  -> langsung gambar / pdf
 	 * @return array array('body'=>..., 'mime'=>...) atau null jika gagal.
 	 */
-	private function _streamMosaiqFile($noOrder, $fileName, $token)/*{{{*/
+	private function _streamMosaiqFile($noOrder, $fileName, $token, $cabang = null)/*{{{*/
 	{
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		if ($cabang !== null)
+			$url = "https://viewer.sentramedikahospitals.com/endoscopy/stream?cabang=".urlencode($cabang)."&noOrder=".urlencode($noOrder)."&fileName=".urlencode($fileName);
+		else
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 		$url = "https://viewer.sentramedikahospitals.com/mosaiq/stream?noOrder=".urlencode($noOrder)."&fileName=".urlencode($fileName);
 
 		$ch = curl_init($url);
@@ -5065,6 +5080,18 @@ class radiotherapy extends modules
 		if ($mime == '') $mime = $this->_guessMimeByName($fileName);
 		return array('body' => $body, 'mime' => $mime);
 	}/*}}}*/
+
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+	/**
+	 * Param cabang utk endpoint /endoscopy/* (rsid dari configs_rs rsidmobile_v2).
+	 * Hanya utk No. Order endoskopi (prefix 'E', mis. E000123); selain itu null -> tetap pakai endpoint mosaiq.
+	 */
+	private function _getEndoscopyCabang($base, $noOrder)/*{{{*/
+	{
+		if (strtoupper(substr($noOrder, 0, 1)) != 'E') return null;
+		return $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+	}/*}}}*/
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 
 	private function _guessMimeByName($fileName)/*{{{*/
 	{
@@ -5183,7 +5210,10 @@ class radiotherapy extends modules
 			die('Gagal mendapatkan token akses viewer.');
 		}
 
-		$stream = $this->_streamMosaiqFile($noOrder, $fileName, $token);
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		$cabang = $this->_getEndoscopyCabang($base, $noOrder);
+		$stream = $this->_streamMosaiqFile($noOrder, $fileName, $token, $cabang);
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 		if ($stream === null) {
 			header("HTTP/1.1 404 Not Found");
 			die('File tidak ditemukan.');
@@ -5221,6 +5251,10 @@ class radiotherapy extends modules
 				$noOrder = $this->get_admit_key($romid);
 			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 			$title   = 'Hasil Gambar PACS Radioterapi';
+			// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+			$cabang  = $this->_getEndoscopyCabang($base, $noOrder);
+			if ($cabang !== null) $title = 'Hasil Gambar Endoskopi';
+			// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 
 			$token = $this->getSentraToken();
 			if (empty($token)) {
@@ -5228,7 +5262,7 @@ class radiotherapy extends modules
 				return;
 			}
 
-			$files = $this->_getMosaiqFiles($noOrder, $token);
+			$files = $this->_getMosaiqFiles($noOrder, $token, $cabang);
 			if ($files === null) {
 				$this->_mosaiqErrorPage($title, 'Gagal menghubungi server viewer PACS.');
 				return;

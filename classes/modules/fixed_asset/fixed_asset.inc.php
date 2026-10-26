@@ -1191,23 +1191,39 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
       if($use_hamster == 't'){
         LoadClass('modules.api.api_hamster');
-	$hamster = new api_hamster($base);
-	$create_assets = $hamster->sub_create_assets($base, $gfaid);
-	$returnHamster = json_decode($create_assets, true);
+        $hamster = new api_hamster($base);
+        $create_assets = $hamster->sub_create_assets($base, $gfaid);
+        $returnHamster = json_decode($create_assets, true);
 
-	$status = isset($returnHamster['status']) ? $returnHamster['status'] : '';
+        // FT-243992-TC104127-Penyesuaian_handling_response_error_hamster[AI] START
+        // hanya status 'error' yang dianggap gagal; response sukses dari hamster tidak boleh
+        // lagi memunculkan notif gagal hanya karena bentuk responsenya tidak persis seperti dugaan
+        $status = (is_array($returnHamster) && isset($returnHamster['status'])) ? $returnHamster['status'] : '';
 
-	if (empty($returnHamster) || $status !== 'ok') {
-	    $errMsg   = isset($returnHamster['msg']) ? $returnHamster['msg'] : 'Response tidak valid';
-	    $errMsgJs = addslashes($errMsg); // hindari string JS rusak / injeksi
-	    die('<script language="javascript">
-        	alert("Gagal Kirim Data Ke Hamster!! ' . $errMsgJs . '");
-	        window.opener.location.reload();
-	    </script>');
-	}
+        if (!is_array($returnHamster))
+        {
+          $status = 'error';
+          $returnHamster = array('msg' => 'Response dari Hamster tidak dapat dibaca');
+        }
 
-	// lanjut proses sukses di sini, mis. ambil id:
-	$assetId = isset($returnHamster['data']['id']) ? $returnHamster['data']['id'] : null; 
+        if ($status === 'error')
+        {
+          $errMsg = isset($returnHamster['msg']) ? $returnHamster['msg'] : 'Response tidak valid';
+          if (isset($returnHamster['code']) && (int) $returnHamster['code'] > 0)
+          {
+            $errMsg .= ' [HTTP ' . (int) $returnHamster['code'] . ']';
+          }
+          // json_encode dipakai supaya string JS tetap valid walau pesan error memuat kutip/baris baru
+          $errMsgJs = str_replace(array('<', '>'), array('\u003C', '\u003E'), json_encode('Gagal Kirim Data Ke Hamster!!' . "\n\n" . $errMsg));
+          die('<script language="javascript">
+                alert(' . $errMsgJs . ');
+                if (window.opener) window.opener.location.reload();
+            </script>');
+        }
+        // FT-243992-TC104127-Penyesuaian_handling_response_error_hamster[AI] END
+
+	      // lanjut proses sukses di sini, mis. ambil id:
+	      $assetId = isset($returnHamster['data']['id']) ? $returnHamster['data']['id'] : null; 
       }
     }
     else //reject aprove
@@ -2609,7 +2625,7 @@ END AS jml_approvall_write_off_1,
       'VNAMA_SUPPLIER' => '',
       'VKODE_PO' => '',
       'VRELASI_ASSET' => '',
-      'VTGL_PO'
+      'VTGL_PO' => ''
     ));
     $tpl->parseConcatDynamic('row');
   }
@@ -4524,7 +4540,7 @@ $coaid_list = implode(',', $coaid_array);
         $addSQL = "";
 
         // PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
-        $sql = "SELECT fascname,fascid FROM fixed_asset_sub_category WHERE fatid = $fatid AND is_active = 't' UNION ALL SELECT ' ' as fascname ,-1 as fascid";
+        $sql = "SELECT fascname, fascid FROM fixed_asset_sub_category WHERE fatid = $fatid AND is_active = 't' UNION ALL SELECT ' ' as header_name ,-1 as fascid";
         // PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
         $rs = $base->dbQuery($sql);
 
@@ -4842,7 +4858,7 @@ $coaid_list = implode(',', $coaid_array);
 
     if($mode=='insert')
     {
-        $id_gedung = $base->dbGetOne("SELECT max(id_lantai) FROM lantai_fixed_asset") + 10;
+        $id_gedung = $base->dbGetOne("SELECT MAX(id_lantai::integer) FROM lantai_fixed_asset") + 10;
         $sql = "INSERT INTO lantai_fixed_asset (id_lantai, nama_lantai)VALUES('$id_gedung','$nama_lantai')";
         $ok = $base->dbQuery($sql);
     }

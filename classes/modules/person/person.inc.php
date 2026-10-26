@@ -939,9 +939,9 @@ class person extends Modules
   	function sub_add_person($base)/*{{{*/
   	{
       //if($this->S['userdata']->pid==1) die('DEVEL');
-			$d = new DateParse();
+	    $d = new DateParse();
 	    $tpl = $base->_get_tpl("person_add_simple2.html");
-	    $pid = $this->get_var('pid');
+	    $pid = $this->get_var('pid', '', 'int'); 
 
 		$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
@@ -955,7 +955,7 @@ class person extends Modules
 		));	
 
 		// data form mobile
-		$peid = $this->get_var('peid','0');
+		$peid = $this->get_var('peid','0', 'int');
 		$data_form_mobile = $base->dbGetOne("SELECT data_lain FROM perjanjian WHERE peid = ".$peid);
 		$data_form_mobile = json_decode($data_form_mobile);
 		$data_form_mobile = $data_form_mobile->otc_info_form;
@@ -1900,7 +1900,7 @@ class person extends Modules
 		if($this->S['userdata']->pid == 1){
 			//var_dump($_POST);exit;
 		}
-		//if($this->S['userdata']->pid==1)$base->db->debug=true;
+		#if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$base->db->beginTrans();
 		$base->dbquery("SELECT confname from configs_rs where confname='pid_baru' FOR UPDATE");
 		//$base->dbquery("SELECT pid FROM person FOR UPDATE");
@@ -8686,6 +8686,37 @@ $sql .= " ORDER BY a.bphid, a.description";
 			if ($agent_rdid) $filter_tipe_perujuk = $agent_rdid;
 		}
 		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+		// Asal Rujukan PERUSAHAAN / CORPORATE_INSURANCE (hanya jika halaman registrasi mengirim filter_corporate=t):
+		// perujuk diambil dari mapping corporate (perujuk_luar_perusahaan_relasi) sesuai Corporate yang dipilih,
+		// combo dikunci (disabled). Nilai yang disimpan ke regpatient tetap lewat hidden #plid (diisi get_perujuk di JS).
+		// mcid kosong (tipe pasien bukan perusahaan/asuransi) -> combo tetap tampil tanpa pilihan.
+		$filter_corporate = $this->get_var('filter_corporate', '', 'txt');
+		if ($filter_corporate == 't' && ($rdid_code == 'PERUSAHAAN' || $rdid_code == 'CORPORATE_INSURANCE'))
+		{
+			$mcid = $this->get_var('mcid', '', 'int');
+
+			$combo = '<select name="id_perujuk_luar" id="id_perujuk_luar" disabled="disabled">';
+			$combo .= '<option value=""></option>';
+			if ($mcid)
+			{
+				$rs_mapping = $base->dbQuery("SELECT p.plid, p.nama
+					FROM perujuk_luar_perusahaan_relasi r
+					JOIN perujuk_luar p ON p.plid = r.plid
+					WHERE r.mcid = {$mcid} AND r.is_del IS NOT TRUE AND p.is_del IS NOT TRUE
+					ORDER BY r.plprid DESC
+					LIMIT 1");
+				if (!$rs_mapping->EOF)
+				{
+					$combo .= '<option value="'.$rs_mapping->fields['plid'].'" selected="selected">'.htmlspecialchars($rs_mapping->fields['nama']).'</option>';
+				}
+			}
+			$combo .= '</select>';
+
+			die(json_encode(array(array('combo' => $combo))));
+		}
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 
 		$sql = "select * from perujuk_luar where is_del<>'t' and tipe_perujuk={$filter_tipe_perujuk} order by lower(nama)";
 		$rs = $base->dbQuery($sql);

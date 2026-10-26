@@ -20,20 +20,11 @@
   left: -200vw;
 }
 
-.tabset .tab-panel {
+.tab-panel {
   display: none;
 }
 
-.tabset > input:first-child:checked ~ .tab-panels > .tab-panel:first-child,
-.tabset > input:nth-child(3):checked ~ .tab-panels > .tab-panel:nth-child(2),
-.tabset > input:nth-child(5):checked ~ .tab-panels > .tab-panel:nth-child(3),
-.tabset > input:nth-child(7):checked ~ .tab-panels > .tab-panel:nth-child(4),
-.tabset > input:nth-child(9):checked ~ .tab-panels > .tab-panel:nth-child(5),
-.tabset > input:nth-child(11):checked ~ .tab-panels > .tab-panel:nth-child(6),
-.tabset > input:nth-child(13):checked ~ .tab-panels > .tab-panel:nth-child(7),
-.tabset > input:nth-child(15):checked ~ .tab-panels > .tab-panel:nth-child(8),
-.tabset > input:nth-child(17):checked ~ .tab-panels > .tab-panel:nth-child(9),
-.tabset > input:nth-child(19):checked ~ .tab-panels > .tab-panel:nth-child(10) {
+.tab-panel.active {
   display: block;
 }
 
@@ -137,7 +128,17 @@
   $(document).ready(function(){
       $("#legend-toggle").click(function(){
           $("#legend").slideToggle();
-      });  
+      });
+
+      function showActiveTab(){
+          var target = $('input[name="tabset"]:checked').attr('aria-controls');
+          $('.tab-panel').removeClass('active');
+          if (target) {
+              $('#' + target).addClass('active');
+          }
+      }
+      $(document).on('change', 'input[name="tabset"]', showActiveTab);
+      showActiveTab();
   });
 </script>
 <style>
@@ -216,6 +217,7 @@
           <label for="tab9">Keuangan</label>
           <input type="radio" name="tabset" id="tab10" aria-controls="dinkes" {dis}>
           <label for="tab10">Dinkes</label>-->
+    </div>
 </form>
           <div class="tab-panels">
             <!-- BEGIN DYNAMIC BLOCK: row -->

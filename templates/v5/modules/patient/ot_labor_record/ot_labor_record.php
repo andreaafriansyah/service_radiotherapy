@@ -210,6 +210,28 @@
 
           $rs = $base->db->Execute($sql, array($regpid));
 
+          /* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START */
+          // kolom Realisasi Tindakan: tindakan yg benar-benar dilakukan (Tindakan Operasi yang Dilakukan, or_order_tdk).
+          // diambil sekali utk semua order pasien lalu dikelompokkan per ooid, supaya tidak query di dalam loop
+          $realisasi_per_order = array();
+          if ($type == 'CL' || $type == 'Endoscopy')
+          {
+              $sql_realisasi = "SELECT ot.ooid, tdk.tdkname
+                      FROM or_order_tdk ot
+                      INNER JOIN or_order oo ON oo.ooid = ot.ooid
+                      INNER JOIN or_tindakan tdk ON tdk.otdkid = ot.otdkid
+                      WHERE oo.regpid = ? AND oo.osjid = $osjid
+                      ORDER BY ot.ootid";
+              $rs_realisasi = $base->db->Execute($sql_realisasi, array($regpid));
+
+              while ($rs_realisasi && !$rs_realisasi->EOF)
+              {
+                  $realisasi_per_order[$rs_realisasi->fields['ooid']][] = $rs_realisasi->fields['tdkname'];
+                  $rs_realisasi->moveNext();
+              }
+          }
+          /* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END */
+
           $data = array();
           $no = 1;
           while ( !$rs->EOF )
@@ -241,6 +263,20 @@
               }
               /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
+              /* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START */
+              // baris perjanjian memakai id perjanjian di kolom ooid, jadi tidak boleh dicocokkan ke or_order_tdk
+              $list_realisasi = '';
+              if ($rs->fields['is_perjanjian'] == 'f' && isset($realisasi_per_order[$rs->fields['ooid']]))
+              {
+                  $list_realisasi = "<ul style='list-style-type: square; padding-left: 15px; margin: 0;'>";
+                  foreach ($realisasi_per_order[$rs->fields['ooid']] as $nama_realisasi)
+                  {
+                      $list_realisasi .= '<li>'.$nama_realisasi.'</li>';
+                  }
+                  $list_realisasi .= '</ul>';
+              }
+              /* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END */
+
               $data[] = array(
                   /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START: tambah romid + flag pacs/ekspertise di akhir composite key */
                   $rs->fields['ooid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|'.$rs->fields['is_perjanjian'].'|'.$rs->fields['status_approve'].'|Operation|'.$rs->fields['romid'].'|'.$rs->fields['has_pacs_flag'].'|'.$rs->fields['has_eksp_flag'],
@@ -252,6 +288,9 @@
                   // Endoskopi (print_label_rdt) cetak 'E'+ooid dipad 6 digit
                   ($type == 'CL') ? ($rs->fields['romid'] != '' ? $this->get_admit_key($rs->fields['romid']) : '') : (($type == 'Endoscopy') ? 'E'.$this->get_admit_key($rs->fields['ooid']) : ''),
                   /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+                  /* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START */
+                  $list_realisasi,
+                  /* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END */
                   /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
                   $list_tindakan,
                   /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */

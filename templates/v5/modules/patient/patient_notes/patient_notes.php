@@ -166,13 +166,17 @@
                     , TO_CHAR(tgl_kunjungan, 'HH24:MI:SS') as diag_time
                     , kdid as id, get_name(pid) as doctor
                     , 'Dokter' as source
-                    , null as gambar
+                    , NULL::integer as gambar -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: eksplisit cast supaya UNION dgn tabel sbar tidak ambigu
                     , verif_by as verif_id -- readback
                     , rev
                     , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
                     , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
                     , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                     , regpid AS regpid_from -- hapus_soap_dokter
+                    , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM kunjungan_dokter
               WHERE 1 = 1 AND status IS NULL $condition
               UNION ALL
@@ -184,19 +188,23 @@
                     , TO_CHAR(create_time, 'DD Month YYYY') as diag_date
                     , TO_CHAR(create_time, 'HH24:MI:SS') as diag_time
                     , catperid as id, get_name(create_id::integer) as doctor
-                    , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
-                       WHEN is_fisioterapi = 't' THEN 'Fisioterapi' 
-                       WHEN is_gizi = 't' THEN 'Gizi' 
+                    , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis'
+                       WHEN is_fisioterapi = 't' THEN 'Fisioterapi'
+                       WHEN is_gizi = 't' THEN 'Gizi'
                        WHEN is_speech = 't' THEN 'Speech Therapist' -- task_soap_perawat
                        WHEN is_occupation = 't' THEN 'Occupation Therapist' -- task_soap_perawat
                        ELSE 'Perawat' END) as source
-                    , null as gambar
+                    , NULL::integer as gambar -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , verif_by as verif_id -- readback
                     , rev
                     , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
                     , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
                     , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                     , regpid AS regpid_from -- hapus_soap_dokter
+                    , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM ops_catper
               WHERE 1 = 1 $condition";
       }
@@ -218,6 +226,10 @@
                   , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
                   , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                   , regpid AS regpid_from -- hapus_soap_dokter
+                  , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM ops_diagnosa
               WHERE 1 = 1 $condition
               AND is_perawat is false
@@ -240,16 +252,48 @@
                        WHEN is_occupation = 't' THEN 'Occupation Therapist'
                        ELSE 'Perawat' END) as source
 
-                    , null as gambar
+                    , NULL::integer as gambar -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
                     , verif_by as verif_id -- readback
                     , rev
                     , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
                     , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
                     , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                     , regpid AS regpid_from -- hapus_soap_dokter
+                    , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , false as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , false as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
               FROM ops_diagnosa_perawat
               WHERE 1 = 1 $condition";
       }
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+      // sertakan SBAR ke dalam feed Catatan Terintegrasi yang sama dengan SOAP (tidak mengubah query SOAP di atas)
+      $q .= " UNION ALL
+              SELECT create_id as doctor_id, situation as subjective, background as objective, assesment, recommendation as planning
+                    , NULL as intruksi, false as is_verif
+                    , NULL as verif_date
+                    , NULL as verif_time
+                    , NULL as verif_by
+                    , create_time as diagnosa_date
+                    , TO_CHAR(create_time, 'DD Month YYYY') as diag_date
+                    , TO_CHAR(create_time, 'HH24:MI:SS') as diag_time
+                    , sbarid as id, get_name(create_id) as doctor
+                    , 'SBAR' as source
+                    , NULL::integer as gambar
+                    , NULL::integer as verif_id
+                    , 0 as rev
+                    , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
+                    , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
+                    , (CASE WHEN modify_id IS NOT NULL THEN get_name(modify_id) ELSE '' END) as modified_by
+                    , regpid AS regpid_from
+                    , verifikator_id
+                    , get_name(verifikator_id) as verifikator_name
+                    , tbak_baca_ulang
+                    , tbak_konfirmasi
+              FROM sbar
+              WHERE 1 = 1 $condition";
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
       // KONSOLIDASI
       $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
@@ -265,17 +309,51 @@
         $q = "SELECT * FROM ($q) x ORDER BY x.diagnosa_date DESC";
         $r = $base->dbQuery($q);
 
+        // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+        // ambil semua log verifikasi/revisi SBAR sekaligus (bukan query di dalam loop)
+        $sbar_logs_by_id = array();
+        $rs_sbar_log = $base->dbQuery("SELECT l.sbarid, l.tipe, l.catatan, get_name(l.create_id) as petugas
+                                          , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
+                                        FROM sbar_log l
+                                        INNER JOIN sbar s ON s.sbarid = l.sbarid
+                                        WHERE s.regpid = $regpid
+                                        ORDER BY l.create_time ASC");
+        while ( !$rs_sbar_log->EOF )
+        {
+          $sbar_logs_by_id[$rs_sbar_log->fields['sbarid']][] = array(
+            'tipe'         => $rs_sbar_log->fields['tipe'],
+            'tipeLabel'    => $rs_sbar_log->fields['tipe'] == 'verifikasi' ? 'Verifikasi' : 'Revisi',
+            'isVerifikasi' => $rs_sbar_log->fields['tipe'] == 'verifikasi',
+            'catatan'      => $rs_sbar_log->fields['catatan'],
+            'petugas'      => $rs_sbar_log->fields['petugas'],
+            'tgl'          => $rs_sbar_log->fields['tgl'],
+          );
+          $rs_sbar_log->moveNext();
+        }
+        // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
         $inc = 1;
         $data = array();
-  
+
         while( !$r->EOF )
         {
 
           $sub = $obj = $ass = $pla = $int = array();
-  
+          $is_sbar = $r->fields['source'] == 'SBAR'; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+          // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: SBAR dianggap selesai jika sudah Verifikasi ATAU Revisi (bisa pilih salah satu, bukan revisi = otomatis verifikasi)
+          $sbar_log_row    = isset($sbar_logs_by_id[$r->fields['id']]) ? $sbar_logs_by_id[$r->fields['id']] : array();
+          $sbar_ada_revisi     = false;
+          $sbar_tgl_verifikasi = '';
+          foreach ( $sbar_log_row as $sbar_log_item )
+          {
+            if ( $sbar_log_item['tipe'] == 'revisi' )
+              $sbar_ada_revisi = true;
+            $sbar_tgl_verifikasi = $sbar_log_item['tgl']; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: log terakhir (urut ASC) = tanggal jam Verifikasi/Revisi terbaru
+          }
+
           ### PARSING SUBJECTIVE
           # GET CONTENT BETWEEN CERTAIN TAGS
-  
+
           # myTask : soap perawat dept
           if ( $r->fields['source'] != 'Dokter' )
           {
@@ -287,6 +365,9 @@
           }
   
           $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          $cchpi_ss = getContents($r->fields['subjective'],'[CCHPI_SS]','[/CCHPI_SS]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
           $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
           $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
           $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
@@ -299,6 +380,14 @@
             $exist = true;
             $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
           }
+
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          if ( isset($cchpi_ss[0]) && trim($cchpi_ss[0]) != '' )
+          {
+            $exist = true;
+            $sub['cc_hpi_ss'] = array('data_cc_hpi_ss' => trim($cchpi_ss[0]));
+          }
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
   
           if ( isset($pmh[0]) )
           {
@@ -329,7 +418,9 @@
             $sub['data_subjective'] = trim($r->fields['subjective']);
            }
   
-           if($r->fields['source'] == 'Gizi'){
+           if($is_sbar){ // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+              $sub['sub_text'] = 'SITUATION';
+          }else if($r->fields['source'] == 'Gizi'){
               $sub['sub_text'] = 'ASSESMENT';
           }else{
               $sub['sub_text'] = 'SUBJECTIVE';
@@ -423,7 +514,9 @@
              $obj['data_objective'] = trim($r->fields['objective']);
           }
   
-           if($r->fields['source'] == 'Gizi'){
+           if($is_sbar){ // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                $obj['obj_text'] = 'BACKGROUND';
+            }else if($r->fields['source'] == 'Gizi'){
                 $obj['obj_text'] = 'DIAGNOSIS';
             }else{
                 $obj['obj_text'] = 'OBJECTIVE';
@@ -544,21 +637,25 @@
           if ( !$exist ){
             $pla['data_planning'] = trim($r->fields['planning']);
           }
-  
-          if($r->fields['source'] == 'Gizi'){
+
+          if($is_sbar){ // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+              $pla['pla_text'] = 'RECOMMENDATION';
+          }else if($r->fields['source'] == 'Gizi'){
               $pla['pla_text'] = 'EVALUASI';
           }else{
               $pla['pla_text'] = 'INSTRUKSI';
           }
           ### END ASSESMENT
   
-          if($r->fields['source'] == 'Gizi'){
+          if($is_sbar){ // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: SBAR cuma 4 kolom, kolom ke-5 (Instruksi/Planning) tidak dipakai
+              // sengaja tidak set int_text, biar $int tetap kosong -> section DataIntruksi tidak tampil
+          }else if($r->fields['source'] == 'Gizi'){
               $int['int_text'] = 'MONITORING';
           }else{
               $int['int_text'] = 'PLANNING (TARGET TERUKUR)';
           }
-  
-  
+
+
           $i_target    = getContents($r->fields['intruksi'],'[TARGET]','[/TARGET]');
           $exist      = false;
           //myprint_r($r->fields['intruksi']);
@@ -654,6 +751,7 @@
             */
             ## ADD TO DATA
 //					echo $r->fields['diag_date'];
+
             $data['DataSOAP'][] = array_merge(
                                     array(
                                       'id'          => $r->fields['id'],
@@ -688,8 +786,18 @@
                                       #'nomor_class' => '2'
                                       'nomor_class' => '12',
                                       'konsol' => false,
+                                      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+                                      // atribut checkbox dihitung penuh di PHP (string siap pakai) supaya template tidak perlu section sama sekali
+                                      'is_sbar'          => $is_sbar,
+                                      'tbak_baca_ulang_attr'  => $r->fields['tbak_baca_ulang'] == 't' ? 'checked disabled' : '',
+                                      'tbak_konfirmasi_attr'  => ($r->fields['tbak_konfirmasi'] == 't' || $sbar_ada_revisi) ? 'checked disabled' : ( !($is_sbar && ($r->fields['verifikator_id'] == $user || $user == 1)) ? 'disabled' : '' ),
+                                      'disp_hapus_sbar'  => $is_sbar && $user == 1,
+                                      'sbar_log'         => $sbar_log_row,
+                                      'sbar_verifikator_name' => $r->fields['verifikator_name'],
+                                      'sbar_tgl_verifikasi'   => $sbar_tgl_verifikasi,
+                                      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
                                     ),
-  
+
                                     array('BlockVerifPerawat'  => $ctn_verif),
                                     array('DataSubjective'     => $sub),
                                     array('DataObjective'      => $obj),
@@ -741,6 +849,15 @@
       if ( $this->S['userdata']->is_doctor == 't' ) $doc_id = $this->S['userdata']->pid;
 
       $cbdok = $rd->getMenu2('soap_doc_id', $doc_id, true, false, 0, 'id="soap_doc_id" class="input-sm '.$dispdokter.'"');
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+      $rd->movefirst();
+      $cb_verifikator_sbar = $rd->getMenu2('verifikator_id', $doc_dpjp, true, false, 0, 'id="verifikator_id" class="input-sm"');
+
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: tambah opsi "Pesan Tertulis"
+      $rs_cara_instruksi_sbar = $base->dbQuery("SELECT 'Lisan' AS nama, 'Lisan' AS id UNION ALL SELECT 'Telepon', 'Telepon' UNION ALL SELECT 'Pesan Tertulis', 'Pesan Tertulis'");
+      $cb_cara_instruksi_sbar = $rs_cara_instruksi_sbar->getMenu2('cara_pemberian_instruksi', 'Telepon', false, false, 0, 'id="cara_pemberian_instruksi" class="textbox"');
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
       if ( $konsul_id > 0 )
       {
@@ -826,7 +943,35 @@
 
       $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
 
+      // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+      $rs_cfg_batal_final = $base->dbQuery("SELECT confname, data FROM configs_rs WHERE confname IN ('enable_batal_final_document', 'pid_batal_final_document')");
+      $enable_batal_final_document = 'f';
+      $pid_batal_final_document = '';
+      while (!$rs_cfg_batal_final->EOF)
+      {
+        if ($rs_cfg_batal_final->fields['confname'] == 'enable_batal_final_document') $enable_batal_final_document = $rs_cfg_batal_final->fields['data'];
+        if ($rs_cfg_batal_final->fields['confname'] == 'pid_batal_final_document') $pid_batal_final_document = $rs_cfg_batal_final->fields['data'];
+        $rs_cfg_batal_final->moveNext();
+      }
+      $pid_batal_final_document_array = array_map('intval', array_map('trim', explode(',', $pid_batal_final_document)));
+      $can_batal_final_document = ($enable_batal_final_document == 't' && in_array($this->S['userdata']->pid, $pid_batal_final_document_array)) ? 't' : 'f';
+      // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
+      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+      // option Prognosis Term (SNOMED-CT), pola sama dengan opt_prognosis_term di patient_medical_document
+      $rs_impresi = $base->dbQuery("SELECT code_hl7, display_en FROM mst_prognosis_term ORDER BY mptid");
+
+      $opt_prognosis_term = '';
+      while ( $rs_impresi && !$rs_impresi->EOF )
+      {
+        $opt_prognosis_term .= '<option value="'.$rs_impresi->fields['code_hl7'].'">'.$rs_impresi->fields['code_hl7'].' - '.$rs_impresi->fields['display_en'].'</option>';
+        $rs_impresi->moveNext();
+      }
+      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
       $tpl->assign(array(
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+        'opt_prognosis_term' => $opt_prognosis_term,
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 				'CBMEDIS' => $cbMedis,
 				'def_provider' => $def_provider,
         'det_param' => substr($det_param,0,-2), // cek mandatory : rhx
@@ -852,6 +997,8 @@
         'perawat_konten'  => $is_perawat || $is_admin ? '' : '',
         'dokter_konten'   => $is_dokter || $is_admin ? '' : 'hidden',
         'CBDOK'           => $cbdok,
+        'CBVERIFIKATORSBAR'   => $cb_verifikator_sbar,   // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+        'CBCARAINSTRUKSISBAR' => $cb_cara_instruksi_sbar, // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
         'randomId'        => uniqid('',true),
         'KDID'            => $konsul_id,
         'dokter_ref'      => $dokter_ref,
@@ -983,6 +1130,8 @@
 							var RM_PUSAT = '".$pid_primary."';
 	     var stp_st = '".$stp."';
 	     var TIDAK_ADA_ALERGI = '".$tidak_ada_alergi."';
+	     var DOC_DPJP_ID = ".intval($doc_dpjp).";
+	     var DOC_DPJP_NAME = '".addslashes($base->dbGetOne("SELECT name_real FROM person WHERE pid = ".intval($doc_dpjp)))."'; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
             </script>";
 
       $tpl->echoParsedPage();
@@ -1005,9 +1154,11 @@
         die(json_encode(array('success'=>false, 'url'=>'', 'message'=>'Hanya DPJP registrasi ini yang dapat membuka SATUSEHAT RME.')));
       }
 
+      $emergency = $this->get_var('emergency', 0, 'int') == 1 ? 1 : 0;
+
       loadClass('modules.satusehat');
 
-      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/open', $pid, $reg_doctor_id, $regpid)));
+      die(json_encode(SatuSehat::rme_nasional_request($base, 'api/rme-nasional/open', $pid, $reg_doctor_id, $regpid, array('emergency' => $emergency))));
     }
 
     function sub_apiGetLogRevisi($base)
@@ -1664,6 +1815,264 @@
 
     }
 
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+    /*
+     * Sumber autocomplete "Keluhan Utama SNOMED CT" pada SOAP.
+     * Format balikan mengikuti pola sub_apiGetIcd (id + value) agar bisa langsung
+     * dipakai jQuery UI autocomplete di patient_notes.js
+     */
+    function sub_apiGetKeluhanSnomed($base)
+    {
+      validate_token();
+
+      $param = strtolower($this->get_var('param', '', 'txt'));
+
+      if ( !$param )
+        die(json_encode(array()));
+
+      // id pakai mkid (bukan code) karena temp_soap_data.data_id bertipe integer,
+      // sedangkan kode SNOMED bisa melebihi jangkauan integer
+      $q = "SELECT mkid AS id, COALESCE(code::text,'') || ' - ' || COALESCE(ket_keluhan,'') AS value
+            FROM mst_keluhan
+            WHERE LOWER(ket_keluhan) LIKE '%$param%'
+               OR LOWER(display) LIKE '%$param%'
+               OR code::text LIKE '%$param%'
+            ORDER BY ket_keluhan";
+
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      while ( $r && !$r->EOF )
+      {
+        $data[] = $r->fields;
+        $r->moveNext();
+      }
+
+      header('Content-Type: application/json');
+      die(json_encode($data));
+    }
+
+    // PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] START
+    /*
+     * Keluhan Utama SNOMED CT yang sudah diinput supaya tetap "tertinggal" di form SOAP,
+     * perilakunya disamakan dengan Tanda Vital (TTV) yang selalu ditarik ulang per registrasi.
+     *
+     * Urutan sumber data:
+     *   1. temp_soap_data (tipe 'keluhan_ss') -> draft SOAP yang belum disimpan, paling update
+     *   2. kalau draft kosong (SOAP sudah disimpan, temp sudah dihapus) -> tag [CCHPI_SS] pada
+     *      SOAP terakhir di registrasi yang sama (ops_diagnosa / kunjungan_dokter)
+     *
+     * Balikan dibuat sama persis dengan sub_getTempSoapData ({data_id, data_text}) supaya bisa
+     * langsung dipakai modal Keluhan SNOMED CT di patient_notes.js tanpa penyesuaian lain.
+     */
+    public function sub_getKeluhanSnomedSoap($base)
+    {
+      $regpid = $this->get_var('regpid', '', 'int');
+
+      if ( !$regpid )
+        die(json_encode(array('success'=>false, 'msg'=>'REGPID cannot be NULL')));
+
+      $user = $this->S['userdata']->pid;
+      $data = array();
+
+      // 1. draft yang masih tersimpan di temp_soap_data
+      $rs_temp = $base->dbQuery("SELECT data_id, data_text
+                                 FROM temp_soap_data
+                                 WHERE tipe = 'keluhan_ss' AND regpid = $regpid AND user_id = $user
+                                 ORDER BY tsdid");
+
+      while ( $rs_temp && !$rs_temp->EOF )
+      {
+        $data[] = array(
+          'data_id'   => $rs_temp->fields['data_id'],
+          'data_text' => $rs_temp->fields['data_text'],
+        );
+        $rs_temp->moveNext();
+      }
+
+      if ( count($data) > 0 )
+        die(json_encode(array('success'=>true, 'data'=>$data)));
+
+      // 2. SOAP terakhir yang sudah tersimpan di registrasi ini
+      $is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid");
+
+      if ( $is_inpatient == 't' )
+        $subjective = $base->dbGetOne("SELECT subjective FROM kunjungan_dokter
+                                       WHERE regpid = $regpid AND subjective LIKE '%[CCHPI_SS]%'
+                                       ORDER BY kdid DESC LIMIT 1");
+      else
+        $subjective = $base->dbGetOne("SELECT subjective FROM ops_diagnosa
+                                       WHERE regpid = $regpid AND subjective LIKE '%[CCHPI_SS]%'
+                                       ORDER BY odid DESC LIMIT 1");
+
+      if ( !$subjective )
+        die(json_encode(array('success'=>true, 'data'=>array())));
+
+      // isi tag berupa baris-baris "<kode SNOMED> - <nama keluhan>"
+      $kode_urut = array();
+
+      foreach ( explode("\n", $this->_getSoapTag($subjective, 'CCHPI_SS')) as $baris )
+      {
+        $baris = trim($baris);
+        if ( $baris == '' ) continue;
+
+        $kode = preg_replace('/[^0-9]/', '', substr($baris, 0, strpos($baris . ' - ', ' - ')));
+        if ( $kode != '' ) $kode_urut[] = $kode;
+      }
+
+      if ( count($kode_urut) == 0 )
+        die(json_encode(array('success'=>true, 'data'=>array())));
+
+      // mkid di-resolve sekali untuk semua kode (data_id temp_soap_data bertipe integer,
+      // sedangkan kode SNOMED bisa melebihi jangkauan integer)
+      $rs_mk = $base->dbQuery("SELECT mkid, code::text AS code,
+                                      COALESCE(code::text,'') || ' - ' || COALESCE(ket_keluhan,'') AS value
+                               FROM mst_keluhan
+                               WHERE code::text IN ('" . implode("','", $kode_urut) . "')");
+
+      $keluhan = array();
+
+      while ( $rs_mk && !$rs_mk->EOF )
+      {
+        $keluhan[$rs_mk->fields['code']] = array(
+          'data_id'   => $rs_mk->fields['mkid'],
+          'data_text' => $rs_mk->fields['value'],
+        );
+        $rs_mk->moveNext();
+      }
+
+      // urutan mengikuti isi SOAP, bukan urutan hasil query
+      foreach ( $kode_urut as $kode )
+      {
+        if ( isset($keluhan[$kode]) ) $data[] = $keluhan[$kode];
+      }
+
+      die(json_encode(array('success'=>true, 'data'=>$data)));
+    }
+    // PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] END
+
+    /*
+     * Ambil isi satu tag SOAP (mis. [CCHPI]...[/CCHPI]) dari string hasil _parseDataSOAP().
+     * Mengembalikan string kosong kalau tag tidak ada.
+     */
+    function _getSoapTag($str, $tag)
+    {
+      $isi = getContents($str, '['.$tag.']', '[/'.$tag.']');
+
+      return isset($isi[0]) ? trim($isi[0]) : '';
+    }
+
+    /*
+     * Auto-generate dokumen askep kelengkapan SATUSEHAT (kode_askep_satusehat = 'FSMIX00028')
+     * saat dokter menyimpan SOAP rawat jalan. Field yang diisi dari SOAP:
+     *   mst_keluhan                -> Keluhan Utama SNOMED CT   [CCHPI_SS]
+     *   prognosis_term_code/_txt   -> Prognosis Term            [PROGNOSIS_CODE] / [PROGNOSIS_TXT]
+     *   keluhan_utama              -> Keluhan Utama free text   [CCHPI]
+     *   riwayat_penyakit_terdahulu -> Riwayat Penyakit Dahulu   [PMH]
+     *   rencana_terapi             -> Rencana Terapi            [ADVICE]
+     *   diagnosa_utama/_sekunder   -> Diagnosis ICD 10          [DIAGNOSIS]
+     *   nurse_ttd                  -> perawat pengisi TTV terakhir (patient_vital_signs.entry_by)
+     *
+     * alid di-resolve lewat kolom kode_askep_satusehat (bukan hardcode angka) supaya konsisten
+     * antar environment. Jika form belum dibuat di Form Builder -> dilewati diam-diam.
+     *
+     * Satu registrasi = satu dokumen, jadi kalau sudah ada (mis. dokter sudah mengisi manual
+     * lewat tab "Dokumen Kelengkapan SATUSEHAT") baris lama di-update, bukan ditambah baru.
+     *
+     * Dipanggil dari sub_apiSaveSOAP setelah save_askepRajal(), dengan string SOAP hasil
+     * _parseDataSOAP() supaya semua field bisa diambil di satu tempat.
+     */
+    function save_askepSatusehatRajal($base, $regpid, $pid, $subjective, $assesment, $planning)
+    {
+      $keluhan_ss     = $this->_getSoapTag($subjective, 'CCHPI_SS');       // Keluhan Utama SNOMED CT
+      $prognosis_code = $this->_getSoapTag($assesment,  'PROGNOSIS_CODE');
+      $prognosis_txt  = $this->_getSoapTag($assesment,  'PROGNOSIS_TXT');
+      $keluhan_utama  = $this->_getSoapTag($subjective, 'CCHPI');          // Keluhan Utama (free text)
+      $riwayat_dahulu = $this->_getSoapTag($subjective, 'PMH');            // Riwayat Penyakit Dahulu
+      $rencana_terapi = $this->_getSoapTag($planning,   'ADVICE');         // Rencana Terapi
+
+      // Diagnosis ICD 10 dari SOAP disimpan satu textarea dengan awalan "Utama : " / "Tambahan : ",
+      // dipisah jadi diagnosa utama & sekunder
+      $diagnosa_utama = $diagnosa_sekunder = '';
+
+      foreach ( explode("\n", $this->_getSoapTag($assesment, 'DIAGNOSIS')) as $baris )
+      {
+        $baris = trim($baris);
+        if ( $baris == '' ) continue;
+
+        if ( strpos($baris, 'Utama :') === 0 )
+          $diagnosa_utama .= trim(substr($baris, strlen('Utama :'))) . "\n";
+        else if ( strpos($baris, 'Tambahan :') === 0 )
+          $diagnosa_sekunder .= trim(substr($baris, strlen('Tambahan :'))) . "\n";
+      }
+
+      $diagnosa_utama    = trim($diagnosa_utama);
+      $diagnosa_sekunder = trim($diagnosa_sekunder);
+
+      // perawat yang mengisi TTV terakhir -> penanda tangan perawat
+      $nurse_ttd = $base->dbGetOne("SELECT entry_by FROM patient_vital_signs WHERE regpid = $regpid ORDER BY pvsid DESC");
+
+      $data_field = array(
+        'mst_keluhan'                => $keluhan_ss,
+        'prognosis_term_code'        => $prognosis_code,
+        'prognosis_term_txt'         => $prognosis_txt,
+        'keluhan_utama'              => $keluhan_utama,
+        'riwayat_penyakit_terdahulu' => $riwayat_dahulu,
+        'rencana_terapi'             => $rencana_terapi,
+        'diagnosa_utama'             => $diagnosa_utama,
+        'diagnosa_sekunder'          => $diagnosa_sekunder,
+      );
+
+      $data_field['nurse_ttd'] = $nurse_ttd;
+
+      // field yang kosong dibuang supaya tidak menimpa isian yang sudah ada di dokumen
+      // (mis. dokter sudah melengkapi manual lewat tab "Dokumen Kelengkapan SATUSEHAT")
+      foreach ( $data_field as $k => $v )
+      {
+        if ( trim($v) == '' ) unset($data_field[$k]);
+      }
+
+      // SOAP tidak mengisi satupun field -> tidak perlu bikin dokumen
+      if ( count($data_field) == 0 ) return;
+
+      $alid_ss = $base->dbGetOne("SELECT alid FROM askep_list WHERE kode_askep_satusehat = 'FSMIX00028' AND is_active = 't' ORDER BY alid ASC");
+      if ( !$alid_ss ) return; // form kelengkapan SATUSEHAT belum tersedia -> lewati
+
+      $user_id = $this->S['userdata']->pid;
+
+      $data_askep = array_merge(array(
+        'pid'    => $pid,
+        'alid'   => $alid_ss,
+        'regpid' => $regpid,
+      ), $data_field);
+
+      $rs_exist = $base->dbQuery("SELECT adlid, data_json FROM askep_data_list WHERE regpid = $regpid AND alid = $alid_ss ORDER BY adlid DESC");
+
+      if ( $rs_exist && !$rs_exist->EOF )
+      {
+        $data_lama = json_decode($rs_exist->fields['data_json'], true);
+        if ( is_array($data_lama) ) $data_askep = array_merge($data_lama, $data_askep);
+
+        $json_safe = pg_escape_string(json_encode($data_askep, JSON_UNESCAPED_UNICODE));
+        $adlid     = intval($rs_exist->fields['adlid']);
+
+        $base->dbQuery("UPDATE askep_data_list
+                           SET data_json = '$json_safe', modify_id = $user_id, modify_time = 'now()'
+                         WHERE adlid = $adlid");
+      }
+      else
+      {
+        $json_safe = pg_escape_string(json_encode($data_askep, JSON_UNESCAPED_UNICODE));
+
+        $base->dbQuery("INSERT INTO askep_data_list
+                          (alid, tanggal, regpid, pid, create_id, modify_id, data_json, is_final, create_time, modify_time)
+                        VALUES
+                          ($alid_ss, 'now()', $regpid, $pid, $user_id, $user_id, '$json_safe', 'false', 'now()', 'now()')");
+      }
+    }
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
     /*
      * Auto-generate "Formulir Rujukan / Konsul Internal Rawat Jalan" sebagai instance askep (askep_data_list)
      * saat dokter menyimpan SOAP rawat jalan. Hanya dibuat jika pasien memiliki data konsul / rujuk internal
@@ -1948,14 +2357,19 @@
           $parseSubjectiveOther = getContents($subjective,'[OTHER]','[/OTHER]');
 
           // add by man alid_11 = 613 alid_devel = 745 alid_prod = 882 
-	  $alidna = 882;
-	  if($_SERVER['HTTP_HOST'] == '192.168.0.31:56'){
-	  	$alidna = 610;
-	  }
+          $alidna = 882;
+          if($_SERVER['HTTP_HOST'] == '192.168.0.31:56'){
+            $alidna = 610;
+          }
           $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
 
           // Auto-generate Formulir Rujukan/Konsul Internal Rawat Jalan (hanya jika ada data konsul/rujuk internal di temp_soap_data)
           $this->save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $parseSubjective, $parseObjective, $parseAlergi, $parseSubjectiveOther);
+
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          // Auto-generate dokumen kelengkapan SATUSEHAT (FSMIX00028) dari data SOAP
+          $this->save_askepSatusehatRajal($base, $regpid, $pid, $subjective, $assesment, $planning);
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
         }
         else if ( $tipe_soap == 'perawat' )
@@ -8538,7 +8952,219 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         $base->db->commitTrans();
         die(json_encode(array('success'=>true, 'msg'=>'catatan perawat berhasil disimpan')));
       }
-    }    
+    }
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    public function sub_apiSaveSBAR($base)
+    {
+      $regpid                   = $this->get_var('regpid', '', 'int');
+      $situation                = $this->get_var('situation', '', 'string');
+      $background               = $this->get_var('background', '', 'string');
+      $assesment                = $this->get_var('assesment', '', 'string');
+      $recommendation           = $this->get_var('recommendation', '', 'string');
+      $need_verif               = $this->get_var('need_verif', '', 'string') == 't' ? 't' : 'f';
+      $verifikator_id           = $this->get_var('verifikator_id', '', 'int');
+      $cara_pemberian_instruksi = $this->get_var('cara_pemberian_instruksi', 'Telepon', 'string');
+      $sudah_baca_ulang         = $this->get_var('sudah_baca_ulang', '', 'string') == 't' ? 't' : 'f';
+      $user                     = $_SESSION['userdata']->pid;
+
+      if ( !$regpid )
+        die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
+
+      if ( !$verifikator_id )
+        $verifikator_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $record = array();
+      $record['regpid']                   = $regpid;
+      $record['situation']                = $situation;
+      $record['background']               = $background;
+      $record['assesment']                = $assesment;
+      $record['recommendation']           = $recommendation;
+      $record['need_verif']               = $need_verif;
+      $record['verifikator_id']           = $verifikator_id;
+      $record['cara_pemberian_instruksi'] = $cara_pemberian_instruksi;
+      $record['tbak_baca_ulang']          = $sudah_baca_ulang;
+      $record['create_id']                = $user;
+      $record['create_time']              = date('Y-m-d H:i:s');
+
+      $sql  = "SELECT * FROM sbar WHERE 1 = 2";
+      $rs   = $base->dbQuery($sql);
+      $sqli = $base->db->GetInsertSQL($rs, $record);
+      $ok   = $base->dbQuery($sqli);
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'SBAR berhasil disimpan')));
+    }
+
+    public function sub_apiDeleteSBAR($base)
+    {
+      $id   = $this->get_var('id', '', 'int');
+      $user = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: Hapus SBAR hanya untuk admin pid 1
+      if ( $user != 1 )
+        die(json_encode(array('success'=>false, 'msg'=>'Anda tidak memiliki akses untuk menghapus SBAR')));
+
+      $base->db->beginTrans();
+
+      $ok = $base->dbQuery("INSERT INTO sbar_backup SELECT nextval('sbar_backup_sbbid_seq'::regclass), *, $user AS delete_id, 'NOW()' AS delete_time FROM sbar WHERE sbarid = $id");
+      if ( $ok ) $ok = $base->dbQuery("DELETE FROM sbar WHERE sbarid = $id");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR gagal dihapus')));
+      }
+
+      $base->db->commitTrans();
+      die(json_encode(array('success'=>true, 'msg'=>'SBAR berhasil dihapus')));
+    }
+
+    public function sub_apiTbakBacaUlangSBAR($base)
+    {
+      $id   = $this->get_var('id', '', 'int');
+      $user = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: cegah aksi ganda - jangan disimpan ulang jika sudah dicentang
+      $sudah_baca_ulang = $base->dbGetOne("SELECT tbak_baca_ulang FROM sbar WHERE sbarid = $id");
+      if ( $sudah_baca_ulang == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" sudah pernah disimpan sebelumnya')));
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $sql = "SELECT * FROM sbar WHERE sbarid = $id";
+      $rs  = $base->dbQuery($sql);
+
+      $record = array();
+      $record['tbak_baca_ulang'] = 't';
+      $record['modify_id']       = $user;
+      $record['modify_time']     = date('Y-m-d H:i:s');
+
+      $sqlu = $base->db->GetUpdateSQL($rs, $record);
+      $ok   = $base->dbQuery($sqlu);
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" berhasil disimpan')));
+    }
+
+    public function sub_apiVerifikasiSBAR($base)
+    {
+      $id   = $this->get_var('id', '', 'int');
+      $user = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+
+      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang, tbak_konfirmasi FROM sbar WHERE sbarid = $id");
+      if ( $sbar_row->fields['verifikator_id'] != $user && $user != 1 )
+        die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator atau admin yang bisa melakukan Verifikasi')));
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Verifikasi sebelum TBAK "Baca ulang dan Konfirmasi" dilakukan
+      if ( $sbar_row->fields['tbak_baca_ulang'] != 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" harus dilakukan terlebih dahulu sebelum Verifikasi')));
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: cegah aksi ganda - jangan verifikasi ulang entry yang sudah diverifikasi
+      if ( $sbar_row->fields['tbak_konfirmasi'] == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah diverifikasi sebelumnya')));
+      $sudah_ada_revisi = $base->dbGetOne("SELECT TRUE FROM sbar_log WHERE sbarid = $id AND tipe = 'revisi'");
+      if ( $sudah_ada_revisi == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah diselesaikan lewat Revisi')));
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $sql = "SELECT * FROM sbar WHERE sbarid = $id";
+      $rs  = $base->dbQuery($sql);
+
+      $record = array();
+      $record['tbak_konfirmasi'] = 't';
+      $record['modify_id']       = $user;
+      $record['modify_time']     = date('Y-m-d H:i:s');
+
+      $sqlu = $base->db->GetUpdateSQL($rs, $record);
+      $ok   = $base->dbQuery($sqlu);
+
+      if ( $ok ) $ok = $base->dbQuery("INSERT INTO sbar_log(sbarid, tipe, create_id, create_time) VALUES ($id, 'verifikasi', $user, 'NOW()')");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'Verifikasi SBAR gagal')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'SBAR berhasil diverifikasi')));
+    }
+
+    public function sub_apiRevisiSBAR($base)
+    {
+      $id      = $this->get_var('id', '', 'int');
+      $catatan = $this->get_var('catatan', '', 'string');
+      $user    = $_SESSION['userdata']->pid;
+
+      if ( !$id )
+        die(json_encode(array('success'=>false, 'msg'=>'id kosong')));
+      if ( trim($catatan) == '' )
+        die(json_encode(array('success'=>false, 'msg'=>'Catatan revisi tidak boleh kosong')));
+
+      $sbar_row = $base->dbQuery("SELECT verifikator_id, tbak_baca_ulang, tbak_konfirmasi FROM sbar WHERE sbarid = $id");
+      if ( $sbar_row->fields['verifikator_id'] != $user && $user != 1 )
+        die(json_encode(array('success'=>false, 'msg'=>'Hanya dokter Verifikator atau admin yang bisa melakukan Revisi')));
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Revisi sebelum TBAK "Baca ulang dan Konfirmasi" dilakukan
+      if ( $sbar_row->fields['tbak_baca_ulang'] != 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'TBAK "Baca ulang dan Konfirmasi" harus dilakukan terlebih dahulu sebelum Revisi')));
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: cegah aksi ganda - jangan revisi ulang entry yang sudah selesai
+      if ( $sbar_row->fields['tbak_konfirmasi'] == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah diverifikasi sebelumnya')));
+      $sudah_ada_revisi = $base->dbGetOne("SELECT TRUE FROM sbar_log WHERE sbarid = $id AND tipe = 'revisi'");
+      if ( $sudah_ada_revisi == 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'SBAR ini sudah pernah direvisi sebelumnya')));
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: Revisi TIDAK mengubah tbak_konfirmasi - Verifikasi dan Revisi adalah 2 pilihan independen,
+      // SBAR dianggap selesai jika salah satu sudah dilakukan (dihitung di query/tampilan, bukan dengan menyamakan datanya)
+      $ok = $base->dbQuery("INSERT INTO sbar_log(sbarid, tipe, catatan, create_id, create_time) VALUES ($id, 'revisi', '".addslashes($catatan)."', $user, 'NOW()')");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'Revisi SBAR gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'Revisi SBAR berhasil disimpan')));
+    }
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
     # readback
     function sub_apiVerifSOAP ($base)
@@ -9540,7 +10166,11 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-	    FROM kunjungan_dokter a 
+                  , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+	    FROM kunjungan_dokter a
 	    INNER JOIN regpatient b ON b.regpid = a.regpid
 	    JOIN department c ON b.current_dept_nr = c.did
 	    LEFT JOIN person d ON a.verif_by = d.pid
@@ -9571,7 +10201,11 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-	    FROM ops_catper a 
+                  , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+	    FROM ops_catper a
 	    INNER JOIN regpatient b ON b.regpid = a.regpid
             JOIN department c ON b.current_dept_nr = c.did
 	    LEFT JOIN person d ON a.verif_by = d.pid
@@ -9597,9 +10231,13 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                 , b.doctor_id AS doc_dpjp
                 , b.regpid AS regpid_from -- hapus_soap_dokter
                 , rev
-	    FROM ops_diagnosa a 
+                , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+	    FROM ops_diagnosa a
 	    INNER JOIN regpatient b ON b.regpid = a.regpid
-	    JOIN department c ON b.current_dept_nr = c.did 
+	    JOIN department c ON b.current_dept_nr = c.did
 	    LEFT JOIN person d ON a.modify_id = d.pid
             LEFT JOIN person doc ON a.doctor_id::integer = doc.pid
             WHERE 1 = 1 $condition AND is_perawat is false
@@ -9629,14 +10267,72 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , b.doctor_id AS doc_dpjp
                   , b.regpid AS regpid_from -- hapus_soap_dokter
                   , rev
-	    FROM ops_diagnosa_perawat a 
+                  , NULL::integer as verifikator_id -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                    , NULL::varchar as verifikator_name -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , NULL::boolean as tbak_baca_ulang -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+                  , NULL::boolean as tbak_konfirmasi -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+	    FROM ops_diagnosa_perawat a
 	    INNER JOIN regpatient b ON b.regpid = a.regpid
 	    JOIN department c ON b.current_dept_nr = c.did
 	    LEFT JOIN person d ON a.verif_by = d.pid
 	    LEFT JOIN person e ON a.modify_id = e.pid
             LEFT JOIN person doc ON a.create_id::integer = doc.pid
-            WHERE 1 = 1 $condition ORDER BY diagnosa_date DESC LIMIT 200";
+            WHERE 1 = 1 $condition
+            UNION ALL
+            -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+            SELECT a.create_id as doctor_id, a.situation as subjective, a.background as objective, a.assesment, a.recommendation as planning
+                  , NULL as intruksi, false as is_verif
+                  , NULL as verif_date
+                  , NULL as verif_time
+                  , NULL as verif_by
+                  , NULL::integer as verif_id
+                  , TO_CHAR(a.modify_time, 'DD Month YYYY') as diag_date_ori
+                  , TO_CHAR(a.modify_time, 'HH24:MI:SS') as diag_time_ori
+                  , (CASE WHEN a.modify_id IS NOT NULL THEN get_name(a.modify_id) ELSE '' END) as modified_by
+                  , a.create_time AS diagnosa_date
+                  , TO_CHAR(a.create_time, 'DD Month YYYY') as diag_date
+                  , TO_CHAR(a.create_time, 'HH24:MI:SS') as diag_time
+                  , a.sbarid as id, get_name(a.create_id) as doctor
+                  , 'SBAR' as source
+                  , NULL::integer as gambar
+                  , c.name_formal || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
+                  , b.doctor_id AS doc_dpjp
+                  , b.regpid AS regpid_from
+                  , 0 as rev
+                  , a.verifikator_id
+                  , get_name(a.verifikator_id) as verifikator_name
+                  , a.tbak_baca_ulang
+                  , a.tbak_konfirmasi
+	    FROM sbar a
+	    INNER JOIN regpatient b ON b.regpid = a.regpid
+	    JOIN department c ON b.current_dept_nr = c.did
+            WHERE 1 = 1 $condition
+            -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+            ORDER BY diagnosa_date DESC";
       $r = $base->dbQuery($q);
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+      $sbar_logs_by_id = array();
+      $rs_sbar_log = $base->dbQuery("SELECT l.sbarid, l.tipe, l.catatan, get_name(l.create_id) as petugas
+                                        , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
+                                      FROM sbar_log l
+                                      INNER JOIN sbar s ON s.sbarid = l.sbarid
+                                      INNER JOIN regpatient rp ON rp.regpid = s.regpid
+                                      WHERE rp.pid = $pid
+                                      ORDER BY l.create_time ASC");
+      while ( !$rs_sbar_log->EOF )
+      {
+        $sbar_logs_by_id[$rs_sbar_log->fields['sbarid']][] = array(
+          'tipe'         => $rs_sbar_log->fields['tipe'],
+          'tipeLabel'    => $rs_sbar_log->fields['tipe'] == 'verifikasi' ? 'Verifikasi' : 'Revisi',
+          'isVerifikasi' => $rs_sbar_log->fields['tipe'] == 'verifikasi',
+          'catatan'      => $rs_sbar_log->fields['catatan'],
+          'petugas'      => $rs_sbar_log->fields['petugas'],
+          'tgl'          => $rs_sbar_log->fields['tgl'],
+        );
+        $rs_sbar_log->moveNext();
+      }
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
       $data = array();
 
@@ -9649,16 +10345,30 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         while ( !$r->EOF )
         {
           $sub = $obj = $ass = $pla = $int = array();
+          $is_sbar = $r->fields['source'] == 'SBAR'; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+          // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: SBAR dianggap selesai jika sudah Verifikasi ATAU Revisi (bisa pilih salah satu, bukan revisi = otomatis verifikasi)
+          $sbar_log_row    = isset($sbar_logs_by_id[$r->fields['id']]) ? $sbar_logs_by_id[$r->fields['id']] : array();
+          $sbar_ada_revisi     = false;
+          $sbar_tgl_verifikasi = '';
+          foreach ( $sbar_log_row as $sbar_log_item )
+          {
+            if ( $sbar_log_item['tipe'] == 'revisi' )
+              $sbar_ada_revisi = true;
+            $sbar_tgl_verifikasi = $sbar_log_item['tgl']; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: log terakhir (urut ASC) = tanggal jam Verifikasi/Revisi terbaru
+          }
 
           ### PARSING SUBJECTIVE
           # GET CONTENT BETWEEN CERTAIN TAGS
           $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          $cchpi_ss = getContents($r->fields['subjective'],'[CCHPI_SS]','[/CCHPI_SS]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
           $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
           $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
           $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
           $s_other= getContents($r->fields['subjective'],'[OTHER]','[/OTHER]');
           $exist  = false;
-          
+
           # ADD TO ARRAY IF DATA EXIST
           if ( isset($cchpi[0]) )
           {
@@ -9666,12 +10376,20 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
           }
 
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          if ( isset($cchpi_ss[0]) && trim($cchpi_ss[0]) != '' )
+          {
+            $exist = true;
+            $sub['cc_hpi_ss'] = array('data_cc_hpi_ss' => trim($cchpi_ss[0]));
+          }
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
           if ( isset($pmh[0]) )
           {
             $exist = true;
             $sub['pmh'] = array('data_pmh' => trim($pmh[0]));
           }
-          
+
           if ( isset($psh[0]) )
           {
             $exist = true;
@@ -9695,11 +10413,13 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $sub['data_subjective'] = trim($r->fields['subjective']);
           }
 
-          if($r->fields['source'] == 'Gizi'){
+          if($is_sbar){ // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+              $sub['sub_text'] = 'SITUATION';
+          }else if($r->fields['source'] == 'Gizi'){
               $sub['sub_text'] = 'ASSESMENT';
           }else{
               $sub['sub_text'] = 'SUBJECTIVE';
-          } 
+          }
           ### END SUBJECTIVE
 
           ### PARSING OBJECTIVE
@@ -9780,11 +10500,13 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $obj['data_objective'] = trim($r->fields['objective']);
           }
 
-          if($r->fields['source'] == 'Gizi'){
+          if($is_sbar){ // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+              $obj['obj_text'] = 'BACKGROUND';
+          }else if($r->fields['source'] == 'Gizi'){
               $obj['obj_text'] = 'DIAGNOSIS';
           }else{
               $obj['obj_text'] = 'OBJECTIVE';
-          }          
+          }
           ### END OBJECTIVE
 
           ### PARSING ASSESMENT
@@ -9892,13 +10614,17 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $pla['data_planning'] = trim($r->fields['planning']);
           }
 
-          if($r->fields['source'] == 'Gizi'){
+          if($is_sbar){ // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+              $pla['pla_text'] = 'RECOMMENDATION';
+          }else if($r->fields['source'] == 'Gizi'){
               $pla['pla_text'] = 'EVALUASI';
           }else{
               $pla['pla_text'] = 'INSTRUKSI';
           }
           ### END ASSESMENT
 
+          // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: SBAR cuma 4 kolom, kolom ke-5 (Instruksi/Planning) sengaja dilewati
+          if ( !$is_sbar ) {
           $i_target    = getContents($r->fields['intruksi'],'[TARGET]','[/TARGET]');
           $exist      = false;
           //myprint_r($r->fields['intruksi']);
@@ -9913,7 +10639,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $int['data_intruksi'] = trim($r->fields['intruksi']);
           }
 
-          
+
           $block_verif = '';
 
           // if ($data_intruksi != '')
@@ -9926,6 +10652,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             }else{
                 $int['int_text'] = 'PLANNING (TARGET TERUKUR)';
             }
+          }
 
             if ( $r->fields['is_verif'] == 't' )
             {
@@ -9965,6 +10692,16 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                                       'diag_date_ori'         => $r->fields['diag_date_ori'],
                                       'diag_time_ori'         => $r->fields['diag_time_ori'],
                                       'modified_by'         => $r->fields['modified_by'],
+                                      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+                                      // atribut checkbox dihitung penuh di PHP (string siap pakai) supaya template tidak perlu section sama sekali
+                                      'is_sbar'          => $is_sbar,
+                                      'tbak_baca_ulang_attr'  => $r->fields['tbak_baca_ulang'] == 't' ? 'checked disabled' : '',
+                                      'tbak_konfirmasi_attr'  => ($r->fields['tbak_konfirmasi'] == 't' || $sbar_ada_revisi) ? 'checked disabled' : ( !($is_sbar && ($r->fields['verifikator_id'] == $user || $user == 1)) ? 'disabled' : '' ),
+                                      'disp_hapus_sbar'  => false, // popup semua data SOAP bersifat read-only
+                                      'sbar_log'         => $sbar_log_row,
+                                      'sbar_verifikator_name' => $r->fields['verifikator_name'],
+                                      'sbar_tgl_verifikasi'   => $sbar_tgl_verifikasi,
+                                      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
                                     ),
 
                                     array('BlockVerifPerawat'  => $ctn_verif),
@@ -10527,6 +11264,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           ### PARSING SUBJECTIVE
           # GET CONTENT BETWEEN CERTAIN TAGS
           $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          $cchpi_ss = getContents($r->fields['subjective'],'[CCHPI_SS]','[/CCHPI_SS]');
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
           $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
           $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
           $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
@@ -10539,6 +11279,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $exist = true;
             $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
           }
+
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+          if ( isset($cchpi_ss[0]) && trim($cchpi_ss[0]) != '' )
+          {
+            $exist = true;
+            $sub['cc_hpi_ss'] = array('data_cc_hpi_ss' => trim($cchpi_ss[0]));
+          }
+          // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
           if ( isset($pmh[0]) )
           {
@@ -10985,7 +11733,11 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
       while ( !$r->EOF )
       {
-        if ( $r->fields['data_id'] && ($r->fields['tipe'] != 'alg' && $r->fields['tipe'] != 'icd') )
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+        // 'keluhan_ss' ikut dikecualikan seperti 'alg' & 'icd': barisnya punya data_id, tapi bukan
+        // order penunjang. Kalau masuk ke bucket ORDERLIST, isinya ikut tertulis ke kolom Instruksi.
+        if ( $r->fields['data_id'] && ($r->fields['tipe'] != 'alg' && $r->fields['tipe'] != 'icd' && $r->fields['tipe'] != 'keluhan_ss') )
+        // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
         {
           $data[$r->fields['grup']]['ORDERLIST'][$r->fields['tipe']][] = $r->fields['data_text'] . "\n";
         }
@@ -12208,6 +12960,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
 				$list_mandatory->moveNext();
 		  }
+
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+			// Keluhan Utama SNOMED CT & Prognosis Term sengaja tidak didaftarkan di list_konten_soap
+			// (biar tidak ikut jadi field mandatory saat simpan SOAP), jadi diambil manual di sini
+			$subjective['CCHPI_SS']      = getContents($r->fields['subjective'], '[CCHPI_SS]', '[/CCHPI_SS]');
+			$assesment['PROGNOSIS_CODE'] = getContents($r->fields['assesment'], '[PROGNOSIS_CODE]', '[/PROGNOSIS_CODE]');
+			$assesment['PROGNOSIS_TXT']  = getContents($r->fields['assesment'], '[PROGNOSIS_TXT]', '[/PROGNOSIS_TXT]');
+			// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
 		 }else{
 			 $success = false;

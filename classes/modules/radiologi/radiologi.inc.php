@@ -2031,7 +2031,8 @@ class radiologi extends modules
 
             $sqltp = "SELECT 'Rawat Inap' AS name, 't' AS id UNION
                                         SELECT 'Rawat Jalan'  AS name, 'f' AS id UNION
-                                        SELECT 'IGD'  AS name, 'z' AS id
+                                        SELECT 'IGD'  AS name, 'z' AS id UNION 
+																				SELECT 'MCU' AS name, 'm' AS id 
                                         ORDER BY id";
             $rstp = $base->dbQuery($sqltp);
             $cbtypereg = $rstp->GetMenu2('is_inp', $is_inp, true, false, 0, 'class="textbox" id="is_inp"');
@@ -2183,6 +2184,8 @@ class radiologi extends modules
                     $sql .= " AND c.is_inpatient = 't'";
                 elseif ($is_inp == 'f')
                     $sql .= " AND c.is_inpatient = 'f' AND c.current_dept_nr != 18";
+								elseif ($is_inp == 'm')
+										$sql .= "  AND c.current_dept_nr = 27";
             }
 
             if ($room_id) $sql .= " AND TRIM(e.room_prefix) = '$room_id'";
@@ -3004,7 +3007,7 @@ class radiologi extends modules
 			}
 			else
 			{
-				/*if ($is_satusehat_enabled && $should_send_satusehat) {
+				if ($is_satusehat_enabled && $should_send_satusehat) {
 					require_once __DIR__ . '/../satusehat/satusehat.inc.php';
 					loadclass('modules.pacs');
 					$pacs = new pacs($base);
@@ -3023,7 +3026,7 @@ class radiologi extends modules
 						$errorMessage = addslashes($errorMessage);
 						die('<script>alert("'.$errorMessage.'");window.history.back();</script>');
 					}
-				}*/
+				}
 
 
 				$base->db->commitTrans();
@@ -3158,6 +3161,31 @@ class radiologi extends modules
 			
 			$regpid = @intval($this->get_var('regpid'));
 			$romid = $this->get_var('romid');
+			// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+			$romid_lock = intval($romid);
+			$rs_lock = $base->dbquery("SELECT rg.no_reg
+				, (CASE
+					WHEN bool_and(ay.signer_status = 1) THEN 2
+					WHEN bool_or(ay.signer_status = 1) THEN 1
+					WHEN ax.edid IS NOT NULL THEN 0
+					ELSE -1
+				END) AS esign_status
+				, COALESCE(a.is_send_wa,0) AS is_send_wa
+				FROM radiologi_order_mst a
+				INNER JOIN regpatient rg ON a.regpid = rg.regpid
+				INNER JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
+				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				WHERE a.romid = {$romid_lock}
+				GROUP BY rg.no_reg, ax.edid, a.is_send_wa");
+			while (!$rs_lock->EOF)
+			{
+				if ($this->_is_hasil_edit_locked($base, $rs_lock->fields['no_reg'], $romid_lock, $rs_lock->fields['esign_status'], $rs_lock->fields['is_send_wa']))
+				{
+					die("<script language='javascript'>alert('Hasil radiologi tidak dapat diedit karena hasil pemeriksaan telah dikirimkan kepada pasien.');window.history.back();</script>");
+				}
+				$rs_lock->moveNext();
+			}
+			// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
 			$tpl->defineDynamicBlock('row2');
 			
 			$is_askes = $this->check_patient_is_askes($base,$regpid);
@@ -5986,13 +6014,16 @@ class radiologi extends modules
 			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
 			// Cathlab: tidak punya baris detail radiologi_order, jenis pemeriksaan
 			// diisi dari tindakan-tindakan yang diorder di or_order_rencana_tdk/or_tindakan
+			/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START */
+			// field Pemeriksaan diambil dari Tindakan Operasi yang Dilakukan (realisasi, or_order_tdk), bukan dari rencana
 			$sql_rad = "SELECT ot.tdkname AS jenis_periksa, r.diag_klinik AS diagnosa, '' AS no_scan,
       					'' AS roid, r.regpid, 'f' AS is_kritis
       				FROM radiologi_order_mst r
-      				INNER JOIN or_order_rencana_tdk ort ON ort.ooid = r.no_photo
-      				INNER JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+      				INNER JOIN or_order_tdk oot ON oot.ooid = r.no_photo
+      				INNER JOIN or_tindakan ot ON ot.otdkid = oot.otdkid
       				WHERE r.romid = $romid
-      				ORDER BY ot.tdkname";
+      				ORDER BY oot.ootid";
+			/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END */
 			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		} else {
       		$sql_rad = "SELECT (d.rad_group_name || ' - ' || b.jenis_periksa) AS jenis_periksa, a.diagnosa, a.no_scan,
@@ -6010,10 +6041,13 @@ class radiologi extends modules
 	  	/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
 	  	if ($rs->fields['source'] == 'cathlab')
 	  	{
+	  		/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START */
+	  		// jumlah mengikuti sumber field Pemeriksaan (realisasi, or_order_tdk) supaya penomoran sinkron
 	  		$sqj = "SELECT COUNT(*)
 	  				FROM radiologi_order_mst r
-	  				INNER JOIN or_order_rencana_tdk ort ON ort.ooid = r.no_photo
+	  				INNER JOIN or_order_tdk oot ON oot.ooid = r.no_photo
 	  				WHERE r.romid = $romid";
+	  		/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END */
 	  	}
 	  	else
 	  	{
@@ -7242,7 +7276,8 @@ class radiologi extends modules
 
 		$sqltp = "SELECT 'Rawat Inap' AS name, 't' AS id UNION
 				SELECT 'Rawat Jalan'  AS name, 'f' AS id UNION
-				SELECT 'IGD'  AS name, 'z' AS id
+				SELECT 'IGD'  AS name, 'z' AS id UNION
+				SELECT 'MCU' AS name, 'm' AS id
 				ORDER BY id";
 		$rstp = $base->dbQuery($sqltp);
 		$cbtypereg = $rstp->getMenu2('is_inp', $is_inp, true, false, 0, 'class="textbox" id="is_inp"');
@@ -7406,6 +7441,8 @@ class radiologi extends modules
 		$addSQL .= " AND b.is_inpatient = 't'";
 	      elseif ($is_inp == 'f')
 		$addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
+				elseif ($is_inp == 'm')
+		$addSQL .= " AND b.current_dept_nr = 27";
 	    }
 	    if ($fgid == 0 && $fgid != '')
 	      $addSQL .= " AND (b.ifirm_id IS NULL OR b.ifirm_id = 0)";
@@ -7441,6 +7478,9 @@ class radiologi extends modules
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
 					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa,COALESCE(ins.ifirm_name,'UMUM') as penjamin
           , a.tester_id
+          -- PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+          , b.no_reg
+          -- PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
           , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
           , (CASE
             WHEN bool_and(ay.signer_status = 1) THEN 2
@@ -7596,6 +7636,13 @@ class radiologi extends modules
 
 		$jam_kirim_pasien = $rs->fields['jam_kirim_pasien'];
 		$user_kirim_pasien= $rs->fields['user_kirim_pasien']  ;
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+		$onclick_edit = '';
+		if ($this->_is_hasil_edit_locked($base, $rs->fields['no_reg'], $rs->fields['romid'], $rs->fields['esign_status'], $rs->fields['is_send_wa']))
+		{
+			$onclick_edit = 'onclick="alert(\'Hasil radiologi tidak dapat diedit karena hasil pemeriksaan telah dikirimkan kepada pasien.\');return false;"';
+		}
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
 		$tpl->assignDynamic('row',array(
 			'VCHECKBOX'     => $checkbox_real,
       'VCOLORREAL'    => $color_real,
@@ -7625,7 +7672,9 @@ class radiologi extends modules
 		'VREGPID'		=> $rs->fields['regpid'],
 	//OTORISASINYA DIILANGIN KATANYA	'ONCLICK'		=> $rs->fields['statuss'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['regpid'].'_'.$rs->fields['romid'].'\');return false;"' : '',
 		'VDISPESIGN'		=> $dispEsign,
-		'ONCLICK'		=> '' ,
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+		'ONCLICK'		=> $onclick_edit,
+		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
 		'VPEN'  			=> $rs->fields['penjamin'],// == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
 		'DISPSENTTO_PATIENT'	=> ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',	
 		'VSTATUS_SENT'							=> ($rs->fields['is_sent_to_patient']=='t')
@@ -9519,6 +9568,15 @@ class radiologi extends modules
 	$this->tpl = $tpl;
   }/*}}}*/
   
+  // PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
+  public function _is_hasil_edit_locked($base, $no_reg, $romid, $esign_status)/*{{{*/
+  {
+    if ($esign_status != 2 || $no_reg == '') return false;
+    if (intval($is_send_wa) != 1) return false;
+    return file_exists($base->kcfg['basedir'].'hasil_penunjang/RAD_'.$no_reg.'_'.intval($romid).'.pdf');
+  }/*}}}*/
+  // PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
+
   function _hidebe4Conf($base,$is_valid,$tgl_selesai)/*{{{*/
   {
   	if(($is_valid=='f' || $is_valid=='') && $tgl_selesai=='') { 
@@ -10414,7 +10472,7 @@ class radiologi extends modules
                         }
                 }
 
-                /*if ($is_satusehat_enabled && $should_send_satusehat) {
+                if ($is_satusehat_enabled && $should_send_satusehat) {
                         require_once __DIR__ . '/../satusehat/satusehat.inc.php';
                         loadclass('modules.pacs');
                         $pacs = new pacs($base);
@@ -10440,7 +10498,7 @@ class radiologi extends modules
                                 $result = $pacs->_send_satusehat_radorder($base, $regpid);
                         }
 
-		}*/
+		}
 
 	  // s: data item
 		$ret['err'] = 1;
@@ -13075,6 +13133,216 @@ class radiologi extends modules
 			echo "Gagal menyimpan data: " . $base->db->ErrorMsg();
 		}
 	}
+
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+	// ===== Hasil Cathlab (ekspertise) dari viewer Sentra: GET /cathlab/files & /cathlab/stream =====
+
+	/**
+	 * Tombol "View Hasil" tab Cathlab di patient/ot_labor_record.
+	 * URL: ?mod=radiologi_no_header&cmd=view_hasil_cathlab&romid=<romid>
+	 * Menampilkan semua dokumen (non-gambar) hasil cathlab utk No. Order (romid 6 digit) dalam satu halaman.
+	 */
+	function sub_view_hasil_cathlab($base)
+	{
+		$noOrder = $this->get_admit_key($this->get_var('romid', '', 'int'));
+		$title   = 'Hasil Ekspertise Cathlab';
+
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			$this->_cathlabErrorPage($title, 'Gagal mendapatkan token akses viewer. Silakan coba lagi atau hubungi admin.');
+			return;
+		}
+
+		$files = $this->_getCathlabFiles($base, $noOrder, $token);
+		if ($files === null) {
+			$this->_cathlabErrorPage($title, 'Gagal menghubungi server viewer hasil cathlab.');
+			return;
+		}
+
+		$docs = array();
+		foreach ($files as $f) {
+			if (!$this->_isCathlabImage($f)) $docs[] = $f;
+		}
+
+		if (count($docs) == 0) {
+			$this->_cathlabErrorPage($title, 'Belum ada dokumen hasil untuk No. Order '.$noOrder.'.');
+			return;
+		}
+
+		$this->_renderCathlabViewer($noOrder, $docs, $title);
+	}
+
+	/**
+	 * Proxy streaming 1 file dari viewer Sentra (dipanggil oleh <iframe> di halaman hasil cathlab).
+	 * URL: ?mod=radiologi_no_header&cmd=stream_cathlab_file&noOrder=000830&fileName=000830.pdf
+	 */
+	function sub_stream_cathlab_file($base)
+	{
+		if (ob_get_level()) ob_end_clean();
+
+		$noOrder  = $this->get_var('noOrder', '', 'txt');
+		$fileName = basename($this->get_var('fileName', '', 'txt')); // cegah path traversal
+
+		if ($noOrder == '' || $fileName == '') {
+			header("HTTP/1.1 400 Bad Request");
+			die('Parameter tidak lengkap.');
+		}
+
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			header("HTTP/1.1 502 Bad Gateway");
+			die('Gagal mendapatkan token akses viewer.');
+		}
+
+		$stream = $this->_streamCathlabFile($base, $noOrder, $fileName, $token);
+		if ($stream === null) {
+			header("HTTP/1.1 404 Not Found");
+			die('File tidak ditemukan.');
+		}
+
+		header('Content-Type: '.$stream['mime']);
+		header('Content-Length: '.strlen($stream['body']));
+		header('Content-Disposition: inline; filename="'.$fileName.'"');
+		echo $stream['body'];
+		exit();
+	}
+
+	// cabang = rsid dari configs_rs rsidmobile_v2
+	private function _getCathlabCabang($base)
+	{
+		return $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+	}
+
+	/** GET /cathlab/files?cabang=&noOrder= -> list file [{name,type,size}], array() jika kosong, null jika gagal koneksi. */
+	private function _getCathlabFiles($base, $noOrder, $token)
+	{
+		$url = "https://viewer.sentramedikahospitals.com/cathlab/files?cabang=".urlencode($this->_getCathlabCabang($base))."&noOrder=".urlencode($noOrder);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+			"Accept: application/json",
+			"Authorization: Bearer ".$token
+		));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+		$result = curl_exec($ch);
+		curl_close($ch);
+		if ($result === false) return null;
+
+		$data = json_decode($result, true);
+		if (is_array($data) && !empty($data['success']) && isset($data['data']) && is_array($data['data'])) {
+			return $data['data'];
+		}
+		return array();
+	}
+
+	/** GET /cathlab/stream?cabang=&noOrder=&fileName= -> array('body'=>..., 'mime'=>...) atau null jika gagal. */
+	private function _streamCathlabFile($base, $noOrder, $fileName, $token)
+	{
+		$url = "https://viewer.sentramedikahospitals.com/cathlab/stream?cabang=".urlencode($this->_getCathlabCabang($base))."&noOrder=".urlencode($noOrder)."&fileName=".urlencode($fileName);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array("Authorization: Bearer ".$token));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+		$body = curl_exec($ch);
+		$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+		$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		if ($body === false || $body === '' || $code >= 400) return null;
+
+		$mime_parts = explode(';', $mime); // buang charset bila ada
+		$mime = trim($mime_parts[0]);
+		if ($mime == '') $mime = $this->_guessCathlabMime($fileName);
+		return array('body' => $body, 'mime' => $mime);
+	}
+
+	private function _guessCathlabMime($fileName)
+	{
+		$ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+		switch ($ext) {
+			case 'jpg':
+			case 'jpeg': return 'image/jpeg';
+			case 'png':  return 'image/png';
+			case 'gif':  return 'image/gif';
+			case 'bmp':  return 'image/bmp';
+			case 'pdf':  return 'application/pdf';
+			default:     return 'application/octet-stream';
+		}
+	}
+
+	private function _isCathlabImage($file)
+	{
+		$type = isset($file['type']) ? strtolower($file['type']) : '';
+		if ($type == 'image') return true;
+		if ($type == 'pdf' || $type == 'document' || $type == 'doc') return false;
+		$mime = $this->_guessCathlabMime(isset($file['name']) ? $file['name'] : '');
+		return (strpos($mime, 'image/') === 0);
+	}
+
+	/** Render dokumen hasil cathlab dalam satu halaman (iframe lewat proxy stream), lalu exit. */
+	private function _renderCathlabViewer($noOrder, $files, $title)
+	{
+		$sid    = MYSID;
+		$blocks = '';
+		foreach ($files as $file) {
+			$name = isset($file['name']) ? $file['name'] : '';
+			if ($name == '') continue;
+
+			$proxy   = '?mod=radiologi_no_header&cmd=stream_cathlab_file&noOrder='.urlencode($noOrder).'&fileName='.urlencode($name).'&'.$sid;
+			$nameEsc = htmlspecialchars($name, ENT_QUOTES);
+
+			$blocks .= '<div class="card"><div class="cap">'.$nameEsc
+					 . ' <a class="dl" href="'.$proxy.'" target="_blank">Buka di tab baru</a></div>'
+					 . '<iframe src="'.$proxy.'"></iframe></div>';
+		}
+
+		if ($blocks == '') {
+			$this->_cathlabErrorPage($title, 'Tidak ada file yang dapat ditampilkan untuk No. Order '.$noOrder.'.');
+			return;
+		}
+
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>'
+			.'body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f3f4f6;color:#222;}'
+			.'header{background:#2b3a55;color:#fff;padding:10px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center;}'
+			.'header .ord{font-weight:bold;}'
+			.'header button{background:#fff;color:#2b3a55;border:0;border-radius:4px;padding:6px 12px;cursor:pointer;}'
+			.'.wrap{padding:16px;display:flex;flex-direction:column;gap:16px;}'
+			.'.card{background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;}'
+			.'.card .cap{padding:8px 12px;font-size:13px;background:#f7f7f7;border-bottom:1px solid #eee;}'
+			.'.card iframe{display:block;width:100%;height:80vh;border:0;}'
+			.'.card .dl{font-size:12px;}'
+			.'</style></head><body>'
+			.'<header><span class="ord">'.htmlspecialchars($title).' &mdash; No. Order '.htmlspecialchars($noOrder).'</span>'
+			.'<button onclick="window.close()">Tutup</button></header>'
+			.'<div class="wrap">'.$blocks.'</div>'
+			.'</body></html>';
+		exit();
+	}
+
+	private function _cathlabErrorPage($title, $msg)
+	{
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>body{font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;color:#222;display:flex;'
+			.'min-height:100vh;align-items:center;justify-content:center;margin:0;}'
+			.'.box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:28px 32px;text-align:center;max-width:420px;}'
+			.'.box h3{margin:0 0 10px;color:#b00;font-size:16px;}.box p{margin:0 0 18px;font-size:14px;}'
+			.'.box button{background:#2b3a55;color:#fff;border:0;border-radius:4px;padding:8px 18px;cursor:pointer;}'
+			.'</style></head><body><div class="box"><h3>'.htmlspecialchars($title).'</h3>'
+			.'<p>'.htmlspecialchars($msg).'</p><button onclick="window.close()">Tutup</button></div></body></html>';
+		exit();
+	}
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 
 }
 ?>

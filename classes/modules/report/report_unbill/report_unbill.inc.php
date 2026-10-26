@@ -1024,7 +1024,7 @@ ORDER BY DATE(z.reg_date) {$orderx};";
 		$tpl->assign('PREVNEXT',$l);
 
 		if($rs->EOF)
-			$tpl->assign('row',$base->getLang('<tr><td colspan=13>Data Tidak Ada</td></tr>'));
+			$tpl->assign('row',$base->getLang('<tr><td class="table-content" colspan=13>Data Tidak Ada</td></tr>'));
 
 		$vtotal = 0;
 		$vno = 1;
@@ -1103,6 +1103,7 @@ ORDER BY DATE(z.reg_date) {$orderx};";
 			'IS_INP'		=>$is_inp,
 			'cdischargef'		=>$is_discharged=='f'?'selected':'',
 			'cdischarget'		=>$is_discharged=='t'?'selected':'',
+			'header_excel'	=> ($is_excel == 1) ? $this->temp_kop_excel($base) : '',
 		));
 
 		if($this->use_db_mirror == 't') {
@@ -2779,7 +2780,7 @@ td:last-child { border-right:0px; border-bottom:0px; }
 
             if($rs->EOF)
             {
-              $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data Tidak Ada').'</td></tr>');
+              $tpl->assign('row','<tr><td class="table-content" colspan="8">'.$base->getLang('Data Tidak Ada').'</td></tr>');
             }
 
             $vtotal = 0;
@@ -2933,6 +2934,7 @@ td:last-child { border-right:0px; border-bottom:0px; }
             'VTOT_up2'          => ($is_excel) ? $tot_up2 : $this->format_money($base, $tot_up2),
             'VTOT_up3'          => ($is_excel) ? $tot_up3 : $this->format_money($base, $tot_up3),
             'VTOT_up4'          => ($is_excel) ? $tot_up4 : $this->format_money($base, $tot_up4),
+						'header_excel'			=> ($is_excel == 1) ? $this->temp_kop_excel($base) : '',
           ));
 
 	  if($this->use_db_mirror == 't') {

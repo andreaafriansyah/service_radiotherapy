@@ -154,49 +154,13 @@ class grafik_pendapatan extends dash_
     //=====================END LINK UTAMA DARI MENU==============
 
 
-  //fungsi untuk gambar char versi PNG
-  function _draw_progress_chart ($base,$w,$h, $title, $myval,$subtitle='')/*{{{*/
-  {
-    loadclass('pchart2');
-     /* Create the pChart object */
-     $myPicture = new pImage($w,$h);
-
-     /* Draw the background */
-     $Settings = array("R"=>222, "G"=>222, "B"=>222, "Dash"=>0, "DashR"=>190, "DashG"=>203, "DashB"=>107);
-     //$Settings = array("R"=>170, "G"=>183, "B"=>87, "Dash"=>1, "DashR"=>190, "DashG"=>203, "DashB"=>107);
-     $myPicture->drawFilledRectangle(0,0,$w,$h,$Settings);
-     
-     /* Overlay with a gradient */
-     //$Settings = array("StartR"=>219, "StartG"=>231, "StartB"=>139, "EndR"=>1, "EndG"=>138, "EndB"=>68, "Alpha"=>50);
-     $Settings = array("StartR"=>125, "StartG"=>125, "StartB"=>125, "EndR"=>1, "EndG"=>138, "EndB"=>68, "Alpha"=>50);
-     //$myPicture->drawGradientArea(0,0,$w,$h,DIRECTION_VERTICAL,$Settings);
-     //$myPicture->drawGradientArea(0,0,$w,20,DIRECTION_VERTICAL,array("StartR"=>0,"StartG"=>0,"StartB"=>0,"EndR"=>50,"EndG"=>50,"EndB"=>50,"Alpha"=>80));
-     
-     /* Add a border to the picture */
-     $myPicture->drawRectangle(0,0,($w-1),($h-1),array("R"=>0, "G"=>0, "B"=>0));
-
-     /* Write the picture title */ 
-     $myPicture->setFontProperties(array("FontName"=>KCFG_CLASSDIR."pchart2/fonts/Silkscreen.ttf", "FontSize"=>6));
-     $myPicture->drawText(10,13, $title,array("R"=>255, "G"=>255, "B"=>255));
-     if ($subtitle != '')
-     {
-       $myPicture->drawText(10,35,$subtitle,array("FontName"=>KCFG_CLASSDIR."pchart2/fonts/verdana.ttf","FontSize"=>6,"Align"=>TEXT_ALIGN_BOTTOMLEFT));
-     }
-
-     /* Set the font & shadow options */
-     $myPicture->setFontProperties(array("FontName"=>KCFG_CLASSDIR."pchart2/fonts/Forgotte.ttf", "FontSize"=>10));
-     $myPicture->setShadow(TRUE,array("X"=>1, "Y"=>1, "R"=>0, "G"=>0, "B"=>0, "Alpha"=>20));
-
-     /* Draw a progress bar */ 
-     $progressOptions = array("Width"=>20, "Height"=>($h-80), "R"=>209, "G"=>31, "B"=>27, "Surrounding"=>20, "BoxBorderR"=>0, "BoxBorderG"=>0, "BoxBorderB"=>0, "BoxBackR"=>255, "BoxBackG"=>255, "BoxBackB"=>255, "RFade"=>206, "GFade"=>133, "BFade"=>30, "ShowLabel"=>TRUE, "Orientation"=>ORIENTATION_VERTICAL, "LabelPos"=>LABEL_POS_BOTTOM);
-     $myPicture->drawProgress(intval($w/2)-10,($h-30),$myval,$progressOptions);
-     /* Render the picture (choose the best way) */
-     //header('Pragma: no-cache');
-     //header('Expires: Fri, 30 Oct 1998 14:19:41 GMT');
-     //header('Cache-Control: no-cache, must-revalidate');
-     $myPicture->autoOutput($title.rand(0,1000).'.png');
-    
-  }/*}}}*/
+  // AO-247705-TC107240-_WebShell_High__SI_Management[AI] START
+  // Fungsi _draw_progress_chart() (renderer PNG pChart2) dihapus. Library pChart2
+  // di classes/pchart2/ terdeteksi WebShell: examples/index.php mengizinkan
+  // highlight_file($_GET["Script"]) alias arbitrary file read.
+  // Margin Obat/Operasi sekarang digambar sebagai pie chart FusionCharts, lihat
+  // sub_generate_chart_margin_obat() dan sub_generate_chart_margin_operasi().
+  // AO-247705-TC107240-_WebShell_High__SI_Management[AI] END
 
 
 
@@ -1057,11 +1021,38 @@ class grafik_pendapatan extends dash_
 		$m2 = $this->get_var('m2',date('m'));
 		$y = $this->get_var('y',date('Y'));
 		$poli = $this->get_var('poli');
-    if ($this->get_var('image') == 'yes')
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] START
+    if ($this->get_var('image','','string') == 'yes')
     {
-		  $xml_chart2 = str_replace("\\", "", $this->_get_margin_obat($base,$m1,$m2,$y));
-      return $this->_draw_progress_chart($base,150,300,"Margin Obat", $this->myvalue[0], 'Rp. '.$this->format_money($base,$this->myvalue[1]*1000000,false,0));
+      $maintpl = $base->_get_tpl('dash_widget.html');
+      $tpl = $base->_get_tpl('dash_grafik_pendapatan_iframe_pie.html');
+
+      $tpl->assign(array(
+      'URL'    => '?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_obat&image=pie_data',
+      'm1'     => $m1,
+      'm2'     => $m2,
+      'y'      => $y,
+      'poli'   => '',
+      ));
+
+      $maintpl->assign(array(
+        'top' => '',
+        'low' => '',
+      ));
+
+      $maintpl->Assign('mid',$tpl,'template');
+      $maintpl->echoParsedPage();exit;
     }
+    elseif ($this->get_var('image','','string') == 'pie_data')
+    {
+      $xml_chart2 = str_replace("\\", "", $this->_get_margin_obat($base,$m1,$m2,$y));
+      $dtJSON[] = array('status'=>'1','myvalue'=>$this->myvalue[1], 'mypersen'=>$this->myvalue[0]);
+      $dtJSON[] = array(
+      'chart0' => $xml_chart2,
+      );
+      die(json_encode($dtJSON));
+    }
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] END
     elseif ($this->get_var('image') == 'iframe_data')
     {
 		  $xml_chart2 = str_replace("\\", "", $this->_get_margin_obat_widget($base,$m1,$m2,$y));
@@ -1628,11 +1619,38 @@ class grafik_pendapatan extends dash_
 		$y = $this->get_var('y',date('Y'));
 		$poli = $this->get_var('poli');
 
-    if ($this->get_var('image') == 'yes')
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] START
+    if ($this->get_var('image','','string') == 'yes')
     {
-		  $xml_chart2 = str_replace("\\", "", $this->_get_margin_operasi($base,$m1,$m2,$y));
-      return $this->_draw_progress_chart($base,150,300,"Margin Operasi", $this->myvalue[0], 'Rp. '.$this->format_money($base,$this->myvalue[1]*1000000,false,0));
+      $maintpl = $base->_get_tpl('dash_widget.html');
+      $tpl = $base->_get_tpl('dash_grafik_pendapatan_iframe_pie.html');
+
+      $tpl->assign(array(
+      'URL'    => '?mod=dash_grafik_pendapatan&cmd=generate_chart_margin_operasi&image=pie_data',
+      'm1'     => $m1,
+      'm2'     => $m2,
+      'y'      => $y,
+      'poli'   => '',
+      ));
+
+      $maintpl->assign(array(
+        'top' => '',
+        'low' => '',
+      ));
+
+      $maintpl->Assign('mid',$tpl,'template');
+      $maintpl->echoParsedPage();exit;
     }
+    elseif ($this->get_var('image','','string') == 'pie_data')
+    {
+      $xml_chart2 = str_replace("\\", "", $this->_get_margin_operasi($base,$m1,$m2,$y,true));
+      $dtJSON[] = array('status'=>'1','myvalue'=>$this->myvalue[1], 'mypersen'=>$this->myvalue[0]);
+      $dtJSON[] = array(
+      'chart0' => $xml_chart2,
+      );
+      die(json_encode($dtJSON));
+    }
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] END
     elseif ($this->get_var('image') == 'iframe')
     {
       $maintpl = $base->_get_tpl('dash_widget.html');
@@ -1669,7 +1687,9 @@ class grafik_pendapatan extends dash_
     }
 	}/*}}}*/
 
-	function _get_margin_operasi($base,$m1,$m2,$y)/*{{{*/
+	// AO-247705-TC107240-_WebShell_High__SI_Management[AI] START
+	function _get_margin_operasi($base,$m1,$m2,$y,$as_pie=false)/*{{{*/
+	// AO-247705-TC107240-_WebShell_High__SI_Management[AI] END
 	{
     //cari hdrname tindakan
     $sql = "SELECT hdrname FROM bill_patient_header WHERE bphid IN (10)";
@@ -1711,7 +1731,12 @@ class grafik_pendapatan extends dash_
 		//$strXML = "<chart caption='Margin Operasi' subcaption='".$rangewaktu." Rp. (Juta)' showValues='1' numberPrefix='' formatNumber='1' decimals='0' formatNumberScale='0' manageLabelOverflow='1' useEllipsesWhenOverflow='1' showZeroPies='0'>";
     $mym1 = str_pad($m1, 2, "0", STR_PAD_LEFT);
     $mym2 = str_pad($m2, 2, "0", STR_PAD_LEFT);
-    $strXML = str_replace('"',"'",'<chart caption="Margin Operasi" subcaption="'."{$this->namabulan[$mym1]}-{$this->namabulan[$mym2]} $y".'" manageResize="1" palette="3" bgColor="FFFFFF" bgAlpha="0" showBorder="0" lowerLimit="0" upperLimit="100" lowerLimitDisplay="Low" upperLimitDisplay="High" numberSuffix="%" majorTMHeight="4" minorTMNumber="5" useSameFillColor="0" showTickValues="1" decimals="0" chartLeftMargin="30" chartBottomMargin="30" thmBulbRadius="20" showToolTip="1" chartTopMargin="10">');
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] START
+    if ($as_pie)
+      $strXML = "<chart caption='Margin Operasi' subcaption='".$rangewaktu." Rp. (Juta)' showValues='1' numberPrefix='' formatNumber='1' decimals='0' formatNumberScale='0' manageLabelOverflow='1' useEllipsesWhenOverflow='1' showZeroPies='0'>";
+    else
+      $strXML = str_replace('"',"'",'<chart caption="Margin Operasi" subcaption="'."{$this->namabulan[$mym1]}-{$this->namabulan[$mym2]} $y".'" manageResize="1" palette="3" bgColor="FFFFFF" bgAlpha="0" showBorder="0" lowerLimit="0" upperLimit="100" lowerLimitDisplay="Low" upperLimitDisplay="High" numberSuffix="%" majorTMHeight="4" minorTMNumber="5" useSameFillColor="0" showTickValues="1" decimals="0" chartLeftMargin="30" chartBottomMargin="30" thmBulbRadius="20" showToolTip="1" chartTopMargin="10">');
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] END
 
 
 
@@ -1739,9 +1764,6 @@ class grafik_pendapatan extends dash_
         }
 		}
 
-    //$strXML .= "<set label='Jasa Dokter' value='".$data['biaya']."' />";
-    //$strXML .= "<set label='Margin' value='".($data['pendapatan']-$data['biaya'])."' />";
-
     if ($data['pendapatan'] <> 0)
       $this->myvalue = array(round((($data['pendapatan']-$data['biaya']) / $data['pendapatan']) * 100), ($data['pendapatan']-$data['biaya']));
     else
@@ -1749,13 +1771,23 @@ class grafik_pendapatan extends dash_
 
     //print_r($this->myvalue);print_r($data);exit;
 
-    $strXML .= "<value>{$this->myvalue[0]}</value>";
-
-    if ($this->myvalue[1] <= 1)
-      $nilai = $this->format_money($base,$this->myvalue[1]*1000000,0);
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] START
+    if ($as_pie)
+    {
+      $strXML .= "<set label='Jasa Dokter' value='".$data['biaya']."' />";
+      $strXML .= "<set label='Margin' value='".($data['pendapatan']-$data['biaya'])."' />";
+    }
     else
-      $nilai = $this->format_money($base,$this->myvalue[1],0) . ' juta';
-    $strXML .= "<annotations> <annotationGroup id='Grp1'> <annotation align='center' fontColor='639ACE' type='text' x='45' y='227' label=' (Rp. {$nilai})' /> </annotationGroup> </annotations>";
+    {
+      $strXML .= "<value>{$this->myvalue[0]}</value>";
+
+      if ($this->myvalue[1] <= 1)
+        $nilai = $this->format_money($base,$this->myvalue[1]*1000000,0);
+      else
+        $nilai = $this->format_money($base,$this->myvalue[1],0) . ' juta';
+      $strXML .= "<annotations> <annotationGroup id='Grp1'> <annotation align='center' fontColor='639ACE' type='text' x='45' y='227' label=' (Rp. {$nilai})' /> </annotationGroup> </annotations>";
+    }
+    // AO-247705-TC107240-_WebShell_High__SI_Management[AI] END
 
 		$strXML .= "</chart>";
 

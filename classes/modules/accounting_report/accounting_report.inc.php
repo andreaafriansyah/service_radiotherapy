@@ -17563,9 +17563,9 @@ ORDER BY nama_dokter";
 				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 				,CASE
 
-				-- Others
-						WHEN e.no_reg IS NULL AND ba.coacode IN ('499010101', '499020101') THEN 'Corporate/Government'
-						WHEN e.no_reg IS NULL AND ba.coacode IN ('499010102', '499020102') THEN 'Corporate Insurance'
+				-- Berdasarkan COA
+						WHEN e.no_reg IS NULL AND ba.coacode IN ('499010101', '499020101','401060201', '402060201') THEN 'Corporate/Government'
+						WHEN e.no_reg IS NULL AND ba.coacode IN ('499010102', '499020102', '499010106', '499020106') THEN 'Corporate Insurance'
 						WHEN e.no_reg IS NULL AND ba.coacode IN ('499010103', '499020103') THEN 'Pribadi'
 						WHEN e.no_reg IS NULL AND ba.coacode IN ('499010104', '499010105', '499020104', '499020105') THEN 'BPJS Kesehatan'
 
@@ -17716,8 +17716,8 @@ ORDER BY nama_dokter";
                                 '' AS guarantor_type,
 				'' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 				,CASE 
-					WHEN c.coacode IN ('499010101', '499020101') THEN 'Corporate/Government'
-                                        WHEN c.coacode IN ('499010102', '499020102') THEN 'Corporate Insurance'
+					WHEN c.coacode IN ('499010101', '499020101','401060201', '402060201') THEN 'Corporate/Government'
+                                        WHEN c.coacode IN ('499010102', '499020102', '499010106', '499020106') THEN 'Corporate Insurance'
                                         WHEN c.coacode IN ('499010103', '499020103') THEN 'Pribadi'
 					WHEN c.coacode IN ('499010104', '499010105', '499020104', '499020105') THEN 'BPJS Kesehatan'
                                 	ELSE 'Others' END as sales_type
@@ -19009,7 +19009,7 @@ $tpl->assignDynamic('row', array(
             SUM(x.cost_jp) AS total_cost_jp,
             SUM(x.unit_cost) AS total_unit_cost_only,
             (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost)) AS total_unit_cost,
-            SUM(x.amount + x.potongan + x.discount) AS total_billing,
+            SUM(x.amount + x.potongan) AS total_billing,
             CASE
                 WHEN x.inacbg <> 0 THEN
                   (x.inacbg + x.piutang_tambahan_all + x.topup) - (SUM(CASE WHEN x.cost_dr_payment <> 0 THEN x.cost_dr_payment ELSE x.cost_dr END) + SUM(x.cost_jp) + SUM(x.unit_cost))
@@ -19100,7 +19100,7 @@ $tpl->assignDynamic('row', array(
             'VPENJ_TYPE'  => $rs->fields['type_name'],
             'VPENJ_2'       => $rs->fields['penjamin_tambahan'],
             'VPENJ_TYPE_2'  => $rs->fields['type_name_2'],
-            'AMOUNT' => $this->_fmt($amount + $potongan, $mode),
+            'AMOUNT' => ($real_amount <> 0)  ? $this->_fmt($real_amount - $discount, $mode) :  $this->_fmt($amount + $potongan, $mode), 
             'DISCOUNT' => $this->_fmt($rs->fields['discount'], $mode),
             'COSTDR' => $this->_fmt($rs->fields['cost_dr_orig'], $mode),
             'COSTDR_PAY' => $this->_fmt($rs->fields['cost_dr_payment'], $mode),
@@ -19109,7 +19109,7 @@ $tpl->assignDynamic('row', array(
             'VCOSTJP_PRC'=> $this->_fmt($cost_jp_pct, $mode),
             'UNITCOST' => $this->_fmt($rs->fields['unit_cost'], $mode),
             'GM_RP' => $this->_fmt($rs->fields['gm_rp'], $mode),
-            'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan, $mode),
+            'PRICE' => ($real_amount <> 0)  ? $this->_fmt($real_amount, $mode) : $this->_fmt($amount + $potongan + $discount, $mode), 
             'VINACBGS' => $is_first_regpid_row ? $this->_fmt($rs->fields['inacbg'], $mode) : '',
             // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
             'PIUTANG_TAMBAHAN' => $is_first_regpid_row ? $this->_fmt($rs->fields['piutang_tambahan_all'], $mode) : '',
@@ -19145,7 +19145,7 @@ $tpl->assignDynamic('row', array(
             'VPENJ_TYPE'  => $rs->fields['type_name'],
             'VPENJ_2'       => $rs->fields['penjamin_tambahan'],
             'VPENJ_TYPE_2'  => $rs->fields['type_name_2'],
-            'AMOUNT' =>  $this->format_money($base, $amount + $potongan, false, 2),
+            'AMOUNT' => ($real_amount <> 0) ? $this->format_money($base, $real_amount - $discount, false, 2) : $this->format_money($base, $amount + $potongan, false, 2), 
             'DISCOUNT' => $this->format_money($base, $rs->fields['discount'], false, 2),
             'COSTDR' => $this->format_money($base, $rs->fields['cost_dr'], false, 2),
             'COSTDR_PAY' =>$this->format_money($base, $rs->fields['cost_dr_payment'], false, 2),
@@ -19154,7 +19154,7 @@ $tpl->assignDynamic('row', array(
             'VCOSTJP_PRC'=>  $this->format_money($base, $cost_jp_pct, false, 2),
             'UNITCOST' => $this->format_money($base, $rs->fields['unit_cost'], false, 2),
             'GM_RP' => $this->format_money($base, $rs->fields['gm_rp'], false, 2),
-            'PRICE' => ($real_amount <> 0) ? $this->format_money($base, $real_amount, false, 2) : $this->format_money($base, $real_amount + $potongan, false, 2),
+            'PRICE' => ($real_amount <> 0) ? $this->format_money($base, $real_amount, false, 2) : $this->format_money($base, $real_amount + $potongan + $discount, false, 2), 
 	    'VINACBGS' => $is_first_regpid_row ? $this->format_money($base, $inacbg, false, 2) : '',
 	    // FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START
 	    'PIUTANG_TAMBAHAN' => $is_first_regpid_row ? $this->format_money($base, $rs->fields['piutang_tambahan_all'], false, 2) : '',

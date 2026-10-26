@@ -15,24 +15,12 @@ body
 	font-size: 11px;
 	}
 
-/*
-table {
-	font-family: Verdana, Arial, Helvetica, sans-serif;
-	font-size: 11px;
-}
-*/
-
-.table_berkas_tagihan {
-	font-family: Verdana, Arial, Helvetica, sans-serif;
-	font-size: 14px;	
-}
-
-.Table2 {
-	font-family: Verdana, Arial, Helvetica, sans-serif;
-	font-size: 12px;
-	text-align:justify;
-}
-
+table.bordered,
+table.bordered th,
+table.bordered td {
+    font-family: 'Tw Cen MT', sans-serif;
+    font-size: 8px !important;
+    }
 
 .TableBorder2 {
 	border-top-width: 1px;
@@ -417,9 +405,11 @@ a:hover {
 <body>
 <div class="print">
 
-	<h1>
-	 {header_excel} - Overview Ledger <span>Periode : {STARTDATE} Until {ENDDATE} <br> COA: {COA} UNTIL {COA2}</span>
-	</h1>
+	<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+		{header_excel}
+		<div style="font-size:13pt;">Overview Ledger</div>
+		<div style="font-size:11pt;">Periode : {STARTDATE} s.d. {ENDDATE} <br> COA: {COA} s.d. {COA2}</div>
+	</div>
     
     <table width="100%">
     	<tr>

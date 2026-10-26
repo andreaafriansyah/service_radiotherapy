@@ -22104,7 +22104,22 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 		));
 
     # e: KONDISI MERGE PDF
-		$regpid_asal = $base->dbGetOne("SELECT STRING_AGG(from_regpid::text, ', ') AS from_regpid FROM (SELECT from_regpid FROM bill_patient_row WHERE regpid = $regpid AND from_regpid IS NOT null GROUP BY from_regpid) a");
+    $regpid_asal = $base->dbGetOne("SELECT STRING_AGG(regpid_asal::text, ', ' ORDER BY regpid_asal) AS from_regpid
+                                      FROM (
+                                        SELECT m.regpid_asal
+                                          FROM bill_patient_row bpr
+                                          JOIN bill_patient_row_merge m ON m.bprid = bpr.bprid
+                                         WHERE bpr.regpid = $regpid
+                                           AND m.regpid_asal <> $regpid
+                                         GROUP BY m.regpid_asal
+                                         UNION
+                                        SELECT bpr.from_regpid
+                                          FROM bill_patient_row bpr
+                                         WHERE bpr.regpid = $regpid
+                                           AND bpr.from_regpid IS NOT NULL
+                                           AND NOT EXISTS (SELECT 1 FROM bill_patient_row_merge m2 WHERE m2.bprid = bpr.bprid)
+                                         GROUP BY bpr.from_regpid
+                                      ) a");	
     $sql = "SELECT * from merge_pdf where is_show is true order by urutan ASC";
     $rs  = $base->dbQuery($sql);
 
@@ -22823,7 +22838,22 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
          }
     }
 
-     $regpid_asal = $base->dbGetOne("SELECT STRING_AGG(from_regpid::text, ', ') AS from_regpid FROM (SELECT from_regpid FROM bill_patient_row WHERE regpid = $regpid AND from_regpid IS NOT null GROUP BY from_regpid) a"); 
+    $regpid_asal = $base->dbGetOne("SELECT STRING_AGG(regpid_asal::text, ', ' ORDER BY regpid_asal) AS from_regpid
+                                      FROM (
+                                        SELECT m.regpid_asal
+                                          FROM bill_patient_row bpr
+                                          JOIN bill_patient_row_merge m ON m.bprid = bpr.bprid
+                                         WHERE bpr.regpid = $regpid
+                                           AND m.regpid_asal <> $regpid
+                                         GROUP BY m.regpid_asal
+                                         UNION
+                                        SELECT bpr.from_regpid
+                                          FROM bill_patient_row bpr
+                                         WHERE bpr.regpid = $regpid
+                                           AND bpr.from_regpid IS NOT NULL
+                                           AND NOT EXISTS (SELECT 1 FROM bill_patient_row_merge m2 WHERE m2.bprid = bpr.bprid)
+                                         GROUP BY bpr.from_regpid
+                                      ) a"); 
     $sql = "SELECT * from merge_pdf where tipe_file is not null and link_pdf is not null $addsql ORDER BY urutan ASC";
     $rs  = $base->dbQuery($sql);
     $skip = "f";

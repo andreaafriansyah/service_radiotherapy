@@ -1076,12 +1076,13 @@ class accounting extends modules
       $sql = "SELECT a.*, b.isocode,b.description AS curr_desc,
           c.typename, --,d.jocode,
           --e.dcccode,e.dccname,
-          z.name_real, xx.nama_supp,
+          z.name_real, (CASE WHEN a.gttid = 63 THEN xx2.nama_costumer ELSE xx.nama_supp END) as nama_supp,
           format_glcode(a.trans_date,c.prefix_code,a.form_id,a.gltid) AS kodegl
         FROM gl_trans_backup a 
         JOIN gl_transtype c ON (a.gttid=c.gttid)
         LEFT JOIN gl_currency b ON (a.gcid=b.gcid)
-        LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+	LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+	LEFT JOIN mst_costumer xx2 ON a.coid = xx2.coid AND a.gttid = 63
         --LEFT JOIN v_list_jo d ON (a.joid=d.joid)
         --LEFT JOIN dept_cost_center e ON (a.dccid=e.dccid)
         --LEFT JOIN cost_allocation_wip f ON (a.cawid=f.cawid)
@@ -1093,12 +1094,13 @@ class accounting extends modules
       $sql = "SELECT a.*, b.isocode,b.description AS curr_desc,
           c.typename, --,d.jocode,
           --e.dcccode,e.dccname,
-          z.name_real, xx.nama_supp,
+          z.name_real, (CASE WHEN a.gttid = 63 THEN xx2.nama_costumer ELSE xx.nama_supp END) as nama_supp,
           format_glcode(a.trans_date,c.prefix_code,a.form_id,a.gltid) AS kodegl
         FROM gl_trans a 
         JOIN gl_transtype c ON (a.gttid=c.gttid)
         LEFT JOIN gl_currency b ON (a.gcid=b.gcid)
         LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+	LEFT JOIN mst_costumer xx2 ON a.coid = xx2.coid AND a.gttid = 63
         --LEFT JOIN v_list_jo d ON (a.joid=d.joid)
         --LEFT JOIN dept_cost_center e ON (a.dccid=e.dccid)
         --LEFT JOIN cost_allocation_wip f ON (a.cawid=f.cawid)
@@ -8252,8 +8254,36 @@ where xa.pengid  = xb.pengid
     $rtype2 	= $this->get_var('rtype2','fast');
     $no_reg 	= $this->get_var('no_reg');
     $regpid 	= $this->get_var('regpid');
-          $header_print = $this->temp_kop_surat($base);
-			$header_excel = $this->temp_kop_excel($base);
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
+    //jika coanya ada
+    if($coaid!='')
+    {
+        //cari coacode
+        $sql = "SELECT coacode, coaname FROM gl_coa WHERE coaid IN (".intval($coaid).",".intval($coaid2).") ORDER BY coacode";
+        $rs  = $base->dbquery($sql);
+        if($rs->EOF){
+          $tpl = $base->_get_tpl('one_var.html');
+          $tpl->Assign('ONE',"<font color=red><b>Warning: KODE COA TIDAK DITEMUKAN!</b>
+          <br>\r\n[<a onClick=\"window.close()\">CLOSE</a>]</font>");
+          $this->tpl = $tpl;
+          return;
+        }
+        $coacode = $rs->fields['coacode'];
+	$coaname = $rs->fields['coaname'];
+	$coa_display = $coacode . ' - '. $coaname;
+
+        $rs->moveNext();
+        if($rs->EOF) {
+          $coacode2 = $coacode;
+	  $coa_display2 = $coa_display;
+	} else {
+          $coacode2 = $rs->fields['coacode'];
+	  $coaname2 = $rs->fields['coaname'];
+	  $coa_display2 = $coacode2 . ' - ' . $coaname2;
+	}
     
     //validasi pau: ngga boleh lebih dari 3 bulan!!!
       $startdate_a = explode('-',$startdate);
@@ -8276,20 +8306,22 @@ where xa.pengid  = xb.pengid
       header('content-type: application/vnd.ms-excel');
       if ($is_csv != 1)
       {
+	header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=overview_ledger_bs_list.xls');
         $tpl = $base->_get_tpl('overview_ledger_bs_xls1.html');
         $tpl2 = $base->_get_tpl('overview_ledger_bs_xls2.html');
       }
       else
       {
+	header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename=overview_ledger_bs_list.csv');
         $tpl = $base->_get_tpl('overview_ledger_bs_csv1.html');
         $tpl2 = $base->_get_tpl('overview_ledger_bs_csv2.html');
       }
 
       $tpl->Assign(array(
-      'COA' 		  => $coacode,
-      'COA2' 		  => $coacode2,
+      'COA' 		  => $coa_display,
+      'COA2' 		  => $coa_display2,
       'STARTDATE'   => $startdate,
       'ENDDATE' 	  => $enddate,
       'other_info'  => $other_info,
@@ -8300,7 +8332,7 @@ where xa.pengid  = xb.pengid
       'BY' => '',
       'SID'		  => MYSID,
       'header_print' => $header_print,
-			'header_excel' => $header_excel,
+      'header_excel' => $header_excel,
       ));
 
       echo $tpl->parsedPage();
@@ -8314,26 +8346,6 @@ where xa.pengid  = xb.pengid
       $tpl->defineDynamicBlock('row');
     }
 
-      
-    //jika coanya ada
-    if($coaid!='')
-    {
-        //cari coacode
-        $sql = "SELECT coacode FROM gl_coa WHERE coaid IN (".intval($coaid).",".intval($coaid2).") ORDER BY coacode";
-        $rs  = $base->dbquery($sql);
-        if($rs->EOF){
-          $tpl = $base->_get_tpl('one_var.html');
-          $tpl->Assign('ONE',"<font color=red><b>Warning: KODE COA TIDAK DITEMUKAN!</b>
-          <br>\r\n[<a onClick=\"window.close()\">CLOSE</a>]</font>");
-          $this->tpl = $tpl;
-          return;
-        }
-        $coacode = $rs->fields['coacode'];
-        $rs->moveNext();
-        if($rs->EOF) 
-          $coacode2 = $coacode;
-        else 
-          $coacode2 = $rs->fields['coacode'];
       
       //cari coaid yang ada aja di periode yg dicari
       //kondisional querynya
@@ -8631,7 +8643,7 @@ where xa.pengid  = xb.pengid
              LEFT JOIN dept_cost_center b ON (y.dccid = b.dccid)
              LEFT JOIN regpatient rp ON (y.regpid = rp.regpid)
              LEFT JOIN gl_ar_ap_jo gaaj ON gaaj.gajid = y.reff_id
-             LEFT JOIN gl_ap_ar gaa ON gaa.gaaid = gaaj.gaaid
+             LEFT JOIN gl_ap_ar gaa ON gaa.gaaid = a.reff_id
              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid > -1) i ON (rp.pid = i.pid)
 						 LEFT JOIN insurance_firm if ON ( CASE WHEN a.gttid = 21 THEN a.reff_id=if.ifirm_id
 						 										WHEN rp.ifirm_id IS NOT NULL AND a.gttid = 15 THEN y.other_id=if.ifirm_id
@@ -20786,7 +20798,7 @@ function ubah(tipe)
 
   function sub_list_journal_detail($base)/*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
     loadclass('dateparse');
@@ -20964,7 +20976,7 @@ function ubah(tipe)
       //query inti display detail jurnal
       	$sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
                                                                         d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
-                        ,a.create_time,a.description, a.reff_code,k.no_reg,xx.nama_supp,z.name_real as petugas, a.is_posted
+                        ,a.create_time,a.description, a.reff_code,k.no_reg,(CASE WHEN a.gttid = 63 THEN xx2.nama_costumer ELSE xx.nama_supp END) as nama_supp,z.name_real as petugas, a.is_posted
                                          FROM gl_trans a
                                          JOIN gl_transdetail b ON (a.gltid = b.gltid)
                                          JOIN gl_coa d ON (b.coaid=d.coaid)
@@ -20975,6 +20987,7 @@ function ubah(tipe)
                                          LEFT JOIN cashflow_type f ON (f.cf_type_id = cfg.cf_type_id)
 					 LEFT JOIN regpatient k ON (b.regpid=k.regpid)
 					 LEFT JOIN mst_supplier xx ON (a.coid=xx.coid)
+					 LEFT JOIN mst_costumer xx2 ON a.coid = xx2.coid AND a.gttid = 63
 					 LEFT JOIN person z ON a.create_id=z.pid
                                          WHERE  {ADDSQL}
                                         DATE(a.trans_date)>='".$dp->iddate2isodate($startdate)."' AND
@@ -23799,19 +23812,19 @@ function ubah(tipe)
                 FROM (
                     SELECT ar.myifirm_id, ar.bpid, ar.saldo, ar.manual_duedate, ar.mybill_date, ar.name_real,
                         COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) as myagingdate,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 31
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 31
                               OR COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date) IS NULL
                               THEN ar.saldo ELSE 0 END) as up0,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 31
-                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 61
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 31
+                              AND DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 61
                               THEN ar.saldo ELSE 0 END) as up1,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 61
-                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 91
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 61
+                              AND DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 91
                               THEN ar.saldo ELSE 0 END) as up2,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 91
-                              AND ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) < 121
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 91
+                              AND DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) < 121
                               THEN ar.saldo ELSE 0 END) as up3,
-                        (CASE WHEN ABS(DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date)))) >= 121
+                        (CASE WHEN DATE_PART('days',('$mydatesql2'::timestamp - COALESCE(inv.duedate, ar.manual_duedate, ar.mybill_date))) >= 121
                               THEN ar.saldo ELSE 0 END) as up4
                     FROM (
                         $sqlUtama
@@ -23918,9 +23931,10 @@ function ubah(tipe)
 	}
 	$endUmur = strtotime($mydate2);
 
-	$selisihDetik = abs($endUmur - $startUmur);
+	$selisihDetik = $endUmur - $startUmur;
 	$selisihHari = floor($selisihDetik / 86400);
 	$up = $selisihHari;
+  if($up <= 0) $up = 0;
 	/* E: PF-238124-TC98829 */
 
         if($tipe_laporan == 2) {
@@ -25540,7 +25554,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                 //E: use_db_mirror
 
 
-    if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
+    #if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
 	
     $r_type    = $this->get_var('r_type'); // jenis laporan untuk ppn masukan
 	
@@ -25549,7 +25563,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $subled    = $this->get_var('subled');
     $account   = $this->get_var('account');
     $ifirm_id  = $this->get_var('ifirm_id');
-    $noreg     = $this->get_var('noreg');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $noreg dipakai langsung di query (filter no. registrasi), wajib lewat safe_sql 'txt'
+    $noreg     = $this->get_var('noreg','','txt');
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     $regpid    = $this->get_var('regpid');
     $kode_supp = $this->get_var('coid');
     $doc_id    = $this->get_var('doctor_id');
@@ -25602,9 +25619,19 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     } else if($excel == 'csv'){
     	$this->no_format_money = true;
      	header('content-type: application/vnd.ms-excel');
-    	header('Content-Disposition: attachment; filename=laporan_ppn_keluaran.csv');
-    	$tpl = $base->_get_tpl('laporan_ppn_keluaran_csv1.html');
-     	$tpl2 = $base->_get_tpl('laporan_ppn_keluaran_csv2.html');
+    	// PF-247941-TC107353-laporan_pajak_excel[AI] START
+    	// export CSV PPN Masukan sebelumnya ikut numpang template csv PPN Keluar (kolomnya
+    	// beda jauh), jadi dipisah sesuai template yang dipakai versi print/excel-nya.
+    	if($r_type=='2' || $r_type=='3'){
+    		header('Content-Disposition: attachment; filename=laporan_ppn_masukan.csv');
+    		$tpl = $base->_get_tpl('laporan_ppn_masukan_csv1.html');
+     		$tpl2 = $base->_get_tpl('laporan_ppn_masukan_csv2.html');
+    	}else{
+    		header('Content-Disposition: attachment; filename=laporan_ppn_keluaran.csv');
+    		$tpl = $base->_get_tpl('laporan_ppn_keluaran_csv1.html');
+     		$tpl2 = $base->_get_tpl('laporan_ppn_keluaran_csv2.html');
+    	}
+    	// PF-247941-TC107353-laporan_pajak_excel[AI] END
     }
 
     $sql    = "SELECT description,default_account 
@@ -25614,7 +25641,15 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                     ORDER BY description";
     $rs     = $base->dbquery($sql);
     $accountdesc    = $rs->fields['description'];
-    
+
+    // MY_PPN_WO & MY_PPN_MASUK_NEW tidak punya row asli di gl_default_coa (hanya label
+    // hardcode di dropdown sub_laporan_pajak()), jadi $accountdesc selalu kosong untuk
+    // kode ini. Hardcode label-nya di sini biar {ACCOUNT} di print/excel tetap terisi.
+    if($account == 'MY_PPN_WO'){
+      $accountdesc = 'PPN Keluaran Penjualan Asset';
+    }else if($account == 'MY_PPN_MASUK_NEW'){
+      $accountdesc = 'PPN Masukan NEW';
+    }
     
     if($account !=''){
    		if($account == 'MY_PPN_MASUK'){
@@ -25641,22 +25676,35 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $sqldok     = "AND rp.ifirm_id  =".$ifirm_id."";
     }
     
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // filter no. registrasi sebelumnya mengisi $add_reg, tapi selalu ditimpa blok $tipe_regis di bawah
+    // sehingga tidak pernah terpakai. sekarang ditampung terpisah lalu digabung di akhir.
+    // alias d pada query PPN keluaran sekarang = registrasi asal PALING AWAL dari riwayat merge
+    // (bill_patient_row_merge), bukan lagi 1 tingkat sebelumnya (a.from_regpid), supaya item yang
+    // di-merge lebih dari 1x (mis. RJ > IGD > Ranap) tetap dikenali sebagai hasil merge.
+    $add_noreg = '';
+
     if($noreg !=''){
         $cari       = $noreg;
         $sqldok     = "AND rp.no_reg  ='".$noreg."'";
-				$add_reg    = "AND b.no_reg  ='".$noreg."'";
+        $add_noreg  = "AND (b.no_reg = '".$noreg."' OR d.no_reg = '".$noreg."')";
     }
 
     if($tipe_regis == 'f'){
        $add_reg = "AND (
                     b.is_inpatient IS NOT TRUE
-                    OR (a.from_regpid IS NOT NULL AND b.is_inpatient IS TRUE)
+                    OR (d.regpid IS NOT NULL AND b.is_inpatient IS TRUE)
                   )";
       $coaid = "(5257,5563)";
     }else if($tipe_regis == 't'){
-      $add_reg = " AND b.is_inpatient IS TRUE AND a.from_regpid IS NULL";
+      $add_reg = " AND b.is_inpatient IS TRUE AND d.regpid IS NULL";
       $coaid = "(5293)";
+    }else{
+      $add_reg = '';
     }
+
+    $add_reg .= ' '.$add_noreg;
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
 
 
 
@@ -25860,21 +25908,29 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $order_out = "ORDER BY x.no_reg DESC";
     $new_select = "";
     if ($this->get_var('detail_rekap') == 't') {
-      $new_select = "e.kode_brg, a.description,";
+      $new_select = "a.bprid, e.kode_brg, a.description,";
+			$new_select2 = "xx.kode_brg, xx.description,";
       $add_group = ", a.bprid, e.kode_brg, a.description";
+			$add_group2 = ", xx.bprid, xx.kode_brg, xx.description";
       $order_in = "ORDER BY (CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) = 'RJ' DESC,b.kode_reg";
       $order_out = "";
       $new_join = "LEFT JOIN mst_barang e ON a.base_id = e.mbid";
     }
 
-    $sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
+		$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
+		SELECT $new_select2 xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, sum(xx.pendapatan) as pendapatan, xx.coaname_pendapatan
+		,sum(xx.selisih) as selisih
+		,COALESCE(MAX(NULLIF(xx.coaname_selisih,'-')), '-') AS coaname_selisih
+		,COALESCE(MAX(NULLIF(xx.coaname_ppn,'-')), '-') AS coaname_ppn
+		, sum(xx.ppn) as ppn
+	FROM(
                 SELECT $new_select 
-                (CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
-                (CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
-                (CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
+                (CASE WHEN d.regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END) as kode_reg,
+                (CASE WHEN d.regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END) as no_reg,
+                (CASE WHEN d.regpid IS NOT NULL THEN b.no_reg ELSE '-' END) AS no_reg_induk,
                 CASE
-                  WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
-                  WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                  WHEN d.regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                  WHEN d.regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
                   ELSE 'RJ'
                 END AS tipe,
                 SUM(CASE WHEN c.coaid IN $coaid THEN c.credit - c.debet ELSE 0 END) AS pendapatan,
@@ -25888,28 +25944,37 @@ GROUP BY a.coacode,a.coaname,a.coaid";
               JOIN
                 regpatient b ON a.regpid = b.regpid
               LEFT JOIN
-                regpatient d ON a.from_regpid = d.regpid
+                regpatient d ON d.regpid = COALESCE(
+                  (SELECT m.regpid_asal FROM bill_patient_row_merge m
+                   WHERE m.bprid = a.bprid ORDER BY m.bprmid LIMIT 1),
+                  a.from_regpid)
               JOIN
                 gl_transdetail c ON a.bprid = c.bprid
+							JOIN gl_trans f ON f.gltid = c.gltid
               $new_join
               LEFT JOIN
                 gl_coa coa ON c.coaid = coa.coaid
               WHERE
                 a.bphid IN (16,40)
                 AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
+								AND f.gttid = 3
                 $add_reg
-                GROUP BY CASE WHEN a.from_regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END,
-                CASE WHEN a.from_regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
-                CASE WHEN a.from_regpid IS NOT NULL THEN b.no_reg ELSE '-' END,
+                GROUP BY CASE WHEN d.regpid IS NOT NULL THEN d.kode_reg ELSE b.kode_reg END,
+                CASE WHEN d.regpid IS NOT NULL THEN d.no_reg ELSE b.no_reg END,
+                CASE WHEN d.regpid IS NOT NULL THEN b.no_reg ELSE '-' END,
                 CASE
-                        WHEN a.from_regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
-                        WHEN a.from_regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
+                        WHEN d.regpid IS NOT NULL AND d.is_inpatient IS TRUE THEN 'RI'
+                        WHEN d.regpid IS NULL AND b.is_inpatient IS TRUE THEN 'RI'
                         ELSE 'RJ'
                 END
+								,c.gltid
                 $add_group
                 --$order_in
-            )x WHERE x.pendapatan > 0 $order_out";
-	}
+								) xx
+                GROUP BY xx.kode_reg, xx.no_reg, xx.no_reg_induk, xx.tipe, xx.coaname_pendapatan
+								$add_group2
+            )x WHERE x.pendapatan <> 0 $order_out";
+	}						  
 
 	$dpp = 0;
 	if($account == 'MY_PPN_WO'){
@@ -25928,6 +25993,9 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				 GROUP BY a.gfacode_seq, b.fatname, a.relasi_aset, a.gfaname) x
 			WHERE x.ppn > 0";
 	}
+  
+		$this->info_rs($base, $tpl);
+
 		if($excel == 'csv'){
       		echo $tpl->parsedPage();
       		//echo "\r\n"; // Windows-style newline

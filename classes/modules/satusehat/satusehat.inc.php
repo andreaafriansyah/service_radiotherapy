@@ -342,9 +342,10 @@ class SatuSehat extends Modules
    * @param int $pid
    * @param int $doctor_id
    * @param int $regpid
+   * @param array $extra_params parameter tambahan ke service, mis. array('emergency' => 1)
    * @return array
    */
-  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id, $regpid = 0)
+  public static function rme_nasional_request($base, $endpoint, $pid, $doctor_id, $regpid = 0, $extra_params = array())
   {
     try {
       $baseUrl = trim((string) $base->dbGetOne(
@@ -361,11 +362,11 @@ class SatuSehat extends Modules
         throw new Exception('Gagal membuat token akses layanan RME Nasional.');
       }
 
-      $params = array(
+      $params = array_merge(array(
         'pid'       => $pid,
         'doctor_id' => $doctor_id,
         'regpid'    => $regpid,
-      );
+      ), $extra_params);
 
       $response = self::sent_request($base, $endpoint, $params, 'POST', $baseUrl, false, $token);
     } catch (Exception $error) {
@@ -791,7 +792,7 @@ class SatuSehat extends Modules
 
   public function sub_imunisasi_detail_form($base)
   {
-    // $base->db->debug = true;
+     //$base->db->debug = true;
 
     function as_option_element($rs) {
       $arr = collect_resultset($rs);
@@ -809,29 +810,30 @@ class SatuSehat extends Modules
 
     $var_namespace = $this->get_var('namespace', '', 'txt');
     $var_regpid = $this->get_var('regpid', '', 'int');
-    $var_pid = $this->get_var('pid', 'int');
 
     // simpan static kode kfa-poa, nama barang, & exp-date langsung
     // dari sisi satusehat console tinggal mapping ulang
-    $kode_vaksin = $base->dbQuery("SELECT
-        mb.kfa_poa  AS value,
-        mb.nama_brg AS label
-      FROM mst_barang mb
-        JOIN mst_bentuk mben ON mb.kode_benbrg = mben.kode_bentuk
-      WHERE LOWER(mben.bentuk) LIKE '%vaksin%'
-        AND NULLIF(TRIM(mb.kfa_poa), '') IS NOT NULL");
+    $kode_vaksin = $base->dbQuery("
+	 SELECT DISTINCT ON (gt.kode_brg)
+                mb.kfa_poa      AS value,
+                mb.nama_brg     AS label,
+            gt.reff_date    AS expire
+        FROM gl_transdetail gt
+                LEFT JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg
+                INNER JOIN mst_barang mb ON mb.kode_brg = gt.kode_brg
+                AND mb.kode_benbrg = 'M017'
+                AND NULLIF(mb.kfa_poa, '') IS NOT NULL
+        WHERE gt.reff_date >= (now() + '1 day'::interval)
+        GROUP BY mb.kfa_poa, mb.nama_brg, gt.reff_date, gt.kode_brg
+        --HAVING round(sum(gt.vol * bs.isikecil)::numeric, 4) > 0
+        ORDER BY gt.kode_brg, gt.reff_date asc
+    ");
 
-    // $kode_dosis = $base->dbQuery("SELECT
-    //   msh.mshl7id     as value,
-    //   msh.display_hl7 as label
-    // FROM mst_satuan_hl7 msh
-    // WHERE NULLIF(msh.not_selectable, false) IS NULL");
     $kode_dosis = $base->dbQuery("SELECT
-        msu.msuid AS value,
-        msu.code  AS label,
-        msu.description AS description
-      FROM mst_satuan_ucum msu
-      WHERE msu.description like 'per%liter%'");
+      msh.mshl7id     as value,
+      msh.display_hl7 as label
+    FROM mst_satuan_hl7 msh
+    WHERE NULLIF(msh.not_selectable, false) IS NULL");
 
     $kode_program = $base->dbQuery("SELECT
       hl7g.mshid        as value,
@@ -866,7 +868,7 @@ class SatuSehat extends Modules
       $code = $entry['icd10_kode'];
       array_push($icd_10, "$name / $code");
     }
-    $icd_10 = implode("||", $icd_10);
+    $icd_10 = implode($icd_10, "||");
 
 
     $options = [
@@ -883,12 +885,15 @@ class SatuSehat extends Modules
     }
 
     $tpl = $base->_get_tpl("satusehat_imunisasi_form.html");
+
+/*    echo "<pre>";
+print_r($options);
+echo "</pre>";*/
+
     $tpl->assign([
-      "REGPID" => $var_regpid,
       "FIELD_NAMESPACE" => $var_namespace,
       "OPTIONS" => json_encode($options),
       "ICD10" => $icd_10,
-      "HISTORY_URL" => $base->kcfg["url"]."?mod=satusehat_form&cmd=imunisasi_history&pid=".$var_pid."&regpid=".$var_regpid."&".MYSID,
     ]);
 
     $this->tpl = &$tpl;
@@ -1213,7 +1218,6 @@ function collect_resultset($rs) {
 
 	return $arr;
 }
-
 
 function each_resultset($rs, closure $callback) {
   if ($rs->EOF) return;

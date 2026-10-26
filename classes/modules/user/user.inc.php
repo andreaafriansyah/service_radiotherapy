@@ -230,15 +230,13 @@ class User extends Modules
             $asmid_monitoring = $base->dbGetOne("SELECT asmid FROM appsubmodule WHERE modname = 'penjamin' AND varname = 'cmd' AND varvalue = 'cmd=penjamin_verifikasi_list'");
             if($this->_has_akses_asmid($base, $asmid_monitoring)){
                 $count = $base->dbGetOne("
-                        SELECT COUNT(*) FROM (
-                                SELECT a.mid AS id
-                                FROM mst_insurance a
-                                WHERE NOT EXISTS(SELECT 1 FROM insurance_firm f WHERE f.insurance_coorporate = a.mid)
-                                UNION ALL
-                                SELECT a.mcid AS id
-                                FROM mst_coorporate_insurance a
-                                WHERE NOT EXISTS(SELECT 1 FROM insurance_corporate_rel r WHERE r.corporate_ifirm_id = a.mcid)
-                        ) x
+			SELECT count(*)
+			FROM perujuk_luar a
+			JOIN referrer_dept b ON b.rdid = a.tipe_perujuk
+			LEFT JOIN perujuk_luar_perusahaan_relasi c ON c.plid = a.plid
+			LEFT JOIN mst_coorporate_insurance d ON d.mcid = c.mcid
+			WHERE b.code IN ('CORPORATE_INSURANCE', 'PERUSAHAAN')
+			AND d.mcid IS NULL
                         ");
                 if($count > 0){
                         echo "

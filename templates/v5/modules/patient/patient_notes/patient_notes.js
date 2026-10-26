@@ -366,6 +366,24 @@ var PatientNotes = {
             }
           });
         }
+
+        /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] START */
+        /* Keluhan Utama SNOMED CT ditarik ulang per registrasi seperti TTV, supaya nilai yang sudah
+           diinput tidak hilang dari form SOAP setelah session / temp_soap_data dibersihkan.
+           Hanya diisi kalau field masih kosong agar tidak menimpa isian yang sedang dikerjakan. */
+        if ( tpl == 'tplCategorizeSOAP' && $('textarea[name=CCHPI_SS]').val() == '' )
+        {
+          $.get(_PATH + '/modules/patient/patient_notes', {cmd: 'getKeluhanSnomedSoap', regpid: REGPID}, function(res){
+            if ( !res.success || res.data.length == 0 ) return;
+
+            var txt = '';
+            $.each(res.data, function(k, v){ txt += v.data_text + '\n'; });
+
+            $('#CCHPI_SS').editable('setValue', txt);
+            $('textarea[name=CCHPI_SS]').val(txt).text(txt);
+          }, 'json');
+        }
+        /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] END */
       }
     });
 
@@ -683,6 +701,11 @@ var PatientNotes = {
 
                         autosize();
                       });
+
+                      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                      /* Prognosis Term ikut tersalin -> tampilkan lagi barisnya di Lainnya (ASSESMENT) */
+                      PatientNotes.setPrognosisSoapLine();
+                      // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
                     }else{
 											alert('history soap terakhir belum ada');
 										}
@@ -736,36 +759,19 @@ var PatientNotes = {
 
     $(document).off('click','#ssrme_open').on('click','#ssrme_open',function(){
       var btn = $(this);
-      btn.prop('disabled', true);
 
-      $.ajax({
-        url: _PATH + '/modules/patient/patient_notes',
-        data: {cmd: 'apiRmeNasionalOpen', pid: PID, regpid: REGPID},
-        dataType: 'JSON',
-        error: function() {
-          btn.prop('disabled', false);
-          $.bigBox({
-            title : "Warning",
-            content : "Gagal menghubungi layanan RME Nasional",
-            color : "#E43C3A",
-            icon : "fa fa-warning shake animated"
-          });
-        },
-        success: function(d) {
-          btn.prop('disabled', false);
-
-          if ( d.success ) {
-            NewWindow(d.url, "ssrme", "1200", "1000", "yes");
-          } else {
-            $.bigBox({
-              title : "Warning",
-              content : d.message,
-              color : "#E43C3A",
-              icon : "fa fa-warning shake animated"
-            });
-          }
-        }
-      });
+      /* emergency dicentang: minta konfirmasi dulu */
+      if ( $('#ssrme_emergency').is(':visible') && $('#ssrme_emergency').is(':checked') ) {
+        $.SmartMessageBox({
+          title   : "Warning",
+          content : "Apakah anda yakin akan meminta SSRME emergency?",
+          buttons : "[Tidak][Ya]"
+        }, function (ButtonPress) {
+          if (ButtonPress == "Ya") PatientNotes.openRmeNasional(btn, 1);
+        });
+      } else {
+        PatientNotes.openRmeNasional(btn, 0);
+      }
     });
 
     // B: rencana_kontrol
@@ -1032,6 +1038,11 @@ var PatientNotes = {
       }
       for(var i = 0; i < divsToHide.length; i++){
 	console.log($('#'+divsToHide[i].value).val(), document.getElementsByName(divsToHide[i].value)[0].value);
+	if ( divsToHide[i].value == 'CCHPI' ) {
+          var cchpi_ss = $('textarea[name=CCHPI_SS]').val();
+          if ( !$.trim(cchpi_ss || '') ) cchpi_ss = $('textarea[name=CCHPI_SS]').text();
+          if ( $.trim(cchpi_ss || '') != '' ) continue;
+        }
         if ($('#'+divsToHide[i].value).val() == '' && document.getElementsByName(divsToHide[i].value)[0].value == '') {
           if ($(divsToHide[i]).data('id') == 'Riwayat Alergi') {
             var checkedValue = document.querySelector('.no-alergic:checked');
@@ -1455,6 +1466,85 @@ $('#tabResume .resume-content').load(
     });
     // FT-225330-Melakukan_penyesuaian_Fitur_Immunization_untuk_Satu_Sehat[AI] END
 
+    // PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] START
+    /* tab Episode of Care */
+    $('#soap-content #eoc-tab').off('click').on('click', function(){
+      t.setEpisodeOfCareTab();
+
+      if (_interval) {
+        clearInterval(_interval);
+      }
+    });
+
+    /* toggle jenis EOC */
+    $(document).off('change', 'input[name="eoctab_include"]').on('change', 'input[name="eoctab_include"]', function(){
+      if ( $(this).val() === 't' ) {
+        $('#sec_eoctab_jenis').show();
+        $('#sec_eoctab_new').show();
+      } else {
+        $('#sec_eoctab_jenis').hide();
+        $('#sec_eoctab_new').hide();
+        $('input[name="eoctab_is_new"][value="f"]').prop('checked', true);
+        $('#eoctab_warning_new').hide();
+        $('#sec_eoctab_alasan').hide();
+        $('#eoctab_alasan').val('');
+        $('#eoctab_timeline_container').hide();
+        $('#eoctab_timeline_placeholder').show();
+      }
+    });
+
+    /* fetch timeline saat jenis EOC berubah */
+    $(document).off('change', '#eoctab_jenis').on('change', '#eoctab_jenis', function(){
+      var jenis = $(this).val();
+      if (jenis) {
+        t.getEpisodeOfCareTabTimeline(REGPID, jenis);
+      } else {
+        $('#eoctab_timeline_container').hide();
+        $('#eoctab_timeline_placeholder').show();
+      }
+    });
+
+    /* warning saat pilih episode baru */
+    $(document).off('change', 'input[name="eoctab_is_new"]').on('change', 'input[name="eoctab_is_new"]', function(){
+      if ($(this).val() === 't') {
+        $('#eoctab_warning_new').show();
+        $('#sec_eoctab_alasan').show();
+      } else {
+        $('#eoctab_warning_new').hide();
+        $('#sec_eoctab_alasan').hide();
+        $('#eoctab_alasan').val('');
+      }
+    });
+
+    /* submit episode of care */
+    $(document).off('click', '#submit_formEpisodeOfCareTab').on('click', '#submit_formEpisodeOfCareTab', function(){
+      var include = $('input[name="eoctab_include"]:checked').val();
+      var jenis   = $('#eoctab_jenis').val();
+      var is_new  = $('input[name="eoctab_is_new"]:checked').val() || 'f';
+      var alasan  = $('#eoctab_alasan').val() || '';
+
+      if (include === $('#eoctab_initial_include').val() && jenis == $('#eoctab_initial_jenis').val() && is_new === $('#eoctab_initial_is_new').val()) {
+        return false;
+      }
+
+      if ( include === 't' ) {
+        if ( !jenis ) {
+          $.bigBox({
+            title   : 'Pilih Jenis',
+            content : 'Silakan pilih jenis episode perawatan terlebih dahulu',
+            color   : '#E43C3A',
+            icon    : 'fa fa-warning shake animated'
+          });
+          return false;
+        }
+        t.saveEpisodeOfCareTab(jenis, is_new, alasan);
+      } else {
+        t.removeEpisodeOfCareTab();
+      }
+      return false;
+    });
+    // PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] END
+
     /* hapus catatan perawat */
     $(document).off('click', '#delCatper').on('click', '#delCatper', function(){
       var id = $(this).attr('data-id');
@@ -1475,6 +1565,223 @@ $('#tabResume .resume-content').load(
         }
       });
     });
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    /* klik simpan SBAR -> buka popup Review SBAR dulu, belum simpan ke DB */
+    $('#saveSBAR').off('click').on('click', function(){
+      var situation = $('#sbar_situation').val();
+      var background = $('#sbar_background').val();
+      var assesment = $('#sbar_assesment').val();
+      var recommendation = $('#sbar_recommendation').val();
+
+      if ( situation == '' || background == '' || assesment == '' || recommendation == '' ) {
+        $.bigBox({title: 'Warning', content: 'Situation, Background, Assesment, dan Recommendation wajib diisi', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+        return false;
+      }
+
+      openModal('tplReviewSBAR');
+
+      $('#ringkasan_situation').text(situation);
+      $('#ringkasan_background').text(background);
+      $('#ringkasan_assesment').text(assesment);
+      $('#ringkasan_recommendation').text(recommendation);
+
+      $('input[name=need_verif][value=t]').prop('checked', true);
+      $('input[name=sudah_baca_ulang][value=f]').prop('checked', true);
+
+      /* select2 wajib di-init setelah modal selesai animasi/tampil penuh, kalau tidak lebar containernya kehitung 0 */
+      $('#myModal').one('shown.bs.modal', function(){
+        $('#verifikator_id').select2({ dropdownParent: $('#myModal') });
+        $('#verifikator_id').val(DOC_DPJP_ID).trigger('change');
+      });
+    });
+
+    /* tombol di dalam tplReviewSBAR baru ada di DOM setelah openModal() dipanggil -> wajib delegated binding */
+    $(document).off('click', '#batalReviewSBAR').on('click', '#batalReviewSBAR', function(){
+      $('#myModal').modal('hide');
+    });
+
+    $(document).off('click', '#simpanReviewSBAR').on('click', '#simpanReviewSBAR', function(){
+      var situation = $('#sbar_situation').val()
+      var background = $('#sbar_background').val()
+      var assesment = $('#sbar_assesment').val()
+      var recommendation = $('#sbar_recommendation').val()
+      var need_verif = $('input[name=need_verif]:checked').val()
+      var verifikator_id = $('#verifikator_id').val()
+      var cara_pemberian_instruksi = $('#cara_pemberian_instruksi').val()
+      var sudah_baca_ulang = $('input[name=sudah_baca_ulang]:checked').val()
+
+      var data = {
+        cmd: 'apiSaveSBAR',
+        regpid: REGPID,
+        situation: situation,
+        background: background,
+        assesment: assesment,
+        recommendation: recommendation,
+        need_verif: need_verif,
+        verifikator_id: verifikator_id,
+        cara_pemberian_instruksi: cara_pemberian_instruksi,
+        sudah_baca_ulang: sudah_baca_ulang
+      };
+
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes',
+        data: data,
+        dataType: 'JSON',
+        success: function(d) {
+          if ( d.success ) {
+            $('#myModal').modal('hide');
+            $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+            setTimeout(reloadToTabCater, 3000);
+          } else {
+            $.bigBox({
+              title : "Terdapat kesalahan",
+              content : d.msg,
+              color : "#E43C3A",
+              icon : "fa fa-warning shake animated"
+            });
+            return false;
+          }
+        }
+      });
+    });
+
+    /* reload halaman ke tab Catatan Terintegrasi, pola sama seperti simpan SOAP */
+    function reloadToTabCater(){
+      var _url = window.location.href;
+      var _xurl = _url.replace('&tab=tabCater','');
+      window.location.replace(_xurl + '&tab=tabCater');
+      window.location.reload();
+    }
+
+    /* hapus SBAR (dari card di Catatan Terintegrasi) */
+    $(document).off('click', '.delete-sbar').on('click', '.delete-sbar', function(){
+      var id = $(this).attr('data-id');
+      popConfirm('Data SBAR Ini Akan Dihapus, Data Yang Dihapus Tidak Dapat Dikembalikan. Lanjutkan?', function(c){
+        if ( c == 'Yes' ) {
+          $.ajax({
+            url: _PATH + '/modules/patient/patient_notes',
+            data: {cmd: 'apiDeleteSBAR', id: id, JWT: _JWT},
+            dataType: 'JSON',
+            success: function(d){
+              if ( d.success ) {
+                $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+                setTimeout(reloadToTabCater, 3000);
+              } else {
+                $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+              }
+            }
+          });
+        }
+      });
+    });
+
+    /* centang manual TBAK "Baca Ulang" di Catatan Terintegrasi */
+    $(document).off('click', '.tbak-baca-ulang').on('click', '.tbak-baca-ulang', function(){
+      var $cb = $(this);
+      var id = $cb.attr('data-id');
+      if ( !$cb.is(':checked') ) return false;
+
+      $cb.prop('checked', false);
+      $.SmartMessageBox({
+        title: 'Anda akan melakukan TBAK baca?',
+        content: 'Lanjutkan Proses?',
+        buttons: '[Batal][Lanjutkan]'
+      }, function(ButtonPress){
+        if ( ButtonPress == 'Lanjutkan' ) {
+          $.ajax({
+            url: _PATH + '/modules/patient/patient_notes',
+            data: {cmd: 'apiTbakBacaUlangSBAR', id: id, JWT: _JWT},
+            dataType: 'JSON',
+            success: function(d){
+              if ( d.success ) {
+                reloadToTabCater();
+              } else {
+                $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+              }
+            }
+          });
+        }
+      });
+    });
+
+    /* centang TBAK "Konfirmasi / Verifikasi" -> hanya dokter Verifikator */
+    $(document).off('click', '.tbak-konfirmasi').on('click', '.tbak-konfirmasi', function(){
+      var $cb = $(this);
+      var id = $cb.attr('data-id');
+      if ( !$cb.is(':checked') ) return false;
+
+      $cb.prop('checked', false);
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: blocking - tidak bisa Verifikasi sebelum TBAK "Baca ulang dan Konfirmasi" dilakukan
+      var $bacaUlang = $('.tbak-baca-ulang[data-id="'+id+'"]');
+      if ( !$bacaUlang.is(':checked') ) {
+        $.bigBox({title: 'Warning', content: 'TBAK "Baca ulang dan Konfirmasi" harus dilakukan terlebih dahulu sebelum Verifikasi', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+        return false;
+      }
+
+      $.SmartMessageBox({
+        title: 'Verifikasi SBAR',
+        content: 'Pilih aksi yang akan dilakukan',
+        buttons: '[Tutup][Revisi][Verifikasi]'
+      }, function(ButtonPress){
+        if ( ButtonPress == 'Verifikasi' ) {
+          $.ajax({
+            url: _PATH + '/modules/patient/patient_notes',
+            data: {cmd: 'apiVerifikasiSBAR', id: id, JWT: _JWT},
+            dataType: 'JSON',
+            success: function(d){
+              if ( d.success ) {
+                $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+                setTimeout(reloadToTabCater, 3000);
+              } else {
+                $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+              }
+            }
+          });
+        } else if ( ButtonPress == 'Revisi' ) {
+          /* SmartMessageBox belum full ketutup di frame yg sama -> tunda dikit biar modal baru tidak ketiban backdrop lama */
+          setTimeout(function(){
+            openModal('tplRevisiSBAR');
+            $('#revisi_sbarid').val(id);
+            $('#revisi_catatan').val('');
+          }, 400);
+        }
+      });
+    });
+
+    /* tombol Simpan di popup Revisi SBAR -> pola ajax disamakan dengan apiSaveSBAR */
+    $(document).off('click', '#simpanRevisiSBAR').on('click', '#simpanRevisiSBAR', function(){
+      var id = $('#revisi_sbarid').val();
+      var catatan = $('#revisi_catatan').val();
+
+      if ( catatan == '' ) {
+        $.bigBox({title: 'Warning', content: 'Catatan revisi tidak boleh kosong', color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+        return false;
+      }
+
+      var data = {
+        cmd: 'apiRevisiSBAR',
+        id: id,
+        catatan: catatan
+      };
+
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes',
+        data: data,
+        dataType: 'JSON',
+        success: function(d) {
+          if ( d.success ) {
+            $('#myModal').modal('hide');
+            $.bigBox({title: 'Proses berhasil', content: d.msg, color: '#65B065', icon: 'fa fa-check', timeout: 3000});
+            setTimeout(reloadToTabCater, 3000);
+          } else {
+            $.bigBox({title: 'Warning', content: d.msg, color: '#E43C3A', icon: 'fa fa-warning shake animated'});
+          }
+        }
+      });
+    });
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
 		//B: revisi dan log revisi catatan perawat
 		$(document).off('click', '#revCatper').on('click', '#revCatper', function () {
@@ -1590,8 +1897,19 @@ $('#tabResume .resume-content').load(
           dataType: 'JSON',
           success : function(d) {
 	    console.log(d,'wkwkwk');
-            if (d.count > 0) {
+            /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START:
+               draft grup 'plain' hanya dipakai SOAP Perawat. Untuk dokter/admin draft itu
+               diabaikan di setSoapValue(), jadi popup-nya jangan dimunculkan kalau isinya
+               cuma draft 'plain' -> tombol "Lanjutkan" tidak akan melakukan apa pun. */
+            var grup_temp = d.data ? Object.keys(d.data) : [];
+
+            if ( IS_ADMIN || !IS_PERAWAT ) {
+              grup_temp = grup_temp.filter(function(g){ return g != 'plain'; });
+            }
+
+            if (grup_temp.length > 0) {
               openModal('tplWarningTempData');
+            /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END */
             } else {
 	      if(TIDAK_ADA_ALERGI == 't'){
            	$('.no-alergic').trigger('click');
@@ -1689,6 +2007,14 @@ $('#tabResume .resume-content').load(
         t.loadData();
       }
     });
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    /* event saat tab SBAR click - tab ini murni form input, riwayat SBAR tampil di Catatan Terintegrasi */
+    $('#soap-content #sbar-tab').off('click').on('click', function(){
+      $('#addDocument').hide();
+      $('#addCatper').hide();
+    });
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
     /* event ketika tab assesment click */
     $('#soap-content #assesment-tab').off('click').on('click', function(){
@@ -2503,6 +2829,241 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     });
 
 /*=============================================================================================== END SETUP ICD / DIAGNOSIS =============================================*/
+
+// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+/*=================================================================================== SETUP KELUHAN UTAMA SNOMED CT ============================================*/
+    function cariKeluhanSS(term, res, ulangiJikaExpired) {
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes/',
+        data: {cmd: 'apiGetKeluhanSnomed', param: term, JWT: _JWT},
+        dataType: 'JSON',
+        success: function(data) {
+          if ( data && data.status == 'expired' ) {
+            if ( !ulangiJikaExpired ) {
+              res([]);
+              return;
+            }
+
+            /* ambil token baru lalu ulangi pencarian sekali */
+            $.get(_PATH + '/modules/lib/?cmd=cToken&XJWT=' + _JWT, function(token){
+              if ( token.status == 'Valid Request' ) {
+                _JWT = token.JWT;
+                cariKeluhanSS(term, res, false);
+              } else {
+                res([]);
+              }
+            }, 'JSON');
+
+            return;
+          }
+
+          res($.isArray(data) ? data : []);
+        },
+        error: function() {
+          res([]);
+        }
+      });
+    }
+    /* MODAL KELUHAN UTAMA SNOMED CT */
+    $(document).off('click', '#CCHPI_SS').on('click', '#CCHPI_SS', function(){
+
+      $(this).editable('toggle');
+
+      openModal('tplModalKeluhanSS');
+      $('#myModal .modal-dialog').removeAttr('style');
+
+      /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] START */
+      /* ambil dari temp_soap_data, kalau sudah tersimpan diambil dari SOAP terakhir registrasi ini */
+      $.get(_PATH + '/modules/patient/patient_notes', {cmd: 'getKeluhanSnomedSoap', regpid: REGPID}, function(data){
+      /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] END */
+        if ( data.success ) {
+          var list = $('#selectedKeluhanSS tbody');
+          $.each(data.data, function(k, v){
+            var tr  = '<tr id="rowks-'+v.data_id+'">';
+                tr += '<input type="hidden" id="ksid" value="'+ v.data_id +'" />';
+                tr += '<td>'+ v.data_text +'</td>';
+                tr += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteKeluhanSS" row-id="'+v.data_id+'"></i> </td>';
+                tr += '</tr>';
+
+            $(tr).prependTo(list);
+          });
+        }
+      }, 'JSON');
+
+      /* init autocomplete keluhan SNOMED CT */
+      $('#search_keluhan_ss').autocomplete({
+        autoFocus: true,
+        minLength: 2,
+        appendTo: '#myModal #keluhanSSForm',
+        source: function(req, res) {
+         cariKeluhanSS(req.term, res, true); 
+        },
+        select: function(ev, ui) {
+          ev.preventDefault();
+
+          var list = $('#selectedKeluhanSS tbody');
+
+          /* cek jika keluhan sudah ditambahkan agar tidak double input */
+          if ( $(list).find('tr[id="rowks-'+ui.item.id+'"]').length > 0 ) {
+            $.bigBox({
+              title : "Keluhan sudah diinputkan",
+              content : ui.item.value + " sudah ada didalam list",
+              color : "#E43C3A",
+              icon : "fa fa-warning shake animated"
+            });
+          } else {
+            var tr  = '<tr id="rowks-'+ui.item.id+'">';
+                tr += '<input type="hidden" id="ksid" value="'+ ui.item.id +'" />';
+                tr += '<td>'+ ui.item.value +'</td>';
+                tr += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteKeluhanSS" row-id="'+ui.item.id+'"></i> </td>';
+                tr += '</tr>';
+
+            $(tr).prependTo(list);
+          }
+
+          $(this).val('');
+          $(this).removeClass("ui-autocomplete-loading");
+          return false;
+        }
+      });
+
+      return false;
+    });
+
+    /* HAPUS KELUHAN SNOMED CT DARI LIST (temp_soap_data disinkronkan saat tombol Save ditekan) */
+    $(document).off('click', '#deleteKeluhanSS').on('click', '#deleteKeluhanSS', function(){
+      $('tr[id=rowks-'+$(this).attr('row-id')+']').remove();
+      return false;
+    });
+
+    /* SIMPAN KELUHAN SNOMED CT KE SOAP */
+    $(document).off('click', '#inputKeluhanSS').on('click', '#inputKeluhanSS', function(){
+
+      $('#search_keluhan_ss').autocomplete('destroy');
+
+      var list     = $('#selectedKeluhanSS tbody tr');
+      var checksum = $('#checksum').val();
+      var txt      = '';
+
+      if ( list.length > 0 )
+      {
+        var ids   = [];
+        var namas = {};
+
+        $.each(list, function(){
+          var kode_nama = $(this).find('td:first').html().trim();
+          var ksid      = $(this).find('#ksid').val();
+
+          txt += kode_nama + '\n';
+
+          ids.push(ksid);
+          namas[ksid] = kode_nama;
+        });
+
+        $.get(_PATH + '/modules/patient/patient_notes', {
+          cmd: 'saveTempDataSoapArray',
+          regpid: REGPID,
+          tipe: 'keluhan_ss',
+          id: ids,
+          text: namas,
+          checksum: checksum
+        }, function(d){
+          if ( d.success ) $('#checksum').text(d.checksum);
+        }, 'json');
+      }
+      else
+      {
+        $.get(_PATH + '/modules/patient/patient_notes', {
+          cmd: 'deleteTempDataSoap',
+          regpid: REGPID,
+          tipe: 'keluhan_ss',
+          checksum: checksum,
+          JWT: _JWT
+        }, function(d){
+          if ( d.success ) $('#checksum').text(d.checksum);
+        }, 'json');
+      }
+
+      $('#CCHPI_SS').editable('setValue', txt);
+      $('textarea[name=CCHPI_SS]').val(txt).text(txt);
+
+      PatientNotes.saveTempdata($('#CCHPI_SS').attr('data-group'), 'CCHPI_SS', txt);
+      closeModal();
+    });
+
+    /* cancel input keluhan SNOMED CT */
+    $(document).off('click', '#cancelKeluhanSS').on('click', '#cancelKeluhanSS', function(){
+      $('#search_keluhan_ss').autocomplete('destroy');
+    });
+/*=============================================================================== END SETUP KELUHAN UTAMA SNOMED CT ============================================*/
+
+
+/*=========================================================================================== SETUP PROGNOSIS TERM ============================================*/
+    /* MODAL PROGNOSIS TERM */
+    $(document).off('click', '#PROGNOSIS_TERM').on('click', '#PROGNOSIS_TERM', function(){
+
+      openModal('tplModalPrognosis');
+      $('#myModal .modal-dialog').removeAttr('style');
+
+      /* set nilai yang sudah dipilih sebelumnya.
+         Sengaja TIDAK pakai select2: di dalam .smart-form, rule .smart-form .select select{display:block}
+         menang atas .select2-hidden-accessible{display:none} (tanpa !important) sehingga select asli
+         ikut tampil berdampingan dengan widget select2 (kelihatan dobel). Opsinya cuma 4, native select sudah cukup. */
+      $('#prognosis_term_sel').val($('textarea[name=PROGNOSIS_CODE]').val());
+
+      return false;
+    });
+
+    /* SIMPAN PROGNOSIS TERM KE SOAP */
+    $(document).off('click', '#inputPrognosis').on('click', '#inputPrognosis', function(){
+
+      var kode = $('#prognosis_term_sel').val();
+
+      if ( !kode ) {
+        $.bigBox({
+          title : "Prognosis Term belum dipilih",
+          content : "Prognosis Term wajib diisi",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+        return false;
+      }
+
+      /* option value = kode, text = "KODE - DISPLAY NAME" */
+      var kode_nama = $('#prognosis_term_sel option:selected').text().trim();
+      var nama      = kode_nama.substring(kode_nama.indexOf('-') + 1).trim();
+
+      /* semua kemungkinan baris prognosis, dipakai untuk membuang pilihan lama dari Lainnya */
+      var baris_prognosis = [];
+      $('#prognosis_term_sel option').each(function(){
+        if ( $(this).val() ) baris_prognosis.push($(this).text().trim());
+      });
+
+      /* buang baris prognosis lama dari Lainnya (ASSESMENT), lalu tambahkan yang baru */
+      var el_lainnya = $('textarea[data-group=assesment][name=OTHER]');
+      var sisa       = [];
+
+      $.each((el_lainnya.val() || '').split('\n'), function(k, v){
+        if ( v.trim() != '' && $.inArray(v.trim(), baris_prognosis) == -1 ) sisa.push(v);
+      });
+
+      sisa.push(kode_nama);
+
+      var txt_lainnya = sisa.join('\n');
+
+      el_lainnya.val(txt_lainnya).trigger('input');
+
+      $('textarea[name=PROGNOSIS_CODE]').val(kode).text(kode);
+      $('textarea[name=PROGNOSIS_TXT]').val(nama).text(nama);
+
+      PatientNotes.saveTempdata('assesment', 'OTHER', txt_lainnya);
+      PatientNotes.saveTempdata('assesment', 'PROGNOSIS_CODE', kode);
+      PatientNotes.saveTempdata('assesment', 'PROGNOSIS_TXT', nama);
+
+      closeModal();
+    });
+/*======================================================================================= END SETUP PROGNOSIS TERM ============================================*/
+// FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
 
 /*=================================================================================================== SETUP ORDER =============================================*/
@@ -4438,6 +4999,11 @@ $(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #Btn
     /* s : myTask : Fitur Save Temporary SOAP Perawat */
     $(document).off('change', 'textarea[name="subjective"],textarea[name="objective"],textarea[name="assesment"],textarea[name="planning"],textarea[name="intruksi"]')
                .on('change','textarea[name="subjective"],textarea[name="objective"],textarea[name="assesment"],textarea[name="planning"],textarea[name="intruksi"]', function(){
+                  /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]:
+                     field SBAR jangan ikut tersimpan sebagai temp data SOAP Perawat,
+                     karena bikin tipe SOAP berubah jadi Perawat saat tab SOAP dibuka */
+                  if ( $(this).hasClass('comp_sbar') ) return;
+
                   var name = $(this).attr('name'),
                       val  = $(this).val();
                   PatientNotes.saveTempdata('plain', name, val);
@@ -4487,6 +5053,39 @@ $(document).off('click', '#BtnSend, #BtnSendResume').on('click', '#BtnSend, #Btn
     });
 
   }, // End initEvent
+
+  openRmeNasional: function(btn, emergency) {
+    btn.prop('disabled', true);
+
+    $.ajax({
+      url: _PATH + '/modules/patient/patient_notes',
+      data: {cmd: 'apiRmeNasionalOpen', pid: PID, regpid: REGPID, emergency: emergency},
+      dataType: 'JSON',
+      error: function() {
+        btn.prop('disabled', false);
+        $.bigBox({
+          title : "Warning",
+          content : "Gagal menghubungi layanan RME Nasional",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+      },
+      success: function(d) {
+        btn.prop('disabled', false);
+
+        if ( d.success ) {
+          NewWindow(d.url, "ssrme", "1200", "1000", "yes");
+        } else {
+          $.bigBox({
+            title : "Warning",
+            content : d.message,
+            color : "#E43C3A",
+            icon : "fa fa-warning shake animated"
+          });
+        }
+      }
+    });
+  },
 
   setValueSOAP: function(id, kategori, data) {
     var v = undefined;
@@ -6574,8 +7173,16 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
           $.each(data, function(k,v) {
 
             /* s : myTask : Fitur Save Temporary SOAP Perawat */
+            /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START:
+               draft grup 'plain' = format SOAP Perawat. Dulu dipaksa pindah ke tipe Perawat
+               untuk siapa pun, jadi dokter yang klik "Lanjutkan" pada popup draft ikut terlempar
+               ke SOAP Perawat. Sekarang pemaksaan ini hanya berlaku kalau user memang perawat,
+               sesuai pembagian peran di event klik tab SOAP. */
             if ( k == 'plain' )
             {
+              /* dokter / admin: lewati draft format Perawat, biarkan tipe SOAP tetap Dokter */
+              if ( IS_ADMIN || !IS_PERAWAT ) return;
+              /* FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END */
 
               /* set tipe SOAP jadi perawat */
               $('#tipe-soap').val('perawat');
@@ -6603,10 +7210,10 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
             }
             else
             {
-		    var ada_sess_alergi = false;
-		    var ada_sess = false;
+              var ada_sess_alergi = false;
+              var ada_sess = false;
               $.each(v, function(x, y) {
-		      ada_sess = true; 
+		            ada_sess = true; 
                 console.log('setSoapValue', x, y, v);
                 if ( x.startsWith('ORDERLIST') )
                 {
@@ -6650,26 +7257,23 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                       if ( w == 'KONSUL' ) {
                         txt_konsul += z
                       } else {
-                        w = w == 'tdk' ? 'Procedures' : w
-                        if ( p_tipe != w ) {
-                          txt_order += '# ' + w.toUpperCase() + " : \n";
+                          w = w == 'tdk' ? 'Procedures' : w
+                          if ( p_tipe != w ) {
+                            txt_order += '# ' + w.toUpperCase() + " : \n";
+                          }
+
+                          txt_order += z;
+
+                            console.log('txt_order', txt_order);
+                            console.log('txt_konsul',   x );  
+                            console.log('w', z);  
+
+                        if( w == 'RDT_PERJ'){
+                          console.log('RDT_PERJ', y);
+                          $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+z[0]);
                         }
-
-                        txt_order += z;
-
-                          console.log('txt_order', txt_order);
-                          console.log('txt_konsul',   x );  
-                          console.log('w', z);  
-
-                      if( w == 'RDT_PERJ'){
-                        console.log('RDT_PERJ', y);
-                        $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+z[0]);
-                      }
                       
-                      }
-                      
-                    
-                      
+                      }          
                     }
 
                     p_tipe = w;
@@ -6700,19 +7304,20 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
-                  }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
-		    ada_sess_alergi = true;
+                  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+                  }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI' || x == 'CCHPI_SS') {
+                  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+		                ada_sess_alergi = true;
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
                   } else if(x == 'alg'){
-		    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
-			$('.no-alergic').trigger('click');
-		    }
-		    ada_sess_alergi = true;
-		  } else {
-
+                    if(y == 'Other : Tidak Ada Alergi' && !$('.no-alergic').is(':checked')){ 
+                      $('.no-alergic').trigger('click');
+                    }
+                    ada_sess_alergi = true;
+		              } else {
                       if(x == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
                         $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+y);
@@ -6738,13 +7343,49 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
     });
   },
 
+  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+  /*
+   * Tampilkan baris "KODE - DISPLAY NAME" Prognosis Term di field Lainnya (ASSESMENT)
+   * berdasarkan isi hidden PROGNOSIS_CODE / PROGNOSIS_TXT. Dipakai setelah data SOAP
+   * diisi dari sumber lain (History SOAP / Template SOAP), bukan dari popup.
+   */
+  setPrognosisSoapLine: function(){
+    var kode = $('textarea[name=PROGNOSIS_CODE]').val();
+    var nama = $('textarea[name=PROGNOSIS_TXT]').val();
+
+    if ( !kode || !nama ) return;
+
+    var kode_nama  = kode + ' - ' + nama;
+    var el_lainnya = $('textarea[data-group=assesment][name=OTHER]');
+    var lainnya    = el_lainnya.val() || '';
+
+    /* jangan dobel kalau barisnya sudah ada */
+    if ( $.inArray(kode_nama, lainnya.split('\n')) != -1 ) return;
+
+    var txt_lainnya = lainnya.trim() ? lainnya.replace(/\s+$/, '') + '\n' + kode_nama : kode_nama;
+
+    el_lainnya.val(txt_lainnya).trigger('input');
+
+    PatientNotes.saveTempdata('assesment', 'OTHER', txt_lainnya);
+  },
+  // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
+
   /* myTask_template_soap */
-  setSoapValFromTemplate: function(cchpi,pmh,psh,sub_other,pexam,sexam,obser,obj_other,problem,pnote,ass_other,advice,pla_other,o_lainnya,diag_freetext,a_lainnya,target){
+  setSoapValFromTemplate: function(cchpi,pmh,psh,sub_other,pexam,sexam,obser,obj_other,problem,pnote,ass_other,advice,pla_other,o_lainnya,diag_freetext,a_lainnya,target,cchpi_ss){
     if ( atob(cchpi) ) {
       // $('#CCHPI').editable('setValue',atob(cchpi));
       $('textarea[name=CCHPI]').text(atob(cchpi));
       PatientNotes.saveTempdata('subjective', 'CCHPI', atob(cchpi));
     }
+
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
+    /* cchpi_ss dikirim belakangan supaya template SOAP lama (tanpa argumen ini) tetap jalan */
+    if ( cchpi_ss && atob(cchpi_ss) ) {
+      $('#CCHPI_SS').editable('setValue', atob(cchpi_ss));
+      $('textarea[name=CCHPI_SS]').text(atob(cchpi_ss));
+      PatientNotes.saveTempdata('subjective', 'CCHPI_SS', atob(cchpi_ss));
+    }
+    // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END
 
     if ( atob(pmh) ) {
       // $('#PMH').editable('setValue',atob(pmh));
@@ -7437,7 +8078,9 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
               name: `data_mpp[${input.name}]`,
               id: input.name,
               class: 'input editableform col col-xs-8 min-h-100',
-              oninput: autosize(),
+              // QC-247443-Melakukan_pengecekan_terhadap_penginputan_SOAP[AI] START
+              oninput: 'autosize();',
+              // QC-247443-Melakukan_pengecekan_terhadap_penginputan_SOAP[AI] END
             });
             break;
           case 'checkbox':
@@ -7624,6 +8267,233 @@ sendResume: function (pid, regpid, regnum, alid, adlid) {
 
     $("body").addClass("modal-open");
   },
+
+   // PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] START
+  setEpisodeOfCareTab: function(){
+    var t = this;
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'get_active_episodeofcare', regpid: REGPID, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      success  : function(eocData){
+        if (eocData.status === 'expired') {
+          getToken(_JWT, 'PatientNotes', 'setEpisodeOfCareTab', {});
+          return false;
+        }
+
+        var did    = eocData.did;
+        var hasEoc = eocData.data !== undefined;
+
+        $('#eoctab_initial_include').val(hasEoc ? 't' : 'f');
+        $('#eoctab_initial_jenis').val(hasEoc && eocData.data ? eocData.data.jenis : '');
+        $('#eoctab_initial_is_new').val('f');
+
+        $('input[name="eoctab_include"]').prop('disabled', false);
+        $('#submit_formEpisodeOfCareTab').prop('disabled', false);
+        $('#formEpisodeOfCareTab .text-muted').remove();
+
+        if (hasEoc) {
+          $('input[name="eoctab_include"][value="t"]').prop('checked', true);
+          $('#sec_eoctab_jenis').show();
+          $('#sec_eoctab_new').show();
+        } else {
+          $('input[name="eoctab_include"][value="f"]').prop('checked', true);
+          $('#sec_eoctab_jenis').hide();
+          $('#sec_eoctab_new').hide();
+        }
+
+        if (!did) return;
+
+        $.ajax({
+          url      : 'index.php?mod=satusehat_episodeofcare',
+          data     : {cmd: 'get_episodeofcare_types', did: did, JWT: _JWT},
+          type     : 'GET',
+          dataType : 'JSON',
+          success  : function(typesData){
+            if (typesData.status === 'error' || !typesData.data || typesData.data.length === 0) {
+              $('input[name="eoctab_include"]').prop('disabled', true);
+              $('#submit_formEpisodeOfCareTab').prop('disabled', true);
+              $('#formEpisodeOfCareTab').append(
+                '<p class="text-muted"><small>Poli ini tidak mendukung Episode Perawatan.</small></p>'
+              );
+              return;
+            }
+
+            var $select = $('#eoctab_jenis');
+            $select.find('option:not(:first)').remove();
+            $.each(typesData.data, function(i, item){
+              var $opt = $('<option>').val(item.mteocid).text(item.display);
+              if (hasEoc && eocData.data && item.mteocid == eocData.data.jenis) {
+                $opt.prop('selected', true);
+              }
+              $select.append($opt);
+            });
+            if (hasEoc) $('#eoctab_jenis').trigger('change');
+          },
+          error: function() {}
+        });
+      },
+      error: function() {}
+    });
+  },
+
+  saveEpisodeOfCareTab: function(jenis, is_new, alasan){
+    var t = this;
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'save_episodeofcare', regpid: REGPID, jenis: jenis, is_new: is_new || 'f', alasan: alasan || '', JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      beforeSend: function() {
+        t.openModalLoading(tplModalLoading);
+      },
+      complete: function() {
+        t.closeModalLoading(tplModalLoading);
+      },
+      success  : function(data){
+        if (data.status === 'expired') {
+          getToken(_JWT, 'PatientNotes', 'saveEpisodeOfCareTab', {jenis: jenis, is_new: is_new, alasan: alasan});
+          return false;
+        }
+        if (data.success) {
+          t.setEpisodeOfCareTab();
+        } else {
+          alert('Gagal menyimpan Episode of Care');
+        }
+      },
+      error: function() {
+        alert('Gagal menyimpan Episode of Care');
+      },
+      async: false,
+      cache: false
+    });
+  },
+
+  removeEpisodeOfCareTab: function(){
+    var t = this;
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'remove_episodeofcare', regpid: REGPID, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      beforeSend: function() {
+        t.openModalLoading(tplModalLoading);
+      },
+      complete: function() {
+        t.closeModalLoading(tplModalLoading);
+      },
+      success  : function(data){
+        if (data.status === 'expired') {
+          getToken(_JWT, 'PatientNotes', 'removeEpisodeOfCareTab', {});
+          return false;
+        }
+        if (data.success) {
+          t.setEpisodeOfCareTab();
+        } else {
+          alert('Gagal menghapus Episode of Care');
+        }
+      },
+      error: function() {
+        alert('Gagal menghapus Episode of Care');
+      },
+      async: false,
+      cache: false
+    });
+  },
+
+  getEpisodeOfCareTabTimeline: function(regpid, jenis){
+    var t = this;
+    var $container   = $('#eoctab_timeline_container');
+    var $placeholder = $('#eoctab_timeline_placeholder');
+    $container.html('<p class="text-center"><i class="fa fa-spinner fa-spin"></i></p>').show();
+    $placeholder.hide();
+    $('#sec_eoctab_new').hide();
+
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'get_episodeofcare_timeline', regpid: regpid, jenis: jenis, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      success  : function(data) {
+        $container.empty();
+        if (!data.data || data.data.length === 0) {
+          $container.hide();
+          $placeholder.text('Belum ada riwayat episode.').show();
+          $('#sec_eoctab_new').hide();
+          return;
+        }
+        $('#sec_eoctab_new').show();
+        var statusMap = {0: 'Active', 1: 'On Hold', 2: 'Done', 3: 'Cancelled'};
+        $.each(data.data, function(i, row) {
+          var label = statusMap[row.status] || String(row.status);
+          var $item = $('<div class="rtel-item" style="margin-bottom:12px; border:1px solid #ddd; border-radius:4px; overflow:hidden;">'
+            + '</div>').data('eocid', row.eocid);
+          var $header = $('<div style="padding:6px 10px; background:#f5f5f5; border-bottom:1px solid #ddd; display:flex; justify-content:space-between; align-items:center;">'
+            + '<strong style="font-size:12px;">Episode #' + row.eocid + ' &mdash; ' + label + '</strong>'
+            + '<span style="color:#999; font-size:11px;">' + row.create_at + '</span>'
+            + '</div>');
+          var $body = $('<div style="padding:6px 10px; font-size:12px;"></div>');
+          $item.append($header).append($body);
+          $container.append($item);
+          t.getEpisodeOfCareTabLog(row.eocid, $body, regpid);
+        });
+      },
+      error: function() {}
+    });
+  },
+
+  getEpisodeOfCareTabLog: function(eocid, $body, currentRegpid){
+    $body.html('<i class="fa fa-spinner fa-spin"></i>');
+    $.ajax({
+      url      : 'index.php?mod=satusehat_episodeofcare',
+      data     : {cmd: 'get_episodeofcare_log', eocid: eocid, JWT: _JWT},
+      type     : 'GET',
+      dataType : 'JSON',
+      success  : function(data) {
+        $body.empty();
+        if (!data.data || data.data.length === 0) {
+          $body.text('Belum ada kunjungan.');
+          return;
+        }
+        var html = '<table style="width:100%; border-collapse:collapse; font-size:12px;">'
+          + '<thead><tr>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">#</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">Tanggal</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">No. Reg</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">Dokter</th>'
+          + '<th style="padding:4px 6px; border-bottom:1px solid #ddd; text-align:left;">Status</th>'
+          + '</tr></thead><tbody>';
+        $.each(data.data, function(i, row) {
+          var isCurrent = String(row.regpid) === String(currentRegpid);
+          var isActive  = row.is_discharged !== 't';
+          var rowStyle  = isCurrent
+            ? 'border-left:3px solid #28a745; background:#f0fff4;'
+            : (isActive ? 'border-left:3px solid #28a74540; background:#f9fffe;' : '');
+          var statusBadge = isActive
+            ? '<span style="background:#28a745; color:#fff; padding:1px 6px; border-radius:3px;">Aktif</span>'
+            : '<span style="background:#6c757d; color:#fff; padding:1px 6px; border-radius:3px;">Selesai</span>';
+          var noReg = row.no_reg
+            ? '<a href="index5.php#m/patient/patient_dashboard/?pid=' + row.pid + '&regpid=' + row.regpid + '&regnum=' + row.no_reg + '" target="_blank">' + row.no_reg + '</a>'
+            : '-';
+          var currentBadge = isCurrent
+            ? ' <span style="background:#155724; color:#fff; padding:1px 5px; border-radius:3px; font-size:10px;">&larr; ini</span>'
+            : '';
+          html += '<tr style="' + rowStyle + '">'
+            + '<td style="padding:4px 6px;">' + (row.eocno || '-') + '</td>'
+            + '<td style="padding:4px 6px;">' + (row.tgl_kunjungan || '-') + '</td>'
+            + '<td style="padding:4px 6px;">' + noReg + currentBadge + '</td>'
+            + '<td style="padding:4px 6px;">' + (row.nama_dokter || '-') + '</td>'
+            + '<td style="padding:4px 6px;">' + statusBadge + '</td>'
+            + '</tr>';
+        });
+        html += '</tbody></table>';
+        $body.html(html);
+      },
+      error: function() { $body.text('Gagal memuat kunjungan.'); }
+    });
+  },
+  // PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] END
 
 };
 

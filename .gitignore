@@ -22,6 +22,7 @@ photo_dokter/*
 upload_img_rad/*
 uploads/*
 sysmex/*
+sysmex.old
 develgit/
 develgit/*
 devel/
@@ -34,6 +35,8 @@ tmp/*
 converted-po/
 esign/unsigned/*
 esign/signed/*
+esign.old
+hasil_penunjang.old
 *.swp
 *.swn
 *.swo

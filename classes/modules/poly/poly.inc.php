@@ -195,7 +195,11 @@ class Poly extends Modules
 	if($kode_satusehat!='')
         $addSql .= " AND kode_satusehat= '".$kode_satusehat."' ";
 
-    $sql = "SELECT a.*, b.nama_group, c.type_name 
+    $sql = "SELECT a.*, b.nama_group, c.type_name,
+              (SELECT string_agg('<span class=\"badge-eoc\">' || mteoc.display || '</span>', '' ORDER BY mteoc.display)
+               FROM department_episodeofcare deo
+               INNER JOIN mst_type_episodeofcare mteoc ON mteoc.mteocid = deo.mteocid
+               WHERE deo.did = a.did) AS eoc_types
 			FROM department a
 			LEFT JOIN department_group b ON a.dgid = b.dgid
 			LEFT JOIN mst_type_dept c ON a.kode_satusehat = c.mtdid
@@ -239,6 +243,9 @@ class Poly extends Modules
             'END'     => "&nbsp;{$rs->fields['end_hour']}",
             'LOCATION'=> "&nbsp;{$rs->fields['dept_location']}",
 			'TYPE_NAME'=> "&nbsp;{$rs->fields['type_name']}",
+			// BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+            'EOC_TYPES'=> $rs->fields['eoc_types'],
+            // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
             'CLASS' => ($rs->fields['is_del']=='t' || $rs->fields['is_inactive']=='t') ? 'bg-color-red' : '',
             'is_mobile' => ($rs->fields['is_mobile']=='t') ? '<i style="font-size:18px;color:#03C988 " class="fa fa-check"></i>' : '<i style="font-size:18px;color:#CD0404 " class="fa fa-times"></i>',
             'VFUNGSI'=>$fungsi
@@ -876,6 +883,19 @@ function sub_view_detail_poly($base)/*{{{*/
 	$rstipepoli  = $base->dbQuery("SELECT type_name,mtdid FROM mst_type_dept ORDER BY mtdid");
     $cbtipepoli =  $rstipepoli->getMenu2('kode_satusehat',$rs->fields['kode_satusehat'],true,false,0, ' class="textbox"');
 
+	// BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+    $mteocids = array();
+    if ($did != '') {
+      $rs_eoc_existing = $base->dbQuery("SELECT mteocid FROM department_episodeofcare WHERE did = $did");
+      while (!$rs_eoc_existing->EOF) {
+        $mteocids[] = $rs_eoc_existing->fields['mteocid'];
+        $rs_eoc_existing->MoveNext();
+      }
+    }
+    $rs_eoc = $base->dbQuery("SELECT display, mteocid FROM mst_type_episodeofcare ORDER BY display");
+    $cb_eoc = $rs_eoc->getMenu2('mteocid[]', $mteocids, false, true, 0, 'id="mteocid" class="select2"');
+    // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
+	
     $tpl->assign(array(
       'TOMBOL'=> '<input type="button" class="buttons" name="tambah2" value="Tambah Akun Baru" onClick="NewWindow(\'?mod=poly_gl_edit_coa&gctid=4&'.SID.'\', \'myname\', \'600\', \'400\', \'auto\')">',
       'cb_tindakan_medik' => $pplid_medik,
@@ -886,6 +906,9 @@ function sub_view_detail_poly($base)/*{{{*/
       'sel_f_mobile' => $rs->fields['is_mobile'] != 't' ? 'selected' : '',
       'sel_t_mobile' => $rs->fields['is_mobile'] == 't' ? 'selected' : '',
 	  'CBTIPEPOLI' => $cbtipepoli,
+	  // BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+      'CB_EOC' => $cb_eoc,
+      // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
       //'VCONSULT_IN' => $consultIn->getMenu2('consultin',$this->get_var('consultin',$rs->fields['coaid']),false,false,0,'class="textbox"'),
       //'VCONSULT_OUT' => $consultOut->getMenu2('consultout',$this->get_var('consultout',$rs->fields['coaid']),false,false,0,'class="textbox"'),
       //'VOT_IN' => $otIn->getMenu2('otin',$this->get_var('otin',$rs->fields['coaid']),false,false,0,'class="textbox"'),
@@ -1144,6 +1167,16 @@ function sub_view_detail_poly($base)/*{{{*/
       $sqli[] = $base->db->getInsertSQL($rs,$record);
     else
       $sqli[] = $base->db->getUpdateSQL($rs,$record);
+
+	// BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+    $mteocids = array_filter(array_map('intval', (array) $this->get_var('mteocid', array(), 'int')));
+    $sqli[] = "DELETE FROM department_episodeofcare WHERE did = $did";
+    if (count($mteocids) > 0) {
+      $ids = implode(', ', $mteocids);
+      $sqli[] = "INSERT INTO department_episodeofcare (did, mteocid)
+                 SELECT $did, mteocid FROM mst_type_episodeofcare WHERE mteocid IN ($ids)";
+    }
+    // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
         
     $mytype = $this->get_var('mytype');
     $mytypecogs = $this->get_var('mytypecogs');
