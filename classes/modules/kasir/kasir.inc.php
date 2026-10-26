@@ -28935,6 +28935,82 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 
 			return $phone;
 		}
+
+	function sub_send_survey_kepuasan_test($base)
+{
+        $sql_reg = "
+                SELECT pid, regpid
+                FROM regpatient
+                WHERE discharge_date IS NOT NULL
+                AND is_inpatient IS TRUE
+                ORDER BY regpid DESC
+                LIMIT 1
+        ";
+        $rs_reg = $base->dbQuery($sql_reg);
+
+        // Jika tidak ada data yang memenuhi syarat, hentikan fungsi
+        if (!$rs_reg || $rs_reg->EOF) return;
+
+        $pid    = $rs_reg->fields['pid'];
+        $regpid = $rs_reg->fields['regpid'];
+
+        $sql_person = "
+                SELECT p.name_real AS nama_pasien
+                FROM person p
+                WHERE p.pid = $pid
+                LIMIT 1
+        ";
+        $rs_person = $base->dbQuery($sql_person);
+
+        if (!$rs_person || $rs_person->EOF) return;
+
+        $nama_pasien = "[TEST] " . $rs_person->fields['nama_pasien'];
+
+        // Hardcode nomor telepon ke nomor admin
+        $phone = '628121846103';
+
+        if (empty($phone)) return;
+
+        $access_key  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_key_vendor'");
+        $link_survey = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_survey_kepuasan'");
+        $api_url     = "https://sentramedika-api.diginect.id/teramedik/survey-kepuasan";
+        $rsid        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+        $hospital_name = $base->dbGetOne("SELECT data FROM configs where confname='company_name'");
+
+        $payload = [
+                "to"          => $phone,
+                "nama_pasien" => $nama_pasien,
+                "rumah_sakit" => $hospital_name,
+                "link_survey" => $link_survey ?: "https://forms.gle/abc123xyz",
+                "rsid"        => $rsid
+        ];
+
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+                CURLOPT_URL            => $api_url,
+                CURLOPT_POST           => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER     => [
+                        "Content-Type: application/json",
+                        "x-access-key: $access_key"
+                ],
+                CURLOPT_POSTFIELDS     => json_encode($payload),
+                CURLOPT_TIMEOUT        => 10
+        ]);
+
+        $resp = curl_exec($ch);
+        $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        $status    = ($http == 200) ? 'sukses' : 'gagal';
+        $safe_resp = pg_escape_string($resp ?: '{}');
+        $safe_pay  = pg_escape_string(json_encode($payload));
+
+        $base->dbQuery("
+                INSERT INTO survey_log (pid, regpid, request_payload, response_data, status, created_at)
+                VALUES ($pid, $regpid, '$safe_pay'::jsonb, '$safe_resp'::jsonb, '$status', NOW())
+        ");
+}
 	
 }
 ?>
