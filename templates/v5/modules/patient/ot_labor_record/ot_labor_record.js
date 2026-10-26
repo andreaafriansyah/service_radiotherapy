@@ -404,7 +404,10 @@ var OTLabor = {
 				{ defaultContent:'' },
 				{ defaultContent:'' },
 				{ defaultContent:'' },
+				{ defaultContent:'' },
+				// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: tambah 1 kolom Realisasi Tindakan
 				{ defaultContent:'' }
+				// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 			],
 
 			"columnDefs": [
@@ -421,7 +424,9 @@ var OTLabor = {
 
 				{
 					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI]: kolom Tindakan (list semua tindakan diorder) cuma relevan utk Cathlab & Endoskopi
-					"targets": [ 3 ],
+					// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: kolom 3 = Realisasi Tindakan, kolom 4 = Rencana Tindakan
+						"targets": [ 3, 4 ],
+						// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 					"visible": (typetab == 'CL' || typetab == 'Endoscopy')
 				},
 
@@ -486,7 +491,9 @@ var OTLabor = {
 
 						return btnHtml;
 					},
-					"targets": [10],
+					// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: geser 1 kolom krn tambah kolom Realisasi Tindakan
+						"targets": [11],
+						// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 					"visible": (typetab == 'CL' || typetab == 'Endoscopy')
 					// FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END
 				},
@@ -515,11 +522,15 @@ var OTLabor = {
 		      				: tpl1[0].outerHTML;
 		      		},
 
-		      		"targets": [11]
+		      		// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: geser 1 kolom krn tambah kolom Realisasi Tindakan
+			      		"targets": [12]
+			      		// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 		    	},
 
 		    	// set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
-	      	{ className: "text-center", "targets": [1, 2, 5, 8, 10, 11] }
+	      	// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START: indeks digeser 1 utk kolom setelah Tindakan
+		      	{ className: "text-center", "targets": [1, 2, 6, 9, 11, 12] }
+		      	// PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END
 		    ],
 		});
 	},
