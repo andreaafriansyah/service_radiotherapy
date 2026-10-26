@@ -1,37 +1,11 @@
 <!-- START: form_carian_keseimbangan.html -->
 
 <script type="text/javascript">
-    function parenatal_cairan (id)
-    {
-        var mycairan_awal       = $('[mydata=cairan_awal][myindex=' + id + ']');
-            mycairan_awal       = $(mycairan_awal)[0];
-
-        var mycairan_terpasang  = $('[mydata=cairan_terpasang][myindex=' + id + ']');
-            mycairan_terpasang  = $(mycairan_terpasang)[0];
-
-        var mycairan_masuk      = $('[mydata=cairan_masuk][myindex=' + id + ']');
-            mycairan_masuk      = $(mycairan_masuk)[0];
-
-        if (!checkNumber(mycairan_awal, mycairan_terpasang)) return false;
-
-        if (mycairan_awal.value == 0)
-        {
-            mycairan_masuk.value = 0;
-            return false;
-        }
-
-        if (parseInt(mycairan_terpasang.value) > parseInt(mycairan_awal.value))
-        {
-            $(mycairan_masuk).attr('required','required');
-            $(mycairan_masuk).attr('placeholder', 'Isi Manual Jika Pasang Baru');
-            $(mycairan_masuk).val('');
-
-            return false; 
-        }
-
-        mycairan_masuk.value = mycairan_awal.value - mycairan_terpasang.value;
-    }
-
+    // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+    // Cairan Terpasang kini diisi nama cairan (teks), jadi rumus
+    // "cairan masuk = cairan awal - cairan terpasang" sudah tidak berlaku.
+    // Cairan Masuk diinput manual oleh perawat dalam satuan mL.
+    // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
     function cek_angka (e)
     {
         var ank = e.charCode ? e.charCode : e.keyCode;
@@ -39,19 +13,6 @@
         if (ank != 8 && ank != 46 && (!ank >= 37 || !ank <= 40))
             if (ank < 48 || ank > 57) return false;
     }
-
-    $( document ).ready(function()
-    {
-        $('[mydata=cairan_masuk]').each(function ()
-        {
-            var myidx           = $(this).attr("myindex");
-            var mycairan_awal   = $('[mydata=cairan_awal][myindex=' + myidx + ']').val();
-
-            $(this).css("background-color", "#EFEEED");
-
-            if ('{VBLANK}' == '1') $(this).val(mycairan_awal);
-        });
-    });
 </script>
 
 <form name="frm" id="frm" method="POST" action="?mod=act_keseimbangan_cairan&regpid={VREGPID}&pid={VPID}" class="forms">
@@ -134,110 +95,78 @@
             </div>
         </fieldset>
 
-        <fieldset class="hlf" style="display: none;">
-            <div>
-                <label>{P Cairan R I}</label>
-                <input type="text" name="t10" id="t10" value="{t10}" mydata="cairan_awal" myindex="1" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(1);" />
-            </div>
-        </fieldset>
-
+        <!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
+        <!-- Cairan Terpasang = nama cairan (teks bebas), Cairan Masuk = volume mL -->
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan T I}</label>
-                <input type="text" name="t11" id="t11" value="{t11}" mydata="cairan_terpasang" myindex="1" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(1);" />
+                <input type="text" name="t11" id="t11" value="{t11}" maxlength="50" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan M I}</label>
-                <input type="text" name="t12" id="t12" value="{t12}" mydata="cairan_masuk" myindex="1" onkeypress="return cek_angka(event);" />
-            </div>
-        </fieldset>
-
-        <fieldset class="hlf" style="display: none;">
-            <div>
-                <label>{P Cairan R II}</label>
-                <input type="text" name="t13" id="t13" value="{t13}" mydata="cairan_awal" myindex="2" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(2);" />
+                <input type="text" name="t12" id="t12" value="{t12}" onkeypress="return cek_angka(event);" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan T II}</label>
-                <input type="text" name="t14" id="t14" value="{t14}" mydata="cairan_terpasang" myindex="2" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(2);" />
+                <input type="text" name="t14" id="t14" value="{t14}" maxlength="50" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan M II}</label>
-                <input type="text" name="t15" id="t15" value="{t15}" mydata="cairan_masuk" myindex="2" onkeypress="return cek_angka(event);" />
-            </div>
-        </fieldset>
-
-        <fieldset class="hlf" style="display: none;">
-            <div>
-                <label>{P Cairan R III}</label>
-                <input type="text" name="t16" id="t16" value="{t16}" mydata="cairan_awal" myindex="3" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(3)" />
+                <input type="text" name="t15" id="t15" value="{t15}" onkeypress="return cek_angka(event);" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan T III}</label>
-                <input type="text" name="t17" id="t17" value="{t17}" mydata="cairan_terpasang" myindex="3" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(3);" />
+                <input type="text" name="t17" id="t17" value="{t17}" maxlength="50" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan M III}</label>
-                <input type="text" name="t18" id="t18" value="{t18}" mydata="cairan_masuk" myindex="3" onkeypress="return cek_angka(event);" />
-            </div>
-        </fieldset>
-
-        <fieldset class="hlf" style="display: none;">
-            <div>
-                <label>{P Cairan R IV}</label>
-                <input type="text" name="t19" id="t19" value="{t19}" mydata="cairan_awal" myindex="4" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(4);" />
+                <input type="text" name="t18" id="t18" value="{t18}" onkeypress="return cek_angka(event);" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan T IV}</label>
-                <input type="text" name="t20" id="t20" value="{t20}" mydata="cairan_terpasang" myindex="4" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(4);" />
+                <input type="text" name="t20" id="t20" value="{t20}" maxlength="50" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan M IV}</label>
-                <input type="text" name="t21" id="t21" value="{t21}" mydata="cairan_masuk" myindex="4" onkeypress="return cek_angka(event);" />
-            </div>
-        </fieldset>
-
-        <fieldset class="hlf" style="display: none;">
-            <div>
-                <label>{P Cairan R V}</label>
-                <input type="text" name="t22" id="t22" value="{t22}" mydata="cairan_awal" myindex="5" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(5)" />
+                <input type="text" name="t21" id="t21" value="{t21}" onkeypress="return cek_angka(event);" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan T V}</label>
-                <input type="text" name="t23" id="t23" value="{t23}" mydata="cairan_terpasang" myindex="5" onkeypress="return cek_angka(event);" onChange="parenatal_cairan(5);" />
+                <input type="text" name="t23" id="t23" value="{t23}" maxlength="50" />
             </div>
         </fieldset>
 
         <fieldset class="hlf">
             <div>
                 <label>{P Cairan M V}</label>
-                <input type="text" name="t24" id="t24" value="{t24}" mydata="cairan_masuk" myindex="5" onkeypress="return cek_angka(event);" />
+                <input type="text" name="t24" id="t24" value="{t24}" onkeypress="return cek_angka(event);" />
             </div>
         </fieldset>
+        <!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
 
         <!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
         <!-- Cairan VI s/d XX dihapus: Parenteral dibatasi maksimal 5 jenis cairan -->

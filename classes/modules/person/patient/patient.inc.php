@@ -21251,14 +21251,10 @@ WHERE A.did=0";
 		$pid = $this->get_var('pid');
 		$jam = $this->get_var('jam');
 		$tgl = $this->get_var('tgl', date('Y-m-d'));
-		$blank = true;
 
 		$sql = "SELECT kc_id, all_describe FROM kesembangan_cairan WHERE DATE(create_time) = '$tgl' AND id_jam = '$jam' AND regpid = '$regpid'";
 		$rs = $base->dbQuery($sql);
 
-		if (!$rs->EOF) $blank = false;
-
-		$kcid = $rs->fields['kc_id'] ? $rs->fields['kc_id'] : 0;
 		$dc = unserialize($rs->fields['all_describe']);
 		$i = 0;
 		$j = 1;
@@ -21390,36 +21386,7 @@ WHERE A.did=0";
 			'VREGPID'							=> $regpid,
 			'TGL'								=> $tgl,
 			'KC_ID'								=> $rs->fields['kc_id'],
-			'VBLANK'							=> $blank,
 		));
-
-		$arr_mycairan_awal = array();
-		$addkcid = $kcid > 0 ? 'AND kc_id < '.$kcid : '';
-		$sql = "SELECT * FROM kesembangan_cairan WHERE regpid = '$regpid' AND create_time = '$tgl' $addkcid ORDER BY id_jam DESC LIMIT 1";
-		$rs = $base->dbQuery($sql)->fields;
-
-		if ($rs->EOF)
-		{
-			for ($i = 10; $i <= 22; $i++)
-			{
-				$idx = $i % 3;
-
-				if ($idx == 1) $arr_mycairan_awal['t'.$i] = $data[$i];
-			}
-		}
-		else
-		{
-			$data = unserialize($rs['all_describe']);
-
-			for ($i = 10; $i <= 22; $i++)
-			{
-				$idx = $i % 3;
-
-				if ($idx == 1) $arr_mycairan_awal['t'.$i] = $data[$i];
-			}
-		}
-
-		$tpl->assign($arr_mycairan_awal);
 
 	  	$this->tpl = $tpl;
   	} /*}}}*/
@@ -21433,12 +21400,17 @@ WHERE A.did=0";
 		$create_time = $this->get_var('create_time', date('Y-m-d'));
 
 		// PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+		// t11, t14, t17, t20, t23 = nama cairan terpasang I-V (teks bebas),
+		// t25 = keterangan. Sisanya volume cairan dalam mL.
+		// Nilai teks tidak di-escape di sini karena GetInsertSQL/GetUpdateSQL
+		// sudah meng-quote nilainya.
+		$field_teks = array(11, 14, 17, 20, 23, 25);
+
 		for ($i = 1; $i <= 25; $i++)
 		{
-			// t25 = keterangan, t1-t24 = volume cairan (mL). Keterangan tidak di-escape
-			// di sini karena GetInsertSQL/GetUpdateSQL sudah meng-quote nilainya.
-			$defaut  = $i == 25 ? '' : 0;
-			$vartype = $i == 25 ? '' : 'float';
+			$is_teks = in_array($i, $field_teks);
+			$defaut  = $is_teks ? '' : 0;
+			$vartype = $is_teks ? '' : 'float';
 
 			$p[$i - 1] = $this->get_var('t'.$i, $defaut, $vartype);
 		}
