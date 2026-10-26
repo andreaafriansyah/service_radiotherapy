@@ -2780,7 +2780,7 @@ td:last-child { border-right:0px; border-bottom:0px; }
 
             if($rs->EOF)
             {
-              $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data Tidak Ada').'</td></tr>');
+              $tpl->assign('row','<tr><td class="table-content" colspan="8">'.$base->getLang('Data Tidak Ada').'</td></tr>');
             }
 
             $vtotal = 0;
@@ -2934,6 +2934,7 @@ td:last-child { border-right:0px; border-bottom:0px; }
             'VTOT_up2'          => ($is_excel) ? $tot_up2 : $this->format_money($base, $tot_up2),
             'VTOT_up3'          => ($is_excel) ? $tot_up3 : $this->format_money($base, $tot_up3),
             'VTOT_up4'          => ($is_excel) ? $tot_up4 : $this->format_money($base, $tot_up4),
+						'header_excel'			=> ($is_excel == 1) ? $this->temp_kop_excel($base) : '',
           ));
 
 	  if($this->use_db_mirror == 't') {
