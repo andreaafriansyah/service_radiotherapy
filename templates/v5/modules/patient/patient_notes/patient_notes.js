@@ -366,6 +366,24 @@ var PatientNotes = {
             }
           });
         }
+
+        /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] START */
+        /* Keluhan Utama SNOMED CT ditarik ulang per registrasi seperti TTV, supaya nilai yang sudah
+           diinput tidak hilang dari form SOAP setelah session / temp_soap_data dibersihkan.
+           Hanya diisi kalau field masih kosong agar tidak menimpa isian yang sedang dikerjakan. */
+        if ( tpl == 'tplCategorizeSOAP' && $('textarea[name=CCHPI_SS]').val() == '' )
+        {
+          $.get(_PATH + '/modules/patient/patient_notes', {cmd: 'getKeluhanSnomedSoap', regpid: REGPID}, function(res){
+            if ( !res.success || res.data.length == 0 ) return;
+
+            var txt = '';
+            $.each(res.data, function(k, v){ txt += v.data_text + '\n'; });
+
+            $('#CCHPI_SS').editable('setValue', txt);
+            $('textarea[name=CCHPI_SS]').val(txt).text(txt);
+          }, 'json');
+        }
+        /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] END */
       }
     });
 
@@ -2854,8 +2872,10 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       openModal('tplModalKeluhanSS');
       $('#myModal .modal-dialog').removeAttr('style');
 
-      /* ambil data dari temp_soap_data */
-      $.get(_PATH + '/modules/patient/patient_notes', {cmd: 'getTempSoapData', regpid: REGPID, tipe: 'keluhan_ss'}, function(data){
+      /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] START */
+      /* ambil dari temp_soap_data, kalau sudah tersimpan diambil dari SOAP terakhir registrasi ini */
+      $.get(_PATH + '/modules/patient/patient_notes', {cmd: 'getKeluhanSnomedSoap', regpid: REGPID}, function(data){
+      /* PF-248408-Melakukan_penyesuaian_terhadap_inputan_Keluhan_Utama_Snomed_CT[AI] END */
         if ( data.success ) {
           var list = $('#selectedKeluhanSS tbody');
           $.each(data.data, function(k, v){
