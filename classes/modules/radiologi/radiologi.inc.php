@@ -6014,13 +6014,16 @@ class radiologi extends modules
 			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
 			// Cathlab: tidak punya baris detail radiologi_order, jenis pemeriksaan
 			// diisi dari tindakan-tindakan yang diorder di or_order_rencana_tdk/or_tindakan
+			/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START */
+			// field Pemeriksaan diambil dari Tindakan Operasi yang Dilakukan (realisasi, or_order_tdk), bukan dari rencana
 			$sql_rad = "SELECT ot.tdkname AS jenis_periksa, r.diag_klinik AS diagnosa, '' AS no_scan,
       					'' AS roid, r.regpid, 'f' AS is_kritis
       				FROM radiologi_order_mst r
-      				INNER JOIN or_order_rencana_tdk ort ON ort.ooid = r.no_photo
-      				INNER JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+      				INNER JOIN or_order_tdk oot ON oot.ooid = r.no_photo
+      				INNER JOIN or_tindakan ot ON ot.otdkid = oot.otdkid
       				WHERE r.romid = $romid
-      				ORDER BY ot.tdkname";
+      				ORDER BY oot.ootid";
+			/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END */
 			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 		} else {
       		$sql_rad = "SELECT (d.rad_group_name || ' - ' || b.jenis_periksa) AS jenis_periksa, a.diagnosa, a.no_scan,
@@ -6038,10 +6041,13 @@ class radiologi extends modules
 	  	/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
 	  	if ($rs->fields['source'] == 'cathlab')
 	  	{
+	  		/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START */
+	  		// jumlah mengikuti sumber field Pemeriksaan (realisasi, or_order_tdk) supaya penomoran sinkron
 	  		$sqj = "SELECT COUNT(*)
 	  				FROM radiologi_order_mst r
-	  				INNER JOIN or_order_rencana_tdk ort ON ort.ooid = r.no_photo
+	  				INNER JOIN or_order_tdk oot ON oot.ooid = r.no_photo
 	  				WHERE r.romid = $romid";
+	  		/* PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END */
 	  	}
 	  	else
 	  	{
