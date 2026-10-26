@@ -8254,8 +8254,36 @@ where xa.pengid  = xb.pengid
     $rtype2 	= $this->get_var('rtype2','fast');
     $no_reg 	= $this->get_var('no_reg');
     $regpid 	= $this->get_var('regpid');
-          $header_print = $this->temp_kop_surat($base);
-			$header_excel = $this->temp_kop_excel($base);
+
+    $header_print = $this->temp_kop_surat($base);
+    $header_excel = $this->temp_kop_excel($base);
+
+    //jika coanya ada
+    if($coaid!='')
+    {
+        //cari coacode
+        $sql = "SELECT coacode, coaname FROM gl_coa WHERE coaid IN (".intval($coaid).",".intval($coaid2).") ORDER BY coacode";
+        $rs  = $base->dbquery($sql);
+        if($rs->EOF){
+          $tpl = $base->_get_tpl('one_var.html');
+          $tpl->Assign('ONE',"<font color=red><b>Warning: KODE COA TIDAK DITEMUKAN!</b>
+          <br>\r\n[<a onClick=\"window.close()\">CLOSE</a>]</font>");
+          $this->tpl = $tpl;
+          return;
+        }
+        $coacode = $rs->fields['coacode'];
+	$coaname = $rs->fields['coaname'];
+	$coa_display = $coacode . ' - '. $coaname;
+
+        $rs->moveNext();
+        if($rs->EOF) {
+          $coacode2 = $coacode;
+	  $coa_display2 = $coa_display;
+	} else {
+          $coacode2 = $rs->fields['coacode'];
+	  $coaname2 = $rs->fields['coaname'];
+	  $coa_display2 = $coacode2 . ' - ' . $coaname2;
+	}
     
     //validasi pau: ngga boleh lebih dari 3 bulan!!!
       $startdate_a = explode('-',$startdate);
@@ -8278,20 +8306,22 @@ where xa.pengid  = xb.pengid
       header('content-type: application/vnd.ms-excel');
       if ($is_csv != 1)
       {
+	header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=overview_ledger_bs_list.xls');
         $tpl = $base->_get_tpl('overview_ledger_bs_xls1.html');
         $tpl2 = $base->_get_tpl('overview_ledger_bs_xls2.html');
       }
       else
       {
+	header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename=overview_ledger_bs_list.csv');
         $tpl = $base->_get_tpl('overview_ledger_bs_csv1.html');
         $tpl2 = $base->_get_tpl('overview_ledger_bs_csv2.html');
       }
 
       $tpl->Assign(array(
-      'COA' 		  => $coacode,
-      'COA2' 		  => $coacode2,
+      'COA' 		  => $coa_display,
+      'COA2' 		  => $coa_display2,
       'STARTDATE'   => $startdate,
       'ENDDATE' 	  => $enddate,
       'other_info'  => $other_info,
@@ -8302,7 +8332,7 @@ where xa.pengid  = xb.pengid
       'BY' => '',
       'SID'		  => MYSID,
       'header_print' => $header_print,
-			'header_excel' => $header_excel,
+      'header_excel' => $header_excel,
       ));
 
       echo $tpl->parsedPage();
@@ -8316,26 +8346,6 @@ where xa.pengid  = xb.pengid
       $tpl->defineDynamicBlock('row');
     }
 
-      
-    //jika coanya ada
-    if($coaid!='')
-    {
-        //cari coacode
-        $sql = "SELECT coacode FROM gl_coa WHERE coaid IN (".intval($coaid).",".intval($coaid2).") ORDER BY coacode";
-        $rs  = $base->dbquery($sql);
-        if($rs->EOF){
-          $tpl = $base->_get_tpl('one_var.html');
-          $tpl->Assign('ONE',"<font color=red><b>Warning: KODE COA TIDAK DITEMUKAN!</b>
-          <br>\r\n[<a onClick=\"window.close()\">CLOSE</a>]</font>");
-          $this->tpl = $tpl;
-          return;
-        }
-        $coacode = $rs->fields['coacode'];
-        $rs->moveNext();
-        if($rs->EOF) 
-          $coacode2 = $coacode;
-        else 
-          $coacode2 = $rs->fields['coacode'];
       
       //cari coaid yang ada aja di periode yg dicari
       //kondisional querynya
