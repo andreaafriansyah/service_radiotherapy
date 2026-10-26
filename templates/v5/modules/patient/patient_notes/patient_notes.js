@@ -1020,6 +1020,11 @@ var PatientNotes = {
       }
       for(var i = 0; i < divsToHide.length; i++){
 	console.log($('#'+divsToHide[i].value).val(), document.getElementsByName(divsToHide[i].value)[0].value);
+	if ( divsToHide[i].value == 'CCHPI' ) {
+          var cchpi_ss = $('textarea[name=CCHPI_SS]').val();
+          if ( !$.trim(cchpi_ss || '') ) cchpi_ss = $('textarea[name=CCHPI_SS]').text();
+          if ( $.trim(cchpi_ss || '') != '' ) continue;
+        }
         if ($('#'+divsToHide[i].value).val() == '' && document.getElementsByName(divsToHide[i].value)[0].value == '') {
           if ($(divsToHide[i]).data('id') == 'Riwayat Alergi') {
             var checkedValue = document.querySelector('.no-alergic:checked');
