@@ -1,44 +1,45 @@
 <!-- start report_unbill_new_excel.html -->
 <br>
+<style>
+  .table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
+</style>
+<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+  {header_excel}
+  <div style="font-size:13pt;">{UNBILL REPORT}</div>
+  <div style="font-size:11pt;">{PERIODA}: s.d. {TGL}</div>
+</div>
 <table width="100%"  align="center"  cellspacing="0"  >
   <tr>
-    <td colspan="8" align="center" >{RS NAME}<br />
-        {RS ADDRESS}, {RS CITY}<br />
-        {RS PHONE}<br />
-<br />
-UNBILL  REPORT</td>
-  </tr>
-  <tr>
-    <td width="7%" align="center" >{NO}</td>
-    <td width="7%" align="center" >{MRN}</td>
-    <td width="30%" align="center" >{NAME}</td>
-    <td width="15%" align="center" >{NOREG}</td>
-    <td width="15%" align="center" >{ADM DATE} / {TIME}</td>
-    <td width="30%" align="center" >{CORP CODE} </td>
-    <td align="center" >{WARD}</td>
-    <td align="center" >{TOTAL}</td>
-    <td>{User Input}</td>
-	<td>Notes</td>
+    <td class="table-content" width="7%" align="center" >{NO}</td>
+    <td class="table-content" width="7%" align="center" >{MRN}</td>
+    <td class="table-content" width="30%" align="center" >{NAME}</td>
+    <td class="table-content" width="15%" align="center" >{NOREG}</td>
+    <td class="table-content" width="15%" align="center" >{ADM DATE} / {TIME}</td>
+    <td class="table-content" width="30%" align="center" >{CORP CODE} </td>
+    <td class="table-content" align="center" >{WARD}</td>
+    <td class="table-content" align="center" >{TOTAL}</td>
+    <td class="table-content">{User Input}</td>
+	<td class="table-content">Notes</td>
   </tr>
 
 <!-- BEGIN DYNAMIC BLOCK: row -->
   <tr>
-  	<td align="center">{NO}</td>
-    <td align="center">{MRN}</td>
-    <td>{NAME}</td>
-    <td align="center"><span >{VNOREG}</span></td>
-    <td align="center">{ADM DATE}</td>
-    <td>{CORP CODE} </td>
-    <td>{WARD}</td>
-    <td align="right">{TOTAL}</td>
-    <td>{VUSER}</td>
-    <td>{VNOTES}</td>
+  	<td class="table-content" align="center">{NO}</td>
+    <td class="table-content" align="center">{MRN}</td>
+    <td class="table-content">{NAME}</td>
+    <td class="table-content" align="center"><span >{VNOREG}</span></td>
+    <td class="table-content" align="center">{ADM DATE}</td>
+    <td class="table-content">{CORP CODE} </td>
+    <td class="table-content">{WARD}</td>
+    <td class="table-content" align="right">{TOTAL}</td>
+    <td class="table-content">{VUSER}</td>
+    <td class="table-content">{VNOTES}</td>
   </tr>
 <!-- END DYNAMIC BLOCK: row -->
 
   <tr>
-    <td colspan="7" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
-    <td align="right">{VTOTAL}</td>
+    <td class="table-content" colspan="7" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td class="table-content" align="right">{VTOTAL}</td>
   </tr>
 </table>
 <br><br>

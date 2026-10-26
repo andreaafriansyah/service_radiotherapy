@@ -1024,7 +1024,7 @@ ORDER BY DATE(z.reg_date) {$orderx};";
 		$tpl->assign('PREVNEXT',$l);
 
 		if($rs->EOF)
-			$tpl->assign('row',$base->getLang('<tr><td colspan=13>Data Tidak Ada</td></tr>'));
+			$tpl->assign('row',$base->getLang('<tr><td class="table-content" colspan=13>Data Tidak Ada</td></tr>'));
 
 		$vtotal = 0;
 		$vno = 1;
@@ -1103,6 +1103,7 @@ ORDER BY DATE(z.reg_date) {$orderx};";
 			'IS_INP'		=>$is_inp,
 			'cdischargef'		=>$is_discharged=='f'?'selected':'',
 			'cdischarget'		=>$is_discharged=='t'?'selected':'',
+			'header_excel'	=> ($is_excel == 1) ? $this->temp_kop_excel($base) : '',
 		));
 
 		if($this->use_db_mirror == 't') {
