@@ -1,57 +1,58 @@
 <!-- start report_outstand_bill_asih_excel.html -->
+<style>
+  .table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
+</style>
+<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+  {header_excel}
+  <div style="font-size:13pt;">{OUTSTANDING BILL REPORT}</div>
+  <div style="font-size:11pt;">Periode: s.d. {ETGL}</div>
+</div>
 <br>
 <table width="100%"  align="center"  cellspacing="0"  >
   <tr>
-    <td colspan="8" align="center" >{RS NAME}<br />
-        {RS ADDRESS}, {RS CITY}<br />
-        {RS PHONE}<br />
-<br />
-OUTSTANDING BILL  REPORT </td>
+    <td class="table-content" rowspan="2" width="7%" align="center" >{NO}</td>
+    <td class="table-content" rowspan="2" width="7%" align="center" >{MRN}</td>
+    <td class="table-content" rowspan="2" width="30%" align="center" >{NAME}</td>
+    <td class="table-content" rowspan="2" width="15%" align="center" >{NOREG}</td>
+    <td class="table-content" rowspan="2" width="15%" align="center" >{ADM DATE}</td>
+    <td class="table-content" rowspan="2" width="15%" align="center" >AGE</td>
+    <td class="table-content" rowspan="2" align="center" >{WARD}</td>
+    <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" rowspan="2"  >{TOTAL_AMOUNT} </th>
+        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" rowspan="2"  >{TOTAL_PAYMENT} </th>
+    <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" rowspan="2"  >{TOTAL}</th>
+        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" colspan="5">Aging Period (in days)</th>
+        <td class="table-content" rowspan="2" >Notes</td>
   </tr>
   <tr>
-    <td rowspan="2" width="7%" align="center" >{NO}</td>
-    <td rowspan="2" width="7%" align="center" >{MRN}</td>
-    <td rowspan="2" width="30%" align="center" >{NAME}</td>
-    <td rowspan="2" width="15%" align="center" >{NOREG}</td>
-    <td rowspan="2" width="15%" align="center" >{ADM DATE}</td>
-    <td rowspan="2" width="15%" align="center" >AGE</td>
-    <td rowspan="2" align="center" >{WARD}</td>
-    <th rowspan="2"  >{TOTAL_AMOUNT} </th>
-        <th rowspan="2"  >{TOTAL_PAYMENT} </th>
-    <th rowspan="2"  >{TOTAL}</th>
-        <th colspan="5">Aging Period (in days)</th>
-        <td rowspan="2" >Notes</td>
-  </tr>
-  <tr>
-        <th align="center" >&lt;=0</th>
-        <th align="center" >0-15</th>
-        <th align="center" >16-30</th>
-        <th align="center" >31-60</th>
-        <th align="center" >&gt;60</th>
+        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center" >&lt;=0</th>
+        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center" >0-15</th>
+        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center" >16-30</th>
+        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center" >31-60</th>
+        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center" >&gt;60</th>
   </tr>
   <!-- BEGIN DYNAMIC BLOCK: row -->
   <tr {style_red}>
-        <td align="center">{VNO}</td>
-    <td align="center">{VPID}</td>
-    <td>{VNAME}</td>
-    <td align="center"><span >{VNOREG}</span></td>
-    <td align="center">{VADM DATE}</td>
-        <td align="center">{VAGE}</td>
-    <td>{VWARD}</td>
-    <td align="right">{VTOTAL_AMOUNT} </td>
-        <td align="right">{VTOTAL_PAYMENT} </td>
-    <td align="right">{TOTAL}</td>
-        <td align="right" nowrap>{up0}</td>
-        <td align="right" nowrap>{up1}</td>
-        <td align="right" nowrap>{up2}</td>
-        <td align="right" nowrap>{up3}</td>
-        <td align="right" nowrap>{up4}</td>
-        <td>{VNOTES}</td>
+        <td class="table-content" align="center">{VNO}</td>
+    <td class="table-content" align="center">{VPID}</td>
+    <td class="table-content">{VNAME}</td>
+    <td class="table-content" align="center"><span >{VNOREG}</span></td>
+    <td class="table-content" align="center">{VADM DATE}</td>
+        <td class="table-content" align="center">{VAGE}</td>
+    <td class="table-content">{VWARD}</td>
+    <td class="table-content" align="right">{VTOTAL_AMOUNT} </td>
+        <td class="table-content" align="right">{VTOTAL_PAYMENT} </td>
+    <td class="table-content" align="right">{TOTAL}</td>
+        <td class="table-content" align="right" nowrap>{up0}</td>
+        <td class="table-content" align="right" nowrap>{up1}</td>
+        <td class="table-content" align="right" nowrap>{up2}</td>
+        <td class="table-content" align="right" nowrap>{up3}</td>
+        <td class="table-content" align="right" nowrap>{up4}</td>
+        <td class="table-content">{VNOTES}</td>
   </tr>
   <!-- END DYNAMIC BLOCK: row -->
   <tr>
-    <td colspan="7" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
-    <td align="right">{VTOTAL}</td>
+    <td class="table-content" colspan="7" align="right">{TOTAL} &nbsp;&nbsp;&nbsp;</td>
+    <td class="table-content" align="right">{VTOTAL}</td>
   </tr>
 </table>
 <br><br>
