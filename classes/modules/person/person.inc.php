@@ -939,9 +939,9 @@ class person extends Modules
   	function sub_add_person($base)/*{{{*/
   	{
       //if($this->S['userdata']->pid==1) die('DEVEL');
-			$d = new DateParse();
+	    $d = new DateParse();
 	    $tpl = $base->_get_tpl("person_add_simple2.html");
-	    $pid = $this->get_var('pid');
+	    $pid = $this->get_var('pid', '', 'int'); 
 
 		$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
@@ -955,7 +955,7 @@ class person extends Modules
 		));	
 
 		// data form mobile
-		$peid = $this->get_var('peid','0');
+		$peid = $this->get_var('peid','0', 'int');
 		$data_form_mobile = $base->dbGetOne("SELECT data_lain FROM perjanjian WHERE peid = ".$peid);
 		$data_form_mobile = json_decode($data_form_mobile);
 		$data_form_mobile = $data_form_mobile->otc_info_form;
@@ -1900,7 +1900,7 @@ class person extends Modules
 		if($this->S['userdata']->pid == 1){
 			//var_dump($_POST);exit;
 		}
-		//if($this->S['userdata']->pid==1)$base->db->debug=true;
+		#if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$base->db->beginTrans();
 		$base->dbquery("SELECT confname from configs_rs where confname='pid_baru' FOR UPDATE");
 		//$base->dbquery("SELECT pid FROM person FOR UPDATE");
