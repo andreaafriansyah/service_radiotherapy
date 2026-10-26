@@ -2814,6 +2814,38 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
 // FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START
 /*=================================================================================== SETUP KELUHAN UTAMA SNOMED CT ============================================*/
+    function cariKeluhanSS(term, res, ulangiJikaExpired) {
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes/',
+        data: {cmd: 'apiGetKeluhanSnomed', param: term, JWT: _JWT},
+        dataType: 'JSON',
+        success: function(data) {
+          if ( data && data.status == 'expired' ) {
+            if ( !ulangiJikaExpired ) {
+              res([]);
+              return;
+            }
+
+            /* ambil token baru lalu ulangi pencarian sekali */
+            $.get(_PATH + '/modules/lib/?cmd=cToken&XJWT=' + _JWT, function(token){
+              if ( token.status == 'Valid Request' ) {
+                _JWT = token.JWT;
+                cariKeluhanSS(term, res, false);
+              } else {
+                res([]);
+              }
+            }, 'JSON');
+
+            return;
+          }
+
+          res($.isArray(data) ? data : []);
+        },
+        error: function() {
+          res([]);
+        }
+      });
+    }
     /* MODAL KELUHAN UTAMA SNOMED CT */
     $(document).off('click', '#CCHPI_SS').on('click', '#CCHPI_SS', function(){
 
@@ -2844,14 +2876,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
         minLength: 2,
         appendTo: '#myModal #keluhanSSForm',
         source: function(req, res) {
-          $.ajax({
-            url: _PATH + '/modules/patient/patient_notes/',
-            data: {cmd: 'apiGetKeluhanSnomed', param: req.term, JWT: _JWT},
-            dataType: 'JSON',
-            success: function(data) {
-              res(data);
-            }
-          });
+         cariKeluhanSS(req.term, res, true); 
         },
         select: function(ev, ui) {
           ev.preventDefault();
