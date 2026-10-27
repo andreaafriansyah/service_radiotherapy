@@ -3286,7 +3286,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 
         function sub_viewAskepForm (&$base) /*{{{*/
 	{
-	    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/view_askep_form_builder.html');
             loadClass('dateparse');
             $dp = New DateParse;
@@ -3295,10 +3295,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $regnum = $this->get_var('regnum');
             $regpid = intval($this->get_var('regpid'));
 
-            $sql = "SELECT a.form_data, a.print_data, a.iform, b.*
-                        -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
-                        --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
-                        , $is_final_case AS is_final
+            $sql = "SELECT a.form_data, a.print_data, a.iform, b.*             
                         , age(now(), b.tanggal) as umur, c.doctor_id as dpjp
 	            		, c.pid as pid_pat
                         , a.hook_module
