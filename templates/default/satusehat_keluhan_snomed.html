@@ -1,0 +1,125 @@
+<!-- start satusehat_keluhan_snomed.html -->
+<!-- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] START -->
+<script type="text/javascript">
+	function cari_keluhan_snomed()
+	{
+		var post = $('#frm').serialize();
+		window.location.replace('?mod=satusehat_keluhan_snomed&cmd=index&' + post);
+		return false;
+	}
+
+	function excel_keluhan_snomed()
+	{
+		var form = new URLSearchParams($('#frm').serialize());
+
+		// layout export punya <top> bersih supaya menu tidak ikut ke file excel
+		form.set('mod', 'satusehat_keluhan_snomed_exc');
+		form.set('mode', 'is_excel');
+
+		window.open('cetak.php?' + form);
+		return false;
+	}
+
+	function popup_keluhan_snomed(url)
+	{
+		var popup = window.open(url, 'form_keluhan_snomed',
+			'height=420,width=640,left=' + ((screen.width - 640) / 2) + ',top=' + ((screen.height - 420) / 2) + ',resizable=yes,scrollbars=yes');
+
+		var cek_tutup = setInterval(function () {
+			if (popup.closed)
+			{
+				clearInterval(cek_tutup);
+				cari_keluhan_snomed();
+			}
+		}, 700);
+	}
+
+	$(document).ready(function () {
+		$('#btn_tambah').on('click', function () {
+			popup_keluhan_snomed('index.php?mod=satusehat_keluhan_snomed_pop&cmd=create');
+		});
+
+		$('#list_data').on('click', '.btn-edit', function () {
+			popup_keluhan_snomed('index.php?mod=satusehat_keluhan_snomed_pop&cmd=edit&mkid=' + $(this).data('mkid'));
+		});
+
+		$('#list_data').on('click', '.btn-status', function () {
+			var aktif = $(this).data('aktif');
+			var nama  = $(this).data('nama');
+			var tanya = aktif == 't' ? 'Aktifkan kembali keluhan [' + nama + '] ?' : 'Nonaktifkan keluhan [' + nama + '] ?';
+
+			if (!confirm(tanya)) return false;
+
+			$.ajax({
+				type     : 'POST',
+				url      : 'index.php?mod=satusehat_keluhan_snomed_pop&cmd=set_status',
+				data     : { mkid: $(this).data('mkid'), is_aktif: aktif },
+				dataType : 'json',
+				success  : function (res) {
+					alert(res.message);
+					if (res.status == 'ok') cari_keluhan_snomed();
+				}
+			});
+			return false;
+		});
+	});
+</script>
+
+<div class="general-container">
+	<form id="frm" name="frm" method="post" class="forms" onsubmit="return cari_keluhan_snomed();">
+		<input type="hidden" name="cmd" value="index" />
+		<header>{{Master Data Keluhan Utama Snomed CT}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{{Nama Display}}</label>
+					<input type="text" name="display" id="display" value="{VDISPLAY_CARI}" />
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>{{Kode Snomed CT}}</label>
+					<input type="text" name="kode" id="kode" value="{VKODE_CARI}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="{{Excel}}" onclick="excel_keluhan_snomed();" />
+				<input class="btn btn-default" type="button" name="btn_tambah" id="btn_tambah" value="{{Tambah}}" />
+				<input class="btn btn-default" type="button" name="btn_browser" id="btn_browser" value="{{Snomed Browser}}" onclick="window.open('https://snomedbrowser.org/');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="btn_cari" value="{{Cari}}" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="5%" align="center">{{No}}</th>
+				<th width="15%" align="center">{{Kode Snomed CT}}</th>
+				<th width="30%" align="center">{{Display Snomed}}</th>
+				<th width="30%" align="center">{{Keterangan}}</th>
+				<th width="20%" align="center">{{Fungsi}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VKODE}</td>
+				<td>{VDISPLAY}</td>
+				<td>{VKET}</td>
+				<td align="center">{VFUNGSI}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="5" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<!-- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] END -->
+<!-- end satusehat_keluhan_snomed.html -->

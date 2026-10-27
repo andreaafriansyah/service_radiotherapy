@@ -4261,6 +4261,9 @@ function sub_historyAskepForm (&$base) /*{{{*/
                                 concat(code, ' - ', ket_keluhan) AS nama,
                                 ket_keluhan display
                                 FROM mst_keluhan
+                                -- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] START
+                                WHERE COALESCE(is_aktif, TRUE) IS TRUE
+                                -- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] END
                                 ORDER BY code
                             ";
                     break;
