@@ -57,6 +57,17 @@
           <input class="float" style="width: 30%" id="tgl2" type="text" value="{tgl2}" readonly="readonly" maxlength="10" size="10" name="tgl2">
           <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
         </div>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+        <div>
+          <label class="float-fix">{{Status Rencana Kontrol}}</label>
+          {CMBSTATUSRK}
+        </div>
+        <div>
+          <label class="float-fix">{{Pencarian}}</label>
+          {CMBCARIBY}
+          <input class="float" style="width: 30%" id="cari_key" name="cari_key" type="text" value="{cari_key}" placeholder="{{Ketik kata kunci...}}">
+        </div>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
       </fieldset>
     </div>
 
@@ -77,6 +88,13 @@
         <th>{{Tgl Masuk}}</th>
         <th>{{Tgl Keluar}}</th>
         <th>{{Tgl Lahir}}</th>        
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+        <th>{{Status Rencana Kontrol}}</th>
+        <th>{{No Rencana Kontrol}}</th>
+        <th>{{Departemen Tujuan}}</th>
+        <th>{{Tgl Rencana Kontrol}}</th>
+        <th>{{Kode Booking}}</th>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
       </tr>
     </thead>
     <tbody>
@@ -90,12 +108,21 @@
         <td>{reg_date}</td>
         <td>{discharge_date}</td>
         <td>{date_birth}</td>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+        <td>{status_rk}</td>
+        <td>{no_surat}</td>
+        <td>{nama_poli}</td>
+        <td>{tgl_kontrol}</td>
+        <td>{kode_booking_jkn}</td>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
       </tr>
       <!-- END DYNAMIC BLOCK: row -->
     </tbody>    
     <tfoot>
       <tr>
-        <td colspan="8">{PREVNEXT}</td>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+        <td colspan="13">{PREVNEXT}</td>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
       </tr>
     </tfoot>
   </table>

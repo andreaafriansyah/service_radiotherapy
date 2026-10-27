@@ -1224,7 +1224,34 @@ var PatientNotes = {
       // console.log(d);
       // return false;
       // die();
-      popConfirm('Data SOAP sudah benar? lanjutkan proses simpan?', function(c){
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+      /* konfirmasi simpan SOAP + pilihan buat rencana kontrol (pasien BPJS rawat jalan,
+         dept SEP = dept registrasi, hanya pada simpan SOAP pertama di registrasi ini) */
+      var buka_rk_setelah_simpan = false;
+
+      var popConfirmSOAP = function(cb){
+        if ( $('#rk_confirm').val() == 't' && tipe == 'dokter' ) {
+          $.SmartMessageBox({
+            title   : 'Simpan data SOAP? Pilih tindak lanjut untuk pasien ini.',
+            content : '',
+            buttons : '[Simpan & Buat Rencana Kontrol][Simpan Tanpa Rencana Kontrol][Batal]'
+          }, function(tombol){
+            if ( tombol == 'Simpan & Buat Rencana Kontrol' ) {
+              buka_rk_setelah_simpan = true;
+              cb('Yes');
+            } else if ( tombol == 'Simpan Tanpa Rencana Kontrol' ) {
+              cb('Yes');
+            } else {
+              cb('No');
+            }
+          });
+        } else {
+          popConfirm('Data SOAP sudah benar? lanjutkan proses simpan?', cb);
+        }
+      };
+
+      popConfirmSOAP(function(c){
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
         if ( c == 'Yes' ) {
 
           $('input').attr('disabled','disabled');
@@ -1259,6 +1286,23 @@ var PatientNotes = {
                 icon : "fa fa-check",
                 timeout: 3000
               });
+
+              // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+              /* pop up rencana kontrol dibuka setelah SOAP tersimpan.
+                 jika pop up gagal dibuka, penyimpanan SOAP tidak dibatalkan */
+              if ( buka_rk_setelah_simpan ) {
+                try {
+                  NewWindow("index.php?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&jns_kontrol_cari=2&sep_cari="+$('#rk_sep').val()+"&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+                } catch (err) {
+                  $.bigBox({
+                    title : 'Pop up rencana kontrol gagal dibuka',
+                    content : 'Data SOAP tetap tersimpan. Silakan buat rencana kontrol lewat tombol Rencana Kontrol.',
+                    color : "#C79121",
+                    icon : "fa fa-warning shake animated"
+                  });
+                }
+              }
+              // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
 
               const reloadPage = function(){
                   var _url = window.location.href;

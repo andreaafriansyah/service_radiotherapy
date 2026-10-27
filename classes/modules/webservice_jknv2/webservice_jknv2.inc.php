@@ -3326,6 +3326,25 @@ class webservice_jknv2 extends Modules
 			die(json_encode($data));
 		}
 		//E: Bloking parameter kosong
+
+		// FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+		//B: Bloking jika tanggal periksa lebih awal dari tanggal rencana kontrol
+		$tgl_rencana_kontrol = $base->dbGetOne("SELECT TO_CHAR(tgl_kontrol, 'YYYY-MM-DD')
+												FROM vclaim_rencana_kontrol_inap
+												WHERE no_surat = '".$nomorreferensi."'
+												ORDER BY vrkiid DESC LIMIT 1");
+
+		if($tgl_rencana_kontrol != '' && strtotime($tanggalperiksa) < strtotime($tgl_rencana_kontrol))
+		{
+			$message = 'Tanggal periksa tidak boleh lebih awal dari tanggal rencana kontrol ('.date('d-m-Y', strtotime($tgl_rencana_kontrol)).')';
+			$code = 201;
+			$data_meta['message'] = $message;
+			$data_meta['code'] = $code;
+			$data['metadata'] = $data_meta;
+			die(json_encode($data));
+		}
+		//E: Bloking jika tanggal periksa lebih awal dari tanggal rencana kontrol
+		// FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
 		
 		$norm = preg_replace("/\D/","",$norm);
 		$chars = preg_split('//', $norm, -1, PREG_SPLIT_NO_EMPTY);
