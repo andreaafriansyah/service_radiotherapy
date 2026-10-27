@@ -13016,7 +13016,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
     function sub_radiotherapy_act_delete($base) /*{{{*/
 	{
 	
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$regpid = $this->get_var('regpid');
 		$rtomid = $this->get_var('rtomid');
@@ -13035,19 +13035,10 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		
 		if($rtomid == 0) // keluarkan pasien poly rehab medik
 		{
-			$sqlu2 = "UPDATE regpatient
-                                 SET
-                                        is_discharged='t',
-                                        discharge_date=NOW(),
-                                        modify_id = '{$_SESSION['userdata']->pid}',
-                                        discharge_by = '{$_SESSION['userdata']->pid}',
-                                        is_in_dept = 'f',
-                                        reg_status = '{$this->P['reg_status']}'
-                                 WHERE
-					regpid='".$regpid."'";
 
-			$ok = $base->dbQuery($sqlu2);
-
+			$sql_delete             = $base->dbquery("DELETE FROM radio_therapy_order WHERE regpid=".$regpid);
+			$sql_delete_mst         = $base->dbquery("DELETE FROM radio_therapy_order_mst WHERE regpid=".$regpid);
+			$sql_delete_mst         = $base->dbquery("DELETE FROM radiologi_order_mst WHERE regpid=$regpid AND source = 'radiotheraphy'");
 		}
 		else
 		{
