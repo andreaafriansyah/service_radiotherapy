@@ -1132,6 +1132,7 @@
 	     var TIDAK_ADA_ALERGI = '".$tidak_ada_alergi."';
 	     var DOC_DPJP_ID = ".intval($doc_dpjp).";
 	     var DOC_DPJP_NAME = '".addslashes($base->dbGetOne("SELECT name_real FROM person WHERE pid = ".intval($doc_dpjp)))."'; // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+	     var CAN_BATAL_FINAL = '".$can_batal_final_document."';
             </script>";
 
       $tpl->echoParsedPage();
