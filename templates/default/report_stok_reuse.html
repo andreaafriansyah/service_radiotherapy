@@ -11,7 +11,7 @@
     }
 
     function save_to_excel() {
-        var url = 'print_no_style.php?mod=room_depot_noheader&cmd=report_stok_reuse&xls=yes&nama_barang=' + document.frm1.nama_barang.value + '&kode_reuse=' + document.frm1.kode_reuse.value + '&kodebrg=' + document.frm1.kodebrg.value;
+        var url = 'print_no_style.php?mod=room_depot_noheader&cmd=report_stok_reuse&xls=yes&nama_barang=' + document.frm1.nama_barang.value + '&kode_reuse=' + document.frm1.kode_reuse.value + '&kodebrg=' + document.frm1.kodebrg.value + '&status=' + document.frm1.status.value;
 
         window.location.replace(url);
     }
