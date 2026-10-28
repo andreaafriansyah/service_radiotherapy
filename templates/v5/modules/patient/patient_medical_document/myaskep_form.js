@@ -372,8 +372,16 @@ var AskepForm =
         }
       }
       else if (AskepForm.isDefined(val)) {
-        if (typeof val === 'string' && !val) return;
-        
+        // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] START
+        if (typeof val === 'string' && !val) {
+          // Resume Medis: kolom kosong di draft harus tetap kosong, jangan terisi auto-isi SOAP/Order/TTV
+          if (typeof getPemeriksaanPenunjang === 'function') {
+            $(`[name="${name}"]`).filter('textarea, input:not([type]), input[type="text"]').val('');
+          }
+          return;
+        }
+        // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] END
+
         $(`[name="${name}"]`).each(function(_, elm) {
           const $elm = $(elm);
 
@@ -1224,7 +1232,18 @@ var AskepForm =
       console.error(e);
     }
   },
-  
+
+  // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] START
+  loadSelectSOAP: function () {
+    const regpid = $('[name="regpid"]').val();
+    let idx = $(this).attr('data-handler');
+    let show_data = $(this).attr('data-show') || '';
+    $("#myModal").modal({
+      remote: _PATH + `/modules/patient/patient_medical_document/?cmd=document_select_soap&regpid=${regpid}&idx=${idx}&show_data=${show_data}`,
+    });
+  },
+  // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] END
+
   isDefined(v) {
     return typeof v !== 'undefined' && ({}).toString.call(v) !== '[object Null]';
   }
