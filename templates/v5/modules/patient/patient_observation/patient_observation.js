@@ -108,14 +108,6 @@ var PatientObservation = {
 
 		/* End Search */
 
-		/* tambah cairan ( show hide ) */
-
-		$(document).on('click','#tambah_cairan',function(){
-			
-		});
-
-		/* end */
-
 		/* start Preview */
 
 		$(document).on('click','#printPreview',function(){
@@ -142,28 +134,12 @@ var PatientObservation = {
 			var cairanc = $('#c').val();
 			var cairand = $('#dd').val();
 			var cairane = $('#e').val();
-			var cairan6 = $('#6').val();
-			var cairan7 = $('#7').val();
-			var cairan8 = $('#8').val();
-			var cairan9 = $('#9').val();
-			var cairan10 = $('#10').val();
-			var cairan11 = $('#11').val();
-			var cairan12 = $('#12').val();
-			var cairan13 = $('#13').val();
-			var cairan14 = $('#14').val();
-			var cairan15 = $('#15').val();
-			var cairan16 = $('#16').val();
-			var cairan17 = $('#17').val();
-			var cairan18 = $('#18').val();
-			var cairan19 = $('#19').val();
-			var cairan20 = $('#20').val();
 
 			$.post("index.php?mod=print_data_capter&cmd=update_header_cairan&cairana",
 				{
-					cairan_a: cairana, cairan_b: cairanb, cairan_c: cairanc, cairan_d: cairand, cairan_e: cairane, cairan_6: cairan6, cairan_7: cairan7,
-					cairan_8: cairan8, cairan_9: cairan9, cairan_10: cairan10, cairan_11: cairan11, cairan_12: cairan12, cairan_13: cairan13,
-					cairan_14: cairan14, cairan_15: cairan15, cairan_16: cairan16, cairan_17: cairan17, cairan_18: cairan18, cairan_19: cairan19,
-					cairan_20: cairan20, regpid: regpid
+					// PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+					cairan_a: cairana, cairan_b: cairanb, cairan_c: cairanc, cairan_d: cairand, cairan_e: cairane, regpid: regpid
+					// PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
 				},
 				function (data) {
 
