@@ -258,9 +258,7 @@
 
     #ctr_footer2 {
       z-index: -9999 !important;
-      /* FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START */
-      height: auto !important;
-      /* FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END */
+      height: 100px !important;
       position: fixed;
       bottom: 5mm;
       left: 5mm;
@@ -1132,52 +1130,18 @@
         <br><br>
         <div class="page" style="font-family: 'Tw Cen MT';"> 
           <table class="print_footer" style="font-family: 'Tw Cen MT';">
-	    <!-- FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START -->
-	    <tr style="font-family: 'Tw Cen MT'; {VDISP_DPP}">
+	    <tr style="font-family: 'Tw Cen MT';">
                     <td colspan="2">
-                        <table class="print_footer" width="100%" style="font-family: 'Tw Cen MT'; border: 1px solid #000; border-collapse: collapse;">
+                        <table class="print_footer" style="font-family: 'Tw Cen MT';">
                                 <tr style="font-family: 'Tw Cen MT';">
-				    <td style="width:50%; border-right: 1px solid #000; vertical-align: top; padding: 15px 10px 10px 0;" class="print-td">
-                                        <ul style="list-style-type: none; padding-left: 2px; margin-left: 10px;" class="text-ket">
-                                          <li class="print-li" style="text-transform: none; position: relative; margin-bottom: 6px;">
-                                            Harga jual obat rawat jalan sudah termasuk PPN. PPN atas tagihan
-                                            pelayanan kesehatan medik dibebaskan sesuai PP Nomor 49 Tahun 2022
-                                          </li>
-                                          <li class="print-li" style="text-transform: none; position: relative;">
-                                            <i style="font-style: italic;">Invoice</i> ini berlaku sebagai faktur
-                                            pajak sesuai peraturan direktur jendral pajak Nomor: PER 03/PJ/2022
-                                            tgl 31 maret 2022
-                                          </li>
-                                        </ul>
+                                    <td style="width:37%;" class="print-td">
+                                        DPP Obat OP : {VDPP_OBAT}
                                     </td>
-				    <td style="width:50%; vertical-align: top; padding: 15px 10px;" class="print-td">
-                                        <table width="100%" style="font-family: 'Tw Cen MT';">
-                                          <tr>
-                                            <td class="print-td" style="text-transform: none; padding: 3px 8px 3px 6px !important;">Dasar Pengenaan Pajak (DPP) Selain Obat Rawat Jalan</td>
-                                            <td class="print-td" style="text-align: right; padding: 3px 6px 3px 8px !important;">{VDPP_SELAIN_OBAT}</td>
-                                          </tr>
-                                          <tr>
-                                            <td class="print-td" style="text-transform: none; padding: 3px 8px 3px 6px !important;">PPN Dibebaskan</td>
-                                            <td class="print-td" style="text-align: right; padding: 3px 6px 3px 8px !important;">{VPPN_DIBEBASKAN}</td>
-                                          </tr>
-                                          <tr>
-                                            <td class="print-td" style="text-transform: none; padding: 3px 8px 3px 6px !important;">Dasar Pengenaan Pajak (DPP) Obat Rawat Jalan</td>
-                                            <td class="print-td" style="text-align: right; padding: 3px 6px 3px 8px !important;">{VDPP_OBAT}</td>
-                                          </tr>
-                                          <tr>
-                                            <td class="print-td" style="text-transform: none; padding: 3px 8px 3px 6px !important;">PPN Dipungut</td>
-                                            <td class="print-td" style="text-align: right; padding: 3px 6px 3px 8px !important;">{VPPN_OBAT}</td>
-                                          </tr>
-                                          <tr>
-                                            <td class="print-td" style="text-transform: none; padding: 3px 8px 3px 6px !important;">Total Tagihan</td>
-                                            <td class="print-td" style="text-align: right; padding: 3px 6px 3px 8px !important;">{VTOTAL_TAGIHAN_PAJAK}</td>
-                                          </tr>
-                                        </table>
+                                    <td style="width:30%;" class="print-td">
+                                        PPn OP : {VPPN_OBAT}
                                     </td>
-                                </tr>
-                                <tr style="font-family: 'Tw Cen MT';">
-				    <td colspan="2" align="center" class="print-td" style="border-top: 1px solid #000; text-transform: none; padding: 8px;">
-                                        PT Medika Sejahtera - NPWP: {RS_NPWP}
+                                    <td style="width:33%;" class="print-td">
+                                        DPP Nilai Lain OP : {VDPP_LAIN}
                                     </td>
                                 </tr>
                         </table>
@@ -1186,9 +1150,35 @@
             <tr>
                     <td colspan="2"> &nbsp; </td>
             </tr>
-            <!-- FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END -->
+            <tr>
+                    <td colspan="2"> &nbsp; </td>
+          </tr>
 
-            <!-- <tr style="font-family: 'Tw Cen MT';">
+            <tr style="font-family: 'Tw Cen MT';">
+              <td style="width:50%;" class="print-td">
+                <ul style="list-style-type: none; padding-left: 2px; margin-left: 10px;" class="text-ket">
+                  <li class="print-li" style="text-transform: none; position: relative;">
+                    <span style="position: absolute; left: -10px;">•</span>
+                    <i style="font-style: italic;">Invoice</i> ini berlaku sebagai faktur pajak sesuai peraturan
+                    direktur jendral pajak
+                    Nomor: PER 03/PJ/2022 tgl 31 maret 2022
+                  </li>
+                </ul>
+              </td>
+              <td style="width:50%;" class="print-td">
+                <ul style="list-style-type: none; padding-left: 2px; margin-left: 10px;" class="text-ket">
+                  <li class="print-li" style="text-transform: none; position: relative;">
+                    <span style="position: absolute; left: -10px;">•</span>
+                    Harga jual obat rawat jalan sudah termasuk PPN. PPN atas tagihan pelayanan kesehatan medik
+                    dibebaskan sesuai PP Nomor 49 Tahun 2022
+                  </li>
+                </ul>
+              </td>
+
+
+            </tr>
+
+            <tr style="font-family: 'Tw Cen MT';">
               <td style="width:50%;" class="print-td">
                 <ul style="list-style-type: none; padding-left: 2px; margin-left: 10px;" class="text-ket">
                   <li class="print-li" style="text-transform: none; position: relative;">
@@ -1222,7 +1212,7 @@
                     Barang dan jasa yang telah dibeli tidak dapat dikembalikan atau ditukar
                   </li>
                 </ul>
-	      </td> -->
+              </td>
 
             </tr>
           </table>

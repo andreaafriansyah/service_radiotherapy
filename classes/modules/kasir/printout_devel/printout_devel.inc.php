@@ -5609,8 +5609,8 @@ elseif ($vg_tipe=='c')  // ALL BILL
                         $tpl->assign('R_DISP2NEW', '');
                 }
 
-                $ppn_obat = $total_obat - $dpp_obat;
-                $dpp_nilai = $dpp_obat * (11 / 12);
+		$ppn_obat = $total_obat - $dpp_obat;	
+		$dpp_nilai = $dpp_obat * (11 / 12);	
 
                 $ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
