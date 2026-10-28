@@ -25661,6 +25661,13 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $sqlaccount     = "x.coaid IN(4401,4398,4342)";        
     }
 
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $cari & $sqldok hanya di-assign di blok kondisional di bawah, padahal selalu dipakai
+    // (CARI di template, $sqldok di string SQL) sehingga memicu notice undefined variable.
+    $cari   = '';
+    $sqldok = '';
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
+
     if($doc_id !=''){
         $cari       = $base->dbgetOne("SELECT name_real from person WHERE pid=".$doc_id."");
         $sqldok     = "AND y.reff_id =".$doc_id."";
@@ -25907,6 +25914,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $new_join = "";
     $order_out = "ORDER BY x.no_reg DESC";
     $new_select = "";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $new_select2 & $add_group2 dipakai tanpa syarat di string SQL di bawah, tapi sebelumnya hanya
+    // di-assign saat mode rekap aktif sehingga memicu notice undefined variable di mode biasa.
+    $new_select2 = "";
+    $add_group2 = "";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     if ($this->get_var('detail_rekap') == 't') {
       $new_select = "a.bprid, e.kode_brg, a.description,";
 			$new_select2 = "xx.kode_brg, xx.description,";
