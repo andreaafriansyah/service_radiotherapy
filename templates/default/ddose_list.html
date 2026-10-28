@@ -506,8 +506,9 @@ function addItem_racikan(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status
 		console.log($('#begin_edit').val());
 		if ($('#begin_edit').val() == 'f') {
 			cekRiwayatSisaObat(kode_brg, nama_brg);
-			cekDoubleZatAktif(kode_brg, zat_aktif);
-			cekDoubleZatAktif(kode_brg, zat_aktif2);
+			cekDoubleZatAktif(kode_brg, zat_aktif, nama_brg);
+
+			// showAlertZatAktif(zatAktif)
 		}
 
   if (oldid != '') {
@@ -670,7 +671,7 @@ function cek_char(e){
   }
 }
 
-function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,signa,dosis,signa_free,harga, zat_aktif, zat_aktif2,is_fornas, route, instruksi_tambahan, durasi, waktu_minum, satuan_dosis, waktu_minum_tambahan, curridx=-1, jam_mulai=-1, iter='', is_tipe_udd='checked', ppid=0, jml_paket=0)
+function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,signa,dosis,signa_free,harga, zat_aktif, zat_aktif2,is_fornas, route, instruksi_tambahan, durasi, waktu_minum, satuan_dosis, waktu_minum_tambahan, curridx=-1, jam_mulai=-1, iter='', is_tipe_udd='checked', ppid=0, jml_paket=0, is_lama='f')
 {
 
 
@@ -783,10 +784,15 @@ function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,signa,d
 		// console.log($('#begin_edit').val());
 	if ($('#begin_edit').val() == 'f') {
 		cekRiwayatSisaObat(kode_brg, nama_brg);
-		cekDoubleZatAktif(kode_brg, zat_aktif);
-		cekDoubleZatAktif(kode_brg, zat_aktif2);
+		cekDoubleZatAktif(kode_brg, zat_aktif, nama_brg);
+
+    // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] START
+    if(is_lama == 'f'){
+      showAlertZatAktif(kode_brg)
+    }
+    // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] END
 	}
-    
+
   var newCell8 = row.insertCell(2);
   newCell8.innerHTML = '<input type="text" name="signa_free[]" style="width:140px;" xonchange="reset_signa(\''+randomId+'\');" onblur="calc_qty(\''+randomId+'\',\''+kode_satuan.toLowerCase()+'\')" \
                         id="signa_free['+randomId+']" data-lr='+randomId+' size="35" value="'+signa_free+'" placeholder="Eg. 3dd1" />';
@@ -1313,35 +1319,107 @@ function popAlertRiwayatSisaObat() {
 	$('#myalert').val('');
 }
 
-let listZatAktif = {};
+// PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] START
+let listZatAktif = {}; // { kode_zat_aktif: [{kode_brg, nama_brg}] }
 
-function cekDoubleZatAktif(kode_brg, zat_aktif_list) {
+function cekDoubleZatAktif(kode_brg, zat_aktif_list, nama_brg) {
   if (!zat_aktif_list) return false;
   zat_aktif_list.split(';').forEach((zat_aktif) => {
-    // console.log(listZatAktif);
-    // console.log(kode_brg, zat_aktif);
     if (!zat_aktif) return false;
-    let listBrg = listZatAktif?.[zat_aktif] ?? [];
-    if (Object.keys(listZatAktif).includes(zat_aktif)) {
-      // console.log(listBrg);
-      alert('Terdapat zat aktif yang sama pada obat lainnya (' + listBrg.join(', ') + ') di resep ini!');
+    let listBrg = listZatAktif[zat_aktif] ?? [];
+    if (!listBrg.some((item) => item.kode_brg === kode_brg)) {
+      listBrg.push({ kode_brg, nama_brg });
     }
-    listBrg.push(kode_brg);
     listZatAktif[zat_aktif] = listBrg;
   });
-  // console.log(listZatAktif);
+}
+
+// snapshot kode_brg yg sudah terdaftar di listZatAktif, dipakai sbg pembanding sebelum input massal
+function snapshotKodeBrgZatAktif() {
+  let snap = {};
+  for (let zat in listZatAktif) {
+    listZatAktif[zat].forEach((item) => (snap[item.kode_brg] = true));
+  }
+  return snap;
+}
+
+// kode_brg yg baru masuk listZatAktif setelah snapshot diambil
+function kodeBrgBaruZatAktif(snap) {
+  let baru = [];
+  for (let zat in listZatAktif) {
+    listZatAktif[zat].forEach((item) => {
+      if (!snap[item.kode_brg] && baru.indexOf(item.kode_brg) === -1) baru.push(item.kode_brg);
+    });
+  }
+  return baru;
+}
+
+function showAlertZatAktif(kode_brg_baru) {
+  // rekap per item obat: obat apa saja yang sama-sama punya zat aktif dgn obat ybs (nama obat, bukan kode)
+  // kode_brg_baru (string / array) membatasi rekap ke obat yg baru ditambahkan saja
+  let filterBaru = null;
+  if (kode_brg_baru) {
+    filterBaru = Array.isArray(kode_brg_baru) ? kode_brg_baru : [kode_brg_baru];
+  }
+
+  let itemRelasi = {};
+
+  for (let zat in listZatAktif) {
+    let items = listZatAktif[zat];
+    if (items.length < 2) continue;
+
+    items.forEach((item) => {
+      if (filterBaru && filterBaru.indexOf(item.kode_brg) === -1) return;
+      if (!itemRelasi[item.nama_brg]) itemRelasi[item.nama_brg] = new Set();
+      items.forEach((other) => {
+        if (other.kode_brg === item.kode_brg) return;
+        itemRelasi[item.nama_brg].add(other.nama_brg);
+      });
+    });
+  }
+
+  let namaList = Object.keys(itemRelasi).filter((nama) => itemRelasi[nama].size > 0);
+  if (namaList.length === 0) return;
+
+  let pesan = 'Terdapat zat aktif yang sama pada obat lainnya di resep ini:\n';
+  namaList.forEach((nama) => {
+    pesan += ` - ${nama} memiliki zat aktif yang sama dengan item : ${Array.from(itemRelasi[nama]).join(', ')}\n`;
+  });
+
+  alert(pesan);
 }
 
 function popListZatAktif(kode_brg, zat_aktif_list) {
   if (!zat_aktif_list || zat_aktif_list == 'null') return false;
   zat_aktif_list.split(';').forEach((zat_aktif) => {
     if (!zat_aktif || zat_aktif == 'null') return false;
-    console.log(zat_aktif, listZatAktif[zat_aktif]);
-    if (listZatAktif[zat_aktif]) listZatAktif[zat_aktif] = listZatAktif?.[zat_aktif].filter((brg) => brg !== kode_brg);
-    if (listZatAktif[zat_aktif]?.length === 0) delete listZatAktif[zat_aktif];
+    if (listZatAktif[zat_aktif]) {
+      listZatAktif[zat_aktif] = listZatAktif[zat_aktif].filter((item) => item.kode_brg !== kode_brg);
+      if (listZatAktif[zat_aktif].length === 0) delete listZatAktif[zat_aktif];
+    }
   });
-  console.log(listZatAktif);
 }
+// PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] END
+
+// PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+function isKodeBrgSudahAdaDiResep(kode_brg) {
+  if (!kode_brg || kode_brg === 'OBT00000') return false;
+  var listKodeBrg = document.getElementsByName('kode_brg[]');
+  for (var i = 0; i < listKodeBrg.length; i++) {
+    if (listKodeBrg[i].value === kode_brg) return true;
+  }
+  return false;
+}
+
+function showAlertBlockingResepLama(itemBlocked) {
+  if (!itemBlocked || itemBlocked.length === 0) return;
+  var pesan = 'Item berikut TIDAK ditambahkan ke resep:\n';
+  itemBlocked.forEach(function (item) {
+    pesan += ' - ' + item.nama + ' : ' + item.alasan + '\n';
+  });
+  alert(pesan);
+}
+// PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
 
 function prorsesResep(status) {
     var tblList      = document.getElementById("tblObat");
@@ -2481,6 +2559,12 @@ function insert_resep_lama(kode_trans,is_template='f') {
                     var parent_row = 0;
                     var child_row = 0;
                     var kode_trans_d = '';
+                    // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                    var itemBlocked = [];
+                    // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
+                    // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] START
+                    var kodeZatAktifSebelum = snapshotKodeBrgZatAktif();
+                    // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] END
 
 										$('#popalert').val('f');
                     for(var i=0;i<rs.length;i++)
@@ -2494,6 +2578,13 @@ function insert_resep_lama(kode_trans,is_template='f') {
                         if(rs[i].kode_brg != 'OBT00000') { // Non Racikan
                             /*addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter);*/
                             // console.log(rs[i].alergi);
+                          // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                          if (isKodeBrgSudahAdaDiResep(rs[i].kode_brg)) {
+                            itemBlocked.push({ nama: rs[i].nama_brg, alasan: 'kode obat sudah ada pada resep ini' });
+                          } else if (rs[i].jaminan_valid == 'f') {
+                            itemBlocked.push({ nama: rs[i].nama_brg, alasan: 'settingan jaminan master obat tidak sama dengan jaminan pasien' });
+                          } else
+                          // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
                             if ( rs[i].alergi != '' ) {
                               var msg = "Peringatan Alergi Pasien!\nObat "+rs[i].nama_brg+" mengandung zat aktif " + rs[i].alergi + ", lanjutkan penginputan obat ?";
 
@@ -2510,7 +2601,9 @@ function insert_resep_lama(kode_trans,is_template='f') {
                                           btnClass: 'btn-blue',
                                           action: function () {
                                             //addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','','','','','','');
-																						addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','',rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].satuan_dosis,rs[i].waktu_minum_tambahan);
+																						// PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] START
+																							addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','',rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].satuan_dosis,rs[i].waktu_minum_tambahan, -1, -1, '', 'checked', 0, 0, 't');
+                                            // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] END
 
                                           }
                                       },
@@ -2527,25 +2620,38 @@ function insert_resep_lama(kode_trans,is_template='f') {
                               }*/
                             } else {
                               //addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','','','','','','');
-															addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','',rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].satuan_dosis,rs[i].waktu_minum_tambahan);
+															addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','',rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].satuan_dosis,rs[i].waktu_minum_tambahan, -1, -1, '', 'checked', 0, 0, 't');
                             }
                         } else {
                             if(kode_trans_d != rs[i].kode_trans_d) {
                                 //addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,'','','','','');
- 															  addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].waktu_minum_tambahan,'','','','',rs[i].satuan_dosis);
+ 															  addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].waktu_minum_tambahan,'','','','',rs[i].satuan_dosis, -1, -1, '', 'checked', 0, 0, 't');
 
                                 parent_row = i+lastRow;
                             } else {
                               console.log(tblBody.rows[parent_row].id);
                               var randomId = tblBody.rows[parent_row].id;
                                // add_detail_racikan(parent_row,rs[i].kode_brg_puy,rs[i].nama_brg_puy,rs[i].kode_satuan_puy,rs[i].harga_puy, rs[i].zat_aktif_puy, rs[i].zat_aktif2_puy, rs[i].dosis_puy,'f',rs[i].list_satuan_puy,banyak_puy2)
+                              // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                              if (isKodeBrgSudahAdaDiResep(rs[i].kode_brg_puy)) {
+                                itemBlocked.push({ nama: rs[i].nama_brg_puy, alasan: 'kode obat sudah ada pada resep ini' });
+                              } else if (rs[i].jaminan_valid_puy == 'f') {
+                                itemBlocked.push({ nama: rs[i].nama_brg_puy, alasan: 'settingan jaminan master obat tidak sama dengan jaminan pasien' });
+                              } else
+                              // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
                               add_detail_racikan(randomId,rs[i].kode_brg_puy,rs[i].nama_brg_puy,rs[i].kode_satuan_puy,rs[i].harga_puy, rs[i].zat_aktif_puy, rs[i].zat_aktif2_puy, rs[i].dosis_puy,'f',rs[i].list_satuan_puy,banyak_puy2)
                             }
                         }
                         kode_trans_d = rs[i].kode_trans_d;
                     }
 										$('#popalert').val('t');
-										popAlertRiwayatSisaObat();
+                    popAlertRiwayatSisaObat();
+                    // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] START
+                    showAlertZatAktif(kodeBrgBaruZatAktif(kodeZatAktifSebelum))
+                    // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] END
+                    // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                    showAlertBlockingResepLama(itemBlocked)
+                    // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
                     /*hitungTotal();*/
                 }
             }
