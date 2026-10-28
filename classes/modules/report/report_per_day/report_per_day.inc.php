@@ -4658,10 +4658,8 @@ class report_per_day extends modules
     // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
     // sumber baris: riwayat merge (bill_patient_row_merge) supaya rantai merge >1x tidak terpotong,
     // di-UNION dengan from_regpid untuk item lama yang belum punya riwayat (mis. sudah ter-bill).
-    // g.n=1 -> baris per mata rantai (asal -> tujuan); g.n=2 -> baris registrasi tujuan akhir
-    // (kolom TujuanMerge kosong). baris terminal ini dilewati bila tujuan akhirnya rawat inap,
-    // sehingga ranap hanya tampil di kolom Tujuan Merge / Tujuan Merge Akhir, bukan sebagai baris.
-    // merge yang memang BERASAL dari registrasi ranap tetap tampil sebagai mata rantai (g.n=1).
+    // satu baris = satu mata rantai merge (registrasi asal -> registrasi tujuan). registrasi tujuan
+    // tidak dibuatkan baris sendiri, cukup tampil di kolom TujuanMerge dan Tujuan Merge Akhir.
     $sql = "SELECT l.create_time AS time_merge , c.pid as rm_lama , c.no_reg as noreg_lama , c.reg_date as regdate_lama , a.pid as rm_baru , a.no_reg as noreg_baru , a.reg_date as regdate_baru
 									, ab.name_formal AS dept_baru, cb.name_formal AS dept_lama, fb.name_formal AS dept_akhir
                 FROM (
@@ -4674,17 +4672,15 @@ class report_per_day extends modules
                         AND NOT EXISTS (SELECT 1 FROM bill_patient_row_merge m2 WHERE m2.bprid = b2.bprid)
                      ) l
                   JOIN bill_patient_row b ON b.bprid = l.bprid
-                  CROSS JOIN (VALUES (1),(2)) AS g(n)
-                  JOIN regpatient c ON c.regpid = (CASE WHEN g.n = 1 THEN l.regpid_asal ELSE l.regpid_tujuan END)
-                  LEFT JOIN regpatient a ON a.regpid = (CASE WHEN g.n = 1 THEN l.regpid_tujuan ELSE NULL END)
+                  JOIN regpatient c ON c.regpid = l.regpid_asal
+                  JOIN regpatient a ON a.regpid = l.regpid_tujuan
                   JOIN regpatient f ON f.regpid = b.regpid
                   LEFT JOIN person aa ON (aa.pid = a.pid)
                   LEFT JOIN person cc ON (cc.pid = c.pid)
 									LEFT JOIN department ab ON a.current_dept_nr = ab.did
 									LEFT JOIN department cb ON c.current_dept_nr = cb.did
 									LEFT JOIN department fb ON f.current_dept_nr = fb.did
-                where (g.n = 1 OR (l.regpid_tujuan = b.regpid AND c.is_inpatient IS NOT TRUE))
-                  AND date(c.reg_date) BETWEEN date('".$startX."') AND date('".$endX."') $addsql
+                where date(c.reg_date) BETWEEN date('".$startX."') AND date('".$endX."') $addsql
                 GROUP BY l.create_time , c.pid , c.no_reg , c.reg_date , a.pid , a.no_reg , a.reg_date, ab.name_formal, cb.name_formal, fb.name_formal
                 ORDER BY c.pid, l.create_time, c.no_reg
                 ";
