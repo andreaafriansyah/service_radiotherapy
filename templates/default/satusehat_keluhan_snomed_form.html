@@ -1,0 +1,71 @@
+<!-- start satusehat_keluhan_snomed_form.html -->
+<!-- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] START -->
+<script type="text/javascript">
+	function simpan_keluhan_snomed()
+	{
+		$.ajax({
+			type     : 'POST',
+			url      : 'index.php?mod=satusehat_keluhan_snomed_pop&cmd=simpan',
+			data     : $('#frm_keluhan').serialize() + '&is_aktif=' + ($('#is_aktif').is(':checked') ? 't' : 'f'),
+			dataType : 'json',
+			success  : function (res) {
+				if (res.status == 'ok')
+				{
+					window.close();
+				}
+				else
+				{
+					alert(res.message);
+				}
+			}
+		});
+		return false;
+	}
+</script>
+
+<div class="general-container">
+	<form id="frm_keluhan" name="frm_keluhan" method="post" class="forms" onsubmit="return simpan_keluhan_snomed();">
+		<input type="hidden" name="mkid" value="{VMKID}" />
+		<header>{VJUDUL}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{{Kode Terminologi}}</label>
+					<input type="text" name="kode" id="kode" value="{VKODE}" maxlength="20" />
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>{{Kode Sistem}}</label>
+					<input type="text" name="code_system" id="code_system" value="{VCODE_SYSTEM}" maxlength="255" />
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>{{Display Terminologi}}</label>
+					<input type="text" name="display" id="display" value="{VDISPLAY}" maxlength="255" />
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>{{Deskripsi}}</label>
+					<textarea name="ket_keluhan" id="ket_keluhan" rows="3">{VKET}</textarea>
+				</div>
+			</fieldset>
+			<fieldset>
+				<div>
+					<label>{{Status Aktif}}</label>
+					<input type="checkbox" name="is_aktif" id="is_aktif" value="t" {VCHECKED} />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" value="{{Batal}}" class="btn btn-danger" onclick="window.close();" />
+			</div>
+			<input type="submit" value="{{Simpan}}" class="btn btn-primary" />
+		</footer>
+	</form>
+</div>
+<!-- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] END -->
+<!-- end satusehat_keluhan_snomed_form.html -->

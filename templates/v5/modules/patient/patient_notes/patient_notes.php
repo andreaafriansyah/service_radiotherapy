@@ -1835,9 +1835,12 @@
       // sedangkan kode SNOMED bisa melebihi jangkauan integer
       $q = "SELECT mkid AS id, COALESCE(code::text,'') || ' - ' || COALESCE(ket_keluhan,'') AS value
             FROM mst_keluhan
-            WHERE LOWER(ket_keluhan) LIKE '%$param%'
-               OR LOWER(display) LIKE '%$param%'
-               OR code::text LIKE '%$param%'
+            -- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] START
+            WHERE COALESCE(is_aktif, TRUE) IS TRUE
+              AND ( LOWER(ket_keluhan) LIKE '%$param%'
+                 OR LOWER(display) LIKE '%$param%'
+                 OR code::text LIKE '%$param%' )
+            -- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] END
             ORDER BY ket_keluhan";
 
       $r = $base->db->Execute($q);
