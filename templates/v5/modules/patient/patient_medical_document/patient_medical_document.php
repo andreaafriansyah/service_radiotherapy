@@ -2791,6 +2791,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             }
 
         $tpl->assign(array(
+		'IFORM'       => $rs->fields['iform'],
 		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
                 'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PRINT'             => 't',
