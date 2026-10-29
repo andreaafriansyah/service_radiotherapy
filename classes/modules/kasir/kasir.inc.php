@@ -23648,7 +23648,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             $rs = $base->dbQuery($sql);
 
             if ($rs->EOF)
-                $tpl->assign('row', '<tr><td colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
+                $tpl->assign('row', '<tr><td class="table-content" colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
 
             $no = 1;
             while (!$rs->EOF) {
@@ -23674,7 +23674,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 $rs->moveNext();
             }
         } else
-            $tpl->assign('row', '<tr><td colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
+            $tpl->assign('row', '<tr><td class="table-content" colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
 
         $sqld = "SELECT name_formal, did FROM department WHERE dept_type = '0' ORDER BY name_formal";
         $rsd = $base->dbQuery($sqld);
@@ -23714,6 +23714,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'VJML'          => $jml_row,
             'VDISP'         => $tipe_laporan == 2 ? '' : 'none',
             'SID'           => MYSID,
+						'header_print'	=> ($is_print == 'yes') ? $this->temp_kop_surat($base) : '',
+						'header_excel'	=> ($is_excel == 'yes') ? $this->temp_kop_excel($base) : '',
         )); 
 
 	if($this->use_db_mirror == 't') {
