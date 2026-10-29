@@ -3313,7 +3313,9 @@ class webservice_jknv2 extends Modules
 		$kodedokter     = $this->get_var('kodedokter');
 		$jampraktek     = $this->get_var('jampraktek');
 		$jeniskunjungan = $this->get_var('jeniskunjungan');
-		$nomorreferensi = $this->get_var('nomorreferensi');	
+		// FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+		$nomorreferensi = $this->get_var('nomorreferensi', '', 'txt');
+		// FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
 
 		//B: Bloking parameter kosong
 		if($nomorkartu == '' || $nik == '' || $nohp == '' ||  $kodepoli == '' || $tanggalperiksa == '' || $kodedokter == '' || $jampraktek == '' || $nomorreferensi == '' )

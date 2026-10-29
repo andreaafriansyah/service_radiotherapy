@@ -880,7 +880,15 @@
       }
 
       //NEW NEXT PATIENT
-      $cek_soap = $base->dbGetone("SELECT odid FROM ops_diagnosa  WHERE regpid = ".$regpid." AND doctor_id = ".$this->S['userdata']->pid);
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START : satu query ops_diagnosa untuk cek SOAP dokter ini sekaligus SOAP pertama di registrasi
+      $rs_soap_reg = $base->dbQuery("SELECT MAX(odid) AS odid_reg,
+                                            MAX(CASE WHEN doctor_id = ".$this->S['userdata']->pid." THEN odid END) AS odid_dokter
+                                     FROM ops_diagnosa
+                                     WHERE regpid = ".$regpid);
+
+      $cek_soap     = $rs_soap_reg->fields['odid_dokter'];
+      $soap_pertama = $rs_soap_reg->fields['odid_reg'];
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
       //NEW NEXT PATIENT
 
       //CEK PAKET ASKEP ATAU TIDAK
@@ -1045,8 +1053,6 @@
          dan baru muncul sekali yaitu pada simpan SOAP pertama di registrasi ini */
       $poli_sep   = trim($data_regis->fields['poli_tujuan']);
       $poli_regis = trim($data_regis->fields['bpjs_dept_code']);
-      $soap_pertama = $base->dbGetOne("SELECT odid FROM ops_diagnosa WHERE regpid = ".$regpid." LIMIT 1");
-
       $rk_confirm = 'f';
       if ( $disp_bpjs == '' && $inpatient != 't' && trim($sep) != '' && $poli_sep != '' && $poli_sep == $poli_regis && $soap_pertama == '' )
       {

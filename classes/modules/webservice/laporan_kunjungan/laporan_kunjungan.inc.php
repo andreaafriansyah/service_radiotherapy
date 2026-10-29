@@ -61,9 +61,9 @@ class laporan_kunjungan extends webservice
 		$tpl->defineDynamicBlock('row');
 		$dp = new dateparse;
 		
-		$start	= $this->get_var('tgl1',date('d-m-Y'));		
-		$end	= $this->get_var('tgl2',date('d-m-Y'));	
 		// FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+		$start	= $this->get_var('tgl1', date('d-m-Y'), 'txt');
+		$end	= $this->get_var('tgl2', date('d-m-Y'), 'txt');
 		$status_rk	= $this->get_var('status_rk','','txt');
 		$cari_by	= $this->get_var('cari_by','name_real','txt');
 		$cari_key	= $this->get_var('cari_key','','txt');
@@ -84,7 +84,14 @@ class laporan_kunjungan extends webservice
 				'kode_booking_jkn'	=> 'rk.kode_booking_jkn',
 			);
 			$kolom = isset($kolom_pencarian[$cari_by]) ? $kolom_pencarian[$cari_by] : 'c.name_real';
-			$filter .= " AND UPPER(".$kolom.") LIKE UPPER('%".trim($cari_key)."%')";
+			$kata_kunci = trim($cari_key);
+
+			if ($kolom == 'c.name_real')
+				$filter .= " AND UPPER(c.name_real) LIKE UPPER('%".$kata_kunci."%')";
+			else
+				/* no_reg, sep, no_surat, dan kode_booking_jkn dicari exact match
+				   supaya index kolomnya terpakai (data tersimpan huruf kapital) */
+				$filter .= " AND ".$kolom." = '".strtoupper($kata_kunci)."'";
 		}
 
 		$rs_status_rk = $base->dbQuery("SELECT 'Semua' AS nama, '' AS id
@@ -122,10 +129,12 @@ class laporan_kunjungan extends webservice
 					INNER JOIN regpatient b ON b.regpid = a.regpid
 					INNER JOIN person c ON c.pid = b.pid
 					-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
-					LEFT JOIN (SELECT DISTINCT ON (sep) sep, no_surat, nama_poli, tgl_kontrol, kode_booking_jkn
-								FROM vclaim_rencana_kontrol_inap
-								WHERE jns_kontrol = '2' AND sep IS NOT NULL
-								ORDER BY sep, vrkiid DESC) rk ON rk.sep = a.sep
+					LEFT JOIN LATERAL (SELECT r.no_surat, r.nama_poli, r.tgl_kontrol, r.kode_booking_jkn
+									FROM vclaim_rencana_kontrol_inap r
+									WHERE r.sep = a.sep
+										AND r.jns_kontrol = '2'
+									ORDER BY r.vrkiid DESC
+									LIMIT 1) rk ON TRUE
 					-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
 				WHERE DATE(b.reg_date) BETWEEN '{$start}' AND '{$end}'
 					-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
