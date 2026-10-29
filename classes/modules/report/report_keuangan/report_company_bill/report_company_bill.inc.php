@@ -29215,13 +29215,21 @@ if($val['gcid']<>0)
       #$base->db->debug = true;
 
       // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
-      $chg_gaaid = $this->get_var('chg_gaaid', '', 'int');
+      $chg_gaaid = $this->get_var('chg_gaaid', 0, 'int');
       $txt_notes = $this->get_var('txt_notes', '', 'txt');
       $tgl1 = $this->get_var('tgl1', '', 'txt');
       $vnamap = $this->get_var('vnamap', '', 'txt');
 
+      // gaaid kosong bikin "WHERE a.gaaid = " jadi SQL error
+      if (intval($chg_gaaid) <= 0) die('E:'.$base->getLang('Invoice tidak dikenali'));
+
       $tgl_db = $this->act_parse_tgl_tanda_terima($tgl1);
-      if ($tgl1 != '' && $tgl_db == '') die('E:'.$base->getLang('Format Tgl. Terima tidak valid'));
+      // tgl terima wajib ada: UPDATE di bawah memakai DATE('$tgl_db'),
+      // string kosong bikin query error dan dbquery() langsung htmldie()
+      if ($tgl_db == '')
+      {
+        die('E:'.$base->getLang($tgl1 == '' ? 'Tgl. Terima wajib diisi' : 'Format Tgl. Terima tidak valid'));
+      }
 
       $sql = "SELECT EXTRACT (DAY FROM (CAST(a.duedate AS TIMESTAMP)) - (CAST(DATE(COALESCE(a.tgl_ar, a.mydate)) AS TIMESTAMP))) AS hari_dd,
                 to_char(COALESCE(MAX(DATE(bp.bill_date)), DATE(a.mydate)), 'YYYY-MM-DD') AS tgl_billing
@@ -29230,14 +29238,16 @@ if($val['gcid']<>0)
         LEFT JOIN bill_patient bp ON (bp.bpid = go.bpid)
         WHERE a.gaaid = ".$chg_gaaid."
         GROUP BY a.duedate, a.tgl_ar, a.mydate";
-      $rs_ar   = $base->dbQuery($sql);
+      $rs_ar = $base->dbQuery($sql);
+
+      // tanpa cek ini, gaaid yang tidak ada tetap lolos sampai UPDATE,
+      // kena 0 baris, lalu dilaporkan sukses padahal tidak ada yang tersimpan
+      if ($rs_ar->EOF) die('E:'.$base->getLang('Data invoice tidak ditemukan'));
+
       $hari_dd = intval($rs_ar->fields['hari_dd']);
 
-      if ($tgl_db != '')
-      {
-        $alasan = $this->act_cek_tgl_tanda_terima($base, $tgl_db, $rs_ar->fields['tgl_billing']);
-        if ($alasan != '') die('E:'.$alasan);
-      }
+      $alasan = $this->act_cek_tgl_tanda_terima($base, $tgl_db, $rs_ar->fields['tgl_billing']);
+      if ($alasan != '') die('E:'.$alasan);
 
       $sql = "UPDATE gl_ap_ar
           SET notes = '$txt_notes',
@@ -29458,6 +29468,8 @@ if($val['gcid']<>0)
 		$xls->setOutputEncoding('UTF-8');
 		$xls->read($_FILES['file']['tmp_name']);
 		$data = $xls->sheets[0]['cells'];
+		// cellsInfo menyimpan tipe + nilai mentah tiap sel, dipakai untuk sel bertipe date
+		$info = isset($xls->sheets[0]['cellsInfo']) ? $xls->sheets[0]['cellsInfo'] : array();
 
 		# B: baca isi file jadi daftar baris yang akan diproses
 		$daftar  = array();
@@ -29468,7 +29480,7 @@ if($val['gcid']<>0)
 
 			$invoice_num   = $this->act_bersihkan_sel_tanda_terima($baris, 1);
 			$penjamin      = $this->act_bersihkan_sel_tanda_terima($baris, 2);
-			$tgl_terima    = $this->act_bersihkan_sel_tanda_terima($baris, 3);
+			$tgl_terima    = $this->act_tgl_sel_tanda_terima($baris, isset($info[$nobaris]) ? $info[$nobaris] : array(), 3);
 			$no_resi       = $this->act_bersihkan_sel_tanda_terima($baris, 4);
 			$nama_penerima = $this->act_bersihkan_sel_tanda_terima($baris, 5);
 
@@ -29682,6 +29694,27 @@ if($val['gcid']<>0)
 		if (!isset($baris[$kolom])) return '';
 
 		return trim(preg_replace('/[\x00-\x1F\x7F]/', '', $baris[$kolom]));
+	} /*}}}*/
+
+	/**
+	 * Ambil tgl terima dari sel Excel sebagai teks dd-mm-yyyy.
+	 *
+	 * Sel yang diketik sebagai tanggal (bukan teks) tidak boleh dibaca dari string hasil
+	 * Spreadsheet_Excel_Reader: createDate() di library itu menghitung
+	 * round(($utcDays + 1) * 86400), padahal offset 25569 sudah pas untuk epoch 30-12-1899,
+	 * jadi hasilnya selalu maju satu hari. Library itu dipakai 25 modul lain, jadi
+	 * koreksinya dilakukan di sini saja: nilai mentah dikurangi satu hari lalu
+	 * diformat pakai gmdate() supaya tidak ikut tergeser timezone server.
+	 */
+	public function act_tgl_sel_tanda_terima($baris, $info_baris, $kolom) /*{{{*/
+	{
+		if (isset($info_baris[$kolom]['type']) && $info_baris[$kolom]['type'] == 'date'
+			&& isset($info_baris[$kolom]['raw']) && $info_baris[$kolom]['raw'] > 86400)
+		{
+			return gmdate('d-m-Y', $info_baris[$kolom]['raw'] - 86400);
+		}
+
+		return $this->act_bersihkan_sel_tanda_terima($baris, $kolom);
 	} /*}}}*/
 	// FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
 		

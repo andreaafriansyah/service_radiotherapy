@@ -24,45 +24,58 @@
             vnamap    = $('#vnamap').val();
 
         // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
-        if (tgl1 != '')
+        // tgl terima wajib diisi: server memakainya langsung di DATE(),
+        // tanggal kosong bikin query error dan balasannya jadi halaman HTML
+        if (tgl1 == '')
         {
-            var tgl   = tgl_ke_date(tgl1),
-                tmin  = tgl_ke_date(BATAS_MIN),
-                tmax  = tgl_ke_date(BATAS_MAX),
-                tbill = tgl_ke_date(TGL_BILLING);
+            alert('Tgl. Terima wajib diisi.');
+            return false;
+        }
 
-            if (tgl == null)
-            {
-                alert('Format Tgl. Terima tidak valid.');
-                return false;
-            }
-            if (tmin != null && tmax != null && (tgl < tmin || tgl > tmax))
-            {
-                alert('Tgl. Terima harus antara ' + BATAS_MIN + ' s/d ' + BATAS_MAX + '.');
-                return false;
-            }
-            if (tbill != null && tgl < tbill)
-            {
-                alert('Tgl. Terima tidak boleh sebelum tanggal tutup billing (' + TGL_BILLING + ').');
-                return false;
-            }
+        var tgl   = tgl_ke_date(tgl1),
+            tmin  = tgl_ke_date(BATAS_MIN),
+            tmax  = tgl_ke_date(BATAS_MAX),
+            tbill = tgl_ke_date(TGL_BILLING);
+
+        if (tgl == null)
+        {
+            alert('Format Tgl. Terima tidak valid.');
+            return false;
+        }
+        if (tmin != null && tmax != null && (tgl < tmin || tgl > tmax))
+        {
+            alert('Tgl. Terima harus antara ' + BATAS_MIN + ' s/d ' + BATAS_MAX + '.');
+            return false;
+        }
+        if (tbill != null && tgl < tbill)
+        {
+            alert('Tgl. Terima tidak boleh sebelum tanggal tutup billing (' + TGL_BILLING + ').');
+            return false;
         }
         // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
 
         $.post('?mod=report_company_bill_noheader&cmd=change_invoice_notes_new',{ chg_gaaid: chg_gaaid, txt_notes: txt_notes, tgl1: tgl1, vnamap: vnamap },
             function (data)
             {
+                // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+                // balasan server bisa terbawa spasi/baris baru, bandingkan setelah di-trim
+                data = $.trim(String(data));
+
                 if (data == '1')
                 {
-                    window.opener.document.getElementById('mynote_'+chg_gaaid).innerHTML = '<u>Info Penerimaan</u> <br/> tgl terima :'+tgl1+'<br/>nama :'+vnamap+'<br/>No. Resi :'+txt_notes;
+                    // popup yang dibuka langsung lewat URL tidak punya opener
+                    var induk = window.opener ? window.opener.document.getElementById('mynote_'+chg_gaaid) : null;
+
+                    if (induk)
+                        induk.innerHTML = '<u>Info Penerimaan</u> <br/> tgl terima :'+tgl1+'<br/>nama :'+vnamap+'<br/>No. Resi :'+txt_notes;
+
                     window.close();
                 }
-                // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
-                else if (String(data).substring(0, 2) == 'E:')
-                    alert(String(data).substring(2));
-                // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
+                else if (data.substring(0, 2) == 'E:')
+                    alert(data.substring(2));
                 else
                     alert('Proses GAGAL !');
+                // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
             }
         );
     }
