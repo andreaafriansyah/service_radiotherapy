@@ -833,10 +833,11 @@ class SatuSehat extends Modules
     ");
 
     $kode_dosis = $base->dbQuery("SELECT
-      msh.mshl7id     as value,
-      msh.display_hl7 as label
-    FROM mst_satuan_hl7 msh
-    WHERE NULLIF(msh.not_selectable, false) IS NULL");
+        msu.msuid AS value,
+        msu.code  AS label,
+        msu.description AS description
+      FROM mst_satuan_ucum msu
+      WHERE msu.description like 'per%liter%'"); 
 
     $kode_program = $base->dbQuery("SELECT
       hl7g.mshid        as value,
