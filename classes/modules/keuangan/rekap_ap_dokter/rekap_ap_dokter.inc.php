@@ -346,6 +346,11 @@ class rekap_ap_dokter extends keuangan
 		else
     		$tpl = $base->_get_tpl("laporan_jasa_dokter.html");
 	}
+
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_excel' => ($xls == 'yes') ? $header_excel : '',
+        ));
 	
 	$tpl->defineDynamicBlock('row');
 			
