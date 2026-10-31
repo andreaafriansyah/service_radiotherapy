@@ -336,7 +336,17 @@ var AskepForm =
         // console.log('[%d] array targets -> %s', depth, name, $targets.length);
 
         if ($targets.length > 1) {
-          $.each(val, (_, item) => apply_recursive(name, item, null, depth + 1));
+          // BG-250122-TC109323-value_berubah_menjadi_sama_ketika_sudah_simpan_draft[AI] START
+          if ($targets.is(':checkbox, :radio') || val.some(v => v !== null && typeof v === 'object')) {
+            $.each(val, (_, item) => apply_recursive(name, item, null, depth + 1));
+          } else {
+            // input name[] banyak baris: isi per index agar tiap baris tidak tertimpa item terakhir
+            $targets.each(function (idx) {
+              const itemValue = val[idx];
+              if (AskepForm.isDefined(itemValue) && itemValue !== '') $(this).val(itemValue).trigger("change");
+            });
+          }
+          // BG-250122-TC109323-value_berubah_menjadi_sama_ketika_sudah_simpan_draft[AI] END
         } else if ($targets.length == 1) {
           if ($targets.hasClass("select2")) {
             $targets.val(val).trigger("change");
