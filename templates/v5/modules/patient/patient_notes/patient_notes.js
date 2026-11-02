@@ -791,14 +791,26 @@ var PatientNotes = {
     // E: rencana_kontrol_non_jkn
 
     /* tampilkan semua data SOAP / all data soap */
-    $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+    /* format Date ke dd-mm-yyyy (format input tanggal modal semua SOAP) */
+    var formatDateDMY = function (dateObj) {
+      var dd = ('0' + dateObj.getDate()).slice(-2);
+      var mm = ('0' + (dateObj.getMonth() + 1)).slice(-2);
+      return dd + '-' + mm + '-' + dateObj.getFullYear();
+    };
+
+    /* ambil SOAP sesuai rentang tanggal (server-side) lalu tampilkan di modal */
+    var loadAllDataSoap = function (startDate, endDate, applyDoctorFilter) {
 
       var tpl  = tplAllDataSoap.innerHTML.trim();
       var data = undefined;
 
+      t.openModalLoading(tplModalLoading);
+
       $.ajax({
           url: _PATH + '/modules/patient/patient_notes',
-          data: {cmd: 'apiGetAllDataSoap', pid:PID, JWT:_JWT},
+          data: {cmd: 'apiGetAllDataSoap', pid:PID, start_date:startDate, end_date:endDate, JWT:_JWT},
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
           dataType: 'JSON',
           success: function(d) {
             if ( d.success ) {
@@ -858,6 +870,11 @@ var PatientNotes = {
               $('#myModal #start-date').attr('id', 'start-date-soap');
               $('#myModal #end-date').attr('id', 'end-date-soap');
 
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+              $('#start-date-soap').val(d.start_date);
+              $('#end-date-soap').val(d.end_date);
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
+
               if ($.fn.datepicker) {
                 $('.datepicker').each(function() {
             
@@ -876,19 +893,57 @@ var PatientNotes = {
                 });
               }
 
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+              if ( applyDoctorFilter ) {
+                var valDokter = $('#petugas_medis:visible option:selected').val();
+                if ( valDokter ) {
+                  $('#allDataNotes-Dokter li, #allDataNotes-Perawat li').each(function () {
+                    if ( $(this).attr('data-dokter') != valDokter ) $(this).addClass('hidden');
+                  });
+                }
+              }
+
+              if ( d.empty ) {
+                $.bigBox({
+                  title : "Tidak Ada Data SOAP",
+                  content : "Tidak ada data SOAP pada periode " + d.start_date + " s/d " + d.end_date + ". Ubah tanggal lalu klik Cari.",
+                  color : "#C79121",
+                  icon : "fa fa-warning shake animated"
+                });
+              }
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
+
             } else {
               $.bigBox({
                 title : "Tidak Ada Data SOAP",
-                content : "Tidak ada data SOAP yang tersimpan pada sistem.",
+                content : d.msg ? d.msg : "Tidak ada data SOAP yang tersimpan pada sistem.", // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
                 color : "#E43C3A",
                 icon : "fa fa-warning shake animated"
               });
               return false;
             }
+          },
+          // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+          complete: function () {
+            setTimeout(function () {
+              t.closeModalLoading(tplModalLoading);
+            }, 500);
           }
+          // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
       });
 
+    };
+
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+    /* klik "Tampilkan Semua SOAP": default 30 hari terakhir */
+    $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
+      var endDate   = new Date();
+      var startDate = new Date();
+      startDate.setDate(startDate.getDate() - 30);
+
+      loadAllDataSoap(formatDateDMY(startDate), formatDateDMY(endDate), false);
     });
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
 
     $(document).off('click', '#print-soap').on('click', '#print-soap', function(e){
       e.preventDefault();
@@ -909,64 +964,21 @@ var PatientNotes = {
       window.open('index5.php#m/patient/?cmd=apiGetTplPrint&filename=print_soap&pid='+pid+'&regpid='+regpid+'&start_date='+start_date+'&end_date='+end_date, 'print-soap', 'width=1400, height=800,left='+x+',top='+y);
     });
 
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+    /* tombol Cari: ambil ulang data SOAP dari server sesuai rentang tanggal yang dipilih */
     $(document).off('click', '#cari-soap-modal').on('click', '#cari-soap-modal', function(e){
       e.preventDefault();
-      // var elems = $('#allDataNotes li');
-      var elems = $('#allDataNotes-Dokter li, #allDataNotes-Perawat li');
 
-      t.openModalLoading(tplModalLoading);
+      var start_date = $('#start-date-soap').val();
+      var end_date   = $('#end-date-soap').val();
 
-      for (var index = 0; index < elems.length; index++) {
-        var elem = elems[index];
-        elem.classList.remove('hidden');
-        var tanggal = elem.getAttribute('data-tanggal');
-				var doctor = elem.getAttribute('data-dokter');
-        var start_date = $('#start-date-soap').val();
-        var end_date = $('#end-date-soap').val();
-				var val_dokter = $('#petugas_medis:visible option:selected').val();
-				
-        var check = t.checkPeriodeDate(start_date, end_date);
+      if ( !t.checkPeriodeDate(start_date, end_date) ) {
+        return false;
+      }
 
-        if(!check) {
-          setTimeout(() => {
-            t.closeModalLoading(tplModalLoading);
-          }, 1000);
-          return check;
-        }
-
-        var exp_start_date = start_date.split('-');
-        var exp_end_date = end_date.split('-');
-        var exp_tanggal = tanggal.split('-');
-
-        tanggal = new Date(exp_tanggal[2], exp_tanggal[1], exp_tanggal[0]);
-        tanggal = tanggal.getTime();
-
-        start_date = new Date(exp_start_date[2], exp_start_date[1], exp_start_date[0]);
-        start_date = start_date.getTime();
-        end_date = new Date(exp_end_date[2], exp_end_date[1], exp_end_date[0]);
-        end_date = end_date.getTime();
-				
-				if(val_dokter == ''){
-	        if(tanggal >= start_date && tanggal <= end_date) {
-	          elem.classList.remove('hidden');
-	        } else {
-	          elem.classList.add('hidden');
-	        }
-	      }else{
-					if(tanggal >= start_date && tanggal <= end_date && doctor == val_dokter) {
-            elem.classList.remove('hidden');
-          } else {
-            elem.classList.add('hidden');
-          }
-				}
-			}
-
-      setTimeout(() => {
-        t.closeModalLoading(tplModalLoading);
-      }, 1000);
-
-      $("body").addClass("modal-open");
+      loadAllDataSoap(start_date, end_date, true);
     });
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
 
     /* SAVE SOAP */
     $(document).off('click', '#saveSOAP').on('click', '#saveSOAP', function(){
