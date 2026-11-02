@@ -241,9 +241,14 @@ class resep_pasien extends transaksi_farmasi
         }
 
         $noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid='{$rs->fields['noreg']}'");
-        $stok = $base->dbGetOne("SELECT get_item_qty_new('".rtrim($rs->fields['kode_brg'])."',$kode_gk,'".$rs->fields['kode_satuan']."','".$tanggal."',false) as qty");       
-        $harga_std = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan dd WHERE (dd.kode_brg='".$rs->fields['kode_brg']."' AND dd.fgid=1 AND dd.hcid=0) LIMIT 1");
-        
+        $stok = $base->dbGetOne("SELECT get_item_qty_new('".rtrim($rs->fields['kode_brg'])."',$kode_gk,'".$rs->fields['kode_satuan']."','".$tanggal."',false) as qty");
+        // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] START
+        // edit resep: harga jamin / tidak dijamin = harga yang tersimpan di resep, agar Harga Jual tidak berubah saat checkbox Di Jamin diubah
+        // item baru yang ditambahkan saat edit tetap lewat actInp=insert (harga dari daftar obat)
+        $harga_std = $rs->fields['harga_satuan'];
+        $harga_prsh = $rs->fields['harga_satuan'];
+        // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] END
+
         if($rs->fields['is_inpatient'] == 't')
         {
           $sqd = "SELECT class_name || ' ' || bed_prefix FROM vhotel_bed WHERE hbid=".$rs->fields['hbid'];
@@ -267,10 +272,6 @@ class resep_pasien extends transaksi_farmasi
           $hotel_classid = ($rs->fields['is_inpatient'] == 't') ? $hcid : 0;
           $firm_id = $rs->fields['ifirm_id'];
           $fgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = $firm_id");
-          $harga_prsh = $base->dbGetOne("SELECT selling 
-                                          FROM mst_harga_perusahaan dd 
-                                          WHERE (dd.kode_brg = '".$rs->fields['kode_brg']."' 
-                                            AND dd.fgid = $fgid AND dd.hcid = $hotel_classid) LIMIT 1");
         }
       
         $patient = array();
@@ -439,14 +440,11 @@ class resep_pasien extends transaksi_farmasi
           while( !$res->EOF )
           {
             $stok = $base->dbGetOne("select get_item_qty_new('".rtrim($res->fields['kode_brg'])."',$kode_gk,'".$res->fields['kode_satuan']."','".$tanggal."',false) as qty");
-            $harga_std = $base->dbGetOne("SELECT selling FROM mst_harga_perusahaan WHERE (kode_brg = '".$res->fields['kode_brg']."' AND fgid = 1 AND hcid = 0) LIMIT 1");
-
-            if($rs->fields['ifirm_id']!='')
-            {
-              $harga_prsh = $base->dbGetOne("SELECT selling 
-                                              FROM mst_harga_perusahaan 
-                                              WHERE (kode_brg = '".$res->fields['kode_brg']."' AND fgid = $fgid AND hcid = $hotel_classid) LIMIT 1");
-            }
+            // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] START
+            // racikan: harga jamin / tidak dijamin = harga komponen yang tersimpan di resep (transaksi_puyer_d)
+            $harga_std = $res->fields['harga_satuan'];
+            $harga_prsh = $res->fields['harga_satuan'];
+            // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] END
   
             $data_satuan_dosis = array();
             
@@ -716,6 +714,16 @@ class resep_pasien extends transaksi_farmasi
 
               if($this->get_var('tipe_rawat')=='ip')
               {
+                // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] START
+                // rawat inap: kelas yang dikirim (kelas bed) dikonversi ke kelas efektif (kelas titipan / bayi ikut kelas ibu), sama seperti e-resep biasa
+                // regpid & kelas sama untuk semua baris resep, cukup dihitung sekali
+                if (intval($hcid) > 0)
+                {
+                  if (!isset($hcid_efektif_iter))
+                    $hcid_efektif_iter = $base->dbGetOne("SELECT get_effective_hcid(".intval($hcid).", ".intval($rs->fields['regpid']).")");
+                  $hcid = $hcid_efektif_iter;
+                }
+                // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] END
                 $asal = $base->getLang('Rawat Inap');
                 $jp_tuslah = 2;
               }
@@ -7736,6 +7744,12 @@ class resep_pasien extends transaksi_farmasi
     else
       $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
     
+    // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] START
+    // rawat inap: tarif mengikuti kelas efektif (kelas titipan / bayi ikut kelas ibu), sama dengan harga di daftar obat (sub_chooseMedicine)
+    if (strtolower(trim($asal)) == 'rawat inap' && $regpid != '')
+      $hcid = $this->get_patient_default_hcid($base, $regpid);
+    // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] END
+
         //if($hcid!=0)
         //{
             if($firm_id!=0)
@@ -9735,6 +9749,10 @@ class resep_pasien extends transaksi_farmasi
           'sat'     => $rs->fields['kode_satuan'],
           'harga'     => $harga,
           'harga_std'  => $harga_std,
+          // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] START
+          // harga perusahaan (penjamin + kelas efektif) untuk hidden harga2, dipakai saat checkbox Di Jamin dicentang
+          'harga_prsh'  => $harga,
+          // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] END
           'stok_akhir'  => $rs->fields['stok_akhir'],
           'reff_date'     => $rs->fields['reff_date'],
           'kode_satuan'   => $rs->fields['kode_satuan'],
@@ -17611,7 +17629,14 @@ ORDER BY
     if ( !$regpid ) die('regpid kosong!');
 
     $fgid = $this->get_patient_fgid($base, $regpid);
-    $hcid = $this->get_patient_hcid($base, $regpid);
+    // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] START
+    // rawat inap: obat pengganti mengikuti kelas efektif (kelas titipan / bayi ikut kelas ibu), rawat jalan tetap kelas pasien
+    $is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid");
+    if ( $is_inp == 't' )
+      $hcid = $this->get_patient_default_hcid($base, $regpid);
+    else
+      $hcid = $this->get_patient_hcid($base, $regpid);
+    // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] END
 
     $q = "SELECT COALESCE(selling,0) FROM mst_harga_perusahaan 
           WHERE (kode_brg = '$kode_brg' AND fgid = $fgid AND hcid = $hcid)
@@ -17625,8 +17650,6 @@ ORDER BY
       $firm_id = $this->get_firm_id_by_reg($base, $regpid);
 
       $periode_date = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
-
-      $is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid");
 
       if ( $firm_id )
         $fgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = $firm_id");
