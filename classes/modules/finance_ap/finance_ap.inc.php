@@ -13837,34 +13837,10 @@ $pilih		= "";
 										-- Calculate age against target date
 										(DATE('$sd') - MAX(a.duedate)) AS up,
 										-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
-										string_agg(DISTINCT apr.apcodes, ', ') AS apcodes,
-										string_agg(DISTINCT apr.apcode_manual, ', ') AS apcode_manual,
-										string_agg(DISTINCT apr.no_invoice, ', ') AS no_invoice,
-										string_agg(DISTINCT apr.nogrn, ', ') AS nogrn,
-										string_agg(DISTINCT apr.no_supplier_invoice, ', ') AS no_supplier_invoice,
-										string_agg(DISTINCT apr.pocode, ',') AS pocode
+										string_agg(DISTINCT a.gltid::text, ',') AS gltids
 										-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 						FROM custom_ap_summary a
 						LEFT JOIN mst_supplier sup ON a.coid = sup.coid
-						-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
-						-- No AP, GRN, PO, supplier invoice & no invoice tidak disimpan di cache,
-						-- diambil per gltid invoice (gttid 6/62); baris pembayaran di cache otomatis NULL.
-						LEFT JOIN (
-							SELECT d.gltid,
-								MAX(d.reff_code) AS apcodes,
-								MAX(CASE WHEN d.gttid = 6 THEN d.log_data END) AS nogrn,
-								string_agg(DISTINCT CASE WHEN d.gttid = 6 AND d.gttid_type IN (1,21) THEN d.other_reff_code END, ',') AS pocode,
-								MAX(t.other_code) AS no_supplier_invoice,
-								MAX(hi.no_invoice) AS no_invoice,
-								MAX(format_apcode(ga.ref_id, DATE(ga.mydate), ga.gaaid)) AS apcode_manual
-							FROM gl_transdetail d
-							JOIN gl_trans t ON t.gltid = d.gltid
-							LEFT JOIN header_invoice hi ON hi.hiid = t.other_data2
-							LEFT JOIN gl_ap_ar ga ON ga.id_group = hi.hiid AND ga.mytype = 2
-							WHERE d.gttid IN (6,62) AND DATE(t.trans_date) <= DATE('{$sd}')
-							GROUP BY d.gltid
-						) apr ON apr.gltid = a.gltid
-						-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
 						-- PPN dari gl_trans.other_value (header invoice), PPH dari baris jurnal gttid_type=7.
 						-- pj hanya cocok untuk gltid invoice (gttid 6/62), jadi baris pembayaran
@@ -13901,6 +13877,50 @@ $pilih		= "";
     }
 
     $rs   = $base->dbQuery($sql);
+
+    // BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+    // No AP, GRN, PO, supplier invoice & no invoice tidak disimpan di cache,
+    // diambil sekali untuk gltid yang tampil saja, lalu dipetakan per gltid.
+    $ref_cache_per_gltid = array();
+    if ($jenis_report == 'fast')
+    {
+      $gltid_cache_list = array();
+      while (!$rs->EOF)
+      {
+        foreach (explode(',', $rs->fields['gltids']) as $gltid_cache)
+        {
+          if ($gltid_cache != '') $gltid_cache_list[$gltid_cache] = intval($gltid_cache);
+        }
+        $rs->moveNext();
+      }
+      $rs->movefirst();
+
+      if (count($gltid_cache_list) > 0)
+      {
+        $sql_ref_cache = "SELECT d.gltid,
+                  MAX(d.reff_code) AS apcodes,
+                  MAX(CASE WHEN d.gttid = 6 THEN d.log_data END) AS nogrn,
+                  string_agg(DISTINCT CASE WHEN d.gttid = 6 AND d.gttid_type IN (1,21) THEN d.other_reff_code END, ',') AS pocode,
+                  MAX(t.other_code) AS no_supplier_invoice,
+                  MAX(hi.no_invoice) AS no_invoice,
+                  MAX(format_apcode(ga.ref_id, DATE(ga.mydate), ga.gaaid)) AS apcode_manual
+                FROM gl_transdetail d
+                JOIN gl_trans t ON t.gltid = d.gltid
+                LEFT JOIN header_invoice hi ON hi.hiid = t.other_data2
+                LEFT JOIN gl_ap_ar ga ON ga.id_group = hi.hiid AND ga.mytype = 2
+                WHERE d.gltid IN (".implode(',', $gltid_cache_list).")
+                  AND d.gttid IN (6,62)
+                GROUP BY d.gltid";
+        $rs_ref_cache = $base->dbQuery($sql_ref_cache);
+        while (!$rs_ref_cache->EOF)
+        {
+          $ref_cache_per_gltid[$rs_ref_cache->fields['gltid']] = $rs_ref_cache->fields;
+          $rs_ref_cache->moveNext();
+        }
+      }
+    }
+    $ref_cache_fields = array('apcodes', 'apcode_manual', 'no_invoice', 'nogrn', 'no_supplier_invoice', 'pocode');
+    // BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 
     $no = 0;
     $total = array(0,0,0,0);
@@ -13957,6 +13977,27 @@ $pilih		= "";
         {
           $mycurr_rate = $rs->fields['myamount'] / $rs->fields['myamount_curr'];
         }
+
+        // BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+        if ($jenis_report == 'fast')
+        {
+          $ref_cache_values = array();
+          foreach (explode(',', $rs->fields['gltids']) as $gltid_cache)
+          {
+            if (!isset($ref_cache_per_gltid[$gltid_cache])) continue;
+            foreach ($ref_cache_fields as $ref_field)
+            {
+              $ref_value = $ref_cache_per_gltid[$gltid_cache][$ref_field];
+              if ($ref_value != '') $ref_cache_values[$ref_field][$ref_value] = $ref_value;
+            }
+          }
+          foreach ($ref_cache_fields as $ref_field)
+          {
+            $ref_separator = ($ref_field == 'pocode') ? ',' : ', ';
+            $rs->fields[$ref_field] = isset($ref_cache_values[$ref_field]) ? implode($ref_separator, $ref_cache_values[$ref_field]) : '';
+          }
+        }
+        // BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 
         //$rs->fields['pocode'] = str_replace('{', '', $rs->fields['pocode']);
         //$rs->fields['pocode'] = str_replace('}', '', $rs->fields['pocode']);
