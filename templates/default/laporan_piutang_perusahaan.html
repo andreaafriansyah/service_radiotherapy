@@ -26,6 +26,7 @@
       link +='&tipe_pasien='+$("#tipe_pasien").val();
       link +='&coaid='+$("#coaid").val();
       link += '&btncari=1&{sid}';
+      link += '&use_cache='+$('#use_cache').val();
           
       if(!$('input[type="radio"][name="inv_sudah"]').is(":checked")){
         alert("Pilih Filter Sudah / Belum !");
