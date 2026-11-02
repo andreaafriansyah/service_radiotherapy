@@ -13542,7 +13542,9 @@ $pilih		= "";
     )");
     if ($cache_ada == 't')
     {
-      $tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_ar_summary");
+      // BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+      $tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_ap_summary");
+      // BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
       if ($tglcache != '')
       {
         $addcachesql = "SELECT 'Cache ($tglcache)', 'true' UNION ALL ";
@@ -13833,9 +13835,36 @@ $pilih		= "";
 										(-1 * SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)) AS bayar_partial,
 										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 										-- Calculate age against target date
-										(DATE('$sd') - MAX(a.duedate)) AS up          
+										(DATE('$sd') - MAX(a.duedate)) AS up,
+										-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+										string_agg(DISTINCT apr.apcodes, ', ') AS apcodes,
+										string_agg(DISTINCT apr.apcode_manual, ', ') AS apcode_manual,
+										string_agg(DISTINCT apr.no_invoice, ', ') AS no_invoice,
+										string_agg(DISTINCT apr.nogrn, ', ') AS nogrn,
+										string_agg(DISTINCT apr.no_supplier_invoice, ', ') AS no_supplier_invoice,
+										string_agg(DISTINCT apr.pocode, ',') AS pocode
+										-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 						FROM custom_ap_summary a
 						LEFT JOIN mst_supplier sup ON a.coid = sup.coid
+						-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+						-- No AP, GRN, PO, supplier invoice & no invoice tidak disimpan di cache,
+						-- diambil per gltid invoice (gttid 6/62); baris pembayaran di cache otomatis NULL.
+						LEFT JOIN (
+							SELECT d.gltid,
+								MAX(d.reff_code) AS apcodes,
+								MAX(CASE WHEN d.gttid = 6 THEN d.log_data END) AS nogrn,
+								string_agg(DISTINCT CASE WHEN d.gttid = 6 AND d.gttid_type IN (1,21) THEN d.other_reff_code END, ',') AS pocode,
+								MAX(t.other_code) AS no_supplier_invoice,
+								MAX(hi.no_invoice) AS no_invoice,
+								MAX(format_apcode(ga.ref_id, DATE(ga.mydate), ga.gaaid)) AS apcode_manual
+							FROM gl_transdetail d
+							JOIN gl_trans t ON t.gltid = d.gltid
+							LEFT JOIN header_invoice hi ON hi.hiid = t.other_data2
+							LEFT JOIN gl_ap_ar ga ON ga.id_group = hi.hiid AND ga.mytype = 2
+							WHERE d.gttid IN (6,62) AND DATE(t.trans_date) <= DATE('{$sd}')
+							GROUP BY d.gltid
+						) apr ON apr.gltid = a.gltid
+						-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
 						-- PPN dari gl_trans.other_value (header invoice), PPH dari baris jurnal gttid_type=7.
 						-- pj hanya cocok untuk gltid invoice (gttid 6/62), jadi baris pembayaran
