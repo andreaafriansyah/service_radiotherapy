@@ -29527,6 +29527,7 @@ if($val['gcid']<>0)
 						-- acuan tgl billing = tutup billing pasien paling akhir dalam invoice ini,
 						-- AR manual/migrasi tidak punya bill_patient jadi jatuh ke tanggal invoice
 						TO_CHAR(COALESCE(MAX(DATE(bp.bill_date)), DATE(a.mydate)), 'YYYY-MM-DD') AS tgl_billing,
+						TO_CHAR(a.tgl_ar, 'DD-MM-YYYY')           AS tgl_terima_lama,
 						EXTRACT(DAY FROM (CAST(a.duedate AS TIMESTAMP) - CAST(DATE(COALESCE(a.tgl_ar, a.mydate)) AS TIMESTAMP))) AS hari_dd
 					FROM gl_ap_ar a
 					LEFT JOIN insurance_firm f ON (f.ifirm_id = a.coid)
@@ -29539,11 +29540,12 @@ if($val['gcid']<>0)
 			while (!$rs->EOF)
 			{
 				$peta_invoice[$rs->fields['inv_key']] = array(
-					'gaaid'       => $rs->fields['gaaid'],
-					'firm_key'    => $rs->fields['firm_key'],
-					'ifirm_name'  => $rs->fields['ifirm_name'],
-					'tgl_billing' => $rs->fields['tgl_billing'],
-					'hari_dd'     => intval($rs->fields['hari_dd']),
+					'gaaid'           => $rs->fields['gaaid'],
+					'firm_key'        => $rs->fields['firm_key'],
+					'ifirm_name'      => $rs->fields['ifirm_name'],
+					'tgl_billing'     => $rs->fields['tgl_billing'],
+					'tgl_terima_lama' => $rs->fields['tgl_terima_lama'],
+					'hari_dd'         => intval($rs->fields['hari_dd']),
 				);
 				$rs->moveNext();
 			}
@@ -29580,6 +29582,16 @@ if($val['gcid']<>0)
 			{
 				$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '
 					.$base->getLang('Penjamin tidak sesuai dengan No. Invoice').' ('.$base->getLang('seharusnya').' : '.$invoice['ifirm_name'].')';
+				$jml_gagal++;
+				continue;
+			}
+
+			# tanda terima yang sudah pernah diisi tidak ditimpa lewat upload,
+			# perubahannya lewat form per invoice supaya terkontrol
+			if ($invoice['tgl_terima_lama'] != '')
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Dilewati').' - '
+					.$base->getLang('tanda terima sudah diisi').' ('.$invoice['tgl_terima_lama'].')';
 				$jml_gagal++;
 				continue;
 			}
