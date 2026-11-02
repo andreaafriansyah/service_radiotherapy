@@ -10151,6 +10151,38 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( !$pid ) { die(json_encode(array('success'=>false, 'msg'=>'PID kosong'))); }
 
       $condition = " AND b.pid = $pid ";
+      // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+      // Hanya ambil SOAP pada rentang tanggal tertentu (default 30 hari terakhir) agar respons tidak membengkak
+      $start_date_param = $this->get_var('start_date', '', 'string');
+      $end_date_param   = $this->get_var('end_date', '', 'string');
+      $start_dt = DateTime::createFromFormat('d-m-Y', $start_date_param);
+      $end_dt   = DateTime::createFromFormat('d-m-Y', $end_date_param);
+
+      if ( !$start_dt || !$end_dt )
+      {
+        $end_dt   = new DateTime();
+        $start_dt = new DateTime('-30 days');
+      }
+
+      $start_dt->setTime(0, 0, 0);
+      $end_dt->setTime(0, 0, 0);
+
+      if ( $start_dt > $end_dt )
+      {
+        die(json_encode(array('success'=>false, 'msg'=>'Tanggal mulai tidak boleh lebih dari tanggal akhir')));
+      }
+
+      $max_range_days = 366;
+      if ( $start_dt->diff($end_dt)->days > $max_range_days )
+      {
+        die(json_encode(array('success'=>false, 'msg'=>'Rentang tanggal maksimal 1 tahun')));
+      }
+
+      $end_next_dt  = clone $end_dt;
+      $end_next_dt->modify('+1 day');
+      $start_sql    = $start_dt->format('Y-m-d');
+      $end_next_sql = $end_next_dt->format('Y-m-d');
+      // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
 
       $q = "SELECT a.pid as doctor_id,a.subjective, a.objective, a.assesment, a.planning, intruksi, is_verif -- readback
                   , NULL AS verif_date
@@ -10180,7 +10212,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 	    LEFT JOIN person d ON a.verif_by = d.pid
 	    LEFT JOIN person e ON a.modify_id = e.pid
 	    LEFT JOIN person doc ON a.pid = doc.pid
-            WHERE 1 = 1 AND a.status IS NULL $condition
+            WHERE 1 = 1 AND a.status IS NULL $condition AND a.tgl_kunjungan >= '$start_sql' AND a.tgl_kunjungan < '$end_next_sql' -- BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
             UNION ALL
             SELECT a.create_id as doctor_id,a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
@@ -10215,7 +10247,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 	    LEFT JOIN person d ON a.verif_by = d.pid
 	    LEFT JOIN person e ON a.modify_id = e.pid
             LEFT JOIN person doc ON a.create_id::integer = doc.pid
-            WHERE 1 = 1 $condition
+            WHERE 1 = 1 $condition AND a.create_time >= '$start_sql' AND a.create_time < '$end_next_sql' -- BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
             UNION ALL
             SELECT a.doctor_id, a.subjective, a.objective, a.assesment, a.planning, intruksi, is_verif -- readback
                 , NULL AS verif_date
@@ -10244,7 +10276,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 	    JOIN department c ON b.current_dept_nr = c.did
 	    LEFT JOIN person d ON a.modify_id = d.pid
             LEFT JOIN person doc ON a.doctor_id::integer = doc.pid
-            WHERE 1 = 1 $condition AND is_perawat is false
+            WHERE 1 = 1 $condition AND is_perawat is false AND a.diag_date >= '$start_sql' AND a.diag_date < '$end_next_sql' -- BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
             UNION ALL
             SELECT a.create_id as doctor_id,a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
@@ -10281,7 +10313,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 	    LEFT JOIN person d ON a.verif_by = d.pid
 	    LEFT JOIN person e ON a.modify_id = e.pid
             LEFT JOIN person doc ON a.create_id::integer = doc.pid
-            WHERE 1 = 1 $condition
+            WHERE 1 = 1 $condition AND a.diag_date >= '$start_sql' AND a.diag_date < '$end_next_sql' -- BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
             UNION ALL
             -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
             SELECT a.create_id as doctor_id, a.situation as subjective, a.background as objective, a.assesment, a.recommendation as planning
@@ -10310,7 +10342,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 	    FROM sbar a
 	    INNER JOIN regpatient b ON b.regpid = a.regpid
 	    JOIN department c ON b.current_dept_nr = c.did
-            WHERE 1 = 1 $condition
+            WHERE 1 = 1 $condition AND a.create_time >= '$start_sql' AND a.create_time < '$end_next_sql' -- BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
             -- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
             ORDER BY diagnosa_date DESC";
       $r = $base->dbQuery($q);
@@ -10323,6 +10355,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                                       INNER JOIN sbar s ON s.sbarid = l.sbarid
                                       INNER JOIN regpatient rp ON rp.regpid = s.regpid
                                       WHERE rp.pid = $pid
+                                        AND s.create_time >= '$start_sql' AND s.create_time < '$end_next_sql' -- BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
                                       ORDER BY l.create_time ASC");
       while ( !$rs_sbar_log->EOF )
       {
@@ -10342,7 +10375,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
       if( $r->EOF )
       {
-        die(json_encode(array('success' => false, 'data' => null)));
+        // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+        die(json_encode(array('success' => true, 'data' => json_encode(array('DataSOAP' => array())), 'empty' => true, 'start_date' => $start_dt->format('d-m-Y'), 'end_date' => $end_dt->format('d-m-Y'))));
+        // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
       }
       else
       {
@@ -10748,7 +10783,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           $r->moveNext();
         }
 
-        die(json_encode(array('success'=>true, 'data'=>json_encode($data))));
+        die(json_encode(array('success'=>true, 'data'=>json_encode($data), 'start_date'=>$start_dt->format('d-m-Y'), 'end_date'=>$end_dt->format('d-m-Y')))); // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
 
       }
 
