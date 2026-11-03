@@ -1345,7 +1345,7 @@
                         a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
                         a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place, a.ifirm_id,
 			COALESCE(g.ifirm_name,'Pribadi') as penjamin, b.nat_id_nr, TO_CHAR(a.discharge_date, 'DD-MM-YYYY') as discharge_date, a.doctor_id as dpjp,
-			b.ihs_pasien
+			b.ihs_pasien, c.did
                     FROM person b
                     LEFT JOIN regpatient a ON b.pid = a.pid
                     LEFT JOIN department c ON a.current_dept_nr = c.did
@@ -1810,7 +1810,7 @@
                 'KONS_KONS3'        => ($dk_kons3 !='')? $dk_kons3 : '',
                 #checkbox
                 # E: Data konsul internal
-
+		'KTL_SS' 	=> ($rs_header->fields['did'] == 5 OR $rs_header->fields['did'] == 18) ? '736372004' : '736271009',
                 'R_RAWAT'       => $rs_header->fields['class_name'],
                 'NAMA_DOKTER'   => $drDPJP->fields['nm_dpjp'], 
 		'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
