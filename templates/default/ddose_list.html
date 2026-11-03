@@ -1411,6 +1411,20 @@ function isKodeBrgSudahAdaDiResep(kode_brg) {
   return false;
 }
 
+// cek apakah satu grup racikan (kode_trans_d) masih punya anak yg lolos blocking,
+// dipakai agar header racikan tidak ikut terinput saat semua anaknya duplikat
+function racikanPunyaAnakBaru(rs, mulai) {
+  var kode_trans_d = rs[mulai].kode_trans_d;
+  for (var j = mulai; j < rs.length; j++) {
+    if (rs[j].kode_trans_d != kode_trans_d) break;
+    if (!rs[j].kode_brg_puy) continue;
+    if (isKodeBrgSudahAdaDiResep(rs[j].kode_brg_puy)) continue;
+    if (rs[j].jaminan_valid_puy == 'f') continue;
+    return true;
+  }
+  return false;
+}
+
 function showAlertBlockingResepLama(itemBlocked) {
   if (!itemBlocked || itemBlocked.length === 0) return;
   var pesan = 'Item berikut TIDAK ditambahkan ke resep:\n';
@@ -2574,6 +2588,7 @@ function insert_resep_lama(kode_trans,is_template='f') {
                     var kode_trans_d = '';
                     // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
                     var itemBlocked = [];
+                    var racikanParentId = '';
                     // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
                     // PF-197567-TC77130-notif_zat_aktif_yang_sama_saat_peresepan_dibuat_1_notif_jangan_per_notif_per_item[AI] START
                     var kodeZatAktifSebelum = snapshotKodeBrgZatAktif();
@@ -2638,21 +2653,28 @@ function insert_resep_lama(kode_trans,is_template='f') {
                         } else {
                             if(kode_trans_d != rs[i].kode_trans_d) {
                                 //addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,'','','','','');
+                              // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                              // header racikan hanya dibuat bila masih ada anak racikan yg lolos blocking
+                              racikanParentId = '';
+                              if (racikanPunyaAnakBaru(rs, i)) {
+                                racikanParentId =
+                              // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
  															  addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].waktu_minum_tambahan,'','','','',rs[i].satuan_dosis, -1, -1, '', 'checked', 0, 0, 't');
+                              // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                              }
+                              // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
 
                                 parent_row = i+lastRow;
                             } else {
-                              console.log(tblBody.rows[parent_row].id);
-                              var randomId = tblBody.rows[parent_row].id;
                                // add_detail_racikan(parent_row,rs[i].kode_brg_puy,rs[i].nama_brg_puy,rs[i].kode_satuan_puy,rs[i].harga_puy, rs[i].zat_aktif_puy, rs[i].zat_aktif2_puy, rs[i].dosis_puy,'f',rs[i].list_satuan_puy,banyak_puy2)
                               // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
                               if (isKodeBrgSudahAdaDiResep(rs[i].kode_brg_puy)) {
                                 itemBlocked.push({ nama: rs[i].nama_brg_puy, alasan: 'kode obat sudah ada pada resep ini' });
                               } else if (rs[i].jaminan_valid_puy == 'f') {
                                 itemBlocked.push({ nama: rs[i].nama_brg_puy, alasan: 'settingan jaminan master obat tidak sama dengan jaminan pasien' });
-                              } else
+                              } else if (racikanParentId != '')
                               // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
-                              add_detail_racikan(randomId,rs[i].kode_brg_puy,rs[i].nama_brg_puy,rs[i].kode_satuan_puy,rs[i].harga_puy, rs[i].zat_aktif_puy, rs[i].zat_aktif2_puy, rs[i].dosis_puy,'f',rs[i].list_satuan_puy,banyak_puy2)
+                              add_detail_racikan(racikanParentId,rs[i].kode_brg_puy,rs[i].nama_brg_puy,rs[i].kode_satuan_puy,rs[i].harga_puy, rs[i].zat_aktif_puy, rs[i].zat_aktif2_puy, rs[i].dosis_puy,'f',rs[i].list_satuan_puy,banyak_puy2)
                             }
                         }
                         kode_trans_d = rs[i].kode_trans_d;
