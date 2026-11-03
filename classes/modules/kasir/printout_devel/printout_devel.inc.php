@@ -4753,6 +4753,9 @@ else
                                                 $tarif_inhealt = $base->dbGetOne("SELECT ".$kolom_tarif_rad." FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
                                                 // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
                                         }
+					elseif ($rs->fields['bphid'] == 8){
+						$tarif_inhealt = $base->dbGetOne("SELECT COALESCE(tarif_khusus,0) + COALESCE(tarif_khusus_p,0) FROM doctor_tarif_visite WHERE pid = ".intval($rs->fields['base_id'])." AND hcid = ".intval($rs->fields['hcid_visite'])." AND periode_id = ".intval($rs->fields['periode_id'])." AND fgid = 4 ORDER BY 1 DESC LIMIT 1");
+					}
                                         // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
                                         // Kamar/Visite/Kamar Operasi/Operasi/Anestesi: nominal sudah kena pengali (cito, prosentase dokter,
                                         // urutan tindakan, use_type, extra bed) -> pakai rasio tarif grup jaminan / tarif grup saat baris di-harga
