@@ -2265,7 +2265,24 @@ class kasir extends modules
         ));
     }
 
-    // }}}
+    	// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+        protected $fgid_jaminan = null;
+
+        /** fgid grup tarif JAMINAN. nomornya beda tiap RS (Cibinong 4, Harapan Bunda 2), jadi jangan
+         *  di-hardcode: dibaca dari master firm_group, bisa dioverride lewat configs_rs.fgid_jaminan */
+        public function get_fgid_jaminan($base)/*{{{*/
+        {
+                if ($this->fgid_jaminan !== null) return $this->fgid_jaminan;
+
+                $fgid = intval($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'fgid_jaminan'"));
+                if ($fgid == 0)
+                        $fgid = intval($base->dbGetOne("SELECT fgid FROM firm_group WHERE UPPER(TRIM(fgname)) = 'JAMINAN' ORDER BY fgid LIMIT 1"));
+
+                $this->fgid_jaminan = $fgid > 0 ? $fgid : 2;
+                return $this->fgid_jaminan;
+        }/*}}}*/
+        // FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+
 
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 	/** cek apakah penjamin pertama (regpatient) atau penjamin COB (regpatient_insurance) bergrup tarif Inhealth (fgid=3) */
