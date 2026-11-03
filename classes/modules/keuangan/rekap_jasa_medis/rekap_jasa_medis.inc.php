@@ -561,8 +561,8 @@ class rekap_jasa_medis extends keuangan
 			}
 			
 			$tpl->assign(array(
-				'SUBTOTAL_UNIT_LAST' => '<tr><td colspan="7" class="sum table-content td_border" align="right">'.$title_kunjungan.'</td><td class="sum table-content" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum table-content" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
-				'SUBTOTAL_INSTANSI_LAST' => '<tr><td colspan="7" class="subtotal table-content td_border" align="right">'.$base->getLang('TOTAL HONOR DOKTER - BELUM DIBAYAR:').'</td><td class="subtotal table-content" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal table-content" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>' 
+				'SUBTOTAL_UNIT_LAST' => '<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
+				'SUBTOTAL_INSTANSI_LAST' => '<tr><td colspan="7" class="subtotal td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('TOTAL HONOR DOKTER - BELUM DIBAYAR:').'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>' 
 			));
 		// END: HONOR DOKTER - BELUM DIBAYAR
 		
@@ -705,8 +705,8 @@ class rekap_jasa_medis extends keuangan
 			
 			$title_total_instansi = $base->getLang('TOTAL HONOR DOKTER - PELUNASAN:');
 			$tpl->assign(array(
-        'SUBTOTAL_UNIT_LAST2' => '<tr><td colspan="7" class="sum td_border table-content" align="right">'.$title_kunjungan.'</td><td class="sum table-content" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum table-content" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
-        'SUBTOTAL_INSTANSI_LAST2' => '<tr><td colspan="7" class="subtotal td_border table-content" align="right">'.$base->getLang('TOTAL HONOR DOKTER - PELUNASAN:').'</td><td class="subtotal table-content" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal table-content" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>'
+        'SUBTOTAL_UNIT_LAST2' => '<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
+        'SUBTOTAL_INSTANSI_LAST2' => '<tr><td colspan="7" class="subtotal td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('TOTAL HONOR DOKTER - PELUNASAN:').'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>'
       ));	
 		// END: HONOR DOKTER - PELUNASAN	
 		
