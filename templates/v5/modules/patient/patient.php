@@ -46,12 +46,16 @@
         $end_date = $this->get_var('end_date');
         $regpid = $this->get_var('regpid');
         $pid = $this->get_var('pid');
+        // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+        $petugas_medis = $this->get_var('petugas_medis', '', 'int');
+        // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
 
         $data_pasien = $base->dbQuery("SELECT *, to_char(date_birth, 'DD Mon YYYY') AS date_birth, AGE(date_birth) AS umur FROM person WHERE pid = {$pid}");
 
         $tpl->assign(array( 
           'start_date' => $start_date,
           'end_date' => $end_date,
+          'petugas_medis' => $petugas_medis, // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
           'regpid' => $regpid,
           'pid' => $pid,
           'VNAMA_PASIEN' => $data_pasien->fields['name_real'],

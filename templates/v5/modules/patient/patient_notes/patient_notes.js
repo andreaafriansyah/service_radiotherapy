@@ -1008,7 +1008,11 @@ var PatientNotes = {
       var x = screen.width/2 - 1400/2; 
       var y = screen.height/2 - 800/2;
 
-      window.open('index5.php#m/patient/?cmd=apiGetTplPrint&filename=print_soap&pid='+pid+'&regpid='+regpid+'&start_date='+start_date+'&end_date='+end_date, 'print-soap', 'width=1400, height=800,left='+x+',top='+y);
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+      var petugas_medis = $('#myModal #petugas_medis').val() || '';
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
+
+      window.open('index5.php#m/patient/?cmd=apiGetTplPrint&filename=print_soap&pid='+pid+'&regpid='+regpid+'&start_date='+start_date+'&end_date='+end_date+'&petugas_medis='+encodeURIComponent(petugas_medis), 'print-soap', 'width=1400, height=800,left='+x+',top='+y);
     });
 
     // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
