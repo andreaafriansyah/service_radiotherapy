@@ -939,7 +939,7 @@
 
 			$sqlMed = "SELECT a.name_real,a.pid FROM person a , emp b WHERE a.pid = b.pid AND (a.is_doctor = 't' OR a.is_nurse = 't') ORDER BY name_real";
 			$rMed = $base->dbQuery($sqlMed);
-      $cbMedis = $rMed->getMenu2('petugas_medis', $this->S['userdata']->pid, true, false, 0, 'class="select" id="petugas_medis" type="select"');
+      $cbMedis = $rMed->getMenu2('petugas_medis', $this->S['userdata']->pid, true, false, 0, 'class="select" id="petugas_medis" type="select" style="width:100%;"'); // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
 
       $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
 
@@ -10161,7 +10161,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( !$start_dt || !$end_dt )
       {
         $end_dt   = new DateTime();
-        $start_dt = new DateTime('-30 days');
+        $start_dt = new DateTime('-3 month');
       }
 
       $start_dt->setTime(0, 0, 0);
@@ -10172,11 +10172,12 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         die(json_encode(array('success'=>false, 'msg'=>'Tanggal mulai tidak boleh lebih dari tanggal akhir')));
       }
 
-      $max_range_days = 366;
+      // Nonaktif maksimal filter
+      /*$max_range_days = 731;
       if ( $start_dt->diff($end_dt)->days > $max_range_days )
       {
-        die(json_encode(array('success'=>false, 'msg'=>'Rentang tanggal maksimal 1 tahun')));
-      }
+        die(json_encode(array('success'=>false, 'msg'=>'Rentang tanggal maksimal 2 tahun')));
+      }*/
 
       $end_next_dt  = clone $end_dt;
       $end_next_dt->modify('+1 day');
@@ -11206,6 +11207,9 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $end_date = $data['end_date'];
       $regpid = $data['regpid'];
       $pid = $data['pid'];
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+      $petugas_medis = intval($data['petugas_medis']);
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
 
       $is_admin   = $this->S['userdata']->is_admin == 't' ? 1 : 0;
       $user       = $_SESSION['userdata']->pid;
@@ -11224,7 +11228,19 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $condition = " AND b.pid = {$pid}";
       $condition_date = " AND DATE(a.create_time) BETWEEN DATE('{$start_date}') AND DATE('{$end_date}')";
 
-      $q = "SELECT a.subjective, a.objective, a.assesment, a.planning, NULL AS intruksi, 't' AS is_verif
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+      // filter petugas medis (kosong = semua); kolom petugas berbeda di tiap tabel
+      $cond_medis_dokter = $cond_medis_catper = $cond_medis_diag = $cond_medis_perawat = '';
+      if ( $petugas_medis != 0 ) // pid petugas medis bisa negatif
+      {
+        $cond_medis_dokter  = " AND a.pid = {$petugas_medis}";
+        $cond_medis_catper  = " AND a.create_id::integer = {$petugas_medis}";
+        $cond_medis_diag    = " AND a.doctor_id = {$petugas_medis}";
+        $cond_medis_perawat = " AND a.create_id = {$petugas_medis}";
+      }
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
+
+      $q = "SELECT a.subjective, a.objective, a.assesment, a.planning, intruksi, 't' AS is_verif
                   , NULL AS verif_date
                   , NULL AS verif_time
                   , NULL AS verif_by
@@ -11236,7 +11252,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
             FROM kunjungan_dokter a INNER JOIN regpatient b ON b.regpid = a.regpid
-            WHERE 1 = 1 $condition $condition_date
+            WHERE 1 = 1 $condition $condition_date $cond_medis_dokter -- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
             UNION ALL
             SELECT a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
@@ -11250,7 +11266,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
             FROM ops_catper a INNER JOIN regpatient b ON b.regpid = a.regpid
-            WHERE 1 = 1 $condition $condition_date
+            WHERE 1 = 1 $condition $condition_date $cond_medis_catper -- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
             UNION ALL
             SELECT a.subjective, a.objective, a.assesment, a.planning, NULL AS intruksi, 't' AS is_verif
                 , NULL AS verif_date
@@ -11264,7 +11280,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                 , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                 , b.doctor_id AS doc_dpjp
             FROM ops_diagnosa a INNER JOIN regpatient b ON b.regpid = a.regpid
-            WHERE 1 = 1 $condition $condition_date AND is_perawat is false
+            WHERE 1 = 1 $condition $condition_date AND is_perawat is false $cond_medis_diag -- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
             UNION ALL
             SELECT a.subjective, a.objective, a.assesment, a.planning, a.intruksi, a.is_verif
                   , TO_CHAR(a.verif_time, 'DD Month YYYY') as verif_date
@@ -11284,7 +11300,8 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
                   , (SELECT x.name_formal FROM department x WHERE x.did = b.current_dept_nr) || ' - ' || TO_CHAR(b.reg_date, 'DD Mon YYYY') as tipe
                   , b.doctor_id AS doc_dpjp
             FROM ops_diagnosa_perawat a INNER JOIN regpatient b ON b.regpid = a.regpid
-            WHERE 1 = 1 $condition $condition_date";
+            WHERE 1 = 1 $condition $condition_date $cond_medis_perawat -- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
+            ";
       $r = $base->dbQuery($q);
 
       $data = array();
