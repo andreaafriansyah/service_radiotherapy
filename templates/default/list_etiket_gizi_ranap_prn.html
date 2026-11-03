@@ -28,65 +28,88 @@
     <h2 class="bdr">{TITLE}</h2>
 
     <table width="100%" class="bdr1 pad">
-		<thead>
-			<tr>
-		        <th rowspan="2" width="3%" >No.</th>
-		        <th rowspan="2">{KELAS}</th>
-		        <th rowspan="2">{RUANG_/_KAMAR}</th>
-		        <th rowspan="2">{NO._TEMPAT_TIDUR}</th>
-		        <!-- <th rowspan="2">{KAMAR_MIN}</th> -->
-		        <th rowspan="2">{NAMA_PASIEN}</th>
-						<th rowspan="2">Penjamin</th>
-		        <th rowspan="2">{DOKTER}</th>
-		        <th rowspan="2">{DIAGNOSA_AWAL}</th>
-		        <th rowspan="2">Jenis Diet</th>
-		        <th rowspan="2">Bentuk Makanan</th>
-						<th rowspan="2">Alergi</th>
-		        <th rowspan="2">Status</th>
-		        <th colspan="{COL}">Menu</th>
-		        <th rowspan="2">{TANGGAL_REG} </th>
-		        <!-- <th>{PENJAMIN} </th> -->
-		      </tr>
-		      <tr>
-		        <th style="display: {pagi}">Pagi</th>
-		        <th style="display: {siang}">Siang</th>
-		        <th style="display: {malam}">Malam</th>
-						<th style="display: {snack_pagi}">S. Pagi</th>
-						<th style="display: {snack_siang}">S. Siang</th>
-						<th style="display: {snack_malam}">S. Malam</th>
-		      </tr>
-		</thead>
-		<tbody>
-			<!-- BEGIN DYNAMIC BLOCK: row -->
-			 <tr style="background-color: {bg}" {VCLASS}>
-		        <td align="center">{VNO}</td>
-		        <td align="center">{VKELAS}</td>
-		        <td align="center">{ROOMNO}</td>
-		        <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
-		        <!-- <td align="center" >{VKAMAR_MIN}</td> -->
-		        <td>
-		          <a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{SEXIMG}{NAMA}</a><br />
-		          [{NOREG}]
-		        </td>
-						<td>{VPENJAMIN}</td>
-		        <td>{VDOK}</td>
-		        <td>{VDIAG}</td>
-		        <td>{VDIET}</td>
-		        <td>{VBENTUK}</td>
-						<td>{VALERGI}</td>
-		        <td>{VSTATUS}</td>
-		        <td style="display: {pagi}">{VPAGI}</td>
-		        <td style="display: {siang}">{VSIANG}</td>
-		        <td style="display: {malam}">{VMALAM}</td>
-						<td style="display: {snack_pagi}">{VSPAGI}</td>
-						<td style="display: {snack_siang}">{VSSIANG}</td>
-						<td style="display: {snack_malam}">{VSMALAM}</td>
-		        <td align="center">{VTANGGAL_REG}</td>
-		        <!-- <td align="center">{VPENJAMIN}</td> -->
-		      </tr>
-			<!-- END DYNAMIC BLOCK: row -->
-		</tbody>
-	</table>
+	<thead align="center">
+      <tr>
+        <th rowspan="2"><input type="checkbox" name="cekall" id="cekall" onclick="cek_all(this);" /></th>
+        <th rowspan="2" width="3%" >No.</th>
+        <th rowspan="2">{KELAS}</th>
+        <th rowspan="2">{RUANG_/_KAMAR}</th>
+        <th rowspan="2">{NO._TEMPAT_TIDUR}</th>
+        <!-- <th rowspan="2">{KAMAR_MIN}</th> -->
+        <th rowspan="2">{NAMA_PASIEN}</th>
+                                <th rowspan="2">Tgl Lahir</th>
+        <th rowspan="2">Umur</th>
+        <th rowspan="2">Penjamin</th>
+        <th rowspan="2">{DOKTER}</th>
+        <th rowspan="2">{DIAGNOSA_AWAL}</th>
+        <th rowspan="2">Jenis Diet</th>
+        <th rowspan="2">Bentuk Makanan</th>
+                                <th rowspan="2">Alergi</th>
+        <th rowspan="2">Status</th>
+        <th rowspan="2">{{Keterangan}}</th>
+                                <th rowspan="2">Skor Gizi</th>
+        <th colspan="{COL}">Menu</th>
+        <th rowspan="2">{TANGGAL_REG} </th>
+        <th rowspan="2">Rencana Pasien Pulang </th>
+        <th rowspan="2">Status Pasien Pulang </th>
+        <!-- <th>{PENJAMIN} </th> -->
+      </tr>
+      <tr>
+        <th style="display: {pagi}">Pagi</th>
+        <th style="display: {siang}">Siang</th>
+        <th style="display: {malam}">Malam</th>
+
+        <th style="display: {snack_pagi}">S. Pagi</th>
+        <th style="display: {snack_siang}">S. Siang</th>
+        <th style="display: {snack_malam}">S. Malam</th>
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START -->
+        <th style="display: {minum_malam}">Minum Malam</th>
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END -->
+      </tr>
+    </thead>	
+    <tbody>
+	<!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr style="background-color: {bg}" {VCLASS}>
+        <td align="center"><input type="checkbox" name="gizi{VNO}" id="gizi{VNO}" value="{REGPID}" /></td>
+        <td align="center">{VNO}</td>
+        <td align="center">{VKELAS}</td>
+        <td align="center">{ROOMNO}</td>
+        <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
+        <!-- <td align="center" >{VKAMAR_MIN}</td> -->
+        <td>
+          <a href='?mod=patient_select&pid={IDPASIEN}&cmd=view_detail&'>{SEXIMG}{NAMA}</a><br />
+          [{NOREG}]
+        </td>
+        <td>{BIRTHDATE}</td>
+        <td>{AGE}</td>
+        <td>{VPENJAMIN}</td>
+        <td>{VDOK}</td>
+        <td>{VDIAG}</td>
+        <td>{VDIET}</td>
+        <td>{VBENTUK}</td>
+        <td>{VALERGI}</td>
+        <td>{VSTATUS}</td>
+        <td>{VKET}</td>
+        <td>{VSKORGIZI}</td>
+        <td style="display: {pagi}">{VPAGI}</td>
+        <td style="display: {siang}">{VSIANG}</td>
+        <td style="display: {malam}">{VMALAM}</td>
+
+        <td style="display: {snack_pagi}">{VSPAGI}</td>
+        <td style="display: {snack_siang}">{VSSIANG}</td>
+        <td style="display: {snack_malam}">{VSMALAM}</td>
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START -->
+        <td style="display: {minum_malam}">{VMINUM}</td>
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END -->
+
+        <td align="center">{VTANGGAL_REG}</td>
+        <td align="center">{VDISCHARCE_PLAN}</td>
+        <td align="center">{VDISCHARCE_STAT}</td>
+        <!-- <td align="center">{VPENJAMIN}</td> -->
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
 </div>
 
 <!-- END: list_etiket_gizi_ranap_prn.html -->

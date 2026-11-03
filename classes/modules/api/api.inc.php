@@ -336,6 +336,54 @@ class api extends Modules
 		die($data);
 	}
 
+	function authorization_mapping($base){
+		if(!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])){
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
+		}
+		else if(!empty($_SERVER['HTTP_AUTHORIZATION'])){
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['HTTP_AUTHORIZATION'], 6)));
+		}
+		else if(function_exists(getallheaders)){
+			$headers = getallheaders();
+			list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
+		}
+		else{
+			$_SERVER['PHP_AUTH_USER'] 	= '';
+			$_SERVER['PHP_AUTH_PW'] 	= '';
+		}
+
+		return array(
+			'user' 	=> $_SERVER['PHP_AUTH_USER'],
+			'pass'	=> $_SERVER['PHP_AUTH_PW']
+		);
+	}
+
+	/**
+	 * function untuk cek authorization api
+	 *
+	 * @param object $base template tera
+	 * @param string $return_type tipe pengembalian yang diinginkan
+	 * @return boolean $no_auth callback data hasil pengecekan authorization
+	 */
+	function check_authorization($base, $return_type) {
+        $auth = $this->authorization_mapping($base);
+
+		$req_secret_user 	= $auth['user'];
+		$req_secret_pass 	= $auth['pass'];
+
+		$req_auth = base64_encode($req_secret_user.':'.$req_secret_pass);
+		$auth = $this->get_auth($base);
+
+		if($req_auth != $auth) {
+			$no_auth = true;
+			$this->act_no_auth($return_type);
+		} else {
+			$no_auth = false;
+		}
+
+		return $no_auth;
+	}
+
 	/**
 	 * function untuk cek authorization api
 	 * 
@@ -343,7 +391,7 @@ class api extends Modules
 	 * @param string $return_type tipe pengembalian yang diinginkan
 	 * @return boolean $no_auth callback data hasil pengecekan authorization
 	 */
-	function check_authorization($base, $return_type) {
+	function check_authorization_hide($base, $return_type) {
 
 		// list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
 		$headers = getallheaders();
@@ -565,8 +613,8 @@ class api extends Modules
 			$return_type = $this->get_var('return_type', 'json');
 		}
 		// dibuat false karena ada condisi khusus
-		$check_auth = false;
-		// $check_auth = $this->check_authorization($base, $return_type);
+		//$check_auth = false;
+		 $check_auth = $this->check_authorization($base, $return_type);
 		if($check_auth == false) {	
 			$norm           = str_replace('-', '', $this->get_var('no_rm'));
 			$birth_date     = $this->get_var('birth_date');
@@ -612,6 +660,38 @@ class api extends Modules
 					JOIN radiologi_order ro ON ro.romid = rom.romid
 					INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
 					WHERE r.no_reg = '$no_reg'";
+		} else if ($jenis == 'resume') {
+			$sql = "select a.create_time,  b.no_reg, a.adlid, a.alid, b.no_reg || '_' || a.adlid || '.pdf' AS nama_file
+				from askep_data_list a 
+				JOIN regpatient b ON a.regpid = b.regpid
+				where b.no_reg = '$no_reg' and a.alid IN (880, 883, 903, 904)";
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		// cathlab & endoskopi: sumber data sama dgn tab Cathlab/Endoskopi di patient/ot_labor_record (or_order per or_sub_jenis)
+		} else if ($jenis == 'cathlab') {
+			// romid = radiologi_order_mst (source cathlab) yg di-bridge dari or_order
+			$sql = "SELECT ro.romid, a.ooid, a.tgl_operasi, string_agg(DISTINCT ot.tdkname, ', ') AS nama_tindakan
+				FROM or_order a
+				JOIN or_sub_jenis osj ON osj.osjid = a.osjid AND osj.code = 'CL'
+				JOIN regpatient r ON r.regpid = a.regpid
+				JOIN radiologi_order_mst ro ON ro.no_photo = a.ooid AND ro.source = 'cathlab'
+				LEFT JOIN or_order_rencana_tdk ort ON ort.ooid = a.ooid
+				LEFT JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+				WHERE r.no_reg = '$no_reg'
+				GROUP BY ro.romid, a.ooid, a.tgl_operasi
+				ORDER BY a.ooid";
+		} else if ($jenis == 'endoskopi' or $jenis == 'endoscopy') {
+			// endoskopi tdk di-bridge ke radiologi_order_mst; romid = 'E' + ooid (6 digit), hanya order yg punya tindakan PACS/ekspertise
+			$sql = "SELECT a.ooid, a.tgl_operasi, string_agg(DISTINCT ot.tdkname, ', ') AS nama_tindakan
+				FROM or_order a
+				JOIN or_sub_jenis osj ON osj.osjid = a.osjid AND osj.code = 'Endoscopy'
+				JOIN regpatient r ON r.regpid = a.regpid
+				JOIN or_order_rencana_tdk ort ON ort.ooid = a.ooid
+				JOIN or_tindakan ot ON ot.otdkid = ort.otdkid
+				WHERE r.no_reg = '$no_reg'
+				GROUP BY a.ooid, a.tgl_operasi
+				HAVING bool_or(ot.is_pacs = 't') OR bool_or(ot.is_ekspertise = 't')
+				ORDER BY a.ooid";
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 		} else {
 			
 			// updatq query lab
@@ -665,7 +745,7 @@ class api extends Modules
 				if (file_exists($filename)) {
 					
 					$romid_list[] = [
-						'romid' => $rs->fields['romid'],
+						'romid' => $this->get_admit_key($rs->fields['romid']),
 						'nama_pemeriksaan' => $rs->fields['jenis_periksa'],
 						'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']
 												? date('Y-m-d', strtotime($rs->fields['tgl_pemeriksaan']))
@@ -675,6 +755,44 @@ class api extends Modules
 				}
 				$rs->MoveNext();
 			}
+		} else if ($jenis == 'resume') {
+                        while (!$rs->EOF) {
+                                $path = $base->kcfg['basedir'].'hasil_penunjang/resume/';
+                                $filename = $path . $rs->fields['nama_file'];
+                                $file_list[] = $filename;
+
+                                if (file_exists($filename)) {
+
+                                        $romid_list[] = [
+                                                'romid' => $rs->fields['nama_file'],
+                                                'nama_pemeriksaan' => 'resume_medis',
+                                                'tgl_pemeriksaan' => $rs->fields['create_time']
+                                                                                                ? date('Y-m-d', strtotime($rs->fields['create_time']))
+                                                                                                : ' '
+                                                ];
+
+                                }
+                                $rs->MoveNext();
+                        }
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		} else if ($jenis == 'cathlab' or $jenis == 'endoskopi' or $jenis == 'endoscopy') {
+			while (!$rs->EOF) {
+				if ($jenis == 'cathlab') {
+					$romid = $this->get_admit_key($rs->fields['romid']);
+				} else {
+					$romid = 'E' . $this->get_admit_key($rs->fields['ooid']);
+				}
+
+				$romid_list[] = [
+					'romid' => $romid,
+					'nama_pemeriksaan' => $rs->fields['nama_tindakan'],
+					'tgl_pemeriksaan' => $rs->fields['tgl_operasi']
+											? date('Y-m-d', strtotime($rs->fields['tgl_operasi']))
+											: ' '
+				];
+				$rs->MoveNext();
+			}
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 		} else {
 			while (!$rs->EOF) {
 				$romid = $rs->fields['romid'];
@@ -731,8 +849,8 @@ class api extends Modules
 	      $return_type = $this->get_var('return_type', 'json');
 	   }
 
-		// $check_auth = $this->check_authorization($base, $return_type);
-		$check_auth = false;
+		$check_auth = $this->check_authorization($base, $return_type);
+		//$check_auth = false;
 	   if($check_auth == false) {
 	     $no_reg = $this->get_var('no_reg');
 	     $jenis  = strtolower($this->get_var('jenis'));
@@ -6952,6 +7070,3637 @@ WHERE is_doctor is TRUE {$w_id}";
 
 		die(json_encode($response));
 	} /*}}}*/
+
+	function _generateKodeBookingChatBot()
+	{
+		$tanggal = date("dmY"); // Format TanggalBulanTahun
+		$randomStr = strtoupper(substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), 0, 4)); // 4 karakter acak
+		return "CB{$tanggal}{$randomStr}";
+	}
+
+	// Function untuk Registrasi pasien perjanjian, jika pasien baru maka daftar dulu untuk mendapatkan RM
+	function sub_act_pendaftaran_chatbot($base)
+	{
+		//$base->db->debug = true;
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
+
+		//$check_auth = false;
+		if ($check_auth == false) {
+
+			// Ambil parameter umum
+			//$jenis_pasien  = $this->get_var('jenis_pasien', '', 'txt'); // new_patient / old_patient
+			$dsid          = $this->get_var('id_jadwal', '', 'txt');
+			$tgl           = $this->get_var('tanggal', '', 'txt');
+			$jam_janji     = $this->get_var('jam_janji', '', 'txt');
+			$tgl_janji     = $tgl . ' ' . $jam_janji . ':00';
+			$urutan        = $this->get_var('urutan', '', 'txt');
+
+			$notes         = $this->get_var('notes', '', 'txt');
+			$did           = $this->get_var('id_departemen', '', 'txt');
+
+			$nik           = $this->get_var('no_ktp', '', 'txt');
+			$tgl_lahir     = $this->get_var('tanggal_lahir', '', 'txt');
+
+			$penjamin      = $this->get_var('penjamin', '', 'txt');
+
+			$name        = $this->get_var('nama', '', 'txt');
+   			$addr      = $this->get_var('alamat', '', 'txt');
+			$birth_place_raw   = $this->get_var('tempat_lahir', '', 'txt');
+			$sex_raw           = $this->get_var('jenis_kelamin', '', 'txt');
+			$telp_raw          = $this->get_var('no_hp', '', 'txt');
+			$email         = $this->get_var('email', '', 'txt');
+
+			$unit = 'Chatbot';
+
+			// Validasi dasar
+			if (empty($dsid) || empty($did)) {
+				throw new Exception("Departement dan Jadwal dokter harus dipilih");
+			}
+
+			if (empty($tgl) || empty($jam_janji) || empty($urutan)) {
+                                throw new Exception("Tanggal, Jam, Dan urutan harus dipilih");
+                        }
+
+			if($penjamin == 1) {
+				$penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_chatbot'");
+			}
+
+
+			// ============================
+			// CEK PID DI TABEL PERSON
+			// ============================
+			$pid = $base->dbGetOne("SELECT pid FROM person WHERE nat_id_nr = '$nik' AND date_birth::date = '$tgl_lahir' AND pid > 0 ");
+
+			// ============================
+			// JIKA DATA PERSON DITEMUKAN
+			// ============================
+			if (!empty($pid)) {
+
+				$data_person = $base->dbQuery("SELECT name_real,addr_str1,mobile_nr,birth_place,date_birth,sex FROM person WHERE pid = $pid");
+
+				$nama        = $data_person->fields['name_real'];
+				$alamat      = $data_person->fields['addr_str1'];
+				$telp        = ($telp_raw != '') ? $telp_raw : $data_person->fields['mobile_nr'];
+				$birth_place = $data_person->fields['birth_place'];
+				$date_birth  = $data_person->fields['date_birth'];
+				$sex         = $data_person->fields['sex'];
+
+			}
+			// ============================
+			// JIKA DATA TIDAK DITEMUKAN
+			// ============================
+			else {
+
+				$pid         = 0;
+				$nama        = $name;
+				$alamat      = $addr;
+				$birth_place = $birth_place_raw;
+				$date_birth  = $tgl_lahir;
+				$sex         = $sex_raw;
+				$telp        = $telp_raw;
+			}
+
+
+			// ============================
+			//  Ambil Data Dokter
+			// ============================
+			$data_doctor = $base->dbQuery("
+				SELECT did, pid 
+				FROM doctor_schedule 
+				WHERE dsid = {$dsid}
+			");
+
+
+			// ============================
+			//  Insert ke perjanjian
+			// ============================
+
+			$data = [];
+			$data['peid']       = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
+			$data['pid']        = $pid;
+			$data['nama']       = $nama;
+			$data['alamat']     = $alamat;
+			$data['telp']       = $telp;
+			$data['birth_place']= $birth_place;
+			$data['date_birth'] = $date_birth;
+			$data['sex']        = $sex;
+
+			$data['did']        = $data_doctor->fields['did'];
+			$data['doctor_id']  = $data_doctor->fields['pid'];
+			$data['create_id']  = $base->dbGetOne("SELECT pid FROM web_users w WHERE w.login_name = 'by.chatbot'");
+			$data['dsid']       = $dsid;
+			$data['notes']      = $notes;
+			$data['asal_booking'] = $unit;
+			$data['tipe_janji'] = 0;
+			$data['ifirm_id'] = $penjamin;
+
+			// Kode booking
+			$data['kode_booking'] = $this->_generateKodeBookingChatBot();
+
+			// Urutan
+			/*$urutan = $base->dbGetOne("
+				SELECT MAX(urutan) 
+				FROM perjanjian 
+				WHERE doctor_id = {$data_doctor->fields['pid']}
+				AND dsid = {$dsid}
+				AND DATE(tgl_janji) = '{$tgl}'
+				") + 1;*/
+
+			$data['urutan']   = $urutan;
+			$data['no_urut']  = $urutan;
+			$data['tgl_janji']= $tgl_janji;
+			$data['mobile_nr']= $telp;
+			$data['email']	  = $email;
+			$data['nat_id_nr']= $nik;
+
+			// Insert data
+			$sql = "SELECT * FROM perjanjian WHERE 1=2";
+			$rs = $base->dbQuery($sql);
+			$sqli = $base->db->getInsertSQL($rs, $data);
+			$ok = $base->dbQuery($sqli);
+
+
+			// ============================
+			//  Response
+			// ============================
+
+			if ($ok) {
+
+				$base->db->commitTrans();
+
+				$logData = [
+					'peid' => $data['peid'],
+					'pid' => $pid,
+					'kode_booking' => $data['kode_booking'],
+					'response_json' => json_encode($data)
+				];
+				$sqlLog = "SELECT * FROM perjanjian_log WHERE 1=2";
+				$rsLog = $base->dbQuery($sqlLog);
+				$insertLog = $base->db->getInsertSQL($rsLog, $logData);
+				$base->dbQuery($insertLog);
+
+				$response = [
+					'response' => 'success',
+					'message' => 'data berhasil disimpan',
+					'kode_booking' => $data['kode_booking'],
+					'no_rm' => $pid,
+				];
+
+			} else {
+
+				$base->db->rollBackTrans();
+
+				$response = [
+					'response' => 'failed',
+					'message' => 'data gagal disimpan',
+				];
+			}
+
+			// Output format
+			if ($return_type == 'xml') {
+				header('Content-Type: text/xml');
+				die($this->set_data_xml_array($response));
+			} else {
+				header('Content-Type: application/json');
+				die(json_encode($response));
+			}
+		}
+	}
+
+	function sub_get_qr_booking($base)
+	{
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
+
+		if($check_auth == false) {	
+			$kode = $this->get_var('kode_booking');
+
+			if (empty($kode)) {
+				header('Content-Type: application/json');
+				die(json_encode(['response' => 'failed', 'message' => 'kode booking kosong']));
+			}
+
+			// Validasi kode booking
+			$cek = $base->dbGetOne(
+				"SELECT COUNT(*) FROM perjanjian WHERE kode_booking = '$kode'"
+			);
+
+			if ($cek == 0) {
+				header('Content-Type: application/json');
+				die(json_encode(['response' => 'failed', 'message' => 'kode booking tidak ditemukan']));
+			}
+
+			// ===========================================
+			// 1. GENERATE QR CODE MENJADI FILE PNG
+			// ===========================================
+			require_once("classes/phpqrcode/phpqrcode.inc.php");
+
+			$tempDir = $base->kcfg['basedir'] . "tmp/phpqrcode/";
+			if (!is_dir($tempDir)) mkdir($tempDir, 0777, true);
+
+			$qrFile = $tempDir . "qr_" . md5($kode) . ".png";
+
+			// generate langsung ke file
+			QRcode::png($kode, $qrFile, 'L', 4, 2);
+
+			// pastikan file ada
+			if (!file_exists($qrFile)) {
+				header('Content-Type: application/json');
+				die(json_encode([
+					'response' => 'failed',
+					'message' => 'gagal membuat QR code'
+				]));
+			}
+
+			// ===========================================
+			// 2. UPLOAD QR CODE KE SERVICE PUBLIK
+			// ===========================================
+			$curl = curl_init();
+
+			curl_setopt_array($curl, array(
+				CURLOPT_USERPWD => "terakorp:srvAn4nya@1KarIagnu5778",
+				CURLOPT_URL => 'https://websrvp.teramedik.com/post_whatsapp',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_POSTFIELDS => array(
+					'file' => new CURLFILE($qrFile),
+					'rsid' => 'sentramedika'
+				),
+			));
+
+			$upload_resp = curl_exec($curl);
+			curl_close($curl);
+
+			$upload = json_decode($upload_resp, true);
+
+			if (!isset($upload['url'])) {
+				header('Content-Type: application/json');
+				die(json_encode([
+					'response' => 'failed',
+					'message' => 'upload ke public storage gagal'
+				]));
+			}
+
+			// URL publik
+			$qr_public_url = $upload['url'];
+
+			// ===========================================
+			// 3. RETURN JSON KE CLIENT
+			// ===========================================
+			header('Content-Type: application/json');
+			die(json_encode([
+				'response' => 'success',
+				'kode_booking' => $kode,
+				'qr_url' => $qr_public_url
+			]));
+		}
+	}
+
+	//http://192.168.115.6/devel/index.php?mod=api&cmd=getProfileKonsol&doc_id=22&did=22&dsid=6379&date=2025-11-28
+	/*
+		Paramater
+		from, nik, nama, tgl_lahir, pid_primary, pid_site
+	*/
+	function sub_getProfileKonsol($base) {
+		$return_type = $this->get_var('return_type', 'json');
+                $check_auth = $this->check_authorization($base, $return_type);
+
+		if($check_auth == false) {
+
+			LoadClass('modules.konsolidasi');
+			$console = new konsolidasi($base);
+
+			$dataPatient = $console->sub_searchDataPatient($base);
+
+			return json_decode($dataPatient, true);
+		}
+	}
+
+	function sub_getDepartment($base) /*{{{*/
+	{
+		//$base->db->debug = true;
+		$return_type = $this->get_var('return_type', 'json');
+		$from = $this->get_var('from');
+
+	if ($from == 'tera') {
+		$check_auth = false;
+	} else {
+		$check_auth = $this->check_authorization($base, $return_type);
+	}
+
+		$name_dept = strtolower($this->get_var('departemen','','txt'));
+
+        $filter = "";
+        if ($name_dept != '') {
+        	$filter .= " AND lower(d.name_formal) LIKE '%$name_dept%' ";
+        }
+
+		if($check_auth == false) {
+			$sql = "SELECT 
+				d.did AS department_id,
+				d.name_formal AS department
+				FROM department d
+				WHERE d.dept_type = '0' $filter
+				AND d.is_del IS FALSE AND admit_outpatient = 't' AND is_mobile ='t'
+				ORDER BY d.name_formal";
+
+			$rs = $base->dbQuery($sql);
+
+			$data = [];
+            while (!$rs->EOF) {
+                    $data[] = [
+                            'department_id' => intval($rs->fields['department_id']),
+                            'department'    => $rs->fields['department']
+                    ];
+                    $rs->MoveNext();
+	    }
+
+            if (empty($data)) {
+                    $response = [
+                            'success' => true,
+                            'total'   => count($data),
+                            'data'    => $data,
+                            "message"  => "Data tidak ditemukan"
+                    ];
+            } else {
+                    $response = [
+                                'success' => true,
+                                'total'   => count($data),
+                                'data'    => $data
+                    ];
+            }
+
+            // Output format XML / JSON
+            if ($return_type == 'xml') {
+                    header("Content-Type: text/xml");
+                    die($this->set_data_xml_array($response));
+            } else {
+                    header("Content-Type: application/json");
+                    die(json_encode($response));
+            }
+		}
+	} /*}}}*/
+
+
+	function sub_getDoctorByDepartment($base) /*{{{*/
+	{
+		//$base->db->debug = true;
+		$return_type = $this->get_var('return_type', 'json');
+        $check_auth = $this->check_authorization($base, $return_type);
+		$name_dept = strtolower($this->get_var('departemen','','txt'));
+        $name_doc = strtolower($this->get_var('dokter','','txt'));
+
+		if($check_auth == false) {
+
+			// Optional filter by department (jika dikirim)
+			$did = $this->get_var('id_departemen','','txt');
+
+			$filter = "";
+			if ($did != '') {
+				$filter = " AND c.did = {$did} ";
+			}
+
+			if ($name_dept != '') {
+                $filter .= " AND lower(d.name_formal) LIKE '%$name_dept%' ";
+            }
+
+            if ($name_doc != '') {
+                $filter .= " AND lower(a.name_real) LIKE '%$name_doc%' ";
+            }
+
+			$sql = "SELECT 
+				a.is_doctor,
+				a.name_real,
+				a.pid AS doctor_id,
+				b.is_discharged,
+				b.empid,
+				c.did AS department_id,
+				d.name_formal AS department
+				FROM person a
+				INNER JOIN emp b ON a.pid = b.pid
+				INNER JOIN doctor_dept c ON b.empid = c.empid
+				LEFT JOIN department d ON c.did = d.did
+				WHERE b.is_discharged = 'f'
+				AND a.is_doctor = 't'
+				AND b.is_doc_mobile = 't'
+			{$filter}
+			ORDER BY a.name_real
+";
+
+			$rs = $base->dbQuery($sql);
+
+			$data = [];
+			while (!$rs->EOF) {
+				$data[] = [
+					'doctor_id'     => intval($rs->fields['doctor_id']),
+					'name'          => $rs->fields['name_real'],
+					'department_id' => intval($rs->fields['department_id']),
+					'department'    => $rs->fields['department']
+				];
+				$rs->MoveNext();
+			}
+
+			if (empty($data)) {
+                    $response = [
+                            'success' => true,
+                            'total'   => count($data),
+                            'data'    => $data,
+                            "message"  => "Data tidak ditemukan"
+                    ];
+            } else {
+                    $response = [
+                            'success' => true,
+                            'total'   => count($data),
+                            'data'    => $data
+                    ];
+            }
+
+            // Output format XML / JSON
+            if ($return_type == 'xml') {
+                    header("Content-Type: text/xml");
+                    die($this->set_data_xml_array($response));
+            } else {
+                    header("Content-Type: application/json");
+                    die(json_encode($response));
+            }
+		}
+	} /*}}}*/
+
+	function sub_getScheduleByDoctor($base)
+	{ /*{{{*/
+		//$base->db->debug = true;
+
+		$return_type = $this->get_var('return_type', 'json');
+		$from = $this->get_var('from', '', 'txt');
+
+		if ($from == 'tera') {
+			$check_auth = false;
+		} else {
+			$check_auth = $this->check_authorization($base, $return_type);
+		}
+
+		if($check_auth == false) {
+			// Parameter input (opsional)
+			$doctor_id   = $this->get_var('id_dokter');  // c.pid
+			$departemen_id = $this->get_var('id_departemen'); // a.did
+			$start_date = $this->get_var('start_date', date('Y-m-d'));
+			$end_date   = $this->get_var('end_date', date('Y-m-d', strtotime('+14 days')));
+
+			$today = date('Y-m-d');
+			if ($start_date < $today) {
+				$start_date = $today;
+			}
+
+			if ($end_date < $start_date) {
+				$end_date = date('Y-m-d', strtotime($start_date . ' +14 days'));
+			}
+
+			$where = "WHERE 1=1 AND a.is_vip IS TRUE AND a.is_active IS TRUE";
+
+			$where .= " AND NOT EXISTS (
+				SELECT 1
+				FROM doctor_unschedule du
+				WHERE du.pid = a.pid
+				AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
+				AND du.dsid_change IS NOT NULL
+				AND (
+					a.start_hour BETWEEN DATE_PART('hour', du.mulai)::int
+					AND DATE_PART('hour', du.akhir)::int
+				    )
+			)";
+
+			$where .= "
+			AND NOT EXISTS (
+				SELECT 1
+				FROM perjanjian_tanggal_merah tm
+				WHERE tm.tanggal = g.tgl
+			)";
+
+			$addJoin = "";
+			$addSelect = "";
+
+			if (!empty($doctor_id)) {
+				$where .= " AND c.pid = {$doctor_id} ";
+			}
+
+			if (!empty($departemen_id)) {
+				$where .= " AND a.did = {$departemen_id} ";
+			}
+
+			// Jika tanggal tidak kosong, Untuk kebutuhan cek jadwal 2 Minggu kedepan
+			if (!empty($start_date) ) {
+				$addSelect = ",TO_CHAR(g.tgl, 'DD Mon YYYY') AS tgl, g.tgl as tgl_raw
+					, CASE WHEN g.weekday = 1 THEN 'Senin'
+					WHEN g.weekday = 2 THEN 'Selasa'
+					WHEN g.weekday = 3 THEN 'Rabu'
+					WHEN g.weekday = 4 THEN 'Kamis'
+					WHEN g.weekday = 5 THEN 'Jumat'
+					WHEN g.weekday = 6 THEN 'Sabtu'
+					WHEN g.weekday = 0 THEN 'Minggu'
+					END AS nama_hari";
+				$addJoin = "INNER JOIN (
+					SELECT 
+					d::date AS tgl,
+					EXTRACT(DOW FROM d)::int AS weekday
+					FROM generate_series('{$start_date}'::date, '{$end_date}'::date, INTERVAL '1 day') d
+			) g ON g.weekday = a.weekday";
+			}
+
+			$sql = "SELECT a.dsid as id_jadwal,
+				a.did AS id_departemen,
+				b.name_formal AS departemen,
+				c.pid AS doctor_id,
+				c.name_real AS doc_name,
+				a.is_vip,
+				g.weekday,
+				(LPAD(a.start_hour::VARCHAR,2,'0') || ':' || LPAD(a.start_minute::VARCHAR,2,'0')
+				|| ' - ' ||
+				LPAD(a.end_hour::VARCHAR,2,'0') || ':' || LPAD(a.end_minute::VARCHAR,2,'0')) AS jadwal
+				$addSelect
+				FROM doctor_schedule a
+				INNER JOIN department b ON b.did = a.did
+				INNER JOIN person c ON c.pid = a.pid AND c.is_del IS NOT TRUE
+				$addJoin
+			{$where}
+			ORDER BY g.tgl, a.start_hour, a.start_minute";
+
+			$rs = $base->dbQuery($sql);
+
+			$data = [];
+
+			$tanggal_raw = $rs->fields['tgl_raw'];
+			$id_random = $rs->fields['id_jadwal'] . '_' . $tanggal_raw . '_' . $rs->fields['id_departemen'];
+
+			while (!$rs->EOF) {
+				$data[] = [
+					"id"           =>  $rs->fields['id_jadwal'] . '_' .  $rs->fields['tgl_raw'] . '_' . $rs->fields['id_departemen'],
+					"tanggal"       => $rs->fields['nama_hari'] . ', ' . $rs->fields['tgl'],
+					"weekday"       => $rs->fields['weekday'],
+					"id_jadwal"     => $rs->fields['id_jadwal'],
+					"id_departemen" => $rs->fields['id_departemen'],
+					"departemen"    => $rs->fields['departemen'],
+					"jadwal"        => $rs->fields['jadwal'],
+					"doctor_id"     => $rs->fields['doctor_id'],
+					"doctor_name"   => $rs->fields['doc_name'],
+					"is_vip"        => $rs->fields['is_vip'],
+				];
+				$rs->MoveNext();
+			}
+
+			// Jika tidak ada data
+			if (empty($data)) {
+				$response = [
+					"response" => "failed",
+					"message"  => "Data jadwal tidak ditemukan"
+				];
+			} else {
+				$response = [
+					"response" => "success",
+					"message"  => "Data jadwal ditemukan",
+					"data"     => $data
+				];
+			}
+
+			// Output format XML / JSON
+			if ($return_type == 'xml') {
+				header("Content-Type: text/xml");
+				die($this->set_data_xml_array($response));
+			} else {
+				header("Content-Type: application/json");
+				die(json_encode($response));
+			}
+		}
+	} /*}}}*/
+
+
+	//http://192.168.115.6/devel/index.php?mod=api&cmd=apiKuotaPerjanjian&doc_id=22&did=22&dsid=6379&date=2025-11-28
+
+	function sub_apiKuotaPerjanjian($base)
+	{
+		$return_type = $this->get_var('return_type', 'json');
+		$from = $this->get_var('from', '', 'txt');
+
+		if ($from == 'tera') {
+			$check_auth = false;
+		} else {
+			$check_auth = $this->check_authorization($base, $return_type);
+		}
+
+		if ($check_auth == false) {
+
+			// 1. Ambil parameter
+			$doc_id = @intval($this->get_var('id_dokter'));
+			$did    = @intval($this->get_var('id_departemen'));
+			$dsid   = @intval($this->get_var('id_jadwal'));
+			$date   = $this->get_var('tanggal');
+
+			if ($date == '') {
+				$date = date('Y-m-d');
+			}
+
+			// Clamp: tidak boleh pilih tanggal masa lalu
+			$today = date('Y-m-d');
+			if ($date < $today) {
+				$date = $today;
+			}
+
+			list($year, $month, $day) = explode('-', $date);
+			$tstamp  = mktime(0, 0, 0, $month, $day, $year);
+			$numday  = date('w', $tstamp);
+
+			// 2. Ambil data jadwal dokter
+			$sql = "SELECT a.name_real, b.*
+				FROM person a, doctor_schedule b
+				WHERE a.pid  = b.pid
+				AND b.pid    = {$doc_id}
+				AND b.did    = {$did}
+				AND b.weekday = {$numday}
+				AND b.dsid   = {$dsid}";
+			$rs = $base->dbQuery($sql);
+
+			if ($rs->EOF) {
+				header('Content-Type: application/json');
+				echo json_encode(array(
+					'success' => false,
+					'message' => 'Jadwal tidak ditemukan'
+				));
+				exit;
+			}
+
+			// 3. Hitung kuota
+			$sqm = "SELECT COUNT(p.peid) AS total_appointment, b.maks_pasien_perjanjian
+				FROM doctor_schedule b
+				LEFT JOIN regpatient a
+				ON a.dsid = b.dsid
+				AND a.doctor_id = b.pid
+				AND DATE(a.reg_date) = '{$date}'
+				LEFT JOIN perjanjian p
+				ON p.dsid = b.dsid
+				AND p.doctor_id = b.pid
+				AND DATE(p.tgl_janji) = '{$date}'
+				WHERE b.dsid = {$dsid}
+				AND b.pid    = {$doc_id}
+				GROUP BY b.maks_pasien_perjanjian";
+			$r_quota = $base->dbQuery($sqm);
+
+			$total_appointment      = 0;
+			$maks_pasien_perjanjian = 0;
+			if (!$r_quota->EOF) {
+				$total_appointment      = intval($r_quota->fields['total_appointment']);
+				$maks_pasien_perjanjian = intval($r_quota->fields['maks_pasien_perjanjian']);
+			}
+			$sisa_kuota = max($maks_pasien_perjanjian - $total_appointment, 0);
+
+			// 4. Ambil data slot jadwal dokter
+			$per_duration = $rs->fields['spare_time'];
+			$shour        = $rs->fields['start_hour'];
+			$ehour        = $rs->fields['end_hour'];
+			$sminu        = $rs->fields['start_minute'];
+			$eminu        = $rs->fields['end_minute'];
+
+			if ($per_duration == '' || $per_duration < 1) {
+				$per_duration = 10;
+			}
+
+			$start_time  = mktime($shour, $sminu, 0, $month, $day, $year);
+			$finish_time = mktime($ehour, $eminu, 0, $month, $day, $year);
+
+			$maks_pasien_perjanjian = 8; // hardcode contoh
+			$walkin_quota           = 2;
+
+			// =========================================================
+			// BATCH QUERY: ambil semua slot yang sudah terisi sekaligus
+			// berdasarkan urutan & dsid & tanggal — 1x query, bukan N kali
+			// =========================================================
+			$sql_booked = "
+	    SELECT
+		x.urutan,
+		x.nama,
+		x.is_janji
+	    FROM (
+		-- Dari regpatient (walk-in / registrasi langsung)
+		SELECT
+		    b.urutan,
+		    (CASE WHEN d.pid = 0 THEN a.nama_bebas ELSE d.name_real END)
+			|| ' '
+			|| (CASE WHEN a.is_discharged = 't'
+				 THEN '<font>[PASIEN PULANG]</font>'
+				 ELSE ' ' END) AS nama,
+		    'f' AS is_janji
+		FROM regpatient a
+		LEFT JOIN regpatient_sequence b
+		    ON b.regpid = a.regpid
+		    AND b.is_perjanjian = 'f'
+		    AND a.is_inpatient  = 'f'
+		INNER JOIN doctor_schedule c ON c.dsid = b.dsid
+		LEFT JOIN person d ON d.pid = a.pid
+		WHERE b.dsid         = {$dsid}
+		AND DATE(b.reg_date) = '{$date}'
+
+		UNION ALL
+
+		-- Dari perjanjian (appointment)
+		SELECT
+		    a.urutan,
+		    CASE WHEN d.pid = 0 THEN a.nama ELSE d.name_real END AS nama,
+		    't' AS is_janji
+		FROM perjanjian a
+		INNER JOIN doctor_schedule c ON c.dsid = a.dsid
+		LEFT JOIN person d ON d.pid = a.pid
+		WHERE a.dsid          = {$dsid}
+		AND DATE(a.tgl_janji) = '{$date}'
+	    ) x
+	    WHERE x.urutan IS NOT NULL
+	";
+
+			$rs_booked = $base->dbQuery($sql_booked);
+
+			// Bangun lookup: [urutan => nama_pasien]
+			$booked_map = array();
+			while (!$rs_booked->EOF) {
+				$urutan = intval($rs_booked->fields['urutan']);
+				$nama   = $rs_booked->fields['nama'];
+				// Terapkan style font merah seperti di fungsi lama
+				$nama   = str_replace(
+					'<font>',
+					'<font color="red" style="font-weight:bold;margin-left:20px">',
+					$nama
+				);
+				$booked_map[$urutan] = $nama;
+				$rs_booked->MoveNext();
+			}
+
+			// =========================================================
+			// LOOP SLOT — tanpa query DB, semua lookup dari $booked_map
+			// =========================================================
+			$now        = time();
+			$slots      = array();
+			$no         = 1;
+			$add_minute = 0;
+
+			while (true) {
+				$next_time = mktime($shour, $sminu + $add_minute, 0, $month, $day, $year);
+				$slot_end  = mktime($shour, $sminu + $add_minute + $per_duration, 0, $month, $day, $year);
+
+				// Stop jika slot melewati jam praktik
+				if ($slot_end > $finish_time) {
+					break;
+				}
+
+				$jamToPrint = date('H:i', $next_time);
+
+				// Cek apakah slot sudah lewat (hanya relevan untuk hari ini)
+				$is_past_slot = ($date === $today) && ($next_time < $now);
+
+				// Cek apakah slot sudah terisi (lookup array O(1))
+				$nama_pasien = isset($booked_map[$no]) ? $booked_map[$no] : '';
+				$is_terisi   = ($nama_pasien !== '');
+
+				// Hitung posisi & jenis slot
+				$posisi = (($no - 1) % ($maks_pasien_perjanjian + $walkin_quota)) + 1;
+
+				if ($posisi <= $maks_pasien_perjanjian) {
+					$jenis_slot = 'APPOINTMENT';
+					$selectable = true;
+				} elseif ($posisi <= ($maks_pasien_perjanjian + $walkin_quota)) {
+					$jenis_slot = 'WALK-IN';
+					$selectable = false;
+				} else {
+					$jenis_slot      = 'WAITING-LIST';
+					$selectable      = false;
+				}
+
+				// Hanya masukkan slot yang: kosong + APPOINTMENT + tidak lewat waktu
+				if (!$is_terisi && $jenis_slot === 'APPOINTMENT' && !$is_past_slot) {
+					$slots[] = array(
+						'no'           => $no,
+						'jam'          => $jamToPrint,
+						'status'       => 'kosong',
+						'nama_pasien'  => '',
+						'jenis'        => $jenis_slot,
+						'selectable'   => $selectable,
+						'waiting_list' => ($next_time > $finish_time) ? 't' : 'f',
+					);
+				}
+
+				$add_minute += $per_duration;
+				$no++;
+			}
+
+			// 5. Response
+			$response = array(
+				'success'                => true,
+				'doctor_id'              => $doc_id,
+				'did'                    => $did,
+				'dsid'                   => $dsid,
+				'tanggal'                => $date,
+				'maks_pasien_perjanjian' => $maks_pasien_perjanjian,
+				'total_appointment'      => $total_appointment,
+				'sisa_kuota'             => $sisa_kuota,
+				'slots'                  => $slots,
+			);
+
+			header('Content-Type: application/json');
+			echo json_encode($response);
+			exit;
+		}
+	}
+
+	function sub_apiKuotaPerjanjian_hide($base) /*{{{*/
+	{
+		//$base->db->debug=true;
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
+
+		if($check_auth == false) {
+
+			// 1. Ambil parameter
+			$doc_id = @intval($this->get_var('id_dokter')); // pid dokter
+			$did = @intval($this->get_var('id_departemen'));    // department id
+			$dsid = @intval($this->get_var('id_jadwal'));   // doctor_schedule id
+			$date = $this->get_var('tanggal');            // format: YYYY-MM-DD
+
+			if ($date == '') {
+				$date = date('Y-m-d');
+			}
+
+			list($year, $month, $day) = explode('-', $date);
+			$tstamp = mktime(0, 0, 0, $month, $day, $year);
+			$numday = date('w', $tstamp); // 0=Sunday, dst
+
+			// 2. Ambil data jadwal dokternya
+			$sql = "SELECT a.name_real, b.*
+				FROM person a, doctor_schedule b
+				WHERE a.pid = b.pid
+				AND b.pid = {$doc_id}
+				AND b.did = {$did}
+				AND b.weekday = {$numday}
+				AND b.dsid = {$dsid}";
+			$rs = $base->dbQuery($sql);
+
+			if ($rs->EOF) {
+				header('Content-Type: application/json');
+				echo json_encode([
+					'success' => false,
+					'message' => 'Jadwal tidak ditemukan'
+				]);
+				exit;
+			}
+
+			// 3. Hitung kuota per hari (bukan per slot)
+			$sqm = "SELECT COUNT(p.peid) AS total_appointment,b.maks_pasien_perjanjian
+				FROM doctor_schedule b
+				LEFT JOIN regpatient a ON a.dsid = b.dsid AND a.doctor_id = b.pid AND DATE(a.reg_date) = '{$date}'
+				LEFT JOIN perjanjian p ON p.dsid = b.dsid AND p.doctor_id = b.pid AND DATE(p.tgl_janji) = '{$date}'
+				WHERE b.dsid = {$dsid} 
+	  			AND b.pid  = {$doc_id}
+				GROUP BY b.maks_pasien_perjanjian";
+			$r_quota = $base->dbQuery($sqm);
+			$total_appointment = 0;
+			$maks_pasien_perjanjian = 0;
+			if (!$r_quota->EOF) {
+				$total_appointment = intval($r_quota->fields['total_appointment']);
+				$maks_pasien_perjanjian = intval($r_quota->fields['maks_pasien_perjanjian']);
+			}
+			$sisa_kuota = max($maks_pasien_perjanjian - $total_appointment, 0);
+
+			// 4. Generate slot-slot waktu seperti di function lama
+			$per_duration = $rs->fields['spare_time'];
+			$shour = $rs->fields['start_hour'];
+			$ehour = $rs->fields['end_hour'];
+			$sminu = $rs->fields['start_minute'];
+			$eminu = $rs->fields['end_minute'];
+
+			if ($per_duration == '' || $per_duration < 1) {
+				$per_duration = 10;
+			}
+
+			$start_time = mktime($shour, $sminu, 0, $month, $day, $year);
+			$finish_time = mktime($ehour, $eminu, 0, $month, $day, $year);
+			$end_day = mktime(23, 50, 0, $month, $day, $year);
+
+			$minute = $sminu;
+			$add_minute = 0;
+			$next_time = 0;
+			$no = 1;
+
+			$maks_pasien_perjanjian = 8; // contoh: 8
+			$walkin_quota = 2;                                                            // contoh: 2
+			$total_quota = $maks_pasien_perjanjian + $walkin_quota;
+
+			$slots = [];
+			$no = 1;
+
+			while (true) {
+				//$next_time = mktime($shour, $minute + $add_minute, 0, $month, $day, $year);
+				//$until_time = mktime($shour, $minute + $add_minute + $per_duration, 0 - 1, $month, $day, $year);
+
+				// hitung waktu mulai slot
+				$next_time = mktime($shour, $minute + $add_minute,0,$month,$day,$year);
+
+				// hitung waktu selesai slot
+				$slot_end = mktime($shour,$minute + $add_minute + $per_duration, 0, $month,$day, $year);
+
+				// STOP jika slot melewati jam praktik
+				if ($slot_end > $finish_time) {
+					break;
+				}
+
+				$jamToPrint = date('H:i', $next_time);
+				$startToPrint = date('H:i', $start_time);
+				$finishToPrint = date('H:i', $finish_time);
+
+				$add_minute += $per_duration;
+
+				// fungsi lama untuk cek apakah slot ada pasien
+				loadclass('modules.person.patient.jadwal_dokter');
+				$ds = new jadwal_dokter($base);
+				$pasien = $ds->check_slot_time_boo(
+					$base,
+					$doc_id,
+					$did,
+					$next_time,
+					$until_time,
+					$rs->fields['dsid'],
+					$no
+				);
+
+				// HITUNG POSISI SLOT DALAM BATCH 10 SLOT
+				$posisi = (($no - 1) % ($maks_pasien_perjanjian + $walkin_quota)) + 1;
+
+				if ($posisi <= $maks_pasien_perjanjian) {
+					$jenis_slot = 'APPOINTMENT';
+					$selectable = true;
+				} elseif ($posisi <= ($maks_pasien_perjanjian + $walkin_quota)) {
+					$jenis_slot = 'WALK-IN';
+					$selectable = false;
+				} else {
+					$jenis_slot = 'WAITING-LIST';
+					$selectable = false;
+				}
+
+
+				// flag waiting list
+				$waiting_list = ($next_time > $finish_time) ? 't' : 'f';
+
+				$slots[] = [
+					'no' => $no,
+					'jam' => $jamToPrint,
+					'status' => ($pasien['name'] != '' ? 'terisi' : 'kosong'),
+					'nama_pasien' => $pasien['name'],
+					'jenis' => $jenis_slot,   // APPOINTMENT / WALK-IN / WAITING-LIST
+					'selectable' => $selectable, 
+					'waiting_list' => $waiting_list
+				];
+
+				$no++;
+			}
+
+			// FILTER: hanya tampil slot kosong & jenis APPOINTMENT
+			$slots = array_filter($slots, function($s) {
+				return $s['status'] === 'kosong' && $s['jenis'] === 'APPOINTMENT';
+			});
+
+			$slots = array_values($slots);
+
+			// 5. Kembalikan response JSON
+			$response = [
+				'success' => true,
+				'doctor_id' => $doc_id,
+				'did' => $did,
+				'dsid' => $dsid,
+				'tanggal' => $date,
+				'maks_pasien_perjanjian' => $maks_pasien_perjanjian,
+				'total_appointment' => $total_appointment,
+				'sisa_kuota' => $sisa_kuota,
+				'slots' => $slots
+			];
+
+			header('Content-Type: application/json');
+			echo json_encode($response);
+			exit;
+		}
+	} /*}}}*/
+
+	function cleanRow($row) {
+		$clean = [];
+		foreach ($row as $key => $value) {
+			if (!is_int($key)) {   // hapus index numerik
+				$clean[$key] = $value;
+			}
+		}
+		return $clean;
+	}
+
+	function sub_appoinment($base)
+	{
+		//$base->db->debug = true;
+
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
+
+		if($check_auth == false) {
+
+			$action      = $this->get_var('action', '', 'txt'); // list_appoinment | cancel_appoinment | conf_appoinment
+
+			if (empty($action)) {
+				die(json_encode(['response' => 'failed', 'message' => 'Parameter action wajib diisi']));
+			}
+
+			switch ($action) {
+
+				// ======================================================
+				// 1. LIST APPOINTMENT
+				// ======================================================
+			case 'list_appoinment':
+
+				$dsid        = $this->get_var('id_jadwal', '', 'txt');
+				$tgl1        = $this->get_var('tanggal_janji', '', 'txt');
+				$tgl_dari    = $this->get_var('start_date', '', 'txt');
+				$tgl_sampai  = $this->get_var('end_date', '', 'txt');
+
+				$sql = "
+					SELECT p.peid as id_perjanjian, p.nama as nama_pasien,
+						TO_CHAR(p.tgl_janji, 'DD-MM-YYYY') AS tanggal_janji,
+						d.name_formal AS nama_departemen,
+						doc.name_real AS nama_dokter,
+						p.dsid AS id_jadwal,
+						p.kode_booking
+					FROM perjanjian p
+					LEFT JOIN department d ON p.did = d.did
+					LEFT JOIN person doc ON p.doctor_id = doc.pid
+					WHERE 1=1 AND p.kode_booking LIKE 'CB%'
+				";
+
+				// Filter dsid
+				if (!empty($dsid)) {
+					$sql .= " AND p.dsid = '{$dsid}'";
+				}
+
+				// Filter tanggal tunggal
+				if (!empty($tgl1)) {
+					$sql .= " AND p.tgl_janji::date = '{$tgl1}'";
+				}
+
+				// Filter range tanggal
+				if (!empty($tgl_dari) && !empty($tgl_sampai)) {
+					$sql .= " AND p.tgl_janji::date BETWEEN '{$tgl_dari}' AND '{$tgl_sampai}' ";
+				}
+
+				// Eksekusi
+				$rs = $base->dbQuery($sql);
+				$data = [];
+
+				while (!$rs->EOF) {
+					$row = $rs->fields;
+					$clean = $this->cleanRow($row);
+					$data[] = $clean;
+					$rs->MoveNext();
+				}
+
+				$response = [
+					'response' => 'success',
+					'jumlah'   => count($data),
+					'data'     => $data
+				];
+
+				break;
+
+
+				// ======================================================
+				// 2. CANCEL APPOINTMENT
+				// ======================================================
+			case 'cancel_appoinment':
+
+				$kode_booking = $this->get_var('kode_booking', '', 'txt');
+				$alasan       = $this->get_var('alasan', '', 'txt');
+				$alasan 	  = "Cancel By WhatsApp";
+
+				if (empty($kode_booking)) {
+					die(json_encode(['response' => 'failed', 'message' => 'kode_booking wajib diisi']));
+				}
+
+				// Ambil peid & pid
+				$row = $base->dbQuery("
+					SELECT peid, pid 
+					FROM perjanjian 
+					WHERE kode_booking = '$kode_booking'
+				");
+
+				if ($row->EOF) {
+					die(json_encode(['response' => 'failed', 'message' => 'Kode booking tidak ditemukan']));
+				}
+
+				$peid = $row->fields['peid'];
+				$pid  = $row->fields['pid'];
+
+				// Update cancel flag
+				$base->dbQuery("UPDATE perjanjian SET cancel_from = 'whatsapp' WHERE peid = {$peid}");
+
+				$user_delete = $base->dbGetOne("SELECT pid FROM web_users w WHERE w.login_name = 'by.chatbot'");
+
+				// Backup perjanjian
+				$sql_backup = "
+					INSERT INTO perjanjian_for_backup
+					SELECT {$user_delete}, NOW(), '{$alasan}', *
+					FROM perjanjian 
+					WHERE peid = '{$peid}'
+				";
+				$base->dbQuery($sql_backup);
+
+				// Hapus perjanjian
+				$base->dbQuery("DELETE FROM perjanjian WHERE peid = {$peid}");
+
+				$response = [
+					'response' => 'success',
+					'message'  => "Appointment berhasil dibatalkan"
+				];
+
+				break;
+
+
+				// ======================================================
+				// 3. KONFIRMASI KEHADIRAN
+				// ======================================================
+			case 'conf_appoinment':
+
+				$kode_booking = $this->get_var('kode_booking', '', 'txt');
+
+				if (empty($kode_booking)) {
+					die(json_encode(['response' => 'failed', 'message' => 'kode_booking wajib diisi']));
+				}
+
+				// Ambil PEID
+				$peid = $base->dbGetOne("
+					SELECT peid 
+					FROM perjanjian 
+					WHERE kode_booking = '$kode_booking'
+				");
+
+				if (empty($peid)) {
+					die(json_encode(['response' => 'failed', 'message' => 'Kode booking tidak ditemukan']));
+				}
+
+				// Insert ke histori
+				$sql_hist = "
+					INSERT INTO histori_konf_call(peid, pid_call, create_time)
+					VALUES ($peid, 'WA Chatbot', NOW())
+				";
+				$base->dbQuery($sql_hist);
+
+				$response = [
+					'response' => 'success',
+					'message'  => "Konfirmasi kehadiran berhasil dicatat"
+				];
+
+				break;
+
+
+				// ======================================================
+				// Action tidak dikenal
+				// ======================================================
+			default:
+				$response = ['response' => 'failed', 'message' => 'Action tidak dikenali'];
+			}
+
+			// ================================
+			// OUTPUT RESPONSE
+			// ================================
+			if ($return_type == 'xml') {
+				header('Content-Type: text/xml');
+				die($this->set_data_xml_array($response));
+			} else {
+				header('Content-Type: application/json');
+				die(json_encode($response));
+			}
+		}
+	}
+	
+	// Untuk get data jadwal yang dokternya cuti dan jadwal dengan tanggal merah
+	function sub_getDoctorUnavailableSchedule($base)
+	{
+		//$base->db->debug=true;
+		$return_type = $this->get_var('return_type', 'json');
+
+		$check_auth = $this->check_authorization($base, $return_type);
+
+		if($check_auth == false) {
+
+			// tanggal otomatis
+			$start_date = date('Y-m-d');
+			$end_date   = date('Y-m-d', strtotime('+2 months'));
+
+			$doctor_id     = $this->get_var('id_dokter');
+			$departemen_id = $this->get_var('id_departemen');
+
+			$where = "WHERE a.is_vip IS TRUE";
+
+			$where .= "
+			AND (
+				EXISTS (
+					SELECT 1 FROM doctor_unschedule du
+					WHERE du.pid = a.pid
+					AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
+				)
+				OR
+				EXISTS (
+					SELECT 1 FROM perjanjian_tanggal_merah tm
+					WHERE tm.tanggal = g.tgl
+				)
+			)
+		";
+
+			if (!empty($doctor_id)) {
+				$where .= " AND c.pid = {$doctor_id} ";
+			}
+
+			if (!empty($departemen_id)) {
+				$where .= " AND a.did = {$departemen_id} ";
+			}
+
+			$addJoin = "
+			INNER JOIN (
+				SELECT
+					d::date AS tgl,
+					CASE
+						WHEN EXTRACT(DOW FROM d)::int = 0 THEN 7
+						ELSE EXTRACT(DOW FROM d)::int
+					END AS weekday
+				FROM generate_series(
+					'{$start_date}'::date,
+					'{$end_date}'::date,
+					INTERVAL '1 day'
+				) d
+			) g ON g.weekday = a.weekday
+		";
+
+			$sql = "
+			SELECT
+				a.dsid,
+				a.did,
+				b.name_formal AS departemen,
+				c.pid AS doctor_id,
+				c.name_real AS doctor_name,
+				g.tgl,
+				a.weekday,
+				CASE  WHEN g.weekday = 0 THEN 'Minggu'
+							WHEN g.weekday = 1 THEN 'Senin'
+							WHEN g.weekday = 2 THEN 'Selasa'
+							WHEN g.weekday = 3 THEN 'Rabu'
+							WHEN g.weekday = 4 THEN 'Kamis'
+							WHEN g.weekday = 5 THEN 'Jumat'
+							WHEN g.weekday = 6 THEN 'Sabtu'
+						END AS nama_hari,
+				CASE
+					WHEN EXISTS (
+						SELECT 1 FROM doctor_unschedule du
+						WHERE du.pid = a.pid
+						AND g.tgl BETWEEN DATE(du.mulai) AND DATE(du.akhir)
+					) THEN 'CUTI'
+					WHEN EXISTS (
+						SELECT 1 FROM perjanjian_tanggal_merah tm
+						WHERE tm.tanggal = g.tgl
+					) THEN 'TANGGAL_MERAH'
+				END AS unavailable_reason
+			FROM doctor_schedule a
+			JOIN department b ON b.did = a.did
+			JOIN person c ON c.pid = a.pid AND c.is_del IS NOT TRUE
+			{$addJoin}
+			{$where}
+			ORDER BY g.tgl, c.name_real
+		";
+
+			$rs = $base->dbQuery($sql);
+			$data = [];
+
+			while (!$rs->EOF) {
+				$data[] = [
+					"tanggal"       => $rs->fields['tgl'],
+					"dsid"     	=> $rs->fields['dsid'],
+					"did" 		=> $rs->fields['did'],
+					"weekday"       => $rs->fields['nama_hari'],
+					"departemen"    => $rs->fields['departemen'],
+					"doctor_name"   => $rs->fields['doctor_name'],
+					"alasan"        => $rs->fields['unavailable_reason'],
+				];
+				$rs->MoveNext();
+			}
+
+			header("Content-Type: application/json");
+			echo json_encode([
+				'status'  => empty($data) ? 'failed' : 'success',
+				'message' => empty($data) ? 'Data tidak ditemukan' : 'Data berhasil diambil',
+				'range'   => [
+					'start' => $start_date,
+					'end'   => $end_date
+				],
+				'data'    => $data
+			]);
+			exit;
+		}
+	}
+
+	function sub_sf_add_referrer_and_firm($base){
+		# $base->db->debug = 1;
+
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+		// Log setiap request masuk dari Salesforce (sukses maupun gagal) ke salesforce_api_log.
+		// Dipasang lewat ob_start() + register_shutdown_function() supaya kepasang di SATU titik saja,
+		// otomatis kena di titik keluar manapun (die() di baris manapun di bawah), tanpa perlu ubah tiap titik satu-satu.
+		$raw_request_body = file_get_contents("php://input");
+		$this_ref = $this;
+		ob_start();
+		register_shutdown_function(function() use ($base, $this_ref, $raw_request_body){
+			$response_body = ob_get_clean();
+			$decoded = json_decode($response_body, true);
+			$is_success = is_array($decoded) && isset($decoded['response']) && $decoded['response'] == 'success';
+			$message = is_array($decoded) && isset($decoded['message']) ? $decoded['message'] : null;
+			$this_ref->log_salesforce_api($base, 'inbound', 'add_referrer_and_firm', 'sf_add_referrer_and_firm', $raw_request_body, null, $is_success, $response_body, $message);
+			echo $response_body;
+		});
+		// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
+		$data_json = json_decode($raw_request_body, true);
+		if (!is_array($data_json) || empty($data_json)) {
+			$data_json = $_POST;
+		}
+		foreach($data_json as $key => $data){
+			$this->Q[$key] = $data;
+		}
+
+		$return_type = $this->get_var('return_type', 'json');
+		$check_auth = $this->check_authorization($base, $return_type);
+
+		if($check_auth != false) {
+			return;die();
+		}
+
+		# payload wajib array: institutions[] dan/atau contact[], masing-masing item divalidasi & diproses dengan aturan yang sama seperti sebelumnya
+		# contact diproses lebih dulu supaya plid-nya sudah tersedia saat institutions bersegment DOKTER butuh parent_id
+		# NB: ambil dari $this->Q (bukan $data_json) karena di production payload sudah otomatis masuk ke $this->Q duluan,
+		# sedangkan $data_json hasil parse php://input bisa kosong di production (baru kepakai di local)
+		$items = array();
+		if(isset($this->Q['contact']) && is_array($this->Q['contact'])){
+			foreach($this->Q['contact'] as $idx => $item){
+				$items[] = array('source' => 'contact', 'index' => $idx, 'data' => $item);
+			}
+		}
+		if(isset($this->Q['institutions']) && is_array($this->Q['institutions'])){
+			foreach($this->Q['institutions'] as $idx => $item){
+				$items[] = array('source' => 'institutions', 'index' => $idx, 'data' => $item);
+			}
+		}
+
+		if(empty($items)){
+			header('Content-Type: application/json');
+			die(json_encode(['response'=>'failed', 'message'=>"Harap mengisi minimal salah satu dari 'institutions' atau 'contact'."]));
+		}
+
+		# data perujuk tertentu yang bisa memiliki child
+		$referral_has_child = $base->dbGetOne("SELECT string_agg(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('DOKTER','AGENT')");
+		if($referral_has_child) $referral_has_child = explode(',', $referral_has_child);
+		else $referral_has_child = array();
+
+		$institutions_has_parent = false;
+		# check apakah data contact merupakan DOKTER / AGENT
+		# jika iya maka data instructions merupakan ada dari data contact
+		foreach($items as $item){
+			$item_segment = isset($item['data']['segment']) ? $item['data']['segment'] : null;
+			if($item['source'] == 'contact' && $item_segment !== null && in_array($item_segment, $referral_has_child)){
+				$institutions_has_parent = true;
+			}
+		}
+
+		if($institutions_has_parent){
+			$contact_count = 0;
+			$contact_item = null;
+			foreach($items as $item){
+				if($item['source'] == 'contact'){
+					$contact_count++;
+					$contact_item = $item;
+				}
+			}
+			if($contact_count != 1){
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"Data 'contact' tidak boleh lebih atau kurang dari 1."]));
+			}
+			$contact_referral = isset($contact_item['data']['referral']) ? $contact_item['data']['referral'] : null;
+			if($contact_referral != true){
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"Item 'contact' harus memiliki referral=true agar bisa dijadikan parent untuk institutions bersegment DOKTER."]));
+			}
+		}
+
+		# akun sistem yang dipakai sebagai create_id untuk insert baru (perujuk_luar, mst_insurance, mst_coorporate_insurance)
+		$api_salesforce_pid = $base->dbGetOne("SELECT pid FROM web_users WHERE login_name = 'user_api_salesforce'");
+
+		$base->db->beginTrans();
+		$all_success = true;
+		$results = array();
+		$contact_dokter_plid = null;
+
+		$segment_contact = null;
+		foreach($items as $item){
+			$item_label = "[{$item['source']}:{$item['index']}]";
+			$this->Q = is_array($item['data']) ? $item['data'] : array();
+
+			# parameter yang memang required antara keduanya (firm dan referrer)
+			$validate = $this->_validasi_mandatory_request(array(
+				'name' => 'required|string',
+				'segment' => 'required|number',
+				'phone_number' => 'required|string',
+				'address' => 'required|string',
+
+				'referral' => 'boolean',
+				'guarantor' => 'boolean',
+
+				# required if referral true
+				'specialist_id' => 'required_if:referral,true|number',
+			));
+
+			if($validate['error'] == true){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"$item_label ".$validate['message']]));
+			}
+
+			# di kita ini adalah rdid
+			$referral = $this->get_var('referral', false, 'txt');
+			$guarantor = $this->get_var('guarantor', false, 'txt');
+
+			# ini wajib karena yang menentukan bakal insert kemana
+			if($referral != true && $guarantor != true){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+				die(json_encode(['response'=>'failed', 'message'=>"$item_label Harap mengisi salah satu antara Referral / Guarantor."]));
+			}
+
+			$segment = $this->get_var('segment', null, 'int');
+			$segment_has_sub = false;
+			if($referral == true){
+				$get_faskes_komunitas = $base->dbGetOne("SELECT STRING_AGG(rdid::varchar, ',') FROM referrer_dept WHERE code IN ('FASKES', 'KOMUNITAS')");
+				$arr_faskes_komunitas = explode(',', $get_faskes_komunitas);
+				$segment_has_sub = in_array($segment, $arr_faskes_komunitas);
+				$valid = array(
+	                                'tipe_perujuk' => 'required_if:segment,'.$get_faskes_komunitas.'|number',
+	                        );
+				$validate = $this->_validasi_mandatory_request($valid);
+
+				if($validate['error'] == true){
+					$base->db->rollbackTrans();
+	                                header('Content-Type: application/json');
+	                                die(json_encode(['response'=>'failed', 'message'=>"$item_label ".$validate['message']]));
+	                        }
+			}
+
+			if($item['source'] == 'contact' && $segment_contact == null) $segment_contact = $this->get_var('segment', null, 'int');
+			$name = $this->get_var('name', null, 'txt');
+	                $phone_number = $this->get_var('phone_number', null, 'txt');
+			$address = $this->get_var('address', null, 'txt');
+			$tipe_perujuk = $this->get_var('tipe_perujuk', null, 'int');
+			$specialist_id = $this->get_var('specialist_id', null, 'int');
+			$referral_id = $this->get_var('referral_id', null, 'int');
+			$guarantor_id = $this->get_var('guarantor_id', null, 'int');
+
+			if($segment_has_sub){
+				$rdid = $tipe_perujuk;
+				$err_message = "Tipe Perujuk";
+				$addSqlSegment = "AND parent_id = $segment";
+			} else {
+				$rdid = $segment;
+				$err_message = "Segment";
+				$addSqlSegment = "AND parent_id IS NULL";
+			}
+
+			# check yang dimasukan tersedia di tera
+			$check_segment = $base->dbQuery("SELECT * FROM referrer_dept WHERE rdid = $rdid AND is_active IS TRUE $addSqlSegment");
+			if($check_segment->EOF){
+				$base->db->rollbackTrans();
+				header('Content-Type: application/json');
+	                        die(json_encode(['response'=>'failed', 'message'=>"$item_label $err_message '$rdid' tidak tersedia di masterda Teramedik."]));
+			}
+
+			/* VALIDASI specialist_id
+			 * mengambil dari database, setiap site beda beda.
+			 * */
+			if($specialist_id){
+				$rs_specialist = $base->dbQuery("SELECT msid FROM mst_specialist WHERE msid = $specialist_id");
+				if($rs_specialist->EOF){
+					$base->db->rollbackTrans();
+					header('Content-Type: application/json');
+	                        	die(json_encode(['response'=>'failed', 'message'=>"$item_label Specialist ID '$specialist_id' tidak tersedia di masterda Teramedik."]));
+				}
+			}
+
+			$referral_res = null;
+			$guarantor_res = null;
+
+			if($guarantor == true){
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+				# tabel tujuan guarantor: FASKES/PERUSAHAAN/CORPORATE_INSURANCE/PRIVATE_INSURANCE -> mst_coorporate_insurance
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+				$segment_code = $base->dbGetOne("SELECT code FROM referrer_dept WHERE rdid = $segment");
+
+				if(in_array($segment_code, array('FASKES','PERUSAHAAN','CORPORATE_INSURANCE','PRIVATE_INSURANCE'))){
+					$guarantor_table = 'mst_coorporate_insurance';
+					$guarantor_pk = 'mcid';
+					$guarantor_name_col = 'coorporate_name';
+				} else {
+					$base->db->rollbackTrans();
+					header('Content-Type: application/json');
+					die(json_encode(['response'=>'failed', 'message'=>"$item_label Segment harus salah satu dari FASKES/PERUSAHAAN/CORPORATE_INSURANCE/PRIVATE_INSURANCE untuk bisa diproses sebagai guarantor."]));
+				}
+
+				$rec = array();
+				$rec[$guarantor_name_col] = $name;
+				$rec['phone_number'] = $phone_number;
+				$rec['address'] = $address;
+
+				if($guarantor_id){
+					// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+					# guarantor_id = mcid (mst_coorporate_insurance)
+					// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+					$rs_guarantor = $base->dbQuery("SELECT * FROM {$guarantor_table} WHERE {$guarantor_pk} = {$guarantor_id}");
+					if($rs_guarantor->EOF){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Guarantor ID '$guarantor_id' tidak ditemukan."]));
+					}
+
+					$rec[$guarantor_pk] = $guarantor_id;
+					$sqli = $base->db->getUpdateSQL($rs_guarantor, $rec);
+				} else {
+					# tabel ini tidak pakai sequence, ikuti konvensi yang sudah ada (MAX+1) di modul penjamin
+					$rec[$guarantor_pk] = $base->dbGetOne("SELECT COALESCE(MAX({$guarantor_pk}), 0) + 1 FROM {$guarantor_table}");
+					$rec['create_id'] = $api_salesforce_pid;
+
+					$rs = $base->dbQuery("SELECT * FROM {$guarantor_table} WHERE 1=2");
+					$sqli = $base->db->getInsertSQL($rs, $rec);
+				}
+
+				# supaya dbQuery tidak perlu running string kosong
+				if($sqli) $ok = $base->dbQuery($sqli);
+				else $ok = true;
+
+				$segment_name = $base->dbGetOne("SELECT deptname FROM referrer_dept WHERE rdid = $segment");
+
+				# nama field di response disamakan dengan nama field request, bukan nama kolom DB internal
+				$guarantor_res['record'] = array(
+					'guarantor_id' => $rec[$guarantor_pk],
+					'name' => $rec[$guarantor_name_col],
+					'phone_number' => $rec['phone_number'],
+					'address' => $rec['address'],
+					'segment' => $segment,
+					'segment_name' => $segment_name,
+				);
+				if($ok){
+					$guarantor_res['status'] = 'Success';
+				} else {
+					$guarantor_res['status'] = 'Failed';
+					$all_success = false;
+				}
+			}
+
+			# insert referral independen dari hasil insert guarantor di atas
+			if($referral == true){
+				$rec = array();
+				$rec['nama'] = $name;
+				$rec['telp'] = $phone_number;
+				$rec['specialist_id'] = $specialist_id;
+				$rec['tipe_perujuk'] = $rdid;
+
+				if($referral_id){
+					# referral_id = plid. pastikan datanya memang ada sebelum diupdate
+					$rs_referral = $base->dbQuery("SELECT * FROM perujuk_luar WHERE plid = $referral_id");
+					if($rs_referral->EOF){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Referral ID '$referral_id' tidak ditemukan."]));
+					}
+
+					$rec['plid'] = $referral_id;
+					$sqli = $base->db->getUpdateSQL($rs_referral, $rec);
+				} else {
+					$rec['plid'] = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
+					$rec['create_id'] = $api_salesforce_pid;
+
+					$rs = $base->dbQuery("SELECT * FROM perujuk_luar WHERE 1=2");
+					$sqli = $base->db->getInsertSQL($rs,$rec);
+				}
+
+				# supaya dbQuery tidak perlu running string kosong
+                                if($sqli) $ok = $base->dbQuery($sqli);
+                                else $ok = true;
+
+				$rdid_name = $base->dbGetOne("SELECT deptname FROM referrer_dept WHERE rdid = ".$rec['tipe_perujuk']);
+
+				# nama field di response disamakan dengan nama field request, bukan nama kolom DB internal
+				$referral_res['record'] = array(
+					'referral_id' => $rec['plid'],
+					'name' => $rec['nama'],
+					'phone_number' => $rec['telp'],
+					'specialist_id' => $rec['specialist_id'],
+					'segment' => $rec['tipe_perujuk'],
+					'segment_name' => $rdid_name,
+				);
+				if($ok){
+					$referral_res['status'] = 'Success';
+					if($item['source'] == 'contact'){
+						$contact_dokter_plid = $rec['plid'];
+					}
+
+					# kalo segment pada contact merupakan DOKTER/PRIVATE_INSURANCE, institutions yang merupakan referral di-mapping many-to-many ke contact lewat perujuk_luar_relasi
+					if($item['source'] == 'institutions' && in_array($segment_contact, $referral_has_child) && $contact_dokter_plid){
+						$plid_parent = $contact_dokter_plid;
+						$plid_child = $rec['plid'];
+
+						if($plid_parent == $plid_child){
+							$base->db->rollbackTrans();
+							header('Content-Type: application/json');
+							die(json_encode(['response'=>'failed', 'message'=>"$item_label Data institutions dan contact tidak boleh merujuk ke perujuk_luar yang sama."]));
+						}
+
+						$check_pair = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = $plid_parent AND plid_child = $plid_child");
+						if($check_pair->EOF){
+							# child tidak boleh sudah jadi parent di tempat lain, parent tidak boleh sudah jadi child di tempat lain (jaga relasi tetap 2 level)
+							$check_child_as_parent = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_parent = $plid_child AND is_del IS NOT TRUE");
+							if(!$check_child_as_parent->EOF){
+								$base->db->rollbackTrans();
+								header('Content-Type: application/json');
+								die(json_encode(['response'=>'failed', 'message'=>"$item_label Data institutions ini sudah menjadi parent di mapping lain, tidak bisa dijadikan child."]));
+							}
+
+							$check_parent_as_child = $base->dbQuery("SELECT plrid FROM perujuk_luar_relasi WHERE plid_child = $plid_parent AND is_del IS NOT TRUE");
+							if(!$check_parent_as_child->EOF){
+								$base->db->rollbackTrans();
+								header('Content-Type: application/json');
+								die(json_encode(['response'=>'failed', 'message'=>"$item_label Data contact ini sudah menjadi child di mapping lain, tidak bisa dijadikan parent."]));
+							}
+
+							$rec_relasi = array();
+							$rec_relasi['plrid'] = $base->dbGetOne("select nextval('perujuk_luar_relasi_plrid_seq')");
+							$rec_relasi['plid_parent'] = $plid_parent;
+							$rec_relasi['plid_child'] = $plid_child;
+
+							$rs_relasi = $base->dbQuery("SELECT * FROM perujuk_luar_relasi WHERE 1=2");
+							$sqli_relasi = $base->db->getInsertSQL($rs_relasi, $rec_relasi);
+							$ok_relasi = $base->dbQuery($sqli_relasi);
+							if(!$ok_relasi){
+								$all_success = false;
+							}
+						}
+					}
+				} else {
+					$referral_res['status'] = 'Failed';
+					$all_success = false;
+				}
+			}
+
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			# segment PERUSAHAAN / CORPORATE_INSURANCE + referral = true: guarantor (mcid) & referral (plid) dari item yang
+			# sama di-mapping 1 ke 1 lewat perujuk_luar_perusahaan_relasi (upsert, aturan sama dengan Master Corporate Insurance):
+			# - guarantor = true  -> mcid hasil insert/update guarantor di atas
+			# - guarantor = false -> pakai guarantor_id (jika diisi), wajib ada di mst_coorporate_insurance
+			# - guarantor_id / referral_id yang diisi tapi tidak ada di DB sudah menggagalkan seluruh proses di atas (rollback)
+			$mapping_res = null;
+			$segment_code_mapping = $segment_has_sub ? null : $check_segment->fields['code'];
+			if($referral == true && in_array($segment_code_mapping, array('PERUSAHAAN','CORPORATE_INSURANCE')) && $referral_res['status'] == 'Success'){
+				$mapping_mcid = null;
+				if($guarantor == true){
+					if($guarantor_res['status'] == 'Success') $mapping_mcid = $guarantor_res['record']['guarantor_id'];
+				} else if($guarantor_id){
+					$check_guarantor = $base->dbGetOne("SELECT mcid FROM mst_coorporate_insurance WHERE mcid = {$guarantor_id}");
+					if(!$check_guarantor){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Guarantor ID '$guarantor_id' tidak ditemukan."]));
+					}
+					$mapping_mcid = $guarantor_id;
+				}
+				$mapping_plid = $referral_res['record']['referral_id'];
+
+				if($mapping_mcid){
+					$hasil_mapping = $this->simpan_mapping_perujuk_corporate($base, $mapping_mcid, $mapping_plid, $api_salesforce_pid);
+					if(!$hasil_mapping['ok']){
+						$base->db->rollbackTrans();
+						header('Content-Type: application/json');
+						die(json_encode(['response'=>'failed', 'message'=>"$item_label Mapping Guarantor ID '$mapping_mcid' dengan Referral ID '$mapping_plid' gagal: ".$hasil_mapping['message']]));
+					}
+
+					$mapping_res = array(
+						'record' => array(
+							'guarantor_id' => $mapping_mcid,
+							'referral_id' => $mapping_plid,
+						),
+						'status' => 'Success',
+					);
+				}
+			}
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+
+			$results[] = array(
+				'source' => $item['source'],
+				'name' => $name,
+				'referral' => $referral_res,
+				'guarantor' => $guarantor_res,
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+				'mapping' => $mapping_res,
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+			);
+		}
+
+		if($base->db->debug == true || $all_success == false){
+			$base->db->rollbackTrans();
+			$response = array('response' => 'failed', 'message' => 'Proccess Failed.');
+		} else {
+			$base->db->commitTrans();
+			$response = array(
+				'response' => 'success',
+				'message' => 'Referral atau guarantor berhasil di buat.',
+				'data' => $results,
+			);
+		}
+
+		//header('Content-Type: application/json');
+                die(json_encode($response));
+	}
+
+	function _validasi_mandatory_request($fields, $messages = array(), $custom_array = null){
+        	foreach($fields as $key => $field){
+                	$return_message = "The '$key' field is required.";
+
+                	if($messages[$key]) $return_message = $messages[$key];
+
+			$rules = explode('|',$field);
+			if($custom_array && is_array($custom_array)){
+				$value = $custom_array[$key];
+			} else {
+                		$value = $this->get_var($key);
+			}
+                	if(in_array('required',$rules)){
+                        	if($value == null || $value == ''){
+                                	return array('error'=>true, 'message'=>$return_message);
+                        	}
+                	}
+
+                	if(in_array('number',$rules)){
+                        	if($value && !is_numeric($value)){
+                                	return array('error'=>true, 'message'=>"The '$key' must be a number.");
+                        	}
+			}
+
+			if(in_array('string',$rules)){
+				if($value !== null && $value !== '' && !is_string($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be a string.");
+				}
+			}
+
+			if(in_array('array',$rules)){
+				if($value && !is_array($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be an array.");
+				}
+			}
+
+			if(in_array('date',$rules)){
+				if($value && strtotime($value) === false){
+					return array('error'=>true, 'message'=>"The '$key' is not a valid date.");
+				}
+                        }
+
+			// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+			if(in_array('boolean',$rules)){
+				if($value == 1) $value = true;
+                                else if($value == 0) $value = false;
+				if($value !== null && $value !== '' && !is_bool($value)){
+					return array('error'=>true, 'message'=>"The '$key' must be a boolean.");
+				}
+			}
+			// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+
+			/*if(in_array('in',$rules)){
+				$allowed = explode(',', $param);
+				if($value && !in_array($value, $allowed)){
+					return array('error'=>true, 'message'=>"Field $key harus salah satu dari: ".implode(', ', $allowed));
+				}
+			}*/
+
+			foreach($rules as $r){
+				if(strpos($r, 'in:') === 0){
+					$param = substr($r, 3);
+					$allowed = explode(',', $param);
+					if($value && !in_array($value, $allowed)){
+						return array('error'=>true, 'message'=>"Field $key harus salah satu dari: ".implode(', ', $allowed));
+					}
+				}
+
+				// MIN
+				if(strpos($r, 'min:') === 0){
+					$param = (int) substr($r, 4);
+
+					if($value){
+						if(is_numeric($value)){
+							if($value < $param){
+								return array('error'=>true, 'message'=>"The '$key' must be at least $param.");
+							}
+						} else {
+							if(strlen($value) < $param){
+								return array('error'=>true, 'message'=>"The '$key' must be at least $param characters.");
+							}
+						}
+					}
+				}
+
+				// MAX
+				if(strpos($r, 'max:') === 0){
+					$param = (int) substr($r, 4);
+
+					if($value){
+						if(is_numeric($value)){
+							if($value > $param){
+								return array('error'=>true, 'message'=>"The '$key' must not be greater than $param.");
+							}
+						} else {
+							if(strlen($value) > $param){
+								return array('error'=>true, 'message'=>"The '$key' must not exceed $param characters.");
+							}
+						}
+					}
+				}
+
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+				// REQUIRED_IF, format: required_if:other_field,value1,value2,...
+				if(strpos($r, 'required_if:') === 0){
+					$param = substr($r, strlen('required_if:'));
+					$other_params = explode(',', $param);
+					$other_field = $other_params[0];
+					$other_values = array_slice($other_params, 1);
+
+					if($custom_array && is_array($custom_array)){
+						$other_value = isset($custom_array[$other_field]) ? $custom_array[$other_field] : null;
+					} else {
+						$other_value = $this->get_var($other_field);
+					}
+
+					if($other_value === true) $other_value = 'true';
+					elseif($other_value === false) $other_value = 'false';
+					elseif($other_value !== null && !is_array($other_value)) $other_value = (string) $other_value;
+
+					if(in_array($other_value, $other_values, true)){
+						if($value === null || $value === ''){
+							$req_if_message = isset($messages[$key]) ? $messages[$key] : "The '$key' field is required when '$other_field' is '$other_value'.";
+							return array('error'=>true, 'message'=>$req_if_message);
+						}
+					}
+				}
+				// FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
+			}
+        	}
+        	return array('status'=>false,'message'=>null);
+	}
+
+
+
+
+	// Bridging_Homecare[AI] START
+
+	/* ==========================================================================
+	 * API HOMECARE — helper umum: config, authorization opsional, log, error
+	 * Config dibaca dari tabel configs_rs dengan prefix confname "hc_api_".
+	 * Kalau barisnya belum ada, dipakai nilai default = nilai yang dulu di-hardcode,
+	 * jadi perilaku API tidak berubah sampai config sengaja diubah.
+	 * ========================================================================== */
+
+	public $homecare_cfg = null;
+
+	/**
+	 * Ambil satu nilai config homecare. Seluruh config hc_api_% dibaca SEKALI per request.
+	 *
+	 * @param object $base
+	 * @param string $name    confname (contoh: hc_api_user_id)
+	 * @param mixed  $default nilai bila config belum ada / kosong
+	 */
+	public function homecare_config($base, $name, $default)
+	{
+		if ($this->homecare_cfg === null)
+		{
+			$this->homecare_cfg = array();
+
+			$old_soft_error = $base->kcfg['soft_error'];
+			$base->kcfg['soft_error'] = true;
+			$rs = $base->dbquery("SELECT confname, data FROM configs_rs WHERE confname LIKE 'hc_api_%'");
+			$base->kcfg['soft_error'] = $old_soft_error;
+
+			if ($rs)
+			{
+				while (!$rs->EOF)
+				{
+					$this->homecare_cfg[$rs->fields['confname']] = trim($rs->fields['data']);
+					$rs->moveNext();
+				}
+			}
+		}
+
+		if (isset($this->homecare_cfg[$name]) && $this->homecare_cfg[$name] !== '')
+		{
+			return $this->homecare_cfg[$name];
+		}
+		return $default;
+	}
+
+	/**
+	 * Authorization API homecare. Default MATI (hc_api_auth = 'f') supaya sama dengan perilaku lama
+	 * ($check_auth = false). Set hc_api_auth = 't' untuk mewajibkan Basic Auth (secret_user/secret_pass
+	 * di configs_rs, sama seperti API lain di class ini).
+	 *
+	 * @return boolean false = lolos (jika gagal, check_authorization() langsung die)
+	 */
+	public function homecare_check_auth($base, $return_type)
+	{
+		if ($this->homecare_config($base, 'hc_api_auth', 'f') == 't')
+		{
+			return $this->check_authorization($base, $return_type);
+		}
+		return false;
+	}
+
+	/**
+	 * Samarkan field sensitif (password/token) sebelum disimpan ke log.
+	 */
+	private function homecare_log_mask($data)
+	{
+		$sensitive_keys = array('pass', 'password', 'login_pass', 'token', 'secret', 'authorization');
+		if (is_array($data))
+		{
+			foreach ($data as $key => $value)
+			{
+				if (in_array(strtolower((string) $key), $sensitive_keys, true))
+				{
+					$data[$key] = '***';
+				}
+				else
+				{
+					$data[$key] = $this->homecare_log_mask($value);
+				}
+			}
+		}
+		return $data;
+	}
+
+	/**
+	 * Mulai pencatatan log untuk satu request API homecare. Dipanggil SATU BARIS di awal tiap endpoint.
+	 *
+	 * Cara kerja: output endpoint ditampung dengan ob_start(), lalu dicatat + dikirim ulang apa adanya di
+	 * register_shutdown_function(). Jadi catat semua titik keluar (die/return/fatal) tanpa mengubah isi response.
+	 * Kegagalan menulis log tidak pernah mengubah response (hanya masuk error_log PHP).
+	 *
+	 * @param object $base
+	 * @param string $api_name nama endpoint (nilai parameter cmd, tanpa prefix sub_)
+	 */
+	public function homecare_api_log_start($base, $api_name)
+	{
+		if ($this->homecare_config($base, 'hc_api_log', 't') != 't')
+		{
+			return;
+		}
+
+		$raw_body = file_get_contents("php://input");
+		$decoded_body = json_decode($raw_body, true);
+		if (is_array($decoded_body))
+		{
+			$masked_body = json_encode($this->homecare_log_mask($decoded_body));
+			if ($masked_body === false)
+			{
+				$masked_body = $raw_body;
+			}
+		}
+		elseif ($raw_body != '')
+		{
+			$masked_body = $raw_body;
+		}
+		else
+		{
+			$masked_body = json_encode($this->homecare_log_mask(array_merge($_GET, $_POST)));
+			if ($masked_body === false)
+			{
+				$masked_body = '';
+			}
+		}
+
+		$request_id   = substr(md5(uniqid('hc', true)), 0, 16);
+		$time_start   = microtime(true);
+		$buffer_level = ob_get_level();
+		$self         = $this;
+
+		ob_start();
+		register_shutdown_function(function() use ($base, $self, $api_name, $request_id, $time_start, $masked_body, $buffer_level) {
+			// kumpulkan semua buffer di atas level awal (endpoint bisa membuka ob_start sendiri)
+			$response_body = '';
+			while (ob_get_level() > $buffer_level)
+			{
+				$response_body = ob_get_clean() . $response_body;
+			}
+
+			try
+			{
+				$self->homecare_api_log_write($base, $api_name, $request_id, $time_start, $masked_body, $response_body);
+			}
+			catch (Exception $e)
+			{
+				error_log('homecare_api_log gagal: ' . $e->getMessage());
+			}
+
+			echo $response_body;
+		});
+	}
+
+	/**
+	 * Tulis satu baris log ke tabel homecare_api_log. Public hanya karena dipanggil dari shutdown function.
+	 */
+	public function homecare_api_log_write($base, $api_name, $request_id, $time_start, $request_body, $response_body)
+	{
+		// transaksi yang menggantung (die di tengah transaksi) akan di-rollback koneksi; rollback dulu supaya log bisa tersimpan
+		$guard = 0;
+		while (isset($base->db->transCnt) && $base->db->transCnt > 0 && $guard < 5)
+		{
+			$base->db->rollBackTrans();
+			$guard++;
+		}
+
+		$http_code = function_exists('http_response_code') ? http_response_code() : 200;
+		if (!$http_code)
+		{
+			$http_code = 200;
+		}
+
+		$is_success = false;
+		$message    = null;
+
+		$last_error  = error_get_last();
+		$fatal_types = array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR);
+		if ($last_error && in_array($last_error['type'], $fatal_types))
+		{
+			$http_code = 500;
+			$message   = 'PHP fatal error: ' . $last_error['message'];
+		}
+		else
+		{
+			$decoded = json_decode($response_body, true);
+			if (is_array($decoded))
+			{
+				if (isset($decoded['response']))
+				{
+					$is_success = ($decoded['response'] == 'success');
+				}
+				elseif (isset($decoded['status']))
+				{
+					$is_success = ($decoded['status'] == 'success');
+				}
+				elseif (isset($decoded['error']))
+				{
+					$is_success = false;
+				}
+				else
+				{
+					$is_success = true;
+				}
+
+				if (isset($decoded['message']) && is_string($decoded['message']))
+				{
+					$message = $decoded['message'];
+				}
+				elseif (isset($decoded['error']['message']))
+				{
+					$message = $decoded['error']['message'];
+				}
+			}
+			elseif (strpos(ltrim($response_body), '<') === 0)
+			{
+				$is_success = !preg_match('/<response>\s*(failed|error)\s*<\/response>/i', $response_body);
+			}
+			else
+			{
+				$message = trim(strip_tags($response_body));
+			}
+		}
+
+		$max_length = intval($this->homecare_config($base, 'hc_api_log_maxlen', 20000));
+		if ($max_length < 1000)
+		{
+			$max_length = 20000;
+		}
+
+		$endpoint = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+		$endpoint = preg_replace('/((pass|password|token|secret)=)[^&]*/i', '$1***', $endpoint);
+
+		$record = array();
+		$record['request_id']    = $request_id;
+		$record['api_name']      = $api_name;
+		$record['http_method']   = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : null;
+		$record['endpoint']      = $endpoint;
+		$record['client_ip']     = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null;
+		$record['request_body']  = substr($request_body, 0, $max_length);
+		$record['http_code']     = intval($http_code);
+		$record['is_success']    = $is_success ? 't' : 'f';
+		$record['response_body'] = substr($response_body, 0, $max_length);
+		$record['message']       = ($message === null) ? null : substr($message, 0, 500);
+		$record['duration_ms']   = intval((microtime(true) - $time_start) * 1000);
+		$record['create_id']     = intval($this->homecare_config($base, 'hc_api_user_id', -845));
+
+		$old_soft_error = $base->kcfg['soft_error'];
+		$base->kcfg['soft_error'] = true;
+		$saved = false;
+		$rs = $base->dbquery("SELECT * FROM homecare_api_log WHERE 1=2");
+		if ($rs)
+		{
+			$saved = $base->dbquery($base->db->GetInsertSQL($rs, $record));
+		}
+		$base->kcfg['soft_error'] = $old_soft_error;
+
+		if (!$saved)
+		{
+			error_log('homecare_api_log tidak tersimpan: ' . $api_name . ' request_id=' . $request_id);
+		}
+	}
+
+	// Fungsi untuk throw error API (format error API V1: HTTP 400 + {"error":{"message","code"}})
+	public function _throwError($base, $msg, $error_code)
+	{
+		http_response_code(400);
+		die(json_encode(
+			array(
+				"error"	=> array(
+					"message"	=> $msg,
+					"code"	=> $error_code,
+				)
+			)
+		));
+	}
+
+	// Validasi field wajib diisi. Return pesan error, atau '' jika semua terisi.
+	public function _validate_required($fields)
+	{
+		foreach ($fields as $field => $label)
+		{
+			if (!$this->get_var($field, '', 'string'))
+			{
+				return "Field '$label' wajib diisi";
+			}
+		}
+		return '';
+	}
+
+	// Fungsi untuk generate kode booking unik: <prefix><ddmmYYYY><4 karakter acak>
+	private function _generateKodeBooking($base)
+	{
+		$prefix    = $this->homecare_config($base, 'hc_api_booking_prefix', 'HC');
+		$tanggal   = date("dmY");
+		$randomStr = strtoupper(substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), 0, 4));
+		return "{$prefix}{$tanggal}{$randomStr}";
+	}
+
+	/* ========================= END helper API HOMECARE ========================= */
+
+	// ===== Endpoint API Homecare (akses: api.php?mod=api&cmd=<nama endpoint>) =====
+    // Function untuk Registrasi pasien perjanjian, jika pasien baru maka daftar dulu untuk mendapatkan RM
+    public function sub_act_pendaftaran_homecare($base) {
+		$this->homecare_api_log_start($base, 'act_pendaftaran_homecare');
+		$hc_user_id = intval($this->homecare_config($base, 'hc_api_user_id', -845));
+        $return_type = $this->get_var('return_type', 'xml', 'txt');
+        $check_auth = $this->homecare_check_auth($base, $return_type);
+        if($check_auth == false) {
+            $pid = $this->get_var('pid', '', 'int');
+            $dsid = $this->get_var('dsid', '', 'int');
+            $tgl = $this->get_var('tgl', '', 'txt');
+            $notes = $this->get_var('notes', '', 'string');
+            $unit = $this->get_var('unit', '', 'string');
+
+            $data=array();
+
+            if (empty($pid)) {
+    // Proses pembuatan pasien baru
+    $new_pid = $base->dbGetOne("SELECT MAX(pid) FROM person") + 1;
+    // Insert data pasien baru ke tabel person
+    $person_data = [
+        'pid' => $new_pid,
+                'title' => $this->get_var('title', '', 'string'), // Tn. Ny. Nn. An. By.
+        'name_real' => $this->get_var('nama', '', 'string'),
+        'birth_place' => $this->get_var('tempat_lahir', '', 'string'),
+        'date_birth' => $this->get_var('tanggal_lahir', '', 'string'),
+        'sex' => $this->get_var('sex', '', 'string'),
+        'addr_str1' => $this->get_var('alamat', '', 'string'),
+        'addr_zip' => $this->get_var('kode_pos', '', 'string'),
+        'kelurahan' => $this->get_var('keluran', '', 'string'),
+        'kecamatan' => $this->get_var('kecamatan', '', 'string'),
+        'kabupaten' => $this->get_var('kabupaten', '', 'string'),
+        'addr_province' => $this->get_var('addr_province', '', 'string'),
+        'nat_id_nr' => $this->get_var('nik', '', 'string'),
+
+                'status' => $this->get_var('status', '', 'string'), //Tidak Menikah, Belum Menikah, Menikah, Janda, Duda
+        'religion' => $this->get_var('religion', '', 'string'), // islam, kristen, katholik
+        'kd_last_education' => $this->get_var('kd_last_edu', '', 'string'), // 8 S1
+        'citizenship' => $this->get_var('citizenship', '', 'string'), // Indonesia
+        'suku' => $this->get_var('suku', '', 'string'),
+        'kd_kerjaan' => $this->get_var('kd_kerjaan', '', 'string'), // 4 Swasta
+        'mobile_nr1' => $this->get_var('mobile_nr1', '', 'string'),
+
+        'contact_person' => $this->get_var('contact_person', '', 'string'),
+        'contact_relation' => $this->get_var('contact_relation', '', 'string'), //Ibu, Ayah, Suami, Istri
+        'contact_addr' => $this->get_var('contact_addr', '', 'string'),
+        'contact_mobile_nr' => $this->get_var('contact_mobile_nr', '', 'string'),
+        'ifirm_id' => $this->get_var('ifirm_id', '', 'string'),
+    ];
+
+    // Gunakan metode yang sama seperti insert perjanjian
+    $sql = "SELECT * FROM person WHERE 1=2";
+    $rs  = $base->dbquery($sql);
+    $sqli = $base->db->getInsertSQL($rs, $person_data);
+    $ok = $base->dbquery($sqli);
+
+    if (!$ok) {
+        $base->db->rollBackTrans();
+        die(json_encode(['response' => 'failed', 'message' => 'Insert person gagal']));
+    }
+
+    $base->db->commitTrans();
+    $data['pid'] = $new_pid;
+} else {
+    $data['pid'] = $pid;
+}
+
+$pid = $this->get_var('pid', '', 'int');
+$pid = !empty($pid) ? $pid : $new_pid;
+
+
+            $data['peid']         =$base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
+            $data['pid']          =$pid;
+
+            $data_person = $base->dbQuery("SELECT name_real, addr_str1, workplace, office_ph_nr, birth_place, date_birth, mobile_nr, sex
+                                            FROM person
+                                            WHERE  pid = {$pid}");
+            $data_doctor = $base->dbQuery("SELECT did, pid
+                                            FROM doctor_schedule
+                                            WHERE dsid = {$dsid}");
+            $data['nama']         = $data_person->fields['name_real'];
+            $data['alamat']       = $data_person->fields['addr_str1'];
+            $data['workplace']    = $data_person->fields['workplace'];
+            $data['telp_kantor']  = $data_person->fields['office_ph_nr'];
+            $data['birth_place']  = $data_person->fields['birth_place'];
+            $data['date_birth']   = $data_person->fields['date_birth'];
+            $data['nama_kantor']  = $data_person->fields['workplace'];
+            $data['did']          = $data_doctor->fields['did'];
+            $data['doctor_id']    = $data_doctor->fields['pid'];
+            $data['telp']         = $data_person->fields['mobile_nr'];
+            $data['create_id']    = $hc_user_id;
+            $data['dsid']         = $dsid;
+
+            $data['sex']          = $data_person->fields['sex'];
+            $data['notes']        = $notes;
+            $data['asal_booking'] = $unit;
+
+
+
+            $data['tipe_janji']   = 0;
+
+            $data['kode_booking'] =  $this->_generateKodeBooking($base);
+
+            $urutan = $base->db->GetOne("SELECT MAX(urutan) FROM perjanjian WHERE doctor_id = {$data_doctor->fields['pid']} AND dsid = {$dsid} AND DATE(tgl_janji) = '{$tgl}'") + 1;
+            $data['urutan']         = $data['no_urut'] = $urutan;
+            $data['tgl_janji']      = $tgl;
+
+
+            $sql = "SELECT * FROM perjanjian WHERE 1=2";
+            $rs  = $base->dbquery($sql);
+            $sqli = $base->db->getInsertSQL($rs,$data);
+            $ok = $base->dbquery($sqli);
+
+        /*  if($base->db->debug) {
+                $base->db->rollBackTrans();
+                die('END OF DEBUGING');
+            }*/
+            if($ok) {
+                $base->db->commitTrans();
+                $data = array(
+                    'response' => 'success',
+                    'message' => 'data berhasil disimpan',
+                    'kode_booking' => $data['kode_booking'],
+                    'no_rm' => $pid,
+                );
+            } else {
+                $base->db->rollBackTrans();
+                $data = array(
+                    'response' => 'failed',
+                    'message' => 'data gagal disimpan',
+                );
+            }
+
+            if($return_type == 'xml') {
+                header('Content-Type: text/xml');
+                $data = $this->set_data_xml_array($data);
+            } else {
+                header('Content-Type: application/json');
+                $data = json_encode($data);
+            }
+        }
+
+        die($data);
+    }
+
+    // Function untuk Registrasi, menghapus pasien perjanjian dan mengubahnya ke pasien terdaftar,
+    public function sub_act_regpatient_homecare($base) {
+		$this->homecare_api_log_start($base, 'act_regpatient_homecare');
+		$hc_user_id = intval($this->homecare_config($base, 'hc_api_user_id', -845));
+		$hc_delete_id = intval($this->homecare_config($base, 'hc_api_delete_id', -81));
+		$hc_bphid_tindakan = intval($this->homecare_config($base, 'hc_api_bphid_tindakan', 20));
+		$hc_bphid_paket = intval($this->homecare_config($base, 'hc_api_bphid_paket', 31));
+		$this->homecare_check_auth($base, 'json');
+        $base->db->beginTrans();
+
+        try {
+            // 1. Ambil parameter
+            $kode_booking = $this->get_var('kode_booking', '', 'txt');
+            $deposit_amount = $this->get_var('amount', '', 'string'); // Jumlah deposit manual
+      $tindakan = array_filter(explode(',', $this->get_var('pttid', '', 'string')));
+     $paket = explode(',', $this->get_var('prid', '', 'string'));
+
+
+
+// 2. Validasi parameter
+        if (empty($tindakan) && empty($paket)) {
+            throw new Exception("Minimal pilih 1 tindakan atau paket");
+        }
+
+
+
+            // 2. Cari data perjanjian berdasarkan kode booking
+            $appointment = $base->db->GetRow("
+                SELECT p.*, ds.did, ds.pid as doctor_id
+                FROM perjanjian p
+                JOIN doctor_schedule ds ON p.dsid = ds.dsid
+                WHERE p.kode_booking = '{$kode_booking}'"
+            );
+
+            if (!$appointment) {
+                throw new Exception("Tidak ditemukan perjanjian dengan kode booking: {$kode_booking}");
+            }
+
+            // 3. Insert ke regpatient
+            $newregpid = $base->db->GetOne("SELECT nextval('regpatient_regpid_seq')");
+            $reg = [
+                'regpid' => $newregpid,
+                'pid' => $appointment['pid'],
+                'current_dept_nr' => $appointment['did'],
+                'doctor_id' => $appointment['doctor_id'],
+                'dsid' => $appointment['dsid'],
+                'reg_date' => date('Y-m-d H:i:s'),
+                'is_inpatient' => 'f',
+                'is_icu' => 'f',
+                'is_in_dept' => 'f',
+                'is_perjanjian' => 'f',
+                'referrer_notes' => $kode_booking,
+                'modify_id' => $hc_user_id, // Sesuaikan dengan user ID yang sesuai
+                'create_id' => $hc_user_id,
+                'urutan' => $appointment['urutan']
+            ];
+
+            // Insert ke tabel regpatient
+            $rs = $base->db->Execute("SELECT * FROM regpatient WHERE 1=2");
+            $insertSQL = $base->db->GetInsertSQL($rs, $reg);
+            $base->db->Execute($insertSQL);
+
+    /*      $seq_data = [
+    'doc_id' => $appointment['doctor_id'],
+    'dsid' => $appointment['dsid'],
+    'did' => $appointment['did'],
+    'regpid' => $newregpid,
+    'reg_date' => date('Y-m-d H:i:s'),
+    'urutan' => $appointment['urutan'],
+        'urutan_orig' => $appointment['urutan'],
+        'peid' => $appointment['peid'],
+    'is_perjanjian' => 't' // atau 'f' sesuai kebutuhan
+];*/
+
+// CATATAN HANDOVER: $seq_data tidak terdefinisi (blok pembuatannya dikomentari di atas). Dipertahankan apa adanya karena perilaku ini sudah teruji di develop.
+$rs_seq = $base->db->Execute("SELECT * FROM regpatient_sequence WHERE 1=2");
+$insertSeqSQL = $base->db->GetInsertSQL($rs_seq, $seq_data);
+$base->db->Execute($insertSeqSQL);
+
+            // 4. Insert deposit manual
+            $bpdid = $base->db->GetOne("SELECT nextval('bill_patient_deposit_bpdid_seq')");
+            $deposit = [
+                'bpdid' => $bpdid,
+                'pid' => $appointment['pid'],
+                'amount' => $deposit_amount,
+                'transfer_from' => 'manual',
+                'description' => 'Deposit manual untuk kode booking: ' . $kode_booking,
+                'modify_id' => $hc_user_id,
+                'create_id' => $hc_user_id
+            ];
+
+            $rs = $base->db->Execute("SELECT * FROM bill_patient_deposit WHERE 1=2");
+            $insertSQL = $base->db->GetInsertSQL($rs, $deposit);
+            $base->db->Execute($insertSQL);
+
+            // 3. Proses Tindakan
+        if (!empty($tindakan)) {
+            foreach ($tindakan as $ptiid) {
+                $ptiid = intval($ptiid);
+                // Validasi tindakan
+                $valid = $base->dbGetOne("SELECT ptiid FROM poly_tdk_list WHERE ptiid IN ($ptiid)");
+                if (!$valid) throw new Exception("Tindakan tidak valid: $ptiid");
+
+                // Insert ke patient_tindakan
+                $ptid = $base->db->GetOne("SELECT nextval('patient_tindakan_ptid_seq')");
+                $tindakan_data = [
+                    'ptid' => $ptid,
+                    'regpid' => $newregpid,
+                    'ptiid' => $ptiid,
+                    'doctor_id' => $appointment['doctor_id'],
+                                        'pttid'=> $base->dbGetOne("SELECT pttid FROM poly_tdk_tarif WHERE ptiid IN ($ptiid)"),
+                    'tgl_tindakan' => date('Y-m-d H:i:s'),
+                    'create_id' => $hc_user_id
+                ];
+
+                $rs = $base->db->Execute("SELECT * FROM patient_tindakan WHERE 1=2");
+                $insertSQL = $base->db->GetInsertSQL($rs, $tindakan_data);
+                $base->db->Execute($insertSQL);
+
+                // Insert billing
+                $tarif = $base->db->GetOne("
+                    SELECT tarif_tdk
+                    FROM poly_tdk_tarif
+                    WHERE ptiid = ?
+                    ORDER BY periode_start DESC
+                    LIMIT 1", [$ptiid]);
+
+                $bpr_data = [
+                    'regpid' => $newregpid,
+                    'bphid' => $hc_bphid_tindakan, // ID header billing tindakan
+                    'description' => $base->dbGetOne("SELECT b.tdkname FROM patient_tindakan a, poly_tdk_list b WHERE a.ptiid=b.ptiid AND a.ptid=?", [$ptiid]),
+                    'amount' => $tarif,
+                    'sales_rs' => $tarif,
+                    'create_id' => $hc_user_id
+                ];
+
+                $rs = $base->db->Execute("SELECT * FROM bill_patient_row WHERE 1=2");
+                $insertSQL = $base->db->GetInsertSQL($rs, $bpr_data);
+                $base->db->Execute($insertSQL);
+            }
+        }
+
+    // 4. Proses Paket
+if (!empty($paket)) {
+    foreach ($paket as $prid) {
+        $prid_sql = intval($prid);
+        // Validasi paket
+        $paket_info = $base->db->GetRow("
+            SELECT pr.*, COALESCE(paket_nama_bill, paket_nama) as nama_paket
+            FROM paket_rawat pr
+            WHERE prid IN ($prid_sql)
+        ");
+
+        if (!$paket_info) {
+            throw new Exception("Paket tidak valid: $prid");
+        }
+
+        // Ambil tarif berdasarkan fgid (asumsi fgid didapat dari data lain, contoh: $fgid = 1)
+        $fgid = intval($this->homecare_config($base, 'hc_api_paket_fgid', 1)); // config hc_api_paket_fgid
+        $tarif = $base->db->GetOne("
+            SELECT tarif
+            FROM paket_tarif
+            WHERE prid = ?
+            AND hcid = 0
+            AND fgid = ?
+            LIMIT 1
+        ", [$prid, $fgid]);
+
+        // Insert ke paket_pasien
+        $ppid = $base->db->GetOne("SELECT nextval('paket_pasien_ppid_seq')");
+        $paket_data = [
+            'ppid' => $ppid,
+            'regpid' => $newregpid,
+            'prid' => $prid,
+            'create_id' => $hc_user_id,
+            'text_for_bill' => $paket_info['nama_paket'],
+            'qty' => 1,
+            'amount' => $tarif
+        ];
+
+        $rs = $base->db->Execute("SELECT * FROM paket_pasien WHERE 1=2");
+        $insertSQL = $base->db->GetInsertSQL($rs, $paket_data);
+        $base->db->Execute($insertSQL);
+
+        // Insert billing paket
+        $bpr_data = [
+            'regpid' => $newregpid,
+            'bphid' => $hc_bphid_paket,
+            'bill_id' => $ppid, // Link ke ppid
+            'coaid' => ($appointment['is_inpatient'] == 't') ? $paket_info['coaid_in'] : $paket_info['coaid_out'],
+            'coaid_doctor_paket' => ($appointment['is_inpatient'] == 't') ? $paket_info['coaid_doctor_in'] : $paket_info['coaid_doctor_out'],
+            'amount' => $tarif,
+            'sales_rs' => $tarif,
+            'sales_rs_orig' => $tarif,
+            'real_amount' => $tarif,
+            'numcount' => 1,
+            'title' => 'Paket Rawat',
+            'description' => $paket_info['nama_paket'],
+            'modify_id' => $hc_user_id,
+            'create_id' => $hc_user_id,
+            'fgid' => $fgid, // Pastikan fgid sesuai
+            'paket_id' => $prid,
+            'base_id' => $prid
+        ];
+
+        $rs = $base->db->Execute("SELECT * FROM bill_patient_row WHERE 1=2");
+        $insertSQL = $base->db->GetInsertSQL($rs, $bpr_data);
+        $base->db->Execute($insertSQL);
+    }
+}
+
+
+                // 5. Backup data perjanjian ke perjanjian_for_backup dengan tambahan kolom
+        $backupSQL = "
+            INSERT INTO perjanjian_for_backup
+            (delete_id, delete_time, delete_note, peid, pid, nama, alamat, telp_kantor, birth_place, date_birth, nama_kantor, did, doctor_id, telp, create_id, dsid, sex, notes, tipe_janji, kode_booking, urutan, no_urut, tgl_janji)
+            SELECT
+            '{$hc_delete_id}' AS delete_id, NOW() AS delete_time, 'registered' AS delete_note, peid, pid, nama, alamat, telp_kantor, birth_place, date_birth, nama_kantor, did, doctor_id, telp, create_id, dsid, sex, notes, tipe_janji, kode_booking, urutan, no_urut, tgl_janji
+            FROM perjanjian
+            WHERE kode_booking = '{$kode_booking}'
+        ";
+        $base->db->Execute($backupSQL);
+
+        // 6. Hapus data perjanjian setelah backup
+        $deleteSQL = "DELETE FROM perjanjian WHERE kode_booking = '{$kode_booking}'";
+        $base->db->Execute($deleteSQL);
+
+            // 5. Commit transaksi
+            $base->db->commitTrans();
+            $response = [
+                'response' => 'success',
+                'message' => 'Registrasi dan deposit berhasil',
+                'regpid' => $newregpid,
+                'deposit_id' => $bpdid
+            ];
+
+        } catch (Exception $e) {
+            $base->db->rollBackTrans();
+            $response = [
+                'response' => 'error',
+                'message' => $e->getMessage()
+            ];
+        }
+
+        // 6. Return response
+        header('Content-Type: application/json');
+        die(json_encode($response));
+    }
+
+
+    // Function untuk mendapatkan data daftar tindakan,
+    public function sub_get_list_tindakan_homecare($base,$passing_return = NULL) {
+		$this->homecare_api_log_start($base, 'get_list_tindakan_homecare');
+
+        if($passing_return != '') {
+            $return_type = $passing_return;
+        } else {
+            $return_type = $this->get_var('return_type', 'json', 'txt');
+        }
+
+        $check_auth = $this->homecare_check_auth($base, $return_type);
+
+        if($check_auth == false) {
+            $did = $this->get_var('did', '', 'int');
+            $ptsid = $this->get_var('ptsid', '', 'int');
+
+            if ($did) $where = " AND a.did = ".$did;
+            if ($ptsid) $where .= " AND b.ptsid = ".$ptsid;
+
+            // cek apakah menggunakan konsep matrix atau ngga
+            $cek_matrix = $base->dbGetone("SELECT count(true) FROM pg_catalog.pg_tables WHERE schemaname != 'pg_catalog' AND tablename = 'poly_tdk_list_sub'");
+
+            // ini query kalau matrix
+            if($cek_matrix==1)
+            {
+                $sql = "SELECT a.did, a.name_short, b.ptsid, b.subname, d.ptiid, d.tdkname
+                        FROM department a, poly_tdk_sub b, poly_tdk_list_sub c, poly_tdk_list d
+                        WHERE a.did = b.did AND b.ptsid = c.ptsid AND c.ptiid = d.ptiid AND d.is_del IS FALSE AND a.is_inactive IS FALSE
+                                $where
+                        ORDER BY a.did, b.ptsid, d.tdkname";
+            }
+            else // bukan matrix
+            {
+                $sql = "SELECT a.did, a.name_short, b.ptsid, b.subname, d.ptiid, d.tdkname
+                        FROM department a, poly_tdk_sub b, poly_tdk_list d
+                        WHERE a.did = b.did AND b.ptsid = d.ptsid AND d.is_del IS FALSE AND a.is_inactive IS FALSE
+                                $where
+                        ORDER BY a.did, b.ptsid, d.tdkname";
+            }
+
+            $rs = $base->dbQuery($sql);
+
+            $param = array('did', 'name_short','ptsid', 'subname','ptiid', 'tdkname');
+
+            if($return_type == 'xml') {
+                $data = $this->set_data_xml($rs, $param);
+            } else {
+                if($passing_return != '') {
+                    $data = $this->set_data_json($rs, $param, $passing_return);
+                } else {
+                    $data = $this->set_data_json($rs, $param);
+                }
+            }
+        }
+
+        if($passing_return != '') {
+            return $data;
+        } else {
+            die($data);
+        }
+    }
+
+
+
+    public function sub_verify_rm_homecare($base, $passing_return = NULL) {
+		$this->homecare_api_log_start($base, 'verify_rm_homecare');
+
+        if($passing_return != '') {
+            $return_type = $passing_return;
+        } else {
+            $return_type = $this->get_var('return_type', 'json', 'txt');
+        }
+         $check_auth = $this->homecare_check_auth($base, $return_type);
+
+
+        if($check_auth == false) {
+
+            $json_input = json_decode(file_get_contents('php://input'), true);
+    if (!empty($json_input)) {
+        $_REQUEST = array_merge($_REQUEST, $json_input);
+    }
+
+
+            $norm           = preg_replace('/[^0-9]/', '', $this->get_var('no_rm', '', 'txt'));
+            $birth_date     = $this->get_var('birth_date', '', 'txt');
+
+            if(empty($birth_date) or empty($norm)) {
+                die('empty parameter');
+            }
+            //$valid          = array('no_rm', 'birth_date');
+            //$validate       = $this->validator($valid);
+
+            //if($validate['status']  == false){
+                //print_r($_GET);
+                    //die();
+            //}
+
+
+            $data = $this->func_verify_rm($base, $norm, $birth_date);
+
+            if($return_type == 'xml') {
+                header('Content-Type: text/xml');
+                $data = $this->set_data_xml_array($data);
+            } else {
+                header('Content-Type: application/json');
+                $data = json_encode($data);
+            }
+        }
+
+
+        if($passing_return != '') {
+            return $data;
+        } else {
+            die($data);
+        }
+
+    }
+
+
+    public function sub_get_ttv_homecare($base, $passing_return = NULL) {
+		$this->homecare_api_log_start($base, 'get_ttv_homecare');
+    // Setup return type dan authorization
+    if($passing_return != '') {
+        $return_type = $passing_return;
+    } else {
+        $return_type = $this->get_var('return_type', 'json', 'txt');
+    }
+
+    $check_auth = $this->homecare_check_auth($base, $return_type);
+
+    if($check_auth == false) {
+        // Ambil parameter dengan method yang konsisten
+        $pid = $this->get_var('pid', 0, 'int');
+        $regpid = $this->get_var('regpid', 0, 'int');
+        $pvsid = $this->get_var('pvsid', 0, 'int');
+        $limit = $this->get_var('limit', 18, 'int');
+        $is_gabung = $this->get_var('is_gabung', 'f', 'string');
+
+        // Validasi parameter wajib
+        if(!$pid && !$regpid) {
+            $this->_throwError($base, "Parameter pid atau regpid wajib diisi", "MISSING_REQUIRED_PARAM");
+        }
+
+        // Build query secara dinamis
+        $where = "1=1";
+        $queryParams = array();
+
+        // Handle parameter pid/regpid
+        if($pid) {
+            $where .= " AND patient_vital_signs.pid = $pid";
+        }
+
+        if($regpid) {
+            // Handle gabung dengan data rujukan
+            if($is_gabung == 't') {
+                $rujukan_regpid = $base->dbGetOne(
+                    "SELECT referral_registration FROM regpatient WHERE regpid = ?",
+                    [$regpid]
+                );
+
+                if($rujukan_regpid) {
+                    $where .= " AND regpid IN (?, ?)";
+                    $queryParams[] = $regpid;
+                    $queryParams[] = $rujukan_regpid;
+                } else {
+                    $where .= " AND regpid = ?";
+                    $queryParams[] = $regpid;
+                }
+            } else {
+                $where .= " AND regpid = $regpid";
+            }
+        }
+
+        if($pvsid) {
+            $where .= " AND pvsid =  $pvsid";
+        }
+
+        // Build final query
+        $q = "SELECT
+                bp, bp_diastolik, rr, pr, temperature, weight, height, bmi,
+                TO_CHAR(entry_time, 'DD Mon YYYY HH24:MI') as tgl,
+                TO_CHAR(entry_time, 'DD-MM-YYYY') as entry_time,
+                pvsid as id,
+                person.name_real as entry_user
+              FROM patient_vital_signs
+              LEFT JOIN person ON person.pid = patient_vital_signs.entry_by
+              WHERE $where
+              ORDER BY entry_time DESC
+              ";
+
+        $queryParams[] = $limit;
+
+        // Eksekusi query
+        $rs = $base->dbQuery($q, $queryParams);
+
+        // Daftar field yang akan diambil
+        $param = array(
+            'bp', 'bp_diastolik', 'rr', 'pr', 'temperature',
+            'weight', 'height', 'bmi', 'tgl', 'entry_time',
+            'id', 'entry_user'
+        );
+
+        // Format output sesuai tipe
+        if($return_type == 'xml') {
+            header('Content-Type: text/xml');
+            $data = $this->set_data_xml($rs, $param);
+        } else {
+            if($passing_return != '') {
+                $data = $this->set_data_json($rs, $param, $passing_return);
+            } else {
+                header('Content-Type: application/json');
+                $data = $this->set_data_json($rs, $param);
+            }
+        }
+    }
+
+    // Handle return type
+    if($passing_return != '') {
+        return $data;
+    } else {
+        die($data);
+    }
+}
+
+public function sub_act_ttv_homecare($base)
+{
+		$this->homecare_api_log_start($base, 'act_ttv_homecare');
+    // Setup return type dan authorization
+    $return_type = $this->get_var('return_type', 'json', 'txt');
+    $check_auth = $this->homecare_check_auth($base, $return_type);
+
+    if ($check_auth == false) {
+        // Ambil parameter dengan method yang konsisten
+        $regpid = $this->get_var('regpid', 0, 'int');
+        if (!$regpid) {
+            $this->_throwError($base, "Parameter regpid wajib diisi", "MISSING_REQUIRED_PARAM");
+        }
+
+        $pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = {$regpid}");
+        if (!$pid) {
+            $this->_throwError($base, "Data pasien tidak ditemukan", "INVALID_PATIENT");
+        }
+
+        // Ambil nilai vital signs dari request
+        $data = [
+            'pid' => $pid,
+            'regpid' => $regpid,
+            'bp' => $this->get_var('bp', '', 'txt'),
+            'bp_diastolik' => $this->get_var('bp_diastolik', '', 'txt'),
+            'rr' => $this->get_var('rr', '', 'txt'),
+            'pr' => $this->get_var('pr', '', 'txt'),
+            'temperature' => $this->get_var('temperature', '', 'txt'),
+            'weight' => $this->get_var('weight', '', 'txt'),
+            'height' => $this->get_var('height', '', 'txt'),
+            'bmi' => $this->get_var('bmi', '', 'txt'),
+            'oxygen_saturation' => $this->get_var('oxygen_saturation', '', 'txt'),
+            'keluhan_utama' => $this->get_var('keluhan_utama', '', 'txt'),
+            'entry_by' => $this->get_var('entry_by', '', 'txt'),
+            'entry_time' => 'NOW()',
+        ];
+
+        $base->db->beginTrans();
+
+        $sql = "SELECT pid, regpid, bp, bp_diastolik, rr, pr, temperature, weight, height, bmi,
+              oxygen_saturation, keluhan_utama, entry_by, entry_time FROM patient_vital_signs WHERE 1=2";
+        $rs  = $base->dbquery($sql);
+        $sqli = $base->db->getInsertSQL($rs, $data);
+        $ok = $base->dbquery($sqli);
+
+        if($ok) {
+            $base->db->commitTrans();
+            $data = array(
+                'response' => 'success',
+                'message' => 'data berhasil disimpan'
+            );
+        } else {
+            $base->db->rollBackTrans();
+            $data = array(
+                'response' => 'failed',
+                'message' => 'data gagal disimpan',
+            );
+        }
+
+        if($return_type == 'xml') {
+            header('Content-Type: text/xml');
+            $data = $this->set_data_xml_array($data);
+        } else {
+            header('Content-Type: application/json');
+            $data = json_encode($data);
+        }
+    }
+
+    die($data);
+}
+
+public function sub_insert_schedule_doctor($base, $passing_return = null) {
+		$this->homecare_api_log_start($base, 'insert_schedule_doctor');
+    $return_type = $passing_return ?: $this->get_var('return_type', 'json', 'txt');
+    $check_auth = $this->homecare_check_auth($base, $return_type);
+
+    if ($check_auth == false) {
+        $schedule_data = [];
+        $required = ['pid','did', 'weekday', 'start_hour', 'end_hour', 'start_minute', 'end_minute'];
+
+        foreach ($required as $field) {
+            $schedule_data[$field] = $this->get_var($field, '', 'string');
+            if (empty($schedule_data[$field])) {
+                die(json_encode(['response' => 'failed', 'message' => "Field $field is required"]));
+            }
+        }
+
+        $schedule_data['daily_room'] = $this->get_var('daily_room', '', 'string');
+        $schedule_data['kuota_jkn'] = $this->get_var('kuota_jkn', 0, 'string');
+        $schedule_data['kuota_non_jkn'] = $this->get_var('kuota_non_jkn', 0, 'string');
+        $schedule_data['is_vip'] = $this->get_var('is_vip', 'f', 'string');
+        $schedule_data['create_id'] = $this->get_var('create_id', 1, 'string');
+        $schedule_data['modify_id'] = $this->get_var('modify_id', 1, 'string');
+
+        // nilai numerik untuk query cek bentrok (dipaksa integer)
+        $sched_int = array();
+        foreach ($required as $field) {
+            $sched_int[$field] = intval($schedule_data[$field]);
+        }
+
+        $conflict_check = $base->dbGetOne("SELECT COUNT(dsid) FROM doctor_schedule
+            WHERE pid = {$sched_int['pid']}
+            AND did = {$sched_int['did']}
+            AND weekday = {$sched_int['weekday']}
+            AND ((start_hour * 60 + start_minute < {$sched_int['end_hour']} * 60 + {$sched_int['end_minute']})
+            AND (end_hour * 60 + end_minute > {$sched_int['start_hour']} * 60 + {$sched_int['start_minute']}))");
+
+        if ($conflict_check > 0) {
+            die(json_encode(['response' => 'failed', 'message' => 'Jadwal bertabrakan dengan jadwal yang sudah ada']));
+        }
+
+        $schedule_data['dsid'] = $base->dbGetOne("SELECT nextval('doctor_schedule_dsid_seq')");
+
+        $sql = "SELECT * FROM doctor_schedule WHERE 1=2";
+        $rs = $base->dbquery($sql);
+        $sqli = $base->db->getInsertSQL($rs, $schedule_data);
+        $ok = $base->dbquery($sqli);
+
+        if ($ok) {
+            $base->db->commitTrans();
+            $response = [
+                'response' => 'success',
+                'message' => 'Jadwal berhasil ditambahkan',
+                'dsid' => $schedule_data['dsid'],
+            ];
+        } else {
+            $base->db->rollBackTrans();
+            $response = [
+                'response' => 'failed',
+                'message' => 'Gagal menyimpan ke database',
+            ];
+        }
+    }
+
+    if ($return_type == 'xml') {
+        header('Content-Type: text/xml');
+        die($this->set_data_xml_array($response));
+    } else {
+        header('Content-Type: application/json');
+        die(json_encode($response));
+    }
+}
+
+public function sub_get_schedule_doctor_homecare($base, $passing_return = NULL) {
+		$this->homecare_api_log_start($base, 'get_schedule_doctor_homecare');
+
+    ob_start();
+    ob_clean();
+        $return_type = $passing_return ?: $this->get_var('return_type', 'json', 'txt');
+
+    $check_auth = $this->homecare_check_auth($base, $return_type);
+    if ($check_auth == false) {
+        $dsid = $this->get_var('dsid', '', 'txt');
+        $kode_dokter = $this->get_var('kode_dokter', '', 'txt');
+        $nama_dokter = $this->get_var('dokter', '', 'txt');
+        $kode_klinik = $this->get_var('klinik', '', 'txt');
+        $hari = $this->get_var('hari', '', 'txt');
+
+        // Filter Query
+        $w_dsid = $dsid ? " AND ds.dsid='{$dsid}'" : "";
+        $w_kode_dr = $nama_dokter ? " AND UPPER(p.name_real) LIKE UPPER('%{$nama_dokter}%')" : "";
+        $w_pid = $kode_dokter ? " AND p.pid = '{$kode_dokter}'" : "";
+        $w_kode_kl = $kode_klinik ? " AND UPPER(d.name_short) LIKE '%{$kode_klinik}%'" : "";
+        $w_hari = $hari ? " AND ds.weekday = '{$hari}'" : "";
+
+        // daftar departemen yang tidak ditampilkan (config hc_api_excl_did, pisahkan koma)
+        $excluded_did = preg_replace('/[^0-9,\-]/', '', $this->homecare_config($base, 'hc_api_excl_did', '384,374,323,376,377,378,375,29,66,67,18,304,311,303,308,309,340,310,307,306,302,54'));
+
+        // Query jadwal dokter
+        $sql_schedule_doctor = "
+            SELECT ds.dsid,
+                   (COALESCE(LPAD(ds.start_hour::VARCHAR,2,'0')) || ':' ||
+                    COALESCE(LPAD(ds.start_minute::VARCHAR,2,'0')) || ' s.d ' ||
+                    COALESCE(LPAD(ds.end_hour::VARCHAR,2,'0')) || ':' ||
+                    COALESCE(LPAD(ds.end_minute::VARCHAR,2,'0'))) as jadwal,
+                   d.did,
+                   d.name_short,
+                   p.pid,
+                   p.name_real,
+                   CASE ds.weekday
+                       WHEN 1 THEN 'Senin'
+                       WHEN 2 THEN 'Selasa'
+                       WHEN 3 THEN 'Rabu'
+                       WHEN 4 THEN 'Kamis'
+                       WHEN 5 THEN 'Jumat'
+                       WHEN 6 THEN 'Sabtu'
+                       ELSE 'Minggu'
+                   END as hari,
+                   ds.weekday
+            FROM person p
+            INNER JOIN emp e ON e.pid = p.pid
+            INNER JOIN doctor_schedule ds ON ds.pid = p.pid
+            INNER JOIN department d ON d.did = ds.did
+            WHERE e.is_discharged = 'f'
+                  {$w_dsid} {$w_kode_dr} {$w_kode_kl} {$w_hari} {$w_pid}
+                  AND ds.pid NOT IN (
+                      SELECT du.pid FROM doctor_unschedule du
+                      WHERE du.pid = ds.pid AND date(du.akhir) = date(now())
+                  )
+                  AND d.did NOT IN ({$excluded_did})
+            ORDER BY ds.weekday, d.name_short
+        ";
+
+        $rs_schedule_doctor = $base->dbQuery($sql_schedule_doctor);
+
+        $param = array('dsid', 'jadwal', 'did', 'name_short', 'pid', 'name_real', 'hari', 'weekday');
+
+        if ($return_type == 'xml') {
+            $data = $this->set_data_xml($rs_schedule_doctor, $param);
+        } else {
+            $data = $this->set_data_json($rs_schedule_doctor, $param, $passing_return);
+        }
+    }
+
+    if ($passing_return != '') {
+        return $data;
+    } else {
+        die($data);
+    }
+}
+
+public function sub_update_schedule_doctor($base, $passing_return = null) {
+		$this->homecare_api_log_start($base, 'update_schedule_doctor');
+    $return_type = $passing_return ? $passing_return : $this->get_var('return_type', 'json', 'txt');
+    $check_auth = $this->homecare_check_auth($base, $return_type);
+
+    if ($check_auth == false) {
+        // Pastikan dsid diberikan untuk update
+        $dsid = $this->get_var('dsid', 0, 'int');
+        if (empty($dsid)) {
+            die(json_encode(['response' => 'failed', 'message' => "Field dsid is required"]));
+        }
+
+        // Cek apakah jadwal dengan dsid ini ada di database
+        $existing = $base->dbGetOne("SELECT * FROM doctor_schedule WHERE dsid = {$dsid}");
+        if (!$existing) {
+            die(json_encode(['response' => 'failed', 'message' => "Jadwal tidak ditemukan"]));
+        }
+
+        // Ambil data dari request
+        $update_data = [];
+        $fields = [
+            'pid', 'did', 'weekday', 'start_hour', 'end_hour',
+            'start_minute', 'end_minute', 'daily_room',
+            'kuota_jkn', 'kuota_non_jkn', 'is_vip', 'modify_id'
+        ];
+
+        foreach ($fields as $field) {
+            if (isset($_REQUEST[$field])) {
+                $update_data[$field] = $this->get_var($field, '', 'string');
+            }
+        }
+
+        if (empty($update_data)) {
+            die(json_encode(['response' => 'failed', 'message' => "Tidak ada data yang diupdate"]));
+        }
+
+        // Validasi waktu jika jam atau menit diupdate
+        if (isset($update_data['start_hour']) || isset($update_data['end_hour'])) {
+            $required_time = ['start_hour', 'end_hour', 'start_minute', 'end_minute'];
+            foreach ($required_time as $field) {
+                if (!isset($update_data[$field]) && !isset($existing[$field])) {
+                    die(json_encode(['response' => 'failed', 'message' => "Field waktu lengkap diperlukan jika diupdate"]));
+                }
+            }
+        }
+
+        // Cek konflik jadwal
+        $pid = isset($update_data['pid']) ? intval($update_data['pid']) : $existing['pid'];
+        $did = isset($update_data['did']) ? intval($update_data['did']) : $existing['did'];
+        $weekday = isset($update_data['weekday']) ? intval($update_data['weekday']) : $existing['weekday'];
+
+        $start_hour = isset($update_data['start_hour']) ? $update_data['start_hour'] : $existing['start_hour'];
+        $start_minute = isset($update_data['start_minute']) ? $update_data['start_minute'] : $existing['start_minute'];
+        $end_hour = isset($update_data['end_hour']) ? $update_data['end_hour'] : $existing['end_hour'];
+        $end_minute = isset($update_data['end_minute']) ? $update_data['end_minute'] : $existing['end_minute'];
+
+        $start = ($start_hour * 60) + $start_minute;
+        $end = ($end_hour * 60) + $end_minute;
+
+        $conflict_check = $base->dbGetOne("SELECT COUNT(dsid) FROM doctor_schedule
+            WHERE pid = $pid
+            AND did = $did
+            AND weekday = $weekday
+            AND dsid != $dsid
+            AND (($start < (end_hour * 60 + end_minute))
+            AND ($end > (start_hour * 60 + start_minute)))");
+
+        if ($conflict_check > 0) {
+            die(json_encode(['response' => 'failed', 'message' => 'Jadwal bertabrakan dengan jadwal lain']));
+        }
+
+        // Update data ke database
+        $sql = "SELECT * FROM doctor_schedule WHERE dsid = {$dsid}";
+        $rs = $base->dbquery($sql);
+        $sqli = $base->db->getUpdateSQL($rs, $update_data);
+        $ok = $base->dbquery($sqli);
+
+        if ($ok) {
+            $base->db->commitTrans();
+            $response = [
+                'response' => 'success',
+                'message' => 'Jadwal berhasil diperbarui',
+                'dsid' => $dsid,
+            ];
+        } else {
+            $base->db->rollBackTrans();
+            $response = [
+                'response' => 'failed',
+                'message' => 'Gagal memperbarui jadwal',
+            ];
+        }
+    }
+
+    if ($return_type == 'xml') {
+        header('Content-Type: text/xml');
+        die($this->set_data_xml_array($response));
+    } else {
+        header('Content-Type: application/json');
+        die(json_encode($response));
+    }
+}
+
+
+public function sub_get_list_paket_homecare($base, $passing_return = NULL) {
+		$this->homecare_api_log_start($base, 'get_list_paket_homecare');
+    if($passing_return != '') {
+        $return_type = $passing_return;
+    } else {
+        $return_type = $this->get_var('return_type', 'json', 'txt');
+    }
+
+    $check_auth = $this->homecare_check_auth($base, $return_type);
+
+    if($check_auth == false) {
+        // paket yang ditampilkan (config hc_api_prid_list, pisahkan koma)
+        $prid_list = preg_replace('/[^0-9,]/', '', $this->homecare_config($base, 'hc_api_prid_list', '180,181,183'));
+        // Query untuk mendapatkan paket dengan total harga
+        $sql = "SELECT
+                    p.prid,
+                    p.paket_nama,
+                    COALESCE(SUM(d.sales_rs + d.cost_dr + d.cost_jp), 0) AS total_harga
+                FROM paket_rawat p
+                LEFT JOIN paket_rawat_detail d ON p.prid = d.prid
+                                WHERE p.prid IN ({$prid_list})
+                GROUP BY p.prid, p.paket_nama
+                ORDER BY p.paket_nama";
+
+        $rs = $base->dbQuery($sql);
+
+        $param = array('prid', 'paket_nama', 'total_harga');
+
+        if($return_type == 'xml') {
+            $data = $this->set_data_xml($rs, $param);
+        } else {
+            $data = $this->set_data_json($rs, $param);
+        }
+    }
+
+    if($passing_return != '') {
+        return $data;
+    } else {
+        die($data);
+    }
+}
+
+
+public function sub_get_detail_paket_homecare($base, $passing_return = NULL) {
+		$this->homecare_api_log_start($base, 'get_detail_paket_homecare');
+    if($passing_return != '') {
+        $return_type = $passing_return;
+    } else {
+        $return_type = $this->get_var('return_type', 'json', 'txt');
+    }
+
+    $check_auth = $this->homecare_check_auth($base, $return_type);
+
+    if($check_auth == false) {
+        $prid = $this->get_var('prid', 0, 'int');
+
+        // Query detail paket dengan breakdown harga
+        $sql = "SELECT
+                    p.prid,
+                    p.paket_nama,
+                    d.item_text
+                FROM paket_rawat p
+                LEFT JOIN paket_rawat_detail d ON p.prid = d.prid
+                WHERE p.prid = ".$prid."
+                ORDER BY d.item_text";
+
+        $rs = $base->dbQuery($sql);
+
+        // Hitung total
+        $total_sql = "SELECT
+                        COALESCE(SUM(sales_rs + cost_dr + cost_jp), 0) AS total_harga
+                      FROM paket_rawat_detail
+                      WHERE prid = ".$prid;
+        $total = $base->dbGetOne($total_sql);
+
+        // Format output
+        $output = array();
+        while(!$rs->EOF) {
+            $output[] = $rs->fields;
+            $rs->MoveNext();
+        }
+
+        $data = array(
+            'paket' => $output,
+            'total_harga' => $total
+        );
+
+        if($return_type == 'xml') {
+            header('Content-Type: text/xml');
+            $data = $this->array_to_xml($data, new SimpleXMLElement('<root/>'));
+        } else {
+            header('Content-Type: application/json');
+            $data = json_encode($data);
+        }
+    }
+
+    if($passing_return != '') {
+        return $data;
+    } else {
+        die($data);
+    }
+}
+
+    // add by man
+    public function sub_homecare_nurse_register($base)
+    {
+		$this->homecare_api_log_start($base, 'homecare_nurse_register');
+		$hc_user_id = intval($this->homecare_config($base, 'hc_api_user_id', -845));
+		$hc_nurse_did = intval($this->homecare_config($base, 'hc_api_nurse_did', 161));
+		$this->homecare_check_auth($base, 'json');
+        header('Content-Type: application/json');
+
+        $act = $this->get_var('act', '', 'txt');
+        $pid = $this->get_var('pid', 0, 'int');
+
+
+        if ($act === 'insert') {
+                            $msg = $this->_validate_required(['sex' => 'Jenis Kelamin', 'name_real' => 'Nama Lengkap', 'birth_place' => 'Tempat Lahir', 'expire_date' => 'Tanggal Kadaluarsa SIP', 'str' => 'STR', 'expire_date_str' => 'Tanggal Kadaluarsa STR', 'nurse_id' => 'NO ID Keterangan Pekerjaan', 'join_bdate' => 'tgl masuk', 'join_bmonth' => 'bulan masuk', 'join_byear' => 'tahun masuk']);
+                if ($msg != '') {
+                        echo json_encode(["status" => "error", "message" => $msg]);
+                        return;
+                }
+        // INSERT
+//  echo 'here';
+//  exit;
+            loadclass('modules.doctor');
+            $newpid = doctor::get_next_doctor_id($base);
+                $record = [
+                    'pid' => $newpid,
+                    'name_family'     => $this->get_var('name_family','','txt'),
+                    'name_marga'      => ($this->get_var('name_marga', '', 'string') == '') ? 'null' : $this->get_var('name_marga', '', 'string'),
+                    'name_real'       => $this->get_var('name_real','','txt'),
+                    'birth_place'     => $this->get_var('birth_place','','txt'),
+                    'date_birth'      => "{$this->get_var('byear', '', 'string')}-{$this->get_var('bmonth', '', 'string')}-{$this->get_var('bdate', '', 'string')}",
+                    'sex'             => $this->get_var('sex', '', 'string'),
+                    'addr_str'        => $this->get_var('addr_str','','txt'),
+                    'job'             => $this->get_var('job','','txt'),
+                    'addr_zip'        => $this->get_var('addr_zip', '', 'string'),
+                    'kelurahan'       => $this->get_var('kelurahan', '', 'string'),
+                    'kecamatan'       => $this->get_var('kecamatan', '', 'string'),
+                    'kabupaten'       => $this->get_var('kabupaten', '', 'string'),
+                    'addr_province'   => $this->get_var('addr_prov', '', 'string'),
+                    'citizenship'     => $this->get_var('citizenship', '', 'string'),
+                    'ph_code'         => $this->get_var('ph_code', '', 'string'),
+                    'ph_nr'           => $this->get_var('ph_nr', '', 'string'),
+                    'office_ph_code'  => $this->get_var('oph_code', '', 'string'),
+                    'office_ph_nr'    => $this->get_var('oph_nr', '', 'string'),
+                    'mobile_nr'       => $this->get_var('mobile_nr', '', 'string'),
+                    'office_addr'     => $this->get_var('off_addr', '', 'string'),
+                    'last_education'  => $this->get_var('last_edu', '', 'string'),
+                    'nat_id_nr'       => $this->get_var('nat_idnr', '', 'string'),
+                    'religion'        => $this->get_var('religion', '', 'string'),
+                    'is_nurse'        => $this->get_var('is_nurse', '', 'string'),
+                    'is_apoteker'     => $this->get_var('is_apoteker', 'f', 'txt'),
+                    'user_name'       => $this->get_var('user_name', '', 'string'),
+                    'pass'            => $this->get_var('pass', '', 'string'),
+                    'nurse_dept'      => $this->get_var('nurse_dept', '', 'string'),
+                    'sip'             => $this->get_var('sip', '', 'string'),
+                    'str'             => $this->get_var('str', '', 'string'),
+                    'expire_date'     => $this->get_var('expire_date', '', 'string'),
+                    'modify_id'       => $_SESSION['userdata']->login_id,
+                    'is_emp'          => 't' // default
+                ];
+
+                $record2 = [
+                    'pid' => $newpid,
+                    'short_id'           => $this->get_var('short_id', '', 'string'),
+                    'job_function_title' => $this->get_var('job_function_title', '', 'string'),
+                    'sip'                => $this->get_var('sip', '', 'string'),
+                    'str'                => $this->get_var('str', '', 'string'),
+                    'expire_date'        => $this->get_var('expire_date', '', 'string'),
+                    'expire_date_str'    => $this->get_var('expire_date_str', '', 'string'),
+                    'contract_class'     => $this->get_var('contract_class', '', 'string'),
+                    'nik'                => $this->get_var('nik', '', 'string'),
+                    'nomor_dokter'       => $this->get_var('nurse_id', '', 'string')
+                ];
+
+                // Join Date
+                if ($this->get_var('join_byear', '', 'string') != '') {
+                    $record2['date_join'] = "{$this->get_var('join_byear', '', 'string')}-{$this->get_var('join_bmonth', '', 'string')}-{$this->get_var('join_bdate', '', 'string')}";
+                } else {
+                    $record2['date_join'] = '';
+                }
+
+                // Exit Date
+                if ($this->get_var('exit_byear', '', 'string') != '') {
+                    $record2['date_exit'] = "{$this->get_var('exit_byear', '', 'string')}-{$this->get_var('exit_bmonth', '', 'string')}-{$this->get_var('exit_bdate', '', 'string')}";
+                } else {
+                    $record2['date_exit'] = '';
+                }
+
+                // Contract Start
+                if ($this->get_var('con_start_byear', '', 'string') != '') {
+                    $record2['contract_start'] = "{$this->get_var('con_start_byear', '', 'string')}-{$this->get_var('con_start_bmonth', '', 'string')}-{$this->get_var('con_start_bdate', '', 'string')}";
+                } else {
+                    $record2['contract_start'] = '';
+                }
+
+                // Contract End
+                if ($this->get_var('con_end_byear', '', 'string') != '') {
+                    $record2['contract_end'] = "{$this->get_var('con_end_byear', '', 'string')}-{$this->get_var('con_end_bmonth', '', 'string')}-{$this->get_var('con_end_bdate', '', 'string')}";
+                } else {
+                    $record2['contract_end'] = '';
+                }
+
+
+
+
+
+            $base->db->beginTrans();
+        // Mulai transaksi
+    try {
+            // INSERT ke person
+            $sql = "SELECT * FROM person WHERE pid= -1";
+        $rs = $base->dbquery($sql);
+        $sql = $base->db->GetInsertSQL($rs, $record);
+        $insert_person = $base->dbquery($sql);
+
+            if (!$insert_person) {
+                throw new Exception("Gagal insert person");
+            }
+
+            // INSERT ke emp
+            $rs2 = $base->db->Execute("SELECT * FROM emp WHERE empid = -1");
+            $sql2 = $base->db->GetInsertSQL($rs2, $record2);
+            $insert_emp = $base->dbquery($sql2);
+
+            if (!$insert_emp) {
+                throw new Exception("Gagal insert emp");
+            }
+
+            $empid = $base->dbGetOne("SELECT currval('emp_empid_seq')");
+
+            // INSERT ke doctor_dept (did dari config hc_api_nurse_did, default 161)
+            $rec_dept = [
+                'empid' => $empid,
+                'did' => $hc_nurse_did
+            ];
+            $rs3 = $base->db->Execute("SELECT * FROM doctor_dept WHERE 1=2");
+            $sql3 = $base->db->GetInsertSQL($rs3, $rec_dept);
+            $insert_dept = $base->dbquery($sql3);
+
+            if (!$insert_dept) {
+                throw new Exception("Gagal insert doctor_dept");
+            }
+
+
+    // Jika semua sukses, commit transaksi
+    $base->db->commitTrans();
+    echo json_encode([
+        "status" => "success",
+        "message" => "Data Berhasil Disimpan",
+        "pid" => $newpid
+    ]);
+    exit;
+    return;
+
+} catch (Exception $e) {
+    // Jika error, rollback transaksi
+    $base->db->rollBackTrans();
+    echo json_encode([
+        "status" => "error",
+        "message" => $e->getMessage()
+    ]);
+    exit;
+    return;
+}
+
+
+
+
+        } elseif ($act === 'update') {
+            if (!$pid) {
+                echo json_encode(["status" => "error", "message" => "PID diperlukan untuk update"]);
+                return;
+            }
+                $record = [
+                    //'pid' => $newpid,
+                    'name_family'     => $this->get_var('name_family','','txt'),
+                    'name_marga'      => ($this->get_var('name_marga', '', 'string') == '') ? 'null' : $this->get_var('name_marga', '', 'string'),
+                    'name_real'       => $this->get_var('name_real','','txt'),
+                    'birth_place'     => $this->get_var('birth_place','','txt'),
+                    'date_birth'      => "{$this->get_var('byear', '', 'string')}-{$this->get_var('bmonth', '', 'string')}-{$this->get_var('bdate', '', 'string')}",
+                    'sex'             => $this->get_var('sex', '', 'string'),
+                    'addr_str'        => $this->get_var('addr_str','','txt'),
+                    'job'             => $this->get_var('job','','txt'),
+                    'addr_zip'        => $this->get_var('addr_zip', '', 'string'),
+                    'kelurahan'       => $this->get_var('kelurahan', '', 'string'),
+                    'kecamatan'       => $this->get_var('kecamatan', '', 'string'),
+                    'kabupaten'       => $this->get_var('kabupaten', '', 'string'),
+                    'addr_province'   => $this->get_var('addr_prov', '', 'string'),
+                    'citizenship'     => $this->get_var('citizenship', '', 'string'),
+                    'ph_code'         => $this->get_var('ph_code', '', 'string'),
+                    'ph_nr'           => $this->get_var('ph_nr', '', 'string'),
+                    'office_ph_code'  => $this->get_var('oph_code', '', 'string'),
+                    'office_ph_nr'    => $this->get_var('oph_nr', '', 'string'),
+                    'mobile_nr'       => $this->get_var('mobile_nr', '', 'string'),
+                    'office_addr'     => $this->get_var('off_addr', '', 'string'),
+                    'last_education'  => $this->get_var('last_edu', '', 'string'),
+                    'nat_id_nr'       => $this->get_var('nat_idnr', '', 'string'),
+                    'religion'        => $this->get_var('religion', '', 'string'),
+                    'is_nurse'        => $this->get_var('is_nurse', '', 'string'),
+                    'is_apoteker'     => $this->get_var('is_apoteker', 'f', 'txt'),
+                    'user_name'       => $this->get_var('user_name', '', 'string'),
+                    'pass'            => $this->get_var('pass', '', 'string'),
+                    'nurse_dept'      => $this->get_var('nurse_dept', '', 'string'),
+                    'sip'             => $this->get_var('sip', '', 'string'),
+                    'str'             => $this->get_var('str', '', 'string'),
+                    'expire_date'     => $this->get_var('expire_date', '', 'string'),
+                    'modify_id'       => $_SESSION['userdata']->login_id,
+                    'is_emp'          => 't' // default
+                ];
+
+            $record2 = [
+                'modify_id' => $hc_user_id
+            ];
+
+            $base->db->beginTrans();
+
+            $rs = $base->db->Execute("SELECT * FROM person WHERE pid = '$pid'");
+            $sql = $base->db->GetUpdateSQL($rs, $record);
+            $base->dbquery($sql);
+
+            $rs2 = $base->db->Execute("SELECT * FROM emp WHERE pid = '$pid'");
+            $sql2 = $base->db->GetUpdateSQL($rs2, $record2);
+            $base->dbquery($sql2);
+
+            $empid = $base->dbGetOne("SELECT empid FROM emp WHERE pid = '$pid'");
+
+            $base->dbquery("DELETE FROM doctor_dept WHERE empid='$empid'");
+            $rec_dept = ['empid' => $empid, 'did' => $hc_nurse_did]; // config hc_api_nurse_did
+            $rs3 = $base->db->Execute("SELECT * FROM doctor_dept WHERE 1=2");
+            $sql3 = $base->db->GetInsertSQL($rs3, $rec_dept);
+            $base->dbquery($sql3);
+
+            $base->db->commitTrans();
+            echo json_encode(["status" => "success", "message" => "Data berhasil diperbarui"]);
+
+        } elseif ($act === 'delete') {
+            if (!$pid) {
+                echo json_encode(["status" => "error", "message" => "PID diperlukan untuk delete"]);
+                return;
+            }
+
+            $sql = "DELETE FROM person WHERE pid = '$pid'";
+            $delete = $base->dbquery($sql);
+
+            if ($delete) {
+                echo json_encode(["status" => "success", "message" => "Data berhasil dihapus"]);
+            } else {
+                echo json_encode(["status" => "error", "message" => "Gagal menghapus data"]);
+            }
+    } elseif ($act == 'show') {
+        $sql = " SELECT
+              a.name_real,a.name_marga,a.pid,b.short_id,a.ph_code,a.ph_nr,a.mobile_nr,
+              a.sex,b.job_function_title,b.ir_code,b.date_join,b.is_discharged,a.is_nurse, b.empid, a.esign_certified
+            FROM person a,emp b
+        WHERE a.pid=b.pid AND (a.is_nurse='t' OR a.is_emp='t') AND a.is_doctor is not true  AND b.is_discharged='f'";
+
+        $rs = $base->dbquery($sql);
+        $list = [];
+        while (!$rs->EOF) {
+                $row = [];
+
+             foreach ($rs->fields as $key => $value) {
+                    //$row[$key] = $value;
+                if (!is_int($key)) { // hanya ambil key berbentuk nama kolom, bukan angka
+                        $row[$key] = $value;
+                    }
+            }
+
+                $list[] = $row;
+                $rs->MoveNext();
+        }
+
+        // Contoh output JSON (untuk debug)
+        echo json_encode($list, JSON_PRETTY_PRINT);
+    } else {
+            return json_encode(["status" => "error", "message" => "Aksi tidak dikenali"]);
+        }
+        exit;
+    }
+
+    public function sub_detail_item_pr($base){
+		$this->homecare_api_log_start($base, 'detail_item_pr');
+        $data_json = json_decode(file_get_contents("php://input"), true);
+        if (!is_array($data_json) || empty($data_json)) {
+            $data_json = $_POST;
+        }
+        foreach($data_json as $key => $data){
+            $this->Q[$key] = $data;
+        }
+
+        $return_type = $this->get_var('return_type', 'json', 'txt');
+        $check_auth = $this->homecare_check_auth($base, $return_type);
+
+        if($check_auth == false) {
+            try{
+                $validate = $this->_validasi_mandatory_request(array(
+                    'nomorpr' => 'required|array',
+                ));
+
+                if($validate['error'] == true){
+                    header('Content-Type: application/json');
+                    die(json_encode(['response' => 'failed', 'message' => $validate['message']]));
+                }
+
+                $nomorpr_req = $this->get_var('nomorpr', array(), 'string');
+
+                $clean_nomorpr = array();
+                foreach($nomorpr_req as $pr){
+                    $clean_nomorpr[] = str_replace("'", "''", trim($pr));
+                }
+                $imp_nomorpr = "'" . implode("','", $clean_nomorpr) . "'";
+
+                $sql = "SELECT aa.nomorpr, g.is_fixed_asset, a.status_item, d.is_oot, d.is_askes, a.kode_supp_app, a.nomorpr_d,
+                            a.apidd, a.apid, a.jumlah_app, sum(COALESCE(b.banyak,0)) AS jumlah_po,
+                            (a.jumlah_app - sum(COALESCE(b.banyak,0))) AS jum_belum, a.satuan_app AS kode_satuan,
+                            a.harga_app AS harga, a.discount_app AS diskon, a.disc_persen_app, a.kode_brg,
+                            (CASE WHEN d.nama_brg IS NULL THEN h.nama_barang ELSE d.nama_brg END) AS nama_brg,
+                            c.approval_date, g.is_consignee AS konsinyasi,
+                            COALESCE(su.nama_supp,'') AS nama_supp, su.duedate
+                        FROM approval_proses_d a
+                            INNER JOIN approval_proses aa ON a.apid = aa.apid
+                            INNER JOIN spb_gudang_kecil ab ON aa.nomorpr = ab.kode_spbgk
+                            LEFT JOIN (SELECT bb.nomorpr_d, SUM(bb.banyak) AS banyak
+                                FROM spb_gudang_besar_d bb
+                                INNER JOIN spb_gudang_besar bc ON bb.po_id = bc.po_id AND bc.is_reject IS NOT TRUE
+                                GROUP BY bb.nomorpr_d) b ON a.nomorpr_d = b.nomorpr_d
+                            LEFT JOIN mst_supplier su ON (a.kode_supp_app = su.kode_supp)
+                            INNER JOIN approval_proses c ON (a.apid = c.apid AND c.is_proccesed_all = TRUE)
+                            LEFT JOIN mst_barang d ON d.kode_brg = a.kode_brg
+                            LEFT JOIN mst_kel_brg g ON (d.kel_brg = g.kel_brg)
+                            INNER JOIN spb_gudang_kecil_d h ON h.kode_spbgk_d = a.nomorpr_d
+                            INNER JOIN spb_gudang_kecil i ON i.kode_po = h.kode_po
+                        WHERE 1=1 AND NOT(h.is_approve AND COALESCE(h.stop_id, 0) <> 0)
+                            AND aa.nomorpr IN ($imp_nomorpr) AND a.apidd_app_type='-1a'
+                        GROUP BY aa.nomorpr, a.nomorpr_d, a.apidd, a.apid, a.apidd_app_type, a.jumlah_app,
+                            d.is_oot, d.is_askes, a.satuan_app, a.harga_app, a.discount_app,
+                            a.disc_persen_app, a.kode_brg, d.kode_brg,
+                            (CASE WHEN d.nama_brg IS NULL THEN h.nama_barang ELSE d.nama_brg END),
+                            a.kode_supp_app, c.approval_date, g.is_consignee, d.kode_golbrg, d.kel_brg,
+                            COALESCE(su.nama_supp,''), su.duedate, c.total_app, g.is_fixed_asset, a.status_item
+                        ORDER BY aa.nomorpr, c.approval_date DESC";
+
+                $rs = $base->dbQuery($sql);
+
+                $result = array();
+                while(!$rs->EOF){
+                    $nomorpr   = $rs->fields['nomorpr'];
+                    $jum_app   = $rs->fields['jumlah_app'];
+                    $jum_telah = $rs->fields['jumlah_po'];
+                    $jum_belum = $jum_app - $jum_telah;
+                    $disc      = ($rs->fields['harga'] != 0) ? (floatval($rs->fields['diskon']) / floatval($rs->fields['harga'])) * 100 : 0;
+
+                    if($rs->fields['status_item'] == '1'){
+                        $status_item = 'CITO';
+                    } elseif($rs->fields['status_item'] == '2'){
+                        $status_item = 'Reguler';
+                    } else {
+                        $status_item = '';
+                    }
+
+                    $result[$nomorpr][] = array(
+                        'supp'            => $rs->fields['nama_supp'],
+                        'kdsupp'          => $rs->fields['kode_supp_app'],
+                        'apidd'           => $rs->fields['apidd'],
+                        'nomorpr_d'       => $rs->fields['nomorpr_d'],
+                        'konsinyasi'      => $rs->fields['konsinyasi'],
+                        'kode_brg'        => $rs->fields['kode_brg'],
+                        'item'            => $rs->fields['nama_brg'] . ($status_item != '' ? ' (' . $status_item . ')' : ''),
+                        'kode_sat'        => $rs->fields['kode_satuan'],
+                        'jml_belum_order' => $jum_belum,
+                        'harga'           => $rs->fields['harga'],
+                        'harga_curr'      => floatval($rs->fields['harga']),
+                        'disc'            => (($rs->fields['diskon'] != 0) && ($rs->fields['disc_persen_app'] == 0)) ? number_format($disc, 2, '.', '') : $rs->fields['disc_persen_app'],
+                        'diskon_curr'     => floatval($rs->fields['diskon']),
+                        'diskon_rp'       => $rs->fields['diskon'],
+                        'duedate'         => $rs->fields['duedate'],
+                        'tgl'             => ($rs->fields['approval_date'] == '') ? '' : date('d-m-Y', strtotime($rs->fields['approval_date'])),
+                        'jml_app'         => ($jum_app == '') ? 0 : $jum_app,
+                        'jml_telah_order' => ($jum_telah == '') ? 0 : $jum_telah,
+                    );
+
+                    $rs->moveNext();
+                }
+
+                header('Content-Type: application/json');
+                die(json_encode(['response' => 'success', 'data' => $result]));
+
+            } catch (Exception $e){
+                header('Content-Type: application/json');
+                die(json_encode(['response' => 'failed', 'message' => 'Server internal error.']));
+            }
+        }
+    }
+	// Bridging_Homecare[AI] END
+
 }
 
 ?>

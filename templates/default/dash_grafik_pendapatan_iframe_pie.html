@@ -1,0 +1,44 @@
+<!-- START dash_grafik_pendapatan_iframe_pie.html -->
+<!-- AO-247705-TC107240-_WebShell_High__SI_Management[AI] START -->
+
+<style>
+	body { padding: 0; margin: 0; background:#F7F7F7 }
+</style>
+
+<div class="container" style="padding: 0px;">
+<div class="form_tampil">
+		<div id="div_chart0" >Retrieving Data please wait...</div>
+</div>
+</div>
+
+<script>
+
+FusionCharts.setCurrentRenderer('javascript');
+
+//first time render ===============
+function mygen_chart(tipe,chartid,w,h,mydataurl,m1,m2,y,poli,kosong){
+	var class_chart0 = new FusionCharts("assets/dash/FusionChartsSuiteEval/FusionCharts XT/Charts/"+tipe, "classid_"+chartid, w, h, "0", "1");
+	if(kosong=='t'){
+		class_chart0.setDataXML("<chart></chart>");
+		class_chart0.render("div_"+chartid);
+	}else{
+		$.post(mydataurl,{m1:m1,m2:m2,y:y,poli:poli },
+			function(data) {
+				var hasil = $.evalJSON(data);
+				if(hasil[0].status=='1'){
+					class_chart0.setDataXML(hasil[1].chart0);
+					class_chart0.render("div_"+chartid);
+				}
+			}
+		);
+	}
+	if( navigator.userAgent.search(/MSIE/)<0 && !isJSRenderer(class_chart0) )
+	FusionCharts.printManager.enabled(true);
+}
+
+//inisialisasi pie chart
+mygen_chart('Pie3D.swf','chart0','98%',250,'{URL}',{m1},{m2},{y},'{poli}','f');
+
+</script>
+<!-- AO-247705-TC107240-_WebShell_High__SI_Management[AI] END -->
+<!-- END dash_grafik_pendapatan_iframe_pie.html -->

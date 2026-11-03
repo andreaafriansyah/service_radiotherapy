@@ -12,6 +12,9 @@
     $(document).ready(function() {
         $('.pilih_coa').select2();
         $('#dgid').select2();
+        // BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+        $('#mteocid').select2();
+        // BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
     });
 </script>
 
@@ -130,7 +133,7 @@
                     </span>
               </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="sxt">
               <div>
                   <label>{{Active / Inactive}}</label>
                     <span>
@@ -138,6 +141,25 @@
                     </span>
               </div>
             </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Dept. SatuSehat}}</label>
+                    <span>
+                        {CBTIPEPOLI}
+                    </span>
+                </div>
+            </fieldset>
+             <!-- BG-238784-Penyesuaian_EOC_di_site_POC[AI] START -->
+            <fieldset class="thd">
+                <div>
+                    <label>{{Episode of Care}}</label>
+                    <span>
+                        {CB_EOC}
+                    </span>
+                </div>
+            </fieldset>
+            <!-- BG-238784-Penyesuaian_EOC_di_site_POC[AI] END -->
+            <div class="clear-fix"></div>
             <fieldset class="thd">
               <div>
                     <label>{{Report Medis}}</label>
@@ -201,17 +223,18 @@
       var mytypes_cogs  = $("select[name^='mytypecogs[']");
       var cek = true;
 
-      /*$.each(mytypes, function(){
+      $.each(mytypes, function(){
+  
+	if (this.name === 'mytype[bahp_in]' || this.name === 'mytype[bahp_out]') {
+     	   return true; // lanjut ke element berikutnya
+    	}
+
         if ( !this.value ) { 
-		if(this.name == 'mytype[bahp_in]' || this.name == 'mytype[bahp_out]'){
-			return true;
-		}else{
-          	cek = false;	
-          	alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
-          	return false;
-	}
+          cek = false;
+          alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
+          return false;
         }
-      });*/
+      });
 
       $.each(mytypes_cogs, function(){
         if ( !this.value ) { 
@@ -222,7 +245,7 @@
       });
 
       return cek;
-    }
+    } 
 
     function cek_khusus()
     {

@@ -472,7 +472,7 @@ class report_ar extends Keuangan
 		
 		$mydate1 = $this->get_var('mydate1',date("d-m-Y"));
 		$mydate2 = $this->get_var('mydate2',date("d-m-Y"));
-    	$coaid = $this->get_var('coaid');
+    		$coaid = $this->get_var('coaid');
 
 	    $sql_combo_coa_piutang = "SELECT * FROM (
 	                              SELECT b.coacode || ' - ' || b.coaname as coaname, b.coaid FROM gl_coa b WHERE b.default_account='C_RECEIVABLE_ACCT_COMPANY'
@@ -509,6 +509,12 @@ class report_ar extends Keuangan
 			
 			$mydatesql1 = $mydatex1[2].'-'.$mydatex1[1].'-'.$mydatex1[0];
 			$mydatesql2 = $mydatex2[2].'-'.$mydatex2[1].'-'.$mydatex2[0];
+
+			$filter = array(
+				'coaid' => $coaid,
+				'tgl_1' => $mydatesql1,
+				'tgl_2' => $mydatesql2
+			);
 
 			if($ftid != '')
 			{
@@ -579,8 +585,8 @@ class report_ar extends Keuangan
 			//echo '<pre>'.$sql.'</pre>';			
 			$rs = $base->dbquery($sql);
 
-			if ($this->S['userdata']->pid == 1 && $is_rekap && $is_excel) return $this->_export_excel_rep_proses_inv_rekap($base, $rs);
-			else if ($this->S['userdata']->pid == 1 && $is_excel) return $this->_export_excel_rep_proses_inv($base, $rs);
+			if ($this->S['userdata']->pid == 1 && $is_rekap && $is_excel) return $this->_export_excel_rep_proses_inv_rekap($base, $rs, $filter);
+			else if ($this->S['userdata']->pid == 1 && $is_excel) return $this->_export_excel_rep_proses_inv($base, $rs, $filter);
 			
 			$i = 1;	$subtotal = 0; $total = 0;
 			$tpl->defineDynamicBlock('row');
@@ -3769,6 +3775,13 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
         if($ifirm_id !=''){
             $addsql = "AND d.coid = ".$ifirm_id."";
         }
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($this->get_var('xls') != 't') ?  $header_print : '',
+	  'header_excel' => ($this->get_var('xls') == 't') ? $header_excel : '',
+        ));
       
 		$mydatex1 = explode('-',$tgl1);
 		$mydatex2 = explode('-',$tgl2);
@@ -3843,7 +3856,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 				
 				if ($gltid != $rs->fields['gltid'] AND $rs->fields['gttid_type']=='1') {
 				    
-					$perusahaan = "<tr style='font-family: Calibri;font-size:10pt;font-weight: bold;black: white;background: #d1d1d1;'><td colspan='5'><b>".$rs->fields['ifirm_name']."</b></td><td>&nbsp;</td></tr>";
+					$perusahaan = "<tr style='font-weight: bold;black: white;background: #d1d1d1;'><td colspan='5'><b>".$rs->fields['ifirm_name']."</b></td><td>&nbsp;</td></tr>";
                     
 				}else {
 					$perusahaan = "";
@@ -4231,6 +4244,14 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 		$ftid 				= $this->get_var('ftid');
 		$print 				= $this->get_var('prn');
 
+		$header_print = $this->temp_kop_surat($base);
+                $header_excel = $this->temp_kop_excel($base);
+                $tpl->assign(array(
+                        'header_print' => ($is_excel) ? $header_print : '',
+                        'header_excel' => ($is_excel) ? $header_excel : '',
+                        'PERIODE' => 'Periode: sampai dengan tanggal: '.$tgl1,
+                ));
+
     if ($firm_member) $addSql = $firm_member !='' ? "AND f.coid = ".$firm_member : "";
     else $addSql = $ifirm_id !='' ? "AND f.coid = ".$ifirm_id : "";
 
@@ -4361,11 +4382,11 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 					$ifirmg_lama = $group_firm;
 			    $ifirmg_id = $rs->fields['ifirmg_id'];
 			    $group_firm = $rs->fields['group_firm'];
-					$group = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$group_firm</b></td></tr>";
+					$group = "<tr style='font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$group_firm</b></td></tr>";
 
 					if ($ng != 1)
           {
-              $sbtotal_group = "<tr style='font-family: Calibri; font-size: 10pt;'>
+              $sbtotal_group = "<tr>
               										<td style='text-align: right;' colspan='5'><b>Total $ifirmg_lama :</b></td>
               										<td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag_group)."</b></td>
 	                                <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar_group)."</b></td>
@@ -4392,11 +4413,11 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 			    $ifirmnm_lama = $ifirm_name;
 			    $ifirmid = $rs->fields['coid'];
 			    $ifirm_name = $rs->fields['ifirm_name'];
-					$perusahaan = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$ifirm_name</b></td></tr>";
+					$perusahaan = "<tr style='font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$ifirm_name</b></td></tr>";
 					
           if ($nx != 1)
           {
-            $sbtotal = "<tr style='font-family: Calibri; font-size: 10pt;background-color:".$color.";'>
+            $sbtotal = "<tr style='background-color:".$color.";'>
             							<td style='text-align: right;' colspan='5'><b>Total $ifirmnm_lama :</b></td>
                           <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag)."</b></td>
                           <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar)."</b></td>
@@ -4486,7 +4507,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 				$rs->MoveNext();
 			}
 
-      $sbtotal_l .= "<tr style='font-family: Calibri; font-size: 10pt;background-color:".$color_ifirm[$coid].";'>
+      $sbtotal_l .= "<tr style='background-color:".$color_ifirm[$coid].";'>
       									<td style='text-align: right;' colspan='4'><b>Total $ifirm_name :</b></td>
                         <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag)."</b></td>
                         <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar)."</b></td>
@@ -4499,7 +4520,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
                         <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_row)."</b></td>
 										</tr>";
 
-			$sbtotal_l_group .= "<tr style='font-family: Calibri; font-size: 10pt;'>
+			$sbtotal_l_group .= "<tr>
 															<td style='text-align: right;' colspan='4'><b>Total $group_firm :</b></td>
 															<td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag_group)."</b></td>
                               <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar_group)."</b></td>
@@ -4769,21 +4790,52 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
         $this->tpl = $tpl;
 	} /*}}}*/
 
-	function _export_excel_rep_proses_inv($base, $rs) /*{{{*/
+	function _export_excel_rep_proses_inv($base, $rs, $filter) /*{{{*/
 	{
 		$dp = new dateparse;
+
+		$coaid = $filter['coaid'];
+                $tgl_1 = $filter['tgl_1'];
+                $tgl_2 = $filter['tgl_2'];
+                $coa = $base->dbGetOne("SELECT coacode || ' - ' || coaname FROM gl_coa where coaid = $coaid");
 
 		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
 		$spreadsheet = new PHPExcel();
 		$sheet = $spreadsheet->getActiveSheet();
-
+		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
 		$sheet->getDefaultRowDimension()->setRowHeight(20);
-		$sheet->setCellValue('A1', 'Laporan Piutang Pasien Instansi Proses Invoice');
+		$sheet->setCellValue('A1', $rs_name);	
 		$sheet->getStyle('A1')->getFont()->applyFromArray(array(
 			'bold' => true,
-			'size' => 12,
+			'size' => 15,
+		        'name' => 'Tw Cen MT',		
 		));
 		$sheet->mergeCells('A1:F1');
+
+		$sheet->setCellValue('A2', 'Laporan Piutang Pasien Instansi Proses Invoice');
+                $sheet->getStyle('A2')->getFont()->applyFromArray(array(
+                        'bold' => true,
+                        'size' => 13,
+                        'name' => 'Tw Cen MT',
+                ));
+		$sheet->mergeCells('A2:F2');
+
+		$sheet->getDefaultRowDimension()->setRowHeight(20);
+                $sheet->setCellValue('A3', 'COA PIUTANG PERAWATAN : ' . $coa);
+                $sheet->getStyle('A3')->getFont()->applyFromArray(array(
+                        'bold' => true,
+                        'size' => 13,
+                        'name' => 'Tw Cen MT',
+                ));
+                $sheet->mergeCells('A3:F3');
+
+                $sheet->getDefaultRowDimension()->setRowHeight(20);
+                $sheet->setCellValue('A4', 'PERIODE ' . $tgl_1 . ' - ' . $tgl_2);
+                $sheet->getStyle('A4')->getFont()->applyFromArray(array(
+                        'bold' => true,
+                        'size' => 11,
+                        'name' => 'Tw Cen MT',
+                ));
 
 		$header = array(
 			'No',
@@ -4793,10 +4845,14 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 			'Nama Pasien',
 			'Jumlah Tagihan',
 		);
-		$row = 3;
+		$row = 6;
 
 		$sheet->fromArray($header, null, 'A'.$row);
-		$sheet->getStyle('A'.$row.':'.'F'.$row)->getFont()->setBold(true);
+		$sheet->getStyle('A'.$row.':'.'F'.$row)->getFont()->applyFromArray(array(
+                        'bold' => true,
+                        'size' => 8,
+                        'name' => 'Tw Cen MT',
+                ));	
 		$row++;
 
 		$i = 1;
@@ -4833,6 +4889,10 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 			foreach ($data as $cell => $value) {
 				$sheet->getColumnDimension($cell)->setAutoSize(true);
 				$sheet->setCellValue($cell.$row, $value);
+				$sheet->getStyle($cell.$row)->getFont()->applyFromArray(array(
+                                        'size' => 8,
+                                        'name' => 'Tw Cen MT',
+                                ));
 			}
 			$subtotal += $rs->fields['tot_tagihan'];
 			$total += $rs->fields['tot_tagihan'];
@@ -4862,21 +4922,52 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 		exit;
 	} /*}}}*/
 
-	function _export_excel_rep_proses_inv_rekap($base, $rs) /*{{{*/
+	function _export_excel_rep_proses_inv_rekap($base, $rs, $filter) /*{{{*/
 	{
 		$dp = new dateparse;
+
+		$coaid = $filter['coaid'];
+		$tgl_1 = $filter['tgl_1'];
+		$tgl_2 = $filter['tgl_2'];
+		$coa = $base->dbGetOne("SELECT coacode || ' - ' || coaname FROM gl_coa where coaid = $coaid");
 
 		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
 		$spreadsheet = new PHPExcel();
 		$sheet = $spreadsheet->getActiveSheet();
 
+		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
 		$sheet->getDefaultRowDimension()->setRowHeight(20);
-		$sheet->setCellValue('A1', 'Rekapitulasi Laporan Piutang Pasien Instansi Proses Invoice');
+		$sheet->setCellValue('A1', $rs_name);
 		$sheet->getStyle('A1')->getFont()->applyFromArray(array(
 			'bold' => true,
 			'size' => 12,
 		));
 		$sheet->mergeCells('A1:F1');
+
+		$sheet->getDefaultRowDimension()->setRowHeight(20);
+		$sheet->setCellValue('A2', 'Rekapitulasi Laporan Piutang Pasien Instansi Proses Invoice');
+		$sheet->getStyle('A2')->getFont()->applyFromArray(array(
+			'bold' => true,
+			'size' => 13,
+			'name' => 'Tw Cen MT',
+		));
+		
+		$sheet->getDefaultRowDimension()->setRowHeight(20);
+                $sheet->setCellValue('A3', 'COA PIUTANG PERAWATAN : ' . $coa);
+                $sheet->getStyle('A3')->getFont()->applyFromArray(array(
+                        'bold' => true,
+                        'size' => 13,
+                        'name' => 'Tw Cen MT',
+                ));
+		$sheet->mergeCells('A3:F3');
+
+		$sheet->getDefaultRowDimension()->setRowHeight(20);
+                $sheet->setCellValue('A4', 'PERIODE ' . $tgl_1 . ' - ' . $tgl_2);
+                $sheet->getStyle('A4')->getFont()->applyFromArray(array(
+                        'bold' => true,
+                        'size' => 11,
+                        'name' => 'Tw Cen MT',
+                ));
 
 		$header = array(
 			'No',
@@ -4887,10 +4978,14 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 			'Total Tagihan OP',
 			'Total Tagihan',
 		);
-		$row = 3;
+		$row = 6;
 
 		$sheet->fromArray($header, null, 'A'.$row);
-		$sheet->getStyle('A'.$row.':'.'G'.$row)->getFont()->setBold(true);
+		$sheet->getStyle('A'.$row.':'.'G'.$row)->getFont()->applyFromArray(array(
+                        'bold' => true,
+                        'size' => 8,
+                        'name' => 'Tw Cen MT',
+                ));	
 		$row++;
 
 		$i = 1;
@@ -4913,6 +5008,10 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 			foreach ($data as $cell => $value) {
 				$sheet->getColumnDimension($cell)->setAutoSize(true);
 				$sheet->setCellValue($cell.$row, $value);
+				$sheet->getStyle($cell.$row)->getFont()->applyFromArray(array(
+		                        'size' => 8,
+                        		'name' => 'Tw Cen MT',
+                		));
 			}
 			$row++;
 			$rs->moveNext();

@@ -1058,7 +1058,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 				$_SESSION['input_brg'][$count]['batch'] = $this->get_var("batch");
 				$_SESSION['input_brg'][$count]['harga'] = $this->get_var("harga");
 				
-				$sql_ex = "SELECT get_avg_value('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
+				$sql_ex = "SELECT get_avg_value_new('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
 				$rs_ex = $base->dbquery($sql_ex);
 								 
 				$_SESSION['input_brg'][$count]['harga_rata2'] = $rs_ex->fields["rata"] ? $rs_ex->fields["rata"] : 0;
@@ -2472,7 +2472,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 						$_SESSION['input_brg'][$count]['batch'] = $this->get_var("batch");
 						$_SESSION['input_brg'][$count]['harga'] = $this->get_var("harga");
 						
-						$sql_ex = "SELECT get_avg_value('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
+						$sql_ex = "SELECT get_avg_value_new('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
 						$rs_ex = $base->dbquery($sql_ex);
 										 										 
 						$jml_kirim = $_SESSION['input_brg'][$i]['jumlah_kirim'];
@@ -3941,7 +3941,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
     			$_SESSION['input_brg'][$count]['harga'] = $this->get_var("harga");
     			$_SESSION['input_brg'][$count]['gltdid'] = $this->get_var("gltdid");
     			$_SESSION['input_brg'][$count]['volretur'] = $this->get_var("volretur");
-    			$sql_ex = "SELECT get_avg_value('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
+    			$sql_ex = "SELECT get_avg_value_new('".$rs_additem->fields["kode_brg"]."','".$rs_additem->fields["kode_satuan"]."') as rata";
     			$rs_ex = $base->dbquery($sql_ex);
     							 
     			$_SESSION['input_brg'][$count]['harga_rata2'] = $rs_ex->fields["rata"] ? $rs_ex->fields["rata"] : 0;
@@ -4270,8 +4270,8 @@ class farmasi_retur_supplier extends transaksi_farmasi
     } /*}}}*/
 
   	function sub_act_retur_potong_utang($base) /*{{{*/
-    {
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    	{
+    	//if($this->S['userdata']->pid==1) $base->db->debug = true;
       	loadclass('dateparse');
 								
 		$vmod = 'farmasi_retur_supplier';
@@ -4408,11 +4408,17 @@ class farmasi_retur_supplier extends transaksi_farmasi
                     return $this->sub_add_retur_potong_utang($base);
                 }
 																
-								$ket = $base->dbgetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$val["kode_brg"]."'"); 
+		$rs_brg = $base->dbQuery("SELECT nama_brg, kel_brg FROM mst_barang WHERE kode_brg = '".$val["kode_brg"]."'");
+                $ket = $rs_brg->fields['nama_brg'];
+                $kel_brg = $rs_brg->fields['kel_brg'];	
 								
-                $coaid = $arr_stok[$val["kode_brg"]][0]["coa_inv"];         
-								$coaid_2 = $base->dbgetone("Select coaid FROM gl_coa WHERE default_account='MY_INVENTORY_RETURN'");
-                
+		$coaid = $arr_stok[$val["kode_brg"]][0]["coa_inv"];         
+
+		if($kel_brg == 'KONSINYASI' || $kel_brg == 'SEWA ALAT MEDIS'){
+		 	$coaid_2 = $base->dbgetone("Select coaid FROM gl_coa WHERE default_account='MY_KONSINYASI'");	
+		}else{
+			$coaid_2 = $base->dbgetone("Select coaid FROM gl_coa WHERE default_account='MY_INVENTORY_RETURN'");
+		}
            			$cek_rajal = $base->dbGetOne("SELECT other_text FROM gl_trans WHERE reff_code = '".$kodegrn[$key]."' ");
 
 								if($cek_rajal == 'inpatient'){

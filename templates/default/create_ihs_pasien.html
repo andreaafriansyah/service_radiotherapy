@@ -1,0 +1,343 @@
+<!-- start create_ihs_pasien.html -->
+<!-- FT-221882-TC90184-Penyesuaian_create_IHS[AI] START -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<style>
+.cihs-wrap { font-family: 'Segoe UI', Tahoma, sans-serif; background: #F5F7FA; min-height: 100vh; padding: 0; }
+
+/* Header — garis bawah khas Teramedik */
+.cihs-header {
+    background: #ffffff;
+    border-bottom: 3px solid #3276B1;
+    color: #216295;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.cihs-header-icon {
+    width: 36px; height: 36px;
+    background: rgba(33,98,149,.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    color: #216295;
+}
+.cihs-header-title { font-size: 14px; font-weight: 700; letter-spacing: .5px; text-transform: capitalize; }
+.cihs-header-sub   { font-size: 11px; color: #697B92; margin-top: 1px; }
+
+.cihs-body { padding: 12px 14px 8px; }
+
+/* Section cards */
+.cihs-section {
+    background: #fff;
+    border: 1px solid #CCCCCC;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 2px rgba(0,0,0,.1);
+    overflow: hidden;
+}
+.cihs-section-head {
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #fff;
+}
+/* Pakai warna-warna resmi Teramedik */
+.cihs-section-head.blue  { background: rgba(33, 98, 149, .98); }
+.cihs-section-head.green { background: #0F9F66; }
+.cihs-section-head.amber { background: #FF9800; }
+.cihs-section-body { padding: 10px 12px 4px; background: #FAFAFA; }
+
+/* Field grid */
+.cihs-row   { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.cihs-field { display: flex; flex-direction: column; margin-bottom: 10px; }
+.cihs-field.full  { flex: 1 1 100%; }
+.cihs-field.half  { flex: 1 1 calc(50% - 5px);    min-width: 110px; }
+.cihs-field.third { flex: 1 1 calc(33.333% - 7px); min-width: 95px; }
+.cihs-field.qtr   { flex: 1 1 calc(25% - 8px);    min-width: 70px; }
+
+.cihs-field label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #697B92;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+}
+.cihs-field input,
+.cihs-field select {
+    border: 1px solid #CCCCCC;
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    color: #333;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    height: 30px;
+}
+.cihs-field input:focus,
+.cihs-field select:focus {
+    border-color: #3276B1;
+    box-shadow: 0 0 0 2px rgba(50,118,177,.15);
+}
+
+/* Footer — sama persis dengan .forms footer Teramedik */
+.cihs-footer {
+    background: #F3F6FB;
+    border-top: 1px solid #FFFFFF;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 -1px 0 #CCCCCC;
+}
+.cihs-btn {
+    padding: 6px 18px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+}
+.cihs-btn-cancel {
+    background: #fff;
+    color: #555;
+    border: 1px solid #CCCCCC;
+    box-shadow: 0 -2px 1px #ddd inset;
+}
+.cihs-btn-cancel:hover { background: #F3F6FB; }
+.cihs-btn-submit {
+    background: #3276B1;
+    border: 1px solid #2F70A8;
+    box-shadow: 0 -3px 1px #2F70A8 inset, 0 0 2px rgba(255,255,255,.08);
+    color: #fff;
+}
+.cihs-btn-submit:hover { background: #2C699D; }
+</style>
+
+<div class="cihs-wrap">
+    <!-- Header -->
+    <div class="cihs-header">
+        <div class="cihs-header-icon"><i class="fas fa-id-card"></i></div>
+        <div>
+            <div class="cihs-header-title">Buat IHS Pasien</div>
+            <div class="cihs-header-sub">Pendaftaran pasien ke SatuSehat</div>
+        </div>
+    </div>
+
+    <form id="formCreateIHS">
+        <input type="hidden" name="pid"                   id="pid"                   value="{VPID}" />
+        <input type="hidden" name="deceasedBoolean"       id="deceasedBoolean"       value="{VDECEASED}" />
+        <input type="hidden" name="maritalStatus"         id="maritalStatus"         value="{VMARITAL_CODE}" />
+        <input type="hidden" name="maritalStatus_display" id="maritalStatus_display" value="{VMARITAL_DISPLAY}" />
+        <div class="cihs-body">
+
+            <!-- Section 1: Identitas -->
+            <div class="cihs-section">
+                <div class="cihs-section-head blue">
+                    <i class="fas fa-user-circle"></i> Identitas Pasien
+                </div>
+                <div class="cihs-section-body">
+                    <div class="cihs-row">
+                        <div class="cihs-field half">
+                            <label>Jenis Identifikasi</label>
+                            <select name="jenis" id="jenis">
+                                <option value="nik" {VJENIS_NIK}>NIK (Pasien Sendiri)</option>
+                                <option value="ibu" {VJENIS_IBU}>IBU (Bayi Baru Lahir)</option>
+                            </select>
+                        </div>
+                        <div class="cihs-field half">
+                            <label>NIK</label>
+                            <input type="text" name="value" id="value" value="{VNIK}" placeholder="16 digit NIK">
+                        </div>
+                        <div class="cihs-field full">
+                            <label>Nama Lengkap</label>
+                            <input type="text" name="name" id="name" value="{VNAME}">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Jenis Kelamin</label>
+                            <select name="gender" id="gender">
+                                <option value="male"   {VGENDER_MALE}>Laki-laki</option>
+                                <option value="female" {VGENDER_FEMALE}>Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Tanggal Lahir</label>
+                            <input type="text" name="birthDate" id="birthDate" value="{VBIRTHDATE}" placeholder="YYYY-MM-DD">
+                        </div>
+                        <div class="cihs-field qtr">
+                            <label>Kembar ke-</label>
+                            <input type="number" name="multipleBirthInteger" id="multipleBirthInteger" value="{VMULTIPLEBIRTH}" min="0">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>No. HP</label>
+                            <input type="text" name="phone_mobile" id="phone_mobile" value="{VPHONE}">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Email</label>
+                            <input type="text" name="email" id="email" value="{VEMAIL}">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Status Pernikahan</label>
+                            <select id="marital_raw" onchange="syncMaritalStatus(this.value)">
+                                <option value="">-- Pilih --</option>
+                                <option value="Tidak Menikah" {VMARITAL_TDK}>Tidak Menikah</option>
+                                <option value="Belum Nikah"   {VMARITAL_BLM}>Belum Menikah</option>
+                                <option value="Menikah"       {VMARITAL_NKH}>Menikah</option>
+                                <option value="Janda"         {VMARITAL_JND}>Janda</option>
+                                <option value="Duda"          {VMARITAL_DDA}>Duda</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Alamat -->
+            <div class="cihs-section">
+                <div class="cihs-section-head green">
+                    <i class="fas fa-map-marker-alt"></i> Alamat KTP
+                </div>
+                <div class="cihs-section-body">
+                    <div class="cihs-row">
+                        <div class="cihs-field full">
+                            <label>Alamat</label>
+                            <input type="text" name="address" id="address" value="{VADDRESS}">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Kota / Kabupaten</label>
+                            <input type="text" name="address_city" id="address_city" value="{VADDRESS_CITY}">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Kode Pos</label>
+                            <input type="text" name="address_postal_code" id="address_postal_code" value="{VPOSTAL}">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Provinsi</label>
+                            <input type="hidden" name="address_province" value="{VPROV}">
+                            <input type="text" value="{VPROV_DISPLAY}" readonly style="background:#f5f7fa;color:#555;">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Kota / Kabupaten (Kode)</label>
+                            <input type="hidden" name="address_city_code" value="{VCITY_CODE}">
+                            <input type="text" value="{VCITY_DISPLAY}" readonly style="background:#f5f7fa;color:#555;">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Kecamatan</label>
+                            <input type="hidden" name="address_district" value="{VDISTRICT}">
+                            <input type="text" value="{VDISTRICT_DISPLAY}" readonly style="background:#f5f7fa;color:#555;">
+                        </div>
+                        <div class="cihs-field half">
+                            <label>Desa / Kelurahan</label>
+                            <input type="hidden" name="address_village" value="{VVILLAGE}">
+                            <input type="text" value="{VVILLAGE_DISPLAY}" readonly style="background:#f5f7fa;color:#555;">
+                        </div>
+                        <div class="cihs-field qtr">
+                            <label>RT</label>
+                            <input type="text" name="address_rt" id="address_rt" value="{VRT}">
+                        </div>
+                        <div class="cihs-field qtr">
+                            <label>RW</label>
+                            <input type="text" name="address_rw" id="address_rw" value="{VRW}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Kontak Darurat -->
+            <div class="cihs-section">
+                <div class="cihs-section-head amber">
+                    <i class="fas fa-phone-alt"></i> Kontak Darurat
+                </div>
+                <div class="cihs-section-body">
+                    <div class="cihs-row">
+                        <div class="cihs-field third">
+                            <label>Nama Kerabat</label>
+                            <input type="text" name="contact_name" id="contact_name" value="{VCONTACT_NAME}">
+                        </div>
+                        <div class="cihs-field third">
+                            <label>No. HP Kerabat</label>
+                            <input type="text" name="contact_phone" id="contact_phone" value="{VCONTACT_PHONE}">
+                        </div>
+                        <div class="cihs-field third">
+                            <label>Hubungan</label>
+                            <input type="text" name="contact_relationship" id="contact_relationship" value="{VCONTACT_REL}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="cihs-footer">
+            <button type="button" class="cihs-btn cihs-btn-cancel" onclick="window.close()">
+                <i class="fas fa-times"></i>&nbsp; Tutup
+            </button>
+            <button type="button" class="cihs-btn cihs-btn-submit" onclick="submitCreateIHS()">
+                <i class="fas fa-paper-plane"></i>&nbsp; Buat IHS
+            </button>
+        </div>
+    </form>
+</div>
+
+<script type="text/javascript">
+    const _maritalMap = {
+        'Menikah':       { code: 'M', display: 'Married' },
+        'Tidak Menikah': { code: 'S', display: 'Never Married' },
+        'Belum Nikah':   { code: 'S', display: 'Never Married' },
+        'Janda':         { code: 'W', display: 'Widowed' },
+        'Duda':          { code: 'W', display: 'Widowed' },
+    };
+    function syncMaritalStatus(val) {
+        console.log(val)
+        const m = _maritalMap[val] || { code: '', display: '' };
+        document.getElementById('maritalStatus').value = m.code;
+        document.getElementById('maritalStatus_display').value = m.display;
+    }
+
+    async function submitCreateIHS() {
+        const payload = new FormData(document.getElementById('formCreateIHS'));
+
+        Swal.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        let response = null;
+        try {
+            response = await $.ajax({
+                type: 'POST',
+                url: '?mod=person_cmd&cmd=act_create_ihs_pasien',
+                data: payload,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+            });
+        } catch (e) {
+            Swal.close();
+            Swal.fire({ text: 'Gagal terhubung ke server', icon: 'error' });
+            return;
+        }
+
+        Swal.close();
+
+        if (response && response.code == 200) {
+            Swal.fire({ text: response.msg || 'IHS berhasil dibuat!', icon: 'success' })
+                .then(() => { window.close(); });
+        } else {
+            const msg = (response && response.msg) || 'Gagal membuat IHS';
+            Swal.fire({ text: msg, icon: 'error' });
+        }
+    }
+</script>
+<!-- FT-221882-TC90184-Penyesuaian_create_IHS[AI] END -->
+<!-- end create_ihs_pasien.html -->

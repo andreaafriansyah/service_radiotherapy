@@ -2,6 +2,10 @@
 <div class="general-container">
 
     <form class="forms" action="?mod={VMOD}&tipe={TYPE}&{SID}" method="post" id="frm">
+        <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+        <input type="hidden" name="pilih" value="{PILIH}">
+        <input type="hidden" name="target_id" value="{TARGET_ID}">
+        <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
         <header>{Nilai_Normal_Radiologi}</header>
         <div class="padding-10 form-bg">
             <fieldset class="thd">
@@ -18,7 +22,7 @@
             </fieldset>
         </div>
         <footer>
-            <input class="btn btn-default" type="button" name="Button" value="{Tambah}"  onClick="window.location.replace('?mod={VMOD}&cmd=formula_add&tipe={TYPE}&{SID}');">
+            <input class="btn btn-default" type="button" name="Button" value="{Tambah}" style="display: {DISP_MANAGE}" onClick="window.location.replace('?mod={VMOD}&cmd=formula_add&tipe={TYPE}&{SID}');">
             <input class="btn btn-primary" type="submit" name="Submit" value="{Simpan}" >
         </footer>
     </form>
@@ -44,8 +48,7 @@
     <td style="display: {DISP_TIPE}">{VJENIS_PERIKSA}</td>
     <td align="center">
         <input name="pilihan{FOBID}" type="hidden" id="pilihan{FOBID}" value="{VISI_PILIH}">
-        <input class="btn btn-small btn-default" type="button" name="Button" value="Ubah"  onClick="window.location.replace('?mod={VMOD}&cmd=formula_ubah&tipe={VTIPE}&fobid={FOBID}&doc_id={DOC_ID}&{SID}');">
-        <input class="btn btn-small btn-default" type="button" name="Button2" value="{Hapus}"  onClick="if(window.confirm('{Hapus formula} ?')){window.location.replace('?mod={VMOD}&cmd=formula_hapus&tipe={VTIPE}&fobid={FOBID}&{SID}');}else{return false;}" />
+        {BTN_AKSI}
     </td>
   </tr>
   <!-- END DYNAMIC BLOCK: row -->

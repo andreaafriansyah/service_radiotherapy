@@ -1,5 +1,52 @@
 <!-- START pasien_belum_bayar.html -->
 <style>.typ1 td { vertical-align: top; white-space: nowrap; }</style>
+<style>
+.loading-modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    z-index:999999;
+    justify-content:center;
+    align-items:center;
+}
+
+.loading-box{
+    background:#fff;
+    padding:25px 35px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+.spinner{
+    width:50px;
+    height:50px;
+    border:5px solid #e5e5e5;
+    border-top:5px solid #3498db;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:0 auto 15px;
+}
+
+.loading-text{
+    font-size:16px;
+    color:#333;
+    font-weight:bold;
+}
+
+@keyframes spin{
+    0%{
+        transform:rotate(0deg);
+    }
+    100%{
+        transform:rotate(360deg);
+    }
+}
+</style>
 <script>
 
 function set_val(id){
@@ -45,6 +92,30 @@ function cek_tanggal(mydate){
 		document.getElementById(mydate).value = datenow;
 		NewWindow("?mod=authentifikasi&mode=admin&autgid=1&id="+mydate+'_'+newcekdate+"&description=kunjunganpasienkasir_tgl"+newcekdate+"&{SID}", "ganti_status", 400, 350, "no");
 	}
+}
+
+function showLoading(message){
+    document.querySelector('#loadingModal .loading-text').innerHTML =
+        message || 'Please wait...';
+
+    document.getElementById('loadingModal').style.display = 'flex';
+}
+
+function hideLoading(){
+    document.getElementById('loadingModal').style.display = 'none';
+}
+
+function openBill(el){
+    if(el.dataset.clicked){
+        return false;
+    }
+
+    el.dataset.clicked = '1';
+    el.style.pointerEvents = 'none';
+
+    showLoading('Opening patient bill...');
+
+    return true;
 }
 </script>
 <div class="general-container">
@@ -188,5 +259,12 @@ function cek_tanggal(mydate){
 		</tfoot>
 	</table>
 
+</div>
+<!-- Loading Modal -->
+<div id="loadingModal" class="loading-modal">
+    <div class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Please wait...</div>
+    </div>
 </div>
  <!-- END pasien_belum_bayar.html -->

@@ -67,29 +67,11 @@ class farmasi_data_pbf extends Farmasi
 			$from_lab = 't';
 		//echo 'order:'.$orderby;
 		//echo 'kode:'.$kode.'- btn_search: '.$cari.'- name: '.$name.'- alamat: '.$alamat.'- xls: '.$this->get_var('xls') ;
-        if ($this->get_var('xls') == 'yes')
-        {
-	      // $tpl->defineDynamicBlock(array('row','xlshide'));
-		  $tpl->Assign('xlshide','');
-		  // header('content-type: application/vnd.ms-excel');
-		  // header('Content-Disposition: attachment; filename=PBF.xls');
-	
-		  // $filename = $base->kcfg['basedir']."/images/style.css";
-		  // $fd       = fopen ($filename, "r");
-		  // $css      = fread ($fd, filesize ($filename));
-		  // fclose ($fd);
-		  // $filename = $base->kcfg['basedir']."assets/styles/reset.css";
-		  // $fd       = fopen ($filename, "r");
-		  // $css     .= fread ($fd, filesize ($filename));
-		  // fclose ($fd);
-		  // $filename = $base->kcfg['basedir']."assets/styles/frame.css";
-		  // $fd       = fopen ($filename, "r");
-		  // $css     .= fread ($fd, filesize ($filename));
-		  // fclose ($fd);
-		  // $newtpl   = $base->_get_tpl('one_var.html');
-		  // $newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
-		  // $newtpl->parseConcat();
-        	header('content-type: application/vnd.ms-excel');
+		$xls = $this->get_var('xls');
+	        if ($this->get_var('xls') == 'yes')
+        	{
+			$tpl->Assign('xlshide','');
+	        	header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=PBF.xls');
 			$tpl = $base->_get_tpl('farmasi_data_pbf_new_xls.html');
 		}
@@ -98,6 +80,13 @@ class farmasi_data_pbf extends Farmasi
 		  $tpl->defineDynamicBlock(array('row'));
 		// }		
 		
+	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($xls != 'yes') ?  $header_print : '',
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+		'TITLE' => ($xls == 'yes') ? 'Data Supplier' : '',
+     	));
 		
 		if($lab=='t')
 		{
@@ -239,21 +228,22 @@ class farmasi_data_pbf extends Farmasi
 								mst_supplier.limitamount,     
 								mst_supplier.npwp,
 								mst_supplier.is_aktif,
-								mst_supplier.is_medis
+								mst_supplier.is_medis,
+								mst_supplier.create_id,
+								x.name_real AS create_name,
+								mst_supplier.create_time,
+								y.name_real AS modify_name,
+								mst_supplier.modify_id,
+								mst_supplier.modify_time,
+								CONCAT_WS(' - ', NULLIF(bank, ''), no_rekening) AS info_bank 
 						from mst_supplier 
 						left join gl_coa on (gl_coa.coaid = mst_supplier.coaid_ap)
+						LEFT JOIN person x ON (mst_supplier.create_id = x.pid)
+						LEFT JOIN person y ON (mst_supplier.modify_id = y.pid)
 						where coid is not null 
 						AND is_medis = '".$is_medis."'
-						$addsql ";
-		/*				where upper(alamat_supp) LIKE '%".strtoupper($alamat)."%'
-									AND upper(nama_supp) LIKE '%".strtoupper($name)."%'
-									AND upper(kode_supp) LIKE '%".strtoupper($kode)."%'
-						ORDER BY nama_supp";
-		
-		echo '<PRE>';
-		echo $sql;
-		echo '</PRE>';
-		*/
+						$addsql ";	
+
 		if(!empty($this->P))	$arr=$this->P;
 		else if(!empty($this->Q))	$arr=$this->Q;
 		foreach($arr as $k => $v){
@@ -329,6 +319,20 @@ class farmasi_data_pbf extends Farmasi
 			$no++;
 			$det++;
 			if ($rs->fields['coaid_ap']!="")$coa_name=$base->dbGetOne(" select coaname from gl_coa a where coaid=".$rs->fields['coaid_ap']);
+
+			$history = "%s<br><b class=\"text-danger\">[ %s ]</b>";
+			if ($rs->fields['modify_id']){
+				$nama_ubah = $rs->fields['modify_name'];
+				$waktu_ubah = date('d/m/Y H:i:s',strtotime($rs->fields['modify_time']));//$dp->dbtstamp2stringlong($rs->fields['modify_time']);
+			}else if ($rs->fields['create_id']) {
+				$nama_ubah = $rs->fields['create_name'];
+				$waktu_ubah = date('d/m/Y H:i:s',strtotime($rs->fields['create_time']));//$dp->dbtstamp2stringlong($rs->fields['create_time']);
+			}else{
+				$nama_ubah = '';
+				$waktu_ubah = '';
+				$history = '';
+			}
+
 			$tpl->assignDynamic('row',array(
 				'bg'		=> $bg,
 				'VNO'		=> $no,
@@ -350,6 +354,10 @@ class farmasi_data_pbf extends Farmasi
 				'VTIPE'		=> ($rs->fields['is_medis'] == "t") ? 'Medis' : 'Umum/Logistik',
 				'VCOA'			=> $rs->fields['coa'],
 				'VSTATUS'		=> ($rs->fields['is_aktif'] == "t") ? 'Aktif' : 'Nonaktif',
+				'VHISTORY' => $history != '' ? sprintf($history, $nama_ubah, $waktu_ubah) : '',
+				'VWAKTU_UBAH'		=> $waktu_ubah,
+				'VNAMA_UBAH'		=> $nama_ubah,
+				'VNOREK'		=> $rs->fields['info_bank'] ? $rs->fields['info_bank'] : '-',
 							
 			));
 			$tpl->parseConcatDynamic('row');
@@ -694,6 +702,7 @@ function _createRandomKode($base) /*{{{*/
 						FROM gl_coa a,setup_coa_supplier b
 						WHERE  a.coaid = b.coaid AND a.is_del='f' AND a.allow_post IS TRUE AND b.is_del IS NOT TRUE 
 						$addw
+						AND a.is_valid IS TRUE AND a.is_del IS NOT TRUE
 						ORDER BY a.coacode";
 
 		$rs_coaid = $base->dbQuery($sql_coaid);
@@ -800,6 +809,13 @@ function _createRandomKode($base) /*{{{*/
 				if ($rs) {
 					$res['status']	= 'ok';
 					$res['message']	= 'Data Berhasil Disimpan';
+
+					//Pengiriman data supplier ke hamster
+					$apiResult = $this->_sendVendorToExternalAPI($create_new_kode,$this->get_var('nama'),$base);
+
+					if (!$apiResult['success']) {
+						$res['api_warning'] = 'Supplier tersimpan, namun gagal sinkronisasi ke vendor eksternal.';
+					}
 				}
 				else
 				{
@@ -1817,7 +1833,8 @@ die();*/
 
 		$sql_coaid = "SELECT MYCONCATS(a.coacode, MYCONCATS(' :: ', a.coaname)), a.coaid
 						FROM gl_coa a
-						WHERE  a.is_del='f' AND a.allow_post IS TRUE
+						WHERE  a.is_del IS NOT TRUE AND a.allow_post IS TRUE
+						AND a.is_valid IS TRUE
 						ORDER BY a.coacode";
 
 		$rs_coaid = $base->dbQuery($sql_coaid);
@@ -2109,5 +2126,63 @@ die();*/
     	$find_max['code'] = "S".str_pad($base->dbGetone("SELECT MAX(REPLACE(kode_supp, 'S',''))::INT+1 FROM mst_supplier WHERE kode_supp LIKE 'S%' AND kode_supp <> 'SCMM'"), 3, '0', STR_PAD_LEFT);
     	die(json_encode($find_max));
     }
+
+	// Helper untuk kirim data supplier ke Hamster
+	function _sendVendorToExternalAPI($kode_supp, $nama_supp, $base)
+	{
+		$base_url = $base->dbGetOne("SELECT data FROM configs_rs where confname = 'url_api_hamster'");
+		$url = $base_url . "/api/external/vendors"; 
+		$token = "token";       
+
+		$payload = [
+			"hospitalCode" => "04",
+			"vendorCode"   => $kode_supp,
+			"vendorName"   => $nama_supp,
+		];
+
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_POST           => true,
+			CURLOPT_POSTFIELDS     => json_encode($payload),
+			CURLOPT_HTTPHEADER     => [
+				"Content-Type: application/json",
+				"x_token: " . $token,
+			],
+			CURLOPT_TIMEOUT => 10,
+		]);
+
+		$response = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$curlErr  = curl_error($ch);
+		curl_close($ch);
+
+		$isSuccess = ($httpCode == 200 && $curlErr == '') ? 1 : 0;
+
+		$logResponse = [
+			"http_code"  => $httpCode,
+			"curl_error" => $curlErr,
+			"body"       => $response,
+		];
+
+		$safeUrl      = str_replace("'", "''", $url);
+		$safePayload  = str_replace("'", "''", json_encode($payload));
+		$safeResponse = str_replace("'", "''", json_encode($logResponse));
+		$createdBy    = isset($_SESSION['userdata']->pid) ? (int)$_SESSION['userdata']->pid : 0;
+
+		$sql_log = "INSERT INTO api_hamster_log 
+						(endpoint, data, log_response, status, created_by, created_at)
+					VALUES
+						('{$safeUrl}', '{$safePayload}', '{$safeResponse}', {$isSuccess}, {$createdBy}, NOW())";
+		$base->dbQuery($sql_log);
+
+		return [
+			"http_code"  => $httpCode,
+			"response"   => $response,
+			"curl_error" => $curlErr,
+			"success"    => $isSuccess,
+		];
+	}
+
 }
 ?>

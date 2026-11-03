@@ -57,6 +57,74 @@ function printPage () {
         }
     });
 }
+
+function toggleCheckboxesUMPaket() {
+    var chkMain      = document.getElementById('chk_umpaket');
+    var wrapper      = document.getElementById('dropdown_umpaket_wrapper');
+    var panel        = document.getElementById('dropdown_umpaket_panel');
+    var childBoxes   = document.getElementsByClassName('child_umpaket');
+
+    if (chkMain.checked) {
+        wrapper.style.opacity       = '1';
+        wrapper.style.pointerEvents = 'auto';
+        for (var i = 0; i < childBoxes.length; i++) {
+            childBoxes[i].disabled = false;
+        }
+    } else {
+        panel.style.display         = 'none';
+        wrapper.style.opacity       = '0.5';
+        wrapper.style.pointerEvents = 'none';
+        for (var i = 0; i < childBoxes.length; i++) {
+            childBoxes[i].disabled = true;
+            childBoxes[i].checked  = false;
+        }
+        updateDropdownLabel();
+    }
+}
+
+function toggleDropdownUMPaket() {
+    var panel  = document.getElementById('dropdown_umpaket_panel');
+    var arrow  = document.getElementById('dropdown_umpaket_arrow');
+    var isOpen = panel.style.display === 'block';
+
+    panel.style.display = isOpen ? 'none' : 'block';
+    arrow.innerHTML     = isOpen ? '&#9660;' : '&#9650;';
+}
+
+function updateDropdownLabel() {
+    var checked = document.querySelectorAll('.child_umpaket:checked');
+    var label   = document.getElementById('dropdown_umpaket_label');
+
+    if (checked.length === 0) {
+        label.textContent = '-- Pilih Paket --';
+        label.style.color = '#999';
+    } else {
+        label.textContent = checked.length + ' paket dipilih';
+        label.style.color = '#333';
+    }
+}
+
+document.addEventListener('click', function (e) {
+    var wrapper = document.getElementById('dropdown_umpaket_wrapper');
+    var panel   = document.getElementById('dropdown_umpaket_panel');
+    var arrow   = document.getElementById('dropdown_umpaket_arrow');
+    if (wrapper && !wrapper.contains(e.target)) {
+        panel.style.display = 'none';
+        arrow.innerHTML     = '&#9660;';
+    }
+});
+
+window.addEventListener('load', function () {
+    updateDropdownLabel();
+
+    var chkMain = document.getElementById('chk_umpaket');
+    var wrapper = document.getElementById('dropdown_umpaket_wrapper');
+    if (chkMain && !chkMain.checked) {
+        wrapper.style.opacity       = '0.5';
+        wrapper.style.pointerEvents = 'none';
+    }
+});
+
 </script>
 
 <div class="print_function">
@@ -65,6 +133,9 @@ function printPage () {
 <input type="button" name="Excel" value="Save To Excel"  onclick="window.location.replace('print.php?mod={VMOD}&regpid={REGPID}&pid={PID}&is_rekap={REKAP}&merge_vo={GABUNG_OPR}&is_excel=1&{SID}');" />
 <input type="button" name="Button" value="Close"  onClick="window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
 <input id="bsetting" name="bsetting" type="button" value = "Show/Hide Settings" onClick="show_setting();">
+<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
+<input type="button" name="ToggleInhealt" value="{LABEL_TOGGLE_INHEALT}" style="display:{DISP_TOGGLE_INHEALT}" onclick="window.location.replace('print.php?mod={VMOD}&regpid={REGPID}&pid={PID}&is_rekap={REKAP}&merge_vo={GABUNG_OPR}&is_inhealt={NEXT_INHEALT}&view_pengurang={VVIEW_PENGURANG}&{SID}');" />
+<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END -->
 </div>
 
  <div class="setfloat" id="dsetting" style="display: none;">
@@ -74,8 +145,19 @@ function printPage () {
 			<input type="hidden" name="pid" value="{PID}" />
 			<input type="hidden" name="reload" value="1" />
       <input name="print" id="print" type="hidden" value="" />
+      <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+      <input type="hidden" name="is_inhealt" value="{VIS_INHEALT}" />
+      <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
       <div class="tableTitle frm">Print Settings</div>
       <table width="100%">
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+        <tr style="display: {DISP_SET_PENGURANG};">
+          <td class="label" style="vertical-align: middle;">Tampilkan Nilai Pengurang</td>
+          <td> <input name="view_pengurang" type="radio" value="1" {CHKVIEWPENGURANGYES} /> {Yes}
+          		 <input name="view_pengurang" type="radio" value="0" {CHKVIEWPENGURANGNO} /> {No}
+          </td>
+        </tr>
+        <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
         <tr>
           <td class="label" style="vertical-align: middle;">Rekap</td>
           <td> <input name="is_rekap" type="radio" value="1" {CHKVRYES} /> Ya
@@ -100,6 +182,42 @@ function printPage () {
           		 <input name="vqty" type="radio" value="no" {CHKQTYN} /> {No}
           </td>
         </tr>
+		<tr>
+          <td class="label" style="vertical-align: middle;">{{Hide Detail}}</td>
+          <td> 
+			<input name="detail_bill" type="radio" value="yes" {CHKDETBILLY} /> {Yes}
+          	<input name="detail_bill" type="radio" value="no" {CHKDETBILLN} /> {No}
+          </td>
+        </tr>
+		<tr>
+			<td class="label" style="vertical-align: middle;">Tampilkan Uang Muka</td>
+			<td style="white-space: nowrap;">
+				<label style="cursor:pointer; margin-right: 10px;">
+					<input name="show_umreguler" type="checkbox" value="1" {CHK_UM_REG} /> Reguler
+				</label>
+				<label style="cursor:pointer;">
+					<input name="show_umpaket" id="chk_umpaket" type="checkbox" value="1" {CHK_UM_PAKET} 
+						onchange="toggleCheckboxesUMPaket()" /> Paket
+				</label>
+
+				<div id="dropdown_umpaket_wrapper" style="display:inline-block; position:relative; margin-left:10px; vertical-align:middle;">
+					<div id="dropdown_umpaket_btn" onclick="toggleDropdownUMPaket()"
+						style="min-width:180px; padding:3px 8px; border:1px solid #aaa; border-radius:3px;
+								background:#fff; cursor:pointer; display:inline-flex; align-items:center;
+								justify-content:space-between; gap:6px; user-select:none; box-sizing:border-box;">
+						<span id="dropdown_umpaket_label" style="font-size:12px; color:#333;">-- Pilih Paket --</span>
+						<span id="dropdown_umpaket_arrow" style="font-size:10px; color:#666;">&#9660;</span>
+					</div>
+					<div id="dropdown_umpaket_panel"
+						style="display:none; position:absolute; top:calc(100% + 2px); left:0; z-index:9999;
+								background:#fff; border:1px solid #aaa; border-radius:3px;
+								box-shadow:0 3px 8px rgba(0,0,0,0.15); min-width:220px;
+								max-height:180px; overflow-y:auto; padding:4px 0;">
+						{CHECKBOX_UM_PAKET}
+					</div>
+				</div>
+			</td>
+		</tr>
       </table>
       <input name="submit" type="submit" value="Reload" />
    </form>
@@ -112,7 +230,9 @@ function printPage () {
         Medical Record Number
         <span>{NOPID}</span>
     </div>
-    Tagihan Pasien (Sementara)
+    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+    Tagihan Pasien{VJUDUL_INHEALT} (Sementara)
+    <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
     <span>Patient Bill </span>
 		{RS}
 </h1>
@@ -178,7 +298,9 @@ function printPage () {
 			<th width="55%">
 				&nbsp;&nbsp;&nbsp;{JENIS_PELAYANAN}			</th>
 			<th width="5%" align="right" style="display:{DISPLAY_HRG}" >{QTY}		</th>
-			<th width="5%" align="right" style="display:{DISPLAY_HRG}">{{DISKON}}</th>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<th width="5%" align="right" style="display:{DISPLAY_HRG}"><span style="{DISP_DISC_INHEALT}">{{DISKON}}</span></th>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			<th width="5%" align="right" style="display:{DISPLAY_HRG}">&nbsp;			</th>
 			<th width="15%" align="right" style="display:{DISPLAY_HRG}">
 				{HARGA}			</th>
@@ -195,19 +317,32 @@ function printPage () {
 				&nbsp;{BTITLE}			</td>
 			<td align="right" nowrap style="display:{DISPLAY_HRG}">
 				{VQTY}			</td>
-			<td align="right" nowrap style="display:{DISPLAY_HRG}">{VDISCOUNT}</td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<td align="right" nowrap style="display:{DISPLAY_HRG}"><span style="{DISP_DISC_INHEALT}">{VDISCOUNT}</span></td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			<td align="right" nowrap style="display:{DISPLAY_HRG}">
 				Rp.			</td>
 			<td align="right" nowrap style="display:{DISPLAY_HRG}">{BAMOUNT}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="right">&nbsp;</td>
+			<td colspan="3">&nbsp;</td>
+			<td align="right" nowrap><b>{{TOTAL}}</b></td>
+
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap>{VTOTAL}</td>
+		</tr>
 
 		<!-- BEGIN DYNAMIC BLOCK: row_rinapJasa -->
 		<tr style="display:{DISP_JASA}{DISPLAY_HRG} ">
 			<td align="right">&nbsp;			</td>
 			<td colspan="3" >
 				&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}			</td>
-			<td align="right" nowrap>{VDISCOUNTADM}</td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<td align="right" nowrap><span style="{DISP_DISC_INHEALT}">{VDISCOUNTADM}</span></td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 
 			<td align="right" nowrap>
 				Rp.			</td>
@@ -220,7 +355,9 @@ function printPage () {
 			<td align="right">&nbsp;			</td>
 			<td colspan="3" >
 				&nbsp;&nbsp;&nbsp;{BIAYA_ADMINISTRASI}			</td>
-			<td align="right" nowrap>{VDISCOUNTADM}</td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+			<td align="right" nowrap><span style="{DISP_DISC_INHEALT}">{VDISCOUNTADM}</span></td>
+			<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			
 			<td align="right" nowrap>
 				Rp.			</td>
@@ -232,13 +369,33 @@ function printPage () {
 		<tr style="display:{DISPLAY_HRG}">
 		  <td align="right">&nbsp;</td>
 		  <td colspan="3">&nbsp;&nbsp;&nbsp;{BIAYA_MATERAI} </td>
-		  <td align="right" nowrap>{VDISCOUNTMAT}</td>
+		  <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+		  <td align="right" nowrap><span style="{DISP_DISC_INHEALT}">{VDISCOUNTMAT}</span></td>
+		  <!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 		  <td align="right" nowrap>Rp.</td>
 		  <td align="right" nowrap>{RINAPMATERAI}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row_materai -->
-        
-		<tr style="display:{DISPLAY_HRG}">
+
+		<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START -->
+		<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+		<tr style="display:{DISPLAY_HRG}; {DISP_PENGURANG}">
+		<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
+			<td align="right">&nbsp;			</td>
+			<td colspan="2">
+				&nbsp;&nbsp;&nbsp;{{Nilai Pengurang}}			</td>
+			<td align="right" nowrap>&nbsp;
+							</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>
+				Rp.			</td>
+			<td align="right" nowrap>{VNILAI_PENGURANG}</td>
+		</tr>
+		<!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END -->
+
+		<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START -->
+		<tr style="display:{DISPLAY_HRG}; {DISP_PENGURANG}">
+		<!-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END -->
 			<td align="right">&nbsp;			</td>
 			<td colspan="2">
 				&nbsp;&nbsp;&nbsp;{TOTAL_TAGIHAN}			</td>
@@ -264,7 +421,7 @@ function printPage () {
 			<td align="right" nowrap >{SUBBAYAR}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: pay -->
-		<tr style="display:{DISPLAY_HRG}">
+		<tr style="display:{DISP_UM_REG}">
 			<td align="right">&nbsp;			</td>
 			<td colspan="2">
 				&nbsp;&nbsp;&nbsp;{UANG_MUKA}			</td>
@@ -274,6 +431,14 @@ function printPage () {
 			<td align="right" nowrap>
 				Rp.			</td>
 			<td align="right" nowrap>{UM}</td>
+		</tr>
+		<tr style="display:{DISP_UM_PAKET}">
+			<td align="right">&nbsp;</td>
+			<td colspan="2">&nbsp;&nbsp;&nbsp;Uang Muka Paket</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>&nbsp;</td>
+			<td align="right" nowrap>Rp.</td>
+			<td align="right" nowrap>{UM_PAKET}</td>
 		</tr>
 		<tr style="display:{DISPLAY_HRG}">
 			<td align="right">&nbsp;			</td>

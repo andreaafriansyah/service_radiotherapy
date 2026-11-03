@@ -81,6 +81,17 @@ $(document).ready(function() {
 		}
 	});
 
+	$('#is_reuse').change(function () {
+		if ($(this).is(':checked')) {
+			$('#limit_reuse').css('display', '');
+			$('#special_reuse').css('display', '');
+		} else {
+			$('#special_reuse').css('display', 'none');
+			$('#limit_reuse').css('display', 'none');
+		}
+	});
+
+
 	if($('#id_gambar').attr('src') != ''){
 		$('#id_gambar').css('display','');
 	}else{
@@ -481,7 +492,7 @@ function set_val(id){
 	var regpid = datasplit[0];
 	//window.location.replace('?mod=kasir_lihat_bill&pid='+pid+'&regpid='+regpid+'&{sid}');
 
-  restoreMoney();
+  // restoreMoney(); ini udah di panggil pada saat klik tombol submit di function chkform_
 	frm.submit();
   setMoney();
 }
@@ -686,16 +697,14 @@ function setKarakter(id){
 	}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
 		document.getElementById('skid').value = 3;
 	}else if (id == 'KEMOTERAPI') {
-      document.getElementById('skid').value = 4;
-   } else if (id == 'GAS MEDIS CHARGE') {
-      document.getElementById('skid').value = 6;
-   }else{
-			document.getElementById('skid').value = 2;
-		}
-  
-  if(id == 'GAS MEDIS'){
-		document.getElementById('hrg_stndr').value = 0
+      		document.getElementById('skid').value = 4;
+   	} else if (id == 'GAS MEDIS CHARGE') {
+		document.getElementById('ppn_rj').value = 0
+      		document.getElementById('skid').value = 6;
+   	}else{
+		document.getElementById('skid').value = 2;
 	}
+ 
 }
 
 function maxKarakter(){
@@ -1063,7 +1072,7 @@ $('#preview').html('');
 							<input type="radio" name="jenis_penjamin" value="bpjs" {c_bpjs} > BPJS 
 							<input type="radio" name="jenis_penjamin" value="inhealth" {c_inhealth} > Inhealth -->
 							<input type="checkbox" name="jenis_penjamin_umum" id="jenis_penjamin_umum" class="jenis_penjamin" value="t" {c_umum} > Umum
-              <input type="checkbox" name="jenis_penjamin_bpjs" id="jenis_penjamin_bpjs" class="jenis_penjamin" value="t" {c_bpjs} > BPJS
+              				<input type="checkbox" name="jenis_penjamin_bpjs" id="jenis_penjamin_bpjs" class="jenis_penjamin" value="t" {c_bpjs} > BPJS
 						</span>
 					</div>
 				</fieldset>
@@ -1093,7 +1102,38 @@ $('#preview').html('');
 						</span>
 					</div>
 				</fieldset>
-
+				<fieldset class="egt" style="display: ;" {HIDE_IS_EDIT_HNA}>
+					<div>
+						<label>{{Is Reuse}}</label>
+						<span>
+              				<input type="checkbox" name="is_reuse" id="is_reuse" class="is_reuse" {c_reuse} >
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="egt" {SHOW_ON_LOG} {HIDE_IS_EDIT_HNA}>
+                                        <div>
+                                                <label>{{Is Rutin}}</label>
+                                                <span>
+                                        <input type="checkbox" name="is_rutin" id="is_rutin" {cb_rutin} value='t'/>
+                                                </span>
+                                        </div>
+                                </fieldset>
+				<fieldset class="sxt"  id="limit_reuse" {DISP_REUSE} {HIDE_IS_EDIT_HNA}>
+					<div>
+						<label>{{Limit Reuse}}</label>
+						<span>
+							<input type="text" name="limit_reuse" value="{vlimit_reuse}"> 
+						</span>
+					</div>
+				</fieldset>
+				<fieldset class="sxt"  id="special_reuse" {DISP_REUSE} {HIDE_IS_EDIT_HNA}>
+					<div>
+						<label>{{Special Reuse}}</label>
+						<span>
+							<input type="checkbox" name="special_reuse" class="special_reuse" {special_reuse} >
+						</span>
+					</div>
+				</fieldset>
 			</fieldset>
 			<!-- E: Left Side -->
 
@@ -1225,7 +1265,7 @@ $('#preview').html('');
 						<label class="float-fix">PPN RaJal <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></label>
 						<input id="mrgn_op" type="hidden" style="text-align:right" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" name="mrgn_op" value="{VMRGN_OP}" size="1" />
 						<input readonly="true"  type="hidden" id="mrgn_op2" name="mrgn_op2"  value="{VMRGN_OP2}" />
-						<input class="float" type="text" style="text-align:right; width: 80%;" id="ppn_rj" name="ppn_rj" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" value="{VPPN_RJ}" size="1" />
+						<input class="float" type="text" style="text-align:right; width: 80%;" id="ppn_rj" name="ppn_rj" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" readonly="readonly"  value="{VPPN_RJ}" size="1" />
 						<span class="float append text">%</span> 
 						<input id="ppn_rj2" readonly="readonly"  type="hidden" name="ppn_rj2" value="{VPPN_RJ2}" />
 					</div>
@@ -1233,7 +1273,7 @@ $('#preview').html('');
 				<fieldset class="thd">
 					<div>
 						<label class="float-fix">PPN RaNap <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(6);"></a></label>
-						<input class="float" type="text" style="text-align:right; width: 80%;" id="ppn_ri" name="ppn_ri" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" value="{VPPN_RI}" size="1" />
+						<input class="float" type="text" style="text-align:right; width: 80%;" id="ppn_ri" name="ppn_ri" onkeyup="hrgStandar();" onkeypress="return cek_angka(event);" readonly="readonly" value="{VPPN_RI}" size="1" />
 						<span class="float append text">%</span>
 						<input id="ppn_ri2" style="text-align:right" readonly="readonly"  type="hidden" name="ppn_ri2" value="{VPPN_RI2}" />
 					</div>
@@ -1245,6 +1285,7 @@ $('#preview').html('');
 						<input type="text" id="stok_min"  name="stok_min"  value="{VSTOK_MIN}" style="text-align: right;" />
 					</div>
 				</fieldset>
+				
 				<fieldset {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{Indikasi} </label>

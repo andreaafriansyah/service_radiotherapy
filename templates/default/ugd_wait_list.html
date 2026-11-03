@@ -104,11 +104,12 @@ function do_submit_form(frm){
         </div>
 
         <footer>
-						<div class="left">
-							<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
-							<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
-						</div>
-            <input name="submit" type="submit"  value="{CARI}" class="btn btn-primary" />
+		<div class="left">
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+			<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+		</div>
+            	<input name="btnview" class="btn btn-primary" type="submit" value="{CARI}" onclick="frm.submit();"/>
+		
         </footer>
 
     <!-- </div> -->

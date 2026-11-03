@@ -104,6 +104,7 @@
                             'f' => 'Diskon Jasa Dokter',
                             's' => 'Diskon Rumah Sakit',
                             'd' => 'Diskon Jasa Dokter & Rumah Sakit',
+                            'c' => 'Diskon Campuran'
                         );
 
             $sql = "SELECT A.ptid, A.tgl_tindakan, A.diagnosa, B.ptiid, B.tdkname, A.jumlah, A.is_tub, C.cost_dr, C.sales_rs, B.is_konsul,
@@ -115,6 +116,7 @@
                         (CASE WHEN a.doctor_id = 0 THEN '' ELSE D.name_real END) AS nama_dokter
                         --, BB.subname
                         , r.pid, r.no_reg AS regnum, r.regpid, A.is_disc, A.disc_type, A.disc_value
+                        , ro.romid, B.is_rad
                     FROM patient_tindakan A
                         INNER JOIN poly_tdk_list B ON B.ptiid = A.ptiid
                         --INNER JOIN poly_tdk_list_sub BBB ON BBB.ptiid = B.ptiid
@@ -127,6 +129,7 @@
                         LEFT JOIN person pk ON A.doctor_id_k = pk.pid
                         LEFT JOIN person pc ON A.create_id = pc.pid
                         INNER JOIN regpatient r ON r.regpid = A.regpid
+                        LEFT JOIN radiologi_order_mst ro ON A.ptid = ro.no_photo AND source = 'tindakan'
                     WHERE COALESCE(A.status, '0') <> '1' AND A.regpid = ?
                     ORDER BY A.tgl_tindakan";
 
@@ -141,6 +144,36 @@
                 if($rs->fields['is_disc']=='f') $txtdisc = '';
                 else $txtdisc = '<br><i class="text-danger text-sm">['.$arr_disc[$rs->fields['disc_type']].' - '.round($rs->fields['disc_value']).'%]</i>';
 
+                $idOrder = $rs->fields['romid'];
+                $pid = $rs->fields['pid'];
+                $regpid = $rs->fields['regpid'];
+                $regnum = $rs->fields['regnum'];
+                $is_rad = $rs->fields['is_rad'];
+
+                if ($is_rad == 't') {
+                  $btnRadiologi = '
+                    <div class="btn-group">
+                        <a id="idModalRad1" class="btn btn-default btn-xs" title="Lihat Label" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-tag"></i>
+                        </a>
+                        <a id="idModalRad2" class="btn btn-default btn-xs" title="Hasil Expertise" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-file-text"></i>
+                        </a>
+                        <a id="idModalRad4" class="btn btn-default btn-xs" title="Edit Hasil Expertise" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-pencil-square-o"></i>
+                        </a>
+                        <a id="idModalRad3" class="btn btn-default btn-xs" title="Lihat Gambar PACS" 
+                          data-idorder="'.$idOrder.'" data-pid="'.$pid.'" data-regpid="'.$regpid.'" data-regnum="'.$regnum.'">
+                          <i class="fa fa-picture-o"></i>
+                        </a>
+                    </div>';
+                } else {
+                  $btnRadiologi = '';
+                }
+
                 $data[] = array(
                     $rs->fields['ptid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Pro',
                     $no++,
@@ -152,6 +185,7 @@
                     $rs->fields['class_name'],
                     $rs->fields['create_person'],
                     $rs->fields['diagnosa'],
+                    $btnRadiologi,
                     ''
                 );
 
@@ -296,6 +330,66 @@
           die(json_encode($data));
         }/*}}}*/
 
+        function sub_editDisc($base)
+        {
+          // if($this->S['userdata']->pid == 1)$base->db->debug = true;
+
+          $regpid = $this->get_var('regpid','','int');
+          $pid    = $this->get_var('pid','','int');
+          $idorder     = $this->get_var('idorder', '', 'int');
+          $mdl      = $this->get_var('mdl', '', 'text');
+
+          check_login($base, $regpid, 't');
+
+          $tpl      = $base->_get_tpl('/modules/patient/edit_diskon_proc.html');
+          
+          $arr_type_diskon = array(
+            'f' => 'Diskon Jasa Dokter',
+            's' => 'Diskon Rumah Sakit',
+            'd' => 'Diskon Jasa Dokter & Rumah Sakit'
+          );
+
+          $CBDISK  = '<select name="disc_type" id="disc_type" class="input-sm selectpicker">';
+          $CBDISK .= "<option value='f' selected>{$arr_type_diskon['f']}</option>";
+          $CBDISK .= '</select>';
+
+          $sql = "SELECT A.ptid, A.tgl_tindakan, A.diagnosa, B.ptiid, B.tdkname, A.jumlah, A.is_tub, C.cost_dr, C.sales_rs, B.is_konsul, 
+                    z.is_confirmed, z.bpid, pc.name_real AS create_person, E.class_name, A.is_subspecialist,
+                    (CASE WHEN A.perawat_id != 0 THEN get_name(A.perawat_id) ELSE '' END) AS nursing,
+                    (CASE WHEN A.is_tub = 'f' AND C.cost_dr IS NOT NULL THEN (C.tarif_tdk - C.cost_dr) ELSE C.tarif_tdk END) AS tarif,
+                    (CASE WHEN a.doctor_id = 0 THEN '' ELSE D.name_real END) AS nama_dokter
+                    , r.pid, r.no_reg AS regnum, r.regpid, A.is_disc, A.disc_type, COALESCE(a.disc_value, 100) as disc_value, dept.name_formal as nama_dept
+                  FROM patient_tindakan A
+                  INNER JOIN poly_tdk_list B ON B.ptiid = A.ptiid
+                  LEFT JOIN poly_tdk_tarif C ON A.pttid = C.pttid
+                  INNER JOIN person D ON D.pid = A.doctor_id
+                  LEFT JOIN hotel_class E ON C.hcid = E.hcid
+                  LEFT JOIN bill_patient_row z ON a.ptid = z.bill_id AND a.regpid = z.regpid
+                  LEFT JOIN person pk ON A.doctor_id_k = pk.pid
+                  LEFT JOIN person pc ON A.create_id = pc.pid
+                  INNER JOIN regpatient r ON r.regpid = A.regpid
+                  inner join department dept on r.current_dept_nr = dept.did
+                  WHERE COALESCE(A.status, '0') <> '1' AND A.regpid = $regpid
+                      AND a.ptid = $idorder
+              ORDER BY A.tgl_tindakan";
+          $rs_tdk = $base->dbQuery($sql);
+
+          $tpl->assign(array(
+            'CBDISK'  => $CBDISK,
+            'VDEPT'   => $rs_tdk->fields['nama_dept'],
+            'VDOC'    => $rs_tdk->fields['nama_dokter'],
+            'VPROC'   => $rs_tdk->fields['tdkname'],
+            'VIS_DISC'=> ($rs_tdk->fields['is_disc'] == 't') ? 'checked' : '',
+            'VDISC'   => @intval($rs_tdk->fields['disc_value']),
+            'VPTID'  => $rs_tdk->fields['ptid']
+          ));
+
+          echo "<script>var module = '".$mdl."'; var _JWT = '".create_token()."'; var IDORDER = '".$idorder."'; REGPID = ".$regpid.";</script>";
+
+  		    $tpl->echoParsedPage();
+
+        }
+
         function sub_apiDelTreatment(&$base)/*{{{*/
         {
           # untuk function api harus validasi token dulu
@@ -353,6 +447,9 @@
 
               $sql = "delete from patient_tindakan where ptid=?";            
               if($ok) $ok = $base->db->Execute($sql,array($idorder));
+
+              $sql = "delete from radiologi_order_mst where source = 'tindakan' AND no_photo=?";
+              if($ok) $ok = $base->db->Execute($sql,array($idorder));  
               
               $sql="delete from bill_patient_row where bill_id=? and bphid=3";
               if($ok) $ok = $base->db->Execute($sql,array($idorder));

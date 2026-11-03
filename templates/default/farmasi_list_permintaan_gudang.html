@@ -18,8 +18,47 @@ Number.prototype.formatMoney = function(c, d, t){
             return false;
         }*/
 
+	const checkDate = validateDateRange();
+	if(!checkDate) return false;
+
                 form.submit();
     }
+
+function parseDate(dateString) {
+    const [day, month, year] = dateString.split('-').map(Number);
+
+    return new Date(year, month - 1, day);
+}
+
+function validateDateRange() {
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+
+    if (!startDateInput.value || !endDateInput.value) {
+        return true;
+    }
+
+    const startDate = parseDate(startDateInput.value);
+    const endDate = parseDate(endDateInput.value);
+
+    // Jika end date lebih kecil dari start date
+    if (endDate < startDate) {
+        alert('End date tidak boleh lebih kecil dari start date.');
+        return false;
+    }
+
+    // Hitung selisih hari
+    const diffTime = endDate.getTime() - startDate.getTime();
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+    // Lebih dari 31 hari
+    if (diffDays > 31) {
+        alert('Jarak antara start date dan end date tidak boleh lebih dari 31 hari.');
+        return false;
+    }
+
+    return true;
+}
 
 </script>
 <div class='general-container'>
@@ -78,6 +117,16 @@ Number.prototype.formatMoney = function(c, d, t){
 						<input type="radio" {CHK_OBT} value="amprah_obt" id="ord_type" name="ord_type">Permintaan Obat dan Alkes
       					<input type="radio" {CHK_LOG} value="amprah_log" id="ord_type" name="ord_type">Permintaan Logistik
 					</span>
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>Periode</label>
+					<input class="float" style="width: 105px; text-align: center;" type="text" id="start_date" name="start_date" value="{START_DATE}" readonly="">
+                                        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('start_date', 'dd-mm-y')"></span>
+                                        <span class="float" style="margin: 0 5px;">S/D</span>
+                                        <input class="float" style="width: 105px; text-align: center;" type="text" id="end_date" name="end_date" value="{END_DATE}" readonly="">
+                                        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('end_date', 'dd-mm-y')"></span>
 				</div>
 			</fieldset>
 		</div>
@@ -210,7 +259,7 @@ $(document).ready(function()
 							//stok = parseInt(stok.formatMoney(0,'.',''));
 							
 							if(parseFloat(hasil[i].jum_belum) > 0)
-								window.opener.addItem(hasil[i].coa_inv,hasil[i].coa_cogs,hasil[i].is_cost_center,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].satuan_amprah,hasil[i].satuan_default,'',stok,parseFloat(hasil[i].jum_belum),hasil[i].jum_konversi,'amprah',hasil[i].stok_min,hasil[i].stok_max,hasil[i].stok_tujuan,'',hasil[i].isikecil, parseFloat(hasil[i].jum_belum_konfirmasi));
+								window.opener.addItem(hasil[i].coa_inv,hasil[i].coa_cogs,hasil[i].is_cost_center,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].satuan_amprah,hasil[i].satuan_default,'',stok,parseFloat(hasil[i].jum_belum),hasil[i].jum_konversi,'amprah',hasil[i].stok_min,hasil[i].stok_max,hasil[i].stok_tujuan,'',hasil[i].isikecil, parseFloat(hasil[i].jum_belum_konfirmasi), hasil[i].keterangan_detail_pr);
 						}
 						window.close();
 					} else {

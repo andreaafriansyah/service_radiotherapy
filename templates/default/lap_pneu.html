@@ -34,7 +34,7 @@ function delete_handler(mpid) {
 }
 
 function form_check() {
-    if (!frm.nama.value && !frm.norm.value && !frm.kelas.value && !frm.ruang.value) {
+    if (!frm.tgl1.value && !frm.nama.value && !frm.norm.value && !frm.kelas.value && !frm.ruang.value) {
         alert('Harap Isi Salah Satu Parameter Pencarian Terlebih Dahulu !');
         return false;
     } else {
@@ -143,7 +143,7 @@ function form_check() {
         <table width="100%" class="typ1 strp">
             <thead>
                 <tr>
-                    <th width="2%">No</th>
+                    <th width="1%">No</th>
                     <th width="7%">No. MR</th>
                     <th>No Registrasi</th>
                     <th>Nama Pasien</th>
@@ -151,6 +151,8 @@ function form_check() {
                     <th>Umur</th>
                     <th>Ruang</th>
                     <th>Kelas</th>
+                    <th>Tanggal Input</th>
+                    <th>User Input</th>
                     <th>Fungsi</th>
                 </tr>
             </thead>
@@ -165,10 +167,12 @@ function form_check() {
                     <td>{umur}</td>
                     <td>{ruang}</td>
                     <td>{kelas}</td>
+                    <td>{tanggal_input}</td>
+                    <td>{user_input}</td>
                     <td align="center">
-                        <a href="?mod=mutu&cmd=lap_pneu_add_laporan&mpid={mpid}&regpid={regpid}&{MYSID}" onclick="location.replace(this.href);"><input type="button" name="edit" value="Edit Data"></a>
-                        <a onclick="popFullScreen('?mod=mutu_nh&cmd=lap_pneu_history&regpid={regpid}&{MYSID}');"><input type="button" name="print" value="Lihat History"></a>
-                        <a onclick="delete_handler('{mpid}');"><input type="button" name="delete" value="Delete"></a>
+                        <button type="button" class="btn btn-primary" onclick="location.replace('?mod=mutu&cmd=lap_pneu_add_laporan&mpid={mpid}&regpid={regpid}&{MYSID}')">Edit</button>
+                        <button type="button" class="btn btn-default" onclick="popFullScreen('?mod=mutu_nh&cmd=lap_pneu_history&regpid={regpid}&{MYSID}')">Lihat History</button>
+                        <button type="button" class="btn btn-danger" onclick="delete_handler('{mpid}')">Delete</button>
                     </td>
                 </tr>
                 <!-- END DYNAMIC BLOCK: row -->

@@ -137,6 +137,35 @@
     }
   }
 
+      // B: FUNGSI CEK IHS PASIEN
+    async function check_ihs(identifier) {
+    try {
+        const response = await $.ajax({
+            type: 'GET',
+            url: `?mod=satusehat&cmd=check_ihs_patient&identifier=https://fhir.kemkes.go.id/id/nik|${identifier}`,
+            dataType: 'json',
+        });
+
+        const { data } = response;
+
+        if (data.entry[0].resource.id !== '') {
+            Swal.fire({
+                text: "IHS PASIEN TERDAFTAR DI SATUSEHAT !",
+                icon: "success",
+            });
+            // Simpan IHS PASIEN ke inputan dengan id="ihs_pasien"
+            $('#ihs_nakes').val(data.entry[0].resource.id);
+        }
+    } catch (error) {
+        Swal.fire({
+            text: "IHS PASIEN TIDAK TERDAFTAR DI SATUSEHAT !",
+            icon: "error",
+        });
+    }
+    }
+    // E: FUNGSI CEK IHS PASIEN
+
+
   function onBoardingEsign() {
     if('{VDRIVER}' == 'peruri') {
       var username = $('#esign_name').val();
@@ -333,7 +362,7 @@
 			<fieldset class="fth">
 				<div>
 					<label class="required">{NAME_REAL} / {NAME_DESC} *</label>
-					<input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" size="44" maxlength="127">
+					<input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" size="44" maxlength="127" onblur="document.getElementById('satusehat_nama').value=this.value;">
 				</div>
 			</fieldset>
 			<fieldset class="fth">
@@ -642,6 +671,25 @@
 				</li>
 				<!-- END DYNAMIC BLOCK: dept -->
 			 </ul>
+		</div>
+
+		<header>{{Satusehat}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{{IHS NAKES}}</label>
+					<input name="ihs_nakes" type="text" id="ihs_nakes" value="{VIHS_NAKES}" maxlength="50">
+					<span class="float-fix">
+						<input type="button" class="btn btn-success" value="cek ihs pegawai" onClick="check_ihs('{VNAT_IDNR}');">
+					</span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{NAMA SATUSEHAT}}</label>
+					<input name="satusehat_nama" type="text" id="satusehat_nama" value="{VSATUSEHAT_NAMA}">
+				</div>
+			</fieldset>
 		</div>
 		<footer>
 			<input name="pid" type="hidden" id="pid" value="{VPID}">

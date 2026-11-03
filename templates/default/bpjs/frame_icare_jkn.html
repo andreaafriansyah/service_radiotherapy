@@ -31,8 +31,7 @@ function setData(code,msg){
   if(code == '200'){
     setTimeout(function(){
       //location.replace(msg);
-      $(".general-container").html('');
-      $("#icare_jkn").html('<iframe src="'+msg+'" style="overflow:hidden;height:100%;width:100%" height="100%" width="100%"></iframe>');
+       window.location.replace(msg); 
     },500);
   }else{
     $(".loading").css("display","none");

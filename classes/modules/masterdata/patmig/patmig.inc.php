@@ -774,7 +774,7 @@ class patmig extends MasterData
 
 	//start teguh 16-05-2014
 	function sub_act_upload_pegawai($base){
-		// $base->db->debug=true;
+		//if($this->S['userdata']->pid==1) $base->db->debug=true;
 		//modified icep 21-09-2012
 		loadClass('Spreadsheet_Excel_Reader');
 		$xls = new Spreadsheet_Excel_Reader;
@@ -882,7 +882,7 @@ class patmig extends MasterData
 					
 					if ($ok && $row[21] != ""){
 						$did = explode('|',$row[21]);
-						$empid = $row[20];
+						$empid = $row[22];
 					  
 						$sqli[] = "DELETE FROM doctor_dept WHERE empid=".$empid;
 					  

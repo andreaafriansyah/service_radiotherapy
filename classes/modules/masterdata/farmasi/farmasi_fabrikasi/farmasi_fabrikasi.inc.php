@@ -311,7 +311,7 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
     $id =0;
     while (!$rs->EOF)
     {
-      $harga  = $base->dbGetOne("SELECT get_avg_value('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+      $harga  = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
    
 			if($from == 'list'){
 				if($rs->fields['is_aktif'] == 't'){
@@ -445,7 +445,7 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
                 break;
             }
             
-            $sql_ex  = "SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
+            $sql_ex  = "SELECT get_avg_value_new('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
             $wacost  = $base->dbGetOne($sql_ex);
             
             $list_data = array();
@@ -580,227 +580,239 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
   }/*}}}*/
 
   function sub_act_add_fabrikasi($base) /*{{{*/
-  {
-//    if($this->S['userdata']->pid==1)$base->db->debug = true;
+{
+    // $base->db->debug = true; // (dibiarkan seperti aslinya, tetap nonaktif)
+ 
+    // ------------------------------------------------------------------
+    // 1. Ambil input
+    // ------------------------------------------------------------------
     $kode_produce = $this->get_var('kode_produce');
     $coa_produce  = $this->get_var('coa_produce');
     $tgl_expired  = $this->get_var('tgl_expired');
     $uom          = $this->get_var('uom');
     $quantity     = $this->get_var('quantity');
-    $biaya_kemas  = $this->get_var('biaya_kemas');
-    $harga_item   = $this->get_var('harga_item');
     $keterangan   = $this->get_var('keterangan');
     $kode_gk      = $this->get_var('kode_gk');
     $pid          = $_SESSION['userdata']->pid;
-    //detail bahan
+ 
+    // detail bahan baku
     $kode_brg     = $this->get_var('kode_brg');
     $nama_brg     = $this->get_var('nama_brg');
     $coa_inv      = $this->get_var('coa_inv');
     $kode_satuan  = $this->get_var('kode_satuan');
     $jumlah       = $this->get_var('jumlah');
-    $record       = array();
-    $msg_error    = 'Proses Fabrikasi Item GAGAL !';
-    #$base->db->debug = true;
-    myprint_r($_POST);
-    
-    if(is_array($this->get_var('kode_brg')))
-    {
-        $base->db->beginTrans();
-        
-        # $this->_lock_sql($base, $kode_gk);
-        $this->inventory_lock_system($base,$kode_gk,$kode_brg);
  
-        $record['gttid']       = 60;
-        $record['description'] = $keterangan;
-        $record['modify_id']   = $_SESSION['userdata']->pid;
-        $record['create_id']   = $_SESSION['userdata']->pid;
-        $record['trans_date']  = date('Y-m-d H:i:s');
-        $record['gcid']        = 1;
-        $record['is_posted']   = "true";
-        $record['kode_gk']     = 1;                 
-        
-        $sql = "SELECT * FROM gl_trans WHERE gltid=-999";
-        $rs  = $base->dbquery($sql);
-        $sql = $base->db->getInsertSQL($rs,$record);
-        
-        $ok = $base->dbquery($sql);
-        $tot_debet      = 0;
-        $tot_debet_curr = 0;
-        
-        $gltid = $base->dbGetOne("SELECT currval('gl_trans_gltid_seq') as kode");
-        foreach($kode_brg as $id=>$value)
-        {
-          $kode_brgs .= "'{$kode_brg[$id]}',";
-
-            if(!$ok) break;
-            
-            //cek stok real
-            $stok =$base->dbGetOne("SELECT
-                                        SUM(aa.vol*bb.isikecil) AS stok
-                                    FROM gl_transdetail aa
-                                    INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
-                                    INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
-                                    INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid)
-                                    WHERE aa.kode_gk=".$kode_gk." AND aa.kode_brg='".$kode_brg[$id]."' AND aa.vol IS NOT NULL AND 
-                                          aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL AND 
-                                          aa.gttid IS NOT NULL");
-            
-            if((floatval($stok) < floatval($jumlah[$id])) || ($stok=='0') || ($stok==''))
-            {
-                $ok        = false;
-                $msg_error = 'Stok item ['.$nama_brg[$id].'] tidak mencukupi. Stok tersedia = '.$stok;
-                //echo $msg_error;
-                break;
-            }
-            
-            $sql_ex  = "SELECT get_avg_value('".$kode_brg[$id]."','".$kode_satuan[$id]."')";
-            $wacost  = $base->dbGetOne($sql_ex);
-            
-            $list_data = array();
-            unset($list_data);
-            
-            $sql_stok = "SELECT 
-                             MAX(aa.gltdid) AS stock_id, aa.kode_brg,
-                             SUM(aa.vol*bb.isikecil) AS volume_sisa,  max(aa.debet) AS debet, max(aa.debet_curr) AS debet_curr,
-                             max(aa.gcid) AS gcid, max(aa.curr_rate) AS curr_rate, aa.reff_date, max(aa.other_text) AS no_batch
-                         FROM gl_transdetail aa , barang_satuan bb, mst_kel_brg cc, mst_barang dd
-                         WHERE 
-                             aa.kode_brg='".$kode_brg[$id]."' AND
-                             aa.kode_gk={$kode_gk} AND dd.kode_brg=aa.kode_brg AND dd.kel_brg=cc.kel_brg AND aa.coaid=cc.coa_inv AND
-                             aa.vol NOTNULL AND
-                             aa.reff_date NOTNULL AND aa.kode_satuan NOTNULL AND 
-                             aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan AND 
-                             date(aa.reff_date) >= date(now())
-                         GROUP BY aa.kode_brg, aa.reff_date
-                         HAVING SUM(aa.vol*bb.isikecil) > 0
-                         {$addORDER_BY}";
-            $rs_stok = $base->dbQuery($sql_stok);
-            
-            $temp_jum = $jumlah[$id];
-            $rs_stok->movefirst();
-            while(!$rs_stok->EOF)
-            {
-                if(!$ok) break;
-                
-                if($temp_jum <=0) break;
-                $temp     = $temp_jum;
-                $temp_jum = $temp_jum - $rs_stok->fields['volume_sisa'];
-
-                if ($temp_jum<=0)
-                    $kirim = $temp;
-                else 
-                    $kirim = $rs_stok->fields['volume_sisa'];
-
-                # dilakukan pembulatan ke atas untuk QTY item bahannya
-                $kirim = ceil($kirim);
-                
-                $subtot      = $wacost * $kirim;
-                $subtot_curr = $subtot/($rs_stok->fields['curr_rate']==''?1:$rs_stok->fields['curr_rate']); 
-                $tot_debet   = $tot_debet + $subtot;
-                $tot_debet_curr = $tot_debet_curr + $subtot_curr;
-                
-                $list_data["gltid"]        = $gltid;
-                $list_data["gttid"]        = 60;
-                $list_data["coaid"]        = $coa_inv[$id];
-                $list_data["kode_satuan"]  = $kode_satuan[$id];
-                $list_data["detailnote"]   = "FABRIKASI#".$kode_produce." ". $keterangan;
-                $list_data["modify_id"]    = $pid;
-                $list_data["create_id"]    = $pid;
-                $list_data["trans_date"]   = date('Y-m-d H:i:s');
-                $list_data["kode_brg"]     = $kode_brg[$id];
-                $list_data["vol"]          = -($kirim);
-                $list_data["debet"]        = 0;
-                $list_data["debet_curr"]   = 0;
-                $list_data["credit"]       = $subtot;
-                $list_data["credit_curr"]  = $subtot_curr;
-                $list_data["kode_gk"]      = $kode_gk;
-                $list_data["reff_id"]      = $rs_stok->fields["stock_id"];
-                $list_data["reff_date"]    = $rs_stok->fields['reff_date'];
-                $list_data["other_text"]   = $rs_stok->fields['no_batch'];
-                $list_data["gcid"]         = $rs_stok->fields['gcid'];
-                                    
-                $sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
-                $rs  = $base->dbquery($sql);
-                $sql = $base->db->getInsertSQL($rs,$list_data);
-                $ok  = $base->dbquery($sql);
-
-                $rs_stok->movenext();
-            }
-        }
-        
-        if($ok)
-        {
-            $list_data = array();
-            unset($list_data);
-            $kode_brgs .= "'{$kode_produce}',";
-        
-            $list_data["gltid"]        = $gltid;
-            $list_data["gttid"]        = 60;
-            $list_data["coaid"]        = $coa_produce;
-            $list_data["kode_satuan"]  = $uom;
-            $list_data["detailnote"]   = "FABRIKASI#".$kode_produce." ". $keterangan;
-            $list_data["modify_id"]    = $pid;
-            $list_data["create_id"]    = $pid;
-            $list_data["trans_date"]   = date('Y-m-d H:i:s');
-            $list_data["kode_brg"]     = $kode_produce;
-            $list_data["vol"]          = $quantity;
-            $list_data["debet"]        = $tot_debet;
-            $list_data["debet_curr"]   = $tot_debet_curr;
-            $list_data["credit"]       = 0;
-            $list_data["credit_curr"]  = 0;
-            $list_data["kode_gk"]      = $kode_gk;
-            $list_data["reff_date"]    = $tgl_expired;
-            $list_data["other_text"]   = $this->_get_batch_number($base);
-            $list_data["gcid"]         = 1;
-            $list_data["curr_rate"]    = 1;
-            
-            $sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
-            $rs  = $base->dbquery($sql);
-            $sql = $base->db->getInsertSQL($rs,$list_data);
-            $ok  = $base->dbquery($sql);
-        }
-
-        $kode_brgs = trim($kode_brgs, ',');
-        
-        //$base->db->rollbackTrans();
-        //die("DEBUG");
-
-        if ($ok)
-        {
-          $ok = $base->dbquery("SELECT refresh_inventory_daily(DATE(NOW()), DATE(NOW()), $kode_gk, ARRAY[$kode_brgs])");;
-        }
-        
-        if($ok && ($base->db->debug != true))
-        {
-            $base->db->commitTrans();
-            //$base->db->rollBackTrans();
-            echo "<script language='javascript'>
-                        window.alert('Fabrikasi barang berhasil'); 
-                        location.replace('?mod=fabrikasi&cmd=list_fabrikasi');
-                  </script>";
-        }
-        else
-        {
-            $base->db->rollBackTrans();
-            if ($base->db->debug == true)
-            {
-              die("DEBUG ..");
-            }
-            echo "<script language='javascript'>
-                        window.alert('".$msg_error."');  
-                        location.replace('?mod=fabrikasi&cmd=fabrikasi_item');
-                  </script>";
-        }
-        
-    }
-    else
-    {
+    $msg_error = 'Proses Fabrikasi Item GAGAL !';
+ 
+    myprint_r($_POST);
+ 
+    // Guard clause: kalau data bahan tidak berbentuk array, langsung keluar.
+    // (identik dengan blok else di kode asli, hanya dibalik urutannya lewat return)
+    if (!is_array($kode_brg)) {
         echo "<script language='javascript'>
                     window.alert('Data-data belum diisi...');  
                     location.replace('?mod=fabrikasi&cmd=fabrikasi_item');
               </script>";
+        return;
     }
-  }/*}}}*/
+ 
+    // ------------------------------------------------------------------
+    // 2. Mulai transaksi & kunci stok
+    // ------------------------------------------------------------------
+    $base->db->beginTrans();
+    $this->inventory_lock_system($base, $kode_gk, $kode_brg);
+ 
+    // ------------------------------------------------------------------
+    // 3. Insert header transaksi (gl_trans)
+    // ------------------------------------------------------------------
+    $record = array();
+    $record['gttid']       = 60;
+    $record['description'] = $keterangan;
+    $record['modify_id']   = $pid;
+    $record['create_id']   = $pid;
+    $record['trans_date']  = date('Y-m-d H:i:s');
+    $record['gcid']        = 1;
+    $record['is_posted']   = "true";
+    $record['kode_gk']     = 1; // FLAG: hardcoded ke 1 di kode asli (bukan pakai $kode_gk) — dipertahankan apa adanya
+ 
+    $sql = "SELECT * FROM gl_trans WHERE gltid=-999";
+    $rs  = $base->dbquery($sql);
+    $sql = $base->db->getInsertSQL($rs, $record);
+    $ok  = $base->dbquery($sql);
+ 
+    $gltid          = $base->dbGetOne("SELECT currval('gl_trans_gltid_seq') as kode");
+    $tot_debet      = 0;
+    $tot_debet_curr = 0;
+    $kode_brgs      = ''; // FLAG: di kode asli variabel ini tidak diinisialisasi sebelum dipakai; di sini diinisialisasi eksplisit tanpa mengubah hasil akhirnya
+ 
+    // ------------------------------------------------------------------
+    // 4. Proses tiap bahan baku: cek stok, konsumsi FIFO per batch
+    // ------------------------------------------------------------------
+    foreach ($kode_brg as $id => $value) {
+        $kode_brgs .= "'{$kode_brg[$id]}',";
+ 
+        if (!$ok) break;
+ 
+        // --- cek stok real ---
+        $sql_stok_check = "SELECT SUM(aa.vol*bb.isikecil) AS stok
+				FROM gl_transdetail aa
+				INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
+				INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
+				INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid)
+				WHERE aa.kode_gk={$kode_gk} AND aa.kode_brg='{$kode_brg[$id]}' AND aa.vol IS NOT NULL AND
+				      aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL AND
+				      aa.gttid IS NOT NULL";
+        // FLAG: query di-build lewat concatenation langsung dari input (tidak diparameterisasi/escape) — sama seperti kode asli
+        $stok = $base->dbGetOne($sql_stok_check);
+ 
+        if ((floatval($stok) < floatval($jumlah[$id])) || ($stok == '0') || ($stok == '')) {
+            $ok        = false;
+            $msg_error = 'Stok item [' . $nama_brg[$id] . '] tidak mencukupi. Stok tersedia = ' . $stok;
+            break;
+        }
+ 
+        // --- harga rata-rata (weighted average cost) ---
+        $wacost = $base->dbGetOne(
+            "SELECT get_avg_value_new('{$kode_brg[$id]}','{$kode_satuan[$id]}')"
+        );
+ 
+        // --- ambil batch-batch stok yang tersedia (FIFO by query order) ---
+        // FLAG: {$addORDER_BY} tidak pernah didefinisikan di kode asli -> selalu string kosong,
+        // artinya ORDER BY efektif TIDAK ADA (urutan batch bergantung urutan default DB).
+        // Dipertahankan sebagai string kosong literal agar perilaku identik.
+        $addORDER_BY = '';
+        $sql_stok = "
+SELECT 
+    MAX(aa.gltdid) AS stock_id, aa.kode_brg,
+    SUM(aa.vol*bb.isikecil) AS volume_sisa, max(aa.debet) AS debet, max(aa.debet_curr) AS debet_curr,
+    max(aa.gcid) AS gcid, max(aa.curr_rate) AS curr_rate, aa.reff_date, max(aa.other_text) AS no_batch
+FROM gl_transdetail aa , barang_satuan bb, mst_kel_brg cc, mst_barang dd
+WHERE 
+    aa.kode_brg='{$kode_brg[$id]}' AND
+    aa.kode_gk={$kode_gk} AND dd.kode_brg=aa.kode_brg AND dd.kel_brg=cc.kel_brg AND aa.coaid=cc.coa_inv AND
+    aa.vol NOTNULL AND
+    aa.reff_date NOTNULL AND aa.kode_satuan NOTNULL AND 
+    aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan AND 
+    date(aa.reff_date) >= date(now())
+GROUP BY aa.kode_brg, aa.reff_date
+HAVING SUM(aa.vol*bb.isikecil) > 0
+{$addORDER_BY}";
+        $rs_stok = $base->dbQuery($sql_stok);
+ 
+        // --- konsumsi batch satu per satu sampai jumlah kebutuhan terpenuhi ---
+        $temp_jum = $jumlah[$id];
+        $rs_stok->movefirst();
+ 
+        while (!$rs_stok->EOF) {
+            if (!$ok) break;
+            if ($temp_jum <= 0) break;
+ 
+            $temp     = $temp_jum;
+            $temp_jum = $temp_jum - $rs_stok->fields['volume_sisa'];
+ 
+            $kirim = ($temp_jum <= 0) ? $temp : $rs_stok->fields['volume_sisa'];
+            $kirim = ceil($kirim); // pembulatan ke atas untuk QTY item bahan
+ 
+            $subtot         = $wacost * $kirim;
+            $curr_rate      = ($rs_stok->fields['curr_rate'] == '' ? 1 : $rs_stok->fields['curr_rate']);
+            $subtot_curr    = $subtot / $curr_rate;
+            $tot_debet      += $subtot;
+            $tot_debet_curr += $subtot_curr;
+ 
+            $list_data = array();
+            $list_data["gltid"]       = $gltid;
+            $list_data["gttid"]       = 60;
+            $list_data["coaid"]       = $coa_inv[$id];
+            $list_data["kode_satuan"] = $kode_satuan[$id];
+            $list_data["detailnote"]  = "FABRIKASI#" . $kode_produce . " " . $keterangan;
+            $list_data["modify_id"]   = $pid;
+            $list_data["create_id"]   = $pid;
+            $list_data["trans_date"]  = date('Y-m-d H:i:s');
+            $list_data["kode_brg"]    = $kode_brg[$id];
+            $list_data["vol"]         = -($kirim);
+            $list_data["debet"]       = 0;
+            $list_data["debet_curr"]  = 0;
+            $list_data["credit"]      = $subtot;
+            $list_data["credit_curr"] = $subtot_curr;
+            $list_data["kode_gk"]     = $kode_gk;
+            $list_data["reff_id"]     = $rs_stok->fields["stock_id"];
+            $list_data["reff_date"]   = $rs_stok->fields['reff_date'];
+            $list_data["other_text"]  = $rs_stok->fields['no_batch'];
+            $list_data["gcid"]        = $rs_stok->fields['gcid'];
+ 
+            $sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
+            $rs  = $base->dbquery($sql);
+            $sql = $base->db->getInsertSQL($rs, $list_data);
+            $ok  = $base->dbquery($sql);
+ 
+            $rs_stok->movenext();
+        }
+    }
+ 
+    // ------------------------------------------------------------------
+    // 5. Catat hasil produksi (barang jadi) sebagai penambahan stok
+    // ------------------------------------------------------------------
+    if ($ok) {
+        $kode_brgs .= "'{$kode_produce}',";
+ 
+        $list_data = array();
+        $list_data["gltid"]       = $gltid;
+        $list_data["gttid"]       = 60;
+        $list_data["coaid"]       = $coa_produce;
+        $list_data["kode_satuan"] = $uom;
+        $list_data["detailnote"]  = "FABRIKASI#" . $kode_produce . " " . $keterangan;
+        $list_data["modify_id"]   = $pid;
+        $list_data["create_id"]   = $pid;
+        $list_data["trans_date"]  = date('Y-m-d H:i:s');
+        $list_data["kode_brg"]    = $kode_produce;
+        $list_data["vol"]         = $quantity;
+        $list_data["debet"]       = $tot_debet;
+        $list_data["debet_curr"]  = $tot_debet_curr;
+        $list_data["credit"]      = 0;
+        $list_data["credit_curr"] = 0;
+        $list_data["kode_gk"]     = $kode_gk;
+        $list_data["reff_date"]   = $tgl_expired;
+        $list_data["other_text"]  = $this->_get_batch_number($base);
+        $list_data["gcid"]        = 1;
+        $list_data["curr_rate"]   = 1;
+ 
+        $sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
+        $rs  = $base->dbquery($sql);
+        $sql = $base->db->getInsertSQL($rs, $list_data);
+        $ok  = $base->dbquery($sql);
+    }
+ 
+    $kode_brgs = trim($kode_brgs, ',');
+ 
+    // ------------------------------------------------------------------
+    // 6. Refresh ringkasan inventory harian
+    // ------------------------------------------------------------------
+    if ($ok) {
+        $ok = $base->dbquery(
+            "SELECT refresh_inventory_daily(DATE(NOW()), DATE(NOW()), $kode_gk, ARRAY[$kode_brgs])"
+        );
+    }
+ 
+    // ------------------------------------------------------------------
+    // 7. Commit / rollback
+    // ------------------------------------------------------------------
+    if ($ok && ($base->db->debug != true)) {
+        $base->db->commitTrans();
+        echo "<script language='javascript'>
+                    window.alert('Fabrikasi barang berhasil'); 
+                    location.replace('?mod=fabrikasi&cmd=list_fabrikasi');
+              </script>";
+    } else {
+        $base->db->rollBackTrans();
+        if ($base->db->debug == true) {
+            die("DEBUG ..");
+        }
+        echo "<script language='javascript'>
+                    window.alert('" . $msg_error . "');  
+                    location.replace('?mod=fabrikasi&cmd=fabrikasi_item');
+              </script>";
+    }
+} /*}}}*/ 
 
   function sub_act_add_template_fabrikasi_21agustus2020($base) /*{{{*/
   {
@@ -1279,11 +1291,15 @@ $sql =  "SELECT a.kode_brg, a.nama_brg, a.kode_satuan, c.coa_inv, a.satuan_dosis
                 INNER JOIN mst_barang d ON(d.kode_brg=b.kode_brg)
                 INNER JOIN mst_golongan e ON(e.kode_golongan=d.kode_golbrg)
                 INNER JOIN mst_kel_brg f ON(d.kel_brg=f.kel_brg AND f.coa_inv=b.coaid)
-                LEFT JOIN (SELECT aa.kode_brg, SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol*bb.isikecil) END) AS stok  
+                /*LEFT JOIN (SELECT aa.kode_brg, SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol*bb.isikecil) END) AS stok  
                            FROM gl_transdetail aa 
                            INNER JOIN barang_satuan bb ON(aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
                            WHERE aa.kode_gk={$kode_gk} AND aa.kode_brg NOTNULL AND aa.kode_satuan NOTNULL AND aa.reff_date NOTNULL AND aa.vol NOTNULL
-                           GROUP BY aa.kode_brg) st ON(st.kode_brg=b.kode_brg)
+			   GROUP BY aa.kode_brg) st ON(st.kode_brg=b.kode_brg)*/
+                LEFT JOIN (SELECT SUM(aa.vol) AS stok, aa.kode_brg
+                                  FROM inventory_daily aa
+                                  WHERE aa.kode_gk={$kode_gk}
+                                  group by aa.kode_brg) st ON (st.kode_brg=b.kode_brg)
                 WHERE a.kode_brg='{$kode_brg}'";
         $rs = $base->dbQuery($sql);
         

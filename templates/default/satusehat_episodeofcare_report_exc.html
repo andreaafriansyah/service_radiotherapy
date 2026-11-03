@@ -1,0 +1,93 @@
+<!-- START: satusehat_episodeofcare_report_exc.html -->
+<!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] START -->
+<style type="text/css">
+{STYLE.CSS}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+	<ul>
+		<li><a href="#" onClick="window.print();">Cetak</a></li>
+		<li><a href="#" onClick="window.close();">Tutup</a></li>
+	</ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<h2 class="bdr">{TITLE}</h2>
+	<p>{{Periode}}: {PERIODE}</p>
+
+	<table width="100%" class="typ1">
+		<thead>
+			<tr align="center">
+				<th>{{TOTAL EPISODE}}</th>
+				<th>{{ACTIVE}}</th>
+				<th>{{WAITLIST}}</th>
+				<th>{{FINISHED}}</th>
+				<th>{{TERLAMBAT DITUTUP}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr align="center">
+				<td>{TOTAL}</td>
+				<td>{ACTIVE}</td>
+				<td>{WAITLIST}</td>
+				<td>{FINISHED}</td>
+				<td>{TERLAMBAT}</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<br />
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No</th>
+				<th>{{Jenis EOC}}</th>
+				<th>{{Nama Pasien dan No. RM}}</th>
+				<th>{{IHS Number}}</th>
+				<th>{{Status}}</th>
+				<th>{{Tgl Mulai}}</th>
+				<th>{{Durasi Berjalan}}</th>
+				<th>{{Estimasi Batas Tutup}}</th>
+				<th>{{Kepatuhan}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{no}</td>
+				<td align="center">{jenis}</td>
+				<td>{name_real} - {no_rm}</td>
+				<td align="center">{ihs}</td>
+				<td align="center" style="background:{status_bg};">{status_label}</td>
+				<td align="center">{tgl_mulai}</td>
+				<td align="center">{durasi}</td>
+				<td align="center">{expire_at}</td>
+				<td align="center" style="background:{kepatuhan_bg};">{kepatuhan}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+	<br />
+
+	<table class="typ1" style="width: 30%;">
+		<thead>
+			<tr>
+				<th>{{Keterangan Warna}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr><td style="background:#d9ead3;">{{Status}}: Active</td></tr>
+			<tr><td style="background:#fff2cc;">{{Status}}: Waitlist / On Hold</td></tr>
+			<tr><td style="background:#efefef;">{{Status}}: Finished / Cancelled</td></tr>
+			<tr><td style="background:#d9ead3;">{{Kepatuhan}}: OK</td></tr>
+			<tr><td style="background:#efefef;">{{Kepatuhan}}: Selesai</td></tr>
+			<tr><td style="background:#f4cccc;">{{Kepatuhan}}: Terlambat (lewat batas waktu tutup)</td></tr>
+		</tbody>
+	</table>
+</div>
+<!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] END -->
+<!-- END: satusehat_episodeofcare_report_exc.html -->

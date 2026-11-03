@@ -841,7 +841,7 @@ class ant_awal extends Modules
    // 'PRS' => $hasil[0],
 		'PRS' => $nama_antrian . ' [' . $hasil[2] . ']',
     'JAM' => $tanggal,
-		'URL_QRCODE' => $base->kcfg['url'].'/qrcode.php?data='.$kode.''.$hasil[1],
+		'URL_QRCODE' => $base->kcfg['url'].'qrcode.php?data='.$kode.''.$hasil[1],
     ));
     $this->tpl = $tpl;
   }/*}}}*/
@@ -1042,8 +1042,6 @@ class ant_awal extends Modules
     $pvideo   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'plasma_video' ");
     $vidlink  = $base->dbGetOne("SELECT data FROM show_antrian_plasma WHERE tipe = 4 AND show is true");
     $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
-    if($this->S['userdata']->pid == 1)
-	    $ipnodejs = 'http://192.168.115.6:3000';
 
     $tpl->assign(array(
       'RSNAME'    => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'"),
@@ -1797,7 +1795,7 @@ class ant_awal extends Modules
     'SID'   => MYSID,
     'rnr_limit' => $vcr,
     'VFROM'=> $from,
-    'ipnodejs' => ($this->S['userdata']->pid == 1) ? 'http://192.168.115.6:3000'  : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'")
+    'ipnodejs' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'")
     ));
     
     if($atid!=-1) $addsql .= " AND a.atid IN ($atid) ";

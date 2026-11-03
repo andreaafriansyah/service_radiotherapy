@@ -43,7 +43,7 @@
         # myTask : ICD 9 CM di Laporan Operasi
         if ( $mdl == 'ICD9' )
         {
-          $q = "SELECT a.aui as id, COALESCE(a.code, '') || ' - ' || COALESCE(a.str, '') as value 
+          $q = "SELECT a.aui as id, COALESCE(a.code, '') || ' - ' || COALESCE(a.str, '') as value, snomedct_procedure_code as kode_procedure
                 FROM icd9_rel a 
                   LEFT JOIN icd9 b ON (a.aui = b.paui)
                 WHERE b.paui IS NULL --and substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')

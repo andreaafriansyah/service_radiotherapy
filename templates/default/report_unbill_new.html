@@ -86,7 +86,12 @@
                 <input type="text" name="namerm" id="textfield" value="{CARINAMA}" />
             </div>
         </fieldset>
-
+	<fieldset class="fth">
+            <div>
+                <label class="float-fix">No. Reg</label>
+                <input type="text" name="no_reg" id="textfield" value="{VNO_REG}" />
+            </div>
+        </fieldset>
         <fieldset class="fth">
             <div>
                 <label class="float-fix">{{Status Pasien}}</label>
@@ -123,6 +128,13 @@
             <div>
                 <label class="float-fix">{{Poliklinik}}</label>
                 {VDEPT}
+            </div>
+        </fieldset>
+
+        <fieldset class="fth">
+            <div>
+                <label class="float-fix">{{Sumber Data}}</label>
+                {SELECT_CACHE}
             </div>
         </fieldset>
     </div>     

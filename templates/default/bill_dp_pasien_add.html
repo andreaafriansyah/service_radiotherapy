@@ -38,6 +38,12 @@
             return false;
         }
 
+	if(!checkBlankAndNumber(document.billform.description)){
+	    document.getElementById('add').value = '{Simpan}';
+            document.getElementById('add').disabled = false;
+            return false;
+	}
+
         if (document.billform.tipe[1].checked)
         {
             var div_cc = parseInt($('[id^=cc_status1]').length);
@@ -249,6 +255,15 @@
                     <label>{Jumlah}</label>
                     <span class="float prepend">Rp.</span>
                     <input class="float" type="text" name="jml" id="jml" style="width: 50%; text-align: right;" onkeyup="entryFormatMoneyFloat(this);" />
+                </div>
+            </fieldset>
+	    <fieldset class="fth">
+                <div>
+                    <label>Tipe Uang Muka</label>
+                    <span>
+			<input type="radio" name="tipe_uang_muka" value="1" checked /> Regular
+			<input type="radio" name="tipe_uang_muka" value="2" /> Paket
+                    </span>
                 </div>
             </fieldset>
             <fieldset class="thd" id="div_btn_add_cc" style="display: none;">

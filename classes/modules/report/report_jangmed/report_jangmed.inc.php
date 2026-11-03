@@ -219,6 +219,14 @@ class report_jangmed extends report
 		$nama = $this->get_var('nama');
 		$no_sep = $this->get_var('no_sep');
 
+		$header_excel = $this->temp_kop_excel($base);
+                $header_print = $this->temp_kop_surat($base);
+                $tpl->assign(array(
+                        'header_excel' => ($is_excel) ? $header_excel : '',
+                        'header_print' => ($is_print) ?  $header_print : '',
+			'PERIODE' => 'Periode: '.$tgl1.' - '.$tgl2,
+                ));
+
 		if (empty($is_bpjs)) {
 			die('ERROR: parameter is_bpjs is empty!');
 		}

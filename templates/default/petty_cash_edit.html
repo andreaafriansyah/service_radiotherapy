@@ -335,8 +335,8 @@ function set_moneyval()
   <!-- BEGIN DYNAMIC BLOCK: row -->
   <tr>
     <td width="20%">{trtype} </td>
-    <!--<td><input type="text" name="detailnote[{GLTDID}]" value="{DESC}">{COANAME}</td> -->
-    <td><input type="text" name="detailnote[{GLTDID}]" value="{DESC}"></td>
+    <td><input type="text" name="detailnote[{GLTDID}]" value="{DESC}">{COANAME}</td>
+    
     <td width="2%">
       <input type="text" name="debet[{GLTDID}]" value="{DEB}" class="moneyval" size="15" onkeypress="return cek_angka(event);" onBlur="hitung_balance();" onkeyup="hitung_balance();">
       <i>{DEBO}</i>

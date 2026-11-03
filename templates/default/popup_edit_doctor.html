@@ -148,8 +148,10 @@ function update_doctor(myid, bprid){
                 $('#btn_'+bprid).attr("disabled", false);
             }
             else{
-                
-                alert('Telah dibuatkan Hutang Dokter untuk tindakan ini. Edit Dokter Ditolak !');
+
+                // PF-249108-penyesuaian_edit_dokter_di_ap_dokter[AI] START
+                alert('Bill ini sudah dibuatkan Hutang Dokter (AP) untuk dokter asal atau dokter tujuan. Edit Dokter ditolak! Batalkan AP terlebih dahulu jika belum dibayar.');
+                // PF-249108-penyesuaian_edit_dokter_di_ap_dokter[AI] END
 
                 $('#btn_'+bprid).val('Save');
                 

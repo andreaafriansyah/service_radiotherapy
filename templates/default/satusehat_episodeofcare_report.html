@@ -1,0 +1,347 @@
+<!-- START: satusehat_episodeofcare_report.html -->
+<!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] START -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<style type="text/css">
+	.eoc-close-off {
+		color: #999;
+		font-style: italic;
+		pointer-events: none;
+	}
+	#eoc_summary td {
+		text-align: center;
+		font-size: 16pt;
+		font-weight: bold;
+		padding: 8px 0;
+	}
+	#eoc_legend td {
+		padding: 3px 8px;
+	}
+	.eoc-swal-label {
+		display: block;
+		font-size: 13px;
+		margin: 10px 0 4px;
+	}
+	.eoc-swal-field {
+		display: flex;
+		width: 100%;
+		margin: 0;
+		box-sizing: border-box;
+	}
+	/* BG-238784-Penyesuaian_EOC_di_site_POC[AI] START */
+	#eoc_reg_list table th,
+	#eoc_reg_list table td {
+		padding: 4px 6px;
+	}
+	/* BG-238784-Penyesuaian_EOC_di_site_POC[AI] END */
+</style>
+<script type="text/javascript">
+	function submitHandler(type) {
+		var form = new URLSearchParams($('#frm').serialize());
+
+		form.set('mode', type);
+		// layout export punya <top> bersih supaya menu tidak ikut ke file excel / halaman cetak
+		form.set('mod', 'satusehat_episodeofcare_report_exc');
+
+		if (type == 'is_print') {
+			popFullScreen('cetak.php?' + form);
+		} else {
+			window.open('cetak.php?' + form);
+		}
+		return false;
+	}
+
+	$(document).ready(function () {
+		$('#list_data').on('click', 'a.eoc-close', function () {
+			var eocid = $(this).attr('data-eocid');
+
+			Swal.fire({
+				title              : 'Tutup Episode',
+				html               : '<div style="text-align: left;">'
+					+ '<label class="eoc-swal-label">Status Penutup</label>'
+					+ '<select id="swal_eoc_status" class="swal2-select eoc-swal-field">'
+					+   '<option value="">-- Pilih Status --</option>'
+					+   '<option value="2">Done</option>'
+					+   '<option value="3">Cancelled</option>'
+					+ '</select>'
+					+ '<label class="eoc-swal-label">Alasan Penutupan <span style="color: #999;">(opsional)</span></label>'
+					+ '<textarea id="swal_eoc_alasan" class="swal2-textarea eoc-swal-field" rows="3" placeholder="Contoh: masa nifas selesai, pasien pindah RS ..."></textarea>'
+					+ '</div>',
+				showCancelButton   : true,
+				confirmButtonText  : 'Simpan',
+				cancelButtonText   : 'Batal',
+				focusConfirm       : false,
+				preConfirm         : function () {
+					var status = $('#swal_eoc_status').val();
+					if (!status) {
+						Swal.showValidationMessage('Pilih status penutup episode terlebih dahulu');
+						return false;
+					}
+					return {status: status, alasan: $.trim($('#swal_eoc_alasan').val())};
+				}
+			}).then(function (res) {
+				if (!res.value) return;
+
+				$.ajax({
+					url      : 'index.php?mod=satusehat_episodeofcare',
+					data     : {cmd: 'close_episodeofcare', eocid: eocid, status: res.value.status, alasan: res.value.alasan},
+					type     : 'GET',
+					dataType : 'JSON',
+					success  : function (data) {
+						if (data.status === 'ok' && data.success) {
+							location.reload();
+						} else {
+							Swal.fire('Gagal', data.message || 'Gagal menutup episode', 'error');
+						}
+					},
+					error: function () {
+						Swal.fire('Gagal', 'Gagal menutup episode', 'error');
+					}
+				});
+			});
+
+			return false;
+		});
+
+		// BG-238784-Penyesuaian_EOC_di_site_POC[AI] START
+		// tambah registrasi (kunjungan) pasien ke episode ini — eocno diurutkan ulang otomatis di backend
+		$('#list_data').on('click', 'a.eoc-add-reg', function () {
+			var eocid = $(this).attr('data-eocid');
+
+			Swal.fire({
+				title              : 'Tambah Registrasi ke Episode',
+				html               : '<div id="eoc_reg_list" style="text-align: left; max-height: 320px; overflow-y: auto;">Memuat data...</div>',
+				showCancelButton   : true,
+				confirmButtonText  : 'Tambahkan',
+				cancelButtonText   : 'Batal',
+				focusConfirm       : false,
+				didOpen            : function () {
+					$.ajax({
+						url      : 'index.php?mod=satusehat_episodeofcare',
+						data     : {cmd: 'get_unlinked_registrasi', eocid: eocid},
+						type     : 'GET',
+						dataType : 'JSON',
+						success  : function (data) {
+							if (data.status !== 'ok') {
+								$('#eoc_reg_list').html('<p style="color:#999;">Gagal memuat data.</p>');
+								return;
+							}
+
+							var html = '';
+
+							html += '<p style="margin: 0 0 4px; font-weight: bold;">Sudah tergabung di episode ini</p>';
+							if (!data.existing || data.existing.length === 0) {
+								html += '<p style="color:#999; margin: 0 0 10px;">Belum ada registrasi di episode ini.</p>';
+							} else {
+								html += '<table width="100%" class="typ1" style="margin-bottom: 10px;"><thead><tr>'
+									+ '<th>No</th><th>No Reg</th><th>Tgl Kunjungan</th><th>Poli</th><th>Dokter</th>'
+									+ '</tr></thead><tbody>';
+								$.each(data.existing, function (i, item) {
+									html += '<tr>'
+										+ '<td align="center">' + item.eocno + '</td>'
+										+ '<td>' + (item.no_reg || '-') + '</td>'
+										+ '<td>' + (item.tgl_kunjungan || '-') + '</td>'
+										+ '<td>' + (item.nama_poli || '-') + '</td>'
+										+ '<td>' + (item.nama_dokter || '-') + '</td>'
+										+ '</tr>';
+								});
+								html += '</tbody></table>';
+							}
+
+							html += '<p style="margin: 0 0 4px; font-weight: bold;">Bisa ditambahkan</p>';
+							if (!data.data || data.data.length === 0) {
+								html += '<p style="color:#999;">Tidak ada kunjungan lain milik pasien ini.</p>';
+							} else {
+								html += '<table width="100%" class="typ1"><thead><tr>'
+									+ '<th></th><th>No Reg</th><th>Tgl Kunjungan</th><th>Poli</th><th>Dokter</th>'
+									+ '</tr></thead><tbody>';
+								$.each(data.data, function (i, item) {
+									html += '<tr>'
+										+ '<td align="center"><input type="checkbox" class="eoc_reg_checkbox" value="' + item.regpid + '"></td>'
+										+ '<td>' + (item.no_reg || '-') + '</td>'
+										+ '<td>' + (item.tgl_kunjungan || '-') + '</td>'
+										+ '<td>' + (item.nama_poli || '-') + '</td>'
+										+ '<td>' + (item.nama_dokter || '-') + '</td>'
+										+ '</tr>';
+								});
+								html += '</tbody></table>';
+							}
+
+							$('#eoc_reg_list').html(html);
+						},
+						error: function () {
+							$('#eoc_reg_list').html('<p style="color:#999;">Gagal memuat data.</p>');
+						}
+					});
+				},
+				preConfirm         : function () {
+					var ids = $('.eoc_reg_checkbox:checked').map(function () { return $(this).val(); }).get();
+					if (ids.length === 0) {
+						Swal.showValidationMessage('Pilih minimal satu registrasi');
+						return false;
+					}
+					return {regpid: ids.join(',')};
+				}
+			}).then(function (res) {
+				if (!res.value) return;
+
+				$.ajax({
+					url      : 'index.php?mod=satusehat_episodeofcare',
+					data     : {cmd: 'add_registrasi_episodeofcare', eocid: eocid, regpid: res.value.regpid},
+					type     : 'GET',
+					dataType : 'JSON',
+					success  : function (data) {
+						if (data.status === 'ok' && data.success) {
+							location.reload();
+						} else {
+							Swal.fire('Gagal', data.message || 'Gagal menambahkan registrasi', 'error');
+						}
+					},
+					error: function () {
+						Swal.fire('Gagal', 'Gagal menambahkan registrasi', 'error');
+					}
+				});
+			});
+
+			return false;
+		});
+		// BG-238784-Penyesuaian_EOC_di_site_POC[AI] END
+	});
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="satusehat_episodeofcare_report" />
+		<header>
+			{TITLE}
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix">{{Periode Mulai Episode}}</label>
+					<input class="float" style="width: 35%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">S/D</span>
+					<input class="float" style="width: 35%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Jenis EOC}}</label>
+					{CBJENIS}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Status}}</label>
+					{CBSTATUS}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{RM}}</label>
+					<input type="text" name="norm" placeholder="00-00-00-00" value="{norm}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Nama Pasien}}</label>
+					<input type="text" name="nama" placeholder="John Doe" value="{nama}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="submitHandler('is_excel');" />
+				<input class="btn btn-default" type="button" name="print" id="print" value="{{Cetak}}" onclick="submitHandler('is_print');" />
+			</div>
+			<input class="btn btn-report" type="submit" name="tampil_button" value="{{Tampil}}" />
+		</footer>
+	</form>
+
+	<table width="100%" id="eoc_summary" class="typ1">
+		<thead>
+			<tr align="center">
+				<th>{{TOTAL EPISODE}}</th>
+				<th>{{ACTIVE}}</th>
+				<th>{{FINISHED}}</th>
+				<th>{{TERLAMBAT DITUTUP}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>{TOTAL}</td>
+				<td>{ACTIVE}</td>
+				<td>{FINISHED}</td>
+				<td>{TERLAMBAT}</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<table width="100%" id="list_data" class="typ1 strp" style="margin-top: 10px;">
+		<thead>
+			<tr align="center">
+				<th width="5px">No</th>
+				<th>{{Jenis EOC}}</th>
+				<th>{{Nama Pasien dan No. RM}}</th>
+				<th>{{IHS Number}}</th>
+				<th>{{Status}}</th>
+				<th>{{Tgl Mulai}}</th>
+				<th>{{Durasi Berjalan}}</th>
+				<th>{{Estimasi Batas Tutup}}</th>
+				<th>{{Kepatuhan}}</th>
+				<th>{{Aksi}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{no}</td>
+				<td align="center">{jenis}</td>
+				<td>{name_real}<br><span style="color:#777;">{no_rm}</span></td>
+				<td align="center">{ihs}</td>
+				<td align="center" style="background:{status_bg};">{status_label}</td>
+				<td align="center">{tgl_mulai}</td>
+				<td align="center">{durasi}</td>
+				<td align="center">{expire_at}</td>
+				<td align="center" style="background:{kepatuhan_bg};">{kepatuhan}</td>
+				<td align="center">
+				  <a href="#" class="{aksi_class}" data-eocid="{eocid}">{{Tutup Episode}}</a>
+				  &nbsp;|&nbsp;
+				  <a href="#" class="eoc-add-reg" data-eocid="{eocid}">{{Tambah Registrasi}}</a>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="99" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<table id="eoc_legend" class="typ1" style="width: 30%; margin-top: 10px;">
+		<thead>
+			<tr>
+				<th>{{Jenis}}</th>
+				<th>{{Keterangan Warna}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+			  <td rowspan="2">Status</td>
+			  <td style="background:#d9ead3;">Active</td>
+			</tr>
+			<tr><td style="background:#efefef;">Finished / Cancelled</td></tr>
+			<tr>
+			  <td rowspan="3">{{Kepatuhan}}</td>
+			  <td style="background:#d9ead3;">OK</td>
+			</tr>
+			<tr><td style="background:#efefef;">Selesai</td></tr>
+			<tr><td style="background:#f4cccc;">Terlambat (lewat batas waktu tutup)</td></tr>
+		</tbody>
+	</table>
+
+</div>
+<!-- PF-231616-Penyesuaian_fitur_Implementasi_EOC[AI] END -->
+<!-- END: satusehat_episodeofcare_report.html -->

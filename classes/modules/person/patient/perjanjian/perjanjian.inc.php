@@ -132,7 +132,8 @@ class perjanjian extends Patient
     SELECT 'Alo Doc', 'alodoc' UNION ALL
     SELECT 'JKN Mobile', 'jkn_mobile' UNION ALL
     SELECT 'Rencana Kontrol JKN', 'rencana_kontrol_jkn' UNION ALL
-    SELECT 'On Site', 'other'");
+    SELECT 'On Site', 'other' UNION ALL
+    SELECT 'Chatbot', 'Chatbot'");
   $CBASAL_BOOKING = $rs_asal->getMenu2('asal_booking',$asal_booking,false,false,0,'class="textbox" id="asal_booking" ');
 
     $tpl->assign(array(
@@ -231,7 +232,7 @@ class perjanjian extends Patient
   // Last edited by Antio (16-12-08)
   function sub_perjanjian_list($base)/*{{{*/
   {
-        // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
         $is_inpatient = $this->get_var('is_inpatient');
         # $is_mobile = $this->get_var('is_mobile');
         $asal_booking = $this->get_var('asal_booking');
@@ -348,7 +349,7 @@ class perjanjian extends Patient
       $addsql .= " AND a.referrer_dr = 'kiosk' ";
     }
     */
-    $mst_asal = "'mobile', 'kiosk', 'on-call', 'website', 'alodoc', 'jkn_mobile', 'rencana_kontrol_jkn'";
+    $mst_asal = "'mobile', 'kiosk', 'on-call', 'website', 'alodoc', 'jkn_mobile', 'rencana_kontrol_jkn', 'Chatbot'";
     if ( $asal_booking == 'other' ) $addsql .= " AND (a.asal_booking NOT IN ({$mst_asal}) OR a.asal_booking IS NULL) ";
     else if ( $asal_booking ) $addsql .= " AND a.asal_booking = '{$asal_booking}' ";
 
@@ -409,7 +410,8 @@ class perjanjian extends Patient
 								-- E: mobile_jknv2_new
                 ,d.nat_id_nr,to_char(e.start_hour,'00')||':'|| to_char(e.start_minute,'00') ||' - '||to_char(e.end_hour,'00') ||':'|| to_char(e.end_minute,'00') AS jam_praktik,f.name_short,d.mobile_nr1,d.email,g.name_real as verif_by
 								, d.name_real AS nama_asli
-								, e.is_vip
+								, e.is_vip, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.mobile_nr ELSE d.mobile_nr1 END) as janji_hp, (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.email ELSE d.email END)  as janji_email, 
+ (CASE WHEN a.asal_booking IN ('website', 'Chatbot') THEN a.nat_id_nr ELSE d.nat_id_nr END) as janji_nik, ins.ftid, d.is_mjkn
 					FROM 	perjanjian a
 							LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
 							LEFT JOIN person c ON (a.doctor_id=c.pid)
@@ -439,7 +441,7 @@ class perjanjian extends Patient
 			$tipe = '0';
 			$sql = "SELECT 	a.*,DATE(a.tgl_janji) as hari, to_char(a.create_time, 'yyyy-mm-dd hh:ii:ss') as tgl_create
 							,b.log_operasi,b.doctor_id AS doc_id_operator, a.kode_booking
-                            , x.class_name as kelas, a.referrer_dr, a.is_verif_penjamin, a.verif_penjamin_by, a.ifirm_id, COALESCE(ins.ifirm_name, 'umum') as penjamin
+                            , x.class_name as kelas, a.referrer_dr, a.is_verif_penjamin, a.verif_penjamin_by, a.ifirm_id, COALESCE(ins.ifirm_name, 'umum') as penjamin, ins.ftid
 					FROM 	perjanjian a
 						LEFT JOIN hotel_class x ON x.hcid = a.hcid
 							LEFT JOIN insurance_firm ins ON ins.ifirm_id = a.ifirm_id
@@ -499,6 +501,9 @@ class perjanjian extends Patient
 	//	echo "is_inpatient=".$is_inpatient." is_odc=".$is_odc;
         $num = @intval($this->get_var('row') * $base->kcfg['maxnum']); //add cv 161116
         $no = 1;  //add cv 161116
+
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$arr_ifirm_bpjs = array_map('trim', explode(",", $ifirm_bpjs));
 		while (!$rs->EOF)
 		{
 			$alert_admit =(date('Y-m-d') <= substr($rs->fields['tgl_janji'],0,10))? "".$base->getLang('Pasien Tidak dijadwalkan registrasi untuk hari ini').",\\n".$base->getLang('Apakah Pasien akan diregistrasi untuk hari ini')." ?" :"".$base->getLang('Pasien akan diregistrasi')." ? ";
@@ -538,8 +543,14 @@ class perjanjian extends Patient
 						$mod = "patient_admit_odc&tipe=7&cmd=hal_odc&is_perj=yes&pid=".$rs->fields['pid']."&peid=".$rs->fields['peid']."&".MYSID;
 					else
 					{
+						$pasien_tipe = "";
+						if($rs->fields['ifirm_id']){
+							if(in_array($rs->fields['ifirm_id'], $arr_ifirm_bpjs)) $pasien_tipe = "&pasien_tipe=bpjs";
+							else if($rs->fields['ftid'] == 1) $pasien_tipe = "&pasien_tipe=asuransi";
+							else if($rs->fields['ftid'] == 2) $pasien_tipe = "&pasien_tipe=perusahaan";
+						}
 						$mod="patient_admit&tipe=".$tipe."&pid=".$rs->fields['pid']."&dsid=".$rs->fields['dsid']."&did=".$rs->fields['did']."&doctor_id=".$rs->fields['doctor_id']
-							."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rs->fields['peid']."";
+							."&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rs->fields['peid']."$pasien_tipe";
 					}
 				}
 				else
@@ -555,7 +566,7 @@ class perjanjian extends Patient
 				$thn = $this->date_part_year($tgl);
 				
 				
-				$mod="person_add&name_real=".rawurlencode(ucwords($rs->fields['nama']))."&birth_place=".rawurlencode($rs->fields['birth_place'])."&bdate=".$hariday."&bmonth=".$bln."&byear=".$thn."&addr_ktp=".rawurlencode($rs->fields['alamat'])."";
+				$mod="person_add&name_real=".rawurlencode(ucwords($rs->fields['nama']))."&birth_place=".rawurlencode($rs->fields['birth_place'])."&bdate=".$hariday."&bmonth=".$bln."&byear=".$thn."&addr_ktp=".rawurlencode($rs->fields['alamat'])."&mobile_nr1=".rawurlencode($rs->fields['mobile_nr'])."&email=".rawurlencode($rs->fields['email'])."&nat_idnr=".rawurlencode($rs->fields['nat_id_nr'])."";
 
                 if($rs->fields['asal_booking'] == 'mobile'){
                     $mod="cek_pasienada&name_real=".rawurlencode(ucwords($rs->fields['nama']))."&birth_place=".rawurlencode($rs->fields['birth_place'])."&bdate=".$hariday."&nat_idnr=".$rs->fields['nik']."&bmonth=".$bln."&byear=".$thn."&addr_str1=".rawurlencode($rs->fields['alamat'])."";
@@ -579,8 +590,8 @@ class perjanjian extends Patient
 
 			$mod .= "&nopeg=".$no_kartu."&ifirm_id=".$rs->fields['ifirm_id']."";
 				
-				$nottoday = (date('Y-m-d') == $rs->fields['hari'])?" ":" onClick=\"return bukan();\"";
-				$mod .="&hcid=".$rs->fields['hcid']."&hrid=".$rs->fields['hrid']."&hbid=".$rs->fields['hbid']."&vip_position=".$rs->fields['notes']."";            
+			$nottoday = (date('Y-m-d') == $rs->fields['hari'])?" ":" onClick=\"return bukan();\"";
+			$mod .="&hcid=".$rs->fields['hcid']."&hrid=".$rs->fields['hrid']."&hbid=".$rs->fields['hbid']."&vip_position=".$rs->fields['notes']."";            
 			$tgl_janji = explode(" ",$rs->fields['tgl_janji']);			
 			if(date('Y-m-d') >= $rs->fields['tgl_janji'])
 			{
@@ -610,6 +621,11 @@ class perjanjian extends Patient
 
 			if ($rs->fields['pid'] == '0' && $rs->fields['asal_booking'] == 'mobile') {
 				$url_pasien = 'onclick="alert(\'Pasien belum memiliki RM, Silahkan verifikasi pasien terlebih dahulu.\')"';
+			}
+
+			if($rs->fields['is_mjkn'] == 't'){
+				$pid = $rs->fields['pid'];
+				$url_pasien = 'onclick="window.top.location.replace(\'index.php?mod=person_add&pid='.$pid.'&'.MYSID.'\');return false;"';
 			}
 
 			
@@ -752,7 +768,7 @@ class perjanjian extends Patient
 					$asal_booking = '<span class="w-badge w-badge-success">On Call</span>';
 					$data_asal_booking = 'On Call';
 					$disp_edit = "";
-			}elseif( $rs->fields['asal_booking'] == 'website' ){
+			}elseif( strtolower($rs->fields['asal_booking']) == 'website' ){
 					$asal_booking = '<span class="w-badge w-badge-info">Website</span>';
 					$data_asal_booking = 'Website';
 					$disp_edit = "";
@@ -779,7 +795,11 @@ class perjanjian extends Patient
 					$stat_verif_penjamin = '';
 			}
 			//E: mobile_jknv2_new
-			else{
+			elseif( $rs->fields['asal_booking'] == 'Chatbot' ){
+                $data_asal_booking = 'Chatbot';
+                $asal_booking = '<span class="w-badge w-badge-success">Chatbot</span>';
+                $disp_edit = "";
+            } else{
 					$data_asal_booking = 'On Site';
 					$asal_booking = '<span class="w-badge w-badge-primary">On Site</span>';
 					$disp_edit = "";
@@ -806,6 +826,14 @@ class perjanjian extends Patient
 			$addUserSite = ($rs->fields['name_user_site']) ? "[ <b>".$rs->fields['name_user_site']."</b> ]" : "";
 			$vsite_info = "<div>".$rs->fields['from_site']." $addUserSite</div>";
 
+			if($rs->fields['is_mjkn']=='t') {
+				$jml_p = $base->dbgetone("SELECT count(x.peid) from (
+							select peid from perjanjian_for_backup where pid = ".$rs->fields['pid']."
+							UNION ALL
+							select peid from perjanjian where pid = ".$rs->fields['pid']." ) x
+						");
+			}
+
 			$tpl->assignDynamic('row', array(
 			//edit perjanjian
 			'asal_booking'  => $asal_booking,
@@ -814,6 +842,7 @@ class perjanjian extends Patient
 			'data_asal_booking'  => $data_asal_booking,
 			'data_checkin'  => $data_checkin,
 			'data_penj'  => $data_penj,
+			'dispi'	=> $rs->fields['is_mjkn']=='t' && $jml_p <= 1 ? '' : 'none',
 			'kode_booking'    	  => ($rs->fields['kode_booking_jkn'] != '') ? $rs->fields['kode_booking_jkn'] : ($rs->fields['kode_booking'] == '' ? ($xls == 'yes' ? '-' : '-<br>') : $rs->fields['kode_booking']."<br>"), // mobile_jknv2_new (tambah kondisi kode_booking_jkn)
 			'stat_verif_penjamin' => $stat_verif_penjamin,
 			'penjamin' => strtoupper($rs->fields['penjamin']),
@@ -828,9 +857,9 @@ class perjanjian extends Patient
 			'VCHECKIN'		=> $checkin,
 			'VNORM'   		=> $this->get_medical_record_id($rs->fields['pid']),
 			'VALAMAT' 		=> $rs->fields['alamat'],
-			'VNIK' 		=> $rs->fields['nat_id_nr'],
-			'VTELP' 		=> $rs->fields['mobile_nr1'],
-			'VMAIL' 		=> $rs->fields['email'],
+			'VNIK' 			=> $is_inpatient=='f' ? $rs->fields['janji_nik'] : $rs->fields['nat_id_nr'],
+			'VTELP' 		=> $is_inpatient=='f' ? $rs->fields['janji_hp'] : $rs->fields['mobile_nr1'],
+			'VMAIL' 		=> $is_inpatient=='f' ? $rs->fields['janji_email'] : $rs->fields['email'],
 			'DEPT' 		=> $rs->fields['name_short']." | ".$rs->fields['jam_praktik'],
 			'DIS_VIP' 		=> $rs->fields['is_vip'] == 't' ? '' : 'none',
 			'VNOTES' 		=> $rs->fields['notes'],

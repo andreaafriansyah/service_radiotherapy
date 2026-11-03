@@ -70,7 +70,20 @@ form fieldset div span{
 
  $( document ).ready(function() {
                 $(".combobox").select2();
+		 perubahanKoreksi();
  });
+
+	function perubahanKoreksi(){
+		console.log('wkwkw');
+		const bulanKoreksi = $('select[name=bulan_koreksi]').val();
+		const tahunKoreksi = $('select[name=tahun_koreksi]').val();
+		var autoKeterangan = "Reklasifikasi Persediaan berdasarkan stock RI RJ Bulan "+getMonthName(bulanKoreksi-1)+" "+tahunKoreksi+" – Auto Journal System";
+		$('#keterangan').val(autoKeterangan);
+	}
+	const getMonthName = (monthIndex) => {
+  		const date = new Date(2000, monthIndex, 1);
+		return date.toLocaleString('id-ID', { month: 'long' });
+	};
 </script>
 <style type="text/css">
         form fieldset div span{
@@ -117,7 +130,7 @@ form fieldset div span{
     </tr>
     <tr>
       <td class="label"></td>
-      <td colspan="3"><textarea name="keterangan"></textarea></td>
+      <td colspan="3"><textarea name="keterangan" id="keterangan" readonly></textarea></td>
     </tr>
   </table>
   <br>

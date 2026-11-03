@@ -125,34 +125,34 @@ $(document).ready(function() {
 });
 
 $(document).ready(function() {
-$("#key_icd9").result(function(event, data, formatted) {
+	$("#key_icd9").result(function(event, data, formatted) {
 		if (data) {
 		    var aui = data[1];
-//			alert(aui);
+
 			var regpid = document.getElementById('regpid').value;
 			var pid = document.getElementById('pid').value;
 			var did = document.getElementById('did').value;
 		    $.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
                     function(data) {
                         var hasil = $.evalJSON(data);
+						console.log(hasil)
                         if(hasil[0].status=='1'){   
 							if(cek_diagnosa(hasil[1].aui) == true){
-								add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id);
-								insert_icd_patient(pid,regpid,did,hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].id)
+								add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id, hasil[1].snomedct_procedure_code);
+								insert_icd_patient(pid,regpid,did,hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].id, hasil[1].snomedct_procedure_code)
 								document.getElementById('key_icd9').value='';
-							}
-							else{
+							}else{
 								alert("Kode ICD 9: "+aui+" Sudah ada di list");
 								document.getElementById('key_icd9').value='';
 							}
                         } else {
-                            alert('Parameter tersebut tidak tersedia di sistem !');
+							alert('Parameter tersebut tidak tersedia di sistem !');
 							document.getElementById('key_icd9').value='';
                         }
                     }
             );   
 		}	
-});
+	});
 });
 
 //list icd10
@@ -174,16 +174,16 @@ function load_data_icd9(){
 }
 
 
-function insert_icd_patient(pid,regpid,did,aui,cui,code,picd9){
+function insert_icd_patient(pid,regpid,did,aui,cui,code,picd9,kode_procedure= ''){
 	var tblList = document.getElementById("list_icd9");
 	var otdkid  = document.getElementById("otdkid").value;
 	var tblBody = tblList.tBodies[0];
 	var lastRow = tblBody.rows.length;
 	var no_urut = lastRow;
-	$.post('?mod=patient_icd_noheader&cmd=insert_dataIcd9',{pid:pid,regpid:regpid,did:did,aui:aui,cui:cui,code:code,picd9:picd9,no_urut:no_urut,otdkid:otdkid},
-			function(data) {
-				var hasil = data;
-			}
+	$.post('?mod=patient_icd_noheader&cmd=insert_dataIcd9',{pid:pid,regpid:regpid,did:did,aui:aui,cui:cui,code:code,picd9:picd9,no_urut:no_urut,otdkid:otdkid, kode_procedure:kode_procedure},
+		function(data) {
+			var hasil = data;
+		}
 	);  
 }
 
@@ -243,21 +243,22 @@ function add_icd9(aui,cui,code,str,picd9,kode_procedure=''){
 	newCell.innerHTML+= "<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";
 	newCell.innerHTML+= "<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
 	newCell.innerHTML+= "<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+	newCell.innerHTML+= "<input type='hidden' name='kode_procedures["+aui+"]' id='kode_procedure["+aui+"]' value='"+kode_procedure+"' />";
     
     var newCell = row.insertCell(2);
 	newCell.align='center';
 	newCell.innerHTML = str;
     
-    var newCell = row.insertCell(3);
-		newCell.align='left';
+    	var newCell = row.insertCell(3);
+	newCell.align='left';
 	newCell.innerHTML = `{cbprocedure}`;
 	var selectElement = newCell.querySelector('select.procedure'); 
-    if (selectElement) {
-        selectElement.setAttribute("data-id", picd9);
+    	if (selectElement) {
+        	selectElement.setAttribute("data-id", picd9);
 		if(kode_procedure){
 			selectElement.value = kode_procedure;
 		}
-    }
+   	}
 
     var newCell = row.insertCell(4)
 	newCell.align='center';
@@ -274,6 +275,7 @@ function updateIndex(id,rows) {
 		var cui = document.getElementById('cui['+aui+']').value;
 		var picd9 = document.getElementById('picd9['+aui+']').value;
 		var code = document.getElementById('code['+aui+']').value;
+		var kode_procedure = document.getElementById('kode_procedure['+aui+']').value;
 		var str = document.getElementById('str['+aui+']').value;
 		var no_urut=j+1;
 		
@@ -285,8 +287,17 @@ function updateIndex(id,rows) {
 			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";;
 			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
 			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+			tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='kode_procedure["+aui+"]' id='kode_procedure["+aui+"]' value='"+kode_procedure+"' />";
 			tblBody.rows[j].cells[2].innerHTML  =str;
-			tblBody.rows[j].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +j+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+			tblBody.rows[j].cells[3].innerHTML  = `{cbprocedure}`;
+			var selectElement = tblBody.rows[j].cells[3].querySelector('select.procedure');
+    			if (selectElement) {
+        		selectElement.setAttribute("data-id", picd9);
+                		if(kode_procedure){
+                        		selectElement.value = kode_procedure;
+                		}
+    			}
+			tblBody.rows[j].cells[4].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +j+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
 			
 			$.post('?mod=patient_icd_noheader&cmd=update_nomorUrutIcd9',{picd9:picd9,no_urut:no_urut},
 				function(data){

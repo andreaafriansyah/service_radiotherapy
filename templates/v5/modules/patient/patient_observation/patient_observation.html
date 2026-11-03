@@ -92,6 +92,10 @@
 		}
 	}
 
+	$(document).ready(function() {
+        {AUTO_ADD_DIET}
+    });
+
 	$(document).off('click',"#btn_diet").on('click',"#btn_diet",function(){
 
 		var id = $(this).attr('data-id');
@@ -114,6 +118,13 @@
 			return false;
 		}
     if (!checkBlank(frm.bentuk_makanan)) return false;
+
+	if (!checkBlank(frm.vstatus) || frm.vstatus.value === "0") {
+        alert('Status harus diisi!');
+        frm.vstatus.focus();
+        return false; 
+    }
+
     return true;
   }
 </script>
@@ -226,8 +237,8 @@
 															<th width="10%" align="center">{Date}</th>
 															<th width="20%" align="center">{Diagnosa}</th>
 															<th width="20%" align="center">{Diet}</th>
-                              <th width="20%" align="center">{{Bentuk Makanan}}</th>
-															<th width="12%" align="center">{{Alergi}}</th>
+                              								<th width="20%" align="center">{{Bentuk Makanan}}</th>
+															<th width="12%" align="center">{{Alergi Makanan}}</th>
 															<th width="12%" align="center">{Keterangan}</th>
 															<th width="12%" align="center">{Status}</th>
 															<th width="10%" align="center">{USERE}</th>
@@ -239,7 +250,7 @@
 															<td align="center">{VDATE}</td>
 															<td>{VDIAG}</td>
 															<td>{VDIET}</td>
-                              <td>{VBENTUK_MAKANAN}</td>
+                              								<td>{VBENTUK_MAKANAN}</td>
 															<td>{VALERGI}</td>
 															<td>{VKET}</td>
 															<td>{VSTATUS}</td>
@@ -257,88 +268,71 @@
 													<br/>
 													<!-- START FORM DIAGNOSA DIET -->
 													<form name="frm" id="frm" action="index.php?mod=patient_diagnosa_diet&cmd=patient_diagnosa_diet_act&idmak={IDMAK}&pid={PID}&regpid={REGPID}&regnum={VREGNUM}&{SID}&page=ranap&fnew=t"
-													 method="post" onsubmit="return chkfrm(this);" enctype="multipart/form-data">
-														<table class="table table-bordered table-stripped">
-															<tr>
-																<td width="10%" class="required">{{Diagnosa}}</td>
-																<td>
-																	<textarea name="diagnosa" rows="5" id="diagnosa" class="form-control" >{DIAGNOSA}</textarea>
-																</td>
-															</tr>
-															<tr>
-																<td class="required">{{Diet}}</td>
-																<td>
-																	<div id="div_diet">
-																		<label class="input">
-																			<input type="text" name="search_diet" id="search_diet" class="form-control" placeholder="Cari Diet ..." />
-																		</label>
+														method="post" onsubmit="return chkfrm(this);" enctype="multipart/form-data">
+															<table class="table table-bordered table-stripped">
+																<tr>
+																	<td width="10%" class="required">{{Diagnosa}}</td>
+																	<td>
+																		<textarea name="diagnosa" rows="5" id="diagnosa" class="form-control" >{DIAGNOSA}</textarea>
+																	</td>
+																</tr>
+																<tr>
+																	<td class="required">{{Diet}}</td>
+																	<td>
+																		<div id="div_diet">
+																			<label class="input">
+																				<input type="text" name="search_diet" id="search_diet" class="form-control" placeholder="Cari Diet ..." />
+																			</label>
 
-																		<br/>
-																		<table width="100%" class="table table-bordered table-stripped" id="table_diet">
-																			<thead>
-																				<tr>
-																					<th colspan='3'>{{List Diet}}</th>
-																				</tr>
-																				<tr>
-																					<th width='5%'>No</th>
-																					<th>{{Jenis Diet}}</th>
-																					<th width='5%'>&nbsp;</th>
-																				</tr>
-																			</thead>
-																			<tbody></tbody>
-																		</table>
+																			<br/>
+																			<table width="100%" class="table table-bordered table-stripped" id="table_diet">
+																				<thead>
+																					<tr>
+																						<th colspan='3'>{{List Diet}}</th>
+																					</tr>
+																					<tr>
+																						<th width='5%'>No</th>
+																						<th>{{Jenis Diet}}</th>
+																						<th width='5%'>&nbsp;</th>
+																					</tr>
+																				</thead>
+																				<tbody></tbody>
+																			</table>
 
-																		<br/> 
-																		<textarea placeholder="Isi Jika Pilihan Lain lain" name="diet" id="DietFreeText" rows="5" class="form-control hidden">{DIET}</textarea>
-																	</div>
-																</td>
-															</tr>
-															<tr>
-																<td class="required">{{Bentuk Makanan}}</td>
-																<td>{CBBENTUKMAKANAN}</td>
-															</tr>
-															<tr>
-																<!-- <td>{{Keterangan}}</td> -->
-																<td>{{Alergi}}</td>
-																<td>
-																	<!--<textarea name="alergi" rows="5" id="alergi" class="form-control">{DESC}</textarea>-->
-																	<select id="alergi" name="alergi" class="form-control" style="width: 100%;">
-																		<option value=""></option>
-																		<option value="Susu">Susu</option>
-																		<option value="Susu dan Olahan">Susu dan Olahan</option>
-																		<option value="Telur">Telur</option>
-																		<option value="Telur dan Olahan">Telur dan Olahan</option>
-																		<option value="Ikan">Ikan</option>
-																		<option value="Seafood">Seafood</option>
-																		<option value="Kacang-kacangan">Kacang-kacangan</option>
-																	</select>
-																</td>
-															</tr>
-															<tr>
-																<td >{{Status}}</td>
-																<td>
-																	<select id="vstatus" name="vstatus" class="form-control" style="width: 20%;">
-																		<option value="0"></option>
-																		<option value="1">{{Pasien Baru}}</option>
-																		<option value="2">{{Perubahan Diet}}</option>
-																		<option value="3">{{Pasien Puasa}}</option>
-																		<option value="4">{{Buka Puasa}}</option>
-																	</select>
-																</td>
-															</tr>
-															<tr>
-																<td>{{Keterangan}}</td>
-																<td>
-																	<textarea name="keterangan" rows="5" id="keterangan" class="form-control" {DISP_NURSE}></textarea>
-																</td>
-															</tr>
-															<tr>
-																<td colspan="2" class="required-info">Wajib Diisi</td>
-															</tr>
-														</table>
-														<br/>
-														<button class="btn btn-primary btn-md" id="FormDDSubmit">{{Submit}}</button>
-														<button class="btn btn-default btn-md" type="button" data-regpid="{REGPID}" data-pid="{PID}" id="print_diagnosa_diet">{{Print Preview}}</button>
+																			<br/> 
+																			<textarea placeholder="Isi Jika Pilihan Lain lain" name="diet" id="DietFreeText" rows="5" class="form-control hidden">{DIET}</textarea>
+																		</div>
+																	</td>
+																</tr>
+																<tr>
+																	<td class="required">{{Bentuk Makanan}}</td>
+																	<td>{CBBENTUKMAKANAN}</td>
+																</tr>
+																<tr>
+																	<td>{{Alergi Makanan}}</td>
+																	<td>
+																		{CBALERGI}
+																	</td>
+																</tr>
+																<tr>
+																	<td class="required">{{Status}}</td>
+																	<td>
+																		{CBSTATUS}
+																	</td>
+																</tr>
+																<tr>
+																	<td>{{Keterangan}}</td>
+																	<td>
+																		<textarea name="keterangan_perawat" rows="5" id="keterangan_perawat" class="form-control" {DISP_NURSE}>{KETERANGAN_PERAWAT}</textarea>
+																	</td>
+																</tr>
+																<tr>
+																	<td colspan="2" class="required-info">Wajib Diisi</td>
+																</tr>
+															</table>
+															<br/>
+															<button class="btn btn-primary btn-md" id="FormDDSubmit">{{Submit}}</button>
+															<button class="btn btn-default btn-md" type="button" data-regpid="{REGPID}" data-pid="{PID}" id="print_diagnosa_diet">{{Print Preview}}</button>
 													</form>
 													<!-- END FORM DIAGNOSA DIET-->
 												</div>
@@ -469,21 +463,6 @@
 																<input type="hidden" id="c" value="{CAIRANC}" />
 																<input type="hidden" id="dd" value="{CAIRAND}" />
 																<input type="hidden" id="e" value="{CAIRANE}" />
-																<input type="hidden" id="6" value="{CAIRAN6}" />
-																<input type="hidden" id="7" value="{CAIRAN7}" />
-																<input type="hidden" id="8" value="{CAIRAN8}" />
-																<input type="hidden" id="9" value="{CAIRAN9}" />
-																<input type="hidden" id="10" value="{CAIRAN10}" />
-																<input type="hidden" id="11" value="{CAIRAN11}" />
-																<input type="hidden" id="12" value="{CAIRAN12}" />
-																<input type="hidden" id="13" value="{CAIRAN13}" />
-																<input type="hidden" id="14" value="{CAIRAN14}" />
-																<input type="hidden" id="15" value="{CAIRAN15}" />
-																<input type="hidden" id="16" value="{CAIRAN16}" />
-																<input type="hidden" id="17" value="{CAIRAN17}" />
-																<input type="hidden" id="18" value="{CAIRAN18}" />
-																<input type="hidden" id="19" value="{CAIRAN19}" />
-																<input type="hidden" id="20" value="{CAIRAN20}" />
 																<input type="hidden" name="mod" value="ranap_pengkajian_perawat_catper" />
 																<input type="hidden" name="pid" id="pid" value="{VPID}" />
 																<input type="hidden" name="regpid" id="regpid" value="{VREGPID}" />
@@ -497,7 +476,9 @@
 																			<input type="button" id="SearchBtn" class="btn btn-primary btn-sm" name="Submit" value="{CARI}" /> &nbsp;
 																			<input type="button" class="btn btn-default btn-sm" value=" &nbsp; Print Preview &nbsp; " id="printPreview" /> &nbsp;
 																			<input type="button" class="btn btn-primary" name="button" value="Simpan Title Cairan" id="simpan_cairan" />
-																			<input type="button" class="btn btn-info" name="button" value="Tambah Cairan" id="tambah_cairan" style="display: none;" />
+																			<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
+																			<!-- Tombol "Tambah Cairan" dihapus: Parenteral dibatasi maksimal 5 jenis cairan -->
+																			<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
 																		</td>
 																	</tr>
 																</table>
@@ -512,8 +493,12 @@
 																				<th width="6%" rowspan="3" align="center">{JAM}</th>
 																				<th colspan="2">{INTAKE}</th>
 																				<th colspan="7">{OUTPUT}</th>
-																				<th colspan="40">PARENTERAL</th>
-																				<th width="10%" rowspan="3" align="center">{Keseimbangan Cairan}</th>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
+																				<th colspan="10">PARENTERAL (maks. 5 jenis cairan)</th>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
+																				<th width="10%" rowspan="3" align="center">{Keseimbangan Cairan}<br>(Intake - Output)</th>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
 																				<th width="10%" rowspan="3" align="center">{Keterangan dan Nama Perawat}</th>
 																			</tr>
 																			<tr>
@@ -522,7 +507,9 @@
 																				<th width="5%" rowspan="2" align="center">{U<br>R<br>I<br>N}</th>
 																				<th width="5%" rowspan="2" align="center">{D<br>R<br>A<br>I<br>N}</th>
 																				<th width="5%" rowspan="2" align="center">{M<br>U<br>N<br>T<br>A<br>H}</th>
-																				<th width="5%" rowspan="2" align="center">{I<br>W<br>L}</th>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
+																				<th width="5%" rowspan="2" align="center">{I<br>W<br>L}<br>*</th>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
 																				<th width="5%" rowspan="2" align="center">D<br>A<br>R<br>A<br>H</th>
 																				<th width="5%" rowspan="2" align="center">B<br>A<br>B</th>
 																				<th width="5%" rowspan="2" align="center">N<br>G<br>T</th>
@@ -541,113 +528,20 @@
 																				<th colspan="2">
 																					<input type="text" name="cairane" id="cairane" value="{CAIRANE}" style="width: 100%;" onchange="updateInput('e', this.value);" />
 																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan6" id="cairan6" value="{CAIRAN6}" style="width: 100%;" onchange="updateInput('6', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan7" id="cairan7" value="{CAIRAN7}" style="width: 100%;" onchange="updateInput('7', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan8" id="cairan8" value="{CAIRAN8}" style="width: 100%;" onchange="updateInput('8', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan9" id="cairan9" value="{CAIRAN9}" style="width: 100%;" onchange="updateInput('9', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan10" id="cairan10" value="{CAIRAN10}" style="width: 100%;" onchange="updateInput('10', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan11" id="cairan11" value="{CAIRAN11}" style="width: 100%;" onchange="updateInput('11', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan12" id="cairan12" value="{CAIRAN12}" style="width: 100%;" onchange="updateInput('12', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan13" id="cairan13" value="{CAIRAN13}" style="width: 100%;" onchange="updateInput('13', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan14" id="cairan14" value="{CAIRAN14}" style="width: 100%;" onchange="updateInput('14', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan15" id="cairan15" value="{CAIRAN15}" style="width: 100%;" onchange="updateInput('15', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan16" id="cairan16" value="{CAIRAN16}" style="width: 100%;" onchange="updateInput('16', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan17" id="cairan17" value="{CAIRAN17}" style="width: 100%;" onchange="updateInput('17', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan18" id="cairan18" value="{CAIRAN18}" style="width: 100%;" onchange="updateInput('18', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan19" id="cairan19" value="{CAIRAN19}" style="width: 100%;" onchange="updateInput('19', this.value);" />
-																				</th>
-																				<th colspan="2">
-																					<input type="text" name="cairan20" id="cairan20" value="{CAIRAN20}" style="width: 100%;" onchange="updateInput('20', this.value);" />
-																				</th>
 																			</tr>
 																			<tr>
-																				<!--th width="5%" height="79">CAIRAN AWAL</th-->
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
 																				<th width="5%">CAIRAN TERPASANG</th>
-																				<th width="5%">CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
-																				<!--th height="79">CAIRAN AWAL</th-->
-																				<th>CAIRAN TERPASANG</th>
-																				<th>CAIRAN MASUK</th>
+																				<th width="5%">CAIRAN MASUK (mL)</th>
+																				<th width="5%">CAIRAN TERPASANG</th>
+																				<th width="5%">CAIRAN MASUK (mL)</th>
+																				<th width="5%">CAIRAN TERPASANG</th>
+																				<th width="5%">CAIRAN MASUK (mL)</th>
+																				<th width="5%">CAIRAN TERPASANG</th>
+																				<th width="5%">CAIRAN MASUK (mL)</th>
+																				<th width="5%">CAIRAN TERPASANG</th>
+																				<th width="5%">CAIRAN MASUK (mL)</th>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
 																			</tr>
 																		</thead>
 																		<tbody>
@@ -667,66 +561,24 @@
 																				<td align="center" nowrap="nowrap">{O5}</td>
 																				<td align="center" nowrap="nowrap">{O6}</td>
 																				<td align="center" nowrap="nowrap">{O7}</td>
+									<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
+									<!-- Kolom CAIRAN TERPASANG berisi nama cairan (teks), CAIRAN MASUK berisi volume mL -->
 																				<!--td align="center" nowrap="nowrap">{IC1}</td-->
-																				<td align="center" nowrap="nowrap">{IC2}</td>
+																				<td align="center">{IC2}</td>
 																				<td align="center" nowrap="nowrap">{IC3}</td>
 																				<!--td align="center" nowrap="nowrap">{IIC1}</td-->
-																				<td align="center" nowrap="nowrap">{IIC2}
+																				<td align="center">{IIC2}</td>
 																				<td align="center" nowrap="nowrap">{IIC3}</td>
 																				<!--td align="center" nowrap="nowrap">{IIIC1}</td-->
-																				<td align="center" nowrap="nowrap">{IIIC2}</td>
+																				<td align="center">{IIIC2}</td>
 																				<td align="center" nowrap="nowrap">{IIIC3}</td>
 																				<!--td align="center" nowrap="nowrap">{IVC1}</td-->
-																				<td align="center" nowrap="nowrap">{IVC2}
+																				<td align="center">{IVC2}</td>
 																				<td align="center" nowrap="nowrap">{IVC3}</td>
 																				<!--td align="center" nowrap="nowrap">{VC1}</td-->
-																				<td align="center" nowrap="nowrap">{VC2}</td>
+																				<td align="center">{VC2}</td>
 																				<td align="center" nowrap="nowrap">{VC3}</td>
-																				<!--td align="center" nowrap="nowrap">{VIC1}</td-->
-																				<td align="center" nowrap="nowrap">{VIC2}</td>
-																				<td align="center" nowrap="nowrap">{VIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{VIIC1}</td-->
-																				<td align="center" nowrap="nowrap">{VIIC2}</td>
-																				<td align="center" nowrap="nowrap">{VIIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{VIIIC1}</td-->
-																				<td align="center" nowrap="nowrap">{VIIIC2}</td>
-																				<td align="center" nowrap="nowrap">{VIIIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{IXC1}</td-->
-																				<td align="center" nowrap="nowrap">{IXC2}</td>
-																				<td align="center" nowrap="nowrap">{IXC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XC1}</td-->
-																				<td align="center" nowrap="nowrap">{XC2}</td>
-																				<td align="center" nowrap="nowrap">{XC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XIC1}</td-->
-																				<td align="center" nowrap="nowrap">{XIC2}</td>
-																				<td align="center" nowrap="nowrap">{XIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XIIC1}</td-->
-																				<td align="center" nowrap="nowrap">{XIIC2}</td>
-																				<td align="center" nowrap="nowrap">{XIIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XIIIC1}</td-->
-																				<td align="center" nowrap="nowrap">{XIIIC2}</td>
-																				<td align="center" nowrap="nowrap">{XIIIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XIVC1}</td-->
-																				<td align="center" nowrap="nowrap">{XIVC2}</td>
-																				<td align="center" nowrap="nowrap">{XIVC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XVC1}</td-->
-																				<td align="center" nowrap="nowrap">{XVC2}</td>
-																				<td align="center" nowrap="nowrap">{XVC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XVIC1}</td-->
-																				<td align="center" nowrap="nowrap">{XVIC2}</td>
-																				<td align="center" nowrap="nowrap">{XVIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XVIIC1}</td-->
-																				<td align="center" nowrap="nowrap">{XVIIC2}</td>
-																				<td align="center" nowrap="nowrap">{XVIIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XVIIIC1}</td-->
-																				<td align="center" nowrap="nowrap">{XVIIIC2}</td>
-																				<td align="center" nowrap="nowrap">{XVIIIC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XIXC1}</td-->
-																				<td align="center" nowrap="nowrap">{XIXC2}</td>
-																				<td align="center" nowrap="nowrap">{XIXC3}</td>
-																				<!--td align="center" nowrap="nowrap">{XXC1}</td-->
-																				<td align="center" nowrap="nowrap">{XXC2}</td>
-																				<td align="center" nowrap="nowrap">{XXC3}</td>
+									<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
 																				<td align="center">{McDonald}</td>
 																				<td>{KET}</td>
 																			</tr>
@@ -735,7 +587,9 @@
 																		</tbody>
 																		<tfoot>
 																			<tr>
-																				<td colspan="50"><i>{Total}</i></td>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START -->
+																				<td colspan="20"><i>{Total} 24 {JAM}</i></td>
+																				<!-- PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END -->
 																				<td align="center">{KFC}</td>
 																				<td>&nbsp;</td>
 																			</tr>

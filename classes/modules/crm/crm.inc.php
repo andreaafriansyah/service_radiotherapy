@@ -8426,7 +8426,7 @@ function sub_menu_crm($base)/*{{{*/
 
 	function sub_laporan_daftar_harga ($base) /*{{{*/
   	{
-	//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	    $tpl = $base->_get_tpl('laporan_daftar_harga_crm.html');
 
@@ -8490,6 +8490,7 @@ function sub_menu_crm($base)/*{{{*/
 		$rst  = $base->dbQuery($sqlt);
 
 		$addSQL = $addSQL2 = "";
+		$addsqlIsAktif = " AND bb.is_aktif = 't'";
 		if ($periode_id)
 			$addSQL .= " AND aa.periode_id = ".$periode_id;
 
@@ -8508,6 +8509,13 @@ function sub_menu_crm($base)/*{{{*/
 		if($this->get_var('hcid') != "")
 		{
 			$addSQL .= " AND aa.hcid = ".$this->get_var('hcid');
+		
+			
+			if($this->get_var('hcid') == '0'){
+
+				$addsqlIsAktif = "";
+			}
+
 		}
 
 		if($this->get_var('view') == "" && $this->get_var('is_excel') == "" && $this->get_var('is_print') == "") {
@@ -8575,7 +8583,7 @@ function sub_menu_crm($base)/*{{{*/
 					FROM equipment a
 					INNER JOIN equipment_tarif b ON b.eqid = a.eqid) aa
 				INNER JOIN hotel_class bb ON bb.hcid = aa.hcid
-				WHERE bb.is_aktif = 't' $addSQL
+				WHERE 1=1 $addsqlIsAktif $addSQL
 				ORDER BY aa.name_formal, (CASE WHEN aa.did = -2 THEN aa.hcid END), aa.tdkname, aa.hcid";
 		$rs  = $base->dbQuery($sql);
 

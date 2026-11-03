@@ -115,19 +115,23 @@ class Doctor extends Modules
 		} else {
 			$addTitle = $base->getLang('Edit');
 			
+			// BG-231255-TC95656-template_resep_dokter[AI] START
+			// nama_barang di template_paket_d adalah salinan (denormalized) saat resep dibuat,
+			// jadi tampilkan nama barang terkini dari mst_barang, fallback ke salinan lama untuk
+			// kode_brg yang tidak ada di mst_barang (misal header racikan 'OBT00000')
 			$sql = "SELECT a.*, b.*,
 									--c.tppdid --, c.kode_brg AS kode_brg_puy, c.nama_barang AS nama_barang_puy,
 									--c.vol AS vol_puy, c.kode_satuan AS kode_satuan_puy
 									--, c.dosis,
-									--c.satuan_dosis, 
-									db.kode_satuan AS satuan--, dc.kode_satuan AS satuan_puy
+									--c.satuan_dosis,
+									db.kode_satuan AS satuan,--, dc.kode_satuan AS satuan_puy
+									COALESCE(db.nama_brg, b.nama_barang) AS nama_brg_current
 							FROM template_paket a
 									INNER JOIN template_paket_d b ON (a.tpid=b.tpid)
 									LEFT JOIN mst_barang db ON (db.kode_brg=b.kode_brg)
-									--LEFT JOIN template_paket_puyer_d c ON (b.tpdid=c.tpdid)
-									--LEFT JOIN mst_barang dc ON (dc.kode_brg=c.kode_brg)
 							WHERE a.tpid = $cek_tpid
 							ORDER BY a.tpid,b.tpdid --,c.tppdid";
+			// BG-231255-TC95656-template_resep_dokter[AI] END
 			// $this->myprint_r($sql);
 			$rs = $base->dbQuery($sql);
 			
@@ -141,7 +145,7 @@ class Doctor extends Modules
 				add_detail_racikan(parentRow,kode_brg,nama_brg,kode_satuan,dosis,sat_dosis,list_satuan,signa,signa_add,jumlah) >> RACIKAN DETAIL
 				*/
 				$kode_brg = $rs->fields['kode_brg'];
-				$nama_brg = $rs->fields['nama_barang'];
+				$nama_brg = $rs->fields['nama_brg_current']; // BG-231255-TC95656-template_resep_dokter[AI]
 				$jumlah = str_replace(".00","",$rs->fields['vol']);
 				$kode_satuan = $rs->fields['kode_satuan'];
 				$signa = $rs->fields['signa'];
@@ -167,12 +171,15 @@ class Doctor extends Modules
 					$vadd_item = "addItem_racikan('$kode_brg','$nama_brg','$kode_satuan','$jumlah','','$signa','$signa_add','$iter','$durasi','$waktu_minum','$waktu_minum_tambahan','$instruksi_tambahan','$satuan_dosis','".$parent_row."_".$myrnd."');";
                                         //$vadd_item .= "add_detail_racikan($parentRow,'$kode_brg_puy','$nama_brg_puy','$kode_satuan_puy','$dosis','$sat_dosis','$list_satuan_puy','','','$jumlah_puy');";
 
-                                        $sql_puyer = "SELECT a.*, c.kode_satuan AS kode_satuan_default
+                                        // BG-231255-TC95656-template_resep_dokter[AI] START
+                                        // nama_barang di template_paket_puyer_d juga salinan lama, tampilkan nama terkini dari mst_barang
+                                        $sql_puyer = "SELECT a.*, c.kode_satuan AS kode_satuan_default, c.nama_brg AS nama_brg_current
                                                     FROM template_paket_puyer_d a
                                                       JOIN template_paket_d b ON (b.tpdid=a.tpdid)
                                                       JOIN mst_barang c ON(a.kode_brg=c.kode_brg)
                                                       LEFT JOIN signa d ON(d.scode=c.komposisi AND d.type=5)
                                                     WHERE b.tpdid=".$rs->fields['tpdid'];
+                                        // BG-231255-TC95656-template_resep_dokter[AI] END
 
                                         $rs_puyer = $base->dbQuery($sql_puyer);
 
@@ -180,7 +187,7 @@ class Doctor extends Modules
                                         {
                                                 $child_row = 1;
                                                 while(!$rs_puyer->EOF) {
-                                                  $vadd_item .= "add_detail_racikan('".$parent_row."_".$myrnd."','{$rs_puyer->fields['kode_brg']}','{$rs_puyer->fields['nama_barang']}','{$rs_puyer->fields['kode_satuan']}','{$rs_puyer->fields['dosis']}','{$rs_puyer->fields['satuan_dosis']}','{$rs_puyer->fields['kode_satuan_default']}','','','".@intval($rs_puyer->fields['vol'])."');";
+                                                  $vadd_item .= "add_detail_racikan('".$parent_row."_".$myrnd."','{$rs_puyer->fields['kode_brg']}','{$rs_puyer->fields['nama_brg_current']}','{$rs_puyer->fields['kode_satuan']}','{$rs_puyer->fields['dosis']}','{$rs_puyer->fields['satuan_dosis']}','{$rs_puyer->fields['kode_satuan_default']}','','','".@intval($rs_puyer->fields['vol'])."');"; // BG-231255-TC95656-template_resep_dokter[AI]
                                                   $rs_puyer->moveNext();
                                                   $child_row++;
                                                 }
@@ -645,6 +652,12 @@ class Doctor extends Modules
 			$rs_tenaga2=$rs_tenaga->getmenu2('id_tenaga',$this->get_var('id_tenaga',$rs->fields['tmid']),true,false,0,'class=\"textbox\" id =\"id_tenaga\"');
 			$tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
 
+			$sql_coe = "SELECT coename,coeid FROM mst_coe WHERE is_aktif IS TRUE";
+                        $rs_coe = $base->dbquery($sql_coe);
+
+                        $rs_coe2 = $rs_coe->getmenu2('coeid',$this->get_var('coeid',$rs->fields['coeid']),true,false,0,'class=\"textbox\" id =\"coeid\"');
+                        $tpl->assign('COM_COE',$rs_coe2);
+
 		$link_pass = "<input name=\"login_name\" type=\"text\" class=\"textbox\" size=\"30\" maxlength=\"30\"><BR>Password&nbsp;&nbsp;<input name=\"login_pass\" type=\"password\" class=\"textbox\" size=\"15\" maxlength=\"15\">&nbsp;&nbsp;Konfirmasi password&nbsp;&nbsp;<input name=\"login_pass1\" type=\"password\" class=\"textbox\" size=\"15\" maxlength=\"15\">";
 
 		$tpl->assign('VLOGIN_IDD',$link_pass);
@@ -837,6 +850,10 @@ class Doctor extends Modules
     }	
 
     if($this->S['userdata']->pid == 1) $menus[$base->getLang('Laporan SOAP')] = array('transaksi.png','?mod=doctor_report&cmd=report_soap&' . MYSID);
+
+    /* FT-241456-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+    $menus[$base->getLang('Template Ekspertise Cathlab')] = array('formularium.png', '?mod=doctor_template&cmd=formula_list&tipe=cathlab&' . MYSID);
+    /* FT-241456-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
 		$mod = $this->get_var('mod');
     	$this->set_topmenu($menus, $tpl);
@@ -1403,6 +1420,9 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
     $persen_janji = $max_slot == 0 ? 0 : round(($maks_pasien_perjanjian / $max_slot) * 100,2);
     $is_vip = $this->get_var('is_vip', $rs->fields['is_vip']);
 	$prid = $this->get_var('prid', null, 'int');
+	$is_active =   $this->get_var('is_active', $rs->fields['is_active']);
+
+	//die($is_active);
 
     if(!$is_vip) $is_vip = 'f';
 
@@ -1488,6 +1508,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
 
 				'CB_PRID' => $cb_prid,
+				'chk_active' => ($is_active == 't') ? 'checked="checked"' : '',
       ));
 			$this->tpl = $tpl;
     }elseif($act == 1) {
@@ -1515,6 +1536,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 			$rec['kuota_jkn']  = $kuota_jkn = $this->get_var('kuota_jkn');
 			$rec['kuota_non_jkn']  = $kuota_non_jkn = $this->get_var('kuota_non_jkn');
 			$rec['prid']  = $prid = $this->get_var('prid', null, 'int');
+			$rec['is_active']  = ($this->get_var('is_active') == 't') ? 't' : 'f';
 
 			$sqc = "
 				SELECT COUNT(dsid) as num_dsid
@@ -1538,8 +1560,8 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 				if (!$rs_history->EOF) {
 					// Insert data lama ke history
 					$sql_history_insert = "INSERT INTO doctor_schedule_history 
-						(dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
-						SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+						(dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active)
+						SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active
 						FROM (" . $sql_history_select . ") AS hist_data";
 					$base->dbquery($sql_history_insert);
 				}
@@ -1553,6 +1575,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 
         $sql = "SELECT * FROM doctor_schedule WHERE dsid=".$dsid_new;
         $rs = $base->dbquery($sql);
+		//die($is_active);
         $sqli = $base->db->getUpdateSQL($rs,$rec);
         $ok = $base->dbQuery($sqli);
 
@@ -1604,6 +1627,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 				$data['rsid']         = $rsid;
 				$data['tipe']         = $rec['tipe'];
 				$data['is_vip']       = $rec['is_vip'];
+				$data['is_active']    = $rec['is_active'];
 
 				$arr[] = $data;
 				$arr_data['data'] = $arr;
@@ -1658,8 +1682,8 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
         if (!$rs_history->EOF) {
                 // Insert data yang dihapus ke history
                 $sql_history_insert = "INSERT INTO doctor_schedule_history 
-                    (dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
-                    SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+                    (dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active)
+                    SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid, is_active
                     FROM (" . $sql_history_select . ") AS hist_data";
                 $base->dbquery($sql_history_insert);
         }
@@ -2698,9 +2722,12 @@ $this->tpl = $tpl;
 	          $user_edit = $base->dbQuery("SELECT a.name_real,b.modify_time from person a, doctor_tarif_visite b where a.pid=b.modify_id AND b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
 	          $tgl_edit  = $dp->dbtstamp2stringlong($user_edit->fields['modify_time']);
 	          $history_edit = $user_edit->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit.' ] </p1>';
-						$user_edit_emp = $base->dbQuery("SELECT get_name(b.modify_id) AS name_real,b.modify_time FROM emp b where b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
-						$tgl_edit_emp = $dp->dbtstamp2stringlong($user_edit_emp->fields['modify_time']);
-						$history_edit_emp = $user_edit_emp->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit_emp.' ] </p1>';
+		  $user_edit_emp = $base->dbQuery("SELECT (CASE WHEN b.modify_id < 0 THEN get_name(b.modify_id) ELSE get_name(c.pid) END) AS name_real,b.modify_time 
+							FROM emp b 
+							left join web_users c on b.modify_id = c.login_id
+							where b.pid=".$rs->fields['pid']." ORDER BY b.modify_time DESC LIMIT 1");
+		  $tgl_edit_emp = $dp->dbtstamp2stringlong($user_edit_emp->fields['modify_time']);
+		  $history_edit_emp = $user_edit_emp->fields['name_real'].'<br> <p1 style="color:red"> [ '.$tgl_edit_emp.' ] </p1>';
 	      }
         $tpl->AssignDynamic('row', array(
 			'VNO'     => $no+$num,
@@ -2843,6 +2870,7 @@ $this->tpl = $tpl;
 				'VHCID' => $rs->fields['hcid'],
 				'VDOKTER' => $harga,
 				'VRS' => $harga_p,
+				'VUNIT_COST' => $rs2->fields['unit_cost'],
 				'VTOTAL' => ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p']==0) ? '' : round($rs2->fields['tarif_khusus'] + $rs2->fields['tarif_khusus_p'],0),
 				'VSKB' => ($rs2->fields['skb']==0) ? '' : round($rs2->fields['skb'],0),
 				'VIURBAYAR' => ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb']< 1 || $fgid!='3') ? '' : round($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb'],0),
@@ -2874,6 +2902,7 @@ $this->tpl = $tpl;
 		$dr =$this->get_var('dr');
 		$skb =$this->get_var('skb');
 		$total =$this->get_var('total');
+		$unit_cost =$this->get_var('unit_cost');
 			
 		$base->db->beginTrans();	
 		
@@ -2885,6 +2914,7 @@ $this->tpl = $tpl;
 			$rec1['tarif_khusus']=	($dr[$vv]=='') ? 0 : $dr[$vv];
 			$rec1['tarif_khusus_p']=	($srs[$vv]=='') ? 0 : $srs[$vv];
 			$rec1['skb']=($skb[$vv]=='') ? 0 : $skb[$vv];
+			$rec1['unit_cost']=($unit_cost[$vv]=='') ? 0 : $unit_cost[$vv];
 			//$rec1['tarif_kesepakatan']=($total[$vv]=='') ? 0 : $total[$vv];
 			$rec1['modify_id']= $_SESSION['userdata']->pid;
 			$rec1['modify_time']='now()';
@@ -3245,7 +3275,7 @@ $this->tpl = $tpl;
 	{
  
    		// $base->kcfg['soft_error'] = true;
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+     //if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 		define('ADODB_FORCE_NULLS',1);
 		//check
 		$pid = @intval($this->P['pid']);
@@ -3444,7 +3474,7 @@ $this->tpl = $tpl;
       // B: e-Sign
       $record['esign_name'] = $esign_name;
       $record['esign_other'] = json_encode(array('data' => $esign_other));
-      $record['esign_certified'] = $esign_certified;
+      			//$record['esign_certified'] = $esign_certified;
 
 			// Cek dlu apakah perlu update uuid_data
 			$email_changed = ($rs->fields['email'] != $record['email']); // Cek apakah email berubah
@@ -3518,7 +3548,7 @@ $this->tpl = $tpl;
       // B: e-Sign
       $record['esign_name'] = $esign_name;
       $record['esign_other'] = json_encode(array('data' => $esign_other));
-      $record['esign_certified'] = $esign_certified;
+      			//$record['esign_certified'] = $esign_certified;
 
 			// Cek dlu apakah perlu update uuid_data
 			$email_changed = ($rs->fields['email'] != $record['email']); // Cek apakah email berubah
@@ -6833,6 +6863,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
     //$record["share_konsul"] = $this->P['share_konsul'];
     //$record["share_visite"] = $this->P['share_visite'];
 		$record["modify_id"] = $_SESSION['userdata']->login_id;
+		$record["ihs_nakes"] = $this->P['ihs_nakes'];
+		$record["satusehat_nama"] = $this->P['satusehat_nama'];	
 
 		//untuk upload files
 		//$files = $base->get_uploaded_files('VPHOTO', array('jpg','png','gif','bmp'), $base64=false);
@@ -6854,6 +6886,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 		$record["expire_date"] = $this->P['expire_date'];
 		$record["expire_date_str"] = $this->P['expire_date_str'];
 		$record['coeid'] = $this->P['coeid'];
+		$record['is_doc_mobile'] = isset($this->P['is_doc_mobile']) ? 't' : 'f';
 
 		if ($this->P['join_byear'] != '')
 		{
@@ -7022,11 +7055,12 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 					'VACTIVE'=> $base->getLang('Aktivasi'),
 					'SHARE_KONSUL'=>$base->getLang('Sharing Konsultasi'),
 					'SHARE_VISITE'=>$base->getLang('Sharing Visite'),
-					'checklist_jika_dokter_tamu'=>$base->getLang('checklist jika dokter mitra'),
+					'checklist_jika_dokter_mobile'=>$base->getLang('Checklist jika dokter mobile'),
 					'GROUP_TARIF'				=>$base->getLang('Kelompok Dokter'),
 					'IMAGE_TITLE'			=>$base->getLang('Foto Dokter'),
 					'PHOTONAME'				=>$base->getLang('Foto'),
 					'BROWSE'				=>$base->getLang('Pilih File'),
+					'DOC_MOBILE'    => $base->getLang('Dokter Mobile'),
 					
 					));
 		
@@ -7201,7 +7235,9 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
             'REGISTRATION_URL' => $esign_uuid->registration_url,
             // E: e-Sign
 						'VEMAIL' => $rs->fields['email'],
-
+			'VSATUSEHAT_NAMA' => $rs->fields['satusehat_nama'],
+			'VIHS_NAKES' => $rs->fields['ihs_nakes'],
+			'CHECKLIST_MOBILE'         	=> ($rs->fields['is_doc_mobile'] == 't') ? 'checked':'',
           ));
           
 		  
@@ -8092,6 +8128,267 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 
 		die('<script>history.back(-1);</script>');
 	} /*}}}}*/
+
+
+	function sub_sync_doctor_schedule_vip_bulk($base)
+	{
+		$dsid_param = $this->get_var('dsid');
+		if (!$dsid_param) {
+			die('dsid kosong');
+		}
+
+		// dsid bisa: 1,2,3
+		$arr_dsid = array_filter(array_map('intval', explode(',', $dsid_param)));
+		if (count($arr_dsid) == 0) {
+			die('dsid tidak valid');
+		}
+
+		/* =============================
+		 * SET CONFIG API
+		 * ============================= */
+		$config = $this->set_config_api_upload($base);
+		$rsid   = $config['rsid_v2'];
+		$token  = $config['token_v2'];
+
+		$arr_data = [
+			'rskey' => $token,
+			'rsid'  => $rsid,
+			'data'  => []
+		];
+
+		foreach ($arr_dsid as $dsid) {
+
+			/* =============================
+			 * 1. UPDATE LOKAL (VIP = true)
+			 * ============================= */
+			$base->dbQuery("
+	    UPDATE doctor_schedule
+	    SET is_vip = 't'
+	    WHERE dsid = {$dsid}
+	");
+
+	/* =============================
+	 * 2. AMBIL DATA TERBARU
+	 * ============================= */
+	$rs = $base->dbQuery("
+	    SELECT *
+	    FROM doctor_schedule
+	    WHERE dsid = {$dsid}
+	");
+
+	if ($rs->EOF) {
+	    continue;
+	}
+
+	/* =============================
+	 * 3. SIAPKAN PAYLOAD (FULL)
+	 * ============================= */
+	$data = [];
+	$data['dsid']         = $rs->fields['dsid'];
+	$data['pid']          = $rs->fields['pid'];
+	$data['did']          = $rs->fields['did'];
+	$data['weekday']      = $rs->fields['weekday'];
+	$data['start_hour']   = $rs->fields['start_hour'];
+	$data['end_hour']     = $rs->fields['end_hour'];
+	$data['start_minute'] = $rs->fields['start_minute'];
+	$data['end_minute']   = $rs->fields['end_minute'];
+	$data['created_id']   = $rs->fields['create_id'];
+	$data['create_time']  = 'NOW()';
+	$data['rsid']         = $rsid;
+	$data['tipe']         = $rs->fields['tipe'];
+	$data['is_vip']       = 't';
+	$data['is_active']    = $rs->fields['is_active'];
+
+	$arr_data['data'][] = $data;
+    }
+
+    if (count($arr_data['data']) == 0) {
+	die('tidak ada data yang dikirim');
+    }
+
+    /* =============================
+     * 4. PUSH KE MOBILE (EXISTING)
+     * ============================= */
+    $json_data = json_encode($arr_data);
+    $result = $this->sub_PushApi(
+	$base,
+	'/push/hospital_save_skedul_dokter',
+	'add',
+	$json_data
+    );
+
+    echo '<pre>';
+    echo "TOTAL DSID: " . count($arr_data['data']) . "\n";
+    echo "RESULT:\n";
+    print_r(json_decode($result, true));
+    echo '</pre>';
+}
+
+function sub_sync_bulk_schedule_mobile($base) {
+	// 1. SETTING CONFIG
+	$config = $this->set_config_api_upload($base);
+	$rsid = $config['rsid_v2'];
+	$token = $config['token_v2'];
+
+	// Array untuk menampung log/hasil
+	$log_sync = [
+		'active_success' => 0,
+		'active_failed' => 0,
+		'delete_success' => 0,
+		'delete_failed' => 0
+	];
+
+	// Ambil daftar dsid untuk pengecekan status autocharge
+	$arr_dsid_str = $base->dbGetOne("SELECT string_agg(d.dsid::text,';') as arr_dsid
+		from poly_tdk_list a
+		left join poly_tdk_list_sub b on b.ptiid = a.ptiid
+		left join poly_tdk_sub c on b.ptsid = c.ptsid
+		left join doctor_schedule d on d.did = c.did
+		left join person f ON f.pid = d.pid
+		where a.is_autocharge is true
+		and a.ptiid not in (select x.ptiid
+		from poly_tdk_tarif  x
+		join poly_tdk_list y on (y.ptiid = x.ptiid and y.is_autocharge is true)
+		where x.tarif_tdk > 0
+		and x.is_active is true
+		and x.periode_start <= now()
+		and x.ttid = f.ttid
+		group by x.ptiid
+	)
+	and a.is_del is not true");
+	$arr_dsid_autocharge = $arr_dsid_str ? explode(';', $arr_dsid_str) : [];
+
+	// TAHAP 1: SYNC DATA AKTIF & UPDATE DARI TABEL REGULER
+	$sql_active = "SELECT * FROM doctor_schedule";
+	$rs_active = $base->dbQuery($sql_active);
+
+	$payload_active = [];
+	while (!$rs_active->EOF) {
+		$rec = $rs_active->fields;
+
+		$data = [];
+		$data['dsid']         = $rec['dsid'];
+		$data['pid']          = $rec['pid'];
+		$data['did']          = $rec['did'];
+		$data['weekday']      = $rec['weekday'];
+		$data['start_hour']   = $rec['start_hour'];
+		$data['end_hour']     = $rec['end_hour'];
+		$data['start_minute'] = $rec['start_minute'];
+		$data['end_minute']   = $rec['end_minute'];
+		$data['created_id']   = isset($rec['create_id']) ? $rec['create_id'] : (isset($rec['created_id']) ? $rec['created_id'] : 1);
+		$data['create_time']  = 'NOW()';
+		$data['rsid']         = $rsid;
+		$data['tipe']         = isset($rec['tipe']) ? $rec['tipe'] : '';
+		$data['is_vip']       = $rec['is_vip'];
+		$data['is_active']    = $rec['is_active'];
+
+		// Pengecekan status autocharge
+		if (in_array($rec['dsid'], $arr_dsid_autocharge)) {
+			$data['status'] = 'f';
+		} else {
+			$data['status'] = $rec['status'];
+		}
+
+		$payload_active[] = $data;
+		$rs_active->MoveNext();
+	}
+
+	// Eksekusi payload active dengan memecahnya (chunk) per 50 data
+	$chunks_active = array_chunk($payload_active, 50);
+	foreach ($chunks_active as $chunk) {
+		$arr_data = ['rskey' => $token, 'rsid' => $rsid, 'data' => $chunk];
+		$json_data = json_encode($arr_data);
+
+		$result_push = $this->sub_PushApi($base, '/push/hospital_save_skedul_dokter', 'add', $json_data);
+		$value = json_decode(json_encode($result_push), true);
+
+		// --- BAGIAN YANG DIPERBAIKI ---
+		$is_success = false;
+		if (isset($value[0]['success']) && $value[0]['success'] == true) {
+			$is_success = true;
+		} elseif (isset($value['success']) && $value['success'] == true) {
+			$is_success = true;
+		}
+
+		if ($is_success) {
+			$log_sync['active_success'] += count($chunk);
+		} else {
+			$log_sync['active_failed'] += count($chunk);
+			echo "<br><b>Error Active Sync:</b> "; print_r($value);
+		}
+		// -------------------------------
+	}
+
+
+	// TAHAP 2: SYNC DATA DELETE DARI TABEL BACKUP
+	// Mencari data di tabel backup yang sudah TIDAK ADA di tabel doctor_schedule
+	// Menggunakan DISTINCT ON (dsid) untuk mengambil backup terakhir jika ter-backup berkali-kali
+	$sql_delete = "SELECT DISTINCT ON (dsid) *
+		FROM doctor_schedule_backup
+		WHERE dsid NOT IN (SELECT dsid FROM doctor_schedule)
+		ORDER BY dsid, delete_time DESC";
+	$rs_delete = $base->dbQuery($sql_delete);
+
+	$payload_delete = [];
+	while (!$rs_delete->EOF) {
+		$rec = $rs_delete->fields;
+
+		$data = [];
+		$data['dsid']         = $rec['dsid'];
+		$data['pid']          = $rec['pid'];
+		$data['did']          = $rec['did'];
+		$data['weekday']      = $rec['weekday'];
+		$data['start_hour']   = $rec['start_hour'];
+		$data['end_hour']     = $rec['end_hour'];
+		$data['start_minute'] = $rec['start_minute'];
+		$data['end_minute']   = $rec['end_minute'];
+		$data['created_id']   = isset($rec['create_id']) ? $rec['create_id'] : 1;
+		$data['create_time']  = 'NOW()';
+		$data['status']       = isset($rec['status']) ? $rec['status'] : 'f';
+		$data['rsid']         = $rsid;
+		$data['tipe']         = isset($rec['tipe']) ? $rec['tipe'] : '';
+
+		// FLAG UTAMA UNTUK DELETE KE MOBILE
+		$data['delete']       = 1;
+
+		$payload_delete[] = $data;
+		$rs_delete->MoveNext();
+	}
+
+	// Eksekusi payload delete dengan chunk per 50 data
+	$chunks_delete = array_chunk($payload_delete, 50);
+	foreach ($chunks_delete as $chunk) {
+		$arr_data = ['rskey' => $token, 'rsid' => $rsid, 'data' => $chunk];
+		$json_data = json_encode($arr_data);
+
+		$result_push = $this->sub_PushApi($base, '/push/hospital_save_skedul_dokter', 'add', $json_data);
+		$value = json_decode(json_encode($result_push), true);
+
+		$is_success = false;
+		if (isset($value[0]['success']) && $value[0]['success'] == true) {
+			$is_success = true;
+		} elseif (isset($value['success']) && $value['success'] == true) {
+			$is_success = true;
+		}
+
+		if ($is_success) {
+			$log_sync['delete_success'] += count($chunk);
+		} else {
+			$log_sync['delete_failed'] += count($chunk);
+			echo "<br><b>Error Delete Sync:</b> "; print_r($value);
+		}
+		// -------------------------------
+	}
+
+	// RESULT / OUTPUT
+	echo "<h3>Hasil Bulk Sync Mobile</h3>";
+	echo "<ul>";
+	echo "<li><b>Data Aktif / Update tersinkronisasi:</b> {$log_sync['active_success']} Sukses, {$log_sync['active_failed']} Gagal</li>";
+	echo "<li><b>Data Delete (Dari Backup) tersinkronisasi:</b> {$log_sync['delete_success']} Sukses, {$log_sync['delete_failed']} Gagal</li>";
+	echo "</ul>";
+
+	die();
+}
 
 }
 ?>

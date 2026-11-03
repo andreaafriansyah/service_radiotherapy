@@ -125,7 +125,8 @@ class merge_bill extends kasir
 	$vidMerge = trim($idMerge, ',');
 	$vidMerge = explode(',', $vidMerge);
 	$vidMerge = "'".implode("','", $vidMerge)."'";
-	
+
+
 	// cek apakah sudah ada bill yang di merge sebelumnya, kalo udah ada tidak boleh melakukan merge bill, karena tidak akan bisa di balikkan ke semula
 	$cek_merge = $base->dbquery("SELECT e.name_short||' ke '||d.name_short as oldmerge
 								 FROM bill_patient_row a, regpatient b, regpatient c, department d, department e
@@ -214,6 +215,36 @@ class merge_bill extends kasir
 				window.location.replace(\'?mod=merge_bill&cmd=mergeDepartmentBillConfirm&idMerge='.$idMerge.'&'.MYSID.'\');
 			</script>');
 	}
+
+	// START : Pengecekan notes patient
+        // cek apakah ada catatan penting (note_patient) yang masih aktif pada registrasi yang mau di-merge
+        $cek_notes = $base->dbquery("SELECT b.no_reg, a.description
+                                                                 FROM note_patient a, regpatient b
+                                                                 WHERE a.regpid = b.regpid
+                                                                           AND a.is_closed IS NOT TRUE
+                                                                           AND b.no_reg IN ($vidMerge) AND b.regpid NOT IN ($cekDept)
+                                                                 ORDER BY a.note_date DESC");
+        if ($cek_notes->RecordCount() > 0)
+        {
+                $alert_message = "Tidak dapat melakukan Merge Bill karena ditemukan catatan penting yang belum diselesaikan:\\n\\n";
+
+                while (!$cek_notes->EOF) {
+                        $no_reg = $cek_notes->fields['no_reg'];
+                        // Bersihkan teks description dari karakter yang merusak JavaScript
+                        $notes_desc = str_replace(array("\r","\n","'"), array(' ',' ',"\\'"), $cek_notes->fields['description']);
+
+                        // Format per baris: [No. Reg] - Isi Catatan
+                        $alert_message .= "- [No. Reg ".$no_reg."]: ".$notes_desc."\\n";
+
+                        $cek_notes->MoveNext();
+                }
+
+                $alert_message .= "\\nSelesaikan atau tutup catatan tersebut terlebih dahulu sebelum melakukan merge bill.";
+
+                die("<script> alert('".$alert_message."'); window.close(); </script>");
+        }
+
+        // END : Pengecekan notes patient
 	
 	# Cek apakah ada bill yang sudah dibuat	
 	$this->_cekMerge($base, $vidMerge, $cekDept, $idMerge);
@@ -318,7 +349,8 @@ class merge_bill extends kasir
   
   function sub_mergeBillConfirmAct($base)
   {
- 	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+ 	#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	#myprint_r($_POST);
 
   $idMerge = $this->get_var('idMerge');
 	$vidMerge = trim($idMerge, ',');
@@ -356,13 +388,23 @@ class merge_bill extends kasir
 	//die($cektipeins);
 	
 	# PENYELARASAN TARIF 
-	$sql = "SELECT a.fgid, a.ifirm_id, a.regpid, a.no_reg
-			FROM regpatient a				 
+	$sql = "SELECT a.fgid, a.ifirm_id, a.regpid, a.no_reg, a.is_inpatient, a.current_dept_nr
+			FROM regpatient a
 			WHERE a.regpid IN (
 				  SELECT z.regpid
 				  FROM regpatient z
 				  WHERE z.no_reg IN ($vidMerge))";
 	$rs = $base->dbQuery($sql);
+
+	$allRajal = false;
+	$jumRajal = 0;
+	while(!$rs->EOF){
+		if($rs->fields['is_inpatient'] != 't' && $rs->fields['current_dept_nr'] != 18) $jumRajal++;
+		$rs->moveNext();
+	}
+	if($jumRajal == $rs->recordCount()) $allRajal = true;
+	$rs->moveFirst();
+
 	if(!$rs->EOF) while(!$rs->EOF) {
 		# TARIF dirubah sesuai dengan tarif tipe yang dipilih
 		if($rs->fields['fgid']<>$cekFGID) 
@@ -382,10 +424,16 @@ class merge_bill extends kasir
 			$rd_info = $base->dbQuery($sqd_info);
 					
 			//echo 'test joko 1 : '.$rd_info->fields['ifirm_id'];
-			
+
+			$add_adm_rajal = "";
+			if($allRajal == true){
+				# tid: 212051: selain IGD dan Ranap, adm gak perlu di merge
+				$add_adm_rajal = " AND bphid NOT IN (1)";
+			}
+
 			$sqd = "SELECT bprid, bphid, bill_id, numcount, regpid, doctor_id, input_date, periode_id
 					FROM bill_patient_row 
-					WHERE bpid IS NULL AND bphid NOT IN (16,40) AND regpid=".$rs->fields['regpid']." ORDER BY bphid";
+					WHERE bpid IS NULL AND bphid NOT IN (16,40) AND regpid=".$rs->fields['regpid']."$add_adm_rajal ORDER BY bphid";
 			$rd = $base->dbQuery($sqd);
 			$i = 0;			
 			if(!$rd->EOF) while(!$rd->EOF) {				
@@ -454,14 +502,34 @@ class merge_bill extends kasir
 		{
 			$sqlu = "UPDATE bill_patient_row 
 					 SET is_fix = NULL
-					 WHERE bpid IS NULL AND regpid = ".$rs->fields['regpid'];
+					 WHERE bpid IS NULL AND regpid = ".$rs->fields['regpid']."$add_adm_rajal";
 			if($ok) $ok = $base->dbQuery($sqlu);
 			else break;			
 		}
 							
 		$rs->moveNext();
 	}
-		
+
+	// FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] START
+	// Pastikan coorperate_id (TPA) dari registrasi sumber (Rajal/Penunjang Medis) tidak hilang
+	// setelah di-merge ke registrasi target (Ranap), jika target belum punya coorperate_id sendiri
+	$cek_coorperate_target = $base->dbGetOne("SELECT coorperate_id FROM regpatient WHERE regpid=".$idDept);
+	if (empty($cek_coorperate_target))
+	{
+		$coorperate_sumber = $base->dbGetOne("SELECT coorperate_id
+				FROM regpatient
+				WHERE regpid IN (SELECT z.regpid FROM regpatient z WHERE z.no_reg IN ($vidMerge))
+					AND regpid NOT IN ($idDept)
+					AND coorperate_id IS NOT NULL
+				LIMIT 1");
+		if (!empty($coorperate_sumber))
+		{
+			$sqlu = "UPDATE regpatient SET coorperate_id=".$coorperate_sumber." WHERE regpid=".$idDept;
+			if($ok) $ok = $base->dbQuery($sqlu);
+		}
+	}
+	// FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] END
+
 	# update merge tagihan
 	$sql = "SELECT a.regpid
 			FROM regpatient a
@@ -550,12 +618,45 @@ ORDER BY bb.reg_date  ) x ORDER BY x.confirm_pid = 0 DESC");
 }
 		}
 
-		$sqlu = "UPDATE bill_patient_row 
+		$add_adm_rajal = "";
+               	if($allRajal == true){
+			# tid: 212051: selain IGD dan Ranap, adm gak perlu di merge
+                    	$add_adm_rajal = " AND bphid NOT IN (1)";
+              	}
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+		// catat riwayat merge per item sebelum regpid berubah, trigger fau_komponen_tarif membaca asal paling awal dari sini (PPN obat)
+		$sqli = "INSERT INTO bill_patient_row_merge (bprid, regpid_asal, regpid_tujuan, create_id, create_time)
+				SELECT bprid, regpid, $idDept, ".$_SESSION['userdata']->pid.", NOW()
+				FROM bill_patient_row
+				WHERE bpid IS NULL AND regpid=".$rs->fields['regpid']."$add_adm_rajal";
+		if($ok) $ok = $base->dbQuery($sqli);
+		// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
+
+		$sqlu = "UPDATE bill_patient_row
 			SET regpid=$idDept, from_regpid=".$rs->fields['regpid']." 
 				,user_merge=".$_SESSION['userdata']->pid." 
 				,time_merge='NOW()' 
-			WHERE bpid IS NULL AND regpid=".$rs->fields['regpid'];
+			WHERE bpid IS NULL AND regpid=".$rs->fields['regpid']."$add_adm_rajal";
 		if($ok) $ok = $base->dbQuery($sqlu);
+
+		$ifirm_bpjs_obat = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_obat'");
+                if($ifirm_bpjs_obat){
+                        $sqlu = "UPDATE regpatient_insurance SET regpid = $idDept WHERE regpid=".$rs->fields['regpid']." AND ifirm_id = $ifirm_bpjs_obat";
+                        if($ok) $ok = $base->dbQuery($sqlu);
+                }
+
+		# tid: 212051
+		# hapus dan backup bill adm nya
+		if($allRajal == true){
+			$login_id = $_SESSION['userdata']->pid;
+			$backup_id = $myid = rand(1000000,9999999); // nyapain dengan yang di classes/modules/kasir/view_bill/view_bill.inc.php hehe
+			$backup_time = date('Y-m-d H:i:s');
+			$sqli = "INSERT INTO bill_patient_row_backup2 SELECT $login_id,$backup_id,'$backup_time', * FROM bill_patient_row WHERE bphid = 1 AND regpid = ".$rs->fields['regpid'];
+			if($ok) $ok = $base->dbQuery($sqli);
+
+			$sqld = "DELETE FROM bill_patient_row WHERE bphid = 1 AND regpid = " . $rs->fields['regpid'];
+			if($ok) $ok = $base->dbQuery($sqld);
+		}
 		
 		/*$cek = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'auto_discharge_from_merge_bill' ");
 		if($cek == 't')

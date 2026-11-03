@@ -1,146 +1,194 @@
 <!-- start konsul_gizi_menu_edit -->
+<style>
+.select2-container { width: 100% !important; }
+form fieldset div span { padding: 0; margin: 0; }
+.select2-container--default .select2-selection--single { padding-left: 5px !important; }
+.select2-results { font-size: 80%; }
+.kfa-item-wrap .select2-container { width: 280px !important; }
+.kfa-item-wrap .select2-container--default .select2-selection--single { min-height: 28px; }
+</style>
+<link rel="stylesheet" type="text/css" href="{RELPATH}/v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}/v5/js/plugin/select2/js/select2.min.js"></script>
 <script language="JavaScript">
-<!--
-var row_id = {ROW_ID};
-function submitMenuData()
-{
-  if (!chkform_menu(document.frm_main)) return false;
-  document.frm_main.submit();
-  window.opener.refresh();
-  return true;
-}
-
-function chkform_menu(frm)
-{
-	if (!checkBlank(frm.menuNama)) return false;
-	if (!checkBlankAndNumber(frm.menuHarga)) return false;
-	if (!checkBlankAndNumber(frm.menuHarga_p)) return false;
-	//if (!checkBlank(frm.menuStatus)) return false;
-
-	return true;
-}
-function addItemLayer(position_id, template_id) {
-	row_id++;
-	var NewItem = document.createElement("DIV");
-	var Position = document.getElementById(position_id);
-	NewItem.innerHTML = document.getElementById(template_id).innerHTML;
-	NewItem.innerHTML = NewItem.innerHTML.replace(/_N_/g,row_id);
-	NewItem.innerHTML = NewItem.innerHTML.replace(/_F_/g,'');
-	NewItem.id = "data" + row_id;
-	Position.appendChild(NewItem);
-}
-
-function removeItemLayer(position_id, id) {
-	//alert('haekal');
+	<!--
+	var row_id = {ROW_ID};
+	function submitMenuData()
+	{
+	  if (!chkform_menu(document.frm_main)) return false;
+	  document.frm_main.submit();
+	  window.opener.refresh();
+	  return true;
+	}
 	
-	var Position = document.getElementById(position_id);
-	var DelItem = document.getElementById("data" + id);
-	Position.removeChild(DelItem);
-}
+	function chkform_menu(frm)
+	{
+		if (!checkBlank(frm.menuNama)) return false;
+		if (!checkBlankAndNumber(frm.menuHarga)) return false;
+		if (!checkBlankAndNumber(frm.menuHarga_p)) return false;
+		//if (!checkBlank(frm.menuStatus)) return false;
+	
+		return true;
+	}
+	function addItemLayer(position_id, template_id) {
+		row_id++;
+		var NewItem = document.createElement("DIV");
+		var Position = document.getElementById(position_id);
+		NewItem.innerHTML = document.getElementById(template_id).innerHTML;
+		NewItem.innerHTML = NewItem.innerHTML.replace(/_N_/g,row_id);
+		NewItem.innerHTML = NewItem.innerHTML.replace(/_F_/g,'');
+		NewItem.id = "data" + row_id;
+		Position.appendChild(NewItem);
+		initKfaItemSelect2(jQuery(NewItem).find('select.kfa-item-select2'));
+	}
+	
+	function removeItemLayer(position_id, id) {
+		//alert('haekal');
+		
+		var Position = document.getElementById(position_id);
+		var DelItem = document.getElementById("data" + id);
+		Position.removeChild(DelItem);
+	}
 
-
-//-->
+	function initKfaItemSelect2($el) {
+		if (!$el || !$el.length) return;
+		$el.select2({
+			placeholder: 'Pilih item dari master',
+			allowClear: true,
+			ajax: {
+				url: 'index.php?mod=konsul_gizi&cmd=act_search_paket_item',
+				dataType: 'json',
+				delay: 250,
+				data: function (params) { return { q: params.term || '' }; },
+				processResults: function (data) { return { results: data.results || [], pagination: { more: false } }; },
+				cache: true
+			}
+		});
+	}
+	jQuery(document).ready(function () {
+		// Init di area visible saja — skip yang ada di template tersembunyi
+		jQuery('#form_input2 select.kfa-item-select2, #form_input select.kfa-item-select2').each(function () {
+			initKfaItemSelect2(jQuery(this));
+		});
+	});
+	
+	
+	//-->
 </script>
 <H1><img src="images/data_medis.gif" align="absmiddle">{EDIT_DATA_MENU}</H1>
 <div style="display: none">
-<div id="template_input">
-	<table  cellspacing="0"   id="tblnormal">
-		<tr>
-			<td ><input size="30" type="text" id="name_N_" name="name[_N_][0]" value="{VPAKET_ITEM}"  /></td>
-			<td ><div id="removebtn" class='remove_btn_F_'>
-		<input type="button" value="Remove"  onclick="removeItemLayer('form_input','_N_')"/>
-	</div></td>
-		</tr>	
-	</table>
-</div>
+	<div id="template_input">
+		<table cellspacing="0" id="tblnormal">
+			<tr>
+				<td class="kfa-item-wrap">
+					<select class="kfa-item-select2" id="name_N_" name="name[_N_][0]" style="width:280px">
+						<option value="{VPAKET_ITEM}" selected>{VPAKET_ITEM}</option>
+					</select>
+				</td>
+				<td>
+					<div id="removebtn" class='remove_btn_F_'>
+						<input type="button" value="Remove" onclick="removeItemLayer('form_input','_N_')" />
+					</div>
+				</td>
+			</tr>
+		</table>
+	</div>
 </div>
 <div class="default_input_form">
-<form name="frm_main" action="?mod=act_konsul_gizi_winpopup&cmd=manage_menu_act_edit&{SID}" method="post">
+	<form name="frm_main" action="?mod=act_konsul_gizi_winpopup&cmd=manage_menu_act_edit&{SID}" method="post">
 
 
-<p></p>
-<table width="100%"  cellspacing="0" >
-  <tr>
-    <td>     
-	    <input type="hidden" name="menuMid" value="{VMENU_MID}">
-                <table width="100%"    >
-                    <tr> 
-                        <td colspan="2" class="label" >{DATA_MENU}</td>
-                    </tr>
-                    <tr> 
-	            	<td class="label">{MENU_CATEGORY}</td>
-	            	<td>{VMENU_CATEGORY}</td>	        
-			<tr> 
-                <td class="label">{MENU_NAMA}</td>
-                <td > <input type="text" name="menuNama"  size="30" maxlength="100" value="{VMENU_NAMA}">                        </td>
-                    </tr>
-                    <tr> 
-                        <td class="label">{MENU_HARGA}</td>
-                        <td > <input type="text" name="menuHarga"  value="{VMENU_HARGA}">                        </td>
-                    </tr>
-					<!--<tr> 
-					     <td class="label">{MENU_HARGA_P}</td>
-						 <td ><input type="text" name="menuHarga_p"  value="{VMENU_HARGA_P}"></td>
-		            </tr>-->
-                    <tr> 
-                        <td class="label">{MENU_KET}</td>
-                        <td > <textarea name="menuKet" cols="40" rows="3" >{VMENU_KET}</textarea>                        </td>
-                    </tr>
-                    
-                    <tr style="display:none"> 
-                        <td class="label">{MENU_ISTERSEDIA}</td>
-                        <td > 
-                        <input type="radio" name="menuIsTersedia" value="t" {VMENU_TERSEDIA_YA}>
-                            {Ya} 
-			<input type="radio" name="menuIsTersedia" value="f" {VMENU_TERSEDIA_TDK}>
-                           {Tidak}                        </td>
-                    </tr>
-                    <tr style="display:none">
-                      <td class="label">{MENU_STATUS}</td>
-                      <td ><input type="text" name="menuStatus"  size="30" maxlength="100" value="{VMENU_STATUS}" /></td>
-                    </tr>
-                    <tr>
-                      <td class="label">&nbsp;</td>
-                      <td ><input type="radio" name="time" value="1" {VMENU_TIME1} />
-			Lunch
-  			<input type="radio" name="time" value="2" {VMENU_TIME2} />
-			Dinner 
-			<input type="radio" name="time" value="3" {VMENU_TIME3} />
-			Breakfast</td>
-                    </tr>
-                    <tr >
-                      <td colspan="2" class="label" >PAKET ITEM</td>
-                    </tr>
-					<div id="template_input">
-					<div id="form_input2">
-		            <!-- BEGIN DYNAMIC BLOCK: row_food -->
-					<tr>
-                      <td class="label">&nbsp;</td>
-                      <td >{ROW_MAKANAN}</td>
-                    </tr>
-					<!-- END DYNAMIC BLOCK: row_food -->
-                    </div>
+		<p></p>
+		<table width="100%" cellspacing="0">
+			<tr>
+				<td>
+					<input type="hidden" name="menuMid" value="{VMENU_MID}">
+					<table width="100%">
+						<tr>
+							<td colspan="2" class="label">{DATA_MENU}</td>
+						</tr>
+						<tr>
+							<td class="label">{MENU_CATEGORY}</td>
+							<td>{VMENU_CATEGORY}</td>
+						<tr>
+							<td class="label">{MENU_NAMA}</td>
+							<td> <input type="text" name="menuNama" size="30" maxlength="100" value="{VMENU_NAMA}">
+							</td>
+						</tr>
+						<tr>
+							<td class="label">{MENU_HARGA}</td>
+							<td> <input type="text" name="menuHarga" value="{VMENU_HARGA}"> </td>
+						</tr>
+						<tr>
+							<td class="label">UNIT COST</td>
+							<td> <input type="text" name="unit_cost" value="{VUNIT_COST}"> </td>
+						</tr>
+						<tr>
+							<td class="label">{MENU_KET}</td>
+							<td> <textarea name="menuKet" cols="40" rows="3">{VMENU_KET}</textarea> </td>
+						</tr>
+
+						<tr style="display:none">
+							<td class="label">{MENU_ISTERSEDIA}</td>
+							<td>
+								<input type="radio" name="menuIsTersedia" value="t" {VMENU_TERSEDIA_YA}>
+								{Ya}
+								<input type="radio" name="menuIsTersedia" value="f" {VMENU_TERSEDIA_TDK}>
+								{Tidak}
+							</td>
+						</tr>
+						<tr style="display:none">
+							<td class="label">{MENU_STATUS}</td>
+							<td><input type="text" name="menuStatus" size="30" maxlength="100" value="{VMENU_STATUS}" />
+							</td>
+						</tr>
+						<tr>
+							<td class="label">&nbsp;</td>
+							<td><input type="radio" name="time" value="1" {VMENU_TIME1} />
+								Lunch
+								<input type="radio" name="time" value="2" {VMENU_TIME2} />
+								Dinner
+								<input type="radio" name="time" value="3" {VMENU_TIME3} />
+								Breakfast
+							</td>
+						</tr>
+						<tr>
+							<td colspan="2" class="label">PAKET ITEM</td>
+						</tr>
+						<div id="template_input">
+							<div id="form_input2">
+								<!-- BEGIN DYNAMIC BLOCK: row_food -->
+								<tr>
+									<td class="label">&nbsp;</td>
+									<td>{ROW_MAKANAN}</td>
+								</tr>
+								<!-- END DYNAMIC BLOCK: row_food -->
+							</div>
+						</div>
+						<tr>
+							<td class="label">&nbsp;</td>
+							<td>
+								<hr />
+							</td>
+						</tr>
+						<tr>
+
+							<td class="label">&nbsp;</td>
+							<td>
+								<div id="form_input"> </div>
+							</td>
+						</tr>
+						<tr>
+							<td class="label">&nbsp;</td>
+							<td><input name="button2" type="button"
+									onclick="javascript:addItemLayer('form_input', 'template_input');"
+									value="Add More Item" /></td>
+						</tr>
+					</table>
+					<br>
+					<div align="center">
+						<input type="submit" name="submit" value=" {Simpan} " onclick="submitMenuData();" />&nbsp;&nbsp;
+						<input name="button" type="button" onclick="window.close();" value="{Tutup}" />
 					</div>
-					<tr>
-						<td class="label">&nbsp;</td>
-						<td ><hr /></td>
-					</tr>
-					<tr>
-					
-					<td class="label">&nbsp;</td>
-                      <td> 
-					  	<div id="form_input">					  	</div>					  </td>
-                    </tr>
-                    <tr>
-                      <td class="label">&nbsp;</td>
-                      <td ><input name="button2" type="button"  onclick="javascript:addItemLayer('form_input', 'template_input');" value="Add More Item"/></td>
-                    </tr>
-</table>
-<br>
-<div align="center">
-<input type="submit" name="submit" value=" {Simpan} "  onclick="submitMenuData();" />&nbsp;&nbsp;
-<input name="button" type="button"  onclick="window.close();" value="{Tutup}" />
-</div>
- </form>
-            
-<!-- end konsul_gizi_menu_edit -->
+	</form>
+
+	<!-- end konsul_gizi_menu_edit -->

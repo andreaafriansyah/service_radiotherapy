@@ -229,7 +229,12 @@ class petty_cash extends modules
     AND a.gttid_type=2
     ";*/
     // saldo ambil semua transaksi berdasarkan COA nya
-    $sql = "SELECT SUM(debet-credit) FROM gl_transdetail WHERE DATE(trans_date) <= '{$rec['trans_date']}' AND coaid IN (SELECT coaid FROM petty_cash_book WHERE pcbid={$rec['pcbid']})";
+    
+    $sql = "SELECT SUM(gd.debet - gd.credit)
+        FROM gl_transdetail gd
+        JOIN petty_cash_book pcb ON pcb.coaid = gd.coaid
+        WHERE DATE(gd.trans_date) <= '{$rec['trans_date']}'
+          AND pcb.pcbid = {$rec['pcbid']}"; 
     $rec['SALDO'] = floatval($base->dbGetOne($sql));
 
     //$this->my_print_r($this->P);
@@ -247,8 +252,19 @@ class petty_cash extends modules
     $dccid = $this->get_var('dccid',array());
     $btype = $this->get_var('btype',array());
 
-    $sql = "SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END)
-  ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) FROM petty_cash_charge a WHERE a.is_aktif = 't' ORDER BY a.is_out DESC,a.pccid";
+    $sql = "SELECT x.* FROM(
+		SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+		,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+		FROM petty_cash_charge a 
+		INNER JOIN gl_coa gc ON gc.coaid = a.coaid 
+		WHERE a.is_aktif = 't' AND gc.is_valid IS TRUE AND gc.is_del IS NOT TRUE 
+		UNION ALL
+		SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+		,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+		FROM petty_cash_charge a 
+		WHERE a.pccid in (-1,-2)
+	) x
+	ORDER BY x.is_out DESC,x.pccid";
     $rst = $base->dbquery($sql);
     //
     $sql = "SELECT a.coname,a.coid FROM company0 a
@@ -1254,8 +1270,19 @@ WHERE al.ref_id = $gaaid
     $dccid = $this->get_var('dccid',array());
     $btype = $this->get_var('btype',array());
 
-    $sql = "SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END)
-  ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) FROM petty_cash_charge a ORDER BY a.is_out DESC,a.pccid";
+    $sql = "SELECT x.* FROM(
+                SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+                ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+                FROM petty_cash_charge a
+                INNER JOIN gl_coa gc ON gc.coaid = a.coaid
+                WHERE a.is_aktif = 't' AND gc.is_valid IS TRUE AND gc.is_del IS NOT TRUE
+                UNION ALL
+                SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as is_out
+                ,a.pccid||(CASE WHEN a.is_out=true THEN '' else '#' END) as pccid
+                FROM petty_cash_charge a
+                WHERE a.pccid in (-1,-2)
+        ) x
+        ORDER BY x.is_out DESC,x.pccid";
     $rst = $base->dbquery($sql);
     //
     $sql = "SELECT a.coname,a.coid FROM company0 a
@@ -1795,7 +1822,7 @@ JOIN (
 
   function sub_report ($base)/*{{{*/
   {
-//    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $print = $this->get_var('print');
     $xls = $this->get_var('xls');
@@ -1807,6 +1834,24 @@ JOIN (
     $pid = $this->get_var('pid');
     $from = $this->get_var('tgl1',date('d-m-Y'));
     $to = $this->get_var('tgl2',date('d-m-Y'));
+
+
+    set_time_limit(0);
+    $sql = "set statement_timeout=0";
+    $base->dbquery($sql);
+
+    //B: use_db_mirror
+    $this->_check_use_db_mirror($base);
+    if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+    $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+    $base->dbQuery("set statement_timeout=0"); // no timeout
+    $base->dbQuery("set work_mem to '1GB'"); // set work memory
+    }
+    //E: use_db_mirror
+
+    // if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+
 
     //XLS ATAU HTML ?
     if ($xls == 'yes')
@@ -2075,6 +2120,20 @@ JOIN (
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
     }
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
+
+     $header_print = $this->temp_kop_surat($base);
+            $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($xls != 'yes') ? $header_print : '',
+        'header_excel' => ($xls == 'yes') ? $header_excel : '',
+
+      ));
 
     $this->tpl = $tpl;
   }/*}}}*/
@@ -2376,7 +2435,7 @@ JOIN (
   {
     $tpl = $base->_get_tpl('cash_book_add.html');
 
-    $sql_coa = "SELECT coacode || ' ' || coaname AS coa, coaid FROM gl_coa WHERE coacode < '200000' AND allow_post = 't' ORDER BY coacode";
+    $sql_coa = "SELECT coacode || ' ' || coaname AS coa, coaid FROM gl_coa WHERE coacode < '200000' OR coacode IN ('201050104') AND allow_post = 't' ORDER BY coacode";
     $rs_coa = $base->dbQuery($sql_coa);
 
     $tpl->Assign(array(
@@ -2923,7 +2982,30 @@ JOIN (
     else
     {
       //if ($rs->fields['is_out'] == 't' || intval($rs->fields['nominal']) < 0)
-      if (intval($rs->fields['nominal']) < 0)
+      if(in_array($rs->fields['gttid'], [28,64,88])) {
+                    $type = "KELUAR";
+                    $judul_ttd1 = "Yg Menerima";
+                    $judul_ttd2 = "Yg Membayarkan";
+                    $nominal = abs($rs->fields['nominal']);
+                    if ($from_ceklist == 't' ) {
+                            $vnominal = "(" . number_format($nominal,2,',','.') . ")";
+                    } else {
+                            $vnominal = number_format($nominal,2,',','.');
+                    }
+                    $tpl->assignDynamic('list',array(
+                            //           'VKETERANGAN'  => $rs->fields['detailnote'],
+                            'VKETERANGAN'  => $rs->fields['description'] =='Petty Cash Transaction' ? $rs->fields['detailnote'] : $rs->fields['description'],
+                            'VNOMINAL'     => $vnominal,
+                            'VTYPE_TRANSAKSI'  => $rs->fields['tipe']
+                    ));
+
+                    if ($from_ceklist == 't' ) {
+                            $total += $rs->fields['nominal'];
+                    } else {
+                            $total += $nominal;
+                    }
+                    $tpl->parseConcatDynamic('list');
+      } else if (intval($rs->fields['nominal']) < 0)
       {
         #$type = "PENGELUARAN";
         $type = "KELUAR";

@@ -1042,6 +1042,10 @@ class operasi extends Modules
       $nm_tindakan=$rs->fields['tdkname'];
       $nm_tindakan_tagih=$rs->fields['billname'];
       $is_gross_net=$rs->fields['is_gross_net']; //NEW REY GROSS OK
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      $is_pacs=$rs->fields['is_pacs'];
+      $is_ekspertise=$rs->fields['is_ekspertise'];
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
       $service_code = $rs->fields['service_code'];
       $service_code_ass_dr = $rs->fields['service_code_ass_dr'];
       $service_code_anes = $rs->fields['service_code_anes'];
@@ -1057,6 +1061,8 @@ class operasi extends Modules
       $nm_dr_5 = $rs->fields['nama_dokter_5'];
     
       $url="window.location.replace('?mod=list_tindakan&orkid=$orkid&orjid=$orjid&nm_tindakan=$nm_tindakan&".SID."');";
+
+      $icd9 = $this->_showDetailIcd9_Mst ($base, $tpl, $otdkid, 9);
     } else if ($act=="add") {
       $disabled = $readonly = "";
       $tpl->assign('OTDKID','');
@@ -1080,7 +1086,11 @@ class operasi extends Modules
       'NAMA_DR5_TAGIH'=>$base->getLang('Nama Dokter 5 Operasi'),
 
       'is_gross_net' => $is_gross_net == 't' || $is_gross_net == '' ? 'checked' : '', //NEW REY GROSS OK // NEW OGE 26.08.2020 JPR: DEFAULT CHECKED
-      
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      'is_pacs' => $is_pacs == 't' ? 'checked' : '',
+      'is_ekspertise' => $is_ekspertise == 't' ? 'checked' : '',
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+
       'VNM_DR1_TAGIH' => $nm_dr_1,
       'VNM_DR2_TAGIH' => $nm_dr_2,
       'VNM_DR3_TAGIH' => $nm_dr_3,
@@ -1171,9 +1181,21 @@ class operasi extends Modules
     $tpl->assign('SKAMARCOA', $rs4->getMenu2('gmtid_kamar',$gmtid_kamar,false,false,0,'class="textbox"'));
   $tarif_khusus_ask = '<a href="?mod=harga_khusus_askes&cmd=operasi_askes&otdkid='.$otdkid.'&'.MYSID.'" OnClick="NewWindow(this.href,\'operasi\',\'550\',\'500\',\'yes\');return false;"><img src="images/icon/rp.gif" alt="Lihat Harga Khusus" width="16" height="16" border="0" align="absmiddle"></a>';
   $tpl->assign('STARIF_ASKES',$tarif_khusus_ask); 
-    $sqljenis="SELECT nama,orjid FROM or_jenis ORDER BY orjid";     
+    $sqljenis="SELECT nama,orjid FROM or_jenis ORDER BY orjid";
     $rsjenis=$base->dbquery($sqljenis);
     $tpl->assign('VORJID',$rsjenis->getmenu2('orjid',$orjid,false,false,0,' '.$readonly_select.' class="textbox"'));
+
+    /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+    // map orjid -> osjid, dipakai JS utk tampil/sembunyi checkbox PACS/Ekspertise sesuai Jenis Operasi yg dipilih
+    $orjid_osjid_map = array();
+    $rs_orjid_osjid = $base->dbquery("SELECT orjid, osjid FROM or_jenis");
+    while (!$rs_orjid_osjid->EOF)
+    {
+        $orjid_osjid_map[$rs_orjid_osjid->fields['orjid']] = $rs_orjid_osjid->fields['osjid'];
+        $rs_orjid_osjid->movenext();
+    }
+    $tpl->assign('ORJID_OSJID_MAP_JSON', json_encode($orjid_osjid_map));
+    /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
 
     $sqlkat="SELECT kategori,orkid FROM or_kategori ORDER BY orkid";
     $rs=$base->dbquery($sqlkat);
@@ -1347,7 +1369,7 @@ class operasi extends Modules
 
   function sub_save_tindakan_operasi($base)/*{{{*/
   {
-    //$base->db->debug=true;
+    // if($this->S['userdata']->pid == 1) $base->db->debug=true;
     $otdkid=$this->get_var('otdkid');
     $ortid=$this->get_var('ortid');
     $orjid=$this->get_var('orjid');
@@ -1364,6 +1386,8 @@ class operasi extends Modules
     $service_code_rr = $this->get_var('service_code_rr');
     $modify_id=$_SESSION['userdata']->pid;
     $create_id=$_SESSION['userdata']->pid;
+    $arr_aui = $this->get_var('aui');
+		$code = $this->get_var('code');
     $act=$this->get_var('act');
     $is_active=$this->get_var('is_active');
     
@@ -1410,6 +1434,10 @@ class operasi extends Modules
       $record_tdk['tdkname']=$this->P['nm_tindakan'];
       $record_tdk['billname']=$this->P['nm_tindakan_tagih'];
       $record_tdk['is_gross_net']= $this->get_var('is_gross_net','f'); //NEW REY GROSS OK
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      $record_tdk['is_pacs']= $this->get_var('is_pacs','f','string');
+      $record_tdk['is_ekspertise']= $this->get_var('is_ekspertise','f','string');
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
       $record_tdk['otid']= $this->P['otid'];
       // $record_tdk['gmtid_operasi']=$this->P['gmtid_operasi'];
       // $record_tdk['gmtid_anasthesi']=$this->P['gmtid_anasthesi'];
@@ -1460,6 +1488,10 @@ class operasi extends Modules
       $record_tdk['gmtid_kamar']=$this->P['gmtid_kamar'];
       $record_tdk['otid']= $this->P['otid'];
       $record_tdk['is_gross_net']= $this->get_var('is_gross_net','f'); //NEW REY GROSS OK
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+      $record_tdk['is_pacs']= $this->get_var('is_pacs','f','string');
+      $record_tdk['is_ekspertise']= $this->get_var('is_ekspertise','f','string');
+      /* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
       $record_tdk['create_id']=$_SESSION['userdata']->pid;
             //$record_tdk['share_operator'] = $this->P['share_operator'];
             // $record_tdk['share_anastesi'] = $this->P['share_anastesi'];
@@ -1494,8 +1526,9 @@ class operasi extends Modules
       {   
       // entry or_tarif_standard
         
-        $sql = "select currval('or_tindakan_otdkid_seq')";
+          $sql = "select currval('or_tindakan_otdkid_seq')";
           $newotdkid = $base->dbGetOne($sql);
+          $otdkid = $newotdkid;
 
           $record['otdkid'] = $newotdkid;
           $record['create_id']=$_SESSION['userdata']->pid;
@@ -1530,6 +1563,8 @@ class operasi extends Modules
       $base->kcfg['soft_error'] = false;          
 
     }
+
+			$this->_insertIcd9_Mst($base, $code, $otdkid, $arr_aui, 9);
     
     if($base->db->debug==true)
     {
@@ -1885,7 +1920,6 @@ $sql_cb = "select ttname,ttid from tariff_type";
         'VDRASANAS'   => ($rs->fields['cost_dr_ass_anas']),
         'VRSASANAS'   => ($rs->fields['sales_rs_ass_anas']),
         'VTOTASANAS'  => ($rs->fields['cost_dr_ass_anas'] + $rs->fields['sales_rs_ass_anas']),
-                
       ));
       $tpl->parseConcatDynamic('rowdr');
       
@@ -1928,10 +1962,12 @@ $sql_cb = "select ttname,ttid from tariff_type";
         
         'VTOTROP'   =>($rs->fields['tarif_kamar']),
         'VTOTKSO'   =>($rs->fields['kso']),
+        'VUNIT_COST_RO'   =>($rs->fields['unit_cost_ro']),
         
         'VDRALAT'   =>($rs->fields['cost_dr_alat']),
         'VRSALAT'   =>($rs->fields['sales_rs_alat']),
         'VTOTALAT'  =>($rs->fields['cost_dr_alat'] + $rs->fields['sales_rs_alat']),
+        'VUNIT_COST_ALAT'   =>($rs->fields['unit_cost_alat']),
       ));
       $tpl->parseConcatDynamic('rowruang');
       
@@ -1981,9 +2017,11 @@ $sql_cb = "select ttname,ttid from tariff_type";
     
     $totrop   =$this->get_var('totrop');
     $totkso   =$this->get_var('totkso',0);
+    $unit_cost_ro = $this->get_var('unit_cost_ro');
           
     $dralat   =$this->get_var('dralat');
     $rsalat   =$this->get_var('rsalat');
+    $unit_cost_alat = $this->get_var('unit_cost_alat');
     
     $record = array();
     $sqlu = array();
@@ -2024,9 +2062,11 @@ $sql_cb = "select ttname,ttid from tariff_type";
       
       $record['tarif_kamar'] = $totrop[$k];
       $record['kso'] = $totkso[$k];
+      $record['unit_cost_ro'] = $unit_cost_ro[$k];
             
       $record['cost_dr_alat'] = $dralat[$k];
       $record['sales_rs_alat'] = $rsalat[$k];
+      $record['unit_cost_alat'] = $unit_cost_alat[$k];
             
       $cek = $base->dbgetone("SELECT count(ortsid) FROM or_tarif_standard 
                   WHERE hcid = ".$k." AND ttid = ".$ttid." AND fgid = ".$fgid." AND periode_id = ".$periode_id." AND otdkid = ".$otdkid." ");
@@ -2382,7 +2422,8 @@ $sql_cb = "select ttname,ttid from tariff_type";
                 WHERE a.is_discharged = 'f' AND a.illnes_category = 6
                   AND a.regpid NOT IN (SELECT a.regpid FROM ob_order_vk a, regpatient b WHERE b.regpid = a.regpid))
                 ) AS TBL
-              WHERE DATE(tgl_operasi) BETWEEN DATE('$start') AND DATE('$end')
+              WHERE program_ok IS NOT NULL
+    AND program_ok <> '' AND  DATE(tgl_operasi) BETWEEN DATE('$start') AND DATE('$end')
               ORDER BY tgl_operasi";
     }
     else
@@ -2733,7 +2774,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
       
       $tpl->assignDynamic('row',array(
         'disp_del' => $rs->fields['is_discharged'] == 't' ? 'none' : '',
-      'VTGL'       => $d->dbtstamp2string($rs->fields['tgl_operasi']),
+      'VTGL'       => $is_excel == 'yes' ? "'" . date('d M Y : H:i', strtotime($rs->fields['tgl_operasi'])) : $d->dbtstamp2string($rs->fields['tgl_operasi']),
       'VJAM'       => substr($rs->fields['tgl_operasi'],11,5),
       'VNM_PASIEN' => $nama_pasien.$rm,
       'VSEX'       => $this->get_sex_image($rspasien->fields['sex']),
@@ -7455,7 +7496,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
 
    function sub_list_data_kelahiran_bayi ($base) /*{{{*/
     {
-      #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('list_data_kelahiran_bayi.html');
 

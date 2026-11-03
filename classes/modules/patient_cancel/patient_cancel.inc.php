@@ -62,12 +62,25 @@ class patient_cancel extends modules
       $this->tpl = $base->getMessagePage($base->getLang('Data pasien tidak ditemukan'));
       return;
     }
-    
+
+ 
+
   # ID DEPARTMENT
-  $sql_reg = "SELECT current_dept_nr, doctor_id FROM regpatient WHERE regpid = $regpid";
-	$rs_reg = $base->dbQuery($sql_reg);
+  $sql_reg = "SELECT current_dept_nr, doctor_id, is_send_adt, schedule_number FROM regpatient WHERE regpid = $regpid";
+  $rs_reg = $base->dbQuery($sql_reg);
   $current_dept_nr = $rs_reg->fields['current_dept_nr'];
   $doctor_id = $rs_reg->fields['doctor_id'];
+
+  if($rs_reg->fields['is_send_adt'] === 't' || $rs_reg->fields['schedule_number'] != ''){
+	  $tpl = $base->_get_tpl('message_action.html');
+	  $tpl->assign(array(
+      		'ALERTMSG'  => $base->getLang('Registrasi tidak bisa dibatalkan karena sudah ada pengiriman ke Mosaiq Elekta.'),
+      		'CLOSE'   => $base->getLang('Tutup'),
+	  ));
+
+	  return $this->tpl = $tpl;
+  }
+
   
   $sql = "SELECT 't' FROM radiologi_order_mst WHERE regpid='".$regpid."'";
   if($base->dbGetOne($sql)=='t' && $current_dept_nr <> 27)
@@ -346,6 +359,7 @@ class patient_cancel extends modules
     $record['no_reg']   = $rs->fields['no_reg'];
     $record['no_rm']   = $this->get_medical_record_id($pid); //die($this->get_medical_record_id($pid));
     $record['nama_pasien']   = ($pid==0 OR $pid == NULL)?'':$base->dbGetOne("SELECT name_real FROM person WHERE pid=".$pid);
+    $record['is_send_adt'] = $rs->fields['is_send_adt'];
     //end
     $sql = "SELECT * FROM regcancel WHERE 1=2";
     $rs = $base->dbquery($sql);
@@ -404,8 +418,10 @@ class patient_cancel extends modules
 
      $sqlx[8] = "DELETE FROM plasma_single_antrian_checkin WHERE regpid = '$regpid'";
 
+     $sqlx[9] = "DELETE FROM makanan_extra WHERE idmak IN (SELECT idmak FROM makanan WHERE regpid = '$regpid')";
+
     //delete regpatient
-     $sqlx[9] = "DELETE FROM regpatient WHERE regpid='$regpid'";
+     $sqlx[10] = "DELETE FROM regpatient WHERE regpid='$regpid'";
     //set deposit to 0 ==== do not do this ... [Tue May 11 10:10:16 WIT 2004]
     ////$sqlx[2] = "UPDATE person SET deposit=0 WHERE pid='$pid'";
     //insert to regcancel
@@ -416,7 +432,7 @@ class patient_cancel extends modules
       $record['repaid_by']   =  $_SESSION['userdata']->pid;
       $record['repaid_date'] = $record['cancel_date'];
     }
-     $sqlx[10] = $base->db->getInsertSQL($rs,$record);
+     $sqlx[11] = $base->db->getInsertSQL($rs,$record);
 /* // done in kasir.inc.php
     //update deposit is_taken
     $sqlx[4] = "UPDATE bill_patient_deposit SET is_taken='t',modify_id='{$_SESSION['userdata']->pid}',modify_time=NOW() WHERE pid='$pid'";

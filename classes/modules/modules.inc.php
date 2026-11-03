@@ -786,7 +786,27 @@ class Modules
 	
 		return $diag;
   }/*}}}*/
-  
+
+	function getContents($str, $startDelimiter, $endDelimiter)
+	{
+		$contents = array();
+		$startDelimiterLength = strlen($startDelimiter);
+		$endDelimiterLength = strlen($endDelimiter);
+		$startFrom = $contentStart = $contentEnd = 0;
+
+		while (false !== ($contentStart = strpos($str, $startDelimiter, $startFrom))) {
+		$contentStart += $startDelimiterLength;
+		$contentEnd = strpos($str, $endDelimiter, $contentStart);
+		if (false === $contentEnd) {
+			break;
+		}
+		$contents[] = substr($str, $contentStart, $contentEnd - $contentStart);
+		$startFrom = $contentEnd + $endDelimiterLength;
+		}
+		
+		return $contents;
+	}  
+
     /** Function untuk crop image.**/
   #
   function cropImage($nw, $nh, $source, $stype, $dest)/*{{{*/
@@ -1164,7 +1184,301 @@ class Modules
 
   }/*}}}*/
 
-  function exp2int($exp) 
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  /**
+   * Ambil bearer access_token dari Sales Force (OAuth2 client_credentials).
+   * Base URL & credential disimpan di configs_rs: salesforce_base_url, salesforce_client_id,
+   * salesforce_client_secret, salesforce_grant_type (default client_credentials kalau kosong).
+   */
+  function get_salesforce_token($base)/*{{{*/
+  {
+    $base_url      = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_base_url'"));
+    $client_id     = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_client_id'"));
+    $client_secret = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_client_secret'"));
+    $grant_type    = trim($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'salesforce_grant_type'"));
+    if ($grant_type == '') $grant_type = 'client_credentials';
+
+    if (empty($base_url) || empty($client_id) || empty($client_secret))
+    {
+      return array(
+        'ok'  => false,
+        'msg' => 'Konfigurasi Sales Force (salesforce_base_url/client_id/client_secret di configs_rs) belum diisi.',
+      );
+    }
+
+    $token_url = rtrim($base_url, '/').'/services/oauth2/token'
+      .'?grant_type='.urlencode($grant_type)
+      .'&client_id='.urlencode($client_id)
+      .'&client_secret='.urlencode($client_secret);
+
+    $session = curl_init($token_url);
+    curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($session, CURLOPT_POST, true);
+    curl_setopt($session, CURLOPT_POSTFIELDS, '');
+    curl_setopt($session, CURLOPT_TIMEOUT, 15);
+    $response  = curl_exec($session);
+    $http_code = curl_getinfo($session, CURLINFO_HTTP_CODE);
+    $curl_err  = curl_error($session);
+    curl_close($session);
+
+    if ($curl_err)
+    {
+      return array('ok' => false, 'msg' => 'Gagal menghubungi Sales Force (token): '.$curl_err);
+    }
+
+    $decoded = json_decode($response, true);
+    if ($http_code < 200 || $http_code >= 300 || empty($decoded['access_token']))
+    {
+      $err_desc = isset($decoded['error_description']) ? $decoded['error_description'] : ('HTTP '.$http_code);
+      return array('ok' => false, 'msg' => 'Gagal mendapatkan token Sales Force: '.$err_desc);
+    }
+
+    return array(
+      'ok'           => true,
+      'access_token' => $decoded['access_token'],
+      'instance_url' => !empty($decoded['instance_url']) ? $decoded['instance_url'] : $base_url,
+    );
+  }/*}}}*/
+
+  /**
+   * Catat log API Sales Force ke tabel salesforce_api_log - dipakai baik utk outbound (kita -> Sales Force)
+   * maupun inbound (Sales Force -> kita, dipasang di modul lain), dibedakan lewat kolom direction.
+   *
+   * @param $direction     'outbound' atau 'inbound'
+   * @param $api_type      label bebas tapi deskriptif, mis. 'product_sync', 'add_referrer_and_firm'
+   * @param $endpoint      URL Sales Force yg dipanggil (outbound) / nama endpoint kita yg dipanggil (inbound)
+   * @param $request_body  payload mentah (string)
+   * @param $http_code     kode HTTP respons, null kalau tidak relevan (mis. inbound)
+   * @param $is_success    hasil akhir sukses/tidak
+   * @param $response_body body respons mentah (string)
+   * @param $message       pesan ringkas hasil
+   */
+  function log_salesforce_api($base, $direction, $api_type, $endpoint, $request_body, $http_code, $is_success, $response_body, $message)/*{{{*/
+  {
+    $rec = array();
+    $rec['direction']     = $direction;
+    $rec['api_type']      = $api_type;
+    $rec['endpoint']      = $endpoint;
+    $rec['request_body']  = is_string($request_body) ? $request_body : json_encode($request_body);
+    $rec['http_code']     = $http_code ? intval($http_code) : null;
+    $rec['is_success']    = $is_success ? 't' : 'f';
+    $rec['response_body'] = is_string($response_body) ? $response_body : json_encode($response_body);
+    $rec['message']       = $message;
+    $rec['create_id']     = !empty($_SESSION['userdata']->pid) ? intval($_SESSION['userdata']->pid) : null;
+
+    $rs = $base->dbQuery("SELECT * FROM salesforce_api_log WHERE 1=2");
+    $base->dbQuery($base->db->getInsertSQL($rs, $rec));
+  }/*}}}*/
+
+  /**
+   * Generic sender ke Sales Force - reusable oleh module manapun (Paket MCU, Paket Perawatan, dst).
+   * Ambil bearer token dulu (get_salesforce_token), baru POST payload ke endpoint product Sales Force.
+   * Setiap pengiriman (sukses/gagal) dicatat ke salesforce_api_log lewat log_salesforce_api().
+   *
+   * @param $service_code kode layanan (masih hardcode di modul pemanggil, blm ada dari Sales Force)
+   * @param $unit         kode unit (masih hardcode di modul pemanggil)
+   * @param $data         array of assoc array, isi sesuai kontrak field "data" yang diminta Sales Force
+   */
+  function send_to_salesforce($base, $service_code, $unit, $data)/*{{{*/
+  {
+    $token_result = $this->get_salesforce_token($base);
+    if (!$token_result['ok'])
+    {
+      return array('ok' => false, 'msg' => $token_result['msg']);
+    }
+
+    $body = array(
+      'serviceCode' => $service_code,
+      'unit'        => $unit,
+      'data'        => $data,
+    );
+    $request_body = json_encode($body);
+
+    $product_url = rtrim($token_result['instance_url'], '/').'/services/apexrest/inbound/salesforce';
+
+    $session = curl_init($product_url);
+    curl_setopt($session, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($session, CURLOPT_POST, true);
+    curl_setopt($session, CURLOPT_POSTFIELDS, $request_body);
+    curl_setopt($session, CURLOPT_HTTPHEADER, array(
+      'Content-Type: application/json',
+      'Authorization: Bearer '.$token_result['access_token'],
+    ));
+    curl_setopt($session, CURLOPT_TIMEOUT, 15);
+    $response  = curl_exec($session);
+    $http_code = curl_getinfo($session, CURLINFO_HTTP_CODE);
+    $curl_err  = curl_error($session);
+    curl_close($session);
+
+    if ($curl_err)
+    {
+      $result = array(
+        'ok'  => false,
+        'msg' => 'Gagal menghubungi Sales Force: '.$curl_err,
+      );
+    }
+    else
+    {
+      $decoded  = json_decode($response, true);
+      $body_res = isset($decoded['body']) ? $decoded['body'] : null;
+
+      if (isset($decoded['isSuccess']))
+      {
+        $msg = isset($body_res['message']) ? $body_res['message'] : ($decoded['isSuccess'] ? 'Berhasil.' : 'Gagal.');
+        if (!empty($body_res['messageDetail'])) $msg .= ' - '.$body_res['messageDetail'];
+
+        $result = array(
+          'ok'       => (bool) $decoded['isSuccess'],
+          'msg'      => $msg,
+          'body'     => $body_res,
+          'response' => $response,
+        );
+      }
+      else
+      {
+        // respons tidak sesuai format yang diharapkan - fallback ke HTTP code
+        $result = array(
+          'ok'       => ($http_code >= 200 && $http_code < 300),
+          'msg'      => 'HTTP '.$http_code,
+          'response' => $response,
+        );
+      }
+    }
+
+    $this->log_salesforce_api($base, 'outbound', 'product_sync', $product_url, $request_body, $http_code, $result['ok'], (string) $response, $result['msg']);
+
+    return $result;
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  function get_referrer_dept_code($base, $rdid)/*{{{*/
+  {
+    if (!$rdid) return null;
+    return $base->dbGetOne("SELECT code FROM referrer_dept WHERE rdid = ".intval($rdid));
+  }/*}}}*/
+
+  /**
+   * Sama seperti get_referrer_dept_code, tapi kalau $rdid adalah sub tipe (mis. RUMAH SAKIT/PUSKESMAS/
+   * KLINIK/BIDAN di bawah FASKES) yang tidak punya code sendiri, otomatis fallback ambil code milik
+   * parent-nya. Dipakai supaya kategori seperti FASKES tetap kedeteksi walau yang tersimpan/dipilih
+   * sebenarnya adalah sub tipe-nya, bukan rdid FASKES itu sendiri.
+   */
+  function get_effective_referrer_dept_code($base, $rdid)/*{{{*/
+  {
+    $code = $this->get_referrer_dept_code($base, $rdid);
+    if (!empty($code)) return $code;
+
+    $parent_id = $base->dbGetOne("SELECT parent_id FROM referrer_dept WHERE rdid = ".intval($rdid));
+    if ($parent_id) return $this->get_referrer_dept_code($base, $parent_id);
+
+    return null;
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+  // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+  /**
+   * Simpan mapping 1 ke 1 Corporate Insurance (mst_coorporate_insurance.mcid) <-> Perujuk (perujuk_luar.plid)
+   * di perujuk_luar_perusahaan_relasi. Dipakai popup Master Corporate Insurance & API Salesforce.
+   * - $plid kosong/0 = lepas mapping corporate ini
+   * - corporate yang sudah punya perujuk lain -> mapping lama di-soft-delete, diganti perujuk baru
+   * - perujuk yang sudah dimapping ke corporate lain -> ditolak (ok = false)
+   * - pasangan (mcid, plid) yang pernah dilepas diaktifkan lagi (unique constraint mcid+plid)
+   * Transaksi diatur oleh pemanggil.
+   * Return: array('ok' => bool, 'message' => string)
+   */
+  function simpan_mapping_perujuk_corporate($base, $mcid, $plid, $user_id)/*{{{*/
+  {
+    $mcid = intval($mcid);
+    $plid = intval($plid);
+
+    if (!$mcid) return array('ok' => false, 'message' => 'Corporate tidak ditemukan.');
+
+    // semua relasi (aktif / soft-delete) milik corporate ini atau perujuk terpilih
+    $rs_relasi = $base->dbQuery("SELECT r.plprid, r.mcid, r.plid, r.is_del, c.coorporate_name
+      FROM perujuk_luar_perusahaan_relasi r
+      JOIN mst_coorporate_insurance c ON c.mcid = r.mcid
+      WHERE r.mcid = {$mcid} OR r.plid = {$plid}");
+
+    $plprid_aktif_corporate = 0;  // mapping aktif corporate ini saat ini
+    $plid_aktif_corporate   = 0;
+    $plprid_pasangan        = 0;  // baris pasangan (mcid, plid) yang sudah pernah ada
+    $corporate_lain         = ''; // corporate lain yang sudah memakai perujuk terpilih
+    while (!$rs_relasi->EOF)
+    {
+      $is_aktif = ($rs_relasi->fields['is_del'] != 't');
+
+      if ($rs_relasi->fields['mcid'] == $mcid && $is_aktif)
+      {
+        $plprid_aktif_corporate = $rs_relasi->fields['plprid'];
+        $plid_aktif_corporate   = $rs_relasi->fields['plid'];
+      }
+      if ($rs_relasi->fields['mcid'] == $mcid && $rs_relasi->fields['plid'] == $plid)
+      {
+        $plprid_pasangan = $rs_relasi->fields['plprid'];
+      }
+      if ($rs_relasi->fields['plid'] == $plid && $rs_relasi->fields['mcid'] != $mcid && $is_aktif)
+      {
+        $corporate_lain = trim($rs_relasi->fields['coorporate_name']);
+      }
+      $rs_relasi->moveNext();
+    }
+
+    if ($plid && $corporate_lain != '')
+      return array('ok' => false, 'message' => "Perujuk ini sudah dimapping ke corporate {$corporate_lain}.");
+
+    // tidak ada perubahan
+    if ($plid && $plid_aktif_corporate == $plid) return array('ok' => true, 'message' => '');
+    if (!$plid && !$plprid_aktif_corporate) return array('ok' => true, 'message' => '');
+
+    $now_time = date('Y-m-d H:i:s');
+    $ok = true;
+
+    // lepas mapping lama milik corporate ini (soft-delete)
+    if ($plprid_aktif_corporate)
+    {
+      $record = array();
+      $record['is_del']      = 't';
+      $record['modify_id']   = $user_id;
+      $record['modify_time'] = $now_time;
+
+      $rs = $base->dbQuery("SELECT * FROM perujuk_luar_perusahaan_relasi WHERE plprid = ".$plprid_aktif_corporate);
+      $sqlu = $base->db->GetUpdateSQL($rs, $record);
+      if ($sqlu) $ok = $base->dbQuery($sqlu);
+    }
+
+    if ($ok && $plid)
+    {
+      $record = array();
+      $record['is_del']      = 'f';
+      $record['modify_id']   = $user_id;
+      $record['modify_time'] = $now_time;
+
+      if ($plprid_pasangan)
+      {
+        // pasangan pernah ada lalu dilepas: aktifkan kembali, insert ulang akan melanggar unique constraint
+        $rs = $base->dbQuery("SELECT * FROM perujuk_luar_perusahaan_relasi WHERE plprid = ".$plprid_pasangan);
+        $sqlu = $base->db->GetUpdateSQL($rs, $record);
+        if ($sqlu) $ok = $base->dbQuery($sqlu);
+      }
+      else
+      {
+        $record['mcid']        = $mcid;
+        $record['plid']        = $plid;
+        $record['create_id']   = $user_id;
+        $record['create_time'] = $now_time;
+
+        $rs = $base->dbQuery("SELECT * FROM perujuk_luar_perusahaan_relasi WHERE 1 = 2");
+        $sqli = $base->db->GetInsertSQL($rs, $record);
+        $ok = $base->dbQuery($sqli);
+      }
+    }
+
+    return array('ok' => ($ok ? true : false), 'message' => ($ok ? '' : 'Gagal menyimpan mapping perujuk.'));
+  }/*}}}*/
+  // FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+
+  function exp2int($exp)
   {
     list($mantissa, $exponent) = spliti("e", $exp);
     list($int, $dec) = split("\.", $mantissa);
@@ -1275,6 +1589,7 @@ class Modules
     else
       return $base->dbGetOne($sql);
 	}/*}}}*/
+
 
   /** format tampilan COA */
   function format_coa($coaid)/*{{{*/
@@ -3068,7 +3383,15 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     $filename = $path.$lab_order.'.txt';
     $now = date("YmdHis");
 
-
+    # kalo masih ada file NW jangan update jadi RP, NW aja biar diambil dulu sama LIS nya
+    if(file_exists($filename)){
+	$existing = file_get_contents($filename);
+	if (preg_match('/order_control=(\w+)/', $existing, $m)) {
+		if ($m[1] === 'NW') {
+			$status = 'NW';
+		}
+	}
+    }
 
     //$msg_id = 'O'.str_pad($msg_id,2,'0', STR_PAD_LEFT);
     $msg_id = 'O01';
@@ -3092,7 +3415,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
     fclose($handle);
 
-    if($from == 'modul_pasien'){
+    /*if($from == 'modul_pasien'){
       $path1 = '/var/www/teramedikv5/sysmex/';
     }else{
     	$path1 = $base->kcfg['basedir'].'sysmex/';
@@ -3130,7 +3453,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     else
       $msg = "Success, write sysmax file";
 
-    fclose($handle1);
+    fclose($handle1);*/
     //die(); 
 	return $msg;
     
@@ -3933,6 +4256,81 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		return $cb_alat_penunjang;
   	} /*}}}*/
 
+	function _insertIcd9_Mst ($base, $code = '', $reff_id = 0, $arr_aui = array(), $bphid) /*{{{*/
+	{
+		$userid = $_SESSION['userdata']->pid;
+  		$oldmapid = 0;
+		$ok = false;
+
+		# delete dulu semua
+		$sql = "DELETE FROM icd9_for_mst WHERE bphid = $bphid AND reff_id = $reff_id";
+		$ok = $base->dbQuery($sql);
+
+		# baru insert ulang
+		foreach ($arr_aui as $k => $aui){
+			$data['code']	= $code[$aui];
+			$data['bphid']  = $bphid;
+			$data['reff_id'] = $reff_id;
+
+  			$sql = "SELECT * FROM icd9_for_mst WHERE reff_id = $reff_id 
+					AND code = '".$code[$aui]."' AND bphid = $bphid";
+  			$rs = $base->dbQuery($sql);
+
+			if ($rs->EOF)
+  			{
+  				$data['create_id']	= $userid;
+  				$data['modify_id']	= $userid;
+
+  				$sql = $base->db->GetInsertSQL($rs, $data);
+  			}
+  			else
+  			{
+  				$data['modify_id']		= $userid;
+  				$data['modify_time']	= 'NOW()';
+
+  				$sql = $base->db->GetUpdateSQL($rs, $data);
+  			}
+
+			$oldcodeArr[] = "'".trim($code[$aui])."'";
+
+  			$ok = $base->dbQuery($sql);
+		}
+
+		$oldcode = implode(',', $oldcodeArr);
+	}
+
+	function _showDetailIcd9_Mst ($base, $tpl, $reff_id = 0, $bphid = 0) /*{{{*/
+  	{
+  		$tpl->defineDynamicBlock('icd9_list');
+
+  		$sqld = "SELECT b.aui, b.cui, a.code, b.str,
+				(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id, b.snomedct_procedure_code
+  				FROM icd9_for_mst a
+  				INNER JOIN icd9_rel b ON b.code = a.code
+				LEFT JOIN icd9 c ON (c.aui = b.aui)
+  				WHERE a.reff_id = $reff_id AND a.bphid = $bphid
+  				ORDER BY a.code";
+    	$rsd = $base->dbQuery($sqld);
+
+    	if ($rsd->EOF)
+    		$tpl->assign('icd9_list', '');
+
+    	while (!$rsd->EOF)
+		{
+			$tpl->assignDynamic('icd9_list', array(
+				'VAUI'			=> $rsd->fields['aui'],
+				'VCUI'			=> $rsd->fields['cui'],
+				'VCODE'			=> $rsd->fields['code'],
+				'VSTR'			=> $rsd->fields['str'],
+				'VID'			=> $rsd->fields['id'],
+				'VPCODE'		=> $rsd->fields['snomedct_procedure_code']
+			));
+
+			$tpl->parseConcatDynamic('icd9_list');
+			$rsd->MoveNext();
+		}
+  	}
+
   	function _insertDetailAlatPenunjang ($base, $maptid = 0, $penunjang_id = 0, $arr_mapid = array()) /*{{{*/
   	{
   		$userid = $_SESSION['userdata']->pid;
@@ -4366,7 +4764,10 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
       $length_gk = strlen($kode_gk);
       $length_resep = 9 + $length_gk;
 
-      $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%' AND kode_gk NOT IN ($kode_gk_gas)";
+      $sqllock = "SELECT no_resep FROM transaksi WHERE no_resep LIKE '$kode_resep%' ORDER BY no_resep DESC FOR UPDATE";
+      $base->dbquery($sqllock);
+
+      $sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
       $rs = $base->dbQuery($sql);
 
       $no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);
@@ -4382,7 +4783,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		$length_gk = strlen($kode_gk);
 		$length_resep = 9 + $length_gk;
 
-		$sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%' AND kode_gk IN ($kode_gk)";
+		$sql = "SELECT MAX(substr(no_resep, $length_resep)) AS kode FROM transaksi WHERE no_resep LIKE '$kode_resep%'";
 		$rs = $base->dbQuery($sql);
 
 		$no_urut = $rs->EOF ? '00001' : str_pad($rs->fields['kode'] + 1, 5, '0', STR_PAD_LEFT);
@@ -4934,9 +5335,76 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
                 $rs_prov = $base->dbGetOne("SELECT data FROM configs WHERE confname='provinsi'");	
 				
-				return $rs_name;
+				// PF-221815-TC90153-nama_rs_di_laporan[AI] START
+				return '<span style="font-family:\'Tw Cen MT\',sans-serif;font-size:15pt;font-weight:bold;">' . $rs_name . '</span>';
+				// PF-221815-TC90153-nama_rs_di_laporan[AI] END
 		}
 
+	function renderForeach($text, $form_data) {
+    // Tangkap pola foreach dengan atau tanpa index
+    $pattern = '/@foreach\(\s*\$(\w+)\s+as\s*(?:\$(\w+)\s*=>\s*)?\$(\w+)\s*\)(.*?)@endforeach/s';
+
+    return preg_replace_callback($pattern, function($matches) use ($form_data) {
+        $arrayName = $matches[1];     // nama array di $form_data
+        $indexVar  = ($matches[2]) ? $matches[2] : null; // nama index (bisa null)
+        $itemVar   = $matches[3];     // nama item
+        $innerHtml = $matches[4];     // isi loop
+
+        if (!isset($form_data[$arrayName]) || !is_array($form_data[$arrayName])) {
+            return '';
+        }
+
+        $result = '';
+        $array = $form_data[$arrayName];
+
+        foreach ($array as $i => $value) {
+            $temp = $innerHtml;
+
+            // Ganti {{ $item }} -> nilai
+            $temp = preg_replace_callback('/\{\{\s*\$' . $itemVar . '\s*\}\}/', function() use ($value) {
+                return htmlspecialchars($value, ENT_QUOTES);
+            }, $temp);
+
+            // Ganti {{ $indexVar }} jika ada
+            if ($indexVar) {
+                $temp = preg_replace_callback('/\{\{\s*\$' . $indexVar . '\s*\}\}/', function() use ($i) {
+                    return $i;
+                }, $temp);
+            }
+
+            // Ganti ekspresi seperti {{ $persiapan_kamar_bedah[$i] }}
+            $temp = preg_replace_callback('/\{\{\s*\$(\w+)\s*\[\s*\$?(\w+)\s*\]\s*\}\}/', function($m) use ($form_data, $i, $indexVar) {
+                $key = $m[1];
+                $indexName = $m[2];
+                $indexValue = ($indexName === $indexVar) ? $i : null;
+
+                if ($indexValue !== null && isset($form_data[$key][$indexValue])) {
+                    return htmlspecialchars($form_data[$key][$indexValue], ENT_QUOTES);
+                }
+                return '';
+            }, $temp);
+
+            $result .= $temp;
+        }
+
+        return $result;
+    }, $text);
+  }
+
+  function resultset_remove_number_index($rs, $index = -1) {
+    $records = $rs->GetArray();
+    if ($index == -1) {
+      return array_map(function($record) {
+        return array_filter($record, function($key) {
+          return !is_int($key);
+        }, ARRAY_FILTER_USE_KEY);
+      }, $records);
+    } else {
+      return array_filter($records[$index], function($key) {
+        return !is_int($key);
+      }, ARRAY_FILTER_USE_KEY);
+    }
+  }
 
 
 }

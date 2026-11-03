@@ -43,14 +43,14 @@
           $where = 'b.regpid=?';
           $param = intval($regpid);
         }
-        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid, a.is_send_satusehat FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
+        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid, a.ihs_pasien, a.is_send_satusehat FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
         $rs = $base->db->Execute($sql, array($param));
         $photo = $this->show_person_photo($rs->fields['pid'],$rs->fields['photo'],50,50);
         $pid = $rs->fields['pid'];
       }
       else //gunakan pid sbg base
       {
-        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid, a.is_send_satusehat FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
+        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid, a.ihs_pasien, a.is_send_satusehat FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
         $rs = $base->db->Execute($sql, array($pid));
         $regnum = $rs->fields['no_reg'];
         $photo = $this->show_person_photo($pid,$rs->fields['photo'],50,50);
@@ -89,7 +89,8 @@
         'ESIGN_PHONE' => $rs->fields['mobile_nr1'],
         'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs == 't' ? '' : 'hidden',
         'hide_konsol' => $rs->fields['primary_pid'] ? '' : 'hidden', 
-        'primary_pid' => $rs->fields['primary_pid'], 
+	'primary_pid' => $rs->fields['primary_pid'], 
+	'ihs_pasien'  => $rs->fields['ihs_pasien'],
         'VDRIVER' => $this->S['userdata']->esign_configs->driver,
         'use_konsol' => $use_konsol == 't' ? '' : 'hidden',
         'use_single_rm' => $use_single_rm,
@@ -107,10 +108,17 @@
 
       $rsa = $base->dbQuery("SELECT data FROM patient_alergi WHERE pid = $pid ORDER BY entry_time");
       if (!$rsa->EOF) {
-          $tpl->assign(array(
-            'disp_alergi' => '',
-            'alergi pasien' => 'Pasien memiliki alergi , klik ikon sebelah kanan untuk melihat informasi alergi pasien.',
-          ));      
+          if(strpos($rsa->fields['data'], 'Tidak Ada Alergi') !== 0){
+		  $tpl->assign(array(
+                    'disp_alergi' => '',
+                    'alergi pasien' => 'Pasien tidak memiliki alergi',
+                  ));
+		}else{
+	          $tpl->assign(array(
+        	    'disp_alergi' => '',
+	            'alergi pasien' => 'Pasien memiliki alergi , klik ikon sebelah kanan untuk melihat informasi alergi pasien.',
+		  ));      
+	 }      
       }else{
         $tpl->assign(array(
             'disp_alergi' => 'none',
@@ -183,13 +191,13 @@
 
       $sql = "SELECT replace(replace(replace(replace(age(a.date_birth)::VARCHAR,'years','Tahun'),'days','Hari'),'mons','Bulan'),'mon','Bulan') AS myage,$field_custom AS pidnum,to_char(a.date_birth,'DD Mon YYYY') AS birth_date
         , (CASE WHEN a.sex='f' THEN 'Perempuan' ELSE 'Laki-laki' END) AS mysex
-        , a.birth_place||' , ' ||to_char(a.date_birth,'DD Mon YYYY') AS place_birth
+        ,  COALESCE(a.birth_place,a.kabupaten)||' , ' ||to_char(a.date_birth,'DD Mon YYYY') AS place_birth
         ,to_char(a.date_birth,'DD-MM-YYYY') AS tgl_lahir, COALESCE(a.ph_code,'') || ' - ' || COALESCE(a.ph_nr,'') as notelp
         , COALESCE(a.contact_ph_code,'') || ' - ' || COALESCE(a.contact_ph_nr,'') as contact_notelp
         , COALESCE(a.ph_code_ktp,'') || ' - ' || COALESCE(a.ph_nr_ktp,'') as ph_dom
         , COALESCE(a.office_ph_code,'') || ' - ' || COALESCE(a.office_ph_nr,'') as ph_kantor
         , COALESCE(a.office_ph_code,'') || ' - ' || COALESCE(a.office_ph_nr,'') as ph_kantor2
-        , a.name_real || ' ,' || a.title as nama_pasien
+        , a.name_real || ' ,' || COALESCE(a.title,'') as nama_pasien
         ,  a.* , bs.bsname, bs.bscolor ,a.office_ph_nr as office_ph_nr2,a.photo as photo2,b.name_real as orang_rs
         ,format_rm_konsol(a.primary_pid) as primary_pidnum
         FROM person a 

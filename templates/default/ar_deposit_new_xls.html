@@ -1,13 +1,14 @@
 <!-- B: ar_deposit_new_xls.html -->
 
-<h1>{LIST_OF_AR}</h1>
-<font color="#FF0000">{ERRMSG}</font>
-
-
-
+<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        <div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{LIST_OF_AR}</div>
+	<div style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">{PERIODE}</div>
+	<div style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">{ERRMSG}</div>
+</div>
 
 <div class="listing">
-<table width="100%">
+<table width="100%" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
   <tr>
     <th width="7%" >{NO}</th>
     <!--<th  >{GL Acccount}</th>
@@ -15,11 +16,13 @@
     <th  > {No.RM}</th>
     <th  >{NAMA PEGAWAI} </th>
     <th >{DEPOSIT}</th>
+        <th>Tanggal Deposit</th>
     <th  >{PENGEMBALIAN}</th>
      <th  >{PEMAKAIAN}</th>
-     <th  >{SALDO}</th>
+        <th>{SALDO}</th>
   </tr>
   <!-- BEGIN DYNAMIC BLOCK: row -->
+  	{VTR_SALDO_AKHIR}
  	<tr>
   			<td align="center">{VNO}</td>
         <!--<td NOWRAP>{VCOA} {VDESC} &nbsp;&nbsp;</td>
@@ -27,15 +30,17 @@
          <td align="center">{VNO_RM}</td>
         <td align="left">{PEGAWAI}</td>
         <td>{VDEP}</td>
+       <td>{VTGL}</td>
         <td align="right">{VPENG}</td>
         <td align="right">{VPEM}</td>
-        <td align="right">{VSALDO}</td>
+	<td></td>
   </tr>
   <!-- END DYNAMIC BLOCK: row -->
   <tfoot>
   <tr>
     <td colspan="3" align="right">{TOTAL}</td>
     <td align="right">{VTOTAL_DEP}</td>
+          <td></td>
     <td align="right">{VTOTAL_PENG}</td>
     <td align="right">{VTOTAL_PEM}</td>
     <td align="right">{VTOTAL_SALDO}</td>

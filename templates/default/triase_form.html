@@ -1,0 +1,320 @@
+<!-- Start: triase_form.html -->
+
+<form id="formTriase" name="formTriase">
+    <input type="hidden" name="ptrid" id="ptrid" value="">
+    
+    <!-- INFO PASIEN -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">INFORMASI PASIEN</h4>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label>Nama Pasien</label>
+                <input type="text" name="nama_pasien" id="triase_nama" readonly style="background-color: #f0f0f0;">
+            </div>
+
+            <div class="form-group">
+                <label>NIK</label>
+                <input type="text" name="nik" id="triase_nik" readonly style="background-color: #f0f0f0;">
+            </div>
+
+            <div class="form-group">
+                <label>Jenis Kelamin</label>
+                <input type="text" name="jenis_kelamin" id="triase_jenis_kelamin" readonly style="background-color: #f0f0f0;">
+            </div>
+
+            <div class="form-group">
+                <label>Tahun Lahir</label>
+                <input type="text" name="tahun_lahir" id="triase_tahun_lahir" readonly style="background-color: #f0f0f0;">
+            </div>
+
+            <div class="form-group">
+                <label>Waktu Kedatangan</label>
+                <input type="text" name="waktu_kedatangan" id="triase_waktu_kedatangan" readonly style="background-color: #f0f0f0;">
+            </div>
+
+            <div class="form-group">
+                <label>Usia (tahun)</label>
+                <input type="number" name="umur" id="triase_umur" readonly style="background-color: #f0f0f0;">
+            </div>
+        </div>
+    </div>
+
+    <!-- JENIS KASUS -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">JENIS KASUS</h4>
+        
+        <div class="form-group">
+            <label>Jenis Kasus <span style="color: red;">*</span></label>
+            <div style="display: flex; gap: 20px;">
+                <label style="font-weight: normal;">
+                    <input type="radio" name="jenis_kasus" value="Trauma" required> Trauma
+                </label>
+                <label style="font-weight: normal;">
+                    <input type="radio" name="jenis_kasus" value="Non-Trauma"> Non-Trauma
+                </label>
+                <label style="font-weight: normal;">
+                    <input type="radio" name="jenis_kasus" value="Maternity"> Maternity
+                </label>
+                <label style="font-weight: normal;">
+                    <input type="radio" name="jenis_kasus" value="DOA"> DOA
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Jenis Triase <span style="color: red;">*</span></label>
+            <div style="display: flex; gap: 20px;">
+                <label style="font-weight: normal;">
+                    <input type="radio" name="jenis_triase" value="dewasa" required> Dewasa
+                </label>
+                <label style="font-weight: normal;">
+                    <input type="radio" name="jenis_triase" value="anak"> Anak
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- TANDA VITAL -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">TANDA VITAL</h4>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label>Tekanan Darah (mmHg) <span style="color: red;">*</span></label>
+                <input type="text" name="tekanan_darah" placeholder="Contoh: 120/80" required>
+            </div>
+
+            <div class="form-group">
+                <label>Nadi (kali/menit) <span style="color: red;">*</span></label>
+                <input type="number" name="nadi" placeholder="Contoh: 80" required>
+            </div>
+
+            <div class="form-group">
+                <label>Respirasi (kali/menit) <span style="color: red;">*</span></label>
+                <input type="number" name="respirasi" placeholder="Contoh: 20" required>
+            </div>
+
+            <div class="form-group">
+                <label>Suhu Tubuh (°C) <span style="color: red;">*</span></label>
+                <input type="number" name="suhu" step="0.1" placeholder="Contoh: 36.5" required>
+            </div>
+
+            <div class="form-group">
+                <label>SpO2 (%) <span style="color: red;">*</span></label>
+                <input type="number" name="spo2" min="0" max="100" placeholder="Contoh: 95" required>
+            </div>
+
+            <div class="form-group">
+                <label>Berat Badan (kg)</label>
+                <input type="number" name="berat_badan" step="0.1" placeholder="Contoh: 70">
+            </div>
+        </div>
+    </div>
+
+    <!-- ASSESSMENT -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">ASSESSMENT (ATS)</h4>
+        
+        <div class="form-group">
+            <label>Kategori ATS <span style="color: red;">*</span></label>
+            <select name="ats_kategori" required>
+                <option value="">-- Pilih Kategori --</option>
+                <option value="resusitasi">1. Resusitasi (Merah) - Immediate</option>
+                <option value="emergency">2. Emergency (Oranye/Merah Muda) - Urgent</option>
+                <option value="urgent">3. Urgent (Kuning) - Fairly Urgent</option>
+                <option value="less_urgent">4. Less Urgent (Hijau) - Not Urgent</option>
+                <option value="non_urgent">5. Non Urgent (Biru) - Dead on Arrival</option>
+                <option value="doa">DOA (Hitam)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Warna <span style="color: red;">*</span></label>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <label style="font-weight: normal;">
+                    <input type="radio" name="warna_ats" value="merah" required> 
+                    <span style="display: inline-block; width: 20px; height: 20px; background-color: #dc3545; margin-right: 5px;"></span>Merah
+                </label>
+                <label style="font-weight: normal;">
+                    <input type="radio" name="warna_ats" value="kuning"> 
+                    <span style="display: inline-block; width: 20px; height: 20px; background-color: #ffc107; margin-right: 5px;"></span>Kuning
+                </label>
+                <label style="font-weight: normal;">
+                    <input type="radio" name="warna_ats" value="hijau"> 
+                    <span style="display: inline-block; width: 20px; height: 20px; background-color: #28a745; margin-right: 5px;"></span>Hijau
+                </label>
+                <label style="font-weight: normal;">
+                    <input type="radio" name="warna_ats" value="hitam"> 
+                    <span style="display: inline-block; width: 20px; height: 20px; background-color: #000; margin-right: 5px;"></span>Hitam
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Kegawatan <span style="color: red;">*</span></label>
+            <select name="kegawatan" required>
+                <option value="">-- Pilih --</option>
+                <option value="1">True Emergency</option>
+                <option value="2">False Emergency</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- DIAGNOSA & KELUHAN -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">DIAGNOSA & KELUHAN</h4>
+        
+        <div class="form-group">
+            <label>Keluhan Utama <span style="color: red;">*</span></label>
+            <textarea name="keluhan_utama" rows="2" required placeholder="Deskripsi keluhan pasien"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Diagnosa Awal</label>
+            <textarea name="diagnosa_awal" rows="2" placeholder="Diagnosa sementara berdasarkan anamnesis"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Riwayat Alergi</label>
+            <textarea name="riwayat_alergi" rows="2" placeholder="Alergi obat, makanan, dll (jika ada)"></textarea>
+        </div>
+    </div>
+
+    <!-- PEMERIKSAAN FISIK -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">PEMERIKSAAN FISIK</h4>
+        
+        <div class="form-group">
+            <label>Kesadaran <span style="color: red;">*</span></label>
+            <select name="kesadaran" required>
+                <option value="">-- Pilih --</option>
+                <option value="compos_mentis">Compos Mentis (CM)</option>
+                <option value="apatis">Apatis</option>
+                <option value="delirium">Delirium</option>
+                <option value="somnolen">Somnolen</option>
+                <option value="koma">Koma</option>
+            </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label>GCS (Glasgow Coma Scale)</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="number" name="gcs_e" min="1" max="4" style="width: 30%;" placeholder="E">
+                    <span style="align-self: center;">+</span>
+                    <input type="number" name="gcs_v" min="1" max="5" style="width: 30%;" placeholder="V">
+                    <span style="align-self: center;">+</span>
+                    <input type="number" name="gcs_m" min="1" max="6" style="width: 30%;" placeholder="M">
+                </div>
+                <small style="color: #666; margin-top: 5px;">E (Eye) + V (Verbal) + M (Motor)</small>
+            </div>
+
+            <div class="form-group">
+                <label>Status Gizi</label>
+                <select name="status_gizi">
+                    <option value="">-- Pilih --</option>
+                    <option value="baik">Baik</option>
+                    <option value="kurang">Kurang</option>
+                    <option value="buruk">Buruk</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Temuan Pemeriksaan Fisik Lainnya</label>
+            <textarea name="pemeriksaan_fisik" rows="3" placeholder="Hasil pemeriksaan fisik detail"></textarea>
+        </div>
+    </div>
+
+    <!-- RENCANA PENANGANAN -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">RENCANA PENANGANAN</h4>
+        
+        <div class="form-group">
+            <label>Lokasi Penanganan <span style="color: red;">*</span></label>
+            <select name="lokasi_penanganan" required>
+                <option value="">-- Pilih --</option>
+                <option value="resusitasi_unit">Resusitasi Unit</option>
+                <option value="emergency_room">Emergency Room</option>
+                <option value="acute_care">Acute Care</option>
+                <option value="fast_track">Fast Track</option>
+                <option value="observasi">Observasi</option>
+                <option value="ruang_tunggu">Ruang Tunggu</option>
+                <option value="rujuk_keluar">Rujuk Keluar</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Catatan Penanganan</label>
+            <textarea name="catatan_penanganan" rows="3" placeholder="Tindakan yang akan dilakukan"></textarea>
+        </div>
+    </div>
+
+    <!-- PERSETUJUAN & PENANDATANGANAN -->
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+        <h4 style="margin-top: 0; color: #333;">PENANDATANGANAN</h4>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label>Petugas Triase</label>
+                <input type="text" name="petugas_triase" readonly style="background-color: #f0f0f0;">
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal & Waktu Triase</label>
+                <input type="text" name="waktu_triase" readonly style="background-color: #f0f0f0;">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 20px;">
+            <label>
+                <input type="checkbox" name="setuju_triase" required>
+                <span style="font-weight: normal;">Saya menyatakan bahwa data yang telah diisi adalah benar dan akurat</span>
+            </label>
+        </div>
+    </div>
+</form>
+
+<style>
+    form#formTriase .form-group {
+        margin-bottom: 15px;
+    }
+
+    form#formTriase .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+        font-size: 13px;
+    }
+
+    form#formTriase .form-group input[type="text"],
+    form#formTriase .form-group input[type="number"],
+    form#formTriase .form-group input[type="email"],
+    form#formTriase .form-group input[type="date"],
+    form#formTriase .form-group input[type="datetime-local"],
+    form#formTriase .form-group select,
+    form#formTriase .form-group textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+    }
+
+    form#formTriase .form-group input:focus,
+    form#formTriase .form-group select:focus,
+    form#formTriase .form-group textarea:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+    }
+
+    form#formTriase small {
+        display: block;
+        font-size: 11px;
+    }
+</style>

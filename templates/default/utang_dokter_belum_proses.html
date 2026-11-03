@@ -50,8 +50,15 @@ form fieldset div span{
   </div>
   </form>
   <!-- END DYNAMIC BLOCK: search -->
+  <!-- BEGIN DYNAMIC BLOCK: excelonly -->
+  <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+	{header_excel}
+	<div style="font-size:13pt;">{TITLE}</div>
+	<div style="font-size:11pt;">{PERIODE}</div>
+  </div>
+  <!-- END DYNAMIC BLOCK: excelonly -->
   <div class="listing">
-  <table style="width:100%" class="typ1 strp">
+  <table style="width:100%" class="typ1 strp" style="font-size: 8pt; font-family: 'Tw Cen MT', sans-serif;">
           <tr>
                   <th width="2%">No</th>
 	          <th width="3%"><input type="checkbox" id="check_all" onclick="toggleAll(this)"></th>
@@ -64,7 +71,7 @@ form fieldset div span{
           <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
           <td>{vno}</td>
-	  <td><input type="checkbox" name="dokter_export[]" class="check_dokter" value="{pid_dokter}"></td>
+	  <td>{cb_dokter}</td>
 	  <td>{nama_dokter}</td>
           <td style="text-align: right;">{registered}</td>
           <td style="text-align: right;">{unregistered}</td>

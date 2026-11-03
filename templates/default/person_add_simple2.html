@@ -19,11 +19,15 @@
     color: rgba(33, 98, 149, 0.98);
     background-color: lightgrey;
 }
+#webcam img{
+	width: auto !important;
+	height: auto !important;
+}
 </style>
 
 <script language="javascript" src="assets/webcam.js"></script>
 <script language="javascript" src="assets/js/moment.min.js"></script>
-
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
 <!-- start scanner ektp -->
 <script>
     $( document ).ready(function() {
@@ -280,6 +284,44 @@
         $("#loader").attr("style", "display:none");
         $("#loaderText").attr("style", "display:none");
     });
+
+      // B: FUNGSI CEK IHS PASIEN
+    async function check_ihs(identifier) {
+    try {
+        const response = await $.ajax({
+            type: 'GET',
+            url: `?mod=satusehat&cmd=check_ihs_patient&identifier=https://fhir.kemkes.go.id/id/nik|${identifier}`,
+            dataType: 'json',
+        });
+
+        const { data } = response;
+        if (data.entry[0].resource.id !== '') {
+            Swal.fire({
+                text: "IHS PASIEN TERDAFTAR DI SATUSEHAT !",
+                icon: "success",
+            });
+            // Simpan IHS PASIEN ke inputan dengan id="ihs_pasien"
+            $('#ihs_pasien').val(data.entry[0].resource.id);
+        }
+    } catch (error) {
+        const pid = $('#pid').val();
+        await Swal.fire({ text: "IHS PASIEN TIDAK TERDAFTAR DI SATUSEHAT !", icon: "error" });
+        if (pid && pid > 0) {
+            const konfirmasi = await Swal.fire({
+                text: "Apakah anda ingin create IHS nya?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Ya, Create IHS",
+                cancelButtonText: "Tidak",
+            });
+            if (konfirmasi.isConfirmed) {
+                NewWindow('?mod=person_cmd&cmd=create_ihs_pasien&pid=' + pid, 'create_ihs', 780, 620, 'yes');
+            }
+        }
+        return;
+    }
+    }
+    // E: FUNGSI CEK IHS PASIEN
 </script>   
 <!-- end scanner ektp -->
 
@@ -1826,6 +1868,7 @@ function rmv(x){
                     <input name="photo_capture" type="hidden" id="photo_capture" value="{photo_capture}" />
                     <input name="ktp_capture" type="hidden" id="ktp_capture" value="{ktp_capture}" />
                     <input name="odc" type="hidden" id="odc" value="{ODC}">
+		    <input name="ptrid" type="hidden" id="ptrid" value="{ptrid}">
 
                     <!-- Form Stage 1 -->
                     <div id="formStage1">
@@ -1945,7 +1988,7 @@ function rmv(x){
                             <fieldset class="thd">
                                 <div>
                                     <label class="required">{{Nama Lengkap Sesuai Identitas}} *</label>
-                                    <input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" placeholder="{{Contoh}} : Adam Nugraha" onblur= "document.getElementById('name_nick').value=this.value;">
+                                    <input name="name_real" type="text" id="name_real" value="{VNAME_REAL}" placeholder="{{Contoh}} : Adam Nugraha" onblur= "document.getElementById('name_nick').value=this.value;document.getElementById('satusehat_nama').value=this.value;">
                                     <small>* {{Isi sesuai dengan identitas pada kartu pengenal}}.</small>
                                 </div>
                             </fieldset>
@@ -2020,7 +2063,35 @@ function rmv(x){
                             </fieldset>
 
                         </div>     
-
+                        <header>
+                            <div style="width:50% !important; font-weight: bold!important;">
+                                {{Satusehat}}
+                                <span class="txt-color-red" style="font-weight: bold">{{Integrasi Satuseshat : Validasi Informasi Data Identitas Utama Wajib Menggunakan KTP Pasien}}</span>
+                            </div>
+                        </header>
+                        <div class="form-bg padding-10" style="padding-bottom: 10px;">
+                            <fieldset class="thd">
+                                <div>
+                                    <label>
+                                        {{IHS PASIEN}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('ihs')"></a>
+                                    </label>
+                                    <input name="ihs_pasien" type="text" id="ihs_pasien" value="{VIHS_PASIEN}" maxlength="50">
+                                    <span class="float-fix">
+										<input type="button" class="btn btn-success" value="cek ihs pasien" onClick="check_ihs($('#nat_idnr').val());">
+									</s>
+                                </div>
+                            </fieldset>
+                            <fieldset class="thd">
+                                <div>
+                                    <label>
+                                        {{Nama Satusehat}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('nama satusehat')"></a>
+                                    </label>
+                                    <input name="satusehat_nama" type="text" id="satusehat_nama" value="{VSATUSEHAT_NAMA}">
+                                </div>
+                            </fieldset>
+			</div>
                         <footer>
                             <button type="button" id="nextB1" name="nextB1" class="btn btn-primary" onclick="moveFormStage(2, 'next');">
                                 {{Selanjutnya }}
@@ -2088,6 +2159,18 @@ function rmv(x){
                                 <div>
                                     <label for="" class="required">{{Provinsi}} *</label>
                                     <input type="text" name="province_ktp" size="35" id="province_ktp" value="{province_ktp}" readonly="readonly" />
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label for="" class="required">{{RT}} *</label>
+                                    <input type="text" name="rt_ktp" size="35" id="rt_ktp" value="{rt_ktp}"/>
+                                </div>
+                            </fieldset>
+                            <fieldset class="fth">
+                                <div>
+                                    <label for="" class="required">{{RW}} *</label>
+                                    <input type="text" name="rw_ktp" size="35" id="rw_ktp" value="{rw_ktp}"/>
                                 </div>
                             </fieldset>
 

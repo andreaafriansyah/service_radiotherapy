@@ -35,6 +35,9 @@
         <td>
           <div><b>Subjective</b></div>
           <div><i>{{Keluhan Utama}} :</i> {v_cchpi}</div>
+          <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] START -->
+          <div><i>{{Keluhan Utama SNOMED CT}} :</i> {v_cchpi_ss}</div>
+          <!-- FT-242105-TC98403-CR_2463_-_CR_2463_-_Penambahan_Keluhan_Utama_dan_Prognosis_(SNOMED-CT)[AI] END -->
           <div style="display:none"><i>{{Riwayat Penyakit Dahulu}} :</i> {v_pmh}</div>
           <div style="display:none"><i>{{Riwayat Operasi Sebelumnya}} :</i> {v_psh}</div>
           <div><i>{{Lainnya}} :</i> {v_sub_other}</div>
@@ -61,7 +64,7 @@
         <td>{VDESC}</td>
         <td align="center" valign="middle">
           <input name="pilihan{VFSOBID}" type="hidden" id="pilihan{VFSOBID}" value="{VISI_PILIH}"> 
-          <input type="button" name="Button" value="{Pilih}" class="btn btn-primary" onClick="window.opener.PatientNotes.setSoapValFromTemplate('{v_cchpi_js}','{v_pmh_js}','{v_psh_js}','{v_sub_other_js}','{v_pexam_js}','{v_sexam_js}','{v_obser_js}','{v_obj_other_js}','{v_problem_js}','{v_pnote_js}','{v_ass_other_js}','{v_advice_js}','{v_pla_other_js}','{v_o_lainnya_js}','{v_diagnosis_freetext_js}','{v_a_lainnya_js}','{v_target_js}'); window.close();">
+          <input type="button" name="Button" value="{Pilih}" class="btn btn-primary" onClick="window.opener.PatientNotes.setSoapValFromTemplate('{v_cchpi_js}','{v_pmh_js}','{v_psh_js}','{v_sub_other_js}','{v_pexam_js}','{v_sexam_js}','{v_obser_js}','{v_obj_other_js}','{v_problem_js}','{v_pnote_js}','{v_ass_other_js}','{v_advice_js}','{v_pla_other_js}','{v_o_lainnya_js}','{v_diagnosis_freetext_js}','{v_a_lainnya_js}','{v_target_js}','{v_cchpi_ss_js}'); window.close();">
         </td>
       </tr>
       <!-- END DYNAMIC BLOCK: row -->

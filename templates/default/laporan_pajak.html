@@ -1,6 +1,6 @@
 <!-- start laporan pajak -->
 <script language="javascript">
-function fungsiTampil(){
+function fungsiTampil(isExcel){
 	var regpid = frm.regpid.value;
 	var noreg = frm.no_reg.value;
 	var doctor_id = frm.doc_id.value;
@@ -10,10 +10,13 @@ function fungsiTampil(){
 	var account = frm.account.value;
 	var startdate = frm.startdate.value;
 	var enddate = frm.enddate.value;
+	var tiperegis = frm.tipe_regis.value
 
 	var r_type = frm.r_type.value;
 
-	var urlnya = 'print.php?mod=accounting_noheader&cmd=popup_laporan_pajak&startdate='+startdate+'&enddate='+enddate+'&account='+account;
+	var toexcel = '';
+	if(isExcel == 't') toexcel = '&is_excel=csv';
+	var urlnya = 'print.php?mod=accounting_noheader&cmd=popup_laporan_pajak&tipe_regis='+tiperegis+'&startdate='+startdate+'&enddate='+enddate+'&account='+account+toexcel;
 
 	if(account == 'MY_PPH21_CONSULTANT'){
 		
@@ -269,6 +272,15 @@ var pilih = document.getElementById('account').value;
 					<input type="radio" name="detail_rekap" value="f" checked /> Tidak
 				</div>
 			</fieldset>
+			<fieldset class="fth filter MY_PPN_KELUAR" style="display:none">
+				<div>
+					<label>Tipe Registrasi </label>
+					<select name="tipe_regis" id="tipe_regis">
+						<option value="t">Rawat Inap</option>
+						<option value="f">Rawat Jalan</option>
+					</select>
+				</div>
+			</fieldset>
 			<fieldset class="fth" id="td_kode_supp" style="display:none">
 				<div>
 					<label>Supplier</label>
@@ -295,7 +307,8 @@ var pilih = document.getElementById('account').value;
 			</fieldset>
 		</div>
 		<footer>
-			<input class="btn btn-primary" type="button" name="brnhtml" value="Lihat" onClick="fungsiTampil()" />
+			<input class="btn" type="button" name="brnhtml" value="To CSV" onClick="fungsiTampil('t')" />
+			<input class="btn btn-primary" type="button" name="brnhtml" value="Lihat" onClick="fungsiTampil('f')" />
 		</footer>
 	</form>
 

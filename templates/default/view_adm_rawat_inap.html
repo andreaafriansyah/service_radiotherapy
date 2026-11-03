@@ -65,11 +65,13 @@
                         <tr>
                             <th>{KELAS}</th>
                             <th>{TARIF}</th>
+                            <th>{{UNIT COST}}</th>
                         </tr>
                         <!-- BEGIN DYNAMIC BLOCK: row -->
                         <tr>
                             <td>{VKELAS}</td>
                             <td align="right">{VTARIF}</td>
+                            <td align="right">{VUNIT_COST}</td>
                         </tr>
                         <!-- END DYNAMIC BLOCK: row -->
                     </table>
@@ -88,6 +90,7 @@
                     <th>{FMinimum}</th>
                     <th>{Maximum}</th>
                     <th>{FMaximum}</th>
+                    <th>{{Unit Cost}}</th>
                     <th width="120"></th>
                 </tr>
             </thead>
@@ -111,6 +114,7 @@
                         <input type="checkbox" name="is_max[{VAFGID}]" id="is_max[{VAFGID}]" value="t" {CEK_MAX} {DISMAX} onchange="if(this.checked){document.getElementById('harga_max[{VAFGID}]').disabled=false;}else{document.getElementById('harga_max[{VAFGID}]').value='';document.getElementById('harga_max[{VAFGID}]').disabled=true;}" >
                     </td>
                     <td align="right">{HRG_MAX}</td>
+                    <td align="right">{VUNIT_COST}</td>
                     <td align="right">{TAMBAHPENJAMIN}</td>
                 </tr>
                 <!-- END DYNAMIC BLOCK: riw -->

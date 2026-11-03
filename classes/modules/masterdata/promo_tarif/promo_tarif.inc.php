@@ -827,12 +827,14 @@ class promo_tarif extends masterdata
 			'SID'			=> MYSID,
 		));		
 		
-		// 40 = pemakaian obat dalam ruangan itu pakai bphid 16 = biaya obat2an
+		// FT-233654-TC93303-CR_2422_-_Perbaikan_Settingan_Setup_Diskon_dan_Promo_All_teraMedik_SMHG[AI] START
+		// bphid 40 (Biaya Pemakaian Obat Ruangan) diikutkan agar bisa disetting diskonnya sendiri, terpisah dari bphid 16 (Biaya Obat-Obatan)
 		$sql = "SELECT b.*, a.bphid, a.hdrname, b.bphid as bphid_checked
 				FROM bill_patient_header a
-						LEFT JOIN promo_rules b ON b.rule_type = 1 AND a.bphid=b.bphid AND b.plid = ".$plid."	
-				WHERE a.no_urut IS NOT NULL	AND a.bphid NOT IN (40)
+						LEFT JOIN promo_rules b ON b.rule_type = 1 AND a.bphid=b.bphid AND b.plid = ".$plid."
+				WHERE a.no_urut IS NOT NULL
 				ORDER BY a.no_urut";
+		// FT-233654-TC93303-CR_2422_-_Perbaikan_Settingan_Setup_Diskon_dan_Promo_All_teraMedik_SMHG[AI] END
 		$rs = $base->dbquery($sql);
 				
 		while(!$rs->EOF)

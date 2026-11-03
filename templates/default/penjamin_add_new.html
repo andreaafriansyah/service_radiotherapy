@@ -1,0 +1,998 @@
+<!-- start penjamin_add_new.html -->
+<script language="Javascript" src="assets/htmlbox/htmlbox.min.js" type="text/javascript"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<script language="JavaScript">
+function chkform_addform(addform)
+{
+	//alert(addform.ftid.value);
+	if (addform.ftid.value == 6)
+	{
+		if (!checkBlank(addform.coaid_bank)) return false;
+	}
+	
+	if (addform.is_penjamin[1].checked)if (addform.ftid.value!=6)if(!checkBlank(addform.parent_firm))return false;
+	if (!checkBlank(addform.ftid,addform.ifirm_name,addform.coaid_ar)) return false;
+
+    if (addform.ftid.value == '1') // Asuransi
+    {
+        if (!checkBlank(addform.type_tpa)) {
+            alert('Jenis Layanan Pengelolaan wajib diisi');
+            addform.type_tpa.focus();
+            return false;
+        }
+
+        /*if (!checkBlank(addform.insurance_tpa)) {
+            alert('Asuransi wajib diisi');
+            addform.insurance_tpa.focus();
+            return false;
+        }*/
+
+        if(addform.type_tpa.value == '1' || addform.type_tpa.value == '2') {
+
+            if (!checkBlank(addform.tpa_id)) {
+                alert('TPA Insurance wajib diisi');
+                addform.tpa_id.focus();
+                return false;
+            }
+
+            if (!checkBlank(addform.is_cob)) {
+                alert('COB wajib diisi');
+                addform.is_cob.focus();
+                return false;
+            }
+
+        }
+
+        // Jika COB = 1 → wajib Type COB
+        if (addform.is_cob.value == '1') {
+            if (!checkBlank(addform.type_cob)) {
+                alert('Tipe COB wajib diisi');
+                addform.type_cob.focus();
+                return false;
+            }
+        }
+    }
+	
+  //if (frm.is_penjamin[0].checked)if(!checkBlank(frm.gmtid_payment))return false;
+	return true;
+}
+//add by icep 200412
+function disab_parent(nilai){
+    //var penjamin = $('#is_penjamin').val();
+    //alert(penjamin);
+    $('#parent_id').val(nilai);
+}
+
+//add icep 290612, fungsi untuk mengecek nama perusahaan, jika dia 'Termasuk Penjamin', maka di cek apakah namanya sudah digunakan atau belum
+function cek_penjamin(addform){
+    var addform = document.getElementById('addform');
+
+     if (!chkform_addform(addform)) {
+        return false;
+    }
+
+    var is_penjamin = document.getElementById('is_penjamin').checked ;
+    var ifirm_name = $('#ifirm_name').val();
+    var ifirm_id = $('#ifirm_id').val();
+    //alert(ifirm_name);
+    if(is_penjamin==true && ifirm_id==''){//jika dia adalah 'Termasuk Penjamin'
+        $.post('?mod=penjamin&cmd=cek_penjamin',{ifirm_name:ifirm_name},
+            function(data){
+                //alert(data);return false;
+                if(data == '1'){
+                    alert('{perusahaan_sudah_ada}');
+                    return false;
+                }else{
+                    document.addform.submit();
+                    return false;
+                }
+            }
+        );
+    }
+    else
+    {
+        if (addform.ftid.value == 6)
+        {
+            if (!checkBlank(addform.coaid_bank)) return false;
+        }
+
+        if (addform.is_penjamin[1].checked)if (addform.ftid.value!=6)if(!checkBlank(addform.parent_firm))return false;
+        if (!checkBlank(addform.ftid,addform.ifirm_name,addform.coaid_ar)) return false;
+
+
+        var error_check = 0;
+   //new check dulu bisi udah ada
+   var namabaru = $('[name="ifirm_name"]').val();
+   var namalama = $('[name="ifirm_namex"]').val();
+            if(namabaru!=namalama) {
+  $.ajax({
+        url: '?mod=penjamin_noheader&cmd=check_insurance_name&name='+$('[name="ifirm_name"]').val(),
+        type: 'GET',
+        dataType: 'json',
+        async: false,
+        success: function(res) {
+                if(res['exist'] == 1) {
+                        alert('Nama Asuransi Tersebut Sudah Ada.');
+                        error_check += 1;
+                        return false;
+                }
+        }
+  });
+
+  if(error_check > 0) { return false; }
+            }
+
+        document.addform.submit();
+        return false;
+    }
+}
+
+
+$( document ).ready(function ()
+{
+  showFile();
+
+  $("select[name='insurance_tpa']").select2();
+  $("select[name='tpa_id']").select2();
+
+  // init COB
+  toggleAsuransiField();    
+  toggleTypeCob();
+  toggleTypeTPA();
+
+  // change event
+  $('#ftid').on('change', toggleAsuransiField);
+  $('#is_cob').on('change', function () {
+    toggleTypeCob();
+  });
+  $('#type_tpa').on('change', toggleTypeTPA);
+
+});
+
+function showFile ()
+{
+  var is_mou = $('input[name=is_mou]:checked').val();
+
+  if (is_mou == 't')
+  {
+    $('#lbl_file').show();
+    $('#td_file1').show();
+    $('#td_file2').show();
+  }
+  else
+  {
+    $('#lbl_file').hide();
+    $('#td_file1').hide();
+    $('#td_file2').hide();
+  }
+}
+
+function toggleAsuransiField() {
+
+    let ftidVal = $('#ftid').val();
+
+    if (ftidVal == '1') { // Asuransi
+
+        $('.field-asuransi').show();
+        toggleTypeCob();
+
+    } else {
+        $('.field-asuransi').hide();
+        toggleTypeCob();
+
+    }
+
+     if (ftidVal == '1' || ftidVal == '2') {
+        $('.cooporate-ins').show();
+    } else {
+        $('.cooporate-ins').hide();
+    }
+}
+
+function toggleTypeCob() {
+
+    let cobVal  = $('#is_cob').val();
+    let ftidVal = $('#ftid').val();
+
+    if (cobVal == '1') {
+        $('#fieldset_type_cob').show();
+    } else {
+        $('#fieldset_type_cob').hide();
+        $('#type_cob').val('');
+    }
+}
+
+function toggleTypeTPA() {
+
+    let tpaVal  = $('#type_tpa').val();
+    let ftidVal = $('#ftid').val();
+
+    if (ftidVal == '1' && tpaVal == '3') {
+        $('.only-tpa').hide();
+    } else if (ftidVal == '1' && (tpaVal == '1' || tpaVal == '2')) {
+        $('.only-tpa').show();
+    } else {
+        $('.only-tpa').hide();
+    }
+}
+
+
+
+function disabled_parent_firm(status) {
+  if(status=='t') {
+    $('input[name="btnAddParent"]').prop('disabled',true);
+    //$('select[name*="parent_firm"]').css('background-color','#ddd');
+  } else {
+    $('input[name="btnAddParent"]').prop('disabled',false);
+    //$('select[name*="parent_firm"]').css('background-color','#fff');
+  }
+}
+
+function addChoose(ifirm_id,ifirm_name) 
+{
+  var ret = 0;
+  $("input[id=parent_firm]").each(function(){    
+    if(ifirm_id==$(this).val()) {
+      ret = ret + 1;
+    } 
+  });
+  if(ret == 0) addItem(ifirm_id,ifirm_name);
+}
+
+function addItem(ifirm_id,ifirm_name) {
+
+  var tblList     = document.getElementById("tblFirm");
+  var tblBody     = tblList.tBodies[0];
+  var lastRow     = tblBody.rows.length;  
+  var row         = tblBody.insertRow(lastRow); 
+
+  var newCell  = row.insertCell(0);
+  newCell.innerHTML = ifirm_name;
+
+  var newCell  = row.insertCell(1);
+  newCell.innerHTML = '<input type="hidden" name="parent_firm[]" id="parent_firm" value="'+ifirm_id+'"><img src="images/mark1.gif"  style="cursor:pointer;border:none;" onclick="removeItem('+lastRow+');" title="Remove item" />';
+}
+
+function removeItem(row) 
+{
+  var tblList = document.getElementById("tblFirm");
+  var tblBody = tblList.tBodies[0];
+  tblBody.deleteRow(row);
+  updateIndex();  
+}
+
+function updateIndex() 
+{
+  var tblList = document.getElementById("tblFirm");
+  var tblBody = tblList.tBodies[0];
+  
+  for (var i = 0; i < tblBody.rows.length; i++) {    
+    var ifirm_id = document.getElementsByName('parent_firm[]');  
+    tblBody.rows[i].cells[1].innerHTML = '<input type="hidden" name="parent_firm[]" id="parent_firm" value="'+ifirm_id[i].value+'"><img src="images/mark1.gif"  style="cursor:pointer;border:none;" onclick="removeItem('+i+');" title="Remove item" />';
+  }
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+    if (tipe==1) {
+        document.getElementById('notif').innerHTML = 'Pilih <b>"Tidak"</b> bila perusahaan dikategorikan bukan sebagai penjamin utama ketika registrasi layanan dan memiliki hubungan/relasi dengan perusahaan lain. Opsi Tidak akan mengaktifkan mapping Perusahaan Penjamin pada bagian bawah halaman master data Penjamin.';
+    }else if (tipe==2) {
+        document.getElementById('notif').innerHTML = 'Pilih <b>"YA"</b> untuk menggunakan konsep perhitungan plafon karyawan di master pegawai/karyawan';
+    }else if (tipe==3) {
+        document.getElementById('notif').innerHTML = 'Opsi tambahan apabila membutuhkan laporan spesifik yang dibagi per-Segmen perusahaan';
+    }else if (tipe==4) {
+        document.getElementById('notif').innerHTML = 'Opsi tambahan apabila membutuhkan laporan spesifik yang dibagi per-Group perusahaan';
+    }else if (tipe==5) {
+        document.getElementById('notif').innerHTML = 'Ceklist ini mempengaruhi pada tipe layanan mana saja perusahaan dapat digunakan di pendaftaran dan transaksi layanan.';
+    }else if (tipe==6) {
+        document.getElementById('notif').innerHTML = 'Ceklist ini mempengaruhi apakah perusahaan dapat digunakan sebagai perusahaan jaminan di registrasi/transaksi OTC/Pasien Luar (Farmasi dan Penunjang Medis)';
+    }else if (tipe==7) {
+        document.getElementById('notif').innerHTML = 'Fitur untuk membatasi jumlah tagihan perusahaan, nominal plafon ini akan muncul di halaman tutup bill kasir';
+    }else if (tipe==8) {
+        document.getElementById('notif').innerHTML = 'Periode ini berpengaruh pada munculnya nama perusahaan di list penjamin pada halaman pendaftaran layanan. Apabila expire maka tidak akan muncul';
+    }else if (tipe==9) {
+        document.getElementById('notif').innerHTML = '';
+    }else if (tipe==10) {
+        document.getElementById('notif').innerHTML = 'Default diskon yang akan muncul otomatis pada halaman pembuatan tagihan asuransi/Create AR';
+    }else if (tipe==11) {
+        document.getElementById('notif').innerHTML = 'Nilai komisi kartu kredit yang berpengaruh pada pembayaran di kasir dan settlement kartu kredit';
+    }else if (tipe==12) {
+        document.getElementById('notif').innerHTML = 'List COAID ini dapat anda set/tambahkan pada menu <b>Master Data - Penjamin - Setup COA Master Penjamin</b>';
+    }
+}
+
+function addCorporate(ifirm_id, ifirm_name)
+{
+    var exist = 0;
+
+    $("input[name='corporate_ifirm_id[]']").each(function(){
+        if($(this).val() == ifirm_id) exist++;
+    });
+
+    if(exist > 0) return;
+
+    var tbl  = document.getElementById("tblCorporate");
+    var body = tbl.tBodies[0];
+    var row  = body.insertRow(body.rows.length);
+
+    // Nama
+    var cell1 = row.insertCell(0);
+    cell1.innerHTML =
+        ifirm_name +
+        '<input type="hidden" name="corporate_ifirm_id[]" value="'+ifirm_id+'">';
+
+    // Tombol hapus
+    var cell2 = row.insertCell(1);
+    cell2.innerHTML =
+        '<img src="images/mark1.gif" style="cursor:pointer;border:none;" title="Remove" onclick="removeCorporate(this)">';
+}
+
+function removeCorporate(el)
+{
+    var row      = el.parentNode.parentNode;
+    var hidden   = row.querySelector("input[name='corporate_ifirm_id[]']");
+    var ifirm_id = hidden ? hidden.value : null;
+
+    if (!ifirm_id) {
+        row.parentNode.removeChild(row);
+        return;
+    }
+
+    $.ajax({
+        url     : '?mod=penjamin_noheader&cmd=check_corporate_used',
+        type    : 'POST',
+        data    : { corporate_id: ifirm_id },
+        dataType: 'json',
+        success : function(resp) {
+            if (resp.used) {
+                alert(
+                    'Corporate "' + resp.corp_name + '" tidak dapat dihapus.\n' +
+                    'Sudah digunakan pada data pasien.'
+                );
+            } else {
+                row.parentNode.removeChild(row);
+            }
+        },
+        error: function() {
+            alert('Gagal melakukan pengecekan. Silakan coba lagi.');
+        }
+    });
+}
+
+</script>
+<div class="popwrap">
+<style type="text/css">
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+
+    .field-asuransi {
+  display: none;
+}
+
+#fieldset_type_cob {
+  display: none;
+}
+
+.corporate-box {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 6px;
+    max-width: 500px;
+    background: #fff;
+}
+
+form fieldset div span{
+		padding: 0px 0 ;
+		margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+	padding-left: 5px !important;
+}
+.select2-results{
+	font-size: 80%;
+}
+
+.select2-container {
+    width: 200px !important;
+}
+
+.table-scroll-container {
+    max-height: 100px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+}
+
+#tblCorporate thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f9f9f9;
+    box-shadow: inset 0 -1px 0 #ccc;
+}
+
+#tblCorporate {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+</style>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+  
+
+    <form name="addform" id="addform" method="post" action="?mod=penjamin&cmd=penjamin_act&{SID}" onSubmit="return chkform_addform(this)" enctype="multipart/form-data" class="forms clear">
+
+        <div class="popcontent">
+
+            <font color="red">{ERRORMSG}</font>
+            <header>{TITLE_PENJAMIN}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">Periode Kerjasama <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(8);"></a></label>
+                        <input class="float" style="width: 30%" type="text" name="start_date" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span> 
+                        <span class="float" style="margin: 5px 10px;">S/D</span>
+                        <input class="float" style="width: 30%" type="text" name="end_date" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{FIRM_CODE}</label>
+                        <input name="ifirm_code" type="text" id="ifirm_code" value="{VFIRM_CODE}"  size="50" />
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label class="required">{FIRM_TYPE} * </label>
+                        {VFIRM_TYPE}
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label class="required">{FIRM_NAME} * </label>
+                        <input name="ifirm_namex" type="hidden" value="{VFIRM_NAME}" id="ifirm_namex">
+                        <input name="ifirm_name" type="text" value="{VFIRM_NAME}" id="ifirm_name">
+                    </div>
+                </fieldset>
+                <div class="clear-fix clear"></div>
+
+                 <fieldset class="sxt field-asuransi">
+                    <div>
+                        <label class="required">{{Jenis Layanan Pengelolaan}} *</label>
+                        {VTYPE_TPA}
+                    </div>
+                </fieldset>
+
+                <fieldset class="sxt field-asuransi">
+                    <div>
+                        <label class="required">{{Daftar Asuransi}} *</label>
+                        {VCBINSURANCE_TPA}
+                    </div>
+                </fieldset>
+
+                <fieldset class="sxt field-asuransi only-tpa">
+                    <div>
+                        <label class="required">{{TPA Insurance}} *</label>
+                        {VMST_TPA}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="required">{{COB}} *</label>
+                        {VCOB}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt field-asuransi" id="fieldset_type_cob">
+                    <div>
+                        <label class="required">{{Tipe COB}} *</label>
+                        {VTYPECOB}
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd field-asuransi cooporate-ins">
+                    <div>
+                        <label>Daftar Perusahaan</label>
+
+                        <div class="corporate-box">
+                            <div class="table-scroll-container" style="max-height: 200px; overflow-y: auto; border: 1px solid #ccc;">
+                                <table id="tblCorporate" class="typ1 strp">
+                                    <thead>
+                                        <tr>
+                                            <th>Nama Corporate</th>
+                                            <th width="5%">&nbsp;</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+
+                            <div style="margin-top:5px;">
+                                <input type="button"
+                                    name="btnAddCorporate"
+                                    class="btn btn-default"
+                                    value="Add"
+                                    onclick="NewWindow('?mod=penjamin_noheader&cmd=list_insurance_corporate&{SID}','pCorporate',800,400,'yes'); return false;">
+                            </div>
+
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="clear-fix clear"></div>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{ADDR_MAIL}</label>
+                        <input name="addr_mail"  size="50"  type="text" value="{VADDR_MAIL}"/>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="required">{TARIFF_GROUP} * </label>
+                        {VTARIF_GROUP}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{ADDR_EMAIL}</label>
+                        <input name="addr_email" type="text" value="{VADDR_EMAIL}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>BANK ACCOUNT (If Credit Card)</label>
+                        {VBANK}
+                    </div>
+                </fieldset>
+                
+                <fieldset class="thd">
+                    <div>
+                        <label>{DIREKTUR}</label>
+                        <input name="director_name"  type="text" id="director_name" value="{VDIRECTOR_NAME}"  size="50" />
+                    </div>
+                </fieldset>
+                
+                <fieldset class="egt">
+                    <div>
+                        <label class="float-fix">Komisi CC <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(11);"></a></label>
+                        <input class="float" style="width: 60%; text-align: center;" name="frepay_value"  size="5" type="text" value="{VFREPAY_VALUE}" />
+                        <span class="float append text">%</span>
+                    </div>
+                </fieldset>
+                <fieldset class="egt">
+                    <div>
+                        <label class="float-fix">{DISCOUNT} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(10);"></a></label>
+                        <input class="float" style="width: 60%; text-align: center;" name="default_discount" type="text" id="default_discount" value="{VDEFAULT_DISCOUNT}"  size="5" />
+                        <span class="float append text">%</span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{IS_JAMIN} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+                        <span>
+                            <input type="radio" name="is_penjamin" id="is_penjamin" value="t" onclick="disabled_parent_firm('t');" {IS_JMN0} /> {Ya}
+                            <input type="radio" name="is_penjamin" id="is_penjamin2" value="f" onclick="disabled_parent_firm('f');" {IS_JMN1} /> {Tidak}
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{IS_JAMIN_KARYAWAN} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></label>
+                        <span>
+                            <input type="radio" name="is_penjamin_kar" id="is_penjamin_kar" value="t" {IS_JMN_KAR0} /> {Ya}
+                            <input type="radio" name="is_penjamin_kar" id="is_penjamin_kar2" value="f" {IS_JMN_KAR1} /> {Tidak}
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{STATUS}</label>
+                        <span>
+                            <input name="status_aktif" type="radio" value="t" {CAKTIFT} /> {AKTIF}
+                            <input name="status_aktif" type="radio" value="f" {CAKTIFF} /> {NON AKTIF}
+                        </span>
+                    </div>
+                </fieldset>
+                <div class="clear-fix clear"></div>
+                <fieldset class="thd">
+                    <div>
+                        <label>{ADDR}</label>
+                        <input name="addr"  size="50"  type="text" value="{VADDR}" />
+                    </div>
+                </fieldset>
+               <!-- <fieldset class="fth">
+                    <div>
+                        <label>{ADDR_BILLING}</label>
+                        <input name="addr_billing"  size="50"  type="text" value="{VADDR_BILLING}" />
+                    </div>
+                </fieldset>-->
+                <fieldset class="thd">
+                    <div>
+                        <label>{CITY}</label>
+                        <input name="city_main"  type="text" id="city_main" value="{VCITY_MAIN}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{ZIP}</label>
+                        <input name="zip_main"  type="text" id="zip_main" value="{VZIP_MAIN}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{PHONE_MAIN}</label>
+                        <input name="phone_main"  type="text" value="{VPHONE_MAIN}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{FAX_MAIN}</label>
+                        <input name="fax_main"  type="text" value="{VFAX_MAIN}" />
+                    </div>
+                </fieldset>
+                 <div class="clear-fix clear"></div>
+                 <fieldset class="thd">
+                    <div>
+                        <label>{ADDR_BILLING}</label>
+                        <input name="addr_billing"  size="50"  type="text" value="{VADDR_BILLING}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{{KOTA TAGIHAN}}</label>
+                        <input name="city_aux"  type="text" value="{VCITY_AUX}" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{{KODE POS TAGIHAN}}</label>
+                        <input name="zip_aux"  type="text" value="{VZIP_AUX}" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="thd">
+                    <div>
+                        <label>{PHONE_AUX}</label>
+                        <input name="phone_aux"  type="text" value="{VPHONE_AUX}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{FAX_AUX}</label>
+                        <input name="fax_aux"  type="text" value="{VFAX_AUX}" />
+                    </div>
+                </fieldset>
+                 <div class="clear-fix clear"></div>
+                <fieldset class="fth">
+                    <div>
+                        <label>{{Segmen}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
+                        {CBSEGMEN}
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label>{{Group}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(4);"></a></label>
+                        {CBGROUP}
+                    </div>
+                </fieldset>
+               
+
+            </div>
+            <header>Contact Person</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="thd">
+                    <div>
+                        <label>{CONTACT_PERSON}</label>
+                        <input name="contact_person"  size="50"  type="text" value="{VCONTACT_PERSON}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{CONTACT_JABATAN}</label>
+                        <input name="occupation"  type="text" id="occupation" value="{VCONTACT_JABATAN}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{CONTACT_BAGIAN}</label>
+                        <input name="division"  type="text" id="division" value="{VCONTACT_DIVISION}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{CONTACT_PHONE}</label>
+                        <input name="contact_phone"  type="text" value="{VCONTACT_PHONE}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{CONTACT_FAX}</label>
+                        <input name="contact_fax"  type="text" value="{VCONTACT_FAX}" />
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{CONTACT_EMAIL}</label>
+                        <input name="contact_email"  type="text" value="{VCONTACT_EMAIL}" />
+                    </div>
+                </fieldset>
+                <div class="clear-fix clear"></div>
+            </div>
+            
+            <header>Options</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label>{Bank Account Atas Nama}</label>
+                        <input type="text" name="bank_account_atas_nama" id="bank_account_atas_nama" value="{VBANK_ACCOUNT_AN}" size="50" {color}/>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{Cabang}</label>
+                        <input type="text" name="cabang" id="cabang" value="{VCABANG}" size="50" {color}/>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{Bank Account (A/R)}</label>
+                        <input type="text" name="bank_account" id="bank_account" value="{VBANK_ACCOUNT}" {color}/>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{Nomor Rekening (A/R)}</label>
+                        <input type="text" name="nomor_rekening" id="nomor_rekening" value="{VBANK_NO_REK}" {color}/>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{COOPERATION_TYPE} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></label>
+                        <span>
+                            <input name="cooperation_type[ip]" type="checkbox" id="cooperation_type[ip]" value="ip" {ccootypeip} />
+                            Rawat Inap 
+                            <input name="cooperation_type[op]" type="checkbox" id="cooperation_type[op]" value="op" {ccootypeop} />
+                            Rawat Jalan dan IGD
+                            <input name="cooperation_type[mcu]" type="checkbox" id="cooperation_type[mcu]" value="mcu" {ccootypemcu} />
+                            MCU
+                        </span>
+                    </div>
+                </fieldset>
+                <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START -->
+                <fieldset class="fth">
+                    <div>
+                        <label>{LABEL_PENANDA_PENJAMIN}</label>
+                        <span>
+                            <input name="is_gl" type="checkbox" id="is_gl" value="t" {IS_GL_CHECKED} />
+                            {LABEL_IS_GL}
+                            <input name="is_ba" type="checkbox" id="is_ba" value="t" {IS_BA_CHECKED} />
+                            {LABEL_IS_BA}
+                            <input name="is_pks" type="checkbox" id="is_pks" value="t" {IS_PKS_CHECKED} />
+                            {LABEL_IS_PKS}
+                        </span>
+                    </div>
+                </fieldset>
+                <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END -->
+                <fieldset class="fth">
+                    <div>
+                        <label>{CONTRACT_TYPE}</label>
+                        <span>
+                            <input name="status_kontrak" type="radio" value="t" {CCONTT} /> {CONTRACT}
+                            <input name="status_kontrak" type="radio" value="f" {CCONTF} /> {NON CONTRACT}
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">{TEMPO_LEAD}</label>
+                        <!-- <input class="float" style="width: 75%;" name="jatuh_tempo" type="text" id="jatuh_tempo" value="{VTEMPO_LEAD}"  size="5" /> -->
+                        {CDUE_DATE}
+                        <!-- <span class="float append text">{DAY}</span> -->
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{KRITERIA_BAYAR}</label>
+                        {VKRITERIA_BAYAR}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Menjamin Pasien OTC} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(6);"></a></label>
+                        <span>
+                            <input type="radio" name="otc_dijamin" value="t" {IS_OTC1} /> {Ya}
+                            <input type="radio" name="otc_dijamin" value="f" {IS_OTC0} />{Tidak}
+                        </span>
+                    </div>
+                </fieldset>
+                <div class="clear-fix clear"></div>
+                <fieldset class="thd">
+                    <div>
+                        <label>{BLACK LIST} ({DESCRIPTION})</label>
+                        <textarea name="blacklist_description" id="blacklist_description">{VBLACKLIST_DESCRIPTION}</textarea>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{DUE_DATE}</label>
+                        {VDUE_DATE}
+                    </div>
+                    <div>
+                        <label>MOU</label>
+                        <span style="float: left; width: 50%;">
+                            <input type="radio" name="is_mou" id="is_mout" value="t" {IS_MOUT} onchange="showFile();" /> MOU
+                            <input type="radio" name="is_mou" id="is_mouf" value="f" {IS_MOUF} onchange="showFile();" /> NON MOU
+                        </span>
+                        <span style="float: left; width: 50%;" id="lbl_file">
+                        <input type="file" name="pdfFile" id="pdfFile" value=""/>
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>{DESCRIPTION}</label>
+                        <textarea name="keterangan">{VDESC}</textarea>
+                    </div>
+                </fieldset>    
+                <div class="clear-fix clear"></div>
+                <fieldset class="thd">
+                    <div>
+                        <label>{{PLAFON}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(7);"></a></label>
+                        <input type="text" name="plafon" id="plafon" value="{VPLAFON}" size="50" />
+                    </div>
+                </fieldset> 
+                <fieldset class="sxt" style="display: none;">
+                    <div>
+                        <label>{{Tipe TPA}}</label>
+                        <!--<input type='radio' value='1' name='ntpa' id='tpa1' {VCHECKED_TPA1}/> TPA
+                        <input type='radio' value='2' name='ntpa' id='tpa2' {VCHECKED_TPA2}/> Non TPA-->
+                        {COMBO_TPA}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label class="required">{{COA A/R}} *<a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(12);"></a></label>            
+                        {COMBO_COA}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt text-danger">
+                    <div>
+                        <label class="text-danger">{MESSAGE_COA}</label>                                                
+                    </div>
+                </fieldset>
+                 <!--<fieldset class="fth">
+                    <div>
+                        <label>{{Nama Penjamin Kirim}}</label>
+                        <input type='text' value='{PENJAMIN_KIRIM}' name='penjamin_kirim'/>
+                    </div>
+                </fieldset>
+                  <fieldset class="fth">
+                    <div>
+                        <label>{{Alamat Penjamin Kirim}}</label>
+                        <input type='text' value='{ALAMAT_KIRIM}' name='alamat_kirim'/>
+                    </div>
+                </fieldset>-->
+            </div>
+            <div class="form-bg">
+            <div style="float: left; width: 50%; display: none;">
+
+                <header>{PARENT_FIRM}</header>
+                <div style="margin: 5px;">
+                    <table width="100%" id="tblFirm" class="typ1 strp">
+                        <thead>
+                            <tr>            
+                                <th>Penjamin</th>
+                                <th width="10%">&nbsp;</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2"><input type="button" name="btnAddParent" id="btnAddParent" class="btn btn-default" value="Add" onclick="NewWindow('?mod=penjamin_noheader&cmd=list_insurance&{SID}','pInsurance',800,400,'yes'); return false;" {disb_firm_parent} /></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div style="float: left; width: 100%;">
+                
+                <header>File MOU</header>
+                <div style="margin: 5px;">
+                    <table class="typ1 strp" width="100%">
+                      <thead>
+                        <tr>
+                          <td style="text-align: center;" width="10%">No</td>
+                          <td style="text-align: center;">{{Nama File}}</td>
+                          <td style="text-align: center;" width="20%">{{Fungsi}}</td>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                          <td align="center">{VNO}</td>
+                          <td>{VNAMA_FILE}</td>
+                          <td align="center">
+                            <a href="{VURL_PDF}" onClick="popFullScreen(this.href);return false;" title="Lihat File">
+                              <img src="images/icon/data_medis.gif" alt="{{Lihat File}}" width="15" height="15" align="absmiddle" />
+                            </a>&nbsp;
+                            <a href="?mod=penjamin&cmd=hapus_file_act&ifirm_id={VIFIRM_ID}&iffid={VIFFID}&{SID}" onClick="return confirm('Hapus File MOU Ini ?');" title="Hapus File">
+                              <img src="images/icon/cancel_admission.gif" alt="{{Hapus File}}" width="15" height="15" align="absmiddle" />
+                            </a>
+                          </td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                      </tbody>
+                    </table>
+                </div>
+
+            </div>
+            </div>
+
+        </div>
+
+        <div class="popfooter">
+            <input name="ifirm_id" type="hidden" value="{VIFIRM_ID}">
+            <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START -->
+            <input name="ifvid" type="hidden" value="{VIFVID}">
+            <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END -->
+            <input name="act" type="hidden" value="{VEDIT}">
+            <div class="left"><input class="btn btn-default" type="button" value=" {Tutup} " onClick="window.close();" /></div>
+            <input class="btn btn-primary" type="button"  name="Submit" value="{SUBMIT}" onclick="cek_penjamin(this)"/>
+        </div>
+
+    </form>
+
+</div>
+ <script type="text/javascript">{addItem}</script>
+ <script>{addCorporate}</script>
+<!-- end penjamin_add_new.html -->

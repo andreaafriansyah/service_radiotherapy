@@ -396,7 +396,81 @@ class mcu extends modules
 		
     $this->tpl =& $tpl;
   }/*}}}*/
-  
+
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  /** kirim data paket MCU (satu atau beberapa, dari checkbox terpilih) ke Sales Force, dipanggil via AJAX */
+  function sub_send_paket_mcu_salesforce($base)/*{{{*/
+  {
+    header('Content-Type: application/json');
+
+    $mpid_raw = $this->get_var('mpid');
+    $mpids = is_array($mpid_raw) ? $mpid_raw : array($mpid_raw);
+    $mpids = array_unique(array_filter(array_map('intval', $mpids)));
+
+    if (empty($mpids))
+    {
+      die(json_encode(array('ok' => false, 'msg' => 'Tidak ada paket yang dipilih.')));
+    }
+
+    // tarif = grup perusahaan JAMINAN. fgid dicari lewat fgname (bukan hardcode) supaya tetap benar
+    // walau fgid JAMINAN beda antar RS.
+    // ini sudah deal dealan dari awal konfirmasi ke user via kang fandi: paket MCU ambil ke JAMINAN rawat jalan
+    $fgid_jaminan = $base->dbGetOne("SELECT fgid FROM firm_group WHERE TRIM(fgname) = TRIM('JAMINAN')");
+    if (empty($fgid_jaminan))
+    {
+      die(json_encode(array('ok' => false, 'msg' => "Group Perusahaan 'JAMINAN' tidak ditemukan di firm_group.")));
+    }
+
+    $data = array();
+    foreach ($mpids as $mpid)
+    {
+      $sql = "SELECT a.mpid, a.paket_name, a.is_active, a.salesforce_id, b.tarif
+              FROM mcu_paket a
+              LEFT JOIN mcu_paket_tarif b ON (b.mpid = a.mpid AND b.fgid = {$fgid_jaminan})
+              WHERE a.mpid = ".$mpid;
+      $rs = $base->dbQuery($sql);
+      if ($rs->EOF) continue;
+
+      // upsert: salesforce_id kosong -> Sales Force insert baru, terisi -> Sales Force update record yg sama
+      $data[] = array(
+        'paketId'      => (string) $rs->fields['mpid'],
+        'paketName'    => $rs->fields['paket_name'],
+        'totalTarif'   => (string) intval($rs->fields['tarif']),
+        'isActive'     => ($rs->fields['is_active'] == 't'),
+        'salesforceId' => $rs->fields['salesforce_id'] ? trim($rs->fields['salesforce_id']) : null,
+      );
+    }
+
+    if (empty($data))
+    {
+      die(json_encode(array('ok' => false, 'msg' => 'Data paket tidak ditemukan.')));
+    }
+
+		$rsidmobile_v2 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+    $result = $this->send_to_salesforce($base, 'SMHG_SF_002', $rsidmobile_v2, $data);
+
+    // simpan balik Salesforce ID hasil upsert. Format tiap item recordIds: "{paketId} - {salesforceId}"
+    if ($result['ok'] && !empty($result['body']['recordIds']) && is_array($result['body']['recordIds']))
+    {
+      foreach ($result['body']['recordIds'] as $entry)
+      {
+        $parts = explode(' - ', $entry, 2);
+        if (count($parts) == 2)
+        {
+          $local_mpid = intval(trim($parts[0]));
+          $sf_id      = trim($parts[1]);
+          if ($local_mpid && $sf_id != '')
+          {
+            $base->dbQuery("UPDATE mcu_paket SET salesforce_id = '".pg_escape_string($sf_id)."' WHERE mpid = ".$local_mpid);
+          }
+        }
+      }
+    }
+
+    die(json_encode($result));
+  }/*}}}*/
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
   function sub_mcu_setup_module($base)/*{{{*/
   {
     $tpl = $base->_get_tpl("mcu_module_view.html");
@@ -2578,7 +2652,7 @@ class mcu extends modules
    	$pid=$this->get_var('pid');
    	
 	//header
-   	// if ($_SESSION['userdata']->pid) $base->db->debug = true;
+   	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
    	
 	$sql="SELECT mpid,mpaid,doc_id FROM mcu_pasien WHERE regpid='{$regpid}'";
    	$rs=$base->dbquery($sql);
@@ -5176,7 +5250,7 @@ class mcu extends modules
 
 	function sub_mcu_act_edit_tindakan($base)
 	{
-     		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     	//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$mpaid = $this->get_var('mpaid'); 
 		$regpid = $this->get_var('regpid');
@@ -5224,12 +5298,13 @@ class mcu extends modules
 			if($rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -3) 
 			{ # LAB
 
-				// cek ordernya
-				$cek_locid = $base->dbgetone("SELECT locid FROM laboratory_order_chem WHERE mpaid = ".$mpaid);
-				
+				// cek ordernya	
 				$sqd = "SELECT a.*
 						FROM mcu_paket_list a
 						WHERE a.mpdid = " . $rs->fields['mpdid'] . " AND lpid IS NOT NULL";
+		
+				$cek_locid = $base->dbgetone("SELECT locid FROM laboratory_order_chem WHERE mpaid = ".$mpaid);
+
 				$rd = $base->dbQuery($sqd);
 				if(!$rd->EOF) while(!$rd->EOF) 
 				{
@@ -5271,7 +5346,28 @@ class mcu extends modules
                 die('<script language="javascript">alert(\'Untuk laboratorium dan parameter '.$rx->fields['lpname'].' sudah ada isi hasil untuk anak parameter nya.\'); window.location.replace(\'?mod=mcu1&cmd=mcu_edit_tindakan&mpaid='.$mpaid.'&regpid='.$regpid.'&pid='.$rs_reg->fields['pid'].'&'.MYSID.'\');</script>');
               }
             }              
-						
+
+	    if($rx->fields['locid'] > 0)
+	    {
+		    $cek_selesai = $base->dbGetOne("SELECT count(*) FROM laboratory_order_chem WHERE locid = " . (int) $rx->fields['locid'] . " AND is_finished = 't'");
+		    if($cek_selesai > 0)
+		    {
+			    $base->db->rollbackTrans();
+			    die('<script language="javascript">alert(\'Order laboratorium parameter '.addslashes($rx->fields['lpname']).' sudah selesai, tidak dapat dihapus.\'); window.location.replace(\'?mod=mcu1&cmd=mcu_edit_tindakan&mpaid='.$mpaid.'&regpid='.$regpid.'&pid='.$rs_reg->fields['pid'].'&'.MYSID.'\');</script>');
+		    }
+	    }
+
+                                                // 2. Hapus order utama yang sudah tidak punya detail
+                                                $sqlu = "DELETE FROM laboratory_order_chem
+                                                        WHERE regpid = $regpid
+                                                        AND is_finished = 'f'
+                                                        AND NOT EXISTS (
+                                                            SELECT 1 FROM laboratory_order_chem_detail d
+                                                            WHERE d.locid = laboratory_order_chem.locid
+                                                        )";
+                                                if ($ok) $ok = $base->dbQuery($sqlu);
+                                                else break;
+
 						// kalau ada detailnya hapus dari ordernya
 						if($rx->fields['lodid'] > 0)
 						{
@@ -5301,14 +5397,7 @@ class mcu extends modules
 						$cancel = 't';
 
 						## cek jika detailnya sudah tidk ada maka delete order utamanya
-						$cek_jml_lodid = $base->dbGetOne("SELECT count(*) FROM laboratory_order_chem_detail where locid in (SELECT x.locid FROM laboratory_order_chem x WHERE x.regpid = $regpid)");
-
-						if($cek_jml_lodid <=0)
-						{
-							$sqlu = "DELETE FROM laboratory_order_chem where locid in (SELECT x.locid FROM laboratory_order_chem x WHERE x.regpid = $regpid)";
-							if($ok) $ok = $base->dbQuery($sqlu);
-              else break;
-						}
+						
 
 					}
 					else
@@ -5473,8 +5562,33 @@ class mcu extends modules
 												AND rsid = " . $rd->fields['rsid'] . " AND is_mcu = 't' AND mpaid = $mpaid ";
 					$rx = $base->dbQuery($sqx);	
 
-          $cek_romid = $rx->fields['romid'];
-          $myromid = !empty($cek_romid) ? $cek_romid : 0; // hotfix_edit_tindakan
+				        $cek_romid = $rx->fields['romid'];
+          				$myromid = !empty($cek_romid) ? $cek_romid : 0; // hotfix_edit_tindakan
+
+                                        // Cek radiologi: apakah ada order yang sudah selesai (terpisah dari cek laboratorium)
+                                        $cek_rad_selesai = $base->dbGetOne("
+                                            SELECT count(*)
+                                            FROM radiologi_order_mst a
+                                            WHERE a.regpid = $regpid
+                                            AND a.is_valid = 't'
+                                            AND a.tgl_selesai IS NOT NULL
+                                            AND a.status = 't'
+                                            AND EXISTS (
+                                                SELECT 1 FROM radiologi_order o
+                                                WHERE o.romid = a.romid
+                                                    AND o.regpid = $regpid
+                                                    AND o.rsid = " . (int) $rd->fields['rsid'] . "
+                                                    AND o.is_mcu = 't'
+                                                    AND o.mpaid = $mpaid
+                                            )
+                                        ");
+
+					if ($cek_rad_selesai > 0 && $is_cancel[$rs->fields['mmid']][$rd->fields['rsid']] == 't')
+					{
+						$nm_rad = $base->dbGetOne("SELECT jenis_periksa FROM radiologi_setup WHERE rsid = " . (int) $rd->fields['rsid']);
+						$base->db->rollbackTrans();
+						die('<script language="javascript">alert(\'Order radiologi '.addslashes($nm_rad).' sudah selesai, tidak dapat dihapus.\'); window.location.replace(\'?mod=mcu1&cmd=mcu_edit_tindakan&mpaid='.$mpaid.'&regpid='.$regpid.'&pid='.$rs_reg->fields['pid'].'&'.MYSID.'\');</script>');
+					}
 
 					//echo $rs->fields['mmid'].' :: '.$rd->fields['rsid'];
 					$txt_cancel = $note_cancel[$rs->fields['mmid']][$rd->fields['rsid']];
@@ -5841,7 +5955,7 @@ class mcu extends modules
 
 		## belum ada kasi update dokter koordinasi nya
 
-		$ok = $base->dbQuery("UPDATE mcu_pasien SET doc_id ='".$koor_dok."' WHERE regpid = '".$regpid."' and mpaid = '".$mpaid."'");
+		if($ok) $ok = $base->dbQuery("UPDATE mcu_pasien SET doc_id ='".$koor_dok."' WHERE regpid = '".$regpid."' and mpaid = '".$mpaid."'");
 
 		## end
 

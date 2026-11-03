@@ -1,0 +1,169 @@
+<div class="row">
+	<div class="col col-md-12 smart-form">
+		<header class="form-header mp3">{{Form Konsul Pasien}}</header>
+
+		<form class="smart-form">
+			<fieldset>
+				<section class="sec-jenis-konsul">
+                    <div class="row">
+                        <label class="label col col-2"> {{Jenis Konsul}} </label>
+                        <div class="col col-6">
+                            <label id="combo-jenis-konsul">
+                                <select name="jenis_konsul" id="jenis-konsul" class="input-sm" style="width: 400px;background-color: white">
+                                    <option></option>
+                                    <option value="konsul_1x">Konsul 1x</option>
+																		<option value="konsul_igd">Konsul IGD</option>
+                                    <option value="raber">Rawat Bersama</option>
+                                    <option value="alih_rawat">Alih Rawat</option>
+                                    <option value="dokter_pengganti">Dokter Pengganti</option>
+                                </select>
+                                <i></i>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+				<section class="sec-dok-perujuk">
+					<div class="row">
+						<label class="label col col-2"> {{Dokter}} </label>
+						<div class="col col-6">
+							<label id="combo-dokter">
+								{CBDOKAV}
+								<i></i>
+							</label>
+						</div>
+					</div>
+				</section>
+
+				<section class="sec-diagnosa-perujuk">
+					<div class="row">
+						<label class="label col col-2"> {{Diagnosa Perujuk}} </label>
+						<div class="col col-6">
+							<label class="textarea">
+								<textarea name="diagnosa_perujuk" id="diagnosa_perujuk"></textarea>
+								<i></i>
+							</label>
+						</div>
+					</div>
+				</section>
+
+				<section class="sec-diagnosa-ft">
+					<div class="row">
+						<label class="label col col-2"> {{Diagnosa Free Text}} </label>
+						<div class="col col-6">
+							<label class="textarea">
+								<textarea name="diagnosa_ft" id="diagnosa_ft"></textarea>
+								<i></i>
+							</label>
+						</div>
+					</div>
+				</section>
+
+				<section class="sec-diagnosa-perujuk">
+					<div class="row">
+						<label class="label col col-2"> {{Catatan}} </label>
+						<div class="col col-6">
+							<label class="textarea">
+								<textarea name="catatan" id="catatan"> </textarea>
+								<i></i>
+							</label>
+						</div>
+					</div>
+				</section>
+
+				<footer>
+					<button class="btn btn-primary font-xs" id="inputKonsul"> {{Simpan}} </button>
+					<button class="btn btn-default font-xs" data-dismiss="modal" id="cancelKonsul"> {{Batal}} </button>
+				</footer>
+			</fieldset>
+		</form>
+	</div>
+</div>
+
+<script type="text/javascript">
+	
+	function insertToRegistration(el, insert=false){
+
+		/* cek dulu value2 nya jangan ada yg kosong */
+		var dsid = $('#konsul_dsid').val();
+		var diag = $('#diagnosa_perujuk').val();
+		var cttn = $('#catatan').val();
+
+		if (dsid == '' || diag == ''  || cttn == '' ) {
+			$.bigBox({
+				title : "Isian belum lengkap",
+				content : "Isian belum terisi semua, silakan lengkapi semua inputan yg tersedia untuk melanjutkan proses",
+				color : "#E43C3A",
+				icon : "fa fa-warning shake animated"
+			});
+			return false;
+		}
+
+		var text_selected = '';
+		text_selected += $('#konsul_dsid option[value='+dsid+']').text() + '\n';
+
+		var txt = text_selected + "\n";
+		txt += 'Diagnosa : ' + diag + "\n";
+		txt += 'Catatan : ' + cttn;
+
+		if ( insert ) {
+			var data = {
+				cmd: 'apiSaveKonsulRanap',
+				regpid: {REGPID},
+				pid: {PID},
+				doc_id: dsid,
+				diagnosa: diag,
+				konsul_note: cttn,
+				from: _FROM
+			};
+
+			$.ajax({
+				url: '{RELPATH}/modules/patient',
+				data: data,
+				dataType: 'JSON',
+				success: function(d) {
+					if ( d.success ) {
+
+/* set value to el */
+						$(el).html(txt);
+						$(el).text(txt);
+						$(el).val(txt);
+
+						if ( typeof PatientNotes != "undefined" ) {
+							$.bigBox({
+								title : 'Konsul berhasil di proses',
+								content : 'Pasien telah dikonsulkan, dan dokter konsul sudah bisa mengakses data pasien',
+								color : "#65B065",
+								icon : "fa fa-check",
+								timeout: 3000
+							});
+						}
+
+						closeModal();
+						$('#myModal .modal-dialog').removeAttr('style');
+						$('#myModal .modal-dialog').removeClass('modal-lg');
+						$('#myModal .modal-dialog').removeClass('modal-xl');
+						return false;
+					} else {
+						console.log(d.msg);
+					}
+				},
+				error: function(xhr, stat, err) {
+					console.log('ERROR');
+					console.log(err);
+					return false;
+				}
+			});
+		}
+
+		closeModal();
+		$('#myModal .modal-dialog').removeAttr('style');
+		$('#myModal .modal-dialog').removeClass('modal-lg');
+		$('#myModal .modal-dialog').removeClass('modal-xl');
+		return false;
+	}
+
+  $('select#konsul_dsid, select#jenis-konsul').select2({
+    dropdownParent: $('#myModal')
+  });
+</script>

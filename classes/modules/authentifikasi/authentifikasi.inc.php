@@ -42,7 +42,7 @@ class authentifikasi extends Modules
 	
 	function sub_authentifikasi($base)/*{{{*/
 	{
-	//	if($this->S['userdata']->pid==1)$base->db->debug = 1;
+		// if($this->S['userdata']->pid==1)$base->db->debug = 1;
 		$tpl =& $base->_get_tpl('authentifikasi.html');
 		$autgid = $this->get_var("autgid");
 		if($autgid=='') die("this mode need autgid parameter parsing");
@@ -111,7 +111,7 @@ class authentifikasi extends Modules
 			if($rsx->EOF) 
 				die('<script language="javascript">alert(\'Tidak mempunyai otoritas!\'); window.close();</script>');
 			
-		}else{
+		} else {
 			$autid = "$('#autid').val()";
 			$login_autid = $base->dbGetOne("
     						SELECT autid
@@ -123,7 +123,22 @@ class authentifikasi extends Modules
 			$rs  = $base->dbQuery($sql);
 			$vuser = $rs->getmenu2('autid',$default_autid,true,false,0,' id="autid" ');
 		}
+
 		$subtitle = $base->dbGetOne("SELECT subtitle FROM auth_group where autgid=$autgid");
+
+		// FT-229176-TC91882-Mapping_Discount[AI] START
+		// autgid 18 = otorisasi diskon (billing & payment) - alasan wajib dari master alasan_diskon
+		if ($autgid == 18)
+		{
+			$rs_alasan_diskon = $base->dbQuery("SELECT alasan AS nama, alasan AS id FROM alasan_diskon WHERE is_active = true ORDER BY alasan");
+			$keterangan_field = $rs_alasan_diskon->getMenu2('keterangan', '', true, false, 0, 'class="textbox" id="keterangan"');
+		}
+		else
+		{
+			$keterangan_field = '<textarea name="keterangan" id="keterangan" cols="45" placeholder="Isikan keterangan, untuk memudahkan saat pencarian riwayat."></textarea>';
+		}
+		// FT-229176-TC91882-Mapping_Discount[AI] END
+
 		$tpl->assign(array(
 		"TITLE"  	=> $base->getLang("Otorisasi Akses"),
 		"SUBTITLE"  => $base->getLang($subtitle),
@@ -142,6 +157,9 @@ class authentifikasi extends Modules
 		"description" => $this->get_var("description"),
         'VAUTGID'   => $autgid,
 		"base_id" => $base_id,
+		// FT-229176-TC91882-Mapping_Discount[AI] START
+		"KETERANGAN_FIELD" => $keterangan_field,
+		// FT-229176-TC91882-Mapping_Discount[AI] END
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/

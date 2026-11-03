@@ -460,7 +460,10 @@ class mcu_upload extends mcu
 				$col_err = [];
 				for ($j = 0; $j < count($hdr); $j++) {
 					$csv[$i+1][$j] = trim($csv[$i+1][$j]);
-					if ($j != 9 && empty($csv[$i+1][$j])) {
+					// QC-249031-Kendala_upload_mcu[AI] START
+					// kolom optional sesuai template (tanpa tanda *): Tempat Lahir(3), Kode Area Telp(6), No. HP(8), No. RM(9)
+					if ($j != 3 && $j != 6 && $j != 8 && $j != 9 && empty($csv[$i+1][$j])) {
+					// QC-249031-Kendala_upload_mcu[AI] END
 						$col_err[$j] = $hdr[$j];
 					}
 				}

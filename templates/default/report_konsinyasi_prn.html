@@ -1,0 +1,90 @@
+<!-- START: laporan_pasien_ranap_aktif.html -->
+<style media="print">
+    #previews {
+        margin-top: 12px;
+    }
+</style>
+<style type="text/css">
+    /* Semua elemen memakai TW Cen MT */
+    #previews,
+    #previews * {
+        font-family: 'TW Cen MT', 'Tw Cen MT', sans-serif;
+    }
+
+    .rs-name {
+        font-size: 15px;
+    }
+    .rs-title {
+        font-size: 13px;
+    }
+    .rs-supplier {
+        font-size: 10px;
+    }
+    #previews table.typ1 {
+        font-size: 8px;
+    }
+</style>
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;"> 
+    <div class="bdr rs-name" style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">
+       {RS_NAME_LONG}
+    </div>
+    <div class="bdr rs-title" style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">
+        {TITLE}
+    </div>
+    <div class="bdr rs-supplier" style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">
+            Supplier : {NAMA_SUPP}
+    </div>
+    </div>
+    <table width="100%" class="typ1 strp" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;"> 
+    <thead>
+        <tr>
+            <!--<th>No.</th> -->
+            <th>{{Kode Barang}}</th>
+            <th>{{Nama Barang}}</th>
+            <th>{{Total Penerimaan}}</th>
+            <th>{{Total Retur Supplier}}</th>
+            <th>{{Total Penjualan}}</th>
+            <th>{{Total Retur Pasien}}</th>
+            <th>{{Telah Diproses AP}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <!--<td>{no}</td> -->
+            <td align="center">{VKODE_BRG}</td>
+            <td>{VNAMA_BARANG}</td>
+            <td align="center">
+                <strong>{VTOTAL_TERIMA}</strong>
+            </td>
+            <td align="center">
+                <strong>{VTOTAL_RETUR_SUPP}</strong>
+            </td>
+            <td align="center">
+                <strong>{VTOTAL_JUAL}</strong>
+            </td>
+            <td align="center">
+                <strong>{VTOTAL_RETUR_PS}</strong>
+            </td>
+            <td align="center">
+                <strong>{VTOTAL_AP}</strong>
+            </td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>        
+</table>
+
+
+</div>
+<!-- END: laporan_pasien_ranap_aktif.html -->
+

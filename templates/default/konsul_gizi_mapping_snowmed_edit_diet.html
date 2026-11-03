@@ -1,0 +1,65 @@
+<!-- start konsul_gizi_mapping_snowmed_edit_diet -->
+<style>
+    .select2-container {
+        width: 90% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+<link rel="stylesheet" type="text/css" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST"
+        action="?mod=konsul_gizi_mapping_snowmed_edit&cmd=act_save_diet_snowmed&{SID}" class="forms">
+        <input type="hidden" name="mdid" value="{MDID}">
+
+        <header>Mapping Diet</header>
+
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label>ID Diet</label>
+                    <input type="text" value="{MDID}" readonly>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Nama Diet</label>
+                    <input type="text" value="{NAMA_DIET}" readonly>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>Diet Type (SNOMED)</label>
+                    {COMBO_DIET}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input type="submit" value="Simpan" class="btn btn-primary" name="btnSimpan" />
+            <span class="fas fa-question-circle" title="Menyimpan kode Diet Type untuk diet lokal ini."></span>
+            <input type="button" value="Batal" class="btn btn-default" name="btnBatal" onclick="window.close();" />
+            <span class="fas fa-question-circle" title="Menutup form tanpa menyimpan perubahan."></span>
+        </footer>
+    </form>
+</div>
+
+<script>
+    jQuery(document).ready(function () {
+        jQuery('#diet_type_select').select2({ width: '100%', allowClear: true, placeholder: 'Pilih Diet Type' });
+    });
+</script>
+<!-- end konsul_gizi_mapping_snowmed_edit_diet -->

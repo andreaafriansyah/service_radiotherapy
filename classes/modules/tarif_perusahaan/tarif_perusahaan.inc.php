@@ -2267,7 +2267,7 @@ class tarif_perusahaan extends modules
                         LEFT JOIN hotel_class d ON d.hcid = h.hcid
                         LEFT JOIN periode_tarif f ON f.periode_id = h.periode_id
                         {$addJOIN}
-						WHERE h.fgid={$fgid} AND h.hcid={$hcid} AND f.is_active = 't' {$addSQL}
+						WHERE h.fgid={$fgid} AND h.hcid={$hcid} AND f.is_active = 't' AND b.is_aktif IS TRUE {$addSQL}
                         ORDER BY b.nama_brg";
                 
                 if(!empty($this->P))	$arr=$this->P;
@@ -4059,7 +4059,7 @@ class tarif_perusahaan extends modules
           INNER JOIN firm_group c ON c.fgid = a.fgid
           INNER JOIN hotel_class d ON d.hcid = a.hcid
           INNER JOIN mst_barang e ON e.kode_brg = a.kode_brg
-          INNER JOIN person f ON f.pid = a.create_id_edit
+          LEFT JOIN person f ON f.pid = a.create_id_edit
           LEFT JOIN gl_trans g ON a.gltid = g.gltid
           LEFT JOIN mst_supplier h ON h.coid = g.coid
           LEFT JOIN mst_otoritas_d i ON i.kode_otoritas_d = g.kode_gk

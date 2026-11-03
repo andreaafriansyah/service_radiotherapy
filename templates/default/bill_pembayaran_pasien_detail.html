@@ -19,7 +19,7 @@
 			document.getElementById('preload').style.display='none';
 			document.getElementById('divbtnPop').style.cssFloat='none';
 			document.getElementById('btnPop_ok').style.display='none';
-		check_use_dp(document.getElementById('use_dp'));
+			check_use_dp(document.getElementById('use_dp'));
 	  });
 </script>
 <script type="text/javascript" src="assets/base/scripts/system/jquery.ui.min.js"></script>
@@ -77,6 +77,10 @@ function toMoneyFormat()
 	ccdeda_bank = document.getElementById('biaya_deda_bank[1]');
 	cashbox = document.pembayaran.cash_amount;
 	//ccbox = document.pembayaran.cc_amount;
+
+	sisa_deposit_paket = document.pembayaran.sisa_deposit_paket;
+	bayar_deposit_paket = document.pembayaran.bayar_deposit_paket;
+
 	transbox = document.pembayaran.transfer;
 	tmbah_baris_card = document.getElementById('tmbah_baris_card').value;
 	tmbah_baris_asuransi = document.getElementById('tmbah_baris_asuransi').value;
@@ -106,6 +110,10 @@ function toMoneyFormat()
 	
 	entryFormatMoneyFloat(transbox);
 
+	//Deposit Paket
+	entryFormatMoneyFloat(sisa_deposit_paket);
+	entryFormatMoneyFloat(bayar_deposit_paket);
+
 	/* type_diskon */
 	diskon = document.pembayaran.diskon;
 	entryFormatMoneyFloat(diskon);
@@ -119,6 +127,9 @@ function toNormalFormat(ascii)
 	ins = document.getElementById('ins_amount[1]');
 	ccdeda_bank = document.getElementById('biaya_deda_bank[1]');
 	transbox = document.pembayaran.transfer;
+
+	sisa_deposit_paketbox = document.pembayaran.sisa_deposit_paket;
+	bayar_deposit_paketbox = document.pembayaran.bayar_deposit_paket;
 	
 
 	if ( document.getElementById('tmbah_baris_card') != null && document.getElementById('tmbah_baris_card') != 'undefined' )
@@ -154,6 +165,8 @@ function toNormalFormat(ascii)
 	//ccbox.value = restoreMoneyValue(ccbox);
 	if ( transbox != null && transbox != 'undefined' ) transbox.value = restoreMoneyValue(transbox);
 
+	sisa_deposit_paketbox.value = restoreMoneyValue(sisa_deposit_paketbox);
+	bayar_deposit_paketbox.value = restoreMoneyValue(bayar_deposit_paketbox);
 
 	/* type_diskon */
 	diskon = document.pembayaran.diskon;
@@ -193,10 +206,10 @@ function auto_fill_cash(obj1)
 				
 			}
 		}
-	if((hutang - depo - cc) < 0)
+	if((hutang - depo -  cc) < 0)
 		document.pembayaran.cash_amount.value = 0;
 	else
-		document.pembayaran.cash_amount.value = hutang - depo - cc;	
+		document.pembayaran.cash_amount.value = hutang - depo  - cc;	
 }
 	
 function hitung_kembalian(obj1,obj2,asc)
@@ -207,11 +220,28 @@ function hitung_kembalian(obj1,obj2,asc)
   
   var kbl = MWJ_findObj('kembalian');
  // var kbl2 = MWJ_findObj('kembalian2');
-  var hutang,bayar,kembali, cash, cc, transfer, asuransi, ins,angsulana, diskon; /* type_diskon */
+  var hutang,bayar,kembali, cash, cc, transfer, asuransi, ins,angsulana, diskon, bayar_deposit_paket; /* type_diskon */
   var sesa = MWJ_findObj('sesa_tagihan');
   
   with (Math)
   {
+
+	 //B:: DPaket
+	sisa_deposit_paket = parseFloat(document.pembayaran.sisa_deposit_paket.value);
+	bayar_deposit_paket = parseFloat(document.pembayaran.bayar_deposit_paket.value);
+
+	if(bayar_deposit_paket > sisa_deposit_paket)
+	{
+		document.pembayaran.bayar_deposit_paket.value = sisa_deposit_paket;
+	  	toMoneyFormat();
+
+	  	// e..  karena kalau tidak menghitung ulang nominal di sisa tagihannya tidak sesuai dengan pengurangan jumlah bayar deposit member
+	  	hitung_kembalian(obj1,obj2,asc);
+
+	  	return false;       	
+	}
+	//E::DPAKET
+
 	  cash = document.pembayaran.cash_amount.value;	
 	  cc = document.getElementById('cc_amount[1]').value;
 	  transfer = document.pembayaran.transfer.value;
@@ -224,10 +254,7 @@ function hitung_kembalian(obj1,obj2,asc)
       		document.getElementById('ins_amount[1]').value = hutang-(parseFloat(cash)+parseFloat(cc)+parseFloat(transfer)+parseFloat(transfer_dr));
       	}*/
 
-
-
-
-
+		var depo = parseFloat(MWJ_findObj('deposit_amount').value);
 		
 		jumlah_rowcc = document.pembayaran.tmbah_baris_card.value;
 		//jika lebih dari 1, loop dlu trus di sumary
@@ -264,6 +291,9 @@ function hitung_kembalian(obj1,obj2,asc)
 		if (ins == '') ins = 0;
 		if (transfer == '') transfer = 0;
     if (transfer_dr == '') transfer_dr = 0;
+
+	 //e.. DPAKET tambah parseFloat(bayar_deposit_paket)
+	if(bayar_deposit_paket=='') bayar_deposit_paket = 0;
 		
     promo_amount  = parseFloat(MWJ_findObj('promo_amount').value);
 	
@@ -271,7 +301,7 @@ function hitung_kembalian(obj1,obj2,asc)
     diskon = document.pembayaran.diskon.value; 
     if (diskon == '') diskon = 0;
 
-  	bayar = parseFloat(parseFloat(cash) + parseFloat(cc) + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr) + parseFloat(diskon)); /* type_diskon */
+  	bayar = parseFloat(parseFloat(cash) + parseFloat(cc) + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr) + parseFloat(diskon) + parseFloat(bayar_deposit_paket)); /* type_diskon */
   
 	//alert(parseFloat(cash)+" "+parseFloat(cc)+" "+parseFloat(asuransi)+" "+parseFloat(ins)+" "+parseFloat(transfer)+" "+parseFloat(transfer_dr));
 
@@ -279,13 +309,14 @@ function hitung_kembalian(obj1,obj2,asc)
 	if(hutang < 0)
 		hutang = 0;
 	
-    depo   = parseFloat(MWJ_findObj('deposit_amount').value);
+    //depo   = parseFloat(MWJ_findObj('deposit_amount').value);
 	angsulana = parseFloat(MWJ_findObj('angsulan').value);
     kembali = depo + bayar - hutang;
-    sisa_tagihan = hutang - depo - bayar;
+    sisa_tagihan = hutang - depo  - bayar;
 	
-		var bayar_tanpa_cash = parseFloat(parseFloat(cc) + parseFloat(depo) + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr) + parseFloat(diskon));
-  console.log(hutang+' - '+depo+' - ');
+	var bayar_tanpa_cash = parseFloat(parseFloat(cc) + parseFloat(depo)  + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr) + parseFloat(diskon));
+  	// console.log(hutang+' - '+depo+' - '+_paketdepo);
+	// console.log(depo)
 	 if($('#use_pembulatan').is(":checked")){
 
       var x = sisa_tagihan;
@@ -333,11 +364,18 @@ function hitung_kembalian(obj1,obj2,asc)
 			alert("Pembayaran dengan uang muka + penjamin masih lebih dari tagihan.\nSilahkan uncheck DP jika akan menggunakan cash !");
 			return false;
 		}
+
+		if (depo > 0 && parseFloat(ins) > 0 && parseFloat(cash) > 0){
+            MWJ_findObj('cash_amount').value = 0;
+            alert("Pembayaran dengan kombinasi DP  + Penjamin tidak diizinkan!");
+            return false;
+        }
+
 	
-	 if(hutang <= depo){
+		if(depo  >= hutang){
             //$("#cash_amount").val(0);
             $("#cash_amount").attr('readonly','readonly');
-            $("#alert_cash").html("<b style='color:#FF0000;'>Pembayaran dengan uang muka (DP).<br/>Silahkan uncheck DP jika akan menggunakan cash !</b>");
+            $("#alert_cash").html("<b style='color:#FF0000;'>Pembayaran menggunakan kombinasi DP dan Paket</b>");
         }else{
             $("#cash_amount").removeAttr('readonly');
             $("#alert_cash").html("");
@@ -375,6 +413,17 @@ function hitung_kembalian(obj1,obj2,asc)
   return true;
 }
 
+function radPaketChange(el, depo_amount){
+	var current = parseFloat(document.getElementById('bayar_deposit_paket_clean').value);
+	if(!current) current = 0;
+	var new_amount = current;
+	if(el.checked) new_amount = current + parseFloat(depo_amount);
+	else new_amount = current - depo_amount;
+	document.getElementById('bayar_deposit_paket').value = parseFloat(new_amount);
+	document.getElementById('bayar_deposit_paket_clean').value = parseFloat(new_amount);
+	hitung_kembalian(amount,bayar_deposit_paket,49);
+}
+
 function hitung_yhdp(udp,obj1,obj2,asc)
 {	
 	if(!toNormalFormat(asc)) return false;
@@ -400,15 +449,21 @@ function hitung_yhdp(udp,obj1,obj2,asc)
 		}
 	}
 	
-	if (parseFloat(deposit_amount.value) > parseFloat(obj1.value)) {
+	var totalDeposit = 0;
+    if (use_dp && use_dp.checked) {
+        totalDeposit += parseFloat(deposit_amount.value);
+    }
+	
+	if (parseFloat(totalDeposit) > parseFloat(obj1.value)) {
 		yhdp_txt = 0 ;
 	} else {
-		yhdp_txt = (parseFloat(obj1.value) - parseFloat(deposit_amount.value)) ;
+		yhdp_txt = (parseFloat(obj1.value) - totalDeposit) ;
 	}
 
 	if(parseFloat(diskon.value) > 0){
 		yhdp_txt = (parseFloat(obj1.value) - parseFloat(diskon.value)) ;
 	}
+	
 
 	if (udp) {
 		if (parseFloat(ins)>0) {
@@ -451,6 +506,7 @@ function hitung_yhdp(udp,obj1,obj2,asc)
 
 function check_form(frm)
 {
+	console.log('Check form started');
 	//begin by rino cek kalo ada tagihan tapi tidak terisi, biar tidak pliss wati terussss
 	if ({DOCHECK})	{
 		//var cc 		= document.getElementById('asr_amount'); //asuransi
@@ -461,6 +517,7 @@ function check_form(frm)
 		var ccccc 	= document.getElementById('transfer_dr'); //transfer dokter
 		var cccccc	= document.getElementById('deposit_amount'); //deposit
 		var promo_amount	= document.getElementById('promo_amount'); //deposit
+		var bayar_deposit_paket	= document.getElementById('bayar_deposit_paket'); //bayar_deposit_paket
 
 		/* type_diskon */
 		var ddd = document.getElementById('diskon'); // diskon
@@ -497,7 +554,7 @@ function check_form(frm)
 		
 		var amm = pembayaran.amount;
 		if(amm.value != 0){
-			if (c.value <= 0 && cc.value <= 0 && ccc <= 0 && cccc.value <= 0 && ccccc.value <= 0 && cccccc.value <= 0 && promo_amount <=0 && ddd.value <= 0) /* type_diskon */
+			if (c.value <= 0 && cc.value <= 0 && ccc <= 0 && cccc.value <= 0 && ccccc.value <= 0 && cccccc.value <= 0 && promo_amount <=0 && ddd.value <= 0 && bayar_deposit_paket.value <=0) /* type_diskon */
 			{
 				alert('JUMLAH BAYAR TIDAK BOLEH KOSONG');
 				document.getElementById('btnSave').value = '{Bayar}';
@@ -712,6 +769,12 @@ function check_form(frm)
     hutang = parseFloat(document.forms['pembayaran'].elements['sisa_tagihan'].value);
   }
 
+  	//DPAKET
+  	bayar_deposit_paket = 0;
+  	if ({DOCHECK})	{
+  		bayar_deposit_paket = parseFloat(document.forms['pembayaran'].elements['bayar_deposit_paket'].value);
+	}
+
 	
 	//alert('total');
 	//alert(amount+tot_firm+ccamount+transfer);
@@ -720,7 +783,7 @@ function check_form(frm)
 	//alert(hutang);
 	
 	//jika pembayaran kartu kredit dan transfer ada lebih maka validasi jumlahnya
-	if (parseFloat(ccc)+transfer > 0)
+	if (parseFloat(ccc)+transfer +bayar_deposit_paket > 0)
 		{ 
 			//if (parseFloat(amount+tot_firm+parseFloat(ccc)+transfer) > hutang)
 			//{
@@ -733,7 +796,7 @@ function check_form(frm)
 				//alert(sisa);
 				//if (sisa > amount)
 				//{			
-					alert('Jumlah pembayaran NON-CASH (Kartu Kredit atau Transfer) melebihi Jumlah Tagihan!!!');
+					alert('Jumlah pembayaran NON-CASH (Kartu Kredit atau Transfer) / Deposit Paket melebihi Jumlah Tagihan!!!');
 					document.getElementById('btnSave').value = '{Bayar}';
 					document.getElementById('btnSave').disabled = false;
 					toMoneyFormat(0);
@@ -778,11 +841,13 @@ function check_form(frm)
     data2 = {pid_kasir:{KASIR_ID}};
     $.post(url2, data2, function(ret2){
         if(ret2 == 1) {
+			console.log('Server response:', ret2);
         	alert("Pembayaran tidak bisa dilakukan, karena kasir belum buka transaksi.");
             window.location.replace('?mod=kasir_list_transaksi&cmd=kasir_open_register&{SID}');
         } else {
 			if(frm.notes==undefined)
 			{
+				console.log('Submitting form...');
 				frm.submit();
 			}
 			
@@ -921,7 +986,13 @@ function check_form(frm)
 				}
 			}
         }
-   	});
+   	}).fail(function() {
+		console.error('AJAX error:', err);
+		alert("Gagal terhubung ke server");
+		document.getElementById('btnSave').value = '{Bayar}';
+		document.getElementById('btnSave').disabled = false;
+		document.getElementById('btnSave').value = '{Bayar}';
+	});
 
 	/*alert('MOHON REMINDER BERIKUT JANGAN DIABAIKAN !! \n \n masih sering terjadi tertukarnya input angka pembayaran \n CASH ATAU KARTU KREDIT');
 	
@@ -1337,7 +1408,10 @@ $('.kode_satuan_tambahan').each(function(){
 	/* s: type_diskon : authentication discount */
 	function auth_diskon()
 	{
-		NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id={REGPID}&description=set_diskon|&base_id={BPID}", "set_diskon", 600, 500, "no");
+		// FT-229176-TC91882-Mapping_Discount[AI] START
+		// id diarahkan ke id field yang mau di-unlock (bukan REGPID), supaya set_val3() bisa menemukan elemennya
+		NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id=diskon&description=set_diskon|&base_id={BPID}", "set_diskon", 600, 500, "no");
+		// FT-229176-TC91882-Mapping_Discount[AI] END
 	}
 
 	function set_val3(id)
@@ -1346,6 +1420,7 @@ $('.kode_satuan_tambahan').each(function(){
 		$('#'+id).focus();
 	}
 	/* e: type_diskon : authentication discount */
+
 
 </script>
 <style>
@@ -1584,7 +1659,10 @@ $('.kode_satuan_tambahan').each(function(){
 					        		<div>
 					        			<label>Nominal</label>
 					        			<span class="float prepend text">Rp.</span>
-					        			<input type="text" name="diskon" id="diskon" value="{VDISC}"  tabindex="0" onKeyUp="hitung_yhdp(false,amount,this,event.keyCode);//hitung_kembalian(amount,diskon,event.keyCode;" onClick="auth_diskon(); if(this.value=='0') this.setSelectionRange(0, this.value.length)" class="float" style="width: 60%; text-align: right;"> 
+							<!-- FT-229176-TC91882-Mapping_Discount[AI] START -->
+							<!-- readonly default: baru bisa diisi setelah lolos otorisasi diskon, lihat auth_diskon()/set_val3() -->
+					        			<input type="text" name="diskon" id="diskon" value="{VDISC}" readonly="readonly" tabindex="0" onKeyUp="hitung_yhdp(false,amount,this,event.keyCode);//hitung_kembalian(amount,diskon,event.keyCode;" onClick="auth_diskon(); if(this.value=='0') this.setSelectionRange(0, this.value.length)" class="float" style="width: 60%; text-align: right;"> 
+							<!-- FT-229176-TC91882-Mapping_Discount[AI] END -->
 					        			<!-- <span class="float append text" onclick="auth_diskon();">{{Ubah nilai diskon}}</span> -->
 					        		</div>
 					        		<div>
@@ -1779,7 +1857,50 @@ $('.kode_satuan_tambahan').each(function(){
 					        	</fieldset>
 					        </div>
 					    </div>
-				
+
+					    <div class="accordion-wrapper">
+					    	<h3><i class="fas fa-wallet"></i> Deposit Paket</h3>
+						<div class="accordion-content padding-10 form-bg" id="tpaket">
+							<fieldset>
+								<div style="display:flex;flex-direction:column;">
+									<!-- BEGIN DYNAMIC BLOCK: row_deposit_paket -->
+									<label style="font-size:0.8rem;font-weight:normal;padding:0;">
+										<input type="checkbox" name="bpdid" value="{VDPPAKET_BPDID}" onchange="radPaketChange(this,'{VDPPAKET_AMOUNT}')" /> Rp. {VDPPAKET_AMOUNT_FORMAT} ({VDDPAKET_DESCRIPTION})
+									</label>
+									<!-- END DYNAMIC BLOCK: row_deposit_paket -->
+									<div>
+                                                                                <label>Deposit Paket Tersedia</label>
+                                                                                <span class="float prepend text">Rp.</span>
+                                                                                <input type="text"
+                                                                                        name="sisa_deposit_paket"
+                                                                                        id="sisa_deposit_paket"
+                                                                                        value="{VSISADEPOSITPAKET}"
+                                                                                        readonly
+                                                                                        class="float"
+                                                                                        style="width: 90%; text-align: right;">
+                                                                        </div>
+									<div style="margin-top:10px;">
+                                                                                <label>Pakai Deposit Paket</label>
+                                                                                <span class="float prepend text">Rp.</span>
+                                                                                <input type="text"
+                                                                                        name="bayar_deposit_paket"
+                                                                                        id="bayar_deposit_paket"
+                                                                                        onkeyup="hitung_kembalian(amount,bayar_deposit_paket,event.keyCode);"
+                                                                                        class="float"
+											readonly
+                                                                                        style="width: 90%; text-align: right;">
+										<input type="hidden"
+                                                                                        name="bayar_deposit_paket_clean"
+                                                                                        id="bayar_deposit_paket_clean"
+                                                                                        class="float"
+                                                                                        readonly
+                                                                                        style="width: 90%; text-align: right;">
+                                                                        </div>
+								</div>
+							</fieldset>
+						</div>
+					    </div>
+
 					</div>
 
 
@@ -1941,6 +2062,15 @@ Nama Bank: {CC_NEW}
 					</fieldset>
 					<fieldset class="thd">
 						<div>
+							<label style="text-align: left;">Uang Muka Paket</label>
+							<strong style="font-size: 18px; display: block; padding: 5px 0; padding-right: 10px;">
+								<sup style="float: left; margin-right: 10px; font-size: 10px;" class="text-muted">Rp.</sup>
+								<font id="mydeposit_paket">{VDEPOSIT_PAKET}</font>
+							</strong>
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
 							<label style="text-align: left;">Tagihan Pasien</label>
 							<strong style="font-size: 18px; display: block; padding: 5px 0;">
 								<sup style="float: left; margin-right: 10px; font-size: 10px;" class="text-muted">Rp.</sup> 
@@ -2019,7 +2149,7 @@ Nama Bank: {CC_NEW}
 		<footer class="fixed">
 			<div class="function-wrap">
 				{REFUND}
-				<input class="btn btn-primary" type="button" id="btnSave" name="btnSave"  onClick="this.value='Please Wait...';this.disabled=true;check_form(document.forms['pembayaran'])" value="{Bayar}" style="{DISPBTNBAYAR}">
+				<input class="btn btn-primary" type="button" id="btnSave" name="btnSave"  onClick="this.value='Please Wait...';this.disabled=true;check_form(document.forms['pembayaran']);" value="{Bayar}" style="{DISPBTNBAYAR}">
 			</div>
 		</footer>
 

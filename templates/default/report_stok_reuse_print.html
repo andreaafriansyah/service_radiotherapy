@@ -1,0 +1,54 @@
+<!-- START: list_resep_not_bill_print.html -->
+
+<style type="text/css">
+    table.pad th {
+        padding: 5px;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: print -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: print -->
+
+<!-- B: Print View -->
+<div id="previews">
+    <h2>
+        {TITLE}
+    </h2>
+
+    <table class="bdr1 pad" width="100%">
+        <tr>
+            <th style="text-align: center;">NO</th>
+            <th style="text-align: center;">Kode Barang</th>
+            <th style="text-align: center;">Nama Barang</th>
+            <th style="text-align: center;">Departement Awal</th>
+            <th width="10%" style="text-align: center;">Gudang Awal</th>
+            <th style="text-align: center;">Kode Reuse</th>
+            <th style="text-align: center;">QTY Penggunaan</th>
+            <th style="text-align: center;">Penggunaan Ke -</th>
+            <th style="text-align: center;">Sisa</th>
+            <th style="text-align: center;">Status</th>
+        </tr>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+                <td>{VKODE}</td>
+                <td>{VNAMA_BRG}</td>
+                <td>{VDEPT}</td>
+                <td>{VGUDANG}</td>
+                <td>{VKODE_REUSE}</td>
+                <td align="center">{VLIMIT_REUSE}</td>
+                <td align="center">{VJML_REUSE}</td>
+                <td align="center">{VSISA}</td>
+                <td>{VSTATS}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </table>
+</div>
+
+<!-- END: list_resep_not_bill_print.html -->

@@ -123,7 +123,7 @@
       } else {
         $user_id = $_SESSION['userdata']->pid;
 				if($_SESSION['userdata']->pid == 1) $user_id = -11;
-        $sql_verif = "SELECT SUM(id) FROM (
+        /*$sql_verif = "SELECT SUM(id) FROM (
             SELECT count(odid) AS id FROM ops_diagnosa a
 						INNER JOIN regpatient b ON a.regpid = b.regpid
 						WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
@@ -154,8 +154,23 @@
           if ($count_verif > 0) {
             // $notif_verif = 'alert(\'Ada '.$count_verif.' '.$note_askep.' SOAP yang perlu verifikasi anda\');';
 						$notif_verif = "var notif_verif = 'Ada {$count_verif} {$note_askep} SOAP yang perlu verifikasi anda';";
-          }
+	  }*/
       }
+
+			// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+			/* notifikasi popup saat login jika ada SOAP/SBAR/Dokumen yang perlu diverifikasi, muncul sekali per sesi login */
+			$verifNotif = array('show' => false, 'total' => 0);
+			if ( $is_dokter == 't' && empty($_SESSION['verifikasi_notif_shown']) )
+			{
+				$countVerif = $this->_countVerifikasi($base, $this->S['userdata']->pid);
+				if ( $countVerif['total'] > 0 )
+				{
+					$verifNotif = array('show' => true, 'total' => $countVerif['total']);
+					$_SESSION['verifikasi_notif_shown'] = true;
+				}
+			}
+			$verifNotifJson = json_encode($verifNotif);
+			// FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
 
 			if (!$notif_verif) $notif_verif = "var notif_verif;";
     	$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
@@ -170,6 +185,7 @@
               var USE_NOMOR_ANTRIAN = '".$use_nomor_antrian."';
               var USE_KONSEP_BLOCKING_ENCOUNTER = '".$use_konsep_blocking_encounter."';
               var _OUT_ORDER_BY = ".$out_order_by.";
+              var _VERIF_NOTIF = ".$verifNotifJson.";
               ".$notif_verif."
             </script>";
 
@@ -230,7 +246,22 @@
 				case 'pengganti':
           $this->_penggantiData($base);
           break;
-	
+
+        // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+        case 'sbar':
+          $this->_sbarData($base);
+          break;
+
+        // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+        case 'soap_verif':
+          $this->_soapVerifData($base);
+          break;
+
+        case 'dokumen_verif':
+          $this->_dokumenVerifData($base);
+          break;
+        // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
+
         default:
           $this->_outpatientData($base,$stat,$id_jadwal);
           break;
@@ -245,7 +276,7 @@
 
             if($this->S['userdata']->pid==1){
                     // $doctor_id = -3;
-                    $doctor_id = -52;
+                    $doctor_id = -18;
           }
 
       $dsid = $this->get_var('dsid');
@@ -358,13 +389,13 @@
  
     function _outpatientData($base,$stat='',$id_jadwal='')
     {
-//      if($this->S['userdata']->pid==1)$base->db->debug = true;
+      // if($this->S['userdata']->pid==1) $base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
-      if ($this->S['userdata']->pid == 1) $doctor_id = -54;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
       $now_lama = date('d-m-Y');
       $now = ($this->get_var('tanggal') != '')?date('d-m-Y',strtotime($this->get_var('tanggal'))):date('d-m-Y');
       $kondisi = $now_lama < $now;
-//$base->db->debug = true;
+
       if ($stat!='-1') {
         if ($stat == '0') {
            $addsql = "AND (a.patient_status = '0' OR a.patient_status is null)";
@@ -428,26 +459,30 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
                             WHEN a.patient_status = '2' AND a.is_discharged IS TRUE THEN 'Discharged' END) as status
                     , a.regpid, a.pid, a.no_reg, a.no_urut as num
                     ,(SELECT COALESCE((SELECT w.pvsid FROM patient_vital_signs w WHERE w.regpid = a.regpid ORDER BY w.pvsid LIMIT 1),-1)) as data_sign
-		    , a.is_waiting_list,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short as dept
-				, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, COALESCE(a.is_prioritas, 'f') AS is_prioritas
-				, a.reg_date
-				, f.ifirm_name||(CASE WHEN a.ifirm_id IS NOT NULL 
+            , a.is_waiting_list,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short as dept
+            , c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, COALESCE(a.is_prioritas, 'f') AS is_prioritas
+            , a.reg_date
+            , f.ifirm_name||(CASE WHEN a.ifirm_id IS NOT NULL 
 					THEN '<br>'||COALESCE((SELECT string_agg('- '||fb.ifirm_name, '<br>') 
 							FROM regpatient_insurance fa, insurance_firm fb WHERE fa.regpid = a.regpid AND fa.ifirm_id = fb.ifirm_id), '')
 					ELSE ''
 				END) AS guarantor
-				, a.single_antrian
+				, a.single_antrian, (CASE WHEN a.peid IS NOT NULL THEN g.is_rujuk 
+                              WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.is_rujuk END) as is_rujuk,
+                (CASE WHEN h.pid = 0 THEN '' ELSE h.name_real END) as nama_perujuk
               FROM regpatient a
                   INNER JOIN person b ON b.pid = a.pid
                   LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
               LEFT JOIN list_dokter_loket d ON c.dsid = d.dsid
               LEFT JOIN department e ON e.did = c.did
               LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
+              LEFT JOIN perjanjian_for_backup g ON g.peid = a.peid
+              LEFT JOIN person h ON h.pid = (CASE WHEN a.peid IS NOT NULL and g.is_rujuk is true THEN g.create_id WHEN a.peid is null AND a.referrer_internal_dr IS NOT NULL THEN a.referrer_internal_dr END)
               WHERE date(a.reg_date) = date('{$now}') AND a.doctor_id = $doctor_id AND a.is_inpatient IS NOT TRUE --AND a.is_discharged IS NOT TRUE
               $addsql
               $addsql2
-              GROUP BY a.regpid, b.sex, b.date_birth,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short
-							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name";
+              GROUP BY a.regpid, h.pid, b.sex, b.date_birth,d.plid,e.suara_plasma,a.dsid,e.is_spesialis,e.name_short
+							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name, g.is_rujuk, h.name_real";
 
       $sql .= " UNION ALL ";
 
@@ -464,16 +499,17 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, 'f' AS is_prioritas
 				, a.tgl_janji AS reg_date
 				, f.ifirm_name AS guarantor
-				, NULL AS single_antrian
+				, NULL AS single_antrian, a.is_rujuk, h.name_real as nama_perujuk
               FROM perjanjian a
 							LEFT JOIN person b ON b.pid = a.pid
 							LEFT JOIN doctor_schedule c on c.dsid = a.dsid
 							LEFT JOIN department d on d.did = c.did
               LEFT JOIN insurance_firm f ON f.ifirm_id = a.ifirm_id
+              LEFT JOIN person h ON a.create_id = h.pid
               WHERE date(a.tgl_janji) = date('{$now}') AND a.doctor_id = $doctor_id AND COALESCE(a.tipe_janji,0) = 0
               $addsql2
               GROUP BY a.peid, b.sex, b.date_birth,a.dsid,d.name_short
-							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name";
+							, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, f.ifirm_name, a.is_rujuk, h.name_real";
 
       $sql .= " ) x 
                   INNER JOIN regpatient_sequence y ON (CASE WHEN x.is_appoinment='f' THEN y.regpid ELSE y.peid END) = x.sid AND y.doc_id = $doctor_id AND date(y.reg_date) = date('{$now}')
@@ -501,7 +537,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
         # set data sesuai dengan urutan di HTML nya
         $data[] = array(
           $rs->fields['num'],
-          $rs->fields['urutan'],
+          $rs->fields['urutan_orig'],
           $rs->fields['single_antrian'],
           $no++,
 	  // date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
@@ -520,6 +556,8 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
           $rs->fields['suara_plasma'],
           $rs->fields['dsid'],
           $rs->fields['is_spesialis'],
+          $rs->fields['is_rujuk'],
+          $rs->fields['nama_perujuk'],
         );
 
         $rs->moveNext();
@@ -567,9 +605,414 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 
         $rs->moveNext();
       }
-        
+
       die(json_encode($data));
     }
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    function _sbarData($base)
+    {
+	$doctor_id = $this->S['userdata']->pid;
+	if ($this->S['userdata']->pid == 1) $doctor_id = -18;
+
+      $sql = "SELECT a.pid, format_rm(a.pid) as no_rm, get_name(a.pid) as nama
+                    , a.regpid, a.no_reg, c.name_formal as departemen
+                    , COALESCE(hb.bed_prefix, '-') as ruangan
+                    , COUNT(s.sbarid) as jml_belum_verif
+              FROM sbar s
+              INNER JOIN regpatient a ON a.regpid = s.regpid
+              INNER JOIN department c ON a.current_dept_nr = c.did
+              LEFT JOIN hotel_bed hb ON hb.regpid = a.regpid AND hb.is_del IS NOT TRUE
+              WHERE s.verifikator_id = $doctor_id AND s.tbak_konfirmasi IS NOT TRUE
+                AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = s.sbarid AND l.tipe = 'revisi')
+              GROUP BY a.pid, a.regpid, a.no_reg, c.name_formal, hb.bed_prefix
+              ORDER BY a.regpid";
+
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+
+      $rs = $base->db->Execute($sql);
+
+      $data = array();
+
+      $no = 1;
+
+      while( !$rs->EOF )
+      {
+        $data[] = array(
+          $no++,
+          $rs->fields['no_rm'],
+          $rs->fields['no_reg'],
+          $rs->fields['nama'],
+          $rs->fields['departemen'],
+          $rs->fields['ruangan'],
+          $rs->fields['jml_belum_verif'],
+          $rs->fields['regpid'], // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: kolom tersembunyi, dipakai render link nama & popup
+          $rs->fields['pid'],    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]
+        );
+
+        $rs->moveNext();
+      }
+
+      die(json_encode($data));
+    }
+
+    function sub_apiGetSbarBelumVerif($base)
+    {
+      $regpid    = $this->get_var('regpid', '', 'int');
+      $doctor_id = $this->S['userdata']->pid;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
+
+      $sql = "SELECT sbarid, situation, background, assesment, recommendation
+                    , to_char(create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl_input
+                    , get_name(create_id) as petugas
+              FROM sbar
+              WHERE regpid = $regpid AND verifikator_id = $doctor_id AND tbak_konfirmasi IS NOT TRUE
+                AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = sbar.sbarid AND l.tipe = 'revisi')
+              ORDER BY create_time DESC";
+
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      $rs = $base->db->Execute($sql);
+
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI]: ambil semua Notasi (revisi) sekaligus, bukan query di dalam loop
+      $logs_by_id = array();
+      $rs_log = $base->db->Execute("SELECT l.sbarid, l.catatan, get_name(l.create_id) as petugas
+                                       , to_char(l.create_time,'DD FMMonth YYYY HH24:MI:SS') as tgl
+                                     FROM sbar_log l
+                                     INNER JOIN sbar s ON s.sbarid = l.sbarid
+                                     WHERE s.regpid = $regpid AND l.tipe = 'revisi'
+                                     ORDER BY l.create_time ASC");
+      while ( !$rs_log->EOF )
+      {
+        $logs_by_id[$rs_log->fields['sbarid']][] = array(
+          'catatan' => $rs_log->fields['catatan'],
+          'petugas' => $rs_log->fields['petugas'],
+          'tgl'     => $rs_log->fields['tgl'],
+        );
+        $rs_log->moveNext();
+      }
+
+      $data = array();
+      while ( !$rs->EOF )
+      {
+        $data[] = array(
+          'sbarid'         => $rs->fields['sbarid'],
+          'tgl_input'      => $rs->fields['tgl_input'],
+          'petugas'        => $rs->fields['petugas'],
+          'situation'      => nl2br($rs->fields['situation']),
+          'background'     => nl2br($rs->fields['background']),
+          'assesment'      => nl2br($rs->fields['assesment']),
+          'recommendation' => nl2br($rs->fields['recommendation']),
+          'sbar_log'       => isset($logs_by_id[$rs->fields['sbarid']]) ? $logs_by_id[$rs->fields['sbarid']] : array(),
+        );
+        $rs->moveNext();
+      }
+
+      die(json_encode(array('success'=>true, 'data'=>$data)));
+    }
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+
+    // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] START
+    /* hitung jumlah item Verifikasi (SOAP/SBAR/Dokumen) milik dokter, dipakai untuk dashboard, badge tab, dan notifikasi login */
+    function _countVerifikasi($base, $doctor_id)
+    {
+      	$doctor_id = intval($doctor_id);
+	$regAktifFilter = "b.is_inpatient IS TRUE
+                   AND b.is_discharged IS NOT TRUE
+                   AND b.reg_date >= '2026-10-12'";
+
+	$sqlSoap = "SELECT COUNT(*)
+            FROM (
+                SELECT regpid FROM ops_diagnosa         WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_diagnosa_perawat WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_catper           WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM kunjungan_dokter     WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+            ) s
+            INNER JOIN regpatient b ON b.regpid = s.regpid
+            WHERE $regAktifFilter";
+	$countSoap = intval($base->dbGetOne($sqlSoap));
+
+	$sqlSbar = "SELECT COUNT(*) FROM sbar s
+            WHERE s.verifikator_id = $doctor_id
+              AND s.tbak_konfirmasi IS NOT TRUE
+              AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = s.sbarid AND l.tipe = 'revisi')";
+	$countSbar = intval($base->dbGetOne($sqlSbar));
+
+	$sqlDokumen = "SELECT COUNT(*) FROM askep_data_list a
+               INNER JOIN regpatient b ON b.regpid = a.regpid
+               WHERE a.is_final IS TRUE
+                 AND a.butuh_verif IS TRUE
+                 AND a.is_verif IS NOT TRUE
+                 AND b.doctor_id = $doctor_id
+                 AND $regAktifFilter";
+	$countDokumen = intval($base->dbGetOne($sqlDokumen));
+	
+      return array(
+        'total'   => $countSoap + $countSbar + $countDokumen,
+        'soap'    => $countSoap,
+        'sbar'    => $countSbar,
+        'dokumen' => $countDokumen,
+      );
+    }
+
+    function sub_apiGetVerifikasiDashboard($base)
+    {
+      $doctor_id = $this->S['userdata']->pid;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
+      $count = $this->_countVerifikasi($base, $doctor_id);
+      die(json_encode(array('success'=>true, 'data'=>$count)));
+    }
+
+    /* list pasien untuk sub-tab SOAP: rawat inap, registrasi aktif, dalam 1 bulan terakhir */
+    function _soapVerifData($base)
+    {
+      $doctor_id = $this->S['userdata']->pid;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -18;
+
+      $sql = "SELECT a.pid, format_rm(a.pid) AS no_rm, get_name(a.pid) AS nama,
+               a.regpid, a.no_reg, c.name_formal AS departemen,
+               COALESCE(hb.bed_prefix, '-') AS ruangan,
+               s.jml_belum_verif
+        FROM (
+            SELECT regpid, COUNT(*) AS jml_belum_verif
+            FROM (
+                SELECT regpid FROM ops_diagnosa         WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_diagnosa_perawat WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM ops_catper           WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+                UNION ALL
+                SELECT regpid FROM kunjungan_dokter     WHERE verif_by = $doctor_id AND is_verif IS NOT TRUE
+            ) u
+            GROUP BY regpid
+        ) s
+        INNER JOIN regpatient a ON a.regpid = s.regpid
+        INNER JOIN department c ON a.current_dept_nr = c.did
+        LEFT JOIN hotel_bed hb ON hb.regpid = a.regpid AND hb.is_del IS NOT TRUE
+        WHERE a.is_inpatient IS TRUE
+          AND a.is_discharged IS NOT TRUE
+          AND a.reg_date >= '2026-10-12'
+        ORDER BY a.regpid"; 
+
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      $rs = $base->db->Execute($sql);
+
+      $data = array();
+      $no = 1;
+      while ( !$rs->EOF )
+      {
+        $data[] = array(
+          $no++,
+          $rs->fields['no_rm'],
+          $rs->fields['no_reg'],
+          $rs->fields['nama'],
+          $rs->fields['departemen'],
+          $rs->fields['ruangan'],
+          $rs->fields['jml_belum_verif'],
+          $rs->fields['regpid'],
+          $rs->fields['pid'],
+        );
+        $rs->moveNext();
+      }
+
+      die(json_encode($data));
+    }
+
+    /* list pasien untuk sub-tab Dokumen: askep_data_list yang sudah Final dan belum diverifikasi DPJP */
+    function _dokumenVerifData($base)
+    {
+	    $doctor_id = $this->S['userdata']->pid;
+	    if($this->S['userdata']->pid == 1) $doctor_id = -18;
+
+      $sql = "SELECT a.pid, format_rm(a.pid) as no_rm, get_name(a.pid) as nama
+                    , a.regpid, a.no_reg, c.name_formal as departemen
+                    , COALESCE(hb.bed_prefix, '-') as ruangan
+                    , COUNT(dl.adlid) as jml_belum_verif
+              FROM regpatient a
+              INNER JOIN askep_data_list dl ON dl.regpid = a.regpid
+                AND dl.is_final IS TRUE AND dl.butuh_verif IS TRUE AND COALESCE(dl.is_verif,FALSE) IS NOT TRUE
+              INNER JOIN department c ON a.current_dept_nr = c.did
+              LEFT JOIN hotel_bed hb ON hb.regpid = a.regpid AND hb.is_del IS NOT TRUE
+              WHERE a.doctor_id = $doctor_id
+                AND a.is_inpatient IS TRUE AND a.is_discharged IS NOT TRUE
+                AND DATE(a.reg_date) >= DATE('12-10-2026')
+              GROUP BY a.pid, a.regpid, a.no_reg, c.name_formal, hb.bed_prefix
+              ORDER BY a.regpid";
+
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      $rs = $base->db->Execute($sql);
+
+      $data = array();
+      $no = 1;
+      while ( !$rs->EOF )
+      {
+        $data[] = array(
+          $no++,
+          $rs->fields['no_rm'],
+          $rs->fields['no_reg'],
+          $rs->fields['nama'],
+          $rs->fields['departemen'],
+          $rs->fields['ruangan'],
+          $rs->fields['jml_belum_verif'],
+          $rs->fields['regpid'],
+          $rs->fields['pid'],
+        );
+        $rs->moveNext();
+      }
+
+      die(json_encode($data));
+    }
+
+    /* popup "Verifikasi Dokumen": list tanggal + jumlah dokumen jurnal belum verifikasi, dipakai SOAP & Dokumen */
+    function sub_apiGetVerifByTanggal($base)
+    {
+      $jenis     = $this->get_var('jenis', 'soap', 'string');
+      $regpid    = $this->get_var('regpid', '', 'int');
+      $doctor_id = $this->S['userdata']->pid;
+
+      if ( !$regpid )
+        die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
+
+      if ( $jenis == 'dokumen' )
+      {
+        $sql = "SELECT DATE(dl.tanggal) as tgl, COUNT(*) as jml
+                FROM askep_data_list dl
+                INNER JOIN regpatient b ON b.regpid = dl.regpid AND b.doctor_id = $doctor_id
+                WHERE dl.regpid = $regpid AND dl.is_final IS TRUE AND dl.butuh_verif IS TRUE AND COALESCE(dl.is_verif,FALSE) IS NOT TRUE
+                GROUP BY DATE(dl.tanggal)
+                ORDER BY DATE(dl.tanggal) ASC";
+      }
+      else
+      {
+        $jenis = 'soap';
+        $sql = "SELECT tgl, COUNT(*) as jml
+                FROM (
+                    SELECT DATE(diag_date) as tgl FROM ops_diagnosa WHERE regpid = $regpid AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
+                    UNION ALL
+                    SELECT DATE(diag_date) FROM ops_diagnosa_perawat WHERE regpid = $regpid AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
+                    UNION ALL
+                    SELECT tanggal FROM ops_catper WHERE regpid = $regpid AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
+                    UNION ALL
+                    SELECT DATE(tgl_kunjungan) FROM kunjungan_dokter WHERE regpid = $regpid AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id
+                ) x
+                GROUP BY tgl
+                ORDER BY tgl ASC";
+      }
+
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      $rs = $base->db->Execute($sql);
+
+      $data = array();
+      while ( !$rs->EOF )
+      {
+        $data[] = array(
+          'tanggal'       => date('Y-m-d', strtotime($rs->fields['tgl'])),
+          'tanggal_label' => date('d M Y', strtotime($rs->fields['tgl'])),
+          'jumlah'        => $rs->fields['jml'],
+        );
+        $rs->moveNext();
+      }
+
+      die(json_encode(array('success'=>true, 'regpid'=>$regpid, 'jenis'=>$jenis, 'data'=>$data)));
+    }
+
+    /* posting/verifikasi bulk per tanggal untuk SOAP (4 tabel sumber), simpan catatan verifikasi ke log */
+    function sub_apiPostingVerifSOAP($base)
+    {
+      $regpid    = $this->get_var('regpid', '', 'int');
+      $tanggal   = $this->get_var('tanggal', '', 'string');
+      $catatan   = trim($this->get_var('catatan', '', 'string'));
+      $doctor_id = $this->S['userdata']->pid;
+
+      if ( !$regpid || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal) )
+        die(json_encode(array('success'=>false, 'msg'=>'Parameter tidak valid')));
+
+      if ( $catatan == '' )
+        $catatan = 'Asuhan yang dilakukan sudah sesuai';
+
+      $catatanEsc = addslashes($catatan);
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $ok = true;
+
+      /* log dulu selagi masih belum verified, baru update -> supaya hanya baris yg memang ikut batch ini yg tercatat */
+      $ok = $ok && $base->dbQuery("INSERT INTO verifikasi_soap_log(source_table, source_id, regpid, catatan, create_id, create_time)
+                                    SELECT 'ops_diagnosa', odid, regpid, '$catatanEsc', $doctor_id, NOW()
+                                    FROM ops_diagnosa
+                                    WHERE regpid = $regpid AND DATE(diag_date) = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+      $ok = $ok && $base->dbQuery("UPDATE ops_diagnosa SET is_verif = 't', verif_time = NOW()
+                                    WHERE regpid = $regpid AND DATE(diag_date) = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+
+      $ok = $ok && $base->dbQuery("INSERT INTO verifikasi_soap_log(source_table, source_id, regpid, catatan, create_id, create_time)
+                                    SELECT 'ops_diagnosa_perawat', odpid, regpid, '$catatanEsc', $doctor_id, NOW()
+                                    FROM ops_diagnosa_perawat
+                                    WHERE regpid = $regpid AND DATE(diag_date) = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+      $ok = $ok && $base->dbQuery("UPDATE ops_diagnosa_perawat SET is_verif = 't', verif_time = NOW()
+                                    WHERE regpid = $regpid AND DATE(diag_date) = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+
+      $ok = $ok && $base->dbQuery("INSERT INTO verifikasi_soap_log(source_table, source_id, regpid, catatan, create_id, create_time)
+                                    SELECT 'ops_catper', catperid, regpid, '$catatanEsc', $doctor_id, NOW()
+                                    FROM ops_catper
+                                    WHERE regpid = $regpid AND tanggal = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+      $ok = $ok && $base->dbQuery("UPDATE ops_catper SET is_verif = 't', verif_time = NOW()
+                                    WHERE regpid = $regpid AND tanggal = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+
+      $ok = $ok && $base->dbQuery("INSERT INTO verifikasi_soap_log(source_table, source_id, regpid, catatan, create_id, create_time)
+                                    SELECT 'kunjungan_dokter', kdid, regpid, '$catatanEsc', $doctor_id, NOW()
+                                    FROM kunjungan_dokter
+                                    WHERE regpid = $regpid AND DATE(tgl_kunjungan) = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+      $ok = $ok && $base->dbQuery("UPDATE kunjungan_dokter SET is_verif = 't', verif_time = NOW()
+                                    WHERE regpid = $regpid AND DATE(tgl_kunjungan) = '$tanggal' AND COALESCE(is_verif,FALSE) IS NOT TRUE AND verif_by = $doctor_id");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'Verifikasi SOAP gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'Verifikasi SOAP berhasil disimpan')));
+    }
+
+    /* posting/verifikasi bulk per tanggal untuk Dokumen (askep_data_list) - langsung, tanpa catatan */
+    function sub_apiPostingVerifDokumen($base)
+    {
+      $regpid    = $this->get_var('regpid', '', 'int');
+      $tanggal   = $this->get_var('tanggal', '', 'string');
+      $doctor_id = $this->S['userdata']->pid;
+
+      if ( !$regpid || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal) )
+        die(json_encode(array('success'=>false, 'msg'=>'Parameter tidak valid')));
+
+      $is_dpjp = $base->dbGetOne("SELECT TRUE FROM regpatient WHERE regpid = $regpid AND doctor_id = $doctor_id");
+      if ( $is_dpjp != 't' )
+        die(json_encode(array('success'=>false, 'msg'=>'Hanya DPJP yang bisa melakukan Verifikasi Dokumen ini')));
+
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $ok = $base->dbQuery("UPDATE askep_data_list SET is_verif = 't', verif_time = NOW()
+                             WHERE regpid = $regpid AND DATE(tanggal) = '$tanggal'
+                               AND is_final IS TRUE AND butuh_verif IS TRUE AND COALESCE(is_verif,FALSE) IS NOT TRUE");
+
+      if ( !$ok )
+      {
+        $base->db->rollBackTrans();
+        $base->kcfg['soft_error'] = false;
+        die(json_encode(array('success'=>false, 'msg'=>'Verifikasi Dokumen gagal disimpan')));
+      }
+
+      $base->db->commitTrans();
+      $base->kcfg['soft_error'] = false;
+      die(json_encode(array('success'=>true, 'msg'=>'Verifikasi Dokumen berhasil disimpan')));
+    }
+    // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI] END
 
     # myTask : tab appointment ok
     function _rencanaOperasiData($base)
@@ -758,7 +1201,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
     {
      // $base->db->debug=true;
       $doctor_id = $this->S['userdata']->pid;
-			if ($this->S['userdata']->pid == 1) $doctor_id = -13;
+			if ($this->S['userdata']->pid == 1) $doctor_id = -18;
 
       $addsql = " AND b.doctor_id = $doctor_id ";
 
@@ -1287,6 +1730,14 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				}
 			}
 
+	$check = $base->dbQuery("SELECT regpid FROM regpatient WHERE regpid = $regpid AND doctor_id = $pid_login");
+	if($check->EOF){
+		die(json_encode(array(
+			'success' => false,
+			'message' => 'Anda tidak memiliki akses untuk melakukan aksi ini. Pastikan akun yang sedang login saat ini sudah sesuai.',
+		)));
+	}
+
       if ( isset($regpid) && isset($status) )
       {
         
@@ -1487,147 +1938,155 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
   	die(json_encode($data));
   }
 
+    // LL-223647-optimalisasi_request_get_notification_wl_dokter_setiap_tab[AI] START
     function sub_apiGetNotification($base) /*{{{*/
     {
-      // $base->db->debug = true;
-      $type = $this->get_var('type');
       $doctor_id = $this->S['userdata']->pid;
 
-      switch ($type) {
-        case 'out':
-          $sql = "SELECT TRUE
-            FROM perjanjian a
-            INNER JOIN regpatient_sequence y ON y.peid = a.peid
-            INNER JOIN person b ON b.pid = a.pid
-              AND a.doctor_id = $doctor_id
-              AND a.tgl_janji::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM regpatient a
-            INNER JOIN regpatient_sequence y ON y.regpid = a.regpid
-            WHERE COALESCE(patient_status, '0') <> '2'
-              AND a.is_inpatient IS NOT TRUE
-              AND a.is_discharged IS NOT TRUE
-              AND a.doctor_id = $doctor_id
-              AND a.reg_date::date = now()::date
-            LIMIT 1";
-          break;
-        case 'inp':
-          $sql = "SELECT TRUE FROM regpatient r
-            WHERE is_discharged IS NOT TRUE
-              AND is_inpatient IS TRUE
-              AND doctor_id = $doctor_id
-            LIMIT 1";
-          break;
-        case 'igd':
-          $sql = "SELECT TRUE FROM regpatient r
-            WHERE is_discharged IS NOT TRUE
-              AND current_dept_nr = 18
-              AND doctor_id = $doctor_id
-              AND reg_date::date = now()::date
-            LIMIT 1";
-          break;
-        case 'sur':
-          $sql = "SELECT TRUE
-            FROM ob_order_vk a,regpatient b
-            WHERE a.regpid = b.regpid AND b.is_inpatient = 't' AND a.tgl_selesai ISNULL
-              AND a.tanggal_order::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM perjanjian_ok_vk x,perjanjian y
-            WHERE x.peid = y.peid AND tipe_operasi IN (1, 2) AND x.is_valid='f'
-              AND x.tgl_operasi::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM or_order a, regpatient b
-            WHERE a.regpid = b.regpid AND a.status_approve = 1 AND a.tgl_selesai IS NULL
-              AND a.tgl_operasi::date = now()::date
-            UNION ALL
-            SELECT TRUE
-            FROM perjanjian_operasi x
-            WHERE x.regpid IS NOT NULL AND (SELECT z.regpid from or_order z where z.regpid = x.regpid) IS NULL 
-              AND x.tgl_operasi::date = now()::date
-            LIMIT 1";
-          break;
-        case 'ref':
-          $sql = "SELECT TRUE
-            FROM konsul_dokter a
-            INNER JOIN regpatient b ON b.regpid = a.regpid
-            INNER JOIN person c ON c.pid = b.pid
-            WHERE b.is_discharged IS NOT TRUE 
-              AND a.doctor_id = $doctor_id AND a.finish_by IS NULL
-              AND DATE(b.reg_date) <= now()::date
-              AND (b.is_inpatient IS TRUE OR b.current_dept_nr = 18)
-            LIMIT 1";
-          break;
-        case 'onc':
-          $sql = "SELECT TRUE
-            FROM regpatient a
-            INNER JOIN person b ON b.pid = a.pid
-            WHERE date(a.reg_date) = now()::date
-              AND a.doctor_id = $doctor_id
-              AND a.is_inpatient IS NOT TRUE
-              AND (a.urutan = 1 AND a.dsid is null)
-            LIMIT 1";
-          break;
-        case 'odc':
-          $sql = "SELECT TRUE
-            FROM regpatient a
-            INNER JOIN person b ON b.pid = a.pid
-            WHERE date(a.reg_date) = now()::date
-              AND a.doctor_id = $doctor_id
-              AND a.current_dept_nr = 26
-              AND a.is_discharged IS NOT TRUE
-            LIMIT 1";
-          break;
-        case 'rop':
-          $sql = "SELECT TRUE
-            FROM perjanjian_operasi a
-            INNER JOIN person b ON b.pid = a.pid
-            LEFT JOIN use_type c ON c.utid = a.use_type
-            WHERE (a.dr_operator = $doctor_id OR a.dr_anas = $doctor_id) 
-              AND a.regpid ISNULL
-            LIMIT 1";
-          break;
-        case 'mcu':
-          $sql = "SELECT TRUE
-            FROM mcu_dokter a
-            JOIN regpatient y ON y.regpid = a.regpid 
-              AND y.is_discharged IS NOT TRUE
-              AND y.current_dept_nr = 27
-            JOIN person z ON z.pid = y.pid
-            JOIN mcu_paket_d c ON c.mpdid = a.mpdid
-            JOIN mcu_module d ON d.mmid = c.mmid
-            LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
-            WHERE a.doctor_id = $doctor_id AND a.is_cancel IS NOT TRUE
-            UNION ALL
-            SELECT TRUE
-            FROM mcu_pasien a
-            LEFT JOIN mcu_dokter b ON b.mpaid = a.mpaid
-            JOIN regpatient y ON y.regpid = a.regpid
-              AND y.is_discharged IS NOT TRUE
-              AND y.current_dept_nr = 27
-            JOIN person z ON z.pid = y.pid
-            JOIN mcu_paket_d c ON c.mpid = a.mpid
-            JOIN mcu_module d ON d.mmid = c.mmid
-            LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
-            WHERE a.doc_id = $doctor_id
-            LIMIT 1";
-          break;
-        default:
-          $sql = "SELECT FALSE";
-          break;
+      // FT-238125-TC98722-CR_2417_-_Perubahan_alur_verifikasi_harian_DPJP_untuk_PPA_lain[AI]: badge tab "Verifikasi" TIDAK lewat mekanisme ini lagi,
+      // supaya tidak ada 2 sumber data yang bisa saling timpa - lihat getVerifikasiDashboard() di JS (sumber tunggal, sudah terbukti jalan)
+      $allowed = ['out','inp','igd','sur','ref','onc','odc','rop','mcu','inp_all','pengganti'];
+      $raw     = isset($_GET['types']) ? (array)$_GET['types'] : [];
+      $types   = array_values(array_filter(array_map('trim', $raw), function($t) use ($allowed) {
+        return in_array($t, $allowed);
+      }));
+
+      $data = [];
+      foreach ($types as $type) {
+        switch ($type) {
+          case 'out':
+            $sql = "SELECT TRUE
+              FROM perjanjian a
+              INNER JOIN regpatient_sequence y ON y.peid = a.peid
+              INNER JOIN person b ON b.pid = a.pid
+                AND a.doctor_id = $doctor_id
+                AND a.tgl_janji::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM regpatient a
+              INNER JOIN regpatient_sequence y ON y.regpid = a.regpid
+              WHERE COALESCE(patient_status, '0') <> '2'
+                AND a.is_inpatient IS NOT TRUE
+                AND a.is_discharged IS NOT TRUE
+                AND a.doctor_id = $doctor_id
+                AND a.reg_date::date = now()::date
+              LIMIT 1";
+            break;
+          case 'inp':
+            $sql = "SELECT TRUE FROM regpatient r
+              WHERE is_discharged IS NOT TRUE
+                AND is_inpatient IS TRUE
+                AND doctor_id = $doctor_id
+              LIMIT 1";
+            break;
+          case 'igd':
+            $sql = "SELECT TRUE FROM regpatient r
+              WHERE is_discharged IS NOT TRUE
+                AND current_dept_nr = 18
+                AND doctor_id = $doctor_id
+                AND reg_date::date = now()::date
+              LIMIT 1";
+            break;
+          case 'sur':
+            $sql = "SELECT TRUE
+              FROM ob_order_vk a,regpatient b
+              WHERE a.regpid = b.regpid AND b.is_inpatient = 't' AND a.tgl_selesai ISNULL
+                AND a.tanggal_order::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM perjanjian_ok_vk x,perjanjian y
+              WHERE x.peid = y.peid AND tipe_operasi IN (1, 2) AND x.is_valid='f'
+                AND x.tgl_operasi::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM or_order a, regpatient b
+              WHERE a.regpid = b.regpid AND a.status_approve = 1 AND a.tgl_selesai IS NULL
+                AND a.tgl_operasi::date = now()::date
+              UNION ALL
+              SELECT TRUE
+              FROM perjanjian_operasi x
+              WHERE x.regpid IS NOT NULL AND (SELECT z.regpid from or_order z where z.regpid = x.regpid) IS NULL
+                AND x.tgl_operasi::date = now()::date
+              LIMIT 1";
+            break;
+          case 'ref':
+            $sql = "SELECT TRUE
+              FROM konsul_dokter a
+              INNER JOIN regpatient b ON b.regpid = a.regpid
+              INNER JOIN person c ON c.pid = b.pid
+              WHERE b.is_discharged IS NOT TRUE
+                AND a.doctor_id = $doctor_id AND a.finish_by IS NULL
+                AND DATE(b.reg_date) <= now()::date
+                AND (b.is_inpatient IS TRUE OR b.current_dept_nr = 18)
+              LIMIT 1";
+            break;
+          case 'onc':
+            $sql = "SELECT TRUE
+              FROM regpatient a
+              INNER JOIN person b ON b.pid = a.pid
+              WHERE date(a.reg_date) = now()::date
+                AND a.doctor_id = $doctor_id
+                AND a.is_inpatient IS NOT TRUE
+                AND (a.urutan = 1 AND a.dsid is null)
+              LIMIT 1";
+            break;
+          case 'odc':
+            $sql = "SELECT TRUE
+              FROM regpatient a
+              INNER JOIN person b ON b.pid = a.pid
+              WHERE date(a.reg_date) = now()::date
+                AND a.doctor_id = $doctor_id
+                AND a.current_dept_nr = 26
+                AND a.is_discharged IS NOT TRUE
+              LIMIT 1";
+            break;
+          case 'rop':
+            $sql = "SELECT TRUE
+              FROM perjanjian_operasi a
+              INNER JOIN person b ON b.pid = a.pid
+              LEFT JOIN use_type c ON c.utid = a.use_type
+              WHERE (a.dr_operator = $doctor_id OR a.dr_anas = $doctor_id)
+                AND a.regpid ISNULL
+              LIMIT 1";
+            break;
+          case 'mcu':
+            $sql = "SELECT TRUE
+              FROM mcu_dokter a
+              JOIN regpatient y ON y.regpid = a.regpid
+                AND y.is_discharged IS NOT TRUE
+                AND y.current_dept_nr = 27
+              JOIN person z ON z.pid = y.pid
+              JOIN mcu_paket_d c ON c.mpdid = a.mpdid
+              JOIN mcu_module d ON d.mmid = c.mmid
+              LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
+              WHERE a.doctor_id = $doctor_id AND a.is_cancel IS NOT TRUE
+              UNION ALL
+              SELECT TRUE
+              FROM mcu_pasien a
+              LEFT JOIN mcu_dokter b ON b.mpaid = a.mpaid
+              JOIN regpatient y ON y.regpid = a.regpid
+                AND y.is_discharged IS NOT TRUE
+                AND y.current_dept_nr = 27
+              JOIN person z ON z.pid = y.pid
+              JOIN mcu_paket_d c ON c.mpid = a.mpid
+              JOIN mcu_module d ON d.mmid = c.mmid
+              LEFT JOIN mcu_setup_template e ON e.mstid = d.mstid
+              WHERE a.doc_id = $doctor_id
+              LIMIT 1";
+            break;
+          default:
+            $sql = "SELECT FALSE";
+            break;
+        }
+
+        $status = $base->dbGetOne($sql);
+        $data[$type] = ($status == 't');
       }
 
-      $status = $base->dbGetOne($sql);
-
       if (!$base->db->debug) header('Content-type: application/json; charset=utf-8');
-      $res = array(
-        'error' => false,
-        'status' => $status == 't' ? true : false,
-      );
-      die(json_encode($res));
+      die(json_encode(['error' => false, 'data' => $data]));
     } /*}}}*/
+    // LL-223647-optimalisasi_request_get_notification_wl_dokter_setiap_tab[AI] END
 
   }
 

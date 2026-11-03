@@ -67,6 +67,30 @@ function mycheck_input(frm,tipe)
   }
   // if(!checkBlank(frm.gfacode) && !checkBlank(frm.gfacode_seq)) return false;
 
+  if($("#tipe_fixed_asset").val() == '-1'){
+    alert('Sub Kategori Asset harus di isi!');
+    return false;
+  }
+
+   if(document.getElementById('lokasi_gedung').value=='')
+   {
+        alert('Gedung Tidak Boleh Kosong');
+        return false;
+   }
+
+   if(document.getElementById('lokasi_lantai').value=='')
+   {
+        alert('Lantai Tidak Boleh Kosong');
+        return false;
+   }
+
+   if(document.getElementById('lokasi_lokasi').value=='')
+   {
+        alert('Lokasi Tidak Boleh Kosong');
+        return false;
+   }
+
+
   if (!checkBlank(frm.gfaname)) return false;
   if (!checkBlank(frm.startdate)) return false;
   // if (!checkBlank(frm.gfacode)) return false;
@@ -138,7 +162,7 @@ function approve(f, app)
 
         //alert(f.minimum_value.value);
 		document.getElementById('alstatus').value = app ? 1 : 2;
-        stat = app ? 1:2;
+        	stat = app ? 1:2;
 		f.action = "?mod={MOD}&cmd=approval_fa&__submenu=3&alstatus="+stat+"&{SID}";
 		f.submit();
 	}
@@ -161,16 +185,16 @@ function approve2(f, app)
         document.getElementsByName('alnote')[0].focus();
         return false;
     }
+
         if (!checkBlank(f.alnote)) return false;
         if (confirm(note_confirm))
         {
                 f.original_amount.value = restoreMoneyValue(f.original_amount);
                 f.minimum_value.value = restoreMoneyValue(f.minimum_value);
-
-        //alert(f.minimum_value.value);
+ 
                 document.getElementById('alstatus').value = app ? 1 : 2;
-        var gltid = document.getElementById('row_gltid').value;
-        stat = app ? 1:2;
+        	var gltid = document.getElementById('row_gltid').value;
+        	stat = app ? 1:2;
                 f.action = "?mod={MOD}&cmd=approval_fa_posting_write_off&__submenu=3&alstatus="+stat+"&gltid="+gltid+"&{SID}";
                 f.submit();
         }
@@ -189,18 +213,13 @@ function generate_code(){
         alert('Lokasi Tidak Boleh Kosong');
         return false;
     }
-		
-		if(document.getElementById('tipe_fixed_asset').value==-1)
-    {
-        alert('Sub Kategori Aset Tidak Boleh Kosong');
-        return false;
-    }
 
-
+    // PF-227526-TC92758-Rename_Subkategori_Asset[AI] START
     var startdate = document.getElementById('startdate').value;
     var kode_perusahaan = document.getElementById('kode_perusahaan').value;
     var fatid = document.getElementById('fatid').value;
-		var fascid = document.getElementById('tipe_fixed_asset').value;
+    var fascid = document.getElementById('tipe_fixed_asset').value;
+    // PF-227526-TC92758-Rename_Subkategori_Asset[AI] END
 
     $.post("?mod=fixed_asset_noheader&cmd=get_facode",{startdate:startdate,kode_perusahaan:kode_perusahaan,fatid:fatid,fascid:fascid},function(data){
 
@@ -297,6 +316,7 @@ function changeCoa () {
 
 function changeLokasiHandler(e) {
     let elem = $(e);
+    console.log(elem)
     let val_html = $(e).find('option:selected').html();
     let data = JSON.parse(atob(elem.data('list')));
     $('#dccid').val(data[val_html]?.dccid);
@@ -342,25 +362,60 @@ form fieldset div span{
                 <input name="gfaname" type="text" size="70" value="{GFANAME}">
             </div>
         </fieldset>
-        <fieldset class="sxt">
+        <fieldset class="nin">
              <div >
-                <label>Tanggal Pembelian</label>
+                <label>Tanggal Penerimaan</label>
                 <span>{original_startdate}</span>
             </div> 
         </fieldset>
-        <fieldset class="sxt">
+        <fieldset class="nin">
              <div >
                 <label>Status</label>
                 <span>{FXSTATUS}<input type="hidden" name="gfastatus" value="{GFASTATUS}"></span>
             </div> 
         </fieldset>
-        <fieldset class="sxt">
+	<fieldset class="sxt">
              <div >
-                <label>{{Kode PO}}</label>
-									<input name="kode_spbgb" type="text" value="{KODE_SPBGB}" {D_KODE_SPBGB}>
-            </div> 
+		<label>Nama Supplier</label>
+                <span>{VSUPP}</span>
+            </div>
         </fieldset>
-				<div class="clear clear-fix"></div>
+        <fieldset class="nin">
+             <div >
+		<label class="float-fix">{{Tanggal PO}}</label>
+                <input class="float" style="width: 75%; text-align: center;" type="text" name="tgl_po" id="tgl_po" value="{TGL_PO}" {D_TGL_PO}>
+                <span class="float fas fa-calendar-alt append" style="display: {VDISP_CAL_TGL_PO}" onClick="return showCalendar('tgl_po', 'dd-mm-y')"></span>
+            </div>
+        </fieldset>
+        <!-- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START -->
+	<fieldset class="hlf">
+            <div>
+		    <p>&nbsp;</p>
+            </div>
+        </fieldset>
+        <fieldset class="nin">
+            <div>
+                    <p>&nbsp;</p>
+            </div>
+        </fieldset>
+	<fieldset class="nin">
+            <div>
+                    <p>&nbsp;</p>
+            </div>
+        </fieldset>
+	<fieldset class="sxt">
+            <div>
+                    <p>&nbsp;</p>
+            </div>
+        </fieldset>
+        <fieldset class="nin">
+            <div>
+		<label>{{Kode PO}}</label>
+                <input name="kode_spbgb" type="text" value="{KODE_SPBGB}" {D_KODE_SPBGB}>
+            </div>
+        </fieldset>
+        <!-- FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END -->
+	<div class="clear clear-fix"></div>
         <fieldset class="sxt">
             <div>
                 <label>Nilai Awal</label>
@@ -432,10 +487,10 @@ form fieldset div span{
                 {dccid}
                 <input type="hidden" name="dccid" id="dccid" value="{dccid_val}">
             </div>
-						<div>
-								<label>Lokasi</label>
-								{VCOMBO_LOKASI}
-						</div>
+	    <div>
+		<label>Lokasi <font style="color: red;">*</font></label>
+		{VCOMBO_LOKASI}
+	    </div>
         </fieldset>
         <fieldset class="hlf">
             <div>
@@ -470,14 +525,14 @@ form fieldset div span{
         </fieldset>
          <fieldset class="fth">
             <div>
-                <label>Gedung</label>
+                <label>Gedung<font style="color: red;">*</font></label>
                 {VCOMBO_GEDUNG}
                 
             </div>
         </fieldset>
          <fieldset class="fth">
             <div>
-                <label>Lantai</label>
+                <label>Lantai<font style="color: red;">*</font></label>
                 {VCOMBO_LANTAI}
                 
             </div>

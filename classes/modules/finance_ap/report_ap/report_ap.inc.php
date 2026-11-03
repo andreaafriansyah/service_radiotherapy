@@ -251,6 +251,14 @@ class report_ap extends finance_ap
 		$sdate = $this->get_var('sdate',Date('d-m-Y'));
 		$edate = $this->get_var('edate',Date('d-m-Y'));
 		$vkode_supp = $this->get_var('kode_supp','');
+
+		$header_print = $this->temp_kop_surat($base);
+    		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+      			'header_print' => ($exc != 't') ? $header_print : '',
+      			'header_excel' => ($exc == 't') ? $header_excel : '',
+			'PERIODE' => 'Periode : '.$sdate.' s/d '.$edate,
+    		));
 		
 		$rs_supp = $base->dbQuery("SELECT nama_supp, kode_supp FROM mst_supplier");
 		$cb_supp = $rs_supp->getMenu2('kode_supp',$vkode_supp,true,false,1,'id="kode_supp"');
@@ -840,6 +848,13 @@ class report_ap extends finance_ap
 				$tpl = $base->_get_tpl('laporan_pengajuan_pembayaran_pbf_prn_2.html');
 		}
 
+		$header_print = $this->temp_kop_surat($base);
+    		$header_excel = $this->temp_kop_excel($base);
+    		$tpl->assign(array(
+      			'header_print' => ($exc != 't') ? $header_print : '',
+      			'header_excel' => ($exc == 't') ? $header_excel : '',
+    		));
+
 		$tpl->defineDynamicBlock('row');
 		$arr_tgl_awal = explode('-', $sdate);
 		$tgl_awal = $arr_tgl_awal[2].'-'.$arr_tgl_awal[1].'-'.$arr_tgl_awal[0];
@@ -1279,7 +1294,7 @@ class report_ap extends finance_ap
 		//if($this->S['userdata']->pid==1)$base->db->debug = true;
 		if($exc=='t')
 		{
-			$base->db->debug = true;
+			//$base->db->debug = true;
 			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=laporan_pembayaran_hutang.xls');
 			$tpl = $base->_get_tpl('laporan_pembayaran_hutang_xls.html');
@@ -1301,6 +1316,15 @@ class report_ap extends finance_ap
 		{
 			$tpl = $base->_get_tpl('laporan_pembayaran_hutang_prn.html');
 		}
+		
+		// add by man
+     		$header_print = $this->temp_kop_surat($base);
+     		$header_excel = $this->temp_kop_excel($base);
+     		$tpl->assign(array(
+        		'header_print' => ($this->get_var('prn')) ?  $header_print : '',
+        		'header_excel' => ($exc=='t') ? $header_excel : ''
+     		));
+		// end by man
 		
 		$tpl->defineDynamicBlock('row');
 		$arr_tgl_awal = explode('-', $sdate);
@@ -1736,6 +1760,16 @@ class report_ap extends finance_ap
 		} elseif($this->get_var('prn')) {
 			$tpl = $base->_get_tpl('laporan_pembayaran_hutang_sentra_prn.html');
 		}
+
+		// add by man
+     		$header_print = $this->temp_kop_surat($base);
+     		$header_excel = $this->temp_kop_excel($base);
+     		$tpl->assign(array(
+        		'header_print' => ($this->get_var('prn')) ?  $header_print : '',
+        		'header_excel' => ($exc=='t') ? $header_excel : ''
+     		));
+		// end by man
+
 
 		$tpl->defineDynamicBlock('row');
 		$tgl_awal = $d->iddate2isodate($sdate);

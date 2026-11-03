@@ -1590,7 +1590,7 @@ class paket extends kasir
 				{
 					$tgl_order[$row]	= $tgl_order[$row].' '.$jam_order[$row].':00';
 			
-					$hcid			= $base->dbgetone("SELECT hcid FROM paket_pasien WHERE ppid = ".$ppid[$row]);
+					$hcid			= $base->dbgetone("SELECT COALESCE(hcid, 0) FROM paket_pasien WHERE ppid = ".$ppid[$row]);
 					$periode_date	= $this->_get_tanggal_periode_tarif($base,$regpid,$tgl_order[$row]);			
 					//echo $periode_date.'<br>';
 					$sqd = "select COALESCE(ttid,1) from person where pid=".$doctor_id[$row];
@@ -1606,7 +1606,24 @@ class paket extends kasir
 						
 					// administrasi
 					if($bphid[$row]==1)
-					{			
+					{
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						// cek dulu apakah baris administrasi ini sudah ada (misal dari auto charge registrasi),
+						// supaya tidak membuat baris baru yang bikin dobel - cukup update baris yang sudah ada
+						$bprid_existing_admin = $base->dbgetone("SELECT bprid FROM bill_patient_row
+							WHERE regpid = ".$regpid." AND bphid = 1 AND bill_id = ".$item_id[$row]." AND
+									COALESCE(is_paket,false) IS NOT TRUE
+							ORDER BY bprid LIMIT 1");
+
+						if($bprid_existing_admin > 0)
+						{
+							$bprid[$row] = $bprid_existing_admin;
+							$bill_id = $item_id[$row];
+							$update_bpr_paket = true;
+						}
+						else
+						{
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 						$sql_tarif = "SELECT * 
 									FROM tarif_statis a, tarif_statis_group b 
 									WHERE a.tsid = b.tsid AND a.tsid = ".$item_id[$row]." AND b.fgid = ".$fgid." AND 
@@ -1651,6 +1668,9 @@ class paket extends kasir
 						
 						// update bill_patient_row menjadi paket
 						$update_bpr_paket = false;
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						}
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 					}
 					// end - administrasi
 									
@@ -1715,7 +1735,26 @@ class paket extends kasir
 					if($bphid[$row]==3)
 					{ 										
 						$did = $base->dbgetone("SELECT did FROM poly_tdk_sub WHERE ptsid = ".$ptsid[$row]);
-						
+
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						// cek dulu apakah tindakan ini sudah ada & belum masuk paket (misal dari auto charge registrasi),
+						// supaya tidak membuat baris baru yang bikin dobel - cukup update baris yang sudah ada
+						$ptid_existing = $base->dbgetone("SELECT t.ptid
+							FROM patient_tindakan t
+								JOIN bill_patient_row b ON b.bphid = 3 AND b.bill_id = t.ptid
+							WHERE t.regpid = ".$regpid." AND t.ptiid = ".$item_id[$row]." AND
+									t.doctor_id = ".$doctor_id[$row]." AND
+									COALESCE(b.is_paket,false) IS NOT TRUE
+							ORDER BY t.ptid LIMIT 1");
+
+						if($ptid_existing > 0)
+						{
+							$bill_id = $ptid_existing;
+							$update_bpr_paket = true;
+						}
+						else
+						{
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 						$sqh = "select pttid 
 								from poly_tdk_tarif 
 								where hcid=".$hcid." AND ptiid=".$item_id[$row]." AND fgid=".$fgid." and ttid=".$ttid." AND
@@ -1774,10 +1813,33 @@ class paket extends kasir
 						$rpt = $base->dbquery($spt);
 						$sql = $base->db->getInsertSQL($rpt,$rec);  
 						$ok = $base->dbquery($sql);
+
+						if ($ok)
+						{
+							$is_rad = $base->dbGetOne("SELECT is_rad FROM poly_tdk_list WHERE ptiid = ".$item_id[$row]);
+
+							if ($is_rad == 't')
+							{
+								$tgl_o       = date('Y-m-d H:i:s');
+								$vrom        = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+								$tdkname_rad = $base->dbGetOne("SELECT tdkname FROM poly_tdk_list WHERE ptiid = ".$item_id[$row]);
+								$doc_id_rad  = !empty($doctor_id[$row]) ? intval($doctor_id[$row]) : 'NULL';
+
+								$sql_rad = "INSERT INTO radiologi_order_mst
+												(romid, tgl_order, regpid, diag_klinik, tester_id, perujuk_id, no_photo, notes, source)
+											VALUES
+												({$vrom}, '{$tgl_o}', {$regpid}, '{$diagnosa}', {$doc_id_rad}, {$doc_id_rad},
+												{$newptid}, '{$tdkname_rad}', 'tindakan')";
+								$ok = $base->dbquery($sql_rad);
+							}
+						}
 						
 						// update bill_patient_row menjadi paket
 						$update_bpr_paket = true;
 						$bill_id = $newptid;
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] START
+						}
+						// FT-236555-TC98243-Ticket_Tarif_-_Automasi_admin_dan_konsul_didalam_Paket[AI] END
 					}
 					// end - tindakan
 					
@@ -2821,7 +2883,8 @@ class paket extends kasir
 				if($bphid[$row]==24)
 				{
 					$coaid_biaya_adm_ranap = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_ADM_INCOME_IP'");
-						
+					$ada_insert = false;
+
 					if($item_id[$row]==1) // administrasi rawat inap
 					{						
 						$rec['regpid']			= $regpid;
@@ -2847,8 +2910,14 @@ class paket extends kasir
 						$rec['ifirm_id']		= $ifirm_id;
 						
 						$sqli = $base->db->getInsertSQL($rs_bpr,$rec); 
-						
-						$ok = $base->dbquery($sqli);
+
+						$check_ada = $base->dbgetone("SELECT COUNT(regpid) FROM bill_patient_row WHERE bphid = 24 and regpid = $regpid
+                                                     		AND bill_id = 0");
+
+						if($check_ada == 0){
+							$ok = $base->dbquery($sqli);
+							$ada_insert = true;
+						}
 					}
 					
 					if($item_id[$row]==2) // materai
@@ -2876,14 +2945,21 @@ class paket extends kasir
 						$rec['ifirm_id']		= $ifirm_id;
 						
 						$sqli = $base->db->getInsertSQL($rs_bpr,$rec); 
-						
-						$ok = $base->dbquery($sqli);
+
+						$check_ada = $base->dbgetone("SELECT COUNT(regpid) FROM bill_patient_row WHERE bphid = 24 and regpid = $regpid
+                                                                AND bill_id = -1");
+						if($check_ada == 0) {
+							$ok = $base->dbquery($sqli);
+							$ada_insert = true;
+						}
 					}
 					
 					// update bill_patient_row menjadi paket
-					$bill_id = $rec['bill_id'];
-					$update_bpr_paket = true;
-					$bprid[$row] = $base->dbgetone("SELECT currval('bill_patient_row_bprid_seq')");
+					if($ada_insert){
+						$bill_id = $rec['bill_id'];
+						$update_bpr_paket = true;
+						$bprid[$row] = $base->dbgetone("SELECT currval('bill_patient_row_bprid_seq')");
+					}
 				}
 				// end - administrasi rawat inap
 			
@@ -3537,7 +3613,7 @@ class paket extends kasir
 	
 	function sub_daftar_paket_pasien_act($base) /*{{{*/
 	{	
-		//$base->db->debug = true;
+		#if($this->S['userdata']->pid == 1)$base->db->debug = true;
 		
 		$regpid = $this->get_var('regpid');
 		$add_prid = $this->get_var('add_prid');
@@ -3599,7 +3675,7 @@ class paket extends kasir
 		
 
 		 $cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $add_prid");
-          if($cek_order != ''){
+          if($cek_order != '' && 1==2 /*BG-201991 FMR sesuai koordinasi dengan mas Ari meski ada paket yg sama di registrasi sebelumnya harusnya bisa di tambahkan di registrasi sekarang*/){
                         die('<script language="javascript">
 					alert("Paket yang sama sudah ada untuk registrasi ini.");
 					window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');

@@ -14,8 +14,14 @@
         NewWindow('?mod=janji_operasi_nh&cmd=regpatient_ok_list&poid='+poid+'&pid='+pid+'&{SID}', 'cari registrasi pasien janji', 800, 500, 'yes');
     }
 
-    function cancel_janji(pradid)
+    function cancel_janji(pradid, schedule_number)
     {
+	if(schedule_number != 0 || schedule_number != '0'){
+		alert('Gagal Hapus Perjanjian! Silahkan Hapus lewat Mosaiq.');
+                window.location.reload();
+		return false;
+	}
+
         if(confirm("Anda yakin akan membatalkan perjanjian ini ?"))
         {
             $.post("?mod=janji_rdt_nh&cmd=cancel_janji",{ppkid:pradid},function(data){

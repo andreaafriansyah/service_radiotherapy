@@ -1,18 +1,12 @@
 <!-- start ar_company_bill_list.html -->
 <div >
-<h1>{LIST_OF_AR}</h1>
-<table>
-	<tr>
-		<td>Periode Tanggal</td>
-		<td> : {DATE_START} - {DATE_END}</td>
-	</tr>
-	<tr>
-		<td>{NAMA_PERUSAHAAN}</td>
-		<td> : {VNAMA_PERUSAHAAN}</td>
-	</tr>
-</table>
-<br/>
-<table width="100%"    id="table" >
+<div style="font-family: 'Tw Cen MT', sans-serif;">
+        {header_excel}
+        <div style="font-size:13pt;margin-bottom:0.3rem;font-weight: bold;">{LIST_OF_AR}</div>
+        <div style="font-size:11pt;margin-bottom:0.3rem;">Periode: {DATE_START} - {DATE_END}</div>
+	<div style="font-size:11pt;margin-bottom:0.5rem;">{NAMA_PERUSAHAAN}: {VNAMA_PERUSAHAAN}</div>
+</div>
+<table width="100%"    id="table" style="font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important;">
 	<tr>
       		<th align="center" />{NO}</td>
       		<th align="center">{NAMA_PASIEN}</th>

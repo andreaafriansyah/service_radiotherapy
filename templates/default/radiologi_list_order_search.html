@@ -29,6 +29,9 @@
 		$('#doc_id').select2({
 			dropdownPosition: 'below',
 		});
+        $('#group_rad').select2({
+			dropdownPosition: 'below',
+		});
 	});
 </script>
 
@@ -135,7 +138,7 @@
                     {CBTYPE_REG}
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <div>
                     <label>{{Group Penjamin}}</label>
                     {CBFG}
@@ -145,6 +148,12 @@
                 <div>
                     <label>{{Dokter}}</label>
                     {CB_DOC}
+                </div>
+            </fieldset>
+             <fieldset class="sxt">
+                <div>
+                    <label>{{Group Parameter}}</label>
+                    {CB_GROUP_RAD}
                 </div>
             </fieldset>
         </div>

@@ -46,8 +46,10 @@
                 if(document.getElementById('total').value == ''){
                         document.getElementById('total').value = 0;
                 }
-                window.opener.document.getElementById('myretur'+kode_po).innerHTML = entryFormatMoneyFloat_val(document.getElementById('total').value);
-                window.opener.document.getElementById('retur'+kode_po).value = document.getElementById('total').value;
+                window.opener.document.getElementById('myretur'+kode_po).innerHTML = entryFormatMoneyFloat_val(Math.round(document.getElementById('total').value));
+                // window.opener.document.getElementById('retur'+kode_po).value = Math.round(document.getElementById('total').value);
+		window.opener.document.getElementById('retur'+kode_po).value = document.getElementById('total').value;
+			//console.log(Math.round(document.getElementById('total').value));
                 //window.opener.MWJ_findObj('myretur').innerHTML = document.getElementById('total').value;
                 //window.opener.MWJ_findObj('retur').value = document.getElementById('total').value;
                 //window.opener.MWJ_findObj('myretid[]').innerHTML = document.getElementById('retid[]').value;

@@ -72,6 +72,8 @@
 				$(this).prop('outerHTML', $(this).val());
 			});
 
+					    // 🔥 HAPUS select2 dulu (penting!)
+    $('.select2-container').remove();
 			window.print();
 		}
 		$(document).ready(function () {
@@ -210,9 +212,15 @@
 	var is_read_only = '{IS_FINAL}';
 
 	var data_jason = '{MYJSON}';
+	data_jason = data_jason.replace(/\n/g,"\\n");
+	data_jason = data_jason.replace("\b","\\b");
+	//data_jason = data_jason.replace("\r","\\r");
+	data_jason = data_jason.replace(/\r/g,"\\r");
+	//data_jason = data_jason.replace("\t","\\t");
+	data_jason = data_jason.replace(/\t/g,"\\t");
 	var myjson = data_jason.replace(/\r\n|\r|\n/g, '<br />');
-	myjson = myjson.replace(/\t/g, '\\t');
 	var arr_select = [];
+	var iform = '{IFORM}';
 
 </script>
 <!--<script src="{RELPATH}/modules/patient/patient_medical_document/custom_print.js?rnd={RND}"></script> -->

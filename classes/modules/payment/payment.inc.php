@@ -1351,7 +1351,7 @@ class payment extends modules
 					'vno_tagihan'  => $rs_inv->fields['no_tukar_faktur'],
 					'ket'  => $rs_inv->fields['mynote'],
 					'due_date'  => $rs_inv->fields['duedate'],
-					'myamount'  => $this->format_money($base,$rs_inv->fields['myamount_curr']),
+					'myamount'  => $this->format_money($base,$rs_inv->fields['myamount_curr'], false, 2),
 							
 					'sisa'  => $this->format_money($base,($rs_inv->fields['myamount_curr']-$rs_inv->fields['total_payment_curr']) * $curr_rate_ori),
 					'sisa2'  => round($rs_inv->fields['myamount_curr']-$rs_inv->fields['total_payment_curr']),
@@ -1388,6 +1388,7 @@ class payment extends modules
     $sql = "SELECT  coacode||' '||coaname AS coaname,coaid
         FROM  gl_coa
         WHERE (substr(coacode,1,1)::INTEGER IN ({$head_coa_al})) AND allow_post='t' OR coaid IN ($coaid_al_harcode_config)
+	AND is_valid IS TRUE AND is_del IS NOT TRUE
         ORDER BY coacode";
     $rs_coa_al = $base->dbQuery($sql); 
 

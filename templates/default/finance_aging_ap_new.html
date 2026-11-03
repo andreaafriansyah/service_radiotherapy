@@ -10,6 +10,20 @@
 		frm.submit();
 	}
 
+	function checkForm(f)
+	{
+		if($("#coaid_ap").val() == "")
+		{
+			alert("Silakan pilih COA terlebih dahulu.");
+			return false;
+		}
+		var submitBtn = document.querySelector('input[type="submit"]');
+		var originalValue = submitBtn.value;
+		submitBtn.value = 'Please Wait...';
+		submitBtn.disabled = true;
+		return true;
+	}
+
 	$( document ).ready(function() {
 		$("select[name='coaid_ap']").select2();
 		$("select[name='coid']").select2();
@@ -35,7 +49,7 @@
 
 <div class="general-container">
 
-	<form name="frm" id="frm" action="?mod=finance_ap&cmd=aging_ap&from={FROM}" method="post" class="forms">
+	<form name="frm" id="frm" action="?mod=finance_ap&cmd=aging_ap&from={FROM}" method="post" class="forms" onsubmit="return checkForm(this);">
 		<header>Filter {TITLE_FROM}</header>
 		<div class="padding-10 form-bg">
 			<fieldset class="sxt">
@@ -62,11 +76,20 @@
 					<label>Mata Uang</label>
 					{VCURRENCY}
 				</div>
+				<div>
+					<label>Sumber Data</label>
+					<select name="jenis_report" id="jenis_report" class="form-control">
+						{SELECT_OPTION_CACHE}
+						<option value="old" {JENIS_SELECTED}>Real Time</option>
+					</select>
+				</div>
 			</fieldset>
 		</div>
 		<footer>
 			<div class="left"><input class="btn btn-default" type="button" name="xls" value="Ekspor Ke Excel" class="button" 
-			onclick="window.location.href='print.php?mod=finance_ap_noheader&xls=t&print_plain=y&__submenu=1&cmd=aging_ap&from={FROM}&sdate='+frm.sdate.value+'&coid='+frm.coid.value+'&{SID}&coaid_ap='+frm.coaid_ap.value"></div>
+			<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			onclick="window.location.href='print.php?mod=finance_ap_noheader&xls=t&print_plain=y&__submenu=1&cmd=aging_ap&from={FROM}&sdate='+frm.sdate.value+'&coid='+frm.coid.value+'&{SID}&coaid_ap='+frm.coaid_ap.value+'&gcid='+frm.gcid.value+'&jenis_report='+frm.jenis_report.value"></div>
+			<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
 			<input class="btn btn-primary" type="submit" value="Submit" class="button" />
 		</footer>
 	</form>
@@ -84,7 +107,14 @@
 		  <th rowspan="2">NO PO</th>
 		  <th width="1%" rowspan="2">{TGL_TERIMA}</th>
 		  <th width="1%" rowspan="2">TGL JATUH TEMPO</th>
-		  <th rowspan="2">JUMLAH UANG</th>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+		  <th rowspan="2">JUMLAH INVOICE</th>
+		  <th rowspan="2">PPN</th>
+		  <th rowspan="2">PPH</th>
+		  <th rowspan="2">NET INVOICE</th>
+		  <th rowspan="2">PEMBAYARAN PARTIAL</th>
+		  <th rowspan="2">OUTSTANDING AP</th>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
       <th rowspan="2">Mata Uang</th>
       <th rowspan="2">Kurs Mata Uang</th>
       <th rowspan="2">JUMLAH UANG ASING</th>
@@ -113,6 +143,13 @@
 			<td nowrap="nowrap">{pocode}</td>
 			<td nowrap>{mydate}</td>
 			<td nowrap>{duedate}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			<td align="right" nowrap="nowrap">{jumlah_invoice}</td>
+			<td align="right" nowrap="nowrap">{ppn}</td>
+			<td align="right" nowrap="nowrap">{pph}</td>
+			<td align="right" nowrap="nowrap">{net_invoice}</td>
+			<td align="right" nowrap="nowrap">{bayar_partial}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
 			<td align="right" nowrap="nowrap">{myamount}</td>
       <td align="center" nowrap="nowrap">{vcurrency}</td>
       <td align="center" nowrap="nowrap">{vcurrency_rate}</td>
@@ -125,12 +162,18 @@
 			<td align="right" nowrap>{up5}</td>
 	 	</tr>		
 <!-- END DYNAMIC BLOCK: anak -->
-		<tr> 
+		<tr>
 			<td align="right" colspan="3" class="label">{coname}</td>
 			<td align="right" class="label">Limit  {jml_mylimit}</td>
-			<td align="right" class="label" nowrap> Sisa Limit  {jml_sisa}</td>
-			<td align="right" class="label" nowrap colspan="3">Total</td>
-			<td align="right" class="label" nowrap colspan="2">{jml_myamount}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			<td align="right" class="label" nowrap colspan="5">Total</td>
+			<td align="right" class="label" nowrap>{jml_jumlah_invoice}</td>
+			<td align="right" class="label" nowrap>{jml_ppn}</td>
+			<td align="right" class="label" nowrap>{jml_pph}</td>
+			<td align="right" class="label" nowrap>{jml_net_invoice}</td>
+			<td align="right" class="label" nowrap>{jml_bayar_partial}</td>
+			<td align="right" class="label" nowrap>{jml_myamount}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
       <td>&nbsp;</td>
       <td>&nbsp;</td>
       <td>&nbsp;</td>
@@ -144,8 +187,15 @@
 <!-- END DYNAMIC BLOCK: row -->
 		</tbody>
 		<tfoot>
-		<tr> 
-			<td align="right" colspan="7">TOTAL</td>
+		<tr>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START -->
+			<td align="right" colspan="9">TOTAL</td>
+			<td align="right" nowrap>{ttl_jumlah_invoice}</td>
+			<td align="right" nowrap>{ttl_ppn}</td>
+			<td align="right" nowrap>{ttl_pph}</td>
+			<td align="right" nowrap>{ttl_net_invoice}</td>
+			<td align="right" nowrap>{ttl_bayar_partial}</td>
+<!-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END -->
 			<td align="right" nowrap>{ttl_myamount}</td>
       <td>&nbsp;</td>
       <td>&nbsp;</td>

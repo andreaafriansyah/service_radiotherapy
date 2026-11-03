@@ -651,6 +651,10 @@ class Laboratory extends Patient
 		$sql_delete[] = "DELETE FROM laboratory_order_chem WHERE locid='$locid'";
 		$sql_delete[] = "DELETE FROM laboratory_order_chem_detail WHERE locid='$locid'";
 		$sql_delete[] = "DELETE FROM note_patient WHERE locid='$locid'";
+
+		# delete juga form FORMULIR PERMINTAAN PEMERIKSAAN PATOLOGI ANATOMI nya
+		$sql_delete[] = "INSERT INTO askep_data_list_backup SELECT *, 'Automatic Delete By System: Terhapus karena order lab dihapus.' AS delete_note, $user_id AS delete_id, 'NOW()' AS delete_time FROM askep_data_list WHERE regpid = $regpid AND locid = $locid";
+		$sql_delete[] = "DELETE FROM askep_data_list WHERE regpid = $regpid AND locid = $locid";
 		
 		$base->kcfg['soft_error'] = true;
 		$base->db->BeginTrans();
@@ -2136,10 +2140,13 @@ class Laboratory extends Patient
 		if($cek_ada_konfirmasi == 'f')
 		{
 			$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-			if($sysmex_mode == 't')
+			// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] START
+			$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid = $locid");
+			if($sysmex_mode == 't' && $is_pa != 't')
+			// BG-233157-TC96654-lab_pa_masuk_ke_cari_hasil[AI] END
 			{
 				$this->_write_sysmax_file($base, $locid, 'NW');
-			}	
+			}
 		}
 		if($this->get_var('from')=='lab')
 		{

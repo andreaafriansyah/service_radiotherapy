@@ -106,7 +106,7 @@ $(document).ready(function() {
                 <input class="btn btn-default" type="button" name="excel"  value="Ekspor Ke Excel" onclick="save_to_excel()"/>
                 <input class="btn btn-default" type="button" name="print"  value="Print" onclick="printPreview()"/>
             </div>
-            <input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" />
+	    <input class="btn btn-primary" type="submit" name="doList" value="{Lihat}" onclick="this.form.submit();" />
         </footer>
     </form>
 

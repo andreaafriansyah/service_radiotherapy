@@ -457,10 +457,10 @@
                                 </span>
                             </li>
 													  <li>
-                                <span onclick="NewWindow('?mod=verifikasi_bpjs&cmd=resume_cppt&regpid={REGPID}&MYSID','resume_cppt',1400,600,'yes');">
+                                <!--span onclick="NewWindow('?mod=verifikasi_bpjs&cmd=resume_cppt&regpid={REGPID}&MYSID','resume_cppt',1400,600,'yes');">
                                     <i class="fa fa-edit" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
                                     <b>Resume Medis</b>
-                                </span>
+                                </span -->
                             </li>
                             <li>
                                 <span onclick="edit_sep('{REGPID}');">
@@ -562,6 +562,7 @@
             popFullScreen2('index.php?mod=eklaim_nh&cmd=eclaim_pull_data&tgl1='+tgl1+'&tgl2='+tgl2+'&tipe='+tipe);
             return false;
         });
+
         $('.send-klaim').click(function(){
             var noka = $(this).attr('data-noka');
             var sep = $(this).attr('data-sep');

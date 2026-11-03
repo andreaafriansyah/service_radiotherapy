@@ -17,19 +17,12 @@
     </ul>
 </div>
 <div id="previews">
-    <div id="lhd" style="margin-top: -5px;">
-        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 95px;"></div>
-        <div class="ttl" style="margin-left: 10px ; margin-top: 10px">
-            <span class="nme">{RSNAME}</span>
-            <span>{RSADDR}</span>
-            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
-            <span>{RSCITY} - {RSPROV}</span>
-        </div>
-    </div>
+	{header_print}
 </div>
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 <div id="previews">
     <h2 class="bdr">
+	    {header_excel} <br/>
         {TITLE}
         <span>Periode : {VTG1} S/D {VTG2}</span>
    </h2>
@@ -45,12 +38,15 @@
                 <th>Penjamin Tambahan</th>
 								<th>Tipe Jaminann</th>
                 <th>Tipe Jaminan Tambahan</th>
+                <th>Tipe Sales</th>
+                <th>Tipe Sales Jaminan Tambahan</th>
                 <th>No. SEP</th>
 								<th>Dokter DPJP</th>
                 <th>Department</th>
                 <th>Jml Visit</th>
 								<th>Tgl Masuk</th>
                 <th>Tgl Keluar</th>
+		<!--th>Tgl Pembayaran</th-->
                 <th>adm</th>
                 <th>alat</th>
                 <th>tdk</th>
@@ -80,7 +76,8 @@
                 <th>transfer</th>
                 <th>cash</th>
                 <th>dp</th>
-								<th>multipayment</th>
+		<th>multipayment</th>
+		<th>payment rounding</th>
                 <th>credit_bca</th>
                 <th>credit_bri</th>
                 <th>credit_cimb</th>
@@ -102,12 +99,15 @@
         <td>{VPENJAMIN_TAMBAHAN}</td>
 				<td>{VGRUP}</td>
         <td>{VGRUP_TAMBAHAN}</td>
+        <td>{VSALES_TYPE}</td>
+        <td>{VSALES_TYPE_TAMBAHAN}</td>
         <td>{VNO_SEP}</td>
 				<td>{VDOKTER}</td>
         <td>{VDEPT}</td>
         <td>{VTOT_VISIT}</td>
 				<td>{VTGL_MASUK}</td>
         <td>{VTGL_KELUAR}</td>
+	<!--td>{VTGL_PEMBAYARAN}</td-->
 				<td>{adm}</td>
 				<td>{alat}</td>
 				<td>{tdk}</td>
@@ -138,6 +138,7 @@
 				<td>{cash}</td>
 				<td>{dp}</td>
 				<td>{multipayment}</td>
+				<td>{rounding_akhir}</td>
 				<td>{credit_bca}</td>
 				<td>{credit_bri}</td>
 				<td>{credit_cimb}</td>
@@ -151,7 +152,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="label" colspan="14" align="right"><b>Total</b></td>
+                <td class="label" colspan="15" align="right"><b>Total</b></td>
                 <td class="label"><b>{tot_adm}</b></td>
                 <td class="label"><b>{tot_alat}</b></td>
                 <td class="label"><b>{tot_tdk}</b></td>
@@ -181,7 +182,8 @@
                 <td class="label"><b>{tot_transfer}</b></td>
                 <td class="label"><b>{tot_cash}</b></td>
                 <td class="label"><b>{tot_dp}</b></td>
-								<td class="label"><b>{tot_multipayment}</b></td>
+		<td class="label"><b>{tot_multipayment}</b></td>
+		<td class="label"><b>{tot_rounding_akhir}</b></td>
                 <td class="label"><b>{tot_credit_bca}</b></td>
                 <td class="label"><b>{tot_credit_bri}</b></td>
                 <td class="label"><b>{tot_credit_cimb}</b></td>

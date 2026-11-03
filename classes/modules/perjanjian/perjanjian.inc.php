@@ -483,19 +483,23 @@ function _janji_ok($base,&$tpl) {
         $rs_dr_ri 	= $base->dbquery("SELECT nama,pid FROM list_dokter WHERE is_discharged='f' ORDER BY nama");
         $cb_dr_ri  = $rs_dr_ri->getmenu2('doc_id_ri',$doc_id_ri,true,false,0,'id="doc_id_ri" class="textbox" ');
 
+		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+
 		LoadClass('modules.konsolidasi');
 		$console = new konsolidasi($base);
-		
-		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
-		$site_initial = $this->get_var('site_initial', $initial_site, 'txt');
-		$site_sid = $this->get_var('site_sid', null, 'int');
-
-		$is_get_from_console = true;
-		if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
-			$is_get_from_console = false;
+		if($use_konsol == 't'){
+			$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+			$site_initial = $this->get_var('site_initial', $initial_site, 'txt');
+			$site_sid = $this->get_var('site_sid', null, 'int');
+	
+			$is_get_from_console = true;
+			if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
+				$is_get_from_console = false;
+			}
+	
+			$console->Q['sid'] = $site_sid;
 		}
-
-		$console->Q['sid'] = $site_sid;
+		
 		
         
         $tpl->assign(array(
@@ -1507,7 +1511,7 @@ function _janji_ok($base,&$tpl) {
 	$rs_cbrd = $base->dbquery($sql_cbrd);				
 	$cmbdokter_radioterapi = $rs_cbrd->getmenu2('docrdt_id',$docrdt_id,true,false,0,'class="textbox"');
 
-	$tgl_order = $this->get_var('arr_tgl_order');
+	$tgl_order = $this->get_var('arr_tgl_order', date('Y-m-d'), 'txt');
 
 	// Ubah ke timestamp
 	//$timestamp = strtotime($tgl_order_awal);
@@ -2721,7 +2725,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-//		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 		$site_initial = $this->get_var('site', $initial_site, 'txt');
@@ -2731,7 +2735,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 		if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
 			$is_get_from_console = false;
 		}
-		
+
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
     	$lay = $this->get_var('lay');
@@ -2749,6 +2753,38 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 		$notes_awal = $this->get_var('notes_awal');
 		$this->myprint_r($this->P);
 		#die($this->get_var('lay'));
+		#
+
+		$doc_id = $this->get_var('ddoctor_id',$this->P['doc_id']);
+                $dsid = $this->get_var('ddsid');
+
+		if ($is_get_from_console == false AND $doc_id != '') {
+			$check_cuti_sql = $base->dbquery("select duid, pid_change from doctor_unschedule where pid = $doc_id and
+				mulai::date <= '".$tgl_janji."' and akhir::date >= '".$tgl_janji."'");
+			if(!empty($check_cuti_sql->fields['duid'])) {
+				if(!empty($check_cuti_sql->fields['pid_change'])) {
+					$doc_change = $check_cuti_sql->fields['pid_change'];
+				} else {
+					$message = 'Dokter Sedang Cuti!';
+					die("<script type='text/javascript'>alert('{$message}');history.back(-1);</script>");
+				}
+			}
+		}
+
+		if ($is_get_from_console == false AND $doc_id != '') {
+			$tgl_formatted = date('Y-m-d', strtotime($tgl_janji));
+			$check_libur =  $base->dbquery("SELECT tmid, event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = '".$tgl_formatted."' ");
+
+			if(!empty($check_libur->fields['tmid'])) {
+				$nama_libur = $check_libur->fields['event']; 
+        		$message = "Mohon maaf, tidak dapat membuat perjanjian pada tanggal tersebut karena hari libur nasional ({$nama_libur}). Silakan pilih tanggal lain.";
+
+        		$message_escaped = addslashes($message);
+				die("<script type='text/javascript'>alert('{$message_escaped}');history.back(-1);</script>");
+			}
+		
+		}
+
 		if ($peid == '' && $is_get_from_console == false)
 		{
 			$data['peid'] = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
@@ -2817,7 +2853,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 		$data['date_birth']   =$date_birth;
 		$data['nama_kantor']  =$this->get_var('ktr');
 		$data['did']		  =$this->get_var('ddid');
-		$data['doctor_id']	  =$this->get_var('ddoctor_id',$this->P['doc_id']);
+		$data['doctor_id']	  = $check_cuti_sql->fields['duid'] != 0 ? $doc_change : $this->get_var('ddoctor_id',$this->P['doc_id']);
 		$data['telp']		  =$this->get_var('tlp1');
 		$data['create_id']	  =$_SESSION['userdata']->pid;
 		$data['dsid']		  =$this->get_var('ddsid')==''?'null':$this->get_var('ddsid');
@@ -4476,8 +4512,10 @@ function convert_to_timestamptz($tgl)
                 extract($this->Q);
                 if(!$tahun) $tahun = date('Y');
 
+		$endYear   = date('Y') + 1;
+
                 $listTahun = array();
-                for($i = 2022 ; $i <= date('Y'); $i++){
+                for($i = 2022 ; $i <= $endYear; $i++){
     						$listTahun[$i] = $i;
 								}
                 $selectTahun = "<select name = 'tahun'>";
@@ -4569,7 +4607,7 @@ function _list_tanggal_merah($tahun, &$tpl) {
 
         }
 	
-				function sub_reschedule_janji($base){
+	function sub_reschedule_janji($base){
             //$base->db->debug=true;
             $peid = $this->get_var('peid');
 						$lay = $this->get_var('lay');
@@ -4734,6 +4772,742 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 //die($this->P['simpan']);
                 die('<script>window.opener.location.reload();window.close()</script>');
         }
+
+		function normalizePhone($phone) {
+			// Hilangkan spasi, strip, titik, dsb.
+			$phone = preg_replace('/[^0-9\+]/', '', $phone);
+
+			// Jika ada prefix +62
+			if (substr($phone, 0, 3) === '+62') {
+				$phone = '62' . substr($phone, 3);
+			}
+			// Jika mulai dengan 0
+			elseif (substr($phone, 0, 1) === '0') {
+				$phone = '62' . substr($phone, 1);
+			}
+			// Jika sudah mulai dengan 62 (biarkan saja)
+			elseif (substr($phone, 0, 2) === '62') {
+				$phone = $phone;
+			}
+			// Jika tidak sesuai format apapun → fallback (opsional)
+			else {
+				$phone = '62' . $phone;
+			}
+
+			return $phone;
+		}
+
+
+		function sub_send_api_reminder_perjanjian($base){
+
+			//$base->db->debug = false;
+			session_start();
+			header('Content-Type: application/json');
+
+			// =========================
+			// Query Data
+			// =========================
+			$sql = "
+				SELECT 
+					pj.kode_booking,
+					pj.kode_booking_jkn,
+					pj.nama AS nama_pasien,
+					CASE WHEN pj.pid = 0 THEN pj.mobile_nr ELSE p.mobile_nr1 END AS phone,	
+					pj.tgl_janji,
+					d.name_formal AS poli,
+					dds.name_real AS dokter,
+					(CASE 
+						WHEN pj.ifirm_id != 0 
+						THEN firm.ifirm_name 
+						ELSE 'UMUM' 
+					END) AS penjamin
+				FROM perjanjian pj
+				JOIN person p ON p.pid=pj.pid
+				JOIN doctor_schedule ds ON ds.dsid=pj.dsid
+				JOIN department d ON d.did=ds.did
+				JOIN person dds ON dds.pid=ds.pid
+				LEFT JOIN insurance_firm firm 
+					ON firm.ifirm_id=pj.ifirm_id
+				WHERE pj.tgl_janji::date IN
+				(
+					CURRENT_DATE+INTERVAL '1 day'
+				)
+				AND p.mobile_nr1 IS NOT NULL
+				AND pj.kode_booking_jkn IS NULL AND COALESCE(pj.ifirm_id, 0) != 1000	
+			";
+
+			$rs = $base->dbQuery($sql);
+
+			if(!$rs || $rs->EOF){
+				die(json_encode([
+					'status'=>'success',
+					'message'=>'Tidak ada data'
+				]));
+			}
+
+			// =========================
+			// Config API
+			// =========================
+			$access_key = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_key_vendor' ");
+			$api_url = "https://sentramedika-api.diginect.id/teramedik/reminder-pasien";
+			$api_key = $access_key;
+			$rsid    = "216";
+
+			$results=[];
+
+			while(!$rs->EOF){
+
+				$kode_booking = $rs->fields['kode_booking_jkn']
+					? $rs->fields['kode_booking_jkn']
+					: $rs->fields['kode_booking'];
+
+				// Format tanggal Indo
+				$tgl = strtotime($rs->fields['tgl_janji']);
+				$tanggal_konsultasi = date('d-m-Y',$tgl);
+				$waktu_konsultasi   = date('H:i',$tgl).' WIB';
+
+				// =========================
+				// Payload
+				// =========================
+				$payload = [
+					"to" => $this->normalizePhone($rs->fields['phone']),
+					"nama_pasien" => $rs->fields['nama_pasien'],
+					"rumah_sakit" => "RS Sentra Medika Cibinong",
+					"poliklinik" => $rs->fields['poli'],
+					"nama_dokter" => $rs->fields['dokter'],
+					"tanggal_konsultasi" => $tanggal_konsultasi,
+					"waktu_konsultasi" => $waktu_konsultasi,
+					"jenis_pembayaran" => $rs->fields['penjamin'],
+					"kode_booking" => $kode_booking,
+					"rsid" => $rsid
+				];
+
+				// =========================
+				// INSERT LOG AWAL
+				// =========================
+				$sql_log="
+					INSERT INTO booking_log
+					(
+						rsid,
+						booking_code,
+						request_payload,
+						reminder_status,
+						created_at
+					)
+					VALUES
+					(
+						'$rsid',
+						'$kode_booking',
+						'".pg_escape_string(json_encode($payload))."'::jsonb,
+						'proses',
+						NOW()
+					)
+				";
+
+				$base->dbQuery($sql_log);
+
+				// =========================
+				// CURL SEND
+				// =========================
+				$ch = curl_init();
+
+                                curl_setopt_array($ch,[
+                                        CURLOPT_URL=>$api_url,
+                                        CURLOPT_POST=>true,
+                                        CURLOPT_RETURNTRANSFER=>true,
+                                        CURLOPT_HTTPHEADER=>[
+                                                "Content-Type: application/json",
+                                                "x-access-key: $api_key"
+                                        ],
+                                        CURLOPT_POSTFIELDS=>json_encode($payload)
+                                ]);
+
+                                $resp = curl_exec($ch);
+                                $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                                $curl_error = curl_error($ch);
+                                curl_close($ch);
+
+                                $status = ($http==200)?'sukses':'gagal';
+
+                                // =========================
+                                // UPDATE RESPONSE LOG
+                                // =========================
+
+                                //var_dump($http, $resp); exit;
+
+                                $status = ($http==200)?'sukses':'gagal';
+
+                                if ($resp === false || empty($resp)) {
+                                        $safe_resp = json_encode([
+                                                "error" => $curl_error ?: "Empty response",
+                                                "http_code" => $http
+                                        ]);
+                                } else {
+                                        $decoded = json_decode($resp, true);
+                                        if (json_last_error() === JSON_ERROR_NONE) {
+                                                $safe_resp = $resp; // sudah valid json
+                                        } else {
+                                                $safe_resp = json_encode([
+                                                        "raw_response" => $resp,
+                                                        "note" => "invalid json from API"
+                                                ]);
+                                        }
+                                }
+
+                                $sql_up="UPDATE booking_log
+                                        SET
+                                        response_data='".pg_escape_string($safe_resp)."'::jsonb,
+                                        reminder_status='$status',
+                                        updated_at=NOW()
+                                        WHERE booking_code='$kode_booking'";
+
+                                $base->dbQuery($sql_up);
+
+                                $results[]=[
+                                        'booking_code'=>$kode_booking,
+                                        'status'=>$status
+                                ];
+
+                                $rs->MoveNext();
+                        }	
+
+			echo json_encode([
+				'status'=>'done',
+				'mode'=>$mode,
+				'results'=>$results
+			]);
+			exit;
+		}
+
+		function sub_rencana_kontrol_non_jkn_add($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+			$regpid = intval($this->get_var('regpid'));
+			if (!$regpid) die("<script>alert('Parameter regpid tidak valid.');window.close();</script>");
+
+			$data_reg = $base->dbQuery("
+				SELECT a.doctor_id, a.ifirm_id, a.reg_date, a.pid, a.is_inpatient,
+					b.name_real AS doctor_name,
+					format_rm(a.pid) AS no_rm,
+					c.name_real AS nama_pasien,
+					d.did, d.name_formal AS dept_name
+				FROM regpatient a
+				LEFT JOIN person b ON a.doctor_id = b.pid
+				LEFT JOIN person c ON a.pid = c.pid
+				LEFT JOIN department d ON a.current_dept_nr = d.did
+				WHERE a.regpid = $regpid
+			");
+
+			if ($data_reg->EOF) die("<script>alert('Data registrasi tidak ditemukan.');window.close();</script>");
+
+			$doctor_id   = $data_reg->fields['doctor_id'];
+			$ifirm_id    = $data_reg->fields['ifirm_id'];
+			$reg_date    = $data_reg->fields['reg_date'];
+			$pid         = $data_reg->fields['pid'];
+			$doctor_name = $data_reg->fields['doctor_name'];
+			$no_rm       = $data_reg->fields['no_rm'];
+			$nama_pasien = $data_reg->fields['nama_pasien'];
+			$did         = $data_reg->fields['did'];
+			$dept_name   = $data_reg->fields['dept_name'];
+			$is_inpatient = ($data_reg->fields['is_inpatient'] === 't');
+
+			$min_days = intval($base->dbGetOne("SELECT COALESCE(data,'5') FROM configs_rs WHERE confname = 'rk_non_jkn_min_days'"));
+			if ($min_days < 1) $min_days = 5;
+
+			$tgl_min     = date('Y-m-d', strtotime("+{$min_days} days", strtotime($reg_date)));
+			$tgl_min_fmt = date('d-m-Y', strtotime($tgl_min));
+
+			// -- QUERY DIPERBAIKI --
+			// weekday: 1=Senin s/d 7=Minggu → cocok dengan EXTRACT(ISODOW FROM date)
+			// maks_pasien_perjanjian = 0 artinya unlimited (tidak ada batasan)
+			// jam dibangun dari start_hour + start_minute
+
+			if ($is_inpatient) {
+				// Pasien rawat inap: departemen dipilih dari master data (yang punya jadwal VIP)
+				$dept_rs = $base->dbQuery("
+					SELECT DISTINCT d.did, d.name_formal
+					FROM department d
+					JOIN doctor_schedule ds ON ds.did = d.did
+					WHERE ds.is_vip IS TRUE
+					ORDER BY d.name_formal
+				");
+				$dept_options = '<option value=""> -- Pilih Poli / Departemen --</option>';
+				while (!$dept_rs->EOF) {
+					$dept_options .= '<option value="' . $dept_rs->fields['did'] . '">' . htmlspecialchars($dept_rs->fields['name_formal']) . '</option>';
+					$dept_rs->MoveNext();
+				}
+				$doctor_options  = '<option value=""> -- Pilih Dokter (pilih dept dulu) --</option>';
+				$vonchange_dept  = 'loadDoctorsByDept();';
+				$vis_inpatient_js = 'true';
+				$dsid            = '';
+				$slot_info       = '<span style="color:#888;">Silakan pilih Poli / Departemen dan Dokter terlebih dahulu.</span>';
+				$dis_submit      = 'none';
+			} else {
+				// Pasien rawat jalan: departemen dan dokter sudah fix dari registrasi
+				$dept_options = '<option value=""> -- Pilih Poli / Departemen --</option>';
+				$dept_options .= '<option value="' . $did . '" selected>' . htmlspecialchars($dept_name) . '</option>';
+				$doctor_options = '<option value=""> -- Pilih Dokter --</option>';
+				$doctor_options .= '<option value="' . $doctor_id . '" selected>' . htmlspecialchars($doctor_name) . '</option>';
+				$vonchange_dept  = 'cekSlotNonJkn();';
+				$vis_inpatient_js = 'false';
+
+				// Cari jadwal awal untuk tanggal minimum
+				$jadwal = $base->dbQuery("
+					SELECT a.dsid,
+						LPAD(a.start_hour::text, 2, '0') || ':' || LPAD(a.start_minute::text, 2, '0') AS jam_mulai,
+						COALESCE(a.maks_pasien_perjanjian, 0) AS slot_max,
+						COUNT(b.peid) AS terpakai
+					FROM doctor_schedule a
+					LEFT JOIN perjanjian b
+						ON b.dsid = a.dsid
+						AND DATE(b.tgl_janji) = '{$tgl_min}'
+					WHERE a.pid       = {$doctor_id}
+					AND a.did       = {$did}
+					--AND a.is_active IS TRUE
+					AND a.is_vip IS TRUE
+					AND EXTRACT(ISODOW FROM '{$tgl_min}'::date) = a.weekday
+					GROUP BY a.dsid, a.start_hour, a.start_minute, a.maks_pasien_perjanjian
+					HAVING
+						COALESCE(a.maks_pasien_perjanjian, 0) = 0
+						OR (COALESCE(a.maks_pasien_perjanjian, 0) - COUNT(b.peid)) > 0
+					ORDER BY a.start_hour ASC, a.start_minute ASC
+					LIMIT 1
+				");
+
+				$dsid      = '';
+				$jam_mulai = '';
+				$slot_info = '';
+				if (!$jadwal->EOF) {
+					$dsid      = $jadwal->fields['dsid'];
+					$jam_mulai = $jadwal->fields['jam_mulai'];
+					$slot_max  = intval($jadwal->fields['slot_max']);
+					$terpakai  = intval($jadwal->fields['terpakai']);
+					$sisa      = $slot_max == 0 ? 'Unlimited' : ($slot_max - $terpakai);
+					$slot_info = "Jam {$jam_mulai} | Sisa slot: {$sisa}";
+				}
+				$dis_submit = $dsid ? '' : 'none';
+				$slot_info  = $dsid ? $slot_info : '<span style="color:red;">Tidak ada jadwal tersedia di tanggal ini. Silakan pilih tanggal lain.</span>';
+			}
+
+			$list_perjanjian = $base->dbQuery("
+				SELECT 
+					p.peid,
+					DATE(p.tgl_janji) AS tgl,
+					TO_CHAR(p.tgl_janji, 'DD-MM-YYYY') AS tgl_fmt,
+					LPAD(ds.start_hour::text,2,'0') || ':' || LPAD(ds.start_minute::text,2,'0') AS jam,
+					dp.name_formal AS dept_name,
+					dr.name_real AS doctor_name,
+					p.kode_booking
+				FROM perjanjian p
+				LEFT JOIN doctor_schedule ds ON p.dsid = ds.dsid
+				LEFT JOIN department dp ON p.did = dp.did
+				LEFT JOIN person dr ON p.doctor_id = dr.pid
+				WHERE p.pid = {$pid}
+				AND DATE(p.tgl_janji) >= CURRENT_DATE
+				ORDER BY p.tgl_janji ASC
+			");
+
+			$html_list_perjanjian = '';
+			if (!$list_perjanjian->EOF) {
+				$html_list_perjanjian .= '<table width="100%" class="typ1 strp" style="font-size:12px;">
+					<thead>
+					<tr style="background:#3276B1; color:#fff;">
+						<th>Tanggal</th><th>Jam</th><th>Poli</th><th>Dokter</th><th>Kode Booking</th>
+					</tr>
+					</thead><tbody>';
+				while (!$list_perjanjian->EOF) {
+					$html_list_perjanjian .= '<tr>
+						<td>' . $list_perjanjian->fields['tgl_fmt'] . '</td>
+						<td>' . $list_perjanjian->fields['jam'] . '</td>
+						<td>' . htmlspecialchars($list_perjanjian->fields['dept_name']) . '</td>
+						<td>' . htmlspecialchars($list_perjanjian->fields['doctor_name']) . '</td>
+						<td><b>' . htmlspecialchars($list_perjanjian->fields['kode_booking']) . '</b></td>
+					</tr>';
+					$list_perjanjian->MoveNext();
+				}
+				$html_list_perjanjian .= '</tbody></table>';
+			} else {
+				$html_list_perjanjian = '<i style="color:#888;">Tidak ada perjanjian aktif.</i>';
+			}
+
+
+			$tpl = $base->_get_tpl("rencana_kontrol_non_jkn_add.html");
+			$tpl->assign(array(
+				'REGPID'           => $regpid,
+				'VPID'             => $pid,
+				'VNORM'            => $no_rm,
+				'VNAMA'            => $nama_pasien,
+				'VDOCTOR_ID'       => $doctor_id,
+				'VDOCTOR_NAME'     => $doctor_name,
+				'VDID'             => $did,
+				'VDEPT_NAME'       => $dept_name,
+				'VIFIRM_ID'        => $ifirm_id,
+				'VTGL_KONTROL'     => $tgl_min_fmt,
+				'VTGL_MIN'         => $tgl_min_fmt,
+				'VMIN_DAYS'        => $min_days,
+				'VDSID'            => $dsid,
+				'VSLOT_INFO'       => $slot_info,
+				'VDIS_SUBMIT'      => $dis_submit,
+				'VDSID_SELECTED'   => '',
+				'VDEPT_OPTIONS'    => $dept_options,
+				'VDOCTOR_OPTIONS'  => $doctor_options,
+				'VONCHANGE_DEPT'   => $vonchange_dept,
+				'VIS_INPATIENT_JS' => $vis_inpatient_js,
+				'VLIST_PERJANJIAN' => $html_list_perjanjian,
+				'SID'              => MYSID,
+			));
+
+			$this->tpl =& $tpl;
+		} /*}}}*/
+
+		function sub_rencana_kontrol_non_jkn_cek_slot($base) /*{{{*/
+        {
+            $doctor_id   = intval($this->get_var('doctor_id'));
+            $did         = intval($this->get_var('did'));
+            $tgl_kontrol = $this->get_var('tgl_kontrol', '', 'txt');
+            $regpid      = intval($this->get_var('regpid'));
+			$pid         = intval($this->get_var('pid'));
+
+            $arr     = explode('-', $tgl_kontrol);
+            $tgl_ymd = $arr[2] . '-' . $arr[1] . '-' . $arr[0];
+			$tgl_dmy = $arr[0] . '-' . $arr[1] . '-' . $arr[2];
+
+            $reg_date = $base->dbGetOne("SELECT reg_date FROM regpatient WHERE regpid = $regpid");
+            $min_days = intval($base->dbGetOne("SELECT COALESCE(data,'5') FROM configs_rs WHERE confname = 'rk_non_jkn_min_days'"));
+            if ($min_days < 1) $min_days = 5;
+            $tgl_min = date('Y-m-d', strtotime("+{$min_days} days", strtotime($reg_date)));
+
+			$today = date('Y-m-d');
+			if ($tgl_ymd == $today) {
+				echo json_encode(array(
+					'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
+					'slot_info'    => '<span style="color:red;">Perjanjian tidak dapat dibuat untuk hari ini. Minimal H+' . $min_days . ' dari tanggal registrasi.</span>',
+					'ok'           => false,
+				));
+				die();
+			}
+
+            if ($tgl_ymd < $tgl_min) {
+                echo json_encode(array(
+                    'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
+                    'slot_info'    => 'Tanggal tidak boleh kurang dari ' . date('d-m-Y', strtotime($tgl_min)),
+                    'ok'           => false,
+                ));
+                die();
+            }
+
+			if ($pid) {
+				$cek_duplikat = $base->dbGetOne("
+					SELECT COUNT(peid) FROM perjanjian
+					WHERE pid = $pid
+					AND DATE(tgl_janji) = '$tgl_ymd'
+				");
+				if (intval($cek_duplikat) > 0) {
+					echo json_encode(array(
+						'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
+						'slot_info'    => '<span style="color:red;"><b>Perhatian:</b> Pasien ini sudah memiliki perjanjian pada tanggal <b>' . $tgl_dmy . '</b>. Silakan cek daftar perjanjian di bawah.</span>',
+						'ok'           => false,
+					));
+					die();
+				}
+			}
+
+			$ada_jadwal = $base->dbGetOne("
+				SELECT COUNT(dsid) FROM doctor_schedule
+				WHERE pid = {$doctor_id}
+				AND did = {$did}
+				--AND is_active IS TRUE
+				AND is_vip IS TRUE
+				AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = (CASE WHEN weekday = 0 THEN 7 ELSE weekday END)
+			");
+
+			if (intval($ada_jadwal) == 0) {
+				// Jadwal memang tidak ada sama sekali
+				echo json_encode(array(
+					'options_html' => '<option value=""> -- Jadwal Tidak Tersedia --</option>',
+					'slot_info'    => '<span style="color:red;">Jadwal Ekskutif Tidak Tersedia Pada Tanggal ' . $tgl_dmy . '.</span>',
+					'ok'           => false,
+				));
+				die();
+			}
+
+            // AMBIL DATA WAKTU DAN HITUNG TERPAKAI KHUSUS PERJANJIAN
+            $jadwal = $base->dbQuery("
+                SELECT a.dsid,
+                    a.start_hour, a.start_minute, a.end_hour, a.end_minute,
+                    LPAD(a.start_hour::text, 2, '0') || ':' || LPAD(a.start_minute::text, 2, '0') AS jam_mulai,
+                    LPAD(a.end_hour::text, 2, '0') || ':' || LPAD(a.end_minute::text, 2, '0') AS jam_selesai,
+                    COALESCE(a.spare_time, 15) AS spare_time,
+                    (SELECT COUNT(peid) FROM perjanjian WHERE dsid = a.dsid AND DATE(tgl_janji) = '{$tgl_ymd}') AS terpakai_perjanjian
+                FROM doctor_schedule a
+                WHERE a.pid = {$doctor_id}
+                AND a.did = {$did}
+                --AND a.is_active IS TRUE
+				AND a.is_vip IS TRUE
+                AND EXTRACT(ISODOW FROM '{$tgl_ymd}'::date) = (CASE WHEN a.weekday = 0 THEN 7 ELSE a.weekday END)
+                ORDER BY a.start_hour ASC, a.start_minute ASC
+            ");
+
+            $options_html = '<option value=""> -- Pilih Jadwal --</option>';
+            $jadwal_tersedia = false;
+
+			$jadwal_tersedia = false;
+            
+            $is_first_available = true;
+
+            while (!$jadwal->EOF) {
+                $dsid        = $jadwal->fields['dsid'];
+                $jam_mulai   = $jadwal->fields['jam_mulai'];
+                $jam_selesai = $jadwal->fields['jam_selesai'];
+                
+                // Variabel kalkulasi durasi
+                $start_hour   = intval($jadwal->fields['start_hour']);
+                $start_minute = intval($jadwal->fields['start_minute']);
+                $end_hour     = intval($jadwal->fields['end_hour']);
+                $end_minute   = intval($jadwal->fields['end_minute']);
+                $spare_time   = intval($jadwal->fields['spare_time']);
+                if ($spare_time <= 0) $spare_time = 15; // Keamanan division by zero
+
+                // Hitung total menit
+                $start_mins = ($start_hour * 60) + $start_minute;
+                $end_mins   = ($end_hour * 60) + $end_minute;
+                
+                // Antisipasi jadwal lewat tengah malam
+                if ($end_mins < $start_mins) {
+                    $end_mins += (24 * 60); 
+                }
+
+                $durasi_menit = $end_mins - $start_mins;
+                $total_slot   = floor($durasi_menit / $spare_time);
+                
+                // Rasio 4:1
+                $kuota_perjanjian = floor($total_slot * 0.8);
+                
+                // Hitung Sisa untuk Perjanjian
+                $terpakai = intval($jadwal->fields['terpakai_perjanjian']);
+                $sisa     = $kuota_perjanjian - $terpakai;
+                
+                if ($sisa > 0) {
+                    $teks_jadwal = "Jam {$jam_mulai} - {$jam_selesai} (Sisa Kuota: {$sisa})";
+                    
+                    // Otomatis terpilih untuk jadwal paling awal, jika penuh, maka ambil jadwal selanjutnya
+                    if ($is_first_available) {
+                        $options_html .= "<option value='{$dsid}' selected='selected'>{$teks_jadwal}</option>";
+                        $is_first_available = false; 
+                    } else {
+                        $options_html .= "<option value='{$dsid}'>{$teks_jadwal}</option>";
+                    }
+                    
+                    $jadwal_tersedia = true;
+                }
+                
+                $jadwal->MoveNext();
+            }
+
+            if ($jadwal_tersedia) {
+                echo json_encode(array(
+                    'options_html' => $options_html,
+                    'slot_info'    => '<span style="color:green;">Jadwal tersedia, silakan pilih jadwal.</span>',
+                    'ok'           => true,
+                ));
+                die();
+            }  else {
+				echo json_encode(array(
+					'options_html' => '<option value=""> -- Slot Penuh --</option>',
+					'slot_info'    => '<span style="color:red;">Jadwal Ekskutif ada pada tanggal ' . $tgl_dmy . ', namun <b>semua slot sudah penuh</b>. Silakan pilih tanggal lain.</span>',
+					'ok'           => false,
+				));
+			}
+        } /*}}}*/
+
+		function sub_rencana_kontrol_non_jkn_get_doctors($base) /*{{{*/
+		{
+			$did = intval($this->get_var('did'));
+			if (!$did) {
+				echo json_encode(array('options_html' => '<option value=""> -- Departemen tidak valid --</option>'));
+				die();
+			}
+
+			$rs = $base->dbQuery("
+				SELECT DISTINCT p.pid, p.name_real
+				FROM person p
+				JOIN doctor_schedule ds ON ds.pid = p.pid
+				WHERE ds.did = $did
+				--AND ds.is_active IS TRUE
+				AND ds.is_vip IS TRUE
+				ORDER BY p.name_real
+			");
+
+			$count = 0;
+			$options = '<option value=""> -- Pilih Dokter --</option>';
+			while (!$rs->EOF) {
+				$options .= '<option value="' . $rs->fields['pid'] . '">' . htmlspecialchars($rs->fields['name_real']) . '</option>';
+				$rs->MoveNext();
+				$count++;
+			}
+
+			if ($count === 0) {
+				$options = '<option value=""> -- Tidak ada dokter tersedia --</option>';
+			}
+
+			echo json_encode(array('options_html' => $options));
+			die();
+		} /*}}}*/
+
+		function sub_rencana_kontrol_non_jkn_act($base) /*{{{*/
+		{
+			//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+			$regpid      = intval($this->get_var('regpid'));
+			$pid         = intval($this->get_var('pid'));
+			$doctor_id   = intval($this->get_var('doctor_id'));
+			$did         = intval($this->get_var('did'));
+			$ifirm_id    = $this->get_var('ifirm_id', '', 'txt');
+			$tgl_kontrol = $this->get_var('tgl_kontrol', '', 'txt'); // d-m-Y
+			$dsid        = intval($this->get_var('dsid'));
+
+			if (!$regpid || !$pid || !$doctor_id || !$dsid) {
+				die("<script>alert('Parameter tidak lengkap.');window.close();</script>");
+			}
+
+			// Konversi d-m-Y ke Y-m-d
+			$arr     = explode('-', $tgl_kontrol);
+			$tgl_ymd = $arr[2] . '-' . $arr[1] . '-' . $arr[0];
+
+			// Validasi tanggal minimum
+			$reg_date = $base->dbGetOne("SELECT reg_date FROM regpatient WHERE regpid = $regpid");
+			$min_days = intval($base->dbGetOne("SELECT COALESCE(data,'5') FROM configs_rs WHERE confname = 'rk_non_jkn_min_days'"));
+			if ($min_days < 1) $min_days = 5;
+			$tgl_min = date('Y-m-d', strtotime("+{$min_days} days", strtotime($reg_date)));
+
+			if ($tgl_ymd < $tgl_min) {
+				die("<script>alert('Tanggal kontrol minimal " . date('d-m-Y', strtotime($tgl_min)) . "');history.back();</script>");
+			}
+
+			$today = date('Y-m-d');
+			if ($tgl_ymd == $today) {
+				die("<script>alert('Perjanjian tidak dapat dibuat untuk hari ini. Minimal " . $min_days . " hari dari tanggal registrasi.');history.back();</script>");
+			}
+
+			$cek_duplikat = $base->dbGetOne("
+				SELECT COUNT(peid) FROM perjanjian
+				WHERE pid = $pid
+				AND DATE(tgl_janji) = '$tgl_ymd'
+			");
+			if (intval($cek_duplikat) > 0) {
+				die("<script>alert('Pasien sudah memiliki perjanjian pada tanggal $tgl_kontrol. Tidak dapat membuat perjanjian ganda di tanggal yang sama.');history.back();</script>");
+			}
+
+			// Cek hari libur (tanggal merah)
+			$cek_libur = $base->dbQuery("SELECT tmid, event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = '$tgl_ymd'");
+			if (!$cek_libur->EOF) {
+				$nama_libur = $cek_libur->fields['event'];
+				die("<script>alert('Tidak dapat membuat perjanjian, tanggal tersebut adalah hari libur ($nama_libur).');history.back();</script>");
+			}
+
+			// Cek cuti dokter
+			$cek_cuti = $base->dbQuery("SELECT duid FROM doctor_unschedule WHERE pid = $doctor_id AND mulai::date <= '$tgl_ymd' AND akhir::date >= '$tgl_ymd'");
+			if (!$cek_cuti->EOF) {
+				die("<script>alert('Dokter sedang cuti pada tanggal tersebut. Silakan pilih tanggal lain.');history.back();</script>");
+			}
+
+			// -- QUERY DIPERBAIKI: ambil durasi untuk hitung rasio 4:1 --
+            $jadwal_row = $base->dbQuery("
+                SELECT a.start_hour, a.start_minute, a.end_hour, a.end_minute, 
+                       COALESCE(a.spare_time, 15) AS spare_time
+                FROM doctor_schedule a
+                WHERE a.dsid = $dsid
+            ");
+
+            if ($jadwal_row->EOF) {
+                die("<script>alert('Jadwal dokter tidak ditemukan.');history.back();</script>");
+            }
+
+            $start_hour   = intval($jadwal_row->fields['start_hour']);
+            $start_minute = intval($jadwal_row->fields['start_minute']);
+            $end_hour     = intval($jadwal_row->fields['end_hour']);
+            $end_minute   = intval($jadwal_row->fields['end_minute']);
+            $spare_time   = intval($jadwal_row->fields['spare_time']);
+            if ($spare_time <= 0) $spare_time = 15;
+
+            // Jam mulai untuk insert
+            $jam_mulai = sprintf('%02d:%02d:00', $start_hour, $start_minute);
+
+            // Hitung Kuota Perjanjian 4:1
+            $start_mins = ($start_hour * 60) + $start_minute;
+            $end_mins   = ($end_hour * 60) + $end_minute;
+            if ($end_mins < $start_mins) $end_mins += (24 * 60);
+
+            $durasi_menit = $end_mins - $start_mins;
+            $total_slot   = floor($durasi_menit / $spare_time);
+            $kuota_perjanjian = floor($total_slot * 0.8); // 4/5 untuk perjanjian
+
+            // Hitung jumlah perjanjian yang sudah dibuat di dsid & tanggal tersebut
+            $urutan_terpakai = intval($base->dbGetOne("
+                SELECT COUNT(peid) FROM perjanjian 
+                WHERE dsid = $dsid AND DATE(tgl_janji) = '$tgl_ymd'
+            "));
+            $urutan_baru = $urutan_terpakai + 1;
+
+            // Cek jika Perjanjian melebihi rasio
+            if ($urutan_baru > $kuota_perjanjian) {
+                die("<script>alert('Gagal! Slot perjanjian sudah penuh (Kapasitas: {$kuota_perjanjian}). Sisa kuota hanya diperuntukkan bagi Walk-In.');history.back();</script>");
+            }
+
+			$tgl_janji_full = $tgl_ymd . ' ' . $jam_mulai;
+
+			// Generate kode booking
+			$kode_booking = date('y')
+				. substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 1)
+				. date('m')
+				. substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 4);
+
+			$data_person = $base->dbQuery("SELECT name_real, addr_str1, mobile_nr1, sex FROM person WHERE pid = $pid");
+
+			$data                 = array();
+			$data['pid']          = $pid;
+			$data['nama']         = $data_person->fields['name_real'];
+			$data['alamat']       = $data_person->fields['addr_str1'];
+			$data['telp']         = $data_person->fields['mobile_nr1'];
+			$data['sex']          = $data_person->fields['sex'];
+			$data['doctor_id']    = $doctor_id;
+			$data['did']          = $did;
+			$data['dsid']         = $dsid;
+			$data['tgl_janji']    = $tgl_janji_full;
+			$data['urutan']       = $urutan_baru;
+			$data['no_urut']      = $urutan_baru;
+			$data['ifirm_id']     = $ifirm_id;
+			$data['tipe_janji']   = 0; // rawat jalan
+			$data['create_id']    = $_SESSION['userdata']->pid;
+			$data['asal_booking'] = 'on-site';
+			$data['kode_booking'] = $kode_booking;
+			$data['notes']        = 'Rencana Kontrol Non JKN dari regpid ' . $regpid;
+
+			$base->db->beginTrans();
+			$base->dbQuery("SELECT * FROM global_setup WHERE setup_name = 'registration_sequence' FOR UPDATE");
+
+			$data['peid'] = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
+
+			$sql  = "SELECT * FROM perjanjian WHERE 1=2";
+			$rs   = $base->dbQuery($sql);
+			$sqli = $base->db->getInsertSQL($rs, $data);
+			$ok   = $base->dbQuery($sqli);
+
+			if ($base->db->debug) {
+				$base->db->rollBackTrans();
+				die('END DEBUGGING');
+			}
+
+			if ($ok) {
+				$base->db->commitTrans();
+				die("<script>alert('Rencana Kontrol berhasil dibuat untuk tanggal $tgl_kontrol.');window.close();window.opener.location.reload();</script>");
+			} else {
+				$base->db->rollBackTrans();
+				die("<script>alert('Gagal menyimpan perjanjian: " . addslashes($base->db->errormsg()) . "');history.back();</script>");
+			}
+		} /*}}}*/
+
 
 	/*
 	 * PARAM:

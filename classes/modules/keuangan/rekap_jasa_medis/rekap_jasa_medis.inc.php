@@ -413,7 +413,8 @@ class rekap_jasa_medis extends keuangan
         'VTGL2'     => $tgl2,
         'VBLN'      => $vbln,
         'VBULAN'      => $vbln,
-        'VYEAR'     => $ynow
+        'VYEAR'     => $ynow,
+				'header_excel' => ($excel) ? $this->temp_kop_excel($base) : '',
 	));
 	
 	
@@ -477,7 +478,7 @@ class rekap_jasa_medis extends keuangan
 		$is_asuransi = $is_asuransitipe = $instansi = $subtotal_unit = $title_kunjungan_lama = $title_kunjungan = "";		
 		if($rs->EOF)
 			$tpl->assign(array(
-				'row' => '<tr><td colspan="9">'.$base->getLang('Tidak ada data.').'</td></tr>',
+				'row' => '<tr><td class="table-content" colspan="9">'.$base->getLang('Tidak ada data.').'</td></tr>',
 			));
 		else
 			while(!$rs->EOF)
@@ -487,11 +488,11 @@ class rekap_jasa_medis extends keuangan
 					$is_asuransi = $rs->fields['is_asuransi'];
 //					$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';
 					if($is_asuransi == 1){
-            $instansi = '<tr><td colspan="9" class="label td_border">'.$base->getLang('PASIEN BPJS').'</td></tr>';
+            $instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN BPJS').'</td></tr>';
           }else if($is_asuransi == 2){
-            $instansi = '<tr><td colspan="9" class="label td_border">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
+            $instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
           }else{
-            $instansi = '<tr><td colspan="9" class="label td_border">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
+            $instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
           }
 				}
 				else
@@ -522,7 +523,7 @@ class rekap_jasa_medis extends keuangan
 					
 					if($nx!=1)
 					{
-						$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
+						$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan_lama.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
 					}
 					$nx++;
 					$subjasadr=$subjkp=0;
@@ -560,8 +561,8 @@ class rekap_jasa_medis extends keuangan
 			}
 			
 			$tpl->assign(array(
-				'SUBTOTAL_UNIT_LAST' => '<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan.'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
-				'SUBTOTAL_INSTANSI_LAST' => '<tr><td colspan="7" class="subtotal td_border" align="right">'.$base->getLang('TOTAL HONOR DOKTER - BELUM DIBAYAR:').'</td><td class="subtotal" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>' 
+				'SUBTOTAL_UNIT_LAST' => '<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
+				'SUBTOTAL_INSTANSI_LAST' => '<tr><td colspan="7" class="subtotal td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('TOTAL HONOR DOKTER - BELUM DIBAYAR:').'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>' 
 			));
 		// END: HONOR DOKTER - BELUM DIBAYAR
 		
@@ -575,7 +576,7 @@ class rekap_jasa_medis extends keuangan
 										WHEN c.is_inpatient='f' AND c.current_dept_nr=18 THEN 'rd'
 								ELSE 'md'
 								END) as tipe_kunjungan,b.bprid,
-								g.bill_date as input_date, c.no_reg, d.name_real, b.description, b.cost_dr-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0) as cost_dr,
+								g.bill_date as input_date, c.no_reg, (CASE WHEN c.pid = 0 THEN c.nama_bebas ELSE d.name_real END) as name_real, b.description, b.cost_dr-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0) as cost_dr,
 								--(CASE WHEN b.is_gross_net='t' THEN b.cost_dr ELSE (b.cost_dr+b.sales_rs) END) as jkp
 								(CASE WHEN b.is_gross_net = 't' THEN
 				                  COALESCE(b.cost_dr, 0) -COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0)
@@ -618,7 +619,7 @@ class rekap_jasa_medis extends keuangan
 		$is_asuransi = $is_asuransitipe = $instansi = $subtotal_unit = $title_kunjungan_lama = $title_kunjungan = "";
 		if($rs->EOF)
 			$tpl->assign(array(
-				'row2' => '<tr><td colspan="9">'.$base->getLang('Tidak ada data.').'</td></tr>',
+				'row2' => '<tr><td class="table-content" colspan="9">'.$base->getLang('Tidak ada data.').'</td></tr>',
 			));
 		else
 			while(!$rs->EOF)
@@ -627,11 +628,11 @@ class rekap_jasa_medis extends keuangan
 				{
 					$is_asuransi = $rs->fields['is_asuransi'];
 					if($is_asuransi == 1){
-						$instansi = '<tr><td colspan="9" class="label td_border">'.$base->getLang('PASIEN BPJS').'</td></tr>';
+						$instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN BPJS').'</td></tr>';
 					}else if($is_asuransi == 2){
-						$instansi = '<tr><td colspan="9" class="label td_border">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
+						$instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
 					}else{
-						$instansi = '<tr><td colspan="9" class="label td_border">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
+						$instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
 					}
 					//$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';					
 				}
@@ -663,7 +664,7 @@ class rekap_jasa_medis extends keuangan
 					
 					if($nx!=1)
 					{
-							$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
+							$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan_lama.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
 
 					}
 					$nx++;
@@ -704,8 +705,8 @@ class rekap_jasa_medis extends keuangan
 			
 			$title_total_instansi = $base->getLang('TOTAL HONOR DOKTER - PELUNASAN:');
 			$tpl->assign(array(
-        'SUBTOTAL_UNIT_LAST2' => '<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan.'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
-        'SUBTOTAL_INSTANSI_LAST2' => '<tr><td colspan="7" class="subtotal td_border" align="right">'.$base->getLang('TOTAL HONOR DOKTER - PELUNASAN:').'</td><td class="subtotal" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>'
+        'SUBTOTAL_UNIT_LAST2' => '<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>',
+        'SUBTOTAL_INSTANSI_LAST2' => '<tr><td colspan="7" class="subtotal td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('TOTAL HONOR DOKTER - PELUNASAN:').'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td></tr>'
       ));	
 		// END: HONOR DOKTER - PELUNASAN	
 		
@@ -793,7 +794,7 @@ class rekap_jasa_medis extends keuangan
        if($rs_cc->EOF)
        {
         $tpl->assign(array(
-              'row5' => '<tr><td colspan="8">Tidak ada data</td></tr>',
+              'row5' => '<tr><td class="table-content" colspan="8">Tidak ada data</td></tr>',
               'VTOTAL_CC'   => '0'
         ));
         
@@ -824,10 +825,10 @@ class rekap_jasa_medis extends keuangan
 	else
 	{
 		$tpl->assign(array(
-			'row' => '<tr><td colspan="8">&nbsp;</td></tr>',
-			'row2' => '<tr><td colspan="8">&nbsp;</td></tr>',
-			'row3' => '<tr><td colspan="8">&nbsp;</td></tr>',
-            'row5' => '<tr><td colspan="8">&nbsp;</td></tr>',
+			'row' => '<tr><td class="table-content" colspan="8">&nbsp;</td></tr>',
+			'row2' => '<tr><td class="table-content" colspan="8">&nbsp;</td></tr>',
+			'row3' => '<tr><td class="table-content" colspan="8">&nbsp;</td></tr>',
+            'row5' => '<tr><td class="table-content" colspan="8">&nbsp;</td></tr>',
 			'SUBTOTAL_UNIT_LAST' => '',
 			'SUBTOTAL_INSTANSI_LAST' => '',
 			'SUBTOTAL_UNIT_LAST2' => '',

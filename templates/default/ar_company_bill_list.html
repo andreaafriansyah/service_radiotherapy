@@ -2,6 +2,10 @@
 
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+<script src="assets/esign/js/esign.module.js"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 <script language="javascript">
 
 	$( document ).ready(function() {
@@ -1070,6 +1074,9 @@ function set_restore_obj(type,p,ret=''){
 		<footer>
 			<div class="left">
 				<input class="btn btn-default" type="submit" name="excel"  value="Simpan Ke Excel" onclick="this.form.is_excel.value='1'; this.form.mod.value='report_company_bill_noheader';">
+				<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+				<input class="btn btn-default" type="button" name="upload_tt" value="Upload Tanda Terima" onclick="window.location.href='?mod=report_company_bill&amp;cmd=upload_tanda_terima&amp;{SID}';">
+				<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
 			</div>
 			<input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" onclick="this.form.is_excel.value='0';">
 		</footer>
@@ -1114,19 +1121,23 @@ function set_restore_obj(type,p,ret=''){
 				</div>
 			</fieldset>
 		</div>
-		<table width="100%" class="typ1 strp">
+		<div style="overflow-x: auto; width: 100%;">
+		<table width="100%" class="typ1 strp" style="table-layout: auto; min-width: 1200px;">
 			<thead class="multi-header">
 				<tr>
-					<th width="5%"  rowspan="2" />{NO}</td>
-					<th width="20%" align="center"  rowspan="2">{NAMA_PASIEN}</th>
+					<th width="3%"  rowspan="2" />{NO}</td>
+					<th width="15%" align="center"  rowspan="2">{NAMA_PASIEN}</th>
 					<th width="10%" align="center"  rowspan="2">{{No Registrasi}}</th>
 					<th width="7%" align="center"  rowspan="2">{{No SEP}}</th>
 					<th width="7%" align="center"  rowspan="2">{PAYMENT_DATE}</th>
-					<th width="9%" align="center"  rowspan="2">{DUE_DATE}</th>
-					<th width="10%" align="center"  rowspan="2">{TOTAL_HUTANG}</th>
-					<th align="center"  rowspan="2" width="10%">{FUNGSI}<div><input id="checkAll" type="checkbox" onClick="chk_all_row(this.checked);"></div></th>
-					<th width="10%" align="center"  rowspan="2">Diskon Pasien</th>
-					<th width="10%" align="center"  rowspan="2">Total</th>
+					<th width="7%" align="center"  rowspan="2">{DUE_DATE}</th>
+					<th width="9%" align="center"  rowspan="2">{TOTAL_HUTANG}</th>
+					<th align="center"  rowspan="2" width="35%">{FUNGSI}<div><input id="checkAll" type="checkbox" onClick="chk_all_row(this.checked);"></div></th>
+					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+					<th align="center" rowspan="2" width="10%">Status E-Sign</th>
+					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
+					<th width="11%" align="center"  rowspan="2">Diskon Pasien</th>
+					<th width="11%" align="center"  rowspan="2">Total</th>
 					<th colspan="5" align="center"  >Due Date Period (in days)</th>
 					<th rowspan="2">Cancel ?</th>
 				</tr>
@@ -1152,11 +1163,14 @@ function set_restore_obj(type,p,ret=''){
 						<u style="float:left; margin-right: 5px;">{{Info Pengiriman}}</u> <br/> 
 						{{Tgl. Terima}} : {VTGL1} <br/>
 						Nama : {VNAMA} <br/>
-						Notes : {VNOTES}
+						<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+						No. Resi : {VNOTES}
+						<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
           </div>
 
 				</td>
 				<td align="right">&nbsp;</td>
+				<td>&nbsp;</td>
 				<td width="3%" >
 				<input type='checkbox' onclick="cek_payment(this,'{GAAID}',{INV_AMT_REKAP});" name='is_rekap_gaaid[{GAAID}]' class="chk_rekap" value='{GAAID}' style="float:left;{DISP_REKAP2}" data-amount="{INV_AMT_REKAP}"/>
 				<input id="checkAllPerpenjamin[{GAAID}]" type="checkbox" value="{GAAID}" class="chk_gaaid" onClick="chk_all_inv(this.value,this.checked);" style="float:left;{DISP_REKAP1}"/>
@@ -1172,8 +1186,20 @@ function set_restore_obj(type,p,ret=''){
 				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&gaaid={GAAID}&inv_num={INV_NUM}&firm_id={FIRM_ID}&is_printed=t&is_inpatient={IS_INPATIENT}&{SID}','Print_Invoice_Company_Bill',600,800,'yes');return false;"><img src="images/icons/payment/invoice.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="invoice" /></a>
 				<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&gaaid={GAAID}&firm_id={FIRM_ID}&inv_num={INV_NUM}&is_printed=t','Print_Invoice_Company_Bill',800,550,'yes');return false;"><img src="images/icons/payment/tandaterima.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="tanda terima" /></a>
 				<a href="#" Onclick="popFullScreen('cetak.php?mod=report_company_bill_noheader&cmd=rekapan_tagihan_kps_bpjs&gaaid={GAAID}&ifirm_id={FIRM_ID}');" {VDISP_KPS}><img src="images/icon/documents.gif" alt="Print Rekapan" width="16" align="absmiddle" title="Print Rekapan" /></a>
-				</td>    		     		    		
-				<td colspan="8" >&nbsp;</td>
+				</td>
+				<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+				<td style="font-size: 0.85em;">
+					<div>Kuitansi ({VESIGN_KW_MODE}): {VESIGN_KW_LABEL}
+						<a href="#" {VESIGN_KW_CHECK_DISP} data-esign-source="{VESIGN_KW_SOURCE}" data-esign-reff-id="{GAAID}" onclick="EsignModule.checkStatusDocument.call($(this)[0]);return false;"><img src="images/icon/bubble-jet-printer-icon.png" width="14" align="absmiddle" title="E-Sign Check Status" /></a>
+						<a href="#" {VESIGN_KW_DOC_DISP} onclick="popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&source={VESIGN_KW_SOURCE}&reff_id={GAAID}');return false;"><img src="images/icon/documents.gif" alt="Dokumen E-Sign" width="14" align="absmiddle" title="Dokumen E-Sign" /></a>
+					</div>
+					<div>Surat Pengantar (E-Sign): {VESIGN_CL_LABEL}
+						<a href="#" {VESIGN_CL_CHECK_DISP} data-esign-source="print_invoice_cover_letter" data-esign-reff-id="{GAAID}" onclick="EsignModule.checkStatusDocument.call($(this)[0]);return false;"><img src="images/icon/bubble-jet-printer-icon.png" width="14" align="absmiddle" title="E-Sign Check Status" /></a>
+						<a href="#" {VESIGN_CL_DOC_DISP} onclick="popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&source=print_invoice_cover_letter&reff_id={GAAID}');return false;"><img src="images/icon/documents.gif" alt="Dokumen E-Sign" width="14" align="absmiddle" title="Dokumen E-Sign" /></a>
+					</div>
+				</td>
+				<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
+				<td colspan="7" >&nbsp;</td>
 				<td align="center">
 				<input type="checkbox" class="cancel_ar" name="cancel_inv[{GAAID}]" id="cancel_inv_{idx}"  data-gaaida="{gaaida}" style="display: {DISP_CANCEL};" />
 				</td>
@@ -1193,7 +1219,7 @@ function set_restore_obj(type,p,ret=''){
 				<td align="right" nowrap style="{DISP_REKAP1}">
 					
 				<input type="checkbox" class="paid[{GAAID}]" name="paid[{GAJID}]" data-gajid="{GAJID}" data-gaaid="{GAAID}" value="t" onClick="update_total('paid_amount[{GAJID}]','paid[{GAJID}]',true)" id="paid[{GAJID}]" />
-				<input type=text size="9" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" class="real_paid_amount[{GAAID}]" value="0" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return cek_angka(event);" style="width:85%" onchange="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+				<input type=text style="width: 100%; min-width: 100px; box-sizing: border-box; text-align: right;" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" class="real_paid_amount[{GAAID}]" value="0" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return cek_angka(event);" style="width:85%" onchange="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
 				<input type=hidden name="tmp_paid_amount[{GAJID}]" value="0" id="tmp_paid_amount[{GAJID}]" class="tmp_paid_amount[{GAAID}]">
 				<input type=hidden name="paid_amount[{GAJID}]" id="paid_amount[{GAJID}]" value="{VAMOUNT}" class="paid_amount[{GAAID}]">
 				<input type=hidden name="gajidna[]" value="{GAJID}" class="gajidna[{GAAID}]">
@@ -1201,12 +1227,15 @@ function set_restore_obj(type,p,ret=''){
 				<input type=hidden name="gaaid_no_paid_amount[{GAJID}]" value="{GAAID_NO}">
 				<input type=hidden name="gaaidna[]" value="{GAAID}" class="gaaidna[]">
 				<input type=hidden name="jenis_ar[{GAJID}]" value="{jenis_ar}" id="jenis_ar_{GAJID}">
-				</td>      		
+				</td>
+				<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+				<td>&nbsp;</td>
+				<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 				<td align="right" nowrap style="{DISP_REKAP1}">
-					<input type=text size="9" name="discount_paid_amount[{GAJID}]" id="discount_paid_amount[{GAJID}]" class="diskondong_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+					<input type=text style="width: 100%; min-width: 100px; box-sizing: border-box; text-align: right;" name="discount_paid_amount[{GAJID}]" id="discount_paid_amount[{GAJID}]" class="diskondong_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
 				</td>
 				<td align="right" nowrap style="{DISP_REKAP1}">
-					<input type=text size="9" name="total_amount[{GAJID}]" id="total_amount[{GAJID}]" class="totamount_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+					<input type=text style="width: 100%; min-width: 100px; box-sizing: border-box; text-align: right;" name="total_amount[{GAJID}]" id="total_amount[{GAJID}]" class="totamount_{GAAID}" value="0" readonly="readonly" onkeypress="return cek_angka(event);" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
 				</td>
 				<td align="right" nowrap>{up0}</td>
 				<td height="25" align="right" nowrap>{up1}</td>
@@ -1217,7 +1246,7 @@ function set_restore_obj(type,p,ret=''){
 				</tr>
 				<!-- END DYNAMIC BLOCK: row -->    	
 				<tr >
-				<td align="right" colspan="10" class="label">
+				<td align="right" colspan="11" class="label">
 					Discount : {CMBCOADISC} &nbsp;&nbsp;&nbsp;
 					<input type=hidden name="semua_gajidnya_gaaid[{GAAID}]" value="{ALLGAJID}">          
 					<input type=text style="width: 10%;" size="2" name="discount[{GAAID}]" id="discount_{GAAID}" data-gaaid-discount="{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_discount({GAAID},this.value);" onchange="set_diskon_patient({GAAID},this.value);"> 
@@ -1241,8 +1270,8 @@ function set_restore_obj(type,p,ret=''){
 					<td colspan="2" class="label">
 						{CBDCC}
 					</td>
-					<td colspan="10" class="label">
-						
+					<td colspan="11" class="label">
+
 					</td>
 				</tr>
 				<tr >
@@ -1251,6 +1280,9 @@ function set_restore_obj(type,p,ret=''){
 						<input type=text style="width: 20%;" size="10" name="administrasi_rp[{GAAID}]" class="administrasi_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_administrasi_rp({GAAID},this.value);">
 						<input type="hidden" name="tmp_administrasi_rp[{GAAID}]" value="0">
 					</td>
+					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+					<td class="label">&nbsp;</td>
+					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
@@ -1264,6 +1296,9 @@ function set_restore_obj(type,p,ret=''){
 					<input type=text style="width: 20%;" size="10" name="penerimaan_rp[{GAAID}]" class="penerimaan_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_penerimaan_rp({GAAID},this.value);">
 					<input type="hidden" name="tmp_penerimaan_rp[{GAAID}]" value="0">
 					</td>
+					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+					<td class="label">&nbsp;</td>
+					<!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
@@ -1277,6 +1312,9 @@ function set_restore_obj(type,p,ret=''){
             <input type=text style="width: 20%;" size="10" name="pph_rp[{GAAID}]" class="pph_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_pph_rp({GAAID},this.value);">
             <input type="hidden" name="tmp_pph_rp[{GAAID}]" value="0">
           </td>
+          <!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START -->
+          <td class="label">&nbsp;</td>
+          <!-- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END -->
           <td height="25" align="right" nowrap class="label">&nbsp;</td>
           <td height="25" align="right" nowrap class="label">&nbsp;</td>
           <td height="25" align="right" nowrap class="label">&nbsp;</td>
@@ -1286,7 +1324,7 @@ function set_restore_obj(type,p,ret=''){
           </tr>
           <tr >
 				<tr >
-				<td align="right" colspan="10" class="label">{Sub_Total}</td>
+				<td align="right" colspan="11" class="label">{Sub_Total}</td>
 				<td height="25" align="right" nowrap class="label">{jml_up0}</td>
 				<td height="25" align="right" nowrap class="label">{jml_up1}</td>
 				<td height="25" align="right" nowrap class="label">{jml_up2}</td>
@@ -1298,7 +1336,7 @@ function set_restore_obj(type,p,ret=''){
 			</tbody>
 			<tfoot>
 				<tr>
-				<td colspan="10" align="right" class="label">{Total}</td>
+				<td colspan="11" align="right" class="label">{Total}</td>
 				<td align="right" nowrap class="label">{jml20}</td>
 				<td height="25" align="right" nowrap class="label">{jml21}</td>
 				<td height="25" align="right" nowrap class="label">{jml22}</td>
@@ -1307,12 +1345,13 @@ function set_restore_obj(type,p,ret=''){
 				<td class="label">&nbsp;</td>	
 				</tr>
 				<tr>
-				<td colspan="10" align="right" class="label">Total Summary</td>
+				<td colspan="11" align="right" class="label">Total Summary</td>
 				<td align="right" nowrap colspan=5 class="label">{totsum}</td>
 				<td class="label">&nbsp;</td>	
 				</tr>
 			</tfoot>
 		</table>
+		</div>
 		<footer>
 			<div class="left">
 				<input class="btn btn-default" type="button" name="doCancel" value="Pembatalan Tagihan" onclick="cancel_invoice(frmx);" />
@@ -1347,19 +1386,10 @@ $(document).ready(function(){
 					
 				},
 				success: function(data){
-					//console.log(data);
-					//var x = JSON.parse(data);
-					//alert(data);
-					if(data>0){
-
-						alert(' Cancel A/R tidak bisa dilakukan, Karena ada A/P Dokter nya belum dicancel');
+					if(data.founded == 1){
+						alert("Cancel A/R tidak bisa dilakukan, Karena ada A/P Dokter nya belum dicancel. Nomor Regis: "+data.noreg);
 						$("#cancel_inv_"+(index)).attr('checked', false);
 					}
-					// if(data.success==true){
-					// 	alert(data.message);
-					// 	$("#content",window.parent.document).attr("src",'index.php?mod=tasks&cmd=tasks_list&MTM='+SID);
-					// }
-					
 				},
 				error: function(){
 

@@ -106,11 +106,6 @@
 			return false;
 		}
 
-		if (document.getElementById('tester_id').value == 'null') {
-			alert('Harap isi dokter pemeriksa');
-			return false;
-		}
-
 		if (document.getElementById('perawat_id').value == '') {
 			alert('Analis harus diisi!.');
 			return false;
@@ -290,7 +285,7 @@
 						} else if (ret == 3) {
 							alert('Konfirmasi Kedatangan Gagal ! \nOrder belum dikonfirmasi UPJ atau Kasir !')
 						} else if (ret == 4) {
-							alert('Konfirmasi Kedatangan Gagal ! \nOrder belum dikonfirmasi UPJ atau Kasir !')
+							alert('Konfirmasi Kedatangan Gagal ! \nBilling belum dibayarkan !')
 						} else {
 							alert('Proses update status GAGAL !');
 						}
@@ -413,6 +408,13 @@
 				</div>
 			</fieldset>
 
+			<fieldset class="fth">
+				<div>
+					<label>{{IHS PASIEN}}</label>
+					<span>{VIHS_PASIEN}</span>
+				</div>
+			</fieldset>
+
 			<div class="clear-fix"></div>
 
 			<fieldset class="fth">
@@ -437,6 +439,7 @@
 				<div>
 					<label class="required">No. LAB</label>
 					<input type="text" name="no_lab" id="no_lab" value="{NO_LAB}">
+					<input type="hidden" name="jpid" value="{VJPID}">
 				</div>
 			</fieldset>
 
@@ -514,7 +517,7 @@
 						{VMETODE}
 					</td>
 
-					<td valign="top"> 
+					<td valign="top">
 						{VRESULT}
 						<input name="lpid" type="hidden" id="lpid" value="{LPID}" /><input type="hidden" name="lodid[]"
 							value="{VLODID}" />
@@ -539,7 +542,7 @@
 						{STATUS_BAYAR}
 						<div id="status_bayar" style="display:{DEL_FUN}">
 							<input type="button" class="btn btn-primary btn-small" style="display:{DEL_DISCHARGED}"
-								value="Delete" onclick="delete_row('{ROWID}','{VIS_RUJUK}', this);" />
+								value="Delete" onclick="delete_row('{ROWID}','{VIS_RUJUK}', this);" />	
 							<input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
 							<input type="hidden" value="{CONFMSTAT}" name="confm_stat" id="confm_stat" />
 							<input type="hidden" value="{LOCATION}" name="location_{ROWID}" id="location_{ROWID}" />
@@ -579,82 +582,55 @@
 			}
 		</style>
 		<div class="padding-10 form-bg">
+
 			<fieldset class="hlf">
 				<fieldset>
 					<div>
 						<label>Diagnostik Report</label>
 					</div>
 				</fieldset>
-				<fieldset style="display: none;">
-						<label>Type Conclusion *</label>
+				<fieldset class="hlf" style="display: none;">
+					<div>
+						<label class="required">Type Conclusion *</label>
 						{CB_TYPE_C}
 					</div>
 				</fieldset>
+
 				<fieldset>
 					<div>
-						<label>HL7 Category *</label>
+						<label class="required">HL7 Category *</label>
 						{CB_HL7_CATE}
 					</div>
 				</fieldset>
-				<fieldset class="hlf">
-					<div>
-						<label class="float-fix">{FINISH_NOTE}</label>
-						<div id="div_finish_note_text">
-							<textarea id="" name="finish_note[text]"
-								placeholder="Isi catatan dimari">{VFINISH_NOTE}</textarea>
-						</div>
-						<div id="div_finish_note_snomed-ct" style="display: none;">
-							{CB_SNOWC}
-						</div>
-						<div id="div_finish_note_loinc" style="display: none;">
-							{CB_LOINC_ANS}
-						</div>
-						<div id="div_finish_note_hl7" style="display: none;">
-							{CB_HL7}
-						</div>
-					</div>
-				</fieldset>
+
 				<div class="clear-fix"></div>
 
 				<fieldset class="hlf">
 					<div>
-						<label>Tgl. Jam Issued *</label>
-						<input id="tgl_issued" name="tgl_issued" value="{VTGL_ISSUED}" type="text"
-							style="float: left; width: 100px; margin-right: 5px;">
-						<input id="jam_issued" name="jam_issued" value="{VJAM_ISSUED}" type="text" readonly=""
-							style="margin-top: -3px; margin-right: 5px; float: left; text-align: center;width:50px;">
+						<label class="required">Tgl. Jam Issued *</label>
+						<input id="tgl_issued" name="tgl_issued" value="{VTGL_ISSUED}" type="text" style="float: left; width: 100px; margin-right: 5px;">
+						<input id="jam_issued" name="jam_issued" value="{VJAM_ISSUED}" type="text" readonly="" style="margin-top: -3px; margin-right: 5px; float: left; text-align: center;width:50px;">
 					</div>
 				</fieldset>
 				<fieldset class="hlf">
 					<div>
-						<label>Tgl. Jam Efektif *</label>
-						<input id="tgl_efektif" name="tgl_efektif" value="{VTGL_EFEKTIF}" type="text"
-							style="float: left; width: 100px; margin-right: 5px;">
-						<input id="jam_efektif" name="jam_efektif" value="{VJAM_EFEKTIF}" type="text" readonly=""
-							style="margin-top: -3px; margin-right: 5px; float: left; text-align: center;width:50px;">
+						<label class="required">Tgl. Jam Efektif *</label>
+						<input id="tgl_efektif" name="tgl_efektif" value="{VTGL_EFEKTIF}" type="text" style="float: left; width: 100px; margin-right: 5px;">
+						<input id="jam_efektif" name="jam_efektif" value="{VJAM_EFEKTIF}" type="text" readonly="" style="margin-top: -3px; margin-right: 5px; float: left; text-align: center;width:50px;">
 					</div>
 				</fieldset>
 				<div id="findate" style="display : {VSTATUS}">
 					<label>{STATUS}</label>
 					<div style="float: left; padding: 5px 0; margin-right: 10px;">
-						<span><input style="width: 5%;" type="radio" id="is_finished" name="is_finished" value="t"
-								{chk1}
-								onclick="NewWindow('?mod=popup_confirm_auth_laboratory&locid={VLOCID}&{SID}','popup_auth_laboratory',350,200,'yes');return false;" />
-							Selesai
-							<input style="width: 5%;" type="radio" name="is_finished" id="is_finished" value="f"
-								{chk2} />
-							{Belum_Selesai}</span>
+						<span><input style="width: 5%;" type="radio" id="is_finished" name="is_finished" value="t" {chk1} onclick="NewWindow('?mod=popup_confirm_auth_laboratory&locid={VLOCID}&{SID}','popup_auth_laboratory',350,200,'yes');return false;" />
+						Selesai
+						<input style="width: 5%;" type="radio" name="is_finished" id="is_finished" value="f" {chk2} />
+						{Belum_Selesai}</span>
 					</div>
-					<input name="finish_date" type="text" id="finish_date" value="{finish_date}" size="10"
-						readonly="readonly" class="float" style="width: 15%;" />
-					<span class="fas fa-calendar append" onclick="return showCalendar('finish_date', 'dd-mm-y')"
-						style="float: left; margin-right: 12px;"></span>
-					<input type="text" name="finish_time" id="finish_time" value="{finish_time}" class="float"
-						style="width: 10%;">
-					<span class="fas fa-clock append" onclick="return showCalendar('finish_date', 'dd-mm-y')"
-						style="float: left; margin-right: 12px;"></span>
-					<div class="text-danger" style="display:{DISPONCONFIGTRUE}">* {{Apabila status SELESAI, maka hasil
-						dapat dilihat di Mobile Apps}}</div>
+					<input name="finish_date" type="text" id="finish_date" value="{finish_date}" size="10" readonly="readonly" class="float" style="width: 15%;" />
+					<span class="fas fa-calendar append" onclick="return showCalendar('finish_date', 'dd-mm-y')" style="float: left; margin-right: 12px;"></span>
+					<input type="text" name="finish_time" id="finish_time" value="{finish_time}" class="float" style="width: 10%;" >
+					<span class="fas fa-clock append" onclick="return showCalendar('finish_date', 'dd-mm-y')" style="float: left; margin-right: 12px;"></span>
 				</div>
 				<div>
 					<input type="button" name="uploads" id="upload_file"
@@ -662,10 +638,28 @@
 						value="Upload File PDF" class="btn btn-success">
 				</div>
 			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label class="float-fix required">{FINISH_NOTE} *</label>
+					<div id="div_finish_note_text">
+						<textarea id="" name="finish_note[text]" placeholder="Isi catatan dimari">{VFINISH_NOTE}</textarea>
+					</div>
+					<div id="div_finish_note_snomed-ct" style="display: none;">
+						{CB_SNOWC}
+					</div>
+					<div id="div_finish_note_loinc" style="display: none;">
+						{CB_LOINC_ANS}
+					</div>
+					<div id="div_finish_note_hl7" style="display: none;">
+						{CB_HL7}
+					</div>
+				</div>
+			</fieldset>
 
 			<div class="clear-fix"></div>
 
 		</div>
+
 
 		<footer>
 			<input type="hidden" name="jml_row" value="{NM_ROW}" />
@@ -681,7 +675,6 @@
 				{DIS_SUBMIT}>
 			<input style="display : {VDISPLAY}" class="btn btn-primary" name="submit1" type="button" id="submit1"
 				value="Save" onclick="proses_save();" {DIS_SUBMIT}>
-
 		</footer>
 
 	</form>

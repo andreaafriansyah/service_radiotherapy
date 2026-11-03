@@ -447,7 +447,7 @@ class radiotherapy extends modules
 	// iwenk:
 	function sub_act_new_radiotherapy($base)/*{{{*/
 	{
-    	$base->db->debug = true; # DEBUG
+ 	   	//$base->db->debug = true; # DEBUG
 		$action = $this->get_var('action');
 		$rec['jenis_periksa'] = $this->get_var('jenis');
 		$rec['jml_film'] = $this->get_var('jml');		
@@ -459,8 +459,12 @@ class radiotherapy extends modules
 	    	$rec['doctor_share']=$this->get_var('doctor_share');
 		$rec['doctor_share_m']=$this->get_var('doctor_share_m');
 		$rec['rtgrid']=$this->get_var('rtgrid');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		$rec['is_pacs'] = $this->get_var('is_pacs', 'f', 'string');
+		$rec['is_ekspertise'] = $this->get_var('is_ekspertise', 'f', 'string');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		$rec['modify_id'] = $rec['create_id'] = $_SESSION['userdata']->pid;
-		
+		$rec['service_code'] = $this->get_var('service_code', '', 'string');	
 		// SET COA ambil dari DEPARTMENT
 		$coaid 		= $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");
 		$coaid_cost = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE mytype = 'treatment_out' AND did = 16");		
@@ -526,8 +530,8 @@ class radiotherapy extends modules
 	// iwenk:
 	function sub_edit_radiotherapy($base)/*{{{*/
 	{		
-     //$base->db->debug=true;
-    $rsid = $this->get_var('rsid');
+	 	//$base->db->debug=true;
+    		$rsid = $this->get_var('rsid');
 		$tpl = $base->_get_tpl('edit_radiotherapy.html');
 		$tpl->defineDynamicBlock('item_list');
 
@@ -560,7 +564,7 @@ class radiotherapy extends modules
 		$coaid_provision = @intval($rs->fields['coaid_provision']);
 		$coaid_cost = @intval($rs->fields['coaid_cost']);
 		$coaid_costri = @intval($rs->fields['coaid_cost_inpatient']);
-		
+		$service_code = $rs->fields['service_code'];	
 		
 		// list coa
 		$sql4 = "SELECT gmtcode||' '||gmtdesc,gmtid FROM gl_master_trans  ORDER BY gmtcode";
@@ -645,6 +649,13 @@ class radiotherapy extends modules
 			'VSTUDYIUID'		=>	$rs->fields['pacs_studyiuid'],
 			'CHK_USE_EQUIP_T'	=> $rs->fields['is_use_equip'] == 't' ? 'checked' : '',
 			'CHK_USE_EQUIP_F'	=> $rs->fields['is_use_equip'] != 't' ? 'checked' : '',
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+			'CHK_PACS_T'	=> $rs->fields['is_pacs'] == 't' ? 'checked' : '',
+			'CHK_PACS_F'	=> $rs->fields['is_pacs'] != 't' ? 'checked' : '',
+			'CHK_EKSP_T'	=> $rs->fields['is_ekspertise'] == 't' ? 'checked' : '',
+			'CHK_EKSP_F'	=> $rs->fields['is_ekspertise'] != 't' ? 'checked' : '',
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+			'VSERVICE'                      => $service_code,
 		));
 		
 		// Item			
@@ -861,7 +872,7 @@ class radiotherapy extends modules
 		$rec['stdprice_p'] 				= $this->get_var('tarif_p');
 		$rec['gmtid'] 					= $this->get_var('gmtid');
 		$rec['is_reserve']				= $this->get_var('is_janji');
-    	$rec['doctor_share'] 			= $this->get_var('doctor_share');
+   		$rec['doctor_share'] 			= $this->get_var('doctor_share');
 		$rec['doctor_share_m']			= $this->get_var('doctor_share_m');
 		$rec['modify_id'] 				= $_SESSION['userdata']->pid;
 		$rec['modify_time'] 			= 'NOW()';
@@ -870,11 +881,16 @@ class radiotherapy extends modules
 		$rec['pacs_modality'] 			= $this->get_var('pacs_modality');
 		$rec['pacs_studyiuid'] 			= $this->get_var('pacs_studyiuid');
 		$rec['is_use_equip'] 			= $this->get_var('is_use_equip', 'f');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		$rec['is_pacs'] 				= $this->get_var('is_pacs', 'f', 'string');
+		$rec['is_ekspertise'] 			= $this->get_var('is_ekspertise', 'f', 'string');
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		$rec['coaid'] 					= $coaid;
 		$rec['coaid_cost'] 				= $coaid_cost;
 		$rec['coaid_inpatient'] 		= $coaid_in;
 		$rec['coaid_cost_inpatient']	= $coaid_cost_in;
 		$rec['coaid_provision'] 		= $coaid_prov;
+		$rec['service_code']		= $this->get_var('service_code', '', 'string');
 
 		/*
 		$rec['coaid'] 					= $this->get_var('coaid');
@@ -933,7 +949,7 @@ class radiotherapy extends modules
 
     function sub_tarif_khusus_radiotherapy($base)/*{{{*/
 	{
-        $base->db->debug=true;
+        // $base->db->debug=true;
 		$tpl = $base->_get_tpl('radiotherapy_harga_khusus_new.html');
 		
         $fgid = $this->get_var("fgid");
@@ -1039,7 +1055,7 @@ class radiotherapy extends modules
 		//sql select 
 		$sql = "SELECT b.hcid, b.class_name, a.rttid, a.tarif_khusus, a.cost_jp,  a.sales_bahp,
 						a.cost_dr, a.cost_other, a.sales_rs, a.skb, (a.tarif_khusus - a.skb) as iurbayar,
-						a.kso
+						a.kso, a.unit_cost
                 FROM hotel_class b LEFT JOIN radio_therapy_tarif a 
                 		ON (b.hcid=a.hcid AND a.rtsid=$rsid AND a.fgid={$fgid} AND periode_id = {$periode_id}) 
                 WHERE b.is_delete IS NOT TRUE 
@@ -1065,6 +1081,7 @@ class radiotherapy extends modules
             $skb      = $rs->fields['skb'] ? $this->format_money2($base, $rs->fields['skb']) : "0";                    
             $iurbayar = $rs->fields['iurbayar'] ? $this->format_money2($base, $rs->fields['iurbayar']) : "0";
             $kso   = $rs->fields['kso'] ? $this->format_money2($base, $rs->fields['kso']) : "0";
+			$unit_cost   = $rs->fields['unit_cost'] ? $this->format_money2($base, $rs->fields['unit_cost']) : "0";
             
             $i++;
             if ($mode=="edit")
@@ -1091,6 +1108,7 @@ class radiotherapy extends modules
         		$skb      = "<input style=\"{$width}\" type=\"text\" name=\"skb[]\"        value=\"".$skb."\"      id=\"skb".$i."\"        onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
         		$iurbayar = "<input style=\"{$width}\" type=\"text\" name=\"iurbayar[]\"   value=\"".$iurbayar."\" id=\"iurbayar".$i."\"   readonly=\"readonly\" /> ";
 				$kso   	  = "<input style=\"{$width}\" type=\"text\" name=\"kso[]\" value=\"".$kso."\" id=\"kso".$i."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$unit_cost   	  = "<input style=\"{$width}\" type=\"text\" name=\"unit_cost[]\" value=\"".$unit_cost."\" id=\"unit_cost".$i."\" onkeypress=\"return cek_angka(event);\" /> ";
 				$bmhp	  = "<input style=\"{$width}\" type=\"text\" name=\"bmhp[]\" value=\"".$bmhp."\" id=\"bmhp".$i."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
             }
               
@@ -1106,6 +1124,7 @@ class radiotherapy extends modules
 				'VIURBAYAR'		=> $iurbayar,
 				'VIURBAYAR'		=> $iurbayar,
 				'VKSO'			=> $kso,
+				'VUNIT_COST'	=> $unit_cost,
 				'VBMHP'	 		=> $bmhp,
 			));
 			$tpl->parseConcatDynamic('row');
@@ -1126,6 +1145,7 @@ class radiotherapy extends modules
       $sales_rs   = $this->get_var("sales_rs");  
       $skb        = $this->get_var("skb");
       $kso   = $this->get_var("kso",0);
+	  $unit_cost   = $this->get_var("unit_cost",0);
       $bmhp   = $this->get_var("bmhp",0);
       
       $hcid = $this->get_var("hcid");  
@@ -1150,6 +1170,7 @@ class radiotherapy extends modules
 		$rec["tarif_khusus"] = $rec["cost_dr"] + $rec["sales_rs"];
 		$rec["skb"]          = intval($skb[$i]);
 		$rec["kso"]          = intval($kso[$i]);
+		$rec["unit_cost"]          = intval($unit_cost[$i]);
 		$rec["bmhp"]          = intval($bmhp[$i]);
         
         if ($rtid[$i])
@@ -2067,6 +2088,11 @@ class radiotherapy extends modules
 		$no = 1;
 		$regpid = '';
 		$no_order = '';
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		// Config penonaktif tombol view (antisipasi server vendor bermasalah). Tombol tampil kecuali di-set 'f'.
+		$cfg_view_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_pacs'");
+		$cfg_view_eksp = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_ekspertise'");
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 		while (!$rs->EOF)
 		{
 			$tgl_selesai = $rs->fields['tgl_selesai'];
@@ -2171,13 +2197,34 @@ class radiotherapy extends modules
         		if($rs->fields['status_bill']=='' && $rs->fields['acknowledge_kasir']=='t')
         			$rs->fields['status_bill'] = '<font color=red><b>Acknowledge Kasir</b></font>';
 
-      $param_rs = $base->dbQuery("SELECT a.rtsid, a.jenis_periksa FROM radio_therapy_setup a, radio_therapy_order b 
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+      $param_rs = $base->dbQuery("SELECT a.rtsid, a.jenis_periksa, a.is_pacs, a.is_ekspertise FROM radio_therapy_setup a, radio_therapy_order b
       	WHERE b.rtomid = {$rs->fields['rtomid']} AND a.rtsid = b.rtsid");
       $param = '<span>Pemeriksaan: </span>';
+      $has_pacs = false;
+      $has_eksp = false;
       while (!$param_rs->EOF) {
       	$param .= "<span>&emsp; - ".$param_rs->fields['jenis_periksa']."</span>";
+      	if ($param_rs->fields['is_pacs'] == 't')       $has_pacs = true;
+      	if ($param_rs->fields['is_ekspertise'] == 't') $has_eksp = true;
       	$param_rs->MoveNext();
       }
+
+      // Tombol View PACS, View Ekspertise & Cetak Label PACS (fa icon biar rapih)
+      $btn_pacs = '';
+      $btn_eksp = '';
+      $btn_label_pacs = '';
+      if ($has_pacs && $cfg_view_pacs != 'f') {
+      	$btn_pacs = '<li><a title="View PACS" target="_blank" href="?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.$rs->fields['rtomid'].'&'.MYSID.'"><i class="fa fa-eye"></i> View PACS</a></li>';
+      }
+      if ($has_eksp && $cfg_view_eksp != 'f') {
+      	$btn_eksp = '<li><a title="View Ekspertise" target="_blank" href="?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.$rs->fields['rtomid'].'&'.MYSID.'"><i class="fa fa-file-text-o"></i> View Ekspertise</a></li>';
+      }
+      // Cetak Label PACS: berisi No. Order (romid) utk input ke mesin PACS, muncul jika is_pacs true (tanpa config, krn cetak lokal)
+      if ($has_pacs) {
+      	$btn_label_pacs = '<li><a title="Cetak Label PACS" href="" onclick="NewWindow(\'cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='.$rs->fields['regpid'].'&romid='.$rs->fields['rtomid'].'&'.MYSID.'\',\'\', 600, 400,\'yes\');return false;"><i class="fa fa-tag"></i> Cetak Label PACS</a></li>';
+      }
+      // FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 			$tpl->assignDynamic('row', array(
 				'VPEN'  			=> $rs->fields['penjamin'] == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
@@ -2203,6 +2250,11 @@ class radiotherapy extends modules
 				//'PRT'				=> $print,
 				'IMG2'				=> ($img_cancel!='') ? '<li>'.$img_cancel.'</li>' : '',
 				'IMG'				=> ($img!='') ? '<li>'.$img.'</li>' : '',
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+				'BTN_PACS'			=> $btn_pacs,
+				'BTN_EKSP'			=> $btn_eksp,
+				'BTN_LABEL_PACS'	=> $btn_label_pacs,
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 				'VKATEGORI'			=> $rs->fields['rad_group_name'],
 				'VSTAT_BILL'		=> $rs->fields['status_bill'],
 				'ISCITO'			=>($rs->fields['is_cito']=='t') ? '<font style="color:red">Cito</font>' : '',
@@ -4871,7 +4923,310 @@ class radiotherapy extends modules
   	
       $this->tpl = $tpl;
     }/*}}}*/
-	
+
+	// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+	/**
+	 * Endpoint tombol "View Ekspertise" pada daftar pesanan & tab pasien radioterapi.
+	 * URL: ?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid=<rtomid>
+	 *
+	 * Mengambil dokumen ekspertise (pdf/dokumen) dari viewer Sentra (mosaiq) berdasarkan
+	 * No. Order radioterapi (6 digit) lalu menampilkan semua file yang relevan tergabung
+	 * dalam satu halaman.
+	 */
+	function sub_view_ekspertise_radiotherapy($base)/*{{{*/
+	{
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+		// vartype diubah 'int'->'txt' supaya prefix 'E' (order Endoskopi) tidak hilang ke-intval
+		$romid   = $this->get_var('romid', '', 'txt');
+		// Endoskopi: romid dikirim dgn prefix 'E' (mis. E000123) -> tetap dipakai apa adanya sbg No. Order
+		if (strtoupper(substr($romid, 0, 1)) == 'E')
+			$noOrder = 'E'.$this->get_admit_key(substr($romid, 1));
+		else
+			// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
+			$noOrder = $this->get_admit_key($romid);
+		/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+		$title   = 'Hasil Ekspertise Radioterapi';
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		// Endoskopi: pakai endpoint /endoscopy/* dgn param cabang (rsid dari configs_rs rsidmobile_v2)
+		$cabang  = $this->_getEndoscopyCabang($base, $noOrder);
+		if ($cabang !== null) $title = 'Hasil Ekspertise Endoskopi';
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			$this->_mosaiqErrorPage($title, 'Gagal mendapatkan token akses viewer. Silakan coba lagi atau hubungi admin.');
+			return;
+		}
+
+		$files = $this->_getMosaiqFiles($noOrder, $token, $cabang);
+		if ($files === null) {
+			$this->_mosaiqErrorPage($title, 'Gagal menghubungi server viewer ekspertise.');
+			return;
+		}
+
+		// Ekspertise: hanya file non-gambar (pdf / dokumen)
+		$docs = array();
+		foreach ($files as $f) {
+			if (!$this->_isMosaiqImage($f)) $docs[] = $f;
+		}
+
+		if (count($docs) == 0) {
+			$this->_mosaiqErrorPage($title, 'Belum ada dokumen ekspertise untuk No. Order '.$noOrder.'.');
+			return;
+		}
+
+		$this->_renderMosaiqViewer($noOrder, $docs, $title);
+	}/*}}}*/
+
+	// ===== Integrasi viewer Sentra (mosaiq): hasil PACS (gambar) & Ekspertise (pdf/dokumen) =====
+
+	/**
+	 * Ambil token akses API Sentra.
+	 * Direplikasi dari radiologi::getSentraToken (sebagai referensi).
+	 */
+	private function getSentraToken()/*{{{*/
+	{
+		$url = "https://viewer.sentramedikahospitals.com/auth/login";
+		$payload = json_encode(array(
+			"username"  => "teramedik",
+			"password"  => "mlr0fidf",
+			"validator" => "sentra-api"
+		));
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array("Content-Type: application/json"));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+
+		$result = curl_exec($ch);
+		curl_close($ch);
+		if ($result === false) return null;
+
+		$data = json_decode($result, true);
+		return isset($data['data']['access_token']) ? $data['data']['access_token'] : null;
+	}/*}}}*/
+
+	/**
+	 * Ambil daftar file dari viewer Sentra berdasarkan No. Order (6 digit).
+	 * GET /mosaiq/files?noOrder=000830
+	 * @return array list file [{name,type,size}, ...], array() jika kosong, null jika gagal koneksi.
+	 */
+	private function _getMosaiqFiles($noOrder, $token, $cabang = null)/*{{{*/
+	{
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		if ($cabang !== null)
+			$url = "https://viewer.sentramedikahospitals.com/endoscopy/files?cabang=".urlencode($cabang)."&noOrder=".urlencode($noOrder);
+		else
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+		$url = "https://viewer.sentramedikahospitals.com/mosaiq/files?noOrder=".urlencode($noOrder);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+			"Accept: application/json",
+			"Authorization: Bearer ".$token
+		));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+		$result = curl_exec($ch);
+		curl_close($ch);
+		if ($result === false) return null;
+
+		$data = json_decode($result, true);
+		if (is_array($data) && !empty($data['success']) && isset($data['data']) && is_array($data['data'])) {
+			return $data['data'];
+		}
+		return array();
+	}/*}}}*/
+
+	/**
+	 * Ambil isi 1 file (binary) dari viewer Sentra.
+	 * GET /mosaiq/stream?noOrder=000830&fileName=000830.JPG  -> langsung gambar / pdf
+	 * @return array array('body'=>..., 'mime'=>...) atau null jika gagal.
+	 */
+	private function _streamMosaiqFile($noOrder, $fileName, $token, $cabang = null)/*{{{*/
+	{
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		if ($cabang !== null)
+			$url = "https://viewer.sentramedikahospitals.com/endoscopy/stream?cabang=".urlencode($cabang)."&noOrder=".urlencode($noOrder)."&fileName=".urlencode($fileName);
+		else
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+		$url = "https://viewer.sentramedikahospitals.com/mosaiq/stream?noOrder=".urlencode($noOrder)."&fileName=".urlencode($fileName);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array("Authorization: Bearer ".$token));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+		$body = curl_exec($ch);
+		$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+		$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		if ($body === false || $body === '' || $code >= 400) return null;
+
+		if ($mime == '') $mime = $this->_guessMimeByName($fileName);
+		// Buang charset bila ada (contoh: "image/jpeg; charset=binary")
+		$mime_parts = explode(';', $mime);
+		$mime = trim($mime_parts[0]);
+		if ($mime == '') $mime = $this->_guessMimeByName($fileName);
+		return array('body' => $body, 'mime' => $mime);
+	}/*}}}*/
+
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+	/**
+	 * Param cabang utk endpoint /endoscopy/* (rsid dari configs_rs rsidmobile_v2).
+	 * Hanya utk No. Order endoskopi (prefix 'E', mis. E000123); selain itu null -> tetap pakai endpoint mosaiq.
+	 */
+	private function _getEndoscopyCabang($base, $noOrder)/*{{{*/
+	{
+		if (strtoupper(substr($noOrder, 0, 1)) != 'E') return null;
+		return $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rsidmobile_v2'");
+	}/*}}}*/
+	// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+
+	private function _guessMimeByName($fileName)/*{{{*/
+	{
+		$ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+		switch ($ext) {
+			case 'jpg':
+			case 'jpeg': return 'image/jpeg';
+			case 'png':  return 'image/png';
+			case 'gif':  return 'image/gif';
+			case 'bmp':  return 'image/bmp';
+			case 'pdf':  return 'application/pdf';
+			default:     return 'application/octet-stream';
+		}
+	}/*}}}*/
+
+	/** Apakah item file termasuk gambar (berdasarkan type dari API atau ekstensi nama). */
+	private function _isMosaiqImage($file)/*{{{*/
+	{
+		$type = isset($file['type']) ? strtolower($file['type']) : '';
+		if ($type == 'image') return true;
+		if ($type == 'pdf' || $type == 'document' || $type == 'doc') return false;
+		$mime = $this->_guessMimeByName(isset($file['name']) ? $file['name'] : '');
+		return (strpos($mime, 'image/') === 0);
+	}/*}}}*/
+
+	/**
+	 * Render halaman penggabungan hasil (gambar/pdf) menjadi satu halaman, lalu exit.
+	 * File diambil di server (pakai token) lalu di-embed sebagai data URI.
+	 */
+	private function _renderMosaiqViewer($noOrder, $files, $title)/*{{{*/
+	{
+		$sid    = MYSID;
+		$blocks = '';
+		$shown  = 0;
+		foreach ($files as $file) {
+			$name = isset($file['name']) ? $file['name'] : '';
+			if ($name == '') continue;
+
+			// File diambil via proxy server (token ditangani server) -> rendering andal utk gambar & pdf
+			$proxy   = '?mod=radiotherapy_no_header&cmd=stream_radiotherapy_file&noOrder='.urlencode($noOrder).'&fileName='.urlencode($name).'&'.$sid;
+			$nameEsc = htmlspecialchars($name, ENT_QUOTES);
+
+			if ($this->_isMosaiqImage($file)) {
+				$blocks .= '<div class="card"><div class="cap">'.$nameEsc.'</div>'
+						 . '<a href="'.$proxy.'" target="_blank"><img src="'.$proxy.'" alt="'.$nameEsc.'" /></a></div>';
+			} else {
+				$blocks .= '<div class="card"><div class="cap">'.$nameEsc
+						 . ' <a class="dl" href="'.$proxy.'" target="_blank">Buka di tab baru</a></div>'
+						 . '<iframe src="'.$proxy.'"></iframe></div>';
+			}
+			$shown++;
+		}
+
+		if ($shown == 0) {
+			$this->_mosaiqErrorPage($title, 'Tidak ada file yang dapat ditampilkan untuk No. Order '.$noOrder.'.');
+			return;
+		}
+
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>'
+			.'body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f3f4f6;color:#222;}'
+			.'header{background:#2b3a55;color:#fff;padding:10px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center;}'
+			.'header .ord{font-weight:bold;}'
+			.'header button{background:#fff;color:#2b3a55;border:0;border-radius:4px;padding:6px 12px;cursor:pointer;}'
+			.'.wrap{padding:16px;display:flex;flex-direction:column;gap:16px;}'
+			.'.card{background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;}'
+			.'.card .cap{padding:8px 12px;font-size:13px;background:#f7f7f7;border-bottom:1px solid #eee;}'
+			.'.card img{display:block;max-width:100%;height:auto;margin:0 auto;}'
+			.'.card iframe{display:block;width:100%;height:80vh;border:0;}'
+			.'.card .err{padding:12px;color:#b00;font-size:13px;}'
+			.'.card .dl{font-size:12px;}'
+			.'</style></head><body>'
+			.'<header><span class="ord">'.htmlspecialchars($title).' &mdash; No. Order '.htmlspecialchars($noOrder).'</span>'
+			.'<button onclick="window.close()">Tutup</button></header>'
+			.'<div class="wrap">'.$blocks.'</div>'
+			.'</body></html>';
+		exit();
+	}/*}}}*/
+
+	/** Halaman pesan error sederhana + tombol tutup, lalu exit. */
+	private function _mosaiqErrorPage($title, $msg)/*{{{*/
+	{
+		header('Content-Type: text/html; charset=utf-8');
+		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'.htmlspecialchars($title).'</title>'
+			.'<style>body{font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;color:#222;display:flex;'
+			.'min-height:100vh;align-items:center;justify-content:center;margin:0;}'
+			.'.box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:28px 32px;text-align:center;max-width:420px;}'
+			.'.box h3{margin:0 0 10px;color:#b00;font-size:16px;}.box p{margin:0 0 18px;font-size:14px;}'
+			.'.box button{background:#2b3a55;color:#fff;border:0;border-radius:4px;padding:8px 18px;cursor:pointer;}'
+			.'</style></head><body><div class="box"><h3>'.htmlspecialchars($title).'</h3>'
+			.'<p>'.htmlspecialchars($msg).'</p><button onclick="window.close()">Tutup</button></div></body></html>';
+		exit();
+	}/*}}}*/
+
+	/**
+	 * Proxy streaming 1 file dari viewer Sentra (dipanggil oleh tag <img>/<iframe> di viewer).
+	 * URL: ?mod=radiotherapy_no_header&cmd=stream_radiotherapy_file&noOrder=000830&fileName=000830.JPG
+	 * Output: binary gambar / pdf langsung (token ditangani di server).
+	 */
+	function sub_stream_radiotherapy_file($base)/*{{{*/
+	{
+		if (ob_get_level()) ob_end_clean();
+
+		$noOrder  = $this->get_var('noOrder', '', 'txt');
+		$fileName = basename($this->get_var('fileName', '', 'txt')); // cegah path traversal
+
+		if ($noOrder == '' || $fileName == '') {
+			header("HTTP/1.1 400 Bad Request");
+			die('Parameter tidak lengkap.');
+		}
+
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			header("HTTP/1.1 502 Bad Gateway");
+			die('Gagal mendapatkan token akses viewer.');
+		}
+
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+		$cabang = $this->_getEndoscopyCabang($base, $noOrder);
+		$stream = $this->_streamMosaiqFile($noOrder, $fileName, $token, $cabang);
+		// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+		if ($stream === null) {
+			header("HTTP/1.1 404 Not Found");
+			die('File tidak ditemukan.');
+		}
+
+		header('Content-Type: '.$stream['mime']);
+		header('Content-Length: '.strlen($stream['body']));
+		header('Content-Disposition: inline; filename="'.$fileName.'"');
+		echo $stream['body'];
+		exit();
+	}/*}}}*/
+	// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
+
 	function sub_cek_radiotherapy_result($base)/*{{{*/
 	{
   //if ($_SESSION['userdata']->pid == 1) $base->db->debug=true;
@@ -4883,47 +5238,51 @@ class radiotherapy extends modules
 		$print = $this->get_var('print', '', 'txt');
 
 		$view_gambar = $this->get_var('view_gambar', '', 'txt');
-		$baseurl_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'base_url_pacs'");
-		$servername_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'server_name_pacs'");
 
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+		// Hasil gambar PACS via viewer Sentra (mosaiq): ambil daftar file lalu gabung gambar dalam satu halaman.
 		if ($view_gambar == 'yes') {
-			// Mengeksekusi cURL untuk mendapatkan URL gambar dari PACS
-			$curl = curl_init();
-			curl_setopt_array($curl, [
-				CURLOPT_PORT => "3101",
-				CURLOPT_URL => "http://localhost:3101/get-image-id?id=" . $romid,
-				CURLOPT_RETURNTRANSFER => true,
-				CURLOPT_MAXREDIRS => 10,
-				CURLOPT_TIMEOUT => 30,
-				CURLOPT_CUSTOMREQUEST => "GET",
-				CURLOPT_POSTFIELDS => "",
-				CURLOPT_HTTPHEADER => [
-					"Content-Type: application/json"
-				],
-			]);
-	
-			$response = curl_exec($curl);
-			$err = curl_error($curl);
-			curl_close($curl);
-	
-			if ($err) {
-				die("cURL Error #:" . $err);
-			} else {
-				$data = json_decode($response, true); // decode JSON ke array PHP
-				if (!empty($data) && isset($data[0])) {
-					$patientID = $data[0]['patient_id'];
-					$studyUID = $data[0]['study_iuid'];
-					$seriesUID = $data[0]['series_iuid'];
-					$serverName = $servername_pacs;
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START */
+			// Endoskopi: romid dikirim dgn prefix 'E' (mis. E000123) -> tetap dipakai apa adanya sbg No. Order
+			if (strtoupper(substr($romid, 0, 1)) == 'E')
+				$noOrder = 'E'.$this->get_admit_key(substr($romid, 1));
+			else
+				// Pakai No. Order radioterapi (6 digit), bukan romid mentah.
+				$noOrder = $this->get_admit_key($romid);
+			/* FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END */
+			$title   = 'Hasil Gambar PACS Radioterapi';
+			// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+			$cabang  = $this->_getEndoscopyCabang($base, $noOrder);
+			if ($cabang !== null) $title = 'Hasil Gambar Endoskopi';
+			// FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
 
-					$oviyamUrl = "$baseurl_pacs?patientID=$patientID&studyUID=$studyUID&seriesUID=$seriesUID&serverName=$serverName";
-						header("Location: " . $oviyamUrl);
-					exit();
-				} else {
-					die("Data tidak valid atau kosong.");
-				}
+			$token = $this->getSentraToken();
+			if (empty($token)) {
+				$this->_mosaiqErrorPage($title, 'Gagal mendapatkan token akses viewer. Silakan coba lagi atau hubungi admin.');
+				return;
 			}
+
+			$files = $this->_getMosaiqFiles($noOrder, $token, $cabang);
+			if ($files === null) {
+				$this->_mosaiqErrorPage($title, 'Gagal menghubungi server viewer PACS.');
+				return;
+			}
+
+			// PACS: hanya file gambar
+			$images = array();
+			foreach ($files as $f) {
+				if ($this->_isMosaiqImage($f)) $images[] = $f;
+			}
+
+			if (count($images) == 0) {
+				$this->_mosaiqErrorPage($title, 'Belum ada gambar untuk No. Order '.$noOrder.'.');
+				return;
+			}
+
+			$this->_renderMosaiqViewer($noOrder, $images, $title);
+			return;
 		}
+		// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 		if($print=='yes') 
 		{			
@@ -8330,8 +8689,8 @@ class radiotherapy extends modules
 				//$sql         = "select COALESCE( get_item_qty('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$ctgl."',false),0) as qty";
 
 				$sqlitem = "SELECT a.mbid, a.kode_brg, a.nama_brg, a.kode_satuan,
-													 COALESCE( get_item_qty('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',false),0) as qty_stok,
-													 COALESCE( get_item_qty('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',true),0) as qty_stok_rs, 
+													 COALESCE( get_item_qty_new('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',false),0) as qty_stok,
+													 COALESCE( get_item_qty_new('".$varritem['kode_brg']."',".$ckode_gk.",a.kode_satuan,'".$ctgl."',true),0) as qty_stok_rs, 
 													 b.periode_id, b.selling AS harga, c.rshid
 										FROM mst_barang a 
 												LEFT JOIN (SELECT * 
@@ -11817,7 +12176,7 @@ class radiotherapy extends modules
 
 function sub_list_order_radiotherapy($base)/*{{{*/
 	{
-		//if($this->S['userdata']->pid == 1)$base->db->debug = true;
+	if($this->S['userdata']->pid == 1)$base->db->debug = true;
     		$is_print = $this->get_var('is_print');
 		$tpl = $base->_get_tpl('radiotherapy_list_order2.html');
     		if($is_print=='yes') {
@@ -11975,12 +12334,12 @@ $pid = preg_replace("/\D/","",$rm_pas);
 			{
 				//$addsqlfilter = " AND a.is_finished IS NOT TRUE ";
                 //$addsqlfilter2 = " ";
-                $addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' ";
+     			        $addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' AND a.is_finished = 'f'";
 				$addsqlfilter2 = "";
 			}
 			if($stator == "tutup")
 			{
-				$addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' ";
+				$addsqlfilter = " AND  DATE(a.tgl_order) BETWEEN '".$startdate."' AND '".$enddate."' AND a.is_finished != 'f'";
 				$addsqlfilter2 = " ";
 			}
 			if($stator == "all")
@@ -12033,10 +12392,11 @@ $pid = preg_replace("/\D/","",$rm_pas);
 						a.notes ,
 						rts.jenis_periksa,
 						rto.radiotherapy_ke ,
-						iff.ifirm_name
-					FROM 
-						--radio_therapy_order rto 
-						--inner join 
+						iff.ifirm_name,
+						b.is_send_adt
+						,rts.is_pacs
+						,rts.is_ekspertise
+						FROM 	
 						radio_therapy_order_mst a --on a.rtomid = a.rtomid
 						join radio_therapy_order rto on a.rtomid = rto.rtomid
 						inner join radio_therapy_setup rts on rts.rtsid = rto.rtsid 
@@ -12050,8 +12410,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 						left join insurance_firm iff on iff.ifirm_id = b.ifirm_id
 									WHERE TRUE $addsql
 												$addsqlfilter AND 
-												a.status='f' AND
-							a.is_finished = 'f'
+												a.status='f' 
 				union all
 	SELECT 
 		b.regpid,
@@ -12066,7 +12425,10 @@ $pid = preg_replace("/\D/","",$rm_pas);
 	,'' as notes,
 	'' as jenis_periksa,
 		null as radiotherapy_ke ,
-		iff.ifirm_name 
+		iff.ifirm_name,
+	b.is_send_adt
+	, false AS is_pacs
+	,false AS is_ekspertise
 	FROM 
 		regpatient b 
 		INNER JOIN person c ON b.pid=c.pid 
@@ -12136,6 +12498,11 @@ $pid = preg_replace("/\D/","",$rm_pas);
 			$no=1;
 			$regpid='';
 			$no_order='';
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+			// Config penonaktif tombol view (antisipasi server vendor bermasalah). Tombol tampil kecuali di-set 'f'.
+			$cfg_view_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_pacs'");
+			$cfg_view_eksp = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiotherapy_view_ekspertise'");
+			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 			while(!$rs->EOF)
 			{
 
@@ -12169,7 +12536,34 @@ $pid = preg_replace("/\D/","",$rm_pas);
 				$tdk_diag = $rs_diag->fields['tdkname'];
 				$order_treat = $rs->fields['jenis_periksa'];
 					//$hemoke = $rs_diag->fields['radiotherapy_ke'];
-					//echo $rs_diag->fields['radiotherapy_ke'];			
+					//echo $rs_diag->fields['radiotherapy_ke'];		
+					
+				$has_pacs = false;
+     	 		$has_eksp = false;
+
+				if ($rs->fields['is_pacs'] == 't')       $has_pacs = true;
+      			if ($rs->fields['is_ekspertise'] == 't') $has_eksp = true;
+
+				// Tombol View PACS & View Ekspertise (muncul jika flag true & config tidak di-set 'f')
+				$btn_pacs = '';
+				$btn_eksp = '';
+				$btn_label_pacs = '';
+				if ($has_pacs && $cfg_view_pacs != 'f') {
+                    $url_pacs = '?mod=radiotherapy_no_header&cmd=cek_radiotherapy_result&view_gambar=yes&romid='.str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT).'&'.MYSID;
+                    $btn_pacs = '<a title="View PACS" href="'.$url_pacs.'" onClick="NewWindow(this.href,\'pacsWindow\',800,600,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-eye fa-lg"></i></a>';
+                }
+                
+                if ($has_eksp && $cfg_view_eksp != 'f') {
+                    $url_eksp = '?mod=radiotherapy_no_header&cmd=view_ekspertise_radiotherapy&romid='.str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT).'&'.MYSID;
+					$btn_eksp = '<a title="View Ekspertise" href="'.$url_eksp.'" onClick="NewWindow(this.href,\'ekspWindow\',800,600,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-file fa-lg fa-lg"></i></a>';
+                }
+
+                if ($has_pacs) {
+                   $url_label = 'cetak.php?mod=print_label_rad&cmd=print_label_rdt&regpid='.$rs->fields['regpid'].'&romid='.str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT).'&'.MYSID;
+                   $btn_label_pacs = '<a title="Cetak Label PACS" href="'.$url_label.'" onClick="NewWindow(this.href,\'labelWindow\', 600, 400,\'yes\'); return false;" style="color:#337ab7; text-decoration:none;"><i class="fa fa-tag fa-lg"></i></a>';
+                }
+
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 
 				$status_bill = $base->dbGetOne("SELECT (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Sudah Bayar' ELSE 'Belum Bayar' END) AS status_bill
 												FROM radio_therapy_order a
@@ -12196,6 +12590,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 							'vtindak' => $tdk_diag2,
 							'VTREAT'  => $order_treat,	
 							'VSTATUS' => ($rs->fields['is_finished']=='t') ? '<font color="red">'.$base->getLang('Tutup').'</font>' : $base->getLang('Buka'),
+							'VSTATUS_BRD' => ($rs->fields['is_send_adt']=='t') ? 'Sudah' : 'Belum',
 							'IMG' => $img, // ($rs->fields['is_finished']) ? '' : $img,
 							'IMG_CONS'	=>$ket_href,
                             'IMG_DEL'	=>$hapus,
@@ -12205,6 +12600,11 @@ $pid = preg_replace("/\D/","",$rm_pas);
                             'VSTATUS_BILL'		=> $rs->fields['status_bill'],
 			    'CAT_KLINIS'		=> $rs->fields['notes'],
 			    				'vpenjamin'	=> $rs->fields['ifirm_name'],
+								      			// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START
+				'BTN_PACS'			=> $btn_pacs,
+				'BTN_EKSP'			=> $btn_eksp,
+				'BTN_LABEL_PACS'        => $btn_label_pacs,
+				// FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END
 						));
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();
@@ -12616,7 +13016,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
     function sub_radiotherapy_act_delete($base) /*{{{*/
 	{
 	
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$regpid = $this->get_var('regpid');
 		$rtomid = $this->get_var('rtomid');
@@ -12635,19 +13035,10 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		
 		if($rtomid == 0) // keluarkan pasien poly rehab medik
 		{
-			$sqlu2 = "UPDATE regpatient
-                                 SET
-                                        is_discharged='t',
-                                        discharge_date=NOW(),
-                                        modify_id = '{$_SESSION['userdata']->pid}',
-                                        discharge_by = '{$_SESSION['userdata']->pid}',
-                                        is_in_dept = 'f',
-                                        reg_status = '{$this->P['reg_status']}'
-                                 WHERE
-					regpid='".$regpid."'";
 
-			$ok = $base->dbQuery($sqlu2);
-
+			$sql_delete             = $base->dbquery("DELETE FROM radio_therapy_order WHERE regpid=".$regpid);
+			$sql_delete_mst         = $base->dbquery("DELETE FROM radio_therapy_order_mst WHERE regpid=".$regpid);
+			$sql_delete_mst         = $base->dbquery("DELETE FROM radiologi_order_mst WHERE regpid=$regpid AND source = 'radiotheraphy'");
 		}
 		else
 		{
@@ -12705,6 +13096,57 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		return '1';
 	}
 
+	function sub_test_hl7($base){
+		// Timestamp sekarang (untuk MSH dan nama file)
+		$timestamp = date("YmdHis");
+
+		$folderPath = "radiotherapy_hl7";
+
+	// Pastikan folder ada
+	  	if (!file_exists($folderPath)) {
+   	 		mkdir($folderPath, 0777, true); // Buat folder jika belum ada (recursive)
+		}
+
+				
+		// Nama file dengan path lengkap
+		$filename = $folderPath . "/adt_" . $patientId . ".hl7";
+
+		// Isi HL7 message
+	 	$hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|20250728120600||ADT^A04|MSG00004|D|2.5\r";
+		$hl7_message .= "EVN|A04|20250728120800\r";
+		$hl7_message .= "PID|MR-MOS1240||MR-H1241^^^HOSPITAL^MR||PERSIBJUARADEUI^1933||19840126|M|||Jl. Baranang Siang 273 ^^Bogor^Jawa Barat^40132^ID||(021)876857657|||D||ABC-8768768|876587687678\r";
+		$hl7_message .= "PV1|1|I|||||1133^Giselvania, Dr^Angela|||MED||||||||||||||||||||||||||||||||";
+
+		echo "<pre>" . $hl7_message . "</pre>";
+
+		$this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message);
+
+		// Simpan ke file
+		file_put_contents($filename, $hl7_message);
+
+		// Output info
+		echo "File HL7 berhasil dibuat di folder <strong>$folderPath</strong>:<br />";
+		echo "<strong>" . htmlspecialchars($filename) . "</strong><br />";
+		echo nl2br(htmlspecialchars($hl7_message));
+	}
+
+function _sendHL7($host, $port, $hl7Message) {
+    $endpoint = "http://$host:$port/send";
+    $postdata = json_encode(['hl7' => $hl7Message]);
+
+    $ch = curl_init($endpoint);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/json',
+        'Content-Length: ' . strlen($postdata)
+    ]);
+    $response = curl_exec($ch);
+    curl_close($ch);
+
+    echo "Sent via Express HL7 Service:<br /><pre>" . htmlspecialchars($response) . "</pre>";
+}
+
 function sub_acceptScheduling($base) {
     if ($_SERVER['CONTENT_TYPE'] === 'application/json') {
         $json_input = file_get_contents('php://input');
@@ -12715,61 +13157,142 @@ function sub_acceptScheduling($base) {
             return;
         }
 
-        // Ambil semua data HL7 dari JSON
-        $patient_id   = isset($data['patient_id'])   ? $data['patient_id']   : '';
-        $patient_name = isset($data['patient_name']) ? $data['patient_name'] : '';
-        $procedure    = isset($data['procedure'])    ? $data['procedure']    : '';
-        $location     = isset($data['location'])     ? $data['location']     : '';
-        $start_time   = isset($data['start_time'])   ? $data['start_time']   : '';
-        $end_time     = isset($data['end_time'])     ? $data['end_time']     : '';
-        $prid         = isset($data['prid'])         ? $data['prid']         : '';
-        $ip_sender    = $_SERVER['REMOTE_ADDR'];
+        $patient_id       = isset($data['patient_id'])        ? $data['patient_id']        : '';
+        $schedule_number  = isset($data['schedule_number'])   ? $data['schedule_number']   : '';
+        $schedule_type    = isset($data['schedule_type'])     ? $data['schedule_type']     : '';
+        $patient_name     = isset($data['patient_name'])      ? $data['patient_name']      : '';
+        $procedure        = isset($data['procedure'])         ? $data['procedure']         : '';
+        $location         = isset($data['location'])          ? $data['location']          : '';
+        $start_time       = isset($data['start_time'])        ? $data['start_time']        : '';
+        $end_time         = isset($data['end_time'])          ? $data['end_time']          : '';
+	$prid             = isset($data['prid'])              ? $data['prid']              : '';
+	$status             = isset($data['status'])              ? $data['status']              : '';
+        $ip_sender        = $_SERVER['REMOTE_ADDR'];
 
-        // Simpan ke log bridging
+        $this->log_to_file($base, "Received JSON: " . json_encode($data));
+
+        // simpan log bridging (opsional tapi disarankan)
         $sql = "INSERT INTO bridging_radiotherapy_log
-                (patient_id, patient_name, procedure, location, start_time, end_time, sender_ip, received_time)
+                (patient_id, schedule_number, schedule_type, patient_name, procedure, location, start_time, end_time, sender_ip, received_time)
                 VALUES (
-                    '$patient_id', '$patient_name', '$procedure', '$location',
+                    '$patient_id', '$schedule_number', '$schedule_type', '$patient_name', '$procedure', '$location',
                     '$start_time', '$end_time', '$ip_sender', NOW()
                 )";
-        $ok = $base->dbQuery($sql);
+        $ok_log = $base->dbQuery($sql);
+        $this->log_to_file($base, "Insert bridging_radiotherapy_log: $sql");
 
-        // Jika ada PRID
-        if ($ok) {
-            $tgl_janji = substr($end_time, 0, 8); // 20251209
+        if ($schedule_number == '' || $schedule_type == '') {
+            echo json_encode(array('status' => 'error', 'message' => 'Missing schedule_number or schedule_type'));
+            return;
+        }
+
+        // tgl_janji dari end_time (YYYYMMDDHHmm -> ambil YYYYMMDD)
+        $tgl_janji_pg = '';
+        if ($end_time != '' && strlen($end_time) >= 8) {
+            $tgl_janji = substr($end_time, 0, 8);
             $tgl_janji_pg = substr($tgl_janji, 0, 4) . '-' . substr($tgl_janji, 4, 2) . '-' . substr($tgl_janji, 6, 2);
+        }
 
+        // tarif (kalau prid kosong, set 0)
+        $tarif = 0;
+        if ($prid != '') {
+            $tarif_db = $base->dbGetOne("SELECT tarif FROM paket_tarif WHERE prid = '$prid' AND fgid = 1 AND hcid = 0 LIMIT 1");
+            if ($tarif_db !== null && $tarif_db !== '') $tarif = $tarif_db;
+        }
+
+        // Eksekusi sesuai tipe schedule
+        $ok = true;
+
+        if ($schedule_type == 'S12') {
+            // INSERT
             $pppid = $base->dbGetOne("SELECT nextval('paket_pasien_perjanjian_pppid_seq')");
-            $tarif = $base->dbGetOne("SELECT tarif FROM paket_tarif WHERE prid = '$prid' AND fgid = 1 AND hcid = 0 LIMIT 1");
 
             $record = array(
-                'pppid'                => $pppid,
-                'pid'                  => $patient_id,
-                'tgl_register_paket'   => $tgl_janji_pg, 
-                'prid'                 => $prid,
-                'status'               => 0,
-                'regpid'               => null,
-                'create_time'          => 'now()',
-                'create_id'            => 1,
-                'hcid'                 => 0,
-                'tarif'                => $tarif
+                'pppid'              => $pppid,
+                'pid'                => $patient_id,
+                'tgl_register_paket' => $tgl_janji_pg,
+                'prid'               => $prid,
+                'schedule_number'    => $schedule_number,
+                'status'             => 0,
+                'regpid'             => null,
+                'create_time'        => 'now()',
+                'create_id'          => 1,
+                'hcid'               => 0,
+                'tarif'              => $tarif
             );
 
-            $sql     = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
-	    $rs      = $base->db->Execute($sql);
-            $ok = $base->db->GetInsertSQL($rs, $record);
-	    $this->log_to_file($base, "Insert paket_pasien_perjanjian: $ok"); 
+            $rs     = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
+            $insert = $base->db->getInsertSQL($rs, $record);
+            $this->log_to_file($base, "Insert paket_pasien_perjanjian: $insert");
+            $ok = $base->dbQuery($insert);
 
-	    echo json_encode(array(
-            	'status'  => $ok ? 'success' : 'error',
-            	'message' => $ok ? 'Data inserted' : 'Insert failed'
-	    ));
+        } elseif ($schedule_type == 'S14') {
+		// UPDATE by schedule_number 
+	    $regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE schedule_number = '$schedule_number'");	
 
+	    if($regpid && $status == 'Complete'){
+            	$rs = $base->dbQuery("SELECT * FROM radio_therapy_order_mst WHERE regpid = '$regpid'");
+	    
+	        $record_update = array(
+			'is_finished' => true,
+            	);
+
+	    	$update = $base->db->getUpdateSQL($rs, $record_update);
+	    }
+	    $this->log_to_file($base, "Update Order Radiotherapy: $update");
+
+	    if ($update) {	
+	                $ok = $base->dbQuery($update);
+            } else {
+                $ok = false;
+                $this->log_to_file($base, "Update failed: no record for schedule_number=$schedule_number");
+            }
+
+	}elseif ($schedule_type == 'S13'){
+		$rs = $base->dbQuery("SELECT * FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
+
+                $record_update = array(
+                       'tgl_register_paket' => $tgl_janji_pg,
+                );
+
+                $update = $base->db->getUpdateSQL($rs, $record_update);
+		$this->log_to_file($base, "Reschedule Order Radiotherapy: $update");
+
+	     	if ($update) {
+                        $ok = $base->dbQuery($update);
+            	} else {
+                	$ok = false;
+                	$this->log_to_file($base, "Update failed: no record for schedule_number=$schedule_number");
+            	}
+	}elseif ($schedule_type == 'S15') {
+            // DELETE by schedule_number 
+            $cek = $base->dbGetOne("SELECT pppid FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'");
+
+            if ($cek) {
+                $del = "DELETE FROM paket_pasien_perjanjian WHERE schedule_number = '$schedule_number'";
+                $this->log_to_file($base, "Delete paket_pasien_perjanjian: $del");
+                $ok = $base->dbQuery($del);
+            } else {
+                $ok = false;
+                $this->log_to_file($base, "Delete skipped: no record for schedule_number=$schedule_number");
+            }
+
+        } else {
+            // tipe lain -> tidak diproses	
+	    $ok = true;
+            $this->log_to_file($base, "Ignored schedule_type=$schedule_type schedule_number=$schedule_number");
         }
-    } else {
-        echo json_encode(array('status' => 'error', 'message' => 'Unsupported content type'));
+
+        echo json_encode(array(
+            'status'  => $ok ? 'success' : 'error',
+            'message' => $ok ? 'Processed' : 'Process failed'
+        ));
+        return;
     }
+
+    echo json_encode(array('status' => 'error', 'message' => 'Unsupported content type'));
 }
+
 
 function log_to_file($base, $message) {
     $dir = $base->kcfg['basedir'];  // Direktori root aplikasi, misalnya /var/www/html/

@@ -1,0 +1,241 @@
+<!-- START report_pendapatan_new.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-results__option:not([id]) {
+        min-height: 12.8px;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+
+    /* Samakan lebar form dan table */
+#frm,
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Wrapper table agar bisa scroll */
+.table-wrapper {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 500px; /* bisa disesuaikan */
+    border: 1px solid #ddd;
+}
+
+/* Supaya table tidak mengecil */
+#list_data {
+    min-width: 1800px; /* sesuaikan dengan jumlah kolom */
+    border-collapse: collapse;
+}
+
+/* Supaya header tetap terlihat saat scroll */
+#list_data thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 2;
+}
+</style>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#ifirm_id').select2({
+            dropdownPosition: 'below',
+        });
+    });
+</script>
+<script type="text/javascript">
+    function submitHandler(type) {
+        $('#mode').val(type);
+        let mod = $('#mod').val();
+        $('#mod').val('accounting_report_print');
+        let form = $('#frm').serialize();
+
+        if (type == 'is_excel') window.open('cetak.php?' + form);
+        else if (type == 'is_print') popFullScreen('cetak.php?' + form);
+        else if(type == 'is_csv') window.open('index.php?' + form)
+        $('#mod').val(mod);
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="GET" class="forms">
+        <input type="hidden" name="mod" id="mod" value="accounting_report" />
+        <input type="hidden" name="cmd" value="report_pendapatan_gross" />
+        <input type="hidden" id="mode" name="mode" value="" />
+        <input type="hidden" id="act" name="act" value="cari" />
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Periode}}</label>
+                    <input class="float" style="width: 33%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10"
+                        readonly="" value="{tgl1}" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">s/d</span>
+                    <input class="float" style="width: 33%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10"
+                        readonly="" value="{tgl2}" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{RM}}</label>
+                    <input type="text" name="norm" placeholder="00-00-00-00" value="{norm}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input type="text" name="nama" placeholder="John Doe" value="{nama}" />
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{No. Registrasi}}</label>
+                    <input type="text" name="noreg" placeholder="0000000000" value="{noreg}" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{{Penjamin}}</label>
+                    {CBFIRM}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel"
+                    onclick="submitHandler('is_excel');">
+                <input class="btn btn-default" type="button" name="print" id="print" value="Cetak"
+                    onclick="submitHandler('is_print');" />
+                <input class="btn btn-default" type="button" name="csv" id="csv" value="Export CSV"
+                    onclick="submitHandler('is_csv');" />
+            </div>
+            <input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}"
+                onclick="$('#mode').val('');" />
+        </footer>
+    </form>
+
+<div class="table-wrapper">
+    <table width="100%" id="list_data" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th>No</th>
+                <th>Tanggal Transaksi</th>
+                <th>Medical No</th>
+                <th>Registration No</th>
+                <th>Tanggal Regis</th>
+                <th>Nama Pasien</th>
+                <th>Type Kunjungan</th>
+                <th>Kelas</th>
+                <th>Dokter DPJP</th>
+                <th>Nama Penjamin</th>
+                <th>Tipe Penjamin</th>
+                <th>Penjamin Tambahan</th>
+                <th>Tipe Penjamin Tambahan</th>
+                <th>SEP</th>
+                <th>Nama Paket</th>
+                <th>Item Code</th>
+                <th>Item Name</th>
+                <th>QTY</th>
+                <th>Item Type</th>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START -->
+                <th>Price</th>
+                <th>Discount</th>
+                <th>Transaction Amount</th>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END -->
+                <th>Doctor Fee</th>
+                <th>Doctor Fee Payment</th>
+                <th>Doctor Fee Percentage</th>
+                <th>JP Amount</th>
+                <th>JP Percentage</th>
+                <th>Unit Cost</th>
+                <th>Gross Margin (Rp)</th>
+                <th>Gross Margin (%)</th>
+                <th>Total Unit Cost</th>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START -->
+                <th>INA CBGs</th>
+                <th>Piutang Tambahan</th>
+                <th>Top Up</th>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END -->
+                <th>Total Billing</th>
+                <th>GM (Rp) Total</th>
+                <th>GM (%) Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{NO}</td>
+                <td>{TGL}</td>
+                <td>{NORM}</td>
+                <td>{VNO_REG}</td>
+                <td>{VREG_DATE}</td>
+                <td>{NAMAPASIEN}</td>
+                <td>{UNIT}</td>
+                <td>{VKELAS}</td>
+                <td>{DOKTER}</td>
+                <td>{VPENJ}</td>
+                <td>{VPENJ_TYPE}</td>
+                <td>{VPENJ_2}</td>
+                <td>{VPENJ_TYPE_2}</td>
+                <td>{VSEP}</td>
+                <td>{VNM_PAKET}</td>
+                <td align="center">{VCODE}</td>
+                <td>{VDESC}</td>
+                <td>{VQTY}</td>
+                <td>{VITEM_TYPE}</td>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START -->
+                <td align="right">{PRICE}</td>
+                <td align="right">{DISCOUNT}</td>
+                <td align="right">{AMOUNT}</td>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END -->
+                <td align="right">{COSTDR}</td>
+                <td align="right">{COSTDR_PAY}</td>
+                <td align="right">{VCOSTDR_PRC}%</td>
+                <td align="right">{COSTJP}</td>
+                <td align="right">{VCOSTJP_PRC}%</td>
+                <td align="right">{UNITCOST}</td>
+                <td align="right">{GM_RP}</td>
+                <td align="right">{GM_PCT}%</td>
+                <td align="right">{TOTAL_UNIT_COST}</td>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] START -->
+                <td align="right">{VINACBGS}</td>
+                <td align="right">{PIUTANG_TAMBAHAN}</td>
+                <td align="right">{TOP_UP}</td>
+                <!-- FT-230695-TC94585-CR_2436_-_Penambahan_Laporan_Gross_Margin[AI] END -->
+                <td align="right">{TOTAL_BILLING}</td>
+                <td align="right">{GM_RP_TOTAL}</td>
+                <td align="right">{GM_PCT_TOTAL}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td class="paging" colspan="26">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+</div>
+<!-- END report_pendapatan_new.html -->

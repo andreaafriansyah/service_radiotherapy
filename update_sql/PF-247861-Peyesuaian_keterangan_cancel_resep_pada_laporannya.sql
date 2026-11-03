@@ -1,0 +1,1 @@
+ALTER TABLE transaksi_backup ADD COLUMN IF NOT EXISTS cancel_reason VARCHAR;
