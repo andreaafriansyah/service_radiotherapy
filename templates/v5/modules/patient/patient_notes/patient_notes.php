@@ -939,7 +939,7 @@
 
 			$sqlMed = "SELECT a.name_real,a.pid FROM person a , emp b WHERE a.pid = b.pid AND (a.is_doctor = 't' OR a.is_nurse = 't') ORDER BY name_real";
 			$rMed = $base->dbQuery($sqlMed);
-      $cbMedis = $rMed->getMenu2('petugas_medis', $this->S['userdata']->pid, true, false, 0, 'class="select" id="petugas_medis" type="select" style="width:100%;"'); // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
+      $cbMedis = $rMed->getMenu2('petugas_medis', '', true, false, 0, 'class="select" id="petugas_medis" type="select" style="width:100%;"'); // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
 
       $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
 
