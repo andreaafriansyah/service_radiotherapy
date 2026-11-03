@@ -810,7 +810,9 @@
             $ok=$base->dbquery($sqlu);
 
             if($ok){
-                $ok = $base->dbQuery("UPDATE request_reuse SET status = '1' WHERE rreid = $rreid");
+                // FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] START
+                $ok = $base->dbQuery("UPDATE request_reuse SET status = '1', approve_time = now(), approve_id = ".$this->S['userdata']->pid." WHERE rreid = $rreid");
+                // FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] END
             }
 
             if($base->db->debug)
@@ -869,7 +871,9 @@
             $ok = true;
             $ok=$base->dbquery($sqlu);
 
-	    $ok = $base->dbQuery("UPDATE request_reuse SET status = '3' WHERE rreid = $rreid"); 
+	    // FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] START
+	    $ok = $base->dbQuery("UPDATE request_reuse SET status = '3', approve_time = now(), approve_id = ".$this->S['userdata']->pid." WHERE rreid = $rreid");
+	    // FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] END
 
             if($base->db->debug)
             {

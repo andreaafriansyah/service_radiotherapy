@@ -1,0 +1,174 @@
+<!-- FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] START -->
+<!-- start medical_depot_kartu_stok_item_reuse.html -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<style type="text/css">
+    .select2-container { width: 60% !important; }
+
+    form fieldset div span { padding: 0px 0; margin: 0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
+</style>
+<script>
+    $(document).ready(function() {
+        $('#kode_gk, #kel_brg').select2();
+    });
+</script>
+<script language="javascript">
+function getSelectedKelBrgReuse()
+{
+    var objkelbrg = document.getElementById("kel_brg");
+    var index = objkelbrg.selectedIndex;
+    var val_kelbrg = objkelbrg.options[index].text;
+
+    var val_brg = document.getElementById("brg").value;
+    NewWindow('?mod=pharmacy_depot_item&cmd=popup_select_item_kartu&index_kel_brg='+val_kelbrg+'&brg='+val_brg+'+&{SID}', 'select_item', 680, 550, 'yes');
+}
+
+function insertKode(code_brg)
+{
+    document.getElementById("brg").value = code_brg;
+}
+
+function prosesCari()
+{
+    if (document.getElementById('brg').value == '') {
+        alert('Kode Item belum dipilih !');
+        return false;
+    }
+
+    document.getElementById('frm1').submit();
+}
+</script>
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <header>{TITLE}&nbsp;&nbsp;{VNAMA_BRG}</header>
+        <input type="hidden" name="mod" value="pharmacy_depot" />
+        <input type="hidden" name="cmd" value="kartu_stok_item_reuse" />
+        <input type="hidden" name="tampil" id="tampil" value="yes" />
+        <input type="hidden" name="kode_reuse" id="kode_reuse" value="{KODE_REUSE}" />
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{tanggal}</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{ruangan}</label>
+                    {combo_ruangan}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{golongan}</label>
+                    {combo_golongan}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{barang}</label>
+                    <input class="float" style="width: 70%;" type="text" id="brg" name="brg" value="{brg}" readonly="readonly" />
+                    <input class="float btn btn-small btn-default" style="margin: 2px 1px;" type="button" onclick="getSelectedKelBrgReuse()" value="Cari" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" value="Simpan Ke Excel" onclick="frm1.xls.value='yes';frm1.submit();" />
+            </div>
+            <input class="btn btn-primary" type="button" value="Cari" name="search" onclick="frm1.xls.value='';prosesCari();" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+
+    <table width="100%" class="typ1">
+        <tr>
+            <td width="25%" valign="top">
+                <table width="100%" class="typ1">
+                    <tr><td width="40%">{LBL_UNIT}</td><td>: {VUNIT}</td></tr>
+                    <tr><td>{LBL_KODE_BRG}</td><td>: {VKODE_BRG}</td></tr>
+                    <tr><td>{LBL_NAMA_BRG}</td><td>: {VNAMA_BRG}</td></tr>
+                    <tr><td>{LBL_LIMIT}</td><td>: {VLIMIT}</td></tr>
+                </table>
+            </td>
+            <td width="30%" valign="top">
+                <table width="100%" class="typ1">
+                    <tr><td width="40%">{LBL_PERIODE}</td><td>: {tgl1}</td></tr>
+                    <tr><td>{LBL_SD}</td><td>: {tgl2}</td></tr>
+                    <tr><td>{LBL_SATUAN}</td><td>: {VSATUAN}</td></tr>
+                </table>
+            </td>
+            <td valign="top">
+                <table width="100%" class="typ1">
+                    <thead><tr><th colspan="2" align="left">{LBL_POSISI}</th></tr></thead>
+                    <tr><td width="70%">{LBL_P_BARU}</td><td align="right">{VP_BARU}</td></tr>
+                    <tr><td>{LBL_P_AKTIF}</td><td align="right">{VP_AKTIF}</td></tr>
+                    <tr><td>{LBL_P_NONAKTIF}</td><td align="right">{VP_NONAKTIF}</td></tr>
+                    <tr><td>{LBL_P_HABIS}</td><td align="right">{VP_HABIS}</td></tr>
+                    <tr><td>{LBL_P_SISA}</td><td align="right">{VP_SISA}</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div style="box-shadow: 0 0 2px rgba(0,0,0,.5); overflow-x: auto;">
+    <table width="100%" id="mainTable" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="2%">{NO}</th>
+                <th width="24%">{TYPETRANS}</th>
+                <th width="8%">{TGLTRANS}</th>
+                <th width="5%">{SB_AWAL}</th>
+                <th width="5%">{SB_MASUK}</th>
+                <th width="5%">{SB_KELUAR}</th>
+                <th width="5%">{SB_AKHIR}</th>
+                <th width="5%">{RA_AWAL}</th>
+                <th width="5%">{RA_MASUK}</th>
+                <th width="5%">{RA_KELUAR}</th>
+                <th width="5%">{RA_AKHIR}</th>
+                <th width="5%">{NON_AKTIF}</th>
+                <th width="5%">{LIMIT_HABIS}</th>
+                <th width="5%">{SISA_KAP}</th>
+                <th width="6%">{STATUS_KODE}</th>
+                <th width="10%">{VALIDASI}</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center">
+                <td align="right">{VNO}</td>
+                <td align="left">{VURAIAN}</td>
+                <td align="left">{VTGL}</td>
+                <td align="right">{VSB_AWAL}</td>
+                <td align="right">{VSB_MASUK}</td>
+                <td align="right">{VSB_KELUAR}</td>
+                <td align="right">{VSB_AKHIR}</td>
+                <td align="right">{VRA_AWAL}</td>
+                <td align="right">{VRA_MASUK}</td>
+                <td align="right">{VRA_KELUAR}</td>
+                <td align="right">{VRA_AKHIR}</td>
+                <td align="right">{VNON_AKTIF}</td>
+                <td align="right">{VLIMIT_HABIS}</td>
+                <td align="right">{VSISA_KAP}</td>
+                <td>{VSTATUS}</td>
+                <td align="left" style="{VSTYLE_VALID}">{VVALIDASI}</td>
+            </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<!-- end medical_depot_kartu_stok_item_reuse.html -->
+<!-- FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] END -->

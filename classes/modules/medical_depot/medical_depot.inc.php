@@ -8858,6 +8858,1019 @@ FROM (
     $this->tpl = $tpl;
   }/*}}}*/
  
+  // FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] START
+
+  /**
+   * Kumpulan event yang membentuk kartu stok item reuse, sudah terurut
+   * tanggal & jam. Satu baris = satu kejadian pada satu unit + kode barang.
+   *
+   * Unit untuk event yang menyangkut kode reuse selalu diambil dari unit
+   * tempat item dibuka, bukan dari gudang reuse, supaya saldo satu item
+   * tidak berpindah unit di tengah umurnya.
+   */
+  private function get_reuse_event($base, $kode_gk, $kd_brg, $kel_brg, $tgl2)/*{{{*/
+  {
+    $f_gudang = ($kode_gk != '') ? " AND t.kode_gk = ".intval($kode_gk)." " : "";
+    $f_brg    = ($kd_brg != '')  ? " AND td.kode_brg = '".$kd_brg."' " : "";
+    $f_kel    = ($kel_brg != '') ? " AND mb.kel_brg = '".$kel_brg."' " : "";
+
+    // gl_transdetail menyimpan sebagian posting lebih dari satu kali dengan
+    // gltdid yang sama, jadi tiap posting disaring satu baris lebih dulu agar
+    // mutasi stok tidak terhitung ganda.
+    $f_gl_gudang_dedup = ($kode_gk != '') ? " AND gl.kode_gk = ".intval($kode_gk)." " : "";
+    $f_gl_brg_dedup    = ($kd_brg != '')  ? " AND gl.kode_brg = '".$kd_brg."' " : "";
+
+    $f_rb_brg = ($kd_brg != '') ? " AND rb.kode_brg = '".$kd_brg."' " : "";
+
+    // Unit pembukaan per kode reuse: reuse_brg.kode_trans_d menunjuk ke baris
+    // transaksi_d saat item pertama kali dibuka ke pasien.
+    $unit_buka = "SELECT rb.kode_reuse, rb.kode_brg, tb.kode_gk AS unit_buka
+                  FROM reuse_brg rb
+                  JOIN transaksi_d tdb ON tdb.kode_trans_d = rb.kode_trans_d
+                  JOIN transaksi tb ON tb.kode_trans = tdb.kode_trans
+                  WHERE COALESCE(rb.kode_reuse, '') NOT IN ('', '-') $f_rb_brg";
+
+    // Kode reuse yang lahir dari satu transaksi pembukaan.
+    $kode_lahir = "SELECT rb.kode_trans_d,
+                          string_agg(rb.kode_reuse, ', ' ORDER BY rb.kode_reuse) AS kode_list
+                   FROM reuse_brg rb
+                   WHERE rb.kode_trans_d IS NOT NULL
+                     AND COALESCE(rb.kode_reuse, '') NOT IN ('', '-') $f_rb_brg
+                   GROUP BY rb.kode_trans_d";
+
+    $f_unit_cssd  = ($kode_gk != '') ? " AND COALESCE(ub2.unit_buka, tb.kode_gk) = ".intval($kode_gk)." " : "";
+    $f_unit_pakai = ($kode_gk != '') ? " AND ub.unit_buka = ".intval($kode_gk)." " : "";
+    $f_brg_rr     = ($kd_brg != '')  ? " AND rr.kode_brg = '".$kd_brg."' " : "";
+
+    // 1. Mutasi stok barang baru di gudang/unit (GRN, distribusi, penyesuaian,
+    //    retur, dll). Transaksi pasien (gttid 10/69) sengaja tidak diambil di
+    //    sini karena sudah diwakili baris pembukaan dari transaksi_d, supaya
+    //    stok baru tidak berkurang dua kali.
+    $sql_gl = "SELECT gd.trans_date AS event_time,
+                      (CASE WHEN gd.gttid = 5 THEN 'GRN'
+                            WHEN gd.gttid IN (20, 53) THEN 'PENYESUAIAN'
+                            ELSE 'MUTASI' END) AS event_type,
+                      '' AS kode_reuse,
+                      '' AS kode_list,
+                      gt.typename AS tipe_nama,
+                      COALESCE(gd.reff_code, '') AS no_dok,
+                      '' AS department,
+                      COALESCE(sp.nama_supp, '') AS supplier,
+                      COALESCE(pr.name_real, '') AS user_name,
+                      (CASE WHEN gd.vol > 0 THEN  (gd.vol * bs.isikecil) ELSE 0 END) AS qty_masuk,
+                      (CASE WHEN gd.vol < 0 THEN -(gd.vol * bs.isikecil) ELSE 0 END) AS qty_keluar,
+                      1 AS urut,
+                      gd.kode_gk AS unit_ref,
+                      gd.kode_brg AS brg_ref
+               FROM (SELECT DISTINCT ON (gl.gltdid)
+                            gl.gltdid, gl.trans_date, gl.kode_gk, gl.kode_brg, gl.kode_satuan,
+                            gl.vol, gl.gttid, gl.reff_code, gl.reff_date, gl.coaid, gl.coid,
+                            gl.create_id, gl.log_data
+                     FROM gl_transdetail gl
+                     JOIN mst_barang mbr ON (mbr.kode_brg = gl.kode_brg AND mbr.is_reuse IS TRUE)
+                     WHERE DATE(gl.trans_date) <= DATE('$tgl2')
+                       $f_gl_gudang_dedup $f_gl_brg_dedup
+                     ORDER BY gl.gltdid) gd
+               INNER JOIN barang_satuan bs ON (TRIM(gd.kode_brg) = TRIM(bs.kode_brg) AND gd.kode_satuan = bs.kode_satuan)
+               INNER JOIN mst_barang mb ON (mb.kode_brg = gd.kode_brg)
+               INNER JOIN mst_kel_brg kb ON (kb.kel_brg = mb.kel_brg AND kb.coa_inv = gd.coaid)
+               INNER JOIN gl_transtype gt ON (gt.gttid = gd.gttid)
+               LEFT JOIN person pr ON (pr.pid = gd.create_id)
+               LEFT JOIN mst_supplier sp ON (sp.coid = gd.coid)
+               WHERE gd.gttid NOT IN (10, 69)
+                 AND DATE(gd.trans_date) <= DATE('$tgl2')
+                 AND gd.kode_brg IS NOT NULL AND gd.kode_gk IS NOT NULL
+                 AND gd.vol IS NOT NULL AND gd.kode_satuan IS NOT NULL AND gd.reff_date IS NOT NULL
+                 AND (SUBSTRING(gd.log_data, 1, 7) <> 'HD_ADM:' OR gd.log_data IS NULL)
+                 $f_kel";
+
+    // 2. Pembukaan + transaksi pasien ke-1: item baru dibuka, kode reuse
+    //    terbentuk saat kode diaktifkan CSSD dan ditarik lewat kode_trans_d.
+    $sql_buka = "SELECT t.tanggal AS event_time,
+                        'PEMBUKAAN' AS event_type,
+                        '' AS kode_reuse,
+                        COALESCE(kl.kode_list, '') AS kode_list,
+                        '' AS tipe_nama,
+                        COALESCE(t.no_resep, '') AS no_dok,
+                        COALESCE(dp.name_short, '') AS department,
+                        '' AS supplier,
+                        COALESCE(pr.name_real, '') AS user_name,
+                        0 AS qty_masuk,
+                        td.banyak AS qty_keluar,
+                        2 AS urut,
+                        t.kode_gk AS unit_ref,
+                        td.kode_brg AS brg_ref
+                 FROM transaksi t
+                 JOIN transaksi_d td ON td.kode_trans = t.kode_trans
+                 JOIN mst_barang mb ON mb.kode_brg = td.kode_brg
+                 LEFT JOIN ($kode_lahir) kl ON kl.kode_trans_d = td.kode_trans_d
+                 LEFT JOIN department dp ON dp.did = t.kode_ruang
+                 LEFT JOIN person pr ON pr.pid = t.create_id
+                 WHERE td.is_reuse IS TRUE
+                   AND COALESCE(td.kode_reuse, '') IN ('', '-')
+                   AND t.not_billed = 'f'
+                   AND DATE(t.tanggal) <= DATE('$tgl2')
+                   $f_gudang $f_brg $f_kel";
+
+    // 3. Item kotor diterima CSSD (pengajuan reuse dari unit).
+    $sql_terima = "SELECT rr.create_time AS event_time,
+                          'DITERIMA_CSSD' AS event_type,
+                          COALESCE(NULLIF(rr.kode_reuse, '-'), rb.kode_reuse, '') AS kode_reuse,
+                          '' AS kode_list,
+                          '' AS tipe_nama,
+                          'REQ-' || rr.rreid AS no_dok,
+                          COALESCE(dp.name_short, '') AS department,
+                          '' AS supplier,
+                          COALESCE(pr.name_real, '') AS user_name,
+                          0 AS qty_masuk,
+                          0 AS qty_keluar,
+                          3 AS urut,
+                          COALESCE(ub2.unit_buka, tb.kode_gk) AS unit_ref,
+                          rr.kode_brg AS brg_ref
+                   FROM request_reuse rr
+                   JOIN transaksi_d tdb ON tdb.kode_trans_d = rr.kode_trans_d
+                   JOIN transaksi tb ON tb.kode_trans = tdb.kode_trans
+                   JOIN mst_barang mb ON mb.kode_brg = rr.kode_brg
+                   LEFT JOIN reuse_brg rb ON (rb.kode_trans_d = rr.kode_trans_d AND COALESCE(NULLIF(rr.kode_reuse, '-'), '') = '')
+                   LEFT JOIN ($unit_buka) ub2 ON ub2.kode_reuse = NULLIF(rr.kode_reuse, '-')
+                   LEFT JOIN department dp ON dp.did = tb.kode_ruang
+                   LEFT JOIN person pr ON pr.pid = rr.create_id
+                   WHERE rr.create_time IS NOT NULL
+                     AND DATE(rr.create_time) <= DATE('$tgl2')
+                     $f_brg_rr $f_kel $f_unit_cssd";
+
+    // 4. Aktivasi kode oleh CSSD. Waktu & user aktivasi berasal dari
+    //    request_reuse.approve_time; data lama yang belum punya kolom itu
+    //    jatuh ke jejak waktu yang tersisa di reuse_brg.
+    $sql_aktif = "SELECT COALESCE(rr.approve_time, rb.modify_time, rb.create_time, rr.create_time) AS event_time,
+                         'AKTIVASI' AS event_type,
+                         COALESCE(NULLIF(rr.kode_reuse, '-'), rb.kode_reuse, '') AS kode_reuse,
+                         '' AS kode_list,
+                         '' AS tipe_nama,
+                         'REQ-' || rr.rreid AS no_dok,
+                         '' AS department,
+                         '' AS supplier,
+                         COALESCE(pr.name_real, '') AS user_name,
+                         0 AS qty_masuk,
+                         0 AS qty_keluar,
+                         4 AS urut,
+                         COALESCE(ub2.unit_buka, tb.kode_gk) AS unit_ref,
+                         rr.kode_brg AS brg_ref
+                  FROM request_reuse rr
+                  JOIN transaksi_d tdb ON tdb.kode_trans_d = rr.kode_trans_d
+                  JOIN transaksi tb ON tb.kode_trans = tdb.kode_trans
+                  JOIN mst_barang mb ON mb.kode_brg = rr.kode_brg
+                  LEFT JOIN reuse_brg rb ON (rb.kode_trans_d = rr.kode_trans_d
+                                             AND (COALESCE(NULLIF(rr.kode_reuse, '-'), '') = ''
+                                                  OR rb.kode_reuse = rr.kode_reuse))
+                  LEFT JOIN ($unit_buka) ub2 ON ub2.kode_reuse = NULLIF(rr.kode_reuse, '-')
+                  LEFT JOIN person pr ON pr.pid = COALESCE(rr.approve_id, rr.modify_id, rr.create_id)
+                  WHERE rr.status = '1'
+                    AND DATE(COALESCE(rr.approve_time, rb.modify_time, rb.create_time, rr.create_time)) <= DATE('$tgl2')
+                    $f_brg_rr $f_kel $f_unit_cssd";
+
+    // 5. Transaksi pasien memakai kode reuse yang sudah ada (pemakaian ke-2 dst).
+    $sql_pakai = "SELECT t.tanggal AS event_time,
+                         'REUSE' AS event_type,
+                         td.kode_reuse AS kode_reuse,
+                         '' AS kode_list,
+                         '' AS tipe_nama,
+                         COALESCE(t.no_resep, '') AS no_dok,
+                         COALESCE(dp.name_short, '') AS department,
+                         '' AS supplier,
+                         COALESCE(pr.name_real, '') AS user_name,
+                         0 AS qty_masuk,
+                         0 AS qty_keluar,
+                         5 AS urut,
+                         ub.unit_buka AS unit_ref,
+                         td.kode_brg AS brg_ref
+                  FROM transaksi t
+                  JOIN transaksi_d td ON td.kode_trans = t.kode_trans
+                  JOIN mst_barang mb ON mb.kode_brg = td.kode_brg
+                  JOIN ($unit_buka) ub ON ub.kode_reuse = td.kode_reuse
+                  LEFT JOIN department dp ON dp.did = t.kode_ruang
+                  LEFT JOIN person pr ON pr.pid = t.create_id
+                  WHERE td.is_reuse IS TRUE
+                    AND COALESCE(td.kode_reuse, '') NOT IN ('', '-')
+                    AND t.not_billed = 'f'
+                    AND DATE(t.tanggal) <= DATE('$tgl2')
+                    $f_unit_pakai $f_brg $f_kel";
+
+    // 6. Pemusnahan item reuse.
+    $sql_musnah = "SELECT COALESCE(rr.approve_time, rb.modify_time, rr.create_time) AS event_time,
+                          'PEMUSNAHAN' AS event_type,
+                          COALESCE(NULLIF(rr.kode_reuse, '-'), rb.kode_reuse, '') AS kode_reuse,
+                          '' AS kode_list,
+                          '' AS tipe_nama,
+                          'REQ-' || rr.rreid AS no_dok,
+                          '' AS department,
+                          '' AS supplier,
+                          COALESCE(pr.name_real, '') AS user_name,
+                          0 AS qty_masuk,
+                          0 AS qty_keluar,
+                          6 AS urut,
+                          COALESCE(ub2.unit_buka, tb.kode_gk) AS unit_ref,
+                          rr.kode_brg AS brg_ref
+                   FROM request_reuse rr
+                   JOIN transaksi_d tdb ON tdb.kode_trans_d = rr.kode_trans_d
+                   JOIN transaksi tb ON tb.kode_trans = tdb.kode_trans
+                   JOIN mst_barang mb ON mb.kode_brg = rr.kode_brg
+                   LEFT JOIN reuse_brg rb ON (rb.kode_trans_d = rr.kode_trans_d
+                                              AND (COALESCE(NULLIF(rr.kode_reuse, '-'), '') = ''
+                                                   OR rb.kode_reuse = rr.kode_reuse))
+                   LEFT JOIN ($unit_buka) ub2 ON ub2.kode_reuse = NULLIF(rr.kode_reuse, '-')
+                   LEFT JOIN person pr ON pr.pid = COALESCE(rr.approve_id, rr.modify_id, rr.create_id)
+                   WHERE rr.status = '3'
+                     AND DATE(COALESCE(rr.approve_time, rb.modify_time, rr.create_time)) <= DATE('$tgl2')
+                     $f_brg_rr $f_kel $f_unit_cssd";
+
+    $sql = "SELECT * FROM (
+              $sql_gl
+              UNION ALL $sql_buka
+              UNION ALL $sql_terima
+              UNION ALL $sql_aktif
+              UNION ALL $sql_pakai
+              UNION ALL $sql_musnah
+            ) ev
+            WHERE ev.event_time IS NOT NULL
+            ORDER BY ev.unit_ref, ev.brg_ref, ev.event_time, ev.urut";
+
+    return $base->dbQuery($sql);
+  }/*}}}*/
+
+  /**
+   * Memutar ulang seluruh event reuse dari awal sampai akhir periode, lalu
+   * mengembalikan tiap baris kartu stok beserta saldo berjalan, status kode,
+   * dan hasil validasinya. Saldo awal baris pertama dalam periode otomatis
+   * benar karena event sebelum periode ikut diputar, hanya tidak ditampilkan.
+   */
+  private function replay_reuse_event($rows, $limit_reuse, $kd_brg)/*{{{*/
+  {
+    $nama_tipe = array(
+      'GRN'           => 'Penerimaan Barang Baru (GRN)',
+      'PENYESUAIAN'   => 'Penyesuaian Stok',
+      'MUTASI'        => 'Mutasi Stok',
+      'PEMBUKAAN'     => 'Pembukaan + Transaksi Pasien (ke-1)',
+      'DITERIMA_CSSD' => 'Diterima CSSD',
+      'AKTIVASI'      => 'Aktivasi Kode di CSSD',
+      'REUSE'         => 'Transaksi Pasien Reuse',
+      'PEMUSNAHAN'    => 'Pemusnahan',
+    );
+
+    $status_kode    = array(); // kode reuse => status terakhir
+    $pakai_ke       = array(); // kode reuse => pemakaian pasien terakhir
+    $limit_kode     = array(); // kode reuse => limit yang berlaku saat dibuka
+    $stok_baru      = 0;
+    $reuse_aktif    = 0;
+    $non_aktif      = 0;
+    $limit_habis    = 0;
+    $sisa_kapasitas = 0;
+    $baris          = array();
+
+    foreach ($rows as $ev)
+    {
+      $tipe  = $ev['event_type'];
+      $waktu = $ev['event_time'];
+
+      // Satu pembukaan bisa melahirkan lebih dari satu kode reuse bila yang
+      // dibuka lebih dari satu item sekaligus.
+      $kode_list = trim($ev['kode_list']);
+      if ($tipe == 'PEMBUKAAN')
+        $kode_row = ($kode_list != '') ? array_map('trim', explode(',', $kode_list)) : array('');
+      else
+        $kode_row = array(trim($ev['kode_reuse']));
+
+      $masuk  = floatval($ev['qty_masuk']);
+      $keluar = floatval($ev['qty_keluar']);
+
+      $stok_awal_baris  = $stok_baru;
+      $aktif_awal_baris = $reuse_aktif;
+
+      $aktif_masuk  = 0;
+      $aktif_keluar = 0;
+      $temuan       = array();
+      $status_akhir = array();
+      $info_kode    = array();
+
+      foreach ($kode_row as $kode)
+      {
+        if ($kode == '')
+          continue;
+
+        $sebelum = isset($status_kode[$kode]) ? $status_kode[$kode] : '';
+        $limit_k = isset($limit_kode[$kode]) ? $limit_kode[$kode] : $limit_reuse;
+        $ke      = isset($pakai_ke[$kode]) ? $pakai_ke[$kode] : 0;
+
+        // Kode barang di dalam kode reuse harus sama dengan kode barang item.
+        $kode_dari_reuse = $this->kode_brg_dari_reuse($kode);
+        if ($kd_brg != '' && $kode_dari_reuse != '' && $kode_dari_reuse != $kd_brg)
+          $temuan[] = 'Kode Reuse tidak sesuai Kode Barang';
+
+        if ($tipe == 'PEMBUKAAN')
+        {
+          if ($sebelum != '')
+            $temuan[] = 'Kode Reuse sudah pernah dibuka';
+          if ($stok_awal_baris < 1)
+            $temuan[] = 'Stok baru kosong';
+
+          $limit_kode[$kode] = $limit_reuse;
+          $limit_k           = $limit_reuse;
+          $ke                = 1;
+          $pakai_ke[$kode]   = 1;
+          $baru              = ($limit_k > 1) ? 'NON-AKTIF' : 'LIMIT HABIS';
+        }
+        elseif ($tipe == 'DITERIMA_CSSD')
+        {
+          if ($sebelum == 'LIMIT HABIS')
+            $temuan[] = 'Limit habis - kirim untuk dimusnahkan';
+
+          $baru = ($sebelum != '') ? $sebelum : 'NON-AKTIF';
+        }
+        elseif ($tipe == 'AKTIVASI')
+        {
+          if ($sebelum != 'NON-AKTIF')
+            $temuan[] = 'Aktivasi tidak valid (status '.($sebelum != '' ? $sebelum : 'belum dibuka').')';
+          else
+            $aktif_masuk++;
+
+          $baru = 'AKTIF';
+        }
+        elseif ($tipe == 'REUSE')
+        {
+          if ($sebelum == '')
+            $temuan[] = 'Kode belum pernah dibuka';
+
+          $ke = $ke + 1;
+          $pakai_ke[$kode] = $ke;
+
+          if ($ke > $limit_k)
+            $temuan[] = 'LEWAT LIMIT';
+          if ($sebelum == 'NON-AKTIF' || $sebelum == 'LIMIT HABIS')
+            $temuan[] = 'DIPAKAI SAAT KODE '.$sebelum;
+
+          if ($sebelum == 'AKTIF')
+            $aktif_keluar++;
+
+          $baru = ($ke < $limit_k) ? 'NON-AKTIF' : 'LIMIT HABIS';
+          $sisa_kapasitas--;
+        }
+        elseif ($tipe == 'PEMUSNAHAN')
+        {
+          if ($sebelum != 'LIMIT HABIS')
+            $temuan[] = 'Dimusnahkan sebelum limit';
+
+          $sisa_item = $limit_k - $ke;
+          if ($sisa_item > 0)
+            $sisa_kapasitas -= $sisa_item;
+
+          $baru = 'DIMUSNAHKAN';
+        }
+        else
+        {
+          $baru = $sebelum;
+        }
+
+        if ($tipe == 'PEMBUKAAN')
+          $sisa_kapasitas += ($limit_k - 1);
+
+        // Jumlah kode non-aktif dan limit habis dihitung dari perpindahan status.
+        if ($sebelum == 'NON-AKTIF') $non_aktif--;
+        if ($sebelum == 'LIMIT HABIS') $limit_habis--;
+        if ($baru == 'NON-AKTIF') $non_aktif++;
+        if ($baru == 'LIMIT HABIS') $limit_habis++;
+
+        $status_kode[$kode] = $baru;
+        $status_akhir[]     = $baru;
+        $info_kode[]        = $kode.' ke-'.$ke;
+      }
+
+      $stok_baru   = $stok_baru + $masuk - $keluar;
+      $reuse_aktif = $reuse_aktif + $aktif_masuk - $aktif_keluar;
+
+      // Uraian: tipe transaksi diikuti kode reuse, nomor dokumen, department,
+      // supplier (khusus GRN), dan user yang mencatat.
+      $uraian = $nama_tipe[$tipe];
+      if ($tipe == 'MUTASI' || $tipe == 'PENYESUAIAN')
+        $uraian = $ev['tipe_nama'];
+      if (count($info_kode) > 0)
+        $uraian .= ' | '.implode(', ', $info_kode);
+      if (trim($ev['no_dok']) != '')
+        $uraian .= ' | Dok: '.$ev['no_dok'];
+      if (trim($ev['department']) != '')
+        $uraian .= ' | '.$ev['department'];
+      if (trim($ev['supplier']) != '')
+        $uraian .= ' | Supplier: '.$ev['supplier'];
+      if (trim($ev['user_name']) != '')
+        $uraian .= ' | User: '.$ev['user_name'];
+
+      $baris[] = array(
+        'event_time'     => $waktu,
+        'event_type'     => $tipe,
+        'kode_reuse'     => implode(', ', $kode_row),
+        'uraian'         => $uraian,
+        'stok_awal'      => $stok_awal_baris,
+        'stok_masuk'     => $masuk,
+        'stok_keluar'    => $keluar,
+        'stok_akhir'     => $stok_baru,
+        'aktif_awal'     => $aktif_awal_baris,
+        'aktif_masuk'    => $aktif_masuk,
+        'aktif_keluar'   => $aktif_keluar,
+        'aktif_akhir'    => $reuse_aktif,
+        'non_aktif'      => $non_aktif,
+        'limit_habis'    => $limit_habis,
+        'sisa_kapasitas' => $sisa_kapasitas,
+        'status_kode'    => implode(', ', array_unique($status_akhir)),
+        'validasi'       => (count($temuan) > 0) ? implode('; ', array_unique($temuan)) : 'OK',
+      );
+    }
+
+    return $baris;
+  }/*}}}*/
+
+  /**
+   * Kelompokkan hasil query event per unit + kode barang. Saldo kartu stok
+   * dihitung per pasangan itu, jadi tiap kelompok diputar ulang sendiri-sendiri.
+   */
+  private function kelompok_reuse_event($rs)/*{{{*/
+  {
+    $kelompok = array();
+
+    while (!$rs->EOF)
+    {
+      $kunci = $rs->fields['unit_ref'].'|'.$rs->fields['brg_ref'];
+      if (!isset($kelompok[$kunci]))
+        $kelompok[$kunci] = array();
+
+      $kelompok[$kunci][] = $rs->fields;
+      $rs->moveNext();
+    }
+
+    return $kelompok;
+  }/*}}}*/
+
+  /** Ubah tanggal tampilan dd-mm-yyyy menjadi format database yyyy-mm-dd */
+  private function tgl_ke_db($tgl)/*{{{*/
+  {
+    $bagian = explode('-', $tgl);
+    if (count($bagian) <> 3)
+      return $tgl;
+
+    return $bagian[2].'-'.$bagian[1].'-'.$bagian[0];
+  }/*}}}*/
+
+  /** Kode barang yang tersimpan di dalam kode reuse: RS<kode barang>-<tahun>-<urut> */
+  private function kode_brg_dari_reuse($kode_reuse)/*{{{*/
+  {
+    if (strpos($kode_reuse, 'RS') !== 0)
+      return '';
+
+    $sisa = substr($kode_reuse, 2);
+    $pos  = strpos($sisa, '-');
+
+    return ($pos === false) ? $sisa : substr($sisa, 0, $pos);
+  }/*}}}*/
+
+  /** Laporan Kartu Stok Item Reuse — Gudang > Laporan > Laporan Stok */
+  public function sub_kartu_stok_item_reuse($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('medical_depot_kartu_stok_item_reuse.html');
+
+    $tgl1     = $this->get_var('tgl1', date('01-m-Y'), 'txt');
+    $tgl2     = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+    $kode_gk  = $this->get_var('kode_gk', '1', 'int');
+    $kel_brg  = $this->get_var('kel_brg', '', 'txt');
+    $kd_brg   = $this->get_var('brg', '', 'txt');
+    $kode_cari = $this->get_var('kode_reuse', '', 'txt');
+    $tampil   = $this->get_var('tampil', '', 'txt');
+    $xls      = $this->get_var('xls', '', 'txt');
+
+    set_time_limit(0);
+    $base->dbquery("set statement_timeout=0");
+
+    if ($xls == 'yes')
+    {
+      $tpl->defineDynamicBlock(array('row', 'xlshide'));
+      $tpl->Assign('xlshide', '');
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=kartu_stok_item_reuse.xls');
+
+      $filename = $base->kcfg['basedir']."/images/style.css";
+      $fd  = fopen($filename, "r");
+      $css = fread($fd, filesize($filename));
+      fclose($fd);
+      $filename = $base->kcfg['basedir']."assets/styles/reset.css";
+      $fd  = fopen($filename, "r");
+      $css .= fread($fd, filesize($filename));
+      fclose($fd);
+      $filename = $base->kcfg['basedir']."assets/styles/frame.css";
+      $fd  = fopen($filename, "r");
+      $css .= fread($fd, filesize($filename));
+      fclose($fd);
+
+      $newtpl = $base->_get_tpl('one_var.html');
+      $newtpl->assign('ONE', '<html><head><style>'.$css.'</style></head><body>');
+      $newtpl->parseConcat();
+      $this->no_format_money = true;
+    }
+    else
+    {
+      $tpl->defineDynamicBlock(array('row'));
+    }
+
+    // Hak akses gudang mengikuti pola laporan stok lain.
+    $sqladd_gudang = "";
+    if ($this->S['userdata']->is_admin == 'f')
+    {
+      $akses_gudang = $base->dbGetone("SELECT gudang FROM web_users WHERE pid = ".$this->S['userdata']->pid);
+      if ($akses_gudang)
+      {
+        $serialize_access = unserialize($akses_gudang);
+        if (is_array($serialize_access) && count($serialize_access) > 0)
+          $sqladd_gudang = " AND b.kode_otoritas_d IN (".implode(',', array_map('intval', $serialize_access)).")";
+      }
+    }
+
+    $rs_ruang = $base->dbquery("SELECT b.otoritas_d AS nama_ruang, b.kode_otoritas_d AS kode_ruang
+                                FROM mst_otoritas_d b
+                                WHERE b.kode_otoritas IN (1,2,5,6) $sqladd_gudang
+                                ORDER BY nama_ruang");
+    $rs_kel   = $base->dbquery("SELECT kel_brg, kel_brg FROM mst_barang WHERE is_reuse IS TRUE GROUP BY kel_brg ORDER BY kel_brg");
+
+    $nama_unit = '';
+    while (!$rs_ruang->EOF)
+    {
+      if ($rs_ruang->fields['kode_ruang'] == $kode_gk)
+      {
+        $nama_unit = $rs_ruang->fields['nama_ruang'];
+        break;
+      }
+      $rs_ruang->moveNext();
+    }
+    $rs_ruang->movefirst();
+
+    $nama_brg = $satuan = '';
+    $limit_reuse = 0;
+    if ($kd_brg != '')
+    {
+      $rs_brg = $base->dbQuery("SELECT nama_brg, kode_satuan, COALESCE(limit_reuse, 0) AS limit_reuse
+                                FROM mst_barang WHERE kode_brg = '".$kd_brg."'");
+      $nama_brg    = $rs_brg->fields['nama_brg'];
+      $satuan      = $rs_brg->fields['kode_satuan'];
+      $limit_reuse = intval($rs_brg->fields['limit_reuse']);
+    }
+
+    $tpl->assign(array(
+      'TITLE'          => $base->getLang('Kartu Stok Item Reuse'),
+      'tanggal'        => $base->getLang('Tanggal'),
+      'ruangan'        => $base->getLang('Ruangan'),
+      'golongan'       => $base->getLang('Kategori Item'),
+      'barang'         => $base->getLang('Kode Item'),
+      'LBL_UNIT'       => $base->getLang('Unit'),
+      'LBL_KODE_BRG'   => $base->getLang('Kode Barang'),
+      'LBL_NAMA_BRG'   => $base->getLang('Nama Barang'),
+      'LBL_LIMIT'      => $base->getLang('Limit Reuse'),
+      'LBL_PERIODE'    => $base->getLang('Periode Dari'),
+      'LBL_SD'         => $base->getLang('S.D.'),
+      'LBL_SATUAN'     => $base->getLang('Satuan'),
+      'LBL_POSISI'     => $base->getLang('Posisi Akhir Periode'),
+      'LBL_P_BARU'     => $base->getLang('Stok Baru (Belum Dibuka)'),
+      'LBL_P_AKTIF'    => $base->getLang('Reuse AKTIF (Siap Pakai)'),
+      'LBL_P_NONAKTIF' => $base->getLang('Non-Aktif (di Unit/CSSD)'),
+      'LBL_P_HABIS'    => $base->getLang('Limit Habis - Tunggu Musnah'),
+      'LBL_P_SISA'     => $base->getLang('Sisa Kapasitas Pakai (Kali)'),
+      'NO'             => $base->getLang('No'),
+      'TYPETRANS'      => $base->getLang('Tipe Transaksi / Uraian'),
+      'TGLTRANS'       => $base->getLang('Tanggal & Jam'),
+      'SB_AWAL'        => $base->getLang('Stok Baru Awal'),
+      'SB_MASUK'       => $base->getLang('Stok Baru Masuk'),
+      'SB_KELUAR'      => $base->getLang('Stok Baru Keluar'),
+      'SB_AKHIR'       => $base->getLang('Stok Baru Akhir'),
+      'RA_AWAL'        => $base->getLang('Reuse Aktif Awal'),
+      'RA_MASUK'       => $base->getLang('Reuse Aktif Masuk'),
+      'RA_KELUAR'      => $base->getLang('Reuse Aktif Keluar'),
+      'RA_AKHIR'       => $base->getLang('Reuse Aktif Akhir'),
+      'NON_AKTIF'      => $base->getLang('Non-Aktif Akhir'),
+      'LIMIT_HABIS'    => $base->getLang('Limit Habis Akhir'),
+      'SISA_KAP'       => $base->getLang('Sisa Kapasitas (Kali)'),
+      'STATUS_KODE'    => $base->getLang('Status Kode'),
+      'VALIDASI'       => $base->getLang('Validasi'),
+      'combo_ruangan'  => $rs_ruang->getMenu2('kode_gk', $kode_gk, false, false, 0, "class='textbox' id='kode_gk'"),
+      'combo_golongan' => $rs_kel->getMenu2('kel_brg', $kel_brg, true, false, 0, "class='textbox' id='kel_brg'"),
+      'SID'            => MYSID,
+      'tgl1'           => $tgl1,
+      'tgl2'           => $tgl2,
+      'brg'            => $kd_brg,
+      'KODE_REUSE'     => $kode_cari,
+      'VUNIT'          => $nama_unit,
+      'VKODE_BRG'      => $kd_brg,
+      'VNAMA_BRG'      => $nama_brg,
+      'VLIMIT'         => $limit_reuse,
+      'VSATUAN'        => $satuan,
+    ));
+
+    if ($tampil == 'yes' && $kd_brg != '')
+    {
+      $d1 = $this->tgl_ke_db($tgl1);
+      $d2 = $this->tgl_ke_db($tgl2);
+
+      $rs_ev    = $this->get_reuse_event($base, $kode_gk, $kd_brg, $kel_brg, $d2);
+      $kelompok = $this->kelompok_reuse_event($rs_ev);
+      $baris    = array();
+      foreach ($kelompok as $rows)
+        $baris = array_merge($baris, $this->replay_reuse_event($rows, $limit_reuse, $kd_brg));
+
+      $no = 0;
+      $akhir = array('stok_akhir' => 0, 'aktif_akhir' => 0, 'non_aktif' => 0, 'limit_habis' => 0, 'sisa_kapasitas' => 0);
+
+      foreach ($baris as $b)
+      {
+        // Event sebelum periode tetap diputar supaya saldo awal benar,
+        // tapi tidak ikut ditampilkan.
+        if (date('Y-m-d', strtotime($b['event_time'])) < $d1)
+          continue;
+
+        if ($kode_cari != '' && strpos($b['kode_reuse'], $kode_cari) === false)
+          continue;
+
+        $akhir = $b;
+
+        $tpl->assignDynamic('row', array(
+          'VNO'          => ++$no,
+          'VURAIAN'      => $b['uraian'],
+          'VTGL'         => date('d-m-Y H:i', strtotime($b['event_time'])),
+          'VSB_AWAL'     => $b['stok_awal'] * 1,
+          'VSB_MASUK'    => $b['stok_masuk'] * 1,
+          'VSB_KELUAR'   => $b['stok_keluar'] * 1,
+          'VSB_AKHIR'    => $b['stok_akhir'] * 1,
+          'VRA_AWAL'     => $b['aktif_awal'] * 1,
+          'VRA_MASUK'    => $b['aktif_masuk'] * 1,
+          'VRA_KELUAR'   => $b['aktif_keluar'] * 1,
+          'VRA_AKHIR'    => $b['aktif_akhir'] * 1,
+          'VNON_AKTIF'   => $b['non_aktif'] * 1,
+          'VLIMIT_HABIS' => $b['limit_habis'] * 1,
+          'VSISA_KAP'    => $b['sisa_kapasitas'] * 1,
+          'VSTATUS'      => $b['status_kode'],
+          'VVALIDASI'    => $b['validasi'],
+          'VSTYLE_VALID' => ($b['validasi'] == 'OK') ? '' : 'color: #a90329; font-weight: bold;',
+        ));
+        $tpl->parseConcatDynamic('row');
+      }
+
+      if ($no == 0)
+        $tpl->assign('row', '<tr><td colspan="16" align="center">'.$base->getLang('Tidak ada data').'</td></tr>');
+
+      $tpl->assign(array(
+        'VP_BARU'     => $akhir['stok_akhir'] * 1,
+        'VP_AKTIF'    => $akhir['aktif_akhir'] * 1,
+        'VP_NONAKTIF' => $akhir['non_aktif'] * 1,
+        'VP_HABIS'    => $akhir['limit_habis'] * 1,
+        'VP_SISA'     => $akhir['sisa_kapasitas'] * 1,
+      ));
+    }
+    else
+    {
+      $tpl->assign(array(
+        'row'         => '<tr><td colspan="16">&nbsp;</td></tr>',
+        'VP_BARU'     => 0,
+        'VP_AKTIF'    => 0,
+        'VP_NONAKTIF' => 0,
+        'VP_HABIS'    => 0,
+        'VP_SISA'     => 0,
+      ));
+    }
+
+    if ($xls == 'yes')
+    {
+      $newtpl->assign('ONE', $tpl, 'template');
+      $newtpl->parseConcat();
+      $newtpl->assign('ONE', '</body></html>');
+      $newtpl->parseConcat();
+      $newtpl->echoParsedPage();
+      exit;
+    }
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  /** Laporan Kartu Item Reuse — satu baris mewakili satu kode reuse */
+  public function sub_kartu_item_reuse($base)/*{{{*/
+  {
+    $tpl = $base->_get_tpl('medical_depot_kartu_item_reuse.html');
+
+    $tgl1    = $this->get_var('tgl1', date('01-m-Y'), 'txt');
+    $tgl2    = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+    $kode_gk = $this->get_var('kode_gk', '', 'int');
+    $kel_brg = $this->get_var('kel_brg', '', 'txt');
+    $kd_brg  = $this->get_var('brg', '', 'txt');
+    $dorman  = $this->get_var('dorman', 30, 'int');
+    $tampil  = $this->get_var('tampil', '', 'txt');
+    $xls     = $this->get_var('xls', '', 'txt');
+
+    if ($dorman < 1)
+      $dorman = 30;
+
+    set_time_limit(0);
+    $base->dbquery("set statement_timeout=0");
+
+    if ($xls == 'yes')
+    {
+      $tpl->defineDynamicBlock(array('row', 'xlshide'));
+      $tpl->Assign('xlshide', '');
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=kartu_item_reuse.xls');
+
+      $filename = $base->kcfg['basedir']."/images/style.css";
+      $fd  = fopen($filename, "r");
+      $css = fread($fd, filesize($filename));
+      fclose($fd);
+      $filename = $base->kcfg['basedir']."assets/styles/reset.css";
+      $fd  = fopen($filename, "r");
+      $css .= fread($fd, filesize($filename));
+      fclose($fd);
+      $filename = $base->kcfg['basedir']."assets/styles/frame.css";
+      $fd  = fopen($filename, "r");
+      $css .= fread($fd, filesize($filename));
+      fclose($fd);
+
+      $newtpl = $base->_get_tpl('one_var.html');
+      $newtpl->assign('ONE', '<html><head><style>'.$css.'</style></head><body>');
+      $newtpl->parseConcat();
+      $this->no_format_money = true;
+    }
+    else
+    {
+      $tpl->defineDynamicBlock(array('row'));
+    }
+
+    $sqladd_gudang = "";
+    if ($this->S['userdata']->is_admin == 'f')
+    {
+      $akses_gudang = $base->dbGetone("SELECT gudang FROM web_users WHERE pid = ".$this->S['userdata']->pid);
+      if ($akses_gudang)
+      {
+        $serialize_access = unserialize($akses_gudang);
+        if (is_array($serialize_access) && count($serialize_access) > 0)
+          $sqladd_gudang = " AND b.kode_otoritas_d IN (".implode(',', array_map('intval', $serialize_access)).")";
+      }
+    }
+
+    $rs_ruang = $base->dbquery("SELECT b.otoritas_d AS nama_ruang, b.kode_otoritas_d AS kode_ruang
+                                FROM mst_otoritas_d b
+                                WHERE b.kode_otoritas IN (1,2,5,6) $sqladd_gudang
+                                ORDER BY nama_ruang");
+    $rs_kel   = $base->dbquery("SELECT kel_brg, kel_brg FROM mst_barang WHERE is_reuse IS TRUE GROUP BY kel_brg ORDER BY kel_brg");
+
+    $tpl->assign(array(
+      'TITLE'          => $base->getLang('Laporan Kartu Item Reuse'),
+      'tanggal'        => $base->getLang('Periode'),
+      'ruangan'        => $base->getLang('Unit / Gudang'),
+      'golongan'       => $base->getLang('Kategori Item'),
+      'barang'         => $base->getLang('Kode Item'),
+      'LBL_DORMAN'     => $base->getLang('Ambang Hari Dorman'),
+      'HINT_DORMAN'    => $base->getLang('Hari tanpa transaksi; item masih punya sisa limit'),
+      'NO'             => $base->getLang('No'),
+      'RS'             => $base->getLang('RS'),
+      'KODE_REUSE'     => $base->getLang('Kode Reuse'),
+      'KODE_BRG'       => $base->getLang('Kode Barang'),
+      'NAMA_BRG'       => $base->getLang('Nama Barang'),
+      'LIMIT'          => $base->getLang('Limit'),
+      'TGL_BUKA'       => $base->getLang('Tgl Pembukaan'),
+      'JML_PASIEN'     => $base->getLang('Jumlah Transaksi Pasien'),
+      'SISA_LIMIT'     => $base->getLang('Sisa Limit'),
+      'PCT_LIMIT'      => $base->getLang('% Limit Terpakai'),
+      'JML_AKTIVASI'   => $base->getLang('Jumlah Aktivasi CSSD'),
+      'TGL_AKHIR'      => $base->getLang('Tgl Transaksi Terakhir'),
+      'STATUS_KODE'    => $base->getLang('Status Kode Saat Ini'),
+      'JML_TEMUAN'     => $base->getLang('Jumlah Temuan'),
+      'HARI_AKHIR'     => $base->getLang('Hari Sejak Kejadian Terakhir'),
+      'CATATAN'        => $base->getLang('Catatan Otomatis'),
+      'UNIT'           => $base->getLang('Unit'),
+      'combo_ruangan'  => $rs_ruang->getMenu2('kode_gk', $kode_gk, true, false, 0, "class='textbox' id='kode_gk'"),
+      'combo_golongan' => $rs_kel->getMenu2('kel_brg', $kel_brg, true, false, 0, "class='textbox' id='kel_brg'"),
+      'SID'            => MYSID,
+      'tgl1'           => $tgl1,
+      'tgl2'           => $tgl2,
+      'brg'            => $kd_brg,
+      'dorman'         => $dorman,
+    ));
+
+    if ($tampil == 'yes')
+    {
+      $d1 = $this->tgl_ke_db($tgl1);
+      $d2 = $this->tgl_ke_db($tgl2);
+
+      // Limit dan nama barang untuk seluruh item reuse yang terlibat.
+      $f_brg = ($kd_brg != '') ? " AND kode_brg = '".$kd_brg."' " : "";
+      $f_kel = ($kel_brg != '') ? " AND kel_brg = '".$kel_brg."' " : "";
+      $rs_mst = $base->dbQuery("SELECT kode_brg, nama_brg, COALESCE(limit_reuse, 0) AS limit_reuse
+                                FROM mst_barang WHERE is_reuse IS TRUE $f_brg $f_kel");
+
+      $master = array();
+      while (!$rs_mst->EOF)
+      {
+        $master[$rs_mst->fields['kode_brg']] = array(
+          'nama'  => $rs_mst->fields['nama_brg'],
+          'limit' => intval($rs_mst->fields['limit_reuse']),
+        );
+        $rs_mst->moveNext();
+      }
+
+      // Unit tempat tiap kode reuse dibuka, dipakai sebagai kolom Unit sekaligus
+      // penentu kelompok pemutaran event.
+      $f_unit = ($kode_gk != '') ? " AND tb.kode_gk = ".intval($kode_gk)." " : "";
+      $rs_unit = $base->dbQuery("SELECT rb.kode_reuse, rb.kode_brg, tb.kode_gk AS unit_buka,
+                                        COALESCE(ot.otoritas_d, '') AS nama_unit
+                                 FROM reuse_brg rb
+                                 JOIN transaksi_d tdb ON tdb.kode_trans_d = rb.kode_trans_d
+                                 JOIN transaksi tb ON tb.kode_trans = tdb.kode_trans
+                                 JOIN mst_barang mb ON mb.kode_brg = rb.kode_brg
+                                 LEFT JOIN mst_otoritas_d ot ON ot.kode_otoritas_d = tb.kode_gk
+                                 WHERE COALESCE(rb.kode_reuse, '') NOT IN ('', '-')
+                                   ".($kd_brg != '' ? " AND rb.kode_brg = '".$kd_brg."' " : "")."
+                                   ".($kel_brg != '' ? " AND mb.kel_brg = '".$kel_brg."' " : "")."
+                                   $f_unit");
+
+      $unit_kode = array();
+      while (!$rs_unit->EOF)
+      {
+        $unit_kode[$rs_unit->fields['kode_reuse']] = array(
+          'unit'     => $rs_unit->fields['unit_buka'],
+          'nama'     => $rs_unit->fields['nama_unit'],
+          'kode_brg' => $rs_unit->fields['kode_brg'],
+        );
+        $rs_unit->moveNext();
+      }
+
+      // Event seluruh unit dan item diambil sekali, lalu diputar ulang per
+      // kelompok unit + kode barang di memori, bukan satu query per kelompok.
+      $rs_ev    = $this->get_reuse_event($base, $kode_gk, $kd_brg, $kel_brg, $d2);
+      $kelompok = $this->kelompok_reuse_event($rs_ev);
+
+      $item = array();
+      foreach ($kelompok as $kunci => $rows)
+      {
+        list($unit_grup, $brg_grup) = explode('|', $kunci);
+        $limit_item = isset($master[$brg_grup]) ? $master[$brg_grup]['limit'] : 0;
+
+        $baris = $this->replay_reuse_event($rows, $limit_item, $brg_grup);
+
+        foreach ($baris as $b)
+        {
+          $kode_baris = array_map('trim', explode(',', $b['kode_reuse']));
+          foreach ($kode_baris as $kode)
+          {
+            // Kode hanya dihitung pada kelompok unit tempat item itu dibuka.
+            if ($kode == '' || !isset($unit_kode[$kode]) || $unit_kode[$kode]['unit'] != $unit_grup)
+              continue;
+
+            if (!isset($item[$kode]))
+            {
+              $item[$kode] = array(
+                'unit'       => $unit_kode[$kode]['nama'],
+                'kode_brg'   => $brg_grup,
+                'limit'      => $limit_item,
+                'tgl_buka'   => '',
+                'jml_pasien' => 0,
+                'jml_aktiv'  => 0,
+                'tgl_pasien' => '',
+                'tgl_event'  => '',
+                'status'     => '',
+                'temuan'     => 0,
+                'in_periode' => false,
+              );
+            }
+
+            $tgl_event = date('Y-m-d', strtotime($b['event_time']));
+            if ($tgl_event >= $d1 && $tgl_event <= $d2)
+              $item[$kode]['in_periode'] = true;
+
+            if ($b['event_type'] == 'PEMBUKAAN')
+            {
+              $item[$kode]['tgl_buka']   = $b['event_time'];
+              $item[$kode]['jml_pasien']++;
+              $item[$kode]['tgl_pasien'] = $b['event_time'];
+            }
+            elseif ($b['event_type'] == 'REUSE')
+            {
+              $item[$kode]['jml_pasien']++;
+              $item[$kode]['tgl_pasien'] = $b['event_time'];
+            }
+            elseif ($b['event_type'] == 'AKTIVASI')
+            {
+              $item[$kode]['jml_aktiv']++;
+            }
+
+            if ($b['status_kode'] != '')
+              $item[$kode]['status'] = $b['status_kode'];
+
+            $item[$kode]['tgl_event'] = $b['event_time'];
+
+            if ($b['validasi'] != 'OK')
+              $item[$kode]['temuan']++;
+          }
+        }
+      }
+
+      ksort($item);
+
+      $no = 0;
+      foreach ($item as $kode => $dt)
+      {
+        // Item baru muncul sejak dibuka, dan hanya bila punya transaksi di periode.
+        if ($dt['tgl_buka'] == '' || !$dt['in_periode'])
+          continue;
+
+        $limit_item = $dt['limit'];
+        $sisa_limit = $limit_item - $dt['jml_pasien'];
+        if ($sisa_limit < 0)
+          $sisa_limit = 0;
+
+        $pct = ($limit_item > 0) ? round(($dt['jml_pasien'] / $limit_item) * 100) : 0;
+        if ($pct > 100)
+          $pct = 100;
+
+        $hari = ($dt['tgl_event'] != '')
+              ? floor((strtotime(date('Y-m-d')) - strtotime(date('Y-m-d', strtotime($dt['tgl_event'])))) / 86400)
+              : 0;
+
+        if ($dt['status'] == 'DIMUSNAHKAN')
+          $catatan = $base->getLang('Selesai');
+        elseif ($dt['status'] == 'LIMIT HABIS')
+          $catatan = $base->getLang('Segera musnahkan');
+        elseif ($dt['temuan'] > 0)
+          $catatan = $base->getLang('Ada temuan - cek kartu stok');
+        elseif ($sisa_limit > 0 && $hari > $dorman)
+          $catatan = $base->getLang('Dorman - cek fisik item');
+        else
+          $catatan = '';
+
+        if ($dt['status'] == 'AKTIF')
+          $style_status = 'background-color: #d5efd5;';
+        elseif ($dt['status'] == 'NON-AKTIF' || $dt['status'] == 'LIMIT HABIS')
+          $style_status = 'background-color: #fdf3d1;';
+        else
+          $style_status = '';
+
+        if ($catatan == $base->getLang('Ada temuan - cek kartu stok'))
+          $style_catatan = 'background-color: #f7d9d9; color: #a90329; font-weight: bold;';
+        elseif ($catatan == $base->getLang('Dorman - cek fisik item') || $catatan == $base->getLang('Segera musnahkan'))
+          $style_catatan = 'background-color: #fdf3d1;';
+        else
+          $style_catatan = '';
+
+        $link = '?mod=pharmacy_depot&cmd=kartu_stok_item_reuse&tampil=yes'
+              . '&kode_gk='.$unit_kode[$kode]['unit']
+              . '&brg='.$dt['kode_brg']
+              . '&kode_reuse='.urlencode($kode)
+              . '&tgl1='.$tgl1.'&tgl2='.$tgl2.'&'.MYSID;
+
+        $tpl->assignDynamic('row', array(
+          'VNO'            => ++$no,
+          'VRS'            => ($dt['temuan'] > 0) ? $base->getLang('TEMUAN') : 'OK',
+          'VKODE_REUSE'    => $kode,
+          'VLINK'          => $link,
+          'VKODE_BRG'      => $this->kode_brg_dari_reuse($kode),
+          'VNAMA_BRG'      => isset($master[$dt['kode_brg']]) ? $master[$dt['kode_brg']]['nama'] : '',
+          'VLIMIT'         => $limit_item,
+          'VTGL_BUKA'      => date('d-m-Y H:i', strtotime($dt['tgl_buka'])),
+          'VJML_PASIEN'    => $dt['jml_pasien'],
+          'VSISA_LIMIT'    => $sisa_limit,
+          'VPCT'           => $pct,
+          'VJML_AKTIVASI'  => $dt['jml_aktiv'],
+          'VTGL_AKHIR'     => ($dt['tgl_pasien'] != '') ? date('d-m-Y H:i', strtotime($dt['tgl_pasien'])) : '-',
+          'VSTATUS'        => $dt['status'],
+          'VSTYLE_STATUS'  => $style_status,
+          'VJML_TEMUAN'    => $dt['temuan'],
+          'VHARI'          => $hari,
+          'VCATATAN'       => $catatan,
+          'VSTYLE_CATATAN' => $style_catatan,
+          'VUNIT'          => $dt['unit'],
+        ));
+        $tpl->parseConcatDynamic('row');
+      }
+
+      if ($no == 0)
+        $tpl->assign('row', '<tr><td colspan="17" align="center">'.$base->getLang('Tidak ada data').'</td></tr>');
+    }
+    else
+    {
+      $tpl->assign('row', '<tr><td colspan="17">&nbsp;</td></tr>');
+    }
+
+    if ($xls == 'yes')
+    {
+      $newtpl->assign('ONE', $tpl, 'template');
+      $newtpl->parseConcat();
+      $newtpl->assign('ONE', '</body></html>');
+      $newtpl->parseConcat();
+      $newtpl->echoParsedPage();
+      exit;
+    }
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+  // FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] END
+
   /** tindakan pengurangan stok di laboratorium */
   function sub_ambil_stok_lab($base)/*{{{*/
   {
