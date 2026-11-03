@@ -415,6 +415,7 @@ class rekap_jasa_medis extends keuangan
         'VBULAN'      => $vbln,
         'VYEAR'     => $ynow,
 				'header_excel' => ($excel) ? $this->temp_kop_excel($base) : '',
+				'header_print' => ($prn) ? $this->temp_kop_surat($base) : '',
 	));
 	
 	
