@@ -979,7 +979,7 @@ var PatientNotes = {
     $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
       var endDate   = new Date();
       var startDate = new Date();
-      startDate.setDate(startDate.getDate() - 30);
+      startDate.setMonth(startDate.getMonth() - 3);
 
       loadAllDataSoap(formatDateDMY(startDate), formatDateDMY(endDate)); // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
     });
@@ -994,8 +994,8 @@ var PatientNotes = {
 
     $(document).off('click', '#print-soap').on('click', '#print-soap', function(e){
       e.preventDefault();
-      var start_date = $('#sdate').val();
-      var end_date = $('#edate').val();
+      var start_date = $('#start-date-soap').val();
+      var end_date = $('#end-date-soap').val();
       var regpid = REGPID;
       var pid = PID;
 

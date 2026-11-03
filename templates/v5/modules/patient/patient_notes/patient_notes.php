@@ -10161,7 +10161,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       if ( !$start_dt || !$end_dt )
       {
         $end_dt   = new DateTime();
-        $start_dt = new DateTime('-30 days');
+        $start_dt = new DateTime('-3 month');
       }
 
       $start_dt->setTime(0, 0, 0);
@@ -10172,11 +10172,12 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         die(json_encode(array('success'=>false, 'msg'=>'Tanggal mulai tidak boleh lebih dari tanggal akhir')));
       }
 
-      $max_range_days = 366;
+      // Nonaktif maksimal filter
+      /*$max_range_days = 731;
       if ( $start_dt->diff($end_dt)->days > $max_range_days )
       {
-        die(json_encode(array('success'=>false, 'msg'=>'Rentang tanggal maksimal 1 tahun')));
-      }
+        die(json_encode(array('success'=>false, 'msg'=>'Rentang tanggal maksimal 2 tahun')));
+      }*/
 
       $end_next_dt  = clone $end_dt;
       $end_next_dt->modify('+1 day');
