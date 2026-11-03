@@ -488,11 +488,11 @@ class rekap_jasa_medis extends keuangan
 					$is_asuransi = $rs->fields['is_asuransi'];
 //					$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';
 					if($is_asuransi == 1){
-            $instansi = '<tr><td colspan="9" class="label td_border table-content">'.$base->getLang('PASIEN BPJS').'</td></tr>';
+            $instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN BPJS').'</td></tr>';
           }else if($is_asuransi == 2){
-            $instansi = '<tr><td colspan="9" class="label td_border table-content">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
+            $instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
           }else{
-            $instansi = '<tr><td colspan="9" class="label td_border table-content">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
+            $instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
           }
 				}
 				else
@@ -523,7 +523,7 @@ class rekap_jasa_medis extends keuangan
 					
 					if($nx!=1)
 					{
-						$subtotal_unit='<tr><td colspan="7" class="sum table-content td_border" align="right">'.$title_kunjungan_lama.'</td><td class="sum table-content" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum table-content" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
+						$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan_lama.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
 					}
 					$nx++;
 					$subjasadr=$subjkp=0;
@@ -628,11 +628,11 @@ class rekap_jasa_medis extends keuangan
 				{
 					$is_asuransi = $rs->fields['is_asuransi'];
 					if($is_asuransi == 1){
-						$instansi = '<tr><td colspan="9" class="label td_border table-content">'.$base->getLang('PASIEN BPJS').'</td></tr>';
+						$instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN BPJS').'</td></tr>';
 					}else if($is_asuransi == 2){
-						$instansi = '<tr><td colspan="9" class="label td_border table-content">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
+						$instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
 					}else{
-						$instansi = '<tr><td colspan="9" class="label td_border table-content">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
+						$instansi = '<tr><td colspan="9" class="label td_border" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
 					}
 					//$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';					
 				}
@@ -664,7 +664,7 @@ class rekap_jasa_medis extends keuangan
 					
 					if($nx!=1)
 					{
-							$subtotal_unit='<tr><td colspan="7" class="sum td_border table-content" align="right">'.$title_kunjungan_lama.'</td><td class="sum table-content" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum table-content" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
+							$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.$title_kunjungan_lama.'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum" align="right" style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td></tr>';
 
 					}
 					$nx++;
