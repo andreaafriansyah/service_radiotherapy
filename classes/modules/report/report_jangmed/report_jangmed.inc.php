@@ -384,7 +384,7 @@ class report_jangmed extends report
 		while (!$rs->EOF) {
 			$tpl->assignDynamic('row', array(
 				'no' => $no++,
-				'reg_date' => $rs->fields['reg_date'],
+				'reg_date' => date('d-m-Y H:i:s', strtotime($rs->fields['reg_date'])),
 				'no_reg' => $rs->fields['no_reg'],
 				'tipe_kunjungan' => $rs->fields['is_inpatient'] == 't' ? 'RAWAT INAP' : 'RAWAT JALAN',
 				'kunjungan' => $rs->fields['kunjungan'],
